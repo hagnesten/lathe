@@ -99,6 +99,7 @@
 #include "tests/fixtures_tests/fixtures_tests.h"
 #include "tests/flats_tests/flats_tests.h"
 #include "tests/flatten_tests/flatten_tests.h"
+#include "tests/flaws_tests/flaws_tests.h"
 #include "tests/flesh_tests/flesh_tests.h"
 #include "tests/flow_tests/flow_tests.h"
 #include "tests/flowing_tests/flowing_tests.h"
@@ -503,6 +504,7 @@ void tests::areas_add ( suite& into ) {
 	fixtures_tests ( into );
 	flats_tests ( into );
 	flatten_tests ( into );
+	flaws_tests ( into );
 	flesh_tests ( into );
 	flow_tests ( into );
 	flowing_tests ( into );

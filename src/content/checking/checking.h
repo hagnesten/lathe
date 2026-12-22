@@ -1,0 +1,132 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/containers/table/table.h"
+#include "stock/strings/text/text.h"
+#include "stock/threading/atomic/atomic.h"
+#include "os/threading/threads/threads.h"
+#include "content/links/links.h"
+
+#define CHECKING_RULES 4
+#define CHECKING_LEVELS 3
+#define CHECKING_GRAIN 1
+
+namespace content {
+
+	enum class check_rule : int32_t {
+
+		MISSING,
+		UNREADABLE,
+		LETTERS,
+		COPIES
+
+	};
+
+	enum class check_level : int32_t {
+
+		OFF,
+		SAY,
+		STOP
+
+	};
+
+	struct check_facts {
+
+		const char* name = nullptr;
+		const char* title = nullptr;
+		const char* tip = nullptr;
+
+	};
+
+	struct check_levels {
+
+		check_level of [ CHECKING_RULES ] = { check_level::SAY, check_level::SAY, check_level::SAY, check_level::OFF };
+
+		bool on ( check_rule rule ) const {
+
+			return of [ static_cast < int32_t > ( rule ) ] != check_level::OFF;
+
+		}
+
+	};
+
+	struct check_finding {
+
+		check_rule rule = check_rule::MISSING;
+		stock::text path;
+		stock::text words;
+
+	};
+
+	struct check_file {
+
+		int64_t size = -1;
+		int64_t modified = 0;
+		uint64_t hash = 0;
+		bool fine = false;
+		stock::text why;
+
+	};
+
+	struct check_memory {
+
+		stock::table < stock::text, check_file > files;
+		int32_t read = 0;
+
+	};
+
+	struct check_run {
+
+		os::thread worker;
+		stock::atomic < int32_t > finished;
+		stock::text root;
+		check_levels levels;
+		asset_links links;
+		check_memory memory;
+		stock::list < check_finding > found;
+		bool busy = false;
+		bool done = false;
+		bool fine = false;
+
+		~check_run ( );
+
+	};
+
+	extern const check_facts checking_facts [ CHECKING_RULES ];
+
+	extern const char* const checking_levels [ CHECKING_LEVELS ];
+
+	bool checking_start ( check_run& run, const stock::text& root, const check_levels& levels );
+
+	bool checking_take ( check_run& run );
+
+	void checking_drop ( check_run& run );
+
+	void checking_work ( void* given );
+
+	int32_t checking_rule_named ( const stock::text& name );
+
+	int32_t checking_level_named ( const stock::text& name );
+
+	void checking_names ( const asset_links& links, const check_levels& levels, stock::list < check_finding >& out );
+
+	void checking_files ( const asset_links& links, const check_levels& levels, check_memory& memory, stock::list < check_finding >& out );
+
+	void checking_run ( const asset_links& links, const check_levels& levels, check_memory& memory, stock::list < check_finding >& out );
+
+	bool checking_spelled ( const stock::text& words, const stock::text& path );
+
+	bool checking_plays ( const stock::text& path, const stock::list < uint8_t >& bytes, stock::text& why );
+
+	bool checking_opens ( const stock::text& path, asset_kind kind, const stock::list < uint8_t >& bytes, stock::text& why );
+
+	void checking_read ( const link_file& one, check_file& out );
+
+	void checking_copies ( const asset_links& links, const check_memory& memory, stock::list < check_finding >& out );
+
+	stock::text checking_said ( int32_t count );
+
+	stock::text checking_line ( const check_finding& one, const stock::text& shown );
+
+}

@@ -20,6 +20,7 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/querying/querying.h"
 #include "workshop/imports/imports.h"
 #include "workshop/sharing/orders/orders.h"
 #include "workshop/arranging/arranging.h"
@@ -108,6 +109,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.import_asked = &made.import_asked;
 	at.script_asked = &made.script_asked;
 	at.intake = &made.intake;
+	at.checks = &made.checks;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
 	at.start_wanted = &made.start_wanted;
@@ -237,6 +239,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	}
 
 	shell_intake ( made );
+	shell_checked ( made );
 
 	if ( made.doc && !( made.doc->name == made.scene_seen ) ) {
 
@@ -368,6 +371,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	play::hearing_stop ( made.trying.hearing );
 	shell_capture ( made, false );
 	content::intake_drop ( made.intake );
+	content::checking_drop ( made.checks );
 
 	for ( rehearsal& kept : made.rehearsals )
 		rehearsing_close ( kept );
@@ -2117,6 +2121,31 @@ void workshop::shell_intake ( shell& made ) {
 
 	made.status = stock::text ( said.get ( ) );
 	made.status_wrong = false;
+
+}
+
+void workshop::shell_checked ( shell& made ) {
+
+	if ( !content::checking_take ( made.checks ) || !made.at || !made.at->game )
+		return;
+
+	stock::text root = browsing_root ( *made.at->game );
+
+	made.output_checks.clear ( );
+	made.output_flawed.clear ( );
+
+	for ( const content::check_finding& one : made.checks.found ) {
+
+		stock::text shown = querying_relative ( root, one.path );
+
+		made.output_checks.push ( content::checking_line ( one, shown ) );
+		made.output_flawed.push ( shown );
+
+	}
+
+	made.output_source = OUTPUT_SOURCE_CHECKS;
+	made.output_seen = -1;
+	shell_say ( made, stock::writer ( ).add ( "Checked the project: " ).add ( content::checking_said ( made.checks.found.count ( ) ) ).get ( ) );
 
 }
 

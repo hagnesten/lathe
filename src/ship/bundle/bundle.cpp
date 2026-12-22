@@ -55,6 +55,9 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !os::file_exists ( asked.program ) )
 		return ship_fail ( result, "there is no player program ", asked.program );
 
+	if ( !ship_check ( asked, result ) )
+		return false;
+
 	code::build_request wanted;
 	code::build_result made;
 
@@ -200,6 +203,53 @@ void ship::ship_step ( ship_result& result, const char* name ) {
 
 	result.steps.push ( history_step { stock::text ( name ), static_cast < double > ( now - result.step_began ) / 1.0e9 } );
 	result.step_began = now;
+
+}
+
+bool ship::ship_check ( const ship_request& asked, ship_result& result ) {
+
+	content::check_levels stops;
+	content::asset_links links;
+	content::check_memory memory;
+	stock::list < content::check_finding > found;
+	stock::writer said;
+	int32_t count = 0;
+	bool any = false;
+
+	for ( int32_t i = 0; i < CHECKING_RULES; i++ ) {
+
+		bool stop = asked.checks.of [ i ] == content::check_level::STOP;
+
+		stops.of [ i ] = stop ? content::check_level::STOP : content::check_level::OFF;
+		any = any || stop;
+
+	}
+
+	if ( !any )
+		return true;
+
+	if ( !content::links_scan ( links, asked.content ) )
+		return ship_fail ( result, "cannot walk ", asked.content );
+
+	content::checking_run ( links, stops, memory, found );
+
+	for ( const content::check_finding& one : found ) {
+
+		int32_t at = content::links_find ( links, one.path );
+
+		if ( at < 0 || !links.files [ at ].reached || ++count > BUNDLE_FINDINGS_MOST )
+			continue;
+
+		said.add ( count > 1 ? "\n" : "" ).add ( content::checking_line ( one, one.path.part ( links.root.size ( ) + 1, one.path.size ( ) - links.root.size ( ) - 1 ) ) );
+
+	}
+
+	ship_step ( result, "Check the files" );
+
+	if ( count > BUNDLE_FINDINGS_MOST )
+		said.add ( "\nand " ).number ( count - BUNDLE_FINDINGS_MOST ).add ( " more" );
+
+	return count == 0 || ship_fail ( result, "the project's checks stop this ship:\n", said.take ( ) );
 
 }
 

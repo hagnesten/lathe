@@ -27,4 +27,6 @@ namespace workshop {
 
 	bool linking_missing ( action_context& at, const action_values& given, action_result& out );
 
+	bool linking_check ( action_context& at, const action_values& given, action_result& out );
+
 }

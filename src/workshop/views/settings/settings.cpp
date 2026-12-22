@@ -1,5 +1,6 @@
 #include "workshop/views/settings/settings.h"
 #include "workshop/arranging/arranging.h"
+#include "workshop/configuring/configuring.h"
 #include "workshop/editors/editors.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/display/display.h"
@@ -381,6 +382,36 @@ void workshop::views_settings_text ( shell& made, const char* key, const char* n
 
 }
 
+void workshop::views_settings_checks ( shell& made, const project& game, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const char* shown [ CHECKING_LEVELS ] = { "Off", "Say so", "Stop a ship" };
+	stock::list < stock::text > levels;
+
+	for ( const char* one : shown )
+		levels.push ( stock::text ( one ) );
+
+	gui::label ( ui, "File checks", gui::tone::TEXT );
+
+	for ( int32_t i = 0; i < CHECKING_RULES; i++ ) {
+
+		const content::check_facts& one = content::checking_facts [ i ];
+		int32_t picked = -1;
+
+		views_settings_row ( made, one.name, one.title, one.tip );
+
+		int32_t at = ui.nodes.count ( );
+
+		if ( gui::choice ( ui, one.title, shown [ static_cast < int32_t > ( game.checks.of [ i ] ) ], levels, picked ) && picked >= 0 && picked < CHECKING_LEVELS )
+			wanted = stock::writer ( ).add ( "project_set field=" CONFIGURING_CHECK ).add ( one.name ).add ( " value=" ).add ( content::checking_levels [ picked ] ).take ( );
+
+		ui.nodes [ at ].want_width = views_settings_control_width ( made );
+		gui::end ( ui );
+
+	}
+
+}
+
 void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
@@ -406,7 +437,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "module row", "Code", "The folder of the game's C++ code", game.module, "module", true, wanted );
 	views_settings_text ( made, "actions row", "Controls", "The action file that maps keys and pads to actions", game.actions, "actions", true, wanted );
 	views_settings_text ( made, "mixer row", "Mixer", "The file with its buses, effects and moods", game.mixer, "mixer", true, wanted );
-	views_settings_text ( made, "cache row", "Shared cache", "A folder the team shares; what one PC makes from a file, no other has to", game.cache, "cache", true, wanted );
+	views_settings_text ( made, "cache row", "Shared cache", "A folder the team shares, so no file is made twice", game.cache, "cache", true, wanted );
 	views_settings_text ( made, "width row", "Window width", "The shipped game's starting size, in pixels", stock::text ( width.get ( ) ), "width", false, wanted );
 	views_settings_text ( made, "height row", "Window height", "", stock::text ( height.get ( ) ), "height", false, wanted );
 	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );
@@ -506,6 +537,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	for ( const net::rule_words& one : net::rules_worded )
 		views_settings_text ( made, one.title, one.title, one.note, game.online.*one.value, one.field, false, wanted );
 
+	views_settings_checks ( made, game, wanted );
 	views_settings_systems ( made, game, wanted );
 
 	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene, code folder or way to pack pictures is used when the project opens again, simulation and network settings from the next Play." ).get ( ) );

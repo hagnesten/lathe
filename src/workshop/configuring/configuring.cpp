@@ -20,6 +20,9 @@ void workshop::configuring_register ( action_registry& registry ) {
 	for ( const net::rule_setting& one : net::rules_settings )
 		fields.letter ( ' ' ).add ( one.field );
 
+	for ( const content::check_facts& one : content::checking_facts )
+		fields.add ( " " CONFIGURING_CHECK ).add ( one.name );
+
 	const action_row rows [ ] = {
 		{
 			.name = "settings_show",
@@ -357,6 +360,25 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 		}
 
 		changed.compiler = value == "lathe" ? code::build_compiler::LATHE : code::build_compiler::CLANG;
+
+		return true;
+
+	}
+
+	if ( field.starts ( CONFIGURING_CHECK ) ) {
+
+		int32_t rule = content::checking_rule_named ( field.part ( stock::length ( CONFIGURING_CHECK ), field.size ( ) - stock::length ( CONFIGURING_CHECK ) ) );
+		int32_t level = content::checking_level_named ( value );
+
+		if ( rule < 0 || level < 0 ) {
+
+			why = stock::text ( "a check is off, say or stop" );
+
+			return false;
+
+		}
+
+		changed.checks.of [ rule ] = static_cast < content::check_level > ( level );
 
 		return true;
 

@@ -63,6 +63,16 @@ void workshop::linking_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = linking_missing
+		},
+
+		{
+			.name = "content_check",
+			.title = "Check the files",
+			.description = "Looks through every file of the game with the project's checks and lists what is wrong, one per line: the check (missing, unreadable, letters or copies), the file, then what is wrong with it. A second run opens only what changed.",
+			.keywords = "validate verify broken damaged missing duplicate asset",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = linking_check
 		}
 
 	};
@@ -277,6 +287,42 @@ bool workshop::linking_missing ( action_context& at, const action_values& given,
 
 	out.value = lines.take ( );
 	out.message = stock::writer ( ).number ( count ).add ( count == 1 ? " named file is missing" : " named files are missing" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::linking_check ( action_context& at, const action_values& given, action_result& out ) {
+
+	content::check_run own;
+	content::check_run& run = at.checks ? *at.checks : own;
+	stock::text root = browsing_root ( *at.game );
+	stock::writer lines;
+
+	run.worker.join ( );
+	run.busy = false;
+	content::checking_start ( run, root, at.game->checks );
+	run.worker.join ( );
+	run.busy = at.checks != nullptr;
+
+	if ( !run.fine ) {
+
+		out.message = stock::writer ( ).add ( "cannot walk " ).add ( root ).take ( );
+
+		return false;
+
+	}
+
+	for ( const content::check_finding& one : run.found ) {
+
+		stock::text shown = querying_relative ( root, one.path );
+
+		lines.add ( content::checking_facts [ static_cast < int32_t > ( one.rule ) ].name ).letter ( '\t' ).add ( shown ).letter ( '\t' ).add ( content::checking_line ( one, shown ) ).letter ( '\n' );
+
+	}
+
+	out.value = lines.take ( );
+	out.message = content::checking_said ( run.found.count ( ) );
 
 	return true;
 

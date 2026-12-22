@@ -77,6 +77,19 @@ The Output view's **Imports** lists what each file with settings took: made, fro
 
 The picture above is `lathe --editor --project Meadow.project --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 
+## Checks
+
+Pick **Checks** in the Output view and press the check mark beside it to look through every file of the game. It runs beside your work and lists what is wrong; a double click shows the file in the Content view. A second look opens only what changed.
+
+| Check | Finds | At first |
+| --- | --- | --- |
+| Missing files (`missing`) | A scene, map, model or code that names a file that is not there | Say so |
+| Damaged files (`unreadable`) | A picture, model, sound, font or map that does not open, and why | Say so |
+| Capital letters (`letters`) | A file named with other capital letters than its own; Windows finds it, Linux does not | Say so |
+| Copies (`copies`) | Two files of one kind that hold the same bytes | Off |
+
+Under File checks in the project's settings each is off, says so, or stops a ship. Shipping then looks at the files the game leads to first, and refuses with the list when one is wrong. The project file keeps what you changed as `check missing stop`. `content_check` gives the same list to scripts.
+
 ## JPEG
 
 `.jpg` and `.jpeg` files are read in baseline and progressive form, in gray, YCbCr, RGB and four inks (CMYK and YCCK, turned into RGB without a color profile), with any chroma sampling and with restart markers. Chroma stored at a lower resolution is blended between its samples. A picture turned by the camera's orientation tag loads the way up it was taken.

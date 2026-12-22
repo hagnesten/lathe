@@ -34,7 +34,8 @@ void workshop::views_output ( shell& made ) {
 	sources.push ( stock::text ( "Build" ) );
 	sources.push ( stock::text ( "Lathe" ) );
 	sources.push ( stock::text ( "Imports" ) );
-	gui::label ( ui, "Show output from:", gui::tone::TEXT_DIM );
+	sources.push ( stock::text ( "Checks" ) );
+	gui::label ( ui, "Output from", gui::tone::TEXT_DIM );
 
 	int32_t chooser = ui.nodes.count ( );
 
@@ -47,11 +48,25 @@ void workshop::views_output ( shell& made ) {
 
 	ui.nodes [ chooser ].want_width = OUTPUT_CHOICE_WIDTH;
 
-	int32_t counts = gui::label ( ui, made.output_source == OUTPUT_SOURCE_IMPORTS ? stock::writer ( ).number ( made.output_counts [ 0 ] ).add ( " made, " ).number ( made.output_counts [ 1 ] ).add ( " from the cache, " ).number ( made.output_counts [ 2 ] ).add ( " shared, " ).number ( made.output_counts [ 3 ] ).add ( " failed" ).get ( ) : "", gui::tone::TEXT_DIM );
+	int32_t counts = gui::label ( ui, views_output_counts ( made ).get ( ), gui::tone::TEXT_DIM );
 
 	ui.nodes [ counts ].cut_end = true;
 	ui.nodes [ counts ].want_width = 1.0f;
 	gui::grow ( ui, counts, 1.0f );
+
+	if ( made.output_source == OUTPUT_SOURCE_CHECKS && made.at && made.at->game ) {
+
+		int32_t again = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Check now" ) )
+			content::checking_start ( made.checks, browsing_root ( *made.at->game ), made.at->game->checks );
+
+		gui::with_icon ( ui, again, gui::glyph::CHECK, gui::tone::TEXT_DIM );
+		gui::icon_only ( ui, again );
+		gui::flat ( ui, again );
+		gui::tip ( ui, again, "Check now: look through every file of the game" );
+
+	}
 
 	int32_t clear = ui.nodes.count ( );
 
@@ -80,7 +95,7 @@ void workshop::views_output ( shell& made ) {
 	}
 
 	if ( lines.empty ( ) )
-		gui::label ( ui, made.output_source == OUTPUT_SOURCE_BUILD ? "No builds yet" : made.output_source == OUTPUT_SOURCE_IMPORTS ? "Nothing with import settings has been loaded yet" : "Nothing has happened yet", gui::tone::TEXT_DIM );
+		gui::label ( ui, views_output_empty ( made ), gui::tone::TEXT_DIM );
 
 	for ( int32_t i = 0; i < lines.count ( ); i++ ) {
 
@@ -93,6 +108,8 @@ void workshop::views_output ( shell& made ) {
 
 		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && made.output_source == OUTPUT_SOURCE_IMPORTS && i < made.output_files.count ( ) )
 			shown = made.output_files [ i ];
+		else if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && made.output_source == OUTPUT_SOURCE_CHECKS && i < made.output_flawed.count ( ) )
+			shown = made.output_flawed [ i ];
 		else if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && views_output_place ( lines [ i ], file, number ) )
 			opening = action_line ( "code_edit" ).text ( "file", file ).number ( "line", number ).take ( );
 
@@ -117,7 +134,56 @@ void workshop::views_output ( shell& made ) {
 
 const stock::list < stock::text >& workshop::views_output_lines ( const shell& made ) {
 
-	return made.output_source == OUTPUT_SOURCE_BUILD ? made.output_build : made.output_source == OUTPUT_SOURCE_IMPORTS ? made.output_imports : made.log;
+	switch ( made.output_source ) {
+
+		case OUTPUT_SOURCE_BUILD:
+			return made.output_build;
+
+		case OUTPUT_SOURCE_IMPORTS:
+			return made.output_imports;
+
+		case OUTPUT_SOURCE_CHECKS:
+			return made.output_checks;
+
+		default:
+			return made.log;
+
+	}
+
+}
+
+stock::text workshop::views_output_counts ( const shell& made ) {
+
+	stock::writer out;
+
+	if ( made.output_source == OUTPUT_SOURCE_IMPORTS )
+		out.number ( made.output_counts [ 0 ] ).add ( " made, " ).number ( made.output_counts [ 1 ] ).add ( " from the cache, " ).number ( made.output_counts [ 2 ] ).add ( " shared, " ).number ( made.output_counts [ 3 ] ).add ( " failed" );
+	else if ( made.output_source == OUTPUT_SOURCE_CHECKS && made.checks.busy )
+		out.add ( "Checking..." );
+	else if ( made.output_source == OUTPUT_SOURCE_CHECKS && !made.output_checks.empty ( ) )
+		out.number ( made.output_checks.count ( ) ).add ( " found" );
+
+	return out.take ( );
+
+}
+
+const char* workshop::views_output_empty ( const shell& made ) {
+
+	switch ( made.output_source ) {
+
+		case OUTPUT_SOURCE_BUILD:
+			return "No builds yet";
+
+		case OUTPUT_SOURCE_IMPORTS:
+			return "Nothing with import settings has been loaded yet";
+
+		case OUTPUT_SOURCE_CHECKS:
+			return made.checks.busy ? "Looking through the files" : made.checks.done ? "Nothing is wrong" : "The files have not been checked yet";
+
+		default:
+			return "Nothing has happened yet";
+
+	}
 
 }
 
@@ -165,6 +231,14 @@ void workshop::views_output_clear ( shell& made ) {
 		made.output_build.clear ( );
 	else if ( made.output_source == OUTPUT_SOURCE_LATHE )
 		made.log.clear ( );
+
+	if ( made.output_source == OUTPUT_SOURCE_CHECKS ) {
+
+		made.output_checks.clear ( );
+		made.output_flawed.clear ( );
+		made.checks.done = false;
+
+	}
 
 	if ( made.output_source == OUTPUT_SOURCE_IMPORTS ) {
 

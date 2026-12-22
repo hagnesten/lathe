@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "code/build/tools/tools.h"
 #include "code/reflect/problems/problems.h"
+#include "content/checking/checking.h"
 #include "content/links/links.h"
 #include "content/packs/writing/writing.h"
 #include "graphics/packs/packs.h"
@@ -18,6 +19,7 @@
 #define BUNDLE_STRINGS "strings"
 #define BUNDLE_SERVER "-server"
 #define BUNDLE_LEVELS "levels"
+#define BUNDLE_FINDINGS_MOST 20
 
 namespace ship {
 
@@ -43,6 +45,7 @@ namespace ship {
 		int32_t height = 720;
 		play::timing time;
 		net::session_rules rules;
+		content::check_levels checks;
 		bool server = false;
 		play::meeting_rules layers;
 		code::build_compiler compiler = code::build_compiler::CLANG;
@@ -73,6 +76,8 @@ namespace ship {
 	bool ship_fail ( ship_result& result, const char* what, const stock::text& detail );
 
 	bool ship_shown ( const stock::text& path );
+
+	bool ship_check ( const ship_request& asked, ship_result& result );
 
 	void ship_step ( ship_result& result, const char* name );
 

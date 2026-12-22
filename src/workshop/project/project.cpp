@@ -84,9 +84,37 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	}
 
+	for ( int32_t i = 0; i < CHECKING_RULES; i++ ) {
+
+		if ( made.checks.of [ i ] == content::check_levels ( ).of [ i ] )
+			continue;
+
+		stock::lines_word ( out, "check" );
+		stock::lines_word ( out, content::checking_facts [ i ].name );
+		stock::lines_word ( out, content::checking_levels [ static_cast < int32_t > ( made.checks.of [ i ] ) ] );
+		stock::lines_end ( out );
+
+	}
+
 	play::timing_write ( made.time, out );
 	play::meeting_write ( made.layers, out );
 	net::rules_write ( made.online, out );
+
+}
+
+bool workshop::project_check_read ( const stock::lines_document& document, int32_t line, content::check_levels& out ) {
+
+	for ( int32_t rule = 0; stock::lines_tokens ( document, line ) == 3 && rule < CHECKING_RULES; rule++ )
+		for ( int32_t level = 0; stock::lines_word_is ( document, line, 1, content::checking_facts [ rule ].name ) && level < CHECKING_LEVELS; level++ )
+			if ( stock::lines_word_is ( document, line, 2, content::checking_levels [ level ] ) ) {
+
+				out.of [ rule ] = static_cast < content::check_level > ( level );
+
+				return true;
+
+			}
+
+	return false;
 
 }
 
@@ -193,8 +221,11 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 
 	}
 
+	if ( stock::lines_word_is ( document, line, 0, "check" ) )
+		fine = project_check_read ( document, line, out.checks );
+
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer or cache with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer or cache with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters or copies and off, say or stop, or simulation or network settings" ).take ( );
 
 	return fine;
 

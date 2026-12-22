@@ -257,6 +257,7 @@ SOURCES = \
 	src/code/reflect/problems/problems.cpp \
 	src/code/reflect/source/source.cpp \
 	src/code/reflect/tokens/tokens.cpp \
+	src/content/checking/checking.cpp \
 	src/content/cooking/cache/cache.cpp \
 	src/content/cooking/letters/letters.cpp \
 	src/content/cooking/noting/noting.cpp \
@@ -1169,6 +1170,7 @@ SOURCES = \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
+	src/tests/flaws_tests/flaws_tests.cpp \
 	src/tests/flesh_tests/flesh_tests.cpp \
 	src/tests/flow_tests/flow_tests.cpp \
 	src/tests/flowing_tests/flowing_tests.cpp \
@@ -1948,6 +1950,7 @@ HEADERS = \
 	src/code/reflect/problems/problems.h \
 	src/code/reflect/source/source.h \
 	src/code/reflect/tokens/tokens.h \
+	src/content/checking/checking.h \
 	src/content/cooking/cache/cache.h \
 	src/content/cooking/letters/letters.h \
 	src/content/cooking/noting/noting.h \
@@ -2888,6 +2891,7 @@ HEADERS = \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
+	src/tests/flaws_tests/flaws_tests.h \
 	src/tests/flesh_tests/flesh_tests.h \
 	src/tests/flow_tests/flow_tests.h \
 	src/tests/flowing_tests/flowing_tests.h \

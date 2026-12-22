@@ -1,0 +1,393 @@
+#include "content/checking/checking.h"
+#include "fonts/file/face/face.h"
+#include "image/decoding/decoding.h"
+#include "jobs/loops/loops.h"
+#include "maps/loading/loading.h"
+#include "models/loading/loading.h"
+#include "os/files/files/files.h"
+#include "sound/formats/reading/reading.h"
+#include "sound/songs/notes/notes.h"
+#include "sound/sources/sets/sets.h"
+#include "sound/tones/tone/tone.h"
+#include "sound/tracked/module/module.h"
+#include "stock/codecs/hashing/hashing.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+const content::check_facts content::checking_facts [ CHECKING_RULES ] = {
+
+	{ "missing", "Missing files", "Files that are named but not there" },
+	{ "unreadable", "Damaged files", "Files of the game that do not open" },
+	{ "letters", "Capital letters", "Names that Windows finds and Linux does not" },
+	{ "copies", "Copies", "Files that hold the same bytes as another" }
+
+};
+
+const char* const content::checking_levels [ CHECKING_LEVELS ] = { "off", "say", "stop" };
+
+content::check_run::~check_run ( ) {
+
+	worker.join ( );
+
+}
+
+bool content::checking_start ( check_run& run, const stock::text& root, const check_levels& levels ) {
+
+	if ( run.busy )
+		return false;
+
+	if ( run.root != root ) {
+
+		run.links = asset_links ( );
+		run.memory = check_memory ( );
+
+	}
+
+	run.root = root;
+	run.levels = levels;
+	run.found.clear ( );
+	run.finished.store ( 0 );
+	run.busy = true;
+
+	os::thread_settings how;
+
+	how.name = "lathe checks";
+
+	if ( !run.worker.start ( checking_work, &run, how ) )
+		checking_work ( &run );
+
+	return true;
+
+}
+
+bool content::checking_take ( check_run& run ) {
+
+	if ( !run.busy || run.finished.load ( ) == 0 )
+		return false;
+
+	run.worker.join ( );
+	run.busy = false;
+	run.done = true;
+
+	return true;
+
+}
+
+void content::checking_drop ( check_run& run ) {
+
+	run.worker.join ( );
+	run.root = stock::text ( );
+	run.links = asset_links ( );
+	run.memory = check_memory ( );
+	run.found.clear ( );
+	run.busy = false;
+	run.done = false;
+
+}
+
+void content::checking_work ( void* given ) {
+
+	check_run& run = *static_cast < check_run* > ( given );
+
+	run.fine = links_scan ( run.links, run.root );
+
+	if ( run.fine )
+		checking_run ( run.links, run.levels, run.memory, run.found );
+
+	run.finished.store ( 1 );
+
+}
+
+int32_t content::checking_rule_named ( const stock::text& name ) {
+
+	for ( int32_t i = 0; i < CHECKING_RULES; i++ )
+		if ( name == checking_facts [ i ].name )
+			return i;
+
+	return -1;
+
+}
+
+int32_t content::checking_level_named ( const stock::text& name ) {
+
+	for ( int32_t i = 0; i < CHECKING_LEVELS; i++ )
+		if ( name == checking_levels [ i ] )
+			return i;
+
+	return -1;
+
+}
+
+void content::checking_run ( const asset_links& links, const check_levels& levels, check_memory& memory, stock::list < check_finding >& out ) {
+
+	out.clear ( );
+	checking_names ( links, levels, out );
+	checking_files ( links, levels, memory, out );
+
+}
+
+void content::checking_names ( const asset_links& links, const check_levels& levels, stock::list < check_finding >& out ) {
+
+	for ( const link_file& one : links.files ) {
+
+		stock::group < stock::text > said;
+
+		for ( int32_t i = 0; levels.on ( check_rule::MISSING ) && i < one.missing.count ( ); i++ )
+			if ( said.add ( one.missing [ i ] ) )
+				out.push ( check_finding { check_rule::MISSING, one.path, one.missing [ i ] } );
+
+		for ( int32_t i = 0; levels.on ( check_rule::LETTERS ) && i < one.mentions.count ( ); i++ ) {
+
+			const link_mention& mention = one.mentions [ i ];
+			int32_t used = links_resolve ( links, one, mention );
+
+			if ( used < 0 )
+				continue;
+
+			stock::text path = links.files [ used ].path;
+
+			if ( mention.cue )
+				path = stock::path_join ( stock::path_parent ( path ), stock::path_stem ( path ) );
+
+			if ( !checking_spelled ( mention.words, path ) && !checking_spelled ( links_unescape ( mention.words ), path ) && said.add ( path ) )
+				out.push ( check_finding { check_rule::LETTERS, one.path, links.files [ used ].path } );
+
+		}
+
+	}
+
+}
+
+bool content::checking_spelled ( const stock::text& words, const stock::text& path ) {
+
+	stock::text named = links_key ( stock::path_name ( path ) );
+	stock::text folded = links_key ( words );
+	int32_t at = folded.size ( ) - named.size ( );
+	int32_t from = path.size ( ) - named.size ( );
+
+	while ( at >= 0 && !( folded.part ( at, named.size ( ) ) == named ) )
+		at--;
+
+	if ( at < 0 )
+		return true;
+
+	for ( int32_t i = 0; i < named.size ( ); i++ )
+		if ( words [ at + i ] != path [ from + i ] )
+			return false;
+
+	for ( at--, from--; at > 0 && from > 0; ) {
+
+		bool parted = ( words [ at ] == '/' || words [ at ] == '\\' ) && path [ from ] == '/';
+		int32_t length = 0;
+
+		if ( !parted )
+			return true;
+
+		at--;
+		from--;
+
+		while ( at - length >= 0 && from - length >= 0 && folded [ at - length ] == stock::lower ( path [ from - length ] ) && path [ from - length ] != '/' )
+			length++;
+
+		if ( length == 0 || from - length < 0 || path [ from - length ] != '/' || ( at - length >= 0 && folded [ at - length ] != '/' && folded [ at - length ] != '\\' && !links_cut ( folded [ at - length ] ) ) )
+			return true;
+
+		for ( int32_t i = 0; i < length; i++ )
+			if ( words [ at - i ] != path [ from - i ] )
+				return false;
+
+		at -= length;
+		from -= length;
+
+	}
+
+	return true;
+
+}
+
+bool content::checking_plays ( const stock::text& path, const stock::list < uint8_t >& bytes, stock::text& why ) {
+
+	const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
+	sound::sound_set set;
+	sound::tone tone;
+	sound::note_song song;
+	sound::tracked_song tracked;
+	sound::clip clip;
+
+	if ( sound::sets_known ( path ) )
+		return sound::sets_read ( letters, bytes.count ( ), set, why );
+
+	if ( sound::tone_known ( path ) )
+		return sound::tone_read ( letters, bytes.count ( ), tone, why );
+
+	if ( sound::notes_known ( path ) )
+		return sound::notes_read ( bytes.data ( ), bytes.count ( ), song, why );
+
+	if ( sound::tracked_known ( path ) )
+		return sound::tracked_read ( bytes.data ( ), bytes.count ( ), tracked, why );
+
+	return sound::reading_clip ( bytes.data ( ), bytes.count ( ), clip, why );
+
+}
+
+bool content::checking_opens ( const stock::text& path, asset_kind kind, const stock::list < uint8_t >& bytes, stock::text& why ) {
+
+	image::picture picture;
+	fonts::face face;
+	models::model model;
+	maps::map_document map;
+
+	switch ( kind ) {
+
+		case asset_kind::PICTURE:
+			return image::decoding_read ( bytes.data ( ), bytes.count ( ), "", picture, why );
+
+		case asset_kind::SOUND:
+			return checking_plays ( path, bytes, why );
+
+		case asset_kind::MODEL:
+			return models::loading_parse ( path, model, why );
+
+		case asset_kind::MAP:
+			return maps::map_load ( path, map, why );
+
+		case asset_kind::FONT:
+
+			why = stock::text ( "it is not a font this reads" );
+
+			return fonts::face_open ( fonts::view { bytes.data ( ), bytes.count ( ) }, 0, face );
+
+		default:
+			return true;
+
+	}
+
+}
+
+void content::checking_read ( const link_file& one, check_file& out ) {
+
+	stock::list < uint8_t > bytes;
+
+	out = check_file ( );
+	out.size = one.size;
+	out.modified = one.modified;
+
+	if ( os::file_load ( one.path, bytes ) != os::file_error::NONE ) {
+
+		out.why = stock::text ( "it cannot be read" );
+
+		return;
+
+	}
+
+	out.hash = stock::hash_bytes ( bytes.data ( ), bytes.count ( ) );
+	out.fine = checking_opens ( one.path, one.kind, bytes, out.why );
+
+}
+
+void content::checking_files ( const asset_links& links, const check_levels& levels, check_memory& memory, stock::list < check_finding >& out ) {
+
+	stock::list < int32_t > unread;
+	stock::list < check_file > fresh;
+	jobs::pool on;
+
+	memory.read = 0;
+
+	if ( !levels.on ( check_rule::UNREADABLE ) && !levels.on ( check_rule::COPIES ) )
+		return;
+
+	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
+
+		const link_file& one = links.files [ i ];
+		const check_file* known = memory.files.find ( one.path );
+
+		if ( one.kind != asset_kind::NONE && ( !known || known->size != one.size || known->modified != one.modified || !known->fine ) )
+			unread.push ( i );
+
+	}
+
+	fresh.resize ( unread.count ( ) );
+	on.start ( unread.count ( ) > CHECKING_GRAIN ? 0 : 1 );
+	jobs::parallel_for ( on, unread.count ( ), CHECKING_GRAIN, [ & ] ( const jobs::piece& part ) {
+
+		for ( int64_t i = part.begin; i < part.end; i++ )
+			checking_read ( links.files [ unread [ static_cast < int32_t > ( i ) ] ], fresh [ static_cast < int32_t > ( i ) ] );
+
+	} );
+	on.stop ( );
+	memory.read = unread.count ( );
+
+	for ( int32_t i = 0; i < unread.count ( ); i++ )
+		memory.files.set ( links.files [ unread [ i ] ].path, stock::move ( fresh [ i ] ) );
+
+	for ( const link_file& one : links.files ) {
+
+		const check_file* known = one.kind != asset_kind::NONE && levels.on ( check_rule::UNREADABLE ) ? memory.files.find ( one.path ) : nullptr;
+
+		if ( known && !known->fine )
+			out.push ( check_finding { check_rule::UNREADABLE, one.path, known->why } );
+
+	}
+
+	if ( levels.on ( check_rule::COPIES ) )
+		checking_copies ( links, memory, out );
+
+}
+
+void content::checking_copies ( const asset_links& links, const check_memory& memory, stock::list < check_finding >& out ) {
+
+	stock::table < uint64_t, int32_t > first;
+
+	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
+
+		const link_file& one = links.files [ i ];
+		const check_file* known = one.kind != asset_kind::NONE && one.size > 0 ? memory.files.find ( one.path ) : nullptr;
+
+		if ( !known || known->hash == 0 )
+			continue;
+
+		const int32_t* before = first.find ( known->hash );
+
+		if ( !before )
+			first.set ( known->hash, i );
+		else if ( links.files [ *before ].kind == one.kind && links.files [ *before ].size == one.size )
+			out.push ( check_finding { check_rule::COPIES, one.path, links.files [ *before ].path } );
+
+	}
+
+}
+
+stock::text content::checking_said ( int32_t count ) {
+
+	if ( count == 0 )
+		return stock::text ( "nothing is wrong" );
+
+	return stock::writer ( ).number ( count ).add ( count == 1 ? " thing to look at" : " things to look at" ).take ( );
+
+}
+
+stock::text content::checking_line ( const check_finding& one, const stock::text& shown ) {
+
+	stock::writer out;
+
+	out.add ( shown );
+
+	switch ( one.rule ) {
+
+		case check_rule::MISSING:
+			return out.add ( " names " ).add ( one.words ).add ( ", which is not there" ).take ( );
+
+		case check_rule::UNREADABLE:
+			return out.add ( " does not open: " ).add ( one.words ).take ( );
+
+		case check_rule::LETTERS:
+			return out.add ( " names " ).add ( stock::path_name ( one.words ) ).add ( " with other capital letters than the file has" ).take ( );
+
+		case check_rule::COPIES:
+			return out.add ( " holds the same as " ).add ( stock::path_name ( one.words ) ).take ( );
+
+	}
+
+	return out.take ( );
+
+}

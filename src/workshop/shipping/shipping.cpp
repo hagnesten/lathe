@@ -94,6 +94,7 @@ bool workshop::shipping_request ( const project& game, const document& doc, cons
 	asked.layers = game.layers;
 	asked.content = browsing_root ( game );
 	asked.cache = project_path ( game, game.cache );
+	asked.checks = game.checks;
 	asked.out = folder && folder [ 0 ] ? code::build_absolute ( stock::text ( folder ) ) : stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( game.name ).add ( server ? BUNDLE_SERVER : "" ).get ( ) ) );
 	asked.build = stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/modules/" ).add ( game.name ).add ( "-ship" ).get ( ) ) );
 

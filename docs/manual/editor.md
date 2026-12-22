@@ -247,6 +247,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 | `content_replace file=... with=...` | Makes every file that names the first name the second instead; the first may be missing |
 | `content_unused` | Lists the unused files with their sizes in bytes |
 | `content_missing` | Lists names that lead to no file, each after the file that holds it |
+| `content_check` | Runs the project's [checks](importing.md#checks) and lists what is wrong: the check, the file, then what is wrong with it |
 
 ## Menus
 
@@ -633,6 +634,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Editor | Code editor: automatic, Visual Studio or VS Code ([above](#code-in-visual-studio)) | `code_editor_use editor=vscode` |
 | Project | Name, scene, code folder, controls (action file), mixer, shared cache ([importing.md](importing.md#the-cache)), window width and height, players, compiler | `project_set field=width value=1920` |
 | Project | Pictures: how carefully they are [packed](materials.md#packed-pictures) | `project_set field=pictures value=best` |
+| Project | File checks ([importing.md](importing.md#checks)) | `project_set field=check_missing value=stop` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 
 The Editor page is kept in `appearance.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.project` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene, code folder or way to pack pictures is used the next time the project opens.
@@ -750,7 +752,7 @@ The code is also checked as it is typed, so mistakes show before a build (`src/c
 
 The Error List has a row for each problem: its mark, the message, the file and the line. The Errors, Warnings and Messages buttons show their counts and hide or show their rows, and the search field keeps the rows whose message or file holds the words. A click picks a row and a double click opens its file at its line.
 
-The Output view shows the output from Build, from Lathe or from Imports ([importing.md](importing.md#the-cache)), picked above it. Build has one block per build: when it started, each problem as `file(line,column): level: message`, and how it ended, with the time and the counts. A double click on a problem's line opens it. Lathe is everything the editor said, as in the Console. Clear all empties the one shown; Build keeps its newest 4000 lines.
+The Output view shows the output from Build, from Lathe, from Imports ([importing.md](importing.md#the-cache)) or from Checks ([importing.md](importing.md#checks)), picked above it. Build has one block per build: when it started, each problem as `file(line,column): level: message`, and how it ended, with the time and the counts. A double click on a problem's line opens it. Lathe is everything the editor said, as in the Console. Clear all empties the one shown; Build keeps its newest 4000 lines.
 
 ### The Log
 

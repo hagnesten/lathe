@@ -760,6 +760,9 @@
     <Filter Include="src\content">
       <UniqueIdentifier>{229FA851-2E56-3D26-76FE-59FB1420D18C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\checking">
+      <UniqueIdentifier>{C00729D5-8EDE-A85A-9206-70921DE0AEEF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\cooking">
       <UniqueIdentifier>{762DC494-F359-E089-8D6C-C1C0C02EF24E}</UniqueIdentifier>
     </Filter>
@@ -3877,6 +3880,9 @@
     <Filter Include="src\tests\flatten_tests">
       <UniqueIdentifier>{7712B3E6-C9CE-98FF-57C9-1186A228A495}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\flaws_tests">
+      <UniqueIdentifier>{9AF0A0C9-8363-F38A-3019-E8E3C827B0BE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\flesh_tests">
       <UniqueIdentifier>{86B6B07E-C2A3-C585-01A7-54F1C2973C9A}</UniqueIdentifier>
     </Filter>
@@ -6284,6 +6290,9 @@
     </ClCompile>
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp">
       <Filter>src\code\reflect\tokens</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\checking\checking.cpp">
+      <Filter>src\content\checking</Filter>
     </ClCompile>
     <ClCompile Include="src\content\cooking\cache\cache.cpp">
       <Filter>src\content\cooking\cache</Filter>
@@ -8943,6 +8952,9 @@
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp">
       <Filter>src\tests\flatten_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\flaws_tests\flaws_tests.cpp">
+      <Filter>src\tests\flaws_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\flesh_tests\flesh_tests.cpp">
       <Filter>src\tests\flesh_tests</Filter>
     </ClCompile>
@@ -11275,6 +11287,9 @@
     </ClInclude>
     <ClInclude Include="src\code\reflect\tokens\tokens.h">
       <Filter>src\code\reflect\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\checking\checking.h">
+      <Filter>src\content\checking</Filter>
     </ClInclude>
     <ClInclude Include="src\content\cooking\cache\cache.h">
       <Filter>src\content\cooking\cache</Filter>
@@ -14056,6 +14071,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h">
       <Filter>src\tests\flatten_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\flaws_tests\flaws_tests.h">
+      <Filter>src\tests\flaws_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\flesh_tests\flesh_tests.h">
       <Filter>src\tests\flesh_tests</Filter>

@@ -1,0 +1,170 @@
+#include "tests/flaws_tests/flaws_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/cooking_tests/cooking_tests.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "os/files/files/files.h"
+#include "ship/bundle/bundle.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+#include "workshop/actions/actions.h"
+#include "workshop/project/project.h"
+#include "workshop/shell/shell.h"
+#include "workshop/views/output/output.h"
+
+int32_t tests::flaws_count ( const stock::list < content::check_finding >& found, content::check_rule rule ) {
+
+	int32_t count = 0;
+
+	for ( const content::check_finding& one : found )
+		count += one.rule == rule ? 1 : 0;
+
+	return count;
+
+}
+
+bool tests::flaws_has ( const stock::list < content::check_finding >& found, content::check_rule rule, const char* path, const char* words ) {
+
+	for ( const content::check_finding& one : found )
+		if ( one.rule == rule && one.path.ends ( path ) && one.words.ends ( words ) )
+			return true;
+
+	return false;
+
+}
+
+void tests::flaws_are_found_by_every_rule ( check& report ) {
+
+	needs_bench bench;
+	content::asset_links links;
+	content::check_levels levels;
+	content::check_memory memory;
+	stock::list < content::check_finding > found;
+
+	if ( !needs_make ( bench, report ) )
+		return;
+
+	cooking_stripes ( stock::path_join ( bench.game, "art/hero.png" ) );
+	cooking_stripes ( stock::path_join ( bench.game, "art/twin.png" ) );
+	levels.of [ static_cast < int32_t > ( content::check_rule::COPIES ) ] = content::check_level::SAY;
+	report.expect ( content::links_scan ( links, bench.game ), "the game's folder is read" );
+	content::checking_run ( links, levels, memory, found );
+	report.expect ( flaws_has ( found, content::check_rule::MISSING, "project/bench.scene", "art/lost.png" ) && flaws_has ( found, content::check_rule::MISSING, "module/rules.cpp", "art/gone.png" ), "a name that leads nowhere is found in a scene and in code" );
+	report.expect ( flaws_has ( found, content::check_rule::LETTERS, "project/bench.scene", "art/hero.png" ) && flaws_count ( found, content::check_rule::LETTERS ) == 1, "Hero.png is not hero.png on every system, and nothing else is misspelled" );
+	report.expect ( flaws_has ( found, content::check_rule::UNREADABLE, "art/tiles.png", "" ) && flaws_has ( found, content::check_rule::UNREADABLE, "sounds/coin.wav", "" ) && !flaws_has ( found, content::check_rule::UNREADABLE, "art/hero.png", "" ), "a picture and a sound that do not open are found, and one that opens is not" );
+	report.expect ( flaws_has ( found, content::check_rule::COPIES, "art/twin.png", "art/hero.png" ) && !flaws_has ( found, content::check_rule::COPIES, "sounds/coin.wav", "" ), "copies of one kind are found once" );
+
+	for ( content::check_level& one : levels.of )
+		one = content::check_level::OFF;
+
+	content::checking_run ( links, levels, memory, found );
+	report.expect ( found.empty ( ), "a rule that is off says nothing" );
+	report.expect ( content::checking_spelled ( stock::text ( "Art/hero.png" ), stock::text ( "C:/game/art/hero.png" ) ) == false && content::checking_spelled ( stock::text ( "../ART.old/hero.png" ), stock::text ( "C:/game/art/hero.png" ) ), "folders are compared letter by letter too, and only when they are the same folder" );
+
+}
+
+void tests::flaws_open_only_what_changed ( check& report ) {
+
+	needs_bench bench;
+	content::check_run run;
+	content::check_levels levels;
+
+	if ( !needs_make ( bench, report ) )
+		return;
+
+	const char* pictures [ ] = { "art/hero.png", "art/tiles.png", "models/my skin.png", "models/wood (1).png" };
+
+	for ( const char* one : pictures )
+		cooking_stripes ( stock::path_join ( bench.game, one ) );
+
+	content::checking_start ( run, bench.game, levels );
+	report.expect ( !content::checking_start ( run, bench.game, levels ), "one look at a time" );
+	run.worker.join ( );
+	report.expect ( content::checking_take ( run ) && run.fine && run.memory.read >= 8, "the first look opens every file" );
+
+	int32_t damaged = flaws_count ( run.found, content::check_rule::UNREADABLE );
+
+	content::checking_start ( run, bench.game, levels );
+	run.worker.join ( );
+	content::checking_take ( run );
+	report.same ( run.memory.read, damaged, "the next opens only those that did not open" );
+	build_write ( bench.game, "art/hero.png", "not a picture any more" );
+	content::checking_start ( run, bench.game, levels );
+	run.worker.join ( );
+	content::checking_take ( run );
+	report.expect ( run.memory.read == damaged + 1 && flaws_has ( run.found, content::check_rule::UNREADABLE, "art/hero.png", "" ), "and one that changed is opened again" );
+
+}
+
+void tests::flaws_stop_a_ship_when_asked ( check& report ) {
+
+	needs_bench bench;
+	ship::ship_request asked;
+	ship::ship_result made;
+
+	if ( !needs_make ( bench, report ) )
+		return;
+
+	asked.content = bench.game;
+	report.expect ( ship::ship_check ( asked, made ) && made.problem.empty ( ), "a rule that only says so never stops a ship" );
+	asked.checks.of [ static_cast < int32_t > ( content::check_rule::MISSING ) ] = content::check_level::STOP;
+
+	bool refused = !ship::ship_check ( asked, made );
+
+	report.expect ( refused && made.problem.find ( "project/bench.scene names art/lost.png, which is not there" ) > 0 && made.problem.find ( "bumps.png" ) < 0, made.problem.get ( ) );
+
+}
+
+void tests::flaws_show_in_the_output_and_settings ( check& report ) {
+
+	needs_bench bench;
+	journal_bench scene;
+	workshop::project opened;
+	workshop::project again;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	stock::writer said;
+	stock::text why;
+	fonts::face font;
+
+	if ( !needs_make ( bench, report ) || !report.expect ( workshop::project_open ( bench.project_file, opened, why ), "the project opens" ) )
+		return;
+
+	journal_bench_start ( scene );
+	workshop::actions_builtin ( registry );
+	at.doc = &scene.doc;
+	at.game = &opened;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &scene.doc, registry, at, &font, true );
+
+	workshop::action_result listed = workshop::actions_command ( registry, at, "content_check" );
+
+	report.expect ( listed.fine && listed.value.find ( "missing\tproject/bench.scene\tproject/bench.scene names art/lost.png, which is not there\n" ) >= 0, listed.value.get ( ) );
+
+	workshop::action_result set = workshop::actions_command ( registry, at, "project_set field=check_missing value=stop" );
+	workshop::action_result wrong = workshop::actions_command ( registry, at, "project_set field=check_missing value=loud" );
+
+	report.expect ( set.fine && workshop::project_open ( bench.project_file, again, why ) && again.checks.of [ 0 ] == content::check_level::STOP && again.checks.of [ 1 ] == content::check_level::SAY, set.message.get ( ) );
+	report.expect ( !wrong.fine && wrong.message == "a check is off, say or stop", wrong.message.get ( ) );
+	workshop::shell_show ( made, workshop::dock_view::OUTPUT );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.output_checks.count ( ) > 0 && shell_node ( made, gui::node_kind::TEXT, "project/bench.scene names art/lost.png, which is not there" ), "the Output view lists what was found" );
+
+	int32_t uneven = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
+
+	report.same ( uneven, 0, said.get ( ) );
+
+}
+
+void tests::flaws_tests ( suite& into ) {
+
+	into.add ( "flaws_are_found_by_every_rule", flaws_are_found_by_every_rule );
+	into.add ( "flaws_open_only_what_changed", flaws_open_only_what_changed );
+	into.add ( "flaws_stop_a_ship_when_asked", flaws_stop_a_ship_when_asked );
+	into.add ( "flaws_show_in_the_output_and_settings", flaws_show_in_the_output_and_settings );
+
+}

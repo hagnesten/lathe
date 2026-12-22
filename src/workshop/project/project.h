@@ -5,6 +5,7 @@
 #include "stock/formats/lines/lines.h"
 #include "code/build/tools/tools.h"
 #include "graphics/packs/packs.h"
+#include "content/checking/checking.h"
 #include "play/timing/timing.h"
 #include "play/meeting/meeting.h"
 #include "net/sessions/rules/rules.h"
@@ -37,6 +38,7 @@ namespace workshop {
 		play::timing time;
 		play::meeting_rules layers;
 		net::session_rules online;
+		content::check_levels checks;
 
 	};
 
@@ -56,6 +58,8 @@ namespace workshop {
 	const project_text* project_text_of ( const stock::text& field );
 
 	void project_write ( const project& made, stock::lines_writer& out );
+
+	bool project_check_read ( const stock::lines_document& document, int32_t line, content::check_levels& out );
 
 	bool project_read ( const char* letters, int32_t size, project& out, stock::text& why );
 

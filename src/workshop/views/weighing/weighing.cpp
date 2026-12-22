@@ -190,7 +190,7 @@ void workshop::views_weighing_files ( shell& made ) {
 
 	stock::text path = stock::path_join ( state.root, opened );
 
-	made.content_folder = stock::path_parent ( path );
+	made.content.folder = stock::path_parent ( path );
 	views_content_pick ( made, path, listing_kind_of ( path, false ) );
 	shell_show ( made, dock_view::CONTENT );
 

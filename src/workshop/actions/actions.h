@@ -17,6 +17,7 @@
 #include "workshop/keeping/keeping.h"
 #include "workshop/takes/takes.h"
 #include "world/links/transforms/transforms.h"
+#include "content/checking/checking.h"
 #include "content/intake/intake.h"
 #include "gui/nodes/nodes.h"
 
@@ -179,6 +180,7 @@ namespace workshop {
 		bool* script_asked = nullptr;
 		int32_t scripts = 0;
 		content::intake* intake = nullptr;
+		content::check_run* checks = nullptr;
 		bool* scene_asked = nullptr;
 		bool* project_asked = nullptr;
 		stock::text* project_wanted = nullptr;

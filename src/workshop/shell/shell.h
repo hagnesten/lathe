@@ -457,6 +457,8 @@ namespace workshop {
 		errors_view errors;
 		log_view logbook;
 		stock::list < stock::text > output_build;
+		stock::list < stock::text > output_checks;
+		stock::list < stock::text > output_flawed;
 		references_view references;
 		code_view code;
 		leaving_view leaving;
@@ -573,6 +575,7 @@ namespace workshop {
 		cutting_sheet cutting;
 		trying_state trying;
 		content::intake intake;
+		content::check_run checks;
 
 	};
 
@@ -689,6 +692,8 @@ namespace workshop {
 	void shell_assets ( shell& made );
 
 	void shell_intake ( shell& made );
+
+	void shell_checked ( shell& made );
 
 	void shell_brought ( shell& made );
 
