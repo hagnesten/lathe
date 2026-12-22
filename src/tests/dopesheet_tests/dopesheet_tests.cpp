@@ -5,6 +5,7 @@
 #include "animation/clips/clips.h"
 #include "animation/posing/posing.h"
 #include "workshop/views/animation/animation.h"
+#include "workshop/views/picking/picking.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/naming/naming.h"
@@ -387,8 +388,175 @@ void tests::dopesheet_plays_the_clip_without_playing_the_game ( check& report ) 
 
 }
 
+void tests::dopesheet_boxes_copies_and_pastes_keys ( check& report ) {
+
+	dopesheet_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	dopesheet_start ( made );
+	fonts::pixel_font_open ( bytes, font );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		uint64_t target = i == 0 ? made.arm : made.hand;
+
+		dopesheet_run ( made, stock::writer ( ).add ( "animation_key_set id=@" ).natural ( made.clip ).add ( " target=@" ).natural ( target ).add ( " channel=angle time=0.1 value=0.5" ).get ( ) );
+		dopesheet_run ( made, stock::writer ( ).add ( "animation_key_set id=@" ).natural ( made.clip ).add ( " target=@" ).natural ( target ).add ( " channel=angle time=0.3 value=1" ).get ( ) );
+
+	}
+
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	workshop::shell_act ( shell, stock::writer ( ).add ( "animation_edit id=@" ).natural ( made.clip ).get ( ) );
+	shell_frame_at ( shell, nullptr, false );
+	shell_frame_at ( shell, nullptr, false );
+
+	const gui::node* found = dopesheet_view ( shell );
+
+	if ( !report.expect ( found != nullptr, "the Animation view is there" ) )
+		return;
+
+	gui::node view = *found;
+	world::entity clip;
+	world::entity animator;
+	animation::clip_data data;
+
+	workshop::views_animation_load ( shell, clip, animator, data );
+
+	workshop::sheet_box box = workshop::views_animation_box ( shell, view.x, view.y, view.width, view.height, data );
+	float left = workshop::views_animation_x ( box, 0.05f );
+	float right = workshop::views_animation_x ( box, 0.4f );
+	float top = box.rows_top + 4.0f;
+	float bottom = box.rows_top + ANIMATION_ROW * 4.0f - 4.0f;
+	float third = box.rows_top + ANIMATION_ROW * 3.5f;
+	int32_t steps = made.bench.doc.at;
+
+	report.expect ( !workshop::views_picking_shortcut ( shell, "Ctrl+A" ), "before the view is clicked the shortcuts are the scene's" );
+	shell_pointer_held ( shell, left, top, false, false );
+	shell_pointer_held ( shell, left, top, true, false );
+	shell_pointer_held ( shell, right, bottom, true, false );
+	shell_pointer_held ( shell, right, bottom, false, false );
+
+	int32_t boxed = shell.animation.picked.count ( );
+
+	report.expect ( boxed >= 4 && made.bench.doc.at == steps, "a box over the rows picks the keys in it" );
+
+	float from = workshop::views_animation_x ( box, 0.3f );
+	float to = workshop::views_animation_x ( box, 0.4f );
+
+	shell_pointer_held ( shell, from, third, false, false );
+	shell_pointer_held ( shell, from, third, true, false );
+	shell_pointer_held ( shell, to, third, true, false );
+	shell_pointer_held ( shell, to, third, false, false );
+	workshop::views_animation_load ( shell, clip, animator, data );
+	report.expect ( made.bench.doc.at == steps + 1 && data.tracks.count ( ) == 2 && data.tracks [ 0 ].keys [ 0 ].time == 0.2f && data.tracks [ 0 ].keys [ 1 ].time == 0.4f && data.tracks [ 1 ].keys [ 0 ].time == 0.2f && data.tracks [ 1 ].keys [ 1 ].time == 0.4f, "dragging one moves them all, on every row, in one step" );
+	report.expect ( shell.animation.picked.count ( ) == boxed && workshop::shell_shortcut ( shell, "Ctrl+C" ) && made.bench.doc.at == steps + 1, "they stay picked, and Ctrl+C keeps them" );
+	workshop::shell_act ( shell, "animation_time time=0.7" );
+	report.expect ( workshop::shell_shortcut ( shell, "Ctrl+V" ) && made.bench.doc.at == steps + 2, "Ctrl+V puts them at the playhead in one step" );
+	workshop::views_animation_load ( shell, clip, animator, data );
+	report.expect ( data.tracks [ 0 ].keys.count ( ) == 4 && data.tracks [ 1 ].keys.count ( ) == 4 && data.tracks [ 1 ].keys [ 2 ].time == 0.7f && data.tracks [ 1 ].keys [ 3 ].time == 0.9f && data.tracks [ 1 ].keys [ 3 ].value == 1.0f, "as far apart as they were, with their values" );
+	report.expect ( workshop::shell_shortcut ( shell, "Ctrl+A" ) && shell.animation.picked.count ( ) == 8 && workshop::shell_shortcut ( shell, "Delete" ) && made.bench.doc.at == steps + 3, "Ctrl+A picks every key and Delete takes them out in one step" );
+	workshop::views_animation_load ( shell, clip, animator, data );
+	report.expect ( data.tracks.empty ( ) && world::scenes_find ( made.bench.game, made.arm ).valid ( ), "and nothing else" );
+
+}
+
+void tests::dopesheet_zooms_where_the_pointer_is ( check& report ) {
+
+	dopesheet_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	dopesheet_start ( made );
+	fonts::pixel_font_open ( bytes, font );
+	dopesheet_run ( made, stock::writer ( ).add ( "animation_key_set id=@" ).natural ( made.clip ).add ( " target=@" ).natural ( made.arm ).add ( " channel=angle time=0.5 value=1" ).get ( ) );
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	workshop::shell_act ( shell, stock::writer ( ).add ( "animation_edit id=@" ).natural ( made.clip ).get ( ) );
+	shell_frame_at ( shell, nullptr, false );
+	shell_frame_at ( shell, nullptr, false );
+
+	const gui::node* found = dopesheet_view ( shell );
+
+	if ( !report.expect ( found != nullptr, "the Animation view is there" ) )
+		return;
+
+	gui::node view = *found;
+	world::entity clip;
+	world::entity animator;
+	animation::clip_data data;
+
+	workshop::views_animation_load ( shell, clip, animator, data );
+
+	workshop::sheet_box box = workshop::views_animation_box ( shell, view.x, view.y, view.width, view.height, data );
+	float x = workshop::views_animation_x ( box, 0.5f );
+
+	for ( int32_t i = 0; i < 6; i++ )
+		shell_pointer ( shell, x, view.y + 8.0f, false, false, 1.0f );
+
+	workshop::sheet_box near = workshop::views_animation_box ( shell, view.x, view.y, view.width, view.height, data );
+
+	report.expect ( near.scale > box.scale * 3.5f && stock::abs ( workshop::views_animation_x ( near, 0.5f ) - x ) < 0.1f, "the wheel over the ruler zooms in, and the time under the pointer stays there" );
+	report.expect ( !workshop::views_animation_inside ( near, workshop::views_animation_x ( near, 0.0f ) ), "times that no longer fit are left out" );
+	shell_pointer_held ( shell, x, near.rows_top + ANIMATION_ROW * 1.5f, false, false );
+	shell_pointer_held ( shell, x, near.rows_top + ANIMATION_ROW * 1.5f, true, false );
+	shell_pointer_held ( shell, x, near.rows_top + ANIMATION_ROW * 1.5f, false, false );
+	report.expect ( shell.animation.picked.count ( ) == 1, "a key is still picked where it is drawn" );
+
+	for ( int32_t i = 0; i < 8; i++ )
+		shell_pointer ( shell, x, view.y + 8.0f, false, false, -1.0f );
+
+	near = workshop::views_animation_box ( shell, view.x, view.y, view.width, view.height, data );
+	report.expect ( near.scale == box.scale && near.offset == 0.0f, "zoomed out again the whole clip fits" );
+	workshop::shell_act ( shell, "animation_zoom from=0.4 to=0.6" );
+	workshop::shell_act ( shell, "animation_zoom from=0.6 to=0.4" );
+	shell_frame_at ( shell, nullptr, false );
+	near = workshop::views_animation_box ( shell, view.x, view.y, view.width, view.height, data );
+	report.expect ( stock::abs ( workshop::views_animation_x ( near, 0.4f ) - box.time_left ) < 0.1f && stock::abs ( workshop::views_animation_x ( near, 0.6f ) - box.time_right ) < 0.1f, "a stretch asked for by its times fills the view, and one that ends before it starts is refused" );
+
+}
+
+void tests::dopesheet_keys_copy_into_another_clip ( check& report ) {
+
+	dopesheet_bench made;
+
+	dopesheet_start ( made );
+
+	uint64_t other = workshop::actions_id ( dopesheet_run ( made, stock::writer ( ).add ( "animation_clip_create id=@" ).natural ( made.hero ).add ( " name=Other length=2" ).get ( ) ).get ( ) );
+
+	dopesheet_run ( made, stock::writer ( ).add ( "animation_key_set id=@" ).natural ( other ).add ( " target=@" ).natural ( made.arm ).add ( " channel=angle time=0 value=0" ).get ( ) );
+	dopesheet_run ( made, stock::writer ( ).add ( "animation_key_set id=@" ).natural ( made.clip ).add ( " target=@" ).natural ( made.hand ).add ( " channel=angle time=0.2 value=2 curve=bezier" ).get ( ) );
+	dopesheet_run ( made, stock::writer ( ).add ( "animation_event id=@" ).natural ( made.clip ).add ( " time=0.4 name=wave" ).get ( ) );
+
+	int32_t steps = made.bench.doc.at;
+	stock::text line = stock::writer ( ).add ( "animation_keys_copy id=@" ).natural ( made.clip ).add ( " times=\"0.2 0.4\" to=1 into=@" ).natural ( other ).take ( );
+	stock::text said = dopesheet_run ( made, line.get ( ) );
+	animation::clip_data data;
+	stock::text why;
+
+	report.expect ( !said.starts ( "refused" ) && made.bench.doc.at == steps + 1, said.get ( ) );
+	animation::clips_read ( made.bench.game, world::scenes_find ( made.bench.game, other ), data, why );
+
+	int32_t hand = data.names.count ( ) > 1 ? animation::clips_track_find ( data, 1, CHANNELS_ANGLE ) : -1;
+	int32_t event = animation::clips_track_find ( data, CLIPS_SELF, CHANNELS_EVENT );
+
+	if ( report.expect ( data.tracks.count ( ) == 3 && hand >= 0 && event >= 0, "the other clip has the hand's track and the event beside its own" ) ) {
+
+		report.expect ( data.tracks [ hand ].keys [ 0 ].time == 1.0f && data.tracks [ hand ].keys [ 0 ].value == 2.0f && data.tracks [ hand ].keys [ 0 ].curve == CLIPS_BEZIER, "the key keeps its value and curve" );
+		report.expect ( stock::abs ( data.tracks [ event ].keys [ 0 ].time - 1.2f ) < 1.0e-5f && data.names [ static_cast < int32_t > ( data.tracks [ event ].keys [ 0 ].value ) ] == "wave", "and the event its name" );
+
+	}
+
+	report.expect ( dopesheet_run ( made, stock::writer ( ).add ( "animation_keys_copy id=@" ).natural ( made.clip ).add ( " times=\"0.2 0.4\" to=0.9" ).get ( ) ).starts ( "refused" ) && dopesheet_run ( made, stock::writer ( ).add ( "animation_keys_copy id=@" ).natural ( made.clip ).add ( " times=0.2 to=0 into=@" ).natural ( made.arm ).get ( ) ).starts ( "refused" ) && dopesheet_run ( made, stock::writer ( ).add ( "animation_keys_copy id=@" ).natural ( made.clip ).add ( " times=0.6 to=0" ).get ( ) ).starts ( "refused" ) && made.bench.doc.at == steps + 1, "past the end, into something that is no clip and without a key they are refused" );
+
+}
+
 void tests::dopesheet_tests ( suite& into ) {
 
+	into.add ( "dopesheet_boxes_copies_and_pastes_keys", dopesheet_boxes_copies_and_pastes_keys );
+	into.add ( "dopesheet_zooms_where_the_pointer_is", dopesheet_zooms_where_the_pointer_is );
+	into.add ( "dopesheet_keys_copy_into_another_clip", dopesheet_keys_copy_into_another_clip );
 	into.add ( "dopesheet_clip_actions_write_keys_and_undo", dopesheet_clip_actions_write_keys_and_undo );
 	into.add ( "dopesheet_clips_refuse_what_they_cannot_key", dopesheet_clips_refuse_what_they_cannot_key );
 	into.add ( "dopesheet_view_scrubs_and_poses_the_scene", dopesheet_view_scrubs_and_poses_the_scene );

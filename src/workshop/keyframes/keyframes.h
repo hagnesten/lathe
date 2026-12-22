@@ -13,8 +13,6 @@
 #define KEYFRAMES_DRAG_VALUE 3
 #define KEYFRAMES_DRAG_HANDLE 4
 #define KEYFRAMES_DRAG_BOX 5
-#define KEYFRAMES_DRAG_PAN 6
-#define KEYFRAMES_SCALE 240.0f
 
 namespace workshop {
 
@@ -22,6 +20,26 @@ namespace workshop {
 
 		int32_t track = -1;
 		float time = 0.0f;
+
+	};
+
+	struct key_copy {
+
+		stock::text filter;
+		stock::text times;
+		float first = 0.0f;
+
+	};
+
+	struct sheet_zoom {
+
+		float zoom = 1.0f;
+		float offset = 0.0f;
+		bool panning = false;
+		float from = 0.0f;
+		float start = 0.0f;
+		float asked_from = 0.0f;
+		float asked_to = 0.0f;
 
 	};
 
@@ -76,8 +94,7 @@ namespace workshop {
 		float to_y = 0.0f;
 		float at = 0.0f;
 		float by = 0.0f;
-		float zoom = 1.0f;
-		float offset = 0.0f;
+		sheet_zoom near;
 		bool trying = false;
 		float tried [ 3 ] = { };
 		bool revealing = false;
@@ -96,17 +113,20 @@ namespace workshop {
 		bool curves = false;
 		stock::list < key_pick > picked;
 		int32_t curve_track = -1;
-		float scale = KEYFRAMES_SCALE;
-		float offset = 0.0f;
+		stock::list < key_copy > copied;
+		uint64_t copied_clip = 0;
+		sheet_zoom near;
+		bool active = false;
 		int32_t drag = KEYFRAMES_DRAG_NONE;
+		bool drag_adding = false;
 		float drag_x = 0.0f;
 		float drag_y = 0.0f;
+		float drag_to_x = 0.0f;
+		float drag_to_y = 0.0f;
 		float drag_time = 0.0f;
-		int32_t drag_row = -1;
 		int32_t drag_key = -1;
 		int32_t drag_handle = -1;
 		stock::text drag_before;
-		stock::list < float > drag_times;
 		bool posed = false;
 		double clock = 0.0;
 		float rows_scroll = 0.0f;
@@ -150,6 +170,8 @@ namespace workshop {
 
 	bool keyframes_record ( action_context& at, const action_values& given, action_result& out );
 
+	bool keyframes_zoom ( action_context& at, const action_values& given, action_result& out );
+
 	bool keyframes_curves ( action_context& at, const action_values& given, action_result& out );
 
 	bool keyframes_key ( action_context& at, const action_values& given, action_result& out );
@@ -160,6 +182,8 @@ namespace workshop {
 
 	bool keyframes_keys_move ( action_context& at, const action_values& given, action_result& out );
 
+	bool keyframes_keys_copy ( action_context& at, const action_values& given, action_result& out );
+
 	bool keyframes_curve_set ( action_context& at, const action_values& given, action_result& out );
 
 	bool keyframes_event ( action_context& at, const action_values& given, action_result& out );
@@ -169,5 +193,9 @@ namespace workshop {
 	bool keyframes_times ( const char* list, stock::list < float >& out );
 
 	bool keyframes_matches ( const animation::clip_data& data, const animation::clip_track& track, int32_t target, int32_t channel );
+
+	bool keyframes_only ( action_context& at, const action_values& given, world::entity animator, animation::clip_data& data, int32_t& target, int32_t& channel, action_result& out );
+
+	bool keyframes_put ( const animation::clip_data& from, const animation::clip_track& track, const animation::clip_key& key, animation::clip_data& into );
 
 }

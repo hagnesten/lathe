@@ -11,13 +11,10 @@
 #define JOINTS_GRID 0.01f
 #define JOINTS_REACH 6.0f
 #define JOINTS_BOX_LEAST 3.0f
-#define JOINTS_ZOOM_STEP 1.25f
-#define JOINTS_ZOOM_MOST 200.0f
 #define JOINTS_FOLD 14.0f
 #define JOINTS_FOLD_ICON 10.0f
 #define JOINTS_NAME 112.0f
 #define JOINTS_FIELD 52.0f
-#define JOINTS_BOX_FILL 0.15f
 #define JOINTS_NARROW 640.0f
 #define JOINTS_KEYS 7100
 
@@ -71,8 +68,6 @@ namespace workshop {
 	bool views_joints_shortcut ( shell& made, const char* chord );
 
 	void views_joints_reveal ( shell& made, const motion_box& box, const stock::list < motion_row >& rows );
-
-	void views_joints_zoom ( shell& made, const motion_box& box, float length, bool over );
 
 	bool views_joints_input ( shell& made, world::entity one, const animation::shelf_model& model, const motion_box& box, const stock::list < motion_row >& rows, float length, bool over );
 

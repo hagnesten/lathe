@@ -180,11 +180,19 @@ Below is the dopesheet. On the left is a row for each entity the clip moves, nam
 
 | Do | Does |
 | --- | --- |
-| Click or drag on the ruler or an empty part of the rows | Moves the playhead, snapped to frames, posing the scene as it goes; letting go runs `animation_time` once |
+| Click or drag on the ruler | Moves the playhead, snapped to frames, posing the scene as it goes; letting go runs `animation_time` once |
+| Click an empty part of the rows | Lets go of the picked keys and moves the playhead there |
+| Drag over an empty part of the rows | Picks every key in the box, on all the rows it covers; Shift adds them to the picked keys |
+| Turn the wheel over the ruler | Zooms in and out around the time under the pointer |
+| Drag with the middle button, or turn the wheel sideways | Moves along the clip when it is zoomed in |
 | Click a key | Picks it, Shift adds to the picked keys; a mark on an entity's row picks its keys on every channel at that frame |
-| Drag picked keys | Moves them along their row by whole frames; letting go runs `animation_keys_move`, one step |
+| Drag a picked key | Moves every picked key, on all rows, by whole frames and never past the clip's ends; letting go runs `animation_keys_move` for each track, all one step |
+| Ctrl+C, then Ctrl+V | Copies the picked keys, then puts them at the playhead, as far apart as they were, through `animation_keys_copy`, one step. Another clip can be picked in between |
+| Ctrl+A, Delete | Picks every key of the clip; deletes the picked keys, one step |
 | Double click a row | Keys its channels at that frame with the values the clip has there, through `animation_key_set`, one step |
 | Click a channel's name | Shows it in the curve view; an entity's name selects the entity |
+
+The shortcuts are the dopesheet's after a click in it, and the scene's again after a click elsewhere.
 
 The curve view, under the dopesheet, draws the shown channel's value across the clip, its keys as marks and each bezier key's handles as small squares joined to the keys they shape. Dragging a key up or down changes its value and dragging a handle reshapes its curve; letting go runs `animation_key_set` or `animation_curve`, so each drag is one step.
 
@@ -199,11 +207,13 @@ While Record is on, moving, turning or sizing an entity in the scene view also w
 | `animation_time time=` | Moves the playhead, snapped to frames, and poses the scene. Needs the editor's window; not a step |
 | `animation_play [playing]` | Plays or pauses the clip in the scene. Play and Play clip in the menu. Needs the editor's window |
 | `animation_record [recording]` | Starts or stops recording. Edit and Record keys in the menu. Needs the editor's window |
+| `animation_zoom [from=0] [to]` | Shows that stretch of the clip, in seconds, across the view; without times all of it. It works on a 3D clip's keys too. Needs the editor's window; not a step |
 | `animation_curves [shown] [target=@entity] [channel]` | Shows or hides the curve view, of one entity's channel when given. Needs the editor's window |
 | `animation_key id=@entity [clip=@clip] [channels=all] [time]` | Keys the entity's channels as they are now: `all` is its place, turn and size; `place`, `turn` and `size` are each of those, or name channels such as `angle alpha picture`. The clip and time are the Animation view's when left out. Shortcut K, Edit and Key in the menu. One step |
 | `animation_key_set id=@clip target=@entity channel= time= value= [curve]` | Writes one key with a value: a number, or a picture's path or an event's name. A key already at that frame keeps its curve unless one is given. One step |
 | `animation_key_delete id=@clip times="..." [target=@entity] [channel]` | Deletes the keys at those times, of one entity or channel when given. A track left with no keys goes. One step |
 | `animation_keys_move id=@clip times="..." by= [target=@entity] [channel]` | Moves those keys later or earlier, snapped to frames. A key that would land on another, or past either end of the clip, is refused. One step |
+| `animation_keys_copy id=@clip times="..." to= [target=@entity] [channel] [into=@clip]` | Copies those keys so that the first lands at `to`, in the same clip or another, taking the place of keys already there. A track the other clip lacks is made. Past the end of the clip it is refused. One step |
 | `animation_curve id=@clip times="..." curve= [target=@entity] [channel] [handles="0.333 0 0.667 1"]` | Sets the keys' curves and bezier handles. One step |
 | `animation_event id=@clip time= name=` | Puts an event on a frame. One step |
 

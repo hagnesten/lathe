@@ -1071,6 +1071,7 @@
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
     <ClCompile Include="src\workshop\views\parameters\parameters.cpp" />
     <ClCompile Include="src\workshop\views\picker\picker.cpp" />
+    <ClCompile Include="src\workshop\views\picking\picking.cpp" />
     <ClCompile Include="src\workshop\views\presets\presets.cpp" />
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp" />
     <ClCompile Include="src\workshop\views\references\references.cpp" />
@@ -2204,6 +2205,7 @@
     <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\parameters\parameters.h" />
     <ClInclude Include="src\workshop\views\picker\picker.h" />
+    <ClInclude Include="src\workshop\views\picking\picking.h" />
     <ClInclude Include="src\workshop\views\presets\presets.h" />
     <ClInclude Include="src\workshop\views\profiler\profiler.h" />
     <ClInclude Include="src\workshop\views\references\references.h" />

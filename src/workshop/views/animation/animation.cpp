@@ -2,6 +2,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/views/motion/motion.h"
+#include "workshop/views/picking/picking.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
@@ -157,7 +158,8 @@ workshop::sheet_box workshop::views_animation_box ( const shell& made, float x, 
 	box.rows_bottom = curves ? y + height * ( 1.0f - ANIMATION_CURVE_SHARE ) : y + height;
 	box.curve_top = box.rows_bottom + made.look.space;
 	box.curve_bottom = y + height - made.look.space;
-	box.scale = ( box.time_right - box.time_left ) / stock::max ( data.length, 0.001f );
+	box.scale = ( box.time_right - box.time_left ) / stock::max ( data.length, 0.001f ) * made.animation.near.zoom;
+	box.offset = made.animation.near.offset;
 
 	return box;
 
@@ -165,13 +167,27 @@ workshop::sheet_box workshop::views_animation_box ( const shell& made, float x, 
 
 float workshop::views_animation_x ( const sheet_box& box, float time ) {
 
-	return box.time_left + time * box.scale;
+	return box.time_left + ( time - box.offset ) * box.scale;
+
+}
+
+bool workshop::views_animation_inside ( const sheet_box& box, float x ) {
+
+	return x >= box.time_left - 1.0f && x < box.x + box.width;
+
+}
+
+float workshop::views_animation_beside ( float x, float right, int32_t digits ) {
+
+	float wide = static_cast < float > ( digits ) * ANIMATION_DIGIT;
+
+	return x + 3.0f + wide <= right ? x + 3.0f : x - 3.0f - wide;
 
 }
 
 float workshop::views_animation_time ( const sheet_box& box, const animation::clip_data& data, float px ) {
 
-	return animation::clips_snap ( stock::clamp ( ( px - box.time_left ) / box.scale, 0.0f, data.length ), data.rate );
+	return animation::clips_snap ( stock::clamp ( box.offset + ( px - box.time_left ) / box.scale, 0.0f, data.length ), data.rate );
 
 }
 
@@ -254,10 +270,16 @@ void workshop::views_animation_ruler ( const shell& made, const animation::clip_
 	graphics::canvas_rectangle ( paint, box.x, box.y, box.width, ANIMATION_RULER, gui::style_color ( made.look, gui::tone::RAISED ) );
 	graphics::canvas_rectangle ( paint, box.x, box.y + ANIMATION_RULER - 1.0f, box.width, 1.0f, line );
 
-	for ( int32_t f = 0; f <= frames; f += tick ) {
+	for ( int32_t f = static_cast < int32_t > ( box.offset * data.rate ) / tick * tick; f <= frames; f += tick ) {
 
 		float x = stock::round ( views_animation_x ( box, static_cast < float > ( f ) / data.rate ) );
 		bool labeled = f % label == 0;
+
+		if ( x >= box.x + box.width )
+			break;
+
+		if ( !views_animation_inside ( box, x ) )
+			continue;
 
 		graphics::canvas_rectangle ( paint, x, box.y + ANIMATION_RULER - ( labeled ? 8.0f : 4.0f ), 1.0f, labeled ? 7.0f : 3.0f, dim );
 
@@ -266,7 +288,7 @@ void workshop::views_animation_ruler ( const shell& made, const animation::clip_
 			stock::writer words;
 
 			words.number ( f );
-			views_scene_words ( made, paint, words.get ( ), x + 3.0f, box.y + 3.0f, dim );
+			views_scene_words ( made, paint, words.get ( ), views_animation_beside ( x, box.x + box.width, words.size ( ) ), box.y + 3.0f, dim );
 			graphics::canvas_rectangle ( paint, x, box.rows_top, 1.0f, box.rows_bottom - box.rows_top, line );
 
 		}
@@ -275,7 +297,8 @@ void workshop::views_animation_ruler ( const shell& made, const animation::clip_
 
 	float end = stock::round ( views_animation_x ( box, data.length ) );
 
-	graphics::canvas_rectangle ( paint, end, box.rows_top, 1.0f, box.rows_bottom - box.rows_top, dim );
+	if ( views_animation_inside ( box, end ) )
+		graphics::canvas_rectangle ( paint, end, box.rows_top, 1.0f, box.rows_bottom - box.rows_top, dim );
 
 }
 
@@ -337,12 +360,16 @@ void workshop::views_animation_curve ( const shell& made, const animation::clip_
 	views_scene_words ( made, paint, top.get ( ), box.x + made.look.space, box.curve_top + made.look.text + made.look.space_small, dim );
 	views_scene_words ( made, paint, bottom.get ( ), box.x + made.look.space, box.curve_bottom - made.look.text, dim );
 
+	graphics::canvas_clip_push ( paint, box.time_left - ANIMATION_KEY, box.rows_bottom, box.x + box.width - box.time_left + ANIMATION_KEY, box.y + box.height - box.rows_bottom );
+
 	float last_x = 0.0f;
 	float last_y = 0.0f;
 
-	for ( float x = box.time_left; x <= box.time_right; x += 2.0f ) {
+	float right = stock::min ( views_animation_x ( box, data.length ), box.x + box.width + 2.0f );
 
-		float time = ( x - box.time_left ) / box.scale;
+	for ( float x = box.time_left; x <= right + 0.01f; x += 2.0f ) {
+
+		float time = box.offset + ( x - box.time_left ) / box.scale;
 		float y = views_animation_value_y ( box, low, high, animation::clips_sample ( track, time ) );
 
 		if ( x > box.time_left )
@@ -379,6 +406,8 @@ void workshop::views_animation_curve ( const shell& made, const animation::clip_
 		views_animation_key ( paint, x, y, key.curve, text );
 
 	}
+
+	graphics::canvas_clip_pop ( paint );
 
 }
 
@@ -446,8 +475,11 @@ void workshop::views_animation_draw ( void* given, graphics::canvas& paint, floa
 			bool picked = views_animation_picked ( made, data, row, time );
 			float shown = time;
 
-			if ( picked && made.animation.drag == KEYFRAMES_DRAG_KEYS && made.animation.drag_row == r )
+			if ( picked && made.animation.drag == KEYFRAMES_DRAG_KEYS )
 				shown = animation::clips_snap ( time + made.animation.drag_time, data.rate );
+
+			if ( !views_animation_inside ( box, views_animation_x ( box, shown ) ) )
+				continue;
 
 			views_animation_key ( paint, views_animation_x ( box, shown ), middle, row.kind == ANIMATION_ROW_EVENTS ? CLIPS_STEP : curve, picked ? gui::style_color ( made.look, gui::tone::ACCENT ) : row.kind == ANIMATION_ROW_TRACK ? dim : text );
 
@@ -464,6 +496,9 @@ void workshop::views_animation_draw ( void* given, graphics::canvas& paint, floa
 
 	}
 
+	if ( made.animation.drag == KEYFRAMES_DRAG_BOX )
+		views_picking_box ( made, box.time_left - made.look.space * 0.5f, made.animation.drag_x, made.animation.drag_y, made.animation.drag_to_x, made.animation.drag_to_y, paint );
+
 	graphics::canvas_clip_pop ( paint );
 
 	if ( box.rows_bottom < y + height )
@@ -472,8 +507,12 @@ void workshop::views_animation_draw ( void* given, graphics::canvas& paint, floa
 	float head = stock::round ( views_animation_x ( box, made.animation.time ) );
 	const float* mark = gui::style_color ( made.look, made.animation.recording ? gui::tone::DANGER : gui::tone::ACCENT );
 
-	graphics::canvas_rectangle ( paint, head - 0.5f, y, 2.0f, height, mark );
-	graphics::canvas_rectangle ( paint, head - 5.0f, y + 2.0f, 11.0f, ANIMATION_RULER - 8.0f, mark );
+	if ( views_animation_inside ( box, head ) ) {
+
+		graphics::canvas_rectangle ( paint, head - 0.5f, y, 2.0f, height, mark );
+		graphics::canvas_rectangle ( paint, head - 5.0f, y + 2.0f, 11.0f, ANIMATION_RULER - 8.0f, mark );
+
+	}
 
 	if ( made.animation.recording )
 		graphics::canvas_frame ( paint, x + 1.0f, y + 1.0f, width - 2.0f, height - 2.0f, 0.0f, 2.0f, mark );
@@ -858,6 +897,12 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 
 	float scroll_most = stock::max ( 0.0f, static_cast < float > ( rows.count ( ) ) * ANIMATION_ROW - ( box.rows_bottom - box.rows_top ) );
 
+	if ( started )
+		state.active = over;
+
+	views_picking_zoom ( ui, state.near, box.time_left, box.scale, data.length, over, py < box.rows_top && px >= box.time_left - made.look.space * 0.5f );
+	box = views_animation_box ( made, x, y, width, height, data );
+
 	if ( over && ui.pointer.wheel != 0.0f && py >= box.rows_top && py < box.rows_bottom && !ui.wheel_used ) {
 
 		state.rows_scroll -= ui.pointer.wheel * ANIMATION_ROW * 2.0f;
@@ -877,14 +922,13 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 
 			shell_act ( made, stock::writer ( ).add ( "animation_time time=" ).real ( state.time ).get ( ) );
 
-		} else if ( was == KEYFRAMES_DRAG_KEYS && state.drag_time != 0.0f && state.drag_row >= 0 && state.drag_row < rows.count ( ) ) {
+		} else if ( was == KEYFRAMES_DRAG_KEYS ) {
 
-			stock::writer times;
+			views_picking_move ( made, animator, data );
 
-			for ( float one : state.drag_times )
-				times.real ( one ).letter ( ' ' );
+		} else if ( was == KEYFRAMES_DRAG_BOX ) {
 
-			shell_act ( made, stock::writer ( ).add ( "animation_keys_move id=@" ).natural ( clip_id ).add ( " times=\"" ).add ( times.get ( ) ).add ( "\" by=" ).real ( state.drag_time ).add ( views_animation_filter ( made, animator, data, rows [ state.drag_row ] ) ).get ( ) );
+			views_picking_dropped ( made, data, box, rows );
 
 		} else if ( ( was == KEYFRAMES_DRAG_VALUE || was == KEYFRAMES_DRAG_HANDLE ) && state.curve_track >= 0 && state.curve_track < data.tracks.count ( ) && state.drag_key >= 0 ) {
 
@@ -926,6 +970,15 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 
 	}
 
+	if ( state.drag == KEYFRAMES_DRAG_BOX ) {
+
+		state.drag_to_x = px;
+		state.drag_to_y = py;
+
+		return;
+
+	}
+
 	if ( state.drag == KEYFRAMES_DRAG_KEYS ) {
 
 		state.drag_time = animation::clips_snap ( ( px - state.drag_x ) / box.scale, data.rate );
@@ -962,7 +1015,7 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 			const animation::clip_key& next = fresh.keys [ state.drag_key + 1 ];
 			float span = next.time - key.time;
 			float change = next.value - key.value;
-			float share_x = stock::clamp ( ( ( px - box.time_left ) / box.scale - key.time ) / stock::max ( span, 1.0e-6f ), 0.0f, 1.0f );
+			float share_x = stock::clamp ( ( box.offset + ( px - box.time_left ) / box.scale - key.time ) / stock::max ( span, 1.0e-6f ), 0.0f, 1.0f );
 			float share_y = change != 0.0f ? ( value - key.value ) / change : key.handles [ state.drag_handle * 2 + 1 ];
 
 			key.handles [ state.drag_handle * 2 ] = share_x;
@@ -994,7 +1047,7 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 
 	}
 
-	if ( py >= box.rows_bottom && state.curve_track >= 0 && state.curve_track < data.tracks.count ( ) ) {
+	if ( py >= box.rows_bottom && px >= box.time_left - ANIMATION_KEY && state.curve_track >= 0 && state.curve_track < data.tracks.count ( ) ) {
 
 		int32_t key = -1;
 		int32_t handle = -1;
@@ -1052,17 +1105,6 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 		state.drag = KEYFRAMES_DRAG_KEYS;
 		state.drag_x = px;
 		state.drag_time = 0.0f;
-		state.drag_row = row;
-		state.drag_times.clear ( );
-		views_animation_times ( data, rows [ row ], state.drag_times );
-
-		stock::list < float > moving;
-
-		for ( float one : state.drag_times )
-			if ( views_animation_picked ( made, data, rows [ row ], one ) )
-				moving.push ( one );
-
-		state.drag_times = moving;
 
 		return;
 
@@ -1095,12 +1137,12 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 
 	}
 
-	state.picked.clear ( );
-	state.drag = KEYFRAMES_DRAG_SCRUB;
-	state.time = views_animation_time ( box, data, px );
-
-	if ( made.at )
-		keyframes_pose ( *made.at );
+	state.drag = KEYFRAMES_DRAG_BOX;
+	state.drag_adding = ui.pointer.shift;
+	state.drag_x = px;
+	state.drag_y = py;
+	state.drag_to_x = px;
+	state.drag_to_y = py;
 
 }
 
@@ -1114,11 +1156,14 @@ void workshop::views_animation ( shell& made ) {
 
 	if ( !loaded && views_motion_wanted ( made ) ) {
 
+		made.animation.active = false;
 		views_motion ( made );
 
 		return;
 
 	}
+
+	made.animation.joints.active = false;
 
 	int32_t box = gui::panel ( ui, "animation", gui::tone::PANEL, made.look.space_small, made.look.space_small );
 

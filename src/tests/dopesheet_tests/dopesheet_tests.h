@@ -39,6 +39,12 @@ namespace tests {
 
 	void dopesheet_plays_the_clip_without_playing_the_game ( check& report );
 
+	void dopesheet_boxes_copies_and_pastes_keys ( check& report );
+
+	void dopesheet_zooms_where_the_pointer_is ( check& report );
+
+	void dopesheet_keys_copy_into_another_clip ( check& report );
+
 	void dopesheet_tests ( suite& into );
 
 }

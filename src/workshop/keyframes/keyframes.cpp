@@ -83,6 +83,19 @@ void workshop::keyframes_register ( action_registry& registry ) {
 			.arguments = { { .name = "recording", .kind = argument_kind::TRUTH, .tip = "true records, false stops; left out it switches" } }
 		},
 		{
+			.name = "animation_zoom",
+			.title = "Zoom the keys",
+			.description = "Shows a stretch of the clip across the Animation view, or all of it when no times are given. It is not a step.",
+			.keywords = "animation keys dopesheet zoom time closer range",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = keyframes_zoom,
+			.arguments = {
+				{ .name = "from", .kind = argument_kind::NUMBER, .tip = "The time at the left, in seconds", .least = 0.0 },
+				{ .name = "to", .kind = argument_kind::NUMBER, .tip = "The time at the right, in seconds; the clip's end when left out", .least = 0.0 }
+			}
+		},
+		{
 			.name = "animation_curves",
 			.title = "Show curves",
 			.description = "Shows or hides the curve view under the Animation view's keys, showing one entity's channel when given.",
@@ -150,6 +163,22 @@ void workshop::keyframes_register ( action_registry& registry ) {
 				{ .name = "by", .kind = argument_kind::NUMBER, .tip = "Seconds to move them, later when above zero", .required = true },
 				any_target,
 				any_channel
+			}
+		},
+		{
+			.name = "animation_keys_copy",
+			.title = "Copy keys",
+			.description = "Copies the keys at some times to another time, or into another clip, taking the place of keys already there. The first lands at the time given and the others as far behind it as they were. It is one step.",
+			.keywords = "animation key keyframe copy paste duplicate repeat",
+			.needs = editing,
+			.run = keyframes_keys_copy,
+			.arguments = {
+				clip,
+				times,
+				{ .name = "to", .kind = argument_kind::NUMBER, .tip = "Where the first of them goes, in seconds", .required = true, .least = 0.0 },
+				any_target,
+				any_channel,
+				{ .name = "into", .kind = argument_kind::ENTITY, .tip = "The clip they go into, as @id; the same one when left out", .fallback = "none" }
 			}
 		},
 		{
@@ -503,6 +532,60 @@ bool workshop::keyframes_matches ( const animation::clip_data& data, const anima
 
 }
 
+bool workshop::keyframes_only ( action_context& at, const action_values& given, world::entity animator, animation::clip_data& data, int32_t& target, int32_t& channel, action_result& out ) {
+
+	const char* named = given.get ( "channel" );
+	uint32_t found = 0;
+	uint32_t index = CLIPS_SELF;
+
+	if ( named && named [ 0 ] && animation::channels_find ( named, found ) )
+		channel = static_cast < int32_t > ( found );
+
+	if ( !actions_id ( given.get ( "target" ) ) )
+		return true;
+
+	if ( !keyframes_target ( at, given, animator, data, index, out ) )
+		return false;
+
+	target = index == CLIPS_SELF ? -2 : static_cast < int32_t > ( index );
+
+	return true;
+
+}
+
+bool workshop::keyframes_put ( const animation::clip_data& from, const animation::clip_track& track, const animation::clip_key& key, animation::clip_data& into ) {
+
+	animation::clip_key put = key;
+	int32_t target = track.target == CLIPS_SELF ? 0 : animation::clips_name_find ( into, from.names [ track.target ].get ( ), true );
+	bool named = track.channel == CHANNELS_PICTURE || track.channel == CHANNELS_EVENT;
+	int32_t value = named && key.value >= 0.0f && key.value < static_cast < float > ( from.names.count ( ) ) ? animation::clips_name_find ( into, from.names [ static_cast < int32_t > ( key.value ) ].get ( ), true ) : 0;
+
+	if ( target < 0 || value < 0 )
+		return false;
+
+	uint32_t moves = track.target == CLIPS_SELF ? CLIPS_SELF : static_cast < uint32_t > ( target );
+	int32_t at = animation::clips_track_find ( into, moves, track.channel );
+
+	if ( at < 0 ) {
+
+		animation::clip_track made;
+
+		made.target = moves;
+		made.channel = track.channel;
+		at = into.tracks.count ( );
+		into.tracks.push ( made );
+
+	}
+
+	if ( named )
+		put.value = static_cast < float > ( value );
+
+	animation::clips_key_set ( into.tracks [ at ], put );
+
+	return true;
+
+}
+
 bool workshop::keyframes_clip_create ( action_context& at, const action_values& given, action_result& out ) {
 
 	uint64_t id = 0;
@@ -580,6 +663,7 @@ bool workshop::keyframes_edit ( action_context& at, const action_values& given, 
 		return false;
 
 	at.animation->clip = id;
+	at.animation->near = sheet_zoom ( );
 	at.animation->time = 0.0f;
 	at.animation->playing = false;
 	at.animation->picked.clear ( );
@@ -614,6 +698,32 @@ bool workshop::keyframes_time ( action_context& at, const action_values& given, 
 	at.animation->time = time;
 	keyframes_pose ( at );
 	out.message = stock::text ( stock::writer ( ).add ( "at " ).fixed ( time, 2 ).add ( " s, frame " ).number ( static_cast < int64_t > ( stock::round ( time * data.rate ) ) ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::keyframes_zoom ( action_context& at, const action_values& given, action_result& out ) {
+
+	float from = static_cast < float > ( rigging_number ( given, "from", 0.0 ) );
+	float to = static_cast < float > ( rigging_number ( given, "to", CLIPS_LENGTH_MOST ) );
+
+	if ( !at.animation || !at.doc || !at.doc->in )
+		return false;
+
+	if ( to <= from ) {
+
+		out.message = stock::text ( "to has to be later than from" );
+
+		return false;
+
+	}
+
+	sheet_zoom& near = journal_entity ( *at.doc, at.animation->clip ).valid ( ) ? at.animation->near : at.animation->joints.near;
+
+	near.asked_from = from;
+	near.asked_to = to;
+	out.message = stock::text ( stock::writer ( ).add ( "showing from " ).fixed ( from, 2 ).add ( " s" ).get ( ) );
 
 	return true;
 
@@ -920,22 +1030,8 @@ bool workshop::keyframes_key_delete ( action_context& at, const action_values& g
 
 	}
 
-	const char* named = given.get ( "channel" );
-	uint32_t found = 0;
-
-	if ( named && named [ 0 ] && animation::channels_find ( named, found ) )
-		channel = static_cast < int32_t > ( found );
-
-	if ( actions_id ( given.get ( "target" ) ) ) {
-
-		uint32_t index = CLIPS_SELF;
-
-		if ( !keyframes_target ( at, given, animator, data, index, out ) )
-			return false;
-
-		target = index == CLIPS_SELF ? -2 : static_cast < int32_t > ( index );
-
-	}
+	if ( !keyframes_only ( at, given, animator, data, target, channel, out ) )
+		return false;
 
 	int32_t removed = 0;
 
@@ -999,22 +1095,8 @@ bool workshop::keyframes_keys_move ( action_context& at, const action_values& gi
 
 	}
 
-	const char* named = given.get ( "channel" );
-	uint32_t found = 0;
-
-	if ( named && named [ 0 ] && animation::channels_find ( named, found ) )
-		channel = static_cast < int32_t > ( found );
-
-	if ( actions_id ( given.get ( "target" ) ) ) {
-
-		uint32_t index = CLIPS_SELF;
-
-		if ( !keyframes_target ( at, given, animator, data, index, out ) )
-			return false;
-
-		target = index == CLIPS_SELF ? -2 : static_cast < int32_t > ( index );
-
-	}
+	if ( !keyframes_only ( at, given, animator, data, target, channel, out ) )
+		return false;
 
 	int32_t moved = 0;
 
@@ -1089,11 +1171,136 @@ bool workshop::keyframes_keys_move ( action_context& at, const action_values& gi
 
 	}
 
-	if ( at.animation )
-		for ( key_pick& pick : at.animation->picked )
+	for ( int32_t i = 0; at.animation && at.animation->clip == id && i < at.animation->picked.count ( ); i++ ) {
+
+		key_pick& pick = at.animation->picked [ i ];
+
+		if ( pick.track < 0 || pick.track >= data.tracks.count ( ) || !keyframes_matches ( data, data.tracks [ pick.track ], target, channel ) )
+			continue;
+
+		for ( float time : times ) {
+
+			if ( stock::abs ( animation::clips_snap ( time, data.rate ) - pick.time ) >= 1.0e-5f )
+				continue;
+
 			pick.time = animation::clips_snap ( pick.time + by, data.rate );
 
+			break;
+
+		}
+
+	}
+
 	out.message = stock::text ( stock::writer ( ).add ( "moved " ).number ( moved ).add ( moved == 1 ? " key" : " keys" ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::keyframes_keys_copy ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = 0;
+	uint64_t into = actions_id ( given.get ( "into" ) );
+	world::entity animator;
+	animation::clip_data data;
+	animation::clip_data made;
+	stock::list < float > times;
+	int32_t target = -1;
+	int32_t channel = -1;
+	int32_t copied = 0;
+	float first = CLIPS_LENGTH_MOST;
+	float to = static_cast < float > ( rigging_number ( given, "to", 0.0 ) );
+	stock::text why;
+
+	if ( !keyframes_clip ( at, given, id, animator, data, out ).valid ( ) )
+		return false;
+
+	if ( !keyframes_times ( given.get ( "times" ), times ) ) {
+
+		out.message = stock::text ( "times are seconds separated by spaces" );
+
+		return false;
+
+	}
+
+	if ( !keyframes_only ( at, given, animator, data, target, channel, out ) )
+		return false;
+
+	into = into ? into : id;
+
+	if ( !animation::clips_read ( *at.doc->in, journal_entity ( *at.doc, into ), made, why ) ) {
+
+		out.message = stock::text ( "keys can only be copied into a clip" );
+
+		return false;
+
+	}
+
+	for ( float& time : times ) {
+
+		time = animation::clips_snap ( time, data.rate );
+		first = stock::min ( first, time );
+
+	}
+
+	for ( const animation::clip_track& track : data.tracks ) {
+
+		if ( !keyframes_matches ( data, track, target, channel ) )
+			continue;
+
+		for ( const animation::clip_key& key : track.keys ) {
+
+			bool wanted = false;
+
+			for ( float time : times )
+				wanted = wanted || stock::abs ( key.time - time ) < 1.0e-5f;
+
+			if ( !wanted )
+				continue;
+
+			animation::clip_key put = key;
+
+			put.time = animation::clips_snap ( to + key.time - first, made.rate );
+
+			if ( put.time > made.length + 1.0e-5f ) {
+
+				out.message = stock::text ( "keys cannot go past the end of the clip" );
+
+				return false;
+
+			}
+
+			if ( !keyframes_put ( data, track, put, made ) ) {
+
+				out.message = stock::text ( "the clip holds as many names as it can" );
+
+				return false;
+
+			}
+
+			copied++;
+
+		}
+
+	}
+
+	if ( copied == 0 ) {
+
+		out.message = stock::text ( "there is no key there" );
+
+		return false;
+
+	}
+
+	if ( !keyframes_store ( at, into, made, "Copy keys" ) ) {
+
+		out.message = stock::text ( "the clip could not be stored" );
+
+		return false;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "copied " ).number ( copied ).add ( copied == 1 ? " key" : " keys" ).get ( ) );
 
 	return true;
 
@@ -1129,22 +1336,8 @@ bool workshop::keyframes_curve_set ( action_context& at, const action_values& gi
 
 	}
 
-	const char* named = given.get ( "channel" );
-	uint32_t found = 0;
-
-	if ( named && named [ 0 ] && animation::channels_find ( named, found ) )
-		channel = static_cast < int32_t > ( found );
-
-	if ( actions_id ( given.get ( "target" ) ) ) {
-
-		uint32_t index = CLIPS_SELF;
-
-		if ( !keyframes_target ( at, given, animator, data, index, out ) )
-			return false;
-
-		target = index == CLIPS_SELF ? -2 : static_cast < int32_t > ( index );
-
-	}
+	if ( !keyframes_only ( at, given, animator, data, target, channel, out ) )
+		return false;
 
 	int32_t changed = 0;
 

@@ -15,6 +15,7 @@
 #define ANIMATION_INDENT 14.0f
 #define ANIMATION_CURVE_SHARE 0.45f
 #define ANIMATION_LABEL_GAP 48.0f
+#define ANIMATION_DIGIT 8.0f
 #define ANIMATION_STEP_MOST 0.1
 #define ANIMATION_HANDLE 4.0f
 #define ANIMATION_ROW_TARGET 0
@@ -45,6 +46,7 @@ namespace workshop {
 		float curve_top = 0.0f;
 		float curve_bottom = 0.0f;
 		float scale = 1.0f;
+		float offset = 0.0f;
 
 	};
 
@@ -61,6 +63,10 @@ namespace workshop {
 	sheet_box views_animation_box ( const shell& made, float x, float y, float width, float height, const animation::clip_data& data );
 
 	float views_animation_x ( const sheet_box& box, float time );
+
+	bool views_animation_inside ( const sheet_box& box, float x );
+
+	float views_animation_beside ( float x, float right, int32_t digits );
 
 	float views_animation_time ( const sheet_box& box, const animation::clip_data& data, float px );
 

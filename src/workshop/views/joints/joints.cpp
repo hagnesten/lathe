@@ -1,5 +1,6 @@
 #include "workshop/views/joints/joints.h"
 #include "workshop/views/animation/animation.h"
+#include "workshop/views/picking/picking.h"
 #include "workshop/views/space/space.h"
 #include "workshop/figures/figures.h"
 #include "workshop/motioning/motioning.h"
@@ -40,8 +41,7 @@ void workshop::views_joints_settle ( shell& made, world::entity one, const anima
 	sheet.picked.clear ( );
 	sheet.drag = KEYFRAMES_DRAG_NONE;
 	sheet.trying = false;
-	sheet.zoom = 1.0f;
-	sheet.offset = 0.0f;
+	sheet.near = sheet_zoom ( );
 
 }
 
@@ -462,47 +462,6 @@ void workshop::views_joints_reveal ( shell& made, const motion_box& box, const s
 
 }
 
-void workshop::views_joints_zoom ( shell& made, const motion_box& box, float length, bool over ) {
-
-	gui::context& ui = made.ui;
-	joint_sheet& sheet = made.animation.joints;
-	bool ruler = over && ui.pointer.y < box.cues_top && ui.pointer.x >= box.time_left - MOTION_KEY;
-
-	if ( ruler && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
-
-		float under = views_motion_time ( box, ui.pointer.x );
-		float before = sheet.zoom;
-
-		sheet.zoom = stock::clamp ( ui.pointer.wheel > 0.0f ? sheet.zoom * JOINTS_ZOOM_STEP : sheet.zoom / JOINTS_ZOOM_STEP, 1.0f, JOINTS_ZOOM_MOST );
-		sheet.offset = under - ( under - sheet.offset ) * before / sheet.zoom;
-		ui.wheel_used = true;
-
-	}
-
-	if ( over && ui.pointer.wheel_across != 0.0f )
-		sheet.offset += ui.pointer.wheel_across * MOTION_ROW * 2.0f / box.scale;
-
-	if ( over && ui.pointer.middle && sheet.drag == KEYFRAMES_DRAG_NONE ) {
-
-		sheet.drag = KEYFRAMES_DRAG_PAN;
-		sheet.from_x = ui.pointer.x;
-		sheet.at = sheet.offset;
-
-	}
-
-	if ( sheet.drag == KEYFRAMES_DRAG_PAN ) {
-
-		sheet.offset = sheet.at - ( ui.pointer.x - sheet.from_x ) / box.scale;
-
-		if ( !ui.pointer.middle )
-			sheet.drag = KEYFRAMES_DRAG_NONE;
-
-	}
-
-	sheet.offset = stock::clamp ( sheet.offset, 0.0f, stock::max ( 0.0f, length - length / sheet.zoom ) );
-
-}
-
 bool workshop::views_joints_input ( shell& made, world::entity one, const animation::shelf_model& model, const motion_box& box, const stock::list < motion_row >& rows, float length, bool over ) {
 
 	gui::context& ui = made.ui;
@@ -753,21 +712,8 @@ void workshop::views_joints_box ( const shell& made, const motion_box& box, grap
 
 	const joint_sheet& sheet = made.animation.joints;
 
-	if ( sheet.drag != KEYFRAMES_DRAG_BOX )
-		return;
-
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
-	const float soft [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], JOINTS_BOX_FILL };
-	float left = stock::max ( stock::min ( sheet.from_x, sheet.to_x ), box.time_left - MOTION_KEY );
-	float top = stock::min ( sheet.from_y, sheet.to_y );
-	float wide = stock::max ( sheet.from_x, sheet.to_x ) - left;
-	float tall = stock::abs ( sheet.to_y - sheet.from_y );
-
-	graphics::canvas_rectangle ( paint, left, top, wide, tall, soft );
-	graphics::canvas_rectangle ( paint, left, top, wide, 1.0f, accent );
-	graphics::canvas_rectangle ( paint, left, top + tall - 1.0f, wide, 1.0f, accent );
-	graphics::canvas_rectangle ( paint, left, top, 1.0f, tall, accent );
-	graphics::canvas_rectangle ( paint, left + wide - 1.0f, top, 1.0f, tall, accent );
+	if ( sheet.drag == KEYFRAMES_DRAG_BOX )
+		views_picking_box ( made, box.time_left - MOTION_KEY, sheet.from_x, sheet.from_y, sheet.to_x, sheet.to_y, paint );
 
 }
 

@@ -3604,6 +3604,9 @@
     <Filter Include="src\workshop\views\picker">
       <UniqueIdentifier>{AB6C8407-BF41-34C9-E088-44D92EEC0C75}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\picking">
+      <UniqueIdentifier>{7456D363-A520-8E3D-E7AF-FE2E8E6ACA28}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\presets">
       <UniqueIdentifier>{EACDD250-754D-5C6E-FFA6-2003FF002E00}</UniqueIdentifier>
     </Filter>
@@ -6923,6 +6926,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\picker\picker.cpp">
       <Filter>src\workshop\views\picker</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\picking\picking.cpp">
+      <Filter>src\workshop\views\picking</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\presets\presets.cpp">
       <Filter>src\workshop\views\presets</Filter>
@@ -10318,6 +10324,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\picker\picker.h">
       <Filter>src\workshop\views\picker</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\picking\picking.h">
+      <Filter>src\workshop\views\picking</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\presets\presets.h">
       <Filter>src\workshop\views\presets</Filter>

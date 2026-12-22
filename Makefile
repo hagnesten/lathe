@@ -1103,6 +1103,7 @@ SOURCES = \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/parameters/parameters.cpp \
 	src/workshop/views/picker/picker.cpp \
+	src/workshop/views/picking/picking.cpp \
 	src/workshop/views/presets/presets.cpp \
 	src/workshop/views/profiler/profiler.cpp \
 	src/workshop/views/references/references.cpp \
@@ -2250,6 +2251,7 @@ HEADERS = \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/parameters/parameters.h \
 	src/workshop/views/picker/picker.h \
+	src/workshop/views/picking/picking.h \
 	src/workshop/views/presets/presets.h \
 	src/workshop/views/profiler/profiler.h \
 	src/workshop/views/references/references.h \

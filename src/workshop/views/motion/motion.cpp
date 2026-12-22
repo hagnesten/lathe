@@ -1,6 +1,7 @@
 #include "workshop/views/motion/motion.h"
 #include "workshop/views/animation/animation.h"
 #include "workshop/views/body/body.h"
+#include "workshop/views/picking/picking.h"
 #include "workshop/views/cues/cues.h"
 #include "workshop/views/joints/joints.h"
 #include "workshop/views/scene/scene.h"
@@ -208,8 +209,8 @@ workshop::motion_box workshop::views_motion_box ( const shell& made, float x, fl
 	box.cues_top = y + MOTION_RULER;
 	box.rows_top = box.cues_top + static_cast < float > ( cues ) * MOTION_ROW;
 	box.rows_bottom = y + height;
-	box.scale = ( box.time_right - box.time_left ) / stock::max ( length, 0.001f ) * made.animation.joints.zoom;
-	box.offset = made.animation.joints.offset;
+	box.scale = ( box.time_right - box.time_left ) / stock::max ( length, 0.001f ) * made.animation.joints.near.zoom;
+	box.offset = made.animation.joints.near.offset;
 
 	return box;
 
@@ -472,7 +473,7 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 		words.fixed ( static_cast < double > ( i ) * static_cast < double > ( label ), decimals );
 		graphics::canvas_rectangle ( paint, at, y + MOTION_RULER - 8.0f, 1.0f, 7.0f, dim );
 		graphics::canvas_rectangle ( paint, at, box.cues_top, 1.0f, box.rows_bottom - box.cues_top, line );
-		views_scene_words ( made, paint, words.get ( ), at + 3.0f, y + 3.0f, dim );
+		views_scene_words ( made, paint, words.get ( ), views_animation_beside ( at, x + width, words.size ( ) ), y + 3.0f, dim );
 
 	}
 
@@ -557,7 +558,7 @@ void workshop::views_motion_input ( shell& made, float x, float y, float width, 
 
 	views_motion_rows ( made, one, *model, rows );
 	views_joints_reveal ( made, box, rows );
-	views_joints_zoom ( made, box, length, over );
+	views_picking_zoom ( ui, state.joints.near, box.time_left, box.scale, length, over, ui.pointer.y < box.cues_top && ui.pointer.x >= box.time_left - MOTION_KEY );
 	box = views_motion_box ( made, x, y, width, height, length, views_cues_rows ( cues ) );
 
 	if ( over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
