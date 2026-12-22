@@ -406,7 +406,23 @@ A double click on a `.tone` in Content, or `tone_show`, opens it in the Tone vie
 | `tone_input_set path=... node=... input=... [value=...] [source=...] [times=...] [plus=...]` | Sets an input to a number, or connects it |
 | `tone_knob_set path=... knob=... [name=...] [usual=...] [least=...] [most=...]`, `tone_wave_set path=... wave=... [name=...] [parts="1 0.5"]` | Adds or changes a knob or a wave |
 | `tone_remove path=... name=...` | Removes a node, knob or wave |
-| `sound_try path=...`, `sound_try_stop` | Plays any sound file, set or tone in the editor. A double click on a sound in Content does too |
+| `sound_try path=... [loop=true]`, `sound_try_stop` | Plays any sound file, set, tone or song in the editor. A double click on a set or song in Content does too |
+
+## The Wave view
+
+![The Wave view with a recorded strike: the parts cut away dimmed at both ends, the fades drawn over the wave, the loop below it and the numbers on the right](../media/wave.png)
+
+A double click on a sound file in Content, or `sound_show`, opens it in the Wave view (Window, Wave), where it is cut, faded, turned up or down and given a loop. The file itself never changes: the cut is kept in the `.asset` file beside it, with its [import settings](importing.md), and the game, the editor and a shipped pack all play the sound as cut.
+
+Drag the line at either end of the wave to move where the sound starts or ends, the corner grips to set the fades, and the ends of the strip above to set the loop. The wheel zooms around the pointer, and dragging the wave itself moves along it. With Snap on, a start, an end or a loop end goes to the nearest place within 10 ms where the wave crosses silence, so it does not click. The pane on the right has the same numbers to type, and the length, channels and sample rate of the file. Play plays the sound as cut, over and over with Loop on, with a line where it is.
+
+Fades are straight lines. A loop set here wins over the one the file names. Every edit is one undo step.
+
+| Action | What it does |
+| --- | --- |
+| `sound_show path=...` | Shows a sound in the Wave view |
+| `sound_cut path=... [start=...] [end=...] [fade_in=...] [fade_out=...] [gain=...] [loop_start=...] [loop_end=...] [quiet=true]` | Changes the cut. Times are in seconds from the start of the file, `gain` is in decibels, and `quiet` moves the times to where the wave crosses silence |
+| `sound_cut_clear path=...` | Plays the whole file as it is again |
 
 ## Microphone
 

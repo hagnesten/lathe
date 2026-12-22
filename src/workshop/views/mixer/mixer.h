@@ -24,6 +24,7 @@
 #define MIXER_NO_LIMIT "All"
 #define MIXER_DEVICE "As the device"
 #define MIXER_VOICES_SHOWN 64
+#define MIXER_BAR_WIDE 560.0f
 
 namespace workshop {
 
@@ -34,6 +35,7 @@ namespace workshop {
 		float width = 0.0f;
 		bool whole = false;
 		bool open = false;
+		bool fine = false;
 		const char* none = nullptr;
 		stock::text line;
 

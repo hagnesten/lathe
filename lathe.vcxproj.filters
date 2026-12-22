@@ -619,6 +619,9 @@
     <Filter Include="src\content\settings">
       <UniqueIdentifier>{1E05AD32-1289-4B61-71A1-5E0BA24BBEBB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\settings\cuts">
+      <UniqueIdentifier>{0D84DF58-6840-34DB-52FD-88C5C1360257}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\settings\defaults">
       <UniqueIdentifier>{55C22E3D-8897-2A03-4D13-DAB018EC1C1C}</UniqueIdentifier>
     </Filter>
@@ -2719,6 +2722,9 @@
     <Filter Include="src\tests\curve_tests">
       <UniqueIdentifier>{78BF171A-A896-11F1-8A79-0C874C279F60}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\cutting_tests">
+      <UniqueIdentifier>{0802C9A9-333E-692F-CA10-BA6DD3EF86A1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
     </Filter>
@@ -3520,6 +3526,9 @@
     <Filter Include="src\workshop\configuring">
       <UniqueIdentifier>{FBBC9BC2-0155-90CF-62DC-34E20BC60545}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\cutting">
+      <UniqueIdentifier>{98CCE916-504B-BD7D-48CF-113E454E9C0F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\display">
       <UniqueIdentifier>{C38D3143-DA2D-D4DA-49A5-1123AA246A8E}</UniqueIdentifier>
     </Filter>
@@ -3873,6 +3882,9 @@
     </Filter>
     <Filter Include="src\workshop\views\tutorial">
       <UniqueIdentifier>{AF3DA3D9-3EC6-0835-C281-369EFB66B02A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\wave">
+      <UniqueIdentifier>{88005C0B-4123-D69E-5FA6-CCC9A639F8A6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\weights">
       <UniqueIdentifier>{66B1255E-A471-0244-405F-4AA1118E2416}</UniqueIdentifier>
@@ -4565,6 +4577,9 @@
     </ClCompile>
     <ClCompile Include="src\content\packs\writing\writing.cpp">
       <Filter>src\content\packs\writing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\settings\cuts\cuts.cpp">
+      <Filter>src\content\settings\cuts</Filter>
     </ClCompile>
     <ClCompile Include="src\content\settings\defaults\defaults.cpp">
       <Filter>src\content\settings\defaults</Filter>
@@ -6270,6 +6285,9 @@
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp">
       <Filter>src\tests\curve_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp">
+      <Filter>src\tests\cutting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
     </ClCompile>
@@ -7053,6 +7071,9 @@
     <ClCompile Include="src\workshop\configuring\configuring.cpp">
       <Filter>src\workshop\configuring</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\cutting\cutting.cpp">
+      <Filter>src\workshop\cutting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\display\display.cpp">
       <Filter>src\workshop\display</Filter>
     </ClCompile>
@@ -7403,6 +7424,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp">
       <Filter>src\workshop\views\tutorial</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\wave\wave.cpp">
+      <Filter>src\workshop\views\wave</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\weights\weights.cpp">
       <Filter>src\workshop\views\weights</Filter>
@@ -8050,6 +8074,9 @@
     </ClInclude>
     <ClInclude Include="src\content\packs\writing\writing.h">
       <Filter>src\content\packs\writing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\settings\cuts\cuts.h">
+      <Filter>src\content\settings\cuts</Filter>
     </ClInclude>
     <ClInclude Include="src\content\settings\defaults\defaults.h">
       <Filter>src\content\settings\defaults</Filter>
@@ -9869,6 +9896,9 @@
     <ClInclude Include="src\tests\curve_tests\curve_tests.h">
       <Filter>src\tests\curve_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\cutting_tests\cutting_tests.h">
+      <Filter>src\tests\cutting_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
     </ClInclude>
@@ -10658,6 +10688,9 @@
     <ClInclude Include="src\workshop\configuring\configuring.h">
       <Filter>src\workshop\configuring</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\cutting\cutting.h">
+      <Filter>src\workshop\cutting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\display\display.h">
       <Filter>src\workshop\display</Filter>
     </ClInclude>
@@ -11008,6 +11041,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h">
       <Filter>src\workshop\views\tutorial</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\wave\wave.h">
+      <Filter>src\workshop\views\wave</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\weights\weights.h">
       <Filter>src\workshop\views\weights</Filter>

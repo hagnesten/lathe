@@ -214,6 +214,7 @@ SOURCES = \
 	src/content/packs/ranging/ranging.cpp \
 	src/content/packs/reading/reading.cpp \
 	src/content/packs/writing/writing.cpp \
+	src/content/settings/cuts/cuts.cpp \
 	src/content/settings/defaults/defaults.cpp \
 	src/content/settings/known/known.cpp \
 	src/content/sidecars/sidecars.cpp \
@@ -808,6 +809,7 @@ SOURCES = \
 	src/tests/cooking_tests/cooking_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
+	src/tests/cutting_tests/cutting_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
 	src/tests/deduced_tests/deduced_tests.cpp \
 	src/tests/depth_tests/depth_tests.cpp \
@@ -1069,6 +1071,7 @@ SOURCES = \
 	src/workshop/committing/committing.cpp \
 	src/workshop/comparing/comparing.cpp \
 	src/workshop/configuring/configuring.cpp \
+	src/workshop/cutting/cutting.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
 	src/workshop/driving/driving.cpp \
@@ -1186,6 +1189,7 @@ SOURCES = \
 	src/workshop/views/tone/tone.cpp \
 	src/workshop/views/turned/turned.cpp \
 	src/workshop/views/tutorial/tutorial.cpp \
+	src/workshop/views/wave/wave.cpp \
 	src/workshop/views/weights/weights.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
 	src/workshop/weighting/weighting.cpp \
@@ -1403,6 +1407,7 @@ HEADERS = \
 	src/content/packs/ranging/ranging.h \
 	src/content/packs/reading/reading.h \
 	src/content/packs/writing/writing.h \
+	src/content/settings/cuts/cuts.h \
 	src/content/settings/defaults/defaults.h \
 	src/content/settings/known/known.h \
 	src/content/sidecars/sidecars.h \
@@ -2023,6 +2028,7 @@ HEADERS = \
 	src/tests/cooking_tests/cooking_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/curve_tests/curve_tests.h \
+	src/tests/cutting_tests/cutting_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
 	src/tests/deduced_tests/deduced_tests.h \
 	src/tests/depth_tests/depth_tests.h \
@@ -2286,6 +2292,7 @@ HEADERS = \
 	src/workshop/committing/committing.h \
 	src/workshop/comparing/comparing.h \
 	src/workshop/configuring/configuring.h \
+	src/workshop/cutting/cutting.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
 	src/workshop/driving/driving.h \
@@ -2403,6 +2410,7 @@ HEADERS = \
 	src/workshop/views/tone/tone.h \
 	src/workshop/views/turned/turned.h \
 	src/workshop/views/tutorial/tutorial.h \
+	src/workshop/views/wave/wave.h \
 	src/workshop/views/weights/weights.h \
 	src/workshop/wayfinding/wayfinding.h \
 	src/workshop/weighting/weighting.h \

@@ -17,11 +17,11 @@ stock::text tests::toning_file ( const mixing_bench& made ) {
 
 }
 
-void tests::toning_show ( mixing_bench& made, float width, float height ) {
+void tests::toning_show ( mixing_bench& made, float width, float height, workshop::dock_view view ) {
 
 	gui::pointer_state away;
 
-	workshop::shell_show ( made.made, workshop::dock_view::TONE );
+	workshop::shell_show ( made.made, view );
 
 	for ( int32_t i = 0; i < 3; i++ )
 		workshop::shell_frame ( made.made, width, height, away );
@@ -65,6 +65,28 @@ void tests::toning_pin ( const mixing_bench& made, const char* node, const char*
 	for ( int32_t i = 0; input && i < about.count; i++ )
 		if ( stock::equal ( about.inputs [ i ].name, input ) )
 			y += MENDING_HEAD + ( static_cast < float > ( i ) + 0.5f ) * MENDING_ROW;
+
+}
+
+void tests::toning_rows ( const mixing_bench& made, int32_t& rows, int32_t& off ) {
+
+	const gui::context& ui = made.made.ui;
+	float tall = made.made.look.control_height;
+
+	for ( const gui::node& one : ui.nodes ) {
+
+		if ( ( one.kind != gui::node_kind::FIELD && one.kind != gui::node_kind::CHOICE ) || ui.nodes [ one.parent ].height != tall )
+			continue;
+
+		const gui::node& row = ui.nodes [ one.parent ];
+
+		rows++;
+		off += one.height != tall ? 1 : 0;
+
+		for ( int32_t part = row.first; part != NODES_NONE; part = ui.nodes [ part ].next )
+			off += stock::abs ( ( ui.nodes [ part ].y + ui.nodes [ part ].height * 0.5f ) - ( row.y + row.height * 0.5f ) ) > 0.5f ? 1 : 0;
+
+	}
 
 }
 
@@ -220,8 +242,6 @@ void tests::toning_view_measures_up ( check& report ) {
 		for ( const char* node : nodes ) {
 
 			stock::writer said;
-			const gui::context& ui = made.made.ui;
-			int32_t odd = 0;
 			int32_t off = 0;
 			int32_t rows = 0;
 
@@ -232,25 +252,8 @@ void tests::toning_view_measures_up ( check& report ) {
 
 			report.same ( notes, 0, said.empty ( ) ? "nothing is cut, overlaps or spills" : said.get ( ) );
 
-			for ( const gui::node& one : ui.nodes ) {
-
-				if ( one.kind != gui::node_kind::FIELD && one.kind != gui::node_kind::CHOICE )
-					continue;
-
-				const gui::node& row = ui.nodes [ one.parent ];
-
-				if ( row.height != made.made.look.control_height )
-					continue;
-
-				rows++;
-				odd += one.height != made.made.look.control_height ? 1 : 0;
-
-				for ( int32_t part = row.first; part != NODES_NONE; part = ui.nodes [ part ].next )
-					off += stock::abs ( ( ui.nodes [ part ].y + ui.nodes [ part ].height * 0.5f ) - ( row.y + row.height * 0.5f ) ) > 0.5f ? 1 : 0;
-
-			}
-
-			report.expect ( rows > 5 && odd == 0 && off == 0, stock::writer ( ).number ( rows ).add ( " fields and pickers are one control tall and centered on their rows" ).take ( ).get ( ) );
+			toning_rows ( made, rows, off );
+			report.expect ( rows > 5 && off == 0, stock::writer ( ).number ( rows ).add ( " fields and pickers are one control tall and centered on their rows" ).take ( ).get ( ) );
 
 		}
 

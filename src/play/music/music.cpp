@@ -104,7 +104,7 @@ bool play::music_open ( sound::stream_source& source, const stock::text& path, b
 	source.file.owner = packed;
 	source.file.reads = content::ranging_read;
 	source.file.drops = content::ranging_drop;
-	content::mounting_size ( path, source.file.length );
+	source.file.length = packed->size;
 
 	return sound::stream_begin ( source, looping, 0, why );
 

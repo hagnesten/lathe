@@ -843,8 +843,8 @@ void workshop::views_mixer_dial ( shell& made, const char* key, float& value, co
 	float span = how.most - how.least;
 	double from = ui.dragging ? ui.drag_value : static_cast < double > ( value );
 	bool whole = how.whole || ( value == stock::floor ( value ) && span > 200.0f );
-	int32_t decimals = whole ? 0 : span >= 24.0f ? 1 : 2;
-	double step = how.open ? 0.01 * stock::max ( 1.0, stock::abs ( from ) ) : how.whole ? 1.0 : span > 200.0f ? stock::max ( 1.0, stock::floor ( stock::abs ( from ) / 100.0 ) ) : span >= 24.0f ? 0.1 : 0.01;
+	int32_t decimals = how.fine ? 3 : whole ? 0 : span >= 24.0f ? 1 : 2;
+	double step = how.fine ? 0.001 : how.open ? 0.01 * stock::max ( 1.0, stock::abs ( from ) ) : how.whole ? 1.0 : span > 200.0f ? stock::max ( 1.0, stock::floor ( stock::abs ( from ) / 100.0 ) ) : span >= 24.0f ? 0.1 : 0.01;
 	double out = 0.0;
 	int32_t at = ui.nodes.count ( );
 	stock::text shown = how.none && value == 0.0f ? stock::text ( how.none ) : stock::writer ( ).fixed ( static_cast < double > ( value ), decimals ).take ( );

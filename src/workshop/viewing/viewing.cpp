@@ -29,6 +29,7 @@
 #include "workshop/views/tone/tone.h"
 #include "workshop/views/turned/turned.h"
 #include "workshop/views/tutorial/tutorial.h"
+#include "workshop/views/wave/wave.h"
 
 const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::HIERARCHY, "hierarchy", "Hierarchy", gui::glyph::HIERARCHY, view_home::MIDDLE, views_hierarchy },
@@ -60,7 +61,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::NETWORK, "network", "Network", gui::glyph::NETWORK, view_home::BELOW, views_network },
 	{ dock_view::SHARING, "sharing", "Sharing", gui::glyph::EYE, view_home::BELOW, views_sharing },
 	{ dock_view::ASSISTANT, "assistant", "Assistant", gui::glyph::SPEECH, view_home::BELOW, views_assistant },
-	{ dock_view::TONE, "tone", "Tone", gui::glyph::SOUND, view_home::MIDDLE, views_tone }
+	{ dock_view::TONE, "tone", "Tone", gui::glyph::SOUND, view_home::MIDDLE, views_tone },
+	{ dock_view::WAVE, "wave", "Wave", gui::glyph::SOUND, view_home::MIDDLE, views_wave }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

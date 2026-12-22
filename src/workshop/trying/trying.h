@@ -28,6 +28,8 @@ namespace workshop {
 
 	bool trying_plays ( const trying_state& state, const stock::text& path );
 
+	double trying_second ( trying_state& state );
+
 	void trying_follow ( trying_state& state, bool game );
 
 }

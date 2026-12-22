@@ -35,6 +35,7 @@
 #include "workshop/machining/machining.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/toning/toning.h"
+#include "workshop/cutting/cutting.h"
 #include "workshop/trying/trying.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
@@ -532,6 +533,7 @@ namespace workshop {
 		os::monitor_hdr hdr_facts;
 		profiling_state profiling;
 		toning_sheet toning;
+		cutting_sheet cutting;
 		trying_state trying;
 		content::intake intake;
 

@@ -46,6 +46,8 @@ namespace workshop {
 
 	struct toning_sheet;
 
+	struct cutting_sheet;
+
 	struct trying_state;
 
 	struct network_play;
@@ -130,6 +132,7 @@ namespace workshop {
 		machine_sheet* machine = nullptr;
 		mixing_sheet* mixing = nullptr;
 		toning_sheet* toning = nullptr;
+		cutting_sheet* cutting = nullptr;
 		trying_state* trying = nullptr;
 		network_play* network = nullptr;
 		share_session* sharing = nullptr;

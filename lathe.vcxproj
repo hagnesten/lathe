@@ -208,6 +208,7 @@
     <ClCompile Include="src\content\packs\ranging\ranging.cpp" />
     <ClCompile Include="src\content\packs\reading\reading.cpp" />
     <ClCompile Include="src\content\packs\writing\writing.cpp" />
+    <ClCompile Include="src\content\settings\cuts\cuts.cpp" />
     <ClCompile Include="src\content\settings\defaults\defaults.cpp" />
     <ClCompile Include="src\content\settings\known\known.cpp" />
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
@@ -776,6 +777,7 @@
     <ClCompile Include="src\tests\cooking_tests\cooking_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp" />
+    <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\deduced_tests\deduced_tests.cpp" />
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp" />
@@ -1037,6 +1039,7 @@
     <ClCompile Include="src\workshop\committing\committing.cpp" />
     <ClCompile Include="src\workshop\comparing\comparing.cpp" />
     <ClCompile Include="src\workshop\configuring\configuring.cpp" />
+    <ClCompile Include="src\workshop\cutting\cutting.cpp" />
     <ClCompile Include="src\workshop\display\display.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
     <ClCompile Include="src\workshop\driving\driving.cpp" />
@@ -1154,6 +1157,7 @@
     <ClCompile Include="src\workshop\views\tone\tone.cpp" />
     <ClCompile Include="src\workshop\views\turned\turned.cpp" />
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp" />
+    <ClCompile Include="src\workshop\views\wave\wave.cpp" />
     <ClCompile Include="src\workshop\views\weights\weights.cpp" />
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp" />
     <ClCompile Include="src\workshop\weighting\weighting.cpp" />
@@ -1371,6 +1375,7 @@
     <ClInclude Include="src\content\packs\ranging\ranging.h" />
     <ClInclude Include="src\content\packs\reading\reading.h" />
     <ClInclude Include="src\content\packs\writing\writing.h" />
+    <ClInclude Include="src\content\settings\cuts\cuts.h" />
     <ClInclude Include="src\content\settings\defaults\defaults.h" />
     <ClInclude Include="src\content\settings\known\known.h" />
     <ClInclude Include="src\content\sidecars\sidecars.h" />
@@ -1977,6 +1982,7 @@
     <ClInclude Include="src\tests\cooking_tests\cooking_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\curve_tests\curve_tests.h" />
+    <ClInclude Include="src\tests\cutting_tests\cutting_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\deduced_tests\deduced_tests.h" />
     <ClInclude Include="src\tests\depth_tests\depth_tests.h" />
@@ -2240,6 +2246,7 @@
     <ClInclude Include="src\workshop\committing\committing.h" />
     <ClInclude Include="src\workshop\comparing\comparing.h" />
     <ClInclude Include="src\workshop\configuring\configuring.h" />
+    <ClInclude Include="src\workshop\cutting\cutting.h" />
     <ClInclude Include="src\workshop\display\display.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\driving\driving.h" />
@@ -2357,6 +2364,7 @@
     <ClInclude Include="src\workshop\views\tone\tone.h" />
     <ClInclude Include="src\workshop\views\turned\turned.h" />
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h" />
+    <ClInclude Include="src\workshop\views\wave\wave.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
     <ClInclude Include="src\workshop\weighting\weighting.h" />

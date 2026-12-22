@@ -15,6 +15,8 @@ namespace content {
 		stock::list < uint8_t > bytes;
 		stock::list < stock::press_room > room;
 		uint64_t held = 0;
+		int64_t size = 0;
+		bool whole = false;
 
 	};
 

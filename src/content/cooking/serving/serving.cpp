@@ -2,9 +2,9 @@
 #include "content/cooking/cache/cache.h"
 #include "content/cooking/pictures/pictures.h"
 #include "content/cooking/sounds/sounds.h"
-#include "content/settings/defaults/defaults.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
 
 constinit content::served_roots content::serving_now;
 
@@ -83,6 +83,32 @@ bool content::serving_root ( const stock::text& path, stock::text& out ) {
 
 }
 
+bool content::serving_words ( const stock::text& root, const stock::text& whole, asset_kind kind, stock::list < settled_setting >& settled, sound_cut& cut, stock::text& words ) {
+
+	defaults_settle ( root, whole, kind, settled );
+
+	if ( kind == asset_kind::SOUND )
+		cuts_load ( whole, cut );
+
+	words = stock::writer ( ).add ( defaults_words ( settled ) ).add ( cuts_words ( cut ) ).take ( );
+
+	return !words.empty ( );
+
+}
+
+bool content::serving_changes ( const stock::text& path ) {
+
+	stock::text whole = stock::path_normalize ( path );
+	asset_kind kind = kinds_of ( path );
+	stock::list < settled_setting > settled;
+	sound_cut cut;
+	stock::text root;
+	stock::text words;
+
+	return known_has ( kind ) && serving_root ( whole, root ) && serving_words ( root, whole, kind, settled, cut, words );
+
+}
+
 os::file_error content::serving_load ( const stock::text& path, stock::list < uint8_t >& out ) {
 
 	os::file_error loaded = os::file_load ( path, out );
@@ -94,12 +120,10 @@ os::file_error content::serving_load ( const stock::text& path, stock::list < ui
 		return loaded;
 
 	stock::list < settled_setting > settled;
+	stock::text words;
+	sound_cut cut;
 
-	defaults_settle ( root, whole, kind, settled );
-
-	stock::text words = defaults_words ( settled );
-
-	if ( words.empty ( ) )
+	if ( !serving_words ( root, whole, kind, settled, cut, words ) )
 		return loaded;
 
 	stock::text folder = stock::path_join ( root, CACHE_FOLDER );
@@ -115,7 +139,7 @@ os::file_error content::serving_load ( const stock::text& path, stock::list < ui
 
 	}
 
-	bool fine = kind == asset_kind::PICTURE ? pictures_cook ( out.data ( ), out.count ( ), settled, made ) : sounds_cook ( out.data ( ), out.count ( ), settled, made );
+	bool fine = kind == asset_kind::PICTURE ? pictures_cook ( out.data ( ), out.count ( ), settled, made ) : sounds_cook ( out.data ( ), out.count ( ), settled, cut, made );
 
 	if ( !fine )
 		return loaded;

@@ -34,6 +34,8 @@ sound channels "one"
 
 A preset keeps every setting of a file or folder under a name, and is saved with the project.
 
+A sound's `.asset` file also keeps where it is cut, its fades and its loop, set in the Wave view ([sound.md](sound.md#the-wave-view)).
+
 A change shows at once in the scene, the Content view and a running game. A sound already playing ends as it was, and one placed in the scene starts again with the new settings. A shipped game's pack holds the finished files.
 
 | Action | Does |

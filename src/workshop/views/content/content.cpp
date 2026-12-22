@@ -240,6 +240,9 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 	if ( path.ends ( TONE_EXTENSION ) )
 		return stock::text ( "tone_show path=" );
 
+	if ( kind == listing_kind::SOUND && cutting_takes ( path ) )
+		return stock::text ( "sound_show path=" );
+
 	if ( kind == listing_kind::SOUND && !path.ends ( SCORE_EXTENSION ) )
 		return stock::text ( "sound_try path=" );
 

@@ -172,6 +172,7 @@ namespace play {
 		int32_t room_parent = MIXER_MASTER;
 		double view_time = -1.0;
 		int32_t played = 0;
+		sound::voice_id latest;
 		stock::text problem;
 		stock::text mixer_file;
 		sound::desk desk;

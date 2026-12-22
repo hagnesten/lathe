@@ -14,7 +14,10 @@ void workshop::trying_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED,
 			.journaled = false,
 			.run = trying_play,
-			.arguments = { { .name = "path", .tip = "The sound's file in the game's folder", .required = true } }
+			.arguments = {
+				{ .name = "path", .tip = "The sound's file in the game's folder", .required = true },
+				{ .name = "loop", .tip = "true goes around its loop, or the whole sound without one, until it is stopped" }
+			}
 		},
 		{
 			.name = "sound_try_stop",
@@ -43,7 +46,11 @@ bool workshop::trying_play ( action_context& at, const action_values& given, act
 
 	trying_state& state = *at.trying;
 
-	if ( !trying_open ( state, browsing_root ( *at.game ), at.play->aloud ) || !play::hearing_play ( state.hearing, given.get ( "path" ), "", 1.0f, 1.0f ) ) {
+	sound::voice_settings how;
+
+	how.looping = stock::equal ( given.get ( "loop" ), "true" );
+
+	if ( !trying_open ( state, browsing_root ( *at.game ), at.play->aloud ) || !play::hearing_once ( state.hearing, play::hearing_named ( given.get ( "path" ) ), how ) ) {
 
 		out.message = state.hearing.problem;
 
@@ -84,6 +91,15 @@ bool workshop::trying_open ( trying_state& state, const stock::text& root, bool 
 bool workshop::trying_plays ( const trying_state& state, const stock::text& path ) {
 
 	return state.hearing.mixer.started ( ) && state.path == path && state.hearing.mixer.counts ( ).playing > 0;
+
+}
+
+double workshop::trying_second ( trying_state& state ) {
+
+	int64_t frame = state.hearing.mixer.position ( state.hearing.latest );
+	const sound::clip* source = frame < 0 ? nullptr : play::hearing_clip_of ( state.hearing, state.path );
+
+	return source ? static_cast < double > ( frame ) / source->sample_rate : -1.0;
 
 }
 

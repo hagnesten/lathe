@@ -968,7 +968,7 @@ void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, o
 
 		animation::shelf_forget ( one.get ( ) );
 
-		bool heard = made.play.playing && play::hearing_reload ( made.play.hearing, one );
+		bool heard = play::hearing_reload ( made.play.playing ? made.play.hearing : made.trying.hearing, one );
 
 		if ( graphics::canvas_reload ( paint, one ) <= 0 && !heard )
 			continue;

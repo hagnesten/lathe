@@ -6,6 +6,8 @@
 #include "stock/strings/text/text.h"
 #include "os/files/files/files.h"
 #include "os/threading/locks/locks.h"
+#include "content/settings/cuts/cuts.h"
+#include "content/settings/defaults/defaults.h"
 
 namespace content {
 
@@ -43,6 +45,10 @@ namespace content {
 	extern served_roots serving_now;
 
 	bool serving_root ( const stock::text& path, stock::text& out );
+
+	bool serving_words ( const stock::text& root, const stock::text& whole, asset_kind kind, stock::list < settled_setting >& settled, sound_cut& cut, stock::text& words );
+
+	bool serving_changes ( const stock::text& path );
 
 	os::file_error serving_load ( const stock::text& path, stock::list < uint8_t >& out );
 

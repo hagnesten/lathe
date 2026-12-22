@@ -763,8 +763,8 @@ bool play::hearing_once ( hearing_state& state, const stock::text& path, const s
 		part.volume = how.volume * each.gain;
 		part.pitch = stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
 
-		if ( hearing_voice_of ( state, each.path, part, known ).valid ( ) )
-			state.played++;
+		state.latest = hearing_voice_of ( state, each.path, part, known );
+		state.played += state.latest.valid ( ) ? 1 : 0;
 
 	}
 

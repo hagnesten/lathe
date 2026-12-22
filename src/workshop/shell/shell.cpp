@@ -78,6 +78,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.machine = &made.machine;
 	at.mixing = &made.mixing;
 	at.toning = &made.toning;
+	at.cutting = &made.cutting;
 	at.trying = &made.trying;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
@@ -351,6 +352,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	networking_end ( made.network );
 	play::play_controls_drop ( made.play );
 	made.toning.path = stock::text ( );
+	made.cutting.path = stock::text ( );
 	play::hearing_stop ( made.trying.hearing );
 	shell_capture ( made, false );
 	content::intake_drop ( made.intake );
