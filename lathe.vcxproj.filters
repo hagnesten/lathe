@@ -1693,6 +1693,9 @@
     <Filter Include="src\models\fbx\objects">
       <UniqueIdentifier>{CC3125FD-5017-7F40-637A-696E6CF3BE9B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx\older">
+      <UniqueIdentifier>{167ED7D5-338B-E151-EFB8-04394F52B9DD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx\reading">
       <UniqueIdentifier>{4ABB7597-241D-2347-0F94-714D5B224AC9}</UniqueIdentifier>
     </Filter>
@@ -1701,6 +1704,9 @@
     </Filter>
     <Filter Include="src\models\fbx\skins">
       <UniqueIdentifier>{0A844195-F0FA-1F67-5F73-11A2B4D76DD4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\surfaces">
+      <UniqueIdentifier>{CE193141-B345-8BF6-DCE4-FA309824391D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\writing">
       <UniqueIdentifier>{3B0E576B-1EC8-28F6-4C2F-478D2CCFFDE1}</UniqueIdentifier>
@@ -3930,6 +3936,9 @@
     </Filter>
     <Filter Include="src\tests\faces_tests">
       <UniqueIdentifier>{0EDA325F-EC66-3DFE-7236-FA83C0398D76}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\fbx_older_tests">
+      <UniqueIdentifier>{81BB4469-10F7-EEFE-A876-E39E08554981}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\fbx_tests">
       <UniqueIdentifier>{E54F5B19-F194-DCFA-1955-0CD10C6517EF}</UniqueIdentifier>
@@ -7233,6 +7242,9 @@
     <ClCompile Include="src\models\fbx\objects\objects.cpp">
       <Filter>src\models\fbx\objects</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\older\older.cpp">
+      <Filter>src\models\fbx\older</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\reading\reading.cpp">
       <Filter>src\models\fbx\reading</Filter>
     </ClCompile>
@@ -7241,6 +7253,9 @@
     </ClCompile>
     <ClCompile Include="src\models\fbx\skins\skins.cpp">
       <Filter>src\models\fbx\skins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\surfaces\surfaces.cpp">
+      <Filter>src\models\fbx\surfaces</Filter>
     </ClCompile>
     <ClCompile Include="src\models\fbx\writing\writing.cpp">
       <Filter>src\models\fbx\writing</Filter>
@@ -9131,6 +9146,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\faces_tests\faces_tests.cpp">
       <Filter>src\tests\faces_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fbx_older_tests\fbx_older_tests.cpp">
+      <Filter>src\tests\fbx_older_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp">
       <Filter>src\tests\fbx_tests</Filter>
@@ -12380,6 +12398,9 @@
     <ClInclude Include="src\models\fbx\objects\objects.h">
       <Filter>src\models\fbx\objects</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fbx\older\older.h">
+      <Filter>src\models\fbx\older</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\reading\reading.h">
       <Filter>src\models\fbx\reading</Filter>
     </ClInclude>
@@ -12388,6 +12409,9 @@
     </ClInclude>
     <ClInclude Include="src\models\fbx\skins\skins.h">
       <Filter>src\models\fbx\skins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\surfaces\surfaces.h">
+      <Filter>src\models\fbx\surfaces</Filter>
     </ClInclude>
     <ClInclude Include="src\models\fbx\writing\writing.h">
       <Filter>src\models\fbx\writing</Filter>
@@ -14380,6 +14404,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\faces_tests\faces_tests.h">
       <Filter>src\tests\faces_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fbx_older_tests\fbx_older_tests.h">
+      <Filter>src\tests\fbx_older_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h">
       <Filter>src\tests\fbx_tests</Filter>

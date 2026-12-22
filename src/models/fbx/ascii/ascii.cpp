@@ -84,6 +84,17 @@ bool models::fbx_ascii_ends ( char letter ) {
 
 }
 
+bool models::fbx_ascii_number_next ( const fbx_ascii_run& run ) {
+
+	int64_t at = run.at;
+
+	while ( at < run.size && ( run.letters [ at ] == ' ' || run.letters [ at ] == '\t' || run.letters [ at ] == '\r' || run.letters [ at ] == '\n' ) )
+		at++;
+
+	return at < run.size && ( stock::scan_digit ( run.letters [ at ] ) || run.letters [ at ] == '-' );
+
+}
+
 bool models::fbx_ascii_list ( fbx_ascii_run& run, int32_t parent, int32_t depth, bool braced, stock::text& why ) {
 
 	while ( true ) {
@@ -144,6 +155,13 @@ bool models::fbx_ascii_element ( fbx_ascii_run& run, int32_t parent, int32_t dep
 			break;
 
 		char letter = run.letters [ run.at ];
+
+		if ( letter == '\n' && run.out->elements [ element ].value_count == 0 && marked < 0 && fbx_ascii_number_next ( run ) ) {
+
+			fbx_ascii_space ( run, true );
+			continue;
+
+		}
 
 		if ( letter == '{' || letter == '\n' || letter == '}' )
 			break;

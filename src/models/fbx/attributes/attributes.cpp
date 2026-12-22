@@ -88,8 +88,8 @@ void models::fbx_camera ( const fbx_file& file, int32_t object, model_camera& ma
 	double film_width = fbx_object_real ( file, object, "FilmWidth", FBX_FILM_WIDTH );
 	double film_height = fbx_object_real ( file, object, "FilmHeight", FBX_FILM_HEIGHT );
 	double focal = fbx_object_real ( file, object, "FocalLength", 0.0 );
-	double wide = fbx_object_real ( file, object, "AspectWidth", 0.0 );
-	double high = fbx_object_real ( file, object, "AspectHeight", 0.0 );
+	double wide = fbx_object_real ( file, object, "AspectWidth", fbx_object_real ( file, object, "AspectW", 0.0 ) );
+	double high = fbx_object_real ( file, object, "AspectHeight", fbx_object_real ( file, object, "AspectH", 0.0 ) );
 	double across = 0.0;
 	double upward = 0.0;
 

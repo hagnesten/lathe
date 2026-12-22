@@ -1123,8 +1123,8 @@ void tests::fbx_refuses_damaged_files ( check& report ) {
 
 	stock::list < uint8_t > old = plain;
 
-	stock::write_le32 ( old.data ( ) + 23, 6100 );
-	report.expect ( !models::fbx_read ( old.data ( ), old.count ( ), stock::text ( ), shape, why ) && why.find ( "version 6100" ) >= 0, "FBX 6 files are refused by version" );
+	stock::write_le32 ( old.data ( ) + 23, 5800 );
+	report.expect ( !models::fbx_read ( old.data ( ), old.count ( ), stock::text ( ), shape, why ) && why.find ( "version 5800" ) >= 0, "FBX 5 files are refused by version" );
 
 	stock::list < uint8_t > long_record = plain;
 

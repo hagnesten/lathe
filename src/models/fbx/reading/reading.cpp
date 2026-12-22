@@ -6,6 +6,8 @@
 #include "models/fbx/materials/materials.h"
 #include "models/fbx/motion/motion.h"
 #include "models/fbx/nodes/nodes.h"
+#include "models/fbx/older/older.h"
+#include "models/fbx/surfaces/surfaces.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -50,9 +52,6 @@ bool models::fbx_parse ( const uint8_t* bytes, int64_t size, fbx_document& out, 
 
 	}
 
-	if ( fbx_binary_is ( bytes, size ) )
-		return fbx_binary_read ( bytes, size, out, why );
-
 	if ( size < FBX_BINARY_HEAD && size >= 18 && stock::bytes_equal ( bytes, "Kaydara FBX Binary", 18 ) ) {
 
 		why = stock::text ( "the binary FBX header is cut short" );
@@ -61,7 +60,9 @@ bool models::fbx_parse ( const uint8_t* bytes, int64_t size, fbx_document& out, 
 
 	}
 
-	return fbx_ascii_read ( reinterpret_cast < const char* > ( bytes ), size, out, why );
+	bool fine = fbx_binary_is ( bytes, size ) ? fbx_binary_read ( bytes, size, out, why ) : fbx_ascii_read ( reinterpret_cast < const char* > ( bytes ), size, out, why );
+
+	return fine && ( out.version >= FBX_VERSION_NUMBERED || fbx_renew ( out, why ) );
 
 }
 
@@ -72,7 +73,7 @@ bool models::fbx_read ( const uint8_t* bytes, int64_t size, const stock::text& f
 	out = model ( );
 	file.folder = folder;
 
-	if ( !fbx_parse ( bytes, size, file.document, why ) || !fbx_objects_read ( file, why ) || !fbx_nodes ( file, out, why ) || !fbx_meshes ( file, out, why ) || !fbx_clips ( file, out, why ) ) {
+	if ( !fbx_parse ( bytes, size, file.document, why ) || !fbx_surfaces ( file.document, why ) || !fbx_objects_read ( file, why ) || !fbx_nodes ( file, out, why ) || !fbx_meshes ( file, out, why ) || !fbx_clips ( file, out, why ) ) {
 
 		out = model ( );
 

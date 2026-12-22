@@ -30,6 +30,8 @@ namespace models {
 
 	bool fbx_ascii_ends ( char letter );
 
+	bool fbx_ascii_number_next ( const fbx_ascii_run& run );
+
 	bool fbx_ascii_list ( fbx_ascii_run& run, int32_t parent, int32_t depth, bool braced, stock::text& why );
 
 	bool fbx_ascii_element ( fbx_ascii_run& run, int32_t parent, int32_t depth, stock::text& why );

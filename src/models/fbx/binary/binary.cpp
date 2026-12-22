@@ -138,7 +138,15 @@ bool models::fbx_binary_value ( fbx_binary_run& run, int32_t element, int64_t& a
 	if ( left < used )
 		return fbx_binary_fail ( at, "a value runs past its record", why );
 
-	if ( kind == 'C' ) {
+	if ( kind == 'C' && run.out->version < FBX_VERSION_NUMBERED ) {
+
+		one.kind = fbx_kind::TEXT;
+		one.count = 1;
+
+		if ( !fbx_letters_add ( *run.out, here, 1, one.from ) )
+			return fbx_binary_fail ( at, "the file holds more text than Lathe takes", why );
+
+	} else if ( kind == 'C' ) {
 
 		one.kind = fbx_kind::WHOLE;
 		one.whole = here [ 0 ];

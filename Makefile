@@ -525,9 +525,11 @@ SOURCES = \
 	src/models/fbx/motion/motion.cpp \
 	src/models/fbx/nodes/nodes.cpp \
 	src/models/fbx/objects/objects.cpp \
+	src/models/fbx/older/older.cpp \
 	src/models/fbx/reading/reading.cpp \
 	src/models/fbx/records/records.cpp \
 	src/models/fbx/skins/skins.cpp \
+	src/models/fbx/surfaces/surfaces.cpp \
 	src/models/fbx/writing/writing.cpp \
 	src/models/finishing/finishing.cpp \
 	src/models/fitting/fitting.cpp \
@@ -1184,6 +1186,7 @@ SOURCES = \
 	src/tests/exr_tests/exr_tests.cpp \
 	src/tests/exr_tools/exr_tools.cpp \
 	src/tests/faces_tests/faces_tests.cpp \
+	src/tests/fbx_older_tests/fbx_older_tests.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/fbx_writing_tests/fbx_writing_tests.cpp \
@@ -2268,9 +2271,11 @@ HEADERS = \
 	src/models/fbx/motion/motion.h \
 	src/models/fbx/nodes/nodes.h \
 	src/models/fbx/objects/objects.h \
+	src/models/fbx/older/older.h \
 	src/models/fbx/reading/reading.h \
 	src/models/fbx/records/records.h \
 	src/models/fbx/skins/skins.h \
+	src/models/fbx/surfaces/surfaces.h \
 	src/models/fbx/writing/writing.h \
 	src/models/finishing/finishing.h \
 	src/models/fitting/fitting.h \
@@ -2948,6 +2953,7 @@ HEADERS = \
 	src/tests/exr_tests/exr_tests.h \
 	src/tests/exr_tools/exr_tools.h \
 	src/tests/faces_tests/faces_tests.h \
+	src/tests/fbx_older_tests/fbx_older_tests.h \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \
 	src/tests/fbx_writing_tests/fbx_writing_tests.h \

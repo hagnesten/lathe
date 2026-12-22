@@ -519,9 +519,11 @@
     <ClCompile Include="src\models\fbx\motion\motion.cpp" />
     <ClCompile Include="src\models\fbx\nodes\nodes.cpp" />
     <ClCompile Include="src\models\fbx\objects\objects.cpp" />
+    <ClCompile Include="src\models\fbx\older\older.cpp" />
     <ClCompile Include="src\models\fbx\reading\reading.cpp" />
     <ClCompile Include="src\models\fbx\records\records.cpp" />
     <ClCompile Include="src\models\fbx\skins\skins.cpp" />
+    <ClCompile Include="src\models\fbx\surfaces\surfaces.cpp" />
     <ClCompile Include="src\models\fbx\writing\writing.cpp" />
     <ClCompile Include="src\models\finishing\finishing.cpp" />
     <ClCompile Include="src\models\fitting\fitting.cpp" />
@@ -1152,6 +1154,7 @@
     <ClCompile Include="src\tests\exr_tests\exr_tests.cpp" />
     <ClCompile Include="src\tests\exr_tools\exr_tools.cpp" />
     <ClCompile Include="src\tests\faces_tests\faces_tests.cpp" />
+    <ClCompile Include="src\tests\fbx_older_tests\fbx_older_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
     <ClCompile Include="src\tests\fbx_writing_tests\fbx_writing_tests.cpp" />
@@ -2236,9 +2239,11 @@
     <ClInclude Include="src\models\fbx\motion\motion.h" />
     <ClInclude Include="src\models\fbx\nodes\nodes.h" />
     <ClInclude Include="src\models\fbx\objects\objects.h" />
+    <ClInclude Include="src\models\fbx\older\older.h" />
     <ClInclude Include="src\models\fbx\reading\reading.h" />
     <ClInclude Include="src\models\fbx\records\records.h" />
     <ClInclude Include="src\models\fbx\skins\skins.h" />
+    <ClInclude Include="src\models\fbx\surfaces\surfaces.h" />
     <ClInclude Include="src\models\fbx\writing\writing.h" />
     <ClInclude Include="src\models\finishing\finishing.h" />
     <ClInclude Include="src\models\fitting\fitting.h" />
@@ -2903,6 +2908,7 @@
     <ClInclude Include="src\tests\exr_tests\exr_tests.h" />
     <ClInclude Include="src\tests\exr_tools\exr_tools.h" />
     <ClInclude Include="src\tests\faces_tests\faces_tests.h" />
+    <ClInclude Include="src\tests\fbx_older_tests\fbx_older_tests.h" />
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h" />
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h" />
     <ClInclude Include="src\tests\fbx_writing_tests\fbx_writing_tests.h" />

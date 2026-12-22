@@ -295,7 +295,7 @@ void tests::fbx_out_record ( const fbx_out& tree, int32_t node, bool wide, stock
 
 	for ( const fbx_out_value& value : one.values ) {
 
-		char kind = value.kind == 'N' ? 'S' : value.kind;
+		char kind = value.kind == 'N' ? 'S' : value.kind == 'K' ? 'C' : value.kind;
 
 		out.push ( static_cast < uint8_t > ( kind ) );
 
@@ -476,6 +476,10 @@ void tests::fbx_out_ascii_value ( const fbx_out_value& value, int32_t depth, sto
 	} else if ( value.kind == 'F' || value.kind == 'D' ) {
 
 		out.real ( value.real );
+
+	} else if ( value.kind == 'K' ) {
+
+		out.letter ( static_cast < char > ( value.whole ) );
 
 	} else if ( value.kind == 'R' ) {
 
