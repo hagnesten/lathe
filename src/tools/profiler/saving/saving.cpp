@@ -737,17 +737,17 @@ bool tools::saving_open ( const stock::text& path, profile_capture& into, stock:
 	int64_t size = 0;
 	stock::list < uint8_t > bytes;
 
-	if ( os::file_size ( path, size ) != os::file_error::NONE || os::file_load ( path, bytes ) != os::file_error::NONE ) {
+	if ( os::file_size ( path, size ) == os::file_error::NONE && size > SAVING_FILE_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( path ).add ( " is " ).bytes ( size ).add ( "; a profile is at most " ).bytes ( SAVING_FILE_MOST ).take ( );
 
 		return false;
 
 	}
 
-	if ( size > SAVING_FILE_MOST ) {
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( path ).add ( " is larger than a profile Lathe opens" ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 

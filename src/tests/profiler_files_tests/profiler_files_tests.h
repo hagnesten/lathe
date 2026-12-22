@@ -6,6 +6,7 @@
 #include "tools/profiler/frames/frames.h"
 
 #define PROFILER_TESTS_MUTATIONS 3000
+#define PROFILER_TESTS_LONG 3221225472ll
 
 namespace tests {
 
@@ -18,6 +19,8 @@ namespace tests {
 	bool profiler_same ( const tools::profile_capture& a, const tools::profile_capture& b );
 
 	void profiler_captures_round_trip ( check& report );
+
+	void profiler_refuses_long_files_before_reading ( check& report );
 
 	void profiler_refuses_damaged_captures_with_reasons ( check& report );
 

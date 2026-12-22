@@ -165,6 +165,26 @@ void tests::profiler_captures_round_trip ( check& report ) {
 
 }
 
+void tests::profiler_refuses_long_files_before_reading ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-profile", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text path = stock::path_join ( root, "long.profile" );
+	stock::text why;
+	tools::profile_capture opened;
+	os::file made;
+
+	report.expect ( made.open ( path, os::file_mode::WRITE ) == os::file_error::NONE && made.truncate ( PROFILER_TESTS_LONG ) == os::file_error::NONE, "a file of 3 GB with nothing in it is made" );
+	made.close ( );
+	report.expect ( !tools::saving_open ( path, opened, why ), "a file past the limit is refused" );
+	report.same ( why, stock::writer ( ).add ( path ).add ( " is 3.0 GB; a profile is at most 1.0 GB" ).get ( ), "and the reason names its size and the limit, though it is longer than a file that loads whole" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::profiler_refuses_damaged_captures_with_reasons ( check& report ) {
 
 	tools::profile_capture capture;
@@ -336,6 +356,7 @@ void tests::profiler_survives_mutated_captures ( check& report ) {
 void tests::profiler_files_tests ( suite& into ) {
 
 	into.add ( "profiler_captures_round_trip", profiler_captures_round_trip );
+	into.add ( "profiler_refuses_long_files_before_reading", profiler_refuses_long_files_before_reading );
 	into.add ( "profiler_refuses_damaged_captures_with_reasons", profiler_refuses_damaged_captures_with_reasons );
 	into.add ( "profiler_survives_mutated_captures", profiler_survives_mutated_captures );
 
