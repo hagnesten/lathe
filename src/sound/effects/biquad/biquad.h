@@ -2,7 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 
-#define BIQUAD_CHANNELS_MOST 8
+#define BIQUAD_CHANNELS_MOST 12
 #define BIQUAD_FACTORS 5
 #define BIQUAD_LOWEST 10.0
 #define BIQUAD_Q_LEAST 0.05

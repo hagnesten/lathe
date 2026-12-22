@@ -5,12 +5,14 @@
 #include "sound/sources/clip/clip.h"
 #include "sound/mixing/voice/voice.h"
 #include "sound/mixing/command_queue/command_queue.h"
+#include "sound/mixing/heads/heads.h"
 #include "sound/mixing/stretches/stretches.h"
 #include "sound/effects/limiter/limiter.h"
 #include "sound/effects/unit/unit.h"
 #include "sound/analysis/tap/tap.h"
 
 #define MIXER_CHANNELS_MOST 12
+#define MIXER_EARS 2
 #define MIXER_BUSES_MOST 64
 #define MIXER_SENDS_MOST 4
 #define MIXER_INSERTS_MOST 4
@@ -35,6 +37,7 @@ namespace sound {
 		int32_t block_frames = 256;
 		int32_t commands = 1024;
 		int32_t later = 512;
+		bool headphones = false;
 		int32_t limiter_frames = -1;
 		float limiter_ceiling = 1.0f;
 		float limiter_release = 0.08f;
@@ -129,6 +132,7 @@ namespace sound {
 		int32_t later_count = 0;
 		int64_t due = -1;
 		stretch_pool stretches;
+		head_pool heads;
 		bool solo_any = false;
 		uint32_t births = 0;
 		bool order_stale = true;
@@ -180,6 +184,8 @@ namespace sound {
 		bool set_pan ( voice_id which, float pan );
 
 		bool set_place ( voice_id which, const stock::vector3& toward );
+
+		bool set_headphones ( bool on );
 
 		bool set_matrix ( voice_id which, const float* gains );
 
@@ -261,7 +267,9 @@ namespace sound {
 
 		void shut_bus ( int32_t id );
 
-		void lay_voice ( voice& each );
+		void lay_voice ( int32_t slot );
+
+		void hear_with ( bool headphones );
 
 		void begin_voice ( const mixer_command& command );
 

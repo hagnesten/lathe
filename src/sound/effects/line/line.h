@@ -2,7 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 
-#define LINE_CHANNELS_MOST 8
+#define LINE_CHANNELS_MOST 12
 
 namespace sound {
 

@@ -35,7 +35,8 @@ namespace sound {
 		BUS_TAP,
 		BUS_CLOSE,
 		BUS_PARENT,
-		EFFECT_SET
+		EFFECT_SET,
+		HEADPHONES
 
 	};
 

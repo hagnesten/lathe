@@ -9,6 +9,7 @@
 constinit const sound::speaker_layout sound::speakers_layouts [ SPEAKERS_LAYOUTS ] = {
 	{ "mono", 1, { { 0.0f } } },
 	{ "stereo", 2, { { -30.0f }, { 30.0f } } },
+	{ SPEAKERS_HEADPHONES, 2, { { -30.0f }, { 30.0f } } },
 	{ "quad", 4, { { -45.0f }, { 45.0f }, { -135.0f }, { 135.0f } } },
 	{ "5.1", 6, { { -30.0f }, { 30.0f }, { 0.0f }, { 0.0f, speaker_ring::NONE }, { -110.0f }, { 110.0f } } },
 	{ "7.1", 8, { { -30.0f }, { 30.0f }, { 0.0f }, { 0.0f, speaker_ring::NONE }, { -150.0f }, { 150.0f }, { -90.0f }, { 90.0f } } },

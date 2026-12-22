@@ -678,7 +678,7 @@ bool sound::desk_read_output ( desk_reader& reader ) {
 			reader.token++;
 
 			if ( !stock::scan_file ( reader, into.speakers ) || !speakers_named ( into.speakers.get ( ) ) )
-				return stock::scan_fail ( reader, "speakers is \"mono\", \"stereo\", \"quad\", \"5.1\", \"7.1\" or \"7.1.4\"" );
+				return stock::scan_fail ( reader, "speakers is \"mono\", \"stereo\", \"headphones\", \"quad\", \"5.1\", \"7.1\" or \"7.1.4\"" );
 
 		} else {
 

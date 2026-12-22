@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/threading/atomic/atomic.h"
 
-#define TAP_CHANNELS_MOST 8
+#define TAP_CHANNELS_MOST 12
 #define TAP_FRAMES 65536
 #define TAP_BEHIND 49152
 

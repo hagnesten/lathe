@@ -125,6 +125,7 @@ A game is mixed for the speakers of the device it starts on. `output speakers "7
 | --- | --- |
 | `"mono"` | One |
 | `"stereo"` | Left, right |
+| `"headphones"` | Left, right, [as two ears hear them](#headphones) |
 | `"quad"` | Front left and right, back left and right |
 | `"5.1"` | Front left and right, center, low, back left and right |
 | `"7.1"` | Those of 5.1, side left and right |
@@ -135,6 +136,10 @@ The scene stays the same for all of them. A `sound_3d`, a sound played with `pla
 When the device has other speakers than the mix, the mix is folded onto them: a speaker the device does not have is shared by its neighbors, back, side and top channels are 3 dB down in stereo, and a limiter keeps the sum under the mixer's ceiling. When its sample rate differs from the mix, the mix is resampled.
 
 When another device becomes the system's output, because a headset was plugged in or the player picked one, the sound moves there within a frame and every sound goes on where it was. With `stays` it keeps to the device it started on. Either way it leaves a device that is unplugged, and with no device left the game goes on silently and looks for one every second.
+
+### Headphones
+
+On headphones left and right alone put a sound inside the head. `output speakers "headphones"`, or `out.headphones ( true )` from a game's options, plays every sound with a place the way it would reach two ears instead: later and duller in the ear turned away, by up to 0.65 ms and 11 dB at the top, brighter in the ear turned to it, and with the short echoes of the outer ear that tell ahead from behind and above. The model is a round head 17.5 cm across, computed from the direction, so there are no measured recordings to ship. Low tones keep their level, so the mix stays as loud, and sounds without a place and music are left as they are. It works on a mix with two channels.
 
 ### Changing it while the game plays
 
@@ -396,6 +401,7 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | `layer ( name, decibels, seconds, start )` | Sets the level of a layer, gliding there over `seconds`, at once or at `start` |
 | `hit ( name )` | Plays one of the score's hits over it |
 | `tune ( block, setting, value, seconds )` | Turns a setting of a [sound block](#sound-blocks) that plays as a sound |
+| `headphones ( on )` | Plays sounds with a place as two ears hear them, for [headphones](#headphones) |
 | `value ( name, value )` | Sets a value that the mixer's [drives](#drives) follow |
 | `choose ( name, value )` | Makes a choice for [sound sets](#sound-sets), such as the ground under the player |
 | `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |

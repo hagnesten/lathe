@@ -1,4 +1,5 @@
 #include "sound/analysis/loudness/loudness.h"
+#include "sound/outputs/speakers/speakers.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
@@ -140,9 +141,17 @@ double sound::loudness_of ( double power ) {
 
 double sound::loudness_weight ( int32_t channel, int32_t channels ) {
 
-	if ( channels < 6 )
+	const speaker_layout* layout = speakers_with ( channels );
+
+	if ( !layout )
 		return 1.0;
 
-	return channel == 3 ? 0.0 : channel >= 4 ? 1.41 : 1.0;
+	const speaker& one = layout->of [ channel ];
+	float angle = stock::abs ( one.angle );
+
+	if ( one.ring == speaker_ring::NONE )
+		return 0.0;
+
+	return one.ring == speaker_ring::EAR && angle >= 60.0f && angle <= 120.0f ? LOUDNESS_SIDE : 1.0;
 
 }

@@ -46,7 +46,7 @@ void workshop::mixing_register ( action_registry& registry ) {
 				{ .name = "mixed", .kind = argument_kind::WHOLE, .tip = "The most of them heard at once, the loudest first; kept when left out" },
 				{ .name = "ceiling", .kind = argument_kind::NUMBER, .tip = "The loudest the limiter lets out, in decibels from -24 to 0; kept when left out" },
 				{ .name = "release", .kind = argument_kind::NUMBER, .tip = "Seconds the limiter takes to let go, from 0.001 to 5; kept when left out" },
-				{ .name = "speakers", .tip = "The speakers the game is mixed for: device, mono, stereo, quad, 5.1, 7.1 or 7.1.4; kept when left out" },
+				{ .name = "speakers", .tip = "The speakers the game is mixed for: device, mono, stereo, headphones, quad, 5.1, 7.1 or 7.1.4; kept when left out" },
 				{ .name = "follow", .kind = argument_kind::TRUTH, .tip = "Whether the sound moves when another device becomes the system's output; kept when left out" }
 			}
 		},

@@ -63,6 +63,7 @@ sound::mixer_settings play::hearing_settings ( const hearing_state& state ) {
 	const sound::speaker_layout* speakers = sound::speakers_named ( state.desk.speakers.get ( ) );
 
 	wanted.channels = speakers ? speakers->channels : wanted.channels;
+	wanted.headphones = state.desk.speakers == SPEAKERS_HEADPHONES;
 	wanted.sample_rate = HEARING_RATE;
 	wanted.voices = state.desk.voices;
 	wanted.mixed_voices = state.desk.mixed_voices;
@@ -1074,6 +1075,10 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		case lathe::sound_act::HIT:
 
 			return hearing_hit ( state, one.name );
+
+		case lathe::sound_act::HEADPHONES:
+
+			return state.mixer.set_headphones ( one.value != 0.0f );
 
 		case lathe::sound_act::VALUE:
 

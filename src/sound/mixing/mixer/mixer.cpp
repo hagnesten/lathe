@@ -35,6 +35,7 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	settings = wanted;
 	resampler_prepare ( );
 	stretches.make ( settings.stretched_voices );
+	heads.make ( settings.channels == MIXER_EARS ? settings.voices : 0, settings.sample_rate );
 
 	int32_t block = settings.block_frames;
 	int32_t lookahead = settings.limiter_frames < 0 ? settings.sample_rate / 1000 : settings.limiter_frames;
@@ -180,6 +181,7 @@ void sound::mixer::finish ( ) {
 	master.clear ( );
 	commands.clear ( );
 	stretches.clear ( );
+	heads.clear ( );
 	stock::release ( later );
 	later = nullptr;
 	later_count = 0;
@@ -389,6 +391,17 @@ bool sound::mixer::set_place ( voice_id which, const stock::vector3& toward ) {
 	command.how.toward = toward;
 
 	return send ( command );
+
+}
+
+bool sound::mixer::set_headphones ( bool on ) {
+
+	mixer_command command;
+
+	command.order = mixer_order::HEADPHONES;
+	command.number = on ? 1 : 0;
+
+	return started ( ) && send ( command );
 
 }
 
@@ -916,6 +929,14 @@ void sound::mixer::forget_later ( int32_t slot, uint32_t generation ) {
 
 void sound::mixer::obey ( const mixer_command& command ) {
 
+	if ( command.order == mixer_order::HEADPHONES ) {
+
+		hear_with ( command.number != 0 );
+
+		return;
+
+	}
+
 	if ( command.order >= mixer_order::BUS_OPEN ) {
 
 		obey_bus ( command );
@@ -1027,7 +1048,7 @@ void sound::mixer::obey ( const mixer_command& command ) {
 		case mixer_order::PAN:
 
 			each.pan = command.value;
-			lay_voice ( each );
+			lay_voice ( command.slot );
 
 			break;
 
@@ -1035,7 +1056,7 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 			each.placed = true;
 			each.toward = command.how.toward;
-			lay_voice ( each );
+			lay_voice ( command.slot );
 
 			break;
 
@@ -1124,12 +1145,34 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 }
 
-void sound::mixer::lay_voice ( voice& each ) {
+void sound::mixer::hear_with ( bool headphones ) {
 
+	settings.headphones = headphones;
+
+	for ( int32_t slot = 0; slot < settings.voices; slot++ )
+		if ( voices [ slot ].active )
+			lay_voice ( slot );
+
+}
+
+void sound::mixer::lay_voice ( int32_t slot ) {
+
+	voice& each = voices [ slot ];
 	const speaker_layout* layout = each.placed ? speakers_with ( settings.channels ) : nullptr;
 
 	if ( each.custom_matrix )
 		return;
+
+	if ( heads.count > 0 )
+		heads.place ( slot, settings.headphones && each.placed, each.toward );
+
+	if ( heads.count > 0 && settings.headphones && each.placed ) {
+
+		stock::bytes_zero ( each.matrix_wanted, sizeof ( each.matrix_wanted ) );
+
+		return;
+
+	}
 
 	if ( !layout || layout->channels <= 2 ) {
 
@@ -1192,12 +1235,15 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 
 	} else {
 
-		lay_voice ( each );
+		lay_voice ( command.slot );
 
 	}
 
 	for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
 		each.matrix_now [ i ] = each.matrix_wanted [ i ];
+
+	if ( heads.count > 0 )
+		heads.start ( command.slot, settings.headphones && each.placed && !each.custom_matrix, each.toward );
 
 	each.wrap ( );
 	reports [ command.slot ].position.store ( each.position ( ) );
@@ -1590,6 +1636,10 @@ void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) 
 
 	bus& into = buses [ buses [ each.bus ].open ? each.bus : MIXER_MASTER ];
 	float share = 1.0f / static_cast < float > ( frames );
+	int32_t slot = static_cast < int32_t > ( &each - voices );
+
+	if ( heads.heard ( slot ) )
+		heads.run ( slot, staged, channels, level, into.planes [ 0 ] + offset, into.planes [ 1 ] + offset, frames );
 
 	for ( int32_t c = 0; c < channels; c++ ) {
 

@@ -11,6 +11,7 @@
 #define LOUDNESS_BELOW -10.0
 #define LOUDNESS_OFFSET -0.691
 #define LOUDNESS_BINS 900
+#define LOUDNESS_SIDE 1.41
 #define LOUDNESS_BIN 0.1
 
 namespace sound {

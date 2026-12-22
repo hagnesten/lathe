@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 
 #define BANDS_COUNT 3
-#define BANDS_CHANNELS_MOST 8
+#define BANDS_CHANNELS_MOST 12
 #define BANDS_LOW_EDGE 500.0
 #define BANDS_HIGH_EDGE 4000.0
 

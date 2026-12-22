@@ -188,7 +188,7 @@ void tests::outputs_mix_a_game_for_its_speakers ( check& report ) {
 	stock::text root;
 
 	report.expect ( desk_from ( "lathe mixer 1\noutput speakers \"7.1.4\" stays\n", made, why ) && made.speakers == "7.1.4" && made.stays && sound::desk_text ( made ) == "lathe mixer 1\noutput speakers \"7.1.4\" stays\n", why.empty ( ) ? "the mixer file names the speakers and whether the sound stays" : why.get ( ) );
-	report.expect ( !desk_from ( "lathe mixer 1\noutput speakers \"9.9\"\n", made, why ) && why == "line 2: speakers is \"mono\", \"stereo\", \"quad\", \"5.1\", \"7.1\" or \"7.1.4\"", why.get ( ) );
+	report.expect ( !desk_from ( "lathe mixer 1\noutput speakers \"9.9\"\n", made, why ) && why == "line 2: speakers is \"mono\", \"stereo\", \"headphones\", \"quad\", \"5.1\", \"7.1\" or \"7.1.4\"", why.get ( ) );
 
 	if ( !report.expect ( os::folder_temp_make ( "lathe-outputs", root ) == os::file_error::NONE, "a temporary folder is made" ) )
 		return;

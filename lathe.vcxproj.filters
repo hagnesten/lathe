@@ -2215,6 +2215,9 @@
     <Filter Include="src\sound\mixing\drives">
       <UniqueIdentifier>{BF70AA1B-0B11-A590-CA65-21F4F66E2D21}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\mixing\heads">
+      <UniqueIdentifier>{0FC89FF9-62E4-EEF3-3257-DB99674FDAA0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\mixing\levels">
       <UniqueIdentifier>{430B963D-996A-A3DA-86E7-254B7905E909}</UniqueIdentifier>
     </Filter>
@@ -2826,6 +2829,9 @@
     </Filter>
     <Filter Include="src\tests\header_form_tests">
       <UniqueIdentifier>{604B720C-6555-6A4C-698D-FA59B0691CCE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\heads_tests">
+      <UniqueIdentifier>{D4969E21-EC8B-7BBB-B9AA-5596BB172A5F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\hearing_tests">
       <UniqueIdentifier>{D6E8C9D5-8711-9854-9CBD-181B2F077155}</UniqueIdentifier>
@@ -5805,6 +5811,9 @@
     <ClCompile Include="src\sound\mixing\drives\drives.cpp">
       <Filter>src\sound\mixing\drives</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\mixing\heads\heads.cpp">
+      <Filter>src\sound\mixing\heads</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\mixing\levels\levels.cpp">
       <Filter>src\sound\mixing\levels</Filter>
     </ClCompile>
@@ -6329,6 +6338,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\header_form_tests\header_form_tests.cpp">
       <Filter>src\tests\header_form_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\heads_tests\heads_tests.cpp">
+      <Filter>src\tests\heads_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
       <Filter>src\tests\hearing_tests</Filter>
@@ -9320,6 +9332,9 @@
     <ClInclude Include="src\sound\mixing\drives\drives.h">
       <Filter>src\sound\mixing\drives</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\mixing\heads\heads.h">
+      <Filter>src\sound\mixing\heads</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\mixing\levels\levels.h">
       <Filter>src\sound\mixing\levels</Filter>
     </ClInclude>
@@ -9880,6 +9895,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\header_form_tests\header_form_tests.h">
       <Filter>src\tests\header_form_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\heads_tests\heads_tests.h">
+      <Filter>src\tests\heads_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h">
       <Filter>src\tests\hearing_tests</Filter>

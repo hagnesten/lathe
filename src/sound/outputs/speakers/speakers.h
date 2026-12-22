@@ -4,7 +4,8 @@
 #include "stock/math/vectors/vectors.h"
 
 #define SPEAKERS_MOST 12
-#define SPEAKERS_LAYOUTS 6
+#define SPEAKERS_LAYOUTS 7
+#define SPEAKERS_HEADPHONES "headphones"
 #define SPEAKERS_DEVICE "device"
 #define SPEAKERS_LOW 3
 #define SPEAKERS_BEHIND 0.70710678f

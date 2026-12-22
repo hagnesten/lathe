@@ -1,4 +1,5 @@
 #include "tests/effects_tests/effects_tests.h"
+#include "sound/analysis/loudness/loudness.h"
 #include "tests/spectrum_tests/spectrum_tests.h"
 #include "tests/sound_tools/sound_tools.h"
 #include "stock/math/scalar/scalar.h"
@@ -609,6 +610,39 @@ void tests::effects_units_glide_and_give_fixed_samples ( check& report ) {
 
 }
 
+void tests::effects_run_on_every_speaker ( check& report ) {
+
+	sound_take taken ( 12, 480 );
+
+	for ( int32_t k = 1; k < CATALOG_KINDS; k++ ) {
+
+		sound::effect_unit unit;
+		sound::effect_kind kind = static_cast < sound::effect_kind > ( k );
+		float most [ 12 ] = { };
+		bool fine = sound::unit_make ( unit, kind, 12, EFFECTS_TESTS_RATE );
+
+		for ( int32_t block = 0; fine && block < 20; block++ ) {
+
+			for ( int32_t c = 0; c < 12; c++ )
+				for ( int32_t i = 0; i < 480; i++ )
+					taken.planes [ c ] [ i ] = c == 11 ? 0.5f * static_cast < float > ( stock::sin ( stock::tau * 500.0 * ( block * 480 + i ) / EFFECTS_TESTS_RATE ) ) : 0.0f;
+
+			sound::unit_run ( unit, taken.planes, taken.planes, 480 );
+
+			for ( int32_t c = 0; c < 12; c++ )
+				for ( int32_t i = 0; i < 480; i++ )
+					most [ c ] = stock::is_finite ( taken.planes [ c ] [ i ] ) ? stock::max ( most [ c ], stock::abs ( taken.planes [ c ] [ i ] ) ) : 1000.0f;
+
+		}
+
+		report.expect ( fine && most [ 11 ] > 0.0f && most [ 11 ] < 4.0f && most [ 0 ] < 4.0f, stock::writer ( ).add ( sound::catalog_effects [ k ].name ).add ( " runs on the twelfth of twelve channels: " ).real ( most [ 11 ] ).take ( ).get ( ) );
+
+	}
+
+	report.expect ( sound::loudness_weight ( 3, 12 ) == 0.0 && sound::loudness_weight ( 4, 6 ) == 1.41 && sound::loudness_weight ( 4, 8 ) == 1.0 && sound::loudness_weight ( 6, 8 ) == 1.41 && sound::loudness_weight ( 8, 12 ) == 1.0, "loudness counts speakers at the sides 1.5 dB more and leaves out the low one" );
+
+}
+
 void tests::effects_tests ( suite& into ) {
 
 	into.add ( "effects_filters_match_their_designed_response", effects_filters_match_their_designed_response );
@@ -618,6 +652,7 @@ void tests::effects_tests ( suite& into ) {
 	into.add ( "effects_chorus_swings_its_delay", effects_chorus_swings_its_delay );
 	into.add ( "effects_distortion_bends_by_its_curve", effects_distortion_bends_by_its_curve );
 	into.add ( "effects_pitch_runs_on_a_bus", effects_pitch_runs_on_a_bus );
+	into.add ( "effects_run_on_every_speaker", effects_run_on_every_speaker );
 	into.add ( "effects_room_rings_by_band", effects_room_rings_by_band );
 	into.add ( "effects_units_glide_and_give_fixed_samples", effects_units_glide_and_give_fixed_samples );
 

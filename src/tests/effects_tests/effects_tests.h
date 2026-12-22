@@ -31,6 +31,8 @@ namespace tests {
 
 	void effects_units_glide_and_give_fixed_samples ( check& report );
 
+	void effects_run_on_every_speaker ( check& report );
+
 	void effects_tests ( suite& into );
 
 }

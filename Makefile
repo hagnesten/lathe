@@ -671,6 +671,7 @@ SOURCES = \
 	src/sound/mixing/command_queue/command_queue.cpp \
 	src/sound/mixing/desk/desk.cpp \
 	src/sound/mixing/drives/drives.cpp \
+	src/sound/mixing/heads/heads.cpp \
 	src/sound/mixing/levels/levels.cpp \
 	src/sound/mixing/mixer/mixer.cpp \
 	src/sound/mixing/resampler/resampler.cpp \
@@ -846,6 +847,7 @@ SOURCES = \
 	src/tests/handles_tests/handles_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/header_form_tests/header_form_tests.cpp \
+	src/tests/heads_tests/heads_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
@@ -1858,6 +1860,7 @@ HEADERS = \
 	src/sound/mixing/command_queue/command_queue.h \
 	src/sound/mixing/desk/desk.h \
 	src/sound/mixing/drives/drives.h \
+	src/sound/mixing/heads/heads.h \
 	src/sound/mixing/levels/levels.h \
 	src/sound/mixing/mixer/mixer.h \
 	src/sound/mixing/resampler/resampler.h \
@@ -2045,6 +2048,7 @@ HEADERS = \
 	src/tests/handles_tests/handles_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/header_form_tests/header_form_tests.h \
+	src/tests/heads_tests/heads_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \

@@ -1704,7 +1704,8 @@ namespace lathe {
 		LAYER,
 		HIT,
 		TUNE,
-		VALUE
+		VALUE,
+		HEADPHONES
 
 	};
 
@@ -2932,6 +2933,16 @@ namespace lathe {
 
 			made.act = sound_act::HIT;
 			made.name = name;
+			ask ( made );
+
+		}
+
+		void headphones ( bool on ) const {
+
+			sound_request made;
+
+			made.act = sound_act::HEADPHONES;
+			made.value = on ? 1.0f : 0.0f;
 			ask ( made );
 
 		}
