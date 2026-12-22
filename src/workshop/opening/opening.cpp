@@ -6,82 +6,86 @@
 
 void workshop::opening_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > path;
-	stock::list < action_argument > project_file;
-	stock::list < action_argument > pinning;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "scene_open",
+			.title = "Open scene",
+			.description = "Saves the open scene and opens another in its place, with an empty undo history.",
+			.menu = "Game/Open scene",
+			.keywords = "load level switch file",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.journaled = false,
+			.run = opening_scene,
+			.arguments = { { .name = "path", .tip = "The scene file to open", .required = true } }
+		},
+		{
+			.name = "project_open",
+			.title = "Open project",
+			.description = "Saves the open project's scene and code files, closes it and opens another project in the same window.",
+			.keywords = "load switch project game solution recent",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = opening_project,
+			.arguments = { { .name = "path", .tip = "The .project file, or a folder holding one", .required = true } }
+		},
+		{
+			.name = "project_open_pick",
+			.title = "Open project",
+			.description = "Opens the system's file dialog to pick a .project file and opens it in this window.",
+			.menu = "File/Open project",
+			.shortcut = "Ctrl+Shift+O",
+			.keywords = "load browse dialog project game solution",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = opening_project_pick
+		},
+		{
+			.name = "start_page",
+			.title = "Start page",
+			.description = "Shows the start page with recent projects, a way to open one from disk and a way to make a new one.",
+			.menu = "File/Start page",
+			.keywords = "home recent hub welcome new project",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = opening_start_page
+		},
+		{
+			.name = "project_recent",
+			.title = "Recent projects",
+			.description = "Lists the projects opened lately, pinned ones first, one per line as path, name, opened time in nanoseconds and pinned.",
+			.keywords = "history recent projects list mru",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = opening_recent
+		},
+		{
+			.name = "project_pin",
+			.title = "Pin project",
+			.description = "Pins a recent project to the top of the start page, or unpins it.",
+			.keywords = "pin keep favorite recent",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = opening_pin,
+			.arguments = {
+				{ .name = "path", .tip = "The .project file as the recent list names it", .required = true },
+				{ .name = "pinned", .kind = argument_kind::TRUTH, .tip = "true keeps it at the top of the list", .fallback = "true" }
+			}
+		},
+		{
+			.name = "project_forget",
+			.title = "Remove from recent",
+			.description = "Takes a project off the recent list. The project's files stay where they are.",
+			.keywords = "remove forget clear recent history",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = opening_forget,
+			.arguments = { { .name = "path", .tip = "The .project file, or a folder holding one", .required = true } }
+		}
+	};
 
-	path.push ( actions_argument ( "path", argument_kind::TEXT, "The scene file to open", true, nullptr ) );
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.name = stock::text ( "scene_open" );
-	made.title = stock::text ( "Open scene" );
-	made.description = stock::text ( "Saves the open scene and opens another in its place, with an empty undo history." );
-	made.menu = stock::text ( "Game/Open scene" );
-	made.keywords = stock::text ( "load level switch file" );
-	made.arguments = path;
-	made.run = opening_scene;
-	actions_register ( registry, made, why );
-
-	project_file.push ( actions_argument ( "path", argument_kind::TEXT, "The .project file, or a folder holding one", true, nullptr ) );
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.name = stock::text ( "project_open" );
-	made.title = stock::text ( "Open project" );
-	made.description = stock::text ( "Saves the open project's scene and code files, closes it and opens another project in the same window." );
-	made.menu = stock::text ( );
-	made.keywords = stock::text ( "load switch project game solution recent" );
-	made.arguments = project_file;
-	made.run = opening_project;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "project_open_pick" );
-	made.title = stock::text ( "Open project" );
-	made.description = stock::text ( "Opens the system's file dialog to pick a .project file and opens it in this window." );
-	made.menu = stock::text ( "File/Open project" );
-	made.shortcut = stock::text ( "Ctrl+Shift+O" );
-	made.keywords = stock::text ( "load browse dialog project game solution" );
-	made.run = opening_project_pick;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "start_page" );
-	made.title = stock::text ( "Start page" );
-	made.description = stock::text ( "Shows the start page with recent projects, a way to open one from disk and a way to make a new one." );
-	made.menu = stock::text ( "File/Start page" );
-	made.shortcut = stock::text ( );
-	made.keywords = stock::text ( "home recent hub welcome new project" );
-	made.run = opening_start_page;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "project_recent" );
-	made.title = stock::text ( "Recent projects" );
-	made.description = stock::text ( "Lists the projects opened lately, pinned ones first, one per line as path, name, opened time in nanoseconds and pinned." );
-	made.menu = stock::text ( );
-	made.keywords = stock::text ( "history recent projects list mru" );
-	made.run = opening_recent;
-	actions_register ( registry, made, why );
-
-	pinning.push ( actions_argument ( "path", argument_kind::TEXT, "The .project file as the recent list names it", true, nullptr ) );
-	pinning.push ( actions_argument ( "pinned", argument_kind::TRUTH, "true keeps it at the top of the list", false, "true" ) );
-	made.name = stock::text ( "project_pin" );
-	made.title = stock::text ( "Pin project" );
-	made.description = stock::text ( "Pins a recent project to the top of the start page, or unpins it." );
-	made.keywords = stock::text ( "pin keep favorite recent" );
-	made.arguments = pinning;
-	made.run = opening_pin;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "project_forget" );
-	made.title = stock::text ( "Remove from recent" );
-	made.description = stock::text ( "Takes a project off the recent list. The project's files stay where they are." );
-	made.keywords = stock::text ( "remove forget clear recent history" );
-	made.arguments = project_file;
-	made.run = opening_forget;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
-
 bool workshop::opening_scene ( action_context& at, const action_values& given, action_result& out ) {
 
 	const char* path = given.get ( "path" );

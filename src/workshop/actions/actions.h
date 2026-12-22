@@ -25,6 +25,7 @@
 #define ACTION_NEEDS_WINDOW 0x40u
 #define ACTION_TOOL_PREFIX "lathe_"
 #define ACTION_FOUND_MOST 32
+#define ACTION_ARGUMENTS_MOST 16
 #define ACTIONS_LEVEL 1.0e-6f
 
 namespace workshop {
@@ -190,10 +191,52 @@ namespace workshop {
 	struct action_registry {
 
 		stock::list < action_definition > actions;
+		stock::text fault;
+
+	};
+
+	struct argument_row {
+
+		const char* name = nullptr;
+		argument_kind kind = argument_kind::TEXT;
+		const char* tip = "";
+		bool required = false;
+		const char* fallback = "";
+		const char* choices = "";
+		double least = -1.0e300;
+		double most = 1.0e300;
+
+	};
+
+	struct action_row {
+
+		const char* name = nullptr;
+		const char* title = nullptr;
+		const char* description = "";
+		const char* menu = "";
+		const char* shortcut = "";
+		const char* keywords = "";
+		const char* many = "";
+		uint32_t needs = 0;
+		bool journaled = true;
+		action_run run = nullptr;
+		argument_row arguments [ ACTION_ARGUMENTS_MOST ];
 
 	};
 
 	bool actions_register ( action_registry& registry, const action_definition& made, stock::text& why );
+
+	stock::text actions_fault ( const action_registry& registry, const action_definition& made );
+
+	void actions_row ( action_registry& registry, const action_row& row );
+
+	template < int32_t count >
+	void actions_rows ( action_registry& registry, const action_row ( &rows ) [ count ] ) {
+
+		for ( const action_row& row : rows )
+			actions_row ( registry, row );
+
+	}
 
 	const action_definition* actions_find ( const action_registry& registry, const char* name );
 

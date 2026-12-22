@@ -60,45 +60,39 @@ const char* workshop::action_values::get ( const char* name ) const {
 
 }
 
-bool workshop::actions_register ( action_registry& registry, const action_definition& made, stock::text& why ) {
+stock::text workshop::actions_fault ( const action_registry& registry, const action_definition& made ) {
 
-	if ( !actions_name_fine ( made.name.get ( ) ) || !made.run || made.title.empty ( ) ) {
+	if ( !actions_name_fine ( made.name.get ( ) ) || !made.run || made.title.empty ( ) )
+		return stock::text ( "an action needs a lowercase name of letters, digits and underscores, a title and a run function" );
 
-		why = stock::text ( "an action needs a lowercase name of letters, digits and underscores, a title and a run function" );
-
-		return false;
-
-	}
-
-	if ( actions_find ( registry, made.name.get ( ) ) ) {
-
-		why = stock::text ( stock::writer ( ).add ( "an action named " ).add ( made.name ).add ( " is already registered" ).get ( ) );
-
-		return false;
-
-	}
+	if ( actions_find ( registry, made.name.get ( ) ) )
+		return stock::text ( stock::writer ( ).add ( "an action named " ).add ( made.name ).add ( " is already registered" ).get ( ) );
 
 	for ( int32_t i = 0; i < made.arguments.count ( ); i++ ) {
 
-		if ( !actions_name_fine ( made.arguments [ i ].name.get ( ) ) || ( made.arguments [ i ].kind == argument_kind::CHOICE && made.arguments [ i ].choices.empty ( ) ) ) {
+		if ( !actions_name_fine ( made.arguments [ i ].name.get ( ) ) || ( made.arguments [ i ].kind == argument_kind::CHOICE && made.arguments [ i ].choices.empty ( ) ) )
+			return stock::text ( "every argument needs a fine name, and a choice needs its choices" );
 
-			why = stock::text ( "every argument needs a fine name, and a choice needs its choices" );
+		for ( int32_t j = 0; j < i; j++ )
+			if ( made.arguments [ i ].name == made.arguments [ j ].name )
+				return stock::text ( "two arguments share a name" );
 
-			return false;
+	}
 
-		}
+	return stock::text ( );
 
-		for ( int32_t j = 0; j < i; j++ ) {
+}
 
-			if ( made.arguments [ i ].name == made.arguments [ j ].name ) {
+bool workshop::actions_register ( action_registry& registry, const action_definition& made, stock::text& why ) {
 
-				why = stock::text ( "two arguments share a name" );
+	why = actions_fault ( registry, made );
 
-				return false;
+	if ( !why.empty ( ) ) {
 
-			}
+		if ( registry.fault.empty ( ) )
+			registry.fault = stock::text ( stock::writer ( ).add ( made.name ).add ( ": " ).add ( why ).get ( ) );
 
-		}
+		return false;
 
 	}
 
@@ -106,6 +100,52 @@ bool workshop::actions_register ( action_registry& registry, const action_defini
 	registry.actions.back ( ).standard = made.shortcut;
 
 	return true;
+
+}
+
+void workshop::actions_row ( action_registry& registry, const action_row& row ) {
+
+	action_definition made;
+	stock::text why;
+
+	made.name = stock::text ( row.name );
+	made.title = stock::text ( row.title );
+	made.description = stock::text ( row.description );
+	made.menu = stock::text ( row.menu );
+	made.shortcut = stock::text ( row.shortcut );
+	made.keywords = stock::text ( row.keywords );
+	made.many = stock::text ( row.many );
+	made.needs = row.needs;
+	made.journaled = row.journaled;
+	made.run = row.run;
+
+	for ( const argument_row& one : row.arguments ) {
+
+		if ( !one.name )
+			break;
+
+		action_argument argument = actions_argument ( one.name, one.kind, one.tip, one.required, one.fallback );
+
+		argument.least = one.least;
+		argument.most = one.most;
+
+		for ( const char* word = one.choices; *word; ) {
+
+			int32_t size = 0;
+
+			while ( word [ size ] && word [ size ] != ' ' )
+				size++;
+
+			argument.choices.push ( stock::text ( word, size ) );
+			word += word [ size ] ? size + 1 : size;
+
+		}
+
+		made.arguments.push ( argument );
+
+	}
+
+	actions_register ( registry, made, why );
 
 }
 

@@ -124,7 +124,7 @@ void tests::registry_describes_tools_for_mcp ( check& report ) {
 
 	}
 
-	report.expect ( parsed && count == registry.actions.count ( ) && count == 205, "every action is a tool in one JSON list" );
+	report.expect ( parsed && count == registry.actions.count ( ), "every action is a tool in one JSON list" );
 
 	if ( !report.expect ( field_set >= 0, "field_set is the tool lathe_field_set" ) )
 		return;
@@ -168,11 +168,59 @@ void tests::registry_finds_actions ( check& report ) {
 
 }
 
+void tests::registry_builds_actions_from_rows ( check& report ) {
+
+	workshop::action_registry registry;
+	bool told = true;
+
+	workshop::actions_builtin ( registry );
+
+	for ( const workshop::action_definition& one : registry.actions )
+		told = told && !one.description.empty ( );
+
+	report.expect ( registry.fault.empty ( ), registry.fault.empty ( ) ? "every built-in action registers" : registry.fault.get ( ) );
+	report.expect ( told, "and says what it does" );
+
+	workshop::action_registry made;
+	const workshop::action_row rows [ ] = {
+		{
+			.name = "lamp_set",
+			.title = "Set lamp",
+			.shortcut = "Ctrl+L",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = workshop::actions_edit_undo,
+			.arguments = {
+				{ .name = "level", .kind = workshop::argument_kind::NUMBER, .required = true, .least = 0.0, .most = 2.0 },
+				{ .name = "side", .kind = workshop::argument_kind::CHOICE, .fallback = "left", .choices = "left right" }
+			}
+		},
+		{ .name = "lamp_clear", .title = "Clear lamp", .run = workshop::actions_edit_redo },
+		{ .name = "lamp_set", .title = "Again", .run = workshop::actions_edit_redo },
+		{ .name = "Lamp", .title = "Bad name", .run = workshop::actions_edit_redo }
+	};
+
+	workshop::actions_rows ( made, rows );
+
+	const workshop::action_definition* set = workshop::actions_find ( made, "lamp_set" );
+	const workshop::action_definition* cleared = workshop::actions_find ( made, "lamp_clear" );
+
+	if ( !report.expect ( made.actions.count ( ) == 2 && set && cleared, "rows with a name taken or not allowed are left out" ) )
+		return;
+
+	report.expect ( made.fault == "lamp_set: an action named lamp_set is already registered", "and the first one refused is named with its reason" );
+	report.expect ( set->title == "Set lamp" && set->standard == "Ctrl+L" && set->arguments.count ( ) == 2 && set->arguments [ 0 ].most == 2.0 && set->arguments [ 1 ].fallback == "left", "a row fills the action and its arguments" );
+	report.expect ( set->arguments [ 1 ].choices.count ( ) == 2 && set->arguments [ 1 ].choices [ 0 ] == "left" && set->arguments [ 1 ].choices [ 1 ] == "right", "choices are written as words" );
+	report.expect ( cleared->shortcut.empty ( ) && cleared->needs == 0 && cleared->journaled && cleared->arguments.empty ( ), "nothing carries over from the row before" );
+
+}
+
 void tests::registry_tests ( suite& into ) {
 
 	into.add ( "registry_runs_commands_as_steps", registry_runs_commands_as_steps );
 	into.add ( "registry_refuses_what_it_cannot_run", registry_refuses_what_it_cannot_run );
 	into.add ( "registry_describes_tools_for_mcp", registry_describes_tools_for_mcp );
 	into.add ( "registry_finds_actions", registry_finds_actions );
+	into.add ( "registry_builds_actions_from_rows", registry_builds_actions_from_rows );
 
 }
