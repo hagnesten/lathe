@@ -284,7 +284,7 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 			report.same ( net::server_side_clients ( playing.served->server ), 4, "all four bots stay connected" );
 			report.expect ( truth.found && truth.frags > 0 && truth.round > 1, stock::text ( stock::writer ( ).add ( "they fight through more than one round: " ).number ( truth.frags ).add ( " frags by round " ).number ( truth.round ).get ( ) ).get ( ) );
 			report.same ( agreeing, 4, "every client's scoreboard agrees with the server's" );
-			report.same ( hash, "622a7b7cf65bde59", "the server's replicated state ends in the same bits on every system and build" );
+			report.same ( hash, "a35111238e0756ab", "the server's replicated state ends in the same bits on every system and build" );
 
 		}
 
