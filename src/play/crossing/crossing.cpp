@@ -215,6 +215,7 @@ void play::crossing_gather ( const world::world& in, bool flat, stock::list < wo
 	}
 
 }
+
 void play::crossing_tied ( const world::world& in, bool flat, stock::list < world::entity >& out ) {
 
 	stock::list < world::entity > found;

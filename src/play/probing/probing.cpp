@@ -237,6 +237,7 @@ lathe::hit play::probing_told ( const probing_room& in, const lathe::hit& met ) 
 	return made;
 
 }
+
 int32_t play::probing_in ( const world::world& in, const physics::space& space, const stock::list < world::entity >& owners, const lathe::probe& what, int32_t frame, int32_t skip, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
 
 	stock::vector3 toward = { what.direction.x, what.direction.y, what.flat ? 0.0f : what.direction.z };

@@ -199,6 +199,7 @@ void play::enclosing_ready ( const world::world& in, shared_space& of ) {
 	}
 
 }
+
 void play::enclosing_measure ( world::world& in, shared_space& of, float step ) {
 
 	stock::list < world::entity > found;
@@ -392,6 +393,7 @@ stock::transform play::enclosing_drawn ( const world::world& in, world::entity w
 	return made;
 
 }
+
 void play::enclosing_feel ( const enclosing_record& from, float felt, physics::space_frame& out ) {
 
 	out.speeding = from.speeding * felt;

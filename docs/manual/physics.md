@@ -540,6 +540,33 @@ A `thrown` entity flies, bounces, slides and comes to rest as a ball, on arcs wo
 
 Each touch sends a `thrown_event` with `thrown`, `other`, `point`, `normal`, `speed`, the `fraction` of the tick, and `rested` when it has come to rest. The same throw comes to rest within a millimeter of the same place at 30, 64, 128 and 1000 ticks a second. To throw a resting ball again, set `velocity` and turn `resting` off.
 
+## Enclosures
+
+![The scene view paused at tick 220: a turning station holds crates and balls against its rim, and the selected wagon carries what fell into its box](../media/enclosures.png)
+
+An `enclosure` gives what is inside an entity physics of its own: the decks of a ship, the rim of a space station, a train, a lift, a planet, a room that must not feel its neighbors. The bodies, colliders, joints, ropes, cloth, liquids, zones, vehicles, ragdolls, walkers and throws among its children, at any depth, move and touch as if it stood still. However it moves and turns, a crate asleep on its deck stays asleep and a stack stays standing. What is inside meets only what is in the same enclosure.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `gravity_from` | around | `around` keeps the gravity the enclosure is in, so a load slides when the deck tilts; `own` uses `gravity`, turned with the enclosure |
+| `gravity` | 0 -9.81 0 | its own gravity, in its own axes |
+| `felt` | 0 | the share of its own speeding up, braking and turning that is felt inside, from 0 for calm to 1 for as in the real world |
+| `size`, `center` | 0 0 0, 0 0 0 | the box that gathers, and its middle from the entity |
+| `gathers` | off | takes in what comes into the box and lets go of what leaves it |
+| `apart` | off | hides what is inside from rays and other questions that do not name the enclosure |
+
+An enclosure can move in any way: placed by code or a clip, as a child of something that moves, or as a rigid body of its own. A ship that others bump into has a rigid body and a collider for its hull, and children with colliders for its decks. The hull is outside, so it does not push what stands on the decks, and the load does not weigh on the ship. Enclosures can lie inside one another, a cabin in a ship on a planet.
+
+With `gathers` on, dynamic bodies, walkers and throws that come into the box from around it become children of the enclosure, and go back to where it is when they leave by more than 10 cm. They keep their place and their way through the world. A walker stays upright by the gravity on the side it enters. Things held by a joint or a rope, limp characters and children of other entities stay where they are. Each crossing sends an `enclosure_event`, read in the after-tick phase, with `what`, `enclosure` and `entered`.
+
+Velocities of what is inside are as seen from inside: a crate at rest on a moving deck has velocity 0. Walkers inside go up along the enclosure's own y axis and feel only the part of gravity along it.
+
+A ray through the world meets what is in every enclosure at the place it has at that moment, and the answers are in world coordinates. A probe with `within` set looks into that enclosure only.
+
+In 2D, an enclosure with no `size` makes a small world of its own: eight of them at one place hold eight games that never touch each other, each with its own gravity.
+
+Entity, Enclosure (`enclosure_add id=@...`) makes the selected entity an enclosure that gathers in a box around it; with no `id` the action makes a new one, in 2D with `flat=true`. A selected one is drawn as its box, with an arrow the way its gravity pulls.
+
 ## Collisions in game code
 
 Every tick the system sends a `collision_3d` event when two colliders start touching and another when they stop:
@@ -636,7 +663,7 @@ With a `seer`, a server answers for the world as that player saw it, like `cast_
 
 ## Many questions at once
 
-`many ( list, count, hits )` answers an array of `lathe::probe` on all worker threads and writes one hit for each, in the same order. A hit that met nothing has no `what`. A probe has a `kind` (`PROBE_RAY`, `PROBE_SWEEP`, `PROBE_TOUCHING`, `PROBE_NEAREST`), `flat` for the 2D world, `sensors` to meet sensors as well, and the values of the calls above: `from`, `direction`, `distance`, `shape`, `turn`, `layers`, `ignore`, `seer` and `moment`. The answers are the same as asking one at a time. Probes with a `seer` on a server are answered one by one. `find` and `through` take a single probe.
+`many ( list, count, hits )` answers an array of `lathe::probe` on all worker threads and writes one hit for each, in the same order. A hit that met nothing has no `what`. A probe has a `kind` (`PROBE_RAY`, `PROBE_SWEEP`, `PROBE_TOUCHING`, `PROBE_NEAREST`), `flat` for the 2D world, `sensors` to meet sensors as well, and the values of the calls above: `from`, `direction`, `distance`, `shape`, `turn`, `layers`, `ignore`, `seer`, `within` (one [enclosure](#enclosures) to look into) and `moment`. The answers are the same as asking one at a time. Probes with a `seer` on a server are answered one by one. `find` and `through` take a single probe.
 
 ## Settings and layers
 
