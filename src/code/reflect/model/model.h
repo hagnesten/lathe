@@ -154,10 +154,6 @@ namespace code {
 
 	void model_builtins_listed ( model& into );
 
-	void model_builtins_skeletal ( model& into );
-
-	void model_builtins_mixing ( model& into );
-
 	int32_t model_find_type ( const model& in, const stock::text& name, const stock::text& space );
 
 	bool model_scalar ( const stock::text& name, model_kind& kind );

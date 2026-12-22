@@ -2974,6 +2974,9 @@
     <Filter Include="src\world\layouts\drawing_2d">
       <UniqueIdentifier>{5F937E51-A73A-602C-3C06-781CECCD8648}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\layouts\flattening">
+      <UniqueIdentifier>{DA3C6E0E-2B4F-BE4A-B85E-3D2633469945}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\layouts\hearing">
       <UniqueIdentifier>{55D8D2C8-03E2-37EF-A40A-0214014DF109}</UniqueIdentifier>
     </Filter>
@@ -2994,6 +2997,9 @@
     </Filter>
     <Filter Include="src\world\layouts\rows">
       <UniqueIdentifier>{A1B9B97C-87FA-C382-8F2A-B5567234E76D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\skeletal">
+      <UniqueIdentifier>{204BE426-54FC-27E1-1BF1-404D6454AE0B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\lines">
       <UniqueIdentifier>{3DB0E2CC-CA03-53B9-0426-2ACC510A8921}</UniqueIdentifier>
@@ -8288,6 +8294,9 @@
     <ClInclude Include="src\world\layouts\drawing_2d\drawing_2d.h">
       <Filter>src\world\layouts\drawing_2d</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\layouts\flattening\flattening.h">
+      <Filter>src\world\layouts\flattening</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\layouts\hearing\hearing.h">
       <Filter>src\world\layouts\hearing</Filter>
     </ClInclude>
@@ -8308,6 +8317,9 @@
     </ClInclude>
     <ClInclude Include="src\world\layouts\rows\rows.h">
       <Filter>src\world\layouts\rows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\skeletal\skeletal.h">
+      <Filter>src\world\layouts\skeletal</Filter>
     </ClInclude>
     <ClInclude Include="src\world\lines\lines.h">
       <Filter>src\world\lines</Filter>

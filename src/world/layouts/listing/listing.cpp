@@ -6,6 +6,8 @@
 #include "world/layouts/navigation/navigation.h"
 #include "world/layouts/animation_2d/animation_2d.h"
 #include "world/layouts/network/network.h"
+#include "world/layouts/skeletal/skeletal.h"
+#include "world/layouts/flattening/flattening.h"
 
 constinit const world::type_row world::listing_rows [ ] = {
 
@@ -45,7 +47,19 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::net_entity, net_entity, .replicated = true ),
 	ROWS_TYPE ( lathe::net_input, net_input ),
 	ROWS_TYPE ( lathe::network, network, .role = type_role::RESOURCE ),
-	ROWS_TYPE ( lathe::net_peer, net_peer, .role = type_role::EVENT )
+	ROWS_TYPE ( lathe::net_peer, net_peer, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::skeleton_3d, skeleton_3d ),
+	ROWS_TYPE ( lathe::animator_3d, animator_3d ),
+	ROWS_TYPE ( lathe::animation_event_3d, animation_event_3d, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::ik_3d, ik_3d ),
+	ROWS_TYPE ( lathe::feet_3d, feet_3d ),
+	ROWS_TYPE ( lathe::ragdoll_3d, ragdoll_3d ),
+	ROWS_TYPE ( lathe::hit_3d, hit_3d, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::flatten_3d, flatten_3d ),
+	ROWS_TYPE ( lathe::plane_3d, plane_3d ),
+	ROWS_TYPE ( lathe::handover_2d, handover_2d ),
+	ROWS_TYPE ( lathe::flat_3d, flat_3d ),
+	ROWS_TYPE ( lathe::depth_3d, depth_3d )
 
 };
 

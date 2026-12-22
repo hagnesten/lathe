@@ -1775,6 +1775,7 @@
     <ClInclude Include="src\world\layouts\animation_2d\animation_2d.h" />
     <ClInclude Include="src\world\layouts\drawing\drawing.h" />
     <ClInclude Include="src\world\layouts\drawing_2d\drawing_2d.h" />
+    <ClInclude Include="src\world\layouts\flattening\flattening.h" />
     <ClInclude Include="src\world\layouts\hearing\hearing.h" />
     <ClInclude Include="src\world\layouts\listing\listing.h" />
     <ClInclude Include="src\world\layouts\navigation\navigation.h" />
@@ -1782,6 +1783,7 @@
     <ClInclude Include="src\world\layouts\own\own.h" />
     <ClInclude Include="src\world\layouts\physics\physics.h" />
     <ClInclude Include="src\world\layouts\rows\rows.h" />
+    <ClInclude Include="src\world\layouts\skeletal\skeletal.h" />
     <ClInclude Include="src\world\lines\lines.h" />
     <ClInclude Include="src\world\links\hierarchy\hierarchy.h" />
     <ClInclude Include="src\world\links\smoothing\smoothing.h" />
