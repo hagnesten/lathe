@@ -4,32 +4,36 @@
 
 void workshop::shooting_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "network_shots",
+			.title = "List shots",
+			.description = "Lists the newest rays cast for a player in a networked game: when each was fired, what the player saw it hit, what the server hit, how far back the server looked, and why the two differ if they do.",
+			.menu = "Play/List shots",
+			.keywords = "network shots hits lag compensation rewind server client",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = shooting_list,
+			.arguments = { { .name = "count", .kind = argument_kind::WHOLE, .tip = "How many to list", .fallback = SHOOTING_LISTED, .least = 1.0, .most = SHOTS_KEPT } }
+		},
+		{
+			.name = "network_shot",
+			.title = "Show a shot",
+			.description = "Picks one shot of a networked game in the Network view, which draws what its player saw over what the server saw.",
+			.menu = "Play/Show a shot",
+			.keywords = "network shots hits lag compensation rewind server client",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = shooting_pick,
+			.arguments = {
+				{ .name = "tick", .kind = argument_kind::WHOLE, .tip = "The tick it was fired in", .required = true },
+				{ .name = "player", .kind = argument_kind::WHOLE, .tip = "The player who fired it", .required = true },
+				{ .name = "order", .kind = argument_kind::WHOLE, .tip = "Which of the player's shots in that tick, from 1", .fallback = "1" }
+			}
+		}
+	};
 
-	made.journaled = false;
-	made.name = stock::text ( "network_shots" );
-	made.title = stock::text ( "List shots" );
-	made.description = stock::text ( "Lists the newest rays cast for a player in a networked game: when each was fired, what the player saw it hit, what the server hit, how far back the server looked, and why the two differ if they do." );
-	made.menu = stock::text ( "Play/List shots" );
-	made.keywords = stock::text ( "network shots hits lag compensation rewind server client" );
-	made.needs = ACTION_NEEDS_PLAY_WORLD;
-	made.arguments.push ( actions_argument ( "count", argument_kind::WHOLE, "How many to list", false, SHOOTING_LISTED ) );
-	made.arguments [ 0 ].least = 1.0;
-	made.arguments [ 0 ].most = SHOTS_KEPT;
-	made.run = shooting_list;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "network_shot" );
-	made.title = stock::text ( "Show a shot" );
-	made.description = stock::text ( "Picks one shot of a networked game in the Network view, which draws what its player saw over what the server saw." );
-	made.menu = stock::text ( "Play/Show a shot" );
-	made.arguments.push ( actions_argument ( "tick", argument_kind::WHOLE, "The tick it was fired in", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "player", argument_kind::WHOLE, "The player who fired it", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "order", argument_kind::WHOLE, "Which of the player's shots in that tick, from 1", false, "1" ) );
-	made.run = shooting_pick;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
