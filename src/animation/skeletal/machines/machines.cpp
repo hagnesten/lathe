@@ -1,4 +1,5 @@
 #include "animation/skeletal/machines/machines.h"
+#include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -291,18 +292,12 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 
 	}
 
-	for ( int32_t i = 1; i < out.points.count ( ); i++ ) {
+	if ( out.y < 0 )
+		stock::sort_stable ( out.points, [ ] ( const machine_point& a, const machine_point& b ) {
 
-		for ( int32_t k = i; k > 0 && out.y < 0 && out.points [ k ].x < out.points [ k - 1 ].x; k-- ) {
+			return a.x < b.x;
 
-			machine_point held = stock::move ( out.points [ k ] );
-
-			out.points [ k ] = stock::move ( out.points [ k - 1 ] );
-			out.points [ k - 1 ] = stock::move ( held );
-
-		}
-
-	}
+		} );
 
 	return true;
 
@@ -758,6 +753,27 @@ int32_t animation::machines_layer_find ( const machine& in, const char* name ) {
 			return i;
 
 	return MACHINES_NONE;
+
+}
+
+int32_t animation::machines_point_move ( machine_state& in, int32_t index, const machine_point& to ) {
+
+	machine_point moved = to;
+
+	in.points.remove ( index );
+
+	if ( in.y < 0 ) {
+
+		index = 0;
+
+		while ( index < in.points.count ( ) && in.points [ index ].x <= moved.x )
+			index++;
+
+	}
+
+	in.points.insert ( index, stock::move ( moved ) );
+
+	return index;
 
 }
 

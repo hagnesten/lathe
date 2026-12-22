@@ -23,7 +23,7 @@ world::entity workshop::views_motion_figure ( const shell& made ) {
 		return world::entity ( );
 
 	const world::world& in = *made.doc->in;
-	const uint64_t ids [ 2 ] = { made.selected, made.animation.figure };
+	const uint64_t ids [ 2 ] = { made.selected, made.animation.figure.id };
 
 	for ( uint64_t id : ids ) {
 
@@ -48,27 +48,26 @@ float workshop::views_motion_length ( const shell& made, world::entity one, cons
 
 	const animation_state& state = made.animation;
 	uint64_t key = world::scene_key ( *made.doc->in, one );
-	const char* clip = state.figure == key ? state.figure_clip.get ( ) : model.clips.empty ( ) ? "" : model.clips [ 0 ].name.get ( );
+	const char* clip = state.figure.id == key ? state.figure.clip.get ( ) : model.clips.empty ( ) ? "" : model.clips [ 0 ].name.get ( );
 	int32_t found = animation::shelf_clip_find ( model, clip );
 
 	if ( found >= 0 )
 		return stock::max ( model.clips [ found ].length, 0.001f );
 
-	const animation::shelf_machine* kept = state.figure == key && !state.figure_state.empty ( ) ? animation::shelf_machine_find ( figures_machine ( *made.doc->in, one ) ) : nullptr;
+	const animation::shelf_machine* kept = state.figure.id == key && !state.figure.state.empty ( ) ? animation::shelf_machine_find ( figures_machine ( *made.doc->in, one ) ) : nullptr;
 
 	if ( !kept || kept->failed || kept->made.layers.empty ( ) )
 		return 1.0f;
 
-	int32_t picked = animation::machines_state_find ( kept->made.layers [ 0 ], state.figure_state.get ( ) );
-	animation::animator_input input;
+	const animation::machine_state* picked = figures_state ( kept->made, state.figure );
 	float weights [ MACHINES_POINTS_MOST ] = { };
 
-	if ( picked < 0 )
+	if ( !picked )
 		return 1.0f;
 
-	animation::animators_weights ( kept->made.layers [ 0 ].states [ picked ], kept->made, input, weights );
+	figures_weights ( kept->made, *picked, state.figure, weights );
 
-	return stock::max ( animation::animators_length ( model, kept->made.layers [ 0 ].states [ picked ], weights ), 0.001f );
+	return stock::max ( animation::animators_length ( model, *picked, weights ), 0.001f );
 
 }
 
@@ -76,7 +75,7 @@ void workshop::views_motion_rows ( const shell& made, world::entity one, const a
 
 	const animation_state& state = made.animation;
 	uint64_t key = world::scene_key ( *made.doc->in, one );
-	const char* clip = state.figure == key ? state.figure_clip.get ( ) : model.clips.empty ( ) ? "" : model.clips [ 0 ].name.get ( );
+	const char* clip = state.figure.id == key ? state.figure.clip.get ( ) : model.clips.empty ( ) ? "" : model.clips [ 0 ].name.get ( );
 	int32_t found = animation::shelf_clip_find ( model, clip );
 	float length = views_motion_length ( made, one, model );
 
@@ -108,19 +107,18 @@ void workshop::views_motion_rows ( const shell& made, world::entity one, const a
 
 		}
 
-	} else if ( state.figure == key && !state.figure_state.empty ( ) ) {
+	} else if ( state.figure.id == key && !state.figure.state.empty ( ) ) {
 
 		const animation::shelf_machine* kept = animation::shelf_machine_find ( figures_machine ( *made.doc->in, one ) );
-		int32_t picked = kept && !kept->failed && !kept->made.layers.empty ( ) ? animation::machines_state_find ( kept->made.layers [ 0 ], state.figure_state.get ( ) ) : -1;
+		const animation::machine_state* picked = kept && !kept->failed ? figures_state ( kept->made, state.figure ) : nullptr;
 
-		if ( picked < 0 )
+		if ( !picked )
 			return;
 
-		const animation::machine_state& chosen = kept->made.layers [ 0 ].states [ picked ];
-		animation::animator_input input;
+		const animation::machine_state& chosen = *picked;
 		float weights [ MACHINES_POINTS_MOST ] = { };
 
-		animation::animators_weights ( chosen, kept->made, input, weights );
+		figures_weights ( kept->made, chosen, state.figure, weights );
 
 		for ( int32_t p = 0; p < chosen.points.count ( ); p++ ) {
 
@@ -227,7 +225,7 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 	gui::context& ui = made.ui;
 	const animation_state& state = made.animation;
 	uint64_t key = world::scene_key ( *made.doc->in, one );
-	bool mine = state.figure == key;
+	bool mine = state.figure.id == key;
 	int32_t bar = gui::row ( ui, "motion bar", made.look.space_small );
 	stock::list < stock::text > names;
 	stock::list < stock::text > lines;
@@ -239,7 +237,7 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 
 	for ( const models::model_clip& clip : model.clips ) {
 
-		if ( mine && state.figure_state.empty ( ) && clip.name == state.figure_clip )
+		if ( mine && state.figure.state.empty ( ) && clip.name == state.figure.clip )
 			chosen = names.count ( );
 
 		names.push ( clip.name );
@@ -251,7 +249,7 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 
 		const stock::text& named = kept->made.layers [ 0 ].states [ s ].name;
 
-		if ( mine && named == state.figure_state )
+		if ( mine && state.figure.layer == 0 && named == state.figure.state )
 			chosen = names.count ( );
 
 		names.push ( stock::text ( stock::writer ( ).add ( "State " ).add ( named ).get ( ) ) );
@@ -262,14 +260,14 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 	if ( !names.empty ( ) && gui::choice ( ui, "motion clip", names [ chosen ].get ( ), names, chosen ) && chosen >= 0 && chosen < lines.count ( ) )
 		wanted = stock::text ( stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( lines [ chosen ] ).add ( " time=0" ).get ( ) );
 
-	bool playing = mine && state.figure_playing;
+	bool playing = mine && state.figure.playing;
 
 	if ( views_space_tool_button ( made, playing ? "Pause" : "Play", "animation_edit_3d", playing ? gui::glyph::PAUSE : gui::glyph::PLAY, playing ) )
 		wanted = stock::text ( stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( playing ? " playing=false" : " playing=true" ).get ( ) );
 
 	stock::writer when;
 
-	when.fixed ( mine ? state.figure_time : 0.0f, 2 ).add ( " s / " ).fixed ( views_motion_length ( made, one, model ), 2 ).add ( " s" );
+	when.fixed ( mine ? state.figure.time : 0.0f, 2 ).add ( " s / " ).fixed ( views_motion_length ( made, one, model ), 2 ).add ( " s" );
 	gui::label ( ui, when.get ( ), gui::tone::TEXT_DIM, 1 );
 	gui::space ( ui, "motion gap", 1.0f );
 
@@ -284,25 +282,25 @@ void workshop::views_motion_play ( shell& made ) {
 
 	animation_state& state = made.animation;
 	double now = made.ui.pointer.time;
-	double step = now > state.figure_clock && state.figure_clock > 0.0 ? stock::min ( now - state.figure_clock, MOTION_STEP_MOST ) : 1.0 / 60.0;
+	double step = state.figure_clock > 0.0 ? stock::min ( now - state.figure_clock, MOTION_STEP_MOST ) : 1.0 / 60.0;
 
 	state.figure_clock = now;
 
-	if ( !state.figure_playing )
+	if ( !state.figure.playing )
 		return;
 
-	world::entity one = made.doc && made.doc->in && state.figure ? world::scenes_find ( *made.doc->in, state.figure ) : world::entity ( );
+	world::entity one = made.doc && made.doc->in && state.figure.id ? world::scenes_find ( *made.doc->in, state.figure.id ) : world::entity ( );
 	const animation::shelf_model* model = one.valid ( ) ? play::characters_model ( *made.doc->in, one ) : nullptr;
 
 	if ( made.play.playing || !model || model->failed ) {
 
-		state.figure_playing = false;
+		state.figure.playing = false;
 
 		return;
 
 	}
 
-	state.figure_time = stock::wrap ( state.figure_time + static_cast < float > ( step ), 0.0f, views_motion_length ( made, one, *model ) );
+	state.figure.time = stock::wrap ( state.figure.time + static_cast < float > ( step ), 0.0f, views_motion_length ( made, one, *model ) );
 	views_motion_pose ( made, one, *model );
 
 }
@@ -312,9 +310,8 @@ void workshop::views_motion_pose ( shell& made, world::entity one, const animati
 	animation::pose posed;
 	stock::text why;
 	world::world& in = *made.doc->in;
-	const animation_state& state = made.animation;
 
-	if ( figures_preview_pose ( model, figures_machine ( in, one ), state.figure_clip.get ( ), state.figure_state.get ( ), state.figure_time, posed, why ) )
+	if ( figures_preview_pose ( model, figures_machine ( in, one ), made.animation.figure, posed, why ) )
 		play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
 
 }
@@ -339,7 +336,7 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 	}
 
 	const animation_state& state = made.animation;
-	bool mine = state.figure == world::scene_key ( *made.doc->in, one );
+	bool mine = state.figure.id == world::scene_key ( *made.doc->in, one );
 	float length = views_motion_length ( made, one, *model );
 	motion_box box = views_motion_box ( made, x, y, width, height, length );
 	stock::list < motion_row > rows;
@@ -398,7 +395,7 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 	if ( rows.empty ( ) )
 		views_scene_words ( made, paint, "At rest: pick a clip or a state above", x + made.look.space_large, box.rows_top + made.look.space_large, dim );
 
-	float head = stock::round ( views_motion_x ( box, mine ? state.figure_time : 0.0f ) );
+	float head = stock::round ( views_motion_x ( box, mine ? state.figure.time : 0.0f ) );
 	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
 
 	graphics::canvas_rectangle ( paint, head - 0.5f, y, 2.0f, height, mark );
@@ -443,7 +440,7 @@ void workshop::views_motion_input ( shell& made, float x, float y, float width, 
 	if ( state.figure_scrubbing && !ui.pointer.down ) {
 
 		state.figure_scrubbing = false;
-		shell_act ( made, stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( " time=" ).real ( state.figure_time ).get ( ) );
+		shell_act ( made, stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( " time=" ).real ( state.figure.time ).get ( ) );
 
 		return;
 
@@ -452,17 +449,12 @@ void workshop::views_motion_input ( shell& made, float x, float y, float width, 
 	if ( !state.figure_scrubbing && !( over && started && ui.pointer.x >= box.time_left - MOTION_KEY ) )
 		return;
 
-	if ( state.figure != key ) {
-
-		state.figure = key;
-		state.figure_clip = model->clips.empty ( ) ? stock::text ( ) : model->clips [ 0 ].name;
-		state.figure_state = stock::text ( );
-
-	}
+	if ( state.figure.id != key )
+		state.figure = figures_first ( key, *model );
 
 	state.figure_scrubbing = true;
-	state.figure_playing = false;
-	state.figure_time = stock::clamp ( ( ui.pointer.x - box.time_left ) / box.scale, 0.0f, length );
+	state.figure.playing = false;
+	state.figure.time = stock::clamp ( ( ui.pointer.x - box.time_left ) / box.scale, 0.0f, length );
 	views_motion_pose ( made, one, *model );
 
 }

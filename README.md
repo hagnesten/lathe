@@ -35,7 +35,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 - Flatten: a 3D scene played as 2D along the camera, its collision made from the scene's outline and made again when the view turns; 3D bodies held to a plane, and 2D bodies that leave their plane for 3D and come back.
 - Navigation meshes baked in tiles, paths over them with areas and links, and agents that walk them.
 - 2D bones with skinned sprites, rigs made from layered Photoshop art, two-bone and CCD reaching, and clips played by an animator.
-- 3D characters posed on the tick by animators with state machines, blend spaces, masked and additive layers and root motion; two-bone, aim and look goals, feet placed on the ground, hit capsules that follow the pose, and ragdolls.
+- 3D characters posed on the tick by animators with state machines, clips spread over parameters, masked and additive layers and root motion; two-bone, aim and look goals, feet placed on the ground, hit capsules that follow the pose, and ragdolls.
 
 **Game code**
 - C++ written against `sdk/lathe/lathe.h`, built by clang and lld into modules that Lathe loads with its own loader. Lathe's own C++ compiler is under way ([compiler.md](docs/manual/compiler.md)).

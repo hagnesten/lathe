@@ -33,6 +33,8 @@ namespace workshop {
 
 	stock::text views_machine_target ( const shell& made, const animation::machine& shown );
 
+	stock::text views_machine_state_line ( const shell& made, const animation::machine& shown, const char* action, const stock::text& state );
+
 	uint64_t views_machine_character ( const shell& made );
 
 	void views_machine_bar ( shell& made, const animation::machine* shown, stock::text& wanted );

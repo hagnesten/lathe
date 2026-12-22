@@ -150,6 +150,8 @@ namespace animation {
 
 	int32_t machines_layer_find ( const machine& in, const char* name );
 
+	int32_t machines_point_move ( machine_state& in, int32_t index, const machine_point& to );
+
 	bool machines_holds ( const machine_condition& condition, float value );
 
 	uint64_t machines_stamp ( const char* letters, int32_t size );

@@ -408,7 +408,7 @@ void tests::state_machines_take_transitions_over_ticks ( check& report ) {
 	report.expect ( animator_layer ( stage, 0, layer ) && layer.state == 1 && layer.previous == MACHINES_NONE, "after the quarter second blend Idle is gone" );
 	animator_set ( stage, "jump", 1.0f );
 	animator_ticks ( stage, 1 );
-	report.expect ( animator_layer ( stage, 0, layer ) && layer.state == 2 && animator_get ( stage, "jump" ) == 0.0f, "a trigger takes the transition from any state and is used up" );
+	report.expect ( animator_layer ( stage, 0, layer ) && layer.state == 2 && animator_get ( stage, "jump" ) == 0.0f, "a trigger takes the transition from anywhere and is used up" );
 
 	int32_t ticks = 0;
 
@@ -421,11 +421,11 @@ void tests::state_machines_take_transitions_over_ticks ( check& report ) {
 
 	stock::writer said;
 
-	said.add ( "the one second jump leaves for Idle at its exit time of 0.9: after " ).number ( ticks ).add ( " ticks" );
+	said.add ( "the one second jump leaves for Idle at 0.9 of its cycle: after " ).number ( ticks ).add ( " ticks" );
 	report.expect ( layer.state == 0 && ticks >= 53 && ticks <= 55, said.get ( ) );
 	animator_set ( stage, "dead", 1.0f );
 	animator_ticks ( stage, 1 );
-	report.expect ( animator_layer ( stage, 0, layer ) && layer.state == 3, "dying is taken from any state" );
+	report.expect ( animator_layer ( stage, 0, layer ) && layer.state == 3, "dying is taken from anywhere" );
 	animator_set ( stage, "jump", 1.0f );
 	animator_ticks ( stage, 30 );
 	report.expect ( animator_layer ( stage, 0, layer ) && layer.state == 3 && animator_get ( stage, "jump" ) == 1.0f, "and a jump whose conditions say not while dead is not taken, nor its trigger used" );
@@ -444,7 +444,7 @@ void tests::state_machines_read_write_and_refuse ( check& report ) {
 		return;
 
 	report.expect ( made.parameters.count ( ) == 3 && made.parameters [ 1 ].kind == animation::machine_value::TRIGGER && made.layers.count ( ) == 1 && made.layers [ 0 ].states.count ( ) == 4 && made.layers [ 0 ].transitions.count ( ) == 5 && made.events.count ( ) == 2, "its parameters, states, transitions and events are read" );
-	report.expect ( made.layers [ 0 ].states [ 1 ].points.count ( ) == 2 && made.layers [ 0 ].states [ 1 ].x == 0 && made.layers [ 0 ].transitions [ 0 ].from == MACHINES_ANY && made.layers [ 0 ].transitions [ 4 ].exit == 0.9f, "a blend space keeps its points and its parameter, a transition from any state and one with an exit time" );
+	report.expect ( made.layers [ 0 ].states [ 1 ].points.count ( ) == 2 && made.layers [ 0 ].states [ 1 ].x == 0 && made.layers [ 0 ].transitions [ 0 ].from == MACHINES_ANY && made.layers [ 0 ].transitions [ 4 ].exit == 0.9f, "a spread keeps its points and its parameter, as do a transition from anywhere and one that waits for part of the cycle" );
 	animation::machines_write ( made, written );
 	report.expect ( animation::machines_read ( written.get ( ), written.size ( ), again, why ) && again.layers [ 0 ].transitions.count ( ) == 5 && again.layers [ 0 ].states [ 2 ].loop == false && again.events [ 1 ].time == 0.5f && again.root == "Hips", "written out and read again it is the same machine" );
 
@@ -467,7 +467,7 @@ void tests::state_machines_read_write_and_refuse ( check& report ) {
 
 }
 
-void tests::blend_spaces_weigh_their_points ( check& report ) {
+void tests::spreads_weigh_their_points ( check& report ) {
 
 	animation::machine_state line;
 	animation::machine_state plane;
@@ -818,7 +818,7 @@ void tests::animator_tests ( suite& into ) {
 	into.add ( "animators_fade_between_clips", animators_fade_between_clips );
 	into.add ( "state_machines_take_transitions_over_ticks", state_machines_take_transitions_over_ticks );
 	into.add ( "state_machines_read_write_and_refuse", state_machines_read_write_and_refuse );
-	into.add ( "blend_spaces_weigh_their_points", blend_spaces_weigh_their_points );
+	into.add ( "spreads_weigh_their_points", spreads_weigh_their_points );
 	into.add ( "layers_mask_and_add_over_the_base", layers_mask_and_add_over_the_base );
 	into.add ( "blended_foot_cycles_stay_in_step", blended_foot_cycles_stay_in_step );
 	into.add ( "root_motion_moves_the_entity", root_motion_moves_the_entity );

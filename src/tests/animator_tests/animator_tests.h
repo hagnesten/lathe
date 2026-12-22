@@ -61,7 +61,7 @@ namespace tests {
 
 	void state_machines_read_write_and_refuse ( check& report );
 
-	void blend_spaces_weigh_their_points ( check& report );
+	void spreads_weigh_their_points ( check& report );
 
 	void layers_mask_and_add_over_the_base ( check& report );
 

@@ -26,6 +26,10 @@ namespace tests {
 
 	void animation_view_shows_3d_clips_and_scrubs ( check& report );
 
+	void spread_view_moves_clips_and_tries_values ( check& report );
+
+	void hand_edited_machines_are_read_again ( check& report );
+
 	void machining_tests ( suite& into );
 
 }

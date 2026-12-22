@@ -6,6 +6,7 @@
 #include "world/world/world.h"
 #include "graphics/meshes/meshes.h"
 #include "workshop/actions/actions.h"
+#include "workshop/keyframes/keyframes.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 
@@ -31,7 +32,15 @@ namespace workshop {
 
 	const char* figures_machine ( const world::world& in, world::entity one );
 
-	bool figures_preview_pose ( const animation::shelf_model& model, const char* machine, const char* clip, const char* state, float time, animation::pose& out, stock::text& why );
+	shown_figure figures_first ( uint64_t id, const animation::shelf_model& model );
+
+	void figures_probe ( const animation::machine& in, const action_values& given, shown_figure& shown );
+
+	const animation::machine_state* figures_state ( const animation::machine& in, const shown_figure& shown );
+
+	void figures_weights ( const animation::machine& in, const animation::machine_state& state, const shown_figure& shown, float* out );
+
+	bool figures_preview_pose ( const animation::shelf_model& model, const char* machine, const shown_figure& shown, animation::pose& out, stock::text& why );
 
 	void figures_skeleton_lines ( const world::world& in, world::entity one, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 

@@ -874,6 +874,7 @@ SOURCES = \
 	src/workshop/views/ship/ship.cpp \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/space/space.cpp \
+	src/workshop/views/spread/spread.cpp \
 	src/workshop/views/start/start.cpp \
 	src/workshop/views/states/states.cpp \
 	src/workshop/views/table/table.cpp \
@@ -1776,6 +1777,7 @@ HEADERS = \
 	src/workshop/views/ship/ship.h \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/space/space.h \
+	src/workshop/views/spread/spread.h \
 	src/workshop/views/start/start.h \
 	src/workshop/views/states/states.h \
 	src/workshop/views/table/table.h \

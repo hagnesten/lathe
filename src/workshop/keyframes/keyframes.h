@@ -23,6 +23,19 @@ namespace workshop {
 
 	};
 
+	struct shown_figure {
+
+		uint64_t id = 0;
+		stock::text clip;
+		stock::text state;
+		int32_t layer = 0;
+		bool probed = false;
+		float probe [ 2 ] = { 0.0f, 0.0f };
+		float time = 0.0f;
+		bool playing = false;
+
+	};
+
 	struct animation_state {
 
 		uint64_t clip = 0;
@@ -46,11 +59,7 @@ namespace workshop {
 		bool posed = false;
 		double clock = 0.0;
 		float rows_scroll = 0.0f;
-		uint64_t figure = 0;
-		stock::text figure_clip;
-		stock::text figure_state;
-		float figure_time = 0.0f;
-		bool figure_playing = false;
+		shown_figure figure;
 		bool figure_scrubbing = false;
 		float figure_scroll = 0.0f;
 		double figure_clock = 0.0;

@@ -11,6 +11,8 @@
 #define MACHINING_DRAG_MOVE 1
 #define MACHINING_DRAG_LINK 2
 #define MACHINING_DRAG_PAN 3
+#define MACHINING_DRAG_POINT 4
+#define MACHINING_DRAG_PROBE 5
 
 namespace workshop {
 
@@ -35,6 +37,11 @@ namespace workshop {
 		int32_t drag_state = -1;
 		float drag_x = 0.0f;
 		float drag_y = 0.0f;
+		bool spread = false;
+		int32_t point = -1;
+		bool probed = false;
+		float probe [ 2 ] = { 0.0f, 0.0f };
+		float range [ 4 ] = { 0.0f, 1.0f, 0.0f, 1.0f };
 
 	};
 
@@ -71,6 +78,8 @@ namespace workshop {
 	bool machining_start ( action_context& at, const action_values& given, action_result& out );
 
 	bool machining_point_add ( action_context& at, const action_values& given, action_result& out );
+
+	bool machining_point_set ( action_context& at, const action_values& given, action_result& out );
 
 	bool machining_point_remove ( action_context& at, const action_values& given, action_result& out );
 

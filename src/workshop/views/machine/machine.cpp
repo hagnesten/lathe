@@ -1,6 +1,8 @@
 #include "workshop/views/machine/machine.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
+#include "workshop/views/motion/motion.h"
+#include "workshop/views/spread/spread.h"
 #include "workshop/machining/machining.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -27,8 +29,20 @@ void workshop::views_machine ( shell& made ) {
 	int32_t box = gui::panel ( ui, "machine", gui::tone::PANEL, made.look.space_small, made.look.space_small );
 	stock::text wanted;
 
+	const animation::machine_state* spread = shown ? views_spread_state ( made, *shown ) : nullptr;
+
 	gui::grow ( ui, box, 1.0f );
-	views_machine_bar ( made, shown, wanted );
+
+	if ( spread ) {
+
+		views_motion_play ( made );
+		views_spread_bar ( made, *shown, *spread, wanted );
+
+	} else {
+
+		views_machine_bar ( made, shown, wanted );
+
+	}
 
 	int32_t body = gui::row ( ui, "machine body", made.look.space_small );
 	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ body ].id );
@@ -36,12 +50,14 @@ void workshop::views_machine ( shell& made ) {
 
 	gui::grow ( ui, body, 1.0f );
 
-	int32_t at = gui::viewport ( ui, "machine graph", views_machine_draw, &made );
+	int32_t at = spread ? gui::viewport ( ui, "spread plot", views_spread_draw, &made ) : gui::viewport ( ui, "machine graph", views_machine_draw, &made );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
 
 	gui::grow ( ui, at, 1.0f );
 
-	if ( shown )
+	if ( spread )
+		views_spread_side ( made, *shown, *spread, side, wanted );
+	else if ( shown )
 		views_machine_side ( made, *shown, side, wanted );
 
 	gui::end ( ui );
@@ -55,7 +71,9 @@ void workshop::views_machine ( shell& made ) {
 
 	}
 
-	if ( before )
+	if ( before && spread )
+		views_spread_input ( made, before->x, before->y, before->width, before->height );
+	else if ( before )
 		views_machine_input ( made, before->x, before->y, before->width, before->height );
 
 }
@@ -91,6 +109,9 @@ void workshop::views_machine_follow ( shell& made ) {
 	sheet.layer = 0;
 	sheet.state = -1;
 	sheet.transition = -1;
+	sheet.point = -1;
+	sheet.spread = false;
+	sheet.probed = false;
 	sheet.drag = MACHINING_DRAG_NONE;
 
 }
@@ -110,9 +131,19 @@ stock::text workshop::views_machine_target ( const shell& made, const animation:
 
 	stock::writer out;
 
-	out.add ( " path=\"" ).add ( made.machine.path ).add ( "\" layer=\"" ).add ( shown.layers [ made.machine.layer ].name ).letter ( '"' );
+	out.add ( " path=" ).add ( actions_quoted ( made.machine.path ) ).add ( " layer=" ).add ( actions_quoted ( shown.layers [ made.machine.layer ].name ) );
 
-	return stock::text ( out.get ( ) );
+	return out.take ( );
+
+}
+
+stock::text workshop::views_machine_state_line ( const shell& made, const animation::machine& shown, const char* action, const stock::text& state ) {
+
+	stock::writer out;
+
+	out.add ( action ).add ( views_machine_target ( made, shown ) ).add ( " state=" ).add ( actions_quoted ( state ) );
+
+	return out.take ( );
 
 }
 
@@ -304,6 +335,9 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 
 		uint64_t character = views_machine_character ( made );
 
+		if ( gui::button ( ui, "Spread clips" ) )
+			wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_edit", state.name ) ).add ( " spread=true" ).take ( );
+
 		gui::row ( ui, "machine state buttons", made.look.space_small );
 
 		if ( sheet.state != layer.start && gui::button ( ui, "Start here" ) )
@@ -331,7 +365,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		stock::writer blend;
 		stock::writer exit;
 
-		route.add ( one.from == MACHINES_ANY ? "Any state" : layer.states [ one.from ].name.get ( ) ).add ( " to " ).add ( layer.states [ one.to ].name );
+		route.add ( one.from == MACHINES_ANY ? "From anywhere" : layer.states [ one.from ].name.get ( ) ).add ( " to " ).add ( layer.states [ one.to ].name );
 		machining_conditions_write ( shown, one.conditions, when );
 		blend.real ( one.blend );
 		exit.real ( one.exit );
@@ -525,7 +559,7 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 
 		if ( s == MACHINES_ANY ) {
 
-			views_scene_words ( made, paint, "Any state", left + made.look.space, line, text );
+			views_scene_words ( made, paint, "From anywhere", left + made.look.space, line, text );
 			views_scene_words ( made, paint, "leaves from every state", left + made.look.space, line + made.look.text, dim );
 
 		} else {

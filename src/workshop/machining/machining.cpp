@@ -15,8 +15,10 @@ void workshop::machining_register ( action_registry& registry ) {
 	action_argument state = actions_argument ( "state", argument_kind::TEXT, "The state, by name", true, nullptr );
 	action_argument index = actions_argument ( "index", argument_kind::WHOLE, "Which transition, counted from 0 in the layer's list", true, nullptr );
 	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "number keeps a value; trigger is set by a script and cleared by the transition it fires", false, "number" );
+	action_argument point = actions_argument ( "index", argument_kind::WHOLE, "Which point, counted from 0", true, nullptr );
 
 	index.least = 0.0;
+	point.least = 0.0;
 	kind.choices.push ( stock::text ( "number" ) );
 	kind.choices.push ( stock::text ( "trigger" ) );
 	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
@@ -48,11 +50,11 @@ void workshop::machining_register ( action_registry& registry ) {
 	made.arguments.push ( actions_argument ( "speed_parameter", argument_kind::TEXT, "A parameter its speed is multiplied by, or none; kept when left out", false, "" ) );
 	made.arguments.push ( actions_argument ( "loop", argument_kind::TRUTH, "Whether it starts over at its end; kept when left out", false, "" ) );
 	made.arguments.push ( actions_argument ( "blend_x", argument_kind::TEXT, "The parameter its blend points spread across, or none; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "blend_y", argument_kind::TEXT, "The parameter its blend points spread down for a 2D blend space, or none; kept when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "blend_y", argument_kind::TEXT, "The parameter its blend points spread down for a 2D spread, or none; kept when left out", false, "" ) );
 	made.name = stock::text ( "machine_state_set" );
 	made.title = stock::text ( "Change state" );
-	made.description = stock::text ( "Renames, moves, retimes or changes what a state of a state machine plays, or the parameters its blend space reads. It is one step." );
-	made.keywords = stock::text ( "state machine state rename move speed loop blend space parameter" );
+	made.description = stock::text ( "Renames, moves, retimes or changes what a state of a state machine plays, or the parameters its spread reads. It is one step." );
+	made.keywords = stock::text ( "state machine state rename move speed loop spread parameter" );
 	made.run = machining_state_set;
 	actions_register ( registry, made, why );
 
@@ -83,13 +85,13 @@ void workshop::machining_register ( action_registry& registry ) {
 	made.arguments.push ( layer );
 	made.arguments.push ( state );
 	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "The clip at the point", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where the point sits across the blend space", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where the point sits down a 2D blend space", false, "0" ) );
+	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where the point sits across the spread", false, "0" ) );
+	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where the point sits down a 2D spread", false, "0" ) );
 	made.arguments.push ( actions_argument ( "speed", argument_kind::NUMBER, "How fast the clip plays at the point", false, "1" ) );
 	made.name = stock::text ( "machine_point_add" );
 	made.title = stock::text ( "Add blend point" );
-	made.description = stock::text ( "Adds a clip at a point of a state's blend space, so the state blends its clips by its parameters. It is one step." );
-	made.keywords = stock::text ( "state machine blend space point clip 1d 2d" );
+	made.description = stock::text ( "Adds a clip at a point of a state's spread, so the state blends its clips by its parameters. It is one step." );
+	made.keywords = stock::text ( "state machine spread point clip 1d 2d" );
 	made.run = machining_point_add;
 	actions_register ( registry, made, why );
 
@@ -97,11 +99,27 @@ void workshop::machining_register ( action_registry& registry ) {
 	made.arguments.push ( path );
 	made.arguments.push ( layer );
 	made.arguments.push ( state );
-	made.arguments.push ( actions_argument ( "index", argument_kind::WHOLE, "Which point, counted from 0", true, nullptr ) );
+	made.arguments.push ( point );
+	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "The clip at the point; kept when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where the point sits across the spread; kept when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where the point sits down a 2D spread; kept when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "speed", argument_kind::NUMBER, "How fast the clip plays at the point; kept when left out", false, "" ) );
+	made.name = stock::text ( "machine_point_set" );
+	made.title = stock::text ( "Change blend point" );
+	made.description = stock::text ( "Moves a point of a state's spread, or changes its clip or speed. The points of a line are kept in order, so its index can change; the new one is returned. It is one step." );
+	made.keywords = stock::text ( "state machine spread point move clip speed 1d 2d" );
+	made.run = machining_point_set;
+	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.arguments.push ( path );
+	made.arguments.push ( layer );
+	made.arguments.push ( state );
+	made.arguments.push ( point );
 	made.name = stock::text ( "machine_point_remove" );
 	made.title = stock::text ( "Remove blend point" );
-	made.description = stock::text ( "Removes a point from a state's blend space; a state keeps at least one. It is one step." );
-	made.keywords = stock::text ( "state machine blend space point remove delete" );
+	made.description = stock::text ( "Removes a point from a state's spread; a state keeps at least one. It is one step." );
+	made.keywords = stock::text ( "state machine spread point remove delete" );
 	made.run = machining_point_remove;
 	actions_register ( registry, made, why );
 
@@ -154,7 +172,7 @@ void workshop::machining_register ( action_registry& registry ) {
 	made.arguments.push ( actions_argument ( "value", argument_kind::NUMBER, "The value it starts at", false, "0" ) );
 	made.name = stock::text ( "machine_parameter_add" );
 	made.title = stock::text ( "Add parameter" );
-	made.description = stock::text ( "Adds a number or a trigger that scripts set and transitions and blend spaces read, up to 16. It is one step." );
+	made.description = stock::text ( "Adds a number or a trigger that scripts set and transitions and spreads read, up to 16. It is one step." );
 	made.keywords = stock::text ( "state machine parameter add number trigger variable" );
 	made.run = machining_parameter_add;
 	actions_register ( registry, made, why );
@@ -226,10 +244,12 @@ void workshop::machining_register ( action_registry& registry ) {
 	made.arguments.clear ( );
 	made.arguments.push ( path );
 	made.arguments.push ( layer );
+	made.arguments.push ( actions_argument ( "state", argument_kind::TEXT, "A state to select; the selection is kept when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "spread", argument_kind::TRUTH, "true shows the state's spread, false the graph; kept when left out", false, "" ) );
 	made.name = stock::text ( "machine_edit" );
 	made.title = stock::text ( "Edit state machine" );
-	made.description = stock::text ( "Shows a state machine in the State machine view, one layer at a time." );
-	made.keywords = stock::text ( "state machine edit open graph view" );
+	made.description = stock::text ( "Shows a state machine in the State machine view, one layer at a time, as its graph or as one state's spread." );
+	made.keywords = stock::text ( "state machine edit open graph view spread" );
 	made.run = machining_edit;
 	actions_register ( registry, made, why );
 
@@ -686,6 +706,58 @@ bool workshop::machining_point_add ( action_context& at, const action_values& gi
 
 }
 
+bool workshop::machining_point_set ( action_context& at, const action_values& given, action_result& out ) {
+
+	machine_edit edit;
+
+	if ( !machining_open ( given, edit, out ) )
+		return false;
+
+	int32_t found = machining_state ( edit, given.get ( "state" ), out );
+
+	if ( found < 0 )
+		return false;
+
+	animation::machine_state& state = edit.made.layers [ edit.layer ].states [ found ];
+	int32_t index = static_cast < int32_t > ( rigging_number ( given, "index", -1.0 ) );
+
+	if ( index < 0 || index >= state.points.count ( ) ) {
+
+		out.message = stock::text ( "the state has no point at that index" );
+
+		return false;
+
+	}
+
+	animation::machine_point point = state.points [ index ];
+
+	if ( machining_given ( given, "clip" ) )
+		point.clip = stock::text ( given.get ( "clip" ) );
+
+	if ( machining_given ( given, "x" ) )
+		point.x = static_cast < float > ( rigging_number ( given, "x", 0.0 ) );
+
+	if ( machining_given ( given, "y" ) )
+		point.y = static_cast < float > ( rigging_number ( given, "y", 0.0 ) );
+
+	if ( machining_given ( given, "speed" ) )
+		point.speed = static_cast < float > ( rigging_number ( given, "speed", 1.0 ) );
+
+	stock::writer said;
+
+	index = animation::machines_point_move ( state, index, point );
+	said.add ( point.clip ).add ( " sits at " ).real ( point.x );
+
+	if ( state.y >= 0 )
+		said.add ( ", " ).real ( point.y );
+
+	out.value = stock::text ( stock::writer ( ).number ( index ).get ( ) );
+	out.message = stock::text ( said.get ( ) );
+
+	return machining_store ( at, edit, "Change blend point", out );
+
+}
+
 bool workshop::machining_point_remove ( action_context& at, const action_values& given, action_result& out ) {
 
 	machine_edit edit;
@@ -1099,9 +1171,34 @@ bool workshop::machining_edit ( action_context& at, const action_values& given, 
 
 		at.machine->state = -1;
 		at.machine->transition = -1;
+		at.machine->point = -1;
+		at.machine->spread = false;
+		at.machine->probed = false;
 		at.machine->drag = MACHINING_DRAG_NONE;
 
 	}
+
+	if ( machining_given ( given, "state" ) ) {
+
+		int32_t found = machining_state ( edit, given.get ( "state" ), out );
+
+		if ( found < 0 )
+			return false;
+
+		if ( at.machine->state != found ) {
+
+			at.machine->point = -1;
+			at.machine->probed = false;
+
+		}
+
+		at.machine->state = found;
+		at.machine->transition = -1;
+
+	}
+
+	if ( machining_given ( given, "spread" ) )
+		at.machine->spread = stock::equal ( given.get ( "spread" ), "true" );
 
 	at.machine->path = edit.path;
 	at.machine->layer = edit.layer;

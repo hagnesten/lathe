@@ -325,7 +325,7 @@ A character is an entity with a `model_3d`, a `skeleton_3d` and an `animator_3d`
 
 When the game draws between two ticks ([simulation.md](simulation.md)), each character is drawn in the pose between `before` and `pose` by how far the frame is from the last tick to the next, every joint's place and size blended in a line and its turn by normalized linear interpolation, so characters move smoothly at any frame rate.
 
-On this machine (a desktop processor, one thread), 200 characters of 60 joints, each blending a walk and a run in a blend space under an additive aim layer with root motion, and each then turned into the 60 joint matrices the graphics card bends the mesh with, take 2.8 ms a tick in a release build, 3.9 ms while another build runs beside it; the test that measures it allows 5 ms.
+On this machine (a desktop processor, one thread), 200 characters of 60 joints, each blending a walk and a run in a spread under an additive aim layer with root motion, and each then turned into the 60 joint matrices the graphics card bends the mesh with, take 2.8 ms a tick in a release build, 3.9 ms while another build runs beside it; the test that measures it allows 5 ms.
 
 Without a machine the animator plays `clip` like the 2D one: game code fades by setting `next`, and `next_time` and `faded` to 0; when the fade is done `next` becomes `clip`. Clips are found by name in the model's file and packed when it is first loaded.
 
@@ -386,7 +386,7 @@ A state machine is a JSON file in the game's folder, such as `hero.machine`, nam
 | Parameter | a `name`, a `kind` (`number`, the default, or `trigger`) and a starting `value`; 16 at most |
 | `root` | the joint whose travel is root motion; without it, the model's topmost skinned joint, or the joint below it when it is the only one and the clips never move the joint above |
 | Layer | a `name`, a `start` state, `states` and `transitions`; layers after the first also take a `mask`, `additive`, `weight` and `weight_parameter` (below); 8 at most |
-| State | a `name` and a `clip`, or `points` of a blend space with its parameters `x` and `y`; `speed` (1), `speed_parameter` that multiplies it, and `loop` (on); 64 a layer |
+| State | a `name` and a `clip`, or `points` of a spread with its parameters `x` and `y`; `speed` (1), `speed_parameter` that multiplies it, and `loop` (on); 64 a layer |
 | Transition | `from` a state or `any`, `to` a state, conditions in `when`, an `exit` time, a `blend` in seconds (0.2) and `sync` |
 | Condition | a `parameter`, a `test` (`above`, `below`, `at_least`, `at_most`, `equal`, `not_equal`, `set` for not zero, `unset` for zero) and a `value`; 8 a transition |
 | Event | a `clip`, a `time` in seconds and a `name` |
@@ -395,7 +395,9 @@ Each state keeps a phase from 0 to 1 through its clips: on every tick it moves o
 
 A machine that cannot be read, such as one naming a state, parameter or test it does not have, or with a blend below zero or a number that is not one, is refused with the reason, for example `a transition in layer Base goes from Idle to Gone, and the layer has no such state`, and its characters keep their last pose. A changed machine file starts its characters over in their start states.
 
-## Blend spaces
+## Spreads
+
+A spread lays a state's clips out over one or two parameters.
 
 A state with more than one point blends clips by its parameters. With only `x` the points lie on a line: between two neighbors the weights go linearly from one to the other, and past either end the end point plays alone. With `x` and `y` they lie on a plane and are weighed by gradient bands: each point's weight is the least, over every other point, of one minus how far the parameters have gone from it toward that other point, clamped to 0 to 1, and the weights are scaled to add up to one. On a point its clip plays alone; in the middle of four points around it each weighs a quarter.
 
@@ -512,25 +514,30 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
 | `machine_create path= id=@N` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, and points its `animator_3d` at it. Pointing at it is one step; the file stays |
 | `animation_edit_3d id=@N clip= state= time= playing=` | Shows the character's clips in the Animation view at a clip or a state of its machine's first layer, a time, playing or paused |
-| `animation_preview_3d id=@N clip= state= time=` | Poses the character as a clip or a state has it at a time while the game is stopped, or at rest with neither. It is not a step |
+| `animation_preview_3d id=@N clip= state= time= layer= x= y= playing=` | Poses the character as a clip or a state has it at a time while the game is stopped, or at rest with neither; `x` and `y` pick a place in the state's spread, and a state of a later layer is shown over the first layer's start state. It is not a step |
 
 Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the accent color, posed as the character is.
 
-When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its blend space gives it at the parameters' starting values, and its keys are spread over the state's length. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking or dragging along the rows moves the playhead and poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time.
+When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its spread gives it at the parameters' starting values, and its keys are spread over the state's length. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking or dragging along the rows moves the playhead and poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time.
 
 ## The State Machine view
 
-The State Machine view (`view_show view=machine`, or `machine_edit path= layer=`) shows a machine one layer at a time, the selected character's own when it has one. Each state is a box naming its clips, the one the layer starts in marked with a bar on its left; Any state sits on the left, and each transition is an arrow. Dragging a box moves it on a 10 pixel grid; Shift+dragging from a box, or dragging from Any state, to another box adds a transition; clicking an arrow selects it; dragging the empty graph moves it. The side lists the parameters, whose starting values can be typed, and the selected state (its name, clips and speed, Start here, Preview on the selected character, Remove) or transition (its conditions, blend and exit, Keep in step, Remove). The bar picks the layer and adds states, parameters and layers.
+The State Machine view (`view_show view=machine`, or `machine_edit path= layer=`) shows a machine one layer at a time, the selected character's own when it has one. Each state is a box naming its clips, the one the layer starts in marked with a bar on its left; From anywhere, on the left, stands for every state, and each transition is an arrow. Dragging a box moves it on a 10 pixel grid; Shift+dragging from a box, or dragging from the From anywhere box, to another box adds a transition; clicking an arrow selects it; dragging the empty graph moves it. The side lists the parameters, whose starting values can be typed, and the selected state (its name, clips and speed, Start here, Preview on the selected character, Remove) or transition (its conditions, blend and exit, Keep in step, Remove). The bar picks the layer and adds states, parameters and layers.
+
+Spread clips on a selected state (`machine_edit path= state= spread=true`) shows where its clips sit instead. Over one parameter the plot draws each clip's share from 0 to 100% along it; over two it is a plane, with a line from the value being tried to each clip that plays there, thicker for a larger share. Dragging a clip moves it, snapped to a tenth of a grid line, and a clip dragged past its neighbor changes places with it. Dragging anywhere else tries a value: the shares follow it, and the selected character is posed there, or keeps playing when Play is on. The side picks the parameters and lists the clips with their shares; the selected clip's place, speed and clip can be typed or picked, or the clip removed.
+
+A `.machine` file changed outside the editor is read again when it is saved, and the status line says so. A file that no longer reads shows its problem in the view.
 
 Every change runs an action that rewrites the machine file and is one undo step. Undo and redo write the file back byte for byte, and characters using it read the new file on their next tick:
 
 | Action | What it changes |
 | --- | --- |
 | `machine_state_add path= layer= name= clip= x= y=` | Adds a state playing one clip |
-| `machine_state_set path= layer= state= name= clip= x= y= speed= speed_parameter= loop= blend_x= blend_y=` | Renames, moves or retimes a state, gives it one clip, or sets the parameters its blend space reads; what is left out stays |
+| `machine_state_set path= layer= state= name= clip= x= y= speed= speed_parameter= loop= blend_x= blend_y=` | Renames, moves or retimes a state, gives it one clip, or sets the parameters its spread reads; what is left out stays |
 | `machine_state_remove path= layer= state=` | Removes a state and the transitions to and from it; a layer keeps one |
 | `machine_start path= layer= state=` | Makes the layer start in a state |
-| `machine_point_add path= layer= state= clip= x= y= speed=` | Adds a clip at a point of the state's blend space |
+| `machine_point_add path= layer= state= clip= x= y= speed=` | Adds a clip at a point of the state's spread |
+| `machine_point_set path= layer= state= index= clip= x= y= speed=` | Moves a point, or changes its clip or speed; what is left out stays. Returns the point's index, which changes when it passes another on a line |
 | `machine_point_remove path= layer= state= index=` | Removes a point; a state keeps one |
 | `machine_transition_add path= layer= from= to= when= blend= exit= sync=` | Adds a transition, from a state or `any` |
 | `machine_transition_set path= layer= index= when= blend= exit= sync=` | Changes a transition; `when=none` makes it always go |

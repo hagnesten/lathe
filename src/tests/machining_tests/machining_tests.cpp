@@ -3,7 +3,9 @@
 #include "tests/animator_tests/animator_tests.h"
 #include "workshop/views/machine/machine.h"
 #include "workshop/views/motion/motion.h"
+#include "workshop/views/spread/spread.h"
 #include "workshop/machining/machining.h"
+#include "animation/skeletal/poses/poses.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
@@ -128,7 +130,7 @@ void tests::machine_actions_edit_the_file_and_undo ( check& report ) {
 	report.expect ( move == 8 && base.states [ move ].points.count ( ) == 2 && base.states [ move ].x == pace && base.states [ move ].speed == 1.5f && !base.states [ move ].loop && base.states [ move ].place [ 0 ] == 100.0f && base.states [ move ].place [ 1 ] == 200.0f, "the Move state blends Walk and Run by pace at 1.5 times speed, once, where it was put" );
 	report.expect ( base.start == animation::machines_state_find ( base, "Walk" ) && pace == 0 && kept->parameters [ pace ].value == 2.0f && dead == 1 && kept->parameters [ dead ].kind == animation::machine_value::TRIGGER, "the layer starts in Walk, speed is renamed pace starting at 2, and dead is a trigger" );
 	report.expect ( base.transitions.count ( ) == 2 && base.transitions [ 0 ].from == 0 && base.transitions [ 0 ].to == move && base.transitions [ 0 ].conditions.count ( ) == 2 && base.transitions [ 0 ].conditions [ 0 ].test == animation::machine_test::ABOVE && base.transitions [ 0 ].conditions [ 0 ].value == 1.0f && base.transitions [ 0 ].conditions [ 1 ].test == animation::machine_test::UNSET && base.transitions [ 0 ].sync && base.transitions [ 0 ].blend == 0.3f, "Idle goes to Move when pace is above 1 and dead is unset, in step, over 0.3 s" );
-	report.expect ( base.transitions [ 1 ].from == MACHINES_ANY && base.transitions [ 1 ].to == die && base.transitions [ 1 ].conditions.count ( ) == 1 && base.transitions [ 1 ].conditions [ 0 ].test == animation::machine_test::SET && base.transitions [ 1 ].exit == 0.5f, "any state goes to Die when dead is set, at half its cycle" );
+	report.expect ( base.transitions [ 1 ].from == MACHINES_ANY && base.transitions [ 1 ].to == die && base.transitions [ 1 ].conditions.count ( ) == 1 && base.transitions [ 1 ].conditions [ 0 ].test == animation::machine_test::SET && base.transitions [ 1 ].exit == 0.5f, "from anywhere it goes to Die when dead is set, at half its cycle" );
 	report.expect ( kept->layers [ 1 ].name == "Upper" && kept->layers [ 1 ].mask.count ( ) == 1 && kept->layers [ 1 ].mask [ 0 ] == "Spine" && kept->layers [ 1 ].additive && kept->layers [ 1 ].weight == 0.5f, "the Upper layer adds over the spine at half weight" );
 
 	workshop::action_result removed = figures_act ( made, "machine_state_remove path=hero.machine state=Idle" );
@@ -330,7 +332,7 @@ void tests::animation_view_shows_3d_clips_and_scrubs ( check& report ) {
 		if ( one.kind == gui::node_kind::VIEWPORT && one.draw == workshop::views_motion_draw )
 			found = &one;
 
-	if ( !report.expect ( found != nullptr && shell.animation.figure == made.hero && shell.animation.figure_clip == "Run", "animation_edit_3d shows the character's Run clip in the Animation view" ) ) {
+	if ( !report.expect ( found != nullptr && shell.animation.figure.id == made.hero && shell.animation.figure.clip == "Run", "animation_edit_3d shows the character's Run clip in the Animation view" ) ) {
 
 		figures_bench_close ( made );
 
@@ -357,14 +359,144 @@ void tests::animation_view_shows_3d_clips_and_scrubs ( check& report ) {
 	shell_pointer_held ( shell, x, view.y + 40.0f, false, false );
 	shell_pointer_held ( shell, x, view.y + 40.0f, true, false );
 	shell_pointer_held ( shell, x, view.y + 40.0f, false, false );
-	animator_expected ( *model, "Run", shell.animation.figure_time, expected );
-	report.expect ( stock::abs ( shell.animation.figure_time - 0.3f ) < 2.0f / box.scale && shell.log.back ( ).starts ( "animation_edit_3d" ) && made.bench.doc.at == steps, "clicking the rows moves the playhead there through animation_edit_3d, and is not a step" );
+	animator_expected ( *model, "Run", shell.animation.figure.time, expected );
+	report.expect ( stock::abs ( shell.animation.figure.time - 0.3f ) < 2.0f / box.scale && shell.log.back ( ).starts ( "animation_edit_3d" ) && made.bench.doc.at == steps, "clicking the rows moves the playhead there through animation_edit_3d, and is not a step" );
 	report.expect ( figures_pose ( made, posed ) && figures_pose_gap ( posed, expected ) < FIGURES_TEST_CLOSE, "and poses the character as Run has it there" );
 
 	stock::writer stateless;
 
 	stateless.add ( "animation_edit_3d id=@" ).natural ( made.hero ).add ( " state=Walk" );
-	report.expect ( !figures_act ( made, stateless.get ( ) ).fine,"a state is refused while the character has no machine" );
+	report.expect ( !figures_act ( made, stateless.get ( ) ).fine, "a state is refused while the character has no machine" );
+	figures_bench_close ( made );
+
+}
+
+void tests::spread_view_moves_clips_and_tries_values ( check& report ) {
+
+	figures_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	stock::writer animate;
+	stock::writer create;
+
+	animate.add ( "character_create id=@" ).natural ( made.hero );
+	create.add ( "machine_create path=hero.machine id=@" ).natural ( made.hero );
+	figures_act ( made, animate.get ( ) );
+	figures_act ( made, create.get ( ) );
+	figures_act ( made, "machine_parameter_add path=hero.machine name=pace" );
+	figures_act ( made, "machine_state_set path=hero.machine state=Walk blend_x=pace" );
+	figures_act ( made, "machine_point_add path=hero.machine state=Walk clip=Run x=4" );
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	shell.selected = made.hero;
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	workshop::shell_act ( shell, "machine_edit path=hero.machine state=Walk spread=true" );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+
+	const gui::node* found = nullptr;
+
+	for ( const gui::node& one : shell.ui.nodes )
+		if ( one.kind == gui::node_kind::VIEWPORT && one.draw == workshop::views_spread_draw )
+			found = &one;
+
+	const animation::machine* kept = machining_kept ( );
+
+	if ( !report.expect ( found && kept && kept->layers [ 0 ].states [ 1 ].points.count ( ) == 2, "machine_edit shows the Walk state's spread of Walk at 0 and Run at 4" ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	gui::node view = *found;
+	workshop::spread_box box = workshop::views_spread_box ( shell, kept->layers [ 0 ].states [ 1 ], view.x, view.y, view.width, view.height );
+	int32_t steps = made.bench.doc.at;
+	float x = 0.0f;
+	float y = 0.0f;
+	float to = 0.0f;
+	animation::pose posed;
+	animation::pose walking;
+	animation::pose running;
+	const animation::shelf_model* model = animation::shelf_model_find ( "hero.glb" );
+
+	workshop::views_spread_place ( box, 3.0f, 0.5f, x, y );
+	machining_pointer ( shell, x, y, false, false );
+	machining_pointer ( shell, x, y, true, false );
+	machining_pointer ( shell, x, y, false, false );
+	machining_pointer ( shell, x, y, false, false );
+	report.expect ( stock::abs ( shell.animation.figure.probe [ 0 ] - 3.0f ) < 0.001f && shell_node ( shell, gui::node_kind::SELECTABLE, "Walk 25%" ) && shell_node ( shell, gui::node_kind::SELECTABLE, "Run 75%" ), "clicking at 3 of 4 tries that value, a quarter Walk and three quarters Run" );
+	report.expect ( shell.log.back ( ).starts ( "animation_preview_3d" ) && made.bench.doc.at == steps, "through animation_preview_3d, which is not a step" );
+	animator_expected ( *model, "Walk", 0.0f, walking );
+	animator_expected ( *model, "Run", 0.0f, running );
+	animation::poses_blend ( walking, running, 0.75f, nullptr );
+	report.expect ( figures_pose ( made, posed ) && figures_pose_gap ( posed, walking ) < FIGURES_TEST_CLOSE, "and the character stands in that blend of the two" );
+
+	workshop::views_spread_place ( box, 4.0f, 1.0f, x, y );
+	workshop::views_spread_place ( box, 2.0f, 1.0f, to, y );
+	machining_pointer ( shell, x, y, false, false );
+	machining_pointer ( shell, x, y, true, false );
+	machining_pointer ( shell, to, y, true, false );
+	machining_pointer ( shell, to, y, false, false );
+	kept = machining_kept ( );
+	report.expect ( kept && stock::abs ( kept->layers [ 0 ].states [ 1 ].points [ 1 ].x - 2.0f ) < 0.001f && made.bench.doc.at == steps + 1 && shell.log.back ( ).starts ( "machine_point_set" ), "dragging Run from 4 to 2 moves it there in one step" );
+
+	box = workshop::views_spread_box ( shell, kept->layers [ 0 ].states [ 1 ], view.x, view.y, view.width, view.height );
+	workshop::views_spread_place ( box, 2.0f, 1.0f, x, y );
+	machining_pointer ( shell, x, y, false, false );
+	machining_pointer ( shell, x, y, true, false );
+	machining_pointer ( shell, view.x, y, true, false );
+	machining_pointer ( shell, view.x, y, false, false );
+	kept = machining_kept ( );
+	report.expect ( kept && kept->layers [ 0 ].states [ 1 ].points [ 0 ].clip == "Run" && kept->layers [ 0 ].states [ 1 ].points [ 0 ].x < 0.0f && shell.machine.point == 0, "dragged past Walk it becomes the first point and stays selected" );
+	figures_bench_close ( made );
+
+}
+
+void tests::hand_edited_machines_are_read_again ( check& report ) {
+
+	figures_bench made;
+	workshop::shell shell;
+	stock::list < os::watch_event > changes;
+	stock::list < stock::text > reload;
+	os::watch_event edited;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	const char* before = "{ \"layers\": [ { \"name\": \"Base\", \"states\": [ { \"name\": \"Idle\", \"clip\": \"Idle\" } ] } ] }";
+	const char* after = "{ \"layers\": [ { \"name\": \"Base\", \"states\": [ { \"name\": \"Rest\", \"clip\": \"Idle\" } ] } ] }";
+	stock::text file = stock::path_join ( made.root, "hero.machine" );
+
+	edited.change = os::watch_change::CHANGED;
+	edited.path = stock::text ( "hero.machine" );
+	changes.push ( edited );
+	os::file_replace ( file, before, stock::length ( before ) );
+	machining_kept ( );
+	workshop::shell_files_changed ( shell, made.root, changes, reload );
+	report.expect ( shell.status.empty ( ), "a change that leaves the file as it was read, such as the editor's own save, says nothing" );
+	os::file_replace ( file, after, stock::length ( after ) );
+	workshop::shell_files_changed ( shell, made.root, changes, reload );
+
+	const animation::machine* kept = machining_kept ( );
+
+	report.expect ( shell.status == "reloaded hero.machine" && kept && kept->layers [ 0 ].states [ 0 ].name == "Rest", "an edit made outside the editor is read again, and the status line says so" );
 	figures_bench_close ( made );
 
 }
@@ -375,5 +507,7 @@ void tests::machining_tests ( suite& into ) {
 	into.add ( "machine_actions_refuse_what_would_break_it", machine_actions_refuse_what_would_break_it );
 	into.add ( "state_machine_view_moves_and_connects_states", state_machine_view_moves_and_connects_states );
 	into.add ( "animation_view_shows_3d_clips_and_scrubs", animation_view_shows_3d_clips_and_scrubs );
+	into.add ( "spread_view_moves_clips_and_tries_values", spread_view_moves_clips_and_tries_values );
+	into.add ( "hand_edited_machines_are_read_again", hand_edited_machines_are_read_again );
 
 }

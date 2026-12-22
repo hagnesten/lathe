@@ -1,9 +1,10 @@
 #include "workshop/figures/figures.h"
 #include "workshop/journal/journal.h"
 #include "workshop/rigging/rigging.h"
-#include "workshop/keyframes/keyframes.h"
 #include "play/characters/characters.h"
 #include "animation/skeletal/animators/animators.h"
+#include "animation/skeletal/spaces/spaces.h"
+#include "animation/skeletal/poses/poses.h"
 #include "animation/skeletal/sampling/sampling.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
 #include "animation/skeletal/machines/machines.h"
@@ -66,8 +67,12 @@ void workshop::figures_register ( action_registry& registry ) {
 	made.arguments.clear ( );
 	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The character, as @id", true, nullptr ) );
 	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "A clip of its model to show", false, "" ) );
-	made.arguments.push ( actions_argument ( "state", argument_kind::TEXT, "Or a state of its machine's first layer, a blend space at its parameters' starting values", false, "" ) );
+	made.arguments.push ( actions_argument ( "state", argument_kind::TEXT, "Or a state of its machine, a spread at its parameters' starting values", false, "" ) );
 	made.arguments.push ( time );
+	made.arguments.push ( actions_argument ( "layer", argument_kind::TEXT, "The layer the state is in, shown over the first layer's start state; the first when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where in the state's spread to pose it, across; the starting value when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where in the state's spread to pose it, down; the starting value when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "playing", argument_kind::TRUTH, "true plays it in place from there", false, "false" ) );
 	made.name = stock::text ( "animation_preview_3d" );
 	made.title = stock::text ( "Preview 3D animation" );
 	made.description = stock::text ( "Poses a character in the scene view as a clip or a state has it at a time, while the game is stopped. Posing is not a step; with neither a clip nor a state it goes back to rest." );
@@ -135,53 +140,44 @@ bool workshop::figures_edit ( action_context& at, const action_values& given, ac
 
 	}
 
-	animation_state shown = *at.animation;
+	shown_figure shown = at.animation->figure;
 	animation::pose posed;
 
-	if ( shown.figure != id ) {
-
-		shown.figure = id;
-		shown.figure_clip = model->clips.empty ( ) ? stock::text ( ) : model->clips [ 0 ].name;
-		shown.figure_state = stock::text ( );
-		shown.figure_time = 0.0f;
-		shown.figure_playing = false;
-
-	}
+	if ( shown.id != id )
+		shown = figures_first ( id, *model );
 
 	if ( clip && clip [ 0 ] ) {
 
-		shown.figure_clip = stock::text ( clip );
-		shown.figure_state = stock::text ( );
+		shown.clip = stock::text ( clip );
+		shown.state = stock::text ( );
 
 	}
 
 	if ( state && state [ 0 ] ) {
 
-		shown.figure_state = stock::text ( state );
-		shown.figure_clip = stock::text ( );
+		shown.state = stock::text ( state );
+		shown.clip = stock::text ( );
+		shown.layer = 0;
+		shown.probed = false;
 
 	}
 
 	if ( given.get ( "time" ) && given.get ( "time" ) [ 0 ] )
-		shown.figure_time = stock::max ( 0.0f, static_cast < float > ( rigging_number ( given, "time", 0.0 ) ) );
+		shown.time = stock::max ( 0.0f, static_cast < float > ( rigging_number ( given, "time", 0.0 ) ) );
 
 	if ( playing && playing [ 0 ] )
-		shown.figure_playing = stock::equal ( playing, "true" );
+		shown.playing = stock::equal ( playing, "true" );
 
-	if ( !figures_preview_pose ( *model, figures_machine ( in, one ), shown.figure_clip.get ( ), shown.figure_state.get ( ), shown.figure_time, posed, out.message ) )
+	if ( !figures_preview_pose ( *model, figures_machine ( in, one ), shown, posed, out.message ) )
 		return false;
 
 	play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
-	at.animation->figure = shown.figure;
-	at.animation->figure_clip = shown.figure_clip;
-	at.animation->figure_state = shown.figure_state;
-	at.animation->figure_time = shown.figure_time;
-	at.animation->figure_playing = shown.figure_playing;
+	at.animation->figure = shown;
 
 	if ( at.layout )
 		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::ANIMATION ) );
 
-	out.message = stock::text ( stock::writer ( ).add ( shown.figure_state.empty ( ) ? "clip " : "state " ).add ( shown.figure_state.empty ( ) ? shown.figure_clip : shown.figure_state ).add ( " at " ).fixed ( shown.figure_time, 2 ).add ( shown.figure_playing ? " s, playing" : " s" ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( shown.state.empty ( ) ? "clip " : "state " ).add ( shown.state.empty ( ) ? shown.clip : shown.state ).add ( " at " ).fixed ( shown.time, 2 ).add ( shown.playing ? " s, playing" : " s" ).get ( ) );
 
 	return true;
 
@@ -407,7 +403,8 @@ bool workshop::figures_preview ( action_context& at, const action_values& given,
 	world::entity one = journal_entity ( *at.doc, id );
 	animation::pose posed;
 	stock::text why;
-	const char* machine = nullptr;
+	shown_figure shown;
+	const char* layer = given.get ( "layer" );
 
 	if ( !one.valid ( ) ) {
 
@@ -431,11 +428,33 @@ bool workshop::figures_preview ( action_context& at, const action_values& given,
 
 	}
 
-	machine = figures_machine ( in, one );
+	const char* machine = figures_machine ( in, one );
+	const animation::shelf_machine* kept = animation::shelf_machine_find ( machine );
 
-	float time = static_cast < float > ( rigging_number ( given, "time", 0.0 ) );
+	shown.id = id;
+	shown.clip = stock::text ( given.get ( "clip" ) ? given.get ( "clip" ) : "" );
+	shown.state = stock::text ( given.get ( "state" ) ? given.get ( "state" ) : "" );
+	shown.time = static_cast < float > ( rigging_number ( given, "time", 0.0 ) );
+	shown.playing = given.get ( "playing" ) && stock::equal ( given.get ( "playing" ), "true" );
 
-	if ( !figures_preview_pose ( *model, machine, given.get ( "clip" ), given.get ( "state" ), time, posed, why ) ) {
+	if ( layer && layer [ 0 ] ) {
+
+		shown.layer = kept && !kept->failed ? animation::machines_layer_find ( kept->made, layer ) : -1;
+
+		if ( shown.layer < 0 ) {
+
+			out.message = stock::text ( stock::writer ( ).add ( "the character's machine has no layer named " ).add ( layer ).get ( ) );
+
+			return false;
+
+		}
+
+	}
+
+	if ( kept && !kept->failed )
+		figures_probe ( kept->made, given, shown );
+
+	if ( !figures_preview_pose ( *model, machine, shown, posed, why ) ) {
 
 		out.message = why;
 
@@ -445,15 +464,8 @@ bool workshop::figures_preview ( action_context& at, const action_values& given,
 
 	play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
 
-	if ( at.animation ) {
-
-		at.animation->figure = id;
-		at.animation->figure_clip = stock::text ( given.get ( "clip" ) ? given.get ( "clip" ) : "" );
-		at.animation->figure_state = stock::text ( given.get ( "state" ) ? given.get ( "state" ) : "" );
-		at.animation->figure_time = time;
-		at.animation->figure_playing = false;
-
-	}
+	if ( at.animation )
+		at.animation->figure = shown;
 
 	out.message = stock::text ( "posed" );
 
@@ -461,29 +473,89 @@ bool workshop::figures_preview ( action_context& at, const action_values& given,
 
 }
 
-bool workshop::figures_preview_pose ( const animation::shelf_model& model, const char* machine, const char* clip, const char* state, float time, animation::pose& out, stock::text& why ) {
+workshop::shown_figure workshop::figures_first ( uint64_t id, const animation::shelf_model& model ) {
+
+	shown_figure shown;
+
+	shown.id = id;
+
+	if ( !model.clips.empty ( ) )
+		shown.clip = model.clips [ 0 ].name;
+
+	return shown;
+
+}
+
+void workshop::figures_probe ( const animation::machine& in, const action_values& given, shown_figure& shown ) {
+
+	const char* names [ 2 ] = { "x", "y" };
+	const animation::machine_state* state = figures_state ( in, shown );
+	animation::animator_input input;
+
+	if ( !state )
+		return;
+
+	shown.probe [ 0 ] = animation::animators_value ( input, in, state->x );
+	shown.probe [ 1 ] = animation::animators_value ( input, in, state->y );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		if ( !given.get ( names [ i ] ) || !given.get ( names [ i ] ) [ 0 ] )
+			continue;
+
+		shown.probed = true;
+		shown.probe [ i ] = static_cast < float > ( rigging_number ( given, names [ i ], 0.0 ) );
+
+	}
+
+}
+
+const animation::machine_state* workshop::figures_state ( const animation::machine& in, const shown_figure& shown ) {
+
+	if ( shown.state.empty ( ) || shown.layer < 0 || shown.layer >= in.layers.count ( ) )
+		return nullptr;
+
+	const animation::machine_layer& layer = in.layers [ shown.layer ];
+	int32_t found = animation::machines_state_find ( layer, shown.state.get ( ) );
+
+	return found >= 0 ? &layer.states [ found ] : nullptr;
+
+}
+
+void workshop::figures_weights ( const animation::machine& in, const animation::machine_state& state, const shown_figure& shown, float* out ) {
+
+	animation::animator_input input;
+
+	if ( shown.probed )
+		animation::spaces_weights ( state, shown.probe [ 0 ], shown.probe [ 1 ], out );
+	else
+		animation::animators_weights ( state, in, input, out );
+
+}
+
+bool workshop::figures_preview_pose ( const animation::shelf_model& model, const char* machine, const shown_figure& shown, animation::pose& out, stock::text& why ) {
 
 	animation::skeletons_rest ( model.bones, out );
 
-	if ( clip && clip [ 0 ] ) {
+	if ( !shown.clip.empty ( ) ) {
 
-		int32_t found = animation::shelf_clip_find ( model, clip );
+		int32_t found = animation::shelf_clip_find ( model, shown.clip.get ( ) );
 
 		if ( found < 0 ) {
 
-			why = stock::text ( stock::writer ( ).add ( "the model has no clip named " ).add ( clip ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "the model has no clip named " ).add ( shown.clip ).get ( ) );
 
 			return false;
 
 		}
 
-		animation::animators_sample ( model, found, animation::sampling_time ( time, model.clips [ found ].length, true ), out );
+		animation::animators_sample ( model, found, animation::sampling_time ( shown.time, model.clips [ found ].length, true ), out );
 
 		return true;
 
 	}
 
-	if ( !state || !state [ 0 ] )
+	if ( shown.state.empty ( ) )
 		return true;
 
 	const animation::shelf_machine* kept = animation::shelf_machine_find ( machine );
@@ -496,27 +568,42 @@ bool workshop::figures_preview_pose ( const animation::shelf_model& model, const
 
 	}
 
-	const animation::machine_layer& layer = kept->made.layers [ 0 ];
-	int32_t found = animation::machines_state_find ( layer, state );
+	const animation::machine_state* state = figures_state ( kept->made, shown );
 
-	if ( found < 0 ) {
+	if ( !state ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the machine's first layer has no state named " ).add ( state ).get ( ) );
+		why = stock::text ( stock::writer ( ).add ( "the machine has no state named " ).add ( shown.state ).add ( " in that layer" ).get ( ) );
 
 		return false;
 
 	}
 
-	animation::animator_input input;
+	const animation::machine_layer& layer = kept->made.layers [ shown.layer ];
+	const animation::machine_layer& base = kept->made.layers [ 0 ];
+	bool over = shown.layer > 0;
 	animation::animator_scratch scratch;
 	float weights [ MACHINES_POINTS_MOST ] = { };
 
-	animation::animators_weights ( layer.states [ found ], kept->made, input, weights );
+	figures_weights ( kept->made, *state, shown, weights );
 
-	float length = animation::animators_length ( model, layer.states [ found ], weights );
-	float phase = length > ANIMATORS_SHORTEST ? stock::wrap ( time / length, 0.0f, 1.0f ) : 0.0f;
+	float length = animation::animators_length ( model, *state, weights );
+	float phase = length > ANIMATORS_SHORTEST ? stock::wrap ( shown.time / length, 0.0f, 1.0f ) : 0.0f;
 
-	animation::animators_state_pose ( model, layer.states [ found ], weights, phase, false, scratch, out );
+	animation::animators_state_pose ( model, *state, weights, phase, over && layer.additive, scratch, over ? scratch.layer : out );
+
+	if ( !over )
+		return true;
+
+	animation::animator_input input;
+
+	animation::animators_weights ( base.states [ base.start ], kept->made, input, weights );
+	animation::animators_state_pose ( model, base.states [ base.start ], weights, 0.0f, false, scratch, out );
+	animation::poses_mask ( model.bones, layer.mask, scratch.mask );
+
+	if ( layer.additive )
+		animation::poses_add ( out, scratch.layer, 1.0f, layer.mask.empty ( ) ? nullptr : &scratch.mask );
+	else
+		animation::poses_blend ( out, scratch.layer, 1.0f, layer.mask.empty ( ) ? nullptr : &scratch.mask );
 
 	return true;
 

@@ -842,6 +842,7 @@
     <ClCompile Include="src\workshop\views\ship\ship.cpp" />
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp" />
     <ClCompile Include="src\workshop\views\space\space.cpp" />
+    <ClCompile Include="src\workshop\views\spread\spread.cpp" />
     <ClCompile Include="src\workshop\views\start\start.cpp" />
     <ClCompile Include="src\workshop\views\states\states.cpp" />
     <ClCompile Include="src\workshop\views\table\table.cpp" />
@@ -1730,6 +1731,7 @@
     <ClInclude Include="src\workshop\views\ship\ship.h" />
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h" />
     <ClInclude Include="src\workshop\views\space\space.h" />
+    <ClInclude Include="src\workshop\views\spread\spread.h" />
     <ClInclude Include="src\workshop\views\start\start.h" />
     <ClInclude Include="src\workshop\views\states\states.h" />
     <ClInclude Include="src\workshop\views\table\table.h" />

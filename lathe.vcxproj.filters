@@ -2878,6 +2878,9 @@
     <Filter Include="src\workshop\views\space">
       <UniqueIdentifier>{BCF86EEA-65FB-66D7-400F-CD28ACC70DB8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\spread">
+      <UniqueIdentifier>{E1D8EBB8-3C99-E665-8F98-4D60353A9D46}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
     </Filter>
@@ -5417,6 +5420,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\space\space.cpp">
       <Filter>src\workshop\views\space</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\spread\spread.cpp">
+      <Filter>src\workshop\views\spread</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
@@ -8077,6 +8083,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\space\space.h">
       <Filter>src\workshop\views\space</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\spread\spread.h">
+      <Filter>src\workshop\views\spread</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>
