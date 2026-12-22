@@ -17,208 +17,183 @@
 
 void workshop::playing_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > none;
-	stock::list < action_argument > start;
-	stock::list < action_argument > pause;
-	stock::list < action_argument > step;
-	stock::list < action_argument > hold;
-	stock::list < action_argument > read;
+	const action_row rows [ ] = {
+		{
+			.name = "play_start",
+			.title = "Play",
+			.description = "Copies the scene into a play world with the game's code and starts it; with more than one player in the project's settings, a server and that many players start, each with a world of its own. The editor's window runs it at the project's tick rate unless it is paused; without a window, ticks run only when stepped.",
+			.menu = "Play/Play",
+			.shortcut = "Ctrl+P",
+			.keywords = "run start test game",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = playing_start,
+			.arguments = { { .name = "paused", .kind = argument_kind::TRUTH, .tip = "true to start paused at tick 0", .fallback = "false" } }
+		},
+		{
+			.name = "play_stop",
+			.title = "Stop",
+			.description = "Throws the play world away; the scene is as it was before Play.",
+			.menu = "Play/Stop",
+			.keywords = "end quit halt",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_stop
+		},
+		{
+			.name = "play_pause",
+			.title = "Pause",
+			.description = "Pauses the game, or lets it go on with paused=false.",
+			.menu = "Play/Pause",
+			.keywords = "resume hold freeze",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_pause,
+			.arguments = { { .name = "paused", .kind = argument_kind::TRUTH, .tip = "true to pause, false to go on", .fallback = "true" } }
+		},
+		{
+			.name = "play_step",
+			.title = "Step",
+			.description = "Runs the game for some ticks, with any held actions, and returns the world's hash.",
+			.menu = "Play/Step",
+			.keywords = "tick advance frame",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_step,
+			.arguments = { { .name = "ticks", .kind = argument_kind::WHOLE, .tip = "How many ticks to run", .fallback = "1", .least = 1.0, .most = PLAYING_STEPS_MOST } }
+		},
+		{
+			.name = "play_hold",
+			.title = "Hold action",
+			.description = "Holds one of the game's actions for the coming ticks, as if a player pressed it; x and y aim a stick.",
+			.menu = "Play/Hold action",
+			.keywords = "input press key button send",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_hold,
+			.arguments = {
+				{ .name = "action", .tip = "The action's name in the game's action file", .required = true },
+				{ .name = "ticks", .kind = argument_kind::WHOLE, .tip = "How many of the coming ticks to hold it for", .fallback = "1", .least = 1.0, .most = PLAYING_STEPS_MOST },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Across, -1 to 1, for a stick or an axis", .fallback = "1", .least = -1.0, .most = 1.0 },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Up, -1 to 1, for a stick", .fallback = "0", .least = -1.0, .most = 1.0 }
+			}
+		},
+		{
+			.name = "play_rewind",
+			.title = "Rewind",
+			.description = "Takes the game back to an earlier tick, or forward again to a later one it has played, and pauses there. Playing on from an earlier tick replaces what came after it.",
+			.menu = "Play/Rewind",
+			.keywords = "back undo time travel scrub timeline",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_rewind,
+			.arguments = { { .name = "tick", .kind = argument_kind::WHOLE, .tip = "The tick to go to, back or forward within what has been played", .required = true, .least = 0.0 } }
+		},
+		{
+			.name = "play_picture",
+			.title = "Take a picture",
+			.description = "Draws the game as it is now, the engine's shapes and the game's own drawing, into a PNG file, without a window.",
+			.menu = "Play/Take a picture",
+			.keywords = "screenshot image capture png look see",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_picture,
+			.arguments = {
+				{ .name = "out", .tip = "The PNG file to write", .required = true },
+				{ .name = "width", .kind = argument_kind::WHOLE, .tip = "The picture's width in pixels", .fallback = "1280", .least = PICTURE_LEAST, .most = PICTURE_MOST },
+				{ .name = "height", .kind = argument_kind::WHOLE, .tip = "The picture's height in pixels", .fallback = "720", .least = PICTURE_LEAST, .most = PICTURE_MOST }
+			}
+		},
+		{
+			.name = "play_read",
+			.title = "Read entity",
+			.description = "Returns an entity of the play world with every saved component, written as in scene files.",
+			.menu = "Play/Read entity",
+			.keywords = "inspect state value world",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_read,
+			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity, as @id", .required = true } }
+		},
+		{
+			.name = "play_status",
+			.title = "Play status",
+			.description = "Says whether the game plays, its tick, whether it is paused, how many entities it has, and its world hash.",
+			.menu = "Play/Status",
+			.keywords = "tick state hash running",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = playing_status
+		},
+		{
+			.name = "play_record",
+			.title = "Record",
+			.description = "Starts recording the game from this tick: every tick's world, input and hash. A networked game keeps the server's world and each player's own, with what that player guessed. Rewinding cuts the recording back; changing the code ends it.",
+			.menu = "Play/Record",
+			.keywords = "replay tape capture",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_record
+		},
+		{
+			.name = "play_record_save",
+			.title = "Save recording",
+			.description = "Stops recording and writes the replay file, for play_watch and play_replay.",
+			.menu = "Play/Save recording",
+			.keywords = "replay tape write keep",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_record_save,
+			.arguments = { { .name = "out", .tip = "The replay file to write, from the game's folder or in full; without it, the next number in the recordings folder of the game" } }
+		},
+		{
+			.name = "play_replay",
+			.title = "Check replay",
+			.description = "Plays a replay with the game's code as it is now, apart from the game being played, and says whether every tick makes the same world as when it was recorded, or the first tick that does not.",
+			.menu = "Play/Check replay",
+			.keywords = "determinism verify test tape",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = playing_replay,
+			.arguments = { { .name = "path", .tip = "A replay file written by play_record_save or a server, from the game's folder or in full", .required = true } }
+		},
+		{
+			.name = "play_watch",
+			.title = "Watch recording",
+			.description = "Plays a recording back in the Game view from the worlds it holds, so it also works after the game's code has changed. Pause, step, rewind and the timeline work as in the game; nothing is simulated.",
+			.menu = "Play/Watch recording",
+			.keywords = "replay demo tape spectate view",
+			.needs = ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = playing_watch,
+			.arguments = { { .name = "path", .tip = "A replay file written by play_record_save or a server, from the game's folder or in full", .required = true } }
+		},
+		{
+			.name = "play_watch_side",
+			.title = "Watch another side",
+			.description = "Shows the same tick of the recording being watched as the server or another player had it, so what a player saw can be compared with what was so.",
+			.menu = "Play/Watch another side",
+			.keywords = "replay player server view switch",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_watch_side,
+			.arguments = { { .name = "side", .tip = "game, server, player 1, player 2 and so on", .required = true } }
+		},
+		{
+			.name = "play_watch_marks",
+			.title = "Watch only marked parts",
+			.description = "Plays only the parts of the recording that the game marked, one after another, and lists the marks. The timeline still goes anywhere.",
+			.menu = "Play/Watch only marked parts",
+			.keywords = "replay highlights moments skip jump",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_watch_marks,
+			.arguments = { { .name = "on", .kind = argument_kind::TRUTH, .tip = "Whether only the marked parts are shown", .fallback = "true" } }
+		}
+	};
 
-	start.push ( actions_argument ( "paused", argument_kind::TRUTH, "true to start paused at tick 0", false, "false" ) );
-	pause.push ( actions_argument ( "paused", argument_kind::TRUTH, "true to pause, false to go on", false, "true" ) );
-	step.push ( actions_argument ( "ticks", argument_kind::WHOLE, "How many ticks to run", false, "1" ) );
-	step [ 0 ].least = 1.0;
-	step [ 0 ].most = PLAYING_STEPS_MOST;
-	hold.push ( actions_argument ( "action", argument_kind::TEXT, "The action's name in the game's action file", true, nullptr ) );
-	hold.push ( actions_argument ( "ticks", argument_kind::WHOLE, "How many of the coming ticks to hold it for", false, "1" ) );
-	hold.push ( actions_argument ( "x", argument_kind::NUMBER, "Across, -1 to 1, for a stick or an axis", false, "1" ) );
-	hold.push ( actions_argument ( "y", argument_kind::NUMBER, "Up, -1 to 1, for a stick", false, "0" ) );
-	hold [ 1 ].least = 1.0;
-	hold [ 1 ].most = PLAYING_STEPS_MOST;
-	hold [ 2 ].least = -1.0;
-	hold [ 2 ].most = 1.0;
-	hold [ 3 ].least = -1.0;
-	hold [ 3 ].most = 1.0;
-	read.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
+	actions_rows ( registry, rows );
 
-	stock::list < action_argument > picture;
-
-	picture.push ( actions_argument ( "out", argument_kind::TEXT, "The PNG file to write", true, nullptr ) );
-	picture.push ( actions_argument ( "width", argument_kind::WHOLE, "The picture's width in pixels", false, "1280" ) );
-	picture.push ( actions_argument ( "height", argument_kind::WHOLE, "The picture's height in pixels", false, "720" ) );
-
-	for ( int32_t i = 1; i < 3; i++ ) {
-
-		picture [ i ].least = PICTURE_LEAST;
-		picture [ i ].most = PICTURE_MOST;
-
-	}
-
-	stock::list < action_argument > rewind;
-
-	rewind.push ( actions_argument ( "tick", argument_kind::WHOLE, "The tick to go to, back or forward within what has been played", true, nullptr ) );
-	rewind [ 0 ].least = 0.0;
-
-	action_definition made;
-
-	made.journaled = false;
-	made.name = stock::text ( "play_start" );
-	made.title = stock::text ( "Play" );
-	made.description = stock::text ( "Copies the scene into a play world with the game's code and starts it; with more than one player in the project's settings, a server and that many players start, each with a world of its own. The editor's window runs it at the project's tick rate unless it is paused; without a window, ticks run only when stepped." );
-	made.menu = stock::text ( "Play/Play" );
-	made.shortcut = stock::text ( "Ctrl+P" );
-	made.keywords = stock::text ( "run start test game" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD;
-	made.arguments = start;
-	made.run = playing_start;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_stop" );
-	made.title = stock::text ( "Stop" );
-	made.description = stock::text ( "Throws the play world away; the scene is as it was before Play." );
-	made.menu = stock::text ( "Play/Stop" );
-	made.shortcut = stock::text ( "" );
-	made.keywords = stock::text ( "end quit halt" );
-	made.needs = ACTION_NEEDS_PLAYING;
-	made.arguments = none;
-	made.run = playing_stop;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_pause" );
-	made.title = stock::text ( "Pause" );
-	made.description = stock::text ( "Pauses the game, or lets it go on with paused=false." );
-	made.menu = stock::text ( "Play/Pause" );
-	made.keywords = stock::text ( "resume hold freeze" );
-	made.arguments = pause;
-	made.run = playing_pause;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_step" );
-	made.title = stock::text ( "Step" );
-	made.description = stock::text ( "Runs the game for some ticks, with any held actions, and returns the world's hash." );
-	made.menu = stock::text ( "Play/Step" );
-	made.keywords = stock::text ( "tick advance frame" );
-	made.arguments = step;
-	made.run = playing_step;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_hold" );
-	made.title = stock::text ( "Hold action" );
-	made.description = stock::text ( "Holds one of the game's actions for the coming ticks, as if a player pressed it; x and y aim a stick." );
-	made.menu = stock::text ( "Play/Hold action" );
-	made.keywords = stock::text ( "input press key button send" );
-	made.arguments = hold;
-	made.run = playing_hold;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_rewind" );
-	made.title = stock::text ( "Rewind" );
-	made.description = stock::text ( "Takes the game back to an earlier tick, or forward again to a later one it has played, and pauses there. Playing on from an earlier tick replaces what came after it." );
-	made.menu = stock::text ( "Play/Rewind" );
-	made.keywords = stock::text ( "back undo time travel scrub timeline" );
-	made.arguments = rewind;
-	made.run = playing_rewind;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_picture" );
-	made.title = stock::text ( "Take a picture" );
-	made.description = stock::text ( "Draws the game as it is now, the engine's shapes and the game's own drawing, into a PNG file, without a window." );
-	made.menu = stock::text ( "Play/Take a picture" );
-	made.keywords = stock::text ( "screenshot image capture png look see" );
-	made.arguments = picture;
-	made.run = playing_picture;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_read" );
-	made.title = stock::text ( "Read entity" );
-	made.description = stock::text ( "Returns an entity of the play world with every saved component, written as in scene files." );
-	made.menu = stock::text ( "Play/Read entity" );
-	made.keywords = stock::text ( "inspect state value world" );
-	made.arguments = read;
-	made.run = playing_read;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_status" );
-	made.title = stock::text ( "Play status" );
-	made.description = stock::text ( "Says whether the game plays, its tick, whether it is paused, how many entities it has, and its world hash." );
-	made.menu = stock::text ( "Play/Status" );
-	made.keywords = stock::text ( "tick state hash running" );
-	made.needs = ACTION_NEEDS_PLAY_WORLD;
-	made.arguments = none;
-	made.run = playing_status;
-	actions_register ( registry, made, why );
-
-	stock::list < action_argument > save;
-	stock::list < action_argument > replay;
-
-	save.push ( actions_argument ( "out", argument_kind::TEXT, "The replay file to write, from the game's folder or in full; without it, the next number in the recordings folder of the game", false, nullptr ) );
-	replay.push ( actions_argument ( "path", argument_kind::TEXT, "A replay file written by play_record_save or a server, from the game's folder or in full", true, nullptr ) );
-
-	made.name = stock::text ( "play_record" );
-	made.title = stock::text ( "Record" );
-	made.description = stock::text ( "Starts recording the game from this tick: every tick's world, input and hash. A networked game keeps the server's world and each player's own, with what that player guessed. Rewinding cuts the recording back; changing the code ends it." );
-	made.menu = stock::text ( "Play/Record" );
-	made.keywords = stock::text ( "replay tape capture" );
-	made.needs = ACTION_NEEDS_PLAYING;
-	made.arguments = none;
-	made.run = playing_record;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_record_save" );
-	made.title = stock::text ( "Save recording" );
-	made.description = stock::text ( "Stops recording and writes the replay file, for play_watch and play_replay." );
-	made.menu = stock::text ( "Play/Save recording" );
-	made.keywords = stock::text ( "replay tape write keep" );
-	made.arguments = save;
-	made.run = playing_record_save;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_replay" );
-	made.title = stock::text ( "Check replay" );
-	made.description = stock::text ( "Plays a replay with the game's code as it is now, apart from the game being played, and says whether every tick makes the same world as when it was recorded, or the first tick that does not." );
-	made.menu = stock::text ( "Play/Check replay" );
-	made.keywords = stock::text ( "determinism verify test tape" );
-	made.needs = ACTION_NEEDS_PLAY_WORLD;
-	made.arguments = replay;
-	made.run = playing_replay;
-	actions_register ( registry, made, why );
-
-	stock::list < action_argument > side;
-
-	side.push ( actions_argument ( "side", argument_kind::TEXT, "game, server, player 1, player 2 and so on", true, nullptr ) );
-
-	made.name = stock::text ( "play_watch" );
-	made.title = stock::text ( "Watch recording" );
-	made.description = stock::text ( "Plays a recording back in the Game view from the worlds it holds, so it also works after the game's code has changed. Pause, step, rewind and the timeline work as in the game; nothing is simulated." );
-	made.menu = stock::text ( "Play/Watch recording" );
-	made.keywords = stock::text ( "replay demo tape spectate view" );
-	made.needs = ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD;
-	made.run = playing_watch;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "play_watch_side" );
-	made.title = stock::text ( "Watch another side" );
-	made.description = stock::text ( "Shows the same tick of the recording being watched as the server or another player had it, so what a player saw can be compared with what was so." );
-	made.menu = stock::text ( "Play/Watch another side" );
-	made.keywords = stock::text ( "replay player server view switch" );
-	made.needs = ACTION_NEEDS_PLAYING;
-	made.arguments = side;
-	made.run = playing_watch_side;
-	actions_register ( registry, made, why );
-
-	stock::list < action_argument > marked;
-
-	marked.push ( actions_argument ( "on", argument_kind::TRUTH, "Whether only the marked parts are shown", false, "true" ) );
-
-	made.name = stock::text ( "play_watch_marks" );
-	made.title = stock::text ( "Watch only marked parts" );
-	made.description = stock::text ( "Plays only the parts of the recording that the game marked, one after another, and lists the marks. The timeline still goes anywhere." );
-	made.menu = stock::text ( "Play/Watch only marked parts" );
-	made.keywords = stock::text ( "replay highlights moments skip jump" );
-	made.arguments = marked;
-	made.run = playing_watch_marks;
-	actions_register ( registry, made, why );
 }
 
 bool workshop::playing_record ( action_context& at, const action_values& given, action_result& out ) {

@@ -13,128 +13,126 @@ workshop::profiling_state::~profiling_state ( ) {
 
 void workshop::profiling_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument frames = actions_argument ( "frames", argument_kind::WHOLE, "how many recent frames to keep, 2 to 4000; 300 when left out", false, nullptr );
-	action_argument file = actions_argument ( "file", argument_kind::TEXT, "the capture file; a relative path is inside the project, and .profile is added when the name has no extension", true, nullptr );
-	action_argument frame = actions_argument ( "frame", argument_kind::TEXT, "a frame number, or newest, oldest or slowest", true, nullptr );
-	action_argument from = actions_argument ( "from", argument_kind::NUMBER, "where the timeline starts, in milliseconds after the frame starts", false, nullptr );
-	action_argument span = actions_argument ( "span", argument_kind::NUMBER, "how many milliseconds the timeline shows; 0 fits the whole frame", false, nullptr );
-	action_argument column = actions_argument ( "column", argument_kind::CHOICE, "the column to sort the markers by", true, nullptr );
-	action_argument order = actions_argument ( "order", argument_kind::CHOICE, "down puts the largest first; names sort up by default", false, nullptr );
-	action_argument shown = actions_argument ( "shown", argument_kind::CHOICE, "on or off; switches them over when left out", false, "" );
+	const stock::text columns = actions_choices ( SUMMARY_COLUMNS, tools::summary_column_name );
+	const argument_row file = { .name = "file", .tip = "the capture file; a relative path is inside the project, and .profile is added when the name has no extension", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "profiler_record",
+			.title = "Record profile",
+			.description = "Records the processor, graphics card, memory and loading of each frame into a ring of recent frames, or resumes a paused recording.",
+			.menu = "Profile/Record",
+			.keywords = "profiler profile record capture performance timing frame cpu gpu",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_record,
+			.arguments = { { .name = "frames", .kind = argument_kind::WHOLE, .tip = "how many recent frames to keep, 2 to 4000; 300 when left out", .least = 2.0, .most = FRAMES_RING_MOST } }
+		},
+		{
+			.name = "profiler_pause",
+			.title = "Pause profile",
+			.description = "Stops recording and keeps the frames, so one can be picked and looked at.",
+			.menu = "Profile/Pause",
+			.keywords = "profiler profile pause stop freeze capture",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_pause
+		},
+		{
+			.name = "profiler_clear",
+			.title = "Clear profile",
+			.description = "Drops every recorded frame; recording goes on if it was on.",
+			.menu = "Profile/Clear",
+			.keywords = "profiler profile clear empty reset frames",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_clear
+		},
+		{
+			.name = "profiler_save",
+			.title = "Save profile",
+			.description = "Writes the recorded frames to a capture file in Lathe's own profile format.",
+			.menu = "Profile/Save capture",
+			.keywords = "profiler profile save write capture file export",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_save,
+			.arguments = { file }
+		},
+		{
+			.name = "profiler_open",
+			.title = "Open profile",
+			.description = "Reads a capture file into the Profiler, stopping any recording; a damaged file is refused with the reason.",
+			.menu = "Profile/Open capture",
+			.keywords = "profiler profile open load read capture file import",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_open,
+			.arguments = { file }
+		},
+		{
+			.name = "profiler_pick",
+			.title = "Pick profiled frame",
+			.description = "Picks the frame the timeline and the marker table show: by number, the newest, the oldest or the slowest.",
+			.menu = "Profile/Pick frame",
+			.keywords = "profiler profile pick frame select slowest newest spike",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_pick,
+			.arguments = { { .name = "frame", .tip = "a frame number, or newest, oldest or slowest", .required = true } }
+		},
+		{
+			.name = "profiler_view",
+			.title = "Zoom profile timeline",
+			.description = "Sets the part of the picked frame the timeline shows, in milliseconds; a span of 0 fits the whole frame.",
+			.menu = "Profile/Zoom timeline",
+			.keywords = "profiler profile zoom pan timeline fit milliseconds",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_view,
+			.arguments = {
+				{ .name = "from", .kind = argument_kind::NUMBER, .tip = "where the timeline starts, in milliseconds after the frame starts", .least = 0.0 },
+				{ .name = "span", .kind = argument_kind::NUMBER, .tip = "how many milliseconds the timeline shows; 0 fits the whole frame", .least = 0.0 }
+			}
+		},
+		{
+			.name = "profiler_sort",
+			.title = "Sort profile markers",
+			.description = "Sorts the marker table by name, calls, self time or total time.",
+			.menu = "Profile/Sort markers",
+			.keywords = "profiler profile sort table markers self total calls",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_sort,
+			.arguments = {
+				{ .name = "column", .kind = argument_kind::CHOICE, .tip = "the column to sort the markers by", .required = true, .choices = columns.get ( ) },
+				{ .name = "order", .kind = argument_kind::CHOICE, .tip = "down puts the largest first; names sort up by default", .choices = "down up" }
+			}
+		},
+		{
+			.name = "profiler_report",
+			.title = "Report profiled frame",
+			.description = "Reports a frame's time, its graphics card passes, memory and costliest markers as text, for agents and logs.",
+			.menu = "Profile/Report frame",
+			.keywords = "profiler profile report frame times summary text mcp",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_report,
+			.arguments = { { .name = "frame", .tip = "a frame number, or newest, oldest or slowest; the picked frame when left out" } }
+		},
+		{
+			.name = "scene_stats",
+			.title = "Show scene stats",
+			.description = "Shows the profiler's frame time, tick time, draw calls, triangles and costliest systems over the Scene view.",
+			.menu = "Profile/Scene view stats",
+			.keywords = "stats statistics overlay scene view frame time draw calls triangles systems",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = profiling_scene_stats,
+			.arguments = { { .name = "shown", .kind = argument_kind::CHOICE, .tip = "on or off; switches them over when left out", .choices = "on off" } }
+		}
+	};
 
-	frames.least = 2.0;
-	frames.most = FRAMES_RING_MOST;
-	from.least = 0.0;
-	span.least = 0.0;
-
-	for ( int32_t i = 0; i < SUMMARY_COLUMNS; i++ )
-		column.choices.push ( stock::text ( tools::summary_column_name ( i ) ) );
-
-	order.choices.push ( stock::text ( "down" ) );
-	order.choices.push ( stock::text ( "up" ) );
-	shown.choices.push ( stock::text ( "on" ) );
-	shown.choices.push ( stock::text ( "off" ) );
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_WINDOW;
-
-	made.arguments.push ( frames );
-	made.name = stock::text ( "profiler_record" );
-	made.title = stock::text ( "Record profile" );
-	made.description = stock::text ( "Records the processor, graphics card, memory and loading of each frame into a ring of recent frames, or resumes a paused recording." );
-	made.menu = stock::text ( "Profile/Record" );
-	made.keywords = stock::text ( "profiler profile record capture performance timing frame cpu gpu" );
-	made.run = profiling_record;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "profiler_pause" );
-	made.title = stock::text ( "Pause profile" );
-	made.description = stock::text ( "Stops recording and keeps the frames, so one can be picked and looked at." );
-	made.menu = stock::text ( "Profile/Pause" );
-	made.keywords = stock::text ( "profiler profile pause stop freeze capture" );
-	made.run = profiling_pause;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "profiler_clear" );
-	made.title = stock::text ( "Clear profile" );
-	made.description = stock::text ( "Drops every recorded frame; recording goes on if it was on." );
-	made.menu = stock::text ( "Profile/Clear" );
-	made.keywords = stock::text ( "profiler profile clear empty reset frames" );
-	made.run = profiling_clear;
-	actions_register ( registry, made, why );
-
-	made.arguments.push ( file );
-	made.name = stock::text ( "profiler_save" );
-	made.title = stock::text ( "Save profile" );
-	made.description = stock::text ( "Writes the recorded frames to a capture file in Lathe's own profile format." );
-	made.menu = stock::text ( "Profile/Save capture" );
-	made.keywords = stock::text ( "profiler profile save write capture file export" );
-	made.run = profiling_save;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "profiler_open" );
-	made.title = stock::text ( "Open profile" );
-	made.description = stock::text ( "Reads a capture file into the Profiler, stopping any recording; a damaged file is refused with the reason." );
-	made.menu = stock::text ( "Profile/Open capture" );
-	made.keywords = stock::text ( "profiler profile open load read capture file import" );
-	made.run = profiling_open;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( frame );
-	made.name = stock::text ( "profiler_pick" );
-	made.title = stock::text ( "Pick profiled frame" );
-	made.description = stock::text ( "Picks the frame the timeline and the marker table show: by number, the newest, the oldest or the slowest." );
-	made.menu = stock::text ( "Profile/Pick frame" );
-	made.keywords = stock::text ( "profiler profile pick frame select slowest newest spike" );
-	made.run = profiling_pick;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( from );
-	made.arguments.push ( span );
-	made.name = stock::text ( "profiler_view" );
-	made.title = stock::text ( "Zoom profile timeline" );
-	made.description = stock::text ( "Sets the part of the picked frame the timeline shows, in milliseconds; a span of 0 fits the whole frame." );
-	made.menu = stock::text ( "Profile/Zoom timeline" );
-	made.keywords = stock::text ( "profiler profile zoom pan timeline fit milliseconds" );
-	made.run = profiling_view;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( column );
-	made.arguments.push ( order );
-	made.name = stock::text ( "profiler_sort" );
-	made.title = stock::text ( "Sort profile markers" );
-	made.description = stock::text ( "Sorts the marker table by name, calls, self time or total time." );
-	made.menu = stock::text ( "Profile/Sort markers" );
-	made.keywords = stock::text ( "profiler profile sort table markers self total calls" );
-	made.run = profiling_sort;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	frame.required = false;
-	frame.tip = stock::text ( "a frame number, or newest, oldest or slowest; the picked frame when left out" );
-	made.arguments.push ( frame );
-	made.name = stock::text ( "profiler_report" );
-	made.title = stock::text ( "Report profiled frame" );
-	made.description = stock::text ( "Reports a frame's time, its graphics card passes, memory and costliest markers as text, for agents and logs." );
-	made.menu = stock::text ( "Profile/Report frame" );
-	made.keywords = stock::text ( "profiler profile report frame times summary text mcp" );
-	made.run = profiling_report;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( shown );
-	made.name = stock::text ( "scene_stats" );
-	made.title = stock::text ( "Show scene stats" );
-	made.description = stock::text ( "Shows the profiler's frame time, tick time, draw calls, triangles and costliest systems over the Scene view." );
-	made.menu = stock::text ( "Profile/Scene view stats" );
-	made.keywords = stock::text ( "stats statistics overlay scene view frame time draw calls triangles systems" );
-	made.run = profiling_scene_stats;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

@@ -4,52 +4,45 @@
 
 void workshop::pacing_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument shown = actions_argument ( "shown", argument_kind::CHOICE, "on or off; switches them over when left out", false, "" );
-	action_argument rate = actions_argument ( "fps", argument_kind::CHOICE, "unlimited draws as fast as the screen takes frames", true, nullptr );
+	const stock::text rates = actions_choices ( PACING_RATES, [ ] ( int32_t i ) { return pacing_rate_name ( pacing_rate_value ( i ) ); } );
+	const stock::text shapes = actions_choices ( PACING_SHAPES, pacing_shape_name );
+	const action_row rows [ ] = {
+		{
+			.name = "game_stats",
+			.title = "Show stats",
+			.description = "Shows the profiler's frames a second, frame and tick times, draw calls, triangles, entities and costliest systems over the Game view.",
+			.menu = "Play/Show stats",
+			.keywords = "fps frames per second frame time performance counter stats overlay",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = pacing_stats,
+			.arguments = { { .name = "shown", .kind = argument_kind::CHOICE, .tip = "on or off; switches them over when left out", .choices = "on off" } }
+		},
+		{
+			.name = "game_frame_rate",
+			.title = "Frame rate",
+			.description = "Caps how many frames a second the editor draws, which also spares the processor and the graphics card; the game's own ticks stay at the project's tick rate.",
+			.menu = "Play/Frame rate",
+			.keywords = "fps cap limit frame rate vsync smooth power",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = pacing_rate,
+			.arguments = { { .name = "fps", .kind = argument_kind::CHOICE, .tip = "unlimited draws as fast as the screen takes frames", .required = true, .choices = rates.get ( ) } }
+		},
+		{
+			.name = "game_aspect",
+			.title = "Game view aspect",
+			.description = "Shapes the Game view like a screen the game may run on: the project's window, the whole view, or a common aspect such as 16:9, 4:3, 21:9 or a 9:16 phone held upright.",
+			.menu = "Play/Aspect",
+			.keywords = "aspect ratio resolution screen size phone portrait widescreen preview",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = pacing_shape,
+			.arguments = { { .name = "aspect", .kind = argument_kind::CHOICE, .tip = "project keeps the project's window shape; free fills the view", .required = true, .choices = shapes.get ( ) } }
+		}
+	};
 
-	shown.choices.push ( stock::text ( "on" ) );
-	shown.choices.push ( stock::text ( "off" ) );
-
-	for ( int32_t i = 0; i < PACING_RATES; i++ )
-		rate.choices.push ( pacing_rate_name ( pacing_rate_value ( i ) ) );
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.arguments.push ( shown );
-	made.name = stock::text ( "game_stats" );
-	made.title = stock::text ( "Show stats" );
-	made.description = stock::text ( "Shows the profiler's frames a second, frame and tick times, draw calls, triangles, entities and costliest systems over the Game view." );
-	made.menu = stock::text ( "Play/Show stats" );
-	made.keywords = stock::text ( "fps frames per second frame time performance counter stats overlay" );
-	made.run = pacing_stats;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( rate );
-	made.name = stock::text ( "game_frame_rate" );
-	made.title = stock::text ( "Frame rate" );
-	made.description = stock::text ( "Caps how many frames a second the editor draws, which also spares the processor and the graphics card; the game's own ticks stay at the project's tick rate." );
-	made.menu = stock::text ( "Play/Frame rate" );
-	made.keywords = stock::text ( "fps cap limit frame rate vsync smooth power" );
-	made.run = pacing_rate;
-	actions_register ( registry, made, why );
-
-	action_argument aspect = actions_argument ( "aspect", argument_kind::CHOICE, "project keeps the project's window shape; free fills the view", true, nullptr );
-
-	for ( int32_t i = 0; i < PACING_SHAPES; i++ )
-		aspect.choices.push ( stock::text ( pacing_shape_name ( i ) ) );
-
-	made.arguments.clear ( );
-	made.arguments.push ( aspect );
-	made.name = stock::text ( "game_aspect" );
-	made.title = stock::text ( "Game view aspect" );
-	made.description = stock::text ( "Shapes the Game view like a screen the game may run on: the project's window, the whole view, or a common aspect such as 16:9, 4:3, 21:9 or a 9:16 phone held upright." );
-	made.menu = stock::text ( "Play/Aspect" );
-	made.keywords = stock::text ( "aspect ratio resolution screen size phone portrait widescreen preview" );
-	made.run = pacing_shape;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

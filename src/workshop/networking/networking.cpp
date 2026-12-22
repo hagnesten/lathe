@@ -15,35 +15,27 @@ workshop::network_play::~network_play ( ) {
 
 void workshop::networking_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > start;
+	const action_row rows [ ] = {
+		{
+			.name = "play_network",
+			.title = "Play over the network",
+			.description = "Starts the scene as a server with players that join it inside the editor, each with a game and a picture of their own, over an in-process network with the delay, jitter and loss given.",
+			.menu = "Play/Play over the network",
+			.keywords = "multiplayer server client online lag simulate",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = networking_open,
+			.arguments = {
+				{ .name = "clients", .kind = argument_kind::WHOLE, .tip = "How many players join the server", .fallback = "2", .least = 1.0, .most = PROJECT_PLAYERS_MOST },
+				{ .name = "delay", .kind = argument_kind::WHOLE, .tip = "Milliseconds added to every packet, each way", .fallback = "0", .least = 0.0, .most = 5000.0 },
+				{ .name = "jitter", .kind = argument_kind::WHOLE, .tip = "Up to this many milliseconds more or less on each packet", .fallback = "0", .least = 0.0, .most = 1000.0 },
+				{ .name = "loss", .kind = argument_kind::NUMBER, .tip = "The share of packets lost, 0 to 1", .fallback = "0", .least = 0.0, .most = 1.0 },
+				{ .name = "seed", .kind = argument_kind::WHOLE, .tip = "The simulated network's random seed", .fallback = "1" }
+			}
+		}
+	};
 
-	start.push ( actions_argument ( "clients", argument_kind::WHOLE, "How many players join the server", false, "2" ) );
-	start.push ( actions_argument ( "delay", argument_kind::WHOLE, "Milliseconds added to every packet, each way", false, "0" ) );
-	start.push ( actions_argument ( "jitter", argument_kind::WHOLE, "Up to this many milliseconds more or less on each packet", false, "0" ) );
-	start.push ( actions_argument ( "loss", argument_kind::NUMBER, "The share of packets lost, 0 to 1", false, "0" ) );
-	start.push ( actions_argument ( "seed", argument_kind::WHOLE, "The simulated network's random seed", false, "1" ) );
-	start [ 0 ].least = 1.0;
-	start [ 0 ].most = PROJECT_PLAYERS_MOST;
-	start [ 1 ].least = 0.0;
-	start [ 1 ].most = 5000.0;
-	start [ 2 ].least = 0.0;
-	start [ 2 ].most = 1000.0;
-	start [ 3 ].least = 0.0;
-	start [ 3 ].most = 1.0;
-
-	action_definition made;
-
-	made.journaled = false;
-	made.name = stock::text ( "play_network" );
-	made.title = stock::text ( "Play over the network" );
-	made.description = stock::text ( "Starts the scene as a server with players that join it inside the editor, each with a game and a picture of their own, over an in-process network with the delay, jitter and loss given." );
-	made.menu = stock::text ( "Play/Play over the network" );
-	made.keywords = stock::text ( "multiplayer server client online lag simulate" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD;
-	made.arguments = start;
-	made.run = networking_open;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
