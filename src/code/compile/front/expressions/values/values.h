@@ -7,6 +7,8 @@ namespace code {
 
 	operand expressions_number ( translation& t );
 
+	type_kind expressions_kind_of_width ( int32_t width, bool is_unsigned );
+
 	operand expressions_character ( translation& t );
 
 	operand expressions_string ( translation& t );

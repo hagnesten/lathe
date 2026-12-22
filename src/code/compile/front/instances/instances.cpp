@@ -1,0 +1,366 @@
+#include "code/compile/front/instances/instances.h"
+#include "code/compile/front/outside/outside.h"
+#include "code/compile/front/templates/templates.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/deduction/deduction.h"
+#include "code/compile/front/declarations/classes/classes.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/declarations/units/units.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/calls/calls.h"
+#include "stock/memory/bytes/bytes.h"
+
+bool code::instances_open_argument ( const translation& t, const template_argument& one ) {
+
+	return one.kind == argument_kind::VALUE_PARAM || one.kind == argument_kind::EXPRESSION || ( one.kind == argument_kind::TYPE && types_is_dependent ( t.types, one.type ) );
+
+}
+
+int32_t code::instances_class ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const template_argument& one = arguments [ i ];
+		bool dependent = instances_open_argument ( t, one );
+
+		for ( int32_t k = 0; one.kind == argument_kind::PACK && k < one.count; k++ ) {
+
+			const template_argument& inner = t.types.arguments [ one.first + k ];
+
+			dependent = dependent || instances_open_argument ( t, inner );
+
+		}
+
+		if ( dependent )
+			return types_template_id ( t.types, template_index, arguments, count );
+
+	}
+
+	int32_t key = types_template_id ( t.types, template_index, arguments, count );
+	int32_t found = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
+
+	if ( found >= 0 )
+		return t.records [ found ].type;
+
+	if ( t.records.count ( ) > UNIT_MOST_INSTANCES ) {
+
+		read_problem ( t, place, "too many template instances; a template may never end" );
+		t.stopped = true;
+
+		return 0;
+
+	}
+
+	int32_t index = t.records.count ( );
+	record& made = t.records.emplace ( );
+
+	made.name = t.templates [ template_index ].name;
+	made.scope = t.templates [ template_index ].scope;
+	made.is_class = t.templates [ template_index ].is_class;
+	made.template_index = template_index;
+	made.arguments_first = types_store_arguments ( t.types, arguments, count );
+	made.arguments_count = count;
+	made.place = place;
+	made.type = types_record ( t.types, index );
+	stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), index );
+
+	int32_t bindings = templates_bind ( t, template_index, arguments, count );
+	int32_t members = scopes_add ( t, scope_kind::RECORD, bindings, t.records [ index ].name, index );
+	int32_t injected = scopes_declare ( t, members, t.records [ index ].name, symbol_kind::TYPE );
+	t.symbols [ injected ].type = t.records [ index ].type;
+	t.records [ index ].members = members;
+	t.records [ index ].pending = true;
+
+	return t.records [ index ].type;
+
+}
+
+void code::instances_finish ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::RECORD && one.entity >= 0 && t.records [ one.entity ].pending )
+		instances_complete ( t, one.entity );
+
+}
+
+void code::instances_complete ( translation& t, int32_t record_index ) {
+
+	int32_t template_index = t.records [ record_index ].template_index;
+	int32_t count = t.records [ record_index ].arguments_count;
+	int32_t members = t.records [ record_index ].members;
+	stock::list < template_argument > arguments;
+	stock::list < template_argument > bound;
+	arguments.add ( t.types.arguments.data ( ) + t.records [ record_index ].arguments_first, count );
+	int32_t chosen = deduction_choose_partial ( t, template_index, arguments.data ( ), count, bound );
+	int32_t source = chosen >= 0 ? chosen : template_index;
+
+	if ( !t.templates [ source ].has_body || !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return;
+
+	}
+
+	if ( chosen >= 0 )
+		t.scopes [ members ].parent = templates_bind ( t, chosen, bound.data ( ), bound.count ( ) );
+
+	replay_state before;
+	int32_t emit = t.emit;
+	int32_t instantiating = t.instantiating;
+	templates_save ( t, before );
+	t.records [ record_index ].pending = false;
+	t.records [ record_index ].is_class = t.templates [ source ].is_class;
+	t.records [ record_index ].is_union = t.templates [ source ].is_union;
+	t.records [ record_index ].marks_first = t.templates [ source ].marks_first;
+	t.pattern = false;
+	t.discard = false;
+	t.current = members;
+	t.instantiating = -1;
+	t.emit = -1;
+
+	if ( t.templates [ source ].bases_first >= 0 ) {
+
+		t.at = t.templates [ source ].bases_first;
+		declarations_bases ( t, record_index );
+
+	}
+
+	t.at = t.templates [ source ].first;
+	declarations_record_body ( t, record_index );
+	t.templates [ source ].records.push ( record_index );
+
+	for ( int32_t i = 0; i < t.templates [ source ].outsides.count ( ); i++ )
+		outside_apply ( t, t.templates [ source ].outsides [ i ], record_index );
+
+	t.emit = emit;
+	t.instantiating = instantiating;
+	templates_restore ( t, before );
+	read_leave ( t );
+
+}
+int32_t code::instances_alias ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
+
+	replay_state before;
+
+	if ( t.templates [ template_index ].first < 0 )
+		return types_dependent ( t.types );
+
+	if ( !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return 0;
+
+	}
+
+	templates_save ( t, before );
+	t.current = templates_bind ( t, template_index, arguments, count );
+	t.at = t.templates [ template_index ].first;
+	t.in_angle = false;
+
+	int32_t type = declarations_type_id ( t );
+
+	if ( type != 0 && t.at != t.templates [ template_index ].end ) {
+
+		read_problem ( t, t.at, "expected ; after the type of an alias template" );
+		type = 0;
+
+	}
+
+	templates_restore ( t, before );
+	read_leave ( t );
+
+	if ( type == 0 )
+		read_note ( t, place, "while using this alias template" );
+
+	return type;
+
+}
+
+int32_t code::instances_variable ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
+
+	int32_t key = types_template_id ( t.types, template_index, arguments, count );
+	int32_t found = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
+
+	if ( found >= 0 )
+		return found;
+
+	replay_state before;
+	specifiers given;
+	declarator named;
+	int32_t emit = t.emit;
+	int32_t bare = t.bare_name_at;
+	stock::list < template_argument > bound;
+	int32_t chosen = deduction_choose_partial ( t, template_index, arguments, count, bound );
+	int32_t source = chosen >= 0 ? chosen : template_index;
+	templates_save ( t, before );
+	int32_t bindings = chosen >= 0 ? templates_bind ( t, chosen, bound.data ( ), bound.count ( ) ) : templates_bind ( t, template_index, arguments, count );
+	t.current = bindings;
+	t.at = t.templates [ source ].first;
+	t.bare_name_at = t.templates [ source ].place;
+	t.pattern = false;
+	t.discard = false;
+	t.emit = -1;
+
+	int32_t made = -1;
+
+	if ( declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false ) ) {
+
+		int32_t type = named.type;
+
+		if ( types_kind ( t.types, type ) == type_kind::AUTO )
+			type = declarations_deduce ( t, type, given.is_constexpr );
+		else if ( given.is_constexpr && types_kind ( t.types, type ) != type_kind::ARRAY )
+			type = types_qualified ( t.types, type, TYPES_CONST );
+
+		stock::writer spelled;
+		int32_t scope = t.templates [ template_index ].scope;
+
+		if ( scope > 0 ) {
+
+			scopes_write_name ( t, scope, spelled );
+			spelled.add ( "::" );
+
+		}
+
+		spelled.add ( names_letters ( t.names, named.name ) ).letter ( '<' );
+		scopes_write_arguments ( t, arguments, count, spelled );
+		spelled.letter ( '>' );
+
+		bool internal = scopes_internal ( t, scope );
+		stock::writer linked;
+
+		if ( internal )
+			linked.add ( spelled.get ( ), spelled.size ( ) );
+		else
+			mangle_variable_template ( t, template_index, arguments, count, type, linked );
+
+		int32_t symbol = ir_symbol_find ( t.module, linked.get ( ), linked.size ( ) );
+
+		if ( symbol < 0 ) {
+
+			symbol = ir_symbol_add ( t.module, linked.get ( ), linked.size ( ), ir_symbol_kind::DATA );
+			t.module.symbols [ symbol ].shown = stock::text ( spelled.get ( ), spelled.size ( ) );
+
+		}
+
+		t.module.symbols [ symbol ].local = internal;
+		t.module.symbols [ symbol ].shared = !internal;
+		t.module.symbols [ symbol ].file = t.tokens [ named.place ].file;
+		t.module.symbols [ symbol ].line = t.tokens [ named.place ].line;
+
+		int32_t index = t.variables.count ( );
+		variable& one = t.variables.emplace ( );
+
+		one.name = named.name;
+		one.type = type;
+		one.storage = storage_kind::GLOBAL;
+		one.place = named.place;
+		one.symbol = symbol;
+		made = scopes_declare ( t, scopes_add ( t, scope_kind::BINDINGS, bindings, -1, template_index ), named.name, symbol_kind::VARIABLE );
+		t.symbols [ made ].entity = index;
+		t.symbols [ made ].type = type;
+		stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), made );
+
+		declarations_learn ( t, index, given.is_constexpr );
+
+		if ( scopes_complete ( t, type, named.place ) )
+			initialize_global ( t, symbol, type, named.place );
+
+	}
+
+	t.emit = emit;
+	t.bare_name_at = bare;
+	templates_restore ( t, before );
+
+	return made;
+
+}
+
+int32_t code::instances_function ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
+
+	int32_t key = types_template_id ( t.types, template_index, arguments, count );
+	int32_t found = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
+
+	if ( found >= 0 )
+		return found;
+
+	if ( t.functions.count ( ) > UNIT_MOST_INSTANCES ) {
+
+		read_problem ( t, place, "too many function template instances" );
+		t.stopped = true;
+
+		return -1;
+
+	}
+
+	int32_t definition = t.templates [ template_index ].definition;
+	int32_t made = instances_replay ( t, template_index, template_index, arguments, count, -1 );
+
+	if ( made < 0 )
+		return -1;
+
+	stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), made );
+
+	if ( definition >= 0 )
+		instances_replay ( t, definition, template_index, arguments, count, made );
+	else if ( !t.templates [ template_index ].has_body ) {
+
+		template_instance& waiting = t.templates [ template_index ].instances.emplace ( );
+
+		waiting.key = key;
+		waiting.entity = made;
+
+	}
+
+	return made;
+
+}
+
+int32_t code::instances_replay ( translation& t, int32_t from, int32_t template_index, const template_argument* arguments, int32_t count, int32_t known ) {
+
+	replay_state before;
+	int32_t saved_instantiating = t.instantiating;
+	int32_t saved_instantiated = t.instantiated;
+	int32_t saved_first = t.instantiating_first;
+	int32_t saved_count = t.instantiating_count;
+	int32_t emit = t.emit;
+
+	templates_save ( t, before );
+	t.current = templates_bind ( t, from, arguments, count );
+	t.at = t.templates [ from ].first;
+	t.pattern = false;
+	t.discard = false;
+	t.instantiating = template_index;
+	t.instantiating_first = types_store_arguments ( t.types, arguments, count );
+	t.instantiating_count = count;
+	t.instantiated = known;
+	t.emit = -1;
+
+	if ( read_enter ( t ) )
+		declarations_one ( t, t.templates [ template_index ].record >= 0 );
+
+	read_leave ( t );
+
+	int32_t made = t.instantiated;
+
+	t.emit = emit;
+	t.instantiating = saved_instantiating;
+	t.instantiated = saved_instantiated;
+	t.instantiating_first = saved_first;
+	t.instantiating_count = saved_count;
+	templates_restore ( t, before );
+
+	return made;
+
+}

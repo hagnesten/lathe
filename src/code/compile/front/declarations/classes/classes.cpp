@@ -24,15 +24,30 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	if ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL ) {
 
-		name = read_peek ( t ).name;
+		resolved named;
 		place = t.at;
-		t.at++;
 
-		if ( read_mark ( t, "::" ) ) {
+		if ( !read_mark ( t, "::", 1 ) && !read_mark ( t, "<", 1 ) ) {
 
-			read_problem ( t, place, "a qualified class name here is not supported yet" );
+			name = read_name ( t );
 
-			return 0;
+		} else {
+
+			if ( !qualify_parse ( t, named, false ) )
+				return 0;
+
+			if ( named.kind != symbol_kind::TYPE || !types_is_record ( t.types, named.type ) ) {
+
+				read_problem ( t, place, "this does not name a class" );
+
+				return 0;
+
+			}
+
+			if ( !read_mark ( t, "{" ) && !read_mark ( t, ":" ) )
+				return named.type;
+
+			return declarations_record_outside ( t, given, types_at ( t.types, named.type ).entity, marks_first );
 
 		}
 
@@ -118,17 +133,41 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	}
 
-	if ( !defining )
-		return t.records [ index ].type;
+	return defining ? declarations_record_whole ( t, given, index, marks_first ) : t.records [ index ].type;
 
-	if ( read_take_mark ( t, ":" ) && !declarations_bases ( t, index ) )
+}
+
+int32_t code::declarations_record_whole ( translation& t, specifiers& given, int32_t record_index, int32_t marks_first ) {
+
+	if ( read_take_mark ( t, ":" ) && !declarations_bases ( t, record_index ) )
 		return 0;
 
 	given.defined_type = true;
-	t.records [ index ].marks_first = marks_first;
-	declarations_record_body ( t, index );
+	t.records [ record_index ].marks_first = marks_first;
+	declarations_record_body ( t, record_index );
 
-	return t.records [ index ].type;
+	return t.records [ record_index ].type;
+
+}
+
+int32_t code::declarations_record_outside ( translation& t, specifiers& given, int32_t record_index, int32_t marks_first ) {
+
+	if ( t.records [ record_index ].complete || t.records [ record_index ].defining ) {
+
+		read_problem ( t, marks_first, "this class is defined twice" );
+
+		return 0;
+
+	}
+
+	int32_t members = t.records [ record_index ].members;
+	int32_t outside = t.current;
+	t.current = members;
+	t.scopes [ members ].parent = declarations_inside ( t, t.records [ record_index ].scope );
+	int32_t made = declarations_record_whole ( t, given, record_index, marks_first );
+	t.current = outside;
+
+	return made;
 
 }
 

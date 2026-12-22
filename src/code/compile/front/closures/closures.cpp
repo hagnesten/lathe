@@ -6,6 +6,7 @@
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/statements/bodies/bodies.h"
@@ -83,7 +84,7 @@ int32_t code::closures_deduce ( translation& t, int32_t pattern, const operand& 
 	bound.resize ( 1 );
 	known.fill ( 1, 0 );
 
-	if ( !templates_deduce_argument ( t, closures_replace_auto ( t, pattern, types_param ( t.types, 0, false ) ), value, bound, known ) || !known [ 0 ] )
+	if ( !deduction_argument ( t, closures_replace_auto ( t, pattern, types_param ( t.types, 0, false ) ), value, bound, known ) || !known [ 0 ] )
 		return 0;
 
 	return closures_replace_auto ( t, pattern, bound [ 0 ].type );
@@ -174,19 +175,13 @@ int32_t code::closures_instance ( translation& t, int32_t generic, const stock::
 	t.generics [ generic ].instances.push ( index );
 
 	stock::list < int32_t > captures = shape.captures;
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.current = shape.context;
 	t.pattern = false;
 	statements_lambda ( t, index, shape.record, captures, 0 );
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 	return index;
 
@@ -247,16 +242,10 @@ void code::closures_pointer ( translation& t, int32_t record_index, int32_t poin
 
 void code::closures_emit_entry ( translation& t, int32_t function_index ) {
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	int32_t previous = t.emit;
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
@@ -288,7 +277,7 @@ void code::closures_emit_entry ( translation& t, int32_t function_index ) {
 	lower_return ( t, returned == ir_type::NONE ? -1 : called );
 	statements_end ( t );
 	t.emit = previous;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 }
 
@@ -308,23 +297,17 @@ code::operand code::closures_call ( translation& t, const operand& closure, stoc
 
 int32_t code::closures_pick ( translation& t, int32_t generic, const stock::list < operand >& arguments, int32_t place ) {
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	declarator named;
 	stock::list < int32_t > types;
 	bool variadic = false;
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.current = t.generics [ generic ].context;
 	t.at = t.generics [ generic ].parameters;
 	t.pattern = false;
 	declarations_parameters ( t, named, types, variadic );
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 	if ( arguments.count ( ) > types.count ( ) ) {
 

@@ -11,6 +11,21 @@ constinit const char* const code::names_keywords [ KEYWORD_COUNT ] = {
 
 };
 
+constinit const code::name_spelling code::names_spellings [ NAMES_SPELLINGS ] = {
+
+	{ "__inline", KEYWORD_INLINE }, { "__inline__", KEYWORD_INLINE }, { "__volatile", KEYWORD_VOLATILE }, { "__volatile__", KEYWORD_VOLATILE },
+	{ "__const", KEYWORD_CONST }, { "__const__", KEYWORD_CONST }, { "__signed", KEYWORD_SIGNED }, { "__signed__", KEYWORD_SIGNED },
+	{ "__alignof", KEYWORD_ALIGNOF }, { "__alignof__", KEYWORD_ALIGNOF }, { "_Alignof", KEYWORD_ALIGNOF }, { "_Alignas", KEYWORD_ALIGNAS },
+	{ "__asm", KEYWORD_ASM }, { "__asm__", KEYWORD_ASM }, { "__thread", KEYWORD_THREAD_LOCAL }, { "_Thread_local", KEYWORD_THREAD_LOCAL },
+	{ "_Static_assert", KEYWORD_STATIC_ASSERT }, { "_Bool", KEYWORD_BOOL }, { "__nullptr", KEYWORD_NULLPTR }, { "__restrict__", KEYWORD_RESTRICT },
+	{ "__attribute", KEYWORD_ATTRIBUTE }, { "__int8", KEYWORD_CHAR }, { "__int16", KEYWORD_SHORT }, { "__int32", KEYWORD_INT },
+	{ "__decltype", KEYWORD_DECLTYPE }, { "_int64", KEYWORD_INT64 }, { "_inline", KEYWORD_INLINE }, { "_forceinline", KEYWORD_FORCEINLINE },
+	{ "_declspec", KEYWORD_DECLSPEC }, { "_cdecl", KEYWORD_CDECL }, { "_stdcall", KEYWORD_STDCALL }, { "__fastcall", KEYWORD_CDECL },
+	{ "__thiscall", KEYWORD_CDECL }, { "__clrcall", KEYWORD_CDECL }, { "__unaligned", KEYWORD_CDECL }, { "_unaligned", KEYWORD_CDECL },
+	{ "__ptr64", KEYWORD_CDECL }, { "__w64", KEYWORD_CDECL }, { "__extension__", KEYWORD_CDECL }, { "_restrict", KEYWORD_RESTRICT }
+
+};
+
 void code::names_start ( name_table& table ) {
 
 	table.slots.clear ( );
@@ -25,6 +40,17 @@ void code::names_start ( name_table& table ) {
 
 	for ( const supplied_function& one : supplied_functions )
 		names_intern ( table, one.name );
+
+	for ( const name_spelling& one : names_spellings )
+		names_intern ( table, one.letters );
+
+}
+
+int32_t code::names_meaning ( int32_t name ) {
+
+	int32_t first = KEYWORD_COUNT + SUPPLIED_COUNT;
+
+	return name >= first && name < first + NAMES_SPELLINGS ? names_spellings [ name - first ].meaning : name;
 
 }
 

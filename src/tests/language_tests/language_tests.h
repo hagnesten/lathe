@@ -36,6 +36,16 @@ namespace tests {
 
 	void crowded_loops_keep_their_values ( check& report );
 
+	void constant_locals_are_values ( check& report );
+
+	void local_declarations_reach_their_namespace ( check& report );
+
+	void switches_take_ranges_and_initializers ( check& report );
+
+	void assignments_evaluate_their_right_side_first ( check& report );
+
+	void spellings_of_other_compilers_mean_the_same ( check& report );
+
 	void language_tests ( suite& into );
 
 }

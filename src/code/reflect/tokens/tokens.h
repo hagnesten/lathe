@@ -115,6 +115,8 @@ namespace code {
 
 	bool number_read ( const char* letters, int32_t size, number_form& form );
 
+	int32_t number_suffix_width ( const char* digits, int32_t size );
+
 	bool number_suffix_valid ( const char* suffix, int32_t size, bool floating );
 
 	bool character_value ( const char* letters, int32_t size, int64_t& value );

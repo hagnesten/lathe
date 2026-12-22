@@ -208,6 +208,9 @@
     <Filter Include="src\code\compile\front\declarations\units">
       <UniqueIdentifier>{ED4E5E07-1717-4ACE-5DEF-611D9DE68516}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\deduction">
+      <UniqueIdentifier>{D8ED0AF3-FFE0-7848-798B-6F85A6243086}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\dynamic">
       <UniqueIdentifier>{858A557D-4A57-BDA3-9765-636EB5A5876D}</UniqueIdentifier>
     </Filter>
@@ -265,6 +268,9 @@
     <Filter Include="src\code\compile\front\initialize">
       <UniqueIdentifier>{1141EE05-004A-0A75-D16D-84ECB1807FA4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\instances">
+      <UniqueIdentifier>{A8AB7130-F9F6-2049-DF3B-89B6B755457A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\literals">
       <UniqueIdentifier>{FA7784B6-EDC8-56F8-B0ED-73F3245D062B}</UniqueIdentifier>
     </Filter>
@@ -279,6 +285,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\ordering">
       <UniqueIdentifier>{A749948D-E924-FC1A-839F-324579012AAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\outside">
+      <UniqueIdentifier>{E4261CAA-04BD-4399-CF9F-E1D9C28E9F7B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\overloads">
       <UniqueIdentifier>{B013F62A-82ED-C201-EAD7-648F3491C4AB}</UniqueIdentifier>
@@ -381,6 +390,9 @@
     </Filter>
     <Filter Include="src\code\compile\middle\optimize">
       <UniqueIdentifier>{8405F63E-5CED-F76D-5646-AB331169C587}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\sequence">
+      <UniqueIdentifier>{2E34D941-87FD-C1D6-ED3D-C1713CEAA1A8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\ssa">
       <UniqueIdentifier>{B0A21DD3-F33A-87E2-E717-8381A9EC0063}</UniqueIdentifier>
@@ -2542,6 +2554,9 @@
     <Filter Include="src\tests\spawn_tests">
       <UniqueIdentifier>{DA570A91-94ED-5933-CA44-43DD6AEFD5F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\specializing_tests">
+      <UniqueIdentifier>{9153FB25-D8FF-7A17-7D88-98C8FCDEABEC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sprites_tests">
       <UniqueIdentifier>{2471F326-A05D-ADE1-14A9-1C912C75986E}</UniqueIdentifier>
     </Filter>
@@ -3288,6 +3303,9 @@
     <ClCompile Include="src\code\compile\front\declarations\units\units.cpp">
       <Filter>src\code\compile\front\declarations\units</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\deduction\deduction.cpp">
+      <Filter>src\code\compile\front\deduction</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp">
       <Filter>src\code\compile\front\dynamic</Filter>
     </ClCompile>
@@ -3339,6 +3357,9 @@
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp">
       <Filter>src\code\compile\front\initialize</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\instances\instances.cpp">
+      <Filter>src\code\compile\front\instances</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\literals\literals.cpp">
       <Filter>src\code\compile\front\literals</Filter>
     </ClCompile>
@@ -3353,6 +3374,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\ordering\ordering.cpp">
       <Filter>src\code\compile\front\ordering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\outside\outside.cpp">
+      <Filter>src\code\compile\front\outside</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp">
       <Filter>src\code\compile\front\overloads</Filter>
@@ -3443,6 +3467,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp">
+      <Filter>src\code\compile\middle\sequence</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp">
       <Filter>src\code\compile\middle\ssa</Filter>
@@ -5238,6 +5265,9 @@
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp">
       <Filter>src\tests\spawn_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp">
+      <Filter>src\tests\specializing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp">
       <Filter>src\tests\sprites_tests</Filter>
     </ClCompile>
@@ -5918,6 +5948,9 @@
     <ClInclude Include="src\code\compile\front\declarations\units\units.h">
       <Filter>src\code\compile\front\declarations\units</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\deduction\deduction.h">
+      <Filter>src\code\compile\front\deduction</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\dynamic\dynamic.h">
       <Filter>src\code\compile\front\dynamic</Filter>
     </ClInclude>
@@ -5972,6 +6005,9 @@
     <ClInclude Include="src\code\compile\front\initialize\initialize.h">
       <Filter>src\code\compile\front\initialize</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\instances\instances.h">
+      <Filter>src\code\compile\front\instances</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\literals\literals.h">
       <Filter>src\code\compile\front\literals</Filter>
     </ClInclude>
@@ -5986,6 +6022,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\ordering\ordering.h">
       <Filter>src\code\compile\front\ordering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\outside\outside.h">
+      <Filter>src\code\compile\front\outside</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\overloads\overloads.h">
       <Filter>src\code\compile\front\overloads</Filter>
@@ -6079,6 +6118,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\sequence\sequence.h">
+      <Filter>src\code\compile\middle\sequence</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\ssa\ssa.h">
       <Filter>src\code\compile\middle\ssa</Filter>
@@ -7987,6 +8029,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h">
       <Filter>src\tests\spawn_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\specializing_tests\specializing_tests.h">
+      <Filter>src\tests\specializing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h">
       <Filter>src\tests\sprites_tests</Filter>

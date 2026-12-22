@@ -12,6 +12,8 @@ namespace code {
 
 	bool declarations_same_but_length ( const translation& t, int32_t before, int32_t now );
 
+	void declarations_learn ( translation& t, int32_t variable_index, bool constant );
+
 	void declarations_mark ( translation& t, int32_t symbol, const specifiers& given, const declarator& named );
 
 	void declarations_global ( translation& t, const specifiers& given, declarator& named );

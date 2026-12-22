@@ -283,7 +283,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( !read_mark ( t, "{" ) )
 		return index;
 
-	if ( t.functions [ index ].flags & FUNCTION_DEFINED ) {
+	if ( ( t.functions [ index ].flags & FUNCTION_DEFINED ) && !( t.replaces_member && !t.functions [ index ].emitted ) ) {
 
 		stock::writer message;
 
@@ -309,7 +309,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( instantiating )
 		made.context = context;
 	else
-		made.context = named.scope >= 0 ? ( record >= 0 ? t.records [ record ].members : named.scope ) : made.context;
+		made.context = named.scope >= 0 ? declarations_inside ( t, named.scope ) : made.context;
 
 	if ( !given.marks.section.empty ( ) )
 		made.section = given.marks.section;

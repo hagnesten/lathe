@@ -91,6 +91,7 @@ SOURCES = \
 	src/code/compile/front/declarations/special/special.cpp \
 	src/code/compile/front/declarations/specifiers/specifiers.cpp \
 	src/code/compile/front/declarations/units/units.cpp \
+	src/code/compile/front/deduction/deduction.cpp \
 	src/code/compile/front/dynamic/dynamic.cpp \
 	src/code/compile/front/expand/expand.cpp \
 	src/code/compile/front/expressions/access/access.cpp \
@@ -108,11 +109,13 @@ SOURCES = \
 	src/code/compile/front/expressions/unary/unary.cpp \
 	src/code/compile/front/expressions/values/values.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
+	src/code/compile/front/instances/instances.cpp \
 	src/code/compile/front/literals/literals.cpp \
 	src/code/compile/front/lower/lower.cpp \
 	src/code/compile/front/mangle/mangle.cpp \
 	src/code/compile/front/names/names.cpp \
 	src/code/compile/front/ordering/ordering.cpp \
+	src/code/compile/front/outside/outside.cpp \
 	src/code/compile/front/overloads/overloads.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
@@ -143,6 +146,7 @@ SOURCES = \
 	src/code/compile/middle/evaluate/evaluate.cpp \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
+	src/code/compile/middle/sequence/sequence.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
 	src/code/compile/middle/wide/wide.cpp \
 	src/code/compile/units/units.cpp \
@@ -767,6 +771,7 @@ SOURCES = \
 	src/tests/sound_tools/sound_tools.cpp \
 	src/tests/space_tests/space_tests.cpp \
 	src/tests/spawn_tests/spawn_tests.cpp \
+	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
@@ -995,6 +1000,7 @@ HEADERS = \
 	src/code/compile/front/declarations/special/special.h \
 	src/code/compile/front/declarations/specifiers/specifiers.h \
 	src/code/compile/front/declarations/units/units.h \
+	src/code/compile/front/deduction/deduction.h \
 	src/code/compile/front/dynamic/dynamic.h \
 	src/code/compile/front/entities/entities.h \
 	src/code/compile/front/expand/expand.h \
@@ -1013,11 +1019,13 @@ HEADERS = \
 	src/code/compile/front/expressions/unary/unary.h \
 	src/code/compile/front/expressions/values/values.h \
 	src/code/compile/front/initialize/initialize.h \
+	src/code/compile/front/instances/instances.h \
 	src/code/compile/front/literals/literals.h \
 	src/code/compile/front/lower/lower.h \
 	src/code/compile/front/mangle/mangle.h \
 	src/code/compile/front/names/names.h \
 	src/code/compile/front/ordering/ordering.h \
+	src/code/compile/front/outside/outside.h \
 	src/code/compile/front/overloads/overloads.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \
@@ -1049,6 +1057,7 @@ HEADERS = \
 	src/code/compile/middle/evaluate/evaluate.h \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/optimize/optimize.h \
+	src/code/compile/middle/sequence/sequence.h \
 	src/code/compile/middle/ssa/ssa.h \
 	src/code/compile/middle/wide/wide.h \
 	src/code/compile/units/units.h \
@@ -1699,6 +1708,7 @@ HEADERS = \
 	src/tests/sound_tools/sound_tools.h \
 	src/tests/space_tests/space_tests.h \
 	src/tests/spawn_tests/spawn_tests.h \
+	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/store_tests/store_tests.h \

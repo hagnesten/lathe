@@ -126,7 +126,7 @@ int32_t code::types_intern ( type_table& table, const type_entry& shape, const i
 	type_entry made = shape;
 
 	made.hash = hash;
-	made.dependent = shape.kind == type_kind::PARAM || shape.kind == type_kind::TEMPLATE_ID || shape.kind == type_kind::DEPENDENT || shape.kind == type_kind::AUTO;
+	made.dependent = ( shape.kind == type_kind::ARRAY && shape.length <= TYPES_LENGTH_DEPENDENT ) || shape.kind == type_kind::PARAM || shape.kind == type_kind::TEMPLATE_ID || shape.kind == type_kind::DEPENDENT || shape.kind == type_kind::AUTO;
 
 	if ( shape.base > 0 && shape.base < table.types.count ( ) && table.types [ shape.base ].dependent )
 		made.dependent = true;

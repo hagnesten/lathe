@@ -4,6 +4,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
 bool code::declarations_specifiers ( translation& t, specifiers& out ) {
@@ -172,6 +173,16 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 			int32_t place = t.at;
 
 			t.at++;
+
+			if ( t.pattern && read_mark ( t, "(" ) && templates_dependent ( t, t.at, read_close_of ( t, t.at ) ) ) {
+
+				read_skip_balanced ( t );
+				out.type = types_dependent ( t.types );
+				named = true;
+
+				continue;
+
+			}
 
 			if ( !read_expect ( t, "(" ) )
 				return false;

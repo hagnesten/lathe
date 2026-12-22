@@ -71,6 +71,54 @@ bool code::declarations_same_but_length ( const translation& t, int32_t before, 
 
 }
 
+void code::declarations_learn ( translation& t, int32_t variable_index, bool constant ) {
+
+	int32_t type = types_unqualified ( t.types, t.variables [ variable_index ].type );
+	bool floating = constant && types_is_floating ( t.types, type );
+	uint8_t held = types_qualifiers ( t.types, t.variables [ variable_index ].type );
+
+	if ( t.pattern || held != TYPES_CONST || !( floating || types_is_integer ( t.types, type ) || types_kind ( t.types, type ) == type_kind::ENUM ) )
+		return;
+
+	int32_t start = t.at;
+	int32_t failures = t.quiet_failures;
+	bool braced = read_take_mark ( t, "=" ) ? read_take_mark ( t, "{" ) : read_take_mark ( t, "{" );
+	bool discard = t.discard;
+	operand value;
+
+	if ( t.at == start )
+		return;
+
+	t.quiet++;
+	t.discard = true;
+
+	if ( floating )
+		value = expressions_assignment ( t );
+	else
+		expressions_constant ( t, value );
+
+	if ( braced )
+		read_expect ( t, "}" );
+
+	if ( value.kind == operand_kind::CONSTANT && value.global < 0 )
+		value = convert_to ( t, value, type, start, false );
+
+	t.quiet--;
+	t.discard = discard;
+	t.at = start;
+
+	if ( t.quiet_failures == failures && value.kind == operand_kind::CONSTANT && value.global < 0 ) {
+
+		t.variables [ variable_index ].known = true;
+		t.variables [ variable_index ].number = value.number;
+		t.variables [ variable_index ].real = value.real;
+
+	}
+
+	t.quiet_failures = failures;
+
+}
+
 void code::declarations_mark ( translation& t, int32_t symbol, const specifiers& given, const declarator& named ) {
 
 	attribute_set marks = given.marks;
@@ -258,30 +306,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	if ( named.scope >= 0 )
 		t.current = declarations_inside ( t, named.scope );
 
-	if ( has_initializer && types_is_integer ( t.types, type ) && types_is_const ( t.types, type ) ) {
-
-		int32_t start = t.at;
-		operand value;
-
-		t.at++;
-		t.quiet++;
-
-		int32_t failures = t.quiet_failures;
-		bool known = expressions_constant ( t, value ) && t.quiet_failures == failures;
-
-		t.quiet--;
-		t.quiet_failures = failures;
-
-		if ( known ) {
-
-			t.variables [ index ].known = true;
-			t.variables [ index ].number = convert_wrap ( t, value.number, type );
-
-		}
-
-		t.at = start;
-
-	}
+	declarations_learn ( t, index, given.is_constexpr );
 
 	if ( scopes_complete ( t, type, named.place ) && initialize_global ( t, symbol, type, named.place ) )
 		declarations_mark ( t, symbol, given, named );

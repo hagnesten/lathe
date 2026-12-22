@@ -1,12 +1,13 @@
 #include "code/compile/front/ordering/ordering.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/types/types.h"
 
 bool code::ordering_pattern ( translation& t, int32_t template_index, function_pattern& out ) {
 
 	int32_t type = 0;
 
-	if ( !templates_function_pattern ( t, template_index, nullptr, nullptr, type, out.pack ) )
+	if ( !deduction_function_pattern ( t, template_index, nullptr, nullptr, type, out.pack ) )
 		return false;
 
 	out.shape = types_at ( t.types, type );
@@ -63,7 +64,7 @@ bool code::ordering_takes ( translation& t, int32_t template_index, const functi
 		pattern = types_unqualified ( t.types, types_referred ( t.types, pattern ) );
 		actual = types_unqualified ( t.types, types_referred ( t.types, actual ) );
 
-		if ( !templates_deduce ( t, pattern, actual, bound, known ) )
+		if ( !deduction_type ( t, pattern, actual, bound, known ) )
 			return false;
 
 	}

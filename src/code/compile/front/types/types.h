@@ -7,6 +7,9 @@
 #define TYPES_VOLATILE 0x02
 #define TYPES_FIRST_SLOTS 4096
 #define TYPES_MOST 8388608
+#define TYPES_LENGTH_OPEN -1
+#define TYPES_LENGTH_DEPENDENT -2
+#define TYPES_LENGTH_PARAM -3
 
 namespace code {
 
@@ -56,7 +59,8 @@ namespace code {
 		VALUE,
 		PACK,
 		VALUE_PARAM,
-		TEMPLATE
+		TEMPLATE,
+		EXPRESSION
 
 	};
 

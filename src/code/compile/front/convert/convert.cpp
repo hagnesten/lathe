@@ -1,4 +1,6 @@
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/instances/instances.h"
+#include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/lower/lower.h"
@@ -176,6 +178,17 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 	if ( from.kind == operand_kind::OVERLOADS && from.symbol >= 0 )
 		return calls_only ( t, from );
 
+	if ( from.kind == operand_kind::CONSTANT && from.named >= 0 ) {
+
+		operand plain = from;
+		plain.type = types_unqualified ( t.types, from.type );
+		plain.lvalue = false;
+		plain.named = -1;
+
+		return plain;
+
+	}
+
 	if ( from.kind != operand_kind::ADDRESS )
 		return from;
 
@@ -250,6 +263,9 @@ code::operand code::convert_address ( translation& t, const operand& from ) {
 
 	if ( from.kind == operand_kind::ADDRESS )
 		return from;
+
+	if ( from.named >= 0 )
+		return expressions_variable_place ( t, from.named, from.place );
 
 	operand made = from;
 	int64_t size = scopes_size ( t, from.type );
@@ -849,6 +865,7 @@ int32_t code::convert_find_conversion ( translation& t, int32_t record_index, in
 	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
 	int32_t best = -1;
 	int32_t best_rank = CONVERT_NONE;
+	instances_finish ( t, t.records [ record_index ].type );
 
 	convert_find_in ( t, record_index, target, allow_explicit, best, best_rank, 0 );
 
@@ -911,6 +928,11 @@ code::operand code::convert_call_conversion ( translation& t, const operand& giv
 }
 
 bool code::convert_base_offset ( translation& t, int32_t from, int32_t to, bool both_ways, int64_t& offset ) {
+
+	instances_finish ( t, from );
+
+	if ( both_ways )
+		instances_finish ( t, to );
 
 	const type_entry source = types_at ( t.types, from );
 	const type_entry target = types_at ( t.types, to );

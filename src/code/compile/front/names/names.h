@@ -6,6 +6,7 @@
 
 #define NAMES_FIRST_SLOTS 1024
 #define NAMES_MOST 16777216
+#define NAMES_SPELLINGS 40
 
 namespace code {
 
@@ -132,9 +133,20 @@ namespace code {
 
 	};
 
+	struct name_spelling {
+
+		const char* letters = "";
+		keyword meaning = KEYWORD_COUNT;
+
+	};
+
 	extern const char* const names_keywords [ KEYWORD_COUNT ];
 
+	extern const name_spelling names_spellings [ NAMES_SPELLINGS ];
+
 	void names_start ( name_table& table );
+
+	int32_t names_meaning ( int32_t name );
 
 	uint32_t names_hash ( const char* letters, int32_t size );
 

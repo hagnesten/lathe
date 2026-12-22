@@ -2,6 +2,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/concepts/concepts.h"
@@ -66,6 +67,8 @@ bool code::qualify_symbol_value ( translation& t, int32_t index, resolved& out )
 }
 
 int32_t code::qualify_scope_of_type ( translation& t, int32_t type ) {
+
+	instances_finish ( t, type );
 
 	const type_entry one = types_at ( t.types, type );
 
@@ -261,7 +264,7 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 			if ( t.templates [ index ].is_variable ) {
 
-				int32_t made = templates_variable ( t, index, arguments.data ( ), arguments.count ( ), place );
+				int32_t made = instances_variable ( t, index, arguments.data ( ), arguments.count ( ), place );
 
 				if ( made < 0 ) {
 
@@ -279,7 +282,7 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 			}
 
-			out.type = t.templates [ index ].is_alias ? templates_alias ( t, index, arguments.data ( ), arguments.count ( ), place ) : templates_instantiate ( t, index, arguments.data ( ), arguments.count ( ), place );
+			out.type = t.templates [ index ].is_alias ? instances_alias ( t, index, arguments.data ( ), arguments.count ( ), place ) : instances_class ( t, index, arguments.data ( ), arguments.count ( ), place );
 			out.kind = symbol_kind::TYPE;
 
 			if ( out.type == 0 ) {

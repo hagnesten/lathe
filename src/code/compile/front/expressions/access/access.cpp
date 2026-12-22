@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/primary/primary.h"
@@ -54,6 +55,7 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 	}
 
 	int32_t record_index = types_at ( t.types, record_type ).entity;
+	instances_finish ( t, record_type );
 
 	if ( !t.records [ record_index ].complete && !t.records [ record_index ].defining ) {
 
@@ -341,6 +343,9 @@ code::operand code::expressions_address_of ( translation& t, const operand& targ
 
 	if ( target.kind == operand_kind::OVERLOADS )
 		return target;
+
+	if ( target.kind == operand_kind::CONSTANT && target.named >= 0 )
+		return expressions_address_of ( t, expressions_variable_place ( t, target.named, place ), place );
 
 	if ( target.kind != operand_kind::ADDRESS || !target.lvalue ) {
 

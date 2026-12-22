@@ -900,6 +900,22 @@ bool code::number_read ( const char* letters, int32_t size, number_form& form ) 
 
 }
 
+int32_t code::number_suffix_width ( const char* digits, int32_t size ) {
+
+	const int32_t widths [ ] = { 8, 16, 32, 64, 128 };
+	int32_t given = 0;
+
+	for ( int32_t i = 0; i < size && i < 4; i++ )
+		given = digit_letter ( digits [ i ] ) ? given * 10 + digits [ i ] - '0' : -1000;
+
+	for ( int32_t width : widths )
+		if ( width == given )
+			return width;
+
+	return 0;
+
+}
+
 bool code::number_suffix_valid ( const char* suffix, int32_t size, bool floating ) {
 
 	if ( size == 0 )
@@ -957,6 +973,10 @@ bool code::number_suffix_valid ( const char* suffix, int32_t size, bool floating
 
 			seen_long = true;
 			at += at + 1 < size && suffix [ at + 1 ] == letter ? 2 : 1;
+
+		} else if ( ( letter == 'i' || letter == 'I' ) && !seen_long ) {
+
+			return number_suffix_width ( suffix + at + 1, size - at - 1 ) > 0;
 
 		} else if ( ( letter == 'z' || letter == 'Z' ) && !seen_long ) {
 

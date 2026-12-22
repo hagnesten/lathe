@@ -62,7 +62,7 @@ code::operand code::statements_condition_value ( translation& t, bool init ) {
 
 	}
 
-	if ( !statements_variable ( t, named, made ) || made < 0 )
+	if ( !statements_variable ( t, named, made, given.is_constexpr ) || made < 0 )
 		return expressions_bad ( );
 
 	return expressions_variable ( t, made, place );
@@ -237,7 +237,7 @@ void code::statements_switch ( translation& t ) {
 		int32_t target = fallback;
 
 		for ( int32_t i = 0; i < done.values.count ( ); i++ )
-			if ( done.values [ i ] == value.number )
+			if ( !statements_less ( t, type, value.number, done.values [ i ] ) && !statements_less ( t, type, done.lasts [ i ], value.number ) )
 				target = done.blocks [ i ];
 
 		lower_jump ( t, target );
@@ -250,7 +250,15 @@ void code::statements_switch ( translation& t ) {
 
 			int32_t next = lower_block ( t );
 
-			lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, value.value, lower_constant ( t, ir, done.values [ i ] ) ), done.blocks [ i ], next );
+			int32_t first = lower_constant ( t, ir, done.values [ i ] );
+			int32_t inside = -1;
+
+			if ( done.values [ i ] == done.lasts [ i ] )
+				inside = lower_add ( t, ir_op::EQ, ir_type::B, value.value, first );
+			else
+				inside = lower_add ( t, ir_op::LE_U, ir_type::B, lower_add ( t, ir_op::SUB, ir, value.value, first ), lower_constant ( t, ir, done.lasts [ i ] - done.values [ i ] ) );
+
+			lower_branch ( t, inside, done.blocks [ i ], next );
 			lower_enter ( t, next );
 
 		}
@@ -265,6 +273,12 @@ void code::statements_switch ( translation& t ) {
 		cleanup_leave_scope ( t, t.current, true, t.at );
 
 	t.current = saved;
+
+}
+
+bool code::statements_less ( const translation& t, int32_t type, int64_t a, int64_t b ) {
+
+	return types_is_signed ( t.types, type ) ? a < b : static_cast < uint64_t > ( a ) < static_cast < uint64_t > ( b );
 
 }
 
@@ -286,6 +300,7 @@ void code::statements_case ( translation& t ) {
 	}
 
 	int64_t number = 0;
+	int64_t last = 0;
 
 	if ( !is_default ) {
 
@@ -301,6 +316,10 @@ void code::statements_case ( translation& t ) {
 		}
 
 		number = convert_arithmetic ( t, value, t.switches.back ( ).type ).number;
+		last = number;
+
+		if ( read_take_mark ( t, "..." ) && expressions_constant ( t, value ) )
+			last = convert_arithmetic ( t, value, t.switches.back ( ).type ).number;
 
 	}
 
@@ -324,10 +343,22 @@ void code::statements_case ( translation& t ) {
 
 	}
 
-	if ( state.values.has ( number ) && block >= 0 )
+	if ( statements_less ( t, state.type, last, number ) )
+		read_problem ( t, place, "this case range ends before it starts" );
+
+	for ( int32_t i = 0; i < state.values.count ( ) && block >= 0; i++ ) {
+
+		if ( statements_less ( t, state.type, last, state.values [ i ] ) || statements_less ( t, state.type, state.lasts [ i ], number ) )
+			continue;
+
 		read_problem ( t, place, "this case value is used twice" );
 
+		break;
+
+	}
+
 	state.values.push ( number );
+	state.lasts.push ( last );
 	state.blocks.push ( block );
 
 }

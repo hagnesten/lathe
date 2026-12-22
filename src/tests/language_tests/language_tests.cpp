@@ -495,6 +495,114 @@ void tests::crowded_loops_keep_their_values ( check& report ) {
 	)", "a loop that indexes four arrays with every register taken", report );
 
 }
+
+void tests::constant_locals_are_values ( check& report ) {
+
+	language_runs ( R"(
+		template < int number > struct holds { static constexpr int value = number; };
+		int read ( const int& given ) { return given; }
+		struct pair { int first; float second; };
+		int filled ( ) { static constexpr int table [ ] = { 3, 1, 4, 1, 5 }; int sum = 0; for ( int one : table ) sum = sum * 10 + one; return sum + static_cast < int > ( sizeof ( table ) ); }
+		int& kept ( ) { static int count = 5; static int& name = count; return name; }
+		const int& lasting ( ) { static const int& made = 40 + 2; return made; }
+		int failed ( ) {
+			constexpr int twelve = 3 * 4;
+			const int next = twelve + 1;
+			int room [ next ];
+			constexpr float half = 0.5f;
+			constexpr pair two { 7, half };
+			constexpr int odd [ 3 ] = { 1, 3, 5 };
+			static_assert ( two.first == 7 && half < 1 && odd [ 2 ] == 5 );
+			if ( sizeof ( room ) != 52 || holds < two.first + twelve >::value != 19 ) return 1;
+			if ( read ( twelve ) != 12 || &twelve != &twelve || *&next != 13 ) return 2;
+			if ( filled ( ) != 31435 ) return 3;
+			kept ( ) = 9;
+			if ( kept ( ) != 9 || &kept ( ) != &kept ( ) ) return 4;
+			return lasting ( ) == 42 && &lasting ( ) == &lasting ( ) ? 0 : 5;
+		}
+	)", "[expr.const] const and constexpr locals in constant expressions, and static locals that are arrays and references", report );
+
+}
+
+void tests::local_declarations_reach_their_namespace ( check& report ) {
+
+	language_runs ( R"(
+		namespace deep { int answer ( ) { int later ( int given ); extern int far; return later ( 2 ) + far; } int later ( int given ) { return given * 20; } int far = 2; }
+		int failed ( ) { int deeper ( ); return deep::answer ( ) == 42 && deeper ( ) == 3 ? 0 : 1; }
+		int deeper ( ) { return 3; }
+	)", "[basic.link] functions and extern variables declared inside a function", report );
+
+}
+
+void tests::switches_take_ranges_and_initializers ( check& report ) {
+
+	language_runs ( R"(
+		int chosen ( int given ) {
+			switch ( int twice = given * 2; twice ) {
+				case -6 ... -2: return 1;
+				case 2: return 2;
+				case 4 ... 6: return 3;
+				default: break;
+			}
+			if ( const int* at = &given; *at > 5 ) [[likely]] return 4;
+			else if ( int more = *at + 1; more == 1 ) return more + 4;
+			return 6;
+		}
+		int letter ( char given ) { switch ( given ) { case '0' ... '9': return given - '0'; case 'a' ... 'f': return given - 'a' + 10; } return -1; }
+		int failed ( ) {
+			if ( chosen ( -3 ) != 1 || chosen ( -1 ) != 1 || chosen ( -4 ) != 6 || chosen ( 1 ) != 2 || chosen ( 2 ) != 3 || chosen ( 3 ) != 3 ) return 1;
+			if ( chosen ( 9 ) != 4 || chosen ( 0 ) != 5 || chosen ( 4 ) != 6 ) return 2;
+			return letter ( '7' ) == 7 && letter ( 'c' ) == 12 && letter ( 'g' ) == -1 && letter ( '/' ) == -1 ? 0 : 3;
+		}
+	)", "[stmt.select] initializers in if and switch, and case ranges", report );
+
+}
+
+void tests::assignments_evaluate_their_right_side_first ( check& report ) {
+
+	language_runs ( R"(
+		int order = 0;
+		int values [ 4 ];
+		int note ( int given ) { order = order * 10 + given; return given; }
+		int* table ( ) { note ( 7 ); return values; }
+		struct list { int* items; int count; int& operator[] ( int at ) { return items [ at ]; } int grow ( ) { for ( int i = 0; i < count; i++ ) items [ i + 4 ] = items [ i ]; items += 4; return 50; } };
+		int failed ( ) {
+			values [ note ( 1 ) ] = note ( 2 );
+			if ( order != 21 || values [ 1 ] != 2 ) return 1;
+			order = 0;
+			values [ note ( 1 ) ? note ( 2 ) : note ( 3 ) ] = note ( 4 ) && note ( 5 );
+			if ( order != 4512 || values [ 2 ] != 1 ) return 2;
+			order = 0;
+			table ( ) [ note ( 3 ) ] += note ( 6 );
+			if ( order != 673 || values [ 3 ] != 6 ) return 3;
+			int at = 0;
+			int plain [ 3 ] = { };
+			plain [ at ] = at = 2;
+			if ( plain [ 2 ] != 2 || plain [ 0 ] != 0 ) return 4;
+			order = 0;
+			values [ note ( 1 ) && values [ 3 ] ] = values [ 0 ] = note ( 8 ) ? 9 : 5;
+			if ( order != 81 || values [ 1 ] != 9 || values [ 0 ] != 9 ) return 5;
+			int room [ 8 ] = { 1, 2, 3, 4 };
+			list moving { room, 4 };
+			moving.items [ 1 ] = moving.grow ( );
+			return room [ 5 ] == 50 && room [ 1 ] == 2 ? 0 : 6;
+		}
+	)", "[expr.ass] the right operand is sequenced before the left, across branches on both sides", report );
+
+}
+
+void tests::spellings_of_other_compilers_mean_the_same ( check& report ) {
+
+	language_runs ( R"(
+		static __inline int doubled ( int given ) { return given * 2; }
+		static __forceinline int tripled ( int given ) { return given * 3; }
+		static_assert ( __alignof__ ( double ) == 8 && _Alignof ( short ) == 2 );
+		static_assert ( sizeof ( 1i8 ) == 1 && sizeof ( 1ui16 ) == 2 && sizeof ( 1i64 ) == 8 && 0xFFui8 == 255 && 0xFFFFFFFFFFFFFFFFui64 == ~0ull );
+		int failed ( ) { int* __restrict none = __nullptr; return none == nullptr && doubled ( 4 ) + tripled ( 5 ) == 23 ? 0 : 1; }
+	)", "keywords and number suffixes that system headers spell their own way", report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "templates_defined_after_their_declaration", templates_defined_after_their_declaration );
@@ -512,5 +620,10 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "small_classes_return_as_msvc_returns_them", small_classes_return_as_msvc_returns_them );
 	into.add ( "imported_functions_are_called_through_their_slot", imported_functions_are_called_through_their_slot );
 	into.add ( "crowded_loops_keep_their_values", crowded_loops_keep_their_values );
+	into.add ( "constant_locals_are_values", constant_locals_are_values );
+	into.add ( "local_declarations_reach_their_namespace", local_declarations_reach_their_namespace );
+	into.add ( "switches_take_ranges_and_initializers", switches_take_ranges_and_initializers );
+	into.add ( "assignments_evaluate_their_right_side_first", assignments_evaluate_their_right_side_first );
+	into.add ( "spellings_of_other_compilers_mean_the_same", spellings_of_other_compilers_mean_the_same );
 
 }

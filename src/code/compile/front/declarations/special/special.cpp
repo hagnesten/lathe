@@ -3,7 +3,9 @@
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/outside/outside.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -42,15 +44,22 @@ int32_t code::declarations_special_owner ( translation& t, bool& destructor, int
 		}
 
 		int32_t found = first ? scopes_find ( t, scope, one.name ) : scopes_find_here ( t, scope, one.name );
-
+		int32_t open = piece_mark ( t.tokens [ at + 1 ], "<" ) ? at + 1 : -1;
 		first = false;
+		at = open >= 0 ? read_angle_close ( t, open ) + 1 : at + 1;
 
-		if ( found < 0 || !piece_mark ( t.tokens [ at + 1 ], "::" ) )
+		if ( found < 0 || !piece_mark ( t.tokens [ at ], "::" ) )
 			return -1;
 
-		at += 2;
+		at++;
+		symbol named = t.symbols [ found ];
 
-		const symbol& named = t.symbols [ found ];
+		if ( open >= 0 ) {
+
+			named.kind = symbol_kind::TYPE;
+			named.type = outside_class ( t, found, open );
+
+		}
 
 		if ( named.kind == symbol_kind::NAMESPACE ) {
 
@@ -64,6 +73,7 @@ int32_t code::declarations_special_owner ( translation& t, bool& destructor, int
 		if ( named.kind != symbol_kind::TYPE || !types_is_record ( t.types, named.type ) )
 			return -1;
 
+		instances_finish ( t, named.type );
 		record_index = types_at ( t.types, types_unqualified ( t.types, named.type ) ).entity;
 		scope = t.records [ record_index ].members;
 

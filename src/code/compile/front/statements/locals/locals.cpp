@@ -1,6 +1,6 @@
 #include "code/compile/front/statements/locals/locals.h"
-#include "code/compile/front/declarations/declarators/declarators.h"
-#include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/declarations/callables/callables.h"
+#include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/unary/unary.h"
@@ -192,13 +192,21 @@ void code::statements_declaration ( translation& t ) {
 
 		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
 
-			read_problem ( t, named.place, "local function declarations are not supported" );
+			statements_elsewhere ( t, given, named );
 
-		} else {
+		} else if ( given.is_extern ) {
+
+			statements_elsewhere ( t, given, named );
+
+		} else if ( !given.is_constexpr || !statics_constexpr ( t, given, named ) ) {
 
 			int32_t made = -1;
 			int32_t mark = cleanup_mark ( t );
-			bool fine = statements_variable ( t, named, made );
+
+			if ( given.is_constexpr )
+				named.type = declarations_constant_type ( t, named.type );
+
+			bool fine = statements_variable ( t, named, made, given.is_constexpr );
 
 			cleanup_flush ( t, mark, named.place );
 
@@ -239,13 +247,41 @@ void code::statements_declaration ( translation& t ) {
 
 }
 
-bool code::statements_variable ( translation& t, const declarator& named, int32_t& made ) {
+void code::statements_elsewhere ( translation& t, const specifiers& given, declarator& named ) {
+
+	int32_t block = t.current;
+	int32_t instantiating = t.instantiating;
+	int32_t function = -1;
+	bool is_function = types_kind ( t.types, named.type ) == type_kind::FUNCTION;
+	t.current = scopes_enclosing_namespace ( t, block );
+	t.instantiating = -1;
+
+	if ( is_function )
+		function = declarations_function ( t, given, named, -1 );
+	else
+		declarations_global ( t, given, named );
+
+	int32_t found = scopes_find_here ( t, t.current, named.name );
+	t.current = block;
+	t.instantiating = instantiating;
+
+	if ( found < 0 )
+		return;
+
+	int32_t declared = scopes_declare ( t, block, named.name, is_function ? symbol_kind::FUNCTION : symbol_kind::VARIABLE );
+	t.symbols [ declared ].entity = is_function ? function : t.symbols [ found ].entity;
+	t.symbols [ declared ].type = named.type;
+
+}
+
+bool code::statements_variable ( translation& t, const declarator& named, int32_t& made, bool constant ) {
 
 	int32_t type = named.type;
 	const type_entry shape = types_at ( t.types, type );
 	int32_t inner = types_referred ( t.types, type );
 	bool deduced = types_kind ( t.types, types_unqualified ( t.types, inner ) ) == type_kind::AUTO;
 
+	int32_t start = t.at;
 	made = -1;
 
 	if ( deduced || types_is_reference ( t.types, type ) ) {
@@ -301,6 +337,10 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 				made_type = types_qualified ( t.types, made_type, TYPES_CONST );
 
 			made = statements_adopt ( t, named.name, made_type, plain, named.place );
+			int32_t end = t.at;
+			t.at = start;
+			declarations_learn ( t, made, constant );
+			t.at = end;
 
 		}
 
@@ -325,6 +365,7 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 	}
 
 	made = statements_local ( t, named.name, type, named.place );
+	declarations_learn ( t, made, constant );
 	initialize_local ( t, t.variables [ made ].address, type, named.place );
 	cleanup_push ( t, t.variables [ made ].address, type );
 

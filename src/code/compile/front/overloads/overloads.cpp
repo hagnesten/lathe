@@ -1,4 +1,5 @@
 #include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -8,6 +9,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/deduction/deduction.h"
 
 code::argument_fit code::overloads_standard_fit ( translation& t, const operand& given, int32_t parameter ) {
 
@@ -142,6 +144,8 @@ code::argument_fit code::overloads_user_fit ( translation& t, const operand& giv
 }
 
 bool code::overloads_takes_list ( translation& t, const operand& given, int32_t record_index ) {
+
+	instances_finish ( t, t.records [ record_index ].type );
 
 	const record holder = t.records [ record_index ];
 	stock::list < operand > values;
@@ -417,7 +421,7 @@ int32_t code::overloads_from_template ( translation& t, int32_t template_index, 
 
 	t.quiet++;
 
-	int32_t made = templates_function ( t, template_index, given ? t.types.arguments.data ( ) + callee.explicit_first : nullptr, given ? callee.explicit_count : 0, arguments, count, place );
+	int32_t made = deduction_function ( t, template_index, given ? t.types.arguments.data ( ) + callee.explicit_first : nullptr, given ? callee.explicit_count : 0, arguments, count, place );
 
 	t.quiet--;
 
@@ -572,8 +576,12 @@ void code::overloads_gather_associated ( translation& t, const operand& callee, 
 
 	stock::list < int32_t > spaces;
 
-	for ( int32_t i = 0; i < count; i++ )
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		instances_finish ( t, types_unqualified ( t.types, arguments [ i ].type ) );
 		overloads_spaces ( t, arguments [ i ].type, spaces, 0 );
+
+	}
 
 	for ( int32_t space : spaces ) {
 
@@ -599,6 +607,8 @@ void code::overloads_gather_operator ( translation& t, uint32_t mark, const oper
 	callee.name = names_intern ( t.names, spelled.get ( ), spelled.size ( ) );
 
 	if ( types_is_record ( t.types, given [ 0 ].type ) ) {
+
+		instances_finish ( t, given [ 0 ].type );
 
 		int32_t members = t.records [ types_at ( t.types, types_unqualified ( t.types, given [ 0 ].type ) ).entity ].members;
 

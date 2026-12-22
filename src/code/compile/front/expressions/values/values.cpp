@@ -110,8 +110,9 @@ code::operand code::expressions_number ( translation& t ) {
 
 	bool is_unsigned = false;
 	int32_t longs = 0;
+	int32_t width = 0;
 
-	for ( int32_t i = 0; i < suffix_size; i++ ) {
+	for ( int32_t i = 0; i < suffix_size && width == 0; i++ ) {
 
 		char letter = suffix [ i ];
 
@@ -121,6 +122,8 @@ code::operand code::expressions_number ( translation& t ) {
 			longs++;
 		else if ( letter == 'z' || letter == 'Z' )
 			longs = 2;
+		else if ( letter == 'i' || letter == 'I' )
+			width = number_suffix_width ( suffix + i + 1, suffix_size - i - 1 );
 
 	}
 
@@ -128,7 +131,11 @@ code::operand code::expressions_number ( translation& t ) {
 	bool decimal = form.base == 10;
 	type_kind kind = type_kind::INT;
 
-	if ( longs >= 2 ) {
+	if ( width > 0 ) {
+
+		kind = expressions_kind_of_width ( width, is_unsigned );
+
+	} else if ( longs >= 2 ) {
 
 		kind = is_unsigned || ( !decimal && value > 0x7FFFFFFFFFFFFFFFull ) || value > 0x7FFFFFFFFFFFFFFFull ? type_kind::ULLONG : type_kind::LLONG;
 
@@ -154,7 +161,21 @@ code::operand code::expressions_number ( translation& t ) {
 
 	}
 
-	return convert_constant ( types_builtin ( kind ), static_cast < int64_t > ( value ) );
+	return convert_constant ( types_builtin ( kind ), convert_wrap ( t, static_cast < int64_t > ( value ), types_builtin ( kind ) ) );
+
+}
+
+code::type_kind code::expressions_kind_of_width ( int32_t width, bool is_unsigned ) {
+
+	switch ( width ) {
+
+		case 8: return is_unsigned ? type_kind::UCHAR : type_kind::CHAR;
+		case 16: return is_unsigned ? type_kind::USHORT : type_kind::SHORT;
+		case 32: return is_unsigned ? type_kind::UINT : type_kind::INT;
+		case 64: return is_unsigned ? type_kind::ULLONG : type_kind::LLONG;
+		default: return is_unsigned ? type_kind::UINT128 : type_kind::INT128;
+
+	}
 
 }
 

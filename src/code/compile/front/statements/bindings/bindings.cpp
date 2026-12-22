@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/bindings/bindings.h"
+#include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/unary/unary.h"
@@ -9,6 +10,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/types/types.h"
 
 int32_t code::statements_std_template ( translation& t, const char* name ) {
@@ -82,8 +84,10 @@ void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >
 
 		if ( templates_normalize ( t, size_template, raw, arguments, place ) ) {
 
-			int32_t size_type = templates_instantiate ( t, size_template, arguments.data ( ), arguments.count ( ), place );
+			int32_t size_type = instances_class ( t, size_template, arguments.data ( ), arguments.count ( ), place );
 			const type_entry size_shape = types_at ( t.types, size_type );
+
+			instances_finish ( t, size_type );
 
 			if ( size_shape.kind == type_kind::RECORD && t.records [ size_shape.entity ].complete ) {
 
@@ -168,7 +172,7 @@ void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >
 		if ( !templates_normalize ( t, element_template, raw, arguments, place ) )
 			return;
 
-		int32_t element_record = templates_instantiate ( t, element_template, arguments.data ( ), arguments.count ( ), place );
+		int32_t element_record = instances_class ( t, element_template, arguments.data ( ), arguments.count ( ), place );
 		const type_entry element_shape = types_at ( t.types, element_record );
 
 		if ( element_shape.kind != type_kind::RECORD ) {
@@ -179,7 +183,7 @@ void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >
 
 		}
 
-		int32_t found = scopes_find_here ( t, t.records [ element_shape.entity ].members, names_intern ( t.names, "type" ) );
+		int32_t found = scopes_find_here ( t, qualify_scope_of_type ( t, element_record ), names_intern ( t.names, "type" ) );
 
 		if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TYPE ) {
 

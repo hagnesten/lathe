@@ -392,21 +392,28 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 code::operand code::expressions_variable ( translation& t, int32_t index, int32_t place ) {
 
+	const variable& one = t.variables [ index ];
+
+	if ( !one.known )
+		return expressions_variable_place ( t, index, place );
+
+	operand made = types_is_floating ( t.types, one.type ) ? convert_real ( one.type, one.real ) : convert_constant ( one.type, one.number );
+	made.lvalue = true;
+	made.named = index;
+	made.place = place;
+
+	return made;
+
+}
+
+code::operand code::expressions_variable_place ( translation& t, int32_t index, int32_t place ) {
+
 	variable one = t.variables [ index ];
 	operand made;
 
 	made.place = place;
 
 	if ( one.storage == storage_kind::GLOBAL ) {
-
-		if ( one.known ) {
-
-			made = convert_constant ( types_unqualified ( t.types, one.type ), one.number );
-			made.place = place;
-
-			return made;
-
-		}
 
 		made.kind = operand_kind::ADDRESS;
 		made.lvalue = true;

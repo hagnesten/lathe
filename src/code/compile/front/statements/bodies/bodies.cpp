@@ -242,16 +242,10 @@ void code::statements_end ( translation& t ) {
 
 void code::statements_function ( translation& t, int32_t function_index ) {
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	int32_t previous = t.emit;
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
@@ -281,7 +275,7 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 	statements_end ( t );
 	t.functions [ function_index ].finished = true;
 	t.emit = previous;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 }
 

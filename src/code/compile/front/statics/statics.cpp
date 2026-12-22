@@ -95,25 +95,88 @@ bool code::statics_constant ( translation& t, int32_t symbol, int32_t type, int3
 
 }
 
-void code::statics_one ( translation& t, const specifiers& given, declarator& named ) {
+int32_t code::statics_type ( translation& t, const specifiers& given, const declarator& named ) {
 
 	int32_t type = named.type;
-	type_kind kind = types_kind ( t.types, type );
 
-	if ( kind == type_kind::AUTO ) {
-
+	if ( types_kind ( t.types, types_unqualified ( t.types, types_referred ( t.types, type ) ) ) == type_kind::AUTO )
 		type = declarations_deduce ( t, type, given.is_constexpr );
-		kind = types_kind ( t.types, type );
+	else if ( given.is_constexpr )
+		type = declarations_constant_type ( t, type );
 
-	} else if ( given.is_constexpr && kind != type_kind::ARRAY ) {
+	if ( types_kind ( t.types, type ) == type_kind::ARRAY && types_at ( t.types, type ).length < 0 ) {
 
-		type = types_qualified ( t.types, type, TYPES_CONST );
+		int64_t length = initialize_unsized_length ( t );
+
+		if ( length > 0 )
+			type = types_array ( t.types, types_at ( t.types, type ).base, length );
 
 	}
 
-	if ( kind == type_kind::VOID || kind == type_kind::AUTO || kind == type_kind::FUNCTION || kind == type_kind::REFERENCE || kind == type_kind::RVALUE ) {
+	return type;
 
-		read_problem ( t, named.place, kind == type_kind::AUTO ? "a static local declared auto needs = and a value to take its type from" : kind == type_kind::VOID ? "a variable cannot be void" : kind == type_kind::FUNCTION ? "local function declarations are not supported" : "a static local reference is not supported yet" );
+}
+
+int32_t code::statics_declare ( translation& t, const declarator& named, int32_t type ) {
+
+	int32_t owner = t.module.functions [ t.emissions [ t.emit ].ir ].symbol;
+	int32_t number = t.emissions [ t.emit ].statics++;
+	stock::writer spelled;
+	stock::writer shown;
+	spelled.add ( t.module.symbols [ owner ].name ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
+	shown.add ( t.module.symbols [ owner ].shown ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
+	int32_t symbol = statics_data ( t, spelled, scopes_size ( t, type ), scopes_align ( t, type ), owner );
+	t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
+
+	int32_t index = t.variables.count ( );
+	variable& made = t.variables.emplace ( );
+	made.name = named.name;
+	made.type = type;
+	made.storage = storage_kind::GLOBAL;
+	made.place = named.place;
+	made.symbol = symbol;
+	int32_t declared = scopes_declare ( t, t.current, named.name, symbol_kind::VARIABLE );
+	t.symbols [ declared ].entity = index;
+	t.symbols [ declared ].type = type;
+
+	return index;
+
+}
+
+bool code::statics_constexpr ( translation& t, const specifiers& given, const declarator& named ) {
+
+	int32_t start = t.at;
+	int32_t type = statics_type ( t, given, named );
+	type_kind kind = types_kind ( t.types, type );
+
+	if ( t.discard || ( kind != type_kind::ARRAY && kind != type_kind::RECORD ) || scopes_size ( t, type ) < 0 || cleanup_needed ( t, type ) )
+		return false;
+
+	int32_t symbol = t.variables [ statics_declare ( t, named, type ) ].symbol;
+
+	if ( statics_constant ( t, symbol, type, named.place ) ) {
+
+		declarations_mark ( t, symbol, given, named );
+
+		return true;
+
+	}
+
+	t.module.symbols [ symbol ].defined = false;
+	t.at = start;
+
+	return false;
+
+}
+
+void code::statics_one ( translation& t, const specifiers& given, declarator& named ) {
+
+	int32_t type = statics_type ( t, given, named );
+	type_kind kind = types_kind ( t.types, type );
+
+	if ( kind == type_kind::VOID || kind == type_kind::AUTO ) {
+
+		read_problem ( t, named.place, kind == type_kind::AUTO ? "a static local declared auto needs = and a value to take its type from" : "a variable cannot be void" );
 
 		return;
 
@@ -122,58 +185,11 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 	if ( !scopes_complete ( t, type, named.place ) )
 		return;
 
-	int32_t owner = t.module.functions [ t.emissions [ t.emit ].ir ].symbol;
-	int32_t number = t.emissions [ t.emit ].statics++;
-	stock::writer spelled;
-	stock::writer shown;
-
-	spelled.add ( t.module.symbols [ owner ].name ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
-	shown.add ( t.module.symbols [ owner ].shown ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
-
-	int32_t symbol = statics_data ( t, spelled, scopes_size ( t, type ), scopes_align ( t, type ), owner );
-
-	t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
-	int32_t index = t.variables.count ( );
-	variable& made = t.variables.emplace ( );
-
-	made.name = named.name;
-	made.type = type;
-	made.storage = storage_kind::GLOBAL;
-	made.place = named.place;
-	made.symbol = symbol;
-
-	int32_t declared = scopes_declare ( t, t.current, named.name, symbol_kind::VARIABLE );
-
-	t.symbols [ declared ].entity = index;
-	t.symbols [ declared ].type = type;
-
+	int32_t index = statics_declare ( t, named, type );
+	int32_t symbol = t.variables [ index ].symbol;
+	declarations_learn ( t, index, given.is_constexpr );
 	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" ) || read_mark ( t, "(" );
-
-	if ( types_is_integer ( t.types, type ) && types_is_const ( t.types, type ) && read_mark ( t, "=" ) ) {
-
-		int32_t start = t.at;
-		int32_t failures = t.quiet_failures;
-		operand value;
-
-		t.at++;
-		t.quiet++;
-
-		bool known = expressions_constant ( t, value ) && t.quiet_failures == failures;
-
-		t.quiet--;
-		t.quiet_failures = failures;
-		t.at = start;
-
-		if ( known ) {
-
-			t.variables [ index ].known = true;
-			t.variables [ index ].number = value.number;
-
-		}
-
-	}
-
-	bool plain = !cleanup_needed ( t, type ) && initialize_constructors ( t, type ) < 0;
+	bool plain = !cleanup_needed ( t, type ) && ( given.is_constexpr || initialize_constructors ( t, type ) < 0 );
 	bool constant = plain && !read_mark ( t, "(" ) && ( has_initializer || !initialize_needs_code ( t, type ) ) && statics_constant ( t, symbol, type, named.place );
 
 	if ( constant )
@@ -190,11 +206,7 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 		}
 
 		read_problem ( t, named.place, "a thread_local set at run time is not supported yet; give it a constant value" );
-
-		if ( read_mark ( t, "=" ) )
-			t.at = read_element_end ( t, t.at, false );
-		else if ( read_mark ( t, "(" ) || read_mark ( t, "{" ) )
-			read_skip_balanced ( t );
+		statics_skip_initializer ( t );
 
 		return;
 
@@ -204,14 +216,59 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 		return;
 
 	stock::writer again;
-
-	again.add ( spelled.get ( ), spelled.size ( ) );
-	statics_data ( t, again, scopes_size ( t, type ), scopes_align ( t, type ), owner );
+	again.add ( t.module.symbols [ symbol ].name );
+	statics_data ( t, again, scopes_size ( t, type ), scopes_align ( t, type ), t.module.functions [ t.emissions [ t.emit ].ir ].symbol );
 	declarations_mark ( t, symbol, given, named );
 	statics_guarded ( t, index, symbol, type, has_initializer, named.place );
 
 }
 
+void code::statics_skip_initializer ( translation& t ) {
+
+	if ( read_mark ( t, "=" ) )
+		t.at = read_element_end ( t, t.at, false );
+	else if ( read_mark ( t, "(" ) || read_mark ( t, "{" ) )
+		read_skip_balanced ( t );
+
+}
+
+void code::statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t place ) {
+
+	int32_t target = -1;
+
+	if ( !read_take_mark ( t, "=" ) ) {
+
+		read_problem ( t, place, "a reference needs a value to refer to" );
+		statics_skip_initializer ( t );
+
+		return;
+
+	}
+
+	operand value = expressions_assignment ( t );
+
+	if ( expressions_is_bad ( value ) )
+		return;
+
+	if ( value.lvalue ) {
+
+		target = initialize_reference ( t, type, value, place );
+
+	} else {
+
+		stock::writer kept;
+		int32_t referred = types_unqualified ( t.types, types_referred ( t.types, type ) );
+		init_place at;
+		kept.add ( t.module.symbols [ symbol ].name ).add ( "@value" );
+		target = lower_symbol ( t, statics_data ( t, kept, scopes_size ( t, referred ), scopes_align ( t, referred ), symbol ) );
+		at.address = target;
+		initialize_from ( t, at, referred, value, place );
+
+	}
+
+	lower_store ( t, lower_symbol ( t, symbol ), target );
+
+}
 void code::statics_guarded ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
 
 	stock::writer named;
@@ -227,10 +284,7 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 
 	if ( !lower_live ( t ) ) {
 
-		if ( read_mark ( t, "=" ) )
-			t.at = read_element_end ( t, t.at, false );
-		else if ( read_mark ( t, "(" ) || read_mark ( t, "{" ) )
-			read_skip_balanced ( t );
+		statics_skip_initializer ( t );
 
 		return;
 
@@ -262,7 +316,11 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 	int32_t mark = cleanup_mark ( t );
 	int32_t address = lower_symbol ( t, symbol );
 
-	if ( has_initializer ) {
+	if ( types_is_reference ( t.types, type ) ) {
+
+		statics_refer ( t, symbol, type, place );
+
+	} else if ( has_initializer ) {
 
 		initialize_local ( t, address, type, place );
 
@@ -448,16 +506,10 @@ void code::statics_at_exit ( translation& t, int32_t variable_index, int32_t pla
 
 void code::statics_emit_destroyer ( translation& t, int32_t function_index ) {
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	int32_t previous = t.emit;
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
@@ -468,6 +520,6 @@ void code::statics_emit_destroyer ( translation& t, int32_t function_index ) {
 	cleanup_destroy ( t, lower_symbol ( t, target.symbol ), target.type, t.functions [ function_index ].place );
 	statements_end ( t );
 	t.emit = previous;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 }

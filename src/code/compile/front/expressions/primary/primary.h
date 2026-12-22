@@ -13,6 +13,8 @@ namespace code {
 
 	operand expressions_variable ( translation& t, int32_t index, int32_t place );
 
+	operand expressions_variable_place ( translation& t, int32_t index, int32_t place );
+
 	bool expressions_current_this ( translation& t, int32_t place, int32_t& value, int32_t& type );
 
 	operand expressions_this ( translation& t, int32_t place );

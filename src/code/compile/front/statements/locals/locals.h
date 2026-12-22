@@ -2,12 +2,15 @@
 
 #include "code/compile/front/unit/unit.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/specifiers/specifiers.h"
 
 namespace code {
 
 	void statements_declaration ( translation& t );
 
-	bool statements_variable ( translation& t, const declarator& named, int32_t& made );
+	void statements_elsewhere ( translation& t, const specifiers& given, declarator& named );
+
+	bool statements_variable ( translation& t, const declarator& named, int32_t& made, bool constant );
 
 	int32_t statements_local ( translation& t, int32_t name, int32_t type, int32_t place );
 

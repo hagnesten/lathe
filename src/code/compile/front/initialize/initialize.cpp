@@ -1,4 +1,5 @@
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/literals/literals.h"
 #include "code/compile/front/reader/reader.h"
@@ -171,6 +172,7 @@ void code::initialize_relocate ( translation& t, int32_t symbol, int64_t offset,
 int32_t code::initialize_constructors ( translation& t, int32_t type ) {
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	instances_finish ( t, type );
 
 	if ( one.kind != type_kind::RECORD || one.entity < 0 || !t.records [ one.entity ].user_constructor )
 		return -1;
@@ -759,18 +761,11 @@ void code::initialize_member ( translation& t, const init_place& at, int32_t rec
 
 	const field one = t.fields [ field_index ];
 	init_place inner = initialize_at ( at, one.offset );
-	stock::list < pack_index > packs;
-	int32_t saved_at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	int32_t this_value = -1;
 	int32_t this_type = 0;
 
-	templates_save ( t, packs, saved_at, current, pattern, angle, split, discard );
-	t.discard = discard;
+	templates_save ( t, before );
 
 	if ( t.emit >= 0 ) {
 
@@ -809,7 +804,7 @@ void code::initialize_member ( translation& t, const init_place& at, int32_t rec
 
 	}
 
-	templates_restore ( t, packs, saved_at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 }
 
@@ -1108,6 +1103,9 @@ int32_t code::initialize_reference ( translation& t, int32_t type, const operand
 
 	if ( !initialize_reference_fits ( t, type, value, place ) )
 		return -1;
+
+	if ( value.named >= 0 && convert_same_unqualified ( t, value.type, referred ) )
+		return convert_address ( t, value ).value;
 
 	if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) ) {
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/middle/sequence/sequence.h"
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
 #include "code/compile/front/expressions/casts/casts.h"
@@ -116,6 +117,12 @@ code::operand code::expressions_assignment ( translation& t ) {
 
 	}
 
+	ir_function* into = lower_function ( t );
+	sequence_mark order;
+
+	if ( into )
+		sequence_begin ( *into, order );
+
 	operand left = expressions_conditional ( t );
 	const piece& one = read_peek ( t );
 
@@ -134,6 +141,9 @@ code::operand code::expressions_assignment ( translation& t ) {
 
 			operand right;
 
+			if ( into )
+				sequence_split ( *lower_function ( t ), order );
+
 			if ( read_mark ( t, "{" ) && piece_mark ( one, "=" ) ) {
 
 				right = expressions_temporary ( t, types_unqualified ( t.types, left.type ), place );
@@ -148,6 +158,9 @@ code::operand code::expressions_assignment ( translation& t ) {
 				right = expressions_assignment ( t );
 
 			}
+
+			if ( into )
+				sequence_swap ( *lower_function ( t ), order );
 
 			operand made = expressions_assign ( t, one.mark, left, right, place );
 

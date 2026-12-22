@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -30,6 +31,8 @@ bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 }
 
 bool code::calls_by_address ( translation& t, int32_t type ) {
+
+	instances_finish ( t, type );
 
 	if ( !types_is_record ( t.types, type ) )
 		return lower_type ( t, type ) == ir_type::I128;
@@ -101,16 +104,9 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 	const function& one = t.functions [ function_index ];
 	int32_t first = one.defaults_first [ index ];
 	int32_t end = one.defaults_end [ index ];
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
-	t.discard = discard;
+	templates_save ( t, before );
 	t.current = one.defaults_context >= 0 ? one.defaults_context : one.context;
 	t.at = first;
 
@@ -119,13 +115,15 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 	if ( t.at != end && !expressions_is_bad ( value ) )
 		read_problem ( t, first, "this default argument does not end where expected" );
 
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 	return value;
 
 }
 
 bool code::calls_memory_result ( translation& t, int32_t result_type, bool member ) {
+
+	instances_finish ( t, result_type );
 
 	if ( !types_is_record ( t.types, result_type ) )
 		return false;
@@ -135,6 +133,8 @@ bool code::calls_memory_result ( translation& t, int32_t result_type, bool membe
 }
 
 code::ir_type code::calls_abi_type ( translation& t, int32_t type ) {
+
+	instances_finish ( t, type );
 
 	if ( types_is_reference ( t.types, type ) || lower_type ( t, type ) == ir_type::I128 )
 		return ir_type::I64;
@@ -160,6 +160,8 @@ code::ir_type code::calls_abi_type ( translation& t, int32_t type ) {
 }
 
 code::ir_type code::calls_result_type ( translation& t, int32_t result_type, bool member ) {
+
+	instances_finish ( t, result_type );
 
 	if ( types_kind ( t.types, result_type ) == type_kind::VOID )
 		return ir_type::NONE;

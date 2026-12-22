@@ -130,13 +130,7 @@ void code::concepts_define ( translation& t, const stock::list < template_parame
 
 bool code::concepts_check ( translation& t, int32_t first, int32_t end, int32_t bindings ) {
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	int32_t failures = t.quiet_failures;
 
 	if ( !read_enter ( t ) ) {
@@ -147,7 +141,7 @@ bool code::concepts_check ( translation& t, int32_t first, int32_t end, int32_t 
 
 	}
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.current = bindings;
 	t.at = first;
 	t.discard = true;
@@ -162,7 +156,7 @@ bool code::concepts_check ( translation& t, int32_t first, int32_t end, int32_t 
 	bool holds = t.quiet_failures == failures && value.kind == operand_kind::CONSTANT && value.number != 0 && t.at == end;
 
 	t.quiet_failures = failures;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 	read_leave ( t );
 
 	return holds;
@@ -206,22 +200,16 @@ bool code::concepts_template_holds ( translation& t, int32_t template_index, con
 
 			if ( parameters [ i ].constraint_first >= 0 ) {
 
-				stock::list < pack_index > packs;
-				int32_t at = 0;
-				int32_t current = 0;
-				bool pattern = false;
-				bool angle = false;
-				int32_t split = -1;
-				bool discard = false;
+				replay_state before;
 				stock::list < template_argument > extra;
 
-				templates_save ( t, packs, at, current, pattern, angle, split, discard );
+				templates_save ( t, before );
 				t.current = templates_bind ( t, template_index, arguments, count );
 				t.at = parameters [ i ].constraint_first;
 
 				bool fine = templates_argument_list ( t, extra );
 
-				templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+				templates_restore ( t, before );
 
 				if ( !fine )
 					return false;

@@ -202,7 +202,7 @@ namespace code {
 		int32_t template_index = -1;
 		int32_t arguments_first = 0;
 		int32_t arguments_count = 0;
-		int32_t bindings = -1;
+		bool pending = false;
 		int32_t call_operator = -1;
 		int32_t generic = -1;
 		int32_t place = 0;
@@ -292,6 +292,7 @@ namespace code {
 		bool is_variable = false;
 		bool is_concept = false;
 		bool is_class = false;
+		bool is_union = false;
 		uint8_t access = ENTITIES_PUBLIC;
 		int32_t bases_first = -1;
 		int32_t marks_first = -1;
@@ -304,6 +305,8 @@ namespace code {
 		int32_t end = -1;
 		int32_t primary = -1;
 		stock::list < int32_t > partials;
+		stock::list < int32_t > outsides;
+		stock::list < int32_t > records;
 		int32_t pattern_first = -1;
 		int32_t pattern_end = -1;
 		stock::list < template_instance > instances;
@@ -312,6 +315,7 @@ namespace code {
 		int32_t definition = -1;
 		uint32_t object_flags = 0;
 		bool has_body = false;
+		bool checks = false;
 
 	};
 

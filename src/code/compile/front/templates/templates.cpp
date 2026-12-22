@@ -1,7 +1,10 @@
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/instances/instances.h"
+#include "code/compile/front/outside/outside.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/declarations/classes/classes.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/globals/globals.h"
@@ -15,33 +18,32 @@
 #include "code/compile/front/calls/calls.h"
 #include "stock/memory/bytes/bytes.h"
 
-void code::templates_save ( translation& t, stock::list < pack_index >& packs, int32_t& at, int32_t& current, bool& pattern, bool& angle, int32_t& split, bool& discard ) {
+void code::templates_save ( translation& t, replay_state& out ) {
 
-	packs = stock::move ( t.packs );
+	out.packs = stock::move ( t.packs );
+	out.at = t.at;
+	out.current = t.current;
+	out.split_at = t.split_at;
+	out.pattern = t.pattern;
+	out.in_angle = t.in_angle;
+	out.discard = t.discard;
 	t.packs.clear ( );
-	at = t.at;
-	current = t.current;
-	pattern = t.pattern;
-	angle = t.in_angle;
-	split = t.split_at;
-	discard = t.discard;
 	t.in_angle = false;
 	t.split_at = -1;
 
 }
 
-void code::templates_restore ( translation& t, stock::list < pack_index >& packs, int32_t at, int32_t current, bool pattern, bool angle, int32_t split, bool discard ) {
+void code::templates_restore ( translation& t, replay_state& from ) {
 
-	t.packs = stock::move ( packs );
-	t.at = at;
-	t.current = current;
-	t.pattern = pattern;
-	t.in_angle = angle;
-	t.split_at = split;
-	t.discard = discard;
+	t.packs = stock::move ( from.packs );
+	t.at = from.at;
+	t.current = from.current;
+	t.split_at = from.split_at;
+	t.pattern = from.pattern;
+	t.in_angle = from.in_angle;
+	t.discard = from.discard;
 
 }
-
 bool code::templates_close ( translation& t ) {
 
 	if ( read_mark ( t, ">>" ) ) {
@@ -370,26 +372,20 @@ int32_t code::templates_value_type ( translation& t, int32_t primary, int32_t in
 	if ( !types_is_dependent ( t.types, one.value_type ) || one.type_first < 0 )
 		return one.value_type;
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	stock::list < template_argument > bound = so_far;
 	specifiers made;
 
 	while ( bound.count ( ) < t.templates [ primary ].parameters.count ( ) )
 		bound.emplace ( );
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.current = templates_bind ( t, primary, bound.data ( ), index );
 	t.at = one.type_first;
 
 	bool fine = declarations_specifiers ( t, made ) && made.type != 0;
 
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 	return fine ? made.type : one.value_type;
 
@@ -425,24 +421,82 @@ bool code::templates_may_name_template ( const translation& t ) {
 
 }
 
-bool code::templates_one_argument ( translation& t, template_argument& out ) {
+bool code::templates_named_value ( const translation& t, template_argument& out ) {
 
-	const piece& first = read_peek ( t );
+	int32_t found = read_peek ( t ).kind == token_kind::NAME ? scopes_find ( t, t.current, read_peek ( t ).name ) : -1;
 
-	if ( t.pattern && first.kind == token_kind::NAME && templates_argument_ends ( t, 1 ) ) {
+	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::VALUE || t.symbols [ found ].first != TEMPLATES_PLACEHOLDER )
+		return false;
 
-		int32_t found = scopes_find ( t, t.current, first.name );
+	out.kind = t.symbols [ found ].value < 0 ? argument_kind::EXPRESSION : argument_kind::VALUE_PARAM;
+	out.value = t.symbols [ found ].value;
+	out.type = t.symbols [ found ].type;
 
-		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::VALUE && t.symbols [ found ].first == TEMPLATES_PLACEHOLDER ) {
+	return true;
 
-			out.kind = argument_kind::VALUE_PARAM;
-			out.value = t.symbols [ found ].value;
-			out.type = t.symbols [ found ].type;
-			t.at++;
+}
 
+bool code::templates_names_member ( const translation& t, int32_t at ) {
+
+	return at > 0 && ( piece_mark ( t.tokens [ at - 1 ], "::" ) || piece_mark ( t.tokens [ at - 1 ], "." ) || piece_mark ( t.tokens [ at - 1 ], "->" ) );
+
+}
+
+bool code::templates_dependent ( const translation& t, int32_t from, int32_t end ) {
+
+	for ( int32_t i = from; i < end; i++ ) {
+
+		if ( t.tokens [ i ].kind != token_kind::NAME || templates_names_member ( t, i ) )
+			continue;
+
+		int32_t found = scopes_find ( t, t.current, t.tokens [ i ].name );
+
+		if ( found < 0 )
+			continue;
+
+		const symbol& one = t.symbols [ found ];
+
+		if ( one.kind == symbol_kind::VALUE ? one.first == TEMPLATES_PLACEHOLDER : one.kind == symbol_kind::TEMPLATE ? one.entity == t.placeholder_template : ( one.kind == symbol_kind::TYPE || one.kind == symbol_kind::VARIABLE ) && types_is_dependent ( t.types, one.type ) )
 			return true;
 
-		}
+	}
+
+	return false;
+
+}
+
+int64_t code::templates_expression_key ( const translation& t, int32_t from, int32_t end ) {
+
+	uint64_t key = 1469598103934665603ull;
+
+	for ( int32_t i = from; i < end; i++ ) {
+
+		const piece& one = t.tokens [ i ];
+		int32_t found = one.kind == token_kind::NAME && !templates_names_member ( t, i ) ? scopes_find ( t, t.current, one.name ) : -1;
+		uint64_t part = ir_name_key ( one.letters, one.size );
+
+		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::VALUE && t.symbols [ found ].first == TEMPLATES_PLACEHOLDER )
+			part = static_cast < uint64_t > ( t.symbols [ found ].value );
+		else if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_is_dependent ( t.types, t.symbols [ found ].type ) )
+			part = static_cast < uint64_t > ( t.symbols [ found ].type );
+
+		key = ( key ^ part ) * 1099511628211ull;
+
+	}
+
+	return static_cast < int64_t > ( key );
+
+}
+
+bool code::templates_one_argument ( translation& t, template_argument& out ) {
+
+	int32_t first = t.at;
+
+	if ( t.pattern && templates_argument_ends ( t, 1 ) && templates_named_value ( t, out ) ) {
+
+		t.at++;
+
+		return true;
 
 	}
 
@@ -476,10 +530,28 @@ bool code::templates_one_argument ( translation& t, template_argument& out ) {
 
 	out.type = declarations_try_type ( t );
 
-	if ( out.type != 0 && templates_argument_ends ( t ) )
+	if ( out.type != 0 && templates_argument_ends ( t ) ) {
+
+		if ( types_kind ( t.types, out.type ) == type_kind::DEPENDENT )
+			out.value = templates_expression_key ( t, first, t.at );
+
 		return true;
 
+	}
+
 	t.at = start;
+	int32_t end = read_element_end ( t, start, true );
+
+	if ( t.pattern && templates_dependent ( t, start, end ) ) {
+
+		out.kind = argument_kind::EXPRESSION;
+		out.type = types_dependent ( t.types );
+		out.value = templates_expression_key ( t, start, end );
+		t.at = end;
+
+		return true;
+
+	}
 
 	operand value;
 	bool angle = t.in_angle;
@@ -622,8 +694,11 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 		if ( used < raw.count ( ) ) {
 
 			template_argument given = raw [ used++ ];
+
+			if ( !one.is_type && given.kind == argument_kind::TYPE && types_kind ( t.types, given.type ) == type_kind::DEPENDENT )
+				given.kind = argument_kind::EXPRESSION;
 			bool type_given = given.kind == argument_kind::TYPE;
-			bool wrong = one.is_template ? given.kind != argument_kind::TEMPLATE : ( given.kind == argument_kind::TEMPLATE || ( type_given != one.is_type && !( given.kind == argument_kind::TYPE && types_kind ( t.types, given.type ) == type_kind::PARAM && types_at ( t.types, given.type ).variadic ) ) );
+			bool wrong = one.is_template ? given.kind != argument_kind::TEMPLATE && given.kind != argument_kind::EXPRESSION : ( given.kind == argument_kind::TEMPLATE || ( type_given != one.is_type && !( given.kind == argument_kind::TYPE && types_kind ( t.types, given.type ) == type_kind::PARAM && types_at ( t.types, given.type ).variadic ) ) );
 
 			if ( wrong ) {
 
@@ -664,16 +739,10 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 		}
 
-		stock::list < pack_index > packs;
-		int32_t at = 0;
-		int32_t current = 0;
-		bool pattern = false;
-		bool angle = false;
-		int32_t split = -1;
-		bool discard = false;
+		replay_state before;
 		stock::list < template_argument > so_far = out;
 
-		templates_save ( t, packs, at, current, pattern, angle, split, discard );
+		templates_save ( t, before );
 
 		while ( so_far.count ( ) < parameters.count ( ) ) {
 
@@ -685,12 +754,12 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 		t.current = templates_bind ( t, primary, so_far.data ( ), i );
 		t.at = one.default_first;
-		t.pattern = pattern;
+		t.pattern = before.pattern;
 
 		template_argument made;
 		bool fine = templates_one_argument ( t, made );
 
-		templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+		templates_restore ( t, before );
 
 		if ( !fine )
 			return false;
@@ -785,8 +854,11 @@ int32_t code::templates_bind ( translation& t, int32_t template_index, const tem
 			t.symbols [ named ].type = given.type;
 			t.symbols [ named ].value = given.value;
 
-			if ( given.kind == argument_kind::VALUE_PARAM )
+			if ( given.kind == argument_kind::VALUE_PARAM || given.kind == argument_kind::EXPRESSION )
 				t.symbols [ named ].first = TEMPLATES_PLACEHOLDER;
+
+			if ( given.kind == argument_kind::EXPRESSION )
+				t.symbols [ named ].value = -1;
 
 		}
 
@@ -854,407 +926,6 @@ int32_t code::templates_bind_placeholders ( translation& t, int32_t template_ind
 
 }
 
-bool code::templates_deduce ( translation& t, int32_t pattern, int32_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
-
-	if ( !read_step ( t ) )
-		return false;
-
-	const type_entry p = types_at ( t.types, pattern );
-
-	if ( !p.dependent )
-		return pattern == actual;
-
-	const type_entry a = types_at ( t.types, actual );
-
-	switch ( p.kind ) {
-
-		case type_kind::PARAM: {
-
-			int32_t index = p.entity;
-			int32_t target = actual;
-
-			if ( index < 0 || index >= bound.count ( ) )
-				return false;
-
-			if ( p.qualifiers != 0 ) {
-
-				if ( ( a.qualifiers & p.qualifiers ) != p.qualifiers && a.kind != type_kind::PARAM )
-					return false;
-
-				target = types_qualified ( t.types, types_unqualified ( t.types, actual ), static_cast < uint8_t > ( a.qualifiers & ~p.qualifiers ) );
-
-			}
-
-			if ( known [ index ] )
-				return bound [ index ].kind == argument_kind::TYPE && bound [ index ].type == target;
-
-			bound [ index ].kind = argument_kind::TYPE;
-			bound [ index ].type = target;
-			known [ index ] = 1;
-
-			return true;
-
-		}
-
-		case type_kind::POINTER:
-		case type_kind::REFERENCE:
-		case type_kind::RVALUE:
-
-			if ( a.kind != p.kind || a.qualifiers != p.qualifiers )
-				return false;
-
-			return templates_deduce ( t, p.base, a.base, bound, known );
-
-		case type_kind::ARRAY:
-
-			if ( a.kind != type_kind::ARRAY || a.length != p.length )
-				return false;
-
-			return templates_deduce ( t, p.base, a.base, bound, known );
-
-		case type_kind::FUNCTION: {
-
-			if ( a.kind != type_kind::FUNCTION || a.count != p.count )
-				return false;
-
-			if ( !templates_deduce ( t, p.base, a.base, bound, known ) )
-				return false;
-
-			for ( int32_t i = 0; i < p.count; i++ )
-				if ( !templates_deduce ( t, t.types.lists [ p.first + i ], t.types.lists [ a.first + i ], bound, known ) )
-					return false;
-
-			return true;
-
-		}
-
-		case type_kind::TEMPLATE_ID: {
-
-			stock::list < template_argument > pattern_arguments;
-
-			pattern_arguments.add ( t.types.arguments.data ( ) + p.first, p.count );
-
-			if ( a.kind == type_kind::TEMPLATE_ID ) {
-
-				if ( a.entity != p.entity || a.qualifiers != p.qualifiers )
-					return false;
-
-				stock::list < template_argument > actual_arguments;
-
-				actual_arguments.add ( t.types.arguments.data ( ) + a.first, a.count );
-
-				return templates_match_arguments ( t, pattern_arguments.data ( ), pattern_arguments.count ( ), actual_arguments.data ( ), actual_arguments.count ( ), bound, known );
-
-			}
-
-			if ( a.kind != type_kind::RECORD || a.qualifiers != p.qualifiers || a.entity < 0 || t.records [ a.entity ].template_index != p.entity )
-				return false;
-
-			stock::list < template_argument > actual_arguments;
-
-			actual_arguments.add ( t.types.arguments.data ( ) + t.records [ a.entity ].arguments_first, t.records [ a.entity ].arguments_count );
-
-			return templates_match_arguments ( t, pattern_arguments.data ( ), pattern_arguments.count ( ), actual_arguments.data ( ), actual_arguments.count ( ), bound, known );
-
-		}
-
-		case type_kind::DEPENDENT:
-
-			return true;
-
-		default:
-
-			return pattern == actual;
-
-	}
-
-}
-
-bool code::templates_match_arguments ( translation& t, const template_argument* pattern, int32_t pattern_count, const template_argument* actual, int32_t actual_count, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
-
-	int32_t expanded = -1;
-
-	if ( pattern_count > 0 ) {
-
-		const template_argument& last = pattern [ pattern_count - 1 ];
-
-		if ( last.kind == argument_kind::TYPE && types_kind ( t.types, last.type ) == type_kind::PARAM && types_at ( t.types, last.type ).variadic )
-			expanded = types_at ( t.types, last.type ).entity;
-
-	}
-
-	int32_t fixed = expanded >= 0 ? pattern_count - 1 : pattern_count;
-
-	if ( expanded < 0 && actual_count != pattern_count )
-		return false;
-
-	if ( expanded >= 0 && actual_count < fixed )
-		return false;
-
-	for ( int32_t i = 0; i < fixed; i++ ) {
-
-		const template_argument& p = pattern [ i ];
-		const template_argument& a = actual [ i ];
-
-		if ( p.kind == argument_kind::TYPE ) {
-
-			if ( a.kind != argument_kind::TYPE || !templates_deduce ( t, p.type, a.type, bound, known ) )
-				return false;
-
-		} else if ( p.kind == argument_kind::VALUE ) {
-
-			if ( a.kind != argument_kind::VALUE || a.value != p.value )
-				return false;
-
-		} else if ( p.kind == argument_kind::VALUE_PARAM ) {
-
-			int32_t index = static_cast < int32_t > ( p.value );
-
-			if ( a.kind != argument_kind::VALUE || index < 0 || index >= bound.count ( ) )
-				return false;
-
-			if ( known [ index ] && bound [ index ].value != a.value )
-				return false;
-
-			bound [ index ] = a;
-			known [ index ] = 1;
-
-		} else if ( p.kind == argument_kind::PACK ) {
-
-			if ( a.kind != argument_kind::PACK )
-				return false;
-
-			stock::list < template_argument > inner_pattern;
-			stock::list < template_argument > inner_actual;
-
-			inner_pattern.add ( t.types.arguments.data ( ) + p.first, p.count );
-			inner_actual.add ( t.types.arguments.data ( ) + a.first, a.count );
-
-			if ( !templates_match_arguments ( t, inner_pattern.data ( ), inner_pattern.count ( ), inner_actual.data ( ), inner_actual.count ( ), bound, known ) )
-				return false;
-
-		}
-
-	}
-
-	if ( expanded < 0 )
-		return true;
-
-	if ( expanded >= bound.count ( ) )
-		return false;
-
-	template_argument pack;
-
-	pack.kind = argument_kind::PACK;
-	pack.first = types_store_arguments ( t.types, actual + fixed, actual_count - fixed );
-	pack.count = actual_count - fixed;
-
-	if ( known [ expanded ] )
-		return types_same_arguments ( t.types, t.types.arguments.data ( ) + bound [ expanded ].first, bound [ expanded ].count, t.types.arguments.data ( ) + pack.first, pack.count );
-
-	bound [ expanded ] = pack;
-	known [ expanded ] = 1;
-
-	return true;
-
-}
-
-bool code::templates_pattern ( translation& t, int32_t partial, stock::list < template_argument >& out ) {
-
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
-	stock::list < template_argument > raw;
-
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
-	t.current = templates_bind_placeholders ( t, partial, nullptr, nullptr );
-	t.at = t.templates [ partial ].pattern_first - 1;
-	t.pattern = true;
-	t.discard = true;
-
-	bool fine = templates_argument_list ( t, raw ) && templates_normalize ( t, t.templates [ partial ].primary, raw, out, t.templates [ partial ].place );
-
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
-
-	return fine;
-
-}
-
-bool code::templates_more_special ( translation& t, int32_t a, int32_t b ) {
-
-	stock::list < template_argument > pattern_a;
-	stock::list < template_argument > pattern_b;
-
-	if ( !templates_pattern ( t, a, pattern_a ) || !templates_pattern ( t, b, pattern_b ) )
-		return false;
-
-	stock::list < template_argument > bound;
-	stock::list < uint8_t > known;
-
-	bound.resize ( t.templates [ b ].parameters.count ( ) );
-	known.fill ( t.templates [ b ].parameters.count ( ), 0 );
-
-	bool b_takes_a = templates_match_arguments ( t, pattern_b.data ( ), pattern_b.count ( ), pattern_a.data ( ), pattern_a.count ( ), bound, known );
-
-	bound.clear ( );
-	bound.resize ( t.templates [ a ].parameters.count ( ) );
-	known.fill ( t.templates [ a ].parameters.count ( ), 0 );
-
-	bool a_takes_b = templates_match_arguments ( t, pattern_a.data ( ), pattern_a.count ( ), pattern_b.data ( ), pattern_b.count ( ), bound, known );
-
-	return b_takes_a && !a_takes_b;
-
-}
-
-int32_t code::templates_choose_partial ( translation& t, int32_t primary, const template_argument* arguments, int32_t count, stock::list < template_argument >& bound ) {
-
-	int32_t best = -1;
-	stock::list < int32_t > partials = t.templates [ primary ].partials;
-
-	for ( int32_t partial : partials ) {
-
-		stock::list < template_argument > pattern;
-		stock::list < template_argument > found;
-		stock::list < uint8_t > known;
-		int32_t wanted = t.templates [ partial ].parameters.count ( );
-
-		if ( !templates_pattern ( t, partial, pattern ) )
-			continue;
-
-		found.resize ( wanted );
-		known.fill ( wanted, 0 );
-
-		if ( !templates_match_arguments ( t, pattern.data ( ), pattern.count ( ), arguments, count, found, known ) )
-			continue;
-
-		bool complete = true;
-
-		for ( uint8_t one : known )
-			complete = complete && one != 0;
-
-		if ( !complete )
-			continue;
-
-		if ( best >= 0 && !templates_more_special ( t, partial, best ) )
-			continue;
-
-		best = partial;
-		bound = stock::move ( found );
-
-	}
-
-	return best;
-
-}
-
-int32_t code::templates_instantiate ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		const template_argument& one = arguments [ i ];
-		bool dependent = one.kind == argument_kind::VALUE_PARAM || ( one.kind == argument_kind::TYPE && types_is_dependent ( t.types, one.type ) );
-
-		for ( int32_t k = 0; one.kind == argument_kind::PACK && k < one.count; k++ ) {
-
-			const template_argument& inner = t.types.arguments [ one.first + k ];
-
-			dependent = dependent || inner.kind == argument_kind::VALUE_PARAM || ( inner.kind == argument_kind::TYPE && types_is_dependent ( t.types, inner.type ) );
-
-		}
-
-		if ( dependent )
-			return types_template_id ( t.types, template_index, arguments, count );
-
-	}
-
-	int32_t key = types_template_id ( t.types, template_index, arguments, count );
-	int32_t found = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
-
-	if ( found >= 0 )
-		return t.records [ found ].type;
-
-	if ( t.records.count ( ) > UNIT_MOST_INSTANCES ) {
-
-		read_problem ( t, place, "too many template instances; a template may never end" );
-		t.stopped = true;
-
-		return 0;
-
-	}
-
-	int32_t index = t.records.count ( );
-	record& made = t.records.emplace ( );
-
-	made.name = t.templates [ template_index ].name;
-	made.scope = t.templates [ template_index ].scope;
-	made.is_class = t.templates [ template_index ].is_class;
-	made.template_index = template_index;
-	made.arguments_first = types_store_arguments ( t.types, arguments, count );
-	made.arguments_count = count;
-	made.place = place;
-	made.type = types_record ( t.types, index );
-	stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), index );
-
-	stock::list < template_argument > bound;
-	int32_t chosen = templates_choose_partial ( t, template_index, arguments, count, bound );
-	int32_t bindings = chosen >= 0 ? templates_bind ( t, chosen, bound.data ( ), bound.count ( ) ) : templates_bind ( t, template_index, arguments, count );
-	int32_t source = chosen >= 0 ? chosen : template_index;
-	int32_t members = scopes_add ( t, scope_kind::RECORD, bindings, t.records [ index ].name, index );
-	int32_t injected = scopes_declare ( t, members, t.records [ index ].name, symbol_kind::TYPE );
-
-	t.symbols [ injected ].type = t.records [ index ].type;
-	t.records [ index ].members = members;
-	t.records [ index ].bindings = bindings;
-	t.records [ index ].marks_first = t.templates [ source ].marks_first;
-
-	if ( !t.templates [ source ].has_body )
-		return t.records [ index ].type;
-
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
-
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
-	t.pattern = false;
-	t.discard = false;
-	t.current = members;
-
-	int32_t emit = t.emit;
-	int32_t instantiating = t.instantiating;
-
-	t.instantiating = -1;
-
-	t.emit = -1;
-
-	if ( t.templates [ source ].bases_first >= 0 ) {
-
-		t.at = t.templates [ source ].bases_first;
-		declarations_bases ( t, index );
-
-	}
-
-	t.emit = emit;
-	t.at = t.templates [ source ].first;
-
-	if ( read_enter ( t ) )
-		declarations_record_body ( t, index );
-
-	read_leave ( t );
-	t.instantiating = instantiating;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
-
-	return t.records [ index ].type;
-
-}
-
 int32_t code::templates_skip_bases ( translation& t ) {
 
 	if ( !read_mark ( t, ":" ) )
@@ -1311,549 +982,6 @@ int32_t code::templates_statement_end ( const translation& t, int32_t from ) {
 	}
 
 	return t.token_count - 1;
-
-}
-
-int32_t code::templates_alias ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
-
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
-
-	if ( t.templates [ template_index ].first < 0 )
-		return types_dependent ( t.types );
-
-	if ( !read_enter ( t ) ) {
-
-		read_leave ( t );
-
-		return 0;
-
-	}
-
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
-	t.current = templates_bind ( t, template_index, arguments, count );
-	t.at = t.templates [ template_index ].first;
-	t.in_angle = false;
-
-	int32_t type = declarations_type_id ( t );
-
-	if ( type != 0 && t.at != t.templates [ template_index ].end ) {
-
-		read_problem ( t, t.at, "expected ; after the type of an alias template" );
-		type = 0;
-
-	}
-
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
-	read_leave ( t );
-
-	if ( type == 0 )
-		read_note ( t, place, "while using this alias template" );
-
-	return type;
-
-}
-
-int32_t code::templates_variable ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
-
-	int32_t key = types_template_id ( t.types, template_index, arguments, count );
-	int32_t found = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
-
-	if ( found >= 0 )
-		return found;
-
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
-	specifiers given;
-	declarator named;
-	int32_t emit = t.emit;
-
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
-
-	int32_t bindings = templates_bind ( t, template_index, arguments, count );
-
-	t.current = bindings;
-	t.at = t.templates [ template_index ].first;
-	t.pattern = false;
-	t.discard = false;
-	t.emit = -1;
-
-	int32_t made = -1;
-
-	if ( declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false ) ) {
-
-		int32_t type = named.type;
-
-		if ( types_kind ( t.types, type ) == type_kind::AUTO )
-			type = declarations_deduce ( t, type, given.is_constexpr );
-		else if ( given.is_constexpr && types_kind ( t.types, type ) != type_kind::ARRAY )
-			type = types_qualified ( t.types, type, TYPES_CONST );
-
-		stock::writer spelled;
-		int32_t scope = t.templates [ template_index ].scope;
-
-		if ( scope > 0 ) {
-
-			scopes_write_name ( t, scope, spelled );
-			spelled.add ( "::" );
-
-		}
-
-		spelled.add ( names_letters ( t.names, named.name ) ).letter ( '<' );
-		scopes_write_arguments ( t, arguments, count, spelled );
-		spelled.letter ( '>' );
-
-		bool internal = scopes_internal ( t, scope );
-		stock::writer linked;
-
-		if ( internal )
-			linked.add ( spelled.get ( ), spelled.size ( ) );
-		else
-			mangle_variable_template ( t, template_index, arguments, count, type, linked );
-
-		int32_t symbol = ir_symbol_find ( t.module, linked.get ( ), linked.size ( ) );
-
-		if ( symbol < 0 ) {
-
-			symbol = ir_symbol_add ( t.module, linked.get ( ), linked.size ( ), ir_symbol_kind::DATA );
-			t.module.symbols [ symbol ].shown = stock::text ( spelled.get ( ), spelled.size ( ) );
-
-		}
-
-		t.module.symbols [ symbol ].local = internal;
-		t.module.symbols [ symbol ].shared = !internal;
-		t.module.symbols [ symbol ].file = t.tokens [ named.place ].file;
-		t.module.symbols [ symbol ].line = t.tokens [ named.place ].line;
-
-		int32_t index = t.variables.count ( );
-		variable& one = t.variables.emplace ( );
-
-		one.name = named.name;
-		one.type = type;
-		one.storage = storage_kind::GLOBAL;
-		one.place = named.place;
-		one.symbol = symbol;
-		made = scopes_declare ( t, bindings, named.name, symbol_kind::VARIABLE );
-		t.symbols [ made ].entity = index;
-		t.symbols [ made ].type = type;
-		stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), made );
-
-		if ( types_is_integer ( t.types, type ) && types_is_const ( t.types, type ) && read_mark ( t, "=" ) ) {
-
-			int32_t start = t.at;
-			int32_t failures = t.quiet_failures;
-			operand value;
-
-			t.at++;
-			t.quiet++;
-
-			bool known = expressions_constant ( t, value ) && t.quiet_failures == failures;
-
-			t.quiet--;
-			t.quiet_failures = failures;
-			t.at = start;
-
-			if ( known ) {
-
-				t.variables [ index ].known = true;
-				t.variables [ index ].number = convert_wrap ( t, value.number, type );
-
-			}
-
-		}
-
-		if ( scopes_complete ( t, type, named.place ) )
-			initialize_global ( t, symbol, type, named.place );
-
-	}
-
-	t.emit = emit;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
-
-	return made;
-
-}
-
-int32_t code::templates_pack_of ( translation& t, int32_t type ) {
-
-	for ( int32_t step = 0; step < 64 && type > 0; step++ ) {
-
-		const type_entry one = types_at ( t.types, type );
-
-		if ( one.kind == type_kind::PARAM )
-			return one.variadic ? one.entity : -1;
-
-		if ( one.kind != type_kind::POINTER && one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE && one.kind != type_kind::ARRAY )
-			return -1;
-
-		type = types_unqualified ( t.types, one.base );
-
-	}
-
-	return -1;
-
-}
-
-bool code::templates_deduce_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
-
-	if ( !types_is_dependent ( t.types, pattern ) || argument.kind == operand_kind::BRACED )
-		return true;
-
-	if ( argument.kind == operand_kind::OVERLOADS ) {
-
-		operand only = argument.symbol >= 0 ? calls_only ( t, argument ) : argument;
-
-		return only.kind == operand_kind::OVERLOADS || templates_deduce_argument ( t, pattern, only, bound, known );
-
-	}
-
-	int32_t actual = argument.type;
-
-	if ( types_is_reference ( t.types, pattern ) ) {
-
-		int32_t inner = types_at ( t.types, pattern ).base;
-
-		if ( types_kind ( t.types, pattern ) == type_kind::RVALUE && types_kind ( t.types, inner ) == type_kind::PARAM && types_at ( t.types, inner ).qualifiers == 0 && argument.lvalue )
-			actual = types_reference ( t.types, actual );
-
-		uint8_t stripped = types_at ( t.types, inner ).qualifiers;
-
-		if ( stripped != 0 && !types_is_reference ( t.types, actual ) )
-			actual = types_qualified ( t.types, types_unqualified ( t.types, actual ), static_cast < uint8_t > ( types_at ( t.types, actual ).qualifiers & ~stripped ) );
-
-		pattern = types_unqualified ( t.types, inner );
-
-	} else {
-
-		const type_entry given = types_at ( t.types, actual );
-
-		if ( given.kind == type_kind::ARRAY )
-			actual = types_pointer ( t.types, given.base );
-		else if ( given.kind == type_kind::FUNCTION )
-			actual = types_pointer ( t.types, actual );
-		else
-			actual = types_unqualified ( t.types, actual );
-
-		pattern = types_unqualified ( t.types, pattern );
-
-	}
-
-	return templates_deduce ( t, pattern, actual, bound, known );
-
-}
-
-bool code::templates_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type, int32_t& pack_position ) {
-
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
-	specifiers given;
-	declarator named;
-
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
-	t.current = templates_bind_placeholders ( t, template_index, known, is_known );
-	t.at = t.templates [ template_index ].first;
-	t.pattern = true;
-	t.discard = true;
-
-	bool fine = declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false );
-
-	type = named.type;
-	pack_position = named.pack_first;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
-
-	return fine && types_kind ( t.types, type ) == type_kind::FUNCTION;
-
-}
-
-int32_t code::templates_function ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, int32_t place ) {
-
-	stock::list < template_parameter > parameters = t.templates [ template_index ].parameters;
-	stock::list < template_argument > bound;
-	stock::list < uint8_t > known;
-	int32_t wanted = parameters.count ( );
-
-	bound.resize ( wanted );
-	known.fill ( wanted, 0 );
-
-	int32_t used = 0;
-
-	for ( int32_t i = 0; i < wanted && used < explicit_count; i++ ) {
-
-		if ( parameters [ i ].pack ) {
-
-			bound [ i ].kind = argument_kind::PACK;
-			bound [ i ].first = types_store_arguments ( t.types, explicit_arguments + used, explicit_count - used );
-			bound [ i ].count = explicit_count - used;
-			known [ i ] = 1;
-			used = explicit_count;
-
-			break;
-
-		}
-
-		template_argument given = explicit_arguments [ used++ ];
-
-		if ( ( given.kind == argument_kind::TYPE ) != parameters [ i ].is_type )
-			return -1;
-
-		if ( given.kind == argument_kind::VALUE ) {
-
-			given.value = convert_wrap ( t, given.value, parameters [ i ].value_type );
-			given.type = parameters [ i ].value_type;
-
-		}
-
-		bound [ i ] = given;
-		known [ i ] = 1;
-
-	}
-
-	if ( used < explicit_count )
-		return -1;
-
-	bool complete = true;
-
-	for ( uint8_t one : known )
-		complete = complete && one != 0;
-
-	if ( !complete && arguments ) {
-
-		int32_t type = 0;
-		int32_t pack_position = -1;
-
-		if ( !templates_function_pattern ( t, template_index, bound.data ( ), known.data ( ), type, pack_position ) )
-			return -1;
-
-		const type_entry function_type = types_at ( t.types, type );
-
-		for ( int32_t i = 0; i < function_type.count && i < count; i++ ) {
-
-			if ( i == pack_position )
-				break;
-
-			if ( !templates_deduce_argument ( t, t.types.lists [ function_type.first + i ], arguments [ i ], bound, known ) )
-				return -1;
-
-		}
-
-		if ( pack_position >= 0 && pack_position < function_type.count ) {
-
-			int32_t pattern = t.types.lists [ function_type.first + pack_position ];
-			int32_t pack = templates_pack_of ( t, pattern );
-
-			if ( pack >= 0 && pack < wanted && !known [ pack ] ) {
-
-				stock::list < template_argument > elements;
-
-				for ( int32_t j = pack_position; j < count; j++ ) {
-
-					stock::list < template_argument > local = bound;
-					stock::list < uint8_t > local_known = known;
-
-					if ( !templates_deduce_argument ( t, pattern, arguments [ j ], local, local_known ) || !local_known [ pack ] )
-						return -1;
-
-					for ( int32_t i = 0; i < wanted; i++ ) {
-
-						if ( i == pack || known [ i ] || !local_known [ i ] )
-							continue;
-
-						bound [ i ] = local [ i ];
-						known [ i ] = 1;
-
-					}
-
-					elements.push ( local [ pack ] );
-
-				}
-
-				bound [ pack ].kind = argument_kind::PACK;
-				bound [ pack ].first = types_store_arguments ( t.types, elements.data ( ), elements.count ( ) );
-				bound [ pack ].count = elements.count ( );
-				known [ pack ] = 1;
-
-			}
-
-		}
-
-	}
-
-	for ( int32_t i = 0; i < wanted; i++ ) {
-
-		if ( known [ i ] )
-			continue;
-
-		if ( parameters [ i ].pack ) {
-
-			bound [ i ].kind = argument_kind::PACK;
-			bound [ i ].first = 0;
-			bound [ i ].count = 0;
-			known [ i ] = 1;
-
-			continue;
-
-		}
-
-		if ( parameters [ i ].default_first < 0 )
-			return -1;
-
-		stock::list < pack_index > packs;
-		int32_t at = 0;
-		int32_t current = 0;
-		bool pattern = false;
-		bool angle = false;
-		int32_t split = -1;
-		bool discard = false;
-		template_argument made;
-
-		templates_save ( t, packs, at, current, pattern, angle, split, discard );
-		t.current = templates_bind ( t, template_index, bound.data ( ), i );
-		t.at = parameters [ i ].default_first;
-
-		bool fine = templates_one_argument ( t, made );
-
-		templates_restore ( t, packs, at, current, pattern, angle, split, discard );
-
-		if ( !fine )
-			return -1;
-
-		bound [ i ] = made;
-		known [ i ] = 1;
-
-	}
-
-	if ( !concepts_template_holds ( t, template_index, bound.data ( ), bound.count ( ), place ) )
-		return -1;
-
-	return templates_function_instance ( t, template_index, bound.data ( ), bound.count ( ), place );
-
-}
-
-int32_t code::templates_function_instance ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
-
-	int32_t key = types_template_id ( t.types, template_index, arguments, count );
-	int32_t found = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
-
-	if ( found >= 0 )
-		return found;
-
-	if ( t.functions.count ( ) > UNIT_MOST_INSTANCES ) {
-
-		read_problem ( t, place, "too many function template instances" );
-		t.stopped = true;
-
-		return -1;
-
-	}
-
-	int32_t definition = t.templates [ template_index ].definition;
-	int32_t made = templates_replay ( t, template_index, template_index, arguments, count, -1 );
-
-	if ( made < 0 )
-		return -1;
-
-	stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), made );
-
-	if ( definition >= 0 )
-		templates_replay ( t, definition, template_index, arguments, count, made );
-	else if ( !t.templates [ template_index ].has_body ) {
-
-		template_instance& waiting = t.templates [ template_index ].instances.emplace ( );
-
-		waiting.key = key;
-		waiting.entity = made;
-
-	}
-
-	return made;
-
-}
-
-int32_t code::templates_replay ( translation& t, int32_t from, int32_t template_index, const template_argument* arguments, int32_t count, int32_t known ) {
-
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
-	int32_t saved_instantiating = t.instantiating;
-	int32_t saved_instantiated = t.instantiated;
-	int32_t saved_first = t.instantiating_first;
-	int32_t saved_count = t.instantiating_count;
-	int32_t emit = t.emit;
-
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
-	t.current = templates_bind ( t, from, arguments, count );
-	t.at = t.templates [ from ].first;
-	t.pattern = false;
-	t.discard = false;
-	t.instantiating = template_index;
-	t.instantiating_first = types_store_arguments ( t.types, arguments, count );
-	t.instantiating_count = count;
-	t.instantiated = known;
-	t.emit = -1;
-
-	if ( read_enter ( t ) )
-		declarations_one ( t, t.templates [ template_index ].record >= 0 );
-
-	read_leave ( t );
-
-	int32_t made = t.instantiated;
-
-	t.emit = emit;
-	t.instantiating = saved_instantiating;
-	t.instantiated = saved_instantiated;
-	t.instantiating_first = saved_first;
-	t.instantiating_count = saved_count;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
-
-	return made;
-
-}
-
-bool code::templates_vague ( const translation& t, int32_t type ) {
-
-	const type_entry& one = types_at ( t.types, type );
-
-	if ( !one.dependent )
-		return false;
-
-	if ( one.kind == type_kind::DEPENDENT )
-		return true;
-
-	if ( one.kind == type_kind::TEMPLATE_ID ) {
-
-		for ( int32_t i = 0; i < one.count; i++ )
-			if ( t.types.arguments [ one.first + i ].kind == argument_kind::TYPE && templates_vague ( t, t.types.arguments [ one.first + i ].type ) )
-				return true;
-
-		return false;
-
-	}
-
-	if ( one.kind == type_kind::FUNCTION )
-		for ( int32_t i = 0; i < one.count; i++ )
-			if ( templates_vague ( t, t.types.lists [ one.first + i ] ) )
-				return true;
-
-	return one.base > 0 && templates_vague ( t, one.base );
 
 }
 
@@ -1932,19 +1060,19 @@ bool code::templates_merge ( translation& t, int32_t index, int32_t target ) {
 		int32_t old_pack = -1;
 		int32_t new_pack = -1;
 
-		if ( !templates_function_pattern ( t, before, nullptr, nullptr, old_type, old_pack ) || !templates_function_pattern ( t, index, nullptr, nullptr, new_type, new_pack ) || old_type != new_type || old_pack != new_pack )
+		if ( !deduction_function_pattern ( t, before, nullptr, nullptr, old_type, old_pack ) || !deduction_function_pattern ( t, index, nullptr, nullptr, new_type, new_pack ) || old_type != new_type || old_pack != new_pack )
 			continue;
 
 		if ( !body ) {
 
-			if ( templates_vague ( t, new_type ) )
+			if ( deduction_vague ( t, new_type ) )
 				continue;
 
 			return true;
 
 		}
 
-		t.templates [ index ].scope = t.templates [ before ].scope;
+		t.templates [ index ].scope = declarations_inside ( t, t.templates [ before ].scope );
 		t.templates [ before ].definition = index;
 		t.templates [ before ].has_body = true;
 
@@ -1958,7 +1086,7 @@ bool code::templates_merge ( translation& t, int32_t index, int32_t target ) {
 			const type_entry key = types_at ( t.types, one.key );
 
 			arguments.add ( t.types.arguments.data ( ) + key.first, key.count );
-			templates_replay ( t, index, before, arguments.data ( ), arguments.count ( ), one.entity );
+			instances_replay ( t, index, before, arguments.data ( ), arguments.count ( ), one.entity );
 
 			if ( t.functions [ one.entity ].symbol >= 0 )
 				calls_request ( t, one.entity );
@@ -1981,11 +1109,23 @@ int32_t code::templates_specialize_record ( translation& t, int32_t template_ind
 
 	int32_t key = types_template_id ( t.types, template_index, arguments.data ( ), arguments.count ( ) );
 
-	if ( stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) ) >= 0 ) {
+	int32_t used = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
+
+	if ( used >= 0 && ( t.records [ used ].complete || t.records [ used ].defining ) ) {
 
 		read_problem ( t, place, "this specialization comes after the same arguments were already used" );
 
 		return -1;
+
+	}
+
+	if ( used >= 0 ) {
+
+		t.records [ used ].pending = false;
+		t.records [ used ].place = place;
+		t.scopes [ t.records [ used ].members ].parent = t.current;
+
+		return used;
 
 	}
 
@@ -2036,6 +1176,7 @@ void code::templates_declaration ( translation& t ) {
 		if ( read_is ( t, KEYWORD_STRUCT ) || read_is ( t, KEYWORD_CLASS ) || read_is ( t, KEYWORD_UNION ) ) {
 
 			bool is_class = read_is ( t, KEYWORD_CLASS );
+			bool is_union = read_is ( t, KEYWORD_UNION );
 
 			t.at++;
 
@@ -2068,36 +1209,40 @@ void code::templates_declaration ( translation& t ) {
 
 			int32_t made = templates_specialize_record ( t, t.symbols [ found ].entity, raw, name_place );
 
-			if ( made >= 0 )
-				t.records [ made ].is_class = is_class;
+			if ( made < 0 ) {
 
-			if ( made < 0 || read_take_mark ( t, ";" ) ) {
-
-				if ( made < 0 )
-					read_skip_statement ( t );
-
-				return;
-
-			}
-
-			if ( !read_mark ( t, "{" ) ) {
-
-				read_expect ( t, "{" );
 				read_skip_statement ( t );
 
 				return;
 
 			}
 
-			t.records [ made ].marks_first = marks_first;
-			declarations_record_body ( t, made );
+			t.records [ made ].is_class = is_class;
+			t.records [ made ].is_union = is_union;
+
+			if ( read_take_mark ( t, ";" ) )
+				return;
+
+			specifiers given;
+
+			if ( declarations_record_whole ( t, given, made, marks_first ) == 0 )
+				read_skip_statement ( t );
+
 			read_expect ( t, ";" );
 
 			return;
 
 		}
 
+		stock::list < template_parameter > none;
+		bool replaces = t.replaces_member;
+
+		if ( outside_specialization ( t, none ) )
+			return;
+
+		t.replaces_member = true;
 		declarations_one ( t, scopes_record_of ( t, t.current ) >= 0 );
+		t.replaces_member = replaces;
 
 		return;
 
@@ -2121,6 +1266,9 @@ void code::templates_declaration ( translation& t ) {
 
 	}
 
+	if ( outside_member ( t, parameters ) || ( !read_is ( t, KEYWORD_USING ) && !read_is ( t, KEYWORD_REQUIRES ) && outside_specialization ( t, parameters ) ) )
+		return;
+
 	int32_t requires_first = -1;
 	int32_t requires_end = -1;
 
@@ -2135,6 +1283,7 @@ void code::templates_declaration ( translation& t ) {
 	if ( read_is ( t, KEYWORD_STRUCT ) || read_is ( t, KEYWORD_CLASS ) || read_is ( t, KEYWORD_UNION ) ) {
 
 		bool is_class = read_is ( t, KEYWORD_CLASS );
+		bool is_union = read_is ( t, KEYWORD_UNION );
 
 		t.at++;
 
@@ -2181,10 +1330,12 @@ void code::templates_declaration ( translation& t ) {
 			made.name = name;
 			made.scope = t.current;
 			made.is_class = is_class;
+			made.is_union = is_union;
 			made.parameters = parameters;
 			made.primary = primary;
 			made.pattern_first = t.at + 1;
 			made.pattern_end = close;
+			made.checks = outside_checks ( t, t.at + 1, close );
 			made.place = name_place;
 			made.record = scopes_record_of ( t, t.current );
 			t.at = close + 1;
@@ -2222,6 +1373,7 @@ void code::templates_declaration ( translation& t ) {
 			made.name = name;
 			made.scope = t.current;
 			made.is_class = is_class;
+			made.is_union = is_union;
 			made.place = name_place;
 			made.record = scopes_record_of ( t, t.current );
 
@@ -2317,26 +1469,20 @@ void code::templates_declaration ( translation& t ) {
 	made.record = scopes_record_of ( t, t.current );
 	made.access = made.record >= 0 ? t.records [ made.record ].access : ENTITIES_PUBLIC;
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	specifiers given;
 	declarator named;
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.current = templates_bind_placeholders ( t, index, nullptr, nullptr );
 	t.pattern = true;
 	t.discard = true;
-	t.at = at;
+	t.at = before.at;
 
 	bool fine = declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false );
 	int32_t after = t.at;
 
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 	if ( fine && named.name >= 0 && types_kind ( t.types, named.type ) != type_kind::FUNCTION && named.scope < 0 ) {
 

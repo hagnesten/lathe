@@ -49,6 +49,10 @@ bool code::translate_run ( translation& t ) {
 	if ( t.source.out.empty ( ) )
 		return false;
 
+	for ( piece& one : t.source.out )
+		if ( one.kind == token_kind::NAME )
+			one.name = names_meaning ( one.name );
+
 	t.tokens = t.source.out.data ( );
 	t.token_count = t.source.out.count ( );
 	t.at = 0;

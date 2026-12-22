@@ -37,6 +37,7 @@ namespace code {
 		bool lvalue = false;
 		bool condition = false;
 		bool fresh = false;
+		int32_t named = -1;
 		int32_t type = 0;
 		int32_t value = -1;
 		int64_t number = 0;
@@ -56,6 +57,18 @@ namespace code {
 
 		int32_t symbol = -1;
 		int32_t index = 0;
+
+	};
+
+	struct replay_state {
+
+		stock::list < pack_index > packs;
+		int32_t at = 0;
+		int32_t current = 0;
+		int32_t split_at = -1;
+		bool pattern = false;
+		bool in_angle = false;
+		bool discard = false;
 
 	};
 
@@ -156,6 +169,7 @@ namespace code {
 	struct switch_state {
 
 		stock::list < int64_t > values;
+		stock::list < int64_t > lasts;
 		stock::list < int32_t > blocks;
 		int32_t fallback = -1;
 		int32_t type = 0;
@@ -221,6 +235,8 @@ namespace code {
 		int32_t user_conversions = 0;
 		int32_t placeholder_template = -1;
 		int32_t split_at = -1;
+		int32_t bare_name_at = -1;
+		bool replaces_member = false;
 		int32_t instantiating = -1;
 		int32_t instantiated = -1;
 		int32_t instantiating_first = 0;

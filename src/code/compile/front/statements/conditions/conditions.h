@@ -12,6 +12,8 @@ namespace code {
 
 	void statements_switch ( translation& t );
 
+	bool statements_less ( const translation& t, int32_t type, int64_t a, int64_t b );
+
 	void statements_case ( translation& t );
 
 }

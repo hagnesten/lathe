@@ -182,6 +182,24 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 
 		const type_entry one = types_at ( t.types, argument.type );
 
+		if ( one.kind == type_kind::ARRAY ) {
+
+			out.add ( "$$B" );
+			mangle_array ( t, state, argument.type, out );
+
+			return;
+
+		}
+
+		if ( one.kind == type_kind::FUNCTION ) {
+
+			out.add ( "$$A6" );
+			mangle_function_type ( t, state, argument.type, false, out );
+
+			return;
+
+		}
+
 		if ( one.qualifiers != 0 && one.kind != type_kind::POINTER ) {
 
 			out.add ( "$$C" );
@@ -246,6 +264,35 @@ void code::mangle_qualifiers ( uint8_t qualifiers, stock::writer& out ) {
 
 }
 
+void code::mangle_array ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
+
+	stock::list < int64_t > lengths;
+	int32_t element = type;
+
+	while ( types_kind ( t.types, element ) == type_kind::ARRAY ) {
+
+		lengths.push ( types_at ( t.types, element ).length );
+		element = types_at ( t.types, element ).base;
+
+	}
+
+	out.letter ( 'Y' );
+	mangle_number ( lengths.count ( ), out );
+
+	for ( int64_t length : lengths )
+		mangle_number ( length == TYPES_LENGTH_OPEN ? 0 : length, out );
+
+	if ( types_at ( t.types, element ).qualifiers != 0 ) {
+
+		out.add ( "$$C" );
+		mangle_qualifiers ( types_at ( t.types, element ).qualifiers, out );
+
+	}
+
+	mangle_type ( t, state, element, out );
+
+}
+
 void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
 
 	const type_entry one = types_at ( t.types, type );
@@ -264,30 +311,7 @@ void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, s
 
 	if ( one.kind == type_kind::ARRAY ) {
 
-		stock::list < int64_t > lengths;
-		int32_t element = type;
-
-		while ( types_kind ( t.types, element ) == type_kind::ARRAY ) {
-
-			lengths.push ( types_at ( t.types, element ).length );
-			element = types_at ( t.types, element ).base;
-
-		}
-
-		out.letter ( 'Y' );
-		mangle_number ( lengths.count ( ), out );
-
-		for ( int64_t length : lengths )
-			mangle_number ( length, out );
-
-		if ( types_at ( t.types, element ).qualifiers != 0 ) {
-
-			out.add ( "$$C" );
-			mangle_qualifiers ( types_at ( t.types, element ).qualifiers, out );
-
-		}
-
-		mangle_type ( t, state, element, out );
+		mangle_array ( t, state, type, out );
 
 		return;
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/bases/bases.h"
 
@@ -255,6 +256,8 @@ void code::scopes_write_arguments ( const translation& t, const template_argumen
 			out.number ( one.value );
 		else if ( one.kind == argument_kind::VALUE_PARAM )
 			out.letter ( '$' ).number ( one.value );
+		else if ( one.kind == argument_kind::EXPRESSION )
+			out.add ( "(expression)" );
 		else if ( one.kind == argument_kind::TEMPLATE )
 			scopes_write_template ( t, static_cast < int32_t > ( one.value ), out );
 		else
@@ -401,6 +404,8 @@ stock::text code::scopes_type_text ( const translation& t, int32_t type ) {
 
 int64_t code::scopes_size ( translation& t, int32_t type ) {
 
+	instances_finish ( t, type );
+
 	const type_entry one = types_at ( t.types, type );
 
 	switch ( one.kind ) {
@@ -439,6 +444,8 @@ int64_t code::scopes_size ( translation& t, int32_t type ) {
 
 int32_t code::scopes_align ( translation& t, int32_t type ) {
 
+	instances_finish ( t, type );
+
 	const type_entry one = types_at ( t.types, type );
 
 	switch ( one.kind ) {
@@ -468,6 +475,8 @@ int32_t code::scopes_align ( translation& t, int32_t type ) {
 }
 
 bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
+
+	instances_finish ( t, type );
 
 	const type_entry one = types_at ( t.types, type );
 

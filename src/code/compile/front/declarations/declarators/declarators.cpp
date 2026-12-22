@@ -103,11 +103,14 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 		resolved named;
 		int32_t place = t.at;
 
-		if ( read_peek ( t ).kind == token_kind::NAME && !read_mark ( t, "::", 1 ) && !read_mark ( t, "<", 1 ) && !read_is ( t, KEYWORD_OPERATOR ) ) {
+		if ( read_peek ( t ).kind == token_kind::NAME && !read_mark ( t, "::", 1 ) && ( !read_mark ( t, "<", 1 ) || t.at == t.bare_name_at ) && !read_is ( t, KEYWORD_OPERATOR ) ) {
 
 			out.name = read_peek ( t ).name;
 			out.place = place;
 			t.at++;
+
+			if ( read_mark ( t, "<" ) )
+				t.at = read_angle_close ( t, t.at ) + 1;
 
 		} else {
 
@@ -192,9 +195,17 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 			t.at++;
 
-			int64_t length = -1;
+			int64_t length = TYPES_LENGTH_OPEN;
+			int32_t close = read_close_of ( t, place );
 
-			if ( !read_mark ( t, "]" ) ) {
+			if ( t.pattern && templates_dependent ( t, t.at, close ) ) {
+
+				template_argument given;
+				bool alone = t.at + 1 == close && templates_named_value ( t, given );
+				length = alone && given.kind == argument_kind::VALUE_PARAM ? TYPES_LENGTH_PARAM - given.value : TYPES_LENGTH_DEPENDENT;
+				t.at = close;
+
+			} else if ( !read_mark ( t, "]" ) ) {
 
 				operand value;
 				bool angle = t.in_angle;
@@ -339,7 +350,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 	for ( int32_t i = count - 1; i >= 0; i-- ) {
 
-		if ( lengths [ i ] < 0 && i != 0 )
+		if ( lengths [ i ] == TYPES_LENGTH_OPEN && i != 0 )
 			read_problem ( t, out.place, "only the first array size may be left out" );
 
 		type = types_array ( t.types, type, lengths [ i ] );

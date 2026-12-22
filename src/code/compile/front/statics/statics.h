@@ -22,6 +22,16 @@ namespace code {
 
 	void statics_local ( translation& t, const specifiers& given );
 
+	int32_t statics_type ( translation& t, const specifiers& given, const declarator& named );
+
+	int32_t statics_declare ( translation& t, const declarator& named, int32_t type );
+
+	bool statics_constexpr ( translation& t, const specifiers& given, const declarator& named );
+
+	void statics_skip_initializer ( translation& t );
+
+	void statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t place );
+
 	void statics_one ( translation& t, const specifiers& given, declarator& named );
 
 	int32_t statics_data ( translation& t, const stock::writer& name, int64_t size, int32_t align, int32_t owner );

@@ -9,6 +9,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/instances/instances.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/qualify/qualify.h"
@@ -461,8 +462,10 @@ code::operand code::expressions_unary ( translation& t ) {
 
 	}
 
-	operand base = expressions_primary ( t );
+	operand base = expressions_postfix ( t, expressions_primary ( t ) );
 
-	return expressions_postfix ( t, base );
+	instances_finish ( t, base.type );
+
+	return base;
 
 }

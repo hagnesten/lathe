@@ -1110,16 +1110,10 @@ int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
 
 void code::dynamic_emit_thunk ( translation& t, int32_t function_index ) {
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	int32_t previous = t.emit;
 
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
@@ -1140,7 +1134,7 @@ void code::dynamic_emit_thunk ( translation& t, int32_t function_index ) {
 	lower_return ( t, result == ir_type::NONE ? -1 : called );
 	statements_end ( t );
 	t.emit = previous;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 }
 
@@ -1189,17 +1183,11 @@ void code::dynamic_free_if ( translation& t, int32_t flags, int32_t record_index
 
 void code::dynamic_emit_deleting ( translation& t, int32_t function_index ) {
 
-	stock::list < pack_index > packs;
-	int32_t at = 0;
-	int32_t current = 0;
-	bool pattern = false;
-	bool angle = false;
-	int32_t split = -1;
-	bool discard = false;
+	replay_state before;
 	int32_t previous = t.emit;
 
 	dynamic_trap ( t );
-	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	templates_save ( t, before );
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
@@ -1232,6 +1220,6 @@ void code::dynamic_emit_deleting ( translation& t, int32_t function_index ) {
 	lower_return ( t, self );
 	statements_end ( t );
 	t.emit = previous;
-	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	templates_restore ( t, before );
 
 }
