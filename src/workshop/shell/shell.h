@@ -403,7 +403,8 @@ namespace workshop {
 		machine_sheet machine;
 		wiring_sheet wiring;
 		roving_sheet roving;
-		stock::list < uint64_t > rigged;
+		stock::list < uint64_t > shaped;
+		stock::text stance;
 		mixing_sheet mixing;
 		turning_state turning;
 		previewing_state previewing;

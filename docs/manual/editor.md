@@ -148,7 +148,7 @@ What is typed in Search looks through every folder of the game, not only the one
 | --- | --- |
 | `kind:picture`, or `t:picture` | Files of that kind: folder, project, scene, code, picture, sound, actions, replay, workspace, game, pattern, file, model or map, one or many (`pictures` works too). Given twice, either kind |
 | `label:fruit`, or `l:fruit` | Files that have that label, in any case. Given twice, files with both |
-| `is:unused` | Pictures, models, sounds, fonts, maps, state machines, ragdolls, rigs and rove files nothing leads to ([below](#what-uses-what)) |
+| `is:unused` | Pictures, models, sounds, fonts, maps, state machines, ragdolls, rigs, rove files and stances nothing leads to ([below](#what-uses-what)) |
 | `in:here` | Only the folder shown, as before searching |
 
 Something else with a colon, such as a kind that does not exist, is said to be wrong rather than finding nothing. A file is labeled in the line below the tiles: pick it, type its labels in Labels, split by spaces or commas, and press Enter; clearing the field takes them away. Labels are kept in `labels.lines` beside the project file, by each file's place in the game's folder. The pin beside Search saves what is typed as a saved search, listed above the folders with the query as its tip; a click on one searches for it again. Saved searches are kept in `searches.lines` beside the project file.
@@ -229,7 +229,7 @@ The scan also reads the names of files out of scenes, patterns, code, models, ma
 
 ![A mushroom picture picked in the Content view; the inspector lists the two scenes and the code file that use it](../media/what-uses-what.png)
 
-Searching for `is:unused` lists the pictures, models, sounds, fonts, maps, state machines, ragdolls, rigs and rove files that no scene, code or other file leads to.
+Searching for `is:unused` lists the pictures, models, sounds, fonts, maps, state machines, ragdolls, rigs, rove files and stances that no scene, code or other file leads to.
 
 ![The Content view searching for is:unused: a key, a star, a bush, a sign and a sound that nothing leads to](../media/unused-files.png)
 

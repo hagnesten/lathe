@@ -17,7 +17,8 @@
 #define TYPES_ASSET_RAGDOLL 8
 #define TYPES_ASSET_RIG 9
 #define TYPES_ASSET_ROVE 10
-#define TYPES_ASSET_KINDS 11
+#define TYPES_ASSET_STANCES 11
+#define TYPES_ASSET_KINDS 12
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_LIGHT_SUN 0u
@@ -277,6 +278,7 @@ namespace world {
 		int32_t ik_3d = TYPES_NONE;
 		int32_t feet_3d = TYPES_NONE;
 		int32_t rig_3d = TYPES_NONE;
+		int32_t stances_3d = TYPES_NONE;
 		int32_t rove_3d = TYPES_NONE;
 		int32_t tie_3d = TYPES_NONE;
 		int32_t sway_3d = TYPES_NONE;

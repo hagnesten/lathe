@@ -7,8 +7,6 @@
 
 namespace play {
 
-	void wiring_tick ( world::world& in );
-
 	bool wiring_pose ( const world::world& in, world::entity one, float time, animation::pose& posed );
 
 	const animation::shelf_wiring* wiring_of ( const world::world& in, world::entity one );

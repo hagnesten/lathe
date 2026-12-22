@@ -178,6 +178,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::stances_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::stances_3d, stances, .asset = TYPES_ASSET_STANCES, .tip = "The stances file in the game's folder, such as hero.stances" ),
+		ROWS_FIELD ( lathe::stances_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of all the stances is used" ),
+		ROWS_FIELD ( lathe::stances_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::stances_3d, keys ),
+		ROWS_FIELD ( lathe::stances_3d, values )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::rove_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::rove_3d, rove, .asset = TYPES_ASSET_ROVE, .tip = "The rove file in the game's folder, such as hero.rove" ),

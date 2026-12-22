@@ -40,8 +40,6 @@ namespace workshop {
 
 	void wiring_register ( action_registry& registry );
 
-	void wiring_still ( world::world& in, const shown_figure& shown, stock::list < uint64_t >& posed );
-
 	bool wiring_load ( const char* path, wiring_edit& out, stock::text& why );
 
 	bool wiring_store ( action_context& at, wiring_edit& edit, const char* title, action_result& out );

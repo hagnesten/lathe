@@ -63,6 +63,7 @@ SOURCES = \
 	src/animation/skeletal/shelf/shelf.cpp \
 	src/animation/skeletal/skeletons/skeletons.cpp \
 	src/animation/skeletal/spaces/spaces.cpp \
+	src/animation/skeletal/stances/stances.cpp \
 	src/animation/skeletal/swaying/swaying.cpp \
 	src/animation/skeletal/ties/ties.cpp \
 	src/animation/skeletal/variants/variants.cpp \
@@ -637,6 +638,7 @@ SOURCES = \
 	src/play/roving/roving.cpp \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
+	src/play/shaping/shaping.cpp \
 	src/play/shelf/shelf.cpp \
 	src/play/solids/solids.cpp \
 	src/play/sound_log/sound_log.cpp \
@@ -649,6 +651,7 @@ SOURCES = \
 	src/play/spatial/routes/routes.cpp \
 	src/play/spatial/walls/walls.cpp \
 	src/play/speakers/speakers.cpp \
+	src/play/stances/stances.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/taping/taping.cpp \
@@ -1143,6 +1146,7 @@ SOURCES = \
 	src/tests/speech_tests/speech_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/squeezing_tests/squeezing_tests.cpp \
+	src/tests/stances_tests/stances_tests.cpp \
 	src/tests/steadying_tests/steadying_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
@@ -1278,6 +1282,7 @@ SOURCES = \
 	src/workshop/roving/roving.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
+	src/workshop/shaping/shaping.cpp \
 	src/workshop/sharing/orders/orders.cpp \
 	src/workshop/sharing/session/session.cpp \
 	src/workshop/sharing/words/words.cpp \
@@ -1287,6 +1292,7 @@ SOURCES = \
 	src/workshop/shipping/shipping.cpp \
 	src/workshop/shooting/shooting.cpp \
 	src/workshop/skeletons/skeletons.cpp \
+	src/workshop/stances/stances.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/takes/takes.cpp \
@@ -1355,6 +1361,7 @@ SOURCES = \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/space/space.cpp \
 	src/workshop/views/spread/spread.cpp \
+	src/workshop/views/stances/stances.cpp \
 	src/workshop/views/start/start.cpp \
 	src/workshop/views/states/states.cpp \
 	src/workshop/views/table/table.cpp \
@@ -1428,6 +1435,7 @@ HEADERS = \
 	src/animation/skeletal/shelf/shelf.h \
 	src/animation/skeletal/skeletons/skeletons.h \
 	src/animation/skeletal/spaces/spaces.h \
+	src/animation/skeletal/stances/stances.h \
 	src/animation/skeletal/swaying/swaying.h \
 	src/animation/skeletal/ties/ties.h \
 	src/animation/skeletal/variants/variants.h \
@@ -2016,6 +2024,7 @@ HEADERS = \
 	src/play/roving/roving.h \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
+	src/play/shaping/shaping.h \
 	src/play/shelf/shelf.h \
 	src/play/solids/solids.h \
 	src/play/sound_log/sound_log.h \
@@ -2028,6 +2037,7 @@ HEADERS = \
 	src/play/spatial/routes/routes.h \
 	src/play/spatial/walls/walls.h \
 	src/play/speakers/speakers.h \
+	src/play/stances/stances.h \
 	src/play/stepping/stepping.h \
 	src/play/swaying/swaying.h \
 	src/play/taping/taping.h \
@@ -2536,6 +2546,7 @@ HEADERS = \
 	src/tests/speech_tests/speech_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/squeezing_tests/squeezing_tests.h \
+	src/tests/stances_tests/stances_tests.h \
 	src/tests/steadying_tests/steadying_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
 	src/tests/stock_tests/stock_tests.h \
@@ -2672,6 +2683,7 @@ HEADERS = \
 	src/workshop/roving/roving.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
+	src/workshop/shaping/shaping.h \
 	src/workshop/sharing/orders/orders.h \
 	src/workshop/sharing/session/session.h \
 	src/workshop/sharing/words/words.h \
@@ -2681,6 +2693,7 @@ HEADERS = \
 	src/workshop/shipping/shipping.h \
 	src/workshop/shooting/shooting.h \
 	src/workshop/skeletons/skeletons.h \
+	src/workshop/stances/stances.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/takes/takes.h \
@@ -2749,6 +2762,7 @@ HEADERS = \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/space/space.h \
 	src/workshop/views/spread/spread.h \
+	src/workshop/views/stances/stances.h \
 	src/workshop/views/start/start.h \
 	src/workshop/views/states/states.h \
 	src/workshop/views/table/table.h \

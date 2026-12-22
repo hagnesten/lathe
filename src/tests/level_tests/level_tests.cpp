@@ -212,7 +212,7 @@ void tests::a_level_cannot_name_files_outside_its_folder ( check& report ) {
 		report.expect ( net::levels_path_fine ( name, stock::text ( one ) ), one );
 
 	report.expect ( !net::levels_name_fine ( stock::text ( ".." ) ) && !net::levels_name_fine ( stock::text ( "a/b" ) ) && !net::levels_name_fine ( stock::text ( ) ) && net::levels_name_fine ( stock::text ( "Old Town 2" ) ), "a level's name is one plain word or several" );
-	const char* animated [ ] = { "levels/arena/hero.machine", "levels/arena/hero.ragdoll", "levels/arena/hero.rig", "levels/arena/hero.rove", "levels/arena/hero.body", "levels/arena/hero.motions" };
+	const char* animated [ ] = { "levels/arena/hero.machine", "levels/arena/hero.ragdoll", "levels/arena/hero.rig", "levels/arena/hero.rove", "levels/arena/hero.stances", "levels/arena/hero.body", "levels/arena/hero.motions" };
 
 	for ( const char* one : animated )
 		report.expect ( match::level_carries ( stock::text ( one ) ), one );

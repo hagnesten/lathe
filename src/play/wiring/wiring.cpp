@@ -5,36 +5,6 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
-void play::wiring_tick ( world::world& in ) {
-
-	if ( in.types.rig_3d < 0 || in.types.skeleton_3d < 0 )
-		return;
-
-	stock::list < world::entity > rigged;
-	animation::pose posed;
-	float time = wiring_time ( in );
-
-	characters_gather ( in, in.types.rig_3d, rigged );
-
-	for ( world::entity one : rigged ) {
-
-		const animation::shelf_model* model = characters_model ( in, one );
-
-		if ( !model || model->failed || !world::world_has ( in, one, in.types.skeleton_3d ) )
-			continue;
-
-		if ( !world::world_has ( in, one, in.types.animator_3d ) )
-			posed = model->rest;
-		else if ( !characters_pose_read ( in, one, model->bones, posed ) )
-			continue;
-
-		if ( wiring_pose ( in, one, time, posed ) )
-			characters_pose_write ( in, one, posed );
-
-	}
-
-}
-
 bool play::wiring_pose ( const world::world& in, world::entity one, float time, animation::pose& posed ) {
 
 	const animation::shelf_wiring* kept = wiring_of ( in, one );

@@ -93,6 +93,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::ik_3d, ik_3d ),
 	ROWS_TYPE ( lathe::feet_3d, feet_3d ),
 	ROWS_TYPE ( lathe::rig_3d, rig_3d ),
+	ROWS_TYPE ( lathe::stances_3d, stances_3d ),
 	ROWS_TYPE ( lathe::rove_3d, rove_3d ),
 	ROWS_TYPE ( lathe::tie_3d, tie_3d ),
 	ROWS_TYPE ( lathe::sway_3d, sway_3d ),

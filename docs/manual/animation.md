@@ -783,6 +783,60 @@ A `feet_3d` on a character stands its feet on the ground under them each tick, a
 
 Each foot casts a ray straight down in the character's space through the 3D physics world, past the character's own body. Where it hits, the ankle is to stand `height` above the hit; when either foot must go down, and `hips` is on, the root joint is lowered by the larger drop, and each leg is then bent by the two-bone solver so its ankle lands there, the foot keeping its angle. A foot whose ray hits nothing keeps its pose. On a step 0.1 up under the left foot and a hole 0.15 down under the right, the hips of a character standing at 0.95 go down to 0.8 and both ankles stand 0.06 over their ground.
 
+## Stances
+
+A stance is a pose with a name: a smile, a fist, a lean, a hurt shoulder. A character shows any part of it, from none to all, and several at once, so a few stances make many faces or hands. They are in a `.stances` file any number of characters share, and each character's `stances_3d` keeps how much of each it shows. The amounts are numbers, so the inspector sets them, clips key them and game code drives them.
+
+| Field of `stances_3d` | Default | Meaning |
+| --- | --- | --- |
+| `stances` | none | the stances file |
+| `weight` | 1 | how much of all of them is used: 0 leaves the pose as it was |
+| `keys`, `values` | none | up to 64 stances and how much of each is shown, from 0 to 1; one not listed is not shown |
+
+```
+void game::wince ( lathe::query < lathe::stances_3d&, const health& > hurt ) {
+
+	for ( auto [ stances, one ] : hurt )
+		stances.set ( "Wince", 1.0f - one.amount );
+
+}
+```
+
+`set` says false when 64 other stances are set already, `get` reads one back and `clear` shows none of it.
+
+A stance keeps how far it takes joints and morph targets from rest, and only the ones it moves:
+
+```
+{
+	"stances": [
+		{ "name": "Fist", "way": "hold", "joints": [ { "joint": "Finger1 L", "turn": [ 0, 0, 0.64, 0.77 ] } ], "morphs": [ ] },
+		{ "name": "Smile", "way": "add", "joints": [ ], "morphs": [ { "morph": "Smile", "weight": 0.8 } ] }
+	]
+}
+```
+
+`move` is in meters and `turn` a quaternion, both along the axes of the joint's parent, and `scale` is times its size. What is left out stays as it is at rest. The two ways a stance goes over the pose below it:
+
+| Way | What it does |
+| --- | --- |
+| `add` | Moves each joint on from wherever the clip has it, as a lean over a walk |
+| `hold` | Brings each joint to the stance's own pose, whatever the clip does with it, as a fist around a sword |
+
+Stances go on in the order of the file, after the clips and gestures and before the character's [rig](#rig-graphs), so a rig still keeps its feet planted. A character without an `animator_3d` is posed from its rest pose. A joint or morph target the model does not have is left out, and the inspector says which. A `morph_3d` has the last word on the targets it sets. A `.stances` file changed outside the editor is read again when it is saved.
+
+In the inspector a Stances 3D lists the stances by name: drag or type how much is shown, and the arrow at the end shows none of it. `Add shown pose` makes a stance of the pose the character has right now, so a clip in the Animation view, a rig's grips or other stances can all be used to make one. `Edit` picks a stance to rename, to change the way it goes on, to take again or to remove. When the Animation view is recording, an amount changed there is keyed, as `stances_3d.Smile`.
+
+| Action | What it does |
+| --- | --- |
+| `stances_create path= id=@N` | Writes an empty stances file and gives a character a `stances_3d` that uses it. Giving it is one step; the file stays |
+| `stance_add path= name= id=@N clip= time= joints= way=` | Adds a stance from the pose the character is shown in, or from a time in a clip; `joints` keeps only those and all below them |
+| `stance_take path= stance= id=@N clip= time= joints=` | Puts another pose in a stance |
+| `stance_set path= stance= name= way=` | Renames a stance or changes the way it goes on; what is left out stays |
+| `stance_joint_set path= stance= joint= yaw= pitch= roll= x= y= z= size=` | Sets how far it takes one joint, in degrees and meters |
+| `stance_morph_set path= stance= morph= weight=` | Sets how far it takes one morph target, or takes the target out without `weight` |
+| `stance_remove path= stance=` | Removes a stance |
+| `stance_weigh id=@N name= value=` | Sets how much of a stance one character shows, or none of it without `value` |
+
 ## Rig graphs
 
 A rig graph works out joints from a few named controls: a crouch that keeps both feet planted, a lean that keeps the eyes level, a tail that waves by itself. It is a `.rig` file any number of characters share, and each character's `rig_3d` keeps its own values for the controls. The controls are numbers, so the inspector sets them, clips key them and game code drives them.

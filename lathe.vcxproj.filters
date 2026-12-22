@@ -106,6 +106,9 @@
     <Filter Include="src\animation\skeletal\spaces">
       <UniqueIdentifier>{F6927442-EF2E-C91B-D392-EAAC722D1C36}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\stances">
+      <UniqueIdentifier>{143AB5B9-9DF9-CA37-8C94-C0BD8E21FD1B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\swaying">
       <UniqueIdentifier>{C4BB8E0C-F558-80D3-10EF-5E56475C67D5}</UniqueIdentifier>
     </Filter>
@@ -2083,6 +2086,9 @@
     <Filter Include="src\play\shadowing">
       <UniqueIdentifier>{6D567412-D504-4F75-D9E5-8087ED00E017}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\shaping">
+      <UniqueIdentifier>{B4502B7E-51C9-9E3D-1E14-F698E93B08E2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\shelf">
       <UniqueIdentifier>{B0963FC3-3236-FDA0-AE71-922B32A4D8C2}</UniqueIdentifier>
     </Filter>
@@ -2121,6 +2127,9 @@
     </Filter>
     <Filter Include="src\play\speakers">
       <UniqueIdentifier>{4CE4F996-9F8C-6CB4-675C-06EBC3E59497}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\stances">
+      <UniqueIdentifier>{F447C361-3D7A-C644-6015-C9FF088E2FD3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
@@ -3757,6 +3766,9 @@
     <Filter Include="src\tests\squeezing_tests">
       <UniqueIdentifier>{505EFF13-A4C8-43B9-003F-839B56FB3721}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\stances_tests">
+      <UniqueIdentifier>{13DD07D0-FA74-1EC8-3A52-F79CD0639CE4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\steadying_tests">
       <UniqueIdentifier>{89A2141A-0612-442A-AC81-A970B8A3A53F}</UniqueIdentifier>
     </Filter>
@@ -4174,6 +4186,9 @@
     <Filter Include="src\workshop\selecting">
       <UniqueIdentifier>{2B6DCD0D-17C9-2D82-03AF-8D9C3D3D08EE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\shaping">
+      <UniqueIdentifier>{07670BBA-FD2B-4CB4-7BDB-3B751D59B12D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\sharing">
       <UniqueIdentifier>{979ED798-EC7A-DC2B-24EF-535DD3E4C22C}</UniqueIdentifier>
     </Filter>
@@ -4203,6 +4218,9 @@
     </Filter>
     <Filter Include="src\workshop\skeletons">
       <UniqueIdentifier>{DCF1F023-1BC3-6C3D-4178-0D2D1A84C81A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\stances">
+      <UniqueIdentifier>{53DA2B5E-B416-F3E0-9AC1-F6041CA81CBC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\starter">
       <UniqueIdentifier>{4D662E34-40E2-C852-F745-439C78E91E3B}</UniqueIdentifier>
@@ -4410,6 +4428,9 @@
     </Filter>
     <Filter Include="src\workshop\views\spread">
       <UniqueIdentifier>{E1D8EBB8-3C99-E665-8F98-4D60353A9D46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\stances">
+      <UniqueIdentifier>{89B0BF3B-3C91-A49E-89A1-5783BE01AEB8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
@@ -4676,6 +4697,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\spaces\spaces.cpp">
       <Filter>src\animation\skeletal\spaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\stances\stances.cpp">
+      <Filter>src\animation\skeletal\stances</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp">
       <Filter>src\animation\skeletal\swaying</Filter>
@@ -6321,6 +6345,9 @@
     <ClCompile Include="src\play\shadowing\shadowing.cpp">
       <Filter>src\play\shadowing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\shaping\shaping.cpp">
+      <Filter>src\play\shaping</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\shelf\shelf.cpp">
       <Filter>src\play\shelf</Filter>
     </ClCompile>
@@ -6356,6 +6383,9 @@
     </ClCompile>
     <ClCompile Include="src\play\speakers\speakers.cpp">
       <Filter>src\play\speakers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\stances\stances.cpp">
+      <Filter>src\play\stances</Filter>
     </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
@@ -7839,6 +7869,9 @@
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp">
       <Filter>src\tests\squeezing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\stances_tests\stances_tests.cpp">
+      <Filter>src\tests\stances_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp">
       <Filter>src\tests\steadying_tests</Filter>
     </ClCompile>
@@ -8244,6 +8277,9 @@
     <ClCompile Include="src\workshop\selecting\selecting.cpp">
       <Filter>src\workshop\selecting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\shaping\shaping.cpp">
+      <Filter>src\workshop\shaping</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\sharing\orders\orders.cpp">
       <Filter>src\workshop\sharing\orders</Filter>
     </ClCompile>
@@ -8270,6 +8306,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp">
       <Filter>src\workshop\skeletons</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\stances\stances.cpp">
+      <Filter>src\workshop\stances</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\starter\starter.cpp">
       <Filter>src\workshop\starter</Filter>
@@ -8474,6 +8513,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\spread\spread.cpp">
       <Filter>src\workshop\views\spread</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\stances\stances.cpp">
+      <Filter>src\workshop\views\stances</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
@@ -8689,6 +8731,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\spaces\spaces.h">
       <Filter>src\animation\skeletal\spaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\stances\stances.h">
+      <Filter>src\animation\skeletal\stances</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h">
       <Filter>src\animation\skeletal\swaying</Filter>
@@ -10415,6 +10460,9 @@
     <ClInclude Include="src\play\shadowing\shadowing.h">
       <Filter>src\play\shadowing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\shaping\shaping.h">
+      <Filter>src\play\shaping</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\shelf\shelf.h">
       <Filter>src\play\shelf</Filter>
     </ClInclude>
@@ -10450,6 +10498,9 @@
     </ClInclude>
     <ClInclude Include="src\play\speakers\speakers.h">
       <Filter>src\play\speakers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\stances\stances.h">
+      <Filter>src\play\stances</Filter>
     </ClInclude>
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
@@ -11975,6 +12026,9 @@
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h">
       <Filter>src\tests\squeezing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\stances_tests\stances_tests.h">
+      <Filter>src\tests\stances_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\steadying_tests\steadying_tests.h">
       <Filter>src\tests\steadying_tests</Filter>
     </ClInclude>
@@ -12383,6 +12437,9 @@
     <ClInclude Include="src\workshop\selecting\selecting.h">
       <Filter>src\workshop\selecting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\shaping\shaping.h">
+      <Filter>src\workshop\shaping</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\sharing\orders\orders.h">
       <Filter>src\workshop\sharing\orders</Filter>
     </ClInclude>
@@ -12409,6 +12466,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\skeletons\skeletons.h">
       <Filter>src\workshop\skeletons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\stances\stances.h">
+      <Filter>src\workshop\stances</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\starter\starter.h">
       <Filter>src\workshop\starter</Filter>
@@ -12613,6 +12673,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\spread\spread.h">
       <Filter>src\workshop\views\spread</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\stances\stances.h">
+      <Filter>src\workshop\views\stances</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>

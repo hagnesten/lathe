@@ -156,52 +156,6 @@ void workshop::wiring_register ( action_registry& registry ) {
 
 }
 
-void workshop::wiring_still ( world::world& in, const shown_figure& shown, stock::list < uint64_t >& posed ) {
-
-	stock::list < world::entity > rigged;
-	stock::list < uint64_t > ids;
-
-	if ( in.types.rig_3d < 0 || in.types.skeleton_3d < 0 )
-		return;
-
-	play::characters_gather ( in, in.types.rig_3d, rigged );
-
-	for ( world::entity one : rigged )
-		ids.push ( world::scene_key ( in, one ) );
-
-	for ( uint64_t id : posed ) {
-
-		world::entity one = world::scenes_find ( in, id );
-
-		if ( !ids.has ( id ) && one.valid ( ) && world::world_has ( in, one, in.types.skeleton_3d ) )
-			rigged.push ( one );
-
-	}
-
-	for ( world::entity one : rigged ) {
-
-		const animation::shelf_model* model = play::characters_model ( in, one );
-		animation::pose now;
-		animation::pose wanted;
-		stock::text why;
-
-		if ( !model || model->failed || !world::world_has ( in, one, in.types.skeleton_3d ) )
-			continue;
-
-		if ( !shown.id || world::scenes_find ( in, shown.id ) != one || !figures_preview_pose ( *model, figures_machine ( in, one ), shown, wanted, why ) )
-			wanted = model->rest;
-
-		play::wiring_pose ( in, one, 0.0f, wanted );
-
-		if ( !play::characters_pose_read ( in, one, model->bones, now ) || animation::skeletons_pose_hash ( now ) != animation::skeletons_pose_hash ( wanted ) )
-			play::characters_pose_write ( in, one, wanted );
-
-	}
-
-	posed = stock::move ( ids );
-
-}
-
 bool workshop::wiring_load ( const char* path, wiring_edit& out, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;

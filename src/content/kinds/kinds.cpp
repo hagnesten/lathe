@@ -13,7 +13,7 @@ const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
 	{ "ttf", asset_kind::FONT }, { "otf", asset_kind::FONT }, { "ttc", asset_kind::FONT },
 	{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP },
 	{ "cube", asset_kind::TABLE },
-	{ "machine", asset_kind::MACHINE }, { "ragdoll", asset_kind::RAGDOLL }, { "rig", asset_kind::RIG }, { "rove", asset_kind::ROVE }
+	{ "machine", asset_kind::MACHINE }, { "ragdoll", asset_kind::RAGDOLL }, { "rig", asset_kind::RIG }, { "rove", asset_kind::ROVE }, { "stances", asset_kind::STANCES }
 
 };
 
@@ -49,7 +49,7 @@ stock::text content::kinds_patterns ( ) {
 
 const char* content::kinds_name ( asset_kind kind ) {
 
-	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map", "table", "machine", "ragdoll", "rig", "rove" };
+	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map", "table", "machine", "ragdoll", "rig", "rove", "stances" };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < KINDS_COUNT ? names [ at ] : "none";

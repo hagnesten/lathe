@@ -23,6 +23,7 @@
 #include "workshop/imports/imports.h"
 #include "workshop/sharing/orders/orders.h"
 #include "workshop/arranging/arranging.h"
+#include "workshop/shaping/shaping.h"
 #include "workshop/keying/keying.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
@@ -208,7 +209,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.doc && made.doc->in && !made.play.playing ) {
 
 		animation::reaching_solve_all ( *made.doc->in );
-		wiring_still ( *made.doc->in, made.animation.figure, made.rigged );
+		shaping_still ( *made.doc->in, made.animation.figure, made.shaped );
 
 	}
 

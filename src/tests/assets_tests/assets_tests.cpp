@@ -134,7 +134,7 @@ void tests::asset_kinds_come_from_endings ( check& report ) {
 
 	report.expect ( fine, "pictures, models, sounds and fonts are known by their endings in any case" );
 	report.expect ( content::kinds_of ( stock::text ( "rules.cpp" ) ) == content::asset_kind::NONE && content::kinds_of ( stock::text ( "hero.png.asset" ) ) == content::asset_kind::NONE && content::kinds_of ( stock::text ( "png" ) ) == content::asset_kind::NONE && content::kinds_of ( stock::text ( ".png" ) ) == content::asset_kind::NONE, "code, asset files and names with no ending are not assets" );
-	report.expect ( content::kinds_of ( stock::text ( "a.machine" ) ) == content::asset_kind::MACHINE && content::kinds_of ( stock::text ( "b.Ragdoll" ) ) == content::asset_kind::RAGDOLL && content::kinds_of ( stock::text ( "c.rig" ) ) == content::asset_kind::RIG && content::kinds_of ( stock::text ( "d.rove" ) ) == content::asset_kind::ROVE, "the files that animate a character are assets of their own kinds" );
+	report.expect ( content::kinds_of ( stock::text ( "a.machine" ) ) == content::asset_kind::MACHINE && content::kinds_of ( stock::text ( "b.Ragdoll" ) ) == content::asset_kind::RAGDOLL && content::kinds_of ( stock::text ( "c.rig" ) ) == content::asset_kind::RIG && content::kinds_of ( stock::text ( "d.rove" ) ) == content::asset_kind::ROVE && content::kinds_of ( stock::text ( "e.stances" ) ) == content::asset_kind::STANCES, "the files that animate a character are assets of their own kinds" );
 	report.expect ( content::kinds_named ( "model", 5 ) == content::asset_kind::MODEL && content::kinds_named ( "rock", 4 ) == content::asset_kind::NONE && stock::text ( content::kinds_name ( content::asset_kind::FONT ) ) == "font", "kinds have names that read back" );
 
 }

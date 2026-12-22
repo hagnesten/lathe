@@ -1514,6 +1514,65 @@ namespace lathe {
 
 	};
 
+	struct stances_3d {
+
+		text stances;
+		float weight = 1.0f;
+		uint32_t spare = 0;
+		uint32_t keys [ 64 ] = { };
+		float values [ 64 ] = { };
+
+		int32_t find ( uint32_t key ) const {
+
+			for ( int32_t i = 0; key != 0 && i < 64; i++ )
+				if ( keys [ i ] == key )
+					return i;
+
+			return -1;
+
+		}
+
+		bool set ( const char* name, float value ) {
+
+			uint32_t key = event_key ( name );
+			int32_t at = find ( key );
+
+			for ( int32_t i = 0; at < 0 && i < 64; i++ )
+				if ( keys [ i ] == 0 )
+					at = i;
+
+			if ( at < 0 )
+				return false;
+
+			keys [ at ] = key;
+			values [ at ] = value;
+
+			return true;
+
+		}
+
+		float get ( const char* name, float fallback = 0.0f ) const {
+
+			int32_t at = find ( event_key ( name ) );
+
+			return at < 0 ? fallback : values [ at ];
+
+		}
+
+		void clear ( const char* name ) {
+
+			int32_t at = find ( event_key ( name ) );
+
+			if ( at < 0 )
+				return;
+
+			keys [ at ] = 0;
+			values [ at ] = 0.0f;
+
+		}
+
+	};
+
 	struct rove_3d {
 
 		text rove;

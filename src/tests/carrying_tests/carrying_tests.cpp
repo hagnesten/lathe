@@ -5,6 +5,7 @@
 #include "animation/skeletal/ragdolls/ragdolls.h"
 #include "animation/skeletal/roving/roving.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "animation/skeletal/stances/stances.h"
 #include "animation/skeletal/wiring/wiring.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/packs/writing/writing.h"
@@ -31,8 +32,8 @@ bool tests::carrying_packed ( const ship::ship_result& in, const char* path ) {
 
 void tests::ship_takes_all_that_animates_a_character ( check& report ) {
 
-	const char* wanted [ ] = { "hero.glb", "hero.body", "lender.glb", "lender.motions", "hero.machine", "base.machine", "hero.ragdoll", "hero.rig", "hero.rove" };
-	const char* scene = "lathe scene 1\n@1 entity\n@1 model_3d.path \"hero.glb\"\n@1 animator_3d.machine \"hero.machine\"\n@1 ragdoll_3d.description \"hero.ragdoll\"\n@1 rig_3d.rig \"hero.rig\"\n@1 rove_3d.rove \"hero.rove\"\n";
+	const char* wanted [ ] = { "hero.glb", "hero.body", "lender.glb", "lender.motions", "hero.machine", "base.machine", "hero.ragdoll", "hero.rig", "hero.rove", "hero.stances" };
+	const char* scene = "lathe scene 1\n@1 entity\n@1 model_3d.path \"hero.glb\"\n@1 animator_3d.machine \"hero.machine\"\n@1 ragdoll_3d.description \"hero.ragdoll\"\n@1 rig_3d.rig \"hero.rig\"\n@1 rove_3d.rove \"hero.rove\"\n@1 stances_3d.stances \"hero.stances\"\n";
 	figures_bench made;
 	animation::motion_set motions;
 	animation::motion_clip wave;
@@ -63,6 +64,7 @@ void tests::ship_takes_all_that_animates_a_character ( check& report ) {
 	carrying_write ( made.root, "hero.machine", "{ \"from\": \"base.machine\", \"clips\": [ { \"clip\": \"Idle\", \"to\": \"Wave\" } ] }" );
 	carrying_write ( made.root, "hero.rig", "{ \"nodes\": [ ] }" );
 	carrying_write ( made.root, "hero.rove", "{ \"clips\": [ { \"clip\": \"Walk\" } ] }" );
+	carrying_write ( made.root, "hero.stances", "{ \"stances\": [ { \"name\": \"Nod\" } ] }" );
 	report.expect ( figures_act ( made, stock::writer ( ).add ( "ragdoll_create path=hero.ragdoll id=@" ).natural ( made.hero ).get ( ) ).fine, "a character gets every kind of file" );
 
 	ship::ship_request asked;
@@ -96,7 +98,10 @@ void tests::ship_takes_all_that_animates_a_character ( check& report ) {
 
 		report.expect ( ragdoll && !ragdoll->failed, ragdoll ? ragdoll->problem.get ( ) : "the ragdoll is there" );
 		report.expect ( rig && !rig->failed, rig ? rig->problem.get ( ) : "the rig is there" );
+		const animation::shelf_stances* stances = animation::shelf_stances_find ( model, "hero.stances" );
+
 		report.expect ( rove && !rove->failed, rove ? rove->problem.get ( ) : "the rove file is there" );
+		report.expect ( stances && !stances->failed, stances ? stances->problem.get ( ) : "the stances are there" );
 
 	}
 
