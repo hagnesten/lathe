@@ -23,6 +23,7 @@
 #include "play/keeping/keeping.h"
 #include "play/lineup/lineup.h"
 #include "play/telling/telling.h"
+#include "play/prelude/prelude.h"
 #include "play/timing/timing.h"
 #include "play/meeting/meeting.h"
 
@@ -88,6 +89,7 @@ namespace play {
 		asking_state asking;
 		telling_state telling;
 		screening_state films;
+		prelude_state prelude;
 		keeping_state keeping;
 		bool aloud = false;
 		timing time;
@@ -120,6 +122,8 @@ namespace play {
 	bool play_tick ( play_state& state, const input::device_frame* now );
 
 	bool play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why );
+
+	bool play_prelude ( play_state& state, const input::device_frame* now );
 
 	void play_apply_holds ( play_state& state );
 

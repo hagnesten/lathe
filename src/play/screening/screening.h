@@ -90,6 +90,12 @@ namespace play {
 
 	void screening_show ( screening_state& state, world::world& in, graphics::canvas& paint );
 
+	void screening_show_begin ( screening_state& state, const graphics::canvas& paint );
+
+	void screening_show_end ( screening_state& state );
+
+	stock::text screening_key ( const graphics::canvas& paint, const stock::text& name );
+
 	void screening_show_one ( screening_state& state, const stock::text& path, const stock::text& name, const lathe::film& one, graphics::canvas& paint );
 
 	bool screening_watched ( screening_screen& screen, graphics::canvas& paint, const stock::text& key );
@@ -97,6 +103,12 @@ namespace play {
 	void screening_hear ( screening_state& state, hearing_state& hearing, world::world& in );
 
 	void screening_hear_one ( screening_state& state, hearing_state& hearing, world::world& in, world::entity one, const lathe::film& cell, const stock::text& path );
+
+	void screening_hear_begin ( screening_state& state );
+
+	void screening_hear_end ( screening_state& state, hearing_state& hearing );
+
+	void screening_hear_as ( screening_state& state, hearing_state& hearing, uint64_t key, const lathe::film& cell, const stock::text& path, const hearing_way& way, float volume, int32_t bus );
 
 	void screening_voice_follow ( screening_state& state, screening_voice& voice, hearing_state& hearing, const lathe::film& cell, const hearing_way& way, float volume );
 

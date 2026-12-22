@@ -1,5 +1,6 @@
 #include "ship/bundle/bundle.h"
 #include "world/patterns/patterns.h"
+#include "films/files/reading/reading.h"
 #include "ship/player/player.h"
 #include "match/levels/levels.h"
 #include "code/build/driver/driver.h"
@@ -104,8 +105,12 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.server = asked.server;
 	game.layers = asked.layers;
 
-	if ( !asked.server )
+	if ( !asked.server ) {
+
 		game.parts = asked.parts;
+		game.intros = asked.intros;
+
+	}
 
 	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) || ( !game.mixer.empty ( ) && !manifest_file_name ( game.mixer ) ) )
 		return ship_fail ( result, "the scene, action and mixer files need plain names: ", asked.scene );
@@ -161,7 +166,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	ship_step ( result, "Copy the parts" );
 
-	if ( !ship_files ( asked, scene_text, result ) || !ship_levels ( asked, result ) )
+	if ( !ship_files ( asked, scene_text, result ) || !ship_intro_files ( asked, result ) || !ship_levels ( asked, result ) )
 		return false;
 
 	ship_step ( result, "Find the files" );
@@ -718,6 +723,26 @@ bool ship::ship_posed ( const content::link_file& one ) {
 	stock::text ending = stock::path_extension ( one.path );
 
 	return stock::equal_folded ( ending.get ( ), "body" ) || stock::equal_folded ( ending.get ( ), "motions" ) || stock::equal_folded ( ending.get ( ), "flesh" );
+
+}
+
+bool ship::ship_intro_files ( const ship_request& asked, ship_result& result ) {
+
+	for ( int32_t i = 0; i < asked.intros.count ( ) && !asked.server; i++ ) {
+
+		stock::text from = stock::path_join ( asked.content, asked.intros [ i ].path );
+		films::reader film;
+		stock::text why;
+
+		if ( asked.content.empty ( ) || !films::reader_open ( film, from, 0.0, why ) )
+			return ship_fail ( result, "an intro film cannot be shipped: ", asked.content.empty ( ) ? from : why );
+
+		if ( !ship_named_file ( asked, asked.intros [ i ].path, false, result ) )
+			return false;
+
+	}
+
+	return true;
 
 }
 

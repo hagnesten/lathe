@@ -308,7 +308,11 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 
 	graphics::canvas_rectangle ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ], black );
 	graphics::canvas_transform_push ( paint, shift );
-	play::play_draw ( *in, *plan, *host, screen, paint, 0.0f, 0.0f, width, height, time, playing && ( !tile.guest || tile.guest->session.peers.on ) ? &play.smooth : nullptr );
+
+	if ( playing && play::prelude_running ( play.prelude ) )
+		play::prelude_draw ( play.prelude, paint, 0.0f, 0.0f, width, height );
+	else
+		play::play_draw ( *in, *plan, *host, screen, paint, 0.0f, 0.0f, width, height, time, playing && ( !tile.guest || tile.guest->session.peers.on ) ? &play.smooth : nullptr );
 	graphics::canvas_transform_pop ( paint );
 
 	if ( tile.guest )

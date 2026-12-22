@@ -146,14 +146,7 @@ void play::screening_show ( screening_state& state, world::world& in, graphics::
 	if ( in.types.film < 0 )
 		return;
 
-	if ( !( state.root == paint.content_root ) ) {
-
-		screening_stop ( state );
-		state.root = paint.content_root;
-
-	}
-
-	state.round++;
+	screening_show_begin ( state, paint );
 
 	while ( world::query_each ( in, in.types.film, walk, chunk ) ) {
 
@@ -176,6 +169,25 @@ void play::screening_show ( screening_state& state, world::world& in, graphics::
 
 	}
 
+	screening_show_end ( state );
+
+}
+
+void play::screening_show_begin ( screening_state& state, const graphics::canvas& paint ) {
+
+	if ( !( state.root == paint.content_root ) ) {
+
+		screening_stop ( state );
+		state.root = paint.content_root;
+
+	}
+
+	state.round++;
+
+}
+
+void play::screening_show_end ( screening_state& state ) {
+
 	for ( int32_t i = state.screens.count ( ) - 1; i >= 0; i-- ) {
 
 		if ( state.round - state.screens [ i ].seen < SCREENING_IDLE )
@@ -185,6 +197,12 @@ void play::screening_show ( screening_state& state, world::world& in, graphics::
 		state.screens.remove ( i );
 
 	}
+
+}
+
+stock::text play::screening_key ( const graphics::canvas& paint, const stock::text& name ) {
+
+	return stock::writer ( ).add ( "full:" ).add ( stock::path_join ( paint.content_root, name ) ).take ( );
 
 }
 
@@ -233,7 +251,7 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 	if ( !screen->roll )
 		return;
 
-	stock::text key = stock::writer ( ).add ( "full:" ).add ( stock::path_join ( paint.content_root, name ) ).take ( );
+	stock::text key = screening_key ( paint, name );
 	int32_t which = films::reader_at ( screen->roll->from, one.time );
 	int64_t patience = paint.pictures.patient ? ROLLING_PATIENCE : screen->shown < 0 ? ROLLING_FIRST_WAIT : 0;
 
@@ -280,8 +298,7 @@ void play::screening_hear ( screening_state& state, hearing_state& hearing, worl
 	world::query_walk walk;
 	world::query_chunk chunk;
 
-	for ( screening_voice& one : state.voices )
-		one.seen = false;
+	screening_hear_begin ( state );
 
 	while ( in.types.film >= 0 && hearing.mixer.started ( ) && world::query_each ( in, in.types.film, walk, chunk ) ) {
 
@@ -296,6 +313,19 @@ void play::screening_hear ( screening_state& state, hearing_state& hearing, worl
 		}
 
 	}
+
+	screening_hear_end ( state, hearing );
+
+}
+
+void play::screening_hear_begin ( screening_state& state ) {
+
+	for ( screening_voice& one : state.voices )
+		one.seen = false;
+
+}
+
+void play::screening_hear_end ( screening_state& state, hearing_state& hearing ) {
 
 	for ( int32_t i = state.voices.count ( ) - 1; i >= 0; i-- ) {
 
@@ -313,8 +343,6 @@ void play::screening_hear ( screening_state& state, hearing_state& hearing, worl
 
 void play::screening_hear_one ( screening_state& state, hearing_state& hearing, world::world& in, world::entity one, const lathe::film& cell, const stock::text& path ) {
 
-	uint64_t key = world::scene_key ( in, one );
-	screening_voice* voice = nullptr;
 	hearing_way way;
 	float volume = stock::clamp ( cell.volume, 0.0f, 4.0f );
 	world::store_handle routed;
@@ -344,6 +372,14 @@ void play::screening_hear_one ( screening_state& state, hearing_state& hearing, 
 
 	}
 
+	screening_hear_as ( state, hearing, world::scene_key ( in, one ), cell, path, way, volume, hearing_bus ( hearing, world::store_text ( in.data, routed ) ) );
+
+}
+
+void play::screening_hear_as ( screening_state& state, hearing_state& hearing, uint64_t key, const lathe::film& cell, const stock::text& path, const hearing_way& way, float volume, int32_t bus ) {
+
+	screening_voice* voice = nullptr;
+
 	for ( screening_voice& each : state.voices )
 		if ( each.key == key )
 			voice = &each;
@@ -372,7 +408,7 @@ void play::screening_hear_one ( screening_state& state, hearing_state& hearing, 
 
 		how.volume = volume * way.gain;
 		how.speed = hearing_speed ( cell.speed );
-		how.bus = hearing_bus ( hearing, world::store_text ( in.data, routed ) );
+		how.bus = bus;
 		how.priority = MUSIC_PRIORITY;
 		how.fade_in = SCREENING_FADE;
 		how.placed = way.toward.x != 0.0f || way.toward.y != 0.0f || way.toward.z != 0.0f;

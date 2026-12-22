@@ -5,6 +5,7 @@
 #include "workshop/editors/editors.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/display/display.h"
+#include "workshop/introducing/introducing.h"
 #include "workshop/makers/makers.h"
 #include "play/session/session.h"
 #include "gpu/surfaces/surfaces.h"
@@ -465,6 +466,79 @@ void workshop::views_settings_word ( shell& made, stock::text& wanted ) {
 
 }
 
+void workshop::views_settings_intros ( shell& made, const project& game, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+
+	gui::label ( ui, "Intro films", gui::tone::TEXT );
+
+	for ( int32_t i = 0; i < game.intros.count ( ); i++ )
+		views_settings_intro ( made, game.intros [ i ], i, wanted );
+
+	if ( game.intros.count ( ) < INTROS_MOST )
+		views_settings_intro ( made, content::intro_film ( ), -1, wanted );
+
+	if ( game.intros.empty ( ) )
+		return;
+
+	views_settings_row ( made, "intro play row", "Try them", "Plays the scene with its intro films first" );
+
+	if ( gui::button ( ui, "Play" ) )
+		wanted = stock::text ( "play_start intro=true" );
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_settings_intro ( shell& made, const content::intro_film& film, int32_t place, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::text typed;
+	bool fresh = place < 0;
+	stock::text title = fresh ? stock::text ( "Add a film" ) : stock::writer ( ).add ( "Film " ).number ( place + 1 ).take ( );
+	stock::text key = stock::writer ( ).add ( "intro row " ).number ( place ).take ( );
+	action_line line ( "intro_set" );
+
+	views_settings_row ( made, key.get ( ), title.get ( ), fresh ? "A shipped game plays it before its first scene" : "Ticked, any key or click goes on" );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "film", film.path.get ( ), typed ) ) && !typed.empty ( ) && !( typed == film.path ) )
+		wanted = line.text ( "path", typed ).truth ( "hold", film.held ).number ( "at", place + 1 ).take ( );
+
+	gui::field_hint ( ui, at, "A film in the game's folder" );
+	gui::grow ( ui, at, 1.0f );
+
+	int32_t pick = ui.nodes.count ( );
+
+	if ( gui::button ( ui, "Browse..." ) )
+		made.settings_browse = stock::writer ( ).add ( INTRODUCING_BROWSE ).number ( place + 1 ).take ( );
+
+	gui::tip ( ui, pick, "Pick it with the system's file dialog" );
+
+	if ( !fresh ) {
+
+		int32_t skips = ui.nodes.count ( );
+
+		if ( gui::check ( ui, "skips", !film.held ) )
+			wanted = line.text ( "path", film.path ).truth ( "hold", !film.held ).number ( "at", place + 1 ).take ( );
+
+		gui::tip ( ui, skips, "Any key, button or click goes on to what comes next" );
+
+		int32_t away = ui.nodes.count ( );
+
+		if ( shell_icon_tool ( made, "Take this film out", "intro_drop", gui::glyph::CLOSE, gui::tone::NONE ) )
+			wanted = action_line ( "intro_drop" ).number ( "at", place + 1 ).take ( );
+
+		ui.nodes [ away ].want_width = made.look.control_height;
+		ui.nodes [ away ].want_height = made.look.control_height;
+
+	}
+
+	gui::end ( ui );
+
+}
+
 void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
@@ -564,6 +638,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "seed row", "Random seed", "A number, or new for another each start", stock::text ( seed.get ( ) ), "seed", false, wanted );
 	views_settings_text ( made, "posed joints row", "Posed joints", "Most joints posed a tick; 0 is no limit", stock::text ( joints.get ( ) ), "posed_joints", false, wanted );
 	views_settings_text ( made, "keep row", "Keep assets", "Seconds a dropped asset stays loaded", stock::text ( keep.get ( ) ), "keep", false, wanted );
+	views_settings_intros ( made, game, wanted );
 	gui::label ( ui, "Shared files", gui::tone::TEXT );
 
 	stock::text answers = content::speaking_is ( game.cache ) ? content::courier_words ( game.cache ) : stock::text ( );

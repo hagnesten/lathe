@@ -293,6 +293,7 @@ SOURCES = \
 	src/content/ids/ids.cpp \
 	src/content/importing/importing.cpp \
 	src/content/intake/intake.cpp \
+	src/content/intros/intros.cpp \
 	src/content/kinds/kinds.cpp \
 	src/content/links/links.cpp \
 	src/content/naming/naming.cpp \
@@ -919,6 +920,7 @@ SOURCES = \
 	src/play/posture/posture.cpp \
 	src/play/pour_looks/pour_looks.cpp \
 	src/play/pouring/pouring.cpp \
+	src/play/prelude/prelude.cpp \
 	src/play/probing/probing.cpp \
 	src/play/ragdolling/ragdolling.cpp \
 	src/play/readout/readout.cpp \
@@ -1339,6 +1341,7 @@ SOURCES = \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
+	src/tests/intros_tests/intros_tests.cpp \
 	src/tests/jellies_tests/jellies_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
 	src/tests/joint_tests/joint_tests.cpp \
@@ -1704,6 +1707,7 @@ SOURCES = \
 	src/workshop/hub/hub.cpp \
 	src/workshop/imports/imports.cpp \
 	src/workshop/interfacing/interfacing.cpp \
+	src/workshop/introducing/introducing.cpp \
 	src/workshop/journal/journal.cpp \
 	src/workshop/keeping/keeping.cpp \
 	src/workshop/keyframes/keyframes.cpp \
@@ -2163,6 +2167,7 @@ HEADERS = \
 	src/content/ids/ids.h \
 	src/content/importing/importing.h \
 	src/content/intake/intake.h \
+	src/content/intros/intros.h \
 	src/content/kinds/kinds.h \
 	src/content/links/links.h \
 	src/content/naming/naming.h \
@@ -2803,6 +2808,7 @@ HEADERS = \
 	src/play/posture/posture.h \
 	src/play/pour_looks/pour_looks.h \
 	src/play/pouring/pouring.h \
+	src/play/prelude/prelude.h \
 	src/play/probing/probing.h \
 	src/play/ragdolling/ragdolling.h \
 	src/play/readout/readout.h \
@@ -3238,6 +3244,7 @@ HEADERS = \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/interface_tests/interface_tests.h \
+	src/tests/intros_tests/intros_tests.h \
 	src/tests/jellies_tests/jellies_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
 	src/tests/joint_tests/joint_tests.h \
@@ -3605,6 +3612,7 @@ HEADERS = \
 	src/workshop/hub/hub.h \
 	src/workshop/imports/imports.h \
 	src/workshop/interfacing/interfacing.h \
+	src/workshop/introducing/introducing.h \
 	src/workshop/journal/journal.h \
 	src/workshop/keeping/keeping.h \
 	src/workshop/keyframes/keyframes.h \

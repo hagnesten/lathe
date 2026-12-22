@@ -226,6 +226,12 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 	if ( state.watch.on )
 		return watching_next ( state );
 
+	if ( prelude_running ( state.prelude ) )
+		return play_prelude ( state, now );
+
+	if ( !state.prelude.films.empty ( ) )
+		prelude_hear ( state.prelude, state.hearing );
+
 	if ( state.ticks < state.past.last )
 		play_forget_after ( state, state.ticks );
 
@@ -242,6 +248,17 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	if ( state.recording )
 		recording_note ( state, given );
+
+	return true;
+
+}
+
+bool play::play_prelude ( play_state& state, const input::device_frame* now ) {
+
+	input::device_frame idle;
+
+	prelude_step ( state.prelude, timing_step ( state.time ), now ? *now : idle );
+	prelude_hear ( state.prelude, state.hearing );
 
 	return true;
 
@@ -625,6 +642,8 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 void play::play_blend ( play_state& state, int64_t waited, int64_t interval ) {
 
+	state.prelude.past = state.paused ? 0.0 : static_cast < double > ( waited ) / 1.0e9;
+
 	if ( !state.time.smooth || !state.playing || state.paused || interval <= 0 || state.smooth.before.empty ( ) ) {
 
 		state.smooth.blend = 1.0f;
@@ -697,6 +716,7 @@ void play::play_stop ( play_state& state ) {
 	hearing_stop ( state.hearing );
 	net::errands_drop ( state.asking.errands );
 	screening_stop ( state.films );
+	prelude_stop ( state.prelude );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	jobs::crew_release ( state.crew );

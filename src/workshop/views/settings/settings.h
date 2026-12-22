@@ -29,6 +29,10 @@ namespace workshop {
 
 	void views_settings_editor ( shell& made, stock::text& wanted );
 
+	void views_settings_intros ( shell& made, const project& game, stock::text& wanted );
+
+	void views_settings_intro ( shell& made, const content::intro_film& film, int32_t place, stock::text& wanted );
+
 	void views_settings_project ( shell& made, stock::text& wanted );
 
 	void views_settings_checks ( shell& made, const project& game, stock::text& wanted );

@@ -331,6 +331,9 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 		state.play.aloud = true;
 		play::hearing_aloud ( state.play.hearing );
 
+		if ( !state.online.wish.asked )
+			play::prelude_start ( state.play.prelude, state.folder, state.game.intros );
+
 	}
 
 	os::window* shown = os::window_open ( shape );

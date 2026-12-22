@@ -33,7 +33,10 @@ void workshop::playing_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD,
 			.journaled = false,
 			.run = playing_start,
-			.arguments = { { .name = "paused", .kind = argument_kind::TRUTH, .tip = "true to start paused at tick 0", .fallback = "false" } }
+			.arguments = {
+				{ .name = "paused", .kind = argument_kind::TRUTH, .tip = "true to start paused at tick 0", .fallback = "false" },
+				{ .name = "intro", .kind = argument_kind::TRUTH, .tip = "true to play the project's intro films first, as the shipped game does; one player only", .fallback = "false" }
+			}
 		},
 		{
 			.name = "play_stop",
@@ -390,6 +393,7 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 bool workshop::playing_start ( action_context& at, const action_values& given, action_result& out ) {
 
 	const char* paused = given.get ( "paused" );
+	const char* intro = given.get ( "intro" );
 	network_setup online;
 
 	online.clients = at.game ? at.game->players : 1;
@@ -398,6 +402,9 @@ bool workshop::playing_start ( action_context& at, const action_values& given, a
 		return false;
 
 	at.play->paused = paused && stock::text ( paused ) == "true";
+
+	if ( intro && stock::text ( intro ) == "true" && at.game && !( at.network && at.network->running ) )
+		play::prelude_start ( at.play->prelude, browsing_root ( *at.game ), at.game->intros );
 
 	if ( at.play->paused )
 		out.message = stock::writer ( ).add ( out.message ).add ( ", paused at tick 0" ).take ( );

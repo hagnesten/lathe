@@ -63,6 +63,7 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	stock::lines_integer ( out, game.height );
 	stock::lines_end ( out );
 	content::parts_write ( game.parts, out );
+	content::intros_write ( game.intros, out );
 
 	if ( !game.host.empty ( ) ) {
 
@@ -185,7 +186,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			}
 
-		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "layer" ) || stock::lines_word_is ( document, line, 0, PARTS_WORD ) || net::rules_line ( document, line ) ) {
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "layer" ) || stock::lines_word_is ( document, line, 0, PARTS_WORD ) || stock::lines_word_is ( document, line, 0, INTROS_WORD ) || net::rules_line ( document, line ) ) {
 
 			stock::text problem;
 			bool read = false;
@@ -198,6 +199,8 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 				read = play::timing_rule_read ( document, line, out.time, problem );
 			else if ( stock::lines_word_is ( document, line, 0, PARTS_WORD ) )
 				read = content::parts_read ( document, line, out.parts, problem );
+			else if ( stock::lines_word_is ( document, line, 0, INTROS_WORD ) )
+				read = content::intros_read ( document, line, out.intros, problem );
 			else
 				read = play::timing_read ( document, line, out.time, problem );
 

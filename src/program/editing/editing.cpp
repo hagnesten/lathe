@@ -58,6 +58,7 @@
 #include "os/window/clipboard/clipboard.h"
 #include "os/window/monitor_hdr/monitor_hdr.h"
 #include "workshop/display/display.h"
+#include "workshop/introducing/introducing.h"
 #include "workshop/makers/makers.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
@@ -814,6 +815,17 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 	if ( !os::dialog_supported ( ) ) {
 
 		workshop::shell_say ( made, "type the path in the field; there is no file dialog here" );
+
+		return;
+
+	}
+
+	if ( field.starts ( INTRODUCING_BROWSE ) ) {
+
+		stock::text place = field.part ( stock::length ( INTRODUCING_BROWSE ), field.size ( ) - stock::length ( INTRODUCING_BROWSE ) );
+
+		if ( editing_pick_inside ( state, made, shown, "Pick a film", "Films", EDITING_FILMS, relative ) )
+			workshop::shell_act ( made, workshop::action_line ( "intro_set" ).text ( "path", relative ).text ( "at", place ) );
 
 		return;
 

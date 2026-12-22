@@ -11,6 +11,7 @@
 #include "content/links/links.h"
 #include "content/packs/writing/writing.h"
 #include "graphics/packs/packs.h"
+#include "content/intros/intros.h"
 #include "content/parts/parts.h"
 #include "ship/history/history.h"
 #include "ship/manifest/manifest.h"
@@ -50,6 +51,7 @@ namespace ship {
 		net::session_rules rules;
 		content::check_levels checks;
 		stock::list < content::game_part > parts;
+		stock::list < content::intro_film > intros;
 		stock::text host;
 		bool server = false;
 		play::meeting_rules layers;
@@ -107,6 +109,8 @@ namespace ship {
 	bool ship_used ( const content::link_file& one );
 
 	bool ship_posed ( const content::link_file& one );
+
+	bool ship_intro_files ( const ship_request& asked, ship_result& result );
 
 	bool ship_part_files ( const ship_request& asked, ship_result& result );
 

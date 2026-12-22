@@ -6,6 +6,7 @@
 #include "code/build/tools/tools.h"
 #include "graphics/packs/packs.h"
 #include "content/checking/checking.h"
+#include "content/intros/intros.h"
 #include "content/parts/parts.h"
 #include "play/timing/timing.h"
 #include "play/meeting/meeting.h"
@@ -43,6 +44,7 @@ namespace workshop {
 		net::session_rules online;
 		content::check_levels checks;
 		stock::list < content::game_part > parts;
+		stock::list < content::intro_film > intros;
 
 	};
 

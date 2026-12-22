@@ -287,6 +287,7 @@
     <ClCompile Include="src\content\ids\ids.cpp" />
     <ClCompile Include="src\content\importing\importing.cpp" />
     <ClCompile Include="src\content\intake\intake.cpp" />
+    <ClCompile Include="src\content\intros\intros.cpp" />
     <ClCompile Include="src\content\kinds\kinds.cpp" />
     <ClCompile Include="src\content\links\links.cpp" />
     <ClCompile Include="src\content\naming\naming.cpp" />
@@ -887,6 +888,7 @@
     <ClCompile Include="src\play\posture\posture.cpp" />
     <ClCompile Include="src\play\pour_looks\pour_looks.cpp" />
     <ClCompile Include="src\play\pouring\pouring.cpp" />
+    <ClCompile Include="src\play\prelude\prelude.cpp" />
     <ClCompile Include="src\play\probing\probing.cpp" />
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
     <ClCompile Include="src\play\readout\readout.cpp" />
@@ -1307,6 +1309,7 @@
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
+    <ClCompile Include="src\tests\intros_tests\intros_tests.cpp" />
     <ClCompile Include="src\tests\jellies_tests\jellies_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\joint_tests\joint_tests.cpp" />
@@ -1672,6 +1675,7 @@
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\imports\imports.cpp" />
     <ClCompile Include="src\workshop\interfacing\interfacing.cpp" />
+    <ClCompile Include="src\workshop\introducing\introducing.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\keeping\keeping.cpp" />
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp" />
@@ -2131,6 +2135,7 @@
     <ClInclude Include="src\content\ids\ids.h" />
     <ClInclude Include="src\content\importing\importing.h" />
     <ClInclude Include="src\content\intake\intake.h" />
+    <ClInclude Include="src\content\intros\intros.h" />
     <ClInclude Include="src\content\kinds\kinds.h" />
     <ClInclude Include="src\content\links\links.h" />
     <ClInclude Include="src\content\naming\naming.h" />
@@ -2758,6 +2763,7 @@
     <ClInclude Include="src\play\posture\posture.h" />
     <ClInclude Include="src\play\pour_looks\pour_looks.h" />
     <ClInclude Include="src\play\pouring\pouring.h" />
+    <ClInclude Include="src\play\prelude\prelude.h" />
     <ClInclude Include="src\play\probing\probing.h" />
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />
     <ClInclude Include="src\play\readout\readout.h" />
@@ -3193,6 +3199,7 @@
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />
+    <ClInclude Include="src\tests\intros_tests\intros_tests.h" />
     <ClInclude Include="src\tests\jellies_tests\jellies_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\joint_tests\joint_tests.h" />
@@ -3560,6 +3567,7 @@
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\imports\imports.h" />
     <ClInclude Include="src\workshop\interfacing\interfacing.h" />
+    <ClInclude Include="src\workshop\introducing\introducing.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\keeping\keeping.h" />
     <ClInclude Include="src\workshop\keyframes\keyframes.h" />

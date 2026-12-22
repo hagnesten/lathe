@@ -69,7 +69,10 @@ bool play::picture_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 
 	paint.pictures.patient = true;
 
-	play_draw ( *state.in, state.plan, state.host, job.screen, paint, 0.0f, 0.0f, job.width, job.height, play_shown_time ( state ), &state.smooth );
+	if ( prelude_running ( state.prelude ) )
+		prelude_draw ( state.prelude, paint, 0.0f, 0.0f, job.width, job.height );
+	else
+		play_draw ( *state.in, state.plan, state.host, job.screen, paint, 0.0f, 0.0f, job.width, job.height, play_shown_time ( state ), &state.smooth );
 
 	return true;
 

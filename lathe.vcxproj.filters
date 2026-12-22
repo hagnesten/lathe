@@ -883,6 +883,9 @@
     <Filter Include="src\content\intake">
       <UniqueIdentifier>{1272B0FA-5F98-C62D-8CF4-4B942916FAA2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\intros">
+      <UniqueIdentifier>{F3B31471-71EC-EB2A-E496-E0E3FCC43455}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\kinds">
       <UniqueIdentifier>{D69A07A8-C424-5813-5FD6-58CCA8277DF5}</UniqueIdentifier>
     </Filter>
@@ -3016,6 +3019,9 @@
     <Filter Include="src\play\pouring">
       <UniqueIdentifier>{640203B3-C27B-C76B-DE86-B0BF522FEE4C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\prelude">
+      <UniqueIdentifier>{334EDBB6-65A5-8FC4-CD0D-1857B7FF383A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\probing">
       <UniqueIdentifier>{A21064EB-6BA2-F093-6C5A-3C3B13359351}</UniqueIdentifier>
     </Filter>
@@ -4432,6 +4438,9 @@
     <Filter Include="src\tests\interface_tests">
       <UniqueIdentifier>{26EB61A7-BE29-95D0-1D5D-399509FEEF5E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\intros_tests">
+      <UniqueIdentifier>{A621DC5E-31F6-952A-858F-76355A39AEC6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\jellies_tests">
       <UniqueIdentifier>{CC960128-4849-21AE-DBD7-6D32A41A6C10}</UniqueIdentifier>
     </Filter>
@@ -5547,6 +5556,9 @@
     </Filter>
     <Filter Include="src\workshop\interfacing">
       <UniqueIdentifier>{6CD43AF0-0956-9A14-5046-E4AD0DF856A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\introducing">
+      <UniqueIdentifier>{D9B6A623-A13B-0431-471C-D32EE7AC410D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
@@ -6977,6 +6989,9 @@
     </ClCompile>
     <ClCompile Include="src\content\intake\intake.cpp">
       <Filter>src\content\intake</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\intros\intros.cpp">
+      <Filter>src\content\intros</Filter>
     </ClCompile>
     <ClCompile Include="src\content\kinds\kinds.cpp">
       <Filter>src\content\kinds</Filter>
@@ -8778,6 +8793,9 @@
     <ClCompile Include="src\play\pouring\pouring.cpp">
       <Filter>src\play\pouring</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\prelude\prelude.cpp">
+      <Filter>src\play\prelude</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\probing\probing.cpp">
       <Filter>src\play\probing</Filter>
     </ClCompile>
@@ -10038,6 +10056,9 @@
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp">
       <Filter>src\tests\interface_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\intros_tests\intros_tests.cpp">
+      <Filter>src\tests\intros_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\jellies_tests\jellies_tests.cpp">
       <Filter>src\tests\jellies_tests</Filter>
     </ClCompile>
@@ -11132,6 +11153,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\interfacing\interfacing.cpp">
       <Filter>src\workshop\interfacing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\introducing\introducing.cpp">
+      <Filter>src\workshop\introducing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
@@ -12505,6 +12529,9 @@
     </ClInclude>
     <ClInclude Include="src\content\intake\intake.h">
       <Filter>src\content\intake</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\intros\intros.h">
+      <Filter>src\content\intros</Filter>
     </ClInclude>
     <ClInclude Include="src\content\kinds\kinds.h">
       <Filter>src\content\kinds</Filter>
@@ -14387,6 +14414,9 @@
     <ClInclude Include="src\play\pouring\pouring.h">
       <Filter>src\play\pouring</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\prelude\prelude.h">
+      <Filter>src\play\prelude</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\probing\probing.h">
       <Filter>src\play\probing</Filter>
     </ClInclude>
@@ -15692,6 +15722,9 @@
     <ClInclude Include="src\tests\interface_tests\interface_tests.h">
       <Filter>src\tests\interface_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\intros_tests\intros_tests.h">
+      <Filter>src\tests\intros_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\jellies_tests\jellies_tests.h">
       <Filter>src\tests\jellies_tests</Filter>
     </ClInclude>
@@ -16792,6 +16825,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\interfacing\interfacing.h">
       <Filter>src\workshop\interfacing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\introducing\introducing.h">
+      <Filter>src\workshop\introducing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>

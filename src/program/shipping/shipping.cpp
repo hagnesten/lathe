@@ -60,6 +60,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 		asked.mixer = workshop::project_path ( game, game.mixer );
 		asked.checks = game.checks;
 		asked.parts = game.parts;
+		asked.intros = game.intros;
 		asked.host = game.host;
 
 	}
