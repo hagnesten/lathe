@@ -157,6 +157,10 @@ void code::statements_one ( translation& t ) {
 
 		declarations_using ( t );
 
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_NAMESPACE && read_mark ( t, "=", 2 ) ) {
+
+		declarations_namespace ( t );
+
 	} else if ( one.kind == token_kind::NAME && one.name >= KEYWORD_FINAL && read_mark ( t, ":", 1 ) && !read_mark ( t, "::", 1 ) ) {
 
 		int32_t block = statements_label ( t, one.name, place, true );
@@ -242,7 +246,7 @@ bool code::statements_starts_declaration ( translation& t ) {
 
 	} else if ( piece_mark ( next, "(" ) ) {
 
-		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0;
+		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_VECTORCALL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0;
 
 	} else if ( next.kind == token_kind::NAME && next.name == KEYWORD_CONST ) {
 

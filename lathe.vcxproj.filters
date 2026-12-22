@@ -160,6 +160,9 @@
     <Filter Include="src\code\compile\front\bitfields">
       <UniqueIdentifier>{EAD5A06E-0C2E-7058-F497-BBAF064D688C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\builtin_types">
+      <UniqueIdentifier>{5F59F2F2-B1A7-2560-058B-AB772E5A80D5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\calls">
       <UniqueIdentifier>{DA32DF68-5200-0F7A-B4EE-FB809AA5622D}</UniqueIdentifier>
     </Filter>
@@ -319,6 +322,9 @@
     <Filter Include="src\code\compile\front\overloads">
       <UniqueIdentifier>{B013F62A-82ED-C201-EAD7-648F3491C4AB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\possible">
+      <UniqueIdentifier>{B705958F-94CD-E03E-BC25-F188CE09F5ED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\qualify">
       <UniqueIdentifier>{C7DADEE3-08B4-E9BA-2AE1-2AD80E61505C}</UniqueIdentifier>
     </Filter>
@@ -375,6 +381,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\throws">
       <UniqueIdentifier>{5CCEA24F-616C-D9BE-A4BF-0243451A1D26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\traits">
+      <UniqueIdentifier>{9D7BF857-69E1-4957-92D6-4F45A5617773}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\translate">
       <UniqueIdentifier>{1A0FA2FA-019C-5608-089A-F2E4710F442C}</UniqueIdentifier>
@@ -2281,6 +2290,9 @@
     <Filter Include="src\tests\hdr_tests">
       <UniqueIdentifier>{1383B436-DE78-DB29-78E1-7FB89ABF70B6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\header_form_tests">
+      <UniqueIdentifier>{604B720C-6555-6A4C-698D-FA59B0691CCE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\hearing_tests">
       <UniqueIdentifier>{D6E8C9D5-8711-9854-9CBD-181B2F077155}</UniqueIdentifier>
     </Filter>
@@ -2694,6 +2706,9 @@
     </Filter>
     <Filter Include="src\tests\timing_tests">
       <UniqueIdentifier>{45E01A3E-AD2F-8EDA-0FD2-30FD1E85D4C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\trait_tests">
+      <UniqueIdentifier>{39126717-8460-1C30-F718-F79ABA91ADDB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\transport_tests">
       <UniqueIdentifier>{4D674C0F-791B-989E-CB7C-6FA764B72EB8}</UniqueIdentifier>
@@ -3366,6 +3381,9 @@
     <ClCompile Include="src\code\compile\front\bitfields\bitfields.cpp">
       <Filter>src\code\compile\front\bitfields</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\builtin_types\builtin_types.cpp">
+      <Filter>src\code\compile\front\builtin_types</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\calls\calls.cpp">
       <Filter>src\code\compile\front\calls</Filter>
     </ClCompile>
@@ -3516,6 +3534,9 @@
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp">
       <Filter>src\code\compile\front\overloads</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\possible\possible.cpp">
+      <Filter>src\code\compile\front\possible</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp">
       <Filter>src\code\compile\front\qualify</Filter>
     </ClCompile>
@@ -3569,6 +3590,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\throws\throws.cpp">
       <Filter>src\code\compile\front\throws</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\traits\traits.cpp">
+      <Filter>src\code\compile\front\traits</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\translate\translate.cpp">
       <Filter>src\code\compile\front\translate</Filter>
@@ -5106,6 +5130,9 @@
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
       <Filter>src\tests\hdr_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\header_form_tests\header_form_tests.cpp">
+      <Filter>src\tests\header_form_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
       <Filter>src\tests\hearing_tests</Filter>
     </ClCompile>
@@ -5513,6 +5540,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp">
       <Filter>src\tests\timing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\trait_tests\trait_tests.cpp">
+      <Filter>src\tests\trait_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\transport_tests\transport_tests.cpp">
       <Filter>src\tests\transport_tests</Filter>
@@ -6119,6 +6149,9 @@
     <ClInclude Include="src\code\compile\front\bitfields\bitfields.h">
       <Filter>src\code\compile\front\bitfields</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\builtin_types\builtin_types.h">
+      <Filter>src\code\compile\front\builtin_types</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\calls\calls.h">
       <Filter>src\code\compile\front\calls</Filter>
     </ClInclude>
@@ -6272,6 +6305,9 @@
     <ClInclude Include="src\code\compile\front\overloads\overloads.h">
       <Filter>src\code\compile\front\overloads</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\possible\possible.h">
+      <Filter>src\code\compile\front\possible</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\qualify\qualify.h">
       <Filter>src\code\compile\front\qualify</Filter>
     </ClInclude>
@@ -6325,6 +6361,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\throws\throws.h">
       <Filter>src\code\compile\front\throws</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\traits\traits.h">
+      <Filter>src\code\compile\front\traits</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\translate\translate.h">
       <Filter>src\code\compile\front\translate</Filter>
@@ -7976,6 +8015,9 @@
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h">
       <Filter>src\tests\hdr_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\header_form_tests\header_form_tests.h">
+      <Filter>src\tests\header_form_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h">
       <Filter>src\tests\hearing_tests</Filter>
     </ClInclude>
@@ -8386,6 +8428,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\timing_tests\timing_tests.h">
       <Filter>src\tests\timing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\trait_tests\trait_tests.h">
+      <Filter>src\tests\trait_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\transport_tests\transport_tests.h">
       <Filter>src\tests\transport_tests</Filter>

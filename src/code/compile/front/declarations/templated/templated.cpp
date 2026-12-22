@@ -231,22 +231,31 @@ void code::templated_partial ( translation& t, const class_head& head, const sto
 	read_skip_attributes ( t );
 	made.is_final = read_take ( t, KEYWORD_FINAL );
 	made.bases_first = templates_skip_bases ( t );
+	made.has_body = read_mark ( t, "{" );
+	made.first = t.at;
 
-	if ( !read_mark ( t, "{" ) ) {
+	if ( made.has_body )
+		read_skip_balanced ( t );
 
-		read_problem ( t, t.at, "a partial specialization needs a body" );
-		read_skip_statement ( t );
+	made.end = t.at;
+	read_expect ( t, ";" );
+
+	int32_t earlier = outside_partial ( t, primary, index );
+
+	if ( earlier < 0 ) {
+
+		t.templates [ primary ].partials.push ( index );
 
 		return;
 
 	}
 
-	made.first = t.at;
-	read_skip_balanced ( t );
-	made.end = t.at;
-	made.has_body = true;
-	t.templates [ primary ].partials.push ( index );
-	read_expect ( t, ";" );
+	const template_entry whole = t.templates [ index ];
+
+	if ( whole.has_body && t.templates [ earlier ].has_body )
+		read_problem ( t, head.place, "this partial specialization is defined twice" );
+	else if ( whole.has_body )
+		t.templates [ earlier ] = whole;
 
 }
 

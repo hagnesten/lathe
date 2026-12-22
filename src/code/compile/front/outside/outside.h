@@ -30,6 +30,8 @@ namespace code {
 
 	bool outside_specialization ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs );
 
+	int32_t outside_partial ( translation& t, int32_t primary, int32_t index );
+
 	void outside_apply ( translation& t, int32_t outside_index, int32_t record_index );
 
 }

@@ -209,7 +209,11 @@ void code::outside_skip ( translation& t ) {
 
 		}
 
-		if ( read_mark ( t, "=" ) ) {
+		if ( read_take ( t, KEYWORD_OPERATOR ) ) {
+
+			t.at++;
+
+		} else if ( read_mark ( t, "=" ) ) {
 
 			t.at = templates_statement_end ( t, t.at );
 
@@ -238,7 +242,13 @@ void code::outside_skip ( translation& t ) {
 
 bool code::outside_member ( translation& t, const stock::list < template_parameter >& parameters ) {
 
-	int32_t first = t.at;
+	token_span needs;
+
+	if ( read_is ( t, KEYWORD_REQUIRES ) )
+		needs = { t.at + 1, concepts_skip_constraint ( t, t.at + 1 ) };
+
+	int32_t begins = t.at;
+	int32_t first = needs.first < 0 ? begins : needs.end;
 	int32_t at = outside_skip_heads ( t, first );
 
 	if ( t.tokens [ at ].kind == token_kind::NAME && ( t.tokens [ at ].name == KEYWORD_STRUCT || t.tokens [ at ].name == KEYWORD_CLASS || t.tokens [ at ].name == KEYWORD_UNION ) ) {
@@ -246,7 +256,7 @@ bool code::outside_member ( translation& t, const stock::list < template_paramet
 		t.at = at + 1;
 		read_skip_attributes ( t );
 		at = t.at;
-		t.at = first;
+		t.at = begins;
 
 	}
 
@@ -265,23 +275,13 @@ bool code::outside_member ( translation& t, const stock::list < template_paramet
 	made.pattern_end = owner.pattern_end;
 	made.first = first;
 	made.place = at;
+	made.needs = needs;
+	t.at = first;
 	outside_skip ( t );
 	t.templates [ index ].end = t.at;
 
-	int32_t target = owner.template_index;
-	stock::list < template_argument > pattern;
-
-	if ( !deduction_pattern ( t, index, pattern ) )
-		return true;
-
-	for ( int32_t partial : t.templates [ owner.template_index ].partials ) {
-
-		stock::list < template_argument > other;
-
-		if ( deduction_pattern ( t, partial, other ) && types_same_arguments ( t.types, pattern.data ( ), pattern.count ( ), other.data ( ), other.count ( ) ) )
-			target = partial;
-
-	}
+	int32_t partial = outside_partial ( t, owner.template_index, index );
+	int32_t target = partial >= 0 ? partial : owner.template_index;
 
 	t.templates [ target ].outsides.push ( index );
 
@@ -289,6 +289,26 @@ bool code::outside_member ( translation& t, const stock::list < template_paramet
 		outside_apply ( t, index, t.templates [ target ].records [ i ] );
 
 	return true;
+
+}
+
+int32_t code::outside_partial ( translation& t, int32_t primary, int32_t index ) {
+
+	stock::list < template_argument > pattern;
+
+	if ( !deduction_pattern ( t, index, pattern ) )
+		return -1;
+
+	for ( int32_t partial : t.templates [ primary ].partials ) {
+
+		stock::list < template_argument > other;
+
+		if ( deduction_pattern ( t, partial, other ) && types_same_arguments ( t.types, pattern.data ( ), pattern.count ( ), other.data ( ), other.count ( ) ) && templates_same_constraints ( t, partial, index ) )
+			return partial;
+
+	}
+
+	return -1;
 
 }
 

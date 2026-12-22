@@ -7,6 +7,7 @@
 #include "code/compile/front/narrowing/narrowing.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/traits/traits.h"
 #include "code/compile/front/types/types.h"
 
 bool code::aggregates_braced ( translation& t, const init_place& at, int32_t type, int32_t place ) {
@@ -62,6 +63,83 @@ bool code::aggregates_braced ( translation& t, const init_place& at, int32_t typ
 	read_leave ( t );
 
 	return fine;
+
+}
+
+bool code::aggregates_spreads ( translation& t, int32_t type, const stock::list < operand >& given ) {
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( given.empty ( ) || ( one.kind == type_kind::ARRAY ? given [ 0 ].kind == operand_kind::BRACED || initialize_is_text ( t, types_unqualified ( t.types, type ), given [ 0 ].type ) : one.kind != type_kind::RECORD || !traits_aggregate ( t, one.entity ) ) )
+		return false;
+
+	return given.count ( ) > 1 || ( given [ 0 ].kind != operand_kind::BRACED && !aggregates_takes ( t, type, given [ 0 ] ) );
+
+}
+
+void code::aggregates_values ( translation& t, const init_place& at, int32_t type, const stock::list < operand >& given, int32_t place ) {
+
+	if ( given.empty ( ) ) {
+
+		initialize_value ( t, at, type, place );
+
+		return;
+
+	}
+
+	if ( !aggregates_spreads ( t, type, given ) ) {
+
+		if ( given.count ( ) != 1 )
+			read_problem ( t, place, "a type that is neither an aggregate nor a class with constructors takes one value in ( )" );
+		else if ( given [ 0 ].kind != operand_kind::BRACED )
+			initialize_from ( t, at, type, types_is_record ( t.types, type ) ? initialize_as_class ( t, type, given [ 0 ], true, place ) : given [ 0 ], place );
+		else {
+
+			int32_t back = t.at;
+
+			t.at = static_cast < int32_t > ( given [ 0 ].number );
+			aggregates_braced ( t, at, type, place );
+			t.at = back;
+
+		}
+
+		return;
+
+	}
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	const record made = one.kind == type_kind::RECORD ? t.records [ one.entity ] : record ( );
+	int64_t bases = made.bases.count ( );
+	int64_t limit = one.kind == type_kind::ARRAY ? one.length : made.is_union ? 1 : bases + made.fields.count ( );
+
+	if ( given.count ( ) > limit ) {
+
+		read_problem ( t, place, one.kind == type_kind::ARRAY ? "too many values for this array" : "too many values for this class" );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < given.count ( ); i++ ) {
+
+		stock::list < operand > alone;
+		init_place inner = one.kind == type_kind::ARRAY ? initialize_at ( at, i * scopes_size ( t, one.base ) ) : i < bases ? initialize_at ( at, made.base_offsets [ i ] ) : initialize_field ( at, t.fields [ made.fields [ i - static_cast < int32_t > ( bases ) ] ] );
+		int32_t inside = one.kind == type_kind::ARRAY ? one.base : i < bases ? t.records [ made.bases [ i ] ].type : t.fields [ made.fields [ i - static_cast < int32_t > ( bases ) ] ].type;
+
+		alone.push ( given [ i ] );
+
+		if ( given [ i ].kind == operand_kind::BRACED )
+			aggregates_values ( t, inner, inside, alone, place );
+		else
+			initialize_from ( t, inner, inside, given [ i ], place );
+
+	}
+
+	if ( one.kind == type_kind::RECORD )
+		aggregates_rest ( t, at, one.entity, static_cast < int32_t > ( bases ), given.count ( ), static_cast < int32_t > ( limit ), place );
+
+	for ( int64_t i = given.count ( ); one.kind == type_kind::ARRAY && i < one.length; i++ )
+		initialize_value ( t, initialize_at ( at, i * scopes_size ( t, one.base ) ), one.base, place );
 
 }
 

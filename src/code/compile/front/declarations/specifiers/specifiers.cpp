@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/builtin_types/builtin_types.h"
 #include "code/compile/front/declarations/classes/classes.h"
 #include "code/compile/front/declarations/enums/enums.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -53,6 +54,9 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 	if ( t.extern_c > 0 && t.scopes [ t.current ].kind != scope_kind::RECORD )
 		out.is_extern_c = true;
+
+	out.is_extern = t.linked;
+	t.linked = false;
 
 	for ( ;; ) {
 
@@ -249,7 +253,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( any )
 			break;
 
-		if ( word >= KEYWORD_FINAL ) {
+		if ( word >= KEYWORD_FINAL || builtin_types_named ( t ) ) {
 
 			int32_t type = 0;
 

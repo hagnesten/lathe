@@ -514,7 +514,7 @@ void code::mangle_function_type ( translation& t, mangle_state& state, int32_t f
 	stock::list < int32_t > parameters;
 
 	parameters.add ( t.types.lists.data ( ) + type.first, type.count );
-	out.letter ( 'A' );
+	out.letter ( ( type.qualifiers & TYPES_VECTOR_CALL ) ? 'Q' : 'A' );
 
 	if ( structor )
 		out.letter ( '@' );

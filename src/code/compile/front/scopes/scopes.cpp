@@ -352,7 +352,7 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 		case type_kind::FUNCTION:
 
 			scopes_write_type ( t, one.base, out );
-			out.letter ( '(' );
+			out.add ( ( one.qualifiers & TYPES_VECTOR_CALL ) ? " __vectorcall(" : "(" );
 
 			for ( int32_t i = 0; i < one.count; i++ ) {
 

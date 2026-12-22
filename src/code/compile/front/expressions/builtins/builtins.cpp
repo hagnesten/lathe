@@ -232,18 +232,6 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 
 		}
 
-		case supplied_kind::COPYABLE:
-		case supplied_kind::DESTRUCTIBLE: {
-
-			int32_t type = declarations_type_id ( t );
-
-			if ( type == 0 || !scopes_complete ( t, type, place ) )
-				return expressions_bad ( );
-
-			return convert_bool ( !cleanup_needed ( t, type ) && ( called.kind == supplied_kind::DESTRUCTIBLE || ( !initialize_copy_nontrivial ( t, type ) && !initialize_assign_nontrivial ( t, type ) ) ) );
-
-		}
-
 		case supplied_kind::FRAME: {
 
 			operand level;

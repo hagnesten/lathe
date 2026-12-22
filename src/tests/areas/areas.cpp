@@ -69,6 +69,7 @@
 #include "tests/gui_tests/gui_tests.h"
 #include "tests/guide_tests/guide_tests.h"
 #include "tests/hdr_tests/hdr_tests.h"
+#include "tests/header_form_tests/header_form_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
 #include "tests/hiding_tests/hiding_tests.h"
 #include "tests/history_tests/history_tests.h"
@@ -196,6 +197,7 @@
 #include "tests/tiled_tests/tiled_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/timing_tests/timing_tests.h"
+#include "tests/trait_tests/trait_tests.h"
 #include "tests/transport_tests/transport_tests.h"
 #include "tests/trial_tests/trial_tests.h"
 #include "tests/turned_tests/turned_tests.h"
@@ -285,6 +287,7 @@ void tests::areas_add ( suite& into ) {
 	gui_tests ( into );
 	guide_tests ( into );
 	hdr_tests ( into );
+	header_form_tests ( into );
 	hearing_tests ( into );
 	hiding_tests ( into );
 	history_tests ( into );
@@ -412,6 +415,7 @@ void tests::areas_add ( suite& into ) {
 	tiled_tests ( into );
 	tiling_tests ( into );
 	timing_tests ( into );
+	trait_tests ( into );
 	transport_tests ( into );
 	trial_tests ( into );
 	turned_tests ( into );

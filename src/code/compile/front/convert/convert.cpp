@@ -298,12 +298,9 @@ code::operand code::convert_address ( translation& t, const operand& from ) {
 
 bool code::convert_is_null ( const translation& t, const operand& from ) {
 
-	if ( from.kind != operand_kind::CONSTANT || from.global >= 0 )
-		return false;
-
 	type_kind kind = types_kind ( t.types, from.type );
 
-	return kind == type_kind::NULLPTR || ( types_is_integer ( t.types, from.type ) && kind != type_kind::BOOL && from.number == 0 );
+	return kind == type_kind::NULLPTR || ( from.kind == operand_kind::CONSTANT && from.global < 0 && types_is_integer ( t.types, from.type ) && kind != type_kind::BOOL && from.number == 0 );
 
 }
 

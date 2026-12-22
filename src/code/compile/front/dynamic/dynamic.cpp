@@ -323,12 +323,7 @@ void code::dynamic_initialize ( translation& t, int32_t object, int32_t type, in
 
 	}
 
-	if ( arguments.empty ( ) )
-		initialize_value ( t, at, type, place );
-	else if ( arguments.count ( ) == 1 )
-		initialize_from ( t, at, type, arguments [ 0 ], place );
-	else
-		read_problem ( t, place, "a type without constructors takes one value in ( )" );
+	aggregates_values ( t, at, type, arguments, place );
 
 }
 
@@ -343,8 +338,12 @@ void code::dynamic_initialize_array ( translation& t, int32_t object, int32_t el
 
 		if ( !read_mark ( t, ")", 1 ) ) {
 
-			read_problem ( t, t.at, "an array made by new takes ( ) or { }, not values in ( )" );
-			read_skip_balanced ( t );
+			stock::list < operand > arguments;
+
+			if ( expressions_arguments ( t, arguments ) && count.kind == operand_kind::CONSTANT )
+				aggregates_values ( t, at, types_array ( t.types, element, count.number ), arguments, place );
+			else
+				read_problem ( t, place, "an array whose length is known only at run time takes ( ) or { }, not values in ( )" );
 
 			return;
 

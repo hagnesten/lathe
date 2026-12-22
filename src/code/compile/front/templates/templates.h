@@ -47,6 +47,8 @@ namespace code {
 
 	void templates_element_end ( translation& t, const pack_expansion& packs );
 
+	bool templates_settle_value ( translation& t, int32_t template_index, int32_t parameter, const stock::list < template_argument >& before, template_argument& value );
+
 	bool templates_normalize ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, stock::list < template_argument >& out, int32_t place );
 
 	int32_t templates_bind ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count );

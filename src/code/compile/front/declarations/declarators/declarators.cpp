@@ -58,6 +58,9 @@ uint8_t code::declarations_function_qualifiers ( translation& t, const declarato
 
 	uint8_t qualifiers = scopes_object_qualifiers ( named.object_flags );
 
+	if ( named.vector_call )
+		qualifiers |= TYPES_VECTOR_CALL;
+
 	if ( named.no_throw )
 		qualifiers |= TYPES_NOEXCEPT;
 
@@ -102,6 +105,14 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 	for ( ;; ) {
 
 		read_join ( out.marks, read_attributes ( t ) );
+
+		if ( read_take ( t, KEYWORD_VECTORCALL ) ) {
+
+			out.vector_call = true;
+
+			continue;
+
+		}
 
 		if ( read_take_mark ( t, "*" ) ) {
 
@@ -161,17 +172,25 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 	bool wrapped = !abstract && read_mark ( t, "(" ) && read_peek ( t, 1 ).kind == token_kind::NAME && read_peek ( t, 1 ).name >= KEYWORD_FINAL && read_mark ( t, ")", 2 );
 
-	if ( !wrapped && ( read_mark ( t, "(" ) && ( read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_mark ( t, "&&", 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0 ) ) ) {
+	if ( !wrapped && ( read_mark ( t, "(" ) && ( read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_mark ( t, "&&", 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_VECTORCALL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0 ) ) ) {
 
 		int32_t open = t.at;
 		int32_t close = read_close_of ( t, open );
 
+		t.at = open + 1;
+
+		bool vector = read_take ( t, KEYWORD_VECTORCALL );
+		int32_t inside = t.at;
+
 		t.at = close + 1;
 		declarations_suffixes ( t, type, out, 1 );
 
+		if ( vector && types_kind ( t.types, type ) == type_kind::FUNCTION )
+			type = types_function_as ( t.types, type, types_at ( t.types, type ).qualifiers | TYPES_VECTOR_CALL );
+
 		int32_t after = t.at;
 
-		t.at = open + 1;
+		t.at = inside;
 		read_skip_attributes ( t );
 
 		bool fine = declarations_declarator ( t, type, out, abstract );
@@ -495,6 +514,9 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 		if ( result == type_kind::ARRAY || result == type_kind::FUNCTION )
 			read_problem ( t, out.place, "a function cannot return an array or a function" );
 
+		if ( out.vector_call && depth == 0 )
+			qualifiers |= TYPES_VECTOR_CALL;
+
 		type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), variadic, qualifiers );
 
 	}
@@ -793,7 +815,7 @@ bool code::declarations_starts_parameter ( translation& t ) {
 
 bool code::declarations_are_values ( translation& t, bool outside ) {
 
-	if ( read_mark ( t, ")", 1 ) || ( read_is ( t, KEYWORD_VOID, 1 ) && read_mark ( t, ")", 2 ) ) )
+	if ( read_mark ( t, ")", 1 ) || ( read_mark ( t, "[", 1 ) && read_mark ( t, "[", 2 ) ) || ( read_is ( t, KEYWORD_VOID, 1 ) && read_mark ( t, ")", 2 ) ) )
 		return false;
 
 	if ( t.emit < 0 ) {

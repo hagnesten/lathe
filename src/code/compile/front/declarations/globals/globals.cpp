@@ -28,7 +28,9 @@ int32_t code::declarations_constant_type ( translation& t, int32_t type ) {
 
 int32_t code::declarations_deduce ( translation& t, int32_t declared, bool constant ) {
 
-	if ( !read_mark ( t, "=" ) )
+	const char* close = read_mark ( t, "{" ) ? "}" : read_mark ( t, "(" ) ? ")" : ";";
+
+	if ( !read_mark ( t, "=" ) && close [ 0 ] == ';' )
 		return declared;
 
 	int32_t start = t.at;
@@ -39,14 +41,14 @@ int32_t code::declarations_deduce ( translation& t, int32_t declared, bool const
 
 	operand sample = expressions_settled ( t, expressions_assignment ( t ) );
 	int32_t exact = closures_is_exact ( t, declared ) ? expressions_type_of ( t, sample, start + 1, t.at ) : 0;
-
+	bool alone = close [ 0 ] == ';' || read_mark ( t, close );
 	t.discard = discard;
 	t.at = start;
 
 	if ( exact != 0 )
 		return constant ? types_qualified ( t.types, exact, TYPES_CONST ) : exact;
 
-	if ( expressions_is_bad ( sample ) || types_kind ( t.types, sample.type ) == type_kind::VOID )
+	if ( !alone || expressions_is_bad ( sample ) || types_kind ( t.types, sample.type ) == type_kind::VOID )
 		return declared;
 
 	int32_t deduced = closures_deduce ( t, declared, sample );
@@ -172,7 +174,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	if ( kind == type_kind::VOID || kind == type_kind::AUTO ) {
 
-		read_problem ( t, named.place, kind == type_kind::VOID ? "a variable cannot be void" : "a global declared auto needs = and a value to take its type from" );
+		read_problem ( t, named.place, kind == type_kind::VOID ? "a variable cannot be void" : "auto needs one value to take its type from" );
 
 		if ( read_take_mark ( t, "=" ) )
 			read_skip_to ( t, ";" );

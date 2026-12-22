@@ -18,6 +18,7 @@ namespace code {
 		uint32_t object_flags = 0;
 		uint32_t virtual_flags = 0;
 		bool no_throw = false;
+		bool vector_call = false;
 		int32_t noexcept_first = -1;
 		uint32_t special = 0;
 		int32_t inits_first = -1;

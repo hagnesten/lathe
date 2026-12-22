@@ -127,7 +127,10 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 	int32_t chosen = deduction_choose_partial ( t, template_index, arguments.data ( ), count, bound );
 	int32_t source = chosen >= 0 ? chosen : template_index;
 
-	if ( !t.templates [ source ].has_body || !read_enter ( t ) ) {
+	if ( !t.templates [ source ].has_body )
+		return;
+
+	if ( !read_enter ( t ) ) {
 
 		read_leave ( t );
 

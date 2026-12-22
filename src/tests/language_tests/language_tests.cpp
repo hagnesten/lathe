@@ -342,6 +342,7 @@ void tests::lambdas_copy_what_they_capture ( check& report ) {
 	conform_refused ( "struct s { int a : 3; };\nvoid f ( s& one ) {\n\tauto& [ a ] = one;\n\tauto g = [ &a ] { return a; };\n}\n", "a bit-field cannot be captured by reference", 4, 14, report );
 
 }
+
 void tests::lambdas_become_function_pointers ( check& report ) {
 
 	language_runs ( R"(
@@ -665,6 +666,7 @@ void tests::braces_keep_every_value ( check& report ) {
 	)", "[dcl.init.list] braces take constants that fit, and a value for an enum with a fixed type", report );
 
 }
+
 void tests::braces_refuse_lost_values ( check& report ) {
 
 	conform_refused ( "char a { 300 };\n", "300 does not fit char, so { } refuses it without a cast", 1, 10, report );
@@ -677,6 +679,7 @@ void tests::braces_refuse_lost_values ( check& report ) {
 	conform_refused ( "enum e : unsigned char { };\ne x = { 1 };\n", "cannot convert int to e without a cast", 2, 3, report );
 
 }
+
 void tests::linkage_blocks_and_attributes_reach_only_their_names ( check& report ) {
 
 	language_runs ( R"(
@@ -704,6 +707,7 @@ void tests::linkage_blocks_and_attributes_reach_only_their_names ( check& report
 	conform_refused ( "static_assert ( 1 == 2, \"one \"\n\t\"two\" );\n", "static_assert failed: one two", 1, 1, report );
 
 }
+
 void tests::final_and_override_are_checked ( check& report ) {
 
 	language_runs ( R"(
@@ -726,6 +730,7 @@ void tests::final_and_override_are_checked ( check& report ) {
 	conform_refused ( "struct a {\n\tvoid f ( ) final;\n};\n", "f is marked final, but it is not virtual", 2, 7, report );
 
 }
+
 void tests::literal_operators_are_called ( check& report ) {
 
 	language_runs ( R"x(
@@ -766,6 +771,7 @@ void tests::literal_operators_are_called ( check& report ) {
 	conform_refused ( "int operator\"x\"_k ( unsigned long long );\n", "a literal operator is named by \"\" and a suffix", 1, 13, report );
 
 }
+
 void tests::characters_have_the_type_of_their_spelling ( check& report ) {
 
 	language_runs ( R"x(
@@ -778,6 +784,7 @@ void tests::characters_have_the_type_of_their_spelling ( check& report ) {
 	)x", "[lex.ccon] one character is a char and several are an int", report );
 
 }
+
 void tests::spellings_of_other_compilers_mean_the_same ( check& report ) {
 
 	language_runs ( R"(

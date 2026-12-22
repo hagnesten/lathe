@@ -247,12 +247,8 @@ void code::construction_apply ( translation& t, const init_place& at, int32_t ty
 
 	if ( initialize_constructors ( t, type ) >= 0 )
 		initialize_construct ( t, initialize_address ( t, at ), type, arguments, false, given.place );
-	else if ( arguments.empty ( ) )
-		initialize_value ( t, at, type, given.place );
-	else if ( arguments.count ( ) == 1 )
-		initialize_from ( t, at, type, arguments [ 0 ], given.place );
 	else
-		read_problem ( t, given.place, "a member or a base without constructors takes one value in ( )" );
+		aggregates_values ( t, at, type, arguments, given.place );
 
 }
 

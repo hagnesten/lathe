@@ -93,7 +93,10 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 		if ( initialize_constructors ( t, type ) < 0 ) {
 
-			initialize_from ( t, at, made.type, value, place );
+			stock::list < operand > alone;
+
+			alone.push ( value );
+			aggregates_values ( t, at, made.type, alone, place );
 
 			return made;
 
@@ -282,11 +285,19 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 
 	}
 
-	if ( arguments.count ( ) != 1 ) {
+	if ( arguments.count ( ) != 1 || aggregates_spreads ( t, type, arguments ) ) {
 
-		read_problem ( t, place, "a type that is not a class with constructors takes one value or none here" );
+		operand made = expressions_temporary ( t, type, place );
 
-		return expressions_bad ( );
+		if ( expressions_is_bad ( made ) )
+			return made;
+
+		init_place at;
+
+		at.address = made.value;
+		aggregates_values ( t, at, made.type, arguments, place );
+
+		return made;
 
 	}
 

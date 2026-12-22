@@ -19,8 +19,6 @@ constinit const code::supplied_function code::supplied_functions [ SUPPLIED_COUN
 	{ "__builtin_unreachable", supplied_kind::STOP },
 	{ "__builtin_trap", supplied_kind::STOP },
 	{ "__fastfail", supplied_kind::FAST_FAIL },
-	{ "__is_trivially_copyable", supplied_kind::COPYABLE },
-	{ "__is_trivially_destructible", supplied_kind::DESTRUCTIBLE },
 	{ "__builtin_bit_cast", supplied_kind::SAME_BITS },
 	{ "__builtin_clz", supplied_kind::BITS, ir_op::COUNT_LEADING, type_kind::UINT, type_kind::INT },
 	{ "__builtin_clzl", supplied_kind::BITS, ir_op::COUNT_LEADING, type_kind::ULONG, type_kind::INT },

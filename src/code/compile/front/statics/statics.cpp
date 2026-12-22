@@ -178,7 +178,7 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 
 	if ( kind == type_kind::VOID || kind == type_kind::AUTO ) {
 
-		read_problem ( t, named.place, kind == type_kind::AUTO ? "a static local declared auto needs = and a value to take its type from" : "a variable cannot be void" );
+		read_problem ( t, named.place, kind == type_kind::AUTO ? "auto needs one value to take its type from" : "a variable cannot be void" );
 
 		return;
 

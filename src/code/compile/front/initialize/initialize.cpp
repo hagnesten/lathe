@@ -3,6 +3,7 @@
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/literals/literals.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
+#include "code/compile/front/possible/possible.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -677,6 +678,37 @@ void code::initialize_inherited ( translation& t, const init_place& at, int32_t 
 
 }
 
+code::operand code::initialize_as_class ( translation& t, int32_t type, const operand& value, bool allow_explicit, int32_t place ) {
+
+	const type_entry given = types_at ( t.types, types_unqualified ( t.types, value.type ) );
+	int32_t plain = types_unqualified ( t.types, type );
+	int32_t constructors = initialize_constructors ( t, plain );
+	int64_t slice = 0;
+
+	if ( given.kind != type_kind::RECORD || value.kind == operand_kind::BRACED || convert_same_unqualified ( t, value.type, plain ) )
+		return value;
+
+	if ( value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, plain, false, slice ) ) {
+
+		if ( t.records [ types_at ( t.types, plain ).entity ].user_copy )
+			return value;
+
+		operand part = value;
+
+		part.value = convert_base_address ( t, value.value, value.type, plain );
+		part.type = types_qualified ( t.types, plain, types_qualifiers ( t.types, value.type ) );
+		part.fresh = false;
+
+		return part;
+
+	}
+
+	int32_t conversion = possible_resolved ( t, constructors, possible_value ( t, plain ), &value, 1, place ) >= 0 ? -1 : convert_find_conversion ( t, given.entity, plain, allow_explicit );
+
+	return conversion < 0 ? value : convert_call_conversion ( t, value, conversion, place );
+
+}
+
 bool code::initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
@@ -693,6 +725,9 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 	for ( const operand& one : arguments )
 		if ( expressions_is_bad ( one ) )
 			return false;
+
+	if ( arguments.count ( ) == 1 )
+		arguments [ 0 ] = initialize_as_class ( t, plain, arguments [ 0 ], !copying, place );
 
 	if ( arguments.count ( ) == 1 && arguments [ 0 ].kind != operand_kind::BRACED && convert_same_unqualified ( t, arguments [ 0 ].type, plain ) ) {
 
@@ -1279,26 +1314,21 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 	}
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
-	int64_t slice = 0;
 
-	if ( one.kind == type_kind::RECORD && value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, type, false, slice ) ) {
+	if ( one.kind == type_kind::RECORD ) {
 
-		operand part = value;
+		operand settled = initialize_as_class ( t, type, value, false, place );
 
-		part.value = convert_base_address ( t, value.value, value.type, type );
-		part.type = types_unqualified ( t.types, type );
-		part.lvalue = true;
-		initialize_copy ( t, initialize_address ( t, at ), part, type, place );
+		if ( expressions_is_bad ( settled ) )
+			return;
 
-		return;
+		if ( ( settled.kind == operand_kind::ADDRESS || settled.kind == operand_kind::VALUE ) && convert_same_unqualified ( t, settled.type, type ) ) {
 
-	}
+			initialize_copy ( t, initialize_address ( t, at ), settled, type, place );
 
-	if ( one.kind == type_kind::RECORD && ( value.kind == operand_kind::ADDRESS || value.kind == operand_kind::VALUE ) && convert_same_unqualified ( t, value.type, type ) ) {
+			return;
 
-		initialize_copy ( t, initialize_address ( t, at ), value, type, place );
-
-		return;
+		}
 
 	}
 
@@ -1404,27 +1434,7 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 		if ( !expressions_arguments ( t, arguments ) )
 			return;
 
-		if ( arguments.count ( ) != 1 ) {
-
-			read_problem ( t, place, "a type that is not a class with constructors takes one value in ( ); use { } for more" );
-
-			return;
-
-		}
-
-		if ( arguments [ 0 ].kind == operand_kind::BRACED ) {
-
-			int32_t back = t.at;
-
-			t.at = static_cast < int32_t > ( arguments [ 0 ].number );
-			aggregates_braced ( t, at, type, place );
-			t.at = back;
-
-			return;
-
-		}
-
-		initialize_from ( t, at, type, arguments [ 0 ], place );
+		aggregates_values ( t, at, type, arguments, place );
 
 		return;
 
@@ -1479,7 +1489,10 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 
 	} else if ( read_mark ( t, "(" ) ) {
 
-		t.quiet_failures++;
+		stock::list < operand > arguments;
+
+		if ( expressions_arguments ( t, arguments ) )
+			aggregates_values ( t, at, type, arguments, place );
 
 	} else {
 

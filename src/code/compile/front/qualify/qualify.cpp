@@ -1,4 +1,5 @@
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/builtin_types/builtin_types.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/suffixes/suffixes.h"
@@ -353,6 +354,14 @@ bool code::qualify_names_class ( const translation& t, int32_t template_index ) 
 
 bool code::qualify_type ( translation& t, int32_t& type ) {
 
+	if ( builtin_types_named ( t ) ) {
+
+		type = builtin_types_read ( t );
+
+		return type != 0;
+
+	}
+
 	int32_t start = t.at;
 	const piece& first = read_peek ( t );
 
@@ -400,7 +409,7 @@ bool code::qualify_starts_type ( translation& t ) {
 
 	const piece& first = read_peek ( t );
 
-	if ( first.kind == token_kind::NAME && first.name >= 0 && first.name < KEYWORD_FINAL ) {
+	if ( first.kind == token_kind::NAME && first.name >= 0 && first.name < KEYWORD_FINAL && !builtin_types_named ( t ) ) {
 
 		switch ( first.name ) {
 

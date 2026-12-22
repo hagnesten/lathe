@@ -35,6 +35,8 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	if ( !deduce && types_is_record ( t.types, result ) )
 		scopes_complete ( t, result, one.place );
 
+	calls_check_vector ( t, one.type, member, one.place );
+
 	bool memory = !deduce && calls_memory_result ( t, result, member );
 	ir_function& made = t.module.functions [ ir ];
 

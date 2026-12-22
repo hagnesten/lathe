@@ -434,8 +434,15 @@ int32_t code::read_pack ( const translation& t, int32_t token ) {
 }
 int32_t code::read_element_end ( const translation& t, int32_t from, bool angle ) {
 
-	int32_t depth = 0;
 	int32_t angles = 0;
+
+	return read_element_end ( t, from, angle, angles );
+
+}
+
+int32_t code::read_element_end ( const translation& t, int32_t from, bool angle, int32_t& angles ) {
+
+	int32_t depth = 0;
 
 	for ( int32_t at = from; at < t.token_count; at++ ) {
 

@@ -14,6 +14,10 @@ namespace code {
 
 	bool aggregates_braced ( translation& t, const init_place& at, int32_t type, int32_t place );
 
+	bool aggregates_spreads ( translation& t, int32_t type, const stock::list < operand >& given );
+
+	void aggregates_values ( translation& t, const init_place& at, int32_t type, const stock::list < operand >& given, int32_t place );
+
 	bool aggregates_scalar ( translation& t, const init_place& at, int32_t type, int32_t place );
 
 	bool aggregates_read ( translation& t, aggregate_source& from );

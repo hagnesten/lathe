@@ -1,12 +1,13 @@
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/supplied/supplied.h"
+#include "code/compile/front/traits/traits.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/text/text.h"
 
 constinit const char* const code::names_keywords [ KEYWORD_COUNT ] = {
 
 	"alignas", "alignof", "asm", "auto", "bool", "break", "case", "catch", "char", "char8_t", "char16_t", "char32_t", "class", "concept", "const", "consteval", "constexpr", "constinit", "const_cast", "continue", "co_await", "co_return", "co_yield", "decltype", "default", "delete", "do", "double", "dynamic_cast", "else", "enum", "explicit", "export", "extern", "false", "float", "for", "friend", "goto", "if", "inline", "int", "long", "mutable", "namespace", "new", "noexcept", "nullptr", "operator", "private", "protected", "public", "register", "reinterpret_cast", "requires", "return", "short", "signed", "sizeof", "static", "static_assert", "static_cast", "struct", "switch", "template", "this", "thread_local", "throw", "true", "try", "typedef", "typeid", "typename", "union", "unsigned", "using", "virtual", "void", "volatile", "wchar_t", "while",
-	"__declspec", "__attribute__", "__int64", "__int128", "__forceinline", "__cdecl", "__stdcall", "__restrict", "final", "override",
+	"__declspec", "__attribute__", "__int64", "__int128", "__forceinline", "__cdecl", "__stdcall", "__vectorcall", "__restrict", "__underlying_type", "__make_integer_seq", "__type_pack_element", "final", "override",
 	"defined", "__VA_ARGS__", "__VA_OPT__", "__has_include", "__has_include_next", "__has_attribute", "__has_cpp_attribute", "__has_builtin", "__has_feature", "_Pragma"
 
 };
@@ -20,7 +21,7 @@ constinit const code::name_spelling code::names_spellings [ NAMES_SPELLINGS ] = 
 	{ "_Static_assert", KEYWORD_STATIC_ASSERT }, { "_Bool", KEYWORD_BOOL }, { "__nullptr", KEYWORD_NULLPTR }, { "__restrict__", KEYWORD_RESTRICT },
 	{ "__attribute", KEYWORD_ATTRIBUTE }, { "__int8", KEYWORD_CHAR }, { "__int16", KEYWORD_SHORT }, { "__int32", KEYWORD_INT },
 	{ "__decltype", KEYWORD_DECLTYPE }, { "_int64", KEYWORD_INT64 }, { "_inline", KEYWORD_INLINE }, { "_forceinline", KEYWORD_FORCEINLINE },
-	{ "_declspec", KEYWORD_DECLSPEC }, { "_cdecl", KEYWORD_CDECL }, { "_stdcall", KEYWORD_STDCALL }, { "__fastcall", KEYWORD_CDECL },
+	{ "_declspec", KEYWORD_DECLSPEC }, { "_cdecl", KEYWORD_CDECL }, { "_stdcall", KEYWORD_STDCALL }, { "_vectorcall", KEYWORD_VECTORCALL }, { "__fastcall", KEYWORD_CDECL },
 	{ "__thiscall", KEYWORD_CDECL }, { "__clrcall", KEYWORD_CDECL }, { "__unaligned", KEYWORD_CDECL }, { "_unaligned", KEYWORD_CDECL },
 	{ "__ptr64", KEYWORD_CDECL }, { "__w64", KEYWORD_CDECL }, { "__extension__", KEYWORD_CDECL }, { "_restrict", KEYWORD_RESTRICT }
 
@@ -41,14 +42,23 @@ void code::names_start ( name_table& table ) {
 	for ( const supplied_function& one : supplied_functions )
 		names_intern ( table, one.name );
 
+	for ( const trait& one : traits_known )
+		names_intern ( table, one.name );
+
 	for ( const name_spelling& one : names_spellings )
 		names_intern ( table, one.letters );
 
 }
 
+bool code::names_supplied ( int32_t name ) {
+
+	return ( name >= KEYWORD_UNDERLYING_TYPE && name <= KEYWORD_PACK_ELEMENT ) || ( name >= KEYWORD_COUNT && name < KEYWORD_COUNT + SUPPLIED_COUNT + TRAITS_COUNT );
+
+}
+
 int32_t code::names_meaning ( int32_t name ) {
 
-	int32_t first = KEYWORD_COUNT + SUPPLIED_COUNT;
+	int32_t first = KEYWORD_COUNT + SUPPLIED_COUNT + TRAITS_COUNT;
 
 	return name >= first && name < first + NAMES_SPELLINGS ? names_spellings [ name - first ].meaning : name;
 

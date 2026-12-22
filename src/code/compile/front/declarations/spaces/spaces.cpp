@@ -30,6 +30,14 @@ void code::declarations_namespace ( translation& t ) {
 
 	}
 
+	if ( !is_inline && read_mark ( t, "=", 1 ) ) {
+
+		declarations_namespace_alias ( t );
+
+		return;
+
+	}
+
 	int32_t saved = t.current;
 
 	if ( read_mark ( t, "{" ) ) {
@@ -120,6 +128,29 @@ void code::declarations_namespace ( translation& t ) {
 	}
 
 	t.current = saved;
+
+}
+
+void code::declarations_namespace_alias ( translation& t ) {
+
+	int32_t name = read_name ( t );
+	int32_t place = ++t.at;
+	resolved named;
+
+	if ( !qualify_parse ( t, named, false ) || named.kind != symbol_kind::NAMESPACE ) {
+
+		read_problem ( t, place, "a namespace alias needs a namespace" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t target = t.symbols [ named.symbol ].entity;
+	int32_t made = scopes_declare ( t, t.current, name, symbol_kind::NAMESPACE );
+
+	t.symbols [ made ].entity = target;
+	read_expect ( t, ";" );
 
 }
 
@@ -407,7 +438,9 @@ void code::declarations_linkage ( translation& t ) {
 
 	} else {
 
+		t.linked = !read_is ( t, KEYWORD_TEMPLATE );
 		declarations_one ( t, false );
+		t.linked = false;
 
 	}
 

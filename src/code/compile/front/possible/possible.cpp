@@ -1,0 +1,467 @@
+#include "code/compile/front/possible/possible.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/declarations/special/special.h"
+#include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/instances/instances.h"
+#include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/throws/throws.h"
+#include "code/compile/front/traits/traits.h"
+#include "code/compile/front/types/types.h"
+
+void code::possible_join ( possible_answer& into, const possible_answer& part ) {
+
+	into.holds = into.holds && part.holds;
+	into.throws = into.throws || part.throws;
+	into.trivial = into.trivial && part.trivial;
+
+}
+
+code::operand code::possible_value ( const translation& t, int32_t type ) {
+
+	operand made;
+
+	made.kind = operand_kind::ADDRESS;
+	made.type = types_referred ( t.types, type );
+	made.lvalue = types_kind ( t.types, type ) == type_kind::REFERENCE || types_kind ( t.types, made.type ) == type_kind::FUNCTION;
+
+	return made;
+
+}
+
+code::own_kinds code::possible_declared ( translation& t, int32_t record_index, int32_t symbol ) {
+
+	own_kinds made;
+
+	for ( int32_t walk = symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		if ( t.symbols [ walk ].kind != symbol_kind::FUNCTION )
+			continue;
+
+		const type_entry shape = types_at ( t.types, t.functions [ t.symbols [ walk ].entity ].type );
+		int32_t first = shape.count > 0 ? t.types.lists [ shape.first ] : 0;
+
+		if ( shape.count < 1 || !convert_same_unqualified ( t, types_referred ( t.types, first ), t.records [ record_index ].type ) )
+			continue;
+
+		made.moves = made.moves || types_kind ( t.types, first ) == type_kind::RVALUE;
+		made.copies = made.copies || types_kind ( t.types, first ) != type_kind::RVALUE;
+
+	}
+
+	return made;
+
+}
+
+int32_t code::possible_resolved ( translation& t, int32_t symbol, const operand& object, const operand* arguments, int32_t count, int32_t place ) {
+
+	if ( symbol < 0 )
+		return -1;
+
+	operand callee;
+	stock::list < operand > given;
+	int32_t failures = t.quiet_failures;
+
+	given.add ( arguments, count );
+	callee.kind = operand_kind::OVERLOADS;
+	callee.symbol = symbol;
+	callee.object = 0;
+	callee.object_type = object.type;
+	callee.lvalue = object.lvalue;
+	callee.type = types_builtin ( type_kind::VOID );
+	t.quiet++;
+
+	int32_t chosen = calls_resolve ( t, callee, given, place );
+
+	t.quiet--;
+	t.quiet_failures = failures;
+
+	return chosen;
+
+}
+
+code::possible_answer code::possible_call ( translation& t, int32_t function_index, const operand& object, const operand* arguments, int32_t count, int32_t place ) {
+
+	possible_answer made;
+	stock::list < operand > given;
+	int32_t failures = t.quiet_failures;
+	bool discard = t.discard;
+	bool asked = t.asks_throws;
+	bool found = t.throws;
+
+	given.add ( arguments, count );
+	t.quiet++;
+	t.discard = true;
+	t.asks_throws = true;
+	t.throws = false;
+
+	made.holds = !expressions_is_bad ( calls_function ( t, function_index, 0, object.type, given, place ) ) && t.quiet_failures == failures;
+	made.throws = t.throws;
+	made.trivial = false;
+	t.quiet--;
+	t.quiet_failures = failures;
+	t.discard = discard;
+	t.asks_throws = asked;
+	t.throws = found;
+
+	return made;
+
+}
+
+code::possible_answer code::possible_destroy ( translation& t, int32_t type ) {
+
+	const type_entry one = types_at ( t.types, type );
+	possible_answer made;
+
+	if ( one.kind == type_kind::ARRAY && one.length > 0 )
+		return possible_destroy ( t, one.base );
+
+	made.holds = one.kind != type_kind::VOID && one.kind != type_kind::FUNCTION && one.kind != type_kind::ARRAY;
+
+	if ( one.kind != type_kind::RECORD || !scopes_complete ( t, type, t.at ) )
+		return made;
+
+	int32_t destructor = cleanup_destructor ( t, one.entity );
+
+	if ( destructor >= 0 && ( t.functions [ destructor ].flags & FUNCTION_DEFAULTED ) == 0 ) {
+
+		made.holds = ( t.functions [ destructor ].flags & FUNCTION_DELETED ) == 0;
+		made.throws = made.holds && throws_function ( t, destructor );
+		made.trivial = false;
+
+		return made;
+
+	}
+
+	made.trivial = destructor < 0 || ( t.functions [ destructor ].flags & FUNCTION_VIRTUAL ) == 0;
+
+	const stock::list < int32_t > bases = t.records [ one.entity ].bases;
+	const stock::list < int32_t > fields = t.records [ one.entity ].fields;
+
+	for ( int32_t base : bases )
+		possible_join ( made, possible_destroy ( t, t.records [ base ].type ) );
+
+	for ( int32_t index : fields )
+		possible_join ( made, possible_destroy ( t, t.fields [ index ].type ) );
+
+	made.holds = made.holds && ( made.trivial || !t.records [ one.entity ].is_union );
+
+	return made;
+
+}
+
+code::possible_answer code::possible_default ( translation& t, int32_t type, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, type );
+	possible_answer made;
+
+	if ( one.kind == type_kind::ARRAY )
+		return possible_default ( t, one.base, place );
+
+	made.holds = !types_is_reference ( t.types, type );
+
+	if ( one.kind != type_kind::RECORD )
+		return made;
+
+	int32_t constructors = initialize_constructors ( t, type );
+
+	if ( constructors >= 0 ) {
+
+		operand object = possible_value ( t, types_unqualified ( t.types, type ) );
+		int32_t chosen = possible_resolved ( t, constructors, object, nullptr, 0, place );
+
+		made.holds = chosen >= 0;
+
+		if ( chosen >= 0 && ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) == 0 )
+			return possible_call ( t, chosen, object, nullptr, 0, place );
+
+	}
+
+	const stock::list < int32_t > bases = t.records [ one.entity ].bases;
+	const stock::list < int32_t > fields = t.records [ one.entity ].fields;
+
+	made.trivial = t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR && t.records [ one.entity ].vbases.empty ( );
+
+	for ( int32_t base : bases )
+		possible_join ( made, possible_default ( t, t.records [ base ].type, place ) );
+
+	for ( int32_t index : fields ) {
+
+		const field member = t.fields [ index ];
+
+		if ( member.init_first >= 0 ) {
+
+			made.trivial = false;
+
+			continue;
+
+		}
+
+		possible_join ( made, possible_default ( t, member.type, place ) );
+		made.holds = made.holds && ( !types_is_const ( t.types, member.type ) || types_is_record ( t.types, member.type ) );
+
+	}
+
+	made.holds = made.holds && ( made.trivial || !t.records [ one.entity ].is_union || t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR );
+
+	return made;
+
+}
+
+code::possible_answer code::possible_copy ( translation& t, int32_t type, const operand& given, bool assigning, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, type );
+	possible_answer made;
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		operand element = given;
+
+		element.type = types_qualified ( t.types, one.base, types_qualifiers ( t.types, given.type ) );
+
+		return possible_copy ( t, one.base, element, assigning, place );
+
+	}
+
+	made.holds = !assigning || ( !types_is_reference ( t.types, type ) && ( one.kind == type_kind::RECORD || !types_is_const ( t.types, type ) ) );
+
+	if ( one.kind != type_kind::RECORD || !scopes_complete ( t, type, place ) )
+		return made;
+
+	int32_t members = t.records [ one.entity ].members;
+	int32_t constructors = initialize_constructors ( t, type );
+	int32_t assignments = scopes_head ( t, members, names_intern ( t.names, "operator=" ) );
+	int32_t candidates = assigning ? assignments : constructors;
+	own_kinds own = possible_declared ( t, one.entity, candidates );
+	own_kinds other = possible_declared ( t, one.entity, assigning ? constructors : assignments );
+	operand source = given;
+	operand object = possible_value ( t, assigning ? type : types_unqualified ( t.types, type ) );
+
+	object.lvalue = true;
+
+	int32_t chosen = possible_resolved ( t, candidates, object, &given, 1, place );
+	bool converting = t.converting;
+	bool from_template = chosen >= 0 && t.functions [ chosen ].template_index >= 0;
+
+	if ( from_template && !own.copies && !own.moves && ( !given.lvalue || types_is_const ( t.types, given.type ) ) )
+		chosen = -1;
+
+	if ( chosen >= 0 && ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) == 0 )
+		return possible_call ( t, chosen, object, &given, 1, place );
+
+	if ( chosen < 0 ) {
+
+		bool copies = other.copies || cleanup_destructor ( t, one.entity ) >= 0;
+
+		made.holds = !own.copies && !own.moves && !other.moves && ( !assigning || !types_is_const ( t.types, type ) );
+		source.lvalue = given.lvalue || copies;
+
+		if ( copies && !given.lvalue )
+			source.type = types_qualified ( t.types, given.type, TYPES_CONST );
+
+	}
+
+	const stock::list < int32_t > bases = t.records [ one.entity ].bases;
+	const stock::list < int32_t > fields = t.records [ one.entity ].fields;
+	uint8_t qualifiers = types_qualifiers ( t.types, source.type );
+
+	made.trivial = t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR && t.records [ one.entity ].vbases.empty ( );
+	t.converting = false;
+
+	for ( int32_t base : bases ) {
+
+		source.type = types_qualified ( t.types, t.records [ base ].type, qualifiers );
+		possible_join ( made, possible_copy ( t, t.records [ base ].type, source, assigning, place ) );
+
+	}
+
+	for ( int32_t index : fields ) {
+
+		int32_t field_type = t.fields [ index ].type;
+
+		source.type = types_qualified ( t.types, types_referred ( t.types, field_type ), t.fields [ index ].is_mutable ? qualifiers & ~TYPES_CONST : qualifiers );
+		possible_join ( made, possible_copy ( t, field_type, source, assigning, place ) );
+		made.holds = made.holds && ( assigning || possible_destroy ( t, field_type ).holds );
+
+	}
+
+	made.holds = made.holds && ( made.trivial || !t.records [ one.entity ].is_union );
+	t.converting = converting;
+
+	return made;
+
+}
+
+code::possible_answer code::possible_construct ( translation& t, int32_t type, const operand* arguments, int32_t count, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, type );
+	possible_answer made;
+
+	made.holds = false;
+
+	if ( types_is_reference ( t.types, type ) )
+		return count == 1 ? possible_convert ( t, arguments [ 0 ], type, place ) : made;
+
+	if ( one.kind == type_kind::VOID || one.kind == type_kind::FUNCTION || ( one.kind == type_kind::ARRAY && ( one.length <= 0 || count > 0 ) ) )
+		return made;
+
+	possible_answer destroyed = possible_destroy ( t, type );
+
+	if ( count == 0 ) {
+
+		made = possible_default ( t, type, place );
+		made.holds = made.holds && ( one.kind != type_kind::RECORD || !dynamic_abstract ( t, one.entity ) );
+		possible_join ( made, destroyed );
+
+		return made;
+
+	}
+
+	if ( one.kind != type_kind::RECORD ) {
+
+		const type_entry from = types_at ( t.types, types_unqualified ( t.types, arguments [ 0 ].type ) );
+		int32_t conversion = count == 1 && from.kind == type_kind::RECORD ? convert_find_conversion ( t, from.entity, type, true ) : -1;
+
+		if ( conversion >= 0 )
+			return possible_call ( t, conversion, arguments [ 0 ], nullptr, 0, place );
+
+		made.holds = count == 1 && ( overloads_standard_fit ( t, arguments [ 0 ], type ).rank != CONVERT_NONE || ( one.kind == type_kind::BOOL && from.kind == type_kind::NULLPTR ) );
+
+		return made;
+
+	}
+
+	if ( dynamic_abstract ( t, one.entity ) )
+		return made;
+
+	operand object = possible_value ( t, types_unqualified ( t.types, type ) );
+	int64_t offset = 0;
+
+	if ( count == 1 && ( convert_same_unqualified ( t, arguments [ 0 ].type, object.type ) || convert_base_offset ( t, arguments [ 0 ].type, object.type, false, offset ) ) ) {
+
+		made = possible_copy ( t, object.type, arguments [ 0 ], false, place );
+
+	} else {
+
+		int32_t chosen = possible_resolved ( t, initialize_constructors ( t, type ), object, arguments, count, place );
+		const type_entry from = types_at ( t.types, types_unqualified ( t.types, arguments [ 0 ].type ) );
+		int32_t conversion = chosen < 0 && count == 1 && from.kind == type_kind::RECORD ? convert_find_conversion ( t, from.entity, object.type, true ) : -1;
+
+		if ( chosen >= 0 )
+			made = possible_call ( t, chosen, object, arguments, count, place );
+		else if ( conversion >= 0 )
+			made = possible_call ( t, conversion, arguments [ 0 ], nullptr, 0, place );
+
+		if ( !made.holds && chosen < 0 && traits_aggregate ( t, one.entity ) )
+			made = possible_spread ( t, one.entity, arguments, count, place );
+
+	}
+
+	possible_join ( made, destroyed );
+
+	return made;
+
+}
+
+code::possible_answer code::possible_spread ( translation& t, int32_t record_index, const operand* arguments, int32_t count, int32_t place ) {
+
+	const record whole = t.records [ record_index ];
+	int32_t bases = whole.bases.count ( );
+	int32_t limit = whole.is_union ? 1 : bases + whole.fields.count ( );
+	possible_answer made;
+
+	made.holds = count <= limit;
+
+	for ( int32_t i = 0; i < limit && made.holds; i++ ) {
+
+		bool starts = i >= bases && t.fields [ whole.fields [ i - bases ] ].init_first >= 0;
+		int32_t type = i < bases ? t.records [ whole.bases [ i ] ].type : t.fields [ whole.fields [ i - bases ] ].type;
+
+		if ( i < count )
+			possible_join ( made, possible_convert ( t, arguments [ i ], type, place ) );
+		else if ( !starts )
+			possible_join ( made, possible_construct ( t, type, nullptr, 0, place ) );
+
+	}
+
+	return made;
+
+}
+
+code::possible_answer code::possible_convert ( translation& t, const operand& given, int32_t type, int32_t place ) {
+
+	possible_answer made;
+	argument_fit fit = overloads_fit ( t, given, type );
+	int32_t target = types_unqualified ( t.types, types_referred ( t.types, type ) );
+
+	made.holds = fit.rank != CONVERT_NONE && types_kind ( t.types, type ) != type_kind::ARRAY && types_kind ( t.types, type ) != type_kind::FUNCTION;
+
+	if ( !made.holds )
+		return made;
+
+	if ( fit.through >= 0 ) {
+
+		bool builds = ( t.functions [ fit.through ].flags & FUNCTION_CONSTRUCTOR ) != 0;
+
+		made = possible_call ( t, fit.through, builds ? possible_value ( t, target ) : given, &given, builds ? 1 : 0, place );
+
+	} else if ( types_is_record ( t.types, type ) ) {
+
+		bool converting = t.converting;
+
+		t.converting = true;
+		made = possible_copy ( t, target, given, false, place );
+		t.converting = converting;
+
+	}
+
+	if ( types_is_record ( t.types, type ) )
+		made.holds = made.holds && possible_destroy ( t, target ).holds && !dynamic_abstract ( t, types_at ( t.types, target ).entity );
+
+	return made;
+
+}
+
+code::possible_answer code::possible_assign ( translation& t, const operand& to, const operand& from, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, to.type );
+	possible_answer made;
+
+	made.holds = false;
+
+	if ( one.kind != type_kind::RECORD ) {
+
+		if ( !to.lvalue || types_is_const ( t.types, to.type ) || one.kind == type_kind::VOID || one.kind == type_kind::ARRAY || one.kind == type_kind::FUNCTION )
+			return made;
+
+		return possible_convert ( t, from, types_unqualified ( t.types, to.type ), place );
+
+	}
+
+	int64_t offset = 0;
+
+	if ( convert_same_unqualified ( t, from.type, to.type ) || convert_base_offset ( t, from.type, to.type, false, offset ) )
+		return possible_copy ( t, to.type, from, true, place );
+
+	if ( !scopes_complete ( t, to.type, place ) )
+		return made;
+
+	int32_t chosen = possible_resolved ( t, scopes_head ( t, t.records [ one.entity ].members, names_intern ( t.names, "operator=" ) ), to, &from, 1, place );
+
+	if ( chosen >= 0 )
+		return possible_call ( t, chosen, to, &from, 1, place );
+
+	made = possible_convert ( t, from, types_unqualified ( t.types, to.type ), place );
+
+	if ( made.holds )
+		possible_join ( made, possible_copy ( t, to.type, possible_value ( t, types_unqualified ( t.types, to.type ) ), true, place ) );
+
+	made.trivial = false;
+
+	return made;
+
+}

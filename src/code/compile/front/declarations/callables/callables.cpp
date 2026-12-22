@@ -74,7 +74,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		named.object_flags |= ( qualifiers & TYPES_CONST ? FUNCTION_CONST : 0 ) | ( qualifiers & TYPES_VOLATILE ? FUNCTION_VOLATILE : 0 ) | ( qualifiers & TYPES_ON_LVALUE ? FUNCTION_ON_LVALUE : 0 ) | ( qualifiers & TYPES_ON_TEMPORARY ? FUNCTION_ON_TEMPORARY : 0 );
 		named.no_throw = named.no_throw || ( qualifiers & TYPES_NOEXCEPT );
-		named.type = types_function_as ( t.types, named.type, 0 );
+		named.type = types_function_as ( t.types, named.type, qualifiers & TYPES_VECTOR_CALL );
 
 	}
 

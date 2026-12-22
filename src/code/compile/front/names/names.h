@@ -6,7 +6,7 @@
 
 #define NAMES_FIRST_SLOTS 1024
 #define NAMES_MOST 16777216
-#define NAMES_SPELLINGS 40
+#define NAMES_SPELLINGS 41
 
 namespace code {
 
@@ -100,7 +100,11 @@ namespace code {
 		KEYWORD_FORCEINLINE,
 		KEYWORD_CDECL,
 		KEYWORD_STDCALL,
+		KEYWORD_VECTORCALL,
 		KEYWORD_RESTRICT,
+		KEYWORD_UNDERLYING_TYPE,
+		KEYWORD_MAKE_SEQUENCE,
+		KEYWORD_PACK_ELEMENT,
 		KEYWORD_FINAL,
 		KEYWORD_OVERRIDE,
 		KEYWORD_DEFINED,
@@ -145,6 +149,8 @@ namespace code {
 	extern const name_spelling names_spellings [ NAMES_SPELLINGS ];
 
 	void names_start ( name_table& table );
+
+	bool names_supplied ( int32_t name );
 
 	int32_t names_meaning ( int32_t name );
 

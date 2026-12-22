@@ -79,6 +79,8 @@ namespace code {
 
 	void initialize_inherited ( translation& t, const init_place& at, int32_t record_index, int32_t constructor, stock::list < operand >& arguments, int32_t place );
 
+	operand initialize_as_class ( translation& t, int32_t type, const operand& value, bool allow_explicit, int32_t place );
+
 	bool initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place );
 
 	bool initialize_braced_arguments ( translation& t, stock::list < operand >& out );

@@ -280,7 +280,7 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 
 			}
 
-		} else if ( read_is ( t, KEYWORD_TYPENAME ) || read_is ( t, KEYWORD_CLASS ) ) {
+		} else if ( ( read_is ( t, KEYWORD_TYPENAME ) || read_is ( t, KEYWORD_CLASS ) ) && !( read_mark ( t, "::", 1 ) || read_mark ( t, "::", 2 ) || read_mark ( t, "<", 2 ) ) ) {
 
 			t.at++;
 			made.is_type = true;
@@ -647,8 +647,9 @@ bool code::templates_argument_list ( translation& t, stock::list < template_argu
 			return false;
 
 		int32_t start = t.at;
-		int32_t end = read_element_end ( t, start, true );
-		bool expansion = end > start && piece_mark ( t.tokens [ end - 1 ], "..." );
+		int32_t inner = 0;
+		int32_t end = read_element_end ( t, start, true, inner );
+		bool expansion = inner == 0 && end > start && piece_mark ( t.tokens [ end - 1 ], "..." );
 
 		if ( !expansion ) {
 
@@ -727,6 +728,22 @@ bool code::templates_argument_list ( translation& t, stock::list < template_argu
 
 }
 
+bool code::templates_settle_value ( translation& t, int32_t template_index, int32_t parameter, const stock::list < template_argument >& before, template_argument& value ) {
+
+	int32_t type = templates_value_type ( t, template_index, parameter, before, value.type );
+
+	if ( type == 0 )
+		return false;
+
+	if ( !types_is_dependent ( t.types, type ) )
+		value.value = convert_wrap ( t, value.value, type );
+
+	value.type = type;
+
+	return true;
+
+}
+
 bool code::templates_normalize ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, stock::list < template_argument >& out, int32_t place ) {
 
 	int32_t primary = t.templates [ template_index ].primary >= 0 ? t.templates [ template_index ].primary : template_index;
@@ -742,11 +759,22 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 		if ( one.pack ) {
 
 			template_argument pack;
+			stock::list < template_argument > held;
+
+			for ( ; used < raw.count ( ); used++ ) {
+
+				template_argument given = raw [ used ];
+
+				if ( given.kind == argument_kind::VALUE && !templates_settle_value ( t, primary, i, out, given ) )
+					return false;
+
+				held.push ( given );
+
+			}
 
 			pack.kind = argument_kind::PACK;
-			pack.first = types_store_arguments ( t.types, raw.data ( ) + used, raw.count ( ) - used );
-			pack.count = raw.count ( ) - used;
-			used = raw.count ( );
+			pack.first = types_store_arguments ( t.types, held.data ( ), held.count ( ) );
+			pack.count = held.count ( );
 			out.push ( pack );
 
 			continue;
@@ -773,19 +801,8 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 			}
 
-			if ( given.kind == argument_kind::VALUE ) {
-
-				int32_t value_type = templates_value_type ( t, primary, i, out, given.type );
-
-				if ( value_type == 0 )
-					return false;
-
-				if ( !types_is_dependent ( t.types, value_type ) )
-					given.value = convert_wrap ( t, given.value, value_type );
-
-				given.type = value_type;
-
-			}
+			if ( given.kind == argument_kind::VALUE && !templates_settle_value ( t, primary, i, out, given ) )
+				return false;
 
 			out.push ( given );
 
@@ -832,19 +849,8 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 		if ( !fine )
 			return false;
 
-		if ( made.kind == argument_kind::VALUE ) {
-
-			int32_t value_type = templates_value_type ( t, primary, i, out, made.type );
-
-			if ( value_type == 0 )
-				return false;
-
-			if ( !types_is_dependent ( t.types, value_type ) )
-				made.value = convert_wrap ( t, made.value, value_type );
-
-			made.type = value_type;
-
-		}
+		if ( made.kind == argument_kind::VALUE && !templates_settle_value ( t, primary, i, out, made ) )
+			return false;
 
 		out.push ( made );
 
@@ -1072,10 +1078,17 @@ bool code::templates_same_tokens ( const translation& t, int32_t a, int32_t b, i
 
 		const piece& one = t.tokens [ a_first + i ];
 		const piece& other = t.tokens [ b_first + i ];
+		int32_t names = one.kind == token_kind::NAME && other.kind == token_kind::NAME ? stock::min ( left.count ( ), right.count ( ) ) : 0;
 		bool renamed = false;
 
-		for ( int32_t k = 0; k < left.count ( ) && k < right.count ( ) && !renamed; k++ )
-			renamed = one.kind == token_kind::NAME && other.kind == token_kind::NAME && one.name == left [ k ].name && other.name == right [ k ].name;
+		for ( int32_t k = 0; k < names; k++ ) {
+
+			if ( ( one.name == left [ k ].name ) != ( other.name == right [ k ].name ) )
+				return false;
+
+			renamed = renamed || one.name == left [ k ].name;
+
+		}
 
 		if ( !renamed && ( one.kind != other.kind || one.size != other.size || !stock::bytes_equal ( one.letters, other.letters, one.size ) ) )
 			return false;
@@ -1157,6 +1170,9 @@ bool code::templates_merge ( translation& t, int32_t index, int32_t target ) {
 
 			stock::list < template_argument > arguments;
 			const type_entry key = types_at ( t.types, one.key );
+
+			if ( t.functions [ one.entity ].flags & FUNCTION_SPECIALIZED )
+				continue;
 
 			arguments.add ( t.types.arguments.data ( ) + key.first, key.count );
 			instances_replay ( t, index, before, arguments.data ( ), arguments.count ( ), one.entity );

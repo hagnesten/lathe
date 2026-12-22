@@ -240,6 +240,7 @@ namespace code {
 		int32_t quiet = 0;
 		int32_t quiet_failures = 0;
 		int32_t depth = 0;
+		bool linked = false;
 		int64_t steps = 0;
 		bool discard = false;
 		bool stopped = false;
@@ -257,6 +258,7 @@ namespace code {
 		bool dynamic_declared = false;
 		bool soft = false;
 		int32_t user_conversions = 0;
+		stock::list < int32_t > asked_types;
 		stock::list < int32_t > placeholder_templates;
 		int32_t split_at = -1;
 		int32_t bare_name_at = -1;

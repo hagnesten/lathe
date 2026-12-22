@@ -76,6 +76,7 @@ SOURCES = \
 	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/bases/bases.cpp \
 	src/code/compile/front/bitfields/bitfields.cpp \
+	src/code/compile/front/builtin_types/builtin_types.cpp \
 	src/code/compile/front/calls/calls.cpp \
 	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/closures/closures.cpp \
@@ -126,6 +127,7 @@ SOURCES = \
 	src/code/compile/front/ordering/ordering.cpp \
 	src/code/compile/front/outside/outside.cpp \
 	src/code/compile/front/overloads/overloads.cpp \
+	src/code/compile/front/possible/possible.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
 	src/code/compile/front/rtti/rtti.cpp \
@@ -144,6 +146,7 @@ SOURCES = \
 	src/code/compile/front/supplied/supplied.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/throws/throws.cpp \
+	src/code/compile/front/traits/traits.cpp \
 	src/code/compile/front/translate/translate.cpp \
 	src/code/compile/front/types/types.cpp \
 	src/code/compile/link/archives/archives.cpp \
@@ -682,6 +685,7 @@ SOURCES = \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/guide_tests/guide_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
+	src/tests/header_form_tests/header_form_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
@@ -818,6 +822,7 @@ SOURCES = \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
+	src/tests/trait_tests/trait_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
 	src/tests/turned_tests/turned_tests.cpp \
@@ -1021,6 +1026,7 @@ HEADERS = \
 	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/bases/bases.h \
 	src/code/compile/front/bitfields/bitfields.h \
+	src/code/compile/front/builtin_types/builtin_types.h \
 	src/code/compile/front/calls/calls.h \
 	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/closures/closures.h \
@@ -1072,6 +1078,7 @@ HEADERS = \
 	src/code/compile/front/ordering/ordering.h \
 	src/code/compile/front/outside/outside.h \
 	src/code/compile/front/overloads/overloads.h \
+	src/code/compile/front/possible/possible.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \
 	src/code/compile/front/rtti/rtti.h \
@@ -1090,6 +1097,7 @@ HEADERS = \
 	src/code/compile/front/supplied/supplied.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/throws/throws.h \
+	src/code/compile/front/traits/traits.h \
 	src/code/compile/front/translate/translate.h \
 	src/code/compile/front/types/types.h \
 	src/code/compile/front/unit/unit.h \
@@ -1654,6 +1662,7 @@ HEADERS = \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/guide_tests/guide_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
+	src/tests/header_form_tests/header_form_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
@@ -1791,6 +1800,7 @@ HEADERS = \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \
+	src/tests/trait_tests/trait_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \
 	src/tests/turned_tests/turned_tests.h \

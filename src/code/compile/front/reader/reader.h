@@ -84,6 +84,8 @@ namespace code {
 
 	int32_t read_element_end ( const translation& t, int32_t from, bool angle );
 
+	int32_t read_element_end ( const translation& t, int32_t from, bool angle, int32_t& angles );
+
 	int32_t read_close_of ( const translation& t, int32_t open );
 
 	int32_t read_angle_close ( const translation& t, int32_t open );

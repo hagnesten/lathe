@@ -135,7 +135,7 @@ void code::statements_deduce_result ( translation& t, int32_t type ) {
 	here.result_type = type;
 	here.memory_result = calls_memory_result ( t, type, member );
 	parameters.add ( t.types.lists.data ( ) + shape.first, shape.count );
-	t.functions [ here.function ].type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), shape.variadic );
+	t.functions [ here.function ].type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), shape.variadic, shape.qualifiers );
 
 	ir_function& into = t.module.functions [ here.ir ];
 

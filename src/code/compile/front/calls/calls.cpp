@@ -316,6 +316,63 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 }
 
+int64_t code::calls_argument_bytes ( translation& t, int32_t function_type ) {
+
+	const type_entry type = types_at ( t.types, function_type );
+	int64_t bytes = 0;
+
+	for ( int32_t i = 0; i < type.count; i++ )
+		bytes += ( scopes_size ( t, t.types.lists [ type.first + i ] ) + 7 ) / 8 * 8;
+
+	return bytes;
+
+}
+
+bool code::calls_only_floats ( translation& t, int32_t type ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return calls_only_floats ( t, one.base );
+
+	if ( one.kind != type_kind::RECORD )
+		return types_is_floating ( t.types, type );
+
+	const record whole = t.records [ one.entity ];
+	bool floats = !whole.bases.empty ( ) || !whole.fields.empty ( );
+
+	for ( int32_t base : whole.bases )
+		floats = floats && calls_only_floats ( t, t.records [ base ].type );
+
+	for ( int32_t field : whole.fields )
+		floats = floats && calls_only_floats ( t, t.fields [ field ].type );
+
+	return floats;
+
+}
+
+void code::calls_check_vector ( translation& t, int32_t function_type, bool member, int32_t place ) {
+
+	const type_entry type = types_at ( t.types, function_type );
+
+	if ( ( type.qualifiers & TYPES_VECTOR_CALL ) == 0 )
+		return;
+
+	bool fits = !types_is_record ( t.types, type.base ) || !calls_only_floats ( t, type.base );
+
+	for ( int32_t i = 0; i < type.count; i++ ) {
+
+		int32_t given = t.types.lists [ type.first + i ];
+
+		fits = fits && !( calls_only_floats ( t, given ) && ( types_is_record ( t.types, given ) || i + ( member ? 1 : 0 ) >= 4 ) );
+
+	}
+
+	if ( !fits )
+		read_problem ( t, place, "__vectorcall with classes of floats or floats past the fourth parameter is not supported" );
+
+}
+
 code::operand code::calls_emit ( translation& t, int32_t function_type, bool member, int32_t this_value, int32_t callee_value, int32_t symbol, stock::list < operand >& arguments, int32_t hidden, int32_t place ) {
 
 	const type_entry type = types_at ( t.types, function_type );
@@ -326,6 +383,8 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	if ( types_is_record ( t.types, result ) && !scopes_complete ( t, result, place ) )
 		return expressions_bad ( );
+
+	calls_check_vector ( t, function_type, member, place );
 
 	if ( member )
 		values.push ( this_value );
@@ -585,7 +644,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	}
 
-	int32_t symbol = calls_symbol ( t, function_index );
+	int32_t symbol = t.discard ? -1 : calls_symbol ( t, function_index );
 	int32_t owner = t.functions [ function_index ].record;
 	const type_entry holder = types_at ( t.types, object_type );
 
@@ -647,7 +706,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	if ( member && owner >= 0 && t.functions [ function_index ].this_table >= 0 && lower_live ( t ) )
 		object = calls_table_address ( t, object, owner, t.functions [ function_index ].this_table );
 
-	int32_t target = ( t.functions [ function_index ].flags & FUNCTION_IMPORT ) ? calls_imported ( t, symbol ) : -1;
+	int32_t target = ( t.functions [ function_index ].flags & FUNCTION_IMPORT ) && lower_live ( t ) ? calls_imported ( t, symbol ) : -1;
 
 	return calls_emit ( t, type, member, object, target, symbol, arguments, hidden, place );
 
@@ -827,6 +886,9 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 
 		out.add ( names_letters ( t.names, one.name ) );
 
+		if ( types_at ( t.types, one.type ).qualifiers & TYPES_VECTOR_CALL )
+			out.add ( "@@" ).number ( calls_argument_bytes ( t, one.type ) );
+
 		return;
 
 	}
@@ -997,12 +1059,13 @@ void code::calls_parameters ( const translation& t, int32_t function_type, stock
 
 int32_t code::calls_type ( translation& t, int32_t function_index ) {
 
-	uint8_t qualifiers = scopes_object_qualifiers ( t.functions [ function_index ].flags );
+	int32_t type = t.functions [ function_index ].type;
+	uint8_t qualifiers = scopes_object_qualifiers ( t.functions [ function_index ].flags ) | ( types_at ( t.types, type ).qualifiers & TYPES_VECTOR_CALL );
 
 	if ( !throws_function ( t, function_index ) )
 		qualifiers |= TYPES_NOEXCEPT;
 
-	return types_function_as ( t.types, t.functions [ function_index ].type, qualifiers );
+	return types_function_as ( t.types, type, qualifiers );
 
 }
 

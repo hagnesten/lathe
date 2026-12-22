@@ -14,6 +14,8 @@ namespace code {
 
 	bool declarations_using_one ( translation& t, int32_t holder );
 
+	void declarations_namespace_alias ( translation& t );
+
 	void declarations_using ( translation& t );
 
 	void declarations_linkage ( translation& t );

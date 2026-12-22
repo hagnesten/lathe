@@ -1207,7 +1207,7 @@ bool code::expand_condition ( expander& into, const piece& at, stock::list < pie
 				asked.add ( line [ k ].letters, line [ k ].size );
 
 			if ( one.name == KEYWORD_HAS_BUILTIN )
-				value = supplied_named ( names_find ( *into.names, asked.get ( ), asked.size ( ) ) ) ? 1 : 0;
+				value = names_supplied ( names_find ( *into.names, asked.get ( ), asked.size ( ) ) ) ? 1 : 0;
 			else if ( one.name == KEYWORD_HAS_CPP_ATTRIBUTE )
 				value = expand_known_attribute ( asked.get ( ), asked.size ( ) ) ? 201603 : 0;
 			else if ( one.name == KEYWORD_HAS_ATTRIBUTE )
