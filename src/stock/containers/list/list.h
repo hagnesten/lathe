@@ -276,6 +276,13 @@ namespace stock {
 			while ( used > wanted )
 				destruct ( items + --used );
 
+			if ( __is_trivially_constructible ( type ) && __is_trivially_copyable ( type ) && used < wanted ) {
+
+				bytes_zero ( items + used, static_cast < int64_t > ( wanted - used ) * static_cast < int64_t > ( sizeof ( type ) ) );
+				used = wanted;
+
+			}
+
 			while ( used < wanted )
 				construct < type > ( items + used++ );
 
@@ -292,11 +299,20 @@ namespace stock {
 
 		void fill ( int32_t wanted, const type& value ) {
 
+			const type kept = value;
+
 			clear ( );
 			reserve ( wanted );
 
+			if ( sizeof ( type ) == 1 && __is_trivially_copyable ( type ) && wanted > 0 ) {
+
+				bytes_fill ( items, reinterpret_cast < const uint8_t& > ( kept ), wanted );
+				used = wanted;
+
+			}
+
 			while ( used < wanted )
-				construct < type > ( items + used++, value );
+				construct < type > ( items + used++, kept );
 
 		}
 

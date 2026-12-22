@@ -290,6 +290,94 @@ void tests::hash_bytes_spreads_and_repeats ( check& report ) {
 
 }
 
+void tests::list_fills_plain_values_at_once ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < bool > marks;
+	stock::list < int32_t > numbers;
+	bool fine = true;
+
+	bytes.fill ( 1000, 200 );
+	marks.fill ( 1000, true );
+	numbers.fill ( 1000, -7 );
+
+	for ( int32_t i = 0; i < 1000; i++ )
+		fine = fine && bytes [ i ] == 200 && marks [ i ] && numbers [ i ] == -7;
+
+	report.expect ( fine && bytes.count ( ) == 1000 && marks.count ( ) == 1000, "a list is filled with one value" );
+	bytes.resize ( 10 );
+	bytes.resize ( 900 );
+	marks.resize ( 0 );
+	marks.resize ( 900 );
+	numbers.resize ( 10 );
+	numbers.resize ( 900 );
+
+	for ( int32_t i = 0; i < 900; i++ )
+		fine = fine && bytes [ i ] == ( i < 10 ? 200 : 0 ) && !marks [ i ] && numbers [ i ] == ( i < 10 ? -7 : 0 );
+
+	report.expect ( fine && bytes.count ( ) == 900 && numbers.count ( ) == 900, "and what it grows by is zero, whatever was in that memory before" );
+	bytes.fill ( 0, 5 );
+	report.expect ( bytes.empty ( ), "filled with none it is empty" );
+
+}
+
+void tests::list_builds_other_values_one_by_one ( check& report ) {
+
+	stock::list < containers_built > built;
+	stock::list < containers_marked > marked;
+	stock::list < stock::text > words;
+	containers_built given;
+	bool fine = true;
+
+	marked.fill ( 40, containers_marked { 9 } );
+	marked.resize ( 2 );
+	marked.resize ( 40 );
+	built.resize ( 40 );
+
+	for ( int32_t i = 0; i < 40; i++ )
+		fine = fine && built [ i ].mark == 41 && built [ i ].name == "built" && marked [ i ].mark == ( i < 2 ? 9 : 7 );
+
+	report.expect ( fine, "values with a start of their own get it, in memory used before too" );
+	given.mark = 3;
+	given.name = stock::text ( "given" );
+	built.fill ( 50, given );
+	words.fill ( 50, stock::text ( "word" ) );
+
+	for ( int32_t i = 0; i < 50; i++ )
+		fine = fine && built [ i ].mark == 3 && built [ i ].name == "given" && built [ i ].name.get ( ) != given.name.get ( ) && words [ i ] == "word";
+
+	report.expect ( fine && built.count ( ) == 50 && words.count ( ) == 50, "and each is filled with a copy of its own" );
+
+}
+
+void tests::list_fills_with_its_own_element ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < int32_t > numbers;
+	stock::list < stock::text > words;
+	bool fine = true;
+
+	bytes.fill ( 0, 4 );
+	bytes.resize ( 0 );
+	report.expect ( bytes.empty ( ), "a list of none stays empty" );
+	bytes.fill ( 1, 4 );
+	numbers.fill ( 1, 5 );
+	words.fill ( 1, stock::text ( "six" ) );
+	report.expect ( bytes.count ( ) == 1 && bytes [ 0 ] == 4 && numbers.count ( ) == 1 && numbers [ 0 ] == 5 && words.count ( ) == 1 && words [ 0 ] == "six", "a list of one holds it" );
+	bytes.fill ( 5000, bytes [ 0 ] );
+	numbers.fill ( 5000, numbers [ 0 ] );
+	words.fill ( 5000, words [ 0 ] );
+
+	for ( int32_t i = 0; i < 5000; i++ )
+		fine = fine && bytes [ i ] == 4 && numbers [ i ] == 5 && words [ i ] == "six";
+
+	report.expect ( fine && bytes.count ( ) == 5000 && numbers.count ( ) == 5000 && words.count ( ) == 5000, "a list is filled with an element of its own, though its memory moves" );
+	bytes.resize ( 1 );
+	bytes.resize ( 2 );
+	report.expect ( bytes.count ( ) == 2 && bytes [ 0 ] == 4 && bytes [ 1 ] == 0, "growing by one gives a zero" );
+
+}
+
 void tests::containers_tests ( suite& into ) {
 
 	into.add ( "table_matches_a_plain_array", table_matches_a_plain_array );
@@ -299,5 +387,8 @@ void tests::containers_tests ( suite& into ) {
 	into.add ( "pool_handles_go_stale_when_removed", pool_handles_go_stale_when_removed );
 	into.add ( "arena_hands_out_aligned_memory_and_rewinds", arena_hands_out_aligned_memory_and_rewinds );
 	into.add ( "hash_bytes_spreads_and_repeats", hash_bytes_spreads_and_repeats );
+	into.add ( "list_fills_plain_values_at_once", list_fills_plain_values_at_once );
+	into.add ( "list_builds_other_values_one_by_one", list_builds_other_values_one_by_one );
+	into.add ( "list_fills_with_its_own_element", list_fills_with_its_own_element );
 
 }
