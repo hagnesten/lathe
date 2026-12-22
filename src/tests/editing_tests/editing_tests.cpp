@@ -361,11 +361,118 @@ void tests::editing_opens_another_scene ( check& report ) {
 
 }
 
+void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+	stock::text first;
+	stock::text second;
+	stock::text why;
+
+	if ( !driver_prepare ( "editing_leaves_nothing_of_the_last_project", tools, sdk, root ) )
+		return;
+
+	stock::text objects = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "build/modules" );
+
+	if ( !report.expect ( workshop::starter_make ( root, stock::text ( "FirstLeftTest" ), first, why ) && workshop::starter_make ( root, stock::text ( "SecondLeftTest" ), second, why ), why.get ( ) ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	build_write ( root, "SecondLeftTest/project/SecondLeftTest.project", "lathe project 1\nname \"SecondLeftTest\"\nscene \"SecondLeftTest.scene\"\nmodule \"../module\"\nwindow 1280 720" );
+
+	{
+
+		program::doing_state state;
+		stock::list < uint8_t > bytes;
+		fonts::face font;
+		workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::TESTS );
+
+		fonts::pixel_font_open ( bytes, font );
+		workshop::shell_start ( *made, nullptr, state.registry, state.at, &font, true );
+		made->hub_choice = first;
+
+		bool opened = program::editing_open_choice ( state, *made );
+
+		if ( report.expect ( opened && made->play.controlled, made->status.get ( ) ) ) {
+
+			workshop::shell_frame ( *made, 1280.0f, 720.0f, gui::pointer_state ( ) );
+			workshop::shell_act ( *made, "play_network clients=1" );
+			report.expect ( made->network.running, made->status.get ( ) );
+
+			workshop::text_document doc;
+
+			doc.path = stock::path_join ( root, "notes.txt" );
+			made->code_docs.push ( doc );
+			made->code_active = 0;
+			made->code_find = stock::text ( "speed" );
+			made->selected = 5;
+			made->chosen.push ( 5 );
+			made->folded.push ( 5 );
+			made->table_type = stock::text ( "position" );
+			made->state_typed = stock::text ( "before the boss" );
+			made->hierarchy_search = stock::text ( "tower" );
+			made->errors_search = stock::text ( "undeclared" );
+			made->finder_typed = stock::text ( "tree" );
+			made->scene_name = stock::text ( "cave" );
+			made->content_search = stock::text ( "tree" );
+			made->content_everything_root = root;
+			made->content_everything.push ( workshop::listing_entry ( ) );
+			made->content_labels.push ( workshop::file_labels ( ) );
+			made->content_saved.push ( workshop::saved_search ( ) );
+			made->output_build.push ( stock::text ( "the first build" ) );
+			made->animation.clip = 5;
+			made->animation.recording = true;
+			made->machine.path = stock::text ( "hero.machine" );
+			made->turning.path = stock::text ( "hero.turned" );
+			made->presets.typed = stock::text ( "stone" );
+			made->shelving.compared = stock::text ( "before the boss" );
+			made->bookmarks.read = true;
+			made->bookmarks.marks [ 1 ].used = true;
+			made->hiding.hidden.push ( 5 );
+			made->brush.tool = BRUSHES_PAINT;
+			made->weights.held = true;
+			made->weights.bone = 5;
+			made->carrying.path = doc.path;
+			made->hub_choice = second;
+
+			opened = program::editing_open_choice ( state, *made );
+			report.expect ( opened && made->at->game && made->at->game->name == "SecondLeftTest" && made->doc, made->status.get ( ) );
+			report.expect ( !made->network.running && !made->play.controlled, "the networked game ended with its project, and so did its controls" );
+			report.expect ( made->code_docs.empty ( ) && made->code_active < 0 && made->code_find.empty ( ) && made->errors_search.empty ( ) && made->output_build.find ( stock::text ( "the first build" ) ) < 0, "no code, search or build output of the first project is left" );
+			report.expect ( made->selected == 0 && made->chosen.empty ( ) && made->folded.empty ( ) && made->hierarchy_search.empty ( ) && made->finder_typed.empty ( ) && made->table_type.empty ( ) && made->carrying.path.empty ( ), "nor a selection, a search or a file being dragged" );
+			report.expect ( made->content_search.empty ( ) && made->content_everything_root.empty ( ) && made->content_everything.empty ( ) && made->content_labels.empty ( ) && made->content_saved.empty ( ), "nor its files, labels and saved searches" );
+			report.expect ( made->animation.clip == 0 && !made->animation.recording && made->machine.path.empty ( ) && made->turning.path.empty ( ), "nor the clip, machine and turned sheet that were being edited" );
+			report.expect ( made->state_typed.empty ( ) && made->presets.typed.empty ( ) && made->scene_name.empty ( ) && made->shelving.compared.empty ( ), "nor a name typed for a state, a preset or a scene" );
+			report.expect ( !made->bookmarks.marks [ 1 ].used && made->hiding.hidden.empty ( ) && made->brush.tool == BRUSHES_NONE && !made->weights.held && made->weights.bone == 0, "nor bookmarks, hidden entities or a brush in the scene views" );
+
+		}
+
+		stock::destroy ( made );
+		program::doing_close ( state );
+
+	}
+
+	const char* names [ 2 ] = { "FirstLeftTest", "SecondLeftTest" };
+
+	for ( const char* name : names )
+		if ( os::file_is_folder ( stock::path_join ( objects, name ) ) )
+			os::folder_remove_tree ( stock::path_join ( objects, name ) );
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::editing_tests ( suite& into ) {
 
 	into.add ( "editing_swaps_new_code_while_playing", editing_swaps_new_code_while_playing );
 	into.add ( "editing_opens_a_project_from_the_start_page", editing_opens_a_project_from_the_start_page );
 	into.add ( "editing_start_page_keeps_workspace_and_shortcuts", editing_start_page_keeps_workspace_and_shortcuts );
 	into.add ( "editing_opens_another_scene", editing_opens_another_scene );
+	into.add ( "editing_leaves_nothing_of_the_last_project", editing_leaves_nothing_of_the_last_project );
 
 }

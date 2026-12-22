@@ -145,6 +145,15 @@ bool play::play_controls ( play_state& state, const char* text, int32_t size, st
 
 }
 
+void play::play_controls_drop ( play_state& state ) {
+
+	state.controls = input::action_map ( );
+	state.player = input::action_player ( );
+	state.steering = input::action_player ( );
+	state.controlled = false;
+
+}
+
 bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	if ( !state.playing || !state.in )

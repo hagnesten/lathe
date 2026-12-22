@@ -15,6 +15,8 @@ namespace tests {
 
 	void editing_opens_another_scene ( check& report );
 
+	void editing_leaves_nothing_of_the_last_project ( check& report );
+
 	void editing_tests ( suite& into );
 
 }

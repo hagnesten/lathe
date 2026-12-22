@@ -100,6 +100,8 @@ namespace play {
 
 	bool play_controls ( play_state& state, const char* text, int32_t size, stock::text& why );
 
+	void play_controls_drop ( play_state& state );
+
 	bool play_tick ( play_state& state, const input::device_frame* now );
 
 	bool play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why );
