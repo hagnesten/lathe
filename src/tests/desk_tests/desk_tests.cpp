@@ -24,14 +24,14 @@ float tests::desk_level ( sound::mixer& mix, int32_t frames ) {
 
 void tests::desk_reads_buses_sends_and_settings ( check& report ) {
 
-	const char* file = "lathe mixer 1\n# the game's mix\nvoices 128 real 32\nlimiter ceiling -1 release 0.2\nbus master gain -3\nbus music gain -6 mute\nbus effects\nbus steps parent effects gain -2.5 solo\nbus reverb\nsend effects reverb level -12\nsend music reverb\n";
+	const char* file = "lathe mixer 1\n# the game's mix\nvoices 128 mixed 32\nlimiter ceiling -1 release 0.2\nbus master gain -3\nbus music gain -6 mute\nbus effects\nbus steps parent effects gain -2.5 solo\nbus reverb\nsend effects reverb level -12\nsend music reverb\n";
 	sound::desk made;
 	stock::text why;
 
 	if ( !report.expect ( desk_from ( file, made, why ), why.empty ( ) ? "a mixer file reads" : why.get ( ) ) )
 		return;
 
-	report.expect ( made.voices == 128 && made.real_voices == 32, "voices and real voices are read" );
+	report.expect ( made.voices == 128 && made.mixed_voices == 32, "voices and mixed voices are read" );
 	report.close ( made.ceiling, -1.0, 1e-6, "the limiter's ceiling is read in decibels" );
 	report.close ( made.release, 0.2, 1e-6, "and its release in seconds" );
 	report.same ( made.buses.count ( ), 5, "the master and four buses" );
@@ -51,13 +51,13 @@ void tests::desk_reads_buses_sends_and_settings ( check& report ) {
 
 	sound::desk empty;
 
-	report.expect ( desk_from ( "lathe mixer 1\n", empty, why ) && empty.buses.count ( ) == 1 && empty.voices == DESK_VOICES && empty.real_voices == DESK_REAL_VOICES, "an empty mixer is the master alone with the usual voices" );
+	report.expect ( desk_from ( "lathe mixer 1\n", empty, why ) && empty.buses.count ( ) == 1 && empty.voices == DESK_VOICES && empty.mixed_voices == DESK_MIXED_VOICES, "an empty mixer is the master alone with the usual voices" );
 
 }
 
 void tests::desk_writes_what_it_reads ( check& report ) {
 
-	const char* file = "lathe mixer 1\nvoices 512 real 48\nbus master mute\nbus music gain -4.5\nbus ui\nbus steps parent ui solo\nsend steps music level -9\nsend ui music\n";
+	const char* file = "lathe mixer 1\nvoices 512 mixed 48\nbus master mute\nbus music gain -4.5\nbus ui\nbus steps parent ui solo\nsend steps music level -9\nsend ui music\n";
 	sound::desk made;
 	sound::desk back;
 	stock::text why;
@@ -90,7 +90,7 @@ void tests::desk_reports_problems_at_their_line ( check& report ) {
 		"lathe mixer 1\nbus a\nbus b parent a\nsend a b\n",
 		"lathe mixer 1\nbus a loud\n",
 		"lathe mixer 1\nvolume 3\n",
-		"lathe mixer 1\nvoices 10 real 20\n",
+		"lathe mixer 1\nvoices 10 mixed 20\n",
 		"lathe mixer 1\nbus master parent a\n",
 		"lathe mixer 1\nbus a\nbus b\nsend a b\nsend b a\n",
 		"lathe mixer 1\nbus a gain -3 4\n",
@@ -108,7 +108,7 @@ void tests::desk_reports_problems_at_their_line ( check& report ) {
 		"line 4: a send from a to b would feed a back into itself",
 		"line 2: a bus takes parent, gain, mute or solo",
 		"line 2: a line starts with bus, send, effect, voices or limiter",
-		"line 2: the real voices are a whole number from 1 to the voices",
+		"line 2: the mixed voices are a whole number from 1 to the voices",
 		"line 2: the master bus has no parent",
 		"line 4: a send from a to b would feed a back into itself",
 		"line 2: a bus takes parent, gain, mute or solo",

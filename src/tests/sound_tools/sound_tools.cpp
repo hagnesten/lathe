@@ -72,7 +72,7 @@ sound::mixer_settings tests::sound_plain_settings ( int32_t channels, int32_t ra
 	made.channels = channels;
 	made.sample_rate = rate;
 	made.voices = 32;
-	made.real_voices = 32;
+	made.mixed_voices = 32;
 	made.buses = 8;
 	made.limiter_frames = 0;
 

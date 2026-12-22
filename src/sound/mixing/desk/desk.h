@@ -16,7 +16,7 @@
 #define DESK_SILENT -96.0f
 #define DESK_LOUDEST 24.0f
 #define DESK_VOICES 256
-#define DESK_REAL_VOICES 64
+#define DESK_MIXED_VOICES 64
 #define DESK_VOICES_MOST 131071
 #define DESK_CEILING 0.0f
 #define DESK_RELEASE 0.08f
@@ -58,7 +58,7 @@ namespace sound {
 	struct desk {
 
 		int32_t voices = DESK_VOICES;
-		int32_t real_voices = DESK_REAL_VOICES;
+		int32_t mixed_voices = DESK_MIXED_VOICES;
 		float ceiling = DESK_CEILING;
 		float release = DESK_RELEASE;
 		stock::list < desk_bus > buses;

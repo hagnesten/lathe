@@ -18,9 +18,9 @@
 #define HEARING_PERIOD 480
 #define HEARING_CLIPS_MOST 256
 #define HEARING_FADE_FROM 0.8f
-#define HEARING_CUES "sounds"
+#define HEARING_FOLDER "sounds"
 #define HEARING_GLIDE 256
-#define HEARING_MIXER_POLL 30
+#define HEARING_MIXER_LOOK 500000000ll
 #define HEARING_COMMANDS 4096
 #define HEARING_FADE_MOST 60.0f
 
@@ -58,14 +58,14 @@ namespace play {
 		music_state music;
 		double listener [ 3 ] = { 0.0, 0.0, 0.0 };
 		float right [ 3 ] = { 1.0f, 0.0f, 0.0f };
-		int32_t cues = 0;
+		int32_t played = 0;
 		stock::text problem;
 		stock::text mixer_file;
 		sound::desk desk;
 		sound::desk_rig rig;
 		int64_t mixer_stamp = -1;
 		int64_t mixer_size = -1;
-		int32_t mixer_wait = 0;
+		int64_t mixer_looked = 0;
 		int32_t reloads = 0;
 		stock::text mixer_problem;
 
@@ -105,9 +105,9 @@ namespace play {
 
 	const sound::clip* hearing_clip_of ( hearing_state& state, const stock::text& path );
 
-	bool hearing_cue ( hearing_state& state, const char* cue, const char* bus, float volume, float pitch );
+	bool hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch );
 
-	void hearing_output_cue ( void* listener, const char* cue, float volume, float pitch );
+	void hearing_output_play ( void* listener, const char* name, float volume, float pitch );
 
 	bool hearing_music ( hearing_state& state, const lathe::sound_request& one );
 

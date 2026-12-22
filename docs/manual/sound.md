@@ -1,6 +1,6 @@
 # Sound
 
-Every sound a game plays goes through Lathe's own mixer: `sound_3d` emitters in the scene ([play.md](play.md#sound-in-3d)) and cues from game code. A text file in the game, the mixer file, says how they are mixed.
+Every sound a game plays goes through Lathe's own mixer: `sound_3d` emitters in the scene ([play.md](play.md#sound-in-3d)) and sounds played by game code. A text file in the game, the mixer file, says how they are mixed.
 
 ## The mixer file
 
@@ -25,7 +25,7 @@ bus steps parent effects gain -3
 bus ui
 bus reverb
 send effects reverb level -12
-voices 256 real 64
+voices 256 mixed 64
 limiter ceiling -0.3 release 0.08
 ```
 
@@ -35,7 +35,7 @@ The first line is `lathe mixer 1`. A `#` starts a comment that runs to the end o
 | --- | --- |
 | `bus <name> [parent <bus>] [gain <dB>] [mute] [solo]` | A bus. Its parent must be on a line above it; without one it goes to the master. `gain` is in decibels, from -96 (silent) to 24, 0 by default. `mute` silences it; `solo` silences every bus that is not soloed, not above a soloed bus and not below one. `bus master gain -3` sets the master's own gain |
 | `send <from> <to> [level <dB>]` | Sends a share of a bus, after its gain, to another bus as well as to its parent, at a level in decibels (0 by default). A bus has at most four sends. A send that would feed a bus back into itself, through parents or other sends, is refused |
-| `voices <count> [real <count>]` | How many sounds may play at once (256) and how many of them are mixed (64); the rest are tracked silently and come back where they would be when they are among the loudest again |
+| `voices <count> [mixed <count>]` | How many sounds may play at once (256) and how many of them are mixed (64); the rest are tracked silently and come back where they would be when they are among the loudest again |
 | `limiter [ceiling <dB>] [release <seconds>]` | The master limiter: the level it never lets the output pass (0 dB) and how fast it lets go (0.08 s) |
 | `effect <bus> <kind> [name <word>] [off] [<setting> <value>]... [key <bus>]` | An effect on a bus, run on everything that reaches the bus before its gain. A bus has at most four, run in the order of their lines. Settings left out keep the values below. `name` tells two effects of one kind on a bus apart; it is the kind by default. `off` keeps it in the file without running it. `key` is for a compressor: it listens to another bus and turns this one down when that one is loud (ducking). The key hears the other bus after its own effects and gain, and cannot be a bus that hears this one |
 
@@ -87,7 +87,7 @@ When other music is playing, the two crossfade over `seconds` at even power, so 
 
 ## Game code
 
-The `sounds` parameter of a frame system plays cues and sets buses:
+The `sounds` parameter of a frame system plays sounds and sets buses:
 
 ```
 void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) {
@@ -100,8 +100,8 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 
 | Call | Does |
 | --- | --- |
-| `play ( cue, volume, pitch )` | Plays `sounds/<cue>.wav`, or the file itself when the cue has an extension, on the master bus |
-| `play_on ( bus, cue, volume, pitch )` | The same, on a bus |
+| `play ( name, volume, pitch )` | Plays `sounds/<name>.wav`, or the file itself when the name has an extension, on the master bus |
+| `play_on ( bus, name, volume, pitch )` | The same, on a bus |
 | `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |
 | `music_end ( seconds )` | Fades the music out |
 | `bus_gain ( bus, decibels, seconds )` | Sets a bus's gain, gliding over `seconds` (0 is at once, at most 60) |

@@ -74,7 +74,7 @@ namespace code {
 		void* lineup = nullptr;
 		void ( *sheaf ) ( void* given, const graphics::sprite_sheaf& from, const float* affine, const graphics::sheaf_run* runs, int32_t count ) = nullptr;
 		void* listener = nullptr;
-		void ( *sound ) ( void* listener, const char* cue, float volume, float pitch ) = nullptr;
+		void ( *sound ) ( void* listener, const char* name, float volume, float pitch ) = nullptr;
 		bool ( *ray ) ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) = nullptr;
 		void* rewinder = nullptr;
 		bool ( *ray_seen ) ( void* rewinder, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) = nullptr;
@@ -166,7 +166,7 @@ namespace code {
 
 	void module_draw_pop ( lathe::context* at );
 
-	void module_sound_play ( lathe::context* at, const char* cue, float volume, float pitch );
+	void module_sound_play ( lathe::context* at, const char* name, float volume, float pitch );
 
 	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );
 

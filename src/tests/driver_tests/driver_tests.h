@@ -18,7 +18,7 @@ namespace tests {
 		float last_size = 0.0f;
 		float pitch = 0.0f;
 		stock::text words;
-		stock::text cue;
+		stock::text played;
 
 	};
 
@@ -32,7 +32,7 @@ namespace tests {
 
 	void driver_record_pop ( void* given );
 
-	void driver_record_sound ( void* given, const char* cue, float volume, float pitch );
+	void driver_record_sound ( void* given, const char* name, float volume, float pitch );
 
 	void driver_draws_and_plays_through_the_sdk ( check& report );
 

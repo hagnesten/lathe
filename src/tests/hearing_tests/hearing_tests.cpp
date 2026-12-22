@@ -137,11 +137,11 @@ void tests::hearing_plays_emitters_where_they_are ( check& report ) {
 
 }
 
-void tests::hearing_plays_cues_from_game_code ( check& report ) {
+void tests::hearing_plays_sounds_from_game_code ( check& report ) {
 
 	stock::text root;
 
-	if ( !report.expect ( os::folder_temp_make ( "lathe-cues", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+	if ( !report.expect ( os::folder_temp_make ( "lathe-sounds", root ) == os::file_error::NONE, "a temporary folder is made" ) )
 		return;
 
 	os::folder_create ( stock::path_join ( root, stock::text ( "sounds" ) ) );
@@ -153,10 +153,10 @@ void tests::hearing_plays_cues_from_game_code ( check& report ) {
 
 	state.root = root;
 	play::hearing_start ( state, false );
-	play::hearing_output_cue ( &state, "coin", 1.0f, 1.0f );
+	play::hearing_output_play ( &state, "coin", 1.0f, 1.0f );
 	hearing_energy ( state, left, right );
-	report.expect ( state.cues == 1 && left > 1.0f && stock::abs ( left - right ) < left * 0.05f, "a cue named coin plays sounds/coin.wav from the game's folder, centered" );
-	report.expect ( !play::hearing_cue ( state, "missing", nullptr, 1.0f, 1.0f ) && state.cues == 1, "a cue with no file plays nothing" );
+	report.expect ( state.played == 1 && left > 1.0f && stock::abs ( left - right ) < left * 0.05f, "a sound named coin plays sounds/coin.wav from the game's folder, centered" );
+	report.expect ( !play::hearing_play ( state, "missing", nullptr, 1.0f, 1.0f ) && state.played == 1, "a name with no file plays nothing" );
 	play::hearing_stop ( state );
 	os::folder_remove_tree ( root );
 
@@ -191,14 +191,14 @@ void tests::hearing_reads_the_mixer_file_and_reloads_it ( check& report ) {
 	report.expect ( state.mixer_problem.empty ( ) && sound::rig_bus_id ( state.rig, "ui" ) > 0 && sound::rig_bus_id ( state.rig, "music" ) > 0, "the game's mixer file sets up its buses when sound starts" );
 	ask.name = "coin";
 	ask.bus = "ui";
-	report.expect ( play::hearing_ask ( state, ask ), "game code plays a cue on a bus by name" );
+	report.expect ( play::hearing_ask ( state, ask ), "game code plays a sound on a bus by name" );
 	hearing_energy ( state, left, right );
-	report.close ( left + right, 0.0, 1e-9, "a cue on a silent bus is not heard" );
+	report.close ( left + right, 0.0, 1e-9, "a sound on a silent bus is not heard" );
 	hearing_write ( file, "lathe mixer 1\nbus ui\nbus music\n" );
 	report.expect ( play::hearing_mixer_check ( state ) && state.reloads == 1, "a changed file is read again while the game plays" );
 	hearing_energy ( state, left, right );
 	hearing_energy ( state, left, right );
-	report.expect ( left > 1.0f, "and the cue is heard once its bus is turned up" );
+	report.expect ( left > 1.0f, "and the sound is heard once its bus is turned up" );
 	report.expect ( !play::hearing_mixer_check ( state ) && state.reloads == 1, "an unchanged file is not read again" );
 	ask.act = lathe::sound_act::BUS_GAIN;
 	ask.value = -96.0f;
@@ -219,7 +219,7 @@ void tests::hearing_reads_the_mixer_file_and_reloads_it ( check& report ) {
 	report.expect ( state.mixer_problem.starts ( "the mixer file game.mixer line 3: " ) && state.rig.buses.count ( ) == 1, "a game whose mixer file is broken starts with the master bus alone and says why" );
 	ask.act = lathe::sound_act::PLAY;
 	ask.bus = "ui";
-	report.expect ( play::hearing_ask ( state, ask ) && state.problem.starts ( "there is no bus named ui" ), "a cue on a bus that is not there plays on the master" );
+	report.expect ( play::hearing_ask ( state, ask ) && state.problem.starts ( "there is no bus named ui" ), "a sound on a bus that is not there plays on the master" );
 	play::hearing_stop ( state );
 	os::folder_remove_tree ( root );
 
@@ -397,7 +397,7 @@ void tests::hearing_tests ( suite& into ) {
 
 	into.add ( "hearing_shapes_by_distance_and_side", hearing_shapes_by_distance_and_side );
 	into.add ( "hearing_plays_emitters_where_they_are", hearing_plays_emitters_where_they_are );
-	into.add ( "hearing_plays_cues_from_game_code", hearing_plays_cues_from_game_code );
+	into.add ( "hearing_plays_sounds_from_game_code", hearing_plays_sounds_from_game_code );
 	into.add ( "hearing_reads_the_mixer_file_and_reloads_it", hearing_reads_the_mixer_file_and_reloads_it );
 	into.add ( "hearing_routes_emitters_by_their_bus", hearing_routes_emitters_by_their_bus );
 	into.add ( "hearing_music_loops_and_crossfades", hearing_music_loops_and_crossfades );

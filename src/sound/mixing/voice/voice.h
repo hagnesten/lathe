@@ -72,7 +72,7 @@ namespace sound {
 		bool pausing = false;
 		bool stopping = false;
 		bool custom_matrix = false;
-		bool real = false;
+		bool mixed = false;
 		int32_t priority = 0;
 		int32_t bus = 0;
 		int32_t in_channels = 0;

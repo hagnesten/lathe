@@ -257,7 +257,7 @@ void tests::mixer_seek_moves_to_the_frame ( check& report ) {
 
 }
 
-void tests::mixer_virtual_voice_returns_at_the_right_position ( check& report ) {
+void tests::mixer_silent_voice_returns_at_the_right_position ( check& report ) {
 
 	sound::clip ramp;
 	sound::mixer mix;
@@ -266,7 +266,7 @@ void tests::mixer_virtual_voice_returns_at_the_right_position ( check& report ) 
 	sound::voice_settings quiet;
 	sound_take out ( 1, 1000 );
 
-	settings.real_voices = 1;
+	settings.mixed_voices = 1;
 	sound_fill_ramp ( ramp, 48000, 48000 );
 	mix.start ( settings );
 	loud.priority = 5;
@@ -276,13 +276,13 @@ void tests::mixer_virtual_voice_returns_at_the_right_position ( check& report ) 
 	sound::voice_id second = mix.play ( ramp, quiet );
 
 	mix.mix_planes ( out.planes, 1000 );
-	report.expect ( mix.is_real ( first ) && !mix.is_real ( second ), "the higher priority voice is the real one" );
-	report.same ( mix.counts ( ).virtual_voices, 1, "one voice is virtual" );
-	report.same ( mix.position ( second ), 1000, "the virtual voice keeps moving silently" );
-	report.close ( out.planes [ 0 ] [ 999 ], sound_ramp_value ( 999 ), 0.0, "and only the real voice is heard" );
+	report.expect ( mix.is_mixed ( first ) && !mix.is_mixed ( second ), "the higher priority voice is the one mixed" );
+	report.same ( mix.counts ( ).silent_voices, 1, "one voice is silent" );
+	report.same ( mix.position ( second ), 1000, "the silent voice keeps moving" );
+	report.close ( out.planes [ 0 ] [ 999 ], sound_ramp_value ( 999 ), 0.0, "and only the mixed voice is heard" );
 	mix.stop ( first );
 	mix.mix_planes ( out.planes, 1000 );
-	report.expect ( mix.is_real ( second ), "when there is room the virtual voice comes back" );
+	report.expect ( mix.is_mixed ( second ), "when there is room the silent voice comes back" );
 	report.same ( mix.position ( second ), 2000, "at the right position" );
 	report.close ( out.planes [ 0 ] [ 999 ], sound_ramp_value ( 1999 ) * 0.5, 1e-7, "heard where it would have been all along" );
 	mix.finish ( );
@@ -603,7 +603,7 @@ void tests::mixer_cost_is_measured ( check& report ) {
 	sound_take out ( 2, 256 );
 
 	settings.voices = 512;
-	settings.real_voices = 512;
+	settings.mixed_voices = 512;
 	sound_fill_tone ( tone, 48000, 48000, 440.0, 0.001f );
 	mix.start ( settings );
 	how.looping = true;
@@ -631,7 +631,7 @@ void tests::mixer_cost_is_measured ( check& report ) {
 
 	line.add ( "512 resampled voices: " ).fixed ( share, 1 ).add ( "% of one core" );
 	sound_note ( line.get ( ) );
-	report.expect ( mix.counts ( ).real == 512, "every voice is real" );
+	report.expect ( mix.counts ( ).mixed == 512, "every voice is mixed" );
 	report.expect ( taken > 0, "the time is measured" );
 	mix.finish ( );
 
@@ -648,7 +648,7 @@ void tests::mixer_tests ( suite& into ) {
 	into.add ( "mixer_fades_move_in_bounded_steps", mixer_fades_move_in_bounded_steps );
 	into.add ( "mixer_pause_holds_the_position_and_resume_continues", mixer_pause_holds_the_position_and_resume_continues );
 	into.add ( "mixer_seek_moves_to_the_frame", mixer_seek_moves_to_the_frame );
-	into.add ( "mixer_virtual_voice_returns_at_the_right_position", mixer_virtual_voice_returns_at_the_right_position );
+	into.add ( "mixer_silent_voice_returns_at_the_right_position", mixer_silent_voice_returns_at_the_right_position );
 	into.add ( "mixer_limiter_holds_the_peak", mixer_limiter_holds_the_peak );
 	into.add ( "mixer_buses_apply_gain_mute_solo_and_sends", mixer_buses_apply_gain_mute_solo_and_sends );
 	into.add ( "mixer_refuses_send_cycles_and_bad_voices", mixer_refuses_send_cycles_and_bad_voices );

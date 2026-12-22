@@ -17,7 +17,7 @@ namespace tests {
 
 	void hearing_plays_emitters_where_they_are ( check& report );
 
-	void hearing_plays_cues_from_game_code ( check& report );
+	void hearing_plays_sounds_from_game_code ( check& report );
 
 	void hearing_write ( const stock::text& path, const char* letters );
 

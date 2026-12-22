@@ -25,7 +25,7 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	if ( wanted.channels < 1 || wanted.channels > MIXER_CHANNELS_MOST || wanted.sample_rate < 8000 || wanted.sample_rate > 768000 )
 		return false;
 
-	if ( wanted.voices < 1 || wanted.voices > 131071 || wanted.real_voices < 1 || wanted.real_voices > wanted.voices )
+	if ( wanted.voices < 1 || wanted.voices > 131071 || wanted.mixed_voices < 1 || wanted.mixed_voices > wanted.voices )
 		return false;
 
 	if ( wanted.buses < 1 || wanted.buses > MIXER_BUSES_MOST || wanted.block_frames < 16 || wanted.block_frames > MIXER_BLOCK_MOST || wanted.commands < 16 )
@@ -103,7 +103,7 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	clock_shown.store ( 0 );
 	blocks_shown.store ( 0 );
 	playing_shown.store ( 0 );
-	real_shown.store ( 0 );
+	mixed_shown.store ( 0 );
 	refused_shown.store ( 0 );
 	limiter_shown.store ( stock::float_bits ( 1.0f ) );
 
@@ -239,7 +239,7 @@ sound::voice_id sound::mixer::launch ( mixer_command& command, stock::atomic < i
 
 		reports [ slot ].generation.store ( generation );
 		reports [ slot ].position.store ( how.offset );
-		reports [ slot ].real.store ( 0 );
+		reports [ slot ].mixed.store ( 0 );
 		cursor.store ( slot + 1 );
 		command.order = mixer_order::PLAY;
 		command.slot = static_cast < int32_t > ( slot );
@@ -382,9 +382,9 @@ bool sound::mixer::playing ( voice_id which ) const {
 
 }
 
-bool sound::mixer::is_real ( voice_id which ) const {
+bool sound::mixer::is_mixed ( voice_id which ) const {
 
-	return playing ( which ) && reports [ which.slot ].real.load ( ) != 0;
+	return playing ( which ) && reports [ which.slot ].mixed.load ( ) != 0;
 
 }
 
@@ -582,8 +582,8 @@ sound::mixer_counts sound::mixer::counts ( ) const {
 
 	made.clock = clock_shown.load ( );
 	made.playing = playing_shown.load ( );
-	made.real = real_shown.load ( );
-	made.virtual_voices = made.playing - made.real;
+	made.mixed = mixed_shown.load ( );
+	made.silent_voices = made.playing - made.mixed;
 	made.refused = refused_shown.load ( );
 	made.limiter_gain = stock::float_from_bits ( limiter_shown.load ( ) );
 
@@ -672,10 +672,10 @@ void sound::mixer::mix_block ( int32_t frames ) {
 
 	}
 
-	pick_real ( frames );
+	pick_mixed ( frames );
 
 	int32_t playing_now = 0;
-	int32_t real_now = 0;
+	int32_t mixed_now = 0;
 
 	for ( int32_t slot = 0; slot < settings.voices; slot++ ) {
 
@@ -687,7 +687,7 @@ void sound::mixer::mix_block ( int32_t frames ) {
 		if ( voices [ slot ].active ) {
 
 			playing_now++;
-			real_now += voices [ slot ].real ? 1 : 0;
+			mixed_now += voices [ slot ].mixed ? 1 : 0;
 
 		}
 
@@ -699,7 +699,7 @@ void sound::mixer::mix_block ( int32_t frames ) {
 	clock += frames;
 	clock_shown.store ( clock );
 	playing_shown.store ( playing_now );
-	real_shown.store ( real_now );
+	mixed_shown.store ( mixed_now );
 	limiter_shown.store ( stock::float_bits ( master.lowest ) );
 	blocks_shown.add ( 1 );
 
@@ -951,16 +951,16 @@ void sound::mixer::end_voice ( int32_t slot ) {
 		return;
 
 	each.active = false;
-	each.real = false;
+	each.mixed = false;
 	( each.stream ? each.stream->users : each.source->users ).subtract ( 1 );
 	each.source = nullptr;
 	each.stream = nullptr;
-	reports [ slot ].real.store ( 0 );
+	reports [ slot ].mixed.store ( 0 );
 	reports [ slot ].taken.store ( 0 );
 
 }
 
-void sound::mixer::pick_real ( int32_t frames ) {
+void sound::mixer::pick_mixed ( int32_t frames ) {
 
 	int64_t block_end = clock + frames;
 	int32_t count = 0;
@@ -974,7 +974,7 @@ void sound::mixer::pick_real ( int32_t frames ) {
 
 		if ( each.paused || ( !each.started && each.start_at >= block_end ) ) {
 
-			each.real = false;
+			each.mixed = false;
 
 			continue;
 
@@ -984,7 +984,7 @@ void sound::mixer::pick_real ( int32_t frames ) {
 
 	}
 
-	int32_t wanted = stock::min ( count, settings.real_voices );
+	int32_t wanted = stock::min ( count, settings.mixed_voices );
 
 	if ( count > wanted ) {
 
@@ -1006,16 +1006,16 @@ void sound::mixer::pick_real ( int32_t frames ) {
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		voice& each = voices [ lineup [ i ] ];
-		bool real = i < wanted;
+		bool mixed = i < wanted;
 
 		if ( each.fresh )
-			each.presence.set ( real ? 1.0f : 0.0f );
-		else if ( real && each.presence.target != 1.0f )
+			each.presence.set ( mixed ? 1.0f : 0.0f );
+		else if ( mixed && each.presence.target != 1.0f )
 			each.presence.go ( 1.0f, MIXER_SWAP_FRAMES );
-		else if ( !real && each.presence.target != 0.0f )
+		else if ( !mixed && each.presence.target != 0.0f )
 			each.presence.go ( 0.0f, MIXER_SWAP_FRAMES );
 
-		each.real = real;
+		each.mixed = mixed;
 
 	}
 
@@ -1134,7 +1134,7 @@ void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
 	}
 
 	reports [ slot ].position.store ( each.position ( ) );
-	reports [ slot ].real.store ( each.real ? 1 : 0 );
+	reports [ slot ].mixed.store ( each.mixed ? 1 : 0 );
 
 }
 

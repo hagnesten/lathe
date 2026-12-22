@@ -422,13 +422,13 @@ bool sound::desk_read_voices ( desk_reader& reader ) {
 	if ( !desk_whole ( reader, 1, DESK_VOICES_MOST, "voices is a whole number from 1 to 131071", into.voices ) )
 		return false;
 
-	into.real_voices = into.real_voices < into.voices ? into.real_voices : into.voices;
+	into.mixed_voices = into.mixed_voices < into.voices ? into.mixed_voices : into.voices;
 
-	if ( desk_is ( reader, "real" ) ) {
+	if ( desk_is ( reader, "mixed" ) ) {
 
 		reader.token++;
 
-		if ( !desk_whole ( reader, 1, into.voices, "the real voices are a whole number from 1 to the voices", into.real_voices ) )
+		if ( !desk_whole ( reader, 1, into.voices, "the mixed voices are a whole number from 1 to the voices", into.mixed_voices ) )
 			return false;
 
 	}
@@ -540,12 +540,12 @@ void sound::desk_write ( const desk& made, stock::lines_writer& out ) {
 	stock::lines_integer ( out, DESK_VERSION );
 	stock::lines_end ( out );
 
-	if ( made.voices != DESK_VOICES || made.real_voices != DESK_REAL_VOICES ) {
+	if ( made.voices != DESK_VOICES || made.mixed_voices != DESK_MIXED_VOICES ) {
 
 		stock::lines_word ( out, "voices" );
 		stock::lines_integer ( out, made.voices );
-		stock::lines_word ( out, "real" );
-		stock::lines_integer ( out, made.real_voices );
+		stock::lines_word ( out, "mixed" );
+		stock::lines_integer ( out, made.mixed_voices );
 		stock::lines_end ( out );
 
 	}

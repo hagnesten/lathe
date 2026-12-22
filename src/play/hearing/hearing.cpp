@@ -7,6 +7,7 @@
 #include "world/store/store.h"
 #include "world/types/types.h"
 #include "os/files/files/files.h"
+#include "os/time/clock/clock.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -47,7 +48,7 @@ sound::mixer_settings play::hearing_settings ( const hearing_state& state ) {
 
 	wanted.sample_rate = HEARING_RATE;
 	wanted.voices = state.desk.voices;
-	wanted.real_voices = state.desk.real_voices;
+	wanted.mixed_voices = state.desk.mixed_voices;
 	wanted.buses = MIXER_BUSES_MOST;
 	wanted.commands = HEARING_COMMANDS;
 	wanted.limiter_ceiling = sound::desk_gain ( state.desk.ceiling );
@@ -148,11 +149,11 @@ void play::hearing_stop ( hearing_state& state ) {
 		stock::destroy ( one.clip );
 
 	state.clips.clear ( );
-	state.cues = 0;
+	state.played = 0;
 	sound::rig_forget ( state.rig );
 	state.mixer_stamp = -1;
 	state.mixer_size = -1;
-	state.mixer_wait = 0;
+	state.mixer_looked = 0;
 	state.reloads = 0;
 
 }
@@ -341,13 +342,16 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 
 }
 
-bool play::hearing_cue ( hearing_state& state, const char* cue, const char* bus, float volume, float pitch ) {
+bool play::hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch ) {
 
-	if ( !cue || !cue [ 0 ] || !state.mixer.started ( ) )
+	if ( !name || !name [ 0 ] || !state.mixer.started ( ) )
 		return false;
 
-	stock::text name = stock::text ( cue );
-	stock::text path = name.find ( "." ) >= 0 ? name : stock::text ( stock::writer ( ).add ( HEARING_CUES ).letter ( '/' ).add ( name ).add ( ".wav" ).get ( ) );
+	stock::text path = stock::text ( name );
+
+	if ( path.find ( "." ) < 0 )
+		path = stock::writer ( ).add ( HEARING_FOLDER ).letter ( '/' ).add ( name ).add ( ".wav" ).take ( );
+
 	const sound::clip* source = hearing_clip_of ( state, path );
 
 	if ( !source )
@@ -362,16 +366,16 @@ bool play::hearing_cue ( hearing_state& state, const char* cue, const char* bus,
 	bool fine = state.mixer.play ( *source, how ).valid ( );
 
 	if ( fine )
-		state.cues++;
+		state.played++;
 
 	return fine;
 
 }
 
-void play::hearing_output_cue ( void* listener, const char* cue, float volume, float pitch ) {
+void play::hearing_output_play ( void* listener, const char* name, float volume, float pitch ) {
 
 	if ( listener )
-		hearing_cue ( *static_cast < hearing_state* > ( listener ), cue, nullptr, volume, pitch );
+		hearing_play ( *static_cast < hearing_state* > ( listener ), name, nullptr, volume, pitch );
 
 }
 
@@ -414,7 +418,7 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 
 		case lathe::sound_act::PLAY:
 
-			return hearing_cue ( state, one.name, one.bus, one.value, one.pitch );
+			return hearing_play ( state, one.name, one.bus, one.value, one.pitch );
 
 		case lathe::sound_act::BUS_GAIN:
 
@@ -526,9 +530,11 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 	if ( !state.mixer.started ( ) )
 		return;
 
-	if ( --state.mixer_wait <= 0 ) {
+	int64_t now = os::clock_now ( );
 
-		state.mixer_wait = HEARING_MIXER_POLL;
+	if ( now - state.mixer_looked >= HEARING_MIXER_LOOK ) {
+
+		state.mixer_looked = now;
 		hearing_mixer_check ( state );
 		sound::rig_reclaim ( state.rig );
 

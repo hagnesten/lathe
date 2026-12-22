@@ -1366,7 +1366,7 @@ namespace lathe {
 		float ( *draw_text ) ( context* at, const char* words, float size, float x, float y, align how, const float* color ) = nullptr;
 		void ( *draw_push ) ( context* at, const float* affine ) = nullptr;
 		void ( *draw_pop ) ( context* at ) = nullptr;
-		void ( *sound_play ) ( context* at, const char* cue, float volume, float pitch ) = nullptr;
+		void ( *sound_play ) ( context* at, const char* name, float volume, float pitch ) = nullptr;
 		float ( *sine ) ( float value ) = nullptr;
 		float ( *cosine ) ( float value ) = nullptr;
 		float ( *arc_tangent ) ( float y, float x ) = nullptr;
@@ -1793,17 +1793,17 @@ namespace lathe {
 
 		context* at = nullptr;
 
-		void play ( const char* cue, float volume = 1.0f, float pitch = 1.0f ) const {
+		void play ( const char* name, float volume = 1.0f, float pitch = 1.0f ) const {
 
-			at->calls->sound_play ( at, cue, volume, pitch );
+			at->calls->sound_play ( at, name, volume, pitch );
 
 		}
 
-		void play_on ( const char* bus, const char* cue, float volume = 1.0f, float pitch = 1.0f ) const {
+		void play_on ( const char* bus, const char* name, float volume = 1.0f, float pitch = 1.0f ) const {
 
 			sound_request made;
 
-			made.name = cue;
+			made.name = name;
 			made.bus = bus;
 			made.value = volume;
 			made.pitch = pitch;

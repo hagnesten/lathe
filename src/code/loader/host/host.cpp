@@ -486,12 +486,12 @@ bool code::module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer,
 
 }
 
-void code::module_sound_play ( lathe::context* at, const char* cue, float volume, float pitch ) {
+void code::module_sound_play ( lathe::context* at, const char* name, float volume, float pitch ) {
 
 	module_output* out = module_output_of ( at );
 
-	if ( out && out->sound && cue )
-		out->sound ( out->listener ? out->listener : out->given, cue, volume, pitch );
+	if ( out && out->sound && name )
+		out->sound ( out->listener ? out->listener : out->given, name, volume, pitch );
 
 }
 

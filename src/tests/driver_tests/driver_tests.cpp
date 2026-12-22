@@ -481,12 +481,12 @@ void tests::driver_record_pop ( void* given ) {
 
 }
 
-void tests::driver_record_sound ( void* given, const char* cue, float volume, float pitch ) {
+void tests::driver_record_sound ( void* given, const char* name, float volume, float pitch ) {
 
 	driver_record& into = *static_cast < driver_record* > ( given );
 
 	into.sounds++;
-	into.cue = stock::text ( cue );
+	into.played = stock::text ( name );
 	into.pitch = pitch;
 
 }
@@ -583,7 +583,7 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 			world::schedule_tick ( plan, game, nullptr );
 			world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
 
-			report.expect ( seen.sounds == 1 && seen.cue == "bump" && seen.pitch == 2.0f, "an event sent on the tick plays a cue after it" );
+			report.expect ( seen.sounds == 1 && seen.played == "bump" && seen.pitch == 2.0f, "an event sent on the tick plays a sound after it" );
 			report.expect ( seen.shapes == 4 && seen.lines == 1 && seen.texts == 1 && seen.words == "SCORE" && seen.pushes == 1 && seen.pops == 1, "the draw system paints shapes, a line and text inside a transform" );
 			report.expect ( seen.last_size == 40.0f, "text measures come back to the module, which sizes a bar by them" );
 

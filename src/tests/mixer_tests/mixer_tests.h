@@ -30,7 +30,7 @@ namespace tests {
 
 	void mixer_seek_moves_to_the_frame ( check& report );
 
-	void mixer_virtual_voice_returns_at_the_right_position ( check& report );
+	void mixer_silent_voice_returns_at_the_right_position ( check& report );
 
 	void mixer_limiter_holds_the_peak ( check& report );
 

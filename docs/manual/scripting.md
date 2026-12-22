@@ -42,12 +42,12 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `view` | The built-in frame resource: the window's width and height, the blend between the last two ticks, and the time. Frame state, so tick systems cannot read it |
 | `draw` | Painting, for draw systems: `shape`, `rectangle` (with an optional corner radius), `frame`, `circle`, `glow`, `line`, `text` (returns the width it took), `push` and `pop` of a 2D affine transform |
 | `ui`, `ui_item`, `ui_result`, `ui_kind`, `ui_property`, `ui_align`, `ui_anchor`, `ui_verb`, `ui_argument` | The game's interface, for frame and draw systems: `panel`, `row`, `column`, `grid`, `columns`, `scroller`, `end`, `space`, `label`, `button`, `check`, `slider`, `field`, `picture`, `progress`, then `size`, `grow`, `align`, `gap`, `padding`, `anchor`, `anchor_at`, `stretch`, `bleed` and `style ( class )` on the item just added, `enabled ( on )` for the items after it, `screen`, `push`, `pop`, `top`, `depth` and `back` for a stack of screens, `say ( key, ... )`, `plural ( key, count, ... )` and `language ( code )` for text from the game's string tables, and `press ( action )` to press an action for the next tick; see [interface.md](interface.md) |
-| `sounds` | `play ( cue, volume, pitch )`: plays `sounds/<cue>.wav` from the game's folder once, centered, or the file itself when the cue has an extension (`"music/theme.ogg"`); see [play.md](play.md#sound-in-3d). Sound is output only and never feeds back into tick state |
-| `sounds.play_on ( bus, cue, volume, pitch )` | Plays a cue like `play`, on a bus of the game's mixer file; an unknown bus plays on the master; see [sound.md](sound.md#game-code) |
+| `sounds` | `play ( name, volume, pitch )`: plays `sounds/<name>.wav` from the game's folder once, centered, or the file itself when the name has an extension (`"music/theme.ogg"`); see [play.md](play.md#sound-in-3d). Sound is output only and never feeds back into tick state |
+| `sounds.play_on ( bus, name, volume, pitch )` | Plays a sound like `play`, on a bus of the game's mixer file; an unknown bus plays on the master; see [sound.md](sound.md#game-code) |
 | `sounds.bus_gain ( bus, decibels, seconds )`, `sounds.bus_mute ( bus, mute )` | Sets a bus's gain in decibels, gliding there over `seconds` (0 is at once), or mutes it; the file's own value comes back only when the file changes that bus |
 | `sounds.effect ( bus, effect, setting, value, seconds )`, `sounds.effect_enable ( bus, effect, enabled, seconds )` | Sets one setting of a bus's effect, or fades the effect in or out; see [sound.md](sound.md#effects) for the effects and their settings |
 | `sounds.music ( file, seconds, bus, volume )`, `sounds.music_end ( seconds )` | Plays a file over and over as music, read as it plays, crossfading from the last over `seconds`, or fades it out; see [sound.md](sound.md#music) |
-| `sound_request`, `sound_act` | What the `sounds` calls send to the engine through `engine::sound_ask`: the act (`PLAY`, `BUS_GAIN`, `BUS_MUTE`, `EFFECT`, `EFFECT_ENABLE`, `MUSIC`), a cue or name, a bus, a value, a pitch, a fade in seconds and an effect's setting |
+| `sound_request`, `sound_act` | What the `sounds` calls send to the engine through `engine::sound_ask`: the act (`PLAY`, `BUS_GAIN`, `BUS_MUTE`, `EFFECT`, `EFFECT_ENABLE`, `MUSIC`), a name, a bus, a value, a pitch, a fade in seconds and an effect's setting |
 | `sqrt`, `abs`, `min`, `max`, `clamp`, `sin`, `cos`, `atan2` | Math. `sqrt` is the processor's exact instruction; `sin`, `cos` and `atan2` are the engine's own functions, so a module gets the same bits as the engine on every system |
 | `text`, `buffer < type >` | Handles into the world's store |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |
@@ -75,7 +75,7 @@ A module exports one function, `int32_t lathe_module ( lathe::registry* into )`.
 
 ## Output
 
-`code::module_output` on the host is where a module's drawing and sounds go: functions for shapes, lines, text, transforms and sound cues, and a pointer handed back to each. The game points it at its canvas and mixer; tests point it at a recorder. It survives every live swap. A draw system's calls arrive in the order it made them.
+`code::module_output` on the host is where a module's drawing and sounds go: functions for shapes, lines, text, transforms and sounds, and a pointer handed back to each. The game points it at its canvas and mixer; tests point it at a recorder. It survives every live swap. A draw system's calls arrive in the order it made them.
 
 ## Loading a module
 

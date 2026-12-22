@@ -26,7 +26,7 @@ namespace sound {
 		int32_t channels = 2;
 		int32_t sample_rate = 48000;
 		int32_t voices = 256;
-		int32_t real_voices = 64;
+		int32_t mixed_voices = 64;
 		int32_t buses = 16;
 		int32_t block_frames = 256;
 		int32_t commands = 1024;
@@ -50,7 +50,7 @@ namespace sound {
 		stock::atomic < int32_t > taken;
 		stock::atomic < uint32_t > generation;
 		stock::atomic < int64_t > position;
-		stock::atomic < int32_t > real;
+		stock::atomic < int32_t > mixed;
 
 	};
 
@@ -89,8 +89,8 @@ namespace sound {
 
 		int64_t clock = 0;
 		int32_t playing = 0;
-		int32_t real = 0;
-		int32_t virtual_voices = 0;
+		int32_t mixed = 0;
+		int32_t silent_voices = 0;
 		int32_t refused = 0;
 		float limiter_gain = 1.0f;
 
@@ -121,7 +121,7 @@ namespace sound {
 		stock::atomic < int64_t > clock_shown;
 		stock::atomic < int64_t > blocks_shown;
 		stock::atomic < int32_t > playing_shown;
-		stock::atomic < int32_t > real_shown;
+		stock::atomic < int32_t > mixed_shown;
 		stock::atomic < int32_t > refused_shown;
 		stock::atomic < uint32_t > limiter_shown;
 
@@ -171,7 +171,7 @@ namespace sound {
 
 		bool playing ( voice_id which ) const;
 
-		bool is_real ( voice_id which ) const;
+		bool is_mixed ( voice_id which ) const;
 
 		int64_t position ( voice_id which ) const;
 
@@ -225,7 +225,7 @@ namespace sound {
 
 		void end_voice ( int32_t slot );
 
-		void pick_real ( int32_t frames );
+		void pick_mixed ( int32_t frames );
 
 		void run_voice ( int32_t slot, int32_t frames );
 
