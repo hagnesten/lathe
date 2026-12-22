@@ -194,46 +194,82 @@ int32_t workshop::coloring_literal ( const char* letters, int32_t size, int32_t 
 
 }
 
-void workshop::coloring_lex_line ( const stock::text& line, int32_t row, code_lexing& state, stock::list < code_token >& out ) {
-
-	const char* letters = line.get ( );
-	int32_t size = line.size ( );
-	int32_t at = 0;
+int32_t workshop::coloring_resume ( const stock::text& line, int32_t row, code_lexing& state, stock::list < code_token >& out ) {
 
 	if ( state.in_comment ) {
 
 		int32_t end = line.find ( "*/" );
 
-		if ( end < 0 ) {
+		state.in_comment = end < 0;
+		end = end < 0 ? line.size ( ) : end + 2;
+		coloring_token ( out, row, 0, end, code_token_kind::COMMENT, code_tone::COMMENT, state.in_directive );
 
-			coloring_token ( out, row, 0, size, code_token_kind::COMMENT, code_tone::COMMENT, state.in_directive );
-
-			return;
-
-		}
-
-		coloring_token ( out, row, 0, end + 2, code_token_kind::COMMENT, code_tone::COMMENT, state.in_directive );
-		state.in_comment = false;
-		at = end + 2;
-
-	} else if ( state.in_raw ) {
-
-		int32_t end = line.find ( state.raw_end.get ( ) );
-
-		if ( end < 0 ) {
-
-			coloring_token ( out, row, 0, size, code_token_kind::TEXT, code_tone::STRING, false );
-
-			return;
-
-		}
-
-		coloring_token ( out, row, 0, end, code_token_kind::TEXT, code_tone::STRING, false );
-		coloring_token ( out, row, end, end + state.raw_end.size ( ), code_token_kind::TEXT, code_tone::QUOTE, false );
-		state.in_raw = false;
-		at = end + state.raw_end.size ( );
+		return end;
 
 	}
+
+	if ( !state.in_raw )
+		return 0;
+
+	int32_t end = line.find ( state.raw_end.get ( ) );
+
+	coloring_token ( out, row, 0, end < 0 ? line.size ( ) : end, code_token_kind::TEXT, code_tone::STRING, false );
+
+	if ( end < 0 )
+		return line.size ( );
+
+	coloring_token ( out, row, end, end + state.raw_end.size ( ), code_token_kind::TEXT, code_tone::QUOTE, false );
+	state.in_raw = false;
+
+	return end + state.raw_end.size ( );
+
+}
+
+int32_t workshop::coloring_number_size ( const char* letters, int32_t size ) {
+
+	bool hex = size > 1 && letters [ 0 ] == '0' && ( letters [ 1 ] == 'x' || letters [ 1 ] == 'X' );
+
+	for ( int32_t i = 0; i < size; i++ ) {
+
+		char c = letters [ i ];
+		char before = i > 0 ? letters [ i - 1 ] : ' ';
+		bool power = hex ? before == 'p' || before == 'P' : before == 'e' || before == 'E';
+		bool joined = c == '\'' && i + 1 < size && coloring_name_letter ( letters [ i + 1 ] );
+
+		if ( !( coloring_name_letter ( c ) || c == '.' || joined || ( power && ( c == '+' || c == '-' ) ) ) )
+			return i;
+
+	}
+
+	return size;
+
+}
+
+int32_t workshop::coloring_mark_size ( const char* letters, int32_t size ) {
+
+	const char* marks [ 20 ] = { "...", "::", "->", "&&", "||", "==", "!=", "<=", ">=", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "##" };
+
+	for ( const char* mark : marks ) {
+
+		int32_t wide = mark [ 2 ] ? 3 : 2;
+
+		if ( wide <= size && stock::bytes_compare ( mark, letters, wide ) == 0 )
+			return wide;
+
+	}
+
+	return 1;
+
+}
+
+void workshop::coloring_lex_line ( const stock::text& line, int32_t row, code_lexing& state, stock::list < code_token >& out ) {
+
+	const char* letters = line.get ( );
+	int32_t size = line.size ( );
+	int32_t at = coloring_resume ( line, row, state, out );
+
+	if ( state.in_comment || state.in_raw )
+		return;
 
 	bool directive = state.in_directive;
 	bool fresh = false;
@@ -348,24 +384,10 @@ void workshop::coloring_lex_line ( const stock::text& line, int32_t row, code_le
 
 		if ( ( c >= '0' && c <= '9' ) || ( c == '.' && at + 1 < size && letters [ at + 1 ] >= '0' && letters [ at + 1 ] <= '9' ) ) {
 
-			int32_t start = at;
-			bool hex = c == '0' && at + 1 < size && ( letters [ at + 1 ] == 'x' || letters [ at + 1 ] == 'X' );
+			int32_t length = coloring_number_size ( letters + at, size - at );
 
-			while ( at < size ) {
-
-				char d = letters [ at ];
-				char before = at > start ? letters [ at - 1 ] : ' ';
-				bool sign = ( d == '+' || d == '-' ) && ( ( !hex && ( before == 'e' || before == 'E' ) ) || ( hex && ( before == 'p' || before == 'P' ) ) );
-				bool joined = d == '\'' && at + 1 < size && coloring_name_letter ( letters [ at + 1 ] );
-
-				if ( !( coloring_name_letter ( d ) || d == '.' || joined || sign ) )
-					break;
-
-				at++;
-
-			}
-
-			coloring_token ( out, row, start, at, code_token_kind::NUMBER, code_tone::NUMBER, directive );
+			coloring_token ( out, row, at, at + length, code_token_kind::NUMBER, code_tone::NUMBER, directive );
+			at += length;
 
 			continue;
 
@@ -379,22 +401,7 @@ void workshop::coloring_lex_line ( const stock::text& line, int32_t row, code_le
 
 		}
 
-		const char* pairs [ 20 ] = { "...", "::", "->", "&&", "||", "==", "!=", "<=", ">=", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "##" };
-		int32_t length = 1;
-
-		for ( const char* pair : pairs ) {
-
-			int32_t wide = pair [ 2 ] ? 3 : 2;
-
-			if ( at + wide <= size && stock::bytes_compare ( pair, letters + at, wide ) == 0 ) {
-
-				length = wide;
-
-				break;
-
-			}
-
-		}
+		int32_t length = coloring_mark_size ( letters + at, size - at );
 
 		coloring_token ( out, row, at, at + length, code_token_kind::MARK, code_tone::OPERATOR, directive );
 		at += length;

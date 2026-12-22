@@ -161,6 +161,12 @@ namespace workshop {
 
 	void coloring_lex ( const stock::list < stock::text >& lines, stock::list < code_token >& out );
 
+	int32_t coloring_resume ( const stock::text& line, int32_t row, code_lexing& state, stock::list < code_token >& out );
+
+	int32_t coloring_number_size ( const char* letters, int32_t size );
+
+	int32_t coloring_mark_size ( const char* letters, int32_t size );
+
 	void coloring_lex_line ( const stock::text& line, int32_t row, code_lexing& state, stock::list < code_token >& out );
 
 	int32_t coloring_literal ( const char* letters, int32_t size, int32_t at, int32_t row, int32_t prefix, code_lexing& state, bool directive, stock::list < code_token >& out );
