@@ -43,7 +43,14 @@ void workshop::views_console ( shell& made ) {
 	stock::text typed;
 	int32_t field = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "command", "", typed ) ) {
+	gui::field_end how = gui::text_field ( ui, "command", made.console_typed.get ( ), typed );
+
+	if ( how == gui::field_end::LEFT )
+		made.console_typed = typed;
+	else if ( how != gui::field_end::NONE )
+		made.console_typed = stock::text ( );
+
+	if ( how == gui::field_end::ENTERED ) {
 
 		int32_t end = typed.size ( );
 

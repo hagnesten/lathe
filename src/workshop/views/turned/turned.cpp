@@ -97,7 +97,7 @@ void workshop::views_turned_field ( shell& made, const char* key, const char* na
 
 	int32_t field = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "value", value.get ( ), typed ) )
+	if ( gui::field_kept ( gui::text_field ( ui, "value", value.get ( ), typed ) ) )
 		value = typed;
 
 	gui::field_hint ( ui, field, note );

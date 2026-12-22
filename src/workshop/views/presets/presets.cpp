@@ -137,15 +137,15 @@ void workshop::views_presets_bar ( shell& made, float most, stock::text& wanted 
 		made.presets.chosen = names [ picked ];
 
 	int32_t field = ui.nodes.count ( );
-	bool entered = gui::text_field ( ui, "preset name", made.presets.typed.get ( ), typed );
+	gui::field_end named = gui::text_field ( ui, "preset name", made.presets.typed.get ( ), typed );
 
 	gui::field_hint ( ui, field, "Name of a new preset" );
 	gui::grow ( ui, field, 1.0f );
 
-	if ( entered )
+	if ( gui::field_kept ( named ) )
 		made.presets.typed = typed;
 
-	if ( ( shell_button ( made, "Save preset", "preset_save" ) || entered ) && !made.presets.typed.empty ( ) )
+	if ( ( shell_button ( made, "Save preset", "preset_save" ) || named == gui::field_end::ENTERED ) && !made.presets.typed.empty ( ) )
 		wanted = stock::text ( stock::writer ( ).add ( "preset_save id=@" ).natural ( made.selected ).add ( " type=" ).add ( made.presets.chosen ).add ( " name=" ).add ( actions_quoted ( made.presets.typed ) ).get ( ) );
 
 	gui::end ( ui );

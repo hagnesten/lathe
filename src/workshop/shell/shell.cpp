@@ -1538,7 +1538,7 @@ void workshop::shell_finder ( shell& made ) {
 
 	int32_t field = ui.nodes.count ( );
 	stock::text typed;
-	bool committed = gui::text_field ( ui, "find", made.finder_typed.get ( ), typed );
+	gui::field_end how = gui::text_field ( ui, "find", made.finder_typed.get ( ), typed );
 
 	gui::field_hint ( ui, field, picking ? "Type to narrow" : hint.get ( ) );
 
@@ -1551,9 +1551,7 @@ void workshop::shell_finder ( shell& made ) {
 
 	}
 
-	bool entered = committed && ui.keys.enter;
-
-	if ( committed )
+	if ( gui::field_kept ( how ) )
 		made.finder_typed = typed;
 
 	stock::text query = ui.focus == ui.nodes [ field ].id ? ui.editing : made.finder_typed;
@@ -1571,7 +1569,7 @@ void workshop::shell_finder ( shell& made ) {
 	else
 		finding_search ( *made.registry, here, in, made.doc ? made.doc->scene : 0, made.finder_root, made.finder_files, query.get ( ), hits );
 
-	int32_t picked = entered && !hits.empty ( ) && hits [ 0 ].ready ? 0 : -1;
+	int32_t picked = how == gui::field_end::ENTERED && !hits.empty ( ) && hits [ 0 ].ready ? 0 : -1;
 	float top = ui.nodes [ box ].place_y + made.look.space * 2.0f + made.look.control_height + made.look.space_small + ( picking ? made.look.control_height + made.look.space_small : 0.0f );
 	bool scrolls = false;
 	int32_t list = gui::scroller ( ui, "hits" );

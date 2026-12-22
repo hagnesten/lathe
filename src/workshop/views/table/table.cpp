@@ -191,7 +191,7 @@ void workshop::views_table ( shell& made ) {
 				gui::end ( ui );
 				at = holder;
 
-			} else if ( gui::text_field ( ui, place.get ( ), value.get ( ), typed, f ) && !( typed == value ) ) {
+			} else if ( gui::field_kept ( gui::text_field ( ui, place.get ( ), value.get ( ), typed, f ) ) && !( typed == value ) ) {
 
 				pending = stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( rows [ r ] ).add ( " field=" ).add ( place.get ( ) ).add ( " values=" ).add ( actions_quoted ( views_field_typed ( field, typed ) ) ).get ( ) );
 

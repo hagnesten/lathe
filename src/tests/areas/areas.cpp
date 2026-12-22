@@ -39,6 +39,7 @@
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
 #include "tests/feeding_tests/feeding_tests.h"
+#include "tests/fields_tests/fields_tests.h"
 #include "tests/figures_tests/figures_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/finding_tests/finding_tests.h"
@@ -227,6 +228,7 @@ void tests::areas_add ( suite& into ) {
 	fbx_tests ( into );
 	feeding_tests ( into );
 	figures_tests ( into );
+	fields_tests ( into );
 	files_tests ( into );
 	finding_tests ( into );
 	flats_tests ( into );

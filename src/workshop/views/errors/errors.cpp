@@ -25,7 +25,7 @@ void workshop::views_errors ( shell& made ) {
 
 	int32_t search = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "errors search", made.errors_search.get ( ), typed ) )
+	if ( gui::field_kept ( gui::text_field ( ui, "errors search", made.errors_search.get ( ), typed ) ) )
 		made.errors_search = typed;
 
 	gui::field_hint ( ui, search, "Search Error List" );

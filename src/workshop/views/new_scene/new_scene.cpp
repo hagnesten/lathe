@@ -99,7 +99,7 @@ void workshop::views_new_scene ( shell& made ) {
 	int32_t field = ui.nodes.count ( );
 	stock::text typed;
 
-	if ( gui::text_field ( ui, "scene name", made.scene_name.get ( ), typed ) )
+	if ( gui::field_kept ( gui::text_field ( ui, "scene name", made.scene_name.get ( ), typed ) ) )
 		made.scene_name = typed;
 
 	gui::grow ( ui, field, 1.0f );

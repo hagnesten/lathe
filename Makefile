@@ -592,6 +592,7 @@ SOURCES = \
 	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
 	src/tests/figure_tools/figure_tools.cpp \
+	src/tests/fields_tests/fields_tests.cpp \
 	src/tests/figures_tests/figures_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
@@ -1467,6 +1468,7 @@ HEADERS = \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
 	src/tests/flats_tests/flats_tests.h \
+	src/tests/fields_tests/fields_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \

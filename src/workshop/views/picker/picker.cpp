@@ -172,7 +172,7 @@ int32_t workshop::views_picker ( shell& made, double* rgba ) {
 	int32_t field = ui.nodes.count ( );
 	stock::text hex = picking_hex ( base );
 
-	if ( gui::text_field ( ui, "picker hex", hex.get ( ), typed ) && !( typed == hex ) ) {
+	if ( gui::field_kept ( gui::text_field ( ui, "picker hex", hex.get ( ), typed ) ) && !( typed == hex ) ) {
 
 		double read [ 4 ] = { };
 

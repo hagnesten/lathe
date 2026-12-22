@@ -271,7 +271,7 @@ void workshop::views_inspector ( shell& made ) {
 
 			} else {
 
-				committed = gui::text_field ( ui, key.get ( ), shown.get ( ), edited );
+				committed = gui::field_kept ( gui::text_field ( ui, key.get ( ), shown.get ( ), edited ) );
 				gui::grow ( ui, place, 1.0f );
 
 				if ( field.kind == world::field_kind::ENTITY && field.count == 1 && !ui.nodes [ place ].focused ) {
@@ -332,7 +332,7 @@ void workshop::views_inspector ( shell& made ) {
 		stock::text wanted;
 		int32_t place = ui.nodes.count ( );
 
-		bool adding = gui::text_field ( ui, "add component", "", wanted );
+		bool adding = gui::text_field ( ui, "add component", "", wanted ) == gui::field_end::ENTERED;
 
 		gui::field_hint ( ui, place, "Add component" );
 

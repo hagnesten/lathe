@@ -560,6 +560,7 @@
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp" />
+    <ClCompile Include="src\tests\fields_tests\fields_tests.cpp" />
     <ClCompile Include="src\tests\figures_tests\figures_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
@@ -1421,6 +1422,7 @@
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
     <ClInclude Include="src\tests\flats_tests\flats_tests.h" />
+    <ClInclude Include="src\tests\fields_tests\fields_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />

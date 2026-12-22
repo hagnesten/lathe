@@ -265,7 +265,7 @@ void tests::gui_paints_on_the_reference ( check& report ) {
 
 }
 
-bool tests::gui_field_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, bool over, bool down, const gui::keyboard_state& keys, const char* shown, stock::text& out ) {
+gui::field_end tests::gui_field_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, bool over, bool down, const gui::keyboard_state& keys, const char* shown, stock::text& out ) {
 
 	gui::pointer_state pointer;
 
@@ -280,12 +280,12 @@ bool tests::gui_field_frame ( gui::context& ui, const gui::theme& look, const fo
 
 	gui::size ( ui, holder, 200.0f, 0.0f );
 
-	bool committed = gui::text_field ( ui, "name", shown, out );
+	gui::field_end how = gui::text_field ( ui, "name", shown, out );
 
 	gui::end ( ui );
 	gui::nodes_end ( ui );
 
-	return committed;
+	return how;
 
 }
 
@@ -333,7 +333,7 @@ void tests::gui_fields_edit_and_commit ( check& report ) {
 	report.expect ( ui.editing == "\xC3\xA9" "abd" && ui.caret == 2, "a character of two bytes goes in whole" );
 	step ( back );
 	report.expect ( ui.editing == "abd" && ui.caret == 0, "and comes out whole" );
-	report.expect ( step ( enter ) && out == "abd" && ui.focus == 0, "enter commits the text and lets go of the field" );
+	report.expect ( step ( enter ) == gui::field_end::ENTERED && out == "abd" && ui.focus == 0, "Enter ends the field as entered, with its text" );
 
 	gui::keyboard_state escape;
 
@@ -342,12 +342,12 @@ void tests::gui_fields_edit_and_commit ( check& report ) {
 	gui_field_frame ( ui, look, &font, true, false, none, "abc", out );
 	step ( typed );
 	out = stock::text ( "untouched" );
-	report.expect ( !step ( escape ) && ui.focus == 0 && out == "untouched", "escape lets go without committing" );
+	report.expect ( step ( escape ) == gui::field_end::CANCELED && ui.focus == 0 && out == "untouched", "Escape ends it as canceled and gives no text" );
 
 	gui_field_frame ( ui, look, &font, true, true, none, "abc", out );
 	gui_field_frame ( ui, look, &font, true, false, none, "abc", out );
 	step ( typed );
-	report.expect ( gui_field_frame ( ui, look, &font, false, true, none, "abc", out ) && out == "abcd", "clicking elsewhere commits what was typed" );
+	report.expect ( gui_field_frame ( ui, look, &font, false, true, none, "abc", out ) == gui::field_end::LEFT && out == "abcd", "clicking elsewhere ends it as left, with what was typed" );
 
 }
 
@@ -409,7 +409,7 @@ bool tests::gui_field_middle ( gui::context& ui, const gui::theme& look, const f
 
 	gui::size ( ui, holder, 200.0f, 0.0f );
 
-	bool committed = gui::text_field ( ui, "name", shown, out );
+	bool committed = gui::field_kept ( gui::text_field ( ui, "name", shown, out ) );
 
 	gui::end ( ui );
 	gui::nodes_end ( ui );
@@ -482,7 +482,7 @@ bool tests::gui_field_keys ( gui::context& ui, const gui::theme& look, const fon
 
 	gui::size ( ui, holder, 200.0f, 0.0f );
 
-	bool committed = gui::text_field ( ui, "name", "hello world", out );
+	bool committed = gui::field_kept ( gui::text_field ( ui, "name", "hello world", out ) );
 
 	gui::end ( ui );
 	gui::nodes_end ( ui );

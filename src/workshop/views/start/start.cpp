@@ -35,14 +35,13 @@ void workshop::views_start_recent ( shell& made ) {
 	gui::label ( ui, "Open recent", gui::tone::TEXT );
 	search = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "recent search", made.hub_search.get ( ), typed ) ) {
+	gui::field_end searched = gui::text_field ( ui, "recent search", made.hub_search.get ( ), typed );
 
+	if ( gui::field_kept ( searched ) )
 		made.hub_search = typed;
 
-		if ( ui.keys.enter )
-			views_start_enter ( made );
-
-	}
+	if ( searched == gui::field_end::ENTERED )
+		views_start_enter ( made );
 
 	gui::field_hint ( ui, search, "Search recent projects, or type a project's path" );
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
@@ -306,25 +305,22 @@ void workshop::views_start_new ( shell& made ) {
 	gui::panel ( ui, "new", gui::tone::PANEL, made.look.space, made.look.space_large );
 	stock::text typed;
 	int32_t field = 0;
-	bool entered = false;
 
 	gui::label ( ui, "New project", gui::tone::TEXT );
 	gui::label ( ui, "A 2D starter with a player that moves", gui::tone::TEXT_DIM );
 	field = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "project name", made.hub_name.get ( ), typed ) ) {
+	gui::field_end named = gui::text_field ( ui, "project name", made.hub_name.get ( ), typed );
 
+	if ( gui::field_kept ( named ) )
 		made.hub_name = typed;
-		entered = ui.keys.enter;
-
-	}
 
 	gui::field_hint ( ui, field, "Name" );
 	gui::keep_end ( ui, gui::label ( ui, stock::text ( stock::writer ( ).add ( "In " ).add ( made.hub_folder ).get ( ) ).get ( ), gui::tone::TEXT_DIM ) );
 	gui::row ( ui, "create row", made.look.space );
 	gui::space ( ui, "gap", 1.0f );
 
-	if ( gui::button ( ui, "Create" ) || entered ) {
+	if ( gui::button ( ui, "Create" ) || named == gui::field_end::ENTERED ) {
 
 		stock::text made_path;
 		stock::text why;

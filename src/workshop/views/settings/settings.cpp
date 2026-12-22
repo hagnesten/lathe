@@ -219,7 +219,7 @@ void workshop::views_settings_systems ( shell& made, const project& game, stock:
 
 		int32_t at = ui.nodes.count ( );
 
-		if ( gui::text_field ( ui, "every", shown.get ( ), typed ) && ui.keys.enter && !( typed == stock::text ( shown.get ( ) ) ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "every", shown.get ( ), typed ) ) && !( typed == stock::text ( shown.get ( ) ) ) )
 			wanted = stock::text ( stock::writer ( ).add ( "system_set name=" ).add ( actions_quoted ( one.name ) ).add ( " every=" ).add ( actions_quoted ( typed ) ).add ( on ? " on=on" : " on=off" ).get ( ) );
 
 		ui.nodes [ at ].want_width = SETTINGS_EVERY_WIDTH;
@@ -243,7 +243,7 @@ void workshop::views_settings_text ( shell& made, const char* key, const char* n
 
 	int32_t at = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, field, value.get ( ), typed ) && ui.keys.enter && !( typed == value ) )
+	if ( gui::field_kept ( gui::text_field ( ui, field, value.get ( ), typed ) ) && !( typed == value ) )
 		wanted = stock::text ( stock::writer ( ).add ( "project_set field=" ).add ( field ).add ( " value=" ).add ( actions_quoted ( typed ) ).get ( ) );
 
 	gui::grow ( ui, at, 1.0f );

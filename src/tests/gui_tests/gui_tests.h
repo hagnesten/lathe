@@ -2,6 +2,7 @@
 
 #include "tests/suite/suite.h"
 #include "gui/nodes/nodes.h"
+#include "gui/widgets/field/field.h"
 #include "graphics/canvas/canvas.h"
 
 #define GUI_TEST_WIDTH 320
@@ -27,7 +28,7 @@ namespace tests {
 
 	void gui_paints_on_the_reference ( check& report );
 
-	bool gui_field_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, bool over, bool down, const gui::keyboard_state& keys, const char* shown, stock::text& out );
+	gui::field_end gui_field_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, bool over, bool down, const gui::keyboard_state& keys, const char* shown, stock::text& out );
 
 	void gui_fields_edit_and_commit ( check& report );
 

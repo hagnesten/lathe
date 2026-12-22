@@ -418,7 +418,7 @@ int32_t gui::stage_field ( stage& on, const char* key, char* edit, int32_t edit_
 	stock::text shown ( edit ? edit : "", length );
 	stock::text got;
 
-	if ( text_field ( on.ui, key, shown.get ( ), got, index ) && edit && edit_size > 0 ) {
+	if ( field_kept ( text_field ( on.ui, key, shown.get ( ), got, index ) ) && edit && edit_size > 0 ) {
 
 		stage_copy_out ( got, edit, edit_size );
 		out.changed = true;

@@ -76,7 +76,7 @@ void workshop::views_changes ( shell& made ) {
 	stock::text typed;
 	int32_t field = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "commit message", state.message.get ( ), typed ) )
+	if ( gui::field_kept ( gui::text_field ( ui, "commit message", state.message.get ( ), typed ) ) )
 		state.message = typed;
 
 	gui::field_hint ( ui, field, "Enter a message <Required>" );

@@ -40,7 +40,7 @@ void workshop::views_hierarchy ( shell& made ) {
 	int32_t field = ui.nodes.count ( );
 	stock::text typed;
 
-	if ( gui::text_field ( ui, "hierarchy search", made.hierarchy_search.get ( ), typed ) )
+	if ( gui::field_kept ( gui::text_field ( ui, "hierarchy search", made.hierarchy_search.get ( ), typed ) ) )
 		made.hierarchy_search = typed;
 
 	gui::field_hint ( ui, field, "Search" );
@@ -263,7 +263,7 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 	if ( made.renaming == id && !made.play.playing ) {
 
 		stock::text typed;
-		bool committed = gui::text_field ( ui, "rename", name.get ( ), typed );
+		bool committed = gui::field_kept ( gui::text_field ( ui, "rename", name.get ( ), typed ) );
 
 		gui::grow ( ui, before, 1.0f );
 		ui.nodes [ before ].inset = gui::tree_lead ( depth ) + ICON_SIZE + ICON_GAP - ui.nodes [ before ].padding + ui.look->space_small;

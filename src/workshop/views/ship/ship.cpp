@@ -41,7 +41,7 @@ void workshop::views_ship ( shell& made ) {
 
 	int32_t field = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "ship folder", made.ship_folder.get ( ), typed ) )
+	if ( gui::field_kept ( gui::text_field ( ui, "ship folder", made.ship_folder.get ( ), typed ) ) )
 		made.ship_folder = typed;
 
 	gui::field_hint ( ui, field, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( game->name ).get ( ) ).get ( ) );

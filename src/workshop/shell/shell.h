@@ -275,6 +275,7 @@ namespace workshop {
 		uint64_t menu_title = 0;
 		stock::text console_wants;
 		ship_report shipped;
+		stock::text console_typed;
 		stock::text ship_folder;
 		stock::text content_folder;
 		stock::text content_listed;

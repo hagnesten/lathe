@@ -196,7 +196,7 @@ void workshop::views_code_find ( shell& made ) {
 
 	int32_t field = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "code find words", made.code_find.get ( ), typed ) ) {
+	if ( gui::field_kept ( gui::text_field ( ui, "code find words", made.code_find.get ( ), typed ) ) ) {
 
 		made.code_find = typed;
 		writing_find ( doc, made.code_find, true );

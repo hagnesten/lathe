@@ -262,7 +262,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 
 		if ( trigger )
 			gui::label ( ui, "trigger", gui::tone::TEXT_DIM, p );
-		else if ( gui::text_field ( ui, "machine parameter value", value.get ( ), typed, p ) && !( typed == value.get ( ) ) )
+		else if ( gui::field_kept ( gui::text_field ( ui, "machine parameter value", value.get ( ), typed, p ) ) && !( typed == value.get ( ) ) )
 			wanted = stock::text ( stock::writer ( ).add ( "machine_parameter_set path=\"" ).add ( sheet.path ).add ( "\" name=" ).add ( one.name ).add ( " value=" ).add ( typed ).get ( ) );
 
 		if ( gui::button ( ui, "Remove", p ) )
@@ -280,7 +280,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 
 		gui::label ( ui, sheet.state == layer.start ? "State, where the layer starts" : "State" );
 
-		if ( gui::text_field ( ui, "machine state name", state.name.get ( ), typed ) && !typed.empty ( ) && !( typed == state.name ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "machine state name", state.name.get ( ), typed ) ) && !typed.empty ( ) && !( typed == state.name ) )
 			wanted = stock::text ( stock::writer ( ).add ( "machine_state_set" ).add ( target ).add ( " state=\"" ).add ( state.name ).add ( "\" name=\"" ).add ( typed ).letter ( '"' ).get ( ) );
 
 		for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
@@ -339,17 +339,17 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		gui::label ( ui, route.get ( ), gui::tone::TEXT_DIM );
 		gui::label ( ui, "When, such as speed above 2", gui::tone::TEXT_DIM, 2 );
 
-		if ( gui::text_field ( ui, "machine transition when", when.get ( ), typed ) && !( typed == when.get ( ) ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition when", when.get ( ), typed ) ) && !( typed == when.get ( ) ) )
 			wanted = stock::text ( stock::writer ( ).add ( "machine_transition_set" ).add ( target ).add ( " index=" ).number ( sheet.transition ).add ( " when=\"" ).add ( typed.empty ( ) ? "none" : typed.get ( ) ).letter ( '"' ).get ( ) );
 
 		gui::label ( ui, "Blend seconds", gui::tone::TEXT_DIM, 3 );
 
-		if ( gui::text_field ( ui, "machine transition blend", blend.get ( ), typed ) && !( typed == blend.get ( ) ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition blend", blend.get ( ), typed ) ) && !( typed == blend.get ( ) ) )
 			wanted = stock::text ( stock::writer ( ).add ( "machine_transition_set" ).add ( target ).add ( " index=" ).number ( sheet.transition ).add ( " blend=" ).add ( typed ).get ( ) );
 
 		gui::label ( ui, "Exit share, below 0 leaves at once", gui::tone::TEXT_DIM, 4 );
 
-		if ( gui::text_field ( ui, "machine transition exit", exit.get ( ), typed ) && !( typed == exit.get ( ) ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition exit", exit.get ( ), typed ) ) && !( typed == exit.get ( ) ) )
 			wanted = stock::text ( stock::writer ( ).add ( "machine_transition_set" ).add ( target ).add ( " index=" ).number ( sheet.transition ).add ( " exit=" ).add ( typed ).get ( ) );
 
 		gui::row ( ui, "machine transition buttons", made.look.space_small );

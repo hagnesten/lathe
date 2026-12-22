@@ -79,7 +79,7 @@ void workshop::views_content ( shell& made ) {
 	int32_t search = ui.nodes.count ( );
 	stock::text typed;
 
-	if ( gui::text_field ( ui, "content search", made.content_search.get ( ), typed ) )
+	if ( gui::field_kept ( gui::text_field ( ui, "content search", made.content_search.get ( ), typed ) ) )
 		made.content_search = typed;
 
 	gui::field_hint ( ui, search, "Search" );
@@ -421,7 +421,7 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 		gui::label ( ui, "Labels", gui::tone::TEXT_DIM );
 		field = ui.nodes.count ( );
 
-		if ( gui::text_field ( ui, "labels", shown.get ( ), typed ) && !( typed == shown ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "labels", shown.get ( ), typed ) ) && !( typed == shown ) )
 			shell_act ( made, stock::text ( stock::writer ( ).add ( "content_label path=" ).add ( actions_quoted ( relative ) ).add ( " labels=" ).add ( actions_quoted ( typed ) ).get ( ) ).get ( ) );
 
 		gui::field_hint ( ui, field, "Add labels" );

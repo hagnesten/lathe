@@ -2008,6 +2008,9 @@
     <Filter Include="src\tests\figure_tools">
       <UniqueIdentifier>{B33C7A6A-B743-339C-F3E7-A32BB64CF6FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\fields_tests">
+      <UniqueIdentifier>{21866A11-7AC0-736F-2D6F-873861B09594}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\figures_tests">
       <UniqueIdentifier>{917F3C6C-73F5-3A6A-9696-8A7550636111}</UniqueIdentifier>
     </Filter>
@@ -4493,6 +4496,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp">
       <Filter>src\tests\flats_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fields_tests\fields_tests.cpp">
+      <Filter>src\tests\fields_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp">
       <Filter>src\tests\flatten_tests</Filter>
@@ -7072,6 +7078,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\generator_tests\generator_tests.h">
       <Filter>src\tests\generator_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fields_tests\fields_tests.h">
+      <Filter>src\tests\fields_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\glean_tests\glean_tests.h">
       <Filter>src\tests\glean_tests</Filter>

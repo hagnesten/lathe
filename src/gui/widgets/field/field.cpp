@@ -3,13 +3,13 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/essentials/basics/basics.h"
 
-bool gui::text_field ( context& ui, const char* key, const char* shown, stock::text& out, int32_t index ) {
+gui::field_end gui::text_field ( context& ui, const char* key, const char* shown, stock::text& out, int32_t index ) {
 
 	int32_t at = nodes_add ( ui, node_kind::FIELD, key, index );
 	node& one = ui.nodes [ at ];
 	bool started = ui.pointer.down && !ui.was_down;
 	bool middle = ui.pointer.middle && one.hovered;
-	bool committed = false;
+	field_end how = field_end::NONE;
 
 	one.padding = ui.look ? ui.look->space : 8.0f;
 	one.want_height = ui.look ? ui.look->control_height : 28.0f;
@@ -20,13 +20,11 @@ bool gui::text_field ( context& ui, const char* key, const char* shown, stock::t
 
 		if ( started && !one.hovered ) {
 
-			out = ui.editing;
-			ui.focus = 0;
-			committed = true;
+			how = field_end::LEFT;
 
 		} else if ( ui.keys.escape ) {
 
-			ui.focus = 0;
+			how = field_end::CANCELED;
 
 		} else {
 
@@ -37,15 +35,16 @@ bool gui::text_field ( context& ui, const char* key, const char* shown, stock::t
 
 			field_share ( ui );
 
-			if ( ui.keys.enter ) {
-
-				out = ui.editing;
-				ui.focus = 0;
-				committed = true;
-
-			}
+			if ( ui.keys.enter )
+				how = field_end::ENTERED;
 
 		}
+
+		if ( field_kept ( how ) )
+			out = ui.editing;
+
+		if ( how != field_end::NONE )
+			ui.focus = 0;
 
 	} else if ( ( started || middle ) && one.hovered ) {
 
@@ -64,7 +63,13 @@ bool gui::text_field ( context& ui, const char* key, const char* shown, stock::t
 	one.caret = ui.caret;
 	one.anchor = one.focused ? ui.anchor : -1;
 
-	return committed;
+	return how;
+
+}
+
+bool gui::field_kept ( field_end how ) {
+
+	return how == field_end::LEFT || how == field_end::ENTERED;
 
 }
 

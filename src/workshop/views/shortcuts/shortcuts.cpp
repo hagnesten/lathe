@@ -27,7 +27,7 @@ void workshop::views_shortcuts ( shell& made ) {
 
 	gui::align ( ui, top, gui::node_align::CENTER );
 
-	if ( gui::text_field ( ui, "shortcuts search", made.shortcuts_search.get ( ), typed ) )
+	if ( gui::field_kept ( gui::text_field ( ui, "shortcuts search", made.shortcuts_search.get ( ), typed ) ) )
 		made.shortcuts_search = typed;
 
 	gui::field_hint ( ui, search, "Search actions" );

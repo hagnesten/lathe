@@ -62,15 +62,15 @@ void workshop::views_states ( shell& made ) {
 	gui::align ( ui, bar, gui::node_align::CENTER );
 
 	int32_t field = ui.nodes.count ( );
-	bool entered = gui::text_field ( ui, "state name", made.state_typed.get ( ), typed );
+	gui::field_end named = gui::text_field ( ui, "state name", made.state_typed.get ( ), typed );
 
 	gui::field_hint ( ui, field, "Name of a new state" );
 	gui::grow ( ui, field, 1.0f );
 
-	if ( entered )
+	if ( gui::field_kept ( named ) )
 		made.state_typed = typed;
 
-	if ( ( shell_button ( made, "Save state", "state_save" ) || entered ) && !made.state_typed.empty ( ) )
+	if ( ( shell_button ( made, "Save state", "state_save" ) || named == gui::field_end::ENTERED ) && !made.state_typed.empty ( ) )
 		wanted = stock::text ( stock::writer ( ).add ( "state_save name=" ).add ( actions_quoted ( made.state_typed ) ).get ( ) );
 
 	gui::end ( ui );

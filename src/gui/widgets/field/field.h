@@ -6,7 +6,18 @@
 
 namespace gui {
 
-	bool text_field ( context& ui, const char* key, const char* shown, stock::text& out, int32_t index = 0 );
+	enum class field_end : uint8_t {
+
+		NONE,
+		CANCELED,
+		LEFT,
+		ENTERED
+
+	};
+
+	field_end text_field ( context& ui, const char* key, const char* shown, stock::text& out, int32_t index = 0 );
+
+	bool field_kept ( field_end how );
 
 	void field_hint ( context& ui, int32_t at, const char* words );
 
