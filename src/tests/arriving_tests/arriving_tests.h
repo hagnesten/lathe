@@ -21,6 +21,8 @@ namespace tests {
 
 	void gestures_follow_a_moving_target_and_stop_short ( check& report );
 
+	void gestures_turn_on_their_way_without_circling ( check& report );
+
 	void gestures_arrive_under_a_turned_parent ( check& report );
 
 	void arrivals_are_kept_in_files_and_edited ( check& report );

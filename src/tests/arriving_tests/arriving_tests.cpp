@@ -152,6 +152,41 @@ void tests::gestures_follow_a_moving_target_and_stop_short ( check& report ) {
 
 }
 
+void tests::gestures_turn_on_their_way_without_circling ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !animator_stage_open ( report, stage, gestures_machine ( arriving_lunge ).get ( ), nullptr ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	lathe::arrive_3d to;
+	double widest = 0.0;
+
+	to.place = { 1.0f, 0.0f, 0.0f };
+	to.gap = 0.3f;
+	arriving_begin ( stage, to );
+
+	for ( int32_t tick = 0; tick < 30; tick++ ) {
+
+		animator_ticks ( stage, 1 );
+		widest = stock::max ( widest, stock::abs ( arriving_place ( stage ).z ) );
+
+	}
+
+	stock::vector3d now = arriving_place ( stage );
+	stock::vector3 left = { static_cast < float > ( 1.0 - now.x ), 0.0f, static_cast < float > ( -now.z ) };
+
+	report.expect ( stock::abs ( stock::length ( left ) - 0.3f ) < 0.001f && left.x > 0.27f, stock::writer ( ).add ( "a character a quarter turn from its target stops on the near side of it, at " ).fixed ( now.x, 3 ).add ( ", " ).fixed ( now.z, 3 ).get ( ) );
+	report.expect ( widest < 0.25, stock::writer ( ).add ( "and strays no more than " ).fixed ( widest, 3 ).add ( " m to the side while it turns" ).get ( ) );
+	animator_stage_close ( stage );
+
+}
+
 void tests::gestures_arrive_under_a_turned_parent ( check& report ) {
 
 	animator_stage stage;
@@ -226,6 +261,7 @@ void tests::arriving_tests ( suite& into ) {
 
 	into.add ( "gestures_arrive_at_a_place", gestures_arrive_at_a_place );
 	into.add ( "gestures_follow_a_moving_target_and_stop_short", gestures_follow_a_moving_target_and_stop_short );
+	into.add ( "gestures_turn_on_their_way_without_circling", gestures_turn_on_their_way_without_circling );
 	into.add ( "gestures_arrive_under_a_turned_parent", gestures_arrive_under_a_turned_parent );
 	into.add ( "arrivals_are_kept_in_files_and_edited", arrivals_are_kept_in_files_and_edited );
 

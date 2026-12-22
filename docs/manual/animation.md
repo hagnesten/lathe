@@ -537,7 +537,7 @@ if ( lathe::arrive_3d* to = world.get < lathe::arrive_3d > ( hero ) ) {
 | `turn` | `ARRIVE_3D_FACE` turns to face the place, `ARRIVE_3D_MATCH` to the target's own direction, `ARRIVE_3D_KEEP` does not turn |
 | `move`, `active` | off, it only turns, or does nothing |
 
-Each tick takes its share of what the rest of the clip's travel will not cover, so the clip's own rhythm stays and nothing jumps. Height is reached too, for climbs. Without `root_motion` the character slides there. The view draws the stretch as a line along the section's foot, with `Bend from` and `Arrive at` in the side.
+Each tick takes its share of what the rest of the clip's travel will not cover, so the clip's own rhythm stays and nothing jumps. Height is reached too, for climbs. Without `root_motion` the character slides there. The view draws the stretch as a line along the section's foot, with `Steer at` and `Arrive at` in the side.
 
 ## Spreads
 

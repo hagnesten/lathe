@@ -560,7 +560,7 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 	views_gestures_number ( made, "From", "from", section.from, held, 12, target, wanted );
 	views_gestures_number ( made, "To", "to", views_gestures_end ( views_gestures_model ( made ), section ), held, 13, target, wanted );
 	views_gestures_number ( made, "Speed", "speed", section.speed, held, 14, target, wanted );
-	views_gestures_number ( made, "Bend from", "arrive_from", section.arrive_from, held, 16, target, wanted );
+	views_gestures_number ( made, "Steer at", "arrive_from", section.arrive_from, held, 16, target, wanted );
 	views_gestures_number ( made, "Arrive at", "arrive_to", section.arrive_to, held, 17, target, wanted );
 	line = gui::row ( ui, "gesture next", made.look.space_small );
 	gui::align ( ui, line, gui::node_align::CENTER );
