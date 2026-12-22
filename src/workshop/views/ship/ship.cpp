@@ -6,6 +6,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
+#include "gui/widgets/floating/floating.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -35,19 +36,10 @@ void workshop::views_ship ( shell& made ) {
 	views_ship_line ( made, "Code", project_path ( *game, game->module ).get ( ), gui::tone::TEXT, true, 4 );
 	views_ship_line ( made, "Actions", game->actions.empty ( ) ? "none" : project_path ( *game, game->actions ).get ( ), gui::tone::TEXT, !game->actions.empty ( ), 5 );
 
-	int32_t folder = gui::row ( ui, "folder", made.look.space );
-	stock::text typed;
-
-	gui::align ( ui, folder, gui::node_align::CENTER );
-	gui::size ( ui, gui::label ( ui, "Folder", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
-
-	int32_t field = ui.nodes.count ( );
-
-	if ( gui::field_kept ( gui::text_field ( ui, "ship folder", made.ship_folder.get ( ), typed ) ) )
-		made.ship_folder = typed;
-
-	gui::field_hint ( ui, field, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( game->name ).get ( ) ).get ( ) );
-	gui::grow ( ui, field, 1.0f );
+	views_ship_field ( made, "Folder", made.ship_folder, stock::writer ( ).add ( "build/ship/" ).add ( game->name ).take ( ).get ( ), "Where the game goes", ship_browse::FOLDER );
+	views_ship_field ( made, "Patch for", made.ship_since, "nothing, a whole new ship", "The folder of an earlier ship: the new one gets its packs and a patch with what changed", ship_browse::SINCE );
+	gui::row ( ui, "ship it", made.look.space );
+	gui::size ( ui, gui::label ( ui, "", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
 
 	bool ship = gui::button ( ui, "Ship" );
 	bool server = gui::button ( ui, "Ship Server" );
@@ -67,7 +59,38 @@ void workshop::views_ship ( shell& made ) {
 	if ( !made.ship_folder.empty ( ) )
 		line.add ( " out=" ).add ( actions_quoted ( made.ship_folder ) );
 
+	if ( !made.ship_since.empty ( ) )
+		line.add ( " since=" ).add ( actions_quoted ( made.ship_since ) );
+
 	shell_act ( made, line.get ( ) );
+
+}
+
+void workshop::views_ship_field ( shell& made, const char* name, stock::text& value, const char* hint, const char* note, ship_browse browse ) {
+
+	gui::context& ui = made.ui;
+	stock::text typed;
+	int32_t row = gui::row ( ui, name, made.look.space );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, gui::label ( ui, name, gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
+
+	int32_t field = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "value", value.get ( ), typed ) ) )
+		value = typed;
+
+	gui::field_hint ( ui, field, hint );
+	gui::tip ( ui, field, note );
+	gui::grow ( ui, field, 1.0f );
+
+	int32_t pick = ui.nodes.count ( );
+
+	if ( gui::button ( ui, "Browse..." ) )
+		made.ship_browse_asked = browse;
+
+	gui::tip ( ui, pick, "Pick it with the system's folder dialog" );
+	gui::end ( ui );
 
 }
 

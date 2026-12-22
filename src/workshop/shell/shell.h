@@ -294,6 +294,8 @@ namespace workshop {
 		stock::text console_typed;
 		ship_report shipped;
 		stock::text ship_folder;
+		stock::text ship_since;
+		ship_browse ship_browse_asked = ship_browse::NONE;
 		stock::text content_folder;
 		stock::text content_listed;
 		stock::text content_picked;

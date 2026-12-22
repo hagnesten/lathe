@@ -10,6 +10,14 @@
 
 namespace workshop {
 
+	enum class ship_browse : uint8_t {
+
+		NONE,
+		FOLDER,
+		SINCE
+
+	};
+
 	struct ship_report {
 
 		bool made = false;

@@ -11,6 +11,8 @@ namespace workshop {
 
 	void views_ship ( shell& made );
 
+	void views_ship_field ( shell& made, const char* name, stock::text& value, const char* hint, const char* note, ship_browse browse );
+
 	void views_ship_line ( shell& made, const char* name, const char* value, gui::tone ink, bool path, int32_t index );
 
 	void views_ship_report ( shell& made );

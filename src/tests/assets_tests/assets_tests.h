@@ -29,6 +29,10 @@ namespace tests {
 
 	void dialog_splits_picked_files ( check& report );
 
+	void dialog_makes_a_folder_picker ( check& report );
+
+	void querying_shortens_only_paths_inside ( check& report );
+
 	bool assets_png ( const stock::text& path, int32_t width, int32_t height, uint8_t red );
 
 	void assets_reload_in_place ( check& report );

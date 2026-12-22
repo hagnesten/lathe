@@ -623,6 +623,28 @@ bool program::editing_pick_inside ( const doing_state& state, workshop::shell& m
 
 }
 
+void program::editing_ship_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	bool since = made.ship_browse_asked == workshop::ship_browse::SINCE;
+	stock::text& field = since ? made.ship_since : made.ship_folder;
+	stock::text start = field.empty ( ) ? state.opened.folder : code::build_absolute ( field );
+	stock::text picked;
+
+	made.ship_browse_asked = workshop::ship_browse::NONE;
+
+	if ( !os::dialog_supported ( ) ) {
+
+		workshop::shell_say ( made, "type the path in the field; there is no folder dialog here" );
+
+		return;
+
+	}
+
+	if ( shown && os::dialog_pick_folder ( shown, since ? "Pick the folder of an earlier ship" : "Pick the folder to ship to", start, picked ) )
+		field = picked;
+
+}
+
 void program::editing_body_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	world::entity one = workshop::views_motion_figure ( made );
@@ -1682,6 +1704,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( !made.settings_browse.empty ( ) && feed.empty ( ) )
 			editing_settings_browse ( state, made, shown );
+
+		if ( made.ship_browse_asked != workshop::ship_browse::NONE && feed.empty ( ) )
+			editing_ship_browse ( state, made, shown );
 
 		if ( !made.turning.browse.empty ( ) && feed.empty ( ) )
 			editing_turned_browse ( state, made, shown );

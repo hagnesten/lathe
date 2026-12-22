@@ -122,6 +122,114 @@ bool os::dialog_pick ( window* owner, const char* title, const stock::text& fold
 
 }
 
+bool os::dialog_shell ( win32_shell_calls& out ) {
+
+	void* com = LoadLibraryW ( L"ole32.dll" );
+	void* shell = LoadLibraryW ( L"shell32.dll" );
+
+	if ( !com || !shell )
+		return false;
+
+	out.begin = reinterpret_cast < decltype ( out.begin ) > ( GetProcAddress ( com, "CoInitializeEx" ) );
+	out.end = reinterpret_cast < decltype ( out.end ) > ( GetProcAddress ( com, "CoUninitialize" ) );
+	out.make = reinterpret_cast < decltype ( out.make ) > ( GetProcAddress ( com, "CoCreateInstance" ) );
+	out.free = reinterpret_cast < decltype ( out.free ) > ( GetProcAddress ( com, "CoTaskMemFree" ) );
+	out.item = reinterpret_cast < decltype ( out.item ) > ( GetProcAddress ( shell, "SHCreateItemFromParsingName" ) );
+
+	return out.begin && out.end && out.make && out.free && out.item;
+
+}
+
+os::win32_folder_dialog* os::dialog_folder_make ( const win32_shell_calls& shell, const char* title, const stock::text& folder ) {
+
+	const win32_shell_name dialog_type { 0xdc1c5a9c, 0xe88a, 0x4dde, { 0xa5, 0xa1, 0x60, 0xf8, 0x2a, 0x20, 0xae, 0xf7 } };
+	const win32_shell_name dialog_wanted { 0xd57c7288, 0xd4ad, 0x4768, { 0xbe, 0x02, 0x9d, 0x96, 0x95, 0x32, 0xd9, 0x60 } };
+	const win32_shell_name item_wanted { 0x43826d1e, 0xe718, 0x42ee, { 0xbc, 0x55, 0xa1, 0xe2, 0x61, 0xc3, 0x7b, 0xfe } };
+	void* made = nullptr;
+	void* start = nullptr;
+	stock::text heading ( title ? title : "" );
+	stock::list < wchar_t > wide;
+
+	if ( shell.make ( &dialog_type, nullptr, WIN32_IN_PROCESS, &dialog_wanted, &made ) < 0 || !made )
+		return nullptr;
+
+	win32_folder_dialog* dialog = static_cast < win32_folder_dialog* > ( made );
+
+	stock::widen ( heading.get ( ), heading.size ( ), wide );
+	wide.push ( 0 );
+	dialog->calls->set_title ( dialog, wide.data ( ) );
+
+	if ( dialog->calls->set_options ( dialog, WIN32_FOLDER_OPTIONS ) < 0 ) {
+
+		dialog->calls->release ( dialog );
+
+		return nullptr;
+
+	}
+
+	wide.clear ( );
+	stock::widen ( folder.get ( ), folder.size ( ), wide );
+	wide.push ( 0 );
+
+	for ( wchar_t& letter : wide )
+		if ( letter == L'/' )
+			letter = L'\\';
+
+	if ( !folder.empty ( ) && shell.item ( wide.data ( ), nullptr, &item_wanted, &start ) >= 0 && start ) {
+
+		win32_shell_item* item = static_cast < win32_shell_item* > ( start );
+
+		dialog->calls->set_folder ( dialog, item );
+		item->calls->release ( item );
+
+	}
+
+	return dialog;
+
+}
+
+bool os::dialog_pick_folder ( window* owner, const char* title, const stock::text& folder, stock::text& out ) {
+
+	win32_shell_calls shell;
+
+	out = stock::text ( );
+
+	if ( !dialog_shell ( shell ) )
+		return false;
+
+	bool begun = shell.begin ( nullptr, WIN32_APARTMENT ) >= 0;
+	win32_folder_dialog* dialog = dialog_folder_make ( shell, title, folder );
+	win32_shell_item* picked = nullptr;
+	wchar_t* path = nullptr;
+
+	if ( dialog && dialog->calls->show ( dialog, owner ? owner->handle : nullptr ) >= 0 && dialog->calls->result ( dialog, &picked ) >= 0 && picked ) {
+
+		if ( picked->calls->name ( picked, WIN32_ITEM_FILE_PATH, &path ) >= 0 && path ) {
+
+			int32_t length = 0;
+
+			while ( path [ length ] )
+				length++;
+
+			out = stock::path_normalize ( stock::narrow ( path, length ) );
+			shell.free ( path );
+
+		}
+
+		picked->calls->release ( picked );
+
+	}
+
+	if ( dialog )
+		dialog->calls->release ( dialog );
+
+	if ( begun )
+		shell.end ( );
+
+	return !out.empty ( );
+
+}
+
 #elif defined ( __linux__ )
 
 bool os::dialog_supported ( ) {
@@ -133,6 +241,14 @@ bool os::dialog_supported ( ) {
 bool os::dialog_pick ( window* owner, const char* title, const stock::text& folder, const char* kind, const char* patterns, bool many, stock::list < stock::text >& out ) {
 
 	out.clear ( );
+
+	return false;
+
+}
+
+bool os::dialog_pick_folder ( window* owner, const char* title, const stock::text& folder, stock::text& out ) {
+
+	out = stock::text ( );
 
 	return false;
 

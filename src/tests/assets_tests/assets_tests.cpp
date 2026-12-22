@@ -25,6 +25,8 @@
 #include "os/files/watching/watching.h"
 #include "os/random/entropy/entropy.h"
 #include "os/window/dialogs/dialogs.h"
+#include "os/windows/dialogs/dialogs.h"
+#include "workshop/querying/querying.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -687,6 +689,42 @@ void tests::dialog_splits_picked_files ( check& report ) {
 
 }
 
+void tests::dialog_makes_a_folder_picker ( check& report ) {
+
+#if defined ( _WIN32 )
+
+	os::win32_shell_calls shell;
+
+	if ( !report.expect ( os::dialog_shell ( shell ), "the system's folder dialog is there" ) )
+		return;
+
+	bool begun = shell.begin ( nullptr, WIN32_APARTMENT ) >= 0;
+	os::win32_folder_dialog* dialog = os::dialog_folder_make ( shell, "Pick a folder", "C:/" );
+
+	if ( report.expect ( dialog != nullptr, "it is made with a title and a folder to start in, and never shown" ) )
+		report.same ( dialog->calls->release ( dialog ), 0, "and nothing else holds it" );
+
+	if ( begun )
+		shell.end ( );
+
+#else
+
+	stock::text picked;
+
+	report.expect ( !os::dialog_supported ( ) && !os::dialog_pick_folder ( nullptr, "Pick a folder", "/", picked ) && picked.empty ( ), "a system with no folder dialog picks nothing" );
+
+#endif
+
+}
+
+void tests::querying_shortens_only_paths_inside ( check& report ) {
+
+	report.expect ( workshop::querying_relative ( "C:/game", "C:/game/art/hero.png" ) == "art/hero.png", "a file inside is named from the folder" );
+	report.expect ( workshop::querying_relative ( "C:/game", "C:/game2/hero.png" ) == "C:/game2/hero.png", "a folder whose name only starts the same is outside" );
+	report.expect ( workshop::querying_relative ( "C:/game", "C:/game" ) == "C:/game", "the folder itself keeps its path" );
+
+}
+
 world::entity tests::assets_sprite ( world::world& in, world::scene_set& set, uint32_t scene, const char* picture ) {
 
 	world::entity made = world::scenes_create ( in, set, scene );
@@ -776,6 +814,8 @@ void tests::assets_tests ( suite& into ) {
 	into.add ( "content_import_action_brings_files_into_the_game", content_import_action_brings_files_into_the_game );
 	into.add ( "scenes_find_files_that_moved", scenes_find_files_that_moved );
 	into.add ( "dialog_splits_picked_files", dialog_splits_picked_files );
+	into.add ( "dialog_makes_a_folder_picker", dialog_makes_a_folder_picker );
+	into.add ( "querying_shortens_only_paths_inside", querying_shortens_only_paths_inside );
 	into.add ( "assets_reload_in_place", assets_reload_in_place );
 	into.add ( "assets_thumbnails_come_a_few_a_frame", assets_thumbnails_come_a_few_a_frame );
 	into.add ( "assets_thumbnails_load_in_the_background", assets_thumbnails_load_in_the_background );

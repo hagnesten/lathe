@@ -338,6 +338,7 @@ bool ship::ship_pack ( const ship_request& asked, ship_result& result ) {
 	return fine;
 
 }
+
 bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_result& result ) {
 
 	stock::list < os::folder_entry > found;

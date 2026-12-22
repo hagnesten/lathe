@@ -372,6 +372,8 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.previewing.folded.clear ( );
 	made.shipped = ship_report ( );
 	made.ship_folder = stock::text ( );
+	made.ship_since = stock::text ( );
+	made.ship_browse_asked = ship_browse::NONE;
 	content::intake_drop ( made.intake );
 	made.tuning = tuning_state ( );
 	made.assets_seen = stock::text ( );

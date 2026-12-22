@@ -15,7 +15,7 @@ Every file the scene names that Lathe reads as an asset goes into the game's [pa
 
 ![The Ship view after a ship: the game's parts, the folder, the check and every file with its size](../media/ship-view.png)
 
-The Ship view (`src/workshop/views/ship`), a tab beside the scene in the 2D workspace, shows what a ship takes from the project: the game's name, the target (Windows x64), the window size, and the scene, code and action file, with long paths cut at the front so their ends show. The Folder field picks where it goes; left empty it is `build/ship/<name>` beside Lathe. Its Ship button, and the bar's, run `game_ship` and show the view.
+The Ship view (`src/workshop/views/ship`), a tab beside the scene in the 2D workspace, shows what a ship takes from the project: the game's name, the target (Windows x64), the window size, and the scene, code and action file, named from the game's folder, with the whole path as a tip. The Folder field picks where it goes; left empty it is `build/ship/<name>` beside Lathe. Patch for takes the folder of an earlier ship, for a [patch](#patches) on top of it. Both have a Browse button; Linux has no folder dialog, so there the path is typed. Its Ship button, and the bar's, run `game_ship` and show the view.
 
 After a ship it reports how long it took, the world hash after the 60 checking ticks, the folder, and every file written with its size and the total. A ship that fails shows why, with the build's problems by file, line and column. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --view ship --ship --shot docs/media/ship-view.png --size 1920x1080 --reference`; `--ship` ships before a shot.
 
@@ -40,7 +40,7 @@ A billet is one file that holds many. Loaders ask it by the path the file has in
 
 ### Patches
 
-`--since` names the folder of an earlier ship (in the editor, `game_ship since=folder`). The new folder gets that ship's packs and one more, `<name>.1.billet`, `<name>.2.billet` and so on, holding the blocks the earlier packs lack and the names of files that are gone. Players who have the earlier version need only the new pack, the module, the scene and the program. A patch opens only on the version it was made for. A ship without `--since` starts over with one pack and removes older patches from its folder.
+`--since` names the folder of an earlier ship (in the editor, the Patch for field or `game_ship since=folder`). The new folder gets that ship's packs and one more, `<name>.1.billet`, `<name>.2.billet` and so on, holding the blocks the earlier packs lack and the names of files that are gone. Players who have the earlier version need only the new pack, the module, the scene and the program. A patch opens only on the version it was made for. A ship without `--since` starts over with one pack and removes older patches from its folder.
 
 ### Extra content
 

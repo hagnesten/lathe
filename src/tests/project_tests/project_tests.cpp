@@ -152,6 +152,28 @@ void tests::project_ships_from_the_editor ( check& report ) {
 		shell_frame_at ( made, &own, false );
 		report.expect ( made.shipped.fine && made.shipped.folder == made.ship_folder && os::file_exists ( stock::path_join ( made.ship_folder, "Bench.game" ) ), "the view's own Ship ships to the folder written in it" );
 
+		gui::node first;
+		gui::node second;
+
+		for ( const gui::node& each : made.ui.nodes )
+			if ( each.kind == gui::node_kind::BUTTON && each.words == "Browse..." )
+				( first.words.empty ( ) ? first : second ) = each;
+
+		shell_frame_at ( made, &second, false );
+		shell_frame_at ( made, &second, true );
+		shell_frame_at ( made, &second, false );
+		report.expect ( made.ship_browse_asked == workshop::ship_browse::SINCE, "the field for an earlier ship has a Browse button" );
+		shell_frame_at ( made, &first, false );
+		shell_frame_at ( made, &first, true );
+		shell_frame_at ( made, &first, false );
+		report.expect ( made.ship_browse_asked == workshop::ship_browse::FOLDER, "and so does the folder" );
+		made.ship_since = made.ship_folder;
+		made.ship_folder = stock::path_join ( root, "patched" );
+		shell_frame_at ( made, &own, false );
+		shell_frame_at ( made, &own, true );
+		shell_frame_at ( made, &own, false );
+		report.expect ( !made.shipped.fine && made.status.starts ( "there is no pack to patch in " ) && made.status.ends ( "view" ), made.status.get ( ) );
+
 		workshop::action_result to_folder = workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "game_ship out=\"" ).add ( stock::path_join ( root, "out" ) ).add ( "\"" ).get ( ) ).get ( ) );
 
 		report.expect ( to_folder.fine && to_folder.value == stock::path_join ( stock::path_join ( root, "out" ), "Bench.game" ) && bench.doc.at == 2, "an out folder can be given, and shipping is not a step of the scene" );

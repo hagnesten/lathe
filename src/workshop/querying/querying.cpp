@@ -119,7 +119,7 @@ stock::text workshop::querying_relative ( const stock::text& root, const stock::
 	stock::text whole = stock::path_normalize ( path );
 	stock::text base = stock::path_normalize ( root );
 
-	if ( whole.size ( ) > base.size ( ) && whole.starts ( base.get ( ) ) )
+	if ( whole.size ( ) > base.size ( ) && stock::path_holds ( base, whole ) )
 		return whole.part ( base.size ( ) + 1, whole.size ( ) - base.size ( ) - 1 );
 
 	return whole;
