@@ -560,8 +560,8 @@
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
-    <ClCompile Include="src\tests\figure_tools\figure_tools.cpp" />
     <ClCompile Include="src\tests\fields_tests\fields_tests.cpp" />
+    <ClCompile Include="src\tests\figure_tools\figure_tools.cpp" />
     <ClCompile Include="src\tests\figures_tests\figures_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
@@ -636,6 +636,7 @@
     <ClCompile Include="src\tests\post_tests\post_tests.cpp" />
     <ClCompile Include="src\tests\prediction_tests\prediction_tests.cpp" />
     <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp" />
+    <ClCompile Include="src\tests\previewing_tests\previewing_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
     <ClCompile Include="src\tests\profiler_files_tests\profiler_files_tests.cpp" />
     <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp" />
@@ -765,6 +766,7 @@
     <ClCompile Include="src\workshop\placing\placing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\presetting\presetting.cpp" />
+    <ClCompile Include="src\workshop\previewing\previewing.cpp" />
     <ClCompile Include="src\workshop\profiling\profiling.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\querying\querying.cpp" />
@@ -799,6 +801,7 @@
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\history\history.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
+    <ClCompile Include="src\workshop\views\interface\interface.cpp" />
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
@@ -1037,10 +1040,10 @@
     <ClInclude Include="src\gui\nodes\nodes.h" />
     <ClInclude Include="src\gui\paint\paint.h" />
     <ClInclude Include="src\gui\skins\skins.h" />
+    <ClInclude Include="src\gui\strokes\strokes.h" />
     <ClInclude Include="src\gui\style\style.h" />
     <ClInclude Include="src\gui\widgets\boxes\boxes.h" />
     <ClInclude Include="src\gui\widgets\button\button.h" />
-    <ClInclude Include="src\gui\strokes\strokes.h" />
     <ClInclude Include="src\gui\widgets\check\check.h" />
     <ClInclude Include="src\gui\widgets\field\field.h" />
     <ClInclude Include="src\gui\widgets\floating\floating.h" />
@@ -1419,12 +1422,12 @@
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h" />
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h" />
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h" />
+    <ClInclude Include="src\tests\fields_tests\fields_tests.h" />
     <ClInclude Include="src\tests\figure_tools\figure_tools.h" />
     <ClInclude Include="src\tests\figures_tests\figures_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
     <ClInclude Include="src\tests\flats_tests\flats_tests.h" />
-    <ClInclude Include="src\tests\fields_tests\fields_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
@@ -1496,6 +1499,7 @@
     <ClInclude Include="src\tests\post_tests\post_tests.h" />
     <ClInclude Include="src\tests\prediction_tests\prediction_tests.h" />
     <ClInclude Include="src\tests\presetting_tests\presetting_tests.h" />
+    <ClInclude Include="src\tests\previewing_tests\previewing_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
     <ClInclude Include="src\tests\profiler_files_tests\profiler_files_tests.h" />
     <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h" />
@@ -1626,6 +1630,7 @@
     <ClInclude Include="src\workshop\placing\placing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\presetting\presetting.h" />
+    <ClInclude Include="src\workshop\previewing\previewing.h" />
     <ClInclude Include="src\workshop\profiling\profiling.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\querying\querying.h" />
@@ -1660,6 +1665,7 @@
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\history\history.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
+    <ClInclude Include="src\workshop\views\interface\interface.h" />
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />

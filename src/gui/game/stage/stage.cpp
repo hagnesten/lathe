@@ -84,6 +84,8 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	stage_navigate ( on );
 	on.top_at = NODES_NONE;
 	on.said.clear ( );
+	on.traces.clear ( );
+	on.trace_open.clear ( );
 	on.scale = stage_scale ( on.fit, width, height );
 	on.scaled = stage_scaled ( on.look, on.scale );
 	stage_safe ( on.fit, width, height, on.safe_box );
@@ -160,6 +162,9 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 		on.last = ui.open.back ( );
 		nodes_pop ( ui );
+
+		if ( on.traced && !on.trace_open.empty ( ) )
+			on.trace_open.pop ( );
 
 		return true;
 
@@ -318,7 +323,37 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 	out.focused = one.focused;
 	on.last = at;
 
+	if ( on.traced )
+		stage_note ( on, item, key, at );
+
 	return true;
+
+}
+
+void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, int32_t at ) {
+
+	stage_trace made;
+	stock::writer path;
+
+	if ( !on.trace_open.empty ( ) )
+		path.add ( on.traces [ on.trace_open.back ( ) ].path ).letter ( '/' );
+
+	path.add ( key );
+
+	if ( item.index != 0 )
+		path.letter ( '#' ).number ( item.index );
+
+	made.node = at;
+	made.depth = on.trace_open.count ( );
+	made.kind = item.kind;
+	made.key = stock::text ( key );
+	made.words = stock::text ( item.words ? item.words : "" );
+	made.path = path.take ( );
+
+	if ( on.ui.open.back ( ) == at )
+		on.trace_open.push ( on.traces.count ( ) );
+
+	on.traces.push ( stock::move ( made ) );
 
 }
 

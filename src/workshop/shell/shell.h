@@ -10,6 +10,7 @@
 #include "workshop/presetting/presetting.h"
 #include "workshop/tutoring/tutoring.h"
 #include "workshop/turning/turning.h"
+#include "workshop/previewing/previewing.h"
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
@@ -274,8 +275,8 @@ namespace workshop {
 		int32_t menu_before = SHELL_MENU_NONE;
 		uint64_t menu_title = 0;
 		stock::text console_wants;
-		ship_report shipped;
 		stock::text console_typed;
+		ship_report shipped;
 		stock::text ship_folder;
 		stock::text content_folder;
 		stock::text content_listed;
@@ -368,6 +369,7 @@ namespace workshop {
 		presetting_state presets;
 		tutoring_state tutoring;
 		turning_state turning;
+		previewing_state previewing;
 		stock::text state_typed;
 		stock::text settings_browse;
 		bool check_off = false;

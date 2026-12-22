@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/project/project.h"
 #include "world/lines/lines.h"
+#include "play/interface/interface.h"
 #include "play/picture/picture.h"
 #include "play/recording/recording.h"
 #include "os/files/files/files.h"
@@ -358,6 +359,16 @@ bool workshop::playing_rewind ( action_context& at, const action_values& given, 
 
 }
 
+void workshop::playing_dress ( gui::stage& stage, const project* game ) {
+
+	const project plain;
+	const project& from = game ? *game : plain;
+
+	play::interface_style_want ( stage, from.folder, from.style );
+	play::interface_strings_want ( stage, from.folder, from.strings, from.language );
+
+}
+
 bool workshop::playing_picture ( action_context& at, const action_values& given, action_result& out ) {
 
 	int32_t width = static_cast < int32_t > ( playing_whole ( given.get ( "width" ) ) );
@@ -366,6 +377,8 @@ bool workshop::playing_picture ( action_context& at, const action_values& given,
 	stock::list < uint8_t > pixels;
 	stock::list < uint8_t > encoded;
 	stock::text why;
+
+	playing_dress ( at.play->stage, at.game );
 
 	if ( !play::play_picture ( *at.play, width, height, pixels, why ) ) {
 

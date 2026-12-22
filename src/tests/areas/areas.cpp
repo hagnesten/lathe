@@ -109,6 +109,7 @@
 #include "tests/post_tests/post_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/presetting_tests/presetting_tests.h"
+#include "tests/previewing_tests/previewing_tests.h"
 #include "tests/printing_tests/printing_tests.h"
 #include "tests/profiler_tests/profiler_tests.h"
 #include "tests/profiler_files_tests/profiler_files_tests.h"
@@ -227,8 +228,8 @@ void tests::areas_add ( suite& into ) {
 	evdev_tests ( into );
 	fbx_tests ( into );
 	feeding_tests ( into );
-	figures_tests ( into );
 	fields_tests ( into );
+	figures_tests ( into );
 	files_tests ( into );
 	finding_tests ( into );
 	flats_tests ( into );
@@ -297,6 +298,7 @@ void tests::areas_add ( suite& into ) {
 	post_tests ( into );
 	prediction_tests ( into );
 	presetting_tests ( into );
+	previewing_tests ( into );
 	printing_tests ( into );
 	profiler_tests ( into );
 	profiler_files_tests ( into );

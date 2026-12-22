@@ -1258,6 +1258,21 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 	if ( profile > 0 )
 		editing_profile_frames ( made, width, height, profile );
 
+	gpu::device on = gpu::device_open ( options, why );
+	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
+	editing_picture picture;
+	bool drawn = false;
+
+	picture.made = &made;
+
+	if ( gpu::device_valid ( on ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::INTERFACE ) ) ) {
+
+		graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why );
+		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+
+	}
+
 	if ( made.audit ) {
 
 		stock::list < gui::audit_note > notes;
@@ -1278,15 +1293,8 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	}
 
-	gpu::device on = gpu::device_open ( options, why );
-	bool drawn = false;
-
 	if ( gpu::device_valid ( on ) ) {
 
-		editing_picture picture;
-		const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
-
-		picture.made = &made;
 		drawn = graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why );
 		gpu::device_close ( on );
 
@@ -1486,7 +1494,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( made.captured && made.play.playing ) {
 
 				input::stamps_note ( made.held.changes, got );
-				play::interface_key ( made.play.stage, got );
+				play::interface_key ( made.previewing.active ? made.previewing.stage : made.play.stage, got );
 
 			}
 

@@ -7,6 +7,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/playing/playing.h"
 #include "play/interface/interface.h"
 #include "world/world/world.h"
 #include "stock/math/scalar/scalar.h"
@@ -23,10 +24,16 @@ void workshop::views_game ( shell& made ) {
 
 	gui::grow ( ui, at, 1.0f );
 
-	if ( started )
-		shell_capture ( made, ui.nodes [ at ].hovered );
+	if ( started ) {
 
-	ui.nodes [ at ].focused = made.captured;
+		made.previewing.active = made.previewing.active && !ui.nodes [ at ].hovered;
+
+		if ( !made.previewing.active )
+			shell_capture ( made, ui.nodes [ at ].hovered );
+
+	}
+
+	ui.nodes [ at ].focused = made.captured && !made.previewing.active;
 
 }
 
@@ -112,50 +119,50 @@ void workshop::views_game_fit ( const shell& made, float x, float y, float width
 void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	shell& made = *static_cast < shell* > ( given );
+	float fit [ 4 ] = { };
+
+	views_game_fit ( made, x, y, width, height, fit );
+	graphics::canvas_clip_push ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] );
+
+	if ( views_game_show ( made, made.play.stage, made.screen, paint, fit, fit [ 2 ], fit [ 3 ], true, !made.previewing.active ) && made.stats_shown )
+		overlaying_draw ( made, paint, fit [ 0 ] + fit [ 2 ] - OVERLAYING_MARGIN, fit [ 1 ] + OVERLAYING_MARGIN );
+
+	graphics::canvas_clip_pop ( paint );
+
+}
+
+bool workshop::views_game_show ( shell& made, gui::stage& stage, code::live_screen& screen, graphics::canvas& paint, const float* fit, float width, float height, bool reached, bool steered ) {
+
 	bool playing = made.play.playing && made.play.in;
 	world::world* in = playing ? made.play.in : made.doc ? made.doc->in : nullptr;
 	world::schedule* plan = playing ? &made.play.plan : made.authoring_plan;
 	code::module_host* host = playing ? &made.play.host : made.authoring_host;
 
 	if ( !in || !plan || !host )
-		return;
+		return false;
 
-	float fit [ 4 ] = { };
-
-	views_game_fit ( made, x, y, width, height, fit );
-
-	float fit_x = fit [ 0 ];
-	float fit_y = fit [ 1 ];
-	float fit_width = fit [ 2 ];
-	float fit_height = fit [ 3 ];
 	const float black [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
-
-	graphics::canvas_rectangle ( paint, fit_x, fit_y, fit_width, fit_height, black );
-	graphics::canvas_clip_push ( paint, fit_x, fit_y, fit_width, fit_height );
-	made.screen.font = made.game_font ? made.game_font : made.font;
-	made.screen.face = made.game_font && made.game_font != made.font ? GAME_FACE : SCREEN_FACE;
-	bool live = made.play.playing && in == made.play.in;
-	gui::stage& stage = made.play.stage;
 	const gui::pointer_state& seen = made.ui.pointer;
+	float scale = fit [ 2 ] / width;
+	const float shift [ 6 ] = { scale, 0.0f, 0.0f, scale, fit [ 0 ], fit [ 1 ] };
 
+	screen.font = made.game_font ? made.game_font : made.font;
+	screen.face = made.game_font && made.game_font != made.font ? GAME_FACE : SCREEN_FACE;
+	screen.stage = &stage;
 	stage.pointer = seen;
-	stage.pointer.x = seen.x - fit_x;
-	stage.pointer.y = seen.y - fit_y;
-	stage.pointer.inside = seen.inside && seen.x >= fit_x && seen.y >= fit_y && seen.x < fit_x + fit_width && seen.y < fit_y + fit_height && made.ui.popup_id == 0 && !gui::nodes_over_block ( made.ui );
-	made.screen.stage = &stage;
-	const workshop::project* game = made.at ? made.at->game : nullptr;
+	stage.pointer.x = ( seen.x - fit [ 0 ] ) / scale;
+	stage.pointer.y = ( seen.y - fit [ 1 ] ) / scale;
+	stage.pointer.inside = reached && gui::input_hits ( seen, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] ) && made.ui.popup_id == 0 && !gui::nodes_over_block ( made.ui );
+	playing_dress ( stage, made.at ? made.at->game : nullptr );
 
-	play::interface_style_want ( stage, game ? game->folder : stock::text ( ), game ? game->style : stock::text ( ) );
-	play::interface_strings_want ( stage, game ? game->folder : stock::text ( ), game ? game->strings : stock::text ( ), game ? game->language : stock::text ( ) );
-
-	if ( live && made.captured && made.play.controlled )
+	if ( playing && steered && made.captured && made.play.controlled )
 		play::interface_steer ( stage, made.play.controls, made.play.steering, made.held, seen.time );
 
-	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, play::play_shown_time ( made.play ), live ? &made.play.smooth : nullptr );
+	graphics::canvas_rectangle ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ], black );
+	graphics::canvas_transform_push ( paint, shift );
+	play::play_draw ( *in, *plan, *host, screen, paint, 0.0f, 0.0f, width, height, play::play_shown_time ( made.play ), playing ? &made.play.smooth : nullptr );
+	graphics::canvas_transform_pop ( paint );
 
-	if ( made.stats_shown )
-		overlaying_draw ( made, paint, fit_x + fit_width - OVERLAYING_MARGIN, fit_y + OVERLAYING_MARGIN );
-
-	graphics::canvas_clip_pop ( paint );
+	return true;
 
 }

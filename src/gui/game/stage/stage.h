@@ -39,6 +39,17 @@ namespace gui {
 
 	};
 
+	struct stage_trace {
+
+		int32_t node = NODES_NONE;
+		int32_t depth = 0;
+		lathe::ui_kind kind = lathe::ui_kind::LABEL;
+		stock::text key;
+		stock::text words;
+		stock::text path;
+
+	};
+
 	struct stage {
 
 		context ui;
@@ -48,6 +59,7 @@ namespace gui {
 		sheet styled;
 		stage_font fonts [ SHEET_FONTS_MOST ];
 		uint32_t fonts_made = 0;
+		uint32_t face_first = STAGE_FACE_FIRST;
 		stock::text sheet_root;
 		stock::text sheet_path;
 		stock::text sheet_problem;
@@ -84,6 +96,9 @@ namespace gui {
 		stock::text strings_folder;
 		stock::text strings_language;
 		stock::text strings_problem;
+		bool traced = true;
+		stock::list < stage_trace > traces;
+		stock::list < int32_t > trace_open;
 
 	};
 
@@ -106,6 +121,8 @@ namespace gui {
 	bool stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& out );
 
 	const char* stage_kind_class ( lathe::ui_kind kind );
+
+	void stage_note ( stage& on, const lathe::ui_item& item, const char* key, int32_t at );
 
 	void stage_dress ( stage& on, int32_t at, int32_t which );
 

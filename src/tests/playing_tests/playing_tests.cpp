@@ -333,7 +333,20 @@ void tests::playing_takes_pictures ( check& report ) {
 	report.expect ( workshop::actions_command ( registry, at, line.get ( ) ).message == "this needs the game to be playing; run play_start first", "a picture needs the game playing" );
 	workshop::actions_command ( registry, at, "play_start paused=true" );
 
+	workshop::project game;
+
+	game.folder = root;
+	game.style = stock::text ( "game.style" );
+	game.strings = stock::text ( "strings" );
+	game.language = stock::text ( "fr" );
+	at.game = &game;
+	build_write ( root, "game.style", "lathe style 1\nsize text 21\n" );
+	build_write ( root, "strings/fr.strings", "lathe strings 1\nlanguage fr \"French\"\nstring go \"Allez\"\n" );
+
 	workshop::action_result taken = workshop::actions_command ( registry, at, line.get ( ) );
+
+	report.expect ( play.stage.look.text == 21.0f && stock::equal ( gui::stage_language ( play.stage, nullptr ), "fr" ), "the first picture already wears the project's style and speaks its language" );
+
 	stock::list < uint8_t > bytes;
 	image::picture back;
 	bool read = taken.fine && os::file_load ( path, bytes ) == os::file_error::NONE && image::png_read ( bytes.data ( ), bytes.count ( ), back ) == image::status::OK;

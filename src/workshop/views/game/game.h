@@ -16,6 +16,8 @@ namespace workshop {
 
 	void views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
+	bool views_game_show ( shell& made, gui::stage& stage, code::live_screen& screen, graphics::canvas& paint, const float* fit, float width, float height, bool reached, bool steered );
+
 	void views_game_fit ( const shell& made, float x, float y, float width, float height, float* out );
 
 }

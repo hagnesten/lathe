@@ -27,6 +27,8 @@ void pause_menu ( const score& points, lathe::ui screen ) {
 
 The generator refuses `lathe::ui` in a tick phase. The interface reads the world like any frame system; it never writes tick state. A click becomes input for the tick (see [Clicks become input](#clicks-become-input)), and a frame system may keep its own frame state (`[[lathe::resource ( frame )]]`), such as which page of a menu is open.
 
+![An options menu over a small harbor game: a title, two sliders, a check and two buttons in a panel, with the day, the boats in port and the coins in the corners](../media/interface-menu.png)
+
 ## Widgets
 
 | Call | Makes | Returns |
@@ -256,6 +258,34 @@ if ( screen.button ( screen.say ( "menu.resume" ), 0, "resume" ) )
 `say ( key, ... )` takes up to three arguments: whole numbers, fractions or words. `plural ( key, count, ... )` picks the form by the count, which is also `{0}`, with the language's own rule: English and German say one for 1, French one for 0 and 1, Russian and Ukrainian one, few and many by the last digits, Polish, Czech and Slovak their own, Arabic all six, and Japanese, Chinese, Korean, Thai and Vietnamese never change. The text returned stays good until the frame ends. Give a widget whose words come from a table a key of its own, as above, so it keeps its id, and with it its focus and state, when the language changes.
 
 A key the current language lacks falls back to the project's language, and one no table has says itself; both are listed once each in the stage's `languages.missing`. `language ( "fr" )` switches the language from game code and returns the one in use (`language ( )` only returns it), and the `game_language language=fr` action switches it from the editor, the console or MCP. Tables are read when the game starts; a table that does not read is left out and its problem, with its line, is kept in the stage's `strings_problem`. Shipping copies the tables to `strings` beside the game.
+
+## The Interface view
+
+![The Interface view: a game's options menu laid out for its 1280 by 720 window, its Resume button picked, with the list of widgets and the button's box, class, colors and state beside it](../media/interface-view.png)
+
+The Interface view (Window > Show view: Interface) lays the game's interface out for a screen size and scales the picture to fit the view. It draws the running game while one plays, and otherwise the open scene.
+
+| Control | Does |
+| --- | --- |
+| Screen size | The size the interface is laid out for: the project's window, or one of eight sizes from 1280 x 720 to 3840 x 2160, wide, tablet and phone screens among them |
+| Language | The language the game speaks, when it has string tables |
+| Pick | On, a click outlines a widget and shows its facts. Off, the mouse, and after a click the keyboard, use the game's widgets as in the Game view |
+| Boxes | Outlines every widget |
+| Safe area | Shades what lies outside the safe area |
+
+The list beside the picture holds the widgets of the last frame, each inside its container. Pointing at a row tints the widget, a click picks it, and the arrow folds a container. Below are the picked widget's path, class, place and size in screen pixels, padding and gap, fill, text size and color, and state. A path is the keys from the outermost container in, `options/Resume`, with `#2` after a key that was given index 2. A sheet or string table that does not read shows its problem in the bar.
+
+Open screens and the language are shared with the Game view, so a menu opened in one is open in the other.
+
+| Action | Does |
+| --- | --- |
+| `interface_screen size=project\|1280x720\|1920x1080\|...` | Sets the screen size |
+| `interface_show what=safe\|boxes\|pick [shown=on\|off]` | Sets one of the three switches; switches it over without `shown` |
+| `interface_pick path=options/Resume` | Picks a widget and returns its box, spacing, text size and state; an empty path picks nothing |
+| `interface_tree` | Lists every widget with its path, place, size and state |
+| `interface_audit` | Lists text that is cut short, widgets that overlap or spill out of their container, and parts off the screen |
+
+The last three work without the view, on the interface as the game last drew it, for instance after `play_picture`.
 
 ## Clicks become input
 

@@ -21,6 +21,7 @@
 #include "workshop/views/presets/presets.h"
 #include "workshop/views/tutorial/tutorial.h"
 #include "workshop/views/turned/turned.h"
+#include "workshop/views/interface/interface.h"
 #include "workshop/views/machine/machine.h"
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
@@ -112,6 +113,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.presets = &made.presets;
 	at.tutoring = &made.tutoring;
 	at.turning = &made.turning;
+	at.previewing = &made.previewing;
 
 	if ( at.game )
 		hiding_read ( at.game->folder, made.hiding );
@@ -337,6 +339,8 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.recover_folder = stock::text ( );
 	made.recovered.clear ( );
 	made.recover_mark = -1;
+	made.previewing.picked = stock::text ( );
+	made.previewing.folded.clear ( );
 	made.shipped = ship_report ( );
 	made.ship_folder = stock::text ( );
 	made.assets = content::asset_database ( );
@@ -695,6 +699,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_tutorial ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::TURNED ) )
 		views_turned ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::INTERFACE ) )
+		views_interface ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::MACHINE ) )
 		views_machine ( made );
 
@@ -1077,7 +1083,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE, gui::glyph::BRANCH, gui::glyph::PIN, gui::glyph::INFO, gui::glyph::PICTURE };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE, gui::glyph::BRANCH, gui::glyph::PIN, gui::glyph::INFO, gui::glyph::PICTURE, gui::glyph::BOX };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 
@@ -1209,6 +1215,8 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 		{ "profiler_record", gui::glyph::RECORD }, { "profiler_pause", gui::glyph::PAUSE }, { "profiler_clear", gui::glyph::REMOVE }, { "profiler_save", gui::glyph::SAVE },
 		{ "profiler_open", gui::glyph::FOLDER }, { "profiler_pick", gui::glyph::CHART }, { "profiler_view", gui::glyph::ZOOM }, { "profiler_report", gui::glyph::TEXT_FILE },
 		{ "content_list", gui::glyph::LIST }, { "content_show", gui::glyph::CONTENT },
+		{ "interface_screen", gui::glyph::SIZE }, { "interface_show", gui::glyph::EYE }, { "interface_pick", gui::glyph::SEARCH }, { "interface_tree", gui::glyph::LIST },
+		{ "interface_audit", gui::glyph::CHECK },
 		{ "scene_open", gui::glyph::SCENE }, { "workspace_use", gui::glyph::LIST }, { "workspace_save", gui::glyph::SAVE }, { "zoom_in", gui::glyph::ZOOM },
 		{ "zoom_out", gui::glyph::ZOOM_OUT }, { "zoom_reset", gui::glyph::SEARCH }, { "window_minimize", gui::glyph::MINIMIZE }, { "window_maximize", gui::glyph::MAXIMIZE },
 		{ "window_close", gui::glyph::CLOSE_WINDOW }

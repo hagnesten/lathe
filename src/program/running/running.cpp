@@ -258,6 +258,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			gpu::pass_desc pass;
 
 			graphics::canvas_begin ( paint, width, height );
+			state.play.stage.traced = false;
 			state.play.stage.pointer.time = static_cast < double > ( now - began ) / 1e9;
 			ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), static_cast < double > ( now - began ) / 1e9 );
 			play::interface_settle ( state.play.stage );

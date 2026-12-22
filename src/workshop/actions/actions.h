@@ -62,6 +62,8 @@ namespace workshop {
 
 	struct turning_state;
 
+	struct previewing_state;
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -158,6 +160,7 @@ namespace workshop {
 		presetting_state* presets = nullptr;
 		tutoring_state* tutoring = nullptr;
 		turning_state* turning = nullptr;
+		previewing_state* previewing = nullptr;
 		action_registry* registry = nullptr;
 		stock::text shortcuts;
 

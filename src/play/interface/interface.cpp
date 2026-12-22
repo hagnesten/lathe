@@ -190,7 +190,7 @@ bool play::interface_style_read ( gui::stage& on ) {
 		on.fonts [ i ].bytes = stock::move ( loaded [ i ].bytes );
 		on.fonts [ i ].face = loaded [ i ].face;
 		on.fonts [ i ].open = loaded [ i ].open;
-		on.fonts [ i ].id = loaded [ i ].open ? STAGE_FACE_FIRST + on.fonts_made++ : 0u;
+		on.fonts [ i ].id = loaded [ i ].open ? on.face_first + on.fonts_made++ : 0u;
 
 	}
 

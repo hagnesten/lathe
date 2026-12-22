@@ -592,8 +592,8 @@ SOURCES = \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
-	src/tests/figure_tools/figure_tools.cpp \
 	src/tests/fields_tests/fields_tests.cpp \
+	src/tests/figure_tools/figure_tools.cpp \
 	src/tests/figures_tests/figures_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
@@ -668,6 +668,7 @@ SOURCES = \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/prediction_tests/prediction_tests.cpp \
 	src/tests/presetting_tests/presetting_tests.cpp \
+	src/tests/previewing_tests/previewing_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
 	src/tests/profiler_files_tests/profiler_files_tests.cpp \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.cpp \
@@ -797,6 +798,7 @@ SOURCES = \
 	src/workshop/placing/placing.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/presetting/presetting.cpp \
+	src/workshop/previewing/previewing.cpp \
 	src/workshop/profiling/profiling.cpp \
 	src/workshop/project/project.cpp \
 	src/workshop/querying/querying.cpp \
@@ -831,6 +833,7 @@ SOURCES = \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/inspector/inspector.cpp \
+	src/workshop/views/interface/interface.cpp \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/machine/machine.cpp \
@@ -1069,10 +1072,10 @@ HEADERS = \
 	src/gui/nodes/nodes.h \
 	src/gui/paint/paint.h \
 	src/gui/skins/skins.h \
+	src/gui/strokes/strokes.h \
 	src/gui/style/style.h \
 	src/gui/widgets/boxes/boxes.h \
 	src/gui/widgets/button/button.h \
-	src/gui/strokes/strokes.h \
 	src/gui/widgets/check/check.h \
 	src/gui/widgets/field/field.h \
 	src/gui/widgets/floating/floating.h \
@@ -1465,12 +1468,12 @@ HEADERS = \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \
 	src/tests/feeding_tests/feeding_tests.h \
+	src/tests/fields_tests/fields_tests.h \
 	src/tests/figure_tools/figure_tools.h \
 	src/tests/figures_tests/figures_tests.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
 	src/tests/flats_tests/flats_tests.h \
-	src/tests/fields_tests/fields_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
@@ -1542,6 +1545,7 @@ HEADERS = \
 	src/tests/post_tests/post_tests.h \
 	src/tests/prediction_tests/prediction_tests.h \
 	src/tests/presetting_tests/presetting_tests.h \
+	src/tests/previewing_tests/previewing_tests.h \
 	src/tests/printing_tests/printing_tests.h \
 	src/tests/profiler_files_tests/profiler_files_tests.h \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.h \
@@ -1672,6 +1676,7 @@ HEADERS = \
 	src/workshop/placing/placing.h \
 	src/workshop/playing/playing.h \
 	src/workshop/presetting/presetting.h \
+	src/workshop/previewing/previewing.h \
 	src/workshop/profiling/profiling.h \
 	src/workshop/project/project.h \
 	src/workshop/querying/querying.h \
@@ -1706,6 +1711,7 @@ HEADERS = \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \
 	src/workshop/views/inspector/inspector.h \
+	src/workshop/views/interface/interface.h \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/machine/machine.h \

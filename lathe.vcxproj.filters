@@ -2008,11 +2008,11 @@
     <Filter Include="src\tests\feeding_tests">
       <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\tests\figure_tools">
-      <UniqueIdentifier>{B33C7A6A-B743-339C-F3E7-A32BB64CF6FC}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\tests\fields_tests">
       <UniqueIdentifier>{21866A11-7AC0-736F-2D6F-873861B09594}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\figure_tools">
+      <UniqueIdentifier>{B33C7A6A-B743-339C-F3E7-A32BB64CF6FC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\figures_tests">
       <UniqueIdentifier>{917F3C6C-73F5-3A6A-9696-8A7550636111}</UniqueIdentifier>
@@ -2241,6 +2241,9 @@
     </Filter>
     <Filter Include="src\tests\presetting_tests">
       <UniqueIdentifier>{5BCA85E3-D8E0-307E-C807-BF976A7772D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\previewing_tests">
+      <UniqueIdentifier>{3699D832-BAF7-66BA-9FAF-1384429FB009}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
@@ -2641,6 +2644,9 @@
     <Filter Include="src\workshop\presetting">
       <UniqueIdentifier>{56A107F8-BFA9-A548-70D7-B86FABDD1EBB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\previewing">
+      <UniqueIdentifier>{CBBD9DA0-795F-B652-6252-4E0754FCEF6F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\profiling">
       <UniqueIdentifier>{1DD9B568-2281-E203-EEAF-458CDDE4A34B}</UniqueIdentifier>
     </Filter>
@@ -2745,6 +2751,9 @@
     </Filter>
     <Filter Include="src\workshop\views\inspector">
       <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\interface">
+      <UniqueIdentifier>{97BA5D34-8A12-F732-CD67-4F96B2945D49}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\layers">
       <UniqueIdentifier>{3F3B84BE-CD67-548E-2F98-0E3D23494AD5}</UniqueIdentifier>
@@ -3438,6 +3447,9 @@
     <ClCompile Include="src\gui\skins\skins.cpp">
       <Filter>src\gui\skins</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\strokes\strokes.cpp">
+      <Filter>src\gui\strokes</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\style\style.cpp">
       <Filter>src\gui\style</Filter>
     </ClCompile>
@@ -3446,9 +3458,6 @@
     </ClCompile>
     <ClCompile Include="src\gui\widgets\button\button.cpp">
       <Filter>src\gui\widgets\button</Filter>
-    </ClCompile>
-    <ClCompile Include="src\gui\strokes\strokes.cpp">
-      <Filter>src\gui\strokes</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\check\check.cpp">
       <Filter>src\gui\widgets\check</Filter>
@@ -4488,6 +4497,9 @@
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
       <Filter>src\tests\feeding_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\fields_tests\fields_tests.cpp">
+      <Filter>src\tests\fields_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp">
       <Filter>src\tests\figure_tools</Filter>
     </ClCompile>
@@ -4502,9 +4514,6 @@
     </ClCompile>
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp">
       <Filter>src\tests\flats_tests</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tests\fields_tests\fields_tests.cpp">
-      <Filter>src\tests\fields_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp">
       <Filter>src\tests\flatten_tests</Filter>
@@ -4715,6 +4724,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp">
       <Filter>src\tests\presetting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\previewing_tests\previewing_tests.cpp">
+      <Filter>src\tests\previewing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
@@ -5103,6 +5115,9 @@
     <ClCompile Include="src\workshop\presetting\presetting.cpp">
       <Filter>src\workshop\presetting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\previewing\previewing.cpp">
+      <Filter>src\workshop\previewing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\profiling\profiling.cpp">
       <Filter>src\workshop\profiling</Filter>
     </ClCompile>
@@ -5204,6 +5219,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\interface\interface.cpp">
+      <Filter>src\workshop\views\interface</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\layers\layers.cpp">
       <Filter>src\workshop\views\layers</Filter>
@@ -5915,6 +5933,9 @@
     <ClInclude Include="src\gui\skins\skins.h">
       <Filter>src\gui\skins</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\strokes\strokes.h">
+      <Filter>src\gui\strokes</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\style\style.h">
       <Filter>src\gui\style</Filter>
     </ClInclude>
@@ -5932,9 +5953,6 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\floating\floating.h">
       <Filter>src\gui\widgets\floating</Filter>
-    </ClInclude>
-    <ClInclude Include="src\gui\strokes\strokes.h">
-      <Filter>src\gui\strokes</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\grip\grip.h">
       <Filter>src\gui\widgets\grip</Filter>
@@ -7061,6 +7079,9 @@
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
       <Filter>src\tests\feeding_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\fields_tests\fields_tests.h">
+      <Filter>src\tests\fields_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\figure_tools\figure_tools.h">
       <Filter>src\tests\figure_tools</Filter>
     </ClInclude>
@@ -7087,9 +7108,6 @@
     </ClInclude>
     <ClInclude Include="src\tests\generator_tests\generator_tests.h">
       <Filter>src\tests\generator_tests</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tests\fields_tests\fields_tests.h">
-      <Filter>src\tests\fields_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\glean_tests\glean_tests.h">
       <Filter>src\tests\glean_tests</Filter>
@@ -7291,6 +7309,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\presetting_tests\presetting_tests.h">
       <Filter>src\tests\presetting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\previewing_tests\previewing_tests.h">
+      <Filter>src\tests\previewing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
@@ -7682,6 +7703,9 @@
     <ClInclude Include="src\workshop\presetting\presetting.h">
       <Filter>src\workshop\presetting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\previewing\previewing.h">
+      <Filter>src\workshop\previewing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\profiling\profiling.h">
       <Filter>src\workshop\profiling</Filter>
     </ClInclude>
@@ -7783,6 +7807,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\inspector\inspector.h">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\interface\interface.h">
+      <Filter>src\workshop\views\interface</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\layers\layers.h">
       <Filter>src\workshop\views\layers</Filter>
