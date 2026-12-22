@@ -213,7 +213,7 @@ void workshop::views_settings_systems ( shell& made, const project& game, stock:
 		stock::text typed;
 
 		key.add ( "system " ).add ( one.name );
-		note.add ( "Runs in the " ).add ( world::phase_name ( one.when ) ).add ( " phase" ).add ( every > 1 ? stock::text ( stock::writer ( ).add ( ", once in " ).number ( every ).add ( " ticks" ).get ( ) ).get ( ) : "" );
+		note.add ( "Runs in the " ).add ( world::phase_name ( one.when ) ).add ( " phase" ).add ( every > 1 ? stock::text ( stock::writer ( ).add ( ", once in " ).number ( every ).add ( " ticks" ).get ( ) ).get ( ) : "" ).add ( one.ahead ? ", and before each picture" : "" );
 		shown.number ( every );
 		views_settings_row ( made, key.get ( ), one.name.get ( ), note.get ( ) );
 
@@ -287,7 +287,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "scene row", "Scene", "The scene the game starts in", game.scene, "scene", true, wanted );
 	views_settings_text ( made, "module row", "Code", "The folder of the game's C++ code", game.module, "module", true, wanted );
 	views_settings_text ( made, "actions row", "Controls", "The action file that maps keys and pads to actions", game.actions, "actions", true, wanted );
-	views_settings_text ( made, "mixer row", "Mixer", "The mixer file with the game's buses, effects and snapshots", game.mixer, "mixer", true, wanted );
+	views_settings_text ( made, "mixer row", "Mixer", "The file with its buses, effects and moods", game.mixer, "mixer", true, wanted );
 	views_settings_text ( made, "width row", "Window width", "The shipped game's starting size, in pixels", stock::text ( width.get ( ) ), "width", false, wanted );
 	views_settings_text ( made, "height row", "Window height", "", stock::text ( height.get ( ) ), "height", false, wanted );
 	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );
