@@ -33,6 +33,8 @@ namespace tests {
 
 	void dressing_camera_effects_line_up ( check& report );
 
+	void dressing_numbers_stand_in_columns ( check& report );
+
 	void dressing_tests ( suite& into );
 
 }

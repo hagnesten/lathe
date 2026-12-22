@@ -167,9 +167,51 @@ void tests::dressing_camera_effects_line_up ( check& report ) {
 
 }
 
+void tests::dressing_numbers_stand_in_columns ( check& report ) {
+
+	dressing_bench bench;
+	const char* labels [ 3 ] = { "Red", "Gamma", "Gain" };
+	float left [ 3 ] = { };
+	float worst = 0.0f;
+
+	dressing_open ( bench );
+	workshop::journal_set ( bench.scene.doc, bench.entity, "grading_3d.gain", "1.0625 0.5 12.375" );
+	workshop::journal_set ( bench.scene.doc, bench.entity, "grading_3d.gamma", "1 1.25 1" );
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+	for ( int32_t r = 0; r < 3; r++ ) {
+
+		const stock::list < gui::node >& nodes = bench.made.ui.nodes;
+		int32_t row = dressing_row ( bench, labels [ r ] );
+
+		if ( !report.expect ( row != NODES_NONE, "the inspector shows the row" ) )
+			return;
+
+		int32_t pair = nodes [ nodes [ row ].first ].next;
+
+		for ( int32_t i = 0; i < 3 && report.expect ( pair != NODES_NONE, "with its three numbers" ); i++ ) {
+
+			if ( r == 0 )
+				left [ i ] = nodes [ pair ].x;
+
+			worst = stock::max ( worst, stock::abs ( nodes [ pair ].x - left [ i ] ) );
+			pair = nodes [ pair ].next;
+
+		}
+
+	}
+
+	stock::writer said;
+
+	said.add ( "x, y and z stand under each other whatever the numbers are, within " ).fixed ( static_cast < double > ( worst ), 2 ).add ( " of a pixel" );
+	report.expect ( worst <= 0.5f, said.get ( ) );
+
+}
+
 void tests::dressing_tests ( suite& into ) {
 
 	into.add ( "dressing_lights_show_only_their_fields", dressing_lights_show_only_their_fields );
 	into.add ( "dressing_camera_effects_line_up", dressing_camera_effects_line_up );
+	into.add ( "dressing_numbers_stand_in_columns", dressing_numbers_stand_in_columns );
 
 }
