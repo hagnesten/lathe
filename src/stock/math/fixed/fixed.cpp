@@ -131,12 +131,6 @@ stock::fixed stock::fixed_round ( fixed a ) {
 
 }
 
-stock::fixed stock::fixed_abs ( fixed a ) {
-
-	return a.raw < 0 ? -a : a;
-
-}
-
 stock::fixed stock::fixed_sqrt ( fixed a ) {
 
 	if ( a.raw <= 0 )
@@ -170,11 +164,5 @@ stock::fixed stock::fixed_sqrt ( fixed a ) {
 		root++;
 
 	return { static_cast < int64_t > ( root ) };
-
-}
-
-stock::fixed stock::fixed_lerp ( fixed from, fixed to, fixed amount ) {
-
-	return from + ( to - from ) * amount;
 
 }

@@ -52,12 +52,6 @@ stock::vector3 stock::transform_vector ( const transform& t, vector3 direction )
 
 }
 
-stock::vector3 stock::transform_direction ( const transform& t, vector3 direction ) {
-
-	return rotate ( t.rotation, direction );
-
-}
-
 bool stock::transform_from_matrix ( const matrix4& m, transform& out ) {
 
 	vector3 x = narrow ( m.columns [ 0 ] );

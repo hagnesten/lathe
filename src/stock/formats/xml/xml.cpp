@@ -793,15 +793,6 @@ const char* stock::xml_name_of ( const xml_document& document, int32_t node ) {
 
 }
 
-const char* stock::xml_text_of ( const xml_document& document, int32_t node ) {
-
-	if ( node < 0 || node >= document.nodes.count ( ) || document.nodes [ node ].kind != xml_kind::TEXT )
-		return nullptr;
-
-	return document.letters.data ( ) + document.nodes [ node ].text_from;
-
-}
-
 const char* stock::xml_attribute_of ( const xml_document& document, int32_t node, const char* name ) {
 
 	if ( node < 0 || node >= document.nodes.count ( ) || !name )

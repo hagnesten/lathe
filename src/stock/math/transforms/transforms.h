@@ -25,8 +25,6 @@ namespace stock {
 
 	vector3 transform_vector ( const transform& t, vector3 direction );
 
-	vector3 transform_direction ( const transform& t, vector3 direction );
-
 	bool transform_from_matrix ( const matrix4& m, transform& out );
 
 	transform transform_lerp ( const transform& a, const transform& b, float amount );

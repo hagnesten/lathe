@@ -200,15 +200,6 @@ const char* stock::csv_field ( const csv_table& table, int32_t row, int32_t colu
 
 }
 
-int32_t stock::csv_field_size ( const csv_table& table, int32_t row, int32_t column ) {
-
-	if ( column < 0 || column >= csv_fields ( table, row ) )
-		return 0;
-
-	return table.sizes [ table.rows [ row ] + column ];
-
-}
-
 int32_t stock::csv_column ( const csv_table& table, const char* name ) {
 
 	int32_t count = csv_fields ( table, 0 );

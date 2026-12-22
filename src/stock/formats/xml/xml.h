@@ -133,8 +133,6 @@ namespace stock {
 
 	const char* xml_name_of ( const xml_document& document, int32_t node );
 
-	const char* xml_text_of ( const xml_document& document, int32_t node );
-
 	const char* xml_attribute_of ( const xml_document& document, int32_t node, const char* name );
 
 	int32_t xml_child ( const xml_document& document, int32_t node, const char* name );

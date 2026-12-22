@@ -83,10 +83,6 @@ namespace stock {
 
 	fixed fixed_round ( fixed a );
 
-	fixed fixed_abs ( fixed a );
-
 	fixed fixed_sqrt ( fixed a );
-
-	fixed fixed_lerp ( fixed from, fixed to, fixed amount );
 
 }
