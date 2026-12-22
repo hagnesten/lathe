@@ -287,66 +287,61 @@ bool workshop::presetting_apply_default ( action_context& at, uint64_t id, const
 
 void workshop::presetting_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-	action_argument type = actions_argument ( "type", argument_kind::TEXT, "The component the preset is for, such as position or light_3d", true, "" );
-	action_argument name = actions_argument ( "name", argument_kind::TEXT, "The preset's name: letters, digits, spaces, dashes and underscores", true, "" );
+	const argument_row type = { .name = "type", .tip = "The component the preset is for, such as position or light_3d", .required = true };
+	const argument_row name = { .name = "name", .tip = "The preset's name: letters, digits, spaces, dashes and underscores", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "preset_save",
+			.title = "Save preset",
+			.description = "Keeps a component's values as a named preset in the project's presets folder, to apply to other entities later; a preset of the same name is replaced.",
+			.keywords = "preset save keep component values template",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = presetting_save,
+			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity whose component is kept", .required = true }, type, name }
+		},
+		{
+			.name = "preset_apply",
+			.title = "Apply preset",
+			.description = "Sets a component on entities to a preset's values, adding the component where it is missing, as one step.",
+			.keywords = "preset apply use component values",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED,
+			.run = presetting_apply,
+			.arguments = { type, name, { .name = "ids", .tip = "The entities, as @id split by spaces or commas; the selection when left out" } }
+		},
+		{
+			.name = "preset_default",
+			.title = "Default preset",
+			.description = "Makes a preset the one a component starts from when it is added to an entity in this project.",
+			.keywords = "preset default start new component",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = presetting_default,
+			.arguments = { type, { .name = "name", .tip = "The preset added components start from; empty goes back to the component's own defaults" } }
+		},
+		{
+			.name = "preset_delete",
+			.title = "Delete preset",
+			.description = "Deletes a preset.",
+			.keywords = "preset delete remove",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = presetting_delete,
+			.arguments = { type, name }
+		},
+		{
+			.name = "preset_list",
+			.title = "List presets",
+			.description = "Lists the project's presets, one per line as component and name, the default marked with *.",
+			.keywords = "preset list",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = presetting_presets,
+			.arguments = { { .name = "type", .tip = "Only this component's presets; all when left out" } }
+		}
+	};
 
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT;
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity whose component is kept", true, "" ) );
-	made.arguments.push ( type );
-	made.arguments.push ( name );
-	made.name = stock::text ( "preset_save" );
-	made.title = stock::text ( "Save preset" );
-	made.description = stock::text ( "Keeps a component's values as a named preset in the project's presets folder, to apply to other entities later; a preset of the same name is replaced." );
-	made.keywords = stock::text ( "preset save keep component values template" );
-	made.run = presetting_save;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( type );
-	made.arguments.push ( name );
-	made.arguments.push ( actions_argument ( "ids", argument_kind::TEXT, "The entities, as @id split by spaces or commas; the selection when left out", false, "" ) );
-	made.journaled = true;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED;
-	made.name = stock::text ( "preset_apply" );
-	made.title = stock::text ( "Apply preset" );
-	made.description = stock::text ( "Sets a component on entities to a preset's values, adding the component where it is missing, as one step." );
-	made.keywords = stock::text ( "preset apply use component values" );
-	made.run = presetting_apply;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( type );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The preset added components start from; empty goes back to the component's own defaults", false, "" ) );
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT;
-	made.name = stock::text ( "preset_default" );
-	made.title = stock::text ( "Default preset" );
-	made.description = stock::text ( "Makes a preset the one a component starts from when it is added to an entity in this project." );
-	made.keywords = stock::text ( "preset default start new component" );
-	made.run = presetting_default;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( type );
-	made.arguments.push ( name );
-	made.name = stock::text ( "preset_delete" );
-	made.title = stock::text ( "Delete preset" );
-	made.description = stock::text ( "Deletes a preset." );
-	made.keywords = stock::text ( "preset delete remove" );
-	made.run = presetting_delete;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "type", argument_kind::TEXT, "Only this component's presets; all when left out", false, "" ) );
-	made.name = stock::text ( "preset_list" );
-	made.title = stock::text ( "List presets" );
-	made.description = stock::text ( "Lists the project's presets, one per line as component and name, the default marked with *." );
-	made.keywords = stock::text ( "preset list" );
-	made.run = presetting_presets;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

@@ -164,42 +164,44 @@ void workshop::tutoring_heard ( tutoring_state& state, const stock::text& action
 
 void workshop::tutoring_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "tutorial_start",
+			.title = "Start tutorial",
+			.description = "Starts a guided walkthrough: each step points at a view and waits for an action to run.",
+			.menu = "Window/Start tutorial",
+			.keywords = "tutorial guide walkthrough learn help start lesson",
+			.journaled = false,
+			.run = tutoring_start,
+			.arguments = { { .name = "name", .tip = "The tutorial: first_scene, or a .tutorial file in the project's tutorials folder named without its extension", .fallback = TUTORING_BUILT_IN } }
+		},
+		{
+			.name = "tutorial_skip",
+			.title = "Skip tutorial step",
+			.description = "Goes on to the tutorial's next step without waiting.",
+			.keywords = "tutorial skip next step",
+			.journaled = false,
+			.run = tutoring_skip
+		},
+		{
+			.name = "tutorial_stop",
+			.title = "Stop tutorial",
+			.description = "Ends the tutorial.",
+			.keywords = "tutorial stop end quit",
+			.journaled = false,
+			.run = tutoring_stop
+		},
+		{
+			.name = "tutorial_list",
+			.title = "List tutorials",
+			.description = "Lists the tutorials: the built-in one and the project's own, one per line with its title.",
+			.keywords = "tutorial list",
+			.journaled = false,
+			.run = tutoring_tutorials
+		}
+	};
 
-	made.journaled = false;
-	made.needs = 0;
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The tutorial: first_scene, or a .tutorial file in the project's tutorials folder named without its extension", false, TUTORING_BUILT_IN ) );
-	made.name = stock::text ( "tutorial_start" );
-	made.title = stock::text ( "Start tutorial" );
-	made.description = stock::text ( "Starts a guided walkthrough: each step points at a view and waits for an action to run." );
-	made.menu = stock::text ( "Window/Start tutorial" );
-	made.keywords = stock::text ( "tutorial guide walkthrough learn help start lesson" );
-	made.run = tutoring_start;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.menu = stock::text ( );
-	made.name = stock::text ( "tutorial_skip" );
-	made.title = stock::text ( "Skip tutorial step" );
-	made.description = stock::text ( "Goes on to the tutorial's next step without waiting." );
-	made.keywords = stock::text ( "tutorial skip next step" );
-	made.run = tutoring_skip;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "tutorial_stop" );
-	made.title = stock::text ( "Stop tutorial" );
-	made.description = stock::text ( "Ends the tutorial." );
-	made.keywords = stock::text ( "tutorial stop end quit" );
-	made.run = tutoring_stop;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "tutorial_list" );
-	made.title = stock::text ( "List tutorials" );
-	made.description = stock::text ( "Lists the tutorials: the built-in one and the project's own, one per line with its title." );
-	made.keywords = stock::text ( "tutorial list" );
-	made.run = tutoring_tutorials;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

@@ -6,21 +6,21 @@
 
 void workshop::keeping_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_PLAYING;
-	made.name = stock::text ( "play_keep" );
-	made.title = stock::text ( "Keep after play" );
-	made.description = stock::text ( "Marks a component of an entity to keep: when play stops, the scene takes that component as it is in the play world, all kept components as one undoable step. Run again, or with keep=false, to stop keeping it." );
-	made.menu = stock::text ( "Play/Keep after play" );
-	made.keywords = stock::text ( "keep changes play mode values copy component runtime save" );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity whose component to keep", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "type", argument_kind::TEXT, "The component to keep", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "keep", argument_kind::TRUTH, "true keeps it, false stops keeping it; left out, it switches", false, nullptr ) );
-	made.run = keeping_keep;
-	actions_register ( registry, made, why );
+	actions_row ( registry, {
+		.name = "play_keep",
+		.title = "Keep after play",
+		.description = "Marks a component of an entity to keep: when play stops, the scene takes that component as it is in the play world, all kept components as one undoable step. Run again, or with keep=false, to stop keeping it.",
+		.menu = "Play/Keep after play",
+		.keywords = "keep changes play mode values copy component runtime save",
+		.needs = ACTION_NEEDS_PLAYING,
+		.journaled = false,
+		.run = keeping_keep,
+		.arguments = {
+			{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity whose component to keep", .required = true },
+			{ .name = "type", .tip = "The component to keep", .required = true },
+			{ .name = "keep", .kind = argument_kind::TRUTH, .tip = "true keeps it, false stops keeping it; left out, it switches" }
+		}
+	} );
 
 }
 

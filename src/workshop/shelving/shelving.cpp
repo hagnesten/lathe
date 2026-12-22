@@ -155,55 +155,61 @@ bool workshop::shelving_push ( document& doc, journal_op& op ) {
 
 void workshop::shelving_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-	action_argument name = actions_argument ( "name", argument_kind::TEXT, "The state's name: letters, digits, spaces, dashes and underscores", true, "" );
+	const argument_row name = { .name = "name", .tip = "The state's name: letters, digits, spaces, dashes and underscores", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "state_save",
+			.title = "Save state of the scene",
+			.description = "Keeps the open scene as it is now under a name, to compare with or go back to later; a state of the same name is replaced.",
+			.menu = "Edit/Save state",
+			.keywords = "state snapshot save keep scene version checkpoint",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = shelving_save,
+			.arguments = { name }
+		},
+		{
+			.name = "state_delete",
+			.title = "Delete state",
+			.description = "Deletes a saved state of the open scene.",
+			.keywords = "state snapshot delete remove forget",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = shelving_delete,
+			.arguments = { name }
+		},
+		{
+			.name = "state_compare",
+			.title = "Compare with state",
+			.description = "Lists what differs between a saved state and the scene now: entities added and removed, and each component changed with its lines then and now. The list follows every change until stopped.",
+			.keywords = "state snapshot compare diff difference changes",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = shelving_compare,
+			.arguments = { { .name = "name", .tip = "The state to compare with; empty stops comparing" } }
+		},
+		{
+			.name = "state_list",
+			.title = "List states",
+			.description = "Lists the saved states of the open scene, newest first.",
+			.keywords = "state snapshot list saved",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = shelving_states
+		},
+		{
+			.name = "state_restore",
+			.title = "Restore state",
+			.description = "Puts the open scene back as a saved state was, as one step that undoes: entities made, changed and destroyed, or only the named components.",
+			.keywords = "state snapshot restore revert go back load",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED,
+			.journaled = false,
+			.run = shelving_restore,
+			.arguments = { name, { .name = "components", .tip = "Component names split by spaces; only these are put back, on entities in both; empty puts back the whole scene" } }
+		}
+	};
 
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT;
-	made.arguments.push ( name );
-	made.name = stock::text ( "state_save" );
-	made.title = stock::text ( "Save state of the scene" );
-	made.description = stock::text ( "Keeps the open scene as it is now under a name, to compare with or go back to later; a state of the same name is replaced." );
-	made.menu = stock::text ( "Edit/Save state" );
-	made.keywords = stock::text ( "state snapshot save keep scene version checkpoint" );
-	made.run = shelving_save;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "state_delete" );
-	made.title = stock::text ( "Delete state" );
-	made.description = stock::text ( "Deletes a saved state of the open scene." );
-	made.menu = stock::text ( );
-	made.keywords = stock::text ( "state snapshot delete remove forget" );
-	made.run = shelving_delete;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The state to compare with; empty stops comparing", false, "" ) );
-	made.name = stock::text ( "state_compare" );
-	made.title = stock::text ( "Compare with state" );
-	made.description = stock::text ( "Lists what differs between a saved state and the scene now: entities added and removed, and each component changed with its lines then and now. The list follows every change until stopped." );
-	made.keywords = stock::text ( "state snapshot compare diff difference changes" );
-	made.run = shelving_compare;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "state_list" );
-	made.title = stock::text ( "List states" );
-	made.description = stock::text ( "Lists the saved states of the open scene, newest first." );
-	made.keywords = stock::text ( "state snapshot list saved" );
-	made.run = shelving_states;
-	actions_register ( registry, made, why );
-
-	made.arguments.push ( name );
-	made.arguments.push ( actions_argument ( "components", argument_kind::TEXT, "Component names split by spaces; only these are put back, on entities in both; empty puts back the whole scene", false, "" ) );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED;
-	made.name = stock::text ( "state_restore" );
-	made.title = stock::text ( "Restore state" );
-	made.description = stock::text ( "Puts the open scene back as a saved state was, as one step that undoes: entities made, changed and destroyed, or only the named components." );
-	made.keywords = stock::text ( "state snapshot restore revert go back load" );
-	made.run = shelving_restore;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

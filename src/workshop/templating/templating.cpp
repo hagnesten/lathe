@@ -11,51 +11,56 @@
 
 void workshop::templating_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "scene_new",
+			.title = "New scene",
+			.description = "Makes a scene file from a template, Empty, 2D, 3D or one of the project's own, saves the open scene and opens the new one. A path without a folder goes beside the project file.",
+			.keywords = "create level make blank template",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.journaled = false,
+			.run = templating_new,
+			.arguments = {
+				{ .name = "path", .tip = "The new scene file; .scene is added when left out", .required = true },
+				{ .name = "template", .tip = "Empty, 2D, 3D or the name of one of the project's templates", .fallback = "Empty" }
+			}
+		},
+		{
+			.name = "scene_template_save",
+			.title = "Save scene as template",
+			.description = "Saves the open scene as a template in the project's templates folder, to start new scenes from.",
+			.menu = "File/Save scene as template",
+			.keywords = "template keep reuse starting point",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = templating_save,
+			.arguments = {
+				{ .name = "name", .tip = "The template's name, a plain file name", .required = true },
+				{ .name = "replace", .kind = argument_kind::TRUTH, .tip = "true writes over a template of that name", .fallback = "false" }
+			}
+		},
+		{
+			.name = "scene_templates",
+			.title = "Scene templates",
+			.description = "Lists the templates new scenes can start from, one a line as name, then what it holds.",
+			.keywords = "templates list new scene",
+			.journaled = false,
+			.run = templating_listed
+		},
+		{
+			.name = "scene_new_pick",
+			.title = "New scene",
+			.description = "Shows the New scene panel over the editor, to pick a template and a name.",
+			.menu = "File/New scene",
+			.shortcut = "Ctrl+N",
+			.keywords = "create level make blank template",
+			.needs = ACTION_NEEDS_WINDOW | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED,
+			.journaled = false,
+			.run = templating_ask
+		}
+	};
 
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.name = stock::text ( "scene_new" );
-	made.title = stock::text ( "New scene" );
-	made.description = stock::text ( "Makes a scene file from a template, Empty, 2D, 3D or one of the project's own, saves the open scene and opens the new one. A path without a folder goes beside the project file." );
-	made.keywords = stock::text ( "create level make blank template" );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The new scene file; .scene is added when left out", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "template", argument_kind::TEXT, "Empty, 2D, 3D or the name of one of the project's templates", false, "Empty" ) );
-	made.run = templating_new;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "scene_template_save" );
-	made.title = stock::text ( "Save scene as template" );
-	made.description = stock::text ( "Saves the open scene as a template in the project's templates folder, to start new scenes from." );
-	made.menu = stock::text ( "File/Save scene as template" );
-	made.keywords = stock::text ( "template keep reuse starting point" );
-	made.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_DOCUMENT;
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The template's name, a plain file name", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "replace", argument_kind::TRUTH, "true writes over a template of that name", false, "false" ) );
-	made.run = templating_save;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "scene_templates" );
-	made.title = stock::text ( "Scene templates" );
-	made.description = stock::text ( "Lists the templates new scenes can start from, one a line as name, then what it holds." );
-	made.menu = stock::text ( );
-	made.keywords = stock::text ( "templates list new scene" );
-	made.needs = 0;
-	made.run = templating_listed;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "scene_new_pick" );
-	made.title = stock::text ( "New scene" );
-	made.description = stock::text ( "Shows the New scene panel over the editor, to pick a template and a name." );
-	made.menu = stock::text ( "File/New scene" );
-	made.shortcut = stock::text ( "Ctrl+N" );
-	made.keywords = stock::text ( "create level make blank template" );
-	made.needs = ACTION_NEEDS_WINDOW | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED;
-	made.run = templating_ask;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

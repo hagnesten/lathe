@@ -124,36 +124,40 @@ bool workshop::bookmarking_save ( const action_context& at, stock::text& why ) {
 
 void workshop::bookmarking_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-	action_argument slot = actions_argument ( "slot", argument_kind::WHOLE, "The bookmark, a digit from 0 to 9", true, "" );
+	const argument_row slot = { .name = "slot", .kind = argument_kind::WHOLE, .tip = "The bookmark, a digit from 0 to 9", .required = true, .least = 0.0, .most = BOOKMARKS_MOST - 1 };
+	const action_row rows [ ] = {
+		{
+			.name = "view_bookmark_set",
+			.title = "Set view bookmark",
+			.description = "Keeps where the 2D and 3D scene views look under a number, for this scene; Ctrl and a digit in the editor do the same. Kept with the project.",
+			.keywords = "bookmark camera view remember save position",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = bookmarking_set,
+			.arguments = { slot }
+		},
+		{
+			.name = "view_bookmark_go",
+			.title = "Go to view bookmark",
+			.description = "Moves the 2D and 3D scene views back to where a bookmark kept them; a digit in the editor does the same.",
+			.keywords = "bookmark camera view jump recall go",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = bookmarking_go,
+			.arguments = { slot }
+		},
+		{
+			.name = "view_bookmarks",
+			.title = "List view bookmarks",
+			.description = "Lists the scene's view bookmarks, one per line with where the 2D view and the 3D view look.",
+			.keywords = "bookmark camera view list",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = bookmarking_list
+		}
+	};
 
-	slot.least = 0.0;
-	slot.most = static_cast < double > ( BOOKMARKS_MOST - 1 );
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT;
-	made.arguments.push ( slot );
-	made.name = stock::text ( "view_bookmark_set" );
-	made.title = stock::text ( "Set view bookmark" );
-	made.description = stock::text ( "Keeps where the 2D and 3D scene views look under a number, for this scene; Ctrl and a digit in the editor do the same. Kept with the project." );
-	made.keywords = stock::text ( "bookmark camera view remember save position" );
-	made.run = bookmarking_set;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "view_bookmark_go" );
-	made.title = stock::text ( "Go to view bookmark" );
-	made.description = stock::text ( "Moves the 2D and 3D scene views back to where a bookmark kept them; a digit in the editor does the same." );
-	made.keywords = stock::text ( "bookmark camera view jump recall go" );
-	made.run = bookmarking_go;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "view_bookmarks" );
-	made.title = stock::text ( "List view bookmarks" );
-	made.description = stock::text ( "Lists the scene's view bookmarks, one per line with where the 2D view and the 3D view look." );
-	made.keywords = stock::text ( "bookmark camera view list" );
-	made.run = bookmarking_list;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

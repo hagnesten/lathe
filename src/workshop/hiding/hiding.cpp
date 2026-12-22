@@ -186,65 +186,56 @@ void workshop::hiding_names ( stock::lines_writer& out, const char* word, const 
 
 void workshop::hiding_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-	action_argument ids = actions_argument ( "ids", argument_kind::TEXT, "The entities, as @id split by spaces or commas; the selection when left out", false, "" );
-	action_argument hidden = actions_argument ( "hidden", argument_kind::CHOICE, "toggle hides them unless all are hidden already", false, "toggle" );
-	action_argument locked = actions_argument ( "locked", argument_kind::CHOICE, "toggle locks them unless all are locked already", false, "toggle" );
-	action_argument components = actions_argument ( "components", argument_kind::TEXT, "Component names split by spaces; only entities with one of them can be picked in the scene views; empty picks everything", false, "" );
-	const char* choices [ 3 ] = { "toggle", "true", "false" };
+	const argument_row ids = { .name = "ids", .tip = "The entities, as @id split by spaces or commas; the selection when left out" };
+	const action_row rows [ ] = {
+		{
+			.name = "entity_hide",
+			.title = "Hide in the scene views",
+			.description = "Hides entities and their children in the scene views, so they are neither drawn nor picked there; the game still draws them. Kept with the project.",
+			.menu = "Edit/Hide",
+			.shortcut = "H",
+			.keywords = "hide show visibility eye invisible scene view",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = hiding_hide,
+			.arguments = { ids, { .name = "hidden", .kind = argument_kind::CHOICE, .tip = "toggle hides them unless all are hidden already", .fallback = "toggle", .choices = "toggle true false" } }
+		},
+		{
+			.name = "entity_lock",
+			.title = "Lock in the scene views",
+			.description = "Locks entities and their children, so clicks and boxes in the scene views pass through them; they can still be picked in the hierarchy. Kept with the project.",
+			.menu = "Edit/Lock",
+			.shortcut = "L",
+			.keywords = "lock unlock pick pickable freeze select",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = hiding_lock,
+			.arguments = { ids, { .name = "locked", .kind = argument_kind::CHOICE, .tip = "toggle locks them unless all are locked already", .fallback = "toggle", .choices = "toggle true false" } }
+		},
+		{
+			.name = "view_show_all",
+			.title = "Show all",
+			.description = "Shows every hidden entity and layer in the scene views again; locks stay.",
+			.menu = "Edit/Show all",
+			.shortcut = "Shift+H",
+			.keywords = "show unhide reveal visibility all",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = hiding_show_all
+		},
+		{
+			.name = "pick_filter",
+			.title = "Pick only",
+			.description = "Lets clicks and boxes in the scene views pick only entities that have one of the named components, such as mesh_3d or shape_2d; empty picks everything again.",
+			.keywords = "pick filter select only components type",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = hiding_filter,
+			.arguments = { { .name = "components", .tip = "Component names split by spaces; only entities with one of them can be picked in the scene views; empty picks everything" } }
+		}
+	};
 
-	for ( const char* one : choices ) {
-
-		hidden.choices.push ( stock::text ( one ) );
-		locked.choices.push ( stock::text ( one ) );
-
-	}
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT;
-	made.arguments.push ( ids );
-	made.arguments.push ( hidden );
-	made.name = stock::text ( "entity_hide" );
-	made.title = stock::text ( "Hide in the scene views" );
-	made.description = stock::text ( "Hides entities and their children in the scene views, so they are neither drawn nor picked there; the game still draws them. Kept with the project." );
-	made.menu = stock::text ( "Edit/Hide" );
-	made.shortcut = stock::text ( "H" );
-	made.keywords = stock::text ( "hide show visibility eye invisible scene view" );
-	made.run = hiding_hide;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( ids );
-	made.arguments.push ( locked );
-	made.name = stock::text ( "entity_lock" );
-	made.title = stock::text ( "Lock in the scene views" );
-	made.description = stock::text ( "Locks entities and their children, so clicks and boxes in the scene views pass through them; they can still be picked in the hierarchy. Kept with the project." );
-	made.menu = stock::text ( "Edit/Lock" );
-	made.shortcut = stock::text ( "L" );
-	made.keywords = stock::text ( "lock unlock pick pickable freeze select" );
-	made.run = hiding_lock;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "view_show_all" );
-	made.title = stock::text ( "Show all" );
-	made.description = stock::text ( "Shows every hidden entity and layer in the scene views again; locks stay." );
-	made.menu = stock::text ( "Edit/Show all" );
-	made.shortcut = stock::text ( "Shift+H" );
-	made.keywords = stock::text ( "show unhide reveal visibility all" );
-	made.run = hiding_show_all;
-	actions_register ( registry, made, why );
-
-	made.arguments.push ( components );
-	made.name = stock::text ( "pick_filter" );
-	made.title = stock::text ( "Pick only" );
-	made.description = stock::text ( "Lets clicks and boxes in the scene views pick only entities that have one of the named components, such as mesh_3d or shape_2d; empty picks everything again." );
-	made.menu = stock::text ( );
-	made.shortcut = stock::text ( );
-	made.keywords = stock::text ( "pick filter select only components type" );
-	made.run = hiding_filter;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
