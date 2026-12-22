@@ -105,6 +105,8 @@ void tests::shade_checker_reports_each_rule_with_its_message ( check& report ) {
 		{ "uniform u { bool b; }", "bool has no layout" },
 		{ "struct s { float a; }\nstruct s { float b; }", "already declared" },
 		{ "float f ( float a ) { return pow ( a ); }", "pow takes 2 arguments, not 1" },
+		{ "float4 f ( ) { return load ( ); }", "load takes 3 arguments, not 0" },
+		{ "void f ( ) { store ( ); }", "store takes 3 arguments, not 0" },
 		{ "float3 f ( ) { return float3 ( 1, 2 ); }", "needs 3 parts, not 2" },
 		{ "float f ( int n ) { float a [ n ]; return 0; }", "array size" },
 		{ "foo f ( ) { }", "unknown type foo" },

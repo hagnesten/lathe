@@ -565,6 +565,10 @@ const shade::type* shade::intrinsic_sample_result ( intrinsic_call& call ) {
 const shade::type* shade::intrinsic_load_result ( intrinsic_call& call ) {
 
 	checker& state = call.state;
+
+	if ( call.count == 0 && !call.wants ( 3 ) )
+		return state.types.broken;
+
 	const type* source = call.argument ( 0 )->of;
 	bool image = source->kind == type_kind::IMAGE;
 
