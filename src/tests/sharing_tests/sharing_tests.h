@@ -56,6 +56,8 @@ namespace tests {
 
 	void a_followed_person_is_kept_in_view ( check& report );
 
+	void a_tool_finds_the_scene_shared_on_its_computer ( check& report );
+
 	void damaged_sharing_messages_change_nothing ( check& report );
 
 	void sharing_tests ( suite& into );

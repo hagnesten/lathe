@@ -25,6 +25,8 @@ namespace workshop {
 
 	stock::text recovering_name ( const stock::text& folder, const stock::text& path );
 
+	bool recovering_home ( const stock::text& home );
+
 	bool recovering_keep ( const stock::text& folder, const text_document& doc );
 
 	bool recovering_drop ( const stock::text& folder, const stock::text& path );

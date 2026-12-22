@@ -42,10 +42,11 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 
 	workshop::share_session sharing;
 	const char* invite = option_value ( arguments, "--join" );
+	bool here = invite && stock::equal ( invite, "here" );
 
 	state.at.sharing = &sharing;
 
-	if ( invite && !serving_join ( state, invite ) ) {
+	if ( invite && !serving_join ( state, invite ) && !here ) {
 
 		stock::destroy ( play );
 		doing_close ( state );
@@ -117,7 +118,9 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 
 					serving_tell ( sharing, line );
 
-					if ( !invite && !doing_save ( state, why ) )
+					bool saves = ( !invite || here ) && ( sharing.state == workshop::share_state::OFF || sharing.hosting );
+
+					if ( saves && !doing_save ( state, why ) )
 						note.add ( "lathe: " ).add ( why ).letter ( '\n' );
 
 					os::console_error ( note.get ( ), note.size ( ) );

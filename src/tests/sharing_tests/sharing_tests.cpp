@@ -2,7 +2,11 @@
 #include "workshop/bodies/bodies.h"
 #include "workshop/merging/merging.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "os/time/clock/clock.h"
 #include "stock/numbers/random/random.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 constinit stock::random_state sharing_luck;
@@ -430,6 +434,52 @@ void tests::a_followed_person_is_kept_in_view ( check& report ) {
 
 }
 
+void tests::a_tool_finds_the_scene_shared_on_its_computer ( check& report ) {
+
+	journal_bench scenes [ 2 ];
+	workshop::share_session sessions [ 2 ];
+	workshop::action_context at [ 2 ];
+	workshop::action_registry registry;
+	workshop::project game;
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-sharing", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	workshop::actions_builtin ( registry );
+	game.file = stock::path_join ( root, "kite.project" );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		journal_bench_start ( scenes [ i ] );
+		scenes [ i ].doc.name = stock::path_join ( root, "level.scene" );
+		at [ i ].doc = &scenes [ i ].doc;
+		at [ i ].game = &game;
+		at [ i ].sharing = &sessions [ i ];
+
+	}
+
+	report.expect ( !workshop::actions_command ( registry, at [ 1 ], "share_join invitation=here" ).fine, "nothing is found while nobody shares" );
+	report.expect ( workshop::actions_command ( registry, at [ 0 ], "share_start reach=computer port=0 name=Ada" ).fine && os::file_exists ( stock::path_join ( root, ".lathe/shared" ) ) && os::file_exists ( stock::path_join ( root, ".lathe/.gitignore" ) ), "sharing leaves the invitation in the project, where Git does not see it" );
+	report.expect ( workshop::actions_command ( registry, at [ 1 ], "share_join invitation=here name=Agent" ).fine, "a tool with the same project joins without being told it" );
+
+	int64_t now = os::clock_now ( );
+
+	for ( int32_t i = 0; i < 2000 && ( sessions [ 0 ].people.empty ( ) || sessions [ 0 ].people [ 0 ].state != workshop::share_state::WAITING ); i++ ) {
+
+		now += 5000000;
+		workshop::sharing_update ( sessions [ i % 2 ], now );
+
+	}
+
+	report.expect ( sessions [ 0 ].people.count ( ) == 1 && sessions [ 0 ].people [ 0 ].name == "Agent" && sessions [ 0 ].people [ 0 ].state == workshop::share_state::WAITING, "and waits to be let in like anyone else" );
+	workshop::actions_command ( registry, at [ 0 ], "share_stop" );
+	report.expect ( !os::file_exists ( stock::path_join ( root, ".lathe/shared" ) ), "the invitation goes when sharing stops" );
+	workshop::sharing_stop ( sessions [ 1 ], workshop::share_refusal::CLOSED, now );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::damaged_sharing_messages_change_nothing ( check& report ) {
 
 	workshop::journal_step step;
@@ -496,6 +546,7 @@ void tests::sharing_tests ( suite& into ) {
 	into.add ( "a_scene_that_drifted_apart_is_sent_again", a_scene_that_drifted_apart_is_sent_again );
 	into.add ( "people_and_what_their_tools_do_are_seen_by_all", people_and_what_their_tools_do_are_seen_by_all );
 	into.add ( "a_followed_person_is_kept_in_view", a_followed_person_is_kept_in_view );
+	into.add ( "a_tool_finds_the_scene_shared_on_its_computer", a_tool_finds_the_scene_shared_on_its_computer );
 	into.add ( "damaged_sharing_messages_change_nothing", damaged_sharing_messages_change_nothing );
 
 }

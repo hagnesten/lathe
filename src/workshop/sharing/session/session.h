@@ -60,6 +60,7 @@ namespace workshop {
 		int32_t port = SHARING_PORT;
 		net::wire_hub* hub = nullptr;
 		uint64_t seed = 0;
+		stock::text note;
 		bool ( *entropy ) ( void* into, int64_t size ) = os::entropy_fill;
 		stock::text file;
 		share_opener open = nullptr;
@@ -77,6 +78,7 @@ namespace workshop {
 		stock::text name;
 		stock::text place;
 		stock::text secret;
+		stock::text note;
 		stock::text file;
 		share_opener open = nullptr;
 		void* given = nullptr;

@@ -6,6 +6,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "world/lines/lines.h"
+#include "os/files/files/files.h"
 #include "world/links/transforms/transforms.h"
 
 bool workshop::sharing_begin ( share_session& of, document& doc, const share_opening& how, net::link_settings& linking ) {
@@ -99,6 +100,11 @@ bool workshop::sharing_host ( share_session& of, document& doc, const share_open
 	of.state = share_state::OPEN;
 	of.place = relayed ? stock::text ( ) : os::address_print ( net::endpoint_address ( of.link ) );
 
+	stock::text invite = sharing_invite ( of );
+
+	if ( !how.note.empty ( ) && os::file_replace ( how.note, invite.get ( ), invite.size ( ) ) == os::file_error::NONE )
+		of.note = how.note;
+
 	return true;
 
 }
@@ -175,6 +181,11 @@ void workshop::sharing_stop ( share_session& of, share_refusal why, int64_t now 
 	of.arriving.clear ( );
 	of.place = stock::text ( );
 	of.watched = -1;
+
+	if ( !of.note.empty ( ) )
+		os::file_remove ( of.note );
+
+	of.note = stock::text ( );
 
 	if ( of.doc ) {
 

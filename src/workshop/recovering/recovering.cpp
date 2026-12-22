@@ -20,20 +20,24 @@ stock::text workshop::recovering_name ( const stock::text& folder, const stock::
 
 }
 
+bool workshop::recovering_home ( const stock::text& home ) {
+
+	if ( !os::file_is_folder ( home ) && os::folder_create ( home ) != os::file_error::NONE )
+		return false;
+
+	stock::text ignore = stock::path_join ( home, ".gitignore" );
+
+	return os::file_exists ( ignore ) || os::file_replace ( ignore, RECOVERING_IGNORE, stock::length ( RECOVERING_IGNORE ) ) == os::file_error::NONE;
+
+}
+
 bool workshop::recovering_keep ( const stock::text& folder, const text_document& doc ) {
 
 	if ( folder.empty ( ) || doc.path.empty ( ) )
 		return false;
 
-	stock::text parent = stock::path_parent ( folder );
-
-	if ( !os::file_is_folder ( parent ) && os::folder_create ( parent ) != os::file_error::NONE )
+	if ( !recovering_home ( stock::path_parent ( folder ) ) )
 		return false;
-
-	stock::text ignore = stock::path_join ( parent, ".gitignore" );
-
-	if ( !os::file_exists ( ignore ) )
-		os::file_replace ( ignore, RECOVERING_IGNORE, stock::length ( RECOVERING_IGNORE ) );
 
 	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
 		return false;

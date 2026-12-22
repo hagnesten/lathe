@@ -4,6 +4,9 @@
 #include "workshop/actions/actions.h"
 #include "workshop/sharing/session/session.h"
 
+#define ORDERS_HOME ".lathe"
+#define ORDERS_NOTE ".lathe/shared"
+
 namespace workshop {
 
 	void orders_register ( action_registry& registry );

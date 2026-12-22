@@ -32,6 +32,8 @@ A shared scene takes at most 16 guests and 64 MB of scene text.
 
 `lathe --mcp --project <file> --join <invitation>` joins a shared scene instead of saving to a file of its own. Its changes appear in every open editor as they are made, under the name of the program that made them, and the host can take away its right to edit like anyone else's. Share with This Computer to work beside a tool on your own.
 
+`--join here` needs no invitation: it finds the scene that an editor on this computer shares with This Computer from the same project folder. Set a tool up once with `lathe --mcp --project <file> --join here`, and it asks to join when it starts; once you pick Let Edit it works in your open scene. With nothing shared at that moment it works on the scene file, and `share_join invitation=here` joins later. The invitation waits in the project's `.lathe/shared`, which Git leaves out, until sharing stops.
+
 A tool has no view, so Look and Follow select and frame the entity it changed last. Follow it to watch a level being built.
 
 The lower half of the Sharing view lists each call of everyone's tools: which program, for whom, the tool, its arguments in short and what it answered. Values that look like secrets and paths on someone's disk are left out ([mcp.md](mcp.md#who-did-what)).

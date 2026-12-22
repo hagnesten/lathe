@@ -1,6 +1,7 @@
 #include "workshop/sharing/orders/orders.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/playing/playing.h"
+#include "workshop/recovering/recovering.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/paths/paths.h"
@@ -15,7 +16,7 @@ void workshop::orders_register ( action_registry& registry ) {
 			{ .name = "port", .kind = argument_kind::WHOLE, .tip = "The UDP port to listen on; 0 picks a free one", .fallback = "27017", .least = 0.0, .most = 65535.0 }
 		} },
 		{ .name = "share_join", .title = "Join a shared scene", .description = "Joins the scene of another editor with the invitation it gave out. The game's project has to be open here too. The scene is opened once the host lets you in.", .keywords = "live together collaborate multiplayer session guest invite", .needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED, .journaled = false, .run = orders_join, .arguments = {
-			{ .name = "invitation", .tip = "What the host's editor shows, such as KWPT-93XH/4TQ7-M2WD-R8NC", .required = true },
+			{ .name = "invitation", .tip = "What the host's editor shows, such as KWPT-93XH/4TQ7-M2WD-R8NC, or here for the scene that an editor on this computer shares from the same project folder", .required = true },
 			{ .name = "name", .tip = "The name the others see", .fallback = "Guest" }
 		} },
 		{ .name = "share_stop", .title = "Stop sharing", .description = "Leaves the shared scene. When the host does it, everyone keeps the scene as it is and goes on alone.", .menu = "File/Stop sharing", .keywords = "live together collaborate session leave end", .needs = ACTION_NEEDS_DOCUMENT, .journaled = false, .run = orders_stop },
@@ -85,6 +86,9 @@ bool workshop::orders_start ( action_context& at, const action_values& given, ac
 	how.everywhere = reach == "network";
 	how.port = static_cast < int32_t > ( playing_whole ( given.get ( "port" ) ) );
 
+	if ( reach == "computer" && recovering_home ( stock::path_join ( browsing_root ( *at.game ), ORDERS_HOME ) ) )
+		how.note = stock::path_join ( browsing_root ( *at.game ), ORDERS_NOTE );
+
 	if ( !sharing_host ( *at.sharing, *at.doc, how, os::clock_now ( ), out.message ) )
 		return false;
 
@@ -102,11 +106,28 @@ bool workshop::orders_join ( action_context& at, const action_values& given, act
 	if ( !orders_ready ( at, how, out ) )
 		return false;
 
+	stock::text invite ( given.get ( "invitation" ) );
+	stock::list < uint8_t > kept;
+
+	if ( invite == "here" ) {
+
+		if ( os::file_load ( stock::path_join ( browsing_root ( *at.game ), ORDERS_NOTE ), kept ) != os::file_error::NONE ) {
+
+			out.message = stock::text ( "no editor on this computer shares a scene of this project" );
+
+			return false;
+
+		}
+
+		invite = stock::text ( reinterpret_cast < const char* > ( kept.data ( ) ), kept.count ( ) );
+
+	}
+
 	how.name = stock::text ( given.get ( "name" ) );
 	how.open = orders_open;
 	how.given = &at;
 
-	if ( !sharing_join ( *at.sharing, *at.doc, given.get ( "invitation" ), how, os::clock_now ( ), out.message ) )
+	if ( !sharing_join ( *at.sharing, *at.doc, invite.get ( ), how, os::clock_now ( ), out.message ) )
 		return false;
 
 	out.message = stock::text ( "asking to join" );
