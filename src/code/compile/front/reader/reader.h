@@ -8,8 +8,29 @@
 #define READ_FORCE_INLINE 0x08
 #define READ_IMPORT 0x10
 #define READ_NAKED 0x20
+#define READ_PACKED 0x40
+#define READ_ATTRIBUTE_COUNT 7
+#define READ_MOST_ALIGN 8192
 
 namespace code {
+
+	struct attribute_name {
+
+		const char* name = "";
+		uint8_t flag = 0;
+
+	};
+
+	struct attribute_set {
+
+		uint8_t flags = 0;
+		int32_t align = 0;
+		int32_t place = -1;
+		stock::text section;
+
+	};
+
+	extern const attribute_name read_attribute_names [ READ_ATTRIBUTE_COUNT ];
 
 	const piece& read_peek ( const translation& t, int32_t ahead = 0 );
 
@@ -47,7 +68,19 @@ namespace code {
 
 	void read_skip_statement ( translation& t );
 
-	uint8_t read_attributes ( translation& t );
+	attribute_set read_attributes ( translation& t );
+
+	void read_skip_attributes ( translation& t );
+
+	void read_attribute_list ( translation& t, attribute_set& out );
+
+	int32_t read_alignment ( translation& t, bool takes_type );
+
+	void read_join ( attribute_set& into, const attribute_set& from );
+
+	int32_t read_asked_align ( translation& t, int32_t natural, const attribute_set& marks );
+
+	int32_t read_pack ( const translation& t, int32_t token );
 
 	int32_t read_element_end ( const translation& t, int32_t from, bool angle );
 

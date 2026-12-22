@@ -49,7 +49,9 @@ void code::statements_one ( translation& t ) {
 
 	}
 
-	read_attributes ( t );
+	int32_t first = t.at;
+
+	read_skip_attributes ( t );
 
 	int32_t place = t.at;
 	const piece& one = read_peek ( t );
@@ -184,6 +186,7 @@ void code::statements_one ( translation& t ) {
 
 	} else if ( statements_starts_declaration ( t ) ) {
 
+		t.at = first;
 		statements_declaration ( t );
 
 	} else {

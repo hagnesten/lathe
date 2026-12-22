@@ -58,6 +58,7 @@ bool code::translate_run ( translation& t ) {
 	t.current = ENTITIES_GLOBAL_SCOPE;
 	declarations_unit ( t );
 	translate_drain ( t );
+	t.module.directives = t.source.directives.take ( );
 
 	return t.report->errors == before && !t.stopped;
 

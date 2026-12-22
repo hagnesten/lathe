@@ -20,6 +20,8 @@ namespace code {
 
 	};
 
+	void generate_align_slots ( ir_function& into );
+
 	bool generate_function ( ir_module& module, int32_t function_index, int32_t cookie_symbol, generated_function& out, stock::writer& why );
 
 	bool generate_unit ( ir_module& module, generated_unit& out, stock::writer& why );

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "code/compile/front/unit/unit.h"
+#include "code/compile/front/reader/reader.h"
 
 namespace code {
 
@@ -8,7 +9,7 @@ namespace code {
 
 		int32_t type = 0;
 		uint8_t qualifiers = 0;
-		uint8_t attributes = 0;
+		attribute_set marks;
 		bool is_typedef = false;
 		bool is_inline = false;
 		bool is_constexpr = false;

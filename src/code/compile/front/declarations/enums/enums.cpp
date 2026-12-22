@@ -14,7 +14,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 	bool scoped = read_take ( t, KEYWORD_CLASS ) || read_take ( t, KEYWORD_STRUCT );
 
-	read_attributes ( t );
+	read_skip_attributes ( t );
 
 	int32_t name = -1;
 
@@ -115,7 +115,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 		}
 
-		read_attributes ( t );
+		read_skip_attributes ( t );
 
 		if ( read_take_mark ( t, "=" ) ) {
 

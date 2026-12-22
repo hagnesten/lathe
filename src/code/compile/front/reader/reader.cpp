@@ -1,4 +1,8 @@
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/names/names.h"
+#include "code/compile/front/scopes/scopes.h"
 
 const code::piece& code::read_peek ( const translation& t, int32_t ahead ) {
 
@@ -258,9 +262,21 @@ void code::read_skip_statement ( translation& t ) {
 
 }
 
-uint8_t code::read_attributes ( translation& t ) {
+constinit const code::attribute_name code::read_attribute_names [ READ_ATTRIBUTE_COUNT ] = {
 
-	uint8_t flags = 0;
+	{ "dllexport", READ_EXPORT },
+	{ "dllimport", READ_IMPORT },
+	{ "noinline", READ_NO_INLINE },
+	{ "always_inline", READ_FORCE_INLINE },
+	{ "no_builtin", READ_NO_BUILTIN },
+	{ "naked", READ_NAKED },
+	{ "packed", READ_PACKED }
+
+};
+
+code::attribute_set code::read_attributes ( translation& t ) {
+
+	attribute_set out;
 
 	for ( ;; ) {
 
@@ -268,85 +284,154 @@ uint8_t code::read_attributes ( translation& t ) {
 
 			read_skip_balanced ( t );
 
-			continue;
+		} else if ( read_is ( t, KEYWORD_ALIGNAS ) && read_mark ( t, "(", 1 ) ) {
 
-		}
+			out.place = t.at++;
+			out.align = stock::max ( out.align, read_alignment ( t, true ) );
 
-		if ( read_is ( t, KEYWORD_ALIGNAS ) && read_mark ( t, "(", 1 ) ) {
+		} else if ( ( read_is ( t, KEYWORD_DECLSPEC ) || read_is ( t, KEYWORD_ATTRIBUTE ) ) && read_mark ( t, "(", 1 ) ) {
 
-			read_problem ( t, t.at, "alignas is not supported yet" );
 			t.at++;
-			read_skip_balanced ( t );
+			read_attribute_list ( t, out );
 
-			continue;
-
-		}
-
-		if ( read_is ( t, KEYWORD_DECLSPEC ) && read_mark ( t, "(", 1 ) ) {
-
-			int32_t close = read_close_of ( t, t.at + 1 );
-
-			for ( int32_t i = t.at + 2; i < close; i++ ) {
-
-				const piece& one = t.tokens [ i ];
-
-				if ( piece_is ( one, "dllexport" ) )
-					flags |= READ_EXPORT;
-				else if ( piece_is ( one, "noinline" ) )
-					flags |= READ_NO_INLINE;
-				else if ( piece_is ( one, "dllimport" ) )
-					flags |= READ_IMPORT;
-
-			}
-
-			t.at = close + 1;
-
-			continue;
-
-		}
-
-		if ( read_is ( t, KEYWORD_ATTRIBUTE ) && read_mark ( t, "(", 1 ) ) {
-
-			int32_t close = read_close_of ( t, t.at + 1 );
-
-			for ( int32_t i = t.at + 2; i < close; i++ ) {
-
-				const piece& one = t.tokens [ i ];
-
-				if ( piece_is ( one, "no_builtin" ) )
-					flags |= READ_NO_BUILTIN;
-				else if ( piece_is ( one, "noinline" ) )
-					flags |= READ_NO_INLINE;
-				else if ( piece_is ( one, "always_inline" ) )
-					flags |= READ_FORCE_INLINE;
-				else if ( piece_is ( one, "naked" ) )
-					flags |= READ_NAKED;
-
-			}
-
-			t.at = close + 1;
-
-			continue;
-
-		}
-
-		if ( read_is ( t, KEYWORD_FORCEINLINE ) || read_is ( t, KEYWORD_CDECL ) || read_is ( t, KEYWORD_STDCALL ) ) {
+		} else if ( read_is ( t, KEYWORD_FORCEINLINE ) || read_is ( t, KEYWORD_CDECL ) || read_is ( t, KEYWORD_STDCALL ) ) {
 
 			if ( read_is ( t, KEYWORD_FORCEINLINE ) )
-				flags |= READ_FORCE_INLINE;
+				out.flags |= READ_FORCE_INLINE;
 
 			t.at++;
 
-			continue;
+		} else {
+
+			return out;
 
 		}
-
-		return flags;
 
 	}
 
 }
 
+void code::read_skip_attributes ( translation& t ) {
+
+	bool pattern = t.pattern;
+
+	t.pattern = true;
+	read_attributes ( t );
+	t.pattern = pattern;
+
+}
+
+void code::read_attribute_list ( translation& t, attribute_set& out ) {
+
+	int32_t close = read_close_of ( t, t.at );
+
+	t.at++;
+
+	while ( t.at < close ) {
+
+		const piece& one = read_peek ( t );
+		stock::text name ( one.letters, one.size );
+		bool named = one.kind == token_kind::NAME;
+
+		if ( name.size ( ) > 4 && name.starts ( "__" ) && name.ends ( "__" ) )
+			name = name.part ( 2, name.size ( ) - 4 );
+
+		t.at++;
+
+		if ( !named )
+			continue;
+
+		for ( const attribute_name& known : read_attribute_names )
+			if ( name == known.name )
+				out.flags |= known.flag;
+
+		bool given = read_mark ( t, "(" );
+
+		if ( name == "aligned" || name == "align" )
+			out.align = stock::max ( out.align, given ? read_alignment ( t, false ) : 16 );
+
+		else if ( given && ( name == "section" || name == "allocate" ) && read_peek ( t, 1 ).kind == token_kind::STRING )
+			string_value ( read_peek ( t, 1 ).letters, read_peek ( t, 1 ).size, out.section );
+
+		if ( read_mark ( t, "(" ) )
+			read_skip_balanced ( t );
+
+	}
+
+	t.at = close + 1;
+
+}
+
+int32_t code::read_alignment ( translation& t, bool takes_type ) {
+
+	int32_t close = read_close_of ( t, t.at );
+	int32_t place = ++t.at;
+	int64_t found = 0;
+
+	if ( !t.pattern ) {
+
+		int32_t type = takes_type ? declarations_try_type ( t ) : 0;
+		operand value;
+
+		if ( type != 0 )
+			found = scopes_align ( t, type );
+		else if ( expressions_constant ( t, value ) )
+			found = value.number;
+
+		if ( found < 0 || found > READ_MOST_ALIGN || ( found & ( found - 1 ) ) != 0 ) {
+
+			read_problem ( t, place, "an alignment must be a power of two, 8192 at most" );
+			found = 0;
+
+		}
+
+	}
+
+	t.at = close + 1;
+
+	return static_cast < int32_t > ( found );
+
+}
+
+void code::read_join ( attribute_set& into, const attribute_set& from ) {
+
+	into.flags |= from.flags;
+	into.align = stock::max ( into.align, from.align );
+
+	if ( from.place >= 0 )
+		into.place = from.place;
+
+	if ( !from.section.empty ( ) )
+		into.section = from.section;
+
+}
+
+int32_t code::read_asked_align ( translation& t, int32_t natural, const attribute_set& marks ) {
+
+	if ( marks.place >= 0 && marks.align > 0 && marks.align < natural ) {
+
+		stock::writer message;
+
+		message.add ( "alignas ( " ).number ( marks.align ).add ( " ) is less than the " ).number ( natural ).add ( " this needs" );
+		read_problem ( t, marks.place, message );
+
+	}
+
+	return stock::max ( natural, marks.align );
+
+}
+
+int32_t code::read_pack ( const translation& t, int32_t token ) {
+
+	int32_t found = 0;
+
+	for ( const expand_pack& one : t.source.packs )
+		if ( one.at <= token )
+			found = one.value;
+
+	return found;
+
+}
 int32_t code::read_element_end ( const translation& t, int32_t from, bool angle ) {
 
 	int32_t depth = 0;

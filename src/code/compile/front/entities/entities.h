@@ -138,6 +138,7 @@ namespace code {
 		int32_t type = 0;
 		int64_t offset = 0;
 		int32_t record = -1;
+		int32_t required = 1;
 		int32_t init_first = -1;
 		int32_t init_end = -1;
 		int32_t place = 0;
@@ -195,6 +196,9 @@ namespace code {
 		int32_t align = 1;
 		int64_t nv_size = 0;
 		int32_t nv_align = 1;
+		int32_t required = 1;
+		int32_t pack = 0;
+		int32_t marks_first = -1;
 		int32_t template_index = -1;
 		int32_t arguments_first = 0;
 		int32_t arguments_count = 0;
@@ -250,6 +254,7 @@ namespace code {
 		int32_t target = -1;
 		int64_t adjust = 0;
 		int32_t this_table = -1;
+		stock::text section;
 		bool requested = false;
 		bool emitted = false;
 		bool finished = false;
@@ -289,6 +294,7 @@ namespace code {
 		bool is_class = false;
 		uint8_t access = ENTITIES_PUBLIC;
 		int32_t bases_first = -1;
+		int32_t marks_first = -1;
 		int32_t requires_first = -1;
 		int32_t requires_end = -1;
 		int32_t name = -1;

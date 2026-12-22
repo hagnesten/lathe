@@ -217,6 +217,7 @@ namespace code {
 
 		stock::list < ir_symbol > symbols;
 		stock::list < ir_function > functions;
+		stock::text directives;
 		stock::lookup named;
 
 	};

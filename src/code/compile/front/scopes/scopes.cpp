@@ -667,7 +667,15 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
 }
 
-void code::scopes_layout ( translation& t, int32_t record_index ) {
+int32_t code::scopes_placed_align ( record& holder, int32_t natural, int32_t required ) {
+
+	holder.required = stock::max ( holder.required, required );
+
+	return stock::max ( holder.pack > 0 ? stock::min ( holder.pack, natural ) : natural, required );
+
+}
+
+void code::scopes_layout ( translation& t, int32_t record_index, const attribute_set& marks ) {
 
 	int64_t offset = 0;
 	int64_t size = 0;
@@ -686,7 +694,7 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 		for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ ) {
 
 			int32_t base = t.records [ record_index ].bases [ b ];
-			int32_t base_align = t.records [ base ].align;
+			int32_t base_align = scopes_placed_align ( t.records [ record_index ], t.records [ base ].align, t.records [ base ].required );
 
 			if ( t.records [ record_index ].base_virtual [ b ] || ( t.records [ base ].vfptr != ENTITIES_NO_VFPTR ) != ( pass == 0 ) )
 				continue;
@@ -718,14 +726,22 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 		int32_t index = t.records [ record_index ].fields [ i ];
 		int32_t type = t.fields [ index ].type;
 		int64_t field_size = scopes_size ( t, type );
-		int32_t field_align = scopes_align ( t, type );
+		int32_t required = t.fields [ index ].required;
 		int32_t element = types_unqualified ( t.types, type );
 
 		while ( types_kind ( t.types, element ) == type_kind::ARRAY )
 			element = types_unqualified ( t.types, types_at ( t.types, element ).base );
 
-		if ( types_is_record ( t.types, element ) && types_at ( t.types, element ).entity >= 0 )
-			t.records [ record_index ].ends_zero = t.records [ types_at ( t.types, element ).entity ].ends_zero;
+		if ( types_is_record ( t.types, element ) && types_at ( t.types, element ).entity >= 0 ) {
+
+			const record& inner = t.records [ types_at ( t.types, element ).entity ];
+
+			t.records [ record_index ].ends_zero = inner.ends_zero;
+			required = stock::max ( required, inner.required );
+
+		}
+
+		int32_t field_align = scopes_placed_align ( t.records [ record_index ], scopes_align ( t, type ), required );
 
 		if ( field_size < 0 ) {
 
@@ -805,26 +821,27 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 
 	}
 
-	if ( ( own || ( has_vbptr && shared < 0 ) ) && align < 8 )
-		align = 8;
+	if ( own || ( has_vbptr && shared < 0 ) )
+		align = stock::max ( align, scopes_placed_align ( t.records [ record_index ], 8, 1 ) );
+
 
 	size = ( size + align - 1 ) / align * align;
 	t.records [ record_index ].nv_size = size;
 	t.records [ record_index ].nv_align = align;
 	t.records [ record_index ].vbptr = vbptr;
 
-	if ( has_vbptr ) {
-
+	if ( has_vbptr )
 		bases_place ( t, record_index, size, align );
-		size = ( size + align - 1 ) / align * align;
 
-	}
+	align = read_asked_align ( t, align, marks );
+	size = ( size + align - 1 ) / align * align;
+	t.records [ record_index ].required = stock::max ( t.records [ record_index ].required, marks.align );
 
 	if ( size == 0 ) {
 
 		t.records [ record_index ].leads_zero = true;
 		t.records [ record_index ].ends_zero = true;
-		size = 1;
+		size = stock::max ( 1, marks.align );
 
 	}
 

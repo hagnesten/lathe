@@ -176,6 +176,9 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 	bool plain = !cleanup_needed ( t, type ) && initialize_constructors ( t, type ) < 0;
 	bool constant = plain && !read_mark ( t, "(" ) && ( has_initializer || !initialize_needs_code ( t, type ) ) && statics_constant ( t, symbol, type, named.place );
 
+	if ( constant )
+		declarations_mark ( t, symbol, given, named );
+
 	if ( given.is_thread_local ) {
 
 		if ( constant ) {
@@ -204,6 +207,7 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 
 	again.add ( spelled.get ( ), spelled.size ( ) );
 	statics_data ( t, again, scopes_size ( t, type ), scopes_align ( t, type ), owner );
+	declarations_mark ( t, symbol, given, named );
 	statics_guarded ( t, index, symbol, type, has_initializer, named.place );
 
 }
@@ -308,17 +312,32 @@ int32_t code::statics_support_symbol ( translation& t, const char* name, ir_symb
 
 }
 
+int32_t code::statics_replaceable ( translation& t, const char* name, int32_t own ) {
+
+	int32_t symbol = ir_symbol_find ( t.module, name, stock::length ( name ) );
+
+	if ( symbol < 0 )
+		symbol = ir_symbol_add ( t.module, name, stock::length ( name ), ir_symbol_kind::DATA );
+
+	if ( !t.module.symbols [ symbol ].defined )
+		t.module.symbols [ symbol ].fallback = own;
+
+	return symbol;
+
+}
+
 int32_t code::statics_thread_support ( translation& t ) {
 
-	int32_t index = statics_support_symbol ( t, STATICS_TLS_INDEX, ir_symbol_kind::DATA, nullptr, 4, 4 );
+	int32_t index = statics_replaceable ( t, STATICS_TLS_INDEX, statics_support_symbol ( t, STATICS_TLS_OWN_INDEX, ir_symbol_kind::DATA, nullptr, 4, 4 ) );
 	int32_t start = statics_support_symbol ( t, STATICS_TLS_START, ir_symbol_kind::THREAD, ".tls", 1, 1 );
 	int32_t end = statics_support_symbol ( t, STATICS_TLS_END, ir_symbol_kind::THREAD, ".tls$ZZZ", 1, 1 );
 	int32_t callbacks = statics_support_symbol ( t, STATICS_TLS_CALLBACKS, ir_symbol_kind::READ_ONLY, nullptr, 8, 8 );
-	int32_t directory = ir_symbol_find ( t.module, STATICS_TLS_USED, stock::length ( STATICS_TLS_USED ) );
+	int32_t directory = ir_symbol_find ( t.module, STATICS_TLS_OWN_USED, stock::length ( STATICS_TLS_OWN_USED ) );
 
 	if ( directory < 0 ) {
 
-		directory = statics_support_symbol ( t, STATICS_TLS_USED, ir_symbol_kind::READ_ONLY, nullptr, STATICS_TLS_DIRECTORY_SIZE, 8 );
+		directory = statics_support_symbol ( t, STATICS_TLS_OWN_USED, ir_symbol_kind::READ_ONLY, nullptr, STATICS_TLS_DIRECTORY_SIZE, 8 );
+		statics_replaceable ( t, STATICS_TLS_USED, directory );
 		t.module.symbols [ directory ].bytes [ STATICS_TLS_ALIGNMENT_BYTE ] = STATICS_TLS_ALIGN_16;
 
 		const int32_t targets [ 4 ] = { start, end, index, callbacks };

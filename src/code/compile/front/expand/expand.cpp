@@ -80,10 +80,10 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 	for ( const stock::text& folder : settings.folders )
 		into.folders.push ( gather_forward_slashes ( stock::path_normalize ( folder ) ) );
 
-	const char* builtin_names [ 6 ] = { "__FILE__", "__LINE__", "__COUNTER__", "__DATE__", "__TIME__", "_Pragma" };
-	expand_builtin builtin_kinds [ 6 ] = { expand_builtin::FILE_NAME, expand_builtin::LINE, expand_builtin::COUNTER, expand_builtin::DATE, expand_builtin::TIME, expand_builtin::PRAGMA };
+	const char* builtin_names [ 7 ] = { "__FILE__", "__LINE__", "__COUNTER__", "__DATE__", "__TIME__", "_Pragma", "__pragma" };
+	expand_builtin builtin_kinds [ 7 ] = { expand_builtin::FILE_NAME, expand_builtin::LINE, expand_builtin::COUNTER, expand_builtin::DATE, expand_builtin::TIME, expand_builtin::PRAGMA, expand_builtin::PRAGMA_WORDS };
 
-	for ( int32_t i = 0; i < 6; i++ ) {
+	for ( int32_t i = 0; i < 7; i++ ) {
 
 		int32_t made = expand_new_macro ( into, names_intern ( names, builtin_names [ i ] ) );
 
@@ -424,8 +424,7 @@ void code::expand_directive ( expander& into, const piece& hash, stock::list < p
 
 	} else if ( piece_is ( name, "pragma" ) ) {
 
-		if ( line.count ( ) >= 2 && piece_is ( line [ 1 ], "once" ) && !into.levels.empty ( ) )
-			into.files [ into.levels.back ( ).file ].once = true;
+		expand_pragma ( into, name, line.data ( ) + 1, line.count ( ) - 1 );
 
 	} else if ( piece_is ( name, "error" ) || piece_is ( name, "warning" ) ) {
 
@@ -1793,6 +1792,145 @@ void code::expand_paste_all ( expander& into, const piece& name, stock::list < p
 
 }
 
+void code::expand_split ( expander& into, const stock::text& letters, const piece& at, stock::list < piece >& out ) {
+
+	char* kept = static_cast < char* > ( stock::arena_take ( into.made, letters.size ( ) + 1, 1 ) );
+	lexer state;
+	token one;
+
+	stock::bytes_copy ( kept, letters.get ( ), letters.size ( ) );
+	kept [ letters.size ( ) ] = 0;
+	lex_start ( state, kept, letters.size ( ), "", nullptr );
+	state.quiet = true;
+
+	while ( lex ( state, one ) ) {
+
+		piece& made = out.emplace ( );
+
+		made = at;
+		made.letters = kept + one.at;
+		made.size = one.size;
+		made.kind = one.kind;
+		made.mark = one.mark;
+		made.name = one.kind == token_kind::NAME ? names_intern ( *into.names, made.letters, made.size ) : -1;
+		made.flags = one.flags;
+
+	}
+
+}
+
+void code::expand_pragma ( expander& into, const piece& at, const piece* words, int32_t count ) {
+
+	if ( count == 0 )
+		return;
+
+	if ( piece_is ( words [ 0 ], "once" ) && !into.levels.empty ( ) )
+		into.files [ into.levels.back ( ).file ].once = true;
+	else if ( piece_is ( words [ 0 ], "pack" ) )
+		expand_pragma_pack ( into, at, words + 1, count - 1 );
+	else if ( piece_is ( words [ 0 ], "comment" ) )
+		expand_pragma_comment ( into, words + 1, count - 1 );
+
+}
+
+void code::expand_pragma_pack ( expander& into, const piece& at, const piece* words, int32_t count ) {
+
+	expand_pack now;
+	bool push = false;
+	bool pop = false;
+
+	if ( !into.packs.empty ( ) )
+		now = into.packs.back ( );
+
+	int32_t before = now.value;
+
+	if ( count == 2 )
+		now.value = 0;
+
+	for ( int32_t i = 1; i < count - 1; i += 2 ) {
+
+		const piece& one = words [ i ];
+
+		if ( piece_is ( one, "push" ) ) {
+
+			push = true;
+
+		} else if ( piece_is ( one, "pop" ) ) {
+
+			pop = true;
+
+			int32_t name = i + 2 < count - 1 && words [ i + 2 ].kind == token_kind::NAME ? words [ i + 2 ].name : -1;
+			int32_t found = into.pushed.count ( ) - 1;
+
+			while ( name >= 0 && found >= 0 && into.pushed [ found ].name != name )
+				found--;
+
+			if ( found >= 0 ) {
+
+				now.value = into.pushed [ found ].value;
+				into.pushed.resize ( found );
+
+			} else {
+
+				expand_warning ( into, at, stock::writer ( ).add ( "#pragma pack ( pop ) with nothing pushed" ) );
+
+			}
+
+		} else if ( one.kind == token_kind::NUMBER ) {
+
+			int32_t value = one.size == 1 ? one.letters [ 0 ] - '0' : one.size == 2 && one.letters [ 0 ] == '1' && one.letters [ 1 ] == '6' ? 16 : 0;
+
+			if ( value <= 0 || ( value & ( value - 1 ) ) != 0 ) {
+
+				expand_problem ( into, one, "#pragma pack takes 1, 2, 4, 8 or 16" );
+
+				return;
+
+			}
+
+			now.value = value;
+
+		} else if ( push && one.kind == token_kind::NAME ) {
+
+			now.name = one.name;
+
+		} else if ( !pop ) {
+
+			return;
+
+		}
+
+	}
+
+	if ( push ) {
+
+		expand_pack& kept = into.pushed.emplace ( );
+
+		kept.name = now.name;
+		kept.value = before;
+
+	}
+
+	now.at = into.out.count ( );
+	now.name = -1;
+	into.packs.push ( now );
+
+}
+
+void code::expand_pragma_comment ( expander& into, const piece* words, int32_t count ) {
+
+	stock::text said;
+
+	if ( count < 5 || words [ 3 ].kind != token_kind::STRING || !string_value ( words [ 3 ].letters, words [ 3 ].size, said ) )
+		return;
+
+	if ( piece_is ( words [ 1 ], "lib" ) )
+		into.directives.add ( " /DEFAULTLIB:\"" ).add ( said ).letter ( '"' );
+	else if ( piece_is ( words [ 1 ], "linker" ) )
+		into.directives.letter ( ' ' ).add ( said );
+
+}
+
 bool code::expand_paste ( expander& into, const piece& left, const piece& right, piece& out ) {
 
 	int32_t size = left.size + right.size;
@@ -1940,8 +2078,42 @@ bool code::expand_builtin_value ( expander& into, int32_t macro, const piece& na
 
 		stock::text inside;
 
-		if ( string_value ( said.letters, said.size, inside ) && inside == "once" && !into.levels.empty ( ) )
-			into.files [ into.levels.back ( ).file ].once = true;
+		if ( string_value ( said.letters, said.size, inside ) ) {
+
+			stock::list < piece > words;
+
+			expand_split ( into, inside, name, words );
+			expand_pragma ( into, name, words.data ( ), words.count ( ) );
+
+		}
+
+		return true;
+
+	}
+
+	if ( kind == expand_builtin::PRAGMA_WORDS ) {
+
+		stock::list < piece > words;
+		piece one;
+		int32_t depth = 0;
+		bool from_context = false;
+
+		do {
+
+			if ( !expand_raw ( into, one, from_context ) || ( depth == 0 && !piece_mark ( one, "(" ) ) ) {
+
+				expand_problem ( into, name, "__pragma needs ( words )" );
+
+				return true;
+
+			}
+
+			depth += piece_mark ( one, "(" ) ? 1 : piece_mark ( one, ")" ) ? -1 : 0;
+			words.push ( one );
+
+		} while ( depth > 0 );
+
+		expand_pragma ( into, name, words.data ( ) + 1, words.count ( ) - 2 );
 
 		return true;
 

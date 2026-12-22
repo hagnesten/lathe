@@ -706,6 +706,7 @@ SOURCES = \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
+	src/tests/placement_tests/placement_tests.cpp \
 	src/tests/placing_tests/placing_tests.cpp \
 	src/tests/plane_tests/plane_tests.cpp \
 	src/tests/playing_tests/playing_tests.cpp \
@@ -1637,6 +1638,7 @@ HEADERS = \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_tests/picture_tests.h \
+	src/tests/placement_tests/placement_tests.h \
 	src/tests/placing_tests/placing_tests.h \
 	src/tests/plane_tests/plane_tests.h \
 	src/tests/playing_tests/playing_tests.h \

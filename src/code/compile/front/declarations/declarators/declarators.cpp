@@ -24,7 +24,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 	for ( ;; ) {
 
-		read_attributes ( t );
+		read_join ( out.marks, read_attributes ( t ) );
 
 		if ( read_take_mark ( t, "*" ) ) {
 
@@ -78,7 +78,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 		int32_t after = t.at;
 
 		t.at = open + 1;
-		read_attributes ( t );
+		read_skip_attributes ( t );
 
 		bool fine = declarations_declarator ( t, type, out, abstract );
 
@@ -148,7 +148,9 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 		t.current = declarations_inside ( t, out.scope );
 
 	out.type = type;
+	read_join ( out.marks, read_attributes ( t ) );
 	declarations_suffixes ( t, out.type, out, 0 );
+	read_join ( out.marks, read_attributes ( t ) );
 	t.current = saved;
 	read_leave ( t );
 
@@ -245,7 +247,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 			for ( ;; ) {
 
-				read_attributes ( t );
+				read_skip_attributes ( t );
 
 				if ( read_take ( t, KEYWORD_CONST ) ) {
 

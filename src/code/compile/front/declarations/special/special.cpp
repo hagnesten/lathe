@@ -261,7 +261,7 @@ int32_t code::declarations_conversion ( translation& t, int32_t record_index, in
 
 	for ( ;; ) {
 
-		read_attributes ( t );
+		read_skip_attributes ( t );
 
 		if ( read_take ( t, KEYWORD_CONST ) ) {
 

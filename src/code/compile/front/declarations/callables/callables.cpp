@@ -69,16 +69,16 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_extern_c )
 		flags |= FUNCTION_EXTERN_C;
 
-	if ( given.attributes & READ_EXPORT )
+	if ( given.marks.flags & READ_EXPORT )
 		flags |= FUNCTION_EXPORT;
 
-	if ( given.attributes & READ_IMPORT )
+	if ( given.marks.flags & READ_IMPORT )
 		flags |= FUNCTION_IMPORT;
 
-	if ( given.attributes & READ_NAKED )
+	if ( given.marks.flags & READ_NAKED )
 		flags |= FUNCTION_NAKED;
 
-	if ( given.attributes & READ_NO_BUILTIN )
+	if ( given.marks.flags & READ_NO_BUILTIN )
 		flags |= FUNCTION_NO_BUILTIN;
 
 	if ( ( given.is_static && record < 0 ) || ( !given.is_extern_c && scopes_internal ( t, record >= 0 ? t.records [ record ].scope : named.scope >= 0 ? named.scope : t.current ) ) )
@@ -310,6 +310,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.context = context;
 	else
 		made.context = named.scope >= 0 ? ( record >= 0 ? t.records [ record ].members : named.scope ) : made.context;
+
+	if ( !given.marks.section.empty ( ) )
+		made.section = given.marks.section;
 
 	if ( specializing )
 		made.context = record >= 0 ? t.records [ record ].members : scope;

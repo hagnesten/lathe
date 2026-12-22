@@ -961,7 +961,7 @@ void code::layout_write_config ( link_state& s ) {
 
 	}
 
-	if ( tls && link_defined ( s.globals [ *tls ] ) && layout_global_address ( s, *tls, rva, absolute, 0 ) && !absolute ) {
+	if ( tls && layout_global_address ( s, *tls, rva, absolute, 0 ) && !absolute ) {
 
 		s.directories [ LINK_DIRECTORY_TLS * 2 ] = rva;
 		s.directories [ LINK_DIRECTORY_TLS * 2 + 1 ] = LINK_TLS_SIZE;

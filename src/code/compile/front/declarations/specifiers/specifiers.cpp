@@ -26,7 +26,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( !read_step ( t ) )
 			return false;
 
-		out.attributes |= read_attributes ( t );
+		read_join ( out.marks, read_attributes ( t ) );
 
 		const piece& one = read_peek ( t );
 

@@ -674,6 +674,7 @@
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp" />
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
+    <ClCompile Include="src\tests\placement_tests\placement_tests.cpp" />
     <ClCompile Include="src\tests\placing_tests\placing_tests.cpp" />
     <ClCompile Include="src\tests\plane_tests\plane_tests.cpp" />
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp" />
@@ -1591,6 +1592,7 @@
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
+    <ClInclude Include="src\tests\placement_tests\placement_tests.h" />
     <ClInclude Include="src\tests\placing_tests\placing_tests.h" />
     <ClInclude Include="src\tests\plane_tests\plane_tests.h" />
     <ClInclude Include="src\tests\playing_tests\playing_tests.h" />

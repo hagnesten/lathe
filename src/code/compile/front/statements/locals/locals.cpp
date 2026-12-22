@@ -210,6 +210,13 @@ void code::statements_declaration ( translation& t ) {
 
 			}
 
+			attribute_set marks = given.marks;
+
+			read_join ( marks, named.marks );
+
+			if ( marks.align > 0 )
+				lower_align_slot ( t, t.variables [ made ].address, read_asked_align ( t, scopes_align ( t, t.variables [ made ].type ), marks ) );
+
 		}
 
 		if ( read_failed ( t ) ) {

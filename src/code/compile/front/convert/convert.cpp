@@ -781,9 +781,17 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 		if ( made.kind == operand_kind::CONSTANT && made.global >= 0 ) {
 
-			read_problem ( t, place, "the address of a global is not a constant integer" );
+			if ( !lower_live ( t ) ) {
 
-			return operand ( );
+				read_problem ( t, place, "the address of a global is not a constant integer" );
+
+				return operand ( );
+
+			}
+
+			made.value = convert_materialize ( t, from );
+			made.kind = operand_kind::VALUE;
+			made.global = -1;
 
 		}
 

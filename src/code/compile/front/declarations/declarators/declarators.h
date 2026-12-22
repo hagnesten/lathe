@@ -1,6 +1,7 @@
 #pragma once
 
 #include "code/compile/front/unit/unit.h"
+#include "code/compile/front/reader/reader.h"
 
 namespace code {
 
@@ -29,6 +30,7 @@ namespace code {
 		bool has_arguments = false;
 		stock::list < template_argument > arguments;
 		int32_t structured = -1;
+		attribute_set marks;
 
 	};
 

@@ -138,7 +138,7 @@ code::operand code::expressions_lambda ( translation& t ) {
 
 		}
 
-		if ( read_attributes ( t ) != 0 )
+		if ( read_attributes ( t ).flags != 0 )
 			continue;
 
 		break;

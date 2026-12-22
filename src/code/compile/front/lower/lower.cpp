@@ -133,6 +133,15 @@ int32_t code::lower_thread_address ( translation& t, int32_t symbol, int32_t ind
 
 }
 
+void code::lower_align_slot ( translation& t, int32_t slot, int32_t align ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into && slot >= 0 )
+		into->values [ slot ].extra = align;
+
+}
+
 int32_t code::lower_slot ( translation& t, int64_t size, int32_t align ) {
 
 	ir_function* into = lower_function ( t );

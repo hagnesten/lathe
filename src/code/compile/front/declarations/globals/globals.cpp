@@ -71,6 +71,19 @@ bool code::declarations_same_but_length ( const translation& t, int32_t before, 
 
 }
 
+void code::declarations_mark ( translation& t, int32_t symbol, const specifiers& given, const declarator& named ) {
+
+	attribute_set marks = given.marks;
+
+	read_join ( marks, named.marks );
+
+	ir_symbol& data = t.module.symbols [ symbol ];
+
+	data.align = read_asked_align ( t, data.align, marks );
+	data.section = marks.section;
+
+}
+
 void code::declarations_global ( translation& t, const specifiers& given, declarator& named ) {
 
 	int32_t scope = named.scope >= 0 ? named.scope : t.current;
@@ -151,7 +164,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		made.storage = storage_kind::GLOBAL;
 		made.place = named.place;
 		made.extern_c = given.is_extern_c;
-		made.imported = ( given.attributes & READ_IMPORT ) != 0 && !defining;
+		made.imported = ( given.marks.flags & READ_IMPORT ) != 0 && !defining;
 		made.access = given.is_member && scopes_record_of ( t, scope ) >= 0 ? t.records [ scopes_record_of ( t, scope ) ].access : ENTITIES_PUBLIC;
 
 		stock::writer spelled;
@@ -270,8 +283,8 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	}
 
-	if ( scopes_complete ( t, type, named.place ) )
-		initialize_global ( t, symbol, type, named.place );
+	if ( scopes_complete ( t, type, named.place ) && initialize_global ( t, symbol, type, named.place ) )
+		declarations_mark ( t, symbol, given, named );
 
 	t.current = outside;
 

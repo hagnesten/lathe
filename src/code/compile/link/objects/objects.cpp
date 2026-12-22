@@ -122,6 +122,8 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 	}
 
+	directives.add ( module.directives );
+
 	if ( !directives.empty ( ) ) {
 
 		int32_t section = coff_add_section ( out, ".drectve", COFF_LINK_INFO | COFF_LINK_REMOVE, 1 );
@@ -142,8 +144,9 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 			continue;
 
 		bool comdat = one.shared && !one.local;
+		bool zeroed = one.kind == ir_symbol_kind::ZEROED && one.section.empty ( );
 		const char* name = !one.section.empty ( ) ? one.section.get ( ) : function ? ".text$mn" : one.kind == ir_symbol_kind::READ_ONLY ? ".rdata" : one.kind == ir_symbol_kind::ZEROED ? ".bss" : one.kind == ir_symbol_kind::THREAD ? ".tls$" : ".data";
-		uint32_t flags = function ? COFF_CODE | COFF_EXECUTE | COFF_READ : one.kind == ir_symbol_kind::READ_ONLY ? COFF_INITIALIZED | COFF_READ : one.kind == ir_symbol_kind::ZEROED ? COFF_UNINITIALIZED | COFF_READ | COFF_WRITE : COFF_INITIALIZED | COFF_READ | COFF_WRITE;
+		uint32_t flags = function ? COFF_CODE | COFF_EXECUTE | COFF_READ : one.kind == ir_symbol_kind::READ_ONLY ? COFF_INITIALIZED | COFF_READ : zeroed ? COFF_UNINITIALIZED | COFF_READ | COFF_WRITE : COFF_INITIALIZED | COFF_READ | COFF_WRITE;
 		int32_t align = function ? 16 : one.align > 0 ? one.align : 1;
 		int32_t section = coff_add_section ( out, name, flags | ( comdat ? COFF_LINK_COMDAT : 0u ), align );
 		coff_section& made = out.sections [ section - 1 ];
@@ -155,7 +158,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 			made.bytes = code.functions [ code_of [ s ] ].code.bytes;
 			made.size = made.bytes.count ( );
 
-		} else if ( one.kind == ir_symbol_kind::ZEROED ) {
+		} else if ( zeroed ) {
 
 			made.size = one.size > 0 ? one.size : 1;
 
@@ -177,12 +180,20 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 	}
 
+	auto replaceable = [ & ] ( int32_t s ) {
+
+		const ir_symbol& one = module.symbols [ s ];
+
+		return !one.firm && one.fallback >= 0 && mine [ one.fallback ] >= 0;
+
+	};
+
 	auto symbol_of = [ & ] ( int32_t s ) {
 
 		if ( mine [ s ] < 0 ) {
 
 			const ir_symbol& one = module.symbols [ s ];
-			bool weak = !one.firm && one.fallback >= 0 && mine [ one.fallback ] >= 0;
+			bool weak = replaceable ( s );
 
 			mine [ s ] = coff_add_symbol ( out, one.name, COFF_UNDEFINED, 0, weak ? COFF_STORAGE_WEAK_EXTERNAL : COFF_STORAGE_EXTERNAL );
 			out.symbols [ mine [ s ] ].type = one.kind == ir_symbol_kind::FUNCTION ? COFF_TYPE_FUNCTION : 0;
@@ -201,6 +212,9 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 	};
 
 	for ( int32_t s = 0; s < module.symbols.count ( ); s++ ) {
+
+		if ( replaceable ( s ) )
+			symbol_of ( s );
 
 		if ( section_of [ s ] < 0 )
 			continue;

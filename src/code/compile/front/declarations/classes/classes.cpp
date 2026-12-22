@@ -16,9 +16,11 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 	int32_t place = t.at;
 
 	t.at++;
-	read_attributes ( t );
 
+	int32_t marks_first = t.at;
 	int32_t name = -1;
+
+	read_skip_attributes ( t );
 
 	if ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL ) {
 
@@ -36,7 +38,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	}
 
-	read_attributes ( t );
+	read_skip_attributes ( t );
 
 	bool defining = read_mark ( t, "{" ) || read_mark ( t, ":" );
 
@@ -123,6 +125,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		return 0;
 
 	given.defined_type = true;
+	t.records [ index ].marks_first = marks_first;
 	declarations_record_body ( t, index );
 
 	return t.records [ index ].type;
@@ -199,6 +202,17 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 	t.records [ record_index ].access = t.records [ record_index ].is_class ? ENTITIES_PRIVATE : ENTITIES_PUBLIC;
 	t.current = t.records [ record_index ].members;
 
+	attribute_set marks;
+	int32_t open = t.at;
+
+	if ( t.records [ record_index ].marks_first >= 0 ) {
+
+		t.at = t.records [ record_index ].marks_first;
+		marks = read_attributes ( t );
+		t.at = open;
+
+	}
+
 	if ( !read_expect ( t, "{" ) ) {
 
 		t.current = saved;
@@ -219,7 +233,12 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 	}
 
 	read_expect ( t, "}" );
-	scopes_layout ( t, record_index );
+
+	if ( read_is ( t, KEYWORD_ATTRIBUTE ) )
+		read_join ( marks, read_attributes ( t ) );
+
+	t.records [ record_index ].pack = ( marks.flags & READ_PACKED ) ? 1 : read_pack ( t, open );
+	scopes_layout ( t, record_index, marks );
 	t.current = saved;
 
 }
@@ -287,12 +306,18 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 
 	}
 
+	attribute_set marks = given.marks;
+
+	read_join ( marks, named.marks );
+
+	int32_t required = marks.align > 0 ? read_asked_align ( t, scopes_align ( t, named.type ), marks ) : 1;
 	int32_t index = t.fields.count ( );
 	field& made = t.fields.emplace ( );
 
 	made.name = named.name;
 	made.type = named.type;
 	made.record = record_index;
+	made.required = required;
 	made.place = named.place;
 	made.access = t.records [ record_index ].access;
 	made.is_mutable = given.is_mutable;

@@ -38,6 +38,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	t.module.symbols [ symbol ].function = ir;
 	t.module.symbols [ symbol ].defined = true;
 	t.module.symbols [ symbol ].kind = ir_symbol_kind::FUNCTION;
+	t.module.symbols [ symbol ].section = one.section;
 	made.symbol = symbol;
 	made.naked = ( one.flags & FUNCTION_NAKED ) != 0;
 	made.line = t.tokens [ one.body_first >= 0 ? one.body_first : one.place ].line;

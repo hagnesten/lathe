@@ -22,6 +22,8 @@ namespace code {
 
 	int32_t lower_slot ( translation& t, int64_t size, int32_t align );
 
+	void lower_align_slot ( translation& t, int32_t slot, int32_t align );
+
 	int32_t lower_flag ( translation& t );
 
 	bool lower_place_slot ( translation& t, int32_t slot, int32_t address );

@@ -2359,6 +2359,9 @@
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\placement_tests">
+      <UniqueIdentifier>{7691E680-997B-4293-9B9D-873EB7B89843}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\placing_tests">
       <UniqueIdentifier>{911F9AAF-3E5F-3F86-EC18-536F03E5E9DE}</UniqueIdentifier>
     </Filter>
@@ -5051,6 +5054,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\placement_tests\placement_tests.cpp">
+      <Filter>src\tests\placement_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\placing_tests\placing_tests.cpp">
       <Filter>src\tests\placing_tests</Filter>
@@ -7798,6 +7804,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\placement_tests\placement_tests.h">
+      <Filter>src\tests\placement_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\placing_tests\placing_tests.h">
       <Filter>src\tests\placing_tests</Filter>

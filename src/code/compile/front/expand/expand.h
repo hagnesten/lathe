@@ -33,7 +33,8 @@ namespace code {
 		COUNTER,
 		DATE,
 		TIME,
-		PRAGMA
+		PRAGMA,
+		PRAGMA_WORDS
 
 	};
 
@@ -96,6 +97,14 @@ namespace code {
 
 	};
 
+	struct expand_pack {
+
+		int32_t at = 0;
+		int32_t name = -1;
+		int32_t value = 0;
+
+	};
+
 	struct expand_settings {
 
 		stock::list < stock::text > folders;
@@ -117,6 +126,9 @@ namespace code {
 		stock::list < piece > pool;
 		stock::list < piece > held;
 		stock::list < piece > out;
+		stock::list < expand_pack > packs;
+		stock::list < expand_pack > pushed;
+		stock::writer directives;
 		stock::list < stock::text > folders;
 		stock::list < stock::text > included;
 		stock::arena made;
@@ -163,6 +175,14 @@ namespace code {
 	void expand_directive ( expander& into, const piece& hash, stock::list < piece >& line );
 
 	void expand_conditional ( expander& into, const piece& name, stock::list < piece >& line, bool skipping );
+
+	void expand_pragma ( expander& into, const piece& at, const piece* words, int32_t count );
+
+	void expand_pragma_pack ( expander& into, const piece& at, const piece* words, int32_t count );
+
+	void expand_pragma_comment ( expander& into, const piece* words, int32_t count );
+
+	void expand_split ( expander& into, const stock::text& letters, const piece& at, stock::list < piece >& out );
 
 	void expand_define ( expander& into, const stock::list < piece >& line );
 

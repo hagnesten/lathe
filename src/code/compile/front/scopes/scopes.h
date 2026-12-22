@@ -1,6 +1,7 @@
 #pragma once
 
 #include "code/compile/front/unit/unit.h"
+#include "code/compile/front/reader/reader.h"
 
 namespace code {
 
@@ -46,7 +47,9 @@ namespace code {
 
 	bool scopes_complete ( translation& t, int32_t type, int32_t place );
 
-	void scopes_layout ( translation& t, int32_t record_index );
+	int32_t scopes_placed_align ( record& holder, int32_t natural, int32_t required );
+
+	void scopes_layout ( translation& t, int32_t record_index, const attribute_set& marks );
 
 	bool scopes_virtuals ( translation& t, int32_t record_index );
 

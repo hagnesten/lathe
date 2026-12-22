@@ -21,6 +21,40 @@ int32_t code::generate_cookie ( ir_module& module ) {
 
 }
 
+void code::generate_align_slots ( ir_function& into ) {
+
+	int32_t count = into.values.count ( );
+	stock::list < int32_t >& first = into.blocks [ into.entry ].code;
+
+	for ( int32_t slot = 0; slot < count; slot++ ) {
+
+		int64_t align = into.values [ slot ].extra;
+
+		if ( into.values [ slot ].op != ir_op::SLOT || align <= MACHINE_STACK_ALIGN )
+			continue;
+
+		ir_instruction past;
+		ir_instruction aligned;
+
+		past.op = ir_op::ADD;
+		past.type = ir_type::I64;
+		past.a = ir_slot ( into, into.values [ slot ].number + align - MACHINE_STACK_ALIGN, MACHINE_STACK_ALIGN );
+		past.b = ir_constant ( into, ir_type::I64, align - MACHINE_STACK_ALIGN );
+		past.block = into.entry;
+		aligned.op = ir_op::AND;
+		aligned.type = ir_type::I64;
+		aligned.a = into.values.count ( );
+		aligned.b = aligned.a + 1;
+		aligned.block = into.entry;
+		into.values.push ( past );
+		ir_constant ( into, ir_type::I64, -align );
+		into.values [ slot ] = aligned;
+		first.insert ( 0, slot );
+		first.insert ( 0, aligned.a );
+
+	}
+
+}
 bool code::generate_function ( ir_module& module, int32_t function_index, int32_t cookie_symbol, generated_function& out, stock::writer& why ) {
 
 	wide_split ( module, function_index );
@@ -29,6 +63,7 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	machine_function machine;
 
 	ssa_promote ( from );
+	generate_align_slots ( from );
 	optimize_function ( module, from );
 
 	if ( !ssa_check ( from, why ) )

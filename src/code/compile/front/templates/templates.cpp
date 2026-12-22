@@ -1209,6 +1209,7 @@ int32_t code::templates_instantiate ( translation& t, int32_t template_index, co
 	t.symbols [ injected ].type = t.records [ index ].type;
 	t.records [ index ].members = members;
 	t.records [ index ].bindings = bindings;
+	t.records [ index ].marks_first = t.templates [ source ].marks_first;
 
 	if ( !t.templates [ source ].has_body )
 		return t.records [ index ].type;
@@ -2037,7 +2038,10 @@ void code::templates_declaration ( translation& t ) {
 			bool is_class = read_is ( t, KEYWORD_CLASS );
 
 			t.at++;
-			read_attributes ( t );
+
+			int32_t marks_first = t.at;
+
+			read_skip_attributes ( t );
 
 			int32_t name_place = t.at;
 			int32_t name = read_name ( t );
@@ -2085,6 +2089,7 @@ void code::templates_declaration ( translation& t ) {
 
 			}
 
+			t.records [ made ].marks_first = marks_first;
 			declarations_record_body ( t, made );
 			read_expect ( t, ";" );
 
@@ -2132,7 +2137,10 @@ void code::templates_declaration ( translation& t ) {
 		bool is_class = read_is ( t, KEYWORD_CLASS );
 
 		t.at++;
-		read_attributes ( t );
+
+		int32_t marks_first = t.at;
+
+		read_skip_attributes ( t );
 
 		int32_t name_place = t.at;
 		int32_t name = read_name ( t );
@@ -2193,6 +2201,7 @@ void code::templates_declaration ( translation& t ) {
 			}
 
 			t.templates [ index ].bases_first = bases_first;
+			t.templates [ index ].marks_first = marks_first;
 			t.templates [ index ].first = t.at;
 			read_skip_balanced ( t );
 			t.templates [ index ].end = t.at;
@@ -2246,6 +2255,7 @@ void code::templates_declaration ( translation& t ) {
 
 		t.templates [ primary ].first = t.at;
 		t.templates [ primary ].bases_first = bases_first;
+		t.templates [ primary ].marks_first = marks_first;
 		read_skip_balanced ( t );
 		t.templates [ primary ].end = t.at;
 		t.templates [ primary ].has_body = true;
@@ -2262,7 +2272,7 @@ void code::templates_declaration ( translation& t ) {
 		int32_t name_place = t.at;
 		int32_t name = read_name ( t );
 
-		read_attributes ( t );
+		read_skip_attributes ( t );
 
 		if ( name < 0 || !read_expect ( t, "=" ) ) {
 
