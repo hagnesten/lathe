@@ -17,6 +17,7 @@
 #include "graphics/reliefs/reliefs.h"
 #include "graphics/materials/materials.h"
 #include "graphics/liquids/liquids.h"
+#include "graphics/overlaps/overlaps.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
@@ -283,6 +284,9 @@ namespace graphics {
 		behind_scene* behind = nullptr;
 		int32_t behind_binding = 0;
 		stock::list < const mesh_item* > blended;
+		stock::list < const mesh_item* > leveled;
+		stock::list < int32_t > levels;
+		stock::list < overlap_box > overlaps;
 		stock::list < mesh_item > blended_kept;
 		stock::list < float > blended_far;
 		gpu::shader line_vertex;
@@ -447,8 +451,6 @@ namespace graphics {
 	gpu::bind_set meshes_item_set ( mesh_drawer& drawer, const mesh_item& item, bool casters_only );
 
 	bool meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, int64_t lamp_offset, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
-
-	bool meshes_behind_take ( mesh_drawer& drawer, gpu::commands list, int32_t left );
 
 	bool meshes_draw_alike ( const mesh_item& a, const mesh_item& b );
 

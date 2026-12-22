@@ -89,6 +89,78 @@ void tests::glass_bends_what_is_behind ( check& report ) {
 
 }
 
+void tests::glass_shows_through_glass ( check& report ) {
+
+	stock::list < graphics::overlap_box > boxes;
+
+	for ( int32_t i = 0; i < 12; i++ ) {
+
+		graphics::overlap_box made;
+
+		made.glass = true;
+		made.low [ 0 ] = static_cast < float > ( i % 6 );
+		made.high [ 0 ] = made.low [ 0 ] + 0.9f;
+		made.low [ 1 ] = 0.0f;
+		made.high [ 1 ] = 1.0f;
+		boxes.push ( made );
+
+	}
+
+	report.same ( graphics::overlaps_level ( boxes ), 1, "six bottles side by side, each with a liquid inside, are two deep" );
+	boxes [ 11 ].low [ 0 ] = 0.0f;
+	boxes [ 11 ].level = 0;
+	report.same ( graphics::overlaps_level ( boxes ), 2, "and a pane in front of them all makes it three" );
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_write ( one, "white.material", "lathe material 1\ncolor 0 0 0 1\nrough 1\nglow 1 1 1 1\n" ) && materials_write ( one, "red.material", "lathe material 1\ncolor 1 0 0 1\nrough 0\nglass 1\nbend 1\n" ) && materials_write ( one, "clear.material", "lathe material 1\nrough 0\nglass 1\nbend 1\n" );
+
+	for ( int32_t c = 0; c < 3; c++ )
+		one.light.sun_color [ c ] = 0.0f;
+
+	one.light.output = MESH_OUTPUT_LIT;
+	one.items.push ( materials_pane ( "white.material", 8.0f, -1.0f ) );
+
+	for ( int32_t i = 0; i < 12; i++ ) {
+
+		graphics::mesh_item pane = materials_pane ( i % 2 == 0 ? "red.material" : "clear.material", 0.24f, 0.05f * static_cast < float > ( i ) );
+
+		pane.model [ 12 ] = -0.75f + 0.3f * static_cast < float > ( i / 2 );
+		one.items.push ( pane );
+
+	}
+
+	if ( written && materials_draw ( report, on, one, pixels ) ) {
+
+		stock::writer said;
+		bool near = true;
+
+		said.add ( "six clear panes each show the red one behind them, white between:" );
+
+		for ( int32_t i = 0; i < 6; i++ ) {
+
+			float away = 3.0f - 0.05f * static_cast < float > ( i * 2 + 1 );
+			int32_t x = static_cast < int32_t > ( 32.0f + ( -0.75f + 0.3f * static_cast < float > ( i ) ) * 96.0f / away );
+
+			materials_say_a_pixel ( pixels, x, said );
+			near = near && materials_near ( pixels, x, 246, 20, 20, 24 );
+
+		}
+
+		report.expect ( near && materials_near ( pixels, 2, 255, 255, 255, 1 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::glass_matches_on_the_graphics_card ( check& report ) {
 
 	materials_case one;
@@ -132,6 +204,7 @@ void tests::glass_matches_on_the_graphics_card ( check& report ) {
 void tests::glass_tests ( suite& into ) {
 
 	into.add ( "glass_bends_what_is_behind", glass_bends_what_is_behind );
+	into.add ( "glass_shows_through_glass", glass_shows_through_glass );
 	into.add ( "glass_matches_on_the_graphics_card", glass_matches_on_the_graphics_card );
 
 }

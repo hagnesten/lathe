@@ -2057,6 +2057,8 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 	if ( drawer.blended.empty ( ) )
 		return true;
 
+	overlaps_order ( drawer, constants );
+
 	int64_t offset = 0;
 	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( drawer.blended.count ( ) ) * MESH_INSTANCE_BYTES, offset );
 
@@ -2065,7 +2067,7 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 
 	for ( int32_t k = 0; k < drawer.blended.count ( ); k++ ) {
 
-		mesh_instance made = meshes_instance ( *drawer.blended [ k ] );
+		mesh_instance made = meshes_instance ( *drawer.leveled [ k ] );
 
 		stock::bytes_copy ( into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
 
@@ -2074,28 +2076,29 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 	gpu::buffer instances = drawer.instances.buffer;
 	gpu::bind_set lamps = meshes_lamp_set ( drawer, lamp_offset, gpu::texture ( ) );
 	int32_t from = 0;
-	int32_t glasses = 0;
+	int32_t taken = -1;
 	bool fine = true;
-
-	for ( const mesh_item* one : drawer.blended )
-		glasses += materials_glass ( drawer, one->material ) ? 1 : 0;
 
 	while ( fine && from < drawer.blended.count ( ) ) {
 
-		const mesh_item& first = *drawer.blended [ from ];
+		const mesh_item& first = *drawer.leveled [ from ];
 		int32_t blend = materials_blend ( drawer, first );
 		int32_t sides = materials_sides ( drawer, first );
 		int32_t paint = materials_paint ( drawer, first.material );
 		int32_t until = from + 1;
 		bool glass = materials_glass ( drawer, first.material );
 
-		if ( glass && !meshes_behind_take ( drawer, list, glasses-- ) )
-			return false;
+		if ( glass && drawer.behind && drawer.levels [ from ] != taken ) {
 
-		if ( glass && drawer.behind )
+			if ( !behind_take ( list, *drawer.behind ) )
+				return false;
+
+			taken = drawer.levels [ from ];
 			lamps = meshes_lamp_set ( drawer, lamp_offset, drawer.behind->into->picture );
 
-		while ( !glass && until < drawer.blended.count ( ) && first.file.empty ( ) && meshes_draw_alike ( first, *drawer.blended [ until ] ) && materials_sides ( drawer, *drawer.blended [ until ] ) == sides )
+		}
+
+		while ( until < drawer.blended.count ( ) && drawer.levels [ until ] == drawer.levels [ from ] && first.file.empty ( ) && meshes_draw_alike ( first, *drawer.leveled [ until ] ) && materials_sides ( drawer, *drawer.leveled [ until ] ) == sides )
 			until++;
 
 		sampled_pipeline& plain = blend == MESH_BLEND_ADD ? drawer.shine [ sides ] : drawer.glass [ sides ];
@@ -2134,15 +2137,6 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 	}
 
 	return fine;
-
-}
-
-bool graphics::meshes_behind_take ( mesh_drawer& drawer, gpu::commands list, int32_t left ) {
-
-	if ( !drawer.behind || ( drawer.behind->taken > 0 && left >= BEHIND_TAKES_MOST ) )
-		return true;
-
-	return behind_take ( list, *drawer.behind );
 
 }
 

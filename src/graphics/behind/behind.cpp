@@ -194,7 +194,6 @@ bool graphics::behind_take ( gpu::commands list, behind_scene& scene ) {
 
 	scene.pass.colors [ 0 ].load = gpu::load_choice::LOAD;
 	scene.pass.depth.load = gpu::load_choice::LOAD;
-	scene.taken++;
 
 	if ( !gpu::pass_begin ( list, scene.pass ) )
 		return false;

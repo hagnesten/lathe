@@ -80,7 +80,7 @@ With `soft`, a sun or lamp that casts shadows also reaches into the body: what i
 
 `glass 1` with `rough 0` makes a window, a bottle, ice or still water, and a higher `rough` frosts it. The color tints the light that passes, and `metal` stops it. Glass is drawn after the solid surfaces, farthest first, and casts no shadow.
 
-Behind the glass shows the picture drawn so far, so it cannot show what lies outside the view or is hidden by something nearer. The three nearest pieces show the glass behind them too; those farther away show only what was drawn before the first piece.
+Behind the glass shows the picture drawn so far, so it cannot show what lies outside the view or is hidden by something nearer. Pieces of glass seen through each other show, up to four deep; past that, the farthest ones do not show in each other. Pieces side by side do not count toward the four.
 
 ## Liquids
 

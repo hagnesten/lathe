@@ -961,6 +961,9 @@
     <Filter Include="src\graphics\offscreen">
       <UniqueIdentifier>{A5C037E6-AC55-875B-604E-4E336881AD60}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\overlaps">
+      <UniqueIdentifier>{92C434B3-DDDB-214B-4DF6-4C52C5BC301C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\paints">
       <UniqueIdentifier>{92F264C9-AF47-EE85-8AC3-8A89EC6D35AF}</UniqueIdentifier>
     </Filter>
@@ -5610,6 +5613,9 @@
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp">
       <Filter>src\graphics\offscreen</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\overlaps\overlaps.cpp">
+      <Filter>src\graphics\overlaps</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\paints\paints.cpp">
       <Filter>src\graphics\paints</Filter>
     </ClCompile>
@@ -9832,6 +9838,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\offscreen\offscreen.h">
       <Filter>src\graphics\offscreen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\overlaps\overlaps.h">
+      <Filter>src\graphics\overlaps</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\paints\paints.h">
       <Filter>src\graphics\paints</Filter>

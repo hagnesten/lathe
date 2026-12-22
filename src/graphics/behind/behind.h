@@ -50,7 +50,6 @@ namespace graphics {
 		int32_t samples = 1;
 		float gain = 0.0f;
 		gpu::pass_desc pass;
-		int32_t taken = 0;
 
 	};
 
