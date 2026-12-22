@@ -34,6 +34,7 @@ namespace content {
 		uint64_t hash = 0;
 		int64_t size = 0;
 		os::file_error error = os::file_error::NONE;
+		stock::text why;
 
 	};
 

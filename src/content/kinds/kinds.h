@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 
-#define KINDS_COUNT 16
+#define KINDS_COUNT 17
 #define KINDS_ENDINGS 75
 
 namespace content {
@@ -16,7 +16,6 @@ namespace content {
 		SOUND,
 		FONT,
 		MAP,
-		TABLE,
 		GRADE,
 		MACHINE,
 		RAGDOLL,
@@ -25,7 +24,9 @@ namespace content {
 		STANCES,
 		MATERIAL,
 		PROFILE,
-		TAKE
+		TAKE,
+		TABLE,
+		DATA
 
 	};
 
@@ -37,6 +38,8 @@ namespace content {
 	};
 
 	extern const kind_ending kinds_endings [ KINDS_ENDINGS ];
+
+	asset_kind kinds_built ( const stock::text& ending );
 
 	asset_kind kinds_of ( const stock::text& path );
 

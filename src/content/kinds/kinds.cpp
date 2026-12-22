@@ -1,4 +1,5 @@
 #include "content/kinds/kinds.h"
+#include "content/teaching/teaching.h"
 #include "image/decoding/decoding.h"
 #include "models/outfits/wearing/wearing.h"
 #include "stock/strings/paths/paths.h"
@@ -21,6 +22,16 @@ const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
 
 };
 
+content::asset_kind content::kinds_built ( const stock::text& ending ) {
+
+	for ( const kind_ending& one : kinds_endings )
+		if ( stock::equal_folded ( ending.get ( ), one.ending ) )
+			return one.kind;
+
+	return asset_kind::NONE;
+
+}
+
 content::asset_kind content::kinds_of ( const stock::text& path ) {
 
 	stock::text file;
@@ -29,12 +40,9 @@ content::asset_kind content::kinds_of ( const stock::text& path ) {
 	image::decoding_split ( models::outfits_bare ( path ), file, part );
 
 	stock::text ending = stock::path_extension ( file );
+	asset_kind built = kinds_built ( ending );
 
-	for ( const kind_ending& one : kinds_endings )
-		if ( stock::equal_folded ( ending.get ( ), one.ending ) )
-			return one.kind;
-
-	return asset_kind::NONE;
+	return built != asset_kind::NONE ? built : teaching_kind ( ending );
 
 }
 
@@ -45,6 +53,13 @@ stock::text content::kinds_patterns ( ) {
 	for ( const kind_ending& one : kinds_endings )
 		out.add ( "*." ).add ( one.ending ).letter ( ';' );
 
+	stock::list < taught_reader > taught;
+
+	teaching_list ( taught );
+
+	for ( const taught_reader& one : taught )
+		out.add ( "*." ).add ( one.ending ).letter ( ';' );
+
 	out.add ( "*.mtl" );
 
 	return stock::text ( out.get ( ) );
@@ -53,7 +68,7 @@ stock::text content::kinds_patterns ( ) {
 
 const char* content::kinds_name ( asset_kind kind ) {
 
-	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map", "table", "grade", "machine", "ragdoll", "rig", "rove", "stances", "material", "profile", "take" };
+	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map", "grade", "machine", "ragdoll", "rig", "rove", "stances", "material", "profile", "take", "table", "data" };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < KINDS_COUNT ? names [ at ] : "none";

@@ -1127,7 +1127,7 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 	stock::list < os::watch_event > changes;
 	stock::list < stock::text > reload;
 
-	if ( !watch.watching ( ) || watch.poll ( changes ) != os::file_error::NONE || ( changes.empty ( ) && made.defaults_changed.empty ( ) ) )
+	if ( !watch.watching ( ) || watch.poll ( changes ) != os::file_error::NONE || ( changes.empty ( ) && made.defaults_changed.empty ( ) && !workshop::shell_taught_waits ( made ) ) )
 		return;
 
 	for ( const os::watch_event& one : changes ) {
@@ -1141,6 +1141,7 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 
 	workshop::shell_files_changed ( made, root, changes, reload );
 	workshop::shell_defaults_changed ( made, reload );
+	workshop::shell_taught_changed ( made, reload );
 
 	int32_t done = 0;
 	stock::text first;
@@ -1151,6 +1152,7 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 		play::forming_forget ( one.get ( ) );
 		play::taking_forget ( one.get ( ) );
 		content::holding_again ( one );
+		play::perusing_forget ( made.play.keeping.files, one );
 
 		bool heard = play::hearing_reload ( made.play.playing ? made.play.hearing : made.trying.hearing, one );
 		bool rows = editing_tables ( state, made, workshop::querying_relative ( root, one ) );

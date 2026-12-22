@@ -3,7 +3,9 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "code/build/driver/driver.h"
 #include "code/build/tools/tools.h"
+#include "code/loader/load/load.h"
 #include "code/reflect/problems/problems.h"
 #include "content/checking/checking.h"
 #include "content/links/links.h"
@@ -78,6 +80,8 @@ namespace ship {
 	bool ship_fail ( ship_result& result, const char* what, const stock::text& detail );
 
 	bool ship_shown ( const stock::text& path );
+
+	bool ship_importers ( const code::build_result& made, code::loaded_module& held, ship_result& result );
 
 	bool ship_check ( const ship_request& asked, ship_result& result );
 

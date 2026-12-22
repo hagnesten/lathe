@@ -1,5 +1,6 @@
 #include "code/reflect/model/model.h"
 #include "content/grids/grids.h"
+#include "content/links/links.h"
 #include "world/layouts/listing/listing.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/essentials/basics/basics.h"
@@ -27,7 +28,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	int32_t errors = report.errors;
 	const char* struct_words [ 7 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row" };
 	const char* field_words [ 7 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was" };
-	const char* function_words [ 1 ] = { "system" };
+	const char* function_words [ 2 ] = { "system", "importer" };
 	const char* system_words [ 11 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before", "after", "parallel", "ahead", "always" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
@@ -417,8 +418,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				if ( attribute.name == "system" )
 					system = &attribute;
+				else if ( attribute.name == "importer" )
+					model_read_importer ( one, attribute, *source.unit, out, report );
 				else
-					unknown ( one, attribute, function_words, 1 );
+					unknown ( one, attribute, function_words, 2 );
 
 			}
 
@@ -781,6 +784,86 @@ void code::model_read_block ( const declaration& one, const declared_unit& unit,
 	}
 
 	out.blocks.push ( stock::move ( made ) );
+
+}
+
+void code::model_read_importer ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report ) {
+
+	const char* kinds [ ] = { "picture", "model", "sound", "data" };
+	model_importer made;
+	stock::writer full;
+	double version = 0.0;
+
+	auto fail = [ & ] ( const stock::text& first, const char* what ) {
+
+		report.add ( problem_level::ERROR, one.file.get ( ), marked.line, marked.column, stock::writer ( ).add ( first ).add ( what ) );
+
+	};
+
+	full.add ( "::" );
+
+	if ( !one.space.empty ( ) )
+		full.add ( one.space ).add ( "::" );
+
+	made.name = one.name;
+	made.space = one.space;
+	made.function = full.add ( one.name ).take ( );
+
+	for ( const declared_argument& argument : marked.arguments ) {
+
+		bool kind = false;
+
+		for ( const char* known : kinds )
+			kind = kind || argument.name == known;
+
+		if ( argument.name == "version" ) {
+
+			if ( argument.values.count ( ) != 1 || !model_number ( argument.values [ 0 ], version ) || version < 0.0 || version > 4294967295.0 || static_cast < double > ( static_cast < uint32_t > ( version ) ) != version )
+				fail ( made.name, " takes a whole number as its version, as in version ( 2 )" );
+			else
+				made.version = argument.values [ 0 ];
+
+			continue;
+
+		}
+
+		if ( kind && made.kind.empty ( ) ) {
+
+			made.kind = argument.name;
+
+			continue;
+
+		}
+
+		if ( content::links_reserved ( argument.name ) || argument.name.find ( "." ) >= 0 || argument.name.find ( "\"" ) >= 0 || argument.name.find ( "\\" ) >= 0 || argument.name.find ( " " ) >= 0 )
+			fail ( argument.name, " cannot be the ending of an importer; give one the engine does not read itself, without its dot, as in \"hut\"" );
+		else if ( made.endings.find ( argument.name ) < 0 )
+			made.endings.push ( argument.name );
+
+	}
+
+	bool shaped = one.parameters.count ( ) == 2;
+
+	for ( int32_t i = 0; shaped && i < 2; i++ ) {
+
+		const type_ref& given = unit.types [ one.parameters [ i ].type ];
+
+		shaped = given.is_reference && given.is_const == ( i == 0 ) && given.name == ( i == 0 ? "lathe::import_source" : "lathe::import_result" );
+
+	}
+
+	if ( !shaped )
+		fail ( made.name, " is an importer, so it takes const lathe::import_source& from, lathe::import_result& into" );
+
+	if ( made.kind.empty ( ) || made.endings.empty ( ) )
+		fail ( made.name, " needs what it makes and the ending it reads, as in lathe::importer ( model, \"hut\" ); it can make a picture, a model, a sound or data" );
+
+	for ( const model_importer& other : out.importers )
+		for ( const stock::text& ending : made.endings )
+			if ( other.endings.find ( ending ) >= 0 )
+				fail ( made.name, stock::writer ( ).add ( " reads ." ).add ( ending ).add ( ", and so does " ).add ( other.name ).get ( ) );
+
+	out.importers.push ( stock::move ( made ) );
 
 }
 

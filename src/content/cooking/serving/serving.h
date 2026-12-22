@@ -77,6 +77,8 @@ namespace content {
 
 	void serving_keep ( const served_root& found, const cache_key& key, const stock::list < uint8_t >& made, const noted_file& note );
 
-	os::file_error serving_load ( const stock::text& path, stock::list < uint8_t >& out );
+	bool serving_turn ( const stock::text& path, stock::list < uint8_t >& bytes, stock::text& why );
+
+	os::file_error serving_load ( const stock::text& path, stock::list < uint8_t >& out, stock::text* why = nullptr );
 
 }

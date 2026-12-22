@@ -61,6 +61,10 @@ namespace content {
 
 	bool links_scan ( asset_links& links, const stock::text& root );
 
+	link_role links_own ( const stock::text& ending );
+
+	bool links_reserved ( const stock::text& ending );
+
 	link_role links_role ( const stock::text& path );
 
 	bool links_names ( const link_file& one );

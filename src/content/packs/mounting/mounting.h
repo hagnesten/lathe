@@ -36,7 +36,7 @@ namespace content {
 
 	void mounting_entries ( const stock::text& root, stock::list < billet_entry >& out );
 
-	os::file_error mounting_load ( const stock::text& path, stock::list < uint8_t >& out );
+	os::file_error mounting_load ( const stock::text& path, stock::list < uint8_t >& out, stock::text* why = nullptr );
 
 	os::file_error mounting_size ( const stock::text& path, int64_t& out );
 

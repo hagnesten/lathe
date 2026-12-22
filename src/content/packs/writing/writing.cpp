@@ -88,6 +88,14 @@ bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::te
 			const billet_source& source = files [ from + i ];
 			const billet_entry* before = billet_find_below ( below, source.path, part );
 
+			if ( !work.why.empty ( ) ) {
+
+				why = stock::writer ( ).add ( "cannot read " ).add ( source.file ).add ( ": " ).add ( work.why ).take ( );
+
+				return false;
+
+			}
+
 			if ( work.error != os::file_error::NONE )
 				return billet_say ( why, "cannot read ", source.file, work.error );
 
@@ -198,7 +206,7 @@ void content::billet_prepare ( const billet_source& from, const billet* below, c
 
 	stock::list < uint8_t > bytes;
 
-	out.error = serving_load ( from.file, bytes );
+	out.error = serving_load ( from.file, bytes, &out.why );
 	out.hash = stock::hash_bytes ( bytes.data ( ), bytes.count ( ) );
 	out.size = bytes.count ( );
 

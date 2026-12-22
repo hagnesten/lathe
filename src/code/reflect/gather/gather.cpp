@@ -1,6 +1,7 @@
 #include "code/reflect/gather/gather.h"
 #include "code/reflect/declarations/declarations.h"
 #include "os/files/files/files.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
 
@@ -8,6 +9,7 @@ bool code::gather_module ( const char* module_name, const stock::list < stock::t
 
 	stock::list < declared_unit* > units;
 	stock::list < model_source > sources;
+	uint64_t stamp = 0;
 	bool fine = true;
 
 	for ( const stock::text& path : paths ) {
@@ -24,6 +26,8 @@ bool code::gather_module ( const char* module_name, const stock::list < stock::t
 
 		}
 
+		stamp = stock::hash_bytes ( bytes.data ( ), bytes.count ( ), stamp );
+
 		source_file file;
 		declared_unit* unit = stock::create < declared_unit > ( );
 
@@ -35,6 +39,7 @@ bool code::gather_module ( const char* module_name, const stock::list < stock::t
 	}
 
 	fine = fine && model_build ( module_name, sources, out, report );
+	out.stamp = stamp;
 
 	for ( declared_unit* unit : units )
 		stock::destroy ( unit );

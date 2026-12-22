@@ -1,4 +1,5 @@
 #include "code/loader/load/load.h"
+#include "content/teaching/teaching.h"
 #include "os/files/files/files.h"
 #include "os/process/library/library.h"
 #include "os/process/machine/machine.h"
@@ -92,6 +93,8 @@ bool code::load_entry ( const stock::text& built, const stock::text& opened, loa
 }
 
 void code::load_release ( loaded_module& module ) {
+
+	content::teaching_drop ( reinterpret_cast < const void* > ( module.entry ) );
 
 	if ( module.library )
 		os::library_close ( module.library );

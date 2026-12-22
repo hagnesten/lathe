@@ -32,7 +32,7 @@ Every ship made for a project leaves a record of its sizes in the game's folder,
 ## What it does
 
 1. Checks the name (a plain file name), the scene file, the module folder and the action file.
-2. Builds the module with optimization and without debug information. Its objects go to `build/modules/<name>-ship`.
+2. Builds the module with optimization and without debug information. Its objects go to `build/modules/<name>-ship`. The module's [importers](scripting.md#importers) then read their files for the pack, and the project's checks run if one of them stops a ship.
 3. Copies into the bundle folder (`build/ship/<name>` unless `--out` says otherwise): the module as `game.dll`, the scene, the action file and this program as `<name>.exe`, marked as a windowed program so no console opens beside the game (`os::subsystem_set`); run from a terminal it still prints there. On Linux the module is `game.so` and the player is this program as `<name>`, with no suffix and its run permission kept.
 4. Writes the pack, `<name>.billet`, and one for each [part](#parts).
 5. Writes `<name>.game`, the game file below.
@@ -40,7 +40,7 @@ Every ship made for a project leaves a record of its sizes in the game's folder,
 
 ## Packs
 
-A billet is one file that holds many. Loaders ask it by the path the file has in the project, and a file that is not in it is read from the disk. Music is read from it a block at a time (`content::opening_open`), never whole. The code is in `src/content/packs`.
+A billet is one file that holds many. Loaders ask it by the path the file has in the project, and a file that is not in it is read from the disk. Music is read from it a block at a time (`content::ranging_open`), never whole. The code is in `src/content/packs`.
 
 - Files are cut into blocks of 64 to 512 KB where their own bytes say, so an insertion moves no cuts but those around it. The same block is stored once, whatever files hold it.
 - Blocks are packed on all cores with the engine's own codec (`src/stock/codecs/pressing`): repeats of earlier bytes, with the last three distances remembered, then rANS entropy coding. A block that does not shrink is stored as it is.

@@ -253,6 +253,7 @@
     <ClCompile Include="src\code\live\watch\watch.cpp" />
     <ClCompile Include="src\code\loader\host\host.cpp" />
     <ClCompile Include="src\code\loader\load\load.cpp" />
+    <ClCompile Include="src\code\loader\making\making.cpp" />
     <ClCompile Include="src\code\loader\splitting\splitting.cpp" />
     <ClCompile Include="src\code\reflect\constants\constants.cpp" />
     <ClCompile Include="src\code\reflect\declarations\declarations.cpp" />
@@ -300,6 +301,7 @@
     <ClCompile Include="src\content\settings\known\known.cpp" />
     <ClCompile Include="src\content\settings\ruling\ruling.cpp" />
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
+    <ClCompile Include="src\content\teaching\teaching.cpp" />
     <ClCompile Include="src\content\turned\turned.cpp" />
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp" />
     <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp" />
@@ -1483,6 +1485,7 @@
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp" />
     <ClCompile Include="src\tests\tds_tests\tds_tests.cpp" />
+    <ClCompile Include="src\tests\teaching_tests\teaching_tests.cpp" />
     <ClCompile Include="src\tests\telling_tests\telling_tests.cpp" />
     <ClCompile Include="src\tests\template_value_tests\template_value_tests.cpp" />
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp" />
@@ -2016,6 +2019,7 @@
     <ClInclude Include="src\code\live\watch\watch.h" />
     <ClInclude Include="src\code\loader\host\host.h" />
     <ClInclude Include="src\code\loader\load\load.h" />
+    <ClInclude Include="src\code\loader\making\making.h" />
     <ClInclude Include="src\code\loader\splitting\splitting.h" />
     <ClInclude Include="src\code\reflect\constants\constants.h" />
     <ClInclude Include="src\code\reflect\declarations\declarations.h" />
@@ -2063,6 +2067,7 @@
     <ClInclude Include="src\content\settings\known\known.h" />
     <ClInclude Include="src\content\settings\ruling\ruling.h" />
     <ClInclude Include="src\content\sidecars\sidecars.h" />
+    <ClInclude Include="src\content\teaching\teaching.h" />
     <ClInclude Include="src\content\turned\turned.h" />
     <ClInclude Include="src\fonts\builtin\icons\icons.h" />
     <ClInclude Include="src\fonts\builtin\pixel\pixel.h" />
@@ -3288,6 +3293,7 @@
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h" />
     <ClInclude Include="src\tests\tds_tests\tds_tests.h" />
+    <ClInclude Include="src\tests\teaching_tests\teaching_tests.h" />
     <ClInclude Include="src\tests\telling_tests\telling_tests.h" />
     <ClInclude Include="src\tests\template_value_tests\template_value_tests.h" />
     <ClInclude Include="src\tests\templating_tests\templating_tests.h" />

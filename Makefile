@@ -259,6 +259,7 @@ SOURCES = \
 	src/code/live/watch/watch.cpp \
 	src/code/loader/host/host.cpp \
 	src/code/loader/load/load.cpp \
+	src/code/loader/making/making.cpp \
 	src/code/loader/splitting/splitting.cpp \
 	src/code/reflect/constants/constants.cpp \
 	src/code/reflect/declarations/declarations.cpp \
@@ -306,6 +307,7 @@ SOURCES = \
 	src/content/settings/known/known.cpp \
 	src/content/settings/ruling/ruling.cpp \
 	src/content/sidecars/sidecars.cpp \
+	src/content/teaching/teaching.cpp \
 	src/content/turned/turned.cpp \
 	src/fonts/builtin/icons/icons.cpp \
 	src/fonts/builtin/pixel/pixel.cpp \
@@ -1515,6 +1517,7 @@ SOURCES = \
 	src/tests/targeting_tests/targeting_tests.cpp \
 	src/tests/tcp_tests/tcp_tests.cpp \
 	src/tests/tds_tests/tds_tests.cpp \
+	src/tests/teaching_tests/teaching_tests.cpp \
 	src/tests/telling_tests/telling_tests.cpp \
 	src/tests/template_value_tests/template_value_tests.cpp \
 	src/tests/templating_tests/templating_tests.cpp \
@@ -2048,6 +2051,7 @@ HEADERS = \
 	src/code/live/watch/watch.h \
 	src/code/loader/host/host.h \
 	src/code/loader/load/load.h \
+	src/code/loader/making/making.h \
 	src/code/loader/splitting/splitting.h \
 	src/code/reflect/constants/constants.h \
 	src/code/reflect/declarations/declarations.h \
@@ -2095,6 +2099,7 @@ HEADERS = \
 	src/content/settings/known/known.h \
 	src/content/settings/ruling/ruling.h \
 	src/content/sidecars/sidecars.h \
+	src/content/teaching/teaching.h \
 	src/content/turned/turned.h \
 	src/fonts/builtin/icons/icons.h \
 	src/fonts/builtin/pixel/pixel.h \
@@ -3333,6 +3338,7 @@ HEADERS = \
 	src/tests/targeting_tests/targeting_tests.h \
 	src/tests/tcp_tests/tcp_tests.h \
 	src/tests/tds_tests/tds_tests.h \
+	src/tests/teaching_tests/teaching_tests.h \
 	src/tests/telling_tests/telling_tests.h \
 	src/tests/template_value_tests/template_value_tests.h \
 	src/tests/templating_tests/templating_tests.h \

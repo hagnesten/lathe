@@ -98,7 +98,7 @@ content::guest_kind content::census_kind ( const stock::text& name, asset_kind& 
 
 	asset = kinds_of ( name );
 
-	return asset == asset_kind::NONE ? guest_kind::OTHER : guest_kind::ASSET;
+	return asset == asset_kind::NONE || asset == asset_kind::DATA ? guest_kind::OTHER : guest_kind::ASSET;
 
 }
 

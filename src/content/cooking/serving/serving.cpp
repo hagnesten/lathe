@@ -3,6 +3,7 @@
 #include "content/cooking/pictures/pictures.h"
 #include "content/cooking/sounds/sounds.h"
 #include "content/following/following.h"
+#include "content/teaching/teaching.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
@@ -194,7 +195,7 @@ bool content::serving_changes ( const stock::text& path ) {
 
 	stock::list < settled_setting > settled;
 
-	return serving_cooks ( kinds_of ( path ) ) && serving_settled ( path, settled );
+	return kinds_built ( stock::path_extension ( path ) ) == asset_kind::NONE ? teaching_kind ( stock::path_extension ( path ) ) != asset_kind::NONE : serving_cooks ( kinds_of ( path ) ) && serving_settled ( path, settled );
 
 }
 
@@ -251,12 +252,64 @@ void content::serving_keep ( const served_root& found, const cache_key& key, con
 
 }
 
-os::file_error content::serving_load ( const stock::text& path, stock::list < uint8_t >& out ) {
+bool content::serving_turn ( const stock::text& path, stock::list < uint8_t >& bytes, stock::text& why ) {
+
+	taught_reader reader;
+
+	if ( !teaching_find ( path, reader ) )
+		return true;
+
+	served_root found;
+	stock::list < uint8_t > made;
+	noted_file note;
+	int64_t started = os::clock_now ( );
+	cache_key key = cache_key_of ( bytes.data ( ), bytes.count ( ), reader.kind, teaching_words ( reader, path ) );
+
+	serving_found ( stock::path_normalize ( path ), found );
+
+	note.path = path;
+	note.kind = reader.kind;
+	note.from = bytes.count ( );
+
+	if ( !serving_kept ( found, key, made, note ) )
+		note.how = teaching_run ( path, bytes, made, why ) ? noted_how::MADE : noted_how::FAILED;
+
+	note.to = made.count ( );
+	note.took = os::clock_now ( ) - started;
+
+	if ( note.how == noted_how::FAILED )
+		note.words = why;
+
+	noting_add ( note );
+
+	if ( note.how == noted_how::FAILED )
+		return false;
+
+	serving_keep ( found, key, made, note );
+	bytes = stock::move ( made );
+
+	return true;
+
+}
+
+os::file_error content::serving_load ( const stock::text& path, stock::list < uint8_t >& out, stock::text* why ) {
 
 	os::file_error loaded = os::file_load ( path, out );
 	asset_kind kind = kinds_of ( path );
 	stock::list < settled_setting > settled;
 	served_root found;
+	stock::text said;
+
+	if ( loaded == os::file_error::NONE && !serving_turn ( path, out, said ) ) {
+
+		out.clear ( );
+
+		if ( why )
+			*why = said;
+
+		return os::file_error::FAILED;
+
+	}
 
 	if ( loaded != os::file_error::NONE || !serving_cooks ( kind ) || ( kind == asset_kind::PICTURE && !pictures_fit ( out.data ( ), out.count ( ) ) ) )
 		return loaded;

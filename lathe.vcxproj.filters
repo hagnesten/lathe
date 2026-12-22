@@ -763,6 +763,9 @@
     <Filter Include="src\code\loader\load">
       <UniqueIdentifier>{57FF0D15-4DB4-6DC6-D263-0455BD5247B7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\loader\making">
+      <UniqueIdentifier>{A5620AD0-0C1D-E9EC-39F1-2CC32286F169}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\loader\splitting">
       <UniqueIdentifier>{255DD993-3B27-9981-495E-37B903C7BCF7}</UniqueIdentifier>
     </Filter>
@@ -924,6 +927,9 @@
     </Filter>
     <Filter Include="src\content\sidecars">
       <UniqueIdentifier>{83BFA34A-B90D-5AF1-6680-FC131EA3F0A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\teaching">
+      <UniqueIdentifier>{283365BE-44C9-96A1-632E-DB660AEA2115}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\turned">
       <UniqueIdentifier>{26805F84-1489-A021-9E63-FD47CD6A8FBF}</UniqueIdentifier>
@@ -4942,6 +4948,9 @@
     <Filter Include="src\tests\tds_tests">
       <UniqueIdentifier>{551BFF92-187B-79A1-AA9C-D1E1CF9E1486}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\teaching_tests">
+      <UniqueIdentifier>{C78D687A-2584-9B0F-CA5A-7AA407E307E2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\telling_tests">
       <UniqueIdentifier>{D56AE94B-FFB1-3232-803B-DEAFD85494C2}</UniqueIdentifier>
     </Filter>
@@ -6606,6 +6615,9 @@
     <ClCompile Include="src\code\loader\load\load.cpp">
       <Filter>src\code\loader\load</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\loader\making\making.cpp">
+      <Filter>src\code\loader\making</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\loader\splitting\splitting.cpp">
       <Filter>src\code\loader\splitting</Filter>
     </ClCompile>
@@ -6746,6 +6758,9 @@
     </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
       <Filter>src\content\sidecars</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\teaching\teaching.cpp">
+      <Filter>src\content\teaching</Filter>
     </ClCompile>
     <ClCompile Include="src\content\turned\turned.cpp">
       <Filter>src\content\turned</Filter>
@@ -10296,6 +10311,9 @@
     <ClCompile Include="src\tests\tds_tests\tds_tests.cpp">
       <Filter>src\tests\tds_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\teaching_tests\teaching_tests.cpp">
+      <Filter>src\tests\teaching_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\telling_tests\telling_tests.cpp">
       <Filter>src\tests\telling_tests</Filter>
     </ClCompile>
@@ -11891,6 +11909,9 @@
     <ClInclude Include="src\code\loader\load\load.h">
       <Filter>src\code\loader\load</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\loader\making\making.h">
+      <Filter>src\code\loader\making</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\loader\splitting\splitting.h">
       <Filter>src\code\loader\splitting</Filter>
     </ClInclude>
@@ -12031,6 +12052,9 @@
     </ClInclude>
     <ClInclude Include="src\content\sidecars\sidecars.h">
       <Filter>src\content\sidecars</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\teaching\teaching.h">
+      <Filter>src\content\teaching</Filter>
     </ClInclude>
     <ClInclude Include="src\content\turned\turned.h">
       <Filter>src\content\turned</Filter>
@@ -15706,6 +15730,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tds_tests\tds_tests.h">
       <Filter>src\tests\tds_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\teaching_tests\teaching_tests.h">
+      <Filter>src\tests\teaching_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\telling_tests\telling_tests.h">
       <Filter>src\tests\telling_tests</Filter>

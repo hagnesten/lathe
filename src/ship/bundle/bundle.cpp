@@ -56,9 +56,6 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !os::file_exists ( asked.program ) )
 		return ship_fail ( result, "there is no player program ", asked.program );
 
-	if ( !ship_check ( asked, result ) )
-		return false;
-
 	code::build_request wanted;
 	code::build_result made;
 
@@ -81,6 +78,11 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	}
 
 	ship_step ( result, "Build the code" );
+
+	code::loaded_module importers;
+
+	if ( !ship_importers ( made, importers, result ) || !ship_check ( asked, result ) )
+		return false;
 
 	if ( !os::folder_ready ( asked.out ) )
 		return ship_fail ( result, "cannot make the folder ", asked.out );
@@ -207,6 +209,27 @@ void ship::ship_step ( ship_result& result, const char* name ) {
 
 	result.steps.push ( history_step { stock::text ( name ), static_cast < double > ( now - result.step_began ) / 1.0e9 } );
 	result.step_began = now;
+
+}
+
+bool ship::ship_importers ( const code::build_result& made, code::loaded_module& held, ship_result& result ) {
+
+	world::world in;
+	world::schedule plan;
+	code::module_host host;
+	stock::text why;
+
+	if ( made.reflected.importers.empty ( ) )
+		return true;
+
+	world::world_start ( in );
+	code::module_host_start ( host, in, plan );
+
+	bool fine = code::load_module ( made.library, 1, held, why ) && code::module_register ( host, held.entry, why );
+
+	code::module_host_stop ( host );
+
+	return fine || ship_fail ( result, "the game's importers cannot be used: ", why );
 
 }
 

@@ -62,6 +62,9 @@ stock::text content::noting_line ( const noted_file& one, const stock::text& sho
 	if ( one.how != noted_how::FAILED && one.to > 0 )
 		out.add ( " to " ).bytes ( one.to );
 
+	if ( !one.words.empty ( ) )
+		out.add ( ", " ).add ( one.words );
+
 	return out.take ( );
 
 }

@@ -4,6 +4,7 @@
 #include "models/dxf/drawing/drawing.h"
 #include "models/fbx/reading/reading.h"
 #include "models/fitting/fitting.h"
+#include "models/gathering/gathering.h"
 #include "models/gltf/gltf.h"
 #include "models/obj/obj.h"
 #include "models/ply/reading/reading.h"
@@ -14,6 +15,7 @@
 #include "models/usd/reading/reading.h"
 #include "content/cooking/serving/serving.h"
 #include "content/packs/mounting/mounting.h"
+#include "content/teaching/teaching.h"
 #include "models/outfits/joining/joining.h"
 #include "models/outfits/wearing/wearing.h"
 #include "tools/profiler/marks/marks.h"
@@ -26,7 +28,7 @@ bool models::loading_known ( const stock::text& path ) {
 
 	stock::text ending = stock::path_extension ( path );
 
-	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || stock::equal_folded ( ending.get ( ), "abc" ) || usd_is ( ending ) || outfits_is ( path );
+	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || stock::equal_folded ( ending.get ( ), "abc" ) || usd_is ( ending ) || outfits_is ( path ) || ( content::kinds_built ( ending ) == content::asset_kind::NONE && content::teaching_kind ( ending ) == content::asset_kind::MODEL );
 
 }
 
@@ -65,12 +67,44 @@ bool models::model_load ( const stock::text& path, model& out, stock::text& why 
 
 }
 
+bool models::loading_taught ( const stock::text& path, model& out, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	stock::text folder = stock::path_parent ( path );
+	model held;
+
+	out = model ( );
+
+	if ( content::mounting_load ( path, bytes, &why ) != os::file_error::NONE ) {
+
+		if ( why.empty ( ) )
+			why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+
+		return false;
+
+	}
+
+	if ( !stored_read ( bytes.data ( ), bytes.count ( ), out, why ) )
+		return false;
+
+	for ( model_part& part : out.parts )
+		part.image = part.image < 0 ? -1 : gather_image ( folder, out.images [ part.image ].name, held );
+
+	out.images = stock::move ( held.images );
+
+	return true;
+
+}
+
 bool models::loading_parse ( const stock::text& path, model& out, stock::text& why ) {
 
 	stock::text ending = stock::path_extension ( path );
 
 	if ( outfits_is ( path ) )
 		return outfits_load ( path, out, why );
+
+	if ( content::kinds_built ( ending ) == content::asset_kind::NONE && content::teaching_kind ( ending ) == content::asset_kind::MODEL )
+		return loading_taught ( path, out, why );
 
 	if ( stock::equal_folded ( ending.get ( ), "obj" ) )
 		return obj_load ( path, out, why );

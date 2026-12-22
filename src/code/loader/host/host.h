@@ -160,6 +160,8 @@ namespace code {
 		world::schedule* plan = nullptr;
 		stock::list < module_system* > systems;
 		stock::list < module_block > blocks;
+		stock::list < stock::text > importers;
+		const void* owner = nullptr;
 		lathe::engine calls;
 		module_output output;
 		stock::text problem;
@@ -199,6 +201,8 @@ namespace code {
 	int32_t module_system_add ( lathe::registry* into, const lathe::system_info* info );
 
 	int32_t module_block_add ( lathe::registry* into, const lathe::block_info* info );
+
+	int32_t module_importer_add ( lathe::registry* into, const lathe::importer_info* info );
 
 	void module_system_run ( world::system_context& context );
 

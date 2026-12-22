@@ -1,4 +1,7 @@
 #include "code/loader/host/host.h"
+#include "code/loader/making/making.h"
+#include "content/links/links.h"
+#include "content/teaching/teaching.h"
 #include "world/assets/assets.h"
 #include "world/rosters/rosters.h"
 #include "world/commands/commands.h"
@@ -79,6 +82,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.rows_look = module_rows_look;
 	host.calls.rows_find = module_rows_find;
 	host.calls.rows_key = module_rows_key;
+	host.calls.importer_add = module_importer_add;
 
 }
 
@@ -89,6 +93,7 @@ void code::module_host_stop ( module_host& host ) {
 
 	host.systems.clear ( );
 	host.blocks.clear ( );
+	host.importers.clear ( );
 	host.in = nullptr;
 	host.plan = nullptr;
 
@@ -109,6 +114,7 @@ bool code::module_register ( module_host& host, module_entry entry, stock::text&
 	into.calls = &host.calls;
 	into.self = &host;
 	host.problem = stock::text ( );
+	host.owner = reinterpret_cast < const void* > ( entry );
 
 	int32_t result = entry ( &into );
 
@@ -379,6 +385,40 @@ int32_t code::module_block_add ( lathe::registry* into, const lathe::block_info*
 	host->blocks.push ( stock::move ( made ) );
 
 	return host->blocks.count ( ) - 1;
+
+}
+
+int32_t code::module_importer_add ( lathe::registry* into, const lathe::importer_info* info ) {
+
+	const content::asset_kind kinds [ ] = { content::asset_kind::PICTURE, content::asset_kind::MODEL, content::asset_kind::SOUND, content::asset_kind::DATA };
+	const content::taught_make makes [ ] = { making_run_as < lathe::import_kind::PICTURE >, making_run_as < lathe::import_kind::MODEL >, making_run_as < lathe::import_kind::SOUND >, making_run_as < lathe::import_kind::DATA > };
+	module_host* host = module_host_of ( into );
+	int32_t kind = info ? static_cast < int32_t > ( info->kind ) : -1;
+
+	if ( !host || !info || !info->ending || !info->run || kind < 0 || kind > static_cast < int32_t > ( lathe::import_kind::DATA ) )
+		return -1;
+
+	content::taught_reader made;
+
+	made.ending = stock::text ( info->ending );
+	made.kind = kinds [ kind ];
+	made.make = makes [ kind ];
+	made.stamp = info->stamp;
+	made.run = reinterpret_cast < void* > ( info->run );
+	made.owner = host->owner;
+
+	if ( content::links_reserved ( made.ending ) || host->importers.find ( made.ending ) >= 0 ) {
+
+		host->problem = stock::writer ( ).add ( content::links_reserved ( made.ending ) ? "the engine reads this kind of file itself: ." : "there are two importers for ." ).add ( made.ending ).take ( );
+
+		return -1;
+
+	}
+
+	host->importers.push ( made.ending );
+	content::teaching_add ( made );
+
+	return host->importers.count ( ) - 1;
 
 }
 

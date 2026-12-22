@@ -1,4 +1,5 @@
 #include "content/links/links.h"
+#include "content/teaching/teaching.h"
 #include "content/database/database.h"
 #include "content/settings/defaults/defaults.h"
 #include "content/settings/ruling/ruling.h"
@@ -67,7 +68,7 @@ bool content::links_scan ( asset_links& links, const stock::text& root ) {
 
 			int32_t before = links_find ( links, one.path );
 
-			if ( before >= 0 && links.files [ before ].size == one.size && links.files [ before ].modified == one.modified ) {
+			if ( before >= 0 && links.files [ before ].size == one.size && links.files [ before ].modified == one.modified && links.files [ before ].kind == one.kind && links.files [ before ].role == one.role ) {
 
 				one.binary = links.files [ before ].binary;
 				one.mentions = stock::move ( links.files [ before ].mentions );
@@ -102,18 +103,11 @@ bool content::links_scan ( asset_links& links, const stock::text& root ) {
 
 }
 
-content::link_role content::links_role ( const stock::text& path ) {
+content::link_role content::links_own ( const stock::text& ending ) {
 
 	const char* parts [ ] = { "mtl", "bin", "body", "motions", "flesh", "shade", "wires" };
 	const char* data [ ] = { "scene", "project", "game", "pattern", "mixer", "turned", "score", "strings", "actions", "steps", "lines", "json", "xml" };
 	const char* code [ ] = { "cpp", "h", "hpp", "c" };
-	stock::text ending = stock::path_extension ( path );
-
-	if ( sidecars_is ( path ) || ruling_is ( path ) )
-		return link_role::NONE;
-
-	if ( kinds_of ( path ) != asset_kind::NONE )
-		return link_role::ASSET;
 
 	for ( const char* one : parts )
 		if ( stock::equal_folded ( ending.get ( ), one ) )
@@ -131,10 +125,31 @@ content::link_role content::links_role ( const stock::text& path ) {
 
 }
 
+bool content::links_reserved ( const stock::text& ending ) {
+
+	const char* more [ ] = { "asset", "parcel", "bank", "style" };
+
+	for ( const char* one : more )
+		if ( stock::equal_folded ( ending.get ( ), one ) )
+			return true;
+
+	return kinds_built ( ending ) != asset_kind::NONE || links_own ( ending ) != link_role::OTHER;
+
+}
+
+content::link_role content::links_role ( const stock::text& path ) {
+
+	if ( sidecars_is ( path ) || ruling_is ( path ) )
+		return link_role::NONE;
+
+	return kinds_of ( path ) != asset_kind::NONE ? link_role::ASSET : links_own ( stock::path_extension ( path ) );
+
+}
+
 bool content::links_names ( const link_file& one ) {
 
 	if ( one.role == link_role::ASSET )
-		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::TABLE || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
+		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::TABLE || one.kind == asset_kind::DATA || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
 
 	return one.role != link_role::NONE && one.role != link_role::OTHER && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" );
 
@@ -144,9 +159,8 @@ bool content::links_ending ( const stock::text& ending ) {
 
 	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "score", "strings", "shade", "wires", "json", "xml" };
 
-	for ( const kind_ending& one : kinds_endings )
-		if ( stock::equal_folded ( ending.get ( ), one.ending ) )
-			return true;
+	if ( kinds_built ( ending ) != asset_kind::NONE || teaching_kind ( ending ) != asset_kind::NONE )
+		return true;
 
 	for ( const char* one : more )
 		if ( stock::equal_folded ( ending.get ( ), one ) )

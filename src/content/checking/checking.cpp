@@ -1,5 +1,7 @@
 #include "content/checking/checking.h"
+#include "content/cooking/serving/serving.h"
 #include "content/grids/grids.h"
+#include "content/teaching/teaching.h"
 #include "fonts/file/face/face.h"
 #include "image/decoding/decoding.h"
 #include "jobs/loops/loops.h"
@@ -274,6 +276,14 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 
 }
 
+uint64_t content::checking_stamp ( const link_file& one ) {
+
+	taught_reader reader;
+
+	return teaching_find ( one.path, reader ) ? reader.stamp : 0;
+
+}
+
 void content::checking_read ( const link_file& one, check_file& out ) {
 
 	stock::list < uint8_t > bytes;
@@ -281,6 +291,7 @@ void content::checking_read ( const link_file& one, check_file& out ) {
 	out = check_file ( );
 	out.size = one.size;
 	out.modified = one.modified;
+	out.stamp = checking_stamp ( one );
 
 	if ( os::file_load ( one.path, bytes ) != os::file_error::NONE ) {
 
@@ -291,6 +302,9 @@ void content::checking_read ( const link_file& one, check_file& out ) {
 	}
 
 	out.hash = stock::hash_bytes ( bytes.data ( ), bytes.count ( ) );
+
+	if ( !serving_turn ( one.path, bytes, out.why ) )
+		return;
 	out.fine = checking_opens ( one.path, one.kind, bytes, out.why );
 
 }
@@ -311,7 +325,7 @@ void content::checking_files ( const asset_links& links, const check_levels& lev
 		const link_file& one = links.files [ i ];
 		const check_file* known = memory.files.find ( one.path );
 
-		if ( one.kind != asset_kind::NONE && ( !known || known->size != one.size || known->modified != one.modified || !known->fine ) )
+		if ( one.kind != asset_kind::NONE && ( !known || known->size != one.size || known->modified != one.modified || known->stamp != checking_stamp ( one ) || !known->fine ) )
 			unread.push ( i );
 
 	}

@@ -2054,6 +2054,81 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 
 }
 
+bool workshop::shell_taught_waits ( const shell& made ) {
+
+	return made.taught_at != content::teaching_now.changes.load ( ) || !made.taught_changed.empty ( );
+
+}
+
+void workshop::shell_taught_changed ( shell& made, stock::list < stock::text >& reload ) {
+
+	int32_t now = content::teaching_now.changes.load ( );
+
+	if ( made.taught_at != now ) {
+
+		stock::list < content::taught_reader > fresh;
+
+		content::teaching_list ( fresh );
+
+		for ( const content::taught_reader& one : fresh ) {
+
+			bool same = false;
+
+			for ( const content::taught_reader& before : made.taught )
+				same = same || ( before.ending == one.ending && before.stamp == one.stamp && before.kind == one.kind );
+
+			if ( !same )
+				made.taught_changed.push ( one.ending );
+
+		}
+
+		for ( const content::taught_reader& before : made.taught ) {
+
+			bool there = false;
+
+			for ( const content::taught_reader& one : fresh )
+				there = there || before.ending == one.ending;
+
+			if ( !there )
+				made.taught_changed.push ( before.ending );
+
+		}
+
+		made.taught = stock::move ( fresh );
+		made.taught_at = now;
+		made.content.read_at = SHELL_NEVER;
+		made.content.tree_at = SHELL_NEVER;
+		shell_assets ( made );
+
+		return;
+
+	}
+
+	if ( made.intake.busy || !made.intake.waiting.empty ( ) )
+		return;
+
+	for ( const content::asset_record& record : made.intake.base.records ) {
+
+		stock::text ending = stock::path_extension ( record.path );
+
+		for ( const stock::text& one : made.taught_changed ) {
+
+			if ( !stock::equal_folded ( one.get ( ), ending.get ( ) ) )
+				continue;
+
+			reload.push ( record.path );
+			animation::shelf_refresh ( record.path.get ( ) );
+
+			break;
+
+		}
+
+	}
+
+	made.taught_changed.clear ( );
+
+}
+
 void workshop::shell_defaults_changed ( shell& made, stock::list < stock::text >& reload ) {
 
 	if ( made.intake.busy )
@@ -2218,7 +2293,7 @@ void workshop::shell_brought ( shell& made ) {
 	if ( labeled > 0 ) {
 
 		made.log.push ( stock::writer ( ).add ( "content: the labels of " ).number ( labeled ).add ( labeled == 1 ? " moved file go with it" : " moved files go with them" ).take ( ) );
-		made.content.labels_at = -1000000;
+		made.content.labels_at = SHELL_NEVER;
 
 	}
 

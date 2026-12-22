@@ -66,6 +66,7 @@ namespace content {
 		int64_t size = -1;
 		int64_t modified = 0;
 		uint64_t hash = 0;
+		uint64_t stamp = 0;
 		bool fine = false;
 		stock::text why;
 
@@ -125,6 +126,8 @@ namespace content {
 	bool checking_plays ( const stock::text& path, const stock::list < uint8_t >& bytes, stock::text& why );
 
 	bool checking_opens ( const stock::text& path, asset_kind kind, const stock::list < uint8_t >& bytes, stock::text& why );
+
+	uint64_t checking_stamp ( const link_file& one );
 
 	void checking_read ( const link_file& one, check_file& out );
 

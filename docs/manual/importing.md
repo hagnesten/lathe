@@ -116,6 +116,10 @@ With [Kiln](https://github.com/hagnesten/kiln) picked for models, Edit opens the
 | `program_set kind=models path=C:/tools/Kiln.exe` | Picks the program for models, pictures or sounds; without a path, the system's own |
 | `content_edit file=art/lamp.glb` | Opens the file in it |
 
+## Kinds of files of your own
+
+A file in a form of the game's own is brought in by a function in the game's code, and is then a picture, model, sound or data file like the ones below ([scripting.md](scripting.md#importers)).
+
 ## Checks
 
 Pick **Checks** in the Output view and press the check mark beside it to look through every file of the game. It runs beside your work and lists what is wrong; a double click shows the file in the Content view. A second look opens only what changed.

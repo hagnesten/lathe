@@ -160,19 +160,19 @@ void content::mounting_entries ( const stock::text& root, stock::list < billet_e
 
 }
 
-os::file_error content::mounting_load ( const stock::text& path, stock::list < uint8_t >& out ) {
+os::file_error content::mounting_load ( const stock::text& path, stock::list < uint8_t >& out, stock::text* why ) {
 
 	stock::text loose;
 
 	if ( following_place ( path, loose ) )
-		return serving_load ( loose, out );
+		return serving_load ( loose, out, why );
 
 	os::read_hold hold ( mounting_now.lock );
 	const billet* from = nullptr;
 	const billet_entry* found = mounting_find ( path, from );
 
 	if ( !found )
-		return serving_load ( path, out );
+		return serving_load ( path, out, why );
 
 	return billet_load ( *from, *found, out ) ? os::file_error::NONE : os::file_error::FAILED;
 

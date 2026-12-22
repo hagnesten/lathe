@@ -206,6 +206,52 @@ Rows are read when the project opens and cannot be changed by the game. Saving t
 
 The Table view shows and changes a table ([editor.md](editor.md#data-tables)).
 
+## Importers
+
+A file no reader of the engine knows can come in through one the game's code has. A function with the `importer` attribute says what it makes and which ending it reads:
+
+```cpp
+[[lathe::importer ( model, "hut" )]]
+void read_hut ( const lathe::import_source& from, lathe::import_result& into ) {
+
+	lathe::import_words words = from.words ( );
+
+	while ( words.next ( ) ) {
+
+		lathe::vector3 points [ 3 ];
+		lathe::import_mesh side;
+
+		if ( !words.is ( "tri" ) || !words.number ( points [ 0 ] ) || !words.number ( points [ 1 ] ) || !words.number ( points [ 2 ] ) )
+			return into.fail ( "a line is tri and nine numbers", words.line );
+
+		side.name = "Side";
+		side.points = points;
+		side.count = 3;
+		side.picture = "brick.png";
+		into.mesh ( side );
+
+	}
+
+}
+```
+
+From then on a `.hut` file is a model like any other. Import takes it, the Content view shows it, it is placed in a scene, has a model's [import settings](importing.md#import-settings) and an id that stays when it moves, is loaded ahead, cached, [checked](importing.md#checks) and shipped. Saving the file updates the editor and the running game, and so does saving the importer's own code: every file it reads is imported again.
+
+| Makes | Through | Then the file is |
+| --- | --- | --- |
+| `picture` | `into.picture ( width, height, pixels )`, once: four bytes a pixel in sRGB, or a `lathe::vector4` a pixel in linear light, from the top left | A picture |
+| `model` | `into.mesh ( ... )`, once for each mesh: points in meters with Y up, three corners a triangle, counterclockwise from the front. Without `corners` each three points are a triangle. Without `normals` faces are flat, or rounded with `smooth`. `picture` is a file beside the model | A model |
+| `sound` | `into.sound ( channels, rate, samples, frames )`, once: the channels of a frame side by side, from -1 to 1 | A sound |
+| `data` | `into.data ( bytes, size )`, as often as needed: the pieces are joined | What `assets.read` gives the game's code |
+
+`from` holds the file's `name`, `bytes` and `size`. `read ( at, value )` copies a value out of a binary file and is false past its end. `words ( )` walks a text file: `next` goes to the next line that is not empty, `is` takes a word when it is the one asked for, `word` takes any word or one in quotes, `number` takes a number or a vector, and `done` is true at the end of the line.
+
+`into.fail ( words, line )` refuses the file. The reason stands in the Output view under Imports and in the project's checks, and a ship that needs the file stops with it. A mesh with a corner that is not there, or an importer that gives nothing, is refused the same way.
+
+One function may read several endings, `importer ( picture, "dots", "dot2" )`. An ending the engine reads itself is refused when the code is built.
+
+Imports run on several threads at once and their results are kept, so an importer works from its file alone: no globals and no other files. Pictures are the exception, named by a mesh and read by the engine. Any change to the module's code imports its files again, since the engine cannot know which change matters. In a large project, give the importer a version, `importer ( model, "hut", version ( 2 ) )`: then its files are imported again only when that number changes.
+
 ## Registering a module
 
 A module exports one function, `int32_t lathe_module ( lathe::registry* into )`. It registers its types with `into->calls->type_add` (name, size, alignment, role, clock, fields with offsets taken by `__builtin_offsetof`, and the struct's own default values), finds the engine's types with `type_find`, and adds each system with `system_add`: its name, phase, the function that builds its parameters and calls it, what it reads and writes, its order constraints and its queries. `lathe::id_of < type > ( )` gives a registered type's id; a module defines it for each type it uses. The reflection generator writes all of this from the attributes in game code, and `lathe build` compiles it with the module ([build.md](build.md#building-a-module)).

@@ -55,6 +55,7 @@
 #include "workshop/bending/bending.h"
 #include "workshop/labeling/labeling.h"
 #include "content/intake/intake.h"
+#include "content/teaching/teaching.h"
 #include "workshop/rows/rows.h"
 #include "workshop/tuning/tuning.h"
 #include "os/files/watching/watching.h"
@@ -446,6 +447,9 @@ namespace workshop {
 		parcel_clash parcel;
 		tuning_state tuning;
 		stock::list < stock::text > defaults_changed;
+		stock::list < content::taught_reader > taught;
+		stock::list < stock::text > taught_changed;
+		int32_t taught_at = 0;
 		bool import_asked = false;
 		bool export_asked = false;
 		bool script_asked = false;
@@ -693,6 +697,10 @@ namespace workshop {
 	void shell_act ( shell& made, const action_line& line );
 
 	void shell_dropped ( shell& made, const stock::list < stock::text >& files );
+
+	bool shell_taught_waits ( const shell& made );
+
+	void shell_taught_changed ( shell& made, stock::list < stock::text >& reload );
 
 	void shell_defaults_changed ( shell& made, stock::list < stock::text >& reload );
 

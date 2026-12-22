@@ -27,6 +27,7 @@ namespace content {
 		int64_t took = 0;
 		int64_t from = 0;
 		int64_t to = 0;
+		stock::text words;
 
 	};
 
