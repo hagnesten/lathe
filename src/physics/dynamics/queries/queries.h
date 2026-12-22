@@ -24,6 +24,7 @@ namespace physics {
 		bool hit = false;
 		int32_t body = SPACE_NONE;
 		uint64_t key = 0;
+		uint64_t source = 0;
 		float fraction = 0.0f;
 		stock::vector3 point;
 		stock::vector3 normal;
@@ -34,6 +35,7 @@ namespace physics {
 
 		int32_t body = SPACE_NONE;
 		uint64_t key = 0;
+		uint64_t source = 0;
 		bool enters = false;
 		bool leaves = false;
 		float enter = 0.0f;
@@ -44,9 +46,12 @@ namespace physics {
 		stock::vector3 leave_normal;
 
 	};
+
 	bool queries_accepts ( const space& in, int32_t index, const query_filter& filter );
 
 	bool queries_better ( const query_hit& found, float fraction, uint64_t key );
+
+	void queries_take ( query_hit& found, const body& one, int32_t index, const shape& form, float fraction, stock::vector3 point, stock::vector3 normal );
 
 	bool queries_ray ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, query_hit& out );
 
@@ -56,7 +61,9 @@ namespace physics {
 
 	bool queries_closest ( const space& in, stock::vector3 point, float reach, const query_filter& filter, query_hit& out );
 
-	void queries_through_mesh ( const mesh& ground, const body& one, int32_t index, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out );
+	void queries_through_mesh ( const mesh& ground, const pose& at, const query_passage& of, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out );
+
+	void queries_through_piece ( const space& in, int32_t index, const shape& form, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out );
 
 	int32_t queries_through ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, stock::list < query_passage >& out );
 

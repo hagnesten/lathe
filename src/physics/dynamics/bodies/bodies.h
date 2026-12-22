@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/matrices/matrices.h"
@@ -44,6 +45,7 @@ namespace physics {
 		float sleep_time = 0.0f;
 		bool has_shape = true;
 		shape collider;
+		stock::list < shape > extras;
 		uint64_t key = 0;
 		stock::vector3 plane;
 
@@ -74,6 +76,7 @@ namespace physics {
 		float sleep_time = 0.0f;
 		float reach = 0.0f;
 		shape collider;
+		int32_t extras = -1;
 		int32_t proxy = TREE_NONE;
 		bounds box;
 		int32_t motion = BODIES_FIXED;
@@ -98,6 +101,8 @@ namespace physics {
 		stock::vector3 twist;
 
 	};
+
+	void bodies_weigh ( body& one, mass_facts facts, float given_mass );
 
 	void bodies_mass ( body& one, const hull* solid, float given_mass );
 

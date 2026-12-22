@@ -641,6 +641,7 @@
     <ClCompile Include="src\physics\dynamics\gears\gears.cpp" />
     <ClCompile Include="src\physics\dynamics\joints\joints.cpp" />
     <ClCompile Include="src\physics\dynamics\lanes\lanes.cpp" />
+    <ClCompile Include="src\physics\dynamics\pieces\pieces.cpp" />
     <ClCompile Include="src\physics\dynamics\queries\queries.cpp" />
     <ClCompile Include="src\physics\dynamics\solving\solving.cpp" />
     <ClCompile Include="src\physics\dynamics\space\space.cpp" />
@@ -659,6 +660,7 @@
     <ClCompile Include="src\play\answering\answering.cpp" />
     <ClCompile Include="src\play\arriving\arriving.cpp" />
     <ClCompile Include="src\play\asking\asking.cpp" />
+    <ClCompile Include="src\play\attaching\attaching.cpp" />
     <ClCompile Include="src\play\blocks\blocks.cpp" />
     <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\characters\characters.cpp" />
@@ -964,7 +966,6 @@
     <ClCompile Include="src\tests\calling_tests\calling_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
-    <ClCompile Include="src\tests\captured_layouts\captured_layouts.cpp" />
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp" />
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp" />
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
@@ -1153,6 +1154,7 @@
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp" />
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
+    <ClCompile Include="src\tests\pieces_tests\pieces_tests.cpp" />
     <ClCompile Include="src\tests\placement_tests\placement_tests.cpp" />
     <ClCompile Include="src\tests\placing_tests\placing_tests.cpp" />
     <ClCompile Include="src\tests\plane_tests\plane_tests.cpp" />
@@ -2184,6 +2186,7 @@
     <ClInclude Include="src\physics\dynamics\gears\gears.h" />
     <ClInclude Include="src\physics\dynamics\joints\joints.h" />
     <ClInclude Include="src\physics\dynamics\lanes\lanes.h" />
+    <ClInclude Include="src\physics\dynamics\pieces\pieces.h" />
     <ClInclude Include="src\physics\dynamics\queries\queries.h" />
     <ClInclude Include="src\physics\dynamics\room\room.h" />
     <ClInclude Include="src\physics\dynamics\solving\solving.h" />
@@ -2203,6 +2206,7 @@
     <ClInclude Include="src\play\answering\answering.h" />
     <ClInclude Include="src\play\arriving\arriving.h" />
     <ClInclude Include="src\play\asking\asking.h" />
+    <ClInclude Include="src\play\attaching\attaching.h" />
     <ClInclude Include="src\play\blocks\blocks.h" />
     <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\characters\characters.h" />
@@ -2523,7 +2527,6 @@
     <ClInclude Include="src\tests\calling_tests\calling_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
-    <ClInclude Include="src\tests\captured_layouts\captured_layouts.h" />
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
@@ -2713,6 +2716,7 @@
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
+    <ClInclude Include="src\tests\pieces_tests\pieces_tests.h" />
     <ClInclude Include="src\tests\placement_tests\placement_tests.h" />
     <ClInclude Include="src\tests\placing_tests\placing_tests.h" />
     <ClInclude Include="src\tests\plane_tests\plane_tests.h" />

@@ -1,4 +1,5 @@
 #include "play/navigating/navigating.h"
+#include "play/attaching/attaching.h"
 #include "play/solids/solids.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
@@ -163,12 +164,13 @@ void play::navigating_settings ( const lathe::nav_mesh_3d& from, navigation::mes
 
 bool play::navigating_still ( const world::world& in, world::entity one ) {
 
-	if ( in.types.rigid_body_3d < 0 || !world::world_has ( in, one, in.types.rigid_body_3d ) )
-		return true;
-
+	const uint8_t* rigid = attaching_rigid ( in, one, false );
 	uint32_t kind = TYPES_BODY_DYNAMIC;
 
-	stock::bytes_copy ( &kind, world::world_read ( in, one, in.types.rigid_body_3d ), 4 );
+	if ( !rigid )
+		return true;
+
+	stock::bytes_copy ( &kind, rigid, 4 );
 
 	return kind == TYPES_BODY_STATIC;
 

@@ -92,6 +92,8 @@ namespace physics {
 		stock::list < int32_t > free_bodies;
 		stock::list < hull > hulls;
 		stock::list < stock::shared < mesh > > meshes;
+		stock::list < stock::list < shape > > extras;
+		stock::list < int32_t > free_extras;
 		stock::list < joint > joints;
 		stock::list < int32_t > free_joints;
 		tree broad;

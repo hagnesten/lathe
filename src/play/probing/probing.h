@@ -27,6 +27,8 @@ namespace play {
 
 	world::entity probing_ignored ( const lathe::probe& what );
 
+	world::entity probing_owner ( const stock::list < world::entity >& owners, int32_t body, uint64_t source );
+
 	int32_t probing_owned ( const stock::list < world::entity >& owners, world::entity one );
 
 	uint32_t probing_surface ( const world::world& in, world::entity one, bool flat );

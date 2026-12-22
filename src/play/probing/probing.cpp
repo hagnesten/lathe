@@ -131,7 +131,7 @@ int32_t play::probing_in ( const world::world& in, const physics::space& space, 
 	if ( !met )
 		return 0;
 
-	world::entity one = owners [ found.body ];
+	world::entity one = probing_owner ( owners, found.body, found.source );
 
 	stock::bytes_copy ( &hits->what, &one, 8 );
 	hits->point = { found.point.x, found.point.y, what.flat ? 0.0f : found.point.z };
@@ -185,7 +185,7 @@ int32_t play::probing_through ( const world::world& in, const physics::space& sp
 	for ( int32_t i = 0; i < count && i < most; i++ ) {
 
 		const physics::query_passage& one = found [ i ];
-		world::entity owner = owners [ one.body ];
+		world::entity owner = probing_owner ( owners, one.body, one.source );
 		lathe::passage& made = passages [ i ];
 
 		made = lathe::passage ( );
@@ -239,6 +239,12 @@ world::entity play::probing_ignored ( const lathe::probe& what ) {
 	stock::bytes_copy ( &made, what.ignore.valid ( ) ? &what.ignore : &what.seer, 8 );
 
 	return made;
+
+}
+
+world::entity play::probing_owner ( const stock::list < world::entity >& owners, int32_t body, uint64_t source ) {
+
+	return source == 0 ? owners [ body ] : world::entity { static_cast < uint32_t > ( source >> 32 ), static_cast < uint32_t > ( source ) };
 
 }
 

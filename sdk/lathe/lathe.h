@@ -839,7 +839,8 @@ namespace lathe {
 		float bounce = 0.0f;
 		uint32_t layer = 0;
 		bool sensor = false;
-		bool spare [ 7 ] = { };
+		bool part = false;
+		bool spare [ 6 ] = { };
 		text surface;
 		text model;
 
@@ -873,7 +874,8 @@ namespace lathe {
 		float bounce = 0.0f;
 		uint32_t layer = 0;
 		bool sensor = false;
-		bool spare [ 7 ] = { };
+		bool part = false;
+		bool spare [ 6 ] = { };
 		text surface;
 
 	};

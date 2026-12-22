@@ -1,4 +1,6 @@
 #include "play/sharing/sharing.h"
+#include "play/attaching/attaching.h"
+#include "physics/dynamics/pieces/pieces.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "play/forming/forming.h"
@@ -139,6 +141,7 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 	of.free_hulls.clear ( );
 	of.free_meshes.clear ( );
 	of.where.clear ( );
+	of.holders.clear ( );
 	of.tables.clear ( );
 	of.maps.clear ( );
 	bodies_gather ( in, of.flat ? in.types.rigid_body_2d : in.types.rigid_body_3d, of.flat ? in.types.collider_2d : in.types.collider_3d, found );
@@ -147,6 +150,7 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 		flatten_leave_out ( in, found );
 
 	handover_leave_out ( in, found, of.flat );
+	attaching_leave_out ( in, found, of.flat );
 
 	for ( world::entity one : found )
 		sharing_put ( in, of, one, SPACE_NONE );
@@ -238,9 +242,19 @@ void play::sharing_scan_models ( const world::world& in, shared_space& of ) {
 	if ( of.shaped == forming_version ( ) && !world::stamps_open ( in.stamps, in.types.collider_3d, of.seen ) && !world::stamps_open ( in.stamps, in.types.model_3d, of.seen ) )
 		return;
 
-	for ( int32_t i = 0; i < of.owners.count ( ); i++ )
-		if ( of.forms [ i ].model != 0 && world::entities_alive ( in.entities, of.owners [ i ] ) && bodies_model_hash ( in, of.owners [ i ] ) != of.forms [ i ].model )
+	stock::list < attached_part > parts;
+
+	for ( int32_t i = 0; i < of.owners.count ( ); i++ ) {
+
+		if ( ( of.forms [ i ].model == 0 && of.forms [ i ].parts == 0 ) || !world::entities_alive ( in.entities, of.owners [ i ] ) )
+			continue;
+
+		attaching_find ( in, of.owners [ i ], of.forms [ i ].scale, false, parts );
+
+		if ( bodies_model_hash ( in, of.owners [ i ] ) != of.forms [ i ].model || attaching_hash ( in, parts, false ) != of.forms [ i ].parts )
 			of.changed.push ( of.owners [ i ] );
+
+	}
 
 }
 
@@ -393,6 +407,19 @@ void play::sharing_place ( world::world& in, shared_space& of, uint32_t index ) 
 	int32_t slot = static_cast < int32_t > ( index );
 	int32_t at = slot < of.where.count ( ) ? of.where [ slot ] : SPACE_NONE;
 	bool belongs = now.valid ( ) && sharing_belongs ( in, now, of.flat );
+	world::entity holder = now.valid ( ) ? attaching_holder ( in, now, of.flat ) : world::entity ( );
+	world::entity before = slot < of.holders.count ( ) ? of.holders [ slot ] : world::entity ( );
+
+	belongs = belongs && !holder.valid ( );
+
+	if ( before.valid ( ) )
+		of.changed.push ( before );
+
+	if ( holder.valid ( ) )
+		of.changed.push ( holder );
+
+	if ( holder.valid ( ) || before.valid ( ) )
+		sharing_hold ( of, index, holder );
 
 	if ( at != SPACE_NONE && !( belongs && of.owners [ at ] == now ) ) {
 
@@ -406,6 +433,15 @@ void play::sharing_place ( world::world& in, shared_space& of, uint32_t index ) 
 
 }
 
+void play::sharing_hold ( shared_space& of, uint32_t index, world::entity holder ) {
+
+	while ( of.holders.count ( ) <= static_cast < int32_t > ( index ) )
+		of.holders.emplace ( );
+
+	of.holders [ static_cast < int32_t > ( index ) ] = holder;
+
+}
+
 void play::sharing_put ( world::world& in, shared_space& of, world::entity one, int32_t at ) {
 
 	int32_t body_type = of.flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
@@ -415,8 +451,7 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	physics::body_definition made;
 	shared_form form;
 	world::placed_transform placed = drawing_place ( in, one );
-	int32_t old_hull = SHAPES_NO_HULL;
-	int32_t old_mesh = SHAPES_NO_MESH;
+	stock::list < attached_part > parts;
 
 	of.reads++;
 	bodies_define ( in, one, placed, body_type, of.flat, made );
@@ -428,30 +463,28 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	if ( !of.flat )
 		form.model = bodies_model_hash ( in, one );
 
-	if ( at != SPACE_NONE ) {
+	attaching_find ( in, one, placed.scale, of.flat, parts );
+	form.parts = attaching_hash ( in, parts, of.flat );
 
-		old_hull = of.space.bodies [ at ].collider.hull;
-		old_mesh = of.space.bodies [ at ].collider.mesh;
+	for ( const attached_part& part : parts )
+		sharing_hold ( of, part.one.index, one );
 
-	}
-
-	if ( collider && at != SPACE_NONE && of.space.bodies [ at ].has_shape && stock::bytes_equal ( &form, &of.forms [ at ], sizeof ( form ) ) ) {
+	if ( at != SPACE_NONE && of.space.bodies [ at ].has_shape && stock::bytes_equal ( &form, &of.forms [ at ], sizeof ( form ) ) ) {
 
 		made.has_shape = true;
 		made.collider = of.space.bodies [ at ].collider;
 
+		if ( of.space.bodies [ at ].extras != SPACE_NONE )
+			made.extras = of.space.extras [ of.space.bodies [ at ].extras ];
+
 	} else {
 
 		made.has_shape = collider && ( of.flat ? bodies_shape_2d ( collider, form.scale, made.collider ) : bodies_shape_of ( in, one, form.scale, of.space, made.collider ) );
+		attaching_shapes ( in, parts, of.flat, of.space, made );
+		sharing_reuse_all ( of, made );
 
-		sharing_reuse ( of.space.hulls, of.free_hulls, made.collider.hull );
-		sharing_reuse ( of.space.meshes, of.free_meshes, made.collider.mesh );
-
-		if ( old_hull != SHAPES_NO_HULL )
-			of.free_hulls.push ( old_hull );
-
-		if ( old_mesh != SHAPES_NO_MESH )
-			of.free_meshes.push ( old_mesh );
+		if ( at != SPACE_NONE )
+			sharing_free ( of, at );
 
 	}
 
@@ -461,16 +494,6 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 		at = physics::space_add_body ( of.space, made );
 	else
 		physics::space_set_body ( of.space, at, made );
-
-	physics::body& added = of.space.bodies [ at ];
-
-	if ( of.flat && added.kind == physics::body_kind::DYNAMIC && made.has_shape && made.collider.kind == physics::shape_kind::SPHERE ) {
-
-		float disc = 0.5f * added.mass * made.collider.radius * made.collider.radius;
-
-		added.inverse_inertia = stock::diagonal ( { 0.0f, 0.0f, disc > 0.0f ? 1.0f / disc : 0.0f } );
-
-	}
 
 	of.owners.resize ( of.space.bodies.count ( ) );
 	of.forms.resize ( of.space.bodies.count ( ) );
@@ -484,14 +507,38 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 
 }
 
+void play::sharing_reuse_all ( shared_space& of, physics::body_definition& made ) {
+
+	for ( int32_t i = made.extras.count ( ); i >= 0; i-- ) {
+
+		physics::shape& form = i == 0 ? made.collider : made.extras [ i - 1 ];
+
+		sharing_reuse ( of.space.hulls, of.free_hulls, form.hull );
+		sharing_reuse ( of.space.meshes, of.free_meshes, form.mesh );
+
+	}
+
+}
+
+void play::sharing_free ( shared_space& of, int32_t at ) {
+
+	for ( int32_t p = 0; p < physics::pieces_count ( of.space, of.space.bodies [ at ] ); p++ ) {
+
+		const physics::shape& form = physics::pieces_at ( of.space, of.space.bodies [ at ], p );
+
+		if ( form.hull != SHAPES_NO_HULL )
+			of.free_hulls.push ( form.hull );
+
+		if ( form.mesh != SHAPES_NO_MESH )
+			of.free_meshes.push ( form.mesh );
+
+	}
+
+}
+
 void play::sharing_take_out ( shared_space& of, int32_t at ) {
 
-	if ( of.space.bodies [ at ].collider.hull != SHAPES_NO_HULL )
-		of.free_hulls.push ( of.space.bodies [ at ].collider.hull );
-
-	if ( of.space.bodies [ at ].collider.mesh != SHAPES_NO_MESH )
-		of.free_meshes.push ( of.space.bodies [ at ].collider.mesh );
-
+	sharing_free ( of, at );
 	of.where [ static_cast < int32_t > ( of.owners [ at ].index ) ] = SPACE_NONE;
 	of.owners [ at ] = world::entity ( );
 	physics::space_remove_body ( of.space, at );

@@ -59,9 +59,10 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_3d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
 		ROWS_FIELD ( lathe::collider_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::collider_3d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
+		ROWS_FIELD ( lathe::collider_3d, part, .tip = "Belongs to the body above it in the hierarchy" ),
 		ROWS_FIELD ( lathe::collider_3d, spare, .spare = true ),
-		ROWS_FIELD ( lathe::collider_3d, surface ),
-		ROWS_FIELD ( lathe::collider_3d, model )
+		ROWS_FIELD ( lathe::collider_3d, surface, .tip = "What it is made of, such as steel; queries give it" ),
+		ROWS_FIELD ( lathe::collider_3d, model, .tip = "The file a model or wrap shape is made from; empty takes the entity's own" )
 
 	};
 
@@ -95,8 +96,9 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_2d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
 		ROWS_FIELD ( lathe::collider_2d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::collider_2d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
+		ROWS_FIELD ( lathe::collider_2d, part, .tip = "Belongs to the body above it in the hierarchy" ),
 		ROWS_FIELD ( lathe::collider_2d, spare, .spare = true ),
-		ROWS_FIELD ( lathe::collider_2d, surface )
+		ROWS_FIELD ( lathe::collider_2d, surface, .tip = "What it is made of, such as steel; queries give it" )
 
 	};
 

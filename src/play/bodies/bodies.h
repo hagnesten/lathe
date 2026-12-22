@@ -66,6 +66,8 @@ namespace play {
 
 	void bodies_post ( world::world& in, const physics::space& from, const stock::list < world::entity >& owners, bool flat );
 
+	bool bodies_shape_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
+
 	bool bodies_collider_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 
 	void bodies_capsule ( const physics::pose& at, float r, float h, bool flat, stock::vector3d origin, stock::list < stock::vector3d >& out );

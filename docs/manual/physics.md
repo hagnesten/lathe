@@ -25,6 +25,7 @@ Two built-in components make an entity take part, each editable in the inspector
 | | `friction`, `bounce` | 0.6, 0 | two colliders rub with the square root of the product of their frictions and bounce with the larger bounce |
 | | `layer` | 0 | 0 to 31, filtered by the settings below |
 | | `sensor` | off | a sensor reports what enters and leaves it and pushes nothing |
+| | `part` | off | the collider belongs to the body of an entity above it in the hierarchy, as below |
 | | `surface` | empty | a name for what it is made of, such as `steel`; queries give it as `lathe::event_key ( "steel" )` |
 | | `model` | empty | the file a model or wrap shape is made from; empty takes the entity's own `model_3d` |
 
@@ -33,6 +34,14 @@ Collider sizes are multiplied by the entity's world scale, so a `collider_3d` wi
 Each tick the engine system `lathe_physics` places every body by its entity's world transform, steps them all, and writes back `position`, `rotation`, `velocity`, `angular_velocity`, `sleep_time` and `asleep` of the bodies that moved. A body under a parent keeps its place in the parent's frame. The components are the whole truth: a body appears, changes or disappears as soon as its components do, and only the bodies whose components changed are read again. Static bodies are never written.
 
 Kinematic bodies move by their `velocity` and `angular_velocity`, not by setting `position`, so the bodies they carry get the motion too. A sleeping body wakes when something awake touches it, when its velocity is set, when something it rested on moves or goes away, when something is put into it, or when it is moved itself. A body placed `asleep` that touches nothing yet waits where it is until something reaches it.
+
+### Bodies of several colliders
+
+![The scene view paused 35 ticks into a fall: a hammer has landed on a table and is outlined in green, handle and head, beside a rolling dumbbell](../media/parts.png)
+
+Turn `part` on for a collider under a body, and it moves with that body as one solid: a table is a body with a top and four legs under it. Each part keeps its own shape, size, friction, bounce and `surface`, may sit at any depth below the body, and can be moved, added or removed while the game runs. The body's `mass` is shared out by volume, so it balances where the parts put its center. The space between parts is open: things pass under the table.
+
+The body itself may have a collider or none. Its `layer` and `sensor` are those of its own collider, or of its first part when it has none. Collisions name the body, and queries name the part they met. A part with no body above it is a static collider. `collider_2d` has `part` as well.
 
 ### Colliders from models
 
@@ -278,7 +287,7 @@ The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, 
 
 ## In the editor
 
-Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, `model` for a static model and `wrap` for a moving one, and a box or a circle for a 2D shape. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
+Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, `model` for a static model and `wrap` for a moving one, and a box or a circle for a 2D shape. `kind=part` gives only the collider, as a part of the body above it. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
 
 Entity, Joint (`joint_add id=@... kind=hinge to=@...`) joins the selected entity's body to another, or to the world when `to` is left out, at the entity's center; its anchor and axis are then set in the inspector. A gear is made as an entity of its own, with `id` and `to` naming the entities that carry the two joints. A selected joint is drawn in blue: lines from the bodies to the anchor, and the turn, travel or cone it leaves free, with an arm that shows where it is now.
 
@@ -286,4 +295,4 @@ Entity, Walker (`walker_add id=@...`) makes the selected entity a walker; with n
 
 ## Not yet
 
-Height fields and compound bodies come later.
+Height fields come later.

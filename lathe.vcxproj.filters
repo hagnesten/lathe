@@ -2197,6 +2197,9 @@
     <Filter Include="src\physics\dynamics\lanes">
       <UniqueIdentifier>{24EDBD87-1C2E-6F29-CE60-7E2C618FC43E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\pieces">
+      <UniqueIdentifier>{1FDCBCD1-208E-A8F9-E2C6-87C3B9611874}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\queries">
       <UniqueIdentifier>{EDB807CB-ADB0-260E-FB81-4D70FCADE8F2}</UniqueIdentifier>
     </Filter>
@@ -2262,6 +2265,9 @@
     </Filter>
     <Filter Include="src\play\asking">
       <UniqueIdentifier>{5668C45C-20B1-67D5-2711-1B93C917C8B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\attaching">
+      <UniqueIdentifier>{2ABCAAAC-B716-027B-8D0E-54548C0E75A7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\blocks">
       <UniqueIdentifier>{75DE5368-AE39-0EB9-1EE1-3909BA2E785B}</UniqueIdentifier>
@@ -3337,9 +3343,6 @@
     <Filter Include="src\tests\capture_tests">
       <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\tests\captured_layouts">
-      <UniqueIdentifier>{66A5F1AA-194D-096F-11DC-CD0D093D98C5}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\tests\carrying_tests">
       <UniqueIdentifier>{ED369C2A-EF08-4665-BC9E-BB4C2B9E1558}</UniqueIdentifier>
     </Filter>
@@ -3909,6 +3912,9 @@
     </Filter>
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\pieces_tests">
+      <UniqueIdentifier>{614E36DD-B435-CEC8-4880-17695B0DD12A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\placement_tests">
       <UniqueIdentifier>{7691E680-997B-4293-9B9D-873EB7B89843}</UniqueIdentifier>
@@ -6993,6 +6999,9 @@
     <ClCompile Include="src\physics\dynamics\lanes\lanes.cpp">
       <Filter>src\physics\dynamics\lanes</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\pieces\pieces.cpp">
+      <Filter>src\physics\dynamics\pieces</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\queries\queries.cpp">
       <Filter>src\physics\dynamics\queries</Filter>
     </ClCompile>
@@ -7046,6 +7055,9 @@
     </ClCompile>
     <ClCompile Include="src\play\asking\asking.cpp">
       <Filter>src\play\asking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\attaching\attaching.cpp">
+      <Filter>src\play\attaching</Filter>
     </ClCompile>
     <ClCompile Include="src\play\blocks\blocks.cpp">
       <Filter>src\play\blocks</Filter>
@@ -7962,9 +7974,6 @@
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
       <Filter>src\tests\capture_tests</Filter>
     </ClCompile>
-    <ClCompile Include="src\tests\captured_layouts\captured_layouts.cpp">
-      <Filter>src\tests\captured_layouts</Filter>
-    </ClCompile>
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp">
       <Filter>src\tests\carrying_tests</Filter>
     </ClCompile>
@@ -8528,6 +8537,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\pieces_tests\pieces_tests.cpp">
+      <Filter>src\tests\pieces_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\placement_tests\placement_tests.cpp">
       <Filter>src\tests\placement_tests</Filter>
@@ -11618,6 +11630,9 @@
     <ClInclude Include="src\physics\dynamics\lanes\lanes.h">
       <Filter>src\physics\dynamics\lanes</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\pieces\pieces.h">
+      <Filter>src\physics\dynamics\pieces</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\dynamics\queries\queries.h">
       <Filter>src\physics\dynamics\queries</Filter>
     </ClInclude>
@@ -11674,6 +11689,9 @@
     </ClInclude>
     <ClInclude Include="src\play\asking\asking.h">
       <Filter>src\play\asking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\attaching\attaching.h">
+      <Filter>src\play\attaching</Filter>
     </ClInclude>
     <ClInclude Include="src\play\blocks\blocks.h">
       <Filter>src\play\blocks</Filter>
@@ -12635,9 +12653,6 @@
     <ClInclude Include="src\tests\capture_tests\capture_tests.h">
       <Filter>src\tests\capture_tests</Filter>
     </ClInclude>
-    <ClInclude Include="src\tests\captured_layouts\captured_layouts.h">
-      <Filter>src\tests\captured_layouts</Filter>
-    </ClInclude>
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h">
       <Filter>src\tests\carrying_tests</Filter>
     </ClInclude>
@@ -13204,6 +13219,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pieces_tests\pieces_tests.h">
+      <Filter>src\tests\pieces_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\placement_tests\placement_tests.h">
       <Filter>src\tests\placement_tests</Filter>

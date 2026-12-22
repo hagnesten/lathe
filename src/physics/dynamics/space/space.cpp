@@ -1,5 +1,6 @@
 #include "physics/dynamics/space/space.h"
 #include "physics/dynamics/touching/touching.h"
+#include "physics/dynamics/pieces/pieces.h"
 #include "physics/dynamics/waking/waking.h"
 #include "physics/dynamics/solving/solving.h"
 #include "stock/containers/sorting/sorting.h"
@@ -96,6 +97,7 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 
 	body& one = in.bodies [ index ];
 	int32_t proxy = one.proxy;
+	int32_t extras = one.extras;
 	uint64_t key = one.key;
 	pose place;
 
@@ -114,7 +116,8 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 	one.linear_damping = made.linear_damping;
 	one.angular_damping = made.angular_damping;
 	one.gravity_scale = made.gravity_scale;
-	bodies_mass ( one, space_hull_of ( in, one.collider ), made.mass );
+	pieces_keep ( in, one, made.extras, extras );
+	pieces_weigh ( in, one, made.mass );
 	place.position = made.position;
 	place.rotation = made.rotation;
 	bodies_place ( one, place );
@@ -166,6 +169,7 @@ bool physics::space_remove_body ( space& from, int32_t index ) {
 	if ( one->proxy != TREE_NONE )
 		tree_remove ( from.broad, one->proxy );
 
+	pieces_drop ( from, *one );
 	*one = body ( );
 	from.free_bodies.push ( index );
 	from.ordered = false;
@@ -346,7 +350,7 @@ physics::joint* physics::space_joint ( space& in, int32_t index ) {
 
 void physics::space_measure_box ( const space& in, body& one ) {
 
-	one.box = one.has_shape ? bounds_grow ( shapes_bounds ( one.collider, space_hull_of ( in, one.collider ), one.place ), in.settings.speculative ) : bounds_around ( one.place.position );
+	one.box = one.has_shape ? bounds_grow ( pieces_bounds ( in, one ), in.settings.speculative ) : bounds_around ( one.place.position );
 
 }
 
@@ -689,7 +693,7 @@ uint64_t physics::space_hash ( const space& in ) {
 		hash = stock::hash_bytes ( keys, 24, hash );
 
 		if ( touch.part != SPACE_NONE )
-			hash = stock::hash_bytes ( &touch.part, 4, hash );
+			hash = stock::hash_bytes ( &touch.part, 8, hash );
 
 		for ( int32_t k = 0; k < touch.found.count; k++ ) {
 
@@ -814,7 +818,7 @@ void physics::space_save_contacts ( const space& in, stock::list < uint8_t >& ou
 		out.add ( flags, 2 );
 
 		if ( touch.part != SPACE_NONE )
-			out.add ( reinterpret_cast < const uint8_t* > ( &touch.part ), 4 );
+			out.add ( reinterpret_cast < const uint8_t* > ( &touch.part ), 8 );
 
 	}
 
@@ -831,7 +835,7 @@ int32_t physics::space_record_size ( const uint8_t* bytes, int32_t left ) {
 	if ( left < SPACE_RECORD_BYTES )
 		return 0;
 
-	int32_t size = SPACE_RECORD_BYTES + ( ( bytes [ 177 ] & SPACE_RECORD_PART ) ? 4 : 0 );
+	int32_t size = SPACE_RECORD_BYTES + ( ( bytes [ 177 ] & SPACE_RECORD_PART ) ? 8 : 0 );
 
 	return left < size ? 0 : size;
 
@@ -849,7 +853,7 @@ bool physics::space_holds_contacts ( const space& in, const uint8_t* bytes, int3
 		if ( !stock::bytes_equal ( &touch.key_a, bytes, 8 ) || !stock::bytes_equal ( &touch.key_b, bytes + 8, 8 ) || !stock::bytes_equal ( &touch.found, bytes + 16, 160 ) )
 			return false;
 
-		if ( bytes [ 176 ] != ( touch.touching ? 1 : 0 ) || bytes [ 177 ] != space_contact_flags ( touch ) || ( touch.part != SPACE_NONE && !stock::bytes_equal ( &touch.part, bytes + SPACE_RECORD_BYTES, 4 ) ) )
+		if ( bytes [ 176 ] != ( touch.touching ? 1 : 0 ) || bytes [ 177 ] != space_contact_flags ( touch ) || ( touch.part != SPACE_NONE && !stock::bytes_equal ( &touch.part, bytes + SPACE_RECORD_BYTES, 8 ) ) )
 			return false;
 
 		bytes += taken;
@@ -880,11 +884,12 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 	if ( space_holds_contacts ( in, bytes, size ) ) {
 
 		for ( contact& touch : in.contacts )
-			contacts_mix ( touch, in.bodies [ touch.a ].collider, in.bodies [ touch.b ].collider );
+			touching_mix ( in, touch );
 
 		return true;
 
 	}
+
 	space_put_in_order ( in );
 	in.contacts.clear ( );
 
@@ -899,7 +904,7 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 		made.sensor = ( bytes [ at + 177 ] & SPACE_RECORD_SENSOR ) != 0;
 
 		if ( bytes [ at + 177 ] & SPACE_RECORD_PART )
-			stock::bytes_copy ( &made.part, bytes + at + SPACE_RECORD_BYTES, 4 );
+			stock::bytes_copy ( &made.part, bytes + at + SPACE_RECORD_BYTES, 8 );
 
 		made.a = space_find ( in, made.key_a );
 		made.b = space_find ( in, made.key_b );
@@ -910,7 +915,10 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 		if ( made.a < 0 || made.b < 0 || made.found.count < 0 || made.found.count > MANIFOLDS_POINTS_MOST || !( made.key_a < made.key_b ) )
 			continue;
 
-		contacts_mix ( made, in.bodies [ made.a ].collider, in.bodies [ made.b ].collider );
+		if ( !pieces_hold ( in, made ) )
+			continue;
+
+		touching_mix ( in, made );
 		in.contacts.push ( made );
 
 	}

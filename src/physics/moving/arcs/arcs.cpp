@@ -1,4 +1,5 @@
 #include "physics/moving/arcs/arcs.h"
+#include "physics/dynamics/pieces/pieces.h"
 #include "stock/math/scalar/scalar.h"
 
 stock::vector3d physics::arcs_place ( const arc& of, double time ) {
@@ -195,22 +196,24 @@ bool physics::arcs_cast ( const space& in, const arc& of, const shape& moving, c
 			continue;
 
 		const body& one = in.bodies [ index ];
-		arc_hit made;
 
-		const mesh* ground = space_mesh_of ( in, one.collider );
-		pose at = bodies_shape_pose ( one );
-		shape_points room_target;
-		bool met = ground ? arcs_cast_mesh ( of, body_proxy, held, path, *ground, at, made ) : arcs_cast_body ( of, body_proxy, held, shapes_proxy ( one.collider, space_hull_of ( in, one.collider ), room_target ), at, nullptr, made );
+		for ( int32_t p = 0; p < pieces_count ( in, one ); p++ ) {
 
-		if ( !met )
-			continue;
+			const shape& form = pieces_at ( in, one, p );
+			const mesh* ground = space_mesh_of ( in, form );
+			pose at = pose_multiply ( one.place, form.offset );
+			shape_points room_target;
+			arc_hit made;
+			bool met = ground ? arcs_cast_mesh ( of, body_proxy, held, path, *ground, at, made ) : arcs_cast_body ( of, body_proxy, held, shapes_proxy ( form, space_hull_of ( in, form ), room_target ), at, nullptr, made );
 
-		if ( out.hit && ( made.time > out.time || ( made.time == out.time && one.key > out.key ) ) )
-			continue;
+			if ( !met || ( out.hit && ( made.time > out.time || ( made.time == out.time && one.key >= out.key ) ) ) )
+				continue;
 
-		out = made;
-		out.body = index;
-		out.key = one.key;
+			out = made;
+			out.body = index;
+			out.key = one.key;
+
+		}
 
 	}
 

@@ -673,6 +673,7 @@ SOURCES = \
 	src/physics/dynamics/gears/gears.cpp \
 	src/physics/dynamics/joints/joints.cpp \
 	src/physics/dynamics/lanes/lanes.cpp \
+	src/physics/dynamics/pieces/pieces.cpp \
 	src/physics/dynamics/queries/queries.cpp \
 	src/physics/dynamics/solving/solving.cpp \
 	src/physics/dynamics/space/space.cpp \
@@ -691,6 +692,7 @@ SOURCES = \
 	src/play/answering/answering.cpp \
 	src/play/arriving/arriving.cpp \
 	src/play/asking/asking.cpp \
+	src/play/attaching/attaching.cpp \
 	src/play/blocks/blocks.cpp \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
@@ -996,7 +998,6 @@ SOURCES = \
 	src/tests/calling_tests/calling_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
-	src/tests/captured_layouts/captured_layouts.cpp \
 	src/tests/carrying_tests/carrying_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
@@ -1185,6 +1186,7 @@ SOURCES = \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
+	src/tests/pieces_tests/pieces_tests.cpp \
 	src/tests/placement_tests/placement_tests.cpp \
 	src/tests/placing_tests/placing_tests.cpp \
 	src/tests/plane_tests/plane_tests.cpp \
@@ -2229,6 +2231,7 @@ HEADERS = \
 	src/physics/dynamics/gears/gears.h \
 	src/physics/dynamics/joints/joints.h \
 	src/physics/dynamics/lanes/lanes.h \
+	src/physics/dynamics/pieces/pieces.h \
 	src/physics/dynamics/queries/queries.h \
 	src/physics/dynamics/room/room.h \
 	src/physics/dynamics/solving/solving.h \
@@ -2248,6 +2251,7 @@ HEADERS = \
 	src/play/answering/answering.h \
 	src/play/arriving/arriving.h \
 	src/play/asking/asking.h \
+	src/play/attaching/attaching.h \
 	src/play/blocks/blocks.h \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
@@ -2568,7 +2572,6 @@ HEADERS = \
 	src/tests/calling_tests/calling_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
-	src/tests/captured_layouts/captured_layouts.h \
 	src/tests/carrying_tests/carrying_tests.h \
 	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
@@ -2758,6 +2761,7 @@ HEADERS = \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_tests/picture_tests.h \
+	src/tests/pieces_tests/pieces_tests.h \
 	src/tests/placement_tests/placement_tests.h \
 	src/tests/placing_tests/placing_tests.h \
 	src/tests/plane_tests/plane_tests.h \

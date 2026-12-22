@@ -37,6 +37,8 @@ namespace physics {
 		float restitution = 0.0f;
 		uint32_t layer = 0;
 		bool sensor = false;
+		bool flat = false;
+		uint64_t source = 0;
 
 	};
 
@@ -55,6 +57,10 @@ namespace physics {
 	};
 
 	mass_facts shapes_mass ( const shape& one, const hull* solid );
+
+	stock::vector3 shapes_middle ( const shape& one, const hull* solid );
+
+	mass_facts shapes_mass_join ( const mass_facts& a, const mass_facts& b );
 
 	bounds shapes_bounds ( const shape& one, const hull* solid, const pose& body );
 

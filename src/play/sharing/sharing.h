@@ -18,6 +18,7 @@ namespace play {
 		stock::vector3 scale;
 		uint32_t spare = 0;
 		uint64_t model = 0;
+		uint64_t parts = 0;
 		uint8_t collider [ SHARING_FORM_BYTES ] = { };
 
 	};
@@ -91,6 +92,7 @@ namespace play {
 		stock::list < int32_t > free_meshes;
 		uint32_t shaped = 0;
 		stock::list < int32_t > where;
+		stock::list < world::entity > holders;
 		stock::list < shared_table > tables;
 		stock::list < shared_map > maps;
 		stock::list < world::entity > changed;
@@ -152,6 +154,8 @@ namespace play {
 
 	void sharing_place ( world::world& in, shared_space& of, uint32_t index );
 
+	void sharing_hold ( shared_space& of, uint32_t index, world::entity holder );
+
 	void sharing_put ( world::world& in, shared_space& of, world::entity one, int32_t at );
 
 	void sharing_scan_models ( const world::world& in, shared_space& of );
@@ -170,6 +174,10 @@ namespace play {
 		slot = at;
 
 	}
+
+	void sharing_reuse_all ( shared_space& of, physics::body_definition& made );
+
+	void sharing_free ( shared_space& of, int32_t at );
 
 	void sharing_take_out ( shared_space& of, int32_t at );
 

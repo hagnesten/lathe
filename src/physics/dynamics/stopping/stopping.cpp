@@ -1,5 +1,6 @@
 #include "physics/dynamics/stopping/stopping.h"
 #include "physics/collision/tracing/tracing.h"
+#include "physics/dynamics/pieces/pieces.h"
 #include "physics/dynamics/touching/touching.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -28,7 +29,10 @@ void physics::stopping_run ( space& in ) {
 		if ( gone <= STOPPING_LEAST * STOPPING_LEAST )
 			continue;
 
-		float inner = stopping_inner ( in, one );
+		float inner = FRAMES_HUGE;
+
+		for ( int32_t p = 0; p < pieces_count ( in, one ); p++ )
+			inner = stock::min ( inner, stopping_inner ( in, pieces_at ( in, one, p ) ) );
 
 		if ( gone <= inner * inner )
 			continue;
@@ -54,9 +58,7 @@ void physics::stopping_run ( space& in ) {
 
 }
 
-float physics::stopping_inner ( const space& in, const body& one ) {
-
-	const shape& form = one.collider;
+float physics::stopping_inner ( const space& in, const shape& form ) {
 
 	if ( form.kind == shape_kind::SPHERE || form.kind == shape_kind::CAPSULE )
 		return form.radius;
@@ -65,7 +67,10 @@ float physics::stopping_inner ( const space& in, const body& one ) {
 		return stock::min ( form.half.x, stock::min ( form.half.y, form.half.z ) );
 
 	const hull* solid = space_hull_of ( in, form );
-	float inner = one.reach;
+	float inner = FRAMES_HUGE;
+
+	if ( !solid )
+		return inner;
 
 	for ( const hull_face& face : solid->faces )
 		inner = stock::min ( inner, face.offset - stock::dot ( face.normal, solid->centroid ) );
@@ -92,8 +97,13 @@ float physics::stopping_part ( const space& in, int32_t index, float farthest ) 
 		stock::vector3 way = other.motion == BODIES_FIXED ? back : back - in.room.motions [ other.motion ].delta_position;
 		float fraction = 1.0f;
 
-		if ( j != index && !other.collider.sensor && touching_allowed ( in, index, j ) && stopping_meets ( in, one, other, way, fraction ) )
-			first = stock::min ( first, fraction );
+		if ( j == index || other.collider.sensor || !touching_allowed ( in, index, j ) )
+			continue;
+
+		for ( int32_t p = 0; p < pieces_count ( in, one ); p++ )
+			for ( int32_t q = 0; q < pieces_count ( in, other ); q++ )
+				if ( stopping_meets ( in, one, pieces_at ( in, one, p ), other, pieces_at ( in, other, q ), way, fraction ) )
+					first = stock::min ( first, fraction );
 
 	}
 
@@ -101,46 +111,47 @@ float physics::stopping_part ( const space& in, int32_t index, float farthest ) 
 
 }
 
-bool physics::stopping_meets ( const space& in, const body& one, const body& other, stock::vector3 way, float& fraction ) {
+bool physics::stopping_meets ( const space& in, const body& one, const shape& form, const body& other, const shape& target, stock::vector3 way, float& fraction ) {
 
 	shape core;
 	pose start = one.place;
 	pose middle;
+	pose at = pose_multiply ( other.place, target.offset );
 	ray_hit hit;
 
 	core.kind = shape_kind::SPHERE;
-	core.radius = stopping_inner ( in, one ) * STOPPING_CORE;
-	middle.position = one.center - way;
+	core.radius = stopping_inner ( in, form ) * STOPPING_CORE;
+	middle.position = pose_point ( one.place, shapes_middle ( form, space_hull_of ( in, form ) ) ) - way;
 
-	if ( stock::length_squared ( way ) == 0.0f || !stopping_cast ( in, core, middle, way, other, hit ) )
+	if ( stock::length_squared ( way ) == 0.0f || !stopping_cast ( in, core, middle, way, target, at, hit ) )
 		return false;
 
 	fraction = hit.fraction;
 
 	if ( fraction <= 0.0f )
-		return stopping_presses ( in, middle.position, core.radius, way, other );
+		return stopping_presses ( in, middle.position, core.radius, way, target, at );
 
 	start.position = start.position - way;
 
-	if ( stopping_cast ( in, one.collider, start, way, other, hit ) && hit.fraction > 0.0f )
+	if ( stopping_cast ( in, form, start, way, target, at, hit ) && hit.fraction > 0.0f )
 		fraction = stock::min ( fraction, hit.fraction );
 
 	return true;
 
 }
 
-bool physics::stopping_presses ( const space& in, stock::vector3 center, float core, stock::vector3 way, const body& other ) {
+bool physics::stopping_presses ( const space& in, stock::vector3 center, float core, stock::vector3 way, const shape& target, const pose& at ) {
 
 	closest_found near;
 
-	if ( const mesh* ground = space_mesh_of ( in, other.collider ) ) {
+	if ( const mesh* ground = space_mesh_of ( in, target ) ) {
 
-		if ( !tracing_closest ( *ground, bodies_shape_pose ( other ), center, core * 2.0f, near ) )
+		if ( !tracing_closest ( *ground, at, center, core * 2.0f, near ) )
 			return false;
 
 	} else {
 
-		near = casting_closest ( other.collider, space_hull_of ( in, other.collider ), bodies_shape_pose ( other ), center );
+		near = casting_closest ( target, space_hull_of ( in, target ), at, center );
 
 	}
 
@@ -148,15 +159,14 @@ bool physics::stopping_presses ( const space& in, stock::vector3 center, float c
 
 }
 
-bool physics::stopping_cast ( const space& in, const shape& form, const pose& start, stock::vector3 way, const body& other, ray_hit& out ) {
+bool physics::stopping_cast ( const space& in, const shape& form, const pose& start, stock::vector3 way, const shape& target, const pose& at, ray_hit& out ) {
 
 	const hull* solid = space_hull_of ( in, form );
 	pose from = pose_multiply ( start, form.offset );
-	pose at = bodies_shape_pose ( other );
 
-	if ( const mesh* ground = space_mesh_of ( in, other.collider ) )
+	if ( const mesh* ground = space_mesh_of ( in, target ) )
 		return tracing_sweep ( form, solid, from, way, *ground, at, out );
 
-	return casting_shape ( form, solid, from, way, other.collider, space_hull_of ( in, other.collider ), at, out );
+	return casting_shape ( form, solid, from, way, target, space_hull_of ( in, target ), at, out );
 
 }

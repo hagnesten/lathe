@@ -1,4 +1,5 @@
 #include "tests/shared_space_tests/shared_space_tests.h"
+#include "physics/dynamics/pieces/pieces.h"
 #include "play/bodies/bodies.h"
 #include "play/tiling/tiling.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -28,18 +29,28 @@ bool tests::sharing_same_body ( const play::shared_space& a, int32_t i, const pl
 
 	const physics::body& one = a.space.bodies [ i ];
 	const physics::body& two = b.space.bodies [ j ];
-	const physics::hull* first = physics::space_hull_of ( a.space, one.collider );
-	const physics::hull* second = physics::space_hull_of ( b.space, two.collider );
-	bool solid = ( first != nullptr ) == ( second != nullptr );
-
-	if ( first && second )
-		solid = first->points.count ( ) == second->points.count ( ) && stock::bytes_equal ( first->points.data ( ), second->points.data ( ), first->points.count ( ) * static_cast < int64_t > ( sizeof ( stock::vector3 ) ) );
+	int32_t pieces = physics::pieces_count ( a.space, one );
+	bool solid = pieces == physics::pieces_count ( b.space, two );
 
 	auto same = [ ] ( const auto& x, const auto& y ) {
 
 		return stock::bytes_equal ( &x, &y, sizeof ( x ) );
 
 	};
+
+	for ( int32_t p = 0; p < pieces && solid; p++ ) {
+
+		const physics::shape& mine = physics::pieces_at ( a.space, one, p );
+		const physics::shape& other = physics::pieces_at ( b.space, two, p );
+		const physics::hull* first = physics::space_hull_of ( a.space, mine );
+		const physics::hull* second = physics::space_hull_of ( b.space, other );
+
+		solid = ( first != nullptr ) == ( second != nullptr ) && mine.kind == other.kind && mine.source == other.source && same ( mine.offset, other.offset ) && same ( mine.half, other.half ) && same ( mine.radius, other.radius );
+
+		if ( solid && first && second )
+			solid = first->points.count ( ) == second->points.count ( ) && stock::bytes_equal ( first->points.data ( ), second->points.data ( ), first->points.count ( ) * static_cast < int64_t > ( sizeof ( stock::vector3 ) ) );
+
+	}
 
 	return solid && one.key == two.key && one.kind == two.kind && one.sleeping == two.sleeping && one.has_shape == two.has_shape && one.locks == two.locks
 		&& same ( one.place, two.place ) && same ( one.center, two.center ) && same ( one.velocity, two.velocity ) && same ( one.angular_velocity, two.angular_velocity )
@@ -104,7 +115,19 @@ void tests::sharing_edit ( bodies_bench& bench, stock::list < world::entity >& t
 	world::entity one = things [ at ];
 	bool flat = world::world_has ( game, one, game.types.position_2d );
 
-	switch ( dice.roll ( 10 ) ) {
+	switch ( dice.roll ( 12 ) ) {
+
+		case 10:
+		case 11: {
+
+			uint8_t* cell = world::world_write ( game, one, flat ? game.types.collider_2d : game.types.collider_3d );
+
+			if ( cell )
+				cell [ flat ? __builtin_offsetof ( lathe::collider_2d, part ) : __builtin_offsetof ( lathe::collider_3d, part ) ] ^= 1;
+
+			break;
+
+		}
 
 		case 0: {
 

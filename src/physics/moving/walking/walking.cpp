@@ -1,5 +1,6 @@
 #include "physics/moving/walking/walking.h"
 #include "physics/collision/tracing/tracing.h"
+#include "physics/dynamics/pieces/pieces.h"
 #include "stock/math/scalar/scalar.h"
 
 physics::shape physics::walking_shape ( const walk_settings& how, bool crouched, double lifted ) {
@@ -486,15 +487,22 @@ void physics::walking_clear ( const space& in, const walk_settings& how, walk_st
 		if ( one.key == state.stands_on )
 			continue;
 
-		at.position = stock::rough ( state.place );
+		for ( int32_t p = 0; p < pieces_count ( in, one ); p++ ) {
 
-		const mesh* ground = space_mesh_of ( in, one.collider );
-		pose place = pose_multiply ( at, thin.offset );
-		double gap = static_cast < double > ( ground ? tracing_gap ( thin, nullptr, place, *ground, bodies_shape_pose ( one ), static_cast < float > ( how.radius ), normal, overlap ) : casting_distance ( thin, nullptr, place, one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), normal, on_walker, on_body, overlap ) );
-		double deep = how.radius - static_cast < double > ( WALKING_THIN ) - gap;
+			at.position = stock::rough ( state.place );
+			overlap = false;
 
-		if ( !overlap && deep > WALKING_DEEP && stock::abs ( normal.y ) < 0.5f )
-			state.place = state.place - stock::normalize ( stock::vector3d { normal.x, 0.0, normal.z } ) * deep;
+			const shape& form = pieces_at ( in, one, p );
+			const mesh* ground = space_mesh_of ( in, form );
+			pose place = pose_multiply ( at, thin.offset );
+			pose there = pose_multiply ( one.place, form.offset );
+			double gap = static_cast < double > ( ground ? tracing_gap ( thin, nullptr, place, *ground, there, static_cast < float > ( how.radius ), normal, overlap ) : casting_distance ( thin, nullptr, place, form, space_hull_of ( in, form ), there, normal, on_walker, on_body, overlap ) );
+			double deep = how.radius - static_cast < double > ( WALKING_THIN ) - gap;
+
+			if ( !overlap && deep > WALKING_DEEP && stock::abs ( normal.y ) < 0.5f )
+				state.place = state.place - stock::normalize ( stock::vector3d { normal.x, 0.0, normal.z } ) * deep;
+
+		}
 
 	}
 

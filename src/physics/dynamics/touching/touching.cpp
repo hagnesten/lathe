@@ -1,5 +1,6 @@
 #include "physics/dynamics/touching/touching.h"
 #include "physics/collision/meshing/meshing.h"
+#include "physics/dynamics/pieces/pieces.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -15,9 +16,6 @@ bool physics::touching_allowed ( const space& in, int32_t a, int32_t b ) {
 	const body& second = in.bodies [ b ];
 
 	if ( !first.has_shape || !second.has_shape || ( first.collider.sensor && second.collider.sensor ) )
-		return false;
-
-	if ( first.collider.kind == shape_kind::MESH && second.collider.kind == shape_kind::MESH )
 		return false;
 
 	if ( first.kind != body_kind::DYNAMIC && second.kind != body_kind::DYNAMIC ) {
@@ -85,9 +83,9 @@ void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand
 
 		body_pair pair = { first ? index : j, first ? j : index };
 
-		touching_parts_of ( in, one, other, hand.parts );
+		touching_parts_of ( in, in.bodies [ pair.a ], in.bodies [ pair.b ], hand );
 
-		for ( int32_t part : hand.parts ) {
+		for ( int64_t part : hand.parts ) {
 
 			pair.part = part;
 			hand.pairs.push ( pair );
@@ -98,24 +96,77 @@ void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand
 
 }
 
-void physics::touching_parts_of ( const space& in, const body& one, const body& other, stock::list < int32_t >& out ) {
+void physics::touching_parts_of ( const space& in, const body& a, const body& b, step_hand& hand ) {
 
-	const mesh* ground = space_mesh_of ( in, one.collider );
-	const body& solid = ground ? other : one;
-	const body& holder = ground ? one : other;
+	int32_t count_a = pieces_count ( in, a );
+	int32_t count_b = pieces_count ( in, b );
+	piece_part part;
 
-	out.clear ( );
+	hand.parts.clear ( );
 
-	if ( !ground )
-		ground = space_mesh_of ( in, other.collider );
+	if ( count_a == 1 && count_b == 1 && a.collider.kind != shape_kind::MESH && b.collider.kind != shape_kind::MESH ) {
 
-	if ( ground )
-		meshes_find ( *ground, bounds_grow ( shapes_bounds ( solid.collider, space_hull_of ( in, solid.collider ), pose_between ( bodies_shape_pose ( holder ), solid.place ) ), in.settings.speculative ), out );
-	else
-		out.push ( SPACE_NONE );
+		hand.parts.push ( SPACE_NONE );
+
+		return;
+
+	}
+
+	for ( part.a = 0; part.a < count_a; part.a++ ) {
+
+		const shape& first = pieces_at ( in, a, part.a );
+		const mesh* first_mesh = space_mesh_of ( in, first );
+		bounds box = bounds_grow ( shapes_bounds ( first, space_hull_of ( in, first ), a.place ), in.settings.speculative );
+
+		if ( !bounds_overlap ( box, b.box ) )
+			continue;
+
+		for ( part.b = 0; part.b < count_b; part.b++ ) {
+
+			const shape& second = pieces_at ( in, b, part.b );
+			const mesh* second_mesh = space_mesh_of ( in, second );
+
+			part.face = SPACE_NONE;
+
+			if ( ( first_mesh && second_mesh ) || !bounds_overlap ( box, shapes_bounds ( second, space_hull_of ( in, second ), b.place ) ) )
+				continue;
+
+			if ( !first_mesh && !second_mesh ) {
+
+				hand.parts.push ( pieces_pack ( part ) );
+
+				continue;
+
+			}
+
+			const shape& solid = first_mesh ? second : first;
+			const body& mover = first_mesh ? b : a;
+			pose ground = first_mesh ? pose_multiply ( a.place, first.offset ) : pose_multiply ( b.place, second.offset );
+
+			hand.faces.clear ( );
+			meshes_find ( first_mesh ? *first_mesh : *second_mesh, bounds_grow ( shapes_bounds ( solid, space_hull_of ( in, solid ), pose_between ( ground, mover.place ) ), in.settings.speculative ), hand.faces );
+
+			for ( int32_t face : hand.faces ) {
+
+				part.face = face;
+				hand.parts.push ( pieces_pack ( part ) );
+
+			}
+
+		}
+
+	}
 
 }
 
+void physics::touching_mix ( const space& in, contact& out ) {
+
+	piece_part part = pieces_unpack ( out.part );
+
+	if ( pieces_hold ( in, out ) )
+		contacts_mix ( out, pieces_at ( in, in.bodies [ out.a ], part.a ), pieces_at ( in, in.bodies [ out.b ], part.b ) );
+
+}
 void physics::touching_sort_pairs ( space& in ) {
 
 	step_room& room = in.room;
@@ -176,7 +227,7 @@ void physics::touching_plan ( space& in ) {
 			uint64_t key_a = in.bodies [ room.pairs [ i ].a ].key;
 			uint64_t key_b = in.bodies [ room.pairs [ i ].b ].key;
 
-			int32_t part = room.pairs [ i ].part;
+			int64_t part = room.pairs [ i ].part;
 			bool same = before.key_a == key_a && before.key_b == key_b;
 
 			pair = same ? part <= before.part : space_pair_before ( key_a, key_b, before.key_a, before.key_b );
@@ -252,25 +303,30 @@ void physics::touching_collide ( space& in, jobs::pool* workers ) {
 
 }
 
-void physics::touching_shapes ( const space& in, const body& a, const body& b, int32_t part, collide_room& clip, manifold& out ) {
+void physics::touching_shapes ( const space& in, const body& a, const body& b, int64_t part, collide_room& clip, manifold& out ) {
 
-	if ( const mesh* ground = space_mesh_of ( in, a.collider ) ) {
+	piece_part of = pieces_unpack ( part );
+	const shape& first = pieces_at ( in, a, of.a );
+	const shape& second = pieces_at ( in, b, of.b );
+	pose first_at = pose_multiply ( a.place, first.offset );
+	pose second_at = pose_multiply ( b.place, second.offset );
 
-		meshing_collide ( b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), *ground, part, bodies_shape_pose ( a ), in.settings.speculative, clip, out );
+	if ( const mesh* ground = space_mesh_of ( in, first ) ) {
+
+		meshing_collide ( second, space_hull_of ( in, second ), second_at, *ground, of.face, first_at, in.settings.speculative, clip, out );
 		manifolds_flip ( out );
 
-	} else if ( const mesh* below = space_mesh_of ( in, b.collider ) ) {
+	} else if ( const mesh* below = space_mesh_of ( in, second ) ) {
 
-		meshing_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), *below, part, bodies_shape_pose ( b ), in.settings.speculative, clip, out );
+		meshing_collide ( first, space_hull_of ( in, first ), first_at, *below, of.face, second_at, in.settings.speculative, clip, out );
 
 	} else {
 
-		manifolds_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), in.settings.speculative, clip, out );
+		manifolds_collide ( first, space_hull_of ( in, first ), first_at, second, space_hull_of ( in, second ), second_at, in.settings.speculative, clip, out );
 
 	}
 
 }
-
 void physics::touching_pair ( const space& in, const touch_plan& plan, collide_room& clip, contact& out ) {
 
 	const body_pair& pair = in.room.pairs [ plan.pair ];
@@ -283,7 +339,7 @@ void physics::touching_pair ( const space& in, const touch_plan& plan, collide_r
 	out.key_b = b.key;
 	out.part = pair.part;
 	out.sensor = a.collider.sensor || b.collider.sensor;
-	contacts_mix ( out, a.collider, b.collider );
+	touching_mix ( in, out );
 	touching_shapes ( in, a, b, pair.part, clip, out.found );
 
 	float deepest = FRAMES_HUGE;

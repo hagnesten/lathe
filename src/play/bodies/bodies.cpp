@@ -1,4 +1,5 @@
 #include "play/bodies/bodies.h"
+#include "play/attaching/attaching.h"
 #include "play/drawing/drawing.h"
 #include "play/probing/probing.h"
 #include "play/sharing/sharing.h"
@@ -197,7 +198,7 @@ const char* play::bodies_model_of ( const world::world& in, world::entity one, c
 
 bool play::bodies_wrapped ( const world::world& in, world::entity one, const lathe::collider_3d& collider ) {
 
-	const uint8_t* rigid = in.types.rigid_body_3d >= 0 ? world::world_read ( in, one, in.types.rigid_body_3d ) : nullptr;
+	const uint8_t* rigid = attaching_rigid ( in, one, false );
 	uint32_t kind = lathe::BODY_STATIC;
 
 	if ( rigid )
@@ -302,6 +303,8 @@ bool play::bodies_shape_2d ( const uint8_t* collider, stock::vector3 scale, phys
 	stock::bytes_copy ( &out.layer, collider + 36, 4 );
 	out.sensor = collider [ 40 ] != 0;
 	out.offset.position = { center.x * scale.x, center.y * scale.y, 0.0f };
+	out.half.z = BODIES_FLAT_DEPTH;
+	out.flat = true;
 
 	if ( shape == 1 ) {
 
@@ -824,10 +827,26 @@ void play::bodies_ring ( const physics::pose& at, stock::vector3 center, float r
 
 bool play::bodies_collider_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out ) {
 
-	bool solid = in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d );
-	bool flat = !solid && in.types.collider_2d >= 0 && world::world_has ( in, one, in.types.collider_2d );
+	bool flat = in.types.rigid_body_2d >= 0 && world::world_has ( in, one, in.types.rigid_body_2d );
+	stock::list < attached_part > parts;
 
 	out.clear ( );
+
+	bool drawn = bodies_shape_lines ( in, one, out );
+
+	attaching_find ( in, one, drawing_place ( in, one ).scale, flat, parts );
+
+	for ( const attached_part& part : parts )
+		drawn = bodies_shape_lines ( in, part.one, out ) || drawn;
+
+	return drawn;
+
+}
+
+bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out ) {
+
+	bool solid = in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d );
+	bool flat = !solid && in.types.collider_2d >= 0 && world::world_has ( in, one, in.types.collider_2d );
 
 	if ( !solid && !flat )
 		return bodies_tile_lines ( in, one, out );

@@ -1,4 +1,5 @@
 #include "play/flattening/silhouettes/silhouettes.h"
+#include "play/attaching/attaching.h"
 #include "play/solids/solids.h"
 #include "play/bodies/bodies.h"
 #include "physics/geometry/meshes/meshes.h"
@@ -186,7 +187,7 @@ void play::silhouettes_solid ( const world::world& in, world::entity one, const 
 	flat_outline made;
 	stock::quaternion turn = stock::normalize ( placed.rotation );
 	stock::vector3 middle = form.offset.position;
-	const uint8_t* rigid = in.types.rigid_body_3d >= 0 ? world::world_read ( in, one, in.types.rigid_body_3d ) : nullptr;
+	const uint8_t* rigid = attaching_rigid ( in, one, false );
 
 	auto spot = [ & ] ( stock::vector3 local ) {
 

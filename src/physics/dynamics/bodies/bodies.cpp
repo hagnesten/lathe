@@ -3,34 +3,27 @@
 
 void physics::bodies_mass ( body& one, const hull* solid, float given_mass ) {
 
+	mass_facts facts;
+
+	if ( one.has_shape )
+		facts = shapes_mass ( one.collider, solid );
+
+	bodies_weigh ( one, facts, given_mass );
+	one.reach = one.has_shape ? shapes_reach ( one.collider, solid, one.local_center ) : 0.0f;
+
+}
+
+void physics::bodies_weigh ( body& one, mass_facts facts, float given_mass ) {
+
+	stock::matrix3 inverse;
+
 	one.mass = 0.0f;
 	one.inverse_mass = 0.0f;
 	one.local_center = { 0.0f, 0.0f, 0.0f };
 	one.inverse_inertia = stock::diagonal ( { 0.0f, 0.0f, 0.0f } );
-	one.reach = one.has_shape ? shapes_reach ( one.collider, solid, one.local_center ) : 0.0f;
 
 	if ( one.kind != body_kind::DYNAMIC )
 		return;
-
-	mass_facts facts;
-
-	if ( one.has_shape ) {
-
-		facts = shapes_mass ( one.collider, solid );
-
-	} else {
-
-		facts.mass = 1.0f;
-		facts.inertia = stock::diagonal ( { 0.4f, 0.4f, 0.4f } );
-
-	}
-
-	if ( given_mass > 0.0f && facts.mass > 0.0f ) {
-
-		facts.inertia = facts.inertia * ( given_mass / facts.mass );
-		facts.mass = given_mass;
-
-	}
 
 	if ( !( facts.mass > 0.0f ) ) {
 
@@ -39,7 +32,12 @@ void physics::bodies_mass ( body& one, const hull* solid, float given_mass ) {
 
 	}
 
-	stock::matrix3 inverse;
+	if ( given_mass > 0.0f ) {
+
+		facts.inertia = facts.inertia * ( given_mass / facts.mass );
+		facts.mass = given_mass;
+
+	}
 
 	one.mass = facts.mass;
 	one.inverse_mass = 1.0f / facts.mass;
@@ -48,10 +46,7 @@ void physics::bodies_mass ( body& one, const hull* solid, float given_mass ) {
 	if ( stock::invert ( facts.inertia, inverse ) )
 		one.inverse_inertia = inverse;
 
-	one.reach = one.has_shape ? shapes_reach ( one.collider, solid, one.local_center ) : 0.0f;
-
 }
-
 void physics::bodies_place ( body& one, const pose& place ) {
 
 	one.place = place;

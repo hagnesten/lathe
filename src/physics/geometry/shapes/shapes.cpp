@@ -4,13 +4,30 @@
 physics::mass_facts physics::shapes_mass ( const shape& one, const hull* solid ) {
 
 	mass_facts made;
-	stock::vector3 center;
 	stock::matrix3 inertia;
 	float r = one.radius;
 
 	inertia = stock::diagonal ( { 0.0f, 0.0f, 0.0f } );
 
-	if ( one.kind == shape_kind::SPHERE ) {
+	if ( one.kind == shape_kind::SPHERE && one.flat ) {
+
+		made.mass = one.density * stock::pi_float * r * r * 2.0f * one.half.z;
+
+		float spin = 0.5f * made.mass * r * r;
+
+		inertia = stock::diagonal ( { spin, spin, spin } );
+
+	} else if ( one.kind == shape_kind::CAPSULE && one.flat ) {
+
+		float h = one.half_height;
+		float middle = one.density * 8.0f * r * h * one.half.z;
+		float caps = one.density * stock::pi_float * r * r * 2.0f * one.half.z;
+		float spin = middle * ( h * h + r * r ) / 3.0f + caps * ( 0.5f * r * r + h * h + 8.0f * h * r / ( 3.0f * stock::pi_float ) );
+
+		made.mass = middle + caps;
+		inertia = stock::diagonal ( { spin, spin, spin } );
+
+	} else if ( one.kind == shape_kind::SPHERE ) {
 
 		made.mass = one.density * 4.0f / 3.0f * stock::pi_float * r * r * r;
 
@@ -42,13 +59,38 @@ physics::mass_facts physics::shapes_mass ( const shape& one, const hull* solid )
 	} else if ( solid ) {
 
 		made.mass = one.density * solid->volume;
-		center = solid->centroid;
 		inertia = solid->inertia * one.density;
 
 	}
 
-	made.center = one.offset.position + stock::rotate ( one.offset.rotation, center );
+	made.center = shapes_middle ( one, solid );
 	made.inertia = frames_rotate_inertia ( inertia, one.offset.rotation );
+
+	return made;
+
+}
+
+stock::vector3 physics::shapes_middle ( const shape& one, const hull* solid ) {
+
+	return one.offset.position + stock::rotate ( one.offset.rotation, solid ? solid->centroid : stock::vector3 ( ) );
+
+}
+
+physics::mass_facts physics::shapes_mass_join ( const mass_facts& a, const mass_facts& b ) {
+
+	mass_facts made;
+
+	made.mass = a.mass + b.mass;
+
+	if ( !( made.mass > 0.0f ) )
+		return made;
+
+	made.center = ( a.center * a.mass + b.center * b.mass ) / made.mass;
+
+	stock::vector3 away = a.center - b.center;
+	float across = stock::length_squared ( away );
+
+	made.inertia = a.inertia + b.inertia + ( stock::diagonal ( { across, across, across } ) - stock::outer ( away, away ) ) * ( a.mass * b.mass / made.mass );
 
 	return made;
 

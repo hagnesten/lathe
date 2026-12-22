@@ -14,9 +14,9 @@ float physics::waking_gap ( space& in, const body& a, const body& b ) {
 	step_hand& hand = in.room.hands [ 0 ];
 	float gap = in.settings.speculative;
 
-	touching_parts_of ( in, a, b, hand.parts );
+	touching_parts_of ( in, a, b, hand );
 
-	for ( int32_t part : hand.parts ) {
+	for ( int64_t part : hand.parts ) {
 
 		manifold found;
 
@@ -117,7 +117,7 @@ void physics::waking_near ( space& in, int32_t index ) {
 		if ( at < in.contacts.count ( ) && in.contacts [ at ].key_a == key_a && in.contacts [ at ].key_b == key_b )
 			continue;
 
-		if ( waking_gap ( in, one, other ) >= in.settings.speculative - WAKING_MOVED )
+		if ( waking_gap ( in, one.key < other.key ? one : other, one.key < other.key ? other : one ) >= in.settings.speculative - WAKING_MOVED )
 			continue;
 
 		if ( waking_rests ( one ) && ( in.room.marks [ index ] & WAKING_KNOWN ) )

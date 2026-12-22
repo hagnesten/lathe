@@ -1,4 +1,5 @@
 #include "play/flattening/flatten/flatten.h"
+#include "play/attaching/attaching.h"
 #include "play/flattening/handover/handover.h"
 #include "play/bodies/bodies.h"
 #include "world/queries/queries.h"
@@ -400,6 +401,7 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 
 	physics::space_settings rules;
 	stock::list < world::entity > found;
+	stock::list < attached_part > parts;
 	flat_view view = silhouettes_view ( settings.turn );
 	flat_shapes merged;
 
@@ -408,6 +410,7 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 	bodies_settings ( in, true, rules );
 	physics::space_start ( space, rules );
 	flatten_bodies ( in, found );
+	attaching_leave_out ( in, found, true );
 
 	for ( world::entity one : found ) {
 
@@ -420,19 +423,10 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 		made.position = { at.x, at.y, 0.0f };
 		made.rotation = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, flatten_roll ( placed.rotation ) );
 		made.has_shape = collider && bodies_shape_2d ( collider, placed.scale, made.collider );
+		attaching_find ( in, one, placed.scale, true, parts );
+		attaching_shapes ( in, parts, true, space, made );
 		made.sleeping = made.sleeping && made.has_shape;
-
-		int32_t index = physics::space_add_body ( space, made );
-		physics::body& added = space.bodies [ index ];
-
-		if ( added.kind == physics::body_kind::DYNAMIC && made.has_shape && made.collider.kind == physics::shape_kind::SPHERE ) {
-
-			float disc = 0.5f * added.mass * made.collider.radius * made.collider.radius;
-
-			added.inverse_inertia = stock::diagonal ( { 0.0f, 0.0f, disc > 0.0f ? 1.0f / disc : 0.0f } );
-
-		}
-
+		physics::space_add_body ( space, made );
 		owners.push ( one );
 
 	}
