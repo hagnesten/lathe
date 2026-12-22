@@ -145,7 +145,7 @@ bool play::interface_style_poll ( gui::stage& on, int64_t now ) {
 	os::file_modified ( on.sheet_path, stamp );
 	os::file_size ( on.sheet_path, size );
 
-	if ( stamp == on.sheet_stamp && size == on.sheet_size )
+	if ( stamp == on.sheet_stamp && size == on.sheet_size && interface_fonts_stamp ( on.font_paths ) == on.font_stamp )
 		return false;
 
 	return interface_style_read ( on );
@@ -178,6 +178,13 @@ bool play::interface_style_read ( gui::stage& on ) {
 
 	}
 
+	on.font_paths.clear ( );
+
+	for ( const gui::sheet_font& font : made.fonts )
+		on.font_paths.push ( stock::path_is_absolute ( font.path ) ? font.path : stock::path_join ( on.sheet_root, font.path ) );
+
+	on.font_stamp = interface_fonts_stamp ( on.font_paths );
+
 	if ( !interface_fonts_load ( on.sheet_root, made, loaded, why ) ) {
 
 		on.sheet_problem = stock::text ( stock::writer ( ).add ( stock::path_name ( on.sheet_path ) ).add ( ", " ).add ( why ).get ( ) );
@@ -199,6 +206,25 @@ bool play::interface_style_read ( gui::stage& on ) {
 	on.sheet_problem = stock::text ( );
 
 	return true;
+
+}
+
+uint64_t play::interface_fonts_stamp ( const stock::list < stock::text >& paths ) {
+
+	uint64_t mixed = 0;
+
+	for ( const stock::text& path : paths ) {
+
+		int64_t stamp = 0;
+		int64_t size = -1;
+
+		os::file_modified ( path, stamp );
+		os::file_size ( path, size );
+		mixed = ( mixed ^ static_cast < uint64_t > ( stamp ) ) * 0x9e3779b97f4a7c15ull + static_cast < uint64_t > ( size );
+
+	}
+
+	return mixed;
 
 }
 

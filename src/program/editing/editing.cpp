@@ -1714,6 +1714,22 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( frames <= 0 )
 			editing_assets ( made, paint, assets_watch, assets_root );
 
+		stock::text outside;
+
+		if ( frames <= 0 && !doing_look ( state, os::clock_now ( ), outside ) ) {
+
+			workshop::shell_say ( made, outside.get ( ) );
+			made.status_wrong = true;
+
+		}
+
+		if ( !state.adopted.empty ( ) ) {
+
+			workshop::shell_say ( made, state.adopted.get ( ) );
+			state.adopted = stock::text ( );
+
+		}
+
 		editing_advance ( made, now, feeding_elapsed ( !feed.empty ( ), play::timing_interval ( made.play.time ), now, previous ), frames > 0, waiting );
 		previous = now;
 

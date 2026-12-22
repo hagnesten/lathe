@@ -12,6 +12,9 @@
 #include "workshop/actions/actions.h"
 #include "content/cooking/serving/serving.h"
 
+#define DOING_EMPTY_SCENE "lathe scene 1\n"
+#define DOING_LOOK 250000000ll
+
 namespace program {
 
 	struct doing_state {
@@ -25,6 +28,12 @@ namespace program {
 		workshop::action_registry registry;
 		workshop::action_context at;
 		stock::text file;
+		stock::text file_text;
+		int64_t file_stamp = 0;
+		int64_t file_size = -1;
+		int64_t file_checked = 0;
+		stock::text file_problem;
+		stock::text adopted;
 		uint32_t scene = 0;
 		workshop::project opened;
 		content::serving_hold served;
@@ -45,6 +54,12 @@ namespace program {
 	void doing_follow ( doing_state& state );
 
 	bool doing_save ( doing_state& state, stock::text& why );
+
+	void doing_known ( doing_state& state, const char* text, int32_t size );
+
+	bool doing_adopt ( doing_state& state, stock::text& why );
+
+	bool doing_look ( doing_state& state, int64_t now, stock::text& why );
 
 	bool doing_switch ( doing_state& state, const char* file, stock::text& why );
 

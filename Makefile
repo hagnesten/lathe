@@ -1033,6 +1033,7 @@ SOURCES = \
 	src/stock/threading/atomic/atomic.cpp \
 	src/tests/acting_tests/acting_tests.cpp \
 	src/tests/actions_tests/actions_tests.cpp \
+	src/tests/adopting_tests/adopting_tests.cpp \
 	src/tests/analysis_tests/analysis_tests.cpp \
 	src/tests/animator_tests/animator_tests.cpp \
 	src/tests/answering_tests/answering_tests.cpp \
@@ -1453,6 +1454,7 @@ SOURCES = \
 	src/video/vp8_writing/vp8_writing.cpp \
 	src/video/waves/waves.cpp \
 	src/workshop/actions/actions.cpp \
+	src/workshop/adopting/adopting.cpp \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/assisting/assisting.cpp \
 	src/workshop/bending/bending.cpp \
@@ -2705,6 +2707,7 @@ HEADERS = \
 	src/stock/threading/atomic/atomic.h \
 	src/tests/acting_tests/acting_tests.h \
 	src/tests/actions_tests/actions_tests.h \
+	src/tests/adopting_tests/adopting_tests.h \
 	src/tests/analysis_tests/analysis_tests.h \
 	src/tests/animator_tests/animator_tests.h \
 	src/tests/answering_tests/answering_tests.h \
@@ -3126,6 +3129,7 @@ HEADERS = \
 	src/video/vp8_writing/vp8_writing.h \
 	src/video/waves/waves.h \
 	src/workshop/actions/actions.h \
+	src/workshop/adopting/adopting.h \
 	src/workshop/arranging/arranging.h \
 	src/workshop/assisting/assisting.h \
 	src/workshop/bending/bending.h \

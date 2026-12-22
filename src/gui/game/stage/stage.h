@@ -65,6 +65,8 @@ namespace gui {
 		stock::text sheet_problem;
 		int64_t sheet_stamp = 0;
 		int64_t sheet_size = -1;
+		stock::list < stock::text > font_paths;
+		uint64_t font_stamp = 0;
 		int64_t sheet_checked = 0;
 		int32_t sheet_loads = 0;
 		float scale = 1.0f;

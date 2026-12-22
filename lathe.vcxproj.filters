@@ -3460,6 +3460,9 @@
     <Filter Include="src\tests\actions_tests">
       <UniqueIdentifier>{2E542898-ABEB-8AF6-0D01-C9C8D60D20B8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\adopting_tests">
+      <UniqueIdentifier>{A68C4618-0FE6-906D-936E-4AAE7C86316B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\analysis_tests">
       <UniqueIdentifier>{6FEBAE23-5CFB-F3D8-0820-311A2EEA4546}</UniqueIdentifier>
     </Filter>
@@ -4737,6 +4740,9 @@
     </Filter>
     <Filter Include="src\workshop\actions">
       <UniqueIdentifier>{0B07090E-CB30-D3B2-2AA5-349BB98F4F95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\adopting">
+      <UniqueIdentifier>{42253F7A-794C-6F1F-9032-7F0850102D17}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\arranging">
       <UniqueIdentifier>{44BF300A-FCE4-593B-09D8-C16853D82460}</UniqueIdentifier>
@@ -8385,6 +8391,9 @@
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp">
       <Filter>src\tests\actions_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\adopting_tests\adopting_tests.cpp">
+      <Filter>src\tests\adopting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\analysis_tests\analysis_tests.cpp">
       <Filter>src\tests\analysis_tests</Filter>
     </ClCompile>
@@ -9644,6 +9653,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\actions\actions.cpp">
       <Filter>src\workshop\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\adopting\adopting.cpp">
+      <Filter>src\workshop\adopting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <Filter>src\workshop\arranging</Filter>
@@ -13358,6 +13370,9 @@
     <ClInclude Include="src\tests\actions_tests\actions_tests.h">
       <Filter>src\tests\actions_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\adopting_tests\adopting_tests.h">
+      <Filter>src\tests\adopting_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\analysis_tests\analysis_tests.h">
       <Filter>src\tests\analysis_tests</Filter>
     </ClInclude>
@@ -14620,6 +14635,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\actions\actions.h">
       <Filter>src\workshop\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\adopting\adopting.h">
+      <Filter>src\workshop\adopting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\arranging\arranging.h">
       <Filter>src\workshop\arranging</Filter>

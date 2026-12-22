@@ -2,6 +2,7 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "workshop/browsing/browsing.h"
 #include "program/commands/commands.h"
+#include "workshop/adopting/adopting.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "world/lines/lines.h"
@@ -120,6 +121,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 
 	}
 
+	doing_known ( state, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 	workshop::journal_open ( state.doc, file, *state.game, state.set, state.scene );
 	state.at.doc = &state.doc;
 
@@ -228,6 +230,7 @@ bool program::doing_switch ( doing_state& state, const char* file, stock::text& 
 	world::scenes_unload ( *state.game, state.set, state.scene );
 	state.scene = scene;
 	state.file = path;
+	doing_known ( state, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 	doing_follow ( state );
 	workshop::journal_open ( state.doc, path.get ( ), *state.game, state.set, state.scene );
 	state.at.doc = &state.doc;
@@ -256,6 +259,12 @@ bool program::doing_save ( doing_state& state, stock::text& why ) {
 
 	stock::lines_writer saved;
 
+	if ( !doing_adopt ( state, why ) )
+		return false;
+
+	if ( state.doc.open )
+		return true;
+
 	doing_follow ( state );
 	world::scenes_save ( *state.game, state.scene, saved );
 
@@ -267,7 +276,93 @@ bool program::doing_save ( doing_state& state, stock::text& why ) {
 
 	}
 
+	doing_known ( state, saved.out.get ( ), saved.out.size ( ) );
 	workshop::journal_saved ( state.doc );
+
+	return true;
+
+}
+
+void program::doing_known ( doing_state& state, const char* text, int32_t size ) {
+
+	state.file_text = stock::text ( text, size );
+	state.file_problem = stock::text ( );
+	os::file_modified ( state.file, state.file_stamp );
+	os::file_size ( state.file, state.file_size );
+
+}
+
+bool program::doing_adopt ( doing_state& state, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	workshop::adopted_count count;
+	stock::text problem;
+	bool clean = !workshop::journal_dirty ( state.doc );
+
+	if ( state.doc.open || os::file_load ( state.file, bytes ) != os::file_error::NONE )
+		return true;
+
+	stock::text now ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	if ( now == state.file_text )
+		return true;
+
+	stock::text base = state.file_text.empty ( ) ? stock::text ( DOING_EMPTY_SCENE ) : state.file_text;
+
+	if ( !workshop::adopting_scene ( state.doc, base, now, count, problem ) ) {
+
+		why = stock::writer ( ).add ( stock::path_name ( state.file ) ).add ( " was changed outside and cannot be read: " ).add ( problem ).add ( ". Nothing is saved over it until it reads again or is deleted" ).take ( );
+
+		return false;
+
+	}
+
+	doing_known ( state, now.get ( ), now.size ( ) );
+
+	if ( clean && count.kept == 0 )
+		workshop::journal_saved ( state.doc );
+
+	if ( count.changed == 0 && count.kept == 0 )
+		return true;
+
+	stock::writer said;
+
+	said.add ( stock::path_name ( state.file ) ).add ( " was changed outside: took in " ).number ( count.changed ).add ( count.changed == 1 ? " change" : " changes" );
+
+	if ( count.kept > 0 )
+		said.add ( ", kept " ).number ( count.kept ).add ( " of yours that it removed or that you had removed" );
+
+	state.adopted = said.take ( );
+
+	return true;
+
+}
+
+bool program::doing_look ( doing_state& state, int64_t now, stock::text& why ) {
+
+	int64_t stamp = 0;
+	int64_t size = -1;
+
+	if ( !state.at.doc || state.file.empty ( ) || state.doc.open || ( state.file_checked != 0 && now >= state.file_checked && now - state.file_checked < DOING_LOOK ) )
+		return true;
+
+	state.file_checked = now;
+
+	if ( os::file_modified ( state.file, stamp ) != os::file_error::NONE || os::file_size ( state.file, size ) != os::file_error::NONE || ( stamp == state.file_stamp && size == state.file_size ) )
+		return true;
+
+	if ( !doing_adopt ( state, why ) ) {
+
+		bool told = why == state.file_problem;
+
+		state.file_problem = why;
+
+		return told;
+
+	}
+
+	state.file_stamp = stamp;
+	state.file_size = size;
 
 	return true;
 
@@ -297,6 +392,12 @@ void program::doing_reset ( doing_state& state ) {
 	state.plan = world::schedule ( );
 	state.doc = workshop::document ( );
 	state.file = stock::text ( );
+	state.file_text = stock::text ( );
+	state.file_problem = stock::text ( );
+	state.adopted = stock::text ( );
+	state.file_stamp = 0;
+	state.file_size = -1;
+	state.file_checked = 0;
 	state.scene = 0;
 	state.opened = workshop::project ( );
 	state.served.close ( );

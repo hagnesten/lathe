@@ -1001,6 +1001,7 @@
     <ClCompile Include="src\stock\threading\atomic\atomic.cpp" />
     <ClCompile Include="src\tests\acting_tests\acting_tests.cpp" />
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp" />
+    <ClCompile Include="src\tests\adopting_tests\adopting_tests.cpp" />
     <ClCompile Include="src\tests\analysis_tests\analysis_tests.cpp" />
     <ClCompile Include="src\tests\animator_tests\animator_tests.cpp" />
     <ClCompile Include="src\tests\answering_tests\answering_tests.cpp" />
@@ -1421,6 +1422,7 @@
     <ClCompile Include="src\video\vp8_writing\vp8_writing.cpp" />
     <ClCompile Include="src\video\waves\waves.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
+    <ClCompile Include="src\workshop\adopting\adopting.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
     <ClCompile Include="src\workshop\assisting\assisting.cpp" />
     <ClCompile Include="src\workshop\bending\bending.cpp" />
@@ -2660,6 +2662,7 @@
     <ClInclude Include="src\stock\threading\atomic\atomic.h" />
     <ClInclude Include="src\tests\acting_tests\acting_tests.h" />
     <ClInclude Include="src\tests\actions_tests\actions_tests.h" />
+    <ClInclude Include="src\tests\adopting_tests\adopting_tests.h" />
     <ClInclude Include="src\tests\analysis_tests\analysis_tests.h" />
     <ClInclude Include="src\tests\animator_tests\animator_tests.h" />
     <ClInclude Include="src\tests\answering_tests\answering_tests.h" />
@@ -3081,6 +3084,7 @@
     <ClInclude Include="src\video\vp8_writing\vp8_writing.h" />
     <ClInclude Include="src\video\waves\waves.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
+    <ClInclude Include="src\workshop\adopting\adopting.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\assisting\assisting.h" />
     <ClInclude Include="src\workshop\bending\bending.h" />

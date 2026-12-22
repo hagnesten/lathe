@@ -146,7 +146,7 @@ Hover and press blend in over a few hundredths of a second, as in the editor; fo
 
 Reading refuses, with its line, a sheet of another version, an unknown setting, tone or class setting, a class or font named twice, a font used before it is declared, a state before something that is not a color, a color that is not one, and a number out of its range. Comments start with `#`.
 
-The editor and a shipped game look at the sheet's file four times a second and read it again when it changes, together with its fonts, so the interface restyles while the game runs. A sheet that no longer reads leaves the last good one in place; the problem, with its line, is kept on the stage (`sheet_problem`). A shipped game whose sheet does not read refuses to start and says why.
+The editor and a shipped game look at the sheet's file and its font files four times a second and read them again when one changes, so the interface restyles while the game runs. A sheet that no longer reads leaves the last good one in place; the problem, with its line, is kept on the stage (`sheet_problem`). A shipped game whose sheet does not read refuses to start and says why.
 
 ## Focus, keyboard and gamepad
 

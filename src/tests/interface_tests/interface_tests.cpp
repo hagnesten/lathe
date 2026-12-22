@@ -1041,8 +1041,15 @@ void tests::interface_styles_reload_when_the_file_changes ( check& report ) {
 	play = interface_find ( bench.on, gui::node_kind::BUTTON, "Play" );
 	report.expect ( play && play->height == 48.0f && bench.on.fonts [ 0 ].id != first_face, "and the button follows it, its font under a new face" );
 
+	uint32_t second_face = bench.on.fonts [ 0 ].id;
+
+	build_write ( root, "fonts/pixel.ttf", "half a font" );
+	report.expect ( !play::interface_style_poll ( bench.on, now + INTERFACE_POLL * 3 ) && bench.on.fonts [ 0 ].id == second_face && !bench.on.sheet_problem.empty ( ), "a font caught half written keeps the one before" );
+	font.push ( 0 );
+	os::file_save ( stock::path_join ( root, "fonts/pixel.ttf" ), font );
+	report.expect ( play::interface_style_poll ( bench.on, now + INTERFACE_POLL * 5 ) && bench.on.fonts [ 0 ].id != second_face && bench.on.sheet_problem.empty ( ), "and a changed font is read again with the sheet untouched" );
 	build_write ( root, "game.style", broken );
-	report.expect ( !play::interface_style_poll ( bench.on, now + INTERFACE_POLL * 3 ), "a broken sheet does not load" );
+	report.expect ( !play::interface_style_poll ( bench.on, now + INTERFACE_POLL * 7 ), "a broken sheet does not load" );
 	report.expect ( bench.on.sheet_problem.starts ( "game.style, line 3:" ), bench.on.sheet_problem.get ( ) );
 	interface_styled_frame ( bench, -1.0f, -1.0f, false );
 	play = interface_find ( bench.on, gui::node_kind::BUTTON, "Play" );
