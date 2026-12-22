@@ -2128,6 +2128,21 @@
     <Filter Include="src\tests\math_references">
       <UniqueIdentifier>{E64FA81D-86BA-B322-9188-A1B3D51E22AD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\math_references\circular">
+      <UniqueIdentifier>{5A820956-B159-7E55-E6A2-FB678EB0FD39}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_references\growth">
+      <UniqueIdentifier>{237FFD71-1D0A-3FDC-BBB9-978E23D59372}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_references\hyperbolic">
+      <UniqueIdentifier>{3F2F6BF1-EE6C-A823-8A3E-1E8D1FEAF5DE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_references\reference">
+      <UniqueIdentifier>{CAB1043D-357A-28B5-8DFD-250D4ED8804C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_references\roots">
+      <UniqueIdentifier>{5F92F79C-F431-9544-6D95-8BB5707865AA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\math_scalar_tests">
       <UniqueIdentifier>{0BCBECA9-58E8-2FFC-B854-59104C6A896C}</UniqueIdentifier>
     </Filter>
@@ -2313,6 +2328,18 @@
     </Filter>
     <Filter Include="src\tests\shapes_tests">
       <UniqueIdentifier>{8F66695A-824D-91D8-FE27-38829E26D12C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shell_hierarchy_tests">
+      <UniqueIdentifier>{88225B54-375D-11B2-AFF9-9AC0DE7C1817}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shell_inspector_tests">
+      <UniqueIdentifier>{2F3BB6A5-B138-164E-746D-370EE36DABE2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shell_scene_tests">
+      <UniqueIdentifier>{2DED3B78-F50B-A552-27FC-66E9BBC90803}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shell_start_tests">
+      <UniqueIdentifier>{E4219E74-94AB-F412-4B96-F312205C9374}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\shell_tests">
       <UniqueIdentifier>{19C8A7ED-75F7-A19A-5EE7-A1722335880A}</UniqueIdentifier>
@@ -4566,8 +4593,17 @@
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClCompile>
-    <ClCompile Include="src\tests\math_references\math_references.cpp">
-      <Filter>src\tests\math_references</Filter>
+    <ClCompile Include="src\tests\math_references\circular\circular.cpp">
+      <Filter>src\tests\math_references\circular</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\math_references\growth\growth.cpp">
+      <Filter>src\tests\math_references\growth</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\math_references\hyperbolic\hyperbolic.cpp">
+      <Filter>src\tests\math_references\hyperbolic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\math_references\roots\roots.cpp">
+      <Filter>src\tests\math_references\roots</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp">
       <Filter>src\tests\math_scalar_tests</Filter>
@@ -4754,6 +4790,18 @@
     </ClCompile>
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
       <Filter>src\tests\shapes_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp">
+      <Filter>src\tests\shell_hierarchy_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shell_inspector_tests\shell_inspector_tests.cpp">
+      <Filter>src\tests\shell_inspector_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shell_scene_tests\shell_scene_tests.cpp">
+      <Filter>src\tests\shell_scene_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shell_start_tests\shell_start_tests.cpp">
+      <Filter>src\tests\shell_start_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp">
       <Filter>src\tests\shell_tests</Filter>
@@ -7106,8 +7154,20 @@
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClInclude>
-    <ClInclude Include="src\tests\math_references\math_references.h">
-      <Filter>src\tests\math_references</Filter>
+    <ClInclude Include="src\tests\math_references\circular\circular.h">
+      <Filter>src\tests\math_references\circular</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_references\growth\growth.h">
+      <Filter>src\tests\math_references\growth</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_references\hyperbolic\hyperbolic.h">
+      <Filter>src\tests\math_references\hyperbolic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_references\reference\reference.h">
+      <Filter>src\tests\math_references\reference</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_references\roots\roots.h">
+      <Filter>src\tests\math_references\roots</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h">
       <Filter>src\tests\math_scalar_tests</Filter>
@@ -7294,6 +7354,18 @@
     </ClInclude>
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h">
       <Filter>src\tests\shapes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h">
+      <Filter>src\tests\shell_hierarchy_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shell_inspector_tests\shell_inspector_tests.h">
+      <Filter>src\tests\shell_inspector_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shell_scene_tests\shell_scene_tests.h">
+      <Filter>src\tests\shell_scene_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shell_start_tests\shell_start_tests.h">
+      <Filter>src\tests\shell_start_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shell_tests\shell_tests.h">
       <Filter>src\tests\shell_tests</Filter>

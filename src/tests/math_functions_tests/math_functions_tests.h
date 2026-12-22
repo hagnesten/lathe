@@ -1,7 +1,10 @@
 #pragma once
 
 #include "tests/suite/suite.h"
-#include "tests/math_references/math_references.h"
+#include "tests/math_references/circular/circular.h"
+#include "tests/math_references/growth/growth.h"
+#include "tests/math_references/hyperbolic/hyperbolic.h"
+#include "tests/math_references/roots/roots.h"
 
 #define MATH_FUNCTIONS_BOUND 1.0
 #define MATH_FUNCTIONS_SWEEP 20000

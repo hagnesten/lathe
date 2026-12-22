@@ -631,7 +631,10 @@ SOURCES = \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
 	src/tests/math_functions_tests/math_functions_tests.cpp \
-	src/tests/math_references/math_references.cpp \
+	src/tests/math_references/circular/circular.cpp \
+	src/tests/math_references/growth/growth.cpp \
+	src/tests/math_references/hyperbolic/hyperbolic.cpp \
+	src/tests/math_references/roots/roots.cpp \
 	src/tests/math_scalar_tests/math_scalar_tests.cpp \
 	src/tests/math_space_tests/math_space_tests.cpp \
 	src/tests/math_tools/math_tools.cpp \
@@ -694,6 +697,10 @@ SOURCES = \
 	src/tests/shade_processor_tests/shade_processor_tests.cpp \
 	src/tests/shade_spirv_tests/shade_spirv_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
+	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.cpp \
+	src/tests/shell_inspector_tests/shell_inspector_tests.cpp \
+	src/tests/shell_scene_tests/shell_scene_tests.cpp \
+	src/tests/shell_start_tests/shell_start_tests.cpp \
 	src/tests/shell_tests/shell_tests.cpp \
 	src/tests/shelving_tests/shelving_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
@@ -1493,7 +1500,11 @@ HEADERS = \
 	src/tests/live_tests/live_tests.h \
 	src/tests/machining_tests/machining_tests.h \
 	src/tests/math_functions_tests/math_functions_tests.h \
-	src/tests/math_references/math_references.h \
+	src/tests/math_references/circular/circular.h \
+	src/tests/math_references/growth/growth.h \
+	src/tests/math_references/hyperbolic/hyperbolic.h \
+	src/tests/math_references/reference/reference.h \
+	src/tests/math_references/roots/roots.h \
 	src/tests/math_scalar_tests/math_scalar_tests.h \
 	src/tests/math_space_tests/math_space_tests.h \
 	src/tests/math_tools/math_tools.h \
@@ -1556,6 +1567,10 @@ HEADERS = \
 	src/tests/shade_processor_tests/shade_processor_tests.h \
 	src/tests/shade_spirv_tests/shade_spirv_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
+	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.h \
+	src/tests/shell_inspector_tests/shell_inspector_tests.h \
+	src/tests/shell_scene_tests/shell_scene_tests.h \
+	src/tests/shell_start_tests/shell_start_tests.h \
 	src/tests/shell_tests/shell_tests.h \
 	src/tests/shelving_tests/shelving_tests.h \
 	src/tests/ship_tests/ship_tests.h \

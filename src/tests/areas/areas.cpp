@@ -138,6 +138,10 @@
 #include "tests/shade_spirv_tests/shade_spirv_tests.h"
 #include "tests/shapes_tests/shapes_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "tests/shell_hierarchy_tests/shell_hierarchy_tests.h"
+#include "tests/shell_inspector_tests/shell_inspector_tests.h"
+#include "tests/shell_scene_tests/shell_scene_tests.h"
+#include "tests/shell_start_tests/shell_start_tests.h"
 #include "tests/shelving_tests/shelving_tests.h"
 #include "tests/ship_tests/ship_tests.h"
 #include "tests/skeleton_tests/skeleton_tests.h"
@@ -320,6 +324,10 @@ void tests::areas_add ( suite& into ) {
 	shade_spirv_tests ( into );
 	shapes_tests ( into );
 	shell_tests ( into );
+	shell_hierarchy_tests ( into );
+	shell_inspector_tests ( into );
+	shell_scene_tests ( into );
+	shell_start_tests ( into );
 	shelving_tests ( into );
 	ship_tests ( into );
 	skeleton_tests ( into );
