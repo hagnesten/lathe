@@ -891,12 +891,14 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 | `play_read id=@id` | Returns the entity from the play world, every saved component written as in scene files |
 | `play_status` | Stopped, or the tick, paused or not, the entity count, the ticks rewind can reach and the world hash |
 | `play_pause [paused=false]` | Pauses, or lets it go on |
-| `play_record` | Starts recording from this tick: the world as it is, then each tick's input and the world's hash after it. Rewinding cuts the recording back to that tick, or drops it when going back before it began; a change of code ends it |
-| `play_record_save out=run.replay` | Stops recording and writes the replay; it can be saved again until the game stops |
+| `play_record` | Starts recording from this tick: each tick's world, input and hash. In a networked game it keeps the server's world and each player's own instead. Rewinding cuts the recording back to that tick, or drops it when going back before it began; a change of code ends it |
+| `play_record_save [out=run.replay]` | Stops recording and writes the replay, without `out` as the next number in the game's `recordings` folder; it can be saved again until the game stops |
 | `play_replay path=run.replay` | Opens the replay's world with the game's code as it is now, apart from the game being played, runs every recorded input and checks the hash after each tick. Answers with the number of ticks, or fails naming the first tick that made a different world. A replay recorded before a change that alters the game fails at the first tick the change shows |
+| `play_watch path=run.replay` | Plays a recording back in the Game view, as does a double click on it in the Content view. Pause, step, rewind and the timeline work as in a game |
+| `play_watch_side side="player 2"` | Shows the same tick of the recording as another side had it: `server` or a player. The Game view's bar has the same choice |
 | `play_stop` | Throws the play world away; the scene is as it was |
 
-A replay is the world's replay format: the world in binary form, then the inputs and the hashes. Its ticks run as in the editor, with the tick number going on from where the recording began.
+A replay holds the world of every tick with a description of its types, and for a game that is not networked also the inputs and the hashes. `play_replay` runs the inputs again to see whether the game still does the same. `play_watch` runs no ticks: it shows the worlds as they were kept, with the sounds the ticks played, so a recording can be watched after the game's code has changed. Components and fields are matched by name as in a scene, and one the game no longer has is left out. Only the frame and draw systems run, with today's code. Of a tick's world a recording keeps what changed since the tick before.
 
 An agent builds a level with the editing actions, then plays it and looks. This is a game with walls and coins, through `lathe --mcp --project <samples>/glean/project/glean.project`:
 

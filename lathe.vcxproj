@@ -462,6 +462,7 @@
     <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\play\timing\timing.cpp" />
+    <ClCompile Include="src\play\watching\watching.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
@@ -747,6 +748,7 @@
     <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp" />
+    <ClCompile Include="src\tests\reels_tests\reels_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
@@ -815,6 +817,7 @@
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
+    <ClCompile Include="src\tests\watching_tests\watching_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp" />
     <ClCompile Include="src\tests\window_icon_tests\window_icon_tests.cpp" />
@@ -960,6 +963,7 @@
     <ClCompile Include="src\world\patterns\patterns.cpp" />
     <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\ramps\ramps.cpp" />
+    <ClCompile Include="src\world\reels\reels.cpp" />
     <ClCompile Include="src\world\replays\replays.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
     <ClCompile Include="src\world\scenes\scenes.cpp" />
@@ -1434,6 +1438,7 @@
     <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\play\timing\timing.h" />
+    <ClInclude Include="src\play\watching\watching.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
@@ -1733,6 +1738,7 @@
     <ClInclude Include="src\tests\reaching_tests\reaching_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
     <ClInclude Include="src\tests\recovering_tests\recovering_tests.h" />
+    <ClInclude Include="src\tests\reels_tests\reels_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
@@ -1801,6 +1807,7 @@
     <ClInclude Include="src\tests\variants_tests\variants_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
+    <ClInclude Include="src\tests\watching_tests\watching_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
     <ClInclude Include="src\tests\wide_tests\wide_tests.h" />
     <ClInclude Include="src\tests\window_icon_tests\window_icon_tests.h" />
@@ -1962,6 +1969,7 @@
     <ClInclude Include="src\world\patterns\patterns.h" />
     <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\ramps\ramps.h" />
+    <ClInclude Include="src\world\reels\reels.h" />
     <ClInclude Include="src\world\replays\replays.h" />
     <ClInclude Include="src\world\resources\resources.h" />
     <ClInclude Include="src\world\scenes\scenes.h" />

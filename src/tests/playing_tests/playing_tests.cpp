@@ -424,11 +424,11 @@ void tests::playing_records_and_checks_replays ( check& report ) {
 
 	report.expect ( fine.fine && fine.message == "all 50 ticks make the same world as recorded" && fine.value == "50" && play.ticks == 60, "the replay plays apart from the game, every tick the same world" );
 
-	stock::list < uint8_t > bytes;
+	world::world_replay tape;
 
-	os::file_load ( path, bytes );
-	bytes [ bytes.count ( ) - ( 50 - 20 ) * 8 ] ^= 0x5Au;
-	os::file_replace ( path, bytes );
+	play::recording_load ( path, tape, why );
+	tape.hashes [ 20 ] ^= 0x5Au;
+	play::recording_save ( tape, path, why );
 
 	workshop::action_result bad = workshop::actions_command ( registry, at, check.get ( ) );
 

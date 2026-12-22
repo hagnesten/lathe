@@ -14,6 +14,14 @@ bool play::recording_start ( play_state& state, stock::text& why ) {
 
 	}
 
+	if ( state.watch.on ) {
+
+		why = stock::text ( "a recording is being watched, not a game" );
+
+		return false;
+
+	}
+
 	if ( !world::replay_begin ( state.tape, *state.in, world::types_find ( state.in->types, "input" ) ) || state.tape.input_size != static_cast < int32_t > ( sizeof ( lathe::input ) ) ) {
 
 		state.tape = world::world_replay ( );
@@ -23,8 +31,12 @@ bool play::recording_start ( play_state& state, stock::text& why ) {
 
 	}
 
+	state.tape.reels.push ( world::reel ( ) );
+	world::reel_start ( state.tape.reels [ 0 ], RECORDING_GAME, *state.in );
+	world::reel_add ( state.tape.reels [ 0 ], *state.in, state.ticks, state.hearing.noted );
 	state.recording = true;
 	state.recorded_from = state.ticks;
+	state.hearing.noting = true;
 
 	return true;
 
@@ -34,6 +46,30 @@ void play::recording_note ( play_state& state, const lathe::input& used ) {
 
 	state.tape.inputs.add ( reinterpret_cast < const uint8_t* > ( &used ), state.tape.input_size );
 	state.tape.hashes.push ( world::snapshot_hash ( *state.in ) );
+
+	if ( recording_state ( state.tape.reels [ 0 ], state, state.ticks ) )
+		return;
+
+	recording_end ( state );
+	state.problem = stock::text ( "the recording ended: the world has grown past what one tick of a recording can hold" );
+
+}
+
+bool play::recording_state ( world::reel& into, play_state& state, int64_t tick ) {
+
+	bool kept = world::reel_add ( into, *state.in, tick, state.hearing.noted );
+
+	state.hearing.noted.clear ( );
+
+	return kept;
+
+}
+
+void play::recording_end ( play_state& state ) {
+
+	state.recording = false;
+	state.hearing.noting = false;
+	state.hearing.noted.clear ( );
 
 }
 
@@ -45,7 +81,7 @@ void play::recording_cut ( play_state& state, int64_t tick ) {
 	if ( tick < state.recorded_from ) {
 
 		state.tape = world::world_replay ( );
-		state.recording = false;
+		recording_end ( state );
 
 		return;
 
@@ -59,6 +95,8 @@ void play::recording_cut ( play_state& state, int64_t tick ) {
 	while ( state.tape.inputs.count ( ) > kept * state.tape.input_size )
 		state.tape.inputs.pop ( );
 
+	world::reel_cut ( state.tape.reels [ 0 ], tick + 1 );
+
 }
 
 int32_t play::recording_ticks ( const play_state& state ) {
@@ -67,9 +105,9 @@ int32_t play::recording_ticks ( const play_state& state ) {
 
 }
 
-bool play::recording_save ( play_state& state, const stock::text& path, stock::text& why ) {
+bool play::recording_save ( const world::world_replay& tape, const stock::text& path, stock::text& why ) {
 
-	if ( state.tape.input_size <= 0 ) {
+	if ( tape.reels.empty ( ) ) {
 
 		why = stock::text ( "nothing has been recorded; run play_record first" );
 
@@ -79,7 +117,7 @@ bool play::recording_save ( play_state& state, const stock::text& path, stock::t
 
 	stock::list < uint8_t > bytes;
 
-	world::replay_save ( state.tape, bytes );
+	world::replay_save ( tape, bytes );
 
 	if ( os::file_replace ( path, bytes ) != os::file_error::NONE ) {
 
@@ -89,18 +127,25 @@ bool play::recording_save ( play_state& state, const stock::text& path, stock::t
 
 	}
 
-	state.recording = false;
-
 	return true;
 
 }
 
-world::replay_check play::recording_check ( const world::world_replay& tape, const stock::list < code::module_entry >& modules ) {
+world::replay_check play::recording_check ( const world::world_replay& tape, const timing& time, const stock::list < code::module_entry >& modules ) {
 
 	world::replay_check result;
 	play_state probe;
 
 	probe.remembering = false;
+	probe.time = time;
+
+	if ( tape.hashes.empty ( ) ) {
+
+		result.problem = stock::text ( "the recording is of a networked game, which holds what each side saw and no inputs to check; watch it with play_watch" );
+
+		return result;
+
+	}
 
 	if ( tape.input_size != static_cast < int32_t > ( sizeof ( lathe::input ) ) || tape.inputs.count ( ) != tape.input_size * tape.hashes.count ( ) ) {
 

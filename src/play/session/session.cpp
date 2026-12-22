@@ -5,6 +5,7 @@
 #include "play/flattening/handover/handover.h"
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
+#include "play/watching/watching.h"
 #include "play/interface/interface.h"
 #include "os/time/clock/clock.h"
 #include "code/live/session/session.h"
@@ -140,6 +141,9 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	if ( !state.playing || !state.in )
 		return false;
+
+	if ( state.watch.on )
+		return watching_next ( state );
 
 	if ( state.ticks < state.past.last )
 		play_forget_after ( state, state.ticks );
@@ -291,6 +295,9 @@ void play::play_forget_after ( play_state& state, int64_t tick ) {
 bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
 
 	play_past& past = state.past;
+
+	if ( state.watch.on )
+		return watching_go ( state, tick, why );
 
 	if ( !state.playing || !state.in || past.marks.empty ( ) ) {
 
@@ -456,12 +463,16 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 	}
 
 	state.holds.clear ( );
-	state.recording = false;
+	recording_end ( state );
 	state.past = play_past ( );
 	state.past.first = state.ticks;
 	state.past.last = state.ticks;
 
-	if ( state.remembering ) {
+	if ( state.watch.on ) {
+
+		watching_span ( state );
+
+	} else if ( state.remembering ) {
 
 		state.past.marks.push ( world::snapshot ( ) );
 		world::snapshot_take ( *state.in, state.past.marks.back ( ) );
@@ -596,5 +607,6 @@ void play::play_stop ( play_state& state ) {
 	state.past = play_past ( );
 	state.tape = world::world_replay ( );
 	state.recording = false;
+	state.watch = play_watch ( );
 
 }

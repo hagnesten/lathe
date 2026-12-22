@@ -6,8 +6,16 @@
 #include "world/world/world.h"
 
 #define BINARY_MAGIC 0x444C574Cu
-#define BINARY_VERSION 1u
+#define BINARY_VERSION 2u
 #define BINARY_NAME_MOST 1024
+#define BINARY_EVENTS_MOST 268435456
+#define BINARY_PART_ENTITIES 1ull
+#define BINARY_PART_FREE 2ull
+#define BINARY_PART_TABLES 3ull
+#define BINARY_PART_STORE 4ull
+#define BINARY_PART_STORE_FREE 5ull
+#define BINARY_PART_RESOURCES 6ull
+#define BINARY_PART_EVENTS 7ull
 
 namespace world {
 
@@ -30,6 +38,13 @@ namespace world {
 		type_clock clock = type_clock::TICK;
 		stock::list < binary_field > fields;
 		int32_t current = TYPES_NONE;
+
+	};
+
+	struct binary_part {
+
+		uint64_t key = 0;
+		int32_t end = 0;
 
 	};
 
@@ -59,6 +74,14 @@ namespace world {
 	stock::text binary_take_text ( binary_reader& reader );
 
 	bool binary_write ( const world& from, stock::list < uint8_t >& out );
+
+	void binary_write_types ( const world& from, stock::list < uint8_t >& out );
+
+	void binary_write_state ( const world& from, stock::list < uint8_t >& out, stock::list < binary_part >* parts );
+
+	void binary_part_end ( const stock::list < uint8_t >& out, stock::list < binary_part >* parts, uint64_t key );
+
+	bool binary_read_events ( binary_reader& reader, world& into, const stock::list < binary_type >& types );
 
 	bool binary_read ( world& into, const uint8_t* bytes, int64_t size, stock::text& why );
 

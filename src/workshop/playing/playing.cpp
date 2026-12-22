@@ -6,10 +6,13 @@
 #include "play/interface/interface.h"
 #include "play/picture/picture.h"
 #include "play/recording/recording.h"
+#include "play/watching/watching.h"
 #include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::playing_register ( action_registry& registry ) {
@@ -149,12 +152,12 @@ void workshop::playing_register ( action_registry& registry ) {
 	stock::list < action_argument > save;
 	stock::list < action_argument > replay;
 
-	save.push ( actions_argument ( "out", argument_kind::TEXT, "The replay file to write", true, nullptr ) );
+	save.push ( actions_argument ( "out", argument_kind::TEXT, "The replay file to write; without it, the next number in the recordings folder of the game", false, nullptr ) );
 	replay.push ( actions_argument ( "path", argument_kind::TEXT, "A replay file written by play_record_save", true, nullptr ) );
 
 	made.name = stock::text ( "play_record" );
 	made.title = stock::text ( "Record" );
-	made.description = stock::text ( "Starts recording the game from this tick: the world as it is, then every tick's input and the world's hash after it. Rewinding cuts the recording back; changing the code ends it." );
+	made.description = stock::text ( "Starts recording the game from this tick: every tick's world, input and hash. A networked game keeps the server's world and each player's own, with what that player guessed. Rewinding cuts the recording back; changing the code ends it." );
 	made.menu = stock::text ( "Play/Record" );
 	made.keywords = stock::text ( "replay tape capture" );
 	made.needs = ACTION_NEEDS_PLAYING;
@@ -164,7 +167,7 @@ void workshop::playing_register ( action_registry& registry ) {
 
 	made.name = stock::text ( "play_record_save" );
 	made.title = stock::text ( "Save recording" );
-	made.description = stock::text ( "Stops recording and writes the replay file, for play_replay." );
+	made.description = stock::text ( "Stops recording and writes the replay file, for play_watch and play_replay." );
 	made.menu = stock::text ( "Play/Save recording" );
 	made.keywords = stock::text ( "replay tape write keep" );
 	made.arguments = save;
@@ -181,22 +184,41 @@ void workshop::playing_register ( action_registry& registry ) {
 	made.run = playing_replay;
 	actions_register ( registry, made, why );
 
+	stock::list < action_argument > side;
+
+	side.push ( actions_argument ( "side", argument_kind::TEXT, "game, server, player 1, player 2 and so on", true, nullptr ) );
+
+	made.name = stock::text ( "play_watch" );
+	made.title = stock::text ( "Watch recording" );
+	made.description = stock::text ( "Plays a recording back in the Game view from the worlds it holds, so it also works after the game's code has changed. Pause, step, rewind and the timeline work as in the game; nothing is simulated." );
+	made.menu = stock::text ( "Play/Watch recording" );
+	made.keywords = stock::text ( "replay demo tape spectate view" );
+	made.needs = ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD;
+	made.run = playing_watch;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_watch_side" );
+	made.title = stock::text ( "Watch another side" );
+	made.description = stock::text ( "Shows the same tick of the recording being watched as the server or another player had it, so what a player saw can be compared with what was so." );
+	made.menu = stock::text ( "Play/Watch another side" );
+	made.keywords = stock::text ( "replay player server view switch" );
+	made.needs = ACTION_NEEDS_PLAYING;
+	made.arguments = side;
+	made.run = playing_watch_side;
+	actions_register ( registry, made, why );
+
 }
 
 bool workshop::playing_record ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( at.network && at.network->running ) {
+	bool online = at.network && at.network->running;
 
-		out.message = stock::text ( "a replay holds one player's game; set the project to one player to record it" );
-
+	if ( online )
+		networking_record ( *at.network );
+	else if ( !play::recording_start ( *at.play, out.message ) )
 		return false;
 
-	}
-
-	if ( !play::recording_start ( *at.play, out.message ) )
-		return false;
-
-	out.message = stock::text ( stock::writer ( ).add ( "recording from tick " ).number ( at.play->ticks ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "recording from tick " ).number ( online ? at.network->server->tick : at.play->ticks ).get ( ) );
 
 	return true;
 
@@ -204,16 +226,97 @@ bool workshop::playing_record ( action_context& at, const action_values& given, 
 
 bool workshop::playing_record_save ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text path ( given.get ( "out" ) );
-	int32_t ticks = play::recording_ticks ( *at.play );
+	const char* wanted = given.get ( "out" );
+	stock::text path = wanted ? stock::text ( wanted ) : at.game ? playing_record_name ( browsing_root ( *at.game ) ) : stock::text ( );
+	bool online = at.network && at.network->running;
 
-	if ( !play::recording_save ( *at.play, path, out.message ) )
+	if ( online && at.network->recording )
+		networking_record_end ( *at.network );
+	else if ( !online && at.play->recording )
+		play::recording_end ( *at.play );
+
+	if ( path.empty ( ) ) {
+
+		out.message = stock::text ( "without a project, out has to name the file to write" );
+
 		return false;
+
+	}
+
+	const world::world_replay& tape = online ? at.network->tape : at.play->tape;
+
+	if ( !play::recording_save ( tape, path, out.message ) )
+		return false;
+
+	int32_t ticks = world::reel_count ( tape.reels [ 0 ] ) - 1;
 
 	out.message = stock::text ( stock::writer ( ).add ( "saved " ).number ( ticks ).add ( ticks == 1 ? " tick to " : " ticks to " ).add ( path ).get ( ) );
 	out.value = path;
 
 	return true;
+
+}
+
+stock::text workshop::playing_record_name ( const stock::text& root ) {
+
+	stock::text folder = stock::path_join ( root, PLAYING_RECORDINGS );
+	int32_t number = 1;
+
+	os::folder_create ( folder );
+
+	while ( os::file_exists ( stock::path_join ( folder, stock::writer ( ).number ( number ).add ( ".replay" ).take ( ) ) ) )
+		number++;
+
+	return stock::path_join ( folder, stock::writer ( ).number ( number ).add ( ".replay" ).take ( ) );
+
+}
+
+bool workshop::playing_watch ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text path ( given.get ( "path" ) );
+	world::world_replay tape;
+
+	if ( !play::recording_load ( path, tape, out.message ) )
+		return false;
+
+	playing_sounds ( at );
+
+	if ( !play::watching_open ( *at.play, stock::move ( tape ), *at.modules, out.message ) )
+		return false;
+
+	at.playing = true;
+	out.message = stock::text ( stock::writer ( ).add ( "watching ticks " ).number ( at.play->past.first ).add ( " to " ).number ( at.play->past.last ).add ( " as " ).add ( play::watching_sides ( *at.play ) ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::playing_watch_side ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.play->watch.on ) {
+
+		out.message = stock::text ( "no recording is being watched" );
+
+		return false;
+
+	}
+
+	stock::text side ( given.get ( "side" ) );
+
+	if ( !play::watching_side ( *at.play, side, out.message ) )
+		return false;
+
+	out.message = stock::text ( stock::writer ( ).add ( "tick " ).number ( at.play->ticks ).add ( " as " ).add ( side ).add ( " had it" ).get ( ) );
+
+	return true;
+
+}
+
+void workshop::playing_sounds ( action_context& at ) {
+
+	at.play->hearing.root = at.game ? browsing_root ( *at.game ) : stock::text ( );
+	at.play->hearing.mixer_file = at.game ? project_path ( *at.game, at.game->mixer ) : stock::text ( );
+	at.play->time = at.game ? at.game->time : play::timing ( );
 
 }
 
@@ -224,7 +327,7 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 	if ( !play::recording_load ( stock::text ( given.get ( "path" ) ), tape, out.message ) )
 		return false;
 
-	world::replay_check checked = play::recording_check ( tape, *at.modules );
+	world::replay_check checked = play::recording_check ( tape, at.game ? at.game->time : play::timing ( ), *at.modules );
 
 	if ( !checked.fine ) {
 
@@ -265,9 +368,7 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 
 	bool started = false;
 
-	at.play->hearing.root = at.game ? browsing_root ( *at.game ) : stock::text ( );
-	at.play->hearing.mixer_file = at.game ? project_path ( *at.game, at.game->mixer ) : stock::text ( );
-	at.play->time = at.game ? at.game->time : play::timing ( );
+	playing_sounds ( at );
 
 	if ( online ) {
 
@@ -497,7 +598,9 @@ bool workshop::playing_status ( action_context& at, const action_values& given, 
 
 	said.add ( at.play->paused ? "paused at tick " : "playing, tick " ).number ( at.play->ticks ).add ( ", " ).number ( world::world_count ( *at.play->in ) ).add ( " entities" );
 
-	if ( at.network && at.network->running )
+	if ( at.play->watch.on )
+		said.add ( ", watching " ).add ( at.play->watch.tape.reels [ at.play->watch.side ].name ).add ( " of " ).add ( play::watching_sides ( *at.play ) ).add ( ", ticks " ).number ( at.play->past.first ).add ( " to " ).number ( at.play->past.last );
+	else if ( at.network && at.network->running )
 		said.add ( "; " ).add ( networking_report ( *at.network ) );
 	else if ( at.play->remembering )
 		said.add ( ", rewinds to ticks " ).number ( at.play->past.first ).add ( " to " ).number ( at.play->past.last );

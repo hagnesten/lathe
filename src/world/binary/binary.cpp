@@ -1,4 +1,6 @@
 #include "world/binary/binary.h"
+#include "world/events/events.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -88,6 +90,15 @@ stock::text world::binary_take_text ( binary_reader& reader ) {
 
 bool world::binary_write ( const world& from, stock::list < uint8_t >& out ) {
 
+	binary_write_types ( from, out );
+	binary_write_state ( from, out, nullptr );
+
+	return true;
+
+}
+
+void world::binary_write_types ( const world& from, stock::list < uint8_t >& out ) {
+
 	out.clear ( );
 	binary_put_u32 ( out, BINARY_MAGIC );
 	binary_put_u32 ( out, BINARY_VERSION );
@@ -119,6 +130,17 @@ bool world::binary_write ( const world& from, stock::list < uint8_t >& out ) {
 
 	}
 
+}
+
+void world::binary_part_end ( const stock::list < uint8_t >& out, stock::list < binary_part >* parts, uint64_t key ) {
+
+	if ( parts )
+		parts->push ( { key, out.count ( ) } );
+
+}
+
+void world::binary_write_state ( const world& from, stock::list < uint8_t >& out, stock::list < binary_part >* parts ) {
+
 	binary_put_u64 ( out, from.tick );
 	binary_put_u32 ( out, static_cast < uint32_t > ( from.entities.slots.count ( ) ) );
 
@@ -131,10 +153,13 @@ bool world::binary_write ( const world& from, stock::list < uint8_t >& out ) {
 
 	}
 
+	binary_part_end ( out, parts, BINARY_PART_ENTITIES );
 	binary_put_u32 ( out, static_cast < uint32_t > ( from.entities.free.count ( ) ) );
 
 	for ( uint32_t index : from.entities.free )
 		binary_put_u32 ( out, index );
+
+	binary_part_end ( out, parts, BINARY_PART_FREE );
 
 	int32_t tables = 0;
 
@@ -142,11 +167,14 @@ bool world::binary_write ( const world& from, stock::list < uint8_t >& out ) {
 		tables += rows.rows > 0 ? 1 : 0;
 
 	binary_put_u32 ( out, static_cast < uint32_t > ( tables ) );
+	binary_part_end ( out, parts, BINARY_PART_TABLES );
 
 	for ( const table& rows : from.tables ) {
 
 		if ( rows.rows == 0 )
 			continue;
+
+		uint64_t key = stock::hash_bytes ( rows.types.data ( ), static_cast < int64_t > ( rows.types.count ( ) ) * 4, BINARY_PART_TABLES );
 
 		binary_put_u32 ( out, static_cast < uint32_t > ( rows.types.count ( ) ) );
 
@@ -158,9 +186,16 @@ bool world::binary_write ( const world& from, stock::list < uint8_t >& out ) {
 		for ( int32_t c = 0; c < rows.chunks.count ( ); c++ )
 			binary_put ( out, table_entities ( rows, c ), rows.chunks [ c ].rows * 8 );
 
-		for ( const table_column& column : rows.columns )
+		binary_part_end ( out, parts, key );
+
+		for ( const table_column& column : rows.columns ) {
+
 			for ( const table_chunk& chunk : rows.chunks )
 				binary_put ( out, chunk.memory + column.offset, column.size * chunk.rows );
+
+			binary_part_end ( out, parts, stock::hash_bytes ( &column.type, 4, key ) );
+
+		}
 
 	}
 
@@ -179,11 +214,13 @@ bool world::binary_write ( const world& from, stock::list < uint8_t >& out ) {
 
 	}
 
+	binary_part_end ( out, parts, BINARY_PART_STORE );
 	binary_put_u32 ( out, static_cast < uint32_t > ( from.data.free_slots.count ( ) ) );
 
 	for ( uint32_t index : from.data.free_slots )
 		binary_put_u32 ( out, index );
 
+	binary_part_end ( out, parts, BINARY_PART_STORE_FREE );
 	binary_put_u32 ( out, static_cast < uint32_t > ( from.resources.count ( ) ) );
 
 	for ( const world_resource& resource : from.resources ) {
@@ -194,7 +231,20 @@ bool world::binary_write ( const world& from, stock::list < uint8_t >& out ) {
 
 	}
 
-	return true;
+	binary_part_end ( out, parts, BINARY_PART_RESOURCES );
+	binary_put_u32 ( out, static_cast < uint32_t > ( from.events.count ( ) ) );
+
+	for ( const event_queue& queue : from.events ) {
+
+		binary_put_u32 ( out, static_cast < uint32_t > ( queue.type ) );
+		binary_put_u32 ( out, static_cast < uint32_t > ( queue.now.count ( ) ) );
+		binary_put_u32 ( out, static_cast < uint32_t > ( queue.next.count ( ) ) );
+		binary_put ( out, queue.now.data ( ), queue.now.count ( ) );
+		binary_put ( out, queue.next.data ( ), queue.next.count ( ) );
+
+	}
+
+	binary_part_end ( out, parts, BINARY_PART_EVENTS );
 
 }
 
@@ -277,13 +327,18 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 		into.data = store ( );
 		into.resources.clear ( );
 		into.resource_index.clear ( );
+		into.events.clear ( );
+		into.event_index.clear ( );
 		why = stock::text ( what );
 
 		return false;
 
 	};
 
-	if ( binary_take_u32 ( reader ) != BINARY_MAGIC || binary_take_u32 ( reader ) != BINARY_VERSION )
+	uint32_t magic = binary_take_u32 ( reader );
+	uint32_t version = binary_take_u32 ( reader );
+
+	if ( magic != BINARY_MAGIC || version < 1 || version > BINARY_VERSION )
 		return fail ( "not a Lathe world, or another version" );
 
 	if ( !binary_read_types ( reader, into, types ) )
@@ -536,6 +591,9 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 
 	}
 
+	if ( version > 1 && reader.fine && !binary_read_events ( reader, into, types ) )
+		return fail ( "the events are damaged" );
+
 	if ( !reader.fine )
 		return fail ( "the file is cut short" );
 
@@ -543,6 +601,57 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 		return fail ( "more follows the world" );
 
 	return true;
+
+}
+
+bool world::binary_read_events ( binary_reader& reader, world& into, const stock::list < binary_type >& types ) {
+
+	uint32_t queues = binary_take_u32 ( reader );
+
+	for ( uint32_t q = 0; q < queues && reader.fine; q++ ) {
+
+		uint32_t type = binary_take_u32 ( reader );
+		uint32_t sizes [ 2 ] = { binary_take_u32 ( reader ), binary_take_u32 ( reader ) };
+
+		if ( type >= static_cast < uint32_t > ( types.count ( ) ) || sizes [ 0 ] > BINARY_EVENTS_MOST || sizes [ 1 ] > BINARY_EVENTS_MOST )
+			return false;
+
+		const binary_type& from = types [ static_cast < int32_t > ( type ) ];
+		uint32_t each = static_cast < uint32_t > ( from.size );
+		event_queue* queue = from.current != TYPES_NONE ? events_queue ( into, from.current ) : nullptr;
+
+		for ( int32_t part = 0; part < 2; part++ ) {
+
+			if ( each == 0 || sizes [ part ] % each != 0 || reader.at + sizes [ part ] > reader.size )
+				return false;
+
+			const uint8_t* old = reader.bytes + reader.at;
+
+			reader.at += sizes [ part ];
+
+			if ( !queue )
+				continue;
+
+			const type_record& record = into.types.types [ from.current ];
+			stock::list < uint8_t >& events = part == 0 ? queue->now : queue->next;
+			int32_t count = static_cast < int32_t > ( sizes [ part ] / each );
+
+			events.resize ( count * record.size );
+
+			for ( int32_t i = 0; i < count; i++ ) {
+
+				if ( from.layout_hash == record.layout_hash && from.size == record.size )
+					stock::bytes_copy ( events.data ( ) + static_cast < int64_t > ( i ) * record.size, old + static_cast < int64_t > ( i ) * from.size, from.size );
+				else
+					binary_convert ( into, types, static_cast < int32_t > ( type ), old + static_cast < int64_t > ( i ) * from.size, from.current, events.data ( ) + static_cast < int64_t > ( i ) * record.size );
+
+			}
+
+		}
+
+	}
+
+	return reader.fine;
 
 }
 

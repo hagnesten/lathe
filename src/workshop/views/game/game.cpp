@@ -129,6 +129,25 @@ void workshop::views_game_bar ( shell& made ) {
 		shell_act ( made, stock::text ( stock::writer ( ).add ( "game_aspect aspect=" ).add ( pacing_shape_name ( shaped ) ).get ( ) ).get ( ) );
 
 	gui::tip ( ui, shape, shell_tip ( made, "game_aspect" ).get ( ) );
+
+	const play::play_watch& watch = made.play.watch;
+
+	if ( watch.on && watch.tape.reels.count ( ) > 1 ) {
+
+		stock::list < stock::text > sides;
+		int32_t side = -1;
+		int32_t watched = ui.nodes.count ( );
+
+		for ( const world::reel& one : watch.tape.reels )
+			sides.push ( stock::writer ( ).add ( "As " ).add ( one.name ).take ( ) );
+
+		if ( gui::choice ( ui, "side", sides [ watch.side ].get ( ), sides, side ) && side >= 0 && side < sides.count ( ) )
+			shell_act ( made, stock::writer ( ).add ( "play_watch_side side=" ).add ( actions_quoted ( watch.tape.reels [ side ].name ) ).take ( ).get ( ) );
+
+		gui::tip ( ui, watched, shell_tip ( made, "play_watch_side" ).get ( ) );
+
+	}
+
 	gui::space ( ui, "middle", 1.0f );
 
 	int32_t ticked = ui.nodes.count ( );

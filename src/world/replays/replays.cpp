@@ -133,17 +133,37 @@ void world::replay_save ( const world_replay& tape, stock::list < uint8_t >& out
 	for ( uint64_t hash : tape.hashes )
 		binary_put_u64 ( out, hash );
 
+	binary_put_u32 ( out, static_cast < uint32_t > ( tape.reels.count ( ) ) );
+
+	for ( const reel& one : tape.reels )
+		reel_put ( one, out );
+
 }
 
 bool world::replay_load ( const uint8_t* bytes, int64_t size, world_replay& out ) {
 
 	binary_reader reader;
 
-	out = world_replay ( );
 	reader.bytes = bytes;
 	reader.size = bytes && size > 0 ? size : 0;
 
-	if ( binary_take_u32 ( reader ) != REPLAYS_MAGIC || binary_take_u32 ( reader ) != REPLAYS_VERSION )
+	bool fine = replay_read ( reader, out ) && reader.at == reader.size;
+
+	if ( !fine )
+		out = world_replay ( );
+
+	return fine;
+
+}
+
+bool world::replay_read ( binary_reader& reader, world_replay& out ) {
+
+	out = world_replay ( );
+
+	uint32_t magic = binary_take_u32 ( reader );
+	uint32_t version = binary_take_u32 ( reader );
+
+	if ( magic != REPLAYS_MAGIC || version < 1 || version > REPLAYS_VERSION )
 		return false;
 
 	out.input_name = binary_take_text ( reader );
@@ -151,15 +171,14 @@ bool world::replay_load ( const uint8_t* bytes, int64_t size, world_replay& out 
 
 	uint32_t ticks = binary_take_u32 ( reader );
 	uint32_t start = binary_take_u32 ( reader );
-	int64_t inputs = static_cast < int64_t > ( out.input_size ) * ticks;
 
-	if ( !reader.fine || out.input_size <= 0 || out.input_size > TYPES_SIZE_MOST || reader.at + start + inputs + static_cast < int64_t > ( ticks ) * 8 != reader.size ) {
-
-		out = world_replay ( );
-
+	if ( !reader.fine || out.input_size < 0 || out.input_size > TYPES_SIZE_MOST || ( out.input_size == 0 && ( ticks > 0 || start > 0 ) ) )
 		return false;
 
-	}
+	int64_t inputs = static_cast < int64_t > ( out.input_size ) * ticks;
+
+	if ( reader.at + start + inputs + static_cast < int64_t > ( ticks ) * 8 > reader.size )
+		return false;
 
 	out.start.add ( reader.bytes + reader.at, static_cast < int32_t > ( start ) );
 	reader.at += start;
@@ -169,6 +188,22 @@ bool world::replay_load ( const uint8_t* bytes, int64_t size, world_replay& out 
 	for ( uint32_t t = 0; t < ticks; t++ )
 		out.hashes.push ( binary_take_u64 ( reader ) );
 
-	return reader.fine;
+	uint32_t reels = version > 1 ? binary_take_u32 ( reader ) : 0;
+
+	if ( reels > REPLAYS_REELS_MOST )
+		return false;
+
+	for ( uint32_t i = 0; i < reels; i++ ) {
+
+		reel made;
+
+		if ( !reel_take ( reader, made ) )
+			return false;
+
+		out.reels.push ( stock::move ( made ) );
+
+	}
+
+	return reader.fine && ( out.input_size > 0 || reels > 0 );
 
 }

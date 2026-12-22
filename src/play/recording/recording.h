@@ -4,6 +4,9 @@
 #include "stock/strings/text/text.h"
 #include "play/session/session.h"
 
+#define RECORDING_GAME "game"
+#define RECORDING_SERVER "server"
+
 namespace play {
 
 	bool recording_start ( play_state& state, stock::text& why );
@@ -14,9 +17,13 @@ namespace play {
 
 	int32_t recording_ticks ( const play_state& state );
 
-	bool recording_save ( play_state& state, const stock::text& path, stock::text& why );
+	bool recording_state ( world::reel& into, play_state& state, int64_t tick );
 
-	world::replay_check recording_check ( const world::world_replay& tape, const stock::list < code::module_entry >& modules );
+	void recording_end ( play_state& state );
+
+	bool recording_save ( const world::world_replay& tape, const stock::text& path, stock::text& why );
+
+	world::replay_check recording_check ( const world::world_replay& tape, const timing& time, const stock::list < code::module_entry >& modules );
 
 	bool recording_load ( const stock::text& path, world::world_replay& out, stock::text& why );
 

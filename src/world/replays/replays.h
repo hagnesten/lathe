@@ -5,9 +5,11 @@
 #include "stock/strings/text/text.h"
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
+#include "world/reels/reels.h"
 
 #define REPLAYS_MAGIC 0x504C5257u
-#define REPLAYS_VERSION 1u
+#define REPLAYS_VERSION 2u
+#define REPLAYS_REELS_MOST 256
 
 namespace world {
 
@@ -18,6 +20,7 @@ namespace world {
 		stock::list < uint8_t > start;
 		stock::list < uint8_t > inputs;
 		stock::list < uint64_t > hashes;
+		stock::list < reel > reels;
 
 	};
 
@@ -43,5 +46,7 @@ namespace world {
 	void replay_save ( const world_replay& tape, stock::list < uint8_t >& out );
 
 	bool replay_load ( const uint8_t* bytes, int64_t size, world_replay& out );
+
+	bool replay_read ( binary_reader& reader, world_replay& out );
 
 }

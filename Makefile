@@ -494,6 +494,7 @@ SOURCES = \
 	src/play/swaying/swaying.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
+	src/play/watching/watching.cpp \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
@@ -779,6 +780,7 @@ SOURCES = \
 	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
 	src/tests/recovering_tests/recovering_tests.cpp \
+	src/tests/reels_tests/reels_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
@@ -847,6 +849,7 @@ SOURCES = \
 	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
+	src/tests/watching_tests/watching_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
 	src/tests/wide_tests/wide_tests.cpp \
 	src/tests/window_icon_tests/window_icon_tests.cpp \
@@ -992,6 +995,7 @@ SOURCES = \
 	src/world/patterns/patterns.cpp \
 	src/world/queries/queries.cpp \
 	src/world/ramps/ramps.cpp \
+	src/world/reels/reels.cpp \
 	src/world/replays/replays.cpp \
 	src/world/resources/resources.cpp \
 	src/world/scenes/scenes.cpp \
@@ -1480,6 +1484,7 @@ HEADERS = \
 	src/play/swaying/swaying.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
+	src/play/watching/watching.h \
 	src/program/building/building.h \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
@@ -1779,6 +1784,7 @@ HEADERS = \
 	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \
 	src/tests/recovering_tests/recovering_tests.h \
+	src/tests/reels_tests/reels_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/replays_tests/replays_tests.h \
@@ -1847,6 +1853,7 @@ HEADERS = \
 	src/tests/variants_tests/variants_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
+	src/tests/watching_tests/watching_tests.h \
 	src/tests/wav_tests/wav_tests.h \
 	src/tests/wide_tests/wide_tests.h \
 	src/tests/window_icon_tests/window_icon_tests.h \
@@ -2008,6 +2015,7 @@ HEADERS = \
 	src/world/patterns/patterns.h \
 	src/world/queries/queries.h \
 	src/world/ramps/ramps.h \
+	src/world/reels/reels.h \
 	src/world/replays/replays.h \
 	src/world/resources/resources.h \
 	src/world/scenes/scenes.h \

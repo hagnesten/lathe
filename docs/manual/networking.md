@@ -225,7 +225,7 @@ A listen server, where one player hosts and plays in the same program, is a serv
 
 Pick `2 players` in the list beside Play (1 to 4), then press Play or Ctrl+P. The scene starts as a server and that many players, each with its own world built from the scene and the game code. The number is kept in the project (`project_set field=players value=2`), so from then on Play alone is enough.
 
-The Game view shows one picture for each player, with its round trip, loss, bytes a second each way and corrections. Click a picture to steer that player. Player 1's world is the one the other views show. Play, pause, step and stop work as in a game for one, and so does swapping new code in, which starts the match again. A networked game cannot be rewound or recorded.
+The Game view shows one picture for each player, with its round trip, loss, bytes a second each way and corrections. Click a picture to steer that player. Player 1's world is the one the other views show. Play, pause, step and stop work as in a game for one, and so does swapping new code in, which starts the match again. A networked game cannot be rewound.
 
 To play over a bad connection, `play_network` (Play over the network in the Play menu) takes `clients`, `delay` and `jitter` in milliseconds each way, `loss` from 0 to 1 and `seed`. Nothing leaves the editor: the packets cross an in-process network. `play_status` answers with the server's tick and every player's numbers, over MCP too.
 
@@ -249,6 +249,10 @@ Click a shot to draw it from above, fired from left to right and centered on its
 | --- | --- |
 | `network_shots count=20` | Lists the newest shots, one a line |
 | `network_shot tick=812 player=2 order=1` | Picks a shot in the Network view; `order` tells apart the shots of one player in one tick |
+
+### Recording what each side had
+
+Play > Record keeps the server's world of each tick and each player's own, as it was drawn at the start of that tick: the others where the network had them, and the player's own entity, its shots and hits as guessed. Watch the file and switch between the sides in the Game view's bar, and the tick stays the same: what the server had at tick 900 beside what player 2 saw while pressing the buttons of tick 900. A hit that was guessed wrong shows on the player's side only.
 
 ## Network simulation
 

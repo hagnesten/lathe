@@ -183,10 +183,25 @@ void tests::replays_refuse_damaged_files ( check& report ) {
 
 }
 
-void tests::replays_tests ( suite& into ) {
+void tests::replays_read_files_from_before_worlds_were_kept ( check& report ) {
 
+	world::world_replay tape;
+	world::world_replay loaded;
+	stock::list < uint8_t > bytes;
+	const uint32_t first_version = 1;
+
+	replays_record ( tape, 30 );
+	world::replay_save ( tape, bytes );
+	stock::bytes_copy ( bytes.data ( ) + 4, &first_version, 4 );
+
+	report.expect ( world::replay_load ( bytes.data ( ), bytes.count ( ) - 4, loaded ) && loaded.hashes.count ( ) == 30 && loaded.hashes [ 29 ] == tape.hashes [ 29 ] && loaded.reels.empty ( ), "a file of the first version, which ends after its hashes, still reads" );
+
+}
+
+void tests::replays_tests ( suite& into ) {
 	into.add ( "replays_play_back_to_the_same_hashes", replays_play_back_to_the_same_hashes );
 	into.add ( "replays_find_the_first_tick_that_differs", replays_find_the_first_tick_that_differs );
 	into.add ( "replays_refuse_damaged_files", replays_refuse_damaged_files );
+	into.add ( "replays_read_files_from_before_worlds_were_kept", replays_read_files_from_before_worlds_were_kept );
 
 }

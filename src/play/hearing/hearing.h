@@ -92,6 +92,8 @@ namespace play {
 		int64_t early_tick = 0;
 		hearing_moment moment = hearing_moment::FRAME;
 		bool hushed = false;
+		bool noting = false;
+		stock::list < uint8_t > noted;
 
 		hearing_state ( ) = default;
 
@@ -148,6 +150,10 @@ namespace play {
 	bool hearing_ask ( hearing_state& state, const lathe::sound_request& one );
 
 	void hearing_output_ask ( void* listener, const lathe::sound_request& one );
+
+	void hearing_note ( hearing_state& state, const lathe::sound_request& one );
+
+	void hearing_play_noted ( hearing_state& state, const stock::list < uint8_t >& noted );
 
 	void hearing_add ( world::schedule& plan, hearing_state* state );
 

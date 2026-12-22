@@ -329,7 +329,7 @@ void tests::play_hosts_the_players_of_the_project ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.same ( net::server_side_clients ( *made.network.server ), 2, "both join" );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Player 1" ) && shell_node ( made, gui::node_kind::TEXT, "Player 2" ), "the Game view shows a picture for each" );
-	report.expect ( !workshop::actions_command ( registry, at, "play_rewind tick=1" ).fine && !workshop::actions_command ( registry, at, "play_record" ).fine, "going back and recording one player's game are refused" );
+	report.expect ( !workshop::actions_command ( registry, at, "play_rewind tick=1" ).fine, "going back is refused" );
 	report.expect ( workshop::actions_command ( registry, at, "play_status" ).message.find ( "player 2 rtt" ) > 0, "the status tells each player's connection" );
 	report.expect ( workshop::actions_command ( registry, at, "play_stop" ).fine && !made.play.playing && !made.network.running && !at.playing, "and Stop ends them all" );
 

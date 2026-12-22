@@ -59,6 +59,8 @@ namespace workshop {
 		int64_t counted_sent = 0;
 		int64_t counted_received = 0;
 		net::shot picked;
+		world::world_replay tape;
+		bool recording = false;
 
 		network_play ( ) = default;
 
@@ -77,6 +79,12 @@ namespace workshop {
 	bool networking_begin ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, const network_setup& setup, stock::text& why );
 
 	bool networking_tick ( network_play& of, const input::device_frame* held );
+
+	void networking_record ( network_play& of );
+
+	void networking_record_tick ( network_play& of );
+
+	void networking_record_end ( network_play& of );
 
 	void networking_sample ( void* given, int64_t start, int64_t length, lathe::input& out );
 

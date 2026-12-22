@@ -14,6 +14,7 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/codecs/packing/packing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -158,6 +159,8 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.reloads = 0;
 	state.mood = stock::text ( );
 	state.owed = 0.0;
+	state.noting = false;
+	state.noted.clear ( );
 
 }
 
@@ -477,7 +480,7 @@ bool play::hearing_play ( hearing_state& state, const char* name, const char* bu
 void play::hearing_output_play ( void* listener, const char* name, float volume, float pitch ) {
 
 	if ( listener )
-		hearing_play ( *static_cast < hearing_state* > ( listener ), name, nullptr, volume, pitch );
+		hearing_output_ask ( listener, { lathe::sound_act::PLAY, name, nullptr, volume, pitch, 0.0f, nullptr } );
 
 }
 
@@ -559,8 +562,76 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 
 void play::hearing_output_ask ( void* listener, const lathe::sound_request& one ) {
 
-	if ( listener )
-		hearing_ask ( *static_cast < hearing_state* > ( listener ), one );
+	if ( !listener )
+		return;
+
+	hearing_state& state = *static_cast < hearing_state* > ( listener );
+
+	hearing_note ( state, one );
+	hearing_ask ( state, one );
+
+}
+
+void play::hearing_note ( hearing_state& state, const lathe::sound_request& one ) {
+
+	if ( !state.noting || state.hushed || state.moment != hearing_moment::TICK )
+		return;
+
+	stock::pack_writer out;
+	const char* names [ 3 ] = { one.name ? one.name : "", one.bus ? one.bus : "", one.setting ? one.setting : "" };
+
+	out.u8 ( static_cast < uint8_t > ( one.act ) );
+
+	for ( const char* name : names ) {
+
+		out.varint ( static_cast < uint64_t > ( stock::length ( name ) ) );
+		out.raw ( name, static_cast < int32_t > ( stock::length ( name ) ) );
+
+	}
+
+	out.f32 ( one.value );
+	out.f32 ( one.pitch );
+	out.f32 ( one.seconds );
+	state.noted.add ( out.bytes.data ( ), out.bytes.count ( ) );
+
+}
+
+void play::hearing_play_noted ( hearing_state& state, const stock::list < uint8_t >& noted ) {
+
+	stock::pack_reader in ( noted.data ( ), noted.count ( ) );
+
+	while ( in.left_bytes ( ) > 0 ) {
+
+		lathe::sound_request one;
+		stock::text names [ 3 ];
+
+		one.act = static_cast < lathe::sound_act > ( in.u8 ( ) );
+
+		for ( stock::text& name : names ) {
+
+			uint64_t size = in.varint ( );
+
+			if ( in.failed || size > static_cast < uint64_t > ( in.left_bytes ( ) ) )
+				return;
+
+			name = stock::text ( reinterpret_cast < const char* > ( in.bytes + in.at ), static_cast < int32_t > ( size ) );
+			in.skip ( static_cast < int32_t > ( size ) );
+
+		}
+
+		one.name = names [ 0 ].empty ( ) ? nullptr : names [ 0 ].get ( );
+		one.bus = names [ 1 ].empty ( ) ? nullptr : names [ 1 ].get ( );
+		one.setting = names [ 2 ].empty ( ) ? nullptr : names [ 2 ].get ( );
+		one.value = in.f32 ( );
+		one.pitch = in.f32 ( );
+		one.seconds = in.f32 ( );
+
+		if ( in.failed )
+			return;
+
+		hearing_ask ( state, one );
+
+	}
 
 }
 

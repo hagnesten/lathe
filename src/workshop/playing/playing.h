@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
 
+#define PLAYING_RECORDINGS "recordings"
 #define PLAYING_STEPS_MOST 36000
 
 namespace workshop {
@@ -37,6 +38,14 @@ namespace workshop {
 	bool playing_record ( action_context& at, const action_values& given, action_result& out );
 
 	bool playing_record_save ( action_context& at, const action_values& given, action_result& out );
+
+	bool playing_watch ( action_context& at, const action_values& given, action_result& out );
+
+	bool playing_watch_side ( action_context& at, const action_values& given, action_result& out );
+
+	stock::text playing_record_name ( const stock::text& root );
+
+	void playing_sounds ( action_context& at );
 
 	bool playing_replay ( action_context& at, const action_values& given, action_result& out );
 

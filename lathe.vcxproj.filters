@@ -1606,6 +1606,9 @@
     <Filter Include="src\play\timing">
       <UniqueIdentifier>{42B30CCE-FD1B-B4C9-27BC-9FAC17F24C1C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\watching">
+      <UniqueIdentifier>{D6C06E55-141B-33FE-1B44-B4AB9384E3F8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
     </Filter>
@@ -2578,6 +2581,9 @@
     <Filter Include="src\tests\recovering_tests">
       <UniqueIdentifier>{EC9A25DE-14D1-6E41-531F-04158BB80141}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\reels_tests">
+      <UniqueIdentifier>{7F6F6658-14EF-2012-FCBC-293CAED14665}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\reflect_tokens_tests">
       <UniqueIdentifier>{3ABDED82-980F-11D0-EAC1-AD2367D351ED}</UniqueIdentifier>
     </Filter>
@@ -2781,6 +2787,9 @@
     </Filter>
     <Filter Include="src\tests\vorbis_tests">
       <UniqueIdentifier>{4EF319CB-813A-7815-A0B0-A144789146D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\watching_tests">
+      <UniqueIdentifier>{533B53C5-AA93-DC14-6EC7-946676892814}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\wav_tests">
       <UniqueIdentifier>{93BD5AE5-B32F-E8B0-E26E-F24CAD0311B5}</UniqueIdentifier>
@@ -3285,6 +3294,9 @@
     </Filter>
     <Filter Include="src\world\ramps">
       <UniqueIdentifier>{2D692E1D-4C27-9D9D-79B2-F1CC0CCE362F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\reels">
+      <UniqueIdentifier>{335E8D22-0C26-374D-5269-B49F74CE0785}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\replays">
       <UniqueIdentifier>{07756132-98E3-137B-3E5B-59F50621B07A}</UniqueIdentifier>
@@ -4623,6 +4635,9 @@
     <ClCompile Include="src\play\timing\timing.cpp">
       <Filter>src\play\timing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\watching\watching.cpp">
+      <Filter>src\play\watching</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\building\building.cpp">
       <Filter>src\program\building</Filter>
     </ClCompile>
@@ -5478,6 +5493,9 @@
     <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp">
       <Filter>src\tests\recovering_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\reels_tests\reels_tests.cpp">
+      <Filter>src\tests\reels_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClCompile>
@@ -5681,6 +5699,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp">
       <Filter>src\tests\vorbis_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\watching_tests\watching_tests.cpp">
+      <Filter>src\tests\watching_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp">
       <Filter>src\tests\wav_tests</Filter>
@@ -6116,6 +6137,9 @@
     </ClCompile>
     <ClCompile Include="src\world\ramps\ramps.cpp">
       <Filter>src\world\ramps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\reels\reels.cpp">
+      <Filter>src\world\reels</Filter>
     </ClCompile>
     <ClCompile Include="src\world\replays\replays.cpp">
       <Filter>src\world\replays</Filter>
@@ -7535,6 +7559,9 @@
     <ClInclude Include="src\play\timing\timing.h">
       <Filter>src\play\timing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\watching\watching.h">
+      <Filter>src\play\watching</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\building\building.h">
       <Filter>src\program\building</Filter>
     </ClInclude>
@@ -8432,6 +8459,9 @@
     <ClInclude Include="src\tests\recovering_tests\recovering_tests.h">
       <Filter>src\tests\recovering_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\reels_tests\reels_tests.h">
+      <Filter>src\tests\reels_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClInclude>
@@ -8635,6 +8665,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h">
       <Filter>src\tests\vorbis_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\watching_tests\watching_tests.h">
+      <Filter>src\tests\watching_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\wav_tests\wav_tests.h">
       <Filter>src\tests\wav_tests</Filter>
@@ -9118,6 +9151,9 @@
     </ClInclude>
     <ClInclude Include="src\world\ramps\ramps.h">
       <Filter>src\world\ramps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\reels\reels.h">
+      <Filter>src\world\reels</Filter>
     </ClInclude>
     <ClInclude Include="src\world\replays\replays.h">
       <Filter>src\world\replays</Filter>

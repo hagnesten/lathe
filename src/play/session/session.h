@@ -43,6 +43,16 @@ namespace play {
 
 	};
 
+	struct play_watch {
+
+		bool on = false;
+		world::world_replay tape;
+		world::reel_view view;
+		int32_t side = 0;
+		int32_t index = 0;
+
+	};
+
 	struct play_state {
 
 		world::world* in = nullptr;
@@ -63,6 +73,7 @@ namespace play {
 		world::world_replay tape;
 		bool recording = false;
 		int64_t recorded_from = 0;
+		play_watch watch;
 		hearing_state hearing;
 		bool aloud = false;
 		timing time;

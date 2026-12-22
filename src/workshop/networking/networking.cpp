@@ -3,6 +3,7 @@
 #include "workshop/project/project.h"
 #include "input/stamps/stamps.h"
 #include "play/answering/answering.h"
+#include "play/recording/recording.h"
 #include "stock/math/scalar/scalar.h"
 #include "world/binary/binary.h"
 #include "stock/memory/allocator/allocator.h"
@@ -178,6 +179,8 @@ bool workshop::networking_tick ( network_play& of, const input::device_frame* he
 	if ( !of.running )
 		return false;
 
+	play::hearing_pass ( of.served->hearing, of.server->tick + 1, play::hearing_moment::TICK );
+
 	if ( !net::server_side_tick ( *of.server, of.now ) ) {
 
 		if ( of.setup.first )
@@ -205,9 +208,67 @@ bool workshop::networking_tick ( network_play& of, const input::device_frame* he
 
 	}
 
+	if ( of.recording )
+		networking_record_tick ( of );
+
 	of.now += static_cast < int64_t > ( of.server->step * 1.0e9 );
 
 	return true;
+
+}
+
+void workshop::networking_record ( network_play& of ) {
+
+	of.tape = world::world_replay ( );
+	of.tape.reels.resize ( of.guests.count ( ) + 1 );
+	world::reel_start ( of.tape.reels [ 0 ], RECORDING_SERVER, *of.served->in );
+	of.served->hearing.noting = true;
+
+	for ( int32_t i = 0; i < of.guests.count ( ); i++ ) {
+
+		world::reel_start ( of.tape.reels [ i + 1 ], stock::writer ( ).add ( "player " ).number ( i + 1 ).get ( ), *of.guests [ i ]->play->in );
+		of.guests [ i ]->play->hearing.noting = true;
+
+	}
+
+	of.recording = true;
+	networking_record_tick ( of );
+
+}
+
+void workshop::networking_record_tick ( network_play& of ) {
+
+	bool kept = play::recording_state ( of.tape.reels [ 0 ], *of.served, of.server->tick );
+
+	for ( int32_t i = 0; i < of.guests.count ( ); i++ ) {
+
+		network_guest& guest = *of.guests [ i ];
+
+		if ( !guest.session.welcomed )
+			continue;
+
+		net::client_side_view_begin ( guest.session, 0.0 );
+		kept = play::recording_state ( of.tape.reels [ i + 1 ], *guest.play, guest.session.tick ) && kept;
+		net::client_side_view_end ( guest.session );
+
+	}
+
+	if ( !kept )
+		networking_record_end ( of );
+
+}
+
+void workshop::networking_record_end ( network_play& of ) {
+
+	of.recording = false;
+	play::recording_end ( *of.served );
+
+	for ( network_guest* guest : of.guests )
+		play::recording_end ( *guest->play );
+
+	for ( int32_t i = of.tape.reels.count ( ) - 1; i >= 0; i-- )
+		if ( world::reel_count ( of.tape.reels [ i ] ) == 0 )
+			of.tape.reels.remove ( i );
 
 }
 
@@ -293,6 +354,8 @@ void workshop::networking_end ( network_play& of ) {
 	}
 
 	of.guests.clear ( );
+	of.tape = world::world_replay ( );
+	of.recording = false;
 
 	if ( of.server ) {
 

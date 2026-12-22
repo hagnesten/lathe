@@ -39,6 +39,8 @@ namespace tests {
 
 	void replays_refuse_damaged_files ( check& report );
 
+	void replays_read_files_from_before_worlds_were_kept ( check& report );
+
 	void replays_tests ( suite& into );
 
 }

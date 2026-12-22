@@ -212,6 +212,9 @@ stock::text workshop::views_content_opener ( const stock::text& path ) {
 	if ( kind == listing_kind::CODE )
 		return stock::text ( "code_edit file=" );
 
+	if ( kind == listing_kind::REPLAY )
+		return stock::text ( "play_watch path=" );
+
 	if ( kind == listing_kind::MODEL )
 		return stock::text ( "entity_create_model path=" );
 

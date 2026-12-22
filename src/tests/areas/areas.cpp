@@ -149,6 +149,7 @@
 #include "tests/reaching_tests/reaching_tests.h"
 #include "tests/reading_tests/reading_tests.h"
 #include "tests/recovering_tests/recovering_tests.h"
+#include "tests/reels_tests/reels_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/registry_tests/registry_tests.h"
 #include "tests/replays_tests/replays_tests.h"
@@ -212,6 +213,7 @@
 #include "tests/typing_tests/typing_tests.h"
 #include "tests/variants_tests/variants_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
+#include "tests/watching_tests/watching_tests.h"
 #include "tests/wav_tests/wav_tests.h"
 #include "tests/wide_tests/wide_tests.h"
 #include "tests/window_tests/window_tests.h"
@@ -375,6 +377,7 @@ void tests::areas_add ( suite& into ) {
 	reaching_tests ( into );
 	reading_tests ( into );
 	recovering_tests ( into );
+	reels_tests ( into );
 	reflect_tokens_tests ( into );
 	registry_tests ( into );
 	replays_tests ( into );
@@ -438,6 +441,7 @@ void tests::areas_add ( suite& into ) {
 	typing_tests ( into );
 	variants_tests ( into );
 	vorbis_tests ( into );
+	watching_tests ( into );
 	wav_tests ( into );
 	wide_tests ( into );
 	window_tests ( into );
