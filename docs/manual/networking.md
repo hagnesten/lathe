@@ -139,6 +139,8 @@ Only a single box is counted as cover, so two walls that meet leave a line betwe
 
 The Network view's Hidden page lists who is not being sent to which player and the wall in between, beside a picture of the walls and players from above in which each hidden pair is joined by a line. `network_hidden` lists the same.
 
+![Four players in an arena, with the Hidden page of the Network view below: players 3 and 4 are not sent to each other, because the long wall is between them](../media/network-hidden.png)
+
 ## Network events
 
 Events become remote calls when they say which way they go:
@@ -258,6 +260,8 @@ The client emits it while it predicts the shot, and its own systems hear it that
 - `cast_3d_seen_by` and `cast_parts_seen_by` on the client cast against the others where the player sees them, as the server will.
 - The `network` resource counts `guesses` and `wrong_guesses`.
 
+![The Events page after a few shots, each hit marker confirmed 133 ms after the player's game guessed it](../media/network-events.png)
+
 A snapshot carries 2 more bytes when a game has guessed events. The tests `a_hit_shows_at_once_and_is_confirmed`, `a_wrong_guess_is_withdrawn_and_counted` and `a_hit_the_client_missed_comes_from_the_server` cover it at 100 ms each way with 2% loss.
 
 ## Playing over the network
@@ -348,6 +352,8 @@ A game run together takes at most 16 players, and its world has to fit in 1 MB w
 ## Network settings
 
 The Settings view's project page has them under Network, `project_set field=... value=...` changes them, and the project keeps the changed ones in one line, `network server_players 64 snapshot_every 2 ...`. The editor's hosted games and `lathe serve` use them from the next start.
+
+![The Network part of the project page in the Settings view](../media/network-settings.png)
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -686,6 +692,8 @@ The Network view (`view_show view=network`, or `network_page page=hidden` for on
 | Server hit | what it hit on the server, with the others put back |
 | Rewound | how far back the server put them |
 | Result | `Agreed`, or why the two differ: the shooter or the target stood somewhere else on the server and by how much, the player saw further back than the server keeps, or the server fired no such shot |
+
+![Two players and the Shots page: each shot, what the player saw, what the server hit, and how far it rewound](../media/network-shots.png)
 
 Click a shot to draw it from above, fired from left to right and centered on its target: the ray, the hit and the bodies nearest to it, once as the player saw them and once as the server did.
 

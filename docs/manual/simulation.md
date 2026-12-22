@@ -115,6 +115,9 @@ Before each picture the marked systems run once more, on the input since the las
 - Events it sends and entities it makes or removes wait for the tick.
 - It cannot write a component that holds a buffer; the game code build says which one.
 - In a networked game it runs for the player's own prediction, before the server has heard of the press.
+- The Settings view's project page lists every system and says which ones run before each picture.
+
+![The Systems list of a project, where duel_walk and duel_look run in the tick phase and before each picture](../media/settings-systems.png)
 
 The tests `a_press_shows_on_the_next_picture`, `running_ahead_leaves_the_game_as_it_was` and `a_sound_played_ahead_plays_once` cover it.
 
