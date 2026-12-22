@@ -317,6 +317,10 @@ A part put on an empty name has no joint. The borrowed clips join the model's ow
 
 Fitting a clip compares how both models rest. The bodies are turned to face the same way and each limb of one is lined up with the same limb of the other, so a model resting with its arms out and one resting with them lowered still raise their arms equally high. Every joint then turns as its counterpart turns. A spine with more or fewer joints shares out the same bend over its length. The hips travel by the ratio of the two bodies' leg lengths, and each foot is put back where the first body's foot was, by the same ratio, so feet stay on the ground when thighs and shins differ in proportion. A clip is fitted at 60 poses a second and then packed like the others.
 
+![A short, wide figure walking with a clip borrowed from the tall one behind it, its body's parts and joints in the Animation view](../media/body.png)
+
+The two figures here and in the pictures below are the ones the self-tests build, 60 joints each, with the clips on the tall one; the short one's body file borrows them. The picture is `lathe --editor --project Walker.project --select Stocky --act view_frame --act body_edit --act "animation_preview_3d id=@5 clip=Walk time=0.1" --shot body.png --size 1920x1080`.
+
 In the Animation view, **Body** shows the parts with their joints on the left, the joints to pick from in the middle and the models borrowed from on the right. `body_part_set`, `body_borrow` and `body_borrow_stop` are the same steps as commands, each undone like any other edit; `body_read` gives the body as JSON, with what keeps a model from being borrowed.
 
 ## 3D animators
@@ -407,7 +411,7 @@ A state machine is a JSON file in the game's folder, such as `hero.machine`, nam
 | Parameter | a `name`, a `kind` (`number`, the default, or `trigger`) and a starting `value`; 16 at most |
 | `root` | the joint whose travel is root motion; without it, the model's topmost skinned joint, or the joint below it when it is the only one and the clips never move the joint above |
 | Layer | a `name`, a `start` state, `states` and `transitions`; layers after the first also take a `mask`, `additive`, `weight` and `weight_parameter` (below); 8 at most |
-| State | a `name` and a `clip`, or `points` of a spread with its parameters `x` and `y`; `speed` (1), `speed_parameter` that multiplies it, and `loop` (on); 64 a layer |
+| State | a `name` and a `clip`, or `points` of a spread with its parameters `x` and `y`; `speed` (1), `speed_parameter` that multiplies it, `loop` (on) and `place`, where its box sits in the graph as `[ across, down ]` (rows of four without it); 64 a layer |
 | Transition | `from` a state or `any`, `to` a state, conditions in `when`, an `exit` time, a `blend` in seconds (0.2) and `sync` |
 | Condition | a `parameter`, a `test` (`above`, `below`, `at_least`, `at_most`, `equal`, `not_equal`, `set` for not zero, `unset` for zero) and a `value`; 8 a transition |
 | Event | a `clip`, a `time` in seconds and a `name` |
@@ -554,10 +558,13 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | Action | What it does |
 | --- | --- |
 | `character_create id=@N machine= clip=` | Gives an entity with a skinned model a `skeleton_3d` and an `animator_3d`, driven by a machine or playing a clip. One step |
+| `character_value_set id=@N name= value=` | Starts a parameter of the character's machine at a value of its own, or at the machine's again without `value`. One step |
 | `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
 | `machine_create path= id=@N` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, and points its `animator_3d` at it. Pointing at it is one step; the file stays |
 | `animation_edit_3d id=@N clip= state= time= playing=` | Shows the character's clips in the Animation view at a clip or a state of its machine's first layer, a time, playing or paused |
 | `animation_preview_3d id=@N clip= state= time= layer= x= y= playing=` | Poses the character as a clip or a state has it at a time while the game is stopped, or at rest with neither; `x` and `y` pick a place in the state's spread, and a state of a later layer is shown over the first layer's start state. It is not a step |
+
+The inspector lists the parameters of the character's machine under its `animator_3d`, one row each by name. A number typed or dragged there starts that character at a value of its own; its name is then bright, and the arrow beside it goes back to the machine's value. During play the rows show the values as they are.
 
 Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the accent color, posed as the character is. The box around the skeleton, 10 cm wider on each side, is what a click picks and what Frame shows.
 
@@ -567,9 +574,15 @@ When the selection is an animated character and no 2D clip is open, the Animatio
 
 The State Machine view (`view_show view=machine`, or `machine_edit path= layer=`) shows a machine one layer at a time, the selected character's own when it has one. Each state is a box naming its clips, the one the layer starts in marked with a bar on its left; From anywhere, on the left, stands for every state, and each transition is an arrow. Dragging a box moves it on a 10 pixel grid; Shift+dragging from a box, or dragging from the From anywhere box, to another box adds a transition; clicking an arrow selects it; dragging the empty graph moves it. The side lists the parameters, whose starting values can be typed, and the selected state (its name, clips and speed, Start here, Preview on the selected character, Remove) or transition (its conditions, blend and exit, Keep in step, Remove). The bar picks the layer and adds states, parameters and layers.
 
-Spread clips on a selected state (`machine_edit path= state= spread=true`) shows where its clips sit instead. Over one parameter the plot draws each clip's share from 0 to 100% along it; over two it is a plane, with a line from the value being tried to each clip that plays there, thicker for a larger share. Dragging a clip moves it, snapped to a tenth of a grid line, and a clip dragged past its neighbor changes places with it. Dragging anywhere else tries a value: the shares follow it, and the selected character is posed there, or keeps playing when Play is on. The side picks the parameters and lists the clips with their shares; the selected clip's place, speed and clip can be typed or picked, the clip mirrored or removed.
+Spread clips on a selected state (`machine_edit path= state= spread=true`) shows where its clips sit instead. Over one parameter the plot draws each clip's share from 0 to 100% along it; over two it is a plane, with a line from the value being tried to each clip that plays there, thicker for a larger share. Dragging a clip moves it, snapped to a tenth of a grid line, and a clip dragged past its neighbor changes places with it. Dragging anywhere else tries a value: the shares follow it, and the selected character is posed there, or keeps playing when Play is on. Where the plot is too narrow to name every clip beside its dot, the list on the side still does. The side picks the parameters and lists the clips with their shares; the selected clip's place, speed and clip can be typed or picked, the clip mirrored or removed.
 
-While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with.
+![A state's six clips spread over sideways and forward speed, the walk playing alone where the parameters stand](../media/spread.png)
+
+The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine state=Move spread=true" --shot spread.png --size 1920x1080`.
+
+![The State Machine view eight ticks into play: the character fading from Idle to Go, both boxes with their bars and the transition between them lit](../media/machine-live.png)
+
+While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with. The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine" --view machine --play-ticks 8 --shot machine-live.png --size 1920x1080`.
 
 A `.machine` file changed outside the editor is read again when it is saved, and the status line says so. A file that no longer reads shows its problem in the view.
 
