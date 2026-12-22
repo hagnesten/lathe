@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/conditions/conditions.h"
+#include "code/compile/front/constants/constants.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -12,12 +13,11 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 
-code::operand code::statements_condition_value ( translation& t, bool init ) {
+bool code::statements_condition_start ( translation& t ) {
 
 	int32_t close = read_close_of ( t, t.at - 1 );
-	bool opened = false;
 
-	for ( int32_t k = t.at; init && k < close; k++ ) {
+	for ( int32_t k = t.at; k < close; k++ ) {
 
 		const piece& one = t.tokens [ k ];
 
@@ -33,12 +33,19 @@ code::operand code::statements_condition_value ( translation& t, bool init ) {
 			continue;
 
 		t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
-		opened = true;
 		statements_one ( t );
 
-		break;
+		return true;
 
 	}
+
+	return false;
+
+}
+
+code::operand code::statements_condition_value ( translation& t, bool init ) {
+
+	bool opened = init && statements_condition_start ( t );
 
 	if ( !statements_starts_declaration ( t ) )
 		return expressions_parse ( t );
@@ -87,6 +94,42 @@ bool code::statements_condition ( translation& t, int32_t& value, int32_t& known
 	cleanup_flush ( t, mark, place );
 
 	return fine;
+
+}
+
+bool code::statements_fixed_condition ( translation& t, int32_t& known ) {
+
+	int32_t place = t.at;
+	int32_t value = -1;
+
+	if ( !read_expect ( t, "(" ) )
+		return false;
+
+	bool opened = statements_condition_start ( t );
+	bool discard = t.discard;
+	int32_t start = t.at;
+	bool declares = statements_starts_declaration ( t );
+
+	if ( declares && !opened )
+		t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+
+	t.discard = discard || !declares;
+
+	operand condition = statements_condition_value ( t, false );
+	int32_t end = t.at;
+	bool fine = !expressions_is_bad ( condition ) && convert_condition ( t, condition, place, value, known );
+
+	t.discard = discard;
+
+	if ( fine && known < 0 && !declares )
+		constants_condition ( t, start, known );
+
+	if ( fine && known < 0 )
+		read_problem ( t, place, "if constexpr needs a constant condition" );
+
+	t.at = end;
+
+	return read_expect ( t, ")" ) && fine && known >= 0;
 
 }
 
@@ -155,8 +198,6 @@ void code::statements_unchosen ( translation& t ) {
 
 void code::statements_if ( translation& t ) {
 
-	int32_t place = t.at;
-
 	t.at++;
 
 	bool constant = read_take ( t, KEYWORD_CONSTEXPR );
@@ -164,7 +205,7 @@ void code::statements_if ( translation& t ) {
 	int32_t known = -1;
 	int32_t saved = t.current;
 
-	if ( !statements_condition ( t, value, known ) ) {
+	if ( constant ? !statements_fixed_condition ( t, known ) : !statements_condition ( t, value, known ) ) {
 
 		statements_one ( t );
 
@@ -176,9 +217,6 @@ void code::statements_if ( translation& t ) {
 		return;
 
 	}
-
-	if ( constant && known < 0 )
-		read_problem ( t, place, "if constexpr needs a constant condition" );
 
 	if ( known >= 0 ) {
 

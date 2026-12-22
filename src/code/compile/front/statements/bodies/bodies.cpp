@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/bodies/bodies.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/lambdas/lambdas.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/mangle/mangle.h"
@@ -125,7 +126,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		int32_t name = i < one.parameter_names.count ( ) ? one.parameter_names [ i ] : -1;
 		int32_t parameter_type = t.types.lists [ type.first + i ];
 		int32_t value = ir_parameter ( t.module.functions [ ir ], next + i );
-		bool in_pack = one.pack_name >= 0 && i >= one.pack_first && i < one.pack_first + one.pack_count;
+		bool in_pack = declarations_in_pack ( one.packs, i );
 
 		if ( name < 0 && !in_pack )
 			continue;
@@ -195,14 +196,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 	}
 
-	if ( one.pack_name >= 0 ) {
-
-		int32_t declared = scopes_declare ( t, scope, one.pack_name, symbol_kind::PARAMETER_PACK );
-
-		t.symbols [ declared ].first = pack_start;
-		t.symbols [ declared ].count = t.pack_variables.count ( ) - pack_start;
-
-	}
+	declarations_show_packs ( t, scope, one.packs, pack_start );
 
 	return index;
 

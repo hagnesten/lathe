@@ -1,5 +1,6 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/bitfields/bitfields.h"
+#include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/expressions/primary/primary.h"
@@ -910,7 +911,7 @@ void code::convert_find_in ( translation& t, int32_t record_index, int32_t targe
 
 	for ( int32_t one : candidates ) {
 
-		if ( ( t.functions [ one ].flags & FUNCTION_EXPLICIT ) && !allow_explicit )
+		if ( ( ( t.functions [ one ].flags & FUNCTION_EXPLICIT ) && !allow_explicit ) || !concepts_function_holds ( t, one ) )
 			continue;
 
 		operand made;

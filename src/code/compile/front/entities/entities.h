@@ -191,6 +191,7 @@ namespace code {
 		bool ends_zero = false;
 		bool internal = false;
 		bool holds_offsets = false;
+		bool imported = false;
 		stock::list < int32_t > fields;
 		stock::list < int32_t > placed;
 		stock::list < int32_t > aliases;
@@ -260,6 +261,14 @@ namespace code {
 
 	};
 
+	struct parameter_pack {
+
+		int32_t first = 0;
+		int32_t count = 0;
+		int32_t name = -1;
+
+	};
+
 	struct function {
 
 		int32_t name = -1;
@@ -285,9 +294,7 @@ namespace code {
 		int32_t closure = -1;
 		int32_t inits_first = -1;
 		int32_t inits_end = -1;
-		int32_t pack_first = -1;
-		int32_t pack_count = 0;
-		int32_t pack_name = -1;
+		stock::list < parameter_pack > packs;
 		function_made made = function_made::WRITTEN;
 		uint8_t access = ENTITIES_PUBLIC;
 		int32_t target = -1;

@@ -181,18 +181,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		arguments = named.arguments;
 
-		stock::list < template_parameter > parameters = t.templates [ named.template_index ].parameters;
-
-		for ( int32_t i = 0; i < arguments.count ( ) && i < parameters.count ( ); i++ ) {
-
-			if ( arguments [ i ].kind == argument_kind::VALUE ) {
-
-				arguments [ i ].value = convert_wrap ( t, arguments [ i ].value, parameters [ i ].value_type );
-				arguments [ i ].type = parameters [ i ].value_type;
-
-			}
-
-		}
+		for ( int32_t i = 0; i < arguments.count ( ); i++ )
+			if ( arguments [ i ].kind == argument_kind::VALUE && !templates_settle_value ( t, named.template_index, i, arguments, arguments [ i ], named.place ) )
+				return -1;
 
 		int32_t key = types_template_id ( t.types, named.template_index, arguments.data ( ), arguments.count ( ) );
 
@@ -262,9 +253,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.parameter_names = named.parameter_names;
 		made.defaults_first = named.defaults_first;
 		made.defaults_end = named.defaults_end;
-		made.pack_first = named.pack_first;
-		made.pack_count = named.pack_count;
-		made.pack_name = named.pack_name;
+		made.packs = named.packs;
 		made.access = record >= 0 ? t.records [ record ].access : ENTITIES_PUBLIC;
 
 		if ( instantiating ) {
@@ -369,9 +358,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.flags |= FUNCTION_INLINE;
 
 	made.parameter_names = named.parameter_names;
-	made.pack_first = named.pack_first;
-	made.pack_count = named.pack_count;
-	made.pack_name = named.pack_name;
+	made.packs = named.packs;
 	made.place = named.place;
 
 	if ( instantiating )

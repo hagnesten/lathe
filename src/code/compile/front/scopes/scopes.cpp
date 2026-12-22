@@ -53,6 +53,15 @@ int32_t code::scopes_declare ( translation& t, int32_t scope, int32_t name, symb
 	made.scope = scope;
 	made.next = name >= 0 ? scopes_head ( t, scope, name ) : -1;
 
+	if ( kind == symbol_kind::TEMPLATE && name >= 0 ) {
+
+		while ( t.template_names.count ( ) <= name )
+			t.template_names.push ( 0 );
+
+		t.template_names [ name ] = 1;
+
+	}
+
 	if ( name >= 0 )
 		stock::lookup_set ( t.symbol_index, scopes_key ( scope, name ), index );
 

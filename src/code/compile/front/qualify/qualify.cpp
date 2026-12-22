@@ -1,5 +1,6 @@
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/builtin_types/builtin_types.h"
+#include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/suffixes/suffixes.h"
@@ -98,6 +99,36 @@ int32_t code::qualify_scope_of_symbol ( translation& t, int32_t index ) {
 
 }
 
+bool code::qualify_decltype_head ( const translation& t ) {
+
+	return read_is ( t, KEYWORD_DECLTYPE ) && read_mark ( t, "(", 1 ) && piece_mark ( t.tokens [ read_close_of ( t, t.at + 1 ) + 1 ], "::" );
+
+}
+
+int32_t code::qualify_decltype ( translation& t ) {
+
+	if ( !t.pattern || !templates_dependent ( t, t.at, read_close_of ( t, t.at ) ) )
+		return expressions_asked_type ( t );
+
+	read_skip_balanced ( t );
+
+	return types_dependent ( t.types );
+
+}
+
+void code::qualify_skip_dependent ( translation& t ) {
+
+	while ( read_mark ( t, "::" ) && read_peek ( t, 1 ).kind == token_kind::NAME ) {
+
+		t.at += 2;
+
+		if ( read_mark ( t, "<" ) )
+			t.at = read_angle_close ( t, t.at ) + 1;
+
+	}
+
+}
+
 bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 	int32_t start = t.at;
@@ -117,6 +148,36 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 	if ( read_mark ( t, "::" ) ) {
 
 		scope = ENTITIES_GLOBAL_SCOPE;
+		out.qualified = true;
+		t.at++;
+
+	} else if ( qualify_decltype_head ( t ) ) {
+
+		t.at++;
+		out.type = qualify_decltype ( t );
+		out.kind = symbol_kind::TYPE;
+
+		if ( types_is_dependent ( t.types, out.type ) ) {
+
+			qualify_skip_dependent ( t );
+
+			return true;
+
+		}
+
+		scope = out.type == 0 ? -1 : qualify_scope_of_type ( t, out.type );
+
+		if ( scope < 0 ) {
+
+			if ( out.type != 0 )
+				read_problem ( t, start, "this type has no members to name with ::" );
+
+			t.at = start;
+
+			return false;
+
+		}
+
 		out.qualified = true;
 		t.at++;
 
@@ -219,16 +280,10 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		}
 
-		if ( out.kind == symbol_kind::TYPE && read_mark ( t, "<" ) && types_kind ( t.types, out.type ) == type_kind::RECORD ) {
+		if ( out.kind == symbol_kind::TYPE && read_mark ( t, "<" ) ) {
 
-			const record& named = t.records [ types_at ( t.types, out.type ).entity ];
-
-			if ( named.template_index >= 0 && named.name == name && t.scopes [ t.symbols [ found ].scope ].kind == scope_kind::RECORD ) {
-
-				injected = named.template_index;
-				out.kind = symbol_kind::TEMPLATE;
-
-			}
+			injected = qualify_injected ( t, found );
+			out.kind = injected >= 0 ? symbol_kind::TEMPLATE : out.kind;
 
 		}
 
@@ -302,15 +357,7 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		if ( out.kind == symbol_kind::TYPE && types_is_dependent ( t.types, out.type ) ) {
 
-			while ( read_mark ( t, "::" ) && read_peek ( t, 1 ).kind == token_kind::NAME ) {
-
-				t.at += 2;
-
-				if ( read_mark ( t, "<" ) )
-					t.at = read_angle_close ( t, t.at ) + 1;
-
-			}
-
+			qualify_skip_dependent ( t );
 			out.type = types_dependent ( t.types );
 
 			return true;
@@ -344,6 +391,17 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 }
 
+int32_t code::qualify_injected ( const translation& t, int32_t found ) {
+
+	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TYPE || t.scopes [ t.symbols [ found ].scope ].kind != scope_kind::RECORD || types_kind ( t.types, t.symbols [ found ].type ) != type_kind::RECORD )
+		return -1;
+
+	const record& named = t.records [ types_at ( t.types, t.symbols [ found ].type ).entity ];
+
+	return named.name == t.symbols [ found ].name ? named.template_index : -1;
+
+}
+
 bool code::qualify_names_class ( const translation& t, int32_t template_index ) {
 
 	const template_entry& one = t.templates [ template_index ];
@@ -365,7 +423,7 @@ bool code::qualify_type ( translation& t, int32_t& type ) {
 	int32_t start = t.at;
 	const piece& first = read_peek ( t );
 
-	if ( !( first.kind == token_kind::NAME && first.name >= KEYWORD_FINAL ) && !read_mark ( t, "::" ) )
+	if ( !( first.kind == token_kind::NAME && first.name >= KEYWORD_FINAL ) && !read_mark ( t, "::" ) && !qualify_decltype_head ( t ) )
 		return false;
 
 	resolved found;
@@ -409,7 +467,7 @@ bool code::qualify_starts_type ( translation& t ) {
 
 	const piece& first = read_peek ( t );
 
-	if ( first.kind == token_kind::NAME && first.name >= 0 && first.name < KEYWORD_FINAL && !builtin_types_named ( t ) ) {
+	if ( first.kind == token_kind::NAME && first.name >= 0 && first.name < KEYWORD_FINAL && !builtin_types_named ( t ) && !qualify_decltype_head ( t ) ) {
 
 		switch ( first.name ) {
 

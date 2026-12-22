@@ -27,6 +27,8 @@ namespace code {
 
 	bool constants_keep ( evaluate_state& from, int32_t region, ir_symbol& out );
 
+	void constants_condition ( translation& t, int32_t start, int32_t& known );
+
 	bool constants_value ( translation& t, int32_t start, operand& out );
 
 	bool constants_global ( translation& t, int32_t symbol, int32_t type, int32_t start, int32_t place );

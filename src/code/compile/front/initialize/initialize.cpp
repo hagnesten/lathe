@@ -842,6 +842,23 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 }
 
+int32_t code::initialize_set_member ( const translation& t, int32_t record_index ) {
+
+	const record& whole = t.records [ record_index ];
+
+	for ( int32_t i = 0; i < whole.fields.count ( ); i++ ) {
+
+		const field& one = t.fields [ whole.fields [ i ] ];
+
+		if ( one.init_first >= 0 || ( one.name < 0 && types_is_record ( t.types, one.type ) && initialize_set_member ( t, types_at ( t.types, one.type ).entity ) >= 0 ) )
+			return i;
+
+	}
+
+	return -1;
+
+}
+
 bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
 	const type_entry one = types_at ( t.types, type );
@@ -859,6 +876,9 @@ bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
 	if ( made.user_constructor || made.vfptr != ENTITIES_NO_VFPTR || !made.vbases.empty ( ) )
 		return true;
+
+	if ( made.is_union )
+		return initialize_set_member ( t, one.entity ) >= 0;
 
 	for ( int32_t base : made.bases )
 		if ( initialize_needs_code ( t, t.records [ base ].type ) )
@@ -933,8 +953,17 @@ void code::initialize_fields_between ( translation& t, const init_place& at, int
 
 	stock::list < int32_t > fields = t.records [ record_index ].fields;
 
-	if ( t.records [ record_index ].is_union && first_field > 0 )
-		return;
+	if ( t.records [ record_index ].is_union ) {
+
+		int32_t chosen = initialize_set_member ( t, record_index );
+
+		if ( first_field > 0 || ( chosen < 0 && !zeroed ) )
+			return;
+
+		first_field = chosen < 0 ? 0 : chosen;
+		end_field = first_field + 1;
+
+	}
 
 	for ( int32_t i = first_field; i < end_field && i < fields.count ( ); i++ ) {
 
@@ -963,9 +992,6 @@ void code::initialize_fields_between ( translation& t, const init_place& at, int
 			initialize_default ( t, initialize_at ( at, one.offset ), one.type, place );
 
 		}
-
-		if ( t.records [ record_index ].is_union )
-			return;
 
 	}
 

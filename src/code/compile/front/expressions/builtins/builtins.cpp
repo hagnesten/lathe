@@ -1,5 +1,6 @@
 #include "code/compile/front/expressions/builtins/builtins.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/atomics/atomics.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/checked/checked.h"
@@ -8,8 +9,10 @@
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/fixed_calls/fixed_calls.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/padding/padding.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -134,17 +137,32 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 
 	operand made;
 
+	if ( called.kind >= supplied_kind::LIBRARY )
+		return fixed_calls ( t, called, place );
+
 	switch ( called.kind ) {
 
 		case supplied_kind::OFFSET: return expressions_offset_of ( t, place );
 		case supplied_kind::NOT_A_NUMBER: return expressions_not_a_number ( t, called );
-		case supplied_kind::INFINITE: return convert_real ( types_builtin ( called.result ), __builtin_inf ( ) );
+		case supplied_kind::INFINITE: return convert_real ( types_builtin ( supplied_letter ( called.shape [ 0 ] ) ), __builtin_inf ( ) );
 		case supplied_kind::BITS: return expressions_bits ( t, called, place );
 		case supplied_kind::SAME_BITS: return expressions_same_bits ( t, place );
 		case supplied_kind::CHECKED: return expressions_checked ( t, called, place );
 		case supplied_kind::REST_START: return expressions_rest_start ( t, place );
 		case supplied_kind::REST_NEXT: return expressions_rest_next ( t, place );
 		case supplied_kind::REST_COPY: return expressions_rest_copy ( t, place );
+
+		case supplied_kind::ADDRESS: return expressions_address_of ( t, expressions_assignment ( t ), place );
+		case supplied_kind::PADDING: return padding_zero ( t, place );
+		case supplied_kind::ALIGNED: return expressions_aligned ( t, place );
+
+		case supplied_kind::EVALUATING:
+
+			made = convert_bool ( true );
+			made.kind = operand_kind::VALUE;
+			made.value = lower_add ( t, ir_op::EVALUATING, ir_type::B );
+
+			return made;
 
 		case supplied_kind::ATOMIC_LOAD:
 		case supplied_kind::ATOMIC_STORE:
@@ -169,7 +187,7 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 
 		case supplied_kind::SQUARE_ROOT: {
 
-			int32_t type = types_builtin ( called.result );
+			int32_t type = types_builtin ( supplied_letter ( called.shape [ 0 ] ) );
 			operand value = convert_to ( t, expressions_assignment ( t ), type, place, false );
 
 			if ( expressions_is_bad ( value ) )
@@ -221,7 +239,7 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 
 			bool reading = called.kind == supplied_kind::THREAD_BLOCK;
 
-			made.type = types_builtin ( reading ? called.result : type_kind::VOID );
+			made.type = types_builtin ( reading ? supplied_letter ( called.shape [ 0 ] ) : type_kind::VOID );
 			made.kind = reading ? operand_kind::VALUE : operand_kind::NONE;
 			made.value = lower_add ( t, reading ? ir_op::SEGMENT_LOAD : ir_op::TRAP, reading ? lower_type ( t, made.type ) : ir_type::NONE );
 
@@ -262,9 +280,11 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 
 			return made;
 
-	}
+		default:
 
-	return made;
+			return expressions_bad ( );
+
+	}
 
 }
 
@@ -324,14 +344,14 @@ code::operand code::expressions_offset_of ( translation& t, int32_t place ) {
 
 code::operand code::expressions_bits ( translation& t, const supplied_function& called, int32_t place ) {
 
-	int32_t type = types_builtin ( called.given );
-	int32_t result = types_builtin ( called.result );
+	int32_t type = types_builtin ( supplied_letter ( called.shape [ 1 ] ) );
+	int32_t result = types_builtin ( supplied_letter ( called.shape [ 0 ] ) );
 	operand value = convert_to ( t, expressions_assignment ( t ), type, place, false );
 
 	if ( expressions_is_bad ( value ) )
 		return value;
 
-	int32_t unused = 32 - types_builtin_size ( called.given ) * 8;
+	int32_t unused = 32 - types_builtin_size ( supplied_letter ( called.shape [ 1 ] ) ) * 8;
 	ir_type width = unused < 0 ? ir_type::I64 : ir_type::I32;
 	int64_t number = 0;
 
@@ -414,12 +434,21 @@ code::operand code::expressions_same_bits ( translation& t, int32_t place ) {
 
 code::operand code::expressions_not_a_number ( translation& t, const supplied_function& called ) {
 
-	const piece& payload = read_peek ( t );
+	const piece& given = read_peek ( t );
 	stock::text digits;
+	uint64_t payload = 0;
+	bool fine = given.kind == token_kind::STRING && string_value ( given.letters, given.size, digits );
 
-	if ( payload.kind != token_kind::STRING || !string_value ( payload.letters, payload.size, digits ) || !digits.empty ( ) ) {
+	for ( int32_t i = 0; fine && i < digits.size ( ); i++ ) {
 
-		read_problem ( t, t.at, "this built-in function takes only an empty string" );
+		fine = digits [ i ] >= '0' && digits [ i ] <= '9';
+		payload = payload * 10 + static_cast < uint64_t > ( digits [ i ] - '0' );
+
+	}
+
+	if ( !fine ) {
+
+		read_problem ( t, t.at, "this built-in function takes a whole number in a string, or an empty string" );
 
 		return expressions_bad ( );
 
@@ -427,6 +456,39 @@ code::operand code::expressions_not_a_number ( translation& t, const supplied_fu
 
 	t.at++;
 
-	return convert_real ( types_builtin ( called.result ), __builtin_nan ( "" ) );
+	bool quiet = called.op != ir_op::BITS;
+	int32_t type = types_builtin ( supplied_letter ( called.shape [ 0 ] ) );
+
+	if ( quiet && payload == 0 )
+		return convert_real ( type, __builtin_nan ( "" ) );
+
+	bool single = supplied_letter ( called.shape [ 0 ] ) == type_kind::FLOAT;
+	int32_t top = single ? 22 : 51;
+	uint64_t bits = ( single ? 0x7F800000ull : 0x7FF0000000000000ull ) | ( payload & ( ( 1ull << top ) - 1 ) );
+	operand made;
+
+	if ( quiet || payload == 0 )
+		bits |= 1ull << ( quiet ? top : top - 1 );
+
+	made.kind = operand_kind::VALUE;
+	made.type = type;
+	made.value = lower_add ( t, ir_op::BITS, single ? ir_type::F32 : ir_type::F64, lower_constant ( t, single ? ir_type::I32 : ir_type::I64, static_cast < int64_t > ( bits ) ) );
+
+	return made;
+
+}
+
+code::operand code::expressions_aligned ( translation& t, int32_t place ) {
+
+	operand made = convert_to ( t, expressions_assignment ( t ), types_pointer ( t.types, types_qualified ( t.types, types_builtin ( type_kind::VOID ), TYPES_CONST ) ), place, false );
+
+	while ( read_take_mark ( t, "," ) )
+		if ( expressions_is_bad ( convert_value ( t, expressions_assignment ( t ) ) ) )
+			return expressions_bad ( );
+
+	if ( !expressions_is_bad ( made ) )
+		made.type = types_pointer ( t.types, types_builtin ( type_kind::VOID ) );
+
+	return made;
 
 }

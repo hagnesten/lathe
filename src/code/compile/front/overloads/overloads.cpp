@@ -101,7 +101,7 @@ code::argument_fit code::overloads_user_fit ( translation& t, const operand& giv
 		int32_t entity = t.symbols [ walk ].entity;
 		int32_t function_index = t.symbols [ walk ].kind == symbol_kind::TEMPLATE ? overloads_from_template ( t, entity, callee, &given, 1, t.at ) : entity;
 
-		if ( function_index < 0 || ( t.functions [ function_index ].flags & FUNCTION_EXPLICIT ) )
+		if ( function_index < 0 || ( t.functions [ function_index ].flags & FUNCTION_EXPLICIT ) || !concepts_function_holds ( t, function_index ) )
 			continue;
 
 		const type_entry shape = types_at ( t.types, t.functions [ function_index ].type );

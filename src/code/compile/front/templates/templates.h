@@ -47,7 +47,9 @@ namespace code {
 
 	void templates_element_end ( translation& t, const pack_expansion& packs );
 
-	bool templates_settle_value ( translation& t, int32_t template_index, int32_t parameter, const stock::list < template_argument >& before, template_argument& value );
+	bool templates_settle_value ( translation& t, int32_t template_index, int32_t parameter, const stock::list < template_argument >& before, template_argument& value, int32_t place );
+
+	template_argument templates_as_wanted ( const translation& t, const template_parameter& wanted, const template_argument& given );
 
 	bool templates_normalize ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, stock::list < template_argument >& out, int32_t place );
 
@@ -64,6 +66,10 @@ namespace code {
 	bool templates_same_tokens ( const translation& t, int32_t a, int32_t b, int32_t a_first, int32_t a_end, int32_t b_first, int32_t b_end );
 
 	void templates_keep_defaults ( translation& t, int32_t template_index, stock::list < template_parameter >& given );
+
+	token_span templates_signature ( const translation& t, int32_t index );
+
+	int32_t templates_declared ( translation& t, int32_t index, int32_t target, bool exact );
 
 	bool templates_merge ( translation& t, int32_t index, int32_t target );
 

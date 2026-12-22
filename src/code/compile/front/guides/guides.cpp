@@ -285,6 +285,7 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 	operand callee;
 	overload_set found;
 	stock::list < int32_t > results;
+	stock::list < int32_t > wholes;
 
 	for ( const operand& one : arguments )
 		if ( expressions_is_bad ( one ) )
@@ -319,8 +320,10 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 
 		int32_t whole = guides_built ( t, one, class_template, arguments, place );
 
-		if ( whole == 0 )
+		if ( whole == 0 || wholes.find ( whole ) >= 0 )
 			continue;
+
+		wholes.push ( whole );
 
 		overload_set constructors;
 

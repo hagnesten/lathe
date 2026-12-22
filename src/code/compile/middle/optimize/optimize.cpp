@@ -385,6 +385,12 @@ bool code::optimize_fold_one ( ir_function& into, int32_t value, int32_t& replac
 
 			return true;
 
+		case ir_op::EVALUATING:
+
+			replacement = optimize_make_constant ( into, type, 0 );
+
+			return true;
+
 		case ir_op::FSQRT:
 
 			if ( !ka )

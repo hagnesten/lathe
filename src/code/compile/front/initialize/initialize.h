@@ -55,6 +55,8 @@ namespace code {
 
 	bool initialize_global ( translation& t, int32_t symbol, int32_t type, int32_t place );
 
+	int32_t initialize_set_member ( const translation& t, int32_t record_index );
+
 	bool initialize_needs_code ( translation& t, int32_t type );
 
 	bool initialize_is_text ( translation& t, int32_t array, int32_t given );

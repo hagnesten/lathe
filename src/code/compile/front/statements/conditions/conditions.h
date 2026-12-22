@@ -6,6 +6,10 @@ namespace code {
 
 	bool statements_condition ( translation& t, int32_t& value, int32_t& known );
 
+	bool statements_fixed_condition ( translation& t, int32_t& known );
+
+	bool statements_condition_start ( translation& t );
+
 	operand statements_condition_value ( translation& t, bool init );
 
 	bool statements_templated ( const translation& t );

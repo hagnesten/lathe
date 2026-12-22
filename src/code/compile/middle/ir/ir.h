@@ -11,6 +11,7 @@
 #define IR_TAIL 0x04
 #define IR_INVOKE 0x08
 #define IR_WIDE 0x10
+#define IR_SUPPLIED 0x20
 #define IR_MOST_VALUES 16777216
 #define IR_RELOCATION_ADDRESS 0
 #define IR_RELOCATION_IMAGE 1
@@ -113,6 +114,7 @@ namespace code {
 		REVERSE_BITS,
 		REST_ADDRESS,
 		LISTING,
+		EVALUATING,
 		COUNT
 
 	};

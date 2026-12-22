@@ -39,6 +39,7 @@ namespace code {
 		int64_t steps = 0;
 		int64_t bytes = 0;
 		int32_t depth = 0;
+		bool asked = false;
 		stock::writer why;
 
 	};

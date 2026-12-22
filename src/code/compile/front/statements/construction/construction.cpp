@@ -330,7 +330,7 @@ void code::construction_field ( translation& t, const init_place& at, int32_t re
 
 	if ( member.init_first >= 0 )
 		initialize_member ( t, at, record_index, field_index, place );
-	else if ( initialize_needs_code ( t, member.type ) )
+	else if ( ( !t.records [ record_index ].is_union || member.name < 0 ) && initialize_needs_code ( t, member.type ) )
 		initialize_default ( t, initialize_field ( at, member ), member.type, place );
 
 }

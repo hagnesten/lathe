@@ -221,7 +221,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		made.scope = scope;
 		made.place = named.place;
 		made.extern_c = given.is_extern_c;
-		made.imported = ( given.marks.flags & READ_IMPORT ) != 0 && !defining;
+		made.imported = ( ( given.marks.flags & READ_IMPORT ) != 0 || ( scopes_record_of ( t, scope ) >= 0 && t.records [ scopes_record_of ( t, scope ) ].imported ) ) && !defining;
 		made.access = given.is_member && scopes_record_of ( t, scope ) >= 0 ? t.records [ scopes_record_of ( t, scope ) ].access : ENTITIES_PUBLIC;
 
 		stock::writer spelled;

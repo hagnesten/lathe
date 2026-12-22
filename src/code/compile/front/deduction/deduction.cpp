@@ -218,18 +218,26 @@ bool code::deduction_settle ( translation& t, int32_t template_index, stock::lis
 
 	for ( int32_t i = 0; i < bound.count ( ); i++ ) {
 
-		if ( bound [ i ].kind != argument_kind::VALUE )
-			continue;
-
-		bound [ i ].type = templates_value_type ( t, template_index, i, bound, bound [ i ].type );
-
-		if ( bound [ i ].type == 0 )
+		if ( bound [ i ].kind == argument_kind::VALUE && !templates_settle_value ( t, template_index, i, bound, bound [ i ], t.at ) )
 			return false;
 
-		if ( !types_is_dependent ( t.types, bound [ i ].type ) )
-			bound [ i ].value = convert_wrap ( t, bound [ i ].value, bound [ i ].type );
 
 	}
+
+	return true;
+
+}
+
+bool code::deduction_settle_one ( int32_t parameter, const template_argument& actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	if ( parameter < 0 || parameter >= bound.count ( ) )
+		return false;
+
+	if ( known [ parameter ] && ( bound [ parameter ].kind != actual.kind || bound [ parameter ].value != actual.value ) )
+		return false;
+
+	bound [ parameter ] = actual;
+	known [ parameter ] = 1;
 
 	return true;
 
@@ -263,16 +271,17 @@ bool code::deduction_arguments ( translation& t, const template_argument* patter
 
 		} else if ( p.kind == argument_kind::VALUE_PARAM ) {
 
-			int32_t index = static_cast < int32_t > ( p.value );
+			bool value = a.kind == argument_kind::VALUE || a.kind == argument_kind::VALUE_PARAM || a.kind == argument_kind::EXPRESSION;
 
-			if ( ( a.kind != argument_kind::VALUE && a.kind != argument_kind::VALUE_PARAM && a.kind != argument_kind::EXPRESSION ) || index < 0 || index >= bound.count ( ) )
+			if ( !value || !deduction_settle_one ( static_cast < int32_t > ( p.value ), a, bound, known ) )
 				return false;
 
-			if ( known [ index ] && ( bound [ index ].kind != a.kind || bound [ index ].value != a.value ) )
-				return false;
+		} else if ( p.kind == argument_kind::TEMPLATE ) {
 
-			bound [ index ] = a;
-			known [ index ] = 1;
+			int32_t parameter = t.templates [ static_cast < int32_t > ( p.value ) ].parameter;
+
+			if ( a.kind != argument_kind::TEMPLATE || ( parameter < 0 ? a.value != p.value : !deduction_settle_one ( parameter, a, bound, known ) ) )
+				return false;
 
 		} else if ( p.kind == argument_kind::PACK ) {
 
@@ -681,7 +690,7 @@ bool code::deduction_function_pattern ( translation& t, int32_t template_index, 
 	bool fine = declarations_signature ( t, given, named );
 
 	type = named.type;
-	pack_position = named.pack_first;
+	pack_position = named.deduced_pack;
 	templates_restore ( t, before );
 
 	return fine && types_kind ( t.types, type ) == type_kind::FUNCTION;
@@ -792,17 +801,14 @@ bool code::deduction_bind ( translation& t, int32_t template_index, const templa
 
 		}
 
-		template_argument given = explicit_arguments [ used++ ];
+		template_argument given = templates_as_wanted ( t, parameters [ i ], explicit_arguments [ used++ ] );
 
 		if ( ( given.kind == argument_kind::TYPE ) != parameters [ i ].is_type )
 			return false;
 
-		if ( given.kind == argument_kind::VALUE ) {
+		if ( given.kind == argument_kind::VALUE && !templates_settle_value ( t, template_index, i, bound, given, t.at ) )
+			return false;
 
-			given.value = convert_wrap ( t, given.value, parameters [ i ].value_type );
-			given.type = parameters [ i ].value_type;
-
-		}
 
 		bound [ i ] = given;
 		known [ i ] = 1;

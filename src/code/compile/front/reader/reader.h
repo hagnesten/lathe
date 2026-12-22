@@ -82,6 +82,8 @@ namespace code {
 
 	int32_t read_pack ( const translation& t, int32_t token );
 
+	bool read_names_template ( const translation& t, int32_t at );
+
 	int32_t read_element_end ( const translation& t, int32_t from, bool angle );
 
 	int32_t read_element_end ( const translation& t, int32_t from, bool angle, int32_t& angles );

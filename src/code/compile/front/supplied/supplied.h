@@ -3,7 +3,7 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define SUPPLIED_COUNT 63
+#define SUPPLIED_COUNT 203
 #define SUPPLIED_STRICT_ORDER 5
 
 namespace code {
@@ -33,7 +33,29 @@ namespace code {
 		ATOMIC_COMPARE,
 		ATOMIC_BEFORE,
 		ATOMIC_AFTER,
-		ATOMIC_FENCE
+		ATOMIC_FENCE,
+		ADDRESS,
+		ALIGNED,
+		EVALUATING,
+		PADDING,
+		LIBRARY,
+		LOCKED_SWAP,
+		LOCKED_COMPARE,
+		LOCKED_BEFORE,
+		LOCKED_STEP,
+		PLAIN_LOAD,
+		PLAIN_STORE,
+		BARRIER,
+		FIND_BIT,
+		TEST_BIT,
+		COUNT_BITS,
+		HIGH_HALF,
+		BOTH_HALVES,
+		DIVIDE_PAIR,
+		SHIFT_PAIR,
+		ROTATE,
+		CARRY,
+		SIGN_BIT
 
 	};
 
@@ -42,12 +64,14 @@ namespace code {
 		const char* name = "";
 		supplied_kind kind = supplied_kind::STOP;
 		ir_op op = ir_op::NOP;
-		type_kind given = type_kind::NONE;
-		type_kind result = type_kind::NONE;
+		const char* shape = "";
+		const char* library = "";
 
 	};
 
 	extern const supplied_function supplied_functions [ SUPPLIED_COUNT ];
+
+	type_kind supplied_letter ( char letter );
 
 	const supplied_function* supplied_named ( int32_t name );
 

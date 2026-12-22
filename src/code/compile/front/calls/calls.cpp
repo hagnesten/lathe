@@ -377,12 +377,14 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	const type_entry type = types_at ( t.types, function_type );
 	int32_t result = type.base;
-	bool memory = calls_memory_result ( t, result, member );
+	bool unmade = t.discard && types_is_record ( t.types, result );
 	stock::list < int32_t > values;
 	int32_t sret = -1;
 
-	if ( types_is_record ( t.types, result ) && !scopes_complete ( t, result, place ) )
+	if ( types_is_record ( t.types, result ) && !unmade && !scopes_complete ( t, result, place ) )
 		return expressions_bad ( );
+
+	bool memory = !unmade && calls_memory_result ( t, result, member );
 
 	calls_check_vector ( t, function_type, member, place );
 
@@ -405,15 +407,26 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	for ( int32_t i = type.count; i < arguments.count ( ); i++ )
 		values.push ( calls_pass_rest ( t, arguments [ i ], place ) );
 
+	operand made;
+
+	made.place = place;
+	made.type = types_referred ( t.types, result );
+
+	if ( unmade ) {
+
+		made.kind = operand_kind::ADDRESS;
+		made.type = types_unqualified ( t.types, result );
+		made.fresh = true;
+
+		return made;
+
+	}
+
 	if ( hidden >= 0 && !type.variadic )
 		values.push ( hidden );
 
 	ir_type result_ir = calls_result_type ( t, result, member );
 	int32_t call = lower_call ( t, result_ir, callee_value, callee_value >= 0 ? -1 : symbol, values.data ( ), values.count ( ) );
-	operand made;
-
-	made.place = place;
-	made.type = types_referred ( t.types, result );
 
 	if ( types_kind ( t.types, result ) == type_kind::VOID )
 		return made;

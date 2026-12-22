@@ -79,6 +79,7 @@ namespace code {
 		int32_t count = 0;
 		bool pack = false;
 		bool expands = false;
+		int32_t injected = -1;
 
 	};
 

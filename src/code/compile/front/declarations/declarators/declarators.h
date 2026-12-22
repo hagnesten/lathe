@@ -27,9 +27,8 @@ namespace code {
 		bool defaulted = false;
 		bool has_body = false;
 		bool pack_parameter = false;
-		int32_t pack_first = -1;
-		int32_t pack_count = 0;
-		int32_t pack_name = -1;
+		stock::list < parameter_pack > packs;
+		int32_t deduced_pack = -1;
 		token_span needs;
 		int32_t template_index = -1;
 		bool has_arguments = false;
@@ -54,6 +53,12 @@ namespace code {
 	void declarations_parameters ( translation& t, declarator& out, stock::list < int32_t >& types, bool& variadic );
 
 	int32_t declarations_show_parameters ( translation& t, const declarator& named, const stock::list < int32_t >& types );
+
+	bool declarations_in_pack ( const stock::list < parameter_pack >& packs, int32_t parameter );
+
+	void declarations_show_packs ( translation& t, int32_t scope, const stock::list < parameter_pack >& packs, int32_t first );
+
+	void declarations_needs ( translation& t, declarator& out );
 
 	void declarations_after_parameters ( translation& t, declarator& out );
 

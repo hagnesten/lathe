@@ -213,7 +213,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 		}
 
-		if ( word == KEYWORD_DECLTYPE ) {
+		if ( word == KEYWORD_DECLTYPE && !qualify_decltype_head ( t ) ) {
 
 			t.at++;
 
@@ -227,20 +227,10 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 			}
 
-			if ( t.pattern && read_mark ( t, "(" ) && templates_dependent ( t, t.at, read_close_of ( t, t.at ) ) ) {
-
-				read_skip_balanced ( t );
-				out.type = types_dependent ( t.types );
-				named = true;
-
-				continue;
-
-			}
-
 			if ( !read_mark ( t, "(" ) )
 				return read_expect ( t, "(" );
 
-			out.type = expressions_asked_type ( t );
+			out.type = qualify_decltype ( t );
 			named = true;
 
 			if ( out.type == 0 )
@@ -253,7 +243,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( any )
 			break;
 
-		if ( word >= KEYWORD_FINAL || builtin_types_named ( t ) ) {
+		if ( word >= KEYWORD_FINAL || builtin_types_named ( t ) || qualify_decltype_head ( t ) ) {
 
 			int32_t type = 0;
 

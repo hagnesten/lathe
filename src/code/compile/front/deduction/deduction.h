@@ -20,6 +20,8 @@ namespace code {
 
 	bool deduction_fits ( translation& t, int32_t partial, const stock::list < template_argument >& bound, const template_argument* arguments, int32_t count );
 
+	bool deduction_settle_one ( int32_t parameter, const template_argument& actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
+
 	bool deduction_arguments ( translation& t, const template_argument* pattern, int32_t pattern_count, const template_argument* actual, int32_t actual_count, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
 	bool deduction_pattern ( translation& t, int32_t partial, stock::list < template_argument >& out );

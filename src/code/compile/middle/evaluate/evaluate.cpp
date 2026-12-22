@@ -1,4 +1,5 @@
 #include "code/compile/middle/evaluate/evaluate.h"
+#include "code/compile/middle/library/library.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/middle/wide/wide.h"
 
@@ -792,7 +793,7 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 					int32_t callee = ( one.flags & IR_DIRECT ) ? static_cast < int32_t > ( one.number ) : values [ one.a ].function;
 					evaluate_value made;
 
-					fine = callee >= 0 ? evaluate_call ( s, callee, passed.data ( ), passed.count ( ), made ) : evaluate_fail ( s, "calls through a pointer that is not a function" );
+					fine = one.flags & IR_SUPPLIED ? library_call ( s, callee, passed.data ( ), made ) : callee >= 0 ? evaluate_call ( s, callee, passed.data ( ), passed.count ( ), made ) : evaluate_fail ( s, "calls through a pointer that is not a function" );
 					values [ v ] = made;
 
 					if ( fine && ( one.flags & IR_WIDE ) ) {
@@ -840,6 +841,13 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 				case ir_op::BRANCH:
 
 					next = static_cast < int32_t > ( values [ one.a ].bits != 0 ? one.number : one.extra );
+
+					break;
+
+				case ir_op::EVALUATING:
+
+					values [ v ].bits = 1;
+					s.asked = true;
 
 					break;
 

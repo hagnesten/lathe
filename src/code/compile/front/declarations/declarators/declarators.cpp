@@ -303,10 +303,13 @@ int32_t code::declarations_inside ( translation& t, int32_t scope ) {
 int32_t code::declarations_show_parameters ( translation& t, const declarator& named, const stock::list < int32_t >& types ) {
 
 	int32_t scope = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+	int32_t first = t.pack_variables.count ( );
 
 	for ( int32_t i = 0; i < types.count ( ); i++ ) {
 
-		if ( named.parameter_names [ i ] < 0 )
+		bool in_pack = declarations_in_pack ( named.packs, i );
+
+		if ( named.parameter_names [ i ] < 0 && !in_pack )
 			continue;
 
 		int32_t index = t.variables.count ( );
@@ -316,6 +319,14 @@ int32_t code::declarations_show_parameters ( translation& t, const declarator& n
 		made.type = types [ i ];
 		made.storage = storage_kind::GLOBAL;
 
+		if ( in_pack ) {
+
+			t.pack_variables.push ( index );
+
+			continue;
+
+		}
+
 		int32_t declared = scopes_declare ( t, scope, named.parameter_names [ i ], symbol_kind::VARIABLE );
 
 		t.symbols [ declared ].entity = index;
@@ -323,7 +334,47 @@ int32_t code::declarations_show_parameters ( translation& t, const declarator& n
 
 	}
 
+	declarations_show_packs ( t, scope, named.packs, first );
+
 	return scope;
+
+}
+
+bool code::declarations_in_pack ( const stock::list < parameter_pack >& packs, int32_t parameter ) {
+
+	for ( const parameter_pack& pack : packs )
+		if ( pack.name >= 0 && parameter >= pack.first && parameter < pack.first + pack.count )
+			return true;
+
+	return false;
+
+}
+
+void code::declarations_show_packs ( translation& t, int32_t scope, const stock::list < parameter_pack >& packs, int32_t first ) {
+
+	for ( const parameter_pack& pack : packs ) {
+
+		if ( pack.name < 0 )
+			continue;
+
+		int32_t declared = scopes_declare ( t, scope, pack.name, symbol_kind::PARAMETER_PACK );
+
+		t.symbols [ declared ].first = first;
+		t.symbols [ declared ].count = pack.count;
+		first += pack.count;
+
+	}
+
+}
+
+void code::declarations_needs ( translation& t, declarator& out ) {
+
+	if ( !read_take ( t, KEYWORD_REQUIRES ) )
+		return;
+
+	out.needs.first = t.at;
+	t.at = concepts_skip_constraint ( t, t.at );
+	out.needs.end = t.at;
 
 }
 
@@ -475,20 +526,8 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 			}
 
-			if ( read_take ( t, KEYWORD_REQUIRES ) ) {
+			declarations_needs ( t, holder );
 
-				int32_t first = t.at;
-
-				t.at = concepts_skip_constraint ( t, t.at );
-
-				if ( record ) {
-
-					out.needs.first = first;
-					out.needs.end = t.at;
-
-				}
-
-			}
 
 			continue;
 
@@ -575,12 +614,14 @@ bool code::declarations_pack_parameter ( translation& t, declarator& out, stock:
 	int32_t dots = declarations_pack_dots ( t, place, end );
 	pack_expansion packs;
 
-	if ( dots < 0 || !templates_expansion ( t, place, end, dots, packs ) )
+	if ( dots < 0 || !templates_expansion ( t, place, end, dots, packs ) || packs.placeholder )
 		return false;
 
-	out.pack_first = types.count ( );
-	out.pack_count = packs.length;
-	out.pack_name = end > place && t.tokens [ end - 1 ].kind == token_kind::NAME && t.tokens [ end - 1 ].name >= KEYWORD_FINAL ? t.tokens [ end - 1 ].name : -1;
+	parameter_pack& added = out.packs.emplace ( );
+
+	added.first = types.count ( );
+	added.count = packs.length;
+	added.name = end > place && t.tokens [ end - 1 ].kind == token_kind::NAME && t.tokens [ end - 1 ].name >= KEYWORD_FINAL ? t.tokens [ end - 1 ].name : -1;
 
 	for ( int32_t k = 0; k < packs.length; k++ ) {
 
@@ -648,7 +689,7 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 		specifiers given;
 		int32_t place = t.at;
 
-		if ( !t.pattern && out.pack_first < 0 && declarations_pack_parameter ( t, out, types ) ) {
+		if ( declarations_pack_parameter ( t, out, types ) ) {
 
 			if ( read_failed ( t ) )
 				return;
@@ -676,23 +717,10 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 		if ( !declarations_declarator ( t, given.type, named, true ) )
 			return;
 
-		if ( named.pack_parameter && out.pack_first < 0 ) {
+		if ( named.pack_parameter )
+			out.deduced_pack = types.count ( );
 
-			out.pack_first = types.count ( );
-			out.pack_count = 1;
-			out.pack_name = named.name;
-
-		}
-
-		int32_t type = named.type;
-		const type_entry one = types_at ( t.types, type );
-
-		if ( one.kind == type_kind::ARRAY )
-			type = types_pointer ( t.types, one.base );
-		else if ( one.kind == type_kind::FUNCTION )
-			type = types_pointer ( t.types, type );
-		else if ( one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE )
-			type = types_unqualified ( t.types, type );
+		int32_t type = declarations_parameter_type ( t, named.type );
 
 		if ( types_kind ( t.types, type ) == type_kind::VOID )
 			read_problem ( t, place, "a parameter cannot be void" );

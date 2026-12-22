@@ -11,6 +11,7 @@
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/templates/templates.h"
@@ -116,8 +117,9 @@ int64_t code::member_pointers_table ( int64_t packed ) {
 code::operand code::member_pointers_null ( const translation& t, int32_t type ) {
 
 	int64_t offsets = member_pointers_shape ( t, type ) == member_shape::SHARED ? member_pointers_pack ( 0, -1 ) : -1;
+	bool zero = member_pointers_calls ( t, type ) || ( member_pointers_shape ( t, type ) != member_shape::SHARED && rtti_polymorphic ( t, types_at ( t.types, types_at ( t.types, type ).entity ).entity ) );
 
-	return convert_constant ( type, member_pointers_calls ( t, type ) ? 0 : offsets );
+	return convert_constant ( type, zero ? 0 : offsets );
 
 }
 

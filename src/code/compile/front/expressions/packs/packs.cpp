@@ -224,7 +224,7 @@ code::operand code::expressions_fold_logical ( translation& t, bool is_and, cons
 	stock::list < int32_t > blocks;
 	stock::list < int32_t > values;
 	bool live = lower_live ( t );
-	int32_t done = live ? lower_block ( t ) : -1;
+	int32_t done = -1;
 	int32_t decided = -1;
 
 	for ( int32_t k = 0; k < firsts.count ( ); k++ ) {
@@ -263,6 +263,7 @@ code::operand code::expressions_fold_logical ( translation& t, bool is_and, cons
 
 		int32_t next = lower_block ( t );
 
+		done = done < 0 ? lower_block ( t ) : done;
 		blocks.push ( lower_here ( t ) );
 		values.push ( lower_constant ( t, ir_type::B, is_and ? 0 : 1 ) );
 
@@ -289,6 +290,9 @@ code::operand code::expressions_fold_logical ( translation& t, bool is_and, cons
 
 	}
 
+	if ( done < 0 && decided >= 0 )
+		return convert_bool ( decided != 0 );
+
 	if ( decided >= 0 ) {
 
 		blocks.push ( lower_here ( t ) );
@@ -296,9 +300,7 @@ code::operand code::expressions_fold_logical ( translation& t, bool is_and, cons
 
 	}
 
-	if ( blocks.empty ( ) )
-		return convert_bool ( decided != 0 );
-
+	done = done < 0 ? lower_block ( t ) : done;
 	lower_jump ( t, done );
 	lower_enter ( t, done );
 

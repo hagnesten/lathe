@@ -196,6 +196,7 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 		t.at = t.records [ record_index ].marks_first;
 		marks = read_attributes ( t );
 		t.at = open;
+		t.records [ record_index ].imported = ( marks.flags & READ_IMPORT ) != 0;
 
 	}
 

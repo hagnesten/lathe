@@ -230,6 +230,7 @@ namespace code {
 		stock::list < int32_t > queue;
 		stock::list < pack_index > packs;
 		stock::list < int32_t > pack_variables;
+		stock::list < uint8_t > template_names;
 		stock::list < generic_lambda > generics;
 		stock::list < previewed_lambda > previewed;
 		stock::list < int32_t > symbol_functions;

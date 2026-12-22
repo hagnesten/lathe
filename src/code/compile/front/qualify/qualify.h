@@ -20,7 +20,15 @@ namespace code {
 
 	};
 
+	bool qualify_decltype_head ( const translation& t );
+
+	int32_t qualify_decltype ( translation& t );
+
+	void qualify_skip_dependent ( translation& t );
+
 	bool qualify_parse ( translation& t, resolved& out, bool quiet );
+
+	int32_t qualify_injected ( const translation& t, int32_t found );
 
 	bool qualify_names_class ( const translation& t, int32_t template_index );
 

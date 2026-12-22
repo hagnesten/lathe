@@ -19,4 +19,6 @@ namespace code {
 
 	operand expressions_not_a_number ( translation& t, const supplied_function& called );
 
+	operand expressions_aligned ( translation& t, int32_t place );
+
 }

@@ -115,10 +115,11 @@ bool code::constants_call ( translation& t, int32_t function_index, const stock:
 
 	}
 
-	if ( made.region >= 0 || made.function >= 0 )
-		return false;
-
 	ir_type lowered = lower_type ( t, result );
+	bool quieted = lowered == ir_type::F32 && ( made.bits & 0x7FFFFFFF ) > 0x7F800000;
+
+	if ( state.asked || quieted || made.region >= 0 || made.function >= 0 )
+		return false;
 
 	if ( ir_is_float ( lowered ) )
 		out = convert_real ( result, optimize_real ( lowered, made.bits ) );
@@ -223,6 +224,26 @@ bool code::constants_keep ( evaluate_state& from, int32_t region, ir_symbol& out
 	}
 
 	return true;
+
+}
+
+void code::constants_condition ( translation& t, int32_t start, int32_t& known ) {
+
+	constant_trial trial;
+	ir_symbol made;
+	int32_t value = -1;
+
+	made.size = 1;
+	t.at = start;
+	constants_open ( t, start, trial );
+
+	bool fine = convert_condition ( t, expressions_parse ( t ), start, value, known );
+
+	if ( fine && known < 0 )
+		lower_store ( t, trial.address, lower_add ( t, ir_op::EXTEND_U, ir_type::I8, value ) );
+
+	if ( constants_close ( t, trial, -1, made ) && fine && known < 0 )
+		known = made.bytes [ 0 ];
 
 }
 

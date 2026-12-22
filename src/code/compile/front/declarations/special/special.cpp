@@ -343,6 +343,7 @@ bool code::declarations_special_declarator ( translation& t, uint32_t kind, int3
 	named.parameters_first = t.at;
 	declarations_parameters ( t, named, types, variadic );
 	declarations_after_parameters ( t, named );
+	declarations_needs ( t, named );
 	t.current = outside;
 
 	if ( kind != FUNCTION_CONSTRUCTOR && ( !types.empty ( ) || variadic ) )
