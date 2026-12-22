@@ -79,6 +79,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.machine = &made.machine;
 	at.wiring = &made.wiring;
 	at.roving = &made.roving;
+	at.rehearsals = made.rehearsals;
 	at.mixing = &made.mixing;
 	at.toning = &made.toning;
 	at.cutting = &made.cutting;
@@ -363,6 +364,10 @@ bool workshop::shell_leave_project ( shell& made ) {
 	play::hearing_stop ( made.trying.hearing );
 	shell_capture ( made, false );
 	content::intake_drop ( made.intake );
+
+	for ( rehearsal& kept : made.rehearsals )
+		rehearsing_close ( kept );
+
 	static_cast < shell_project& > ( made ) = shell_project ( );
 	made.menu = SHELL_MENU_NONE;
 	made.ui.focus = 0;

@@ -223,7 +223,7 @@ void workshop::views_space_line ( stock::list < graphics::mesh_line >& out, cons
 
 }
 
-void workshop::views_space_grid ( const double* eye, bool dark, stock::list < graphics::mesh_line >& out ) {
+void workshop::views_space_grid ( const double* eye, bool dark, bool axes, stock::list < graphics::mesh_line >& out ) {
 
 	const float minor [ 4 ] = { dark ? 0.6f : 0.2f, dark ? 0.62f : 0.22f, dark ? 0.66f : 0.26f, dark ? 0.07f : 0.27f };
 	const float major [ 4 ] = { dark ? 0.6f : 0.2f, dark ? 0.62f : 0.22f, dark ? 0.66f : 0.26f, dark ? 0.19f : 0.52f };
@@ -237,7 +237,7 @@ void workshop::views_space_grid ( const double* eye, bool dark, stock::list < gr
 		double at = static_cast < double > ( i );
 		const double along_z [ 2 ] [ 3 ] = { { at, lift, -reach }, { at, lift, reach } };
 		const double along_x [ 2 ] [ 3 ] = { { -reach, lift, at }, { reach, lift, at } };
-		const float* tone = i == 0 ? nullptr : i % SPACE_GRID_MAJOR == 0 ? major : minor;
+		const float* tone = i == 0 && axes ? nullptr : i % SPACE_GRID_MAJOR == 0 ? major : minor;
 
 		views_space_line ( out, eye, along_z [ 0 ], along_z [ 1 ], tone ? tone : z_axis );
 		views_space_line ( out, eye, along_x [ 0 ], along_x [ 1 ], tone ? tone : x_axis );
@@ -555,7 +555,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	}
 
-	views_space_grid ( eye, made.dark, view.lines );
+	views_space_grid ( eye, made.dark, true, view.lines );
 	graphics::canvas_scene ( paint, view, x, y, width, height );
 
 	if ( in )
@@ -610,18 +610,7 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 
 			} else {
 
-				double eye [ 3 ] = { };
-
-				views_space_eye ( made.scene.orbit, eye );
-
-				stock::vector3 forward = stock::normalize ( stock::vector3 { static_cast < float > ( made.scene.orbit.pivot [ 0 ] - eye [ 0 ] ), static_cast < float > ( made.scene.orbit.pivot [ 1 ] - eye [ 1 ] ), static_cast < float > ( made.scene.orbit.pivot [ 2 ] - eye [ 2 ] ) } );
-				stock::vector3 right = stock::normalize ( stock::cross ( forward, { 0.0f, 1.0f, 0.0f } ) );
-				stock::vector3 above = stock::cross ( right, forward );
-				float per_pixel = made.scene.orbit.distance * 2.0f * stock::tan ( SPACE_FIELD_Y * stock::pi_float / 360.0f ) / stock::max ( height, 1.0f );
-
-				made.scene.orbit.pivot [ 0 ] += static_cast < double > ( -right.x * dx + above.x * dy ) * per_pixel;
-				made.scene.orbit.pivot [ 1 ] += static_cast < double > ( -right.y * dx + above.y * dy ) * per_pixel;
-				made.scene.orbit.pivot [ 2 ] += static_cast < double > ( -right.z * dx + above.z * dy ) * per_pixel;
+				views_space_pan ( made.scene.orbit, dx, dy, height );
 
 			}
 
@@ -688,6 +677,23 @@ void workshop::views_space_look ( scene_orbit& orbit, float dx, float dy ) {
 	orbit.pivot [ 0 ] = eye [ 0 ] - orbit.distance * stock::sin ( orbit.yaw ) * flat;
 	orbit.pivot [ 1 ] = eye [ 1 ] - orbit.distance * stock::sin ( orbit.pitch );
 	orbit.pivot [ 2 ] = eye [ 2 ] - orbit.distance * stock::cos ( orbit.yaw ) * flat;
+
+}
+
+void workshop::views_space_pan ( scene_orbit& orbit, float dx, float dy, float height ) {
+
+	double eye [ 3 ] = { };
+
+	views_space_eye ( orbit, eye );
+
+	stock::vector3 forward = stock::normalize ( stock::vector3 { static_cast < float > ( orbit.pivot [ 0 ] - eye [ 0 ] ), static_cast < float > ( orbit.pivot [ 1 ] - eye [ 1 ] ), static_cast < float > ( orbit.pivot [ 2 ] - eye [ 2 ] ) } );
+	stock::vector3 right = stock::normalize ( stock::cross ( forward, { 0.0f, 1.0f, 0.0f } ) );
+	stock::vector3 above = stock::cross ( right, forward );
+	float per_pixel = orbit.distance * 2.0f * stock::tan ( SPACE_FIELD_Y * stock::pi_float / 360.0f ) / stock::max ( height, 1.0f );
+
+	orbit.pivot [ 0 ] += static_cast < double > ( -right.x * dx + above.x * dy ) * per_pixel;
+	orbit.pivot [ 1 ] += static_cast < double > ( -right.y * dx + above.y * dy ) * per_pixel;
+	orbit.pivot [ 2 ] += static_cast < double > ( -right.z * dx + above.z * dy ) * per_pixel;
 
 }
 

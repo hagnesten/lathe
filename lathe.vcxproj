@@ -1067,6 +1067,7 @@
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
+    <ClCompile Include="src\tests\rehearsing_tests\rehearsing_tests.cpp" />
     <ClCompile Include="src\tests\relay_tests\relay_tests.cpp" />
     <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
@@ -1257,6 +1258,7 @@
     <ClCompile Include="src\workshop\ramping\ramping.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
+    <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp" />
     <ClCompile Include="src\workshop\resting\resting.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\roving\roving.cpp" />
@@ -1335,6 +1337,7 @@
     <ClCompile Include="src\workshop\views\presets\presets.cpp" />
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp" />
     <ClCompile Include="src\workshop\views\references\references.cpp" />
+    <ClCompile Include="src\workshop\views\rehearsal\rehearsal.cpp" />
     <ClCompile Include="src\workshop\views\roving\roving.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\settings\settings.cpp" />
@@ -2468,6 +2471,7 @@
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\reflections_tests\reflections_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
+    <ClInclude Include="src\tests\rehearsing_tests\rehearsing_tests.h" />
     <ClInclude Include="src\tests\relay_tests\relay_tests.h" />
     <ClInclude Include="src\tests\repeating_tests\repeating_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
@@ -2645,6 +2649,7 @@
     <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\networking\networking.h" />
     <ClInclude Include="src\workshop\opening\opening.h" />
+    <ClInclude Include="src\workshop\orbits\orbits.h" />
     <ClInclude Include="src\workshop\ordering\ordering.h" />
     <ClInclude Include="src\workshop\overlaying\overlaying.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />
@@ -2659,6 +2664,7 @@
     <ClInclude Include="src\workshop\ramping\ramping.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
+    <ClInclude Include="src\workshop\rehearsing\rehearsing.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\roving\roving.h" />
@@ -2737,6 +2743,7 @@
     <ClInclude Include="src\workshop\views\presets\presets.h" />
     <ClInclude Include="src\workshop\views\profiler\profiler.h" />
     <ClInclude Include="src\workshop\views\references\references.h" />
+    <ClInclude Include="src\workshop\views\rehearsal\rehearsal.h" />
     <ClInclude Include="src\workshop\views\roving\roving.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\settings\settings.h" />

@@ -1,6 +1,7 @@
 #include "workshop/views/spread/spread.h"
 #include "workshop/views/machine/machine.h"
 #include "workshop/views/motion/motion.h"
+#include "workshop/views/rehearsal/rehearsal.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/machining/machining.h"
@@ -276,6 +277,8 @@ void workshop::views_spread_bar ( shell& made, const animation::machine& shown, 
 
 	if ( character && views_space_tool_button ( made, playing ? "Pause" : "Play", "animation_preview_3d", playing ? gui::glyph::PAUSE : gui::glyph::PLAY, playing ) )
 		wanted = views_spread_preview ( made, shown, state, character, !playing );
+
+	views_rehearsal_button ( made, REHEARSAL_MACHINE, wanted );
 
 	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ bar ].id );
 

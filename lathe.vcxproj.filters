@@ -3625,6 +3625,9 @@
     <Filter Include="src\tests\registry_tests">
       <UniqueIdentifier>{8E17F9F3-ECAE-573C-693C-BDEE95CFD633}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\rehearsing_tests">
+      <UniqueIdentifier>{04A31E6D-376C-E52A-C06A-E839ADEB012C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\relay_tests">
       <UniqueIdentifier>{32C1D4ED-2FE7-1118-19C8-C5803696787C}</UniqueIdentifier>
     </Filter>
@@ -4165,6 +4168,9 @@
     <Filter Include="src\workshop\opening">
       <UniqueIdentifier>{7E1C8D3A-7B2D-2038-B578-1EF0D48CBCA0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\orbits">
+      <UniqueIdentifier>{F6841648-479E-97C1-10AF-627F470306E6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\ordering">
       <UniqueIdentifier>{5FFCCA37-80AD-46DB-EF19-5D20DCA9719F}</UniqueIdentifier>
     </Filter>
@@ -4206,6 +4212,9 @@
     </Filter>
     <Filter Include="src\workshop\referencing">
       <UniqueIdentifier>{C5D731C2-83DF-2AC0-E3C9-9FA67A7FF0DE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\rehearsing">
+      <UniqueIdentifier>{8BC3B975-C5BF-5697-9235-441A69FDF14E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\resting">
       <UniqueIdentifier>{0E6AC1EA-11E2-4DA4-6243-5E3B62357CBD}</UniqueIdentifier>
@@ -4446,6 +4455,9 @@
     </Filter>
     <Filter Include="src\workshop\views\references">
       <UniqueIdentifier>{B36D0C5F-CF60-2CBA-55AA-606AEBB44A15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\rehearsal">
+      <UniqueIdentifier>{8D0143CA-6CD7-CC1F-FF09-2F09A0221240}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\roving">
       <UniqueIdentifier>{D4EF91F2-66C7-78E4-F750-D75EC39D16D3}</UniqueIdentifier>
@@ -7770,6 +7782,9 @@
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
       <Filter>src\tests\registry_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\rehearsing_tests\rehearsing_tests.cpp">
+      <Filter>src\tests\rehearsing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\relay_tests\relay_tests.cpp">
       <Filter>src\tests\relay_tests</Filter>
     </ClCompile>
@@ -8340,6 +8355,9 @@
     <ClCompile Include="src\workshop\referencing\referencing.cpp">
       <Filter>src\workshop\referencing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp">
+      <Filter>src\workshop\rehearsing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\resting\resting.cpp">
       <Filter>src\workshop\resting</Filter>
     </ClCompile>
@@ -8573,6 +8591,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\references\references.cpp">
       <Filter>src\workshop\views\references</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\rehearsal\rehearsal.cpp">
+      <Filter>src\workshop\views\rehearsal</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\roving\roving.cpp">
       <Filter>src\workshop\views\roving</Filter>
@@ -11969,6 +11990,9 @@
     <ClInclude Include="src\tests\registry_tests\registry_tests.h">
       <Filter>src\tests\registry_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\rehearsing_tests\rehearsing_tests.h">
+      <Filter>src\tests\rehearsing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\relay_tests\relay_tests.h">
       <Filter>src\tests\relay_tests</Filter>
     </ClInclude>
@@ -12500,6 +12524,9 @@
     <ClInclude Include="src\workshop\opening\opening.h">
       <Filter>src\workshop\opening</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\orbits\orbits.h">
+      <Filter>src\workshop\orbits</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\ordering\ordering.h">
       <Filter>src\workshop\ordering</Filter>
     </ClInclude>
@@ -12541,6 +12568,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\referencing\referencing.h">
       <Filter>src\workshop\referencing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\rehearsing\rehearsing.h">
+      <Filter>src\workshop\rehearsing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\resting\resting.h">
       <Filter>src\workshop\resting</Filter>
@@ -12775,6 +12805,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\references\references.h">
       <Filter>src\workshop\views\references</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\rehearsal\rehearsal.h">
+      <Filter>src\workshop\views\rehearsal</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\roving\roving.h">
       <Filter>src\workshop\views\roving</Filter>

@@ -55,7 +55,7 @@ namespace workshop {
 
 	world::placed_transform views_space_body ( const world::world& in, world::entity one );
 
-	void views_space_grid ( const double* eye, bool dark, stock::list < graphics::mesh_line >& out );
+	void views_space_grid ( const double* eye, bool dark, bool axes, stock::list < graphics::mesh_line >& out );
 
 	void views_space_modes ( shell& made, float x, float y );
 
@@ -80,6 +80,8 @@ namespace workshop {
 	handle_view views_space_view ( const scene_orbit& orbit, float x, float y, float width, float height );
 
 	void views_space_look ( scene_orbit& orbit, float dx, float dy );
+
+	void views_space_pan ( scene_orbit& orbit, float dx, float dy, float height );
 
 	void views_space_fly ( shell& made, const gui::pointer_state& pointer );
 

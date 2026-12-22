@@ -35,6 +35,8 @@
 #include "workshop/machining/machining.h"
 #include "workshop/wiring/wiring.h"
 #include "workshop/roving/roving.h"
+#include "workshop/orbits/orbits.h"
+#include "workshop/rehearsing/rehearsing.h"
 #include "workshop/grips/grips.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/toning/toning.h"
@@ -205,16 +207,6 @@ namespace workshop {
 		float from_y = 0.0f;
 		float to_x = 0.0f;
 		float to_y = 0.0f;
-
-	};
-
-	struct scene_orbit {
-
-		double pivot [ 3 ] = { 0.0, 0.0, 0.0 };
-		float yaw = 0.6f;
-		float pitch = 0.45f;
-		float distance = 12.0f;
-		bool framed = false;
 
 	};
 
@@ -485,6 +477,7 @@ namespace workshop {
 		game_tile tiles [ PROJECT_PLAYERS_MOST ];
 		code::live_screen screen;
 		graphics::scene_keep space_kept;
+		rehearsal rehearsals [ REHEARSALS ];
 		handle_choice handles;
 		dock_layout layout;
 		dock_drag dragging;

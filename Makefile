@@ -1099,6 +1099,7 @@ SOURCES = \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/reflections_tests/reflections_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
+	src/tests/rehearsing_tests/rehearsing_tests.cpp \
 	src/tests/relay_tests/relay_tests.cpp \
 	src/tests/repeating_tests/repeating_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
@@ -1289,6 +1290,7 @@ SOURCES = \
 	src/workshop/ramping/ramping.cpp \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/referencing/referencing.cpp \
+	src/workshop/rehearsing/rehearsing.cpp \
 	src/workshop/resting/resting.cpp \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/roving/roving.cpp \
@@ -1367,6 +1369,7 @@ SOURCES = \
 	src/workshop/views/presets/presets.cpp \
 	src/workshop/views/profiler/profiler.cpp \
 	src/workshop/views/references/references.cpp \
+	src/workshop/views/rehearsal/rehearsal.cpp \
 	src/workshop/views/roving/roving.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/settings/settings.cpp \
@@ -2513,6 +2516,7 @@ HEADERS = \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/reflections_tests/reflections_tests.h \
 	src/tests/registry_tests/registry_tests.h \
+	src/tests/rehearsing_tests/rehearsing_tests.h \
 	src/tests/relay_tests/relay_tests.h \
 	src/tests/repeating_tests/repeating_tests.h \
 	src/tests/replays_tests/replays_tests.h \
@@ -2690,6 +2694,7 @@ HEADERS = \
 	src/workshop/naming/naming.h \
 	src/workshop/networking/networking.h \
 	src/workshop/opening/opening.h \
+	src/workshop/orbits/orbits.h \
 	src/workshop/ordering/ordering.h \
 	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \
@@ -2704,6 +2709,7 @@ HEADERS = \
 	src/workshop/ramping/ramping.h \
 	src/workshop/recovering/recovering.h \
 	src/workshop/referencing/referencing.h \
+	src/workshop/rehearsing/rehearsing.h \
 	src/workshop/resting/resting.h \
 	src/workshop/rigging/rigging.h \
 	src/workshop/roving/roving.h \
@@ -2782,6 +2788,7 @@ HEADERS = \
 	src/workshop/views/presets/presets.h \
 	src/workshop/views/profiler/profiler.h \
 	src/workshop/views/references/references.h \
+	src/workshop/views/rehearsal/rehearsal.h \
 	src/workshop/views/roving/roving.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/settings/settings.h \

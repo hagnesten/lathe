@@ -2,6 +2,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/views/motion/motion.h"
+#include "workshop/views/rehearsal/rehearsal.h"
 #include "workshop/views/spread/spread.h"
 #include "workshop/views/choices/choices.h"
 #include "workshop/views/gestures/gestures.h"
@@ -59,10 +60,17 @@ void workshop::views_machine ( shell& made ) {
 
 	gui::grow ( ui, body, 1.0f );
 
+	bool beside = views_rehearsal_beside ( made, REHEARSAL_MACHINE, room ? room->width - side : 0.0f );
+	int32_t stage = beside ? gui::row ( ui, "machine stage", made.look.space_small ) : gui::column ( ui, "machine stage", made.look.space_small );
+
+	gui::grow ( ui, stage, 1.0f );
+
 	int32_t at = gui::viewport ( ui, moves ? "gesture strips" : spread ? "spread plot" : "machine graph", moves ? views_gestures_draw : spread ? views_spread_draw : views_machine_draw, &made );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
 
 	gui::grow ( ui, at, 1.0f );
+	views_rehearsal ( made, REHEARSAL_MACHINE, views_machine_character ( made ), wanted );
+	gui::end ( ui );
 
 	if ( moves )
 		views_gestures_side ( made, *shown, side, wanted );
@@ -330,6 +338,8 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 	if ( views_space_tool_button ( made, "Gestures", "machine_edit", gui::glyph::PLAY, false ) )
 		wanted = stock::writer ( ).add ( "machine_edit path=" ).add ( path ).add ( " gestures=true" ).take ( );
 
+	views_rehearsal_button ( made, REHEARSAL_MACHINE, wanted );
+
 	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ bar ].id );
 
 	gui::space ( ui, "machine gap", 1.0f );
@@ -350,7 +360,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 	int32_t side = gui::scroller ( ui, "machine side", made.look.space_small, made.look.space_small );
 	stock::text typed;
 	play::character_work running;
-	bool live = views_machine_live ( made, shown, running );
+	bool live = views_rehearsal_running ( made, shown, running );
 	bool own = shown.from.empty ( );
 	bool held = !views_machine_lender ( made, shown ).empty ( );
 
@@ -374,7 +384,9 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		gui::size ( ui, gui::label ( ui, one.name.get ( ), gui::tone::TEXT, p ), stock::round ( width * MACHINE_NAME_SHARE ), 0.0f );
 		value.real ( now );
 
-		if ( live )
+		if ( live && !made.play.playing )
+			change.add ( "rehearse_set" );
+		else if ( live )
 			change.add ( "machine_value id=@" ).natural ( made.selected );
 		else
 			change.add ( "machine_parameter_set path=" ).add ( path );
@@ -638,7 +650,7 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 
 	now.state = MACHINES_NONE;
 
-	if ( views_machine_live ( made, shown, running ) )
+	if ( views_rehearsal_running ( made, shown, running ) )
 		now = running.run.layers [ sheet.layer ];
 
 	graphics::canvas_clip_push ( paint, x, y, width, height );

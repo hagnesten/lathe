@@ -5,6 +5,7 @@
 #include "workshop/views/cues/cues.h"
 #include "workshop/views/curving/curving.h"
 #include "workshop/views/joints/joints.h"
+#include "workshop/views/rehearsal/rehearsal.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/figures/figures.h"
@@ -287,23 +288,37 @@ void workshop::views_motion ( shell& made ) {
 	if ( shown && !made.animation.figure_body )
 		views_joints_bar ( made, one, *model, wanted );
 
+	const gui::node* before = nullptr;
+	uint64_t key = shown ? world::scene_key ( *made.doc->in, one ) : 0;
+	bool rehearsed = shown && made.rehearsals [ REHEARSAL_ANIMATION ].on;
+	int32_t stage = gui::row ( ui, "motion stage", made.look.space_small );
+
+	gui::grow ( ui, stage, 1.0f );
+	gui::grow ( ui, gui::column ( ui, "motion main" ), MOTION_MAIN );
+
 	if ( shown && made.animation.figure_body ) {
 
-		views_body ( made, world::scene_key ( *made.doc->in, one ), *model, wanted );
-		gui::end ( ui );
+		views_body ( made, key, *model, wanted );
 
 	} else {
 
 		int32_t at = gui::viewport ( ui, "motion sheet", views_motion_draw, &made );
-		const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
 
+		before = gui::nodes_before ( ui, ui.nodes [ at ].id );
 		gui::grow ( ui, at, 1.0f );
-		gui::end ( ui );
-
-		if ( before )
-			views_motion_input ( made, before->x, before->y, before->width, before->height );
 
 	}
+
+	gui::end ( ui );
+
+	if ( rehearsed )
+		views_rehearsal ( made, REHEARSAL_ANIMATION, key, wanted );
+
+	gui::end ( ui );
+	gui::end ( ui );
+
+	if ( before )
+		views_motion_input ( made, before->x, before->y, before->width, before->height );
 
 	if ( !wanted.empty ( ) )
 		shell_act ( made, wanted.get ( ) );
@@ -376,6 +391,7 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 		views_cues_bar ( made, views_cues_sheet ( made, one, model ), wanted );
 
 	gui::space ( ui, "motion gap", 1.0f );
+	views_rehearsal_button ( made, REHEARSAL_ANIMATION, wanted );
 
 	if ( views_space_tool_button ( made, "Body", "body_edit", gui::glyph::HIERARCHY, state.figure_body ) )
 		wanted = stock::text ( state.figure_body ? "body_edit shown=false" : "body_edit" );

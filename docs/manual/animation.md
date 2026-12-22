@@ -1317,6 +1317,29 @@ The picture is `lathe --editor --project Walker.project --select Walker --act "m
 
 While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with. The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine" --view machine --play-ticks 8 --shot machine-live.png --size 1920x1080`.
 
+### Rehearsing a machine
+
+![The walker rehearsed beside its machine with the game stopped, fading from Idle to Go with both lit in the graph and the rehearsal's parameters on the side](../media/rehearse.png)
+
+Rehearse in the bar shows the selected character alone beside the graph, on a floor in a world of its own, and plays its machine there without playing the game. The parameters on the side are then the rehearsal's own, and setting one leaves the file and the scene alone; the graph lights the state and the transition it is in as it does during play. Hold and Step take it on a tick at a time, and Start over puts the machine back at its start with the parameters the character has in the scene. Dragging turns the camera, Shift or the middle button with dragging moves it, the wheel comes closer, and a double-click frames the character. The scene stays as it is and nothing is added to the undo history.
+
+What the character has in the scene goes into the rehearsal: its children, its [ties](#tying-joints), [swaying joints](#swaying-hair-tails-and-cloth-strips) and [goals](#reaching-aiming-and-looking-in-3d), and whatever those reach for, standing where it does from the character. Changing any of them, or the machine, shows at once, and the rehearsal goes on from the state it was in. Physics and the game's own systems do not run there. While the game plays, the view shows the playing character's pose instead.
+
+The Animation view has a Rehearse of its own, with its own camera, which shows the character in the pose the view gives it.
+
+| Action | What it does |
+| --- | --- |
+| `rehearse view= shown=` | Shows or closes the rehearsal of the `machine` or the `animation` view, `on` or `off`; switches it over without `shown` |
+| `rehearse_play playing=` | Lets the machine's rehearsal go on, or holds it |
+| `rehearse_step ticks=` | Holds it and takes it 1 to 3600 ticks on |
+| `rehearse_restart` | Starts it over |
+| `rehearse_set name= value=` | Sets a parameter for the rehearsal; a trigger is set by 1 |
+| `rehearse_look view= yaw= pitch= distance=` | Turns the camera, in degrees and meters; frames the character with nothing given |
+
+The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine" --view machine --act "rehearse shown=on" --act "rehearse_set name=speed value=3.5" --act "rehearse_step ticks=12" --shot rehearse.png --size 1920x1080`.
+
+### Choices and changes from outside
+
 Add choice on a state that plays one clip lets it [choose between several](#choosing-a-clip). The side then lists its choices in order with what each waits for, and `Playing:` before the one picked while the game plays. The selected one (`machine_edit path= state= choice=`) can be given another clip, conditions, speed or side, moved up and down, or removed.
 
 ![A landing state's three clips with what each waits for, the hard landing playing](../media/choosing.png)
