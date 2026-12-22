@@ -9,6 +9,7 @@
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "net/sessions/rules/rules.h"
 
 bool tests::content_bench ( stock::text& root, stock::text& project_file ) {
 
@@ -323,6 +324,21 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 		setting = setting || ( hit.words == "Tick rate" && hit.detail == "setting  Project" && hit.line == "settings_show page=project" );
 
 	report.expect ( setting, "and settings, which open the Settings view at their page" );
+
+	const char* titles [ ] = { "HDR", "Mixer", "Sub-tick input", "Changes a tick", "Random seed", net::rules_settings [ 0 ].title, net::rules_worded [ 0 ].title };
+
+	for ( const char* title : titles ) {
+
+		bool found = false;
+
+		workshop::finding_search ( registry, at, &bench.game, bench.scene, game, files, title, hits );
+
+		for ( const workshop::find_hit& hit : hits )
+			found = found || ( hit.words == title && hit.line.starts ( "settings_show " ) );
+
+		report.expect ( found, stock::writer ( ).add ( title ).add ( " is found as a setting" ).get ( ) );
+
+	}
 
 	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

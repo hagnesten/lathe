@@ -5,6 +5,7 @@
 #include "world/lines/lines.h"
 #include "os/files/folders/folders.h"
 #include "content/kinds/kinds.h"
+#include "net/sessions/rules/rules.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -204,31 +205,60 @@ void workshop::finding_files ( const stock::text& root, stock::list < stock::tex
 
 void workshop::finding_settings ( const char* query, bool project, stock::list < find_hit >& out ) {
 
-	const char* names [ FINDING_SETTINGS ] = { "Theme", "Interface size", "Frame rate", "Stats", "Check code while typing", "Game name", "Scene", "Code folder", "Controls", "Window size", "Compiler", "Tick rate", "Catch-up", "Speed", "Smooth drawing", "Systems" };
-	const char* words [ FINDING_SETTINGS ] = { "dark light colors appearance", "zoom scale ui", "fps cap vsync", "overlay counters", "syntax errors live", "title", "first scene start", "module source", "actions input keys bindings", "resolution width height", "clang lathe cc", "ticks per second hz rate fixed step", "catch up slow frames", "time scale slow motion", "interpolate blend between ticks", "every off rate per system" };
+	const finding_setting rows [ ] = {
+		{ "Theme", "dark light colors appearance", true },
+		{ "Interface size", "zoom scale ui", true },
+		{ "Frame rate", "fps cap vsync", true },
+		{ "HDR", "high dynamic range display brightness", true },
+		{ "Show stats", "overlay counters", true },
+		{ "Check code while typing", "syntax errors live", true },
+		{ "Game name", "title" },
+		{ "Scene", "first scene start" },
+		{ "Code folder", "module source" },
+		{ "Controls", "actions input keys bindings" },
+		{ "Mixer", "sound audio buses effects" },
+		{ "Window size", "resolution width height" },
+		{ "Compiler", "clang lathe cc" },
+		{ "Tick rate", "ticks per second hz rate fixed step" },
+		{ "Catch-up", "catch up slow frames" },
+		{ "Speed", "time scale slow motion" },
+		{ "Smooth drawing", "interpolate blend between ticks" },
+		{ "Tick by the sound", "music audio device clock sync" },
+		{ "Sub-tick input", "subtick moment inside a tick" },
+		{ "Changes a tick", "sub-tick subtick input most" },
+		{ "Random seed", "repeat same numbers luck" },
+		{ "Systems", "every off rate per system" }
+	};
 
-	for ( int32_t i = 0; i < FINDING_SETTINGS && out.count ( ) < FINDING_MOST; i++ ) {
+	for ( const finding_setting& one : rows )
+		finding_setting_add ( query, project, one, out );
 
-		bool editor = i < FINDING_EDITOR_SETTINGS;
-		stock::writer haystack;
+	for ( const net::rule_setting& one : net::rules_settings )
+		finding_setting_add ( query, project, { one.title, "network online" }, out );
 
-		haystack.add ( names [ i ] ).letter ( ' ' ).add ( words [ i ] ).add ( " setting settings" );
-
-		if ( ( !editor && !project ) || !stock::contains_folded ( haystack.get ( ), query ) )
-			continue;
-
-		find_hit hit;
-
-		hit.kind = FINDING_ACTION;
-		hit.words = stock::text ( names [ i ] );
-		hit.detail = stock::text ( editor ? "setting  Editor" : "setting  Project" );
-		hit.line = stock::text ( editor ? "settings_show page=editor" : "settings_show page=project" );
-		out.push ( hit );
-
-	}
+	for ( const net::rule_words& one : net::rules_worded )
+		finding_setting_add ( query, project, { one.title, "network online" }, out );
 
 }
 
+void workshop::finding_setting_add ( const char* query, bool project, const finding_setting& one, stock::list < find_hit >& out ) {
+
+	stock::writer haystack;
+
+	haystack.add ( one.name ).letter ( ' ' ).add ( one.words ).add ( " setting settings" );
+
+	if ( out.count ( ) >= FINDING_MOST || ( !one.editor && !project ) || !stock::contains_folded ( haystack.get ( ), query ) )
+		return;
+
+	find_hit hit;
+
+	hit.kind = FINDING_ACTION;
+	hit.words = stock::text ( one.name );
+	hit.detail = stock::text ( one.editor ? "setting  Editor" : "setting  Project" );
+	hit.line = stock::text ( one.editor ? "settings_show page=editor" : "settings_show page=project" );
+	out.push ( hit );
+
+}
 void workshop::finding_search ( const action_registry& registry, const action_context& at, const world::world* in, uint32_t scene, const stock::text& root, const stock::list < stock::text >& files, const char* query, stock::list < find_hit >& out ) {
 
 	out.clear ( );
