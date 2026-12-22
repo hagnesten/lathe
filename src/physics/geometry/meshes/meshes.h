@@ -52,11 +52,38 @@ namespace physics {
 
 	};
 
-	struct mesh {
+	struct mesh_level {
 
+		int32_t first = 0;
+		int32_t columns = 0;
+		int32_t rows = 0;
+
+	};
+
+	struct mesh_reach {
+
+		float low = FRAMES_HUGE;
+		float high = -FRAMES_HUGE;
+
+	};
+
+	struct mesh_field {
+
+		int32_t columns = 0;
+		int32_t rows = 0;
+		stock::vector2 cell;
+		stock::list < float > heights;
+		stock::list < uint8_t > holes;
+		stock::list < mesh_level > levels;
+		stock::list < mesh_reach > spans;
+
+	};
+
+	struct mesh {
 		stock::list < stock::vector3 > points;
 		stock::list < mesh_face > faces;
 		stock::list < mesh_node > nodes;
+		mesh_field field;
 		stock::vector3 center;
 		stock::vector3 half;
 
@@ -86,6 +113,14 @@ namespace physics {
 	void meshes_sort ( mesh& of );
 
 	int32_t meshes_split ( mesh& of, int32_t from, int32_t to );
+
+	int32_t meshes_count ( const mesh& of );
+
+	const mesh_face& meshes_face ( const mesh& of, int32_t face, mesh_face& room );
+
+	stock::vector3 meshes_point ( const mesh& of, int32_t point );
+
+	mesh_edge meshes_edge ( stock::vector3 mine, stock::vector3 beside, stock::vector3 along );
 
 	stock::vector3 meshes_middle ( const mesh& of, const mesh_face& face );
 

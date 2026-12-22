@@ -71,7 +71,8 @@ bool physics::tracing_sweep ( const shape& moving, const hull* form, const pose&
 
 	for ( int32_t part : parts ) {
 
-		const mesh_face& face = ground.faces [ part ];
+		mesh_face made;
+		const mesh_face& face = meshes_face ( ground, part, made );
 		stock::vector3 corners [ 3 ];
 		proxy flat;
 		ray_hit hit;

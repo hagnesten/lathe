@@ -10,6 +10,7 @@
 #include "physics/geometry/hulls/hulls.h"
 #include "physics/geometry/shapes/shapes.h"
 #include "physics/geometry/meshes/meshes.h"
+#include "physics/geometry/fields/fields.h"
 #include "physics/collision/tree/tree.h"
 #include "physics/collision/manifolds/manifolds.h"
 #include "physics/dynamics/bodies/bodies.h"
@@ -123,6 +124,8 @@ namespace physics {
 	const mesh* space_mesh_of ( const space& in, const shape& one );
 
 	void space_keep_mesh ( space& into, const stock::shared < mesh >& made, shape& out );
+
+	bool space_shape_field ( space& into, const field_definition& given, shape& out, stock::text& why );
 
 	bool space_shape_mesh ( space& into, const stock::vector3* points, int32_t point_count, const int32_t* corners, int32_t face_count, shape& out, stock::text& why );
 

@@ -513,8 +513,189 @@ void tests::triangles_rewind_and_workers_give_the_same_bits ( check& report ) {
 
 }
 
+physics::field_definition tests::triangles_heights ( stock::list < float >& heights, int32_t columns, int32_t rows, float cell, float bump ) {
+
+	physics::field_definition made;
+
+	heights.clear ( );
+
+	for ( int32_t z = 0; z <= rows; z++ )
+		for ( int32_t x = 0; x <= columns; x++ )
+			heights.push ( bump * ( stock::sin ( static_cast < float > ( x ) * 0.7f ) + stock::sin ( static_cast < float > ( z ) * 0.9f + static_cast < float > ( x ) * 0.2f ) ) );
+
+	made.columns = columns;
+	made.rows = rows;
+	made.cell = { cell, cell };
+	made.heights = heights.data ( );
+
+	return made;
+
+}
+
+void tests::triangles_of_field ( const physics::field_definition& from, mesh_soup& into ) {
+
+	auto point = [ & ] ( int32_t x, int32_t z ) {
+
+		return stock::vector3 { static_cast < float > ( x ) * from.cell.x, from.heights [ z * ( from.columns + 1 ) + x ], static_cast < float > ( z ) * from.cell.y };
+
+	};
+
+	for ( int32_t z = 0; z < from.rows; z++ )
+		for ( int32_t x = 0; x < from.columns; x++ )
+			if ( !from.holes || !from.holes [ z * from.columns + x ] )
+				triangles_quad ( into, point ( x, z ), point ( x, z + 1 ), point ( x + 1, z + 1 ), point ( x + 1, z ) );
+
+}
+
+void tests::triangles_field_has_the_faces_of_its_triangles ( check& report ) {
+
+	stock::list < float > heights;
+	stock::list < uint8_t > holes;
+	mesh_soup soup;
+	physics::mesh field;
+	physics::mesh wanted;
+	stock::text why;
+	int32_t same = 0;
+	bool found = true;
+	bool rays = true;
+
+	holes.fill ( 13 * 9, 0 );
+	holes [ 4 * 13 + 6 ] = 1;
+
+	physics::field_definition given = triangles_heights ( heights, 13, 9, 0.5f, 0.4f );
+
+	given.holes = holes.data ( );
+	triangles_of_field ( given, soup );
+	report.expect ( physics::fields_build ( given, field, why ) && physics::meshes_build ( soup.points.data ( ), soup.points.count ( ), soup.corners.data ( ), soup.corners.count ( ) / 3, wanted, why ), "a field of 13 by 9 cells with a hole is made, and a mesh of its triangles" );
+	report.expect ( stock::length ( field.center - wanted.center ) < 1e-6f && stock::length ( field.half - wanted.half ) < 1e-6f, "of the same size" );
+
+	for ( const physics::mesh_face& face : wanted.faces ) {
+
+		int32_t cell = face.source / 2;
+		physics::mesh_face room;
+		const physics::mesh_face& mine = physics::meshes_face ( field, ( cell < 4 * 13 + 6 ? cell : cell + 1 ) * 2 + face.source % 2, room );
+		bool equal = stock::length ( mine.normal - face.normal ) < 1e-5f && stock::abs ( mine.offset - face.offset ) < 1e-5f;
+
+		for ( int32_t s = 0; s < 3; s++ )
+			equal = equal && mine.edges [ s ] == face.edges [ s ] && stock::length ( mine.sides [ s ] - face.sides [ s ] ) + stock::length ( mine.far [ s ] - face.far [ s ] ) + stock::length ( mine.past [ s ] - face.past [ s ] ) < 3e-5f && stock::length ( physics::meshes_point ( field, mine.corners [ s ] ) - wanted.points [ face.corners [ s ] ] ) < 1e-6f;
+
+		same += equal ? 1 : 0;
+
+	}
+
+	report.same ( same, 2 * ( 13 * 9 - 1 ), "each triangle has the same corners, sides and neighbors in both" );
+
+	for ( int32_t i = 0; i < 300; i++ ) {
+
+		stock::vector3 from = { 3.4f * stock::sin ( static_cast < float > ( i ) * 1.7f ), 2.0f, 2.4f * stock::sin ( static_cast < float > ( i ) * 2.9f ) };
+		stock::vector3 way = { 3.0f * stock::sin ( static_cast < float > ( i ) ), -4.0f, 1.5f * stock::sin ( static_cast < float > ( i ) * 0.3f ) };
+		physics::bounds area = physics::bounds_grow ( physics::bounds_around ( { from.x, 0.0f, from.z } ), 0.05f + 0.002f * static_cast < float > ( i ) );
+		stock::list < int32_t > mine;
+		stock::list < int32_t > theirs;
+		float nearest [ 2 ] = { 2.0f, 2.0f };
+		float fraction = 0.0f;
+		bool front = false;
+
+		physics::meshes_find ( field, area, mine );
+		physics::meshes_find ( wanted, area, theirs );
+		found = found && mine.count ( ) == theirs.count ( );
+		mine.clear ( );
+		theirs.clear ( );
+		physics::meshes_find_along ( field, from, way, mine );
+		physics::meshes_find_along ( wanted, from, way, theirs );
+
+		for ( int32_t face : mine )
+			nearest [ 0 ] = physics::meshes_ray ( field, face, from, way, fraction, front ) ? stock::min ( nearest [ 0 ], fraction ) : nearest [ 0 ];
+
+		for ( int32_t face : theirs )
+			nearest [ 1 ] = physics::meshes_ray ( wanted, face, from, way, fraction, front ) ? stock::min ( nearest [ 1 ], fraction ) : nearest [ 1 ];
+
+		rays = rays && stock::abs ( nearest [ 0 ] - nearest [ 1 ] ) < 1e-5f;
+
+	}
+
+	report.expect ( found, "300 boxes meet as many triangles of either" );
+	report.expect ( rays, "and 300 rays end at the same points, or go through the hole of both" );
+
+}
+
+void tests::triangles_field_moves_bodies_as_its_triangles_do ( check& report ) {
+
+	stock::list < float > heights;
+	mesh_soup soup;
+	physics::field_definition given = triangles_heights ( heights, 24, 24, 0.5f, 0.25f );
+	float apart = 0.0f;
+	bool above = true;
+	stock::vector3 ends [ 2 ] [ 3 ];
+
+	triangles_of_field ( given, soup );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		physics::space world;
+		physics::space_settings settings;
+		physics::shape form;
+		stock::text why;
+		int32_t bodies [ 3 ];
+
+		physics::space_start ( world, settings );
+
+		if ( i == 0 )
+			physics::space_shape_field ( world, given, form, why );
+		else
+			physics::space_shape_mesh ( world, soup.points.data ( ), soup.points.count ( ), soup.corners.data ( ), soup.corners.count ( ) / 3, form, why );
+
+		solver_add ( world, form, physics_at ( -6.0f, 0.0f, -6.0f ), physics::body_kind::STATIC );
+		bodies [ 0 ] = solver_add ( world, physics_sphere ( 0.3f ), physics_at ( -1.0f, 1.5f, 0.4f ), physics::body_kind::DYNAMIC );
+		bodies [ 1 ] = solver_add ( world, physics_box ( 0.4f, 0.3f, 0.5f ), physics_at ( 1.5f, 1.5f, 1.2f ), physics::body_kind::DYNAMIC );
+		bodies [ 2 ] = solver_add ( world, physics_capsule ( 0.2f, 0.4f ), physics_at ( 0.6f, 1.6f, -2.1f ), physics::body_kind::DYNAMIC );
+		solver_run ( world, 60 );
+
+		for ( int32_t b = 0; b < 3; b++ )
+			ends [ i ] [ b ] = world.bodies [ bodies [ b ] ].place.position;
+
+		solver_run ( world, 400 );
+
+		for ( int32_t b : bodies )
+			above = above && world.bodies [ b ].place.position.y > -0.5f;
+
+	}
+
+	for ( int32_t b = 0; b < 3; b++ )
+		apart = stock::max ( apart, stock::length ( ends [ 0 ] [ b ] - ends [ 1 ] [ b ] ) );
+
+	report.close ( static_cast < double > ( apart ), 0.0, 0.02, "a ball, a box and a capsule that fall and tumble for a second end within 2 cm of where the triangles take them" );
+	report.expect ( above, "and stay on top" );
+
+}
+
+void tests::triangles_field_searches_look_at_little ( check& report ) {
+
+	stock::list < float > heights;
+	physics::field_definition given = triangles_heights ( heights, 1024, 1024, 1.0f, 2.0f );
+	physics::mesh field;
+	stock::text why;
+	stock::list < int32_t > faces;
+	int32_t looks = 0;
+
+	physics::fields_build ( given, field, why );
+	report.expect ( field.field.spans.count ( ) < 1024 * 1024 * 3 / 2 && field.faces.empty ( ), "a square kilometer keeps its heights and a third more spans than cells, not its two million triangles" );
+	physics::fields_visit ( field, [ & ] ( const physics::bounds& box ) {
+
+		looks++;
+
+		return physics::bounds_ray ( box, { -500.0f, 12.0f, -480.0f }, { 1000.0f, -9.0f, 950.0f }, 1.0f );
+
+	}, faces );
+	report.expect ( looks < 2000, stock::writer ( ).add ( "a ray a kilometer and a half long just over the hills looks at under 2000 boxes, now " ).number ( looks ).get ( ) );
+
+}
+
 void tests::triangles_tests ( suite& into ) {
 
+	into.add ( "triangles_field_has_the_faces_of_its_triangles", triangles_field_has_the_faces_of_its_triangles );
+	into.add ( "triangles_field_moves_bodies_as_its_triangles_do", triangles_field_moves_bodies_as_its_triangles_do );
+	into.add ( "triangles_field_searches_look_at_little", triangles_field_searches_look_at_little );
 	into.add ( "triangles_know_which_edges_are_ridges", triangles_know_which_edges_are_ridges );
 	into.add ( "triangles_refuse_what_is_no_mesh", triangles_refuse_what_is_no_mesh );
 	into.add ( "triangles_find_what_a_full_search_finds", triangles_find_what_a_full_search_finds );

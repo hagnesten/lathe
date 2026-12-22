@@ -653,6 +653,7 @@
     <ClCompile Include="src\physics\dynamics\waking\waking.cpp" />
     <ClCompile Include="src\physics\dynamics\zones\zones.cpp" />
     <ClCompile Include="src\physics\geometry\distance\distance.cpp" />
+    <ClCompile Include="src\physics\geometry\fields\fields.cpp" />
     <ClCompile Include="src\physics\geometry\frames\frames.cpp" />
     <ClCompile Include="src\physics\geometry\hulls\hulls.cpp" />
     <ClCompile Include="src\physics\geometry\meshes\meshes.cpp" />
@@ -2223,6 +2224,7 @@
     <ClInclude Include="src\physics\dynamics\waking\waking.h" />
     <ClInclude Include="src\physics\dynamics\zones\zones.h" />
     <ClInclude Include="src\physics\geometry\distance\distance.h" />
+    <ClInclude Include="src\physics\geometry\fields\fields.h" />
     <ClInclude Include="src\physics\geometry\frames\frames.h" />
     <ClInclude Include="src\physics\geometry\hulls\hulls.h" />
     <ClInclude Include="src\physics\geometry\meshes\meshes.h" />

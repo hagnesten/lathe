@@ -1,4 +1,5 @@
 #include "physics/geometry/meshes/meshes.h"
+#include "physics/geometry/fields/fields.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -103,6 +104,35 @@ void physics::meshes_weld ( const stock::vector3* points, int32_t count, mesh& o
 		where [ order [ i ] ] = out.points.count ( ) - 1;
 
 	}
+
+}
+
+int32_t physics::meshes_count ( const mesh& of ) {
+
+	return of.field.columns > 0 ? of.field.columns * of.field.rows * 2 : of.faces.count ( );
+
+}
+
+const physics::mesh_face& physics::meshes_face ( const mesh& of, int32_t face, mesh_face& room ) {
+
+	if ( of.field.columns == 0 )
+		return of.faces [ face ];
+
+	fields_face ( of, face, room );
+
+	return room;
+
+}
+
+stock::vector3 physics::meshes_point ( const mesh& of, int32_t point ) {
+
+	return of.field.columns > 0 ? fields_point ( of, point ) : of.points [ point ];
+
+}
+
+physics::mesh_edge physics::meshes_edge ( stock::vector3 mine, stock::vector3 beside, stock::vector3 along ) {
+
+	return stock::dot ( stock::cross ( mine, beside ), along ) > MESHES_FLAT || stock::dot ( mine, beside ) < -0.999f ? mesh_edge::RIDGE : mesh_edge::FLAT;
 
 }
 
@@ -240,9 +270,8 @@ void physics::meshes_join ( mesh& of ) {
 					continue;
 
 				stock::vector3 along = stock::normalize ( of.points [ face.corners [ ( mine.side + 1 ) % 3 ] ] - of.points [ face.corners [ mine.side ] ] );
-				bool ridge = stock::dot ( stock::cross ( face.normal, beside.normal ), along ) > MESHES_FLAT || stock::dot ( face.normal, beside.normal ) < -0.999f;
 
-				face.edges [ mine.side ] = ridge ? mesh_edge::RIDGE : mesh_edge::FLAT;
+				face.edges [ mine.side ] = meshes_edge ( face.normal, beside.normal, along );
 				face.far [ mine.side ] = beside.normal;
 				face.past [ mine.side ] = stock::cross ( along, beside.normal );
 
@@ -258,12 +287,20 @@ void physics::meshes_join ( mesh& of ) {
 
 void physics::meshes_corners ( const mesh& of, int32_t face, stock::vector3* out ) {
 
+	int32_t field_corners [ 3 ];
+
+	if ( of.field.columns > 0 )
+		fields_corners ( of.field, face, field_corners );
+
 	for ( int32_t c = 0; c < 3; c++ )
-		out [ c ] = of.points [ of.faces [ face ].corners [ c ] ];
+		out [ c ] = meshes_point ( of, of.field.columns > 0 ? field_corners [ c ] : of.faces [ face ].corners [ c ] );
 
 }
 
 void physics::meshes_find ( const mesh& of, const bounds& area, stock::list < int32_t >& out ) {
+
+	if ( of.field.columns > 0 )
+		fields_find ( of, area, out );
 
 	for ( int32_t n = 0; n < of.nodes.count ( ); ) {
 
@@ -301,6 +338,9 @@ void physics::meshes_find ( const mesh& of, const bounds& area, stock::list < in
 
 void physics::meshes_find_along ( const mesh& of, stock::vector3 from, stock::vector3 way, stock::list < int32_t >& out ) {
 
+	if ( of.field.columns > 0 )
+		fields_find_along ( of, from, way, out );
+
 	for ( int32_t n = 0; n < of.nodes.count ( ); ) {
 
 		const mesh_node& node = of.nodes [ n ];
@@ -324,7 +364,8 @@ void physics::meshes_find_along ( const mesh& of, stock::vector3 from, stock::ve
 
 bool physics::meshes_ray ( const mesh& of, int32_t face, stock::vector3 from, stock::vector3 way, float& fraction, bool& front ) {
 
-	const mesh_face& one = of.faces [ face ];
+	mesh_face room;
+	const mesh_face& one = meshes_face ( of, face, room );
 	float rate = stock::dot ( one.normal, way );
 	bool above = false;
 	bool below = false;
@@ -336,7 +377,7 @@ bool physics::meshes_ray ( const mesh& of, int32_t face, stock::vector3 from, st
 
 		int32_t a = one.corners [ s ];
 		int32_t b = one.corners [ ( s + 1 ) % 3 ];
-		float turn = stock::dot ( way, stock::cross ( of.points [ stock::min ( a, b ) ] - from, of.points [ stock::max ( a, b ) ] - from ) );
+		float turn = stock::dot ( way, stock::cross ( meshes_point ( of, stock::min ( a, b ) ) - from, meshes_point ( of, stock::max ( a, b ) ) - from ) );
 
 		turn = a < b ? turn : -turn;
 		above = above || turn > 0.0f;

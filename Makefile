@@ -685,6 +685,7 @@ SOURCES = \
 	src/physics/dynamics/waking/waking.cpp \
 	src/physics/dynamics/zones/zones.cpp \
 	src/physics/geometry/distance/distance.cpp \
+	src/physics/geometry/fields/fields.cpp \
 	src/physics/geometry/frames/frames.cpp \
 	src/physics/geometry/hulls/hulls.cpp \
 	src/physics/geometry/meshes/meshes.cpp \
@@ -2268,6 +2269,7 @@ HEADERS = \
 	src/physics/dynamics/waking/waking.h \
 	src/physics/dynamics/zones/zones.h \
 	src/physics/geometry/distance/distance.h \
+	src/physics/geometry/fields/fields.h \
 	src/physics/geometry/frames/frames.h \
 	src/physics/geometry/hulls/hulls.h \
 	src/physics/geometry/meshes/meshes.h \

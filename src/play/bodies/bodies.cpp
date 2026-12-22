@@ -950,10 +950,16 @@ bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock
 
 		physics::pose at = physics::pose_multiply ( body, form.offset );
 
-		for ( const physics::mesh_face& face : ground->faces )
+		for ( int32_t f = 0; f < physics::meshes_count ( *ground ); f++ ) {
+
+			physics::mesh_face room;
+			const physics::mesh_face& face = physics::meshes_face ( *ground, f, room );
+
 			for ( int32_t k = 0; k < 3; k++ )
 				if ( face.edges [ k ] == physics::mesh_edge::OPEN || ( face.corners [ k ] < face.corners [ ( k + 1 ) % 3 ] && stock::dot ( face.normal, face.far [ k ] ) < BODIES_OUTLINE_COSINE ) )
-					bodies_segment ( at, ground->points [ face.corners [ k ] ], ground->points [ face.corners [ ( k + 1 ) % 3 ] ], origin, out );
+					bodies_segment ( at, physics::meshes_point ( *ground, face.corners [ k ] ), physics::meshes_point ( *ground, face.corners [ ( k + 1 ) % 3 ] ), origin, out );
+
+		}
 
 		return true;
 

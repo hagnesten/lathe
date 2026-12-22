@@ -2239,6 +2239,9 @@
     <Filter Include="src\physics\geometry\distance">
       <UniqueIdentifier>{44A28208-8663-D759-DAF6-94111365C6B6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\geometry\fields">
+      <UniqueIdentifier>{E18AD736-42E7-1F87-38F2-648DE5D0B6EE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\geometry\frames">
       <UniqueIdentifier>{7AA32D63-6432-2372-520B-62257E5C262A}</UniqueIdentifier>
     </Filter>
@@ -7107,6 +7110,9 @@
     <ClCompile Include="src\physics\geometry\distance\distance.cpp">
       <Filter>src\physics\geometry\distance</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\geometry\fields\fields.cpp">
+      <Filter>src\physics\geometry\fields</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\geometry\frames\frames.cpp">
       <Filter>src\physics\geometry\frames</Filter>
     </ClCompile>
@@ -11812,6 +11818,9 @@
     </ClInclude>
     <ClInclude Include="src\physics\geometry\distance\distance.h">
       <Filter>src\physics\geometry\distance</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\geometry\fields\fields.h">
+      <Filter>src\physics\geometry\fields</Filter>
     </ClInclude>
     <ClInclude Include="src\physics\geometry\frames\frames.h">
       <Filter>src\physics\geometry\frames</Filter>

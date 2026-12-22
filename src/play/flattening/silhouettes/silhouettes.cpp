@@ -218,7 +218,7 @@ void play::silhouettes_solid ( const world::world& in, world::entity one, const 
 
 	if ( const physics::mesh* ground = physics::space_mesh_of ( scratch, form ) ) {
 
-		for ( int32_t f = 0; f < ground->faces.count ( ); f++ ) {
+		for ( int32_t f = 0; f < physics::meshes_count ( *ground ); f++ ) {
 
 			stock::vector3 corners [ 3 ];
 			stock::list < stock::vector2 > projected;

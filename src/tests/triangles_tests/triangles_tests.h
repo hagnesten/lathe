@@ -48,6 +48,16 @@ namespace tests {
 
 	void triangles_rewind_and_workers_give_the_same_bits ( check& report );
 
+	physics::field_definition triangles_heights ( stock::list < float >& heights, int32_t columns, int32_t rows, float cell, float bump );
+
+	void triangles_of_field ( const physics::field_definition& from, mesh_soup& into );
+
+	void triangles_field_has_the_faces_of_its_triangles ( check& report );
+
+	void triangles_field_moves_bodies_as_its_triangles_do ( check& report );
+
+	void triangles_field_searches_look_at_little ( check& report );
+
 	void triangles_tests ( suite& into );
 
 }

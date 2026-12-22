@@ -149,7 +149,8 @@ bool physics::arcs_cast_mesh ( const arc& of, const proxy& moving, const pose& h
 
 	for ( int32_t part : parts ) {
 
-		const mesh_face& face = target.faces [ part ];
+		mesh_face room;
+		const mesh_face& face = meshes_face ( target, part, room );
 		stock::vector3 corners [ 3 ];
 		proxy flat;
 		arc_hit made;

@@ -6,7 +6,8 @@ const physics::hull_edge physics::meshing_edges [ 3 ] = { { 1, 0, 0, 0 }, { 2, 0
 
 void physics::meshing_collide ( const shape& solid, const hull* form, const pose& at_solid, const mesh& ground, int32_t part, const pose& at_ground, float margin, collide_room& room, manifold& out ) {
 
-	const mesh_face& face = ground.faces [ part ];
+	mesh_face made;
+	const mesh_face& face = meshes_face ( ground, part, made );
 	pose local = pose_between ( at_ground, at_solid );
 	stock::vector3 corners [ 3 ];
 	box_hull box;

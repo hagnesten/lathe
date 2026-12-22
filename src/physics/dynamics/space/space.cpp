@@ -72,6 +72,19 @@ bool physics::space_shape_mesh ( space& into, const stock::vector3* points, int3
 
 }
 
+bool physics::space_shape_field ( space& into, const field_definition& given, shape& out, stock::text& why ) {
+
+	mesh made;
+
+	if ( !fields_build ( given, made, why ) )
+		return false;
+
+	space_keep_mesh ( into, stock::shared < mesh > ( stock::move ( made ), stock::memory_tag::WORLD ), out );
+
+	return true;
+
+}
+
 int32_t physics::space_add_body ( space& into, const body_definition& made ) {
 
 	int32_t index = SPACE_NONE;
