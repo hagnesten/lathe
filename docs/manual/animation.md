@@ -303,6 +303,44 @@ Before its first key a channel holds the first value, after its last the last. F
 
 A model's skeleton is all its nodes: each joint has its name, its parent and its rest place, rotation and scale, and the joints are ordered parents first. Nodes nested more than 64 deep, or that loop, make the skeleton refuse. A pose is a place, rotation and scale for every joint and a value for every morph weight; kept in a scene it is 40 bytes a joint (three, four and three 32-bit floats) followed by 4 bytes a weight.
 
+## Keying joints
+
+A `.motions` file beside the model, such as `art/hero.motions` for `art/hero.glb`, holds what was keyed in the editor. It changes the model's clips joint by joint and adds clips of its own; the model's file is never written to, so it can be exported again without losing any of it.
+
+```json
+{ "clips": [ { "name": "Walk", "length": 1, "tracks": [
+	{ "joint": "Head", "channel": "turn", "keys": [
+		{ "time": 0, "value": [ 0, 0, 0, 1 ], "curve": "smooth" },
+		{ "time": 0.5, "value": [ 0, 0.342, 0, 0.94 ], "curve": "bezier", "handles": [ 0.4, 0, 0.6, 1 ] }
+	] }
+] } ] }
+```
+
+A clip with the name of one the model has takes that clip's place for the joints and channels it names, and its length; everything else in the clip stays as the model has it. A clip with a new name starts from the rest pose. A track is one joint's `move`, `turn` or `size`, its values a place, a rotation as `x y z w` or a size. A joint the model does not have is passed over.
+
+| Curve | From a key to the next |
+| --- | --- |
+| `linear` | a straight line, rotations along the sphere; the one used when none is named |
+| `step` | holds the value until the next key |
+| `bezier` | eases along the curve through `handles`, `x y x y`: `x` is the share of the time, from 0 to 1, and `y` the share of the way, which may leave 0 to 1 to overshoot |
+| `smooth` | runs through the keys without a corner, and never past a key that is higher or lower than both its neighbors |
+
+Eased and smooth stretches are sampled 60 times a second when the file is read and packed like every other clip, so they play at the same cost. Models that [borrow](#bodies-and-borrowed-clips) from this one get the changed clips. The file is watched: a change made outside the editor is seen at once, and one that cannot be read leaves the model its own clips and is not written over.
+
+| Action | What it does |
+| --- | --- |
+| `motion_key_set id=@N clip= joint= channel= time= value=` | Keys a joint at a time. `value` is three numbers, for `turn` degrees about x, y and z; without it the joint is keyed as the clip has it then |
+| `motion_key_delete id=@N clip= joint= channel= times=` | Takes keys out. A track keeps at least one |
+| `motion_keys_move id=@N clip= joint= channel= times= by=` | Moves keys in time |
+| `motion_keys_copy id=@N clip= joint= channel= times= to= into_joint= into_clip=` | Copies keys so that the first lands at `to`, on another joint or in another clip when named |
+| `motion_curve_set id=@N clip= joint= channel= times= curve= handles=` | Sets how those keys go on to the next |
+| `motion_track_reset id=@N clip= joint= channel=` | Gives a joint the model's own keys back |
+| `motion_clip_create id=@N name= length= from=` | Makes a clip, empty or a copy of another |
+| `motion_clip_length id=@N clip= length=` | Makes a clip longer or shorter |
+| `motion_clip_delete id=@N clip=` | Deletes a clip made here, or drops every change to one of the model's own |
+
+Each is one step to undo. `clip` left out is the clip the Animation view shows; `joint` takes several names separated by commas, and it and `channel` left out mean every joint and all three channels that have keys. The first change to a joint copies the model's keys for that channel into the file, as they are; cubic spline keys come as linear ones close enough to follow the curve within 0.0005. Morph weights are not keyed here.
+
 ## Packing clips
 
 Clips are packed for playing. Each channel is packed on its own, within a stated error:

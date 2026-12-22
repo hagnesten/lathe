@@ -125,16 +125,39 @@ bool animation::shelf_body ( const stock::text& full, const skeleton& bones, ana
 
 }
 
+bool animation::shelf_motions ( const stock::text& full, motion_set& out, uint64_t& stamp, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( shelf_beside ( full, ".motions" ), bytes ) != os::file_error::NONE )
+		return true;
+
+	const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
+
+	stamp = machines_stamp ( letters, bytes.count ( ) );
+
+	if ( motions_read ( letters, bytes.count ( ), out, why ) )
+		return true;
+
+	out.clips.clear ( );
+
+	return false;
+
+}
+
 bool animation::shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, stock::text& why ) {
 
 	models::model from;
 	skeleton from_bones;
 	anatomy from_body;
+	motion_set from_motions;
 	retarget_plan plan;
 	stock::text full = shelf_full ( path.get ( ) );
 	stock::text problem;
 	uint64_t stamp = 0;
-	bool fine = models::model_load ( full, from, problem ) && skeletons_make ( from, from_bones, problem ) && shelf_body ( full, from_bones, from_body, stamp, problem ) && retargeting_plan ( from_bones, from_body, bones, body, plan, problem );
+	bool fine = models::model_load ( full, from, problem ) && skeletons_make ( from, from_bones, problem ) && shelf_body ( full, from_bones, from_body, stamp, problem ) && shelf_motions ( full, from_motions, stamp, problem ) && retargeting_plan ( from_bones, from_body, bones, body, plan, problem );
+
+	motions_apply ( from_motions, from_bones, from.clips );
 
 	for ( int32_t c = 0; fine && c < from.clips.count ( ); c++ ) {
 
@@ -211,8 +234,16 @@ bool animation::shelf_model_load ( shelf_model& made ) {
 	made.clips = data.clips;
 	made.skins = data.skins;
 	made.body_full = shelf_beside ( made.full, ".body" );
+	made.motions_full = shelf_beside ( made.full, ".motions" );
 	shelf_body ( made.full, made.bones, made.body, made.body_stamp, made.body_problem );
+	shelf_motions ( made.full, made.motions, made.motions_stamp, made.motions_problem );
 	shelf_clips_borrow ( made );
+	made.clips_own = made.clips.count ( );
+
+	for ( const models::model_clip& clip : made.clips )
+		made.clip_lengths.push ( clip.length );
+
+	motions_apply ( made.motions, made.bones, made.clips );
 	skeletons_rest ( made.bones, made.rest );
 	skeletons_places ( made.bones, made.rest, places );
 	mirroring_plan ( made.bones, places, made.body.partners, made.mirrors );
@@ -504,10 +535,10 @@ void animation::shelf_forget ( const char* path ) {
 
 	auto rests_on = [ & ] ( const shelf_model& one ) {
 
-		bool found = named ( one ) || one.body_full == full;
+		bool found = named ( one ) || one.body_full == full || one.motions_full == full;
 
 		for ( const stock::text& borrowed : one.body.borrowed )
-			found = found || shelf_full ( borrowed.get ( ) ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full;
+			found = found || shelf_full ( borrowed.get ( ) ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".motions" ) == full;
 
 		return found;
 
@@ -568,8 +599,15 @@ bool animation::shelf_refresh ( const char* path ) {
 
 			}
 
+			if ( one->motions_full == full ) {
+
+				stamp = one->motions_stamp;
+				kept = true;
+
+			}
+
 			for ( const stock::text& borrowed : one->body.borrowed )
-				kept = kept || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full;
+				kept = kept || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".motions" ) == full;
 
 		}
 

@@ -12,6 +12,7 @@
 #include "animation/skeletal/mirroring/mirroring.h"
 #include "animation/skeletal/packing/packing.h"
 #include "animation/skeletal/machines/machines.h"
+#include "animation/skeletal/motions/motions.h"
 
 #define SHELF_MODELS_MOST 256
 #define SHELF_MACHINES_MOST 256
@@ -51,6 +52,12 @@ namespace animation {
 		stock::text body_full;
 		uint64_t body_stamp = 0;
 		stock::text body_problem;
+		int32_t clips_own = 0;
+		stock::list < float > clip_lengths;
+		motion_set motions;
+		stock::text motions_full;
+		uint64_t motions_stamp = 0;
+		stock::text motions_problem;
 
 	};
 
@@ -112,6 +119,8 @@ namespace animation {
 	stock::text shelf_beside ( const stock::text& path, const char* ending );
 
 	bool shelf_body ( const stock::text& full, const skeleton& bones, anatomy& out, uint64_t& stamp, stock::text& why );
+
+	bool shelf_motions ( const stock::text& full, motion_set& out, uint64_t& stamp, stock::text& why );
 
 	bool shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, stock::text& why );
 
