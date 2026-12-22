@@ -2,8 +2,10 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "films/files/coded/coded.h"
 #include "films/files/plain/plain.h"
 #include "films/files/reel/reel.h"
+#include "films/files/voicing/voicing.h"
 #include "films/frame/frame.h"
 #include "image/aseprite/reading/reading.h"
 #include "jobs/pool/pool.h"
@@ -22,7 +24,8 @@ namespace films {
 		REEL,
 		PLAIN,
 		PICTURES,
-		MOVING
+		MOVING,
+		CODED
 
 	};
 
@@ -47,6 +50,9 @@ namespace films {
 		reel_reader reel;
 		plain_reader plain;
 		image::aseprite_file moving;
+		coded_reader coded;
+		voicing voice;
+		stock::text unheard;
 		stock::text before;
 		stock::text after;
 		int32_t digits = 0;
@@ -64,11 +70,15 @@ namespace films {
 
 	bool reader_open_file ( reader& to, stock::text& why );
 
+	bool reader_open_coded ( reader& to, stock::text& why );
+
 	bool reader_open_moving ( reader& to, stock::text& why );
 
 	bool reader_open_pictures ( reader& to, double rate, stock::text& why );
 
 	bool reader_open_sound ( reader& to, int64_t at, int64_t size, stock::text& why );
+
+	bool reader_open_wave ( reader& to, stock::text& why );
 
 	void reader_close ( reader& of );
 

@@ -1,0 +1,277 @@
+#include "films/files/coded/coded.h"
+#include "films/files/boxes/boxes.h"
+#include "films/files/ivf/ivf.h"
+#include "films/files/matroska/matroska.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+films::coded_reader::~coded_reader ( ) {
+
+	coded_close ( *this );
+
+}
+
+void films::coded_close ( coded_reader& of ) {
+
+	vp9_close ( of.decoder );
+	vp9_close ( of.clear );
+	of.decoder = nullptr;
+	of.clear = nullptr;
+	of.picture = nullptr;
+	of.heard = nullptr;
+	of.set = track_set ( );
+	of.shown.clear ( );
+	of.next = 0;
+	of.last = -1;
+	of.damaged = 0;
+	of.held = frame ( );
+
+}
+
+bool films::coded_is ( const uint8_t* bytes, int64_t size ) {
+
+	return ivf_is ( bytes, size ) || matroska_is ( bytes, size ) || boxes_is ( bytes, size );
+
+}
+
+bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool& on, frame_shape& shape, stock::list < double >& starts, double& length, stock::text& why ) {
+
+	uint8_t mark [ 16 ] = { };
+	int64_t got = 0;
+
+	coded_close ( to );
+	from.read_at ( 0, mark, sizeof ( mark ), got );
+
+	if ( !( ivf_is ( mark, got ) ? ivf_open ( from, to.set, why ) : boxes_is ( mark, got ) ? boxes_open ( from, to.set, why ) : matroska_open ( from, to.set, why ) ) )
+		return false;
+
+	packets_settle ( to.set );
+	to.picture = packets_picture ( to.set );
+	to.heard = packets_heard ( to.set );
+
+	if ( !to.picture || to.picture->packets.empty ( ) ) {
+
+		why = stock::text ( "it has no pictures" );
+		return false;
+
+	}
+
+	if ( to.picture->codec != track_codec::VP9 || to.picture->sealed ) {
+
+		why = to.picture->sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( to.picture->name.get ( ) ) ).add ( "; Lathe reads VP9" ).take ( );
+		return false;
+
+	}
+
+	for ( int32_t i = 0; i < to.picture->packets.count ( ); i++ ) {
+
+		const track_packet& one = to.picture->packets [ i ];
+
+		if ( one.hidden || ( !starts.empty ( ) && one.time <= starts.back ( ) ) )
+			continue;
+
+		to.shown.push ( i );
+		starts.push ( one.time );
+
+	}
+
+	if ( to.shown.empty ( ) ) {
+
+		why = stock::text ( "it shows none of its pictures" );
+		return false;
+
+	}
+
+	double first = starts [ 0 ];
+
+	length = to.set.length;
+	starts [ 0 ] = 0.0;
+
+	if ( length <= starts.back ( ) )
+		length = starts.back ( ) + ( starts.count ( ) > 1 ? ( starts.back ( ) - first ) / ( starts.count ( ) - 1 ) : 1.0 / 24.0 );
+
+	for ( int32_t i = 0; i < to.shown.count ( ) && to.held.shape.width == 0; i++ )
+		if ( !coded_read ( to, from, i, on, to.held, why ) && to.damaged > stock::min ( to.shown.count ( ) - 1, 8 ) )
+			return false;
+
+	shape = to.held.shape;
+
+	return shape.width > 0;
+
+}
+
+void films::coded_restart ( coded_reader& of, int32_t packet ) {
+
+	while ( packet > 0 && !of.picture->packets [ packet ].key )
+		packet--;
+
+	of.next = packet;
+
+}
+
+bool films::coded_read ( coded_reader& of, const sound::supply& from, int32_t which, jobs::pool& on, frame& out, stock::text& why ) {
+
+	int32_t wanted = of.shown [ stock::clamp ( which, 0, of.shown.count ( ) - 1 ) ];
+	int32_t key = wanted;
+
+	while ( key > of.next && !of.picture->packets [ key ].key )
+		key--;
+
+	if ( of.last != wanted && ( of.next > wanted || key > of.next ) )
+		coded_restart ( of, wanted );
+
+	while ( of.last != wanted && of.next <= wanted ) {
+
+		const track_packet& one = of.picture->packets [ of.next++ ];
+		const vp9_picture* made = coded_step ( of, from, one, on, why );
+
+		if ( made ) {
+
+			const vp9_picture* see = nullptr;
+			stock::text ignored;
+
+			if ( of.picture->clear && one.clear_size > 0 && packets_load ( from, one.clear_at, one.clear_size, of.bytes ) ) {
+
+				of.clear = of.clear ? of.clear : vp9_open ( );
+				see = vp9_decode ( *of.clear, of.bytes.data ( ), of.bytes.count ( ), on, ignored );
+
+			}
+
+			coded_take ( of, *made, see );
+
+		} else if ( !why.empty ( ) )
+			of.damaged++;
+
+	}
+
+	of.last = wanted;
+
+	if ( of.held.shape.width == 0 )
+		return false;
+
+	why = stock::text ( );
+
+	if ( &out != &of.held )
+		out = of.held;
+
+	return true;
+
+}
+
+const films::vp9_picture* films::coded_step ( coded_reader& of, const sound::supply& from, const track_packet& one, jobs::pool& on, stock::text& why ) {
+
+	why = stock::text ( );
+
+	if ( one.size > FILM_PACKETS_SIZE_MOST || !packets_load ( from, one.at, one.size, of.bytes ) ) {
+
+		why = stock::text ( "a part of it cannot be read" );
+		return nullptr;
+
+	}
+
+	of.decoder = of.decoder ? of.decoder : vp9_open ( );
+
+	return vp9_decode ( *of.decoder, of.bytes.data ( ), of.bytes.count ( ), on, why );
+
+}
+
+films::frame_shape films::coded_shape ( const track& of, const vp9_picture& from ) {
+
+	frame_shape made;
+	bool sharp = from.height >= CODED_LINES_SHARP;
+
+	made.width = from.width;
+	made.height = from.height;
+	made.chroma = from.space == CODED_SPACE_RGB || !from.across ? frame_chroma::FULL : from.down ? frame_chroma::HALF : frame_chroma::HALF_WIDE;
+	made.wide = of.range_known ? of.wide : from.full;
+	made.alpha = of.clear;
+	made.matrix = sharp ? frame_matrix::BT709 : frame_matrix::BT601;
+
+	if ( from.space == 1 || from.space == 3 )
+		made.matrix = frame_matrix::BT601;
+	else if ( from.space == 2 || from.space == 4 )
+		made.matrix = frame_matrix::BT709;
+	else if ( from.space == 5 )
+		made.matrix = frame_matrix::BT2020;
+	else if ( of.matrix_known )
+		made.matrix = of.matrix;
+
+	return made;
+
+}
+
+void films::coded_take ( coded_reader& of, const vp9_picture& from, const vp9_picture* clear ) {
+
+	if ( of.held.shape.width == 0 && !frame_make ( of.held, coded_shape ( *of.picture, from ) ) )
+		return;
+
+	if ( from.space == CODED_SPACE_RGB )
+		coded_colors ( of, from );
+	else
+		for ( int32_t p = 0; p < 3; p++ )
+			coded_plane ( from, p, of.held.planes [ p ] );
+
+	if ( !of.held.shape.alpha )
+		return;
+
+	frame_plane& see = of.held.planes [ FRAME_ALPHA ];
+
+	if ( clear )
+		coded_plane ( *clear, 0, see );
+	else
+		stock::bytes_fill ( see.bytes.data ( ), 255, see.bytes.count ( ) );
+
+}
+
+void films::coded_plane ( const vp9_picture& from, int32_t plane, frame_plane& to ) {
+
+	int32_t wide = plane == 0 ? from.width : ( from.width + from.across ) >> from.across;
+	int32_t high = plane == 0 ? from.height : ( from.height + from.down ) >> from.down;
+	int32_t shift = from.depth - 8;
+	int32_t half = shift > 0 ? 1 << ( shift - 1 ) : 0;
+	bool same = wide == to.width;
+
+	for ( int32_t y = 0; y < to.height; y++ ) {
+
+		const uint16_t* row = from.planes [ plane ].data ( ) + static_cast < int64_t > ( static_cast < int64_t > ( y ) * high / to.height ) * from.strides [ plane ];
+		uint8_t* out = to.bytes.data ( ) + static_cast < int64_t > ( y ) * to.width;
+
+		if ( same && shift == 0 ) {
+
+			for ( int32_t x = 0; x < wide; x++ )
+				out [ x ] = static_cast < uint8_t > ( row [ x ] );
+
+			continue;
+
+		}
+
+		for ( int32_t x = 0; x < to.width; x++ )
+			out [ x ] = static_cast < uint8_t > ( stock::min ( ( row [ same ? x : static_cast < int64_t > ( x ) * wide / to.width ] + half ) >> shift, 255 ) );
+
+	}
+
+}
+
+void films::coded_colors ( coded_reader& of, const vp9_picture& from ) {
+
+	const int32_t places [ 3 ] = { 1, 2, 0 };
+	frame_plane one;
+
+	one.width = of.held.shape.width;
+	one.height = of.held.shape.height;
+	one.bytes.resize ( one.width * one.height );
+	of.rgba.fill ( one.width * one.height * 4, static_cast < uint8_t > ( 255 ) );
+
+	for ( int32_t p = 0; p < 3; p++ ) {
+
+		coded_plane ( from, p, one );
+
+		for ( int32_t i = 0; i < one.bytes.count ( ); i++ )
+			of.rgba [ i * 4 + places [ p ] ] = one.bytes [ i ];
+
+	}
+
+	frame_from_rgba ( of.rgba.data ( ), of.held );
+
+}

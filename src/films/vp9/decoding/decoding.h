@@ -25,6 +25,8 @@ namespace films {
 
 	};
 
+	bool vp9_begins ( uint8_t first );
+
 	vp9_decoder* vp9_open ( );
 
 	void vp9_close ( vp9_decoder* of );

@@ -4,11 +4,11 @@ A film is a file of moving pictures, with sound or without. A `film` component p
 
 ## Playing one
 
-Drop a `.film` file from the Content view on the scene, or double click it. `entity_create_film path=art/intro.film [space=2d|3d] [x= y= z=] [parent=@...]` does the same. The entity gets a `film` that plays the file and a sprite, or a card in 3D, whose picture is the same file.
+Drop a film from the Content view on the scene, or double click it. `entity_create_film path=art/intro.film [space=2d|3d] [x= y= z=] [parent=@...]` does the same. The entity gets a `film` that plays the file and a sprite, or a card in 3D, whose picture is the same file.
 
 | Field | What it does |
 | --- | --- |
-| `file` | A `.film` or `.y4m` file, a GIF, an animated WebP or Aseprite file, or the first of a numbered row of pictures |
+| `file` | A `.film`, `.webm`, `.mkv`, `.mp4`, `.m4v`, `.mov`, `.ivf` or `.y4m` file, a GIF, an animated WebP or Aseprite file, or the first of a numbered row of pictures |
 | `screen` | The picture name that shows it. Empty is the name of the file. Two screens with names of their own can play the same file at different times |
 | `bus` | The mixer bus its sound plays through; empty is the master |
 | `time` | Seconds from its start. Set it to go to another place; the editor shows the frame there without playing |
@@ -34,13 +34,31 @@ void game::cinema_skip ( lathe::query < lathe::film& > films, const lathe::input
 
 The time is part of the game: it moves with the ticks, is saved in snapshots, goes back when the game is rewound, and is the same on a server, which reads only the length. Pictures and sound follow it. Pictures are read ahead on a thread of their own and the frame never waits for them; when the disk is late, the last picture stays. The sound is moved when it is more than 0.12 seconds away from the picture.
 
+## Files from other programs
+
+WebM, MKV, MP4, M4V, MOV and IVF files play when their pictures are VP9: 8, 10 or 12 bits, every way of storing color, and what is clear when a second picture for it comes with each frame. Pictures of more than 8 bits are shown with 8. Their sound is heard when it is Vorbis or plain samples. A file with other pictures, H.264 or AV1 for example, is refused by the name of what it holds; one with other sound plays silent, and `film_facts` says why.
+
+In these files most frames are kept as what changed since the one before, so going to another place takes the work of every frame since the last whole one. Convert to a `.film` for scenes that jump around, start at once or run backward, and keep the smaller file for ones that play from their start.
+
+## Before the first scene
+
+A shipped game can show films before it starts: a maker's name, a logo, a warning. Add them under **Intro films** in Settings > Project, with Browse or by typing the path. They play one after another in the middle of a black window, with their sound, and the game's first tick waits for the last one. Any key, button or click goes on to the next; untick the box beside a film to have it play to its end. **Play** under the list plays the scene with them, as `play_start intro=true` does.
+
+| Command | Does |
+| --- | --- |
+| `intro_list` | Lists them in order |
+| `intro_set path=art/logo.film [hold=true] [at=1]` | Adds one, or changes the one in the place `at`; `hold` plays it to its end |
+| `intro_drop at=1` | Takes one out; the file stays |
+
+The project file and the shipped `.game` file keep each as a line, `intro "art/logo.film"` or `intro "art/logo.film" hold`, up to 16. They ship in the game's pack whether or not a scene uses them, and a film that cannot be read stops the ship. A server has none, and neither does a game that is started to join, host or watch a match.
+
 ## Making one
 
 `.film` is Lathe's own format. Each frame is packed by itself, so going to any place takes one frame's work, and it keeps what is clear in the picture. **Game > Convert to a film** or `film_convert path=shots/wave_0001.png` makes one in the background; the status bar says how far it is, and `film_stop` stops it. What stood under the name before stays until the new one is whole.
 
 | Argument | What it does |
 | --- | --- |
-| `path` | A `.y4m` file, a GIF, an animated WebP or Aseprite file, another film, or the first of a numbered row such as `wave_0001.png` |
+| `path` | Any film from the table above, or the first of a numbered row such as `wave_0001.png` |
 | `to` | The `.film` to write; the same name beside it when left out |
 | `sound` | A sound file to put in it in place of its own |
 | `quality` | 1 to 100, 80 when left out |
@@ -49,7 +67,7 @@ The time is part of the game: it moves with the ticks, is saved in snapshots, go
 | `sharp` | Keeps color at full size, for text and flat art; without it color is kept at half the width and height |
 | `silent` | Leaves the sound out |
 
-`lathe film <from> [to.film] [--sound file] [--quality 80] [--size WxH] [--rate n] [--sharp] [--silent]` does it from a terminal. `film_facts path=...` tells the size, frames, rate, length and sound of any film.
+`lathe film <from> [to.film] [--sound file] [--quality 80] [--size WxH] [--rate n] [--sharp] [--silent]` does it from a terminal. `film_facts path=...` tells the size, frames, rate, length and sound of any film, and why it is silent when its sound cannot be read.
 
 `.y4m` files are read with 8, 10 or 12 bits, in 4:2:0, 4:2:2, 4:4:4, 4:4:4 with alpha and gray. Most video programs write them. A frame that is the same as the one before is stored once.
 
@@ -57,4 +75,4 @@ The time is part of the game: it moves with the ticks, is saved in snapshots, go
 
 A `.film` file starts with a head of 64 bytes, then the frames, the sound as a WAV file, and an index with the place and size of each frame. Frames are made of tiles of 256 by 256 pixels that are unpacked at the same time on several threads. Each tile goes through an integer transform of 8 by 8 pixels, whose numbers are rounded by the quality and then packed with rANS. The arithmetic is whole numbers only, so every machine shows the same pixels.
 
-Films ship as they are, and [checks](importing.md#checks) read four frames of each.
+Films of every kind ship as they are, and [checks](importing.md#checks) read four frames of each.

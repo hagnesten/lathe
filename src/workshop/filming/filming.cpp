@@ -6,6 +6,7 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/filling/filling.h"
 #include "workshop/journal/journal.h"
 #include "workshop/making/making.h"
 #include "workshop/placing/placing.h"
@@ -13,16 +14,16 @@
 void workshop::filming_register ( action_registry& registry ) {
 
 	const action_row rows [ ] = {
-
 		{
 			.name = "entity_create_film",
 			.title = "Create film",
+			.shape = gui::glyph::PLAY,
 			.description = "Makes an entity that plays a film and shows it: a sprite flat in 2D or an upright card one unit high in 3D. Other sprites, cards and interface pictures that name the same file show it too. It is selected and is one step.",
 			.keywords = "video movie play screen tv clip",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = filming_place,
 			.arguments = {
-				{ .name = "path", .tip = "A .film or .y4m file, a GIF, or the first of a numbered row of pictures, in the game's folder", .required = true },
+				{ .name = "path", .tip = "A film, a GIF, or the first of a numbered row of pictures, in the game's folder", .required = true },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
 				{ .name = "z", .kind = argument_kind::NUMBER, .tip = "Where toward the eye, in units", .fallback = "0" },
@@ -33,7 +34,8 @@ void workshop::filming_register ( action_registry& registry ) {
 		{
 			.name = "film_facts",
 			.title = "Describe a film",
-			.description = "Tells the size, frames, rate, length and sound of a film, one per line as name and value split by a tab.",
+			.shape = gui::glyph::INFO,
+			.description = "Tells the size, frames, rate, length and sound of a film, one per line as name and value split by a tab; unheard says why its sound is left out.",
 			.keywords = "video movie info length size",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
@@ -43,9 +45,10 @@ void workshop::filming_register ( action_registry& registry ) {
 		{
 			.name = "film_convert",
 			.title = "Convert to a film",
-			.description = "Makes a .film file, which plays from any place without waiting, from a .y4m file, a GIF, a row of numbered pictures or another film. It runs in the background and film_stop stops it.",
+			.shape = gui::glyph::RECORD,
+			.description = "Makes a .film file, which plays from any place without waiting, from a WebM, MKV, MP4, MOV, IVF or Y4M file, a GIF, a row of numbered pictures or another film. It runs in the background and film_stop stops it.",
 			.menu = "Game/Convert to a film",
-			.keywords = "video movie encode compress import y4m gif sequence",
+			.keywords = "video movie encode compress import webm mkv mp4 mov ivf y4m vp9 gif sequence",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = filming_convert,
@@ -64,13 +67,13 @@ void workshop::filming_register ( action_registry& registry ) {
 		{
 			.name = "film_stop",
 			.title = "Stop converting",
+			.shape = gui::glyph::STOP,
 			.description = "Stops film_convert. What stood under the film's name before stays.",
 			.keywords = "video movie cancel",
 			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = filming_stop
 		}
-
 	};
 
 	actions_rows ( registry, rows );
@@ -111,28 +114,24 @@ bool workshop::filming_place ( action_context& at, const action_values& given, a
 	if ( !filming_file ( at, relative.get ( ), full, out.message ) || !films::reader_open ( from, full, 0.0, out.message ) )
 		return false;
 
-	uint64_t id = journal_create ( *at.doc );
-	stock::text named = stock::writer ( ).letter ( '"' ).add ( stock::path_stem ( relative ) ).letter ( '"' ).take ( );
-	stock::text quoted = stock::writer ( ).letter ( '"' ).add ( relative ).letter ( '"' ).take ( );
-	stock::text size = stock::writer ( ).fixed ( static_cast < double > ( from.shape.width ) / static_cast < double > ( from.shape.height ), 3 ).add ( " 1" ).take ( );
-	bool fine = journal_set ( *at.doc, id, "name.value", named.get ( ) ) && placing_at ( at, id, given.get ( "x" ), given.get ( "y" ), flat ? "0" : given.get ( "z" ) );
+	entity_filler made ( *at.doc, journal_create ( *at.doc ) );
+	uint64_t under = actions_id ( parent );
+	double wide = static_cast < double > ( from.shape.width ) / static_cast < double > ( from.shape.height );
 
-	fine = fine && journal_set ( *at.doc, id, "film.file", quoted.get ( ) );
-	fine = fine && journal_set ( *at.doc, id, flat ? "sprite_2d.picture" : "sprite_3d.picture", quoted.get ( ) );
-	fine = fine && journal_set ( *at.doc, id, flat ? "sprite_2d.size" : "sprite_3d.size", size.get ( ) );
+	made.text ( "name.value", stock::path_stem ( relative ) );
+	made.fine = made.fine && placing_at ( at, made.id, given.get ( "x" ), given.get ( "y" ), flat ? "0" : given.get ( "z" ) );
+	made.text ( "film.file", relative ).text ( flat ? "sprite_2d.picture" : "sprite_3d.picture", relative ).pair ( flat ? "sprite_2d.size" : "sprite_3d.size", wide, 1.0 );
 
 	if ( !flat )
-		fine = fine && journal_set ( *at.doc, id, "sprite_3d.facing", "2" );
+		made.number ( "sprite_3d.facing", 2 );
 
-	uint64_t under = actions_id ( parent );
+	if ( under )
+		made.under ( under, 0 );
 
-	if ( fine && under )
-		fine = journal_move ( *at.doc, id, under, 0 );
-
-	if ( !fine )
+	if ( !made.fine )
 		return false;
 
-	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( made.id ).take ( );
 	out.message = stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( from.shape.width ).letter ( 'x' ).number ( from.shape.height ).add ( ", " ).fixed ( from.length, 1 ).add ( " s" ).take ( );
 
 	return true;
@@ -150,8 +149,9 @@ bool workshop::filming_facts ( action_context& at, const action_values& given, a
 
 	lines.add ( "width\t" ).number ( from.shape.width ).add ( "\nheight\t" ).number ( from.shape.height ).add ( "\nframes\t" ).number ( from.frames ).add ( "\nrate\t" ).fixed ( from.rate, 3 );
 	lines.add ( "\nlength\t" ).fixed ( from.length, 3 ).add ( "\nclear\t" ).add ( from.shape.alpha ? "yes" : "no" ).add ( "\nchannels\t" ).number ( from.channels ).add ( "\nsamples\t" ).number ( from.samples ).letter ( '\n' );
+	lines.add ( "unheard\t" ).add ( from.unheard ).letter ( '\n' );
 	out.value = lines.take ( );
-	out.message = stock::writer ( ).add ( stock::path_name ( full ) ).add ( " is " ).number ( from.shape.width ).letter ( 'x' ).number ( from.shape.height ).add ( ", " ).fixed ( from.length, 1 ).add ( from.channels > 0 ? " s with sound" : " s with no sound" ).take ( );
+	out.message = stock::writer ( ).add ( stock::path_name ( full ) ).add ( " is " ).number ( from.shape.width ).letter ( 'x' ).number ( from.shape.height ).add ( ", " ).fixed ( from.length, 1 ).add ( from.channels > 0 ? " s with sound" : from.unheard.empty ( ) ? " s with no sound" : " s; " ).add ( from.unheard ).take ( );
 
 	return true;
 

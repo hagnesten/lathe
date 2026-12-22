@@ -10,6 +10,14 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/memory/allocator/allocator.h"
 
+bool films::vp9_begins ( uint8_t first ) {
+
+	int32_t skip = ( first & 0x30 ) == 0x30 ? 1 : 0;
+
+	return ( first >> 6 ) == 2 && ( ( first << skip ) & 0x0C ) == 0;
+
+}
+
 films::vp9_decoder* films::vp9_open ( ) {
 
 	vp9_decoder* out = stock::create < vp9_decoder > ( stock::memory_tag::DATA );

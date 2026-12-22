@@ -18,7 +18,7 @@ const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
 	{ "csv", asset_kind::TABLE }, { "tsv", asset_kind::TABLE },
 	{ "cube", asset_kind::GRADE },
 	{ "machine", asset_kind::MACHINE }, { "ragdoll", asset_kind::RAGDOLL }, { "rig", asset_kind::RIG }, { "rove", asset_kind::ROVE }, { "stances", asset_kind::STANCES }, { "material", asset_kind::MATERIAL }, { "ies", asset_kind::PROFILE },
-	{ "take", asset_kind::TAKE }, { "film", asset_kind::FILM }, { "y4m", asset_kind::FILM }
+	{ "take", asset_kind::TAKE }, { "film", asset_kind::FILM }, { "y4m", asset_kind::FILM }, { "webm", asset_kind::FILM }, { "mkv", asset_kind::FILM }, { "mp4", asset_kind::FILM }, { "m4v", asset_kind::FILM }, { "mov", asset_kind::FILM }, { "ivf", asset_kind::FILM }
 
 };
 

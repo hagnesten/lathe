@@ -316,12 +316,30 @@ SOURCES = \
 	src/films/coding/pressing/pressing.cpp \
 	src/films/coding/tokens/tokens.cpp \
 	src/films/coding/waves/waves.cpp \
+	src/films/files/boxes/boxes.cpp \
+	src/films/files/coded/coded.cpp \
+	src/films/files/ivf/ivf.cpp \
+	src/films/files/matroska/matroska.cpp \
+	src/films/files/packets/packets.cpp \
 	src/films/files/plain/plain.cpp \
 	src/films/files/reading/reading.cpp \
 	src/films/files/reel/reel.cpp \
+	src/films/files/voicing/voicing.cpp \
 	src/films/frame/frame.cpp \
 	src/films/making/making.cpp \
 	src/films/rolling/rolling.cpp \
+	src/films/vp9/bits/bits.cpp \
+	src/films/vp9/blocks/blocks.cpp \
+	src/films/vp9/chances/chances.cpp \
+	src/films/vp9/decoding/decoding.cpp \
+	src/films/vp9/edges/edges.cpp \
+	src/films/vp9/heading/heading.cpp \
+	src/films/vp9/levels/levels.cpp \
+	src/films/vp9/moving/moving.cpp \
+	src/films/vp9/shifting/shifting.cpp \
+	src/films/vp9/smoothing/smoothing.cpp \
+	src/films/vp9/tables/tables.cpp \
+	src/films/vp9/turning/turning.cpp \
 	src/fonts/builtin/icons/icons.cpp \
 	src/fonts/builtin/pixel/pixel.cpp \
 	src/fonts/file/cff/cff.cpp \
@@ -1410,6 +1428,7 @@ SOURCES = \
 	src/tests/outputs_tests/outputs_tests.cpp \
 	src/tests/paces_tests/paces_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
+	src/tests/packed_films_tests/packed_films_tests.cpp \
 	src/tests/packs_tests/packs_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
 	src/tests/pads_tests/pads_tests.cpp \
@@ -2167,12 +2186,31 @@ HEADERS = \
 	src/films/coding/pressing/pressing.h \
 	src/films/coding/tokens/tokens.h \
 	src/films/coding/waves/waves.h \
+	src/films/files/boxes/boxes.h \
+	src/films/files/coded/coded.h \
+	src/films/files/ivf/ivf.h \
+	src/films/files/matroska/matroska.h \
+	src/films/files/packets/packets.h \
 	src/films/files/plain/plain.h \
 	src/films/files/reading/reading.h \
 	src/films/files/reel/reel.h \
+	src/films/files/voicing/voicing.h \
 	src/films/frame/frame.h \
 	src/films/making/making.h \
 	src/films/rolling/rolling.h \
+	src/films/vp9/bits/bits.h \
+	src/films/vp9/blocks/blocks.h \
+	src/films/vp9/chances/chances.h \
+	src/films/vp9/decoding/decoding.h \
+	src/films/vp9/edges/edges.h \
+	src/films/vp9/heading/heading.h \
+	src/films/vp9/levels/levels.h \
+	src/films/vp9/moving/moving.h \
+	src/films/vp9/shifting/shifting.h \
+	src/films/vp9/smoothing/smoothing.h \
+	src/films/vp9/state/state.h \
+	src/films/vp9/tables/tables.h \
+	src/films/vp9/turning/turning.h \
 	src/fonts/builtin/icons/icons.h \
 	src/fonts/builtin/pixel/pixel.h \
 	src/fonts/file/cff/cff.h \
@@ -3290,6 +3328,7 @@ HEADERS = \
 	src/tests/outputs_tests/outputs_tests.h \
 	src/tests/paces_tests/paces_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
+	src/tests/packed_films_tests/packed_films_tests.h \
 	src/tests/packs_tests/packs_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \
 	src/tests/pads_tests/pads_tests.h \

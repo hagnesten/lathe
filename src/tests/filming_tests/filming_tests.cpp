@@ -347,7 +347,7 @@ void tests::filming_actions_make_and_place ( check& report ) {
 	workshop::action_result placed = workshop::actions_command ( registry, at, "entity_place path=art/ball.film x=2 space=3d" );
 	stock::text written = journal_text ( scene );
 
-	report.expect ( placed.fine && written.find ( "film.file \"art/ball.film\"" ) > 0 && written.find ( "sprite_3d.picture \"art/ball.film\"" ) > 0 && written.find ( "sprite_3d.size 2 1" ) > 0, placed.fine ? written.get ( ) : placed.message.get ( ) );
+	report.expect ( placed.fine && written.find ( "film.file \"art/ball.film\"" ) > 0 && written.find ( "sprite_3d.picture \"art/ball.film\"" ) > 0 && written.find ( "sprite_3d.size 2.0 1.0" ) > 0, placed.fine ? written.get ( ) : placed.message.get ( ) );
 
 	workshop::action_result same = workshop::actions_command ( registry, at, "film_convert path=art/ball.film" );
 

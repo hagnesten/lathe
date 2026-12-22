@@ -967,6 +967,21 @@
     <Filter Include="src\films\files">
       <UniqueIdentifier>{2A84356A-9A0C-DF92-3BF9-D21A3D73B75D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\films\files\boxes">
+      <UniqueIdentifier>{EBFDB56D-C3B1-3954-0AA5-D76E78451531}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\coded">
+      <UniqueIdentifier>{3357ECD3-0D28-5E22-9DA4-E9391770203C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\ivf">
+      <UniqueIdentifier>{41B9E8B4-4825-54B6-48B8-188F8AD48C65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\matroska">
+      <UniqueIdentifier>{E9742DF4-453D-2518-79D8-389BB9C41D5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\packets">
+      <UniqueIdentifier>{BD836D4F-5C02-65F7-E736-62AB0B8797B2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\films\files\plain">
       <UniqueIdentifier>{E4B6D7DE-C8FB-9E10-A771-D69BC42117D4}</UniqueIdentifier>
     </Filter>
@@ -976,6 +991,9 @@
     <Filter Include="src\films\files\reel">
       <UniqueIdentifier>{05F733F9-D1BB-A31C-5A4C-DD33C7089686}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\films\files\voicing">
+      <UniqueIdentifier>{97733F2C-891F-4071-912A-105DF5CEA15F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\films\frame">
       <UniqueIdentifier>{56416967-16B4-B5BA-D9A0-4661DF62CEA9}</UniqueIdentifier>
     </Filter>
@@ -984,6 +1002,48 @@
     </Filter>
     <Filter Include="src\films\rolling">
       <UniqueIdentifier>{85902B54-3640-206A-6CCC-91FD4AE9C277}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9">
+      <UniqueIdentifier>{D0D3F2E3-A50B-8B12-E83C-EB1960F69127}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\bits">
+      <UniqueIdentifier>{1BBACC55-D4CE-C0EA-F979-2BDD242D7E55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\blocks">
+      <UniqueIdentifier>{4EB315ED-699A-EEB3-A83F-7FEBF657B1ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\chances">
+      <UniqueIdentifier>{13EC7FCF-8A0D-4EEA-9521-E4EE756171AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\decoding">
+      <UniqueIdentifier>{20F858E2-EB29-AD92-1810-70C094598F53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\edges">
+      <UniqueIdentifier>{38204617-A5CB-CBA3-61FC-C66507D69714}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\heading">
+      <UniqueIdentifier>{D0006062-5879-80D4-0D36-5040A3D0A4AA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\levels">
+      <UniqueIdentifier>{94F51BBB-343D-6BCE-3D83-88DA5DACA44F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\moving">
+      <UniqueIdentifier>{35002F57-11D1-26DF-6616-3500452B98EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\shifting">
+      <UniqueIdentifier>{3C5929D2-454D-B675-F363-31E21DB36B95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\smoothing">
+      <UniqueIdentifier>{0859A2D4-961F-000A-3190-A439EAD3B3E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\state">
+      <UniqueIdentifier>{C1BEB62C-B54F-A305-A864-2E431EB4E087}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\tables">
+      <UniqueIdentifier>{3CEE36A8-F271-8CC6-B67E-9E227F2F9D83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\turning">
+      <UniqueIdentifier>{BEBFAE4D-91E0-984A-2ADE-089E561D0C67}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts">
       <UniqueIdentifier>{A589902F-281E-E445-9BA6-4F7960CF26D7}</UniqueIdentifier>
@@ -4645,6 +4705,9 @@
     <Filter Include="src\tests\pacing_tests">
       <UniqueIdentifier>{E8B79739-940E-F995-94F2-8B8045B6B365}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\packed_films_tests">
+      <UniqueIdentifier>{2232C8F9-FAED-FE13-A899-9B7662FAA56A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\packs_tests">
       <UniqueIdentifier>{689126A9-F1A5-B80C-626F-86EB3556F96C}</UniqueIdentifier>
     </Filter>
@@ -6984,6 +7047,21 @@
     <ClCompile Include="src\films\coding\waves\waves.cpp">
       <Filter>src\films\coding\waves</Filter>
     </ClCompile>
+    <ClCompile Include="src\films\files\boxes\boxes.cpp">
+      <Filter>src\films\files\boxes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\coded\coded.cpp">
+      <Filter>src\films\files\coded</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\ivf\ivf.cpp">
+      <Filter>src\films\files\ivf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\matroska\matroska.cpp">
+      <Filter>src\films\files\matroska</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\packets\packets.cpp">
+      <Filter>src\films\files\packets</Filter>
+    </ClCompile>
     <ClCompile Include="src\films\files\plain\plain.cpp">
       <Filter>src\films\files\plain</Filter>
     </ClCompile>
@@ -6993,6 +7071,9 @@
     <ClCompile Include="src\films\files\reel\reel.cpp">
       <Filter>src\films\files\reel</Filter>
     </ClCompile>
+    <ClCompile Include="src\films\files\voicing\voicing.cpp">
+      <Filter>src\films\files\voicing</Filter>
+    </ClCompile>
     <ClCompile Include="src\films\frame\frame.cpp">
       <Filter>src\films\frame</Filter>
     </ClCompile>
@@ -7001,6 +7082,42 @@
     </ClCompile>
     <ClCompile Include="src\films\rolling\rolling.cpp">
       <Filter>src\films\rolling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\bits\bits.cpp">
+      <Filter>src\films\vp9\bits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\blocks\blocks.cpp">
+      <Filter>src\films\vp9\blocks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\chances\chances.cpp">
+      <Filter>src\films\vp9\chances</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\decoding\decoding.cpp">
+      <Filter>src\films\vp9\decoding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\edges\edges.cpp">
+      <Filter>src\films\vp9\edges</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\heading\heading.cpp">
+      <Filter>src\films\vp9\heading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\levels\levels.cpp">
+      <Filter>src\films\vp9\levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\moving\moving.cpp">
+      <Filter>src\films\vp9\moving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\shifting\shifting.cpp">
+      <Filter>src\films\vp9\shifting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\smoothing\smoothing.cpp">
+      <Filter>src\films\vp9\smoothing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\tables\tables.cpp">
+      <Filter>src\films\vp9\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\turning\turning.cpp">
+      <Filter>src\films\vp9\turning</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp">
       <Filter>src\fonts\builtin\icons</Filter>
@@ -10188,6 +10305,9 @@
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp">
       <Filter>src\tests\pacing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\packed_films_tests\packed_films_tests.cpp">
+      <Filter>src\tests\packed_films_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\packs_tests\packs_tests.cpp">
       <Filter>src\tests\packs_tests</Filter>
     </ClCompile>
@@ -12455,6 +12575,21 @@
     <ClInclude Include="src\films\coding\waves\waves.h">
       <Filter>src\films\coding\waves</Filter>
     </ClInclude>
+    <ClInclude Include="src\films\files\boxes\boxes.h">
+      <Filter>src\films\files\boxes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\coded\coded.h">
+      <Filter>src\films\files\coded</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\ivf\ivf.h">
+      <Filter>src\films\files\ivf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\matroska\matroska.h">
+      <Filter>src\films\files\matroska</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\packets\packets.h">
+      <Filter>src\films\files\packets</Filter>
+    </ClInclude>
     <ClInclude Include="src\films\files\plain\plain.h">
       <Filter>src\films\files\plain</Filter>
     </ClInclude>
@@ -12464,6 +12599,9 @@
     <ClInclude Include="src\films\files\reel\reel.h">
       <Filter>src\films\files\reel</Filter>
     </ClInclude>
+    <ClInclude Include="src\films\files\voicing\voicing.h">
+      <Filter>src\films\files\voicing</Filter>
+    </ClInclude>
     <ClInclude Include="src\films\frame\frame.h">
       <Filter>src\films\frame</Filter>
     </ClInclude>
@@ -12472,6 +12610,45 @@
     </ClInclude>
     <ClInclude Include="src\films\rolling\rolling.h">
       <Filter>src\films\rolling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\bits\bits.h">
+      <Filter>src\films\vp9\bits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\blocks\blocks.h">
+      <Filter>src\films\vp9\blocks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\chances\chances.h">
+      <Filter>src\films\vp9\chances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\decoding\decoding.h">
+      <Filter>src\films\vp9\decoding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\edges\edges.h">
+      <Filter>src\films\vp9\edges</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\heading\heading.h">
+      <Filter>src\films\vp9\heading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\levels\levels.h">
+      <Filter>src\films\vp9\levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\moving\moving.h">
+      <Filter>src\films\vp9\moving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\shifting\shifting.h">
+      <Filter>src\films\vp9\shifting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\smoothing\smoothing.h">
+      <Filter>src\films\vp9\smoothing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\state\state.h">
+      <Filter>src\films\vp9\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\tables\tables.h">
+      <Filter>src\films\vp9\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\turning\turning.h">
+      <Filter>src\films\vp9\turning</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\builtin\icons\icons.h">
       <Filter>src\fonts\builtin\icons</Filter>
@@ -15784,6 +15961,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h">
       <Filter>src\tests\pacing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\packed_films_tests\packed_films_tests.h">
+      <Filter>src\tests\packed_films_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\packs_tests\packs_tests.h">
       <Filter>src\tests\packs_tests</Filter>

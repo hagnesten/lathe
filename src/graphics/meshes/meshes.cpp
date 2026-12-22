@@ -1970,6 +1970,10 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	stock::list < mesh_picture_slot > waiting = stock::move ( drawer.picture_files );
 
+	for ( int32_t i = waiting.count ( ) - 1; i >= 0; i-- )
+		if ( waiting [ i ].texture.value )
+			waiting.remove ( i );
+
 	drawer = mesh_drawer ( );
 	drawer.picture_files = stock::move ( waiting );
 	drawer.on = on;

@@ -7,7 +7,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::film > [ ] = {
 
-		ROWS_FIELD ( lathe::film, file, .asset = TYPES_ASSET_FILM, .tip = "A .film or .y4m file, a GIF, or the first of a numbered row of pictures such as shot_0001.png" ),
+		ROWS_FIELD ( lathe::film, file, .asset = TYPES_ASSET_FILM, .tip = "A film, a GIF, or the first of a numbered row of pictures such as shot_0001.png" ),
 		ROWS_FIELD ( lathe::film, screen, .tip = "The picture name that shows it; empty is the name of the file" ),
 		ROWS_FIELD ( lathe::film, bus, .tip = "The mixer bus its sound plays through; empty is the master" ),
 		ROWS_FIELD ( lathe::film, time, .step = 0.1f, .least = 0.0, .most = 360000.0, .tip = "Seconds from its start" ),

@@ -39,6 +39,9 @@ void films::reader_close ( reader& of ) {
 	of.file.close ( );
 	of.heard.close ( );
 	of.moving = image::aseprite_file ( );
+	coded_close ( of.coded );
+	of.voice = voicing ( );
+	of.unheard = stock::text ( );
 	of.starts.clear ( );
 	of.frames = 0;
 	of.length = 0.0;
@@ -100,9 +103,48 @@ bool films::reader_open_file ( reader& to, stock::text& why ) {
 
 	}
 
+	if ( coded_is ( mark, got ) )
+		return reader_open_coded ( to, why );
+
 	why = stock::text ( "it is no film Lathe reads" );
 
 	return false;
+
+}
+
+bool films::reader_open_coded ( reader& to, stock::text& why ) {
+
+	jobs::pool on;
+	stock::text quiet;
+
+	bool fine = on.start ( 1 ) && coded_open ( to.coded, to.file, on, to.shape, to.starts, to.length, why );
+
+	on.stop ( );
+
+	if ( !fine )
+		return false;
+
+	to.kind = reader_kind::CODED;
+	to.frames = to.starts.count ( );
+	to.rate = to.frames / to.length;
+
+	if ( !to.coded.heard )
+		return true;
+
+	if ( voicing_open ( to.voice, to.file, *to.coded.heard, to.length, quiet ) ) {
+
+		to.heard.owner = &to.voice;
+		to.heard.reads = voicing_read;
+		to.heard.length = VOICING_HEAD + to.voice.frames * to.voice.channels * 4;
+
+		if ( reader_open_wave ( to, quiet ) )
+			return true;
+
+	}
+
+	to.unheard = stock::writer ( ).add ( "its sound (" ).add ( packets_known ( to.coded.heard->name.get ( ) ) ).add ( ") is left out: " ).add ( quiet ).take ( );
+
+	return true;
 
 }
 
@@ -237,6 +279,12 @@ bool films::reader_open_sound ( reader& to, int64_t at, int64_t size, stock::tex
 	to.heard.reads = reader_window_read;
 	to.heard.length = size;
 
+	return reader_open_wave ( to, why );
+
+}
+
+bool films::reader_open_wave ( reader& to, stock::text& why ) {
+
 	if ( !sound::wav_feed_open ( to.wave, to.heard, why ) )
 		return false;
 
@@ -267,6 +315,9 @@ bool films::reader_read ( reader& of, int32_t which, jobs::pool& on, frame& out,
 
 	if ( of.kind == reader_kind::REEL )
 		return reel_read ( of.reel, of.file, which, on, out, why );
+
+	if ( of.kind == reader_kind::CODED )
+		return coded_read ( of.coded, of.file, which, on, out, why );
 
 	if ( of.kind == reader_kind::PLAIN )
 		return plain_read ( of.plain, of.file, which, out, why );
@@ -312,7 +363,7 @@ bool films::reader_paint ( reader& of, const uint8_t* rgba, int32_t width, int32
 
 int32_t films::reader_at ( const reader& of, double time ) {
 
-	if ( of.kind != reader_kind::MOVING ) {
+	if ( of.starts.empty ( ) ) {
 
 		double at = stock::floor ( time * of.rate + 0.0001 );
 
@@ -340,7 +391,7 @@ int32_t films::reader_at ( const reader& of, double time ) {
 
 double films::reader_time ( const reader& of, int32_t which ) {
 
-	return of.kind == reader_kind::MOVING ? of.starts [ stock::clamp ( which, 0, of.frames - 1 ) ] : which / of.rate;
+	return !of.starts.empty ( ) ? of.starts [ stock::clamp ( which, 0, of.frames - 1 ) ] : which / of.rate;
 
 }
 
@@ -385,7 +436,7 @@ bool films::reader_supply ( const stock::text& path, sound::supply& out, stock::
 	out.owner = made;
 	out.reads = reader_supply_read;
 	out.drops = reader_supply_drop;
-	out.length = made->window.size;
+	out.length = made->heard.length;
 
 	return true;
 
@@ -399,7 +450,7 @@ void films::reader_supply_drop ( void* given ) {
 
 os::file_error films::reader_supply_read ( void* given, int64_t offset, void* into, int64_t size, int64_t& got ) {
 
-	return reader_window_read ( &static_cast < reader* > ( given )->window, offset, into, size, got );
+	return static_cast < reader* > ( given )->heard.read_at ( offset, into, size, got );
 
 }
 

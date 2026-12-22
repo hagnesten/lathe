@@ -7,6 +7,8 @@ static_assert ( TYPES_ASSET_GRADE == static_cast < int32_t > ( content::asset_ki
 
 static_assert ( TYPES_ASSET_FILM == static_cast < int32_t > ( content::asset_kind::FILM ), "the kinds a field picks from keep the numbers of the files' kinds" );
 
+static_assert ( TYPES_ASSET_FILM == static_cast < int32_t > ( content::asset_kind::FILM ), "a field's film is a film" );
+
 const char* workshop::targeting_asset_name ( int32_t asset ) {
 
 	const char* names [ TYPES_ASSET_SHADE + 1 ] = { "file", "picture", "model", "sound", "font", "map", "color table", "machine", "ragdoll", "rig", "rove", "stances", "material", "light profile", "take", "data table", "data", "file", "file", "file", "film", "picture or light profile" };
