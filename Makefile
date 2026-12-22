@@ -547,6 +547,7 @@ SOURCES = \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
 	src/play/conductor/conductor.cpp \
+	src/play/control/control.cpp \
 	src/play/delays/delays.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/driving/driving.cpp \
@@ -635,6 +636,7 @@ SOURCES = \
 	src/sound/analysis/onsets/onsets.cpp \
 	src/sound/analysis/tap/tap.cpp \
 	src/sound/blocks/block/block.cpp \
+	src/sound/control/osc/osc.cpp \
 	src/sound/effects/bands/bands.cpp \
 	src/sound/effects/biquad/biquad.cpp \
 	src/sound/effects/catalog/catalog.cpp \
@@ -922,6 +924,7 @@ SOURCES = \
 	src/tests/obj_tests/obj_tests.cpp \
 	src/tests/online_tests/online_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
+	src/tests/osc_tests/osc_tests.cpp \
 	src/tests/outputs_tests/outputs_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
@@ -1752,6 +1755,7 @@ HEADERS = \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
 	src/play/conductor/conductor.h \
+	src/play/control/control.h \
 	src/play/delays/delays.h \
 	src/play/drawing/drawing.h \
 	src/play/driving/driving.h \
@@ -1842,6 +1846,7 @@ HEADERS = \
 	src/sound/analysis/onsets/onsets.h \
 	src/sound/analysis/tap/tap.h \
 	src/sound/blocks/block/block.h \
+	src/sound/control/osc/osc.h \
 	src/sound/effects/bands/bands.h \
 	src/sound/effects/biquad/biquad.h \
 	src/sound/effects/catalog/catalog.h \
@@ -2142,6 +2147,7 @@ HEADERS = \
 	src/tests/obj_tests/obj_tests.h \
 	src/tests/online_tests/online_tests.h \
 	src/tests/os_tests/os_tests.h \
+	src/tests/osc_tests/osc_tests.h \
 	src/tests/outputs_tests/outputs_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \

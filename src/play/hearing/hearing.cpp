@@ -237,6 +237,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	overhearing_stop ( state.ears );
 	ambience_stop ( state.places );
 	microphone_forget ( state.input );
+	control_close ( state.control );
 	state.shelf = sound_shelf ( );
 	state.loose.clear ( );
 	state.aloud = false;

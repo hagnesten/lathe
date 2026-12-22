@@ -515,6 +515,7 @@
     <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\characters\characters.cpp" />
     <ClCompile Include="src\play\conductor\conductor.cpp" />
+    <ClCompile Include="src\play\control\control.cpp" />
     <ClCompile Include="src\play\delays\delays.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\driving\driving.cpp" />
@@ -603,6 +604,7 @@
     <ClCompile Include="src\sound\analysis\onsets\onsets.cpp" />
     <ClCompile Include="src\sound\analysis\tap\tap.cpp" />
     <ClCompile Include="src\sound\blocks\block\block.cpp" />
+    <ClCompile Include="src\sound\control\osc\osc.cpp" />
     <ClCompile Include="src\sound\effects\bands\bands.cpp" />
     <ClCompile Include="src\sound\effects\biquad\biquad.cpp" />
     <ClCompile Include="src\sound\effects\catalog\catalog.cpp" />
@@ -890,6 +892,7 @@
     <ClCompile Include="src\tests\obj_tests\obj_tests.cpp" />
     <ClCompile Include="src\tests\online_tests\online_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
+    <ClCompile Include="src\tests\osc_tests\osc_tests.cpp" />
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp" />
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
@@ -1706,6 +1709,7 @@
     <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\characters\characters.h" />
     <ClInclude Include="src\play\conductor\conductor.h" />
+    <ClInclude Include="src\play\control\control.h" />
     <ClInclude Include="src\play\delays\delays.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\driving\driving.h" />
@@ -1796,6 +1800,7 @@
     <ClInclude Include="src\sound\analysis\onsets\onsets.h" />
     <ClInclude Include="src\sound\analysis\tap\tap.h" />
     <ClInclude Include="src\sound\blocks\block\block.h" />
+    <ClInclude Include="src\sound\control\osc\osc.h" />
     <ClInclude Include="src\sound\effects\bands\bands.h" />
     <ClInclude Include="src\sound\effects\biquad\biquad.h" />
     <ClInclude Include="src\sound\effects\catalog\catalog.h" />
@@ -2096,6 +2101,7 @@
     <ClInclude Include="src\tests\obj_tests\obj_tests.h" />
     <ClInclude Include="src\tests\online_tests\online_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
+    <ClInclude Include="src\tests\osc_tests\osc_tests.h" />
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h" />
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />

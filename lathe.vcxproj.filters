@@ -1789,6 +1789,9 @@
     <Filter Include="src\play\conductor">
       <UniqueIdentifier>{58866A93-84BD-1DB0-BAB9-82B2B55F9C04}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\control">
+      <UniqueIdentifier>{021A022B-889D-1317-E49D-27A45CDBBFDA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
     </Filter>
@@ -2088,6 +2091,12 @@
     </Filter>
     <Filter Include="src\sound\blocks\block">
       <UniqueIdentifier>{810534C8-4B93-43D9-3EAE-A9F5ABF0CF28}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\control">
+      <UniqueIdentifier>{6CCB4D79-747D-6619-9C6F-13B11529BC4C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\control\osc">
+      <UniqueIdentifier>{DE31397A-EC23-8C7F-FF68-350F7E1A6EF0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\effects">
       <UniqueIdentifier>{E2036E38-0DFE-47C6-A730-7FD06252D5FD}</UniqueIdentifier>
@@ -3066,6 +3075,9 @@
     </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\osc_tests">
+      <UniqueIdentifier>{9E8DA2BC-FE52-4596-573D-5D43F4091F19}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\outputs_tests">
       <UniqueIdentifier>{58B5F740-78E5-8200-8C1A-6A3524070686}</UniqueIdentifier>
@@ -5499,6 +5511,9 @@
     <ClCompile Include="src\play\conductor\conductor.cpp">
       <Filter>src\play\conductor</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\control\control.cpp">
+      <Filter>src\play\control</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
     </ClCompile>
@@ -5762,6 +5777,9 @@
     </ClCompile>
     <ClCompile Include="src\sound\blocks\block\block.cpp">
       <Filter>src\sound\blocks\block</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\control\osc\osc.cpp">
+      <Filter>src\sound\control\osc</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\effects\bands\bands.cpp">
       <Filter>src\sound\effects\bands</Filter>
@@ -6623,6 +6641,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\osc_tests\osc_tests.cpp">
+      <Filter>src\tests\osc_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp">
       <Filter>src\tests\outputs_tests</Filter>
@@ -9068,6 +9089,9 @@
     <ClInclude Include="src\play\conductor\conductor.h">
       <Filter>src\play\conductor</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\control\control.h">
+      <Filter>src\play\control</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
     </ClInclude>
@@ -9337,6 +9361,9 @@
     </ClInclude>
     <ClInclude Include="src\sound\blocks\block\block.h">
       <Filter>src\sound\blocks\block</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\control\osc\osc.h">
+      <Filter>src\sound\control\osc</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\effects\bands\bands.h">
       <Filter>src\sound\effects\bands</Filter>
@@ -10237,6 +10264,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\osc_tests\osc_tests.h">
+      <Filter>src\tests\osc_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h">
       <Filter>src\tests\outputs_tests</Filter>

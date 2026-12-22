@@ -1,6 +1,7 @@
 #include "play/session/session.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/control/control.h"
 #include "play/hitting/hitting.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -73,6 +74,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.sound = hearing_output_play;
 	state.host.output.sound_ask = hearing_output_ask;
 	state.host.output.microphone_ask = hearing_output_microphone;
+	state.host.output.osc_ask = control_ask;
 	state.host.output.sound_look = hearing_output_look;
 	state.host.output.bus_look = hearing_output_listen;
 	state.hearing.coded = &state.host.blocks;

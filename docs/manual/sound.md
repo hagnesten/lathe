@@ -456,6 +456,33 @@ A microphone and a loudspeaker run on clocks of their own that are never quite a
 
 A run without sound (`--frames`, tests) never opens a microphone. Like all sound, the microphone is not part of tick state: a replay does not hear it again, so let it drive what is seen, or turn it into an input action.
 
+## Control messages
+
+Faders, light desks, music programs and phones speak Open Sound Control, short messages over the network with an address such as `/mixer/3/fader` and a few values. A game listens on a port, reads what came in and sends its own:
+
+```
+void game::follow_the_desk ( lathe::sounds out ) {
+
+	lathe::osc_message got;
+
+	while ( out.osc_read ( got ) )
+		if ( got.is ( "/music/level" ) )
+			out.bus_gain ( "music", got.number ( 0 ) * 60.0f - 60.0f, 0.05f );
+
+	out.osc_send ( "127.0.0.1:9000", lathe::osc_message ( "/stage/beat" ).add ( static_cast < float > ( out.look ( ).beat ) ) );
+
+}
+```
+
+| Call | Does |
+| --- | --- |
+| `osc_listen ( port, network )` | Starts listening. With `network` left out or false, only programs on this computer are heard; with true, any on the network, for which the system may ask permission. A run without sound never listens to the network |
+| `osc_read ( into )` | Takes the oldest message that has come in, and returns false when there is none. Up to 1024 are kept |
+| `osc_send ( to, message )` | Sends a message to an address and port, numbers only: `192.168.1.20:8000` or `[::1]:8000` |
+| `osc_close ( )` | Stops listening and sending |
+
+A message has up to 16 values. `number ( i )` is a value as a number, whatever kind it came as, `text ( i )` its words, and `values [ i ]` has its kind. `add` and `add_whole` add values to one to send. Messages in a bundle are read in their order as soon as they arrive; the time a bundle names is not waited for. A packet that is damaged is dropped whole. What comes in this way is not part of a recorded run.
+
 ## Game code
 
 The `sounds` parameter of a frame system plays sounds and sets buses:

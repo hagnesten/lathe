@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "play/conductor/conductor.h"
+#include "play/control/control.h"
 #include "play/microphone/microphone.h"
 #include "play/music/music.h"
 #include "play/overhearing/overhearing.h"
@@ -157,6 +158,7 @@ namespace play {
 		driving_state drives;
 		const stock::list < code::module_block >* coded = nullptr;
 		microphone input;
+		control_desk control;
 		sound_shelf shelf;
 		stock::list < hearing_loose > loose;
 		uint64_t loose_made = 0;

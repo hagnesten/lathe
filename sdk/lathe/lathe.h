@@ -17,6 +17,9 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_ONLINE_PORT 27015
 #define LATHE_STRETCH_TURNING 0.004
 #define LATHE_PI 3.14159265f
+#define LATHE_OSC_ADDRESS_MOST 128
+#define LATHE_OSC_VALUES_MOST 16
+#define LATHE_OSC_WORDS_MOST 256
 
 namespace lathe {
 
@@ -1924,6 +1927,104 @@ namespace lathe {
 
 	};
 
+	enum class osc_kind : int32_t {
+
+		NOTHING,
+		NUMBER,
+		WHOLE,
+		WORDS,
+		SWITCH
+
+	};
+
+	struct osc_value {
+
+		osc_kind kind = osc_kind::NOTHING;
+		float number = 0.0f;
+		int32_t whole = 0;
+		int32_t words = 0;
+
+	};
+
+	struct osc_message {
+
+		char address [ LATHE_OSC_ADDRESS_MOST ] = { };
+		osc_value values [ LATHE_OSC_VALUES_MOST ];
+		int32_t count = 0;
+		char words [ LATHE_OSC_WORDS_MOST ] = { };
+
+		osc_message ( ) = default;
+
+		explicit osc_message ( const char* where ) {
+
+			for ( int32_t i = 0; i + 1 < LATHE_OSC_ADDRESS_MOST && where [ i ]; i++ )
+				address [ i ] = where [ i ];
+
+		}
+
+		bool is ( const char* where ) const {
+
+			int32_t i = 0;
+
+			while ( address [ i ] && address [ i ] == where [ i ] )
+				i++;
+
+			return address [ i ] == where [ i ];
+
+		}
+
+		osc_message& add ( float number ) {
+
+			if ( count < LATHE_OSC_VALUES_MOST )
+				values [ count++ ] = { osc_kind::NUMBER, number, static_cast < int32_t > ( number ), 0 };
+
+			return *this;
+
+		}
+
+		osc_message& add_whole ( int32_t whole ) {
+
+			if ( count < LATHE_OSC_VALUES_MOST )
+				values [ count++ ] = { osc_kind::WHOLE, static_cast < float > ( whole ), whole, 0 };
+
+			return *this;
+
+		}
+
+		float number ( int32_t index ) const {
+
+			return index >= 0 && index < count ? values [ index ].number : 0.0f;
+
+		}
+
+		const char* text ( int32_t index ) const {
+
+			return index >= 0 && index < count && values [ index ].kind == osc_kind::WORDS ? words + values [ index ].words : "";
+
+		}
+
+	};
+
+	enum class osc_act : int32_t {
+
+		LISTEN,
+		READ,
+		SEND,
+		CLOSE
+
+	};
+
+	struct osc_request {
+
+		osc_act act = osc_act::LISTEN;
+		int32_t port = 0;
+		bool network = false;
+		const char* to = nullptr;
+		const osc_message* from = nullptr;
+		osc_message* into = nullptr;
+
+	};
+
 	enum class ui_kind : int32_t {
 
 		END,
@@ -2212,6 +2313,7 @@ namespace lathe {
 		void ( *sound_look ) ( context* at, sound_facts* facts ) = nullptr;
 		void ( *bus_look ) ( context* at, const char* bus, bus_facts* facts ) = nullptr;
 		int32_t ( *block_add ) ( registry* into, const block_info* info ) = nullptr;
+		int32_t ( *osc_ask ) ( context* at, const osc_request* request ) = nullptr;
 
 	};
 
@@ -3172,6 +3274,55 @@ namespace lathe {
 			made.room = room;
 
 			return ask_microphone ( made );
+
+		}
+
+		bool ask_osc ( const osc_request& request ) const {
+
+			return at->calls->osc_ask && at->calls->osc_ask ( at, &request ) != 0;
+
+		}
+
+		bool osc_listen ( int32_t port, bool network = false ) const {
+
+			osc_request made;
+
+			made.port = port;
+			made.network = network;
+
+			return ask_osc ( made );
+
+		}
+
+		bool osc_read ( osc_message& into ) const {
+
+			osc_request made;
+
+			made.act = osc_act::READ;
+			made.into = &into;
+
+			return ask_osc ( made );
+
+		}
+
+		bool osc_send ( const char* to, const osc_message& one ) const {
+
+			osc_request made;
+
+			made.act = osc_act::SEND;
+			made.to = to;
+			made.from = &one;
+
+			return ask_osc ( made );
+
+		}
+
+		void osc_close ( ) const {
+
+			osc_request made;
+
+			made.act = osc_act::CLOSE;
+			ask_osc ( made );
 
 		}
 

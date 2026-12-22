@@ -69,6 +69,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.sound_look = module_sound_look;
 	host.calls.bus_look = module_bus_look;
 	host.calls.block_add = module_block_add;
+	host.calls.osc_ask = module_osc_ask;
 
 }
 
@@ -620,6 +621,14 @@ int32_t code::module_microphone_ask ( lathe::context* at, const lathe::microphon
 	module_output* out = module_output_of ( at );
 
 	return out && out->microphone_ask && out->listener && request ? out->microphone_ask ( out->listener, *request, facts ) : 0;
+
+}
+
+int32_t code::module_osc_ask ( lathe::context* at, const lathe::osc_request* request ) {
+
+	module_output* out = module_output_of ( at );
+
+	return out && out->osc_ask && out->listener && request ? out->osc_ask ( out->listener, *request ) : 0;
 
 }
 
