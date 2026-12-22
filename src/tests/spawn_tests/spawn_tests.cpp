@@ -7,6 +7,7 @@
 #include "os/time/clock/clock.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 int64_t tests::spawn_number ( const stock::text& from ) {
@@ -212,6 +213,37 @@ void tests::spawn_captures_a_megabyte_on_both_streams ( check& report ) {
 
 }
 
+void tests::spawn_finds_programs_by_name ( check& report ) {
+
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
+	const char* script = "@echo %~1 and %~2\r\n";
+	stock::text found;
+	stock::text before;
+	stock::text root;
+	os::process run;
+	os::spawn_settings settings;
+
+	report.expect ( os::spawn_find_program ( stock::text ( windows ? "cmd" : "sh" ), found ) && found.ends ( windows ? "/cmd.exe" : "/sh" ), "a bare name is looked up on the path" );
+	report.expect ( !os::spawn_find_program ( stock::text ( "lathe-no-such-program" ), found ), "a name no folder of the path has is not found" );
+
+	if ( !windows )
+		return;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe spawn", root ) == os::file_error::NONE && os::file_replace ( stock::path_join ( root, "lathe-helper.cmd" ), script, stock::length ( script ) ) == os::file_error::NONE && os::environment_get ( "PATH", before ), "a script is put in a folder" ) )
+		return;
+
+	os::environment_set ( "PATH", stock::writer ( ).add ( root ).letter ( ';' ).add ( before ).take ( ).get ( ) );
+	settings.program = stock::text ( "lathe-helper" );
+	settings.arguments.push ( stock::text ( "C:/a folder/one" ) );
+	settings.arguments.push ( stock::text ( "two" ) );
+	report.expect ( run.start ( settings ) && run.wait ( ) && run.output_text ( ) == "C:/a folder/one and two\r\n", "a script on the path runs with its arguments whole" );
+	settings.arguments [ 1 ] = stock::text ( "two&echo three" );
+	report.expect ( !run.start ( settings ), "an argument the script's shell would run is refused" );
+	os::environment_set ( "PATH", before.get ( ) );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::spawn_feeds_input_larger_than_the_pipe ( check& report ) {
 
 	os::spawn_settings settings = spawn_self ( "input" );
@@ -414,6 +446,7 @@ void tests::spawn_tests ( suite& into ) {
 
 	into.add ( "spawn_quotes_hostile_arguments_back_exactly", spawn_quotes_hostile_arguments_back_exactly );
 	into.add ( "spawn_captures_a_megabyte_on_both_streams", spawn_captures_a_megabyte_on_both_streams );
+	into.add ( "spawn_finds_programs_by_name", spawn_finds_programs_by_name );
 	into.add ( "spawn_feeds_input_larger_than_the_pipe", spawn_feeds_input_larger_than_the_pipe );
 	into.add ( "spawn_reports_the_exit_code", spawn_reports_the_exit_code );
 	into.add ( "spawn_waits_with_a_time_limit_and_kills", spawn_waits_with_a_time_limit_and_kills );

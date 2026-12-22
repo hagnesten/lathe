@@ -55,8 +55,6 @@ namespace os {
 
 	};
 
-	bool spawn_find_program ( const stock::text& program, stock::text& out );
-
 	void spawn_environment_list ( const spawn_settings& settings, stock::list < stock::text >& out );
 
 	bool spawn_name_matches ( const stock::text& entry, const stock::text& name );

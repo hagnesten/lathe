@@ -102,6 +102,12 @@ namespace os {
 
 	};
 
+	bool spawn_find_program ( const stock::text& program, stock::text& out );
+
+	bool spawn_is_batch ( const stock::text& program );
+	bool spawn_batch_fine ( const stock::list < stock::text >& arguments );
+	bool spawn_batch_line ( stock::text& program, stock::list < char >& line );
+
 	void spawn_quote ( const stock::text& argument, stock::list < char >& into );
 
 	bool spawn_command_line ( const stock::text& program, const stock::list < stock::text >& arguments, stock::list < char >& into );

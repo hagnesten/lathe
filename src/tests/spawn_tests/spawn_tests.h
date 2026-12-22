@@ -20,6 +20,8 @@ namespace tests {
 
 	void spawn_captures_a_megabyte_on_both_streams ( check& report );
 
+	void spawn_finds_programs_by_name ( check& report );
+
 	void spawn_feeds_input_larger_than_the_pipe ( check& report );
 
 	void spawn_reports_the_exit_code ( check& report );

@@ -431,9 +431,103 @@ bool os::spawn_hub::pump ( int64_t nanoseconds ) {
 
 }
 
+bool os::spawn_find_program ( const stock::text& program, stock::text& out ) {
+
+	const char* endings [ 5 ] = { "", ".exe", ".com", ".cmd", ".bat" };
+	stock::text name = stock::path_normalize ( program );
+	stock::text path;
+
+	out = program;
+
+	if ( name.find ( "/" ) >= 0 || name.find ( ":" ) >= 0 )
+		return true;
+
+	environment_get ( "PATH", path );
+
+	for ( int32_t from = 0; from < path.size ( ); ) {
+
+		int32_t end = path.find ( ";", from );
+
+		if ( end < 0 )
+			end = path.size ( );
+
+		stock::text folder = stock::path_normalize ( path.part ( from, end - from ) );
+
+		from = end + 1;
+
+		if ( folder.find ( ":/" ) != 1 && !folder.starts ( "//" ) )
+			continue;
+
+		for ( int32_t i = name.find ( "." ) > 0 ? 0 : 1; i < 5; i++ ) {
+
+			stock::text full = stock::path_join ( folder, stock::writer ( ).add ( name ).add ( endings [ i ] ).take ( ) );
+
+			if ( !file_exists ( full ) || file_is_folder ( full ) )
+				continue;
+
+			out = full;
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
+bool os::spawn_is_batch ( const stock::text& program ) {
+
+	stock::text ending = stock::path_extension ( program );
+
+	return stock::equal_folded ( ending.get ( ), "cmd" ) || stock::equal_folded ( ending.get ( ), "bat" );
+
+}
+
+bool os::spawn_batch_line ( stock::text& program, stock::list < char >& line ) {
+
+	stock::text shell;
+	stock::text whole = stock::writer ( ).add ( "cmd.exe /d /s /c \"" ).add ( line.data ( ), line.count ( ) ).letter ( '"' ).take ( );
+
+	if ( !environment_get ( "COMSPEC", shell ) )
+		return false;
+
+	program = shell;
+	line.clear ( );
+	line.add ( whole.get ( ), whole.size ( ) );
+
+	return true;
+
+}
+
+bool os::spawn_batch_fine ( const stock::list < stock::text >& arguments ) {
+
+	const char* meant = "\"%&|<>^!\r\n";
+
+	for ( const stock::text& one : arguments )
+		for ( int32_t i = 0; i < one.size ( ); i++ )
+			for ( const char* at = meant; *at; at++ )
+				if ( one [ i ] == *at )
+					return false;
+
+	return true;
+
+}
+
 bool os::process::start ( const spawn_settings& settings, spawn_hub* hub ) {
 
+	stock::text program;
+
 	close ( );
+
+	if ( settings.program.empty ( ) || !spawn_find_program ( settings.program, program ) )
+		return false;
+
+	bool batch = spawn_is_batch ( program );
+
+	if ( batch && !spawn_batch_fine ( settings.arguments ) )
+		return false;
 
 	run = stock::construct < spawn_run > ( stock::allocate ( sizeof ( spawn_run ), stock::memory_tag::CODE ) );
 
@@ -467,13 +561,13 @@ bool os::process::start ( const spawn_settings& settings, spawn_hub* hub ) {
 	stock::list < wchar_t > wide_desktop;
 	stock::list < wchar_t > block;
 
-	fine = fine && spawn_command_line ( settings.program, settings.arguments, line );
+	fine = fine && spawn_command_line ( program, settings.arguments, line ) && ( !batch || spawn_batch_line ( program, line ) );
 	fine = fine && spawn_environment_block ( settings, block );
 
 	if ( fine ) {
 
 		stock::widen ( line.data ( ), line.count ( ), wide_line );
-		stock::widen ( settings.program.get ( ), settings.program.size ( ), wide_program );
+		stock::widen ( program.get ( ), program.size ( ), wide_program );
 		stock::widen ( settings.folder.get ( ), settings.folder.size ( ), wide_folder );
 		stock::widen ( settings.desktop.get ( ), settings.desktop.size ( ), wide_desktop );
 		spawn_backslashes ( wide_program );
