@@ -8,6 +8,8 @@
 #include "physics/geometry/frames/frames.h"
 #include "physics/dynamics/bodies/bodies.h"
 
+#define JOINTS_PHASE_NOW 1.0e30f
+
 namespace physics {
 
 	enum class joint_kind : uint8_t {
@@ -17,18 +19,75 @@ namespace physics {
 		SLIDER,
 		BALL,
 		DISTANCE,
-		SPRING
+		SPRING,
+		CONE,
+		PULL,
+		GEAR,
+		WHEEL,
+		PER_AXIS
 
 	};
 
-	struct joint_definition {
+	enum class axis_hold : uint8_t {
+
+		LOOSE,
+		RANGED,
+		HELD
+
+	};
+
+	struct joint_spring {
+
+		bool on = false;
+		float hertz = 0.0f;
+		float damping = 1.0f;
+		float most = FRAMES_HUGE;
+		float target = 0.0f;
+
+	};
+
+	struct joint_axes {
+
+		axis_hold move [ 3 ] = { axis_hold::HELD, axis_hold::HELD, axis_hold::HELD };
+		axis_hold turn [ 3 ] = { axis_hold::LOOSE, axis_hold::LOOSE, axis_hold::LOOSE };
+		float move_low [ 3 ] = { };
+		float move_high [ 3 ] = { };
+		float swing [ 2 ] = { };
+		joint_spring move_spring [ 3 ];
+		bool pose = false;
+		float pose_hertz = 0.0f;
+		float pose_damping = 1.0f;
+		float pose_most = FRAMES_HUGE;
+		stock::quaternion pose_target;
+		stock::vector3 pose_spin;
+
+	};
+
+	struct joint_memory {
+
+		stock::vector3 linear_impulse;
+		stock::vector3 angular_impulse;
+		float side_impulse [ 2 ] = { };
+		float lower_impulse = 0.0f;
+		float upper_impulse = 0.0f;
+		float motor_impulse = 0.0f;
+		float axial_impulse = 0.0f;
+		float spring_impulse = 0.0f;
+		float move_low_impulse [ 3 ] = { };
+		float move_high_impulse [ 3 ] = { };
+		float move_spring_impulse [ 3 ] = { };
+		float move_lock_impulse [ 3 ] = { };
+		float swing_low_impulse [ 2 ] = { };
+		float swing_high_impulse [ 2 ] = { };
+		stock::vector3 pose_impulse;
+
+	};
+
+	struct joint_traits {
 
 		joint_kind kind = joint_kind::BALL;
 		int32_t a = -1;
 		int32_t b = -1;
-		stock::vector3 anchor;
-		stock::vector3 anchor_b;
-		stock::vector3 axis = { 0.0f, 1.0f, 0.0f };
 		bool limit = false;
 		float lower = 0.0f;
 		float upper = 0.0f;
@@ -40,38 +99,33 @@ namespace physics {
 		float damping = 0.0f;
 		bool collide = false;
 		uint64_t key = 0;
+		float strength = 0.0f;
+		float turn_strength = 0.0f;
+		joint_axes axes;
+		int32_t gears [ 2 ] = { -1, -1 };
+		float teeth [ 2 ] = { 1.0f, 1.0f };
+		float phase = JOINTS_PHASE_NOW;
 
 	};
 
-	struct joint {
+	struct joint_definition : joint_traits {
 
-		joint_kind kind = joint_kind::BALL;
+		stock::vector3 anchor;
+		stock::vector3 anchor_b;
+		stock::vector3 axis = { 0.0f, 1.0f, 0.0f };
+		stock::vector3 side;
+
+	};
+
+	struct joint : joint_traits, joint_memory {
+
 		bool alive = false;
-		uint64_t key = 0;
-		int32_t a = -1;
-		int32_t b = -1;
 		stock::vector3 local_anchor_a;
 		stock::vector3 local_anchor_b;
 		stock::quaternion frame_a;
 		stock::quaternion frame_b;
-		bool limit = false;
-		float lower = 0.0f;
-		float upper = 0.0f;
-		bool motor = false;
-		float motor_speed = 0.0f;
-		float motor_most = 0.0f;
-		float length = 0.0f;
-		float hertz = 0.0f;
-		float damping = 0.0f;
-		bool collide = false;
-		stock::vector3 linear_impulse;
-		stock::vector3 angular_impulse;
-		float side_impulse [ 2 ] = { };
-		float lower_impulse = 0.0f;
-		float upper_impulse = 0.0f;
-		float motor_impulse = 0.0f;
-		float axial_impulse = 0.0f;
-		float spring_impulse = 0.0f;
+		float force = 0.0f;
+		float torque = 0.0f;
 		int32_t motion_a = BODIES_FIXED;
 		int32_t motion_b = BODIES_FIXED;
 		stock::vector3 anchor_a;
@@ -81,6 +135,8 @@ namespace physics {
 		stock::quaternion rotation_b;
 		softness soft;
 		softness spring_soft;
+		softness move_soft [ 3 ];
+		softness pose_soft;
 
 	};
 
@@ -95,6 +151,27 @@ namespace physics {
 		stock::vector3 side [ 2 ];
 
 	};
+
+	struct joint_push {
+
+		stock::vector3 offset_a;
+		stock::vector3 offset_b;
+		stock::vector3 linear;
+		stock::vector3 angular;
+
+	};
+
+	stock::quaternion joints_facing ( stock::vector3 axis, stock::vector3 side );
+
+	void joints_set_axes ( joint_traits& one );
+
+	joint_push joints_push ( const joint& one, const joint_frame& now );
+
+	void joints_measure ( joint& one, const stock::list < motion >& motions, float inverse_step );
+
+	void joints_align ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias );
+
+	void joints_turn ( motion& a, motion& b, stock::vector3 impulse );
 
 	void joints_prepare ( joint& one, const body& a, const body& b, softness soft, float step );
 

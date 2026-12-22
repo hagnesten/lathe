@@ -336,6 +336,19 @@ void tests::list_sorts_stably ( check& report ) {
 	stock::sort_stable ( small, [ ] ( uint32_t a, uint32_t b ) { return a < b; } );
 	report.expect ( small [ 0 ] == 1 && small [ 1 ] == 3, "two items swap" );
 
+	const uint32_t values_in_order [ 4 ] = { 1, 1, 1, 3 };
+	const uint32_t limits [ 5 ] = { 0, 1, 2, 3, 4 };
+	const int32_t below [ 5 ] = { 0, 0, 3, 3, 4 };
+
+	small.clear ( );
+	report.same ( stock::count_below ( small, [ ] ( uint32_t ) { return true; } ), 0, "an empty list has nothing below any limit" );
+
+	for ( uint32_t value : values_in_order )
+		small.push ( value );
+
+	for ( int32_t i = 0; i < 5; i++ )
+		report.same ( stock::count_below ( small, [ & ] ( uint32_t value ) { return value < limits [ i ]; } ), below [ i ], "a sorted list counts what lies below a limit, repeats included" );
+
 	stock::list < uint64_t > keys;
 	stock::list < int32_t > values;
 

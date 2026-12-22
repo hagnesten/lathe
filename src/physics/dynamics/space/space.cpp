@@ -224,10 +224,22 @@ void physics::space_wake ( space& in, int32_t index ) {
 
 int32_t physics::space_add_joint ( space& into, const joint_definition& made ) {
 
-	const body* a = space_body ( into, made.a );
-	const body* b = space_body ( into, made.b );
+	int32_t bodies [ 2 ] = { made.a, made.b };
 
-	if ( !a || !b || made.a == made.b )
+	if ( made.kind == joint_kind::GEAR ) {
+
+		if ( !gears_fit ( into.joints, made ) )
+			return SPACE_NONE;
+
+		for ( int32_t g = 0; g < 2; g++ )
+			bodies [ g ] = into.joints [ made.gears [ g ] ].b;
+
+	}
+
+	const body* a = space_body ( into, bodies [ 0 ] );
+	const body* b = space_body ( into, bodies [ 1 ] );
+
+	if ( !a || !b || bodies [ 0 ] == bodies [ 1 ] )
 		return SPACE_NONE;
 
 	int32_t index = SPACE_NONE;
@@ -247,35 +259,22 @@ int32_t physics::space_add_joint ( space& into, const joint_definition& made ) {
 	joint& one = into.joints [ index ];
 	bool apart = made.kind == joint_kind::DISTANCE || made.kind == joint_kind::SPRING;
 	stock::vector3 anchor_b = apart ? made.anchor_b : made.anchor;
-	stock::vector3 axis = stock::normalize ( made.axis );
-
-	if ( stock::length_squared ( axis ) == 0.0f )
-		axis = { 0.0f, 1.0f, 0.0f };
-
-	stock::quaternion frame = stock::rotation_between ( { 0.0f, 0.0f, 1.0f }, axis );
+	stock::quaternion frame = joints_facing ( made.axis, made.side );
 
 	one = joint ( );
-	one.kind = made.kind;
+	static_cast < joint_traits& > ( one ) = made;
+	joints_set_axes ( one );
 	one.alive = true;
 	one.key = made.key != 0 ? made.key : into.next_key++;
-	one.a = made.a;
-	one.b = made.b;
+	one.a = bodies [ 0 ];
+	one.b = bodies [ 1 ];
 	one.local_anchor_a = pose_point_back ( a->place, made.anchor );
 	one.local_anchor_b = pose_point_back ( b->place, anchor_b );
 	one.frame_a = stock::normalize ( stock::conjugate ( a->place.rotation ) * frame );
 	one.frame_b = stock::normalize ( stock::conjugate ( b->place.rotation ) * frame );
-	one.limit = made.limit;
-	one.lower = made.lower;
-	one.upper = made.upper;
-	one.motor = made.motor;
-	one.motor_speed = made.motor_speed;
-	one.motor_most = made.motor_most;
 	one.length = made.length >= 0.0f ? made.length : stock::length ( anchor_b - made.anchor );
-	one.hertz = made.hertz;
-	one.damping = made.damping;
-	one.collide = made.collide;
-	space_wake ( into, made.a );
-	space_wake ( into, made.b );
+	space_wake ( into, bodies [ 0 ] );
+	space_wake ( into, bodies [ 1 ] );
 
 	return index;
 
@@ -290,6 +289,10 @@ bool physics::space_remove_joint ( space& from, int32_t index ) {
 	space_wake ( from, from.joints [ index ].b );
 	from.joints [ index ] = joint ( );
 	from.free_joints.push ( index );
+
+	for ( int32_t j = 0; j < from.joints.count ( ); j++ )
+		if ( from.joints [ j ].alive && from.joints [ j ].kind == joint_kind::GEAR && ( from.joints [ j ].gears [ 0 ] == index || from.joints [ j ].gears [ 1 ] == index ) )
+			space_remove_joint ( from, j );
 
 	return true;
 
@@ -355,11 +358,36 @@ bool physics::space_pair_allowed ( const space& in, int32_t a, int32_t b ) {
 	if ( ( ( in.settings.layers [ layer_a ] >> layer_b ) & 1u ) == 0 || ( ( in.settings.layers [ layer_b ] >> layer_a ) & 1u ) == 0 )
 		return false;
 
-	for ( const joint& link : in.joints )
-		if ( link.alive && !link.collide && ( ( link.a == a && link.b == b ) || ( link.a == b && link.b == a ) ) )
-			return false;
+	uint64_t wanted = space_pair_key ( a, b );
+	int32_t at = stock::count_below ( in.apart, [ & ] ( uint64_t key ) {
 
-	return true;
+		return key < wanted;
+
+	} );
+
+	return at == in.apart.count ( ) || in.apart [ at ] != wanted;
+
+}
+
+uint64_t physics::space_pair_key ( int32_t a, int32_t b ) {
+
+	return ( static_cast < uint64_t > ( static_cast < uint32_t > ( stock::min ( a, b ) ) ) << 32 ) | static_cast < uint64_t > ( static_cast < uint32_t > ( stock::max ( a, b ) ) );
+
+}
+
+void physics::space_find_apart ( space& in ) {
+
+	in.apart.clear ( );
+
+	for ( const joint& link : in.joints )
+		if ( link.alive && !link.collide )
+			in.apart.push ( space_pair_key ( link.a, link.b ) );
+
+	stock::sort_stable ( in.apart, [ ] ( uint64_t x, uint64_t y ) {
+
+		return x < y;
+
+	} );
 
 }
 
@@ -375,6 +403,7 @@ void physics::space_step ( space& in, float step ) {
 		return;
 
 	in.events.clear ( );
+	in.broken.clear ( );
 	space_find_pairs ( in );
 	space_collide ( in );
 	space_islands ( in );
@@ -387,6 +416,7 @@ void physics::space_step ( space& in, float step ) {
 void physics::space_find_pairs ( space& in ) {
 
 	in.pairs.clear ( );
+	space_find_apart ( in );
 
 	for ( int32_t i = 0; i < in.bodies.count ( ); i++ ) {
 
@@ -774,24 +804,41 @@ void physics::space_solve ( space& in, float step ) {
 	}
 
 	in.active_joints.clear ( );
+	in.active_gears.clear ( );
 
 	for ( int32_t j = 0; j < in.joints.count ( ); j++ ) {
 
 		const joint& link = in.joints [ j ];
 
 		if ( link.alive && ( active ( in.bodies [ link.a ] ) || active ( in.bodies [ link.b ] ) ) )
-			in.active_joints.push ( j );
+			( link.kind == joint_kind::GEAR ? in.active_gears : in.active_joints ).push ( j );
 
 	}
 
-	stock::sort_stable ( in.active_joints, [ & ] ( int32_t x, int32_t y ) {
+	auto by_key = [ & ] ( int32_t x, int32_t y ) {
 
 		return in.joints [ x ].key < in.joints [ y ].key || ( in.joints [ x ].key == in.joints [ y ].key && x < y );
 
-	} );
+	};
+
+	stock::sort_stable ( in.active_joints, by_key );
+	stock::sort_stable ( in.active_gears, by_key );
 
 	for ( int32_t j : in.active_joints )
 		joints_prepare ( in.joints [ j ], in.bodies [ in.joints [ j ].a ], in.bodies [ in.joints [ j ].b ], bound, small );
+
+	for ( int32_t j : in.active_gears )
+		gears_prepare ( in.joints [ j ], in.joints, in.bodies, in.motions, bound, small );
+
+	auto solve_joints = [ & ] ( bool use_bias ) {
+
+		for ( int32_t j : in.active_joints )
+			joints_solve ( in.joints [ j ], in.motions, small, inverse, use_bias );
+
+		for ( int32_t j : in.active_gears )
+			gears_solve ( in.joints [ j ], in.joints, in.motions, use_bias );
+
+	};
 
 	for ( int32_t round = 0; round < rounds; round++ ) {
 
@@ -800,11 +847,13 @@ void physics::space_solve ( space& in, float step ) {
 		for ( int32_t j : in.active_joints )
 			joints_warm ( in.joints [ j ], in.motions );
 
+		for ( int32_t j : in.active_gears )
+			gears_warm ( in.joints [ j ], in.joints, in.motions );
+
 		for ( contact_constraint& one : in.constraints )
 			contacts_warm ( one, in.motions );
 
-		for ( int32_t j : in.active_joints )
-			joints_solve ( in.joints [ j ], in.motions, small, inverse, true );
+		solve_joints ( true );
 
 		for ( contact_constraint& one : in.constraints )
 			contacts_solve ( one, in.motions, inverse, in.settings.push_most, true );
@@ -818,13 +867,18 @@ void physics::space_solve ( space& in, float step ) {
 
 		}
 
-		for ( int32_t j : in.active_joints )
-			joints_solve ( in.joints [ j ], in.motions, small, inverse, false );
+		solve_joints ( false );
 
 		for ( contact_constraint& one : in.constraints )
 			contacts_solve ( one, in.motions, inverse, in.settings.push_most, false );
 
 	}
+
+	for ( int32_t j : in.active_joints )
+		joints_measure ( in.joints [ j ], in.motions, inverse );
+
+	for ( int32_t j : in.active_gears )
+		gears_measure ( in.joints [ j ], in.joints, inverse );
 
 	for ( contact_constraint& one : in.constraints ) {
 
@@ -834,6 +888,32 @@ void physics::space_solve ( space& in, float step ) {
 	}
 
 	space_finish ( in, step );
+	space_break ( in, in.active_joints );
+	space_break ( in, in.active_gears );
+
+}
+
+void physics::space_break ( space& in, const stock::list < int32_t >& joints ) {
+
+	for ( int32_t j : joints ) {
+
+		const joint& link = in.joints [ j ];
+		bool pulled = link.strength > 0.0f && link.force > link.strength;
+		bool twisted = link.turn_strength > 0.0f && link.torque > link.turn_strength;
+
+		if ( !link.alive || !( pulled || twisted ) )
+			continue;
+
+		joint_event made;
+
+		made.joint = j;
+		made.key = link.key;
+		made.force = link.force;
+		made.torque = link.torque;
+		in.broken.push ( made );
+		space_remove_joint ( in, j );
+
+	}
 
 }
 
@@ -1011,14 +1091,92 @@ uint64_t physics::space_hash ( const space& in ) {
 		if ( !link.alive )
 			continue;
 
-		const float values [ 6 ] = { link.linear_impulse.x, link.linear_impulse.y, link.linear_impulse.z, link.angular_impulse.x, link.angular_impulse.y, link.angular_impulse.z };
-
 		hash = stock::hash_bytes ( &link.key, 8, hash );
-		hash = stock::hash_bytes ( values, 24, hash );
+		hash = stock::hash_bytes ( static_cast < const joint_memory* > ( &link ), sizeof ( joint_memory ), hash );
 
 	}
 
 	return hash;
+
+}
+
+void physics::space_save_joints ( const space& in, stock::list < uint8_t >& out ) {
+
+	static_assert ( sizeof ( joint_memory ) == SPACE_JOINT_BYTES - 8, "a joint record is its key and 32 floats with no padding" );
+
+	stock::list < space_key > keys = space_joint_keys ( in );
+
+	out.clear ( );
+	out.reserve ( keys.count ( ) * SPACE_JOINT_BYTES );
+
+	for ( const space_key& one : keys ) {
+
+		const joint_memory& kept = in.joints [ one.index ];
+
+		out.add ( reinterpret_cast < const uint8_t* > ( &one.key ), 8 );
+		out.add ( reinterpret_cast < const uint8_t* > ( &kept ), sizeof ( joint_memory ) );
+
+	}
+
+}
+
+bool physics::space_load_joints ( space& in, const uint8_t* bytes, int32_t size ) {
+
+	if ( size < 0 || size % SPACE_JOINT_BYTES != 0 || ( size > 0 && !bytes ) )
+		return false;
+
+	stock::list < space_key > keys = space_joint_keys ( in );
+
+	for ( int32_t at = 0; at < size; at += SPACE_JOINT_BYTES ) {
+
+		uint64_t key = 0;
+
+		stock::bytes_copy ( &key, bytes + at, 8 );
+
+		int32_t found = space_find_key ( keys, key );
+
+		if ( found >= 0 )
+			stock::bytes_copy ( static_cast < joint_memory* > ( &in.joints [ found ] ), bytes + at + 8, sizeof ( joint_memory ) );
+
+	}
+
+	return true;
+
+}
+
+stock::list < physics::space_key > physics::space_joint_keys ( const space& in ) {
+
+	stock::list < space_key > keys;
+
+	for ( int32_t j = 0; j < in.joints.count ( ); j++ )
+		if ( in.joints [ j ].alive )
+			keys.push ( space_key { in.joints [ j ].key, j } );
+
+	space_sort_keys ( keys );
+
+	return keys;
+
+}
+
+void physics::space_sort_keys ( stock::list < space_key >& keys ) {
+
+	stock::sort_stable ( keys, [ ] ( const space_key& x, const space_key& y ) {
+
+		return x.key < y.key;
+
+	} );
+
+}
+
+int32_t physics::space_find_key ( const stock::list < space_key >& keys, uint64_t key ) {
+
+	int32_t at = stock::count_below ( keys, [ & ] ( const space_key& one ) {
+
+		return one.key < key;
+
+	} );
+
+	return at < keys.count ( ) && keys [ at ].key == key ? keys [ at ].index : SPACE_NONE;
 
 }
 
@@ -1047,50 +1205,22 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 	if ( size < 0 || size % SPACE_RECORD_BYTES != 0 || ( size > 0 && !bytes ) )
 		return false;
 
-	stock::list < body_key > keys;
+	stock::list < space_key > keys;
 
 	for ( int32_t i = 0; i < in.bodies.count ( ); i++ ) {
 
 		if ( !in.bodies [ i ].alive )
 			continue;
 
-		body_key made;
+		space_key made;
 
 		made.key = in.bodies [ i ].key;
-		made.body = i;
+		made.index = i;
 		keys.push ( made );
 
 	}
 
-	stock::sort_stable ( keys, [ ] ( const body_key& x, const body_key& y ) {
-
-		return x.key < y.key;
-
-	} );
-
-	auto find = [ & ] ( uint64_t key ) {
-
-		int32_t low = 0;
-		int32_t high = keys.count ( ) - 1;
-
-		while ( low <= high ) {
-
-			int32_t middle = ( low + high ) / 2;
-
-			if ( keys [ middle ].key == key )
-				return keys [ middle ].body;
-
-			if ( keys [ middle ].key < key )
-				low = middle + 1;
-			else
-				high = middle - 1;
-
-		}
-
-		return static_cast < int32_t > ( SPACE_NONE );
-
-	};
-
+	space_sort_keys ( keys );
 	in.contacts.clear ( );
 
 	for ( int32_t at = 0; at < size; at += SPACE_RECORD_BYTES ) {
@@ -1102,8 +1232,8 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 		stock::bytes_copy ( &made.found, bytes + at + 16, 160 );
 		made.touching = bytes [ at + 176 ] != 0;
 		made.sensor = bytes [ at + 177 ] != 0;
-		made.a = find ( made.key_a );
-		made.b = find ( made.key_b );
+		made.a = space_find_key ( keys, made.key_a );
+		made.b = space_find_key ( keys, made.key_b );
 
 		if ( made.touching && ( made.a < 0 ) != ( made.b < 0 ) )
 			space_wake ( in, made.a < 0 ? made.b : made.a );

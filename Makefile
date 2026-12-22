@@ -662,8 +662,10 @@ SOURCES = \
 	src/physics/collision/casting/casting.cpp \
 	src/physics/collision/manifolds/manifolds.cpp \
 	src/physics/collision/tree/tree.cpp \
+	src/physics/dynamics/axes/axes.cpp \
 	src/physics/dynamics/bodies/bodies.cpp \
 	src/physics/dynamics/contacts/contacts.cpp \
+	src/physics/dynamics/gears/gears.cpp \
 	src/physics/dynamics/joints/joints.cpp \
 	src/physics/dynamics/queries/queries.cpp \
 	src/physics/dynamics/space/space.cpp \
@@ -1068,6 +1070,7 @@ SOURCES = \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
+	src/tests/joint_tests/joint_tests.cpp \
 	src/tests/joints_tests/joints_tests.cpp \
 	src/tests/journal_tests/journal_tests.cpp \
 	src/tests/jpeg_tests/jpeg_tests.cpp \
@@ -2180,8 +2183,10 @@ HEADERS = \
 	src/physics/collision/casting/casting.h \
 	src/physics/collision/manifolds/manifolds.h \
 	src/physics/collision/tree/tree.h \
+	src/physics/dynamics/axes/axes.h \
 	src/physics/dynamics/bodies/bodies.h \
 	src/physics/dynamics/contacts/contacts.h \
+	src/physics/dynamics/gears/gears.h \
 	src/physics/dynamics/joints/joints.h \
 	src/physics/dynamics/queries/queries.h \
 	src/physics/dynamics/space/space.h \
@@ -2599,6 +2604,7 @@ HEADERS = \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/interface_tests/interface_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
+	src/tests/joint_tests/joint_tests.h \
 	src/tests/joints_tests/joints_tests.h \
 	src/tests/journal_tests/journal_tests.h \
 	src/tests/jpeg_tests/jpeg_tests.h \

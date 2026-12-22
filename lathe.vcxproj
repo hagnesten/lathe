@@ -630,8 +630,10 @@
     <ClCompile Include="src\physics\collision\casting\casting.cpp" />
     <ClCompile Include="src\physics\collision\manifolds\manifolds.cpp" />
     <ClCompile Include="src\physics\collision\tree\tree.cpp" />
+    <ClCompile Include="src\physics\dynamics\axes\axes.cpp" />
     <ClCompile Include="src\physics\dynamics\bodies\bodies.cpp" />
     <ClCompile Include="src\physics\dynamics\contacts\contacts.cpp" />
+    <ClCompile Include="src\physics\dynamics\gears\gears.cpp" />
     <ClCompile Include="src\physics\dynamics\joints\joints.cpp" />
     <ClCompile Include="src\physics\dynamics\queries\queries.cpp" />
     <ClCompile Include="src\physics\dynamics\space\space.cpp" />
@@ -1036,6 +1038,7 @@
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
+    <ClCompile Include="src\tests\joint_tests\joint_tests.cpp" />
     <ClCompile Include="src\tests\joints_tests\joints_tests.cpp" />
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
     <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp" />
@@ -2135,8 +2138,10 @@
     <ClInclude Include="src\physics\collision\casting\casting.h" />
     <ClInclude Include="src\physics\collision\manifolds\manifolds.h" />
     <ClInclude Include="src\physics\collision\tree\tree.h" />
+    <ClInclude Include="src\physics\dynamics\axes\axes.h" />
     <ClInclude Include="src\physics\dynamics\bodies\bodies.h" />
     <ClInclude Include="src\physics\dynamics\contacts\contacts.h" />
+    <ClInclude Include="src\physics\dynamics\gears\gears.h" />
     <ClInclude Include="src\physics\dynamics\joints\joints.h" />
     <ClInclude Include="src\physics\dynamics\queries\queries.h" />
     <ClInclude Include="src\physics\dynamics\space\space.h" />
@@ -2554,6 +2559,7 @@
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
+    <ClInclude Include="src\tests\joint_tests\joint_tests.h" />
     <ClInclude Include="src\tests\joints_tests\joints_tests.h" />
     <ClInclude Include="src\tests\journal_tests\journal_tests.h" />
     <ClInclude Include="src\tests\jpeg_tests\jpeg_tests.h" />

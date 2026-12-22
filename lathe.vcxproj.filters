@@ -2164,11 +2164,17 @@
     <Filter Include="src\physics\dynamics">
       <UniqueIdentifier>{7511B029-E335-5A1F-B1C8-60114EB70F56}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\axes">
+      <UniqueIdentifier>{2C452130-5F8E-4B8E-1D03-D33675242FF3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\bodies">
       <UniqueIdentifier>{2BC2D580-3473-D12C-E7B4-D9ECF9F57017}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\physics\dynamics\contacts">
       <UniqueIdentifier>{8DB78DBB-0AD1-590C-3CC6-1D848EF2A31F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics\gears">
+      <UniqueIdentifier>{6BCFDB17-82C4-D628-94BD-3A25D808B8E4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\physics\dynamics\joints">
       <UniqueIdentifier>{140637F3-688D-ABD5-6970-0566C582A20C}</UniqueIdentifier>
@@ -3540,6 +3546,9 @@
     </Filter>
     <Filter Include="src\tests\jobs_tests">
       <UniqueIdentifier>{662B9040-9B5F-7DE6-85E6-A052F202866A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\joint_tests">
+      <UniqueIdentifier>{BBF48678-0F0B-5F38-3745-4314C43041B3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\joints_tests">
       <UniqueIdentifier>{D84EFBD2-75DA-4E80-AAE3-63BA6103F59E}</UniqueIdentifier>
@@ -6834,11 +6843,17 @@
     <ClCompile Include="src\physics\collision\tree\tree.cpp">
       <Filter>src\physics\collision\tree</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\axes\axes.cpp">
+      <Filter>src\physics\dynamics\axes</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\bodies\bodies.cpp">
       <Filter>src\physics\dynamics\bodies</Filter>
     </ClCompile>
     <ClCompile Include="src\physics\dynamics\contacts\contacts.cpp">
       <Filter>src\physics\dynamics\contacts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\dynamics\gears\gears.cpp">
+      <Filter>src\physics\dynamics\gears</Filter>
     </ClCompile>
     <ClCompile Include="src\physics\dynamics\joints\joints.cpp">
       <Filter>src\physics\dynamics\joints</Filter>
@@ -8051,6 +8066,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
       <Filter>src\tests\jobs_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\joint_tests\joint_tests.cpp">
+      <Filter>src\tests\joint_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\joints_tests\joints_tests.cpp">
       <Filter>src\tests\joints_tests</Filter>
@@ -11345,11 +11363,17 @@
     <ClInclude Include="src\physics\collision\tree\tree.h">
       <Filter>src\physics\collision\tree</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\axes\axes.h">
+      <Filter>src\physics\dynamics\axes</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\dynamics\bodies\bodies.h">
       <Filter>src\physics\dynamics\bodies</Filter>
     </ClInclude>
     <ClInclude Include="src\physics\dynamics\contacts\contacts.h">
       <Filter>src\physics\dynamics\contacts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\gears\gears.h">
+      <Filter>src\physics\dynamics\gears</Filter>
     </ClInclude>
     <ClInclude Include="src\physics\dynamics\joints\joints.h">
       <Filter>src\physics\dynamics\joints</Filter>
@@ -12601,6 +12625,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h">
       <Filter>src\tests\jobs_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\joint_tests\joint_tests.h">
+      <Filter>src\tests\joint_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\joints_tests\joints_tests.h">
       <Filter>src\tests\joints_tests</Filter>

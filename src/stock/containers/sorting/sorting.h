@@ -9,6 +9,27 @@ namespace stock {
 
 	void sort_by_keys ( list < uint64_t >& keys, list < int32_t >& values );
 
+	template < typename type, typename below_rule >
+	int32_t count_below ( const list < type >& sorted, const below_rule& below ) {
+
+		int32_t low = 0;
+		int32_t high = sorted.count ( );
+
+		while ( low < high ) {
+
+			int32_t middle = low + ( high - low ) / 2;
+
+			if ( below ( sorted [ middle ] ) )
+				low = middle + 1;
+			else
+				high = middle;
+
+		}
+
+		return low;
+
+	}
+
 	template < typename type, typename before_rule >
 	void sort_stable ( list < type >& items, const before_rule& before ) {
 

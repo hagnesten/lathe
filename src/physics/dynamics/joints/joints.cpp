@@ -1,4 +1,5 @@
 #include "physics/dynamics/joints/joints.h"
+#include "physics/dynamics/axes/axes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
@@ -13,6 +14,78 @@ void physics::joints_prepare ( joint& one, const body& a, const body& b, softnes
 	one.delta_center = b.center - a.center;
 	one.soft = soft;
 	one.spring_soft = frames_soft ( one.hertz, one.damping, step );
+	one.pose_soft = frames_soft ( one.axes.pose_hertz, one.axes.pose_damping, step );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		one.move_soft [ i ] = frames_soft ( one.axes.move_spring [ i ].hertz, one.axes.move_spring [ i ].damping, step );
+
+}
+
+stock::quaternion physics::joints_facing ( stock::vector3 axis, stock::vector3 side ) {
+
+	stock::vector3 up = stock::normalize ( axis );
+
+	if ( stock::length_squared ( up ) == 0.0f )
+		up = { 0.0f, 1.0f, 0.0f };
+
+	stock::vector3 across = stock::normalize ( side - up * stock::dot ( side, up ) );
+
+	if ( stock::length_squared ( across ) == 0.0f )
+		return stock::rotation_between ( { 0.0f, 0.0f, 1.0f }, up );
+
+	stock::matrix3 made;
+
+	made.columns [ 0 ] = across;
+	made.columns [ 1 ] = stock::cross ( up, across );
+	made.columns [ 2 ] = up;
+
+	return stock::normalize ( stock::from_matrix ( made ) );
+
+}
+
+void physics::joints_set_axes ( joint_traits& one ) {
+
+	joint_axes& axes = one.axes;
+
+	if ( one.kind == joint_kind::CONE ) {
+
+		for ( axis_hold& move : axes.move )
+			move = axis_hold::HELD;
+
+		for ( int32_t i = 0; i < 2; i++ )
+			axes.turn [ i ] = axes.swing [ i ] > 0.0f ? axis_hold::RANGED : axis_hold::LOOSE;
+
+		axes.turn [ 2 ] = one.limit ? axis_hold::RANGED : axis_hold::LOOSE;
+
+	} else if ( one.kind == joint_kind::PULL ) {
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			axes.move [ i ] = axis_hold::LOOSE;
+			axes.turn [ i ] = axis_hold::LOOSE;
+
+		}
+
+	} else if ( one.kind == joint_kind::WHEEL ) {
+
+		axes = joint_axes ( );
+		axes.move [ 0 ] = one.limit ? axis_hold::RANGED : axis_hold::LOOSE;
+		axes.move_low [ 0 ] = one.lower;
+		axes.move_high [ 0 ] = one.upper;
+		axes.move_spring [ 0 ].on = one.hertz > 0.0f;
+		axes.move_spring [ 0 ].hertz = one.hertz;
+		axes.move_spring [ 0 ].damping = one.damping;
+		axes.turn [ 0 ] = axis_hold::HELD;
+		axes.turn [ 1 ] = axis_hold::HELD;
+
+	}
+
+}
+
+void physics::joints_turn ( motion& a, motion& b, stock::vector3 impulse ) {
+
+	a.angular_velocity = a.angular_velocity - a.inverse_inertia * impulse;
+	b.angular_velocity = b.angular_velocity + b.inverse_inertia * impulse;
 
 }
 
@@ -35,37 +108,65 @@ physics::joint_frame physics::joints_frame ( const joint& one, const stock::list
 
 }
 
-void physics::joints_warm ( joint& one, stock::list < motion >& motions ) {
+physics::joint_push physics::joints_push ( const joint& one, const joint_frame& now ) {
 
-	motion& a = motions [ one.motion_a ];
-	motion& b = motions [ one.motion_b ];
-	joint_frame now = joints_frame ( one, motions );
-	stock::vector3 zero;
+	joint_push made;
 	float axial = one.motor_impulse + one.lower_impulse - one.upper_impulse;
+
+	made.offset_a = now.anchor_a;
+	made.offset_b = now.anchor_b;
 
 	switch ( one.kind ) {
 
 		case joint_kind::BALL:
-			bodies_apply ( a, b, now.anchor_a, now.anchor_b, one.linear_impulse, zero );
+			made.linear = one.linear_impulse;
 			break;
 
 		case joint_kind::FIXED:
-			bodies_apply ( a, b, now.anchor_a, now.anchor_b, one.linear_impulse, one.angular_impulse );
+			made.linear = one.linear_impulse;
+			made.angular = one.angular_impulse;
 			break;
 
 		case joint_kind::HINGE:
-			bodies_apply ( a, b, now.anchor_a, now.anchor_b, one.linear_impulse, now.side [ 0 ] * one.side_impulse [ 0 ] + now.side [ 1 ] * one.side_impulse [ 1 ] + now.axis * axial );
+			made.linear = one.linear_impulse;
+			made.angular = now.side [ 0 ] * one.side_impulse [ 0 ] + now.side [ 1 ] * one.side_impulse [ 1 ] + now.axis * axial;
 			break;
 
 		case joint_kind::SLIDER:
-			bodies_apply ( a, b, now.apart + now.anchor_a, now.anchor_b, now.side [ 0 ] * one.side_impulse [ 0 ] + now.side [ 1 ] * one.side_impulse [ 1 ] + now.axis * axial, one.angular_impulse );
+			made.offset_a = now.apart + now.anchor_a;
+			made.linear = now.side [ 0 ] * one.side_impulse [ 0 ] + now.side [ 1 ] * one.side_impulse [ 1 ] + now.axis * axial;
+			made.angular = one.angular_impulse;
+			break;
+
+		case joint_kind::DISTANCE:
+		case joint_kind::SPRING:
+			made.linear = stock::normalize ( now.apart ) * ( one.axial_impulse + one.spring_impulse + one.lower_impulse - one.upper_impulse );
 			break;
 
 		default:
-			bodies_apply ( a, b, now.anchor_a, now.anchor_b, stock::normalize ( now.apart ) * ( one.axial_impulse + one.spring_impulse + one.lower_impulse - one.upper_impulse ), zero );
+			axes_push ( one, now, made );
 			break;
 
 	}
+
+	return made;
+
+}
+
+void physics::joints_warm ( joint& one, stock::list < motion >& motions ) {
+
+	joint_push push = joints_push ( one, joints_frame ( one, motions ) );
+
+	bodies_apply ( motions [ one.motion_a ], motions [ one.motion_b ], push.offset_a, push.offset_b, push.linear, push.angular );
+
+}
+
+void physics::joints_measure ( joint& one, const stock::list < motion >& motions, float inverse_step ) {
+
+	joint_push push = joints_push ( one, joints_frame ( one, motions ) );
+
+	one.force = stock::length ( push.linear ) * inverse_step;
+	one.torque = stock::length ( push.angular ) * inverse_step;
 
 }
 
@@ -95,8 +196,13 @@ void physics::joints_solve ( joint& one, stock::list < motion >& motions, float 
 			joints_slider ( one, a, b, now, step, inverse_step, use_bias );
 			break;
 
-		default:
+		case joint_kind::DISTANCE:
+		case joint_kind::SPRING:
 			joints_distance ( one, a, b, now, inverse_step, use_bias );
+			break;
+
+		default:
+			axes_solve ( one, a, b, now, step, inverse_step, use_bias );
 			break;
 
 	}
@@ -298,13 +404,6 @@ void physics::joints_hinge ( joint& one, motion& a, motion& b, const joint_frame
 	float axial_k = stock::dot ( now.axis, sum * now.axis );
 	float axial_mass = axial_k > 0.0f ? 1.0f / axial_k : 0.0f;
 
-	auto turn = [ & ] ( stock::vector3 impulse ) {
-
-		a.angular_velocity = a.angular_velocity - a.inverse_inertia * impulse;
-		b.angular_velocity = b.angular_velocity + b.inverse_inertia * impulse;
-
-	};
-
 	if ( one.motor ) {
 
 		float rate = stock::dot ( now.axis, b.angular_velocity - a.angular_velocity ) - one.motor_speed;
@@ -313,7 +412,7 @@ void physics::joints_hinge ( joint& one, motion& a, motion& b, const joint_frame
 		float most = one.motor_most * step;
 
 		one.motor_impulse = stock::clamp ( before + impulse, -most, most );
-		turn ( now.axis * ( one.motor_impulse - before ) );
+		joints_turn ( a, b, now.axis * ( one.motor_impulse - before ) );
 
 	}
 
@@ -324,13 +423,20 @@ void physics::joints_hinge ( joint& one, motion& a, motion& b, const joint_frame
 		float change = joints_limit ( angle - one.lower, stock::dot ( now.axis, b.angular_velocity - a.angular_velocity ), axial_mass, one.lower_impulse, one.soft, inverse_step, use_bias, total );
 
 		one.lower_impulse = total;
-		turn ( now.axis * change );
+		joints_turn ( a, b, now.axis * change );
 		change = joints_limit ( one.upper - angle, stock::dot ( now.axis, a.angular_velocity - b.angular_velocity ), axial_mass, one.upper_impulse, one.soft, inverse_step, use_bias, total );
 		one.upper_impulse = total;
-		turn ( now.axis * -change );
+		joints_turn ( a, b, now.axis * -change );
 
 	}
 
+	joints_align ( one, a, b, now, use_bias );
+
+}
+
+void physics::joints_align ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias ) {
+
+	stock::matrix3 sum = a.inverse_inertia + b.inverse_inertia;
 	stock::vector3 other = stock::rotate ( now.frame_b, { 0.0f, 0.0f, 1.0f } );
 	stock::vector3 error = stock::cross ( now.axis, other );
 	stock::vector3 relative = b.angular_velocity - a.angular_velocity;
@@ -358,7 +464,7 @@ void physics::joints_hinge ( joint& one, motion& a, motion& b, const joint_frame
 
 	one.side_impulse [ 0 ] += i0;
 	one.side_impulse [ 1 ] += i1;
-	turn ( now.side [ 0 ] * i0 + now.side [ 1 ] * i1 );
+	joints_turn ( a, b, now.side [ 0 ] * i0 + now.side [ 1 ] * i1 );
 
 }
 

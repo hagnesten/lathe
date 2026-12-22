@@ -12,10 +12,12 @@
 #include "physics/dynamics/bodies/bodies.h"
 #include "physics/dynamics/contacts/contacts.h"
 #include "physics/dynamics/joints/joints.h"
+#include "physics/dynamics/gears/gears.h"
 
 #define SPACE_NONE -1
 #define SPACE_ROTATION_MOST 0.785398163f
 #define SPACE_RECORD_BYTES 178
+#define SPACE_JOINT_BYTES 136
 
 namespace physics {
 
@@ -61,6 +63,15 @@ namespace physics {
 
 	};
 
+	struct joint_event {
+
+		int32_t joint = -1;
+		uint64_t key = 0;
+		float force = 0.0f;
+		float torque = 0.0f;
+
+	};
+
 	struct body_pair {
 
 		int32_t a = -1;
@@ -70,10 +81,10 @@ namespace physics {
 
 	};
 
-	struct body_key {
+	struct space_key {
 
 		uint64_t key = 0;
-		int32_t body = -1;
+		int32_t index = -1;
 
 	};
 
@@ -88,6 +99,8 @@ namespace physics {
 		tree broad;
 		stock::list < contact > contacts;
 		stock::list < contact_event > events;
+		stock::list < joint_event > broken;
+		stock::list < uint64_t > apart;
 		uint64_t next_key = 1;
 		int64_t steps = 0;
 		stock::list < body_pair > pairs;
@@ -96,6 +109,7 @@ namespace physics {
 		stock::list < motion > motions;
 		stock::list < contact_constraint > constraints;
 		stock::list < int32_t > active_joints;
+		stock::list < int32_t > active_gears;
 		stock::list < int32_t > islands;
 		stock::list < uint8_t > island_awake;
 		stock::list < float > island_rest;
@@ -174,5 +188,21 @@ namespace physics {
 	void space_save_contacts ( const space& in, stock::list < uint8_t >& out );
 
 	bool space_load_contacts ( space& in, const uint8_t* bytes, int32_t size );
+
+	void space_save_joints ( const space& in, stock::list < uint8_t >& out );
+
+	bool space_load_joints ( space& in, const uint8_t* bytes, int32_t size );
+
+	stock::list < space_key > space_joint_keys ( const space& in );
+
+	void space_sort_keys ( stock::list < space_key >& keys );
+
+	int32_t space_find_key ( const stock::list < space_key >& keys, uint64_t key );
+
+	void space_find_apart ( space& in );
+
+	uint64_t space_pair_key ( int32_t a, int32_t b );
+
+	void space_break ( space& in, const stock::list < int32_t >& joints );
 
 }
