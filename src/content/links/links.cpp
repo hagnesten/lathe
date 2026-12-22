@@ -181,28 +181,44 @@ void content::links_read ( link_file& one ) {
 
 }
 
-void content::links_mentions ( const uint8_t* bytes, int64_t size, bool code, stock::list < link_mention >& out ) {
+bool content::links_span ( const uint8_t* bytes, int64_t size, int64_t& at, int64_t& from, int64_t& end ) {
 
-	stock::group < stock::text > seen;
+	for ( ; at < size; at++ ) {
 
-	for ( int64_t dot = 1; dot < size; dot++ ) {
-
-		if ( bytes [ dot ] != '.' )
+		if ( bytes [ at ] != '.' )
 			continue;
 
-		int64_t end = dot + 1;
-		int64_t from = dot;
+		end = at + 1;
+		from = at;
 
-		while ( end < size && end - dot <= LINKS_ENDING_MOST && links_plain ( bytes [ end ] ) )
+		while ( end < size && end - at <= LINKS_ENDING_MOST && links_plain ( bytes [ end ] ) )
 			end++;
 
 		bool longer = ( end < size && bytes [ end ] == '_' ) || ( end + 1 < size && bytes [ end ] == '.' && links_plain ( bytes [ end + 1 ] ) );
 
-		if ( end - dot < 2 || end - dot > LINKS_ENDING_MOST || longer || !links_ending ( stock::text ( reinterpret_cast < const char* > ( bytes + dot + 1 ), static_cast < int32_t > ( end - dot - 1 ) ) ) )
+		if ( end - at < 2 || end - at > LINKS_ENDING_MOST || longer || !links_ending ( stock::text ( reinterpret_cast < const char* > ( bytes + at + 1 ), static_cast < int32_t > ( end - at - 1 ) ) ) )
 			continue;
 
-		while ( from > 0 && dot - from < LINKS_WORDS_MOST && links_letter ( bytes [ from - 1 ] ) )
+		while ( from > 0 && at - from < LINKS_WORDS_MOST && links_letter ( bytes [ from - 1 ] ) )
 			from--;
+
+		at++;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void content::links_mentions ( const uint8_t* bytes, int64_t size, bool code, stock::list < link_mention >& out ) {
+
+	stock::group < stock::text > seen;
+	int64_t from = 0;
+	int64_t end = 0;
+
+	for ( int64_t at = 1; links_span ( bytes, size, at, from, end ); ) {
 
 		link_mention made;
 
@@ -214,7 +230,7 @@ void content::links_mentions ( const uint8_t* bytes, int64_t size, bool code, st
 		side.quoted = made.quoted;
 		side.words = made.quoted ? links_side ( bytes + end, size - end, made.words ) : stock::text ( );
 
-		if ( from < dot && ( made.quoted || !code ) && seen.add ( made.words ) )
+		if ( from < at - 1 && ( made.quoted || !code ) && seen.add ( made.words ) )
 			out.push ( stock::move ( made ) );
 
 		if ( !side.words.empty ( ) && seen.add ( side.words ) )
@@ -350,23 +366,17 @@ int32_t content::links_resolve ( const asset_links& links, const link_file& from
 		return links_find ( links, stock::writer ( ).add ( links.root ).add ( "/" LINKS_CUES "/" ).add ( mention.words ).add ( ".wav" ).take ( ) );
 
 	stock::text spelled [ 2 ] = { mention.words, links_unescape ( mention.words ) };
+	int32_t start = 0;
+	bool beside = false;
 
-	for ( const stock::text& words : spelled )
-		for ( int32_t start = 0; start < words.size ( ); start++ ) {
+	for ( const stock::text& words : spelled ) {
 
-			if ( words [ start ] == ' ' || ( start > 0 && !links_cut ( words [ start - 1 ] ) ) )
-				continue;
+		int32_t at = links_resolve_words ( links, from, words, start, beside );
 
-			stock::text named = stock::path_normalize ( words.part ( start, words.size ( ) - start ) );
-			int32_t at = stock::path_is_absolute ( named ) ? links_find ( links, named ) : links_find ( links, stock::path_normalize ( stock::path_join ( folder, named ) ) );
+		if ( at >= 0 )
+			return at;
 
-			if ( at < 0 && !stock::path_is_absolute ( named ) )
-				at = links_find ( links, stock::path_normalize ( stock::path_join ( links.root, named ) ) );
-
-			if ( at >= 0 )
-				return at;
-
-		}
+	}
 
 	return from.kind == asset_kind::MODEL ? links_find ( links, stock::path_join ( folder, stock::path_name ( stock::path_normalize ( mention.words ) ) ) ) : -1;
 
@@ -379,6 +389,33 @@ void content::links_use ( asset_links& links, int32_t user, int32_t used ) {
 
 	links.files [ user ].uses.push ( used );
 	links.files [ used ].users.push ( user );
+
+}
+
+int32_t content::links_resolve_words ( const asset_links& links, const link_file& from, const stock::text& words, int32_t& start, bool& beside ) {
+
+	stock::text folder = stock::path_parent ( from.path );
+
+	for ( start = 0; start < words.size ( ); start++ ) {
+
+		if ( words [ start ] == ' ' || ( start > 0 && !links_cut ( words [ start - 1 ] ) ) )
+			continue;
+
+		stock::text named = stock::path_normalize ( words.part ( start, words.size ( ) - start ) );
+		bool whole = stock::path_is_absolute ( named );
+		int32_t at = links_find ( links, whole ? named : stock::path_normalize ( stock::path_join ( folder, named ) ) );
+
+		beside = at >= 0 && !whole;
+
+		if ( at < 0 && !whole )
+			at = links_find ( links, stock::path_normalize ( stock::path_join ( links.root, named ) ) );
+
+		if ( at >= 0 )
+			return at;
+
+	}
+
+	return -1;
 
 }
 

@@ -274,6 +274,7 @@ SOURCES = \
 	src/content/packs/ranging/ranging.cpp \
 	src/content/packs/reading/reading.cpp \
 	src/content/packs/writing/writing.cpp \
+	src/content/replacing/replacing.cpp \
 	src/content/settings/cuts/cuts.cpp \
 	src/content/settings/defaults/defaults.cpp \
 	src/content/settings/known/known.cpp \
@@ -1551,6 +1552,7 @@ SOURCES = \
 	src/workshop/referencing/referencing.cpp \
 	src/workshop/rehearsing/rehearsing.cpp \
 	src/workshop/resting/resting.cpp \
+	src/workshop/revising/revising.cpp \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/roving/roving.cpp \
 	src/workshop/scripting/scripting.cpp \
@@ -1933,6 +1935,7 @@ HEADERS = \
 	src/content/packs/ranging/ranging.h \
 	src/content/packs/reading/reading.h \
 	src/content/packs/writing/writing.h \
+	src/content/replacing/replacing.h \
 	src/content/settings/cuts/cuts.h \
 	src/content/settings/defaults/defaults.h \
 	src/content/settings/known/known.h \
@@ -3241,6 +3244,7 @@ HEADERS = \
 	src/workshop/referencing/referencing.h \
 	src/workshop/rehearsing/rehearsing.h \
 	src/workshop/resting/resting.h \
+	src/workshop/revising/revising.h \
 	src/workshop/rigging/rigging.h \
 	src/workshop/roving/roving.h \
 	src/workshop/scripting/scripting.h \

@@ -1,7 +1,6 @@
 #include "program/tailing/tailing.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "content/following/following.h"
-#include "content/holding/holding.h"
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/settings/defaults/defaults.h"
@@ -143,7 +142,6 @@ bool program::tailing_one ( const tailing_state& state, const stock::text& relat
 		return shelved;
 
 	animation::shelf_forget ( full.get ( ) );
-	content::holding_again ( full );
 
 	bool heard = play::hearing_reload ( played.play.hearing, full );
 

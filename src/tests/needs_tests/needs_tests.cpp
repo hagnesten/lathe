@@ -11,6 +11,8 @@
 #include "stock/strings/writer/writer.h"
 #include "workshop/actions/actions.h"
 #include "workshop/project/project.h"
+#include "workshop/revising/revising.h"
+#include "content/database/database.h"
 #include "workshop/shell/shell.h"
 #include "workshop/views/content/content.h"
 
@@ -277,6 +279,135 @@ void tests::needs_show_in_the_inspector_and_the_search ( check& report ) {
 
 }
 
+stock::text tests::needs_text ( const needs_bench& bench, const char* path ) {
+
+	stock::text out;
+
+	workshop::revising_load ( stock::path_join ( bench.game, path ), out );
+
+	return out;
+
+}
+
+void tests::needs_replace_one_file_with_another ( check& report ) {
+
+	needs_bench bench;
+	journal_bench scene;
+	workshop::project opened;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	content::asset_database base;
+	content::asset_scan scan;
+	stock::text why;
+
+	if ( !needs_make ( bench, report ) || !report.expect ( workshop::project_open ( bench.project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	build_write ( bench.game, "art/new hero.png", "bytes" );
+	build_write ( bench.game, "models/paint.png", "bytes" );
+	build_write ( bench.game, "art/copy.scene", "lathe scene 1\nasset \"art/hero.png\" \"00112233445566778899aabbccddeeff\"\n@1 sprite_2d path \"art/hero.png#3\"\n" );
+	content::database_scan ( base, bench.game, scan, why );
+
+	const content::asset_record* hero = content::database_at ( base, stock::path_join ( bench.game, "art/new hero.png" ) );
+
+	if ( !report.expect ( hero, "the new picture has an id" ) )
+		return;
+
+	stock::text id = content::ids_text ( hero->id );
+
+	journal_bench_start ( scene );
+	workshop::actions_builtin ( registry );
+	at.doc = &scene.doc;
+	at.game = &opened;
+
+	stock::text before = needs_text ( bench, "project/bench.scene" );
+	workshop::action_result done = workshop::actions_command ( registry, at, "content_replace file=art/hero.png with=\"art/new hero.png\"" );
+
+	report.expect ( done.fine && done.message == "2 files now use new hero.png" && done.value.find ( "project/bench.scene\n" ) >= 0 && done.value.find ( "art/copy.scene\n" ) >= 0, done.message.get ( ) );
+	report.expect ( needs_text ( bench, "project/bench.scene" ).find ( "picture \"art/new hero.png\"\n" ) >= 0, "a scene names the new file" );
+	report.expect ( needs_text ( bench, "art/copy.scene" ) == stock::writer ( ).add ( "lathe scene 1\nasset \"art/new hero.png\" \"" ).add ( id ).add ( "\"\n@1 sprite_2d path \"art/new hero.png#3\"\n" ).take ( ), "with its id, and the same part of it" );
+	report.expect ( workshop::journal_undo ( scene.doc ) && needs_text ( bench, "project/bench.scene" ) == before && needs_text ( bench, "art/copy.scene" ).find ( "00112233445566778899aabbccddeeff" ) >= 0, "one undo puts every file back" );
+	report.expect ( workshop::journal_redo ( scene.doc ) && needs_text ( bench, "project/bench.scene" ).find ( "new hero" ) >= 0, "and redo does it again" );
+
+	done = workshop::actions_command ( registry, at, "content_replace file=\"models/my skin.png\" with=models/paint.png" );
+	report.expect ( done.fine && needs_text ( bench, "models/box.gltf" ).find ( "\"uri\":\"paint.png\"" ) >= 0, "a model names its picture from its own folder" );
+	done = workshop::actions_command ( registry, at, "content_replace file=models/paint.png with=\"models/wood (1).png\"" );
+	report.expect ( done.fine && needs_text ( bench, "models/box.gltf" ).find ( "\"wood (1).png\"" ) >= 0, needs_text ( bench, "models/box.gltf" ).get ( ) );
+	done = workshop::actions_command ( registry, at, "content_replace file=\"models/wood (1).png\" with=models/paint.png" );
+	report.expect ( done.fine && needs_text ( bench, "models/crate.mtl" ).starts ( "map_Kd -s 1 1 1 paint.png\nmap_Bump" ), "a material keeps the options before the name" );
+	done = workshop::actions_command ( registry, at, "content_replace file=art/gone.png with=art/hero.png" );
+	report.expect ( done.fine && needs_text ( bench, "module/rules.cpp" ).find ( "show ( \"art/hero.png\" )" ) >= 0, "a missing file is found again, in code too" );
+	done = workshop::actions_command ( registry, at, "content_replace file=art/tiles.png with=models/paint.png" );
+	report.expect ( done.fine && needs_text ( bench, "art/level.tmx" ).find ( "\"../models/paint.png\"" ) >= 0, "a map reaches out of its folder" );
+	done = workshop::actions_command ( registry, at, "content_replace file=models/paint.png with=art/hero.png" );
+	report.expect ( done.message.find ( "2 places still name paint.png" ) >= 0, done.message.get ( ) );
+
+	const char* wrong [ ] [ 2 ] = {
+		{ "content_replace file=art/hero.png with=art/none.png", "there is no art/none.png in the game's folder" },
+		{ "content_replace file=art/hero.png with=art/hero.png", "name two different files" },
+		{ "content_replace file=art/hero.png with=sounds/old.wav", "sounds/old.wav is another kind of file than art/hero.png" },
+		{ "content_replace file=art/none.png with=art/hero.png", "no file names art/none.png" }
+	};
+
+	for ( const auto& one : wrong ) {
+
+		done = workshop::actions_command ( registry, at, one [ 0 ] );
+		report.expect ( !done.fine && done.message == one [ 1 ], done.message.get ( ) );
+
+	}
+
+}
+
+void tests::needs_replace_from_the_inspector ( check& report ) {
+
+	needs_bench bench;
+	journal_bench scene;
+	workshop::project opened;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	stock::writer said;
+	stock::text why;
+	fonts::face font;
+
+	if ( !needs_make ( bench, report ) || !report.expect ( workshop::project_open ( bench.project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	journal_bench_start ( scene );
+	workshop::actions_builtin ( registry );
+	at.doc = &scene.doc;
+	at.game = &opened;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &scene.doc, registry, at, &font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	assets_settle ( made );
+	workshop::views_content_pick ( made, stock::path_join ( bench.game, "art/hero.png" ), workshop::listing_kind::PICTURE );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.hint.starts ( "Use another file" ) )
+			made.ui.focus = one.id;
+
+	made.ui.editing = stock::text ( "TILES" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	int32_t notes = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
+
+	report.same ( notes, 0, said.get ( ) );
+
+	if ( !report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "art/tiles.png" ), "typing a name finds the file while it is typed" ) )
+		return;
+
+	shell_click ( made, gui::node_kind::SELECTABLE, "art/tiles.png" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( needs_text ( bench, "project/bench.scene" ).find ( "picture \"art/tiles.png\"" ) >= 0, "and a click uses it in every file" );
+	report.expect ( workshop::journal_undo ( scene.doc ) && needs_text ( bench, "project/bench.scene" ).find ( "picture \"art/Hero.png\"" ) >= 0, "with undo" );
+
+}
+
 void tests::needs_tests ( suite& into ) {
 
 	into.add ( "needs_find_names_in_every_kind_of_file", needs_find_names_in_every_kind_of_file );
@@ -284,6 +415,8 @@ void tests::needs_tests ( suite& into ) {
 	into.add ( "needs_read_only_what_changed", needs_read_only_what_changed );
 	into.add ( "needs_take_names_out_of_any_bytes", needs_take_names_out_of_any_bytes );
 	into.add ( "needs_actions_list_uses_and_gaps", needs_actions_list_uses_and_gaps );
+	into.add ( "needs_replace_one_file_with_another", needs_replace_one_file_with_another );
+	into.add ( "needs_replace_from_the_inspector", needs_replace_from_the_inspector );
 	into.add ( "needs_show_in_the_inspector_and_the_search", needs_show_in_the_inspector_and_the_search );
 
 }

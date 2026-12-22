@@ -1,6 +1,8 @@
 #include "workshop/linking/linking.h"
+#include "workshop/adopting/adopting.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/querying/querying.h"
+#include "workshop/revising/revising.h"
 #include "content/intake/intake.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -31,6 +33,16 @@ void workshop::linking_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = linking_users,
 			.arguments = { file }
+		},
+
+		{
+			.name = "content_replace",
+			.title = "Use another file",
+			.description = "Makes every scene, map, model, material, code or other text file of the game that names one file name another of the same kind instead, the open scene included. The replaced file stays where it is, and may be one that is missing. Undo puts every file back.",
+			.keywords = "replace references swap relink missing merge duplicate asset",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED,
+			.run = linking_replace,
+			.arguments = { file, { .name = "with", .tip = "The file to use instead, named from the game's folder", .required = true } }
 		},
 
 		{
@@ -126,6 +138,93 @@ bool workshop::linking_uses ( action_context& at, const action_values& given, ac
 bool workshop::linking_users ( action_context& at, const action_values& given, action_result& out ) {
 
 	return linking_beside ( at, given, out, true );
+
+}
+
+bool workshop::linking_replace ( action_context& at, const action_values& given, action_result& out ) {
+
+	content::asset_links own;
+	content::asset_links* read = nullptr;
+	content::replace_plan plan;
+	content::replace_count count;
+	stock::text old ( given.get ( "file" ) );
+	stock::text now ( given.get ( "with" ) );
+	stock::writer lines;
+	stock::writer said;
+	int32_t files = 0;
+
+	if ( !linking_read ( at, own, read, out.message ) )
+		return false;
+
+	content::asset_links links = *read;
+	int32_t open = at.doc ? content::links_find ( links, stock::path_normalize ( at.doc->name ) ) : -1;
+
+	if ( !content::replacing_plan ( links, old, now, plan, out.message ) )
+		return false;
+
+	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
+
+		const content::link_file& one = links.files [ i ];
+		content::replace_count before = count;
+		stock::text whole;
+		stock::text changed;
+
+		if ( i == plan.from || !content::links_names ( one ) )
+			continue;
+
+		if ( one.binary ) {
+
+			count.left += one.uses.has ( plan.from ) ? 1 : 0;
+
+			continue;
+
+		}
+
+		if ( i == open ) {
+
+			if ( !linking_replace_scene ( at, links, one, plan, count, out.message ) )
+				return false;
+
+		} else if ( revising_load ( one.path, whole ) && content::replacing_text ( links, one, plan, whole, changed, count ) && !revising_store ( at, one.path, changed, "Use another file", out.message ) ) {
+
+			return false;
+
+		}
+
+		if ( count.changed == before.changed )
+			continue;
+
+		lines.add ( querying_relative ( links.root, one.path ) ).letter ( '\n' );
+		files++;
+
+	}
+
+	if ( count.changed == 0 && count.left == 0 )
+		said.add ( "no file names " ).add ( old );
+	else
+		said.number ( files ).add ( files == 1 ? " file now uses " : " files now use " ).add ( stock::path_name ( plan.now ) );
+
+	if ( count.left > 0 )
+		said.add ( "; " ).number ( count.left ).add ( count.left == 1 ? " place still names " : " places still name " ).add ( stock::path_name ( old ) ).add ( ", in a binary file or one that only takes files beside it" );
+
+	out.value = lines.take ( );
+	out.message = said.take ( );
+
+	return count.changed > 0;
+
+}
+
+bool workshop::linking_replace_scene ( action_context& at, const content::asset_links& links, const content::link_file& one, const content::replace_plan& plan, content::replace_count& count, stock::text& why ) {
+
+	stock::lines_writer saved;
+	stock::text changed;
+	adopted_count taken;
+
+	world::scenes_save ( *at.doc->in, at.doc->scene, saved );
+
+	stock::text whole ( saved.out.get ( ), saved.out.size ( ) );
+
+	return !content::replacing_text ( links, one, plan, whole, changed, count ) || adopting_merge ( *at.doc, whole, changed, taken, why );
 
 }
 

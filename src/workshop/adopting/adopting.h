@@ -19,6 +19,8 @@ namespace workshop {
 
 	};
 
+	bool adopting_merge ( document& doc, const stock::text& base, const stock::text& now, adopted_count& out, stock::text& why );
+
 	bool adopting_scene ( document& doc, const stock::text& base, const stock::text& now, adopted_count& out, stock::text& why );
 
 	bool adopting_read ( const world::world& like, const char* name, const stock::text& text, world::world& into, stock::list < compared_entity >& out, stock::text& why );

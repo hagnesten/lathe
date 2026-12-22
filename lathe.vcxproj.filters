@@ -817,6 +817,9 @@
     <Filter Include="src\content\packs\writing">
       <UniqueIdentifier>{145381D2-5D72-FCAD-4E29-6764F573BB85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\replacing">
+      <UniqueIdentifier>{FD8F1674-F90B-C164-D944-BAA22A991413}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\settings">
       <UniqueIdentifier>{1E05AD32-1289-4B61-71A1-5E0BA24BBEBB}</UniqueIdentifier>
     </Filter>
@@ -5041,6 +5044,9 @@
     <Filter Include="src\workshop\resting">
       <UniqueIdentifier>{0E6AC1EA-11E2-4DA4-6243-5E3B62357CBD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\revising">
+      <UniqueIdentifier>{C19B7E8E-8ECA-750E-7A43-3A8F0A473386}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\rigging">
       <UniqueIdentifier>{A14651AC-442C-FEAC-7364-67850E6E52D5}</UniqueIdentifier>
     </Filter>
@@ -6233,6 +6239,9 @@
     </ClCompile>
     <ClCompile Include="src\content\packs\writing\writing.cpp">
       <Filter>src\content\packs\writing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\replacing\replacing.cpp">
+      <Filter>src\content\replacing</Filter>
     </ClCompile>
     <ClCompile Include="src\content\settings\cuts\cuts.cpp">
       <Filter>src\content\settings\cuts</Filter>
@@ -9987,6 +9996,9 @@
     <ClCompile Include="src\workshop\resting\resting.cpp">
       <Filter>src\workshop\resting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\revising\revising.cpp">
+      <Filter>src\workshop\revising</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\rigging\rigging.cpp">
       <Filter>src\workshop\rigging</Filter>
     </ClCompile>
@@ -11128,6 +11140,9 @@
     </ClInclude>
     <ClInclude Include="src\content\packs\writing\writing.h">
       <Filter>src\content\packs\writing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\replacing\replacing.h">
+      <Filter>src\content\replacing</Filter>
     </ClInclude>
     <ClInclude Include="src\content\settings\cuts\cuts.h">
       <Filter>src\content\settings\cuts</Filter>
@@ -15013,6 +15028,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\resting\resting.h">
       <Filter>src\workshop\resting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\revising\revising.h">
+      <Filter>src\workshop\revising</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\rigging\rigging.h">
       <Filter>src\workshop\rigging</Filter>

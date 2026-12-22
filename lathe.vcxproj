@@ -268,6 +268,7 @@
     <ClCompile Include="src\content\packs\ranging\ranging.cpp" />
     <ClCompile Include="src\content\packs\reading\reading.cpp" />
     <ClCompile Include="src\content\packs\writing\writing.cpp" />
+    <ClCompile Include="src\content\replacing\replacing.cpp" />
     <ClCompile Include="src\content\settings\cuts\cuts.cpp" />
     <ClCompile Include="src\content\settings\defaults\defaults.cpp" />
     <ClCompile Include="src\content\settings\known\known.cpp" />
@@ -1519,6 +1520,7 @@
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp" />
     <ClCompile Include="src\workshop\resting\resting.cpp" />
+    <ClCompile Include="src\workshop\revising\revising.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\roving\roving.cpp" />
     <ClCompile Include="src\workshop\scripting\scripting.cpp" />
@@ -1901,6 +1903,7 @@
     <ClInclude Include="src\content\packs\ranging\ranging.h" />
     <ClInclude Include="src\content\packs\reading\reading.h" />
     <ClInclude Include="src\content\packs\writing\writing.h" />
+    <ClInclude Include="src\content\replacing\replacing.h" />
     <ClInclude Include="src\content\settings\cuts\cuts.h" />
     <ClInclude Include="src\content\settings\defaults\defaults.h" />
     <ClInclude Include="src\content\settings\known\known.h" />
@@ -3196,6 +3199,7 @@
     <ClInclude Include="src\workshop\referencing\referencing.h" />
     <ClInclude Include="src\workshop\rehearsing\rehearsing.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />
+    <ClInclude Include="src\workshop\revising\revising.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\roving\roving.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />

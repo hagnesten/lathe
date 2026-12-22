@@ -29,6 +29,12 @@ namespace tests {
 
 	void needs_actions_list_uses_and_gaps ( check& report );
 
+	stock::text needs_text ( const needs_bench& bench, const char* path );
+
+	void needs_replace_one_file_with_another ( check& report );
+
+	void needs_replace_from_the_inspector ( check& report );
+
 	void needs_show_in_the_inspector_and_the_search ( check& report );
 
 	void needs_tests ( suite& into );

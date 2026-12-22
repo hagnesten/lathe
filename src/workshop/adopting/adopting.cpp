@@ -5,6 +5,32 @@
 
 bool workshop::adopting_scene ( document& doc, const stock::text& base, const stock::text& now, adopted_count& out, stock::text& why ) {
 
+	if ( doc.open ) {
+
+		why = stock::text ( "an edit is still being made" );
+
+		return false;
+
+	}
+
+	journal_begin ( doc, ADOPTING_TITLE, "" );
+
+	if ( !adopting_merge ( doc, base, now, out, why ) ) {
+
+		journal_cancel ( doc );
+
+		return false;
+
+	}
+
+	journal_end ( doc );
+
+	return true;
+
+}
+
+bool workshop::adopting_merge ( document& doc, const stock::text& base, const stock::text& now, adopted_count& out, stock::text& why ) {
+
 	world::world old_world;
 	world::world new_world;
 	stock::list < compared_entity > before;
@@ -15,14 +41,6 @@ bool workshop::adopting_scene ( document& doc, const stock::text& base, const st
 
 	out = adopted_count ( );
 
-	if ( doc.open ) {
-
-		why = stock::text ( "an edit is still being made" );
-
-		return false;
-
-	}
-
 	if ( !adopting_read ( *doc.in, doc.name.get ( ), now, new_world, after, why ) || !adopting_read ( *doc.in, doc.name.get ( ), base, old_world, before, why ) )
 		return false;
 
@@ -32,7 +50,6 @@ bool workshop::adopting_scene ( document& doc, const stock::text& base, const st
 		return true;
 
 	world::assets_share ( new_world, *doc.in );
-	journal_begin ( doc, ADOPTING_TITLE, "" );
 
 	for ( const compared_difference& one : differences )
 		if ( one.type.empty ( ) && one.change == compared_change::ADDED && !journal_entity ( doc, one.id ).valid ( ) )
@@ -70,13 +87,8 @@ bool workshop::adopting_scene ( document& doc, const stock::text& base, const st
 
 	}
 
-	if ( text.size ( ) > 0 && !world::scene_apply ( *doc.in, doc.scene, text.get ( ), text.size ( ), why ) ) {
-
-		journal_cancel ( doc );
-
+	if ( text.size ( ) > 0 && !world::scene_apply ( *doc.in, doc.scene, text.get ( ), text.size ( ), why ) )
 		return false;
-
-	}
 
 	for ( int32_t i = made; i < doc.pending.ops.count ( ); i++ )
 		doc.pending.ops [ i ].after = adopting_now ( doc, doc.pending.ops [ i ] );
@@ -92,7 +104,6 @@ bool workshop::adopting_scene ( document& doc, const stock::text& base, const st
 				}
 
 	adopting_remove ( doc, leaving, out );
-	journal_end ( doc );
 
 	return true;
 

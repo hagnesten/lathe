@@ -70,6 +70,8 @@ namespace content {
 
 	void links_read ( link_file& one );
 
+	bool links_span ( const uint8_t* bytes, int64_t size, int64_t& at, int64_t& from, int64_t& end );
+
 	void links_mentions ( const uint8_t* bytes, int64_t size, bool code, stock::list < link_mention >& out );
 
 	stock::text links_side ( const uint8_t* bytes, int64_t size, const stock::text& picture );
@@ -89,6 +91,8 @@ namespace content {
 	int32_t links_resolve ( const asset_links& links, const link_file& from, const link_mention& mention );
 
 	void links_use ( asset_links& links, int32_t user, int32_t used );
+
+	int32_t links_resolve_words ( const asset_links& links, const link_file& from, const stock::text& words, int32_t& start, bool& beside );
 
 	void links_join ( asset_links& links );
 

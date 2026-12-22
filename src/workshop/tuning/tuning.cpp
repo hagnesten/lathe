@@ -1,6 +1,8 @@
 #include "workshop/tuning/tuning.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
+#include "workshop/querying/querying.h"
+#include "workshop/revising/revising.h"
 #include "workshop/shelving/shelving.h"
 #include "content/intake/intake.h"
 #include "content/sidecars/sidecars.h"
@@ -33,7 +35,6 @@ void workshop::tuning_register ( action_registry& registry ) {
 			.description = "Changes how pictures or sounds are made from their files, or the default for every one in a folder and the folders inside it. The source files stay as they are.",
 			.keywords = "import setting largest size mono rate edges normal map green loop default folder",
 			.needs = ACTION_NEEDS_PROJECT,
-			.journaled = false,
 			.run = tuning_set,
 			.arguments = {
 				files,
@@ -60,7 +61,6 @@ void workshop::tuning_register ( action_registry& registry ) {
 			.description = "Gives files, or folders as their defaults, the settings of a preset.",
 			.keywords = "import preset apply use settings",
 			.needs = ACTION_NEEDS_PROJECT,
-			.journaled = false,
 			.run = tuning_preset_apply,
 			.arguments = { files, preset, kind }
 		},
@@ -138,7 +138,7 @@ bool workshop::tuning_places ( const action_context& at, const action_values& gi
 
 }
 
-bool workshop::tuning_write ( const stock::text& place, const stock::list < content::folder_default >& values, stock::text& why ) {
+bool workshop::tuning_write ( action_context& at, const stock::text& place, const stock::list < content::folder_default >& values, stock::text& why ) {
 
 	content::sidecar side;
 	stock::list < content::folder_default > defaults;
@@ -151,7 +151,7 @@ bool workshop::tuning_write ( const stock::text& place, const stock::list < cont
 		for ( const content::folder_default& one : values )
 			content::defaults_set ( defaults, one.kind, one.name.get ( ), one.value.get ( ) );
 
-		return content::defaults_save ( place, defaults, why );
+		return revising_store ( at, stock::path_join ( place, DEFAULTS_FILE ), defaults.empty ( ) ? stock::text ( ) : content::defaults_text ( defaults ), "Change import defaults", why );
 
 	}
 
@@ -161,7 +161,7 @@ bool workshop::tuning_write ( const stock::text& place, const stock::list < cont
 	for ( const content::folder_default& one : values )
 		content::sidecars_set ( side, one.name.get ( ), one.value.get ( ) );
 
-	return content::sidecars_save ( place, side, why );
+	return revising_store ( at, content::sidecars_path ( place ), content::sidecars_text ( side ), "Change import settings", why );
 
 }
 
@@ -245,7 +245,7 @@ bool workshop::tuning_set ( action_context& at, const action_values& given, acti
 	values.push ( content::folder_default { kind, stock::text ( rule->name ), value } );
 
 	for ( const stock::text& place : places )
-		if ( !tuning_write ( place, values, out.message ) )
+		if ( !tuning_write ( at, place, values, out.message ) )
 			return false;
 
 	said.add ( rule->name ).add ( value.empty ( ) ? " follows the folder again for " : " is " ).add ( value ).add ( value.empty ( ) ? "" : " for " );
@@ -348,7 +348,7 @@ bool workshop::tuning_preset_apply ( action_context& at, const action_values& gi
 				values.push ( content::folder_default { kind, stock::text ( rule.name ), stock::text ( rule.options [ i ] ) } );
 
 	for ( const stock::text& place : places )
-		if ( !tuning_write ( place, values, out.message ) )
+		if ( !tuning_write ( at, place, values, out.message ) )
 			return false;
 
 	out.message = stock::writer ( ).add ( "applied import preset " ).add ( name ).add ( " to " ).number ( places.count ( ) ).add ( places.count ( ) == 1 ? " place" : " places" ).take ( );
@@ -405,6 +405,9 @@ void workshop::tuning_links ( const action_context& at, tuning_state& state ) {
 		state.users.clear ( );
 		state.uses.clear ( );
 		state.missing.clear ( );
+		state.lost = stock::text ( );
+		state.sought = stock::text ( );
+		state.others.clear ( );
 
 	}
 
@@ -428,5 +431,34 @@ void workshop::tuning_links ( const action_context& at, tuning_state& state ) {
 		state.uses.push ( links.files [ other ].path );
 
 	state.missing = links.files [ found ].missing;
+
+}
+
+void workshop::tuning_seek ( const action_context& at, tuning_state& state ) {
+
+	stock::text wanted = content::links_key ( state.sought );
+	stock::text root = browsing_root ( *at.game );
+	content::asset_kind kind = content::kinds_of ( state.lost.empty ( ) ? state.path : state.lost );
+	content::link_role role = content::links_role ( state.lost.empty ( ) ? state.path : state.lost );
+
+	state.others.clear ( );
+
+	if ( wanted.empty ( ) || !at.intake || at.intake->busy )
+		return;
+
+	for ( const content::link_file& one : at.intake->links.files ) {
+
+		if ( one.kind != kind || one.role != role || one.path == state.path )
+			continue;
+
+		stock::text relative = querying_relative ( root, one.path );
+
+		if ( content::links_key ( relative ).find ( wanted.get ( ) ) >= 0 )
+			state.others.push ( relative );
+
+		if ( state.others.count ( ) == TUNING_OTHERS_MOST )
+			return;
+
+	}
 
 }

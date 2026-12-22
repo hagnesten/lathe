@@ -235,6 +235,8 @@ Searching for `is:unused` lists the pictures, models, sounds, fonts, maps, state
 
 ![The Content view searching for is:unused: a key, a star, a bush, a sign and a sound that nothing leads to](../media/unused-files.png)
 
+Under **Used by**, type part of a file's name and click it to use that file instead, in every scene, map, model, material and piece of code that names this one. A click on a missing name does the same for a file that was lost. It is one step to undo. Names inside binary files (`.glb`, `.fbx`) cannot be changed and are counted in the message; a model or material can only name files in its own folder or below.
+
 A name in code counts when it is in quotes, as a path or as the name of a sound in the `sounds` folder. A name the game puts together while it runs cannot be seen, so look before deleting an unused file.
 
 | Action | Does |
@@ -242,6 +244,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 | `model_export path=... to=... as=... replace=...` | Writes a model of the game as a `.glb`, `.gltf` or `.fbx` file ([play.md](play.md#models-from-files)) |
 | `content_uses file=...` | Lists the files a file names, one path per line |
 | `content_users file=...` | Lists the files that name a file |
+| `content_replace file=... with=...` | Makes every file that names the first name the second instead; the first may be missing |
 | `content_unused` | Lists the unused files with their sizes in bytes |
 | `content_missing` | Lists names that lead to no file, each after the file that holds it |
 

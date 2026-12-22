@@ -61,14 +61,26 @@ bool workshop::views_importing ( shell& made ) {
 	stock::list < stock::text > uses = tuning.uses;
 
 	views_importing_links ( made, "Used by", users, true );
+
+	if ( !users.empty ( ) )
+		views_importing_instead ( made, stock::text ( ), wanted );
+
 	views_importing_links ( made, "Uses", uses, true );
 	views_importing_links ( made, "Named but missing", tuning.missing, false );
+
+	if ( !tuning.lost.empty ( ) )
+		views_importing_instead ( made, tuning.lost, wanted );
+
 	gui::end ( ui );
+
 	if ( wanted.empty ( ) )
 		return true;
 
 	shell_act ( made, wanted.get ( ) );
 	tuning.read_for = stock::text ( );
+	tuning.lost = stock::text ( );
+	tuning.sought = stock::text ( );
+	tuning.others.clear ( );
 
 	return true;
 
@@ -287,10 +299,18 @@ void workshop::views_importing_links ( shell& made, const char* words, const sto
 		bool tinted = there && views_content_mark ( one, listing_kind_of ( one, false ), shape, color );
 		int32_t row = ui.nodes.count ( );
 
-		if ( gui::selectable ( ui, relative.get ( ), false, i ) && there ) {
+		bool picked = gui::selectable ( ui, relative.get ( ), !there && made.tuning.lost == one, i );
+
+		if ( picked && there ) {
 
 			made.content.folder = stock::path_parent ( one );
 			views_content_pick ( made, one, listing_kind_of ( one, false ) );
+
+		} else if ( picked ) {
+
+			made.tuning.lost = made.tuning.lost == one ? stock::text ( ) : one;
+			made.tuning.sought = stock::text ( );
+			made.tuning.others.clear ( );
 
 		}
 
@@ -306,6 +326,54 @@ void workshop::views_importing_links ( shell& made, const char* words, const sto
 
 	if ( files.count ( ) > IMPORTING_LINKS_MOST )
 		gui::label ( ui, stock::writer ( ).add ( "and " ).number ( files.count ( ) - IMPORTING_LINKS_MOST ).add ( " more" ).take ( ).get ( ), gui::tone::TEXT_DIM );
+
+}
+
+void workshop::views_importing_instead ( shell& made, const stock::text& lost, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	tuning_state& tuning = made.tuning;
+	stock::text typed;
+	int32_t field = ui.nodes.count ( );
+	gui::field_end how = gui::text_field ( ui, lost.empty ( ) ? "use instead" : "find missing", tuning.lost == lost ? tuning.sought.get ( ) : "", typed );
+
+	gui::field_hint ( ui, field, lost.empty ( ) ? "Use another file here: type its name" : "Find it: type the name of a file" );
+	gui::tip ( ui, field, lost.empty ( ) ? "Every file above names the other file instead; undo puts it back" : "Every file that names the missing one names the other file instead; undo puts it back" );
+
+	bool typing = ui.nodes [ field ].focused;
+
+	if ( typing )
+		typed = ui.editing;
+
+	if ( ( typing || gui::field_kept ( how ) ) && !( tuning.lost == lost && typed == tuning.sought ) ) {
+
+		tuning.lost = lost;
+		tuning.sought = typed;
+		tuning_seek ( *made.at, tuning );
+
+	}
+
+	bool here = tuning.lost == lost;
+
+	for ( int32_t i = 0; here && i < tuning.others.count ( ); i++ ) {
+
+		gui::glyph shape = gui::glyph::FILE;
+		float color [ 4 ] = { };
+		int32_t row = ui.nodes.count ( );
+
+		views_content_mark ( tuning.others [ i ], listing_kind_of ( tuning.others [ i ], false ), shape, color );
+
+		if ( gui::selectable ( ui, tuning.others [ i ].get ( ), false, IMPORTING_LINKS_MOST + i ) )
+			wanted = stock::writer ( ).add ( "content_replace file=" ).add ( actions_quoted ( lost.empty ( ) ? querying_relative ( browsing_root ( *made.at->game ), tuning.path ) : lost ) ).add ( " with=" ).add ( actions_quoted ( tuning.others [ i ] ) ).take ( );
+
+		gui::with_icon ( ui, row, shape );
+		gui::keep_end ( ui, row );
+		ui.nodes [ row ].tip = stock::writer ( ).add ( "Use " ).add ( tuning.others [ i ] ).add ( " instead" ).take ( );
+
+	}
+
+	if ( here && !tuning.sought.empty ( ) && tuning.others.empty ( ) )
+		gui::label ( ui, "No other file of this kind has that in its name", gui::tone::TEXT_DIM );
 
 }
 

@@ -9,6 +9,7 @@
 
 #define TUNING_PRESETS "import."
 #define TUNING_REFRESH 60
+#define TUNING_OTHERS_MOST 6
 
 namespace workshop {
 
@@ -26,6 +27,9 @@ namespace workshop {
 		stock::list < stock::text > uses;
 		stock::list < stock::text > missing;
 		stock::text typed;
+		stock::text lost;
+		stock::text sought;
+		stock::list < stock::text > others;
 
 	};
 
@@ -37,7 +41,7 @@ namespace workshop {
 
 	bool tuning_places ( const action_context& at, const action_values& given, stock::list < stock::text >& out, stock::text& why );
 
-	bool tuning_write ( const stock::text& place, const stock::list < content::folder_default >& values, stock::text& why );
+	bool tuning_write ( action_context& at, const stock::text& place, const stock::list < content::folder_default >& values, stock::text& why );
 
 	bool tuning_list ( action_context& at, const action_values& given, action_result& out );
 
@@ -52,6 +56,8 @@ namespace workshop {
 	bool tuning_preset_delete ( action_context& at, const action_values& given, action_result& out );
 
 	void tuning_read ( const action_context& at, tuning_state& state );
+
+	void tuning_seek ( const action_context& at, tuning_state& state );
 
 	void tuning_links ( const action_context& at, tuning_state& state );
 
