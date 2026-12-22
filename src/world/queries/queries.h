@@ -5,6 +5,7 @@
 #include "world/world/world.h"
 
 #define QUERY_TERMS_MOST 16
+#define QUERY_LOOK_NONE -1
 
 namespace world {
 
@@ -30,7 +31,9 @@ namespace world {
 		stock::list < query_term > terms;
 		stock::list < int32_t > tables;
 		int32_t tables_seen = 0;
+		uint64_t edition = 0;
 		uint64_t last_run = 0;
+		int32_t look = QUERY_LOOK_NONE;
 
 	};
 
@@ -53,6 +56,8 @@ namespace world {
 
 	bool query_add ( query& into, int32_t type, query_access access );
 
+	void query_keep ( world& in, query& of, uint64_t key );
+
 	bool query_matches ( const table& rows, const query& of );
 
 	void query_update ( const world& in, query& of );
@@ -61,7 +66,7 @@ namespace world {
 
 	bool query_each ( world& in, int32_t type, query_walk& walk, query_chunk& out );
 
-	void query_finish ( const world& in, query& of );
+	void query_finish ( world& in, query& of );
 
 	int32_t query_count ( world& in, query& of );
 

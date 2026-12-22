@@ -101,6 +101,8 @@ namespace match {
 
 	play::play_state& online_shown ( online& of );
 
+	const world::smoothing* online_smooth ( online& of );
+
 	int64_t online_unread ( const online& of, int64_t now );
 
 	void online_presses ( const online& of, play::delay_watch& presses, int64_t began, int64_t ended );

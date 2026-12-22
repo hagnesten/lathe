@@ -118,7 +118,7 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 	if ( ran > 0 ) {
 
 		of.scratch.clear ( );
-		inputs_write ( of.scratch, of.replicas.newest, of.replicas.bits, of.commands, of.tick, of.settings.repeat );
+		inputs_write ( of.scratch, of.peers.on ? static_cast < uint32_t > ( of.peers.known ) : of.replicas.newest, of.replicas.bits, of.commands, of.tick, of.settings.repeat );
 		endpoint_send ( of.link, 0, channel::UNRELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
 
 	}
@@ -132,6 +132,7 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 	}
 
 	of.events.out.clear ( );
+	following_send ( of );
 	endpoint_update ( of.link, now );
 
 	return ran;
@@ -193,9 +194,12 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		bool stamped = reader.flag ( );
 		uint64_t changes = reader.varint ( );
 		bool watching = reader.flag ( );
+		bool together = reader.flag ( );
+		uint64_t delay = reader.varint ( );
+		uint64_t guesses = reader.varint ( );
 		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 
-		if ( !reader.raw ( ticket, SEATING_TICKET_BYTES ) || !( step > 0.0 ) || step > 10.0 || slot > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS )
+		if ( !reader.raw ( ticket, SEATING_TICKET_BYTES ) || !( step > 0.0 ) || step > 10.0 || slot > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS || delay > FOLLOWING_TICKS_MOST || guesses > FOLLOWING_TICKS_MOST )
 			return;
 
 		if ( hash != of.replicas.catalog.hash ) {
@@ -230,10 +234,31 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		of.next_at = now;
 		of.sampled_to = 0;
 
+		if ( together )
+			following_start ( of.peers, static_cast < int32_t > ( delay ), static_cast < int32_t > ( guesses ) );
+
+		of.events.muted = together;
+
 		uint8_t* cell = of.in->types.tick >= 0 ? world::resource_add ( *of.in, of.in->types.tick ) : nullptr;
 
 		if ( cell )
 			stock::bytes_copy ( cell, &step, 8 );
+
+		return;
+
+	}
+
+	if ( of.peers.on && bytes [ 0 ] == MESSAGES_PEER_WORLD ) {
+
+		following_world ( of, reader );
+
+		return;
+
+	}
+
+	if ( of.peers.on && bytes [ 0 ] == MESSAGES_PEER_FRAMES ) {
+
+		following_news ( of, reader );
 
 		return;
 
@@ -285,6 +310,9 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		return;
 
 	}
+
+	if ( of.peers.on )
+		return;
 
 	if ( bytes [ 0 ] == MESSAGES_EVENT ) {
 
@@ -364,12 +392,9 @@ void net::client_side_snapshot ( client_side& of ) {
 	int64_t before = of.snapshot_tick;
 
 	arrivals_take ( of.arriving, of.snapshot_age, of.step );
-	of.snapshot_tick = tick;
 	of.snapshot_age = 0;
 	of.events.guesses.told_tick = tick;
 	of.events.guesses.told = of.replicas.answers;
-	of.slack = static_cast < int64_t > ( of.replicas.input_ack ) - tick;
-	of.slack_known = of.replicas.input_ack > 0;
 
 	world::entity owned = client_side_owned ( of );
 
@@ -409,9 +434,24 @@ void net::client_side_snapshot ( client_side& of ) {
 
 	}
 
+	if ( !client_side_steer ( of, tick, static_cast < int64_t > ( of.replicas.input_ack ) ) )
+		return;
+
+	for ( predicted& one : of.history )
+		one.tick = -1;
+
+}
+
+bool net::client_side_steer ( client_side& of, int64_t tick, int64_t heard ) {
+
 	const link* server = endpoint_link ( of.link, 0 );
 	int64_t ahead = server ? static_cast < int64_t > ( static_cast < double > ( rtt_value ( server->rtt ) ) / ( of.step * 1.0e9 ) + 0.5 ) : 0;
 	int64_t wanted = tick + ahead + of.settings.lead + 1;
+
+	of.snapshot_tick = tick;
+	of.slack = heard - tick;
+	of.slack_known = heard > 0;
+
 	bool lost = of.slack_known ? of.slack < -CLIENT_SIDE_RESYNC || of.slack > CLIENT_SIDE_RESYNC * 2 : of.tick < wanted - 2 || of.tick > wanted + CLIENT_SIDE_RESYNC * 2;
 
 	if ( lost ) {
@@ -419,10 +459,15 @@ void net::client_side_snapshot ( client_side& of ) {
 		of.tick = wanted;
 		of.resyncs++;
 
-		for ( predicted& one : of.history )
-			one.tick = -1;
-
 	}
+
+	return lost;
+
+}
+
+bool net::client_side_ready ( const client_side& of ) {
+
+	return of.welcomed && ( of.peers.on ? of.peers.loaded : of.replicas.snapshots > 0 );
 
 }
 
@@ -442,6 +487,10 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	command.view_tick = static_cast < int64_t > ( view );
 	command.view_fraction = inputs_fraction_of ( view - static_cast < double > ( command.view_tick ) );
 	inputs_put ( of.commands, command );
+
+	if ( of.peers.on )
+		return following_run ( of );
+
 	of.seen_time = view;
 	of.events.guesses.tick = of.tick;
 
@@ -833,7 +882,7 @@ bool net::client_side_seat_ask ( void* given, const lathe::seat_request& one ) {
 
 	const client_side& of = *static_cast < const client_side* > ( given );
 
-	return one.act == lathe::seat_act::ALLOWED && one.slot == of.slot && rights_has ( of.rights, one.right );
+	return one.act == lathe::seat_act::ALLOWED && !of.peers.running && one.slot == of.slot && rights_has ( of.rights, one.right );
 
 }
 
@@ -856,6 +905,15 @@ void net::client_side_ask ( client_side& of, const shot& ruled ) {
 }
 
 void net::client_side_view_begin ( client_side& of, double part ) {
+
+	if ( of.peers.on ) {
+
+		if ( of.peers.drawn )
+			of.peers.drawn->blend = static_cast < float > ( part );
+
+		return;
+
+	}
 
 	client_side_others ( of, of.view_time + part );
 
@@ -882,6 +940,9 @@ void net::client_side_view_end ( client_side& of ) {
 
 	rewind_restore ( *of.in, of.drawn );
 	of.drawn.clear ( );
+
+	if ( of.peers.on )
+		following_collect ( of );
 
 }
 

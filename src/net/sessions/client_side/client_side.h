@@ -18,6 +18,7 @@
 #include "net/prediction/arrivals/arrivals.h"
 #include "net/prediction/interpolator/interpolator.h"
 #include "net/prediction/rewinding/rewinding.h"
+#include "net/peers/following/following.h"
 #include "input/moments/moments.h"
 
 #define CLIENT_SIDE_PREDICTED 128
@@ -109,6 +110,7 @@ namespace net {
 		double offset [ 3 ] = { };
 		stock::list < rewind_saved > drawn;
 		shot_log shots;
+		peer_follow peers;
 		int64_t corrections = 0;
 		int64_t snaps = 0;
 		int64_t resyncs = 0;
@@ -141,6 +143,10 @@ namespace net {
 	void client_side_heir ( client_side& of, stock::pack_reader& in );
 
 	void client_side_snapshot ( client_side& of );
+
+	bool client_side_steer ( client_side& of, int64_t tick, int64_t heard );
+
+	bool client_side_ready ( const client_side& of );
 
 	bool client_side_tick ( client_side& of, const lathe::input& local );
 

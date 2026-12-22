@@ -379,4 +379,7 @@ void workshop::networking_describe ( const match::joined& guest, stock::writer& 
 
 	out.add ( "rtt " ).fixed ( static_cast < double > ( net::rtt_value ( server->rtt ) ) / 1.0e6, 0 ).add ( " ms, loss " ).fixed ( server->rtt.loss * 100.0, 1 ).add ( "%, up " ).fixed ( server->rates.sent_rate / 1000.0, 1 ).add ( " KB/s, down " ).fixed ( server->rates.received_rate / 1000.0, 1 ).add ( " KB/s, " ).number ( one.corrections ).add ( one.corrections == 1 ? " correction" : " corrections" );
 
+	if ( !one.peers.differs.empty ( ) )
+		out.add ( ", its game differed in " ).add ( one.peers.differs );
+
 }

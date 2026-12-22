@@ -17,6 +17,27 @@ bool world::query_add ( query& into, int32_t type, query_access access ) {
 
 }
 
+void world::query_keep ( world& in, query& of, uint64_t key ) {
+
+	for ( const query_term& term : of.terms ) {
+
+		if ( term.access != query_access::CHANGED )
+			continue;
+
+		of.look = 0;
+
+		while ( of.look < in.looks.count ( ) && in.looks [ of.look ].key != key )
+			of.look++;
+
+		if ( of.look == in.looks.count ( ) )
+			in.looks.push ( { key, 0 } );
+
+		return;
+
+	}
+
+}
+
 bool world::query_matches ( const table& rows, const query& of ) {
 
 	for ( const query_term& term : of.terms ) {
@@ -33,6 +54,14 @@ bool world::query_matches ( const table& rows, const query& of ) {
 }
 
 void world::query_update ( const world& in, query& of ) {
+
+	if ( of.edition != in.edition ) {
+
+		of.tables.clear ( );
+		of.tables_seen = 0;
+		of.edition = in.edition;
+
+	}
 
 	for ( ; of.tables_seen < in.tables.count ( ); of.tables_seen++ )
 		if ( query_matches ( in.tables [ of.tables_seen ], of ) )
@@ -66,6 +95,7 @@ bool world::query_next ( world& in, query& of, query_walk& walk, query_chunk& ou
 			continue;
 
 		bool fresh = true;
+		uint64_t since = stock::min ( of.look != QUERY_LOOK_NONE ? in.looks [ of.look ].tick : of.last_run, in.tick );
 
 		for ( const query_term& term : of.terms ) {
 
@@ -74,7 +104,7 @@ bool world::query_next ( world& in, query& of, query_walk& walk, query_chunk& ou
 
 			int32_t column = table_column_of ( rows, term.type );
 
-			fresh = fresh && place.written [ column ] > of.last_run;
+			fresh = fresh && place.written [ column ] > since;
 
 		}
 
@@ -144,9 +174,12 @@ bool world::query_each ( world& in, int32_t type, query_walk& walk, query_chunk&
 
 }
 
-void world::query_finish ( const world& in, query& of ) {
+void world::query_finish ( world& in, query& of ) {
 
 	of.last_run = in.tick;
+
+	if ( of.look != QUERY_LOOK_NONE )
+		in.looks [ of.look ].tick = in.tick;
 
 }
 

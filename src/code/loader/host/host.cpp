@@ -4,6 +4,7 @@
 #include "world/resources/resources.h"
 #include "world/events/events.h"
 #include "world/streams/streams.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -230,6 +231,7 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 		for ( int32_t t = 0; t < asked.count; t++ )
 			world::query_add ( query, asked.types [ t ], static_cast < world::query_access > ( asked.accesses [ t ] ) );
 
+		world::query_keep ( *host->in, query, stock::hash_of ( info->name ) + static_cast < uint64_t > ( q ) );
 		made->queries.push ( stock::move ( query ) );
 
 	}

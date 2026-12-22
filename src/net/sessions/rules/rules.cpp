@@ -15,7 +15,10 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "rewind_most", "Rewind", "Most milliseconds a shot puts others back, 0 to never", 0.0, 1000.0, true, &session_rules::rewind },
 	{ "send_distance", "Send distance", "Meters around a player that are sent, 0 for all", 0.0, 1000000.0, false, &session_rules::distance },
 	{ "client_rate", "Client rate", "Most kilobytes a second a client is sent", 8.0, 100000.0, true, &session_rules::rate },
-	{ "level_rate", "Level rate", "Most kilobytes a second a joining player is sent of a level it does not have", 8.0, 100000.0, true, &session_rules::level_rate }
+	{ "level_rate", "Level rate", "Most kilobytes a second a joining player is sent of a level it does not have", 8.0, 100000.0, true, &session_rules::level_rate },
+	{ "together", "Run together", "1 has every player's computer run the whole game from everyone's input, 0 has the server run it and send what changed", 0.0, 1.0, true, &session_rules::together },
+	{ "input_delay", "Input delay", "Ticks a press waits before it acts in a game run together", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::input_delay },
+	{ "guess_most", "Guess most", "Most ticks a game run together goes on without the others' input, 0 to always wait for it", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::guess_most }
 };
 
 const net::rule_setting* net::rules_find ( const char* field ) {
@@ -160,6 +163,9 @@ void net::rules_serve ( const session_rules& with, server_settings& out ) {
 	out.snapshot_every = static_cast < int32_t > ( with.every );
 	out.relevance = static_cast < float > ( with.distance );
 	out.history = static_cast < int64_t > ( with.rewind * 1.0e6 );
+	out.together = with.together > 0.0;
+	out.input_delay = static_cast < int32_t > ( with.input_delay );
+	out.guesses = static_cast < int32_t > ( with.guess_most );
 
 }
 

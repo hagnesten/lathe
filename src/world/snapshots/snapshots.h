@@ -28,6 +28,7 @@ namespace world {
 		stock::list < snapshot_table > tables;
 		stock::list < world_resource > resources;
 		stock::list < event_queue > events;
+		stock::list < look > looks;
 		store data;
 
 	};

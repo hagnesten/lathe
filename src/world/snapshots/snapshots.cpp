@@ -11,6 +11,7 @@ void world::snapshot_take ( const world& from, snapshot& out ) {
 	out.resources = from.resources;
 	out.events = from.events;
 	out.data = from.data;
+	out.looks = from.looks;
 
 	for ( const table& rows : from.tables ) {
 
@@ -55,10 +56,17 @@ bool world::snapshot_restore ( world& into, const snapshot& from ) {
 			if ( chunk.bytes.count ( ) != into.tables [ where [ i ] ].chunk_bytes )
 				return false;
 
-	world_replaced ( into );
+	int32_t kept = where.count ( );
+
+	for ( int32_t i = 0; i < where.count ( ); i++ )
+		if ( where [ i ] != i )
+			kept = into.tables.count ( );
 
 	for ( table& rows : into.tables )
 		table_release ( rows );
+
+	world_tables_cut ( into, kept );
+	world_replaced ( into );
 
 	for ( int32_t i = 0; i < from.tables.count ( ); i++ ) {
 
@@ -102,6 +110,7 @@ bool world::snapshot_restore ( world& into, const snapshot& from ) {
 
 	into.data = from.data;
 	into.tick = from.tick;
+	world_looks_take ( into, from.looks );
 
 	return true;
 

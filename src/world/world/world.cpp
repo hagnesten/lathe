@@ -43,6 +43,23 @@ void world::world_release ( world& of ) {
 
 }
 
+void world::world_looks_take ( world& into, const stock::list < look >& from ) {
+
+	for ( int32_t i = 0; i < into.looks.count ( ); i++ ) {
+
+		look& mine = into.looks [ i ];
+		const look* theirs = i < from.count ( ) && from [ i ].key == mine.key ? &from [ i ] : nullptr;
+
+		for ( int32_t f = 0; f < from.count ( ) && !theirs; f++ )
+			if ( from [ f ].key == mine.key )
+				theirs = &from [ f ];
+
+		mine.tick = theirs ? theirs->tick : 0;
+
+	}
+
+}
+
 int32_t world::world_table_for ( world& into, const int32_t* types, int32_t count ) {
 
 	uint64_t signature = table_signature ( types, count );
@@ -83,6 +100,24 @@ int32_t world::world_table_for ( world& into, const int32_t* types, int32_t coun
 		into.signatures.set ( signature, index );
 
 	return index;
+
+}
+
+void world::world_tables_cut ( world& of, int32_t count ) {
+
+	while ( of.tables.count ( ) > count ) {
+
+		table& last = of.tables.back ( );
+		uint64_t signature = table_signature ( last.types.data ( ), last.types.count ( ) );
+		const int32_t* known = of.signatures.find ( signature );
+
+		if ( known && *known == of.tables.count ( ) - 1 )
+			of.signatures.remove ( signature );
+
+		table_release ( last );
+		of.tables.pop ( );
+
+	}
 
 }
 

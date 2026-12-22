@@ -30,6 +30,13 @@ namespace world {
 
 	};
 
+	struct look {
+
+		uint64_t key = 0;
+		uint64_t tick = 0;
+
+	};
+
 	struct smoothing;
 
 	struct world;
@@ -47,6 +54,7 @@ namespace world {
 		stock::list < event_queue > events;
 		stock::table < int32_t, int32_t > event_index;
 		store data;
+		stock::list < look > looks;
 		uint64_t tick = 1;
 		uint64_t edition = 0;
 		const smoothing* smooth = nullptr;
@@ -71,9 +79,13 @@ namespace world {
 
 	void world_replaced ( world& into );
 
+	void world_looks_take ( world& into, const stock::list < look >& from );
+
 	void world_release ( world& of );
 
 	int32_t world_table_for ( world& into, const int32_t* types, int32_t count );
+
+	void world_tables_cut ( world& of, int32_t count );
 
 	entity world_create ( world& into );
 

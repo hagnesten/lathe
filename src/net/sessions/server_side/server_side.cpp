@@ -34,6 +34,15 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	}
 
 	int32_t places = stock::max ( settings.players, 1 ) + stock::max ( settings.watchers, 0 );
+
+	if ( settings.together && ( settings.players > FRAMES_PLAYERS_MOST || settings.watch_delay > 0.0 || settings.hand_over ) ) {
+
+		why = stock::text ( SERVER_SIDE_TOGETHER );
+
+		return false;
+
+	}
+
 	link_settings linking = settings.link;
 
 	linking.links_most = places + SEATING_LINKS_SPARE + ( settings.level.files.empty ( ) ? 0 : LEVELS_FETCHERS_MOST );
@@ -57,7 +66,9 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	of.events.catalog = &of.replicas.catalog;
 	of.events.ids = &of.replicas.ids;
 	of.events.flow = TYPES_FLOW_TO_CLIENTS;
-	remote_add ( plan, &of.events );
+
+	if ( !settings.together )
+		remote_add ( plan, &of.events );
 
 	int64_t step_ns = static_cast < int64_t > ( of.step * 1.0e9 );
 	int32_t ticks = step_ns > 0 ? static_cast < int32_t > ( ( settings.history + step_ns - 1 ) / step_ns ) + 2 : 2;
@@ -65,6 +76,7 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	rewind_start ( of.history, ticks + settings.snapshot_every, settings.snapshot_every );
 	of.seats.clear ( );
 	of.seats.resize ( places );
+	ordering_start ( of.order, places );
 	of.doors.clear ( );
 	of.doors.resize ( linking.links_most );
 
@@ -84,6 +96,10 @@ bool net::server_side_tick ( server_side& of, int64_t now ) {
 
 	server_side_listen ( of, now );
 	of.tick++;
+
+	if ( of.settings.together )
+		return ordering_tick ( of, now );
+
 	of.events.tick = of.tick;
 	server_side_inputs ( of );
 
@@ -141,7 +157,7 @@ void net::server_side_listen ( server_side& of, int64_t now ) {
 				left.until = now + of.settings.held;
 				left.last = input_command ( );
 				publisher_leave ( server_side_replicas ( of, one.seat ), one.seat );
-				ticking_tell ( *of.in, of.in->types.net_away, one.seat, true );
+				server_side_tell ( of, one.seat, seat_news::LOST );
 
 			} else {
 
@@ -178,7 +194,7 @@ void net::server_side_doors ( server_side& of, int64_t now ) {
 		while ( of.doors [ at ].state != door_state::SHUT && endpoint_receive ( of.link, at, got ) ) {
 
 			if ( of.doors [ at ].state == door_state::SEATED )
-				server_side_message ( of, of.doors [ at ].seat, got.bytes );
+				server_side_message ( of, of.doors [ at ].seat, got.bytes, now );
 			else if ( of.doors [ at ].state == door_state::WAITING )
 				server_side_ask ( of, at, got.bytes, now );
 			else if ( of.doors [ at ].state == door_state::FETCHING )
@@ -366,6 +382,7 @@ void net::server_side_sit ( server_side& of, int32_t slot, int32_t at, bool host
 	one.rights = rights;
 	one.ticketed = endpoint_draw ( of.link, one.ticket, SEATING_TICKET_BYTES );
 	inputs_start ( one.inputs );
+	of.order.places [ slot ] = peer_place ( );
 	of.doors [ at ] = { door_state::SEATED, slot };
 	publisher_join ( server_side_replicas ( of, slot ), slot );
 
@@ -373,9 +390,9 @@ void net::server_side_sit ( server_side& of, int32_t slot, int32_t at, bool host
 		server_side_welcome ( of, slot );
 
 	if ( before == seat_state::AWAY )
-		ticking_tell ( *of.in, of.in->types.net_away, slot, false );
+		server_side_tell ( of, slot, seat_news::BACK );
 	else if ( before == seat_state::FREE && !server_side_watching ( of, slot ) )
-		ticking_tell ( *of.in, of.in->types.net_peer, slot, true );
+		server_side_tell ( of, slot, seat_news::JOINED );
 
 }
 
@@ -520,7 +537,7 @@ bool net::server_side_seat_ask ( void* given, const lathe::seat_request& one ) {
 	switch ( one.act ) {
 
 		case lathe::seat_act::ALLOWED:
-			return rights_has ( who.rights, one.right );
+			return !of.settings.together && rights_has ( who.rights, one.right );
 
 		case lathe::seat_act::ALLOW:
 		case lathe::seat_act::FORBID:
@@ -559,7 +576,18 @@ void net::server_side_empty ( server_side& of, int32_t slot ) {
 	publisher_leave ( server_side_replicas ( of, slot ), slot );
 
 	if ( !server_side_watching ( of, slot ) )
-		ticking_tell ( *of.in, of.in->types.net_peer, slot, false );
+		server_side_tell ( of, slot, seat_news::LEFT );
+
+}
+
+void net::server_side_tell ( server_side& of, int32_t slot, seat_news what ) {
+
+	if ( of.settings.together )
+		return frames_tell ( of.order.next, slot, what );
+
+	bool away = what == seat_news::LOST || what == seat_news::BACK;
+
+	ticking_tell ( *of.in, away ? of.in->types.net_away : of.in->types.net_peer, slot, what == seat_news::LOST || what == seat_news::JOINED );
 
 }
 
@@ -569,7 +597,7 @@ bool net::server_side_watching ( const server_side& of, int32_t slot ) {
 
 }
 
-void net::server_side_message ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes ) {
+void net::server_side_message ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes, int64_t now ) {
 
 	if ( bytes.empty ( ) )
 		return;
@@ -584,7 +612,10 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 		if ( !inputs_read ( reader, given ) )
 			return;
 
-		publisher_ack ( server_side_replicas ( of, slot ), slot, given.snapshot, given.snapshot_bits );
+		if ( !of.settings.together )
+			publisher_ack ( server_side_replicas ( of, slot ), slot, given.snapshot, given.snapshot_bits );
+		else if ( given.snapshot <= of.tick )
+			of.order.places [ slot ].acked = stock::max ( of.order.places [ slot ].acked, static_cast < int64_t > ( given.snapshot ) );
 
 		for ( const input_command& command : given.commands ) {
 
@@ -604,6 +635,14 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 				one.newest = command.tick;
 
 		}
+
+		return;
+
+	}
+
+	if ( of.settings.together ) {
+
+		ordering_hear ( of, slot, reader, bytes [ 0 ], now );
 
 		return;
 
@@ -890,6 +929,9 @@ void net::server_side_welcome ( server_side& of, int32_t slot ) {
 	message.flag ( of.settings.moments.on );
 	message.varint ( static_cast < uint64_t > ( of.settings.moments.most ) );
 	message.flag ( server_side_watching ( of, slot ) );
+	message.flag ( of.settings.together );
+	message.varint ( static_cast < uint64_t > ( of.settings.input_delay ) );
+	message.varint ( static_cast < uint64_t > ( of.settings.guesses ) );
 	message.raw ( of.seats [ slot ].ticket, SEATING_TICKET_BYTES );
 	message.finish ( );
 	of.seats [ slot ].welcomed = endpoint_send ( of.link, of.seats [ slot ].link, channel::RELIABLE, message.bytes.data ( ), message.bytes.count ( ) );

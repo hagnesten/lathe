@@ -352,6 +352,13 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 	joined_update ( *of.player, now, of.playing && !of.before ? held : nullptr, 0 );
 	metering_frame ( of.measured, of.player->session, now );
 
+	if ( !of.player->session.peers.differs.empty ( ) ) {
+
+		of.problem = stock::writer ( ).add ( "this computer ran the game differently and was sent the server's again; what differed: " ).add ( of.player->session.peers.differs ).take ( );
+		of.player->session.peers.differs = stock::text ( );
+
+	}
+
 	lathe::network_end why = lathe::NETWORK_END_NONE;
 	bool other_way = of.before && !of.served && ( of.next.server.family != os::address_family::NONE || of.before->session.heir.copy.tick >= 0 );
 
@@ -372,7 +379,7 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 
 	}
 
-	if ( ( of.playing && !of.before ) || !of.player->session.welcomed || of.player->session.replicas.snapshots == 0 )
+	if ( ( of.playing && !of.before ) || !net::client_side_ready ( of.player->session ) )
 		return;
 
 	if ( of.before )
@@ -498,6 +505,12 @@ void match::online_tell ( online& of ) {
 play::play_state& match::online_shown ( online& of ) {
 
 	return of.before ? *of.before->play : of.playing ? *of.player->play : *of.alone;
+
+}
+
+const world::smoothing* match::online_smooth ( online& of ) {
+
+	return of.playing && !( of.before ? of.before : of.player )->session.peers.on ? nullptr : &online_shown ( of ).smooth;
 
 }
 

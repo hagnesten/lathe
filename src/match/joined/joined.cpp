@@ -46,6 +46,7 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 	}
 
 	of.session.rerunning = &of.play->hearing.hushed;
+	of.session.peers.drawn = game.time.smooth ? &of.play->smooth : nullptr;
 	of.play->host.output.rewinder = &of.session;
 	of.play->host.output.ray_seen = net::client_side_ray_given;
 	of.play->host.output.seat_ask = net::client_side_seat_ask;
@@ -98,7 +99,7 @@ bool match::joined_ahead ( joined& of, const input::device_frame& held, int64_t 
 	input::device_frame frame = held;
 	lathe::input given;
 
-	if ( session.sampled_to == 0 || now <= session.sampled_to )
+	if ( session.peers.on || session.sampled_to == 0 || now <= session.sampled_to )
 		return false;
 
 	input::stamps_window ( frame.changes, session.sampled_to + real - now, now - session.sampled_to );

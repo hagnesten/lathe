@@ -1354,6 +1354,21 @@
     <Filter Include="src\net">
       <UniqueIdentifier>{8045C12D-7340-CF8F-7C96-0EED5FF0523F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\peers">
+      <UniqueIdentifier>{95616AFE-3AE6-7C0B-E523-892D19CE5F46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\peers\following">
+      <UniqueIdentifier>{F917ABFE-CBF0-7402-96E0-794D67E1291F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\peers\frames">
+      <UniqueIdentifier>{7C2407B9-9C00-EE17-F121-A929A08F23A0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\peers\ordering">
+      <UniqueIdentifier>{44472D74-1249-A613-D70D-EDC47EA80DC1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\peers\worlds">
+      <UniqueIdentifier>{F2CA79F7-F04B-2DCA-D050-EF00151984B5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\prediction">
       <UniqueIdentifier>{3BBB78CF-5A00-B1DE-F7F1-EE449F177919}</UniqueIdentifier>
     </Filter>
@@ -2979,6 +2994,9 @@
     </Filter>
     <Filter Include="src\tests\patterns_tests">
       <UniqueIdentifier>{4F50BAA6-93D5-DE49-92A4-3D4BC3584A5C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\peers_tests">
+      <UniqueIdentifier>{8EC1DB7A-9598-FB20-0B68-1C46FBA242A6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\physics_tests">
       <UniqueIdentifier>{E205C218-A283-8A2F-AEDE-DD52171AB1E5}</UniqueIdentifier>
@@ -5073,6 +5091,18 @@
     <ClCompile Include="src\navigation\meshes\queries\queries.cpp">
       <Filter>src\navigation\meshes\queries</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\peers\following\following.cpp">
+      <Filter>src\net\peers\following</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\peers\frames\frames.cpp">
+      <Filter>src\net\peers\frames</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\peers\ordering\ordering.cpp">
+      <Filter>src\net\peers\ordering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\peers\worlds\worlds.cpp">
+      <Filter>src\net\peers\worlds</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\prediction\arrivals\arrivals.cpp">
       <Filter>src\net\prediction\arrivals</Filter>
     </ClCompile>
@@ -6443,6 +6473,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp">
       <Filter>src\tests\patterns_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\peers_tests\peers_tests.cpp">
+      <Filter>src\tests\peers_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp">
       <Filter>src\tests\physics_tests</Filter>
@@ -8498,6 +8531,18 @@
     <ClInclude Include="src\navigation\meshes\queries\queries.h">
       <Filter>src\navigation\meshes\queries</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\peers\following\following.h">
+      <Filter>src\net\peers\following</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\peers\frames\frames.h">
+      <Filter>src\net\peers\frames</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\peers\ordering\ordering.h">
+      <Filter>src\net\peers\ordering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\peers\worlds\worlds.h">
+      <Filter>src\net\peers\worlds</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\prediction\arrivals\arrivals.h">
       <Filter>src\net\prediction\arrivals</Filter>
     </ClInclude>
@@ -9961,6 +10006,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h">
       <Filter>src\tests\patterns_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\peers_tests\peers_tests.h">
+      <Filter>src\tests\peers_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\physics_tests\physics_tests.h">
       <Filter>src\tests\physics_tests</Filter>

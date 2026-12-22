@@ -17,11 +17,13 @@
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/rewinding/rewinding.h"
+#include "net/peers/ordering/ordering.h"
 #include "input/moments/moments.h"
 #include "sdk/lathe/lathe.h"
 
 #define SERVER_SIDE_HISTORY 300000000ll
 #define SERVER_SIDE_BUDGET_LEAST 200
+#define SERVER_SIDE_TOGETHER "a game every computer runs takes at most 16 players, no watch delay and no hand over"
 
 namespace net {
 
@@ -41,6 +43,9 @@ namespace net {
 		int32_t level_rate = 0;
 		int32_t snapshot_every = 1;
 		bool hand_over = false;
+		bool together = false;
+		int32_t input_delay = 0;
+		int32_t guesses = 0;
 		float relevance = 0.0f;
 		int64_t history = SERVER_SIDE_HISTORY;
 		input::moment_rules moments;
@@ -99,6 +104,7 @@ namespace net {
 		int64_t level_sent = 0;
 		int32_t host_slot = HEIRS_NOBODY;
 		heir_sending heir;
+		peer_order order;
 		stock::list < door > doors;
 		server_settings settings;
 		int64_t tick = 0;
@@ -152,9 +158,11 @@ namespace net {
 
 	void server_side_empty ( server_side& of, int32_t slot );
 
+	void server_side_tell ( server_side& of, int32_t slot, seat_news what );
+
 	bool server_side_watching ( const server_side& of, int32_t slot );
 
-	void server_side_message ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
+	void server_side_message ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes, int64_t now );
 
 	void server_side_inputs ( server_side& of );
 

@@ -418,6 +418,10 @@ SOURCES = \
 	src/navigation/finding/paths/paths.cpp \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
+	src/net/peers/following/following.cpp \
+	src/net/peers/frames/frames.cpp \
+	src/net/peers/ordering/ordering.cpp \
+	src/net/peers/worlds/worlds.cpp \
 	src/net/prediction/arrivals/arrivals.cpp \
 	src/net/prediction/inputs/inputs.cpp \
 	src/net/prediction/interpolator/interpolator.cpp \
@@ -901,6 +905,7 @@ SOURCES = \
 	src/tests/panels_tests/panels_tests.cpp \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
+	src/tests/peers_tests/peers_tests.cpp \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
@@ -1587,6 +1592,10 @@ HEADERS = \
 	src/navigation/finding/paths/paths.h \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
+	src/net/peers/following/following.h \
+	src/net/peers/frames/frames.h \
+	src/net/peers/ordering/ordering.h \
+	src/net/peers/worlds/worlds.h \
 	src/net/prediction/arrivals/arrivals.h \
 	src/net/prediction/inputs/inputs.h \
 	src/net/prediction/interpolator/interpolator.h \
@@ -2089,6 +2098,7 @@ HEADERS = \
 	src/tests/panels_tests/panels_tests.h \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \
+	src/tests/peers_tests/peers_tests.h \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_tests/picture_tests.h \

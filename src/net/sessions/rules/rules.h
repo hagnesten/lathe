@@ -6,7 +6,7 @@
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/client_side/client_side.h"
 
-#define RULES_COUNT 12
+#define RULES_COUNT 15
 
 namespace net {
 
@@ -24,6 +24,9 @@ namespace net {
 		double rewind = 300.0;
 		double distance = 0.0;
 		double rate = 128.0;
+		double together = 0.0;
+		double input_delay = 2.0;
+		double guess_most = 8.0;
 		stock::text feed;
 
 	};

@@ -272,6 +272,28 @@ rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
 
 first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, a cast for its own player is against the others as that player sees them; offline it is an ordinary ray cast at the present.
 
+## Running the game on every computer
+
+A game with hundreds of moving things, or a fighting game where both players must see the same frame, suits another way to play: every computer runs the whole game, and only the players' input is sent. Set `together` to 1. The game code stays as it is.
+
+The server puts everyone's input for a tick into one frame, runs the tick and sends the frame to all. A player's computer runs ahead of the frames it has, guessing that the others go on doing what they did. When a frame arrives that differs from the guess, it goes back to that tick and runs the game again from there. Sounds and pictures are not played a second time.
+
+| Setting | More of it | Less of it |
+| --- | --- | --- |
+| `input_delay` | fewer guesses are wrong, since input is sent before it acts | a press acts sooner |
+| `guess_most` | a player goes on through a longer wait for the others | less is run again. At 0 nothing is guessed: each tick waits for its frame, and with everyone's trip to the server under `input_delay` nobody notices |
+
+Once a second each player's computer sends a hash of its world for a tick the server has run too. If they differ, the server sends that player its world, and the player's console names the components and resources that were not the same.
+
+Game code has to follow a few rules:
+
+- `network.role` is `NETWORK_SERVER` on every computer, since each runs the whole game. `network.slot` is the computer's own, so a system on the tick must not read it; use `net_entity.owner`.
+- Ticks must give the same result everywhere: use the world's own random numbers, and keep everything that lasts from tick to tick in components and resources.
+- A `to_server` event travels in the frames and arrives in the same tick on every computer. A right it `needs` is checked by the server before it goes into a frame. A `to_clients` event is heard on every computer.
+- Every player's computer holds the whole game, so a cheat can show hidden players.
+
+A game run together takes at most 16 players, and its world has to fit in 1 MB when packed, since a joining player is sent all of it. It does not go with `watch_delay` or `hand_over`; the server says so and does not start.
+
 ## Network settings
 
 The Settings view's project page has them under Network, `project_set field=... value=...` changes them, and the project keeps the changed ones in one line, `network server_players 64 snapshot_every 2 ...`. The editor's hosted games and `lathe serve` use them from the next start.
@@ -290,6 +312,9 @@ The Settings view's project page has them under Network, `project_set field=... 
 | `send_distance` | 0 | meters around a player's own entity that the player is sent, 0 for everything; `net_entity.distance` overrides it for one entity |
 | `client_rate` | 128 | the most kilobytes a second each client is sent, 8 to 100000. The server slows below it by itself when packets are lost |
 | `level_rate` | 4000 | the most kilobytes a second a joining player is sent of a [level](#levels-a-player-does-not-have) it does not have, 8 to 100000 |
+| `together` | 0 | 1 has every player's computer [run the whole game](#running-the-game-on-every-computer) from everyone's input; the settings above for snapshots, drawing, rewinding and distance then do nothing |
+| `input_delay` | 2 | ticks a press waits before it acts in such a game, 0 to 32 |
+| `guess_most` | 8 | the most ticks such a game goes on without the others' input, 0 to 32 |
 
 ## Servers
 
