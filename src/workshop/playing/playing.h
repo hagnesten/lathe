@@ -45,6 +45,8 @@ namespace workshop {
 
 	stock::text playing_record_name ( const stock::text& root );
 
+	stock::text playing_tape_path ( const action_context& at, const char* wanted );
+
 	void playing_sounds ( action_context& at );
 
 	bool playing_watch_marks ( action_context& at, const action_values& given, action_result& out );

@@ -6,6 +6,7 @@
 #include "play/recording/recording.h"
 #include "workshop/actions/actions.h"
 #include "workshop/networking/networking.h"
+#include "workshop/playing/playing.h"
 #include "world/scenes/scenes.h"
 #include "world/resources/resources.h"
 #include "os/files/folders/folders.h"
@@ -282,11 +283,25 @@ void tests::a_recording_plays_the_sounds_of_its_ticks ( check& report ) {
 
 }
 
+void tests::a_recording_is_named_from_the_games_folder ( check& report ) {
+
+	workshop::action_context at;
+	workshop::project game;
+
+	game.file = stock::text ( "C:/games/kite/kite.project" );
+	report.expect ( workshop::playing_tape_path ( at, "match.replay" ) == "match.replay", "without a project a name is left as it is" );
+	at.game = &game;
+	report.expect ( workshop::playing_tape_path ( at, "tapes/match.replay" ) == "C:/games/kite/tapes/match.replay", workshop::playing_tape_path ( at, "tapes/match.replay" ).get ( ) );
+	report.expect ( workshop::playing_tape_path ( at, "D:/tapes/match.replay" ) == "D:/tapes/match.replay", "a full path is kept" );
+
+}
+
 void tests::watching_tests ( suite& into ) {
 
 	into.add ( "a_recording_is_watched_after_its_code_is_gone", a_recording_is_watched_after_its_code_is_gone );
 	into.add ( "a_networked_recording_shows_what_each_side_had", a_networked_recording_shows_what_each_side_had );
 	into.add ( "only_the_marked_parts_are_played", only_the_marked_parts_are_played );
 	into.add ( "a_recording_plays_the_sounds_of_its_ticks", a_recording_plays_the_sounds_of_its_ticks );
+	into.add ( "a_recording_is_named_from_the_games_folder", a_recording_is_named_from_the_games_folder );
 
 }

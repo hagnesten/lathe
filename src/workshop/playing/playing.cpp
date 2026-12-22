@@ -152,8 +152,8 @@ void workshop::playing_register ( action_registry& registry ) {
 	stock::list < action_argument > save;
 	stock::list < action_argument > replay;
 
-	save.push ( actions_argument ( "out", argument_kind::TEXT, "The replay file to write; without it, the next number in the recordings folder of the game", false, nullptr ) );
-	replay.push ( actions_argument ( "path", argument_kind::TEXT, "A replay file written by play_record_save", true, nullptr ) );
+	save.push ( actions_argument ( "out", argument_kind::TEXT, "The replay file to write, from the game's folder or in full; without it, the next number in the recordings folder of the game", false, nullptr ) );
+	replay.push ( actions_argument ( "path", argument_kind::TEXT, "A replay file written by play_record_save or a server, from the game's folder or in full", true, nullptr ) );
 
 	made.name = stock::text ( "play_record" );
 	made.title = stock::text ( "Record" );
@@ -239,7 +239,7 @@ bool workshop::playing_record ( action_context& at, const action_values& given, 
 bool workshop::playing_record_save ( action_context& at, const action_values& given, action_result& out ) {
 
 	const char* wanted = given.get ( "out" );
-	stock::text path = wanted ? stock::text ( wanted ) : at.game ? playing_record_name ( browsing_root ( *at.game ) ) : stock::text ( );
+	stock::text path = wanted ? playing_tape_path ( at, wanted ) : at.game ? playing_record_name ( browsing_root ( *at.game ) ) : stock::text ( );
 	bool online = at.network && at.network->running;
 
 	if ( online && at.network->recording )
@@ -283,12 +283,19 @@ stock::text workshop::playing_record_name ( const stock::text& root ) {
 
 }
 
+stock::text workshop::playing_tape_path ( const action_context& at, const char* wanted ) {
+
+	stock::text path ( wanted );
+
+	return at.game && !stock::path_is_absolute ( path ) ? stock::path_join ( browsing_root ( *at.game ), path ) : path;
+
+}
+
 bool workshop::playing_watch ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text path ( given.get ( "path" ) );
 	world::world_replay tape;
 
-	if ( !play::recording_load ( path, tape, out.message ) )
+	if ( !play::recording_load ( playing_tape_path ( at, given.get ( "path" ) ), tape, out.message ) )
 		return false;
 
 	playing_sounds ( at );
@@ -357,7 +364,7 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 
 	world::world_replay tape;
 
-	if ( !play::recording_load ( stock::text ( given.get ( "path" ) ), tape, out.message ) )
+	if ( !play::recording_load ( playing_tape_path ( at, given.get ( "path" ) ), tape, out.message ) )
 		return false;
 
 	world::replay_check checked = play::recording_check ( tape, at.game ? at.game->time : play::timing ( ), *at.modules );

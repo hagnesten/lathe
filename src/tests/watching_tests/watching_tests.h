@@ -15,6 +15,8 @@ namespace tests {
 
 	void a_recording_plays_the_sounds_of_its_ticks ( check& report );
 
+	void a_recording_is_named_from_the_games_folder ( check& report );
+
 	void watching_tests ( suite& into );
 
 }
