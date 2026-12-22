@@ -41,6 +41,7 @@
 #include "workshop/skeletons/skeletons.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/profiling/profiling.h"
+#include "workshop/bodies/bodies.h"
 #include "workshop/figures/figures.h"
 #include "workshop/machining/machining.h"
 #include "workshop/scripting/scripting.h"
@@ -798,6 +799,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	keyframes_register ( registry );
 	profiling_register ( registry );
 	figures_register ( registry );
+	bodies_register ( registry );
 	machining_register ( registry );
 	scripting_register ( registry );
 

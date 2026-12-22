@@ -8,6 +8,7 @@
 #include "stock/math/vectors/vectors.h"
 #include "models/model/model.h"
 #include "animation/skeletal/skeletons/skeletons.h"
+#include "animation/skeletal/anatomy/anatomy.h"
 #include "animation/skeletal/packing/packing.h"
 #include "animation/skeletal/machines/machines.h"
 
@@ -44,6 +45,10 @@ namespace animation {
 		stock::list < shelf_bone > sizes;
 		stock::list < stock::matrix4 > rest_worlds;
 		int32_t motion_root = -1;
+		anatomy body;
+		stock::text body_full;
+		uint64_t body_stamp = 0;
+		stock::text body_problem;
 
 	};
 
@@ -93,6 +98,14 @@ namespace animation {
 	shelf& shelf_get ( );
 
 	stock::text shelf_full ( const char* path );
+
+	stock::text shelf_beside ( const stock::text& path, const char* ending );
+
+	bool shelf_body ( const stock::text& full, const skeleton& bones, anatomy& out, uint64_t& stamp, stock::text& why );
+
+	bool shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, stock::text& why );
+
+	void shelf_clips_borrow ( shelf_model& made );
 
 	const shelf_model* shelf_model_find ( const char* path );
 

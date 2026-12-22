@@ -34,6 +34,7 @@
     <ClCompile Include="src\animation\posing\posing.cpp" />
     <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
+    <ClCompile Include="src\animation\skeletal\anatomy\anatomy.cpp" />
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp" />
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp" />
     <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp" />
@@ -41,6 +42,7 @@
     <ClCompile Include="src\animation\skeletal\packing\packing.cpp" />
     <ClCompile Include="src\animation\skeletal\poses\poses.cpp" />
     <ClCompile Include="src\animation\skeletal\ragdolls\ragdolls.cpp" />
+    <ClCompile Include="src\animation\skeletal\retargeting\retargeting.cpp" />
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp" />
     <ClCompile Include="src\animation\skeletal\sending\sending.cpp" />
     <ClCompile Include="src\animation\skeletal\shelf\shelf.cpp" />
@@ -548,6 +550,7 @@
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
     <ClCompile Include="src\tests\bookmarking_tests\bookmarking_tests.cpp" />
+    <ClCompile Include="src\tests\borrowing_tests\borrowing_tests.cpp" />
     <ClCompile Include="src\tests\breach_tests\breach_tests.cpp" />
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
@@ -679,6 +682,7 @@
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
+    <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp" />
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
@@ -749,6 +753,7 @@
     <ClCompile Include="src\tools\profiler\summary\summary.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
+    <ClCompile Include="src\workshop\bodies\bodies.cpp" />
     <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
     <ClCompile Include="src\workshop\building\building.cpp" />
@@ -816,6 +821,7 @@
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
     <ClCompile Include="src\workshop\views\animation\animation.cpp" />
+    <ClCompile Include="src\workshop\views\body\body.cpp" />
     <ClCompile Include="src\workshop\views\bones\bones.cpp" />
     <ClCompile Include="src\workshop\views\changes\changes.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
@@ -884,6 +890,7 @@
     <ClInclude Include="src\animation\posing\posing.h" />
     <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
+    <ClInclude Include="src\animation\skeletal\anatomy\anatomy.h" />
     <ClInclude Include="src\animation\skeletal\animators\animators.h" />
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h" />
     <ClInclude Include="src\animation\skeletal\limbs\limbs.h" />
@@ -891,6 +898,7 @@
     <ClInclude Include="src\animation\skeletal\packing\packing.h" />
     <ClInclude Include="src\animation\skeletal\poses\poses.h" />
     <ClInclude Include="src\animation\skeletal\ragdolls\ragdolls.h" />
+    <ClInclude Include="src\animation\skeletal\retargeting\retargeting.h" />
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h" />
     <ClInclude Include="src\animation\skeletal\sending\sending.h" />
     <ClInclude Include="src\animation\skeletal\shelf\shelf.h" />
@@ -1437,6 +1445,7 @@
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
     <ClInclude Include="src\tests\bookmarking_tests\bookmarking_tests.h" />
+    <ClInclude Include="src\tests\borrowing_tests\borrowing_tests.h" />
     <ClInclude Include="src\tests\breach_tests\breach_tests.h" />
     <ClInclude Include="src\tests\budget_tests\budget_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
@@ -1569,6 +1578,7 @@
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
+    <ClInclude Include="src\tests\retarget_tests\retarget_tests.h" />
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
@@ -1639,6 +1649,7 @@
     <ClInclude Include="src\tools\profiler\summary\summary.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
+    <ClInclude Include="src\workshop\bodies\bodies.h" />
     <ClInclude Include="src\workshop\bookmarking\bookmarking.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
     <ClInclude Include="src\workshop\brushes\brushes.h" />
@@ -1707,6 +1718,7 @@
     <ClInclude Include="src\workshop\tutoring\tutoring.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />
+    <ClInclude Include="src\workshop\views\body\body.h" />
     <ClInclude Include="src\workshop\views\bones\bones.h" />
     <ClInclude Include="src\workshop\views\changes\changes.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />

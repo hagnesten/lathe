@@ -25,6 +25,7 @@
 #define EDITING_ZOOM_MOST 200
 #define EDITING_SHOT_SETTLE 20000000000ll
 #define EDITING_SHOT_REST 2000000
+#define EDITING_MODELS "*.gltf;*.glb;*.obj;*.fbx"
 
 namespace program {
 
@@ -117,7 +118,11 @@ namespace program {
 
 	void editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 
-	void editing_turned_browse ( doing_state& state, workshop::shell& made, os::window* shown );
+	bool editing_pick_inside ( const doing_state& state, workshop::shell& made, os::window* shown, const char* title, const char* kinds, const char* pattern, stock::text& out );
+
+	void editing_body_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
+	void editing_turned_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 

@@ -40,6 +40,7 @@ SOURCES = \
 	src/animation/posing/posing.cpp \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
+	src/animation/skeletal/anatomy/anatomy.cpp \
 	src/animation/skeletal/animators/animators.cpp \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
 	src/animation/skeletal/limbs/limbs.cpp \
@@ -47,6 +48,7 @@ SOURCES = \
 	src/animation/skeletal/packing/packing.cpp \
 	src/animation/skeletal/poses/poses.cpp \
 	src/animation/skeletal/ragdolls/ragdolls.cpp \
+	src/animation/skeletal/retargeting/retargeting.cpp \
 	src/animation/skeletal/sampling/sampling.cpp \
 	src/animation/skeletal/sending/sending.cpp \
 	src/animation/skeletal/shelf/shelf.cpp \
@@ -580,6 +582,7 @@ SOURCES = \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
 	src/tests/bookmarking_tests/bookmarking_tests.cpp \
+	src/tests/borrowing_tests/borrowing_tests.cpp \
 	src/tests/breach_tests/breach_tests.cpp \
 	src/tests/budget_tests/budget_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
@@ -711,6 +714,7 @@ SOURCES = \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/replication_tests/replication_tests.cpp \
+	src/tests/retarget_tests/retarget_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
@@ -781,6 +785,7 @@ SOURCES = \
 	src/tools/profiler/summary/summary.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
+	src/workshop/bodies/bodies.cpp \
 	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
 	src/workshop/building/building.cpp \
@@ -848,6 +853,7 @@ SOURCES = \
 	src/workshop/tutoring/tutoring.cpp \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/views/animation/animation.cpp \
+	src/workshop/views/body/body.cpp \
 	src/workshop/views/bones/bones.cpp \
 	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/code/code.cpp \
@@ -916,6 +922,7 @@ HEADERS = \
 	src/animation/posing/posing.h \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
+	src/animation/skeletal/anatomy/anatomy.h \
 	src/animation/skeletal/animators/animators.h \
 	src/animation/skeletal/hitboxes/hitboxes.h \
 	src/animation/skeletal/limbs/limbs.h \
@@ -923,6 +930,7 @@ HEADERS = \
 	src/animation/skeletal/packing/packing.h \
 	src/animation/skeletal/poses/poses.h \
 	src/animation/skeletal/ragdolls/ragdolls.h \
+	src/animation/skeletal/retargeting/retargeting.h \
 	src/animation/skeletal/sampling/sampling.h \
 	src/animation/skeletal/sending/sending.h \
 	src/animation/skeletal/shelf/shelf.h \
@@ -1483,6 +1491,7 @@ HEADERS = \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
 	src/tests/bookmarking_tests/bookmarking_tests.h \
+	src/tests/borrowing_tests/borrowing_tests.h \
 	src/tests/breach_tests/breach_tests.h \
 	src/tests/budget_tests/budget_tests.h \
 	src/tests/build_tests/build_tests.h \
@@ -1615,6 +1624,7 @@ HEADERS = \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/replays_tests/replays_tests.h \
 	src/tests/replication_tests/replication_tests.h \
+	src/tests/retarget_tests/retarget_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/scene_tests/scene_tests.h \
@@ -1685,6 +1695,7 @@ HEADERS = \
 	src/tools/profiler/summary/summary.h \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \
+	src/workshop/bodies/bodies.h \
 	src/workshop/bookmarking/bookmarking.h \
 	src/workshop/browsing/browsing.h \
 	src/workshop/brushes/brushes.h \
@@ -1753,6 +1764,7 @@ HEADERS = \
 	src/workshop/tutoring/tutoring.h \
 	src/workshop/versioning/versioning.h \
 	src/workshop/views/animation/animation.h \
+	src/workshop/views/body/body.h \
 	src/workshop/views/bones/bones.h \
 	src/workshop/views/changes/changes.h \
 	src/workshop/views/code/code.h \

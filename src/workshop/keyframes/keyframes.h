@@ -63,6 +63,9 @@ namespace workshop {
 		bool figure_scrubbing = false;
 		float figure_scroll = 0.0f;
 		double figure_clock = 0.0;
+		bool figure_body = false;
+		int32_t body_part = 0;
+		bool body_browse = false;
 
 	};
 

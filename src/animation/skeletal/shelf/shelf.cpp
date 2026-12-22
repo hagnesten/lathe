@@ -1,5 +1,6 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
+#include "animation/skeletal/retargeting/retargeting.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
@@ -95,6 +96,78 @@ stock::text animation::shelf_full ( const char* path ) {
 
 }
 
+stock::text animation::shelf_beside ( const stock::text& path, const char* ending ) {
+
+	return stock::path_join ( stock::path_parent ( path ), stock::writer ( ).add ( stock::path_stem ( path ) ).add ( ending ).take ( ) );
+
+}
+
+bool animation::shelf_body ( const stock::text& full, const skeleton& bones, anatomy& out, uint64_t& stamp, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+
+	anatomy_make ( bones, out );
+
+	if ( os::file_load ( shelf_beside ( full, ".body" ), bytes ) != os::file_error::NONE )
+		return true;
+
+	const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
+
+	stamp = machines_stamp ( letters, bytes.count ( ) );
+
+	if ( anatomy_read ( letters, bytes.count ( ), bones, out, why ) )
+		return true;
+
+	anatomy_make ( bones, out );
+
+	return false;
+
+}
+
+bool animation::shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, stock::text& why ) {
+
+	models::model from;
+	skeleton from_bones;
+	anatomy from_body;
+	retarget_plan plan;
+	stock::text full = shelf_full ( path.get ( ) );
+	stock::text problem;
+	uint64_t stamp = 0;
+	bool fine = models::model_load ( full, from, problem ) && skeletons_make ( from, from_bones, problem ) && shelf_body ( full, from_bones, from_body, stamp, problem ) && retargeting_plan ( from_bones, from_body, bones, body, plan, problem );
+
+	for ( int32_t c = 0; fine && c < from.clips.count ( ); c++ ) {
+
+		models::model_clip fitted;
+
+		fine = retargeting_clip ( plan, from.clips [ c ], fitted, problem );
+		out.push ( stock::move ( fitted ) );
+
+	}
+
+	if ( !fine )
+		why = stock::writer ( ).add ( "cannot borrow clips from " ).add ( path ).add ( ": " ).add ( problem ).take ( );
+
+	return fine;
+
+}
+
+void animation::shelf_clips_borrow ( shelf_model& made ) {
+
+	for ( const stock::text& path : made.body.borrowed ) {
+
+		stock::list < models::model_clip > fitted;
+
+		if ( !shelf_borrow ( made.bones, made.body, path, fitted, made.body_problem ) )
+			continue;
+
+		for ( models::model_clip& clip : fitted )
+			if ( shelf_clip_find ( made, clip.name.get ( ) ) < 0 )
+				made.clips.push ( stock::move ( clip ) );
+
+	}
+
+}
+
 const animation::shelf_model* animation::shelf_model_find ( const char* path ) {
 
 	if ( !path || !path [ 0 ] )
@@ -135,6 +208,9 @@ bool animation::shelf_model_load ( shelf_model& made ) {
 
 	made.clips = data.clips;
 	made.skins = data.skins;
+	made.body_full = shelf_beside ( made.full, ".body" );
+	shelf_body ( made.full, made.bones, made.body, made.body_stamp, made.body_problem );
+	shelf_clips_borrow ( made );
 	skeletons_rest ( made.bones, made.rest );
 
 	for ( const models::model_clip& clip : made.clips ) {
@@ -363,8 +439,19 @@ void animation::shelf_forget ( const char* path ) {
 	stock::text full = shelf_full ( path );
 	auto named = [ & ] ( const auto& one ) { return one.full == full || one.path == path; };
 
-	shelf_remove ( kept.ragdolls, [ & ] ( const shelf_ragdoll& one ) { return named ( one ) || named ( *one.model ); } );
-	shelf_remove ( kept.models, named );
+	auto rests_on = [ & ] ( const shelf_model& one ) {
+
+		bool found = named ( one ) || one.body_full == full;
+
+		for ( const stock::text& borrowed : one.body.borrowed )
+			found = found || shelf_full ( borrowed.get ( ) ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full;
+
+		return found;
+
+	};
+
+	shelf_remove ( kept.ragdolls, [ & ] ( const shelf_ragdoll& one ) { return named ( one ) || rests_on ( *one.model ); } );
+	shelf_remove ( kept.models, rests_on );
 	shelf_remove ( kept.machines, named );
 
 }
@@ -393,6 +480,20 @@ bool animation::shelf_refresh ( const char* path ) {
 				kept = true;
 
 			}
+
+		}
+
+		for ( const shelf_model* one : shelf_now.open->models ) {
+
+			if ( one->body_full == full ) {
+
+				stamp = one->body_stamp;
+				kept = true;
+
+			}
+
+			for ( const stock::text& borrowed : one->body.borrowed )
+				kept = kept || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full;
 
 		}
 

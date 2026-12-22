@@ -25,6 +25,7 @@
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
+#include "world/lines/lines.h"
 #include "code/live/session/session.h"
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
@@ -35,6 +36,7 @@
 #include "workshop/emblem/emblem.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/views/motion/motion.h"
 #include "os/window/appearance/appearance.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
@@ -584,44 +586,62 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 
 }
 
-void program::editing_turned_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
+bool program::editing_pick_inside ( const doing_state& state, workshop::shell& made, os::window* shown, const char* title, const char* kinds, const char* pattern, stock::text& out ) {
 
-	stock::text field = made.turning.browse;
 	stock::list < stock::text > picked;
-	stock::text relative;
-
-	made.turning.browse = stock::text ( );
 
 	if ( !state.at.game )
-		return;
+		return false;
 
 	if ( !os::dialog_supported ( ) ) {
 
 		workshop::shell_say ( made, "type the path in the field; there is no file dialog here" );
 
-		return;
+		return false;
 
 	}
+
+	stock::text root = stock::path_normalize ( workshop::browsing_root ( *state.at.game ) );
+
+	if ( !shown || !os::dialog_pick ( shown, title, root, kinds, pattern, false, picked ) )
+		return false;
+
+	if ( stock::path_relative_to ( stock::path_normalize ( picked [ 0 ] ), root, out ) )
+		return true;
+
+	workshop::shell_say ( made, "pick a file inside the game's folder" );
+
+	return false;
+
+}
+
+void program::editing_body_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	world::entity one = workshop::views_motion_figure ( made );
+	stock::text relative;
+
+	made.animation.body_browse = false;
+
+	if ( one.valid ( ) && editing_pick_inside ( state, made, shown, "Pick a model to borrow clips from", "Models", EDITING_MODELS, relative ) )
+		workshop::shell_act ( made, stock::writer ( ).add ( "body_borrow id=@" ).natural ( world::scene_key ( *made.doc->in, one ) ).add ( " path=" ).add ( workshop::actions_quoted ( relative ) ).get ( ) );
+
+}
+
+void program::editing_turned_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text field = made.turning.browse;
+	stock::text relative;
+
+	made.turning.browse = stock::text ( );
 
 	bool sheet = field == "sheet";
 	bool model = field == "model";
 	const char* title = sheet ? "Pick a turned sheet" : model ? "Pick a model" : "Pick a palette picture";
 	const char* kinds = sheet ? "Turned sheets" : model ? "Models" : "Pictures";
-	const char* pattern = sheet ? "*.turned" : model ? "*.gltf;*.glb;*.obj;*.fbx" : "*.png;*.bmp;*.tga";
-	stock::text root = stock::path_normalize ( workshop::browsing_root ( *state.at.game ) );
+	const char* pattern = sheet ? "*.turned" : model ? EDITING_MODELS : "*.png;*.bmp;*.tga";
 
-	if ( !shown || !os::dialog_pick ( shown, title, root, kinds, pattern, false, picked ) )
+	if ( !editing_pick_inside ( state, made, shown, title, kinds, pattern, relative ) )
 		return;
-
-	stock::text chosen = stock::path_normalize ( picked [ 0 ] );
-
-	if ( !stock::path_relative_to ( chosen, root, relative ) ) {
-
-		workshop::shell_say ( made, "pick a file inside the game's folder" );
-
-		return;
-
-	}
 
 	if ( sheet )
 		made.turning.path = relative;
@@ -1658,6 +1678,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( !made.turning.browse.empty ( ) && feed.empty ( ) )
 			editing_turned_browse ( state, made, shown );
+
+		if ( made.animation.body_browse && feed.empty ( ) )
+			editing_body_browse ( state, made, shown );
 
 		if ( made.project_changed ) {
 

@@ -37,6 +37,9 @@
     <Filter Include="src\animation\skeletal">
       <UniqueIdentifier>{0093206B-FC1F-874E-030E-8714F4B82B81}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\anatomy">
+      <UniqueIdentifier>{4DA8A080-C292-2F20-39DD-6E4BD882BC9C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\animators">
       <UniqueIdentifier>{2D440D3E-3188-7A1A-C9F7-4B456B3BCC45}</UniqueIdentifier>
     </Filter>
@@ -57,6 +60,9 @@
     </Filter>
     <Filter Include="src\animation\skeletal\ragdolls">
       <UniqueIdentifier>{8D69B77D-CD3E-6542-6926-AE872819E3D2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\skeletal\retargeting">
+      <UniqueIdentifier>{AFA633E0-5DBB-1660-94F5-37D1FDEC82AF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\animation\skeletal\sampling">
       <UniqueIdentifier>{82D69290-588C-2C93-D1B3-5D8F9C686A82}</UniqueIdentifier>
@@ -1975,6 +1981,9 @@
     <Filter Include="src\tests\bookmarking_tests">
       <UniqueIdentifier>{C911C4F7-FA9B-D9AC-0CBD-43150BE0390E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\borrowing_tests">
+      <UniqueIdentifier>{3F7D7218-9DB2-4490-1440-728899AFB71C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\breach_tests">
       <UniqueIdentifier>{42C69B43-073B-852C-F867-8B7761D6588D}</UniqueIdentifier>
     </Filter>
@@ -2374,6 +2383,9 @@
     <Filter Include="src\tests\replication_tests">
       <UniqueIdentifier>{2CCF79B7-AF89-9913-4802-9A8623881B9C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\retarget_tests">
+      <UniqueIdentifier>{B1600DC9-14FB-F3C1-BEBB-3C2C7C3754EA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\rigs_tests">
       <UniqueIdentifier>{08068BD5-7F83-7F30-4953-24FDF6969094}</UniqueIdentifier>
     </Filter>
@@ -2593,6 +2605,9 @@
     <Filter Include="src\workshop\arranging">
       <UniqueIdentifier>{44BF300A-FCE4-593B-09D8-C16853D82460}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\bodies">
+      <UniqueIdentifier>{50A09475-4F0E-93E0-763B-97BC671B096A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\bookmarking">
       <UniqueIdentifier>{A45D6D9D-63D9-5556-EB95-FC6713DD459B}</UniqueIdentifier>
     </Filter>
@@ -2800,6 +2815,9 @@
     <Filter Include="src\workshop\views\animation">
       <UniqueIdentifier>{6B1E0095-07F0-14D9-C2F6-19FE2FA2B3C5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\body">
+      <UniqueIdentifier>{2DA19C15-AE1A-2179-3633-E1FFADA2BC2E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\bones">
       <UniqueIdentifier>{2436D9C3-E56D-9F47-8185-316C14F8A4AD}</UniqueIdentifier>
     </Filter>
@@ -3003,6 +3021,9 @@
     <ClCompile Include="src\animation\rigs\rigs.cpp">
       <Filter>src\animation\rigs</Filter>
     </ClCompile>
+    <ClCompile Include="src\animation\skeletal\anatomy\anatomy.cpp">
+      <Filter>src\animation\skeletal\anatomy</Filter>
+    </ClCompile>
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp">
       <Filter>src\animation\skeletal\animators</Filter>
     </ClCompile>
@@ -3023,6 +3044,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\ragdolls\ragdolls.cpp">
       <Filter>src\animation\skeletal\ragdolls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\retargeting\retargeting.cpp">
+      <Filter>src\animation\skeletal\retargeting</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp">
       <Filter>src\animation\skeletal\sampling</Filter>
@@ -4545,6 +4569,9 @@
     <ClCompile Include="src\tests\bookmarking_tests\bookmarking_tests.cpp">
       <Filter>src\tests\bookmarking_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\borrowing_tests\borrowing_tests.cpp">
+      <Filter>src\tests\borrowing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\breach_tests\breach_tests.cpp">
       <Filter>src\tests\breach_tests</Filter>
     </ClCompile>
@@ -4938,6 +4965,9 @@
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp">
       <Filter>src\tests\replication_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp">
+      <Filter>src\tests\retarget_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp">
       <Filter>src\tests\rigs_tests</Filter>
     </ClCompile>
@@ -5148,6 +5178,9 @@
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <Filter>src\workshop\arranging</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\bodies\bodies.cpp">
+      <Filter>src\workshop\bodies</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp">
       <Filter>src\workshop\bookmarking</Filter>
     </ClCompile>
@@ -5349,6 +5382,9 @@
     <ClCompile Include="src\workshop\views\animation\animation.cpp">
       <Filter>src\workshop\views\animation</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\body\body.cpp">
+      <Filter>src\workshop\views\body</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\bones\bones.cpp">
       <Filter>src\workshop\views\bones</Filter>
     </ClCompile>
@@ -5549,6 +5585,9 @@
     <ClInclude Include="src\animation\rigs\rigs.h">
       <Filter>src\animation\rigs</Filter>
     </ClInclude>
+    <ClInclude Include="src\animation\skeletal\anatomy\anatomy.h">
+      <Filter>src\animation\skeletal\anatomy</Filter>
+    </ClInclude>
     <ClInclude Include="src\animation\skeletal\animators\animators.h">
       <Filter>src\animation\skeletal\animators</Filter>
     </ClInclude>
@@ -5569,6 +5608,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\ragdolls\ragdolls.h">
       <Filter>src\animation\skeletal\ragdolls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\retargeting\retargeting.h">
+      <Filter>src\animation\skeletal\retargeting</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h">
       <Filter>src\animation\skeletal\sampling</Filter>
@@ -7208,6 +7250,9 @@
     <ClInclude Include="src\tests\bookmarking_tests\bookmarking_tests.h">
       <Filter>src\tests\bookmarking_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\borrowing_tests\borrowing_tests.h">
+      <Filter>src\tests\borrowing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\breach_tests\breach_tests.h">
       <Filter>src\tests\breach_tests</Filter>
     </ClInclude>
@@ -7604,6 +7649,9 @@
     <ClInclude Include="src\tests\replication_tests\replication_tests.h">
       <Filter>src\tests\replication_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\retarget_tests\retarget_tests.h">
+      <Filter>src\tests\retarget_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h">
       <Filter>src\tests\rigs_tests</Filter>
     </ClInclude>
@@ -7814,6 +7862,9 @@
     <ClInclude Include="src\workshop\arranging\arranging.h">
       <Filter>src\workshop\arranging</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\bodies\bodies.h">
+      <Filter>src\workshop\bodies</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\bookmarking\bookmarking.h">
       <Filter>src\workshop\bookmarking</Filter>
     </ClInclude>
@@ -8017,6 +8068,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\animation\animation.h">
       <Filter>src\workshop\views\animation</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\body\body.h">
+      <Filter>src\workshop\views\body</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\bones\bones.h">
       <Filter>src\workshop\views\bones</Filter>

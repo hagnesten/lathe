@@ -8,6 +8,7 @@
 #include "tests/binary_tests/binary_tests.h"
 #include "tests/bodies_tests/bodies_tests.h"
 #include "tests/bookmarking_tests/bookmarking_tests.h"
+#include "tests/borrowing_tests/borrowing_tests.h"
 #include "tests/breach_tests/breach_tests.h"
 #include "tests/budget_tests/budget_tests.h"
 #include "tests/build_tests/build_tests.h"
@@ -132,6 +133,7 @@
 #include "tests/registry_tests/registry_tests.h"
 #include "tests/replays_tests/replays_tests.h"
 #include "tests/replication_tests/replication_tests.h"
+#include "tests/retarget_tests/retarget_tests.h"
 #include "tests/rigs_tests/rigs_tests.h"
 #include "tests/scene_tests/scene_tests.h"
 #include "tests/scenes_tests/scenes_tests.h"
@@ -203,6 +205,7 @@ void tests::areas_add ( suite& into ) {
 	binary_tests ( into );
 	bodies_tests ( into );
 	bookmarking_tests ( into );
+	borrowing_tests ( into );
 	breach_tests ( into );
 	budget_tests ( into );
 	build_tests ( into );
@@ -327,6 +330,7 @@ void tests::areas_add ( suite& into ) {
 	registry_tests ( into );
 	replays_tests ( into );
 	replication_tests ( into );
+	retarget_tests ( into );
 	rigs_tests ( into );
 	scene_tests ( into );
 	scenes_tests ( into );

@@ -1,5 +1,6 @@
 #include "workshop/views/motion/motion.h"
 #include "workshop/views/animation/animation.h"
+#include "workshop/views/body/body.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/figures/figures.h"
@@ -203,17 +204,28 @@ void workshop::views_motion ( shell& made ) {
 	gui::grow ( ui, box, 1.0f );
 	views_motion_play ( made );
 
-	if ( model && !model->failed )
+	bool shown = model && !model->failed;
+
+	if ( shown )
 		views_motion_bar ( made, one, *model, wanted );
 
-	int32_t at = gui::viewport ( ui, "motion sheet", views_motion_draw, &made );
-	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
+	if ( shown && made.animation.figure_body ) {
 
-	gui::grow ( ui, at, 1.0f );
-	gui::end ( ui );
+		views_body ( made, world::scene_key ( *made.doc->in, one ), *model, wanted );
+		gui::end ( ui );
 
-	if ( before )
-		views_motion_input ( made, before->x, before->y, before->width, before->height );
+	} else {
+
+		int32_t at = gui::viewport ( ui, "motion sheet", views_motion_draw, &made );
+		const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
+
+		gui::grow ( ui, at, 1.0f );
+		gui::end ( ui );
+
+		if ( before )
+			views_motion_input ( made, before->x, before->y, before->width, before->height );
+
+	}
 
 	if ( !wanted.empty ( ) )
 		shell_act ( made, wanted.get ( ) );
@@ -270,6 +282,9 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 	when.fixed ( mine ? state.figure.time : 0.0f, 2 ).add ( " s / " ).fixed ( views_motion_length ( made, one, model ), 2 ).add ( " s" );
 	gui::label ( ui, when.get ( ), gui::tone::TEXT_DIM, 1 );
 	gui::space ( ui, "motion gap", 1.0f );
+
+	if ( views_space_tool_button ( made, "Body", "body_edit", gui::glyph::HIERARCHY, state.figure_body ) )
+		wanted = stock::text ( state.figure_body ? "body_edit shown=false" : "body_edit" );
 
 	if ( views_space_tool_button ( made, "Rest pose", "animation_preview_3d", gui::glyph::UNDO, false ) )
 		wanted = stock::text ( stock::writer ( ).add ( "animation_preview_3d id=@" ).natural ( key ).get ( ) );

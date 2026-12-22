@@ -298,6 +298,27 @@ Clips are packed for playing. Each channel is packed on its own, within a stated
 
 Packed rotations blend between keys by normalized linear interpolation, which is far cheaper than spherical interpolation; the packing measures every choice against the clip's true curve, so the result stays within the error. A two second clip of 60 joints moving every channel at 30 keys a second packs from 251,760 bytes to 95,894, sampled 4,000 times and at every key within 0.25 mm and 0.0006 radians.
 
+## Bodies and borrowed clips
+
+A model with a human body can use the clips of any other such model, whatever their joints are called, however long their arms and legs are and whichever pose they rest in.
+
+The engine reads which joint is which part of the body from the joints' names: hips, neck and head, and on each side the shoulder, arm, forearm, hand, thigh, shin, foot, toe and three joints each of the thumb and the index, middle, ring and little finger, 49 parts in all. The usual ways of naming joints are known, such as `LeftForeArm`, `lowerarm_l`, `L_Elbow` and `Forearm L`. The spine is every joint between the hips and the neck. Fingers, toes, shoulders and the neck may be missing.
+
+A `.body` file beside the model, such as `art/hero.body` for `art/hero.glb`, says what the names do not, and which models to borrow clips from:
+
+```json
+{
+	"parts": { "left hand": "Paw.L", "right hand": "Paw.R", "head": "" },
+	"borrow": [ "art/walks.glb" ]
+}
+```
+
+A part put on an empty name has no joint. The borrowed clips join the model's own when it is loaded, under their own names, so animators, state machines and the Animation view use them like any other clip; where both models have a clip of the same name the model keeps its own. The files are watched: a change to either model or its body file is seen at once in the editor.
+
+Fitting a clip compares how both models rest. The bodies are turned to face the same way and each limb of one is lined up with the same limb of the other, so a model resting with its arms out and one resting with them lowered still raise their arms equally high. Every joint then turns as its counterpart turns. A spine with more or fewer joints shares out the same bend over its length. The hips travel by the ratio of the two bodies' leg lengths, and each foot is put back where the first body's foot was, by the same ratio, so feet stay on the ground when thighs and shins differ in proportion. A clip is fitted at 60 poses a second and then packed like the others.
+
+In the Animation view, **Body** shows the parts with their joints on the left, the joints to pick from in the middle and the models borrowed from on the right. `body_part_set`, `body_borrow` and `body_borrow_stop` are the same steps as commands, each undone like any other edit; `body_read` gives the body as JSON, with what keeps a model from being borrowed.
+
 ## 3D animators
 
 A character is an entity with a `model_3d`, a `skeleton_3d` and an `animator_3d`. On every fixed tick the built-in system `lathe_animate`, after the 2D animators, takes the 3D animators in stable-id order, poses each from its clips and writes the pose into its `skeleton_3d`; the drawer bends the model to that pose. Poses, times, fades and the state of each machine are plain bytes in the scene, so characters save, undo, rewind and replay with everything else, and the same inputs give the same bits on Windows and Linux, in debug and release builds.
