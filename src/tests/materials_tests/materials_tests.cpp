@@ -905,6 +905,34 @@ void tests::materials_say_what_is_wrong_with_code ( check& report ) {
 
 }
 
+void tests::materials_leave_nothing_open ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	const uint8_t dark [ 4 ] = { 0, 0, 0, 255 };
+	const uint8_t light [ 4 ] = { 255, 255, 255, 255 };
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && materials_begin ( report, one ) ) {
+
+		bool written = materials_picture ( one, "where.tga", "abab", dark, light ) && materials_write ( one, "blue.shade", "surface paint ( surface made, surface_place at ) {\n\tmade.color.b = 1.0;\n\treturn made;\n}\n" ) && materials_write ( one, "blue.material", "lathe material 1\ncode \"blue.shade\"\n" ) && materials_write ( one, "clear.material", "lathe material 1\nfrom \"blue.material\"\nblend see_through\n" ) && materials_write ( one, "layered.material", "lathe material 1\npicture \"where.tga\"\nlayer1 \"blue.material\"\nlayers \"where.tga\"\n" );
+
+		report.expect ( written, "three materials are written" );
+		one.items.push ( materials_pane ( "blue.material", -0.6f, 0.0f ) );
+		one.items.push ( materials_pane ( "clear.material", 0.0f, 0.0f ) );
+		one.items.push ( materials_pane ( "layered.material", 0.6f, 0.0f ) );
+
+		int32_t before = gpu::objects_alive ( on );
+
+		if ( materials_draw ( report, on, one, pixels, 3 ) )
+			report.same ( gpu::objects_alive ( on ), before, "after the canvas stops, none of its buffers, textures, shaders and pipelines is left on the device" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
 void tests::materials_tests ( suite& into ) {
 
 	into.add ( "materials_files_read_and_write_the_same", materials_files_read_and_write_the_same );
@@ -924,5 +952,6 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_face_right_on_squashed_shapes", materials_face_right_on_squashed_shapes );
 	into.add ( "materials_ship_with_what_they_name", materials_ship_with_what_they_name );
 	into.add ( "materials_say_what_is_wrong_with_code", materials_say_what_is_wrong_with_code );
+	into.add ( "materials_leave_nothing_open", materials_leave_nothing_open );
 
 }

@@ -80,6 +80,8 @@ namespace tests {
 
 	void materials_say_what_is_wrong_with_code ( check& report );
 
+	void materials_leave_nothing_open ( check& report );
+
 	void materials_tests ( suite& into );
 
 }
