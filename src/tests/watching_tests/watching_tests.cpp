@@ -70,6 +70,17 @@ void tests::a_recording_is_watched_after_its_code_is_gone ( check& report ) {
 
 	report.expect ( places [ 90 ] > places [ 0 ], "the module moves the entity while it is recorded" );
 	report.expect ( workshop::actions_command ( registry, at, save.get ( ) ).fine && !workshop::actions_command ( registry, at, watch.get ( ) ).fine, "a recording is saved, and not watched while the game plays" );
+
+	workshop::project game;
+
+	game.file = stock::path_join ( root, "kite.project" );
+	at.game = &game;
+
+	workshop::action_result first = workshop::actions_command ( registry, at, "play_record_save" );
+	workshop::action_result second = workshop::actions_command ( registry, at, "play_record_save" );
+
+	report.expect ( first.fine && second.fine && first.value == stock::path_join ( root, "recordings/1.replay" ) && second.value == stock::path_join ( root, "recordings/2.replay" ), stock::text ( stock::writer ( ).add ( "without a name it is numbered in the game's recordings folder: " ).add ( first.message ).add ( ", " ).add ( second.message ).get ( ) ).get ( ) );
+	at.game = nullptr;
 	workshop::actions_command ( registry, at, "play_stop" );
 	modules.clear ( );
 

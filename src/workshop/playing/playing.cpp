@@ -238,8 +238,8 @@ bool workshop::playing_record ( action_context& at, const action_values& given, 
 
 bool workshop::playing_record_save ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* wanted = given.get ( "out" );
-	stock::text path = wanted ? playing_tape_path ( at, wanted ) : at.game ? playing_record_name ( browsing_root ( *at.game ) ) : stock::text ( );
+	stock::text wanted ( given.get ( "out" ) );
+	stock::text path = !wanted.empty ( ) ? playing_tape_path ( at, wanted.get ( ) ) : at.game ? playing_record_name ( browsing_root ( *at.game ) ) : stock::text ( );
 	bool online = at.network && at.network->running;
 
 	if ( online && at.network->recording )
