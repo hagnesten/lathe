@@ -196,7 +196,7 @@ bool workshop::surfacing_set ( action_context& at, const action_values& given, a
 	line.out.add ( "lathe material 1\n" );
 	stock::lines_word ( line, models::material_fields [ field ].name );
 
-	if ( models::material_fields [ field ].kind == models::material_kind::PICTURE )
+	if ( models::material_fields [ field ].kind == models::material_kind::PICTURE || models::material_fields [ field ].kind == models::material_kind::LAYER )
 		stock::lines_text ( line, value.get ( ), value.size ( ) );
 	else
 		line.out.letter ( ' ' ).add ( value );
@@ -215,7 +215,7 @@ bool workshop::surfacing_set ( action_context& at, const action_values& given, a
 
 	models::material_field_copy ( read, field, edit.made );
 	models::material_link_put ( edit.made, stock::text ( given.get ( "field" ) ), link ? link->value : stock::text ( ) );
-	edit.made.set |= 1u << field;
+	edit.made.set |= 1ull << field;
 	out.message = stock::writer ( ).add ( "changed " ).add ( given.get ( "field" ) ).add ( " of " ).add ( edit.path ).take ( );
 
 	return surfacing_store ( at, edit, "Change material", out );
@@ -300,7 +300,7 @@ bool workshop::surfacing_clear ( action_context& at, const action_values& given,
 	if ( !surfacing_open ( at, given, edit, out.message ) )
 		return false;
 
-	edit.made.set &= ~( 1u << models::material_field_find ( given.get ( "field" ) ) );
+	edit.made.set &= ~( 1ull << models::material_field_find ( given.get ( "field" ) ) );
 	models::material_link_put ( edit.made, stock::text ( given.get ( "field" ) ), stock::text ( ) );
 	out.message = stock::writer ( ).add ( "cleared " ).add ( given.get ( "field" ) ).add ( " of " ).add ( edit.path ).take ( );
 
@@ -419,7 +419,7 @@ void workshop::surfacing_look ( surfacing_sheet& sheet, const project* game ) {
 
 	if ( sheet.problem.empty ( ) && !sheet.laid.code.empty ( ) ) {
 
-		graphics::paints_compile ( game->folder, sheet.laid.code, sheet.paint );
+		graphics::paints_compile ( game->folder, sheet.laid.code, models::material_layered ( sheet.laid ), sheet.paint );
 
 		for ( const stock::text& file : sheet.paint.files )
 			sheet.files.push ( file );

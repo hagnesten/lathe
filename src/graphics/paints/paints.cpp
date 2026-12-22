@@ -2,6 +2,7 @@
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/panels/panels.h"
+#include "graphics/layering/layering.h"
 #include "graphics/lobes/lobes.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
@@ -137,7 +138,7 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 }
 
-bool graphics::paints_compile ( const stock::text& root, const stock::text& code, paint_program& out ) {
+bool graphics::paints_compile ( const stock::text& root, const stock::text& code, bool layered, paint_program& out ) {
 
 	stock::writer source;
 	shade::request asked;
@@ -145,12 +146,18 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 	out = paint_program ( );
 	out.root = root;
 	out.code = code;
+	out.layered = layered;
 	source.add ( "import \"" PAINTS_SURFACE "\";\n" );
 
 	if ( code.empty ( ) )
 		source.add ( paints_plain_source );
 	else
 		source.add ( "import \"" ).add ( code ).add ( "\";\n" );
+
+	if ( layered )
+		layering_source ( source );
+	else
+		source.add ( layering_plain_source );
 
 	source.add ( panels_shader_source ).add ( lobes_full_source ).add ( mesh_shader_source );
 	asked.file = "built-in.shade";
@@ -177,11 +184,13 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 
 	const stock::text& code = look.code;
 
-	if ( code.empty ( ) && !models::material_special ( look ) )
+	bool layered = models::material_layered ( look );
+
+	if ( code.empty ( ) && !layered && !models::material_special ( look ) )
 		return -1;
 
 	for ( int32_t i = 0; i < drawer.paints.count ( ); i++ )
-		if ( drawer.paints [ i ].program.code == code )
+		if ( drawer.paints [ i ].program.code == code && drawer.paints [ i ].program.layered == layered )
 			return i;
 
 	if ( drawer.paints.count ( ) >= PAINTS_MOST )
@@ -190,6 +199,7 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 	paint_slot made;
 
 	made.program.code = code;
+	made.program.layered = layered;
 	paints_fill ( drawer, made );
 	drawer.paints.push ( stock::move ( made ) );
 
@@ -201,7 +211,7 @@ void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made ) {
 
 	paint_program read;
 	gpu::bind_layout layouts [ 4 ];
-	bool fine = paints_compile ( drawer.content_root, stock::text ( made.program.code ), read );
+	bool fine = paints_compile ( drawer.content_root, stock::text ( made.program.code ), made.program.layered, read );
 	const shade::reflection* stages [ 1 ] = { &read.made.reflect };
 
 	made.problem = read.problem;
@@ -341,10 +351,13 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 
 	const paint_slot& from = drawer.paints [ look.paint ];
 	const shade::reflection& seen = from.program.made.reflect;
-	const char* names [ MESH_MATERIAL_PICTURES ] = { "mesh_picture", "mesh_bumps", "mesh_finish", "mesh_glow", "mesh_shade" };
-	gpu::bind_item items [ MESH_MATERIAL_PICTURES + PAINTS_PICTURES_MOST + 3 ];
-	uint32_t key [ MESH_MATERIAL_PICTURES + PAINTS_PICTURES_MOST ] = { };
+	gpu::bind_item items [ PAINTS_BOUND_MOST + 4 ];
+	uint32_t key [ PAINTS_BOUND_MOST ] = { };
+	int32_t over = MESH_MATERIAL_PICTURES + from.program.pictures.count ( );
+	int32_t bound = over + ( from.program.layered ? LAYERING_PICTURES : 0 );
 	int32_t count = 0;
+
+	static_assert ( MESH_MATERIAL_PICTURES + PAINTS_PICTURES_MOST + LAYERING_PICTURES <= PAINTS_BOUND_MOST, "every picture of a material fits" );
 
 	for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ )
 		key [ p ] = pictures [ p ].value;
@@ -359,15 +372,23 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 
 	}
 
+	if ( from.program.layered )
+		layering_pictures ( drawer, look.look, key + over );
+
 	if ( look.painted.value && look.painted_version == from.version && stock::bytes_equal ( key, look.painted_pictures, sizeof ( key ) ) )
 		return look.painted;
 
-	for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES + from.program.pictures.count ( ); p++ ) {
+	for ( int32_t p = 0; p < bound; p++ ) {
 
 		gpu::texture one;
 
 		one.value = key [ p ];
-		items [ count ].slot = p < MESH_MATERIAL_PICTURES ? shaders_binding ( seen, names [ p ] ) : from.program.pictures [ p - MESH_MATERIAL_PICTURES ].binding;
+
+		if ( p < MESH_MATERIAL_PICTURES )
+			items [ count ].slot = shaders_binding ( seen, stock::writer ( ).add ( "mesh_" ).add ( layering_picture_names [ p ] ).take ( ).get ( ) );
+		else
+			items [ count ].slot = p < over ? from.program.pictures [ p - MESH_MATERIAL_PICTURES ].binding : shaders_binding ( seen, layering_binding ( p - over ).get ( ) );
+
 		items [ count++ ].picture = gpu::texture_view ( drawer.on, one );
 
 	}
@@ -383,6 +404,14 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 		items [ count ].slot = from.program.value_binding;
 		items [ count ].data = look.paint_values;
 		items [ count++ ].size = from.program.value_bytes;
+
+	}
+
+	if ( from.program.layered ) {
+
+		items [ count ].slot = shaders_binding ( seen, "mesh_over" );
+		items [ count ].data = look.over_values;
+		items [ count++ ].size = LAYERING_VALUE_BYTES;
 
 	}
 

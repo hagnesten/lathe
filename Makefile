@@ -299,6 +299,7 @@ SOURCES = \
 	src/graphics/grading/grading.cpp \
 	src/graphics/graph/graph.cpp \
 	src/graphics/instances/instances.cpp \
+	src/graphics/layering/layering.cpp \
 	src/graphics/lens/lens.cpp \
 	src/graphics/lighting/lighting.cpp \
 	src/graphics/lobes/lobes.cpp \
@@ -1728,6 +1729,7 @@ HEADERS = \
 	src/graphics/grading/grading.h \
 	src/graphics/graph/graph.h \
 	src/graphics/instances/instances.h \
+	src/graphics/layering/layering.h \
 	src/graphics/lens/lens.h \
 	src/graphics/lighting/lighting.h \
 	src/graphics/lobes/lobes.h \

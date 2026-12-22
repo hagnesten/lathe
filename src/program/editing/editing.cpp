@@ -644,7 +644,7 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 	stock::text field = made.surfacing.browse;
 	stock::text relative;
 	stock::writer line;
-	bool material = field == "path" || field == "from";
+	bool material = field == "path" || field == "from" || field.starts ( "layer" ) && field != "layers";
 	bool code = field == "code";
 	const char* title = material ? "Pick a material" : code ? "Pick the code" : "Pick a picture";
 	const char* kinds = material ? "Materials" : code ? "Shader code" : "Pictures";

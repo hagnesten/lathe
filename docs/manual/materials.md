@@ -47,6 +47,9 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `soft_depth` | 0.01 | how many meters of the body light passes before about a third is left |
 | `stretch` | 0 | draws highlights out along the surface, below 0 across it, -1 to 1 |
 | `stretch_turn` | 0 | turns that direction; 1 is a full turn |
+| `layer1`, `layer2`, `layer3` | none | other materials laid over this one, each over the one before |
+| `layers` | none | a picture whose red, green and blue say where each layer lies |
+| `layer_edge` | 0 | 0 follows the picture's soft edges, toward 1 cuts them sharp at half |
 
 Paths start at the game's folder. See-through and added surfaces are drawn after the solid ones, farthest first, and cast no shadow.
 
@@ -68,7 +71,25 @@ A few fields change how light meets the surface. Each works with the sun, every 
 
 With `soft`, a sun or lamp that casts shadows also reaches into the body: what is left at a point falls with the thickness between it and the light, as the shadow map saw it.
 
+## Layers
+
+![Brick with moss and snow laid over it, and steel with rust and snow, all placed by one picture](../media/layers.png)
+
+A material can wear up to three others, such as moss, rust or snow over stone:
+
+```
+from "materials/stone.material"
+layer1 "materials/moss.material"
+layer2 "materials/snow.material"
+layers "pictures/where.png"
+layer_edge 0.6
+```
+
+The red of `layers` says where the first layer lies, green the second and blue the third; without a picture they lie everywhere. That picture is stretched once over the whole shape, whatever the `tiling`, while each layer keeps its own pictures, tiling and shine. The code, the `blend` and the layers of a layer are not used. Code of the material itself runs after its layers, on top of them.
+
 ## Painted by code
+
+![A wall and bricks grown over with moss, snow on a ball, lava and a glowing rim, each painted by a few lines of code](../media/painted.png)
 
 `code "shaders/moss.shade"` gives a material to a function of your own. It runs at every pixel the material covers, after the fields and pictures above are read and before the light falls on it, so it decides what the surface is and the engine still lights and shadows it:
 
@@ -145,4 +166,4 @@ Double click a `.material` file in the Content view, or pick **New material** in
 | `material_from path=materials/wall.material from=materials/brick.material` | Changes what it is made from; without `from` it stands alone |
 | `material_use id=@12 path=materials/wall.material` | Puts it on an entity |
 
-A shipped game takes the materials its scene names, the ones they are made from, all their pictures and their code.
+A shipped game takes the materials its scene names, the ones they are made from, all their pictures, layers and code.

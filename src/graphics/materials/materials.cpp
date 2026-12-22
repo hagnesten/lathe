@@ -1,4 +1,5 @@
 #include "graphics/materials/materials.h"
+#include "graphics/layering/layering.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/shadows/shadows.h"
 #include "gpu/frames/frames.h"
@@ -71,6 +72,7 @@ void graphics::materials_fill ( mesh_drawer& drawer, material_slot& made ) {
 	made.problem = stock::text ( );
 	made.failed = !models::material_load ( drawer.content_root, stock::text ( made.path.get ( ) ), made.look, made.files, made.problem );
 	made.sent = false;
+	made.linked = models::material_linked ( made.look );
 
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
 		made.pictures [ p ] = made.failed ? stock::name ( ) : stock::name ( made.look.pictures [ p ] );
@@ -89,7 +91,13 @@ bool graphics::materials_same ( const mesh_drawer& drawer, const material_slot& 
 	materials_values ( one.look, before );
 	materials_values ( look, after );
 
-	if ( !( one.look.code == look.code ) || !look.links.empty ( ) || !one.look.links.empty ( ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
+	layering_values over_before;
+	layering_values over_after;
+
+	layering_values_of ( one.look, over_before );
+	layering_values_of ( look, over_after );
+
+	if ( !( one.look.code == look.code ) || one.linked || models::material_linked ( look ) || !stock::bytes_equal ( &over_before, &over_after, LAYERING_VALUE_BYTES ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
 		return false;
 
 	if ( one.paint < 0 )
@@ -112,6 +120,7 @@ void graphics::materials_show ( mesh_drawer& drawer, stock::name path, const mod
 	material_slot& one = drawer.looks [ at ];
 
 	one.sent = one.sent && materials_same ( drawer, one, look );
+	one.linked = models::material_linked ( look );
 	one.look = look;
 	one.paint = paints_file ( drawer, look );
 
@@ -166,6 +175,8 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 		if ( one.paint < 0 )
 			continue;
 
+		layering_gather ( drawer, one.look );
+
 		for ( const paint_picture& picture : drawer.paints [ one.paint ].program.pictures ) {
 
 			const models::material_knob* set = models::material_knob_find ( one.look, picture.name );
@@ -186,7 +197,7 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 	for ( material_slot& one : drawer.looks ) {
 
-		if ( one.failed || ( one.sent && ( one.look.links.empty ( ) || one.shared_key == key ) ) )
+		if ( one.failed || ( one.sent && ( !one.linked || one.shared_key == key ) ) )
 			continue;
 
 		material_values values;
@@ -211,6 +222,15 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 			}
 
 			one.sent = materials_send ( drawer, list, drawer.paint_bytes.data ( ), drawer.paint_bytes.count ( ), one.paint_values ) && one.sent;
+
+		}
+
+		if ( one.paint >= 0 && drawer.paints [ one.paint ].program.layered ) {
+
+			layering_values over;
+
+			layering_values_of ( look, over );
+			one.sent = materials_send ( drawer, list, &over, LAYERING_VALUE_BYTES, one.over_values ) && one.sent;
 
 		}
 
@@ -268,6 +288,7 @@ void graphics::materials_end ( mesh_drawer& drawer ) {
 
 		gpu::buffer_destroy ( drawer.on, one.values );
 		gpu::buffer_destroy ( drawer.on, one.paint_values );
+		gpu::buffer_destroy ( drawer.on, one.over_values );
 		gpu::bind_set_destroy ( drawer.on, one.painted );
 
 	}

@@ -3,6 +3,7 @@
 #include "graphics/skies/skies.h"
 #include "graphics/reflections/reflections.h"
 #include "graphics/panels/panels.h"
+#include "graphics/layering/layering.h"
 #include "graphics/lobes/lobes.h"
 #include "graphics/slices/slices.h"
 #include "graphics/shaders/shaders.h"
@@ -197,6 +198,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tmade.through = mesh_material.through.rgb;\n"
 	"\tmade.soft = mesh_material.soft.rgb;\n"
 	"\tmade.soft_depth = mesh_material.soft.w;\n"
+	"\tmade = layers_add ( made, from.uv, from.color );\n"
 	"\tmade = paint ( made, at );\n"
 	"\tfloat4 base = made.color;\n"
 	"\tfloat3 glow = made.glow;\n"
@@ -1472,7 +1474,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	shade::result pixel_code;
 	stock::writer source;
 
-	source.add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source );
+	source.add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source );
 
 	if ( !shaders_compile ( source.get ( ), "mesh_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "mesh_pixel", pixel_code, drawer.problem ) )
 		return false;

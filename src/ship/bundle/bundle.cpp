@@ -396,10 +396,14 @@ void ship::ship_material ( const stock::text& content, const stock::text& file, 
 		if ( !picture.empty ( ) && named.find ( picture ) < 0 )
 			named.push ( picture );
 
+	for ( const stock::text& layer : made.layers )
+		if ( !layer.empty ( ) && named.find ( layer ) < 0 )
+			named.push ( layer );
+
 	graphics::paint_program paint;
 
 	if ( !made.code.empty ( ) )
-		graphics::paints_compile ( content, made.code, paint );
+		graphics::paints_compile ( content, made.code, false, paint );
 
 	for ( const stock::text& code : paint.names )
 		if ( named.find ( code ) < 0 )

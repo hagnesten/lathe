@@ -12,6 +12,7 @@
 
 #define PAINTS_MOST 256
 #define PAINTS_PICTURES_MOST 8
+#define PAINTS_BOUND_MOST 32
 #define PAINTS_VALUE_BYTES_MOST 1024
 #define PAINTS_CODE_BYTES_MOST 262144
 #define PAINTS_SURFACE "built-in surface.shade"
@@ -53,6 +54,7 @@ namespace graphics {
 		stock::list < paint_picture > pictures;
 		int32_t value_bytes = 0;
 		int32_t value_binding = -1;
+		bool layered = false;
 		shade::result made;
 		stock::text problem;
 
@@ -80,7 +82,7 @@ namespace graphics {
 
 	bool paints_learn ( paint_program& into );
 
-	bool paints_compile ( const stock::text& root, const stock::text& code, paint_program& out );
+	bool paints_compile ( const stock::text& root, const stock::text& code, bool layered, paint_program& out );
 
 	int32_t paints_file ( mesh_drawer& drawer, const models::material& look );
 

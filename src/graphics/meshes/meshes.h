@@ -20,7 +20,6 @@
 #include "image/picture/picture.h"
 
 #define MESH_INSTANCE_BYTES 112
-#define MESH_MATERIAL_PICTURES MATERIAL_PICTURES
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64

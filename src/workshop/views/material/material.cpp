@@ -29,7 +29,8 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Clear coat", { 17, 18 }, 2 },
 	{ "Cloth", { 19, 20 }, 2 },
 	{ "Light inside", { 21, 22, 23 }, 3 },
-	{ "Stretched highlights", { 24, 25 }, 2 }
+	{ "Stretched highlights", { 24, 25 }, 2 },
+	{ "Layers", { 26, 27, 28, 29, 30 }, 5 }
 };
 
 void workshop::views_material ( shell& made ) {
@@ -210,12 +211,14 @@ void workshop::views_material_row ( shell& made, int32_t field, stock::text& wan
 
 	gui::context& ui = made.ui;
 	const models::material_field& known = models::material_fields [ field ];
-	bool own = ( made.surfacing.own.set & 1u << field ) != 0;
+	bool own = ( made.surfacing.own.set & 1ull << field ) != 0;
 
 	views_material_named ( made, known.name, naming_label ( known.name ).get ( ), known.tip, own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
 
-	if ( known.kind == models::material_kind::PICTURE )
-		views_material_picture ( made, views_material_line ( made, "material_set", field ), made.surfacing.laid.pictures [ known.offset ], known.name, wanted );
+	bool path = known.kind == models::material_kind::PICTURE || known.kind == models::material_kind::LAYER;
+
+	if ( path )
+		views_material_picture ( made, views_material_line ( made, "material_set", field ), models::material_path ( made.surfacing.laid, known ), known.name, wanted );
 	else if ( known.kind == models::material_kind::CHOICE )
 		views_material_choice ( made, field, wanted );
 	else
@@ -225,7 +228,7 @@ void workshop::views_material_row ( shell& made, int32_t field, stock::text& wan
 
 	gui::end ( ui );
 
-	if ( known.kind == models::material_kind::PICTURE || known.kind == models::material_kind::CHOICE )
+	if ( path || known.kind == models::material_kind::CHOICE )
 		return;
 
 	float* values = reinterpret_cast < float* > ( reinterpret_cast < uint8_t* > ( &made.surfacing.laid ) + known.offset );

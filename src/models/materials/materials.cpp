@@ -32,7 +32,12 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "soft", material_kind::COLOR, __builtin_offsetof ( material, soft ), 4, 0.0f, 1.0f, "How far light spreads around under the surface of skin, wax or marble, for each color" },
 	{ "soft_depth", material_kind::NUMBER, __builtin_offsetof ( material, soft_depth ), 1, 0.0f, 10.0f, "How many meters of the body light passes before little is left" },
 	{ "stretch", material_kind::NUMBER, __builtin_offsetof ( material, stretch ), 1, -1.0f, 1.0f, "Draws highlights out along the surface for brushed metal or hair, below 0 across it" },
-	{ "stretch_turn", material_kind::NUMBER, __builtin_offsetof ( material, stretch_turn ), 1, -1.0f, 1.0f, "Turns that direction; 1 is a full turn" }
+	{ "stretch_turn", material_kind::NUMBER, __builtin_offsetof ( material, stretch_turn ), 1, -1.0f, 1.0f, "Turns that direction; 1 is a full turn" },
+	{ "layer1", material_kind::LAYER, 0, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is red" },
+	{ "layer2", material_kind::LAYER, 1, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is green" },
+	{ "layer3", material_kind::LAYER, 2, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is blue" },
+	{ "layers", material_kind::PICTURE, MATERIAL_MASK, 1, 0.0f, 0.0f, "Where each layer covers the ones below, over the whole surface" },
+	{ "layer_edge", material_kind::NUMBER, __builtin_offsetof ( material, layer_edge ), 1, 0.0f, 1.0f, "0 fades between layers as the picture does, 1 cuts sharply" }
 
 };
 
@@ -66,6 +71,34 @@ int32_t models::material_field_find ( const char* name ) {
 
 }
 
+bool models::material_linked ( const material& of ) {
+
+	for ( const material& layer : of.over )
+		if ( !layer.links.empty ( ) )
+			return true;
+
+	return !of.links.empty ( );
+
+}
+
+stock::text& models::material_path ( material& of, const material_field& field ) {
+
+	return field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
+
+}
+
+const stock::text& models::material_path ( const material& of, const material_field& field ) {
+
+	return field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
+
+}
+
+bool models::material_layered ( const material& of ) {
+
+	return !of.layers [ 0 ].empty ( ) || !of.layers [ 1 ].empty ( ) || !of.layers [ 2 ].empty ( );
+
+}
+
 bool models::material_field_read ( const stock::lines_document& read, int32_t line, int32_t field, material& out ) {
 
 	const material_field& known = material_fields [ field ];
@@ -84,7 +117,7 @@ bool models::material_field_read ( const stock::lines_document& read, int32_t li
 				continue;
 
 			stock::bytes_copy ( reinterpret_cast < uint8_t* > ( &out ) + known.offset, &i, 4 );
-			out.set |= 1u << field;
+			out.set |= 1ull << field;
 
 			return true;
 
@@ -94,15 +127,15 @@ bool models::material_field_read ( const stock::lines_document& read, int32_t li
 
 	}
 
-	if ( known.kind == material_kind::PICTURE ) {
+	if ( known.kind == material_kind::PICTURE || known.kind == material_kind::LAYER ) {
 
 		const stock::lines_token* named = stock::lines_token_at ( read, line, 1 );
 
 		if ( named->kind != stock::lines_kind::TEXT )
 			return false;
 
-		out.pictures [ known.offset ] = stock::text ( stock::lines_letters ( read, named ), named->text_size );
-		out.set |= 1u << field;
+		material_path ( out, known ) = stock::text ( stock::lines_letters ( read, named ), named->text_size );
+		out.set |= 1ull << field;
 
 		return true;
 
@@ -121,7 +154,7 @@ bool models::material_field_read ( const stock::lines_document& read, int32_t li
 
 	}
 
-	out.set |= 1u << field;
+	out.set |= 1ull << field;
 
 	return true;
 
@@ -136,8 +169,8 @@ void models::material_field_write ( const material& from, int32_t field, stock::
 
 	if ( known.kind == material_kind::CHOICE )
 		stock::lines_word ( out, known.choices [ *reinterpret_cast < const int32_t* > ( at ) ] );
-	else if ( known.kind == material_kind::PICTURE )
-		stock::lines_text ( out, from.pictures [ known.offset ].get ( ), from.pictures [ known.offset ].size ( ) );
+	else if ( known.kind == material_kind::PICTURE || known.kind == material_kind::LAYER )
+		stock::lines_text ( out, material_path ( from, known ).get ( ), material_path ( from, known ).size ( ) );
 	else
 		for ( int32_t i = 0; i < known.count; i++ )
 			stock::lines_number ( out, reinterpret_cast < const float* > ( at ) [ i ] );
@@ -151,8 +184,8 @@ void models::material_field_copy ( const material& from, int32_t field, material
 
 	const material_field& known = material_fields [ field ];
 
-	if ( known.kind == material_kind::PICTURE )
-		into.pictures [ known.offset ] = from.pictures [ known.offset ];
+	if ( known.kind == material_kind::PICTURE || known.kind == material_kind::LAYER )
+		material_path ( into, known ) = material_path ( from, known );
 	else
 		stock::bytes_copy ( reinterpret_cast < uint8_t* > ( &into ) + known.offset, reinterpret_cast < const uint8_t* > ( &from ) + known.offset, known.count * 4 );
 
@@ -242,6 +275,9 @@ void models::material_share ( material& into, const material_shared* shared, int
 		}
 
 	}
+
+	for ( material& layer : into.over )
+		material_share ( layer, shared, count );
 
 }
 
@@ -395,7 +431,7 @@ stock::text models::material_text ( const material& from ) {
 	}
 
 	for ( int32_t i = 0; i < MATERIAL_FIELDS; i++ )
-		if ( from.set & 1u << i )
+		if ( from.set & 1ull << i )
 			material_field_write ( from, i, out );
 
 	if ( !from.code.empty ( ) ) {
@@ -413,7 +449,41 @@ stock::text models::material_text ( const material& from ) {
 
 }
 
-bool models::material_load ( const stock::text& root, const stock::text& path, material& out, stock::list < stock::text >& chain, stock::text& why ) {
+bool models::material_load ( const stock::text& root, const stock::text& path, material& out, stock::list < stock::text >& files, stock::text& why ) {
+
+	if ( !material_inherit ( root, path, out, files, why ) )
+		return false;
+
+	return material_layers_load ( root, out, files, why );
+
+}
+
+bool models::material_layers_load ( const stock::text& root, material& out, stock::list < stock::text >& files, stock::text& why ) {
+
+	out.over.clear ( );
+
+	for ( const stock::text& layer : out.layers ) {
+
+		stock::list < stock::text > chain;
+		material read;
+		bool fine = layer.empty ( ) || material_inherit ( root, layer, read, chain, why );
+
+		for ( const stock::text& file : chain )
+			if ( files.find ( file ) < 0 )
+				files.push ( file );
+
+		if ( !fine )
+			return false;
+
+		out.over.push ( stock::move ( read ) );
+
+	}
+
+	return true;
+
+}
+
+bool models::material_inherit ( const stock::text& root, const stock::text& path, material& out, stock::list < stock::text >& chain, stock::text& why ) {
 
 	stock::text file = stock::path_normalize ( stock::path_is_absolute ( path ) || root.empty ( ) ? path : stock::path_join ( root, path ) );
 	stock::list < uint8_t > bytes;
@@ -448,11 +518,11 @@ bool models::material_load ( const stock::text& root, const stock::text& path, m
 	if ( out.from.empty ( ) )
 		return true;
 
-	if ( !material_load ( root, out.from, parent, chain, why ) )
+	if ( !material_inherit ( root, out.from, parent, chain, why ) )
 		return false;
 
 	for ( int32_t i = 0; i < MATERIAL_FIELDS; i++ )
-		if ( !( out.set & 1u << i ) )
+		if ( !( out.set & 1ull << i ) )
 			material_field_copy ( parent, i, out );
 
 	if ( out.code.empty ( ) )
@@ -462,7 +532,7 @@ bool models::material_load ( const stock::text& root, const stock::text& path, m
 
 		int32_t field = material_field_find ( one.part.get ( ) );
 
-		if ( field >= 0 ? !( out.set & 1u << field ) : !material_knob_find ( out, one.part ) )
+		if ( field >= 0 ? !( out.set & 1ull << field ) : !material_knob_find ( out, one.part ) )
 			out.links.push ( one );
 
 	}

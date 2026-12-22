@@ -61,7 +61,11 @@ namespace tests {
 
 	void materials_follow_shared_values ( check& report );
 
+	void materials_lie_in_layers ( check& report );
+
 	void materials_face_right_on_squashed_shapes ( check& report );
+
+	void materials_ship_with_what_they_name ( check& report );
 
 	void materials_say_what_is_wrong_with_code ( check& report );
 

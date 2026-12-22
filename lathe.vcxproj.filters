@@ -934,6 +934,9 @@
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\layering">
+      <UniqueIdentifier>{EB7C91D8-B88A-285E-3BC1-CDD71C39F9F9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\lens">
       <UniqueIdentifier>{5BF4F33D-C628-7F15-ED40-A85456134232}</UniqueIdentifier>
     </Filter>
@@ -5565,6 +5568,9 @@
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\layering\layering.cpp">
+      <Filter>src\graphics\layering</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\lens\lens.cpp">
       <Filter>src\graphics\lens</Filter>
     </ClCompile>
@@ -9769,6 +9775,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\layering\layering.h">
+      <Filter>src\graphics\layering</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\lens\lens.h">
       <Filter>src\graphics\lens</Filter>

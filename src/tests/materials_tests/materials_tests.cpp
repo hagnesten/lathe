@@ -1,9 +1,12 @@
 #include "tests/materials_tests/materials_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "content/packs/mounting/mounting.h"
 #include "graphics/offscreen/offscreen.h"
 #include "gpu/formats/formats.h"
 #include "image/tga/tga.h"
+#include "ship/bundle/bundle.h"
+#include "ship/player/player.h"
 #include "models/materials/materials.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -147,16 +150,16 @@ void tests::materials_say_a_pixel ( const stock::list < uint8_t >& pixels, int32
 
 void tests::materials_files_read_and_write_the_same ( check& report ) {
 
-	const char* words = "lathe material 1\nfrom \"stone.material\"\ncolor 0.5 0.25 1.0 0.75\npicture \"wall.png\"\nmetal 0.25\nrough 0.75\nfinish \"wear.png\"\nbumps \"dents.png\"\nbump_scale -2.0\nglow 1.0 0.5 0.0 1.0\nglow_strength 12.0\nglow_picture \"lamps.png\"\nshade \"corners.png\"\nshade_strength 0.5\ntiling 4.0 2.0\noffset 0.25 -0.5\ncutout 0.125\nblend see_through\nsides both\ncoat 0.5\ncoat_rough 0.25\ncloth 0.5 0.5 1.0 1.0\ncloth_rough 0.75\nthrough 0.25 0.5 0.0 1.0\nsoft 1.0 0.5 0.25 1.0\nsoft_depth 0.0625\nstretch -0.5\nstretch_turn 0.125\n";
+	const char* words = "lathe material 1\nfrom \"stone.material\"\ncolor 0.5 0.25 1.0 0.75\npicture \"wall.png\"\nmetal 0.25\nrough 0.75\nfinish \"wear.png\"\nbumps \"dents.png\"\nbump_scale -2.0\nglow 1.0 0.5 0.0 1.0\nglow_strength 12.0\nglow_picture \"lamps.png\"\nshade \"corners.png\"\nshade_strength 0.5\ntiling 4.0 2.0\noffset 0.25 -0.5\ncutout 0.125\nblend see_through\nsides both\ncoat 0.5\ncoat_rough 0.25\ncloth 0.5 0.5 1.0 1.0\ncloth_rough 0.75\nthrough 0.25 0.5 0.0 1.0\nsoft 1.0 0.5 0.25 1.0\nsoft_depth 0.0625\nstretch -0.5\nstretch_turn 0.125\nlayer1 \"moss.material\"\nlayer2 \"snow.material\"\nlayer3 \"rust.material\"\nlayers \"where.png\"\nlayer_edge 0.5\n";
 	models::material made;
 	stock::text why;
 
 	report.expect ( models::material_parse ( words, stock::length ( words ), made, why ) && models::material_text ( made ) == words, why.empty ( ) ? "a material with every value reads and writes back word for word" : why.get ( ) );
-	report.expect ( made.set == ( 1u << MATERIAL_FIELDS ) - 1 && made.tiling [ 1 ] == 2.0f && made.offset [ 1 ] == -0.5f && made.blend == models::material_blend::SEE_THROUGH && made.pictures [ 3 ] == "lamps.png", "and its values land where they belong" );
+	report.expect ( made.set == ( 1ull << MATERIAL_FIELDS ) - 1 && made.tiling [ 1 ] == 2.0f && made.offset [ 1 ] == -0.5f && made.blend == models::material_blend::SEE_THROUGH && made.pictures [ 3 ] == "lamps.png", "and its values land where they belong" );
 
 	const char* few = "lathe material 1\nrough 7\n";
 
-	report.expect ( models::material_parse ( few, stock::length ( few ), made, why ) && made.rough == 1.0f && made.color [ 0 ] == 1.0f && made.set == 1u << models::material_field_find ( "rough" ), "a value past its limit is held to it and the rest stay as they come" );
+	report.expect ( models::material_parse ( few, stock::length ( few ), made, why ) && made.rough == 1.0f && made.color [ 0 ] == 1.0f && made.set == 1ull << models::material_field_find ( "rough" ), "a value past its limit is held to it and the rest stay as they come" );
 
 	const char* wrong [ 4 ] = { "lathe material 1\nmetal 1\nshiny 1\n", "lathe material 1\ntiling 4\n", "lathe material 1\nblend glassy\n", "metal 1\n" };
 	const char* reasons [ 4 ] = { "line 3: shiny is not part of a material", "line 2: tiling has the wrong values", "line 2: blend has the wrong values", "it does not start with lathe material 1" };
@@ -386,24 +389,31 @@ void tests::materials_change_when_their_file_does ( check& report ) {
 	materials_case one;
 	world::world game;
 	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const uint8_t full [ 4 ] = { 255, 255, 255, 255 };
 	stock::list < uint8_t > pixels;
 	gpu::device on = reference_device_open ( report );
 
 	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
 		return;
 
-	bool written = materials_write ( one, "one.material", "lathe material 1\ncolor 1 0 0 1\n" ) && materials_write ( one, "child.material", "lathe material 1\nfrom \"one.material\"\nglow 0 0 1 1\n" );
+	bool written = materials_write ( one, "one.material", "lathe material 1\ncolor 1 0 0 1\n" ) && materials_write ( one, "child.material", "lathe material 1\nfrom \"one.material\"\nglow 0 0 1 1\n" ) && materials_picture ( one, "white.tga", "aaaa", full, full ) && materials_write ( one, "layered.material", "lathe material 1\nglow 0 0 1 1\nlayer1 \"one.material\"\nlayers \"white.tga\"\n" );
 
-	one.later = "lathe material 1\ncolor 0 1 0 1\n";
-	world::world_start ( game );
-	materials_kept ( game, "child.material", 0.0f, white );
-	play::solids_gather ( game, one.kept );
+	one.later = "lathe material 1\ncolor 0 1 0 1\nglow 0 0 1 1\n";
 
-	if ( report.expect ( written, "a material and one made from it are written" ) && materials_draw ( report, on, one, pixels, 2 ) ) {
+	for ( int32_t k = 0; report.expect ( written, "a material and two that use it are written" ) && k < 2; k++ ) {
+
+		written = materials_write ( one, "one.material", "lathe material 1\ncolor 1 0 0 1\n" );
+		world::world_start ( game );
+		materials_kept ( game, k == 0 ? "child.material" : "layered.material", 0.0f, white );
+		one.kept = graphics::solid_batch ( );
+		play::solids_gather ( game, one.kept );
+
+		if ( !materials_draw ( report, on, one, pixels, 2 ) )
+			break;
 
 		stock::writer said;
 
-		said.add ( "a mesh wearing the second turns from red to green when the first one's file changes, and keeps its own glow:" );
+		said.add ( k == 0 ? "a mesh wearing a material made from another turns green when that one's file changes:" : "and so does one wearing it as a layer:" );
 		materials_say_a_pixel ( pixels, 32, said );
 		report.expect ( materials_near ( pixels, 32, 0, 255, 255, 1 ), said.get ( ) );
 
@@ -420,15 +430,15 @@ void tests::materials_match_on_the_graphics_card ( check& report ) {
 	gpu_session session;
 	const uint8_t left [ 4 ] = { 200, 60, 20, 255 };
 	const uint8_t right [ 4 ] = { 90, 160, 220, 255 };
-	const char* names [ 2 ] = { "one.material", "painted.material" };
-	const char* kinds [ 2 ] = { "a tiled, shining and glowing material", "the same material painted by code" };
-	stock::list < uint8_t > plain [ 2 ];
+	const char* names [ 3 ] = { "one.material", "painted.material", "layered.material" };
+	const char* kinds [ 3 ] = { "a tiled, shining and glowing material", "the same material painted by code", "the same material under two layers" };
+	stock::list < uint8_t > plain [ 3 ];
 	stock::list < uint8_t > pixels;
 
 	if ( !materials_begin ( report, one ) )
 		return;
 
-	bool written = materials_write ( one, "painted.material", "lathe material 1\nfrom \"one.material\"\ncode \"waves.shade\"\nset dips 9 6\n" ) && materials_write ( one, "waves.shade", "[material] uniform waves { float2 dips; }\nsurface paint ( surface made, surface_place at ) {\n\tfloat high = sin ( at.world.x * waves.dips.x ) * cos ( at.world.y * waves.dips.y ) * 0.5 + 0.5;\n\tmade.color.rgb = lerp ( made.color.rgb, float3 ( 0.1, 0.6, 0.2 ), high );\n\tmade.bump = normalize ( float3 ( high - 0.5, 0.0, 1.0 ) );\n\tmade.rough = saturate ( made.rough + high * 0.5 );\n\tmade.glow = made.glow + ( 1.0 - saturate ( dot ( at.normal, at.toward_eye ) ) ) * 0.25;\n\treturn made;\n}\n" ) && materials_picture ( one, "halves.tga", "aabb", left, right ) && materials_write ( one, "one.material", "lathe material 1\npicture \"halves.tga\"\nmetal 0.4\nrough 0.3\nglow 0.2 0.1 0 1\ntiling 3 1\noffset 0.2 0\n" );
+	bool written = materials_write ( one, "layered.material", "lathe material 1\nfrom \"one.material\"\nlayer1 \"painted.material\"\nlayer3 \"gold.material\"\nlayers \"where.tga\"\n" ) && materials_write ( one, "gold.material", "lathe material 1\ncolor 1 0.7 0.3 1\nmetal 1\nrough 0.3\ncoat 0.5\n" ) && materials_picture ( one, "where.tga", "abab", right, left ) && materials_write ( one, "painted.material", "lathe material 1\nfrom \"one.material\"\ncode \"waves.shade\"\nset dips 9 6\n" ) && materials_write ( one, "waves.shade", "[material] uniform waves { float2 dips; }\nsurface paint ( surface made, surface_place at ) {\n\tfloat high = sin ( at.world.x * waves.dips.x ) * cos ( at.world.y * waves.dips.y ) * 0.5 + 0.5;\n\tmade.color.rgb = lerp ( made.color.rgb, float3 ( 0.1, 0.6, 0.2 ), high );\n\tmade.bump = normalize ( float3 ( high - 0.5, 0.0, 1.0 ) );\n\tmade.rough = saturate ( made.rough + high * 0.5 );\n\tmade.glow = made.glow + ( 1.0 - saturate ( dot ( at.normal, at.toward_eye ) ) ) * 0.25;\n\treturn made;\n}\n" ) && materials_picture ( one, "halves.tga", "aabb", left, right ) && materials_write ( one, "one.material", "lathe material 1\npicture \"halves.tga\"\nmetal 0.4\nrough 0.3\nglow 0.2 0.1 0 1\ntiling 3 1\noffset 0.2 0\n" );
 
 	one.light.output = MESH_OUTPUT_LIT;
 	one.items.push ( materials_pane ( "one.material", 1.6f, 0.0f ) );
@@ -437,19 +447,19 @@ void tests::materials_match_on_the_graphics_card ( check& report ) {
 	gpu::device on = reference_device_open ( report );
 	bool drawn = written && gpu::device_valid ( on );
 
-	for ( int32_t k = 0; drawn && k < 2; k++ ) {
+	for ( int32_t k = 0; drawn && k < 3; k++ ) {
 
 		one.items [ 0 ].material = stock::name ( names [ k ] );
 		drawn = materials_draw ( report, on, one, plain [ k ] );
 
 	}
 
-	drawn = drawn && report.expect ( materials_apart ( plain [ 0 ], plain [ 1 ] ) > 40, "the code changes the picture" );
+	drawn = drawn && report.expect ( materials_apart ( plain [ 0 ], plain [ 1 ] ) > 40 && materials_apart ( plain [ 0 ], plain [ 2 ] ) > 40, "the code and the layers change the picture" );
 	gpu::device_close ( on );
 
 	if ( drawn && gpu_begin ( "materials_match_on_the_graphics_card", report, session ) ) {
 
-		for ( int32_t k = 0; k < 2; k++ ) {
+		for ( int32_t k = 0; k < 3; k++ ) {
 
 			int32_t apart = 0;
 			stock::writer said;
@@ -569,6 +579,54 @@ void tests::materials_follow_shared_values ( check& report ) {
 
 }
 
+void tests::materials_lie_in_layers ( check& report ) {
+
+	materials_case one;
+	const uint8_t red [ 4 ] = { 255, 0, 0, 255 };
+	const uint8_t green [ 4 ] = { 0, 255, 0, 255 };
+	const uint8_t quarter [ 4 ] = { 0, 0, 64, 255 };
+	stock::list < uint8_t > pixels;
+	models::material made;
+	stock::list < stock::text > files;
+	stock::text why;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_picture ( one, "halves.tga", "aabb", red, green ) && materials_picture ( one, "quarter.tga", "aaaa", quarter, quarter ) && materials_write ( one, "sky.material", "lathe material 1\ncolor 0 1 1 1\n" ) && materials_write ( one, "dark.material", "lathe material 1\ncolor 0 0 0 1\n" ) && materials_write ( one, "stripe.material", "lathe material 1\npicture \"halves.tga\"\ntiling 2 1\n" ) && materials_write ( one, "white.material", "lathe material 1\n" ) && materials_write ( one, "two.material", "lathe material 1\nfrom \"dark.material\"\nlayer1 \"sky.material\"\nlayer2 \"stripe.material\"\nlayers \"halves.tga\"\ntiling 7 7\n" ) && materials_write ( one, "faint.material", "lathe material 1\nfrom \"dark.material\"\nlayer3 \"white.material\"\nlayers \"quarter.tga\"\n" ) && materials_write ( one, "sharp.material", "lathe material 1\nfrom \"faint.material\"\nlayer_edge 0.5\n" );
+
+	report.expect ( written && models::material_load ( one.root, "two.material", made, files, why ) && files.count ( ) == 4 && made.over.count ( ) == 3, "a layered material follows its own file, its parent's and each layer's" );
+	one.items.push ( materials_pane ( "two.material", 2.0f, 0.0f ) );
+
+	if ( written && materials_draw ( report, on, one, pixels ) ) {
+
+		stock::writer said;
+
+		said.add ( "the first layer covers the left half, the second the right with its own picture and tiling, and nothing of the base shows:" );
+
+		materials_say_a_pixel ( pixels, 8, said );
+		materials_say_a_pixel ( pixels, 42, said );
+		materials_say_a_pixel ( pixels, 54, said );
+		report.expect ( materials_near ( pixels, 8, 0, 255, 255, 1 ) && materials_near ( pixels, 42, 255, 0, 0, 1 ) && materials_near ( pixels, 54, 0, 255, 0, 1 ), said.get ( ) );
+
+	}
+
+	one.items [ 0 ].material = stock::name ( "faint.material" );
+
+	if ( written && materials_draw ( report, on, one, pixels ) )
+		report.expect ( materials_near ( pixels, 32, 137, 137, 137, 1 ), "where the picture is 64 of 255, a quarter of the layer's light mixes in" );
+
+	one.items [ 0 ].material = stock::name ( "sharp.material" );
+
+	if ( written && materials_draw ( report, on, one, pixels ) )
+		report.expect ( materials_near ( pixels, 32, 7, 7, 7, 2 ), "a sharper edge leaves ( 0.251 - 0.5 ) * 2 + 0.5 = 0.002 of it" );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::materials_face_right_on_squashed_shapes ( check& report ) {
 
 	materials_case one;
@@ -627,6 +685,54 @@ void tests::materials_face_right_on_squashed_shapes ( check& report ) {
 
 }
 
+void tests::materials_ship_with_what_they_name ( check& report ) {
+
+	materials_case one;
+	const uint8_t red [ 4 ] = { 255, 0, 0, 255 };
+	const uint8_t green [ 4 ] = { 0, 255, 0, 255 };
+	const char* wanted [ 6 ] = { "two.material", "base.material", "moss.material", "moss.tga", "where.tga", "tint.shade" };
+	ship::ship_request asked;
+	ship::ship_result made;
+	stock::list < uint8_t > pixels;
+	stock::writer said;
+	stock::text why;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_picture ( one, "moss.tga", "aaaa", green, green ) && materials_picture ( one, "where.tga", "aaaa", red, red ) && materials_picture ( one, "unused.tga", "aaaa", red, red ) && materials_write ( one, "tint.shade", "surface paint ( surface made, surface_place at ) {\n\tmade.color.z = 1.0;\n\treturn made;\n}\n" ) && materials_write ( one, "base.material", "lathe material 1\ncolor 1 0 0 1\n" ) && materials_write ( one, "moss.material", "lathe material 1\npicture \"moss.tga\"\n" ) && materials_write ( one, "two.material", "lathe material 1\nfrom \"base.material\"\nlayer1 \"moss.material\"\nlayers \"where.tga\"\ncode \"tint.shade\"\n" );
+
+	asked.name = stock::text ( "Moss" );
+	asked.content = one.root;
+	asked.out = stock::path_join ( one.root, "out" );
+	written = written && os::folder_ready ( asked.out ) && ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"two.material\"\n" ), made ) && ship::ship_pack ( asked, made ) && ship::player_mount ( asked.out, asked.name, why );
+	report.expect ( written, made.problem.empty ( ) ? why.get ( ) : made.problem.get ( ) );
+
+	for ( const char* file : wanted )
+		report.expect ( content::mounting_exists ( stock::path_join ( asked.out, file ) ) && !os::file_exists ( stock::path_join ( asked.out, file ) ), file );
+
+	report.expect ( !content::mounting_exists ( stock::path_join ( asked.out, "unused.tga" ) ), "a picture nothing names stays behind" );
+	one.items.push ( materials_pane ( "two.material", 2.0f, 0.0f ) );
+
+	stock::text folder = one.root;
+
+	one.root = asked.out;
+
+	if ( materials_draw ( report, on, one, pixels ) ) {
+
+		said.add ( "the shipped game draws the layer's green and the code's blue from its pack" );
+		materials_say_a_pixel ( pixels, MATERIALS_TEST_SIZE / 2, said );
+		report.expect ( materials_near ( pixels, MATERIALS_TEST_SIZE / 2, 0, 255, 255, 1 ), said.get ( ) );
+
+	}
+
+	content::mounting_drop ( asked.out );
+	gpu::device_close ( on );
+	os::folder_remove_tree ( folder );
+
+}
+
 void tests::materials_say_what_is_wrong_with_code ( check& report ) {
 
 	materials_case one;
@@ -644,7 +750,7 @@ void tests::materials_say_what_is_wrong_with_code ( check& report ) {
 
 	for ( const auto& code : codes ) {
 
-		bool fine = materials_write ( one, "code.shade", code [ 0 ] ) && graphics::paints_compile ( one.root, stock::text ( "code.shade" ), read );
+		bool fine = materials_write ( one, "code.shade", code [ 0 ] ) && graphics::paints_compile ( one.root, stock::text ( "code.shade" ), false, read );
 
 		report.expect ( !fine && read.problem.starts ( code [ 1 ] ), read.problem.get ( ) );
 
@@ -666,7 +772,9 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
 	into.add ( "materials_are_painted_by_code", materials_are_painted_by_code );
 	into.add ( "materials_follow_shared_values", materials_follow_shared_values );
+	into.add ( "materials_lie_in_layers", materials_lie_in_layers );
 	into.add ( "materials_face_right_on_squashed_shapes", materials_face_right_on_squashed_shapes );
+	into.add ( "materials_ship_with_what_they_name", materials_ship_with_what_they_name );
 	into.add ( "materials_say_what_is_wrong_with_code", materials_say_what_is_wrong_with_code );
 
 }

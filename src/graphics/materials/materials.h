@@ -10,6 +10,7 @@
 #include "graphics/paints/paints.h"
 #include "models/materials/materials.h"
 
+#define MESH_MATERIAL_PICTURES 5
 #define MATERIALS_MOST 1024
 #define MATERIALS_VALUE_BYTES 128
 
@@ -46,10 +47,12 @@ namespace graphics {
 		int32_t paint = -1;
 		gpu::buffer paint_values;
 		int32_t paint_room = 0;
+		gpu::buffer over_values;
 		gpu::bind_set painted;
 		uint64_t painted_version = 0;
-		uint32_t painted_pictures [ MATERIAL_PICTURES + PAINTS_PICTURES_MOST ] = { };
+		uint32_t painted_pictures [ PAINTS_BOUND_MOST ] = { };
 		uint64_t shared_key = 0;
+		bool linked = false;
 		bool sent = false;
 		bool failed = false;
 		stock::text problem;

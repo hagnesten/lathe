@@ -9,9 +9,11 @@
 #define MATERIAL_ENDING ".material"
 #define MATERIAL_BYTES_MOST 65536
 #define MATERIAL_PARENTS_MOST 16
-#define MATERIAL_PICTURES 5
+#define MATERIAL_PICTURES 6
+#define MATERIAL_MASK 5
+#define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 26
+#define MATERIAL_FIELDS 31
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -36,6 +38,7 @@ namespace models {
 		NUMBER,
 		COLOR,
 		PICTURE,
+		LAYER,
 		CHOICE
 
 	};
@@ -87,11 +90,14 @@ namespace models {
 		material_blend blend = material_blend::SOLID;
 		material_sides sides = material_sides::FRONT;
 		stock::text pictures [ MATERIAL_PICTURES ];
+		stock::text layers [ MATERIAL_LAYERS ];
+		float layer_edge = 0.0f;
 		stock::text from;
 		stock::text code;
 		stock::list < material_knob > knobs;
 		stock::list < material_link > links;
-		uint32_t set = 0;
+		stock::list < material > over;
+		uint64_t set = 0;
 
 	};
 
@@ -113,6 +119,14 @@ namespace models {
 	bool material_is ( const stock::text& path );
 
 	bool material_special ( const material& of );
+
+	bool material_layered ( const material& of );
+
+	bool material_linked ( const material& of );
+
+	stock::text& material_path ( material& of, const material_field& field );
+
+	const stock::text& material_path ( const material& of, const material_field& field );
 
 	int32_t material_field_find ( const char* name );
 
@@ -144,6 +158,10 @@ namespace models {
 
 	stock::text material_text ( const material& from );
 
-	bool material_load ( const stock::text& root, const stock::text& path, material& out, stock::list < stock::text >& chain, stock::text& why );
+	bool material_inherit ( const stock::text& root, const stock::text& path, material& out, stock::list < stock::text >& chain, stock::text& why );
+
+	bool material_layers_load ( const stock::text& root, material& out, stock::list < stock::text >& files, stock::text& why );
+
+	bool material_load ( const stock::text& root, const stock::text& path, material& out, stock::list < stock::text >& files, stock::text& why );
 
 }
