@@ -309,6 +309,7 @@
     <ClCompile Include="src\maps\tiled\tmx\tmx.cpp" />
     <ClCompile Include="src\match\hosted\hosted.cpp" />
     <ClCompile Include="src\match\joined\joined.cpp" />
+    <ClCompile Include="src\match\metering\metering.cpp" />
     <ClCompile Include="src\match\online\online.cpp" />
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp" />
     <ClCompile Include="src\models\fbx\binary\binary.cpp" />
@@ -509,6 +510,7 @@
     <ClCompile Include="src\shade\types\types.cpp" />
     <ClCompile Include="src\ship\bundle\bundle.cpp" />
     <ClCompile Include="src\ship\manifest\manifest.cpp" />
+    <ClCompile Include="src\ship\meter\meter.cpp" />
     <ClCompile Include="src\ship\player\player.cpp" />
     <ClCompile Include="src\ship\stamping\stamping.cpp" />
     <ClCompile Include="src\sound\effects\biquad\biquad.cpp" />
@@ -1274,6 +1276,7 @@
     <ClInclude Include="src\maps\tiled\tmx\tmx.h" />
     <ClInclude Include="src\match\hosted\hosted.h" />
     <ClInclude Include="src\match\joined\joined.h" />
+    <ClInclude Include="src\match\metering\metering.h" />
     <ClInclude Include="src\match\online\online.h" />
     <ClInclude Include="src\models\fbx\ascii\ascii.h" />
     <ClInclude Include="src\models\fbx\binary\binary.h" />
@@ -1493,6 +1496,7 @@
     <ClInclude Include="src\shade\types\types.h" />
     <ClInclude Include="src\ship\bundle\bundle.h" />
     <ClInclude Include="src\ship\manifest\manifest.h" />
+    <ClInclude Include="src\ship\meter\meter.h" />
     <ClInclude Include="src\ship\player\player.h" />
     <ClInclude Include="src\ship\stamping\stamping.h" />
     <ClInclude Include="src\sound\effects\biquad\biquad.h" />

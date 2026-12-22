@@ -342,6 +342,59 @@ void tests::watchers_see_the_game_without_playing ( check& report ) {
 
 }
 
+void tests::the_meter_names_what_is_wrong ( check& report ) {
+
+	prediction_bench bench;
+	net::sim_settings rough;
+	match::meter seen;
+
+	rough.delay = 20000000ll;
+	rough.loss = 0.1f;
+	rough.seed = 1010;
+
+	if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a server and a client connect" ) )
+		return;
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 10; t++ ) {
+
+		prediction_step ( bench, lathe::input ( ) );
+		match::metering_frame ( seen, bench.player, bench.now );
+
+	}
+
+	report.expect ( seen.known && seen.facts.frames > 63.0 && seen.facts.frames < 65.0 && seen.facts.trip > 0.04 && seen.facts.trip < 0.08, stock::writer ( ).add ( "a second of play is read as " ).fixed ( seen.facts.frames, 1 ).add ( " frames and a round trip of " ).fixed ( seen.facts.trip * 1000.0, 1 ).add ( " ms" ).get ( ) );
+	report.expect ( seen.facts.lost > 0.03 && seen.facts.lost < 0.25 && match::metering_cause ( seen.facts ) == match::meter_cause::CONNECTION, stock::writer ( ).add ( "one packet in ten lost is the connection's doing: " ).fixed ( seen.facts.lost * 100.0, 1 ).add ( "%" ).get ( ) );
+	bench.authority.replicas.load = 1.25f;
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ ) {
+
+		prediction_step ( bench, lathe::input ( ) );
+		match::metering_frame ( seen, bench.player, bench.now );
+
+	}
+
+	report.expect ( seen.facts.load == 1.25 && match::metering_cause ( seen.facts ) == match::meter_cause::SERVER, "a server whose ticks take 125% of its time says so, and is named before the connection" );
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 3; t++ ) {
+
+		prediction_step ( bench, lathe::input ( ) );
+
+		if ( t % 4 == 0 )
+			match::metering_frame ( seen, bench.player, bench.now );
+
+	}
+
+	report.expect ( seen.facts.frames > 15.0 && seen.facts.frames < 17.0 && match::metering_cause ( seen.facts ) == match::meter_cause::COMPUTER, "and a computer that draws 16 frames a second before both" );
+
+	match::meter_facts good;
+
+	good.frames = 60.0;
+	report.expect ( match::metering_cause ( good ) == match::meter_cause::NONE, "nothing is named when all is well" );
+	good.silent = 0.6;
+	report.expect ( match::metering_cause ( good ) == match::meter_cause::CONNECTION, "a server unheard for 600 ms is the connection's doing" );
+
+}
+
 void tests::seating_answers_no_damaged_message ( check& report ) {
 
 	const uint8_t wanted [ SHA256_SIZE ] = {
@@ -441,6 +494,7 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "a_lost_player_comes_back_to_its_seat", a_lost_player_comes_back_to_its_seat );
 	into.add ( "a_password_and_a_full_server_turn_people_away", a_password_and_a_full_server_turn_people_away );
 	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );
+	into.add ( "the_meter_names_what_is_wrong", the_meter_names_what_is_wrong );
 	into.add ( "seating_answers_no_damaged_message", seating_answers_no_damaged_message );
 
 }

@@ -1,4 +1,6 @@
 #include "match/hosted/hosted.h"
+#include "os/time/clock/clock.h"
+#include "stock/math/exponential/exponential.h"
 
 match::hosted::~hosted ( ) {
 
@@ -58,6 +60,19 @@ bool match::hosted_tick ( hosted& of, int64_t now ) {
 
 }
 
+bool match::hosted_timed_tick ( hosted& of, int64_t now ) {
+
+	int64_t began = os::clock_now ( );
+	bool fine = hosted_tick ( of, now );
+	double share = static_cast < double > ( os::clock_now ( ) - began ) / 1.0e9 / of.server.step;
+	double kept = stock::exp2 ( -of.server.step / HOSTED_LOAD_HALF );
+
+	of.server.replicas.load = static_cast < float > ( of.server.replicas.load * kept + share * ( 1.0 - kept ) );
+
+	return fine;
+
+}
+
 bool match::hosted_update ( hosted& of, int64_t now ) {
 
 	int64_t step = static_cast < int64_t > ( of.server.step * 1.0e9 );
@@ -66,7 +81,7 @@ bool match::hosted_update ( hosted& of, int64_t now ) {
 		of.next_at = now;
 
 	for ( ; now >= of.next_at; of.next_at += step )
-		if ( !hosted_tick ( of, now ) )
+		if ( !hosted_timed_tick ( of, now ) )
 			return false;
 
 	return true;

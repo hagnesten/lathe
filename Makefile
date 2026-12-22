@@ -315,6 +315,7 @@ SOURCES = \
 	src/maps/tiled/tmx/tmx.cpp \
 	src/match/hosted/hosted.cpp \
 	src/match/joined/joined.cpp \
+	src/match/metering/metering.cpp \
 	src/match/online/online.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/binary/binary.cpp \
@@ -541,6 +542,7 @@ SOURCES = \
 	src/shade/types/types.cpp \
 	src/ship/bundle/bundle.cpp \
 	src/ship/manifest/manifest.cpp \
+	src/ship/meter/meter.cpp \
 	src/ship/player/player.cpp \
 	src/ship/stamping/stamping.cpp \
 	src/sound/effects/biquad/biquad.cpp \
@@ -1306,6 +1308,7 @@ HEADERS = \
 	src/maps/tiled/tmx/tmx.h \
 	src/match/hosted/hosted.h \
 	src/match/joined/joined.h \
+	src/match/metering/metering.h \
 	src/match/online/online.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/binary/binary.h \
@@ -1539,6 +1542,7 @@ HEADERS = \
 	src/shade/types/types.h \
 	src/ship/bundle/bundle.h \
 	src/ship/manifest/manifest.h \
+	src/ship/meter/meter.h \
 	src/ship/player/player.h \
 	src/ship/stamping/stamping.h \
 	src/sound/effects/biquad/biquad.h \

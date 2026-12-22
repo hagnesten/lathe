@@ -397,6 +397,7 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 	out.varint ( of.snapshot );
 	out.varint ( static_cast < uint64_t > ( server_tick ) );
 	out.varint ( input_ack );
+	out.u8 ( static_cast < uint8_t > ( stock::min ( of.load * MESSAGES_LOAD_ONE, 255.0f ) ) );
 
 	if ( of.catalog.guessing )
 		out.u16 ( seen.answers );

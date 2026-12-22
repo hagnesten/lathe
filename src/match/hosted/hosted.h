@@ -9,6 +9,7 @@
 #include "net/sessions/rules/rules.h"
 
 #define HOSTED_TICKS_MOST 4
+#define HOSTED_LOAD_HALF 0.5
 
 namespace match {
 
@@ -42,6 +43,8 @@ namespace match {
 	bool hosted_open ( hosted& of, const match_game& game, const net::sim_settings& conditions, const os::net_address* at, net::wire_hub* hub, stock::text& why );
 
 	bool hosted_tick ( hosted& of, int64_t now );
+
+	bool hosted_timed_tick ( hosted& of, int64_t now );
 
 	bool hosted_update ( hosted& of, int64_t now );
 

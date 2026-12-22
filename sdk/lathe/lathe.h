@@ -1376,7 +1376,8 @@ namespace lathe {
 		JOIN,
 		WATCH,
 		LEAVE,
-		STEADY
+		STEADY,
+		METER
 
 	};
 
@@ -1388,6 +1389,7 @@ namespace lathe {
 		int32_t port = LATHE_ONLINE_PORT;
 		bool only_here = false;
 		int32_t delay = 0;
+		bool shown = false;
 
 	};
 
@@ -2356,6 +2358,16 @@ namespace lathe {
 
 			made.act = online_act::STEADY;
 			made.delay = milliseconds;
+			ask ( made );
+
+		}
+
+		void meter ( bool shown ) const {
+
+			online_request made;
+
+			made.act = online_act::METER;
+			made.shown = shown;
 			ask ( made );
 
 		}

@@ -7,6 +7,7 @@
 #include "play/session/session.h"
 #include "match/hosted/hosted.h"
 #include "match/joined/joined.h"
+#include "match/metering/metering.h"
 
 namespace match {
 
@@ -32,6 +33,8 @@ namespace match {
 		joined* before = nullptr;
 		join_wish door;
 		double steady = 0.0;
+		meter measured;
+		bool metered = false;
 		int64_t give_up = 0;
 		bool playing = false;
 		lathe::network_end ended = lathe::NETWORK_END_NONE;

@@ -107,6 +107,7 @@ namespace net {
 		uint32_t next_net = 1;
 		uint32_t snapshot = 0;
 		uint64_t captured_stamp = 0;
+		float load = 0.0f;
 		float relevance = 0.0f;
 		stock::list < viewer > viewers;
 		stock::list < outgoing > reliable;

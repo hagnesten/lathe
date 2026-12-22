@@ -45,6 +45,8 @@ namespace tests {
 
 	void watchers_see_the_game_without_playing ( check& report );
 
+	void the_meter_names_what_is_wrong ( check& report );
+
 	void seating_answers_no_damaged_message ( check& report );
 
 	void online_tests ( suite& into );

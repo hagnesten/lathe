@@ -142,7 +142,7 @@ int32_t program::dedicated_loop ( match::hosted& of, int32_t most ) {
 	while ( fine && ( most <= 0 || done < most ) && !os::stopping_asked ( ) ) {
 
 		os::clock_rest_until ( next );
-		fine = match::hosted_tick ( of, os::clock_now ( ) );
+		fine = match::hosted_timed_tick ( of, os::clock_now ( ) );
 		done++;
 		next += step;
 
@@ -155,7 +155,7 @@ int32_t program::dedicated_loop ( match::hosted& of, int32_t most ) {
 
 			stock::writer line;
 
-			line.add ( "lathe: tick " ).number ( server.tick ).add ( ", " ).number ( net::server_side_clients ( server ) ).add ( " players, last snapshot " ).number ( server.last_snapshot ).add ( " bytes\n" );
+			line.add ( "lathe: tick " ).number ( server.tick ).add ( ", " ).number ( net::server_side_clients ( server ) ).add ( " players, last snapshot " ).number ( server.last_snapshot ).add ( " bytes, " ).number ( static_cast < int64_t > ( server.replicas.load * 100.0f ) ).add ( "% of its time in use\n" );
 			os::console_write ( line.get ( ), line.size ( ) );
 			reported = now;
 

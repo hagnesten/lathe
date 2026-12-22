@@ -1000,6 +1000,9 @@
     <Filter Include="src\match\joined">
       <UniqueIdentifier>{0F90E409-D596-DB44-2527-96C770977250}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\match\metering">
+      <UniqueIdentifier>{3C3EC04E-D2FC-524D-A5DD-A8ACFE8A09AF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\match\online">
       <UniqueIdentifier>{1659C169-8E4B-5956-AE7B-1EDEC02D4E03}</UniqueIdentifier>
     </Filter>
@@ -1770,6 +1773,9 @@
     </Filter>
     <Filter Include="src\ship\manifest">
       <UniqueIdentifier>{1E17F2A7-544B-5AC9-D2A9-06DFF458622C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ship\meter">
+      <UniqueIdentifier>{CE4BA473-ACC6-9E4F-64EC-E1DEC7446D9B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ship\player">
       <UniqueIdentifier>{BBF2B2CF-B221-F446-5E49-10FF8A106D03}</UniqueIdentifier>
@@ -4197,6 +4203,9 @@
     <ClCompile Include="src\match\joined\joined.cpp">
       <Filter>src\match\joined</Filter>
     </ClCompile>
+    <ClCompile Include="src\match\metering\metering.cpp">
+      <Filter>src\match\metering</Filter>
+    </ClCompile>
     <ClCompile Include="src\match\online\online.cpp">
       <Filter>src\match\online</Filter>
     </ClCompile>
@@ -4796,6 +4805,9 @@
     </ClCompile>
     <ClCompile Include="src\ship\manifest\manifest.cpp">
       <Filter>src\ship\manifest</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ship\meter\meter.cpp">
+      <Filter>src\ship\meter</Filter>
     </ClCompile>
     <ClCompile Include="src\ship\player\player.cpp">
       <Filter>src\ship\player</Filter>
@@ -7088,6 +7100,9 @@
     <ClInclude Include="src\match\joined\joined.h">
       <Filter>src\match\joined</Filter>
     </ClInclude>
+    <ClInclude Include="src\match\metering\metering.h">
+      <Filter>src\match\metering</Filter>
+    </ClInclude>
     <ClInclude Include="src\match\online\online.h">
       <Filter>src\match\online</Filter>
     </ClInclude>
@@ -7744,6 +7759,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\manifest\manifest.h">
       <Filter>src\ship\manifest</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\meter\meter.h">
+      <Filter>src\ship\meter</Filter>
     </ClInclude>
     <ClInclude Include="src\ship\player\player.h">
       <Filter>src\ship\player</Filter>

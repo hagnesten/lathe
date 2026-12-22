@@ -36,6 +36,14 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 
 	}
 
+	if ( one.act == lathe::online_act::METER ) {
+
+		of.metered = one.shown;
+
+		return;
+
+	}
+
 	online_wish& wish = of.wish;
 
 	wish.asked = true;
@@ -113,6 +121,7 @@ bool match::online_connect ( online& of, int64_t now ) {
 		return false;
 
 	of.player->session.settings.delay_chosen = of.steady;
+	of.measured.previous = 0;
 
 	return true;
 
@@ -179,6 +188,7 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 		return;
 
 	joined_update ( *of.player, now, of.playing && !of.before ? held : nullptr, 0 );
+	metering_frame ( of.measured, of.player->session, now );
 
 	lathe::network_end why = lathe::NETWORK_END_NONE;
 
@@ -349,6 +359,7 @@ void match::online_drop ( online& of, int64_t now ) {
 	of.before = nullptr;
 	of.served = nullptr;
 	of.playing = false;
+	of.measured = meter ( );
 
 }
 

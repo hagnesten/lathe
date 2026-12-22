@@ -222,7 +222,7 @@ A dedicated server runs a project's game with no window:
 lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--ticks n] [--scene file]
 ```
 
-It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players and the size of its last snapshot.
+It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
 
 The server ends when it is told to stop (Ctrl+C, closing its console, or `SIGTERM` on Linux) and tells its players that it closed. A shipped game is its own dedicated server with `--serve`, and `lathe ship --server` makes a folder with only what a server needs ([ship.md](ship.md#a-server-on-its-own)).
 
@@ -250,6 +250,7 @@ void game::party ( lathe::ui out, lathe::online party, const lathe::network& net
 | `join ( address, password )` | Joins a server at an IPv4 or IPv6 address, with `:port` when it is not 27015. Host names are not looked up |
 | `watch ( address, password )` | Joins as a watcher: it is sent the whole game, has no slot and plays no part. The project's `server_watchers` is how many a server takes |
 | `steady ( milliseconds )` | Draws the other players that far behind the newest snapshot, for a player who wants smoother play over a bad connection, held between the project's `drawn_behind` and `drawn_behind_most`. 0, which it starts with, goes by the connection. It lasts until the program ends; keep the player's choice with the game's other settings |
+| `meter ( shown )` | Shows or hides the [connection meter](#the-connection-meter) |
 | `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone |
 
 The game that asked goes on running while `network.joining` is set, so a menu stays alive. When the first snapshot has arrived, a world of the online game takes its place, made from the same scene and code. When the online game ends for any reason, the scene starts again offline, and `network.ended` says why:
@@ -265,6 +266,22 @@ The game that asked goes on running while `network.joining` is set, so a menu st
 | `NETWORK_END_VERSION` | has other types or another version than this one |
 | `NETWORK_END_STRANGER` | was not the server it was expected to be |
 | `NETWORK_END_FAILED` | could not start: a bad address or port, or one in use. The console has the reason |
+
+### The connection meter
+
+A ready-made panel in the top right corner of a shipped game tells the player why online play is rough. `online::meter ( true )` shows it, for example from the game's settings menu, and `--meter` shows it from the start. It is worked out once a second. The first line names the cause, looking at the player's own computer first, since a computer that draws too slowly also makes the connection look bad:
+
+| First line | When |
+| --- | --- |
+| This computer draws too slowly, or stopped | under 30 frames a second, or a frame of more than 100 ms |
+| The server is overloaded | its ticks take over 90% of its time |
+| The server is not heard | nothing has come from it for half a second |
+| The connection loses packets | over 2% of the packets either way |
+| The connection is uneven | one snapshot in 200 comes over 30 ms late |
+| The server is far away | the round trip is over 150 ms |
+| Good | none of these |
+
+Under it are the numbers: frames a second, round trip, packets lost, unevenness, how far behind the other players are drawn, and how busy the server is, which it says in a byte of every snapshot. The code is in `src/match/metering` and `src/ship/meter`.
 
 ### Losing the connection
 

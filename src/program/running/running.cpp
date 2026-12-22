@@ -101,6 +101,7 @@ bool program::running_online ( ship::player_state& state, const stock::list < st
 	wish.password = stock::text ( option_value ( arguments, "--password" ) );
 	wish.port = at.port;
 	wish.only_here = !os::address_is_every ( at );
+	state.online.metered = option_given ( arguments, "--meter" );
 
 	return true;
 
