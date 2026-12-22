@@ -584,6 +584,7 @@ SOURCES = \
 	src/play/taping/taping.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
+	src/play/tones/tones.cpp \
 	src/play/watching/watching.cpp \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
@@ -690,6 +691,8 @@ SOURCES = \
 	src/sound/sources/supply/supply.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
 	src/sound/spectrum/fourier/fourier.cpp \
+	src/sound/tones/tone/tone.cpp \
+	src/sound/tones/weave/weave.cpp \
 	src/stock/calendar/dates/dates.cpp \
 	src/stock/ciphers/chacha/chacha.cpp \
 	src/stock/ciphers/curve25519/curve25519.cpp \
@@ -1029,6 +1032,7 @@ SOURCES = \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/watching_tests/watching_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
+	src/tests/weave_tests/weave_tests.cpp \
 	src/tests/webp_tests/webp_tests.cpp \
 	src/tests/webp_tools/webp_tools.cpp \
 	src/tests/wide_tests/wide_tests.cpp \
@@ -1771,6 +1775,7 @@ HEADERS = \
 	src/play/taping/taping.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
+	src/play/tones/tones.h \
 	src/play/watching/watching.h \
 	src/program/building/building.h \
 	src/program/capture/capture.h \
@@ -1879,6 +1884,8 @@ HEADERS = \
 	src/sound/sources/supply/supply.h \
 	src/sound/sources/wav_feed/wav_feed.h \
 	src/sound/spectrum/fourier/fourier.h \
+	src/sound/tones/tone/tone.h \
+	src/sound/tones/weave/weave.h \
 	src/stock/calendar/dates/dates.h \
 	src/stock/ciphers/chacha/chacha.h \
 	src/stock/ciphers/curve25519/curve25519.h \
@@ -2231,6 +2238,7 @@ HEADERS = \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/watching_tests/watching_tests.h \
 	src/tests/wav_tests/wav_tests.h \
+	src/tests/weave_tests/weave_tests.h \
 	src/tests/webp_tests/webp_tests.h \
 	src/tests/webp_tools/webp_tools.h \
 	src/tests/wide_tests/wide_tests.h \

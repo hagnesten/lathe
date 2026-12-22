@@ -2,6 +2,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/random/random.h"
 
 void play::blocks_take ( block_rack& rack, const stock::list < code::module_block >& from ) {
 
@@ -77,7 +78,8 @@ void play::blocks_drop ( block_rack& rack ) {
 
 		stock::spin_hold hold ( kind->busy );
 
-		kind->run = nullptr;
+		if ( !kind->filed )
+			kind->run = nullptr;
 
 	}
 
@@ -116,6 +118,14 @@ sound::voice_id play::blocks_play ( block_rack& rack, sound::mixer& mixer, sound
 		return sound::voice_id ( );
 
 	free->source.looping.store ( how.looping ? 1 : 0 );
+
+	if ( kind.seed >= 0 ) {
+
+		stock::random_state chance = stock::random_seeded ( ++rack.started );
+
+		stock::bytes_copy ( free->source.code.memory + kind.seed, &chance, sizeof ( chance ) );
+
+	}
 
 	return mixer.play_stream ( free->source, how );
 

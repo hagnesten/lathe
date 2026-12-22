@@ -29,6 +29,9 @@ namespace sound {
 		stock::text name;
 		int32_t channels = 1;
 		stock::list < uint8_t > defaults;
+		stock::list < float > shared;
+		bool filed = false;
+		int32_t seed = -1;
 		int32_t knob_count = 0;
 		block_knob knobs [ BLOCK_KNOBS_MOST ];
 		void ( *run ) ( void* self, lathe::sound_span& span ) = nullptr;
@@ -66,6 +69,8 @@ namespace sound {
 	int32_t block_find_knob ( const block_kind& kind, const char* name );
 
 	float block_fit ( const block_kind& kind, int32_t knob, float value );
+
+	void block_adopt ( block_kind& kind, block_kind& from );
 
 	bool block_make ( block_unit& unit, block_kind& kind );
 

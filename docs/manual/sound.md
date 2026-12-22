@@ -344,6 +344,46 @@ A sound block has one channel as a sound, or two with `[[lathe::sound_block ( st
 
 A block runs on the sound thread, which has a few milliseconds for everything, so it must not wait, allocate or touch the world. A sample that is no number is heard as silence. When the code is rebuilt while the game plays, a block whose data is laid out as before plays on with the new code; one whose data has changed starts over on a bus, and as a sound it ends.
 
+## Tones
+
+A tone is a sound made while it plays, from nodes that feed each other, in a `.tone` file:
+
+```
+lathe tone 1
+length 0.6
+knob weight 0.5 from 0 to 1
+wave hollow 1 0 0.5 0 0.25
+node strike envelope attack 0.002 decay 0.5
+node fall line from 180 to 60 seconds 0.15
+node body wave hollow pitch fall level strike
+node hiss noise level strike times 0.3
+node dull lowpass in hiss cut weight times 4000 plus 500
+node all mix a body b dull level 0.6
+out all
+```
+
+It plays wherever a sound file does: `out.play ( "sounds/thud.tone" )`, on a `sound_3d`, or in a [sound set](#sound-sets). Every play is made anew, so two hisses are never the same. A looping one starts over at its end. Saving the file while the game runs changes it there.
+
+An input is a number, or the name of a knob or of a node on a line above, with `times` and `plus` to fit it: `pitch sway times 30 plus 440`. An input left out has its usual number, and one is always held to its range. `out` names one node, or two for left and right. Without a `length` the tone goes on until it is stopped; with one, its last 2 ms fade.
+
+| Node | Inputs | |
+| --- | --- | --- |
+| `sine` | `pitch`, `turn`, `level` | One pure tone. `turn` shifts it by whole rounds, so another sine there is frequency modulation |
+| `triangle` | `pitch`, `turn`, `level` | A soft tone |
+| `saw` | `pitch`, `level` | A bright tone |
+| `square` | `pitch`, `width`, `level` | A hollow tone, high for `width` of each round |
+| `wave` | `pitch`, `turn`, `level` | A tone with the overtones of a `wave` line, whose numbers are the level of each, up to 64. Those too high for the sound rate are left out, so it stays clean at any pitch |
+| `noise` | `level` | Hiss |
+| `grains` | `place`, `spread`, `size`, `rate`, `pitch`, `level` | Short pieces of a sound file, as in `node rain grains "sounds/rain.wav" place 0.3`. `place` is where in the file, from 0 to 1; `spread` strays from it by up to so many seconds; `size` is the seconds of each and `rate` how many start a second, up to 32 at once. Moving `place` slowly stretches a sound without changing its pitch, and `pitch` changes it alone |
+| `steps` | `rate`, `least`, `most` | A new random number so many times a second |
+| `line` | `from`, `to`, `seconds` | A straight way from one number to another |
+| `envelope` | `attack`, `hold`, `decay`, `sustain`, `release` | Rises to 1, holds, falls to `sustain` and is gone at the end of the tone's length, all in seconds |
+| `lowpass`, `highpass`, `bandpass` | `in`, `cut`, `sharp` | Filters by 12 dB an octave, ringing at `cut` when `sharp` is high |
+| `mix` | `a`, `b`, `c`, `d`, `level` | Adds up to four inputs |
+| `bend` | `in`, `drive` | Presses loud parts flat, which adds overtones |
+
+A tone has up to 64 nodes and 8 waves. Its knobs, up to 8, are what the game turns: `out.tune ( "sounds/thud.tone", "weight", 0.9f, 0.2f )` glides one over 0.2 seconds, in every thud that plays and those that start later.
+
 ## Microphone
 
 A game hears a microphone only after it asks for one, and lets go of it when it closes it or play stops. The calls belong to the `sounds` parameter:
@@ -400,7 +440,7 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | `part ( name, start )` | Goes on to another part as the score says, or at `start`: `now`, `beat`, `bar` or `end` |
 | `layer ( name, decibels, seconds, start )` | Sets the level of a layer, gliding there over `seconds`, at once or at `start` |
 | `hit ( name )` | Plays one of the score's hits over it |
-| `tune ( block, setting, value, seconds )` | Turns a setting of a [sound block](#sound-blocks) that plays as a sound |
+| `tune ( block, setting, value, seconds )` | Turns a setting of a [sound block](#sound-blocks) that plays as a sound, or a knob of a [tone](#tones) by its file |
 | `headphones ( on )` | Plays sounds with a place as two ears hear them, for [headphones](#headphones) |
 | `value ( name, value )` | Sets a value that the mixer's [drives](#drives) follow |
 | `choose ( name, value )` | Makes a choice for [sound sets](#sound-sets), such as the ground under the player |

@@ -1906,6 +1906,9 @@
     <Filter Include="src\play\timing">
       <UniqueIdentifier>{42B30CCE-FD1B-B4C9-27BC-9FAC17F24C1C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\tones">
+      <UniqueIdentifier>{CA1851D9-DE2D-BD37-3B38-E29F9A0FDA2F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\watching">
       <UniqueIdentifier>{D6C06E55-141B-33FE-1B44-B4AB9384E3F8}</UniqueIdentifier>
     </Filter>
@@ -2280,6 +2283,15 @@
     </Filter>
     <Filter Include="src\sound\spectrum\fourier">
       <UniqueIdentifier>{1CE74492-B81D-4782-A818-774F0D7A896D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tones">
+      <UniqueIdentifier>{216DA13F-3877-514B-A2F3-DB74EA7D6EFC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tones\tone">
+      <UniqueIdentifier>{7F947628-8367-0769-9A84-D128D48A414C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tones\weave">
+      <UniqueIdentifier>{06D703A8-00D6-004F-3469-B5FC1EB97274}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock">
       <UniqueIdentifier>{E4814B69-F3B5-1435-CE51-8C8DE1CF6020}</UniqueIdentifier>
@@ -3381,6 +3393,9 @@
     </Filter>
     <Filter Include="src\tests\wav_tests">
       <UniqueIdentifier>{93BD5AE5-B32F-E8B0-E26E-F24CAD0311B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\weave_tests">
+      <UniqueIdentifier>{61B1E3FD-2445-A0D8-9677-DFC7CD16A7CF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\webp_tests">
       <UniqueIdentifier>{3698F4D2-D57E-668F-8D10-EA81A24525BE}</UniqueIdentifier>
@@ -5550,6 +5565,9 @@
     <ClCompile Include="src\play\timing\timing.cpp">
       <Filter>src\play\timing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\tones\tones.cpp">
+      <Filter>src\play\tones</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
       <Filter>src\play\watching</Filter>
     </ClCompile>
@@ -5867,6 +5885,12 @@
     </ClCompile>
     <ClCompile Include="src\sound\spectrum\fourier\fourier.cpp">
       <Filter>src\sound\spectrum\fourier</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tones\tone\tone.cpp">
+      <Filter>src\sound\tones\tone</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tones\weave\weave.cpp">
+      <Filter>src\sound\tones\weave</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
@@ -6884,6 +6908,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp">
       <Filter>src\tests\wav_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\weave_tests\weave_tests.cpp">
+      <Filter>src\tests\weave_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\webp_tests\webp_tests.cpp">
       <Filter>src\tests\webp_tests</Filter>
@@ -9065,6 +9092,9 @@
     <ClInclude Include="src\play\timing\timing.h">
       <Filter>src\play\timing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\tones\tones.h">
+      <Filter>src\play\tones</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\watching\watching.h">
       <Filter>src\play\watching</Filter>
     </ClInclude>
@@ -9388,6 +9418,12 @@
     </ClInclude>
     <ClInclude Include="src\sound\spectrum\fourier\fourier.h">
       <Filter>src\sound\spectrum\fourier</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tones\tone\tone.h">
+      <Filter>src\sound\tones\tone</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tones\weave\weave.h">
+      <Filter>src\sound\tones\weave</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
@@ -10444,6 +10480,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\wav_tests\wav_tests.h">
       <Filter>src\tests\wav_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\weave_tests\weave_tests.h">
+      <Filter>src\tests\weave_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\webp_tests\webp_tests.h">
       <Filter>src\tests\webp_tests</Filter>

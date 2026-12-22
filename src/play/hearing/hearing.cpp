@@ -1,6 +1,7 @@
 #include "play/hearing/hearing.h"
 #include "play/drawing/drawing.h"
 #include "play/spatial/falloff/falloff.h"
+#include "play/tones/tones.h"
 #include "sound/formats/reading/reading.h"
 #include "sound/mixing/levels/levels.h"
 #include "world/queries/queries.h"
@@ -246,6 +247,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	hearing_retire ( state );
 	sound::rig_forget ( state.rig );
 	blocks_stop ( state.rack );
+	state.tones.clear ( );
 	hearing_room_forget ( state );
 	state.mixer_stamp = -1;
 	state.mixer_size = -1;
@@ -498,6 +500,26 @@ stock::text play::hearing_path ( const hearing_state& state, const stock::text& 
 
 }
 
+void play::hearing_again ( hearing_state& state, const stock::text& path ) {
+
+	for ( hearing_voice& voice : state.voices ) {
+
+		bool plays = voice.path == path;
+
+		for ( const hearing_part& part : voice.parts )
+			plays = plays || part.path == path;
+
+		if ( !plays )
+			continue;
+
+		hearing_hush ( state, voice, 0 );
+		voice.started = false;
+		voice.done = false;
+
+	}
+
+}
+
 bool play::hearing_reload ( hearing_state& state, const stock::text& full ) {
 
 	stock::text wanted = stock::path_normalize ( full );
@@ -510,26 +532,16 @@ bool play::hearing_reload ( hearing_state& state, const stock::text& full ) {
 		if ( !( stock::path_normalize ( hearing_path ( state, one.path ) ) == wanted ) )
 			continue;
 
-		for ( hearing_voice& voice : state.voices ) {
-
-			bool plays = voice.path == one.path;
-
-			for ( const hearing_part& part : voice.parts )
-				plays = plays || part.path == one.path;
-
-			if ( !plays )
-				continue;
-
-			hearing_hush ( state, voice, 0 );
-			voice.started = false;
-			voice.done = false;
-
-		}
+		hearing_again ( state, one.path );
 
 		for ( sound::rig_bus& bus : state.rig.buses )
 			for ( sound::rig_effect& effect : bus.effects )
 				if ( effect.file == one.path )
 					effect.file = stock::text ( );
+
+		for ( tone_file& tone : state.tones )
+			if ( tone.grains.find ( one.path ) >= 0 )
+				tone.stamp = HEARING_STALE;
 
 		if ( one.clip )
 			state.retired.push ( one.clip );
@@ -584,6 +596,16 @@ sound::voice_id play::hearing_voice_of ( hearing_state& state, const stock::text
 		state.problem = stock::writer ( ).add ( "there is no sound block " ).add ( path ).add ( " in the game's code" ).take ( );
 
 		return sound::voice_id ( );
+
+	}
+
+	if ( sound::tone_known ( path ) ) {
+
+		sound::block_kind* kind = tones_find ( state, path );
+
+		known = kind != nullptr;
+
+		return kind ? blocks_play ( state.rack, state.mixer, *kind, how ) : sound::voice_id ( );
 
 	}
 
@@ -1570,6 +1592,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 		state.mixer_looked = now;
 		hearing_mixer_check ( state );
 		shelf_check ( state.shelf );
+		tones_check ( state );
 		sound::rig_reclaim ( state.rig );
 
 	}

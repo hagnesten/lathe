@@ -28,6 +28,7 @@
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 
+#define HEARING_STALE -2
 #define HEARING_SYSTEM "lathe_hear"
 #define HEARING_RATE 48000
 #define HEARING_PERIOD 480
@@ -126,6 +127,16 @@ namespace play {
 
 	};
 
+	struct tone_file {
+
+		stock::text path;
+		sound::block_kind* kind = nullptr;
+		stock::list < stock::text > grains;
+		int64_t stamp = -1;
+		int64_t size = -1;
+
+	};
+
 	struct hearing_state {
 
 		sound::mixer mixer;
@@ -141,6 +152,7 @@ namespace play {
 		conductor band;
 		overhearing ears;
 		block_rack rack;
+		stock::list < tone_file > tones;
 		driving_state drives;
 		const stock::list < code::module_block >* coded = nullptr;
 		microphone input;
@@ -245,6 +257,8 @@ namespace play {
 	void hearing_begin ( hearing_state& state, int64_t tick, hearing_moment moment );
 
 	bool hearing_heard ( hearing_state& state, uint64_t sound );
+
+	void hearing_again ( hearing_state& state, const stock::text& path );
 
 	bool hearing_reload ( hearing_state& state, const stock::text& full );
 

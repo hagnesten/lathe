@@ -32,6 +32,34 @@ float sound::block_fit ( const block_kind& kind, int32_t knob, float value ) {
 
 }
 
+void sound::block_adopt ( block_kind& kind, block_kind& from ) {
+
+	stock::spin_hold hold ( kind.busy );
+
+	kind.version.add ( 1 );
+	kind.channels = from.channels;
+	kind.defaults = stock::move ( from.defaults );
+	kind.shared = stock::move ( from.shared );
+	kind.seed = from.seed;
+	kind.knob_count = from.knob_count;
+	kind.run = from.run;
+
+	for ( int32_t k = 0; k < from.knob_count; k++ ) {
+
+		block_knob& knob = kind.knobs [ k ];
+
+		knob.name = from.knobs [ k ].name;
+		knob.offset = from.knobs [ k ].offset;
+		knob.least = from.knobs [ k ].least;
+		knob.most = from.knobs [ k ].most;
+		knob.usual = from.knobs [ k ].usual;
+		knob.wanted.store ( stock::float_bits ( knob.usual ) );
+		knob.glide.store ( 0 );
+
+	}
+
+}
+
 bool sound::block_make ( block_unit& unit, block_kind& kind ) {
 
 	stock::release ( unit.memory );

@@ -552,6 +552,7 @@
     <ClCompile Include="src\play\taping\taping.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\play\timing\timing.cpp" />
+    <ClCompile Include="src\play\tones\tones.cpp" />
     <ClCompile Include="src\play\watching\watching.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
@@ -658,6 +659,8 @@
     <ClCompile Include="src\sound\sources\supply\supply.cpp" />
     <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp" />
     <ClCompile Include="src\sound\spectrum\fourier\fourier.cpp" />
+    <ClCompile Include="src\sound\tones\tone\tone.cpp" />
+    <ClCompile Include="src\sound\tones\weave\weave.cpp" />
     <ClCompile Include="src\stock\calendar\dates\dates.cpp" />
     <ClCompile Include="src\stock\ciphers\chacha\chacha.cpp" />
     <ClCompile Include="src\stock\ciphers\curve25519\curve25519.cpp" />
@@ -997,6 +1000,7 @@
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\watching_tests\watching_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
+    <ClCompile Include="src\tests\weave_tests\weave_tests.cpp" />
     <ClCompile Include="src\tests\webp_tests\webp_tests.cpp" />
     <ClCompile Include="src\tests\webp_tools\webp_tools.cpp" />
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp" />
@@ -1725,6 +1729,7 @@
     <ClInclude Include="src\play\taping\taping.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\play\timing\timing.h" />
+    <ClInclude Include="src\play\tones\tones.h" />
     <ClInclude Include="src\play\watching\watching.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
@@ -1833,6 +1838,8 @@
     <ClInclude Include="src\sound\sources\supply\supply.h" />
     <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h" />
     <ClInclude Include="src\sound\spectrum\fourier\fourier.h" />
+    <ClInclude Include="src\sound\tones\tone\tone.h" />
+    <ClInclude Include="src\sound\tones\weave\weave.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
     <ClInclude Include="src\stock\ciphers\chacha\chacha.h" />
     <ClInclude Include="src\stock\ciphers\curve25519\curve25519.h" />
@@ -2185,6 +2192,7 @@
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\watching_tests\watching_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
+    <ClInclude Include="src\tests\weave_tests\weave_tests.h" />
     <ClInclude Include="src\tests\webp_tests\webp_tests.h" />
     <ClInclude Include="src\tests\webp_tools\webp_tools.h" />
     <ClInclude Include="src\tests\wide_tests\wide_tests.h" />

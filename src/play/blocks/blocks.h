@@ -23,6 +23,7 @@ namespace play {
 
 		stock::list < sound::block_kind* > kinds;
 		stock::list < block_voice* > voices;
+		uint64_t started = 0;
 
 	};
 
