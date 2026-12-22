@@ -146,7 +146,7 @@ void workshop::views_game_bar ( shell& made ) {
 			sides.push ( stock::writer ( ).add ( "As " ).add ( one.name ).take ( ) );
 
 		if ( gui::choice ( ui, "side", sides [ watch.side ].get ( ), sides, side ) && side >= 0 && side < sides.count ( ) )
-			shell_act ( made, stock::writer ( ).add ( "play_watch_side side=" ).add ( actions_quoted ( watch.tape.reels [ side ].name ) ).take ( ).get ( ) );
+			shell_act ( made, action_line ( "play_watch_side" ).text ( "side", watch.tape.reels [ side ].name ) );
 
 		gui::tip ( ui, watched, shell_tip ( made, "play_watch_side" ).get ( ) );
 
