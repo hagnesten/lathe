@@ -470,6 +470,11 @@ void net::server_side_heir ( server_side& of, int64_t now ) {
 	if ( to.slot < 0 || now < to.due )
 		return;
 
+	const link* over = endpoint_link ( of.link, of.seats [ to.slot ].link );
+
+	if ( !over || reliable_waiting ( over->reliable_out ) > HEIRS_WAITING_MOST )
+		return;
+
 	heir_copy made;
 	stock::pack_writer message;
 

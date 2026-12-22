@@ -14,6 +14,7 @@
 #define HEIRS_EVERY 1000000000ll
 #define HEIRS_HELD_LEAST 15000000000ll
 #define HEIRS_NOBODY -1
+#define HEIRS_WAITING_MOST 64
 #define HEIRS_SEATS_MOST 2048
 
 namespace net {

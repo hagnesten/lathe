@@ -63,6 +63,8 @@ namespace tests {
 
 	void a_game_goes_on_when_its_host_leaves ( check& report );
 
+	void a_game_too_busy_to_copy_every_second_is_copied_less_often ( check& report );
+
 	void a_game_goes_on_when_its_host_is_lost ( check& report );
 
 	void a_damaged_copy_for_the_next_host_is_refused ( check& report );

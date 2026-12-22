@@ -680,7 +680,7 @@ While the files come in `network.joining` is true and `level_got` counts the byt
 
 A game hosted by one of its players ends when that player leaves, unless the project sets `hand_over` to 1. Then the server keeps one other player ready: once a second it sends that player's computer what has changed in the whole game, and tells everyone else where to find it. When the host leaves, that computer starts a server from the newest copy and the others join it, each with the slot and rights they had. When the host stops answering instead, the others first try to reach it again for three seconds. The new host has every right, and the next player is kept ready in turn.
 
-- At most the last second of play is lost. The game sees `net_away` for each player until they are back, and `net_peer` for a host who left.
+- At most the last second of play is lost, or a few seconds when more changes in a second than the connection to that player carries. Packed, the game has to fit in 1 MB; a larger one is not handed over. The game sees `net_away` for each player until they are back, and `net_peer` for a host who left.
 - Only what is in entities, components, resources and events goes on. Anything a module keeps in its own variables is lost.
 - The player kept ready is sent the whole game, hidden players included, so leave this off where cheating matters and use a dedicated server.
 - The others have to be able to reach that player's computer as they reached the first host's.

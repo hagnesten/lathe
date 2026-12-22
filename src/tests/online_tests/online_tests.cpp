@@ -700,6 +700,51 @@ void tests::a_game_goes_on_when_its_host_leaves ( check& report ) {
 
 }
 
+void tests::a_game_too_busy_to_copy_every_second_is_copied_less_often ( check& report ) {
+
+	online_bench host;
+	online_bench heir;
+	online_bench other;
+	online_bench* three [ 3 ] = { &host, &heir, &other };
+	int64_t now = 1000000000ll;
+
+	if ( !online_three ( report, three, now ) )
+		return;
+
+	net::server_side& server = host.game.served->server;
+	const net::heir_copy& kept = heir.game.player->session.heir.copy;
+	stock::random_state random = stock::random_seeded ( 12 );
+	stock::list < world::entity > things;
+	int32_t waiting = 0;
+	int32_t copies = 0;
+	int64_t seen = kept.tick;
+
+	for ( int32_t i = 0; i < 8000; i++ )
+		things.push ( world::world_create_with ( *server.in, &server.in->types.position, 1 ) );
+
+	for ( int32_t i = 0; i < 100; i++ ) {
+
+		for ( world::entity one : things ) {
+
+			double* place = reinterpret_cast < double* > ( world::world_write ( *server.in, one, server.in->types.position ) );
+
+			for ( int32_t axis = 0; axis < 3; axis++ )
+				place [ axis ] = stock::random_unit ( random ) * 1000.0 / 7.0;
+
+		}
+
+		online_steps ( three, 3, now, 50 );
+		waiting = stock::max ( waiting, net::reliable_waiting ( net::endpoint_link ( server.link, server.seats [ server.heir.slot ].link )->reliable_out ) );
+		copies += kept.tick > seen ? 1 : 0;
+		seen = kept.tick;
+
+	}
+
+	report.expect ( waiting < 400, stock::writer ( ).add ( "20 seconds of 8000 things that move at random never leave more than one copy to send: " ).number ( waiting ).add ( " parts of 1 KB waited" ).get ( ) );
+	report.expect ( copies >= 5 && copies < 20, stock::writer ( ).add ( "and the next host still gets a copy when there is room: " ).number ( copies ).get ( ) );
+
+}
+
 void tests::a_game_goes_on_when_its_host_is_lost ( check& report ) {
 
 	online_bench host;
@@ -1182,6 +1227,7 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "watchers_are_kept_behind_the_players", watchers_are_kept_behind_the_players );
 	into.add ( "players_draw_from_the_seed_of_the_game_they_join", players_draw_from_the_seed_of_the_game_they_join );
 	into.add ( "a_game_goes_on_when_its_host_leaves", a_game_goes_on_when_its_host_leaves );
+	into.add ( "a_game_too_busy_to_copy_every_second_is_copied_less_often", a_game_too_busy_to_copy_every_second_is_copied_less_often );
 	into.add ( "a_game_goes_on_when_its_host_is_lost", a_game_goes_on_when_its_host_is_lost );
 	into.add ( "a_damaged_copy_for_the_next_host_is_refused", a_damaged_copy_for_the_next_host_is_refused );
 	into.add ( "the_meter_names_what_is_wrong", the_meter_names_what_is_wrong );
