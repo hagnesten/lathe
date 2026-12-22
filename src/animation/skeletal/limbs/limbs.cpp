@@ -4,7 +4,7 @@
 
 bool animation::limbs_solve ( const skeleton& bones, pose& posed, const limb_goal& goal ) {
 
-	if ( goal.joint < 0 || goal.joint >= bones.joints.count ( ) || !( goal.weight > 0.0f ) )
+	if ( goal.joint < 0 || goal.joint >= bones.joints.count ( ) || !( goal.weight > 0.0f ) || goal.kind > LIMBS_LOOK )
 		return false;
 
 	if ( goal.kind == LIMBS_TWO_BONE )

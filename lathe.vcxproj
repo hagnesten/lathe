@@ -38,6 +38,7 @@
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp" />
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp" />
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp" />
+    <ClCompile Include="src\animation\skeletal\leaning\leaning.cpp" />
     <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp" />
     <ClCompile Include="src\animation\skeletal\machines\machines.cpp" />
     <ClCompile Include="src\animation\skeletal\marks\marks.cpp" />
@@ -791,6 +792,7 @@
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp" />
     <ClCompile Include="src\tests\layouts_tests\layouts_tests.cpp" />
     <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp" />
+    <ClCompile Include="src\tests\leaning_tests\leaning_tests.cpp" />
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
     <ClCompile Include="src\tests\level_tests\level_tests.cpp" />
     <ClCompile Include="src\tests\library_form_tests\library_form_tests.cpp" />
@@ -1131,6 +1133,7 @@
     <ClInclude Include="src\animation\skeletal\animators\animators.h" />
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h" />
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h" />
+    <ClInclude Include="src\animation\skeletal\leaning\leaning.h" />
     <ClInclude Include="src\animation\skeletal\limbs\limbs.h" />
     <ClInclude Include="src\animation\skeletal\machines\machines.h" />
     <ClInclude Include="src\animation\skeletal\marks\marks.h" />
@@ -1924,6 +1927,7 @@
     <ClInclude Include="src\tests\layering_tests\layering_tests.h" />
     <ClInclude Include="src\tests\layouts_tests\layouts_tests.h" />
     <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h" />
+    <ClInclude Include="src\tests\leaning_tests\leaning_tests.h" />
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
     <ClInclude Include="src\tests\level_tests\level_tests.h" />
     <ClInclude Include="src\tests\library_form_tests\library_form_tests.h" />

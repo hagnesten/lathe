@@ -1170,7 +1170,9 @@ namespace lathe {
 
 		IK_3D_TWO_BONE = 0,
 		IK_3D_AIM = 1,
-		IK_3D_LOOK = 2
+		IK_3D_LOOK = 2,
+		IK_3D_BODY = 3,
+		IK_3D_HOLD = 4
 
 	};
 

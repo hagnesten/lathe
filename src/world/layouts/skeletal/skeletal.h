@@ -5,7 +5,7 @@
 namespace world {
 
 	template < >
-	inline constexpr const char* rows_words < lathe::ik_3d_kind > [ ] = { "two_bone", "aim", "look" };
+	inline constexpr const char* rows_words < lathe::ik_3d_kind > [ ] = { "two_bone", "aim", "look", "body", "hold" };
 
 	template < >
 	inline constexpr field_row rows_fields < lathe::skeleton_3d > [ ] = {
@@ -110,17 +110,17 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::ik_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::ik_3d, kind, .names = rows_names < lathe::ik_3d_kind > ( ), .tip = "Two bone bends a limb, aim turns a chain of joints, look turns the joint alone" ),
+		ROWS_FIELD ( lathe::ik_3d, kind, .names = rows_names < lathe::ik_3d_kind > ( ), .tip = "Two bone bends a limb, aim turns a chain of joints, look turns the joint alone, body reaches with the whole body, hold keeps the joint where the clips have it while the body reaches" ),
 		ROWS_FIELD ( lathe::ik_3d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::ik_3d, joint, .tip = "The joint's name in the model" ),
 		ROWS_FIELD ( lathe::ik_3d, target, .tip = "The entity reached for; with none, the offset is a place in the world" ),
 		ROWS_FIELD ( lathe::ik_3d, offset ),
-		ROWS_FIELD ( lathe::ik_3d, pole, .tip = "For two bone, the way the middle joint bends, in the character's space" ),
+		ROWS_FIELD ( lathe::ik_3d, pole, .tip = "For two bone and body, the way the middle joint bends, in the character's space" ),
 		ROWS_FIELD ( lathe::ik_3d, axis, .tip = "For aim and look, the direction in the joint's space that points at the target" ),
 		ROWS_FIELD ( lathe::ik_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the solution is used" ),
 		ROWS_FIELD ( lathe::ik_3d, chain, .least = 1.0, .most = 8.0, .tip = "For aim, how many joints from this one up share the turn" ),
 		ROWS_FIELD ( lathe::ik_3d, weights, .least = 0.0, .most = 1.0, .tip = "For aim, each link's share of the turn, from the joint up" ),
-		ROWS_FIELD ( lathe::ik_3d, limit, .tip = "For aim and look, the farthest the axis turns, in radians; 0 is no limit" ),
+		ROWS_FIELD ( lathe::ik_3d, limit, .tip = "For aim and look, the farthest the axis turns, in radians; 0 is no limit. For body, the farthest each joint of the trunk turns; 0 is 0.6, and 0.4 for a shoulder" ),
 		ROWS_FIELD ( lathe::ik_3d, order, .tip = "Lower orders are solved first" ),
 		ROWS_FIELD ( lathe::ik_3d, padding, .spare = true )
 

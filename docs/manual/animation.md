@@ -692,21 +692,36 @@ An `ik_3d` on an entity under a character (its child in the hierarchy) bends the
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `kind` | `two_bone` | `two_bone` bends a limb, the joint, its parent and its parent's parent, like a hand, forearm and upper arm; `aim` turns a chain of joints so an axis of the joint points at the target; `look` turns the joint alone |
+| `kind` | `two_bone` | `two_bone` bends a limb, the joint, its parent and its parent's parent, like a hand, forearm and upper arm; `aim` turns a chain of joints so an axis of the joint points at the target; `look` turns the joint alone; `body` reaches with the [whole body](#reaching-with-the-whole-body); `hold` keeps the joint where the clips have it while the body reaches |
 | `joint` | empty | the joint's name in the model |
 | `target` | none | the entity reached for: its place, plus `offset` turned and sized with it; with none, `offset` is a place in the world |
 | `offset` | 0, 0, 0 | |
-| `pole` | 0, 0, 0 | for `two_bone`, the way the middle joint bends, in the character's space (an elbow back is 0, 0, -1); zero keeps the bend the pose has |
+| `pole` | 0, 0, 0 | for `two_bone` and `body`, the way the middle joint bends, in the character's space (an elbow back is 0, 0, -1); zero keeps the bend the pose has |
 | `axis` | 0, 0, 1 | for `aim` and `look`, the direction in the joint's space that should point at the target, such as a gun's barrel |
 | `weight` | 1 | how much of the solution is used, 0 to 1 |
 | `chain` | 1 | for `aim`, how many joints from this one up share the turn, 1 to 8 |
 | `weights` | 1 each | for `aim`, each link's share of the turn, from the joint up |
-| `limit` | 0 | for `aim` and `look`, the most the axis turns away from where the pose points it, in radians; 0 for no limit |
+| `limit` | 0 | for `aim` and `look`, the most the axis turns away from where the pose points it, in radians; 0 for no limit; for `body`, the most each joint of the trunk turns, where 0 is 0.6, and 0.4 for a shoulder |
 | `order` | 0 | goals with lower orders are solved first; equal orders go by stable id |
 
 The two-bone solver keeps both segments their lengths and finds the middle joint by the law of cosines: it lies on the side of the line from the top joint to the target that the pole points to. A target out of reach straightens the limb toward it, and one too close folds it as far as the segments allow. The end joint keeps the turn it had in the world, so a hand keeps its grip and a foot its angle.
 
 The aim solver goes from the top of the chain down to the joint, turning each link by its share of the turn that would point the axis at the target from where the joint is now, and repeats nine times, so a gun held in the left hand with shares of 0.4, 0.2 and 0.2 for the hand, forearm and arm and 0.3 each for the upper chest and chest points within a thousandth of a radian of its target with the spine turning with it. A link with a share of 0 does not turn.
+
+### Reaching with the whole body
+
+A `body` goal lets the whole character help a joint reach its target. While a hand can get there with its arm alone, only the arm moves; past that the spine bends, the hips move and the knees give, with both feet staying where the clips put them.
+
+![Four characters reaching marks near the floor, ahead, below with both hands, and overhead, with the settings of one goal in the inspector](../media/reach.png)
+
+The picture is `lathe --editor --project Walker.project --scene reach.scene --select "Lifter Hand R" --view game --play-ticks 4 --shot reach.png --size 1920x1080`.
+
+- Any number of `body` and `hold` goals on a character, up to 16 with the feet, are solved together at the place of the first one in the order, so two hands and the head can each have a target.
+- The feet of the model's [body](#bodies-and-borrowed-clips) are held without being asked. A `body` goal on a foot moves it instead. For a creature whose feet are not known, add a `hold` for each.
+- A `hold` on a hand keeps it on a rail or a wheel while the other hand reaches.
+- A joint of the trunk, such as the head or the chest, can be a goal too.
+- The hips go back as the chest goes forward, which keeps the character over its feet.
+- The solution is the smallest change to the pose that reaches the targets, and it depends on nothing but the pose and the targets, so it moves smoothly as they do and comes out the same when a tick is played again. A target out of reach is leaned toward as far as the limits allow, with the feet still down.
 
 ## Feet on the ground
 

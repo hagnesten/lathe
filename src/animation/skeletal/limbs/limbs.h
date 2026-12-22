@@ -10,6 +10,8 @@
 #define LIMBS_TWO_BONE 0u
 #define LIMBS_AIM 1u
 #define LIMBS_LOOK 2u
+#define LIMBS_BODY 3u
+#define LIMBS_HOLD 4u
 #define LIMBS_CHAIN_MOST 8
 #define LIMBS_ROUNDS 3
 #define LIMBS_SHORTEST 0.00001f

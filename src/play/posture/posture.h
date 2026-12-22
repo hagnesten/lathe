@@ -30,6 +30,8 @@ namespace play {
 
 	bool posture_goal_read ( const world::world& in, world::entity holder, const animation::shelf_model& model, const world::placed_transform& body, animation::limb_goal& out );
 
+	bool posture_lean ( const world::world& in, const stock::list < posture_goal >& goals, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed );
+
 	void posture_reach ( world::world& in );
 
 	void posture_feet ( world::world& in );

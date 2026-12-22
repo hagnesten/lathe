@@ -44,6 +44,7 @@ SOURCES = \
 	src/animation/skeletal/animators/animators.cpp \
 	src/animation/skeletal/gestures/gestures.cpp \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
+	src/animation/skeletal/leaning/leaning.cpp \
 	src/animation/skeletal/limbs/limbs.cpp \
 	src/animation/skeletal/machines/machines.cpp \
 	src/animation/skeletal/marks/marks.cpp \
@@ -823,6 +824,7 @@ SOURCES = \
 	src/tests/layering_tests/layering_tests.cpp \
 	src/tests/layouts_tests/layouts_tests.cpp \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
+	src/tests/leaning_tests/leaning_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/level_tests/level_tests.cpp \
 	src/tests/library_form_tests/library_form_tests.cpp \
@@ -1163,6 +1165,7 @@ HEADERS = \
 	src/animation/skeletal/animators/animators.h \
 	src/animation/skeletal/gestures/gestures.h \
 	src/animation/skeletal/hitboxes/hitboxes.h \
+	src/animation/skeletal/leaning/leaning.h \
 	src/animation/skeletal/limbs/limbs.h \
 	src/animation/skeletal/machines/machines.h \
 	src/animation/skeletal/marks/marks.h \
@@ -1970,6 +1973,7 @@ HEADERS = \
 	src/tests/layering_tests/layering_tests.h \
 	src/tests/layouts_tests/layouts_tests.h \
 	src/tests/ldtk_tests/ldtk_tests.h \
+	src/tests/leaning_tests/leaning_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/level_tests/level_tests.h \
 	src/tests/library_form_tests/library_form_tests.h \

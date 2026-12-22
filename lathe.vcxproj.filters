@@ -49,6 +49,9 @@
     <Filter Include="src\animation\skeletal\hitboxes">
       <UniqueIdentifier>{B6643B2B-A486-7BBE-4066-834A3A220A97}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\leaning">
+      <UniqueIdentifier>{4620DFCB-7AB7-DB6E-7A7A-85C9FFFE010C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\limbs">
       <UniqueIdentifier>{3DAF4434-031B-4AF7-ACE0-7693B90CF923}</UniqueIdentifier>
     </Filter>
@@ -2743,6 +2746,9 @@
     <Filter Include="src\tests\ldtk_tests">
       <UniqueIdentifier>{0E2F32A7-F10C-3F5E-83E7-29B1A8111174}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\leaning_tests">
+      <UniqueIdentifier>{D9F88B05-217B-8938-2169-E679FB4168E1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ledge_tests">
       <UniqueIdentifier>{E449EA1B-0F43-118A-44DF-AC01B37EF88F}</UniqueIdentifier>
     </Filter>
@@ -3830,6 +3836,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp">
       <Filter>src\animation\skeletal\hitboxes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\leaning\leaning.cpp">
+      <Filter>src\animation\skeletal\leaning</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp">
       <Filter>src\animation\skeletal\limbs</Filter>
@@ -6090,6 +6099,9 @@
     <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp">
       <Filter>src\tests\ldtk_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\leaning_tests\leaning_tests.cpp">
+      <Filter>src\tests\leaning_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp">
       <Filter>src\tests\ledge_tests</Filter>
     </ClCompile>
@@ -7105,6 +7117,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h">
       <Filter>src\animation\skeletal\hitboxes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\leaning\leaning.h">
+      <Filter>src\animation\skeletal\leaning</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\limbs\limbs.h">
       <Filter>src\animation\skeletal\limbs</Filter>
@@ -9484,6 +9499,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h">
       <Filter>src\tests\ldtk_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\leaning_tests\leaning_tests.h">
+      <Filter>src\tests\leaning_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h">
       <Filter>src\tests\ledge_tests</Filter>

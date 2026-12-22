@@ -1,6 +1,8 @@
 #include "play/posture/posture.h"
 #include "play/characters/characters.h"
 #include "play/bodies/bodies.h"
+#include "animation/skeletal/anatomy/anatomy.h"
+#include "animation/skeletal/leaning/leaning.h"
 #include "world/queries/queries.h"
 #include "world/store/store.h"
 #include "world/lines/lines.h"
@@ -94,13 +96,58 @@ bool play::posture_goal_read ( const world::world& in, world::entity holder, con
 
 	out.target = posture_to_model ( body, point );
 
-	return out.joint >= 0 && out.kind <= LIMBS_LOOK;
+	return out.joint >= 0 && out.kind <= LIMBS_HOLD;
+
+}
+
+bool play::posture_lean ( const world::world& in, const stock::list < posture_goal >& goals, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed ) {
+
+	const int32_t feet [ 2 ] = { model.body.parts [ animation::anatomy_part ( 0, ANATOMY_FOOT ) ], model.body.parts [ animation::anatomy_part ( 1, ANATOMY_FOOT ) ] };
+	const int32_t toes [ 2 ] = { model.body.parts [ animation::anatomy_part ( 0, ANATOMY_TOE ) ], model.body.parts [ animation::anatomy_part ( 1, ANATOMY_TOE ) ] };
+	stock::list < animation::limb_goal > whole;
+	stock::list < stock::transform > places;
+	bool reaching = false;
+
+	for ( const posture_goal& goal : goals ) {
+
+		animation::limb_goal limb;
+
+		if ( goal.character != character || !posture_goal_read ( in, goal.holder, model, body, limb ) || limb.kind < LIMBS_BODY )
+			continue;
+
+		reaching = reaching || ( limb.kind == LIMBS_BODY && limb.weight > 0.0f );
+		whole.push ( limb );
+
+	}
+
+	if ( !reaching )
+		return false;
+
+	animation::skeletons_places ( model.bones, posed, places );
+
+	for ( int32_t f = 0; f < 2; f++ ) {
+
+		if ( feet [ f ] < 0 )
+			continue;
+
+		animation::limb_goal hold;
+		stock::vector3 forward = toes [ f ] >= 0 ? places [ toes [ f ] ].position - places [ feet [ f ] ].position : stock::vector3 { 0.0f, 0.0f, 1.0f };
+
+		hold.kind = LIMBS_HOLD;
+		hold.joint = feet [ f ];
+		hold.pole = animation::leaning_bend ( model.bones, places, feet [ f ], { forward.x, 0.0f, forward.z } );
+		whole.push ( hold );
+
+	}
+
+	return animation::leaning_solve ( model.bones, posed, model.motion_root, whole );
 
 }
 
 void play::posture_reach ( world::world& in ) {
 
 	stock::list < posture_goal > goals;
+	stock::list < world::entity > leaned;
 	animation::pose posed;
 
 	posture_goals ( in, in.types.ik_3d, TYPES_IK_3D_ORDER, goals );
@@ -118,7 +165,20 @@ void play::posture_reach ( world::world& in ) {
 		if ( !characters_pose_read ( in, goal.character, model->bones, posed ) || !posture_goal_read ( in, goal.holder, *model, body, limb ) )
 			continue;
 
-		if ( animation::limbs_solve ( model->bones, posed, limb ) )
+		bool solved = false;
+
+		if ( limb.kind < LIMBS_BODY ) {
+
+			solved = animation::limbs_solve ( model->bones, posed, limb );
+
+		} else if ( !leaned.has ( goal.character ) ) {
+
+			solved = posture_lean ( in, goals, goal.character, *model, body, posed );
+			leaned.push ( goal.character );
+
+		}
+
+		if ( solved )
 			characters_pose_write ( in, goal.character, posed );
 
 	}
