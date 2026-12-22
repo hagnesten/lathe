@@ -198,6 +198,7 @@
     <ClCompile Include="src\content\importing\importing.cpp" />
     <ClCompile Include="src\content\intake\intake.cpp" />
     <ClCompile Include="src\content\kinds\kinds.cpp" />
+    <ClCompile Include="src\content\links\links.cpp" />
     <ClCompile Include="src\content\naming\naming.cpp" />
     <ClCompile Include="src\content\packs\listing\listing.cpp" />
     <ClCompile Include="src\content\packs\mounting\mounting.cpp" />
@@ -822,6 +823,7 @@
     <ClCompile Include="src\tests\names_tests\names_tests.cpp" />
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp" />
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
+    <ClCompile Include="src\tests\needs_tests\needs_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\obj_tests\obj_tests.cpp" />
     <ClCompile Include="src\tests\online_tests\online_tests.cpp" />
@@ -985,6 +987,7 @@
     <ClCompile Include="src\workshop\layering\layering.cpp" />
     <ClCompile Include="src\workshop\layers\layers.cpp" />
     <ClCompile Include="src\workshop\levels\levels.cpp" />
+    <ClCompile Include="src\workshop\linking\linking.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
     <ClCompile Include="src\workshop\machining\machining.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
@@ -1273,6 +1276,7 @@
     <ClInclude Include="src\content\importing\importing.h" />
     <ClInclude Include="src\content\intake\intake.h" />
     <ClInclude Include="src\content\kinds\kinds.h" />
+    <ClInclude Include="src\content\links\links.h" />
     <ClInclude Include="src\content\naming\naming.h" />
     <ClInclude Include="src\content\packs\listing\listing.h" />
     <ClInclude Include="src\content\packs\mounting\mounting.h" />
@@ -1936,6 +1940,7 @@
     <ClInclude Include="src\tests\names_tests\names_tests.h" />
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
+    <ClInclude Include="src\tests\needs_tests\needs_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\obj_tests\obj_tests.h" />
     <ClInclude Include="src\tests\online_tests\online_tests.h" />
@@ -2100,6 +2105,7 @@
     <ClInclude Include="src\workshop\layering\layering.h" />
     <ClInclude Include="src\workshop\layers\layers.h" />
     <ClInclude Include="src\workshop\levels\levels.h" />
+    <ClInclude Include="src\workshop\linking\linking.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
     <ClInclude Include="src\workshop\machining\machining.h" />
     <ClInclude Include="src\workshop\making\making.h" />

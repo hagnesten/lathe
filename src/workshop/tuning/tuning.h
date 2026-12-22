@@ -22,6 +22,9 @@ namespace workshop {
 		stock::list < content::settled_setting > settled;
 		stock::list < content::folder_default > defaults;
 		preset_file presets;
+		stock::list < stock::text > users;
+		stock::list < stock::text > uses;
+		stock::list < stock::text > missing;
 		stock::text typed;
 
 	};
@@ -49,5 +52,7 @@ namespace workshop {
 	bool tuning_preset_delete ( action_context& at, const action_values& given, action_result& out );
 
 	void tuning_read ( const action_context& at, tuning_state& state );
+
+	void tuning_links ( const action_context& at, tuning_state& state );
 
 }

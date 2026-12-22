@@ -580,6 +580,9 @@
     <Filter Include="src\content\kinds">
       <UniqueIdentifier>{D69A07A8-C424-5813-5FD6-58CCA8277DF5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\links">
+      <UniqueIdentifier>{712417C9-0AE3-F405-4E62-3C1DB4781429}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\naming">
       <UniqueIdentifier>{C4635D69-D4AF-6546-87CC-81E2EA68E138}</UniqueIdentifier>
     </Filter>
@@ -2839,6 +2842,9 @@
     <Filter Include="src\tests\navigation_tests">
       <UniqueIdentifier>{2F01493C-B645-0328-3B26-F343421CCCD6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\needs_tests">
+      <UniqueIdentifier>{7E91B232-E66A-F259-9A27-7814A166337A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\numbers_tests">
       <UniqueIdentifier>{8D1CCBFE-1FED-B97D-DD05-26854C503B9C}</UniqueIdentifier>
     </Filter>
@@ -3339,6 +3345,9 @@
     </Filter>
     <Filter Include="src\workshop\levels">
       <UniqueIdentifier>{9C5C59AE-D91A-A272-A1BE-77A14C2ABEC0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\linking">
+      <UniqueIdentifier>{76B03565-2720-2925-73AD-9EB409210821}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\listing">
       <UniqueIdentifier>{19CC15F5-FFB3-9862-12FA-550EAFA2B87C}</UniqueIdentifier>
@@ -4247,6 +4256,9 @@
     </ClCompile>
     <ClCompile Include="src\content\kinds\kinds.cpp">
       <Filter>src\content\kinds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\links\links.cpp">
+      <Filter>src\content\links</Filter>
     </ClCompile>
     <ClCompile Include="src\content\naming\naming.cpp">
       <Filter>src\content\naming</Filter>
@@ -6120,6 +6132,9 @@
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp">
       <Filter>src\tests\navigation_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\needs_tests\needs_tests.cpp">
+      <Filter>src\tests\needs_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp">
       <Filter>src\tests\numbers_tests</Filter>
     </ClCompile>
@@ -6608,6 +6623,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\levels\levels.cpp">
       <Filter>src\workshop\levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\linking\linking.cpp">
+      <Filter>src\workshop\linking</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\listing\listing.cpp">
       <Filter>src\workshop\listing</Filter>
@@ -7468,6 +7486,9 @@
     </ClInclude>
     <ClInclude Include="src\content\kinds\kinds.h">
       <Filter>src\content\kinds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\links\links.h">
+      <Filter>src\content\links</Filter>
     </ClInclude>
     <ClInclude Include="src\content\naming\naming.h">
       <Filter>src\content\naming</Filter>
@@ -9458,6 +9479,9 @@
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h">
       <Filter>src\tests\navigation_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\needs_tests\needs_tests.h">
+      <Filter>src\tests\needs_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h">
       <Filter>src\tests\numbers_tests</Filter>
     </ClInclude>
@@ -9949,6 +9973,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\levels\levels.h">
       <Filter>src\workshop\levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\linking\linking.h">
+      <Filter>src\workshop\linking</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\listing\listing.h">
       <Filter>src\workshop\listing</Filter>

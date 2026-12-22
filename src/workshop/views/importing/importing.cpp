@@ -12,6 +12,7 @@
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/tab/tab.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -36,15 +37,6 @@ bool workshop::views_importing ( shell& made ) {
 
 	gui::grow ( ui, body, 1.0f );
 
-	if ( !tuning_whole ( tuning.path ) ) {
-
-		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( content::known_has ( content::kinds_of ( tuning.path ) ) ? "Aseprite, GIF and Photoshop files are used as they are, with their layers and frames" : "This kind of file has no import settings" ), most ).get ( ), gui::tone::TEXT_DIM );
-		gui::end ( ui );
-
-		return true;
-
-	}
-
 	if ( !( tuning.read_for == tuning.path ) || ui.frame - tuning.read_at >= TUNING_REFRESH ) {
 
 		tuning_read ( *made.at, tuning );
@@ -53,10 +45,24 @@ bool workshop::views_importing ( shell& made ) {
 
 	}
 
-	views_importing_rows ( made, wanted );
-	views_importing_presets ( made, wanted );
-	gui::end ( ui );
+	if ( tuning_whole ( tuning.path ) ) {
 
+		views_importing_rows ( made, wanted );
+		views_importing_presets ( made, wanted );
+
+	} else if ( content::known_has ( content::kinds_of ( tuning.path ) ) ) {
+
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Aseprite, GIF and Photoshop files are used as they are, with their layers and frames" ), most ).get ( ), gui::tone::TEXT_DIM );
+
+	}
+
+	stock::list < stock::text > users = tuning.users;
+	stock::list < stock::text > uses = tuning.uses;
+
+	views_importing_links ( made, "Used by", users, true );
+	views_importing_links ( made, "Uses", uses, true );
+	views_importing_links ( made, "Named but missing", tuning.missing, false );
+	gui::end ( ui );
 	if ( wanted.empty ( ) )
 		return true;
 
@@ -255,5 +261,48 @@ void workshop::views_importing_presets ( shell& made, stock::text& wanted ) {
 	}
 
 	gui::end ( ui );
+
+}
+
+void workshop::views_importing_links ( shell& made, const char* words, const stock::list < stock::text >& files, bool there ) {
+
+	gui::context& ui = made.ui;
+	stock::text root = browsing_root ( *made.at->game );
+
+	if ( files.empty ( ) )
+		return;
+
+	int32_t title = gui::label ( ui, stock::writer ( ).add ( words ).letter ( ' ' ).number ( files.count ( ) ).add ( files.count ( ) == 1 ? " file" : " files" ).take ( ).get ( ), gui::tone::TEXT_DIM );
+
+	ui.nodes [ title ].want_height = made.look.control_height;
+
+	for ( int32_t i = 0; i < files.count ( ) && i < IMPORTING_LINKS_MOST; i++ ) {
+
+		const stock::text& one = files [ i ];
+		stock::text relative = there ? querying_relative ( root, one ) : one;
+		gui::glyph shape = gui::glyph::WARNING;
+		float color [ 4 ] = { };
+		bool tinted = there && views_content_mark ( one, listing_kind_of ( one, false ), shape, color );
+		int32_t row = ui.nodes.count ( );
+
+		if ( gui::selectable ( ui, relative.get ( ), false, i ) && there ) {
+
+			made.content_folder = stock::path_parent ( one );
+			views_content_pick ( made, one, listing_kind_of ( one, false ) );
+
+		}
+
+		gui::with_icon ( ui, row, shape );
+		gui::keep_end ( ui, row );
+		ui.nodes [ row ].tip = relative;
+		ui.nodes [ row ].tinted = tinted;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			ui.nodes [ row ].color [ c ] = color [ c ];
+
+	}
+
+	if ( files.count ( ) > IMPORTING_LINKS_MOST )
+		gui::label ( ui, stock::writer ( ).add ( "and " ).number ( files.count ( ) - IMPORTING_LINKS_MOST ).add ( " more" ).take ( ).get ( ), gui::tone::TEXT_DIM );
 
 }

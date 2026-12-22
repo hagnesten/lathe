@@ -2067,7 +2067,13 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		bool side = content::sidecars_is ( path );
 		content::asset_kind kind = content::kinds_of ( path );
 
-		if ( one.change != os::watch_change::CHANGED && ( side || kind != content::asset_kind::NONE || one.change == os::watch_change::RENAMED ) )
+		content::link_file named;
+
+		named.path = path;
+		named.kind = kind;
+		named.role = content::links_role ( path );
+
+		if ( content::links_names ( named ) || ( one.change != os::watch_change::CHANGED && ( side || kind != content::asset_kind::NONE || one.change == os::watch_change::RENAMED ) ) )
 			rescan = true;
 
 		stock::text source = side ? content::sidecars_source ( path ) : path;
@@ -2136,8 +2142,17 @@ void workshop::shell_assets ( shell& made ) {
 
 void workshop::shell_intake ( shell& made ) {
 
-	if ( content::intake_take ( made.intake ) )
+	if ( content::intake_take ( made.intake ) ) {
+
+		made.content_unused.clear ( );
+
+		for ( const content::link_file& one : made.intake.links.files )
+			if ( content::links_unused ( one ) )
+				made.content_unused.add ( one.path );
+
 		shell_brought ( made );
+
+	}
 
 	content::intake_next ( made.intake );
 

@@ -1,0 +1,423 @@
+#include "content/links/links.h"
+#include "content/database/database.h"
+#include "content/settings/defaults/defaults.h"
+#include "content/sidecars/sidecars.h"
+#include "jobs/loops/loops.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool content::links_scan ( asset_links& links, const stock::text& root ) {
+
+	asset_links made;
+	stock::list < stock::text > pending;
+	stock::list < int32_t > unread;
+	stock::list < os::folder_entry > found;
+	jobs::pool on;
+
+	made.root = stock::path_normalize ( root );
+
+	if ( !os::file_is_folder ( made.root ) )
+		return false;
+
+	pending.push ( made.root );
+
+	while ( !pending.empty ( ) && made.files.count ( ) < DATABASE_FILES_MOST ) {
+
+		stock::text folder = stock::move ( pending.back ( ) );
+
+		pending.pop ( );
+
+		if ( os::folder_list ( folder, found ) != os::file_error::NONE )
+			continue;
+
+		os::folder_sort ( found );
+
+		for ( const os::folder_entry& entry : found ) {
+
+			stock::text path = stock::path_join ( folder, entry.name );
+			link_file one;
+
+			if ( entry.link || database_skip ( entry.name, entry.folder ) )
+				continue;
+
+			if ( entry.folder ) {
+
+				pending.push ( path );
+
+				continue;
+
+			}
+
+			one.role = links_role ( entry.name );
+
+			if ( one.role == link_role::NONE )
+				continue;
+
+			one.path = stock::path_normalize ( path );
+			one.kind = kinds_of ( entry.name );
+			one.size = entry.size;
+			one.modified = entry.modified;
+
+			int32_t before = links_find ( links, one.path );
+
+			if ( before >= 0 && links.files [ before ].size == one.size && links.files [ before ].modified == one.modified ) {
+
+				one.binary = links.files [ before ].binary;
+				one.mentions = stock::move ( links.files [ before ].mentions );
+
+			} else if ( links_names ( one ) ) {
+
+				unread.push ( made.files.count ( ) );
+
+			}
+
+			made.places.set ( links_key ( one.path ), made.files.count ( ) );
+			made.files.push ( stock::move ( one ) );
+
+		}
+
+	}
+
+	on.start ( unread.count ( ) > LINKS_GRAIN ? 0 : 1 );
+	jobs::parallel_for ( on, unread.count ( ), LINKS_GRAIN, [ & ] ( const jobs::piece& part ) {
+
+		for ( int64_t i = part.begin; i < part.end; i++ )
+			links_read ( made.files [ unread [ static_cast < int32_t > ( i ) ] ] );
+
+	} );
+	on.stop ( );
+	made.read = unread.count ( );
+	links = stock::move ( made );
+	links_join ( links );
+	links_reach ( links );
+
+	return true;
+
+}
+
+content::link_role content::links_role ( const stock::text& path ) {
+
+	const char* parts [ ] = { "mtl", "bin" };
+	const char* data [ ] = { "scene", "project", "game", "pattern", "mixer", "turned", "ragdoll", "strings", "actions", "steps", "shade", "lines", "json", "xml" };
+	const char* code [ ] = { "cpp", "h", "hpp", "c" };
+	stock::text ending = stock::path_extension ( path );
+
+	if ( sidecars_is ( path ) || stock::path_name ( path ) == DEFAULTS_FILE )
+		return link_role::NONE;
+
+	if ( kinds_of ( path ) != asset_kind::NONE )
+		return link_role::ASSET;
+
+	for ( const char* one : parts )
+		if ( stock::equal_folded ( ending.get ( ), one ) )
+			return link_role::PART;
+
+	for ( const char* one : data )
+		if ( stock::equal_folded ( ending.get ( ), one ) )
+			return link_role::DATA;
+
+	for ( const char* one : code )
+		if ( stock::equal_folded ( ending.get ( ), one ) )
+			return link_role::CODE;
+
+	return link_role::NONE;
+
+}
+
+bool content::links_names ( const link_file& one ) {
+
+	if ( one.role == link_role::ASSET )
+		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP;
+
+	return one.role != link_role::NONE && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" );
+
+}
+
+bool content::links_ending ( const stock::text& ending ) {
+
+	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "ragdoll", "strings", "shade" };
+
+	for ( const kind_ending& one : kinds_endings )
+		if ( stock::equal_folded ( ending.get ( ), one.ending ) )
+			return true;
+
+	for ( const char* one : more )
+		if ( stock::equal_folded ( ending.get ( ), one ) )
+			return true;
+
+	return false;
+
+}
+
+stock::text content::links_key ( const stock::text& path ) {
+
+	stock::writer out;
+
+	for ( int32_t i = 0; i < path.size ( ); i++ )
+		out.letter ( stock::lower ( path [ i ] ) );
+
+	return out.take ( );
+
+}
+
+void content::links_read ( link_file& one ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( one.size > LINKS_FILE_MOST || os::file_load ( one.path, bytes ) != os::file_error::NONE )
+		return;
+
+	for ( int32_t i = 0; i < bytes.count ( ) && i < 4096 && !one.binary; i++ )
+		one.binary = bytes [ i ] == 0;
+
+	links_mentions ( bytes.data ( ), bytes.count ( ), one.role == link_role::CODE, one.mentions );
+
+	if ( one.role == link_role::CODE )
+		links_cues ( bytes.data ( ), bytes.count ( ), one.mentions );
+
+}
+
+void content::links_mentions ( const uint8_t* bytes, int64_t size, bool code, stock::list < link_mention >& out ) {
+
+	stock::group < stock::text > seen;
+
+	for ( int64_t dot = 1; dot < size; dot++ ) {
+
+		if ( bytes [ dot ] != '.' )
+			continue;
+
+		int64_t end = dot + 1;
+		int64_t from = dot;
+
+		while ( end < size && end - dot <= LINKS_ENDING_MOST && links_plain ( bytes [ end ] ) )
+			end++;
+
+		bool longer = ( end < size && bytes [ end ] == '_' ) || ( end + 1 < size && bytes [ end ] == '.' && links_plain ( bytes [ end + 1 ] ) );
+
+		if ( end - dot < 2 || end - dot > LINKS_ENDING_MOST || longer || !links_ending ( stock::text ( reinterpret_cast < const char* > ( bytes + dot + 1 ), static_cast < int32_t > ( end - dot - 1 ) ) ) )
+			continue;
+
+		while ( from > 0 && dot - from < LINKS_WORDS_MOST && links_letter ( bytes [ from - 1 ] ) )
+			from--;
+
+		link_mention made;
+
+		made.quoted = from > 0 && bytes [ from - 1 ] == '"';
+		made.words = stock::text ( reinterpret_cast < const char* > ( bytes + from ), static_cast < int32_t > ( end - from ) );
+
+		if ( from < dot && ( made.quoted || !code ) && seen.add ( made.words ) )
+			out.push ( stock::move ( made ) );
+
+	}
+
+}
+
+void content::links_cues ( const uint8_t* bytes, int64_t size, stock::list < link_mention >& out ) {
+
+	stock::group < stock::text > seen;
+	int64_t from = -1;
+
+	for ( int64_t i = 0; i < size; i++ ) {
+
+		if ( bytes [ i ] == '\n' ) {
+
+			from = -1;
+
+			continue;
+
+		}
+
+		if ( bytes [ i ] != '"' || ( i > 0 && bytes [ i - 1 ] == '\\' ) )
+			continue;
+
+		if ( from < 0 ) {
+
+			from = i + 1;
+
+			continue;
+
+		}
+
+		link_mention made;
+
+		made.cue = true;
+		made.words = i - from <= LINKS_CUE_MOST ? stock::text ( reinterpret_cast < const char* > ( bytes + from ), static_cast < int32_t > ( i - from ) ) : stock::text ( );
+		from = -1;
+
+		if ( !made.words.empty ( ) && made.words.find ( "." ) < 0 && seen.add ( made.words ) )
+			out.push ( stock::move ( made ) );
+
+	}
+
+}
+
+bool content::links_plain ( uint8_t letter ) {
+
+	return ( letter >= '0' && letter <= '9' ) || ( ( letter | 0x20 ) >= 'a' && ( letter | 0x20 ) <= 'z' );
+
+}
+
+bool content::links_letter ( uint8_t letter ) {
+
+	return letter >= 0x20 && letter != 0x7f && letter != '"' && letter != '<' && letter != '>' && letter != '|' && letter != '*' && letter != '?' && letter != '`';
+
+}
+
+bool content::links_cut ( char letter ) {
+
+	return letter == ' ' || letter == '=' || letter == '(' || letter == ',' || letter == ';' || letter == ':' || letter == '\'' || letter == '[' || letter == '{';
+
+}
+
+stock::text content::links_unescape ( const stock::text& words ) {
+
+	stock::writer out;
+
+	for ( int32_t i = 0; i < words.size ( ); i++ ) {
+
+		int32_t value = 0;
+		int32_t digits = 0;
+
+		for ( ; words [ i ] == '%' && digits < 2 && i + 1 + digits < words.size ( ); digits++ ) {
+
+			char letter = stock::lower ( words [ i + 1 + digits ] );
+
+			if ( letter >= '0' && letter <= '9' )
+				value = value * 16 + letter - '0';
+			else if ( letter >= 'a' && letter <= 'f' )
+				value = value * 16 + letter - 'a' + 10;
+			else
+				break;
+
+		}
+
+		if ( digits == 2 && value >= 0x20 ) {
+
+			out.letter ( static_cast < char > ( value ) );
+			i += 2;
+
+		} else {
+
+			out.letter ( words [ i ] );
+
+		}
+
+	}
+
+	return out.take ( );
+
+}
+
+int32_t content::links_find ( const asset_links& links, const stock::text& path ) {
+
+	const int32_t* at = links.places.find ( links_key ( path ) );
+
+	return at ? *at : -1;
+
+}
+
+int32_t content::links_resolve ( const asset_links& links, const link_file& from, const link_mention& mention ) {
+
+	stock::text folder = stock::path_parent ( from.path );
+
+	if ( mention.cue )
+		return links_find ( links, stock::writer ( ).add ( links.root ).add ( "/" LINKS_CUES "/" ).add ( mention.words ).add ( ".wav" ).take ( ) );
+
+	stock::text spelled [ 2 ] = { mention.words, links_unescape ( mention.words ) };
+
+	for ( const stock::text& words : spelled )
+		for ( int32_t start = 0; start < words.size ( ); start++ ) {
+
+			if ( words [ start ] == ' ' || ( start > 0 && !links_cut ( words [ start - 1 ] ) ) )
+				continue;
+
+			stock::text named = stock::path_normalize ( words.part ( start, words.size ( ) - start ) );
+			int32_t at = stock::path_is_absolute ( named ) ? links_find ( links, named ) : links_find ( links, stock::path_normalize ( stock::path_join ( folder, named ) ) );
+
+			if ( at < 0 && !stock::path_is_absolute ( named ) )
+				at = links_find ( links, stock::path_normalize ( stock::path_join ( links.root, named ) ) );
+
+			if ( at >= 0 )
+				return at;
+
+		}
+
+	return from.kind == asset_kind::MODEL ? links_find ( links, stock::path_join ( folder, stock::path_name ( stock::path_normalize ( mention.words ) ) ) ) : -1;
+
+}
+
+void content::links_join ( asset_links& links ) {
+
+	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
+
+		link_file& one = links.files [ i ];
+
+		for ( const link_mention& mention : one.mentions ) {
+
+			int32_t used = links_resolve ( links, one, mention );
+
+			if ( used == i )
+				continue;
+
+			if ( used >= 0 ) {
+
+				if ( one.uses.find ( used ) >= 0 )
+					continue;
+
+				one.uses.push ( used );
+				links.files [ used ].users.push ( i );
+
+			} else if ( !mention.cue && !one.binary && mention.words.find ( "://" ) < 0 ) {
+
+				int32_t start = 0;
+
+				for ( int32_t at = 0; !mention.quoted && at < mention.words.size ( ); at++ )
+					if ( links_cut ( mention.words [ at ] ) )
+						start = at + 1;
+
+				one.missing.push ( mention.words.part ( start, mention.words.size ( ) - start ) );
+
+			}
+
+		}
+
+	}
+
+}
+
+void content::links_reach ( asset_links& links ) {
+
+	stock::list < int32_t > waiting;
+
+	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
+
+		link_file& one = links.files [ i ];
+
+		one.reached = one.role == link_role::DATA || one.role == link_role::CODE;
+
+		if ( one.reached )
+			waiting.push ( i );
+
+	}
+
+	for ( int32_t next = 0; next < waiting.count ( ); next++ )
+		for ( int32_t used : links.files [ waiting [ next ] ].uses ) {
+
+			if ( links.files [ used ].reached )
+				continue;
+
+			links.files [ used ].reached = true;
+			waiting.push ( used );
+
+		}
+
+}
+
+bool content::links_unused ( const link_file& one ) {
+
+	return !one.reached && one.role == link_role::ASSET;
+
+}

@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "workshop/shelving/shelving.h"
+#include "content/intake/intake.h"
 #include "content/sidecars/sidecars.h"
 #include "os/files/files/files.h"
 #include "stock/strings/paths/paths.h"
@@ -387,7 +388,45 @@ void workshop::tuning_read ( const action_context& at, tuning_state& state ) {
 	content::asset_kind kind = content::kinds_of ( state.path );
 	stock::text why;
 
+	tuning_links ( at, state );
+
+	if ( !tuning_whole ( state.path ) )
+		return;
+
 	content::defaults_settle ( browsing_root ( *at.game ), state.folder ? stock::path_join ( stock::path_parent ( state.path ), DEFAULTS_FILE ) : state.path, kind, state.settled );
 	presetting_load ( presetting_folder ( at ), stock::writer ( ).add ( TUNING_PRESETS ).add ( content::kinds_name ( kind ) ).take ( ), state.presets );
+
+}
+
+void workshop::tuning_links ( const action_context& at, tuning_state& state ) {
+
+	if ( !( state.read_for == state.path ) ) {
+
+		state.users.clear ( );
+		state.uses.clear ( );
+		state.missing.clear ( );
+
+	}
+
+	if ( !at.intake || at.intake->busy )
+		return;
+
+	const content::asset_links& links = at.intake->links;
+	int32_t found = content::links_find ( links, state.path );
+
+	state.users.clear ( );
+	state.uses.clear ( );
+	state.missing.clear ( );
+
+	if ( found < 0 )
+		return;
+
+	for ( int32_t other : links.files [ found ].users )
+		state.users.push ( links.files [ other ].path );
+
+	for ( int32_t other : links.files [ found ].uses )
+		state.uses.push ( links.files [ other ].path );
+
+	state.missing = links.files [ found ].missing;
 
 }

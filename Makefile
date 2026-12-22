@@ -204,6 +204,7 @@ SOURCES = \
 	src/content/importing/importing.cpp \
 	src/content/intake/intake.cpp \
 	src/content/kinds/kinds.cpp \
+	src/content/links/links.cpp \
 	src/content/naming/naming.cpp \
 	src/content/packs/listing/listing.cpp \
 	src/content/packs/mounting/mounting.cpp \
@@ -854,6 +855,7 @@ SOURCES = \
 	src/tests/names_tests/names_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
+	src/tests/needs_tests/needs_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
 	src/tests/obj_tests/obj_tests.cpp \
 	src/tests/online_tests/online_tests.cpp \
@@ -1017,6 +1019,7 @@ SOURCES = \
 	src/workshop/layering/layering.cpp \
 	src/workshop/layers/layers.cpp \
 	src/workshop/levels/levels.cpp \
+	src/workshop/linking/linking.cpp \
 	src/workshop/listing/listing.cpp \
 	src/workshop/machining/machining.cpp \
 	src/workshop/making/making.cpp \
@@ -1305,6 +1308,7 @@ HEADERS = \
 	src/content/importing/importing.h \
 	src/content/intake/intake.h \
 	src/content/kinds/kinds.h \
+	src/content/links/links.h \
 	src/content/naming/naming.h \
 	src/content/packs/listing/listing.h \
 	src/content/packs/mounting/mounting.h \
@@ -1982,6 +1986,7 @@ HEADERS = \
 	src/tests/names_tests/names_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
+	src/tests/needs_tests/needs_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \
 	src/tests/obj_tests/obj_tests.h \
 	src/tests/online_tests/online_tests.h \
@@ -2146,6 +2151,7 @@ HEADERS = \
 	src/workshop/layering/layering.h \
 	src/workshop/layers/layers.h \
 	src/workshop/levels/levels.h \
+	src/workshop/linking/linking.h \
 	src/workshop/listing/listing.h \
 	src/workshop/machining/machining.h \
 	src/workshop/making/making.h \

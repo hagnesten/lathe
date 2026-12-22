@@ -134,6 +134,7 @@ What is typed in Search looks through every folder of the game, not only the one
 | --- | --- |
 | `kind:picture`, or `t:picture` | Files of that kind: folder, project, scene, code, picture, sound, actions, replay, workspace, game, pattern, file, model or map, one or many (`pictures` works too). Given twice, either kind |
 | `label:fruit`, or `l:fruit` | Files that have that label, in any case. Given twice, files with both |
+| `is:unused` | Pictures, models, sounds, fonts and maps nothing leads to ([below](#what-uses-what)) |
 | `in:here` | Only the folder shown, as before searching |
 
 Something else with a colon, such as a kind that does not exist, is said to be wrong rather than finding nothing. A file is labeled in the line below the tiles: pick it, type its labels in Labels, split by spaces or commas, and press Enter; clearing the field takes them away. Labels are kept in `labels.lines` beside the project file, by each file's place in the game's folder. The pin beside Search saves what is typed as a saved search, listed above the folders with the query as its tip; a click on one searches for it again. Saved searches are kept in `searches.lines` beside the project file.
@@ -207,6 +208,19 @@ A scene file starts with a line for each file it uses, holding the id beside the
 | `content_import_pick` | Opens the system's file dialog to pick files to import. Needs the editor's window |
 
 The picture above is `lathe --editor --project <samples>/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view, or picks a file.
+
+### What uses what
+
+The scan also reads the names of files out of scenes, patterns, code, models, materials and maps, so the editor knows which file uses which. The inspector shows it for the file picked in the Content view: the files that use it, the files it uses, and names it holds that lead to no file. A click on one goes to it. Searching for `is:unused` lists the pictures, models, sounds, fonts and maps that no scene, code or other file leads to.
+
+A name in code counts when it is in quotes, as a path or as the name of a sound in the `sounds` folder. A name the game puts together while it runs cannot be seen, so look before deleting an unused file.
+
+| Action | Does |
+| --- | --- |
+| `content_uses file=...` | Lists the files a file names, one path per line |
+| `content_users file=...` | Lists the files that name a file |
+| `content_unused` | Lists the unused files with their sizes in bytes |
+| `content_missing` | Lists names that lead to no file, each after the file that holds it |
 
 ## Menus
 

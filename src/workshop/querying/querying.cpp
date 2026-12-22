@@ -41,6 +41,10 @@ void workshop::querying_parse ( const stock::text& typed, content_query& out ) {
 
 				out.here = true;
 
+			} else if ( stock::equal_folded ( key.get ( ), "is" ) && stock::equal_folded ( value.get ( ), "unused" ) ) {
+
+				out.unused = true;
+
 			} else {
 
 				out.words.push ( word );
@@ -57,7 +61,7 @@ void workshop::querying_parse ( const stock::text& typed, content_query& out ) {
 
 bool workshop::querying_empty ( const content_query& query ) {
 
-	return query.words.empty ( ) && query.kinds.empty ( ) && query.labels.empty ( ) && query.wrong.empty ( );
+	return query.words.empty ( ) && query.kinds.empty ( ) && query.labels.empty ( ) && query.wrong.empty ( ) && !query.unused;
 
 }
 

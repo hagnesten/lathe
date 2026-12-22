@@ -1252,6 +1252,16 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	int64_t until = os::clock_now ( ) + EDITING_SHOT_SETTLE;
 
+	while ( ( made.intake.busy || !made.intake.waiting.empty ( ) ) && os::clock_now ( ) < until ) {
+
+		workshop::shell_intake ( made );
+		os::clock_rest ( EDITING_SHOT_REST );
+
+	}
+
+	made.tuning.read_for = stock::text ( );
+	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
 	for ( int32_t round = 0; round < 3 && ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) ); round++ ) {
 
 		while ( ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) ) && os::clock_now ( ) < until ) {

@@ -1,4 +1,5 @@
 #include "tests/content_tests/content_tests.h"
+#include "tests/assets_tests/assets_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/browsing/browsing.h"
@@ -158,6 +159,9 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	assets_settle ( made );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
 	gui::node module;

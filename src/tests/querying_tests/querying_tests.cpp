@@ -117,7 +117,7 @@ void tests::querying_content_view_searches_the_whole_game ( check& report ) {
 
 	workshop::shell_act ( made, "content_search query=kind:nope" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "kind:nope is not something to search by; use kind:picture, label:name or in:here" ) != nullptr, "and a wrong one says what can be searched by" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "kind:nope is not something to search by; use kind:picture, label:name, is:unused or in:here" ) != nullptr, "and a wrong one says what can be searched by" );
 
 	workshop::shell_act ( made, "content_label path=art/hero.png labels=fruit" );
 	workshop::shell_act ( made, "content_search_save name=Fruit query=label:fruit" );

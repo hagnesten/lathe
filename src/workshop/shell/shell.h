@@ -314,6 +314,7 @@ namespace workshop {
 		stock::text content_log_last;
 		tuning_state tuning;
 		stock::list < stock::text > defaults_changed;
+		stock::group < stock::text > content_unused;
 		bool scrubbing = false;
 		color_picking picking;
 		ramp_editing ramping;

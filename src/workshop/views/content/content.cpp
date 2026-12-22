@@ -85,7 +85,9 @@ void workshop::views_content ( shell& made ) {
 
 	gui::field_hint ( ui, search, "Search" );
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
-	ui.nodes [ search ].want_width = CONTENT_SEARCH_WIDTH;
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ bar ].id );
+
+	ui.nodes [ search ].want_width = before && before->width < CONTENT_DETAILS_WIDE ? CONTENT_SEARCH_NARROW : CONTENT_SEARCH_WIDTH;
 
 	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.content_search;
 	content_query query;
@@ -146,6 +148,9 @@ void workshop::views_content ( shell& made ) {
 		if ( !querying_empty ( query ) && !querying_matches ( query, one, everywhere ? relative : one.name, labeling_of ( made.content_labels, relative ) ) )
 			continue;
 
+		if ( query.unused && !made.content_unused.has ( stock::path_normalize ( one.path ) ) )
+			continue;
+
 		int32_t place = ui.nodes.count ( );
 		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content_picked == one.path, i, one.kind == listing_kind::PICTURE ? one.path.get ( ) : nullptr );
 
@@ -179,7 +184,7 @@ void workshop::views_content ( shell& made ) {
 	gui::end ( ui );
 
 	if ( !query.wrong.empty ( ) )
-		gui::label ( ui, stock::text ( stock::writer ( ).add ( query.wrong [ 0 ] ).add ( " is not something to search by; use kind:picture, label:name or in:here" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
+		gui::label ( ui, stock::text ( stock::writer ( ).add ( query.wrong [ 0 ] ).add ( " is not something to search by; use kind:picture, label:name, is:unused or in:here" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
 	else if ( shown == 0 )
 		gui::label ( ui, filter.empty ( ) ? "This folder is empty" : "Nothing matches", gui::tone::TEXT_DIM );
 
@@ -206,7 +211,7 @@ void workshop::views_content ( shell& made ) {
 void workshop::views_content_pick ( shell& made, const stock::text& path, listing_kind kind ) {
 
 	made.content_picked = path;
-	made.tuning.path = kind == listing_kind::PICTURE || kind == listing_kind::SOUND ? path : stock::text ( );
+	made.tuning.path = kind == listing_kind::FOLDER ? stock::text ( ) : stock::path_normalize ( path );
 	made.tuning.over = made.selected;
 	made.tuning.read_for = stock::text ( );
 
@@ -465,10 +470,17 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 	if ( picked->kind != listing_kind::FOLDER )
 		gui::label ( ui, stock::text ( stock::writer ( ).bytes ( picked->size ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
 
-	int32_t path = gui::label ( ui, picked->path.get ( ), gui::tone::TEXT_DIM );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ row ].id );
+	bool narrow = before && before->width < CONTENT_DETAILS_WIDE;
 
-	gui::grow ( ui, path, 1.0f );
-	gui::keep_end ( ui, path );
+	if ( !narrow ) {
+
+		int32_t path = gui::label ( ui, picked->path.get ( ), gui::tone::TEXT_DIM );
+
+		gui::grow ( ui, path, 1.0f );
+		gui::keep_end ( ui, path );
+
+	}
 
 	if ( picked->kind != listing_kind::FOLDER && made.at && made.at->game ) {
 
@@ -476,16 +488,18 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 		const stock::list < stock::text >* labels = labeling_of ( made.content_labels, relative );
 		stock::text shown = labels ? labeling_join ( *labels ) : stock::text ( );
 		stock::text typed;
-		int32_t field = ui.nodes.count ( );
 
-		gui::label ( ui, "Labels", gui::tone::TEXT_DIM );
-		field = ui.nodes.count ( );
+		if ( !narrow )
+			gui::label ( ui, "Labels", gui::tone::TEXT_DIM );
+
+		int32_t field = ui.nodes.count ( );
 
 		if ( gui::field_kept ( gui::text_field ( ui, "labels", shown.get ( ), typed ) ) && !( typed == shown ) )
 			shell_act ( made, stock::text ( stock::writer ( ).add ( "content_label path=" ).add ( actions_quoted ( relative ) ).add ( " labels=" ).add ( actions_quoted ( typed ) ).get ( ) ).get ( ) );
 
 		gui::field_hint ( ui, field, "Add labels" );
-		ui.nodes [ field ].want_width = CONTENT_LABELS_WIDTH;
+		ui.nodes [ field ].want_width = narrow ? 0.0f : CONTENT_LABELS_WIDTH;
+		ui.nodes [ field ].grow = narrow ? 1.0f : 0.0f;
 		ui.nodes [ field ].want_height = CONTENT_DETAILS - 4.0f;
 
 	}

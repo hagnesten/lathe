@@ -16,6 +16,7 @@ namespace workshop {
 		stock::list < stock::text > labels;
 		stock::list < stock::text > wrong;
 		bool here = false;
+		bool unused = false;
 
 	};
 

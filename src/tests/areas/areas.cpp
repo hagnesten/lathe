@@ -134,6 +134,7 @@
 #include "tests/names_tests/names_tests.h"
 #include "tests/navigating_tests/navigating_tests.h"
 #include "tests/navigation_tests/navigation_tests.h"
+#include "tests/needs_tests/needs_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
 #include "tests/obj_tests/obj_tests.h"
 #include "tests/online_tests/online_tests.h"
@@ -392,6 +393,7 @@ void tests::areas_add ( suite& into ) {
 	names_tests ( into );
 	navigating_tests ( into );
 	navigation_tests ( into );
+	needs_tests ( into );
 	numbers_tests ( into );
 	obj_tests ( into );
 	online_tests ( into );

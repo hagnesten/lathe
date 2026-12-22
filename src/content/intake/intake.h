@@ -7,6 +7,7 @@
 #include "os/threading/threads/threads.h"
 #include "content/database/database.h"
 #include "content/importing/importing.h"
+#include "content/links/links.h"
 
 namespace content {
 
@@ -26,6 +27,7 @@ namespace content {
 		stock::list < intake_order > waiting;
 		intake_order order;
 		asset_database base;
+		asset_links links;
 		asset_scan scan;
 		stock::list < import_result > brought;
 		stock::text why;

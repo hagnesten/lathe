@@ -64,6 +64,7 @@ void content::intake_drop ( intake& run ) {
 	run.worker.join ( );
 	run.waiting.clear ( );
 	run.base = asset_database ( );
+	run.links = asset_links ( );
 	run.busy = false;
 
 }
@@ -79,6 +80,7 @@ void content::intake_work ( void* given ) {
 		cache_trim ( stock::path_join ( run.order.root, CACHE_FOLDER ), CACHE_BYTES_MOST );
 
 	run.fine = database_scan ( run.base, run.order.root, run.scan, run.why );
+	links_scan ( run.links, run.order.root );
 	run.finished.store ( 1 );
 
 }
