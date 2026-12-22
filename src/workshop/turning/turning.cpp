@@ -477,7 +477,7 @@ void workshop::turning_register ( action_registry& registry ) {
 	made.arguments [ 2 ].most = 4096.0;
 	made.name = stock::text ( "turned_use" );
 	made.title = stock::text ( "Use turned sprites" );
-	made.description = stock::text ( "Shows a turned sheet on an entity: its sprite_2d takes the color picture, the normals, the cells, a size in meters as the model was and the pivot on the model's origin, and a flipbook plays the row's frames at the sheet's rate. It is one step." );
+	made.description = stock::text ( "Shows a turned sheet on an entity: its sprite_2d takes the color picture, the normals, the cells, a size in meters as the model was and the pivot on the model's origin, and a flipbook plays the row's frames at the sheet's rate; with a flat_3d it also takes the depth picture as a depth_3d. It is one step." );
 	made.menu = stock::text ( "Entity/Use turned sprites" );
 	made.keywords = stock::text ( "turned sprites sheet flipbook sprite apply use animation" );
 	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
@@ -705,6 +705,9 @@ bool workshop::turning_use ( action_context& at, const action_values& given, act
 	bool fine = journal_set ( *at.doc, id, "sprite_2d.picture", actions_quoted ( content::turned_output ( path, TURNED_COLOR ) ).get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.normals", actions_quoted ( content::turned_output ( path, TURNED_NORMALS ) ).get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.columns", columns.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.rows", rows.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.size", size.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.pivot", pivot.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.frame", first.get ( ) );
 
 	fine = fine && journal_set ( *at.doc, id, "flipbook.first", first.get ( ) ) && journal_set ( *at.doc, id, "flipbook.count", count.get ( ) ) && journal_set ( *at.doc, id, "flipbook.rate", rate.get ( ) );
+
+	if ( fine && world::world_has ( *at.doc->in, journal_entity ( *at.doc, id ), at.doc->in->types.flat_3d ) )
+		fine = journal_set ( *at.doc, id, "depth_3d.picture", actions_quoted ( content::turned_output ( path, TURNED_DEPTH ) ).get ( ) ) && journal_set ( *at.doc, id, "depth_3d.near", stock::writer ( ).real ( sheet.near ).get ( ) ) && journal_set ( *at.doc, id, "depth_3d.far", stock::writer ( ).real ( sheet.far ).get ( ) );
 
 	if ( !fine ) {
 

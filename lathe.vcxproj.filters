@@ -604,6 +604,9 @@
     <Filter Include="src\graphics\post">
       <UniqueIdentifier>{89845BF7-D52F-5DFC-DACF-5BC87D6AFE59}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\reliefs">
+      <UniqueIdentifier>{FCF0D8CF-FCF4-90DE-A305-5C3A2C8D7FC3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
     </Filter>
@@ -1995,6 +1998,9 @@
     </Filter>
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\depth_tests">
+      <UniqueIdentifier>{538F3EA7-71B4-B53B-E12E-B4C7FD37EE95}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\desk_tests">
       <UniqueIdentifier>{79D7C578-5CF9-DF4B-2698-9AF6A4F95B79}</UniqueIdentifier>
@@ -3411,6 +3417,9 @@
     <ClCompile Include="src\graphics\post\post.cpp">
       <Filter>src\graphics\post</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\reliefs\reliefs.cpp">
+      <Filter>src\graphics\reliefs</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
     </ClCompile>
@@ -4502,6 +4511,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\depth_tests\depth_tests.cpp">
+      <Filter>src\tests\depth_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp">
       <Filter>src\tests\desk_tests</Filter>
@@ -5915,6 +5927,9 @@
     <ClInclude Include="src\graphics\post\post.h">
       <Filter>src\graphics\post</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\reliefs\reliefs.h">
+      <Filter>src\graphics\reliefs</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>
     </ClInclude>
@@ -7102,6 +7117,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\depth_tests\depth_tests.h">
+      <Filter>src\tests\depth_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\desk_tests\desk_tests.h">
       <Filter>src\tests\desk_tests</Filter>

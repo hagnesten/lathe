@@ -197,6 +197,7 @@ SOURCES = \
 	src/graphics/offscreen/offscreen.cpp \
 	src/graphics/pictures/pictures.cpp \
 	src/graphics/post/post.cpp \
+	src/graphics/reliefs/reliefs.cpp \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shapes/shapes.cpp \
 	src/graphics/skinning/skinning.cpp \
@@ -587,6 +588,7 @@ SOURCES = \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
+	src/tests/depth_tests/depth_tests.cpp \
 	src/tests/desk_tests/desk_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
@@ -1059,6 +1061,7 @@ HEADERS = \
 	src/graphics/offscreen/offscreen.h \
 	src/graphics/pictures/pictures.h \
 	src/graphics/post/post.h \
+	src/graphics/reliefs/reliefs.h \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shapes/shapes.h \
 	src/graphics/skinning/skinning.h \
@@ -1469,6 +1472,7 @@ HEADERS = \
 	src/tests/content_tests/content_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
+	src/tests/depth_tests/depth_tests.h \
 	src/tests/desk_tests/desk_tests.h \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \

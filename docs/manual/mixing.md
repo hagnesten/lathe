@@ -1,6 +1,6 @@
 # Mixing 2D and 3D
 
-Every Lathe scene is a 3D space, and 2D content lives in it on planes ([play.md](play.md)). This page covers the features that cross between the two: playing a 3D scene as a 2D game, 2D art standing in a 3D scene as lit paper, holding 3D bodies to a plane, 2D bodies that leave their plane for 3D and come back, and 3D models turned into 2D sprite sheets.
+Every Lathe scene is a 3D space, and 2D content lives in it on planes ([play.md](play.md)). This page covers the features that cross between the two: playing a 3D scene as a 2D game, 2D art standing in a 3D scene as lit paper, sprites with depth in every pixel, holding 3D bodies to a plane, 2D bodies that leave their plane for 3D and come back, and 3D models turned into 2D sprite sheets.
 
 ## Flatten
 
@@ -133,6 +133,30 @@ The tests `flats_draw_in_depth_order_lit_and_shadowed` and `flats_thickness_show
 
 The picture above is `<samples>/paper/project/flats.scene`, whose art is drawn by a script; it is `lathe --editor --scene project/flats.scene --view game --shot docs/media/flats.png --size 1920x1080`, run in `<samples>/paper` so the scene finds its `art` folder.
 
+The art's `smooth` is kept: off, its pixels stay hard squares however close the camera comes. A `sprite_2d`'s `normals` light the flat too, from the front and from behind, flipped with the art.
+
+## Depth sprites
+
+![The Game view of three pixel-art robots on a floor: a red rail runs behind the first, in front of one side of the second and behind its other side, and behind the third, and each robot casts the shadow of its own shape](../media/depth-sprites.png)
+
+A `depth_3d` gives each pixel of 2D art in a 3D scene its own place in depth, from a depth picture laid out like the art. Things in the scene then pass behind the near parts of a sprite and in front of its far parts, one pixel at a time, and the sprite casts the shadow of its shape instead of a card's. It goes beside a `sprite_3d`, or beside a `flat_3d` with a `sprite_2d` or a `tile_map_2d`; sheets of cells are cut like the art's.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `picture` | empty | The depth picture, black nearest and white farthest; the red channel counts. Empty, or a picture that cannot be read, leaves a plain card |
+| `near`, `far` | 0, 1 | How far behind the card's plane black and white lie, in meters, times the entity's z scale. Below 0 is in front of the card |
+| `thickness` | 0.5 | How far back from its surface the art is solid, in meters |
+
+A pixel stays where the card draws it on the screen: its point moves along the line of sight until it is as deep behind the card's plane as the picture says, and it is hidden, lit and shaded there. The art therefore looks as it was drawn, best from near the angle it was drawn at, and the scene around it fits. Seen from behind, each pixel lies on the back of its solid, `thickness` behind the front. With `smooth` off, light and shadow fall on whole pixels of the art, so lit pixel art stays pixel art.
+
+For shadows, the space between `near` and `far` is searched along each ray of light for the first point inside the art's solid, so a sprite's shadow has its depth, and it changes as the light moves. Parts under the `cutout` cast nothing. With a `depth_3d`, a flat's own `thickness`, `layers` and `relief` are not used.
+
+Entity, Give art depth (`depth_make id=@... path=art/hero_depth.png near=-0.25 far=0.75 thickness=0.1`) does it as one step. A [turned sheet](#turned-sprites) already has a depth picture and knows its range: `turned_use` on an entity with a `flat_3d` sets the `depth_3d` as well.
+
+The test `depth_sorts_each_pixel_of_a_card` stands cubes among the near and far halves of one card, in perspective and straight on, and `depth_casts_the_shadow_of_its_shape` compares the shadows of a thin and a thick shape under an overhead sun.
+
+The robots are one model, `<samples>/turned/art/robot.glb`, turned into a sheet from three angles and shown by three `flat_3d` entities; the picture is `lathe --editor --project project/turned.project --view game --play-ticks 25 --shot docs/media/depth-sprites.png --size 1920x1080`, run in `<samples>/turned`.
+
 ## Plane physics
 
 ![The scene view during play: a blue crate thrown out of the flattened view flies back to a wall, bounces and returns to its plane, while an orange ball held to a turned plane rolls along it](../media/clip-handover.png)
@@ -188,6 +212,8 @@ void game::knock ( lathe::query < lathe::handover_2d&, const crate& > crates, co
 
 ## Turned sprites
 
+![The Turned Sprites view with a robot's sheet open: its model, clip, three angles and other settings, the sheet's three rows listed, and the frames of its walk drawn as pixel art below](../media/turned-sprites.png)
+
 A turned sheet draws a 3D model and its clips into 2D sprite sheets: a picture of colors, a picture of normals for 2D lights and a picture of depth, at a pixel size, frame rate and palette you choose, from as many view angles as you like. The sheet is a `.turned` file in the game's folder that keeps the settings and stays linked to its model; the pictures are written beside it and named after it, so `art/hero.turned` gives `art/hero.png`, `art/hero_normal.png` and `art/hero_depth.png`.
 
 | Setting | Default | Meaning |
@@ -216,7 +242,7 @@ Each frame is drawn by the same renderer as the 3D scene, with no smoothing, so 
 
 ### Using a sheet
 
-A `sprite_2d` with the color picture as `picture`, the normals as `normals`, the sheet's cells as `columns` and `rows`, a `size` of `cell` divided by the pixels a meter (so it is as big as the model) and the sheet's `pivot`, and a `flipbook` with `first` at the row times `columns`, `count` the row's frames and `rate` the sheet's, plays one clip from one angle. Entity, Use turned sprites (`turned_use id=@... path=art/hero.turned row=0`) sets all of it as one step. Game code changes the row to change clip or angle by setting `first` and `count`.
+A `sprite_2d` with the color picture as `picture`, the normals as `normals`, the sheet's cells as `columns` and `rows`, a `size` of `cell` divided by the pixels a meter (so it is as big as the model) and the sheet's `pivot`, and a `flipbook` with `first` at the row times `columns`, `count` the row's frames and `rate` the sheet's, plays one clip from one angle. Entity, Use turned sprites (`turned_use id=@... path=art/hero.turned row=0`) sets all of it as one step, and the [depth](#depth-sprites) too when the entity has a `flat_3d`. Game code changes the row to change clip or angle by setting `first` and `count`.
 
 ### Staying linked
 
@@ -224,7 +250,7 @@ The `.turned` file keeps a hash of the model file and the files it reads beside 
 
 ### The Turned Sprites view
 
-Window, Turned Sprites (`view_show view=turned`) opens a tab with a field for each setting, Browse buttons for the sheet, the model and the palette picture, and Turn, Turn again and Use on selected. Name a new sheet's file to start one, or an existing one to load its settings. Below, the view says whether the sheet is up to date, lists its rows, and shows its color, normals or depth at a whole-number zoom with the chosen row marked; Use on selected plays that row. With On the processor checked, turns are drawn on the processor's reference renderer, which gives the same bits on every machine; otherwise on the graphics card.
+Window, Turned Sprites (`view_show view=turned`) opens a tab with a field for each setting, Browse buttons for the sheet, the model and the palette picture, and Turn, Turn again and Use on selected. Name a new sheet's file to start one, or an existing one to load its settings. Below, the view says whether the sheet is up to date, lists its rows, and shows its color, normals or depth at a whole-number zoom with the chosen row marked; Use on selected plays that row. With On the processor checked, turns are drawn on the processor's reference renderer, which gives the same bits on every machine; otherwise on the graphics card. The picture above is `lathe --editor --project project/turned.project --act "turned_open path=art/robot.turned" --shot docs/media/turned-sprites.png --size 1920x1080 --reference`, run in `<samples>/turned`.
 
 | Action | Does |
 | --- | --- |

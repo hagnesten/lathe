@@ -21,4 +21,6 @@ namespace workshop {
 
 	bool flattening_flat ( action_context& at, const action_values& given, action_result& out );
 
+	bool flattening_depth ( action_context& at, const action_values& given, action_result& out );
+
 }

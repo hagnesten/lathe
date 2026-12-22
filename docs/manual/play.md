@@ -101,6 +101,9 @@ A `sprite_3d` puts a picture in the 3D scene as a card, lit by the same sun, lam
 | `facing` | flat | `flat` faces the entity's +Z and turns with it; `camera` always faces the camera, like a billboard; `upright` turns only about the up axis to face the camera, so trees and characters stay standing when the camera looks down |
 | `cutout` | 0.5 | parts of the picture less opaque than this are cut away, in the view and in its shadows; 0 keeps every part |
 | `shadows` | on | whether it casts shadows |
+| `smooth` | on | whether the picture's pixels blend into each other up close; off keeps them hard squares, for pixel art |
+
+A `depth_3d` beside it gives every pixel its own depth; see [mixing.md](mixing.md#depth-sprites).
 
 Cards are drawn with the depth buffer like solids, so they sort with them correctly, and both sides show. glTF materials with `alphaMode` `MASK` cut away the same way, at their `alphaCutoff`. Pictures are read once per path and shared by every card that names them.
 

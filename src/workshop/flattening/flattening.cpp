@@ -75,6 +75,48 @@ void workshop::flattening_register ( action_registry& registry ) {
 	made.run = flattening_flat;
 	actions_register ( registry, made, why );
 
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with a sprite_3d, or a sprite_2d or tile_map_2d and a flat_3d, as @id", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The depth picture in the game's folder, laid out like the art: black nearest, white farthest", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "near", argument_kind::NUMBER, "How far behind the card's plane black lies, in meters; below 0 is in front of it", false, "0" ) );
+	made.arguments.push ( actions_argument ( "far", argument_kind::NUMBER, "How far behind the card's plane white lies, in meters", false, "1" ) );
+	made.arguments.push ( actions_argument ( "thickness", argument_kind::NUMBER, "How far back from its surface the art is solid when it casts shadows, in meters", false, "0.5" ) );
+	made.arguments [ 4 ].least = 0.0;
+	made.name = stock::text ( "depth_make" );
+	made.title = stock::text ( "Give art depth" );
+	made.description = stock::text ( "Gives 2D art in a 3D scene a depth_3d, so each of its pixels stands as far back as a depth picture says: other things pass behind its near pixels and in front of its far ones, and it casts the shadow of its shape. It is one step." );
+	made.menu = stock::text ( "Entity/Give art depth" );
+	made.keywords = stock::text ( "depth sprite picture 2d art 3d card occlude shadow relief per pixel" );
+	made.run = flattening_depth;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::flattening_depth ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const world::world& in = *at.doc->in;
+	const char* numbers [ 3 ] = { "near", "far", "thickness" };
+
+	if ( !one.valid ( ) || !( world::world_has ( in, one, in.types.sprite_3d ) || world::world_has ( in, one, in.types.flat_3d ) ) ) {
+
+		out.message = stock::text ( "depth_make needs an entity with a sprite_3d or a flat_3d" );
+
+		return false;
+
+	}
+
+	bool fine = journal_set ( *at.doc, id, "depth_3d.picture", actions_quoted ( stock::text ( given.get ( "path" ) ) ).get ( ) );
+
+	for ( const char* name : numbers )
+		fine = fine && journal_set ( *at.doc, id, stock::writer ( ).add ( "depth_3d." ).add ( name ).get ( ), stock::writer ( ).real ( playing_real ( given.get ( name ) ) ).get ( ) );
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "its pixels stand from " ).add ( given.get ( "near" ) ).add ( " to " ).add ( given.get ( "far" ) ).add ( " m behind its plane" ).get ( ) );
+
+	return fine;
+
 }
 
 bool workshop::flattening_flat ( action_context& at, const action_values& given, action_result& out ) {

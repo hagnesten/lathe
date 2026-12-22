@@ -191,6 +191,7 @@
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
     <ClCompile Include="src\graphics\post\post.cpp" />
+    <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
@@ -555,6 +556,7 @@
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
+    <ClCompile Include="src\tests\depth_tests\depth_tests.cpp" />
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
@@ -1027,6 +1029,7 @@
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\post\post.h" />
+    <ClInclude Include="src\graphics\reliefs\reliefs.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
@@ -1423,6 +1426,7 @@
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
+    <ClInclude Include="src\tests\depth_tests\depth_tests.h" />
     <ClInclude Include="src\tests\desk_tests\desk_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />

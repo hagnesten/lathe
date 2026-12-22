@@ -706,15 +706,15 @@ void code::model_builtins ( model& into ) {
 	}
 
 	model_type sprite;
-	const char* sprite_fields [ 7 ] = { "picture", "color", "size", "pivot", "facing", "cutout", "shadows" };
-	const model_kind sprite_kinds [ 7 ] = { model_kind::TEXT, model_kind::RECORD, model_kind::RECORD, model_kind::RECORD, model_kind::UINT32, model_kind::FLOAT32, model_kind::BOOLEAN };
-	const int32_t sprite_records [ 7 ] = { -1, 2, 0, 0, -1, -1, -1 };
+	const char* sprite_fields [ 8 ] = { "picture", "color", "size", "pivot", "facing", "cutout", "shadows", "smooth" };
+	const model_kind sprite_kinds [ 8 ] = { model_kind::TEXT, model_kind::RECORD, model_kind::RECORD, model_kind::RECORD, model_kind::UINT32, model_kind::FLOAT32, model_kind::BOOLEAN, model_kind::BOOLEAN };
+	const int32_t sprite_records [ 8 ] = { -1, 2, 0, 0, -1, -1, -1, -1 };
 
 	sprite.name = stock::text ( "lathe::sprite_3d" );
 	sprite.register_name = stock::text ( "sprite_3d" );
 	sprite.builtin = true;
 
-	for ( int32_t f = 0; f < 7; f++ ) {
+	for ( int32_t f = 0; f < 8; f++ ) {
 
 		model_field field;
 
@@ -900,16 +900,17 @@ void code::model_builtins_skeletal ( model& into ) {
 
 void code::model_builtins_mixing ( model& into ) {
 
-	const char* names [ 4 ] = { "flatten_3d", "plane_3d", "handover_2d", "flat_3d" };
-	const char* members [ 4 ] [ 14 ] = {
+	const char* names [ 5 ] = { "flatten_3d", "plane_3d", "handover_2d", "flat_3d", "depth_3d" };
+	const char* members [ 5 ] [ 14 ] = {
 		{ "turn", "step", "layers", "meshes", "height", "ease", "follow", "distance", "request", "turning", "from", "right", "toward", "contacts" },
 		{ "across", "up", "spin", "", "", "", "", "", "", "", "", "", "", "" },
 		{ "leave", "reach", "back", "free", "away", "flattened", "side", "normal", "depth", "", "", "", "", "" },
-		{ "thickness", "layers", "relief", "cutout", "shadows", "", "", "", "", "", "", "", "", "" }
+		{ "thickness", "layers", "relief", "cutout", "shadows", "", "", "", "", "", "", "", "", "" },
+		{ "picture", "near", "far", "thickness", "", "", "", "", "", "", "", "", "", "" }
 	};
-	const char* shapes [ 4 ] = { "ffubffefiffvvx", "vvb", "ffbbbbfvd", "futfb" };
+	const char* shapes [ 5 ] = { "ffubffefiffvvx", "vvb", "ffbbbbfvd", "futfb", "tfff" };
 
-	for ( int32_t t = 0; t < 4; t++ ) {
+	for ( int32_t t = 0; t < 5; t++ ) {
 
 		model_type made;
 

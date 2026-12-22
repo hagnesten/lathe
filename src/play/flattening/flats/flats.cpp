@@ -31,6 +31,27 @@ bool play::flats_read ( const world::world& in, world::entity one, lathe::flat_3
 
 }
 
+void play::flats_depth ( const world::world& in, world::entity one, const world::placed_transform& placed, graphics::mesh_item& item ) {
+
+	const uint8_t* cell = in.types.depth_3d >= 0 ? world::world_read ( in, one, in.types.depth_3d ) : nullptr;
+	world::store_handle handle;
+	lathe::depth_3d deep;
+
+	if ( !cell )
+		return;
+
+	stock::bytes_copy ( &deep, cell, TYPES_DEPTH_3D_SIZE );
+	stock::bytes_copy ( &handle, cell, 8 );
+
+	float scale = stock::abs ( placed.scale.z );
+
+	item.depths = stock::text ( world::store_text ( in.data, handle ) );
+	item.deep_near = deep.near * scale;
+	item.deep_far = deep.far * scale;
+	item.deep_thick = stock::max ( deep.thickness, 0.0f ) * scale;
+
+}
+
 void play::flats_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
 
 	if ( in.types.flat_3d < 0 )
@@ -71,6 +92,7 @@ void play::flats_sprite ( const world::world& in, world::entity one, const world
 
 	const uint8_t* cell = world::world_read ( in, one, in.types.sprite_2d );
 	world::store_handle handle;
+	world::store_handle normals;
 	graphics::mesh_item base;
 	flat_card card;
 	float size [ 2 ] = { 1.0f, 1.0f };
@@ -88,6 +110,8 @@ void play::flats_sprite ( const world::world& in, world::entity one, const world
 	stock::bytes_copy ( &card.rows, cell + 48, 4 );
 	card.flip_x = cell [ 52 ] != 0;
 	card.flip_y = cell [ 53 ] != 0;
+	base.crisp = cell [ 54 ] == 0;
+	stock::bytes_copy ( &normals, cell + 56, 8 );
 	card.columns = stock::max ( card.columns, 1u );
 	card.rows = stock::max ( card.rows, 1u );
 
@@ -105,6 +129,8 @@ void play::flats_sprite ( const world::world& in, world::entity one, const world
 	base.rough = 0.8f;
 	base.cutout = stock::clamp ( flat.cutout, 0.0f, 1.0f );
 	base.casts = flat.shadows;
+	base.bumps = stock::text ( world::store_text ( in.data, normals ) );
+	flats_depth ( in, one, placed, base );
 	flats_layers ( placed, origin, card, flat, picture ? picture : "", relief, base, out );
 
 }
@@ -129,6 +155,8 @@ void play::flats_tiles ( const world::world& in, world::entity one, const world:
 	base.rough = 0.8f;
 	base.cutout = stock::clamp ( flat.cutout, 0.0f, 1.0f );
 	base.casts = flat.shadows;
+	base.crisp = !map.smooth;
+	flats_depth ( in, one, placed, base );
 
 	for ( int32_t y = 0; y < down; y++ ) {
 
@@ -151,7 +179,7 @@ void play::flats_tiles ( const world::world& in, world::entity one, const world:
 			card.rows = stock::max ( map.rows, 1u );
 			flats_layers ( placed, origin, card, flat, map.picture ? map.picture : "", relief, base, out );
 
-			if ( flat.thickness > 0.0f ) {
+			if ( flat.thickness > 0.0f && base.depths.empty ( ) ) {
 
 				graphics::mesh_item side = base;
 				const char* picture = map.picture ? map.picture : "";
@@ -228,10 +256,11 @@ void play::flats_edges ( const world::placed_transform& placed, const stock::vec
 
 void play::flats_layers ( const world::placed_transform& placed, const stock::vector3d& origin, const flat_card& card, const lathe::flat_3d& flat, const char* picture, const stock::text& relief, const graphics::mesh_item& base, stock::list < graphics::mesh_item >& out ) {
 
-	bool thick = flat.thickness > 0.0f;
+	bool thick = flat.thickness > 0.0f && base.depths.empty ( );
 	bool raised = thick && !relief.empty ( ) && picture [ 0 ];
 	uint32_t count = raised || thick ? stock::clamp ( flat.layers, 2u, FLATS_LAYERS_MOST ) : 1u;
 	bool sheet = card.columns * card.rows > 1;
+	auto cut = [ & ] ( const stock::text& whole ) { return sheet && !whole.empty ( ) ? graphics::slices_name ( whole.get ( ), card.index, card.columns, card.rows, 0, 1, nullptr ) : whole; };
 
 	for ( uint32_t k = 0; k < count; k++ ) {
 
@@ -240,10 +269,9 @@ void play::flats_layers ( const world::placed_transform& placed, const stock::ve
 		float shade = 1.0f;
 		bool carved = raised && k > 0;
 
-		if ( picture [ 0 ] && ( sheet || carved ) )
-			item.picture = graphics::slices_name ( picture, card.index, card.columns, card.rows, carved ? k : 0, carved ? count : 1, carved ? relief.get ( ) : nullptr );
-		else
-			item.picture = stock::text ( picture );
+		item.picture = carved ? graphics::slices_name ( picture, card.index, card.columns, card.rows, k, count, relief.get ( ) ) : cut ( stock::text ( picture ) );
+		item.bumps = cut ( base.bumps );
+		item.depths = cut ( base.depths );
 
 		if ( raised )
 			shade = 0.7f + 0.3f * along;

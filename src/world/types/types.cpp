@@ -469,6 +469,20 @@ void world::types_builtin_mixing ( type_registry& registry ) {
 	flat.defaults [ 20 ] = 1;
 	types_add ( registry, stock::move ( flat ), registry.flat_3d, why );
 
+	type_record deep;
+
+	deep.name = stock::text ( "depth_3d" );
+	deep.size = TYPES_DEPTH_3D_SIZE;
+	deep.align = 8;
+	deep.fields.push ( field_asset ( "picture", 0, TYPES_ASSET_PICTURE ) );
+	deep.fields.push ( field_make ( "near", field_kind::FLOAT32, 8 ) );
+	deep.fields.push ( field_make ( "far", field_kind::FLOAT32, 12 ) );
+	deep.fields.push ( field_make ( "thickness", field_kind::FLOAT32, 16 ) );
+	deep.defaults.fill ( TYPES_DEPTH_3D_SIZE, 0 );
+	types_put_float ( deep.defaults, 12, 1.0f );
+	types_put_float ( deep.defaults, 16, 0.5f );
+	types_add ( registry, stock::move ( deep ), registry.depth_3d, why );
+
 }
 
 void world::types_builtin_network ( type_registry& registry ) {
@@ -1302,6 +1316,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	sprite_3d.fields.back ( ).names.push ( stock::text ( "upright" ) );
 	sprite_3d.fields.push ( field_make ( "cutout", field_kind::FLOAT32, 44 ) );
 	sprite_3d.fields.push ( field_make ( "shadows", field_kind::BOOLEAN, 48 ) );
+	sprite_3d.fields.push ( field_make ( "smooth", field_kind::BOOLEAN, 49 ) );
 	sprite_3d.defaults.fill ( TYPES_SPRITE_3D_SIZE, 0 );
 
 	for ( int32_t i = 0; i < 4; i++ )
@@ -1312,6 +1327,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	types_put_float ( sprite_3d.defaults, 32, 0.5f );
 	types_put_float ( sprite_3d.defaults, 44, 0.5f );
 	sprite_3d.defaults [ 48 ] = 1;
+	sprite_3d.defaults [ 49 ] = 1;
 	types_add ( registry, stock::move ( sprite_3d ), registry.sprite_3d, why );
 
 	type_record sound_3d = add ( "sound_3d", type_clock::TICK, TYPES_SOUND_3D_SIZE, 8, registry.sound_3d );

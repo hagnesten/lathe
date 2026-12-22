@@ -32,6 +32,8 @@ namespace play {
 
 	bool flats_read ( const world::world& in, world::entity one, lathe::flat_3d& out, stock::text& relief );
 
+	void flats_depth ( const world::world& in, world::entity one, const world::placed_transform& placed, graphics::mesh_item& item );
+
 	void flats_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
 
 	void flats_sprite ( const world::world& in, world::entity one, const world::placed_transform& placed, const lathe::flat_3d& flat, const stock::text& relief, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );

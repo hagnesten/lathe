@@ -802,6 +802,7 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 			stock::bytes_copy ( &facing, cell + 40, 4 );
 			stock::bytes_copy ( &item.cutout, cell + 44, 4 );
 			item.casts = cell [ 48 ] != 0;
+			item.crisp = cell [ 49 ] == 0;
 			item.shape = graphics::solid::CARD;
 			item.rough = 0.8f;
 
@@ -809,7 +810,11 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 
 			item.picture = stock::text ( picture ? picture : "" );
 			item.cutout = stock::clamp ( item.cutout, 0.0f, 1.0f );
-			drawing_sprite_place ( drawing_place ( in, one ), origin, forward, facing, size, pivot, item );
+
+			world::placed_transform placed = drawing_place ( in, one );
+
+			flats_depth ( in, one, placed, item );
+			drawing_sprite_place ( placed, origin, forward, facing, size, pivot, item );
 			out.push ( item );
 
 		}

@@ -9,6 +9,7 @@
 #include "graphics/instances/instances.h"
 #include "graphics/solids/solids.h"
 #include "graphics/skinning/skinning.h"
+#include "graphics/reliefs/reliefs.h"
 #include "models/model/model.h"
 #include "image/picture/picture.h"
 
@@ -97,6 +98,12 @@ namespace graphics {
 		stock::text file;
 		stock::text picture;
 		float cutout = 0.0f;
+		stock::text bumps;
+		stock::text depths;
+		float deep_near = 0.0f;
+		float deep_far = 0.0f;
+		float deep_thick = 0.0f;
+		bool crisp = false;
 		int32_t blend = MESH_BLEND_OPAQUE;
 		bool round = false;
 		bool animated = false;
@@ -260,6 +267,7 @@ namespace graphics {
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
 		skin_state skinned;
+		relief_state reliefs;
 		stock::text content_root;
 		gpu::texture white;
 		gpu::texture flat;

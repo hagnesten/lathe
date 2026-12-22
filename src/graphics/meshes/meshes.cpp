@@ -110,7 +110,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn out;\n"
 	"}\n"
 	"\n"
-	"pixel float4 mesh_pixel ( mesh_to_pixel from ) {\n"
+	"float4 mesh_surface ( mesh_to_pixel from ) {\n"
 	"\tfloat4 base = from.color * sample ( mesh_picture, mesh_picture_filter, from.uv );\n"
 	"\tif ( from.finish.w > 0 && base.a < from.finish.w )\n"
 	"\t\tdiscard;\n"
@@ -238,6 +238,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t}\n"
 	"\tcolor += from.glow.rgb * sample ( mesh_glow, mesh_picture_filter, from.uv ).rgb;\n"
 	"\treturn float4 ( color, base.a );\n"
+	"}\n"
+	"\n"
+	"pixel float4 mesh_pixel ( mesh_to_pixel from ) {\n"
+	"\treturn mesh_surface ( from );\n"
 	"}";
 
 constinit const char* const graphics::mesh_line_source =
@@ -669,7 +673,7 @@ bool graphics::meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, 
 
 	}
 
-	return fine && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true );
+	return fine && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true ) && reliefs_shadow ( drawer, list, data, items, count ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true );
 
 }
 
@@ -802,7 +806,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 		const mesh_item& one = items [ i ];
 
-		if ( one.picture.empty ( ) || one.blend != MESH_BLEND_OPAQUE || ( casters_only && !one.casts ) )
+		if ( one.picture.empty ( ) || one.blend != MESH_BLEND_OPAQUE || ( casters_only ? !one.casts || reliefs_deep ( drawer, one ) : reliefs_item ( one ) ) )
 			continue;
 
 		gpu::texture picture = meshes_picture_found ( drawer, one.picture );
@@ -1701,6 +1705,8 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	drawer = mesh_drawer ( );
 	drawer.on = on;
+	drawer.reliefs.color = color;
+	drawer.reliefs.depth = depth;
 	drawer.instances.name = "mesh instances";
 	drawer.lamp_memory.name = "mesh lamps";
 	drawer.lamp_memory.uses = GPU_BUFFER_STORAGE;
@@ -2208,6 +2214,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	}
 
 	skinning_end ( drawer.skinned );
+	reliefs_end ( drawer );
 
 	for ( const mesh_material_set& one : drawer.materials )
 		gpu::bind_set_destroy ( drawer.on, one.set );
@@ -2371,7 +2378,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
-	return fine && meshes_draw_files ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false ) && meshes_draw_blended ( drawer, list, constants, lamp_set, eye, items, count );
+	return fine && meshes_draw_files ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false ) && meshes_draw_blended ( drawer, list, constants, lamp_set, eye, items, count );
 
 }
 

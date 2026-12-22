@@ -524,6 +524,18 @@ void tests::turned_use_sets_up_a_sprite_and_flipbook ( check& report ) {
 	report.expect ( look.columns == static_cast < uint32_t > ( sheet.columns ) && look.rows == 2 && stock::abs ( look.size.x - meters ) < 0.001f && stock::abs ( look.pivot.y - sheet.pivot [ 1 ] ) < 0.0001f && pages.count == static_cast < uint32_t > ( sheet.made [ 1 ].frames ) && pages.first == static_cast < uint32_t > ( sheet.columns ), "the sprite shows the sheet at the model's size with its pivot on the model's origin, and the flipbook plays the second row" );
 	report.expect ( !workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "turned_use id=@" ).natural ( hero ).add ( " path=art/arm.turned row=2" ).get ( ) ).get ( ) ).fine, "a row past the sheet is refused" );
 
+	lathe::depth_3d deep;
+
+	report.expect ( written.find ( "depth_3d" ) < 0, "a sprite in the 2D canvas takes no depth" );
+	workshop::journal_add ( bench.doc, hero, "flat_3d" );
+	workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "turned_use id=@" ).natural ( hero ).add ( " path=art/arm.turned row=1" ).get ( ) ).get ( ) );
+	one = world::scenes_find ( bench.game, hero );
+
+	if ( report.expect ( world::world_has ( bench.game, one, bench.game.types.depth_3d ) && journal_text ( bench ).find ( "depth_3d.picture \"art/arm_depth.png\"" ) >= 0, "a flat takes the sheet's depth picture" ) )
+		stock::bytes_copy ( &deep, world::world_read ( bench.game, one, bench.game.types.depth_3d ), sizeof ( deep ) );
+
+	report.expect ( stock::abs ( deep.near - sheet.near ) < 0.0001f && stock::abs ( deep.far - sheet.far ) < 0.0001f, "over the sheet's own range from the model's origin" );
+
 	os::folder_remove_tree ( root );
 
 }

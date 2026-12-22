@@ -390,6 +390,7 @@ namespace lathe {
 		uint32_t facing = SPRITE_3D_FLAT;
 		float cutout = 0.5f;
 		bool shadows = true;
+		bool smooth = true;
 
 	};
 
@@ -710,6 +711,16 @@ namespace lathe {
 		text relief;
 		float cutout = 0.5f;
 		bool shadows = true;
+
+	};
+
+	struct depth_3d {
+
+		text picture;
+		float near = 0.0f;
+		float far = 1.0f;
+		float thickness = 0.5f;
+		uint32_t spare = 0;
 
 	};
 
