@@ -150,7 +150,7 @@ void workshop::views_faces_sources ( shell& made, uint64_t id, const animation::
 
 	if ( sheet.control.empty ( ) || !there ) {
 
-		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Pick a control of this face to choose what drives it" ), BODY_NOTE_WIDTH ).get ( ), gui::tone::TEXT_DIM );
+		views_body_note ( made, "Pick a control of this face to choose what drives it", gui::tone::TEXT_DIM );
 		gui::end ( ui );
 
 		return;
@@ -194,7 +194,7 @@ void workshop::views_faces_sources ( shell& made, uint64_t id, const animation::
 	}
 
 	if ( face.from.empty ( ) )
-		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "No clip of the other model moves its face" ), BODY_NOTE_WIDTH ).get ( ), gui::tone::TEXT_DIM );
+		views_body_note ( made, "No clip of the other model moves its face", gui::tone::TEXT_DIM );
 	else if ( !names.empty ( ) && gui::choice ( ui, "face source add", "Add a source", names, added ) && added >= 0 && added < which.count ( ) )
 		wanted = stock::writer ( ).add ( "face_map_set" ).add ( target ).add ( action_line ( "" ).text ( "from", face.from [ which [ added ] ].of.name ).text ( "from_channel", animation::faces_channel_name ( face.from [ which [ added ] ].of.channel ) ).take ( ) ).take ( );
 

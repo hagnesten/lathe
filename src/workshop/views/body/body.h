@@ -17,6 +17,8 @@ namespace workshop {
 
 	const char* views_body_joint ( const animation::shelf_model& model, int32_t joint );
 
+	void views_body_note ( shell& made, const stock::text& words, gui::tone tone );
+
 	void views_body_parts ( shell& made, const animation::shelf_model& model );
 
 	void views_body_joints ( shell& made, uint64_t id, const animation::shelf_model& model, stock::text& wanted );

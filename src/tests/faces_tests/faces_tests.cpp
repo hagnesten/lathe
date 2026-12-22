@@ -391,6 +391,11 @@ void tests::face_table_view_adds_and_removes_sources ( check& report ) {
 	machining_pointer ( shell, 0.0f, 0.0f, false, false );
 	stances_press ( shell, "Face" );
 	report.expect ( shell.animation.face.path == "arm.glb" && shell_node ( shell, gui::node_kind::TEXT, "Face control and what drives it" ), "Face beside the borrowed model shows its table" );
+
+	stock::writer small;
+
+	shell_audit_notes ( shell, 1100.0f, 700.0f, small );
+	report.expect ( small.take ( ).find ( "Pick a" ) < 0, "at 1100 by 700 the note that says to pick a control wraps to its column" );
 	shell.animation.face.control = stock::text ( "Head" );
 	shell.animation.face.channel = animation::face_channel::TURN_Y;
 	machining_pointer ( shell, 0.0f, 0.0f, false, false );

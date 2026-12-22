@@ -79,6 +79,16 @@ stock::text workshop::views_body_title ( const stock::text& part ) {
 
 }
 
+void workshop::views_body_note ( shell& made, const stock::text& words, gui::tone tone ) {
+
+	gui::context& ui = made.ui;
+	const gui::node* last = ui.open.empty ( ) ? nullptr : gui::nodes_before ( ui, ui.nodes [ ui.open.back ( ) ].id );
+	float room = last && last->width > 0.0f ? last->width - made.look.space_small * 3.0f : BODY_NOTE_WIDTH;
+
+	gui::label ( ui, gui::floating_wrap ( ui, words, stock::min ( room, BODY_NOTE_WIDTH ) ).get ( ), tone );
+
+}
+
 void workshop::views_body_parts ( shell& made, const animation::shelf_model& model ) {
 
 	gui::context& ui = made.ui;
@@ -216,6 +226,6 @@ void workshop::views_body_borrowed ( shell& made, uint64_t id, const animation::
 	gui::end ( ui );
 
 	if ( !model.body_problem.empty ( ) )
-		gui::label ( ui, gui::floating_wrap ( ui, model.body_problem, BODY_NOTE_WIDTH ).get ( ), gui::tone::WARNING );
+		views_body_note ( made, model.body_problem, gui::tone::WARNING );
 
 }
