@@ -26,45 +26,53 @@ void workshop::views_parameters ( shell& made, const world::world& in, world::en
 
 	for ( int32_t p = 0; p < read.made->parameters.count ( ); p++ ) {
 
-		const animation::machine_parameter& shown = read.made->parameters [ p ];
+		const animation::machine_parameter& parameter = read.made->parameters [ p ];
+		value_row row;
 
-		views_parameters_row ( made, shown, animation::animators_value ( read.input, *read.made, p ), animation::animators_value_own ( read.input, shown.key ), p, pending );
+		row.name = parameter.name;
+		row.value = animation::animators_value ( read.input, *read.made, p );
+		row.own = animation::animators_value_own ( read.input, parameter.key );
+		row.trigger = parameter.kind ==animation::machine_value::TRIGGER;
+		row.index = p;
+		row.action = "character_value_set";
+		row.reset = "Start at the machine's own value";
+		views_parameters_row ( made, row, pending );
 
 	}
 
 }
 
-void workshop::views_parameters_row ( shell& made, const animation::machine_parameter& shown, float value, bool own, int32_t index, stock::text& pending ) {
+void workshop::views_parameters_row ( shell& made, const value_row& shown, stock::text& pending ) {
 
 	gui::context& ui = made.ui;
-	int32_t row = gui::row ( ui, "parameter", made.look.space, 0.0f, index );
-	int32_t name = gui::label ( ui, shown.name.get ( ), own ? gui::tone::TEXT : gui::tone::TEXT_DIM, index );
-	bool trigger = shown.kind == animation::machine_value::TRIGGER;
-	stock::text clear = stock::writer ( ).add ( "character_value_set id=@" ).natural ( made.selected ).add ( " name=" ).add ( actions_quoted ( shown.name ) ).take ( );
+	int32_t row = gui::row ( ui, "parameter", made.look.space, 0.0f, shown.index );
+	int32_t name = gui::label ( ui, shown.name.get ( ), shown.own ? gui::tone::TEXT : gui::tone::TEXT_DIM, shown.index );
+	stock::text clear = stock::writer ( ).add ( shown.action ).add ( " id=@" ).natural ( made.selected ).add ( " name=" ).add ( actions_quoted ( shown.name ) ).take ( );
 	stock::writer words;
 
 	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, row, 0.0f, made.look.control_height );
 	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 	gui::keep_start ( ui, name );
 	ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small + made.look.space;
-	words.real ( value );
+	words.real ( shown.value );
 
 	if ( made.play.playing ) {
 
-		gui::grow ( ui, gui::label ( ui, trigger ? value != 0.0f ? "set" : "not set" : words.get ( ), gui::tone::TEXT, index ), 1.0f );
+		gui::grow ( ui, gui::label ( ui, shown.trigger ? shown.value != 0.0f ? "set" : "not set" : words.get ( ), gui::tone::TEXT, shown.index ), 1.0f );
 
-	} else if ( trigger ) {
+	} else if ( shown.trigger ) {
 
-		if ( gui::check ( ui, "parameter set", value != 0.0f, index ) )
-			pending = stock::writer ( ).add ( clear ).add ( value != 0.0f ? " value=0" : " value=1" ).take ( );
+		if ( gui::check ( ui, "parameter set", shown.value != 0.0f, shown.index ) )
+			pending = stock::writer ( ).add ( clear ).add ( shown.value != 0.0f ? " value=0" : " value=1" ).take ( );
 
 		gui::space ( ui, "after", 1.0f );
 
 	} else {
 
-		double changed = static_cast < double > ( value );
+		double changed = static_cast < double > ( shown.value );
 		int32_t place = ui.nodes.count ( );
-		int32_t done = gui::number ( ui, "parameter value", words.get ( ), changed, INSPECTOR_STEP, changed, index );
+		int32_t done = gui::number ( ui, "parameter value", words.get ( ), changed, INSPECTOR_STEP, changed, shown.index );
 
 		gui::grow ( ui, place, 1.0f );
 
@@ -78,7 +86,7 @@ void workshop::views_parameters_row ( shell& made, const animation::machine_para
 
 	}
 
-	if ( own && !made.play.playing && shell_icon_tool ( made, "Start at the machine's own value", "character_value_set", gui::glyph::REPLAY, gui::tone::TEXT_DIM ) )
+	if ( shown.own && !made.play.playing && shell_icon_tool ( made, shown.reset, shown.action,gui::glyph::REPLAY, gui::tone::TEXT_DIM ) )
 		pending = clear;
 
 	gui::end ( ui );

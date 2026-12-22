@@ -477,6 +477,7 @@ SOURCES = \
 	src/play/hitting/hitting.cpp \
 	src/play/interface/interface.cpp \
 	src/play/lineup/lineup.cpp \
+	src/play/morphs/morphs.cpp \
 	src/play/music/music.cpp \
 	src/play/navigating/navigating.cpp \
 	src/play/picture/picture.cpp \
@@ -733,6 +734,7 @@ SOURCES = \
 	src/tests/models_tests/models_tests.cpp \
 	src/tests/modules_tests/modules_tests.cpp \
 	src/tests/monitors_tests/monitors_tests.cpp \
+	src/tests/morphs_tests/morphs_tests.cpp \
 	src/tests/motion_tests/motion_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
@@ -939,6 +941,7 @@ SOURCES = \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/machine/machine.cpp \
 	src/workshop/views/mixer/mixer.cpp \
+	src/workshop/views/morphs/morphs.cpp \
 	src/workshop/views/motion/motion.cpp \
 	src/workshop/views/network/network.cpp \
 	src/workshop/views/new_scene/new_scene.cpp \
@@ -1447,6 +1450,7 @@ HEADERS = \
 	src/play/hitting/hitting.h \
 	src/play/interface/interface.h \
 	src/play/lineup/lineup.h \
+	src/play/morphs/morphs.h \
 	src/play/music/music.h \
 	src/play/navigating/navigating.h \
 	src/play/picture/picture.h \
@@ -1717,6 +1721,7 @@ HEADERS = \
 	src/tests/models_tests/models_tests.h \
 	src/tests/modules_tests/modules_tests.h \
 	src/tests/monitors_tests/monitors_tests.h \
+	src/tests/morphs_tests/morphs_tests.h \
 	src/tests/motion_tests/motion_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
@@ -1924,6 +1929,7 @@ HEADERS = \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/machine/machine.h \
 	src/workshop/views/mixer/mixer.h \
+	src/workshop/views/morphs/morphs.h \
 	src/workshop/views/motion/motion.h \
 	src/workshop/views/network/network.h \
 	src/workshop/views/new_scene/new_scene.h \

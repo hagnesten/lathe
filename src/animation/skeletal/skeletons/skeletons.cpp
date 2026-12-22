@@ -1,4 +1,5 @@
 #include "animation/skeletal/skeletons/skeletons.h"
+#include "animation/skeletal/machines/machines.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -25,6 +26,7 @@ bool animation::skeletons_make ( const models::model& from, skeleton& out, stock
 		made.weight_first = made.weights > 0 ? out.weight_count : -1;
 		out.weight_count += made.weights;
 		out.joints.push ( stock::move ( made ) );
+		skeletons_morphs ( node, out.morphs );
 
 	}
 
@@ -94,6 +96,32 @@ bool animation::skeletons_order ( skeleton& of, stock::text& why ) {
 
 }
 
+void animation::skeletons_morphs ( const models::model_node& node, stock::list < skeleton_morph >& out ) {
+
+	for ( int32_t w = 0; w < node.weights.count ( ); w++ ) {
+
+		skeleton_morph made;
+		bool named = w < node.morph_names.count ( ) && !node.morph_names [ w ].empty ( );
+
+		made.name = named ? node.morph_names [ w ] : stock::writer ( ).add ( "Target " ).number ( w + 1 ).take ( );
+		made.key = machines_key ( made.name.get ( ) );
+		made.rest = node.weights [ w ];
+		out.push ( stock::move ( made ) );
+
+	}
+
+}
+
+int32_t animation::skeletons_morph_find ( const skeleton& of, uint32_t key ) {
+
+	for ( int32_t i = 0; i < of.morphs.count ( ); i++ )
+		if ( of.morphs [ i ].key == key )
+			return i;
+
+	return -1;
+
+}
+
 int32_t animation::skeletons_find ( const skeleton& of, const char* name ) {
 
 	for ( int32_t i = 0; name && i < of.joints.count ( ); i++ )
@@ -113,6 +141,9 @@ void animation::skeletons_rest ( const skeleton& of, pose& out ) {
 		out.locals.push ( joint.rest );
 
 	out.weights.fill ( of.weight_count, 0.0f );
+
+	for ( int32_t i = 0; i < of.morphs.count ( ); i++ )
+		out.weights [ i ] = of.morphs [ i ].rest;
 
 }
 

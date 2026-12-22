@@ -41,6 +41,15 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::morph_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::morph_3d, amount, .least = 0.0, .most = 1.0, .tip = "How much of the weights set here is used over the clips' own" ),
+		ROWS_FIELD ( lathe::morph_3d, keys ),
+		ROWS_FIELD ( lathe::morph_3d, values )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::animation_event_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::animation_event_3d, who ),

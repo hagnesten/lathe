@@ -1555,6 +1555,9 @@
     <Filter Include="src\play\lineup">
       <UniqueIdentifier>{AE941E2D-1161-DE04-2024-1F28BA4BA2B9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\morphs">
+      <UniqueIdentifier>{27F4AB52-56AD-7DAF-5CBE-F2E0D11E2E18}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\music">
       <UniqueIdentifier>{E16D18B4-AF2E-8617-E5D7-9ED7FDAD40AA}</UniqueIdentifier>
     </Filter>
@@ -2440,6 +2443,9 @@
     <Filter Include="src\tests\monitors_tests">
       <UniqueIdentifier>{56D0A413-DDAA-B640-DC23-2C3216B720E1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\morphs_tests">
+      <UniqueIdentifier>{72AF8666-4034-12B6-1890-0BBA2D02554C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\motion_tests">
       <UniqueIdentifier>{873DA049-7D91-2FD4-79F1-82CD4D763C35}</UniqueIdentifier>
     </Filter>
@@ -3072,6 +3078,9 @@
     </Filter>
     <Filter Include="src\workshop\views\mixer">
       <UniqueIdentifier>{A5782B3C-F9CC-EF03-497C-DA4156722F51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\morphs">
+      <UniqueIdentifier>{1F8897C0-9B60-290D-FE4C-D0DB8ACFC13F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\motion">
       <UniqueIdentifier>{998D947A-15A6-2FC0-3ECF-BB82C685222C}</UniqueIdentifier>
@@ -4524,6 +4533,9 @@
     <ClCompile Include="src\play\lineup\lineup.cpp">
       <Filter>src\play\lineup</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\morphs\morphs.cpp">
+      <Filter>src\play\morphs</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\music\music.cpp">
       <Filter>src\play\music</Filter>
     </ClCompile>
@@ -5292,6 +5304,9 @@
     <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp">
       <Filter>src\tests\monitors_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\morphs_tests\morphs_tests.cpp">
+      <Filter>src\tests\morphs_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\motion_tests\motion_tests.cpp">
       <Filter>src\tests\motion_tests</Filter>
     </ClCompile>
@@ -5909,6 +5924,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp">
       <Filter>src\workshop\views\mixer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\morphs\morphs.cpp">
+      <Filter>src\workshop\views\morphs</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\motion\motion.cpp">
       <Filter>src\workshop\views\motion</Filter>
@@ -7388,6 +7406,9 @@
     <ClInclude Include="src\play\lineup\lineup.h">
       <Filter>src\play\lineup</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\morphs\morphs.h">
+      <Filter>src\play\morphs</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\music\music.h">
       <Filter>src\play\music</Filter>
     </ClInclude>
@@ -8198,6 +8219,9 @@
     <ClInclude Include="src\tests\monitors_tests\monitors_tests.h">
       <Filter>src\tests\monitors_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\morphs_tests\morphs_tests.h">
+      <Filter>src\tests\morphs_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\motion_tests\motion_tests.h">
       <Filter>src\tests\motion_tests</Filter>
     </ClInclude>
@@ -8818,6 +8842,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\mixer\mixer.h">
       <Filter>src\workshop\views\mixer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\morphs\morphs.h">
+      <Filter>src\workshop\views\morphs</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\motion\motion.h">
       <Filter>src\workshop\views\motion</Filter>

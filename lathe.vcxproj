@@ -445,6 +445,7 @@
     <ClCompile Include="src\play\hitting\hitting.cpp" />
     <ClCompile Include="src\play\interface\interface.cpp" />
     <ClCompile Include="src\play\lineup\lineup.cpp" />
+    <ClCompile Include="src\play\morphs\morphs.cpp" />
     <ClCompile Include="src\play\music\music.cpp" />
     <ClCompile Include="src\play\navigating\navigating.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
@@ -701,6 +702,7 @@
     <ClCompile Include="src\tests\models_tests\models_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
     <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp" />
+    <ClCompile Include="src\tests\morphs_tests\morphs_tests.cpp" />
     <ClCompile Include="src\tests\motion_tests\motion_tests.cpp" />
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp" />
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
@@ -907,6 +909,7 @@
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp" />
+    <ClCompile Include="src\workshop\views\morphs\morphs.cpp" />
     <ClCompile Include="src\workshop\views\motion\motion.cpp" />
     <ClCompile Include="src\workshop\views\network\network.cpp" />
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp" />
@@ -1401,6 +1404,7 @@
     <ClInclude Include="src\play\hitting\hitting.h" />
     <ClInclude Include="src\play\interface\interface.h" />
     <ClInclude Include="src\play\lineup\lineup.h" />
+    <ClInclude Include="src\play\morphs\morphs.h" />
     <ClInclude Include="src\play\music\music.h" />
     <ClInclude Include="src\play\navigating\navigating.h" />
     <ClInclude Include="src\play\picture\picture.h" />
@@ -1671,6 +1675,7 @@
     <ClInclude Include="src\tests\models_tests\models_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
     <ClInclude Include="src\tests\monitors_tests\monitors_tests.h" />
+    <ClInclude Include="src\tests\morphs_tests\morphs_tests.h" />
     <ClInclude Include="src\tests\motion_tests\motion_tests.h" />
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
@@ -1878,6 +1883,7 @@
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />
     <ClInclude Include="src\workshop\views\mixer\mixer.h" />
+    <ClInclude Include="src\workshop\views\morphs\morphs.h" />
     <ClInclude Include="src\workshop\views\motion\motion.h" />
     <ClInclude Include="src\workshop\views\network\network.h" />
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h" />

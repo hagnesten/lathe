@@ -2,6 +2,7 @@
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/gradient/gradient.h"
+#include "workshop/views/morphs/morphs.h"
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
@@ -164,9 +165,11 @@ void workshop::views_inspector ( shell& made ) {
 
 			const world::field_record& field = record.fields [ f ];
 
-			if ( type == in.types.animator_3d && ( field.name == "keys" || field.name == "values" ) ) {
+			if ( ( type == in.types.animator_3d || type == in.types.morph_3d ) && ( field.name == "keys" || field.name == "values" ) ) {
 
-				if ( field.name == "keys" )
+				if ( field.name == "keys" && type == in.types.morph_3d )
+					views_morphs ( made, in, one, pending );
+				else if ( field.name == "keys" )
 					views_parameters ( made, in, one, pending );
 
 				continue;

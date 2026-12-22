@@ -267,6 +267,28 @@ A glTF mesh's `targets` are read as morph targets: for each target, a move for e
 
 When any weight of a drawn model is not zero, its points are written for the frame with each target's moves added, times its weight, and the normals made whole again; a skinned mesh's targets are added before it is bent, in the space it was modeled in. The weights come from the clip playing, or from the drawn item's own list when a system sets one (all the model's weights, node by node in file order).
 
+A `morph_3d` beside the `model_3d` sets targets by name over whatever the clips do, so a game or a level designer can close an eye, open a mouth or fatten a body without a clip:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `amount` | 1 | how much of the set weights is used: 0 leaves the clips' weights, 1 replaces them, between blends |
+| `keys`, `values` | none | up to 64 targets and their weights; a target not listed keeps the clip's weight, or the model's own |
+
+```
+void game::faces_smile ( lathe::query < lathe::morph_3d&, const mood& > faces ) {
+
+	for ( auto [ face, one ] : faces )
+		face.set ( "Smile", one.happy );
+
+}
+```
+
+`set` says false when 64 other targets are set already, `get` reads one back and `clear` hands it back to the clips. Meshes of one model that name a target alike, such as a head and its teeth, move together, and a target the file does not name is called by its number on its mesh: `Target 1`, `Target 2`. A weight may go below 0 or above 1.
+
+In the inspector a Morph 3D lists the model's targets by name, one a row: drag or type a weight, and the arrow at the end hands the target back to the clips. `morph_set id=@N name= value=` does the same, adding the component when the entity has none; without `value` it clears the target. Each is one step.
+
+![One head three times: as modeled, smiling, and with its cheeks puffed and brows raised, the smiling one's targets listed in the inspector](../media/morphs.png)
+
 ## 3D clips
 
 A glTF file's `animations` and an FBX file's animation stacks (takes) are the model's clips, each with its name and length. A clip is a list of channels; each moves one node's translation, rotation or scale, or one mesh node's morph weights, with keys of one kind:

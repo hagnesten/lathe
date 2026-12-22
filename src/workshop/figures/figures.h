@@ -23,6 +23,10 @@ namespace workshop {
 
 	bool figures_value_set ( action_context& at, const action_values& given, action_result& out );
 
+	bool figures_keys_set ( document& doc, uint64_t id, const char* type, const uint32_t* keys, const float* values, int32_t count );
+
+	bool figures_morph_set ( action_context& at, const action_values& given, action_result& out );
+
 	bool figures_sway_create ( action_context& at, const action_values& given, action_result& out );
 
 	bool figures_ragdoll_create ( action_context& at, const action_values& given, action_result& out );

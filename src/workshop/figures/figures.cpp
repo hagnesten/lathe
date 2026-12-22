@@ -8,6 +8,7 @@
 #include "animation/skeletal/sampling/sampling.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
 #include "animation/skeletal/machines/machines.h"
+#include "world/cells/cells.h"
 #include "world/store/store.h"
 #include "world/links/transforms/transforms.h"
 #include "os/files/files/files.h"
@@ -47,6 +48,19 @@ void workshop::figures_register ( action_registry& registry ) {
 				character,
 				{ .name = "name", .tip = "The parameter", .required = true },
 				{ .name = "value", .kind = argument_kind::NUMBER, .tip = "What it starts at here; the machine's own value when left out" }
+			}
+		},
+		{
+			.name = "morph_set",
+			.title = "Set morph target",
+			.description = "Sets the weight of one of a model's morph targets over whatever its clips do, adding a morph_3d when the entity has none, or without a value leaves the target to the clips again. It is one step.",
+			.keywords = "morph target shape weight face smile blink model",
+			.needs = editing,
+			.run = figures_morph_set,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the model_3d, as @id", .required = true },
+				{ .name = "name", .tip = "The morph target", .required = true },
+				{ .name = "value", .kind = argument_kind::NUMBER, .tip = "Its weight, 1 for the whole shape; the clips' own when left out" }
 			}
 		},
 		{
@@ -330,17 +344,7 @@ bool workshop::figures_value_set ( action_context& at, const action_values& give
 
 	}
 
-	stock::writer keys;
-	stock::writer values;
-
-	for ( int32_t i = 0; i < ANIMATORS_KEYS; i++ ) {
-
-		keys.add ( i > 0 ? " " : "" ).natural ( read.input.keys [ i ] );
-		values.add ( i > 0 ? " " : "" ).real ( read.input.values [ i ] );
-
-	}
-
-	if ( !journal_set ( *at.doc, id, "animator_3d.keys", keys.get ( ) ) || !journal_set ( *at.doc, id, "animator_3d.values", values.get ( ) ) ) {
+	if ( !figures_keys_set ( *at.doc, id, "animator_3d", read.input.keys, read.input.values, ANIMATORS_KEYS ) ) {
 
 		out.message = at.doc->problem;
 
@@ -349,6 +353,83 @@ bool workshop::figures_value_set ( action_context& at, const action_values& give
 	}
 
 	out.message = stock::writer ( ).add ( name ).add ( own ? " starts at " : " starts at the machine's own " ).real ( animation::animators_value ( read.input, *read.made, found ) ).take ( );
+
+	return true;
+
+}
+
+bool workshop::figures_keys_set ( document& doc, uint64_t id, const char* type, const uint32_t* keys, const float* values, int32_t count ) {
+
+	stock::writer names;
+	stock::writer amounts;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		names.add ( i > 0 ? " " : "" ).natural ( keys [ i ] );
+		amounts.add ( i > 0 ? " " : "" ).real ( values [ i ] );
+
+	}
+
+	return journal_set ( doc, id, stock::writer ( ).add ( type ).add ( ".keys" ).get ( ), names.get ( ) ) && journal_set ( doc, id, stock::writer ( ).add ( type ).add ( ".values" ).get ( ), amounts.get ( ) );
+
+}
+
+bool workshop::figures_morph_set ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const char* name = given.get ( "name" );
+	const char* typed = given.get ( "value" );
+	bool own = typed && typed [ 0 ];
+	const animation::shelf_model* model = one.valid ( ) ? play::characters_model ( *at.doc->in, one ) : nullptr;
+	lathe::morph_3d kept;
+
+	if ( !model || model->failed ) {
+
+		out.message = model ? model->problem : stock::text ( "no entity with a 3D model has that id" );
+
+		return false;
+
+	}
+
+	if ( animation::skeletons_morph_find ( model->bones, animation::machines_key ( name ) ) < 0 ) {
+
+		out.message = stock::writer ( ).add ( "the model has no morph target named " ).add ( name ).take ( );
+
+		return false;
+
+	}
+
+	bool had = world::cells_read ( *at.doc->in, one, at.doc->in->types.morph_3d, kept );
+
+	if ( !own )
+		kept.clear ( name );
+	else if ( !kept.set ( name, static_cast < float > ( rigging_number ( given, "value", 0.0 ) ) ) ) {
+
+		out.message = stock::text ( "the entity already sets 64 morph targets, the most it can" );
+
+		return false;
+
+	}
+
+	if ( ( !had && !journal_add ( *at.doc, id, "morph_3d" ) ) || !figures_keys_set ( *at.doc, id, "morph_3d", kept.keys, kept.values, 64 ) ) {
+
+		out.message = at.doc->problem;
+
+		return false;
+
+	}
+
+	stock::writer said;
+
+	said.add ( name );
+
+	if ( own )
+		said.add ( " is at " ).real ( kept.get ( name ) );
+	else
+		said.add ( " is left to the clips" );
+
+	out.message = said.take ( );
 
 	return true;
 

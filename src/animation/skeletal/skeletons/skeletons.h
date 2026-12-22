@@ -25,9 +25,18 @@ namespace animation {
 
 	};
 
+	struct skeleton_morph {
+
+		stock::text name;
+		uint32_t key = 0;
+		float rest = 0.0f;
+
+	};
+
 	struct skeleton {
 
 		stock::list < skeleton_joint > joints;
+		stock::list < skeleton_morph > morphs;
 		stock::list < int32_t > order;
 		stock::list < int32_t > skinned;
 		int32_t weight_count = 0;
@@ -45,6 +54,10 @@ namespace animation {
 	bool skeletons_make ( const models::model& from, skeleton& out, stock::text& why );
 
 	bool skeletons_order ( skeleton& of, stock::text& why );
+
+	void skeletons_morphs ( const models::model_node& node, stock::list < skeleton_morph >& out );
+
+	int32_t skeletons_morph_find ( const skeleton& of, uint32_t key );
 
 	int32_t skeletons_find ( const skeleton& of, const char* name );
 
