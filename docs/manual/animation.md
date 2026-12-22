@@ -539,6 +539,10 @@ if ( lathe::arrive_3d* to = world.get < lathe::arrive_3d > ( hero ) ) {
 
 Each tick takes its share of what the rest of the clip's travel will not cover, so the clip's own rhythm stays and nothing jumps. Height is reached too, for climbs. Without `root_motion` the character slides there. The view draws the stretch as a line along the section's foot, with `Steer at` and `Arrive at` in the side.
 
+![The gestures of a machine fifty ticks into play: Lunge in two sections, the marker a third of the way through Reach, and the line along its foot where the character is steered to its target](../media/gestures.png)
+
+The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine gesture=Lunge section=Reach" --view machine --play-ticks 50 --shot gestures.png --size 1920x1080`.
+
 ## Spreads
 
 A spread lays a state's clips out over one or two parameters.
