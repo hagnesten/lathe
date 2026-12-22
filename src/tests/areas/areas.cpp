@@ -89,6 +89,7 @@
 #include "tests/finding_tests/finding_tests.h"
 #include "tests/finishes_tests/finishes_tests.h"
 #include "tests/fits_tests/fits_tests.h"
+#include "tests/fitting_tests/fitting_tests.h"
 #include "tests/flats_tests/flats_tests.h"
 #include "tests/flatten_tests/flatten_tests.h"
 #include "tests/flesh_tests/flesh_tests.h"
@@ -319,6 +320,7 @@
 #include "tests/stock_tests/stock_tests.h"
 #include "tests/stopping_tests/stopping_tests.h"
 #include "tests/store_tests/store_tests.h"
+#include "tests/stored_tests/stored_tests.h"
 #include "tests/stream_tests/stream_tests.h"
 #include "tests/streams_tests/streams_tests.h"
 #include "tests/strides_tests/strides_tests.h"
@@ -476,6 +478,7 @@ void tests::areas_add ( suite& into ) {
 	finding_tests ( into );
 	finishes_tests ( into );
 	fits_tests ( into );
+	fitting_tests ( into );
 	flats_tests ( into );
 	flatten_tests ( into );
 	flesh_tests ( into );
@@ -706,6 +709,7 @@ void tests::areas_add ( suite& into ) {
 	stock_tests ( into );
 	stopping_tests ( into );
 	store_tests ( into );
+	stored_tests ( into );
 	stream_tests ( into );
 	streams_tests ( into );
 	strides_tests ( into );

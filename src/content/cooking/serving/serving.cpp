@@ -96,34 +96,49 @@ bool content::serving_words ( const stock::text& root, const stock::text& whole,
 
 }
 
-bool content::serving_changes ( const stock::text& path ) {
+bool content::serving_cooks ( asset_kind kind ) {
+
+	return kind == asset_kind::PICTURE || kind == asset_kind::SOUND;
+
+}
+
+bool content::serving_settled ( const stock::text& path, stock::list < settled_setting >& out ) {
 
 	stock::text whole = stock::path_normalize ( path );
 	asset_kind kind = kinds_of ( path );
-	stock::list < settled_setting > settled;
 	sound_cut cut;
 	stock::text root;
 	stock::text words;
 
-	return known_has ( kind ) && serving_root ( whole, root ) && serving_words ( root, whole, kind, settled, cut, words );
+	out.clear ( );
+
+	return known_has ( kind ) && serving_root ( whole, root ) && serving_words ( root, whole, kind, out, cut, words );
+
+}
+
+bool content::serving_changes ( const stock::text& path ) {
+
+	stock::list < settled_setting > settled;
+
+	return serving_cooks ( kinds_of ( path ) ) && serving_settled ( path, settled );
 
 }
 
 os::file_error content::serving_load ( const stock::text& path, stock::list < uint8_t >& out ) {
 
 	os::file_error loaded = os::file_load ( path, out );
-	stock::text whole = stock::path_normalize ( path );
 	asset_kind kind = kinds_of ( path );
+	stock::list < settled_setting > settled;
 	stock::text root;
 
-	if ( loaded != os::file_error::NONE || !known_has ( kind ) || !serving_root ( whole, root ) || ( kind == asset_kind::PICTURE && !pictures_fit ( out.data ( ), out.count ( ) ) ) )
+	if ( loaded != os::file_error::NONE || !serving_cooks ( kind ) || ( kind == asset_kind::PICTURE && !pictures_fit ( out.data ( ), out.count ( ) ) ) )
 		return loaded;
 
-	stock::list < settled_setting > settled;
+	stock::text whole = stock::path_normalize ( path );
 	stock::text words;
 	sound_cut cut;
 
-	if ( !serving_words ( root, whole, kind, settled, cut, words ) )
+	if ( !serving_root ( whole, root ) || !serving_words ( root, whole, kind, settled, cut, words ) )
 		return loaded;
 
 	stock::text folder = stock::path_join ( root, CACHE_FOLDER );

@@ -10,7 +10,7 @@ The picture above is a new project with four files made for this page in its `ar
 
 ![The heart picture picked in the Content view, and its import settings in the inspector: its own largest side of 64, a fill for clear pixels from its folder, and a preset to apply](../media/import-settings.png)
 
-A picture or sound picked in the Content view shows its import settings in the inspector. They change what the game loads. The file itself is never written to.
+A picture, sound or model picked in the Content view shows its import settings in the inspector. They change what the game loads. The file itself is never written to.
 
 | Kind | Setting | Values | Does |
 | --- | --- | --- | --- |
@@ -23,10 +23,18 @@ A picture or sound picked in the Content view shows its import settings in the i
 | Sound | `loop` | `file`, `none`, `whole` | Keeps the loop the file has, leaves it out, or loops all of it |
 | Sound | `keep` | `exact`, `packed`, `vorbis` | How the sound is kept: every 16-bit sample, ADPCM at 4 bits a sample, or Vorbis |
 | Sound | `quality` | `middle`, `low`, `high`, `highest` | How close to the original Vorbis stays. In stereo, about 160, 100, 200 and 240 kbit a second |
+| Model | `scale` | `1`, `0.001` to `1000` | Times the size in the file, for files made in millimeters, inches or feet |
+| Model | `up` | `file`, `x`, `z` | The axis that points up in the file. It is turned to Y |
+| Model | `origin` | `file`, `center`, `base` | Puts the model's zero where the file has it, in its middle, or in the middle of its base |
+| Model | `normals` | `file`, `flat`, `30` to `180` | Makes new normals: flat faces, or smooth across edges bent by at most this many degrees |
+| Model | `over` | `no`, `yes` | Turns the faces over, for a model that shows its inside |
+| Model | `clips` | `yes`, `no` | Keeps the animations in the file or leaves them out |
 
 `exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, MP3 or FLAC file needs none of this; packing an Ogg Vorbis or MP3 file again loses a little more.
 
 Aseprite, GIF, Photoshop and moving WebP files are used as they are.
+
+A model's settings reach everything in it: its skeleton, skins, animations and morph targets move with its points, and its joints keep a scale of 1. A body file or ragdoll file made before a change to the scale, the up axis or the origin has to be made again.
 
 A setting comes from the file, else from the nearest folder above it that sets it, else it is the first value in the table. The second page in the inspector sets the folder's defaults, which reach files added later too. Bright names are set right here; the arrow beside one goes back to what the folder says. A folder's defaults are in a file named `import.defaults`:
 
@@ -44,7 +52,7 @@ A change shows at once in the scene, the Content view and a running game. A soun
 
 | Action | Does |
 | --- | --- |
-| `import_settings files=paths [kind=picture\|sound]` | Lists the settings, one per line as name, value and the file or folder that gives it |
+| `import_settings files=paths [kind=picture\|sound\|model]` | Lists the settings, one per line as name, value and the file or folder that gives it |
 | `import_set files=paths name=... [value=...] [kind=...]` | Sets one. Without a value the folder's counts again. For a folder it sets the default, and `kind` says for what |
 | `import_preset_save files=path name=... [kind=...]` | Keeps the settings of one file or folder as a preset |
 | `import_preset_apply files=paths name=... [kind=...]` | Gives files, or folders as their defaults, a preset's settings |
@@ -54,7 +62,7 @@ Files are named from the game's folder and split by `|`.
 
 ### The cache
 
-A picture or sound with settings is made once and kept in `.lathe/cache` in the game's folder, under a name taken from the hash of what the file holds and its settings. Moving or copying a file, or going back to earlier settings, makes nothing again. A damaged file in the cache is made again. The folder has its own `.gitignore`, can be deleted at any time, and is cut back to 4 GB when a project opens, oldest files first.
+A picture or sound with settings is made once and kept in `.lathe/cache` in the game's folder, under a name taken from the hash of what the file holds and its settings. Moving or copying a file, or going back to earlier settings, makes nothing again. A damaged file in the cache is made again. The folder has its own `.gitignore`, can be deleted at any time, and is cut back to 4 GB when a project opens, oldest files first. Models are not kept there: their settings are applied each time one loads.
 
 The picture above is `lathe --editor --project Meadow.project --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 

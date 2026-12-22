@@ -9,6 +9,8 @@ namespace models {
 
 	bool loading_known ( const stock::text& path );
 
+	bool loading_parse ( const stock::text& path, model& out, stock::text& why );
+
 	bool model_load ( const stock::text& path, model& out, stock::text& why );
 
 	void loading_side_files ( const stock::text& path, stock::list < stock::text >& out );

@@ -491,12 +491,14 @@ SOURCES = \
 	src/models/fbx/reading/reading.cpp \
 	src/models/fbx/skins/skins.cpp \
 	src/models/finishing/finishing.cpp \
+	src/models/fitting/fitting.cpp \
 	src/models/flesh/flesh.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
 	src/models/obj/obj.cpp \
+	src/models/stored/stored.cpp \
 	src/models/wires/files/files.cpp \
 	src/models/wires/kinds/kinds.cpp \
 	src/models/wires/weaving/weaving.cpp \
@@ -1116,6 +1118,7 @@ SOURCES = \
 	src/tests/finding_tests/finding_tests.cpp \
 	src/tests/finishes_tests/finishes_tests.cpp \
 	src/tests/fits_tests/fits_tests.cpp \
+	src/tests/fitting_tests/fitting_tests.cpp \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
@@ -1358,6 +1361,7 @@ SOURCES = \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/stopping_tests/stopping_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
+	src/tests/stored_tests/stored_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/streams_tests/streams_tests.cpp \
 	src/tests/strides_tests/strides_tests.cpp \
@@ -2125,12 +2129,14 @@ HEADERS = \
 	src/models/fbx/reading/reading.h \
 	src/models/fbx/skins/skins.h \
 	src/models/finishing/finishing.h \
+	src/models/fitting/fitting.h \
 	src/models/flesh/flesh.h \
 	src/models/gltf/gltf.h \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
 	src/models/model/model.h \
 	src/models/obj/obj.h \
+	src/models/stored/stored.h \
 	src/models/wires/files/files.h \
 	src/models/wires/kinds/kinds.h \
 	src/models/wires/weaving/weaving.h \
@@ -2771,6 +2777,7 @@ HEADERS = \
 	src/tests/finding_tests/finding_tests.h \
 	src/tests/finishes_tests/finishes_tests.h \
 	src/tests/fits_tests/fits_tests.h \
+	src/tests/fitting_tests/fitting_tests.h \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
@@ -3014,6 +3021,7 @@ HEADERS = \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/stopping_tests/stopping_tests.h \
 	src/tests/store_tests/store_tests.h \
+	src/tests/stored_tests/stored_tests.h \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/streams_tests/streams_tests.h \
 	src/tests/strides_tests/strides_tests.h \

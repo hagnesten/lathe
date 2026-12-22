@@ -1,7 +1,11 @@
 #include "models/loading/loading.h"
 #include "models/fbx/reading/reading.h"
+#include "models/fitting/fitting.h"
 #include "models/gltf/gltf.h"
 #include "models/obj/obj.h"
+#include "models/stored/stored.h"
+#include "content/cooking/serving/serving.h"
+#include "content/packs/mounting/mounting.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -17,6 +21,29 @@ bool models::loading_known ( const stock::text& path ) {
 bool models::model_load ( const stock::text& path, model& out, stock::text& why ) {
 
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
+	stock::list < content::settled_setting > settled;
+
+	if ( content::mounting_holds ( path ) ) {
+
+		stock::list < uint8_t > bytes;
+
+		if ( content::mounting_load ( path, bytes ) == os::file_error::NONE && stored_is ( bytes.data ( ), bytes.count ( ) ) )
+			return stored_read ( bytes.data ( ), bytes.count ( ), out, why );
+
+	}
+
+	if ( !loading_parse ( path, out, why ) )
+		return false;
+
+	if ( content::serving_settled ( path, settled ) )
+		fitting_apply ( out, fitting_of ( settled ) );
+
+	return true;
+
+}
+
+bool models::loading_parse ( const stock::text& path, model& out, stock::text& why ) {
+
 	stock::text ending = stock::path_extension ( path );
 
 	if ( stock::equal_folded ( ending.get ( ), "obj" ) )

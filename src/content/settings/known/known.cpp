@@ -11,7 +11,13 @@ const content::known_setting content::known_settings [ KNOWN_SETTINGS ] = {
 	{ asset_kind::SOUND, "level", "Raise to full level", "Makes the loudest sample 1 dB below the top", { "no", "yes" } },
 	{ asset_kind::SOUND, "loop", "Loop", "The file's own loop, none, or the whole sound", { "file", "none", "whole" } },
 	{ asset_kind::SOUND, "keep", "Keep as", "Exact is 16-bit samples; packed is ADPCM, a quarter of them and next to no work to play; Vorbis takes about a tenth", { "exact", "packed", "vorbis" } },
-	{ asset_kind::SOUND, "quality", "Quality", "How close to the original Vorbis stays, and so how much it takes", { "middle", "low", "high", "highest" } }
+	{ asset_kind::SOUND, "quality", "Quality", "How close to the original Vorbis stays, and so how much it takes", { "middle", "low", "high", "highest" } },
+	{ asset_kind::MODEL, "scale", "Scale", "Times the size in the file, for files made in millimeters, inches or feet", { "1", "0.001", "0.01", "0.0254", "0.1", "0.3048", "2", "10", "100", "1000" } },
+	{ asset_kind::MODEL, "up", "Up in the file", "The axis that points up in the file; Lathe turns it to Y", { "file", "x", "z" } },
+	{ asset_kind::MODEL, "origin", "Origin", "Where the model's own zero is: as in the file, in its middle, or in the middle of its base", { "file", "center", "base" } },
+	{ asset_kind::MODEL, "normals", "Smooth edges", "Makes new normals: flat faces, or smooth across edges bent by at most this many degrees", { "file", "flat", "30", "45", "60", "80", "180" } },
+	{ asset_kind::MODEL, "over", "Turn faces over", "For a model that shows its inside", { "no", "yes" } },
+	{ asset_kind::MODEL, "clips", "Animations", "Keep the animations in the file", { "yes", "no" } }
 
 };
 

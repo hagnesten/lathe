@@ -5,6 +5,7 @@
 #include "models/loading/loading.h"
 #include "animation/skeletal/carrying/carrying.h"
 #include "graphics/packing/packing.h"
+#include "models/stored/stored.h"
 #include "maps/loading/loading.h"
 #include "content/cooking/serving/serving.h"
 #include "content/kinds/kinds.h"
@@ -284,7 +285,30 @@ bool ship::ship_style ( const ship_request& asked, game_manifest& game, ship_res
 
 }
 
-void ship::ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result ) {
+bool ship::ship_model ( const ship_request& asked, const stock::text& relative, ship_result& result ) {
+
+	models::model shape;
+	stock::list < uint8_t > bytes;
+	stock::text why;
+	stock::text key = content::billet_key ( stock::path_normalize ( relative ) );
+	stock::text folder = stock::path_join ( asked.build, BUNDLE_MODELS );
+
+	if ( asked.build.empty ( ) || !models::model_load ( stock::path_join ( asked.content, relative ), shape, why ) || !models::stored_write ( shape, bytes ) )
+		return false;
+
+	stock::text made = stock::path_join ( folder, stock::writer ( ).hex ( stock::hash_bytes ( key.get ( ), key.size ( ) ), 16 ).add ( ".stored" ).take ( ) );
+
+	if ( !os::folder_ready ( folder ) || os::file_replace ( made, bytes ) != os::file_error::NONE )
+		return false;
+
+	result.stored_keys.add ( key );
+	ship_pack_file ( asked, relative, result, made );
+
+	return true;
+
+}
+
+void ship::ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result, const stock::text& made ) {
 
 	content::billet_source source;
 	content::sidecar side;
@@ -298,6 +322,9 @@ void ship::ship_pack_file ( const ship_request& asked, const stock::text& relati
 
 	if ( content::sidecars_load ( source.file, side, why ) )
 		source.id = side.id;
+
+	if ( !made.empty ( ) )
+		source.file = made;
 
 	result.packed.push ( stock::move ( source ) );
 
@@ -424,6 +451,14 @@ bool ship::ship_used ( const content::link_file& one ) {
 
 }
 
+bool ship::ship_posed ( const content::link_file& one ) {
+
+	stock::text ending = stock::path_extension ( one.path );
+
+	return stock::equal_folded ( ending.get ( ), "body" ) || stock::equal_folded ( ending.get ( ), "motions" ) || stock::equal_folded ( ending.get ( ), "flesh" );
+
+}
+
 bool ship::ship_code_files ( const ship_request& asked, ship_result& result ) {
 
 	content::asset_links links;
@@ -454,12 +489,17 @@ bool ship::ship_code_files ( const ship_request& asked, ship_result& result ) {
 	for ( int32_t next = 0; next < waiting.count ( ); next++ ) {
 
 		const content::link_file& one = links.files [ waiting [ next ] ];
+		stock::text own;
+		bool stored = stock::path_relative_to ( one.path, links.root, own ) && result.stored_keys.has ( content::billet_key ( own ) );
 
 		for ( int32_t at : one.uses ) {
 
 			stock::text relative;
 
 			if ( at < 0 || seen [ at ] || !ship_used ( links.files [ at ] ) || !stock::path_relative_to ( links.files [ at ].path, links.root, relative ) )
+				continue;
+
+			if ( stored && !ship_posed ( links.files [ at ] ) )
 				continue;
 
 			seen [ at ] = 1;
@@ -488,6 +528,9 @@ bool ship::ship_named_file ( const ship_request& asked, const stock::text& relat
 
 	if ( !os::file_exists ( from ) )
 		return !required || ship_fail ( result, "the scene needs a model that is not there: ", from );
+
+	if ( content::kinds_of ( relative ) == content::asset_kind::MODEL && ship_model ( asked, relative, result ) )
+		return true;
 
 	ship_pack_file ( asked, relative, result );
 

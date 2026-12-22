@@ -1579,6 +1579,9 @@
     <Filter Include="src\models\finishing">
       <UniqueIdentifier>{FC2D4E50-7C4F-96ED-4A56-DC67B5FF1657}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fitting">
+      <UniqueIdentifier>{313C3123-38E6-7012-5954-B022D6EAE78B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\flesh">
       <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
     </Filter>
@@ -1596,6 +1599,9 @@
     </Filter>
     <Filter Include="src\models\obj">
       <UniqueIdentifier>{E751D699-BE05-3942-1A18-8678C7A80A12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\stored">
+      <UniqueIdentifier>{22E2631D-1DD2-6676-32DE-BB54E2545C01}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\wires">
       <UniqueIdentifier>{4C02ADF4-E91F-D99A-8D1A-C37529933466}</UniqueIdentifier>
@@ -3709,6 +3715,9 @@
     <Filter Include="src\tests\fits_tests">
       <UniqueIdentifier>{DBA9ECDC-E60F-259B-AAAC-D5689D1606A6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\fitting_tests">
+      <UniqueIdentifier>{8526481F-8FD8-24F9-3DA8-894F7ED5F485}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\flac_tools">
       <UniqueIdentifier>{FC3C6C4E-01C6-5D63-68BA-2DD6548B3E58}</UniqueIdentifier>
     </Filter>
@@ -4440,6 +4449,9 @@
     </Filter>
     <Filter Include="src\tests\store_tests">
       <UniqueIdentifier>{875231F3-2BBD-9857-5271-11AA14F27AAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\stored_tests">
+      <UniqueIdentifier>{3B8F6A30-E032-4F89-B666-8D747A2B38A5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\stream_tests">
       <UniqueIdentifier>{CB4850D1-A929-0910-DA4C-436ADD982E47}</UniqueIdentifier>
@@ -6786,6 +6798,9 @@
     <ClCompile Include="src\models\finishing\finishing.cpp">
       <Filter>src\models\finishing</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fitting\fitting.cpp">
+      <Filter>src\models\fitting</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <Filter>src\models\flesh</Filter>
     </ClCompile>
@@ -6803,6 +6818,9 @@
     </ClCompile>
     <ClCompile Include="src\models\obj\obj.cpp">
       <Filter>src\models\obj</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\stored\stored.cpp">
+      <Filter>src\models\stored</Filter>
     </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
       <Filter>src\models\wires\files</Filter>
@@ -8583,6 +8601,9 @@
     <ClCompile Include="src\tests\fits_tests\fits_tests.cpp">
       <Filter>src\tests\fits_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\fitting_tests\fitting_tests.cpp">
+      <Filter>src\tests\fitting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp">
       <Filter>src\tests\flac_tools</Filter>
     </ClCompile>
@@ -9308,6 +9329,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\store_tests\store_tests.cpp">
       <Filter>src\tests\store_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\stored_tests\stored_tests.cpp">
+      <Filter>src\tests\stored_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp">
       <Filter>src\tests\stream_tests</Filter>
@@ -11606,6 +11630,9 @@
     <ClInclude Include="src\models\finishing\finishing.h">
       <Filter>src\models\finishing</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fitting\fitting.h">
+      <Filter>src\models\fitting</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\flesh\flesh.h">
       <Filter>src\models\flesh</Filter>
     </ClInclude>
@@ -11623,6 +11650,9 @@
     </ClInclude>
     <ClInclude Include="src\models\obj\obj.h">
       <Filter>src\models\obj</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\stored\stored.h">
+      <Filter>src\models\stored</Filter>
     </ClInclude>
     <ClInclude Include="src\models\wires\files\files.h">
       <Filter>src\models\wires\files</Filter>
@@ -13505,6 +13535,9 @@
     <ClInclude Include="src\tests\fits_tests\fits_tests.h">
       <Filter>src\tests\fits_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\fitting_tests\fitting_tests.h">
+      <Filter>src\tests\fitting_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\flac_tools\flac_tools.h">
       <Filter>src\tests\flac_tools</Filter>
     </ClInclude>
@@ -14233,6 +14266,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\store_tests\store_tests.h">
       <Filter>src\tests\store_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stored_tests\stored_tests.h">
+      <Filter>src\tests\stored_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stream_tests\stream_tests.h">
       <Filter>src\tests\stream_tests</Filter>

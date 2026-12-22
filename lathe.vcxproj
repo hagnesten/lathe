@@ -485,12 +485,14 @@
     <ClCompile Include="src\models\fbx\reading\reading.cpp" />
     <ClCompile Include="src\models\fbx\skins\skins.cpp" />
     <ClCompile Include="src\models\finishing\finishing.cpp" />
+    <ClCompile Include="src\models\fitting\fitting.cpp" />
     <ClCompile Include="src\models\flesh\flesh.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
     <ClCompile Include="src\models\loading\loading.cpp" />
     <ClCompile Include="src\models\materials\materials.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
     <ClCompile Include="src\models\obj\obj.cpp" />
+    <ClCompile Include="src\models\stored\stored.cpp" />
     <ClCompile Include="src\models\wires\files\files.cpp" />
     <ClCompile Include="src\models\wires\kinds\kinds.cpp" />
     <ClCompile Include="src\models\wires\weaving\weaving.cpp" />
@@ -1084,6 +1086,7 @@
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
     <ClCompile Include="src\tests\finishes_tests\finishes_tests.cpp" />
     <ClCompile Include="src\tests\fits_tests\fits_tests.cpp" />
+    <ClCompile Include="src\tests\fitting_tests\fitting_tests.cpp" />
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp" />
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp" />
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
@@ -1326,6 +1329,7 @@
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\stopping_tests\stopping_tests.cpp" />
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
+    <ClCompile Include="src\tests\stored_tests\stored_tests.cpp" />
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp" />
     <ClCompile Include="src\tests\streams_tests\streams_tests.cpp" />
     <ClCompile Include="src\tests\strides_tests\strides_tests.cpp" />
@@ -2093,12 +2097,14 @@
     <ClInclude Include="src\models\fbx\reading\reading.h" />
     <ClInclude Include="src\models\fbx\skins\skins.h" />
     <ClInclude Include="src\models\finishing\finishing.h" />
+    <ClInclude Include="src\models\fitting\fitting.h" />
     <ClInclude Include="src\models\flesh\flesh.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
     <ClInclude Include="src\models\loading\loading.h" />
     <ClInclude Include="src\models\materials\materials.h" />
     <ClInclude Include="src\models\model\model.h" />
     <ClInclude Include="src\models\obj\obj.h" />
+    <ClInclude Include="src\models\stored\stored.h" />
     <ClInclude Include="src\models\wires\files\files.h" />
     <ClInclude Include="src\models\wires\kinds\kinds.h" />
     <ClInclude Include="src\models\wires\weaving\weaving.h" />
@@ -2726,6 +2732,7 @@
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
     <ClInclude Include="src\tests\finishes_tests\finishes_tests.h" />
     <ClInclude Include="src\tests\fits_tests\fits_tests.h" />
+    <ClInclude Include="src\tests\fitting_tests\fitting_tests.h" />
     <ClInclude Include="src\tests\flac_tools\flac_tools.h" />
     <ClInclude Include="src\tests\flats_tests\flats_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
@@ -2969,6 +2976,7 @@
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\stopping_tests\stopping_tests.h" />
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
+    <ClInclude Include="src\tests\stored_tests\stored_tests.h" />
     <ClInclude Include="src\tests\stream_tests\stream_tests.h" />
     <ClInclude Include="src\tests\streams_tests\streams_tests.h" />
     <ClInclude Include="src\tests\strides_tests\strides_tests.h" />

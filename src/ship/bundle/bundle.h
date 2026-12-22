@@ -13,6 +13,7 @@
 #define BUNDLE_MODULE "game"
 #define BUNDLE_CHECK_TICKS 60
 #define BUNDLE_MODEL_FIELD "model_3d.path"
+#define BUNDLE_MODELS "models"
 #define BUNDLE_STRINGS "strings"
 #define BUNDLE_SERVER "-server"
 #define BUNDLE_LEVELS "levels"
@@ -55,6 +56,7 @@ namespace ship {
 		stock::list < stock::text > files;
 		stock::list < content::billet_source > packed;
 		stock::group < stock::text > packed_keys;
+		stock::group < stock::text > stored_keys;
 		content::billet_report pack;
 		stock::text game;
 		uint64_t hash = 0;
@@ -81,11 +83,15 @@ namespace ship {
 
 	bool ship_used ( const content::link_file& one );
 
+	bool ship_posed ( const content::link_file& one );
+
 	bool ship_code_files ( const ship_request& asked, ship_result& result );
 
 	bool ship_named_file ( const ship_request& asked, const stock::text& relative, bool required, ship_result& result );
 
-	void ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result );
+	bool ship_model ( const ship_request& asked, const stock::text& relative, ship_result& result );
+
+	void ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result, const stock::text& made = stock::text ( ) );
 
 	bool ship_pack ( const ship_request& asked, ship_result& result );
 

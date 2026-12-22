@@ -2027,7 +2027,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		if ( path.ends ( FLESH_ENDING ) && changed.add ( path ) )
 			reload.push ( path );
 
-		if ( animation::shelf_refresh ( path.get ( ) ) )
+		if ( animation::shelf_refresh ( source.get ( ) ) )
 			shell_say ( made, stock::text ( stock::writer ( ).add ( "reloaded " ).add ( stock::path_name ( path ) ).get ( ) ).get ( ) );
 
 	}
@@ -2067,8 +2067,12 @@ void workshop::shell_defaults_changed ( shell& made, stock::list < stock::text >
 			shell_say ( made, why.get ( ) );
 
 		for ( const content::asset_record& record : made.intake.base.records )
-			if ( content::known_has ( record.kind ) && stock::path_holds ( folder, record.path ) && listed.add ( record.path ) )
+			if ( content::known_has ( record.kind ) && stock::path_holds ( folder, record.path ) && listed.add ( record.path ) ) {
+
 				reload.push ( record.path );
+				animation::shelf_refresh ( record.path.get ( ) );
+
+			}
 
 	}
 

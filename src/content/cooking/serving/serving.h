@@ -48,6 +48,10 @@ namespace content {
 
 	bool serving_words ( const stock::text& root, const stock::text& whole, asset_kind kind, stock::list < settled_setting >& settled, sound_cut& cut, stock::text& words );
 
+	bool serving_cooks ( asset_kind kind );
+
+	bool serving_settled ( const stock::text& path, stock::list < settled_setting >& out );
+
 	bool serving_changes ( const stock::text& path );
 
 	os::file_error serving_load ( const stock::text& path, stock::list < uint8_t >& out );
