@@ -787,6 +787,8 @@ Each foot casts a ray straight down in the character's space through the 3D phys
 
 A `tie_3d` on an entity under a character ties one of its joints to another joint or to an entity, on each tick, after the goals and the feet and before anything sways. A character can have any number, and a later tie sees what the earlier ones did.
 
+![A figure whose hips follow a tilted board while its head stays upright, between two figures whose arms point at a red ball](../media/ties.png)
+
 | Kind | What the joint does |
 | --- | --- |
 | `follow` | goes along with its source: a holster with the hips, a second hand with a rifle, a rider's hips with a saddle |
