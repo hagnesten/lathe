@@ -46,6 +46,12 @@ namespace tests {
 
 	void assignments_evaluate_their_right_side_first ( check& report );
 
+	void braces_keep_every_value ( check& report );
+
+	void braces_refuse_lost_values ( check& report );
+
+	void linkage_blocks_and_attributes_reach_only_their_names ( check& report );
+
 	void spellings_of_other_compilers_mean_the_same ( check& report );
 
 	void language_tests ( suite& into );

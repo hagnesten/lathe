@@ -37,6 +37,7 @@ uint32_t code::types_hash_arguments ( const type_table& table, const template_ar
 		hash = ( hash ^ static_cast < uint32_t > ( one.type ) ) * 16777619u;
 		hash = ( hash ^ static_cast < uint32_t > ( one.value ) ) * 16777619u;
 		hash = ( hash ^ static_cast < uint32_t > ( one.value >> 32 ) ) * 16777619u;
+		hash = ( hash ^ ( ( one.pack ? 1u : 0u ) | ( one.expands ? 2u : 0u ) ) ) * 16777619u;
 
 		if ( one.kind == argument_kind::PACK )
 			hash = ( hash ^ types_hash_arguments ( table, table.arguments.data ( ) + one.first, one.count ) ) * 16777619u;
@@ -54,7 +55,7 @@ bool code::types_same_arguments ( const type_table& table, const template_argume
 
 	for ( int32_t i = 0; i < a_count; i++ ) {
 
-		if ( a [ i ].kind != b [ i ].kind || a [ i ].type != b [ i ].type || a [ i ].value != b [ i ].value )
+		if ( a [ i ].kind != b [ i ].kind || a [ i ].type != b [ i ].type || a [ i ].value != b [ i ].value || a [ i ].pack != b [ i ].pack || a [ i ].expands != b [ i ].expands )
 			return false;
 
 		if ( a [ i ].kind == argument_kind::PACK && !types_same_arguments ( table, table.arguments.data ( ) + a [ i ].first, a [ i ].count, table.arguments.data ( ) + b [ i ].first, b [ i ].count ) )

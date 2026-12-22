@@ -69,6 +69,7 @@ namespace code {
 		int32_t at = 0;
 		int32_t current = 0;
 		int32_t split_at = -1;
+		int32_t extern_c = 0;
 		bool pattern = false;
 		bool in_angle = false;
 		bool discard = false;
@@ -256,7 +257,7 @@ namespace code {
 		bool dynamic_declared = false;
 		bool soft = false;
 		int32_t user_conversions = 0;
-		int32_t placeholder_template = -1;
+		stock::list < int32_t > placeholder_templates;
 		int32_t split_at = -1;
 		int32_t bare_name_at = -1;
 		bool replaces_member = false;

@@ -19,6 +19,7 @@ void code::declarations_namespace ( translation& t ) {
 	bool is_inline = read_take ( t, KEYWORD_INLINE );
 
 	t.at++;
+	read_skip_attributes ( t );
 
 	if ( !read_mark ( t, "{" ) && read_peek ( t ).kind != token_kind::NAME ) {
 
@@ -57,6 +58,9 @@ void code::declarations_namespace ( translation& t ) {
 
 	for ( bool named = t.current == saved; named; ) {
 
+		if ( read_take ( t, KEYWORD_INLINE ) )
+			is_inline = true;
+
 		int32_t name = read_name ( t );
 
 		if ( name < 0 )
@@ -90,6 +94,8 @@ void code::declarations_namespace ( translation& t ) {
 		}
 
 		t.current = inner;
+		is_inline = false;
+		read_skip_attributes ( t );
 
 		if ( !read_take_mark ( t, "::" ) )
 			break;

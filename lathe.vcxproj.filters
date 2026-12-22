@@ -304,6 +304,9 @@
     <Filter Include="src\code\compile\front\names">
       <UniqueIdentifier>{4FB7CCD4-038A-2441-7002-D6BC429F5B9F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\narrowing">
+      <UniqueIdentifier>{FDFA7FB3-D22C-D084-F56F-B3E3609DA9EF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\ordering">
       <UniqueIdentifier>{A749948D-E924-FC1A-839F-324579012AAC}</UniqueIdentifier>
     </Filter>
@@ -3489,6 +3492,9 @@
     <ClCompile Include="src\code\compile\front\names\names.cpp">
       <Filter>src\code\compile\front\names</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\narrowing\narrowing.cpp">
+      <Filter>src\code\compile\front\narrowing</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\ordering\ordering.cpp">
       <Filter>src\code\compile\front\ordering</Filter>
     </ClCompile>
@@ -6232,6 +6238,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\names\names.h">
       <Filter>src\code\compile\front\names</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\narrowing\narrowing.h">
+      <Filter>src\code\compile\front\narrowing</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\ordering\ordering.h">
       <Filter>src\code\compile\front\ordering</Filter>

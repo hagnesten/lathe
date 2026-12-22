@@ -534,7 +534,11 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 
 			stock::writer message;
 
-			message.add ( "the lambda does not capture " ).add ( names_letters ( t.names, one.name ) ).add ( "; name it in [ ] or use [ & ]" );
+			if ( here.closure_record < 0 )
+				message.add ( names_letters ( t.names, one.name ) ).add ( " is not a constant" );
+			else
+				message.add ( "the lambda does not capture " ).add ( names_letters ( t.names, one.name ) ).add ( "; name it in [ ] or use [ & ]" );
+
 			read_problem ( t, place, message );
 
 			return expressions_bad ( );

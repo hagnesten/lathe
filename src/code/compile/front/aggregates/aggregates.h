@@ -8,6 +8,7 @@ namespace code {
 
 		stock::list < operand > values;
 		int32_t next = 0;
+		int32_t start = -1;
 
 	};
 

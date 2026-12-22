@@ -70,7 +70,8 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 		}
 
-		int32_t found = scopes_find ( t, t.current, name );
+		bool declares = read_mark ( t, ";" ) && !given.is_friend;
+		int32_t found = declares ? scopes_find_here ( t, t.current, name ) : scopes_find ( t, t.current, name );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD )
 			return t.symbols [ found ].type;

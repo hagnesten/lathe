@@ -638,6 +638,72 @@ void tests::assignments_evaluate_their_right_side_first ( check& report ) {
 
 }
 
+void tests::braces_keep_every_value ( check& report ) {
+
+	language_runs ( R"(
+		enum byte_like : unsigned char { none };
+		enum class wide : long long { };
+		constexpr int five ( ) { return 5; }
+		struct part { char a; float b; unsigned c; double d; };
+		int failed ( ) {
+			const int seven = 7;
+			int three = 3;
+			short s = 4;
+			wide a { 5 };
+			wide b = wide { seven };
+			wide c { three };
+			byte_like d { 255 };
+			char e { five ( ) };
+			part f { five ( ), 16777216, seven, 1.5f };
+			float g { 0.1 };
+			int h { s };
+			bool i { 1 };
+			if ( static_cast < int > ( a ) != 5 || static_cast < int > ( b ) != 7 || static_cast < int > ( c ) != 3 || d != 255 ) return 1;
+			if ( e != 5 || f.a != 5 || f.b != 16777216.0f || f.c != 7 || f.d != 1.5 ) return 2;
+			return g == 0.1f && h == 4 && i ? 0 : 3;
+		}
+	)", "[dcl.init.list] braces take constants that fit, and a value for an enum with a fixed type", report );
+
+}
+void tests::braces_refuse_lost_values ( check& report ) {
+
+	conform_refused ( "char a { 300 };\n", "300 does not fit char, so { } refuses it without a cast", 1, 10, report );
+	conform_refused ( "unsigned a { -1 };\n", "-1 does not fit unsigned int, so { } refuses it without a cast", 1, 14, report );
+	conform_refused ( "float a { 16777217 };\n", "16777217 does not fit float, so { } refuses it without a cast", 1, 11, report );
+	conform_refused ( "unsigned char a [ ] = { 1, 256 };\n", "256 does not fit unsigned char, so { } refuses it without a cast", 1, 28, report );
+	conform_refused ( "int a = int { 2.0 };\n", "double does not always fit int, so { } refuses it without a cast", 1, 15, report );
+	conform_refused ( "struct s { double d; };\ns f ( short x ) { return { x }; }\n", "short does not always fit double, so { } refuses it without a cast", 2, 28, report );
+	conform_refused ( "enum e : unsigned char { };\ne x { 256 };\n", "256 does not fit e, so { } refuses it without a cast", 2, 7, report );
+	conform_refused ( "enum e : unsigned char { };\ne x = { 1 };\n", "cannot convert int to e without a cast", 2, 3, report );
+
+}
+void tests::linkage_blocks_and_attributes_reach_only_their_names ( check& report ) {
+
+	language_runs ( R"(
+		template < class t > struct sized { static constexpr int value = sizeof ( t ); static int more ( ) { return value + 1; } };
+		template < class t > int next ( t given ) { return given + 1; }
+		extern "C" {
+			struct held { char a [ sized < int >::value ]; char b [ sized < double >::value ]; static int five ( ) { return 5; } };
+			int called ( ) { return next ( 3 ) + next ( short ( 4 ) ) + sized < char >::more ( ) + sized < short >::more ( ); }
+		}
+		template < class t > struct less { t value; };
+		namespace ranks { struct less; struct less { int value = 9; }; }
+		namespace [[ deprecated ( "old" ) ]] old { int f ( ) { return 1; } }
+		namespace deep::inline newest { int g ( ) { return 2; } }
+		template < class t > struct inside { using type = t; };
+		template < class t > using plain = typename inside<t>::type;
+		template < class t > using twice = typename inside<plain<t>>::type;
+		int failed ( ) {
+			struct less { int value = 4; };
+			twice < int > given = 6;
+			if ( sizeof ( held ) != 12 || called ( ) != 14 || held::five ( ) != 5 ) return 1;
+			return less ( ).value == 4 && ranks::less ( ).value == 9 && old::f ( ) == 1 && deep::g ( ) == 2 && deep::newest::g ( ) == 2 && given == 6 ? 0 : 2;
+		}
+	)", "[dcl.link] templates and members keep C++ linkage inside extern \"C\", and a class may reuse an outer template's name", report );
+
+	conform_refused ( "static_assert ( 1 == 2, \"one \"\n\t\"two\" );\n", "static_assert failed: one two", 1, 1, report );
+
+}
 void tests::spellings_of_other_compilers_mean_the_same ( check& report ) {
 
 	language_runs ( R"(
@@ -672,6 +738,9 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "local_declarations_reach_their_namespace", local_declarations_reach_their_namespace );
 	into.add ( "switches_take_ranges_and_initializers", switches_take_ranges_and_initializers );
 	into.add ( "assignments_evaluate_their_right_side_first", assignments_evaluate_their_right_side_first );
+	into.add ( "braces_keep_every_value", braces_keep_every_value );
+	into.add ( "braces_refuse_lost_values", braces_refuse_lost_values );
+	into.add ( "linkage_blocks_and_attributes_reach_only_their_names", linkage_blocks_and_attributes_reach_only_their_names );
 	into.add ( "spellings_of_other_compilers_mean_the_same", spellings_of_other_compilers_mean_the_same );
 
 }

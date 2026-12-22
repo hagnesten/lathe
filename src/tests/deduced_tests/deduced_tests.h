@@ -12,6 +12,10 @@ namespace tests {
 
 	void deduction_converts_pointers_and_bases ( check& report );
 
+	void packs_deduce_inside_patterns ( check& report );
+
+	void template_parameters_that_are_templates_deduce ( check& report );
+
 	void bindings_name_tuple_elements ( check& report );
 
 	void bindings_copy_or_refer_to_the_whole ( check& report );

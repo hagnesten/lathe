@@ -9,6 +9,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
+#include "code/compile/front/narrowing/narrowing.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
@@ -216,12 +217,13 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 			if ( read_take_mark ( t, "}" ) )
 				return convert_zero ( t, type );
 
-			operand value = expressions_assignment ( t );
+			int32_t start = t.at;
+			operand value = narrowing_checked ( t, expressions_assignment ( t ), type, true, start );
 
 			read_take_mark ( t, "," );
 			read_expect ( t, "}" );
 
-			return convert_to ( t, value, type, place, false );
+			return expressions_is_bad ( value ) ? value : convert_to ( t, value, type, place, false );
 
 		}
 

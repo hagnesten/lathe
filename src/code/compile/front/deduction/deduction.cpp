@@ -98,6 +98,15 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 			for ( int32_t i = 0; i < a.count; i++ )
 				given.emplace ( ).type = t.types.lists [ a.first + i ];
 
+			if ( !wanted.empty ( ) ) {
+
+				stock::list < int32_t > packs;
+
+				deduction_packs ( t, wanted.back ( ).type, packs );
+				wanted.back ( ).expands = !packs.empty ( );
+
+			}
+
 			return deduction_arguments ( t, wanted.data ( ), p.count, given.data ( ), a.count, bound, known );
 
 		}
@@ -107,6 +116,9 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 			stock::list < template_argument > pattern_arguments;
 
 			pattern_arguments.add ( t.types.arguments.data ( ) + p.first, p.count );
+
+			if ( t.templates [ p.entity ].parameter >= 0 )
+				return a.qualifiers == p.qualifiers && deduction_template ( t, t.templates [ p.entity ].parameter, pattern_arguments, a, bound, known );
 
 			if ( a.kind == type_kind::TEMPLATE_ID ) {
 
@@ -141,6 +153,41 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 			return pattern == actual;
 
 	}
+
+}
+
+bool code::deduction_template ( translation& t, int32_t parameter, const stock::list < template_argument >& pattern, const type_entry& actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	bool of_class = actual.kind == type_kind::RECORD && t.records [ actual.entity ].template_index >= 0;
+
+	if ( ( !of_class && actual.kind != type_kind::TEMPLATE_ID ) || parameter >= bound.count ( ) )
+		return false;
+
+	int32_t chosen = of_class ? t.records [ actual.entity ].template_index : actual.entity;
+	int32_t first = of_class ? t.records [ actual.entity ].arguments_first : actual.first;
+	int32_t count = of_class ? t.records [ actual.entity ].arguments_count : actual.count;
+	stock::list < template_argument > given;
+
+	if ( known [ parameter ] && ( bound [ parameter ].kind != argument_kind::TEMPLATE || bound [ parameter ].value != chosen ) )
+		return false;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const template_argument& one = t.types.arguments [ first + i ];
+
+		if ( one.kind == argument_kind::PACK )
+			given.add ( t.types.arguments.data ( ) + one.first, one.count );
+		else
+			given.push ( one );
+
+	}
+
+	bound [ parameter ] = template_argument ( );
+	bound [ parameter ].kind = argument_kind::TEMPLATE;
+	bound [ parameter ].value = chosen;
+	known [ parameter ] = 1;
+
+	return deduction_arguments ( t, pattern.data ( ), pattern.count ( ), given.data ( ), given.count ( ), bound, known );
 
 }
 
@@ -189,29 +236,19 @@ bool code::deduction_settle ( translation& t, int32_t template_index, stock::lis
 
 bool code::deduction_arguments ( translation& t, const template_argument* pattern, int32_t pattern_count, const template_argument* actual, int32_t actual_count, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
 
-	int32_t expanded = -1;
+	bool expands = pattern_count > 0 && pattern [ pattern_count - 1 ].expands;
+	int32_t fixed = expands ? pattern_count - 1 : pattern_count;
 
-	if ( pattern_count > 0 ) {
-
-		const template_argument& last = pattern [ pattern_count - 1 ];
-
-		if ( last.kind == argument_kind::TYPE && types_kind ( t.types, last.type ) == type_kind::PARAM && types_at ( t.types, last.type ).variadic )
-			expanded = types_at ( t.types, last.type ).entity;
-
-	}
-
-	int32_t fixed = expanded >= 0 ? pattern_count - 1 : pattern_count;
-
-	if ( expanded < 0 && actual_count != pattern_count )
-		return false;
-
-	if ( expanded >= 0 && actual_count < fixed )
+	if ( expands ? actual_count < fixed : actual_count != fixed )
 		return false;
 
 	for ( int32_t i = 0; i < fixed; i++ ) {
 
 		const template_argument& p = pattern [ i ];
 		const template_argument& a = actual [ i ];
+
+		if ( a.expands )
+			return false;
 
 		if ( p.kind == argument_kind::TYPE ) {
 
@@ -227,10 +264,10 @@ bool code::deduction_arguments ( translation& t, const template_argument* patter
 
 			int32_t index = static_cast < int32_t > ( p.value );
 
-			if ( a.kind != argument_kind::VALUE || index < 0 || index >= bound.count ( ) )
+			if ( ( a.kind != argument_kind::VALUE && a.kind != argument_kind::VALUE_PARAM && a.kind != argument_kind::EXPRESSION ) || index < 0 || index >= bound.count ( ) )
 				return false;
 
-			if ( known [ index ] && bound [ index ].value != a.value )
+			if ( known [ index ] && ( bound [ index ].kind != a.kind || bound [ index ].value != a.value ) )
 				return false;
 
 			bound [ index ] = a;
@@ -254,25 +291,32 @@ bool code::deduction_arguments ( translation& t, const template_argument* patter
 
 	}
 
-	if ( expanded < 0 )
+	if ( !expands )
 		return true;
 
-	if ( expanded >= bound.count ( ) )
-		return false;
+	template_argument each = pattern [ fixed ];
+	deduced_packs gathered;
 
-	template_argument pack;
+	each.expands = false;
+	deduction_packs_of ( t, each, gathered.packs );
 
-	pack.kind = argument_kind::PACK;
-	pack.first = types_store_arguments ( t.types, actual + fixed, actual_count - fixed );
-	pack.count = actual_count - fixed;
+	for ( int32_t i = fixed; i < actual_count; i++ ) {
 
-	if ( known [ expanded ] )
-		return types_same_arguments ( t.types, t.types.arguments.data ( ) + bound [ expanded ].first, bound [ expanded ].count, t.types.arguments.data ( ) + pack.first, pack.count );
+		stock::list < template_argument > local = bound;
+		stock::list < uint8_t > local_known = known;
+		template_argument one = actual [ i ];
 
-	bound [ expanded ] = pack;
-	known [ expanded ] = 1;
+		one.expands = false;
 
-	return true;
+		for ( int32_t pack : gathered.packs )
+			local_known [ pack ] = 0;
+
+		if ( !deduction_arguments ( t, &each, 1, &one, 1, local, local_known ) || !deduction_element ( gathered, local, local_known, bound, known ) )
+			return false;
+
+	}
+
+	return deduction_gather ( t, gathered, bound, known );
 
 }
 
@@ -389,23 +433,108 @@ bool code::deduction_fits ( translation& t, int32_t partial, const stock::list <
 
 }
 
-int32_t code::deduction_pack_of ( translation& t, int32_t type ) {
+void code::deduction_packs ( translation& t, int32_t type, stock::list < int32_t >& out ) {
 
-	for ( int32_t step = 0; step < 64 && type > 0; step++ ) {
+	const type_entry one = types_at ( t.types, type );
 
-		const type_entry one = types_at ( t.types, type );
+	if ( !one.dependent )
+		return;
 
-		if ( one.kind == type_kind::PARAM )
-			return one.variadic ? one.entity : -1;
+	if ( one.kind == type_kind::PARAM ) {
 
-		if ( one.kind != type_kind::POINTER && one.kind != type_kind::MEMBER && one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE && one.kind != type_kind::ARRAY )
-			return -1;
+		if ( one.variadic && !out.has ( one.entity ) )
+			out.push ( one.entity );
 
-		type = types_unqualified ( t.types, one.base );
+	} else if ( one.kind == type_kind::TEMPLATE_ID ) {
+
+		for ( int32_t i = 0; i < one.count; i++ )
+			deduction_packs_of ( t, t.types.arguments [ one.first + i ], out );
+
+	} else if ( one.kind != type_kind::DEPENDENT ) {
+
+		deduction_packs ( t, one.base, out );
+
+		if ( one.kind == type_kind::MEMBER )
+			deduction_packs ( t, one.entity, out );
+
+		for ( int32_t i = 0; one.kind == type_kind::FUNCTION && i < one.count - 1; i++ )
+			deduction_packs ( t, t.types.lists [ one.first + i ], out );
 
 	}
 
-	return -1;
+}
+
+void code::deduction_packs_of ( translation& t, const template_argument& argument, stock::list < int32_t >& out ) {
+
+	if ( argument.expands )
+		return;
+
+	if ( argument.kind == argument_kind::TYPE ) {
+
+		deduction_packs ( t, argument.type, out );
+
+	} else if ( argument.kind == argument_kind::PACK ) {
+
+		for ( int32_t i = 0; i < argument.count; i++ )
+			deduction_packs_of ( t, t.types.arguments [ argument.first + i ], out );
+
+	} else if ( argument.pack && argument.kind == argument_kind::VALUE_PARAM && !out.has ( static_cast < int32_t > ( argument.value ) ) ) {
+
+		out.push ( static_cast < int32_t > ( argument.value ) );
+
+	}
+
+}
+
+bool code::deduction_element ( deduced_packs& gathered, const stock::list < template_argument >& local, const stock::list < uint8_t >& local_known, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	for ( int32_t pack : gathered.packs ) {
+
+		if ( !local_known [ pack ] )
+			return false;
+
+		gathered.elements.push ( local [ pack ] );
+
+	}
+
+	for ( int32_t i = 0; i < bound.count ( ); i++ ) {
+
+		if ( known [ i ] || !local_known [ i ] || gathered.packs.has ( i ) )
+			continue;
+
+		bound [ i ] = local [ i ];
+		known [ i ] = 1;
+
+	}
+
+	return true;
+
+}
+
+bool code::deduction_gather ( translation& t, const deduced_packs& gathered, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	int32_t packs = gathered.packs.count ( );
+
+	for ( int32_t i = 0; i < packs; i++ ) {
+
+		int32_t index = gathered.packs [ i ];
+		stock::list < template_argument > elements;
+
+		for ( int32_t k = i; k < gathered.elements.count ( ); k += packs )
+			elements.push ( gathered.elements [ k ] );
+
+		if ( known [ index ] && !types_same_arguments ( t.types, t.types.arguments.data ( ) + bound [ index ].first, bound [ index ].count, elements.data ( ), elements.count ( ) ) )
+			return false;
+
+		bound [ index ] = template_argument ( );
+		bound [ index ].kind = argument_kind::PACK;
+		bound [ index ].first = types_store_arguments ( t.types, elements.data ( ), elements.count ( ) );
+		bound [ index ].count = elements.count ( );
+		known [ index ] = 1;
+
+	}
+
+	return true;
 
 }
 
@@ -704,38 +833,27 @@ bool code::deduction_bind ( translation& t, int32_t template_index, const templa
 		if ( pack_position >= 0 && pack_position < function_type.count ) {
 
 			int32_t pattern = t.types.lists [ function_type.first + pack_position ];
-			int32_t pack = deduction_pack_of ( t, pattern );
+			deduced_packs gathered;
 
-			if ( pack >= 0 && pack < wanted && !known [ pack ] ) {
+			deduction_packs ( t, pattern, gathered.packs );
 
-				stock::list < template_argument > elements;
+			if ( !gathered.packs.empty ( ) ) {
 
 				for ( int32_t j = pack_position; j < count; j++ ) {
 
 					stock::list < template_argument > local = bound;
 					stock::list < uint8_t > local_known = known;
 
-					if ( !deduction_argument ( t, pattern, arguments [ j ], local, local_known ) || !local_known [ pack ] )
+					for ( int32_t pack : gathered.packs )
+						local_known [ pack ] = 0;
+
+					if ( !deduction_argument ( t, pattern, arguments [ j ], local, local_known ) || !deduction_element ( gathered, local, local_known, bound, known ) )
 						return false;
-
-					for ( int32_t i = 0; i < wanted; i++ ) {
-
-						if ( i == pack || known [ i ] || !local_known [ i ] )
-							continue;
-
-						bound [ i ] = local [ i ];
-						known [ i ] = 1;
-
-					}
-
-					elements.push ( local [ pack ] );
 
 				}
 
-				bound [ pack ].kind = argument_kind::PACK;
-				bound [ pack ].first = types_store_arguments ( t.types, elements.data ( ), elements.count ( ) );
-				bound [ pack ].count = elements.count ( );
-				known [ pack ] = 1;
+				if ( !deduction_gather ( t, gathered, bound, known ) )
+					return false;
 
 			}
 

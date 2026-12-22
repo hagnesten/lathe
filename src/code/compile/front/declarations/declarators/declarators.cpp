@@ -525,7 +525,7 @@ int32_t code::declarations_pack_dots ( const translation& t, int32_t from, int32
 			angles -= piece_mark ( one, ">" ) ? 1 : 2;
 		else if ( piece_mark ( one, "=" ) && depth == 0 )
 			return -1;
-		else if ( piece_mark ( one, "..." ) && angles == 0 && ( depth == 0 || piece_mark ( t.tokens [ i - 1 ], "&" ) || piece_mark ( t.tokens [ i - 1 ], "&&" ) || piece_mark ( t.tokens [ i - 1 ], "*" ) ) )
+		else if ( piece_mark ( one, "..." ) && angles == 0 && ( depth == 0 || ( piece_mark ( t.tokens [ i - 2 ], "(" ) && ( piece_mark ( t.tokens [ i - 1 ], "&" ) || piece_mark ( t.tokens [ i - 1 ], "&&" ) || piece_mark ( t.tokens [ i - 1 ], "*" ) ) ) ) )
 			return i;
 
 	}
@@ -738,6 +738,47 @@ int32_t code::declarations_try_type ( translation& t ) {
 
 }
 
+bool code::declarations_starts_parameter ( translation& t ) {
+
+	int32_t end = read_element_end ( t, t.at, true );
+	int32_t dots = declarations_pack_dots ( t, t.at, end );
+	int32_t failures = t.quiet_failures;
+	pack_expansion packs;
+
+	if ( dots <= t.at )
+		return dots == t.at || qualify_starts_type ( t );
+
+	t.quiet++;
+
+	bool expands = templates_expansion ( t, t.at, end, dots, packs ) && !packs.symbols.empty ( );
+
+	t.quiet--;
+	t.quiet_failures = failures;
+
+	if ( !expands )
+		return qualify_starts_type ( t );
+
+	if ( packs.length == 0 ) {
+
+		bool values = false;
+
+		for ( int32_t symbol : packs.symbols )
+			values = values || t.symbols [ symbol ].kind == symbol_kind::PARAMETER_PACK;
+
+		return !values;
+
+	}
+
+	templates_element_begin ( t, packs, 0 );
+
+	bool starts = qualify_starts_type ( t );
+
+	templates_element_end ( t, packs );
+
+	return starts;
+
+}
+
 bool code::declarations_are_values ( translation& t, bool outside ) {
 
 	if ( read_mark ( t, ")", 1 ) || ( read_is ( t, KEYWORD_VOID, 1 ) && read_mark ( t, ")", 2 ) ) )
@@ -756,7 +797,7 @@ bool code::declarations_are_values ( translation& t, bool outside ) {
 		bool named = first.kind == token_kind::NAME && first.name >= KEYWORD_FINAL;
 		int32_t found = named ? scopes_find ( t, t.current, first.name ) : -1;
 		bool unknown = named && ( found < 0 || t.symbols [ found ].kind == symbol_kind::PACK );
-		bool type = qualify_starts_type ( t );
+		bool type = declarations_starts_parameter ( t );
 
 		if ( read_is ( t, KEYWORD_DECLTYPE ) )
 			t.at = read_close_of ( t, t.at + 1 );
@@ -784,7 +825,7 @@ bool code::declarations_are_parameters ( translation& t ) {
 
 	t.at++;
 
-	bool fine = qualify_starts_type ( t ) || read_mark ( t, "..." );
+	bool fine = declarations_starts_parameter ( t );
 
 	if ( fine ) {
 

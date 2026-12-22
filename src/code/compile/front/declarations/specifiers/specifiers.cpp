@@ -51,7 +51,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 	out.place = t.at;
 
-	if ( t.extern_c > 0 )
+	if ( t.extern_c > 0 && t.scopes [ t.current ].kind != scope_kind::RECORD )
 		out.is_extern_c = true;
 
 	for ( ;; ) {

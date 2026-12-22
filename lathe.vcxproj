@@ -115,6 +115,7 @@
     <ClCompile Include="src\code\compile\front\mangle\mangle.cpp" />
     <ClCompile Include="src\code\compile\front\member_pointers\member_pointers.cpp" />
     <ClCompile Include="src\code\compile\front\names\names.cpp" />
+    <ClCompile Include="src\code\compile\front\narrowing\narrowing.cpp" />
     <ClCompile Include="src\code\compile\front\ordering\ordering.cpp" />
     <ClCompile Include="src\code\compile\front\outside\outside.cpp" />
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp" />
@@ -1031,6 +1032,7 @@
     <ClInclude Include="src\code\compile\front\mangle\mangle.h" />
     <ClInclude Include="src\code\compile\front\member_pointers\member_pointers.h" />
     <ClInclude Include="src\code\compile\front\names\names.h" />
+    <ClInclude Include="src\code\compile\front\narrowing\narrowing.h" />
     <ClInclude Include="src\code\compile\front\ordering\ordering.h" />
     <ClInclude Include="src\code\compile\front\outside\outside.h" />
     <ClInclude Include="src\code\compile\front\overloads\overloads.h" />

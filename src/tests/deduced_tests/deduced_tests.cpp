@@ -139,6 +139,52 @@ void tests::deduction_converts_pointers_and_bases ( check& report ) {
 
 }
 
+void tests::packs_deduce_inside_patterns ( check& report ) {
+
+	language_runs ( R"(
+		template < class... t > struct list { };
+		template < class a, class b > struct two { a first; b second; };
+		template < int... v > struct numbers { };
+		template < int v > struct one { };
+		template < class t, t... v > struct values { };
+		template < int... v > using plain = values < int, v... >;
+		template < class t > struct sum { static constexpr int value = 0; };
+		template < class... a, class... b > struct sum < list < two < a, b >... > > { static constexpr int value = ( sizeof ( a ) + ... + 0 ) * 10 + ( sizeof ( b ) + ... + 0 ); };
+		template < class... a > struct sum < list < a*... > > { static constexpr int value = 1000 + ( sizeof ( a ) + ... + 0 ); };
+		template < int... v > struct sum < list < one < v >... > > { static constexpr int value = 5000 + ( v + ... + 0 ); };
+		template < int first, int... rest > struct sum < numbers < first, rest... > > { static constexpr int value = first * 100 + ( rest + ... + 0 ); };
+		static_assert ( sum < list < two < int, char >, two < short, double > > >::value == 69 && sum < list < int*, char* > >::value == 1005 );
+		static_assert ( sum < list < one < 3 >, one < 4 > > >::value == 5007 && sum < numbers < 7, 1, 2 > >::value == 703 && sum < numbers < 7 > >::value == 700 && sum < int >::value == 0 );
+		template < class... a, class... b > constexpr int pairs ( two < a, b >... given ) { return ( ( given.first * given.second ) + ... + 0 ) + 100 * int ( sizeof... ( a ) ); }
+		template < int... v > constexpr int ones ( one < v >... ) { return ( v + ... + 0 ); }
+		template < int... v, class... t > constexpr int zip ( numbers < v... >, two < t, char >... given ) { return ( ( v * given.first ) + ... ); }
+		template < class t, t... v > constexpr t total ( values < t, v... > ) { return ( v + ... ); }
+		template < int... v > constexpr int count ( plain < v... > ) { return sizeof... ( v ); }
+		template < class r, class... a > constexpr int bytes ( r ( * ) ( a*... ) ) { return ( sizeof ( a ) + ... + 0 ); }
+		int taken ( int*, short* );
+		static_assert ( pairs ( two < int, char > { 3, 4 }, two < long, short > { 5, 6 } ) == 242 && pairs ( ) == 0 );
+		static_assert ( ones ( one < 4 > { }, one < 5 > { } ) == 9 && zip ( numbers < 2, 3 > { }, two < int, char > { 10, 0 }, two < short, char > { 100, 0 } ) == 320 );
+		static_assert ( total ( values < long, 4, 5, 6 > { } ) == 15 && count ( plain < 7, 8, 9 > { } ) == 3 && bytes ( taken ) == 6 );
+		int failed ( ) { return 0; }
+	)", "[temp.deduct.type] a pack is deduced from every element of a pattern that ends in ..., several packs and values too", report );
+
+}
+void tests::template_parameters_that_are_templates_deduce ( check& report ) {
+
+	language_runs ( R"(
+		template < class... t > struct list { };
+		template < class t > struct box { t value; };
+		template < class t > struct first { static constexpr int size = 0; };
+		template < template < class... > class holder, class head, class... rest > struct first < holder < head, rest... > > { static constexpr int size = sizeof ( head ) + 100 * sizeof... ( rest ); };
+		static_assert ( first < list < double, int, int > >::size == 208 && first < box < short > >::size == 2 && first < int >::size == 0 );
+		template < template < class > class holder, class t > constexpr holder < t* > rewrap ( holder < t > given, t* to ) { return { to }; }
+		template < class a, class b > constexpr bool same_template = false;
+		template < template < class... > class holder, class... a, class... b > constexpr bool same_template < holder < a... >, holder < b... > > = true;
+		static_assert ( same_template < list < int >, list < char, char > > && !same_template < list < int >, box < int > > );
+		int failed ( ) { int x = 5; return *rewrap ( box < int > { 1 }, &x ).value == 5 ? 0 : 1; }
+	)", "[temp.deduct.type] a template template parameter is deduced from an instance", report );
+
+}
 void tests::bindings_name_tuple_elements ( check& report ) {
 
 	language_runs ( R"(
@@ -245,6 +291,8 @@ void tests::deduced_tests ( suite& into ) {
 	into.add ( "decltype_auto_returns_what_it_names", decltype_auto_returns_what_it_names );
 	into.add ( "auto_takes_patterns_and_functions", auto_takes_patterns_and_functions );
 	into.add ( "deduction_converts_pointers_and_bases", deduction_converts_pointers_and_bases );
+	into.add ( "packs_deduce_inside_patterns", packs_deduce_inside_patterns );
+	into.add ( "template_parameters_that_are_templates_deduce", template_parameters_that_are_templates_deduce );
 	into.add ( "bindings_name_tuple_elements", bindings_name_tuple_elements );
 	into.add ( "bindings_copy_or_refer_to_the_whole", bindings_copy_or_refer_to_the_whole );
 	into.add ( "bindings_refuse_the_wrong_count", bindings_refuse_the_wrong_count );

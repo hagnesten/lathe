@@ -158,8 +158,8 @@ int32_t code::instances_alias ( translation& t, int32_t template_index, const te
 
 	replay_state before;
 
-	if ( t.templates [ template_index ].first < 0 )
-		return types_dependent ( t.types );
+	if ( t.templates [ template_index ].parameter >= 0 )
+		return types_template_id ( t.types, template_index, arguments, count );
 
 	if ( !read_enter ( t ) ) {
 

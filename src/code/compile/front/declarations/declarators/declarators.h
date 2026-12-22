@@ -64,6 +64,8 @@ namespace code {
 
 	int32_t declarations_try_type ( translation& t );
 
+	bool declarations_starts_parameter ( translation& t );
+
 	bool declarations_are_values ( translation& t, bool outside );
 
 	bool declarations_are_parameters ( translation& t );

@@ -346,7 +346,7 @@ bool code::qualify_names_class ( const translation& t, int32_t template_index ) 
 
 	const template_entry& one = t.templates [ template_index ];
 
-	return template_index != t.placeholder_template && !one.is_function && !one.is_alias && !one.is_variable && !one.is_concept;
+	return one.parameter < 0 && !one.is_function && !one.is_alias && !one.is_variable && !one.is_concept;
 
 }
 

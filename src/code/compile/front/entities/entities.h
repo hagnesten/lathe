@@ -338,6 +338,7 @@ namespace code {
 		bool scanned = false;
 		stock::list < int32_t > outsides;
 		stock::list < int32_t > records;
+		int32_t parameter = -1;
 		int32_t pattern_first = -1;
 		int32_t pattern_end = -1;
 		stock::list < template_instance > instances;

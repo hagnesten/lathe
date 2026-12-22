@@ -121,6 +121,7 @@ SOURCES = \
 	src/code/compile/front/mangle/mangle.cpp \
 	src/code/compile/front/member_pointers/member_pointers.cpp \
 	src/code/compile/front/names/names.cpp \
+	src/code/compile/front/narrowing/narrowing.cpp \
 	src/code/compile/front/ordering/ordering.cpp \
 	src/code/compile/front/outside/outside.cpp \
 	src/code/compile/front/overloads/overloads.cpp \
@@ -1063,6 +1064,7 @@ HEADERS = \
 	src/code/compile/front/mangle/mangle.h \
 	src/code/compile/front/member_pointers/member_pointers.h \
 	src/code/compile/front/names/names.h \
+	src/code/compile/front/narrowing/narrowing.h \
 	src/code/compile/front/ordering/ordering.h \
 	src/code/compile/front/outside/outside.h \
 	src/code/compile/front/overloads/overloads.h \

@@ -301,12 +301,16 @@ void code::declarations_static_assert ( translation& t ) {
 
 	if ( read_take_mark ( t, "," ) ) {
 
-		const piece& message = read_peek ( t );
+		stock::writer whole;
 
-		if ( message.kind == token_kind::STRING )
-			string_value ( message.letters, message.size, said );
+		for ( ; read_peek ( t ).kind == token_kind::STRING; t.at++ ) {
 
-		t.at++;
+			string_value ( read_peek ( t ).letters, read_peek ( t ).size, said );
+			whole.add ( said );
+
+		}
+
+		said = stock::text ( whole.get ( ), whole.size ( ) );
 
 	}
 

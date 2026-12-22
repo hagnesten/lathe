@@ -76,6 +76,8 @@ namespace code {
 		int64_t value = 0;
 		int32_t first = 0;
 		int32_t count = 0;
+		bool pack = false;
+		bool expands = false;
 
 	};
 

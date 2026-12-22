@@ -4,6 +4,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/narrowing/narrowing.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -75,7 +76,9 @@ bool code::aggregates_scalar ( translation& t, const init_place& at, int32_t typ
 
 	}
 
-	operand value = read_mark ( t, "}" ) ? convert_zero ( t, type ) : expressions_assignment ( t );
+	int32_t start = t.at;
+	bool direct = t.tokens [ start - 2 ].kind == token_kind::NAME && t.tokens [ start - 2 ].name != KEYWORD_RETURN;
+	operand value = read_mark ( t, "}" ) ? convert_zero ( t, type ) : narrowing_checked ( t, expressions_assignment ( t ), type, direct, start );
 
 	initialize_from ( t, at, type, value, place );
 
@@ -105,6 +108,7 @@ bool code::aggregates_read ( translation& t, aggregate_source& from ) {
 
 	}
 
+	from.start = start;
 	from.values.push ( expressions_assignment ( t ) );
 
 	return !expressions_is_bad ( from.values.back ( ) );
@@ -149,7 +153,9 @@ bool code::aggregates_element ( translation& t, const init_place& at, int32_t ty
 
 	if ( aggregates_takes ( t, type, from.values [ from.next ] ) ) {
 
-		initialize_from ( t, at, type, from.values [ from.next++ ], place );
+		initialize_from ( t, at, type, narrowing_checked ( t, from.values [ from.next ], type, false, from.start ), place );
+		from.next++;
+
 
 		return true;
 

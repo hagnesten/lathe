@@ -3,7 +3,16 @@
 
 namespace code {
 
+	struct deduced_packs {
+
+		stock::list < int32_t > packs;
+		stock::list < template_argument > elements;
+
+	};
+
 	bool deduction_type ( translation& t, int32_t pattern, int32_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
+
+	bool deduction_template ( translation& t, int32_t parameter, const stock::list < template_argument >& pattern, const type_entry& actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
 	bool deduction_length ( translation& t, int64_t pattern, int64_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
@@ -19,7 +28,13 @@ namespace code {
 
 	int32_t deduction_choose_partial ( translation& t, int32_t primary, const template_argument* arguments, int32_t count, stock::list < template_argument >& bound );
 
-	int32_t deduction_pack_of ( translation& t, int32_t type );
+	void deduction_packs ( translation& t, int32_t type, stock::list < int32_t >& out );
+
+	void deduction_packs_of ( translation& t, const template_argument& argument, stock::list < int32_t >& out );
+
+	bool deduction_element ( deduced_packs& gathered, const stock::list < template_argument >& local, const stock::list < uint8_t >& local_known, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
+
+	bool deduction_gather ( translation& t, const deduced_packs& gathered, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
 	int32_t deduction_widened ( translation& t, int32_t pattern, int32_t actual );
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/constants/constants.h"
+#include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/calls/calls.h"
@@ -238,7 +239,12 @@ bool code::constants_value ( translation& t, int32_t start, operand& out ) {
 	made.size = scopes_size ( t, value.type );
 	lower_store ( t, trial.address, convert_materialize ( t, value ) );
 
-	if ( !constants_close ( t, trial, -1, made ) )
+	bool closed = constants_close ( t, trial, -1, made );
+
+	if ( expressions_is_bad ( value ) )
+		out = value;
+
+	if ( !closed || expressions_is_bad ( value ) )
 		return false;
 
 	int64_t bits [ 2 ] = { 0, 0 };
