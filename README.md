@@ -125,6 +125,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 - [interface.md](docs/manual/interface.md): menus and heads-up displays built from the editor's widgets.
 - [importing.md](docs/manual/importing.md): Aseprite, Photoshop, Tiled and LDtk files.
 - [networking.md](docs/manual/networking.md): addresses, sockets and what is built of the network layer.
+- [frame-graph.md](docs/manual/frame-graph.md): drawing passes that declare what they read and write, for code built with the engine.
 - [profiler.md](docs/manual/profiler.md): markers, graphics card timings, captures and stats overlays.
 - [mcp.md](docs/manual/mcp.md): every editor action as a tool for AI assistants.
 - [ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
