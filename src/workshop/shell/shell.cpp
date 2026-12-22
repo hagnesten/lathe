@@ -349,6 +349,8 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.scene_seen = stock::text ( );
 	made.camera = scene_camera ( );
 	made.orbit = scene_orbit ( );
+	made.machine = machine_sheet ( );
+	made.animation = animation_state ( );
 	made.scene_mode_set = false;
 	made.modules.clear ( );
 	made.authoring_host = nullptr;

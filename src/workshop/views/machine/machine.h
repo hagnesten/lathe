@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
 #include "graphics/canvas/canvas.h"
 #include "animation/skeletal/machines/machines.h"
 #include "workshop/shell/shell.h"
@@ -54,5 +55,16 @@ namespace workshop {
 	void views_machine_arrow ( graphics::canvas& paint, const float* ends, float width, const float* color );
 
 	void views_machine_input ( shell& made, float x, float y, float width, float height );
+
+	template < typename finder > stock::text views_machine_free_name ( const char* stem, int32_t number, const finder& taken ) {
+
+		stock::text name = stock::writer ( ).add ( stem ).number ( number ).take ( );
+
+		while ( taken ( name.get ( ) ) )
+			name = stock::writer ( ).add ( stem ).number ( ++number ).take ( );
+
+		return name;
+
+	}
 
 }

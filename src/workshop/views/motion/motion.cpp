@@ -241,7 +241,7 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 			chosen = names.count ( );
 
 		names.push ( clip.name );
-		lines.push ( stock::text ( stock::writer ( ).add ( " clip=\"" ).add ( clip.name ).letter ( '"' ).get ( ) ) );
+		lines.push ( stock::writer ( ).add ( " clip=" ).add ( actions_quoted ( clip.name ) ).take ( ) );
 
 	}
 
@@ -253,7 +253,7 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 			chosen = names.count ( );
 
 		names.push ( stock::text ( stock::writer ( ).add ( "State " ).add ( named ).get ( ) ) );
-		lines.push ( stock::text ( stock::writer ( ).add ( " state=\"" ).add ( named ).letter ( '"' ).get ( ) ) );
+		lines.push ( stock::writer ( ).add ( " state=" ).add ( actions_quoted ( named ) ).take ( ) );
 
 	}
 

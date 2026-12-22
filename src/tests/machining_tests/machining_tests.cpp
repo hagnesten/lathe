@@ -295,6 +295,18 @@ void tests::state_machine_view_moves_and_connects_states ( check& report ) {
 	workshop::shell_act ( shell, "edit_undo" );
 	kept = machining_kept ( );
 	report.expect ( kept && kept->layers [ 0 ].states [ 1 ].place [ 0 ] == place_x && kept->layers [ 0 ].states [ 1 ].place [ 1 ] == place_y, "and the next undo puts Walk back" );
+
+	workshop::shell_act ( shell, "machine_state_set path=hero.machine state=Walk name=\"Walk \\\"slow\\\" layer=Upper\"" );
+	kept = machining_kept ( );
+	workshop::views_machine_box ( shell, kept->layers [ 0 ], 1, view.x, view.y, left, top );
+	machining_pointer ( shell, left + 10.0f, top + 10.0f, false, false );
+	machining_pointer ( shell, left + 10.0f, top + 10.0f, true, false );
+	machining_pointer ( shell, left + 70.0f, top + 10.0f, true, false );
+	machining_pointer ( shell, left + 70.0f, top + 10.0f, false, false );
+	kept = machining_kept ( );
+	report.expect ( kept && kept->layers [ 0 ].states [ 1 ].name == "Walk \"slow\" layer=Upper" && kept->layers [ 0 ].states [ 1 ].place [ 0 ] == place_x + 60.0f, "a state whose name holds quotes, spaces and an equals sign drags like any other" );
+
+	report.expect ( workshop::shell_leave_project ( shell ) && shell.machine.path.empty ( ) && shell.machine.state == -1 && shell.animation.figure.id == 0, "leaving the project clears its machine and clip from the views" );
 	figures_bench_close ( made );
 
 }

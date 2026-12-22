@@ -185,8 +185,9 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 
 	}
 
-	stock::text target = views_machine_target ( made, *shown );
 	const animation::machine_layer& layer = shown->layers [ sheet.layer ];
+	stock::text path = actions_quoted ( sheet.path );
+	stock::text clip = actions_quoted ( layer.states [ 0 ].points [ 0 ].clip );
 	stock::list < stock::text > names;
 	int32_t picked = sheet.layer;
 
@@ -196,60 +197,42 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 	gui::label ( ui, sheet.path.get ( ), gui::tone::TEXT_DIM );
 
 	if ( gui::choice ( ui, "machine layer", layer.name.get ( ), names, picked ) && picked >= 0 && picked < names.count ( ) )
-		wanted = stock::text ( stock::writer ( ).add ( "machine_edit path=\"" ).add ( sheet.path ).add ( "\" layer=\"" ).add ( names [ picked ] ).letter ( '"' ).get ( ) );
+		wanted = stock::writer ( ).add ( "machine_edit path=" ).add ( path ).add ( " layer=" ).add ( actions_quoted ( names [ picked ] ) ).take ( );
 
 	if ( views_space_tool_button ( made, "Add state", "machine_state_add", gui::glyph::ADD, false ) ) {
 
 		int32_t count = layer.states.count ( );
-		int32_t number = count + 1;
-		stock::writer named;
+		stock::text name = views_machine_free_name ( "State ", count + 1, [ & ] ( const char* tried ) {
 
-		named.add ( "State " ).number ( number );
+			return animation::machines_state_find ( layer, tried ) >= 0;
 
-		while ( animation::machines_state_find ( layer, named.get ( ) ) >= 0 ) {
+		} );
 
-			named.clear ( );
-			named.add ( "State " ).number ( ++number );
-
-		}
-
-		wanted = stock::text ( stock::writer ( ).add ( "machine_state_add" ).add ( target ).add ( " name=\"" ).add ( named.get ( ) ).add ( "\" clip=\"" ).add ( layer.states [ 0 ].points [ 0 ].clip ).add ( "\" x=" ).real ( static_cast < float > ( count % 4 ) * ( MACHINE_BOX_WIDTH + MACHINE_GAP ) - sheet.pan [ 0 ] ).add ( " y=" ).real ( static_cast < float > ( count / 4 ) * ( MACHINE_BOX_HEIGHT + MACHINE_GAP ) - sheet.pan [ 1 ] ).get ( ) );
+		wanted = stock::writer ( ).add ( "machine_state_add" ).add ( views_machine_target ( made, *shown ) ).add ( " name=" ).add ( actions_quoted ( name ) ).add ( " clip=" ).add ( clip ).add ( " x=" ).real ( static_cast < float > ( count % 4 ) * ( MACHINE_BOX_WIDTH + MACHINE_GAP ) - sheet.pan [ 0 ] ).add ( " y=" ).real ( static_cast < float > ( count / 4 ) * ( MACHINE_BOX_HEIGHT + MACHINE_GAP ) - sheet.pan [ 1 ] ).take ( );
 
 	}
 
 	if ( views_space_tool_button ( made, "Add parameter", "machine_parameter_add", gui::glyph::KEYS, false ) ) {
 
-		int32_t number = shown->parameters.count ( ) + 1;
-		stock::writer named;
+		stock::text name = views_machine_free_name ( "parameter", shown->parameters.count ( ) + 1, [ & ] ( const char* tried ) {
 
-		named.add ( "parameter" ).number ( number );
+			return animation::machines_parameter_find ( *shown, tried ) >= 0;
 
-		while ( animation::machines_parameter_find ( *shown, named.get ( ) ) >= 0 ) {
+		} );
 
-			named.clear ( );
-			named.add ( "parameter" ).number ( ++number );
-
-		}
-
-		wanted = stock::text ( stock::writer ( ).add ( "machine_parameter_add path=\"" ).add ( sheet.path ).add ( "\" name=" ).add ( named.get ( ) ).get ( ) );
+		wanted = stock::writer ( ).add ( "machine_parameter_add path=" ).add ( path ).add ( " name=" ).add ( actions_quoted ( name ) ).take ( );
 
 	}
 
 	if ( views_space_tool_button ( made, "Add layer", "machine_layer_add", gui::glyph::LIST, false ) ) {
 
-		int32_t number = shown->layers.count ( ) + 1;
-		stock::writer named;
+		stock::text name = views_machine_free_name ( "Layer ", shown->layers.count ( ) + 1, [ & ] ( const char* tried ) {
 
-		named.add ( "Layer " ).number ( number );
+			return animation::machines_layer_find ( *shown, tried ) >= 0;
 
-		while ( animation::machines_layer_find ( *shown, named.get ( ) ) >= 0 ) {
+		} );
 
-			named.clear ( );
-			named.add ( "Layer " ).number ( ++number );
-
-		}
-
-		wanted = stock::text ( stock::writer ( ).add ( "machine_layer_add path=\"" ).add ( sheet.path ).add ( "\" name=\"" ).add ( named.get ( ) ).add ( "\" clip=\"" ).add ( layer.states [ 0 ].points [ 0 ].clip ).letter ( '"' ).get ( ) );
+		wanted = stock::writer ( ).add ( "machine_layer_add path=" ).add ( path ).add ( " name=" ).add ( actions_quoted ( name ) ).add ( " clip=" ).add ( clip ).take ( );
 
 	}
 
@@ -268,7 +251,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 
 	gui::context& ui = made.ui;
 	machine_sheet& sheet = made.machine;
-	stock::text target = views_machine_target ( made, shown );
+	stock::text path = actions_quoted ( sheet.path );
 	const animation::machine_layer& layer = shown.layers [ sheet.layer ];
 	int32_t side = gui::scroller ( ui, "machine side", made.look.space_small, made.look.space_small );
 	stock::text typed;
@@ -294,10 +277,10 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		if ( trigger )
 			gui::label ( ui, "trigger", gui::tone::TEXT_DIM, p );
 		else if ( gui::field_kept ( gui::text_field ( ui, "machine parameter value", value.get ( ), typed, p ) ) && !( typed == value.get ( ) ) )
-			wanted = stock::text ( stock::writer ( ).add ( "machine_parameter_set path=\"" ).add ( sheet.path ).add ( "\" name=" ).add ( one.name ).add ( " value=" ).add ( typed ).get ( ) );
+			wanted = stock::writer ( ).add ( "machine_parameter_set path=" ).add ( path ).add ( " name=" ).add ( actions_quoted ( one.name ) ).add ( " value=" ).add ( actions_quoted ( typed ) ).take ( );
 
 		if ( gui::button ( ui, "Remove", p ) )
-			wanted = stock::text ( stock::writer ( ).add ( "machine_parameter_remove path=\"" ).add ( sheet.path ).add ( "\" name=" ).add ( one.name ).get ( ) );
+			wanted = stock::writer ( ).add ( "machine_parameter_remove path=" ).add ( path ).add ( " name=" ).add ( actions_quoted ( one.name ) ).take ( );
 
 		gui::end ( ui );
 
@@ -312,7 +295,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		gui::label ( ui, sheet.state == layer.start ? "State, where the layer starts" : "State" );
 
 		if ( gui::field_kept ( gui::text_field ( ui, "machine state name", state.name.get ( ), typed ) ) && !typed.empty ( ) && !( typed == state.name ) )
-			wanted = stock::text ( stock::writer ( ).add ( "machine_state_set" ).add ( target ).add ( " state=\"" ).add ( state.name ).add ( "\" name=\"" ).add ( typed ).letter ( '"' ).get ( ) );
+			wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_state_set", state.name ) ).add ( " name=" ).add ( actions_quoted ( typed ) ).take ( );
 
 		for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
 
@@ -341,14 +324,14 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		gui::row ( ui, "machine state buttons", made.look.space_small );
 
 		if ( sheet.state != layer.start && gui::button ( ui, "Start here" ) )
-			wanted = stock::text ( stock::writer ( ).add ( "machine_start" ).add ( target ).add ( " state=\"" ).add ( state.name ).letter ( '"' ).get ( ) );
+			wanted = views_machine_state_line ( made, shown, "machine_start", state.name );
 
 		if ( character && sheet.layer == 0 && gui::button ( ui, "Preview" ) )
-			wanted = stock::text ( stock::writer ( ).add ( "animation_preview_3d id=@" ).natural ( character ).add ( " state=\"" ).add ( state.name ).letter ( '"' ).get ( ) );
+			wanted = stock::writer ( ).add ( "animation_preview_3d id=@" ).natural ( character ).add ( " state=" ).add ( actions_quoted ( state.name ) ).take ( );
 
 		if ( layer.states.count ( ) > 1 && gui::button ( ui, "Remove", MACHINE_STATE_REMOVE ) ) {
 
-			wanted = stock::text ( stock::writer ( ).add ( "machine_state_remove" ).add ( target ).add ( " state=\"" ).add ( state.name ).letter ( '"' ).get ( ) );
+			wanted = views_machine_state_line ( made, shown, "machine_state_remove", state.name );
 			sheet.state = -1;
 
 		}
@@ -360,6 +343,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 	if ( sheet.transition >= 0 && sheet.transition < layer.transitions.count ( ) ) {
 
 		const animation::machine_transition& one = layer.transitions [ sheet.transition ];
+		stock::text place = stock::writer ( ).add ( views_machine_target ( made, shown ) ).add ( " index=" ).number ( sheet.transition ).take ( );
 		stock::writer route;
 		stock::writer when;
 		stock::writer blend;
@@ -373,27 +357,27 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		gui::label ( ui, route.get ( ), gui::tone::TEXT_DIM );
 		gui::label ( ui, "When, such as speed above 2", gui::tone::TEXT_DIM, 2 );
 
-		if ( gui::field_kept ( gui::text_field ( ui, "machine transition when", when.get ( ), typed ) ) && !( typed == when.get ( ) ) )
-			wanted = stock::text ( stock::writer ( ).add ( "machine_transition_set" ).add ( target ).add ( " index=" ).number ( sheet.transition ).add ( " when=\"" ).add ( typed.empty ( ) ? "none" : typed.get ( ) ).letter ( '"' ).get ( ) );
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition when", when.get ( ), typed ) ) &&!( typed == when.get ( ) ) )
+			wanted = stock::writer ( ).add ( "machine_transition_set" ).add ( place ).add ( " when=" ).add ( typed.empty ( ) ? stock::text ( "none" ) : actions_quoted ( typed ) ).take ( );
 
 		gui::label ( ui, "Blend seconds", gui::tone::TEXT_DIM, 3 );
 
-		if ( gui::field_kept ( gui::text_field ( ui, "machine transition blend", blend.get ( ), typed ) ) && !( typed == blend.get ( ) ) )
-			wanted = stock::text ( stock::writer ( ).add ( "machine_transition_set" ).add ( target ).add ( " index=" ).number ( sheet.transition ).add ( " blend=" ).add ( typed ).get ( ) );
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition blend", blend.get ( ), typed ) ) &&!( typed == blend.get ( ) ) )
+			wanted = stock::writer ( ).add ( "machine_transition_set" ).add ( place ).add ( " blend=" ).add ( actions_quoted ( typed ) ).take ( );
 
 		gui::label ( ui, "Exit share, below 0 leaves at once", gui::tone::TEXT_DIM, 4 );
 
-		if ( gui::field_kept ( gui::text_field ( ui, "machine transition exit", exit.get ( ), typed ) ) && !( typed == exit.get ( ) ) )
-			wanted = stock::text ( stock::writer ( ).add ( "machine_transition_set" ).add ( target ).add ( " index=" ).number ( sheet.transition ).add ( " exit=" ).add ( typed ).get ( ) );
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition exit", exit.get ( ), typed ) ) &&!( typed == exit.get ( ) ) )
+			wanted = stock::writer ( ).add ( "machine_transition_set" ).add ( place ).add ( " exit=" ).add ( actions_quoted ( typed ) ).take ( );
 
 		gui::row ( ui, "machine transition buttons", made.look.space_small );
 
 		if ( gui::button ( ui, one.sync ? "Stop keeping in step" : "Keep in step" ) )
-			wanted = stock::text ( stock::writer ( ).add ( "machine_transition_set" ).add ( target ).add ( " index=" ).number ( sheet.transition ).add ( one.sync ? " sync=false" : " sync=true" ).get ( ) );
+			wanted = stock::writer ( ).add ( "machine_transition_set" ).add ( place ).add ( one.sync ? " sync=false" : " sync=true" ).take ( );
 
 		if ( gui::button ( ui, "Remove", MACHINE_TRANSITION_REMOVE ) ) {
 
-			wanted = stock::text ( stock::writer ( ).add ( "machine_transition_remove" ).add ( target ).add ( " index=" ).number ( sheet.transition ).get ( ) );
+			wanted = stock::writer ( ).add ( "machine_transition_remove" ).add ( place ).take ( );
 			sheet.transition = -1;
 
 		}
@@ -667,7 +651,6 @@ void workshop::views_machine_input ( shell& made, float x, float y, float width,
 	if ( sheet.drag != MACHINING_DRAG_NONE && !ui.pointer.down ) {
 
 		int32_t was = sheet.drag;
-		stock::text target = views_machine_target ( made, *shown );
 
 		sheet.drag = MACHINING_DRAG_NONE;
 
@@ -677,14 +660,14 @@ void workshop::views_machine_input ( shell& made, float x, float y, float width,
 			float place_x = stock::round ( ( state.place [ 0 ] + px - sheet.drag_x ) / MACHINE_SNAP ) * MACHINE_SNAP;
 			float place_y = stock::round ( ( state.place [ 1 ] + py - sheet.drag_y ) / MACHINE_SNAP ) * MACHINE_SNAP;
 
-			shell_act ( made, stock::writer ( ).add ( "machine_state_set" ).add ( target ).add ( " state=\"" ).add ( state.name ).add ( "\" x=" ).real ( place_x ).add ( " y=" ).real ( place_y ).get ( ) );
+			shell_act ( made, stock::writer ( ).add ( views_machine_state_line ( made, *shown, "machine_state_set", state.name ) ).add ( " x=" ).real ( place_x ).add ( " y=" ).real ( place_y ).get ( ) );
 
 		} else if ( was == MACHINING_DRAG_LINK ) {
 
 			int32_t to = views_machine_state_at ( made, layer, x, y, px, py );
 
 			if ( to >= 0 && to != sheet.drag_state )
-				shell_act ( made, stock::writer ( ).add ( "machine_transition_add" ).add ( target ).add ( " from=\"" ).add ( sheet.drag_state == MACHINES_ANY ? "any" : layer.states [ sheet.drag_state ].name.get ( ) ).add ( "\" to=\"" ).add ( layer.states [ to ].name ).letter ( '"' ).get ( ) );
+				shell_act ( made, stock::writer ( ).add ( "machine_transition_add" ).add ( views_machine_target ( made, *shown ) ).add ( " from=" ).add ( sheet.drag_state == MACHINES_ANY ? stock::text ( "any" ) : actions_quoted ( layer.states [ sheet.drag_state ].name ) ).add ( " to=" ).add ( actions_quoted ( layer.states [ to ].name ) ).get ( ) );
 
 		}
 
