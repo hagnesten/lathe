@@ -470,6 +470,11 @@
     <ClCompile Include="src\sound\mixing\voice\voice.cpp" />
     <ClCompile Include="src\sound\sources\clip\clip.cpp" />
     <ClCompile Include="src\stock\calendar\dates\dates.cpp" />
+    <ClCompile Include="src\stock\ciphers\chacha\chacha.cpp" />
+    <ClCompile Include="src\stock\ciphers\curve25519\curve25519.cpp" />
+    <ClCompile Include="src\stock\ciphers\deriving\deriving.cpp" />
+    <ClCompile Include="src\stock\ciphers\poly1305\poly1305.cpp" />
+    <ClCompile Include="src\stock\ciphers\sealing\sealing.cpp" />
     <ClCompile Include="src\stock\codecs\adler\adler.cpp" />
     <ClCompile Include="src\stock\codecs\base64\base64.cpp" />
     <ClCompile Include="src\stock\codecs\crc\crc.cpp" />
@@ -535,6 +540,7 @@
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
+    <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp" />
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp" />
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
@@ -1321,6 +1327,11 @@
     <ClInclude Include="src\sound\mixing\voice\voice.h" />
     <ClInclude Include="src\sound\sources\clip\clip.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
+    <ClInclude Include="src\stock\ciphers\chacha\chacha.h" />
+    <ClInclude Include="src\stock\ciphers\curve25519\curve25519.h" />
+    <ClInclude Include="src\stock\ciphers\deriving\deriving.h" />
+    <ClInclude Include="src\stock\ciphers\poly1305\poly1305.h" />
+    <ClInclude Include="src\stock\ciphers\sealing\sealing.h" />
     <ClInclude Include="src\stock\codecs\adler\adler.h" />
     <ClInclude Include="src\stock\codecs\base64\base64.h" />
     <ClInclude Include="src\stock\codecs\crc\crc.h" />
@@ -1397,6 +1408,7 @@
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
+    <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h" />
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h" />
     <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />

@@ -5,6 +5,7 @@
 #include "os/network/addresses/addresses.h"
 #include "os/random/entropy/entropy.h"
 #include "net/transport/packets/packets.h"
+#include "net/transport/handshake/handshake.h"
 #include "net/transport/acks/acks.h"
 #include "net/transport/channels/channels.h"
 #include "net/transport/pacing/pacing.h"
@@ -34,7 +35,8 @@ namespace net {
 		DISCONNECTED,
 		TIMED_OUT,
 		DENIED_FULL,
-		DENIED_VERSION
+		DENIED_VERSION,
+		WRONG_SERVER
 
 	};
 
@@ -51,6 +53,8 @@ namespace net {
 		int32_t rate_start = 32000;
 		int32_t rate_most = 128000;
 		int32_t message_most = 1048576;
+		uint8_t identity [ PACKETS_KEY_BYTES ] = { };
+		uint8_t server_key [ PACKETS_KEY_BYTES ] = { };
 		uint64_t seed = 0;
 		bool ( *entropy ) ( void* into, int64_t size ) = os::entropy_fill;
 
@@ -100,13 +104,17 @@ namespace net {
 		link_end ended = link_end::NONE;
 		os::net_address peer;
 		uint64_t salt = 0;
-		uint64_t key = 0;
 		uint16_t slot = 0;
 		uint8_t token [ PACKETS_TOKEN_BYTES ] = { };
+		uint8_t secret [ PACKETS_KEY_BYTES ] = { };
+		handshake_script script;
+		handshake_keys keys;
+		stock::list < uint8_t > accept;
 		int64_t started = 0;
 		int64_t last_received = 0;
 		int64_t last_sent = 0;
-		uint16_t next_sequence = 0;
+		uint64_t next_number = 0;
+		uint64_t newest_number = 0;
 		received_window received;
 		bool ack_pending = false;
 		stock::list < sent_record > records;
@@ -128,6 +136,10 @@ namespace net {
 	void link_begin ( link& of, int64_t now, const link_settings& settings );
 
 	bool link_has_messages ( const link& of, int64_t now );
+
+	uint64_t link_number ( uint64_t newest, uint16_t sequence );
+
+	void link_seal ( const link& of, stock::list < uint8_t >& bytes );
 
 	void link_build ( link& of, int64_t now, bool messages, stock::list < uint8_t >& out );
 

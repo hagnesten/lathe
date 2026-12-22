@@ -1,4 +1,5 @@
 #include "tests/transport_tests/transport_tests.h"
+#include "stock/ciphers/curve25519/curve25519.h"
 #include "stock/codecs/packing/packing.h"
 #include "stock/codecs/hmac/hmac.h"
 #include "stock/codecs/hex/hex.h"
@@ -273,7 +274,7 @@ void tests::transport_connects_and_trades_messages ( check& report ) {
 
 	report.expect ( pair.server.events.count ( ) == 1 && pair.server.events [ 0 ].kind == net::link_event_kind::CONNECTED, "the server tells of one new connection" );
 	report.expect ( pair.client.events.count ( ) == 1 && pair.client.events [ 0 ].kind == net::link_event_kind::CONNECTED && pair.client.links [ 0 ].slot == 0, "and the client of its own, in slot 0" );
-	report.expect ( pair.server.links [ 0 ].key == pair.client.links [ 0 ].key && pair.client.links [ 0 ].key != 0, "both sides share the session key" );
+	report.expect ( stock::bytes_equal ( pair.server.links [ 0 ].keys.sending, pair.client.links [ 0 ].keys.receiving, PACKETS_KEY_BYTES ) && stock::bytes_equal ( pair.client.links [ 0 ].keys.sending, pair.server.links [ 0 ].keys.receiving, PACKETS_KEY_BYTES ) && !stock::bytes_equal ( pair.client.links [ 0 ].keys.sending, pair.client.links [ 0 ].keys.receiving, PACKETS_KEY_BYTES ), "both sides reach the same two keys, one for each way" );
 
 	stock::list < uint8_t > bytes;
 	net::endpoint* both [ 2 ] = { &pair.server, &pair.client };
@@ -701,7 +702,6 @@ void tests::garbage_and_forgeries_open_nothing ( check& report ) {
 		} else if ( kind == 4 ) {
 
 			packet [ 0 ] = static_cast < uint8_t > ( net::packet_kind::PAYLOAD );
-			net::packet_seal ( packet, net::packet_key_seed ( stock::random_next ( chance ) ) );
 			net::endpoint_take ( pair.server, packet.data ( ), packet.count ( ), honest_at, pair.now );
 
 			continue;
@@ -764,6 +764,146 @@ void tests::garbage_and_forgeries_open_nothing ( check& report ) {
 
 }
 
+void tests::clients_refuse_a_server_without_the_expected_key ( check& report ) {
+
+	transport_pair pair;
+	net::link_settings settings;
+	stock::text why;
+	uint8_t expected [ PACKETS_KEY_BYTES ] = { };
+
+	stock::bytes_fill ( settings.identity, 0x42, PACKETS_KEY_BYTES );
+	stock::curve25519_public ( settings.identity, expected );
+
+	if ( !report.expect ( net::endpoint_open_hub ( pair.server, settings, pair.hub, why ), "a server opens with a lasting identity" ) )
+		return;
+
+	net::endpoint_serve ( pair.server );
+	report.expect ( stock::bytes_equal ( pair.server.open_key, expected, PACKETS_KEY_BYTES ), "and shows the public key that belongs to it" );
+	settings = net::link_settings ( );
+	stock::bytes_copy ( settings.server_key, expected, PACKETS_KEY_BYTES );
+	net::endpoint_open_hub ( pair.client, settings, pair.hub, why );
+	net::endpoint_connect ( pair.client, net::endpoint_address ( pair.server ), pair.now, why );
+	report.expect ( transport_pair_wait ( pair, 1000000000ll ), "a client that expects that key connects" );
+
+	transport_pair other;
+
+	net::endpoint_open_hub ( other.server, net::link_settings ( ), other.hub, why );
+	net::endpoint_serve ( other.server );
+	net::endpoint_open_hub ( other.client, settings, other.hub, why );
+	net::endpoint_connect ( other.client, net::endpoint_address ( other.server ), other.now, why );
+	report.expect ( !transport_pair_wait ( other, 1000000000ll ) && other.client.links [ 0 ].ended == net::link_end::WRONG_SERVER && net::endpoint_count ( other.server ) == 0, "and refuses a server that has another" );
+
+	transport_pair forged;
+
+	net::endpoint_open_hub ( forged.server, net::link_settings ( ), forged.hub, why );
+	net::endpoint_serve ( forged.server );
+	stock::bytes_copy ( forged.server.open_key, expected, PACKETS_KEY_BYTES );
+	net::endpoint_open_hub ( forged.client, settings, forged.hub, why );
+	net::endpoint_connect ( forged.client, net::endpoint_address ( forged.server ), forged.now, why );
+	report.expect ( !transport_pair_wait ( forged, 1000000000ll ) && forged.client.counters.forged > 0, "a server that shows the right key without its secret cannot prove it" );
+
+	net::hello answer;
+	stock::list < uint8_t > packet;
+
+	answer.kind = net::packet_kind::ACCEPT;
+	answer.protocol = settings.protocol;
+	answer.version = settings.version;
+	settings = net::link_settings ( );
+
+	transport_pair weak;
+
+	net::endpoint_open_hub ( weak.server, settings, weak.hub, why );
+	net::endpoint_open_hub ( weak.client, settings, weak.hub, why );
+	net::endpoint_connect ( weak.client, net::endpoint_address ( weak.server ), weak.now, why );
+	weak.client.links [ 0 ].state = net::link_state::RESPONDING;
+	answer.salt = weak.client.links [ 0 ].salt;
+	net::handshake_proof ( weak.client.links [ 0 ].keys.receiving, answer.slot, answer.tag );
+	net::hello_write ( answer, packet );
+	net::endpoint_take ( weak.client, packet.data ( ), packet.count ( ), net::endpoint_address ( weak.server ), weak.now );
+	report.expect ( !net::endpoint_connected ( weak.client, 0 ) && weak.client.counters.forged == 1, "and a key that would give every client the same secret is refused" );
+
+}
+
+void tests::packets_hide_and_prove_what_they_carry ( check& report ) {
+
+	transport_pair pair;
+
+	if ( !report.expect ( transport_pair_open ( pair, net::link_settings ( ), nullptr ) && transport_pair_wait ( pair, 1000000000ll ), "the client connects" ) )
+		return;
+
+	const char* said = "the bomb is at the second site";
+	int32_t length = static_cast < int32_t > ( stock::length ( said ) );
+	net::link& from = pair.client.links [ 0 ];
+	net::link& to = pair.server.links [ 0 ];
+	stock::list < uint8_t > packet;
+	net::delivered got;
+
+	while ( net::link_receive ( to, got ) );
+
+	net::link_send ( from, net::channel::UNRELIABLE, reinterpret_cast < const uint8_t* > ( said ), length, pair.client.settings );
+	net::link_build ( from, pair.now, true, packet );
+
+	bool shown = false;
+
+	for ( int32_t i = 0; i + 8 <= packet.count ( ); i++ )
+		shown = shown || stock::bytes_equal ( packet.data ( ) + i, said, 8 );
+
+	report.expect ( !shown, "the words are nowhere in the packet" );
+
+	int32_t opened = 0;
+
+	for ( int32_t bit = 0; bit < packet.count ( ) * 8; bit++ ) {
+
+		stock::list < uint8_t > changed = packet;
+
+		changed [ bit / 8 ] ^= static_cast < uint8_t > ( 1 << ( bit % 8 ) );
+		opened += net::link_read ( to, changed.data ( ), changed.count ( ), pair.now, pair.server.settings ) ? 1 : 0;
+
+	}
+
+	report.same ( opened, 0, "with any one bit changed it does not open" );
+	report.expect ( !net::link_read ( from, packet.data ( ), packet.count ( ), pair.now, pair.client.settings ), "nor does it open when sent back to its sender" );
+	report.expect ( net::link_read ( to, packet.data ( ), packet.count ( ), pair.now, pair.server.settings ) && net::link_receive ( to, got ) && got.bytes.count ( ) == length && stock::bytes_equal ( got.bytes.data ( ), said, length ), "unchanged it arrives whole" );
+
+	int64_t heard = to.last_received;
+
+	net::link_read ( to, packet.data ( ), packet.count ( ), pair.now + 1000000000ll, pair.server.settings );
+	report.expect ( !net::link_receive ( to, got ) && to.last_received == heard && to.counters.duplicates == 1, "sent again it gives nothing and does not keep the connection alive" );
+
+}
+
+void tests::packet_numbers_grow_past_the_16_bits_sent ( check& report ) {
+
+	report.expect ( net::link_number ( 0, 0 ) == 0 && net::link_number ( 0, 7 ) == 7 && net::link_number ( 0, 40000 ) == 40000, "the first packets have the number they carry" );
+	report.expect ( net::link_number ( 65535, 0 ) == 65536 && net::link_number ( 65534, 2 ) == 65538, "after 65535 comes 65536" );
+	report.expect ( net::link_number ( 65537, 65535 ) == 65535 && net::link_number ( 200000, 3390 ) == 199998, "a late packet keeps its older number" );
+
+	transport_pair pair;
+
+	if ( !report.expect ( transport_pair_open ( pair, net::link_settings ( ), nullptr ) && transport_pair_wait ( pair, 1000000000ll ), "the client connects" ) )
+		return;
+
+	net::link& from = pair.client.links [ 0 ];
+	net::link& to = pair.server.links [ 0 ];
+	stock::list < uint8_t > packet;
+	stock::list < uint8_t > early;
+	int32_t refused = 0;
+
+	for ( int32_t i = 0; i < 70000; i++ ) {
+
+		net::link_build ( from, pair.now, false, packet );
+		refused += net::link_read ( to, packet.data ( ), packet.count ( ), pair.now, pair.server.settings ) ? 0 : 1;
+
+		if ( i == 1000 )
+			early = packet;
+
+	}
+
+	report.expect ( refused == 0 && to.newest_number >= 70000, "70000 packets in a row all open" );
+	report.expect ( !net::link_read ( to, early.data ( ), early.count ( ), pair.now, pair.server.settings ), "and one recorded 69000 packets ago, whose 16 bits have come round again, does not" );
+
+}
+
 void tests::nothing_opens_without_system_randomness ( check& report ) {
 
 	transport_pair pair;
@@ -814,8 +954,11 @@ void tests::secrets_come_straight_from_the_system ( check& report ) {
 	if ( !report.expect ( transport_pair_wait ( pair, 1000000000ll ), "and connect" ) )
 		return;
 
-	report.expect ( stock::bytes_equal ( pair.server.secret, drawn, HANDSHAKE_SECRET_BYTES ), "the server's secret is the bytes the system gave" );
-	report.expect ( pair.server.links [ 0 ].key == 0xA5A5A5A5A5A5A5A5ull && pair.client.links [ 0 ].key == 0xA5A5A5A5A5A5A5A5ull, "and so is the key of the connection" );
+	uint8_t open_key [ PACKETS_KEY_BYTES ] = { };
+
+	stock::curve25519_public ( drawn, open_key );
+	report.expect ( stock::bytes_equal ( pair.server.secret, drawn, HANDSHAKE_SECRET_BYTES ) && stock::bytes_equal ( pair.server.identity, drawn, PACKETS_KEY_BYTES ), "the server's secret and its identity are the bytes the system gave" );
+	report.expect ( stock::bytes_equal ( pair.client.links [ 0 ].script.client, open_key, PACKETS_KEY_BYTES ) && stock::bytes_equal ( pair.client.links [ 0 ].script.fresh, open_key, PACKETS_KEY_BYTES ), "and so are the one-time secrets behind both sides' keys" );
 	report.expect ( pair.client.links [ 0 ].salt == 0xA5A5A5A5A5A5A5A5ull, "and the client's salt" );
 
 	net::endpoint seeded [ 2 ];
@@ -1080,6 +1223,9 @@ void tests::transport_tests ( suite& into ) {
 	into.add ( "links_time_out_when_the_other_side_goes_quiet", links_time_out_when_the_other_side_goes_quiet );
 	into.add ( "disconnect_reaches_the_other_side", disconnect_reaches_the_other_side );
 	into.add ( "garbage_and_forgeries_open_nothing", garbage_and_forgeries_open_nothing );
+	into.add ( "clients_refuse_a_server_without_the_expected_key", clients_refuse_a_server_without_the_expected_key );
+	into.add ( "packets_hide_and_prove_what_they_carry", packets_hide_and_prove_what_they_carry );
+	into.add ( "packet_numbers_grow_past_the_16_bits_sent", packet_numbers_grow_past_the_16_bits_sent );
 	into.add ( "nothing_opens_without_system_randomness", nothing_opens_without_system_randomness );
 	into.add ( "secrets_come_straight_from_the_system", secrets_come_straight_from_the_system );
 	into.add ( "many_connections_at_once", many_connections_at_once );

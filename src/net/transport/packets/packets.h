@@ -7,10 +7,12 @@
 #define PACKETS_SIZE_MOST 1200
 #define PACKETS_CHECK_BYTES 4
 #define PACKETS_HEADER_BYTES 9
-#define PACKETS_BODY_MOST ( PACKETS_SIZE_MOST - PACKETS_HEADER_BYTES - PACKETS_CHECK_BYTES )
+#define PACKETS_TAG_BYTES 16
+#define PACKETS_BODY_MOST ( PACKETS_SIZE_MOST - PACKETS_HEADER_BYTES - PACKETS_TAG_BYTES )
 #define PACKETS_HELLO_BYTES 256
 #define PACKETS_HELLO_SEED 0x4C4E4554u
 #define PACKETS_TOKEN_BYTES 16
+#define PACKETS_KEY_BYTES 32
 #define PACKETS_WIRE_OVERHEAD 28
 
 namespace net {
@@ -44,8 +46,9 @@ namespace net {
 		uint32_t version = 0;
 		uint64_t salt = 0;
 		uint8_t token [ PACKETS_TOKEN_BYTES ] = { };
-		uint64_t key = 0;
+		uint8_t key [ PACKETS_KEY_BYTES ] = { };
 		uint16_t slot = 0;
+		uint8_t tag [ PACKETS_TAG_BYTES ] = { };
 		deny_reason reason = deny_reason::NONE;
 
 	};
@@ -58,14 +61,6 @@ namespace net {
 		uint32_t ack_bits = 0;
 
 	};
-
-	uint32_t packet_check ( const uint8_t* bytes, int32_t size, uint32_t seed );
-
-	void packet_seal ( stock::list < uint8_t >& bytes, uint32_t seed );
-
-	bool packet_checked ( const uint8_t* bytes, int32_t size, uint32_t seed );
-
-	uint32_t packet_key_seed ( uint64_t key );
 
 	bool packet_is_hello ( packet_kind kind );
 

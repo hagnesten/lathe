@@ -1675,6 +1675,24 @@
     <Filter Include="src\stock\calendar\dates">
       <UniqueIdentifier>{808314D4-F9B3-4672-43AA-E8817DEDEB95}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\ciphers">
+      <UniqueIdentifier>{8937A145-A3D8-4A27-643A-F4070412D448}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\ciphers\chacha">
+      <UniqueIdentifier>{1CB920DB-89BC-9774-A7FD-B99096F45161}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\ciphers\curve25519">
+      <UniqueIdentifier>{9A740D32-1925-C47D-0560-7959874814CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\ciphers\deriving">
+      <UniqueIdentifier>{76B5924A-9E4E-2903-743A-4C2628DD450E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\ciphers\poly1305">
+      <UniqueIdentifier>{9A01F1CF-2CCE-9B43-F94C-4730A51ED188}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\ciphers\sealing">
+      <UniqueIdentifier>{31E885A0-55D4-38DD-166A-F34909095B61}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\codecs">
       <UniqueIdentifier>{00A3838A-E0C2-C295-AAA4-1BA5D3E0F066}</UniqueIdentifier>
     </Filter>
@@ -1932,6 +1950,9 @@
     </Filter>
     <Filter Include="src\tests\choosing_tests">
       <UniqueIdentifier>{B5E0F5A6-16E6-2DEB-F52B-B298D7AFB610}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\ciphers_tests">
+      <UniqueIdentifier>{27A35D71-D8A8-3B9B-B719-2BA320524F79}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\clipboard_tests">
       <UniqueIdentifier>{47C3320A-A2F0-EEF0-E15E-67FB25177CE1}</UniqueIdentifier>
@@ -4227,6 +4248,21 @@
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\ciphers\chacha\chacha.cpp">
+      <Filter>src\stock\ciphers\chacha</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\ciphers\curve25519\curve25519.cpp">
+      <Filter>src\stock\ciphers\curve25519</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\ciphers\deriving\deriving.cpp">
+      <Filter>src\stock\ciphers\deriving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\ciphers\poly1305\poly1305.cpp">
+      <Filter>src\stock\ciphers\poly1305</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\ciphers\sealing\sealing.cpp">
+      <Filter>src\stock\ciphers\sealing</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\adler\adler.cpp">
       <Filter>src\stock\codecs\adler</Filter>
     </ClCompile>
@@ -4421,6 +4457,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp">
       <Filter>src\tests\choosing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp">
+      <Filter>src\tests\ciphers_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp">
       <Filter>src\tests\clipboard_tests</Filter>
@@ -6776,6 +6815,21 @@
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\ciphers\chacha\chacha.h">
+      <Filter>src\stock\ciphers\chacha</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\ciphers\curve25519\curve25519.h">
+      <Filter>src\stock\ciphers\curve25519</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\ciphers\deriving\deriving.h">
+      <Filter>src\stock\ciphers\deriving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\ciphers\poly1305\poly1305.h">
+      <Filter>src\stock\ciphers\poly1305</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\ciphers\sealing\sealing.h">
+      <Filter>src\stock\ciphers\sealing</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\codecs\adler\adler.h">
       <Filter>src\stock\codecs\adler</Filter>
     </ClInclude>
@@ -7003,6 +7057,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h">
       <Filter>src\tests\choosing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h">
+      <Filter>src\tests\ciphers_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h">
       <Filter>src\tests\clipboard_tests</Filter>

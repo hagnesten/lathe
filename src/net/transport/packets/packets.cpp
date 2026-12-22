@@ -1,37 +1,6 @@
 #include "net/transport/packets/packets.h"
 #include "stock/codecs/crc/crc.h"
 #include "stock/essentials/endian/endian.h"
-#include "stock/memory/bytes/bytes.h"
-
-uint32_t net::packet_check ( const uint8_t* bytes, int32_t size, uint32_t seed ) {
-
-	return stock::crc32c ( bytes, size, seed );
-
-}
-
-void net::packet_seal ( stock::list < uint8_t >& bytes, uint32_t seed ) {
-
-	uint8_t check [ PACKETS_CHECK_BYTES ] = { };
-
-	stock::write_le32 ( check, packet_check ( bytes.data ( ), bytes.count ( ), seed ) );
-	bytes.add ( check, PACKETS_CHECK_BYTES );
-
-}
-
-bool net::packet_checked ( const uint8_t* bytes, int32_t size, uint32_t seed ) {
-
-	if ( !bytes || size < PACKETS_CHECK_BYTES + 1 )
-		return false;
-
-	return stock::read_le32 ( bytes + size - PACKETS_CHECK_BYTES ) == packet_check ( bytes, size - PACKETS_CHECK_BYTES, seed );
-
-}
-
-uint32_t net::packet_key_seed ( uint64_t key ) {
-
-	return static_cast < uint32_t > ( key ) ^ static_cast < uint32_t > ( key >> 32 ) ^ 0x9E3779B9u;
-
-}
 
 bool net::packet_is_hello ( packet_kind kind ) {
 
@@ -51,10 +20,13 @@ void net::hello_write ( const hello& made, stock::list < uint8_t >& out ) {
 	if ( made.kind == packet_kind::CHALLENGE || made.kind == packet_kind::RESPONSE )
 		body.raw ( made.token, PACKETS_TOKEN_BYTES );
 
+	if ( made.kind == packet_kind::CHALLENGE || made.kind == packet_kind::RESPONSE || made.kind == packet_kind::ACCEPT )
+		body.raw ( made.key, PACKETS_KEY_BYTES );
+
 	if ( made.kind == packet_kind::ACCEPT ) {
 
-		body.u64 ( made.key );
 		body.u16 ( made.slot );
+		body.raw ( made.tag, PACKETS_TAG_BYTES );
 
 	}
 
@@ -65,8 +37,8 @@ void net::hello_write ( const hello& made, stock::list < uint8_t >& out ) {
 		while ( body.bytes.count ( ) < PACKETS_HELLO_BYTES - PACKETS_CHECK_BYTES )
 			body.u8 ( 0 );
 
+	body.u32 ( stock::crc32c ( body.bytes.data ( ), body.bytes.count ( ), PACKETS_HELLO_SEED ) );
 	out = stock::move ( body.bytes );
-	packet_seal ( out, PACKETS_HELLO_SEED );
 
 }
 
@@ -85,7 +57,7 @@ bool net::hello_read ( const uint8_t* bytes, int32_t size, hello& out ) {
 	if ( ( kind == packet_kind::REQUEST || kind == packet_kind::RESPONSE ) != ( size == PACKETS_HELLO_BYTES ) )
 		return false;
 
-	if ( !packet_checked ( bytes, size, PACKETS_HELLO_SEED ) )
+	if ( stock::read_le32 ( bytes + size - PACKETS_CHECK_BYTES ) != stock::crc32c ( bytes, size - PACKETS_CHECK_BYTES, PACKETS_HELLO_SEED ) )
 		return false;
 
 	stock::pack_reader in ( bytes, size - PACKETS_CHECK_BYTES );
@@ -98,10 +70,13 @@ bool net::hello_read ( const uint8_t* bytes, int32_t size, hello& out ) {
 	if ( kind == packet_kind::CHALLENGE || kind == packet_kind::RESPONSE )
 		in.raw ( out.token, PACKETS_TOKEN_BYTES );
 
+	if ( kind == packet_kind::CHALLENGE || kind == packet_kind::RESPONSE || kind == packet_kind::ACCEPT )
+		in.raw ( out.key, PACKETS_KEY_BYTES );
+
 	if ( kind == packet_kind::ACCEPT ) {
 
-		out.key = in.u64 ( );
 		out.slot = in.u16 ( );
+		in.raw ( out.tag, PACKETS_TAG_BYTES );
 
 	}
 

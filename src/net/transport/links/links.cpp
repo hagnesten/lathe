@@ -1,5 +1,6 @@
 #include "net/transport/links/links.h"
 #include "stock/codecs/packing/packing.h"
+#include "stock/ciphers/sealing/sealing.h"
 #include "stock/memory/bytes/bytes.h"
 
 void net::link_begin ( link& of, int64_t now, const link_settings& settings ) {
@@ -8,7 +9,8 @@ void net::link_begin ( link& of, int64_t now, const link_settings& settings ) {
 	of.ended = link_end::NONE;
 	of.last_received = now;
 	of.last_sent = 0;
-	of.next_sequence = 0;
+	of.next_number = 0;
+	of.newest_number = 0;
 	of.received = received_window ( );
 	of.ack_pending = true;
 	of.records.clear ( );
@@ -51,18 +53,40 @@ bool net::link_has_messages ( const link& of, int64_t now ) {
 
 }
 
+uint64_t net::link_number ( uint64_t newest, uint16_t sequence ) {
+
+	int16_t ahead = static_cast < int16_t > ( sequence - static_cast < uint16_t > ( newest ) );
+
+	if ( ahead < 0 && newest < static_cast < uint64_t > ( -static_cast < int64_t > ( ahead ) ) )
+		return newest + static_cast < uint64_t > ( 65536 + ahead );
+
+	return newest + static_cast < uint64_t > ( static_cast < int64_t > ( ahead ) );
+
+}
+
+void net::link_seal ( const link& of, stock::list < uint8_t >& bytes ) {
+
+	uint8_t nonce [ SEALING_NONCE_BYTES ] = { };
+	uint8_t tag [ PACKETS_TAG_BYTES ] = { };
+
+	stock::sealing_nonce ( of.next_number, nonce );
+	stock::sealing_close ( of.keys.sending, nonce, bytes.data ( ), PACKETS_HEADER_BYTES, bytes.data ( ) + PACKETS_HEADER_BYTES, bytes.count ( ) - PACKETS_HEADER_BYTES, tag );
+	bytes.add ( tag, PACKETS_TAG_BYTES );
+
+}
+
 void net::link_build ( link& of, int64_t now, bool messages, stock::list < uint8_t >& out ) {
 
 	stock::pack_writer packet;
 	packet_header header;
 
 	header.kind = packet_kind::PAYLOAD;
-	header.sequence = of.next_sequence;
+	header.sequence = static_cast < uint16_t > ( of.next_number );
 	header.ack = of.received.latest;
 	header.ack_bits = of.received.bits;
 	header_write ( packet, header );
 
-	sent_record& record = of.records [ of.next_sequence % ACKS_RECORDS ];
+	sent_record& record = of.records [ of.next_number % ACKS_RECORDS ];
 
 	if ( record.used && !record.acked && record.eliciting ) {
 
@@ -74,10 +98,10 @@ void net::link_build ( link& of, int64_t now, bool messages, stock::list < uint8
 
 	record = sent_record ( );
 	record.used = true;
-	record.sequence = of.next_sequence;
+	record.sequence = header.sequence;
 	record.time = now;
 
-	int32_t room = PACKETS_SIZE_MOST - PACKETS_CHECK_BYTES - packet.bytes.count ( );
+	int32_t room = PACKETS_SIZE_MOST - PACKETS_TAG_BYTES - packet.bytes.count ( );
 
 	if ( messages && of.reliable_out.slots.count ( ) == CHANNELS_WINDOW ) {
 
@@ -169,9 +193,9 @@ void net::link_build ( link& of, int64_t now, bool messages, stock::list < uint8
 	packet.finish ( );
 	record.eliciting = packet.bytes.count ( ) > PACKETS_HEADER_BYTES;
 	out = stock::move ( packet.bytes );
-	packet_seal ( out, packet_key_seed ( of.key ) );
+	link_seal ( of, out );
 	record.size = out.count ( );
-	of.next_sequence++;
+	of.next_number++;
 	of.ack_pending = false;
 
 }
@@ -182,12 +206,12 @@ void net::link_build_end ( const link& of, stock::list < uint8_t >& out ) {
 	packet_header header;
 
 	header.kind = packet_kind::DISCONNECT;
-	header.sequence = of.next_sequence;
+	header.sequence = static_cast < uint16_t > ( of.next_number );
 	header.ack = of.received.latest;
 	header.ack_bits = of.received.bits;
 	header_write ( packet, header );
 	out = stock::move ( packet.bytes );
-	packet_seal ( out, packet_key_seed ( of.key ) );
+	link_seal ( of, out );
 
 }
 
@@ -247,18 +271,11 @@ bool net::link_parse ( const uint8_t* body, int32_t size, stock::list < message_
 
 bool net::link_read ( link& of, const uint8_t* bytes, int32_t size, int64_t now, const link_settings& settings ) {
 
-	if ( !packet_checked ( bytes, size, packet_key_seed ( of.key ) ) ) {
-
-		of.counters.forged++;
-
-		return false;
-
-	}
-
-	stock::pack_reader in ( bytes, size - PACKETS_CHECK_BYTES );
+	int32_t hidden = size - PACKETS_HEADER_BYTES - PACKETS_TAG_BYTES;
+	stock::pack_reader in ( bytes, PACKETS_HEADER_BYTES );
 	packet_header header;
 
-	if ( !header_read ( in, header ) ) {
+	if ( hidden < 0 || hidden > PACKETS_BODY_MOST || !header_read ( in, header ) ) {
 
 		of.counters.malformed++;
 
@@ -266,9 +283,24 @@ bool net::link_read ( link& of, const uint8_t* bytes, int32_t size, int64_t now,
 
 	}
 
+	uint64_t number = link_number ( of.newest_number, header.sequence );
+	uint8_t nonce [ SEALING_NONCE_BYTES ] = { };
+	uint8_t body [ PACKETS_BODY_MOST ];
+
+	stock::sealing_nonce ( number, nonce );
+	stock::bytes_copy ( body, bytes + PACKETS_HEADER_BYTES, hidden );
+
+	if ( !stock::sealing_open ( of.keys.receiving, nonce, bytes, PACKETS_HEADER_BYTES, body, hidden, bytes + PACKETS_HEADER_BYTES + hidden ) ) {
+
+		of.counters.forged++;
+
+		return false;
+
+	}
+
 	if ( header.kind == packet_kind::DISCONNECT ) {
 
-		if ( in.left_bytes ( ) != 0 ) {
+		if ( hidden != 0 ) {
 
 			of.counters.malformed++;
 
@@ -286,7 +318,7 @@ bool net::link_read ( link& of, const uint8_t* bytes, int32_t size, int64_t now,
 
 	stock::list < message_view > views;
 
-	if ( !link_parse ( bytes + in.at, size - PACKETS_CHECK_BYTES - in.at, views ) ) {
+	if ( !link_parse ( body, hidden, views ) ) {
 
 		of.counters.malformed++;
 
@@ -294,10 +326,6 @@ bool net::link_read ( link& of, const uint8_t* bytes, int32_t size, int64_t now,
 
 	}
 
-	for ( message_view& view : views )
-		view.from += in.at;
-
-	of.last_received = now;
 	of.counters.received_packets++;
 	of.counters.received_bytes += size;
 	of.rates.received += size + PACKETS_WIRE_OVERHEAD;
@@ -310,6 +338,11 @@ bool net::link_read ( link& of, const uint8_t* bytes, int32_t size, int64_t now,
 
 	}
 
+	of.last_received = now;
+
+	if ( number > of.newest_number )
+		of.newest_number = number;
+
 	of.ack_pending = of.ack_pending || !views.empty ( );
 	link_acks ( of, header.ack, header.ack_bits, now );
 
@@ -320,14 +353,14 @@ bool net::link_read ( link& of, const uint8_t* bytes, int32_t size, int64_t now,
 			delivered made;
 
 			made.on = view.on;
-			made.bytes.add ( bytes + view.from, view.size );
+			made.bytes.add ( body + view.from, view.size );
 			of.inbox.push ( stock::move ( made ) );
 
 			continue;
 
 		}
 
-		if ( view.on == channel::RELIABLE && reliable_take ( of.reliable_in, view.id, view.part, view.parts, bytes + view.from, view.size, settings.message_most, of.inbox ) == take_result::BROKEN )
+		if ( view.on == channel::RELIABLE && reliable_take ( of.reliable_in, view.id, view.part, view.parts, body + view.from, view.size, settings.message_most, of.inbox ) == take_result::BROKEN )
 			of.counters.malformed++;
 
 	}
@@ -486,6 +519,7 @@ const char* net::link_end_name ( link_end reason ) {
 		case link_end::TIMED_OUT: return "timed out";
 		case link_end::DENIED_FULL: return "the server is full";
 		case link_end::DENIED_VERSION: return "the server runs another version";
+		case link_end::WRONG_SERVER: return "the server does not have the expected key";
 		default: return "still open";
 
 	}

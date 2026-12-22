@@ -60,6 +60,12 @@ namespace tests {
 
 	void garbage_and_forgeries_open_nothing ( check& report );
 
+	void clients_refuse_a_server_without_the_expected_key ( check& report );
+
+	void packets_hide_and_prove_what_they_carry ( check& report );
+
+	void packet_numbers_grow_past_the_16_bits_sent ( check& report );
+
 	void nothing_opens_without_system_randomness ( check& report );
 
 	void secrets_come_straight_from_the_system ( check& report );

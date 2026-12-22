@@ -1,4 +1,6 @@
 #include "net/transport/endpoint/endpoint.h"
+#include "stock/ciphers/curve25519/curve25519.h"
+#include "stock/ciphers/sealing/sealing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -15,18 +17,27 @@ bool net::endpoint_start ( endpoint& of, const link_settings& settings, stock::t
 	of.sim = simulator ( );
 	of.serving = false;
 	of.links.clear ( );
+	of.joining.clear ( );
 	of.events.clear ( );
 	of.counters = link_counters ( );
 	of.room.resize ( SOCKETS_ROOM );
 
 	of.random = stock::random_seeded ( settings.seed, settings.seed ^ 0x5EEDull );
 
-	if ( endpoint_draw ( of, of.secret, HANDSHAKE_SECRET_BYTES ) )
-		return true;
+	if ( !endpoint_draw ( of, of.secret, HANDSHAKE_SECRET_BYTES ) || !endpoint_draw ( of, of.identity, PACKETS_KEY_BYTES ) ) {
 
-	why = stock::text ( ENDPOINT_NO_RANDOM );
+		why = stock::text ( ENDPOINT_NO_RANDOM );
 
-	return false;
+		return false;
+
+	}
+
+	if ( handshake_key_given ( settings.identity ) )
+		stock::bytes_copy ( of.identity, settings.identity, PACKETS_KEY_BYTES );
+
+	stock::curve25519_public ( of.identity, of.open_key );
+
+	return true;
 
 }
 
@@ -77,6 +88,7 @@ void net::endpoint_serve ( endpoint& of ) {
 bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_t now, stock::text& why ) {
 
 	uint64_t salt = 0;
+	uint8_t secret [ PACKETS_KEY_BYTES ] = { };
 
 	if ( !wire_is_open ( of.wire ) || server.family == os::address_family::NONE ) {
 
@@ -86,7 +98,7 @@ bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_
 
 	}
 
-	if ( !endpoint_draw ( of, &salt, sizeof ( salt ) ) ) {
+	if ( !endpoint_draw ( of, &salt, sizeof ( salt ) ) || !endpoint_draw ( of, secret, PACKETS_KEY_BYTES ) ) {
 
 		why = stock::text ( ENDPOINT_NO_RANDOM );
 
@@ -103,6 +115,11 @@ bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_
 	made.state = link_state::REQUESTING;
 	made.peer = server;
 	made.salt = salt;
+	made.script.protocol = of.settings.protocol;
+	made.script.version = of.settings.version;
+	made.script.salt = salt;
+	stock::bytes_copy ( made.secret, secret, PACKETS_KEY_BYTES );
+	stock::curve25519_public ( secret, made.script.client );
 	made.started = now;
 	made.last_received = now;
 	made.last_sent = now - of.settings.retry;
@@ -124,6 +141,15 @@ int32_t net::endpoint_update ( endpoint& of, int64_t now ) {
 
 		endpoint_take ( of, of.room.data ( ), got, from, now );
 		taken++;
+
+	}
+
+	for ( int32_t i = 0; i < ENDPOINT_ACCEPTS_MOST && !of.joining.empty ( ); i++ ) {
+
+		endpoint_joining next = of.joining [ 0 ];
+
+		of.joining.remove ( 0 );
+		endpoint_accept ( of, next.said, next.from, now );
 
 	}
 
@@ -151,6 +177,7 @@ int32_t net::endpoint_update ( endpoint& of, int64_t now ) {
 			asked.version = of.settings.version;
 			asked.salt = one.salt;
 			stock::bytes_copy ( asked.token, one.token, PACKETS_TOKEN_BYTES );
+			stock::bytes_copy ( asked.key, one.script.client, PACKETS_KEY_BYTES );
 			endpoint_put_hello ( of, asked, one.peer, now );
 			one.last_sent = now;
 
@@ -285,22 +312,10 @@ void net::endpoint_take_hello ( endpoint& of, const uint8_t* bytes, int32_t size
 
 		}
 
-		int32_t index = endpoint_find ( of, from );
-
 		if ( given.kind == packet_kind::REQUEST ) {
 
-			if ( index >= 0 && of.links [ index ].state == link_state::CONNECTED && of.links [ index ].salt == given.salt ) {
-
-				answer.kind = packet_kind::ACCEPT;
-				answer.key = of.links [ index ].key;
-				answer.slot = of.links [ index ].slot;
-				endpoint_put_hello ( of, answer, from, now );
-
-				return;
-
-			}
-
 			answer.kind = packet_kind::CHALLENGE;
+			stock::bytes_copy ( answer.key, of.open_key, PACKETS_KEY_BYTES );
 			handshake_token ( of.secret, from, given.salt, now / HANDSHAKE_WINDOW, answer.token );
 			endpoint_put_hello ( of, answer, from, now );
 
@@ -308,73 +323,7 @@ void net::endpoint_take_hello ( endpoint& of, const uint8_t* bytes, int32_t size
 
 		}
 
-		if ( !handshake_token_fine ( of.secret, from, given.salt, now, given.token ) ) {
-
-			of.counters.refused++;
-
-			return;
-
-		}
-
-		if ( index >= 0 && of.links [ index ].state == link_state::CONNECTED ) {
-
-			if ( of.links [ index ].salt == given.salt ) {
-
-				answer.kind = packet_kind::ACCEPT;
-				answer.key = of.links [ index ].key;
-				answer.slot = of.links [ index ].slot;
-				endpoint_put_hello ( of, answer, from, now );
-
-				return;
-
-			}
-
-			endpoint_end ( of, index, link_end::DISCONNECTED, now );
-
-		}
-
-		int32_t slot = endpoint_free_slot ( of );
-
-		if ( slot < 0 ) {
-
-			answer.kind = packet_kind::DENY;
-			answer.reason = deny_reason::FULL;
-			endpoint_put_hello ( of, answer, from, now );
-
-			return;
-
-		}
-
-		uint64_t key = 0;
-
-		if ( !endpoint_draw ( of, &key, sizeof ( key ) ) ) {
-
-			of.counters.refused++;
-
-			return;
-
-		}
-
-		link& made = of.links [ slot ];
-
-		made = link ( );
-		made.peer = from;
-		made.salt = given.salt;
-		made.key = key;
-		made.slot = static_cast < uint16_t > ( slot );
-		made.started = now;
-		link_begin ( made, now, of.settings );
-		made.last_sent = now - of.settings.keep_alive;
-
-		link_event happened;
-
-		happened.kind = link_event_kind::CONNECTED;
-		happened.link = slot;
-		of.events.push ( happened );
-		answer.kind = packet_kind::ACCEPT;
-		answer.key = made.key;
-		answer.slot = made.slot;
-		endpoint_put_hello ( of, answer, from, now );
+		endpoint_take_response ( of, given, from, now );
 
 		return;
 
@@ -393,30 +342,15 @@ void net::endpoint_take_hello ( endpoint& of, const uint8_t* bytes, int32_t size
 
 	if ( given.kind == packet_kind::CHALLENGE && mine.state == link_state::REQUESTING ) {
 
-		stock::bytes_copy ( mine.token, given.token, PACKETS_TOKEN_BYTES );
-		mine.state = link_state::RESPONDING;
-		answer.kind = packet_kind::RESPONSE;
-		answer.version = of.settings.version;
-		stock::bytes_copy ( answer.token, mine.token, PACKETS_TOKEN_BYTES );
-		endpoint_put_hello ( of, answer, from, now );
-		mine.last_sent = now;
+		endpoint_take_challenge ( of, given, now );
 
 		return;
 
 	}
 
-	if ( given.kind == packet_kind::ACCEPT && waiting ) {
+	if ( given.kind == packet_kind::ACCEPT && mine.state == link_state::RESPONDING ) {
 
-		mine.key = given.key;
-		mine.slot = given.slot;
-		link_begin ( mine, now, of.settings );
-		mine.last_sent = now - of.settings.keep_alive;
-
-		link_event happened;
-
-		happened.kind = link_event_kind::CONNECTED;
-		happened.link = 0;
-		of.events.push ( happened );
+		endpoint_take_accept ( of, given, now );
 
 		return;
 
@@ -432,6 +366,168 @@ void net::endpoint_take_hello ( endpoint& of, const uint8_t* bytes, int32_t size
 
 	if ( given.kind == packet_kind::REQUEST || given.kind == packet_kind::RESPONSE )
 		of.counters.malformed++;
+
+}
+
+void net::endpoint_take_response ( endpoint& of, const hello& given, const os::net_address& from, int64_t now ) {
+
+	if ( !handshake_token_fine ( of.secret, from, given.salt, now, given.token ) ) {
+
+		of.counters.refused++;
+
+		return;
+
+	}
+
+	int32_t index = endpoint_find ( of, from );
+	bool known = index >= 0 && of.links [ index ].state == link_state::CONNECTED;
+
+	if ( known && of.links [ index ].salt == given.salt ) {
+
+		endpoint_put ( of, from, of.links [ index ].accept.data ( ), of.links [ index ].accept.count ( ), now );
+
+		return;
+
+	}
+
+	for ( const endpoint_joining& one : of.joining )
+		if ( os::address_same ( one.from, from ) )
+			return;
+
+	if ( of.joining.count ( ) < of.links.count ( ) )
+		of.joining.push ( { given, from } );
+
+}
+
+void net::endpoint_accept ( endpoint& of, const hello& given, const os::net_address& from, int64_t now ) {
+
+	int32_t index = endpoint_find ( of, from );
+	bool known = index >= 0 && of.links [ index ].state == link_state::CONNECTED;
+	hello answer;
+
+	answer.protocol = of.settings.protocol;
+	answer.version = of.settings.version;
+	answer.salt = given.salt;
+
+	if ( !known && endpoint_free_slot ( of ) < 0 ) {
+
+		answer.kind = packet_kind::DENY;
+		answer.reason = deny_reason::FULL;
+		endpoint_put_hello ( of, answer, from, now );
+
+		return;
+
+	}
+
+	uint8_t fresh_secret [ PACKETS_KEY_BYTES ] = { };
+	handshake_script script;
+	handshake_keys keys;
+
+	if ( !endpoint_draw ( of, fresh_secret, PACKETS_KEY_BYTES ) ) {
+
+		of.counters.refused++;
+
+		return;
+
+	}
+
+	script.protocol = of.settings.protocol;
+	script.version = of.settings.version;
+	script.salt = given.salt;
+	stock::bytes_copy ( script.client, given.key, PACKETS_KEY_BYTES );
+	stock::bytes_copy ( script.server, of.open_key, PACKETS_KEY_BYTES );
+	stock::curve25519_public ( fresh_secret, script.fresh );
+
+	bool agreed = handshake_server_keys ( script, of.identity, fresh_secret, keys );
+
+	stock::bytes_zero ( fresh_secret, PACKETS_KEY_BYTES );
+
+	if ( !agreed ) {
+
+		of.counters.refused++;
+
+		return;
+
+	}
+
+	if ( known )
+		endpoint_end ( of, index, link_end::DISCONNECTED, now );
+
+	int32_t slot = endpoint_free_slot ( of );
+	link& made = of.links [ slot ];
+
+	made = link ( );
+	made.peer = from;
+	made.salt = given.salt;
+	made.script = script;
+	made.keys = keys;
+	made.slot = static_cast < uint16_t > ( slot );
+	made.started = now;
+	link_begin ( made, now, of.settings );
+	made.last_sent = now - of.settings.keep_alive;
+
+	link_event happened;
+
+	happened.kind = link_event_kind::CONNECTED;
+	happened.link = slot;
+	of.events.push ( happened );
+	answer.kind = packet_kind::ACCEPT;
+	answer.slot = made.slot;
+	stock::bytes_copy ( answer.key, script.fresh, PACKETS_KEY_BYTES );
+	handshake_proof ( keys.sending, made.slot, answer.tag );
+	hello_write ( answer, made.accept );
+	endpoint_put ( of, from, made.accept.data ( ), made.accept.count ( ), now );
+
+}
+
+void net::endpoint_take_challenge ( endpoint& of, const hello& given, int64_t now ) {
+
+	link& mine = of.links [ 0 ];
+
+	if ( handshake_key_given ( of.settings.server_key ) && !stock::bytes_equal ( of.settings.server_key, given.key, PACKETS_KEY_BYTES ) ) {
+
+		endpoint_end ( of, 0, link_end::WRONG_SERVER, now );
+
+		return;
+
+	}
+
+	stock::bytes_copy ( mine.token, given.token, PACKETS_TOKEN_BYTES );
+	stock::bytes_copy ( mine.script.server, given.key, PACKETS_KEY_BYTES );
+	mine.state = link_state::RESPONDING;
+	mine.last_sent = now - of.settings.retry;
+
+}
+
+void net::endpoint_take_accept ( endpoint& of, const hello& given, int64_t now ) {
+
+	link& mine = of.links [ 0 ];
+	uint8_t proof [ PACKETS_TAG_BYTES ] = { };
+
+	stock::bytes_copy ( mine.script.fresh, given.key, PACKETS_KEY_BYTES );
+
+	bool agreed = handshake_client_keys ( mine.script, mine.secret, mine.keys );
+
+	handshake_proof ( mine.keys.receiving, given.slot, proof );
+
+	if ( !agreed || !stock::sealing_same ( proof, given.tag, PACKETS_TAG_BYTES ) ) {
+
+		of.counters.forged++;
+
+		return;
+
+	}
+
+	stock::bytes_zero ( mine.secret, PACKETS_KEY_BYTES );
+	mine.slot = given.slot;
+	link_begin ( mine, now, of.settings );
+	mine.last_sent = now - of.settings.keep_alive;
+
+	link_event happened;
+
+	happened.kind = link_event_kind::CONNECTED;
+	happened.link = 0;
+	of.events.push ( happened );
 
 }
 

@@ -502,6 +502,11 @@ SOURCES = \
 	src/sound/mixing/voice/voice.cpp \
 	src/sound/sources/clip/clip.cpp \
 	src/stock/calendar/dates/dates.cpp \
+	src/stock/ciphers/chacha/chacha.cpp \
+	src/stock/ciphers/curve25519/curve25519.cpp \
+	src/stock/ciphers/deriving/deriving.cpp \
+	src/stock/ciphers/poly1305/poly1305.cpp \
+	src/stock/ciphers/sealing/sealing.cpp \
 	src/stock/codecs/adler/adler.cpp \
 	src/stock/codecs/base64/base64.cpp \
 	src/stock/codecs/crc/crc.cpp \
@@ -567,6 +572,7 @@ SOURCES = \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
+	src/tests/ciphers_tests/ciphers_tests.cpp \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
 	src/tests/clips_tests/clips_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
@@ -1367,6 +1373,11 @@ HEADERS = \
 	src/sound/mixing/voice/voice.h \
 	src/sound/sources/clip/clip.h \
 	src/stock/calendar/dates/dates.h \
+	src/stock/ciphers/chacha/chacha.h \
+	src/stock/ciphers/curve25519/curve25519.h \
+	src/stock/ciphers/deriving/deriving.h \
+	src/stock/ciphers/poly1305/poly1305.h \
+	src/stock/ciphers/sealing/sealing.h \
 	src/stock/codecs/adler/adler.h \
 	src/stock/codecs/base64/base64.h \
 	src/stock/codecs/crc/crc.h \
@@ -1443,6 +1454,7 @@ HEADERS = \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
+	src/tests/ciphers_tests/ciphers_tests.h \
 	src/tests/clipboard_tests/clipboard_tests.h \
 	src/tests/clips_tests/clips_tests.h \
 	src/tests/codec_tests/codec_tests.h \

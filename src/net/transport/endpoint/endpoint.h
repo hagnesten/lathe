@@ -12,6 +12,7 @@
 
 #define ENDPOINT_NONE -1
 #define ENDPOINT_RECEIVES_MOST 4096
+#define ENDPOINT_ACCEPTS_MOST 16
 #define ENDPOINT_GOODBYES 3
 #define ENDPOINT_NO_RANDOM "the system gave no random bytes for the connection keys"
 
@@ -32,6 +33,13 @@ namespace net {
 
 	};
 
+	struct endpoint_joining {
+
+		hello said;
+		os::net_address from;
+
+	};
+
 	struct endpoint {
 
 		link_settings settings;
@@ -39,6 +47,9 @@ namespace net {
 		simulator sim;
 		bool serving = false;
 		uint8_t secret [ HANDSHAKE_SECRET_BYTES ] = { };
+		uint8_t identity [ PACKETS_KEY_BYTES ] = { };
+		uint8_t open_key [ PACKETS_KEY_BYTES ] = { };
+		stock::list < endpoint_joining > joining;
 		stock::random_state random;
 		stock::list < link > links;
 		stock::list < link_event > events;
@@ -73,6 +84,14 @@ namespace net {
 	void endpoint_take ( endpoint& of, const uint8_t* bytes, int32_t size, const os::net_address& from, int64_t now );
 
 	void endpoint_take_hello ( endpoint& of, const uint8_t* bytes, int32_t size, const os::net_address& from, int64_t now );
+
+	void endpoint_take_response ( endpoint& of, const hello& given, const os::net_address& from, int64_t now );
+
+	void endpoint_accept ( endpoint& of, const hello& given, const os::net_address& from, int64_t now );
+
+	void endpoint_take_challenge ( endpoint& of, const hello& given, int64_t now );
+
+	void endpoint_take_accept ( endpoint& of, const hello& given, int64_t now );
 
 	void endpoint_put ( endpoint& of, const os::net_address& to, const uint8_t* bytes, int32_t size, int64_t now );
 

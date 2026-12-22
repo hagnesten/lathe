@@ -25,13 +25,17 @@ Datagrams are at most 65507 bytes. Lathe keeps its own packets near 1200 bytes s
 Lathe's transport runs over UDP. A client connects in four packets:
 
 1. The client sends a request with the game's protocol id, its version and a random salt, padded to 256 bytes.
-2. The server answers with a challenge: a 16-byte token made from its secret, the client's address, the salt and the current ten-second window. The server keeps nothing for a request, and its answer is smaller than the request, so a forged sender address gains an attacker nothing.
-3. The client sends the token back, padded to 256 bytes again.
-4. The server checks the token against the sender's address and, if it holds and a slot is free, accepts with a session key and the client's slot number. A full server or a different version answers with a refusal that says why; a different protocol id gets no answer at all.
+2. The server answers with a challenge: its public key and a 16-byte token made from its secret, the client's address, the salt and the current ten-second window. The server keeps nothing for a request, and its answer is smaller than the request, so a forged sender address gains an attacker nothing.
+3. The client sends the token back with a public key made for this connection only, padded to 256 bytes again.
+4. The server checks the token against the sender's address and, if it holds and a slot is free, accepts with a one-time public key of its own, the client's slot number and a proof that it holds the secret behind both of its keys. A full server or a different version answers with a refusal that says why; a different protocol id gets no answer at all.
 
-The server's secret, the session keys and the clients' salts come straight from the operating system's random number source. If the system cannot give any, a server does not open and a client does not connect, and the error says so.
+Both sides then work out the same two keys, one for each direction, and never send them. The keys come from two X25519 exchanges (RFC 7748), one with the server's one-time key and one with its lasting key, run through HKDF-SHA256 (RFC 5869) together with everything the handshake said. The one-time secrets are thrown away, so a server secret that leaks later does not open connections recorded earlier.
 
-After that every packet carries a sequence number, the newest sequence it has received and a 32-bit field for the 32 before that, and ends in a CRC-32C seeded with the session key. A packet whose check fails, that is too short or too long, that names an unknown kind, or whose messages do not add up exactly is dropped whole and counted; nothing in it is used. Connected packets come only from the address that connected.
+A client takes any server's key unless `server_key` names the one to expect; then a server that cannot prove it holds that key is refused. Without it the packets are still hidden from anyone who only listens, but someone who can change packets on the way could stand in for the server. Give the server a lasting key with `identity`, 32 secret bytes kept out of the game's files, and ship `endpoint.open_key`, the public half, with the client.
+
+The server's secrets, the one-time keys and the clients' salts come straight from the operating system's random number source. If the system cannot give any, a server does not open and a client does not connect, and the error says so.
+
+After that every packet carries a sequence number, the newest sequence it has received and a 32-bit field for the 32 before that, and is sealed with ChaCha20-Poly1305 (RFC 8439): the messages are hidden, and a 16-byte tag proves that neither they nor the header were changed. Each packet has its own 64-bit number, of which 16 bits are sent, so a recorded packet does not open again. A packet whose tag is wrong, that is too short or too long, that names an unknown kind, or whose messages do not add up exactly is dropped whole and counted; nothing in it is used. Connected packets come only from the address that connected.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -43,6 +47,8 @@ After that every packet carries a sequence number, the newest sequence it has re
 | `retry`, `connect_most` | 100 ms, 5 s | how often a connecting client repeats itself, and when it gives up |
 | `rate_least`, `rate_start`, `rate_most` | 4, 32, 128 KB/s | the sending budget of each connection |
 | `message_most` | 1 MB | the largest reliable message |
+| `identity` | new each start | the secret key a server is known by |
+| `server_key` | any | the public key a client expects its server to have |
 
 A connection ends because the other side said goodbye (sent three times, so it arrives through loss), because it timed out, or because it was closed here. Each end is told to the game with the reason.
 
@@ -52,7 +58,7 @@ Each connection has three channels:
 
 | Channel | Use | Rules |
 | --- | --- | --- |
-| Unreliable | effects, voice-like streams | may be lost, repeated or arrive out of order; a message must fit one packet (about 1180 bytes); messages the budget cannot carry this tick are dropped |
+| Unreliable | effects, voice-like streams | may be lost, repeated or arrive out of order; a message must fit one packet (1167 bytes); messages the budget cannot carry this tick are dropped |
 | Sequenced | the newest state of one thing | may be lost; an older message never arrives after a newer one, and a message replaced before it was sent is never sent |
 | Reliable | spawns, chat, commands, anything that must arrive | arrives exactly once and in order; resent when not acknowledged within about 1.25 round trips; messages over 1024 bytes are split into parts and put back together, up to `message_most` |
 
