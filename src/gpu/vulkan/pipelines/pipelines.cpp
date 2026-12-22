@@ -420,7 +420,7 @@ void* gpu::vulkan_pipeline_make ( void* native, const pipeline_desc& desc, void*
 	}
 
 	if ( told.flags & VULKAN_PIPELINE_FEEDBACK_VALID && told.flags & VULKAN_PIPELINE_FEEDBACK_FOUND )
-		state.opened->found++;
+		state.opened->found.add ( 1 );
 
 	vulkan_pipeline_object* made = stock::construct < vulkan_pipeline_object > ( stock::allocate ( sizeof ( vulkan_pipeline_object ), stock::memory_tag::GPU ) );
 

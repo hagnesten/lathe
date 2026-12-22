@@ -53,6 +53,10 @@ namespace graphics {
 
 	liquid_look& liquids_look ( mesh_drawer& drawer, int32_t paint );
 
+	void liquids_put ( mesh_drawer& drawer, liquid_look& made );
+
+	sampled_pipeline& liquids_pipeline ( liquid_look& from, gpu::bind_layout layout, const sampled_pipeline& plain, liquid_faces faces );
+
 	gpu::pipeline liquids_take ( mesh_drawer& drawer, int32_t paint, sampled_pipeline& plain, liquid_faces faces );
 
 	bool liquids_use ( mesh_drawer& drawer, gpu::commands list, int32_t paint, sampled_pipeline& plain, liquid_faces faces );

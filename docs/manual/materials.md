@@ -244,13 +244,13 @@ surface paint ( surface made, surface_place at ) {
 
 A material sets what the code reads by name: `set height 1.5`, `set moss_color 0.2 0.4 0.1` or `set speckle_data "pictures/specks.png"`. What it leaves out is 0, or a white picture. One uniform of `float` to `float4` values and eight pictures fit in a material. A `float3` or `float4` whose name ends in `color` is a color and gets a swatch in the editor; a picture whose name ends in `_data` holds plain numbers instead of colors. `import "shaders/noise.shade";` brings in another file, by its path in the game's folder, and materials made from one another inherit the code and its values.
 
-Saving the file changes the scene at once. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
+Saving the file changes the scene a moment later: the code is read and compiled on another thread, and until it is ready the scene keeps the code it had, or shows the material's own fields and pictures when it had none. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
 
 ## Material graphs
 
 ![The Material Graph view with a mossy stone: noise and cells mixed into its color, roughness and bumps](../media/material-graph.png)
 
-A graph paints a material with nodes in place of written code. It is a `.wires` file, named where a `.shade` file would be: `code "graphs/moss.wires"`. Everything said above about code holds for it: it runs at every pixel after the material's own fields and pictures, its named values are set with `set`, saving it changes the scene at once, and a mistake keeps the last graph that worked.
+A graph paints a material with nodes in place of written code. It is a `.wires` file, named where a `.shade` file would be: `code "graphs/moss.wires"`. Everything said above about code holds for it: it runs at every pixel after the material's own fields and pictures, its named values are set with `set`, saving it changes the scene, and a mistake keeps the last graph that worked.
 
 ```
 lathe wires 1

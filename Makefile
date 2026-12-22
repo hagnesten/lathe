@@ -475,6 +475,7 @@ SOURCES = \
 	src/graphics/pictures/pictures.cpp \
 	src/graphics/pieces/pieces.cpp \
 	src/graphics/post/post.cpp \
+	src/graphics/priming/priming.cpp \
 	src/graphics/readying/readying.cpp \
 	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
@@ -1604,6 +1605,7 @@ SOURCES = \
 	src/tests/presetting_tests/presetting_tests.cpp \
 	src/tests/pressing_tests/pressing_tests.cpp \
 	src/tests/previewing_tests/previewing_tests.cpp \
+	src/tests/priming_tests/priming_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
 	src/tests/probing_tests/probing_tests.cpp \
 	src/tests/problem_tests/problem_tests.cpp \
@@ -2547,6 +2549,7 @@ HEADERS = \
 	src/graphics/pictures/pictures.h \
 	src/graphics/pieces/pieces.h \
 	src/graphics/post/post.h \
+	src/graphics/priming/priming.h \
 	src/graphics/readying/readying.h \
 	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \
@@ -3700,6 +3703,7 @@ HEADERS = \
 	src/tests/presetting_tests/presetting_tests.h \
 	src/tests/pressing_tests/pressing_tests.h \
 	src/tests/previewing_tests/previewing_tests.h \
+	src/tests/priming_tests/priming_tests.h \
 	src/tests/printing_tests/printing_tests.h \
 	src/tests/probing_tests/probing_tests.h \
 	src/tests/problem_tests/problem_tests.h \

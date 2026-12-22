@@ -177,6 +177,7 @@ namespace graphics {
 		stock::text problem;
 		stock::text content_root;
 		pack_crew* packs = nullptr;
+		prime_crew* priming = nullptr;
 
 	};
 

@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "graphics/liquids/liquids.h"
 #include "graphics/paints/paints.h"
 #include "jobs/loops/loops.h"
 #include "models/materials/materials.h"
@@ -23,6 +24,14 @@ namespace graphics {
 
 	};
 
+	struct ready_plain {
+
+		sampled_pipeline* plain = nullptr;
+		bool liquid = false;
+		liquid_faces faces = liquid_faces::ALL;
+
+	};
+
 	struct ready_work {
 
 		stock::list < paint_program >* programs = nullptr;
@@ -35,6 +44,8 @@ namespace graphics {
 	bool readying_make ( mesh_drawer& drawer, const ready_wish& wish );
 
 	void readying_programs ( mesh_drawer& drawer, const stock::list < models::material >& looks );
+
+	void readying_plains ( mesh_drawer& drawer, const models::material& look, stock::list < ready_plain >& out );
 
 	void readying_pipelines ( mesh_drawer& drawer, const models::material& look, bool liquids );
 

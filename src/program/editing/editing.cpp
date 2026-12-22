@@ -1732,6 +1732,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	os::pad_reader pads;
 	os::pad_readings read;
 	graphics::pack_crew packs;
+	graphics::prime_crew priming;
+	bool primes = frames <= 0 && graphics::priming_start ( priming );
 	code::live_watch watch;
 	bool watching = frames <= 0 && editing_watch ( state, watch );
 
@@ -2063,6 +2065,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			bool encoded = range != gpu::color_range::STANDARD && editing_hdr_frame ( on, hdr, gpu::surface_format ( on, screen ), width, height );
 
 			paint.packs = &packs;
+			paint.priming = primes ? &priming : nullptr;
 			editing_draw ( made, paint, on, list, encoded ? hdr.picture : image, width, height );
 
 			if ( encoded )
@@ -2158,6 +2161,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	os::pads_reading_stop ( pads );
 	gpu::wait_idle ( on );
 	graphics::packs_stop ( packs );
+	graphics::priming_stop ( priming );
 	graphics::canvas_stop ( paint );
 	editing_hdr_stop ( on, hdr );
 

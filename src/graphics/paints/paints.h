@@ -118,6 +118,8 @@ namespace graphics {
 
 	void paints_values ( const paint_program& of, const models::material& look, stock::list < uint8_t >& out );
 
+	sampled_pipeline& paints_pipeline ( paint_slot& from, const sampled_pipeline& plain );
+
 	gpu::pipeline paints_take ( mesh_drawer& drawer, int32_t paint, sampled_pipeline& plain );
 
 	bool paints_use ( mesh_drawer& drawer, gpu::commands list, int32_t paint, sampled_pipeline& plain );

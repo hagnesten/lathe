@@ -59,6 +59,6 @@ bool gpu::vulkan_kept_copy ( void* native, stock::list < uint8_t >& out ) {
 }
 int32_t gpu::vulkan_kept_found ( void* native ) {
 
-	return static_cast < vulkan_device_state* > ( native )->opened->found;
+	return static_cast < vulkan_device_state* > ( native )->opened->found.load ( );
 
 }

@@ -1,6 +1,7 @@
 #include "graphics/readying/readying.h"
 #include "graphics/liquids/liquids.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/priming/priming.h"
 #include "graphics/reliefs/reliefs.h"
 
 void graphics::ready_work::operator ( ) ( const jobs::piece& part ) const {
@@ -58,19 +59,14 @@ void graphics::readying_programs ( mesh_drawer& drawer, const stock::list < mode
 
 }
 
-void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material& look, bool liquids ) {
-
-	int32_t paint = paints_file ( drawer, look );
+void graphics::readying_plains ( mesh_drawer& drawer, const models::material& look, stock::list < ready_plain >& out ) {
 
 	if ( models::material_solid ( look ) ) {
 
-		sampled_pipeline* drawn [ 3 ] = { &drawer.opaque, &drawer.standing.mesh, &drawer.skinned.mesh };
-
-		for ( sampled_pipeline* one : drawn )
-			paints_take ( drawer, paint, *one );
-
-		if ( liquids )
-			liquids_take ( drawer, paint, drawer.opaque, liquid_faces::ALL );
+		out.push ( { &drawer.opaque } );
+		out.push ( { &drawer.standing.mesh } );
+		out.push ( { &drawer.skinned.mesh } );
+		out.push ( { &drawer.opaque, true, liquid_faces::ALL } );
 
 		return;
 
@@ -82,14 +78,28 @@ void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material&
 
 		sampled_pipeline& plain = adds ? drawer.shine [ side ] : drawer.glass [ side ];
 
-		paints_take ( drawer, paint, plain );
-		paints_take ( drawer, paint, adds ? drawer.skinned.shine [ side ] : drawer.skinned.glass [ side ] );
+		out.push ( { &plain } );
+		out.push ( { adds ? &drawer.skinned.shine [ side ] : &drawer.skinned.glass [ side ] } );
+		out.push ( { &plain, true, liquid_faces::BACKS } );
+		out.push ( { &plain, true, liquid_faces::FRONTS } );
 
-		if ( !liquids )
-			continue;
+	}
 
-		liquids_take ( drawer, paint, plain, liquid_faces::BACKS );
-		liquids_take ( drawer, paint, plain, liquid_faces::FRONTS );
+}
+
+void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material& look, bool liquids ) {
+
+	stock::list < ready_plain > plains;
+	int32_t paint = paints_file ( drawer, look );
+
+	readying_plains ( drawer, look, plains );
+
+	for ( const ready_plain& one : plains ) {
+
+		if ( !one.liquid )
+			paints_take ( drawer, paint, *one.plain );
+		else if ( liquids )
+			liquids_take ( drawer, paint, *one.plain, one.faces );
 
 	}
 
@@ -112,6 +122,7 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 
 	}
 
+	priming_finish ( drawer );
 	readying_programs ( drawer, looks );
 
 	if ( wish.reliefs && !reliefs_ready ( drawer ) )

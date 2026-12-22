@@ -25,6 +25,7 @@
 #include "graphics/liquids/liquids.h"
 #include "graphics/overlaps/overlaps.h"
 #include "graphics/packs/packs.h"
+#include "graphics/priming/priming.h"
 #include "graphics/wind/wind.h"
 #include "stock/containers/lookup/lookup.h"
 #include "graphics/sheets/sheets.h"
@@ -379,6 +380,8 @@ namespace graphics {
 		stock::list < mesh_shadow_set > shadow_sets;
 		stock::list < mesh_picture_slot > picture_files;
 		pack_crew* packs = nullptr;
+		prime_crew* priming = nullptr;
+		bool pours = false;
 		int32_t packs_seen = 0;
 		gpu::shader sky_vertex;
 		gpu::shader sky_pixel;

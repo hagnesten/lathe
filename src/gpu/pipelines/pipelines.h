@@ -251,6 +251,18 @@ namespace gpu {
 
 	};
 
+	struct backend_calls;
+
+	struct pipeline_work {
+
+		pipeline_record kept;
+		const backend_calls* calls = nullptr;
+		void* native = nullptr;
+		void* shaders [ 3 ] = { };
+		void* layouts [ 4 ] = { };
+
+	};
+
 	shader shader_make ( device on, const shader_desc& desc );
 
 	void shader_destroy ( device on, shader which );
@@ -264,6 +276,12 @@ namespace gpu {
 	void bind_set_destroy ( device on, bind_set which );
 
 	pipeline pipeline_make ( device on, const pipeline_desc& desc );
+
+	bool pipeline_prepare ( device on, const pipeline_desc& desc, pipeline_work& out );
+
+	void pipeline_build ( pipeline_work& work );
+
+	pipeline pipeline_finish ( device on, pipeline_work& work );
 
 	bool pipelines_copy ( device on, stock::list < uint8_t >& out );
 

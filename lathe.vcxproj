@@ -469,6 +469,7 @@
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
     <ClCompile Include="src\graphics\pieces\pieces.cpp" />
     <ClCompile Include="src\graphics\post\post.cpp" />
+    <ClCompile Include="src\graphics\priming\priming.cpp" />
     <ClCompile Include="src\graphics\readying\readying.cpp" />
     <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
@@ -1570,6 +1571,7 @@
     <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp" />
     <ClCompile Include="src\tests\pressing_tests\pressing_tests.cpp" />
     <ClCompile Include="src\tests\previewing_tests\previewing_tests.cpp" />
+    <ClCompile Include="src\tests\priming_tests\priming_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
     <ClCompile Include="src\tests\probing_tests\probing_tests.cpp" />
     <ClCompile Include="src\tests\problem_tests\problem_tests.cpp" />
@@ -2513,6 +2515,7 @@
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\pieces\pieces.h" />
     <ClInclude Include="src\graphics\post\post.h" />
+    <ClInclude Include="src\graphics\priming\priming.h" />
     <ClInclude Include="src\graphics\readying\readying.h" />
     <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
@@ -3651,6 +3654,7 @@
     <ClInclude Include="src\tests\presetting_tests\presetting_tests.h" />
     <ClInclude Include="src\tests\pressing_tests\pressing_tests.h" />
     <ClInclude Include="src\tests\previewing_tests\previewing_tests.h" />
+    <ClInclude Include="src\tests\priming_tests\priming_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
     <ClInclude Include="src\tests\probing_tests\probing_tests.h" />
     <ClInclude Include="src\tests\problem_tests\problem_tests.h" />

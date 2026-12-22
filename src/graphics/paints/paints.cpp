@@ -4,6 +4,7 @@
 #include "graphics/panels/panels.h"
 #include "graphics/layering/layering.h"
 #include "graphics/lobes/lobes.h"
+#include "graphics/priming/priming.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/formats/formats.h"
@@ -300,6 +301,19 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 	if ( at >= 0 || drawer.paints.count ( ) >= PAINTS_MOST )
 		return at;
 
+	if ( drawer.priming ) {
+
+		paint_slot waiting;
+
+		waiting.program.code = look.code;
+		waiting.program.layered = models::material_layered ( look );
+		drawer.paints.push ( stock::move ( waiting ) );
+		priming_ask ( drawer, look.code, models::material_layered ( look ) );
+
+		return drawer.paints.count ( ) - 1;
+
+	}
+
 	paint_program read;
 
 	paints_compile ( drawer.content_root, look.code, models::material_layered ( look ), false, read );
@@ -366,14 +380,25 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 
 	for ( paint_slot& one : drawer.paints ) {
 
-		if ( one.program.files.find ( path ) < 0 )
+		bool waiting = drawer.priming && one.program.files.empty ( );
+
+		if ( !waiting && one.program.files.find ( path ) < 0 )
 			continue;
+
+		done++;
+
+		if ( drawer.priming ) {
+
+			priming_ask ( drawer, one.program.code, one.program.layered );
+
+			continue;
+
+		}
 
 		paint_program read;
 
 		paints_compile ( drawer.content_root, one.program.code, one.program.layered, false, read );
 		paints_fill ( drawer, one, read );
-		done++;
 
 	}
 
@@ -418,11 +443,15 @@ gpu::pipeline graphics::paints_take ( mesh_drawer& drawer, int32_t paint, sample
 	if ( paint < 0 )
 		return sampling_take ( drawer.on, plain, drawer.samples );
 
-	paint_slot& from = drawer.paints [ paint ];
+	return sampling_take ( drawer.on, paints_pipeline ( drawer.paints [ paint ], plain ), drawer.samples );
+
+}
+
+graphics::sampled_pipeline& graphics::paints_pipeline ( paint_slot& from, const sampled_pipeline& plain ) {
 
 	for ( paint_pipeline& one : from.pipelines )
 		if ( one.plain == &plain )
-			return sampling_take ( drawer.on, one.own, drawer.samples );
+			return one.own;
 
 	paint_pipeline made;
 
@@ -430,9 +459,7 @@ gpu::pipeline graphics::paints_take ( mesh_drawer& drawer, int32_t paint, sample
 	made.own.desc = plain.desc;
 	made.own.desc.pixel = from.pixel;
 	made.own.desc.layouts [ 2 ] = from.layout;
-	from.pipelines.push ( made );
-
-	return sampling_take ( drawer.on, from.pipelines.back ( ).own, drawer.samples );
+	return from.pipelines.push ( made ).own;
 
 }
 

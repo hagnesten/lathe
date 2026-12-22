@@ -197,57 +197,84 @@ void gpu::bind_set_destroy ( device on, bind_set which ) {
 
 gpu::pipeline gpu::pipeline_make ( device on, const pipeline_desc& desc ) {
 
+	pipeline_work work;
+
+	if ( !pipeline_prepare ( on, desc, work ) )
+		return pipeline ( );
+
+	pipeline_build ( work );
+
+	return pipeline_finish ( on, work );
+
+}
+
+bool gpu::pipeline_prepare ( device on, const pipeline_desc& desc, pipeline_work& out ) {
+
 	device_record* record = device_find ( on );
-	pipeline made;
 
 	if ( !record || desc.layout_count < 0 || desc.layout_count > 4 || desc.draw_data_size < 0 || desc.draw_data_size > GPU_DRAW_DATA_MOST || desc.draw_data_size % 4 != 0 )
-		return made;
+		return false;
 
 	bool compute = desc.compute.value != 0;
 	shader_record* stages [ 3 ] = { record->shaders.find ( desc.vertex.value ), record->shaders.find ( desc.pixel.value ), record->shaders.find ( desc.compute.value ) };
-	void* shaders [ 3 ] = { stages [ 0 ] ? stages [ 0 ]->native : nullptr, stages [ 1 ] ? stages [ 1 ]->native : nullptr, stages [ 2 ] ? stages [ 2 ]->native : nullptr };
-	void* layouts [ 4 ] = { };
 
 	if ( compute ? !stages [ 2 ] || stages [ 2 ]->desc.stage != shader_stage::COMPUTE : !stages [ 0 ] || stages [ 0 ]->desc.stage != shader_stage::VERTEX || ( stages [ 1 ] && stages [ 1 ]->desc.stage != shader_stage::PIXEL ) )
-		return made;
+		return false;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		out.shaders [ i ] = stages [ i ] ? stages [ i ]->native : nullptr;
 
 	for ( int32_t i = 0; i < desc.layout_count; i++ ) {
 
 		bind_layout_record* layout = record->layouts.find ( desc.layouts [ i ].value );
 
 		if ( !layout )
-			return made;
+			return false;
 
-		layouts [ i ] = layout->native;
+		out.layouts [ i ] = layout->native;
 
 	}
 
 	if ( !compute ) {
 
 		if ( desc.color_count < 0 || desc.color_count > GPU_COLOR_TARGETS_MOST || desc.stream_count < 0 || desc.stream_count > GPU_VERTEX_STREAMS_MOST || desc.attribute_count < 0 || desc.attribute_count > GPU_VERTEX_ATTRIBUTES_MOST )
-			return made;
+			return false;
 
 		for ( int32_t i = 0; i < desc.attribute_count; i++ )
 			if ( desc.attributes [ i ].stream < 0 || desc.attributes [ i ].stream >= desc.stream_count )
-				return made;
+				return false;
 
 		if ( desc.depth != format::UNDEFINED && !format_is_depth ( desc.depth ) )
-			return made;
+			return false;
 
 	}
 
-	pipeline_record kept;
+	out.kept.desc = desc;
+	out.kept.name = stock::text ( desc.name ? desc.name : "" );
+	out.kept.desc.name = nullptr;
+	out.kept.compute = compute;
+	out.calls = record->calls;
+	out.native = record->native;
 
-	kept.desc = desc;
-	kept.name = stock::text ( desc.name ? desc.name : "" );
-	kept.desc.name = nullptr;
-	kept.compute = compute;
-	kept.native = record->calls->pipeline_make ( record->native, desc, shaders, layouts, kept.name.get ( ) );
+	return true;
 
-	if ( !kept.native )
+}
+
+void gpu::pipeline_build ( pipeline_work& work ) {
+
+	work.kept.native = work.calls->pipeline_make ( work.native, work.kept.desc, work.shaders, work.layouts, work.kept.name.get ( ) );
+
+}
+
+gpu::pipeline gpu::pipeline_finish ( device on, pipeline_work& work ) {
+
+	device_record* record = device_find ( on );
+	pipeline made;
+
+	if ( !record || !work.kept.native )
 		return made;
 
-	made.value = record->pipelines.add ( kept );
+	made.value = record->pipelines.add ( work.kept );
 	record->pipelines_made++;
 
 	return made;

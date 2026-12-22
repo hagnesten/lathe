@@ -440,6 +440,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 
 	gpu::surface screen = gpu::surface_make ( on, surface_wanted );
 	graphics::pack_crew packs;
+	graphics::prime_crew priming;
 	graphics::canvas paint;
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
 	bool fullscreen = false;
@@ -447,6 +448,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 	packs.folder = stock::path_join ( state.folder, PACKS_SHIPPED );
 	packs.care = graphics::pack_care::BEST;
 	paint.packs = &packs;
+	paint.priming = frames <= 0 && graphics::priming_start ( priming ) ? &priming : nullptr;
 
 	os::pad_reader pads;
 	os::pad_readings read;
@@ -604,6 +606,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 	os::pads_reading_stop ( pads );
 	gpu::wait_idle ( on );
 	graphics::canvas_stop ( paint );
+	graphics::priming_stop ( priming );
 
 	if ( screen.value )
 		gpu::surface_destroy ( on, screen );

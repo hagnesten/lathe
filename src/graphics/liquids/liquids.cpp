@@ -147,9 +147,31 @@ gpu::pipeline graphics::liquids_take ( mesh_drawer& drawer, int32_t paint, sampl
 	if ( !from.pixel.value )
 		return paints_take ( drawer, paint, plain );
 
+	return sampling_take ( drawer.on, liquids_pipeline ( from, paint < 0 ? drawer.layouts [ 2 ] : drawer.paints [ paint ].layout, plain, faces ), drawer.samples );
+
+}
+
+void graphics::liquids_put ( mesh_drawer& drawer, liquid_look& made ) {
+
+	int32_t at = 0;
+
+	while ( at < drawer.liquids.count ( ) && drawer.liquids [ at ].paint != made.paint )
+		at++;
+
+	if ( at == drawer.liquids.count ( ) )
+		drawer.liquids.push ( liquid_look ( ) );
+
+	liquids_drop ( drawer, drawer.liquids [ at ] );
+	drawer.liquids [ at ] = stock::move ( made );
+	made = liquid_look ( );
+
+}
+
+graphics::sampled_pipeline& graphics::liquids_pipeline ( liquid_look& from, gpu::bind_layout layout, const sampled_pipeline& plain, liquid_faces faces ) {
+
 	for ( liquid_pipeline& one : from.pipelines )
 		if ( one.plain == &plain && one.faces == faces )
-			return sampling_take ( drawer.on, one.own, drawer.samples );
+			return one.own;
 
 	liquid_pipeline made;
 
@@ -157,13 +179,11 @@ gpu::pipeline graphics::liquids_take ( mesh_drawer& drawer, int32_t paint, sampl
 	made.faces = faces;
 	made.own.desc = plain.desc;
 	made.own.desc.pixel = from.pixel;
-	made.own.desc.layouts [ 2 ] = paint < 0 ? drawer.layouts [ 2 ] : drawer.paints [ paint ].layout;
+	made.own.desc.layouts [ 2 ] = layout;
 	made.own.desc.depth_write = true;
 	made.own.desc.culling = faces == liquid_faces::ALL ? gpu::cull::NONE : ( faces == liquid_faces::FRONTS ? gpu::cull::BACK : gpu::cull::FRONT );
 	made.own.desc.name = "liquid";
-	from.pipelines.push ( made );
-
-	return sampling_take ( drawer.on, from.pipelines.back ( ).own, drawer.samples );
+	return from.pipelines.push ( made ).own;
 
 }
 

@@ -301,6 +301,7 @@
 #include "tests/presetting_tests/presetting_tests.h"
 #include "tests/pressing_tests/pressing_tests.h"
 #include "tests/previewing_tests/previewing_tests.h"
+#include "tests/priming_tests/priming_tests.h"
 #include "tests/printing_tests/printing_tests.h"
 #include "tests/probing_tests/probing_tests.h"
 #include "tests/problem_tests/problem_tests.h"
@@ -799,6 +800,7 @@ void tests::areas_add ( suite& into ) {
 	presetting_tests ( into );
 	pressing_tests ( into );
 	previewing_tests ( into );
+	priming_tests ( into );
 	printing_tests ( into );
 	probing_tests ( into );
 	problem_tests ( into );

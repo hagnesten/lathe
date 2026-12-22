@@ -2290,6 +2290,7 @@ bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
 void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	standing_end ( drawer.standing );
+	priming_end ( drawer );
 	liquids_end ( drawer );
 	paints_end ( drawer );
 	sampling_drop ( drawer.on, drawer.opaque );

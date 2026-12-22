@@ -951,6 +951,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	paint.meshes.content_root = paint.content_root;
 	paint.meshes.packs = paint.packs;
+	paint.meshes.priming = paint.priming;
 	meshes_follow ( paint.meshes );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
@@ -960,6 +961,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			if ( !item.file.empty ( ) )
 				meshes_file ( paint.meshes, item.file );
 
+			paint.meshes.pours = paint.meshes.pours || item.liquid;
 			materials_file ( paint.meshes, item.material );
 			canvas_sight_item ( paint, item, paint.scenes [ s ].view, paint.targets [ paint.scenes [ s ].target ].width, paint.targets [ paint.scenes [ s ].target ].height );
 			meshes_picture_file ( paint.meshes, item.bumps, false );
@@ -976,6 +978,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	}
 
+	priming_step ( paint.meshes );
 	materials_gather ( paint.meshes );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ )

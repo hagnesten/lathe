@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/threading/atomic/atomic.h"
 #include "gpu/vulkan_api/vulkan_api.h"
 #include "gpu/vulkan/calls/calls.h"
 #include "gpu/device/device.h"
@@ -52,7 +53,7 @@ namespace gpu {
 		vulkan_physical_device_properties properties;
 		vulkan_memory_properties memory;
 		vulkan_pipeline_cache kept = nullptr;
-		int32_t found = 0;
+		stock::atomic < int32_t > found;
 		bool swapchain = false;
 		bool hdr_metadata = false;
 

@@ -1522,6 +1522,9 @@
     <Filter Include="src\graphics\post">
       <UniqueIdentifier>{89845BF7-D52F-5DFC-DACF-5BC87D6AFE59}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\priming">
+      <UniqueIdentifier>{308D2BD6-59A8-98C5-E5C1-23AF30657850}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\readying">
       <UniqueIdentifier>{3A8C38FB-94E5-7BE2-BA3D-0A4C7DFA3770}</UniqueIdentifier>
     </Filter>
@@ -5254,6 +5257,9 @@
     <Filter Include="src\tests\previewing_tests">
       <UniqueIdentifier>{3699D832-BAF7-66BA-9FAF-1384429FB009}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\priming_tests">
+      <UniqueIdentifier>{FF476C8E-F3F5-FFC3-CBCA-2CDCE1602E01}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
@@ -8114,6 +8120,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\post\post.cpp">
       <Filter>src\graphics\post</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\priming\priming.cpp">
+      <Filter>src\graphics\priming</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\readying\readying.cpp">
       <Filter>src\graphics\readying</Filter>
@@ -11418,6 +11427,9 @@
     <ClCompile Include="src\tests\previewing_tests\previewing_tests.cpp">
       <Filter>src\tests\previewing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\priming_tests\priming_tests.cpp">
+      <Filter>src\tests\priming_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
@@ -14242,6 +14254,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\post\post.h">
       <Filter>src\graphics\post</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\priming\priming.h">
+      <Filter>src\graphics\priming</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\readying\readying.h">
       <Filter>src\graphics\readying</Filter>
@@ -17656,6 +17671,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\previewing_tests\previewing_tests.h">
       <Filter>src\tests\previewing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\priming_tests\priming_tests.h">
+      <Filter>src\tests\priming_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
