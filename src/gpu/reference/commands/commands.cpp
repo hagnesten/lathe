@@ -343,7 +343,8 @@ void gpu::reference_copy_texture_run ( const reference_command& step ) {
 	reference_texture& texture = *static_cast < reference_texture* > ( step.second );
 	const texture_copy& region = step.region;
 	format pixels = texture.desc.pixels;
-	int32_t texel_bytes = format_about ( pixels ).block_bytes;
+	const format_facts& facts = format_about ( pixels );
+	int32_t texel_bytes = facts.block_bytes;
 	int32_t part_at = 0;
 	int32_t moved = texel_bytes;
 
@@ -360,22 +361,22 @@ void gpu::reference_copy_texture_run ( const reference_command& step ) {
 
 	}
 
-	int32_t row_pixels = region.row_pixels > 0 ? region.row_pixels : region.width;
-	int32_t rows = region.rows > 0 ? region.rows : region.height;
-	int32_t run = region.part == texture_part::COLOR ? region.width : 1;
+	int32_t row_pixels = ( ( region.row_pixels > 0 ? region.row_pixels : region.width ) + facts.block_width - 1 ) / facts.block_width;
+	int32_t rows = ( ( region.rows > 0 ? region.rows : region.height ) + facts.block_height - 1 ) / facts.block_height;
+	int32_t run = region.part == texture_part::COLOR ? ( region.width + facts.block_width - 1 ) / facts.block_width : 1;
 
 	for ( int32_t layer = 0; layer < region.layers; layer++ ) {
 
 		for ( int32_t z = 0; z < region.depth; z++ ) {
 
-			for ( int32_t y = 0; y < region.height; y++ ) {
+			for ( int32_t y = 0; y < region.height; y += facts.block_height ) {
 
-				for ( int32_t x = 0; x < region.width; x += run ) {
+				for ( int32_t x = 0; x < region.width; x += run * facts.block_width ) {
 
-					int64_t buffer_at = region.buffer_offset + ( ( static_cast < int64_t > ( layer ) * region.depth + z ) * rows + y ) * row_pixels * texel_bytes + static_cast < int64_t > ( x ) * texel_bytes;
+					int64_t buffer_at = region.buffer_offset + ( ( static_cast < int64_t > ( layer ) * region.depth + z ) * rows + y / facts.block_height ) * row_pixels * texel_bytes + static_cast < int64_t > ( x / facts.block_width ) * texel_bytes;
 					int64_t texel_at = reference_texel_at ( texture, region.x + x, region.y + y, region.z + z, region.first_layer + layer, region.mip );
 
-					if ( texel_at < 0 || reference_texel_at ( texture, region.x + x + run - 1, region.y + y, region.z + z, region.first_layer + layer, region.mip ) < 0 || buffer_at < 0 || buffer_at + static_cast < int64_t > ( run ) * texel_bytes > buffer.bytes.count ( ) )
+					if ( texel_at < 0 || reference_texel_at ( texture, region.x + x + ( run - 1 ) * facts.block_width, region.y + y, region.z + z, region.first_layer + layer, region.mip ) < 0 || buffer_at < 0 || buffer_at + static_cast < int64_t > ( run ) * texel_bytes > buffer.bytes.count ( ) )
 						continue;
 
 					uint8_t* texel = texture.bytes.data ( ) + texel_at + part_at;

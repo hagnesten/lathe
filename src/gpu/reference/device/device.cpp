@@ -1,5 +1,6 @@
 #include "gpu/reference/device/device.h"
 #include "gpu/reference/commands/commands.h"
+#include "gpu/blocks/blocks.h"
 #include "gpu/formats/formats.h"
 #include "stock/memory/allocator/allocator.h"
 
@@ -71,6 +72,7 @@ void* gpu::reference_open ( const device_options& options, adapter& chosen, limi
 	limit.timestamp_nanoseconds = 1.0;
 	feature = features ( );
 	feature.cube_arrays = true;
+	feature.compression_bc = true;
 	feature.independent_blend = true;
 	feature.indirect_first_instance = true;
 	feature.wireframe = true;
@@ -114,7 +116,7 @@ bool gpu::reference_format_usable ( void* native, format which, uint32_t uses ) 
 
 	const format_facts& facts = format_about ( which );
 
-	if ( which == format::UNDEFINED || facts.packing == format_packing::BLOCKS )
+	if ( which == format::UNDEFINED || ( facts.packing == format_packing::BLOCKS && ( blocks_kind ( which ) == image::block_kind::COUNT || ( uses & ~( GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET | GPU_TEXTURE_COPY_SOURCE ) ) != 0 ) ) )
 		return false;
 
 	if ( ( uses & GPU_TEXTURE_DEPTH_TARGET ) && !facts.depth )

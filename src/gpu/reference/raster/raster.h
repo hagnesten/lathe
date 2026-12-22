@@ -58,6 +58,8 @@ namespace gpu {
 
 	void reference_view_resolve ( const target_native& from, bool first_only );
 
+	void reference_block_read ( format which, const uint8_t* from, int32_t pixel, clear_value& out );
+
 	void reference_texel_read ( void* context, int32_t x, int32_t y, int32_t z, int32_t layer, int32_t mip, uint32_t* texel );
 
 	void reference_texel_write ( void* context, int32_t x, int32_t y, int32_t z, int32_t layer, const uint32_t* texel );

@@ -802,6 +802,9 @@
     <Filter Include="src\gpu\backend">
       <UniqueIdentifier>{D789EAED-0164-5B6E-8F58-B6F5B17002EB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu\blocks">
+      <UniqueIdentifier>{F0CC7B26-9EC1-133F-9BEC-99D19AB1E5FB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu\device">
       <UniqueIdentifier>{E056AF23-4B63-3356-5375-D512FC2D988E}</UniqueIdentifier>
     </Filter>
@@ -1171,11 +1174,32 @@
     <Filter Include="src\image\blocks\bits">
       <UniqueIdentifier>{221D3C41-E127-1EB5-ECC7-902DB069892E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\blocks\bright">
+      <UniqueIdentifier>{EF7153B2-EA59-C72B-2F90-177E03A00BE2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\blocks\colors">
       <UniqueIdentifier>{ECBDA8AA-0B83-38E8-4BAF-C2ACE5BABBC0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\blocks\etc">
       <UniqueIdentifier>{6F2AE6CE-3886-D690-1297-9523A3A8B4FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\fitting">
+      <UniqueIdentifier>{9A03EFDC-D463-BB57-8D04-EB6E6253FB96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\laying">
+      <UniqueIdentifier>{BF2FE7C2-7342-C6DD-5A7B-CF50250665A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\modes">
+      <UniqueIdentifier>{2BDC33D6-5E88-E17E-F36F-CE0B615E0535}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\packing">
+      <UniqueIdentifier>{6E93299C-E901-F5C4-2A90-5A89B08FC817}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\pairs">
+      <UniqueIdentifier>{41B13B45-B155-437D-AAE9-8165C8D6AA7D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\parts">
+      <UniqueIdentifier>{DA0BFAB3-C15D-5D86-1581-5AD0C7AEC5E1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\blocks\surface">
       <UniqueIdentifier>{A35877CF-EC32-BA15-043A-59115CDC7862}</UniqueIdentifier>
@@ -3036,6 +3060,9 @@
     </Filter>
     <Filter Include="src\tests\bit_tools">
       <UniqueIdentifier>{017B6AFE-194B-DF61-1E48-8A54B793F819}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\block_packing_tests">
+      <UniqueIdentifier>{F8C3C282-2414-04F7-6F90-AD7A01E6BB19}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\blocks_tests">
       <UniqueIdentifier>{DBE97F80-6516-E9BF-20F4-D5C4AF5182C9}</UniqueIdentifier>
@@ -5427,6 +5454,9 @@
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <Filter>src\fonts\writing\builder</Filter>
     </ClCompile>
+    <ClCompile Include="src\gpu\blocks\blocks.cpp">
+      <Filter>src\gpu\blocks</Filter>
+    </ClCompile>
     <ClCompile Include="src\gpu\device\device.cpp">
       <Filter>src\gpu\device</Filter>
     </ClCompile>
@@ -5754,11 +5784,32 @@
     <ClCompile Include="src\image\blocks\bits\bits.cpp">
       <Filter>src\image\blocks\bits</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\blocks\bright\bright.cpp">
+      <Filter>src\image\blocks\bright</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\blocks\colors\colors.cpp">
       <Filter>src\image\blocks\colors</Filter>
     </ClCompile>
     <ClCompile Include="src\image\blocks\etc\etc.cpp">
       <Filter>src\image\blocks\etc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\fitting\fitting.cpp">
+      <Filter>src\image\blocks\fitting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\laying\laying.cpp">
+      <Filter>src\image\blocks\laying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\modes\modes.cpp">
+      <Filter>src\image\blocks\modes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\packing\packing.cpp">
+      <Filter>src\image\blocks\packing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\pairs\pairs.cpp">
+      <Filter>src\image\blocks\pairs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\parts\parts.cpp">
+      <Filter>src\image\blocks\parts</Filter>
     </ClCompile>
     <ClCompile Include="src\image\blocks\surface\surface.cpp">
       <Filter>src\image\blocks\surface</Filter>
@@ -7277,6 +7328,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\bit_tools\bit_tools.cpp">
       <Filter>src\tests\bit_tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\block_packing_tests\block_packing_tests.cpp">
+      <Filter>src\tests\block_packing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\blocks_tests\blocks_tests.cpp">
       <Filter>src\tests\blocks_tests</Filter>
@@ -9602,6 +9656,9 @@
     <ClInclude Include="src\gpu\backend\backend.h">
       <Filter>src\gpu\backend</Filter>
     </ClInclude>
+    <ClInclude Include="src\gpu\blocks\blocks.h">
+      <Filter>src\gpu\blocks</Filter>
+    </ClInclude>
     <ClInclude Include="src\gpu\device\device.h">
       <Filter>src\gpu\device</Filter>
     </ClInclude>
@@ -9938,11 +9995,32 @@
     <ClInclude Include="src\image\blocks\bits\bits.h">
       <Filter>src\image\blocks\bits</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\blocks\bright\bright.h">
+      <Filter>src\image\blocks\bright</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\blocks\colors\colors.h">
       <Filter>src\image\blocks\colors</Filter>
     </ClInclude>
     <ClInclude Include="src\image\blocks\etc\etc.h">
       <Filter>src\image\blocks\etc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\fitting\fitting.h">
+      <Filter>src\image\blocks\fitting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\laying\laying.h">
+      <Filter>src\image\blocks\laying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\modes\modes.h">
+      <Filter>src\image\blocks\modes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\packing\packing.h">
+      <Filter>src\image\blocks\packing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\pairs\pairs.h">
+      <Filter>src\image\blocks\pairs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\parts\parts.h">
+      <Filter>src\image\blocks\parts</Filter>
     </ClInclude>
     <ClInclude Include="src\image\blocks\surface\surface.h">
       <Filter>src\image\blocks\surface</Filter>
@@ -11560,6 +11638,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\bit_tools\bit_tools.h">
       <Filter>src\tests\bit_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\block_packing_tests\block_packing_tests.h">
+      <Filter>src\tests\block_packing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\blocks_tests\blocks_tests.h">
       <Filter>src\tests\blocks_tests</Filter>

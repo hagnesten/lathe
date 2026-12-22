@@ -1,4 +1,5 @@
 #include "gpu/reference/objects/objects.h"
+#include "gpu/blocks/blocks.h"
 #include "gpu/formats/formats.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -24,9 +25,10 @@ int64_t gpu::reference_texel_at ( const reference_texture& texture, int32_t x, i
 	if ( x < 0 || y < 0 || z < 0 || x >= width || y >= height || z >= depth )
 		return -1;
 
+	const format_facts& facts = format_about ( desc.pixels );
 	int64_t row = format_row_bytes ( desc.pixels, width );
 
-	return layer * texture.layer_bytes + texture.mip_at [ mip ] + ( static_cast < int64_t > ( z ) * height + y ) * row + static_cast < int64_t > ( x ) * format_about ( desc.pixels ).block_bytes;
+	return layer * texture.layer_bytes + texture.mip_at [ mip ] + z * format_area_bytes ( desc.pixels, width, height ) + y / facts.block_height * row + static_cast < int64_t > ( x / facts.block_width ) * facts.block_bytes;
 
 }
 
@@ -72,7 +74,7 @@ void* gpu::reference_texture_make ( void* native, const texture_desc& desc, cons
 
 	reference_device& device = *static_cast < reference_device* > ( native );
 
-	if ( desc.mips > REFERENCE_MIPS_MOST || format_compressed ( desc.pixels ) )
+	if ( desc.mips > REFERENCE_MIPS_MOST || ( format_compressed ( desc.pixels ) && blocks_kind ( desc.pixels ) == image::block_kind::COUNT ) )
 		return nullptr;
 
 	reference_texture* made = stock::construct < reference_texture > ( stock::allocate ( sizeof ( reference_texture ), stock::memory_tag::GPU ) );

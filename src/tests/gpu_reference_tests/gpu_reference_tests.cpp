@@ -402,7 +402,8 @@ void tests::reference_device_opens_without_hardware ( check& report ) {
 	report.expect ( gpu::device_limits ( on ).texture_2d_most == 16384 && gpu::device_limits ( on ).draw_data_most == GPU_DRAW_DATA_MOST, "with limits like a desktop GPU" );
 	report.expect ( !gpu::device_features ( on ).surfaces, "and no windows to present to" );
 	report.expect ( gpu::format_usable ( on, gpu::format::RGBA8_SRGB, GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COLOR_TARGET ), "sRGB color targets are usable" );
-	report.expect ( !gpu::format_usable ( on, gpu::format::BC7_UNORM, GPU_TEXTURE_SAMPLED ), "compressed formats are not, until their decoders exist" );
+	report.expect ( gpu::format_usable ( on, gpu::format::BC7_UNORM, GPU_TEXTURE_SAMPLED ) && !gpu::format_usable ( on, gpu::format::BC7_UNORM, GPU_TEXTURE_COLOR_TARGET ), "packed blocks can be read, but not drawn into" );
+	report.expect ( !gpu::format_usable ( on, gpu::format::ASTC_4X4_UNORM, GPU_TEXTURE_SAMPLED ), "and block kinds without a reader are refused" );
 	gpu::device_close ( on );
 
 }

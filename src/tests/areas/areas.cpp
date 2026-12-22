@@ -14,6 +14,7 @@
 #include "tests/basis_tests/basis_tests.h"
 #include "tests/billets_tests/billets_tests.h"
 #include "tests/binary_tests/binary_tests.h"
+#include "tests/block_packing_tests/block_packing_tests.h"
 #include "tests/blocks_tests/blocks_tests.h"
 #include "tests/bodies_tests/bodies_tests.h"
 #include "tests/bookmarking_tests/bookmarking_tests.h"
@@ -351,6 +352,7 @@ void tests::areas_add ( suite& into ) {
 	basis_tests ( into );
 	billets_tests ( into );
 	binary_tests ( into );
+	block_packing_tests ( into );
 	blocks_tests ( into );
 	bodies_tests ( into );
 	bookmarking_tests ( into );

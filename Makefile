@@ -262,6 +262,7 @@ SOURCES = \
 	src/fonts/system/system.cpp \
 	src/fonts/text/layout/layout.cpp \
 	src/fonts/writing/builder/builder.cpp \
+	src/gpu/blocks/blocks.cpp \
 	src/gpu/device/device.cpp \
 	src/gpu/drawing/drawing.cpp \
 	src/gpu/formats/formats.cpp \
@@ -371,8 +372,15 @@ SOURCES = \
 	src/image/blocks/bc6/bc6.cpp \
 	src/image/blocks/bc7/bc7.cpp \
 	src/image/blocks/bits/bits.cpp \
+	src/image/blocks/bright/bright.cpp \
 	src/image/blocks/colors/colors.cpp \
 	src/image/blocks/etc/etc.cpp \
+	src/image/blocks/fitting/fitting.cpp \
+	src/image/blocks/laying/laying.cpp \
+	src/image/blocks/modes/modes.cpp \
+	src/image/blocks/packing/packing.cpp \
+	src/image/blocks/pairs/pairs.cpp \
+	src/image/blocks/parts/parts.cpp \
 	src/image/blocks/surface/surface.cpp \
 	src/image/blocks/uastc/uastc.cpp \
 	src/image/bmp/bmp.cpp \
@@ -905,6 +913,7 @@ SOURCES = \
 	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bit_tools/bit_tools.cpp \
+	src/tests/block_packing_tests/block_packing_tests.cpp \
 	src/tests/blocks_tests/blocks_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
 	src/tests/bookmarking_tests/bookmarking_tests.cpp \
@@ -1681,6 +1690,7 @@ HEADERS = \
 	src/fonts/text/layout/layout.h \
 	src/fonts/writing/builder/builder.h \
 	src/gpu/backend/backend.h \
+	src/gpu/blocks/blocks.h \
 	src/gpu/device/device.h \
 	src/gpu/drawing/drawing.h \
 	src/gpu/formats/formats.h \
@@ -1793,8 +1803,15 @@ HEADERS = \
 	src/image/blocks/bc6/bc6.h \
 	src/image/blocks/bc7/bc7.h \
 	src/image/blocks/bits/bits.h \
+	src/image/blocks/bright/bright.h \
 	src/image/blocks/colors/colors.h \
 	src/image/blocks/etc/etc.h \
+	src/image/blocks/fitting/fitting.h \
+	src/image/blocks/laying/laying.h \
+	src/image/blocks/modes/modes.h \
+	src/image/blocks/packing/packing.h \
+	src/image/blocks/pairs/pairs.h \
+	src/image/blocks/parts/parts.h \
 	src/image/blocks/surface/surface.h \
 	src/image/blocks/uastc/uastc.h \
 	src/image/bmp/bmp.h \
@@ -2347,6 +2364,7 @@ HEADERS = \
 	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bit_tools/bit_tools.h \
+	src/tests/block_packing_tests/block_packing_tests.h \
 	src/tests/blocks_tests/blocks_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
 	src/tests/bookmarking_tests/bookmarking_tests.h \

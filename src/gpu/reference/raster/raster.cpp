@@ -1,4 +1,5 @@
 #include "gpu/reference/raster/raster.h"
+#include "gpu/blocks/blocks.h"
 #include "gpu/formats/formats.h"
 #include "shade/processor/run/run.h"
 #include "shade/spirv/words/words.h"
@@ -102,6 +103,28 @@ void gpu::reference_view_resolve ( const target_native& from, bool first_only ) 
 
 }
 
+void gpu::reference_block_read ( format which, const uint8_t* from, int32_t pixel, clear_value& out ) {
+
+	uint16_t rgba [ BLOCK_PIXELS * 4 ];
+	image::block_kind kind = blocks_kind ( which );
+	bool srgb = format_about ( which ).number == format_number::SRGB;
+
+	image::packing_unblock ( from, kind, rgba );
+
+	for ( int32_t c = 0; c < 4; c++ ) {
+
+		uint16_t value = rgba [ pixel * 4 + c ];
+		float stored = static_cast < float > ( value ) / 255.0f;
+
+		if ( image::packing_is_bright ( kind ) )
+			out.real [ c ] = stock::half_to_float ( value );
+		else
+			out.real [ c ] = srgb && c < 3 ? format_srgb_decode ( stored ) : stored;
+
+	}
+
+}
+
 void gpu::reference_texel_read ( void* context, int32_t x, int32_t y, int32_t z, int32_t layer, int32_t mip, uint32_t* texel ) {
 
 	const reference_view& view = *static_cast < const reference_picture_access* > ( context )->view;
@@ -109,7 +132,12 @@ void gpu::reference_texel_read ( void* context, int32_t x, int32_t y, int32_t z,
 	int64_t at = reference_texel_at ( texture, x, y, z, view.desc.first_layer * texture.desc.samples + layer, view.desc.first_mip + mip );
 	clear_value value;
 
-	if ( at < 0 || !format_decode ( view.desc.pixels, texture.bytes.data ( ) + at, value ) )
+	if ( at < 0 )
+		return;
+
+	if ( format_compressed ( view.desc.pixels ) )
+		reference_block_read ( view.desc.pixels, texture.bytes.data ( ) + at, y % 4 * 4 + x % 4, value );
+	else if ( !format_decode ( view.desc.pixels, texture.bytes.data ( ) + at, value ) )
 		return;
 
 	format_number number = format_about ( view.desc.pixels ).number;

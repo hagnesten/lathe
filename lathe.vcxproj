@@ -256,6 +256,7 @@
     <ClCompile Include="src\fonts\system\system.cpp" />
     <ClCompile Include="src\fonts\text\layout\layout.cpp" />
     <ClCompile Include="src\fonts\writing\builder\builder.cpp" />
+    <ClCompile Include="src\gpu\blocks\blocks.cpp" />
     <ClCompile Include="src\gpu\device\device.cpp" />
     <ClCompile Include="src\gpu\drawing\drawing.cpp" />
     <ClCompile Include="src\gpu\formats\formats.cpp" />
@@ -365,8 +366,15 @@
     <ClCompile Include="src\image\blocks\bc6\bc6.cpp" />
     <ClCompile Include="src\image\blocks\bc7\bc7.cpp" />
     <ClCompile Include="src\image\blocks\bits\bits.cpp" />
+    <ClCompile Include="src\image\blocks\bright\bright.cpp" />
     <ClCompile Include="src\image\blocks\colors\colors.cpp" />
     <ClCompile Include="src\image\blocks\etc\etc.cpp" />
+    <ClCompile Include="src\image\blocks\fitting\fitting.cpp" />
+    <ClCompile Include="src\image\blocks\laying\laying.cpp" />
+    <ClCompile Include="src\image\blocks\modes\modes.cpp" />
+    <ClCompile Include="src\image\blocks\packing\packing.cpp" />
+    <ClCompile Include="src\image\blocks\pairs\pairs.cpp" />
+    <ClCompile Include="src\image\blocks\parts\parts.cpp" />
     <ClCompile Include="src\image\blocks\surface\surface.cpp" />
     <ClCompile Include="src\image\blocks\uastc\uastc.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
@@ -873,6 +881,7 @@
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bit_tools\bit_tools.cpp" />
+    <ClCompile Include="src\tests\block_packing_tests\block_packing_tests.cpp" />
     <ClCompile Include="src\tests\blocks_tests\blocks_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
     <ClCompile Include="src\tests\bookmarking_tests\bookmarking_tests.cpp" />
@@ -1649,6 +1658,7 @@
     <ClInclude Include="src\fonts\text\layout\layout.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />
+    <ClInclude Include="src\gpu\blocks\blocks.h" />
     <ClInclude Include="src\gpu\device\device.h" />
     <ClInclude Include="src\gpu\drawing\drawing.h" />
     <ClInclude Include="src\gpu\formats\formats.h" />
@@ -1761,8 +1771,15 @@
     <ClInclude Include="src\image\blocks\bc6\bc6.h" />
     <ClInclude Include="src\image\blocks\bc7\bc7.h" />
     <ClInclude Include="src\image\blocks\bits\bits.h" />
+    <ClInclude Include="src\image\blocks\bright\bright.h" />
     <ClInclude Include="src\image\blocks\colors\colors.h" />
     <ClInclude Include="src\image\blocks\etc\etc.h" />
+    <ClInclude Include="src\image\blocks\fitting\fitting.h" />
+    <ClInclude Include="src\image\blocks\laying\laying.h" />
+    <ClInclude Include="src\image\blocks\modes\modes.h" />
+    <ClInclude Include="src\image\blocks\packing\packing.h" />
+    <ClInclude Include="src\image\blocks\pairs\pairs.h" />
+    <ClInclude Include="src\image\blocks\parts\parts.h" />
     <ClInclude Include="src\image\blocks\surface\surface.h" />
     <ClInclude Include="src\image\blocks\uastc\uastc.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
@@ -2302,6 +2319,7 @@
     <ClInclude Include="src\tests\billets_tests\billets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bit_tools\bit_tools.h" />
+    <ClInclude Include="src\tests\block_packing_tests\block_packing_tests.h" />
     <ClInclude Include="src\tests\blocks_tests\blocks_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
     <ClInclude Include="src\tests\bookmarking_tests\bookmarking_tests.h" />
