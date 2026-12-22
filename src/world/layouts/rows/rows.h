@@ -33,6 +33,9 @@ namespace world {
 		int32_t asset = TYPES_ASSET_NONE;
 		uint8_t replicate = TYPES_REPLICATE_FOLLOW;
 		float step = 0.0f;
+		double least = 0.0;
+		double most = 0.0;
+		const char* tip = "";
 		bool spare = false;
 
 	};

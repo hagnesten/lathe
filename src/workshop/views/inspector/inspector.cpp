@@ -172,6 +172,7 @@ void workshop::views_inspector ( shell& made ) {
 			gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 			gui::keep_start ( ui, name );
 			ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small;
+			gui::tip ( ui, name, field.tip );
 
 			stock::writer key;
 			stock::text edited;
@@ -238,7 +239,7 @@ void workshop::views_inspector ( shell& made ) {
 
 			} else if ( style == INSPECTOR_NUMBERS ) {
 
-				views_inspector_numbers ( made, key.get ( ), field.color, parts, whole, mixed, pending );
+				views_inspector_numbers ( made, key.get ( ), field, parts, whole, mixed, pending );
 
 			} else if ( style == INSPECTOR_GRADIENT ) {
 
@@ -417,7 +418,7 @@ int32_t workshop::views_field_style ( const world::world& in, const world::field
 
 }
 
-void workshop::views_inspector_numbers ( shell& made, const char* key, bool color, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending ) {
+void workshop::views_inspector_numbers ( shell& made, const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending ) {
 
 	gui::context& ui = made.ui;
 	const char* names [ 4 ] = { "x", "y", "z", "w" };
@@ -426,7 +427,7 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, bool colo
 	for ( int32_t i = 0; i < parts.count ( ) && i < INSPECTOR_PARTS_MOST; i++ )
 		gui::number_read ( parts [ i ], values [ i ] );
 
-	if ( color && parts.count ( ) == 4 ) {
+	if ( field.color && parts.count ( ) == 4 ) {
 
 		float shade [ 4 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ), static_cast < float > ( values [ 3 ] ) };
 		int32_t swatch = gui::swatch ( ui, "swatch", shade, CHECK_SIZE + 4.0f );
@@ -448,7 +449,7 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, bool colo
 		gui::grow ( ui, pair, 1.0f );
 		gui::align ( ui, pair, gui::node_align::CENTER );
 
-		if ( parts.count ( ) > 1 && parts.count ( ) <= 4 && !color )
+		if ( parts.count ( ) > 1 && parts.count ( ) <= 4 && !field.color )
 			gui::label ( ui, names [ i ], gui::tone::TEXT_DIM, i );
 
 		int32_t place = ui.nodes.count ( );
@@ -462,6 +463,9 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, bool colo
 
 		if ( done == NUMBER_NONE )
 			continue;
+
+		if ( field.most > field.least )
+			changed = stock::clamp ( changed, field.least, field.most );
 
 		stock::writer values_line;
 

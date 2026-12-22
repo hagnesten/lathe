@@ -114,6 +114,7 @@ static_assert ( TYPES_NET_PEER_SIZE == sizeof ( lathe::net_peer ), "the size of 
 static_assert ( TYPES_FLATTEN_3D_SIZE == sizeof ( lathe::flatten_3d ), "the size of flatten_3d" );
 static_assert ( TYPES_HANDOVER_2D_SIZE == sizeof ( lathe::handover_2d ), "the size of handover_2d" );
 static_assert ( TYPES_FLAT_3D_SIZE == sizeof ( lathe::flat_3d ), "the size of flat_3d" );
+static_assert ( TYPES_DEPTH_3D_SIZE == sizeof ( lathe::depth_3d ), "the size of depth_3d" );
 
 static_assert ( TYPES_SOUND_3D_BUS == __builtin_offsetof ( lathe::sound_3d, bus ), "the place of sound_3d.bus" );
 static_assert ( TYPES_PARTICLES_OVER_LIFE == __builtin_offsetof ( lathe::particles_3d, color_over_life ), "the place of particles_3d.color_over_life" );

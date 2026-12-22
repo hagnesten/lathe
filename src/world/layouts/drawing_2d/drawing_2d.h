@@ -24,9 +24,9 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::camera_2d > [ ] = {
 
-		ROWS_FIELD ( lathe::camera_2d, height ),
-		ROWS_FIELD ( lathe::camera_2d, background, .color = true ),
-		ROWS_FIELD ( lathe::camera_2d, pixels )
+		ROWS_FIELD ( lathe::camera_2d, height, .tip = "Units of the world shown top to bottom" ),
+		ROWS_FIELD ( lathe::camera_2d, background, .color = true, .tip = "The color behind everything; clear draws nothing" ),
+		ROWS_FIELD ( lathe::camera_2d, pixels, .tip = "For pixel art, how many art pixels make one unit; 0 is off" )
 
 	};
 
@@ -35,15 +35,15 @@ namespace world {
 
 		ROWS_FIELD ( lathe::sprite_2d, picture, .asset = TYPES_ASSET_PICTURE ),
 		ROWS_FIELD ( lathe::sprite_2d, color, .color = true ),
-		ROWS_FIELD ( lathe::sprite_2d, size ),
-		ROWS_FIELD ( lathe::sprite_2d, pivot ),
-		ROWS_FIELD ( lathe::sprite_2d, frame ),
-		ROWS_FIELD ( lathe::sprite_2d, columns ),
-		ROWS_FIELD ( lathe::sprite_2d, rows ),
+		ROWS_FIELD ( lathe::sprite_2d, size, .tip = "Width and height, in units" ),
+		ROWS_FIELD ( lathe::sprite_2d, pivot, .tip = "The point of the picture on the entity's place: 0, 0 is the bottom left, 1, 1 the top right" ),
+		ROWS_FIELD ( lathe::sprite_2d, frame, .tip = "The cell of the sheet to show" ),
+		ROWS_FIELD ( lathe::sprite_2d, columns, .tip = "Cells across the sheet" ),
+		ROWS_FIELD ( lathe::sprite_2d, rows, .tip = "Cells down the sheet" ),
 		ROWS_FIELD ( lathe::sprite_2d, flip_x ),
 		ROWS_FIELD ( lathe::sprite_2d, flip_y ),
 		ROWS_FIELD ( lathe::sprite_2d, smooth ),
-		ROWS_FIELD ( lathe::sprite_2d, normals, .asset = TYPES_ASSET_PICTURE )
+		ROWS_FIELD ( lathe::sprite_2d, normals, .asset = TYPES_ASSET_PICTURE, .tip = "A normal map, so 2D lights shape the picture" )
 
 	};
 
@@ -65,11 +65,11 @@ namespace world {
 		ROWS_FIELD ( lathe::tile_map_2d, picture, .asset = TYPES_ASSET_PICTURE ),
 		ROWS_FIELD ( lathe::tile_map_2d, cells ),
 		ROWS_FIELD ( lathe::tile_map_2d, color, .color = true ),
-		ROWS_FIELD ( lathe::tile_map_2d, cell ),
-		ROWS_FIELD ( lathe::tile_map_2d, columns ),
-		ROWS_FIELD ( lathe::tile_map_2d, rows ),
-		ROWS_FIELD ( lathe::tile_map_2d, width ),
-		ROWS_FIELD ( lathe::tile_map_2d, height ),
+		ROWS_FIELD ( lathe::tile_map_2d, cell, .tip = "The size of one tile, in units" ),
+		ROWS_FIELD ( lathe::tile_map_2d, columns, .tip = "Tiles across the sheet" ),
+		ROWS_FIELD ( lathe::tile_map_2d, rows, .tip = "Tiles down the sheet" ),
+		ROWS_FIELD ( lathe::tile_map_2d, width, .tip = "Tiles across the map" ),
+		ROWS_FIELD ( lathe::tile_map_2d, height, .tip = "Tiles down the map" ),
 		ROWS_FIELD ( lathe::tile_map_2d, smooth ),
 		ROWS_FIELD ( lathe::tile_map_2d, solid ),
 		ROWS_FIELD ( lathe::tile_map_2d, layer )
@@ -84,7 +84,7 @@ namespace world {
 		ROWS_FIELD ( lathe::light_2d, intensity ),
 		ROWS_FIELD ( lathe::light_2d, radius ),
 		ROWS_FIELD ( lathe::light_2d, shadows ),
-		ROWS_FIELD ( lathe::light_2d, height )
+		ROWS_FIELD ( lathe::light_2d, height, .tip = "How far above the picture the light stands; it matters for sprites with normals" )
 
 	};
 

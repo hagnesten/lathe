@@ -74,6 +74,18 @@ A module exports one function, `int32_t lathe_module ( lathe::registry* into )`.
 
 `code::module_host` (`src/code/loader/host`) fills the `engine` table for a world and a schedule. `module_register ( host, entry, why )` calls a module's registration function. Types become world type records; a type registered again with the same layout keeps its id, and with another layout is refused. Each system becomes a schedule system whose run builds a `lathe::context` over the world's system context, so its queries walk the world's chunks, its commands go into its own command list in schedule order, and its resources and events are the world's.
 
+## Declaring a built-in component
+
+A component the engine provides is declared once:
+
+1. The struct, with its defaults, in `sdk/lathe/lathe.h` (or `src/world/layouts/own/own.h` when games do not see it).
+2. One row for each member in its family's header under `src/world/layouts`, in the members' order: `ROWS_FIELD ( lathe::sound_3d, pitch, .least = 0.05, .most = 8.0, .tip = "Playback speed; 2 is an octave up" )`. After the member come only the marks it needs: `.names` for the choices of an enum, `.color`, `.asset`, `.replicate`, `.step` for the precision it is sent with, `.least` and `.most` for limits the engine keeps, `.tip` for the inspector, and `.spare` for a member that only fills space.
+3. An id in `type_registry` (`src/world/types/types.h`) and a line in `src/world/layouts/listing/listing.cpp`, at the end, since the order gives the types their ids.
+
+The world's type registry and the code generator's model are both built from these rows. Offsets, sizes, kinds and defaults come from the struct itself. A member with no row, rows out of order, an enum value with no word or a struct that would be stored at another size does not compile, and the error names the type. The `layouts_` tests compare the registry and the model with the rows and name the component that differs.
+
+Engine systems read and write whole components with `cells_read`, `cells_edit` and `cells_put` (`src/world/cells`), never by byte offset; `src/animation/bones` is a short example.
+
 ## Output
 
 `code::module_output` on the host is where a module's drawing and sounds go: functions for shapes, lines, text, transforms and sounds, and a pointer handed back to each. The game points it at its canvas and mixer; tests point it at a recorder. It survives every live swap. A draw system's calls arrive in the order it made them.

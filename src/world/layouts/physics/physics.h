@@ -20,17 +20,17 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::rigid_body_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::rigid_body_3d, kind, .names = rows_names < lathe::body_kind > ( ) ),
-		ROWS_FIELD ( lathe::rigid_body_3d, mass ),
-		ROWS_FIELD ( lathe::rigid_body_3d, linear_damping ),
-		ROWS_FIELD ( lathe::rigid_body_3d, angular_damping ),
-		ROWS_FIELD ( lathe::rigid_body_3d, gravity_scale ),
-		ROWS_FIELD ( lathe::rigid_body_3d, velocity ),
-		ROWS_FIELD ( lathe::rigid_body_3d, angular_velocity ),
-		ROWS_FIELD ( lathe::rigid_body_3d, sleep_time ),
-		ROWS_FIELD ( lathe::rigid_body_3d, can_sleep ),
+		ROWS_FIELD ( lathe::rigid_body_3d, kind, .names = rows_names < lathe::body_kind > ( ), .tip = "Dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, mass, .tip = "Kilograms" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, linear_damping, .tip = "How fast moving dies away, per second" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, angular_damping, .tip = "How fast turning dies away, per second" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, gravity_scale, .tip = "0 floats, 2 falls twice as hard" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, velocity, .tip = "Meters a second" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, angular_velocity, .tip = "Radians a second about each axis" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, sleep_time, .tip = "How long the body has been still, in seconds" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, can_sleep, .tip = "Off keeps the body awake" ),
 		ROWS_FIELD ( lathe::rigid_body_3d, asleep ),
-		ROWS_FIELD ( lathe::rigid_body_3d, lock_rotation )
+		ROWS_FIELD ( lathe::rigid_body_3d, lock_rotation, .tip = "Keeps the body from turning, as for a character" )
 
 	};
 
@@ -38,31 +38,31 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::collider_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::collider_3d, shape, .names = rows_names < lathe::collider_shape > ( ) ),
-		ROWS_FIELD ( lathe::collider_3d, size ),
-		ROWS_FIELD ( lathe::collider_3d, radius ),
-		ROWS_FIELD ( lathe::collider_3d, height ),
-		ROWS_FIELD ( lathe::collider_3d, center ),
-		ROWS_FIELD ( lathe::collider_3d, friction ),
-		ROWS_FIELD ( lathe::collider_3d, bounce ),
-		ROWS_FIELD ( lathe::collider_3d, layer ),
-		ROWS_FIELD ( lathe::collider_3d, sensor )
+		ROWS_FIELD ( lathe::collider_3d, size, .tip = "A box's full size, in meters" ),
+		ROWS_FIELD ( lathe::collider_3d, radius, .tip = "A sphere's, capsule's, cylinder's or cone's radius, in meters" ),
+		ROWS_FIELD ( lathe::collider_3d, height, .tip = "The full height of a capsule, cylinder or cone, in meters" ),
+		ROWS_FIELD ( lathe::collider_3d, center, .tip = "Where the shape sits from the entity's origin" ),
+		ROWS_FIELD ( lathe::collider_3d, friction, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::collider_3d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
+		ROWS_FIELD ( lathe::collider_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::collider_3d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" )
 
 	};
 
 	template < >
 	inline constexpr field_row rows_fields < lathe::rigid_body_2d > [ ] = {
 
-		ROWS_FIELD ( lathe::rigid_body_2d, kind, .names = rows_names < lathe::body_kind > ( ) ),
-		ROWS_FIELD ( lathe::rigid_body_2d, mass ),
-		ROWS_FIELD ( lathe::rigid_body_2d, linear_damping ),
-		ROWS_FIELD ( lathe::rigid_body_2d, angular_damping ),
-		ROWS_FIELD ( lathe::rigid_body_2d, gravity_scale ),
-		ROWS_FIELD ( lathe::rigid_body_2d, velocity ),
-		ROWS_FIELD ( lathe::rigid_body_2d, angular_velocity ),
-		ROWS_FIELD ( lathe::rigid_body_2d, sleep_time ),
-		ROWS_FIELD ( lathe::rigid_body_2d, can_sleep ),
+		ROWS_FIELD ( lathe::rigid_body_2d, kind, .names = rows_names < lathe::body_kind > ( ), .tip = "Dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, mass, .tip = "Kilograms" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, linear_damping, .tip = "How fast moving dies away, per second" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, angular_damping, .tip = "How fast turning dies away, per second" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, gravity_scale, .tip = "0 floats, 2 falls twice as hard" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, velocity, .tip = "Units a second" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, angular_velocity, .tip = "Radians a second" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, sleep_time, .tip = "How long the body has been still, in seconds" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, can_sleep, .tip = "Off keeps the body awake" ),
 		ROWS_FIELD ( lathe::rigid_body_2d, asleep ),
-		ROWS_FIELD ( lathe::rigid_body_2d, lock_rotation )
+		ROWS_FIELD ( lathe::rigid_body_2d, lock_rotation, .tip = "Keeps the body from turning, as for a character" )
 
 	};
 
@@ -70,14 +70,14 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::collider_2d > [ ] = {
 
 		ROWS_FIELD ( lathe::collider_2d, shape, .names = rows_names < lathe::collider_2d_shape > ( ) ),
-		ROWS_FIELD ( lathe::collider_2d, size ),
-		ROWS_FIELD ( lathe::collider_2d, radius ),
-		ROWS_FIELD ( lathe::collider_2d, height ),
-		ROWS_FIELD ( lathe::collider_2d, center ),
-		ROWS_FIELD ( lathe::collider_2d, friction ),
-		ROWS_FIELD ( lathe::collider_2d, bounce ),
-		ROWS_FIELD ( lathe::collider_2d, layer ),
-		ROWS_FIELD ( lathe::collider_2d, sensor )
+		ROWS_FIELD ( lathe::collider_2d, size, .tip = "A box's full size, in units" ),
+		ROWS_FIELD ( lathe::collider_2d, radius, .tip = "A circle's or capsule's radius, in units" ),
+		ROWS_FIELD ( lathe::collider_2d, height, .tip = "The full height of a capsule, in units" ),
+		ROWS_FIELD ( lathe::collider_2d, center, .tip = "Where the shape sits from the entity's origin" ),
+		ROWS_FIELD ( lathe::collider_2d, friction, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::collider_2d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
+		ROWS_FIELD ( lathe::collider_2d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::collider_2d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" )
 
 	};
 

@@ -7,10 +7,10 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::net_entity > [ ] = {
 
-		ROWS_FIELD ( lathe::net_entity, id ),
-		ROWS_FIELD ( lathe::net_entity, owner ),
-		ROWS_FIELD ( lathe::net_entity, priority, .replicate = TYPES_REPLICATE_OFF ),
-		ROWS_FIELD ( lathe::net_entity, distance, .replicate = TYPES_REPLICATE_OFF )
+		ROWS_FIELD ( lathe::net_entity, id, .tip = "The entity's network id, given by the server" ),
+		ROWS_FIELD ( lathe::net_entity, owner, .tip = "The slot of the client that controls it; -1 is the server" ),
+		ROWS_FIELD ( lathe::net_entity, priority, .replicate = TYPES_REPLICATE_OFF, .tip = "How much more often than others it is sent when a snapshot is full" ),
+		ROWS_FIELD ( lathe::net_entity, distance, .replicate = TYPES_REPLICATE_OFF, .tip = "How far from a client's own entity it is still sent; 0 uses the server's setting" )
 
 	};
 

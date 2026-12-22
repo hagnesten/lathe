@@ -248,6 +248,77 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 
 }
 
+void tests::shell_inspector_keeps_ranges_and_shows_tips ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "sound_3d.pitch", "7.97" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* number = shell_field ( made, "7.97" );
+	const gui::node* label = shell_node ( made, gui::node_kind::TEXT, "Pitch" );
+
+	if ( !report.expect ( number && label, "a sound's pitch has a name and a number" ) )
+		return;
+
+	gui::node pitch = *number;
+	gui::node name = *label;
+	float x = pitch.x + pitch.width * 0.5f;
+	float y = pitch.y + pitch.height * 0.5f;
+
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, true );
+	shell_frame_point ( made, x + 40.0f, y, true );
+	report.expect ( journal_text ( bench ).find ( "sound_3d.pitch 8.0" ) >= 0, "dragging a pitch past the highest the mixer plays stops at 8" );
+
+	shell_frame_point ( made, x + 40.0f, y, false );
+	shell_frame_point ( made, x + 40.0f, y, false );
+	pitch = *shell_field ( made, "8.0" );
+	shell_frame_at ( made, &pitch, false );
+	shell_frame_at ( made, &pitch, true );
+	shell_frame_at ( made, &pitch, false );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		made.ui.keys.backspace = true;
+		shell_frame_at ( made, &pitch, false );
+
+	}
+
+	made.ui.keys.typed = stock::text ( "-4" );
+	shell_frame_at ( made, &pitch, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &pitch, false );
+	report.expect ( journal_text ( bench ).find ( "sound_3d.pitch 0.05\n" ) >= 0, "and typing one below the lowest gives exactly 0.05" );
+
+	shell_frame_timed ( made, name.x + 4.0f, name.y + 4.0f, false, 10.0 );
+	shell_frame_timed ( made, name.x + 4.0f, name.y + 4.0f, false, 11.0 );
+
+	bool tip = false;
+
+	for ( const gui::node& shown : made.ui.nodes )
+		tip = tip || ( shown.kind == gui::node_kind::TEXT && shown.words == "Playback speed; 2 is an octave up" );
+
+	report.expect ( tip, "resting on a field's name says what the field does" );
+
+}
+
 void tests::shell_inspector_ends_a_drag_whose_field_goes_away ( check& report ) {
 
 	journal_bench bench;
@@ -489,6 +560,7 @@ void tests::shell_inspector_tests ( suite& into ) {
 	into.add ( "shell_inspector_keeps_typed_numbers_exact", shell_inspector_keeps_typed_numbers_exact );
 	into.add ( "shell_inspector_adds_components_by_their_shown_names", shell_inspector_adds_components_by_their_shown_names );
 	into.add ( "shell_inspector_takes_text_without_quotes", shell_inspector_takes_text_without_quotes );
+	into.add ( "shell_inspector_keeps_ranges_and_shows_tips", shell_inspector_keeps_ranges_and_shows_tips );
 	into.add ( "shell_inspector_ends_a_drag_whose_field_goes_away", shell_inspector_ends_a_drag_whose_field_goes_away );
 
 }

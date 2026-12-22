@@ -54,18 +54,18 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::ik_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::ik_3d, kind, .names = rows_names < lathe::ik_3d_kind > ( ) ),
+		ROWS_FIELD ( lathe::ik_3d, kind, .names = rows_names < lathe::ik_3d_kind > ( ), .tip = "Two bone bends a limb, aim turns a chain of joints, look turns the joint alone" ),
 		ROWS_FIELD ( lathe::ik_3d, spare, .spare = true ),
-		ROWS_FIELD ( lathe::ik_3d, joint ),
-		ROWS_FIELD ( lathe::ik_3d, target ),
+		ROWS_FIELD ( lathe::ik_3d, joint, .tip = "The joint's name in the model" ),
+		ROWS_FIELD ( lathe::ik_3d, target, .tip = "The entity reached for; with none, the offset is a place in the world" ),
 		ROWS_FIELD ( lathe::ik_3d, offset ),
-		ROWS_FIELD ( lathe::ik_3d, pole ),
-		ROWS_FIELD ( lathe::ik_3d, axis ),
-		ROWS_FIELD ( lathe::ik_3d, weight ),
-		ROWS_FIELD ( lathe::ik_3d, chain ),
-		ROWS_FIELD ( lathe::ik_3d, weights ),
-		ROWS_FIELD ( lathe::ik_3d, limit ),
-		ROWS_FIELD ( lathe::ik_3d, order ),
+		ROWS_FIELD ( lathe::ik_3d, pole, .tip = "For two bone, the way the middle joint bends, in the character's space" ),
+		ROWS_FIELD ( lathe::ik_3d, axis, .tip = "For aim and look, the direction in the joint's space that points at the target" ),
+		ROWS_FIELD ( lathe::ik_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the solution is used" ),
+		ROWS_FIELD ( lathe::ik_3d, chain, .least = 1.0, .most = 8.0, .tip = "For aim, how many joints from this one up share the turn" ),
+		ROWS_FIELD ( lathe::ik_3d, weights, .least = 0.0, .most = 1.0, .tip = "For aim, each link's share of the turn, from the joint up" ),
+		ROWS_FIELD ( lathe::ik_3d, limit, .tip = "For aim and look, the farthest the axis turns, in radians; 0 is no limit" ),
+		ROWS_FIELD ( lathe::ik_3d, order, .tip = "Lower orders are solved first" ),
 		ROWS_FIELD ( lathe::ik_3d, padding, .spare = true )
 
 	};
@@ -73,15 +73,15 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::feet_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::feet_3d, left ),
-		ROWS_FIELD ( lathe::feet_3d, right ),
-		ROWS_FIELD ( lathe::feet_3d, height ),
-		ROWS_FIELD ( lathe::feet_3d, above ),
-		ROWS_FIELD ( lathe::feet_3d, reach ),
-		ROWS_FIELD ( lathe::feet_3d, layers ),
-		ROWS_FIELD ( lathe::feet_3d, weight ),
-		ROWS_FIELD ( lathe::feet_3d, pole ),
-		ROWS_FIELD ( lathe::feet_3d, hips ),
+		ROWS_FIELD ( lathe::feet_3d, left, .tip = "The left foot joint's name" ),
+		ROWS_FIELD ( lathe::feet_3d, right, .tip = "The right foot joint's name" ),
+		ROWS_FIELD ( lathe::feet_3d, height, .tip = "How far the ankle is above the sole; 0 takes it from the rest pose" ),
+		ROWS_FIELD ( lathe::feet_3d, above, .tip = "How far above the ankle the ray to the ground starts, in meters" ),
+		ROWS_FIELD ( lathe::feet_3d, reach, .tip = "How far below the ankle the ray to the ground ends, in meters" ),
+		ROWS_FIELD ( lathe::feet_3d, layers, .tip = "A mask of the physics layers the feet stand on" ),
+		ROWS_FIELD ( lathe::feet_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the placement is used" ),
+		ROWS_FIELD ( lathe::feet_3d, pole, .tip = "The way the knees bend, in the character's space" ),
+		ROWS_FIELD ( lathe::feet_3d, hips, .tip = "Lowers the hips when a foot has to reach down" ),
 		ROWS_FIELD ( lathe::feet_3d, spare, .spare = true )
 
 	};
@@ -89,17 +89,17 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::ragdoll_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::ragdoll_3d, active ),
+		ROWS_FIELD ( lathe::ragdoll_3d, active, .tip = "Hands the pose to physics" ),
 		ROWS_FIELD ( lathe::ragdoll_3d, ragdolled ),
 		ROWS_FIELD ( lathe::ragdoll_3d, spare, .spare = true ),
-		ROWS_FIELD ( lathe::ragdoll_3d, recover ),
+		ROWS_FIELD ( lathe::ragdoll_3d, recover, .tip = "Seconds the pose takes to blend back to the animators" ),
 		ROWS_FIELD ( lathe::ragdoll_3d, faded ),
-		ROWS_FIELD ( lathe::ragdoll_3d, mass ),
-		ROWS_FIELD ( lathe::ragdoll_3d, layer ),
-		ROWS_FIELD ( lathe::ragdoll_3d, react ),
-		ROWS_FIELD ( lathe::ragdoll_3d, stiffness ),
-		ROWS_FIELD ( lathe::ragdoll_3d, damping ),
-		ROWS_FIELD ( lathe::ragdoll_3d, description ),
+		ROWS_FIELD ( lathe::ragdoll_3d, mass, .tip = "Kilograms shared by the ragdoll's bodies" ),
+		ROWS_FIELD ( lathe::ragdoll_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer of the ragdoll's bodies" ),
+		ROWS_FIELD ( lathe::ragdoll_3d, react, .tip = "How hard hits turn the bones when it is not ragdolled" ),
+		ROWS_FIELD ( lathe::ragdoll_3d, stiffness, .tip = "How strongly the bones spring back from a hit" ),
+		ROWS_FIELD ( lathe::ragdoll_3d, damping, .tip = "How fast the bones settle after a hit" ),
+		ROWS_FIELD ( lathe::ragdoll_3d, description, .tip = "A ragdoll file; empty makes one from the skeleton" ),
 		ROWS_FIELD ( lathe::ragdoll_3d, state ),
 		ROWS_FIELD ( lathe::ragdoll_3d, back ),
 		ROWS_FIELD ( lathe::ragdoll_3d, reaction )

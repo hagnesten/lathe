@@ -31,13 +31,13 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::ik_2d > [ ] = {
 
-		ROWS_FIELD ( lathe::ik_2d, target ),
-		ROWS_FIELD ( lathe::ik_2d, kind, .names = rows_names < lathe::ik_2d_kind > ( ) ),
-		ROWS_FIELD ( lathe::ik_2d, chain ),
-		ROWS_FIELD ( lathe::ik_2d, iterations ),
-		ROWS_FIELD ( lathe::ik_2d, weight ),
-		ROWS_FIELD ( lathe::ik_2d, order ),
-		ROWS_FIELD ( lathe::ik_2d, flip )
+		ROWS_FIELD ( lathe::ik_2d, target, .tip = "The entity whose place the tip reaches for" ),
+		ROWS_FIELD ( lathe::ik_2d, kind, .names = rows_names < lathe::ik_2d_kind > ( ), .tip = "Two bone bends like an arm or a leg, ccd turns a chain of bones one at a time" ),
+		ROWS_FIELD ( lathe::ik_2d, chain, .least = 1.0, .most = 16.0, .tip = "For ccd, how many bones from this one up take part" ),
+		ROWS_FIELD ( lathe::ik_2d, iterations, .least = 0.0, .most = 64.0, .tip = "For ccd, the most rounds over the chain" ),
+		ROWS_FIELD ( lathe::ik_2d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the solution is used" ),
+		ROWS_FIELD ( lathe::ik_2d, order, .tip = "Lower orders are solved first" ),
+		ROWS_FIELD ( lathe::ik_2d, flip, .tip = "Which side a two-bone limb bends to" )
 
 	};
 

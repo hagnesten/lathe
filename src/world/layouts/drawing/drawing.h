@@ -24,18 +24,18 @@ namespace world {
 
 		ROWS_FIELD ( lathe::mesh_3d, shape, .names = rows_names < lathe::mesh_3d_shape > ( ) ),
 		ROWS_FIELD ( lathe::mesh_3d, color, .color = true ),
-		ROWS_FIELD ( lathe::mesh_3d, metal ),
-		ROWS_FIELD ( lathe::mesh_3d, rough )
+		ROWS_FIELD ( lathe::mesh_3d, metal, .least = 0.0, .most = 1.0, .tip = "0 for paint, wood or stone, 1 for bare metal" ),
+		ROWS_FIELD ( lathe::mesh_3d, rough, .least = 0.0, .most = 1.0, .tip = "0 for a mirror finish, 1 for chalk" )
 
 	};
 
 	template < >
 	inline constexpr field_row rows_fields < lathe::camera_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::camera_3d, field_y ),
-		ROWS_FIELD ( lathe::camera_3d, near ),
-		ROWS_FIELD ( lathe::camera_3d, far ),
-		ROWS_FIELD ( lathe::camera_3d, background, .color = true )
+		ROWS_FIELD ( lathe::camera_3d, field_y, .tip = "The lens's height, in degrees" ),
+		ROWS_FIELD ( lathe::camera_3d, near, .tip = "The nearest distance drawn, in meters" ),
+		ROWS_FIELD ( lathe::camera_3d, far, .tip = "The farthest distance drawn, in meters" ),
+		ROWS_FIELD ( lathe::camera_3d, background, .color = true, .tip = "The color behind everything" )
 
 	};
 
@@ -45,10 +45,10 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, kind, .names = rows_names < lathe::light_3d_kind > ( ) ),
 		ROWS_FIELD ( lathe::light_3d, color, .color = true ),
 		ROWS_FIELD ( lathe::light_3d, intensity ),
-		ROWS_FIELD ( lathe::light_3d, range ),
-		ROWS_FIELD ( lathe::light_3d, cone ),
-		ROWS_FIELD ( lathe::light_3d, inner ),
-		ROWS_FIELD ( lathe::light_3d, shadows )
+		ROWS_FIELD ( lathe::light_3d, range, .tip = "How far a point or spot light reaches, in meters" ),
+		ROWS_FIELD ( lathe::light_3d, cone, .least = 1.0, .most = 179.0, .tip = "A spot light's full angle, in degrees" ),
+		ROWS_FIELD ( lathe::light_3d, inner, .least = 0.0, .most = 179.0, .tip = "The angle inside the cone at full strength, in degrees" ),
+		ROWS_FIELD ( lathe::light_3d, shadows, .tip = "Whether the light casts shadows" )
 
 	};
 
@@ -63,8 +63,8 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::animation_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::animation_3d, clip ),
-		ROWS_FIELD ( lathe::animation_3d, time ),
-		ROWS_FIELD ( lathe::animation_3d, speed ),
+		ROWS_FIELD ( lathe::animation_3d, time, .tip = "Where the clip is, in seconds" ),
+		ROWS_FIELD ( lathe::animation_3d, speed, .tip = "2 plays twice as fast" ),
 		ROWS_FIELD ( lathe::animation_3d, start ),
 		ROWS_FIELD ( lathe::animation_3d, loop ),
 		ROWS_FIELD ( lathe::animation_3d, playing )
@@ -74,28 +74,28 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::post_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::post_3d, exposure ),
-		ROWS_FIELD ( lathe::post_3d, tone, .names = rows_names < lathe::post_3d_tone > ( ) ),
-		ROWS_FIELD ( lathe::post_3d, bloom ),
-		ROWS_FIELD ( lathe::post_3d, bloom_threshold ),
-		ROWS_FIELD ( lathe::post_3d, vignette ),
-		ROWS_FIELD ( lathe::post_3d, saturation ),
-		ROWS_FIELD ( lathe::post_3d, contrast ),
-		ROWS_FIELD ( lathe::post_3d, smoothing )
+		ROWS_FIELD ( lathe::post_3d, exposure, .least = -16.0, .most = 16.0, .tip = "Stops of light added first: 1 doubles, -1 halves" ),
+		ROWS_FIELD ( lathe::post_3d, tone, .names = rows_names < lathe::post_3d_tone > ( ), .tip = "The curve from light to screen" ),
+		ROWS_FIELD ( lathe::post_3d, bloom, .least = 0.0, .most = 16.0, .tip = "How strongly light above the threshold glows; 0 is off" ),
+		ROWS_FIELD ( lathe::post_3d, bloom_threshold, .tip = "The brightness, after exposure, where glowing starts" ),
+		ROWS_FIELD ( lathe::post_3d, vignette, .least = 0.0, .most = 1.0, .tip = "How much the corners darken" ),
+		ROWS_FIELD ( lathe::post_3d, saturation, .least = 0.0, .most = 4.0, .tip = "0 is gray, above 1 more colorful" ),
+		ROWS_FIELD ( lathe::post_3d, contrast, .least = 0.0, .most = 4.0, .tip = "How far light and dark spread around middle gray" ),
+		ROWS_FIELD ( lathe::post_3d, smoothing, .least = 0.0, .most = 1.0, .tip = "How much stair-stepped edges are smoothed" )
 
 	};
 
 	template < >
 	inline constexpr field_row rows_fields < lathe::sky_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::sky_3d, top, .color = true ),
-		ROWS_FIELD ( lathe::sky_3d, horizon, .color = true ),
-		ROWS_FIELD ( lathe::sky_3d, ground, .color = true ),
-		ROWS_FIELD ( lathe::sky_3d, intensity ),
-		ROWS_FIELD ( lathe::sky_3d, sun_size ),
-		ROWS_FIELD ( lathe::sky_3d, light ),
-		ROWS_FIELD ( lathe::sky_3d, turn ),
-		ROWS_FIELD ( lathe::sky_3d, picture, .asset = TYPES_ASSET_PICTURE )
+		ROWS_FIELD ( lathe::sky_3d, top, .color = true, .tip = "The color straight up" ),
+		ROWS_FIELD ( lathe::sky_3d, horizon, .color = true, .tip = "The color at the horizon" ),
+		ROWS_FIELD ( lathe::sky_3d, ground, .color = true, .tip = "The color straight down" ),
+		ROWS_FIELD ( lathe::sky_3d, intensity, .tip = "How bright the three colors are" ),
+		ROWS_FIELD ( lathe::sky_3d, sun_size, .least = 0.0, .most = 20.0, .tip = "The sun's disc across, in degrees; 0 hides it" ),
+		ROWS_FIELD ( lathe::sky_3d, light, .tip = "How much of the sky lights surfaces" ),
+		ROWS_FIELD ( lathe::sky_3d, turn, .tip = "Degrees the picture turns about the up axis" ),
+		ROWS_FIELD ( lathe::sky_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A panorama to use in place of the three colors" )
 
 	};
 
@@ -104,12 +104,12 @@ namespace world {
 
 		ROWS_FIELD ( lathe::sprite_3d, picture, .asset = TYPES_ASSET_PICTURE ),
 		ROWS_FIELD ( lathe::sprite_3d, color, .color = true ),
-		ROWS_FIELD ( lathe::sprite_3d, size ),
-		ROWS_FIELD ( lathe::sprite_3d, pivot ),
-		ROWS_FIELD ( lathe::sprite_3d, facing, .names = rows_names < lathe::sprite_3d_facing > ( ) ),
-		ROWS_FIELD ( lathe::sprite_3d, cutout ),
-		ROWS_FIELD ( lathe::sprite_3d, shadows ),
-		ROWS_FIELD ( lathe::sprite_3d, smooth ),
+		ROWS_FIELD ( lathe::sprite_3d, size, .tip = "The card's width and height, in meters" ),
+		ROWS_FIELD ( lathe::sprite_3d, pivot, .tip = "The point of the picture on the entity's place: 0, 0 is the bottom left, 1, 1 the top right" ),
+		ROWS_FIELD ( lathe::sprite_3d, facing, .names = rows_names < lathe::sprite_3d_facing > ( ), .tip = "Flat turns with the entity, camera faces the camera, upright turns only about the up axis" ),
+		ROWS_FIELD ( lathe::sprite_3d, cutout, .least = 0.0, .most = 1.0, .tip = "Parts of the picture less opaque than this are cut away" ),
+		ROWS_FIELD ( lathe::sprite_3d, shadows, .tip = "Whether the card casts shadows" ),
+		ROWS_FIELD ( lathe::sprite_3d, smooth, .tip = "Off keeps the edges of pixel art hard" ),
 		ROWS_FIELD ( lathe::sprite_3d, spare, .spare = true )
 
 	};
@@ -117,20 +117,20 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::particles_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::particles_3d, picture, .asset = TYPES_ASSET_PICTURE ),
-		ROWS_FIELD ( lathe::particles_3d, start, .color = true ),
-		ROWS_FIELD ( lathe::particles_3d, end, .color = true ),
-		ROWS_FIELD ( lathe::particles_3d, size_start ),
-		ROWS_FIELD ( lathe::particles_3d, size_end ),
-		ROWS_FIELD ( lathe::particles_3d, rate ),
-		ROWS_FIELD ( lathe::particles_3d, life ),
-		ROWS_FIELD ( lathe::particles_3d, speed ),
-		ROWS_FIELD ( lathe::particles_3d, spread ),
-		ROWS_FIELD ( lathe::particles_3d, gravity ),
-		ROWS_FIELD ( lathe::particles_3d, blend, .names = rows_names < lathe::particles_3d_blend > ( ) ),
-		ROWS_FIELD ( lathe::particles_3d, most ),
+		ROWS_FIELD ( lathe::particles_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "Each particle's picture; empty draws a soft round dot" ),
+		ROWS_FIELD ( lathe::particles_3d, start, .color = true, .tip = "The color at birth" ),
+		ROWS_FIELD ( lathe::particles_3d, end, .color = true, .tip = "The color at death" ),
+		ROWS_FIELD ( lathe::particles_3d, size_start, .tip = "The size at birth, in meters" ),
+		ROWS_FIELD ( lathe::particles_3d, size_end, .tip = "The size at death, in meters" ),
+		ROWS_FIELD ( lathe::particles_3d, rate, .tip = "Particles born each second" ),
+		ROWS_FIELD ( lathe::particles_3d, life, .tip = "Seconds each particle lives" ),
+		ROWS_FIELD ( lathe::particles_3d, speed, .tip = "Meters a second they leave at" ),
+		ROWS_FIELD ( lathe::particles_3d, spread, .tip = "Degrees around the entity's up side they leave within" ),
+		ROWS_FIELD ( lathe::particles_3d, gravity, .tip = "How hard they are pulled down; below zero they rise" ),
+		ROWS_FIELD ( lathe::particles_3d, blend, .names = rows_names < lathe::particles_3d_blend > ( ), .tip = "Add glows over what is behind, alpha covers it" ),
+		ROWS_FIELD ( lathe::particles_3d, most, .least = 0.0, .most = 4096.0, .tip = "The most alive at once; the oldest go first" ),
 		ROWS_FIELD ( lathe::particles_3d, playing ),
-		ROWS_FIELD ( lathe::particles_3d, color_over_life ),
+		ROWS_FIELD ( lathe::particles_3d, color_over_life, .tip = "Multiplies the color from birth, at the left, to death, at the right" ),
 		ROWS_FIELD ( lathe::particles_3d, spare, .spare = true )
 
 	};

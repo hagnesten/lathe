@@ -10,6 +10,8 @@ namespace tests {
 
 	void shell_inspector_checks_and_scrubs ( check& report );
 
+	void shell_inspector_keeps_ranges_and_shows_tips ( check& report );
+
 	void shell_inspector_ends_a_drag_whose_field_goes_away ( check& report );
 
 	void shell_inspector_adds_components_by_their_shown_names ( check& report );

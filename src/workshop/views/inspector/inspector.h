@@ -23,7 +23,7 @@ namespace workshop {
 
 	int32_t views_field_style ( const world::world& in, const world::field_record& field, const stock::text& shown, stock::list < stock::text >& parts, bool& whole );
 
-	void views_inspector_numbers ( shell& made, const char* key, bool color, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending );
+	void views_inspector_numbers ( shell& made, const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending );
 
 	bool views_inspector_shared ( const shell& made, const world::world& in, int32_t type );
 
