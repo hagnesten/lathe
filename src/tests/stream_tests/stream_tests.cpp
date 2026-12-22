@@ -1,5 +1,6 @@
 #include "tests/stream_tests/stream_tests.h"
 #include "tests/sound_tools/sound_tools.h"
+#include "tests/sound_files_tests/sound_files_tests.h"
 #include "tests/vorbis_data/vorbis_data.h"
 #include "sound/formats/wav/wav.h"
 #include "sound/formats/ogg/ogg.h"
@@ -13,6 +14,8 @@
 #include "stock/essentials/endian/endian.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/numbers/random/random.h"
+#include "image/output/output.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -254,6 +257,87 @@ void tests::stream_wav_plays_like_the_whole_file ( check& report ) {
 	}
 
 	sound::stream_close ( source );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::stream_wav_kind_bytes ( const stream_wav_kind& kind, stock::list < uint8_t >& out ) {
+
+	stock::random_state random = stock::random_seeded ( kind.code );
+	stock::list < uint8_t > extra;
+	stock::list < uint8_t > data;
+	int32_t blocks = kind.block_frames > 1 ? STREAM_TESTS_BLOCKS : 100000;
+
+	data.resize ( blocks * kind.block );
+
+	for ( uint8_t& one : data )
+		one = static_cast < uint8_t > ( stock::random_next ( random ) );
+
+	if ( kind.code == WAV_FORMAT_FLOAT )
+		for ( int32_t i = 0; i + 4 <= data.count ( ); i += 4 )
+			stock::write_le32 ( data.data ( ) + i, stock::float_bits ( static_cast < float > ( data [ i ] ) / 256.0f - 0.5f ) );
+
+	if ( kind.block_frames > 1 )
+		image::put_le16 ( extra, static_cast < uint32_t > ( kind.block_frames ) );
+
+	if ( kind.code == WAV_FORMAT_MICROSOFT ) {
+
+		image::put_le16 ( extra, 2 );
+		image::put_le16 ( extra, 256 );
+		image::put_le16 ( extra, 0 );
+		image::put_le16 ( extra, 512 );
+		image::put_le16 ( extra, 0xff00 );
+
+		for ( int32_t i = 0; i < data.count ( ); i += kind.block )
+			for ( int32_t c = 0; c < kind.channels; c++ )
+				data [ i + c ] &= 1;
+
+	}
+
+	sound_files_wav ( kind.code, kind.channels, kind.block, kind.bits, extra, data, blocks * kind.block_frames - ( kind.block_frames > 1 ? 100 : 0 ), out );
+
+}
+
+void tests::stream_every_wav_kind_plays_like_the_whole_file ( check& report ) {
+
+	constexpr stream_wav_kind kinds [ ] = {
+		{ "8-bit", WAV_FORMAT_PCM, 1, 1, 8 },
+		{ "24-bit", WAV_FORMAT_PCM, 2, 6, 24 },
+		{ "32-bit", WAV_FORMAT_PCM, 1, 4, 32 },
+		{ "float", WAV_FORMAT_FLOAT, 2, 8, 32 },
+		{ "A-law", WAV_FORMAT_A_LAW, 1, 1, 8 },
+		{ "mu-law", WAV_FORMAT_MU_LAW, 2, 2, 8 },
+		{ "IMA", WAV_FORMAT_IMA, 2, 256, 4, 249 },
+		{ "Microsoft adaptive", WAV_FORMAT_MICROSOFT, 1, 70, 4, 128 }
+	};
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-stream-kinds", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text path = stock::path_join ( root, "kind.wav" );
+
+	for ( const stream_wav_kind& kind : kinds ) {
+
+		stock::list < uint8_t > bytes;
+		sound::clip whole;
+		sound::wav_facts facts;
+		sound::stream_source source;
+		stock::text why;
+
+		stream_wav_kind_bytes ( kind, bytes );
+		os::file_replace ( path, bytes.data ( ), bytes.count ( ) );
+
+		bool read = sound::wav_read ( bytes.data ( ), bytes.count ( ), whole, facts ) == sound::wav_status::OK;
+		bool fine = read && sound::stream_open ( source, path, false, 0, why ) && source.frames == whole.frames && stream_drain ( source, whole, 0, whole.frames, false, why );
+
+		report.expect ( fine, stock::writer ( ).add ( kind.name ).add ( " samples stream as the whole file reads: " ).add ( why ).take ( ).get ( ) );
+		fine = read && sound::stream_open ( source, path, true, 12345, why ) && stream_drain ( source, whole, 12345, whole.frames, true, why );
+		report.expect ( fine, stock::writer ( ).add ( kind.name ).add ( " samples start in the middle and loop: " ).add ( why ).take ( ).get ( ) );
+		sound::stream_close ( source );
+
+	}
+
 	os::folder_remove_tree ( root );
 
 }
@@ -621,6 +705,7 @@ void tests::stream_crossfade_keeps_the_power_even ( check& report ) {
 void tests::stream_tests ( suite& into ) {
 
 	into.add ( "stream_wav_plays_like_the_whole_file", stream_wav_plays_like_the_whole_file );
+	into.add ( "stream_every_wav_kind_plays_like_the_whole_file", stream_every_wav_kind_plays_like_the_whole_file );
 	into.add ( "stream_ogg_plays_like_the_whole_file", stream_ogg_plays_like_the_whole_file );
 	into.add ( "stream_seeks_and_loops_without_a_seam", stream_seeks_and_loops_without_a_seam );
 	into.add ( "stream_fills_while_it_is_read", stream_fills_while_it_is_read );

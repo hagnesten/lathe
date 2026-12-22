@@ -4,7 +4,7 @@
 #include "stock/strings/text/text.h"
 
 #define KINDS_COUNT 6
-#define KINDS_ENDINGS 30
+#define KINDS_ENDINGS 36
 
 namespace content {
 

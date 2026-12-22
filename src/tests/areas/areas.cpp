@@ -204,6 +204,7 @@
 #include "tests/solids_tests/solids_tests.h"
 #include "tests/solver_tests/solver_tests.h"
 #include "tests/sound_tests/sound_tests.h"
+#include "tests/sound_files_tests/sound_files_tests.h"
 #include "tests/sound_links_tests/sound_links_tests.h"
 #include "tests/space_tests/space_tests.h"
 #include "tests/spawn_tests/spawn_tests.h"
@@ -457,6 +458,7 @@ void tests::areas_add ( suite& into ) {
 	solids_tests ( into );
 	solver_tests ( into );
 	sound_tests ( into );
+	sound_files_tests ( into );
 	sound_links_tests ( into );
 	space_tests ( into );
 	spawn_tests ( into );

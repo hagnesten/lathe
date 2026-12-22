@@ -9,6 +9,7 @@
 #define STREAM_TESTS_WAV_SECONDS 30
 #define STREAM_TESTS_OGG_REPEATS 40
 #define STREAM_TESTS_PAGE 4000
+#define STREAM_TESTS_BLOCKS 400
 
 namespace tests {
 
@@ -20,6 +21,17 @@ namespace tests {
 		uint32_t serial = 0x4C415448u;
 		uint32_t sequence = 0;
 		int64_t granule = -1;
+
+	};
+
+	struct stream_wav_kind {
+
+		const char* name = nullptr;
+		uint16_t code = 0;
+		int32_t channels = 0;
+		int32_t block = 0;
+		int32_t bits = 0;
+		int32_t block_frames = 1;
 
 	};
 
@@ -42,7 +54,11 @@ namespace tests {
 
 	void stream_fill_until_read ( void* given );
 
+	void stream_wav_kind_bytes ( const stream_wav_kind& kind, stock::list < uint8_t >& out );
+
 	void stream_wav_plays_like_the_whole_file ( check& report );
+
+	void stream_every_wav_kind_plays_like_the_whole_file ( check& report );
 
 	void stream_ogg_plays_like_the_whole_file ( check& report );
 

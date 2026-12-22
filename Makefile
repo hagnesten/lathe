@@ -48,7 +48,6 @@ SOURCES = \
 	src/animation/skeletal/machines/machines.cpp \
 	src/animation/skeletal/marks/marks.cpp \
 	src/animation/skeletal/mirroring/mirroring.cpp \
-	src/animation/skeletal/motions/motions.cpp \
 	src/animation/skeletal/packing/packing.cpp \
 	src/animation/skeletal/poses/poses.cpp \
 	src/animation/skeletal/ragdolls/ragdolls.cpp \
@@ -605,7 +604,17 @@ SOURCES = \
 	src/sound/effects/limiter/limiter.cpp \
 	src/sound/effects/reverb/reverb.cpp \
 	src/sound/effects/unit/unit.cpp \
+	src/sound/formats/aiff/aiff.cpp \
+	src/sound/formats/bits/bits.cpp \
+	src/sound/formats/flac/frames/frames.cpp \
+	src/sound/formats/flac/reading/reading.cpp \
+	src/sound/formats/mp3/codes/codes.cpp \
+	src/sound/formats/mp3/frames/frames.cpp \
+	src/sound/formats/mp3/reading/reading.cpp \
+	src/sound/formats/mp3/spectrum/spectrum.cpp \
+	src/sound/formats/mp3/synthesis/synthesis.cpp \
 	src/sound/formats/ogg/ogg.cpp \
+	src/sound/formats/packed/packed.cpp \
 	src/sound/formats/reading/reading.cpp \
 	src/sound/formats/vorbis/bits/bits.cpp \
 	src/sound/formats/vorbis/books/books.cpp \
@@ -697,6 +706,7 @@ SOURCES = \
 	src/tests/assembly_tests/assembly_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
+	src/tests/bit_tools/bit_tools.cpp \
 	src/tests/blocks_tests/blocks_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
 	src/tests/bookmarking_tests/bookmarking_tests.cpp \
@@ -707,7 +717,6 @@ SOURCES = \
 	src/tests/building_tests/building_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
-	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
 	src/tests/ciphers_tests/ciphers_tests.cpp \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
@@ -750,6 +759,7 @@ SOURCES = \
 	src/tests/figures_tests/figures_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
+	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
@@ -777,7 +787,6 @@ SOURCES = \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
-	src/tests/joints_tests/joints_tests.cpp \
 	src/tests/journal_tests/journal_tests.cpp \
 	src/tests/jpeg_tests/jpeg_tests.cpp \
 	src/tests/jpeg_tools/jpeg_tools.cpp \
@@ -823,8 +832,7 @@ SOURCES = \
 	src/tests/monitors_tests/monitors_tests.cpp \
 	src/tests/morphs_tests/morphs_tests.cpp \
 	src/tests/motion_tests/motion_tests.cpp \
-	src/tests/motioning_tests/motioning_tests.cpp \
-	src/tests/motions_tests/motions_tests.cpp \
+	src/tests/mp3_tools/mp3_tools.cpp \
 	src/tests/names_tests/names_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
@@ -902,6 +910,7 @@ SOURCES = \
 	src/tests/sockets_tests/sockets_tests.cpp \
 	src/tests/solids_tests/solids_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
+	src/tests/sound_files_tests/sound_files_tests.cpp \
 	src/tests/sound_links_tests/sound_links_tests.cpp \
 	src/tests/sound_tests/sound_tests.cpp \
 	src/tests/sound_tools/sound_tools.cpp \
@@ -962,7 +971,6 @@ SOURCES = \
 	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
 	src/workshop/building/building.cpp \
-	src/workshop/choices/choices.cpp \
 	src/workshop/choosing/choosing.cpp \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
@@ -995,7 +1003,6 @@ SOURCES = \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
 	src/workshop/mixing/mixing.cpp \
-	src/workshop/motioning/motioning.cpp \
 	src/workshop/naming/naming.cpp \
 	src/workshop/networking/networking.cpp \
 	src/workshop/opening/opening.cpp \
@@ -1034,7 +1041,6 @@ SOURCES = \
 	src/workshop/views/body/body.cpp \
 	src/workshop/views/bones/bones.cpp \
 	src/workshop/views/changes/changes.cpp \
-	src/workshop/views/choices/choices.cpp \
 	src/workshop/views/code/code.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
@@ -1047,7 +1053,6 @@ SOURCES = \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/interface/interface.cpp \
-	src/workshop/views/joints/joints.cpp \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/machine/machine.cpp \
@@ -1120,7 +1125,6 @@ HEADERS = \
 	src/animation/skeletal/machines/machines.h \
 	src/animation/skeletal/marks/marks.h \
 	src/animation/skeletal/mirroring/mirroring.h \
-	src/animation/skeletal/motions/motions.h \
 	src/animation/skeletal/packing/packing.h \
 	src/animation/skeletal/poses/poses.h \
 	src/animation/skeletal/ragdolls/ragdolls.h \
@@ -1693,7 +1697,17 @@ HEADERS = \
 	src/sound/effects/limiter/limiter.h \
 	src/sound/effects/reverb/reverb.h \
 	src/sound/effects/unit/unit.h \
+	src/sound/formats/aiff/aiff.h \
+	src/sound/formats/bits/bits.h \
+	src/sound/formats/flac/frames/frames.h \
+	src/sound/formats/flac/reading/reading.h \
+	src/sound/formats/mp3/codes/codes.h \
+	src/sound/formats/mp3/frames/frames.h \
+	src/sound/formats/mp3/reading/reading.h \
+	src/sound/formats/mp3/spectrum/spectrum.h \
+	src/sound/formats/mp3/synthesis/synthesis.h \
 	src/sound/formats/ogg/ogg.h \
+	src/sound/formats/packed/packed.h \
 	src/sound/formats/reading/reading.h \
 	src/sound/formats/vorbis/bits/bits.h \
 	src/sound/formats/vorbis/books/books.h \
@@ -1796,6 +1810,7 @@ HEADERS = \
 	src/tests/assembly_tests/assembly_tests.h \
 	src/tests/assets_tests/assets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
+	src/tests/bit_tools/bit_tools.h \
 	src/tests/blocks_tests/blocks_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
 	src/tests/bookmarking_tests/bookmarking_tests.h \
@@ -1806,7 +1821,6 @@ HEADERS = \
 	src/tests/building_tests/building_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
-	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
 	src/tests/ciphers_tests/ciphers_tests.h \
 	src/tests/clipboard_tests/clipboard_tests.h \
@@ -1849,6 +1863,7 @@ HEADERS = \
 	src/tests/figures_tests/figures_tests.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
+	src/tests/flac_tools/flac_tools.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
@@ -1876,7 +1891,6 @@ HEADERS = \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/interface_tests/interface_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
-	src/tests/joints_tests/joints_tests.h \
 	src/tests/journal_tests/journal_tests.h \
 	src/tests/jpeg_tests/jpeg_tests.h \
 	src/tests/jpeg_tools/jpeg_tools.h \
@@ -1923,8 +1937,7 @@ HEADERS = \
 	src/tests/monitors_tests/monitors_tests.h \
 	src/tests/morphs_tests/morphs_tests.h \
 	src/tests/motion_tests/motion_tests.h \
-	src/tests/motioning_tests/motioning_tests.h \
-	src/tests/motions_tests/motions_tests.h \
+	src/tests/mp3_tools/mp3_tools.h \
 	src/tests/names_tests/names_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
@@ -2002,6 +2015,7 @@ HEADERS = \
 	src/tests/sockets_tests/sockets_tests.h \
 	src/tests/solids_tests/solids_tests.h \
 	src/tests/solver_tests/solver_tests.h \
+	src/tests/sound_files_tests/sound_files_tests.h \
 	src/tests/sound_links_tests/sound_links_tests.h \
 	src/tests/sound_tests/sound_tests.h \
 	src/tests/sound_tools/sound_tools.h \
@@ -2063,7 +2077,6 @@ HEADERS = \
 	src/workshop/browsing/browsing.h \
 	src/workshop/brushes/brushes.h \
 	src/workshop/building/building.h \
-	src/workshop/choices/choices.h \
 	src/workshop/choosing/choosing.h \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \
@@ -2096,7 +2109,6 @@ HEADERS = \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
 	src/workshop/mixing/mixing.h \
-	src/workshop/motioning/motioning.h \
 	src/workshop/naming/naming.h \
 	src/workshop/networking/networking.h \
 	src/workshop/opening/opening.h \
@@ -2135,7 +2147,6 @@ HEADERS = \
 	src/workshop/views/body/body.h \
 	src/workshop/views/bones/bones.h \
 	src/workshop/views/changes/changes.h \
-	src/workshop/views/choices/choices.h \
 	src/workshop/views/code/code.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \
@@ -2148,7 +2159,6 @@ HEADERS = \
 	src/workshop/views/history/history.h \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/interface/interface.h \
-	src/workshop/views/joints/joints.h \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/machine/machine.h \

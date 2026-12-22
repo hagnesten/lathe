@@ -1,6 +1,7 @@
 #include "sound/sources/wav_feed/wav_feed.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/memory/bytes/bytes.h"
 
 bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& why ) {
 
@@ -21,6 +22,7 @@ bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& w
 	int64_t end = stock::min ( size, static_cast < int64_t > ( stock::read_le32 ( head + 4 ) ) + 8 );
 	int64_t at = 12;
 	int64_t data_size = 0;
+	int64_t counted = -1;
 	bool have_format = false;
 	bool have_data = false;
 
@@ -38,9 +40,11 @@ bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& w
 
 		if ( name == 0x20746D66u ) {
 
-			uint8_t format [ WAV_FEED_FORMAT_MOST ] = { };
+			bool fits = !have_format && chunk <= room && chunk <= WAV_FEED_FORMAT_MOST;
 
-			if ( have_format || chunk > room || chunk > WAV_FEED_FORMAT_MOST || from.read_at ( body, format, chunk, got ) != os::file_error::NONE || got != chunk ) {
+			feed.described.resize ( fits ? static_cast < int32_t > ( chunk ) : 0 );
+
+			if ( !fits || from.read_at ( body, feed.described.data ( ), chunk, got ) != os::file_error::NONE || got != chunk ) {
 
 				why = stock::text ( "its format is damaged" );
 
@@ -48,7 +52,7 @@ bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& w
 
 			}
 
-			wav_status read = wav_read_format ( format, chunk, feed.format );
+			wav_status read = wav_read_format ( feed.described.data ( ), chunk, feed.format );
 
 			if ( read != wav_status::OK ) {
 
@@ -73,6 +77,13 @@ bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& w
 			feed.data_at = body;
 			data_size = stock::min ( static_cast < int64_t > ( chunk ), room );
 			have_data = true;
+
+		} else if ( name == 0x74636166u && chunk >= 4 && chunk <= room ) {
+
+			uint8_t fact [ 4 ] = { };
+
+			if ( from.read_at ( body, fact, 4, got ) == os::file_error::NONE && got == 4 )
+				counted = stock::read_le32 ( fact );
 
 		} else if ( name == 0x6C706D73u && chunk <= room && chunk >= 60 && chunk <= 4096 ) {
 
@@ -106,8 +117,10 @@ bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& w
 
 	}
 
-	feed.frames = data_size / feed.format.block;
-	feed.real = feed.format.code == WAV_FORMAT_FLOAT;
+	feed.frames = data_size / feed.format.block * feed.format.block_frames;
+
+	if ( feed.format.block_frames > 1 && counted >= 0 )
+		feed.frames = stock::min ( feed.frames, counted );
 
 	if ( feed.loop_start < 0 || feed.loop_end <= feed.loop_start || feed.loop_end > feed.frames ) {
 
@@ -128,10 +141,60 @@ bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& w
 
 }
 
+bool sound::wav_feed_unpack ( wav_feed& feed, const os::file& from, int64_t block ) {
+
+	int64_t got = 0;
+
+	if ( feed.block_at == block )
+		return true;
+
+	feed.block_at = -1;
+	feed.bytes.resize ( feed.format.block );
+
+	if ( !feed.block.samples && !feed.block.make ( feed.format.channels, feed.format.sample_rate, feed.format.block_frames ) )
+		return false;
+
+	if ( from.read_at ( feed.data_at + block * feed.format.block, feed.bytes.data ( ), feed.format.block, got ) != os::file_error::NONE || got != feed.format.block )
+		return false;
+
+	if ( !wav_unpack ( feed.bytes.data ( ), feed.format, feed.block ) )
+		return false;
+
+	feed.block_at = block;
+
+	return true;
+
+}
+
+int32_t sound::wav_feed_read_packed ( wav_feed& feed, const os::file& from, int64_t frame, float* const* planes, int32_t count ) {
+
+	int32_t done = 0;
+
+	count = static_cast < int32_t > ( stock::min ( static_cast < int64_t > ( count ), feed.frames - frame ) );
+
+	while ( done < count && wav_feed_unpack ( feed, from, ( frame + done ) / feed.format.block_frames ) ) {
+
+		int32_t inside = static_cast < int32_t > ( ( frame + done ) % feed.format.block_frames );
+		int32_t part = stock::min ( count - done, feed.format.block_frames - inside );
+
+		for ( int32_t c = 0; c < feed.format.channels; c++ )
+			stock::bytes_copy ( planes [ c ] + done, feed.block.plane ( c ) + inside, static_cast < int64_t > ( part ) * static_cast < int64_t > ( sizeof ( float ) ) );
+
+		done += part;
+
+	}
+
+	return done;
+
+}
+
 int32_t sound::wav_feed_read ( wav_feed& feed, const os::file& from, int64_t frame, float* const* planes, int32_t count ) {
 
 	if ( frame < 0 || frame >= feed.frames || count <= 0 )
 		return 0;
+
+	if ( feed.format.code == WAV_FORMAT_MICROSOFT || feed.format.code == WAV_FORMAT_IMA )
+		return wav_feed_read_packed ( feed, from, frame, planes, count );
 
 	int32_t block = feed.format.block;
 	int32_t width = feed.format.bits / 8;
@@ -160,7 +223,7 @@ int32_t sound::wav_feed_read ( wav_feed& feed, const os::file& from, int64_t fra
 
 		for ( int32_t c = 0; c < feed.format.channels; c++ )
 			for ( int32_t i = 0; i < part; i++ )
-				planes [ c ] [ done + i ] = wav_sample ( bytes + static_cast < int64_t > ( i ) * block + c * width, feed.format.bits, feed.real );
+				planes [ c ] [ done + i ] = wav_sample ( bytes + static_cast < int64_t > ( i ) * block + c * width, feed.format.bits, feed.format.code );
 
 		done += part;
 

@@ -69,8 +69,6 @@ void tests::vorbis_decodes_tones_close_to_the_source ( check& report ) {
 
 	}
 
-	report.expect ( sound::reading_known ( stock::text ( "music/theme.OGG" ) ) && sound::reading_known ( stock::text ( "hit.wav" ) ) && !sound::reading_known ( stock::text ( "hit.mp3" ) ), "WAV and Ogg Vorbis are the sound files Lathe reads" );
-
 }
 
 void tests::vorbis_checks_pages_and_survives_damage ( check& report ) {

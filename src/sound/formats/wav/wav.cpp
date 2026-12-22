@@ -1,4 +1,5 @@
 #include "sound/formats/wav/wav.h"
+#include "sound/formats/packed/packed.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -17,6 +18,7 @@ sound::wav_status sound::wav_read ( const uint8_t* bytes, int64_t size, clip& ou
 	bool have_format = false;
 	const uint8_t* data = nullptr;
 	int64_t data_size = 0;
+	int64_t counted = -1;
 	const uint8_t* loop = nullptr;
 	uint32_t loop_size = 0;
 
@@ -57,6 +59,10 @@ sound::wav_status sound::wav_read ( const uint8_t* bytes, int64_t size, clip& ou
 
 			}
 
+		} else if ( name == 0x74636166u && chunk >= 4 && chunk <= room ) {
+
+			counted = stock::read_le32 ( bytes + body );
+
 		} else if ( name == 0x6C706D73u && chunk <= room ) {
 
 			loop = bytes + body;
@@ -71,24 +77,22 @@ sound::wav_status sound::wav_read ( const uint8_t* bytes, int64_t size, clip& ou
 	if ( !have_format || !data )
 		return wav_status::DAMAGED;
 
-	int64_t frames = data_size / format.block;
+	int64_t frames = data_size / format.block * format.block_frames;
+
+	if ( format.block_frames > 1 && counted >= 0 )
+		frames = stock::min ( frames, counted );
 
 	if ( frames > WAV_FRAMES_MOST )
 		return wav_status::UNSUPPORTED;
 
-	bool real = format.code == WAV_FORMAT_FLOAT;
-
 	if ( !out.make ( format.channels, format.sample_rate, static_cast < int32_t > ( frames ) ) )
 		return wav_status::UNSUPPORTED;
 
-	int32_t width = format.bits / 8;
+	if ( !wav_unpack ( data, format, out ) ) {
 
-	for ( int32_t c = 0; c < format.channels; c++ ) {
+		out.clear ( );
 
-		float* plane = out.plane ( c );
-
-		for ( int64_t f = 0; f < frames; f++ )
-			plane [ f ] = wav_sample ( data + f * format.block + c * width, format.bits, real );
+		return wav_status::DAMAGED;
 
 	}
 
@@ -98,7 +102,7 @@ sound::wav_status sound::wav_read ( const uint8_t* bytes, int64_t size, clip& ou
 	facts.channels = format.channels;
 	facts.sample_rate = format.sample_rate;
 	facts.bits = format.bits;
-	facts.real = real;
+	facts.real = format.code == WAV_FORMAT_FLOAT;
 	facts.frames = static_cast < int32_t > ( frames );
 
 	return wav_status::OK;
@@ -130,13 +134,18 @@ sound::wav_status sound::wav_read_format ( const uint8_t* at, uint32_t size, wav
 
 	}
 
-	if ( format.code != WAV_FORMAT_PCM && format.code != WAV_FORMAT_FLOAT )
+	if ( format.code == WAV_FORMAT_MICROSOFT || format.code == WAV_FORMAT_IMA )
+		return wav_read_packing ( at, size, format );
+
+	bool companded = format.code == WAV_FORMAT_A_LAW || format.code == WAV_FORMAT_MU_LAW;
+
+	if ( format.code != WAV_FORMAT_PCM && format.code != WAV_FORMAT_FLOAT && !companded )
 		return wav_status::UNSUPPORTED;
 
 	if ( format.channels < 1 || format.sample_rate < 1 || format.bits % 8 != 0 || format.block != format.channels * ( format.bits / 8 ) )
 		return wav_status::DAMAGED;
 
-	bool known = format.code == WAV_FORMAT_PCM ? ( format.bits == 8 || format.bits == 16 || format.bits == 24 || format.bits == 32 ) : ( format.bits == 32 || format.bits == 64 );
+	bool known = companded ? format.bits == 8 : format.code == WAV_FORMAT_PCM ? ( format.bits == 8 || format.bits == 16 || format.bits == 24 || format.bits == 32 ) : ( format.bits == 32 || format.bits == 64 );
 
 	if ( !known || format.channels > CLIP_CHANNELS_MOST )
 		return wav_status::UNSUPPORTED;
@@ -145,9 +154,80 @@ sound::wav_status sound::wav_read_format ( const uint8_t* at, uint32_t size, wav
 
 }
 
-float sound::wav_sample ( const uint8_t* at, int32_t bits, bool real ) {
+sound::wav_status sound::wav_read_packing ( const uint8_t* at, uint32_t size, wav_format& format ) {
 
-	if ( real )
+	bool microsoft = format.code == WAV_FORMAT_MICROSOFT;
+
+	if ( size < ( microsoft ? 22u : 20u ) || format.channels < 1 || format.sample_rate < 1 )
+		return wav_status::DAMAGED;
+
+	if ( format.bits != 4 || format.channels > CLIP_CHANNELS_MOST )
+		return wav_status::UNSUPPORTED;
+
+	int64_t held = microsoft ? packed_microsoft_frames ( format.channels, format.block ) : packed_ima_frames ( format.channels, format.block );
+
+	format.block_frames = stock::read_le16 ( at + 18 );
+
+	if ( format.block_frames < 1 || format.block_frames > held )
+		return wav_status::DAMAGED;
+
+	if ( microsoft ) {
+
+		format.pair_count = stock::read_le16 ( at + 20 );
+		format.pairs = at + 22;
+
+		if ( format.pair_count < 1 || format.pair_count > PACKED_PAIRS_MOST || size < 22u + static_cast < uint32_t > ( format.pair_count ) * 4u )
+			return wav_status::DAMAGED;
+
+	}
+
+	return wav_status::OK;
+
+}
+
+bool sound::wav_unpack ( const uint8_t* data, const wav_format& format, clip& out ) {
+
+	if ( format.code == WAV_FORMAT_MICROSOFT || format.code == WAV_FORMAT_IMA ) {
+
+		for ( int64_t at = 0; at < out.frames; at += format.block_frames, data += format.block ) {
+
+			int64_t count = stock::min ( static_cast < int64_t > ( format.block_frames ), out.frames - at );
+
+			if ( format.code == WAV_FORMAT_IMA )
+				packed_ima_block ( data, at, count, out );
+			else if ( !packed_microsoft_block ( data, format.pairs, format.pair_count, at, count, out ) )
+				return false;
+
+		}
+
+		return true;
+
+	}
+
+	int32_t width = format.bits / 8;
+
+	for ( int32_t c = 0; c < format.channels; c++ ) {
+
+		float* plane = out.plane ( c );
+
+		for ( int64_t f = 0; f < out.frames; f++ )
+			plane [ f ] = wav_sample ( data + f * format.block + c * width, format.bits, format.code );
+
+	}
+
+	return true;
+
+}
+
+float sound::wav_sample ( const uint8_t* at, int32_t bits, uint32_t code ) {
+
+	if ( code == WAV_FORMAT_A_LAW )
+		return packed_a_law ( at [ 0 ] );
+
+	if ( code == WAV_FORMAT_MU_LAW )
+		return packed_mu_law ( at [ 0 ] );
+
+	if ( code == WAV_FORMAT_FLOAT )
 		return bits == 64 ? static_cast < float > ( stock::double_from_bits ( stock::read_le64 ( at ) ) ) : stock::float_from_bits ( stock::read_le32 ( at ) );
 
 	switch ( bits ) {

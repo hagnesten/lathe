@@ -147,7 +147,7 @@ void tests::wav_refuses_damaged_files ( check& report ) {
 	tests::wav_build ( bytes, WAV_FORMAT_PCM, 1, 8000, 16, data, 4, false );
 	bytes [ 8 ] = 'X';
 	report.expect ( status ( ) == sound::wav_status::NOT_WAVE, "a RIFF file that is not WAVE" );
-	tests::wav_build ( bytes, 2, 1, 8000, 16, data, 4, false );
+	tests::wav_build ( bytes, 0x55, 1, 8000, 16, data, 4, false );
 	report.expect ( status ( ) == sound::wav_status::UNSUPPORTED, "a compressed format" );
 	tests::wav_build ( bytes, WAV_FORMAT_PCM, 1, 8000, 12, data, 4, false );
 	report.expect ( status ( ) == sound::wav_status::DAMAGED, "a depth that is not whole bytes" );

@@ -154,11 +154,11 @@ See-through things are drawn after everything solid, farthest first, without wri
 
 ### Sound in 3D
 
-A `sound_3d` plays a WAV or Ogg Vorbis file from where its entity stands, heard from the 3D camera with the smallest stable id (from the origin facing -Z when there is none).
+A `sound_3d` plays a WAV, AIFF, FLAC, MP3 or Ogg Vorbis file from where its entity stands, heard from the 3D camera with the smallest stable id (from the origin facing -Z when there is none).
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `clip` | empty | a WAV or Ogg Vorbis file in the game's folder: WAV in 16 or 24-bit or float with its loop points if it has a `smpl` chunk, Ogg Vorbis decoded by Lathe's own decoder ([below](#ogg-vorbis)); any rate, which the mixer resamples |
+| `clip` | empty | a sound file in the game's folder ([below](#sound-files)), of any rate, which the mixer resamples |
 | `volume` | 1 | how loud, before distance |
 | `pitch` | 1 | playback speed, so 2 is an octave up |
 | `near` | 1 | within this many meters it plays at full volume |
@@ -170,6 +170,18 @@ A `sound_3d` plays a WAV or Ogg Vorbis file from where its entity stands, heard 
 Past `near`, a sound falls off as one over distance, as real sounds do, and over the last fifth of the way to `far` it fades the rest of the way to nothing, so it never cuts off with a click. It is panned by how far to the camera's right or left it is, at equal power, so it keeps its loudness as it crosses the middle. Volume and pan glide over a few milliseconds each frame, so moving sounds do not crackle. A sound that does not loop plays once; set `playing` off and on to play it again. The engine system `lathe_hear` keeps this up to date in the draw phase, so sound never changes what happens on the tick.
 
 Game code plays one-off sounds with `sounds.play ( "coin" )`, which plays `sounds/coin.wav` from the game's folder, centered and not placed in the world. Every sound goes through Lathe's own mixer (`src/sound`), at most 64 voices mixed out of 256 playing, the quietest kept silent but in step, into the system's sound device at its own rate and channels. The game's mixer file shapes the mix: buses, sends and voices, see [sound.md](sound.md). The editor plays sound only while you play the game in its own window; the self-tests and fed runs never open the sound device.
+
+### Sound files
+
+| Ending | Read |
+| --- | --- |
+| `.wav` | 8, 16, 24 and 32-bit samples, 32 and 64-bit floats, A-law, mu-law, and the 4-bit IMA and Microsoft adaptive kinds; the loop of a `smpl` chunk |
+| `.aif`, `.aiff`, `.aifc` | 8 to 32-bit samples in either byte order, 32 and 64-bit floats, A-law, mu-law and Apple's 4-bit IMA; the loop between the marks its instrument names |
+| `.flac`, `.oga` | 4 to 32 bits and up to 8 channels, on their own or in Ogg pages. Every frame's checksum is checked, and a file with a damaged frame or a missing end is refused |
+| `.mp3` | Layer III of MPEG-1, 2 and 2.5 at 8 to 48 kHz, mono and stereo, any bit rate but free format. The silence an encoder adds at both ends is left out when the file says how long it is; a damaged frame plays as silence |
+| `.ogg` | Vorbis, as told below |
+
+A file is read by what it holds, so one with the wrong ending still plays.
 
 ### Ogg Vorbis
 

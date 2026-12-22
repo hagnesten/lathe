@@ -5,7 +5,11 @@
 #include "sound/sources/clip/clip.h"
 
 #define WAV_FORMAT_PCM 1u
+#define WAV_FORMAT_MICROSOFT 2u
 #define WAV_FORMAT_FLOAT 3u
+#define WAV_FORMAT_A_LAW 6u
+#define WAV_FORMAT_MU_LAW 7u
+#define WAV_FORMAT_IMA 17u
 #define WAV_FORMAT_EXTENSIBLE 0xFFFEu
 #define WAV_FRAMES_MOST 0x7FFFFFFF
 
@@ -46,6 +50,9 @@ namespace sound {
 		int32_t sample_rate = 0;
 		int32_t block = 0;
 		int32_t bits = 0;
+		int32_t block_frames = 1;
+		const uint8_t* pairs = nullptr;
+		int32_t pair_count = 0;
 
 	};
 
@@ -53,7 +60,11 @@ namespace sound {
 
 	wav_status wav_read_format ( const uint8_t* at, uint32_t size, wav_format& format );
 
-	float wav_sample ( const uint8_t* at, int32_t bits, bool real );
+	wav_status wav_read_packing ( const uint8_t* at, uint32_t size, wav_format& format );
+
+	float wav_sample ( const uint8_t* at, int32_t bits, uint32_t code );
+
+	bool wav_unpack ( const uint8_t* data, const wav_format& format, clip& out );
 
 	void wav_read_loop ( const uint8_t* at, uint32_t size, clip& out );
 

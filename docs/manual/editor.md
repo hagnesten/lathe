@@ -174,7 +174,7 @@ Files come into the game in three ways, all through the `content_import` action:
 
 A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
 
-Every picture (PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, OBJ, FBX), sound (WAV, Ogg Vorbis), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
+Every picture (PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, OBJ, FBX), sound (WAV, AIFF, FLAC, MP3, Ogg Vorbis), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
 
 ```
 lathe asset 1
@@ -231,7 +231,7 @@ A field that points at an entity, and a text field that names a file of a known 
 | A link to an entity, such as Parent's Entity or a navigation agent's Mesh | None, then the scene's other entities, not the one the field belongs to |
 | A picture, such as a sprite's, a tile map's, the sky's or particles' Picture | None, then the game's pictures: PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, Aseprite and Photoshop files |
 | A model (`model_3d.path`) | None, then the game's glTF, OBJ and FBX models |
-| A sound (`sound_3d.clip`) | None, then the game's WAV and Ogg Vorbis sounds |
+| A sound (`sound_3d.clip`) | None, then the game's WAV, AIFF, FLAC, MP3 and Ogg Vorbis sounds |
 
 Typing narrows the list, Enter picks the first and a click picks any; the pick is one undoable `field_set` step. None clears a link, or empties a file. Escape or a click outside closes the finder without picking, and Ctrl+K opens the plain finder again. A game's own text field gets the same button when it is named `picture`, `model`, `sound`, `font` or `map`, or ends in one after an underscore, such as `hit_sound`. `field_pick` refuses a field that holds neither a link nor a file, and is not an undo step. The picture is `lathe --editor --act "field_pick id=@... field=parent.entity" --shot docs/media/reference.png --size 1920x1080 --reference`.
 
