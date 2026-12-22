@@ -68,6 +68,7 @@ namespace play {
 		int64_t mixer_looked = 0;
 		int32_t reloads = 0;
 		stock::text mixer_problem;
+		stock::text mood;
 
 		hearing_state ( ) = default;
 
@@ -96,6 +97,8 @@ namespace play {
 	bool hearing_mixer_check ( hearing_state& state );
 
 	void hearing_mixer_fail ( hearing_state& state, const stock::text& why );
+
+	bool hearing_mood ( hearing_state& state, const char* name, float seconds );
 
 	int32_t hearing_bus ( hearing_state& state, const char* name );
 

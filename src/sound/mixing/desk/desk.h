@@ -20,6 +20,9 @@
 #define DESK_VOICES_MOST 131071
 #define DESK_CEILING 0.0f
 #define DESK_RELEASE 0.08f
+#define DESK_MOODS_MOST 64
+#define DESK_MOOD_SECONDS 0.5f
+#define DESK_MOOD_SECONDS_MOST 60.0f
 
 namespace sound {
 
@@ -55,6 +58,33 @@ namespace sound {
 
 	};
 
+	struct desk_mood_gain {
+
+		stock::text bus;
+		float decibels = 0.0f;
+
+	};
+
+	struct desk_mood_effect {
+
+		stock::text bus;
+		stock::text effect;
+		bool turns = false;
+		bool off = false;
+		bool set [ CATALOG_VALUES_MOST ] = { };
+		float values [ CATALOG_VALUES_MOST ] = { };
+
+	};
+
+	struct desk_mood {
+
+		stock::text name;
+		float seconds = DESK_MOOD_SECONDS;
+		stock::list < desk_mood_gain > gains;
+		stock::list < desk_mood_effect > effects;
+
+	};
+
 	struct desk {
 
 		int32_t voices = DESK_VOICES;
@@ -62,6 +92,7 @@ namespace sound {
 		float ceiling = DESK_CEILING;
 		float release = DESK_RELEASE;
 		stock::list < desk_bus > buses;
+		stock::list < desk_mood > moods;
 
 	};
 
@@ -89,6 +120,14 @@ namespace sound {
 
 	bool desk_read_setting ( desk_reader& reader, desk_effect& made );
 
+	int32_t desk_read_value ( desk_reader& reader, effect_kind kind, const char* others, float* values );
+
+	bool desk_read_mood ( desk_reader& reader );
+
+	bool desk_read_mood_gain ( desk_reader& reader, desk_mood& made );
+
+	bool desk_read_mood_effect ( desk_reader& reader, desk_mood& made );
+
 	void desk_say ( stock::writer& into, float value );
 
 	bool desk_check ( const desk& made, stock::text& why );
@@ -112,6 +151,12 @@ namespace sound {
 	void desk_write ( const desk& made, stock::lines_writer& out );
 
 	void desk_write_effect ( const desk_bus& on, const desk_effect& one, stock::lines_writer& out );
+
+	void desk_write_mood ( const desk& made, const desk_mood& one, stock::lines_writer& out );
+
+	int32_t desk_find_mood ( const desk& in, const char* name );
+
+	void desk_lay ( desk& onto, const desk_mood& mood );
 
 	stock::text desk_text ( const desk& made );
 

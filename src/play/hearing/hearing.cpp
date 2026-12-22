@@ -155,6 +155,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.mixer_size = -1;
 	state.mixer_looked = 0;
 	state.reloads = 0;
+	state.mood = stock::text ( );
 
 }
 
@@ -229,7 +230,13 @@ bool play::hearing_mixer_apply ( hearing_state& state, int32_t fade_frames ) {
 	if ( !state.mixer.started ( ) )
 		return false;
 
-	if ( sound::rig_apply ( state.rig, state.mixer, state.desk, fade_frames, why ) )
+	sound::desk laid = state.desk;
+	int32_t mood = sound::desk_find_mood ( state.desk, state.mood.get ( ) );
+
+	if ( mood >= 0 )
+		sound::desk_lay ( laid, state.desk.moods [ mood ] );
+
+	if ( sound::rig_apply ( state.rig, state.mixer, laid, fade_frames, why ) )
 		return true;
 
 	hearing_mixer_fail ( state, why );
@@ -274,6 +281,27 @@ void play::hearing_mixer_fail ( hearing_state& state, const stock::text& why ) {
 
 	state.mixer_problem = stock::writer ( ).add ( "the mixer file " ).add ( stock::path_name ( state.mixer_file ) ).letter ( ' ' ).add ( why ).take ( );
 	state.problem = state.mixer_problem;
+
+}
+
+bool play::hearing_mood ( hearing_state& state, const char* name, float seconds ) {
+
+	stock::text wanted = stock::text ( name ? name : "" );
+	int32_t lead = sound::desk_find_mood ( state.desk, wanted.empty ( ) ? state.mood.get ( ) : wanted.get ( ) );
+
+	if ( lead < 0 && !wanted.empty ( ) ) {
+
+		state.problem = stock::writer ( ).add ( "there is no mood named " ).add ( wanted ).add ( " in the mixer" ).take ( );
+
+		return false;
+
+	}
+
+	float usual = lead >= 0 ? state.desk.moods [ lead ].seconds : 0.0f;
+
+	state.mood = wanted;
+
+	return hearing_mixer_apply ( state, stock::max ( hearing_frames ( state, seconds < 0.0f ? usual : seconds ), HEARING_GLIDE ) );
 
 }
 
@@ -439,6 +467,10 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		case lathe::sound_act::MUSIC:
 
 			return hearing_music ( state, one );
+
+		case lathe::sound_act::MOOD:
+
+			return hearing_mood ( state, one.name, one.seconds );
 
 		default:
 

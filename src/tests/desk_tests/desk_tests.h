@@ -16,6 +16,8 @@ namespace tests {
 
 	void desk_reports_problems_at_their_line ( check& report );
 
+	void desk_reads_moods_and_lays_them_on ( check& report );
+
 	void rig_plays_voices_through_the_file_buses ( check& report );
 
 	void rig_reload_keeps_voices_and_reshapes_the_tree ( check& report );

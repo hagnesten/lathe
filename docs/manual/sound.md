@@ -71,6 +71,24 @@ Here dialogue on `voice` ducks the music, the world sends a share of itself to a
 
 Every filter is a second-order filter worked out from its settings; the reverb is eight delay lines of prime lengths fed back through an orthogonal mix, each line losing just enough on every pass to die away by 60 dB in the time its size gives. The same input gives the same samples on every system. A bus whose sounds have ended keeps its effects ringing until nothing is left of them, and then stops working on them until the next sound.
 
+### Moods
+
+A mood is a second mix kept in the same file: the bus gains and effect settings that differ when the game is paused, underwater or in a fight.
+
+```
+mood underwater over 1.5
+mood underwater gain music -9
+mood underwater effect world low_pass on frequency 500
+```
+
+| Line | Meaning |
+| --- | --- |
+| `mood <name> [over <seconds>]` | Names a mood and how long the mix takes to move into it or back out, 0.5 seconds by default and at most 60 |
+| `mood <name> gain <bus> <dB>` | The bus's gain in that mood |
+| `mood <name> effect <bus> <effect> [on] [off] [<setting> <value>]...` | Settings of an effect already on the bus, by the effect's name, and whether it runs |
+
+`out.mood ( "underwater" )` moves there, gliding every value at once; `out.mood ( nullptr )` moves back. One mood is on at a time, and what it does not name stays as the file has it. Changed again halfway, the mix goes on from where it is.
+
 ### Changing it while the game plays
 
 While the game plays, Lathe looks at the mixer file twice a second. When it changes, the new buses, gains, mutes, solos, sends and effect settings glide in over a few milliseconds and every playing sound carries on: a bus keeps its place by name, a new bus opens, and a removed bus closes and its sounds move to the master. An effect of the same kind and name keeps running with its new settings, wherever it moved on its bus, so a reverb's tail is not cut; a new one fades in. A broken file is not taken; the mixer keeps the last good one and says what is wrong. `voices` and `limiter` take effect the next time the game starts.
@@ -103,10 +121,11 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | `play ( name, volume, pitch )` | Plays `sounds/<name>.wav`, or the file itself when the name has an extension, on the master bus |
 | `play_on ( bus, name, volume, pitch )` | The same, on a bus |
 | `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |
+| `mood ( name, seconds )` | Moves the mix into a [mood](#moods), or with no name back out of it, over `seconds`, or over the mood's own time when left out |
 | `music_end ( seconds )` | Fades the music out |
 | `bus_gain ( bus, decibels, seconds )` | Sets a bus's gain, gliding over `seconds` (0 is at once, at most 60) |
 | `bus_mute ( bus, mute )` | Mutes a bus or lets it be heard |
 | `effect ( bus, effect, setting, value, seconds )` | Sets one setting of an effect by its name on the bus, gliding there over `seconds`: `out.effect ( "world", "low_pass", "frequency", 400.0f, 0.3f )` muffles the world. A value past the setting's range is held to it |
 | `effect_enable ( bus, effect, enabled, seconds )` | Fades an effect in or out over `seconds`, a few milliseconds at least. One that has faded out costs nothing and starts fresh when it comes back |
 
-A gain, mute or effect setting set from game code holds until the mixer file changes that same value. Sound is output only: none of these feed back into tick state, so replays and rollback never depend on them.
+A gain, mute or effect setting set from game code holds until the mixer file or a mood changes that same value. Sound is output only: none of these feed back into tick state, so replays and rollback never depend on them.

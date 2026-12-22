@@ -375,6 +375,57 @@ void tests::hearing_music_loops_and_crossfades ( check& report ) {
 
 }
 
+void tests::hearing_blends_into_a_mood_and_back ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-moods", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text file = stock::path_join ( root, "game.mixer" );
+
+	hearing_tone_file ( stock::path_join ( root, "tone.wav" ) );
+	hearing_write ( file, "lathe mixer 1\nbus world\neffect world high_shelf\nmood far over 0.1\nmood far gain world -6.0206\nmood far effect world high_shelf gain -9\n" );
+
+	play::hearing_state state;
+	lathe::sound_request ask;
+	float left = 0.0f;
+	float right = 0.0f;
+	stock::writer said;
+
+	state.root = root;
+	state.mixer_file = file;
+	play::hearing_start ( state, false );
+	ask.name = "tone.wav";
+	ask.bus = "world";
+	play::hearing_ask ( state, ask );
+	hearing_energy ( state, left, right );
+	ask.act = lathe::sound_act::MOOD;
+	ask.name = "far";
+	ask.seconds = -1.0f;
+	report.expect ( play::hearing_ask ( state, ask ), "game code moves the mix into a mood by name" );
+	hearing_energy ( state, left, right );
+	said.add ( "over the mood's tenth of a second the level glides from one to a half, so the energy is 7/12 of 300: " ).real ( left );
+	report.expect ( stock::abs ( left - 175.0f ) < 10.0f, said.get ( ) );
+	hearing_energy ( state, left, right );
+	hearing_energy ( state, left, right );
+	report.expect ( stock::abs ( left - 75.0f ) < 1.5f, "then holds at half, a quarter of the energy" );
+	report.expect ( state.rig.buses [ 1 ].effects [ 0 ].values [ 2 ] == -9.0f, "with the effect at the mood's setting" );
+	ask.name = "near";
+	report.expect ( !play::hearing_ask ( state, ask ) && state.problem == "there is no mood named near in the mixer" && state.mood == "far", "a mood the file does not have is refused and the mix stays" );
+	hearing_write ( file, "lathe mixer 1\nbus world\neffect world high_shelf\nmood far over 0.1\nmood far gain world -12.0412\n" );
+	play::hearing_mixer_check ( state );
+	hearing_energy ( state, left, right );
+	hearing_energy ( state, left, right );
+	report.expect ( stock::abs ( left - 18.75f ) < 0.4f && state.rig.buses [ 1 ].effects [ 0 ].values [ 2 ] == 0.0f, "a mood changed in the file is heard while it is on" );
+	ask.name = nullptr;
+	ask.seconds = 0.0f;
+	report.expect ( play::hearing_ask ( state, ask ) && state.mood.empty ( ) && state.rig.buses [ 1 ].decibels == 0.0f, "no mood brings back the file's own mix" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::hearing_sound_3d_has_the_sdk_layout ( check& report ) {
 
 	world::world game;
@@ -401,6 +452,7 @@ void tests::hearing_tests ( suite& into ) {
 	into.add ( "hearing_reads_the_mixer_file_and_reloads_it", hearing_reads_the_mixer_file_and_reloads_it );
 	into.add ( "hearing_routes_emitters_by_their_bus", hearing_routes_emitters_by_their_bus );
 	into.add ( "hearing_music_loops_and_crossfades", hearing_music_loops_and_crossfades );
+	into.add ( "hearing_blends_into_a_mood_and_back", hearing_blends_into_a_mood_and_back );
 	into.add ( "hearing_sound_3d_has_the_sdk_layout", hearing_sound_3d_has_the_sdk_layout );
 
 }

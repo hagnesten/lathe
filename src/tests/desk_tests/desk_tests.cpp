@@ -107,7 +107,7 @@ void tests::desk_reports_problems_at_their_line ( check& report ) {
 		"line 3: there is no bus named b",
 		"line 4: a send from a to b would feed a back into itself",
 		"line 2: a bus takes parent, gain, mute or solo",
-		"line 2: a line starts with bus, send, effect, voices or limiter",
+		"line 2: a line starts with bus, send, effect, mood, voices or limiter",
 		"line 2: the mixed voices are a whole number from 1 to the voices",
 		"line 2: the master bus has no parent",
 		"line 4: a send from a to b would feed a back into itself",
@@ -132,6 +132,52 @@ void tests::desk_reports_problems_at_their_line ( check& report ) {
 	stock::text why;
 
 	report.expect ( !desk_from ( "lathe mixer 1\nbus a \"open\n", made, why ) && why.starts ( "line 2: " ), "a broken token is reported at its line too" );
+
+}
+
+void tests::desk_reads_moods_and_lays_them_on ( check& report ) {
+
+	const char* head = "lathe mixer 1\nbus world gain -3.0\neffect world low_pass off frequency 9000.0\n";
+	const char* wrong [ 7 ] [ 2 ] = {
+		{ "mood under gain world -6\n", "line 4: there is no mood named under above this line" },
+		{ "mood under\nmood under\n", "line 5: a mood named under is already on the mixer" },
+		{ "mood under over 90\n", "line 4: a mood comes in over 0 to 60 seconds" },
+		{ "mood under\nmood under gain sky -6\n", "line 5: there is no bus named sky above this line" },
+		{ "mood under\nmood under gain world -6\nmood under gain world -9\n", "line 6: the mood under already sets the gain of world" },
+		{ "mood under\nmood under effect world reverb size 1\n", "line 5: there is no effect named reverb on a bus named world above this line" },
+		{ "mood under\nmood under effect world low_pass gain 1\n", "line 5: a low_pass takes frequency, q, on or off" }
+	};
+	sound::desk made;
+	sound::desk back;
+	stock::text why;
+	stock::text file = stock::writer ( ).add ( head ).add ( "mood under over 2.0\nmood under gain world -12.0\nmood under effect world low_pass on frequency 400.0\nmood calm\n" ).take ( );
+
+	if ( !report.expect ( desk_from ( file.get ( ), made, why ) && made.moods.count ( ) == 2, why.empty ( ) ? "a mixer file names its moods" : why.get ( ) ) )
+		return;
+
+	report.expect ( made.moods [ 0 ].seconds == 2.0f && made.moods [ 1 ].seconds == DESK_MOOD_SECONDS, "each with the time it comes in over" );
+
+	stock::text written = sound::desk_text ( made );
+
+	report.expect ( written == file, written.get ( ) );
+	report.expect ( sound::desk_read ( written.get ( ), written.size ( ), back, why ) && sound::desk_same ( made, back ), "and they are written back as they were" );
+	sound::desk_lay ( made, made.moods [ 0 ] );
+
+	const sound::desk_effect& effect = made.buses [ 1 ].effects [ 0 ];
+
+	report.expect ( made.buses [ 1 ].decibels == -12.0f && !effect.off && effect.values [ 0 ] == 400.0f, "a mood sets the gain, the effect and the frequency it names" );
+	report.expect ( effect.values [ 1 ] == sound::catalog_about ( effect.kind ).parameters [ 1 ].usual, "and leaves the setting it does not name" );
+
+	for ( const auto& each : wrong ) {
+
+		stock::text broken = stock::writer ( ).add ( head ).add ( each [ 0 ] ).take ( );
+		bool read = desk_from ( broken.get ( ), back, why );
+		stock::writer said;
+
+		said.add ( "refused with: " ).add ( each [ 1 ] ).add ( " (got: " ).add ( why ).letter ( ')' );
+		report.expect ( !read && why == each [ 1 ], said.get ( ) );
+
+	}
 
 }
 
@@ -530,6 +576,7 @@ void tests::desk_tests ( suite& into ) {
 	into.add ( "desk_reads_buses_sends_and_settings", desk_reads_buses_sends_and_settings );
 	into.add ( "desk_writes_what_it_reads", desk_writes_what_it_reads );
 	into.add ( "desk_reports_problems_at_their_line", desk_reports_problems_at_their_line );
+	into.add ( "desk_reads_moods_and_lays_them_on", desk_reads_moods_and_lays_them_on );
 	into.add ( "rig_plays_voices_through_the_file_buses", rig_plays_voices_through_the_file_buses );
 	into.add ( "rig_reload_keeps_voices_and_reshapes_the_tree", rig_reload_keeps_voices_and_reshapes_the_tree );
 	into.add ( "mixer_closes_and_moves_buses", mixer_closes_and_moves_buses );
