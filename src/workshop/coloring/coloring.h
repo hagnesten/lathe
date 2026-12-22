@@ -173,6 +173,10 @@ namespace workshop {
 
 	void coloring_token ( stock::list < code_token >& out, int32_t row, int32_t from, int32_t to, code_token_kind kind, code_tone tone, bool directive );
 
+	void coloring_branches ( code_reading& reading, int32_t name, int32_t end, stock::list < code_branch >& branches );
+
+	code_tone coloring_directive_word ( const code_reading& reading, const stock::text& directive, int32_t at, bool first );
+
 	void coloring_directives ( code_reading& reading );
 
 	bool coloring_condition_value ( code_condition& state, bool& value );
@@ -190,6 +194,16 @@ namespace workshop {
 	int32_t coloring_scope_of ( code_reading& reading, int32_t brace );
 
 	void coloring_params ( code_reading& reading, int32_t open );
+
+	int32_t coloring_typedef ( const code_reading& reading, int32_t from );
+
+	bool coloring_declare_kind ( code_reading& reading, int32_t at );
+
+	void coloring_declare_name ( code_reading& reading, int32_t at, int32_t frame );
+
+	void coloring_declare_as ( code_reading& reading, int32_t at, uint32_t kind, code_tone tone );
+
+	void coloring_settle ( code_token& token, code_tone tone );
 
 	void coloring_declare ( code_reading& reading );
 

@@ -753,6 +753,93 @@ bool workshop::coloring_condition_value ( code_condition& state, bool& value ) {
 
 }
 
+void workshop::coloring_branches ( code_reading& reading, int32_t name, int32_t end, stock::list < code_branch >& branches ) {
+
+	stock::text word = coloring_text ( reading, name );
+	code_condition state;
+	bool value = true;
+
+	state.lines = reading.lines;
+	state.tokens = &reading.tokens;
+	state.names = reading.names;
+	state.file = &reading.file;
+	state.at = name + 1;
+	state.end = end;
+
+	if ( word == "if" || word == "ifdef" || word == "ifndef" ) {
+
+		code_branch made;
+
+		if ( word == "if" )
+			coloring_condition_value ( state, value );
+		else if ( name + 1 < end && reading.tokens [ name + 1 ].kind == code_token_kind::WORD )
+			value = ( ( coloring_kind_of ( reading, coloring_text ( reading, name + 1 ) ) & COLORING_NAME_MACRO ) != 0 ) == ( word == "ifdef" );
+
+		made.parent = branches.empty ( ) || branches.back ( ).active;
+		made.active = made.parent && value;
+		made.taken = value;
+		branches.push ( made );
+
+		return;
+
+	}
+
+	if ( branches.empty ( ) )
+		return;
+
+	code_branch& last = branches.back ( );
+
+	if ( word == "elif" && last.taken ) {
+
+		last.active = false;
+
+	} else if ( word == "elif" ) {
+
+		coloring_condition_value ( state, value );
+		last.active = last.parent && value;
+		last.taken = value;
+
+	} else if ( word == "else" ) {
+
+		last.active = last.parent && !last.taken;
+		last.taken = true;
+
+	} else if ( word == "endif" ) {
+
+		branches.pop ( );
+
+	}
+
+}
+
+workshop::code_tone workshop::coloring_directive_word ( const code_reading& reading, const stock::text& directive, int32_t at, bool first ) {
+
+	stock::text text = coloring_text ( reading, at );
+	uint32_t kind = coloring_kind_of ( reading, text );
+	bool defining = directive == "define";
+
+	if ( directive == "pragma" || text == "defined" || text == "__has_include" )
+		return code_tone::DIRECTIVE;
+
+	if ( ( first && ( defining || directive == "undef" ) ) || ( kind & COLORING_NAME_MACRO ) )
+		return code_tone::MACRO;
+
+	if ( coloring_control ( text.get ( ), text.size ( ) ) )
+		return code_tone::CONTROL;
+
+	if ( coloring_keyword ( text.get ( ), text.size ( ) ) )
+		return code_tone::KEYWORD;
+
+	if ( defining && ( kind & COLORING_NAME_ENUM ) )
+		return code_tone::ENUM;
+
+	if ( defining && ( kind & COLORING_NAME_TYPE ) )
+		return code_tone::TYPE;
+
+	return defining && ( kind & COLORING_NAME_FUNCTION ) ? code_tone::FUNCTION : code_tone::PLAIN;
+
+}
+
 void workshop::coloring_directives ( code_reading& reading ) {
 
 	stock::list < code_token >& tokens = reading.tokens;
@@ -771,16 +858,12 @@ void workshop::coloring_directives ( code_reading& reading ) {
 
 	while ( i < tokens.count ( ) ) {
 
-		code_token& one = tokens [ i ];
-		bool active = branches.empty ( ) || branches.back ( ).active;
+		if ( !tokens [ i ].directive ) {
 
-		if ( !one.directive ) {
+			if ( !branches.empty ( ) && !branches.back ( ).active ) {
 
-			if ( !active ) {
-
-				one.excluded = true;
-				one.tone = code_tone::EXCLUDED;
-				one.settled = true;
+				coloring_settle ( tokens [ i ], code_tone::EXCLUDED );
+				tokens [ i ].excluded = true;
 
 			}
 
@@ -790,133 +873,34 @@ void workshop::coloring_directives ( code_reading& reading ) {
 
 		}
 
-		int32_t end = i + 1;
+		int32_t start = i;
 
-		while ( end < tokens.count ( ) && tokens [ end ].directive && !( tokens [ end ].kind == code_token_kind::MARK && coloring_is ( reading, end, "#" ) && tokens [ end - 1 ].line != tokens [ end ].line ) )
-			end++;
+		i++;
 
-		if ( !( one.kind == code_token_kind::MARK && coloring_is ( reading, i, "#" ) ) ) {
+		while ( i < tokens.count ( ) && tokens [ i ].directive && !( tokens [ i ].kind == code_token_kind::MARK && coloring_is ( reading, i, "#" ) && tokens [ i - 1 ].line != tokens [ i ].line ) )
+			i++;
 
-			i = end;
-
+		if ( tokens [ start ].kind != code_token_kind::MARK || !coloring_is ( reading, start, "#" ) )
 			continue;
 
-		}
+		int32_t name = start + 1;
 
-		one.tone = code_tone::DIRECTIVE;
-		one.settled = true;
-
-		int32_t name = i + 1;
-
-		while ( name < end && tokens [ name ].kind == code_token_kind::COMMENT )
+		while ( name < i && tokens [ name ].kind == code_token_kind::COMMENT )
 			name++;
 
-		if ( name >= end || tokens [ name ].kind != code_token_kind::WORD ) {
+		coloring_settle ( tokens [ start ], code_tone::DIRECTIVE );
 
-			i = end;
-
+		if ( name >= i || tokens [ name ].kind != code_token_kind::WORD )
 			continue;
 
-		}
-
-		tokens [ name ].tone = code_tone::DIRECTIVE;
-		tokens [ name ].settled = true;
+		coloring_settle ( tokens [ name ], code_tone::DIRECTIVE );
+		coloring_branches ( reading, name, i, branches );
 
 		stock::text word = coloring_text ( reading, name );
-		code_condition state;
 
-		state.lines = reading.lines;
-		state.tokens = &tokens;
-		state.names = reading.names;
-		state.file = &reading.file;
-		state.at = name + 1;
-		state.end = end;
-
-		if ( word == "if" || word == "ifdef" || word == "ifndef" ) {
-
-			code_branch made;
-			bool value = true;
-
-			if ( word == "if" ) {
-
-				coloring_condition_value ( state, value );
-
-			} else if ( name + 1 < end && tokens [ name + 1 ].kind == code_token_kind::WORD ) {
-
-				value = ( coloring_kind_of ( reading, coloring_text ( reading, name + 1 ) ) & COLORING_NAME_MACRO ) != 0;
-
-				if ( word == "ifndef" )
-					value = !value;
-
-			}
-
-			made.parent = active;
-			made.active = active && value;
-			made.taken = value;
-			branches.push ( made );
-
-		} else if ( word == "elif" && !branches.empty ( ) ) {
-
-			code_branch& last = branches.back ( );
-			bool value = true;
-
-			if ( last.taken ) {
-
-				last.active = false;
-
-			} else {
-
-				coloring_condition_value ( state, value );
-				last.active = last.parent && value;
-				last.taken = value;
-
-			}
-
-		} else if ( word == "else" && !branches.empty ( ) ) {
-
-			code_branch& last = branches.back ( );
-
-			last.active = last.parent && !last.taken;
-			last.taken = true;
-
-		} else if ( word == "endif" && !branches.empty ( ) ) {
-
-			branches.pop ( );
-
-		}
-
-		for ( int32_t k = name + 1; k < end; k++ ) {
-
-			code_token& part = tokens [ k ];
-
-			if ( part.kind != code_token_kind::WORD )
-				continue;
-
-			stock::text text = coloring_text ( reading, k );
-			uint32_t kind = coloring_kind_of ( reading, text );
-
-			part.settled = true;
-
-			if ( word == "pragma" || text == "defined" || text == "__has_include" )
-				part.tone = code_tone::DIRECTIVE;
-			else if ( ( word == "define" || word == "undef" ) && k == name + 1 )
-				part.tone = code_tone::MACRO;
-			else if ( kind & COLORING_NAME_MACRO )
-				part.tone = code_tone::MACRO;
-			else if ( coloring_control ( text.get ( ), text.size ( ) ) )
-				part.tone = code_tone::CONTROL;
-			else if ( coloring_keyword ( text.get ( ), text.size ( ) ) )
-				part.tone = code_tone::KEYWORD;
-			else if ( word == "define" && ( kind & ( COLORING_NAME_TYPE | COLORING_NAME_ENUM ) ) )
-				part.tone = ( kind & COLORING_NAME_ENUM ) ? code_tone::ENUM : code_tone::TYPE;
-			else if ( word == "define" && ( kind & COLORING_NAME_FUNCTION ) )
-				part.tone = code_tone::FUNCTION;
-			else
-				part.tone = code_tone::PLAIN;
-
-		}
-
-		i = end;
+		for ( int32_t k = name + 1; k < i; k++ )
+			if ( tokens [ k ].kind == code_token_kind::WORD )
+				coloring_settle ( tokens [ k ], coloring_directive_word ( reading, word, k, k == name + 1 ) );
 
 	}
 
@@ -1225,12 +1209,8 @@ void workshop::coloring_params ( code_reading& reading, int32_t open ) {
 
 		}
 
-		if ( named >= 0 ) {
-
-			tokens [ named ].tone = code_tone::PARAMETER;
-			tokens [ named ].settled = true;
-
-		}
+		if ( named >= 0 )
+			coloring_settle ( tokens [ named ], code_tone::PARAMETER );
 
 		start = end + 1;
 
@@ -1419,232 +1399,202 @@ bool workshop::coloring_template_after ( const code_reading& reading, int32_t at
 
 }
 
+int32_t workshop::coloring_typedef ( const code_reading& reading, int32_t from ) {
+
+	int32_t named = -1;
+	int32_t depth = 0;
+
+	for ( int32_t k = from; k >= 0; k = coloring_next ( reading, k ) ) {
+
+		if ( reading.tokens [ k ].kind == code_token_kind::MARK ) {
+
+			if ( coloring_is ( reading, k, "(" ) || coloring_is ( reading, k, "[" ) )
+				depth++;
+			else if ( coloring_is ( reading, k, ")" ) || coloring_is ( reading, k, "]" ) )
+				depth--;
+			else if ( coloring_is ( reading, k, ";" ) && depth <= 0 )
+				break;
+
+			continue;
+
+		}
+
+		if ( reading.tokens [ k ].kind != code_token_kind::WORD )
+			continue;
+
+		if ( depth == 1 && coloring_mark ( reading, coloring_previous ( reading, k ), "*" ) )
+			return k;
+
+		if ( depth == 0 )
+			named = k;
+
+	}
+
+	return named;
+
+}
+
+bool workshop::coloring_declare_kind ( code_reading& reading, int32_t at ) {
+
+	stock::text text = coloring_text ( reading, at );
+	int32_t next = coloring_next ( reading, at );
+	int32_t previous = coloring_previous ( reading, at );
+	bool named = next >= 0 && reading.tokens [ next ].kind == code_token_kind::WORD;
+
+	if ( ( text == "struct" || text == "class" || text == "union" ) && !coloring_is ( reading, previous, "enum" ) ) {
+
+		stock::text name = coloring_text ( reading, next );
+
+		if ( named && !coloring_keyword ( name.get ( ), name.size ( ) ) )
+			coloring_declare_as ( reading, next, COLORING_NAME_TYPE, code_tone::TYPE );
+
+		return true;
+
+	}
+
+	if ( text == "enum" ) {
+
+		if ( coloring_is ( reading, next, "class" ) || coloring_is ( reading, next, "struct" ) )
+			next = coloring_next ( reading, next );
+
+		if ( next >= 0 && reading.tokens [ next ].kind == code_token_kind::WORD )
+			coloring_declare_as ( reading, next, COLORING_NAME_ENUM, code_tone::ENUM );
+
+		return true;
+
+	}
+
+	if ( text == "namespace" ) {
+
+		while ( next >= 0 && reading.tokens [ next ].kind == code_token_kind::WORD ) {
+
+			coloring_declare_as ( reading, next, COLORING_NAME_SPACE, code_tone::NAMESPACE );
+			next = coloring_next ( reading, next );
+
+			if ( !coloring_mark ( reading, next, "::" ) )
+				break;
+
+			next = coloring_next ( reading, next );
+
+		}
+
+		return true;
+
+	}
+
+	if ( text == "typedef" ) {
+
+		next = coloring_typedef ( reading, next );
+
+		if ( next >= 0 )
+			coloring_declare_as ( reading, next, COLORING_NAME_TYPE, code_tone::TYPE );
+
+		return true;
+
+	}
+
+	bool parameter = text == "typename" && ( coloring_mark ( reading, previous, "<" ) || coloring_mark ( reading, previous, "," ) ) && !coloring_mark ( reading, coloring_next ( reading, next ), "::" );
+	bool alias = text == "using" && coloring_mark ( reading, coloring_next ( reading, next ), "=" );
+
+	if ( !named || !( parameter || alias ) )
+		return false;
+
+	coloring_declare_as ( reading, next, COLORING_NAME_TYPE, code_tone::TYPE );
+
+	return true;
+
+}
+
+void workshop::coloring_declare_name ( code_reading& reading, int32_t at, int32_t frame ) {
+
+	stock::text text = coloring_text ( reading, at );
+	int32_t next = coloring_next ( reading, at );
+	int32_t previous = coloring_previous ( reading, at );
+
+	if ( frame == COLORING_SCOPE_ENUM ) {
+
+		if ( coloring_mark ( reading, previous, "{" ) || coloring_mark ( reading, previous, "," ) )
+			coloring_declare_as ( reading, at, COLORING_NAME_VALUE, code_tone::ENUM );
+
+		return;
+
+	}
+
+	if ( frame != COLORING_SCOPE_FILE && frame != COLORING_SCOPE_SPACE && frame != COLORING_SCOPE_TYPE )
+		return;
+
+	if ( reading.tokens [ at ].settled || coloring_keyword ( text.get ( ), text.size ( ) ) || coloring_control ( text.get ( ), text.size ( ) ) || ( coloring_kind_of ( reading, text ) & COLORING_NAME_MACRO ) )
+		return;
+
+	int32_t strength = coloring_type_before ( reading, at, nullptr );
+
+	if ( coloring_mark ( reading, next, "(" ) ) {
+
+		const char* follows [ 11 ] = { ";", "{", "const", "noexcept", "override", "final", "=", "->", ":", "&", "&&" };
+		int32_t close = reading.tokens [ next ].mate;
+
+		if ( close < 0 || !( strength > 0 || coloring_mark ( reading, previous, "::" ) || coloring_mark ( reading, previous, "~" ) ) )
+			return;
+
+		int32_t after = coloring_next ( reading, close );
+		stock::text follow = coloring_text ( reading, after );
+
+		coloring_name ( reading.file, text, COLORING_NAME_FUNCTION );
+
+		if ( after < 0 || coloring_listed ( follows, 11, follow.get ( ), follow.size ( ) ) )
+			coloring_params ( reading, next );
+
+		return;
+
+	}
+
+	if ( strength > 0 && coloring_declarator ( reading, at, strength ) )
+		coloring_declare_as ( reading, at, frame == COLORING_SCOPE_TYPE ? COLORING_NAME_FIELD : COLORING_NAME_GLOBAL, frame == COLORING_SCOPE_TYPE ? code_tone::FIELD : code_tone::GLOBAL );
+
+}
+
+void workshop::coloring_declare_as ( code_reading& reading, int32_t at, uint32_t kind, code_tone tone ) {
+
+	coloring_name ( reading.file, coloring_text ( reading, at ), kind );
+	coloring_settle ( reading.tokens [ at ], tone );
+
+}
+
+void workshop::coloring_settle ( code_token& token, code_tone tone ) {
+
+	token.tone = tone;
+	token.settled = true;
+
+}
+
 void workshop::coloring_declare ( code_reading& reading ) {
 
-	stock::list < code_token >& tokens = reading.tokens;
 	stock::list < int32_t > frames;
 
 	frames.push ( COLORING_SCOPE_FILE );
 
-	for ( int32_t i = 0; i < tokens.count ( ); i++ ) {
+	for ( int32_t i = 0; i < reading.tokens.count ( ); i++ ) {
 
-		code_token& one = tokens [ i ];
+		const code_token& one = reading.tokens [ i ];
 
-		if ( one.directive || one.excluded || one.kind == code_token_kind::COMMENT )
+		if ( one.directive || one.excluded )
 			continue;
 
-		if ( one.kind == code_token_kind::MARK ) {
+		if ( one.kind == code_token_kind::WORD && !coloring_declare_kind ( reading, i ) )
+			coloring_declare_name ( reading, i, frames.back ( ) );
 
-			if ( coloring_is ( reading, i, "{" ) ) {
+		if ( coloring_mark ( reading, i, "{" ) ) {
 
-				int32_t kind = one.scope >= 0 ? one.scope : COLORING_SCOPE_BLOCK;
+			frames.push ( one.scope >= 0 ? one.scope : COLORING_SCOPE_BLOCK );
 
-				frames.push ( kind );
+			int32_t signature = one.scope == COLORING_SCOPE_FUNCTION ? coloring_signature ( reading, i ) : -1;
 
-				if ( kind == COLORING_SCOPE_FUNCTION ) {
+			if ( coloring_mark ( reading, signature, "(" ) )
+				coloring_params ( reading, signature );
 
-					int32_t signature = coloring_signature ( reading, i );
+		} else if ( coloring_mark ( reading, i, "}" ) && frames.count ( ) > 1 ) {
 
-					if ( coloring_mark ( reading, signature, "(" ) )
-						coloring_params ( reading, signature );
-
-				}
-
-			} else if ( coloring_is ( reading, i, "}" ) && frames.count ( ) > 1 ) {
-
-				frames.pop ( );
-
-			}
-
-			continue;
-
-		}
-
-		if ( one.kind != code_token_kind::WORD )
-			continue;
-
-		int32_t frame = frames.back ( );
-		stock::text text = coloring_text ( reading, i );
-		int32_t next = coloring_next ( reading, i );
-		int32_t previous = coloring_previous ( reading, i );
-
-		if ( ( text == "struct" || text == "class" || text == "union" ) && !coloring_is ( reading, previous, "enum" ) ) {
-
-			if ( next >= 0 && tokens [ next ].kind == code_token_kind::WORD && !coloring_keyword ( coloring_text ( reading, next ).get ( ), coloring_text ( reading, next ).size ( ) ) ) {
-
-				coloring_name ( reading.file, coloring_text ( reading, next ), COLORING_NAME_TYPE );
-				tokens [ next ].tone = code_tone::TYPE;
-				tokens [ next ].settled = true;
-
-			}
-
-			continue;
-
-		}
-
-		if ( text == "enum" ) {
-
-			int32_t named = next;
-
-			if ( coloring_is ( reading, named, "class" ) || coloring_is ( reading, named, "struct" ) )
-				named = coloring_next ( reading, named );
-
-			if ( named >= 0 && tokens [ named ].kind == code_token_kind::WORD ) {
-
-				coloring_name ( reading.file, coloring_text ( reading, named ), COLORING_NAME_ENUM );
-				tokens [ named ].tone = code_tone::ENUM;
-				tokens [ named ].settled = true;
-
-			}
-
-			continue;
-
-		}
-
-		if ( text == "typename" && ( coloring_mark ( reading, previous, "<" ) || coloring_mark ( reading, previous, "," ) ) && next >= 0 && tokens [ next ].kind == code_token_kind::WORD && !coloring_mark ( reading, coloring_next ( reading, next ), "::" ) ) {
-
-			coloring_name ( reading.file, coloring_text ( reading, next ), COLORING_NAME_TYPE );
-			tokens [ next ].tone = code_tone::TYPE;
-			tokens [ next ].settled = true;
-
-			continue;
-
-		}
-
-		if ( text == "namespace" ) {
-
-			int32_t named = next;
-
-			while ( named >= 0 && tokens [ named ].kind == code_token_kind::WORD ) {
-
-				coloring_name ( reading.file, coloring_text ( reading, named ), COLORING_NAME_SPACE );
-				tokens [ named ].tone = code_tone::NAMESPACE;
-				tokens [ named ].settled = true;
-				named = coloring_next ( reading, named );
-
-				if ( !coloring_mark ( reading, named, "::" ) )
-					break;
-
-				named = coloring_next ( reading, named );
-
-			}
-
-			continue;
-
-		}
-
-		if ( text == "using" && next >= 0 && tokens [ next ].kind == code_token_kind::WORD && coloring_mark ( reading, coloring_next ( reading, next ), "=" ) ) {
-
-			coloring_name ( reading.file, coloring_text ( reading, next ), COLORING_NAME_TYPE );
-			tokens [ next ].tone = code_tone::TYPE;
-			tokens [ next ].settled = true;
-
-			continue;
-
-		}
-
-		if ( text == "typedef" ) {
-
-			int32_t named = -1;
-			int32_t depth = 0;
-			bool pointer = false;
-
-			for ( int32_t k = next; k >= 0; k = coloring_next ( reading, k ) ) {
-
-				stock::text part = coloring_text ( reading, k );
-
-				if ( tokens [ k ].kind == code_token_kind::MARK ) {
-
-					if ( part == "(" || part == "[" )
-						depth++;
-					else if ( part == ")" || part == "]" )
-						depth--;
-					else if ( part == ";" && depth <= 0 )
-						break;
-
-					continue;
-
-				}
-
-				if ( tokens [ k ].kind != code_token_kind::WORD || pointer )
-					continue;
-
-				if ( depth == 1 && coloring_mark ( reading, coloring_previous ( reading, k ), "*" ) ) {
-
-					named = k;
-					pointer = true;
-
-				} else if ( depth == 0 ) {
-
-					named = k;
-
-				}
-
-			}
-
-			if ( named >= 0 ) {
-
-				coloring_name ( reading.file, coloring_text ( reading, named ), COLORING_NAME_TYPE );
-				tokens [ named ].tone = code_tone::TYPE;
-				tokens [ named ].settled = true;
-
-			}
-
-			continue;
-
-		}
-
-		if ( frame == COLORING_SCOPE_ENUM ) {
-
-			if ( coloring_mark ( reading, previous, "{" ) || coloring_mark ( reading, previous, "," ) ) {
-
-				coloring_name ( reading.file, text, COLORING_NAME_VALUE );
-				one.tone = code_tone::ENUM;
-				one.settled = true;
-
-			}
-
-			continue;
-
-		}
-
-		if ( one.settled || coloring_keyword ( text.get ( ), text.size ( ) ) || coloring_control ( text.get ( ), text.size ( ) ) || ( coloring_kind_of ( reading, text ) & COLORING_NAME_MACRO ) )
-			continue;
-
-		bool outside = frame == COLORING_SCOPE_FILE || frame == COLORING_SCOPE_SPACE || frame == COLORING_SCOPE_TYPE;
-
-		if ( !outside )
-			continue;
-
-		int32_t strength = coloring_type_before ( reading, i, nullptr );
-
-		if ( coloring_mark ( reading, next, "(" ) ) {
-
-			bool declared = strength > 0 || coloring_mark ( reading, previous, "::" ) || coloring_mark ( reading, previous, "~" );
-			int32_t close = tokens [ next ].mate;
-
-			if ( !declared || close < 0 )
-				continue;
-
-			int32_t after = coloring_next ( reading, close );
-			stock::text follow = coloring_text ( reading, after );
-
-			coloring_name ( reading.file, text, COLORING_NAME_FUNCTION );
-
-			if ( after < 0 || follow == ";" || follow == "{" || follow == "const" || follow == "noexcept" || follow == "override" || follow == "final" || follow == "=" || follow == "->" || follow == ":" || follow == "&" || follow == "&&" )
-				coloring_params ( reading, next );
-
-			continue;
-
-		}
-
-		if ( strength > 0 && coloring_declarator ( reading, i, strength ) ) {
-
-			bool field = frame == COLORING_SCOPE_TYPE;
-
-			coloring_name ( reading.file, text, field ? COLORING_NAME_FIELD : COLORING_NAME_GLOBAL );
-			one.tone = field ? code_tone::FIELD : code_tone::GLOBAL;
-			one.settled = true;
+			frames.pop ( );
 
 		}
 
