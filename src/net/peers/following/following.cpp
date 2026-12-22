@@ -223,6 +223,10 @@ bool net::following_run ( client_side& of ) {
 		facts.corrections = static_cast < uint32_t > ( of.corrections );
 		ticking_network ( *of.in, facts );
 		frames_apply ( made, of.replicas.catalog, *of.in );
+
+		if ( !of.watching )
+			ticking_input ( *of.in, made.given [ of.slot ] );
+
 		peers.used [ at ] = stock::move ( made );
 
 		if ( of.rerunning )

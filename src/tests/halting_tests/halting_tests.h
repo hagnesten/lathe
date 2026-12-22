@@ -3,6 +3,7 @@
 #include "tests/suite/suite.h"
 #include "tests/acting_tests/acting_tests.h"
 #include "net/replication/halting/halting.h"
+#include "workshop/networking/networking.h"
 #include "sdk/lathe/lathe.h"
 
 #define HALTING_FRAME 4000000ll
@@ -16,6 +17,16 @@ namespace tests {
 		lathe::flow flow;
 
 	};
+
+	const char* halting_header ( );
+
+	const char* halting_code ( );
+
+	void halting_presses ( void* given, int64_t start, int64_t length, lathe::input& out );
+
+	bool halting_paused ( const world::world& in );
+
+	void halting_ask ( workshop::network_play& playing, int32_t slot );
 
 	void halting_order ( world::system_context& context );
 
@@ -34,6 +45,8 @@ namespace tests {
 	void a_player_who_pauses_alone_changes_nothing ( check& report );
 
 	void players_follow_the_speed_of_the_server ( check& report );
+
+	void a_player_asks_and_the_server_pauses ( check& report );
 
 	void halting_tests ( suite& into );
 

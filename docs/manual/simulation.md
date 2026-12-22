@@ -92,20 +92,24 @@ void pause_game ( const lathe::input& given, lathe::flow& game ) {
 - While paused, ticks come at the project's own speed, so a menu opened in slow motion answers at once.
 - A `speed` of 0 or less counts as 1; to stop, pause. Together with the project's, the speed stays between 0.01 and 100.
 
-In a networked game the server decides. Clients get `flow` with every snapshot, stand still in the same ticks and follow the server's clock, so a pause or slow motion looks the same for everybody and nothing is sent twice while it lasts. What a client's own code writes to `flow` is put back, so `pause_game` above has no effect there. Let the player ask with an event and let the server's code answer:
+In a networked game the server decides. Clients get `flow` with every snapshot, stand still in the same ticks and follow the server's clock, so a pause or slow motion looks the same for everybody and nothing is sent twice while it lasts. What a client's own code writes to `flow` is put back, so `pause_game` above has no effect there. Let the player ask with an event and let the server's code answer. In a header:
 
 ```cpp
 struct [[lathe::event ( to_server )]] ask_pause { int32_t sender = -1; };
+```
 
-[[lathe::system ( before_tick, always )]]
+and in the code:
+
+```cpp
+[[lathe::system ( tick, always )]]
 void want_pause ( const lathe::input& given, const lathe::network& net, lathe::emit < ask_pause > ask ) {
 
-	if ( net.role == lathe::NETWORK_CLIENT && ( given.pressed & PAUSE ) != 0 )
+	if ( net.slot >= 0 && ( given.pressed & PAUSE ) != 0 )
 		ask ( { } );
 
 }
 
-[[lathe::system ( before_tick, always )]]
+[[lathe::system ( tick, always )]]
 void answer_pause ( lathe::events < ask_pause > asked, const lathe::network& net, lathe::flow& game ) {
 
 	for ( const ask_pause& one : asked )
@@ -117,7 +121,7 @@ void answer_pause ( lathe::events < ask_pause > asked, const lathe::network& net
 
 Here only the first player may pause.
 
-The [Systems list](#systems-at-their-own-rate) says which systems run paused or not. The tests `timing_games_pause_and_slow_themselves` and `fields_settings_say_when_systems_run` cover a game alone; `a_pause_online_holds_every_player`, `a_player_who_pauses_alone_changes_nothing` and `players_follow_the_speed_of_the_server` cover one online.
+The [Systems list](#systems-at-their-own-rate) says which systems run paused or not. The tests `timing_games_pause_and_slow_themselves` and `fields_settings_say_when_systems_run` cover a game alone; `a_player_asks_and_the_server_pauses`, `a_pause_online_holds_every_player`, `a_player_who_pauses_alone_changes_nothing` and `players_follow_the_speed_of_the_server` cover one online.
 
 ## Writing to the log
 

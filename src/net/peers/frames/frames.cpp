@@ -381,20 +381,28 @@ void net::frames_asked ( world::world& in, const net_catalog& catalog, bool all,
 
 uint64_t net::frames_hash ( world::world& of ) {
 
-	uint8_t* cell = of.types.network >= 0 ? world::resource_add ( of, of.types.network ) : nullptr;
-	const world::type_record* record = world::types_at ( of.types, of.types.network );
+	const int32_t types [ 2 ] = { of.types.network, of.types.input };
+	stock::list < uint8_t > kept [ 2 ];
 
-	if ( !cell || !record )
-		return world::snapshot_hash ( of );
+	for ( int32_t i = 0; i < 2; i++ ) {
 
-	uint8_t kept [ TYPES_NETWORK_SIZE ] = { };
+		const world::type_record* record = world::types_at ( of.types, types [ i ] );
 
-	stock::bytes_copy ( kept, cell, TYPES_NETWORK_SIZE );
-	stock::bytes_copy ( cell, record->defaults.data ( ), TYPES_NETWORK_SIZE );
+		if ( !record )
+			continue;
+
+		uint8_t* cell = world::resource_add ( of, types [ i ] );
+
+		kept [ i ].add ( cell, record->size );
+		stock::bytes_copy ( cell, record->defaults.data ( ), record->size );
+
+	}
 
 	uint64_t hash = world::snapshot_hash ( of );
 
-	stock::bytes_copy ( cell, kept, TYPES_NETWORK_SIZE );
+	for ( int32_t i = 0; i < 2; i++ )
+		if ( !kept [ i ].empty ( ) )
+			stock::bytes_copy ( world::resource_write ( of, types [ i ] ), kept [ i ].data ( ), kept [ i ].count ( ) );
 
 	return hash;
 

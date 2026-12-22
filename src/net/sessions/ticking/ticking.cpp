@@ -23,6 +23,13 @@ int32_t net::ticking_behind ( double interval ) {
 
 }
 
+void net::ticking_input ( world::world& in, const lathe::input& given ) {
+
+	if ( uint8_t* cell = in.types.input >= 0 ? world::resource_add ( in, in.types.input ) : nullptr )
+		stock::bytes_copy ( cell, &given, sizeof ( lathe::input ) );
+
+}
+
 void net::ticking_flow ( world::world& in, const lathe::flow& told ) {
 
 	lathe::flow now;

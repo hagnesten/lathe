@@ -319,7 +319,7 @@ stock::text net::worlds_name ( const world::world& a, const world::world& b ) {
 		const world::type_record& record = a.types.types [ type ];
 		int32_t cells = 0;
 
-		if ( record.clock != world::type_clock::TICK || type == a.types.network )
+		if ( record.clock != world::type_clock::TICK || type == a.types.network || type == a.types.input )
 			continue;
 
 		if ( record.role == world::type_role::RESOURCE ) {

@@ -677,6 +677,8 @@ void net::client_side_give ( client_side& of, world::entity who, const lathe::in
 	if ( cell )
 		stock::bytes_copy ( cell, &given, sizeof ( lathe::input ) );
 
+	ticking_input ( *of.in, given );
+
 }
 
 void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth, bool turned ) {

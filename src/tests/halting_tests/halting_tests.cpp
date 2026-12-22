@@ -1,5 +1,9 @@
 #include "tests/halting_tests/halting_tests.h"
 #include "tests/animator_tests/animator_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/driver_tests/driver_tests.h"
+#include "code/loader/load/load.h"
+#include "os/files/folders/folders.h"
 #include "play/characters/characters.h"
 #include "world/cells/cells.h"
 #include "world/resources/resources.h"
@@ -7,7 +11,82 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/random/random.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+
+const char* tests::halting_header ( ) {
+
+	return R"(#pragma once
+#include "lathe.h"
+namespace game {
+struct [[lathe::event ( to_server )]] ask_pause { int32_t sender = -1; };
+}
+)";
+
+}
+
+const char* tests::halting_code ( ) {
+
+	return R"(#include "game.h"
+#define PAUSE 1u
+namespace game {
+
+[[lathe::system ( tick, always )]]
+void want_pause ( const lathe::input& given, const lathe::network& net, lathe::emit < ask_pause > ask ) {
+
+	if ( net.slot >= 0 && ( given.pressed & PAUSE ) != 0 )
+		ask ( { } );
+
+}
+
+[[lathe::system ( tick, always )]]
+void answer_pause ( lathe::events < ask_pause > asked, const lathe::network& net, lathe::flow& game ) {
+
+	for ( const ask_pause& one : asked )
+		if ( net.role == lathe::NETWORK_SERVER && one.sender == 0 )
+			game.paused = game.paused == 0;
+
+}
+
+}
+)";
+
+}
+
+void tests::halting_presses ( void* given, int64_t, int64_t, lathe::input& out ) {
+
+	bool& pressed = *static_cast < bool* > ( given );
+
+	out.pressed = pressed ? 1 : 0;
+	input::moments_plain ( out );
+	pressed = false;
+
+}
+
+bool tests::halting_paused ( const world::world& in ) {
+
+	lathe::flow now;
+
+	return world::cells_resource ( in, in.types.flow, now ) && now.paused != 0;
+
+}
+
+void tests::halting_ask ( workshop::network_play& playing, int32_t slot ) {
+
+	bool pressed [ 2 ] = { slot == 0, slot == 1 };
+
+	for ( int32_t t = 0; t < 32; t++ ) {
+
+		match::hosted_tick ( *playing.served, playing.now );
+
+		for ( int32_t i = 0; i < 2; i++ )
+			net::client_side_update ( playing.guests [ i ]->session, playing.now, { &pressed [ i ], halting_presses } );
+
+		playing.now += static_cast < int64_t > ( net::server_side_interval ( playing.served->server ) * 1.0e9 );
+
+	}
+
+}
 
 void tests::halting_order ( world::system_context& context ) {
 
@@ -335,6 +414,64 @@ void tests::players_follow_the_speed_of_the_server ( check& report ) {
 
 }
 
+void tests::a_player_asks_and_the_server_pauses ( check& report ) {
+
+	code::toolset tools;
+	code::loaded_module loaded;
+	code::build_request asked;
+	code::build_result made;
+	stock::text sdk;
+	stock::text root;
+	stock::text why;
+
+	if ( !driver_prepare ( "a_player_asks_and_the_server_pauses", tools, sdk, root ) )
+		return;
+
+	build_write ( root, "game.h", halting_header ( ) );
+	build_write ( root, "game.cpp", halting_code ( ) );
+	asked.name = stock::text ( "game" );
+	asked.sources.push ( stock::path_join ( root, "game.h" ) );
+	asked.sources.push ( stock::path_join ( root, "game.cpp" ) );
+	asked.folder = stock::path_join ( root, "out" );
+	asked.sdk = sdk;
+	asked.debug_info = false;
+
+	bool built = code::build_module ( tools, asked, made ) && code::load_module ( made.library, 1, loaded, why );
+
+	for ( int32_t together = 0; together < 2 && report.expect ( built, "the manual's code builds" ); together++ ) {
+
+		world::world authored;
+		workshop::network_play playing;
+		workshop::network_setup setup;
+		stock::list < code::module_entry > modules;
+
+		world::world_start ( authored );
+		modules.push ( loaded.entry );
+		setup.rules.together = together;
+
+		if ( !report.expect ( workshop::networking_begin ( playing, authored, modules, setup, why ), why.get ( ) ) )
+			break;
+
+		const world::world& server = *playing.served->play.in;
+		const world::world& first = *playing.guests [ 0 ]->play->in;
+		const world::world& second = *playing.guests [ 1 ]->play->in;
+
+		halting_ask ( playing, -1 );
+		halting_ask ( playing, 1 );
+		report.expect ( !halting_paused ( server ) && !halting_paused ( first ) && !halting_paused ( second ), "a player who may not pause asks for nothing" );
+		halting_ask ( playing, 0 );
+		report.expect ( halting_paused ( server ) && halting_paused ( first ) && halting_paused ( second ), "the first player pauses the game for both" );
+		halting_ask ( playing, 0 );
+		report.expect ( !halting_paused ( server ) && !halting_paused ( first ) && !halting_paused ( second ), "and lets it go on" );
+		workshop::networking_end ( playing );
+
+	}
+
+	code::load_release ( loaded );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::halting_tests ( suite& into ) {
 
 	into.add ( "the_ticks_that_ran_are_counted", the_ticks_that_ran_are_counted );
@@ -342,5 +479,6 @@ void tests::halting_tests ( suite& into ) {
 	into.add ( "a_pause_online_holds_every_player", a_pause_online_holds_every_player );
 	into.add ( "a_player_who_pauses_alone_changes_nothing", a_player_who_pauses_alone_changes_nothing );
 	into.add ( "players_follow_the_speed_of_the_server", players_follow_the_speed_of_the_server );
+	into.add ( "a_player_asks_and_the_server_pauses", a_player_asks_and_the_server_pauses );
 
 }

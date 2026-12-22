@@ -305,6 +305,8 @@ A press is never lost and never counted twice, however short it is and however u
 
 A shot from such a press is judged by what the player saw when pressing, as any other is ([lag compensation](#lag-compensation)), if the shot gives the event's fraction as its moment. `rewind_most` counts back from the tick that fires it, so the time a command came late is part of it, and a changed client gains nothing by sending late. The tests are `presses_shorter_than_a_tick_reach_the_server_once`, `frames_slower_than_ticks_take_every_press_once` and `a_late_shot_is_judged_when_it_was_fired`.
 
+The `input` resource holds the same on the computer of the player who pressed it, for menus and anything else that is only that player's business. On the server it stays empty.
+
 The server checks what a command claims. It refuses one whose changes are out of order, name an action that does not exist, or are more than a tick can hold. It keeps no more changes than the project allows, moves actions marked `whole` to the tick's start whatever the client says, leaves out presses that break an action's `wait` or `alone` ([input.md](input.md)), and holds a view that claims to show a tick the server has not run yet to the newest one it has.
 
 The client runs a little ahead of the server so its commands arrive before they are needed: the server reports how early they arrive, and the client ticks slightly faster or slower to keep them two ticks early. If it falls far out of step it jumps back in.
@@ -371,7 +373,7 @@ Once a second each player's computer sends a hash of its world for a tick the se
 
 Game code has to follow a few rules:
 
-- `network.role` is `NETWORK_SERVER` on every computer, since each runs the whole game. `network.slot` is the computer's own, so a system on the tick must not read it for anything but asking with a `to_server` event; use `net_entity.owner`.
+- `network.role` is `NETWORK_SERVER` on every computer, since each runs the whole game. `network.slot` is the computer's own, so a system on the tick must not read it, nor the `input` resource, for anything but asking with a `to_server` event; use `net_entity.owner` and `net_input`.
 - Ticks must give the same result everywhere: use the world's own random numbers, and keep everything that lasts from tick to tick in components and resources.
 - A `to_server` event, asked for on the tick or in a frame, travels in the frames and arrives in the same tick on every computer. A right it `needs` is checked by the server before it goes into a frame. A `to_clients` event is heard on every computer.
 - Every player's computer holds the whole game, so a cheat can show hidden players.
