@@ -1,4 +1,5 @@
 #include "play/drawing/drawing.h"
+#include "play/photometry/photometry.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
 #include "play/finishing/finishing.h"
@@ -725,6 +726,8 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	stock::bytes_copy ( out.background, &lens.background, 16 );
 	out.post = graphics::post_settings ( );
 	out.post.smoothing = 1.0f;
+	out.photo = lathe::photo_3d ( );
+	world::cells_read ( in, from.one, in.types.photo_3d, out.photo );
 
 	if ( world::cells_read ( in, from.one, in.types.post_3d, post ) )
 		drawing_post_read ( in, post, out.post );
@@ -854,7 +857,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 
 	out.post = eye.post;
 	out.camera = eye.camera;
-	drawing_light ( in, eye.place, out.light );
+	drawing_light ( in, eye.place, eye.photo, out.light );
 	drawing_shared_gather ( in, out.shared );
 	drawing_wind_read ( in, out.wind );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
@@ -1209,13 +1212,15 @@ void play::drawing_clip_read ( world::world& in, world::entity one, graphics::me
 
 }
 
-void play::drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out ) {
+void play::drawing_light ( world::world& in, const stock::vector3d& origin, const lathe::photo_3d& photo, graphics::mesh_light& out ) {
+
+	float shown = photometry_shown ( photo );
 
 	out.lamps.clear ( );
 	out.origin [ 0 ] = origin.x;
 	out.origin [ 1 ] = origin.y;
 	out.origin [ 2 ] = origin.z;
-	drawing_sky_read ( in, out );
+	drawing_sky_read ( in, shown, out );
 
 	if ( in.types.light_3d < 0 )
 		return;
@@ -1236,13 +1241,12 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 			world::cells_read ( in, one, in.types.light_3d, light );
 			gpu::format_srgb_light ( &light.color.x, &light.color.x );
 
-			const float color [ 3 ] = { light.color.x * light.intensity, light.color.y * light.intensity, light.color.z * light.intensity };
+			graphics::mesh_lamp found;
 			world::placed_transform placed = drawing_place ( in, one );
 			stock::vector3 toward = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
 
 			if ( light.kind == lathe::LIGHT_3D_POINT || light.kind == lathe::LIGHT_3D_SPOT || light.kind == lathe::LIGHT_3D_AREA ) {
 
-				graphics::mesh_lamp found;
 				stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
 
 				found.key = key;
@@ -1261,7 +1265,8 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 				found.outer = stock::cos ( stock::clamp ( light.cone, 1.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
 				found.inner = stock::cos ( stock::clamp ( stock::min ( light.inner, light.cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
 				found.shadows = light.shadows && light.intensity > 0.0f;
-				stock::bytes_copy ( found.color, color, 12 );
+				found.real = light.unit != lathe::LIGHT_3D_PLAIN;
+				photometry_light ( light, found, shown, found.color );
 				found.weight = stock::sqrt ( found.position [ 0 ] * found.position [ 0 ] + found.position [ 1 ] * found.position [ 1 ] + found.position [ 2 ] * found.position [ 2 ] ) - found.range;
 				out.lamps.push ( found );
 
@@ -1282,7 +1287,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 			out.ring_step = stock::clamp ( light.ring_step, 1.1f, 16.0f );
 			out.ring_blend = stock::clamp ( light.ring_blend, 0.0f, 1.0f );
 			out.ring_size = static_cast < int32_t > ( stock::clamp ( light.ring_size, MESH_RING_SIZE_LEAST, MESH_RING_SIZE_MOST ) );
-			stock::bytes_copy ( out.sun_color, color, 12 );
+			photometry_light ( light, found, shown, out.sun_color );
 			best = key;
 			any = true;
 
@@ -1358,7 +1363,7 @@ void play::drawing_wind_read ( world::world& in, graphics::wind_state& out ) {
 
 }
 
-void play::drawing_sky_read ( world::world& in, graphics::mesh_light& out ) {
+void play::drawing_sky_read ( world::world& in, float shown, graphics::mesh_light& out ) {
 
 	out.sky = false;
 
@@ -1382,7 +1387,7 @@ void play::drawing_sky_read ( world::world& in, graphics::mesh_light& out ) {
 
 			world::cells_read ( in, one, in.types.sky_3d, sky );
 
-			float bright = stock::clamp ( sky.intensity, 0.0f, 64.0f );
+			float bright = stock::clamp ( sky.nits ? sky.intensity * shown : sky.intensity, 0.0f, 64.0f );
 
 			drawing_sky_color ( sky.top, bright, out.sky_top );
 			drawing_sky_color ( sky.horizon, bright, out.sky_horizon );

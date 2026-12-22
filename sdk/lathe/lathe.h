@@ -282,11 +282,23 @@ namespace lathe {
 
 	};
 
+	enum light_3d_unit : uint32_t {
+
+		LIGHT_3D_PLAIN = 0,
+		LIGHT_3D_LUMENS = 1,
+		LIGHT_3D_CANDELAS = 2,
+		LIGHT_3D_LUX = 3,
+		LIGHT_3D_NITS = 4
+
+	};
+
 	struct light_3d {
 
 		uint32_t kind = LIGHT_3D_SUN;
 		vector4 color = { 1.0f, 0.97f, 0.92f, 1.0f };
 		float intensity = 1.0f;
+		uint32_t unit = LIGHT_3D_PLAIN;
+		float kelvin = 0.0f;
 		float range = 10.0f;
 		float cone = 45.0f;
 		float inner = 30.0f;
@@ -319,6 +331,14 @@ namespace lathe {
 		POST_3D_NEUTRAL = 1,
 		POST_3D_FILMIC = 2,
 		POST_3D_TRUE_HUE = 3
+
+	};
+
+	struct photo_3d {
+
+		float aperture = 4.0f;
+		float shutter = 60.0f;
+		float iso = 100.0f;
 
 	};
 
@@ -472,6 +492,8 @@ namespace lathe {
 		float sun_size = 1.0f;
 		float light = 0.5f;
 		float turn = 0.0f;
+		bool nits = false;
+		bool spare [ 7 ] = { };
 		text picture;
 
 	};

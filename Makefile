@@ -668,6 +668,7 @@ SOURCES = \
 	src/play/navigating/navigating.cpp \
 	src/play/overhearing/overhearing.cpp \
 	src/play/pacing/pacing.cpp \
+	src/play/photometry/photometry.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
 	src/play/ragdolling/ragdolling.cpp \
@@ -1108,6 +1109,7 @@ SOURCES = \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
 	src/tests/peers_tests/peers_tests.cpp \
+	src/tests/photometry_tests/photometry_tests.cpp \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
@@ -2124,6 +2126,7 @@ HEADERS = \
 	src/play/navigating/navigating.h \
 	src/play/overhearing/overhearing.h \
 	src/play/pacing/pacing.h \
+	src/play/photometry/photometry.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
 	src/play/ragdolling/ragdolling.h \
@@ -2578,6 +2581,7 @@ HEADERS = \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \
 	src/tests/peers_tests/peers_tests.h \
+	src/tests/photometry_tests/photometry_tests.h \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_tests/picture_tests.h \

@@ -457,7 +457,7 @@ void tests::lamps_take_layers_from_components ( check& report ) {
 
 	}
 
-	play::drawing_light ( game, { }, light );
+	play::drawing_light ( game, { }, { }, light );
 	report.expect ( light.sun_layers == 5 && light.lamps.count ( ) == 1 && light.lamps [ 0 ].layers == 9, "and a sun and a lamp keep the layers of their light_3d" );
 
 }

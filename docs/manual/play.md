@@ -418,6 +418,29 @@ An area light is a glowing rectangle, for windows, screens, softboxes and ceilin
 
 Light layers choose what a light lights. A `light_3d` has a mask of sixteen layers in `layers`, all of them on to begin with; a mesh, model, sprite or particle effect is on layer 1 unless a `lit_3d` beside it says otherwise. The masks are numbers added up from 1, 2, 4, 8 and so on, one for each layer, and a light lights only what shares a layer with it: give a character `lit_3d.layers` 3 and a rim light `layers` 2, and the light touches the character and nothing around it. The sky lights everything. Layers choose the light only, not the shadow: a mesh a light does not light still casts its shadow in it unless `shadows` is off.
 
+### Real light units
+
+A light's `intensity` is a share of full white unless its `unit` says otherwise. With a real unit it is measured the way lamps are sold and light meters read, it fades with the square of the distance, and the camera decides how bright that looks.
+
+| `unit` | sun | point and spot | area |
+| --- | --- | --- | --- |
+| `Lumens` | taken as lux | all the light it gives; a narrower cone is brighter | all the light it gives; a larger panel is dimmer |
+| `Candelas` | taken as lux | how strong it is in each direction | how strong it is straight ahead |
+| `Lux` | the light on a surface facing the sun | the light on a surface one meter away | the light one meter away, for a small panel |
+| `Nits` | taken as lux | taken as candelas | how bright the panel is |
+
+`kelvin` gives the light the white of that temperature, multiplied by `color`, without changing how bright it is; 0 leaves the color alone. `range` still ends the light, so give a strong lamp a long one.
+
+A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4), `shutter` (60 is 1/60 of a second) and `iso` (100). White on the screen is 1.2 * aperture * aperture * shutter * 100 / iso nits, 1152 for the settings above, which a camera without a `photo_3d` uses too. They only set how bright real units look; they add no blur or grain. `exposure_3d` and `exposure` in `post_3d` work on top. Plain lights, glowing materials and skies do not depend on the camera's settings, except a sky with `nits` on, whose `intensity` is its brightness in nits.
+
+| | amount | color | settings that suit it |
+| --- | --- | --- | --- |
+| Sun at noon | 100,000 lux | 5500 K | f/16, 1/125, ISO 100 |
+| Overcast sky | 10,000 lux | 6500 K | f/8, 1/125, ISO 100 |
+| Office panel | 4,000 lumens | 4000 K | f/2.8, 1/60, ISO 400 |
+| Bulb in a room | 800 lumens | 2700 K | f/2.8, 1/30, ISO 1600 |
+| Candle | 12 lumens | 1900 K | f/1.4, 1/30, ISO 3200 |
+
 ### Models from files
 
 A `model_3d` draws a glTF 2.0 model in place of a solid. Its one field, `path`, names a `.gltf` or `.glb` file inside the game's folder, relative to it (`art/crate.glb`). The model is read by Lathe's own reader (`src/models/gltf`): positions, normals (made from the triangles when the file has none), texture coordinates, indices of any size or none, triangle lists, strips and fans, the node tree with its matrices or moves, turns and sizes, buffers in the file itself, in files beside it or in `data:` URIs, and each primitive's material: name, base color and its texture, metallic and roughness factors and their texture (blue for metal, green for rough, as glTF has them), the normal map with its scale, bent along the file's tangents or tangents made from the texture coordinates, the emissive color and texture, made brighter by `KHR_materials_emissive_strength`, which glow without any light and spill into bloom, and the occlusion texture with its strength, which darkens only the sky's light, as baked occlusion should. Each primitive is a part drawn in its texture times its base color times the entity's `mesh_3d.color`, when it has one; models cast and take the sun's shadows like solids. Textures may sit in the GLB, in a buffer, in a file beside the model or in a `data:` URI, as PNG, baseline JPEG (Lathe's own reader in `src/image/jpeg`, any color sampling, restart markers; progressive JPEG is not read yet), TGA or BMP, and are sent with a full chain of smaller copies so they stay smooth far away; they repeat past the edge. A file is read and sent to the graphics card once and kept, however many entities show it. Sparse accessors are not read yet.

@@ -545,7 +545,10 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 		open.shown = made.hiding.hidden.empty ( ) && made.hiding.hidden_layers.empty ( ) ? nullptr : hiding_shown;
 		open.shown_given = &made.hiding;
-		play::drawing_light ( open, origin, view.light );
+		play::drawing_eye seat;
+
+		play::drawing_find_eye ( open, seat );
+		play::drawing_light ( open, origin, seat.photo, view.light );
 		play::drawing_shared_gather ( open, view.shared );
 		play::drawing_wind_read ( open, view.wind );
 		view.light.time = static_cast < float > ( play::drawing_seconds ( open, 0.0 ) );

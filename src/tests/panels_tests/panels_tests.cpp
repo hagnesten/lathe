@@ -461,7 +461,7 @@ void tests::panels_come_from_area_lights ( check& report ) {
 	stock::bytes_copy ( world::world_add ( game, one, game.types.rotation ), turned, 16 );
 	stock::bytes_copy ( world::world_add ( game, one, game.types.scale ), scale, 12 );
 	stock::bytes_copy ( world::world_add ( game, one, game.types.light_3d ), &light, sizeof ( lathe::light_3d ) );
-	play::drawing_light ( game, { 0.0, 0.0, 0.0 }, out );
+	play::drawing_light ( game, { 0.0, 0.0, 0.0 }, { }, out );
 
 	const graphics::mesh_lamp& lamp = out.lamps [ 0 ];
 

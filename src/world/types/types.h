@@ -223,6 +223,7 @@ namespace world {
 		int32_t animation_3d = TYPES_NONE;
 		int32_t post_3d = TYPES_NONE;
 		int32_t exposure_3d = TYPES_NONE;
+		int32_t photo_3d = TYPES_NONE;
 		int32_t grading_3d = TYPES_NONE;
 		int32_t lens_3d = TYPES_NONE;
 		int32_t material_3d = TYPES_NONE;

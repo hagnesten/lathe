@@ -353,7 +353,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat window = clamp ( 1.0 - reach * reach * reach * reach, 0.0, 1.0 );\n"
 	"\t\tfloat fade = window * window;\n"
 	"\t\tif ( tint.w < 1.5 )\n"
-	"\t\t\tfade = fade / ( 1.0 + 8.0 * reach * reach );\n"
+	"\t\t\tfade = edge.w > 65535.5 ? fade / max ( gap * gap, 0.0001 ) : fade / ( 1.0 + 8.0 * reach * reach );\n"
 	"\t\telse if ( dot ( to_lamp, aim.xyz ) >= 0.0 )\n"
 	"\t\t\tcontinue;\n"
 	"\t\tif ( tint.w > 0.5 && tint.w < 1.5 )\n"
@@ -1657,7 +1657,7 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 	out [ 12 ] = lamp.kind == MESH_LAMP_PANEL ? lamp.half_high : stock::max ( lamp.inner, lamp.outer + 0.0001f );
 	out [ 13 ] = static_cast < float > ( lamp.shadow_first );
 	out [ 14 ] = lamp.shadow_first >= 0 ? static_cast < float > ( lamp.shadow_tiles ) : 0.0f;
-	out [ 15 ] = meshes_layers ( lamp.layers );
+	out [ 15 ] = meshes_layers ( lamp.layers ) + ( lamp.real ? MESH_LAMP_REAL : 0.0f );
 	out [ 19 ] = lamp.half_wide;
 
 }

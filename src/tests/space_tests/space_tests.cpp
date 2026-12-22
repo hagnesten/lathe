@@ -175,7 +175,7 @@ void tests::space_makes_3d_objects ( check& report ) {
 
 		stock::bytes_copy ( &point_kind, world::world_read ( bench.game, point, bench.game.types.light_3d ), 4 );
 		stock::bytes_copy ( &spot_kind, world::world_read ( bench.game, spot, bench.game.types.light_3d ), 4 );
-		stock::bytes_copy ( &cone, world::world_read ( bench.game, spot, bench.game.types.light_3d ) + 28, 4 );
+		cone = reinterpret_cast < const lathe::light_3d* > ( world::world_read ( bench.game, spot, bench.game.types.light_3d ) )->cone;
 
 	}
 
@@ -184,7 +184,7 @@ void tests::space_makes_3d_objects ( check& report ) {
 	graphics::mesh_light lit;
 	stock::vector3d origin = { 0.0, 0.0, 0.0 };
 
-	play::drawing_light ( bench.game, origin, lit );
+	play::drawing_light ( bench.game, origin, { }, lit );
 	report.expect ( lit.lamps.count ( ) == 2 && lit.lamps [ 0 ].range > 0.0f && ( lit.lamps [ 0 ].kind != lit.lamps [ 1 ].kind ), "the drawer gathers both, the sun staying the sun" );
 
 	workshop::action_result heaven = workshop::actions_command ( registry, at, "entity_create_3d kind=sky" );
@@ -200,7 +200,7 @@ void tests::space_makes_3d_objects ( check& report ) {
 	world::entity sprite = card.fine ? world::scenes_find ( bench.game, workshop::actions_id ( card.value.get ( ) ) ) : world::entity ( );
 	stock::list < graphics::mesh_item > items;
 
-	play::drawing_light ( bench.game, origin, lit );
+	play::drawing_light ( bench.game, origin, { }, lit );
 	play::drawing_sprites_gather ( bench.game, origin, { 0.0f, 0.0f, -1.0f }, items );
 	report.expect ( sky.valid ( ) && world::world_has ( bench.game, sky, bench.game.types.sky_3d ) && lit.sky, "a sky is made and lights the scene" );
 	report.expect ( sprite.valid ( ) && items.count ( ) == 1 && items [ 0 ].shape == graphics::solid::CARD && items [ 0 ].picture.empty ( ), "and a sprite card, plain until it is given a picture" );

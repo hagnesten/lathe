@@ -543,7 +543,7 @@ void tests::meshes_sky_comes_from_the_world ( check& report ) {
 	stock::vector3d origin = { 0.0, 0.0, 0.0 };
 
 	world::world_start ( game );
-	play::drawing_light ( game, origin, light );
+	play::drawing_light ( game, origin, { }, light );
 	report.expect ( !light.sky, "a scene without sky_3d keeps the plain sky light" );
 
 	world::entity one = world::world_create ( game );
@@ -551,7 +551,7 @@ void tests::meshes_sky_comes_from_the_world ( check& report ) {
 	chosen.intensity = 2.0f;
 	chosen.light = 0.25f;
 	stock::bytes_copy ( world::world_add ( game, one, game.types.sky_3d ), &chosen, sizeof ( lathe::sky_3d ) );
-	play::drawing_light ( game, origin, light );
+	play::drawing_light ( game, origin, { }, light );
 	report.expect ( light.sky && stock::abs ( light.sky_top [ 2 ] - 1.045f ) < 0.001f && light.sky_light == 0.25f && light.sun_size == 1.0f, "a sky_3d gives its colors times its intensity, its light share and its sun's size" );
 
 }

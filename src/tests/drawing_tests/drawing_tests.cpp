@@ -567,7 +567,7 @@ void tests::drawing_sun_rings_stay_in_bounds ( check& report ) {
 	sun.ring_blend = 0.4f;
 	sun.ring_size = 2048;
 	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
-	play::drawing_light ( game, { }, light );
+	play::drawing_light ( game, { }, { }, light );
 	report.expect ( light.shadow_reach == 40.0f && light.rings == 2 && light.ring_step == 5.0f && light.ring_blend == 0.4f && light.ring_size == 2048, "the sun's shadow settings reach the renderer as the scene gives them" );
 
 	sun.shadow_reach = -5.0f;
@@ -576,14 +576,14 @@ void tests::drawing_sun_rings_stay_in_bounds ( check& report ) {
 	sun.ring_blend = -1.0f;
 	sun.ring_size = 0;
 	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
-	play::drawing_light ( game, { }, light );
+	play::drawing_light ( game, { }, { }, light );
 	report.expect ( light.shadow_reach == 1.0f && light.rings == 1 && light.ring_step == 1.1f && light.ring_blend == 0.0f && light.ring_size == 256, "values too low become 1 meter, one ring, a step of 1.1, no blend and 256 texels" );
 
 	sun.rings = 4000000000u;
 	sun.ring_blend = 7.0f;
 	sun.ring_size = 4000000000u;
 	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
-	play::drawing_light ( game, { }, light );
+	play::drawing_light ( game, { }, { }, light );
 	report.expect ( light.rings == 4 && light.ring_blend == 1.0f && light.ring_size == 4096, "and values too high become four rings, a full blend and 4096 texels" );
 
 }
@@ -609,7 +609,7 @@ void tests::drawing_a_night_scene_has_no_sun ( check& report ) {
 
 		}
 
-		play::drawing_light ( game, { }, light );
+		play::drawing_light ( game, { }, { }, light );
 		sun [ k ] = light.sun_color [ 1 ];
 
 	}

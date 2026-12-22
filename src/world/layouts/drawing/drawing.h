@@ -11,6 +11,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::light_3d_kind > [ ] = { "sun", "point", "spot", "area" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::light_3d_unit > [ ] = { "plain", "lumens", "candelas", "lux", "nits" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::post_3d_tone > [ ] = { "none", "neutral", "filmic", "true_hue" };
 
 	template < >
@@ -50,7 +53,9 @@ namespace world {
 
 		ROWS_FIELD ( lathe::light_3d, kind, .names = rows_names < lathe::light_3d_kind > ( ) ),
 		ROWS_FIELD ( lathe::light_3d, color, .color = true ),
-		ROWS_FIELD ( lathe::light_3d, intensity ),
+		ROWS_FIELD ( lathe::light_3d, intensity, .tip = "How strong it is, counted in the unit below" ),
+		ROWS_FIELD ( lathe::light_3d, unit, .names = rows_names < lathe::light_3d_unit > ( ), .tip = "Plain is a share of full white and does not depend on the camera; the real units do, and a sun counts any of them as lux" ),
+		ROWS_FIELD ( lathe::light_3d, kelvin, .least = 0.0, .most = 25000.0, .tip = "The temperature of its white, multiplied by the color: a candle is 1900, a bulb 2700, daylight 6500; 0 leaves the color alone" ),
 		ROWS_FIELD ( lathe::light_3d, range, .tip = "How far a point, spot or area light reaches, in meters", .shown_for = 1u << lathe::LIGHT_3D_POINT | 1u << lathe::LIGHT_3D_SPOT | 1u << lathe::LIGHT_3D_AREA ),
 		ROWS_FIELD ( lathe::light_3d, cone, .least = 1.0, .most = 179.0, .tip = "A spot light's full angle, in degrees", .shown_for = 1u << lathe::LIGHT_3D_SPOT ),
 		ROWS_FIELD ( lathe::light_3d, inner, .least = 0.0, .most = 179.0, .tip = "The angle inside the cone at full strength, in degrees", .shown_for = 1u << lathe::LIGHT_3D_SPOT ),
@@ -103,6 +108,15 @@ namespace world {
 		ROWS_FIELD ( lathe::post_3d, bloom_color, .color = true, .tip = "Tints the glow" ),
 		ROWS_FIELD ( lathe::post_3d, dirt_strength, .tip = "How strongly the dirt lights up" ),
 		ROWS_FIELD ( lathe::post_3d, dirt, .asset = TYPES_ASSET_PICTURE, .tip = "A picture of smudges on the glass, lit where glow falls on it" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::photo_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::photo_3d, aperture, .least = 0.5, .most = 64.0, .tip = "The f-number of the lens; a larger one lets in less light" ),
+		ROWS_FIELD ( lathe::photo_3d, shutter, .least = 0.01, .most = 100000.0, .tip = "The shutter is open for 1 over this many seconds; 60 is 1/60 of a second" ),
+		ROWS_FIELD ( lathe::photo_3d, iso, .least = 1.0, .most = 1000000.0, .tip = "How sensitive the film is; twice as much shows twice the light" )
 
 	};
 
@@ -224,6 +238,8 @@ namespace world {
 		ROWS_FIELD ( lathe::sky_3d, sun_size, .least = 0.0, .most = 20.0, .tip = "The sun's disc across, in degrees; 0 hides it" ),
 		ROWS_FIELD ( lathe::sky_3d, light, .tip = "How much of the sky lights surfaces" ),
 		ROWS_FIELD ( lathe::sky_3d, turn, .tip = "Degrees the picture turns about the up axis" ),
+		ROWS_FIELD ( lathe::sky_3d, nits, .tip = "Whether its intensity is the sky's brightness in nits, shown through the camera's photo_3d" ),
+		ROWS_FIELD ( lathe::sky_3d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::sky_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A panorama to use in place of the three colors" )
 
 	};

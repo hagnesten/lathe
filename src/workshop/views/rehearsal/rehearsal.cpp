@@ -178,7 +178,7 @@ void workshop::views_rehearsal_draw ( shell& made, rehearsal& kept, graphics::ca
 	stock::vector3d origin = { eye [ 0 ], eye [ 1 ], eye [ 2 ] };
 	const double tiled [ 3 ] = { stock::wrap ( eye [ 0 ], 0.0, REHEARSAL_TILE ), eye [ 1 ], stock::wrap ( eye [ 2 ], 0.0, REHEARSAL_TILE ) };
 
-	play::drawing_light ( *kept.in, origin, view.light );
+	play::drawing_light ( *kept.in, origin, { }, view.light );
 	play::solids_gather ( *kept.in, kept.kept.standing );
 	view.standing = &kept.kept.standing;
 	play::drawing_files_gather ( *kept.in, origin, view.items );

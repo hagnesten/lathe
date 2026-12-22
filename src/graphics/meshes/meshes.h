@@ -69,6 +69,7 @@
 #define MESH_LAMP_MATRICES_AT 38
 #define MESH_LAMPS_AT 102
 #define MESH_LAYERS_ALL 0xffffu
+#define MESH_LAMP_REAL 65536.0f
 #define MESH_LAMP_POINT 0
 #define MESH_LAMP_SPOT 1
 #define MESH_LAMP_PANEL 2
@@ -222,6 +223,7 @@ namespace graphics {
 		uint64_t key = 0;
 		float weight = 0.0f;
 		uint32_t layers = MESH_LAYERS_ALL;
+		bool real = false;
 
 	};
 

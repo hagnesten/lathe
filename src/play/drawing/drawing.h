@@ -27,6 +27,7 @@ namespace play {
 		float far = 1000.0f;
 		float background [ 4 ] = { 0.09f, 0.1f, 0.12f, 1.0f };
 		graphics::post_settings post;
+		lathe::photo_3d photo;
 		float flat = 0.0f;
 		float shift [ 2 ] = { };
 		float part [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
@@ -167,9 +168,9 @@ namespace play {
 
 	void drawing_wind_read ( world::world& in, graphics::wind_state& out );
 
-	void drawing_sky_read ( world::world& in, graphics::mesh_light& out );
+	void drawing_sky_read ( world::world& in, float shown, graphics::mesh_light& out );
 
-	void drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out );
+	void drawing_light ( world::world& in, const stock::vector3d& origin, const lathe::photo_3d& photo, graphics::mesh_light& out );
 
 	void drawing_sky_color ( const lathe::vector4& shown, float bright, float* out );
 
