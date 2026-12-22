@@ -10,6 +10,9 @@
 #include "code/loader/load/load.h"
 #include "code/loader/host/host.h"
 #include "world/cells/cells.h"
+#include "ship/bundle/bundle.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/project/project.h"
 #include "world/resources/resources.h"
 #include "world/snapshots/snapshots.h"
 #include "os/files/files/files.h"
@@ -143,6 +146,45 @@ bool tests::driver_sample ( const char* test, const char* relative, stock::text&
 	out = stock::path_join ( samples, stock::text ( relative ) );
 
 	return true;
+
+}
+
+bool tests::driver_ship_sample ( const char* test, const char* sample, check& report, stock::text& root, stock::text& game ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	ship::ship_result made;
+	workshop::project opened;
+	stock::text file;
+	stock::text why;
+
+	if ( !driver_sample ( test, stock::writer ( ).add ( sample ).add ( "/project/" ).add ( sample ).add ( PROJECT_EXTENSION ).get ( ), file ) || !driver_prepare ( test, tools, asked.sdk, root ) )
+		return false;
+
+	bool fine = report.expect ( workshop::project_open ( file, opened, why ), why.get ( ) );
+
+	if ( fine ) {
+
+		os::program_path ( asked.program );
+		asked.name = opened.name;
+		asked.scene = workshop::project_path ( opened, opened.scene );
+		asked.module = workshop::project_path ( opened, opened.module );
+		asked.actions = workshop::project_path ( opened, opened.actions );
+		asked.width = opened.width;
+		asked.height = opened.height;
+		asked.out = stock::path_join ( root, opened.name );
+		asked.build = stock::path_join ( root, "objects" );
+		asked.content = workshop::browsing_root ( opened );
+		fine = report.expect ( ship::ship_make ( asked, tools, made ), made.problem.get ( ) );
+
+	}
+
+	if ( !fine )
+		os::folder_remove_tree ( root );
+
+	game = made.game;
+
+	return fine;
 
 }
 

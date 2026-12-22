@@ -97,6 +97,8 @@ namespace tests {
 
 	bool driver_sample ( const char* test, const char* relative, stock::text& out );
 
+	bool driver_ship_sample ( const char* test, const char* sample, check& report, stock::text& root, stock::text& game );
+
 	void driver_reads_dependency_files ( check& report );
 
 	void driver_reads_clang_and_lld_diagnostics ( check& report );

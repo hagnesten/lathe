@@ -3,8 +3,6 @@
 #include "program/doing/doing.h"
 #include "image/png/png.h"
 #include "os/files/files/files.h"
-#include "ship/bundle/bundle.h"
-#include "workshop/project/project.h"
 #include "world/resources/resources.h"
 #include "os/files/folders/folders.h"
 #include "stock/memory/bytes/bytes.h"
@@ -44,52 +42,12 @@ bool tests::glean_tally ( const world::world& in, int32_t& taken, int32_t& left 
 
 void tests::glean_ships_and_gathers ( check& report ) {
 
-	code::toolset tools;
-	ship::ship_request asked;
 	stock::text root;
-	workshop::project game;
+	stock::text game;
 	stock::text why;
 
-	if ( !driver_prepare ( "glean_ships_and_gathers", tools, asked.sdk, root ) )
+	if ( !driver_ship_sample ( "glean_ships_and_gathers", "glean", report, root, game ) )
 		return;
-
-	stock::text project_file;
-
-	if ( !driver_sample ( "glean_ships_and_gathers", "glean/project/glean.lathe", project_file ) ) {
-
-		os::folder_remove_tree ( root );
-
-		return;
-
-	}
-
-	if ( !report.expect ( workshop::project_open ( project_file, game, why ), why.get ( ) ) ) {
-
-		os::folder_remove_tree ( root );
-
-		return;
-
-	}
-
-	os::program_path ( asked.program );
-	asked.name = game.name;
-	asked.scene = workshop::project_path ( game, game.scene );
-	asked.module = workshop::project_path ( game, game.module );
-	asked.actions = workshop::project_path ( game, game.actions );
-	asked.width = game.width;
-	asked.height = game.height;
-	asked.out = stock::path_join ( root, "Glean" );
-	asked.build = stock::path_join ( root, "objects" );
-
-	ship::ship_result made;
-
-	if ( !report.expect ( ship::ship_make ( asked, tools, made ), made.problem.get ( ) ) ) {
-
-		os::folder_remove_tree ( root );
-
-		return;
-
-	}
 
 	{
 
@@ -97,7 +55,7 @@ void tests::glean_ships_and_gathers ( check& report ) {
 		int32_t taken = -1;
 		int32_t left = -1;
 
-		if ( !report.expect ( ship::player_open ( played, made.game, why ) && played.play.controlled, why.empty ( ) ? "the shipped Glean opens with its action file" : why.get ( ) ) ) {
+		if ( !report.expect ( ship::player_open ( played, game, why ) && played.play.controlled, why.empty ( ) ? "the shipped Glean opens with its action file" : why.get ( ) ) ) {
 
 			os::folder_remove_tree ( root );
 

@@ -2,8 +2,6 @@
 #include "tests/glean_tests/glean_tests.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "ship/bundle/bundle.h"
-#include "workshop/project/project.h"
-#include "workshop/browsing/browsing.h"
 #include "world/resources/resources.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -30,59 +28,18 @@ bool tests::ledge_hero_at ( const world::world& in, double& x, double& y ) {
 
 void tests::ledge_ships_runs_and_jumps ( check& report ) {
 
-	code::toolset tools;
-	ship::ship_request asked;
 	stock::text root;
-	workshop::project game;
+	stock::text game;
 	stock::text why;
 
-	if ( !driver_prepare ( "ledge_ships_runs_and_jumps", tools, asked.sdk, root ) )
+	if ( !driver_ship_sample ( "ledge_ships_runs_and_jumps", "ledge", report, root, game ) )
 		return;
-
-	stock::text project_file;
-
-	if ( !driver_sample ( "ledge_ships_runs_and_jumps", "ledge/project/ledge.lathe", project_file ) ) {
-
-		os::folder_remove_tree ( root );
-
-		return;
-
-	}
-
-	if ( !report.expect ( workshop::project_open ( project_file, game, why ), why.get ( ) ) ) {
-
-		os::folder_remove_tree ( root );
-
-		return;
-
-	}
-
-	os::program_path ( asked.program );
-	asked.name = game.name;
-	asked.scene = workshop::project_path ( game, game.scene );
-	asked.module = workshop::project_path ( game, game.module );
-	asked.actions = workshop::project_path ( game, game.actions );
-	asked.width = game.width;
-	asked.height = game.height;
-	asked.out = stock::path_join ( root, "Ledge" );
-	asked.build = stock::path_join ( root, "objects" );
-	asked.content = workshop::browsing_root ( game );
-
-	ship::ship_result made;
-
-	if ( !report.expect ( ship::ship_make ( asked, tools, made ), made.problem.get ( ) ) ) {
-
-		os::folder_remove_tree ( root );
-
-		return;
-
-	}
 
 	{
 
 		content::billet pack;
 
-		report.expect ( content::billet_open ( ship::player_pack ( asked.out, asked.name, 0 ), nullptr, pack, why ) && content::billet_find ( pack, "art/tiles.png" ) && content::billet_find ( pack, "art/hero.png" ) && content::billet_find ( pack, "art/coin.png" ), "the shipped Ledge carries the pictures its sprites and tile map name" );
+		report.expect ( content::billet_open ( ship::player_pack ( stock::path_join ( root, "Ledge" ), "Ledge", 0 ), nullptr, pack, why ) && content::billet_find ( pack, "art/tiles.png" ) && content::billet_find ( pack, "art/hero.png" ) && content::billet_find ( pack, "art/coin.png" ), "the shipped Ledge carries the pictures its sprites and tile map name" );
 
 	}
 
@@ -94,7 +51,7 @@ void tests::ledge_ships_runs_and_jumps ( check& report ) {
 		double x = 0.0;
 		double y = 0.0;
 
-		if ( !report.expect ( ship::player_open ( played, made.game, why ) && played.play.controlled, why.empty ( ) ? "the shipped Ledge opens with its action file" : why.get ( ) ) ) {
+		if ( !report.expect ( ship::player_open ( played, game, why ) && played.play.controlled, why.empty ( ) ? "the shipped Ledge opens with its action file" : why.get ( ) ) ) {
 
 			os::folder_remove_tree ( root );
 
