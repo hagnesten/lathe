@@ -557,8 +557,10 @@ bool graphics::canvas_picture ( canvas& paint, const stock::text& path, float x,
 	float scale = stock::min ( width / static_cast < float > ( slot.width ), height / static_cast < float > ( slot.height ) );
 	float shown_width = stock::round ( static_cast < float > ( slot.width ) * scale );
 	float shown_height = stock::round ( static_cast < float > ( slot.height ) * scale );
+	float source [ 4 ];
 
-	canvas_sprite ( paint, slot.texture, nullptr, x + stock::round ( ( width - shown_width ) * 0.5f ), y + stock::round ( ( height - shown_height ) * 0.5f ), shown_width, shown_height, nullptr );
+	pictures_spot ( slot, source );
+	canvas_sprite ( paint, slot.texture, source, x + stock::round ( ( width - shown_width ) * 0.5f ), y + stock::round ( ( height - shown_height ) * 0.5f ), shown_width, shown_height, nullptr );
 
 	return true;
 

@@ -479,8 +479,10 @@ void tests::assets_thumbnails_keep_to_a_frame_limit ( check& report ) {
 	int64_t late = os::clock_now ( ) + 40000000000ll;
 	int64_t bytes = 0;
 	int64_t whole = 0;
+	int64_t memory = 0;
 	int32_t uploads = 0;
 	int32_t shown = 0;
+	int32_t late_textures = 0;
 	bool same = true;
 
 	cache.background = true;
@@ -501,6 +503,7 @@ void tests::assets_thumbnails_keep_to_a_frame_limit ( check& report ) {
 
 		assets_pictures_frame ( cache, on );
 		loader = loader ? loader : cache.loader;
+		late_textures += cache.textures > cache.pages.count ( ) ? 1 : 0;
 		same = same && cache.loader == loader;
 		bytes = stock::max ( bytes, cache.uploaded );
 		uploads = stock::max ( uploads, cache.uploads );
@@ -510,15 +513,48 @@ void tests::assets_thumbnails_keep_to_a_frame_limit ( check& report ) {
 
 	report.same ( shown, 100, "every picture is shown in the end" );
 	report.same ( bytes, PICTURES_BYTES_A_FRAME, "no frame takes more bytes than its limit" );
-	report.same ( uploads, PICTURES_BYTES_A_FRAME / ( PICTURES_SIDE * PICTURES_SIDE * 4 ), "which is eight thumbnails of the full size" );
-	report.same ( whole, 100ll * PICTURES_SIDE * PICTURES_SIDE * 4, "and each is taken once" );
+	report.same ( uploads, PICTURES_BYTES_A_FRAME / ( PICTURES_CELL * PICTURES_CELL * 4 ), "which is eight thumbnails of the full size" );
+	report.same ( whole, 100ll * PICTURES_CELL * PICTURES_CELL * 4, "and each is taken once" );
 	report.expect ( same && loader, "one loader reads them all" );
+	report.expect ( late_textures == 0 && cache.pages.count ( ) == 2, "a hundred share two textures and have none of their own" );
 	report.same ( gpu::memory_used ( on ).bytes [ static_cast < int32_t > ( gpu::memory_kind::UPLOAD ) ], GPU_FRAMES_IN_FLIGHT * GPU_UPLOAD_LEAST, "and the frames make no more upload memory than they need" );
 
 	while ( ( !cache.spares.empty ( ) || cache.loader->busy ) && os::clock_now ( ) < late )
 		assets_pictures_frame ( cache, on );
 
 	report.expect ( cache.spares.empty ( ) && !cache.loader->busy, "and gives their memory back when nothing is left to load" );
+	stock::writer longer;
+
+	for ( int32_t turn = 0; turn < 24; turn++ ) {
+
+		stock::list < stock::text > again;
+
+		longer.add ( "./" );
+		shown = 0;
+
+		for ( int32_t i = 0; i < 100; i++ )
+			again.push ( stock::writer ( ).add ( root ).letter ( '/' ).add ( longer.get ( ) ).number ( i ).add ( ".png" ).take ( ) );
+
+		while ( shown < 100 && os::clock_now ( ) < late ) {
+
+			shown = 0;
+
+			for ( const stock::text& path : again )
+				shown += graphics::pictures_find ( cache, on, path ) >= 0 ? 1 : 0;
+
+			assets_pictures_frame ( cache, on );
+
+		}
+
+		report.same ( shown, 100, "more are shown than there is room for" );
+
+		if ( turn == 12 )
+			memory = gpu::memory_used ( on ).bytes [ static_cast < int32_t > ( gpu::memory_kind::GPU ) ];
+
+	}
+
+	report.same ( cache.textures, PICTURES_MOST / ( PICTURES_PAGE_CELLS * PICTURES_PAGE_CELLS ), "with sixteen shared textures there is a place for each picture the cache holds" );
+	report.expect ( cache.given_away > 1000 && memory == gpu::memory_used ( on ).bytes [ static_cast < int32_t > ( gpu::memory_kind::GPU ) ], "and after them the places unused the longest are used again, with no texture and no memory made" );
 	report.expect ( graphics::pictures_workers ( 16 ) == 14 && graphics::pictures_workers ( 2 ) == 1 && graphics::pictures_workers ( 1 ) == 1, "it leaves cores to the frame" );
 	graphics::pictures_stop ( cache, on );
 	os::folder_remove_tree ( root );

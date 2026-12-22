@@ -29,8 +29,7 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 		if ( cache.background )
 			pictures_want ( cache, made );
 		else
-			made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels ) || !pictures_texture ( on, made );
-
+			made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels ) || !pictures_share ( cache, on, made, made.width, made.height, stock::move ( made.pixels ) );
 
 	}
 
@@ -78,7 +77,7 @@ int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const s
 
 		picture_slot& made = cache.slots [ at ];
 
-		made.failed = !pictures_load ( whole, PICTURES_FULL_SIDE, made.width, made.height, made.pixels ) || !pictures_texture ( on, made );
+		made.failed = !pictures_load ( whole, PICTURES_FULL_SIDE, made.width, made.height, made.pixels ) || !pictures_texture ( cache, on, made );
 
 	}
 
@@ -103,7 +102,7 @@ int32_t graphics::pictures_made ( picture_cache& cache, gpu::device on, const st
 
 	picture_slot& made = cache.slots [ at ];
 
-	made.failed = side <= 0 || side > PICTURES_SIDE || !maker ( side, made.width, made.height, made.pixels ) || made.pixels.count ( ) != made.width * made.height * 4 || !pictures_texture ( on, made );
+	made.failed = side <= 0 || side > PICTURES_SIDE || !maker ( side, made.width, made.height, made.pixels ) || made.pixels.count ( ) != made.width * made.height * 4 || !pictures_texture ( cache, on, made );
 
 	return made.failed ? -1 : at;
 
@@ -132,7 +131,7 @@ int32_t graphics::pictures_live ( picture_cache& cache, gpu::device on, const st
 	pixels.add ( rgba, width * height * 4 );
 	slot.version = version;
 
-	return pictures_fill ( on, slot, width, height, stock::move ( pixels ) ) ? at : -1;
+	return pictures_fill ( cache, on, slot, width, height, stock::move ( pixels ) ) ? at : -1;
 
 }
 
@@ -172,7 +171,11 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 		if ( !pictures_load ( key, full ? PICTURES_FULL_SIDE : PICTURES_SIDE, width, height, pixels ) )
 			continue;
 
-		pictures_fill ( on, slot, width, height, stock::move ( pixels ) );
+		if ( full )
+			pictures_fill ( cache, on, slot, width, height, stock::move ( pixels ) );
+		else
+			pictures_share ( cache, on, slot, width, height, stock::move ( pixels ) );
+
 		slot.version++;
 		done++;
 
@@ -215,7 +218,9 @@ int32_t graphics::pictures_room ( picture_cache& cache, gpu::device on, const st
 		if ( at < 0 )
 			return -1;
 
-		if ( cache.slots [ at ].texture.value )
+		if ( cache.slots [ at ].cell >= 0 )
+			cache.cells.push ( cache.slots [ at ].cell );
+		else if ( cache.slots [ at ].texture.value )
 			gpu::texture_destroy ( on, cache.slots [ at ].texture );
 
 		cache.places.remove ( cache.slots [ at ].path );
@@ -233,7 +238,7 @@ int32_t graphics::pictures_room ( picture_cache& cache, gpu::device on, const st
 
 }
 
-bool graphics::pictures_texture ( gpu::device on, picture_slot& slot ) {
+bool graphics::pictures_texture ( picture_cache& cache, gpu::device on, picture_slot& slot ) {
 
 	gpu::texture_desc desc;
 
@@ -245,13 +250,14 @@ bool graphics::pictures_texture ( gpu::device on, picture_slot& slot ) {
 	desc.height = slot.height;
 	desc.name = "picture";
 	slot.texture = gpu::texture_make ( on, desc );
+	cache.textures++;
 	slot.waiting = slot.texture.value != 0;
 
 	return slot.waiting;
 
 }
 
-bool graphics::pictures_fill ( gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels ) {
+bool graphics::pictures_fill ( picture_cache& cache, gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels ) {
 
 	bool fits = slot.texture.value && slot.width == width && slot.height == height;
 
@@ -259,9 +265,105 @@ bool graphics::pictures_fill ( gpu::device on, picture_slot& slot, int32_t width
 	slot.height = height;
 	slot.pixels = stock::move ( pixels );
 	slot.waiting = true;
-	slot.failed = !fits && !pictures_texture ( on, slot );
+	slot.failed = !fits && !pictures_texture ( cache, on, slot );
 
 	return !slot.failed;
+
+}
+
+bool graphics::pictures_cell ( picture_cache& cache, gpu::device on, picture_slot& slot ) {
+
+	const int32_t cells = PICTURES_PAGE_CELLS * PICTURES_PAGE_CELLS;
+
+	if ( slot.cell >= 0 )
+		return true;
+
+	if ( slot.texture.value )
+		gpu::texture_destroy ( on, slot.texture );
+
+	slot.texture = gpu::texture ( );
+
+	if ( cache.cells.empty ( ) ) {
+
+		gpu::texture_desc desc;
+
+		desc.pixels = gpu::format::RGBA8_UNORM;
+		desc.width = PICTURES_PAGE_CELLS * PICTURES_CELL;
+		desc.height = PICTURES_PAGE_CELLS * PICTURES_CELL;
+		desc.name = "thumbnails";
+
+		gpu::texture page = gpu::texture_make ( on, desc );
+
+		if ( !page.value )
+			return false;
+
+		for ( int32_t i = cells - 1; i >= 0; i-- )
+			cache.cells.push ( cache.pages.count ( ) * cells + i );
+
+		cache.pages.push ( page );
+		cache.textures++;
+
+	}
+
+	slot.cell = cache.cells.back ( );
+	slot.texture = cache.pages [ slot.cell / cells ];
+	cache.cells.pop ( );
+
+	return true;
+
+}
+
+bool graphics::pictures_share ( picture_cache& cache, gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels ) {
+
+	slot.failed = width > PICTURES_SIDE || height > PICTURES_SIDE || !pictures_cell ( cache, on, slot );
+	slot.waiting = !slot.failed;
+	slot.width = width;
+	slot.height = height;
+	slot.pixels = stock::move ( pixels );
+
+	return !slot.failed;
+
+}
+
+void graphics::pictures_spot ( const picture_slot& slot, float* source ) {
+
+	source [ 0 ] = slot.cell >= 0 ? static_cast < float > ( slot.cell % PICTURES_PAGE_CELLS * PICTURES_CELL + 1 ) : 0.0f;
+	source [ 1 ] = slot.cell >= 0 ? static_cast < float > ( slot.cell / PICTURES_PAGE_CELLS % PICTURES_PAGE_CELLS * PICTURES_CELL + 1 ) : 0.0f;
+	source [ 2 ] = static_cast < float > ( slot.width );
+	source [ 3 ] = static_cast < float > ( slot.height );
+
+}
+
+int64_t graphics::pictures_bytes ( const picture_slot& slot ) {
+
+	int64_t edge = slot.cell >= 0 ? 2 : 0;
+
+	return ( slot.width + edge ) * ( slot.height + edge ) * 4;
+
+}
+
+void graphics::pictures_write ( const picture_slot& slot, uint8_t* into ) {
+
+	const int64_t row = static_cast < int64_t > ( slot.width ) * 4;
+
+	if ( slot.cell < 0 ) {
+
+		stock::bytes_copy ( into, slot.pixels.data ( ), row * slot.height );
+
+		return;
+
+	}
+
+	for ( int32_t y = -1; y <= slot.height; y++ ) {
+
+		const uint8_t* from = slot.pixels.data ( ) + stock::clamp ( y, 0, slot.height - 1 ) * row;
+
+		stock::bytes_copy ( into, from, 4 );
+		stock::bytes_copy ( into + 4, from, row );
+		stock::bytes_copy ( into + 4 + row, from + row - 4, 4 );
+		into += row + 8;
+
+	}
 
 }
 
@@ -396,7 +498,7 @@ void graphics::pictures_batch_take ( picture_cache& cache, gpu::device on ) {
 
 	for ( int32_t i = 0; i < PICTURES_TAKEN_A_FRAME && !batch.empty ( ); i++ ) {
 
-		int64_t more = batch.back ( ).fine ? batch.back ( ).pixels.count ( ) : 0;
+		int64_t more = batch.back ( ).fine ? ( batch.back ( ).width + 2ll ) * ( batch.back ( ).height + 2 ) * 4 : 0;
 
 		if ( i > 0 && bytes + more > PICTURES_BYTES_A_FRAME )
 			break;
@@ -421,7 +523,7 @@ void graphics::pictures_batch_take ( picture_cache& cache, gpu::device on ) {
 		slot.failed = !slot.texture.value;
 
 		if ( load.fine )
-			pictures_fill ( on, slot, load.width, load.height, stock::move ( load.pixels ) );
+			pictures_share ( cache, on, slot, load.width, load.height, stock::move ( load.pixels ) );
 		else
 			cache.spares.push ( stock::move ( load.pixels ) );
 
@@ -493,7 +595,7 @@ bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::comm
 		if ( !slot.waiting )
 			continue;
 
-		int64_t bytes = static_cast < int64_t > ( slot.width ) * slot.height * 4;
+		int64_t bytes = pictures_bytes ( slot );
 		gpu::upload_slice room = gpu::upload ( on, bytes );
 
 		if ( !room.write ) {
@@ -506,15 +608,24 @@ bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::comm
 
 		}
 
-		stock::bytes_copy ( room.write, slot.pixels.data ( ), bytes );
+		pictures_write ( slot, room.write );
 
 		gpu::texture_copy region;
 
+		int32_t edge = slot.cell >= 0 ? 2 : 0;
+
+		if ( edge > 0 ) {
+
+			region.x = slot.cell % PICTURES_PAGE_CELLS * PICTURES_CELL;
+			region.y = slot.cell / PICTURES_PAGE_CELLS % PICTURES_PAGE_CELLS * PICTURES_CELL;
+
+		}
+
 		region.buffer_offset = room.offset;
-		region.row_pixels = slot.width;
-		region.rows = slot.height;
-		region.width = slot.width;
-		region.height = slot.height;
+		region.row_pixels = slot.width + edge;
+		region.rows = slot.height + edge;
+		region.width = slot.width + edge;
+		region.height = slot.height + edge;
 		fine = gpu::copy_to_texture ( list, room.from, slot.texture, region ) && fine;
 		slot.waiting = false;
 		cache.uploads++;
@@ -522,7 +633,7 @@ bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::comm
 
 		stock::list < uint8_t > spent = stock::move ( slot.pixels );
 
-		if ( cache.background && slot.width <= PICTURES_SIDE && slot.height <= PICTURES_SIDE )
+		if ( cache.background && slot.cell >= 0 )
 			cache.spares.push ( stock::move ( spent ) );
 
 	}
@@ -544,8 +655,11 @@ void graphics::pictures_stop ( picture_cache& cache, gpu::device on ) {
 	}
 
 	for ( picture_slot& slot : cache.slots )
-		if ( slot.texture.value )
+		if ( slot.cell < 0 && slot.texture.value )
 			gpu::texture_destroy ( on, slot.texture );
+
+	for ( gpu::texture page : cache.pages )
+		gpu::texture_destroy ( on, page );
 
 	cache = picture_cache ( );
 

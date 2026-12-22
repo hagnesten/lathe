@@ -11,10 +11,12 @@
 #include "stock/threading/atomic/atomic.h"
 
 #define PICTURES_SIDE 128
+#define PICTURES_CELL 130
+#define PICTURES_PAGE_CELLS 8
 #define PICTURES_MOST 1024
 #define PICTURES_BATCH 64
 #define PICTURES_TAKEN_A_FRAME 16
-#define PICTURES_BYTES_A_FRAME 524288
+#define PICTURES_BYTES_A_FRAME 540800
 #define PICTURES_CORES_LEFT 2
 #define PICTURES_FULL_SIDE 8192
 #define PICTURES_FILE_MOST 67108864ll
@@ -57,6 +59,7 @@ namespace graphics {
 		uint64_t version = 0;
 		bool loading = false;
 		bool again = false;
+		int32_t cell = -1;
 
 	};
 
@@ -71,6 +74,9 @@ namespace graphics {
 		stock::list < stock::text > wanted;
 		picture_loader* loader = nullptr;
 		stock::list < stock::list < uint8_t > > spares;
+		stock::list < gpu::texture > pages;
+		stock::list < int32_t > cells;
+		int32_t textures = 0;
 		int32_t uploads = 0;
 		int64_t uploaded = 0;
 		int64_t clock = 0;
@@ -108,9 +114,19 @@ namespace graphics {
 
 	int32_t pictures_room ( picture_cache& cache, gpu::device on, const stock::text& key );
 
-	bool pictures_texture ( gpu::device on, picture_slot& slot );
+	bool pictures_texture ( picture_cache& cache, gpu::device on, picture_slot& slot );
 
-	bool pictures_fill ( gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels );
+	bool pictures_cell ( picture_cache& cache, gpu::device on, picture_slot& slot );
+
+	bool pictures_share ( picture_cache& cache, gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels );
+
+	void pictures_spot ( const picture_slot& slot, float* source );
+
+	int64_t pictures_bytes ( const picture_slot& slot );
+
+	void pictures_write ( const picture_slot& slot, uint8_t* into );
+
+	bool pictures_fill ( picture_cache& cache, gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels );
 
 	int32_t pictures_live ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version );
 
