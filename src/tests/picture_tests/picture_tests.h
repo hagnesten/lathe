@@ -42,6 +42,8 @@ namespace tests {
 
 	void mip_chain_halves_down_to_one_pixel ( check& report );
 
+	void mip_spread_gives_clear_pixels_the_color_beside_them ( check& report );
+
 	void picture_tests ( suite& into );
 
 }

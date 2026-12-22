@@ -27,6 +27,7 @@ void graphics::materials_values ( const models::material& look, material_values&
 	out.glass [ 0 ] = look.glass;
 	out.glass [ 1 ] = look.bend;
 	out.glass [ 2 ] = look.thick;
+	out.glass [ 3 ] = look.blend == models::material_blend::SOLID ? 0.0f : 1.0f;
 	out.surface [ 0 ] = look.metal;
 	out.surface [ 1 ] = look.rough;
 	out.surface [ 2 ] = look.pictures [ 1 ].empty ( ) ? 0.0f : look.bump_scale;

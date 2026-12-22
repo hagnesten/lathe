@@ -224,6 +224,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat cut = max ( from.finish.w, mesh_material.surface.w );\n"
 	"\tif ( cut > 0 && base.a < cut )\n"
 	"\t\tdiscard;\n"
+	"\tif ( cut > 0 && mesh_material.glass.w == 0 )\n"
+	"\t\tbase.a = from.color.a * mesh_material.color.a;\n"
 	"\tfloat3 turned_across = ddx ( n );\n"
 	"\tfloat3 turned_down = ddy ( n );\n"
 	"\tfloat turning = dot ( turned_across, turned_across ) + dot ( turned_down, turned_down );\n"
@@ -1408,6 +1410,9 @@ gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands
 
 	if ( !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) )
 		return made;
+
+	if ( plain.srgb )
+		image::mip_spread ( levels );
 
 	desc.width = plain.width;
 	desc.height = plain.height;

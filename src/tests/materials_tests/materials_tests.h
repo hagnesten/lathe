@@ -59,6 +59,8 @@ namespace tests {
 
 	void materials_hold_their_pictures_at_the_edge ( check& report );
 
+	void materials_leave_no_gap_around_a_cut ( check& report );
+
 	void materials_change_when_their_file_does ( check& report );
 
 	void materials_match_on_the_graphics_card ( check& report );

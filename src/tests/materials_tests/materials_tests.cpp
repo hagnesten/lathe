@@ -388,6 +388,41 @@ void tests::materials_cut_holes_in_shadows_too ( check& report ) {
 
 }
 
+void tests::materials_leave_no_gap_around_a_cut ( check& report ) {
+
+	const uint8_t soft [ 4 ] = { 255, 0, 0, 180 };
+	const char* codes [ 2 ] = { "cutout 0.5\n", "cutout 0.5\nblend see_through\n" };
+	const int32_t wanted [ 2 ] = { 255, 218 };
+	const char* says [ 2 ] = { "a pixel that a cut keeps is whole, though its picture is only seven tenths opaque there:", "and a see-through material still shows seven tenths of its light:" };
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	materials_picture ( one, "soft.tga", "aaaa", soft, soft );
+	one.items.push ( materials_pane ( "one.material", 2.0f, 0.0f ) );
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		stock::writer said;
+
+		materials_write ( one, "one.material", stock::writer ( ).add ( "lathe material 1\npicture \"soft.tga\"\n" ).add ( codes [ k ] ).take ( ).get ( ) );
+
+		if ( !materials_draw ( report, on, one, pixels ) )
+			break;
+
+		said.add ( says [ k ] );
+		materials_say_a_pixel ( pixels, 32, said );
+		report.expect ( materials_near ( pixels, 32, wanted [ k ], 0, 0, 1 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
 void tests::materials_hold_their_pictures_at_the_edge ( check& report ) {
 
 	const uint8_t white [ 4 ] = { 255, 255, 255, 255 };
@@ -879,6 +914,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_see_through_mix_from_the_back", materials_see_through_mix_from_the_back );
 	into.add ( "materials_cut_holes_in_shadows_too", materials_cut_holes_in_shadows_too );
 	into.add ( "materials_hold_their_pictures_at_the_edge", materials_hold_their_pictures_at_the_edge );
+	into.add ( "materials_leave_no_gap_around_a_cut", materials_leave_no_gap_around_a_cut );
 	into.add ( "materials_change_when_their_file_does", materials_change_when_their_file_does );
 	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
 	into.add ( "materials_are_painted_by_code", materials_are_painted_by_code );

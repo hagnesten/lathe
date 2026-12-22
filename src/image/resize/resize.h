@@ -70,4 +70,6 @@ namespace image {
 
 	bool mip_chain ( const picture& from, filter how, stock::list < picture >& levels );
 
+	void mip_spread ( stock::list < picture >& levels );
+
 }

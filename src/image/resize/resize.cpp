@@ -436,3 +436,28 @@ bool image::mip_chain ( const picture& from, filter how, stock::list < picture >
 	return true;
 
 }
+
+void image::mip_spread ( stock::list < picture >& levels ) {
+
+	for ( int32_t l = levels.count ( ) - 2; l >= 0; l-- ) {
+
+		picture& into = levels [ l ];
+		const picture& from = levels [ l + 1 ];
+
+		if ( into.form != layout::RGBA8 || into.premultiplied )
+			return;
+
+		for ( int32_t y = 0; y < into.height; y++ ) {
+
+			uint8_t* to = into.row ( y );
+			const uint8_t* near = from.row ( stock::min ( y / 2, from.height - 1 ) );
+
+			for ( int32_t x = 0; x < into.width; x++ )
+				if ( to [ x * 4 + 3 ] == 0 )
+					stock::bytes_copy ( to + x * 4, near + stock::min ( x / 2, from.width - 1 ) * 4, 3 );
+
+		}
+
+	}
+
+}

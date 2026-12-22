@@ -777,6 +777,28 @@ void tests::resize_keeps_flat_and_same_size_pictures ( check& report ) {
 
 }
 
+void tests::mip_spread_gives_clear_pixels_the_color_beside_them ( check& report ) {
+
+	const uint8_t leaf [ 4 ] = { 40, 200, 20, 255 };
+	image::picture made;
+	stock::list < image::picture > levels;
+	bool colored = true;
+
+	made.create ( 8, 8, image::layout::RGBA8 );
+	made.srgb = true;
+	stock::bytes_copy ( made.row ( 3 ) + 4 * 4, leaf, 4 );
+	report.expect ( image::mip_chain ( made, image::filter::BOX, levels ) && levels.count ( ) == 4, "a clear picture with one leaf pixel has four levels" );
+	image::mip_spread ( levels );
+
+	for ( const image::picture& level : levels )
+		for ( int32_t y = 0; y < level.height; y++ )
+			for ( int32_t x = 0; x < level.width; x++ )
+				for ( int32_t c = 0; c < 3; c++ )
+					colored = colored && stock::abs ( level.row ( y ) [ x * 4 + c ] - leaf [ c ] ) <= 1;
+
+	report.expect ( colored && levels [ 0 ].row ( 0 ) [ 3 ] == 0 && levels [ 0 ].row ( 3 ) [ 4 * 4 + 3 ] == 255, "every clear pixel takes the leaf's color and stays clear" );
+
+}
 void tests::mip_chain_halves_down_to_one_pixel ( check& report ) {
 
 	report.same ( image::mip_count ( 8, 4 ), 4, "levels of an 8 by 4 picture" );
@@ -848,5 +870,6 @@ void tests::picture_tests ( suite& into ) {
 	into.add ( "resize_filters_weigh_like_their_kernels", resize_filters_weigh_like_their_kernels );
 	into.add ( "resize_keeps_flat_and_same_size_pictures", resize_keeps_flat_and_same_size_pictures );
 	into.add ( "mip_chain_halves_down_to_one_pixel", mip_chain_halves_down_to_one_pixel );
+	into.add ( "mip_spread_gives_clear_pixels_the_color_beside_them", mip_spread_gives_clear_pixels_the_color_beside_them );
 
 }
