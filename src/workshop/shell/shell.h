@@ -34,6 +34,7 @@
 #include "play/delays/delays.h"
 #include "workshop/machining/machining.h"
 #include "workshop/wiring/wiring.h"
+#include "workshop/grips/grips.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/toning/toning.h"
 #include "workshop/cutting/cutting.h"
@@ -239,6 +240,8 @@ namespace workshop {
 		space_drag lifting;
 		handle_drag handling;
 		handle_part hot = handle_part::NONE;
+		grip_drag gripping;
+		int32_t grip_hot = -1;
 		bool panning = false;
 		float pan_x = 0.0f;
 		float pan_y = 0.0f;

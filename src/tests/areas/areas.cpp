@@ -92,6 +92,7 @@
 #include "tests/gradient_tests/gradient_tests.h"
 #include "tests/grading_tests/grading_tests.h"
 #include "tests/graph_tests/graph_tests.h"
+#include "tests/grips_tests/grips_tests.h"
 #include "tests/guessing_tests/guessing_tests.h"
 #include "tests/gui_tests/gui_tests.h"
 #include "tests/guide_tests/guide_tests.h"
@@ -407,6 +408,7 @@ void tests::areas_add ( suite& into ) {
 	gradient_tests ( into );
 	grading_tests ( into );
 	graph_tests ( into );
+	grips_tests ( into );
 	guessing_tests ( into );
 	gui_tests ( into );
 	guide_tests ( into );

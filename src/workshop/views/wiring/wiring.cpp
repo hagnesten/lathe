@@ -1,4 +1,5 @@
 #include "workshop/views/wiring/wiring.h"
+#include "workshop/views/grips/grips.h"
 #include "workshop/views/machine/machine.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
@@ -231,6 +232,7 @@ void workshop::views_wiring_side ( shell& made, const animation::wiring& shown, 
 	if ( made.wiring.node >= 0 && made.wiring.node < shown.nodes.count ( ) )
 		views_wiring_node ( made, shown, wanted );
 
+	views_grips_side ( made, shown, wanted );
 	gui::end ( ui );
 
 }
@@ -278,7 +280,7 @@ void workshop::views_wiring_controls ( shell& made, const animation::wiring& sho
 
 }
 
-void workshop::views_wiring_joint ( shell& made, const char* label, const char* argument, const stock::text& now, const animation::wiring_node& node, int32_t index, stock::text& wanted ) {
+void workshop::views_wiring_joint ( shell& made, const char* label, const char* argument, const stock::text& now, const stock::text& line, int32_t index, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	const animation::shelf_model* model = views_wiring_model ( made );
@@ -288,7 +290,7 @@ void workshop::views_wiring_joint ( shell& made, const char* label, const char* 
 	if ( !model ) {
 
 		if ( views_wiring_field ( made, label, now.get ( ), index, typed ) && !typed.empty ( ) )
-			wanted = stock::writer ( ).add ( views_wiring_node_line ( made, node ) ).add ( argument ).add ( actions_quoted ( typed ) ).take ( );
+			wanted = stock::writer ( ).add ( line ).add ( argument ).add ( actions_quoted ( typed ) ).take ( );
 
 		return;
 
@@ -305,7 +307,7 @@ void workshop::views_wiring_joint ( shell& made, const char* label, const char* 
 	gui::size ( ui, gui::label ( ui, label, gui::tone::TEXT_DIM, index ), RIG_LABEL_WIDTH, 0.0f );
 
 	if ( gui::choice ( ui, label, now.empty ( ) ? "Pick a joint" : now.get ( ), names, picked ) && picked >= 0 && picked < names.count ( ) )
-		wanted = stock::writer ( ).add ( views_wiring_node_line ( made, node ) ).add ( argument ).add ( actions_quoted ( names [ picked ] ) ).take ( );
+		wanted = stock::writer ( ).add ( line ).add ( argument ).add ( actions_quoted ( names [ picked ] ) ).take ( );
 
 	gui::end ( ui );
 
@@ -326,10 +328,10 @@ void workshop::views_wiring_node ( shell& made, const animation::wiring& shown, 
 		wanted = stock::writer ( ).add ( line ).add ( " name=" ).add ( actions_quoted ( typed ) ).take ( );
 
 	if ( shape.joint )
-		views_wiring_joint ( made, "Joint", " joint=", one.joint, one, RIG_SOURCE_INDEX, wanted );
+		views_wiring_joint ( made, "Joint", " joint=", one.joint, line, RIG_SOURCE_INDEX, wanted );
 
 	if ( shape.source )
-		views_wiring_joint ( made, "Along with", " source=", one.source, one, RIG_SOURCE_INDEX + 1, wanted );
+		views_wiring_joint ( made, "Along with", " source=", one.source, line, RIG_SOURCE_INDEX + 1, wanted );
 
 	for ( int32_t s = 0; s < animation::wiring_slots ( one.kind ); s++ )
 		if ( views_wiring_field ( made, shape.slots [ s ].name, views_wiring_shown ( shown, one.inputs [ s ] ).get ( ), s + 1, typed ) )

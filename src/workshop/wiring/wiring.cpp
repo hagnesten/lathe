@@ -1,5 +1,6 @@
 #include "workshop/wiring/wiring.h"
 #include "workshop/figures/figures.h"
+#include "workshop/grips/grips.h"
 #include "workshop/journal/journal.h"
 #include "workshop/machining/machining.h"
 #include "workshop/resting/resting.h"
@@ -124,7 +125,7 @@ void workshop::wiring_register ( action_registry& registry ) {
 		{
 			.name = "rig_edit",
 			.title = "Edit rig",
-			.description = "Shows a rig in the Rig view, with one of its nodes or controls selected.",
+			.description = "Shows a rig in the Rig view, with one of its nodes, controls or grips selected.",
 			.keywords = "rig edit open graph view",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
@@ -132,7 +133,8 @@ void workshop::wiring_register ( action_registry& registry ) {
 			.arguments = {
 				path,
 				{ .name = "node", .tip = "A node to select" },
-				{ .name = "control", .tip = "A control to select" }
+				{ .name = "control", .tip = "A control to select" },
+				{ .name = "grip", .tip = "A grip to select" }
 			}
 		},
 		{
@@ -607,6 +609,7 @@ bool workshop::wiring_show ( action_context& at, const action_values& given, act
 	wiring_edit edit;
 	int32_t node = -1;
 	int32_t control = -1;
+	int32_t grip = -1;
 
 	if ( !at.wiring ) {
 
@@ -625,6 +628,9 @@ bool workshop::wiring_show ( action_context& at, const action_values& given, act
 	if ( machining_given ( given, "control" ) && ( control = wiring_control_pick ( edit, given.get ( "control" ), out ) ) < 0 )
 		return false;
 
+	if ( machining_given ( given, "grip" ) && ( grip = grips_pick ( edit, given.get ( "grip" ), out ) ) < 0 )
+		return false;
+
 	uint64_t followed = at.wiring->followed;
 
 	if ( !( at.wiring->path == edit.path ) )
@@ -634,6 +640,7 @@ bool workshop::wiring_show ( action_context& at, const action_values& given, act
 	at.wiring->followed = followed;
 	at.wiring->node = node;
 	at.wiring->control = control;
+	at.wiring->grip = grip;
 
 	if ( at.layout )
 		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::RIG ) );

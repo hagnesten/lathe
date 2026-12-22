@@ -852,10 +852,25 @@ The Rig view (`view_show view=rig`, or `rig_edit path=`) shows the selected char
 
 While the game is stopped a character with a rig is drawn as the rig poses it, over the clip the Animation view shows when it is showing that character's, and at rest otherwise. In the inspector its Rig 3D lists the controls by name: drag or type a value, and the arrow at the end hands it back to the rig. When the Animation view is recording, a control changed there is keyed, as `rig_3d.crouch`.
 
+### Dragging controls in the scene view
+
+A grip is a small square on one of the character's joints that sets controls when it is dragged. The selected character's grips show in the scene view while the game is stopped. A rig keeps them beside its nodes:
+
+```
+"grips": [ { "name": "hips", "joint": "Hips", "y": "crouch", "travel": [ 1, -0.42, 1 ], "offset": [ 0, 0, 0 ] } ]
+```
+
+`x`, `y` and `z` name the control that dragging along each of the character's axes sets, and `travel` is how many meters take it from its least to its most, below 0 the other way. Here pulling the hips 0.42 m down takes `crouch` from 0 to 1, and the grip stays under the pointer because the rig lowers the hips by as much. A grip with one axis moves along it and one with two in their plane. `offset` moves the square off the joint, in meters along the character's axes.
+
+A drag is one undo step. While the Animation view is recording it keys the controls it moved instead, so a character is posed and keyed by its hips, hands and head without touching a number. The Rig view lists the grips at the side, where each one's joint, controls, travel and offset can be changed. A rig can have 64.
+
 Every change is one undo step, and undoing writes the file back byte for byte:
 
 | Action | What it does |
 | --- | --- |
+| `rig_grip_add path= name= joint= x= y= z= travel= offset=` | Puts a grip on a joint |
+| `rig_grip_set path= grip= name= joint= x= y= z= travel= offset=` | Changes a grip; `x=none` takes the control off an axis, what is left out stays |
+| `rig_grip_remove path= grip=` | Removes a grip; the controls it set stay |
 | `rig_create_3d path= id=@N` | Writes an empty rig file and gives a character a `rig_3d` that uses it. Giving it is one step; the file stays |
 | `rig_control_add path= name= value= least= most=` | Adds a control |
 | `rig_control_set path= control= name= value= least= most=` | Renames a control or changes its start and range; what is left out stays |

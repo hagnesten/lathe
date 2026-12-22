@@ -7,6 +7,7 @@
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "animation/skeletal/skeletons/skeletons.h"
+#include "animation/skeletal/grips/grips.h"
 #include "animation/skeletal/shelf/shelf.h"
 
 #define WIRING_NODES_MOST 256
@@ -119,6 +120,7 @@ namespace animation {
 
 		stock::list < wiring_control > controls;
 		stock::list < wiring_node > nodes;
+		stock::list < wiring_grip > grips;
 
 	};
 

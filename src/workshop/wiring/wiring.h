@@ -20,6 +20,7 @@ namespace workshop {
 		uint64_t followed = 0;
 		int32_t node = -1;
 		int32_t control = -1;
+		int32_t grip = -1;
 		float pan [ 2 ] = { 0.0f, 0.0f };
 		int32_t drag = RIG_DRAG_NONE;
 		int32_t drag_from = 0;

@@ -84,6 +84,7 @@ bool animation::wiring_read ( const char* letters, int32_t size, wiring& out, st
 
 	int32_t controls = stock::json_member ( json, 0, "controls" );
 	int32_t nodes = stock::json_member ( json, 0, "nodes" );
+	int32_t grips = stock::json_member ( json, 0, "grips" );
 
 	for ( int32_t c = 0; stock::json_item ( json, controls, c ) >= 0; c++ )
 		if ( !wiring_read_control ( json, stock::json_item ( json, controls, c ), out, why ) )
@@ -91,6 +92,10 @@ bool animation::wiring_read ( const char* letters, int32_t size, wiring& out, st
 
 	for ( int32_t n = 0; stock::json_item ( json, nodes, n ) >= 0; n++ )
 		if ( !wiring_read_node ( json, stock::json_item ( json, nodes, n ), out, why ) )
+			return false;
+
+	for ( int32_t g = 0; stock::json_item ( json, grips, g ) >= 0; g++ )
+		if ( !grips_read ( json, stock::json_item ( json, grips, g ), out, why ) )
 			return false;
 
 	return true;
@@ -196,6 +201,9 @@ void animation::wiring_drop ( wiring& from, wiring_from kind, int32_t index ) {
 		}
 
 	}
+
+	if ( kind == wiring_from::CONTROL )
+		grips_drop_control ( from, index );
 
 	if ( kind == wiring_from::CONTROL )
 		from.controls.remove ( index );
@@ -469,6 +477,8 @@ void animation::wiring_write ( const wiring& from, stock::text& out ) {
 	}
 
 	stock::json_end ( to );
+	stock::json_key ( to, "grips" );
+	grips_write ( from, to );
 	stock::json_end ( to );
 	out = to.out.take ( );
 
@@ -545,7 +555,13 @@ bool animation::wiring_bind ( wiring& in, const skeleton& bones, stock::text& wh
 
 	}
 
-	return whole;
+	stock::text lost;
+	bool held = grips_bind ( in, bones, lost );
+
+	if ( whole && !held )
+		why = lost;
+
+	return whole && held;
 
 }
 

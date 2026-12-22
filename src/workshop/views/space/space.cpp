@@ -3,6 +3,7 @@
 #include "gpu/formats/formats.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
+#include "workshop/views/grips/grips.h"
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/naming/naming.h"
@@ -557,6 +558,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 	views_space_grid ( eye, made.dark, view.lines );
 	graphics::canvas_scene ( paint, view, x, y, width, height );
 
+	if ( in )
+		views_grips_draw ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), paint );
+
 	if ( made.profiling.overlay_scene )
 		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );
 
@@ -647,7 +651,8 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) )
 		made.scene.hot = handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, play::drawing_place ( *in, chosen ), px, py );
 
-	views_space_move ( made, *in, x, y, width, height );
+	if ( !views_grips_move ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), over ) )
+		views_space_move ( made, *in, x, y, width, height );
 
 }
 

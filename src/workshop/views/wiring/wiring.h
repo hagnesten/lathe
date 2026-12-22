@@ -23,6 +23,7 @@
 #define RIG_HINT_ROOM 900.0f
 #define RIG_NODE_REMOVE 1000
 #define RIG_SOURCE_INDEX 100
+#define RIG_GRIP_INDEX 200
 
 namespace workshop {
 
@@ -59,7 +60,7 @@ namespace workshop {
 
 	void views_wiring_node ( shell& made, const animation::wiring& shown, stock::text& wanted );
 
-	void views_wiring_joint ( shell& made, const char* label, const char* argument, const stock::text& now, const animation::wiring_node& node, int32_t index, stock::text& wanted );
+	void views_wiring_joint ( shell& made, const char* label, const char* argument, const stock::text& now, const stock::text& line, int32_t index, stock::text& wanted );
 
 	bool views_wiring_field ( shell& made, const char* label, const char* shown, int32_t index, stock::text& typed );
 

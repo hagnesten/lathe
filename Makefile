@@ -44,6 +44,7 @@ SOURCES = \
 	src/animation/skeletal/anatomy/anatomy.cpp \
 	src/animation/skeletal/animators/animators.cpp \
 	src/animation/skeletal/gestures/gestures.cpp \
+	src/animation/skeletal/grips/grips.cpp \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
 	src/animation/skeletal/leaning/leaning.cpp \
 	src/animation/skeletal/limbs/limbs.cpp \
@@ -959,6 +960,7 @@ SOURCES = \
 	src/tests/gradient_tests/gradient_tests.cpp \
 	src/tests/grading_tests/grading_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
+	src/tests/grips_tests/grips_tests.cpp \
 	src/tests/guessing_tests/guessing_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/guide_tests/guide_tests.cpp \
@@ -1225,6 +1227,7 @@ SOURCES = \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/gathering/gathering.cpp \
 	src/workshop/gestures/gestures.cpp \
+	src/workshop/grips/grips.cpp \
 	src/workshop/guessing/guessing.cpp \
 	src/workshop/handling/handling.cpp \
 	src/workshop/hiding/hiding.cpp \
@@ -1313,6 +1316,7 @@ SOURCES = \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
 	src/workshop/views/gradient/gradient.cpp \
+	src/workshop/views/grips/grips.cpp \
 	src/workshop/views/guesses/guesses.cpp \
 	src/workshop/views/hidden/hidden.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
@@ -1398,6 +1402,7 @@ HEADERS = \
 	src/animation/skeletal/anatomy/anatomy.h \
 	src/animation/skeletal/animators/animators.h \
 	src/animation/skeletal/gestures/gestures.h \
+	src/animation/skeletal/grips/grips.h \
 	src/animation/skeletal/hitboxes/hitboxes.h \
 	src/animation/skeletal/leaning/leaning.h \
 	src/animation/skeletal/limbs/limbs.h \
@@ -2340,6 +2345,7 @@ HEADERS = \
 	src/tests/gradient_tests/gradient_tests.h \
 	src/tests/grading_tests/grading_tests.h \
 	src/tests/graph_tests/graph_tests.h \
+	src/tests/grips_tests/grips_tests.h \
 	src/tests/guessing_tests/guessing_tests.h \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/guide_tests/guide_tests.h \
@@ -2608,6 +2614,7 @@ HEADERS = \
 	src/workshop/flattening/flattening.h \
 	src/workshop/gathering/gathering.h \
 	src/workshop/gestures/gestures.h \
+	src/workshop/grips/grips.h \
 	src/workshop/guessing/guessing.h \
 	src/workshop/handling/handling.h \
 	src/workshop/hiding/hiding.h \
@@ -2696,6 +2703,7 @@ HEADERS = \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \
 	src/workshop/views/gradient/gradient.h \
+	src/workshop/views/grips/grips.h \
 	src/workshop/views/guesses/guesses.h \
 	src/workshop/views/hidden/hidden.h \
 	src/workshop/views/hierarchy/hierarchy.h \

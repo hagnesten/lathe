@@ -38,6 +38,7 @@
     <ClCompile Include="src\animation\skeletal\anatomy\anatomy.cpp" />
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp" />
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp" />
+    <ClCompile Include="src\animation\skeletal\grips\grips.cpp" />
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp" />
     <ClCompile Include="src\animation\skeletal\leaning\leaning.cpp" />
     <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp" />
@@ -927,6 +928,7 @@
     <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp" />
     <ClCompile Include="src\tests\grading_tests\grading_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
+    <ClCompile Include="src\tests\grips_tests\grips_tests.cpp" />
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp" />
@@ -1193,6 +1195,7 @@
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
     <ClCompile Include="src\workshop\gathering\gathering.cpp" />
     <ClCompile Include="src\workshop\gestures\gestures.cpp" />
+    <ClCompile Include="src\workshop\grips\grips.cpp" />
     <ClCompile Include="src\workshop\guessing\guessing.cpp" />
     <ClCompile Include="src\workshop\handling\handling.cpp" />
     <ClCompile Include="src\workshop\hiding\hiding.cpp" />
@@ -1281,6 +1284,7 @@
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\gestures\gestures.cpp" />
     <ClCompile Include="src\workshop\views\gradient\gradient.cpp" />
+    <ClCompile Include="src\workshop\views\grips\grips.cpp" />
     <ClCompile Include="src\workshop\views\guesses\guesses.cpp" />
     <ClCompile Include="src\workshop\views\hidden\hidden.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
@@ -1366,6 +1370,7 @@
     <ClInclude Include="src\animation\skeletal\anatomy\anatomy.h" />
     <ClInclude Include="src\animation\skeletal\animators\animators.h" />
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h" />
+    <ClInclude Include="src\animation\skeletal\grips\grips.h" />
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h" />
     <ClInclude Include="src\animation\skeletal\leaning\leaning.h" />
     <ClInclude Include="src\animation\skeletal\limbs\limbs.h" />
@@ -2295,6 +2300,7 @@
     <ClInclude Include="src\tests\gradient_tests\gradient_tests.h" />
     <ClInclude Include="src\tests\grading_tests\grading_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
+    <ClInclude Include="src\tests\grips_tests\grips_tests.h" />
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
     <ClInclude Include="src\tests\guide_tests\guide_tests.h" />
@@ -2563,6 +2569,7 @@
     <ClInclude Include="src\workshop\flattening\flattening.h" />
     <ClInclude Include="src\workshop\gathering\gathering.h" />
     <ClInclude Include="src\workshop\gestures\gestures.h" />
+    <ClInclude Include="src\workshop\grips\grips.h" />
     <ClInclude Include="src\workshop\guessing\guessing.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />
     <ClInclude Include="src\workshop\hiding\hiding.h" />
@@ -2651,6 +2658,7 @@
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\gestures\gestures.h" />
     <ClInclude Include="src\workshop\views\gradient\gradient.h" />
+    <ClInclude Include="src\workshop\views\grips\grips.h" />
     <ClInclude Include="src\workshop\views\guesses\guesses.h" />
     <ClInclude Include="src\workshop\views\hidden\hidden.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
