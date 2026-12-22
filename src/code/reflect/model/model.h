@@ -7,11 +7,6 @@
 #include "code/reflect/declarations/declarations.h"
 
 #define MODEL_NONE -1
-#define MODEL_SKIN_BONES 8
-#define MODEL_GRADIENT 6
-#define MODEL_GRADIENT_KEYS 8
-#define MODEL_ANIMATOR_KEYS 16
-#define MODEL_IK_LINKS 8
 
 namespace code {
 
@@ -151,8 +146,6 @@ namespace code {
 	bool model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report );
 
 	void model_builtins ( model& into );
-
-	void model_builtins_listed ( model& into );
 
 	int32_t model_find_type ( const model& in, const stock::text& name, const stock::text& space );
 

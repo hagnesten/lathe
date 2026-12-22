@@ -18,9 +18,7 @@
 #define TYPES_LIGHT_SUN 0u
 #define TYPES_LIGHT_POINT 1u
 #define TYPES_LIGHT_SPOT 2u
-#define TYPES_RIGID_BODY_3D_SIZE 52
 #define TYPES_COLLIDER_3D_SIZE 52
-#define TYPES_RIGID_BODY_2D_SIZE 40
 #define TYPES_COLLIDER_2D_SIZE 44
 #define TYPES_COLLISION_3D_SIZE 56
 #define TYPES_COLLISION_2D_SIZE 48
@@ -35,14 +33,9 @@
 #define TYPES_COLLIDER_CYLINDER 3u
 #define TYPES_COLLIDER_CONE 4u
 #define TYPES_POST_3D_SIZE 32
-#define TYPES_POST_TONE_NONE 0u
-#define TYPES_POST_TONE_NEUTRAL 1u
 #define TYPES_POST_TONE_FILMIC 2u
 #define TYPES_SKY_3D_SIZE 72
-#define TYPES_SPRITE_3D_SIZE 56
-#define TYPES_SOUND_3D_SIZE 40
 #define TYPES_SOUND_3D_BUS 32
-#define TYPES_PARTICLES_3D_SIZE 248
 #define TYPES_PARTICLES_OVER_LIFE 80
 #define TYPES_GRADIENT_KEYS 8
 #define TYPES_GRADIENT_SIZE 164
@@ -50,56 +43,27 @@
 #define TYPES_PARTICLES_ALPHA 0u
 #define TYPES_PARTICLES_ADD 1u
 #define TYPES_PARTICLES_MOST 4096
-#define TYPES_SPRITE_2D_SIZE 64
 #define TYPES_SPRITE_SHEET_MOST 256u
-#define TYPES_FLIPBOOK_SIZE 20
 #define TYPES_TILE_MAP_2D_SIZE 64
-#define TYPES_CAMERA_2D_SIZE 24
-#define TYPES_LIGHT_2D_SIZE 36
 #define TYPES_LIGHT_2D_POINT 0u
 #define TYPES_LIGHT_2D_GLOBAL 1u
 #define TYPES_TILE_MAP_SIDE_MOST 4096u
-#define TYPES_OBJECT_2D_SIZE 40
 #define TYPES_SPRITE_FLAT 0u
 #define TYPES_SPRITE_CAMERA 1u
 #define TYPES_SPRITE_UPRIGHT 2u
-#define TYPES_NAV_MESH_3D_SIZE 48
-#define TYPES_NAV_AGENT_3D_SIZE 88
-#define TYPES_NAV_AREA_3D_SIZE 20
-#define TYPES_NAV_LINK_3D_SIZE 20
-#define TYPES_NAV_FROM_SCENE 0u
 #define TYPES_NAV_FROM_CHILDREN 1u
-#define TYPES_NAV_IDLE 0u
-#define TYPES_NAV_MOVING 1u
-#define TYPES_NAV_ARRIVED 2u
-#define TYPES_NAV_BLOCKED 3u
-#define TYPES_BONE_2D_SIZE 24
-#define TYPES_SKIN_2D_SIZE 88
-#define TYPES_SKIN_BONES 8
-#define TYPES_IK_2D_SIZE 32
 #define TYPES_IK_TWO_BONE 0u
 #define TYPES_IK_CCD 1u
-#define TYPES_CLIP_2D_SIZE 32
-#define TYPES_ANIMATOR_2D_SIZE 40
 #define TYPES_ANIMATION_EVENT_2D_SIZE 24
 #define TYPES_SKELETON_3D_SIZE 40
 #define TYPES_SKELETON_3D_JOINTS 16
 #define TYPES_SKELETON_3D_MOVED 24
-#define TYPES_ANIMATOR_3D_SIZE 184
-#define TYPES_ANIMATOR_3D_KEYS 16
 #define TYPES_ANIMATOR_3D_STATE 176
 #define TYPES_ANIMATION_EVENT_3D_SIZE 24
-#define TYPES_IK_3D_SIZE 112
-#define TYPES_IK_3D_LINKS 8
 #define TYPES_IK_3D_ORDER 104
-#define TYPES_FEET_3D_SIZE 56
-#define TYPES_RAGDOLL_3D_SIZE 64
 #define TYPES_HIT_3D_SIZE 32
 #define TYPES_NET_ENTITY_SIZE 16
 #define TYPES_NET_INPUT_SIZE 188
-#define TYPES_INPUT_SIZE 188
-#define TYPES_INPUT_EVENT_SIZE 20
-#define TYPES_INPUT_EVENTS 8
 #define TYPES_NETWORK_SIZE 32
 #define TYPES_NET_PEER_SIZE 8
 #define TYPES_REPLICATE_FOLLOW 0u
@@ -109,7 +73,6 @@
 #define TYPES_FLOW_TO_SERVER 1u
 #define TYPES_FLOW_TO_CLIENTS 2u
 #define TYPES_FLATTEN_3D_SIZE 80
-#define TYPES_PLANE_3D_SIZE 28
 #define TYPES_HANDOVER_2D_SIZE 40
 #define TYPES_FLAT_3D_SIZE 24
 #define TYPES_DEPTH_3D_SIZE 24
@@ -309,21 +272,13 @@ namespace world {
 
 	void types_builtin ( type_registry& registry );
 
-	void types_builtin_components ( type_registry& registry );
-
-	void types_builtin_listed ( type_registry& registry );
-
 	void types_add_row ( type_registry& registry, const type_row& row );
 
 	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
 
 	field_record field_make ( const char* name, field_kind kind, int32_t offset, int32_t count = 1, int32_t record = TYPES_NONE );
 
-	field_record field_color ( const char* name, int32_t offset, int32_t record );
-
 	bool field_names_color ( const char* name );
-
-	field_record field_asset ( const char* name, int32_t offset, int32_t asset );
 
 	int32_t field_names_asset ( const char* name );
 

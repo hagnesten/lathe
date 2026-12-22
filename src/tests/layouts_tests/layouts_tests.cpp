@@ -115,10 +115,8 @@ void tests::layouts_match_the_model ( check& report ) {
 	for ( const code::model_type& type : mirror.types ) {
 
 		int32_t id = world::types_find ( game.types, type.register_name.get ( ) );
-		bool open = type.register_name == "tick" || type.register_name == "input" || type.register_name == "view";
-		bool same = id != TYPES_NONE && ( open ? type.fields.empty ( ) : layouts_mirrored ( game.types, id, mirror, type ) );
 
-		report.expect ( same, stock::writer ( ).add ( type.name ).add ( " has the registry's fields in the model" ).get ( ) );
+		report.expect ( id != TYPES_NONE && layouts_mirrored ( game.types, id, mirror, type ), stock::writer ( ).add ( type.name ).add ( " has the registry's fields in the model" ).get ( ) );
 
 	}
 

@@ -5,10 +5,30 @@
 namespace world {
 
 	template < >
+	inline constexpr const char* rows_words < lathe::shape_2d_kind > [ ] = { "box", "circle" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::light_2d_kind > [ ] = { "point", "global" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::object_2d_shape > [ ] = { "rectangle", "ellipse", "point", "polygon", "polyline", "tile", "text" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::shape_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::shape_2d, kind, .names = rows_names < lathe::shape_2d_kind > ( ) ),
+		ROWS_FIELD ( lathe::shape_2d, color, .color = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::camera_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::camera_2d, height ),
+		ROWS_FIELD ( lathe::camera_2d, background, .color = true ),
+		ROWS_FIELD ( lathe::camera_2d, pixels )
+
+	};
 
 	template < >
 	inline constexpr field_row rows_fields < lathe::sprite_2d > [ ] = {

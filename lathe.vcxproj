@@ -1782,8 +1782,11 @@
     <ClInclude Include="src\world\layouts\network\network.h" />
     <ClInclude Include="src\world\layouts\own\own.h" />
     <ClInclude Include="src\world\layouts\physics\physics.h" />
+    <ClInclude Include="src\world\layouts\placing\placing.h" />
     <ClInclude Include="src\world\layouts\rows\rows.h" />
     <ClInclude Include="src\world\layouts\skeletal\skeletal.h" />
+    <ClInclude Include="src\world\layouts\timing\timing.h" />
+    <ClInclude Include="src\world\layouts\values\values.h" />
     <ClInclude Include="src\world\lines\lines.h" />
     <ClInclude Include="src\world\links\hierarchy\hierarchy.h" />
     <ClInclude Include="src\world\links\smoothing\smoothing.h" />

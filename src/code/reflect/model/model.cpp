@@ -563,160 +563,13 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 void code::model_builtins ( model& into ) {
 
-	const char* values [ 6 ] = { "vector2", "vector3", "vector4", "quaternion", "vector2d", "vector3d" };
-	const int32_t counts [ 6 ] = { 2, 3, 4, 4, 2, 3 };
-	const char* parts [ 4 ] = { "x", "y", "z", "w" };
-
-	for ( int32_t v = 0; v < 6; v++ ) {
-
-		model_type made;
-
-		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( values [ v ] ).get ( ) );
-		made.register_name = stock::text ( values [ v ] );
-		made.role = model_role::VALUE;
-		made.builtin = true;
-
-		for ( int32_t i = 0; i < counts [ v ]; i++ ) {
-
-			model_field field;
-
-			field.name = stock::text ( parts [ i ] );
-			field.kind = v >= 4 ? model_kind::FLOAT64 : model_kind::FLOAT32;
-			made.fields.push ( stock::move ( field ) );
-
-		}
-
-		into.types.push ( stock::move ( made ) );
-
-	}
-
-	model_type gradient;
-	const char* gradient_fields [ 3 ] = { "keys", "at", "colors" };
-	const model_kind gradient_kinds [ 3 ] = { model_kind::UINT32, model_kind::FLOAT32, model_kind::RECORD };
-
-	gradient.name = stock::text ( "lathe::gradient" );
-	gradient.register_name = stock::text ( "gradient" );
-	gradient.role = model_role::VALUE;
-	gradient.builtin = true;
-
-	for ( int32_t f = 0; f < 3; f++ ) {
-
-		model_field field;
-
-		field.name = stock::text ( gradient_fields [ f ] );
-		field.kind = gradient_kinds [ f ];
-		field.count = f == 0 ? 1 : MODEL_GRADIENT_KEYS;
-		field.record = f == 2 ? 2 : MODEL_NONE;
-		gradient.fields.push ( stock::move ( field ) );
-
-	}
-
-	into.types.push ( stock::move ( gradient ) );
-
-	model_type moment;
-	const char* moment_fields [ 4 ] = { "action", "down", "fraction", "look" };
-
-	moment.name = stock::text ( "lathe::input_event" );
-	moment.register_name = stock::text ( "input_event" );
-	moment.role = model_role::VALUE;
-	moment.builtin = true;
-
-	for ( int32_t f = 0; f < 4; f++ ) {
-
-		model_field field;
-
-		field.name = stock::text ( moment_fields [ f ] );
-		field.kind = f < 2 ? model_kind::UINT32 : f == 2 ? model_kind::FLOAT32 : model_kind::RECORD;
-		field.record = f == 3 ? 0 : MODEL_NONE;
-		moment.fields.push ( stock::move ( field ) );
-
-	}
-
-	into.types.push ( stock::move ( moment ) );
-
-	const char* components [ 6 ] = { "position", "rotation", "scale", "position_2d", "rotation_2d", "scale_2d" };
-	const int32_t records [ 6 ] = { 5, 3, 1, 4, -1, 0 };
-
-	for ( int32_t c = 0; c < 6; c++ ) {
-
-		model_type made;
-		model_field field;
-
-		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( components [ c ] ).get ( ) );
-		made.register_name = stock::text ( components [ c ] );
-		made.builtin = true;
-		field.name = stock::text ( records [ c ] < 0 ? "angle" : "value" );
-		field.kind = records [ c ] < 0 ? model_kind::FLOAT32 : model_kind::RECORD;
-		field.record = records [ c ];
-		made.fields.push ( stock::move ( field ) );
-		into.types.push ( stock::move ( made ) );
-
-	}
-
-	model_type shape;
-	model_field kind;
-	model_field color;
-
-	shape.name = stock::text ( "lathe::shape_2d" );
-	shape.register_name = stock::text ( "shape_2d" );
-	shape.builtin = true;
-	kind.name = stock::text ( "kind" );
-	kind.kind = model_kind::UINT32;
-	color.name = stock::text ( "color" );
-	color.kind = model_kind::RECORD;
-	color.record = 2;
-	shape.fields.push ( stock::move ( kind ) );
-	shape.fields.push ( stock::move ( color ) );
-	into.types.push ( stock::move ( shape ) );
-
-	model_type camera;
-	model_field height;
-	model_field background;
-
-	camera.name = stock::text ( "lathe::camera_2d" );
-	camera.register_name = stock::text ( "camera_2d" );
-	camera.builtin = true;
-	height.name = stock::text ( "height" );
-	height.kind = model_kind::FLOAT32;
-	camera.fields.push ( stock::move ( height ) );
-	background.name = stock::text ( "background" );
-	background.kind = model_kind::RECORD;
-	background.record = 2;
-	camera.fields.push ( stock::move ( background ) );
-
-	model_field pixels;
-
-	pixels.name = stock::text ( "pixels" );
-	pixels.kind = model_kind::FLOAT32;
-	camera.fields.push ( stock::move ( pixels ) );
-	into.types.push ( stock::move ( camera ) );
-
-	const char* resources [ 3 ] = { "tick", "input", "view" };
-
-	for ( const char* name : resources ) {
-
-		model_type made;
-
-		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( name ).get ( ) );
-		made.register_name = stock::text ( name );
-		made.role = model_role::RESOURCE;
-		made.frame = made.register_name == "view";
-		made.builtin = true;
-		into.types.push ( stock::move ( made ) );
-
-	}
-
-	model_builtins_listed ( into );
-
-}
-
-void code::model_builtins_listed ( model& into ) {
-
-	const world::type_slot values [ 8 ] = { &world::type_registry::vector2, &world::type_registry::vector3, &world::type_registry::vector4, &world::type_registry::quaternion, &world::type_registry::vector2d, &world::type_registry::vector3d, &world::type_registry::gradient, &world::type_registry::input_event };
+	stock::list < int32_t > placed;
 
 	for ( int32_t t = 0; t < world::listing_count; t++ ) {
 
 		const world::type_row& row = world::listing_rows [ t ];
+
+		placed.push ( row.options.inner ? MODEL_NONE : into.types.count ( ) );
 
 		if ( row.options.inner )
 			continue;
@@ -743,9 +596,9 @@ void code::model_builtins_listed ( model& into ) {
 			field.kind = static_cast < model_kind > ( listed.shape.kind );
 			field.count = listed.shape.count;
 
-			for ( int32_t v = 0; v < 8; v++ )
-				if ( listed.shape.record == values [ v ] )
-					field.record = v;
+			for ( int32_t v = 0; listed.shape.record && v < t; v++ )
+				if ( world::listing_rows [ v ].slot == listed.shape.record )
+					field.record = placed [ v ];
 
 			made.fields.push ( stock::move ( field ) );
 

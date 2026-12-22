@@ -1828,8 +1828,11 @@ HEADERS = \
 	src/world/layouts/network/network.h \
 	src/world/layouts/own/own.h \
 	src/world/layouts/physics/physics.h \
+	src/world/layouts/placing/placing.h \
 	src/world/layouts/rows/rows.h \
 	src/world/layouts/skeletal/skeletal.h \
+	src/world/layouts/timing/timing.h \
+	src/world/layouts/values/values.h \
 	src/world/lines/lines.h \
 	src/world/links/hierarchy/hierarchy.h \
 	src/world/links/smoothing/smoothing.h \

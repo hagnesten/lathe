@@ -1,4 +1,7 @@
 #include "world/layouts/listing/listing.h"
+#include "world/layouts/values/values.h"
+#include "world/layouts/placing/placing.h"
+#include "world/layouts/timing/timing.h"
 #include "world/layouts/drawing/drawing.h"
 #include "world/layouts/drawing_2d/drawing_2d.h"
 #include "world/layouts/hearing/hearing.h"
@@ -11,6 +14,31 @@
 
 constinit const world::type_row world::listing_rows [ ] = {
 
+	ROWS_TYPE ( lathe::vector2, vector2, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::vector3, vector3, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::vector4, vector4, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::quaternion, quaternion, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::vector2d, vector2d, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::vector3d, vector3d, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::gradient, gradient, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::input_event, input_event, .role = type_role::VALUE ),
+	ROWS_TYPE ( own_parent, parent, .inner = true ),
+	ROWS_TYPE ( own_children, children, .inner = true ),
+	ROWS_TYPE ( lathe::position, position, .replicated = true ),
+	ROWS_TYPE ( lathe::rotation, rotation, .replicated = true ),
+	ROWS_TYPE ( lathe::scale, scale, .replicated = true ),
+	ROWS_TYPE ( lathe::position_2d, position_2d, .replicated = true ),
+	ROWS_TYPE ( lathe::rotation_2d, rotation_2d, .replicated = true ),
+	ROWS_TYPE ( lathe::scale_2d, scale_2d, .replicated = true ),
+	ROWS_TYPE ( placed_transform, world_transform, .clock = type_clock::FRAME, .inner = true ),
+	ROWS_TYPE ( lathe::tick, tick, .role = type_role::RESOURCE ),
+	ROWS_TYPE ( lathe::input, input, .role = type_role::RESOURCE ),
+	ROWS_TYPE ( own_scene_entry, scene_entry, .inner = true ),
+	ROWS_TYPE ( own_pattern_member, pattern_member, .inner = true ),
+	ROWS_TYPE ( lathe::view, view, .role = type_role::RESOURCE, .clock = type_clock::FRAME ),
+	ROWS_TYPE ( lathe::shape_2d, shape_2d ),
+	ROWS_TYPE ( lathe::camera_2d, camera_2d ),
+	ROWS_TYPE ( own_name, name, .inner = true ),
 	ROWS_TYPE ( lathe::mesh_3d, mesh_3d ),
 	ROWS_TYPE ( lathe::camera_3d, camera_3d ),
 	ROWS_TYPE ( lathe::light_3d, light_3d ),
@@ -64,3 +92,59 @@ constinit const world::type_row world::listing_rows [ ] = {
 };
 
 constinit const int32_t world::listing_count = static_cast < int32_t > ( sizeof ( listing_rows ) / sizeof ( type_row ) );
+
+static_assert ( TYPES_LIGHT_3D_SIZE == sizeof ( lathe::light_3d ), "the size of light_3d" );
+static_assert ( TYPES_COLLIDER_3D_SIZE == sizeof ( lathe::collider_3d ), "the size of collider_3d" );
+static_assert ( TYPES_COLLIDER_2D_SIZE == sizeof ( lathe::collider_2d ), "the size of collider_2d" );
+static_assert ( TYPES_COLLISION_3D_SIZE == sizeof ( lathe::collision_3d ), "the size of collision_3d" );
+static_assert ( TYPES_COLLISION_2D_SIZE == sizeof ( lathe::collision_2d ), "the size of collision_2d" );
+static_assert ( TYPES_PHYSICS_SETTINGS_SIZE == sizeof ( lathe::physics_settings ), "the size of physics_settings" );
+static_assert ( TYPES_POST_3D_SIZE == sizeof ( lathe::post_3d ), "the size of post_3d" );
+static_assert ( TYPES_SKY_3D_SIZE == sizeof ( lathe::sky_3d ), "the size of sky_3d" );
+static_assert ( TYPES_GRADIENT_SIZE == sizeof ( lathe::gradient ), "the size of gradient" );
+static_assert ( TYPES_TILE_MAP_2D_SIZE == sizeof ( lathe::tile_map_2d ), "the size of tile_map_2d" );
+static_assert ( TYPES_ANIMATION_EVENT_2D_SIZE == sizeof ( lathe::animation_event_2d ), "the size of animation_event_2d" );
+static_assert ( TYPES_SKELETON_3D_SIZE == sizeof ( lathe::skeleton_3d ), "the size of skeleton_3d" );
+static_assert ( TYPES_ANIMATION_EVENT_3D_SIZE == sizeof ( lathe::animation_event_3d ), "the size of animation_event_3d" );
+static_assert ( TYPES_HIT_3D_SIZE == sizeof ( lathe::hit_3d ), "the size of hit_3d" );
+static_assert ( TYPES_NET_ENTITY_SIZE == sizeof ( lathe::net_entity ), "the size of net_entity" );
+static_assert ( TYPES_NET_INPUT_SIZE == sizeof ( lathe::net_input ), "the size of net_input" );
+static_assert ( TYPES_NETWORK_SIZE == sizeof ( lathe::network ), "the size of network" );
+static_assert ( TYPES_NET_PEER_SIZE == sizeof ( lathe::net_peer ), "the size of net_peer" );
+static_assert ( TYPES_FLATTEN_3D_SIZE == sizeof ( lathe::flatten_3d ), "the size of flatten_3d" );
+static_assert ( TYPES_HANDOVER_2D_SIZE == sizeof ( lathe::handover_2d ), "the size of handover_2d" );
+static_assert ( TYPES_FLAT_3D_SIZE == sizeof ( lathe::flat_3d ), "the size of flat_3d" );
+
+static_assert ( TYPES_SOUND_3D_BUS == __builtin_offsetof ( lathe::sound_3d, bus ), "the place of sound_3d.bus" );
+static_assert ( TYPES_PARTICLES_OVER_LIFE == __builtin_offsetof ( lathe::particles_3d, color_over_life ), "the place of particles_3d.color_over_life" );
+static_assert ( TYPES_GRADIENT_COLORS == __builtin_offsetof ( lathe::gradient, colors ), "the place of gradient.colors" );
+static_assert ( TYPES_SKELETON_3D_JOINTS == __builtin_offsetof ( lathe::skeleton_3d, joints ), "the place of skeleton_3d.joints" );
+static_assert ( TYPES_SKELETON_3D_MOVED == __builtin_offsetof ( lathe::skeleton_3d, moved ), "the place of skeleton_3d.moved" );
+static_assert ( TYPES_ANIMATOR_3D_STATE == __builtin_offsetof ( lathe::animator_3d, state ), "the place of animator_3d.state" );
+static_assert ( TYPES_IK_3D_ORDER == __builtin_offsetof ( lathe::ik_3d, order ), "the place of ik_3d.order" );
+
+static_assert ( TYPES_LIGHT_SUN == lathe::LIGHT_3D_SUN, "the value of LIGHT_3D_SUN" );
+static_assert ( TYPES_LIGHT_POINT == lathe::LIGHT_3D_POINT, "the value of LIGHT_3D_POINT" );
+static_assert ( TYPES_LIGHT_SPOT == lathe::LIGHT_3D_SPOT, "the value of LIGHT_3D_SPOT" );
+static_assert ( TYPES_BODY_DYNAMIC == lathe::BODY_DYNAMIC, "the value of BODY_DYNAMIC" );
+static_assert ( TYPES_BODY_KINEMATIC == lathe::BODY_KINEMATIC, "the value of BODY_KINEMATIC" );
+static_assert ( TYPES_BODY_STATIC == lathe::BODY_STATIC, "the value of BODY_STATIC" );
+static_assert ( TYPES_COLLIDER_BOX == lathe::COLLIDER_BOX, "the value of COLLIDER_BOX" );
+static_assert ( TYPES_COLLIDER_SPHERE == lathe::COLLIDER_SPHERE, "the value of COLLIDER_SPHERE" );
+static_assert ( TYPES_COLLIDER_CAPSULE == lathe::COLLIDER_CAPSULE, "the value of COLLIDER_CAPSULE" );
+static_assert ( TYPES_COLLIDER_CYLINDER == lathe::COLLIDER_CYLINDER, "the value of COLLIDER_CYLINDER" );
+static_assert ( TYPES_COLLIDER_CONE == lathe::COLLIDER_CONE, "the value of COLLIDER_CONE" );
+static_assert ( TYPES_POST_TONE_FILMIC == lathe::POST_3D_FILMIC, "the value of POST_3D_FILMIC" );
+static_assert ( TYPES_PARTICLES_ALPHA == lathe::PARTICLES_3D_ALPHA, "the value of PARTICLES_3D_ALPHA" );
+static_assert ( TYPES_PARTICLES_ADD == lathe::PARTICLES_3D_ADD, "the value of PARTICLES_3D_ADD" );
+static_assert ( TYPES_LIGHT_2D_POINT == lathe::LIGHT_2D_POINT, "the value of LIGHT_2D_POINT" );
+static_assert ( TYPES_LIGHT_2D_GLOBAL == lathe::LIGHT_2D_GLOBAL, "the value of LIGHT_2D_GLOBAL" );
+static_assert ( TYPES_SPRITE_FLAT == lathe::SPRITE_3D_FLAT, "the value of SPRITE_3D_FLAT" );
+static_assert ( TYPES_SPRITE_CAMERA == lathe::SPRITE_3D_CAMERA, "the value of SPRITE_3D_CAMERA" );
+static_assert ( TYPES_SPRITE_UPRIGHT == lathe::SPRITE_3D_UPRIGHT, "the value of SPRITE_3D_UPRIGHT" );
+static_assert ( TYPES_NAV_FROM_CHILDREN == lathe::NAV_MESH_3D_CHILDREN, "the value of NAV_MESH_3D_CHILDREN" );
+static_assert ( TYPES_IK_TWO_BONE == lathe::IK_2D_TWO_BONE, "the value of IK_2D_TWO_BONE" );
+static_assert ( TYPES_IK_CCD == lathe::IK_2D_CCD, "the value of IK_2D_CCD" );
+static_assert ( TYPES_NET_OFFLINE == lathe::NETWORK_OFFLINE, "the value of NETWORK_OFFLINE" );
+static_assert ( TYPES_NET_SERVER == lathe::NETWORK_SERVER, "the value of NETWORK_SERVER" );
+static_assert ( TYPES_NET_CLIENT == lathe::NETWORK_CLIENT, "the value of NETWORK_CLIENT" );

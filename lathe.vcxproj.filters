@@ -2995,11 +2995,20 @@
     <Filter Include="src\world\layouts\physics">
       <UniqueIdentifier>{79052D55-2CCE-C1F9-92A6-42E6738F31F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\layouts\placing">
+      <UniqueIdentifier>{3B16E528-94B2-2AB2-2E51-7A641826C058}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\layouts\rows">
       <UniqueIdentifier>{A1B9B97C-87FA-C382-8F2A-B5567234E76D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\layouts\skeletal">
       <UniqueIdentifier>{204BE426-54FC-27E1-1BF1-404D6454AE0B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\timing">
+      <UniqueIdentifier>{3230198C-7EBE-D9FC-8448-D4A919211705}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\values">
+      <UniqueIdentifier>{B113EA3E-127D-14CC-8E19-672C57559DE3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\lines">
       <UniqueIdentifier>{3DB0E2CC-CA03-53B9-0426-2ACC510A8921}</UniqueIdentifier>
@@ -8315,11 +8324,20 @@
     <ClInclude Include="src\world\layouts\physics\physics.h">
       <Filter>src\world\layouts\physics</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\layouts\placing\placing.h">
+      <Filter>src\world\layouts\placing</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\layouts\rows\rows.h">
       <Filter>src\world\layouts\rows</Filter>
     </ClInclude>
     <ClInclude Include="src\world\layouts\skeletal\skeletal.h">
       <Filter>src\world\layouts\skeletal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\timing\timing.h">
+      <Filter>src\world\layouts\timing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\values\values.h">
+      <Filter>src\world\layouts\values</Filter>
     </ClInclude>
     <ClInclude Include="src\world\lines\lines.h">
       <Filter>src\world\lines</Filter>
