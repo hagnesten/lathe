@@ -822,6 +822,7 @@ namespace lathe {
 		bool can_sleep = true;
 		bool asleep = false;
 		bool lock_rotation = false;
+		bool spare = false;
 
 	};
 
@@ -836,6 +837,7 @@ namespace lathe {
 		float bounce = 0.0f;
 		uint32_t layer = 0;
 		bool sensor = false;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -852,6 +854,7 @@ namespace lathe {
 		bool can_sleep = true;
 		bool asleep = false;
 		bool lock_rotation = false;
+		bool spare = false;
 
 	};
 
@@ -866,6 +869,7 @@ namespace lathe {
 		float bounce = 0.0f;
 		uint32_t layer = 0;
 		bool sensor = false;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -879,6 +883,7 @@ namespace lathe {
 		float sliding = 0.0f;
 		uint32_t kind = COLLISION_BEGIN;
 		bool sensor = false;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -892,6 +897,7 @@ namespace lathe {
 		float sliding = 0.0f;
 		uint32_t kind = COLLISION_BEGIN;
 		bool sensor = false;
+		bool spare [ 3 ] = { };
 
 	};
 

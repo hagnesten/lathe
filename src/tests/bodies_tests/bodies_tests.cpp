@@ -8,6 +8,7 @@
 #include "workshop/views/space/space.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
+#include "world/layouts/listing/listing.h"
 #include "world/snapshots/snapshots.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
@@ -179,6 +180,32 @@ void tests::bodies_scene ( bodies_bench& bench ) {
 	stock::bytes_copy ( world::world_add ( game, floor, game.types.scale_2d ), wide, 8 );
 	bodies_flat ( game, 0.0, -8.0, 1, true );
 	bodies_flat ( game, 0.4, -6.0, 0, true );
+
+}
+
+void tests::bodies_types_name_every_byte ( check& report ) {
+
+	const world::type_slot slots [ 15 ] = { &world::type_registry::rigid_body_3d, &world::type_registry::collider_3d, &world::type_registry::rigid_body_2d, &world::type_registry::collider_2d, &world::type_registry::collision_3d, &world::type_registry::collision_2d, &world::type_registry::joint_3d, &world::type_registry::joint_2d, &world::type_registry::joint_axes_3d, &world::type_registry::joint_pose_3d, &world::type_registry::joint_break, &world::type_registry::walker, &world::type_registry::walker_event, &world::type_registry::thrown, &world::type_registry::thrown_event };
+
+	for ( const world::type_slot& slot : slots ) {
+
+		const world::type_row* found = nullptr;
+
+		for ( int32_t i = 0; i < world::listing_count; i++ )
+			if ( world::listing_rows [ i ].slot == slot )
+				found = &world::listing_rows [ i ];
+
+		if ( !report.expect ( found, "the type is listed" ) )
+			continue;
+
+		int32_t end = 0;
+
+		for ( int32_t f = 0; f < found->count && found->fields [ f ].offset == end; f++ )
+			end += found->fields [ f ].size;
+
+		report.same ( end, found->size, stock::writer ( ).add ( found->name ).add ( " has a member at every byte, so none holds what was on the stack" ).get ( ) );
+
+	}
 
 }
 
@@ -727,6 +754,7 @@ void tests::bodies_thousand_entities_step_within_budget ( check& report ) {
 
 void tests::bodies_tests ( suite& into ) {
 
+	into.add ( "bodies_types_name_every_byte", bodies_types_name_every_byte );
 	into.add ( "bodies_types_match_the_sdk", bodies_types_match_the_sdk );
 	into.add ( "bodies_fall_and_rest_on_colliders", bodies_fall_and_rest_on_colliders );
 	into.add ( "bodies_collisions_reach_game_code_as_events", bodies_collisions_reach_game_code_as_events );

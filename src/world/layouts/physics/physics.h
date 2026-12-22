@@ -42,7 +42,8 @@ namespace world {
 		ROWS_FIELD ( lathe::rigid_body_3d, sleep_time, .tip = "How long the body has been still, in seconds" ),
 		ROWS_FIELD ( lathe::rigid_body_3d, can_sleep, .tip = "Off keeps the body awake" ),
 		ROWS_FIELD ( lathe::rigid_body_3d, asleep ),
-		ROWS_FIELD ( lathe::rigid_body_3d, lock_rotation, .tip = "Keeps the body from turning, as for a character" )
+		ROWS_FIELD ( lathe::rigid_body_3d, lock_rotation, .tip = "Keeps the body from turning, as for a character" ),
+		ROWS_FIELD ( lathe::rigid_body_3d, spare, .spare = true )
 
 	};
 
@@ -57,7 +58,8 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_3d, friction, .tip = "Two colliders rub with the square root of the product of their frictions" ),
 		ROWS_FIELD ( lathe::collider_3d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
 		ROWS_FIELD ( lathe::collider_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
-		ROWS_FIELD ( lathe::collider_3d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" )
+		ROWS_FIELD ( lathe::collider_3d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
+		ROWS_FIELD ( lathe::collider_3d, spare, .spare = true )
 
 	};
 
@@ -74,7 +76,8 @@ namespace world {
 		ROWS_FIELD ( lathe::rigid_body_2d, sleep_time, .tip = "How long the body has been still, in seconds" ),
 		ROWS_FIELD ( lathe::rigid_body_2d, can_sleep, .tip = "Off keeps the body awake" ),
 		ROWS_FIELD ( lathe::rigid_body_2d, asleep ),
-		ROWS_FIELD ( lathe::rigid_body_2d, lock_rotation, .tip = "Keeps the body from turning, as for a character" )
+		ROWS_FIELD ( lathe::rigid_body_2d, lock_rotation, .tip = "Keeps the body from turning, as for a character" ),
+		ROWS_FIELD ( lathe::rigid_body_2d, spare, .spare = true )
 
 	};
 
@@ -89,7 +92,8 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_2d, friction, .tip = "Two colliders rub with the square root of the product of their frictions" ),
 		ROWS_FIELD ( lathe::collider_2d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
 		ROWS_FIELD ( lathe::collider_2d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
-		ROWS_FIELD ( lathe::collider_2d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" )
+		ROWS_FIELD ( lathe::collider_2d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
+		ROWS_FIELD ( lathe::collider_2d, spare, .spare = true )
 
 	};
 
@@ -103,7 +107,8 @@ namespace world {
 		ROWS_FIELD ( lathe::collision_3d, speed ),
 		ROWS_FIELD ( lathe::collision_3d, sliding ),
 		ROWS_FIELD ( lathe::collision_3d, kind, .names = rows_names < lathe::collision_kind > ( ) ),
-		ROWS_FIELD ( lathe::collision_3d, sensor )
+		ROWS_FIELD ( lathe::collision_3d, sensor ),
+		ROWS_FIELD ( lathe::collision_3d, spare, .spare = true )
 
 	};
 
@@ -117,7 +122,8 @@ namespace world {
 		ROWS_FIELD ( lathe::collision_2d, speed ),
 		ROWS_FIELD ( lathe::collision_2d, sliding ),
 		ROWS_FIELD ( lathe::collision_2d, kind, .names = rows_names < lathe::collision_kind > ( ) ),
-		ROWS_FIELD ( lathe::collision_2d, sensor )
+		ROWS_FIELD ( lathe::collision_2d, sensor ),
+		ROWS_FIELD ( lathe::collision_2d, spare, .spare = true )
 
 	};
 

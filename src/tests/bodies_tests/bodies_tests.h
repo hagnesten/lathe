@@ -32,6 +32,8 @@ namespace tests {
 
 	uint64_t bodies_hash ( const world::world& game );
 
+	void bodies_types_name_every_byte ( check& report );
+
 	void bodies_types_match_the_sdk ( check& report );
 
 	void bodies_fall_and_rest_on_colliders ( check& report );
