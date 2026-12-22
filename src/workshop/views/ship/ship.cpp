@@ -1,4 +1,6 @@
 #include "workshop/views/ship/ship.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/querying/querying.h"
 #include "workshop/shipping/shipping.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -29,9 +31,9 @@ void workshop::views_ship ( shell& made ) {
 	views_ship_line ( made, "Game", game->name.get ( ), gui::tone::TEXT, false, 0 );
 	views_ship_line ( made, "Target", SHIPPING_TARGET, gui::tone::TEXT, false, 1 );
 	views_ship_line ( made, "Window", stock::text ( stock::writer ( ).number ( game->width ).add ( " x " ).number ( game->height ).get ( ) ).get ( ), gui::tone::TEXT, false, 2 );
-	views_ship_line ( made, "Scene", stock::path_normalize ( project_path ( *game, game->scene ) ).get ( ), gui::tone::TEXT, true, 3 );
-	views_ship_line ( made, "Code", stock::path_normalize ( project_path ( *game, game->module ) ).get ( ), gui::tone::TEXT, true, 4 );
-	views_ship_line ( made, "Actions", game->actions.empty ( ) ? "none" : stock::path_normalize ( project_path ( *game, game->actions ) ).get ( ), gui::tone::TEXT, true, 5 );
+	views_ship_line ( made, "Scene", project_path ( *game, game->scene ).get ( ), gui::tone::TEXT, true, 3 );
+	views_ship_line ( made, "Code", project_path ( *game, game->module ).get ( ), gui::tone::TEXT, true, 4 );
+	views_ship_line ( made, "Actions", game->actions.empty ( ) ? "none" : project_path ( *game, game->actions ).get ( ), gui::tone::TEXT, !game->actions.empty ( ), 5 );
 
 	int32_t folder = gui::row ( ui, "folder", made.look.space );
 	stock::text typed;
@@ -76,12 +78,18 @@ void workshop::views_ship_line ( shell& made, const char* name, const char* valu
 	gui::row ( ui, name, made.look.space );
 	gui::size ( ui, gui::label ( ui, name, gui::tone::TEXT_DIM, index ), SHIP_NAME_WIDTH, 0.0f );
 
-	int32_t shown = gui::label ( ui, value, ink, index );
+	stock::text whole = path ? stock::path_normalize ( stock::text ( value ) ) : stock::text ( value );
+	stock::text said = path && made.at && made.at->game ? querying_relative ( browsing_root ( *made.at->game ), whole ) : whole;
+	int32_t shown = gui::label ( ui, said.get ( ), ink, index );
 
 	gui::grow ( ui, shown, 1.0f );
 
-	if ( path )
+	if ( path ) {
+
 		gui::keep_end ( ui, shown );
+		ui.nodes [ shown ].tip = whole;
+
+	}
 
 	gui::end ( ui );
 
@@ -113,7 +121,7 @@ void workshop::views_ship_report ( shell& made ) {
 		views_ship_line ( made, "Shipped", said.get ( ), gui::tone::TEXT, false, 10 );
 		views_ship_line ( made, "Checked", check.get ( ), gui::tone::TEXT, false, 11 );
 		views_ship_line ( made, "Hash", hash.get ( ), gui::tone::TEXT, false, 12 );
-		views_ship_line ( made, "To", stock::path_normalize ( last.folder ).get ( ), gui::tone::TEXT, true, 13 );
+		views_ship_line ( made, "To", last.folder.get ( ), gui::tone::TEXT, true, 13 );
 
 	} else {
 
