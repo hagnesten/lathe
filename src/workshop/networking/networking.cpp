@@ -154,8 +154,13 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 	}
 
-	for ( network_guest* guest : of.guests )
+	for ( network_guest* guest : of.guests ) {
+
 		guest->session.rerunning = &guest->play->hearing.hushed;
+		guest->play->host.output.rewinder = &guest->session;
+		guest->play->host.output.ray_seen = net::client_side_ray_given;
+
+	}
 
 	of.running = true;
 
@@ -243,6 +248,7 @@ bool workshop::networking_ahead ( network_play& of, network_guest& guest, const 
 		return false;
 
 	net::client_side_give ( session, net::client_side_owned ( session ), given );
+	session.seen_time = session.view_time;
 	play::answering_run ( *guest.play );
 
 	return true;
@@ -271,6 +277,8 @@ void workshop::networking_end ( network_play& of ) {
 
 		net::client_side_close ( guest->session, of.now );
 		play::play_stop ( *guest->play );
+		guest->play->host.output.rewinder = nullptr;
+		guest->play->host.output.ray_seen = nullptr;
 		stock::destroy ( guest );
 
 	}

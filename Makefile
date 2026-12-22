@@ -331,6 +331,7 @@ SOURCES = \
 	src/net/prediction/interpolator/interpolator.cpp \
 	src/net/prediction/rewinding/rewinding.cpp \
 	src/net/replication/catalog/catalog.cpp \
+	src/net/replication/guessing/guessing.cpp \
 	src/net/replication/mirror/mirror.cpp \
 	src/net/replication/publisher/publisher.cpp \
 	src/net/replication/remote/remote.cpp \
@@ -667,6 +668,7 @@ SOURCES = \
 	src/tests/gpu_tests/gpu_tests.cpp \
 	src/tests/gradient_tests/gradient_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
+	src/tests/guessing_tests/guessing_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/guide_tests/guide_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
@@ -1268,6 +1270,7 @@ HEADERS = \
 	src/net/prediction/interpolator/interpolator.h \
 	src/net/prediction/rewinding/rewinding.h \
 	src/net/replication/catalog/catalog.h \
+	src/net/replication/guessing/guessing.h \
 	src/net/replication/messages/messages.h \
 	src/net/replication/mirror/mirror.h \
 	src/net/replication/publisher/publisher.h \
@@ -1622,6 +1625,7 @@ HEADERS = \
 	src/tests/gpu_tests/gpu_tests.h \
 	src/tests/gradient_tests/gradient_tests.h \
 	src/tests/graph_tests/graph_tests.h \
+	src/tests/guessing_tests/guessing_tests.h \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/guide_tests/guide_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \

@@ -127,6 +127,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 	record.replicated = info->replicated;
 	record.flow = static_cast < uint8_t > ( info->flow );
 	record.unreliable = info->unreliable;
+	record.guessed = info->guessed;
 
 	if ( record.role == world::type_role::TAG )
 		record.size = 0;

@@ -68,6 +68,7 @@ bool net::server_side_tick ( server_side& of, int64_t now ) {
 
 	server_side_listen ( of, now );
 	of.tick++;
+	of.events.tick = of.tick;
 	server_side_inputs ( of );
 
 	network_facts facts;
@@ -194,7 +195,7 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 	}
 
 	if ( bytes [ 0 ] == MESSAGES_EVENT )
-		remote_read ( reader, *of.in, of.replicas.catalog, of.replicas.ids, TYPES_FLOW_TO_SERVER, slot );
+		remote_read ( reader, *of.in, of.events, slot );
 
 }
 
@@ -269,6 +270,11 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 	int32_t every = of.settings.snapshot_every > 0 ? of.settings.snapshot_every : 1;
 	bool sending = of.tick % every == 0;
 
+	for ( const remote_out& one : of.events.out )
+		for ( int32_t slot = 0; slot < of.seats.count ( ) && one.tick >= 0; slot++ )
+			if ( server_side_tells ( of, one, slot ) )
+				of.replicas.viewers [ slot ].answers++;
+
 	for ( int32_t slot = 0; slot < of.seats.count ( ) && sending; slot++ ) {
 
 		if ( !of.seats [ slot ].active || !endpoint_connected ( of.link, slot ) )
@@ -299,12 +305,18 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 		remote_write ( one, of.scratch );
 
 		for ( int32_t slot = 0; slot < of.seats.count ( ); slot++ )
-			if ( of.seats [ slot ].active && ( one.target < 0 || one.target == slot ) )
+			if ( server_side_tells ( of, one, slot ) )
 				endpoint_send ( of.link, slot, one.unreliable ? channel::UNRELIABLE : channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
 
 	}
 
 	of.events.out.clear ( );
+
+}
+
+bool net::server_side_tells ( const server_side& of, const remote_out& one, int32_t slot ) {
+
+	return of.seats [ slot ].active && ( one.target < 0 || one.target == slot );
 
 }
 

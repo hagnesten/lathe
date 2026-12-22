@@ -123,13 +123,38 @@ struct [[lathe::event ( to_clients, unreliable )]] hit_marker {
 
 A `to_server` event emitted on a client arrives on the server the same way it was emitted, read with `lathe::events` by systems in the `tick` phase; an `int32_t sender` field is filled with the slot of the client that sent it, whatever the client wrote there. A `to_clients` event emitted on the server goes to every client, or only to the slot in an `int32_t target` field when that is 0 or more. Events are reliable and ordered unless marked `unreliable`. Entity fields are turned into the other side's entities; text and buffer fields are not carried.
 
+### Hits shown at once
+
+A hit marker that waits for the server comes a round trip late. Mark the event `guessed`, and run the same system on both sides:
+
+```cpp
+struct [[lathe::event ( to_clients, guessed )]] hit_marker {
+
+	int32_t target = -1;
+	int32_t guess = 0;
+	lathe::entity who;
+	float damage = 0.0f;
+
+};
+```
+
+The client emits it while it predicts the shot, and its own systems hear it that tick with a number in `guess`. When the server runs the same tick it says whether it emitted the event too, and the client's `tick` systems hear a `lathe::guess_answer`: `guess` is the number and `right` is true or false. Draw a guess softly, firm it up when it is right and take it away when it is not.
+
+- An event the server emits that the client did not guess arrives as usual, with `guess` 0.
+- A guess is right when every whole number, true or false, and entity in it matches. Numbers with a fraction may differ. When they do not match, the guess is wrong and the server's event arrives as its own.
+- An event another player would get is not guessed.
+- `cast_3d_seen_by` on the client casts against the others where the player sees them, as the server will.
+- The `network` resource counts `guesses` and `wrong_guesses`.
+
+A snapshot carries 2 more bytes when a game has guessed events. The tests `a_hit_shows_at_once_and_is_confirmed`, `a_wrong_guess_is_withdrawn_and_counted` and `a_hit_the_client_missed_comes_from_the_server` cover it at 100 ms each way with 2% loss.
+
 ## Playing over the network
 
 The server runs the world at the rate in its `tick` resource (`lathe::tick.step`) and tells each client that rate when it joins, together with the client's slot and a fingerprint of the replicated types; a client built from other game code is turned away with that reason. Times on the wire are ticks, with fractions of a tick where it matters.
 
 When a client joins or leaves, the server's world gets a `lathe::net_peer` event (`slot`, `joined`), seen by systems in the `tick` phase, which is where game code makes or removes that player's entity. Give the entity `net_entity` with `owner` set to the slot, and `net_input`.
 
-The `network` resource tells game code where it runs: `role` is `NETWORK_SERVER` or `NETWORK_CLIENT` (`NETWORK_OFFLINE` when not networked), `slot` is the client's own slot, `server_tick` the newest tick heard from the server, and on clients `rtt` and `delay` (seconds) and `corrections`.
+The `network` resource tells game code where it runs: `role` is `NETWORK_SERVER` or `NETWORK_CLIENT` (`NETWORK_OFFLINE` when not networked), `slot` is the client's own slot, `server_tick` the newest tick heard from the server, and on clients `rtt` and `delay` (seconds), `corrections`, `guesses` and `wrong_guesses`.
 
 ### Input
 
@@ -155,7 +180,7 @@ The server keeps a quarter of a second of the poses of every replicated entity t
 rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
 ```
 
-first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, or offline, the call is an ordinary ray cast at the present.
+first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, a cast for its own player is against the others as that player sees them; offline it is an ordinary ray cast at the present.
 
 ## Servers
 

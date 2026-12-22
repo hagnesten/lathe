@@ -76,6 +76,7 @@ namespace net {
 		stock::list < viewer_entity > entities;
 		stock::list < snapshot_record > records;
 		uint32_t acked = 0;
+		uint16_t answers = 0;
 		double eye [ 3 ] = { };
 		bool has_eye = false;
 		int32_t last_bytes = 0;

@@ -363,6 +363,9 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 	out.varint ( static_cast < uint64_t > ( server_tick ) );
 	out.varint ( input_ack );
 
+	if ( of.catalog.guessing )
+		out.u16 ( seen.answers );
+
 	int32_t count_at = out.bytes.count ( );
 
 	out.u16 ( 0 );

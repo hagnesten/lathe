@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 3u
+#define LATHE_SDK_VERSION 4u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -1111,6 +1111,8 @@ namespace lathe {
 		float delay = 0.0f;
 		int32_t clients = 0;
 		uint32_t corrections = 0;
+		uint32_t guesses = 0;
+		uint32_t wrong_guesses = 0;
 
 	};
 
@@ -1118,6 +1120,13 @@ namespace lathe {
 
 		int32_t slot = -1;
 		bool joined = false;
+
+	};
+
+	struct guess_answer {
+
+		int32_t guess = 0;
+		bool right = false;
 
 	};
 
@@ -1327,6 +1336,7 @@ namespace lathe {
 		bool replicated = false;
 		net_flow flow = net_flow::NONE;
 		bool unreliable = false;
+		bool guessed = false;
 
 	};
 

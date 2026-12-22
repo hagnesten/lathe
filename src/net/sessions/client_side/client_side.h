@@ -79,6 +79,7 @@ namespace net {
 		int64_t next_at = 0;
 		int64_t sampled_to = 0;
 		double view_time = 0.0;
+		double seen_time = 0.0;
 		int64_t snapshot_tick = 0;
 		int32_t snapshot_age = 0;
 		int64_t slack = 0;
@@ -129,6 +130,10 @@ namespace net {
 	world::entity client_side_owned ( client_side& of );
 
 	double client_side_settled ( const client_side& of, double ticks );
+
+	void client_side_others ( client_side& of, double time );
+
+	bool client_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
 
 	void client_side_view_begin ( client_side& of, double part );
 

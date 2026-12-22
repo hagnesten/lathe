@@ -137,13 +137,18 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 						made.flow = 2;
 					else if ( argument.name == "unreliable" && event )
 						made.unreliable = true;
+					else if ( argument.name == "guessed" && event )
+						made.guessed = true;
 					else
-						fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), event ? " takes only frame, to_server, to_clients or unreliable" : made.role == model_role::COMPONENT ? " takes only frame or interpolated, or replicated" : " takes only frame or interpolated" );
+						fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), event ? " takes only frame, to_server, to_clients, unreliable or guessed" : made.role == model_role::COMPONENT ? " takes only frame or interpolated, or replicated" : " takes only frame or interpolated" );
 
 				}
 
 				if ( made.unreliable && made.flow == 0 )
 					fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), " is unreliable only when it goes to_server or to_clients" );
+
+				if ( made.guessed && ( made.flow != 2 || made.unreliable ) )
+					fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), " is guessed only when it goes to_clients and is reliable" );
 
 			}
 
@@ -328,6 +333,9 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 			out.types [ index ].fields.push ( stock::move ( field ) );
 
 		}
+
+		if ( out.types [ index ].guessed && ( !model_has_whole ( out.types [ index ], "guess" ) || !model_has_whole ( out.types [ index ], "target" ) ) )
+			fail ( one.file, one.line, one.column, one.name.get ( ), " is guessed, so it needs int32_t guess and int32_t target", nullptr );
 
 	}
 
@@ -797,5 +805,15 @@ bool code::model_phase_named ( const stock::text& name, model_phase& out ) {
 bool code::model_tick_phase ( model_phase which ) {
 
 	return which == model_phase::BEFORE_TICK || which == model_phase::TICK || which == model_phase::AFTER_TICK;
+
+}
+
+bool code::model_has_whole ( const model_type& type, const char* name ) {
+
+	for ( const model_field& field : type.fields )
+		if ( field.name == name && field.kind == model_kind::INT32 && field.count == 1 )
+			return true;
+
+	return false;
 
 }

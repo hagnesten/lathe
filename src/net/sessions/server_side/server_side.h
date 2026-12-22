@@ -88,6 +88,8 @@ namespace net {
 
 	void server_side_replicate ( server_side& of, int64_t now );
 
+	bool server_side_tells ( const server_side& of, const remote_out& one, int32_t slot );
+
 	void server_side_welcome ( server_side& of, int32_t slot );
 
 	void server_side_close ( server_side& of, int64_t now );

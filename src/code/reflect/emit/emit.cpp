@@ -170,6 +170,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 	if ( one.unreliable )
 		out.add ( "\t\tinfo.unreliable = true;\n" );
 
+	if ( one.guessed )
+		out.add ( "\t\tinfo.guessed = true;\n" );
+
 	if ( !one.fields.empty ( ) )
 		out.add ( "\t\tinfo.fields = fields;\n\t\tinfo.field_count = " ).number ( one.fields.count ( ) ).add ( ";\n" );
 

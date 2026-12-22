@@ -146,6 +146,8 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( plain, "[[lathe::system]] void f ( lathe::commands make ) { }", "needs its phase" ), "a system without a phase" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tik )]] void f ( ) { }", "did you mean tick?" ), "a misspelled phase" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick, draw )]] void f ( ) { }", "names two phases" ), "two phases" );
+	report.expect ( generator_refuses ( "struct [[lathe::event ( to_clients, guessed )]] g { int x; };", "", "needs int32_t guess and int32_t target" ), "a guessed event with nowhere for the number" );
+	report.expect ( generator_refuses ( "struct [[lathe::event ( to_server, guessed )]] g { int32_t guess; int32_t target; };", "", "is guessed only when it goes to_clients" ), "a guessed event to the server" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( draw, ahead )]] void f ( ) { }", "only a system of a tick phase can also run ahead" ), "a draw system running ahead" );
 	report.expect ( generator_refuses ( plain, "[[lathe::sytem ( tick )]] void f ( ) { }", "did you mean lathe::system?" ), "a misspelled system attribute" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < const game::glow& > q ) { }", "cannot see frame state" ), "a tick system reading frame state" );

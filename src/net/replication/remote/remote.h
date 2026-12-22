@@ -7,6 +7,7 @@
 #include "world/schedule/schedule.h"
 #include "net/replication/catalog/catalog.h"
 #include "net/replication/states/states.h"
+#include "net/replication/guessing/guessing.h"
 
 #define REMOTE_SYSTEM "lathe_net_events"
 #define REMOTE_EVENTS_MOST 1024
@@ -17,6 +18,7 @@ namespace net {
 
 		int32_t event = CATALOG_NONE;
 		int32_t target = -1;
+		int64_t tick = -1;
 		bool unreliable = false;
 		stock::list < uint8_t > bytes;
 
@@ -28,6 +30,8 @@ namespace net {
 		const id_map* ids = nullptr;
 		uint8_t flow = TYPES_FLOW_NONE;
 		bool muted = false;
+		int64_t tick = 0;
+		guess_book guesses;
 		stock::list < remote_out > out;
 		int64_t sent = 0;
 		int64_t received = 0;
@@ -41,7 +45,7 @@ namespace net {
 
 	void remote_write ( const remote_out& one, stock::pack_writer& out );
 
-	bool remote_read ( stock::pack_reader& in, world::world& into, const net_catalog& catalog, const id_map& ids, uint8_t flow, int32_t sender );
+	bool remote_read ( stock::pack_reader& in, world::world& into, remote_box& box, int32_t sender );
 
 	void remote_links ( const world::world& in, const world::type_record& record, uint8_t* cell, int32_t base, const id_map& ids, bool outward );
 

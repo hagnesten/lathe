@@ -1,6 +1,7 @@
 #include "net/sessions/client_side/client_side.h"
 #include "net/sessions/ticking/ticking.h"
 #include "net/replication/messages/messages.h"
+#include "play/bodies/bodies.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -153,6 +154,8 @@ void net::client_side_listen ( client_side& of, int64_t now ) {
 	while ( endpoint_receive ( of.link, 0, got ) )
 		client_side_message ( of, got.bytes, now );
 
+	guessing_settle ( of.events.guesses, *of.in );
+
 }
 
 void net::client_side_message ( client_side& of, const stock::list < uint8_t >& bytes, int64_t now ) {
@@ -191,6 +194,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		of.slot = static_cast < int32_t > ( slot );
 		of.snapshot_every = static_cast < int32_t > ( every );
 		of.replicas.slot = of.slot;
+		of.events.guesses.slot = of.slot;
 		of.moments.on = stamped;
 		of.moments.most = static_cast < int32_t > ( changes );
 
@@ -215,7 +219,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 	if ( bytes [ 0 ] == MESSAGES_EVENT ) {
 
-		remote_read ( reader, *of.in, of.replicas.catalog, of.replicas.ids, TYPES_FLOW_TO_CLIENTS, -1 );
+		remote_read ( reader, *of.in, of.events, -1 );
 
 		return;
 
@@ -273,6 +277,8 @@ void net::client_side_snapshot ( client_side& of ) {
 
 	of.snapshot_tick = tick;
 	of.snapshot_age = 0;
+	of.events.guesses.told_tick = tick;
+	of.events.guesses.told = of.replicas.answers;
 	of.slack = static_cast < int64_t > ( of.replicas.input_ack ) - tick;
 	of.slack_known = of.replicas.input_ack > 0;
 
@@ -347,6 +353,8 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	command.view_tick = static_cast < int64_t > ( view );
 	command.view_fraction = inputs_fraction_of ( view - static_cast < double > ( command.view_tick ) );
 	inputs_put ( of.commands, command );
+	of.seen_time = view;
+	of.events.guesses.tick = of.tick;
 
 	world::entity owned = client_side_owned ( of );
 
@@ -361,6 +369,8 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	facts.rtt = server ? static_cast < float > ( static_cast < double > ( rtt_value ( server->rtt ) ) / 1.0e9 ) : 0.0f;
 	facts.delay = static_cast < float > ( of.settings.delay * of.snapshot_every * of.step );
 	facts.corrections = static_cast < uint32_t > ( of.corrections );
+	facts.guesses = of.events.guesses.made;
+	facts.wrong_guesses = of.events.guesses.wrong;
 	ticking_network ( *of.in, facts );
 
 	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog ) ) {
@@ -455,6 +465,9 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 		const input_command* command = inputs_at ( of.commands, t );
 
 		client_side_give ( of, owned, command ? command->given : lathe::input ( ) );
+
+		if ( command )
+			of.seen_time = static_cast < double > ( command->view_tick ) + inputs_fraction ( command->view_fraction );
 
 		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t, &of.replicas.catalog ) )
 			break;
@@ -634,25 +647,18 @@ double net::client_side_settled ( const client_side& of, double ticks ) {
 
 }
 
-void net::client_side_view_begin ( client_side& of, double part ) {
+void net::client_side_others ( client_side& of, double time ) {
 
 	of.drawn.clear ( );
 
 	if ( !of.welcomed || of.in->types.position < 0 )
 		return;
 
-	double time = of.view_time + part;
-	double left = client_side_settled ( of, part );
-
 	for ( const mirrored& one : of.replicas.entities ) {
 
-		if ( one.net == 0 || !one.spawned || !world::entities_alive ( of.in->entities, one.local ) )
-			continue;
-
-		bool mine = one.owner == of.slot && of.slot >= 0;
 		pose_sample pose;
 
-		if ( !mine && !interpolator_sample ( of.poses, one.net, time, pose ) )
+		if ( one.net == 0 || !one.spawned || one.owner == of.slot || !world::entities_alive ( of.in->entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) )
 			continue;
 
 		uint8_t* cell = world::world_has ( *of.in, one.local, of.in->types.position ) ? world::world_write ( *of.in, one.local, of.in->types.position ) : nullptr;
@@ -664,22 +670,6 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 
 		kept.who = one.local;
 		stock::bytes_copy ( kept.place, cell, 24 );
-
-		if ( mine ) {
-
-			double place [ 3 ] = { };
-
-			stock::bytes_copy ( place, cell, 24 );
-
-			for ( int32_t i = 0; i < 3; i++ )
-				place [ i ] += of.offset [ i ] * left;
-
-			stock::bytes_copy ( cell, place, 24 );
-			of.drawn.push ( kept );
-
-			continue;
-
-		}
 
 		if ( pose.has_place )
 			stock::bytes_copy ( cell, pose.place, 24 );
@@ -697,6 +687,47 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 		of.drawn.push ( kept );
 
 	}
+
+}
+
+bool net::client_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
+
+	client_side* of = static_cast < client_side* > ( given );
+	world::entity skip = ignore.valid ( ) ? ignore : seer;
+
+	if ( !of || of->in != &in || !( seer == of->owned ) )
+		return play::bodies_ray ( in, false, from, direction, distance, layers, skip, out );
+
+	client_side_others ( *of, of->seen_time + stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 ) );
+
+	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, skip, out );
+
+	client_side_view_end ( *of );
+
+	return hit;
+
+}
+
+void net::client_side_view_begin ( client_side& of, double part ) {
+
+	client_side_others ( of, of.view_time + part );
+
+	double left = client_side_settled ( of, part );
+	double place [ 3 ] = { };
+	world::entity owned = client_side_owned ( of );
+	rewind_saved kept;
+
+	if ( !owned.valid ( ) || !client_side_place ( *of.in, owned, place ) )
+		return;
+
+	kept.who = owned;
+	stock::bytes_copy ( kept.place, place, 24 );
+	of.drawn.push ( kept );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		place [ i ] += of.offset [ i ] * left;
+
+	stock::bytes_copy ( world::world_write ( *of.in, owned, of.in->types.position ), place, 24 );
 
 }
 

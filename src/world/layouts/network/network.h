@@ -40,7 +40,9 @@ namespace world {
 		ROWS_FIELD ( lathe::network, rtt ),
 		ROWS_FIELD ( lathe::network, delay ),
 		ROWS_FIELD ( lathe::network, clients ),
-		ROWS_FIELD ( lathe::network, corrections )
+		ROWS_FIELD ( lathe::network, corrections ),
+		ROWS_FIELD ( lathe::network, guesses ),
+		ROWS_FIELD ( lathe::network, wrong_guesses )
 
 	};
 
@@ -49,6 +51,14 @@ namespace world {
 
 		ROWS_FIELD ( lathe::net_peer, slot ),
 		ROWS_FIELD ( lathe::net_peer, joined )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::guess_answer > [ ] = {
+
+		ROWS_FIELD ( lathe::guess_answer, guess ),
+		ROWS_FIELD ( lathe::guess_answer, right )
 
 	};
 

@@ -45,6 +45,9 @@ void net::remote_capture ( world::system_context& context ) {
 
 		const net_event& kind = box->catalog->events [ e ];
 
+		if ( kind.guess >= 0 && box->flow == TYPES_FLOW_TO_SERVER )
+			guessing_note ( box->guesses, in, *box->catalog, e );
+
 		if ( kind.flow != box->flow )
 			continue;
 
@@ -58,6 +61,7 @@ void net::remote_capture ( world::system_context& context ) {
 
 			made.event = e;
 			made.unreliable = kind.unreliable;
+			made.tick = kind.guess >= 0 ? box->tick : -1;
 			made.bytes.add ( events + static_cast < int64_t > ( i ) * kind.size, kind.size );
 
 			if ( kind.target >= 0 )
@@ -79,26 +83,31 @@ void net::remote_write ( const remote_out& one, stock::pack_writer& out ) {
 
 	out.u8 ( MESSAGES_EVENT );
 	out.varint ( static_cast < uint64_t > ( one.event ) );
+
+	if ( one.tick >= 0 )
+		out.varint ( static_cast < uint64_t > ( one.tick ) );
+
 	out.varint ( static_cast < uint64_t > ( one.bytes.count ( ) ) );
 	out.raw ( one.bytes.data ( ), one.bytes.count ( ) );
 
 }
 
-bool net::remote_read ( stock::pack_reader& in, world::world& into, const net_catalog& catalog, const id_map& ids, uint8_t flow, int32_t sender ) {
+bool net::remote_read ( stock::pack_reader& in, world::world& into, remote_box& box, int32_t sender ) {
 
 	if ( in.u8 ( ) != MESSAGES_EVENT )
 		return false;
 
 	uint64_t index = in.varint ( );
-	uint64_t size = in.varint ( );
 
-	if ( in.failed || index >= static_cast < uint64_t > ( catalog.events.count ( ) ) )
+	if ( in.failed || index >= static_cast < uint64_t > ( box.catalog->events.count ( ) ) )
 		return false;
 
-	const net_event& kind = catalog.events [ static_cast < int32_t > ( index ) ];
+	const net_event& kind = box.catalog->events [ static_cast < int32_t > ( index ) ];
+	uint64_t tick = kind.guess >= 0 ? in.varint ( ) : 0;
+	uint64_t size = in.varint ( );
 	const world::type_record* record = world::types_at ( into.types, kind.type );
 
-	if ( kind.flow != flow || size != static_cast < uint64_t > ( kind.size ) || !record )
+	if ( in.failed || kind.flow == box.flow || size != static_cast < uint64_t > ( kind.size ) || !record )
 		return false;
 
 	stock::list < uint8_t > bytes;
@@ -108,10 +117,21 @@ bool net::remote_read ( stock::pack_reader& in, world::world& into, const net_ca
 	if ( !in.raw ( bytes.data ( ), kind.size ) )
 		return false;
 
-	remote_links ( into, *record, bytes.data ( ), 0, ids, false );
+	remote_links ( into, *record, bytes.data ( ), 0, *box.ids, false );
 
 	if ( kind.sender >= 0 && sender >= 0 )
 		stock::bytes_copy ( bytes.data ( ) + kind.sender, &sender, 4 );
+
+	if ( kind.guess >= 0 ) {
+
+		int32_t from_server = GUESSING_FROM_SERVER;
+
+		if ( guessing_met ( box.guesses, into, *box.catalog, static_cast < int32_t > ( index ), static_cast < int64_t > ( tick ), bytes ) )
+			return true;
+
+		stock::bytes_copy ( bytes.data ( ) + kind.guess, &from_server, 4 );
+
+	}
 
 	return world::events_post ( into, kind.type, bytes.data ( ), kind.size );
 

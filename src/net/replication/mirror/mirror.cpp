@@ -55,6 +55,7 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 	uint64_t snapshot = reader.varint ( );
 	uint64_t tick = reader.varint ( );
 	uint64_t acked = reader.varint ( );
+	uint32_t answers = of.catalog.guessing ? reader.u16 ( ) : 0;
 	uint32_t count = reader.u16 ( );
 
 	if ( reader.failed || snapshot == 0 || snapshot > 0xFFFFFFFFull || acked > 0xFFFFFFFFull ) {
@@ -126,6 +127,7 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 
 		of.server_tick = static_cast < int64_t > ( tick );
 		of.input_ack = static_cast < uint32_t > ( acked );
+		of.answers = static_cast < uint16_t > ( answers );
 
 	}
 

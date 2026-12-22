@@ -822,7 +822,7 @@ void tests::remote_events_cross_both_ways ( check& report ) {
 		stock::pack_reader reader ( got.bytes.data ( ), got.bytes.count ( ) );
 
 		if ( !got.bytes.empty ( ) && got.bytes [ 0 ] == MESSAGES_EVENT )
-			heard_server += net::remote_read ( reader, bench.server, bench.publisher.catalog, bench.publisher.ids, TYPES_FLOW_TO_SERVER, 3 ) ? 1 : 0;
+			heard_server += net::remote_read ( reader, bench.server, server_box, 3 ) ? 1 : 0;
 
 	}
 
@@ -831,7 +831,7 @@ void tests::remote_events_cross_both_ways ( check& report ) {
 		stock::pack_reader reader ( got.bytes.data ( ), got.bytes.count ( ) );
 
 		if ( !got.bytes.empty ( ) && got.bytes [ 0 ] == MESSAGES_EVENT )
-			heard_client += net::remote_read ( reader, bench.client, bench.mirror.catalog, bench.mirror.ids, TYPES_FLOW_TO_CLIENTS, -1 ) ? 1 : 0;
+			heard_client += net::remote_read ( reader, bench.client, client_box, -1 ) ? 1 : 0;
 
 	}
 
@@ -864,7 +864,7 @@ void tests::remote_events_cross_both_ways ( check& report ) {
 	wrong.varint ( 8 );
 	wrong.raw ( asked, 8 );
 	reader = stock::pack_reader ( wrong.bytes.data ( ), wrong.bytes.count ( ) );
-	report.expect ( !net::remote_read ( reader, bench.client, bench.mirror.catalog, bench.mirror.ids, TYPES_FLOW_TO_CLIENTS, -1 ), "a client refuses an event meant for the server" );
+	report.expect ( !net::remote_read ( reader, bench.client, client_box, -1 ), "a client refuses an event meant for the server" );
 
 }
 

@@ -41,6 +41,20 @@ void tests::prediction_types ( world::world& in ) {
 	tally.fields.push ( world::field_make ( "plain", world::field_kind::INT32, 8 ) );
 	world::types_add ( in.types, tally, id, why );
 
+	world::type_record strike;
+
+	strike.name = stock::text ( "test::strike" );
+	strike.role = world::type_role::EVENT;
+	strike.size = 24;
+	strike.align = 8;
+	strike.flow = TYPES_FLOW_TO_CLIENTS;
+	strike.guessed = true;
+	strike.fields.push ( world::field_make ( "who", world::field_kind::ENTITY, 0 ) );
+	strike.fields.push ( world::field_make ( "target", world::field_kind::INT32, 8 ) );
+	strike.fields.push ( world::field_make ( "guess", world::field_kind::INT32, 12 ) );
+	strike.fields.push ( world::field_make ( "far", world::field_kind::FLOAT32, 16 ) );
+	world::types_add ( in.types, strike, id, why );
+
 }
 
 void tests::prediction_move ( world::system_context& context ) {

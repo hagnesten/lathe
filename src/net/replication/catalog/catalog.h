@@ -51,6 +51,7 @@ namespace net {
 		bool unreliable = false;
 		int32_t sender = -1;
 		int32_t target = -1;
+		int32_t guess = -1;
 
 	};
 
@@ -61,6 +62,7 @@ namespace net {
 		stock::list < net_event > events;
 		stock::list < int32_t > events_by_world;
 		uint64_t hash = 0;
+		bool guessing = false;
 		int32_t net_entity = TYPES_NONE;
 		int32_t net_input = TYPES_NONE;
 		int32_t network = TYPES_NONE;

@@ -17,6 +17,8 @@ namespace net {
 		float delay = 0.0f;
 		int32_t clients = 0;
 		uint32_t corrections = 0;
+		uint32_t guesses = 0;
+		uint32_t wrong_guesses = 0;
 
 	};
 

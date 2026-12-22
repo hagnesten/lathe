@@ -28,6 +28,9 @@ bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on,
 	if ( in.types.net_peer >= 0 )
 		carried.push ( in.types.net_peer );
 
+	if ( in.types.guess_answer >= 0 )
+		carried.push ( in.types.guess_answer );
+
 	for ( int32_t e = 0; catalog && e < catalog->events.count ( ); e++ )
 		carried.push ( catalog->events [ e ].type );
 
@@ -72,6 +75,8 @@ void net::ticking_network ( world::world& in, const network_facts& facts ) {
 	stock::bytes_copy ( cell + 20, &facts.delay, 4 );
 	stock::bytes_copy ( cell + 24, &facts.clients, 4 );
 	stock::bytes_copy ( cell + 28, &facts.corrections, 4 );
+	stock::bytes_copy ( cell + 32, &facts.guesses, 4 );
+	stock::bytes_copy ( cell + 36, &facts.wrong_guesses, 4 );
 
 }
 

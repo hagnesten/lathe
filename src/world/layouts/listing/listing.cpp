@@ -76,6 +76,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::net_input, net_input ),
 	ROWS_TYPE ( lathe::network, network, .role = type_role::RESOURCE ),
 	ROWS_TYPE ( lathe::net_peer, net_peer, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::guess_answer, guess_answer, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::skeleton_3d, skeleton_3d ),
 	ROWS_TYPE ( lathe::animator_3d, animator_3d ),
 	ROWS_TYPE ( lathe::animation_event_3d, animation_event_3d, .role = type_role::EVENT ),
@@ -111,6 +112,7 @@ static_assert ( TYPES_NET_ENTITY_SIZE == sizeof ( lathe::net_entity ), "the size
 static_assert ( TYPES_NET_INPUT_SIZE == sizeof ( lathe::net_input ), "the size of net_input" );
 static_assert ( TYPES_NETWORK_SIZE == sizeof ( lathe::network ), "the size of network" );
 static_assert ( TYPES_NET_PEER_SIZE == sizeof ( lathe::net_peer ), "the size of net_peer" );
+static_assert ( TYPES_GUESS_ANSWER_SIZE == sizeof ( lathe::guess_answer ), "the size of guess_answer" );
 static_assert ( TYPES_FLATTEN_3D_SIZE == sizeof ( lathe::flatten_3d ), "the size of flatten_3d" );
 static_assert ( TYPES_HANDOVER_2D_SIZE == sizeof ( lathe::handover_2d ), "the size of handover_2d" );
 static_assert ( TYPES_FLAT_3D_SIZE == sizeof ( lathe::flat_3d ), "the size of flat_3d" );

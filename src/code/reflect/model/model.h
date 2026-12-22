@@ -91,6 +91,7 @@ namespace code {
 		bool replicated = false;
 		uint8_t flow = 0;
 		bool unreliable = false;
+		bool guessed = false;
 		stock::list < model_field > fields;
 
 	};
@@ -147,6 +148,8 @@ namespace code {
 	bool model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report );
 
 	void model_builtins ( model& into );
+
+	bool model_has_whole ( const model_type& type, const char* name );
 
 	int32_t model_find_type ( const model& in, const stock::text& name, const stock::text& space );
 
