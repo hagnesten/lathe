@@ -72,6 +72,8 @@ namespace content {
 
 	void links_mentions ( const uint8_t* bytes, int64_t size, bool code, stock::list < link_mention >& out );
 
+	stock::text links_side ( const uint8_t* bytes, int64_t size, const stock::text& picture );
+
 	void links_cues ( const uint8_t* bytes, int64_t size, stock::list < link_mention >& out );
 
 	bool links_plain ( uint8_t letter );

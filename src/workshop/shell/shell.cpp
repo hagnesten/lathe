@@ -2017,8 +2017,9 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 			rescan = true;
 
 		stock::text source = side ? content::sidecars_source ( path ) : path;
+		bool cuts = stock::equal_folded ( stock::path_extension ( path ).get ( ), "json" );
 
-		if ( content::kinds_of ( source ) != content::asset_kind::NONE && ( side ? os::file_exists ( source ) : one.change != os::watch_change::REMOVED ) && changed.add ( source ) )
+		if ( ( cuts || content::kinds_of ( source ) != content::asset_kind::NONE ) && ( side ? os::file_exists ( source ) : one.change != os::watch_change::REMOVED ) && changed.add ( source ) )
 			reload.push ( source );
 
 		if ( stock::path_name ( path ) == DEFAULTS_FILE )

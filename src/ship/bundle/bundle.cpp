@@ -211,6 +211,11 @@ void ship::ship_scene_files ( const stock::text& scene, stock::list < stock::tex
 		if ( out.find ( path ) < 0 )
 			out.push ( path );
 
+		stock::text side = image::decoding_side ( path, part );
+
+		if ( !side.empty ( ) && out.find ( side ) < 0 )
+			out.push ( side );
+
 	}
 
 }

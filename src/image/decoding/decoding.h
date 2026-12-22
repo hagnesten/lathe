@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "image/picture/picture.h"
 #include "image/aseprite/reading/reading.h"
@@ -40,7 +41,11 @@ namespace image {
 
 	bool decoding_part_read ( const char* part, decoding_part& out, stock::text& why );
 
-	bool decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why );
+	stock::text decoding_side ( const stock::text& file, const stock::text& part );
+
+	bool decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why, const stock::list < uint8_t >* side = nullptr );
+
+	bool decoding_atlas ( const picture& from, const char* value, const stock::list < uint8_t >* side, picture& out, stock::text& why );
 
 	bool decoding_frames ( const uint8_t* bytes, int64_t size, aseprite_file& out, stock::text& why );
 

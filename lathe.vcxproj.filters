@@ -1267,6 +1267,9 @@
     <Filter Include="src\image\aseprite\sheet">
       <UniqueIdentifier>{2110E479-EF1C-90C4-0B62-5DD30803186C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\atlas">
+      <UniqueIdentifier>{87246C4E-E02B-D899-2782-1F70A16C444B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\basis">
       <UniqueIdentifier>{DDB0A81A-EC60-A9AB-66D6-6FCAF25014CE}</UniqueIdentifier>
     </Filter>
@@ -3468,6 +3471,9 @@
     </Filter>
     <Filter Include="src\tests\assisting_tests">
       <UniqueIdentifier>{2203D9C3-A904-2F25-B088-21D7B82B1E97}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\atlas_tests">
+      <UniqueIdentifier>{BD4F3069-9EDC-B363-8FDA-438115885DF8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\basis_tests">
       <UniqueIdentifier>{E75982CC-5B9F-184A-7128-FFA75BE78E37}</UniqueIdentifier>
@@ -6528,6 +6534,9 @@
     <ClCompile Include="src\image\aseprite\sheet\sheet.cpp">
       <Filter>src\image\aseprite\sheet</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\atlas\atlas.cpp">
+      <Filter>src\image\atlas</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\basis\basis.cpp">
       <Filter>src\image\basis</Filter>
     </ClCompile>
@@ -8354,6 +8363,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\assisting_tests\assisting_tests.cpp">
       <Filter>src\tests\assisting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\atlas_tests\atlas_tests.cpp">
+      <Filter>src\tests\atlas_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\basis_tests\basis_tests.cpp">
       <Filter>src\tests\basis_tests</Filter>
@@ -11354,6 +11366,9 @@
     <ClInclude Include="src\image\aseprite\sheet\sheet.h">
       <Filter>src\image\aseprite\sheet</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\atlas\atlas.h">
+      <Filter>src\image\atlas</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\basis\basis.h">
       <Filter>src\image\basis</Filter>
     </ClInclude>
@@ -13288,6 +13303,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\assisting_tests\assisting_tests.h">
       <Filter>src\tests\assisting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\atlas_tests\atlas_tests.h">
+      <Filter>src\tests\atlas_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\basis_tests\basis_tests.h">
       <Filter>src\tests\basis_tests</Filter>

@@ -2,6 +2,7 @@
 #include "content/database/database.h"
 #include "content/settings/defaults/defaults.h"
 #include "content/sidecars/sidecars.h"
+#include "image/decoding/decoding.h"
 #include "jobs/loops/loops.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -208,10 +209,32 @@ void content::links_mentions ( const uint8_t* bytes, int64_t size, bool code, st
 		made.quoted = from > 0 && bytes [ from - 1 ] == '"';
 		made.words = stock::text ( reinterpret_cast < const char* > ( bytes + from ), static_cast < int32_t > ( end - from ) );
 
+		link_mention side;
+
+		side.quoted = made.quoted;
+		side.words = made.quoted ? links_side ( bytes + end, size - end, made.words ) : stock::text ( );
+
 		if ( from < dot && ( made.quoted || !code ) && seen.add ( made.words ) )
 			out.push ( stock::move ( made ) );
 
+		if ( !side.words.empty ( ) && seen.add ( side.words ) )
+			out.push ( stock::move ( side ) );
+
 	}
+
+}
+
+stock::text content::links_side ( const uint8_t* bytes, int64_t size, const stock::text& picture ) {
+
+	int64_t end = 1;
+
+	if ( size < 1 || bytes [ 0 ] != DECODING_MARK )
+		return stock::text ( );
+
+	while ( end < size && end < LINKS_WORDS_MOST && links_letter ( bytes [ end ] ) )
+		end++;
+
+	return image::decoding_side ( picture, stock::text ( reinterpret_cast < const char* > ( bytes + 1 ), static_cast < int32_t > ( end - 1 ) ) );
 
 }
 

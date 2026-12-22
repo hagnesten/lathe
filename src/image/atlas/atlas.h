@@ -1,0 +1,78 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/formats/json/json.h"
+#include "stock/strings/text/text.h"
+#include "image/picture/picture.h"
+#include "image/aseprite/reading/reading.h"
+
+#define ATLAS_LETTERS_MOST 67108864ll
+#define ATLAS_DURATION 100
+#define ATLAS_DURATION_MOST 65535
+
+namespace image {
+
+	struct atlas_box {
+
+		int32_t x = 0;
+		int32_t y = 0;
+		int32_t width = 0;
+		int32_t height = 0;
+
+	};
+
+	struct atlas_frame {
+
+		stock::text name;
+		atlas_box from;
+		atlas_box to;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t duration = ATLAS_DURATION;
+		bool turned = false;
+
+	};
+
+	struct atlas {
+
+		stock::text image;
+		int32_t width = 0;
+		int32_t height = 0;
+		stock::list < atlas_frame > frames;
+		stock::list < aseprite_tag > tags;
+
+	};
+
+	struct atlas_number {
+
+		int32_t frame = 0;
+		int32_t number = 0;
+
+	};
+
+	bool atlas_read ( const char* letters, int64_t size, atlas& out, stock::text& why );
+
+	bool atlas_fail ( const stock::text& name, const char* what, stock::text& why );
+
+	bool atlas_whole ( const stock::json_document& json, int32_t object, const char* name, int32_t& out );
+
+	bool atlas_box_read ( const stock::json_document& json, int32_t object, atlas_box& out );
+
+	bool atlas_frame_read ( const stock::json_document& json, int32_t node, atlas_frame& out, stock::text& why );
+
+	bool atlas_tags_read ( const stock::json_document& json, int32_t tags, atlas& out, stock::text& why );
+
+	int32_t atlas_stem ( const stock::text& name, int32_t& number );
+
+	void atlas_tags_named ( atlas& out );
+
+	int32_t atlas_frame_named ( const atlas& from, const char* name );
+
+	bool atlas_cut ( const atlas_frame& frame, const picture& sheet, uint8_t* out );
+
+	bool atlas_frames ( const atlas& from, const picture& sheet, aseprite_file& out, stock::text& why );
+
+	bool atlas_picture ( const atlas& from, const picture& sheet, const char* name, picture& out, stock::text& why );
+
+}

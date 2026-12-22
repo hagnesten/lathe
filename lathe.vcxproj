@@ -395,6 +395,7 @@
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\aseprite\reading\reading.cpp" />
     <ClCompile Include="src\image\aseprite\sheet\sheet.cpp" />
+    <ClCompile Include="src\image\atlas\atlas.cpp" />
     <ClCompile Include="src\image\basis\basis.cpp" />
     <ClCompile Include="src\image\blending\blending.cpp" />
     <ClCompile Include="src\image\blocks\astc\ends\ends.cpp" />
@@ -1004,6 +1005,7 @@
     <ClCompile Include="src\tests\assembly_tests\assembly_tests.cpp" />
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
     <ClCompile Include="src\tests\assisting_tests\assisting_tests.cpp" />
+    <ClCompile Include="src\tests\atlas_tests\atlas_tests.cpp" />
     <ClCompile Include="src\tests\basis_tests\basis_tests.cpp" />
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
@@ -2005,6 +2007,7 @@
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\aseprite\reading\reading.h" />
     <ClInclude Include="src\image\aseprite\sheet\sheet.h" />
+    <ClInclude Include="src\image\atlas\atlas.h" />
     <ClInclude Include="src\image\basis\basis.h" />
     <ClInclude Include="src\image\blending\blending.h" />
     <ClInclude Include="src\image\blocks\astc\ends\ends.h" />
@@ -2650,6 +2653,7 @@
     <ClInclude Include="src\tests\assembly_tests\assembly_tests.h" />
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
     <ClInclude Include="src\tests\assisting_tests\assisting_tests.h" />
+    <ClInclude Include="src\tests\atlas_tests\atlas_tests.h" />
     <ClInclude Include="src\tests\basis_tests\basis_tests.h" />
     <ClInclude Include="src\tests\billets_tests\billets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />

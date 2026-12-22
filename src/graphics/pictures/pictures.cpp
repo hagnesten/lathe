@@ -152,7 +152,7 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 
 		image::decoding_split ( key, file, part );
 
-		if ( !( stock::path_normalize ( key ) == wanted ) && !( stock::path_normalize ( file ) == wanted ) )
+		if ( !( stock::path_normalize ( key ) == wanted ) && !( stock::path_normalize ( file ) == wanted ) && !( image::decoding_side ( file, part ) == wanted ) )
 			continue;
 
 		if ( cache.background && !full ) {
@@ -537,6 +537,7 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > beside;
 	int64_t size = 0;
 	image::picture read;
 	image::picture plain;
@@ -552,7 +553,12 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	if ( content::mounting_size ( file, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || content::mounting_load ( file, bytes ) != os::file_error::NONE )
 		return false;
 
-	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )
+	stock::text cuts = image::decoding_side ( file, part );
+
+	if ( !cuts.empty ( ) && ( content::mounting_size ( cuts, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || content::mounting_load ( cuts, beside ) != os::file_error::NONE ) )
+		return false;
+
+	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why, &beside ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )
 		return false;
 
 	width = plain.width;

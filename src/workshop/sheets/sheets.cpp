@@ -3,6 +3,8 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/making/making.h"
 #include "workshop/journal/journal.h"
+#include "image/atlas/atlas.h"
+#include "image/convert/convert.h"
 #include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "world/store/store.h"
@@ -14,14 +16,14 @@
 
 void workshop::sheets_register ( action_registry& registry ) {
 
-	const argument_row path = { .name = "path", .tip = "An Aseprite file (.ase or .aseprite) or an animated GIF in the game's folder, relative to it", .required = true };
+	const argument_row path = { .name = "path", .tip = "An Aseprite file, a GIF, a moving WebP or a sprite sheet's .json file in the game's folder, relative to it", .required = true };
 	const argument_row clip = { .name = "clip", .tip = "The tag to play; every frame when left out" };
 	const action_row rows [ ] = {
 		{
 			.name = "entity_create_sheet",
 			.title = "Create animated sprite",
-			.description = "Makes a 2D entity named after an Aseprite or GIF file that shows its frames as a sprite sheet and plays one of its tags with a flipbook, at the tag's speed and direction. It is selected and is one step.",
-			.keywords = "aseprite ase gif sprite sheet animation flipbook tag pixel art import place add",
+			.description = "Makes a 2D entity named after an Aseprite, GIF or sprite sheet JSON file that shows its frames as a sprite sheet and plays one of its tags with a flipbook, at the tag's speed and direction. It is selected and is one step.",
+			.keywords = "aseprite ase gif json texturepacker atlas sprite sheet animation flipbook tag pixel art import place add",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = sheets_create,
 			.arguments = {
@@ -36,16 +38,16 @@ void workshop::sheets_register ( action_registry& registry ) {
 		{
 			.name = "flipbook_clip",
 			.title = "Play clip",
-			.description = "Sets an entity's flipbook to play one tag of the Aseprite or GIF file its sprite shows, from its start. It is one step.",
+			.description = "Sets an entity's flipbook to play one tag of the file its sprite shows, from its start. It is one step.",
 			.keywords = "aseprite tag clip animation flipbook play switch",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = sheets_clip,
-			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with a sprite_2d showing an Aseprite or GIF file, as @id", .required = true }, clip }
+			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with a sprite_2d showing an animated file or a sprite sheet, as @id", .required = true }, clip }
 		},
 		{
 			.name = "sheet_clips",
 			.title = "List clips",
-			.description = "Lists the clips and slices of an Aseprite or GIF file as Lathe lays it out: each clip's first cell, cell count, rate and whether it loops, and each slice's rectangle.",
+			.description = "Lists the clips and slices of an Aseprite, GIF or sprite sheet JSON file as Lathe lays it out: each clip's first cell, cell count, rate and whether it loops, and each slice's rectangle.",
 			.keywords = "aseprite tags clips slices frames sheet list",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
@@ -58,20 +60,96 @@ void workshop::sheets_register ( action_registry& registry ) {
 
 }
 
-bool workshop::sheets_load ( const stock::text& path, image::aseprite_file& file, image::aseprite_sheet& sheet, stock::text& why ) {
+bool workshop::sheets_bytes ( const stock::text& path, stock::list < uint8_t >& out, stock::text& why ) {
 
-	stock::list < uint8_t > bytes;
 	int64_t size = 0;
 
-	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > SHEETS_FILE_MOST || os::file_load ( path, bytes ) != os::file_error::NONE ) {
+	if ( os::file_size ( path, size ) == os::file_error::NONE && size > 0 && size <= SHEETS_FILE_MOST && os::file_load ( path, out ) == os::file_error::NONE )
+		return true;
 
-		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+	why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+
+	return false;
+
+}
+
+bool workshop::sheets_find_picture ( const stock::text& root, stock::text& relative, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	image::atlas cuts;
+	stock::text own;
+	stock::text folder = stock::path_parent ( relative );
+
+	if ( !sheets_bytes ( stock::path_join ( root, relative ), bytes, why ) || !image::atlas_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), cuts, why ) )
+		return false;
+
+	stock::text picture = stock::path_normalize ( stock::path_join ( folder, cuts.image ) );
+
+	if ( cuts.image.empty ( ) || !os::file_exists ( stock::path_join ( root, picture ) ) )
+		picture = stock::path_join ( folder, stock::writer ( ).add ( stock::path_stem ( relative ) ).add ( ".png" ).take ( ) );
+
+	if ( !os::file_exists ( stock::path_join ( root, picture ) ) ) {
+
+		why = stock::writer ( ).add ( "its picture " ).add ( cuts.image.empty ( ) ? stock::path_name ( picture ) : cuts.image ).add ( " is not there; put it beside " ).add ( stock::path_name ( relative ) ).take ( );
 
 		return false;
 
 	}
 
-	return image::decoding_frames ( bytes.data ( ), bytes.count ( ), file, why ) && image::aseprite_sheet_make ( file, -1, sheet, why );
+	folder = stock::path_parent ( picture );
+
+	if ( folder.empty ( ) )
+		own = relative;
+	else if ( !stock::path_relative_to ( relative, folder, own ) ) {
+
+		why = stock::writer ( ).add ( "it has to be in the folder of its picture, " ).add ( picture ).add ( ", or in one below it" ).take ( );
+
+		return false;
+
+	}
+
+	relative = stock::writer ( ).add ( picture ).add ( "#frames=" ).add ( own ).take ( );
+
+	return true;
+
+}
+
+bool workshop::sheets_load ( const stock::text& root, stock::text& relative, image::aseprite_file& file, image::aseprite_sheet& sheet, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	stock::text named;
+	stock::text part;
+
+	if ( stock::equal_folded ( stock::path_extension ( relative ).get ( ), "json" ) && !image::decoding_split ( relative, named, part ) && !sheets_find_picture ( root, relative, why ) )
+		return false;
+
+	image::decoding_split ( relative, named, part );
+
+	stock::text side = image::decoding_side ( named, part );
+	stock::text path = stock::path_join ( root, named );
+	bool fine = side.empty ( ) ? sheets_bytes ( path, bytes, why ) && image::decoding_frames ( bytes.data ( ), bytes.count ( ), file, why ) : sheets_load_atlas ( path, stock::path_join ( root, side ), file, why );
+
+	return fine && image::aseprite_sheet_make ( file, -1, sheet, why );
+
+}
+
+bool workshop::sheets_load_atlas ( const stock::text& picture, const stock::text& side, image::aseprite_file& out, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > letters;
+	image::atlas cuts;
+	image::picture read;
+	image::picture plain;
+
+	if ( !sheets_bytes ( picture, bytes, why ) || !sheets_bytes ( side, letters, why ) || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) || !image::atlas_read ( reinterpret_cast < const char* > ( letters.data ( ) ), letters.count ( ), cuts, why ) )
+		return false;
+
+	if ( image::convert ( read, image::layout::RGBA8, plain ) )
+		return image::atlas_frames ( cuts, plain, out, why );
+
+	why = stock::text ( "its picture cannot be turned into RGBA" );
+
+	return false;
 
 }
 
@@ -143,7 +221,9 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 	if ( !sheets_pixels ( given, SHEETS_PIXELS, pixels, out.message ) )
 		return false;
 
-	if ( !sheets_load ( stock::path_join ( root, relative ), file, sheet, why ) ) {
+	stock::text name = stock::path_stem ( relative.part ( 0, relative.find ( "#" ) < 0 ? relative.size ( ) : relative.find ( "#" ) ) );
+
+	if ( !sheets_load ( root, relative, file, sheet, why ) ) {
 
 		out.message = stock::writer ( ).add ( "the file cannot be read: " ).add ( why ).take ( );
 
@@ -176,7 +256,7 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 	const char* y = given.get ( "y" );
 
 	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" ).add ( " 0" );
-	made.text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", place.get ( ) );
+	made.text ( "name.value", name ).set ( "position.value", place.get ( ) );
 	made.text ( "sprite_2d.picture", relative ).set ( "sprite_2d.color", "1 1 1 1" );
 	made.pair ( "sprite_2d.size", static_cast < double > ( file.width ) / pixels, static_cast < double > ( file.height ) / pixels );
 	made.number ( "sprite_2d.columns", sheet.columns ).number ( "sprite_2d.rows", sheet.rows );
@@ -195,7 +275,7 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 	}
 
 	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
-	out.message = stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " playing " ).add ( clip.name ).add ( ", " ).number ( clip.count ).add ( clip.count == 1 ? " cell at " : " cells at " ).real ( clip.rate ).add ( " a second, from a " ).number ( sheet.columns ).letter ( 'x' ).number ( sheet.rows ).add ( " sheet" ).take ( );
+	out.message = stock::writer ( ).add ( "made " ).add ( name ).add ( " playing " ).add ( clip.name ).add ( ", " ).number ( clip.count ).add ( clip.count == 1 ? " cell at " : " cells at " ).real ( clip.rate ).add ( " a second, from a " ).number ( sheet.columns ).letter ( 'x' ).number ( sheet.rows ).add ( " sheet" ).take ( );
 
 	return true;
 
@@ -220,15 +300,15 @@ bool workshop::sheets_clip ( action_context& at, const action_values& given, act
 
 	stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.sprite_2d ), 8 );
 
-	const char* picture = world::store_text ( in.data, handle );
+	stock::text picture ( world::store_text ( in.data, handle ) );
 	stock::text root = browsing_root ( *at.game );
 	image::aseprite_file file;
 	image::aseprite_sheet sheet;
 	stock::text why;
 
-	if ( !picture || !picture [ 0 ] || !sheets_load ( stock::path_join ( root, stock::text ( picture ) ), file, sheet, why ) ) {
+	if ( picture.empty ( ) || !sheets_load ( root, picture, file, sheet, why ) ) {
 
-		out.message = stock::writer ( ).add ( "the sprite does not show an Aseprite or GIF file Lathe can read: " ).add ( why.empty ( ) ? "it shows no picture" : why.get ( ) ).take ( );
+		out.message = stock::writer ( ).add ( "the sprite does not show an animated file or sprite sheet Lathe can read: " ).add ( why.empty ( ) ? "it shows no picture" : why.get ( ) ).take ( );
 
 		return false;
 
@@ -276,7 +356,7 @@ bool workshop::sheets_list ( action_context& at, const action_values& given, act
 
 	}
 
-	if ( !sheets_load ( stock::path_join ( root, relative ), file, sheet, why ) ) {
+	if ( !sheets_load ( root, relative, file, sheet, why ) ) {
 
 		out.message = stock::writer ( ).add ( "the file cannot be read: " ).add ( why ).take ( );
 

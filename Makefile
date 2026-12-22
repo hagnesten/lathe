@@ -401,6 +401,7 @@ SOURCES = \
 	src/image/arrange/arrange.cpp \
 	src/image/aseprite/reading/reading.cpp \
 	src/image/aseprite/sheet/sheet.cpp \
+	src/image/atlas/atlas.cpp \
 	src/image/basis/basis.cpp \
 	src/image/blending/blending.cpp \
 	src/image/blocks/astc/ends/ends.cpp \
@@ -1036,6 +1037,7 @@ SOURCES = \
 	src/tests/assembly_tests/assembly_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/assisting_tests/assisting_tests.cpp \
+	src/tests/atlas_tests/atlas_tests.cpp \
 	src/tests/basis_tests/basis_tests.cpp \
 	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
@@ -2037,6 +2039,7 @@ HEADERS = \
 	src/image/arrange/arrange.h \
 	src/image/aseprite/reading/reading.h \
 	src/image/aseprite/sheet/sheet.h \
+	src/image/atlas/atlas.h \
 	src/image/basis/basis.h \
 	src/image/blending/blending.h \
 	src/image/blocks/astc/ends/ends.h \
@@ -2695,6 +2698,7 @@ HEADERS = \
 	src/tests/assembly_tests/assembly_tests.h \
 	src/tests/assets_tests/assets_tests.h \
 	src/tests/assisting_tests/assisting_tests.h \
+	src/tests/atlas_tests/atlas_tests.h \
 	src/tests/basis_tests/basis_tests.h \
 	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \

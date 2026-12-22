@@ -1,5 +1,6 @@
 #include "image/decoding/decoding.h"
 #include "image/aseprite/reading/reading.h"
+#include "image/atlas/atlas.h"
 #include "image/aseprite/sheet/sheet.h"
 #include "image/dds/dds.h"
 #include "image/exr/reading/reading.h"
@@ -16,6 +17,7 @@
 #include "image/convert/convert.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size ) {
@@ -63,7 +65,7 @@ image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size 
 bool image::decoding_split ( const stock::text& path, stock::text& file, stock::text& part ) {
 
 	int32_t mark = path.find_last ( DECODING_MARK );
-	const char* keys [ 3 ] = { "layer=", "slice=", "grid=" };
+	const char* keys [ 4 ] = { "layer=", "slice=", "grid=", "frames=" };
 
 	file = path;
 	part = stock::text ( );
@@ -111,9 +113,9 @@ bool image::decoding_part_read ( const char* part, decoding_part& out, stock::te
 	out.key = whole.part ( 0, equals );
 	out.value = whole.part ( equals + 1, whole.size ( ) - equals - 1 );
 
-	if ( !( out.key == "layer" ) && !( out.key == "slice" ) && !( out.key == "grid" ) ) {
+	if ( !( out.key == "layer" ) && !( out.key == "slice" ) && !( out.key == "grid" ) && !( out.key == "frames" ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "a picture part is layer=, slice= or grid=, not " ).add ( out.key ).letter ( '=' ).get ( ) );
+		why = stock::text ( stock::writer ( ).add ( "a picture part is layer=, slice=, grid= or frames=, not " ).add ( out.key ).letter ( '=' ).get ( ) );
 
 		return false;
 
@@ -123,7 +125,19 @@ bool image::decoding_part_read ( const char* part, decoding_part& out, stock::te
 
 }
 
-bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why ) {
+stock::text image::decoding_side ( const stock::text& file, const stock::text& part ) {
+
+	if ( !part.starts ( "frames=" ) )
+		return stock::text ( );
+
+	int32_t comma = part.find ( "," );
+	int32_t end = comma < 0 ? part.size ( ) : comma;
+
+	return stock::path_normalize ( stock::path_join ( stock::path_parent ( file ), part.part ( 7, end - 7 ) ) );
+
+}
+
+bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why, const stock::list < uint8_t >* side ) {
 
 	decoding_part asked;
 
@@ -165,20 +179,51 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 
 	}
 
-	if ( !fine || !( asked.key == "grid" ) )
+	if ( !fine || ( !( asked.key == "grid" ) && !( asked.key == "frames" ) ) )
 		return fine;
 
 	picture loose;
 
 	if ( !convert ( out, layout::RGBA8, loose ) ) {
 
-		why = stock::text ( "the picture cannot be turned into RGBA to cut its grid" );
+		why = stock::text ( "the picture cannot be turned into RGBA to cut it" );
 
 		return false;
 
 	}
 
-	return decoding_grid ( loose, asked.value.get ( ), out, why );
+	return asked.key == "grid" ? decoding_grid ( loose, asked.value.get ( ), out, why ) : decoding_atlas ( loose, asked.value.get ( ), side, out, why );
+
+}
+
+bool image::decoding_atlas ( const picture& from, const char* value, const stock::list < uint8_t >* side, picture& out, stock::text& why ) {
+
+	stock::text named ( value );
+	int32_t comma = named.find ( "," );
+	atlas cuts;
+	aseprite_file file;
+	aseprite_sheet sheet;
+
+	if ( !side || side->empty ( ) ) {
+
+		why = stock::writer ( ).add ( "there is no sprite sheet file " ).add ( named.part ( 0, comma < 0 ? named.size ( ) : comma ) ).add ( " beside the picture" ).take ( );
+
+		return false;
+
+	}
+
+	if ( !atlas_read ( reinterpret_cast < const char* > ( side->data ( ) ), side->count ( ), cuts, why ) )
+		return false;
+
+	if ( comma >= 0 )
+		return atlas_picture ( cuts, from, named.part ( comma + 1, named.size ( ) - comma - 1 ).get ( ), out, why );
+
+	if ( !atlas_frames ( cuts, from, file, why ) || !aseprite_sheet_make ( file, -1, sheet, why ) )
+		return false;
+
+	out = stock::move ( sheet.pixels );
+
+	return true;
 
 }
 

@@ -15,7 +15,13 @@ namespace workshop {
 
 	void sheets_register ( action_registry& registry );
 
-	bool sheets_load ( const stock::text& path, image::aseprite_file& file, image::aseprite_sheet& sheet, stock::text& why );
+	bool sheets_bytes ( const stock::text& path, stock::list < uint8_t >& out, stock::text& why );
+
+	bool sheets_find_picture ( const stock::text& root, stock::text& relative, stock::text& why );
+
+	bool sheets_load ( const stock::text& root, stock::text& relative, image::aseprite_file& file, image::aseprite_sheet& sheet, stock::text& why );
+
+	bool sheets_load_atlas ( const stock::text& picture, const stock::text& side, image::aseprite_file& out, stock::text& why );
 
 	bool sheets_pixels ( const action_values& given, double fallback, double& out, stock::text& why );
 

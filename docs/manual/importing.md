@@ -154,13 +154,14 @@ A picture path can end in a part after `#`, read whenever the picture is loaded:
 | --- | --- |
 | `hero.aseprite#layer=Cape` | The sheet of one layer or group, drawn even when it is hidden in the file |
 | `hero.aseprite#slice=Sword` | The slice's rectangle cut from the frame of its first key |
+| `hero.png#frames=hero.json` | The frames a [sprite sheet file](#sprite-sheets) cuts from the picture, laid out as a sheet; `#frames=hero.json,stand` gives the one named `stand` alone |
 | `tiles.png#grid=16,16,1,2` | Any picture's tiles of 16 by 16 with a margin of 1 and 2 pixels between them, packed tightly into a grid, so a sheet with gaps works as a `sprite_2d` or `tile_map_2d` sheet |
 
-Shipping ships the file before the `#`.
+Shipping ships the file before the `#`, and the sprite sheet file with it.
 
 ### In the editor
 
-Double click an Aseprite or GIF file in the Content view to make an animated sprite from it.
+Double click an Aseprite, GIF or sprite sheet file in the Content view to make an animated sprite from it.
 
 | Action | Does |
 | --- | --- |
@@ -168,6 +169,18 @@ Double click an Aseprite or GIF file in the Content view to make an animated spr
 | `flipbook_clip id=@id [clip=tag]` | Sets the entity's flipbook to another clip of the file its sprite shows, from its start. One step |
 | `sheet_clips path=file` | Lists the file's clips, a line each with the first cell, the count, the rate and `loop` or `once`, and its slices with their rectangles |
 
+## Sprite sheets
+
+A packed picture with a `.json` file beside it, as Aseprite, TexturePacker and Free Texture Packer export them, becomes an animated sprite the same way: double click the `.json`, or run `entity_create_sheet path=art/hero.json`. The file may be anywhere in the folder of its picture or below it.
+
+| Part | Read |
+| --- | --- |
+| Frames | By name or in a list, each with its place, its time, and its place in the untrimmed frame, so trimmed edges are put back and the sprite does not shake |
+| Frames packed on their side | Stood up again |
+| Tags | Aseprite's, with direction and repeats |
+| Numbered names | Without tags, frames named `walk_1.png`, `walk_2.png` and so on make a clip named `walk`, played by number |
+
+Frames of different sizes share a cell as large as the largest, each in its middle. Pivots, slices and sheets split over several pictures are not used.
 ## Photoshop
 
 `.psd` and `.psb` files are pictures too. On its own a Photoshop file is its merged image, the whole document as Photoshop shows it; with a part it is one layer, so a file of layered art can be one picture or a set of sprites.

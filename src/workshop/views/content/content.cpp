@@ -274,7 +274,7 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 	if ( kind == listing_kind::MATERIAL )
 		return action_line ( "material_open" ).text ( "path", path ).take ( );
 
-	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) )
+	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) || path.ends ( ".json" ) )
 		return action_line ( "entity_create_sheet" ).text ( "path", path ).take ( );
 
 	if ( path.ends ( TONE_EXTENSION ) )
