@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "play/microphone/microphone.h"
 #include "play/music/music.h"
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
@@ -98,6 +99,8 @@ namespace play {
 		stock::list < hearing_voice > voices;
 		music_state music;
 		speakers_state speakers;
+		microphone input;
+		bool aloud = false;
 		stock::list < listener > listeners;
 		air around;
 		walls between;
@@ -195,6 +198,10 @@ namespace play {
 	void hearing_note ( hearing_state& state, const lathe::sound_request& one );
 
 	void hearing_play_noted ( hearing_state& state, const stock::list < uint8_t >& noted );
+
+	int32_t hearing_microphone ( hearing_state& state, const lathe::microphone_request& one, lathe::microphone_facts* facts );
+
+	int32_t hearing_output_microphone ( void* listener, const lathe::microphone_request& one, lathe::microphone_facts* facts );
 
 	void hearing_add ( world::schedule& plan, hearing_state* state );
 

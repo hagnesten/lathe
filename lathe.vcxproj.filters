@@ -1813,6 +1813,9 @@
     <Filter Include="src\play\lineup">
       <UniqueIdentifier>{AE941E2D-1161-DE04-2024-1F28BA4BA2B9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\microphone">
+      <UniqueIdentifier>{B5647333-ABA7-C224-4D37-1BBF7FE1260B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\morphs">
       <UniqueIdentifier>{27F4AB52-56AD-7DAF-5CBE-F2E0D11E2E18}</UniqueIdentifier>
     </Filter>
@@ -2880,6 +2883,9 @@
     </Filter>
     <Filter Include="src\tests\meshes_tests">
       <UniqueIdentifier>{437800D6-755C-2EA2-B576-F445F18C471C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\microphone_tests">
+      <UniqueIdentifier>{FABEAADE-FE47-328C-73B7-5996B3D63BE8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\mirror_tests">
       <UniqueIdentifier>{3C5C6D65-88F2-7AAF-40C9-0D760113B066}</UniqueIdentifier>
@@ -5349,6 +5355,9 @@
     <ClCompile Include="src\play\lineup\lineup.cpp">
       <Filter>src\play\lineup</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\microphone\microphone.cpp">
+      <Filter>src\play\microphone</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\morphs\morphs.cpp">
       <Filter>src\play\morphs</Filter>
     </ClCompile>
@@ -6281,6 +6290,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp">
       <Filter>src\tests\meshes_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\microphone_tests\microphone_tests.cpp">
+      <Filter>src\tests\microphone_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\mirror_tests\mirror_tests.cpp">
       <Filter>src\tests\mirror_tests</Filter>
@@ -8762,6 +8774,9 @@
     <ClInclude Include="src\play\lineup\lineup.h">
       <Filter>src\play\lineup</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\microphone\microphone.h">
+      <Filter>src\play\microphone</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\morphs\morphs.h">
       <Filter>src\play\morphs</Filter>
     </ClInclude>
@@ -9739,6 +9754,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h">
       <Filter>src\tests\meshes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\microphone_tests\microphone_tests.h">
+      <Filter>src\tests\microphone_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\mirror_tests\mirror_tests.h">
       <Filter>src\tests\mirror_tests</Filter>

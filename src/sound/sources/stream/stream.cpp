@@ -64,7 +64,7 @@ bool sound::stream_open ( stream_source& source, const stock::text& path, bool l
 
 	}
 
-	if ( !stream_room ( source ) ) {
+	if ( !stream_ring_make ( source ) ) {
 
 		why = stock::text ( "there is no memory for it" );
 		stream_close ( source );
@@ -82,7 +82,26 @@ bool sound::stream_open ( stream_source& source, const stock::text& path, bool l
 
 }
 
-bool sound::stream_room ( stream_source& source ) {
+bool sound::stream_open_live ( stream_source& source, int32_t channels, int32_t sample_rate, int32_t lead ) {
+
+	stream_close ( source );
+	source.kind = stream_kind::LIVE;
+	source.channels = stock::clamp ( channels, 1, STREAM_CHANNELS_MOST );
+	source.sample_rate = sample_rate;
+	source.frames = -1;
+	source.lead = stock::clamp ( lead, 0, STREAM_RING_FRAMES / 2 );
+	source.gathering = source.lead > 0;
+
+	if ( stream_ring_make ( source ) )
+		return true;
+
+	stream_close ( source );
+
+	return false;
+
+}
+
+bool sound::stream_ring_make ( stream_source& source ) {
 
 	source.memory = static_cast < float* > ( stock::allocate_zeroed ( static_cast < int64_t > ( source.channels ) * ( STREAM_RING_FRAMES + STREAM_CHUNK ) * static_cast < int64_t > ( sizeof ( float ) ), stock::memory_tag::SOUND ) );
 
@@ -112,15 +131,29 @@ bool sound::stream_room ( stream_source& source ) {
 
 }
 
-bool sound::stream_open_live ( stream_source& source, int32_t sample_rate ) {
+void sound::stream_push ( stream_source& source, const float* frames, int32_t count, int32_t channels ) {
 
-	stream_close ( source );
-	source.kind = stream_kind::LIVE;
-	source.channels = 1;
-	source.sample_rate = sample_rate;
-	source.frames = -1;
+	stream_turn ( source );
 
-	return stream_room ( source );
+	if ( source.users.load ( ) == 0 )
+		return;
+
+	for ( int32_t done = 0; done < count; ) {
+
+		int64_t have = source.written.load ( );
+		int32_t part = stock::min ( count - done, STREAM_CHUNK );
+
+		if ( STREAM_RING_FRAMES - stream_ahead ( source ) < part )
+			return;
+
+		for ( int32_t c = 0; c < source.channels; c++ )
+			for ( int32_t i = 0; i < part; i++ )
+				source.scratch [ c ] [ i ] = frames [ ( done + i ) * channels + c ];
+
+		stream_store ( source, have, part );
+		done += part;
+
+	}
 
 }
 
@@ -136,6 +169,22 @@ void sound::stream_put ( stream_source& source, const float* samples, int32_t co
 int32_t sound::stream_ahead ( const stream_source& source ) {
 
 	return static_cast < int32_t > ( source.written.load ( ) - source.taken.load ( ) );
+
+}
+
+void sound::stream_turn ( stream_source& source ) {
+
+	int32_t asked = source.epoch.load ( );
+
+	if ( asked == source.epoch_done.load ( ) )
+		return;
+
+	stream_restart ( source, source.seek_to.load ( ) );
+	source.written.store ( 0 );
+	source.taken.store ( 0 );
+	source.ends.store ( -1 );
+	source.base.store ( source.at );
+	source.epoch_done.store ( asked );
 
 }
 
@@ -156,20 +205,7 @@ void sound::stream_fill ( stream_source& source, int32_t chunks ) {
 
 	for ( int32_t k = 0; k < chunks; k++ ) {
 
-		int32_t asked = source.epoch.load ( );
-
-		if ( asked != source.epoch_done.load ( ) ) {
-
-			int64_t to = source.seek_to.load ( );
-
-			stream_restart ( source, to );
-			source.written.store ( 0 );
-			source.taken.store ( 0 );
-			source.ends.store ( -1 );
-			source.base.store ( source.at );
-			source.epoch_done.store ( asked );
-
-		}
+		stream_turn ( source );
 
 		int64_t have = source.written.load ( );
 
@@ -246,13 +282,24 @@ void sound::stream_store ( stream_source& source, int64_t written, int32_t count
 
 bool sound::stream_holds ( stream_source& source, int64_t upto ) {
 
-	if ( !stream_ready ( source ) )
+	if ( !stream_ready ( source ) ) {
+
+		source.gathering = source.lead > 0;
+
 		return true;
+
+	}
+
+	if ( source.gathering && source.written.load ( ) - source.taken.load ( ) < source.lead )
+		return true;
+
+	source.gathering = false;
 
 	if ( source.ends.load ( ) >= 0 || source.written.load ( ) >= upto )
 		return false;
 
 	source.underruns.add ( 1 );
+	source.gathering = source.lead > 0;
 
 	return true;
 

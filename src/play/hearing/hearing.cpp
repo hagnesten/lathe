@@ -66,6 +66,8 @@ sound::mixer_settings play::hearing_settings ( const hearing_state& state ) {
 
 bool play::hearing_aloud ( hearing_state& state ) {
 
+	state.aloud = true;
+
 	if ( state.stream )
 		return true;
 
@@ -155,6 +157,8 @@ void play::hearing_stop ( hearing_state& state ) {
 	music_stop ( state.music );
 	speakers_stop ( state.speakers );
 	ambience_stop ( state.places );
+	microphone_forget ( state.input );
+	state.aloud = false;
 
 	for ( hearing_clip& one : state.clips )
 		stock::destroy ( one.clip );
@@ -714,6 +718,82 @@ void play::hearing_play_noted ( hearing_state& state, const stock::list < uint8_
 
 }
 
+int32_t play::hearing_microphone ( hearing_state& state, const lathe::microphone_request& one, lathe::microphone_facts* facts ) {
+
+	stock::text why;
+	bool fine = true;
+
+	switch ( one.act ) {
+
+		case lathe::microphone_act::OPEN:
+
+			fine = state.aloud && microphone_open ( state.input, one.name, one.value, why );
+
+			if ( !state.aloud )
+				why = stock::text ( "this run is silent and opens no sound device" );
+
+			break;
+
+		case lathe::microphone_act::CLOSE:
+
+			microphone_close ( state.input, state.mixer );
+
+			break;
+
+		case lathe::microphone_act::READ:
+
+			return microphone_read ( state.input, one.samples, one.room );
+
+		case lathe::microphone_act::HEAR:
+
+			fine = microphone_hear ( state.input, state.mixer, stock::clamp ( one.value, 0.0f, 4.0f ), hearing_bus ( state, one.name ), why );
+
+			break;
+
+		case lathe::microphone_act::QUIET:
+
+			microphone_quiet ( state.input, state.mixer );
+
+			break;
+
+		case lathe::microphone_act::PLAY:
+
+			fine = microphone_play ( state.input, state.mixer, stock::clamp ( one.value, 0.0f, 4.0f ), hearing_bus ( state, one.name ), why );
+
+			break;
+
+		case lathe::microphone_act::SAVE:
+
+			fine = one.name && microphone_save ( state.input, hearing_path ( state, stock::text ( one.name ) ), why );
+
+			break;
+
+		case lathe::microphone_act::NAME:
+
+			return microphone_name ( state.input, one.index, one.text, one.room );
+
+		default:
+
+			break;
+
+	}
+
+	if ( facts )
+		*facts = microphone_look ( state.input );
+
+	if ( !fine )
+		state.problem = stock::writer ( ).add ( "the microphone: " ).add ( why ).take ( );
+
+	return fine ? 1 : 0;
+
+}
+
+int32_t play::hearing_output_microphone ( void* listener, const lathe::microphone_request& one, lathe::microphone_facts* facts ) {
+
+	return hearing_microphone ( *static_cast < hearing_state* > ( listener ), one, facts );
+
+}
+
 void play::hearing_add ( world::schedule& plan, hearing_state* state ) {
 
 	if ( world::schedule_find ( plan, HEARING_SYSTEM ) >= 0 )
@@ -1047,6 +1127,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 
 	hearing_room ( state, in, seconds );
 	hearing_ambience ( state, in, seconds );
+	microphone_follow ( state.input, state.mixer, seconds );
 
 	for ( hearing_voice& one : state.voices )
 		one.seen = false;

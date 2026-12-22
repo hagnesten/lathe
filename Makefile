@@ -554,6 +554,7 @@ SOURCES = \
 	src/play/hitting/hitting.cpp \
 	src/play/interface/interface.cpp \
 	src/play/lineup/lineup.cpp \
+	src/play/microphone/microphone.cpp \
 	src/play/morphs/morphs.cpp \
 	src/play/music/music.cpp \
 	src/play/navigating/navigating.cpp \
@@ -865,6 +866,7 @@ SOURCES = \
 	src/tests/member_tests/member_tests.cpp \
 	src/tests/memory_tests/memory_tests.cpp \
 	src/tests/meshes_tests/meshes_tests.cpp \
+	src/tests/microphone_tests/microphone_tests.cpp \
 	src/tests/mirror_tests/mirror_tests.cpp \
 	src/tests/mixer_tests/mixer_tests.cpp \
 	src/tests/mixing_tests/mixing_tests.cpp \
@@ -1707,6 +1709,7 @@ HEADERS = \
 	src/play/hitting/hitting.h \
 	src/play/interface/interface.h \
 	src/play/lineup/lineup.h \
+	src/play/microphone/microphone.h \
 	src/play/morphs/morphs.h \
 	src/play/music/music.h \
 	src/play/navigating/navigating.h \
@@ -2033,6 +2036,7 @@ HEADERS = \
 	src/tests/member_tests/member_tests.h \
 	src/tests/memory_tests/memory_tests.h \
 	src/tests/meshes_tests/meshes_tests.h \
+	src/tests/microphone_tests/microphone_tests.h \
 	src/tests/mirror_tests/mirror_tests.h \
 	src/tests/mixer_tests/mixer_tests.h \
 	src/tests/mixing_tests/mixing_tests.h \

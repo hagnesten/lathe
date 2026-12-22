@@ -1838,6 +1838,43 @@ namespace lathe {
 
 	};
 
+	enum class microphone_act : int32_t {
+
+		LOOK,
+		OPEN,
+		CLOSE,
+		READ,
+		HEAR,
+		QUIET,
+		PLAY,
+		SAVE,
+		NAME
+
+	};
+
+	struct microphone_request {
+
+		microphone_act act = microphone_act::LOOK;
+		const char* name = nullptr;
+		float value = 1.0f;
+		float* samples = nullptr;
+		char* text = nullptr;
+		int32_t room = 0;
+		int32_t index = 0;
+
+	};
+
+	struct microphone_facts {
+
+		bool open = false;
+		int32_t channels = 0;
+		int32_t sample_rate = 0;
+		float level = 0.0f;
+		float peak = 0.0f;
+		int64_t frames = 0;
+
+	};
+
 	enum class ui_kind : int32_t {
 
 		END,
@@ -2089,6 +2126,7 @@ namespace lathe {
 		int32_t ( *online_listings ) ( context* at, const listing** out ) = nullptr;
 		bool ( *online_speaking ) ( context* at, int32_t slot ) = nullptr;
 		bool ( *web_ask ) ( context* at, web_act act, int32_t* number, const web_request* request, web_answer* out ) = nullptr;
+		int32_t ( *microphone_ask ) ( context* at, const microphone_request* request, microphone_facts* facts ) = nullptr;
 
 	};
 
@@ -2791,6 +2829,112 @@ namespace lathe {
 
 			if ( at->calls->sound_ask )
 				at->calls->sound_ask ( at, &request );
+
+		}
+
+		int32_t ask_microphone ( const microphone_request& request, microphone_facts* facts = nullptr ) const {
+
+			return at->calls->microphone_ask ? at->calls->microphone_ask ( at, &request, facts ) : 0;
+
+		}
+
+		bool microphone_open ( const char* device = nullptr, float seconds = 10.0f ) const {
+
+			microphone_request made;
+
+			made.act = microphone_act::OPEN;
+			made.name = device;
+			made.value = seconds;
+
+			return ask_microphone ( made ) != 0;
+
+		}
+
+		void microphone_close ( ) const {
+
+			microphone_request made;
+
+			made.act = microphone_act::CLOSE;
+			ask_microphone ( made );
+
+		}
+
+		microphone_facts microphone_look ( ) const {
+
+			microphone_facts facts;
+
+			ask_microphone ( microphone_request ( ), &facts );
+
+			return facts;
+
+		}
+
+		int32_t microphone_read ( float* samples, int32_t room ) const {
+
+			microphone_request made;
+
+			made.act = microphone_act::READ;
+			made.samples = samples;
+			made.room = room;
+
+			return ask_microphone ( made );
+
+		}
+
+		bool microphone_hear ( const char* bus = nullptr, float volume = 1.0f ) const {
+
+			microphone_request made;
+
+			made.act = microphone_act::HEAR;
+			made.name = bus;
+			made.value = volume;
+
+			return ask_microphone ( made ) != 0;
+
+		}
+
+		void microphone_quiet ( ) const {
+
+			microphone_request made;
+
+			made.act = microphone_act::QUIET;
+			ask_microphone ( made );
+
+		}
+
+		bool microphone_play ( const char* bus = nullptr, float volume = 1.0f ) const {
+
+			microphone_request made;
+
+			made.act = microphone_act::PLAY;
+			made.name = bus;
+			made.value = volume;
+
+			return ask_microphone ( made ) != 0;
+
+		}
+
+		bool microphone_save ( const char* file ) const {
+
+			microphone_request made;
+
+			made.act = microphone_act::SAVE;
+			made.name = file;
+
+			return ask_microphone ( made ) != 0;
+
+		}
+
+		int32_t microphone_name ( int32_t index, char* text = nullptr, int32_t room = 0 ) const {
+
+			microphone_request made;
+
+			made.act = microphone_act::NAME;
+			made.index = index;
+			made.text = text;
+			made.room = room;
+
+			return ask_microphone ( made );
 
 		}
 

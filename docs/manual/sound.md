@@ -142,6 +142,38 @@ A `sound_3d` names its bus in its `bus` field. Empty, or a name the mixer file d
 
 When other music is playing, the two crossfade over `seconds` at even power, so the loudness does not dip in the middle. Asking for the music that is already playing leaves it running and only sets its volume and bus. `music_end` fades out what is playing.
 
+## Microphone
+
+A game hears a microphone only after it asks for one, and lets go of it when it closes it or play stops. The calls belong to the `sounds` parameter:
+
+```
+void game::hush_while_talking ( lathe::sounds out ) {
+
+	lathe::microphone_facts facts = out.microphone_look ( );
+
+	if ( !facts.open )
+		out.microphone_open ( );
+
+	out.bus_gain ( "music", facts.level > 0.05f ? -12.0f : 0.0f, 0.3f );
+
+}
+```
+
+| Call | Does |
+| --- | --- |
+| `microphone_open ( device, seconds )` | Opens a microphone by its name, or the system's own with no name, and keeps the last `seconds` of what it hears (10 when left out, at most 600) |
+| `microphone_close ( )` | Lets go of it. What it recorded can still be read, played and saved |
+| `microphone_look ( )` | Whether it is open, its channels and sample rate, how many frames it has heard, its `level` over the last twentieth of a second (0 to 1, the root of the mean square) and the `peak` since the last look |
+| `microphone_read ( samples, room )` | Copies what was heard since the last read, at the microphone's own sample rate and mixed to one channel, and returns how many samples that was |
+| `microphone_hear ( bus, volume )`, `microphone_quiet ( )` | Plays the microphone on a bus as it is heard, with the bus's effects, or stops |
+| `microphone_play ( bus, volume )` | Plays back what was recorded, once |
+| `microphone_save ( file )` | Writes what was recorded as a 24-bit WAV file, by its path in the game's folder |
+| `microphone_name ( index, text, room )` | Copies the name of one of the system's microphones into `text` and returns how many there are |
+
+A microphone and a loudspeaker run on clocks of their own that are never quite alike. While the microphone is heard live, the mixer stays about 30 milliseconds behind it and holds that distance by playing up to half a percent faster or slower, so it neither runs dry nor falls further behind in an hour. If the game stalls and sound piles up, the pile is skipped.
+
+A run without sound (`--frames`, tests) never opens a microphone. Like all sound, the microphone is not part of tick state: a replay does not hear it again, so let it drive what is seen, or turn it into an input action.
+
 ## Game code
 
 The `sounds` parameter of a frame system plays sounds and sets buses:

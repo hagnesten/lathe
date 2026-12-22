@@ -5,7 +5,7 @@ bool sound::line_open ( speech_line& of ) {
 
 	listening_begin ( of.ear );
 
-	return stream_open_live ( of.out, SPEECH_RATE );
+	return stream_open_live ( of.out, 1, SPEECH_RATE, 0 );
 
 }
 

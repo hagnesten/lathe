@@ -104,6 +104,7 @@ namespace code {
 		bool ( *web_ask ) ( void* desk, lathe::web_act act, int32_t& number, const lathe::web_request* request, lathe::web_answer* out ) = nullptr;
 		void* recorder = nullptr;
 		void ( *mark ) ( void* recorder, const char* name, float before, float after ) = nullptr;
+		int32_t ( *microphone_ask ) ( void* listener, const lathe::microphone_request& one, lathe::microphone_facts* facts ) = nullptr;
 
 	};
 
@@ -202,6 +203,8 @@ namespace code {
 	bool module_seat_ask ( lathe::context* at, const lathe::seat_request* request );
 
 	void module_replay_mark ( lathe::context* at, const char* name, float before, float after );
+
+	int32_t module_microphone_ask ( lathe::context* at, const lathe::microphone_request* request, lathe::microphone_facts* facts );
 
 	bool module_ui_add ( lathe::context* at, const lathe::ui_item* item, lathe::ui_result* out );
 
