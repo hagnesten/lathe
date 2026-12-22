@@ -228,6 +228,7 @@
     <ClCompile Include="src\code\compile\middle\library\library.cpp" />
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp" />
     <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp" />
+    <ClCompile Include="src\code\compile\middle\splitting\splitting.cpp" />
     <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp" />
     <ClCompile Include="src\code\compile\middle\suspend\suspend.cpp" />
     <ClCompile Include="src\code\compile\middle\wide\wide.cpp" />
@@ -1209,6 +1210,7 @@
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp" />
     <ClCompile Include="src\tests\spectrum_tests\spectrum_tests.cpp" />
     <ClCompile Include="src\tests\speech_tests\speech_tests.cpp" />
+    <ClCompile Include="src\tests\split_class_tests\split_class_tests.cpp" />
     <ClCompile Include="src\tests\splitting_tests\splitting_tests.cpp" />
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp" />
@@ -1704,6 +1706,7 @@
     <ClInclude Include="src\code\compile\middle\library\library.h" />
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
     <ClInclude Include="src\code\compile\middle\sequence\sequence.h" />
+    <ClInclude Include="src\code\compile\middle\splitting\splitting.h" />
     <ClInclude Include="src\code\compile\middle\ssa\ssa.h" />
     <ClInclude Include="src\code\compile\middle\suspend\suspend.h" />
     <ClInclude Include="src\code\compile\middle\wide\wide.h" />
@@ -2724,6 +2727,7 @@
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h" />
     <ClInclude Include="src\tests\spectrum_tests\spectrum_tests.h" />
     <ClInclude Include="src\tests\speech_tests\speech_tests.h" />
+    <ClInclude Include="src\tests\split_class_tests\split_class_tests.h" />
     <ClInclude Include="src\tests\splitting_tests\splitting_tests.h" />
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h" />

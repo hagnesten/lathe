@@ -1,5 +1,6 @@
 #include "code/compile/middle/inlining/inlining.h"
 #include "code/compile/middle/optimize/optimize.h"
+#include "code/compile/middle/splitting/splitting.h"
 #include "code/compile/middle/ssa/ssa.h"
 #include "code/compile/middle/wide/wide.h"
 
@@ -475,6 +476,13 @@ void code::inlining_prepare ( ir_module& module, int32_t index, int32_t depth ) 
 	ir_function& made = module.functions [ index ];
 
 	if ( changed ) {
+
+		ssa_promote ( made );
+		optimize_function ( made );
+
+	}
+
+	if ( splitting_run ( made ) ) {
 
 		ssa_promote ( made );
 		optimize_function ( made );

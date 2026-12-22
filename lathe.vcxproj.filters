@@ -679,6 +679,9 @@
     <Filter Include="src\code\compile\middle\sequence">
       <UniqueIdentifier>{2E34D941-87FD-C1D6-ED3D-C1713CEAA1A8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\middle\splitting">
+      <UniqueIdentifier>{520CDFC1-9221-CE5D-8956-952609171DDC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle\ssa">
       <UniqueIdentifier>{B0A21DD3-F33A-87E2-E717-8381A9EC0063}</UniqueIdentifier>
     </Filter>
@@ -4066,6 +4069,9 @@
     <Filter Include="src\tests\speech_tests">
       <UniqueIdentifier>{54EC4900-5F5A-56C3-E8FC-1C96B282DE12}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\split_class_tests">
+      <UniqueIdentifier>{3BF22546-4DEE-488D-2423-E84F00F07F4F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\splitting_tests">
       <UniqueIdentifier>{A6C46134-08CB-1D97-8AB0-30067A50DF4E}</UniqueIdentifier>
     </Filter>
@@ -5615,6 +5621,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp">
       <Filter>src\code\compile\middle\sequence</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\splitting\splitting.cpp">
+      <Filter>src\code\compile\middle\splitting</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp">
       <Filter>src\code\compile\middle\ssa</Filter>
@@ -8559,6 +8568,9 @@
     <ClCompile Include="src\tests\speech_tests\speech_tests.cpp">
       <Filter>src\tests\speech_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\split_class_tests\split_class_tests.cpp">
+      <Filter>src\tests\split_class_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\splitting_tests\splitting_tests.cpp">
       <Filter>src\tests\splitting_tests</Filter>
     </ClCompile>
@@ -10039,6 +10051,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\sequence\sequence.h">
       <Filter>src\code\compile\middle\sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\splitting\splitting.h">
+      <Filter>src\code\compile\middle\splitting</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\ssa\ssa.h">
       <Filter>src\code\compile\middle\ssa</Filter>
@@ -13099,6 +13114,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\speech_tests\speech_tests.h">
       <Filter>src\tests\speech_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\split_class_tests\split_class_tests.h">
+      <Filter>src\tests\split_class_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\splitting_tests\splitting_tests.h">
       <Filter>src\tests\splitting_tests</Filter>

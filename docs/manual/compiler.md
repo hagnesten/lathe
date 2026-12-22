@@ -44,6 +44,7 @@ The code lives in `src/code/compile`:
 | `middle/sequence` | Moving the code of an assignment's left side after the code of its right side |
 | `middle/ssa`, `middle/optimize` | SSA form and the optimizer |
 | `middle/inlining` | Puts small functions in place of their calls |
+| `middle/splitting` | Keeps the fields of small classes in registers |
 | `middle/evaluate`, `front/constants` | Running `constexpr` calls at compile time on the IR |
 | `middle/library` | The C library functions that built-ins may call at compile time |
 | `front/statics` | Static locals with their guards, globals set at run time |
@@ -335,6 +336,8 @@ The front end writes each function as blocks of instructions on typed values (`b
 `optimize_function` then repeats, until nothing changes: constant folding (integers wrap at their width; float math runs in the value's own precision with the processor's operations, and is never reassociated or contracted), identities that are exact (`x + 0`, `x * 1`, `x & -1` on integers only; `x + 0.0` is never removed because of `-0.0`), branches on constants become jumps, `phi`s with one value disappear, and values nothing uses are removed.
 
 From `-O1` on, `inlining_prepare` then puts small functions in place of their calls. The functions a function calls are finished first, so a call is replaced by code that is already folded and has its own calls replaced; the caller goes through SSA and the optimizer again, and a block with one way in joins the block before it. A function is small when its instructions, with 5 for each call, come to at most 60 and its locals to 512 bytes, and a caller stops taking in code at 20,000 values. Calls stay calls when they go through a pointer, when the function calls itself (directly or through others) or is marked `noinline` or `naked`, when it cleans up after exceptions or has a `try`, and when it reads its `...` arguments or finds its parameters on the stack. Inside a `try`, or where locals have destructors, the calls within the inlined code lead to the landing pad of the call they replace, so the same cleanups run. A function whose address is taken is inlined where it is called by name and also stays as a function. Each instruction keeps the source line it was written on.
+
+`splitting_run` follows, on local objects of up to 256 bytes whose address only serves to read, write, copy or clear known bytes of them. Such an object is taken apart into the ranges its code reads and writes, at most 32, each a slot of its own that SSA can then turn into values, so a small vector passed between inlined functions never reaches memory. A copy or a clear of the whole becomes one move for each range; when it copies padding, the padding goes along. A range read as both an integer and a floating value changes register without passing through memory, and ranges that overlap stay together in memory.
 
 ## Code generation
 

@@ -234,6 +234,7 @@ SOURCES = \
 	src/code/compile/middle/library/library.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
 	src/code/compile/middle/sequence/sequence.cpp \
+	src/code/compile/middle/splitting/splitting.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
 	src/code/compile/middle/suspend/suspend.cpp \
 	src/code/compile/middle/wide/wide.cpp \
@@ -1241,6 +1242,7 @@ SOURCES = \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/spectrum_tests/spectrum_tests.cpp \
 	src/tests/speech_tests/speech_tests.cpp \
+	src/tests/split_class_tests/split_class_tests.cpp \
 	src/tests/splitting_tests/splitting_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/squeezing_tests/squeezing_tests.cpp \
@@ -1736,6 +1738,7 @@ HEADERS = \
 	src/code/compile/middle/library/library.h \
 	src/code/compile/middle/optimize/optimize.h \
 	src/code/compile/middle/sequence/sequence.h \
+	src/code/compile/middle/splitting/splitting.h \
 	src/code/compile/middle/ssa/ssa.h \
 	src/code/compile/middle/suspend/suspend.h \
 	src/code/compile/middle/wide/wide.h \
@@ -2769,6 +2772,7 @@ HEADERS = \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/spectrum_tests/spectrum_tests.h \
 	src/tests/speech_tests/speech_tests.h \
+	src/tests/split_class_tests/split_class_tests.h \
 	src/tests/splitting_tests/splitting_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/squeezing_tests/squeezing_tests.h \
