@@ -1703,7 +1703,8 @@ namespace lathe {
 		PART,
 		LAYER,
 		HIT,
-		TUNE
+		TUNE,
+		VALUE
 
 	};
 
@@ -2931,6 +2932,17 @@ namespace lathe {
 
 			made.act = sound_act::HIT;
 			made.name = name;
+			ask ( made );
+
+		}
+
+		void value ( const char* name, float value ) const {
+
+			sound_request made;
+
+			made.act = sound_act::VALUE;
+			made.name = name;
+			made.value = value;
 			ask ( made );
 
 		}

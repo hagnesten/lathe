@@ -1792,6 +1792,9 @@
     <Filter Include="src\play\drawing">
       <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\driving">
+      <UniqueIdentifier>{DB34E044-13D0-E12D-8CB4-704C811AD42B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\flattening">
       <UniqueIdentifier>{40AF328A-5625-9618-CCD2-FE34AFC85B9E}</UniqueIdentifier>
     </Filter>
@@ -2208,6 +2211,9 @@
     </Filter>
     <Filter Include="src\sound\mixing\desk">
       <UniqueIdentifier>{7D4E4399-4672-E01B-26E7-31F59930FDA8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\mixing\drives">
+      <UniqueIdentifier>{BF70AA1B-0B11-A590-CA65-21F4F66E2D21}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\mixing\levels">
       <UniqueIdentifier>{430B963D-996A-A3DA-86E7-254B7905E909}</UniqueIdentifier>
@@ -2697,6 +2703,9 @@
     </Filter>
     <Filter Include="src\tests\driver_tests">
       <UniqueIdentifier>{0B445768-31AE-54A3-5BC5-ABB220C22E8B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\drives_tests">
+      <UniqueIdentifier>{DFCF4666-874C-47FB-AFE7-34E1B87993E9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\drop_tests">
       <UniqueIdentifier>{EFDB0870-B3D6-DA39-F886-5933D30C4F63}</UniqueIdentifier>
@@ -3460,6 +3469,9 @@
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\driving">
+      <UniqueIdentifier>{C76BB225-1455-DB11-66E4-25AE4B7DCA37}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\echoing">
       <UniqueIdentifier>{C473BA23-32DC-88AE-9B88-083D313FE131}</UniqueIdentifier>
     </Filter>
@@ -3684,6 +3696,9 @@
     </Filter>
     <Filter Include="src\workshop\views\curve">
       <UniqueIdentifier>{66AE841A-4F3F-4E5D-240B-C220214055E0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\driving">
+      <UniqueIdentifier>{CFA050F6-4D45-6B36-817D-4AE8C5ACF63A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\errors">
       <UniqueIdentifier>{3D405C2D-3D28-DB5A-F51B-6E0D09A7FF22}</UniqueIdentifier>
@@ -5409,6 +5424,9 @@
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\driving\driving.cpp">
+      <Filter>src\play\driving</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\flattening\flats\flats.cpp">
       <Filter>src\play\flattening\flats</Filter>
     </ClCompile>
@@ -5771,6 +5789,9 @@
     </ClCompile>
     <ClCompile Include="src\sound\mixing\desk\desk.cpp">
       <Filter>src\sound\mixing\desk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\mixing\drives\drives.cpp">
+      <Filter>src\sound\mixing\drives</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\mixing\levels\levels.cpp">
       <Filter>src\sound\mixing\levels</Filter>
@@ -6176,6 +6197,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp">
       <Filter>src\tests\driver_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\drives_tests\drives_tests.cpp">
+      <Filter>src\tests\drives_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\drop_tests\drop_tests.cpp">
       <Filter>src\tests\drop_tests</Filter>
@@ -6921,6 +6945,9 @@
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\driving\driving.cpp">
+      <Filter>src\workshop\driving</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\echoing\echoing.cpp">
       <Filter>src\workshop\echoing</Filter>
     </ClCompile>
@@ -7142,6 +7169,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\curve\curve.cpp">
       <Filter>src\workshop\views\curve</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\driving\driving.cpp">
+      <Filter>src\workshop\views\driving</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\errors\errors.cpp">
       <Filter>src\workshop\views\errors</Filter>
@@ -8894,6 +8924,9 @@
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\driving\driving.h">
+      <Filter>src\play\driving</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\flattening\flats\flats.h">
       <Filter>src\play\flattening\flats</Filter>
     </ClInclude>
@@ -9262,6 +9295,9 @@
     </ClInclude>
     <ClInclude Include="src\sound\mixing\desk\desk.h">
       <Filter>src\sound\mixing\desk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\mixing\drives\drives.h">
+      <Filter>src\sound\mixing\drives</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\mixing\levels\levels.h">
       <Filter>src\sound\mixing\levels</Filter>
@@ -9703,6 +9739,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\driver_tests\driver_tests.h">
       <Filter>src\tests\driver_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\drives_tests\drives_tests.h">
+      <Filter>src\tests\drives_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\drop_tests\drop_tests.h">
       <Filter>src\tests\drop_tests</Filter>
@@ -10454,6 +10493,9 @@
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\driving\driving.h">
+      <Filter>src\workshop\driving</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\echoing\echoing.h">
       <Filter>src\workshop\echoing</Filter>
     </ClInclude>
@@ -10675,6 +10717,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\curve\curve.h">
       <Filter>src\workshop\views\curve</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\driving\driving.h">
+      <Filter>src\workshop\views\driving</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\errors\errors.h">
       <Filter>src\workshop\views\errors</Filter>

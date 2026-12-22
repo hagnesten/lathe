@@ -53,6 +53,7 @@ namespace workshop {
 		stock::text mood;
 		stock::text bus;
 		stock::text effect;
+		stock::text drive;
 		stock::text held;
 		stock::text browse;
 		float grip = 0.0f;

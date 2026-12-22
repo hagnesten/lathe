@@ -1,4 +1,5 @@
 #include "sound/mixing/desk/desk.h"
+#include "sound/mixing/drives/drives.h"
 #include "sound/mixing/levels/levels.h"
 #include "stock/strings/writer/writer.h"
 
@@ -144,6 +145,9 @@ bool sound::desk_read_line ( desk_reader& reader ) {
 
 	if ( head == "effect" )
 		return desk_read_effect ( reader );
+
+	if ( head == "drive" )
+		return drives_read ( reader );
 
 	if ( head == "voices" )
 		return desk_read_voices ( reader );
@@ -778,6 +782,9 @@ void sound::desk_write ( const desk& made, stock::lines_writer& out ) {
 
 	for ( const desk_mood& one : made.moods )
 		desk_write_mood ( made, one, out );
+
+	for ( const desk_drive& one : made.drives )
+		drives_write ( one, out );
 
 }
 

@@ -34,6 +34,16 @@ void sound::altering_bus_name ( desk& in, int32_t bus, const stock::text& name )
 
 	}
 
+	for ( desk_drive& one : in.drives ) {
+
+		if ( one.bus == old )
+			one.bus = name;
+
+		if ( one.by == drive_by::LEVEL && one.source == old )
+			one.source = name;
+
+	}
+
 }
 
 bool sound::altering_bus_parent ( desk& in, int32_t bus, const stock::text& parent, stock::text& why ) {
@@ -110,6 +120,10 @@ void sound::altering_bus_remove ( desk& in, int32_t bus ) {
 
 	}
 
+	for ( int32_t d = in.drives.count ( ) - 1; d >= 0; d-- )
+		if ( in.drives [ d ].bus == gone.name || ( in.drives [ d ].by == drive_by::LEVEL && in.drives [ d ].source == gone.name ) )
+			in.drives.remove ( d );
+
 }
 
 void sound::altering_effect_name ( desk& in, int32_t bus, int32_t effect, const stock::text& name ) {
@@ -123,6 +137,10 @@ void sound::altering_effect_name ( desk& in, int32_t bus, int32_t effect, const 
 			if ( one.bus == in.buses [ bus ].name && one.effect == old )
 				one.effect = name;
 
+	for ( desk_drive& one : in.drives )
+		if ( one.bus == in.buses [ bus ].name && one.effect == old )
+			one.effect = name;
+
 }
 
 void sound::altering_effect_remove ( desk& in, int32_t bus, int32_t effect ) {
@@ -135,6 +153,10 @@ void sound::altering_effect_remove ( desk& in, int32_t bus, int32_t effect ) {
 		for ( int32_t e = mood.effects.count ( ) - 1; e >= 0; e-- )
 			if ( mood.effects [ e ].bus == in.buses [ bus ].name && mood.effects [ e ].effect == gone )
 				mood.effects.remove ( e );
+
+	for ( int32_t d = in.drives.count ( ) - 1; d >= 0; d-- )
+		if ( in.drives [ d ].bus == in.buses [ bus ].name && in.drives [ d ].effect == gone )
+			in.drives.remove ( d );
 
 }
 

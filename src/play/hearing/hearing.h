@@ -8,6 +8,7 @@
 #include "play/music/music.h"
 #include "play/overhearing/overhearing.h"
 #include "play/blocks/blocks.h"
+#include "play/driving/driving.h"
 #include "play/shelf/shelf.h"
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
@@ -137,6 +138,7 @@ namespace play {
 		conductor band;
 		overhearing ears;
 		block_rack rack;
+		driving_state drives;
 		const stock::list < code::module_block >* coded = nullptr;
 		microphone input;
 		sound_shelf shelf;
@@ -212,6 +214,8 @@ namespace play {
 	sound::voice_id hearing_voice_of ( hearing_state& state, const stock::text& path, const sound::voice_settings& how, bool& known );
 
 	sound::block_kind* hearing_rig_block ( void* owner, const stock::text& name );
+
+	void hearing_drive ( hearing_state& state, double seconds );
 
 	bool hearing_mood ( hearing_state& state, const char* name, float seconds );
 

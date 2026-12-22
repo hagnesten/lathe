@@ -26,6 +26,11 @@
 #define DESK_MOOD_SECONDS 0.5f
 #define DESK_MOOD_SECONDS_MOST 60.0f
 #define DESK_CODE_MOST 1000000.0f
+#define DESK_DRIVES_MOST 64
+#define DESK_POINTS_MOST 16
+#define DESK_DRIVE_OVER 0.05f
+#define DESK_EVERY_LEAST 0.05f
+#define DESK_EVERY_MOST 3600.0f
 
 namespace sound {
 
@@ -93,6 +98,34 @@ namespace sound {
 
 	};
 
+	enum class drive_by : int32_t {
+
+		VALUE,
+		LEVEL,
+		TIME
+
+	};
+
+	struct desk_point {
+
+		float at = 0.0f;
+		float to = 0.0f;
+
+	};
+
+	struct desk_drive {
+
+		stock::text bus;
+		stock::text effect;
+		stock::text setting;
+		drive_by by = drive_by::VALUE;
+		stock::text source;
+		float every = 1.0f;
+		float over = DESK_DRIVE_OVER;
+		stock::list < desk_point > points;
+
+	};
+
 	struct desk {
 
 		int32_t voices = DESK_VOICES;
@@ -101,6 +134,7 @@ namespace sound {
 		float release = DESK_RELEASE;
 		stock::list < desk_bus > buses;
 		stock::list < desk_mood > moods;
+		stock::list < desk_drive > drives;
 
 	};
 

@@ -548,6 +548,7 @@ SOURCES = \
 	src/play/conductor/conductor.cpp \
 	src/play/delays/delays.cpp \
 	src/play/drawing/drawing.cpp \
+	src/play/driving/driving.cpp \
 	src/play/flattening/flats/flats.cpp \
 	src/play/flattening/flatten/flatten.cpp \
 	src/play/flattening/handover/handover.cpp \
@@ -669,6 +670,7 @@ SOURCES = \
 	src/sound/mixing/altering/altering.cpp \
 	src/sound/mixing/command_queue/command_queue.cpp \
 	src/sound/mixing/desk/desk.cpp \
+	src/sound/mixing/drives/drives.cpp \
 	src/sound/mixing/levels/levels.cpp \
 	src/sound/mixing/mixer/mixer.cpp \
 	src/sound/mixing/resampler/resampler.cpp \
@@ -804,6 +806,7 @@ SOURCES = \
 	src/tests/drawing_tests/drawing_tests.cpp \
 	src/tests/dressing_tests/dressing_tests.cpp \
 	src/tests/driver_tests/driver_tests.cpp \
+	src/tests/drives_tests/drives_tests.cpp \
 	src/tests/drop_tests/drop_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
@@ -1052,6 +1055,7 @@ SOURCES = \
 	src/workshop/configuring/configuring.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
+	src/workshop/driving/driving.cpp \
 	src/workshop/echoing/echoing.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
@@ -1126,6 +1130,7 @@ SOURCES = \
 	src/workshop/views/content/content.cpp \
 	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/curve/curve.cpp \
+	src/workshop/views/driving/driving.cpp \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
@@ -1725,6 +1730,7 @@ HEADERS = \
 	src/play/conductor/conductor.h \
 	src/play/delays/delays.h \
 	src/play/drawing/drawing.h \
+	src/play/driving/driving.h \
 	src/play/flattening/flats/flats.h \
 	src/play/flattening/flatten/flatten.h \
 	src/play/flattening/handover/handover.h \
@@ -1848,6 +1854,7 @@ HEADERS = \
 	src/sound/mixing/altering/altering.h \
 	src/sound/mixing/command_queue/command_queue.h \
 	src/sound/mixing/desk/desk.h \
+	src/sound/mixing/drives/drives.h \
 	src/sound/mixing/levels/levels.h \
 	src/sound/mixing/mixer/mixer.h \
 	src/sound/mixing/resampler/resampler.h \
@@ -1995,6 +2002,7 @@ HEADERS = \
 	src/tests/drawing_tests/drawing_tests.h \
 	src/tests/dressing_tests/dressing_tests.h \
 	src/tests/driver_tests/driver_tests.h \
+	src/tests/drives_tests/drives_tests.h \
 	src/tests/drop_tests/drop_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
@@ -2245,6 +2253,7 @@ HEADERS = \
 	src/workshop/configuring/configuring.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
+	src/workshop/driving/driving.h \
 	src/workshop/echoing/echoing.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
@@ -2319,6 +2328,7 @@ HEADERS = \
 	src/workshop/views/content/content.h \
 	src/workshop/views/cues/cues.h \
 	src/workshop/views/curve/curve.h \
+	src/workshop/views/driving/driving.h \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \

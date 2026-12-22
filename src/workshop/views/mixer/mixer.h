@@ -32,6 +32,7 @@ namespace workshop {
 		float most = 0.0f;
 		float width = 0.0f;
 		bool whole = false;
+		bool open = false;
 		const char* none = nullptr;
 		stock::text line;
 

@@ -190,6 +190,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.mixer_looked = 0;
 	state.reloads = 0;
 	state.mood = stock::text ( );
+	state.drives = driving_state ( );
 	state.owed = 0.0;
 	state.noting = false;
 	state.noted.clear ( );
@@ -310,6 +311,8 @@ bool play::hearing_mixer_apply ( hearing_state& state, int32_t fade_frames ) {
 	if ( mood >= 0 )
 		sound::desk_lay ( laid, state.desk.moods [ mood ] );
 
+	driving_again ( state.drives );
+
 	if ( sound::rig_apply ( state.rig, state.mixer, laid, fade_frames, why ) )
 		return true;
 
@@ -355,6 +358,28 @@ void play::hearing_mixer_fail ( hearing_state& state, const stock::text& why ) {
 
 	state.mixer_problem = stock::writer ( ).add ( "the mixer file " ).add ( stock::path_name ( state.mixer_file ) ).letter ( ' ' ).add ( why ).take ( );
 	state.problem = state.mixer_problem;
+
+}
+
+void play::hearing_drive ( hearing_state& state, double seconds ) {
+
+	state.drives.seconds += seconds;
+
+	for ( int32_t d = 0; d < state.desk.drives.count ( ); d++ ) {
+
+		const sound::desk_drive& one = state.desk.drives [ d ];
+		float at = 0.0f;
+
+		if ( one.by == sound::drive_by::VALUE )
+			at = driving_get ( state.drives, one.source );
+		else if ( one.by == sound::drive_by::LEVEL )
+			at = sound::gain_to_decibels ( hearing_listen ( state, one.source.get ( ) ).level );
+		else
+			at = static_cast < float > ( state.drives.seconds / static_cast < double > ( one.every ) - stock::floor ( state.drives.seconds / static_cast < double > ( one.every ) ) );
+
+		driving_send ( state.drives, state.rig, state.desk, d, at, HEARING_GLIDE );
+
+	}
 
 }
 
@@ -994,6 +1019,13 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 
 			return hearing_hit ( state, one.name );
 
+		case lathe::sound_act::VALUE:
+
+			if ( one.name && stock::is_finite ( one.value ) )
+				driving_set ( state.drives, one.name, one.value );
+
+			return one.name != nullptr;
+
 		case lathe::sound_act::TUNE:
 
 			return one.name && blocks_tune ( state.rack, stock::text ( one.name ), one.setting, one.value, hearing_frames ( state, one.seconds ) );
@@ -1485,6 +1517,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 	blocks_reclaim ( state.rack );
 	hearing_conduct ( state );
 	overhearing_follow ( state.ears );
+	hearing_drive ( state, seconds );
 	state.around = air_find ( in );
 	walls_follow ( state.between, seconds );
 	routes_follow ( state.ways, state.between, seconds );

@@ -1,4 +1,5 @@
 #include "workshop/views/mixer/mixer.h"
+#include "workshop/views/driving/driving.h"
 #include "workshop/views/profiler/profiler.h"
 #include "workshop/views/space/space.h"
 #include "workshop/naming/naming.h"
@@ -463,6 +464,9 @@ void workshop::views_mixer_side ( shell& made, bool below, stock::text& wanted )
 	if ( effect < 0 )
 		views_mixer_limits ( made, wanted );
 
+	if ( effect < 0 && sheet.mood.empty ( ) )
+		views_driving ( made, wanted );
+
 	if ( effect < 0 && made.play.playing ) {
 
 		views_mixer_loudness ( made );
@@ -800,10 +804,13 @@ void workshop::views_mixer_dial ( shell& made, const char* key, float& value, co
 	double from = ui.dragging ? ui.drag_value : static_cast < double > ( value );
 	bool whole = how.whole || ( value == stock::floor ( value ) && span > 200.0f );
 	int32_t decimals = whole ? 0 : span >= 24.0f ? 1 : 2;
-	double step = how.whole ? 1.0 : span > 200.0f ? stock::max ( 1.0, stock::floor ( stock::abs ( from ) / 100.0 ) ) : span >= 24.0f ? 0.1 : 0.01;
+	double step = how.open ? 0.01 * stock::max ( 1.0, stock::abs ( from ) ) : how.whole ? 1.0 : span > 200.0f ? stock::max ( 1.0, stock::floor ( stock::abs ( from ) / 100.0 ) ) : span >= 24.0f ? 0.1 : 0.01;
 	double out = 0.0;
 	int32_t at = ui.nodes.count ( );
 	stock::text shown = how.none && value == 0.0f ? stock::text ( how.none ) : stock::writer ( ).fixed ( static_cast < double > ( value ), decimals ).take ( );
+
+	if ( how.open )
+		shown = stock::writer ( ).real ( value ).take ( );
 	int32_t result = gui::number ( ui, key, shown.get ( ), static_cast < double > ( value ), step, out );
 
 	ui.nodes [ at ].padding = made.look.space;

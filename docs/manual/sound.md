@@ -95,6 +95,27 @@ mood underwater effect world low_pass on frequency 500
 
 `out.mood ( "underwater" )` moves there, gliding every value at once; `out.mood ( nullptr )` moves back. One mood is on at a time, and what it does not name stays as the file has it. Changed again halfway, the mix goes on from where it is.
 
+### Drives
+
+A drive makes a gain or an effect's setting follow something: a value the game sets, how loud a bus is, or time.
+
+```
+drive world low_pass frequency value depth at 0 18000 at 10 400 over 0.3
+drive music gain level speech at -50 0 at -20 -9
+drive wind gain every 6 at 0 -8 at 0.4 0 at 1 -8
+```
+
+| Part | Meaning |
+| --- | --- |
+| `drive <bus> gain`, `drive <bus> <effect> <setting>` | What is driven. Each can have one drive, and a mixer at most 64 |
+| `value <name>` | Follows the value game code gives `out.value ( "depth", 4.0f )`, which is 0 until it is set |
+| `level <bus>` | Follows how loud a bus is, in decibels |
+| `every <seconds>` | Follows time, going from 0 to 1 and starting again every so many seconds, from 0.05 to 3600 |
+| `at <place> <setting>` | The setting at a place of what it follows, 2 to 16 of them in order. Between two points the setting goes in a straight line, frequencies by octaves; outside them it stays at the end |
+| `over <seconds>` | How long the setting glides to where the drive puts it, 0.05 by default and at most 60 |
+
+A drive sets its gain or setting when what it follows moves, and wins over a mood or game code that sets the same one. Drives are worked out once a frame.
+
 ### Changing it while the game plays
 
 While the game plays, Lathe looks at the mixer file twice a second. When it changes, the new buses, gains, mutes, solos, sends and effect settings glide in over a few milliseconds and every playing sound carries on: a bus keeps its place by name, a new bus opens, and a removed bus closes and its sounds move to the master. An effect of the same kind and name keeps running with its new settings, wherever it moved on its bus, so a reverb's tail is not cut; a new one fades in. A broken file is not taken; the mixer keeps the last good one and says what is wrong. `voices` and `limiter` take effect the next time the game starts.
@@ -120,6 +141,8 @@ The pane on the right holds the picked effect's settings, or the voices and limi
 
 Mood picks one of the file's [moods](#moods). While one is picked, its name and time are in the pane, levels, effect settings and effect switches are set in that mood alone, the arrow beside a level takes that level out of the mood again, and a playing game glides into it. While the game plays, the bar counts the voices heard and silent and says how far the limiter turns the sound down, and the pane lists the loudness of the whole mix and every playing sound with its level, dimmed when it plays on unheard. The [profiler](profiler.md#the-profiler-view) keeps the voices and levels of every frame.
 
+With no effect or mood picked, the pane also lists the mixer's [drives](#drives). Add drive picks a gain or a setting that nothing drives yet and gives it two points that leave it where it is; a click on a drive shows what it follows, how long it glides and its points.
+
 The view writes the file whole, so it does not keep `#` comments.
 
 | Action | Does |
@@ -133,6 +156,9 @@ The view writes the file whole, so it does not keep `#` comments.
 | `mixer_mood_add name=... [seconds=0.5]`, `mixer_mood_set name=... [seconds=...] [rename=...]`, `mixer_mood_remove name=...` | Adds, changes or removes a mood |
 | `mixer_mood_clear name=... bus=... [effect=...]` | Takes a bus's gain, or one of its effects, out of a mood |
 | `mixer_mood_play [name=...] [seconds=...]` | Glides the playing game into a mood, or back out with no name |
+| `mixer_drive_add bus=... [effect=... setting=...] [follows=value] [source=...]`, `mixer_drive_remove bus=... [effect=... setting=...]` | Adds or removes a drive; without an effect it drives the bus's gain |
+| `mixer_drive_set bus=... [effect=... setting=...] [follows=...] [source=...] [every=...] [over=...]` | Changes what a drive follows, `value`, `level` or `time`, and how fast |
+| `mixer_drive_point bus=... [effect=... setting=...] at=... to=... [from=...]`, `mixer_drive_point_remove bus=... [effect=... setting=...] at=...` | Adds, changes, moves or removes a point |
 | `mixer_limits [voices=...] [mixed=...] [ceiling=...] [release=...]` | Changes the voice counts and the limiter |
 
 ## Playing on a bus
@@ -350,6 +376,7 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | `layer ( name, decibels, seconds, start )` | Sets the level of a layer, gliding there over `seconds`, at once or at `start` |
 | `hit ( name )` | Plays one of the score's hits over it |
 | `tune ( block, setting, value, seconds )` | Turns a setting of a [sound block](#sound-blocks) that plays as a sound |
+| `value ( name, value )` | Sets a value that the mixer's [drives](#drives) follow |
 | `choose ( name, value )` | Makes a choice for [sound sets](#sound-sets), such as the ground under the player |
 | `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |
 | `mood ( name, seconds )` | Moves the mix into a [mood](#moods), or with no name back out of it, over `seconds`, or over the mood's own time when left out |
