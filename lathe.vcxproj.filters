@@ -2932,6 +2932,9 @@
     <Filter Include="src\ship\bundle">
       <UniqueIdentifier>{419E8D89-C284-9BC3-17BE-00DD82BD6AC5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ship\history">
+      <UniqueIdentifier>{FF96CEA9-9814-2706-3A8D-2AA07EF5DCF9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ship\manifest">
       <UniqueIdentifier>{1E17F2A7-544B-5AC9-D2A9-06DFF458622C}</UniqueIdentifier>
     </Filter>
@@ -4771,6 +4774,9 @@
     <Filter Include="src\tests\webp_tools">
       <UniqueIdentifier>{ABC0BAB0-A417-1429-A607-3C3835C074DA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\weighing_tests">
+      <UniqueIdentifier>{AF914E9B-1858-0933-617F-85D9267D846B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\wide_tests">
       <UniqueIdentifier>{B102784B-CB76-A87C-0578-5BC2A7A990E1}</UniqueIdentifier>
     </Filter>
@@ -5434,6 +5440,9 @@
     <Filter Include="src\workshop\views\wave">
       <UniqueIdentifier>{88005C0B-4123-D69E-5FA6-CCC9A639F8A6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\weighing">
+      <UniqueIdentifier>{EE9F48B1-C7A6-D0F5-9DBC-2AD48EE3B44D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\weights">
       <UniqueIdentifier>{66B1255E-A471-0244-405F-4AA1118E2416}</UniqueIdentifier>
     </Filter>
@@ -5442,6 +5451,9 @@
     </Filter>
     <Filter Include="src\workshop\wayfinding">
       <UniqueIdentifier>{312B65F7-4B49-510E-123D-B00599AD315E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\weighing">
+      <UniqueIdentifier>{8B63EB0C-6396-BB6B-72E2-D0DE2457271D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\weighting">
       <UniqueIdentifier>{752C5DAF-8E6C-28A7-0792-222F613E6444}</UniqueIdentifier>
@@ -8109,6 +8121,9 @@
     <ClCompile Include="src\ship\bundle\bundle.cpp">
       <Filter>src\ship\bundle</Filter>
     </ClCompile>
+    <ClCompile Include="src\ship\history\history.cpp">
+      <Filter>src\ship\history</Filter>
+    </ClCompile>
     <ClCompile Include="src\ship\manifest\manifest.cpp">
       <Filter>src\ship\manifest</Filter>
     </ClCompile>
@@ -9810,6 +9825,9 @@
     <ClCompile Include="src\tests\webp_tools\webp_tools.cpp">
       <Filter>src\tests\webp_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\weighing_tests\weighing_tests.cpp">
+      <Filter>src\tests\weighing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp">
       <Filter>src\tests\wide_tests</Filter>
     </ClCompile>
@@ -10449,6 +10467,9 @@
     <ClCompile Include="src\workshop\views\wave\wave.cpp">
       <Filter>src\workshop\views\wave</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\weighing\weighing.cpp">
+      <Filter>src\workshop\views\weighing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\weights\weights.cpp">
       <Filter>src\workshop\views\weights</Filter>
     </ClCompile>
@@ -10457,6 +10478,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp">
       <Filter>src\workshop\wayfinding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\weighing\weighing.cpp">
+      <Filter>src\workshop\weighing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\weighting\weighting.cpp">
       <Filter>src\workshop\weighting</Filter>
@@ -13163,6 +13187,9 @@
     <ClInclude Include="src\ship\bundle\bundle.h">
       <Filter>src\ship\bundle</Filter>
     </ClInclude>
+    <ClInclude Include="src\ship\history\history.h">
+      <Filter>src\ship\history</Filter>
+    </ClInclude>
     <ClInclude Include="src\ship\manifest\manifest.h">
       <Filter>src\ship\manifest</Filter>
     </ClInclude>
@@ -14906,6 +14933,9 @@
     <ClInclude Include="src\tests\webp_tools\webp_tools.h">
       <Filter>src\tests\webp_tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\weighing_tests\weighing_tests.h">
+      <Filter>src\tests\weighing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\wide_tests\wide_tests.h">
       <Filter>src\tests\wide_tests</Filter>
     </ClInclude>
@@ -15551,6 +15581,9 @@
     <ClInclude Include="src\workshop\views\wave\wave.h">
       <Filter>src\workshop\views\wave</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\weighing\weighing.h">
+      <Filter>src\workshop\views\weighing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\weights\weights.h">
       <Filter>src\workshop\views\weights</Filter>
     </ClInclude>
@@ -15559,6 +15592,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h">
       <Filter>src\workshop\wayfinding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\weighing\weighing.h">
+      <Filter>src\workshop\weighing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\weighting\weighting.h">
       <Filter>src\workshop\weighting</Filter>

@@ -866,6 +866,7 @@
     <ClCompile Include="src\shade\syntax\syntax.cpp" />
     <ClCompile Include="src\shade\types\types.cpp" />
     <ClCompile Include="src\ship\bundle\bundle.cpp" />
+    <ClCompile Include="src\ship\history\history.cpp" />
     <ClCompile Include="src\ship\manifest\manifest.cpp" />
     <ClCompile Include="src\ship\meter\meter.cpp" />
     <ClCompile Include="src\ship\player\player.cpp" />
@@ -1433,6 +1434,7 @@
     <ClCompile Include="src\tests\web_tests\web_tests.cpp" />
     <ClCompile Include="src\tests\webp_tests\webp_tests.cpp" />
     <ClCompile Include="src\tests\webp_tools\webp_tools.cpp" />
+    <ClCompile Include="src\tests\weighing_tests\weighing_tests.cpp" />
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp" />
     <ClCompile Include="src\tests\wind_tests\wind_tests.cpp" />
     <ClCompile Include="src\tests\window_icon_tests\window_icon_tests.cpp" />
@@ -1646,9 +1648,11 @@
     <ClCompile Include="src\workshop\views\turned\turned.cpp" />
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp" />
     <ClCompile Include="src\workshop\views\wave\wave.cpp" />
+    <ClCompile Include="src\workshop\views\weighing\weighing.cpp" />
     <ClCompile Include="src\workshop\views\weights\weights.cpp" />
     <ClCompile Include="src\workshop\views\wiring\wiring.cpp" />
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp" />
+    <ClCompile Include="src\workshop\weighing\weighing.cpp" />
     <ClCompile Include="src\workshop\weighting\weighting.cpp" />
     <ClCompile Include="src\workshop\wiring\wiring.cpp" />
     <ClCompile Include="src\workshop\writing\writing.cpp" />
@@ -2552,6 +2556,7 @@
     <ClInclude Include="src\shade\syntax\syntax.h" />
     <ClInclude Include="src\shade\types\types.h" />
     <ClInclude Include="src\ship\bundle\bundle.h" />
+    <ClInclude Include="src\ship\history\history.h" />
     <ClInclude Include="src\ship\manifest\manifest.h" />
     <ClInclude Include="src\ship\meter\meter.h" />
     <ClInclude Include="src\ship\player\player.h" />
@@ -3133,6 +3138,7 @@
     <ClInclude Include="src\tests\web_tests\web_tests.h" />
     <ClInclude Include="src\tests\webp_tests\webp_tests.h" />
     <ClInclude Include="src\tests\webp_tools\webp_tools.h" />
+    <ClInclude Include="src\tests\weighing_tests\weighing_tests.h" />
     <ClInclude Include="src\tests\wide_tests\wide_tests.h" />
     <ClInclude Include="src\tests\wind_tests\wind_tests.h" />
     <ClInclude Include="src\tests\window_icon_tests\window_icon_tests.h" />
@@ -3348,9 +3354,11 @@
     <ClInclude Include="src\workshop\views\turned\turned.h" />
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h" />
     <ClInclude Include="src\workshop\views\wave\wave.h" />
+    <ClInclude Include="src\workshop\views\weighing\weighing.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />
     <ClInclude Include="src\workshop\views\wiring\wiring.h" />
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
+    <ClInclude Include="src\workshop\weighing\weighing.h" />
     <ClInclude Include="src\workshop\weighting\weighting.h" />
     <ClInclude Include="src\workshop\wiring\wiring.h" />
     <ClInclude Include="src\workshop\writing\writing.h" />

@@ -20,6 +20,7 @@ namespace workshop {
 
 	struct ship_report {
 
+		int32_t count = 0;
 		bool made = false;
 		bool fine = false;
 		stock::text folder;

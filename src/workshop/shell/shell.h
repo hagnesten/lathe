@@ -24,6 +24,7 @@
 #include "workshop/hub/hub.h"
 #include "workshop/docking/docking.h"
 #include "workshop/shipping/shipping.h"
+#include "workshop/weighing/weighing.h"
 #include "workshop/listing/listing.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/finding/finding.h"
@@ -432,6 +433,7 @@ namespace workshop {
 		stock::text state_typed;
 		stock::text table_type;
 		ship_report shipped;
+		weighed_state weighed;
 		stock::text ship_folder;
 		stock::text ship_since;
 		ship_browse ship_browse_asked = ship_browse::NONE;

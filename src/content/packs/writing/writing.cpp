@@ -94,6 +94,11 @@ bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::te
 			report.files++;
 			report.raw += work.size;
 
+			billet_size& weight = report.sizes.push ( billet_size { source.path, work.size, 0 } );
+
+			for ( const billet_piece& piece : work.pieces )
+				weight.packed += piece.stored;
+
 			if ( before && before->hash == work.hash && before->size == work.size && before->id == source.id )
 				continue;
 
@@ -220,6 +225,7 @@ void content::billet_prepare ( const billet_source& from, const billet* below, c
 
 		}
 
+		piece.stored = piece.block.packed > 0 ? piece.block.packed : packed;
 		at += raw;
 
 	}

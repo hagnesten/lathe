@@ -8,6 +8,7 @@
 #include "content/links/links.h"
 #include "content/packs/writing/writing.h"
 #include "graphics/packs/packs.h"
+#include "ship/history/history.h"
 #include "ship/manifest/manifest.h"
 
 #define BUNDLE_MODULE "game"
@@ -59,6 +60,9 @@ namespace ship {
 		stock::group < stock::text > packed_keys;
 		stock::group < stock::text > stored_keys;
 		content::billet_report pack;
+		stock::list < history_step > steps;
+		int64_t step_began = 0;
+		stock::text record_problem;
 		stock::text game;
 		uint64_t hash = 0;
 
@@ -69,6 +73,10 @@ namespace ship {
 	bool ship_fail ( ship_result& result, const char* what, const stock::text& detail );
 
 	bool ship_shown ( const stock::text& path );
+
+	void ship_step ( ship_result& result, const char* name );
+
+	void ship_record ( const ship_request& asked, const ship_result& result, history_ship& out );
 
 	bool ship_copy ( const stock::text& from, const stock::text& folder, const stock::text& name, ship_result& result );
 

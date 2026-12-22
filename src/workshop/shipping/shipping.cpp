@@ -32,7 +32,10 @@ void workshop::shipping_register ( action_registry& registry ) {
 
 void workshop::shipping_note ( ship_report& out, const ship::ship_result& made, const stock::text& folder, double seconds ) {
 
+	int32_t count = out.count + 1;
+
 	out = ship_report ( );
+	out.count = count;
 	out.made = true;
 	out.fine = made.fine;
 	out.folder = folder;
@@ -151,6 +154,9 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 
 	out.message = stock::text ( stock::writer ( ).add ( "shipped " ).add ( asked.name ).add ( " to " ).add ( asked.out ).get ( ) );
 	out.value = made.game;
+
+	if ( !made.record_problem.empty ( ) )
+		out.message = stock::writer ( ).add ( out.message ).add ( "; its sizes were not kept: " ).add ( made.record_problem ).take ( );
 
 	return true;
 

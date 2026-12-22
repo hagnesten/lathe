@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/querying/querying.h"
 #include "workshop/shipping/shipping.h"
+#include "workshop/views/weighing/weighing.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -46,6 +47,7 @@ void workshop::views_ship ( shell& made ) {
 
 	gui::end ( ui );
 	views_ship_report ( made );
+	views_weighing ( made );
 	gui::end ( ui );
 	gui::end ( ui );
 

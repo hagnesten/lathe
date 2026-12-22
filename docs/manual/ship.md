@@ -19,6 +19,16 @@ The Ship view (`src/workshop/views/ship`), a tab beside the scene in the 2D work
 
 After a ship it reports how long it took, the world hash after the 60 checking ticks, the folder, and every file written with its size and the total. A ship that fails shows why, with the build's problems by file, line and column. The picture above is a networked game after Ship Server. `lathe --editor --project <game>.project --view ship --act "game_ship server=true" --shot ship.png --size 1920x1080` takes one like it; `--ship` in place of the action ships the game itself before a shot.
 
+### What a ship holds, and what changed
+
+Every ship made for a project leaves a record of its sizes in the game's folder, in `.lathe/ships`, which stays out of version control; the newest 64 are kept. The table under the report shows how long each step took and what every file takes, largest first: the files of the folder, and the files in the packs as they are packed, blocks they share with others counted for each. Pick another ship to compare with, and it shows only what changed, largest change first; the one before of the same kind, game or server, is picked at first. Search narrows it, and a double click on a packed file shows it in the Content view.
+
+| Command | Does |
+| --- | --- |
+| `ship_history` | Lists the ships, newest first, with their dates, times and sizes |
+| `ship_history ship=1` | The steps and files of the newest |
+| `ship_history ship=1 against=2` | What changed from the one before |
+
 ## What it does
 
 1. Checks the name (a plain file name), the scene file, the module folder and the action file.

@@ -21,6 +21,7 @@
 #include "os/process/control/control.h"
 #include "os/process/subsystem/subsystem.h"
 #include "os/process/machine/machine.h"
+#include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/formats/json/json.h"
@@ -30,6 +31,7 @@
 bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, ship_result& result ) {
 
 	result = ship_result ( );
+	result.step_began = os::clock_now ( );
 
 	content::serving_hold served;
 
@@ -73,6 +75,8 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 		return ship_fail ( result, "the module did not build in ", asked.module );
 
 	}
+
+	ship_step ( result, "Build the code" );
 
 	if ( !os::folder_ready ( asked.out ) )
 		return ship_fail ( result, "cannot make the folder ", asked.out );
@@ -145,8 +149,17 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	}
 
-	if ( !ship_files ( asked, scene_text, result ) || !ship_code_files ( asked, result ) || !ship_packs ( asked, result ) || !ship_levels ( asked, result ) || !ship_pack ( asked, result ) )
+	ship_step ( result, "Copy the parts" );
+
+	if ( !ship_files ( asked, scene_text, result ) || !ship_code_files ( asked, result ) || !ship_packs ( asked, result ) || !ship_levels ( asked, result ) )
 		return false;
+
+	ship_step ( result, "Find the files" );
+
+	if ( !ship_pack ( asked, result ) )
+		return false;
+
+	ship_step ( result, "Write the pack" );
 
 	stock::lines_writer written;
 	stock::writer manifest_name;
@@ -168,8 +181,56 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	result.hash = player_hash ( trial );
 	result.fine = true;
+	ship_step ( result, "Check that it runs" );
+
+	history_ship record;
+
+	ship_record ( asked, result, record );
+
+	if ( !asked.content.empty ( ) )
+		history_keep ( asked.content, record, result.record_problem );
 
 	return true;
+
+}
+
+void ship::ship_step ( ship_result& result, const char* name ) {
+
+	int64_t now = os::clock_now ( );
+
+	result.steps.push ( history_step { stock::text ( name ), static_cast < double > ( now - result.step_began ) / 1.0e9 } );
+	result.step_began = now;
+
+}
+
+void ship::ship_record ( const ship_request& asked, const ship_result& result, history_ship& out ) {
+
+	out = history_ship ( );
+	out.name = asked.name;
+	out.server = asked.server;
+	out.made = os::calendar_now ( );
+	out.steps = result.steps;
+
+	for ( const history_step& one : result.steps )
+		out.seconds += one.seconds;
+
+	stock::group < stock::text > there;
+
+	for ( const stock::text& file : result.files ) {
+
+		int64_t size = 0;
+		stock::text relative;
+
+		if ( os::file_size ( file, size ) != os::file_error::NONE || !stock::path_relative_to ( stock::path_normalize ( file ), stock::path_normalize ( asked.out ), relative ) || !there.add ( relative ) )
+			continue;
+
+		out.files.push ( history_file { relative, size, 0, false } );
+		out.total += size;
+
+	}
+
+	for ( const content::billet_size& one : result.pack.sizes )
+		out.files.push ( history_file { one.path, one.raw, one.packed, true } );
 
 }
 

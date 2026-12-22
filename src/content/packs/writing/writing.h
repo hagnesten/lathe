@@ -23,6 +23,7 @@ namespace content {
 	struct billet_piece {
 
 		billet_block block;
+		uint32_t stored = 0;
 		stock::list < uint8_t > packed;
 
 	};
@@ -36,6 +37,14 @@ namespace content {
 
 	};
 
+	struct billet_size {
+
+		stock::text path;
+		int64_t raw = 0;
+		int64_t packed = 0;
+
+	};
+
 	struct billet_report {
 
 		int32_t files = 0;
@@ -45,6 +54,7 @@ namespace content {
 		int64_t written = 0;
 		int32_t blocks = 0;
 		int32_t shared = 0;
+		stock::list < billet_size > sizes;
 
 	};
 

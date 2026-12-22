@@ -898,6 +898,7 @@ SOURCES = \
 	src/shade/syntax/syntax.cpp \
 	src/shade/types/types.cpp \
 	src/ship/bundle/bundle.cpp \
+	src/ship/history/history.cpp \
 	src/ship/manifest/manifest.cpp \
 	src/ship/meter/meter.cpp \
 	src/ship/player/player.cpp \
@@ -1465,6 +1466,7 @@ SOURCES = \
 	src/tests/web_tests/web_tests.cpp \
 	src/tests/webp_tests/webp_tests.cpp \
 	src/tests/webp_tools/webp_tools.cpp \
+	src/tests/weighing_tests/weighing_tests.cpp \
 	src/tests/wide_tests/wide_tests.cpp \
 	src/tests/wind_tests/wind_tests.cpp \
 	src/tests/window_icon_tests/window_icon_tests.cpp \
@@ -1678,9 +1680,11 @@ SOURCES = \
 	src/workshop/views/turned/turned.cpp \
 	src/workshop/views/tutorial/tutorial.cpp \
 	src/workshop/views/wave/wave.cpp \
+	src/workshop/views/weighing/weighing.cpp \
 	src/workshop/views/weights/weights.cpp \
 	src/workshop/views/wiring/wiring.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
+	src/workshop/weighing/weighing.cpp \
 	src/workshop/weighting/weighting.cpp \
 	src/workshop/wiring/wiring.cpp \
 	src/workshop/writing/writing.cpp \
@@ -2597,6 +2601,7 @@ HEADERS = \
 	src/shade/syntax/syntax.h \
 	src/shade/types/types.h \
 	src/ship/bundle/bundle.h \
+	src/ship/history/history.h \
 	src/ship/manifest/manifest.h \
 	src/ship/meter/meter.h \
 	src/ship/player/player.h \
@@ -3178,6 +3183,7 @@ HEADERS = \
 	src/tests/web_tests/web_tests.h \
 	src/tests/webp_tests/webp_tests.h \
 	src/tests/webp_tools/webp_tools.h \
+	src/tests/weighing_tests/weighing_tests.h \
 	src/tests/wide_tests/wide_tests.h \
 	src/tests/wind_tests/wind_tests.h \
 	src/tests/window_icon_tests/window_icon_tests.h \
@@ -3393,9 +3399,11 @@ HEADERS = \
 	src/workshop/views/turned/turned.h \
 	src/workshop/views/tutorial/tutorial.h \
 	src/workshop/views/wave/wave.h \
+	src/workshop/views/weighing/weighing.h \
 	src/workshop/views/weights/weights.h \
 	src/workshop/views/wiring/wiring.h \
 	src/workshop/wayfinding/wayfinding.h \
+	src/workshop/weighing/weighing.h \
 	src/workshop/weighting/weighting.h \
 	src/workshop/wiring/wiring.h \
 	src/workshop/writing/writing.h \
