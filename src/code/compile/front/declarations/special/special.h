@@ -1,6 +1,7 @@
 #pragma once
 
 #include "code/compile/front/unit/unit.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 
 #define DECLARATIONS_CONSTRUCTOR "(constructor)"
@@ -8,7 +9,13 @@
 
 namespace code {
 
-	int32_t declarations_special ( translation& t, int32_t record_index, int32_t qualified_scope, bool destructor, specifiers& given );
+	void declarations_special ( translation& t, uint32_t kind, int32_t record_index, int32_t scope, specifiers& given );
+
+	uint32_t declarations_special_find ( translation& t, specifiers& given, int32_t& record_index, int32_t& scope );
+
+	bool declarations_special_declarator ( translation& t, uint32_t kind, int32_t scope, declarator& named );
+
+	bool declarations_signature ( translation& t, specifiers& given, declarator& named );
 
 	int32_t declarations_special_owner ( translation& t, bool& destructor, int32_t& name_at );
 
@@ -19,8 +26,6 @@ namespace code {
 	int32_t declarations_conversion_type ( translation& t );
 
 	int32_t declarations_conversion_name ( translation& t, int32_t type );
-
-	int32_t declarations_conversion ( translation& t, int32_t record_index, int32_t qualified_scope, const specifiers& given );
 
 	void declarations_skip_initializers ( translation& t );
 

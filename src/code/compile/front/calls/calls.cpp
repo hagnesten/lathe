@@ -22,6 +22,7 @@
 #include "code/compile/front/overloads/overloads.h"
 #include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/statements/bodies/bodies.h"
+#include "code/compile/front/throws/throws.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -533,6 +534,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	if ( !calls_settle ( t, function_index, place ) )
 		return expressions_bad ( );
 
+	if ( t.asks_throws && !t.throws )
+		t.throws = throws_function ( t, function_index );
+
 	bool member = calls_is_member ( t, function_index );
 
 	if ( member && object < 0 && lower_live ( t ) ) {
@@ -661,6 +665,8 @@ code::operand code::calls_indirect ( translation& t, const operand& pointer, sto
 	}
 
 	int32_t callee = convert_materialize ( t, pointer );
+
+	t.throws = t.throws || t.asks_throws;
 
 	return calls_emit ( t, function_type, false, -1, callee, -1, arguments, -1, place );
 
@@ -817,7 +823,7 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 
 	}
 
-	if ( ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) || one.made == function_made::STATIC_DESTROY ) {
+	if ( ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) || one.made == function_made::STATIC_DESTROY || one.made == function_made::GLOBAL_START ) {
 
 		calls_mangle ( t, function_index, out );
 

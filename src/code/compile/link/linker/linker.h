@@ -23,6 +23,10 @@
 #define LINK_TLS_SIZE 0x28
 #define LINK_THUNK_SIZE 6
 #define LINK_MOST_IMAGE 0x7FFF0000ll
+#define LINK_STARTERS ".CRT$XC"
+#define LINK_START_LIBRARY "_DllMainCRTStartup"
+#define LINK_START_CONSOLE "mainCRTStartup"
+#define LINK_START_WINDOWS "WinMainCRTStartup"
 #define LINK_MOST_ERRORS 50
 #define LINK_MOST_WEAK_STEPS 32
 #define LINK_SUBSYSTEM_WINDOWS 2
@@ -32,8 +36,9 @@
 #define LINK_OUT_DATA 2
 #define LINK_OUT_EXCEPTIONS 3
 #define LINK_OUT_TLS 4
-#define LINK_OUT_RELOCATIONS 5
-#define LINK_OUT_COUNT 6
+#define LINK_OUT_LOCKED 5
+#define LINK_OUT_RELOCATIONS 6
+#define LINK_OUT_COUNT 7
 #define LINK_MADE_NONE 0
 #define LINK_MADE_ADDRESSES 1
 #define LINK_MADE_IMPORTS 2
@@ -84,6 +89,9 @@ namespace code {
 		stock::list < stock::text > library_folders;
 		stock::list < stock::text > libraries;
 		stock::list < link_known_import > known;
+		stock::writer* map = nullptr;
+		stock::text start_name;
+		const coff_object* start = nullptr;
 
 	};
 
@@ -253,6 +261,12 @@ namespace code {
 	void link_symbols ( link_state& s, int32_t input );
 
 	void link_comdats ( link_state& s, int32_t input );
+
+	bool link_open_defaults ( link_state& s );
+
+	bool link_starts_globals ( const link_state& s );
+
+	void link_choose_start ( link_state& s );
 
 	bool link_pull ( link_state& s );
 

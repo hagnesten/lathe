@@ -6,7 +6,6 @@
 
 namespace code {
 
-	void templates_declaration ( translation& t );
 
 	bool templates_parameters ( translation& t, stock::list < template_parameter >& out );
 
@@ -68,7 +67,6 @@ namespace code {
 
 	int32_t templates_specialize_record ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, int32_t place );
 
-	int32_t templates_register_function ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, int32_t place );
 
 	void templates_save ( translation& t, replay_state& out );
 

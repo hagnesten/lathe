@@ -5,6 +5,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/guides/guides.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
@@ -175,9 +176,16 @@ code::operand code::expressions_temporary ( translation& t, int32_t type, int32_
 
 }
 
-code::operand code::expressions_functional_cast ( translation& t, int32_t type, int32_t place ) {
+code::operand code::expressions_functional_cast ( translation& t, int32_t given, int32_t place ) {
+
+	int32_t type = given;
 
 	if ( read_mark ( t, "{" ) ) {
+
+		type = guides_ahead ( t, given, place );
+
+		if ( type == 0 )
+			return expressions_bad ( );
 
 		if ( types_is_scalar ( t.types, type ) ) {
 
@@ -212,6 +220,12 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t type, 
 	stock::list < operand > arguments;
 
 	if ( !expressions_arguments ( t, arguments ) )
+		return expressions_bad ( );
+
+	if ( guides_class ( t, type ) >= 0 )
+		type = guides_choose ( t, type, arguments, false, place );
+
+	if ( type == 0 )
 		return expressions_bad ( );
 
 	if ( arguments.empty ( ) ) {

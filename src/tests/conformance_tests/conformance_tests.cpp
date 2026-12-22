@@ -9,6 +9,8 @@
 #include "tests/compile_link_tests/compile_link_tests.h"
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/link/system/system.h"
+#include "code/compile/start/start.h"
 #include "os/process/spawn/spawn.h"
 
 bool tests::conform_refused ( const char* letters, const char* message, int32_t line, int32_t column, check& report ) {
@@ -936,10 +938,11 @@ bool tests::conform_dll ( const char* letters, conform_library& out, check& repo
 	code::problems problems;
 	stock::list < uint8_t > image;
 
-	options.output = stock::text ( "conform.dll" );
-	options.entry = stock::text ( "conform_entry" );
+	code::coff_object start;
 
-	if ( !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
+	options.output = stock::text ( "conform.dll" );
+
+	if ( !report.expect ( code::start_make ( options, start, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
 		return false;
 
 	if ( !report.expect ( os::folder_temp_make ( "lathe-conform", out.root ) == os::file_error::NONE, "a temporary folder" ) )
@@ -966,25 +969,22 @@ bool tests::conform_program ( const char* letters, int32_t& exit_code, check& re
 	if ( !link_compile ( letters, "main.cpp", objects.emplace ( ), report ) )
 		return false;
 
-	code::objects_start ( objects.emplace ( ) );
-
 	code::link_options options;
 	code::problems problems;
+	code::coff_object start;
 	stock::list < uint8_t > image;
-	code::link_known_import exit;
+	code::link_known_import used;
 
-	exit.dll = stock::text ( OBJECTS_EXIT_DLL );
-	exit.name = stock::text ( OBJECTS_EXIT_NAME );
 	options.kind = code::link_kind::EXECUTABLE;
-	options.entry = stock::text ( OBJECTS_START_SYMBOL );
 	options.output = stock::text ( "conform.exe" );
-	options.known.push ( exit );
-	exit.name = stock::text ( "CreateThread" );
-	options.known.push ( exit );
-	exit.name = stock::text ( "WaitForSingleObject" );
-	options.known.push ( exit );
+	code::system_library_folders ( options.library_folders );
+	used.dll = stock::text ( START_DLL );
+	used.name = stock::text ( "CreateThread" );
+	options.known.push ( used );
+	used.name = stock::text ( "WaitForSingleObject" );
+	options.known.push ( used );
 
-	if ( !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
+	if ( !report.expect ( code::start_make ( options, start, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
 		return false;
 
 	stock::text root;
@@ -1527,7 +1527,9 @@ void tests::basic_thread_local_has_one_copy_per_thread ( check& report ) {
 		code::problems problems;
 		stock::list < uint8_t > image;
 
-		options.output = stock::text ( "conform.dll" );
+		code::coff_object start;
+
+	options.output = stock::text ( "conform.dll" );
 
 		if ( link_compile ( "thread_local int counter = 5;\nextern \"C\" __declspec ( dllexport ) int bump ( int k ) { return counter += k; }\n", "unit.cpp", objects.emplace ( ), report ) )
 			report.expect ( !code::link_image ( objects, options, image, problems ) && link_problems_text ( problems ).find ( "thread_local variables are not supported in a DLL yet" ) >= 0, "a DLL with thread_local variables is refused, since the system does not start them in a DLL loaded at run time" );

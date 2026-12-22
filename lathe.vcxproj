@@ -86,6 +86,7 @@
     <ClCompile Include="src\code\compile\front\declarations\spaces\spaces.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\special\special.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\specifiers\specifiers.cpp" />
+    <ClCompile Include="src\code\compile\front\declarations\templated\templated.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\units\units.cpp" />
     <ClCompile Include="src\code\compile\front\deduction\deduction.cpp" />
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp" />
@@ -104,6 +105,7 @@
     <ClCompile Include="src\code\compile\front\expressions\rest\rest.cpp" />
     <ClCompile Include="src\code\compile\front\expressions\unary\unary.cpp" />
     <ClCompile Include="src\code\compile\front\expressions\values\values.cpp" />
+    <ClCompile Include="src\code\compile\front\guides\guides.cpp" />
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
     <ClCompile Include="src\code\compile\front\instances\instances.cpp" />
     <ClCompile Include="src\code\compile\front\literals\literals.cpp" />
@@ -129,6 +131,7 @@
     <ClCompile Include="src\code\compile\front\statics\statics.cpp" />
     <ClCompile Include="src\code\compile\front\supplied\supplied.cpp" />
     <ClCompile Include="src\code\compile\front\templates\templates.cpp" />
+    <ClCompile Include="src\code\compile\front\throws\throws.cpp" />
     <ClCompile Include="src\code\compile\front\translate\translate.cpp" />
     <ClCompile Include="src\code\compile\front\types\types.cpp" />
     <ClCompile Include="src\code\compile\link\archives\archives.cpp" />
@@ -137,6 +140,7 @@
     <ClCompile Include="src\code\compile\link\inspect\inspect.cpp" />
     <ClCompile Include="src\code\compile\link\layout\layout.cpp" />
     <ClCompile Include="src\code\compile\link\linker\linker.cpp" />
+    <ClCompile Include="src\code\compile\link\map\map.cpp" />
     <ClCompile Include="src\code\compile\link\memory\memory.cpp" />
     <ClCompile Include="src\code\compile\link\objects\objects.cpp" />
     <ClCompile Include="src\code\compile\link\system\system.cpp" />
@@ -146,6 +150,7 @@
     <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp" />
     <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp" />
     <ClCompile Include="src\code\compile\middle\wide\wide.cpp" />
+    <ClCompile Include="src\code\compile\start\start.cpp" />
     <ClCompile Include="src\code\compile\units\units.cpp" />
     <ClCompile Include="src\code\live\checks\checks.cpp" />
     <ClCompile Include="src\code\live\screen\screen.cpp" />
@@ -619,6 +624,7 @@
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp" />
+    <ClCompile Include="src\tests\global_tests\global_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
     <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp" />
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
@@ -626,6 +632,7 @@
     <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
+    <ClCompile Include="src\tests\guide_tests\guide_tests.cpp" />
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp" />
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp" />
@@ -973,6 +980,7 @@
     <ClInclude Include="src\code\compile\front\declarations\spaces\spaces.h" />
     <ClInclude Include="src\code\compile\front\declarations\special\special.h" />
     <ClInclude Include="src\code\compile\front\declarations\specifiers\specifiers.h" />
+    <ClInclude Include="src\code\compile\front\declarations\templated\templated.h" />
     <ClInclude Include="src\code\compile\front\declarations\units\units.h" />
     <ClInclude Include="src\code\compile\front\deduction\deduction.h" />
     <ClInclude Include="src\code\compile\front\dynamic\dynamic.h" />
@@ -992,6 +1000,7 @@
     <ClInclude Include="src\code\compile\front\expressions\rest\rest.h" />
     <ClInclude Include="src\code\compile\front\expressions\unary\unary.h" />
     <ClInclude Include="src\code\compile\front\expressions\values\values.h" />
+    <ClInclude Include="src\code\compile\front\guides\guides.h" />
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
     <ClInclude Include="src\code\compile\front\instances\instances.h" />
     <ClInclude Include="src\code\compile\front\literals\literals.h" />
@@ -1017,6 +1026,7 @@
     <ClInclude Include="src\code\compile\front\statics\statics.h" />
     <ClInclude Include="src\code\compile\front\supplied\supplied.h" />
     <ClInclude Include="src\code\compile\front\templates\templates.h" />
+    <ClInclude Include="src\code\compile\front\throws\throws.h" />
     <ClInclude Include="src\code\compile\front\translate\translate.h" />
     <ClInclude Include="src\code\compile\front\types\types.h" />
     <ClInclude Include="src\code\compile\front\unit\unit.h" />
@@ -1026,6 +1036,7 @@
     <ClInclude Include="src\code\compile\link\inspect\inspect.h" />
     <ClInclude Include="src\code\compile\link\layout\layout.h" />
     <ClInclude Include="src\code\compile\link\linker\linker.h" />
+    <ClInclude Include="src\code\compile\link\map\map.h" />
     <ClInclude Include="src\code\compile\link\memory\memory.h" />
     <ClInclude Include="src\code\compile\link\objects\objects.h" />
     <ClInclude Include="src\code\compile\link\system\system.h" />
@@ -1035,6 +1046,7 @@
     <ClInclude Include="src\code\compile\middle\sequence\sequence.h" />
     <ClInclude Include="src\code\compile\middle\ssa\ssa.h" />
     <ClInclude Include="src\code\compile\middle\wide\wide.h" />
+    <ClInclude Include="src\code\compile\start\start.h" />
     <ClInclude Include="src\code\compile\units\units.h" />
     <ClInclude Include="src\code\live\checks\checks.h" />
     <ClInclude Include="src\code\live\screen\screen.h" />
@@ -1545,6 +1557,7 @@
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
     <ClInclude Include="src\tests\glean_tests\glean_tests.h" />
+    <ClInclude Include="src\tests\global_tests\global_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />
     <ClInclude Include="src\tests\gpu_reference_tests\gpu_reference_tests.h" />
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />
@@ -1552,6 +1565,7 @@
     <ClInclude Include="src\tests\gradient_tests\gradient_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
+    <ClInclude Include="src\tests\guide_tests\guide_tests.h" />
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h" />
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />

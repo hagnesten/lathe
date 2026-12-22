@@ -178,12 +178,22 @@ namespace code {
 
 	};
 
+	struct previewed_lambda {
+
+		int32_t place = 0;
+		int32_t end = 0;
+		int32_t emission = -1;
+		int32_t record = -1;
+		stock::list < int32_t > captures;
+
+	};
+
 	struct unit_settings {
 
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
 		bool optimize = true;
-		bool guards = true;
+		bool starts_globals = false;
 
 	};
 
@@ -215,6 +225,7 @@ namespace code {
 		stock::list < pack_index > packs;
 		stock::list < int32_t > pack_variables;
 		stock::list < generic_lambda > generics;
+		stock::list < previewed_lambda > previewed;
 		stock::list < int32_t > symbol_functions;
 		stock::text evaluated_why;
 		stock::list < switch_state > switches;
@@ -226,6 +237,11 @@ namespace code {
 		bool discard = false;
 		bool stopped = false;
 		bool converting = false;
+		bool lenient = false;
+		bool previewing = false;
+		bool starts_globals = false;
+		bool asks_throws = false;
+		bool throws = false;
 		bool direct = false;
 		bool part_next = false;
 		int32_t flag_next = -1;

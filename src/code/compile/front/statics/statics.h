@@ -7,6 +7,7 @@
 #define STATICS_UNSTARTED 0
 #define STATICS_STARTING 1
 #define STATICS_DONE 2
+#define STATICS_START_SECTION ".CRT$XCU"
 #define STATICS_TLS_INDEX "_tls_index"
 #define STATICS_TLS_USED "_tls_used"
 #define STATICS_TLS_OWN_INDEX "__lathe_tls_index"
@@ -39,6 +40,14 @@ namespace code {
 	bool statics_constant ( translation& t, int32_t symbol, int32_t type, int32_t place );
 
 	void statics_guarded ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place );
+
+	void statics_build ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place );
+
+	bool statics_global ( translation& t, int32_t variable_index, int32_t type, bool has_initializer, int32_t place );
+
+	void statics_start ( translation& t, int32_t variable_index );
+
+	void statics_emit_starter ( translation& t, int32_t function_index );
 
 	void statics_at_exit ( translation& t, int32_t variable_index, int32_t place );
 

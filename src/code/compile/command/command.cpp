@@ -2,7 +2,7 @@
 #include "code/compile/units/units.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/link/linker/linker.h"
-#include "code/compile/link/objects/objects.h"
+#include "code/compile/start/start.h"
 #include "code/compile/link/system/system.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
@@ -13,7 +13,7 @@ const char* code::command_usage ( ) {
 
 	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "]\n"
 		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
-		"                [--stack bytes] [-L folder] [-l library] [--ir] [@file]\n"
+		"                [--stack bytes] [--map file] [-L folder] [-l library] [--ir] [@file]\n"
 		"  .cpp and .c files are compiled; .obj, .o and .lib files are linked with them.\n"
 		"  Without -c the result is linked into an executable, or a DLL with --dll.\n";
 
@@ -118,7 +118,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 		const stock::text& one = arguments [ i ];
 		bool more = i + 1 < arguments.count ( );
 
-		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "--target" || one == "--entry" || one == "--export" || one == "--stack" ) {
+		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "--target" || one == "--entry" || one == "--export" || one == "--stack" || one == "--map" ) {
 
 			if ( !more ) {
 
@@ -142,6 +142,8 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 				out.libraries.push ( value );
 			else if ( one == "--target" )
 				out.target = value;
+			else if ( one == "--map" )
+				out.map = value;
 			else if ( one == "--entry" )
 				out.entry = value;
 			else if ( one == "--export" )
@@ -284,8 +286,10 @@ bool code::command_compile ( const command_options& options, const stock::text& 
 	translation* t = stock::create < translation > ( stock::memory_tag::CODE );
 
 	settings.folders = options.folders;
+	system_include_folders ( settings.folders );
 	settings.defines = options.defines;
 	settings.optimize = options.level > 0;
+	settings.starts_globals = true;
 
 	bool fine = translate_file ( source, settings, *t, report );
 
@@ -350,6 +354,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 
 	link_options linking;
 	stock::list < uint8_t > image;
+	stock::writer map;
 
 	linking.kind = options.dll ? link_kind::DLL : link_kind::EXECUTABLE;
 	linking.output = command_output_name ( options );
@@ -359,19 +364,13 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	linking.exports = options.exports;
 	linking.entry = options.entry;
 	linking.stack_reserve = options.stack;
+	linking.map = options.map.empty ( ) ? nullptr : &map;
 	system_library_folders ( linking.library_folders );
 
-	if ( !options.dll && linking.entry.empty ( ) ) {
+	coff_object start;
 
-		link_known_import leave;
-
-		leave.dll = stock::text ( OBJECTS_EXIT_DLL );
-		leave.name = stock::text ( OBJECTS_EXIT_NAME );
-		linking.known.push ( leave );
-		linking.entry = stock::text ( OBJECTS_START_SYMBOL );
-		objects_start ( made.emplace ( ) );
-
-	}
+	if ( linking.entry.empty ( ) )
+		fine = start_make ( linking, start, report );
 
 	for ( const stock::text& path : options.objects ) {
 
@@ -416,6 +415,13 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	if ( fine && os::file_replace ( linking.output, image ) != os::file_error::NONE ) {
 
 		report.add ( problem_level::ERROR, linking.output.get ( ), 0, 0, "cannot write the linked image" );
+		fine = false;
+
+	}
+
+	if ( fine && linking.map && os::file_save ( options.map, map.get ( ), map.size ( ) ) != os::file_error::NONE ) {
+
+		report.add ( problem_level::ERROR, options.map.get ( ), 0, 0, "cannot write the map" );
 		fine = false;
 
 	}

@@ -81,6 +81,7 @@ namespace code {
 		WRITTEN,
 		DELETING,
 		STATIC_DESTROY,
+		GLOBAL_START,
 		THUNK,
 		CLOSURE_POINTER,
 		CLOSURE_ENTRY
@@ -134,6 +135,8 @@ namespace code {
 		bool known = false;
 		bool extern_c = false;
 		bool imported = false;
+		int32_t starter = -1;
+		int32_t scope = ENTITIES_GLOBAL_SCOPE;
 		uint8_t access = ENTITIES_PUBLIC;
 		int64_t number = 0;
 		double real = 0.0;
@@ -172,6 +175,7 @@ namespace code {
 		bool complete = false;
 		bool defining = false;
 		bool is_lambda = false;
+		bool inherits = false;
 		bool user_constructor = false;
 		bool user_destructor = false;
 		bool user_copy = false;
@@ -201,6 +205,7 @@ namespace code {
 		stock::list < int32_t > table_slots;
 		stock::list < int64_t > table_adjusts;
 		stock::list < int32_t > conversions;
+		stock::list < int32_t > conversion_templates;
 		int64_t vfptr = ENTITIES_NO_VFPTR;
 		int64_t vbptr = ENTITIES_NO_VFPTR;
 		int32_t vbptr_base = -1;
@@ -250,6 +255,7 @@ namespace code {
 		int32_t body_first = -1;
 		int32_t body_end = -1;
 		int32_t parameters_first = -1;
+		int32_t noexcept_first = -1;
 		stock::list < int32_t > parameter_names;
 		stock::list < int32_t > defaults_first;
 		stock::list < int32_t > defaults_end;
@@ -321,6 +327,9 @@ namespace code {
 		int32_t end = -1;
 		int32_t primary = -1;
 		stock::list < int32_t > partials;
+		stock::list < int32_t > guides;
+		stock::list < int32_t > built;
+		bool scanned = false;
 		stock::list < int32_t > outsides;
 		stock::list < int32_t > records;
 		int32_t pattern_first = -1;

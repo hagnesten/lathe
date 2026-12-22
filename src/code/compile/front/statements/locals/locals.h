@@ -10,6 +10,8 @@ namespace code {
 
 	void statements_elsewhere ( translation& t, const specifiers& given, declarator& named );
 
+	bool statements_guided ( translation& t, const declarator& named, int32_t& made );
+
 	bool statements_variable ( translation& t, const declarator& named, int32_t& made, bool constant );
 
 	int32_t statements_local ( translation& t, int32_t name, int32_t type, int32_t place );

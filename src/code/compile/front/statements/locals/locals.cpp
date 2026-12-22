@@ -5,6 +5,7 @@
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/guides/guides.h"
 #include "code/compile/front/statements/bindings/bindings.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
@@ -281,15 +282,46 @@ void code::statements_elsewhere ( translation& t, const specifiers& given, decla
 
 }
 
+bool code::statements_guided ( translation& t, const declarator& named, int32_t& made ) {
+
+	stock::list < operand > arguments;
+	int32_t type = expressions_arguments ( t, arguments ) ? guides_choose ( t, named.type, arguments, false, named.place ) : 0;
+
+	if ( type == 0 )
+		return false;
+
+	made = statements_local ( t, named.name, type, named.place );
+
+	int32_t address = t.variables [ made ].address;
+
+	if ( !initialize_construct ( t, address, type, arguments, false, named.place ) )
+		return false;
+
+	cleanup_push ( t, address, type );
+
+	return true;
+
+}
+
 bool code::statements_variable ( translation& t, const declarator& named, int32_t& made, bool constant ) {
 
 	int32_t type = named.type;
+
+	made = -1;
+
+	if ( guides_class ( t, type ) >= 0 && read_mark ( t, "(" ) )
+		return statements_guided ( t, named, made );
+
+	type = guides_ahead ( t, type, named.place );
+
+	if ( type == 0 )
+		return false;
+
 	const type_entry shape = types_at ( t.types, type );
 	int32_t inner = types_referred ( t.types, type );
 	bool deduced = types_kind ( t.types, types_unqualified ( t.types, inner ) ) == type_kind::AUTO;
 
 	int32_t start = t.at;
-	made = -1;
 
 	if ( deduced || types_is_reference ( t.types, type ) ) {
 

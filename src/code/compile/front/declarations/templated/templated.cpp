@@ -1,0 +1,587 @@
+#include "code/compile/front/declarations/templated/templated.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/declarations/callables/callables.h"
+#include "code/compile/front/declarations/classes/classes.h"
+#include "code/compile/front/declarations/special/special.h"
+#include "code/compile/front/declarations/units/units.h"
+#include "code/compile/front/guides/guides.h"
+#include "code/compile/front/instances/instances.h"
+#include "code/compile/front/outside/outside.h"
+#include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/statics/statics.h"
+
+void code::templated_declaration ( translation& t ) {
+
+	t.at++;
+
+	if ( !read_expect ( t, "<" ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( read_take_mark ( t, ">" ) ) {
+
+		if ( templated_class_ahead ( t ) )
+			templated_specialized_class ( t );
+		else
+			templated_specialization ( t );
+
+		return;
+
+	}
+
+	stock::list < template_parameter > parameters;
+
+	if ( !templates_parameters ( t, parameters ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( read_is ( t, KEYWORD_CONCEPT ) ) {
+
+		concepts_define ( t, parameters, t.at );
+
+		return;
+
+	}
+
+	if ( outside_member ( t, parameters ) || ( !read_is ( t, KEYWORD_USING ) && !read_is ( t, KEYWORD_REQUIRES ) && outside_specialization ( t, parameters ) ) )
+		return;
+
+	int32_t requires_first = -1;
+	int32_t requires_end = -1;
+
+	if ( read_take ( t, KEYWORD_REQUIRES ) ) {
+
+		requires_first = t.at;
+		requires_end = concepts_skip_constraint ( t, t.at );
+		t.at = requires_end;
+
+	}
+
+	if ( read_is ( t, KEYWORD_FRIEND ) && templated_class_ahead ( t, 1 ) )
+		read_skip_statement ( t );
+	else if ( templated_class_ahead ( t ) )
+		templated_class ( t, parameters );
+	else if ( read_is ( t, KEYWORD_USING ) )
+		templated_alias ( t, parameters );
+	else if ( guides_named ( t ) >= 0 )
+		guides_add ( t, parameters );
+	else
+		templated_function ( t, parameters, requires_first, requires_end );
+
+}
+
+bool code::templated_class_ahead ( const translation& t, int32_t ahead ) {
+
+	return read_is ( t, KEYWORD_STRUCT, ahead ) || read_is ( t, KEYWORD_CLASS, ahead ) || read_is ( t, KEYWORD_UNION, ahead );
+
+}
+
+bool code::templated_class_head ( translation& t, class_head& out ) {
+
+	out.is_class = read_is ( t, KEYWORD_CLASS );
+	out.is_union = read_is ( t, KEYWORD_UNION );
+	t.at++;
+	out.marks_first = t.at;
+	read_skip_attributes ( t );
+	out.place = t.at;
+	out.name = read_name ( t );
+
+	return out.name >= 0;
+
+}
+
+int32_t code::templated_named_class ( translation& t, int32_t scope, int32_t name ) {
+
+	int32_t found = scopes_find ( t, scope, name );
+
+	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TEMPLATE || t.templates [ t.symbols [ found ].entity ].is_function )
+		return -1;
+
+	return t.symbols [ found ].entity;
+
+}
+
+void code::templated_specialized_class ( translation& t ) {
+
+	class_head head;
+	stock::list < template_argument > raw;
+	int32_t primary = templated_class_head ( t, head ) ? templated_named_class ( t, t.current, head.name ) : -1;
+
+	if ( primary < 0 || !read_mark ( t, "<" ) ) {
+
+		read_problem ( t, head.place, "expected a class template and its arguments" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t made = templates_argument_list ( t, raw ) ? templates_specialize_record ( t, primary, raw, head.place ) : -1;
+
+	if ( made < 0 ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	t.records [ made ].is_class = head.is_class;
+	t.records [ made ].is_union = head.is_union;
+
+	if ( read_take_mark ( t, ";" ) )
+		return;
+
+	specifiers given;
+
+	if ( declarations_record_whole ( t, given, made, head.marks_first ) == 0 )
+		read_skip_statement ( t );
+
+	read_expect ( t, ";" );
+
+}
+
+void code::templated_specialization ( translation& t ) {
+
+	stock::list < template_parameter > none;
+	bool replaces = t.replaces_member;
+
+	if ( outside_specialization ( t, none ) )
+		return;
+
+	t.replaces_member = true;
+	declarations_one ( t, scopes_record_of ( t, t.current ) >= 0 );
+	t.replaces_member = replaces;
+
+}
+
+void code::templated_partial ( translation& t, const class_head& head, const stock::list < template_parameter >& parameters ) {
+
+	int32_t primary = templated_named_class ( t, t.current, head.name );
+
+	if ( primary < 0 ) {
+
+		read_problem ( t, head.place, "a partial specialization needs its primary template first" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t index = t.templates.count ( );
+	int32_t close = read_angle_close ( t, t.at );
+	template_entry& made = t.templates.emplace ( );
+
+	made.name = head.name;
+	made.scope = t.current;
+	made.is_class = head.is_class;
+	made.is_union = head.is_union;
+	made.parameters = parameters;
+	made.primary = primary;
+	made.pattern_first = t.at + 1;
+	made.pattern_end = close;
+	made.checks = outside_checks ( t, t.at + 1, close );
+	made.place = head.place;
+	made.marks_first = head.marks_first;
+	made.record = scopes_record_of ( t, t.current );
+	t.at = close + 1;
+	made.bases_first = templates_skip_bases ( t );
+
+	if ( !read_mark ( t, "{" ) ) {
+
+		read_problem ( t, t.at, "a partial specialization needs a body" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	made.first = t.at;
+	read_skip_balanced ( t );
+	made.end = t.at;
+	made.has_body = true;
+	t.templates [ primary ].partials.push ( index );
+	read_expect ( t, ";" );
+
+}
+
+void code::templated_class ( translation& t, stock::list < template_parameter >& parameters ) {
+
+	class_head head;
+
+	if ( !templated_class_head ( t, head ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( read_mark ( t, "<" ) ) {
+
+		templated_partial ( t, head, parameters );
+
+		return;
+
+	}
+
+	int32_t existing = scopes_find_here ( t, t.current, head.name );
+	int32_t primary = existing >= 0 && t.symbols [ existing ].kind == symbol_kind::TEMPLATE ? t.symbols [ existing ].entity : -1;
+
+	if ( primary < 0 ) {
+
+		primary = t.templates.count ( );
+
+		template_entry& made = t.templates.emplace ( );
+
+		made.name = head.name;
+		made.scope = t.current;
+		made.is_class = head.is_class;
+		made.is_union = head.is_union;
+		made.place = head.place;
+		made.record = scopes_record_of ( t, t.current );
+
+		int32_t declared = scopes_declare ( t, t.current, head.name, symbol_kind::TEMPLATE );
+
+		t.symbols [ declared ].entity = primary;
+
+	}
+
+	templates_keep_defaults ( t, primary, parameters );
+	t.templates [ primary ].parameters = parameters;
+
+	if ( read_take_mark ( t, ";" ) )
+		return;
+
+	int32_t bases_first = templates_skip_bases ( t );
+
+	if ( !read_mark ( t, "{" ) ) {
+
+		read_expect ( t, "{" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	template_entry& made = t.templates [ primary ];
+
+	if ( made.has_body )
+		read_problem ( t, head.place, "this class template is defined twice" );
+
+	made.first = t.at;
+	made.bases_first = bases_first;
+	made.marks_first = head.marks_first;
+	read_skip_balanced ( t );
+	made.end = t.at;
+	made.has_body = true;
+	read_expect ( t, ";" );
+
+}
+
+void code::templated_alias ( translation& t, const stock::list < template_parameter >& parameters ) {
+
+	t.at++;
+
+	int32_t place = t.at;
+	int32_t name = read_name ( t );
+
+	read_skip_attributes ( t );
+
+	if ( name < 0 || !read_expect ( t, "=" ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t index = t.templates.count ( );
+	template_entry& made = t.templates.emplace ( );
+
+	made.is_alias = true;
+	made.name = name;
+	made.scope = t.current;
+	made.parameters = parameters;
+	made.first = t.at;
+	made.end = templates_statement_end ( t, t.at );
+	made.place = place;
+	made.has_body = true;
+	made.record = scopes_record_of ( t, t.current );
+	t.at = made.end;
+
+	int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::TEMPLATE );
+
+	t.symbols [ declared ].entity = index;
+	read_expect ( t, ";" );
+
+}
+
+void code::templated_variable ( translation& t, int32_t index, const declarator& named, int32_t after ) {
+
+	template_entry& made = t.templates [ index ];
+
+	made.is_function = false;
+	made.is_variable = true;
+	made.name = named.name;
+	made.end = templates_statement_end ( t, after );
+	made.has_body = true;
+	made.place = named.place;
+	t.at = made.end;
+
+	int32_t declared = scopes_declare ( t, t.current, named.name, symbol_kind::TEMPLATE );
+
+	t.symbols [ declared ].entity = index;
+	read_expect ( t, ";" );
+
+}
+
+void code::templated_function ( translation& t, const stock::list < template_parameter >& parameters, int32_t requires_first, int32_t requires_end ) {
+
+	int32_t index = t.templates.count ( );
+	template_entry& made = t.templates.emplace ( );
+	replay_state before;
+	specifiers given;
+	declarator named;
+
+	made.is_function = true;
+	made.scope = t.current;
+	made.parameters = parameters;
+	made.first = t.at;
+	made.place = t.at;
+	made.record = scopes_record_of ( t, t.current );
+	made.access = made.record >= 0 ? t.records [ made.record ].access : ENTITIES_PUBLIC;
+
+	templates_save ( t, before );
+	t.current = templates_bind_placeholders ( t, index, nullptr, nullptr );
+	t.pattern = true;
+	t.discard = true;
+	t.at = before.at;
+
+	bool fine = declarations_signature ( t, given, named ) && named.name >= 0;
+	int32_t after = t.at;
+	bool function = fine && types_kind ( t.types, named.type ) == type_kind::FUNCTION;
+
+	templates_restore ( t, before );
+
+	if ( fine && !function && named.scope < 0 ) {
+
+		templated_variable ( t, index, named, after );
+
+		return;
+
+	}
+
+	t.at = after;
+
+	if ( !function ) {
+
+		if ( fine )
+			read_problem ( t, named.place, "this variable template was not declared in that scope" );
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	bool body = read_mark ( t, "{" );
+
+	if ( body )
+		read_skip_balanced ( t );
+	else
+		read_skip_statement ( t );
+
+	template_entry& entry = t.templates [ index ];
+
+	entry.requires_first = requires_first >= 0 ? requires_first : named.requires_first;
+	entry.requires_end = requires_first >= 0 ? requires_end : named.requires_end;
+	entry.name = named.name;
+	entry.end = t.at;
+	entry.has_body = body;
+	entry.place = named.place;
+	entry.object_flags = named.object_flags;
+	templated_declare ( t, index, given, named );
+
+}
+
+void code::templated_declare ( translation& t, int32_t index, const specifiers& given, const declarator& named ) {
+
+	int32_t holder = t.templates [ index ].record;
+
+	if ( named.special == FUNCTION_CONVERSION && named.scope < 0 )
+		t.records [ holder ].conversion_templates.push ( index );
+
+	if ( named.special == FUNCTION_CONSTRUCTOR && named.scope < 0 ) {
+
+		t.records [ holder ].user_constructor = true;
+		t.records [ holder ].provided_constructor = true;
+
+	}
+
+	if ( given.is_friend && ( named.scope >= 0 || named.has_arguments ) )
+		return;
+
+	if ( given.is_friend ) {
+
+		t.templates [ index ].home = scopes_enclosing_namespace ( t, t.current );
+		t.templates [ index ].record = -1;
+
+	}
+
+	int32_t target = named.scope >= 0 ? named.scope : given.is_friend ? t.templates [ index ].home : t.current;
+
+	if ( templates_merge ( t, index, target ) )
+		return;
+
+	if ( named.scope >= 0 && named.scope != t.current ) {
+
+		read_problem ( t, named.place, "this function template was not declared in that scope" );
+
+		return;
+
+	}
+
+	int32_t declared = scopes_declare ( t, target, named.name, symbol_kind::TEMPLATE );
+
+	t.symbols [ declared ].entity = index;
+	t.symbols [ declared ].friend_of = given.is_friend ? scopes_record_of ( t, t.current ) : -1;
+
+}
+
+int32_t code::templated_matching ( translation& t, const declarator& named ) {
+
+	int32_t scope = named.scope >= 0 ? named.scope : t.current;
+	operand callee;
+	stock::list < operand > arguments;
+
+	if ( named.has_arguments ) {
+
+		callee.explicit_first = types_store_arguments ( t.types, named.arguments.data ( ), named.arguments.count ( ) );
+		callee.explicit_count = named.arguments.count ( );
+
+	}
+
+	calls_parameters ( t, named.type, arguments );
+
+	for ( int32_t walk = scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol one = t.symbols [ walk ];
+
+		if ( one.kind != symbol_kind::TEMPLATE || one.scope != scope || !t.templates [ one.entity ].is_function )
+			continue;
+
+		int32_t made = overloads_from_template ( t, one.entity, callee, arguments.data ( ), arguments.count ( ), named.place );
+
+		if ( made >= 0 && t.functions [ made ].type == named.type && ( t.functions [ made ].flags & FUNCTION_OBJECT ) == named.object_flags )
+			return made;
+
+	}
+
+	return -1;
+
+}
+
+void code::templated_instantiate_class ( translation& t, int32_t record_index ) {
+
+	int32_t functions = t.functions.count ( );
+	int32_t variables = t.variables.count ( );
+
+	for ( int32_t i = 0; i < functions; i++ )
+		if ( t.functions [ i ].record == record_index && t.functions [ i ].body_first >= 0 && ( t.functions [ i ].flags & FUNCTION_DELETED ) == 0 )
+			calls_symbol ( t, i );
+
+	for ( int32_t i = 0; i < variables; i++ )
+		if ( t.variables [ i ].scope == t.records [ record_index ].members )
+			statics_start ( t, i );
+
+}
+
+void code::templated_instantiate_variable ( translation& t, const declarator& named ) {
+
+	int32_t found = named.scope >= 0 ? scopes_find_here ( t, named.scope, named.name ) : -1;
+
+	if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::VARIABLE )
+		statics_start ( t, t.symbols [ found ].entity );
+
+}
+
+void code::templated_instantiation ( translation& t ) {
+
+	bool declares = read_take ( t, KEYWORD_EXTERN );
+
+	t.at++;
+
+	if ( templated_class_ahead ( t ) ) {
+
+		t.at++;
+		read_skip_attributes ( t );
+
+		int32_t place = t.at;
+		resolved named;
+
+		if ( !qualify_parse ( t, named, false ) || named.kind != symbol_kind::TYPE || !types_is_record ( t.types, named.type ) ) {
+
+			read_problem ( t, place, "expected a class template and its arguments" );
+			read_skip_statement ( t );
+
+			return;
+
+		}
+
+		if ( !declares && scopes_complete ( t, named.type, place ) )
+			templated_instantiate_class ( t, types_at ( t.types, named.type ).entity );
+
+		read_expect ( t, ";" );
+
+		return;
+
+	}
+
+	specifiers given;
+	declarator named;
+
+	if ( !declarations_signature ( t, given, named ) || named.name < 0 ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( types_kind ( t.types, named.type ) != type_kind::FUNCTION ) {
+
+		if ( !declares )
+			templated_instantiate_variable ( t, named );
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t made = named.scope >= 0 && !named.has_arguments ? declarations_find_function ( t, named.scope, named.name, named.type, named.object_flags ) : -1;
+
+	if ( made < 0 )
+		made = templated_matching ( t, named );
+
+	if ( made < 0 )
+		read_problem ( t, named.place, "no function template makes this function" );
+	else if ( !declares )
+		calls_symbol ( t, made );
+
+	read_expect ( t, ";" );
+
+}

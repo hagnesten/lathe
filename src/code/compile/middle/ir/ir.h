@@ -202,6 +202,7 @@ namespace code {
 		bool shared = false;
 		bool firm = false;
 		int32_t fallback = -1;
+		int32_t follows = -1;
 		int32_t function = -1;
 		int32_t align = 1;
 		int64_t size = 0;

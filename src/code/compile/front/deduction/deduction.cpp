@@ -1,4 +1,5 @@
 #include "code/compile/front/deduction/deduction.h"
+#include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/reader/reader.h"
@@ -458,7 +459,7 @@ bool code::deduction_function_pattern ( translation& t, int32_t template_index, 
 	t.pattern = true;
 	t.discard = true;
 
-	bool fine = declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false );
+	bool fine = declarations_signature ( t, given, named );
 
 	type = named.type;
 	pack_position = named.pack_first;
@@ -470,15 +471,93 @@ bool code::deduction_function_pattern ( translation& t, int32_t template_index, 
 
 int32_t code::deduction_function ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, int32_t place ) {
 
-	stock::list < template_parameter > parameters = t.templates [ template_index ].parameters;
+	stock::list < template_argument > bound;
+
+	if ( !deduction_bind ( t, template_index, explicit_arguments, explicit_count, arguments, count, bound ) || !concepts_template_holds ( t, template_index, bound.data ( ), bound.count ( ), place ) )
+		return -1;
+
+	return instances_function ( t, template_index, bound.data ( ), bound.count ( ), place );
+
+}
+
+int32_t code::deduction_conversion ( translation& t, int32_t template_index, int32_t target ) {
+
 	stock::list < template_argument > bound;
 	stock::list < uint8_t > known;
-	int32_t wanted = parameters.count ( );
+	int32_t wanted = t.templates [ template_index ].parameters.count ( );
+	int32_t type = 0;
+	int32_t pack_position = -1;
 
 	bound.resize ( wanted );
 	known.fill ( wanted, 0 );
 
+	if ( !deduction_function_pattern ( t, template_index, nullptr, nullptr, type, pack_position ) )
+		return -1;
+
+	int32_t pattern = types_unqualified ( t.types, types_referred ( t.types, types_at ( t.types, type ).base ) );
+
+	if ( !deduction_type ( t, pattern, target, bound, known ) || !deduction_defaults ( t, template_index, bound, known ) || !concepts_template_holds ( t, template_index, bound.data ( ), wanted, t.at ) )
+		return -1;
+
+	return instances_function ( t, template_index, bound.data ( ), wanted, t.at );
+
+}
+
+bool code::deduction_defaults ( translation& t, int32_t template_index, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	stock::list < template_parameter > parameters = t.templates [ template_index ].parameters;
+
+	for ( int32_t i = 0; i < parameters.count ( ); i++ ) {
+
+		if ( known [ i ] )
+			continue;
+
+		if ( parameters [ i ].pack ) {
+
+			bound [ i ].kind = argument_kind::PACK;
+			bound [ i ].first = 0;
+			bound [ i ].count = 0;
+			known [ i ] = 1;
+
+			continue;
+
+		}
+
+		if ( parameters [ i ].default_first < 0 )
+			return false;
+
+		replay_state before;
+		template_argument made;
+
+		templates_save ( t, before );
+		t.current = templates_bind ( t, parameters [ i ].default_names < 0 ? template_index : parameters [ i ].default_names, bound.data ( ), i );
+		t.at = parameters [ i ].default_first;
+
+		bool fine = templates_one_argument ( t, made );
+
+		templates_restore ( t, before );
+
+		if ( !fine )
+			return false;
+
+		bound [ i ] = made;
+		known [ i ] = 1;
+
+	}
+
+	return deduction_settle ( t, template_index, bound );
+
+}
+
+bool code::deduction_bind ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, stock::list < template_argument >& bound ) {
+
+	stock::list < template_parameter > parameters = t.templates [ template_index ].parameters;
+	stock::list < uint8_t > known;
+	int32_t wanted = parameters.count ( );
 	int32_t used = 0;
+
+	bound.resize ( wanted );
+	known.fill ( wanted, 0 );
 
 	for ( int32_t i = 0; i < wanted && used < explicit_count; i++ ) {
 
@@ -497,7 +576,7 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 		template_argument given = explicit_arguments [ used++ ];
 
 		if ( ( given.kind == argument_kind::TYPE ) != parameters [ i ].is_type )
-			return -1;
+			return false;
 
 		if ( given.kind == argument_kind::VALUE ) {
 
@@ -512,7 +591,7 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 	}
 
 	if ( used < explicit_count )
-		return -1;
+		return false;
 
 	bool complete = true;
 
@@ -525,7 +604,7 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 		int32_t pack_position = -1;
 
 		if ( !deduction_function_pattern ( t, template_index, bound.data ( ), known.data ( ), type, pack_position ) )
-			return -1;
+			return false;
 
 		const type_entry function_type = types_at ( t.types, type );
 
@@ -535,7 +614,7 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 				break;
 
 			if ( !deduction_argument ( t, t.types.lists [ function_type.first + i ], arguments [ i ], bound, known ) )
-				return -1;
+				return false;
 
 		}
 
@@ -554,7 +633,7 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 					stock::list < uint8_t > local_known = known;
 
 					if ( !deduction_argument ( t, pattern, arguments [ j ], local, local_known ) || !local_known [ pack ] )
-						return -1;
+						return false;
 
 					for ( int32_t i = 0; i < wanted; i++ ) {
 
@@ -581,48 +660,7 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 
 	}
 
-	for ( int32_t i = 0; i < wanted; i++ ) {
-
-		if ( known [ i ] )
-			continue;
-
-		if ( parameters [ i ].pack ) {
-
-			bound [ i ].kind = argument_kind::PACK;
-			bound [ i ].first = 0;
-			bound [ i ].count = 0;
-			known [ i ] = 1;
-
-			continue;
-
-		}
-
-		if ( parameters [ i ].default_first < 0 )
-			return -1;
-
-		replay_state before;
-		template_argument made;
-
-		templates_save ( t, before );
-		t.current = templates_bind ( t, template_index, bound.data ( ), i );
-		t.at = parameters [ i ].default_first;
-
-		bool fine = templates_one_argument ( t, made );
-
-		templates_restore ( t, before );
-
-		if ( !fine )
-			return -1;
-
-		bound [ i ] = made;
-		known [ i ] = 1;
-
-	}
-
-	if ( !deduction_settle ( t, template_index, bound ) || !concepts_template_holds ( t, template_index, bound.data ( ), bound.count ( ), place ) )
-		return -1;
-
-	return instances_function ( t, template_index, bound.data ( ), bound.count ( ), place );
+	return deduction_defaults ( t, template_index, bound, known );
 
 }
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/guides/guides.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -97,7 +98,7 @@ bool code::statics_constant ( translation& t, int32_t symbol, int32_t type, int3
 
 int32_t code::statics_type ( translation& t, const specifiers& given, const declarator& named ) {
 
-	int32_t type = named.type;
+	int32_t type = guides_ahead ( t, named.type, named.place );
 
 	if ( types_kind ( t.types, types_unqualified ( t.types, types_referred ( t.types, type ) ) ) == type_kind::AUTO )
 		type = declarations_deduce ( t, type, given.is_constexpr );
@@ -313,30 +314,7 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 	lower_jump ( t, head );
 	lower_enter ( t, build );
 
-	int32_t mark = cleanup_mark ( t );
-	int32_t address = lower_symbol ( t, symbol );
-
-	if ( types_is_reference ( t.types, type ) ) {
-
-		statics_refer ( t, symbol, type, place );
-
-	} else if ( has_initializer ) {
-
-		initialize_local ( t, address, type, place );
-
-	} else {
-
-		init_place at;
-
-		at.address = address;
-		initialize_default ( t, at, type, place );
-
-	}
-
-	cleanup_flush ( t, mark, place );
-
-	if ( cleanup_needed ( t, type ) )
-		statics_at_exit ( t, variable_index, place );
+	statics_build ( t, variable_index, symbol, type, has_initializer, place );
 
 	lower_store ( t, lower_symbol ( t, guard_symbol ), lower_constant ( t, ir_type::I32, STATICS_DONE ) );
 	lower_jump ( t, done );
@@ -485,6 +463,124 @@ int32_t code::statics_destroyer ( translation& t, int32_t variable_index, int32_
 	made.target = variable_index;
 
 	return index;
+
+}
+
+void code::statics_build ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
+
+	int32_t mark = cleanup_mark ( t );
+	int32_t address = lower_symbol ( t, symbol );
+
+	if ( types_is_reference ( t.types, type ) ) {
+
+		statics_refer ( t, symbol, type, place );
+
+	} else if ( has_initializer ) {
+
+		initialize_local ( t, address, type, place );
+
+	} else {
+
+		init_place at;
+
+		at.address = address;
+		initialize_default ( t, at, type, place );
+
+	}
+
+	cleanup_flush ( t, mark, place );
+
+	if ( cleanup_needed ( t, type ) )
+		statics_at_exit ( t, variable_index, place );
+
+}
+
+bool code::statics_global ( translation& t, int32_t variable_index, int32_t type, bool has_initializer, int32_t place ) {
+
+	int32_t symbol = t.variables [ variable_index ].symbol;
+	int32_t start = t.at;
+
+	if ( !cleanup_needed ( t, type ) && statics_constant ( t, symbol, type, place ) )
+		return true;
+
+	stock::writer name;
+	stock::writer spelled;
+	int32_t index = t.functions.count ( );
+	function& made = t.functions.emplace ( );
+
+	name.add ( t.module.symbols [ symbol ].name );
+	statics_data ( t, name, scopes_size ( t, type ), scopes_align ( t, type ), symbol );
+	spelled.add ( name.get ( ), name.size ( ) ).add ( "@start" );
+	made.name = names_intern ( t.names, spelled.get ( ), spelled.size ( ) );
+	made.scope = t.current;
+	made.context = t.current;
+	made.type = types_function ( t.types, types_builtin ( type_kind::VOID ), nullptr, 0, false );
+	made.flags = t.module.symbols [ symbol ].shared ? FUNCTION_INLINE : FUNCTION_INTERNAL;
+	made.place = place;
+	made.made = function_made::GLOBAL_START;
+	made.target = variable_index;
+	made.body_first = has_initializer ? start : -1;
+	t.variables [ variable_index ].starter = index;
+	t.at = start;
+
+	if ( has_initializer )
+		statics_skip_initializer ( t );
+
+	int32_t holder = scopes_record_of ( t, t.variables [ variable_index ].scope );
+
+	if ( holder < 0 || !scopes_templated ( t, holder ) )
+		statics_start ( t, variable_index );
+
+	return true;
+
+}
+
+void code::statics_start ( translation& t, int32_t variable_index ) {
+
+	int32_t starter = t.variables [ variable_index ].starter;
+
+	if ( starter < 0 )
+		return;
+
+	stock::writer name;
+	ir_relocation aimed;
+	int32_t symbol = t.variables [ variable_index ].symbol;
+
+	t.variables [ variable_index ].starter = -1;
+	aimed.symbol = calls_symbol ( t, starter );
+	name.add ( t.module.symbols [ symbol ].name ).add ( "@starter" );
+
+	ir_symbol& made = t.module.symbols [ statics_data ( t, name, 8, 8, symbol ) ];
+
+	made.relocations.push ( aimed );
+	made.section = STATICS_START_SECTION;
+	made.kind = ir_symbol_kind::READ_ONLY;
+	made.firm = true;
+	made.local = true;
+	made.follows = symbol;
+
+	if ( t.module.symbols [ symbol ].shared )
+		t.source.directives.add ( " /INCLUDE:\"" ).add ( t.module.symbols [ symbol ].name ).letter ( '"' );
+
+}
+
+void code::statics_emit_starter ( translation& t, int32_t function_index ) {
+
+	replay_state before;
+	int32_t previous = t.emit;
+	const function one = t.functions [ function_index ];
+	const variable target = t.variables [ one.target ];
+
+	templates_save ( t, before );
+	t.discard = false;
+	t.pattern = false;
+	t.functions [ function_index ].emitted = true;
+	statements_begin ( t, function_index, -1 );
+	t.at = one.body_first;
+	statics_build ( t, one.target, target.symbol, target.type, one.body_first >= 0, one.place );
+	statements_end ( t );
+	t.emit = previous;
+	templates_restore ( t, before );
 
 }
 

@@ -211,6 +211,9 @@
     <Filter Include="src\code\compile\front\declarations\specifiers">
       <UniqueIdentifier>{74FEAC27-3409-6DAA-1B04-C76410FC9B19}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\declarations\templated">
+      <UniqueIdentifier>{DF5ABDCE-BE39-3714-B03B-326FAEF2A78D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\declarations\units">
       <UniqueIdentifier>{ED4E5E07-1717-4ACE-5DEF-611D9DE68516}</UniqueIdentifier>
     </Filter>
@@ -270,6 +273,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\expressions\values">
       <UniqueIdentifier>{1A7A1D8B-7B86-9784-CA70-0AFD44CCE057}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\guides">
+      <UniqueIdentifier>{AD12D2DD-C0B6-CBE5-DB3F-53D01EE4B1D8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\initialize">
       <UniqueIdentifier>{1141EE05-004A-0A75-D16D-84ECB1807FA4}</UniqueIdentifier>
@@ -349,6 +355,9 @@
     <Filter Include="src\code\compile\front\templates">
       <UniqueIdentifier>{AB522B9A-3C21-3BF5-C0E3-3478D16A82A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\throws">
+      <UniqueIdentifier>{5CCEA24F-616C-D9BE-A4BF-0243451A1D26}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\translate">
       <UniqueIdentifier>{1A0FA2FA-019C-5608-089A-F2E4710F442C}</UniqueIdentifier>
     </Filter>
@@ -379,6 +388,9 @@
     <Filter Include="src\code\compile\link\linker">
       <UniqueIdentifier>{2F704BAD-DD2B-4694-E934-88E7DF11B169}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\link\map">
+      <UniqueIdentifier>{1B8416D9-9049-1334-EFCD-B2058B9FCF64}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\link\memory">
       <UniqueIdentifier>{F2BB0650-061E-3301-588A-B45CDD6111B9}</UniqueIdentifier>
     </Filter>
@@ -408,6 +420,9 @@
     </Filter>
     <Filter Include="src\code\compile\middle\wide">
       <UniqueIdentifier>{B61056F9-986C-5A4A-49F6-3A5E22534055}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\start">
+      <UniqueIdentifier>{A9AA05E1-E4B6-8C64-EA4E-4F763F965335}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\units">
       <UniqueIdentifier>{F1D2420E-9790-109A-69B4-84F07E728A74}</UniqueIdentifier>
@@ -2188,6 +2203,9 @@
     <Filter Include="src\tests\glean_tests">
       <UniqueIdentifier>{5B284F1B-EAAB-D312-F2EC-B5CB94E000C1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\global_tests">
+      <UniqueIdentifier>{28958F99-2EB6-D5E6-5F2E-D09C19DCE07A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\gpu_drawing_tests">
       <UniqueIdentifier>{762435B3-AC0E-8C3D-8ED0-6D5C13363DF6}</UniqueIdentifier>
     </Filter>
@@ -2208,6 +2226,9 @@
     </Filter>
     <Filter Include="src\tests\gui_tests">
       <UniqueIdentifier>{BCCBF095-190C-8F2E-642D-A5F6BE187C89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\guide_tests">
+      <UniqueIdentifier>{6125D01E-EF26-F20E-1879-9628337C313D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\hdr_tests">
       <UniqueIdentifier>{1383B436-DE78-DB29-78E1-7FB89ABF70B6}</UniqueIdentifier>
@@ -3318,6 +3339,9 @@
     <ClCompile Include="src\code\compile\front\declarations\specifiers\specifiers.cpp">
       <Filter>src\code\compile\front\declarations\specifiers</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\declarations\templated\templated.cpp">
+      <Filter>src\code\compile\front\declarations\templated</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\declarations\units\units.cpp">
       <Filter>src\code\compile\front\declarations\units</Filter>
     </ClCompile>
@@ -3371,6 +3395,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\values\values.cpp">
       <Filter>src\code\compile\front\expressions\values</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\guides\guides.cpp">
+      <Filter>src\code\compile\front\guides</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp">
       <Filter>src\code\compile\front\initialize</Filter>
@@ -3447,6 +3474,9 @@
     <ClCompile Include="src\code\compile\front\templates\templates.cpp">
       <Filter>src\code\compile\front\templates</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\throws\throws.cpp">
+      <Filter>src\code\compile\front\throws</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\translate\translate.cpp">
       <Filter>src\code\compile\front\translate</Filter>
     </ClCompile>
@@ -3470,6 +3500,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\linker\linker.cpp">
       <Filter>src\code\compile\link\linker</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\map\map.cpp">
+      <Filter>src\code\compile\link\map</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\memory\memory.cpp">
       <Filter>src\code\compile\link\memory</Filter>
@@ -3497,6 +3530,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\wide\wide.cpp">
       <Filter>src\code\compile\middle\wide</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\start\start.cpp">
+      <Filter>src\code\compile\start</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\units\units.cpp">
       <Filter>src\code\compile\units</Filter>
@@ -4917,6 +4953,9 @@
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp">
       <Filter>src\tests\glean_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\global_tests\global_tests.cpp">
+      <Filter>src\tests\global_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp">
       <Filter>src\tests\gpu_drawing_tests</Filter>
     </ClCompile>
@@ -4937,6 +4976,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp">
       <Filter>src\tests\gui_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\guide_tests\guide_tests.cpp">
+      <Filter>src\tests\guide_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
       <Filter>src\tests\hdr_tests</Filter>
@@ -5975,6 +6017,9 @@
     <ClInclude Include="src\code\compile\front\declarations\specifiers\specifiers.h">
       <Filter>src\code\compile\front\declarations\specifiers</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\declarations\templated\templated.h">
+      <Filter>src\code\compile\front\declarations\templated</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\declarations\units\units.h">
       <Filter>src\code\compile\front\declarations\units</Filter>
     </ClInclude>
@@ -6031,6 +6076,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\values\values.h">
       <Filter>src\code\compile\front\expressions\values</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\guides\guides.h">
+      <Filter>src\code\compile\front\guides</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\initialize\initialize.h">
       <Filter>src\code\compile\front\initialize</Filter>
@@ -6107,6 +6155,9 @@
     <ClInclude Include="src\code\compile\front\templates\templates.h">
       <Filter>src\code\compile\front\templates</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\throws\throws.h">
+      <Filter>src\code\compile\front\throws</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\translate\translate.h">
       <Filter>src\code\compile\front\translate</Filter>
     </ClInclude>
@@ -6134,6 +6185,9 @@
     <ClInclude Include="src\code\compile\link\linker\linker.h">
       <Filter>src\code\compile\link\linker</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\link\map\map.h">
+      <Filter>src\code\compile\link\map</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\link\memory\memory.h">
       <Filter>src\code\compile\link\memory</Filter>
     </ClInclude>
@@ -6160,6 +6214,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\wide\wide.h">
       <Filter>src\code\compile\middle\wide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\start\start.h">
+      <Filter>src\code\compile\start</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\units\units.h">
       <Filter>src\code\compile\units</Filter>
@@ -7691,6 +7748,9 @@
     <ClInclude Include="src\tests\glean_tests\glean_tests.h">
       <Filter>src\tests\glean_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\global_tests\global_tests.h">
+      <Filter>src\tests\global_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h">
       <Filter>src\tests\gpu_drawing_tests</Filter>
     </ClInclude>
@@ -7711,6 +7771,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\gui_tests\gui_tests.h">
       <Filter>src\tests\gui_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\guide_tests\guide_tests.h">
+      <Filter>src\tests\guide_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h">
       <Filter>src\tests\hdr_tests</Filter>

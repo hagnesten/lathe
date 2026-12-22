@@ -7,9 +7,10 @@
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/guides/guides.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
-#include "code/compile/front/templates/templates.h"
+#include "code/compile/front/declarations/templated/templated.h"
 #include "code/compile/front/types/types.h"
 
 void code::declarations_unit ( translation& t ) {
@@ -56,7 +57,20 @@ void code::declarations_one ( translation& t, bool member ) {
 
 	if ( read_is ( t, KEYWORD_TEMPLATE ) ) {
 
-		templates_declaration ( t );
+		if ( read_mark ( t, "<", 1 ) )
+			templated_declaration ( t );
+		else
+			templated_instantiation ( t );
+
+		read_leave ( t );
+
+		return;
+
+	}
+
+	if ( read_is ( t, KEYWORD_EXTERN ) && read_is ( t, KEYWORD_TEMPLATE, 1 ) ) {
+
+		templated_instantiation ( t );
 		read_leave ( t );
 
 		return;
@@ -106,72 +120,25 @@ void code::declarations_one ( translation& t, bool member ) {
 
 	int32_t record_index = member ? scopes_record_of ( t, t.current ) : -1;
 	specifiers special;
+	int32_t owner = -1;
+	int32_t scope = -1;
+	uint32_t kind = declarations_special_find ( t, special, owner, scope );
 
-	if ( member && record_index >= 0 && t.instantiating < 0 ) {
+	if ( kind != 0 ) {
 
-		int32_t name = t.records [ record_index ].name;
-		int32_t start = t.at;
+		declarations_special ( t, kind, owner, scope, special );
+		read_leave ( t );
 
-		if ( !declarations_special_words ( t, special ) ) {
-
-			read_skip_statement ( t );
-			read_leave ( t );
-
-			return;
-
-		}
-
-		bool destructor = read_mark ( t, "~" ) && read_is ( t, name, 1 ) && read_mark ( t, "(", 2 );
-		bool constructor = read_is ( t, name ) && read_mark ( t, "(", 1 );
-
-		if ( constructor || destructor ) {
-
-			declarations_special ( t, record_index, -1, destructor, special );
-			read_leave ( t );
-
-			return;
-
-		}
-
-		if ( declarations_is_conversion ( t, t.at ) ) {
-
-			declarations_conversion ( t, record_index, -1, special );
-			read_leave ( t );
-
-			return;
-
-		}
-
-		t.at = start;
+		return;
 
 	}
 
-	if ( !member && t.instantiating < 0 ) {
+	if ( guides_named ( t ) >= 0 ) {
 
-		bool destructor = false;
-		int32_t name_at = -1;
-		int32_t start = t.at;
+		guides_declaration ( t );
+		read_leave ( t );
 
-		declarations_special_words ( t, special );
-
-		int32_t owner = declarations_special_owner ( t, destructor, name_at );
-
-		if ( owner >= 0 ) {
-
-			t.at = name_at;
-
-			if ( declarations_is_conversion ( t, name_at ) )
-				declarations_conversion ( t, owner, t.records [ owner ].members, special );
-			else
-				declarations_special ( t, owner, t.records [ owner ].members, destructor, special );
-
-			read_leave ( t );
-
-			return;
-
-		}
-
-		t.at = start;
+		return;
 
 	}
 

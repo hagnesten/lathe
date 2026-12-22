@@ -1,8 +1,14 @@
 #include "code/compile/front/declarations/spaces/spaces.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/classes/classes.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/members/members.h"
+#include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/declarations/units/units.h"
+#include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/outside/outside.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -158,11 +164,17 @@ void code::declarations_using ( translation& t ) {
 
 	}
 
-	if ( read_peek ( t ).kind == token_kind::NAME && read_mark ( t, "=", 1 ) ) {
+	int32_t alias = t.at;
+	int32_t name = read_peek ( t ).name;
 
-		int32_t name = read_peek ( t ).name;
+	if ( read_peek ( t ).kind == token_kind::NAME ) {
 
-		t.at += 2;
+		t.at++;
+		read_skip_attributes ( t );
+
+	}
+
+	if ( t.at > alias && read_take_mark ( t, "=" ) ) {
 
 		int32_t type = declarations_type_id ( t );
 
@@ -180,14 +192,153 @@ void code::declarations_using ( translation& t ) {
 
 	}
 
+	t.at = alias;
+
+	if ( !declarations_each ( t, scopes_record_of ( t, t.current ), declarations_using_one ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	read_expect ( t, ";" );
+
+}
+
+int32_t code::declarations_inherited ( translation& t ) {
+
+	int32_t start = t.at;
+
+	read_take ( t, KEYWORD_TYPENAME );
+
+	if ( read_peek ( t ).kind != token_kind::NAME || read_peek ( t ).name < KEYWORD_FINAL ) {
+
+		t.at = start;
+
+		return -1;
+
+	}
+
+	int32_t name = read_name ( t );
+	int32_t open = read_mark ( t, "<" ) ? t.at : -1;
+
+	if ( open >= 0 )
+		t.at = read_angle_close ( t, open ) + 1;
+
+	bool same = read_mark ( t, "::" ) && read_is ( t, name, 1 );
+	int32_t found = same ? scopes_find_holder ( t, t.current, name ) : -1;
+	int32_t type = found < 0 ? 0 : open >= 0 ? outside_class ( t, found, open ) : t.symbols [ found ].type;
+
+	if ( type == 0 || !types_is_record ( t.types, type ) ) {
+
+		t.at = start;
+
+		return -1;
+
+	}
+
+	t.at += 2;
+
+	return types_at ( t.types, types_unqualified ( t.types, type ) ).entity;
+
+}
+
+void code::declarations_inherit ( translation& t, int32_t record_index, int32_t base ) {
+
+	int32_t name = names_intern ( t.names, DECLARATIONS_CONSTRUCTOR );
+	int32_t type = t.records [ base ].type;
+
+	t.records [ record_index ].inherits = true;
+	t.records [ record_index ].user_constructor = true;
+
+	for ( int32_t walk = initialize_constructors ( t, type ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol one = t.symbols [ walk ];
+
+		if ( one.kind == symbol_kind::FUNCTION ) {
+
+			const type_entry shape = types_at ( t.types, t.functions [ one.entity ].type );
+
+			if ( declarations_find_function ( t, t.records [ record_index ].members, name, t.functions [ one.entity ].type, 0 ) >= 0 )
+				continue;
+
+			if ( shape.count == 0 || ( shape.count == 1 && convert_same_unqualified ( t, types_referred ( t.types, t.types.lists [ shape.first ] ), type ) ) )
+				continue;
+
+		}
+
+		int32_t made = scopes_declare ( t, t.records [ record_index ].members, name, one.kind );
+
+		t.symbols [ made ].entity = one.entity;
+		t.symbols [ made ].type = one.type;
+
+	}
+
+}
+
+void code::declarations_inherit_default ( translation& t, int32_t record_index ) {
+
+	int32_t name = names_intern ( t.names, DECLARATIONS_CONSTRUCTOR );
+	int32_t members = t.records [ record_index ].members;
+
+	for ( int32_t walk = scopes_head ( t, members, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( ( one.kind == symbol_kind::FUNCTION ? t.functions [ one.entity ].record : t.templates [ one.entity ].record ) == record_index )
+			return;
+
+	}
+
+	int32_t index = t.functions.count ( );
+	function& made = t.functions.emplace ( );
+
+	made.name = name;
+	made.scope = members;
+	made.context = members;
+	made.record = record_index;
+	made.type = types_function ( t.types, types_builtin ( type_kind::VOID ), nullptr, 0, false );
+	made.flags = FUNCTION_INLINE | FUNCTION_CONSTRUCTOR | FUNCTION_DEFAULTED | FUNCTION_IMPLICIT;
+	made.place = t.records [ record_index ].place;
+
+	int32_t declared = scopes_declare ( t, members, name, symbol_kind::FUNCTION );
+
+	t.symbols [ declared ].entity = index;
+	t.symbols [ declared ].type = t.functions [ index ].type;
+
+}
+
+bool code::declarations_using_one ( translation& t, int32_t holder ) {
+
+	int32_t place = t.at;
+	int32_t base = holder >= 0 ? declarations_inherited ( t ) : -1;
+
+	if ( base >= 0 ) {
+
+		declarations_inherit ( t, holder, base );
+
+		return true;
+
+	}
+
 	resolved named;
+
+	read_take ( t, KEYWORD_TYPENAME );
 
 	if ( !qualify_parse ( t, named, false ) || named.symbol < 0 || !named.qualified ) {
 
 		read_problem ( t, place, "using needs a qualified name" );
-		read_skip_statement ( t );
 
-		return;
+		return false;
+
+	}
+
+	if ( holder >= 0 && named.kind == symbol_kind::TYPE && types_is_record ( t.types, named.type ) && t.records [ types_at ( t.types, types_unqualified ( t.types, named.type ) ).entity ].members == named.scope ) {
+
+		declarations_inherit ( t, holder, types_at ( t.types, types_unqualified ( t.types, named.type ) ).entity );
+
+		return true;
 
 	}
 
@@ -195,7 +346,7 @@ void code::declarations_using ( translation& t ) {
 
 		symbol copied = t.symbols [ walk ];
 
-		if ( copied.name != named.name )
+		if ( copied.name != named.name || ( holder >= 0 && copied.kind == symbol_kind::FUNCTION && declarations_find_function ( t, t.current, copied.name, copied.type, t.functions [ copied.entity ].flags & FUNCTION_OBJECT ) >= 0 ) )
 			continue;
 
 		int32_t made = scopes_declare ( t, t.current, copied.name, copied.kind );
@@ -210,7 +361,7 @@ void code::declarations_using ( translation& t ) {
 
 	}
 
-	read_expect ( t, ";" );
+	return true;
 
 }
 

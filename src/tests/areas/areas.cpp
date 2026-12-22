@@ -55,6 +55,7 @@
 #include "tests/font_finding_tests/font_finding_tests.h"
 #include "tests/generator_tests/generator_tests.h"
 #include "tests/glean_tests/glean_tests.h"
+#include "tests/global_tests/global_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "tests/gpu_drawing_tests/gpu_drawing_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
@@ -62,6 +63,7 @@
 #include "tests/gradient_tests/gradient_tests.h"
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/gui_tests/gui_tests.h"
+#include "tests/guide_tests/guide_tests.h"
 #include "tests/hdr_tests/hdr_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
 #include "tests/hiding_tests/hiding_tests.h"
@@ -261,6 +263,7 @@ void tests::areas_add ( suite& into ) {
 	font_finding_tests ( into );
 	generator_tests ( into );
 	glean_tests ( into );
+	global_tests ( into );
 	gpu_tests ( into );
 	gpu_drawing_tests ( into );
 	gpu_reference_tests ( into );
@@ -268,6 +271,7 @@ void tests::areas_add ( suite& into ) {
 	gradient_tests ( into );
 	graph_tests ( into );
 	gui_tests ( into );
+	guide_tests ( into );
 	hdr_tests ( into );
 	hearing_tests ( into );
 	hiding_tests ( into );

@@ -8,6 +8,12 @@ namespace code {
 
 	bool system_windows_kit ( stock::text& root, stock::text& version );
 
+	bool system_windows_tools ( stock::text& root );
+
+	void system_add_folder ( const stock::text& folder, stock::list < stock::text >& out );
+
+	void system_include_folders ( stock::list < stock::text >& out );
+
 	void system_library_folders ( stock::list < stock::text >& out );
 
 	bool system_newest_version ( const stock::text& folder, stock::text& out );

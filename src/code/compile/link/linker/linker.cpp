@@ -1,6 +1,7 @@
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/layout/layout.h"
 #include "code/compile/link/image/image.h"
+#include "code/compile/link/map/map.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
@@ -693,25 +694,77 @@ bool code::link_load_member ( link_state& s, int32_t archive, int32_t member ) {
 
 }
 
+bool code::link_open_defaults ( link_state& s ) {
+
+	bool opened = false;
+
+	while ( s.opened_libraries.count ( ) < s.default_libraries.count ( ) ) {
+
+		stock::text name = s.default_libraries [ s.opened_libraries.count ( ) ];
+		stock::text found;
+
+		s.opened_libraries.push ( name );
+
+		if ( link_find_library ( s, name, found ) && link_add_file ( s, found ) )
+			opened = true;
+
+	}
+
+	return opened;
+
+}
+
+bool code::link_starts_globals ( const link_state& s ) {
+
+	for ( const link_input* in : s.inputs )
+		for ( const coff_section& one : in->object.sections )
+			if ( one.name.starts ( LINK_STARTERS ) )
+				return true;
+
+	return s.named.has ( "DllMain" );
+
+}
+
+void code::link_choose_start ( link_state& s ) {
+
+	bool library = s.options.kind == link_kind::DLL;
+	stock::text wanted ( library ? LINK_START_LIBRARY : s.options.subsystem == LINK_SUBSYSTEM_WINDOWS ? LINK_START_WINDOWS : LINK_START_CONSOLE );
+
+	link_open_defaults ( s );
+
+	bool found = s.named.has ( wanted );
+
+	for ( const archive_file* one : s.archives )
+		found = found || one->symbols.has ( wanted );
+
+	if ( found ) {
+
+		s.options.entry = wanted;
+
+		return;
+
+	}
+
+	if ( library && !link_starts_globals ( s ) )
+		return;
+
+	coff_object own = *s.options.start;
+
+	s.options.entry = s.options.start_name;
+	link_add_object ( s, stock::move ( own ), s.options.start->path );
+
+}
+
 bool code::link_pull ( link_state& s ) {
 
 	bool changed = true;
 
 	while ( changed ) {
 
-		changed = false;
+		changed = link_open_defaults ( s );
 
-		while ( s.opened_libraries.count ( ) < s.default_libraries.count ( ) ) {
-
-			stock::text name = s.default_libraries [ s.opened_libraries.count ( ) ];
-			stock::text found;
-
-			s.opened_libraries.push ( name );
-
-			if ( link_find_library ( s, name, found ) && link_add_file ( s, found ) )
-				changed = true;
-
-		}
+		for ( const stock::text& name : s.includes )
+			s.globals [ link_global_of ( s, name ) ].wanted = true;
 
 		for ( int32_t a = 0; a < s.alternate_from.count ( ); a++ ) {
 
@@ -882,11 +935,11 @@ bool code::link_run ( link_state& s, stock::list < uint8_t >& out ) {
 	for ( const stock::text& spec : s.options.exports )
 		link_export_spec ( s, spec );
 
+	if ( s.options.start && s.options.entry.empty ( ) )
+		link_choose_start ( s );
+
 	if ( !s.options.entry.empty ( ) )
 		s.globals [ link_global_of ( s, s.options.entry ) ].wanted = true;
-
-	for ( const stock::text& name : s.includes )
-		s.globals [ link_global_of ( s, name ) ].wanted = true;
 
 	for ( link_export& one : s.exports )
 		s.globals [ link_global_of ( s, one.target ) ].wanted = true;
@@ -909,6 +962,9 @@ bool code::link_run ( link_state& s, stock::list < uint8_t >& out ) {
 	}
 
 	image_write ( s, out );
+
+	if ( s.options.map )
+		map_write ( s, *s.options.map );
 
 	return s.errors == 0;
 

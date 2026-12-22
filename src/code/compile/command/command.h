@@ -24,6 +24,7 @@ namespace code {
 		stock::text output;
 		stock::text entry;
 		stock::text target;
+		stock::text map;
 		uint64_t stack = COMMAND_STACK;
 		int32_t level = 0;
 		bool compile_only = false;

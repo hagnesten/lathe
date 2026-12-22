@@ -26,6 +26,9 @@ int32_t code::layout_output_of ( const coff_section& one ) {
 	if ( one.name.starts ( ".tls" ) )
 		return LINK_OUT_TLS;
 
+	if ( one.name == ".fptable" )
+		return LINK_OUT_LOCKED;
+
 	if ( one.flags & ( COFF_CODE | COFF_EXECUTE ) )
 		return LINK_OUT_TEXT;
 
@@ -383,12 +386,13 @@ void code::layout_export_sizes ( link_state& s ) {
 
 void code::layout_place ( link_state& s ) {
 
-	const char* names [ LINK_OUT_COUNT ] = { ".text", ".rdata", ".data", ".pdata", ".tls", ".reloc" };
+	const char* names [ LINK_OUT_COUNT ] = { ".text", ".rdata", ".data", ".pdata", ".tls", ".fptable", ".reloc" };
 	const uint32_t flags [ LINK_OUT_COUNT ] = {
 		COFF_CODE | COFF_EXECUTE | COFF_READ,
 		COFF_INITIALIZED | COFF_READ,
 		COFF_INITIALIZED | COFF_READ | COFF_WRITE,
 		COFF_INITIALIZED | COFF_READ,
+		COFF_INITIALIZED | COFF_READ | COFF_WRITE,
 		COFF_INITIALIZED | COFF_READ | COFF_WRITE,
 		COFF_INITIALIZED | COFF_READ | COFF_DISCARDABLE
 	};

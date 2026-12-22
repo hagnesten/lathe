@@ -286,6 +286,16 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 		case symbol_kind::FUNCTION:
 		case symbol_kind::TEMPLATE: {
 
+			if ( found.kind == symbol_kind::TEMPLATE && !found.has_arguments && qualify_names_class ( t, t.symbols [ found.symbol ].entity ) ) {
+
+				made.kind = operand_kind::TYPE;
+				made.type = types_auto ( t.types, t.symbols [ found.symbol ].entity );
+
+				return made;
+
+			}
+
+
 			made.kind = operand_kind::OVERLOADS;
 			made.symbol = found.symbol;
 			made.type = types_builtin ( type_kind::VOID );
@@ -419,7 +429,18 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 		made.lvalue = true;
 		made.type = one.type;
 
-		if ( one.symbol >= 0 && t.module.symbols [ one.symbol ].kind == ir_symbol_kind::THREAD ) {
+		if ( one.symbol < 0 ) {
+
+			made.type = types_referred ( t.types, one.type );
+
+			return made;
+
+		}
+
+		if ( !t.discard )
+			statics_start ( t, index );
+
+		if ( t.module.symbols [ one.symbol ].kind == ir_symbol_kind::THREAD ) {
 
 			made.value = lower_thread_address ( t, one.symbol, statics_thread_support ( t ) );
 

@@ -8,6 +8,10 @@ namespace code {
 
 	operand expressions_closure ( translation& t, int32_t record_index, int32_t function_index, const stock::list < int32_t >& explicit_captures, int32_t this_capture, int32_t this_place, int32_t capture_default, int32_t place, int32_t parameters_at, int32_t body, int32_t result );
 
+	operand expressions_previewed ( translation& t, int32_t index );
+
+	operand expressions_captured ( translation& t, int32_t record_index, const stock::list < int32_t >& captures, int32_t place );
+
 	int32_t expressions_closure_field ( translation& t, int32_t record_index, int32_t name, int32_t type, int32_t place );
 
 }

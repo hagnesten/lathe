@@ -16,6 +16,6 @@ namespace code {
 
 	bool declarations_base ( translation& t, int32_t record_index );
 
-	bool declarations_bases ( translation& t, int32_t record_index );
+	bool declarations_each ( translation& t, int32_t holder, bool ( *read_one ) ( translation& t, int32_t holder ) );
 
 }

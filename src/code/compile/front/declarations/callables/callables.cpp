@@ -2,11 +2,32 @@
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/declarations/templated/templated.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
+
+int32_t code::declarations_borrowed ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags ) {
+
+	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( one.kind != symbol_kind::FUNCTION || one.scope != scope )
+			continue;
+
+		const function& made = t.functions [ one.entity ];
+
+		if ( made.record != t.scopes [ scope ].entity && made.type == type && ( made.flags & FUNCTION_OBJECT ) == object_flags )
+			return walk;
+
+	}
+
+	return -1;
+
+}
 
 int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags ) {
 
@@ -18,6 +39,9 @@ int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_
 			continue;
 
 		const function& made = t.functions [ one.entity ];
+
+		if ( t.scopes [ scope ].kind == scope_kind::RECORD && made.record != t.scopes [ scope ].entity )
+			continue;
 
 		if ( made.type == type && ( made.flags & FUNCTION_OBJECT ) == object_flags )
 			return one.entity;
@@ -32,7 +56,7 @@ bool code::declarations_copies_own ( translation& t, int32_t record, const decla
 
 	const type_entry shape = types_at ( t.types, named.type );
 
-	return named.name == names_intern ( t.names, "operator=" ) && shape.count == 1 && convert_same_unqualified ( t, types_referred ( t.types, t.types.lists [ shape.first ] ), t.records [ record ].type );
+	return ( named.special == FUNCTION_CONSTRUCTOR || named.name == names_intern ( t.names, "operator=" ) ) && shape.count == 1 && convert_same_unqualified ( t, types_referred ( t.types, t.types.lists [ shape.first ] ), t.records [ record ].type );
 
 }
 
@@ -42,6 +66,19 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	int32_t record = record_index;
 	int32_t context = t.current;
 	bool instantiating = t.instantiating >= 0;
+	int32_t matched = t.replaces_member && !instantiating ? templated_matching ( t, named ) : -1;
+
+	if ( matched >= 0 ) {
+
+		const function& chosen = t.functions [ matched ];
+
+		named.template_index = chosen.template_index;
+		named.has_arguments = true;
+		named.arguments.clear ( );
+		named.arguments.add ( t.types.arguments.data ( ) + chosen.arguments_first, chosen.arguments_count );
+
+	}
+
 	bool specializing = named.template_index >= 0 && named.has_arguments;
 
 	if ( instantiating ) {
@@ -182,7 +219,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	}
 
-	bool fresh = existing < 0 || ( specializing && t.functions [ existing ].name < 0 );
+	bool fresh = existing < 0 || ( specializing && ( t.functions [ existing ].flags & FUNCTION_SPECIALIZED ) == 0 );
 	int32_t index = existing >= 0 ? existing : t.functions.count ( );
 
 	if ( existing < 0 )
@@ -200,6 +237,8 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.type = named.type;
 		made.flags = flags;
 		made.place = named.place;
+		made.parameters_first = named.parameters_first;
+		made.noexcept_first = named.noexcept_first;
 		made.parameter_names = named.parameter_names;
 		made.defaults_first = named.defaults_first;
 		made.defaults_end = named.defaults_end;
@@ -224,13 +263,17 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		} else {
 
-			int32_t declared = scopes_declare ( t, scope, named.name, symbol_kind::FUNCTION );
+			int32_t declared = record >= 0 ? declarations_borrowed ( t, scope, named.name, named.type, named.object_flags ) : -1;
+
+			if ( declared < 0 )
+				declared = scopes_declare ( t, scope, named.name, symbol_kind::FUNCTION );
+
 
 			t.symbols [ declared ].entity = index;
 			t.symbols [ declared ].type = named.type;
 			t.symbols [ declared ].friend_of = given.is_friend ? scopes_record_of ( t, given.friend_scope ) : -1;
 
-			if ( record >= 0 && declarations_copies_own ( t, record, named ) && !( read_mark ( t, "=" ) && read_is ( t, KEYWORD_DEFAULT, 1 ) ) )
+			if ( record >= 0 && named.special == 0 && declarations_copies_own ( t, record, named ) && !( read_mark ( t, "=" ) && read_is ( t, KEYWORD_DEFAULT, 1 ) ) )
 				t.records [ record ].user_assign = true;
 
 		}

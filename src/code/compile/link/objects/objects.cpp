@@ -143,7 +143,8 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 		if ( !defined )
 			continue;
 
-		bool comdat = one.shared && !one.local;
+		bool follows = one.follows >= 0 && module.symbols [ one.follows ].shared;
+		bool comdat = follows || ( one.shared && !one.local );
 		bool zeroed = one.kind == ir_symbol_kind::ZEROED && one.section.empty ( );
 		const char* name = !one.section.empty ( ) ? one.section.get ( ) : function ? ".text$mn" : one.kind == ir_symbol_kind::READ_ONLY ? ".rdata" : one.kind == ir_symbol_kind::ZEROED ? ".bss" : one.kind == ir_symbol_kind::THREAD ? ".tls$" : ".data";
 		uint32_t flags = function ? COFF_CODE | COFF_EXECUTE | COFF_READ : one.kind == ir_symbol_kind::READ_ONLY ? COFF_INITIALIZED | COFF_READ : zeroed ? COFF_UNINITIALIZED | COFF_READ | COFF_WRITE : COFF_INITIALIZED | COFF_READ | COFF_WRITE;
@@ -151,7 +152,8 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 		int32_t section = coff_add_section ( out, name, flags | ( comdat ? COFF_LINK_COMDAT : 0u ), align );
 		coff_section& made = out.sections [ section - 1 ];
 
-		made.pick = comdat ? COFF_PICK_ANY : 0;
+		made.pick = follows ? COFF_PICK_ASSOCIATIVE : comdat ? COFF_PICK_ANY : 0;
+		made.associate = follows ? section_of [ one.follows ] : 0;
 
 		if ( function ) {
 
@@ -275,41 +277,5 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 		objects_unwind_sections ( out, section_of [ s ], mine [ s ], generated.code.bytes.count ( ), generated.code.unwind, comdat, generated.code.handler_at, handler );
 
 	}
-
-}
-
-void code::objects_start ( coff_object& out ) {
-
-	const uint8_t bytes [ 22 ] = { 0x48, 0x83, 0xEC, 0x28, 0x31, 0xC9, 0x31, 0xD2, 0xE8, 0x00, 0x00, 0x00, 0x00, 0x89, 0xC1, 0xFF, 0x15, 0x00, 0x00, 0x00, 0x00, 0xCC };
-	const uint8_t unwind [ 8 ] = { 0x01, 0x04, 0x01, 0x00, 0x04, 0x42, 0x00, 0x00 };
-
-	out = coff_object ( );
-	out.path = stock::text ( "<start>" );
-
-	int32_t section = coff_add_section ( out, ".text$mn", COFF_CODE | COFF_EXECUTE | COFF_READ, 16 );
-
-	out.sections [ section - 1 ].bytes.add ( bytes, 22 );
-	out.sections [ section - 1 ].size = 22;
-	objects_section_symbol ( out, section );
-
-	int32_t start = coff_add_symbol ( out, stock::text ( OBJECTS_START_SYMBOL ), section, 0, COFF_STORAGE_EXTERNAL );
-	int32_t called = coff_add_symbol ( out, stock::text ( OBJECTS_MAIN_SYMBOL ), COFF_UNDEFINED, 0, COFF_STORAGE_EXTERNAL );
-	int32_t exit = coff_add_symbol ( out, stock::text ( "__imp_" OBJECTS_EXIT_NAME ), COFF_UNDEFINED, 0, COFF_STORAGE_EXTERNAL );
-	coff_relocation call;
-	coff_relocation leave;
-	stock::list < uint8_t > info;
-
-	out.symbols [ start ].type = COFF_TYPE_FUNCTION;
-	out.symbols [ called ].type = COFF_TYPE_FUNCTION;
-	call.offset = 9;
-	call.symbol = called;
-	call.kind = COFF_AMD64_REL32;
-	leave.offset = 17;
-	leave.symbol = exit;
-	leave.kind = COFF_AMD64_REL32;
-	out.sections [ section - 1 ].relocations.push ( call );
-	out.sections [ section - 1 ].relocations.push ( leave );
-	info.add ( unwind, 8 );
-	objects_unwind_sections ( out, section, start, 22, info, false );
 
 }

@@ -92,6 +92,7 @@ SOURCES = \
 	src/code/compile/front/declarations/spaces/spaces.cpp \
 	src/code/compile/front/declarations/special/special.cpp \
 	src/code/compile/front/declarations/specifiers/specifiers.cpp \
+	src/code/compile/front/declarations/templated/templated.cpp \
 	src/code/compile/front/declarations/units/units.cpp \
 	src/code/compile/front/deduction/deduction.cpp \
 	src/code/compile/front/dynamic/dynamic.cpp \
@@ -110,6 +111,7 @@ SOURCES = \
 	src/code/compile/front/expressions/rest/rest.cpp \
 	src/code/compile/front/expressions/unary/unary.cpp \
 	src/code/compile/front/expressions/values/values.cpp \
+	src/code/compile/front/guides/guides.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/instances/instances.cpp \
 	src/code/compile/front/literals/literals.cpp \
@@ -135,6 +137,7 @@ SOURCES = \
 	src/code/compile/front/statics/statics.cpp \
 	src/code/compile/front/supplied/supplied.cpp \
 	src/code/compile/front/templates/templates.cpp \
+	src/code/compile/front/throws/throws.cpp \
 	src/code/compile/front/translate/translate.cpp \
 	src/code/compile/front/types/types.cpp \
 	src/code/compile/link/archives/archives.cpp \
@@ -143,6 +146,7 @@ SOURCES = \
 	src/code/compile/link/inspect/inspect.cpp \
 	src/code/compile/link/layout/layout.cpp \
 	src/code/compile/link/linker/linker.cpp \
+	src/code/compile/link/map/map.cpp \
 	src/code/compile/link/memory/memory.cpp \
 	src/code/compile/link/objects/objects.cpp \
 	src/code/compile/link/system/system.cpp \
@@ -152,6 +156,7 @@ SOURCES = \
 	src/code/compile/middle/sequence/sequence.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
 	src/code/compile/middle/wide/wide.cpp \
+	src/code/compile/start/start.cpp \
 	src/code/compile/units/units.cpp \
 	src/code/live/checks/checks.cpp \
 	src/code/live/screen/screen.cpp \
@@ -651,6 +656,7 @@ SOURCES = \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
+	src/tests/global_tests/global_tests.cpp \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.cpp \
 	src/tests/gpu_reference_tests/gpu_reference_tests.cpp \
 	src/tests/gpu_resources_tests/gpu_resources_tests.cpp \
@@ -658,6 +664,7 @@ SOURCES = \
 	src/tests/gradient_tests/gradient_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
+	src/tests/guide_tests/guide_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
 	src/tests/hiding_tests/hiding_tests.cpp \
@@ -1005,6 +1012,7 @@ HEADERS = \
 	src/code/compile/front/declarations/spaces/spaces.h \
 	src/code/compile/front/declarations/special/special.h \
 	src/code/compile/front/declarations/specifiers/specifiers.h \
+	src/code/compile/front/declarations/templated/templated.h \
 	src/code/compile/front/declarations/units/units.h \
 	src/code/compile/front/deduction/deduction.h \
 	src/code/compile/front/dynamic/dynamic.h \
@@ -1024,6 +1032,7 @@ HEADERS = \
 	src/code/compile/front/expressions/rest/rest.h \
 	src/code/compile/front/expressions/unary/unary.h \
 	src/code/compile/front/expressions/values/values.h \
+	src/code/compile/front/guides/guides.h \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/instances/instances.h \
 	src/code/compile/front/literals/literals.h \
@@ -1049,6 +1058,7 @@ HEADERS = \
 	src/code/compile/front/statics/statics.h \
 	src/code/compile/front/supplied/supplied.h \
 	src/code/compile/front/templates/templates.h \
+	src/code/compile/front/throws/throws.h \
 	src/code/compile/front/translate/translate.h \
 	src/code/compile/front/types/types.h \
 	src/code/compile/front/unit/unit.h \
@@ -1058,6 +1068,7 @@ HEADERS = \
 	src/code/compile/link/inspect/inspect.h \
 	src/code/compile/link/layout/layout.h \
 	src/code/compile/link/linker/linker.h \
+	src/code/compile/link/map/map.h \
 	src/code/compile/link/memory/memory.h \
 	src/code/compile/link/objects/objects.h \
 	src/code/compile/link/system/system.h \
@@ -1067,6 +1078,7 @@ HEADERS = \
 	src/code/compile/middle/sequence/sequence.h \
 	src/code/compile/middle/ssa/ssa.h \
 	src/code/compile/middle/wide/wide.h \
+	src/code/compile/start/start.h \
 	src/code/compile/units/units.h \
 	src/code/live/checks/checks.h \
 	src/code/live/screen/screen.h \
@@ -1591,6 +1603,7 @@ HEADERS = \
 	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/glean_tests/glean_tests.h \
+	src/tests/global_tests/global_tests.h \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.h \
 	src/tests/gpu_reference_tests/gpu_reference_tests.h \
 	src/tests/gpu_resources_tests/gpu_resources_tests.h \
@@ -1598,6 +1611,7 @@ HEADERS = \
 	src/tests/gradient_tests/gradient_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/gui_tests/gui_tests.h \
+	src/tests/guide_tests/guide_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
 	src/tests/hiding_tests/hiding_tests.h \

@@ -1,4 +1,5 @@
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/scopes/scopes.h"
 
 void code::mangle_number ( int64_t value, stock::writer& out ) {
@@ -170,7 +171,12 @@ void code::mangle_template_id ( translation& t, int32_t name, const template_arg
 
 	given.add ( arguments, count );
 	out.add ( "?$" );
-	mangle_piece ( fresh, names_letters ( t.names, name ), names_size ( t.names, name ), out );
+
+	if ( stock::equal ( names_letters ( t.names, name ), DECLARATIONS_CONSTRUCTOR ) )
+		out.add ( "?0" );
+	else if ( !mangle_operator ( t, name, out ) )
+		mangle_piece ( fresh, names_letters ( t.names, name ), names_size ( t.names, name ), out );
+
 
 	for ( const template_argument& one : given )
 		mangle_argument ( t, fresh, one, out );
@@ -555,7 +561,7 @@ void code::mangle_function_name ( translation& t, mangle_state& state, int32_t f
 
 		out.add ( "?_E" );
 
-	} else if ( one.flags & FUNCTION_CONSTRUCTOR ) {
+	} else if ( ( one.flags & FUNCTION_CONSTRUCTOR ) && one.template_index < 0 ) {
 
 		out.add ( "?0" );
 

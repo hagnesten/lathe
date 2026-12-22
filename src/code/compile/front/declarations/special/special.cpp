@@ -3,6 +3,7 @@
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/guides/guides.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/outside/outside.h"
@@ -246,145 +247,140 @@ int32_t code::declarations_conversion_name ( translation& t, int32_t type ) {
 
 }
 
-int32_t code::declarations_conversion ( translation& t, int32_t record_index, int32_t qualified_scope, const specifiers& given ) {
+uint32_t code::declarations_special_find ( translation& t, specifiers& given, int32_t& record_index, int32_t& scope ) {
 
-	declarator named;
-	stock::list < int32_t > types;
-	bool variadic = false;
+	int32_t start = t.at;
 
+	record_index = scopes_record_of ( t, t.current );
+	scope = -1;
 
-	named.place = t.at;
-	named.scope = qualified_scope;
-	t.at++;
+	if ( !declarations_special_words ( t, given ) ) {
 
-	int32_t result = declarations_conversion_type ( t );
+		t.at = start;
 
-	if ( result == 0 ) {
-
-		read_skip_statement ( t );
-
-		return -1;
+		return 0;
 
 	}
 
-	named.name = declarations_conversion_name ( t, result );
+	if ( record_index >= 0 ) {
 
-	if ( !read_mark ( t, "(" ) ) {
+		int32_t name = t.records [ record_index ].name;
 
-		read_problem ( t, t.at, "expected ( ) after the conversion function's type" );
-		read_skip_statement ( t );
+		if ( read_mark ( t, "~" ) && read_is ( t, name, 1 ) && read_mark ( t, "(", 2 ) )
+			return FUNCTION_DESTRUCTOR;
 
-		return -1;
+		if ( read_is ( t, name ) && read_mark ( t, "(", 1 ) )
+			return FUNCTION_CONSTRUCTOR;
 
-	}
-
-	declarations_parameters ( t, named, types, variadic );
-
-	if ( !types.empty ( ) || variadic )
-		read_problem ( t, named.place, "a conversion function takes no parameters" );
-
-	for ( ;; ) {
-
-		read_skip_attributes ( t );
-
-		if ( read_take ( t, KEYWORD_CONST ) ) {
-
-			named.object_flags |= FUNCTION_CONST;
-
-			continue;
-
-		}
-
-		if ( read_take ( t, KEYWORD_NOEXCEPT ) ) {
-
-			named.no_throw = !( read_mark ( t, "(" ) && read_is ( t, KEYWORD_FALSE, 1 ) );
-
-			if ( read_mark ( t, "(" ) )
-				read_skip_balanced ( t );
-
-			continue;
-
-		}
-
-		if ( read_take ( t, KEYWORD_VOLATILE ) || read_take_mark ( t, "&" ) || read_take_mark ( t, "&&" ) || read_take ( t, KEYWORD_OVERRIDE ) || read_take ( t, KEYWORD_FINAL ) )
-			continue;
-
-		break;
+		if ( declarations_is_conversion ( t, t.at ) )
+			return FUNCTION_CONVERSION;
 
 	}
 
-	named.type = types_function ( t.types, result, nullptr, 0, false );
+	bool destructor = false;
+	int32_t name_at = -1;
 
-	int32_t index = declarations_function ( t, given, named, record_index );
+	record_index = declarations_special_owner ( t, destructor, name_at );
 
-	if ( index >= 0 ) {
+	if ( record_index < 0 ) {
 
-		t.functions [ index ].flags |= FUNCTION_CONVERSION | ( given.is_explicit ? FUNCTION_EXPLICIT : 0u );
+		t.at = start;
 
-		if ( t.records [ record_index ].conversions.find ( index ) < 0 )
-			t.records [ record_index ].conversions.push ( index );
+		return 0;
 
 	}
 
-	if ( !named.has_body && !read_expect ( t, ";" ) )
-		read_skip_statement ( t );
+	t.at = name_at;
+	scope = t.records [ record_index ].members;
 
-	return index;
+	return declarations_is_conversion ( t, name_at ) ? FUNCTION_CONVERSION : destructor ? FUNCTION_DESTRUCTOR : FUNCTION_CONSTRUCTOR;
 
 }
 
-int32_t code::declarations_special ( translation& t, int32_t record_index, int32_t qualified_scope, bool destructor, specifiers& given ) {
+bool code::declarations_special_declarator ( translation& t, uint32_t kind, int32_t scope, declarator& named ) {
 
-	declarator named;
 	stock::list < int32_t > types;
 	bool variadic = false;
-	int32_t inits_first = -1;
-	int32_t inits_end = -1;
+	int32_t outside = t.current;
+	int32_t result = types_builtin ( type_kind::VOID );
 
+	named.place = t.at;
+	named.scope = scope;
+	named.special = kind;
 
-	if ( given.is_virtual && !destructor ) {
+	if ( scope >= 0 )
+		t.current = declarations_inside ( t, scope );
+
+	if ( kind == FUNCTION_CONVERSION ) {
+
+		t.at++;
+		result = declarations_conversion_type ( t );
+
+		if ( result != 0 && !read_mark ( t, "(" ) ) {
+
+			read_problem ( t, t.at, "expected ( ) after the conversion function's type" );
+			result = 0;
+
+		}
+
+		if ( result == 0 ) {
+
+			t.current = outside;
+
+			return false;
+
+		}
+
+		named.name = declarations_conversion_name ( t, result );
+
+	} else {
+
+		named.name = names_intern ( t.names, kind == FUNCTION_DESTRUCTOR ? DECLARATIONS_DESTRUCTOR : DECLARATIONS_CONSTRUCTOR );
+		t.at += kind == FUNCTION_DESTRUCTOR ? 2 : 1;
+
+	}
+
+	named.parameters_first = t.at;
+	declarations_parameters ( t, named, types, variadic );
+	declarations_after_parameters ( t, named );
+	t.current = outside;
+
+	if ( kind != FUNCTION_CONSTRUCTOR && ( !types.empty ( ) || variadic ) )
+		read_problem ( t, named.place, kind == FUNCTION_DESTRUCTOR ? "a destructor takes no parameters" : "a conversion function takes no parameters" );
+
+	named.type = types_function ( t.types, result, types.data ( ), types.count ( ), variadic );
+
+	if ( kind == FUNCTION_CONSTRUCTOR && read_take_mark ( t, ":" ) ) {
+
+		named.inits_first = t.at;
+		declarations_skip_initializers ( t );
+		named.inits_end = t.at;
+
+		if ( !read_mark ( t, "{" ) )
+			read_problem ( t, t.at, "expected the constructor's body after its initializers" );
+
+	}
+
+	return !read_failed ( t );
+
+}
+
+void code::declarations_special ( translation& t, uint32_t kind, int32_t record_index, int32_t scope, specifiers& given ) {
+
+	declarator named;
+
+	if ( given.is_virtual && kind == FUNCTION_CONSTRUCTOR ) {
 
 		read_problem ( t, given.place, "a constructor cannot be virtual" );
 		given.is_virtual = false;
 
 	}
 
-	named.place = t.at;
-	named.scope = qualified_scope;
-	named.name = names_intern ( t.names, destructor ? DECLARATIONS_DESTRUCTOR : DECLARATIONS_CONSTRUCTOR );
-	t.at += destructor ? 2 : 1;
+	if ( !declarations_special_declarator ( t, kind, scope, named ) ) {
 
-	int32_t outside = t.current;
+		read_skip_statement ( t );
 
-	if ( qualified_scope >= 0 )
-		t.current = declarations_inside ( t, qualified_scope );
-
-	declarations_parameters ( t, named, types, variadic );
-	t.current = outside;
-
-	while ( read_is ( t, KEYWORD_NOEXCEPT ) ) {
-
-		t.at++;
-
-		if ( read_mark ( t, "(" ) )
-			read_skip_balanced ( t );
-
-	}
-
-	if ( destructor && !types.empty ( ) )
-		read_problem ( t, named.place, "a destructor takes no parameters" );
-
-	named.type = types_function ( t.types, types_builtin ( type_kind::VOID ), types.data ( ), types.count ( ), variadic );
-
-	if ( !destructor && read_mark ( t, ":" ) ) {
-
-		t.at++;
-		inits_first = t.at;
-		declarations_skip_initializers ( t );
-		inits_end = t.at;
-
-		if ( !read_mark ( t, "{" ) )
-			read_problem ( t, t.at, "expected the constructor's body after its initializers" );
+		return;
 
 	}
 
@@ -394,27 +390,32 @@ int32_t code::declarations_special ( translation& t, int32_t record_index, int32
 
 		function& made = t.functions [ index ];
 		record& owner = t.records [ record_index ];
+		bool written = ( made.flags & ( FUNCTION_DEFAULTED | FUNCTION_DELETED ) ) == 0;
 
-		made.flags |= ( destructor ? FUNCTION_DESTRUCTOR : FUNCTION_CONSTRUCTOR ) | ( given.is_explicit ? FUNCTION_EXPLICIT : 0u );
+		made.flags |= kind | ( given.is_explicit ? FUNCTION_EXPLICIT : 0u );
 
-		if ( inits_first >= 0 ) {
+		if ( named.inits_first >= 0 ) {
 
-			made.inits_first = inits_first;
-			made.inits_end = inits_end;
+			made.inits_first = named.inits_first;
+			made.inits_end = named.inits_end;
 
 		}
 
-		if ( destructor ) {
+		if ( kind == FUNCTION_DESTRUCTOR ) {
 
 			owner.user_destructor = ( made.flags & FUNCTION_DEFAULTED ) == 0 || ( made.flags & FUNCTION_VIRTUAL );
 
-		} else {
+		} else if ( kind == FUNCTION_CONSTRUCTOR ) {
 
 			owner.user_constructor = true;
-			owner.provided_constructor = owner.provided_constructor || ( made.flags & ( FUNCTION_DEFAULTED | FUNCTION_DELETED ) ) == 0;
+			owner.provided_constructor = owner.provided_constructor || written;
 
-			if ( ( made.flags & FUNCTION_DEFAULTED ) == 0 && types.count ( ) == 1 && types_is_reference ( t.types, types [ 0 ] ) && convert_same_unqualified ( t, types_at ( t.types, types [ 0 ] ).base, owner.type ) )
+			if ( t.instantiating < 0 && ( made.flags & FUNCTION_DEFAULTED ) == 0 && declarations_copies_own ( t, record_index, named ) )
 				owner.user_copy = true;
+
+		} else if ( t.instantiating < 0 && owner.conversions.find ( index ) < 0 ) {
+
+			owner.conversions.push ( index );
 
 		}
 
@@ -423,6 +424,22 @@ int32_t code::declarations_special ( translation& t, int32_t record_index, int32
 	if ( !named.has_body && !read_expect ( t, ";" ) )
 		read_skip_statement ( t );
 
-	return index;
+}
+
+bool code::declarations_signature ( translation& t, specifiers& given, declarator& named ) {
+
+	if ( guides_named ( t ) >= 0 )
+		return guides_declarator ( t, given, named );
+
+	int32_t record_index = -1;
+	int32_t scope = -1;
+	uint32_t kind = declarations_special_find ( t, given, record_index, scope );
+
+	if ( kind != 0 )
+		return declarations_special_declarator ( t, kind, scope, named );
+
+	given = specifiers ( );
+
+	return declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false );
 
 }

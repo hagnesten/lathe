@@ -50,6 +50,10 @@ code::operand code::expressions_lambda ( translation& t ) {
 
 	}
 
+	for ( int32_t i = 0; i < t.previewed.count ( ); i++ )
+		if ( t.previewed [ i ].place == place && t.previewed [ i ].emission == t.emit )
+			return expressions_previewed ( t, i );
+
 	int32_t capture_default = 0;
 	int32_t this_capture = 0;
 	int32_t this_place = -1;
@@ -287,6 +291,38 @@ code::operand code::expressions_closure ( translation& t, int32_t record_index, 
 		t.records [ record_index ].ends_zero = true;
 
 	}
+
+	if ( t.previewing ) {
+
+		previewed_lambda& seen = t.previewed.emplace ( );
+
+		seen.place = place;
+		seen.end = t.at;
+		seen.emission = t.emit;
+		seen.record = record_index;
+		seen.captures = captures;
+
+	}
+
+	return expressions_captured ( t, record_index, captures, place );
+
+}
+
+code::operand code::expressions_previewed ( translation& t, int32_t index ) {
+
+	const previewed_lambda seen = t.previewed [ index ];
+
+	t.previewed.remove ( index );
+	t.at = seen.end;
+
+	if ( t.previewing )
+		t.previewed.push ( seen );
+
+	return expressions_captured ( t, seen.record, seen.captures, seen.place );
+
+}
+
+code::operand code::expressions_captured ( translation& t, int32_t record_index, const stock::list < int32_t >& captures, int32_t place ) {
 
 	operand closure = expressions_temporary ( t, t.records [ record_index ].type, place );
 

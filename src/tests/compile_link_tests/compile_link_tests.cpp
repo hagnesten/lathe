@@ -2,6 +2,7 @@
 #include "code/compile/units/units.h"
 #include "code/compile/link/archives/archives.h"
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/start/start.h"
 #include "code/compile/link/inspect/inspect.h"
 #include "code/compile/link/image/image.h"
 #include "code/compile/link/system/system.h"
@@ -42,6 +43,9 @@ bool tests::link_compile ( const char* letters, const char* name, code::coff_obj
 
 	code::unit_settings settings;
 	code::problems problems;
+
+	settings.starts_globals = true;
+
 	bool fine = code::units_compile_text ( name, letters, stock::length ( letters ), settings, out, problems );
 
 	return report.expect ( fine, fine ? "the unit compiles" : link_problems_text ( problems ).get ( ) );
@@ -347,27 +351,28 @@ void tests::link_makes_a_program_that_runs ( check& report ) {
 	if ( !link_compile ( "int answer ( int x ) {\n\treturn x * 6;\n}\nint main ( ) {\n\treturn answer ( 7 );\n}\n", "main.cpp", objects.emplace ( ), report ) )
 		return;
 
-	code::objects_start ( objects.emplace ( ) );
-
 	code::link_options options;
 	code::problems problems;
+	code::coff_object start;
 	stock::list < uint8_t > image;
-	code::link_known_import exit;
 
-	exit.dll = stock::text ( OBJECTS_EXIT_DLL );
-	exit.name = stock::text ( OBJECTS_EXIT_NAME );
 	options.kind = code::link_kind::EXECUTABLE;
-	options.entry = stock::text ( OBJECTS_START_SYMBOL );
 	options.output = stock::text ( "answer.exe" );
-	options.known.push ( exit );
 
-	if ( !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
+	if ( !report.expect ( code::start_make ( options, start, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
 		return;
 
 	code::inspect_image seen;
 	stock::writer why;
 
-	report.expect ( code::inspect_read ( image.data ( ), image.count ( ), seen, why ) && !seen.dll && seen.entry > 0 && seen.imports.count ( ) == 1 && seen.imports [ 0 ].name == "ExitProcess" && seen.imports [ 0 ].dll == "kernel32.dll", "an executable that imports ExitProcess from kernel32.dll" );
+	report.expect ( code::inspect_read ( image.data ( ), image.count ( ), seen, why ) && !seen.dll && seen.entry > 0 && seen.imports.count ( ) == START_IMPORTS && seen.imports [ 0 ].dll == "kernel32.dll", "an executable that imports only what its start needs, from kernel32.dll" );
+
+	bool leaves = false;
+
+	for ( const code::inspect_import& one : seen.imports )
+		leaves = leaves || one.name == "ExitProcess";
+
+	report.expect ( leaves, "ExitProcess is one of them" );
 
 	if ( !link_windows ( report ) )
 		return;

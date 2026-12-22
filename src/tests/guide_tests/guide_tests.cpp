@@ -1,0 +1,171 @@
+#include "tests/guide_tests/guide_tests.h"
+#include "tests/conformance_tests/conformance_tests.h"
+
+void tests::constructor_templates_deduce_and_forward ( check& report ) {
+
+	language_runs ( R"(
+		template < class type > type&& forward ( type& given ) { return static_cast < type&& > ( given ); }
+		struct counted {
+			int copies = 0, moves = 0;
+			counted ( ) { }
+			counted ( const counted& given ) : copies ( given.copies + 1 ), moves ( given.moves ) { }
+			counted ( counted&& given ) : copies ( given.copies ), moves ( given.moves + 1 ) { }
+		};
+		template < class first, class second > struct pair {
+			first a;
+			second b;
+			template < class one, class two > pair ( one&& x, two&& y ) : a ( forward < one > ( x ) ), b ( forward < two > ( y ) ) { }
+			template < class one, class two > pair ( const pair < one, two >& given );
+		};
+		template < class first, class second > template < class one, class two > pair < first, second >::pair ( const pair < one, two >& given ) : a ( static_cast < first > ( given.a ) ), b ( static_cast < second > ( given.b ) ) { }
+		struct any { int size; template < class type > any ( const type& ) : size ( sizeof ( type ) ) { } };
+		int measure ( any given ) { return given.size; }
+		int failed ( ) {
+			counted kept;
+			pair < counted, int > held ( kept, 7 );
+			if ( held.a.copies != 1 || held.a.moves != 0 || held.b != 7 ) return 1;
+			pair < counted, int > moved ( counted ( ), 7 );
+			if ( moved.a.copies != 0 || moved.a.moves != 1 ) return 2;
+			pair < int, char > small ( 3, 'x' );
+			pair < double, int > wide ( small );
+			if ( wide.a != 3.0 || wide.b != 'x' ) return 3;
+			return measure ( 2.5 ) == 8 && measure ( 'x' ) == 1 ? 0 : 4;
+		}
+	)", "[class.ctor] constructor templates in the class and after it, and as conversions of arguments", report );
+
+}
+
+void tests::conversion_templates_follow_the_target ( check& report ) {
+
+	language_runs ( R"(
+		struct zero { template < class type > operator type* ( ) const { return nullptr; } template < class type > explicit operator type ( ) const { return type ( 9 ); } };
+		int read ( const int* given ) { return given ? 1 : 2; }
+		int failed ( ) {
+			zero none;
+			const char* text = none;
+			if ( text != nullptr || read ( none ) != 2 ) return 1;
+			return static_cast < int > ( none ) == 9 ? 0 : 2;
+		}
+	)", "[temp.deduct.conv] conversion function templates", report );
+
+}
+
+void tests::class_arguments_come_from_constructors ( check& report ) {
+
+	language_runs ( R"(
+		alignas ( 16 ) char heap [ 64 ];
+		void* operator new ( unsigned long long ) { return heap; }
+		void operator delete ( void* ) noexcept { }
+		int calls = 0;
+		template < class work > struct later { work run; explicit later ( work given ) : run ( given ) { } ~later ( ) { run ( ); } };
+		template < class type, int size > struct view {
+			using value_type = type;
+			const value_type* first;
+			static constexpr int count = size;
+			view ( const value_type ( &given ) [ size ] ) : first ( given ) { }
+		};
+		template < class type = short > struct box { type held; box ( ) : held ( 1 ) { } template < class other > box ( type a, other b ) : held ( static_cast < type > ( a + b ) ) { } };
+		int failed ( ) {
+			{ later guard ( [ ] { calls++; } ); }
+			if ( calls != 1 ) return 1;
+			const int values [ 3 ] = { 5, 6, 7 };
+			view seen ( values );
+			if ( seen.count != 3 || seen.first [ 2 ] != 7 ) return 2;
+			static box shared ( 4.5, 1 );
+			box plain;
+			const box copied = box ( 2, 1.0 );
+			auto made = new box { 3, 4 };
+			int held = made->held;
+			delete made;
+			if ( sizeof ( plain ) != 2 || copied.held != 3 || held != 7 ) return 3;
+			box again { copied };
+			return again.held == 3 && shared.held == 5.5 ? 0 : 4;
+		}
+	)", "[over.match.class.deduct] class template arguments from constructors", report );
+
+}
+
+void tests::class_arguments_come_from_guides_and_fields ( check& report ) {
+
+	language_runs ( R"(
+		struct text { const char* letters; };
+		template < class type > struct holder { type held; holder ( type given ) : held ( given ) { } holder ( const char* given, int ) : held { given } { } };
+		holder ( const char*, int ) -> holder < text >;
+		template < class type > holder ( type* ) -> holder < long long >;
+		template < class type > struct place { type x, y; int layer = 2; };
+		template < class... types > struct joined : types... { using types::operator ( )...; };
+		template < class... types > joined ( types... ) -> joined < types... >;
+		int failed ( ) {
+			holder named ( "abc", 0 );
+			if ( named.held.letters [ 1 ] != 'b' ) return 1;
+			static_assert ( sizeof ( holder ( 3 ) ) == 4 );
+			place here { 1.5, 2.5 };
+			if ( here.y != 2.5 || here.layer != 2 ) return 2;
+			joined both { [ ] ( int given ) { return given + 1; }, [ ] ( const char* given ) { return given [ 0 ] + 0; } };
+			return both ( 4 ) == 5 && both ( "a" ) == 'a' ? 0 : 3;
+		}
+	)", "[temp.deduct.guide] deduction guides, and the fields of a class without constructors", report );
+
+}
+
+void tests::class_arguments_need_values ( check& report ) {
+
+	conform_refused ( "template < class T > struct box { box ( ) { } };\nvoid f ( ) {\n\tbox made;\n}\n", "the template arguments of box cannot be worked out", 3, 6, report );
+	conform_refused ( "template < class T > struct box { box ( T, T ) { } };\nvoid f ( ) {\n\tbox made ( 1, 2.0 );\n}\n", "(int, double)", 3, 6, report );
+
+}
+
+void tests::noexcept_asks_what_an_expression_calls ( check& report ) {
+
+	language_runs ( R"(
+		void loud ( );
+		void calm ( ) noexcept;
+		void other ( ) noexcept ( false );
+		void old ( ) throw ( );
+		template < class type > struct held {
+			type value;
+			held ( ) noexcept ( noexcept ( type ( ) ) ) { }
+			void swap ( held& with ) noexcept ( noexcept ( with.value.work ( ) ) );
+			~held ( ) { }
+		};
+		struct safe { safe ( ) noexcept { } void work ( ) noexcept; };
+		struct risky { risky ( ) { } void work ( ); };
+		template < class type > void run ( type given ) noexcept ( sizeof ( type ) > 4 );
+		static_assert ( noexcept ( calm ( ) ) && !noexcept ( loud ( ) ) && !noexcept ( other ( ) ) && noexcept ( old ( ) ) && noexcept ( 1 + 2 ) );
+		static_assert ( noexcept ( held < safe > ( ) ) && !noexcept ( held < risky > ( ) ) );
+		static_assert ( noexcept ( run ( 1.0 ) ) && !noexcept ( run ( 1 ) ) );
+		int failed ( ) {
+			held < safe > a, b;
+			held < risky > c, d;
+			void ( *pointer ) ( ) = calm;
+			return noexcept ( a.swap ( b ) ) && !noexcept ( c.swap ( d ) ) && !noexcept ( pointer ( ) ) ? 0 : 1;
+		}
+	)", "[expr.unary.noexcept] the noexcept operator and conditions", report );
+
+}
+
+void tests::parameters_are_seen_after_their_list ( check& report ) {
+
+	language_runs ( R"(
+		template < class one, class two > auto add ( one a, two b ) -> decltype ( a + b ) { return a + b; }
+		auto same ( int given ) -> decltype ( given ) { return given; }
+		struct limits { static int ( min ) ( ) { return -5; } static int ( max ) ( ) { return 5; } };
+		int failed ( ) {
+			static_assert ( sizeof ( add ( 1, 2.0 ) ) == 8 );
+			return add ( 1, 2.5 ) == 3.5 && same ( 4 ) == 4 && ( limits::max ) ( ) == 5 && limits::min ( ) == -5 ? 0 : 1;
+		}
+	)", "[dcl.fct] parameters named in a trailing return type, and declared names in ( )", report );
+
+}
+
+void tests::guide_tests ( suite& into ) {
+
+	into.add ( "constructor_templates_deduce_and_forward", constructor_templates_deduce_and_forward );
+	into.add ( "conversion_templates_follow_the_target", conversion_templates_follow_the_target );
+	into.add ( "class_arguments_come_from_constructors", class_arguments_come_from_constructors );
+	into.add ( "class_arguments_come_from_guides_and_fields", class_arguments_come_from_guides_and_fields );
+	into.add ( "class_arguments_need_values", class_arguments_need_values );
+	into.add ( "noexcept_asks_what_an_expression_calls", noexcept_asks_what_an_expression_calls );
+	into.add ( "parameters_are_seen_after_their_list", parameters_are_seen_after_their_list );
+
+}

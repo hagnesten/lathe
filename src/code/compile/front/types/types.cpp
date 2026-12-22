@@ -369,11 +369,12 @@ int32_t code::types_template_id ( type_table& table, int32_t template_index, con
 
 }
 
-int32_t code::types_auto ( type_table& table ) {
+int32_t code::types_auto ( type_table& table, int32_t class_template ) {
 
 	type_entry shape;
 
 	shape.kind = type_kind::AUTO;
+	shape.entity = class_template;
 
 	return types_intern ( table, shape, nullptr, nullptr );
 

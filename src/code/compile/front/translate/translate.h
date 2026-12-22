@@ -4,7 +4,7 @@
 
 namespace code {
 
-	void translate_settings ( const unit_settings& settings, expand_settings& out );
+	void translate_settings ( translation& t, const unit_settings& settings, problems& report, expand_settings& out );
 
 	bool translate_file ( const stock::text& path, const unit_settings& settings, translation& t, problems& report );
 

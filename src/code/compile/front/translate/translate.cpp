@@ -6,7 +6,10 @@
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/statics/statics.h"
 
-void code::translate_settings ( const unit_settings& settings, expand_settings& out ) {
+void code::translate_settings ( translation& t, const unit_settings& settings, problems& report, expand_settings& out ) {
+
+	t.report = &report;
+	t.starts_globals = settings.starts_globals;
 
 	out.folders = settings.folders;
 	out.defines = settings.defines;
@@ -18,8 +21,7 @@ bool code::translate_file ( const stock::text& path, const unit_settings& settin
 
 	expand_settings expanding;
 
-	translate_settings ( settings, expanding );
-	t.report = &report;
+	translate_settings ( t, settings, report, expanding );
 
 	if ( !expand_path ( path, expanding, t.names, t.source, report ) )
 		return false;
@@ -32,8 +34,7 @@ bool code::translate_text ( const char* name, const char* letters, int32_t size,
 
 	expand_settings expanding;
 
-	translate_settings ( settings, expanding );
-	t.report = &report;
+	translate_settings ( t, settings, report, expanding );
 
 	if ( !expand_text ( name, letters, size, expanding, t.names, t.source, report ) )
 		return false;
@@ -81,6 +82,8 @@ void code::translate_drain ( translation& t ) {
 			dynamic_emit_deleting ( t, index );
 		else if ( t.functions [ index ].made == function_made::STATIC_DESTROY )
 			statics_emit_destroyer ( t, index );
+		else if ( t.functions [ index ].made == function_made::GLOBAL_START )
+			statics_emit_starter ( t, index );
 		else if ( t.functions [ index ].made == function_made::CLOSURE_ENTRY )
 			closures_emit_entry ( t, index );
 		else if ( t.functions [ index ].made == function_made::THUNK )

@@ -1,5 +1,6 @@
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/guides/guides.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -485,6 +486,11 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 		type = dynamic_new_type ( t, count, counted );
 
 	}
+
+	if ( type == 0 )
+		return expressions_bad ( );
+
+	type = guides_ahead ( t, type, type_place );
 
 	if ( type == 0 )
 		return expressions_bad ( );

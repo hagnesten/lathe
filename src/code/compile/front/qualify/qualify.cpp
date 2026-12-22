@@ -342,6 +342,14 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 }
 
+bool code::qualify_names_class ( const translation& t, int32_t template_index ) {
+
+	const template_entry& one = t.templates [ template_index ];
+
+	return template_index != t.placeholder_template && !one.is_function && !one.is_alias && !one.is_variable && !one.is_concept;
+
+}
+
 bool code::qualify_type ( translation& t, int32_t& type ) {
 
 	int32_t start = t.at;
@@ -352,7 +360,28 @@ bool code::qualify_type ( translation& t, int32_t& type ) {
 
 	resolved found;
 
-	if ( !qualify_parse ( t, found, true ) || found.kind != symbol_kind::TYPE ) {
+	bool fine = qualify_parse ( t, found, true );
+
+	if ( fine && found.kind == symbol_kind::NONE && t.lenient ) {
+
+		if ( read_mark ( t, "<" ) )
+			t.at = read_angle_close ( t, t.at ) + 1;
+
+		type = types_dependent ( t.types );
+
+		return true;
+
+	}
+
+	if ( fine && found.kind == symbol_kind::TEMPLATE && !found.has_arguments && !t.in_angle && qualify_names_class ( t, t.symbols [ found.symbol ].entity ) ) {
+
+		type = types_auto ( t.types, t.symbols [ found.symbol ].entity );
+
+		return true;
+
+	}
+
+	if ( !fine || found.kind != symbol_kind::TYPE ) {
 
 		t.at = start;
 

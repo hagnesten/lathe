@@ -1,5 +1,6 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/bitfields/bitfields.h"
+#include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/closures/closures.h"
@@ -886,9 +887,27 @@ void code::convert_find_in ( translation& t, int32_t record_index, int32_t targe
 	if ( t.records [ record_index ].is_lambda )
 		closures_pointer ( t, record_index, target );
 
-	for ( int32_t i = 0; i < t.records [ record_index ].conversions.count ( ); i++ ) {
+	stock::list < int32_t > candidates = t.records [ record_index ].conversions;
+	const stock::list < int32_t > templates = t.records [ record_index ].conversion_templates;
 
-		int32_t one = t.records [ record_index ].conversions [ i ];
+	for ( int32_t one : templates ) {
+
+		int32_t failures = t.quiet_failures;
+
+		t.quiet++;
+
+		int32_t made = deduction_conversion ( t, one, target );
+
+		t.quiet--;
+
+		if ( made >= 0 && t.quiet_failures == failures )
+			candidates.push ( made );
+
+		t.quiet_failures = failures;
+
+	}
+
+	for ( int32_t one : candidates ) {
 
 		if ( ( t.functions [ one ].flags & FUNCTION_EXPLICIT ) && !allow_explicit )
 			continue;

@@ -6,6 +6,7 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/throws/throws.h"
 
 int32_t code::concepts_find ( translation& t, int32_t at ) {
 
@@ -262,11 +263,15 @@ bool code::concepts_requirement ( translation& t, int32_t end ) {
 
 		t.at++;
 
-		operand value = expressions_parse ( t );
+		bool throws = false;
+		operand value = throws_parse ( t, throws );
 
 		holds = !expressions_is_bad ( value ) && t.at == close;
 		t.at = close + 1;
-		read_take ( t, KEYWORD_NOEXCEPT );
+
+		if ( read_take ( t, KEYWORD_NOEXCEPT ) )
+			holds = holds && !throws;
+
 
 		if ( holds && read_take_mark ( t, "->" ) ) {
 
@@ -326,10 +331,8 @@ bool code::concepts_requirement ( translation& t, int32_t end ) {
 code::operand code::concepts_requires ( translation& t ) {
 
 	int32_t saved = t.current;
-	int32_t scope = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
 
 	t.at++;
-	t.current = scope;
 
 	if ( read_mark ( t, "(" ) ) {
 
@@ -339,25 +342,7 @@ code::operand code::concepts_requires ( translation& t ) {
 
 		declarations_parameters ( t, named, types, variadic );
 
-		for ( int32_t i = 0; i < types.count ( ) && i < named.parameter_names.count ( ); i++ ) {
-
-			if ( named.parameter_names [ i ] < 0 )
-				continue;
-
-			int32_t index = t.variables.count ( );
-			variable& made = t.variables.emplace ( );
-
-			made.name = named.parameter_names [ i ];
-			made.type = types [ i ];
-			made.storage = storage_kind::GLOBAL;
-			made.reference = false;
-
-			int32_t declared = scopes_declare ( t, scope, made.name, symbol_kind::VARIABLE );
-
-			t.symbols [ declared ].entity = index;
-			t.symbols [ declared ].type = types [ i ];
-
-		}
+		t.current = declarations_show_parameters ( t, named, types );
 
 	}
 

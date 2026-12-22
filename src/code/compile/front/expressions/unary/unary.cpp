@@ -16,6 +16,7 @@
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/throws/throws.h"
 #include "code/compile/front/types/types.h"
 
 bool code::expressions_store ( translation& t, int32_t address, int32_t type, const bit_span& bits, const operand& value, int32_t place ) {
@@ -447,6 +448,9 @@ code::operand code::expressions_unary ( translation& t ) {
 	}
 
 	if ( one.kind == token_kind::NAME ) {
+
+		if ( one.name == KEYWORD_NOEXCEPT )
+			return throws_expression ( t );
 
 		if ( one.name == KEYWORD_SIZEOF || one.name == KEYWORD_ALIGNOF )
 			return expressions_sizeof ( t );

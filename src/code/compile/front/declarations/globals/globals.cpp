@@ -2,6 +2,7 @@
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/guides/guides.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/names/names.h"
@@ -135,8 +136,18 @@ void code::declarations_mark ( translation& t, int32_t symbol, const specifiers&
 void code::declarations_global ( translation& t, const specifiers& given, declarator& named ) {
 
 	int32_t scope = named.scope >= 0 ? named.scope : t.current;
-	int32_t type = named.type;
+	int32_t type = guides_ahead ( t, named.type, named.place );
 	type_kind kind = types_kind ( t.types, type );
+
+	if ( type == 0 ) {
+
+		read_skip_to ( t, ";" );
+
+		return;
+
+	}
+
+	named.type = type;
 
 	if ( types_kind ( t.types, types_referred ( t.types, type ) ) == type_kind::AUTO ) {
 
@@ -210,6 +221,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		made.name = named.name;
 		made.type = type;
 		made.storage = storage_kind::GLOBAL;
+		made.scope = scope;
 		made.place = named.place;
 		made.extern_c = given.is_extern_c;
 		made.imported = ( given.marks.flags & READ_IMPORT ) != 0 && !defining;
@@ -308,7 +320,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	declarations_learn ( t, index, given.is_constexpr );
 
-	if ( scopes_complete ( t, type, named.place ) && initialize_global ( t, symbol, type, named.place ) )
+	bool starts = t.starts_globals && !given.is_constexpr && !given.is_constinit && !given.is_thread_local;
+
+	if ( scopes_complete ( t, type, named.place ) && ( starts ? statics_global ( t, index, type, has_initializer, named.place ) : initialize_global ( t, symbol, type, named.place ) ) )
 		declarations_mark ( t, symbol, given, named );
 
 	t.current = outside;

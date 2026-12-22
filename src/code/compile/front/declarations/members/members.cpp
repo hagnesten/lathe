@@ -229,7 +229,7 @@ void code::declarations_anonymous_local ( translation& t, int32_t type ) {
 
 }
 
-bool code::declarations_bases ( translation& t, int32_t record_index ) {
+bool code::declarations_each ( translation& t, int32_t holder, bool ( *read_one ) ( translation& t, int32_t holder ) ) {
 
 	for ( ;; ) {
 
@@ -237,17 +237,17 @@ bool code::declarations_bases ( translation& t, int32_t record_index ) {
 		int32_t end = start;
 		pack_expansion packs;
 
-		while ( !piece_mark ( t.tokens [ end ], "," ) && !piece_mark ( t.tokens [ end ], "{" ) && !piece_mark ( t.tokens [ end ], "..." ) && t.tokens [ end ].kind != token_kind::END )
+		while ( !piece_mark ( t.tokens [ end ], "," ) && !piece_mark ( t.tokens [ end ], "{" ) && !piece_mark ( t.tokens [ end ], ";" ) && !piece_mark ( t.tokens [ end ], "..." ) && t.tokens [ end ].kind != token_kind::END )
 			end = piece_mark ( t.tokens [ end ], "<" ) ? read_angle_close ( t, end ) + 1 : end + 1;
 
 		if ( !piece_mark ( t.tokens [ end ], "..." ) ) {
 
-			if ( !declarations_base ( t, record_index ) )
+			if ( !read_one ( t, holder ) )
 				return false;
 
 		} else if ( !templates_expansion ( t, start, end, end, packs ) ) {
 
-			read_problem ( t, start, "this base has ... but names no parameter pack" );
+			read_problem ( t, start, "... needs a parameter pack to expand" );
 
 			return false;
 
@@ -258,7 +258,7 @@ bool code::declarations_bases ( translation& t, int32_t record_index ) {
 				templates_element_begin ( t, packs, k );
 				t.at = start;
 
-				bool fine = declarations_base ( t, record_index );
+				bool fine = read_one ( t, holder );
 
 				templates_element_end ( t, packs );
 

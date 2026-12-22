@@ -2,6 +2,7 @@
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/declarations/members/members.h"
+#include "code/compile/front/declarations/spaces/spaces.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/names/names.h"
@@ -141,7 +142,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 int32_t code::declarations_record_whole ( translation& t, specifiers& given, int32_t record_index, int32_t marks_first ) {
 
-	if ( read_take_mark ( t, ":" ) && !declarations_bases ( t, record_index ) )
+	if ( read_take_mark ( t, ":" ) && !declarations_each ( t, record_index, declarations_base ) )
 		return 0;
 
 	given.defined_type = true;
@@ -215,6 +216,9 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 
 	if ( read_is ( t, KEYWORD_ATTRIBUTE ) )
 		read_join ( marks, read_attributes ( t ) );
+
+	if ( t.records [ record_index ].inherits )
+		declarations_inherit_default ( t, record_index );
 
 	t.records [ record_index ].pack = ( marks.flags & READ_PACKED ) ? 1 : read_pack ( t, open );
 	scopes_layout ( t, record_index, marks );

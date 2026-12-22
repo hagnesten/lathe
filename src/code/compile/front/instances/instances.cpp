@@ -132,7 +132,7 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 	if ( t.templates [ source ].bases_first >= 0 ) {
 
 		t.at = t.templates [ source ].bases_first;
-		declarations_bases ( t, record_index );
+		declarations_each ( t, record_index, declarations_base );
 
 	}
 

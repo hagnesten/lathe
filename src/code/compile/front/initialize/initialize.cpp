@@ -635,6 +635,38 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 }
 
+void code::initialize_inherited ( translation& t, const init_place& at, int32_t record_index, int32_t constructor, stock::list < operand >& arguments, int32_t place ) {
+
+	int32_t owner = t.functions [ constructor ].record;
+
+	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ ) {
+
+		int32_t base = t.records [ record_index ].bases [ i ];
+		int32_t type = t.records [ base ].type;
+		init_place part = initialize_at ( at, t.records [ record_index ].base_offsets [ i ] );
+
+		if ( base == owner ) {
+
+			t.part_next = true;
+			calls_function ( t, constructor, initialize_address ( t, part ), type, arguments, place );
+
+		} else if ( scopes_is_base ( t, base, owner ) ) {
+
+			initialize_inherited ( t, part, base, constructor, arguments, place );
+
+		} else if ( !t.records [ record_index ].base_virtual [ i ] && initialize_needs_code ( t, type ) ) {
+
+			initialize_part ( t, part, type, place );
+
+		}
+
+	}
+
+	calls_store_vfptr ( t, initialize_address ( t, at ), t.records [ record_index ].type );
+	initialize_fields ( t, at, record_index, 0, false, place );
+
+}
+
 bool code::initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
@@ -717,6 +749,17 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 	if ( chosen < 0 )
 		return false;
+
+	if ( t.functions [ chosen ].record != record_index ) {
+
+		if ( !part )
+			initialize_virtual_bases ( t, at, record_index, place );
+
+		initialize_inherited ( t, at, record_index, chosen, arguments, place );
+
+		return true;
+
+	}
 
 	if ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) {
 

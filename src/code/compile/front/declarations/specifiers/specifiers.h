@@ -13,6 +13,7 @@ namespace code {
 		bool is_typedef = false;
 		bool is_inline = false;
 		bool is_constexpr = false;
+		bool is_constinit = false;
 		bool is_static = false;
 		bool is_extern = false;
 		bool is_extern_c = false;

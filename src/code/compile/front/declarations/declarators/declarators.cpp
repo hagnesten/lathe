@@ -67,7 +67,9 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 	}
 
-	if ( read_mark ( t, "(" ) && ( read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_mark ( t, "&&", 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) ) ) {
+	bool wrapped = !abstract && read_mark ( t, "(" ) && read_peek ( t, 1 ).kind == token_kind::NAME && read_peek ( t, 1 ).name >= KEYWORD_FINAL && read_mark ( t, ")", 2 );
+
+	if ( wrapped || ( read_mark ( t, "(" ) && ( read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_mark ( t, "&&", 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) ) ) ) {
 
 		int32_t open = t.at;
 		int32_t close = read_close_of ( t, open );
@@ -179,6 +181,72 @@ int32_t code::declarations_inside ( translation& t, int32_t scope ) {
 
 }
 
+int32_t code::declarations_show_parameters ( translation& t, const declarator& named, const stock::list < int32_t >& types ) {
+
+	int32_t scope = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+
+	for ( int32_t i = 0; i < types.count ( ); i++ ) {
+
+		if ( named.parameter_names [ i ] < 0 )
+			continue;
+
+		int32_t index = t.variables.count ( );
+		variable& made = t.variables.emplace ( );
+
+		made.name = named.parameter_names [ i ];
+		made.type = types [ i ];
+		made.storage = storage_kind::GLOBAL;
+
+		int32_t declared = scopes_declare ( t, scope, named.parameter_names [ i ], symbol_kind::VARIABLE );
+
+		t.symbols [ declared ].entity = index;
+		t.symbols [ declared ].type = types [ i ];
+
+	}
+
+	return scope;
+
+}
+
+void code::declarations_after_parameters ( translation& t, declarator& out ) {
+
+	for ( ;; ) {
+
+		read_skip_attributes ( t );
+
+		if ( read_take ( t, KEYWORD_CONST ) ) {
+
+			out.object_flags |= FUNCTION_CONST;
+
+		} else if ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) {
+
+			out.object_flags |= read_mark ( t, "&" ) ? FUNCTION_ON_LVALUE : FUNCTION_ON_TEMPORARY;
+			t.at++;
+
+		} else if ( read_take ( t, KEYWORD_NOEXCEPT ) ) {
+
+			out.no_throw = !read_mark ( t, "(" );
+			out.noexcept_first = out.no_throw ? -1 : t.at;
+
+			if ( !out.no_throw )
+				read_skip_balanced ( t );
+
+		} else if ( read_is ( t, KEYWORD_THROW ) && read_mark ( t, "(", 1 ) ) {
+
+			t.at++;
+			out.no_throw = read_mark ( t, ")", 1 );
+			read_skip_balanced ( t );
+
+		} else if ( !read_take ( t, KEYWORD_VOLATILE ) && !read_take ( t, KEYWORD_OVERRIDE ) && !read_take ( t, KEYWORD_FINAL ) ) {
+
+			return;
+
+		}
+
+	}
+
+}
+
 void code::declarations_suffixes ( translation& t, int32_t& type, declarator& out, int32_t depth ) {
 
 	int64_t lengths [ 16 ];
@@ -252,71 +320,21 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 				out.parameters_first = t.at;
 
 			declarator names;
+			declarator& holder = record ? out : names;
 
-			declarations_parameters ( t, record ? out : names, parameters, variadic );
+			declarations_parameters ( t, holder, parameters, variadic );
+			declarations_after_parameters ( t, holder );
 			function = true;
-
-			for ( ;; ) {
-
-				read_skip_attributes ( t );
-
-				if ( read_take ( t, KEYWORD_CONST ) ) {
-
-					if ( record )
-						out.object_flags |= FUNCTION_CONST;
-
-					continue;
-
-				}
-
-				if ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) {
-
-					if ( record )
-						out.object_flags |= read_mark ( t, "&" ) ? FUNCTION_ON_LVALUE : FUNCTION_ON_TEMPORARY;
-
-					t.at++;
-
-					continue;
-
-				}
-
-				if ( read_take ( t, KEYWORD_VOLATILE ) || read_take ( t, KEYWORD_OVERRIDE ) || read_take ( t, KEYWORD_FINAL ) )
-					continue;
-
-				if ( read_take ( t, KEYWORD_NOEXCEPT ) ) {
-
-					bool no_throw = !( read_mark ( t, "(" ) && read_is ( t, KEYWORD_FALSE, 1 ) && read_mark ( t, ")", 2 ) );
-
-					if ( read_mark ( t, "(" ) )
-						read_skip_balanced ( t );
-
-					if ( record )
-						out.no_throw = no_throw;
-
-					continue;
-
-				}
-
-				if ( read_is ( t, KEYWORD_THROW ) && read_mark ( t, "(", 1 ) ) {
-
-					t.at++;
-
-					if ( record )
-						out.no_throw = read_mark ( t, ")", 1 );
-
-					read_skip_balanced ( t );
-
-					continue;
-
-				}
-
-				break;
-
-			}
 
 			if ( read_take_mark ( t, "->" ) ) {
 
+				int32_t around = t.current;
+
+				t.current = declarations_show_parameters ( t, holder, parameters );
+
 				int32_t trailing = declarations_type_id ( t );
+
+				t.current = around;
 
 				if ( types_kind ( t.types, type ) != type_kind::AUTO )
 					read_problem ( t, t.at, "a trailing return type needs auto in front" );

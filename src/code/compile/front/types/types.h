@@ -138,7 +138,7 @@ namespace code {
 
 	int32_t types_dependent ( type_table& table );
 
-	int32_t types_auto ( type_table& table );
+	int32_t types_auto ( type_table& table, int32_t class_template = -1 );
 
 	const type_entry& types_at ( const type_table& table, int32_t type );
 

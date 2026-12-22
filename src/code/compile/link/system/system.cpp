@@ -86,22 +86,88 @@ bool code::system_windows_kit ( stock::text& root, stock::text& version ) {
 
 }
 
+bool code::system_windows_tools ( stock::text& root ) {
+
+	const char* variables [ 2 ] = { "ProgramFiles", "ProgramFiles(x86)" };
+
+	if ( os::environment_get ( "VCToolsInstallDir", root ) )
+		return true;
+
+	for ( const char* variable : variables ) {
+
+		stock::text programs;
+		stock::text year;
+		stock::text version;
+		stock::list < os::folder_entry > editions;
+
+		if ( !os::environment_get ( variable, programs ) )
+			continue;
+
+		stock::text studio = stock::path_join ( stock::path_normalize ( programs ), "Microsoft Visual Studio" );
+
+		if ( !system_newest_version ( studio, year ) || os::folder_list ( stock::path_join ( studio, year ), editions ) != os::file_error::NONE )
+			continue;
+
+		for ( const os::folder_entry& one : editions ) {
+
+			stock::text tools = stock::path_join ( stock::path_join ( stock::path_join ( studio, year ), one.name ), "VC/Tools/MSVC" );
+
+			if ( system_newest_version ( tools, version ) ) {
+
+				root = stock::path_join ( tools, version );
+
+				return true;
+
+			}
+
+		}
+
+	}
+
+	return false;
+
+}
+
+void code::system_add_folder ( const stock::text& folder, stock::list < stock::text >& out ) {
+
+	if ( os::file_is_folder ( folder ) )
+		out.push ( folder );
+
+}
+
+void code::system_include_folders ( stock::list < stock::text >& out ) {
+
+	stock::text root;
+	stock::text version;
+
+	if ( system_windows_tools ( root ) )
+		system_add_folder ( stock::path_join ( root, "include" ), out );
+
+	if ( !system_windows_kit ( root, version ) )
+		return;
+
+	stock::text headers = stock::path_join ( stock::path_join ( root, "Include" ), version );
+
+	system_add_folder ( stock::path_join ( headers, "ucrt" ), out );
+	system_add_folder ( stock::path_join ( headers, "um" ), out );
+	system_add_folder ( stock::path_join ( headers, "shared" ), out );
+
+}
+
 void code::system_library_folders ( stock::list < stock::text >& out ) {
 
 	stock::text root;
 	stock::text version;
 
+	if ( system_windows_tools ( root ) )
+		system_add_folder ( stock::path_join ( root, "lib/x64" ), out );
+
 	if ( !system_windows_kit ( root, version ) )
 		return;
 
 	stock::text libraries = stock::path_join ( stock::path_join ( root, "Lib" ), version );
-	stock::text um = stock::path_join ( libraries, "um/x64" );
-	stock::text ucrt = stock::path_join ( libraries, "ucrt/x64" );
 
-	if ( os::file_is_folder ( um ) )
-		out.push ( um );
-
-	if ( os::file_is_folder ( ucrt ) )
-		out.push ( ucrt );
+	system_add_folder ( stock::path_join ( libraries, "um/x64" ), out );
+	system_add_folder ( stock::path_join ( libraries, "ucrt/x64" ), out );
 
 }
