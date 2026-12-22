@@ -140,6 +140,7 @@
 #include "tests/linux_program_tests/linux_program_tests.h"
 #include "tests/list_tests/list_tests.h"
 #include "tests/live_tests/live_tests.h"
+#include "tests/lobes_tests/lobes_tests.h"
 #include "tests/machining_tests/machining_tests.h"
 #include "tests/marks_tests/marks_tests.h"
 #include "tests/match_feed_tests/match_feed_tests.h"
@@ -471,6 +472,7 @@ void tests::areas_add ( suite& into ) {
 	linux_program_tests ( into );
 	list_tests ( into );
 	live_tests ( into );
+	lobes_tests ( into );
 	machining_tests ( into );
 	marks_tests ( into );
 	match_feed_tests ( into );

@@ -940,6 +940,9 @@
     <Filter Include="src\graphics\lighting">
       <UniqueIdentifier>{C21C11DB-6450-93F1-017D-0C5D97720F65}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\lobes">
+      <UniqueIdentifier>{57FF63E0-BA55-9169-65CD-A046F19CD14D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\materials">
       <UniqueIdentifier>{D56108E9-FB94-099D-76C0-B55EE6A16F28}</UniqueIdentifier>
     </Filter>
@@ -3424,6 +3427,9 @@
     <Filter Include="src\tests\live_tests">
       <UniqueIdentifier>{5061EC58-FD60-6077-80FF-DC22ECF21152}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\lobes_tests">
+      <UniqueIdentifier>{CB583E05-5099-820E-FF3F-3BE5DBFBA1CF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\machining_tests">
       <UniqueIdentifier>{9EE81B93-C699-CA7F-DB64-661260F4F7A2}</UniqueIdentifier>
     </Filter>
@@ -5565,6 +5571,9 @@
     <ClCompile Include="src\graphics\lighting\lighting.cpp">
       <Filter>src\graphics\lighting</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\lobes\lobes.cpp">
+      <Filter>src\graphics\lobes</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\materials\materials.cpp">
       <Filter>src\graphics\materials</Filter>
     </ClCompile>
@@ -7683,6 +7692,9 @@
     <ClCompile Include="src\tests\live_tests\live_tests.cpp">
       <Filter>src\tests\live_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\lobes_tests\lobes_tests.cpp">
+      <Filter>src\tests\lobes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp">
       <Filter>src\tests\machining_tests</Filter>
     </ClCompile>
@@ -9763,6 +9775,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\lighting\lighting.h">
       <Filter>src\graphics\lighting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\lobes\lobes.h">
+      <Filter>src\graphics\lobes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\materials\materials.h">
       <Filter>src\graphics\materials</Filter>
@@ -11980,6 +11995,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\live_tests\live_tests.h">
       <Filter>src\tests\live_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lobes_tests\lobes_tests.h">
+      <Filter>src\tests\lobes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\machining_tests\machining_tests.h">
       <Filter>src\tests\machining_tests</Filter>

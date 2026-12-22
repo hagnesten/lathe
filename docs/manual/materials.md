@@ -38,8 +38,35 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `cutout` | 0 | parts less opaque than this are cut away, from the surface and from its shadow |
 | `blend` | `solid` | `solid`, `see_through` by its opacity, or `add`, which adds its light to what is behind |
 | `sides` | `front` | which sides of a `see_through` or `add` surface show, `front` or `both`; a solid surface shows both |
+| `coat` | 0 | a clear layer on top, as on car paint or lacquered wood |
+| `coat_rough` | 0 | how dull that layer is |
+| `cloth` | 0 0 0 1 | the color of the soft shine at the edges of fabric, felt or dust |
+| `cloth_rough` | 0.5 | low keeps that shine at the edges, high spreads it |
+| `through` | 0 0 0 1 | how much light passes through a thin sheet, for each color |
+| `soft` | 0 0 0 1 | how far light spreads under the surface, for each color |
+| `soft_depth` | 0.01 | how many meters of the body light passes before about a third is left |
+| `stretch` | 0 | draws highlights out along the surface, below 0 across it, -1 to 1 |
+| `stretch_turn` | 0 | turns that direction; 1 is a full turn |
 
 Paths start at the game's folder. See-through and added surfaces are drawn after the solid ones, farthest first, and cast no shadow.
+
+## Special surfaces
+
+![Car paint, velvet, brushed steel, skin, jade and a row of leaves under one sun](../media/surfaces.png)
+
+A few fields change how light meets the surface. Each works with the sun, every kind of lamp, their shadows and the sky:
+
+| For | Set |
+| --- | --- |
+| car paint, varnish, wet stone | `coat 1`, and `metal`, `rough` and `bumps` for what lies under it; the coat stays smooth over the bumps |
+| velvet, felt, a dusty shelf | `cloth 0.6 0.5 0.7 1`, `rough 1` |
+| leaves, paper, a curtain, a lampshade | `through 0.5 0.7 0.2 1` on a thin shape |
+| skin, wax, milk, marble | `soft 0.8 0.3 0.2 1`; red reaches farther than blue in skin |
+| ears, candles, jade | `soft` and `through` together, with `soft_depth` near the thickness light should pass |
+| brushed metal, hair | `stretch 0.8`, turned with `stretch_turn` |
+| eyes | `coat 1` over a picture of the iris |
+
+With `soft`, a sun or lamp that casts shadows also reaches into the body: what is left at a point falls with the thickness between it and the light, as the shadow map saw it.
 
 ## Painted by code
 
@@ -69,6 +96,7 @@ surface paint ( surface made, surface_place at ) {
 | `bump` | the direction the surface faces, along its picture's x and y and straight out of it |
 | `glow` | light the surface gives off |
 | `shade` | how open it is to light from all around, 0 to 1 |
+| `coat`, `coat_rough`, `cloth`, `cloth_rough`, `through`, `soft`, `soft_depth`, `stretch`, `stretch_turn` | as the fields |
 
 | `surface_place` | Meaning |
 | --- | --- |

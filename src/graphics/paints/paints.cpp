@@ -2,6 +2,7 @@
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/panels/panels.h"
+#include "graphics/lobes/lobes.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/formats/formats.h"
@@ -19,6 +20,15 @@ constinit const char* const graphics::paints_surface_source =
 	"\tfloat rough;\n"
 	"\tfloat3 glow;\n"
 	"\tfloat shade;\n"
+	"\tfloat coat;\n"
+	"\tfloat coat_rough;\n"
+	"\tfloat3 cloth;\n"
+	"\tfloat cloth_rough;\n"
+	"\tfloat3 through;\n"
+	"\tfloat3 soft;\n"
+	"\tfloat soft_depth;\n"
+	"\tfloat stretch;\n"
+	"\tfloat stretch_turn;\n"
 	"}\n"
 	"\n"
 	"struct surface_place {\n"
@@ -135,7 +145,14 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 	out = paint_program ( );
 	out.root = root;
 	out.code = code;
-	source.add ( "import \"" PAINTS_SURFACE "\";\nimport \"" ).add ( code ).add ( "\";\n" ).add ( panels_shader_source ).add ( mesh_shader_source );
+	source.add ( "import \"" PAINTS_SURFACE "\";\n" );
+
+	if ( code.empty ( ) )
+		source.add ( paints_plain_source );
+	else
+		source.add ( "import \"" ).add ( code ).add ( "\";\n" );
+
+	source.add ( panels_shader_source ).add ( lobes_full_source ).add ( mesh_shader_source );
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
 	asked.entry = "mesh_pixel";
@@ -156,9 +173,11 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 
 }
 
-int32_t graphics::paints_file ( mesh_drawer& drawer, const stock::text& code ) {
+int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& look ) {
 
-	if ( code.empty ( ) )
+	const stock::text& code = look.code;
+
+	if ( code.empty ( ) && !models::material_special ( look ) )
 		return -1;
 
 	for ( int32_t i = 0; i < drawer.paints.count ( ); i++ )

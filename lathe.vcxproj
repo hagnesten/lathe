@@ -295,6 +295,7 @@
     <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\lens\lens.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
+    <ClCompile Include="src\graphics\lobes\lobes.cpp" />
     <ClCompile Include="src\graphics\materials\materials.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
@@ -1001,6 +1002,7 @@
     <ClCompile Include="src\tests\linux_program_tests\linux_program_tests.cpp" />
     <ClCompile Include="src\tests\list_tests\list_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
+    <ClCompile Include="src\tests\lobes_tests\lobes_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
     <ClCompile Include="src\tests\marks_tests\marks_tests.cpp" />
     <ClCompile Include="src\tests\match_feed_tests\match_feed_tests.cpp" />
@@ -1696,6 +1698,7 @@
     <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\lens\lens.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
+    <ClInclude Include="src\graphics\lobes\lobes.h" />
     <ClInclude Include="src\graphics\materials\materials.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
@@ -2435,6 +2438,7 @@
     <ClInclude Include="src\tests\linux_program_tests\linux_program_tests.h" />
     <ClInclude Include="src\tests\list_tests\list_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
+    <ClInclude Include="src\tests\lobes_tests\lobes_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
     <ClInclude Include="src\tests\marks_tests\marks_tests.h" />
     <ClInclude Include="src\tests\match_feed_tests\match_feed_tests.h" />

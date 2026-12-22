@@ -301,6 +301,7 @@ SOURCES = \
 	src/graphics/instances/instances.cpp \
 	src/graphics/lens/lens.cpp \
 	src/graphics/lighting/lighting.cpp \
+	src/graphics/lobes/lobes.cpp \
 	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
@@ -1033,6 +1034,7 @@ SOURCES = \
 	src/tests/linux_program_tests/linux_program_tests.cpp \
 	src/tests/list_tests/list_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
+	src/tests/lobes_tests/lobes_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
 	src/tests/marks_tests/marks_tests.cpp \
 	src/tests/match_feed_tests/match_feed_tests.cpp \
@@ -1728,6 +1730,7 @@ HEADERS = \
 	src/graphics/instances/instances.h \
 	src/graphics/lens/lens.h \
 	src/graphics/lighting/lighting.h \
+	src/graphics/lobes/lobes.h \
 	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/offscreen/offscreen.h \
@@ -2480,6 +2483,7 @@ HEADERS = \
 	src/tests/linux_program_tests/linux_program_tests.h \
 	src/tests/list_tests/list_tests.h \
 	src/tests/live_tests/live_tests.h \
+	src/tests/lobes_tests/lobes_tests.h \
 	src/tests/machining_tests/machining_tests.h \
 	src/tests/marks_tests/marks_tests.h \
 	src/tests/match_feed_tests/match_feed_tests.h \

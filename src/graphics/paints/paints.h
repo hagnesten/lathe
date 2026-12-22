@@ -82,7 +82,7 @@ namespace graphics {
 
 	bool paints_compile ( const stock::text& root, const stock::text& code, paint_program& out );
 
-	int32_t paints_file ( mesh_drawer& drawer, const stock::text& code );
+	int32_t paints_file ( mesh_drawer& drawer, const models::material& look );
 
 	void paints_fill ( mesh_drawer& drawer, paint_slot& made );
 

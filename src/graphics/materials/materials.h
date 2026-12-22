@@ -11,7 +11,7 @@
 #include "models/materials/materials.h"
 
 #define MATERIALS_MOST 1024
-#define MATERIALS_VALUE_BYTES 64
+#define MATERIALS_VALUE_BYTES 128
 
 namespace graphics {
 
@@ -27,10 +27,14 @@ namespace graphics {
 		float surface [ 4 ] = { 1.0f, 1.0f, 1.0f, 0.0f };
 		float glow [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		float tiling [ 4 ] = { 1.0f, 1.0f, 0.0f, 0.0f };
+		float coat [ 4 ] = { };
+		float cloth [ 4 ] = { };
+		float through [ 4 ] = { };
+		float soft [ 4 ] = { };
 
 	};
 
-	static_assert ( sizeof ( material_values ) == MATERIALS_VALUE_BYTES, "the values are read as four float4 by the shaders" );
+	static_assert ( sizeof ( material_values ) == MATERIALS_VALUE_BYTES, "the values are read as eight float4 by the shaders" );
 
 	struct material_slot {
 

@@ -25,7 +25,11 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Surface", { 2, 3, 4, 5, 6 }, 5 },
 	{ "Glow and shade", { 7, 8, 9, 10, 11 }, 5 },
 	{ "Placing", { 12, 13 }, 2 },
-	{ "Blending", { 15, 16, 14 }, 3 }
+	{ "Blending", { 15, 16, 14 }, 3 },
+	{ "Clear coat", { 17, 18 }, 2 },
+	{ "Cloth", { 19, 20 }, 2 },
+	{ "Light inside", { 21, 22, 23 }, 3 },
+	{ "Stretched highlights", { 24, 25 }, 2 }
 };
 
 void workshop::views_material ( shell& made ) {

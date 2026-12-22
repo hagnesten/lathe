@@ -23,13 +23,34 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "offset", material_kind::NUMBER, __builtin_offsetof ( material, offset ), 2, -10000.0f, 10000.0f, "Slides the pictures; 1 is a whole picture" },
 	{ "cutout", material_kind::NUMBER, __builtin_offsetof ( material, cutout ), 1, 0.0f, 1.0f, "Parts less opaque than this are cut away" },
 	{ "blend", material_kind::CHOICE, __builtin_offsetof ( material, blend ), 1, 0.0f, 0.0f, "Solid, see-through by its opacity, or added over what is behind", { "solid", "see_through", "add" } },
-	{ "sides", material_kind::CHOICE, __builtin_offsetof ( material, sides ), 1, 0.0f, 0.0f, "Which sides of a see-through or added surface show; a solid one shows both", { "front", "both" } }
+	{ "sides", material_kind::CHOICE, __builtin_offsetof ( material, sides ), 1, 0.0f, 0.0f, "Which sides of a see-through or added surface show; a solid one shows both", { "front", "both" } },
+	{ "coat", material_kind::NUMBER, __builtin_offsetof ( material, coat ), 1, 0.0f, 1.0f, "A clear, smooth layer on top, as on car paint or lacquered wood" },
+	{ "coat_rough", material_kind::NUMBER, __builtin_offsetof ( material, coat_rough ), 1, 0.0f, 1.0f, "How dull the clear layer is" },
+	{ "cloth", material_kind::COLOR, __builtin_offsetof ( material, cloth ), 4, 0.0f, 1.0f, "The color of the soft shine at the edges of fabric, dust or felt; black has none" },
+	{ "cloth_rough", material_kind::NUMBER, __builtin_offsetof ( material, cloth_rough ), 1, 0.0f, 1.0f, "Low keeps the shine at the edges, high spreads it over the fabric" },
+	{ "through", material_kind::COLOR, __builtin_offsetof ( material, through ), 4, 0.0f, 1.0f, "How much light passes through a thin sheet such as a leaf, paper or a curtain" },
+	{ "soft", material_kind::COLOR, __builtin_offsetof ( material, soft ), 4, 0.0f, 1.0f, "How far light spreads around under the surface of skin, wax or marble, for each color" },
+	{ "soft_depth", material_kind::NUMBER, __builtin_offsetof ( material, soft_depth ), 1, 0.0f, 10.0f, "How many meters of the body light passes before little is left" },
+	{ "stretch", material_kind::NUMBER, __builtin_offsetof ( material, stretch ), 1, -1.0f, 1.0f, "Draws highlights out along the surface for brushed metal or hair, below 0 across it" },
+	{ "stretch_turn", material_kind::NUMBER, __builtin_offsetof ( material, stretch_turn ), 1, -1.0f, 1.0f, "Turns that direction; 1 is a full turn" }
 
 };
 
 bool models::material_is ( const stock::text& path ) {
 
 	return stock::equal_folded ( stock::path_extension ( path ).get ( ), &MATERIAL_ENDING [ 1 ] );
+
+}
+
+bool models::material_special ( const material& of ) {
+
+	const char* parts [ 5 ] = { "coat", "cloth", "through", "soft", "stretch" };
+
+	for ( const char* part : parts )
+		if ( material_link_find ( of, stock::text ( part ) ) )
+			return true;
+
+	return of.coat > 0.0f || of.stretch != 0.0f || of.cloth [ 0 ] + of.cloth [ 1 ] + of.cloth [ 2 ] + of.through [ 0 ] + of.through [ 1 ] + of.through [ 2 ] + of.soft [ 0 ] + of.soft [ 1 ] + of.soft [ 2 ] > 0.0f;
 
 }
 

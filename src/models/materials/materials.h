@@ -11,7 +11,7 @@
 #define MATERIAL_PARENTS_MOST 16
 #define MATERIAL_PICTURES 5
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 17
+#define MATERIAL_FIELDS 26
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -75,6 +75,15 @@ namespace models {
 		float tiling [ 2 ] = { 1.0f, 1.0f };
 		float offset [ 2 ] = { 0.0f, 0.0f };
 		float cutout = 0.0f;
+		float coat = 0.0f;
+		float coat_rough = 0.0f;
+		float cloth [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		float cloth_rough = 0.5f;
+		float through [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		float soft [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		float soft_depth = 0.01f;
+		float stretch = 0.0f;
+		float stretch_turn = 0.0f;
 		material_blend blend = material_blend::SOLID;
 		material_sides sides = material_sides::FRONT;
 		stock::text pictures [ MATERIAL_PICTURES ];
@@ -102,6 +111,8 @@ namespace models {
 	extern const material_field material_fields [ MATERIAL_FIELDS ];
 
 	bool material_is ( const stock::text& path );
+
+	bool material_special ( const material& of );
 
 	int32_t material_field_find ( const char* name );
 

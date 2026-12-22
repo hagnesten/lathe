@@ -14,6 +14,15 @@ void graphics::materials_values ( const models::material& look, material_values&
 
 	gpu::format_srgb_light ( look.color, out.color );
 	gpu::format_srgb_light ( look.glow, glow );
+	gpu::format_srgb_light ( look.cloth, out.cloth );
+	gpu::format_srgb_light ( look.through, out.through );
+	gpu::format_srgb_light ( look.soft, out.soft );
+	out.coat [ 0 ] = look.coat;
+	out.coat [ 1 ] = look.coat_rough;
+	out.coat [ 2 ] = look.stretch;
+	out.coat [ 3 ] = look.stretch_turn;
+	out.cloth [ 3 ] = look.cloth_rough;
+	out.soft [ 3 ] = look.soft_depth;
 	out.surface [ 0 ] = look.metal;
 	out.surface [ 1 ] = look.rough;
 	out.surface [ 2 ] = look.pictures [ 1 ].empty ( ) ? 0.0f : look.bump_scale;
@@ -66,7 +75,7 @@ void graphics::materials_fill ( mesh_drawer& drawer, material_slot& made ) {
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
 		made.pictures [ p ] = made.failed ? stock::name ( ) : stock::name ( made.look.pictures [ p ] );
 
-	made.paint = made.failed ? -1 : paints_file ( drawer, made.look.code );
+	made.paint = made.failed ? -1 : paints_file ( drawer, made.look );
 
 }
 
@@ -104,7 +113,7 @@ void graphics::materials_show ( mesh_drawer& drawer, stock::name path, const mod
 
 	one.sent = one.sent && materials_same ( drawer, one, look );
 	one.look = look;
-	one.paint = paints_file ( drawer, look.code );
+	one.paint = paints_file ( drawer, look );
 
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
 		one.pictures [ p ] = stock::name ( look.pictures [ p ] );
