@@ -149,7 +149,7 @@ void tests::lobes_fade_light_with_depth ( check& report ) {
 	one.light.sun [ 2 ] = 1.0f;
 	one.light.sun_shadows = true;
 	one.light.rings = 1;
-	one.light.shadow_reach = 4.0f;
+	one.light.shadow_reach = 2.0f;
 	one.light.ring_size = 4096;
 	one.items.push ( materials_pane ( "one.material", 1.0f, 0.0f ) );
 	one.items [ 0 ].rough = 1.0f;

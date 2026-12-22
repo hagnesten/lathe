@@ -7,8 +7,12 @@
 #include "stock/math/vectors/vectors.h"
 
 constinit const char* const graphics::lobes_plain_source =
-	"float lobes_open ( surface made, float behind ) {\n"
+	"float lobes_open ( surface made, float behind, float texel, float facing ) {\n"
 	"\treturn behind > 0.0 ? 0.0 : 1.0;\n"
+	"}\n"
+	"\n"
+	"surface lobes_widen ( surface made, float turning ) {\n"
+	"\treturn made;\n"
 	"}\n"
 	"\n"
 	"float lobes_lit ( surface made, float facing ) {\n"
@@ -33,10 +37,20 @@ constinit const char* const graphics::lobes_plain_source =
 	"\n";
 
 constinit const char* const graphics::lobes_full_source =
-	"float lobes_open ( surface made, float behind ) {\n"
-	"\tif ( behind <= 0.0 )\n"
-	"\t\treturn 1.0;\n"
-	"\treturn made.soft_depth > 0.0 && dot ( made.soft, float3 ( 1.0 ) ) > 0.0 ? exp ( -behind / made.soft_depth ) : 0.0;\n"
+	"float lobes_open ( surface made, float behind, float texel, float facing ) {\n"
+	"\tif ( dot ( made.soft + made.through, float3 ( 1.0 ) ) <= 0.0 )\n"
+	"\t\treturn behind > 0.0 ? 0.0 : 1.0;\n"
+	"\tfloat deep = max ( behind - texel * 2.0, 0.0 );\n"
+	"\tfloat left = exp ( -deep / max ( made.soft_depth, 0.0001 ) );\n"
+	"\tfloat same = deep < ( made.soft_depth + texel ) * 8.0 ? 1.0 : 0.0;\n"
+	"\treturn facing < 0.0 ? lerp ( same, left, saturate ( -facing * 4.0 ) ) : left;\n"
+	"}\n"
+	"\n"
+	"surface lobes_widen ( surface made, float turning ) {\n"
+	"\tsurface wide = made;\n"
+	"\tfloat rough = clamp ( made.coat_rough, 0.04, 1.0 );\n"
+	"\twide.coat_rough = min ( pow ( rough * rough * rough * rough + min ( turning * 0.5, 0.18 ), 0.25 ), 1.0 );\n"
+	"\treturn wide;\n"
 	"}\n"
 	"\n"
 	"float lobes_lit ( surface made, float facing ) {\n"
