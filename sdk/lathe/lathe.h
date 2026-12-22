@@ -1130,6 +1130,21 @@ namespace lathe {
 
 	};
 
+	struct net_sight {
+
+		int32_t team = -1;
+		float speed = 8.0f;
+		float climb = 5.0f;
+
+	};
+
+	struct net_wall {
+
+		vector3 size;
+		vector3 center;
+
+	};
+
 	struct hit {
 
 		entity what;

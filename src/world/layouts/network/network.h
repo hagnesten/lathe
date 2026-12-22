@@ -62,4 +62,21 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < lathe::net_sight > [ ] = {
+
+		ROWS_FIELD ( lathe::net_sight, team, .tip = "Players of the same team are always sent to each other; -1 is on no team" ),
+		ROWS_FIELD ( lathe::net_sight, speed, .most = 1000.0, .tip = "The fastest it runs, in meters a second" ),
+		ROWS_FIELD ( lathe::net_sight, climb, .most = 1000.0, .tip = "The fastest it rises, in meters a second" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::net_wall > [ ] = {
+
+		ROWS_FIELD ( lathe::net_wall, size, .tip = "The box that blocks sight; 0 uses its collider_3d" ),
+		ROWS_FIELD ( lathe::net_wall, center, .tip = "The middle of that box, in the entity's own space" )
+
+	};
+
 }

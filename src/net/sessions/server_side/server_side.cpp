@@ -39,6 +39,7 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	endpoint_serve ( of.link );
 	publisher_start ( of.replicas, in, settings.link.links_most );
 	of.replicas.relevance = settings.relevance;
+	of.replicas.sight.hold = static_cast < uint32_t > ( SIGHT_HOLD / of.step / ( settings.snapshot_every > 0 ? settings.snapshot_every : 1 ) ) + 1;
 	of.events = remote_box ( );
 	of.events.catalog = &of.replicas.catalog;
 	of.events.ids = &of.replicas.ids;
@@ -275,8 +276,22 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 			if ( server_side_tells ( of, one, slot ) )
 				of.replicas.viewers [ slot ].answers++;
 
-	for ( int32_t slot = 0; slot < of.seats.count ( ) && sending; slot++ ) {
+	if ( sending ) {
 
+		for ( viewer& one : of.replicas.viewers ) {
+
+			const link* over = endpoint_link ( of.link, one.slot );
+			double lead = over ? static_cast < double > ( rtt_value ( over->rtt ) ) * 2.0 / 1.0e9 + of.step * every + SIGHT_LEAD : 0.0;
+
+			one.lead = static_cast < float > ( stock::min ( lead, SIGHT_LEAD_MOST ) );
+
+		}
+
+		publisher_look ( of.replicas, *of.in );
+
+	}
+
+	for ( int32_t slot = 0; slot < of.seats.count ( ) && sending; slot++ ) {
 		if ( !of.seats [ slot ].active || !endpoint_connected ( of.link, slot ) )
 			continue;
 

@@ -330,6 +330,7 @@
     <ClCompile Include="src\net\replication\mirror\mirror.cpp" />
     <ClCompile Include="src\net\replication\publisher\publisher.cpp" />
     <ClCompile Include="src\net\replication\remote\remote.cpp" />
+    <ClCompile Include="src\net\replication\sight\sight.cpp" />
     <ClCompile Include="src\net\replication\spawns\spawns.cpp" />
     <ClCompile Include="src\net\replication\states\states.cpp" />
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp" />
@@ -749,6 +750,7 @@
     <ClCompile Include="src\tests\shelving_tests\shelving_tests.cpp" />
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
     <ClCompile Include="src\tests\shots_tests\shots_tests.cpp" />
+    <ClCompile Include="src\tests\sight_tests\sight_tests.cpp" />
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp" />
     <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp" />
     <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp" />
@@ -1249,6 +1251,7 @@
     <ClInclude Include="src\net\replication\mirror\mirror.h" />
     <ClInclude Include="src\net\replication\publisher\publisher.h" />
     <ClInclude Include="src\net\replication\remote\remote.h" />
+    <ClInclude Include="src\net\replication\sight\sight.h" />
     <ClInclude Include="src\net\replication\spawns\spawns.h" />
     <ClInclude Include="src\net\replication\states\states.h" />
     <ClInclude Include="src\net\sessions\client_side\client_side.h" />
@@ -1698,6 +1701,7 @@
     <ClInclude Include="src\tests\shelving_tests\shelving_tests.h" />
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
     <ClInclude Include="src\tests\shots_tests\shots_tests.h" />
+    <ClInclude Include="src\tests\sight_tests\sight_tests.h" />
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h" />
     <ClInclude Include="src\tests\skinning_tests\skinning_tests.h" />
     <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h" />

@@ -100,6 +100,20 @@ struct [[lathe::component]] mover {
 Each snapshot holds, for each entity that changed, only the fields that differ from the last state that client acknowledged, so a still scene costs a few bytes of header and nothing else. Positions and other numbers are sent as the difference from that state. A client that misses snapshots keeps acknowledging what it has; the server keeps encoding against the newest state the client is known to hold, and sends whole states once that is more than 48 snapshots old. When everything does not fit a snapshot's share of the connection's budget, entities wait their turn by priority: each waiting snapshot adds the entity's `priority`, times eight for the client's own entities and more the nearer the entity is, so far and unimportant ones are still sent every few snapshots. An entity farther than its `distance` from the client's own entity is taken away from that client and sent again when it comes back in reach, both by reliable messages.
 A server with 64 clients, each near the others, and 1000 replicated entities of which 250 move, and a relevance distance of 50 m, sends each client about 49 KB a second at 64 ticks a second and 97 KB at 128. A change is encoded once and shared by every client that needs it. Two tests, `server_keeps_its_budget_with_64_clients_and_1000_entities` and `server_keeps_its_budget_at_128_ticks_a_second`, hold the median tick of a release build under 4 ms and the traffic under 55 and 110 KB a second a client.
 
+### Hiding players behind walls
+
+A cheat can draw every player the server has told its client about, so do not tell it about the ones that cannot be seen. Give each player's entity `net_sight`, and each opaque wall, floor and building `net_wall`:
+
+| Component | Field | Default | Meaning |
+| --- | --- | --- | --- |
+| `net_sight` | `team` | -1 | players of the same team are always sent to each other; -1 is on no team |
+| | `speed`, `climb` | 8, 5 | the fastest the player can move, in meters a second, level and up or down |
+| `net_wall` | `size`, `center` | 0 | the box that blocks sight, in the entity's own space; a size of 0 uses its box `collider_3d` |
+
+An entity with `net_sight` is left out for a player whose own entity also has it while one wall stands between the two, whichever way either of them moves in the time it takes to tell the client: twice the round trip, one snapshot and 100 ms, at most half a second in all. It is sent before it can come into view, and stays for a quarter of a second after it was last in reach of it. Both are taken half a meter larger than their colliders on every side.
+
+Only a single box is counted as cover, so two walls that meet leave a line between them; give a long wall made of pieces one `net_wall` that spans them. Leave glass and fences without one. A player whose entity is gone, such as a dead one, is sent everyone. A hidden entity does not exist on the client, so send the sounds it should still make as events with a place.
+
 ## Network events
 
 Events become remote calls when they say which way they go:

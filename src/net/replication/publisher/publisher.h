@@ -7,6 +7,7 @@
 #include "world/world/world.h"
 #include "net/replication/catalog/catalog.h"
 #include "net/replication/states/states.h"
+#include "net/replication/sight/sight.h"
 
 #define PUBLISHER_HISTORY 24
 #define PUBLISHER_RECORDS 64
@@ -79,6 +80,8 @@ namespace net {
 		uint16_t answers = 0;
 		double eye [ 3 ] = { };
 		bool has_eye = false;
+		int32_t row = SIGHT_NONE;
+		float lead = 0.0f;
 		int32_t last_bytes = 0;
 		int32_t last_entities = 0;
 		int32_t last_waiting = 0;
@@ -108,6 +111,7 @@ namespace net {
 		stock::list < viewer > viewers;
 		stock::list < outgoing > reliable;
 		stock::list < int32_t > order;
+		sight_book sight;
 
 	};
 
@@ -125,9 +129,11 @@ namespace net {
 
 	bool publisher_chunk_dirty ( const publisher& of, const world::world& in, int32_t table, int32_t chunk );
 
+	void publisher_look ( publisher& of, world::world& in );
+
 	void publisher_views ( publisher& of, const world::world& in, int32_t slot );
 
-	bool publisher_relevant ( const publisher& of, const published& one, const viewer& seen, bool was );
+	bool publisher_relevant ( publisher& of, int32_t row, const viewer& seen, bool was );
 
 	const stock::pack_writer& publisher_change ( const net_catalog& catalog, published& one, const published_state* base );
 

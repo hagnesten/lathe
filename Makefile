@@ -336,6 +336,7 @@ SOURCES = \
 	src/net/replication/mirror/mirror.cpp \
 	src/net/replication/publisher/publisher.cpp \
 	src/net/replication/remote/remote.cpp \
+	src/net/replication/sight/sight.cpp \
 	src/net/replication/spawns/spawns.cpp \
 	src/net/replication/states/states.cpp \
 	src/net/sessions/client_side/client_side.cpp \
@@ -781,6 +782,7 @@ SOURCES = \
 	src/tests/shelving_tests/shelving_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/shots_tests/shots_tests.cpp \
+	src/tests/sight_tests/sight_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/skinning_tests/skinning_tests.cpp \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
@@ -1281,6 +1283,7 @@ HEADERS = \
 	src/net/replication/mirror/mirror.h \
 	src/net/replication/publisher/publisher.h \
 	src/net/replication/remote/remote.h \
+	src/net/replication/sight/sight.h \
 	src/net/replication/spawns/spawns.h \
 	src/net/replication/states/states.h \
 	src/net/sessions/client_side/client_side.h \
@@ -1744,6 +1747,7 @@ HEADERS = \
 	src/tests/shelving_tests/shelving_tests.h \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/shots_tests/shots_tests.h \
+	src/tests/sight_tests/sight_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/skinning_tests/skinning_tests.h \
 	src/tests/smoothing_tests/smoothing_tests.h \

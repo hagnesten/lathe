@@ -167,6 +167,7 @@
 #include "tests/shelving_tests/shelving_tests.h"
 #include "tests/ship_tests/ship_tests.h"
 #include "tests/shots_tests/shots_tests.h"
+#include "tests/sight_tests/sight_tests.h"
 #include "tests/skeleton_tests/skeleton_tests.h"
 #include "tests/skinning_tests/skinning_tests.h"
 #include "tests/smoothing_tests/smoothing_tests.h"
@@ -379,6 +380,7 @@ void tests::areas_add ( suite& into ) {
 	shelving_tests ( into );
 	ship_tests ( into );
 	shots_tests ( into );
+	sight_tests ( into );
 	skeleton_tests ( into );
 	skinning_tests ( into );
 	smoothing_tests ( into );

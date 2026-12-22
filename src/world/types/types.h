@@ -67,6 +67,8 @@
 #define TYPES_NETWORK_SIZE 40
 #define TYPES_NET_PEER_SIZE 8
 #define TYPES_GUESS_ANSWER_SIZE 8
+#define TYPES_NET_SIGHT_SIZE 12
+#define TYPES_NET_WALL_SIZE 24
 #define TYPES_REPLICATE_FOLLOW 0u
 #define TYPES_REPLICATE_ON 1u
 #define TYPES_REPLICATE_OFF 2u
@@ -235,6 +237,8 @@ namespace world {
 		int32_t network = TYPES_NONE;
 		int32_t net_peer = TYPES_NONE;
 		int32_t guess_answer = TYPES_NONE;
+		int32_t net_sight = TYPES_NONE;
+		int32_t net_wall = TYPES_NONE;
 		int32_t skeleton_3d = TYPES_NONE;
 		int32_t animator_3d = TYPES_NONE;
 		int32_t animation_event_3d = TYPES_NONE;

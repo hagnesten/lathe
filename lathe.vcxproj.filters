@@ -1090,6 +1090,9 @@
     <Filter Include="src\net\replication\remote">
       <UniqueIdentifier>{8844ADD5-FA90-F1F2-A142-A140CB5EE477}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\replication\sight">
+      <UniqueIdentifier>{B4854AD7-D547-0222-CA15-4F366B9AFEC4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\replication\spawns">
       <UniqueIdentifier>{C3099BE6-737D-6243-9BE9-69F17A4D076F}</UniqueIdentifier>
     </Filter>
@@ -2583,6 +2586,9 @@
     </Filter>
     <Filter Include="src\tests\shots_tests">
       <UniqueIdentifier>{18E36CE4-70C6-BEEE-A1C3-EBE9A8658CE6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\sight_tests">
+      <UniqueIdentifier>{42F61EC7-786A-17D7-151B-8A3EAEF0B15F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\skeleton_tests">
       <UniqueIdentifier>{DE2F9A32-AF0A-C075-BEE0-DFBB2ECF6350}</UniqueIdentifier>
@@ -4116,6 +4122,9 @@
     <ClCompile Include="src\net\replication\remote\remote.cpp">
       <Filter>src\net\replication\remote</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\replication\sight\sight.cpp">
+      <Filter>src\net\replication\sight</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\replication\spawns\spawns.cpp">
       <Filter>src\net\replication\spawns</Filter>
     </ClCompile>
@@ -5372,6 +5381,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\shots_tests\shots_tests.cpp">
       <Filter>src\tests\shots_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\sight_tests\sight_tests.cpp">
+      <Filter>src\tests\sight_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp">
       <Filter>src\tests\skeleton_tests</Filter>
@@ -6869,6 +6881,9 @@
     <ClInclude Include="src\net\replication\remote\remote.h">
       <Filter>src\net\replication\remote</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\replication\sight\sight.h">
+      <Filter>src\net\replication\sight</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\replication\spawns\spawns.h">
       <Filter>src\net\replication\spawns</Filter>
     </ClInclude>
@@ -8215,6 +8230,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shots_tests\shots_tests.h">
       <Filter>src\tests\shots_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\sight_tests\sight_tests.h">
+      <Filter>src\tests\sight_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h">
       <Filter>src\tests\skeleton_tests</Filter>

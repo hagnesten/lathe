@@ -159,6 +159,7 @@ void net::publisher_drop ( publisher& of, int32_t row ) {
 
 	}
 
+	of.sight.pairs.clear ( );
 	ids_drop ( of.ids, one.net );
 	of.by_net.remove ( one.net );
 	one = published ( );
@@ -239,6 +240,29 @@ bool net::publisher_chunk_dirty ( const publisher& of, const world::world& in, i
 
 }
 
+void net::publisher_look ( publisher& of, world::world& in ) {
+
+	sight_walls ( of.sight, in );
+	of.sight.bodies.resize ( of.entities.count ( ) );
+
+	for ( int32_t row = 0; row < of.entities.count ( ); row++ ) {
+
+		const published& one = of.entities [ row ];
+		sight_body& body = of.sight.bodies [ row ];
+
+		body.used = false;
+
+		if ( !one.alive || of.sight.walls.empty ( ) )
+			continue;
+
+		sight_body_read ( body, in, one.local );
+		body.net = one.net;
+		body.lead = one.owner >= 0 && one.owner < of.viewers.count ( ) ? of.viewers [ one.owner ].lead : 0.0f;
+
+	}
+
+}
+
 void net::publisher_views ( publisher& of, const world::world& in, int32_t slot ) {
 
 	if ( slot < 0 || slot >= of.viewers.count ( ) || !of.viewers [ slot ].active )
@@ -247,8 +271,11 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 	viewer& seen = of.viewers [ slot ];
 
 	seen.has_eye = false;
+	seen.row = SIGHT_NONE;
 
-	for ( const published& one : of.entities ) {
+	for ( int32_t row = 0; row < of.entities.count ( ); row++ ) {
+
+		const published& one = of.entities [ row ];
 
 		if ( one.alive && one.owner == slot && one.placed ) {
 
@@ -256,6 +283,7 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 			seen.eye [ 1 ] = one.place [ 1 ];
 			seen.eye [ 2 ] = one.place [ 2 ];
 			seen.has_eye = true;
+			seen.row = row;
 
 			break;
 
@@ -273,7 +301,7 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 		if ( !one.alive )
 			continue;
 
-		bool relevant = publisher_relevant ( of, one, seen, known.spawned );
+		bool relevant = publisher_relevant ( of, row, seen, known.spawned );
 
 		if ( relevant && !known.spawned ) {
 
@@ -310,11 +338,18 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 
 }
 
-bool net::publisher_relevant ( const publisher& of, const published& one, const viewer& seen, bool was ) {
+bool net::publisher_relevant ( publisher& of, int32_t row, const viewer& seen, bool was ) {
 
+	const published& one = of.entities [ row ];
 	double limit = one.distance > 0.0f ? static_cast < double > ( one.distance ) : static_cast < double > ( of.relevance );
 
-	if ( limit <= 0.0 || one.owner == seen.slot || !seen.has_eye || !one.placed )
+	if ( one.owner == seen.slot || !seen.has_eye || !one.placed )
+		return true;
+
+	if ( sight_hidden ( of.sight, seen.row, row, of.snapshot ) )
+		return false;
+
+	if ( limit <= 0.0 )
 		return true;
 
 	if ( was )
