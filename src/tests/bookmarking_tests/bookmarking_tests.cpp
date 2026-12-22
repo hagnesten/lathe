@@ -48,7 +48,8 @@ void tests::bookmarking_keeps_views_and_goes_back ( check& report ) {
 	made.camera.scale = 12.0;
 	made.orbit.pivot [ 0 ] = 40.0;
 	made.orbit.distance = 30.0f;
-	report.expect ( workshop::shell_shortcut ( made, "2" ) && made.camera.x == 3.0 && made.camera.y == 4.0 && made.camera.scale == 64.0 && made.orbit.pivot [ 0 ] == 1.0 && made.orbit.pivot [ 2 ] == 3.0 && made.orbit.yaw == 0.25f && made.orbit.distance == 9.0f, "and 2 goes back there" );
+	report.expect ( workshop::shell_shortcut ( made, "2" ) && made.camera.x == 3.0 && made.camera.y == 4.0 && made.camera.scale == 64.0, "and 2 goes back there in 2D" );
+	report.expect ( made.orbit.pivot [ 0 ] == 1.0 && made.orbit.pivot [ 2 ] == 3.0 && made.orbit.yaw == 0.25f && made.orbit.distance == 9.0f, "and in 3D" );
 	report.expect ( !workshop::actions_command ( registry, at, "view_bookmark_go slot=5" ).fine, "an empty bookmark is refused with a reason" );
 
 	workshop::shell_start ( later, &bench.doc, bench.registry, bench.at, &bench.font, true );

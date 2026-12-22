@@ -57,7 +57,8 @@ void tests::placing_makes_entities_from_files ( check& report ) {
 	workshop::action_result flat = workshop::actions_command ( registry, at, "entity_place path=art/tree.png x=2 y=3" );
 	stock::text text = journal_text ( bench );
 
-	report.expect ( flat.fine && flat.value.starts ( "@" ) && bench.doc.steps.count ( ) == steps + 1 && text.find ( "name.value \"tree\"" ) >= 0 && text.find ( "sprite_2d.picture \"art/tree.png\"" ) >= 0 && text.find ( "position.value 2.0 3.0 0.0" ) >= 0, flat.message.get ( ) );
+	report.expect ( flat.fine && flat.value.starts ( "@" ) && bench.doc.steps.count ( ) == steps + 1, flat.message.get ( ) );
+	report.expect ( text.find ( "name.value \"tree\"" ) >= 0 && text.find ( "sprite_2d.picture \"art/tree.png\"" ) >= 0 && text.find ( "position.value 2.0 3.0 0.0" ) >= 0, "the entity has the picture, its name and the place" );
 
 	stock::text whole ( stock::writer ( ).add ( "entity_place path=" ).add ( workshop::actions_quoted ( stock::path_join ( game, "art/tree.png" ) ) ).add ( " x=1 z=-2 space=3d" ).get ( ) );
 	workshop::action_result card = workshop::actions_command ( registry, at, whole.get ( ) );

@@ -164,7 +164,9 @@ void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
 
 		bool opened = program::editing_open_choice ( state, *made );
 
-		report.expect ( opened && !made->hub && made->doc && made->at->game && made->at->game->name == "StartPageTest" && made->modules.count ( ) == 1 && made->play.controlled && made->status == "opened StartPageTest", made->status.get ( ) );
+	report.expect ( opened && !made->hub && made->doc && made->status == "opened StartPageTest", made->status.get ( ) );
+	report.expect ( made->at->game && made->at->game->name == "StartPageTest", "its settings are the ones in use" );
+	report.expect ( made->modules.count ( ) == 1 && made->play.controlled, "with its game code and controls" );
 
 		if ( opened ) {
 
@@ -444,7 +446,9 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			report.expect ( opened && made->at->game && made->at->game->name == "SecondLeftTest" && made->doc, made->status.get ( ) );
 			report.expect ( !made->network.running && !made->play.controlled, "the networked game ended with its project, and so did its controls" );
 			report.expect ( made->code.docs.empty ( ) && made->code.active < 0 && made->code.find.empty ( ) && made->errors.search.empty ( ) && made->output_build.find ( stock::text ( "the first build" ) ) < 0, "no code, search or build output of the first project is left" );
-			report.expect ( made->selected == 0 && made->chosen.empty ( ) && made->hierarchy.folded.empty ( ) && made->hierarchy.search.empty ( ) && made->finder.typed.empty ( ) && made->table_type.empty ( ) && made->carrying.path.empty ( ), "nor a selection, a search or a file being dragged" );
+	report.expect ( made->selected == 0 && made->chosen.empty ( ), "nor a selection" );
+	report.expect ( made->hierarchy.folded.empty ( ) && made->hierarchy.search.empty ( ) && made->finder.typed.empty ( ), "nor a search or folded rows" );
+	report.expect ( made->table_type.empty ( ) && made->carrying.path.empty ( ), "nor the table's component or a file being dragged" );
 			report.expect ( made->content.search.empty ( ) && made->content.everything_root.empty ( ) && made->content.everything.empty ( ) && made->content.labels.empty ( ) && made->content.saved.empty ( ), "nor its files, labels and saved searches" );
 			report.expect ( made->animation.clip == 0 && !made->animation.recording && made->machine.path.empty ( ) && made->turning.path.empty ( ), "nor the clip, machine and turned sheet that were being edited" );
 			report.expect ( made->state_typed.empty ( ) && made->presets.typed.empty ( ) && made->new_scene.name.empty ( ) && made->shelving.compared.empty ( ), "nor a name typed for a state, a preset or a scene" );

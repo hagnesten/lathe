@@ -833,7 +833,13 @@ void tests::shell_menus_run_actions ( check& report ) {
 	stock::list < stock::text > names;
 
 	workshop::shell_menu_names ( made, names );
-	report.expect ( names.count ( ) == 9 && names [ 0 ] == "File" && names [ 1 ] == "Edit" && names [ 2 ] == "Entity" && names [ 4 ] == "Play" && names [ 6 ] == "Git" && names [ 7 ] == "Profile" && names [ 8 ] == "Window", "the menus come from the actions' menu places, in a set order" );
+
+	stock::writer listed;
+
+	for ( const stock::text& name : names )
+		listed.add ( name ).letter ( ' ' );
+
+	report.same ( listed.take ( ), "File Edit Entity Component Play Game Git Profile Window ", "the menus come from the actions' menu places, in a set order" );
 
 	stock::list < workshop::menu_entry > entries;
 
@@ -986,7 +992,9 @@ void tests::shell_ship_view_reports ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	const gui::node* to = shell_node ( made, gui::node_kind::TEXT, "C:/out/Bench" );
 
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "in 4.2 s" ) && shell_node ( made, gui::node_kind::TEXT, "60 ticks played" ) && shell_node ( made, gui::node_kind::TEXT, "0000000000001234" ) && to && to->cut_start && shell_node ( made, gui::node_kind::TEXT, "612 KB" ) && shell_node ( made, gui::node_kind::TEXT, "48 KB" ) && shell_node ( made, gui::node_kind::TEXT, "660 KB" ), "a good ship lists every file with its size and the total" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "in 4.2 s" ) && shell_node ( made, gui::node_kind::TEXT, "60 ticks played" ) && shell_node ( made, gui::node_kind::TEXT, "0000000000001234" ), "a good ship says how long it took and how its check run went" );
+	report.expect ( to && to->cut_start, "a long folder is cut at its start" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "612 KB" ) && shell_node ( made, gui::node_kind::TEXT, "48 KB" ) && shell_node ( made, gui::node_kind::TEXT, "660 KB" ), "and every file is listed with its size and the total" );
 
 }
 

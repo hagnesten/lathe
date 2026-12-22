@@ -37,7 +37,9 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 
 	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 2.0, 1.0, ox, oy );
 	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, origin_x, origin_y );
-	report.expect ( made.camera.framed && made.camera.x > 0.99 && made.camera.x < 1.01 && made.camera.y > 0.49 && made.camera.y < 0.51 && ox < view.x + view.width && origin_x > view.x, "the view first frames the whole scene" );
+	report.expect ( made.camera.framed && ox < view.x + view.width && origin_x > view.x, "the view first frames the whole scene" );
+	report.close ( made.camera.x, 1.0, 0.01, "looking at its middle across" );
+	report.close ( made.camera.y, 0.5, 0.01, "and up" );
 
 	float unit = static_cast < float > ( made.camera.scale );
 	int32_t steps = bench.doc.steps.count ( );
@@ -49,7 +51,9 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 	shell_pointer ( made, ox + unit * 0.5f, oy, true, false, 0.0f );
 	shell_pointer ( made, ox + unit, oy + unit, true, false, 0.0f );
 	shell_pointer ( made, ox + unit, oy + unit, false, false, 0.0f );
-	report.expect ( shell_x ( bench.game, one ) > 2.999 && shell_x ( bench.game, one ) < 3.001 && shell_y ( bench.game, one ) > -0.001 && shell_y ( bench.game, one ) < 0.001 && bench.doc.steps.count ( ) == steps + 1 && bench.doc.steps.back ( ).title == "Move entity", "dragging moves it with the pointer, the whole drag one step" );
+	report.close ( shell_x ( bench.game, one ), 3.0, 0.001, "dragging moves it across with the pointer" );
+	report.close ( shell_y ( bench.game, one ), 0.0, 0.001, "and not up or down" );
+	report.expect ( bench.doc.steps.count ( ) == steps + 1 && bench.doc.steps.back ( ).title == "Move entity", "the whole drag one step" );
 
 	workshop::shell_act ( made, "edit_undo" );
 	report.expect ( shell_x ( bench.game, one ) == 2.0 && shell_y ( bench.game, one ) == 1.0, "and undo puts it back" );

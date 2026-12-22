@@ -81,7 +81,8 @@ void tests::dopesheet_clip_actions_write_keys_and_undo ( check& report ) {
 	stock::text why;
 
 	report.expect ( clip.valid ( ) && made.bench.doc.at == steps + 1 && workshop::naming_title ( game, clip ) == "Wave" && world::scene_key ( game, world::hierarchy_parent ( game, clip ) ) == made.hero, "animation_clip_create makes a clip named Wave under the entity, in one step" );
-	report.expect ( animation::posing_read ( game, world::scenes_find ( game, made.hero ), state ) && state.clip == clip && animation::clips_read ( game, clip, data, why ) && data.length == 2.0f && data.rate == 24.0f && data.loop, "and gives it an animator_2d that plays it" );
+	report.expect ( animation::posing_read ( game, world::scenes_find ( game, made.hero ), state ) && state.clip == clip, "and gives it an animator_2d that plays it" );
+	report.expect ( animation::clips_read ( game, clip, data, why ) && data.length == 2.0f && data.rate == 24.0f && data.loop, "at the length and rate asked for, looping" );
 
 	dopesheet_run ( made, stock::writer ( ).add ( "field_set id=@" ).natural ( made.arm ).add ( " field=rotation_2d.angle values=0.5" ).get ( ) );
 

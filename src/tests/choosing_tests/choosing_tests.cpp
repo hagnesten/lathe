@@ -61,7 +61,8 @@ void tests::choosing_actions_select_destroy_and_group ( check& report ) {
 	world::placed_transform first = play::drawing_place ( bench.game, world::scenes_find ( bench.game, left ) );
 	world::placed_transform second = play::drawing_place ( bench.game, world::scenes_find ( bench.game, right ) );
 
-	report.expect ( holder.valid ( ) && choosing_near ( middle.position.x, 2.0 ) && choosing_near ( middle.position.y, 1.0 ) && choosing_near ( first.position.x, 1.0 ) && choosing_near ( second.position.y, 2.0 ) && choosing_near ( shell_x ( bench.game, left ), -1.0 ), "Ctrl+G makes a group in their middle, each staying where it stood, as one step" );
+	report.expect ( holder.valid ( ) && choosing_near ( middle.position.x, 2.0 ) && choosing_near ( middle.position.y, 1.0 ), "Ctrl+G makes a group in their middle, as one step" );
+	report.expect ( choosing_near ( first.position.x, 1.0 ) && choosing_near ( second.position.y, 2.0 ) && choosing_near ( shell_x ( bench.game, left ), -1.0 ), "each staying where it stood" );
 
 	workshop::shell_act ( made, "edit_undo" );
 	report.expect ( !world::scenes_find ( bench.game, group ).valid ( ) && choosing_near ( shell_x ( bench.game, left ), 1.0 ), "and undo takes the group away again" );
@@ -73,7 +74,8 @@ void tests::choosing_actions_select_destroy_and_group ( check& report ) {
 	int32_t place = bench.doc.at;
 	bool ran = workshop::shell_shortcut ( made, "Delete" );
 
-	report.expect ( ran && made.log.back ( ).starts ( "selection_destroy: destroyed 3 entities" ) && bench.doc.at == place + 1 && !world::scenes_find ( bench.game, lone ).valid ( ) && made.selected == 0 && made.chosen.empty ( ), "Delete with several selected destroys them all through selection_destroy, one step" );
+	report.expect ( ran && made.log.back ( ).starts ( "selection_destroy: destroyed 3 entities" ) && bench.doc.at == place + 1, "Delete with several selected runs selection_destroy, one step" );
+	report.expect ( !world::scenes_find ( bench.game, lone ).valid ( ) && made.selected == 0 && made.chosen.empty ( ), "which destroys them all and leaves nothing selected" );
 
 	workshop::shell_act ( made, "edit_undo" );
 
