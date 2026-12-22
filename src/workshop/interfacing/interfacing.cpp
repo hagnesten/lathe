@@ -5,20 +5,17 @@
 
 void workshop::interfacing_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument language = actions_argument ( "language", argument_kind::TEXT, "A language the game has a string table for, by its code, such as fr or pt-BR", true, nullptr );
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.arguments.push ( language );
-	made.name = stock::text ( "game_language" );
-	made.title = stock::text ( "Game language" );
-	made.description = stock::text ( "Switches the language the game's interface speaks to one of its string tables, while it plays or not; the project's language setting is the one it starts in." );
-	made.menu = stock::text ( "Play/Language" );
-	made.keywords = stock::text ( "language locale translation strings localization interface" );
-	made.run = interfacing_language;
-	actions_register ( registry, made, why );
+	actions_row ( registry, {
+		.name = "game_language",
+		.title = "Game language",
+		.description = "Switches the language the game's interface speaks to one of its string tables, while it plays or not; the project's language setting is the one it starts in.",
+		.menu = "Play/Language",
+		.keywords = "language locale translation strings localization interface",
+		.needs = ACTION_NEEDS_PROJECT,
+		.journaled = false,
+		.run = interfacing_language,
+		.arguments = { { .name = "language", .tip = "A language the game has a string table for, by its code, such as fr or pt-BR", .required = true } }
+	} );
 
 }
 

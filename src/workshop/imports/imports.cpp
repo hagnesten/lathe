@@ -10,41 +10,44 @@
 
 void workshop::imports_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > taken;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "content_import",
+			.title = "Import files",
+			.description = "Copies files and folders into the game's content and gives every picture, model, sound and font a .asset file beside it with its permanent id and import settings. A name already taken gets a number.",
+			.menu = "Game/Import files",
+			.keywords = "import add bring copy assets files drag drop",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = imports_files,
+			.arguments = {
+				{ .name = "files", .tip = "The files or folders to bring in, in full, split by |", .required = true },
+				{ .name = "folder", .tip = "A folder inside the game's folder, named from it (art/heroes) or in full; the folder the Content view shows when left out, else the game's folder" }
+			}
+		},
+		{
+			.name = "content_scan",
+			.title = "Scan content",
+			.description = "Walks the game's folder and keeps every asset's .asset file right: new files get one with a new id, a file moved without it takes the one it left behind when the name is the same, a copied id gets a new one, and .asset files whose file is gone are removed.",
+			.menu = "Game/Scan content",
+			.keywords = "refresh reimport assets ids database sidecar",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = imports_scan
+		},
+		{
+			.name = "content_import_pick",
+			.title = "Import",
+			.description = "Opens the system's file dialog to pick files to import into the folder the Content view shows.",
+			.menu = "Game/Import",
+			.keywords = "import add browse dialog open assets files",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = imports_ask
+		}
+	};
 
-	taken.push ( actions_argument ( "files", argument_kind::TEXT, "The files or folders to bring in, in full, split by |", true, nullptr ) );
-	taken.push ( actions_argument ( "folder", argument_kind::TEXT, "A folder inside the game's folder, named from it (art/heroes) or in full; the folder the Content view shows when left out, else the game's folder", false, "" ) );
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.name = stock::text ( "content_import" );
-	made.title = stock::text ( "Import files" );
-	made.description = stock::text ( "Copies files and folders into the game's content and gives every picture, model, sound and font a .asset file beside it with its permanent id and import settings. A name already taken gets a number." );
-	made.menu = stock::text ( "Game/Import files" );
-	made.keywords = stock::text ( "import add bring copy assets files drag drop" );
-	made.arguments = taken;
-	made.run = imports_files;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "content_scan" );
-	made.title = stock::text ( "Scan content" );
-	made.description = stock::text ( "Walks the game's folder and keeps every asset's .asset file right: new files get one with a new id, a file moved without it takes the one it left behind when the name is the same, a copied id gets a new one, and .asset files whose file is gone are removed." );
-	made.menu = stock::text ( "Game/Scan content" );
-	made.keywords = stock::text ( "refresh reimport assets ids database sidecar" );
-	made.run = imports_scan;
-	actions_register ( registry, made, why );
-
-	made.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_WINDOW;
-	made.name = stock::text ( "content_import_pick" );
-	made.title = stock::text ( "Import" );
-	made.description = stock::text ( "Opens the system's file dialog to pick files to import into the folder the Content view shows." );
-	made.menu = stock::text ( "Game/Import" );
-	made.keywords = stock::text ( "import add browse dialog open assets files" );
-	made.run = imports_ask;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

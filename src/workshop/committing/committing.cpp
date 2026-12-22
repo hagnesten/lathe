@@ -4,80 +4,94 @@
 
 void workshop::committing_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > path;
-	stock::list < action_argument > commit;
-	action_definition made;
+	const argument_row path = { .name = "path", .tip = "A file or folder in the repository, named from its top; . for everything", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "git_status",
+			.title = "Git status",
+			.description = "Lists the game's Git changes, one per line as two status letters, staged then not, and the path, after the branch line.",
+			.keywords = "git changes status modified version control source",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = committing_status
+		},
+		{
+			.name = "git_stage",
+			.title = "Stage",
+			.description = "Stages a changed file, or everything with path=., for the next commit.",
+			.keywords = "git add stage index",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = committing_stage,
+			.arguments = { path }
+		},
+		{
+			.name = "git_unstage",
+			.title = "Unstage",
+			.description = "Takes a file, or everything with path=., out of the next commit and keeps its changes.",
+			.keywords = "git reset restore unstage index",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = committing_unstage,
+			.arguments = { path }
+		},
+		{
+			.name = "git_commit",
+			.title = "Commit",
+			.description = "Commits the staged changes with a message, or every change with all=true.",
+			.menu = "Git/Commit",
+			.keywords = "git commit save version snapshot",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = committing_commit,
+			.arguments = {
+				{ .name = "message", .tip = "The commit's message", .required = true },
+				{ .name = "all", .kind = argument_kind::TRUTH, .tip = "true stages every change first, as Commit All does", .fallback = "false" }
+			}
+		},
+		{
+			.name = "git_fetch",
+			.title = "Fetch",
+			.description = "Fetches the remote's commits without changing the game's files.",
+			.menu = "Git/Fetch",
+			.keywords = "git fetch remote download",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = committing_fetch
+		},
+		{
+			.name = "git_pull",
+			.title = "Pull",
+			.description = "Brings the remote's commits into this branch when it can move forward without merging.",
+			.menu = "Git/Pull",
+			.keywords = "git pull remote update sync",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = committing_pull
+		},
+		{
+			.name = "git_push",
+			.title = "Push",
+			.description = "Sends this branch's commits to its remote, setting the remote branch the first time.",
+			.menu = "Git/Push",
+			.keywords = "git push remote upload publish sync",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = committing_push
+		},
+		{
+			.name = "git_init",
+			.title = "Create Git Repository",
+			.description = "Makes the game's folder a Git repository.",
+			.menu = "Git/Create Git Repository",
+			.keywords = "git init repository create version control",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = committing_init
+		}
+	};
 
-	path.push ( actions_argument ( "path", argument_kind::TEXT, "A file or folder in the repository, named from its top; . for everything", true, nullptr ) );
-	commit.push ( actions_argument ( "message", argument_kind::TEXT, "The commit's message", true, nullptr ) );
-	commit.push ( actions_argument ( "all", argument_kind::TRUTH, "true stages every change first, as Commit All does", false, "false" ) );
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_PROJECT;
-
-	made.name = stock::text ( "git_status" );
-	made.title = stock::text ( "Git status" );
-	made.description = stock::text ( "Lists the game's Git changes, one per line as two status letters, staged then not, and the path, after the branch line." );
-	made.keywords = stock::text ( "git changes status modified version control source" );
-	made.run = committing_status;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "git_stage" );
-	made.title = stock::text ( "Stage" );
-	made.description = stock::text ( "Stages a changed file, or everything with path=., for the next commit." );
-	made.keywords = stock::text ( "git add stage index" );
-	made.arguments = path;
-	made.run = committing_stage;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "git_unstage" );
-	made.title = stock::text ( "Unstage" );
-	made.description = stock::text ( "Takes a file, or everything with path=., out of the next commit and keeps its changes." );
-	made.keywords = stock::text ( "git reset restore unstage index" );
-	made.run = committing_unstage;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "git_commit" );
-	made.title = stock::text ( "Commit" );
-	made.description = stock::text ( "Commits the staged changes with a message, or every change with all=true." );
-	made.menu = stock::text ( "Git/Commit" );
-	made.keywords = stock::text ( "git commit save version snapshot" );
-	made.arguments = commit;
-	made.run = committing_commit;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "git_fetch" );
-	made.title = stock::text ( "Fetch" );
-	made.description = stock::text ( "Fetches the remote's commits without changing the game's files." );
-	made.menu = stock::text ( "Git/Fetch" );
-	made.keywords = stock::text ( "git fetch remote download" );
-	made.run = committing_fetch;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "git_pull" );
-	made.title = stock::text ( "Pull" );
-	made.description = stock::text ( "Brings the remote's commits into this branch when it can move forward without merging." );
-	made.menu = stock::text ( "Git/Pull" );
-	made.keywords = stock::text ( "git pull remote update sync" );
-	made.run = committing_pull;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "git_push" );
-	made.title = stock::text ( "Push" );
-	made.description = stock::text ( "Sends this branch's commits to its remote, setting the remote branch the first time." );
-	made.menu = stock::text ( "Git/Push" );
-	made.keywords = stock::text ( "git push remote upload publish sync" );
-	made.run = committing_push;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "git_init" );
-	made.title = stock::text ( "Create Git Repository" );
-	made.description = stock::text ( "Makes the game's folder a Git repository." );
-	made.menu = stock::text ( "Git/Create Git Repository" );
-	made.keywords = stock::text ( "git init repository create version control" );
-	made.run = committing_init;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

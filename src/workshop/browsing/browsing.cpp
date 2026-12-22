@@ -6,35 +6,32 @@
 
 void workshop::browsing_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > list;
-	stock::list < action_argument > show;
+	const action_row rows [ ] = {
+		{
+			.name = "content_list",
+			.title = "List content",
+			.description = "Lists a folder of the game's content, folders first: each entry's kind, size in bytes and name, one to a line.",
+			.menu = "Game/List content",
+			.keywords = "files folder assets browse project",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = browsing_list,
+			.arguments = { { .name = "folder", .tip = "A folder inside the game's folder, named from it (module/rules) or in full; the game's folder when left out" } }
+		},
+		{
+			.name = "content_show",
+			.title = "Show content",
+			.description = "Shows a folder of the game's content in the Content view.",
+			.menu = "Game/Show content",
+			.keywords = "files folder assets browse open go",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = browsing_show,
+			.arguments = { { .name = "folder", .tip = "A folder inside the game's folder, named from it (module/rules) or in full", .required = true } }
+		}
+	};
 
-	list.push ( actions_argument ( "folder", argument_kind::TEXT, "A folder inside the game's folder, named from it (module/rules) or in full; the game's folder when left out", false, "" ) );
-	show.push ( actions_argument ( "folder", argument_kind::TEXT, "A folder inside the game's folder, named from it (module/rules) or in full", true, nullptr ) );
-
-	action_definition made;
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.name = stock::text ( "content_list" );
-	made.title = stock::text ( "List content" );
-	made.description = stock::text ( "Lists a folder of the game's content, folders first: each entry's kind, size in bytes and name, one to a line." );
-	made.menu = stock::text ( "Game/List content" );
-	made.keywords = stock::text ( "files folder assets browse project" );
-	made.arguments = list;
-	made.run = browsing_list;
-	actions_register ( registry, made, why );
-
-	made.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_WINDOW;
-	made.name = stock::text ( "content_show" );
-	made.title = stock::text ( "Show content" );
-	made.description = stock::text ( "Shows a folder of the game's content in the Content view." );
-	made.menu = stock::text ( "Game/Show content" );
-	made.keywords = stock::text ( "files folder assets browse open go" );
-	made.arguments = show;
-	made.run = browsing_show;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

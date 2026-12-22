@@ -5,29 +5,29 @@
 
 void workshop::history_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > step;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "edit_history",
+			.title = "Go to history step",
+			.description = "Undoes or redoes as many steps as it takes to reach a step of the scene's history, as clicking it in the History view does. The steps after it stay until something new is done.",
+			.keywords = "undo redo history steps rewind back forward journal",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.journaled = false,
+			.run = history_go,
+			.arguments = { { .name = "step", .kind = argument_kind::WHOLE, .tip = "How many steps of the history are done after going there: 0 is the scene as it was opened, the count of steps is the newest", .required = true, .least = 0.0 } }
+		},
+		{
+			.name = "edit_history_list",
+			.title = "List history",
+			.description = "Lists the scene's history, one step per line with its number, title and who did it; the current step is marked with *, the saved one with saved.",
+			.keywords = "undo redo history steps journal list",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.journaled = false,
+			.run = history_list
+		}
+	};
 
-	step.push ( actions_argument ( "step", argument_kind::WHOLE, "How many steps of the history are done after going there: 0 is the scene as it was opened, the count of steps is the newest", true, nullptr ) );
-	step [ 0 ].least = 0.0;
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.name = stock::text ( "edit_history" );
-	made.title = stock::text ( "Go to history step" );
-	made.description = stock::text ( "Undoes or redoes as many steps as it takes to reach a step of the scene's history, as clicking it in the History view does. The steps after it stay until something new is done." );
-	made.keywords = stock::text ( "undo redo history steps rewind back forward journal" );
-	made.arguments = step;
-	made.run = history_go;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "edit_history_list" );
-	made.title = stock::text ( "List history" );
-	made.description = stock::text ( "Lists the scene's history, one step per line with its number, title and who did it; the current step is marked with *, the saved one with saved." );
-	made.keywords = stock::text ( "undo redo history steps journal list" );
-	made.run = history_list;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
