@@ -8,6 +8,8 @@
 
 #define SPLITTING_TESTS_ENTITIES 6000
 #define SPLITTING_TESTS_TICKS 8
+#define SPLITTING_TESTS_LAMPS 2000
+#define SPLITTING_TESTS_CLOSE 0.00001f
 
 namespace tests {
 
@@ -54,6 +56,12 @@ namespace tests {
 	void splitting_reaches_a_running_game ( check& report );
 
 	void splitting_refuses_what_depends_on_order ( check& report );
+
+	void splitting_look ( lathe::context& at );
+
+	int32_t splitting_look_entry ( lathe::registry* into );
+
+	void splitting_casts_rays_on_any_cores ( check& report );
 
 	void splitting_tests ( suite& into );
 

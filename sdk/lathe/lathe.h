@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 100u
+#define LATHE_SDK_VERSION 101u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -3603,7 +3603,6 @@ namespace lathe {
 		bool ahead = false;
 		bool parallel = false;
 		bool ordered = false;
-		bool alone = false;
 		bool always = false;
 
 	};

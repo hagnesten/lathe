@@ -631,7 +631,14 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				} else if ( kind.name == "lathe::rays" ) {
 
-					const char* touched [ 18 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::rigid_body_3d", "lathe::collider_3d", "lathe::rigid_body_2d", "lathe::collider_2d", "lathe::tile_map_2d", "lathe::parent", "lathe::children", "lathe::physics_settings", "lathe::flatten_3d", "lathe::mesh_3d", "lathe::plane_3d", "lathe::handover_2d" };
+					const char* const touched [ ] = {
+
+						"lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::parent", "lathe::children", "lathe::enclosure", "lathe::handover_2d",
+						"lathe::rigid_body_3d", "lathe::rigid_body_2d", "lathe::collider_3d", "lathe::collider_2d", "lathe::plane_3d", "lathe::tile_map_2d", "lathe::flatten_3d", "lathe::outline_2d", "lathe::broken_3d",
+						"lathe::conveyor_3d", "lathe::conveyor_2d", "lathe::one_way_3d", "lathe::one_way_2d", "lathe::mesh_3d", "lathe::model_3d", "lathe::physics_settings", "lathe::tick",
+						"lathe::skeleton_3d", "lathe::animator_3d", "lathe::pace_3d", "lathe::rig_3d", "lathe::stances_3d", "lathe::legs_3d", "lathe::feet_3d", "lathe::ik_3d", "lathe::tie_3d", "lathe::net_entity", "lathe::net_lent"
+
+					};
 
 					given.kind = parameter_kind::RAYS;
 
@@ -962,12 +969,6 @@ bool code::model_outside ( parameter_kind which ) {
 
 }
 
-bool code::model_rays ( parameter_kind which ) {
-
-	return which == parameter_kind::RAYS;
-
-}
-
 bool code::model_takes ( const model_system& of, bool ( *kind ) ( parameter_kind which ) ) {
 
 	for ( const model_parameter& given : of.parameters )
@@ -992,7 +993,7 @@ bool code::model_splits ( const model& in, const model_system& of, stock::writer
 
 	for ( const model_parameter& given : of.parameters ) {
 
-		bool ordered = model_outside ( given.kind ) || model_rays ( given.kind );
+		bool ordered = model_outside ( given.kind );
 
 		if ( ordered || given.kind == parameter_kind::RESOURCE_WRITE ) {
 

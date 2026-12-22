@@ -329,7 +329,6 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 
 	record.ahead = info->ahead;
 	record.ordered = info->ordered;
-	record.alone = info->alone;
 	record.always = info->always;
 
 	for ( int32_t type : record.writes ) {

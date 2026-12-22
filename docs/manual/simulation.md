@@ -207,7 +207,7 @@ Sub-tick input makes movement, aim and shots land at the moment of the press at 
 
 ## One system on many cores
 
-During a tick, systems that do not touch the same data run side by side on the cores that are free, and the result is the same as running them one after another in order. A system that casts rays, and the engine's own systems, run by themselves. A system with a lot of entities can also be split itself, with `parallel`:
+During a tick, systems that do not touch the same data run side by side on the cores that are free, and the result is the same as running them one after another in order. The engine's own systems run by themselves. A system that casts rays shares the cores with every system that does not write what a ray can meet: places, bodies, colliders, tiles and the poses of characters. A system with a lot of entities can also be split itself, with `parallel`:
 
 ```cpp
 [[lathe::system ( tick, parallel )]]
@@ -225,14 +225,14 @@ It pays off when a system does real work on thousands of entities. With one bloc
 
 The game code build refuses what would depend on which call came first:
 
-- Writing a resource, or using sounds, seats, web requests, replay marks, rays or the interface. Send an event and let a second system act on it.
+- Writing a resource, or using sounds, seats, web requests, replay marks or the interface. Send an event and let a second system act on it.
 - Writing through any query but the first.
-- Reading from other entities, through another query, a component the first query writes.
+- Reading from other entities, through another query, a component the first query writes. Rays read places, bodies, colliders and poses, so a split system that casts them writes none of those itself: send an event.
 - A draw system, or one without a query.
 
 Variables outside the function are shared by all the calls, so leave them alone.
 
-The tests `splitting_keeps_systems_in_order`, `splitting_reaches_a_running_game`, `splitting_gives_the_same_world_on_any_cores`, `splitting_shows_each_entity_once`, `splitting_joins_commands_in_order` and `splitting_refuses_what_depends_on_order` cover it.
+The tests `splitting_keeps_systems_in_order`, `splitting_reaches_a_running_game`, `splitting_gives_the_same_world_on_any_cores`, `splitting_shows_each_entity_once`, `splitting_joins_commands_in_order`, `splitting_casts_rays_on_any_cores` and `splitting_refuses_what_depends_on_order` cover it.
 
 ## Random numbers
 

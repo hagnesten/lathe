@@ -47,7 +47,6 @@ namespace world {
 		bool off = false;
 		bool ahead = false;
 		bool ordered = false;
-		bool alone = false;
 		bool always = false;
 
 	};

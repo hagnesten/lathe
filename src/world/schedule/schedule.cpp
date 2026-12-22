@@ -272,7 +272,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 bool world::schedule_alone ( const system_record& one ) {
 
-	return one.alone || one.module < 0 || ( one.reads.empty ( ) && one.writes.empty ( ) );
+	return one.module < 0 || ( one.reads.empty ( ) && one.writes.empty ( ) );
 
 }
 
