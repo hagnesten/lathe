@@ -56,6 +56,28 @@ void workshop::views_states ( shell& made ) {
 
 	}
 
+	views_states_bar ( made, wanted );
+	views_states_list ( made, wanted );
+
+	if ( !kept.compared.empty ( ) )
+		views_states_compared ( made, wanted );
+
+	gui::end ( ui );
+
+	if ( !wanted.empty ( ) ) {
+
+		if ( wanted.starts ( "state_save" ) )
+			made.state_typed = stock::text ( );
+
+		shell_act ( made, wanted.get ( ) );
+
+	}
+
+}
+
+void workshop::views_states_bar ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
 	int32_t bar = gui::row ( ui, "states bar", made.look.space );
 	stock::text typed;
 
@@ -75,66 +97,64 @@ void workshop::views_states ( shell& made ) {
 
 	gui::end ( ui );
 
+}
+
+void workshop::views_states_list ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const shelving_state& kept = made.shelving;
+
 	if ( kept.listed.empty ( ) ) {
 
 		gui::label ( ui, "No states of this scene yet. A state keeps the scene as it is now, to compare with or go back to.", gui::tone::TEXT_DIM );
 
-	} else {
-
-		int32_t list = gui::scroller ( ui, "state rows", 0.0f );
-
-		if ( kept.compared.empty ( ) )
-			gui::grow ( ui, list, 1.0f );
-		else
-			ui.nodes [ list ].want_height = stock::min ( STATES_LIST_MOST, static_cast < float > ( kept.listed.count ( ) ) * ( SHELL_TOOL_SIDE + made.look.space_small * 2.0f ) );
-
-		for ( const shelved_state& one : kept.listed )
-			views_states_row ( made, one, wanted );
-
-		gui::end ( ui );
+		return;
 
 	}
 
-	if ( !kept.compared.empty ( ) ) {
+	int32_t list = gui::scroller ( ui, "state rows", 0.0f );
 
-		int32_t head = gui::row ( ui, "compared bar", made.look.space );
-		int32_t count = kept.differences.count ( );
-		stock::writer said;
+	if ( kept.compared.empty ( ) )
+		gui::grow ( ui, list, 1.0f );
+	else
+		ui.nodes [ list ].want_height = stock::min ( STATES_LIST_MOST, static_cast < float > ( kept.listed.count ( ) ) * ( SHELL_TOOL_SIDE + made.look.space_small * 2.0f ) );
 
-		said.add ( "Compared with " ).add ( kept.compared ).add ( ": " ).number ( count ).add ( count == 1 ? " difference" : " differences" ).add ( count > 0 ? ", the state on the left and the scene now on the right" : "" );
-		gui::align ( ui, head, gui::node_align::CENTER );
-
-		int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
-
-		gui::grow ( ui, words, 1.0f );
-		ui.nodes [ words ].cut_end = true;
-
-		if ( shell_button ( made, "Stop comparing", "state_compare" ) )
-			wanted = action_line ( "state_compare" ).text ( "name", "" ).take ( );
-
-		gui::end ( ui );
-
-		int32_t rows = gui::scroller ( ui, "difference rows", 0.0f );
-
-		gui::grow ( ui, rows, 1.0f );
-
-		for ( int32_t i = 0; i < kept.differences.count ( ); i++ )
-			views_states_difference ( made, kept.differences [ i ], i );
-
-		gui::end ( ui );
-
-	}
+	for ( const shelved_state& one : kept.listed )
+		views_states_row ( made, one, wanted );
 
 	gui::end ( ui );
 
-	if ( !wanted.empty ( ) ) {
+}
 
-		if ( wanted.starts ( "state_save" ) )
-			made.state_typed = stock::text ( );
+void workshop::views_states_compared ( shell& made, stock::text& wanted ) {
 
-		shell_act ( made, wanted.get ( ) );
+	gui::context& ui = made.ui;
+	const shelving_state& kept = made.shelving;
+	int32_t head = gui::row ( ui, "compared bar", made.look.space );
+	int32_t count = kept.differences.count ( );
+	stock::writer said;
 
-	}
+	said.add ( "Compared with " ).add ( kept.compared ).add ( ": " ).number ( count ).add ( count == 1 ? " difference" : " differences" ).add ( count > 0 ? ", the state on the left and the scene now on the right" : "" );
+	gui::align ( ui, head, gui::node_align::CENTER );
+
+	int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, words, 1.0f );
+	ui.nodes [ words ].cut_end = true;
+
+	if ( shell_button ( made, "Stop comparing", "state_compare" ) )
+		wanted = action_line ( "state_compare" ).text ( "name", "" ).take ( );
+
+	gui::end ( ui );
+
+	int32_t rows = gui::scroller ( ui, "difference rows", 0.0f );
+
+	gui::grow ( ui, rows, 1.0f );
+
+	for ( int32_t i = 0; i < kept.differences.count ( ); i++ )
+		views_states_difference ( made, kept.differences [ i ], i );
+
+	gui::end ( ui );
 
 }
 

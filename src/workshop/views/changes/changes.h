@@ -10,6 +10,12 @@ namespace workshop {
 
 	void views_changes ( shell& made );
 
+	void views_changes_start ( shell& made, stock::text& wanted );
+
+	void views_changes_commit ( shell& made, stock::text& wanted );
+
+	void views_changes_said ( shell& made );
+
 	void views_changes_bar ( shell& made );
 
 	void views_changes_list ( shell& made, bool staged, stock::text& wanted );

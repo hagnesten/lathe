@@ -12,6 +12,12 @@ namespace workshop {
 
 	void views_states ( shell& made );
 
+	void views_states_bar ( shell& made, stock::text& wanted );
+
+	void views_states_list ( shell& made, stock::text& wanted );
+
+	void views_states_compared ( shell& made, stock::text& wanted );
+
 	void views_states_row ( shell& made, const shelved_state& one, stock::text& wanted );
 
 	void views_states_difference ( shell& made, const compared_difference& one, int32_t index );

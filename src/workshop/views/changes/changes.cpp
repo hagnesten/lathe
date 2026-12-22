@@ -47,21 +47,7 @@ void workshop::views_changes ( shell& made ) {
 
 	if ( !state.repository ) {
 
-		bool looking = state.job_kind == VERSIONING_JOB_TOP || !state.queue.empty ( );
-
-		gui::keep_start ( ui, gui::label ( ui, looking ? "Looking for the repository" : "The game's folder is not in a Git repository", gui::tone::TEXT_DIM ) );
-
-		if ( !looking ) {
-
-			int32_t at = ui.nodes.count ( );
-
-			if ( gui::button ( ui, "Create Git Repository" ) )
-				wanted = stock::text ( "git_init" );
-
-			gui::with_icon ( ui, at, gui::glyph::BRANCH );
-
-		}
-
+		views_changes_start ( made, wanted );
 		gui::end ( ui );
 
 		if ( !wanted.empty ( ) )
@@ -72,7 +58,54 @@ void workshop::views_changes ( shell& made ) {
 	}
 
 	views_changes_bar ( made );
+	views_changes_commit ( made, wanted );
+	views_changes_said ( made );
 
+	int32_t lists = gui::scroller ( ui, "change lists", 0.0f );
+
+	gui::grow ( ui, lists, 1.0f );
+
+	if ( versioning_count ( state, true ) > 0 )
+		views_changes_list ( made, true, wanted );
+
+	views_changes_list ( made, false, wanted );
+	gui::end ( ui );
+
+	if ( !state.picked.empty ( ) )
+		views_changes_diff ( made );
+
+	gui::end ( ui );
+
+	if ( !wanted.empty ( ) )
+		shell_act ( made, wanted.get ( ) );
+
+}
+
+void workshop::views_changes_start ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const changes_state& state = made.changes;
+	bool looking = state.job_kind == VERSIONING_JOB_TOP || !state.queue.empty ( );
+
+	gui::keep_start ( ui, gui::label ( ui, looking ? "Looking for the repository" : "The game's folder is not in a Git repository", gui::tone::TEXT_DIM ) );
+
+	if ( !looking ) {
+
+		int32_t at = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Create Git Repository" ) )
+			wanted = stock::text ( "git_init" );
+
+		gui::with_icon ( ui, at, gui::glyph::BRANCH );
+
+	}
+
+}
+
+void workshop::views_changes_commit ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	changes_state& state = made.changes;
 	stock::text typed;
 	int32_t field = ui.nodes.count ( );
 
@@ -107,6 +140,13 @@ void workshop::views_changes ( shell& made ) {
 
 	gui::end ( ui );
 
+}
+
+void workshop::views_changes_said ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const changes_state& state = made.changes;
+
 	if ( !state.problem.empty ( ) ) {
 
 		int32_t said = gui::label ( ui, state.problem.get ( ), gui::tone::DANGER );
@@ -121,24 +161,6 @@ void workshop::views_changes ( shell& made ) {
 		ui.nodes [ said ].cut_end = true;
 
 	}
-
-	int32_t lists = gui::scroller ( ui, "change lists", 0.0f );
-
-	gui::grow ( ui, lists, 1.0f );
-
-	if ( staged > 0 )
-		views_changes_list ( made, true, wanted );
-
-	views_changes_list ( made, false, wanted );
-	gui::end ( ui );
-
-	if ( !state.picked.empty ( ) )
-		views_changes_diff ( made );
-
-	gui::end ( ui );
-
-	if ( !wanted.empty ( ) )
-		shell_act ( made, wanted.get ( ) );
 
 }
 
