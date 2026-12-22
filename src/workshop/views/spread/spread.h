@@ -15,6 +15,7 @@
 #define SPREAD_ROOM 0.15f
 #define SPREAD_LABEL_GAP 56.0f
 #define SPREAD_SNAP 0.1f
+#define SPREAD_FINE 10000.0
 #define SPREAD_DOT 5.0f
 #define SPREAD_DOT_GROW 5.0f
 #define SPREAD_PICK 10.0f
@@ -55,6 +56,8 @@ namespace workshop {
 	stock::text views_spread_preview ( const shell& made, const animation::machine& shown, const animation::machine_state& state, uint64_t character, bool playing );
 
 	float views_spread_step ( float span, float pixels );
+
+	float views_spread_round ( float value );
 
 	void views_spread_probe ( const shell& made, const animation::machine& shown, const animation::machine_state& state, float* out );
 

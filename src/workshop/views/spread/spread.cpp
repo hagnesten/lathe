@@ -141,6 +141,12 @@ float workshop::views_spread_step ( float span, float pixels ) {
 
 }
 
+float workshop::views_spread_round ( float value ) {
+
+	return static_cast < float > ( stock::round ( static_cast < double > ( value ) * SPREAD_FINE ) / SPREAD_FINE );
+
+}
+
 void workshop::views_spread_probe ( const shell& made, const animation::machine& shown, const animation::machine_state& state, float* out ) {
 
 	animation::animator_input input;
@@ -174,10 +180,10 @@ int32_t workshop::views_spread_moved ( const shell& made, const spread_box& box,
 
 	views_spread_dot ( box, point, x, y );
 	views_spread_value ( box, stock::clamp ( x + dx, box.x, box.x + box.width ), stock::clamp ( y + dy, box.y, box.y + box.height ), across, up );
-	point.x = stock::round ( across / snap_x ) * snap_x;
+	point.x = views_spread_round ( stock::round ( across / snap_x ) * snap_x );
 
 	if ( !box.flat )
-		point.y = stock::round ( up / snap_y ) * snap_y;
+		point.y = views_spread_round ( stock::round ( up / snap_y ) * snap_y );
 
 	return animation::machines_point_move ( state, index, point );
 
@@ -400,7 +406,7 @@ void workshop::views_spread_grid ( const shell& made, graphics::canvas& paint, c
 			if ( axis == 1 && box.flat )
 				words.number ( i * 25 ).letter ( '%' );
 			else
-				words.real ( value );
+				words.real ( views_spread_round ( value ) );
 
 			if ( axis == 0 ) {
 
