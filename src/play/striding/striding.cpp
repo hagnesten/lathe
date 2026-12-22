@@ -1,11 +1,11 @@
 #include "play/striding/striding.h"
-#include "play/bodies/bodies.h"
 #include "play/characters/characters.h"
+#include "play/enclosing/enclosing.h"
 #include "play/pacing/pacing.h"
+#include "play/sharing/sharing.h"
 #include "animation/skeletal/machines/machines.h"
 #include "world/cells/cells.h"
 #include "world/store/store.h"
-#include "world/links/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -24,9 +24,7 @@ void play::striding_tick ( world::world& in, float step, world::entity only ) {
 	if ( walkers.empty ( ) )
 		return;
 
-	physics::space space;
-	stock::list < world::entity > owners;
-	stock::list < uint8_t > resting;
+	shared_reading around ( in, false );
 	stock::list < int32_t > feet;
 	stock::list < int32_t > landed;
 	animation::stride_plan plan;
@@ -34,7 +32,6 @@ void play::striding_tick ( world::world& in, float step, world::entity only ) {
 	animation::stride_reading reading;
 	stock::list < animation::stride_ground > grounds;
 	animation::pose posed;
-	bool built = false;
 
 	for ( world::entity one : walkers ) {
 
@@ -49,7 +46,7 @@ void play::striding_tick ( world::world& in, float step, world::entity only ) {
 		if ( !animation::striding_plan ( model->bones, feet, kept.groups, plan ) )
 			continue;
 
-		world::placed_transform placed = world::transforms_world ( in, one );
+		world::placed_transform placed = enclosing_place ( in, one );
 		animation::stride_body body = { .origin = placed.position, .rotation = placed.rotation, .scale = placed.scale };
 		animation::stride_rule rule = striding_rule ( kept );
 		bool known = striding_state_read ( in, kept, state ) && state.legs.count ( ) == plan.limbs.count ( );
@@ -66,19 +63,16 @@ void play::striding_tick ( world::world& in, float step, world::entity only ) {
 
 			physics::query_filter filter;
 
-			if ( !built )
-				bodies_build ( in, false, space, owners, resting );
-
-			built = true;
 			filter.layers = kept.layers;
-			filter.skip = owners.find ( one );
+			filter.skip = sharing_find ( around.of, one );
+			filter.frame = enclosing_find ( around.of, enclosing_of ( in, one ) );
 			grounds.clear ( );
 
 			for ( int32_t l = 0; l < plan.limbs.count ( ); l++ ) {
 
-				animation::stride_ground found = striding_ground ( space, filter, kept, plan, body, reading.up, animation::striding_aim ( reading, state, l ) );
+				animation::stride_ground found = striding_ground ( around.of.space, filter, kept, plan, body, reading.up, animation::striding_aim ( reading, state, l ) );
 
-				grounds.push ( found.hit ? found : striding_ground ( space, filter, kept, plan, body, reading.up, reading.homes [ l ] ) );
+				grounds.push ( found.hit ? found : striding_ground ( around.of.space, filter, kept, plan, body, reading.up, reading.homes [ l ] ) );
 
 			}
 

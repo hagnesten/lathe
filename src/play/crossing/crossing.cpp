@@ -5,6 +5,7 @@
 #include "play/jointing/jointing.h"
 #include "play/moving/moving.h"
 #include "play/sharing/sharing.h"
+#include "play/striding/striding.h"
 #include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -283,7 +284,6 @@ int32_t play::crossing_where ( const world::world& in, const stock::list < cross
 void play::crossing_go ( world::world& in, const crossing_move& move, const crossing_side& from, const crossing_side& to ) {
 
 	world::placed_transform placed = enclosing_place ( in, move.one );
-	stock::vector3d inside = placed.position;
 	stock::quaternion turn = stock::normalize ( stock::conjugate ( to.turn ) * from.turn * placed.rotation );
 	lathe::rigid_body_3d solid;
 	lathe::rigid_body_2d plain;
@@ -342,13 +342,8 @@ void play::crossing_go ( world::world& in, const crossing_move& move, const cros
 
 	}
 
-	if ( from.one.valid ( ) )
-		inside = stock::offset ( from.place, stock::rotate ( from.turn, stock::rough ( inside ) ) );
-
-	if ( to.one.valid ( ) )
-		inside = stock::precise ( stock::rotate ( stock::conjugate ( to.turn ), stock::relative ( inside, to.place ) ) );
-
-	enclosing_put ( in, move.one, to.one, inside, turn, placed.scale );
+	crossing_legs ( in, move.one, from, to );
+	enclosing_put ( in, move.one, to.one, crossing_point ( placed.position, from, to ), turn, placed.scale );
 
 	const crossing_side& passed = to.one.valid ( ) && to.outer == from.one ? to : from;
 
@@ -356,6 +351,40 @@ void play::crossing_go ( world::world& in, const crossing_move& move, const cros
 	told.enclosure = world::cells_entity ( passed.one );
 	told.entered = &passed == &to;
 	world::events_post ( in, in.types.enclosure_event, &told, sizeof ( told ) );
+
+}
+
+void play::crossing_legs ( world::world& in, world::entity one, const crossing_side& from, const crossing_side& to ) {
+
+	const world::entity* below = nullptr;
+	int32_t count = world::hierarchy_children ( in, one, below );
+	animation::stride_state state;
+	lathe::legs_3d kept;
+
+	for ( int32_t i = 0; i < count; i++ )
+		crossing_legs ( in, below [ i ], from, to );
+
+	if ( !world::cells_read ( in, one, in.types.legs_3d, kept ) || !striding_state_read ( in, kept, state ) )
+		return;
+
+	for ( animation::stride_leg& leg : state.legs ) {
+
+		leg.planted = crossing_point ( leg.planted, from, to );
+		leg.from = crossing_point ( leg.from, from, to );
+		leg.home = crossing_point ( leg.home, from, to );
+		leg.up = crossing_way ( leg.up, from, to );
+
+	}
+
+	striding_state_write ( in, one, state );
+
+}
+
+stock::vector3d play::crossing_point ( stock::vector3d point, const crossing_side& from, const crossing_side& to ) {
+
+	stock::vector3d made = from.one.valid ( ) ? stock::offset ( from.place, stock::rotate ( from.turn, stock::rough ( point ) ) ) : point;
+
+	return to.one.valid ( ) ? stock::precise ( stock::rotate ( stock::conjugate ( to.turn ), stock::relative ( made, to.place ) ) ) : made;
 
 }
 

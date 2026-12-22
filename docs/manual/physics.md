@@ -580,7 +580,7 @@ Each touch sends a `thrown_event` with `thrown`, `other`, `point`, `normal`, `sp
 
 ![The scene view paused at tick 220: a turning station holds crates and balls against its rim, and the selected wagon carries what fell into its box](../media/enclosures.png)
 
-An `enclosure` gives what is inside an entity physics of its own: the decks of a ship, the rim of a space station, a train, a lift, a planet, a room that must not feel its neighbors. The bodies, colliders, joints, ropes, cloth, liquids, zones, vehicles, ragdolls, walkers and throws among its children, at any depth, move and touch as if it stood still. However it moves and turns, a crate asleep on its deck stays asleep and a stack stays standing. What is inside meets only what is in the same enclosure.
+An `enclosure` gives what is inside an entity physics of its own: the decks of a ship, the rim of a space station, a train, a lift, a planet, a room that must not feel its neighbors. The bodies, colliders, joints, ropes, cloth, liquids, zones, vehicles, ragdolls, walkers and throws among its children, at any depth, move and touch as if it stood still. The feet and legs of characters in it stand on its floors. However it moves and turns, a crate asleep on its deck stays asleep and a stack stays standing. What is inside meets only what is in the same enclosure.
 
 | Field | Default | Meaning |
 | --- | --- | --- |

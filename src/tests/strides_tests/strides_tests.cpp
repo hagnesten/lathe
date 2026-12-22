@@ -3,11 +3,14 @@
 #include "tests/figure_tools/figure_tools.h"
 #include "tests/limbs_tests/limbs_tests.h"
 #include "play/animating/animating.h"
+#include "play/crossing/crossing.h"
 #include "play/posture/posture.h"
 #include "play/striding/striding.h"
 #include "world/cells/cells.h"
 #include "world/snapshots/snapshots.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "world/links/transforms/transforms.h"
+#include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -405,6 +408,104 @@ void tests::legs_go_back_with_a_character_moved_back ( check& report ) {
 
 }
 
+void tests::legs_walk_the_deck_of_a_flying_ship_as_of_one_at_rest ( check& report ) {
+
+	stock::list < uint64_t > poses [ 2 ];
+
+	for ( int32_t flies = 0; flies < 2; flies++ ) {
+
+		animator_stage stage;
+
+		if ( !animator_stage_open ( report, stage, nullptr, "Aim" ) ) {
+
+			animator_stage_close ( stage );
+
+			return;
+
+		}
+
+		world::world& game = stage.game;
+		world::store_handle feet;
+		lathe::legs_3d legs;
+		lathe::enclosure room;
+		animation::stride_state state;
+		animation::pose posed;
+		world::entity floor = limbs_box ( game, 0.0f, -0.1f, 0.0f, 20.0f, 0.2f, 20.0f );
+		world::entity ship = world::world_create ( game );
+
+		world::store_text_set ( game.data, feet, "Foot L, Foot R" );
+		world::cells_hold ( legs.feet, feet );
+		world::cells_put ( game, stage.hero, game.types.legs_3d, legs );
+
+		room.size = { 40.0f, 10.0f, 40.0f };
+		world::cells_put ( game, ship, game.types.enclosure, room );
+		world::cells_put ( game, ship, game.types.position, stock::vector3d ( ) );
+		world::cells_put ( game, ship, game.types.rotation, stock::quaternion ( ) );
+		world::hierarchy_set_parent ( game, floor, ship, 0 );
+		world::hierarchy_set_parent ( game, stage.hero, ship, 0 );
+
+		for ( int32_t t = 0; t < 90; t++ ) {
+
+			stock::vector3d place;
+
+			world::cells_read ( game, stage.hero, game.types.position, place );
+			place.z += 0.02;
+			world::cells_write ( game, stage.hero, game.types.position, place );
+
+			if ( flies ) {
+
+				world::cells_write ( game, ship, game.types.position, stock::vector3d { 100.0 + t * 0.4, 5.0, t * 0.1 } );
+				world::cells_write ( game, ship, game.types.rotation, stock::axis_angle ( { 0.6f, 0.8f, 0.0f }, static_cast < float > ( t ) * 0.01f ) );
+
+			}
+
+			animator_ticks ( stage, 1 );
+			animator_pose ( stage, posed );
+			poses [ flies ].push ( animation::skeletons_pose_hash ( posed ) );
+
+		}
+
+		stock::list < play::crossing_side > sides;
+		stock::list < stock::vector3d > stood;
+
+		play::crossing_sides ( game, false, sides );
+		world::cells_read ( game, stage.hero, game.types.legs_3d, legs );
+		play::striding_state_read ( game, legs, state );
+
+		for ( const animation::stride_leg& leg : state.legs )
+			stood.push ( leg.planted );
+
+		if ( flies && report.expect ( sides.count ( ) == 2 && stood.count ( ) == 2, "the ship and both planted feet are found" ) ) {
+
+			world::placed_transform deck = world::transforms_world ( game, ship );
+
+			play::crossing_go ( game, { stage.hero, 1, 0, { } }, sides [ 1 ], sides [ 0 ] );
+			world::cells_read ( game, stage.hero, game.types.legs_3d, legs );
+			play::striding_state_read ( game, legs, state );
+
+			for ( int32_t l = 0; l < 2; l++ ) {
+
+				stock::vector3d there = stock::offset ( deck.position, stock::rotate ( deck.rotation, stock::rough ( stood [ l ] ) ) );
+
+				report.close ( stock::length ( stock::relative ( state.legs [ l ].planted, there ) ), 0.0, 1.0e-4, "let go by the ship, a planted foot stays where it was in the world" );
+
+			}
+
+		}
+
+		animator_stage_close ( stage );
+
+	}
+
+	int32_t alike = 0;
+
+	for ( int32_t t = 0; t < poses [ 0 ].count ( ) && t < poses [ 1 ].count ( ); t++ )
+		alike += poses [ 0 ] [ t ] == poses [ 1 ] [ t ] ? 1 : 0;
+
+	report.same ( alike, 90, "on the deck of a ship that flies and rolls, a character steps as on one at rest, to the bit" );
+
+}
+
 void tests::strides_tests ( suite& into ) {
 
 	into.add ( "strides_find_the_legs_and_their_turns", strides_find_the_legs_and_their_turns );
@@ -413,5 +514,6 @@ void tests::strides_tests ( suite& into ) {
 	into.add ( "strides_lay_the_body_on_the_ground", strides_lay_the_body_on_the_ground );
 	into.add ( "legs_walk_characters_on_the_tick_and_rewind", legs_walk_characters_on_the_tick_and_rewind );
 	into.add ( "legs_go_back_with_a_character_moved_back", legs_go_back_with_a_character_moved_back );
+	into.add ( "legs_walk_the_deck_of_a_flying_ship_as_of_one_at_rest", legs_walk_the_deck_of_a_flying_ship_as_of_one_at_rest );
 
 }

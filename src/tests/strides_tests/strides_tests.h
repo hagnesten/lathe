@@ -44,6 +44,8 @@ namespace tests {
 
 	void legs_go_back_with_a_character_moved_back ( check& report );
 
+	void legs_walk_the_deck_of_a_flying_ship_as_of_one_at_rest ( check& report );
+
 	void strides_tests ( suite& into );
 
 }

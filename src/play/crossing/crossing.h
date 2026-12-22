@@ -59,6 +59,10 @@ namespace play {
 
 	void crossing_go ( world::world& in, const crossing_move& move, const crossing_side& from, const crossing_side& to );
 
+	void crossing_legs ( world::world& in, world::entity one, const crossing_side& from, const crossing_side& to );
+
+	stock::vector3d crossing_point ( stock::vector3d point, const crossing_side& from, const crossing_side& to );
+
 	stock::vector3d crossing_velocity ( stock::vector3d velocity, stock::vector3d at, const crossing_side& from, const crossing_side& to );
 
 	stock::vector3 crossing_way ( stock::vector3 way, const crossing_side& from, const crossing_side& to );
