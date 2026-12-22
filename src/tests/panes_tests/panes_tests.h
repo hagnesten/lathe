@@ -4,8 +4,12 @@
 #include "workshop/shell/shell.h"
 
 #define PANES_SETTLE 30000000000ll
+#define PANES_CODE_WIDTH 440
+#define PANES_CODE_HEIGHT 260
 
 namespace tests {
+
+	bool panes_code_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	void panes_settle ( workshop::shell& made );
 
@@ -22,6 +26,8 @@ namespace tests {
 	void output_view_writes_builds_and_opens_lines ( check& report );
 
 	void references_action_and_view_find_uses ( check& report );
+
+	void code_view_draws_suggestions_and_hints ( check& report );
 
 	void changes_view_stages_and_commits ( check& report );
 

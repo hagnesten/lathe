@@ -2,6 +2,9 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/build_tests/build_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "graphics/offscreen/offscreen.h"
+#include "workshop/views/code/code.h"
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/browsing/browsing.h"
@@ -462,6 +465,100 @@ void tests::changes_view_stages_and_commits ( check& report ) {
 
 }
 
+bool tests::panes_code_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	workshop::views_code_draw ( given, paint, 0.0f, 0.0f, PANES_CODE_WIDTH, PANES_CODE_HEIGHT );
+
+	return true;
+
+}
+
+void tests::code_view_draws_suggestions_and_hints ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	const char* names [ 7 ] = { "return", "vector2", "speed", "move", "RED", "stock", "other" };
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::text_document doc;
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > listed;
+	stock::list < uint8_t > hinted;
+	stock::text why;
+
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
+	doc.path = stock::text ( "rules.cpp" );
+	doc.lines.clear ( );
+	doc.lines.push ( stock::text ( "void move ( player& who ) {" ) );
+	doc.lines.push ( stock::text ( "\twho.x += speed;" ) );
+	doc.lines.push ( stock::text ( "}" ) );
+	made.code.docs.push ( doc );
+	made.code.active = 0;
+	made.code.box [ 2 ] = PANES_CODE_WIDTH;
+	made.code.box [ 3 ] = PANES_CODE_HEIGHT;
+
+	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
+
+	report.expect ( graphics::offscreen_draw ( on, PANES_CODE_WIDTH, PANES_CODE_HEIGHT, clear, panes_code_fill, &made, plain, why ), why.get ( ) );
+
+	for ( int32_t i = 0; i < 7; i++ ) {
+
+		workshop::suggestion one;
+
+		one.name = stock::text ( names [ i ] );
+		one.kind = static_cast < workshop::suggestion_kind > ( i );
+		one.detail = stock::text ( i == 1 ? "enum" : i == 2 ? "a detail that is far too long to fit beside the name in the list" : "" );
+		made.code.suggested.push ( one );
+
+	}
+
+	made.code.suggesting = true;
+	made.code.pick = 2;
+	report.expect ( graphics::offscreen_draw ( on, PANES_CODE_WIDTH, PANES_CODE_HEIGHT, clear, panes_code_fill, &made, listed, why ), why.get ( ) );
+
+	float box [ 4 ] = { };
+
+	workshop::views_code_popup_box ( made, made.code.docs [ 0 ], box );
+
+	int32_t row_pixels [ 7 ] = { };
+
+	for ( int32_t i = 0; i < 7; i++ )
+		row_pixels [ i ] = ( static_cast < int32_t > ( box [ 1 ] + made.look.space_small + ( static_cast < float > ( i ) + 0.1f ) * CODE_POPUP_ROW ) * PANES_CODE_WIDTH + static_cast < int32_t > ( box [ 0 ] + box [ 2 ] * 0.5f ) ) * 4;
+
+	bool alike = true;
+
+	for ( int32_t i = 0; i < 7; i++ )
+		alike = alike && ( i == 2 || listed [ row_pixels [ i ] + 2 ] == listed [ row_pixels [ 0 ] + 2 ] );
+
+	report.expect ( alike && listed [ row_pixels [ 2 ] + 2 ] != listed [ row_pixels [ 0 ] + 2 ], "the list lies over the code with only the picked row marked" );
+	report.expect ( listed [ row_pixels [ 0 ] ] != plain [ row_pixels [ 0 ] ], "and it covers what is under it" );
+
+	code::problem wrong;
+
+	wrong.file = stock::text ( "rules.cpp" );
+	wrong.line = 2;
+	wrong.column = 11;
+	wrong.level = code::problem_level::ERROR;
+	wrong.message = stock::text ( "speed is not declared" );
+	made.errors.problems.items.push ( wrong );
+	made.code.suggesting = false;
+	made.code.hovered_problem = 0;
+	made.ui.pointer.x = 200.0f;
+	made.ui.pointer.y = 200.0f;
+	report.expect ( graphics::offscreen_draw ( on, PANES_CODE_WIDTH, PANES_CODE_HEIGHT, clear, panes_code_fill, &made, hinted, why ), why.get ( ) );
+
+	int32_t inside = ( 224 * PANES_CODE_WIDTH + 204 ) * 4;
+
+	report.expect ( hinted [ inside ] != plain [ inside ], "resting on a problem shows what it says under the pointer" );
+	made.errors.problems.items.clear ( );
+	made.code.docs.clear ( );
+	gpu::device_close ( on );
+
+}
 void tests::panes_tests ( suite& into ) {
 
 	into.add ( "referencing_finds_names_outside_comments_and_text", referencing_finds_names_outside_comments_and_text );
@@ -470,6 +567,7 @@ void tests::panes_tests ( suite& into ) {
 	into.add ( "errors_view_filters_and_opens", errors_view_filters_and_opens );
 	into.add ( "output_view_writes_builds_and_opens_lines", output_view_writes_builds_and_opens_lines );
 	into.add ( "references_action_and_view_find_uses", references_action_and_view_find_uses );
+	into.add ( "code_view_draws_suggestions_and_hints", code_view_draws_suggestions_and_hints );
 	into.add ( "changes_view_stages_and_commits", changes_view_stages_and_commits );
 
 }

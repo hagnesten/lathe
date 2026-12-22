@@ -16,11 +16,38 @@
 #define CODE_FIND_WIDTH 260.0f
 #define CODE_CARET 1.5f
 #define CODE_POPUP_SHOWN 8
+#define CODE_POPUP_ICON 14.0f
 #define CODE_CALIPER "Caliper"
 #define CODE_CALIPER_KEYS "Tab inserts   Esc closes"
 #define CODE_CHECK_PAUSE 600000000ll
 
 namespace workshop {
+
+	struct code_sheet {
+
+		const fonts::face* font = nullptr;
+		uint32_t face = 0;
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+		float gutter = 0.0f;
+		float left = 0.0f;
+		float advance = 0.0f;
+		float line = 0.0f;
+		float letter_height = 0.0f;
+		float lift = 0.0f;
+		int32_t first = 0;
+		int32_t last = 0;
+
+	};
+
+	struct suggestion_mark {
+
+		code_tone tone = code_tone::PLAIN;
+		gui::glyph shape = gui::glyph::BLANK;
+
+	};
 
 	void views_code ( shell& made );
 
@@ -33,6 +60,18 @@ namespace workshop {
 	void views_code_editor ( shell& made, float x, float y, float width, float height, uint64_t id );
 
 	void views_code_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
+
+	void views_code_draw_lines ( const shell& made, const text_document& doc, const code_sheet& on, graphics::canvas& paint );
+
+	void views_code_draw_problems ( const shell& made, const text_document& doc, const code_sheet& on, graphics::canvas& paint );
+
+	void views_code_draw_numbers ( const shell& made, const text_document& doc, const code_sheet& on, graphics::canvas& paint );
+
+	void views_code_draw_suggestions ( shell& made, text_document& doc, const code_sheet& on, graphics::canvas& paint );
+
+	void views_code_draw_hint ( const shell& made, const code_sheet& on, graphics::canvas& paint );
+
+	suggestion_mark views_code_mark ( const suggestion& one );
 
 	void views_code_keys ( shell& made, text_document& doc, float height );
 
