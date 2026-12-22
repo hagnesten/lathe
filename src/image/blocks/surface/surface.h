@@ -29,7 +29,8 @@ namespace image {
 		ETC_TWO_SIGNED,
 		ASTC,
 		ASTC_SCREEN,
-		ASTC_HALVES
+		ASTC_HALVES,
+		UASTC
 
 	};
 

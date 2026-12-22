@@ -86,12 +86,12 @@ Deep parts, DWA and HTJ2K packing, B44 channels marked logarithmic and color sto
 
 | Part | Read |
 | --- | --- |
-| Blocks | BC1 to BC7; in KTX2 also ETC2 with EAC, and ASTC in every flat block size, for screen colors and for light |
+| Blocks | BC1 to BC7; in KTX2 also ETC2 with EAC, ASTC in every flat block size, for screen colors and for light, and Basis Universal's ETC1S and UASTC |
 | Plain pixels | 1 to 4 channels of 8, 16 or 32 bits, 16-bit half floats, 10:10:10:2, 11:11:10 floats and shared-exponent colors; in DDS also any 16, 24 or 32 bits a pixel laid out by masks |
 | Packing | Zstandard and zlib, in KTX2 |
 | Direction | A KTX2 file that says its first row is the bottom one is turned over |
 
-Only the full-size level is read; of an array, a cube or a volume, the first picture. BC5 and the two-channel EAC blocks hold normal maps, so their blue is worked out from red and green. Basis Universal KTX2 files, version 1 KTX files and DDS files with a palette are not read.
+Only the full-size level is read; of an array, a cube or a volume, the first picture. BC5 and the two-channel EAC blocks hold normal maps, so their blue is worked out from red and green; so do Basis files marked as two channels. Version 1 KTX files, KTX2 files that hold an animation, Basis's own `.basis` files and DDS files with a palette are not read.
 
 ## Aseprite
 

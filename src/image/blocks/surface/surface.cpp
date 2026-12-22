@@ -4,6 +4,7 @@
 #include "image/blocks/bc7/bc7.h"
 #include "image/blocks/colors/colors.h"
 #include "image/blocks/etc/etc.h"
+#include "image/blocks/uastc/uastc.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/half/half.h"
 #include "stock/math/scalar/scalar.h"
@@ -175,6 +176,10 @@ image::status image::surface_read ( const uint8_t* data, int64_t size, const sur
 					etc_eleven_bits ( data, 0, form.kind == surface_kind::ETC_TWO_SIGNED, rgba );
 					etc_eleven_bits ( data + 8, 1, form.kind == surface_kind::ETC_TWO_SIGNED, rgba );
 					surface_blue ( rgba, 65535 );
+					break;
+
+				case surface_kind::UASTC:
+					uastc_block ( data, rgba );
 					break;
 
 				default:

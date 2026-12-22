@@ -1,4 +1,5 @@
 #include "image/ktx/ktx.h"
+#include "image/basis/basis.h"
 #include "stock/codecs/inflate/inflate.h"
 #include "stock/codecs/zstd/unpacking/unpacking.h"
 #include "stock/essentials/basics/basics.h"
@@ -86,6 +87,54 @@ image::texel_form image::ktx_numbered ( uint32_t number ) {
 
 }
 
+int64_t image::ktx_images ( const uint8_t* data ) {
+
+	int64_t depth = stock::read_le32 ( data + 28 );
+	int64_t layers = stock::max ( stock::read_le32 ( data + 32 ), 1u );
+	int64_t faces = stock::read_le32 ( data + 36 );
+	int64_t levels = stock::clamp ( static_cast < int64_t > ( stock::read_le32 ( data + 40 ) ), 1ll, static_cast < int64_t > ( KTX_LEVELS_MOST ) );
+	int64_t slices = 0;
+
+	for ( int64_t i = 0; i < levels; i++ )
+		slices += stock::max ( depth >> i, 1ll );
+
+	return faces < 1 || faces > 6 || layers > PICTURE_MOST_PIXELS / slices ? 0 : layers * faces * slices;
+
+}
+
+void image::ktx_two_channels ( picture& of, int32_t first, int32_t second ) {
+
+	picture made;
+
+	if ( !made.create ( of.width, of.height, layout::RGB8 ) )
+		return;
+
+	for ( int32_t y = 0; y < of.height; y++ )
+		for ( int32_t x = 0; x < of.width; x += 16 ) {
+
+			uint16_t rgba [ 64 ] = { };
+			int32_t count = stock::min ( 16, of.width - x );
+
+			for ( int32_t i = 0; i < count; i++ ) {
+
+				const uint8_t* from = of.row ( y ) + static_cast < int64_t > ( x + i ) * 4;
+
+				rgba [ i * 4 ] = from [ first ];
+				rgba [ i * 4 + 1 ] = from [ second ];
+
+			}
+
+			surface_blue ( rgba, 255 );
+
+			for ( int32_t i = 0; i < count * 3; i++ )
+				made.row ( y ) [ x * 3 + i ] = static_cast < uint8_t > ( rgba [ i / 3 * 4 + i % 3 ] );
+
+		}
+
+	of = stock::move ( made );
+
+}
+
 bool image::ktx_bottom_first ( const uint8_t* pairs, int64_t size ) {
 
 	const char* wanted = "KTXorientation";
@@ -136,17 +185,27 @@ image::status image::ktx_read ( const uint8_t* data, int64_t size, picture& into
 	uint64_t start = stock::read_le64 ( data + 80 );
 	uint64_t length = stock::read_le64 ( data + 88 );
 	uint64_t unpacked = stock::read_le64 ( data + 96 );
+	uint64_t facts = stock::read_le32 ( data + 48 );
+	uint64_t facts_size = stock::read_le32 ( data + 52 );
+	uint64_t shared = stock::read_le64 ( data + 64 );
+	uint64_t shared_size = stock::read_le64 ( data + 72 );
+	bool told = facts != 0 && facts_size >= KTX_FACTS_SAMPLES + KTX_FACTS_SAMPLE && facts + facts_size <= whole;
+	int32_t model = told ? data [ facts + 12 ] : 0;
+	int32_t channel = told ? data [ facts + KTX_FACTS_SAMPLES + 3 ] & 15 : 0;
 
 	if ( width == 0 )
 		return status::BAD_HEADER;
 
-	if ( form.kind == texel_kind::NONE || packing == ktx_packing::BASIS || packing > ktx_packing::ZLIB )
+	if ( stock::read_le32 ( data + 12 ) == 0 && model == KTX_MODEL_UASTC && packing != ktx_packing::BASIS )
+		form = texels_blocks ( surface_kind::UASTC );
+
+	if ( packing == ktx_packing::BASIS ? model != KTX_MODEL_ETC1S : form.kind == texel_kind::NONE || packing > ktx_packing::ZLIB )
 		return status::UNSUPPORTED;
 
 	if ( width > PICTURE_MOST_SIDE || height > PICTURE_MOST_SIDE || unpacked > INFLATE_OUT_MOST )
 		return status::TOO_LARGE;
 
-	if ( start > whole || length > whole - start )
+	if ( start > whole || length > whole - start || ( packing == ktx_packing::BASIS && ( shared > whole || shared_size > whole - shared ) ) )
 		return status::TRUNCATED;
 
 	const uint8_t* level = data + start;
@@ -154,7 +213,7 @@ image::status image::ktx_read ( const uint8_t* data, int64_t size, picture& into
 	int64_t most = static_cast < int64_t > ( unpacked );
 	stock::list < uint8_t > loose;
 
-	if ( packing != ktx_packing::NONE ) {
+	if ( packing == ktx_packing::ZSTANDARD || packing == ktx_packing::ZLIB ) {
 
 		bool fine = packing == ktx_packing::ZSTANDARD ? stock::zstd_unpack ( level, given, most, loose ) : stock::inflate_zlib ( level, given, loose, most ) == stock::inflate_error::NONE;
 
@@ -166,12 +225,14 @@ image::status image::ktx_read ( const uint8_t* data, int64_t size, picture& into
 
 	}
 
-	status read = texels_read ( level, given, form, static_cast < int32_t > ( width ), static_cast < int32_t > ( height ), into );
+	status read = packing == ktx_packing::BASIS ? basis_read ( data + shared, static_cast < int64_t > ( shared_size ), ktx_images ( data ), level, given, static_cast < int32_t > ( width ), static_cast < int32_t > ( height ), into ) : texels_read ( level, given, form, static_cast < int32_t > ( width ), static_cast < int32_t > ( height ), into );
 
 	if ( read != status::OK )
 		return read;
 
-	uint64_t facts = stock::read_le32 ( data + 48 );
+	if ( into.form == layout::RGBA8 && ( model == KTX_MODEL_UASTC ? channel == KTX_UASTC_GRAY_ALPHA || channel == KTX_UASTC_TWO : model == KTX_MODEL_ETC1S && channel == 3 ) )
+		ktx_two_channels ( into, 0, model == KTX_MODEL_UASTC && channel == KTX_UASTC_TWO ? 1 : 3 );
+
 	uint64_t pairs = stock::read_le32 ( data + 56 );
 	uint64_t pairs_size = stock::read_le32 ( data + 60 );
 
