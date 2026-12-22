@@ -766,6 +766,15 @@ void shade::processor_step ( processor_run& run, int32_t lane_index ) {
 
 		}
 
+		case SPIRV_OP_DEMOTE:
+
+			if ( lane.io )
+				lane.io->killed = true;
+
+			lane.pc++;
+
+			return;
+
 		case 252u:
 		case 4416u:
 

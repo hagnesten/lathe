@@ -1410,8 +1410,8 @@ void shade::emit_statement ( emitter& out, node* statement ) {
 
 		case node_kind::DISCARD:
 
-			out.code.op ( 252u );
-			out.open = false;
+			out.code.op ( SPIRV_OP_DEMOTE );
+			out.demotes = true;
 
 			return;
 

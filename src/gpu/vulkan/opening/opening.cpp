@@ -207,6 +207,7 @@ void gpu::vulkan_candidate_read ( vulkan_calls& calls, vulkan_physical_device ph
 	lack ( family_found, "a queue for drawing and compute" );
 	lack ( into.chain.thirteen.dynamic_rendering != 0, "dynamic rendering" );
 	lack ( into.chain.thirteen.synchronization_2 != 0, "synchronization2" );
+	lack ( into.chain.thirteen.shader_demote_to_helper_invocation != 0, "demotion to helper invocations" );
 	lack ( into.chain.twelve.descriptor_indexing != 0, "descriptor indexing" );
 	lack ( into.chain.twelve.scalar_block_layout != 0, "scalar block layout" );
 	lack ( into.chain.twelve.timeline_semaphore != 0, "timeline semaphores" );

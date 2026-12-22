@@ -40,6 +40,8 @@ namespace tests {
 
 	void processor_samples_like_vulkan ( check& report );
 
+	void processor_discarded_pixels_still_help_their_neighbors ( check& report );
+
 	void processor_refuses_bad_modules_and_endless_loops ( check& report );
 
 	void shade_processor_tests ( suite& into );

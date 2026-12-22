@@ -11,7 +11,7 @@ bool tests::spirv_result_first ( uint32_t code ) {
 
 bool tests::spirv_no_result ( uint32_t code ) {
 
-	const uint32_t none [ ] = { 3u, 5u, 6u, 10u, 14u, 15u, 16u, 17u, 56u, 62u, 71u, 72u, 99u, 246u, 247u, 249u, 250u, 252u, 253u, 254u, 255u };
+	const uint32_t none [ ] = { 3u, 5u, 6u, 10u, 14u, 15u, 16u, 17u, 56u, 62u, 71u, 72u, 99u, 246u, 247u, 249u, 250u, 252u, 253u, 254u, 255u, SPIRV_OP_DEMOTE };
 
 	for ( uint32_t each : none )
 		if ( each == code )
@@ -78,7 +78,7 @@ tests::spirv_facts tests::spirv_read ( const stock::list < uint32_t >& words ) {
 			for ( int32_t i = 0; i < 3; i++ )
 				facts.group [ i ] = words [ at + 3 + i ];
 
-		facts.kills += code == 252u ? 1 : 0;
+		facts.kills += code == SPIRV_OP_DEMOTE ? 1 : 0;
 		facts.loops += code == 246u ? 1 : 0;
 		facts.selections += code == 247u ? 1 : 0;
 		facts.instructions++;

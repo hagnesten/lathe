@@ -503,10 +503,18 @@ void shade::emit_function_body ( emitter& out, function* of, uint32_t id ) {
 
 	if ( out.open ) {
 
-		if ( of->returns->kind == type_kind::NOTHING )
+		if ( of->returns->kind == type_kind::NOTHING ) {
+
 			out.code.op ( SPIRV_OP_RETURN );
-		else
-			out.code.op ( 255u );
+
+		} else {
+
+			uint32_t nothing = emit_id ( out );
+
+			out.globals.op ( SPIRV_OP_CONSTANT_NULL, returns, nothing );
+			out.code.op ( SPIRV_OP_RETURN_VALUE, nothing );
+
+		}
 
 	}
 
@@ -784,6 +792,15 @@ bool shade::emit_spirv ( checker& state, function* entry, reflection& reflect, s
 
 	if ( out.extended )
 		start.op ( SPIRV_OP_CAPABILITY, 49u );
+
+	if ( out.demotes ) {
+
+		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_DEMOTE );
+		start.begin ( SPIRV_OP_EXTENSION );
+		start.put_text ( "SPV_EXT_demote_to_helper_invocation" );
+		start.end ( );
+
+	}
 
 	start.begin ( SPIRV_OP_EXT_INST_IMPORT );
 	start.put ( out.glsl );

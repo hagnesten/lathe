@@ -85,6 +85,7 @@ namespace shade {
 		uint32_t glsl = 0;
 		bool query = false;
 		bool extended = false;
+		bool demotes = false;
 		stock::list < emit_type > types;
 		stock::list < emit_pointer > pointers;
 		stock::list < emit_constant > constants;

@@ -6,7 +6,7 @@ constinit const shade::processor_type shade::processor_no_type;
 
 bool shade::processor_has_result ( uint32_t code ) {
 
-	const uint32_t none [ ] = { 0u, 2u, 3u, 4u, 5u, 6u, 8u, 10u, 14u, 15u, 16u, 17u, 39u, 56u, 62u, 63u, 71u, 72u, 99u, 224u, 225u, 246u, 247u, 249u, 250u, 251u, 252u, 253u, 254u, 255u, 317u, 330u, 331u, 332u, 4416u };
+	const uint32_t none [ ] = { 0u, 2u, 3u, 4u, 5u, 6u, 8u, 10u, 14u, 15u, 16u, 17u, 39u, 56u, 62u, 63u, 71u, 72u, 99u, 224u, 225u, 246u, 247u, 249u, 250u, 251u, 252u, 253u, 254u, 255u, 317u, 330u, 331u, 332u, 4416u, SPIRV_OP_DEMOTE };
 
 	for ( uint32_t each : none )
 		if ( each == code )

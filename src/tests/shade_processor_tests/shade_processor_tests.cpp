@@ -584,6 +584,55 @@ void tests::processor_samples_like_vulkan ( check& report ) {
 
 }
 
+void tests::processor_discarded_pixels_still_help_their_neighbors ( check& report ) {
+
+	const char* source =
+		"struct to_pixel {\n"
+		"\tfloat4 position : position;\n"
+		"\tfloat2 uv;\n"
+		"}\n"
+		"\n"
+		"float cut ( float2 uv ) {\n"
+		"\tif ( uv.x < 0.5 || uv.y < 0.5 )\n"
+		"\t\treturn uv.x * uv.x;\n"
+		"\tdiscard;\n"
+		"}\n"
+		"\n"
+		"pixel float4 edge ( to_pixel from ) {\n"
+		"\tfloat kept = cut ( from.uv );\n"
+		"\tfloat after = from.uv.x * from.uv.x + from.uv.y * 4.0;\n"
+		"\treturn float4 ( ddx ( after ), ddy ( after ), kept, 1 );\n"
+		"}";
+	shade::result compiled;
+	shade::processor_module module;
+	shade::processor_bindings bound;
+	shade::processor_run run;
+	shade::processor_stage_values quad [ 4 ];
+	stock::text why;
+
+	if ( !report.expect ( shade_gpu_compile ( source, "edge", nullptr, 0, compiled ), "a shader that discards and then takes derivatives compiles" ) )
+		return;
+
+	if ( !report.expect ( shade::processor_load ( compiled.words.data ( ), compiled.words.count ( ), module, why ) && shade::processor_prepare ( run, module, bound ), why.get ( ) ) )
+		return;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		quad [ i ].locations [ 0 ] [ 0 ] = __builtin_bit_cast ( uint32_t, 0.25f + 0.5f * static_cast < float > ( i & 1 ) );
+		quad [ i ].locations [ 0 ] [ 1 ] = __builtin_bit_cast ( uint32_t, 0.25f + 0.5f * static_cast < float > ( i >> 1 ) );
+
+	}
+
+	report.expect ( shade::processor_invoke ( run, quad, 4 ) && quad [ 3 ].killed && !quad [ 1 ].killed && !quad [ 2 ].killed, "the last of four pixels is discarded" );
+
+	bool right = true;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		right = right && __builtin_bit_cast ( float, quad [ i ].locations [ 0 ] [ 0 ] ) == 0.5f && __builtin_bit_cast ( float, quad [ i ].locations [ 0 ] [ 1 ] ) == 2.0f;
+
+	report.expect ( right, "and the three beside it still get 0.75 squared less 0.25 squared across, and 4 times 0.5 down" );
+
+}
 void tests::processor_refuses_bad_modules_and_endless_loops ( check& report ) {
 
 	shade::processor_module module;
@@ -630,6 +679,7 @@ void tests::shade_processor_tests ( suite& into ) {
 	into.add ( "processor_runs_the_compute_test_like_the_cpu", processor_runs_the_compute_test_like_the_cpu );
 	into.add ( "processor_runs_the_sprite_shaders", processor_runs_the_sprite_shaders );
 	into.add ( "processor_samples_like_vulkan", processor_samples_like_vulkan );
+	into.add ( "processor_discarded_pixels_still_help_their_neighbors", processor_discarded_pixels_still_help_their_neighbors );
 	into.add ( "processor_refuses_bad_modules_and_endless_loops", processor_refuses_bad_modules_and_endless_loops );
 
 }
