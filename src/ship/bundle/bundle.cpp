@@ -644,7 +644,7 @@ bool ship::ship_used ( const content::link_file& one ) {
 	if ( stock::equal_folded ( ending.get ( ), "json" ) || stock::equal_folded ( ending.get ( ), "xml" ) )
 		return true;
 
-	return one.role == content::link_role::ASSET || one.role == content::link_role::PART;
+	return one.role == content::link_role::ASSET || one.role == content::link_role::PART || one.role == content::link_role::OTHER;
 
 }
 

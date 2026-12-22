@@ -19,6 +19,7 @@
 #include "input/devices/devices.h"
 #include "play/asking/asking.h"
 #include "play/hearing/hearing.h"
+#include "play/keeping/keeping.h"
 #include "play/lineup/lineup.h"
 #include "play/telling/telling.h"
 #include "play/timing/timing.h"
@@ -85,6 +86,7 @@ namespace play {
 		hearing_state hearing;
 		asking_state asking;
 		telling_state telling;
+		keeping_state keeping;
 		bool aloud = false;
 		timing time;
 		meeting_rules layers;

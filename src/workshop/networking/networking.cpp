@@ -325,6 +325,17 @@ void workshop::networking_share ( network_play& of, const world::world& authored
 
 }
 
+void workshop::networking_forget ( network_play& of, const stock::text& path ) {
+
+	if ( of.served )
+		play::perusing_forget ( of.served->play.keeping.files, path );
+
+	for ( match::joined* guest : of.guests )
+		if ( guest->play )
+			play::perusing_forget ( guest->play->keeping.files, path );
+
+}
+
 void workshop::networking_end ( network_play& of ) {
 
 	networking_keep_logs ( of );

@@ -1,5 +1,4 @@
 #include "play/keeping/keeping.h"
-#include "play/hearing/hearing.h"
 #include "content/kinds/kinds.h"
 #include "content/links/links.h"
 #include "content/packs/mounting/mounting.h"
@@ -175,33 +174,42 @@ const content::held_kind* play::keeping_kind ( const stock::text& path ) {
 	if ( kind == content::asset_kind::SOUND )
 		return &keeping_sounds;
 
-	return content::links_role ( file ) == content::link_role::DATA ? &keeping_lists : nullptr;
+	content::link_role role = content::links_role ( file );
+
+	if ( role == content::link_role::OTHER )
+		return &perusing_kind;
+
+	return role == content::link_role::DATA ? &keeping_lists : nullptr;
 
 }
 
-uint32_t play::keeping_ask ( void* listener, world::world& in, uint64_t key, lathe::asset_verb verb ) {
+uint32_t play::keeping_ask ( void* keeper, world::world& in, uint64_t key, lathe::asset_verb verb ) {
 
-	const hearing_state& state = *static_cast < const hearing_state* > ( listener );
+	keeping_state& state = *static_cast < keeping_state* > ( keeper );
+	const void* owner = state.heard;
 
 	if ( verb == lathe::asset_verb::LEFT )
-		return static_cast < uint32_t > ( content::holding_left ( listener ) );
+		return static_cast < uint32_t > ( content::holding_left ( owner ) );
 
 	stock::text path ( world::assets_path ( in, key ) );
 
 	if ( path.empty ( ) )
 		return static_cast < uint32_t > ( lathe::asset_state::MISSING );
 
-	stock::text full = hearing_path ( state, path );
+	stock::text full = hearing_path ( *state.heard, path );
 	const content::held_kind* kind = keeping_kind ( path );
 	content::held_state now = content::held_state::ABSENT;
+
+	if ( verb == lathe::asset_verb::DROP )
+		perusing_forget ( state.files, full );
 
 	if ( !kind )
 		return static_cast < uint32_t > ( content::mounting_exists ( full ) ? lathe::asset_state::READY : lathe::asset_state::MISSING );
 
 	if ( verb == lathe::asset_verb::DROP )
-		content::holding_let_go ( full, listener, os::clock_now ( ) );
+		content::holding_let_go ( full, owner, os::clock_now ( ) );
 	else if ( verb == lathe::asset_verb::LOAD )
-		now = content::holding_ask ( full, *kind, listener );
+		now = content::holding_ask ( full, *kind, owner );
 	else
 		now = content::holding_state ( full );
 
@@ -220,6 +228,20 @@ uint32_t play::keeping_ask ( void* listener, world::world& in, uint64_t key, lat
 			return static_cast < uint32_t > ( lathe::asset_state::ABSENT );
 
 	}
+
+}
+
+const uint8_t* play::keeping_read ( void* keeper, world::world& in, uint64_t key, int64_t& size ) {
+
+	keeping_state& state = *static_cast < keeping_state* > ( keeper );
+	stock::text path ( world::assets_path ( in, key ) );
+
+	size = 0;
+
+	if ( path.empty ( ) )
+		return nullptr;
+
+	return perusing_read ( state.files, hearing_path ( *state.heard, path ), keeping_kind ( path ) == &perusing_kind, size );
 
 }
 

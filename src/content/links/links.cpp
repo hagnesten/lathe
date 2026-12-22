@@ -127,7 +127,7 @@ content::link_role content::links_role ( const stock::text& path ) {
 		if ( stock::equal_folded ( ending.get ( ), one ) )
 			return link_role::CODE;
 
-	return link_role::NONE;
+	return ending.empty ( ) || ending.size ( ) >= LINKS_ENDING_MOST ? link_role::NONE : link_role::OTHER;
 
 }
 
@@ -136,7 +136,7 @@ bool content::links_names ( const link_file& one ) {
 	if ( one.role == link_role::ASSET )
 		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::TABLE || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
 
-	return one.role != link_role::NONE && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" );
+	return one.role != link_role::NONE && one.role != link_role::OTHER && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" );
 
 }
 
@@ -160,6 +160,9 @@ bool content::links_written ( const link_file& from, const stock::text& words ) 
 
 	const char* data [ ] = { "csv", "tsv", "json", "xml" };
 	stock::text ending = stock::path_extension ( words );
+
+	if ( !links_ending ( ending ) )
+		return true;
 
 	for ( const char* one : data )
 		if ( from.role == link_role::CODE && stock::equal_folded ( ending.get ( ), one ) )
@@ -212,11 +215,19 @@ bool content::links_span ( const uint8_t* bytes, int64_t size, int64_t& at, int6
 
 		bool longer = ( end < size && bytes [ end ] == '_' ) || ( end + 1 < size && bytes [ end ] == '.' && links_plain ( bytes [ end + 1 ] ) );
 
-		if ( end - at < 2 || end - at > LINKS_ENDING_MOST || longer || !links_ending ( stock::text ( reinterpret_cast < const char* > ( bytes + at + 1 ), static_cast < int32_t > ( end - at - 1 ) ) ) )
+		if ( end - at < 2 || end - at > LINKS_ENDING_MOST || longer )
+			continue;
+
+		bool known = links_ending ( stock::text ( reinterpret_cast < const char* > ( bytes + at + 1 ), static_cast < int32_t > ( end - at - 1 ) ) );
+
+		if ( !known && ( end >= size || bytes [ end ] != '"' ) )
 			continue;
 
 		while ( from > 0 && at - from < LINKS_WORDS_MOST && links_letter ( bytes [ from - 1 ] ) )
 			from--;
+
+		if ( !known && ( from == 0 || bytes [ from - 1 ] != '"' ) )
+			continue;
 
 		at++;
 

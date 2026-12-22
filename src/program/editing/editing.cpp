@@ -1130,6 +1130,15 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 	if ( !watch.watching ( ) || watch.poll ( changes ) != os::file_error::NONE || ( changes.empty ( ) && made.defaults_changed.empty ( ) ) )
 		return;
 
+	for ( const os::watch_event& one : changes ) {
+
+		stock::text path = stock::path_join ( root, one.path );
+
+		play::perusing_forget ( made.play.keeping.files, path );
+		workshop::networking_forget ( made.network, path );
+
+	}
+
 	workshop::shell_files_changed ( made, root, changes, reload );
 	workshop::shell_defaults_changed ( made, reload );
 

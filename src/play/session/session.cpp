@@ -11,7 +11,6 @@
 #include "play/recording/recording.h"
 #include "play/watching/watching.h"
 #include "play/interface/interface.h"
-#include "play/keeping/keeping.h"
 #include "os/time/clock/clock.h"
 #include "code/live/session/session.h"
 #include "world/assets/assets.h"
@@ -89,7 +88,10 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.sound_look = hearing_output_look;
 	state.host.output.bus_look = hearing_output_listen;
 	state.hearing.coded = &state.host.blocks;
+	state.host.output.keeper = &state.keeping;
 	state.host.output.asset_ask = keeping_ask;
+	state.host.output.asset_read = keeping_read;
+	state.keeping.heard = &state.hearing;
 	hearing_start ( state.hearing, state.aloud );
 	handover_add ( state.plan, &state.in->types );
 	bodies_add ( state.plan, &state.in->types );
@@ -278,6 +280,9 @@ void play::play_controls_read ( play_state& state, const input::device_frame* no
 bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	tools::mark_scope ticking ( "tick", tools::mark_group::TICK );
+
+	perusing_sweep ( state.keeping.files );
+
 	uint8_t* step = world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) );
 	uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "input" ) );
 
@@ -677,6 +682,7 @@ double play::play_shown_time ( const play_state& state ) {
 void play::play_stop ( play_state& state ) {
 
 	content::holding_leave ( &state.hearing, os::clock_now ( ) );
+	perusing_clear ( state.keeping.files );
 	hearing_stop ( state.hearing );
 	net::errands_drop ( state.asking.errands );
 	code::module_host_stop ( state.host );

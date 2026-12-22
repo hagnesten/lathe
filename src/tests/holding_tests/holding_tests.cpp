@@ -193,6 +193,7 @@ void tests::keeping_answers_game_code ( check& report ) {
 	stock::text root;
 	world::world in;
 	play::hearing_state state;
+	play::keeping_state kept;
 	const char* names [ ] = { "art/hero.png", "art/door.glb", "level.scene", "notes.txt", "art/lost.png" };
 	uint64_t keys [ 5 ] = { };
 	stock::list < uint8_t > door;
@@ -212,6 +213,7 @@ void tests::keeping_answers_game_code ( check& report ) {
 	os::file_save ( stock::path_join ( root, names [ 3 ] ), "hi", 2 );
 	world::world_start ( in );
 	state.root = root;
+	kept.heard = &state;
 
 	for ( int32_t i = 0; i < 5; i++ ) {
 
@@ -222,7 +224,7 @@ void tests::keeping_answers_game_code ( check& report ) {
 
 	}
 
-	auto ask = [ & ] ( int32_t which, lathe::asset_verb verb ) { return static_cast < lathe::asset_state > ( play::keeping_ask ( &state, in, keys [ which ], verb ) ); };
+	auto ask = [ & ] ( int32_t which, lathe::asset_verb verb ) { return static_cast < lathe::asset_state > ( play::keeping_ask ( &kept, in, keys [ which ], verb ) ); };
 
 	report.expect ( ask ( 2, lathe::asset_verb::STATE ) == lathe::asset_state::ABSENT, "nothing is loaded before the game asks" );
 	ask ( 2, lathe::asset_verb::LOAD );
@@ -237,7 +239,7 @@ void tests::keeping_answers_game_code ( check& report ) {
 	while ( ask ( 4, lathe::asset_verb::STATE ) == lathe::asset_state::LOADING )
 		os::thread_yield ( );
 
-	report.expect ( ask ( 4, lathe::asset_verb::STATE ) == lathe::asset_state::MISSING && ask ( 3, lathe::asset_verb::LOAD ) == lathe::asset_state::READY, "a file that is not there is missing, and one with nothing to prepare is ready" );
+	report.expect ( ask ( 4, lathe::asset_verb::STATE ) == lathe::asset_state::MISSING, "a file that is not there is missing" );
 	ask ( 2, lathe::asset_verb::DROP );
 	play::keeping_frame ( );
 	play::keeping_frame ( );

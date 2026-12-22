@@ -235,6 +235,7 @@
 #include "tests/parts_tests/parts_tests.h"
 #include "tests/patterns_tests/patterns_tests.h"
 #include "tests/peers_tests/peers_tests.h"
+#include "tests/perusing_tests/perusing_tests.h"
 #include "tests/photometry_tests/photometry_tests.h"
 #include "tests/physics_tests/physics_tests.h"
 #include "tests/picking_tests/picking_tests.h"
@@ -665,6 +666,7 @@ void tests::areas_add ( suite& into ) {
 	parts_tests ( into );
 	patterns_tests ( into );
 	peers_tests ( into );
+	perusing_tests ( into );
 	photometry_tests ( into );
 	physics_tests ( into );
 	picking_tests ( into );

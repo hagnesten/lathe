@@ -132,6 +132,7 @@ void load_ahead ( lathe::query < arena& > arenas, lathe::assets files ) {
 | `load ( asset )` | Asks for the file and returns its state at once. Asking every tick is fine; the file is read once, on other threads |
 | `state ( asset )`, `ready ( asset )` | The state without asking for it: `ABSENT`, `LOADING`, `READY`, or `MISSING` when the file is not there or cannot be read |
 | `left ( )` | How many of the files the game asked for are still loading, for a loading screen |
+| `read ( asset )` | What is in the file, whatever its kind ([below](#reading-any-file)) |
 | `drop ( asset )` | Says the game no longer needs it. It stays for the `keep` time of the [project](simulation.md), so going back and forth does not load it again, and is freed once nothing draws or plays it |
 
 Loading a `.scene` or a data file loads the pictures, models and sounds it names, and those are dropped with it. The scenes a scene leads to are not loaded. Stopping the game drops everything it loaded.
@@ -139,6 +140,26 @@ Loading a `.scene` or a data file loads the pictures, models and sounds it names
 A picture or model that is still loading is not drawn, and a `sound_3d` starts when its file is ready, so the frame never waits for the disk. A sound played by name waits for its file, and so does the animation of a model, which has to give the same result on every run.
 
 How soon a file is ready depends on the disk. Use it for what is shown and heard, not for the rules of a game that has to run the same on every machine or in a replay. On a server without pictures or sound every known asset is `READY`.
+
+### Reading any file
+
+`read` gives the bytes of any file in the game's folder, for levels, dialogue or data in a form of the game's own:
+
+```cpp
+[[lathe::system ( tick )]]
+void tell ( story& told, lathe::assets files ) {
+
+	lathe::file_data words = files.read ( files.find ( "data/story.txt" ) );
+
+	if ( words.valid ( ) )
+		told.letters = count_letters ( words.text ( ), words.size );
+
+}
+```
+
+`bytes` and `size` are what the file holds, and `text ( )` is the same as text that ends with a zero. The first `read` of a file waits for the disk; after a `load` that is `READY` it does not. The file then stays in memory until `drop` or the end of the game, so reading it every tick costs nothing. What `read` gave is good for the tick it was asked in. Saving the file while the game runs gives the new contents on the next tick. The whole file is there on the first try, so unlike `load` this can be used for the rules of a game.
+
+A file of any kind ships when the game's code has its path in quotes. Rows of values are better kept in [data tables](#data-tables).
 
 ## Data tables
 

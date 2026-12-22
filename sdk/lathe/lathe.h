@@ -3620,6 +3620,7 @@ namespace lathe {
 		int32_t ( *probe_find ) ( context* at, const probe* what, hit* hits, passage* passages, int32_t most ) = nullptr;
 		void ( *probe_many ) ( context* at, const probe* list, int32_t count, hit* hits ) = nullptr;
 		uint32_t ( *asset_ask ) ( context* at, uint64_t key, asset_verb verb ) = nullptr;
+		const uint8_t* ( *asset_read ) ( context* at, uint64_t key, int64_t* size ) = nullptr;
 		const void* ( *rows_look ) ( context* at, int32_t type, int32_t* count ) = nullptr;
 		int32_t ( *rows_find ) ( context* at, int32_t type, const char* key ) = nullptr;
 		const char* ( *rows_key ) ( context* at, int32_t type, int32_t index ) = nullptr;
@@ -4263,6 +4264,25 @@ namespace lathe {
 
 	};
 
+	struct file_data {
+
+		const uint8_t* bytes = nullptr;
+		int64_t size = 0;
+
+		bool valid ( ) const {
+
+			return bytes != nullptr;
+
+		}
+
+		const char* text ( ) const {
+
+			return bytes ? reinterpret_cast < const char* > ( bytes ) : "";
+
+		}
+
+	};
+
 	struct assets {
 
 		context* at = nullptr;
@@ -4282,6 +4302,16 @@ namespace lathe {
 		asset_state load ( asset which ) const {
 
 			return static_cast < asset_state > ( at->calls->asset_ask ( at, which.key, asset_verb::LOAD ) );
+
+		}
+
+		file_data read ( asset which ) const {
+
+			file_data made;
+
+			made.bytes = at->calls->asset_read ( at, which.key, &made.size );
+
+			return made;
 
 		}
 

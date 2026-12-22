@@ -826,6 +826,7 @@
     <ClCompile Include="src\play\overhearing\overhearing.cpp" />
     <ClCompile Include="src\play\pacing\pacing.cpp" />
     <ClCompile Include="src\play\passing\passing.cpp" />
+    <ClCompile Include="src\play\perusing\perusing.cpp" />
     <ClCompile Include="src\play\photometry\photometry.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
@@ -1339,6 +1340,7 @@
     <ClCompile Include="src\tests\parts_tests\parts_tests.cpp" />
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
     <ClCompile Include="src\tests\peers_tests\peers_tests.cpp" />
+    <ClCompile Include="src\tests\perusing_tests\perusing_tests.cpp" />
     <ClCompile Include="src\tests\photometry_tests\photometry_tests.cpp" />
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp" />
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
@@ -2613,6 +2615,7 @@
     <ClInclude Include="src\play\overhearing\overhearing.h" />
     <ClInclude Include="src\play\pacing\pacing.h" />
     <ClInclude Include="src\play\passing\passing.h" />
+    <ClInclude Include="src\play\perusing\perusing.h" />
     <ClInclude Include="src\play\photometry\photometry.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
@@ -3142,6 +3145,7 @@
     <ClInclude Include="src\tests\parts_tests\parts_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
     <ClInclude Include="src\tests\peers_tests\peers_tests.h" />
+    <ClInclude Include="src\tests\perusing_tests\perusing_tests.h" />
     <ClInclude Include="src\tests\photometry_tests\photometry_tests.h" />
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />

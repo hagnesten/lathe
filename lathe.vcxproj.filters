@@ -2809,6 +2809,9 @@
     <Filter Include="src\play\passing">
       <UniqueIdentifier>{F03BBFDB-C0BE-C3E4-FC80-29C12E180222}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\perusing">
+      <UniqueIdentifier>{E49D232E-3372-103A-0943-F5BE02EBDFBC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\photometry">
       <UniqueIdentifier>{2471A46E-C63A-FC8C-B1F8-16BE0A58197D}</UniqueIdentifier>
     </Filter>
@@ -4509,6 +4512,9 @@
     </Filter>
     <Filter Include="src\tests\peers_tests">
       <UniqueIdentifier>{8EC1DB7A-9598-FB20-0B68-1C46FBA242A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\perusing_tests">
+      <UniqueIdentifier>{D3BBA16A-6B1F-5280-181E-9087579D12C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\photometry_tests">
       <UniqueIdentifier>{623B6DE7-8876-0612-F2D2-C24C00688238}</UniqueIdentifier>
@@ -8319,6 +8325,9 @@
     <ClCompile Include="src\play\passing\passing.cpp">
       <Filter>src\play\passing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\perusing\perusing.cpp">
+      <Filter>src\play\perusing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\photometry\photometry.cpp">
       <Filter>src\play\photometry</Filter>
     </ClCompile>
@@ -9857,6 +9866,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\peers_tests\peers_tests.cpp">
       <Filter>src\tests\peers_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\perusing_tests\perusing_tests.cpp">
+      <Filter>src\tests\perusing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\photometry_tests\photometry_tests.cpp">
       <Filter>src\tests\photometry_tests</Filter>
@@ -13676,6 +13688,9 @@
     <ClInclude Include="src\play\passing\passing.h">
       <Filter>src\play\passing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\perusing\perusing.h">
+      <Filter>src\play\perusing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\photometry\photometry.h">
       <Filter>src\play\photometry</Filter>
     </ClInclude>
@@ -15262,6 +15277,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\peers_tests\peers_tests.h">
       <Filter>src\tests\peers_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\perusing_tests\perusing_tests.h">
+      <Filter>src\tests\perusing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\photometry_tests\photometry_tests.h">
       <Filter>src\tests\photometry_tests</Filter>

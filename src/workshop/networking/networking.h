@@ -97,6 +97,8 @@ namespace workshop {
 
 	void networking_share ( network_play& of, const world::world& authored );
 
+	void networking_forget ( network_play& of, const stock::text& path );
+
 	void networking_end ( network_play& of );
 
 	void networking_keep_logs ( network_play& of );

@@ -3,6 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "content/holding/holding.h"
+#include "play/hearing/hearing.h"
+#include "play/perusing/perusing.h"
 #include "sdk/lathe/lathe.h"
 #include "world/world/world.h"
 
@@ -10,6 +12,13 @@
 #define KEEPING_SCENE ".scene"
 
 namespace play {
+
+	struct keeping_state {
+
+		const hearing_state* heard = nullptr;
+		perusal files;
+
+	};
 
 	extern const content::held_kind keeping_pictures;
 
@@ -41,7 +50,9 @@ namespace play {
 
 	const content::held_kind* keeping_kind ( const stock::text& path );
 
-	uint32_t keeping_ask ( void* listener, world::world& in, uint64_t key, lathe::asset_verb verb );
+	uint32_t keeping_ask ( void* keeper, world::world& in, uint64_t key, lathe::asset_verb verb );
+
+	const uint8_t* keeping_read ( void* keeper, world::world& in, uint64_t key, int64_t& size );
 
 	void keeping_frame ( );
 

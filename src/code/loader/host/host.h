@@ -97,7 +97,9 @@ namespace code {
 		void ( *sound ) ( void* listener, const char* name, float volume, float pitch ) = nullptr;
 		int32_t ( *probe ) ( world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) = nullptr;
 		void ( *probe_many ) ( world::world& in, const lathe::probe* list, int32_t count, lathe::hit* hits, jobs::pool* workers ) = nullptr;
-		uint32_t ( *asset_ask ) ( void* listener, world::world& in, uint64_t key, lathe::asset_verb verb ) = nullptr;
+		void* keeper = nullptr;
+		uint32_t ( *asset_ask ) ( void* keeper, world::world& in, uint64_t key, lathe::asset_verb verb ) = nullptr;
+		const uint8_t* ( *asset_read ) ( void* keeper, world::world& in, uint64_t key, int64_t& size ) = nullptr;
 		void* rewinder = nullptr;
 		bool ( *parts ) ( world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		bool ( *parts_seen ) ( void* rewinder, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
@@ -243,6 +245,8 @@ namespace code {
 	void module_bus_look ( lathe::context* at, const char* bus, lathe::bus_facts* facts );
 
 	uint32_t module_asset_ask ( lathe::context* at, uint64_t key, lathe::asset_verb verb );
+
+	const uint8_t* module_asset_read ( lathe::context* at, uint64_t key, int64_t* size );
 
 	void module_choices ( const char* words, stock::list < stock::text >& out );
 

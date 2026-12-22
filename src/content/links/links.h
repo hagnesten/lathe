@@ -21,7 +21,8 @@ namespace content {
 		ASSET,
 		PART,
 		DATA,
-		CODE
+		CODE,
+		OTHER
 
 	};
 

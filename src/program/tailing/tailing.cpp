@@ -141,10 +141,11 @@ bool program::tailing_one ( const stock::text& folder, const stock::text& relati
 
 	stock::text full = stock::path_normalize ( stock::path_join ( folder, relative ) );
 	bool shelved = animation::shelf_refresh ( full.get ( ) );
+	bool read = play::perusing_forget ( played.play.keeping.files, full );
 	bool sheet = stock::equal_folded ( stock::path_extension ( full ).get ( ), "json" );
 
 	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "xml" ) )
-		return shelved;
+		return shelved || read;
 
 	animation::shelf_forget ( full.get ( ) );
 	content::holding_again ( full );
@@ -152,7 +153,7 @@ bool program::tailing_one ( const stock::text& folder, const stock::text& relati
 	bool heard = play::hearing_reload ( played.play.hearing, full );
 	bool rows = tailing_rows ( folder, stock::path_normalize ( relative ), played );
 
-	return graphics::canvas_reload ( paint, full ) > 0 || heard || shelved || rows;
+	return graphics::canvas_reload ( paint, full ) > 0 || heard || shelved || rows || read;
 
 }
 
