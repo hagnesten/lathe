@@ -111,6 +111,8 @@ namespace os {
 
 	int64_t linux_stamp ( const linux_time& stamp );
 
+	void linux_move_on ( int64_t made, const linux_file_facts& old );
+
 	file_error linux_share_take ( int32_t file, uint32_t access, uint32_t share );
 
 	bool linux_share_held ( int32_t file, int32_t slot );

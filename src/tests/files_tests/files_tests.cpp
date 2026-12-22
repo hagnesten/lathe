@@ -4,6 +4,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/files/mapping/mapping.h"
+#include "os/threading/threads/threads.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -323,6 +324,71 @@ void tests::files_held_without_sharing_report_busy ( check& report ) {
 
 	}
 
+	files_clean ( report, folder );
+
+}
+
+void tests::files_let_go_after_a_while ( void* given ) {
+
+	os::clock_rest ( 40000000 );
+	static_cast < os::file* > ( given )->close ( );
+
+}
+
+void tests::files_replace_waits_for_a_brief_reader ( check& report ) {
+
+#if defined ( _WIN32 )
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "read.txt" );
+	os::file reader;
+	os::thread closer;
+
+	os::file_save ( path, "old", 3 );
+	report.expect ( reader.open ( path, os::file_mode::READ, os::file_share::READERS ) == os::file_error::NONE && closer.start ( files_let_go_after_a_while, &reader ), "another reader holds the file" );
+	report.expect ( os::file_replace ( path, "new", 3 ) == os::file_error::NONE, "replacing it waits until the reader is done" );
+	closer.join ( );
+	report.expect ( files_holds ( path, "new" ), "and then the file is the new one" );
+	files_clean ( report, folder );
+
+#else
+
+	report.skip ( "only Windows keeps a file from being replaced while another program reads it" );
+
+#endif
+
+}
+
+void tests::files_replace_always_moves_the_time_on ( check& report ) {
+
+	stock::text folder;
+	int64_t before = 0;
+	int32_t stuck = 0;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "quick.txt" );
+
+	os::file_replace ( path, "0", 1 );
+	os::file_modified ( path, before );
+
+	for ( int32_t i = 1; i <= 100; i++ ) {
+
+		int64_t now = 0;
+
+		os::file_replace ( path, i % 2 ? "1" : "2", 1 );
+		os::file_modified ( path, now );
+		stuck += now <= before ? 1 : 0;
+		before = now;
+
+	}
+
+	report.same ( stuck, 0, "a hundred replacements in a row each leave a later time than the one before, however close together" );
 	files_clean ( report, folder );
 
 }
@@ -1028,6 +1094,8 @@ void tests::files_tests ( suite& into ) {
 	into.add ( "files_remove_rename_and_copy", files_remove_rename_and_copy );
 	into.add ( "missing_files_fail_with_not_found", missing_files_fail_with_not_found );
 	into.add ( "files_held_without_sharing_report_busy", files_held_without_sharing_report_busy );
+	into.add ( "files_replace_waits_for_a_brief_reader", files_replace_waits_for_a_brief_reader );
+	into.add ( "files_replace_always_moves_the_time_on", files_replace_always_moves_the_time_on );
 	into.add ( "folders_where_files_are_expected_are_refused", folders_where_files_are_expected_are_refused );
 	into.add ( "closed_files_and_bad_requests_fail_cleanly", closed_files_and_bad_requests_fail_cleanly );
 	into.add ( "names_with_spaces_and_non_ascii_letters_work", names_with_spaces_and_non_ascii_letters_work );

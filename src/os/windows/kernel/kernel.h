@@ -183,6 +183,10 @@ extern "C" {
 
 	__declspec ( dllimport ) int32_t __stdcall GetFileAttributesExW ( const wchar_t* path, int32_t level, os::win32_file_facts* facts );
 
+	__declspec ( dllimport ) int32_t __stdcall GetFileTime ( void* file, os::win32_file_time* created, os::win32_file_time* read, os::win32_file_time* written );
+
+	__declspec ( dllimport ) int32_t __stdcall SetFileTime ( void* file, const os::win32_file_time* created, const os::win32_file_time* read, const os::win32_file_time* written );
+
 	__declspec ( dllimport ) void* __stdcall FindFirstFileW ( const wchar_t* pattern, os::win32_find_data* found );
 
 	__declspec ( dllimport ) int32_t __stdcall FindNextFileW ( void* search, os::win32_find_data* found );

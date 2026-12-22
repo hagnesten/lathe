@@ -145,6 +145,10 @@ namespace os {
 
 	file_error win32_failure ( const wchar_t* path, uint32_t code );
 
+	void win32_move_on ( void* made, const wchar_t* onto );
+
+	file_error win32_move_over ( const wchar_t* from, const wchar_t* onto, uint32_t how );
+
 	bool win32_starts ( const wchar_t* letters, int32_t count, const wchar_t* head );
 
 	int32_t win32_path_root ( const wchar_t* path, int32_t count );

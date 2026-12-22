@@ -33,6 +33,12 @@ namespace tests {
 
 	void files_held_without_sharing_report_busy ( check& report );
 
+	void files_let_go_after_a_while ( void* given );
+
+	void files_replace_waits_for_a_brief_reader ( check& report );
+
+	void files_replace_always_moves_the_time_on ( check& report );
+
 	void folders_where_files_are_expected_are_refused ( check& report );
 
 	void closed_files_and_bad_requests_fail_cleanly ( check& report );

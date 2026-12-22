@@ -77,6 +77,25 @@ int64_t os::linux_stamp ( const linux_time& stamp ) {
 
 }
 
+void os::linux_move_on ( int64_t made, const linux_file_facts& old ) {
+
+	linux_file_facts now = { };
+
+	if ( linux_failed ( linux_call ( LINUX_CALL_NEWFSTATAT, made, "", &now, LINUX_AT_EMPTY_PATH ) ) )
+		return;
+
+	int64_t next = linux_stamp ( old.modified ) + 1;
+	int64_t behind = next - linux_stamp ( now.modified );
+
+	if ( behind <= 0 || behind > FILES_TICK_MOST )
+		return;
+
+	linux_time times [ 2 ] = { now.accessed, { next / 1000000000, next % 1000000000 } };
+
+	linux_call ( LINUX_CALL_UTIMENSAT, made, nullptr, times, 0 );
+
+}
+
 os::file_error os::linux_share_take ( int32_t file, uint32_t access, uint32_t share ) {
 
 	for ( int32_t kind = 0; kind < LINUX_SHARE_KINDS; kind++ ) {

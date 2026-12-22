@@ -3,6 +3,7 @@
 #include "os/windows/files/files.h"
 #include "os/linux/files/files.h"
 #include "os/process/control/control.h"
+#include "os/time/clock/clock.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
@@ -353,6 +354,52 @@ os::file_error os::file::flush ( ) {
 
 }
 
+void os::win32_move_on ( void* made, const wchar_t* onto ) {
+
+	win32_file_facts old;
+	win32_file_time stamp;
+
+	if ( !GetFileAttributesExW ( onto, 0, &old ) || !GetFileTime ( made, nullptr, nullptr, &stamp ) )
+		return;
+
+	int64_t behind = win32_time ( old.written ) - win32_time ( stamp );
+
+	if ( behind < 0 || behind > FILES_TICK_MOST )
+		return;
+
+	uint64_t next = ( static_cast < uint64_t > ( old.written.high ) << 32 | old.written.low ) + 1;
+
+	stamp.low = static_cast < uint32_t > ( next );
+	stamp.high = static_cast < uint32_t > ( next >> 32 );
+	SetFileTime ( made, nullptr, nullptr, &stamp );
+
+}
+
+os::file_error os::win32_move_over ( const wchar_t* from, const wchar_t* onto, uint32_t how ) {
+
+	uint32_t code = 0;
+
+	for ( int32_t tries = 0; tries < FILES_HELD_TRIES; tries++ ) {
+
+		if ( MoveFileExW ( from, onto, how ) )
+			return file_error::NONE;
+
+		code = GetLastError ( );
+
+		uint32_t kind = GetFileAttributesW ( onto );
+		bool held = code == WIN32_ERROR_SHARING_VIOLATION || code == WIN32_ERROR_ACCESS_DENIED;
+
+		if ( !held || kind == WIN32_ATTRIBUTES_INVALID || ( kind & ( WIN32_ATTRIBUTE_DIRECTORY | WIN32_ATTRIBUTE_READONLY ) ) )
+			break;
+
+		clock_rest ( FILES_HELD_PAUSE );
+
+	}
+
+	return win32_failure ( onto, code );
+
+}
+
 os::file_error os::file_replace ( const stock::text& path, const void* data, int64_t size ) {
 
 	stock::list < wchar_t > wide;
@@ -396,12 +443,15 @@ os::file_error os::file_replace ( const stock::text& path, const void* data, int
 		bad = temp.write ( data, size );
 
 		if ( bad == file_error::NONE )
+			win32_move_on ( made, wide.data ( ) );
+
+		if ( bad == file_error::NONE )
 			bad = temp.flush ( );
 
 		temp.close ( );
 
-		if ( bad == file_error::NONE && !MoveFileExW ( beside.data ( ), wide.data ( ), WIN32_MOVE_REPLACE | WIN32_MOVE_WRITE_THROUGH ) )
-			bad = win32_failure ( wide.data ( ), GetLastError ( ) );
+		if ( bad == file_error::NONE )
+			bad = win32_move_over ( beside.data ( ), wide.data ( ), WIN32_MOVE_REPLACE | WIN32_MOVE_WRITE_THROUGH );
 
 		if ( bad != file_error::NONE )
 			DeleteFileW ( beside.data ( ) );
@@ -763,6 +813,9 @@ os::file_error os::file_replace ( const stock::text& path, const void* data, int
 
 		if ( bad == file_error::NONE && kept )
 			linux_call ( LINUX_CALL_FCHMOD, made, old.mode & 07777u );
+
+		if ( bad == file_error::NONE && kept )
+			linux_move_on ( made, old );
 
 		if ( bad == file_error::NONE )
 			bad = temp.flush ( );
