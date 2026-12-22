@@ -109,6 +109,16 @@ namespace workshop {
 
 	bool machining_layer_remove ( action_context& at, const action_values& given, action_result& out );
 
+	stock::list < animation::machine_event >& machining_events ( machine_edit& edit, const action_values& given );
+
+	bool machining_event_find ( const action_values& given, machine_edit& edit, int32_t& index, action_result& out );
+
+	bool machining_event_add ( action_context& at, const action_values& given, action_result& out );
+
+	bool machining_event_set ( action_context& at, const action_values& given, action_result& out );
+
+	bool machining_event_remove ( action_context& at, const action_values& given, action_result& out );
+
 	bool machining_edit ( action_context& at, const action_values& given, action_result& out );
 
 }

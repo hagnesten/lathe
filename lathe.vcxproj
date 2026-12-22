@@ -39,6 +39,7 @@
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp" />
     <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp" />
     <ClCompile Include="src\animation\skeletal\machines\machines.cpp" />
+    <ClCompile Include="src\animation\skeletal\marks\marks.cpp" />
     <ClCompile Include="src\animation\skeletal\mirroring\mirroring.cpp" />
     <ClCompile Include="src\animation\skeletal\packing\packing.cpp" />
     <ClCompile Include="src\animation\skeletal\poses\poses.cpp" />
@@ -680,6 +681,7 @@
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
+    <ClCompile Include="src\tests\marks_tests\marks_tests.cpp" />
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
     <ClCompile Include="src\tests\math_references\circular\circular.cpp" />
     <ClCompile Include="src\tests\math_references\growth\growth.cpp" />
@@ -893,6 +895,7 @@
     <ClCompile Include="src\workshop\views\code\code.cpp" />
     <ClCompile Include="src\workshop\views\console\console.cpp" />
     <ClCompile Include="src\workshop\views\content\content.cpp" />
+    <ClCompile Include="src\workshop\views\cues\cues.cpp" />
     <ClCompile Include="src\workshop\views\errors\errors.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\gradient\gradient.cpp" />
@@ -966,6 +969,7 @@
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h" />
     <ClInclude Include="src\animation\skeletal\limbs\limbs.h" />
     <ClInclude Include="src\animation\skeletal\machines\machines.h" />
+    <ClInclude Include="src\animation\skeletal\marks\marks.h" />
     <ClInclude Include="src\animation\skeletal\mirroring\mirroring.h" />
     <ClInclude Include="src\animation\skeletal\packing\packing.h" />
     <ClInclude Include="src\animation\skeletal\poses\poses.h" />
@@ -1646,6 +1650,7 @@
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
+    <ClInclude Include="src\tests\marks_tests\marks_tests.h" />
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />
     <ClInclude Include="src\tests\math_references\circular\circular.h" />
     <ClInclude Include="src\tests\math_references\growth\growth.h" />
@@ -1861,6 +1866,7 @@
     <ClInclude Include="src\workshop\views\code\code.h" />
     <ClInclude Include="src\workshop\views\console\console.h" />
     <ClInclude Include="src\workshop\views\content\content.h" />
+    <ClInclude Include="src\workshop\views\cues\cues.h" />
     <ClInclude Include="src\workshop\views\errors\errors.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\gradient\gradient.h" />

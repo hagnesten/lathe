@@ -12,6 +12,7 @@
 #define MACHINES_TRANSITIONS_MOST 256
 #define MACHINES_CONDITIONS_MOST 8
 #define MACHINES_EVENTS_MOST 1024
+#define MACHINES_MARKS_MOST 16
 #define MACHINES_ANY -2
 #define MACHINES_NONE -1
 #define MACHINES_KEY_START 2166136261u
@@ -113,6 +114,7 @@ namespace animation {
 		float time = 0.0f;
 		stock::text name;
 		uint32_t key = 0;
+		uint32_t across = 0;
 
 	};
 
@@ -121,6 +123,7 @@ namespace animation {
 		stock::list < machine_parameter > parameters;
 		stock::list < machine_layer > layers;
 		stock::list < machine_event > events;
+		stock::list < machine_event > marks;
 		stock::text root;
 		uint64_t stamp = 0;
 
@@ -142,9 +145,17 @@ namespace animation {
 
 	bool machines_read_transition ( const stock::json_document& json, int32_t node, const machine& into, const machine_layer& layer, machine_transition& out, stock::text& why );
 
+	bool machines_read_events ( const stock::json_document& json, const char* list, const char* kind, stock::list < machine_event >& out, stock::text& why );
+
+	void machines_event_name ( machine_event& into, const char* name );
+
 	bool machines_check ( const machine& made, stock::text& why );
 
+	bool machines_check_events ( const stock::list < machine_event >& events, const char* kind, stock::text& why );
+
 	void machines_write ( const machine& from, stock::text& out );
+
+	void machines_write_events ( stock::json_writer& to, const char* list, const stock::list < machine_event >& events );
 
 	void machines_write_state ( stock::json_writer& to, const machine& from, const machine_state& state );
 

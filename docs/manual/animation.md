@@ -402,7 +402,11 @@ A state machine is a JSON file in the game's folder, such as `hero.machine`, nam
 			{ "from": "Jump", "to": "Idle", "exit": 0.9, "blend": 0.2 }
 		]
 	} ],
-	"events": [ { "clip": "Walk", "time": 0.5, "name": "step" } ]
+	"events": [ { "clip": "Walk", "time": 0.5, "name": "step" } ],
+	"marks": [
+		{ "clip": "Walk", "time": 0, "name": "left" }, { "clip": "Walk", "time": 0.5, "name": "right" },
+		{ "clip": "Run", "time": 0.1, "name": "left" }, { "clip": "Run", "time": 0.38, "name": "right" }
+	]
 }
 ```
 
@@ -414,9 +418,10 @@ A state machine is a JSON file in the game's folder, such as `hero.machine`, nam
 | State | a `name` and a `clip`, or `points` of a spread with its parameters `x` and `y`; `speed` (1), `speed_parameter` that multiplies it, `loop` (on) and `place`, where its box sits in the graph as `[ across, down ]` (rows of four without it); 64 a layer |
 | Transition | `from` a state or `any`, `to` a state, conditions in `when`, an `exit` time, a `blend` in seconds (0.2) and `sync` |
 | Condition | a `parameter`, a `test` (`above`, `below`, `at_least`, `at_most`, `equal`, `not_equal`, `set` for not zero, `unset` for zero) and a `value`; 8 a transition |
-| Event | a `clip`, a `time` in seconds and a `name` |
+| Event | a `clip`, a `time` in seconds and a `name`, sent to game systems ([below](#animation-events)); 1024 a machine |
+| Mark | a `clip`, a `time` in seconds and a `name`, where clips meet ([below](#marks)); 16 a clip |
 
-Each state keeps a phase from 0 to 1 through its clips: on every tick it moves on by the step times the animator's `speed`, the state's `speed` and its speed parameter, over the state's length, and wraps or holds at 1. At the start of a tick each layer looks through its transitions in order and takes the first that leaves its state (a transition from `any` never goes to the state it is in) whose conditions all hold and, when it has an `exit`, whose state has reached that phase. A transition with neither conditions nor an exit is never taken. Taking it uses up the triggers its conditions name, setting them back to 0, and starts a fade of `blend` seconds from the old state, which keeps playing, to the new one, which starts at phase 0, or at the old state's phase with `sync`. A transition taken during a fade fades from the state it interrupts.
+Each state keeps a phase from 0 to 1 through its clips: on every tick it moves on by the step times the animator's `speed`, the state's `speed` and its speed parameter, over the state's length, and wraps or holds at 1. At the start of a tick each layer looks through its transitions in order and takes the first that leaves its state (a transition from `any` never goes to the state it is in) whose conditions all hold and, when it has an `exit`, whose state has reached that phase. A transition with neither conditions nor an exit is never taken. Taking it uses up the triggers its conditions name, setting them back to 0, and starts a fade of `blend` seconds from the old state, which keeps playing, to the new one, which starts at phase 0, or at the old state's phase with `sync` (between the same [marks](#marks) when both have them). A transition taken during a fade fades from the state it interrupts.
 
 A machine that cannot be read, such as one naming a state, parameter or test it does not have, or with a blend below zero or a number that is not one, is refused with the reason, for example `a transition in layer Base goes from Idle to Gone, and the layer has no such state`, and its characters keep their last pose. A changed machine file starts its characters over in their start states.
 
@@ -435,6 +440,21 @@ A point, or a state with one clip, marked `"mirror": true` plays its clip with l
 Joints are paired by the model's body (above) and otherwise by names that differ only in the side. The clip is mirrored across the model's own middle, so both sides may have different joint axes. A joint on one side with nothing across from it, such as a sword in the right hand, keeps its rest place there.
 
 All the clips of a state share one phase, and the state's length is the mean of their lengths, by weight, each over its point's `speed`. So clips that start on the same foot stay in step whatever the blend: a walk of one second and a run of 0.6 seconds blended half and half both take 0.8 seconds a cycle, and both feet pass under the hips together half way through it.
+
+## Marks
+
+Clips made at different times rarely put their feet down at the same share of their length. Marks name those moments, such as `left` and `right` for the footfalls, and the clips of a state then meet at them: whatever the blend, every clip is at its own `left` at the same time, and between two marks each moves evenly from one to the next.
+
+- The clip with the most marks leads, the first of them when several have as many. The state's phase is that clip's.
+- Another clip follows when its marks have the same names in the same order, starting anywhere round the cycle. A clip with one stride beside one with two plays twice.
+- A clip with other names or none plays evenly along, as without marks.
+- In a state that plays once, the clips also start and end together.
+- A clip alone in the blend plays exactly at the pace it was made; blended clips take the mean of their lengths, by weight, as before.
+- In a mirrored clip `left` and `right` change places, also as `l` and `r` or inside a name: `foot_l`, `LeftFoot`.
+
+A transition with `sync` between two states with marks starts the new one between the same two marks, as far along as the old one was.
+
+![A walk's events and marks over its keys in the Animation view: a step event as each foot lands, and a mark for each side](../media/marks.png)
 
 ## Layers, masks and additive layers
 
@@ -574,7 +594,7 @@ A ragdoll's pose is worked out again from its bodies in the same way, but the bo
 
 ## Animation events
 
-A machine's events fire when the strongest clip of a layer's state passes them while playing forward: the times from before the tick up to, not including, the time after it, and on both sides of the end when the clip loops, so an event at 0 is heard on a state's first tick. Each sends an `animation_event_3d`: `who`, the animator's entity; `clip`, the key of the clip's name; `key`, the key of the event's name (`lathe::event_key ( "step" )`); and `time`, where it sits in the clip.
+A machine's events fire when the strongest clip of a layer's state passes them while playing forward: the times from before the tick up to, not including, the time after it, and on both sides of the end when the clip loops, so an event at 0 is heard on a state's first tick. Each sends an `animation_event_3d`: `who`, the animator's entity; `clip`, the key of the clip's name; `key`, the key of the event's name (`lathe::event_key ( "step" )`); and `time`, where it sits in the clip. A mirrored clip sends its events with `left` and `right` in their names changed over, so `step_left` arrives as `step_right`.
 
 ## Characters in the editor
 
@@ -594,7 +614,9 @@ The inspector lists the parameters of the character's machine under its `animato
 
 Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the accent color, posed as the character is. The box around the skeleton, 10 cm wider on each side, is what a click picks and what Frame shows.
 
-When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its spread gives it at the parameters' starting values, and its keys are spread over the state's length. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking or dragging along the rows moves the playhead and poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time.
+When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its spread gives it at the parameters' starting values, and its keys sit where they play in the state. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking or dragging along the rows moves the playhead and poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time.
+
+A clip of a character with a state machine has two rows more at the top, Events and Marks, which stay in place while the joints scroll. Double-clicking a row adds one there, on hundredths of a second; clicking one picks it and dragging moves it. The bar then shows its name and its time to type, and Remove. Events and marks belong to the machine, so every character that uses it shares them, and each change is one undo step.
 
 ## The State Machine view
 
@@ -632,5 +654,8 @@ Every change runs an action that rewrites the machine file and is one undo step.
 | `machine_layer_add path= name= clip= mask= additive= weight= weight_parameter=` | Adds a layer with one state |
 | `machine_layer_set path= layer= name= mask= additive= weight= weight_parameter=` | Changes a layer; `mask=all` moves every joint |
 | `machine_layer_remove path= layer=` | Removes a layer; a machine keeps one |
+| `machine_event_add path= kind= clip= time= name=` | Puts an event on a clip, or a mark with `kind=mark`. Returns its index |
+| `machine_event_set path= kind= index= time= name=` | Moves or renames an event or a mark |
+| `machine_event_remove path= kind= index=` | Removes an event or a mark |
 
 Conditions are written as parameter, test and value, separated by commas: `speed above 2, jump set`. The tests are `above`, `below`, `at_least`, `at_most`, `equal`, `not_equal`, `set` and `unset`, and a condition with only a parameter is `set`. An action that would leave the machine broken, such as removing a parameter a condition still reads, naming a state the layer does not have, or a test it does not know, is refused and changes nothing.

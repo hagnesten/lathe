@@ -42,6 +42,60 @@ int32_t animation::anatomy_part_find ( const char* name ) {
 
 }
 
+int32_t animation::anatomy_word_end ( const stock::text& name, int32_t at ) {
+
+	char first = name [ at ];
+	int32_t end = at + 1;
+
+	if ( stock::lower ( first ) < 'a' || stock::lower ( first ) > 'z' )
+		return end;
+
+	bool capitals = first != stock::lower ( first ) && end < name.size ( ) && name [ end ] >= 'A' && name [ end ] <= 'Z';
+
+	while ( end < name.size ( ) && ( capitals ? name [ end ] >= 'A' && name [ end ] <= 'Z' : name [ end ] >= 'a' && name [ end ] <= 'z' ) )
+		end++;
+
+	return end;
+
+}
+
+stock::text animation::anatomy_across ( const stock::text& name ) {
+
+	const char* sides [ 4 ] = { "left", "right", "l", "r" };
+	stock::writer out;
+	int32_t end = 0;
+
+	for ( int32_t at = 0; at < name.size ( ); at = end ) {
+
+		end = anatomy_word_end ( name, at );
+
+		stock::text word = name.part ( at, end - at );
+		const char* turned = nullptr;
+
+		for ( int32_t s = 0; s < 4 && !turned; s++ )
+			if ( stock::equal_folded ( word.get ( ), sides [ s ] ) )
+				turned = sides [ s ^ 1 ];
+
+		if ( !turned ) {
+
+			out.add ( word );
+
+			continue;
+
+		}
+
+		bool first = word [ 0 ] != stock::lower ( word [ 0 ] );
+		bool rest = word.size ( ) > 1 && word [ 1 ] != stock::lower ( word [ 1 ] );
+
+		for ( int32_t i = 0; turned [ i ]; i++ )
+			out.letter ( ( i == 0 ? first : rest ) ? stock::upper ( turned [ i ] ) : turned [ i ] );
+
+	}
+
+	return out.take ( );
+
+}
+
 animation::anatomy_name animation::anatomy_name_read ( const stock::text& name ) {
 
 	anatomy_name out;
@@ -52,23 +106,18 @@ animation::anatomy_name animation::anatomy_name_read ( const stock::text& name )
 	while ( at < name.size ( ) ) {
 
 		char first = stock::lower ( name [ at ] );
-		int32_t end = at + 1;
+		int32_t end = anatomy_word_end ( name, at );
 
 		if ( first < 'a' || first > 'z' ) {
 
 			if ( first >= '0' && first <= '9' )
 				plain.letter ( first );
 
-			at++;
+			at = end;
 
 			continue;
 
 		}
-
-		bool capitals = name [ at ] != first && end < name.size ( ) && name [ end ] >= 'A' && name [ end ] <= 'Z';
-
-		while ( end < name.size ( ) && ( capitals ? name [ end ] >= 'A' && name [ end ] <= 'Z' : name [ end ] >= 'a' && name [ end ] <= 'z' ) )
-			end++;
 
 		stock::writer lowered;
 

@@ -52,6 +52,9 @@
     <Filter Include="src\animation\skeletal\machines">
       <UniqueIdentifier>{EDA89CEE-28F4-BF71-2DD7-3D4D3458889C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\marks">
+      <UniqueIdentifier>{8A11877B-5875-C5C0-823B-41B9930A27D9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\mirroring">
       <UniqueIdentifier>{F9443971-7B2C-99AD-CDFD-0DBC1929FE74}</UniqueIdentifier>
     </Filter>
@@ -2371,6 +2374,9 @@
     <Filter Include="src\tests\machining_tests">
       <UniqueIdentifier>{9EE81B93-C699-CA7F-DB64-661260F4F7A2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\marks_tests">
+      <UniqueIdentifier>{DC0FF3B3-0F46-42C3-4C77-B7AE5E4849FF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\math_functions_tests">
       <UniqueIdentifier>{FF321881-299A-C974-2CD6-9C88D295804D}</UniqueIdentifier>
     </Filter>
@@ -3031,6 +3037,9 @@
     <Filter Include="src\workshop\views\content">
       <UniqueIdentifier>{DFB287A3-9C52-0F1E-F8C3-7A9545226019}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\cues">
+      <UniqueIdentifier>{7E1BAF7C-B88F-D92C-1528-9A5A9C9F8657}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\errors">
       <UniqueIdentifier>{3D405C2D-3D28-DB5A-F51B-6E0D09A7FF22}</UniqueIdentifier>
     </Filter>
@@ -3296,6 +3305,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\machines\machines.cpp">
       <Filter>src\animation\skeletal\machines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\marks\marks.cpp">
+      <Filter>src\animation\skeletal\marks</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\mirroring\mirroring.cpp">
       <Filter>src\animation\skeletal\mirroring</Filter>
@@ -5220,6 +5232,9 @@
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp">
       <Filter>src\tests\machining_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\marks_tests\marks_tests.cpp">
+      <Filter>src\tests\marks_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClCompile>
@@ -5859,6 +5874,9 @@
     <ClCompile Include="src\workshop\views\content\content.cpp">
       <Filter>src\workshop\views\content</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\cues\cues.cpp">
+      <Filter>src\workshop\views\cues</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\errors\errors.cpp">
       <Filter>src\workshop\views\errors</Filter>
     </ClCompile>
@@ -6073,6 +6091,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\machines\machines.h">
       <Filter>src\animation\skeletal\machines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\marks\marks.h">
+      <Filter>src\animation\skeletal\marks</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\mirroring\mirroring.h">
       <Filter>src\animation\skeletal\mirroring</Filter>
@@ -8114,6 +8135,9 @@
     <ClInclude Include="src\tests\machining_tests\machining_tests.h">
       <Filter>src\tests\machining_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\marks_tests\marks_tests.h">
+      <Filter>src\tests\marks_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClInclude>
@@ -8758,6 +8782,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\content\content.h">
       <Filter>src\workshop\views\content</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\cues\cues.h">
+      <Filter>src\workshop\views\cues</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\errors\errors.h">
       <Filter>src\workshop\views\errors</Filter>

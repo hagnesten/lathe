@@ -6,6 +6,7 @@
 #include "stock/math/vectors/vectors.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/machines/machines.h"
+#include "animation/skeletal/marks/marks.h"
 #include "animation/skeletal/shelf/shelf.h"
 
 #define ANIMATORS_KEYS 16
@@ -104,15 +105,21 @@ namespace animation {
 
 	void animators_weights ( const machine_state& state, const machine& made, const animator_input& input, float* out );
 
-	float animators_length ( const shelf_model& model, const machine_state& state, const float* weights );
+	float animators_length ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights );
+
+	float animators_seconds ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights, float phase );
+
+	float animators_phase ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights, float seconds );
 
 	void animators_sample ( const shelf_model& model, int32_t clip, float time, pose& out );
 
 	void animators_state_pose ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float phase, animator_scratch& scratch, pose& out );
 
-	void animators_spread_pose ( const shelf_model& model, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out );
+	void animators_spread_pose ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out );
 
-	bool animators_transition ( const machine& made, const machine_layer& layer, animator_input& input, animator_layer& run );
+	float animators_carry ( const shelf_model& model, const machine& made, const machine_state& from, float phase, const machine_state& to );
+
+	bool animators_transition ( const shelf_model& model, const machine& made, const machine_layer& layer, animator_input& input, animator_layer& run );
 
 	void animators_advance ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float step, float& phase, bool& wrapped, float& length );
 
@@ -122,11 +129,11 @@ namespace animation {
 
 	stock::vector3 animators_root_moved ( const shelf_model& model, int32_t clip, int32_t root, float from, float to, bool wrapped );
 
-	stock::vector3 animators_travel ( const shelf_model& model, const machine_state& state, const float* weights, int32_t root, float from, float to, bool wrapped );
+	stock::vector3 animators_travel ( const shelf_model& model, const machine_state& state, const float* weights, int32_t root, const mark_span* spans );
 
 	void animators_root_take ( const shelf_model& model, int32_t root, pose& posed );
 
-	void animators_hear ( const machine& made, const stock::text& clip, float from, float to, bool wrapped, float length, stock::list < animator_heard >& out );
+	void animators_hear ( const machine& made, const machine_point& point, float from, float to, bool wrapped, float length, stock::list < animator_heard >& out );
 
 	float animators_share ( const animator_layer& run );
 

@@ -45,6 +45,7 @@ SOURCES = \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
 	src/animation/skeletal/limbs/limbs.cpp \
 	src/animation/skeletal/machines/machines.cpp \
+	src/animation/skeletal/marks/marks.cpp \
 	src/animation/skeletal/mirroring/mirroring.cpp \
 	src/animation/skeletal/packing/packing.cpp \
 	src/animation/skeletal/poses/poses.cpp \
@@ -712,6 +713,7 @@ SOURCES = \
 	src/tests/links_tests/links_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
+	src/tests/marks_tests/marks_tests.cpp \
 	src/tests/math_functions_tests/math_functions_tests.cpp \
 	src/tests/math_references/circular/circular.cpp \
 	src/tests/math_references/growth/growth.cpp \
@@ -925,6 +927,7 @@ SOURCES = \
 	src/workshop/views/code/code.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
+	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gradient/gradient.cpp \
@@ -998,6 +1001,7 @@ HEADERS = \
 	src/animation/skeletal/hitboxes/hitboxes.h \
 	src/animation/skeletal/limbs/limbs.h \
 	src/animation/skeletal/machines/machines.h \
+	src/animation/skeletal/marks/marks.h \
 	src/animation/skeletal/mirroring/mirroring.h \
 	src/animation/skeletal/packing/packing.h \
 	src/animation/skeletal/poses/poses.h \
@@ -1692,6 +1696,7 @@ HEADERS = \
 	src/tests/links_tests/links_tests.h \
 	src/tests/live_tests/live_tests.h \
 	src/tests/machining_tests/machining_tests.h \
+	src/tests/marks_tests/marks_tests.h \
 	src/tests/math_functions_tests/math_functions_tests.h \
 	src/tests/math_references/circular/circular.h \
 	src/tests/math_references/growth/growth.h \
@@ -1907,6 +1912,7 @@ HEADERS = \
 	src/workshop/views/code/code.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \
+	src/workshop/views/cues/cues.h \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gradient/gradient.h \

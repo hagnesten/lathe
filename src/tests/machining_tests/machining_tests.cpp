@@ -2,6 +2,7 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/animator_tests/animator_tests.h"
 #include "workshop/views/machine/machine.h"
+#include "workshop/views/cues/cues.h"
 #include "workshop/views/motion/motion.h"
 #include "workshop/views/spread/spread.h"
 #include "workshop/machining/machining.h"
@@ -363,7 +364,7 @@ void tests::animation_view_shows_3d_clips_and_scrubs ( check& report ) {
 	workshop::views_motion_rows ( shell, hero, *model, rows );
 	report.expect ( rows.count ( ) == 7 && rows [ 0 ].label == "Hips" && rows [ 0 ].times.count ( ) == 7, "each of the seven joints Run moves is a row, the hips first, with a mark at each of its seven keys" );
 
-	workshop::motion_box box = workshop::views_motion_box ( shell, view.x, view.y, view.width, view.height, 0.6f );
+	workshop::motion_box box = workshop::views_motion_box ( shell, view.x, view.y, view.width, view.height, 0.6f, 0 );
 	float x = workshop::views_motion_x ( box, 0.3f );
 	int32_t steps = made.bench.doc.at;
 	animation::pose posed;
@@ -380,6 +381,90 @@ void tests::animation_view_shows_3d_clips_and_scrubs ( check& report ) {
 
 	stateless.add ( "animation_edit_3d id=@" ).natural ( made.hero ).add ( " state=Walk" );
 	report.expect ( !figures_act ( made, stateless.get ( ) ).fine, "a state is refused while the character has no machine" );
+	figures_bench_close ( made );
+
+}
+
+void tests::animation_view_places_events_and_marks ( check& report ) {
+
+	figures_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	figures_act ( made, stock::writer ( ).add ( "character_create id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, stock::writer ( ).add ( "machine_create path=hero.machine id=@" ).natural ( made.hero ).get ( ) );
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	shell.selected = made.hero;
+	workshop::shell_act ( shell, stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( made.hero ).add ( " clip=Run" ).get ( ) );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+
+	const gui::node* found = nullptr;
+
+	for ( const gui::node& one : shell.ui.nodes )
+		if ( one.kind == gui::node_kind::VIEWPORT && one.draw == workshop::views_motion_draw )
+			found = &one;
+
+	if ( !report.expect ( found != nullptr, "the Animation view shows the character's Run" ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	gui::node view = *found;
+	workshop::motion_box box = workshop::views_motion_box ( shell, view.x, view.y, view.width, view.height, 0.6f, CUES_ROWS );
+	float events = box.cues_top + MOTION_ROW * 0.5f;
+	float marks = events + MOTION_ROW;
+	float x = workshop::views_motion_x ( box, 0.2f );
+	float to = workshop::views_motion_x ( box, 0.45f );
+	int32_t steps = made.bench.doc.at;
+	gui::pointer_state twice;
+
+	twice.x = x;
+	twice.y = events;
+	twice.inside = true;
+	twice.down = true;
+	twice.twice = true;
+	machining_pointer ( shell, x, events, false, false );
+	workshop::shell_frame ( shell, MACHINING_TEST_WIDTH, MACHINING_TEST_HEIGHT, twice );
+	machining_pointer ( shell, x, events, false, false );
+
+	const animation::machine* kept = machining_kept ( );
+
+	report.expect ( kept && kept->events.count ( ) == 1 && kept->events [ 0 ].clip == "Run" && stock::abs ( kept->events [ 0 ].time - 0.2f ) < 0.0001f && made.bench.doc.at == steps + 1, "double-clicking the Events row at 0.2 s puts an event there in one step" );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "Event" ) && shell_node ( shell, gui::node_kind::SELECTABLE, "Remove event" ), "and picks it, with its name, its time and Remove event in the bar" );
+	machining_pointer ( shell, x, events, true, false );
+	machining_pointer ( shell, to, events, true, false );
+	report.expect ( machining_kept ( )->events [ 0 ].time < 0.3f && made.bench.doc.at == steps + 1, "while it is dragged the file stays as it is" );
+	machining_pointer ( shell, to, events, false, false );
+	kept = machining_kept ( );
+	report.expect ( kept && stock::abs ( kept->events [ 0 ].time - 0.45f ) < 0.0001f && made.bench.doc.at == steps + 2, "and letting go at 0.45 s moves it there, one step more" );
+	twice.y = marks;
+	machining_pointer ( shell, x, marks, false, false );
+	workshop::shell_frame ( shell, MACHINING_TEST_WIDTH, MACHINING_TEST_HEIGHT, twice );
+	machining_pointer ( shell, x, marks, false, false );
+	twice.x = to;
+	workshop::shell_frame ( shell, MACHINING_TEST_WIDTH, MACHINING_TEST_HEIGHT, twice );
+	machining_pointer ( shell, to, marks, false, false );
+	kept = machining_kept ( );
+	report.expect ( kept && kept->marks.count ( ) == 2 && kept->marks [ 0 ].name == "left" && kept->marks [ 1 ].name == "right" && kept->events.count ( ) == 1, "the Marks row takes marks the same way, named left and right in turn" );
+	report.expect ( figures_act ( made, "machine_event_set path=hero.machine kind=mark index=1 name=hop time=0.5" ).fine && machining_kept ( )->marks [ 1 ].name == "hop" && machining_kept ( )->marks [ 1 ].time == 0.5f, "machine_event_set renames and moves one" );
+	report.expect ( figures_act ( made, "machine_event_remove path=hero.machine kind=mark index=0" ).fine && machining_kept ( )->marks.count ( ) == 1, "machine_event_remove takes one away" );
+	report.expect ( !figures_act ( made, "machine_event_set path=hero.machine index=7 time=0" ).fine && !figures_act ( made, "machine_event_add path=hero.machine clip=Run time=-1 name=early" ).fine, "an index the machine does not have and a time below zero are refused" );
+	figures_act ( made, "edit_undo" );
+	report.expect ( machining_kept ( )->marks.count ( ) == 2, "and undo brings it back" );
 	figures_bench_close ( made );
 
 }
@@ -661,6 +746,7 @@ void tests::machining_tests ( suite& into ) {
 	into.add ( "machine_actions_refuse_what_would_break_it", machine_actions_refuse_what_would_break_it );
 	into.add ( "state_machine_view_moves_and_connects_states", state_machine_view_moves_and_connects_states );
 	into.add ( "animation_view_shows_3d_clips_and_scrubs", animation_view_shows_3d_clips_and_scrubs );
+	into.add ( "animation_view_places_events_and_marks", animation_view_places_events_and_marks );
 	into.add ( "spread_view_moves_clips_and_tries_values", spread_view_moves_clips_and_tries_values );
 	into.add ( "state_machine_view_follows_the_playing_character", state_machine_view_follows_the_playing_character );
 	into.add ( "inspector_lists_machine_parameters_by_name", inspector_lists_machine_parameters_by_name );

@@ -48,6 +48,10 @@ namespace animation {
 
 	int32_t anatomy_part_find ( const char* name );
 
+	int32_t anatomy_word_end ( const stock::text& name, int32_t at );
+
+	stock::text anatomy_across ( const stock::text& name );
+
 	anatomy_name anatomy_name_read ( const stock::text& name );
 
 	int32_t anatomy_guess ( const anatomy_name& name, const anatomy& so_far );

@@ -733,10 +733,10 @@ bool workshop::figures_preview_pose ( const animation::shelf_model& model, const
 
 	figures_weights ( kept->made, *state, shown, weights );
 
-	float length = animation::animators_length ( model, *state, weights );
-	float phase = length > ANIMATORS_SHORTEST ? stock::wrap ( shown.time / length, 0.0f, 1.0f ) : 0.0f;
+	float length = animation::animators_length ( model, kept->made, *state, weights );
+	float phase = animation::animators_phase ( model, kept->made, *state, weights, stock::wrap ( shown.time, 0.0f, length ) );
 
-	animation::animators_spread_pose ( model, *state, weights, phase, over && layer.additive, scratch, over ? scratch.layer : out );
+	animation::animators_spread_pose ( model, kept->made, *state, weights, phase, over && layer.additive, scratch, over ? scratch.layer : out );
 
 	if ( !over )
 		return true;

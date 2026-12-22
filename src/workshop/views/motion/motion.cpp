@@ -1,6 +1,7 @@
 #include "workshop/views/motion/motion.h"
 #include "workshop/views/animation/animation.h"
 #include "workshop/views/body/body.h"
+#include "workshop/views/cues/cues.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/figures/figures.h"
@@ -13,6 +14,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/input/input.h"
+#include "gui/paint/paint.h"
 #include "world/lines/lines.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
@@ -45,12 +47,22 @@ bool workshop::views_motion_wanted ( const shell& made ) {
 
 }
 
+int32_t workshop::views_motion_clip ( const shell& made, world::entity one, const animation::shelf_model& model ) {
+
+	const shown_figure& shown = made.animation.figure;
+
+	if ( shown.id == world::scene_key ( *made.doc->in, one ) )
+		return animation::shelf_clip_find ( model, shown.clip.get ( ) );
+
+	return model.clips.empty ( ) ? -1 : 0;
+
+}
+
 float workshop::views_motion_length ( const shell& made, world::entity one, const animation::shelf_model& model ) {
 
 	const animation_state& state = made.animation;
 	uint64_t key = world::scene_key ( *made.doc->in, one );
-	const char* clip = state.figure.id == key ? state.figure.clip.get ( ) : model.clips.empty ( ) ? "" : model.clips [ 0 ].name.get ( );
-	int32_t found = animation::shelf_clip_find ( model, clip );
+	int32_t found = views_motion_clip ( made, one, model );
 
 	if ( found >= 0 )
 		return stock::max ( model.clips [ found ].length, 0.001f );
@@ -68,7 +80,7 @@ float workshop::views_motion_length ( const shell& made, world::entity one, cons
 
 	figures_weights ( kept->made, *picked, state.figure, weights );
 
-	return stock::max ( animation::animators_length ( model, *picked, weights ), 0.001f );
+	return stock::max ( animation::animators_length ( model, kept->made, *picked, weights ), 0.001f );
 
 }
 
@@ -76,9 +88,7 @@ void workshop::views_motion_rows ( const shell& made, world::entity one, const a
 
 	const animation_state& state = made.animation;
 	uint64_t key = world::scene_key ( *made.doc->in, one );
-	const char* clip = state.figure.id == key ? state.figure.clip.get ( ) : model.clips.empty ( ) ? "" : model.clips [ 0 ].name.get ( );
-	int32_t found = animation::shelf_clip_find ( model, clip );
-	float length = views_motion_length ( made, one, model );
+	int32_t found = views_motion_clip ( made, one, model );
 
 	out.clear ( );
 
@@ -118,8 +128,11 @@ void workshop::views_motion_rows ( const shell& made, world::entity one, const a
 
 		const animation::machine_state& chosen = *picked;
 		float weights [ MACHINES_POINTS_MOST ] = { };
+		animation::mark_table marks;
+		stock::list < float > phases;
 
 		figures_weights ( kept->made, chosen, state.figure, weights );
+		animation::marks_table ( model, kept->made, chosen, marks );
 
 		for ( int32_t p = 0; p < chosen.points.count ( ); p++ ) {
 
@@ -129,9 +142,14 @@ void workshop::views_motion_rows ( const shell& made, world::entity one, const a
 			made_row.joint = p;
 			made_row.label = stock::text ( stock::writer ( ).add ( chosen.points [ p ].clip ).letter ( ' ' ).number ( static_cast < int64_t > ( stock::round ( weights [ p ] * 100.0f ) ) ).letter ( '%' ).get ( ) );
 
+			phases.clear ( );
+
 			for ( int32_t c = 0; each >= 0 && c < model.clips [ each ].channels.count ( ); c++ )
 				for ( float time : model.clips [ each ].channels [ c ].times )
-					made_row.times.push ( time / stock::max ( model.clips [ each ].length, 0.001f ) * length );
+					animation::marks_phases ( marks, p, time / stock::max ( model.clips [ each ].length, 0.001f ), phases );
+
+			for ( float phase : phases )
+				made_row.times.push ( animation::marks_seconds ( marks, weights, phase ) );
 
 			out.push ( stock::move ( made_row ) );
 
@@ -169,7 +187,7 @@ void workshop::views_motion_rows ( const shell& made, world::entity one, const a
 
 }
 
-workshop::motion_box workshop::views_motion_box ( const shell& made, float x, float y, float width, float height, float length ) {
+workshop::motion_box workshop::views_motion_box ( const shell& made, float x, float y, float width, float height, float length, int32_t cues ) {
 
 	motion_box box;
 
@@ -179,7 +197,8 @@ workshop::motion_box workshop::views_motion_box ( const shell& made, float x, fl
 	box.height = height;
 	box.time_left = x + stock::min ( MOTION_NAMES, width * 0.3f ) + made.look.space;
 	box.time_right = stock::max ( box.time_left + 1.0f, x + width - MOTION_END_ROOM );
-	box.rows_top = y + MOTION_RULER;
+	box.cues_top = y + MOTION_RULER;
+	box.rows_top = box.cues_top + static_cast < float > ( cues ) * MOTION_ROW;
 	box.rows_bottom = y + height;
 	box.scale = ( box.time_right - box.time_left ) / stock::max ( length, 0.001f );
 
@@ -190,6 +209,20 @@ workshop::motion_box workshop::views_motion_box ( const shell& made, float x, fl
 float workshop::views_motion_x ( const motion_box& box, float time ) {
 
 	return box.time_left + time * box.scale;
+
+}
+
+void workshop::views_motion_words ( const shell& made, graphics::canvas& paint, const char* words, float x, float middle, const float* color ) {
+
+	if ( !made.font )
+		return;
+
+	fonts::text_layout laid;
+	fonts::text_style style;
+
+	style.size = made.look.text;
+	fonts::layout_text ( *made.font, words, stock::length ( words ), style, laid );
+	graphics::canvas_text ( paint, *made.font, made.ui.face, style.size, laid, x, gui::paint_text_top ( made.ui, style.size, middle, 0.0f, laid, made.font ), color );
 
 }
 
@@ -281,6 +314,10 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 
 	when.fixed ( mine ? state.figure.time : 0.0f, 2 ).add ( " s / " ).fixed ( views_motion_length ( made, one, model ), 2 ).add ( " s" );
 	gui::label ( ui, when.get ( ), gui::tone::TEXT_DIM, 1 );
+
+	if ( !state.figure_body )
+		views_cues_bar ( made, views_cues_sheet ( made, one, model ), wanted );
+
 	gui::space ( ui, "motion gap", 1.0f );
 
 	if ( views_space_tool_button ( made, "Body", "body_edit", gui::glyph::HIERARCHY, state.figure_body ) )
@@ -353,7 +390,8 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 	const animation_state& state = made.animation;
 	bool mine = state.figure.id == world::scene_key ( *made.doc->in, one );
 	float length = views_motion_length ( made, one, *model );
-	motion_box box = views_motion_box ( made, x, y, width, height, length );
+	cue_sheet cues = views_cues_sheet ( made, one, *model );
+	motion_box box = views_motion_box ( made, x, y, width, height, length, views_cues_rows ( cues ) );
 	stock::list < motion_row > rows;
 	const float steps [ 9 ] = { 0.05f, 0.1f, 0.25f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f, 30.0f };
 	float label = steps [ 8 ];
@@ -377,10 +415,12 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 
 		words.fixed ( static_cast < double > ( i ) * static_cast < double > ( label ), decimals );
 		graphics::canvas_rectangle ( paint, at, y + MOTION_RULER - 8.0f, 1.0f, 7.0f, dim );
-		graphics::canvas_rectangle ( paint, at, box.rows_top, 1.0f, box.rows_bottom - box.rows_top, line );
+		graphics::canvas_rectangle ( paint, at, box.cues_top, 1.0f, box.rows_bottom - box.cues_top, line );
 		views_scene_words ( made, paint, words.get ( ), at + 3.0f, y + 3.0f, dim );
 
 	}
+
+	views_cues_draw ( made, cues, box, paint );
 
 	graphics::canvas_clip_push ( paint, x, box.rows_top, width, box.rows_bottom - box.rows_top );
 
@@ -398,7 +438,7 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 		if ( r % 2 == 1 )
 			graphics::canvas_rectangle ( paint, x, top, width, MOTION_ROW, gui::style_color ( made.look, gui::tone::RAISED ) );
 
-		views_scene_words ( made, paint, rows [ r ].label.get ( ), x + made.look.space, stock::round ( middle - made.look.text * 0.5f ), text );
+		views_motion_words ( made, paint, rows [ r ].label.get ( ), x + made.look.space, middle, text );
 
 		for ( float time : rows [ r ].times )
 			views_animation_key ( paint, views_motion_x ( box, time ), middle, CLIPS_LINEAR, dim );
@@ -436,7 +476,8 @@ void workshop::views_motion_input ( shell& made, float x, float y, float width, 
 
 	uint64_t key = world::scene_key ( *made.doc->in, one );
 	float length = views_motion_length ( made, one, *model );
-	motion_box box = views_motion_box ( made, x, y, width, height, length );
+	cue_sheet cues = views_cues_sheet ( made, one, *model );
+	motion_box box = views_motion_box ( made, x, y, width, height, length, views_cues_rows ( cues ) );
 	bool over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
 	bool started = ui.pointer.down && !ui.was_down;
 	stock::list < motion_row > rows;
@@ -460,6 +501,9 @@ void workshop::views_motion_input ( shell& made, float x, float y, float width, 
 		return;
 
 	}
+
+	if ( !state.figure_scrubbing && views_cues_input ( made, cues, box, over ) )
+		return;
 
 	if ( !state.figure_scrubbing && !( over && started && ui.pointer.x >= box.time_left - MOTION_KEY ) )
 		return;

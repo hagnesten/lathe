@@ -26,6 +26,8 @@ namespace tests {
 
 	void animation_view_shows_3d_clips_and_scrubs ( check& report );
 
+	void animation_view_places_events_and_marks ( check& report );
+
 	void spread_view_moves_clips_and_tries_values ( check& report );
 
 	void state_machine_view_follows_the_playing_character ( check& report );

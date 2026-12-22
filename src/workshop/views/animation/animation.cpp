@@ -428,7 +428,7 @@ void workshop::views_animation_draw ( void* given, graphics::canvas& paint, floa
 		else if ( row.kind != ANIMATION_ROW_TRACK )
 			graphics::canvas_rectangle ( paint, x, top, width, ANIMATION_ROW, gui::style_color ( made.look, gui::tone::RAISED ) );
 
-		views_scene_words ( made, paint, row.label.get ( ), x + made.look.space + ( row.kind == ANIMATION_ROW_TRACK ? ANIMATION_INDENT : 0.0f ), stock::round ( middle - made.look.text * 0.5f ), row.kind == ANIMATION_ROW_TRACK ? dim : text );
+		views_motion_words ( made, paint, row.label.get ( ), x + made.look.space + ( row.kind == ANIMATION_ROW_TRACK ? ANIMATION_INDENT : 0.0f ), middle, row.kind == ANIMATION_ROW_TRACK ? dim : text );
 		views_animation_times ( data, row, times );
 
 		for ( float time : times ) {
@@ -456,7 +456,7 @@ void workshop::views_animation_draw ( void* given, graphics::canvas& paint, floa
 				int32_t at = animation::clips_key_at ( data.tracks [ row.track ], time );
 
 				if ( at >= 0 )
-					views_scene_words ( made, paint, animation::posing_picture ( data, data.tracks [ row.track ].keys [ at ].value ), views_animation_x ( box, shown ) + ANIMATION_KEY, stock::round ( middle - made.look.text * 0.5f ), dim );
+					views_motion_words ( made, paint, animation::posing_picture ( data, data.tracks [ row.track ].keys [ at ].value ), views_animation_x ( box, shown ) + ANIMATION_KEY, middle, dim );
 
 			}
 

@@ -16,6 +16,8 @@ void workshop::machining_register ( action_registry& registry ) {
 	const argument_row state = { .name = "state", .tip = "The state, by name", .required = true };
 	const argument_row point = { .name = "index", .kind = argument_kind::WHOLE, .tip = "Which point, counted from 0", .required = true, .least = 0.0 };
 	const argument_row transition = { .name = "index", .kind = argument_kind::WHOLE, .tip = "Which transition, counted from 0 in the layer's list", .required = true, .least = 0.0 };
+	const argument_row kind = { .name = "kind", .kind = argument_kind::CHOICE, .tip = "event is sent to game systems; mark keeps clips in step", .fallback = "event", .choices = "event mark" };
+	const argument_row event = { .name = "index", .kind = argument_kind::WHOLE, .tip = "Which one, counted from 0 in the machine's list of that kind", .required = true, .least = 0.0 };
 	const action_row rows [ ] = {
 		{
 			.name = "machine_state_add",
@@ -242,6 +244,45 @@ void workshop::machining_register ( action_registry& registry ) {
 			.needs = editing,
 			.run = machining_layer_remove,
 			.arguments = { path, { .name = "layer", .tip = "The layer, by name", .required = true } }
+		},
+		{
+			.name = "machine_event_add",
+			.title = "Add event or mark",
+			.description = "Puts an event, which game systems hear, or a mark, which keeps the clips of a spread in step, on a clip of a state machine. Its index is returned. It is one step.",
+			.keywords = "state machine animation event mark footstep sync step add clip",
+			.needs = editing,
+			.run = machining_event_add,
+			.arguments = {
+				path,
+				kind,
+				{ .name = "clip", .tip = "The clip, by name", .required = true },
+				{ .name = "time", .kind = argument_kind::NUMBER, .tip = "Seconds into the clip", .fallback = "0", .least = 0.0 },
+				{ .name = "name", .tip = "The name scripts hear it by, or which marks of other clips meet it; marks named with left and right swap in a mirrored clip", .required = true }
+			}
+		},
+		{
+			.name = "machine_event_set",
+			.title = "Change event or mark",
+			.description = "Moves or renames an event or a mark of a clip. It is one step.",
+			.keywords = "state machine animation event mark move rename time",
+			.needs = editing,
+			.run = machining_event_set,
+			.arguments = {
+				path,
+				kind,
+				event,
+				{ .name = "time", .kind = argument_kind::NUMBER, .tip = "Seconds into the clip; kept when left out", .least = 0.0 },
+				{ .name = "name", .tip = "A new name; kept when left out" }
+			}
+		},
+		{
+			.name = "machine_event_remove",
+			.title = "Remove event or mark",
+			.description = "Removes an event or a mark from a clip. It is one step.",
+			.keywords = "state machine animation event mark remove delete",
+			.needs = editing,
+			.run = machining_event_remove,
+			.arguments = { path, kind, event }
 		},
 		{
 			.name = "machine_value",
@@ -1173,6 +1214,96 @@ bool workshop::machining_layer_remove ( action_context& at, const action_values&
 	edit.made.layers.remove ( edit.layer );
 
 	return machining_store ( at, edit, "Remove layer", out );
+
+}
+
+stock::list < animation::machine_event >& workshop::machining_events ( machine_edit& edit, const action_values& given ) {
+
+	return stock::equal ( given.get ( "kind" ), "mark" ) ? edit.made.marks : edit.made.events;
+
+}
+
+bool workshop::machining_event_find ( const action_values& given, machine_edit& edit, int32_t& index, action_result& out ) {
+
+	if ( !machining_load ( given.get ( "path" ), edit, out.message ) )
+		return false;
+
+	index = static_cast < int32_t > ( rigging_number ( given, "index", -1.0 ) );
+
+	if ( index >= 0 && index < machining_events ( edit, given ).count ( ) )
+		return true;
+
+	out.message = stock::writer ( ).add ( "the machine has no " ).add ( given.get ( "kind" ) ).add ( " at that index" ).take ( );
+
+	return false;
+
+}
+
+bool workshop::machining_event_add ( action_context& at, const action_values& given, action_result& out ) {
+
+	machine_edit edit;
+
+	if ( !machining_load ( given.get ( "path" ), edit, out.message ) )
+		return false;
+
+	stock::list < animation::machine_event >& events = machining_events ( edit, given );
+	animation::machine_event made;
+
+	if ( events.count ( ) >= MACHINES_EVENTS_MOST ) {
+
+		out.message = stock::writer ( ).add ( "a machine takes at most " ).number ( MACHINES_EVENTS_MOST ).letter ( ' ' ).add ( given.get ( "kind" ) ).letter ( 's' ).take ( );
+
+		return false;
+
+	}
+
+	made.clip = stock::text ( given.get ( "clip" ) );
+	made.time = static_cast < float > ( rigging_number ( given, "time", 0.0 ) );
+	animation::machines_event_name ( made, given.get ( "name" ) );
+	out.value = stock::writer ( ).number ( events.count ( ) ).take ( );
+	out.message = stock::writer ( ).add ( made.name ).add ( " is at " ).real ( made.time ).add ( " s of " ).add ( made.clip ).take ( );
+	events.push ( stock::move ( made ) );
+
+	return machining_store ( at, edit, "Add event or mark", out );
+
+}
+
+bool workshop::machining_event_set ( action_context& at, const action_values& given, action_result& out ) {
+
+	machine_edit edit;
+	int32_t index = -1;
+
+	if ( !machining_event_find ( given, edit, index, out ) )
+		return false;
+
+	animation::machine_event& one = machining_events ( edit, given ) [ index ];
+
+	if ( machining_given ( given, "time" ) )
+		one.time = static_cast < float > ( rigging_number ( given, "time", 0.0 ) );
+
+	if ( machining_given ( given, "name" ) )
+		animation::machines_event_name ( one, given.get ( "name" ) );
+
+	out.message = stock::writer ( ).add ( one.name ).add ( " is at " ).real ( one.time ).add ( " s of " ).add ( one.clip ).take ( );
+
+	return machining_store ( at, edit, "Change event or mark", out );
+
+}
+
+bool workshop::machining_event_remove ( action_context& at, const action_values& given, action_result& out ) {
+
+	machine_edit edit;
+	int32_t index = -1;
+
+	if ( !machining_event_find ( given, edit, index, out ) )
+		return false;
+
+	stock::list < animation::machine_event >& events = machining_events ( edit, given );
+
+	out.message = stock::writer ( ).add ( "removed " ).add ( events [ index ].name ).add ( " from " ).add ( events [ index ].clip ).take ( );
+	events.remove ( index );
+
+	return machining_store ( at, edit, "Remove event or mark", out );
 
 }
 

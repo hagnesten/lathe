@@ -33,6 +33,7 @@ namespace workshop {
 		float height = 0.0f;
 		float time_left = 0.0f;
 		float time_right = 0.0f;
+		float cues_top = 0.0f;
 		float rows_top = 0.0f;
 		float rows_bottom = 0.0f;
 		float scale = 1.0f;
@@ -43,13 +44,17 @@ namespace workshop {
 
 	bool views_motion_wanted ( const shell& made );
 
+	int32_t views_motion_clip ( const shell& made, world::entity one, const animation::shelf_model& model );
+
 	float views_motion_length ( const shell& made, world::entity one, const animation::shelf_model& model );
 
 	void views_motion_rows ( const shell& made, world::entity one, const animation::shelf_model& model, stock::list < motion_row >& out );
 
-	motion_box views_motion_box ( const shell& made, float x, float y, float width, float height, float length );
+	motion_box views_motion_box ( const shell& made, float x, float y, float width, float height, float length, int32_t cues );
 
 	float views_motion_x ( const motion_box& box, float time );
+
+	void views_motion_words ( const shell& made, graphics::canvas& paint, const char* words, float x, float middle, const float* color );
 
 	void views_motion ( shell& made );
 

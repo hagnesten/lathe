@@ -1,4 +1,5 @@
 #include "animation/skeletal/machines/machines.h"
+#include "animation/skeletal/anatomy/anatomy.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -60,7 +61,6 @@ bool animation::machines_read ( const char* letters, int32_t size, machine& out,
 
 	int32_t parameters = stock::json_member ( json, 0, "parameters" );
 	int32_t layers = stock::json_member ( json, 0, "layers" );
-	int32_t events = stock::json_member ( json, 0, "events" );
 	const char* root = stock::json_text_of ( json, stock::json_member ( json, 0, "root" ) );
 
 	out.root = stock::text ( root ? root : "" );
@@ -108,6 +108,14 @@ bool animation::machines_read ( const char* letters, int32_t size, machine& out,
 
 	}
 
+	return machines_read_events ( json, "events", "event", out.events, why ) && machines_read_events ( json, "marks", "mark", out.marks, why ) && machines_check ( out, why );
+
+}
+
+bool animation::machines_read_events ( const stock::json_document& json, const char* list, const char* kind, stock::list < machine_event >& out, stock::text& why ) {
+
+	int32_t events = stock::json_member ( json, 0, list );
+
 	for ( int32_t e = 0; stock::json_item ( json, events, e ) >= 0; e++ ) {
 
 		int32_t node = stock::json_item ( json, events, e );
@@ -115,23 +123,39 @@ bool animation::machines_read ( const char* letters, int32_t size, machine& out,
 		const char* name = stock::json_text_of ( json, stock::json_member ( json, node, "name" ) );
 		machine_event made;
 
-		if ( !clip || !name || !name [ 0 ] || out.events.count ( ) >= MACHINES_EVENTS_MOST ) {
+		if ( !clip || !name || !name [ 0 ] || out.count ( ) >= MACHINES_EVENTS_MOST ) {
 
-			why = stock::text ( stock::writer ( ).add ( "event " ).number ( e ).add ( " needs a clip and a name" ).get ( ) );
+			stock::writer said;
+
+			said.add ( kind ).letter ( ' ' ).number ( e );
+
+			if ( out.count ( ) >= MACHINES_EVENTS_MOST )
+				said.add ( " is past the " ).number ( MACHINES_EVENTS_MOST ).add ( " a machine takes" );
+			else
+				said.add ( " needs a clip and a name" );
+
+			why = said.take ( );
 
 			return false;
 
 		}
 
 		made.clip = stock::text ( clip );
-		made.name = stock::text ( name );
-		made.key = machines_key ( name );
 		made.time = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "time" ), 0.0 ) );
-		out.events.push ( stock::move ( made ) );
+		machines_event_name ( made, name );
+		out.push ( stock::move ( made ) );
 
 	}
 
-	return machines_check ( out, why );
+	return true;
+
+}
+
+void animation::machines_event_name ( machine_event& into, const char* name ) {
+
+	into.name = stock::text ( name );
+	into.key = machines_key ( name );
+	into.across = machines_key ( anatomy_across ( into.name ).get ( ) );
 
 }
 
@@ -446,15 +470,37 @@ bool animation::machines_check ( const machine& made, stock::text& why ) {
 
 	}
 
-	for ( const machine_event& one : made.events ) {
+	for ( const machine_event& one : made.marks ) {
 
-		if ( !stock::is_finite ( one.time ) || one.time < 0.0f ) {
+		int32_t beside = 0;
 
-			why = stock::text ( stock::writer ( ).add ( "event " ).add ( one.name ).add ( " is at a time below zero or not a number" ).get ( ) );
+		for ( const machine_event& other : made.marks )
+			beside += other.clip == one.clip ? 1 : 0;
+
+		if ( beside > MACHINES_MARKS_MOST ) {
+
+			why = stock::writer ( ).add ( "clip " ).add ( one.clip ).add ( " has more than the " ).number ( MACHINES_MARKS_MOST ).add ( " marks a clip takes" ).take ( );
 
 			return false;
 
 		}
+
+	}
+
+	return machines_check_events ( made.events, "event", why ) && machines_check_events ( made.marks, "mark", why );
+
+}
+
+bool animation::machines_check_events ( const stock::list < machine_event >& events, const char* kind, stock::text& why ) {
+
+	for ( const machine_event& one : events ) {
+
+		if ( stock::is_finite ( one.time ) && one.time >= 0.0f )
+			continue;
+
+		why = stock::writer ( ).add ( kind ).letter ( ' ' ).add ( one.name ).add ( " is at a time below zero or not a number" ).take ( );
+
+		return false;
 
 	}
 
@@ -563,30 +609,35 @@ void animation::machines_write ( const machine& from, stock::text& out ) {
 
 	stock::json_end ( to );
 
-	if ( !from.events.empty ( ) ) {
+	machines_write_events ( to, "events", from.events );
+	machines_write_events ( to, "marks", from.marks );
+	stock::json_end ( to );
+	out = stock::text ( to.out.get ( ), to.out.size ( ) );
 
-		stock::json_key ( to, "events" );
-		stock::json_begin_list ( to );
+}
 
-		for ( const machine_event& one : from.events ) {
+void animation::machines_write_events ( stock::json_writer& to, const char* list, const stock::list < machine_event >& events ) {
 
-			stock::json_begin_object ( to );
-			stock::json_key ( to, "clip" );
-			stock::json_write_text ( to, one.clip.get ( ) );
-			stock::json_key ( to, "time" );
-			stock::json_write_number ( to, one.time );
-			stock::json_key ( to, "name" );
-			stock::json_write_text ( to, one.name.get ( ) );
-			stock::json_end ( to );
+	if ( events.empty ( ) )
+		return;
 
-		}
+	stock::json_key ( to, list );
+	stock::json_begin_list ( to );
 
+	for ( const machine_event& one : events ) {
+
+		stock::json_begin_object ( to );
+		stock::json_key ( to, "clip" );
+		stock::json_write_text ( to, one.clip.get ( ) );
+		stock::json_key ( to, "time" );
+		stock::json_write_number ( to, one.time );
+		stock::json_key ( to, "name" );
+		stock::json_write_text ( to, one.name.get ( ) );
 		stock::json_end ( to );
 
 	}
 
 	stock::json_end ( to );
-	out = stock::text ( to.out.get ( ), to.out.size ( ) );
 
 }
 

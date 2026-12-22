@@ -185,10 +185,13 @@ void animation::animators_weights ( const machine_state& state, const machine& m
 
 }
 
-float animation::animators_length ( const shelf_model& model, const machine_state& state, const float* weights ) {
+float animation::animators_length ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights ) {
 
 	float total = 0.0f;
 	float held = 0.0f;
+
+	if ( marks_wanted ( made, state ) )
+		return animators_seconds ( model, made, state, weights, 1.0f );
 
 	for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
 
@@ -203,6 +206,37 @@ float animation::animators_length ( const shelf_model& model, const machine_stat
 	}
 
 	return held > 0.0f ? total / held : 0.0f;
+
+}
+
+float animation::animators_seconds ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights, float phase ) {
+
+	if ( !marks_wanted ( made, state ) )
+		return phase * animators_length ( model, made, state, weights );
+
+	mark_table table;
+
+	marks_table ( model, made, state, table );
+
+	return marks_seconds ( table, weights, phase );
+
+}
+
+float animation::animators_phase ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights, float seconds ) {
+
+	float length = animators_length ( model, made, state, weights );
+
+	if ( !( length > ANIMATORS_SHORTEST ) )
+		return 0.0f;
+
+	if ( !marks_wanted ( made, state ) )
+		return seconds / length;
+
+	mark_table table;
+
+	marks_table ( model, made, state, table );
+
+	return marks_phase ( table, weights, seconds );
 
 }
 
@@ -226,13 +260,16 @@ void animation::animators_state_pose ( const shelf_model& model, const machine& 
 	float weights [ MACHINES_POINTS_MOST ] = { };
 
 	animators_weights ( layer.states [ state ], made, input, weights );
-	animators_spread_pose ( model, layer.states [ state ], weights, phase, layer.additive, scratch, out );
+	animators_spread_pose ( model, made, layer.states [ state ], weights, phase, layer.additive, scratch, out );
 
 }
 
-void animation::animators_spread_pose ( const shelf_model& model, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out ) {
+void animation::animators_spread_pose ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out ) {
 
+	float shares [ MACHINES_POINTS_MOST ] = { };
 	float total = 0.0f;
+
+	marks_shares ( model, made, state, phase, shares );
 
 	for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
 
@@ -243,7 +280,7 @@ void animation::animators_spread_pose ( const shelf_model& model, const machine_
 
 		pose& into = total > 0.0f ? scratch.sample : out;
 
-		animators_sample ( model, clip, phase * model.clips [ clip ].length, into );
+		animators_sample ( model, clip, shares [ i ] * model.clips [ clip ].length, into );
 
 		if ( state.points [ i ].mirror ) {
 
@@ -272,7 +309,22 @@ void animation::animators_spread_pose ( const shelf_model& model, const machine_
 
 }
 
-bool animation::animators_transition ( const machine& made, const machine_layer& layer, animator_input& input, animator_layer& run ) {
+float animation::animators_carry ( const shelf_model& model, const machine& made, const machine_state& from, float phase, const machine_state& to ) {
+
+	if ( made.marks.empty ( ) )
+		return phase;
+
+	mark_table old;
+	mark_table next;
+
+	marks_table ( model, made, from, old );
+	marks_table ( model, made, to, next );
+
+	return marks_carry ( old, phase, next );
+
+}
+
+bool animation::animators_transition ( const shelf_model& model, const machine& made, const machine_layer& layer, animator_input& input, animator_layer& run ) {
 
 	for ( const machine_transition& one : layer.transitions ) {
 
@@ -299,8 +351,8 @@ bool animation::animators_transition ( const machine& made, const machine_layer&
 
 		run.previous = one.blend > 0.0f ? run.state : MACHINES_NONE;
 		run.previous_phase = run.phase;
+		run.phase = one.sync ? animators_carry ( model, made, layer.states [ run.state ], run.phase, layer.states [ one.to ] ) : 0.0f;
 		run.state = one.to;
-		run.phase = one.sync ? run.phase : 0.0f;
 		run.faded = 0.0f;
 		run.blend = one.blend;
 
@@ -319,24 +371,27 @@ void animation::animators_advance ( const shelf_model& model, const machine& mad
 	float rate = input.playing ? one.speed * input.speed * ( one.speed_parameter >= 0 ? animators_value ( input, made, one.speed_parameter ) : 1.0f ) : 0.0f;
 
 	animators_weights ( one, made, input, weights );
-	length = animators_length ( model, one, weights );
+	length = animators_length ( model, made, one, weights );
 	wrapped = false;
 
 	if ( !( length > ANIMATORS_SHORTEST ) || rate == 0.0f )
 		return;
 
-	float next = phase + step * rate / length;
+	bool marked = marks_wanted ( made, one );
+	float next = ( marked ? animators_seconds ( model, made, one, weights, phase ) / length : phase ) + step * rate / length;
 
 	if ( one.loop ) {
 
 		wrapped = next >= 1.0f || next < 0.0f;
-		phase = stock::wrap ( next, 0.0f, 1.0f );
+		next = stock::wrap ( next, 0.0f, 1.0f );
 
 	} else {
 
-		phase = stock::clamp ( next, 0.0f, 1.0f );
+		next = stock::clamp ( next, 0.0f, 1.0f );
 
 	}
+
+	phase = marked ? animators_phase ( model, made, one, weights, next * length ) : next;
 
 }
 
@@ -375,7 +430,7 @@ stock::vector3 animation::animators_root_at ( const shelf_model& model, int32_t 
 
 }
 
-stock::vector3 animation::animators_travel ( const shelf_model& model, const machine_state& state, const float* weights, int32_t root, float from, float to, bool wrapped ) {
+stock::vector3 animation::animators_travel ( const shelf_model& model, const machine_state& state, const float* weights, int32_t root, const mark_span* spans ) {
 
 	stock::vector3 moved;
 
@@ -386,7 +441,7 @@ stock::vector3 animation::animators_travel ( const shelf_model& model, const mac
 		if ( clip < 0 || weights [ i ] <= 0.0f )
 			continue;
 
-		stock::vector3 part = animators_root_moved ( model, clip, root, from * model.clips [ clip ].length, to * model.clips [ clip ].length, wrapped ) * weights [ i ];
+		stock::vector3 part = animators_root_moved ( model, clip, root, spans [ i ].from * model.clips [ clip ].length, spans [ i ].to * model.clips [ clip ].length, spans [ i ].wrapped ) * weights [ i ];
 
 		if ( state.points [ i ].mirror )
 			part.x = -part.x;
@@ -434,14 +489,14 @@ void animation::animators_root_take ( const shelf_model& model, int32_t root, po
 
 }
 
-void animation::animators_hear ( const machine& made, const stock::text& clip, float from, float to, bool wrapped, float length, stock::list < animator_heard >& out ) {
+void animation::animators_hear ( const machine& made, const machine_point& point, float from, float to, bool wrapped, float length, stock::list < animator_heard >& out ) {
 
 	if ( wrapped && to > from )
 		return;
 
 	for ( const machine_event& one : made.events ) {
 
-		if ( !( one.clip == clip ) || out.count ( ) >= ANIMATORS_HEARD_MOST )
+		if ( !( one.clip == point.clip ) || out.count ( ) >= ANIMATORS_HEARD_MOST )
 			continue;
 
 		bool passed = wrapped ? ( one.time >= from && one.time <= length ) || one.time < to : one.time >= from && one.time < to;
@@ -451,8 +506,8 @@ void animation::animators_hear ( const machine& made, const stock::text& clip, f
 
 		animator_heard heard;
 
-		heard.clip = machines_key ( clip.get ( ) );
-		heard.key = one.key;
+		heard.clip = machines_key ( point.clip.get ( ) );
+		heard.key = point.mirror ? one.across : one.key;
 		heard.time = one.time;
 		out.push ( heard );
 
@@ -492,19 +547,23 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 		bool fading_wrapped = false;
 		float length = 0.0f;
 		float fading_length = 0.0f;
+		mark_span spans [ MACHINES_POINTS_MOST ];
+		mark_span fading_spans [ MACHINES_POINTS_MOST ];
 
-		animators_transition ( made, layer, input, now );
+		animators_transition ( model, made, layer, input, now );
 
 		float phase_before = now.phase;
 		float fading_before = now.previous_phase;
 
 		animators_advance ( model, made, layer, now.state, input, step, now.phase, wrapped, length );
 		animators_weights ( layer.states [ now.state ], made, input, weights );
+		marks_spans ( model, made, layer.states [ now.state ], { phase_before, now.phase, wrapped }, spans );
 
 		if ( now.previous >= 0 ) {
 
 			animators_advance ( model, made, layer, now.previous, input, step, now.previous_phase, fading_wrapped, fading_length );
 			animators_weights ( layer.states [ now.previous ], made, input, fading_weights );
+			marks_spans ( model, made, layer.states [ now.previous ], { fading_before, now.previous_phase, fading_wrapped }, fading_spans );
 			now.faded += input.playing ? step : 0.0f;
 
 		}
@@ -513,10 +572,10 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 
 			float share = animators_share ( now );
 
-			out.moved = animators_travel ( model, layer.states [ now.state ], weights, root, phase_before, now.phase, wrapped ) * share;
+			out.moved = animators_travel ( model, layer.states [ now.state ], weights, root, spans ) * share;
 
 			if ( now.previous >= 0 )
-				out.moved = out.moved + animators_travel ( model, layer.states [ now.previous ], fading_weights, root, fading_before, now.previous_phase, fading_wrapped ) * ( 1.0f - share );
+				out.moved = out.moved + animators_travel ( model, layer.states [ now.previous ], fading_weights, root, fading_spans ) * ( 1.0f - share );
 
 			out.moved.y = 0.0f;
 
@@ -534,7 +593,7 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 			int32_t clip = animators_clip ( model, state.points [ strongest ].clip.get ( ) );
 
 			if ( clip >= 0 )
-				animators_hear ( made, state.points [ strongest ].clip, phase_before * model.clips [ clip ].length, now.phase * model.clips [ clip ].length, wrapped, model.clips [ clip ].length, out.heard );
+				animators_hear ( made, state.points [ strongest ], spans [ strongest ].from * model.clips [ clip ].length, spans [ strongest ].to * model.clips [ clip ].length, spans [ strongest ].wrapped, model.clips [ clip ].length, out.heard );
 
 		}
 
