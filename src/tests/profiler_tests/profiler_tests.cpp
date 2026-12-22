@@ -277,7 +277,21 @@ void tests::profiler_records_systems_each_tick ( check& report ) {
 
 	}
 
-	report.expect ( rows.count ( ) == 3 && stock::equal ( tools::capture_name_text ( capture, rows [ 0 ].name ), "lathe_hit" ) && rows [ 0 ].calls == 2 && rows [ 0 ].total >= 300000 && rows [ 0 ].self == rows [ 0 ].total, "the table sums each system's calls, self and total time, costliest first" );
+	int32_t summed = 0;
+	bool falling = true;
+
+	for ( int32_t i = 0; i < rows.count ( ); i++ ) {
+
+		falling = falling && ( i == 0 || rows [ i - 1 ].total >= rows [ i ].total );
+
+		for ( int32_t k = 0; k < 3; k++ )
+			if ( stock::equal ( tools::capture_name_text ( capture, rows [ i ].name ), names [ k ] ) && rows [ i ].calls == 2 && rows [ i ].total >= 2 * spins [ k ].nanoseconds && rows [ i ].self == rows [ i ].total )
+				summed++;
+
+	}
+
+	report.expect ( rows.count ( ) == 3 && summed == 3, "the table sums every system's calls, self and total time" );
+	report.expect ( falling, "costliest first" );
 
 	tools::summary_sort ( capture, rows, SUMMARY_NAME, false );
 	report.expect ( rows.count ( ) == 3 && stock::equal ( tools::capture_name_text ( capture, rows [ 0 ].name ), "lathe_hit" ) && stock::equal ( tools::capture_name_text ( capture, rows [ 2 ].name ), "lathe_turn" ), "and sorts by name too" );
