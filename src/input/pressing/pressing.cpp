@@ -42,6 +42,7 @@ void input::pressing_refuse ( const press_rules& rules, press_watch& watch, int6
 
 			taking [ e ] = 0;
 			watch.refused |= bit;
+			watch.left_out++;
 
 		}
 

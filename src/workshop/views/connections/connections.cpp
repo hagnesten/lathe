@@ -7,13 +7,18 @@
 #include "stock/strings/writer/writer.h"
 #include "workshop/views/network/network.h"
 
+constinit const float workshop::connections_widths [ CONNECTIONS_CELLS ] = { 40.0f, 68.0f, 48.0f, 72.0f, 72.0f, 84.0f, 76.0f, 32.0f, 52.0f, 76.0f, 104.0f, 320.0f };
+
 void workshop::views_connections ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	const network_play& network = made.network;
-	const stock::text heads [ CONNECTIONS_CELLS ] = { stock::text ( "Player" ), stock::text ( "Round trip" ), stock::text ( "Loss" ), stock::text ( "Up" ), stock::text ( "Down" ), stock::text ( "Drawn behind" ), stock::text ( "Corrections" ), stock::text ( "Lent" ), stock::text ( "Encryption" ) };
+	const stock::text heads [ CONNECTIONS_CELLS ] = { stock::text ( "Player" ), stock::text ( "Round trip" ), stock::text ( "Loss" ), stock::text ( "Up" ), stock::text ( "Down" ), stock::text ( "Drawn behind" ), stock::text ( "Corrections" ), stock::text ( "Lent" ), stock::text ( "Left out" ), stock::text ( "Odd timing" ), stock::text ( "Rights" ), stock::text ( "Encryption" ) };
+	float whole = made.look.space * CONNECTIONS_CELLS;
 
-	const float whole = NETWORK_PLAYER_WIDTH + CONNECTIONS_WIDTH * ( CONNECTIONS_CELLS - 2 ) + CONNECTIONS_KEY_WIDTH + made.look.space * CONNECTIONS_CELLS;
+	for ( float width : connections_widths )
+		whole += width;
+
 	int32_t across = gui::scroller_across ( ui, "connections across" );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ across ].id );
 
@@ -48,11 +53,22 @@ void workshop::views_connections ( shell& made ) {
 			cells [ 5 ] = stock::writer ( ).fixed ( one.behind * one.step * 1000.0, 0 ).add ( " ms" ).take ( );
 			cells [ 6 ] = stock::writer ( ).number ( one.corrections ).take ( );
 			cells [ 7 ] = stock::writer ( ).number ( lent ).take ( );
-			cells [ 8 ] = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( server->script.server, PACKETS_KEY_BYTES ).part ( 0, CONNECTIONS_KEY_LETTERS ) ).take ( );
+
+			if ( one.slot >= 0 && one.slot < network.served->server.seats.count ( ) ) {
+
+				const net::seat& seat = network.served->server.seats [ one.slot ];
+
+				cells [ 8 ] = stock::writer ( ).number ( seat.watch.left_out ).take ( );
+				cells [ 9 ] = stock::writer ( ).number ( seat.odd ).take ( );
+				cells [ 10 ] = views_connections_rights ( seat.rights );
+
+			}
+
+			cells [ 11 ] = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( server->script.server, PACKETS_KEY_BYTES ).part ( 0, CONNECTIONS_KEY_LETTERS ) ).take ( );
 
 		} else {
 
-			cells [ 8 ] = one.problem.empty ( ) ? stock::text ( "Joining" ) : one.problem;
+			cells [ 11 ] = one.problem.empty ( ) ? stock::text ( "Joining" ) : one.problem;
 
 		}
 
@@ -66,6 +82,20 @@ void workshop::views_connections ( shell& made ) {
 
 }
 
+stock::text workshop::views_connections_rights ( const net::rights_held& of ) {
+
+	stock::writer names;
+
+	if ( of.every )
+		return stock::text ( "every" );
+
+	for ( const stock::text& one : of.names )
+		names.add ( &one == &of.names [ 0 ] ? "" : ", " ).add ( one );
+
+	return names.empty ( ) ? stock::text ( "none" ) : names.take ( );
+
+}
+
 void workshop::views_connections_row ( shell& made, const char* key, const stock::text* cells, gui::tone ink ) {
 
 	gui::context& ui = made.ui;
@@ -75,7 +105,7 @@ void workshop::views_connections_row ( shell& made, const char* key, const stock
 	ui.nodes [ row ].want_height = made.look.control_height;
 
 	for ( int32_t i = 0; i < CONNECTIONS_CELLS; i++ )
-		views_network_cell ( made, cells [ i ].get ( ), i == 0 ? NETWORK_PLAYER_WIDTH : CONNECTIONS_WIDTH, i == CONNECTIONS_CELLS - 1 ? 1.0f : 0.0f, ink );
+		views_network_cell ( made, cells [ i ].get ( ), connections_widths [ i ], i == CONNECTIONS_CELLS - 1 ? 1.0f : 0.0f, ink );
 
 	gui::end ( ui );
 

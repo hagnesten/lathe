@@ -167,7 +167,7 @@ void tests::the_network_view_lists_and_picks_guesses ( check& report ) {
 
 	stock::text sealed = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( made.network.served->server.link.open_key, 8 ) ).take ( );
 
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Round trip" ) && shell_node ( made, gui::node_kind::TEXT, "0.0%" ) && shell_node ( made, gui::node_kind::TEXT, sealed.get ( ) ), "with each player's numbers and the key its server proved" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Round trip" ) && shell_node ( made, gui::node_kind::TEXT, "0.0%" ) && shell_node ( made, gui::node_kind::TEXT, "none" ) && shell_node ( made, gui::node_kind::TEXT, sealed.get ( ) ), "with each player's numbers and the key its server proved" );
 
 }
 

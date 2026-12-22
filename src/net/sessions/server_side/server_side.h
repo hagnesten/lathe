@@ -82,6 +82,7 @@ namespace net {
 		bool viewing = false;
 		input::press_watch watch;
 		habits hands;
+		int64_t odd = 0;
 		rights_held rights;
 		seat_voice voice;
 		bool rights_told = false;

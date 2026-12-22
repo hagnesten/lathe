@@ -21,6 +21,7 @@ namespace input {
 
 		int64_t taken [ PRESSING_BITS ] = { };
 		uint32_t refused = 0;
+		int64_t left_out = 0;
 
 		press_watch ( );
 

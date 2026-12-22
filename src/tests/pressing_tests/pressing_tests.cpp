@@ -157,8 +157,9 @@ void tests::a_server_leaves_out_presses_a_changed_client_sends ( check& report )
 	}
 
 	report.same ( taken, 5, "of 64 presses, one every 78.125 ms, a wait of a second leaves the first and every thirteenth after it" );
+	report.same ( seat.watch.left_out, 59, "and the other 59 are counted" );
 	report.expect ( pressing_found ( bench.authority.odd, lathe::ODD_PRESSES, 5 ) == 5 && pressing_found ( bench.authority.odd, lathe::ODD_HOLDS, 5 ) == 5, "and every twelve that come this evenly, and are held this evenly, are reported" );
-	report.same ( told, bench.authority.odd.count ( ), "to the game's systems as well" );
+	report.expect ( told == bench.authority.odd.count ( ) && seat.odd == told, "to the game's systems as well, and counted for the player" );
 	report.expect ( bench.player.welcomed && seat.state == net::seat_state::TAKEN, "and the player stays in the game" );
 
 }

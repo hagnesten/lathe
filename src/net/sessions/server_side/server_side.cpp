@@ -894,6 +894,8 @@ void net::server_side_presses ( server_side& of, int32_t slot ) {
 
 	input::pressing_refuse ( of.settings.moments.presses, one.watch, of.tick * length, length, one.last.given );
 
+	one.odd += found.count ( );
+
 	for ( odd_timing& each : found ) {
 
 		each.tick = of.tick;
