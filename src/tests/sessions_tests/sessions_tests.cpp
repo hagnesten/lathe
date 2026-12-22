@@ -4,6 +4,7 @@
 #include "fonts/builtin/pixel/pixel.h"
 #include "program/dedicated/dedicated.h"
 #include "workshop/networking/networking.h"
+#include "net/sessions/rules/rules.h"
 #include "workshop/views/profiler/profiler.h"
 #include "tools/profiler/saving/saving.h"
 #include "world/resources/resources.h"
@@ -186,6 +187,41 @@ void tests::editor_plays_a_server_and_clients_in_process ( check& report ) {
 
 }
 
+void tests::network_settings_are_kept_checked_and_used ( check& report ) {
+
+	net::session_rules rules;
+	net::session_rules read;
+	net::server_settings serving;
+	net::client_settings joining;
+	stock::lines_writer plain;
+	stock::lines_writer written;
+	stock::lines_document document;
+	stock::text why;
+
+	net::rules_write ( rules, plain );
+	report.same ( plain.out.size ( ), 0, "a project with the settings it started with has no network line" );
+	report.expect ( net::rules_set ( rules, "rewind_most", "120", why ) && net::rules_set ( rules, "drawn_behind", "1.5", why ) && net::rules_set ( rules, "server_players", "64", why ) && net::rules_set ( rules, "client_rate", "20", why ) && net::rules_set ( rules, "snapshot_every", "2", why ) && net::rules_set ( rules, "send_distance", "80", why ), "each is set by name" );
+	net::rules_write ( rules, written );
+	report.expect ( stock::lines_read ( written.out.get ( ), written.out.size ( ), document ) && net::rules_read ( document, 0, read, why ) && read.rewind == 120.0 && read.behind == 1.5 && read.players == 64.0 && read.rate == 20.0 && read.every == 2.0 && read.distance == 80.0, "and read back from the project's line" );
+	net::rules_serve ( read, serving );
+	net::rules_join ( read, joining );
+	report.expect ( serving.link.links_most == 64 && serving.history == 120000000ll && serving.snapshot_every == 2 && serving.relevance == 80.0f && joining.delay == 1.5, "a server and its clients run by them" );
+	report.expect ( serving.link.rate_most == 20000 && serving.link.rate_start == 20000, "and a client never starts above its most bytes a second" );
+
+	const char* refused [ 5 ] [ 2 ] = { { "rewind_most", "-1" }, { "rewind_most", "10.5" }, { "server_players", "0" }, { "drawn_behind", "two" }, { "client_rate", "1" } };
+
+	for ( const auto& one : refused )
+		report.expect ( !net::rules_set ( rules, one [ 0 ], one [ 1 ], why ) && why.find ( " from " ) > 0, why.get ( ) );
+
+	const char* broken [ 3 ] = { "network rewind_most", "network rewind_far 3", "network snapshot_every 65" };
+
+	for ( const char* line : broken )
+		report.expect ( stock::lines_read ( line, stock::length ( line ), document ) && !net::rules_read ( document, 0, read, why ), line );
+
+	report.expect ( rules.rewind == 120.0 && read.every == 2.0, "and a refused value changes nothing" );
+
+}
+
 void tests::hosted_play_takes_every_press_once ( check& report ) {
 
 	world::world authored;
@@ -363,6 +399,7 @@ void tests::profiler_counts_the_networked_game ( check& report ) {
 
 void tests::sessions_tests ( suite& into ) {
 
+	into.add ( "network_settings_are_kept_checked_and_used", network_settings_are_kept_checked_and_used );
 	into.add ( "hosted_play_takes_every_press_once", hosted_play_takes_every_press_once );
 	into.add ( "play_hosts_the_players_of_the_project", play_hosts_the_players_of_the_project );
 	into.add ( "profiler_counts_the_networked_game", profiler_counts_the_networked_game );

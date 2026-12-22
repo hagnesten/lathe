@@ -7,6 +7,7 @@
 #include "play/session/session.h"
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/client_side/client_side.h"
+#include "net/sessions/rules/rules.h"
 #include "tools/profiler/frames/frames.h"
 
 namespace workshop {
@@ -16,6 +17,7 @@ namespace workshop {
 		int32_t clients = 2;
 		net::sim_settings conditions;
 		play::timing time;
+		net::session_rules rules;
 		uint32_t whole = 0;
 		play::play_state* first = nullptr;
 

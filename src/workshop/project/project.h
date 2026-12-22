@@ -5,6 +5,7 @@
 #include "stock/formats/lines/lines.h"
 #include "code/build/tools/tools.h"
 #include "play/timing/timing.h"
+#include "net/sessions/rules/rules.h"
 
 #define PROJECT_VERSION 1
 #define PROJECT_EXTENSION ".project"
@@ -29,6 +30,7 @@ namespace workshop {
 		int32_t players = 1;
 		code::build_compiler compiler = code::build_compiler::CLANG;
 		play::timing time;
+		net::session_rules online;
 
 	};
 

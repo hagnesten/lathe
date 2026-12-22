@@ -61,10 +61,9 @@ void tests::a_shot_too_old_to_rewind_says_so ( check& report ) {
 	if ( !bench.open ( report ) )
 		return;
 
-	net::rewind_start ( bench.match.authority.history, 5, 1 );
+	bench.match.authority.settings.history = 62500000ll;
 	bench.match.authority.shots.on = true;
 	bench.match.player.shots.on = true;
-	bench.idle ( 5 );
 	bench.shoot ( );
 	bench.idle ( PREDICTION_RATE );
 
@@ -74,8 +73,8 @@ void tests::a_shot_too_old_to_rewind_says_so ( check& report ) {
 	const net::shot& ruled = bench.match.authority.shots.kept [ 0 ];
 	net::shot_verdict verdict = net::shots_judge ( bench.match.player.shots.kept [ 0 ], &ruled, bench.match.authority.tick );
 
-	report.expect ( ruled.limited && net::shots_rewound ( ruled ) == 4.0, "a server that keeps five ticks goes back four from the newest" );
-	report.expect ( verdict.ruling == net::shot_ruling::TOO_OLD && verdict.apart > 8.0, "and the shot, 200 ms old, is ruled too old by more than 8 of its 15.6 ms ticks" );
+	report.expect ( ruled.limited && net::shots_rewound ( ruled ) == 4.0, "a server set to go back at most 62.5 ms goes back four of its 15.6 ms ticks" );
+	report.expect ( verdict.ruling == net::shot_ruling::TOO_OLD && verdict.apart > 8.0, "and the shot, 200 ms old, is ruled too old by more than 8 of them" );
 
 }
 

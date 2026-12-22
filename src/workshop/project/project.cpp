@@ -84,6 +84,7 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 	}
 
 	play::timing_write ( made.time, out );
+	net::rules_write ( made.online, out );
 
 }
 
@@ -182,10 +183,17 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 			if ( fine )
 				out.players = static_cast < int32_t > ( many->integer );
 
-		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) ) {
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "network" ) ) {
 
 			stock::text problem;
-			bool read = stock::lines_word_is ( document, line, 0, "system" ) ? play::timing_rule_read ( document, line, out.time, problem ) : play::timing_read ( document, line, out.time, problem );
+			bool read = false;
+
+			if ( stock::lines_word_is ( document, line, 0, "network" ) )
+				read = net::rules_read ( document, line, out.online, problem );
+			else if ( stock::lines_word_is ( document, line, 0, "system" ) )
+				read = play::timing_rule_read ( document, line, out.time, problem );
+			else
+				read = play::timing_read ( document, line, out.time, problem );
 
 			if ( !read ) {
 
@@ -203,7 +211,7 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 		if ( !fine ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to 4, compiler lathe or clang, or simulation settings" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to 4, compiler lathe or clang, or simulation or network settings" ).get ( ) );
 
 			return false;
 

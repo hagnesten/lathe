@@ -174,7 +174,7 @@ Other entities are drawn between the two snapshots around a moment about two sna
 
 ### Lag compensation
 
-The server keeps a quarter of a second of the poses of every replicated entity that has a `collider_3d`. A ray cast in game code on behalf of a player,
+The server keeps the poses, for 300 ms unless the project says otherwise ([below](#network-settings)), of every replicated entity that has a `collider_3d`. A ray cast in game code on behalf of a player,
 
 ```cpp
 rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
@@ -182,15 +182,28 @@ rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
 
 first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, a cast for its own player is against the others as that player sees them; offline it is an ordinary ray cast at the present.
 
+## Network settings
+
+The Settings view's project page has them under Network, `project_set field=... value=...` changes them, and the project keeps the changed ones in one line, `network server_players 64 snapshot_every 2 ...`. The editor's hosted games and `lathe serve` use them from the next start.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `server_players` | 16 | the most players a server takes, 1 to 1024 |
+| `snapshot_every` | 1 | ticks between the snapshots each client is sent, 1 to 64. More saves bandwidth and draws others later |
+| `drawn_behind` | 2 | how many snapshots behind the newest the other players are drawn, 0 to 16. Fewer shows them sooner; a late or lost packet then shows as a stop |
+| `rewind_most` | 300 | how many milliseconds back a shot can put others, 0 to 1000. A shooter needs the round trip plus the time others are drawn behind; past this, shots miss moving targets. A lower cap favors the players shot at, who are hit less often after reaching cover; 0 never puts anyone back |
+| `send_distance` | 0 | meters around a player's own entity that the player is sent, 0 for everything; `net_entity.distance` overrides it for one entity |
+| `client_rate` | 128 | the most kilobytes a second each client is sent, 8 to 100000. The server slows below it by itself when packets are lost |
+
 ## Servers
 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients 16] [--ticks n] [--scene file]
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--ticks n] [--scene file]
 ```
 
-It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players and the size of its last snapshot.
+It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players and the size of its last snapshot.
 
 A listen server, where one player hosts and plays in the same program, is a server and a client in one process: the server opens its socket, and the host's own client joins it through `127.0.0.1` like any other, with its own world, so the host's game is predicted and drawn exactly as a visitor's is. In engine code this is `net::listen_open`, then `net::listen_update` once a frame with the host's input.
 

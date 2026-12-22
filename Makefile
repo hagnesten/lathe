@@ -340,6 +340,7 @@ SOURCES = \
 	src/net/replication/states/states.cpp \
 	src/net/sessions/client_side/client_side.cpp \
 	src/net/sessions/listening/listening.cpp \
+	src/net/sessions/rules/rules.cpp \
 	src/net/sessions/server_side/server_side.cpp \
 	src/net/sessions/ticking/ticking.cpp \
 	src/net/simulation/simulator/simulator.cpp \
@@ -1284,6 +1285,7 @@ HEADERS = \
 	src/net/replication/states/states.h \
 	src/net/sessions/client_side/client_side.h \
 	src/net/sessions/listening/listening.h \
+	src/net/sessions/rules/rules.h \
 	src/net/sessions/server_side/server_side.h \
 	src/net/sessions/ticking/ticking.h \
 	src/net/simulation/simulator/simulator.h \

@@ -14,7 +14,7 @@
 #include "input/moments/moments.h"
 #include "sdk/lathe/lathe.h"
 
-#define SERVER_SIDE_HISTORY 250000000ll
+#define SERVER_SIDE_HISTORY 300000000ll
 #define SERVER_SIDE_BUDGET_LEAST 200
 
 namespace net {

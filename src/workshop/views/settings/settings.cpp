@@ -327,9 +327,23 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	gui::end ( ui );
 	views_settings_text ( made, "changes row", "Changes a tick", "Most input changes one tick keeps, 1 to 32", stock::text ( changes.get ( ) ), "changes", false, wanted );
+	gui::label ( ui, "Network", gui::tone::TEXT );
+
+	for ( const net::rule_setting& one : net::rules_settings ) {
+
+		stock::writer shown;
+
+		if ( one.whole )
+			shown.number ( static_cast < int64_t > ( game.online.*one.value ) );
+		else
+			shown.fixed ( game.online.*one.value, 1 );
+
+		views_settings_text ( made, one.field, one.title, one.note, shown.take ( ), one.field, false, wanted );
+
+	}
 	views_settings_systems ( made, game, wanted );
 
-	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene or code folder is used when the project opens again, simulation settings from the next Play." ).get ( ) );
+	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene or code folder is used when the project opens again, simulation and network settings from the next Play." ).get ( ) );
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
 
 	gui::label ( ui, gui::floating_wrap ( ui, kept, most ).get ( ), gui::tone::TEXT_DIM );

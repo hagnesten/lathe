@@ -22,6 +22,8 @@ namespace tests {
 
 	void editor_plays_a_server_and_clients_in_process ( check& report );
 
+	void network_settings_are_kept_checked_and_used ( check& report );
+
 	void hosted_play_takes_every_press_once ( check& report );
 
 	void play_hosts_the_players_of_the_project ( check& report );

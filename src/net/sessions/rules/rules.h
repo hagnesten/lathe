@@ -1,0 +1,52 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
+#include "stock/formats/lines/lines.h"
+#include "net/sessions/server_side/server_side.h"
+#include "net/sessions/client_side/client_side.h"
+
+#define RULES_COUNT 6
+
+namespace net {
+
+	struct session_rules {
+
+		double players = 16.0;
+		double every = 1.0;
+		double behind = 2.0;
+		double rewind = 300.0;
+		double distance = 0.0;
+		double rate = 128.0;
+
+	};
+
+	struct rule_setting {
+
+		const char* field;
+		const char* title;
+		const char* note;
+		double least;
+		double most;
+		bool whole;
+		double session_rules::* value;
+
+	};
+
+	extern const rule_setting rules_settings [ RULES_COUNT ];
+
+	const rule_setting* rules_find ( const char* field );
+
+	bool rules_check ( const rule_setting& one, double value, stock::text& why );
+
+	bool rules_set ( session_rules& into, const stock::text& field, const stock::text& value, stock::text& why );
+
+	void rules_write ( const session_rules& with, stock::lines_writer& out );
+
+	bool rules_read ( const stock::lines_document& document, int32_t line, session_rules& out, stock::text& why );
+
+	void rules_serve ( const session_rules& with, server_settings& out );
+
+	void rules_join ( const session_rules& with, client_settings& out );
+
+}

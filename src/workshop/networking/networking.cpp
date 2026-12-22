@@ -101,6 +101,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 	net::server_settings serving;
 
+	net::rules_serve ( setup.rules, serving );
 	serving.simulate = setup.conditions.delay > 0 || setup.conditions.jitter > 0 || setup.conditions.loss > 0.0f;
 	serving.conditions = setup.conditions;
 	serving.moments = setup.time.moments;
@@ -138,6 +139,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 		}
 
+		net::rules_join ( setup.rules, joining );
 		joining.simulate = serving.simulate;
 		joining.conditions = setup.conditions;
 		joining.conditions.seed = setup.conditions.seed + 1 + i;

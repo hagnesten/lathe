@@ -274,6 +274,7 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 		network_setup setup = *online;
 
 		setup.time = at.play->time;
+		setup.rules = at.game ? at.game->online : net::session_rules ( );
 		setup.whole = input::actions_whole ( at.play->controls );
 		setup.first = at.play;
 		started = networking_begin ( *at.network, *at.doc->in, *at.modules, setup, out.message );

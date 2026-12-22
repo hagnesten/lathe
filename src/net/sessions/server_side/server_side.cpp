@@ -361,7 +361,15 @@ bool net::server_side_ray ( server_side& of, world::entity seer, const float* fr
 		return play::bodies_ray ( *of.in, false, from, direction, distance, layers, skip, out );
 
 	const seat& one = of.seats [ owner ];
-	double when = static_cast < double > ( one.view_tick ) + one.view_fraction + stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
+	double part = stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
+	double when = static_cast < double > ( one.view_tick ) + one.view_fraction + part;
+	double oldest = static_cast < double > ( of.tick - 1 ) + part - static_cast < double > ( of.settings.history ) / 1.0e9 / of.step;
+	bool limited = when < oldest;
+
+	if ( limited )
+		of.history.clamped++;
+
+	when = stock::max ( when, oldest );
 
 	if ( !of.shots.on )
 		return rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out );
@@ -369,6 +377,7 @@ bool net::server_side_ray ( server_side& of, world::entity seer, const float* fr
 	shot fired = shots_start ( of.tick, owner, moment, from, direction, distance, layers );
 	bool hit = rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out, &fired );
 
+	fired.limited = fired.limited || limited;
 	shots_add ( of.shots, fired );
 
 	return hit;

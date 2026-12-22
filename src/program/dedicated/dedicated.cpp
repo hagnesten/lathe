@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "program/doing/doing.h"
 #include "net/sessions/server_side/server_side.h"
+#include "net/sessions/rules/rules.h"
 #include "play/session/session.h"
 #include "code/live/session/session.h"
 #include "os/process/console/console.h"
@@ -85,7 +86,8 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	net::server_settings settings;
 
-	settings.link.links_most = stock::clamp ( option_number ( arguments, "--clients", DEDICATED_CLIENTS ), 1, 1024 );
+	net::rules_serve ( state.opened.online, settings );
+	settings.link.links_most = stock::clamp ( option_number ( arguments, "--clients", settings.link.links_most ), 1, 1024 );
 	settings.moments = play->time.moments;
 	settings.moments.whole = input::actions_whole ( play->controls );
 

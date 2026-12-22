@@ -1105,6 +1105,9 @@
     <Filter Include="src\net\sessions\listening">
       <UniqueIdentifier>{AB2C248A-A920-798D-6D9B-4B2606AD6529}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\sessions\rules">
+      <UniqueIdentifier>{072D6159-0E88-09A5-876F-AB61E68C16BE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\sessions\server_side">
       <UniqueIdentifier>{4BD4CF04-3C01-4B85-D8C3-5614FE29832C}</UniqueIdentifier>
     </Filter>
@@ -4125,6 +4128,9 @@
     <ClCompile Include="src\net\sessions\listening\listening.cpp">
       <Filter>src\net\sessions\listening</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\sessions\rules\rules.cpp">
+      <Filter>src\net\sessions\rules</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\sessions\server_side\server_side.cpp">
       <Filter>src\net\sessions\server_side</Filter>
     </ClCompile>
@@ -6874,6 +6880,9 @@
     </ClInclude>
     <ClInclude Include="src\net\sessions\listening\listening.h">
       <Filter>src\net\sessions\listening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\rules\rules.h">
+      <Filter>src\net\sessions\rules</Filter>
     </ClInclude>
     <ClInclude Include="src\net\sessions\server_side\server_side.h">
       <Filter>src\net\sessions\server_side</Filter>
