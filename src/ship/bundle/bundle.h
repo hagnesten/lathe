@@ -74,6 +74,8 @@ namespace ship {
 
 	bool ship_pack ( const ship_request& asked, ship_result& result );
 
+	bool ship_set_files ( const stock::text& set, stock::list < stock::text >& out, ship_result& result );
+
 	bool ship_style ( const ship_request& asked, game_manifest& game, ship_result& result );
 
 	bool ship_strings ( const ship_request& asked, game_manifest& game, ship_result& result );

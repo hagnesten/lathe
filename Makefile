@@ -564,6 +564,7 @@ SOURCES = \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
+	src/play/shelf/shelf.cpp \
 	src/play/solids/solids.cpp \
 	src/play/spatial/air/air.cpp \
 	src/play/spatial/ambience/ambience.cpp \
@@ -667,6 +668,7 @@ SOURCES = \
 	src/sound/mixing/voice/voice.cpp \
 	src/sound/sources/clip/clip.cpp \
 	src/sound/sources/ogg_feed/ogg_feed.cpp \
+	src/sound/sources/sets/sets.cpp \
 	src/sound/sources/stream/stream.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
 	src/sound/spectrum/fourier/fourier.cpp \
@@ -700,6 +702,7 @@ SOURCES = \
 	src/stock/formats/ini/ini.cpp \
 	src/stock/formats/json/json.cpp \
 	src/stock/formats/lines/lines.cpp \
+	src/stock/formats/scanning/scanning.cpp \
 	src/stock/formats/xml/xml.cpp \
 	src/stock/math/exponential/exponential.cpp \
 	src/stock/math/fixed/fixed.cpp \
@@ -934,6 +937,7 @@ SOURCES = \
 	src/tests/scripting_tests/scripting_tests.cpp \
 	src/tests/second_program/second_program.cpp \
 	src/tests/sessions_tests/sessions_tests.cpp \
+	src/tests/sets_tests/sets_tests.cpp \
 	src/tests/shade_checker_tests/shade_checker_tests.cpp \
 	src/tests/shade_gpu_tests/shade_gpu_tests.cpp \
 	src/tests/shade_parser_tests/shade_parser_tests.cpp \
@@ -1037,6 +1041,7 @@ SOURCES = \
 	src/workshop/figures/figures.cpp \
 	src/workshop/finding/finding.cpp \
 	src/workshop/flattening/flattening.cpp \
+	src/workshop/gathering/gathering.cpp \
 	src/workshop/gestures/gestures.cpp \
 	src/workshop/handling/handling.cpp \
 	src/workshop/hiding/hiding.cpp \
@@ -1719,6 +1724,7 @@ HEADERS = \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
+	src/play/shelf/shelf.h \
 	src/play/solids/solids.h \
 	src/play/spatial/air/air.h \
 	src/play/spatial/ambience/ambience.h \
@@ -1824,6 +1830,7 @@ HEADERS = \
 	src/sound/mixing/voice/voice.h \
 	src/sound/sources/clip/clip.h \
 	src/sound/sources/ogg_feed/ogg_feed.h \
+	src/sound/sources/sets/sets.h \
 	src/sound/sources/stream/stream.h \
 	src/sound/sources/wav_feed/wav_feed.h \
 	src/sound/spectrum/fourier/fourier.h \
@@ -1867,6 +1874,7 @@ HEADERS = \
 	src/stock/formats/ini/ini.h \
 	src/stock/formats/json/json.h \
 	src/stock/formats/lines/lines.h \
+	src/stock/formats/scanning/scanning.h \
 	src/stock/formats/xml/xml.h \
 	src/stock/math/double_double/double_double.h \
 	src/stock/math/exponential/exponential.h \
@@ -2104,6 +2112,7 @@ HEADERS = \
 	src/tests/scripting_tests/scripting_tests.h \
 	src/tests/second_program/second_program.h \
 	src/tests/sessions_tests/sessions_tests.h \
+	src/tests/sets_tests/sets_tests.h \
 	src/tests/shade_checker_tests/shade_checker_tests.h \
 	src/tests/shade_gpu_tests/shade_gpu_tests.h \
 	src/tests/shade_parser_tests/shade_parser_tests.h \
@@ -2208,6 +2217,7 @@ HEADERS = \
 	src/workshop/figures/figures.h \
 	src/workshop/finding/finding.h \
 	src/workshop/flattening/flattening.h \
+	src/workshop/gathering/gathering.h \
 	src/workshop/gestures/gestures.h \
 	src/workshop/handling/handling.h \
 	src/workshop/hiding/hiding.h \

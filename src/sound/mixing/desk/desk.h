@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/formats/scanning/scanning.h"
 #include "sound/effects/catalog/catalog.h"
 
 #define DESK_VERSION 1
@@ -98,13 +99,9 @@ namespace sound {
 
 	};
 
-	struct desk_reader {
+	struct desk_reader : stock::lines_scan {
 
-		const stock::lines_document* document = nullptr;
 		desk* into = nullptr;
-		int32_t line = 0;
-		int32_t token = 0;
-		stock::text problem;
 
 	};
 
@@ -137,18 +134,6 @@ namespace sound {
 	bool desk_read_voices ( desk_reader& reader );
 
 	bool desk_read_limiter ( desk_reader& reader );
-
-	bool desk_fail ( desk_reader& reader, const char* what );
-
-	bool desk_more ( const desk_reader& reader );
-
-	bool desk_word ( desk_reader& reader, stock::text& out );
-
-	bool desk_is ( const desk_reader& reader, const char* word );
-
-	bool desk_number ( desk_reader& reader, float least, float most, const char* what, float& out );
-
-	bool desk_whole ( desk_reader& reader, int32_t least, int32_t most, const char* what, int32_t& out );
 
 	void desk_write ( const desk& made, stock::lines_writer& out );
 

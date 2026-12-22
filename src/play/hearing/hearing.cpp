@@ -66,6 +66,9 @@ sound::mixer_settings play::hearing_settings ( const hearing_state& state ) {
 
 bool play::hearing_aloud ( hearing_state& state ) {
 
+	if ( !state.aloud )
+		state.shelf.chance = stock::random_seeded ( static_cast < uint64_t > ( os::clock_now ( ) ) );
+
 	state.aloud = true;
 
 	if ( state.stream )
@@ -97,7 +100,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 		wanted.sample_rate = facts.sample_rate > 0 ? facts.sample_rate : HEARING_RATE;
 
 		for ( hearing_voice& one : state.voices )
-			state.mixer.stop ( one.voice );
+			hearing_hush ( state, one, 0 );
 
 		state.voices.clear ( );
 		state.mixer.finish ( );
@@ -158,6 +161,8 @@ void play::hearing_stop ( hearing_state& state ) {
 	speakers_stop ( state.speakers );
 	ambience_stop ( state.places );
 	microphone_forget ( state.input );
+	state.shelf = sound_shelf ( );
+	state.loose.clear ( );
 	state.aloud = false;
 
 	for ( hearing_clip& one : state.clips )
@@ -527,35 +532,99 @@ bool play::hearing_heard ( hearing_state& state, uint64_t sound ) {
 
 bool play::hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch, float speed ) {
 
-	if ( !name || !name [ 0 ] || state.hushed || !state.mixer.started ( ) )
-		return false;
+	stock::text path = hearing_named ( name );
 
-	stock::text path = stock::text ( name );
+	if ( path.empty ( ) || state.hushed || !state.mixer.started ( ) )
+		return false;
 
 	if ( hearing_heard ( state, stock::hash_bytes ( path.get ( ), path.size ( ) ) ) )
 		return true;
 
-	if ( path.find ( "." ) < 0 )
-		path = stock::writer ( ).add ( HEARING_FOLDER ).letter ( '/' ).add ( name ).add ( ".wav" ).take ( );
-
-	const sound::clip* source = hearing_clip_of ( state, path );
-
-	if ( !source )
-		return false;
-
 	sound::voice_settings how;
 
 	how.volume = stock::clamp ( volume, 0.0f, 4.0f );
-	how.pitch = stock::clamp ( pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
+	how.pitch = pitch;
 	how.speed = hearing_speed ( speed );
 	how.bus = hearing_bus ( state, bus );
 
-	bool fine = state.mixer.play ( *source, how ).valid ( );
+	return hearing_once ( state, path, how );
 
-	if ( fine )
-		state.played++;
+}
 
-	return fine;
+bool play::hearing_once ( hearing_state& state, const stock::text& path, const sound::voice_settings& how ) {
+
+	stock::list < sound::set_pick > picked;
+	sound::voice_settings part = how;
+	int32_t before = state.played;
+
+	hearing_pick ( state, path, picked );
+
+	for ( const sound::set_pick& each : picked ) {
+
+		const sound::clip* source = hearing_clip_of ( state, each.path );
+
+		part.volume = how.volume * each.gain;
+		part.pitch = stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
+
+		if ( source && state.mixer.play ( *source, part ).valid ( ) )
+			state.played++;
+
+	}
+
+	return state.played > before;
+
+}
+
+bool play::hearing_play_at ( hearing_state& state, const lathe::sound_request& one ) {
+
+	stock::text path = hearing_named ( one.name );
+
+	if ( path.empty ( ) || state.hushed )
+		return false;
+
+	if ( hearing_heard ( state, stock::hash_bytes ( path.get ( ), path.size ( ) ) ) )
+		return true;
+
+	hearing_loose made;
+
+	made.path = path;
+	made.bus = stock::text ( one.bus ? one.bus : "" );
+	made.place = { one.place.x, one.place.y, one.place.z };
+	made.settings.loop = false;
+	made.settings.volume = one.value;
+	made.settings.pitch = one.pitch;
+	made.settings.speed = one.speed;
+	made.settings.near = one.near;
+	made.settings.far = one.far;
+	made.settings.walls = one.walls;
+	made.settings.paths = one.walls > 0.0f ? 1.0f : 0.0f;
+	made.key = HEARING_LOOSE | state.loose_made++;
+	state.loose.push ( stock::move ( made ) );
+
+	return true;
+
+}
+
+stock::text play::hearing_named ( const char* name ) {
+
+	stock::text path = stock::text ( name ? name : "" );
+
+	if ( path.empty ( ) || path.find ( "." ) >= 0 )
+		return path;
+
+	return stock::writer ( ).add ( HEARING_FOLDER ).letter ( '/' ).add ( name ).add ( ".wav" ).take ( );
+
+}
+
+void play::hearing_pick ( hearing_state& state, const stock::text& path, stock::list < sound::set_pick >& out ) {
+
+	shelf_pick ( state.shelf, state.root, path, out );
+
+	if ( state.shelf.problem.empty ( ) )
+		return;
+
+	state.problem = stock::move ( state.shelf.problem );
+	state.shelf.problem = stock::text ( );
 
 }
 
@@ -630,6 +699,17 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		case lathe::sound_act::MUSIC:
 
 			return hearing_music ( state, one );
+
+		case lathe::sound_act::PLAY_AT:
+
+			return hearing_play_at ( state, one );
+
+		case lathe::sound_act::CHOOSE:
+
+			if ( one.name && one.setting )
+				sound::sets_choose ( state.shelf.choices, one.name, one.setting );
+
+			return one.name && one.setting;
 
 		case lathe::sound_act::MOOD:
 
@@ -970,19 +1050,13 @@ void play::hearing_bed ( hearing_state& state, ambience_bed& bed ) {
 
 void play::hearing_shot ( hearing_state& state, const ambience_shot& shot ) {
 
-	const sound::clip* source = hearing_clip_of ( state, shot.path );
 	sound::voice_settings how;
-
-	if ( !source )
-		return;
 
 	how.volume = shot.volume;
 	how.pan = shot.pan;
 	how.pitch = shot.pitch;
 	how.bus = hearing_bus ( state, shot.bus.get ( ) );
-
-	if ( state.mixer.play ( *source, how ).valid ( ) )
-		state.played++;
+	hearing_once ( state, shot.path, how );
 
 }
 
@@ -1114,6 +1188,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 
 		state.mixer_looked = now;
 		hearing_mixer_check ( state );
+		shelf_check ( state.shelf );
 		sound::rig_reclaim ( state.rig );
 
 	}
@@ -1139,12 +1214,24 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 		for ( int32_t r = 0; r < chunk.count; r++ )
 			hearing_emitter ( state, in, chunk.ids [ r ], seconds );
 
+	for ( int32_t i = state.loose.count ( ) - 1; i >= 0; i-- ) {
+
+		const hearing_loose& one = state.loose [ i ];
+		hearing_voice& voice = hearing_keep ( state, one.key, one.path );
+
+		hearing_follow ( state, in, voice, one.settings, one.bus.get ( ), world::entity ( ), one.place, stock::quaternion ( ), seconds );
+
+		if ( voice.done || voice.parts.empty ( ) )
+			state.loose.remove ( i );
+
+	}
+
 	for ( int32_t i = state.voices.count ( ) - 1; i >= 0; i-- ) {
 
 		if ( state.voices [ i ].seen )
 			continue;
 
-		state.mixer.stop ( state.voices [ i ].voice, HEARING_GLIDE );
+		hearing_hush ( state, state.voices [ i ], HEARING_GLIDE );
 		state.voices.remove ( i );
 
 	}
@@ -1160,11 +1247,11 @@ play::hearing_voice& play::hearing_keep ( hearing_state& state, uint64_t key, co
 
 		if ( !( one.path == path ) ) {
 
-			state.mixer.stop ( one.voice );
+			hearing_hush ( state, one, 0 );
 			one.path = path;
 			one.done = false;
 			one.started = false;
-			one.voice = sound::voice_id ( );
+			one.again = false;
 
 		}
 
@@ -1184,22 +1271,109 @@ play::hearing_voice& play::hearing_keep ( hearing_state& state, uint64_t key, co
 
 void play::hearing_start_voice ( hearing_state& state, hearing_voice& one, const sound::voice_settings& how ) {
 
-	const sound::clip* source = hearing_clip_of ( state, one.path );
+	stock::list < sound::set_pick > picked;
+	sound::voice_settings part = how;
+	bool set = sound::sets_known ( one.path );
+	bool readable = false;
 
-	if ( !source ) {
+	hearing_pick ( state, one.path, picked );
+	one.parts.clear ( );
+	one.again = false;
+	one.waits = 0.0f;
 
-		one.done = true;
+	if ( set && how.looping ) {
 
-		return;
+		const sound::sound_set& from = shelf_find ( state.shelf, hearing_path ( state, one.path ) ).made;
+
+		one.again = from.order != sound::set_order::TOGETHER || from.wait.most > 0.0f;
+		one.waits = stock::random_between ( state.shelf.chance, from.wait.least, from.wait.most );
+		part.looping = !one.again;
 
 	}
 
-	one.voice = state.mixer.play ( *source, how );
+	for ( const sound::set_pick& each : picked ) {
+
+		const sound::clip* source = hearing_clip_of ( state, each.path );
+		hearing_part made;
+
+		if ( !source )
+			continue;
+
+		readable = true;
+		part.volume = how.volume * each.gain;
+		part.pitch = stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
+		made.voice = state.mixer.play ( *source, part );
+		made.gain = each.gain;
+		made.pitch = each.pitch;
+
+		if ( made.voice.valid ( ) )
+			one.parts.push ( made );
+
+	}
+
+	one.done = !readable;
 	one.route = how.bus;
 	one.speed = how.speed;
 	one.tone = how.tone;
 	one.echo_bus = how.echo_bus;
 	one.echo = how.echo;
+
+}
+
+void play::hearing_steer_voice ( hearing_state& state, hearing_voice& one, const sound::voice_settings& how ) {
+
+	bool toned = !one.tone.same ( how.tone );
+	bool echoed = one.echo != how.echo || one.echo_bus != how.echo_bus;
+	bool taken = true;
+
+	for ( const hearing_part& each : one.parts ) {
+
+		state.mixer.set_volume ( each.voice, how.volume * each.gain, HEARING_GLIDE );
+		state.mixer.set_pan ( each.voice, how.pan );
+		state.mixer.set_pitch ( each.voice, stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST ) );
+		state.mixer.set_priority ( each.voice, how.priority );
+
+		if ( toned )
+			taken = state.mixer.set_tone ( each.voice, how.tone, HEARING_GLIDE ) && taken;
+
+		if ( echoed )
+			taken = state.mixer.set_echo ( each.voice, how.echo_bus, how.echo, HEARING_GLIDE ) && taken;
+
+		if ( one.route != how.bus )
+			taken = state.mixer.set_route ( each.voice, how.bus ) && taken;
+
+		if ( one.speed != how.speed )
+			taken = state.mixer.set_speed ( each.voice, how.speed ) && taken;
+
+	}
+
+	if ( !taken )
+		return;
+
+	one.tone = how.tone;
+	one.echo = how.echo;
+	one.echo_bus = how.echo_bus;
+	one.route = how.bus;
+	one.speed = how.speed;
+
+}
+
+bool play::hearing_sounds ( const hearing_state& state, const hearing_voice& one ) {
+
+	for ( const hearing_part& each : one.parts )
+		if ( state.mixer.playing ( each.voice ) )
+			return true;
+
+	return false;
+
+}
+
+void play::hearing_hush ( hearing_state& state, hearing_voice& one, int32_t fade_frames ) {
+
+	for ( const hearing_part& each : one.parts )
+		state.mixer.stop ( each.voice, fade_frames );
+
+	one.parts.clear ( );
 
 }
 
@@ -1218,19 +1392,25 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 	stock::bytes_copy ( &handle, &settings.clip, 8 );
 	stock::bytes_copy ( &routed, &settings.bus, 8 );
 
-	const char* named = world::store_text ( in.data, handle );
+	hearing_voice& voice = hearing_keep ( state, world::scene_key ( in, one ), stock::text ( world::store_text ( in.data, handle ) ) );
 	world::placed_transform placed = drawing_place ( in, one );
-	hearing_voice& voice = hearing_keep ( state, world::scene_key ( in, one ), stock::text ( named ? named : "" ) );
+
+	hearing_follow ( state, in, voice, settings, world::store_text ( in.data, routed ), one, placed.position, placed.rotation, seconds );
+
+}
+
+void play::hearing_follow ( hearing_state& state, world::world& in, hearing_voice& voice, const lathe::sound_3d& settings, const char* bus, world::entity one, const stock::vector3d& place, const stock::quaternion& turn, double seconds ) {
+
 	hearing_way best;
 
-	motion_follow ( voice.moving, placed.position, seconds, state.around.speed );
+	motion_follow ( voice.moving, place, seconds, state.around.speed );
 
 	for ( const listener& ear : state.listeners ) {
 
-		hearing_way way = hearing_shape ( ear, state.around, settings, placed.position, placed.rotation, voice.moving );
+		hearing_way way = hearing_shape ( ear, state.around, settings, place, turn, voice.moving );
 
 		if ( way.gain > 0.0f && ( settings.walls > 0.0f || settings.paths > 0.0f ) )
-			hearing_block ( state, in, ear, settings, voice.key, one, placed.position, way );
+			hearing_block ( state, in, ear, settings, voice.key, one, place, way );
 
 		if ( way.gain * way.tone.most ( ) >= best.gain * best.tone.most ( ) )
 			best = way;
@@ -1247,8 +1427,8 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 	how.priority = settings.priority;
 	how.tone = best.tone;
 	how.echo_bus = state.room_bus;
-	how.echo = best.gain > 0.0f ? hearing_echo ( state, settings, placed.position ) : 0.0f;
-	how.bus = hearing_bus ( state, world::store_text ( in.data, routed ) );
+	how.echo = best.gain > 0.0f ? hearing_echo ( state, settings, place ) : 0.0f;
+	how.bus = hearing_bus ( state, bus );
 	voice.seen = true;
 	voice.gain = how.volume;
 	voice.pan = how.pan;
@@ -1256,7 +1436,7 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 	if ( voice.done )
 		return;
 
-	if ( !voice.voice.valid ( ) ) {
+	if ( voice.parts.empty ( ) ) {
 
 		hearing_start_voice ( state, voice, how );
 
@@ -1264,7 +1444,16 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 
 	}
 
-	if ( !state.mixer.playing ( voice.voice ) ) {
+	if ( hearing_sounds ( state, voice ) ) {
+
+		voice.started = true;
+		hearing_steer_voice ( state, voice, how );
+
+		return;
+
+	}
+
+	if ( !voice.again ) {
 
 		voice.done = voice.started;
 
@@ -1272,26 +1461,9 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 
 	}
 
-	voice.started = true;
-	state.mixer.set_volume ( voice.voice, how.volume, HEARING_GLIDE );
-	state.mixer.set_pan ( voice.voice, how.pan );
-	state.mixer.set_pitch ( voice.voice, how.pitch );
-	state.mixer.set_priority ( voice.voice, how.priority );
+	voice.waits -= static_cast < float > ( seconds );
 
-	if ( !voice.tone.same ( how.tone ) && state.mixer.set_tone ( voice.voice, how.tone, HEARING_GLIDE ) )
-		voice.tone = how.tone;
-
-	if ( ( voice.echo != how.echo || voice.echo_bus != how.echo_bus ) && state.mixer.set_echo ( voice.voice, how.echo_bus, how.echo, HEARING_GLIDE ) ) {
-
-		voice.echo = how.echo;
-		voice.echo_bus = how.echo_bus;
-
-	}
-
-	if ( voice.route != how.bus && state.mixer.set_route ( voice.voice, how.bus ) )
-		voice.route = how.bus;
-
-	if ( voice.speed != how.speed && state.mixer.set_speed ( voice.voice, how.speed ) )
-		voice.speed = how.speed;
+	if ( voice.waits <= 0.0f )
+		hearing_start_voice ( state, voice, how );
 
 }

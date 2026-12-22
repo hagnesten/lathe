@@ -137,6 +137,36 @@ The view writes the file whole, so it does not keep `#` comments.
 
 A `sound_3d` names its bus in its `bus` field. Empty, or a name the mixer file does not have, is the master bus; changing it moves the playing sound to the new bus without starting it over.
 
+## Sound sets
+
+A footstep that is the same file every time sounds like a machine. A sound set is a small text file of several sounds with a rule for which one plays, and it can be named wherever a sound file can: in a `sound_3d`, in the chance sounds of an [ambience](play.md#ambience), in `play` and in another set.
+
+```
+lathe sounds 1
+order random
+avoid 2
+gain -3 to 0
+pitch 0.94 to 1.06
+sound "sounds/step_1.wav"
+sound "sounds/step_2.wav" weight 2
+sound "sounds/step_3.wav"
+sound "sounds/step_snow.wav" gain -4 when ground snow
+```
+
+| Line | Says |
+| --- | --- |
+| `order` | How it picks. `random` (when left out) goes by weight; `shuffle` plays every sound once before any comes again; `sequence` goes through them in the order they are written; `together` plays all of them at once, as layers |
+| `avoid` | How many of the last sounds `random` does not pick again, 1 when left out |
+| `gain`, `pitch` | Drawn anew each time between two numbers, in decibels and as a factor. One number is the same every time |
+| `wait` | Seconds between one pick and the next when an emitter loops, drawn between two numbers |
+| `sound` | A file in the game's folder, or another set, with its own `weight`, `gain` and `pitch` if it needs them |
+
+An emitter with `loop` on picks again each time a sound ends, after the wait. A set played `together` without a wait loops all its layers as they are.
+
+`when` and two names keep a sound for one choice. Game code makes the choice with `out.choose ( "ground", "snow" )`, and from then on every set picks among the sounds for snow, or, if it has none, among those without a `when`. Played `together`, the chosen layers join the ones without a `when`.
+
+The action `sound_set_make path=steps sounds=sounds/step_*,sounds/scuff.wav order=shuffle` writes a set. A set is a text file, read again while the game plays when it changes; a mistake in it is reported in the Console with its line, and the last good one stays. Shipping a scene that names a set takes the set's sounds along.
+
 ## Music
 
 `music` plays a WAV or Ogg Vorbis file over and over, by its path in the game's folder: `out.music ( "music/calm.ogg", 2.0f, "music" )`. Music is read from its file as it plays and never held whole in memory: a track keeps about a second and a half ready, filled by a thread of its own, so it plays on while a level loads. A WAV file with loop points repeats between them; any other repeats from its start, without a gap.
@@ -192,6 +222,8 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | --- | --- |
 | `play ( name, volume, pitch )` | Plays `sounds/<name>.wav`, or the file itself when the name has an extension or is an `asset`, on the master bus |
 | `play_on ( bus, name, volume, pitch, speed )` | The same, on a bus. `speed`, from 0.25 to 4, plays it faster or slower at the same pitch |
+| `play_at ( place, name, volume, pitch, bus, near, far, walls )` | Plays a sound once at a place in the world, by the same rules as a `sound_3d`: in full within `near`, silent past `far`. With `walls` above 0 walls muffle it, and it is heard round corners too |
+| `choose ( name, value )` | Makes a choice for [sound sets](#sound-sets), such as the ground under the player |
 | `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |
 | `mood ( name, seconds )` | Moves the mix into a [mood](#moods), or with no name back out of it, over `seconds`, or over the mood's own time when left out |
 | `music_end ( seconds )` | Fades the music out |

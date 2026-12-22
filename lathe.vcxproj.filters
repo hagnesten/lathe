@@ -1843,6 +1843,9 @@
     <Filter Include="src\play\shadowing">
       <UniqueIdentifier>{6D567412-D504-4F75-D9E5-8087ED00E017}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\shelf">
+      <UniqueIdentifier>{B0963FC3-3236-FDA0-AE71-922B32A4D8C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\solids">
       <UniqueIdentifier>{EC66C5C3-FEF2-D370-3AFB-31CF024F535A}</UniqueIdentifier>
     </Filter>
@@ -2200,6 +2203,9 @@
     <Filter Include="src\sound\sources\ogg_feed">
       <UniqueIdentifier>{244D85C2-142B-400A-6571-7D7710AF3B99}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\sources\sets">
+      <UniqueIdentifier>{5DE1E2AC-377D-1F09-1B38-ACAFFD652916}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\sources\stream">
       <UniqueIdentifier>{A18EC1F1-C851-EC29-88A0-B96683A3E0D7}</UniqueIdentifier>
     </Filter>
@@ -2355,6 +2361,9 @@
     </Filter>
     <Filter Include="src\stock\formats\lines">
       <UniqueIdentifier>{32D1E88B-45D0-8E53-3211-1BD08EA9E629}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\formats\scanning">
+      <UniqueIdentifier>{75C4813D-3C55-7448-2242-CFE940DBBB4D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\formats\xml">
       <UniqueIdentifier>{4D6B6DD7-2E07-0729-F3AB-326D6575B705}</UniqueIdentifier>
@@ -3088,6 +3097,9 @@
     <Filter Include="src\tests\sessions_tests">
       <UniqueIdentifier>{87DBC070-31BD-98A8-01E8-855C69A0A27A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\sets_tests">
+      <UniqueIdentifier>{069DCF0D-8E89-3DF8-47AB-85A0CD7AFE21}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shade_checker_tests">
       <UniqueIdentifier>{8A25CE20-FF39-B0B9-3BEB-1A3FD6FB0511}</UniqueIdentifier>
     </Filter>
@@ -3408,6 +3420,9 @@
     </Filter>
     <Filter Include="src\workshop\flattening">
       <UniqueIdentifier>{EAB0D5B2-F6B6-B50B-7016-D130E7E278E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\gathering">
+      <UniqueIdentifier>{BB2CF858-FC52-5A53-B255-49B33E25BDBC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\gestures">
       <UniqueIdentifier>{F10BD48F-93DA-B0DD-F967-41D8FBB706AF}</UniqueIdentifier>
@@ -5385,6 +5400,9 @@
     <ClCompile Include="src\play\shadowing\shadowing.cpp">
       <Filter>src\play\shadowing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\shelf\shelf.cpp">
+      <Filter>src\play\shelf</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\solids\solids.cpp">
       <Filter>src\play\solids</Filter>
     </ClCompile>
@@ -5694,6 +5712,9 @@
     <ClCompile Include="src\sound\sources\ogg_feed\ogg_feed.cpp">
       <Filter>src\sound\sources\ogg_feed</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\sources\sets\sets.cpp">
+      <Filter>src\sound\sources\sets</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\sources\stream\stream.cpp">
       <Filter>src\sound\sources\stream</Filter>
     </ClCompile>
@@ -5792,6 +5813,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\formats\lines\lines.cpp">
       <Filter>src\stock\formats\lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\formats\scanning\scanning.cpp">
+      <Filter>src\stock\formats\scanning</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\formats\xml\xml.cpp">
       <Filter>src\stock\formats\xml</Filter>
@@ -6495,6 +6519,9 @@
     <ClCompile Include="src\tests\sessions_tests\sessions_tests.cpp">
       <Filter>src\tests\sessions_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\sets_tests\sets_tests.cpp">
+      <Filter>src\tests\sets_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp">
       <Filter>src\tests\shade_checker_tests</Filter>
     </ClCompile>
@@ -6803,6 +6830,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\flattening\flattening.cpp">
       <Filter>src\workshop\flattening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\gathering\gathering.cpp">
+      <Filter>src\workshop\gathering</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\gestures\gestures.cpp">
       <Filter>src\workshop\gestures</Filter>
@@ -8804,6 +8834,9 @@
     <ClInclude Include="src\play\shadowing\shadowing.h">
       <Filter>src\play\shadowing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\shelf\shelf.h">
+      <Filter>src\play\shelf</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\solids\solids.h">
       <Filter>src\play\solids</Filter>
     </ClInclude>
@@ -9119,6 +9152,9 @@
     <ClInclude Include="src\sound\sources\ogg_feed\ogg_feed.h">
       <Filter>src\sound\sources\ogg_feed</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\sources\sets\sets.h">
+      <Filter>src\sound\sources\sets</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\sources\stream\stream.h">
       <Filter>src\sound\sources\stream</Filter>
     </ClInclude>
@@ -9247,6 +9283,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\formats\lines\lines.h">
       <Filter>src\stock\formats\lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\formats\scanning\scanning.h">
+      <Filter>src\stock\formats\scanning</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\formats\xml\xml.h">
       <Filter>src\stock\formats\xml</Filter>
@@ -9959,6 +9998,9 @@
     <ClInclude Include="src\tests\sessions_tests\sessions_tests.h">
       <Filter>src\tests\sessions_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\sets_tests\sets_tests.h">
+      <Filter>src\tests\sets_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h">
       <Filter>src\tests\shade_checker_tests</Filter>
     </ClInclude>
@@ -10270,6 +10312,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\flattening\flattening.h">
       <Filter>src\workshop\flattening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\gathering\gathering.h">
+      <Filter>src\workshop\gathering</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\gestures\gestures.h">
       <Filter>src\workshop\gestures</Filter>

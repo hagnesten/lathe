@@ -10,6 +10,7 @@
 #include "gui/game/sheet/sheet.h"
 #include "gui/languages/strings/strings.h"
 #include "image/decoding/decoding.h"
+#include "sound/sources/sets/sets.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/subsystem/subsystem.h"
@@ -380,8 +381,9 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 	ship_scene_files ( scene, named );
 
-	for ( const stock::text& relative : named ) {
+	for ( int32_t n = 0; n < named.count ( ); n++ ) {
 
+		stock::text relative = named [ n ];
 		bool model = content::kinds_of ( relative ) == content::asset_kind::MODEL;
 
 		if ( asked.server && ship_shown ( relative ) )
@@ -402,6 +404,9 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 		}
 
 		ship_pack_file ( asked, relative, result );
+
+		if ( sound::sets_known ( relative ) && !ship_set_files ( from, named, result ) )
+			return false;
 
 		stock::list < stock::text > beside;
 
@@ -460,6 +465,23 @@ bool ship::ship_shown ( const stock::text& path ) {
 	content::asset_kind kind = content::kinds_of ( path );
 
 	return kind == content::asset_kind::PICTURE || kind == content::asset_kind::SOUND || kind == content::asset_kind::FONT;
+
+}
+
+bool ship::ship_set_files ( const stock::text& set, stock::list < stock::text >& out, ship_result& result ) {
+
+	stock::list < uint8_t > bytes;
+	sound::sound_set read;
+	stock::text why;
+
+	if ( os::file_load ( set, bytes ) != os::file_error::NONE || !sound::sets_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), read, why ) )
+		return ship_fail ( result, "a sound set does not read: ", stock::writer ( ).add ( set ).add ( ", " ).add ( why ).take ( ) );
+
+	for ( const sound::set_entry& one : read.entries )
+		if ( out.find ( one.path ) < 0 )
+			out.push ( one.path );
+
+	return true;
 
 }
 

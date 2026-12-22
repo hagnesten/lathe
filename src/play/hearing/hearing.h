@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "play/microphone/microphone.h"
 #include "play/music/music.h"
+#include "play/shelf/shelf.h"
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
 #include "play/spatial/air/air.h"
@@ -34,6 +35,7 @@
 #define HEARING_COMMANDS 4096
 #define HEARING_KEPT_MOST 0.5
 #define HEARING_FADE_MOST 60.0f
+#define HEARING_LOOSE 0x8000000000000000ull
 
 namespace play {
 
@@ -45,11 +47,21 @@ namespace play {
 
 	};
 
+	struct hearing_part {
+
+		sound::voice_id voice;
+		float gain = 1.0f;
+		float pitch = 1.0f;
+
+	};
+
 	struct hearing_voice {
 
 		uint64_t key = 0;
 		stock::text path;
-		sound::voice_id voice;
+		stock::list < hearing_part > parts;
+		bool again = false;
+		float waits = 0.0f;
 		int32_t route = MIXER_MASTER;
 		bool seen = false;
 		bool started = false;
@@ -61,6 +73,16 @@ namespace play {
 		int32_t echo_bus = RIG_NONE;
 		float echo = 0.0f;
 		motion moving;
+
+	};
+
+	struct hearing_loose {
+
+		uint64_t key = 0;
+		stock::text path;
+		stock::text bus;
+		stock::vector3d place;
+		lathe::sound_3d settings;
 
 	};
 
@@ -100,6 +122,9 @@ namespace play {
 		music_state music;
 		speakers_state speakers;
 		microphone input;
+		sound_shelf shelf;
+		stock::list < hearing_loose > loose;
+		uint64_t loose_made = 0;
 		bool aloud = false;
 		stock::list < listener > listeners;
 		air around;
@@ -185,6 +210,14 @@ namespace play {
 
 	void hearing_retire ( hearing_state& state );
 
+	bool hearing_once ( hearing_state& state, const stock::text& path, const sound::voice_settings& how );
+
+	bool hearing_play_at ( hearing_state& state, const lathe::sound_request& one );
+
+	stock::text hearing_named ( const char* name );
+
+	void hearing_pick ( hearing_state& state, const stock::text& path, stock::list < sound::set_pick >& out );
+
 	bool hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch, float speed = 1.0f );
 
 	void hearing_output_play ( void* listener, const char* name, float volume, float pitch );
@@ -213,6 +246,8 @@ namespace play {
 
 	void hearing_emitter ( hearing_state& state, world::world& in, world::entity one, double seconds );
 
+	void hearing_follow ( hearing_state& state, world::world& in, hearing_voice& voice, const lathe::sound_3d& settings, const char* bus, world::entity one, const stock::vector3d& place, const stock::quaternion& turn, double seconds );
+
 	void hearing_block ( hearing_state& state, world::world& in, const listener& ear, const lathe::sound_3d& one, uint64_t key, world::entity source, const stock::vector3d& place, hearing_way& way );
 
 	void hearing_join ( hearing_way& way, float gain, float pan, const sound::band_levels& tone );
@@ -234,6 +269,12 @@ namespace play {
 	hearing_voice& hearing_keep ( hearing_state& state, uint64_t key, const stock::text& path );
 
 	void hearing_start_voice ( hearing_state& state, hearing_voice& one, const sound::voice_settings& how );
+
+	void hearing_steer_voice ( hearing_state& state, hearing_voice& one, const sound::voice_settings& how );
+
+	bool hearing_sounds ( const hearing_state& state, const hearing_voice& one );
+
+	void hearing_hush ( hearing_state& state, hearing_voice& one, int32_t fade_frames );
 
 	hearing_way hearing_shape ( const listener& ear, const air& around, const lathe::sound_3d& one, const stock::vector3d& place, const stock::quaternion& turn, const motion& moving );
 

@@ -59,6 +59,7 @@
 #include "workshop/gestures/gestures.h"
 #include "workshop/scripting/scripting.h"
 #include "workshop/mixing/mixing.h"
+#include "workshop/gathering/gathering.h"
 #include "workshop/motioning/motioning.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
@@ -932,6 +933,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	gestures_register ( registry );
 	scripting_register ( registry );
 	mixing_register ( registry );
+	gathering_register ( registry );
 
 }
 

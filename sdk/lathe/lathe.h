@@ -1695,7 +1695,9 @@ namespace lathe {
 		EFFECT,
 		EFFECT_ENABLE,
 		MUSIC,
-		MOOD
+		MOOD,
+		PLAY_AT,
+		CHOOSE
 
 	};
 
@@ -1709,6 +1711,10 @@ namespace lathe {
 		float seconds = 0.0f;
 		const char* setting = nullptr;
 		float speed = 1.0f;
+		vector3d place;
+		float near = 1.0f;
+		float far = 40.0f;
+		float walls = 0.0f;
 
 	};
 
@@ -2741,6 +2747,34 @@ namespace lathe {
 			made.value = volume;
 			made.pitch = pitch;
 			made.speed = speed;
+			ask ( made );
+
+		}
+
+		void play_at ( const vector3d& place, const char* name, float volume = 1.0f, float pitch = 1.0f, const char* bus = nullptr, float near = 1.0f, float far = 40.0f, float walls = 0.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::PLAY_AT;
+			made.place = place;
+			made.name = name;
+			made.value = volume;
+			made.pitch = pitch;
+			made.bus = bus;
+			made.near = near;
+			made.far = far;
+			made.walls = walls;
+			ask ( made );
+
+		}
+
+		void choose ( const char* name, const char* value ) const {
+
+			sound_request made;
+
+			made.act = sound_act::CHOOSE;
+			made.name = name;
+			made.setting = value;
 			ask ( made );
 
 		}

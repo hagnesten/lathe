@@ -53,8 +53,8 @@ bool sound::desk_read ( const char* letters, int32_t size, desk& out, stock::tex
 
 		bool fine = desk_read_line ( reader );
 
-		if ( fine && desk_more ( reader ) )
-			fine = desk_fail ( reader, "more follows than this line takes" );
+		if ( fine && stock::scan_more ( reader ) )
+			fine = stock::scan_fail ( reader, "more follows than this line takes" );
 
 		if ( !fine ) {
 
@@ -133,7 +133,7 @@ bool sound::desk_read_line ( desk_reader& reader ) {
 
 	stock::text head;
 
-	if ( !desk_word ( reader, head ) )
+	if ( !stock::scan_word ( reader, head ) )
 		return false;
 
 	if ( head == "bus" )
@@ -154,7 +154,7 @@ bool sound::desk_read_line ( desk_reader& reader ) {
 	if ( head == "mood" )
 		return desk_read_mood ( reader );
 
-	return desk_fail ( reader, "a line starts with bus, send, effect, mood, voices or limiter" );
+	return stock::scan_fail ( reader, "a line starts with bus, send, effect, mood, voices or limiter" );
 
 }
 
@@ -165,34 +165,34 @@ bool sound::desk_read_effect ( desk_reader& reader ) {
 	stock::text kind;
 	desk_effect made;
 
-	if ( !desk_word ( reader, bus ) || !desk_word ( reader, kind ) )
+	if ( !stock::scan_word ( reader, bus ) || !stock::scan_word ( reader, kind ) )
 		return false;
 
 	int32_t at = desk_find ( into, bus.get ( ) );
 
 	if ( at < 0 )
-		return desk_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( bus ).add ( " above this line" ).get ( ) );
+		return stock::scan_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( bus ).add ( " above this line" ).get ( ) );
 
 	made.kind = catalog_named ( kind.get ( ) );
 
 	if ( made.kind == effect_kind::NONE )
-		return desk_fail ( reader, stock::writer ( ).add ( "there is no effect named " ).add ( kind ).get ( ) );
+		return stock::scan_fail ( reader, stock::writer ( ).add ( "there is no effect named " ).add ( kind ).get ( ) );
 
 	made.name = kind;
 	made.line = reader.document->lines [ reader.line ].number;
 	catalog_usual ( made.kind, made.values );
 
-	while ( desk_more ( reader ) )
+	while ( stock::scan_more ( reader ) )
 		if ( !desk_read_setting ( reader, made ) )
 			return false;
 
 	desk_bus& each = into.buses [ at ];
 
 	if ( desk_find_effect ( each, made.name.get ( ) ) >= 0 )
-		return desk_fail ( reader, stock::writer ( ).add ( bus ).add ( " already has an effect named " ).add ( made.name ).add ( "; give this one another with name" ).get ( ) );
+		return stock::scan_fail ( reader, stock::writer ( ).add ( bus ).add ( " already has an effect named " ).add ( made.name ).add ( "; give this one another with name" ).get ( ) );
 
 	if ( each.effects.count ( ) >= DESK_EFFECTS_MOST )
-		return desk_fail ( reader, "a bus has at most 4 effects" );
+		return stock::scan_fail ( reader, "a bus has at most 4 effects" );
 
 	each.effects.push ( stock::move ( made ) );
 
@@ -204,7 +204,7 @@ bool sound::desk_read_setting ( desk_reader& reader, desk_effect& made ) {
 
 	const effect_about& about = catalog_about ( made.kind );
 
-	if ( desk_is ( reader, "off" ) ) {
+	if ( stock::scan_is ( reader, "off" ) ) {
 
 		reader.token++;
 		made.off = true;
@@ -213,25 +213,25 @@ bool sound::desk_read_setting ( desk_reader& reader, desk_effect& made ) {
 
 	}
 
-	if ( desk_is ( reader, "name" ) ) {
+	if ( stock::scan_is ( reader, "name" ) ) {
 
 		reader.token++;
 
-		if ( !desk_word ( reader, made.name ) )
+		if ( !stock::scan_word ( reader, made.name ) )
 			return false;
 
-		return desk_name ( made.name ) || desk_fail ( reader, "an effect's name is letters, digits and _, starting with a letter" );
+		return desk_name ( made.name ) || stock::scan_fail ( reader, "an effect's name is letters, digits and _, starting with a letter" );
 
 	}
 
-	if ( desk_is ( reader, "key" ) ) {
+	if ( stock::scan_is ( reader, "key" ) ) {
 
 		reader.token++;
 
 		if ( !about.keyed )
-			return desk_fail ( reader, stock::writer ( ).add ( "a " ).add ( about.name ).add ( " takes no key" ).get ( ) );
+			return stock::scan_fail ( reader, stock::writer ( ).add ( "a " ).add ( about.name ).add ( " takes no key" ).get ( ) );
 
-		return desk_word ( reader, made.key );
+		return stock::scan_word ( reader, made.key );
 
 	}
 
@@ -244,7 +244,7 @@ int32_t sound::desk_read_value ( desk_reader& reader, effect_kind kind, const ch
 	const effect_about& about = catalog_about ( kind );
 	stock::text word;
 
-	if ( !desk_word ( reader, word ) )
+	if ( !stock::scan_word ( reader, word ) )
 		return -1;
 
 	int32_t which = catalog_parameter ( kind, word.get ( ) );
@@ -259,7 +259,7 @@ int32_t sound::desk_read_value ( desk_reader& reader, effect_kind kind, const ch
 			said.add ( about.parameters [ p ].name ).add ( ", " );
 
 		said.add ( others );
-		desk_fail ( reader, said.get ( ) );
+		stock::scan_fail ( reader, said.get ( ) );
 
 		return -1;
 
@@ -276,7 +276,7 @@ int32_t sound::desk_read_value ( desk_reader& reader, effect_kind kind, const ch
 	if ( one.unit [ 0 ] )
 		range.letter ( ' ' ).add ( one.unit );
 
-	return desk_number ( reader, one.least, one.most, range.get ( ), values [ which ] ) ? which : -1;
+	return stock::scan_number ( reader, one.least, one.most, range.get ( ), values [ which ] ) ? which : -1;
 
 }
 
@@ -285,17 +285,17 @@ bool sound::desk_read_mood ( desk_reader& reader ) {
 	desk& into = *reader.into;
 	stock::text name;
 
-	if ( !desk_word ( reader, name ) )
+	if ( !stock::scan_word ( reader, name ) )
 		return false;
 
 	int32_t at = desk_find_mood ( into, name.get ( ) );
 
-	if ( desk_is ( reader, "gain" ) || desk_is ( reader, "effect" ) ) {
+	if ( stock::scan_is ( reader, "gain" ) || stock::scan_is ( reader, "effect" ) ) {
 
 		if ( at < 0 )
-			return desk_fail ( reader, stock::writer ( ).add ( "there is no mood named " ).add ( name ).add ( " above this line" ).get ( ) );
+			return stock::scan_fail ( reader, stock::writer ( ).add ( "there is no mood named " ).add ( name ).add ( " above this line" ).get ( ) );
 
-		bool gain = desk_is ( reader, "gain" );
+		bool gain = stock::scan_is ( reader, "gain" );
 
 		reader.token++;
 
@@ -304,23 +304,23 @@ bool sound::desk_read_mood ( desk_reader& reader ) {
 	}
 
 	if ( !desk_name ( name ) )
-		return desk_fail ( reader, "a mood's name is letters, digits and _, starting with a letter" );
+		return stock::scan_fail ( reader, "a mood's name is letters, digits and _, starting with a letter" );
 
 	if ( at >= 0 )
-		return desk_fail ( reader, stock::writer ( ).add ( "a mood named " ).add ( name ).add ( " is already on the mixer" ).get ( ) );
+		return stock::scan_fail ( reader, stock::writer ( ).add ( "a mood named " ).add ( name ).add ( " is already on the mixer" ).get ( ) );
 
 	if ( into.moods.count ( ) >= DESK_MOODS_MOST )
-		return desk_fail ( reader, "a mixer holds at most 64 moods" );
+		return stock::scan_fail ( reader, "a mixer holds at most 64 moods" );
 
 	desk_mood made;
 
 	made.name = name;
 
-	if ( desk_is ( reader, "over" ) ) {
+	if ( stock::scan_is ( reader, "over" ) ) {
 
 		reader.token++;
 
-		if ( !desk_number ( reader, 0.0f, DESK_MOOD_SECONDS_MOST, "a mood comes in over 0 to 60 seconds", made.seconds ) )
+		if ( !stock::scan_number ( reader, 0.0f, DESK_MOOD_SECONDS_MOST, "a mood comes in over 0 to 60 seconds", made.seconds ) )
 			return false;
 
 	}
@@ -335,17 +335,17 @@ bool sound::desk_read_mood_gain ( desk_reader& reader, desk_mood& made ) {
 
 	desk_mood_gain one;
 
-	if ( !desk_word ( reader, one.bus ) )
+	if ( !stock::scan_word ( reader, one.bus ) )
 		return false;
 
 	if ( desk_find ( *reader.into, one.bus.get ( ) ) < 0 )
-		return desk_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( one.bus ).add ( " above this line" ).get ( ) );
+		return stock::scan_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( one.bus ).add ( " above this line" ).get ( ) );
 
 	for ( const desk_mood_gain& each : made.gains )
 		if ( each.bus == one.bus )
-			return desk_fail ( reader, stock::writer ( ).add ( "the mood " ).add ( made.name ).add ( " already sets the gain of " ).add ( one.bus ).get ( ) );
+			return stock::scan_fail ( reader, stock::writer ( ).add ( "the mood " ).add ( made.name ).add ( " already sets the gain of " ).add ( one.bus ).get ( ) );
 
-	if ( !desk_number ( reader, DESK_SILENT, DESK_LOUDEST, "a gain is in decibels, from -96 to 24", one.decibels ) )
+	if ( !stock::scan_number ( reader, DESK_SILENT, DESK_LOUDEST, "a gain is in decibels, from -96 to 24", one.decibels ) )
 		return false;
 
 	made.gains.push ( stock::move ( one ) );
@@ -358,27 +358,27 @@ bool sound::desk_read_mood_effect ( desk_reader& reader, desk_mood& made ) {
 
 	desk_mood_effect one;
 
-	if ( !desk_word ( reader, one.bus ) || !desk_word ( reader, one.effect ) )
+	if ( !stock::scan_word ( reader, one.bus ) || !stock::scan_word ( reader, one.effect ) )
 		return false;
 
 	int32_t bus = desk_find ( *reader.into, one.bus.get ( ) );
 	int32_t effect = bus < 0 ? -1 : desk_find_effect ( reader.into->buses [ bus ], one.effect.get ( ) );
 
 	if ( effect < 0 )
-		return desk_fail ( reader, stock::writer ( ).add ( "there is no effect named " ).add ( one.effect ).add ( " on a bus named " ).add ( one.bus ).add ( " above this line" ).get ( ) );
+		return stock::scan_fail ( reader, stock::writer ( ).add ( "there is no effect named " ).add ( one.effect ).add ( " on a bus named " ).add ( one.bus ).add ( " above this line" ).get ( ) );
 
 	for ( const desk_mood_effect& each : made.effects )
 		if ( each.bus == one.bus && each.effect == one.effect )
-			return desk_fail ( reader, stock::writer ( ).add ( "the mood " ).add ( made.name ).add ( " already sets " ).add ( one.effect ).add ( " on " ).add ( one.bus ).get ( ) );
+			return stock::scan_fail ( reader, stock::writer ( ).add ( "the mood " ).add ( made.name ).add ( " already sets " ).add ( one.effect ).add ( " on " ).add ( one.bus ).get ( ) );
 
 	effect_kind kind = reader.into->buses [ bus ].effects [ effect ].kind;
 
-	while ( desk_more ( reader ) ) {
+	while ( stock::scan_more ( reader ) ) {
 
-		if ( desk_is ( reader, "on" ) || desk_is ( reader, "off" ) ) {
+		if ( stock::scan_is ( reader, "on" ) || stock::scan_is ( reader, "off" ) ) {
 
 			one.turns = true;
-			one.off = desk_is ( reader, "off" );
+			one.off = stock::scan_is ( reader, "off" );
 			reader.token++;
 
 			continue;
@@ -416,22 +416,22 @@ bool sound::desk_read_bus ( desk_reader& reader ) {
 	desk& into = *reader.into;
 	stock::text name;
 
-	if ( !desk_word ( reader, name ) )
+	if ( !stock::scan_word ( reader, name ) )
 		return false;
 
 	int32_t at = desk_find ( into, name.get ( ) );
 	bool master = name == DESK_MASTER;
 
 	if ( !desk_name ( name ) )
-		return desk_fail ( reader, "a bus's name is letters, digits and _, starting with a letter" );
+		return stock::scan_fail ( reader, "a bus's name is letters, digits and _, starting with a letter" );
 
 	if ( at >= 0 && ( !master || into.buses [ 0 ].line != 0 ) )
-		return desk_fail ( reader, stock::writer ( ).add ( "a bus named " ).add ( name ).add ( " is already on the mixer" ).get ( ) );
+		return stock::scan_fail ( reader, stock::writer ( ).add ( "a bus named " ).add ( name ).add ( " is already on the mixer" ).get ( ) );
 
 	if ( !master ) {
 
 		if ( into.buses.count ( ) >= DESK_BUSES_MOST )
-			return desk_fail ( reader, "a mixer holds at most 64 buses, the master among them" );
+			return stock::scan_fail ( reader, "a mixer holds at most 64 buses, the master among them" );
 
 		desk_bus made;
 
@@ -444,61 +444,61 @@ bool sound::desk_read_bus ( desk_reader& reader ) {
 
 	into.buses [ at ].line = reader.document->lines [ reader.line ].number;
 
-	while ( desk_more ( reader ) ) {
+	while ( stock::scan_more ( reader ) ) {
 
 		desk_bus& each = into.buses [ at ];
 
-		if ( desk_is ( reader, "parent" ) ) {
+		if ( stock::scan_is ( reader, "parent" ) ) {
 
 			stock::text parent;
 
 			reader.token++;
 
-			if ( !desk_word ( reader, parent ) )
+			if ( !stock::scan_word ( reader, parent ) )
 				return false;
 
 			if ( master )
-				return desk_fail ( reader, "the master bus has no parent" );
+				return stock::scan_fail ( reader, "the master bus has no parent" );
 
 			if ( parent == each.name )
-				return desk_fail ( reader, "a bus cannot be its own parent" );
+				return stock::scan_fail ( reader, "a bus cannot be its own parent" );
 
 			if ( desk_find ( into, parent.get ( ) ) < 0 )
-				return desk_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( parent ).add ( " above this line; a parent comes first" ).get ( ) );
+				return stock::scan_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( parent ).add ( " above this line; a parent comes first" ).get ( ) );
 
 			each.parent = parent;
 
-		} else if ( desk_is ( reader, "gain" ) ) {
+		} else if ( stock::scan_is ( reader, "gain" ) ) {
 
 			reader.token++;
 
-			if ( !desk_number ( reader, DESK_SILENT, DESK_LOUDEST, "a gain is in decibels, from -96 to 24", each.decibels ) )
+			if ( !stock::scan_number ( reader, DESK_SILENT, DESK_LOUDEST, "a gain is in decibels, from -96 to 24", each.decibels ) )
 				return false;
 
-		} else if ( desk_is ( reader, "mute" ) ) {
+		} else if ( stock::scan_is ( reader, "mute" ) ) {
 
 			reader.token++;
 			each.mute = true;
 
-		} else if ( desk_is ( reader, "solo" ) ) {
+		} else if ( stock::scan_is ( reader, "solo" ) ) {
 
 			reader.token++;
 
 			if ( master )
-				return desk_fail ( reader, "the master bus cannot be soloed" );
+				return stock::scan_fail ( reader, "the master bus cannot be soloed" );
 
 			each.solo = true;
 
-		} else if ( desk_is ( reader, "heard" ) ) {
+		} else if ( stock::scan_is ( reader, "heard" ) ) {
 
 			reader.token++;
 
-			if ( !desk_whole ( reader, 1, DESK_HEARD_MOST, "heard is how many voices a bus plays at once, a whole number from 1 to 4096", each.heard ) )
+			if ( !stock::scan_whole ( reader, 1, DESK_HEARD_MOST, "heard is how many voices a bus plays at once, a whole number from 1 to 4096", each.heard ) )
 				return false;
 
 		} else {
 
-			return desk_fail ( reader, "a bus takes parent, gain, mute, solo or heard" );
+			return stock::scan_fail ( reader, "a bus takes parent, gain, mute, solo or heard" );
 
 		}
 
@@ -514,39 +514,39 @@ bool sound::desk_read_send ( desk_reader& reader ) {
 	stock::text from;
 	stock::text to;
 
-	if ( !desk_word ( reader, from ) || !desk_word ( reader, to ) )
+	if ( !stock::scan_word ( reader, from ) || !stock::scan_word ( reader, to ) )
 		return false;
 
 	int32_t at = desk_find ( into, from.get ( ) );
 
 	if ( at < 0 )
-		return desk_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( from ).add ( " above this line" ).get ( ) );
+		return stock::scan_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( from ).add ( " above this line" ).get ( ) );
 
 	if ( at == 0 )
-		return desk_fail ( reader, "the master bus has no sends" );
+		return stock::scan_fail ( reader, "the master bus has no sends" );
 
 	if ( from == to )
-		return desk_fail ( reader, "a bus cannot send to itself" );
+		return stock::scan_fail ( reader, "a bus cannot send to itself" );
 
 	desk_bus& each = into.buses [ at ];
 
 	for ( const desk_send& one : each.sends )
 		if ( one.to == to )
-			return desk_fail ( reader, stock::writer ( ).add ( from ).add ( " already sends to " ).add ( to ).get ( ) );
+			return stock::scan_fail ( reader, stock::writer ( ).add ( from ).add ( " already sends to " ).add ( to ).get ( ) );
 
 	if ( each.sends.count ( ) >= DESK_SENDS_MOST )
-		return desk_fail ( reader, "a bus has at most 4 sends" );
+		return stock::scan_fail ( reader, "a bus has at most 4 sends" );
 
 	desk_send made;
 
 	made.to = to;
 	made.line = reader.document->lines [ reader.line ].number;
 
-	if ( desk_is ( reader, "level" ) ) {
+	if ( stock::scan_is ( reader, "level" ) ) {
 
 		reader.token++;
 
-		if ( !desk_number ( reader, DESK_SILENT, DESK_LOUDEST, "a send's level is in decibels, from -96 to 24", made.decibels ) )
+		if ( !stock::scan_number ( reader, DESK_SILENT, DESK_LOUDEST, "a send's level is in decibels, from -96 to 24", made.decibels ) )
 			return false;
 
 	}
@@ -561,16 +561,16 @@ bool sound::desk_read_voices ( desk_reader& reader ) {
 
 	desk& into = *reader.into;
 
-	if ( !desk_whole ( reader, 1, DESK_VOICES_MOST, "voices is a whole number from 1 to 131071", into.voices ) )
+	if ( !stock::scan_whole ( reader, 1, DESK_VOICES_MOST, "voices is a whole number from 1 to 131071", into.voices ) )
 		return false;
 
 	into.mixed_voices = into.mixed_voices < into.voices ? into.mixed_voices : into.voices;
 
-	if ( desk_is ( reader, "mixed" ) ) {
+	if ( stock::scan_is ( reader, "mixed" ) ) {
 
 		reader.token++;
 
-		if ( !desk_whole ( reader, 1, into.voices, "the mixed voices are a whole number from 1 to the voices", into.mixed_voices ) )
+		if ( !stock::scan_whole ( reader, 1, into.voices, "the mixed voices are a whole number from 1 to the voices", into.mixed_voices ) )
 			return false;
 
 	}
@@ -583,93 +583,29 @@ bool sound::desk_read_limiter ( desk_reader& reader ) {
 
 	desk& into = *reader.into;
 
-	while ( desk_more ( reader ) ) {
+	while ( stock::scan_more ( reader ) ) {
 
-		if ( desk_is ( reader, "ceiling" ) ) {
+		if ( stock::scan_is ( reader, "ceiling" ) ) {
 
 			reader.token++;
 
-			if ( !desk_number ( reader, -24.0f, 0.0f, "the limiter's ceiling is in decibels, from -24 to 0", into.ceiling ) )
+			if ( !stock::scan_number ( reader, -24.0f, 0.0f, "the limiter's ceiling is in decibels, from -24 to 0", into.ceiling ) )
 				return false;
 
-		} else if ( desk_is ( reader, "release" ) ) {
+		} else if ( stock::scan_is ( reader, "release" ) ) {
 
 			reader.token++;
 
-			if ( !desk_number ( reader, 0.001f, 5.0f, "the limiter's release is in seconds, from 0.001 to 5", into.release ) )
+			if ( !stock::scan_number ( reader, 0.001f, 5.0f, "the limiter's release is in seconds, from 0.001 to 5", into.release ) )
 				return false;
 
 		} else {
 
-			return desk_fail ( reader, "the limiter takes ceiling or release" );
+			return stock::scan_fail ( reader, "the limiter takes ceiling or release" );
 
 		}
 
 	}
-
-	return true;
-
-}
-
-bool sound::desk_fail ( desk_reader& reader, const char* what ) {
-
-	int32_t number = reader.document && reader.line < reader.document->lines.count ( ) ? reader.document->lines [ reader.line ].number : 0;
-
-	reader.problem = stock::writer ( ).add ( "line " ).number ( number ).add ( ": " ).add ( what ).take ( );
-
-	return false;
-
-}
-
-bool sound::desk_more ( const desk_reader& reader ) {
-
-	return reader.token < stock::lines_tokens ( *reader.document, reader.line );
-
-}
-
-bool sound::desk_word ( desk_reader& reader, stock::text& out ) {
-
-	const stock::lines_token* token = stock::lines_token_at ( *reader.document, reader.line, reader.token );
-
-	if ( !token || token->kind != stock::lines_kind::WORD )
-		return desk_fail ( reader, token ? "expected a name here" : "the line ends where a name was expected" );
-
-	out = stock::text ( stock::lines_letters ( *reader.document, token ), token->text_size );
-	reader.token++;
-
-	return true;
-
-}
-
-bool sound::desk_is ( const desk_reader& reader, const char* word ) {
-
-	return stock::lines_word_is ( *reader.document, reader.line, reader.token, word );
-
-}
-
-bool sound::desk_number ( desk_reader& reader, float least, float most, const char* what, float& out ) {
-
-	const stock::lines_token* token = stock::lines_token_at ( *reader.document, reader.line, reader.token );
-
-	if ( !token || token->kind != stock::lines_kind::NUMBER || !( token->number >= least ) || !( token->number <= most ) )
-		return desk_fail ( reader, what );
-
-	out = static_cast < float > ( token->number );
-	reader.token++;
-
-	return true;
-
-}
-
-bool sound::desk_whole ( desk_reader& reader, int32_t least, int32_t most, const char* what, int32_t& out ) {
-
-	const stock::lines_token* token = stock::lines_token_at ( *reader.document, reader.line, reader.token );
-
-	if ( !token || token->kind != stock::lines_kind::NUMBER || !token->whole || token->integer < least || token->integer > most )
-		return desk_fail ( reader, what );
-
-	out = static_cast < int32_t > ( token->integer );
-	reader.token++;
 
 	return true;
 

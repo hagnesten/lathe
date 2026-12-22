@@ -8,7 +8,7 @@ const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
 	{ "png", asset_kind::PICTURE }, { "jpg", asset_kind::PICTURE }, { "jpeg", asset_kind::PICTURE }, { "tga", asset_kind::PICTURE }, { "bmp", asset_kind::PICTURE }, { "hdr", asset_kind::PICTURE }, { "exr", asset_kind::PICTURE }, { "webp", asset_kind::PICTURE }, { "gif", asset_kind::PICTURE }, { "dds", asset_kind::PICTURE }, { "ktx2", asset_kind::PICTURE },
 	{ "ase", asset_kind::PICTURE }, { "aseprite", asset_kind::PICTURE }, { "psd", asset_kind::PICTURE }, { "psb", asset_kind::PICTURE },
 	{ "gltf", asset_kind::MODEL }, { "glb", asset_kind::MODEL }, { "obj", asset_kind::MODEL }, { "fbx", asset_kind::MODEL },
-	{ "wav", asset_kind::SOUND }, { "ogg", asset_kind::SOUND }, { "oga", asset_kind::SOUND }, { "flac", asset_kind::SOUND }, { "mp3", asset_kind::SOUND }, { "aif", asset_kind::SOUND }, { "aiff", asset_kind::SOUND }, { "aifc", asset_kind::SOUND },
+	{ "wav", asset_kind::SOUND }, { "ogg", asset_kind::SOUND }, { "oga", asset_kind::SOUND }, { "flac", asset_kind::SOUND }, { "mp3", asset_kind::SOUND }, { "aif", asset_kind::SOUND }, { "aiff", asset_kind::SOUND }, { "aifc", asset_kind::SOUND }, { "sounds", asset_kind::SOUND },
 	{ "ttf", asset_kind::FONT }, { "otf", asset_kind::FONT }, { "ttc", asset_kind::FONT },
 	{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP },
 	{ "cube", asset_kind::TABLE }
