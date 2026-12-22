@@ -1,6 +1,7 @@
 #include "workshop/listing/listing.h"
 #include "content/kinds/kinds.h"
 #include "content/settings/defaults/defaults.h"
+#include "content/settings/ruling/ruling.h"
 #include "content/sidecars/sidecars.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -26,7 +27,7 @@ bool workshop::listing_read ( const stock::text& folder, stock::list < listing_e
 
 		for ( const os::folder_entry& one : found ) {
 
-			if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.folder != ( pass == 0 ) || ( !one.folder && ( content::sidecars_is ( one.name ) || one.name == DEFAULTS_FILE ) ) )
+			if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.folder != ( pass == 0 ) || ( !one.folder && ( content::sidecars_is ( one.name ) || content::ruling_is ( one.name ) ) ) )
 				continue;
 
 			listing_entry made;

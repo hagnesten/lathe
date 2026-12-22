@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "content/settings/defaults/defaults.h"
+#include "content/settings/ruling/ruling.h"
 #include "workshop/actions/actions.h"
 #include "workshop/presetting/presetting.h"
 
@@ -22,6 +23,10 @@ namespace workshop {
 		bool folder = false;
 		stock::list < content::settled_setting > settled;
 		stock::list < content::folder_default > defaults;
+		stock::list < content::import_rule > rules;
+		stock::text rules_why;
+		stock::text ruling;
+		stock::text browse;
 		preset_file presets;
 		stock::list < stock::text > users;
 		stock::list < stock::text > uses;

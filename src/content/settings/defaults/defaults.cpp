@@ -1,4 +1,5 @@
 #include "content/settings/defaults/defaults.h"
+#include "content/settings/ruling/ruling.h"
 #include "content/sidecars/sidecars.h"
 #include "os/files/files/files.h"
 #include "stock/formats/lines/lines.h"
@@ -123,6 +124,7 @@ void content::defaults_settle ( const stock::text& root, const stock::text& path
 	sidecar side;
 	stock::text why;
 	stock::text folder = stock::path_parent ( path );
+	stock::text name = stock::path_name ( path );
 	int32_t left = 0;
 
 	out.clear ( );
@@ -157,12 +159,19 @@ void content::defaults_settle ( const stock::text& root, const stock::text& path
 	for ( int32_t step = 0; step < DEFAULTS_DEEPEST && left > 0 && stock::path_holds ( root, folder ); step++ ) {
 
 		stock::list < folder_default > given;
+		stock::list < import_rule > rules;
 
 		defaults_load ( folder, given, why );
 
+		if ( !ruling_is ( path ) )
+			ruling_load ( folder, rules, why );
+
 		for ( settled_setting& one : out ) {
 
-			const char* value = one.from.empty ( ) ? defaults_value ( given, kind, one.rule->name ) : "";
+			const char* value = one.from.empty ( ) ? ruling_setting ( rules, name, *one.rule ) : "";
+
+			if ( one.from.empty ( ) && !value [ 0 ] )
+				value = defaults_value ( given, kind, one.rule->name );
 
 			if ( !known_fits ( *one.rule, value ) )
 				continue;

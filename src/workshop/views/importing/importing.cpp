@@ -52,6 +52,9 @@ bool workshop::views_importing ( shell& made ) {
 		views_importing_rows ( made, wanted );
 		views_importing_presets ( made, wanted );
 
+		if ( tuning.folder )
+			views_importing_rules ( made, wanted );
+
 	} else if ( content::known_has ( content::kinds_of ( tuning.path ) ) ) {
 
 		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Aseprite, GIF and Photoshop files are used as they are, with their layers and frames" ), most ).get ( ), gui::tone::TEXT_DIM );
@@ -289,6 +292,173 @@ void workshop::views_importing_presets ( shell& made, stock::text& wanted ) {
 	}
 
 	gui::end ( ui );
+
+}
+
+void workshop::views_importing_rules ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	tuning_state& tuning = made.tuning;
+	stock::text folder = stock::writer ( ).add ( " folder=" ).add ( actions_quoted ( stock::path_parent ( tuning.path ) ) ).take ( );
+	int32_t title = gui::label ( ui, "Rules for files by name", gui::tone::TEXT_DIM );
+	stock::text typed;
+
+	ui.nodes [ title ].want_height = made.look.control_height;
+	gui::tip ( ui, title, "Rename, folder, label and skip act when a file is imported here; a setting counts at once for every file here with such a name" );
+
+	if ( !tuning.rules_why.empty ( ) ) {
+
+		int32_t row = gui::label ( ui, tuning.rules_why.get ( ), gui::tone::WARNING );
+
+		gui::keep_start ( ui, row );
+		ui.nodes [ row ].tip = tuning.rules_why;
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < tuning.rules.count ( ); i++ ) {
+
+		content::import_rule rule = tuning.rules [ i ];
+		int32_t row = gui::row ( ui, "rule", made.look.space_small, 0.0f, i );
+
+		gui::align ( ui, row, gui::node_align::CENTER );
+
+		if ( views_importing_ruled ( made, i, rule ) )
+			wanted = stock::writer ( ).add ( "import_rule match=" ).add ( actions_quoted ( rule.match ) ).add ( " does=" ).add ( rule.word ).add ( " with=" ).add ( actions_quoted ( rule.value ) ).add ( " place=" ).number ( i + 1 ).add ( folder ).take ( );
+
+		int32_t away = ui.nodes.count ( );
+
+		if ( shell_icon_tool ( made, "Take this rule away", "import_rule_drop", gui::glyph::CLOSE, gui::tone::NONE ) )
+			wanted = stock::writer ( ).add ( "import_rule_drop place=" ).number ( i + 1 ).add ( folder ).take ( );
+
+		ui.nodes [ away ].want_width = made.look.control_height;
+		ui.nodes [ away ].want_height = made.look.control_height;
+		gui::end ( ui );
+
+	}
+
+	int32_t fresh = ui.nodes.count ( );
+	gui::field_end how = gui::text_field ( ui, "new rule", tuning.ruling.get ( ), typed );
+
+	gui::field_hint ( ui, fresh, "Add a rule: a file name such as SM_*" );
+
+	if ( !gui::field_kept ( how ) || typed == tuning.ruling )
+		return;
+
+	tuning.ruling = stock::text ( );
+
+	if ( !typed.empty ( ) )
+		wanted = stock::writer ( ).add ( "import_rule does=rename match=" ).add ( actions_quoted ( typed ) ).add ( " with=" ).add ( actions_quoted ( content::ruling_stars ( typed ) == 1 ? stock::text ( "*" ) : content::ruling_stars ( typed ) == 0 ? typed : stock::path_name ( tuning.path ) ) ).add ( folder ).take ( );
+
+}
+
+bool workshop::views_importing_ruled ( shell& made, int32_t place, content::import_rule& rule ) {
+
+	const char* const deeds [ IMPORTING_DEEDS ] = { "rename", "folder", "label", "skip" };
+	const char* const titles [ IMPORTING_DEEDS ] = { "Rename to", "Put in folder", "Label", "Leave out" };
+	const char* const starts [ IMPORTING_DEEDS ] = { "*", "source", "new", "" };
+	const char* const hints [ IMPORTING_DEEDS ] = { "New name", "Folder", "Label", "" };
+	gui::context& ui = made.ui;
+	stock::list < stock::text > named;
+	stock::text typed;
+	int32_t now = 0;
+	int32_t picked = -1;
+	int32_t match = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "rule match", rule.match.get ( ), typed, place ) ) && !( typed == rule.match ) ) {
+
+		rule.match = typed;
+
+		return true;
+
+	}
+
+	gui::size ( ui, match, IMPORTING_MATCH_WIDTH, made.look.control_height );
+	ui.nodes [ match ].tip = rule.match;
+
+	for ( int32_t i = 0; i < IMPORTING_DEEDS; i++ ) {
+
+		named.push ( stock::text ( titles [ i ] ) );
+		now = rule.word == deeds [ i ] ? i : now;
+
+	}
+
+	for ( int32_t i = 0; i < KNOWN_SETTINGS; i++ ) {
+
+		named.push ( stock::text ( content::known_settings [ i ].title ) );
+		now = rule.word == content::known_settings [ i ].name ? IMPORTING_DEEDS + i : now;
+
+	}
+
+	int32_t deed = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "rule deed", named [ now ].get ( ), named, picked, place ) && picked >= 0 && picked != now ) {
+
+		const content::known_setting* setting = picked >= IMPORTING_DEEDS ? &content::known_settings [ picked - IMPORTING_DEEDS ] : nullptr;
+
+		rule.word = stock::text ( setting ? setting->name : deeds [ picked ] );
+		rule.value = stock::text ( setting ? setting->options [ setting->options [ 1 ] ? 1 : 0 ] : picked == 0 && content::ruling_stars ( rule.match ) == 0 ? rule.match.get ( ) : starts [ picked ] );
+
+		return true;
+
+	}
+
+	gui::grow ( ui, deed, 1.0f );
+
+	if ( rule.deed == content::rule_deed::SKIP )
+		return false;
+
+	int32_t value = ui.nodes.count ( );
+	const content::known_setting* setting = rule.deed == content::rule_deed::SETTING ? content::ruling_setting_named ( rule.word ) : nullptr;
+
+	if ( setting && !content::known_typed ( *setting ) ) {
+
+		stock::list < stock::text > options;
+		int32_t chosen = -1;
+		int32_t held = content::known_option ( *setting, rule.value.get ( ) );
+
+		for ( int32_t i = 0; i < KNOWN_OPTIONS_MOST && setting->options [ i ]; i++ )
+			options.push ( naming_label ( setting->options [ i ] ) );
+
+		if ( gui::choice ( ui, "rule value", options [ held ].get ( ), options, chosen, place ) && chosen >= 0 && chosen != held ) {
+
+			rule.value = stock::text ( setting->options [ chosen ] );
+
+			return true;
+
+		}
+
+	} else {
+
+		if ( gui::field_kept ( gui::text_field ( ui, "rule value", rule.value.get ( ), typed, place ) ) && !( typed == rule.value ) ) {
+
+			rule.value = typed;
+
+			return true;
+
+		}
+
+		gui::field_hint ( ui, value, setting ? setting->title : hints [ now ] );
+		ui.nodes [ value ].tip = rule.value;
+
+	}
+
+	bool browses = rule.deed == content::rule_deed::FOLDER;
+
+	gui::size ( ui, value, browses ? IMPORTING_MATCH_WIDTH - made.look.control_height - made.look.space_small : IMPORTING_MATCH_WIDTH, made.look.control_height );
+
+	if ( !browses )
+		return false;
+
+	int32_t browse = ui.nodes.count ( );
+
+	if ( shell_icon_tool ( made, "Pick the folder", "import_rule", gui::glyph::FOLDER, gui::tone::NONE ) )
+		made.tuning.browse = stock::writer ( ).add ( "import_rule does=folder match=" ).add ( actions_quoted ( rule.match ) ).add ( " place=" ).number ( place + 1 ).add ( " folder=" ).add ( actions_quoted ( stock::path_parent ( made.tuning.path ) ) ).add ( " with=" ).take ( );
+
+	gui::size ( ui, browse, made.look.control_height, made.look.control_height );
+
+	return false;
 
 }
 

@@ -1,5 +1,6 @@
 #include "content/parcels/parcels.h"
 #include "content/settings/defaults/defaults.h"
+#include "content/settings/ruling/ruling.h"
 #include "content/settings/known/known.h"
 #include "jobs/loops/loops.h"
 #include "os/files/files/files.h"
@@ -97,7 +98,7 @@ bool content::parcels_add ( const asset_links& links, const stock::text& file, s
 
 	parcel_item made;
 
-	if ( sidecars_is ( file ) || parcels_is ( file ) || stock::path_name ( file ) == DEFAULTS_FILE || !stock::path_relative_to ( file, links.root, made.path ) || !parcels_fits ( made.path ) || !there.add ( billet_key ( made.path ) ) )
+	if ( sidecars_is ( file ) || parcels_is ( file ) || ruling_is ( file ) || !stock::path_relative_to ( file, links.root, made.path ) || !parcels_fits ( made.path ) || !there.add ( billet_key ( made.path ) ) )
 		return false;
 
 	made.file = file;
@@ -291,7 +292,7 @@ bool content::parcels_plan ( const billet& from, const import_site& site, stock:
 
 		}
 
-		if ( entry.gone || sidecars_is ( entry.path ) || stock::path_name ( entry.path ) == DEFAULTS_FILE )
+		if ( entry.gone || sidecars_is ( entry.path ) || ruling_is ( entry.path ) )
 			continue;
 
 		parcel_step& made = out.emplace ( );

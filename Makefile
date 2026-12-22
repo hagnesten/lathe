@@ -282,6 +282,7 @@ SOURCES = \
 	src/content/settings/cuts/cuts.cpp \
 	src/content/settings/defaults/defaults.cpp \
 	src/content/settings/known/known.cpp \
+	src/content/settings/ruling/ruling.cpp \
 	src/content/sidecars/sidecars.cpp \
 	src/content/turned/turned.cpp \
 	src/fonts/builtin/icons/icons.cpp \
@@ -1360,6 +1361,7 @@ SOURCES = \
 	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/ropes_tests/ropes_tests.cpp \
 	src/tests/roving_tests/roving_tests.cpp \
+	src/tests/ruling_tests/ruling_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
@@ -1599,6 +1601,7 @@ SOURCES = \
 	src/workshop/revising/revising.cpp \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/roving/roving.cpp \
+	src/workshop/ruling/ruling.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
 	src/workshop/shaping/shaping.cpp \
@@ -1989,6 +1992,7 @@ HEADERS = \
 	src/content/settings/cuts/cuts.h \
 	src/content/settings/defaults/defaults.h \
 	src/content/settings/known/known.h \
+	src/content/settings/ruling/ruling.h \
 	src/content/sidecars/sidecars.h \
 	src/content/turned/turned.h \
 	src/fonts/builtin/icons/icons.h \
@@ -3096,6 +3100,7 @@ HEADERS = \
 	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/ropes_tests/ropes_tests.h \
 	src/tests/roving_tests/roving_tests.h \
+	src/tests/ruling_tests/ruling_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \
@@ -3337,6 +3342,7 @@ HEADERS = \
 	src/workshop/revising/revising.h \
 	src/workshop/rigging/rigging.h \
 	src/workshop/roving/roving.h \
+	src/workshop/ruling/ruling.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
 	src/workshop/shaping/shaping.h \

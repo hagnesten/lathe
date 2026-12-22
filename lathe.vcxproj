@@ -276,6 +276,7 @@
     <ClCompile Include="src\content\settings\cuts\cuts.cpp" />
     <ClCompile Include="src\content\settings\defaults\defaults.cpp" />
     <ClCompile Include="src\content\settings\known\known.cpp" />
+    <ClCompile Include="src\content\settings\ruling\ruling.cpp" />
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
     <ClCompile Include="src\content\turned\turned.cpp" />
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp" />
@@ -1328,6 +1329,7 @@
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
     <ClCompile Include="src\tests\ropes_tests\ropes_tests.cpp" />
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp" />
+    <ClCompile Include="src\tests\ruling_tests\ruling_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
@@ -1567,6 +1569,7 @@
     <ClCompile Include="src\workshop\revising\revising.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\roving\roving.cpp" />
+    <ClCompile Include="src\workshop\ruling\ruling.cpp" />
     <ClCompile Include="src\workshop\scripting\scripting.cpp" />
     <ClCompile Include="src\workshop\selecting\selecting.cpp" />
     <ClCompile Include="src\workshop\shaping\shaping.cpp" />
@@ -1957,6 +1960,7 @@
     <ClInclude Include="src\content\settings\cuts\cuts.h" />
     <ClInclude Include="src\content\settings\defaults\defaults.h" />
     <ClInclude Include="src\content\settings\known\known.h" />
+    <ClInclude Include="src\content\settings\ruling\ruling.h" />
     <ClInclude Include="src\content\sidecars\sidecars.h" />
     <ClInclude Include="src\content\turned\turned.h" />
     <ClInclude Include="src\fonts\builtin\icons\icons.h" />
@@ -3051,6 +3055,7 @@
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />
     <ClInclude Include="src\tests\ropes_tests\ropes_tests.h" />
     <ClInclude Include="src\tests\roving_tests\roving_tests.h" />
+    <ClInclude Include="src\tests\ruling_tests\ruling_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
@@ -3292,6 +3297,7 @@
     <ClInclude Include="src\workshop\revising\revising.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\roving\roving.h" />
+    <ClInclude Include="src\workshop\ruling\ruling.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />
     <ClInclude Include="src\workshop\selecting\selecting.h" />
     <ClInclude Include="src\workshop\shaping\shaping.h" />

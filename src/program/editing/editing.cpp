@@ -637,6 +637,36 @@ void program::editing_mixer_browse ( const doing_state& state, workshop::shell& 
 
 }
 
+void program::editing_rule_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text line = made.tuning.browse;
+	stock::text home = stock::path_normalize ( stock::path_parent ( made.tuning.path ) );
+	stock::text picked;
+	stock::text relative;
+
+	made.tuning.browse = stock::text ( );
+
+	if ( !state.at.game )
+		return;
+
+	if ( !os::dialog_supported ( ) ) {
+
+		workshop::shell_say ( made, "type the folder in the field; there is no folder dialog here" );
+
+		return;
+
+	}
+
+	if ( !shown || !os::dialog_pick_folder ( shown, "Pick the folder these files go to", home, picked ) )
+		return;
+
+	if ( stock::path_relative_to ( stock::path_normalize ( picked ), home, relative ) )
+		workshop::shell_act ( made, stock::writer ( ).add ( line ).add ( workshop::actions_quoted ( relative ) ).get ( ) );
+	else
+		workshop::shell_say ( made, "pick a folder inside the one the rule is in" );
+
+}
+
 void program::editing_turned_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text field = made.turning.browse;
@@ -1663,6 +1693,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( !made.mixing.browse.empty ( ) && feed.empty ( ) )
 			editing_mixer_browse ( state, made, shown );
+
+		if ( !made.tuning.browse.empty ( ) && feed.empty ( ) )
+			editing_rule_browse ( state, made, shown );
 
 		if ( !made.turning.browse.empty ( ) && feed.empty ( ) )
 			editing_turned_browse ( state, made, shown );

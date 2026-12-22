@@ -418,6 +418,8 @@ void workshop::tuning_read ( const action_context& at, tuning_state& state ) {
 
 	tuning_links ( at, state );
 	tuning_notes ( state );
+	state.rules_why = stock::text ( );
+	content::ruling_load ( stock::path_parent ( state.path ), state.rules, state.rules_why );
 
 	if ( !tuning_whole ( state.path ) )
 		return;

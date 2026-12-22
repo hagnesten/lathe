@@ -177,6 +177,42 @@ bool workshop::labeling_write ( const stock::text& project_folder, const stock::
 
 }
 
+bool workshop::labeling_brought ( const stock::text& project_folder, const stock::text& root, const stock::list < content::import_result >& brought, stock::text& why ) {
+
+	stock::list < file_labels > all;
+	bool read = false;
+
+	for ( const content::import_result& one : brought ) {
+
+		stock::text relative;
+
+		if ( !one.fine || one.labels.empty ( ) || !stock::path_relative_to ( one.to, root, relative ) )
+			continue;
+
+		if ( !read )
+			labeling_read ( project_folder, all );
+
+		read = true;
+
+		file_labels made;
+
+		made.path = relative;
+
+		if ( !content::ids_empty ( one.id ) )
+			made.id = content::ids_text ( one.id );
+
+		for ( int32_t i = 0; i < one.labels.count ( ) && i < LABELING_MOST; i++ )
+			made.labels.push ( one.labels [ i ] );
+
+		labeling_set ( all, relative, stock::list < stock::text > ( ) );
+		all.push ( stock::move ( made ) );
+
+	}
+
+	return !read || labeling_write ( project_folder, all, why );
+
+}
+
 int32_t workshop::labeling_follow ( const stock::text& project_folder, const content::asset_database& base ) {
 
 	stock::list < file_labels > all;

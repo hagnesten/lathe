@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "content/database/database.h"
+#include "content/importing/importing.h"
 
 #define LABELING_FILE "labels.lines"
 #define LABELING_SEARCHES "searches.lines"
@@ -39,6 +40,8 @@ namespace workshop {
 	void labeling_read ( const stock::text& project_folder, stock::list < file_labels >& out );
 
 	bool labeling_write ( const stock::text& project_folder, const stock::list < file_labels >& all, stock::text& why );
+
+	bool labeling_brought ( const stock::text& project_folder, const stock::text& root, const stock::list < content::import_result >& brought, stock::text& why );
 
 	int32_t labeling_follow ( const stock::text& project_folder, const content::asset_database& base );
 

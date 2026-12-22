@@ -151,6 +151,8 @@ namespace program {
 
 	void editing_mixer_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
+	void editing_rule_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
 	void editing_turned_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_material_browse ( const doing_state& state, workshop::shell& made, os::window* shown );

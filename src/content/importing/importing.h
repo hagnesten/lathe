@@ -7,6 +7,8 @@
 #include "stock/strings/text/text.h"
 #include "content/ids/ids.h"
 #include "content/kinds/kinds.h"
+#include "content/links/links.h"
+#include "content/settings/ruling/ruling.h"
 
 #define IMPORTING_NAMES_MOST 1000
 #define IMPORTING_DEEPEST 16
@@ -32,7 +34,8 @@ namespace content {
 		KEPT,
 		CLASH,
 		CODE,
-		WAITING
+		WAITING,
+		RULED
 
 	};
 
@@ -56,6 +59,7 @@ namespace content {
 		bool waiting = false;
 		bool packed = false;
 		import_left left = import_left::NONE;
+		stock::list < stock::text > labels;
 		stock::text why;
 
 	};
@@ -82,9 +86,17 @@ namespace content {
 
 	void importing_copy ( import_result& one );
 
+	void importing_rules ( import_plan& plan, const stock::text& root );
+
+	void importing_ruled ( import_plan& plan, import_result& one, const stock::list < import_rule >& rules, bool named, bool names );
+
+	void importing_mentions ( const import_plan& plan, asset_links& out );
+
 	bool importing_folders ( const stock::text& folder );
 
 	bool importing_claim ( import_plan& plan, const stock::text& path );
+
+	stock::text importing_folded ( const stock::text& path );
 
 	stock::text importing_free_name ( import_plan& plan, const stock::text& folder, const stock::text& name );
 

@@ -1,5 +1,6 @@
 #include "workshop/imports/imports.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/labeling/labeling.h"
 #include "workshop/listing/listing.h"
 #include "workshop/parcels/parcels.h"
 #include "content/importing/importing.h"
@@ -123,6 +124,9 @@ bool workshop::imports_files ( action_context& at, const action_values& given, a
 	if ( at.parcel )
 		parcels_clash_of ( done, *at.parcel );
 
+	if ( !labeling_brought ( at.game->folder, site.root, done, out.message ) )
+		return false;
+
 	return imports_report ( done, folder, out );
 
 }
@@ -153,6 +157,7 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 	int32_t tried = 0;
 	int32_t same = 0;
 	int32_t kept = 0;
+	int32_t ruled = 0;
 	int32_t packed = 0;
 	parcel_clash clash;
 	stock::text first_why;
@@ -166,6 +171,7 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 		packed += one.packed ? 1 : 0;
 		same += one.left == content::import_left::SAME ? 1 : 0;
 		kept += one.left == content::import_left::KEPT ? 1 : 0;
+		ruled += one.left == content::import_left::RULED ? 1 : 0;
 
 		if ( one.left != content::import_left::NONE )
 			continue;
@@ -215,6 +221,9 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 
 	if ( kept > 0 )
 		said.add ( "; " ).number ( kept ).add ( " of the game's own kept" );
+
+	if ( ruled > 0 )
+		said.add ( "; " ).number ( ruled ).add ( " left out by a rule" );
 
 	if ( clash.code > 0 )
 		said.add ( "; " ).number ( clash.code ).add ( clash.code == 1 ? " code file left out, code=true brings it" : " code files left out, code=true brings them" );

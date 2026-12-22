@@ -1,6 +1,7 @@
 #include "content/links/links.h"
 #include "content/database/database.h"
 #include "content/settings/defaults/defaults.h"
+#include "content/settings/ruling/ruling.h"
 #include "content/sidecars/sidecars.h"
 #include "image/decoding/decoding.h"
 #include "jobs/loops/loops.h"
@@ -108,7 +109,7 @@ content::link_role content::links_role ( const stock::text& path ) {
 	const char* code [ ] = { "cpp", "h", "hpp", "c" };
 	stock::text ending = stock::path_extension ( path );
 
-	if ( sidecars_is ( path ) || stock::path_name ( path ) == DEFAULTS_FILE )
+	if ( sidecars_is ( path ) || ruling_is ( path ) )
 		return link_role::NONE;
 
 	if ( kinds_of ( path ) != asset_kind::NONE )

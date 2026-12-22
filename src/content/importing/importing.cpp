@@ -30,6 +30,9 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 
 	}
 
+	if ( site )
+		importing_rules ( plan, stock::path_normalize ( site->root ) );
+
 	if ( seen )
 		seen->total.store ( out.count ( ) );
 
@@ -217,12 +220,137 @@ void content::importing_copy ( import_result& one ) {
 
 bool content::importing_claim ( import_plan& plan, const stock::text& path ) {
 
+	return !os::file_exists ( path ) && !os::file_exists ( sidecars_path ( path ) ) && plan.taken.add ( importing_folded ( path ) );
+
+}
+
+stock::text content::importing_folded ( const stock::text& path ) {
+
 	stock::writer folded;
 
 	for ( int32_t i = 0; i < path.size ( ); i++ )
 		folded.letter ( stock::lower ( path [ i ] ) );
 
-	return !os::file_exists ( path ) && !os::file_exists ( sidecars_path ( path ) ) && plan.taken.add ( stock::text ( folded.get ( ), folded.size ( ) ) );
+	return folded.take ( );
+
+}
+
+void content::importing_rules ( import_plan& plan, const stock::text& root ) {
+
+	stock::list < import_rule > rules;
+	stock::text gathered;
+	stock::text why;
+	asset_links links;
+	bool fine = true;
+	bool linked = false;
+
+	for ( import_result& one : plan.out ) {
+
+		stock::text folder = stock::path_parent ( one.to );
+
+		if ( !one.waiting || one.to.empty ( ) || one.to == one.from || !stock::path_holds ( root, folder ) )
+			continue;
+
+		if ( !( folder == gathered ) ) {
+
+			gathered = folder;
+			fine = ruling_gather ( root, folder, rules, why );
+
+		}
+
+		if ( !fine ) {
+
+			one.waiting = false;
+			one.why = why;
+
+			continue;
+
+		}
+
+		if ( !linked && ruling_moves ( rules ) ) {
+
+			importing_mentions ( plan, links );
+			linked = true;
+
+		}
+
+		int32_t found = links_find ( links, one.from );
+
+		importing_ruled ( plan, one, rules, found >= 0 && !links.files [ found ].users.empty ( ), found >= 0 && !links.files [ found ].uses.empty ( ) );
+
+	}
+
+}
+
+void content::importing_ruled ( import_plan& plan, import_result& one, const stock::list < import_rule >& rules, bool named, bool names ) {
+
+	stock::text folder = stock::path_parent ( one.to );
+	stock::text name = stock::path_name ( one.from );
+	ruled_file ruled;
+
+	ruling_judge ( rules, name, ruled );
+	one.labels = ruled.labels;
+
+	if ( named )
+		return;
+
+	if ( ruled.skipped ) {
+
+		one.waiting = false;
+		one.left = import_left::RULED;
+
+		return;
+
+	}
+
+	if ( names )
+		ruled.folder = stock::text ( );
+
+	if ( ruled.name == name && ruled.folder.empty ( ) )
+		return;
+
+	plan.taken.remove ( importing_folded ( one.to ) );
+
+	if ( !ruled.folder.empty ( ) )
+		folder = stock::path_join ( folder, ruled.folder );
+
+	if ( importing_folders ( folder ) ) {
+
+		one.to = importing_free_name ( plan, folder, ruled.name );
+
+		return;
+
+	}
+
+	one.waiting = false;
+	one.why = stock::writer ( ).add ( "cannot make " ).add ( folder ).take ( );
+
+}
+
+void content::importing_mentions ( const import_plan& plan, asset_links& out ) {
+
+	for ( const import_result& one : plan.out ) {
+
+		link_file made;
+
+		made.role = one.waiting ? links_role ( one.from ) : link_role::NONE;
+
+		if ( made.role == link_role::NONE || links_find ( out, one.from ) >= 0 )
+			continue;
+
+		made.path = one.from;
+		made.kind = kinds_of ( one.from );
+		os::file_size ( one.from, made.size );
+
+		if ( links_names ( made ) )
+			links_read ( made );
+
+		out.places.set ( links_key ( made.path ), out.files.count ( ) );
+		out.files.push ( stock::move ( made ) );
+
+	}
+
+	links_join ( out );
 
 }
 

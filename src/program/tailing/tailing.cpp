@@ -4,6 +4,7 @@
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/settings/defaults/defaults.h"
+#include "content/settings/ruling/ruling.h"
 #include "content/settings/known/known.h"
 #include "content/sidecars/sidecars.h"
 #include "play/hearing/hearing.h"
@@ -81,7 +82,7 @@ int32_t program::tailing_take ( tailing_state& state, const stock::list < os::wa
 
 		stock::list < stock::text > names;
 
-		if ( stock::path_name ( one.path ) == DEFAULTS_FILE ) {
+		if ( content::ruling_is ( one.path ) ) {
 
 			stock::list < content::billet_entry > packed;
 			stock::text beside = stock::path_parent ( one.path );

@@ -67,6 +67,24 @@ A change shows at once in the scene, the Content view and a running game. A soun
 
 Files are named from the game's folder and split by `|`.
 
+### Rules by name
+
+The page of a folder ends with its rules. A rule is a file name, with `*` for any letters and `?` for one, and what to do with files called that:
+
+| Rule | Does |
+| --- | --- |
+| `SM_*` rename `*` | Gives the file another name when it is imported. Each `*` of the new name is what a star of the old one found, and the ending stays: `SM_Rock.fbx` becomes `Rock.fbx` |
+| `*.psd` folder `source` | Puts the file in a folder below the one it was going to, made when it is not there |
+| `*_n.*` label `normals` | Gives it a [label](editor.md#searching-labels-and-saved-searches) |
+| `*.tmp` skip | Leaves it out |
+| `*_n.*` green `yes` | Gives it an import setting. This one counts for every file in the folder at once, whether it was imported before or after the rule |
+
+Rules count for the folders inside too. When two rename or file the same file, or give it the same setting, the one in the nearest folder counts, and in one folder the last. A setting picked for the file itself comes before all rules.
+
+A picture that a model in the same import names, or any other file one of them names, keeps its name and place, so nothing imported loses its parts. Files already in the game are never renamed.
+
+Rules are kept in `import.rules` in the folder. The actions are `import_rules`, `import_rule` and `import_rule_drop`, and `edit_undo` takes a change back. A rule file that cannot be read stops imports into its folder with the line that is wrong.
+
 ### The cache
 
 A picture or sound with settings is made once and kept in `.lathe/cache` in the game's folder, under a name taken from the hash of what the file holds and its settings. Moving or copying a file, or going back to earlier settings, makes nothing again. A damaged file in the cache is made again. The folder has its own `.gitignore`, can be deleted at any time, and is cut back to 4 GB when a project opens, oldest files first. Models are not kept there: their settings are applied each time one loads.

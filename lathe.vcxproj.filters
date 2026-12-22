@@ -844,6 +844,9 @@
     <Filter Include="src\content\settings\known">
       <UniqueIdentifier>{02F51A4A-B4CC-80B2-FA50-17A4A1D961A5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\settings\ruling">
+      <UniqueIdentifier>{D6630CF8-ECC1-F98F-7B0D-FAC62CC4CDDD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\sidecars">
       <UniqueIdentifier>{83BFA34A-B90D-5AF1-6680-FC131EA3F0A9}</UniqueIdentifier>
     </Filter>
@@ -4459,6 +4462,9 @@
     <Filter Include="src\tests\roving_tests">
       <UniqueIdentifier>{C6E1B15D-0224-D588-75DE-F0298B486AF1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ruling_tests">
+      <UniqueIdentifier>{741F4516-735C-9FE5-AB48-D4EB0EEB04EC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
@@ -5193,6 +5199,9 @@
     </Filter>
     <Filter Include="src\workshop\roving">
       <UniqueIdentifier>{C9949155-A357-B119-F5E2-3020D320DF2C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\ruling">
+      <UniqueIdentifier>{15A1B49C-B4E8-C2A7-788D-1FE967B97411}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\scripting">
       <UniqueIdentifier>{379A4889-428C-42C9-6A94-64724D524548}</UniqueIdentifier>
@@ -6410,6 +6419,9 @@
     </ClCompile>
     <ClCompile Include="src\content\settings\known\known.cpp">
       <Filter>src\content\settings\known</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\settings\ruling\ruling.cpp">
+      <Filter>src\content\settings\ruling</Filter>
     </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
       <Filter>src\content\sidecars</Filter>
@@ -9567,6 +9579,9 @@
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp">
       <Filter>src\tests\roving_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ruling_tests\ruling_tests.cpp">
+      <Filter>src\tests\ruling_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
     </ClCompile>
@@ -10283,6 +10298,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\roving\roving.cpp">
       <Filter>src\workshop\roving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\ruling\ruling.cpp">
+      <Filter>src\workshop\ruling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\scripting\scripting.cpp">
       <Filter>src\workshop\scripting</Filter>
@@ -11449,6 +11467,9 @@
     </ClInclude>
     <ClInclude Include="src\content\settings\known\known.h">
       <Filter>src\content\settings\known</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\settings\ruling\ruling.h">
+      <Filter>src\content\settings\ruling</Filter>
     </ClInclude>
     <ClInclude Include="src\content\sidecars\sidecars.h">
       <Filter>src\content\sidecars</Filter>
@@ -14732,6 +14753,9 @@
     <ClInclude Include="src\tests\roving_tests\roving_tests.h">
       <Filter>src\tests\roving_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\ruling_tests\ruling_tests.h">
+      <Filter>src\tests\ruling_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>
     </ClInclude>
@@ -15454,6 +15478,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\roving\roving.h">
       <Filter>src\workshop\roving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\ruling\ruling.h">
+      <Filter>src\workshop\ruling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\scripting\scripting.h">
       <Filter>src\workshop\scripting</Filter>

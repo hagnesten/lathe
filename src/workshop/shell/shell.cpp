@@ -8,6 +8,7 @@
 #include "content/kinds/kinds.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "content/naming/naming.h"
+#include "content/settings/ruling/ruling.h"
 #include "world/assets/assets.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
@@ -2028,7 +2029,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		if ( ( cuts || content::kinds_of ( source ) != content::asset_kind::NONE ) && ( side ? os::file_exists ( source ) : one.change != os::watch_change::REMOVED ) && changed.add ( source ) )
 			reload.push ( source );
 
-		if ( stock::path_name ( path ) == DEFAULTS_FILE )
+		if ( content::ruling_is ( path ) )
 			made.defaults_changed.push ( stock::path_parent ( path ) );
 
 		if ( path.ends ( FLESH_ENDING ) && changed.add ( path ) )
@@ -2044,7 +2045,6 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 
 	if ( !changes.empty ( ) ) {
 
-		parcels_clash_of ( run.brought, made.parcel );
 		made.content.read_at = SHELL_NEVER;
 		made.content.tree_at = SHELL_NEVER;
 
@@ -2066,12 +2066,13 @@ void workshop::shell_defaults_changed ( shell& made, stock::list < stock::text >
 	for ( const stock::text& folder : made.defaults_changed ) {
 
 		stock::list < content::folder_default > given;
+		stock::list < content::import_rule > rules;
 		stock::text why;
 
 		if ( !folders.add ( folder ) )
 			continue;
 
-		if ( !content::defaults_load ( folder, given, why ) )
+		if ( !content::defaults_load ( folder, given, why ) || !content::ruling_load ( folder, rules, why ) )
 			shell_say ( made, why.get ( ) );
 
 		for ( const content::asset_record& record : made.intake.base.records )
@@ -2177,7 +2178,17 @@ void workshop::shell_brought ( shell& made ) {
 		if ( done.fine && end > 0 )
 			made.content.picked = done.value.part ( 0, end );
 
+		stock::text why;
+
+		if ( made.at && made.at->game && !labeling_brought ( made.at->game->folder, run.order.root, run.brought, why ) ) {
+
+			shell_say ( made, why.get ( ) );
+			made.status_wrong = true;
+
+		}
+
 		parcels_clash_of ( run.brought, made.parcel );
+		made.content.labels_at = SHELL_NEVER;
 		made.content.read_at = SHELL_NEVER;
 		made.content.tree_at = SHELL_NEVER;
 
@@ -2239,7 +2250,11 @@ void workshop::shell_say ( shell& made, const char* words ) {
 
 stock::text workshop::shell_sentence ( const stock::text& words ) {
 
-	if ( words.empty ( ) || words [ 0 ] < 'a' || words [ 0 ] > 'z' )
+	int32_t first = words.find ( " " );
+	int32_t slash = words.find ( "/" );
+	bool path = slash >= 0 && ( first < 0 || slash < first );
+
+	if ( words.empty ( ) || path || words [ 0 ] < 'a' || words [ 0 ] > 'z' )
 		return words;
 
 	return stock::writer ( ).letter ( static_cast < char > ( words [ 0 ] - 32 ) ).add ( words.get ( ) + 1 ).take ( );
