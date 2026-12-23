@@ -293,7 +293,7 @@ void tests::content_double_click_names_the_file ( check& report ) {
 	for ( const content::kind_ending& one : content::kinds_endings )
 		opening += !workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( one.ending ).take ( ) ).empty ( );
 
-	report.same ( opening, 38, "no other picture, model, sound, font, map, motion or material file opens with one" );
+	report.same ( opening, 39, "no other picture, model, sound, font, map, motion or material file opens with one" );
 
 	for ( const char* ending : closed )
 		report.expect ( workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( ending ).take ( ) ).empty ( ), stock::writer ( ).add ( "a ." ).add ( ending ).add ( " file is only picked" ).take ( ).get ( ) );

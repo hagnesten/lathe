@@ -342,7 +342,7 @@ void tests::ship_takes_what_the_game_uses ( check& report ) {
 	asked.module = stock::path_join ( root, "module" );
 
 	stock::text scene ( "lathe scene 1\n@1 entity\n@1 name.value \"Ready... go\"\n@1 sprite_2d.picture \"art/hero.png\"\n@2 entity\n@2 model_3d.path \"models/box.gltf\"\n@2 animator_3d.machine \"machines/hero.machine\"\n@2 ragdoll_3d.description \"models/fall.ragdoll\"\n" );
-	bool fine = ship::ship_files ( asked, scene, made ) && ship::ship_code_files ( asked, made );
+	bool fine = ship::ship_files ( asked, scene, made );
 
 	report.expect ( fine, made.problem.empty ( ) ? "everything the scene and the code name is found" : made.problem.get ( ) );
 
@@ -393,20 +393,18 @@ void tests::ship_takes_materials_whole ( check& report ) {
 		asked.module = stock::path_join ( root, "module" );
 		asked.pictures = graphics::pack_care::QUICK;
 
-		bool fine = ship::ship_files ( asked, scene, made ) && ship::ship_code_files ( asked, made );
-		int32_t files = made.packed.count ( );
+		bool fine = ship::ship_files ( asked, scene, made );
 
 		report.expect ( fine, made.problem.empty ( ) ? ( coded ? "a material only the code names" : "a material the scene names" ) : made.problem.get ( ) );
 
 		for ( const char* one : wanted )
 			report.expect ( made.packed_keys.has ( content::billet_key ( stock::text ( one ) ) ), one );
 
-		report.same ( files, static_cast < int32_t > ( sizeof ( wanted ) / sizeof ( wanted [ 0 ] ) ), "ships with its parent, layer, pictures and code, and nothing else" );
-		report.expect ( ship::ship_packs ( asked, made ), "its pictures are packed" );
 
 		for ( const content::billet_source& one : made.packed )
 			packed += one.path.starts ( PACKS_SHIPPED "/" ) ? 1 : 0;
 
+		report.same ( made.packed.count ( ) - packed, static_cast < int32_t > ( sizeof ( wanted ) / sizeof ( wanted [ 0 ] ) ), "ships with its parent, layer, pictures and code, and nothing else" );
 		report.same ( packed, 1, "the one real picture goes in packed too" );
 
 	}

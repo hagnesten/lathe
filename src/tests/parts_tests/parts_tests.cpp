@@ -64,7 +64,7 @@ bool tests::parts_ship ( const ship::ship_request& asked, const char* scene, shi
 
 	made = ship::ship_result ( );
 
-	return ship::ship_files ( asked, stock::text ( scene ), made ) && ship::ship_part_files ( asked, made ) && ship::ship_pack ( asked, made );
+	return ship::ship_files ( asked, stock::text ( scene ), made ) && ship::ship_pack ( asked, made );
 
 }
 

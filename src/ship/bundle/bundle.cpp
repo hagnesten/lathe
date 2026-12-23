@@ -157,7 +157,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	ship_step ( result, "Copy the parts" );
 
-	if ( !ship_files ( asked, scene_text, result ) || !ship_part_files ( asked, result ) || !ship_code_files ( asked, result ) || !ship_packs ( asked, result ) || !ship_levels ( asked, result ) )
+	if ( !ship_files ( asked, scene_text, result ) || !ship_levels ( asked, result ) )
 		return false;
 
 	ship_step ( result, "Find the files" );
@@ -593,6 +593,12 @@ bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_r
 }
 
 bool ship::ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result ) {
+
+	return ship_scene_assets ( asked, scene, result ) && ship_part_files ( asked, result ) && ship_code_files ( asked, result ) && ship_packs ( asked, result );
+
+}
+
+bool ship::ship_scene_assets ( const ship_request& asked, const stock::text& scene, ship_result& result ) {
 
 	stock::list < stock::text > named;
 

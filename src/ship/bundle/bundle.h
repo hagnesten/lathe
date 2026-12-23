@@ -93,6 +93,8 @@ namespace ship {
 
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
 
+	bool ship_scene_assets ( const ship_request& asked, const stock::text& scene, ship_result& result );
+
 	bool ship_levels ( const ship_request& asked, ship_result& result );
 
 	bool ship_inside ( const stock::text& relative );

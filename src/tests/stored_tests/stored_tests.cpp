@@ -124,7 +124,7 @@ void tests::stored_models_ship_with_their_settings ( check& report ) {
 	asked.build = stock::path_join ( root, "build" );
 	asked.out = out;
 
-	bool fine = ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 model_3d.path \"models/box.obj\"\n" ), made ) && ship::ship_code_files ( asked, made ) && ship::ship_pack ( asked, made );
+	bool fine = ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 model_3d.path \"models/box.obj\"\n" ), made ) && ship::ship_pack ( asked, made );
 
 	served.close ( );
 	report.expect ( fine && made.packed.count ( ) == 1 && made.packed [ 0 ].path == "models/box.obj", made.problem.empty ( ) ? "a model ships as one file, its materials inside" : made.problem.get ( ) );
