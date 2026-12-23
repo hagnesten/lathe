@@ -150,6 +150,10 @@ namespace code {
 		int32_t main_file = 0;
 		int32_t last_line = 0;
 		int64_t produced = 0;
+		int32_t c_year = 0;
+
+		os::system_kind system = os::system_kind::WINDOWS;
+
 		bool stopped = false;
 		bool digests = false;
 

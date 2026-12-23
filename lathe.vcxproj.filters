@@ -520,6 +520,9 @@
     <Filter Include="src\code\compile\front\overloads">
       <UniqueIdentifier>{B013F62A-82ED-C201-EAD7-648F3491C4AB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\own_headers">
+      <UniqueIdentifier>{6B2AEF27-CC30-E20A-3AEA-AD54D86A65B2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\padding">
       <UniqueIdentifier>{4E407E2E-2A28-717D-B9E5-BB4ACA9A8DE2}</UniqueIdentifier>
     </Filter>
@@ -6468,6 +6471,9 @@
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp">
       <Filter>src\code\compile\front\overloads</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\own_headers\own_headers.cpp">
+      <Filter>src\code\compile\front\own_headers</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\padding\padding.cpp">
       <Filter>src\code\compile\front\padding</Filter>
     </ClCompile>
@@ -11824,6 +11830,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\overloads\overloads.h">
       <Filter>src\code\compile\front\overloads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\own_headers\own_headers.h">
+      <Filter>src\code\compile\front\own_headers</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\padding\padding.h">
       <Filter>src\code\compile\front\padding</Filter>

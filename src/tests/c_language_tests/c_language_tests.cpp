@@ -329,16 +329,51 @@ void tests::c_atomic_values_change_in_one_step ( check& report ) {
 
 }
 
+void tests::c_language_program ( const char* letters, const char* language, int32_t status, check& report ) {
+
+	bool linux = os::system_now ( ) == os::system_kind::LINUX;
+	code::toolset tools;
+	stock::text folder;
+
+	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		report.skip ( "this needs the headers and libraries of a C compiler" );
+
+		return;
+
+	}
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text source = files_in ( folder, "program.c" );
+	stock::text program = files_in ( folder, "program.exe" );
+
+	os::file_save ( source, letters, stock::length ( letters ) );
+
+	for ( int32_t level = 0; level <= 2; level += 2 ) {
+
+		code::command_options options;
+		stock::writer printed;
+
+		options.sources.push ( source );
+		options.level = level;
+		options.c_language = language;
+		options.compile_only = linux;
+		options.output = linux ? files_in ( folder, "program.o" ) : program;
+
+		if ( report.expect ( code::command_run ( options, printed ) == 0, printed.get ( ) ) && ( !linux || exceptions_link ( tools, options.output, stock::text ( ), program, report ) ) )
+			linux_object_run ( program, status, report );
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
 void tests::c_programs_use_the_c_library ( check& report ) {
 
-	const char* letters = R"(
-		#include <assert.h>
-		#include <errno.h>
-		#include <setjmp.h>
-		#include <stdarg.h>
-		#include <stdio.h>
-		#include <stdlib.h>
-		#include <string.h>
+	const char* letters = "#include <assert.h>\n#include <errno.h>\n#include <setjmp.h>\n#include <stdarg.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n" R"(
 		static jmp_buf back;
 		static void leave ( int depth ) { char room [ depth * 100 ]; room [ depth ] = 1; if ( depth == 3 ) longjmp ( back, room [ 3 ] + 4 ); leave ( depth + 1 ); }
 		static int returns ( int n ) { int held [ n ]; held [ n - 1 ] = 20; int from = setjmp ( back ); if ( from == 0 ) leave ( 1 ); return held [ n - 1 ] + from; }
@@ -356,42 +391,7 @@ void tests::c_programs_use_the_c_library ( check& report ) {
 			return errno == ERANGE ? 74 : 3;
 		}
 	)";
-	bool linux = os::system_now ( ) == os::system_kind::LINUX;
-	code::toolset tools;
-	stock::text folder;
-
-	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
-
-		report.skip ( "this needs the headers and libraries of a C compiler" );
-
-		return;
-
-	}
-
-	if ( !files_scratch ( report, folder ) )
-		return;
-
-	stock::text source = files_in ( folder, "library.c" );
-	stock::text program = files_in ( folder, "library.exe" );
-
-	os::file_save ( source, letters, stock::length ( letters ) );
-
-	for ( int32_t level = 0; level <= 2; level += 2 ) {
-
-		code::command_options options;
-		stock::writer printed;
-
-		options.sources.push ( source );
-		options.level = level;
-		options.compile_only = linux;
-		options.output = linux ? files_in ( folder, "library.o" ) : program;
-
-		if ( report.expect ( code::command_run ( options, printed ) == 0, printed.get ( ) ) && ( !linux || exceptions_link ( tools, options.output, stock::text ( ), program, report ) ) )
-			linux_object_run ( program, 74, report );
-
-	}
-
-	files_clean ( report, folder );
+	c_language_program ( letters, LANGUAGE_C_17, 74, report );
 
 }
 
@@ -441,6 +441,45 @@ void tests::c_23_has_its_own_words ( check& report ) {
 
 }
 
+void tests::c_literals_say_how_long_they_last ( check& report ) {
+
+	c_language_runs ( R"(
+		struct pair { int a, b; };
+		static int* far = ( static int [ ] ) { 1, 2 };
+		static int* kept ( void ) { return ( static int [ ] ) { 4, 5 }; }
+		static const struct pair* both ( void ) { return & ( static constexpr struct pair ) { 8, 9 }; }
+		int failed ( void ) {
+			static_assert ( ( constexpr int ) { 7 } == 7 );
+			kept ( ) [ 1 ]++;
+			if ( kept ( ) [ 1 ] != 6 || far [ 1 ] != 2 || both ( )->b != 9 || both ( ) != both ( ) ) return 1;
+			const int* at = & ( constexpr int ) { 3 };
+			return *at + ( register int ) { 4 } == 7 ? 0 : 2;
+		}
+	)", LANGUAGE_C_23, "[6.5.3.6] compound literals with a storage class", report );
+
+}
+
+void tests::c_23_headers_are_there_everywhere ( check& report ) {
+
+	c_language_program ( "#include <float.h>\n#include <limits.h>\n#include <stdarg.h>\n#include <stdbit.h>\n#include <stdckdint.h>\n#include <stddef.h>\n#include <stdint.h>\n" R"(
+		static int sum ( ... ) { va_list all; va_start ( all ); int a = va_arg ( all, int ), b = va_arg ( all, int ); va_end ( all ); return a + b; }
+		int main ( void ) {
+			nullptr_t none = nullptr;
+			short small;
+			int whole;
+			unsigned char bits = 0x2C;
+			if ( none != nullptr || sum ( 5, 6 ) != 11 ) return 1;
+			if ( !ckd_add ( &small, 30000, 3000 ) || small != -32536 || ckd_mul ( &whole, 70000, 7 ) || whole != 490000 || ckd_sub ( &whole, 1u, 2u ) || whole != -1 ) return 2;
+			if ( stdc_leading_zeros ( bits ) != 2 || stdc_trailing_zeros ( bits ) != 2 || stdc_count_ones ( bits ) != 3 || stdc_count_zeros ( bits ) != 5 || stdc_leading_ones ( ~0ull << 60 ) != 4 || stdc_trailing_ones ( 7u ) != 3 ) return 3;
+			if ( stdc_first_leading_one ( bits ) != 3 || stdc_first_trailing_one ( bits ) != 3 || stdc_first_leading_zero ( 1ull << 63 ) != 2 || stdc_first_trailing_zero ( ( unsigned short ) 65535 ) != 0 ) return 4;
+			if ( stdc_has_single_bit ( bits ) || stdc_bit_width ( bits ) != 6 || stdc_bit_floor ( bits ) != 32 || stdc_bit_ceil ( bits ) != 64 || stdc_bit_ceil ( 0u ) != 1 || stdc_bit_floor ( 0u ) != 0 ) return 5;
+			if ( BOOL_WIDTH != 1 || LLONG_WIDTH != 64 || BITINT_MAXWIDTH < 64 || SIZE_WIDTH != 64 || INT16_WIDTH != 16 || FLT_NORM_MAX != FLT_MAX ) return 6;
+			return sum ( 80, 3 ) == 83 ? 83 : ( unreachable ( ), 7 );
+		}
+	)", LANGUAGE_C_23, 83, report );
+
+}
+
 void tests::c_mistakes_are_refused ( check& report ) {
 
 	c_language_refuses ( "struct pair { int a; };\nstruct pair { int a; };\n", "this class is defined twice", 2, 8, report );
@@ -465,6 +504,8 @@ void tests::c_language_tests ( suite& into ) {
 	into.add ( "c_atomic_values_change_in_one_step", c_atomic_values_change_in_one_step );
 	into.add ( "c_programs_use_the_c_library", c_programs_use_the_c_library );
 	into.add ( "c_23_has_its_own_words", c_23_has_its_own_words );
+	into.add ( "c_literals_say_how_long_they_last", c_literals_say_how_long_they_last );
+	into.add ( "c_23_headers_are_there_everywhere", c_23_headers_are_there_everywhere );
 	into.add ( "c_mistakes_are_refused", c_mistakes_are_refused );
 
 }

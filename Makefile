@@ -187,6 +187,7 @@ SOURCES = \
 	src/code/compile/front/ordering/ordering.cpp \
 	src/code/compile/front/outside/outside.cpp \
 	src/code/compile/front/overloads/overloads.cpp \
+	src/code/compile/front/own_headers/own_headers.cpp \
 	src/code/compile/front/padding/padding.cpp \
 	src/code/compile/front/passing/passing.cpp \
 	src/code/compile/front/permission/permission.cpp \
@@ -2000,6 +2001,7 @@ HEADERS = \
 	src/code/compile/front/ordering/ordering.h \
 	src/code/compile/front/outside/outside.h \
 	src/code/compile/front/overloads/overloads.h \
+	src/code/compile/front/own_headers/own_headers.h \
 	src/code/compile/front/padding/padding.h \
 	src/code/compile/front/passing/passing.h \
 	src/code/compile/front/permission/permission.h \

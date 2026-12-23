@@ -181,6 +181,7 @@
     <ClCompile Include="src\code\compile\front\ordering\ordering.cpp" />
     <ClCompile Include="src\code\compile\front\outside\outside.cpp" />
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp" />
+    <ClCompile Include="src\code\compile\front\own_headers\own_headers.cpp" />
     <ClCompile Include="src\code\compile\front\padding\padding.cpp" />
     <ClCompile Include="src\code\compile\front\passing\passing.cpp" />
     <ClCompile Include="src\code\compile\front\permission\permission.cpp" />
@@ -1968,6 +1969,7 @@
     <ClInclude Include="src\code\compile\front\ordering\ordering.h" />
     <ClInclude Include="src\code\compile\front\outside\outside.h" />
     <ClInclude Include="src\code\compile\front\overloads\overloads.h" />
+    <ClInclude Include="src\code\compile\front\own_headers\own_headers.h" />
     <ClInclude Include="src\code\compile\front\padding\padding.h" />
     <ClInclude Include="src\code\compile\front\passing\passing.h" />
     <ClInclude Include="src\code\compile\front\permission\permission.h" />

@@ -1,4 +1,6 @@
 #include "code/compile/front/expand/expand.h"
+#include "code/compile/front/own_headers/own_headers.h"
+#include "code/compile/front/predefined/predefined.h"
 #include "code/compile/front/supplied/supplied.h"
 #include "code/reflect/gather/gather.h"
 #include "stock/memory/bytes/bytes.h"
@@ -10,6 +12,8 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 	into.report = &report;
 	into.made.tag = stock::memory_tag::CODE;
 	into.digests = settings.digests;
+	into.system = settings.system;
+	into.c_year = predefined_c_year ( settings.language );
 
 	if ( names.entries.empty ( ) )
 		names_start ( names, settings.system );
@@ -787,9 +791,9 @@ void code::expand_include ( expander& into, const piece& at, stock::list < piece
 
 	if ( file < 0 ) {
 
+		const char* own = own_headers_text ( found );
 		stock::list < uint8_t > bytes;
-
-		os::file_error bad = expand_read ( found, FILES_LOAD_MOST, EXPAND_MOST_FILE_BYTES, bytes );
+		os::file_error bad = own ? os::file_error::NONE : expand_read ( found, FILES_LOAD_MOST, EXPAND_MOST_FILE_BYTES, bytes );
 
 		if ( bad == os::file_error::TOO_LARGE ) {
 
@@ -810,9 +814,11 @@ void code::expand_include ( expander& into, const piece& at, stock::list < piece
 
 		}
 
-		file = expand_add_file ( into, found, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+		file = own ? expand_add_file ( into, found, own, stock::length ( own ) ) : expand_add_file ( into, found, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 		into.files [ file ].found_in = found_in;
-		into.included.push ( found );
+
+		if ( !own )
+			into.included.push ( found );
 
 	}
 
@@ -1073,6 +1079,9 @@ bool code::expand_find_include ( expander& into, const stock::text& asked, bool 
 
 	}
 
+	if ( angled && !next && own_headers_find ( into, plain, true, found ) )
+		return true;
+
 	if ( next && current >= 0 )
 		start = into.files [ current ].found_in + 1;
 
@@ -1091,7 +1100,7 @@ bool code::expand_find_include ( expander& into, const stock::text& asked, bool 
 
 	}
 
-	return false;
+	return !next && own_headers_find ( into, plain, false, found );
 
 }
 

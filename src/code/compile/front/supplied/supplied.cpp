@@ -45,6 +45,7 @@ constinit const code::supplied_function code::supplied_functions [ SUPPLIED_COUN
 	{ "__builtin_frame_address", supplied_kind::FRAME },
 	{ "__builtin_va_start", supplied_kind::REST_START },
 	{ "__va_start", supplied_kind::REST_START },
+	{ "__builtin_c23_va_start", supplied_kind::REST_START },
 	{ "__builtin_va_arg", supplied_kind::REST_NEXT },
 	{ "__builtin_va_copy", supplied_kind::REST_COPY },
 	{ "__builtin_va_end", supplied_kind::REST_END },

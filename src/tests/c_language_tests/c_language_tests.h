@@ -6,6 +6,8 @@ namespace tests {
 
 	void c_language_runs ( const char* letters, const char* language, const char* what, check& report );
 
+	void c_language_program ( const char* letters, const char* language, int32_t status, check& report );
+
 	void c_language_said ( const char* letters, const char* language, const char* message, int32_t line, int32_t column, bool refused, check& report );
 
 	void c_language_refuses ( const char* letters, const char* message, int32_t line, int32_t column, check& report );
@@ -29,6 +31,10 @@ namespace tests {
 	void c_programs_use_the_c_library ( check& report );
 
 	void c_23_has_its_own_words ( check& report );
+
+	void c_literals_say_how_long_they_last ( check& report );
+
+	void c_23_headers_are_there_everywhere ( check& report );
 
 	void c_mistakes_are_refused ( check& report );
 

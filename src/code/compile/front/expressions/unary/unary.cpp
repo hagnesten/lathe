@@ -506,13 +506,18 @@ code::operand code::expressions_unary ( translation& t ) {
 
 			t.at++;
 
+			compound_storage storage;
+
+			if ( t.c_year >= 2023 )
+				c_compound_storage ( t, storage );
+
 			int32_t type = declarations_try_type ( t );
 
 			if ( type != 0 && t.c_year > 0 && read_mark ( t, ")" ) && read_mark ( t, "{", 1 ) ) {
 
 				t.at++;
 
-				return expressions_postfix ( t, c_compound ( t, type, place ) );
+				return expressions_postfix ( t, c_compound ( t, type, storage, place ) );
 
 			}
 

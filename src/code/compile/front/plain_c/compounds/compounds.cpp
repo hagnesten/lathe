@@ -1,15 +1,32 @@
 #include "code/compile/front/plain_c/compounds/compounds.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/plain_c/filling/filling.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 
-code::operand code::c_compound ( translation& t, int32_t type, int32_t place ) {
+void code::c_compound_storage ( translation& t, compound_storage& storage ) {
+
+	for ( ;; ) {
+
+		if ( read_take ( t, KEYWORD_STATIC ) )
+			storage.lasting = true;
+		else if ( read_take ( t, KEYWORD_CONSTEXPR ) )
+			storage.constant = true;
+		else if ( !read_take ( t, KEYWORD_REGISTER ) )
+			return;
+
+	}
+
+}
+
+code::operand code::c_compound ( translation& t, int32_t type, const compound_storage& storage, int32_t place ) {
 
 	operand made;
 
@@ -19,12 +36,15 @@ code::operand code::c_compound ( translation& t, int32_t type, int32_t place ) {
 	if ( !scopes_complete ( t, type, place ) )
 		return expressions_bad ( );
 
+	if ( storage.constant )
+		type = types_qualified ( t.types, type, types_qualifiers ( t.types, type ) | TYPES_CONST );
+
 	made.kind = operand_kind::ADDRESS;
 	made.lvalue = true;
 	made.type = type;
 	made.place = place;
 
-	if ( t.emit >= 0 ) {
+	if ( t.emit >= 0 && !storage.lasting && !storage.constant ) {
 
 		init_place at;
 
@@ -41,7 +61,19 @@ code::operand code::c_compound ( translation& t, int32_t type, int32_t place ) {
 	t.module.symbols [ symbol ].local = true;
 	made.global = symbol;
 
-	return initialize_global ( t, symbol, type, place ) ? made : expressions_bad ( );
+	if ( !storage.constant )
+		return initialize_global ( t, symbol, type, place ) ? made : expressions_bad ( );
+
+	int32_t index = t.variables.count ( );
+	variable& held = t.variables.emplace ( );
+
+	held.type = type;
+	held.storage = storage_kind::GLOBAL;
+	held.symbol = symbol;
+	held.place = place;
+	declarations_learn ( t, index, true );
+
+	return initialize_global ( t, symbol, type, place ) ? expressions_variable ( t, index, place ) : expressions_bad ( );
 
 }
 

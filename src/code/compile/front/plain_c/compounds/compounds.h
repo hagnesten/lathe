@@ -4,7 +4,16 @@
 
 namespace code {
 
-	operand c_compound ( translation& t, int32_t type, int32_t place );
+	struct compound_storage {
+
+		bool lasting = false;
+		bool constant = false;
+
+	};
+
+	void c_compound_storage ( translation& t, compound_storage& storage );
+
+	operand c_compound ( translation& t, int32_t type, const compound_storage& storage, int32_t place );
 
 	operand c_generic ( translation& t );
 

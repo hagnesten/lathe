@@ -23,12 +23,12 @@ void code::predefined_write ( const char* language, os::system_kind system, bool
 
 void code::predefined_write_c ( const char* language, os::system_kind system, bool strict, stock::writer& out ) {
 
-	out.add ( "#define __STDC_VERSION__ " ).add ( language ).add ( "\n#define __STDC_NO_COMPLEX__ 1\n#define __STDC_NO_VLA__ 1\n" );
+	out.add ( "#define __STDC_VERSION__ " ).add ( language ).letter ( '\n' );
 
 	if ( system == os::system_kind::LINUX )
 		out.add ( "#define __STDC__ 1\n" ).add ( strict ? "#define __STRICT_ANSI__ 1\n" : "#define linux 1\n#define unix 1\n" );
 	else
-		out.add ( "#define __STDC_NO_THREADS__ 1\n" );
+		out.add ( "#define __STDC_NO_COMPLEX__ 1\n#define __STDC_NO_THREADS__ 1\n" );
 
 }
 
