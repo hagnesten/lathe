@@ -67,15 +67,21 @@ namespace tests {
 
 	void solids_show_past_a_corner_on_the_graphics_card ( check& report );
 
-	bool solids_game_start ( play::play_state& into, int32_t which );
+	void solids_game_effects ( world::world& in, world::entity eye, world::entity floor, int32_t which, const float* color );
 
-	bool solids_games_draw ( gpu::device on, const stock::text& root, int32_t first, int32_t count, stock::list < uint8_t >& pixels, stock::text& why );
+	bool solids_game_start ( play::play_state& into, int32_t which, bool effects );
 
-	void solids_games_compare ( check& report, gpu::device on, const char* where );
+	bool solids_games_draw ( gpu::device on, const stock::text& root, bool effects, int32_t first, int32_t count, stock::list < uint8_t >& pixels, stock::text& why );
+
+	void solids_games_compare ( check& report, gpu::device on, bool effects, const char* where );
 
 	void solids_games_look_as_they_do_alone ( check& report );
 
 	void solids_games_look_as_they_do_alone_on_the_graphics_card ( check& report );
+
+	void solids_games_keep_their_effects ( check& report );
+
+	void solids_games_keep_their_effects_on_the_graphics_card ( check& report );
 
 	void solids_tests ( suite& into );
 

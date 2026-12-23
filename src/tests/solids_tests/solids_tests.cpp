@@ -765,7 +765,45 @@ void tests::solids_corners_draw ( check& report, gpu::device on, const char* whe
 
 }
 
-bool tests::solids_game_start ( play::play_state& into, int32_t which ) {
+void tests::solids_game_effects ( world::world& in, world::entity eye, world::entity floor, int32_t which, const float* color ) {
+
+	float more = static_cast < float > ( which + 1 );
+	lathe::crease_3d creases;
+	lathe::mirror_3d mirror;
+	lathe::focus_3d focus;
+	lathe::motion_3d motion;
+	lathe::fog_3d fog;
+	lathe::decal_3d mark;
+	lathe::mesh_3d shine;
+	lathe::position place;
+	lathe::rotation turn;
+	stock::quaternion down = stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, -stock::pi_float * 0.5f );
+	world::entity laid = world::world_create ( in );
+
+	creases.reach = 0.4f * more;
+	mirror.strength = 0.3f * more;
+	focus.distance = 2.0f * more;
+	focus.blur = 4.0f;
+	fog.density = 0.03f * more;
+	shine.metal = 1.0f;
+	shine.rough = 0.05f;
+	place.value = { 0.2 * which, -1.1, -4.0 };
+	stock::bytes_copy ( &turn.value, &down, 16 );
+	stock::bytes_copy ( &fog.color, color, 16 );
+	stock::bytes_copy ( &mark.color, color, 16 );
+	world::cells_put ( in, eye, in.types.crease_3d, creases );
+	world::cells_put ( in, eye, in.types.mirror_3d, mirror );
+	world::cells_put ( in, eye, in.types.focus_3d, focus );
+	world::cells_put ( in, eye, in.types.motion_3d, motion );
+	world::cells_put ( in, floor, in.types.fog_3d, fog );
+	world::cells_put ( in, floor, in.types.mesh_3d, shine );
+	world::cells_put ( in, laid, in.types.position, place );
+	world::cells_put ( in, laid, in.types.rotation, turn );
+	world::cells_put ( in, laid, in.types.decal_3d, mark );
+
+}
+
+bool tests::solids_game_start ( play::play_state& into, int32_t which, bool effects ) {
 
 	const float colors [ 3 ] [ 4 ] = { { 1.0f, 0.3f, 0.3f, 1.0f }, { 0.3f, 1.0f, 0.3f, 1.0f }, { 0.4f, 0.4f, 1.0f, 1.0f } };
 	const float bright [ 3 ] = { 0.05f, 0.6f, 4.0f };
@@ -834,11 +872,14 @@ bool tests::solids_game_start ( play::play_state& into, int32_t which ) {
 
 	}
 
+	if ( effects && which != 1 )
+		solids_game_effects ( in, eye, floor, which, colors [ which ] );
+
 	return play::play_start ( into, in, modules );
 
 }
 
-bool tests::solids_games_draw ( gpu::device on, const stock::text& root, int32_t first, int32_t count, stock::list < uint8_t >& pixels, stock::text& why ) {
+bool tests::solids_games_draw ( gpu::device on, const stock::text& root, bool effects, int32_t first, int32_t count, stock::list < uint8_t >& pixels, stock::text& why ) {
 
 	solids_corners all;
 	bool fine = true;
@@ -849,7 +890,7 @@ bool tests::solids_games_draw ( gpu::device on, const stock::text& root, int32_t
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		all.plays.push ( stock::create < play::play_state > ( stock::memory_tag::TESTS ) );
-		fine = fine && solids_game_start ( *all.plays.back ( ), first + i );
+		fine = fine && solids_game_start ( *all.plays.back ( ), first + i, effects );
 
 	}
 
@@ -862,7 +903,7 @@ bool tests::solids_games_draw ( gpu::device on, const stock::text& root, int32_t
 
 }
 
-void tests::solids_games_compare ( check& report, gpu::device on, const char* where ) {
+void tests::solids_games_compare ( check& report, gpu::device on, bool effects, const char* where ) {
 
 	const char* flag = "lathe material 1\ncolor 1 1 1 1 shared tint\nsway 0.4\n";
 	stock::list < uint8_t > together;
@@ -874,7 +915,7 @@ void tests::solids_games_compare ( check& report, gpu::device on, const char* wh
 
 	os::file_replace ( stock::path_join ( root, "flag.material" ), reinterpret_cast < const uint8_t* > ( flag ), stock::length ( flag ) );
 
-	bool fine = solids_games_draw ( on, root, 0, 3, together, why );
+	bool fine = solids_games_draw ( on, root, effects, 0, 3, together, why );
 
 	for ( int32_t i = 0; fine && i < 3; i++ ) {
 
@@ -883,7 +924,7 @@ void tests::solids_games_compare ( check& report, gpu::device on, const char* wh
 		int32_t worst = 0;
 		int32_t changes = 0;
 
-		fine = solids_games_draw ( on, root, i, 1, alone, why );
+		fine = solids_games_draw ( on, root, effects, i, 1, alone, why );
 
 		for ( int32_t p = 0; fine && p < alone.count ( ); p++ ) {
 
@@ -899,7 +940,7 @@ void tests::solids_games_compare ( check& report, gpu::device on, const char* wh
 
 		}
 
-		report.expect ( fine && apart == 0 && changes > alone.count ( ) / 4, stock::writer ( ).add ( where ).add ( ", game " ).number ( i + 1 ).add ( " of three on one canvas looks as it does alone, with its own lights, shadows, exposure, smoothing, wind, shared color and liquid: " ).number ( apart ).add ( " values differ, the worst by " ).number ( worst ).add ( "; " ).number ( changes ).add ( " differ from the game beside it" ).take ( ).get ( ) );
+		report.expect ( fine && apart == 0 && changes > alone.count ( ) / 4, stock::writer ( ).add ( where ).add ( ", game " ).number ( i + 1 ).add ( " of three on one canvas looks as it does alone, with its own lights, shadows, exposure, smoothing, wind, shared color and liquid" ).add ( effects ? ", and with creases, mirrors, focus, motion, fog and a decal in two of them: " : ": " ).number ( apart ).add ( " values differ, the worst by " ).number ( worst ).add ( "; " ).number ( changes ).add ( " differ from the game beside it" ).take ( ).get ( ) );
 
 	}
 
@@ -936,7 +977,7 @@ void tests::solids_games_look_as_they_do_alone ( check& report ) {
 	gpu::device on = reference_device_open ( report );
 
 	if ( gpu::device_valid ( on ) )
-		solids_games_compare ( report, on, "on the processor" );
+		solids_games_compare ( report, on, false, "on the processor" );
 
 	gpu::device_close ( on );
 
@@ -949,7 +990,30 @@ void tests::solids_games_look_as_they_do_alone_on_the_graphics_card ( check& rep
 	if ( !gpu_begin ( "solids_games_look_as_they_do_alone_on_the_graphics_card", report, session ) )
 		return;
 
-	solids_games_compare ( report, session.device, "on the graphics card" );
+	solids_games_compare ( report, session.device, false, "on the graphics card" );
+	gpu_end ( session );
+
+}
+
+void tests::solids_games_keep_their_effects ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) )
+		solids_games_compare ( report, on, true, "on the processor" );
+
+	gpu::device_close ( on );
+
+}
+
+void tests::solids_games_keep_their_effects_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+
+	if ( !gpu_begin ( "solids_games_keep_their_effects_on_the_graphics_card", report, session ) )
+		return;
+
+	solids_games_compare ( report, session.device, true, "on the graphics card" );
 	gpu_end ( session );
 
 }
@@ -969,5 +1033,7 @@ void tests::solids_tests ( suite& into ) {
 	into.add ( "solids_show_past_a_corner_on_the_graphics_card", solids_show_past_a_corner_on_the_graphics_card );
 	into.add ( "solids_games_look_as_they_do_alone", solids_games_look_as_they_do_alone );
 	into.add ( "solids_games_look_as_they_do_alone_on_the_graphics_card", solids_games_look_as_they_do_alone_on_the_graphics_card );
+	into.add ( "solids_games_keep_their_effects", solids_games_keep_their_effects );
+	into.add ( "solids_games_keep_their_effects_on_the_graphics_card", solids_games_keep_their_effects_on_the_graphics_card );
 
 }
