@@ -6,6 +6,7 @@
 #include "os/files/folders/folders.h"
 #include "content/kinds/kinds.h"
 #include "models/wires/files/files.h"
+#include "content/sidecars/sidecars.h"
 #include "net/sessions/rules/rules.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -231,7 +232,7 @@ void workshop::finding_files ( const stock::text& root, stock::list < stock::tex
 
 	for ( const os::folder_entry& one : found ) {
 
-		if ( one.folder || one.name.empty ( ) || one.name [ 0 ] == '.' || one.name.find ( "/." ) >= 0 || one.name.find ( "\\." ) >= 0 )
+		if ( one.folder || one.name.empty ( ) || one.name [ 0 ] == '.' || content::sidecars_unfinished ( stock::path_name ( one.name ) ) || one.name.find ( "/." ) >= 0 || one.name.find ( "\\." ) >= 0 )
 			continue;
 
 		out.push ( one.name );
