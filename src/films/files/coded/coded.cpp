@@ -57,7 +57,7 @@ bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool
 	to.picture = packets_picture ( to.set );
 	to.heard = packets_heard ( to.set );
 
-	if ( !to.picture || to.picture->packets.empty ( ) ) {
+	if ( !to.picture ) {
 
 		why = stock::text ( to.set.tracks.empty ( ) ? "it has no tracks" : "it has no pictures" );
 		return false;
@@ -67,6 +67,13 @@ bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool
 	if ( ( to.picture->codec != track_codec::VP9 && to.picture->codec != track_codec::AV1 ) || to.picture->sealed ) {
 
 		why = to.picture->sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( to.picture->name.get ( ) ) ).add ( "; Lathe reads VP9 and AV1" ).take ( );
+		return false;
+
+	}
+
+	if ( to.picture->packets.empty ( ) ) {
+
+		why = stock::text ( "it has no pictures" );
 		return false;
 
 	}

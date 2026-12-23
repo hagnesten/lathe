@@ -119,6 +119,10 @@ namespace tests {
 
 	void coded_films_are_heard ( check& report );
 
+	void coded_films_name_what_they_cannot_read ( check& report );
+
+	void coded_rename ( stock::list < uint8_t >& bytes, const char* from, const char* to );
+
 	void coded_films_survive_damage ( check& report );
 
 	void packed_films_tests ( suite& into );

@@ -141,6 +141,9 @@ bool films::making_run ( const making_order& order, making_state& state, making_
 	if ( !reel_finish ( to, sound, why ) )
 		return false;
 
+	if ( !order.silent && order.sound.empty ( ) )
+		facts.unheard = from.unheard;
+
 	facts.shape = shape;
 	facts.frames = frames;
 	facts.length = static_cast < double > ( frames ) * bottom / top;

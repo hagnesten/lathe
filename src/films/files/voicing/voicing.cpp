@@ -19,7 +19,7 @@ bool films::voicing_open ( voicing& to, const sound::supply& from, const track& 
 
 	if ( of.codec != track_codec::VORBIS && !whole ) {
 
-		why = stock::text ( "Lathe does not read the way it is kept" );
+		why = stock::text ( "Lathe reads Vorbis and plain sound" );
 		return false;
 
 	}

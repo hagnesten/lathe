@@ -1041,6 +1041,69 @@ void tests::coded_films_are_heard ( check& report ) {
 
 }
 
+void tests::coded_films_name_what_they_cannot_read ( check& report ) {
+
+	const char* const names [ 4 ] = { "aac.webm", "opus.webm", "aac.mp4", "h264.mp4" };
+	const char* const wanted [ 3 ] = { "its sound (AAC) is left out: Lathe reads Vorbis and plain sound", "its sound (Opus) is left out: Lathe reads Vorbis and plain sound", "its sound (AAC) is left out: Lathe reads Vorbis and plain sound" };
+	films_bench bench;
+	coded_film film;
+	films::making_state state;
+	films::making_facts facts;
+	stock::list < uint8_t > bytes [ 4 ];
+	stock::text why;
+
+	if ( !films_bench_start ( bench, report ) )
+		return;
+
+	coded_stream ( coded_looks [ 0 ], film.pictures );
+	coded_plain_sound ( film );
+	coded_mp4 ( coded_looks [ 0 ], film, false, bytes [ 2 ] );
+	bytes [ 3 ] = bytes [ 2 ];
+	coded_rename ( bytes [ 2 ], "sowt", "mp4a" );
+	coded_rename ( bytes [ 3 ], "vp09", "avc1" );
+	film.codec = "A_AAC";
+	coded_webm ( coded_looks [ 0 ], film, false, bytes [ 0 ] );
+	film.codec = "A_OPUS";
+	coded_webm ( coded_looks [ 0 ], film, false, bytes [ 1 ] );
+
+	for ( int32_t k = 0; k < 4; k++ )
+		os::file_save ( stock::path_join ( bench.root, names [ k ] ), bytes [ k ] );
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		films::reader from;
+		films::making_order order;
+
+		order.from = stock::path_join ( bench.root, names [ k ] );
+		order.to = stock::path_join ( bench.root, "made.film" );
+
+		bool fine = films::reader_open ( from, order.from, 0.0, why );
+
+		report.expect ( fine && from.channels == 0 && from.unheard == wanted [ k ], fine ? from.unheard.get ( ) : why.get ( ) );
+		fine = films::making_run ( order, state, facts, why );
+		report.expect ( fine && facts.unheard == wanted [ k ], "a film made of it says so too" );
+		order.silent = true;
+		report.expect ( films::making_run ( order, state, facts, why ) && facts.unheard.empty ( ), "but not when no sound was wanted" );
+
+	}
+
+	films::reader from;
+
+	report.expect ( !films::reader_open ( from, stock::path_join ( bench.root, names [ 3 ] ), 0.0, why ) && why == "h264.mp4: its pictures are kept as H.264; Lathe reads VP9 and AV1", why.get ( ) );
+
+}
+
+void tests::coded_rename ( stock::list < uint8_t >& bytes, const char* from, const char* to ) {
+
+	const uint8_t* old = reinterpret_cast < const uint8_t* > ( from );
+	int32_t size = static_cast < int32_t > ( stock::length ( from ) );
+
+	for ( int32_t i = 0; i + size <= bytes.count ( ); i++ )
+		if ( stock::bytes_equal ( bytes.data ( ) + i, old, size ) )
+			stock::bytes_copy ( bytes.data ( ) + i, to, size );
+
+}
+
 void tests::coded_films_survive_damage ( check& report ) {
 
 	films_bench bench;
@@ -1123,6 +1186,7 @@ void tests::packed_films_tests ( suite& into ) {
 	into.add ( "coded_films_play_from_every_container", coded_films_play_from_every_container );
 	into.add ( "coded_films_keep_what_is_clear", coded_films_keep_what_is_clear );
 	into.add ( "coded_films_are_heard", coded_films_are_heard );
+	into.add ( "coded_films_name_what_they_cannot_read", coded_films_name_what_they_cannot_read );
 	into.add ( "coded_films_survive_damage", coded_films_survive_damage );
 
 }

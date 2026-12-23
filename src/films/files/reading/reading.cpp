@@ -150,7 +150,7 @@ bool films::reader_open_file ( reader& to, bool early, const stock::atomic < int
 bool films::reader_open_coded ( reader& to, bool early, stock::text& why ) {
 
 	jobs::pool on;
-	stock::text quiet;
+	stock::text quiet ( "Lathe reads Vorbis and plain sound" );
 
 	bool fine = on.start ( 1 ) && coded_open ( to.coded, to.file, on, early, to.shape, to.starts, to.length, why );
 
@@ -159,16 +159,18 @@ bool films::reader_open_coded ( reader& to, bool early, stock::text& why ) {
 	if ( !fine )
 		return false;
 
+	const track* heard = to.coded.heard ? to.coded.heard : packets_unread ( to.coded.set );
+
 	to.kind = reader_kind::CODED;
 	to.frames = to.starts.count ( );
 	to.rate = to.coded.done || to.frames < 2 ? to.frames / to.length : ( to.frames - 1 ) / to.starts.back ( );
 	to.voice.more = coded_more;
 	to.voice.given = &to.coded;
 
-	if ( !to.coded.heard )
+	if ( !heard )
 		return true;
 
-	if ( voicing_open ( to.voice, to.file, *to.coded.heard, to.length, quiet ) ) {
+	if ( to.coded.heard && voicing_open ( to.voice, to.file, *heard, to.length, quiet ) ) {
 
 		to.heard.owner = &to.voice;
 		to.heard.reads = voicing_read;
@@ -179,7 +181,7 @@ bool films::reader_open_coded ( reader& to, bool early, stock::text& why ) {
 
 	}
 
-	to.unheard = stock::writer ( ).add ( "its sound (" ).add ( packets_known ( to.coded.heard->name.get ( ) ) ).add ( ") is left out: " ).add ( quiet ).take ( );
+	to.unheard = stock::writer ( ).add ( "its sound (" ).add ( packets_known ( heard->name.get ( ) ) ).add ( ") is left out: " ).add ( quiet ).take ( );
 
 	return true;
 

@@ -131,6 +131,16 @@ const films::track* films::packets_heard ( const track_set& of ) {
 
 }
 
+const films::track* films::packets_unread ( const track_set& of ) {
+
+	for ( const track& each : of.tracks )
+		if ( each.heard && each.codec == track_codec::OTHER )
+			return &each;
+
+	return nullptr;
+
+}
+
 const char* films::packets_known ( const char* code ) {
 
 	const char* const names [ ] [ 2 ] = {
@@ -149,7 +159,11 @@ const char* films::packets_known ( const char* code ) {
 		{ "mp4a", "AAC" },
 		{ "A_AAC", "AAC" },
 		{ "ac-3", "AC-3" },
-		{ "A_AC3", "AC-3" }
+		{ "A_AC3", "AC-3" },
+		{ "A_OPUS", "Opus" },
+		{ "A_FLAC", "FLAC" },
+		{ "fLaC", "FLAC" },
+		{ "A_MPEG/L3", "MP3" }
 
 	};
 

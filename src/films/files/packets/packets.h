@@ -100,6 +100,8 @@ namespace films {
 
 	const track* packets_heard ( const track_set& of );
 
+	const track* packets_unread ( const track_set& of );
+
 	const char* packets_known ( const char* code );
 
 }

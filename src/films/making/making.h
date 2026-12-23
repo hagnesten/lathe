@@ -42,6 +42,7 @@ namespace films {
 		int64_t before = 0;
 		int64_t after = 0;
 		int32_t channels = 0;
+		stock::text unheard;
 
 	};
 

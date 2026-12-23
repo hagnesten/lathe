@@ -253,7 +253,7 @@ stock::text workshop::filming_said ( const films::making_job& job ) {
 	if ( !job.fine )
 		return stock::writer ( ).add ( name ).add ( " was not made: " ).add ( job.why ).take ( );
 
-	return stock::writer ( ).add ( "Made " ).add ( name ).add ( ": " ).number ( job.facts.shape.width ).letter ( 'x' ).number ( job.facts.shape.height ).add ( ", " ).fixed ( job.facts.length, 1 ).add ( " s, " ).fixed ( static_cast < double > ( job.facts.after ) / 1.0e6, 1 ).add ( " MB" ).take ( );
+	return stock::writer ( ).add ( "Made " ).add ( name ).add ( ": " ).number ( job.facts.shape.width ).letter ( 'x' ).number ( job.facts.shape.height ).add ( ", " ).fixed ( job.facts.length, 1 ).add ( " s, " ).fixed ( static_cast < double > ( job.facts.after ) / 1.0e6, 1 ).add ( job.facts.unheard.empty ( ) ? " MB" : " MB; " ).add ( job.facts.unheard ).take ( );
 
 }
 
