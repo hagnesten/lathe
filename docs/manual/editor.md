@@ -484,7 +484,7 @@ What is hidden, locked and filtered is kept per project in `view.lines` in the p
 
 ![The Layers view beside the hierarchy: Scenery locked, Props hidden and Lighting as it is, with the tent, crate and lantern gone from the 3D scene view](../media/layers.png)
 
-A layer is a tag in the game's code, a component with no fields (`src/workshop/layering`):
+A layer is a tag: a mark with a name that any number of entities can have. A tag is made in the Layers view (`view_show view=layers`, opened beside the hierarchy) by typing its name into **New tag**, in small letters, digits and `_`, and is kept in the project file as a line such as `tag "enemy"`. The game's code can ask for it by that name ([world.md](world.md#tags)). A tag can also be a component with no fields in the game's code (`src/workshop/layering`, `src/workshop/tagging`):
 
 ```cpp
 struct [[lathe::tag]] scenery {
@@ -492,10 +492,13 @@ struct [[lathe::tag]] scenery {
 };
 ```
 
-An entity is put in a layer by adding the tag in the inspector, like any component, and may be in several. The Layers view (`view_show view=layers`, opened beside the hierarchy) lists every tag the game's code registers, by its name without the namespace, with how many entities of the open scene have it. Each row has an eye and a lock that hide or lock all of those entities and their children in the scene views, as `entity_hide` and `entity_lock` do for one ([above](#hiding-and-locking)); a click on the name selects them.
+The view lists the tags of the project and of the game's code, a tag from code by its name without the namespace, with how many entities of the open scene have each. The mark at the end of a row is a check when everything selected has the tag and an empty circle when something has not; a click gives the tag to the whole selection or takes it away, as one step to undo. An entity may have several tags, and the inspector shows them with its components. A tag of the project that nothing in the open scene has can be taken off the list with the bin. Each row also has an eye and a lock that hide or lock all of those entities and their children in the scene views, as `entity_hide` and `entity_lock` do for one ([above](#hiding-and-locking)); a click on the name selects them.
 
 | Action | Does |
 | --- | --- |
+| `tag_make name=enemy` | Adds a tag to the open project |
+| `tag_drop name=enemy` | Takes a tag off the project's list; refused while an entity of the open scene has it |
+| `entity_tag name=enemy [ids="@1 @2"] [on=toggle\|true\|false]` | Gives entities a tag or takes it from them, the selection when `ids` is left out; `toggle` gives it unless all have it already |
 | `layer_hide layer=scenery [hidden=true\|false]` | Hides a layer in the scene views or shows it again; with `hidden` left out it toggles. Shift+H (`view_show_all`) shows hidden layers too |
 | `layer_lock layer=scenery [locked=true\|false]` | Locks or unlocks a layer the same way |
 | `layer_select layer=scenery` | Selects every entity of the open scene in the layer |

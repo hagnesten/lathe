@@ -97,8 +97,9 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `parts` | A parameter of any system, for a game that [ships in parts](ship.md#parts): `fetch ( name )` gets a part from the web and may be called every frame, `state ( name )` says whether it is `ABSENT`, `COMING`, `READY` or `FAILED`, and `ready ( name )` whether it is there. `share ( name )` goes from 0 to 1, `got ( name )` and `size ( name )` are in bytes. `stop ( name )` stops a download, which keeps what it has, and lets a failed one be tried again. A server and the editor have every part from the start. |
 | `rows < type >` | A parameter of any system: the rows of a data table, read from a file of the game ([below](#data-tables)) |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |
-| `commands` | Deferred changes: `create < types... > ( )`, `place ( pattern )`, `destroy`, `add`, `remove`, `set`, `attach`, `detach`, `turn_off`, `turn_on`; see [placing patterns](#placing-patterns-while-the-game-runs) and [world.md](world.md) |
+| `commands` | Deferred changes: `create < types... > ( )`, `place ( pattern )`, `destroy`, `add`, `remove`, `set`, `attach`, `detach`, `turn_off`, `turn_on`, `tag`, `untag`; see [placing patterns](#placing-patterns-while-the-game-runs) and [world.md](world.md) |
 | `family`, `family_facts`, `placed` | A parameter of any system: the `parent`, `children` and `top` of an entity, and `where` it is in the world; see [world.md](world.md#parents-and-children) |
+| `tags` | A parameter of any system: `has ( entity, name )`, `first ( name )`, `count ( name )`, and `all ( name )` to walk every entity with a tag of the project; see [world.md](world.md#tags) |
 | `switched_off`, `resting` | The tags of an entity that is off, and of everything off with it; see [world.md](world.md#turning-entities-off) |
 | `events < type >`, `emit < type >` | Reading last phase's events, and sending one |
 | `resource < type > ( context, write )` | A world resource |

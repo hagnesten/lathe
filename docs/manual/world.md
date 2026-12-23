@@ -59,3 +59,32 @@ make.turn_on ( door );
 The entity itself gets the tag `lathe::switched_off`, and it and everything below it the tag `lathe::resting`, which the engine keeps up to date. A child that is off itself stays off when its parent is turned on. A query that names either tag finds what rests.
 
 In an online game the server decides: what it turns off is off for every client, also for one that joins later.
+
+## Tags
+
+A tag is a name an entity either has or has not, for telling enemies, doors or spawn points apart without a component for each. The project's tags are made in the [Layers view](editor.md#layers), and any system can use them by name through `lathe::tags`:
+
+```cpp
+[[lathe::system ( tick )]]
+void count_foes ( score& board, lathe::tags tags, lathe::commands make ) {
+
+	for ( lathe::entity one : tags.all ( "enemy" ) )
+		if ( tags.has ( one, "beaten" ) )
+			make.untag ( one, "enemy" );
+
+	board.left = tags.count ( "enemy" );
+
+}
+```
+
+| Call | Does |
+| --- | --- |
+| `tags.has ( entity, name )` | Whether the entity has the tag |
+| `tags.all ( name )` | Every entity with the tag, for a range-based `for` |
+| `tags.first ( name )` | The first of them, or an entity that is not valid when there is none |
+| `tags.count ( name )` | How many there are |
+| `commands.tag ( entity, name )`, `commands.untag ( entity, name )` | Give or take a tag; like every command, it happens after the phase |
+
+`all`, `first` and `count` pass over entities that are [off](#turning-entities-off), as queries do; `has` still answers for them. A name that neither the project nor one of its scenes has is reported as a fault with the name in it, so a typing mistake does not just find nothing.
+
+A tag is stored as a component without fields named `tags::enemy`, so it costs no memory for each entity and walking a tag goes only through the chunks that have it. Scenes write it like any component, a shipped game carries the project's list, and a world read from a save or from the network brings the tags it uses. A name has up to 48 characters, and a game up to 1024 tags.
