@@ -1651,6 +1651,9 @@
     <Filter Include="src\graphics\sheets">
       <UniqueIdentifier>{1F0F8ACF-7DE0-994A-D2C1-EBF0ABC366CD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\shelves">
+      <UniqueIdentifier>{FFF9BAB9-EB48-0C9E-7EBA-06150A3D8B34}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\sights">
       <UniqueIdentifier>{C80996DF-457B-63EE-B3C4-0B2C97B01804}</UniqueIdentifier>
     </Filter>
@@ -5701,6 +5704,9 @@
     <Filter Include="src\tests\shell_tools">
       <UniqueIdentifier>{CABFB65C-CBB0-CEF0-85DF-FA0E98AF6378}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shelves_tests">
+      <UniqueIdentifier>{04B50A3F-4767-C828-00A0-D408BCD9CE3A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shelving_tests">
       <UniqueIdentifier>{9C595B92-96B0-7361-78ED-7F0D1941FD62}</UniqueIdentifier>
     </Filter>
@@ -8501,6 +8507,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\sheets\sheets.cpp">
       <Filter>src\graphics\sheets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\shelves\shelves.cpp">
+      <Filter>src\graphics\shelves</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\sights\sights.cpp">
       <Filter>src\graphics\sights</Filter>
@@ -12123,6 +12132,9 @@
     <ClCompile Include="src\tests\shell_tools\shell_tools.cpp">
       <Filter>src\tests\shell_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\shelves_tests\shelves_tests.cpp">
+      <Filter>src\tests\shelves_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\shelving_tests\shelving_tests.cpp">
       <Filter>src\tests\shelving_tests</Filter>
     </ClCompile>
@@ -14887,6 +14899,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\sheets\sheets.h">
       <Filter>src\graphics\sheets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\shelves\shelves.h">
+      <Filter>src\graphics\shelves</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\sights\sights.h">
       <Filter>src\graphics\sights</Filter>
@@ -18619,6 +18634,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shell_tools\shell_tools.h">
       <Filter>src\tests\shell_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shelves_tests\shelves_tests.h">
+      <Filter>src\tests\shelves_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shelving_tests\shelving_tests.h">
       <Filter>src\tests\shelving_tests</Filter>

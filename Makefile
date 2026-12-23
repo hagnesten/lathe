@@ -516,6 +516,7 @@ SOURCES = \
 	src/graphics/shapes/shapes.cpp \
 	src/graphics/sheaves/sheaves.cpp \
 	src/graphics/sheets/sheets.cpp \
+	src/graphics/shelves/shelves.cpp \
 	src/graphics/sights/sights.cpp \
 	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
@@ -1751,6 +1752,7 @@ SOURCES = \
 	src/tests/shell_start_tests/shell_start_tests.cpp \
 	src/tests/shell_tests/shell_tests.cpp \
 	src/tests/shell_tools/shell_tools.cpp \
+	src/tests/shelves_tests/shelves_tests.cpp \
 	src/tests/shelving_tests/shelving_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/shots_tests/shots_tests.cpp \
@@ -2674,6 +2676,7 @@ HEADERS = \
 	src/graphics/shapes/shapes.h \
 	src/graphics/sheaves/sheaves.h \
 	src/graphics/sheets/sheets.h \
+	src/graphics/shelves/shelves.h \
 	src/graphics/sights/sights.h \
 	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
@@ -3933,6 +3936,7 @@ HEADERS = \
 	src/tests/shell_start_tests/shell_start_tests.h \
 	src/tests/shell_tests/shell_tests.h \
 	src/tests/shell_tools/shell_tools.h \
+	src/tests/shelves_tests/shelves_tests.h \
 	src/tests/shelving_tests/shelving_tests.h \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/shots_tests/shots_tests.h \

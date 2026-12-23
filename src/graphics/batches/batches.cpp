@@ -119,6 +119,16 @@ void graphics::batches_cut ( const float* matrix, const float* eye, float pixels
 
 }
 
+bool graphics::batches_seen ( const solid_cut& cut, const float* middle, float radius ) {
+
+	for ( const float* plane : cut.planes )
+		if ( plane [ 0 ] * middle [ 0 ] + plane [ 1 ] * middle [ 1 ] + plane [ 2 ] * middle [ 2 ] + plane [ 3 ] < -radius )
+			return false;
+
+	return true;
+
+}
+
 int32_t graphics::batches_level ( const solid_cut& cut, solid shape, float radius, float away ) {
 
 	if ( !solids_round ( shape ) )
@@ -165,12 +175,9 @@ void graphics::batches_pick ( const solid_batch& from, const double* origin, con
 			float x = static_cast < float > ( spot.place [ 0 ] - origin [ 0 ] );
 			float y = static_cast < float > ( spot.place [ 1 ] - origin [ 1 ] );
 			float z = static_cast < float > ( spot.place [ 2 ] - origin [ 2 ] );
-			bool inside = true;
+			const float middle [ 3 ] = { x, y, z };
 
-			for ( int32_t p = 0; inside && p < BATCH_PLANES; p++ )
-				inside = cut.planes [ p ] [ 0 ] * x + cut.planes [ p ] [ 1 ] * y + cut.planes [ p ] [ 2 ] * z + cut.planes [ p ] [ 3 ] >= -spot.radius - cut.reach;
-
-			if ( !inside )
+			if ( !batches_seen ( cut, middle, spot.radius + cut.reach ) )
 				continue;
 
 			float dx = x - cut.eye [ 0 ];

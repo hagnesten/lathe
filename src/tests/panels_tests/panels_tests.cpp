@@ -582,10 +582,13 @@ void tests::panels_come_from_area_lights ( check& report ) {
 	play::drawing_light ( game, { 0.0, 0.0, 0.0 }, { }, out );
 
 	const graphics::mesh_lamp& lamp = out.lamps [ 0 ];
+	const float at_eye [ 3 ] = { };
 
 	report.expect ( out.lamps.count ( ) == 1 && lamp.kind == MESH_LAMP_PANEL && stock::abs ( lamp.toward [ 1 ] + 1.0f ) < 0.0001f && stock::abs ( lamp.across [ 0 ] - 1.0f ) < 0.0001f, "an area light turned down is a panel facing down" );
 	report.expect ( stock::abs ( lamp.half_wide - 1.5f ) < 0.0001f && stock::abs ( lamp.half_high - 0.25f ) < 0.0001f, "as large as its size times its entity's scale" );
-	graphics::shadows_lamp_tiles ( out );
+	graphics::lamp_shelf shelf;
+
+	graphics::shelves_lay ( shelf, out, at_eye, 500.0f );
 	report.expect ( out.lamps [ 0 ].shadow_tiles == 6, "and its shadows look every way" );
 
 }

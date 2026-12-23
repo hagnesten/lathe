@@ -966,29 +966,13 @@ void tests::meshes_blended_cards_sort_and_add ( check& report ) {
 
 }
 
-void tests::meshes_lamps_share_the_shadow_tiles ( check& report ) {
+void tests::meshes_lamp_faces_look_their_way ( check& report ) {
 
-	graphics::mesh_light light;
-
-	light.lamps.resize ( 5 );
-
-	for ( int32_t i = 0; i < 5; i++ ) {
-
-		light.lamps [ i ].shadows = true;
-		light.lamps [ i ].range = 5.0f;
-
-	}
-
-	light.lamps [ 1 ].shadows = false;
-	light.lamps [ 4 ].kind = MESH_LAMP_SPOT;
-	graphics::shadows_lamp_tiles ( light );
-	report.expect ( light.lamps [ 0 ].shadow_first == 0 && light.lamps [ 0 ].shadow_tiles == 6 && light.lamps [ 1 ].shadow_first == -1 && light.lamps [ 2 ].shadow_first == 6, "point lights take six tiles each, in the order the drawer ranked them, and lights without shadows take none" );
-	report.expect ( light.lamps [ 3 ].shadow_first == -1 && light.lamps [ 4 ].shadow_first == 12 && light.lamps [ 4 ].shadow_tiles == 1 && light.lamp_tiles == 13, "a point light that no longer fits in the sixteen tiles goes without, and a spot light after it still gets one" );
-
+	graphics::mesh_lamp lamp;
 	float face [ 16 ] = { };
 	stock::matrix4 both;
 
-	graphics::shadows_lamp_matrix ( light.lamps [ 0 ], 0, face );
+	graphics::shadows_lamp_matrix ( lamp, 0, face );
 	stock::bytes_copy ( &both, face, 64 );
 
 	stock::vector4 seen = both * stock::vector4 { 2.0f, 0.0f, 0.0f, 1.0f };
@@ -1471,7 +1455,7 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_larger_rings_sharpen_shadows", meshes_larger_rings_sharpen_shadows );
 	into.add ( "meshes_shadow_rings_blend_and_fade", meshes_shadow_rings_blend_and_fade );
 	into.add ( "meshes_far_shadows_stay", meshes_far_shadows_stay );
-	into.add ( "meshes_lamps_share_the_shadow_tiles", meshes_lamps_share_the_shadow_tiles );
+	into.add ( "meshes_lamp_faces_look_their_way", meshes_lamp_faces_look_their_way );
 	into.add ( "meshes_lamps_cast_shadows", meshes_lamps_cast_shadows );
 	into.add ( "meshes_sky_fills_the_background", meshes_sky_fills_the_background );
 	into.add ( "meshes_sky_lights_surfaces", meshes_sky_lights_surfaces );

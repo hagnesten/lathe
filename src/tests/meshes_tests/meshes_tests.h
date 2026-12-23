@@ -68,7 +68,7 @@ namespace tests {
 
 	void meshes_far_shadows_stay ( check& report );
 
-	void meshes_lamps_share_the_shadow_tiles ( check& report );
+	void meshes_lamp_faces_look_their_way ( check& report );
 
 	void meshes_lamps_cast_shadows ( check& report );
 

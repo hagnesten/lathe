@@ -68,7 +68,6 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] buffer < float4 > mesh_lamps;\n"
 	"const float MESH_SHADOW_NUDGE = 1.5;\n"
 	"const float MESH_SHADOW_BIAS = 2;\n"
-	"const float MESH_LAMP_TEXEL = 0.001953125;\n"
 	"[pass] texture2d mesh_shadow;\n"
 	"[pass] sampler mesh_shadow_filter;\n"
 	"[pass] texture2d mesh_lamp_shadow;\n"
@@ -222,7 +221,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"}\n"
 	"\n"
 	"float3 mesh_around_lit ( float3 world, float3 n ) {\n"
-	"\tfloat4 setup = mesh_lamps [ 112u ];\n"
+	"\tfloat4 setup = mesh_lamps [ 48u ];\n"
 	"\tfloat3 sum = float3 ( 0.0 );\n"
 	"\tfloat left = 1.0;\n"
 	"\tuint k = uint ( setup.z );\n"
@@ -239,7 +238,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"}\n"
 	"\n"
 	"float3 mesh_around_seen ( float3 world, float3 toward, float rough ) {\n"
-	"\tfloat4 setup = mesh_lamps [ 112u ];\n"
+	"\tfloat4 setup = mesh_lamps [ 48u ];\n"
 	"\tfloat3 sum = float3 ( 0.0 );\n"
 	"\tfloat left = 1.0;\n"
 	"\tuint k = uint ( setup.z );\n"
@@ -476,7 +475,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat slant = facing < 0 ? min ( dot ( smooth, toward ), -0.1 ) : max ( dot ( smooth, toward ), 0.1 );\n"
 	"\tfloat unshaded = 1.0;\n"
 	"\tfloat4 setup = mesh_lamps [ 16u ];\n"
-	"\tfloat wide_sun = mesh_lamps [ 112u ].x;\n"
+	"\tfloat wide_sun = mesh_lamps [ 48u ].x;\n"
 	"\tif ( setup.y > 0.5 && lobes_lit ( made, facing ) > 0 ) {\n"
 	"\t\tuint rings = uint ( setup.y );\n"
 	"\t\tfloat left = 1.0;\n"
@@ -548,7 +547,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 lobe = mesh_answer ( sqrt ( 1.0 - clamp ( dot ( n, seen ), 0.0, 1.0 ) ), 34.0 + rough * 32.0 );\n"
 	"\tuint2 cell = mesh_lamp_cell ( from.world );\n"
 	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
-	"\t\tuint k = 113u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
+	"\t\tuint k = 49u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
 	"\t\tfloat4 place = mesh_lamps [ k ];\n"
 	"\t\tfloat4 tint = mesh_lamps [ k + 1u ];\n"
 	"\t\tfloat4 aim = mesh_lamps [ k + 2u ];\n"
@@ -590,19 +589,20 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tuint face = 0u;\n"
 	"\t\t\tif ( edge.z > 1.5 )\n"
 	"\t\t\t\tface = size.x >= size.y && size.x >= size.z ? ( away.x > 0 ? 0u : 1u ) : ( size.y >= size.z ? ( away.y > 0 ? 2u : 3u ) : ( away.z > 0 ? 4u : 5u ) );\n"
-	"\t\t\tuint tile = uint ( edge.y ) + face;\n"
-	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 48u + tile * 4u ], mesh_lamps [ 49u + tile * 4u ], mesh_lamps [ 50u + tile * 4u ], mesh_lamps [ 51u + tile * 4u ] );\n"
+	"\t\t\tuint tile = uint ( edge.y ) + face * 5u;\n"
+	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ tile ], mesh_lamps [ tile + 1u ], mesh_lamps [ tile + 2u ], mesh_lamps [ tile + 3u ] );\n"
+	"\t\t\tfloat4 spot = mesh_lamps [ tile + 4u ];\n"
 	"\t\t\tfloat4 by_lamp = caster * float4 ( probe, 1 );\n"
 	"\t\t\tfloat2 tile_uv = float2 ( by_lamp.x / by_lamp.w * 0.5 + 0.5, 0.5 - by_lamp.y / by_lamp.w * 0.5 );\n"
-	"\t\t\tfloat2 corner = float2 ( float ( tile & 3u ), float ( tile >> 2u ) ) * 0.25;\n"
+	"\t\t\tfloat2 corner = spot.xy;\n"
 	"\t\t\tfloat here = length ( away ) / place.w;\n"
-	"\t\t\tfloat2 texel = tile_uv / MESH_LAMP_TEXEL - float2 ( 0.5 );\n"
+	"\t\t\tfloat2 texel = tile_uv / spot.w - float2 ( 0.5 );\n"
 	"\t\t\tfloat2 part = texel - floor ( texel );\n"
 	"\t\t\tfloat open = 0;\n"
 	"\t\t\tfor ( int dy = -1; dy <= 2; dy++ ) {\n"
 	"\t\t\t\tfor ( int dx = -1; dx <= 2; dx++ ) {\n"
-	"\t\t\t\t\tfloat2 at = clamp ( ( floor ( texel ) + float2 ( float ( dx ), float ( dy ) ) + float2 ( 0.5 ) ) * MESH_LAMP_TEXEL, float2 ( MESH_LAMP_TEXEL ), float2 ( 1.0 - MESH_LAMP_TEXEL ) );\n"
-	"\t\t\t\t\tfloat nearest = sample_level ( mesh_lamp_shadow, mesh_shadow_filter, corner + at * 0.25, 0 ).r;\n"
+	"\t\t\t\t\tfloat2 at = clamp ( ( floor ( texel ) + float2 ( float ( dx ), float ( dy ) ) + float2 ( 0.5 ) ) * spot.w, float2 ( spot.w ), float2 ( 1.0 - spot.w ) );\n"
+	"\t\t\t\t\tfloat nearest = sample_level ( mesh_lamp_shadow, mesh_shadow_filter, corner + at * spot.z, 0 ).r;\n"
 	"\t\t\t\t\topen += lobes_open ( made, ( here - 0.004 - nearest ) * place.w, gap * 0.004, dot ( n, l ) ) * mesh_filter_share ( dx, part.x ) * mesh_filter_share ( dy, part.y );\n"
 	"\t\t\t\t}\n"
 	"\t\t\t}\n"
@@ -633,7 +633,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t}\n"
 	"\tif ( spreading )\n"
 	"\t\treturn float4 ( color, made.soft_spread );\n"
-	"\tif ( mesh_lamps [ 112u ].w > 0.5 && made.soft_spread > 0.0 && mesh_material.glass.w == 0.0 )\n"
+	"\tif ( mesh_lamps [ 48u ].w > 0.5 && made.soft_spread > 0.0 && mesh_material.glass.w == 0.0 )\n"
 	"\t\tcolor = max ( color + base.rgb * ( 1.0 - metal ) * made.soft / max ( max ( made.soft.r, max ( made.soft.g, made.soft.b ) ), 0.0001 ) * load ( mesh_spread, int2 ( from.position.xy ), 0 ).rgb, float3 ( 0.0 ) );\n"
 	"\tcolor += glow;\n"
 	"\treturn float4 ( fog_over ( color, from.world, mesh_material.glass.w > 1.5 || ( lit & 131072u ) != 0u ), base.a );\n"
@@ -679,7 +679,7 @@ void graphics::meshes_light_head ( const mesh_light& light, float* out ) {
 	for ( int32_t i = 0; i < MESH_LIGHT_HEAD_BYTES / 4; i++ )
 		out [ i ] = 0.0f;
 
-	out [ MESH_LIGHT_SETUP * 4 + 3 ] = light.lamp_shadows_ready && light.lamp_tiles > 0 ? 1.0f : 0.0f;
+	out [ MESH_LIGHT_SETUP * 4 + 3 ] = light.lamp_shadows_ready ? 1.0f : 0.0f;
 	out [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( light.output );
 	out [ MESH_LIGHT_OUTPUT * 4 + 1 ] = light.output_scale;
 	out [ MESH_LIGHT_TIME * 4 + 3 ] = light.time;
@@ -2127,7 +2127,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 2 ].slot = drawer.shadow_filter_binding;
 	items [ 2 ].filter = drawer.shadow_filter;
 	items [ 3 ].slot = drawer.lamp_shadow_binding;
-	items [ 3 ].picture = gpu::texture_view ( drawer.on, drawer.lamp_shadow_color );
+	items [ 3 ].picture = gpu::texture_view ( drawer.on, drawer.shelf.color.value ? drawer.shelf.color : drawer.white );
 	items [ 4 ].slot = drawer.sky_binding;
 	items [ 4 ].picture = gpu::texture_view ( drawer.on, sky );
 	items [ 5 ].slot = drawer.sky_filter_binding;
@@ -2198,7 +2198,6 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 	out [ 7 ] = static_cast < float > ( lamp.kind );
 	out [ 11 ] = lamp.outer;
 	out [ 12 ] = lamp.kind == MESH_LAMP_PANEL ? lamp.half_high : stock::max ( lamp.inner, lamp.outer + 0.0001f );
-	out [ 13 ] = static_cast < float > ( lamp.shadow_first );
 	out [ 14 ] = lamp.shadow_first >= 0 ? static_cast < float > ( lamp.shadow_tiles ) : 0.0f;
 	out [ 15 ] = meshes_layers ( lamp.layers ) + ( lamp.real ? MESH_LAMP_REAL : 0.0f );
 	out [ 19 ] = lamp.kind == MESH_LAMP_PANEL ? lamp.half_wide : 0.0f;
@@ -2522,8 +2521,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	gpu::texture_destroy ( drawer.on, drawer.shadow_color );
 	gpu::texture_destroy ( drawer.on, drawer.shadow_depth );
-	gpu::texture_destroy ( drawer.on, drawer.lamp_shadow_color );
-	gpu::texture_destroy ( drawer.on, drawer.lamp_shadow_depth );
+	shelves_drop ( drawer );
 	gpu::sampler_destroy ( drawer.on, drawer.shadow_filter );
 
 	for ( mesh_model_slot& one : drawer.files ) {
@@ -2652,7 +2650,9 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	int32_t lamps = drawer.grid.ends.count ( );
 	int64_t cells_at = MESH_LAMPS_AT * 16 + static_cast < int64_t > ( lamps ) * MESH_LAMP_BYTES;
 
-	int64_t rooms_at = cells_at + lamps_bytes ( drawer.grid );
+	int64_t tiles_at = cells_at + lamps_bytes ( drawer.grid );
+	int64_t tile_bytes = static_cast < int64_t > ( light.lamp_tiles.count ( ) ) * static_cast < int64_t > ( sizeof ( lamp_tile ) );
+	int64_t rooms_at = tiles_at + tile_bytes;
 	int64_t bytes = rooms_at + surrounds_bytes ( light );
 
 	drawer.lamp_size = MESH_LIGHT_BYTES_LEAST;
@@ -2716,7 +2716,6 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 	fogs_head ( light, head + MESH_LIGHT_FOG * 4 );
 	stock::bytes_copy ( into, head, MESH_LIGHT_HEAD_BYTES );
-	stock::bytes_copy ( into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
 
 	const float more [ 4 ] = { light.sun_wide, static_cast < float > ( light.rooms.count ( ) ), static_cast < float > ( rooms_at / 16 ), drawer.spread.value ? 1.0f : 0.0f };
 
@@ -2728,11 +2727,15 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 		meshes_lamp_write ( light.lamps [ i ], written );
 		lampshades_lamp ( drawer, light.lamps [ i ], written );
+
+		if ( light.lamps [ i ].shadow_tiles > 0 )
+			written [ 13 ] = static_cast < float > ( tiles_at / 16 + light.lamps [ i ].shadow_first * MESH_LAMP_TILE_ROWS );
 		stock::bytes_copy ( into + MESH_LAMPS_AT * 16 + static_cast < int64_t > ( i ) * MESH_LAMP_BYTES, written, MESH_LAMP_BYTES );
 
 	}
 
 	lamps_write ( drawer.grid, reinterpret_cast < float* > ( into + cells_at ) );
+	stock::bytes_copy ( into + tiles_at, light.lamp_tiles.data ( ), tile_bytes );
 	surrounds_write ( drawer, light, reinterpret_cast < float* > ( into + rooms_at ) );
 
 	if ( drawer.haze )

@@ -49,6 +49,8 @@ namespace graphics {
 
 	};
 
+	float repeats_reach ( const float* low, const float* high, const float* model, float* middle );
+
 	bool repeats_out_of_view ( const mesh_drawer& drawer, const mesh_model_slot& file, const mesh_item& item );
 
 	bool repeats_alike ( const repeat_draw& a, const repeat_draw& b, const mesh_item* items );

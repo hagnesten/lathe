@@ -8,15 +8,12 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool graphics::repeats_out_of_view ( const mesh_drawer& drawer, const mesh_model_slot& file, const mesh_item& item ) {
+float graphics::repeats_reach ( const float* low, const float* high, const float* model, float* middle ) {
 
-	const material_slot* look = materials_find ( drawer, item.material );
-
-	if ( !item.pose.empty ( ) || item.animated || !file.skinning.morphs.empty ( ) || ( look && look->sway + look->flutter > 0.0f ) )
-		return false;
-
-	float middle [ 3 ] = { item.model [ 12 ], item.model [ 13 ], item.model [ 14 ] };
 	float radius = 0.0f;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		middle [ c ] = model [ 12 + c ];
 
 	for ( int32_t a = 0; a < 3; a++ ) {
 
@@ -24,20 +21,30 @@ bool graphics::repeats_out_of_view ( const mesh_drawer& drawer, const mesh_model
 
 		for ( int32_t c = 0; c < 3; c++ ) {
 
-			middle [ c ] += item.model [ a * 4 + c ] * ( file.low [ a ] + file.high [ a ] ) * 0.5f;
-			wide += item.model [ a * 4 + c ] * item.model [ a * 4 + c ];
+			middle [ c ] += model [ a * 4 + c ] * ( low [ a ] + high [ a ] ) * 0.5f;
+			wide += model [ a * 4 + c ] * model [ a * 4 + c ];
 
 		}
 
-		radius += stock::sqrt ( wide ) * ( file.high [ a ] - file.low [ a ] ) * 0.5f;
+		radius += stock::sqrt ( wide ) * ( high [ a ] - low [ a ] ) * 0.5f;
 
 	}
 
-	for ( const float* plane : drawer.repeats.cut.planes )
-		if ( plane [ 0 ] * middle [ 0 ] + plane [ 1 ] * middle [ 1 ] + plane [ 2 ] * middle [ 2 ] + plane [ 3 ] < -radius )
-			return true;
+	return radius;
 
-	return false;
+}
+
+bool graphics::repeats_out_of_view ( const mesh_drawer& drawer, const mesh_model_slot& file, const mesh_item& item ) {
+
+	const material_slot* look = materials_find ( drawer, item.material );
+
+	if ( !item.pose.empty ( ) || item.animated || !file.skinning.morphs.empty ( ) || ( look && look->sway + look->flutter > 0.0f ) )
+		return false;
+
+	float middle [ 3 ];
+	float radius = repeats_reach ( file.low, file.high, item.model, middle );
+
+	return !batches_seen ( drawer.repeats.cut, middle, radius );
 
 }
 

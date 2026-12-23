@@ -90,8 +90,6 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
 	gpu::pipeline_desc desc;
-	gpu::texture_desc color;
-	gpu::texture_desc depth;
 	gpu::sampler_desc filter;
 
 	drawer.shadow_vertex = shaders_make ( on, vertex_code );
@@ -141,10 +139,6 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "shadows";
 	drawer.shadow_pipeline = gpu::pipeline_make ( on, desc );
-	color.pixels = gpu::format::R32_FLOAT;
-	color.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
-	depth.pixels = gpu::format::D32_FLOAT;
-	depth.uses = GPU_TEXTURE_DEPTH_TARGET;
 	filter.larger = gpu::filter::NEAREST;
 	filter.smaller = gpu::filter::NEAREST;
 	filter.between_mips = gpu::filter::NEAREST;
@@ -153,16 +147,8 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	filter.w = gpu::address::CLAMP;
 	filter.name = "sun shadow filter";
 	drawer.shadow_filter = gpu::sampler_make ( on, filter );
-	color.width = MESH_LAMP_SHADOW_SIZE;
-	color.height = MESH_LAMP_SHADOW_SIZE;
-	color.name = "lamp shadow";
-	depth.width = MESH_LAMP_SHADOW_SIZE;
-	depth.height = MESH_LAMP_SHADOW_SIZE;
-	depth.name = "lamp shadow depth";
-	drawer.lamp_shadow_color = gpu::texture_make ( on, color );
-	drawer.lamp_shadow_depth = gpu::texture_make ( on, depth );
 
-	if ( !drawer.shadow_pipeline.value || !drawer.shadow_filter.value || !drawer.lamp_shadow_color.value || !drawer.lamp_shadow_depth.value || !shadows_resize ( drawer, MESH_RING_SIZE ) ) {
+	if ( !drawer.shadow_pipeline.value || !drawer.shadow_filter.value || !shadows_resize ( drawer, MESH_RING_SIZE ) ) {
 
 		drawer.problem = stock::text ( "the shadow pipeline, target or filter could not be made" );
 
@@ -279,6 +265,14 @@ uint64_t graphics::shadows_matrix ( const mesh_light& light, int32_t ring, float
 
 }
 
+uint64_t graphics::shadows_look_key ( const mesh_item& item ) {
+
+	const uint64_t looks [ 14 ] = { reinterpret_cast < uint64_t > ( item.material.at ), reinterpret_cast < uint64_t > ( item.file.at ), reinterpret_cast < uint64_t > ( item.picture.at ), meshes_pose_key ( item ), stock::float_bits ( item.cutout ), stock::float_bits ( item.color [ 3 ] ), stock::float_bits ( item.fill ), stock::float_bits ( item.lean [ 0 ] ), stock::float_bits ( item.lean [ 1 ] ), item.layers, item.others ? 1ull : 0ull, stock::hash_bytes ( item.materials.data ( ), static_cast < int64_t > ( item.materials.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::name ) ), 0 ), item.sheet.get ( ) ? item.sheet.get ( )->key : 0, static_cast < uint64_t > ( item.sheet_first ) << 32 | static_cast < uint32_t > ( item.sheet_count ) };
+
+	return stock::hash_bytes ( looks, sizeof ( looks ), static_cast < uint64_t > ( item.shape ) );
+
+}
+
 uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	uint64_t key = stock::hash_of ( standing ? standing->change + ( standing->materials.count ( ) > 1 ? drawer.loads : 0 ) + ~light.sees : 0 );
@@ -291,9 +285,7 @@ uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& li
 		if ( !item.casts || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
 			continue;
 
-		const uint64_t looks [ 14 ] = { reinterpret_cast < uint64_t > ( item.material.at ), reinterpret_cast < uint64_t > ( item.file.at ), reinterpret_cast < uint64_t > ( item.picture.at ), meshes_pose_key ( item ), stock::float_bits ( item.cutout ), stock::float_bits ( item.color [ 3 ] ), stock::float_bits ( item.fill ), stock::float_bits ( item.lean [ 0 ] ), stock::float_bits ( item.lean [ 1 ] ), item.layers, item.others ? 1ull : 0ull, stock::hash_bytes ( item.materials.data ( ), static_cast < int64_t > ( item.materials.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::name ) ), 0 ), item.sheet.get ( ) ? item.sheet.get ( )->key : 0, static_cast < uint64_t > ( item.sheet_first ) << 32 | static_cast < uint32_t > ( item.sheet_count ) };
-
-		key = stock::hash_bytes ( item.model, 64, stock::hash_bytes ( looks, sizeof ( looks ), key + static_cast < uint64_t > ( item.shape ) ) );
+		key = stock::hash_bytes ( item.model, 64, shadows_look_key ( item ) + key );
 		any = true;
 
 	}
@@ -457,33 +449,6 @@ gpu::bind_set graphics::shadows_material ( mesh_drawer& drawer, gpu::texture pic
 
 }
 
-void graphics::shadows_lamp_tiles ( mesh_light& light ) {
-
-	light.lamp_tiles = 0;
-
-	for ( int32_t i = 0; i < light.lamps.count ( ); i++ ) {
-
-		mesh_lamp& lamp = light.lamps [ i ];
-		int32_t needed = lamp.kind == MESH_LAMP_SPOT ? 1 : 6;
-
-		lamp.shadow_first = -1;
-		lamp.shadow_tiles = 0;
-
-		if ( !lamp.shadows || !( lamp.range > MESH_LAMP_NEAR ) || light.lamp_tiles + needed > MESH_LAMP_TILES )
-			continue;
-
-		lamp.shadow_first = light.lamp_tiles;
-		lamp.shadow_tiles = needed;
-
-		for ( int32_t face = 0; face < needed; face++ )
-			shadows_lamp_matrix ( lamp, lamp.kind == MESH_LAMP_SPOT ? -1 : face, light.lamp_matrices [ light.lamp_tiles + face ] );
-
-		light.lamp_tiles += needed;
-
-	}
-
-}
-
 void graphics::shadows_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float* out ) {
 
 	const stock::vector3 faces [ 6 ] = { { 1.0f, 0.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, -1.0f } };
@@ -513,51 +478,5 @@ uint64_t graphics::shadows_lamp_key ( const mesh_light& light, const mesh_lamp& 
 		place [ i ] = stock::floor ( ( light.origin [ i ] + lamp.position [ i ] ) * MESH_LAMP_PLACE_STEPS + 0.5 );
 
 	return stock::hash_bytes ( place, sizeof ( place ), stock::hash_bytes ( cone, sizeof ( cone ), static_cast < uint64_t > ( spot ? 6 : face ) ) );
-
-}
-
-bool graphics::shadows_lamp_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
-
-	tools::mark_scope marked ( "lamp shadows", tools::mark_group::PASS );
-
-	light.lamp_shadows_ready = false;
-	shadows_lamp_tiles ( light );
-
-	if ( light.lamp_tiles == 0 || ( count <= 0 && !standing ) || !drawer.shadow_pipeline.value || !drawer.lamp_shadow_color.value )
-		return true;
-
-	uint64_t casters = shadows_key ( drawer, light, standing, items, count ) ^ wind_shadow_key ( drawer, standing, items, count, 0.0f );
-	shadow_tile tile;
-
-	tile.color = drawer.lamp_shadow_color;
-	tile.depth = drawer.lamp_shadow_depth;
-	tile.clear = MESH_LAMP_FAR_CLEAR;
-	tile.size = MESH_LAMP_TILE_SIZE;
-	tile.name = "lamp shadows";
-
-	for ( int32_t i = 0; i < light.lamps.count ( ); i++ ) {
-
-		const mesh_lamp& lamp = light.lamps [ i ];
-		float eye [ 4 ] = { lamp.position [ 0 ], lamp.position [ 1 ], lamp.position [ 2 ], 1.0f / stock::max ( lamp.range, MESH_LAMP_NEAR ) };
-
-		for ( int32_t t = 0; t < lamp.shadow_tiles; t++ ) {
-
-			int32_t at = lamp.shadow_first + t;
-
-			tile.left = ( at % MESH_LAMP_TILES_ACROSS ) * MESH_LAMP_TILE_SIZE;
-			tile.top = ( at / MESH_LAMP_TILES_ACROSS ) * MESH_LAMP_TILE_SIZE;
-			tile.casters = lamp.casters;
-			tile.key = stock::hash_bytes ( &casters, 8, stock::hash_bytes ( &tile.casters, 4, shadows_lamp_key ( light, lamp, t ) ) );
-
-			if ( !shadows_tile ( drawer, list, tile, light.lamp_matrices [ at ], eye, light.origin, light.sees, standing, items, count, drawer.lamp_keys [ at ] ) )
-				return false;
-
-		}
-
-	}
-
-	light.lamp_shadows_ready = true;
-
-	return true;
 
 }

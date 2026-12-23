@@ -393,6 +393,7 @@
 #include "tests/shell_inspector_tests/shell_inspector_tests.h"
 #include "tests/shell_scene_tests/shell_scene_tests.h"
 #include "tests/shell_start_tests/shell_start_tests.h"
+#include "tests/shelves_tests/shelves_tests.h"
 #include "tests/shelving_tests/shelving_tests.h"
 #include "tests/ship_tests/ship_tests.h"
 #include "tests/shots_tests/shots_tests.h"
@@ -921,6 +922,7 @@ void tests::areas_add ( suite& into ) {
 	shell_inspector_tests ( into );
 	shell_scene_tests ( into );
 	shell_start_tests ( into );
+	shelves_tests ( into );
 	shelving_tests ( into );
 	ship_tests ( into );
 	shots_tests ( into );

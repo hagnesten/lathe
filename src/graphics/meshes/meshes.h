@@ -31,6 +31,7 @@
 #include "graphics/skinning/skinning.h"
 #include "graphics/reliefs/reliefs.h"
 #include "graphics/repeats/repeats.h"
+#include "graphics/shelves/shelves.h"
 #include "graphics/reveals/reveals.h"
 #include "graphics/materials/materials.h"
 #include "graphics/givens/givens.h"
@@ -94,13 +95,9 @@
 #define MESH_RING_SLIDE_TEXELS 32.0f
 #define MESH_LAMP_PLACE_STEPS 1024.0
 #define MESH_SHADOW_DRAW_DATA 96
-#define MESH_LAMP_SHADOW_SIZE 2048
-#define MESH_LAMP_TILE_SIZE 512
-#define MESH_LAMP_TILES 16
-#define MESH_LAMP_TILES_ACROSS 4
-#define MESH_LAMP_MATRICES_AT 48
-#define MESH_LIGHT_MORE 112
-#define MESH_LAMPS_AT 113
+#define MESH_LIGHT_MORE 48
+#define MESH_LAMPS_AT 49
+#define MESH_LAMP_TILE_ROWS 5
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
 #define MESH_ITEM_ADDS 131072.0f
@@ -312,8 +309,7 @@ namespace graphics {
 		float time = 0.0f;
 		float shadow_matrices [ MESH_RINGS ] [ 16 ] = { };
 		bool shadow_ready = false;
-		float lamp_matrices [ MESH_LAMP_TILES ] [ 16 ] = { };
-		int32_t lamp_tiles = 0;
+		stock::list < lamp_tile > lamp_tiles;
 		bool lamp_shadows_ready = false;
 		bool sky = false;
 		float sky_top [ 3 ] = { 0.0f, 0.0f, 0.0f };
@@ -427,8 +423,7 @@ namespace graphics {
 		gpu::texture shadow_color;
 		gpu::texture shadow_depth;
 		gpu::sampler shadow_filter;
-		gpu::texture lamp_shadow_color;
-		gpu::texture lamp_shadow_depth;
+		lamp_shelf shelf;
 		int32_t lamp_shadow_binding = 0;
 		int32_t shadow_picture_binding = 0;
 		int32_t shadow_picture_filter_binding = 0;
@@ -469,7 +464,6 @@ namespace graphics {
 		uint32_t panorama_texture = 0;
 		int32_t ring_size = 0;
 		uint64_t ring_keys [ MESH_RINGS ] = { };
-		uint64_t lamp_keys [ MESH_LAMP_TILES ] = { };
 		int32_t shadow_draws = 0;
 		uint64_t loads = 0;
 		int64_t turn = 0;

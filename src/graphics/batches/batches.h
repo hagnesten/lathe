@@ -99,6 +99,8 @@ namespace graphics {
 
 	void batches_cut ( const float* matrix, const float* eye, float pixels_high, solid_cut& out );
 
+	bool batches_seen ( const solid_cut& cut, const float* middle, float radius );
+
 	int32_t batches_level ( const solid_cut& cut, solid shape, float radius, float away );
 
 	void batches_pick ( const solid_batch& from, const double* origin, const solid_cut& cut, solid_picks& out );
