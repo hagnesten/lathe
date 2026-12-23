@@ -44,7 +44,9 @@ bool input::remapping_busy ( const remap_desk& desk ) {
 
 bool input::remapping_keeps ( const remap_desk& desk, const device_frame& now ) {
 
-	return remapping_busy ( desk ) || now.changes.window_start <= desk.kept;
+	int64_t oldest = now.changes.count > 0 ? stock::min ( now.changes.window_start, now.changes.changes [ 0 ].time ) : now.changes.window_start;
+
+	return remapping_busy ( desk ) || oldest <= desk.kept;
 
 }
 

@@ -422,6 +422,15 @@ void tests::a_key_pressed_for_a_binding_stays_out_of_the_game ( check& report ) 
 	input::remapping_listen ( played.desk, held );
 	report.expect ( !used ( 5 * tick ), "up to the tick that covers its release" );
 	report.expect ( !used ( 6 * tick ), "and is not taken for a press after that" );
+
+	input::remapping_cancel ( played.desk );
+	input::remapping_wait ( played.desk, slots [ 0 ] );
+	turn ( true, 7 * tick + 3000000 );
+	turn ( false, 7 * tick + 4000000 );
+	input::remapping_listen ( played.desk, held );
+	report.expect ( !used ( 9 * tick ), "nor by the next tick there is, when a slow computer leaves out the one that covers it" );
+	turn ( true, 10 * tick + 3000000 );
+	report.expect ( used ( 10 * tick ), "which still takes the press after it" );
 	play::play_stop ( played );
 
 }
