@@ -22,6 +22,7 @@
 #define COLORING_SCOPE_BLOCK 5
 #define COLORING_SCOPE_LIST 6
 #define COLORING_LOOK_BACK 64
+#define COLORING_RESULT_TOKENS 24
 
 namespace workshop {
 
@@ -159,6 +160,10 @@ namespace workshop {
 
 	int32_t coloring_signature ( const code_reading& reading, int32_t brace );
 
+	int32_t coloring_before_result ( const code_reading& reading, int32_t at );
+
+	bool coloring_word_of ( const code_reading& reading, int32_t at, const char* const* words, int32_t count );
+
 	void coloring_lex ( const stock::list < stock::text >& lines, stock::list < code_token >& out );
 
 	int32_t coloring_resume ( const stock::text& line, int32_t row, code_lexing& state, stock::list < code_token >& out );
@@ -172,6 +177,14 @@ namespace workshop {
 	int32_t coloring_comment ( const stock::text& line, int32_t row, int32_t at, code_lexing& state, bool directive, stock::list < code_token >& out );
 
 	int32_t coloring_literal ( const char* letters, int32_t size, int32_t at, int32_t row, int32_t prefix, code_lexing& state, bool directive, stock::list < code_token >& out );
+
+	int32_t coloring_raw ( const char* letters, int32_t size, int32_t from, int32_t row, code_lexing& state, bool directive, stock::list < code_token >& out );
+
+	int32_t coloring_escape_size ( const char* letters, int32_t size );
+
+	bool coloring_directive_starts ( const char* letters, int32_t size );
+
+	bool coloring_prefixes ( const char* letters, int32_t size, int32_t from, int32_t quote );
 
 	void coloring_token ( stock::list < code_token >& out, int32_t row, int32_t from, int32_t to, code_token_kind kind, code_tone tone, bool directive );
 
@@ -230,6 +243,8 @@ namespace workshop {
 	bool coloring_declarator ( const code_reading& reading, int32_t at, int32_t strength );
 
 	int32_t coloring_type_before ( const code_reading& reading, int32_t at, const stock::list < code_local >* locals );
+
+	bool coloring_template_before ( const code_reading& reading, int32_t close );
 
 	bool coloring_template_after ( const code_reading& reading, int32_t at );
 

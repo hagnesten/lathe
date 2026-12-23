@@ -1,5 +1,6 @@
 #include "workshop/coloring/coloring.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::coloring_lines ( const stock::list < stock::text >& lines, const code_names* names, stock::list < code_line >& out ) {
@@ -107,29 +108,10 @@ int32_t workshop::coloring_literal ( const char* letters, int32_t size, int32_t 
 
 		if ( open < size && letters [ open ] == '(' ) {
 
-			stock::writer marker;
-
-			marker.letter ( ')' ).add ( letters + at + 1, open - at - 1 ).letter ( '"' );
-			state.raw_end = stock::text ( marker.get ( ), marker.size ( ) );
+			state.raw_end = stock::writer ( ).letter ( ')' ).add ( letters + at + 1, open - at - 1 ).letter ( '"' ).take ( );
 			coloring_token ( out, row, prefix, open + 1, code_token_kind::TEXT, code_tone::QUOTE, directive );
 
-			stock::text rest ( letters + open + 1, size - open - 1 );
-			int32_t close = rest.find ( state.raw_end.get ( ) );
-
-			if ( close < 0 ) {
-
-				coloring_token ( out, row, open + 1, size, code_token_kind::TEXT, code_tone::STRING, directive );
-				state.in_raw = true;
-
-				return size;
-
-			}
-
-			close += open + 1;
-			coloring_token ( out, row, open + 1, close, code_token_kind::TEXT, code_tone::STRING, directive );
-			coloring_token ( out, row, close, close + state.raw_end.size ( ), code_token_kind::TEXT, code_tone::QUOTE, directive );
-
-			return close + state.raw_end.size ( );
+			return coloring_raw ( letters, size, open + 1, row, state, directive, out );
 
 		}
 
@@ -152,27 +134,7 @@ int32_t workshop::coloring_literal ( const char* letters, int32_t size, int32_t 
 
 		coloring_token ( out, row, body, i, code_token_kind::TEXT, code_tone::STRING, directive );
 
-		int32_t end = i + 2;
-		char kind = letters [ i + 1 ];
-
-		if ( kind == 'x' ) {
-
-			while ( end < size && ( ( letters [ end ] >= '0' && letters [ end ] <= '9' ) || ( letters [ end ] >= 'a' && letters [ end ] <= 'f' ) || ( letters [ end ] >= 'A' && letters [ end ] <= 'F' ) ) )
-				end++;
-
-		} else if ( kind == 'u' || kind == 'U' ) {
-
-			int32_t digits = kind == 'u' ? 4 : 8;
-
-			while ( end < size && end < i + 2 + digits && ( ( letters [ end ] >= '0' && letters [ end ] <= '9' ) || ( letters [ end ] >= 'a' && letters [ end ] <= 'f' ) || ( letters [ end ] >= 'A' && letters [ end ] <= 'F' ) ) )
-				end++;
-
-		} else if ( kind >= '0' && kind <= '7' ) {
-
-			while ( end < size && end < i + 4 && letters [ end ] >= '0' && letters [ end ] <= '7' )
-				end++;
-
-		}
+		int32_t end = i + coloring_escape_size ( letters + i, size - i );
 
 		coloring_token ( out, row, i, end, code_token_kind::TEXT, code_tone::ESCAPE, directive );
 		i = end;
@@ -191,6 +153,42 @@ int32_t workshop::coloring_literal ( const char* letters, int32_t size, int32_t 
 	}
 
 	return size;
+
+}
+
+int32_t workshop::coloring_raw ( const char* letters, int32_t size, int32_t from, int32_t row, code_lexing& state, bool directive, stock::list < code_token >& out ) {
+
+	int32_t close = stock::text ( letters + from, size - from ).find ( state.raw_end.get ( ) );
+
+	if ( close < 0 ) {
+
+		coloring_token ( out, row, from, size, code_token_kind::TEXT, code_tone::STRING, directive );
+		state.in_raw = true;
+
+		return size;
+
+	}
+
+	int32_t end = from + close + state.raw_end.size ( );
+
+	coloring_token ( out, row, from, from + close, code_token_kind::TEXT, code_tone::STRING, directive );
+	coloring_token ( out, row, from + close, end, code_token_kind::TEXT, code_tone::QUOTE, directive );
+
+	return end;
+
+}
+
+int32_t workshop::coloring_escape_size ( const char* letters, int32_t size ) {
+
+	char kind = letters [ 1 ];
+	bool octal = kind >= '0' && kind <= '7';
+	int32_t most = kind == 'x' ? size : kind == 'u' ? 6 : kind == 'U' ? 10 : octal ? 4 : 2;
+	int32_t end = 2;
+
+	while ( end < size && end < most && ( octal ? letters [ end ] >= '0' && letters [ end ] <= '7' : stock::scan_hex_digit ( letters [ end ] ) >= 0 ) )
+		end++;
+
+	return end;
 
 }
 
@@ -271,118 +269,65 @@ void workshop::coloring_lex_line ( const stock::text& line, int32_t row, code_le
 	if ( state.in_comment || state.in_raw )
 		return;
 
-	bool directive = state.in_directive;
-	bool fresh = false;
+	const char* includes [ 3 ] = { "include", "include_next", "import" };
+	bool fresh = !state.in_directive && coloring_directive_starts ( letters + at, size - at );
+	bool directive = state.in_directive || fresh;
 	bool include = false;
-	int32_t words = 0;
-
-	if ( !directive ) {
-
-		int32_t first = at;
-
-		while ( first < size && ( letters [ first ] == ' ' || letters [ first ] == '\t' ) )
-			first++;
-
-		directive = first < size && letters [ first ] == '#';
-		fresh = directive;
-
-	}
 
 	while ( at < size ) {
 
 		char c = letters [ at ];
+		char after = at + 1 < size ? letters [ at + 1 ] : '\0';
+		int32_t start = at;
 
 		if ( c == ' ' || c == '\t' || c == '\r' ) {
 
 			at++;
 
-			continue;
-
-		}
-
-		if ( c == '/' && at + 1 < size && ( letters [ at + 1 ] == '/' || letters [ at + 1 ] == '*' ) ) {
+		} else if ( c == '/' && ( after == '/' || after == '*' ) ) {
 
 			at = coloring_comment ( line, row, at, state, directive, out );
 
-			continue;
+		} else if ( include && c == '<' ) {
 
-		}
+			while ( at < size && letters [ at ] != '>' )
+				at++;
 
-		if ( include && c == '<' ) {
+			at = at < size ? at + 1 : size;
+			coloring_token ( out, row, start, at, code_token_kind::TEXT, code_tone::STRING, directive );
 
-			int32_t end = at + 1;
-
-			while ( end < size && letters [ end ] != '>' )
-				end++;
-
-			end = end < size ? end + 1 : size;
-			coloring_token ( out, row, at, end, code_token_kind::TEXT, code_tone::STRING, directive );
-			at = end;
-
-			continue;
-
-		}
-
-		if ( coloring_name_first ( c ) ) {
-
-			int32_t start = at;
+		} else if ( coloring_name_first ( c ) ) {
 
 			while ( at < size && coloring_name_letter ( letters [ at ] ) )
 				at++;
 
-			if ( at < size && ( letters [ at ] == '"' || letters [ at ] == '\'' ) ) {
+			if ( coloring_prefixes ( letters, size, start, at ) ) {
 
-				const char* prefixes [ 9 ] = { "L", "u", "U", "u8", "R", "LR", "uR", "UR", "u8R" };
+				at = coloring_literal ( letters, size, at, row, start, state, directive, out );
 
-				if ( coloring_listed ( prefixes, 9, letters + start, at - start ) && !( letters [ at ] == '\'' && letters [ at - 1 ] == 'R' ) ) {
-
-					at = coloring_literal ( letters, size, at, row, start, state, directive, out );
-
-					continue;
-
-				}
+				continue;
 
 			}
 
 			coloring_token ( out, row, start, at, code_token_kind::WORD, code_tone::PLAIN, directive );
+			include = include || ( fresh && coloring_listed ( includes, 3, letters + start, at - start ) );
+			fresh = false;
 
-			if ( fresh && words == 0 ) {
+		} else if ( stock::scan_digit ( c ) || ( c == '.' && stock::scan_digit ( after ) ) ) {
 
-				const char* includes [ 3 ] = { "include", "include_next", "import" };
+			at += coloring_number_size ( letters + at, size - at );
+			coloring_token ( out, row, start, at, code_token_kind::NUMBER, code_tone::NUMBER, directive );
 
-				include = coloring_listed ( includes, 3, letters + start, at - start );
-
-			}
-
-			words++;
-
-			continue;
-
-		}
-
-		if ( ( c >= '0' && c <= '9' ) || ( c == '.' && at + 1 < size && letters [ at + 1 ] >= '0' && letters [ at + 1 ] <= '9' ) ) {
-
-			int32_t length = coloring_number_size ( letters + at, size - at );
-
-			coloring_token ( out, row, at, at + length, code_token_kind::NUMBER, code_tone::NUMBER, directive );
-			at += length;
-
-			continue;
-
-		}
-
-		if ( c == '"' || c == '\'' ) {
+		} else if ( c == '"' || c == '\'' ) {
 
 			at = coloring_literal ( letters, size, at, row, at, state, directive, out );
 
-			continue;
+		} else {
+
+			at += coloring_mark_size ( letters + at, size - at );
+			coloring_token ( out, row, start, at, code_token_kind::MARK, code_tone::OPERATOR, directive );
 
 		}
-
-		int32_t length = coloring_mark_size ( letters + at, size - at );
-
-		coloring_token ( out, row, at, at + length, code_token_kind::MARK, code_tone::OPERATOR, directive );
-		at += length;
 
 	}
 
@@ -392,6 +337,28 @@ void workshop::coloring_lex_line ( const stock::text& line, int32_t row, code_le
 		last--;
 
 	state.in_directive = directive && last >= 0 && letters [ last ] == '\\' && !state.in_comment;
+
+}
+
+bool workshop::coloring_directive_starts ( const char* letters, int32_t size ) {
+
+	int32_t first = 0;
+
+	while ( first < size && ( letters [ first ] == ' ' || letters [ first ] == '\t' ) )
+		first++;
+
+	return first < size && letters [ first ] == '#';
+
+}
+
+bool workshop::coloring_prefixes ( const char* letters, int32_t size, int32_t from, int32_t quote ) {
+
+	const char* prefixes [ 9 ] = { "L", "u", "U", "u8", "R", "LR", "uR", "UR", "u8R" };
+
+	if ( quote >= size || ( letters [ quote ] != '"' && letters [ quote ] != '\'' ) )
+		return false;
+
+	return coloring_listed ( prefixes, 9, letters + from, quote - from ) && !( letters [ quote ] == '\'' && letters [ quote - 1 ] == 'R' );
 
 }
 
@@ -980,62 +947,19 @@ int32_t workshop::coloring_signature ( const code_reading& reading, int32_t brac
 
 	while ( p >= 0 ) {
 
-		const code_token& one = reading.tokens [ p ];
-		stock::text text = coloring_text ( reading, p );
+		int32_t mate = coloring_mark ( reading, p, ")" ) ? reading.tokens [ p ].mate : -1;
+		int32_t named = mate >= 0 ? coloring_previous ( reading, mate ) : -1;
 
-		if ( one.kind == code_token_kind::WORD && coloring_listed ( qualifiers, 6, text.get ( ), text.size ( ) ) ) {
-
+		if ( coloring_word_of ( reading, p, qualifiers, 6 ) || coloring_mark ( reading, p, "&" ) || coloring_mark ( reading, p, "&&" ) )
 			p = coloring_previous ( reading, p );
-
-			continue;
-
-		}
-
-		if ( one.kind == code_token_kind::MARK && ( text == "&" || text == "&&" ) ) {
-
-			p = coloring_previous ( reading, p );
-
-			continue;
-
-		}
-
-		if ( one.kind == code_token_kind::MARK && text == ")" && one.mate >= 0 && coloring_is ( reading, coloring_previous ( reading, one.mate ), "noexcept" ) ) {
-
-			p = coloring_previous ( reading, coloring_previous ( reading, one.mate ) );
-
-			continue;
-
-		}
-
-		break;
+		else if ( named >= 0 && coloring_is ( reading, named, "noexcept" ) )
+			p = coloring_previous ( reading, named );
+		else
+			break;
 
 	}
 
-	if ( p >= 0 && !coloring_mark ( reading, p, ")" ) && !coloring_mark ( reading, p, "]" ) ) {
-
-		int32_t back = p;
-
-		for ( int32_t steps = 0; back >= 0 && steps < 24; steps++ ) {
-
-			if ( coloring_mark ( reading, back, "->" ) ) {
-
-				int32_t before = coloring_previous ( reading, back );
-
-				if ( coloring_mark ( reading, before, ")" ) )
-					p = before;
-
-				break;
-
-			}
-
-			if ( coloring_mark ( reading, back, ";" ) || coloring_mark ( reading, back, "{" ) || coloring_mark ( reading, back, "}" ) || coloring_mark ( reading, back, "(" ) )
-				break;
-
-			back = coloring_previous ( reading, back );
-
-		}
-
-	}
+	p = coloring_before_result ( reading, p );
 
 	if ( p < 0 )
 		return -1;
@@ -1071,6 +995,45 @@ int32_t workshop::coloring_signature ( const code_reading& reading, int32_t brac
 		return open;
 
 	return -1;
+
+}
+
+int32_t workshop::coloring_before_result ( const code_reading& reading, int32_t at ) {
+
+	if ( coloring_mark ( reading, at, ")" ) || coloring_mark ( reading, at, "]" ) )
+		return at;
+
+	int32_t back = at;
+
+	for ( int32_t steps = 0; back >= 0 && steps < COLORING_RESULT_TOKENS; steps++ ) {
+
+		if ( coloring_mark ( reading, back, "->" ) ) {
+
+			int32_t before = coloring_previous ( reading, back );
+
+			return coloring_mark ( reading, before, ")" ) ? before : at;
+
+		}
+
+		if ( coloring_mark ( reading, back, ";" ) || coloring_mark ( reading, back, "{" ) || coloring_mark ( reading, back, "}" ) || coloring_mark ( reading, back, "(" ) )
+			return at;
+
+		back = coloring_previous ( reading, back );
+
+	}
+
+	return at;
+
+}
+
+bool workshop::coloring_word_of ( const code_reading& reading, int32_t at, const char* const* words, int32_t count ) {
+
+	if ( at < 0 || reading.tokens [ at ].kind != code_token_kind::WORD )
+		return false;
+
+	stock::text text = coloring_text ( reading, at );
+
+	return coloring_listed ( words, count, text.get ( ), text.size ( ) );
 
 }
 
@@ -1221,66 +1184,14 @@ int32_t workshop::coloring_type_before ( const code_reading& reading, int32_t at
 	const char* skipped [ 6 ] = { "const", "volatile", "constexpr", "static", "inline", "extern" };
 	int32_t p = coloring_previous ( reading, at );
 
-	while ( p >= 0 ) {
-
-		stock::text text = coloring_text ( reading, p );
-
-		if ( reading.tokens [ p ].kind == code_token_kind::MARK && ( text == "*" || text == "&" || text == "&&" || text == "..." ) ) {
-
-			p = coloring_previous ( reading, p );
-
-			continue;
-
-		}
-
-		if ( reading.tokens [ p ].kind == code_token_kind::WORD && coloring_listed ( skipped, 6, text.get ( ), text.size ( ) ) ) {
-
-			p = coloring_previous ( reading, p );
-
-			continue;
-
-		}
-
-		break;
-
-	}
+	while ( coloring_mark ( reading, p, "*" ) || coloring_mark ( reading, p, "&" ) || coloring_mark ( reading, p, "&&" ) || coloring_mark ( reading, p, "..." ) || coloring_word_of ( reading, p, skipped, 6 ) )
+		p = coloring_previous ( reading, p );
 
 	if ( p < 0 )
 		return 0;
 
-	if ( coloring_mark ( reading, p, ">" ) ) {
-
-		int32_t depth = 0;
-
-		for ( int32_t back = p, steps = 0; back >= 0 && steps < COLORING_LOOK_BACK; back = coloring_previous ( reading, back ), steps++ ) {
-
-			if ( coloring_mark ( reading, back, ">" ) ) {
-
-				depth++;
-
-			} else if ( coloring_mark ( reading, back, "<" ) ) {
-
-				depth--;
-
-				if ( depth == 0 ) {
-
-					int32_t named = coloring_previous ( reading, back );
-
-					return named >= 0 && reading.tokens [ named ].kind == code_token_kind::WORD ? 2 : 0;
-
-				}
-
-			} else if ( coloring_mark ( reading, back, ";" ) || coloring_mark ( reading, back, "{" ) || coloring_mark ( reading, back, "}" ) || coloring_mark ( reading, back, "(" ) || coloring_mark ( reading, back, ")" ) || coloring_mark ( reading, back, "&&" ) || coloring_mark ( reading, back, "||" ) ) {
-
-				return 0;
-
-			}
-
-		}
-
-		return 0;
-
-	}
+	if ( coloring_mark ( reading, p, ">" ) )
+		return coloring_template_before ( reading, p ) ? 2 : 0;
 
 	if ( reading.tokens [ p ].kind != code_token_kind::WORD )
 		return 0;
@@ -1313,6 +1224,34 @@ int32_t workshop::coloring_type_before ( const code_reading& reading, int32_t at
 		return 0;
 
 	return 1;
+
+}
+
+bool workshop::coloring_template_before ( const code_reading& reading, int32_t close ) {
+
+	const char* ends [ 7 ] = { ";", "{", "}", "(", ")", "&&", "||" };
+	int32_t depth = 0;
+
+	for ( int32_t back = close, steps = 0; back >= 0 && steps < COLORING_LOOK_BACK; back = coloring_previous ( reading, back ), steps++ ) {
+
+		if ( coloring_mark ( reading, back, ">" ) )
+			depth++;
+
+		if ( coloring_mark ( reading, back, "<" ) && --depth == 0 ) {
+
+			int32_t named = coloring_previous ( reading, back );
+
+			return named >= 0 && reading.tokens [ named ].kind == code_token_kind::WORD;
+
+		}
+
+		for ( const char* end : ends )
+			if ( coloring_mark ( reading, back, end ) )
+				return false;
+
+	}
+
+	return false;
 
 }
 
