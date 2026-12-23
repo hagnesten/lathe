@@ -27,6 +27,14 @@ namespace shade {
 
 	};
 
+	struct emit_shape {
+
+		uint32_t words [ CHECKER_PARAMETERS_MOST + 1 ] = { };
+		int32_t count = 0;
+		uint32_t id = 0;
+
+	};
+
 	struct emit_constant {
 
 		uint32_t type_id = 0;
@@ -88,6 +96,7 @@ namespace shade {
 		bool demotes = false;
 		stock::list < emit_type > types;
 		stock::list < emit_pointer > pointers;
+		stock::list < emit_shape > shapes;
 		stock::list < emit_constant > constants;
 		stock::list < emit_place > places;
 		stock::list < emit_function > functions;
@@ -107,6 +116,8 @@ namespace shade {
 	uint32_t emit_type_of ( emitter& out, const type* of, int32_t layout );
 
 	uint32_t emit_pointer_of ( emitter& out, uint32_t storage, uint32_t pointee );
+
+	uint32_t emit_shape_of ( emitter& out, uint32_t returns, const uint32_t* kinds, int32_t count );
 
 	uint32_t emit_constant_of ( emitter& out, const type* of, uint32_t bits );
 

@@ -30,6 +30,10 @@ namespace tests {
 
 	void shade_spirv_modules_are_well_formed ( check& report );
 
+	int32_t spirv_types_twice ( const stock::list < uint32_t >& words );
+
+	void shade_spirv_writes_each_type_once ( check& report );
+
 	void shade_spirv_output_is_stable_and_follows_options ( check& report );
 
 	void shade_spirv_tests ( suite& into );

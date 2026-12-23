@@ -855,79 +855,57 @@ uint32_t shade::emit_texture_call ( emitter& out, node* made ) {
 	uint32_t result_type = emit_type_of ( out, made->of, EMIT_PLAIN );
 	uint32_t result = emit_id ( out );
 
-	auto sampled = [ & ] ( ) {
+	uint32_t given [ 4 ] = { };
+	uint32_t pair = 0;
+	int32_t count = 0;
 
-		uint32_t filter = emit_value ( out, source->next );
-		uint32_t pair = emit_id ( out );
+	if ( which != intrinsic::LOAD && which != intrinsic::STORE && which != intrinsic::SIZE && which != intrinsic::LEVELS ) {
 
-		out.code.op ( 86u, emit_sampled_image_type ( out, emit_type_of ( out, source->of, EMIT_PLAIN ) ), pair, image, filter );
+		for ( node* argument = source->next; argument && count < 4; argument = argument->next )
+			given [ count++ ] = emit_value ( out, argument );
 
-		return pair;
+		pair = emit_id ( out );
+		out.code.op ( 86u, emit_sampled_image_type ( out, emit_type_of ( out, source->of, EMIT_PLAIN ) ), pair, image, given [ 0 ] );
 
-	};
+	}
 
 	switch ( which ) {
 
-		case intrinsic::SAMPLE: {
+		case intrinsic::SAMPLE:
 
-			uint32_t pair = sampled ( );
-
-			out.code.op ( 87u, result_type, result, pair, emit_value ( out, source->next->next ) );
+			out.code.op ( 87u, result_type, result, pair, given [ 1 ] );
 
 			return result;
-
-		}
 
 		case intrinsic::SAMPLE_LEVEL:
-		case intrinsic::SAMPLE_BIAS: {
 
-			uint32_t pair = sampled ( );
-			uint32_t coordinates = emit_value ( out, source->next->next );
-			uint32_t extra = emit_value ( out, source->next->next->next );
-
-			if ( which == intrinsic::SAMPLE_LEVEL )
-				out.code.op ( 88u, result_type, result, pair, coordinates, 2u, extra );
-			else
-				out.code.op ( 87u, result_type, result, pair, coordinates, 1u, extra );
+			out.code.op ( 88u, result_type, result, pair, given [ 1 ], 2u, given [ 2 ] );
 
 			return result;
 
-		}
+		case intrinsic::SAMPLE_BIAS:
 
-		case intrinsic::SAMPLE_GRAD: {
-
-			uint32_t pair = sampled ( );
-			uint32_t coordinates = emit_value ( out, source->next->next );
-			uint32_t dx = emit_value ( out, source->next->next->next );
-			uint32_t dy = emit_value ( out, source->next->next->next->next );
-
-			out.code.op ( 88u, result_type, result, pair, coordinates, 4u, dx, dy );
+			out.code.op ( 87u, result_type, result, pair, given [ 1 ], 1u, given [ 2 ] );
 
 			return result;
 
-		}
+		case intrinsic::SAMPLE_GRAD:
 
-		case intrinsic::SAMPLE_COMPARE: {
-
-			uint32_t pair = sampled ( );
-			uint32_t coordinates = emit_value ( out, source->next->next );
-			uint32_t reference = emit_value ( out, source->next->next->next );
-
-			out.code.op ( 89u, result_type, result, pair, coordinates, reference );
+			out.code.op ( 88u, result_type, result, pair, given [ 1 ], 4u, given [ 2 ], given [ 3 ] );
 
 			return result;
 
-		}
+		case intrinsic::SAMPLE_COMPARE:
 
-		case intrinsic::GATHER: {
-
-			uint32_t pair = sampled ( );
-
-			out.code.op ( 96u, result_type, result, pair, emit_value ( out, source->next->next ), emit_whole ( out, 0 ) );
+			out.code.op ( 89u, result_type, result, pair, given [ 1 ], given [ 2 ] );
 
 			return result;
 
-		}
+		case intrinsic::GATHER:
+
+			out.code.op ( 96u, result_type, result, pair, given [ 1 ], emit_whole ( out, 0 ) );
+
+			return result;
 
 		case intrinsic::LOAD:
 

@@ -2,6 +2,7 @@
 #include "tests/shade_gpu_tests/shade_gpu_tests.h"
 #include "tests/shade_parser_tests/shade_parser_tests.h"
 #include "shade/spirv/words/words.h"
+#include "stock/memory/bytes/bytes.h"
 
 bool tests::spirv_result_first ( uint32_t code ) {
 
@@ -124,6 +125,40 @@ void tests::shade_spirv_modules_are_well_formed ( check& report ) {
 
 }
 
+int32_t tests::spirv_types_twice ( const stock::list < uint32_t >& words ) {
+
+	stock::list < int32_t > types;
+	int32_t twice = 0;
+
+	for ( int32_t at = SPIRV_HEADER_WORDS; at < words.count ( ); at += static_cast < int32_t > ( words [ at ] >> 16 ) ) {
+
+		uint32_t code = words [ at ] & 0xFFFFu;
+		int32_t size = static_cast < int32_t > ( words [ at ] >> 16 );
+
+		if ( code < SPIRV_OP_TYPE_VOID || code > SPIRV_OP_TYPE_FUNCTION || code == SPIRV_OP_TYPE_ARRAY || code == SPIRV_OP_TYPE_RUNTIME_ARRAY || code == SPIRV_OP_TYPE_STRUCT )
+			continue;
+
+		for ( int32_t before : types )
+			twice += words [ before ] == words [ at ] && stock::bytes_equal ( words.data ( ) + before + 2, words.data ( ) + at + 2, ( size - 2 ) * 4 ) ? 1 : 0;
+
+		types.push ( at );
+
+	}
+
+	return twice;
+
+}
+
+void tests::shade_spirv_writes_each_type_once ( check& report ) {
+
+	const char* source = "float half ( float a ) {\n\treturn a * 0.5;\n}\nfloat twice ( float a ) {\n\treturn a * 2.0;\n}\nvoid none ( ) {\n}\ncompute ( 1, 1, 1 ) void run ( ) {\n\tnone ( );\n\tfloat a = half ( twice ( 3.0 ) );\n}";
+	shade::result made;
+
+	report.expect ( shade_gpu_compile ( source, "run", nullptr, 0, made ), "functions of the same shape compile" );
+	report.same ( spirv_types_twice ( made.words ), 0, "and no type but arrays and structs is written twice, as Vulkan asks" );
+
+}
+
 void tests::shade_spirv_output_is_stable_and_follows_options ( check& report ) {
 
 	shade::result first;
@@ -158,6 +193,7 @@ void tests::shade_spirv_output_is_stable_and_follows_options ( check& report ) {
 void tests::shade_spirv_tests ( suite& into ) {
 
 	into.add ( "shade_spirv_modules_are_well_formed", shade_spirv_modules_are_well_formed );
+	into.add ( "shade_spirv_writes_each_type_once", shade_spirv_writes_each_type_once );
 	into.add ( "shade_spirv_output_is_stable_and_follows_options", shade_spirv_output_is_stable_and_follows_options );
 
 }

@@ -2,6 +2,7 @@
 #include "shade/spirv/code/code.h"
 #include "shade/layout/layout.h"
 #include "shade/expressions/expressions.h"
+#include "stock/memory/bytes/bytes.h"
 
 uint32_t shade::emit_id ( emitter& out ) {
 
@@ -415,6 +416,33 @@ shade::emit_place* shade::emit_global ( emitter& out, variable* of ) {
 
 }
 
+uint32_t shade::emit_shape_of ( emitter& out, uint32_t returns, const uint32_t* kinds, int32_t count ) {
+
+	emit_shape made;
+
+	made.words [ made.count++ ] = returns;
+
+	for ( int32_t i = 0; i < count; i++ )
+		made.words [ made.count++ ] = kinds [ i ];
+
+	for ( const emit_shape& each : out.shapes )
+		if ( each.count == made.count && stock::bytes_equal ( each.words, made.words, sizeof ( made.words ) ) )
+			return each.id;
+
+	made.id = emit_id ( out );
+	out.globals.begin ( SPIRV_OP_TYPE_FUNCTION );
+	out.globals.put ( made.id );
+
+	for ( int32_t i = 0; i < made.count; i++ )
+		out.globals.put ( made.words [ i ] );
+
+	out.globals.end ( );
+	out.shapes.push ( made );
+
+	return made.id;
+
+}
+
 uint32_t shade::emit_function_id ( emitter& out, function* of ) {
 
 	for ( const emit_function& each : out.functions )
@@ -445,16 +473,7 @@ void shade::emit_function_body ( emitter& out, function* of, uint32_t id ) {
 
 	}
 
-	uint32_t shape = emit_id ( out );
-
-	out.globals.begin ( SPIRV_OP_TYPE_FUNCTION );
-	out.globals.put ( shape );
-	out.globals.put ( returns );
-
-	for ( int32_t i = 0; i < of->parameter_count; i++ )
-		out.globals.put ( kinds [ i ] );
-
-	out.globals.end ( );
+	uint32_t shape = emit_shape_of ( out, returns, kinds, of->parameter_count );
 
 	spirv_words saved_code = stock::move ( out.code );
 	spirv_words saved_locals = stock::move ( out.locals );
@@ -637,12 +656,11 @@ void shade::emit_entry ( emitter& out, function* entry ) {
 
 	uint32_t main = emit_id ( out );
 	uint32_t nothing = emit_type_of ( out, out.state->types.nothing, EMIT_PLAIN );
-	uint32_t shape = emit_id ( out );
+	uint32_t shape = emit_shape_of ( out, nothing, nullptr, 0 );
 	uint32_t label = emit_id ( out );
 	uint32_t arguments [ CHECKER_PARAMETERS_MOST ] = { };
 	int32_t input = 0;
 
-	out.globals.op ( SPIRV_OP_TYPE_FUNCTION, shape, nothing );
 	out.code = spirv_words ( );
 	out.block = label;
 	out.open = true;
