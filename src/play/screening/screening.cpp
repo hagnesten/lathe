@@ -126,6 +126,7 @@ void play::screening_open ( screening_file& to, const stock::text& full, const s
 	to.fine = films::reader_open ( from, full, 0.0, to.why, true, stop );
 	to.length = to.fine ? from.length : 0.0;
 	to.channels = from.channels;
+	to.unheard = from.unheard;
 	to.width = from.shape.width;
 	to.height = from.shape.height;
 

@@ -29,6 +29,7 @@ namespace play {
 		int32_t channels = 0;
 		int32_t width = 0;
 		int32_t height = 0;
+		stock::text unheard;
 		stock::text why;
 
 	};

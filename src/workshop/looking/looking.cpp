@@ -167,6 +167,7 @@ void workshop::looking_follow ( looking_sheet& sheet, looking_cinema& cinema, co
 
 	sheet.width = found.width;
 	sheet.height = found.height;
+	sheet.unheard = found.unheard;
 	play::screening_step ( sheet.reel, sheet.dragged ? 0.0 : step, found.length );
 
 	if ( sheet.reel.playing && found.channels > 0 && !cinema.hearing.mixer.started ( ) )

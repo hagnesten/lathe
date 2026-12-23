@@ -2,6 +2,7 @@
 #include "films/av1/decoding/decoding.h"
 #include "films/vp9/decoding/decoding.h"
 #include "os/files/files/files.h"
+#include "play/screening/screening.h"
 #include "sound/formats/ogg/ogg.h"
 #include "sound/formats/vorbis/decoding/decoding.h"
 #include "sound/formats/vorbis/encoding/encoding.h"
@@ -1152,6 +1153,11 @@ void tests::coded_films_name_what_they_cannot_read ( check& report ) {
 		report.expect ( films::making_run ( order, state, facts, why ) && facts.unheard.empty ( ), "but not when no sound was wanted" );
 
 	}
+
+	play::screening_state screens;
+	const play::screening_file& shown = play::screening_look ( screens, stock::path_join ( bench.root, names [ 1 ] ) );
+
+	report.expect ( shown.fine && shown.unheard == wanted [ 1 ], "and a screen that shows one knows it" );
 
 	films::reader from;
 

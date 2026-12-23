@@ -264,6 +264,10 @@ void workshop::views_viewer_transport ( shell& made ) {
 	int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
 
 	gui::size ( ui, words, VIEWER_TIME, 0.0f );
+
+	if ( !sheet.unheard.empty ( ) )
+		gui::tip ( ui, gui::label ( ui, "No sound", gui::tone::TEXT_DIM ), stock::writer ( ).add ( "The film plays, but " ).add ( sheet.unheard ).take ( ).get ( ) );
+
 	gui::end ( ui );
 
 	if ( !ui.pointer.down )

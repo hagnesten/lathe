@@ -23,6 +23,7 @@ namespace workshop {
 		stock::text path;
 		stock::text full;
 		stock::text problem;
+		stock::text unheard;
 		stock::text sample = stock::text ( LOOKING_SAMPLE );
 		gui::stage_font font;
 		uint32_t faces = 0;
