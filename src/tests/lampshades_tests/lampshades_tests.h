@@ -21,6 +21,10 @@ namespace tests {
 
 	void lampshades_profiles_read ( check& report );
 
+	void lampshades_aimed_profiles_read ( check& report );
+
+	void lampshades_profiles_dim_when_they_lean ( check& report );
+
 	void lampshades_broken_profiles_say_why ( check& report );
 
 	void lampshades_spots_throw_pictures ( check& report );

@@ -152,17 +152,82 @@ void tests::lampshades_profiles_read ( check& report ) {
 
 }
 
+void tests::lampshades_aimed_profiles_read ( check& report ) {
+
+	const char* upright = "TILT=NONE\n1 1000 1 3 3 3 2 0 0 0 1 1 1\n-20 0 20\n-40 0 40\n1 2 3\n4 10 6\n7 8 9\n";
+	const char* tipped = "TILT=NONE\n1 1000 1 3 3 2 2 0 0 0 1 1 1\n-20 0 20\n-40 0 40\n1 2 3\n4 10 6\n7 8 9\n";
+	const char* mirrored = "TILT=NONE\n1 1000 1 2 2 2 2 0 0 0 1 1 1\n0 30\n0 40\n10 2\n4 1\n";
+	const float turn = stock::pi_float / 180.0f;
+	image::luminaire read;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		const char* file = i == 0 ? upright : tipped;
+
+		if ( !report.expect ( image::luminaire_read ( file, stock::length ( file ), read ), read.problem.empty ( ) ? "an aimed profile is read" : read.problem.get ( ) ) )
+			return;
+
+		float right = i == 0 ? stock::sin ( 40.0f * turn ) * stock::cos ( 20.0f * turn ) : stock::sin ( 40.0f * turn );
+		float up = i == 0 ? stock::sin ( 20.0f * turn ) : stock::cos ( 40.0f * turn ) * stock::sin ( 20.0f * turn );
+		float down = stock::acos ( stock::sqrt ( 1.0f - right * right - up * up ) ) / turn;
+		float around = stock::atan2 ( up, right ) / turn;
+
+		report.expect ( image::luminaire_candelas ( read, 0.0f, 0.0f ) == 10.0f && image::luminaire_candelas ( read, 40.0f, 0.0f ) == 8.0f && image::luminaire_candelas ( read, 20.0f, 90.0f ) == 6.0f, "its middle, 40 degrees to the right and 20 up are where they were measured" );
+		report.expect ( stock::abs ( image::luminaire_candelas ( read, down - 0.01f, around ) - 9.0f ) < 0.02f, stock::writer ( ).add ( i == 0 ? "of type A, 40 across and then 20 up" : "of type B, 20 up and then 40 across" ).add ( " meets the last candela, 9: " ).fixed ( image::luminaire_candelas ( read, down - 0.01f, around ), 3 ).get ( ) );
+		report.expect ( image::luminaire_candelas ( read, 60.0f, 0.0f ) == 0.0f, "and past its last angle there is no light" );
+
+	}
+
+	if ( report.expect ( image::luminaire_read ( mirrored, stock::length ( mirrored ), read ), read.problem.empty ( ) ? "one from 0 is read" : read.problem.get ( ) ) )
+		report.expect ( stock::abs ( image::luminaire_candelas ( read, 20.0f, 180.0f ) - 7.0f ) < 0.001f && stock::abs ( image::luminaire_candelas ( read, 15.0f, 270.0f ) - 6.0f ) < 0.001f, "and mirrored to the left and down" );
+
+}
+
+void tests::lampshades_profiles_dim_when_they_lean ( check& report ) {
+
+	const char* file = "TILT=INCLUDE\n1\n3\n0 45 90\n1 0.8 0.5\n1 1000 1 2 1 1 2 0 0 0 1 1 1\n0 90\n0\n10 5\n";
+	image::luminaire read;
+
+	if ( !report.expect ( image::luminaire_read ( file, stock::length ( file ), read ) && read.tilts.count ( ) == 3, read.problem.empty ( ) ? "a table of tilts is read" : read.problem.get ( ) ) )
+		return;
+
+	graphics::mesh_drawer drawer;
+	graphics::mesh_lamp lamp;
+	const float ways [ 3 ] [ 3 ] = { { 0.0f, -1.0f, 0.0f }, { 0.0f, -0.92387953f, -0.38268343f }, { 1.0f, 0.0f, 0.0f } };
+	const float wanted [ 3 ] = { 1.0f, 0.9f, 0.5f };
+
+	graphics::lampshades_want ( drawer, stock::name ( "lamp.ies" ) );
+	drawer.lampshades [ 0 ].loaded = true;
+	drawer.lampshades [ 0 ].profile = true;
+	drawer.lampshades [ 0 ].tilts = read.tilts;
+	drawer.lampshades [ 0 ].shares = read.shares;
+	lamp.shade = stock::name ( "lamp.ies" );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		float row [ 24 ] = { };
+
+		row [ 4 ] = 1.0f;
+		stock::bytes_copy ( lamp.toward, ways [ i ], sizeof ( lamp.toward ) );
+		graphics::lampshades_lamp ( drawer, lamp, row );
+		report.expect ( stock::abs ( row [ 4 ] - wanted [ i ] ) < 0.0001f, stock::writer ( ).add ( "leaning " ).fixed ( i * 22.5 * ( i == 2 ? 2 : 1 ), 1 ).add ( " degrees from straight down it gives " ).fixed ( row [ 4 ], 4 ).add ( " for " ).fixed ( wanted [ i ], 1 ).get ( ) );
+
+	}
+
+}
+
 void tests::lampshades_broken_profiles_say_why ( check& report ) {
 
-	const char* files [ 8 ] [ 2 ] = {
+	const char* files [ 9 ] [ 2 ] = {
 
 		{ "IESNA:LM-63-2002\n1 2 3\n", "TILT" },
 		{ "TILT=NONE\n1 1000 1 2 1 1\n", "13 numbers" },
 		{ "TILT=NONE\n1 1000 1 1 1 1 2 0 0 0 1 1 1\n0\n0\n5\n", "2 to 2048" },
-		{ "TILT=NONE\n1 1000 1 2 1 2 2 0 0 0 1 1 1\n0 90\n0\n5 5\n", "type C" },
+		{ "TILT=NONE\n1 1000 1 2 1 4 2 0 0 0 1 1 1\n0 90\n0\n5 5\n", "type A, B or C" },
 		{ "TILT=NONE\n1 1000 1 2 1 1 2 0 0 0 1 1 1\n0 90\n0\n5\n", "ends before" },
 		{ "TILT=NONE\n1 1000 1 2 1 1 2 0 0 0 1 1 1\n90 0\n0\n5 5\n", "do not rise" },
 		{ "TILT=NONE\n1 1000 1 2 2 1 2 0 0 0 1 1 1\n0 90\n0 45\n5 5 5 5\n", "horizontal angles" },
+		{ "TILT=NONE\n1 1000 1 2 1 2 2 0 0 0 1 1 1\n0 90\n-120\n5 5\n", "out of range" },
 		{ "TILT=NONE\n1 1000 1 2 1 1 2 0 0 0 1 1 1\n0 90\n0\n0 0\n", "no light" }
 
 	};
@@ -496,6 +561,8 @@ void tests::lampshades_match_on_the_graphics_card ( check& report ) {
 void tests::lampshades_tests ( suite& into ) {
 
 	into.add ( "lampshades_profiles_read", lampshades_profiles_read );
+	into.add ( "lampshades_aimed_profiles_read", lampshades_aimed_profiles_read );
+	into.add ( "lampshades_profiles_dim_when_they_lean", lampshades_profiles_dim_when_they_lean );
 	into.add ( "lampshades_broken_profiles_say_why", lampshades_broken_profiles_say_why );
 	into.add ( "lampshades_spots_throw_pictures", lampshades_spots_throw_pictures );
 	into.add ( "lampshades_points_throw_pictures_all_around", lampshades_points_throw_pictures_all_around );

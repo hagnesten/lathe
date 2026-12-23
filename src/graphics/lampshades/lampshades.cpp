@@ -7,6 +7,7 @@
 #include "image/decoding/decoding.h"
 #include "image/luminaire/luminaire.h"
 #include "image/resize/resize.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/strings/paths/paths.h"
@@ -89,6 +90,8 @@ bool graphics::lampshades_read ( const stock::text& path, lampshade& into, image
 		}
 
 		into.mean = image::luminaire_mean ( out );
+		into.tilts = profile.tilts;
+		into.shares = profile.shares;
 
 		return true;
 
@@ -225,8 +228,14 @@ void graphics::lampshades_lamp ( const mesh_drawer& drawer, const mesh_lamp& lam
 
 	row [ 19 ] = one.profile || lamp.kind == MESH_LAMP_POINT ? -slot : slot;
 
-	for ( int32_t c = 0; c < 3 && one.profile && lamp.spread > 0.0f; c++ )
-		row [ 4 + c ] *= lamp.spread / one.mean;
+	if ( !one.profile )
+		return;
+
+	float leaning = stock::acos ( stock::clamp ( -lamp.toward [ 1 ], -1.0f, 1.0f ) ) * 180.0f / stock::pi_float;
+	float strength = image::luminaire_tilted ( one.tilts, one.shares, leaning ) * ( lamp.spread > 0.0f ? lamp.spread / one.mean : 1.0f );
+
+	for ( int32_t c = 0; c < 3; c++ )
+		row [ 4 + c ] *= strength;
 
 }
 

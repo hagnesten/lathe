@@ -62,6 +62,35 @@ bool image::luminaire_rises ( const stock::list < float >& angles ) {
 
 }
 
+bool image::luminaire_tilts ( luminaire_reader& from, luminaire& out ) {
+
+	stock::list < float > numbers;
+
+	if ( !luminaire_numbers ( from, 2, numbers ) || !( numbers [ 1 ] >= 1.0f && numbers [ 1 ] <= LUMINAIRE_ANGLES_MOST ) )
+		return false;
+
+	int32_t count = static_cast < int32_t > ( numbers [ 1 ] );
+
+	return luminaire_numbers ( from, count, out.tilts ) && luminaire_numbers ( from, count, out.shares ) && luminaire_rises ( out.tilts );
+
+}
+
+bool image::luminaire_spans ( const luminaire& from ) {
+
+	float first = from.around [ 0 ];
+	float last = from.around.back ( );
+	float top = from.kind == LUMINAIRE_ACROSS ? 180.0f : 90.0f;
+
+	if ( from.kind != LUMINAIRE_DOWN )
+		return from.down [ 0 ] >= -top && from.down.back ( ) <= top && first >= top - 270.0f && last <= 270.0f - top;
+
+	if ( from.down [ 0 ] < 0.0f || from.down.back ( ) > 180.0f )
+		return false;
+
+	return ( first == 0.0f && ( last == 0.0f || last == 90.0f || last == 180.0f || last == 360.0f ) ) || ( first == 90.0f && last == 270.0f );
+
+}
+
 bool image::luminaire_read ( const char* letters, int32_t size, luminaire& out ) {
 
 	luminaire_reader from;
@@ -78,7 +107,7 @@ bool image::luminaire_read ( const char* letters, int32_t size, luminaire& out )
 	if ( !line.starts ( "TILT=" ) )
 		return luminaire_fail ( out, "it has no TILT line, so it is not an IES light profile" );
 
-	if ( line.starts ( "TILT=INCLUDE" ) && ( !luminaire_numbers ( from, 2, numbers ) || !( numbers [ 1 ] >= 0.0f && numbers [ 1 ] <= LUMINAIRE_ANGLES_MOST ) || !luminaire_numbers ( from, static_cast < int32_t > ( numbers [ 1 ] ) * 2, numbers ) ) )
+	if ( line.starts ( "TILT=INCLUDE" ) && !luminaire_tilts ( from, out ) )
 		return luminaire_fail ( out, "its table of tilts is broken" );
 
 	if ( !luminaire_numbers ( from, LUMINAIRE_NUMBERS, numbers ) )
@@ -89,8 +118,10 @@ bool image::luminaire_read ( const char* letters, int32_t size, luminaire& out )
 	if ( !( numbers [ 3 ] >= 2.0f && numbers [ 3 ] <= LUMINAIRE_ANGLES_MOST && numbers [ 4 ] >= 1.0f && numbers [ 4 ] <= LUMINAIRE_ANGLES_MOST ) )
 		return luminaire_fail ( out, "it needs 2 to 2048 vertical and 1 to 2048 horizontal angles" );
 
-	if ( numbers [ 5 ] != 1.0f )
-		return luminaire_fail ( out, "its angles are of type A or B, and Lathe reads type C" );
+	if ( numbers [ 5 ] != 1.0f && numbers [ 5 ] != 2.0f && numbers [ 5 ] != 3.0f )
+		return luminaire_fail ( out, "its angles are not of type A, B or C" );
+
+	out.kind = static_cast < int32_t > ( numbers [ 5 ] );
 
 	int32_t downs = static_cast < int32_t > ( numbers [ 3 ] );
 	int32_t arounds = static_cast < int32_t > ( numbers [ 4 ] );
@@ -98,14 +129,11 @@ bool image::luminaire_read ( const char* letters, int32_t size, luminaire& out )
 	if ( !luminaire_numbers ( from, downs, out.down ) || !luminaire_numbers ( from, arounds, out.around ) || !luminaire_numbers ( from, downs * arounds, out.candelas ) )
 		return luminaire_fail ( out, "it ends before its last angle or candela" );
 
-	float first = out.around [ 0 ];
-	float last = out.around [ arounds - 1 ];
+	if ( !luminaire_rises ( out.down ) || !luminaire_rises ( out.around ) )
+		return luminaire_fail ( out, "its angles do not rise" );
 
-	if ( !luminaire_rises ( out.down ) || !luminaire_rises ( out.around ) || out.down [ 0 ] < 0.0f || out.down [ downs - 1 ] > 180.0f )
-		return luminaire_fail ( out, "its angles do not rise from 0 to at most 180 down and 360 around" );
-
-	if ( !( first == 0.0f && ( last == 0.0f || last == 90.0f || last == 180.0f || last == 360.0f ) ) && !( first == 90.0f && last == 270.0f ) )
-		return luminaire_fail ( out, "its horizontal angles must go from 0 to 0, 90, 180 or 360, or from 90 to 270" );
+	if ( !luminaire_spans ( out ) )
+		return luminaire_fail ( out, out.kind == LUMINAIRE_DOWN ? "its vertical angles must lie from 0 to 180, and its horizontal angles go from 0 to 0, 90, 180 or 360, or from 90 to 270" : "its vertical or horizontal angles are out of range for type A or B" );
 
 	for ( float& one : out.candelas ) {
 
@@ -135,12 +163,28 @@ float image::luminaire_between ( const stock::list < float >& angles, float angl
 
 }
 
-float image::luminaire_candelas ( const luminaire& from, float down, float around ) {
+float image::luminaire_measured ( const luminaire& from, float row_angle, float turn_angle ) {
 
 	int32_t downs = from.down.count ( );
-	float last = from.around [ from.around.count ( ) - 1 ];
+	int32_t row = 0;
+	int32_t turn = 0;
+	float lower = luminaire_between ( from.down, row_angle, row );
+	float further = luminaire_between ( from.around, turn_angle, turn );
+	const float* near = from.candelas.data ( ) + turn * downs + row;
+	const float* far = turn + 1 < from.around.count ( ) ? near + downs : near;
 
-	if ( down < from.down [ 0 ] || down > from.down [ downs - 1 ] )
+	return ( near [ 0 ] + ( near [ 1 ] - near [ 0 ] ) * lower ) * ( 1.0f - further ) + ( far [ 0 ] + ( far [ 1 ] - far [ 0 ] ) * lower ) * further;
+
+}
+
+float image::luminaire_candelas ( const luminaire& from, float down, float around ) {
+
+	if ( from.kind != LUMINAIRE_DOWN )
+		return luminaire_aimed ( from, down, around );
+
+	float last = from.around.back ( );
+
+	if ( down < from.down [ 0 ] || down > from.down.back ( ) )
 		return 0.0f;
 
 	if ( last == 270.0f && ( around < 90.0f || around > 270.0f ) )
@@ -152,17 +196,45 @@ float image::luminaire_candelas ( const luminaire& from, float down, float aroun
 	if ( last == 90.0f && around > 90.0f )
 		around = 180.0f - around;
 
-	int32_t row = 0;
-	int32_t turn = 0;
-	float lower = luminaire_between ( from.down, down, row );
-	float further = luminaire_between ( from.around, around, turn );
-	const float* near = from.candelas.data ( ) + turn * downs + row;
-	const float* far = turn + 1 < from.around.count ( ) ? near + downs : near;
-
-	return ( near [ 0 ] + ( near [ 1 ] - near [ 0 ] ) * lower ) * ( 1.0f - further ) + ( far [ 0 ] + ( far [ 1 ] - far [ 0 ] ) * lower ) * further;
+	return luminaire_measured ( from, down, around );
 
 }
 
+float image::luminaire_aimed ( const luminaire& from, float down, float around ) {
+
+	const float turn = stock::pi_float / 180.0f;
+	float ahead = stock::cos ( down * turn );
+	float right = stock::sin ( down * turn ) * stock::cos ( around * turn );
+	float up = stock::sin ( down * turn ) * stock::sin ( around * turn );
+	bool tipped = from.kind == LUMINAIRE_ACROSS;
+	float vertical = ( tipped ? stock::atan2 ( up, ahead ) : stock::asin ( stock::clamp ( up, -1.0f, 1.0f ) ) ) / turn;
+	float horizontal = ( tipped ? stock::asin ( stock::clamp ( right, -1.0f, 1.0f ) ) : stock::atan2 ( right, ahead ) ) / turn;
+
+	if ( from.down [ 0 ] == 0.0f )
+		vertical = stock::abs ( vertical );
+
+	if ( from.around [ 0 ] == 0.0f )
+		horizontal = stock::abs ( horizontal );
+
+	if ( vertical < from.down [ 0 ] || vertical > from.down.back ( ) || horizontal < from.around [ 0 ] || horizontal > from.around.back ( ) )
+		return 0.0f;
+
+	return luminaire_measured ( from, vertical, horizontal );
+
+}
+
+float image::luminaire_tilted ( const stock::list < float >& tilts, const stock::list < float >& shares, float degrees ) {
+
+	int32_t at = 0;
+
+	if ( tilts.empty ( ) )
+		return 1.0f;
+
+	float share = luminaire_between ( tilts, degrees, at );
+
+	return tilts.count ( ) < 2 ? shares [ 0 ] : shares [ at ] + ( shares [ at + 1 ] - shares [ at ] ) * share;
+
+}
 bool image::luminaire_picture ( const luminaire& from, int32_t side, picture& out ) {
 
 	if ( from.candelas.empty ( ) || !out.create ( side, side, layout::RGBA32F ) )

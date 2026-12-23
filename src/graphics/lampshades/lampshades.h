@@ -23,6 +23,8 @@ namespace graphics {
 		bool wanted = false;
 		bool loaded = false;
 		float mean = 0.0f;
+		stock::list < float > tilts;
+		stock::list < float > shares;
 		stock::text problem;
 
 	};
