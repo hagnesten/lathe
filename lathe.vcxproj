@@ -1703,6 +1703,7 @@
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp" />
     <ClCompile Include="src\tests\vaults_tests\vaults_tests.cpp" />
     <ClCompile Include="src\tests\vector_code_tests\vector_code_tests.cpp" />
+    <ClCompile Include="src\tests\vector_tests\vector_tests.cpp" />
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp" />
     <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
@@ -2009,6 +2010,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="sdk\lathe\lathe.h" />
+    <ClInclude Include="sdk\lathe\rotations.h" />
+    <ClInclude Include="sdk\lathe\vectors.h" />
     <ClInclude Include="src\animation\affine\affine.h" />
     <ClInclude Include="src\animation\bones\bones.h" />
     <ClInclude Include="src\animation\channels\channels.h" />
@@ -3734,6 +3737,7 @@
     <ClInclude Include="src\tests\variants_tests\variants_tests.h" />
     <ClInclude Include="src\tests\vaults_tests\vaults_tests.h" />
     <ClInclude Include="src\tests\vector_code_tests\vector_code_tests.h" />
+    <ClInclude Include="src\tests\vector_tests\vector_tests.h" />
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h" />
     <ClInclude Include="src\tests\volumes_tests\volumes_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />

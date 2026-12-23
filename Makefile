@@ -1735,6 +1735,7 @@ SOURCES = \
 	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vaults_tests/vaults_tests.cpp \
 	src/tests/vector_code_tests/vector_code_tests.cpp \
+	src/tests/vector_tests/vector_tests.cpp \
 	src/tests/vehicles_tests/vehicles_tests.cpp \
 	src/tests/volumes_tests/volumes_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
@@ -2041,6 +2042,8 @@ SOURCES = \
 
 HEADERS = \
 	sdk/lathe/lathe.h \
+	sdk/lathe/rotations.h \
+	sdk/lathe/vectors.h \
 	src/animation/affine/affine.h \
 	src/animation/bones/bones.h \
 	src/animation/channels/channels.h \
@@ -3779,6 +3782,7 @@ HEADERS = \
 	src/tests/variants_tests/variants_tests.h \
 	src/tests/vaults_tests/vaults_tests.h \
 	src/tests/vector_code_tests/vector_code_tests.h \
+	src/tests/vector_tests/vector_tests.h \
 	src/tests/vehicles_tests/vehicles_tests.h \
 	src/tests/volumes_tests/volumes_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \

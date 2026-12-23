@@ -450,6 +450,7 @@
 #include "tests/usd_writing_tests/usd_writing_tests.h"
 #include "tests/variants_tests/variants_tests.h"
 #include "tests/vaults_tests/vaults_tests.h"
+#include "tests/vector_tests/vector_tests.h"
 #include "tests/vector_code_tests/vector_code_tests.h"
 #include "tests/vehicles_tests/vehicles_tests.h"
 #include "tests/volumes_tests/volumes_tests.h"
@@ -934,6 +935,7 @@ void tests::areas_add ( suite& into ) {
 	usd_writing_tests ( into );
 	variants_tests ( into );
 	vaults_tests ( into );
+	vector_tests ( into );
 	vector_code_tests ( into );
 	vehicles_tests ( into );
 	volumes_tests ( into );

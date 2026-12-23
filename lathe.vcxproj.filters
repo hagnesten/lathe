@@ -5653,6 +5653,9 @@
     <Filter Include="src\tests\vector_code_tests">
       <UniqueIdentifier>{90B17796-4FD5-2D44-FC14-0820F408F19F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\vector_tests">
+      <UniqueIdentifier>{D71245D8-D071-E9C2-5232-834FC5EC13BB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\vehicles_tests">
       <UniqueIdentifier>{3EB5871F-EB31-2164-3C2D-29FD1F732E68}</UniqueIdentifier>
     </Filter>
@@ -11673,6 +11676,9 @@
     <ClCompile Include="src\tests\vector_code_tests\vector_code_tests.cpp">
       <Filter>src\tests\vector_code_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\vector_tests\vector_tests.cpp">
+      <Filter>src\tests\vector_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp">
       <Filter>src\tests\vehicles_tests</Filter>
     </ClCompile>
@@ -12585,6 +12591,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="sdk\lathe\lathe.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\rotations.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\vectors.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\affine\affine.h">
@@ -17761,6 +17773,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\vector_code_tests\vector_code_tests.h">
       <Filter>src\tests\vector_code_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\vector_tests\vector_tests.h">
+      <Filter>src\tests\vector_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h">
       <Filter>src\tests\vehicles_tests</Filter>

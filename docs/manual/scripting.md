@@ -386,6 +386,37 @@ The change is made with the system's other commands: those after it already work
 
 `open_scene` returns false when no scene has that name, and in an online game, which plays the level it was hosted with. A scene that does not read leaves the world as it is. Each is reported in the log. Playing in the editor uses the open scene as it is now, saved or not. Shipping packs every scene in the game's folder and the files they name.
 
+## Vectors and quaternions
+
+`vector2`, `vector3`, `vector4`, the double `vector2d` and `vector3d`, and `quaternion` have operators and methods. A step along a direction, for example, is:
+
+```cpp
+lathe::vector3 way = ( target.value - at.value ).single ( );
+float step = static_cast < float > ( now.step );
+
+if ( way.length_2d ( ) > 1.0f )
+	at.value += way.normalized ( ) * speed * step;
+
+turn.value = turn.value.toward ( lathe::quaternion_facing ( way ), 3.0f * step );
+```
+
+| Method | Result |
+| --- | --- |
+| `length ( )`, `length_squared ( )` | The length, or its square, which is faster to compare |
+| `length_2d ( )`, `distance_2d ( to )` | The same on the ground, without the height `y`, for 3D vectors |
+| `distance ( to )`, `distance_squared ( to )` | How far apart two places are |
+| `dot ( other )`, `cross ( other )` | The dot and cross product; in 2D the cross product is one number |
+| `normalized ( )` | The same direction with length 1, or zero for a zero vector |
+| `limited ( most )` | No longer than `most` |
+| `lerp ( to, amount )`, `toward ( to, step )` | A blend, and a move by at most `step` |
+| `reflect ( normal )`, `project ( onto )` | A bounce off a surface, and the part along another vector |
+| `smallest ( other )`, `largest ( other )` | The smaller or larger of each part |
+| `near ( other, within )` | Whether two places are at most `within` apart |
+| `angle ( other )` | The angle between two in radians; for `vector2` it has a sign, and `angle ( )` is its own direction |
+| `rotated ( turn )`, `perpendicular ( )` | A `vector2` turned to the left by an angle, or by a quarter |
+| `single ( )` | A double vector as floats |
+
+A quaternion turns a vector with `turn * vector` and combines with `second * first`. It also has `normalized`, `conjugate`, `inverse`, `dot`, `length`, `angle`, `slerp`, `toward`, and `right`, `up` and `forward`, which is -z. `quaternion_around ( axis, turn )`, `quaternion_between ( from, to )` and `quaternion_facing ( forward, up )` make one.
 ## Saving the game
 
 A frame system can take a `lathe::saves` parameter to save the whole game and to go back to it, for a menu, a checkpoint or a quick save:

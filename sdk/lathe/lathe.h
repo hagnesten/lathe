@@ -26,6 +26,8 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_LAYERS_ALL 0xffffffffu
 #define LATHE_IMPORT_WORD_MOST 260
 
+#include "vectors.h"
+
 namespace lathe {
 
 	enum class field_kind : uint8_t {
@@ -147,54 +149,6 @@ namespace lathe {
 			return index == other.index && generation == other.generation;
 
 		}
-
-	};
-
-	struct vector2 {
-
-		float x = 0.0f;
-		float y = 0.0f;
-
-	};
-
-	struct vector3 {
-
-		float x = 0.0f;
-		float y = 0.0f;
-		float z = 0.0f;
-
-	};
-
-	struct vector4 {
-
-		float x = 0.0f;
-		float y = 0.0f;
-		float z = 0.0f;
-		float w = 0.0f;
-
-	};
-
-	struct quaternion {
-
-		float x = 0.0f;
-		float y = 0.0f;
-		float z = 0.0f;
-		float w = 1.0f;
-
-	};
-
-	struct vector2d {
-
-		double x = 0.0;
-		double y = 0.0;
-
-	};
-
-	struct vector3d {
-
-		double x = 0.0;
-		double y = 0.0;
-		double z = 0.0;
 
 	};
 
@@ -7294,6 +7248,8 @@ namespace lathe {
 	}
 
 }
+
+#include "rotations.h"
 
 namespace std {
 
