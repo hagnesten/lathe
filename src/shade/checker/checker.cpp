@@ -794,8 +794,8 @@ void shade::check_function ( checker& state, function* each ) {
 	for ( int32_t i = 0; i < each->parameter_count; i++ )
 		scope_add ( state, each->parameters [ i ] );
 
-	if ( each->body )
-		check_statement ( state, each->body );
+	for ( node* one = each->body ? each->body->first : nullptr; one; one = one->next )
+		check_statement ( state, one );
 
 	scope_close ( state );
 	state.current = nullptr;

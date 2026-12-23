@@ -121,6 +121,7 @@ void tests::shade_checker_reports_each_rule_with_its_message ( check& report ) {
 		{ "[sometimes] texture2d t;", "unknown frequency sometimes" },
 		{ "float x;", "must be a resource" },
 		{ "float f ( ) { float a = 1; float a = 2; return a; }", "already declared" },
+		{ "float f ( float a ) { float a = 2; return a; }", "a is already declared here" },
 		{ "pixel float4 p ( uint i : vertex_index ) { return float4 ( 0 ); }", "vertex_index is not a pixel input" },
 		{ "float f ( float a ) { return dot ( a, float2 ( 1 ) ); }", "needs two vectors of one size" },
 		{ "float4 f ( float4x4 m, float3 v ) { return m * v; }", "does not fit together" },
