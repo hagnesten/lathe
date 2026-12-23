@@ -1,4 +1,5 @@
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/hidden_offsets/hidden_offsets.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/linkage/linkage.h"
@@ -1055,6 +1056,16 @@ int32_t code::dynamic_destructor_slot ( translation& t, int32_t record_index, in
 
 }
 
+int32_t code::dynamic_destructor_base ( translation& t, int32_t record_index ) {
+
+	int32_t table = -1;
+
+	dynamic_destructor_slot ( t, record_index, table );
+
+	return table >= 0 && t.records [ record_index ].table_vbases [ table ] >= 0 ? table : -1;
+
+}
+
 int32_t code::dynamic_call_deleting ( translation& t, int32_t address, int32_t record_index, int32_t table, int32_t slot, int32_t flags ) {
 
 	int32_t moved = calls_table_address ( t, address, record_index, table );
@@ -1135,12 +1146,16 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 
 		}
 
-		adjust -= calls_this_offset ( t, covariant_called ( t, aimed ) );
+		int32_t called = covariant_called ( t, aimed );
+
+		adjust -= calls_this_offset ( t, called );
+
+		hidden_reach hidden = hidden_offsets_reach ( t, record_index, k, t.functions [ called ].record, adjust );
 
 		ir_relocation moved;
 
 		moved.offset = ( e - first ) * 8 + 8;
-		moved.symbol = dynamic_entry_symbol ( t, aimed, adjust );
+		moved.symbol = dynamic_entry_symbol ( t, aimed, adjust, hidden );
 		t.module.symbols [ symbol ].relocations.push ( moved );
 
 	}
@@ -1149,13 +1164,13 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 
 }
 
-int32_t code::dynamic_entry_symbol ( translation& t, int32_t entry, int64_t adjust ) {
+int32_t code::dynamic_entry_symbol ( translation& t, int32_t entry, int64_t adjust, const hidden_reach& hidden ) {
 
-	return adjust != 0 || t.functions [ entry ].made == function_made::MOVED_RESULT ? dynamic_thunk ( t, entry, adjust ) : calls_symbol ( t, entry );
+	return adjust != 0 || hidden.before != 0 || t.functions [ entry ].made == function_made::MOVED_RESULT ? dynamic_thunk ( t, entry, adjust, hidden ) : calls_symbol ( t, entry );
 
 }
 
-int32_t code::dynamic_thunk ( translation& t, int32_t entry, int64_t adjust ) {
+int32_t code::dynamic_thunk ( translation& t, int32_t entry, int64_t adjust, const hidden_reach& hidden ) {
 
 	int32_t target = covariant_called ( t, entry );
 	int32_t type = t.functions [ entry ].type;
@@ -1165,6 +1180,9 @@ int32_t code::dynamic_thunk ( translation& t, int32_t entry, int64_t adjust ) {
 	calls_mangle ( t, target, shown );
 	shown.add ( "(this-" ).number ( adjust );
 
+	if ( hidden.before != 0 )
+		shown.add ( " hidden at " ).number ( hidden.before ).add ( " through " ).number ( hidden.entry );
+
 	if ( target != entry )
 		scopes_write_type ( t, types_at ( t.types, type ).base, shown.add ( " as " ) );
 
@@ -1173,11 +1191,12 @@ int32_t code::dynamic_thunk ( translation& t, int32_t entry, int64_t adjust ) {
 	if ( t.functions [ target ].flags & FUNCTION_INTERNAL )
 		name.add ( shown.get ( ), shown.size ( ) );
 	else
-		mangle_thunk ( t, target, type, adjust, name );
+		mangle_thunk ( t, target, type, adjust, hidden, name );
 
 	int32_t symbol = dynamic_thunk_add ( t, target, name, shown, function_made::THUNK, adjust );
 
 	t.functions [ t.symbol_functions [ symbol ] ].type = type;
+	t.functions [ t.symbol_functions [ symbol ] ].hidden = hidden;
 
 	return symbol;
 
@@ -1253,7 +1272,7 @@ void code::dynamic_forward ( translation& t, int32_t function_index ) {
 	if ( made.made == function_made::VIRTUAL_ENTRY )
 		callee = lower_load ( t, ir_type::I64, lower_offset ( t, lower_load ( t, ir_type::I64, self ), made.adjust ) );
 	else
-		self = lower_offset ( t, self, -made.adjust );
+		self = lower_offset ( t, hidden_offsets_moved ( t, self, made.hidden ), -made.adjust );
 
 	int32_t result = calls_forward ( t, callee, callee < 0 ? calls_symbol ( t, made.target ) : -1, self, -1, t.emissions [ t.emit ].sret );
 
@@ -1272,6 +1291,9 @@ int32_t code::dynamic_deleting ( translation& t, int32_t record_index ) {
 	int32_t parameter = types_builtin ( type_kind::UINT );
 	int32_t type = types_function ( t.types, types_pointer ( t.types, types_builtin ( type_kind::VOID ) ), &parameter, 1, false );
 	int32_t name = names_intern ( t.names, "(deleting destructor)" );
+	int32_t written = cleanup_destructor ( t, record_index );
+	int32_t table = dynamic_destructor_base ( t, record_index );
+	uint8_t access = written >= 0 ? t.functions [ written ].access : ENTITIES_PUBLIC;
 	int32_t index = t.functions.count ( );
 	function& made = t.functions.emplace ( );
 
@@ -1283,6 +1305,8 @@ int32_t code::dynamic_deleting ( translation& t, int32_t record_index ) {
 	made.flags = FUNCTION_INLINE | ( linkage_internal_record ( t, record_index ) ? FUNCTION_INTERNAL : 0u );
 	made.place = t.records [ record_index ].place;
 	made.made = function_made::DELETING;
+	made.access = access;
+	made.this_table = table;
 	t.records [ record_index ].deleting = index;
 
 	return index;

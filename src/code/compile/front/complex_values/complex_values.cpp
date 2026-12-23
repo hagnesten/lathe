@@ -201,7 +201,8 @@ void code::complex_opening ( translation& t ) {
 		return;
 
 	stock::list < piece > written = static_cast < stock::list < piece >&& > ( t.source.out );
-	int32_t packs = t.source.packs.count ( );
+	int32_t packs = t.source.packing.changes.count ( );
+	int32_t hides = t.source.hiding.changes.count ( );
 
 	t.source.out = stock::list < piece > ( );
 	expand_run_text ( t.source, EXPAND_OPENING, complex_text, stock::length ( complex_text ), true );
@@ -220,7 +221,10 @@ void code::complex_opening ( translation& t ) {
 		t.source.out.push ( one );
 
 	for ( int32_t i = 0; i < packs; i++ )
-		t.source.packs [ i ].at += added;
+		t.source.packing.changes [ i ].at += added;
+
+	for ( int32_t i = 0; i < hides; i++ )
+		t.source.hiding.changes [ i ].at += added;
 
 }
 

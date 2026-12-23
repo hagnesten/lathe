@@ -108,6 +108,9 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	if ( tables )
 		t.emissions [ index ].given_tables = passing_take ( t, passed_shape ( ), true );
 
+	if ( member && one.this_table >= 0 && one.record >= 0 )
+		t.emissions [ index ].this_value = lower_offset ( t, t.emissions [ index ].this_value, -t.records [ one.record ].table_offsets [ one.this_table ] );
+
 	if ( member && t.module.in_memory ) {
 
 		int32_t slot = lower_slot ( t, 8, 8 );
@@ -116,9 +119,6 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		lower_home ( t, KEYWORD_THIS, t.emissions [ index ].this_type, slot, one.place, true );
 
 	}
-
-	if ( member && one.this_table >= 0 && one.record >= 0 )
-		t.emissions [ index ].this_value = lower_offset ( t, t.emissions [ index ].this_value, -t.records [ one.record ].table_offsets [ one.this_table ] );
 
 	if ( hidden && type.variadic )
 		t.emissions [ index ].most_derived = passing_take ( t, passing_flag ( ), true );

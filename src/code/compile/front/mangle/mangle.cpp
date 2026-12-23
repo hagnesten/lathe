@@ -846,7 +846,7 @@ void code::mangle_object ( uint8_t qualifiers, stock::writer& out ) {
 
 }
 
-void code::mangle_thunk ( translation& t, int32_t function_index, int32_t type, int64_t adjust, stock::writer& out ) {
+void code::mangle_thunk ( translation& t, int32_t function_index, int32_t type, int64_t adjust, const hidden_reach& hidden, stock::writer& out ) {
 
 	function one = t.functions [ function_index ];
 	mangle_state state;
@@ -857,7 +857,21 @@ void code::mangle_thunk ( translation& t, int32_t function_index, int32_t type, 
 	one.type = type;
 	out.letter ( '?' );
 	mangle_function_name ( t, state, function_index, out );
-	if ( adjust == 0 ) {
+	if ( hidden.before != 0 ) {
+
+		out.add ( hidden.entry > 0 ? "$R" : "$" ).letter ( one.access == ENTITIES_PRIVATE ? '0' : one.access == ENTITIES_PROTECTED ? '2' : '4' );
+
+		if ( hidden.entry > 0 ) {
+
+			mangle_number ( hidden.pointer, out );
+			mangle_number ( hidden.entry, out );
+
+		}
+
+		mangle_number ( static_cast < uint32_t > ( -hidden.before ), out );
+		mangle_number ( static_cast < uint32_t > ( hidden.entry > 0 ? -adjust : adjust ), out );
+
+	} else if ( adjust == 0 ) {
 
 		out.letter ( 'Q' );
 
@@ -958,8 +972,14 @@ void code::mangle_paths ( translation& t, int32_t record_index, bool vbtables, s
 
 	out.clear ( );
 
-	if ( vbtables ? holder.vbptr != ENTITIES_NO_VFPTR && holder.vbptr_base < 0 : holder.vfptr != ENTITIES_NO_VFPTR && holder.primary < 0 )
-		out.emplace ( ).at = vbtables ? holder.vbptr : holder.vfptr;
+	if ( vbtables ? holder.vbptr != ENTITIES_NO_VFPTR && holder.vbptr_base < 0 : holder.vfptr != ENTITIES_NO_VFPTR && holder.primary < 0 ) {
+
+		mangle_path& own = out.emplace ( );
+
+		own.at = vbtables ? holder.vbptr : holder.vfptr;
+		own.next = record_index;
+
+	}
 
 	for ( int32_t b = 0; b < holder.bases.count ( ); b++ ) {
 

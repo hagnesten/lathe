@@ -569,18 +569,6 @@ int32_t code::read_asked_align ( translation& t, int32_t natural, const attribut
 
 }
 
-int32_t code::read_pack ( const translation& t, int32_t token ) {
-
-	int32_t found = 0;
-
-	for ( const expand_pack& one : t.source.packs )
-		if ( one.at <= token )
-			found = one.value;
-
-	return found;
-
-}
-
 bool code::read_names_value ( const translation& t, int32_t at ) {
 
 	const piece& one = t.tokens [ at ];

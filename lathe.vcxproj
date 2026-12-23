@@ -168,6 +168,7 @@
     <ClCompile Include="src\code\compile\front\fixed\values\values.cpp" />
     <ClCompile Include="src\code\compile\front\fixed_calls\fixed_calls.cpp" />
     <ClCompile Include="src\code\compile\front\guides\guides.cpp" />
+    <ClCompile Include="src\code\compile\front\hidden_offsets\hidden_offsets.cpp" />
     <ClCompile Include="src\code\compile\front\identity\identity.cpp" />
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp" />
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
@@ -195,6 +196,7 @@
     <ClCompile Include="src\code\compile\front\plain_c\filling\filling.cpp" />
     <ClCompile Include="src\code\compile\front\plain_c\rules\rules.cpp" />
     <ClCompile Include="src\code\compile\front\possible\possible.cpp" />
+    <ClCompile Include="src\code\compile\front\pragmas\pragmas.cpp" />
     <ClCompile Include="src\code\compile\front\predefined\predefined.cpp" />
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp" />
     <ClCompile Include="src\code\compile\front\reader\reader.cpp" />
@@ -1788,6 +1790,7 @@
     <ClCompile Include="src\tests\vector_code_tests\vector_code_tests.cpp" />
     <ClCompile Include="src\tests\vector_tests\vector_tests.cpp" />
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp" />
+    <ClCompile Include="src\tests\virtual_base_tests\virtual_base_tests.cpp" />
     <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
@@ -2251,6 +2254,7 @@
     <ClInclude Include="src\code\compile\front\fixed\values\values.h" />
     <ClInclude Include="src\code\compile\front\fixed_calls\fixed_calls.h" />
     <ClInclude Include="src\code\compile\front\guides\guides.h" />
+    <ClInclude Include="src\code\compile\front\hidden_offsets\hidden_offsets.h" />
     <ClInclude Include="src\code\compile\front\identity\identity.h" />
     <ClInclude Include="src\code\compile\front\immediate\immediate.h" />
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
@@ -2278,6 +2282,7 @@
     <ClInclude Include="src\code\compile\front\plain_c\filling\filling.h" />
     <ClInclude Include="src\code\compile\front\plain_c\rules\rules.h" />
     <ClInclude Include="src\code\compile\front\possible\possible.h" />
+    <ClInclude Include="src\code\compile\front\pragmas\pragmas.h" />
     <ClInclude Include="src\code\compile\front\predefined\predefined.h" />
     <ClInclude Include="src\code\compile\front\qualify\qualify.h" />
     <ClInclude Include="src\code\compile\front\reader\reader.h" />
@@ -3919,6 +3924,7 @@
     <ClInclude Include="src\tests\vector_code_tests\vector_code_tests.h" />
     <ClInclude Include="src\tests\vector_tests\vector_tests.h" />
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h" />
+    <ClInclude Include="src\tests\virtual_base_tests\virtual_base_tests.h" />
     <ClInclude Include="src\tests\volumes_tests\volumes_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />

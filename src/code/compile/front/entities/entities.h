@@ -287,6 +287,7 @@ namespace code {
 		stock::list < befriended > friends;
 		stock::list < int32_t > vbases;
 		stock::list < int64_t > vbase_offsets;
+		stock::list < uint8_t > vbase_hidden;
 		stock::list < int32_t > vbtable_order;
 		stock::list < int64_t > vbptr_offsets;
 		stock::list < int32_t > vbptr_classes;
@@ -324,6 +325,7 @@ namespace code {
 		int32_t complex_part = 0;
 		int32_t required = 1;
 		int32_t pack = 0;
+		int32_t hiding = 0;
 		int32_t marks_first = -1;
 		int32_t whole_first = -1;
 		int32_t uuid = -1;
@@ -376,6 +378,14 @@ namespace code {
 
 	};
 
+	struct hidden_reach {
+
+		int64_t before = 0;
+		int64_t pointer = 0;
+		int32_t entry = 0;
+
+	};
+
 	struct function {
 
 		int32_t name = -1;
@@ -409,6 +419,7 @@ namespace code {
 		uint8_t access = ENTITIES_PUBLIC;
 		int32_t target = -1;
 		int64_t adjust = 0;
+		hidden_reach hidden;
 		moved_call move;
 		int32_t whole = -1;
 		int32_t part = -1;

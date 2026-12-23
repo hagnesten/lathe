@@ -734,7 +734,7 @@ void tests::class_virtual_bases_are_shared ( check& report ) {
 	}
 
 	back_release ( program );
-	conform_refused ( "struct v { virtual int f ( ) { return 1; } };\nstruct d : virtual v { d ( ) { } int f ( ) override { return 2; } };\n", "a class with its own constructor or destructor cannot override a function of a virtual base yet", 2, 38, report );
+
 	conform_refused ( "struct a { int x; };\nstruct b : virtual a { };\nb* g ( a* p ) { return static_cast < b* > ( p ); }\n", "a cast cannot go down from a virtual base", 3, 24, report );
 
 }

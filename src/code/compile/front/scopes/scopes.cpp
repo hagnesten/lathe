@@ -1,6 +1,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/covariant/covariant.h"
+#include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/system_layout/overriding/overriding.h"
 #include "code/compile/front/system_layout/placing/placing.h"
 #include "code/compile/front/instances/instances.h"
@@ -864,17 +865,53 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
 }
 
+int32_t code::scopes_first_named ( const translation& t, int32_t scope, int32_t name ) {
+
+	int32_t first = -1;
+
+	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next )
+		if ( t.symbols [ walk ].scope == scope )
+			first = walk;
+
+	return first;
+
+}
+
 void code::scopes_primary_slots ( translation& t, int32_t record_index ) {
 
 	int32_t primary = t.records [ record_index ].primary;
+	int32_t members = t.records [ record_index ].members;
 	stock::list < int32_t > slots;
+	stock::list < int32_t > added;
+	stock::list < int32_t > homes;
 
 	if ( primary >= 0 )
 		slots = t.records [ t.records [ record_index ].bases [ primary ] ].slots;
 
-	for ( int32_t f : scopes_own_methods ( t, record_index ) )
-		if ( !covariant_place ( t, f, slots ) && ( t.functions [ f ].flags & FUNCTION_VIRTUAL ) && scopes_overridden ( t, record_index, f ) < 0 )
-			slots.push ( f );
+	for ( int32_t f : scopes_own_methods ( t, record_index ) ) {
+
+		int32_t inherited = slots.count ( );
+		bool placed = covariant_place ( t, f, slots );
+		bool moved = slots.count ( ) > inherited;
+
+		if ( moved )
+			slots.pop ( );
+		else if ( placed || ( t.functions [ f ].flags & FUNCTION_VIRTUAL ) == 0 || scopes_overridden ( t, record_index, f ) >= 0 )
+			continue;
+
+		int32_t home = scopes_first_named ( t, members, t.functions [ f ].name );
+		int32_t at = 0;
+
+		while ( at < added.count ( ) && homes [ at ] < home )
+			at++;
+
+		added.insert ( at, f );
+		homes.insert ( at, home );
+
+	}
+
+	for ( int32_t f : added )
+		slots.push ( f );
 
 	t.records [ record_index ].slots = slots;
 
@@ -1116,14 +1153,13 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 	t.records [ record_index ].nv_size = size;
 	t.records [ record_index ].nv_align = align;
 	t.records [ record_index ].vbptr = vbptr;
+	t.records [ record_index ].required = stock::max ( t.records [ record_index ].required, marks.align );
 
 	if ( has_vbptr )
 		bases_place ( t, record_index, size, align );
 
 	align = read_asked_align ( t, align, marks );
 	size = ( size + align - 1 ) / align * align;
-	t.records [ record_index ].required = stock::max ( t.records [ record_index ].required, marks.align );
-
 	if ( size == 0 ) {
 
 		t.records [ record_index ].leads_zero = true;
@@ -1289,16 +1325,9 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 			if ( !covariant_place ( t, f, entries ) )
 				continue;
 
-			const char* fault = nullptr;
+			if ( made.table_vbases [ k ] >= 0 && entries.count ( ) > count && !reported.has ( f ) ) {
 
-			if ( made.table_vbases [ k ] >= 0 && ( made.user_constructor || made.user_destructor ) && ( t.functions [ f ].flags & ( FUNCTION_DESTRUCTOR | FUNCTION_PURE ) ) == 0 )
-				fault = "a class with its own constructor or destructor cannot override a function of a virtual base yet: the Windows class layout needs a hidden offset before that base, which is not made";
-			else if ( made.table_vbases [ k ] >= 0 && entries.count ( ) > count )
-				fault = "a function of a virtual base cannot be overridden by one whose result has to be moved yet: the Windows class layout needs another entry in the table of that base, which is not made";
-
-			if ( fault && !reported.has ( f ) ) {
-
-				read_problem ( t, t.functions [ f ].place, fault );
+				read_problem ( t, t.functions [ f ].place, "a function of a virtual base cannot be overridden by one whose result has to be moved yet: the Windows class layout needs another entry in the table of that base, which is not made" );
 				reported.push ( f );
 
 			}
@@ -1324,6 +1353,10 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 	made.table_firsts = firsts;
 	made.table_slots = slots;
 	made.table_adjusts = adjusts;
+
+	for ( int32_t f : own )
+		if ( t.functions [ f ].flags & FUNCTION_DESTRUCTOR )
+			t.functions [ f ].this_table = dynamic_destructor_base ( t, record_index );
 
 }
 

@@ -114,6 +114,13 @@ namespace code {
 
 	};
 
+	struct expand_layers {
+
+		stock::list < expand_pack > changes;
+		stock::list < expand_pack > pushed;
+
+	};
+
 	struct expand_settings {
 
 		stock::list < stock::text > folders;
@@ -144,8 +151,8 @@ namespace code {
 		stock::list < piece > pool;
 		stock::list < piece > held;
 		stock::list < piece > out;
-		stock::list < expand_pack > packs;
-		stock::list < expand_pack > pushed;
+		expand_layers packing;
+		expand_layers hiding;
 		stock::writer directives;
 		stock::list < stock::text > folders;
 		stock::list < stock::text > included;
@@ -199,8 +206,6 @@ namespace code {
 	void expand_conditional ( expander& into, const piece& name, stock::list < piece >& line, bool skipping );
 
 	void expand_pragma ( expander& into, const piece& at, const piece* words, int32_t count );
-
-	void expand_pragma_pack ( expander& into, const piece& at, const piece* words, int32_t count );
 
 	void expand_pragma_comment ( expander& into, const piece* words, int32_t count );
 

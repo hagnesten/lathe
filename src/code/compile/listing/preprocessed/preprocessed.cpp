@@ -37,12 +37,33 @@ void code::preprocessed_move ( const expander& from, const piece& to, bool marke
 
 }
 
+void code::preprocessed_layer ( const expand_layers& layers, bool packs, int32_t token, int32_t& next, int32_t& file, stock::writer& out ) {
+
+	if ( next >= layers.changes.count ( ) || layers.changes [ next ].at > token )
+		return;
+
+	while ( next + 1 < layers.changes.count ( ) && layers.changes [ next + 1 ].at <= token )
+		next++;
+
+	int32_t value = layers.changes [ next++ ].value;
+
+	out.add ( file < 0 ? "#pragma " : "\n#pragma " ).add ( packs ? "pack(" : "vtordisp(" );
+
+	if ( !packs || value > 0 )
+		out.number ( value );
+
+	out.add ( ")\n" );
+	file = -1;
+
+}
+
 void code::preprocessed_write ( const expander& from, bool markers, stock::writer& out ) {
 
 	const piece* before = nullptr;
 	int32_t file = -1;
 	int32_t line = 0;
-	int32_t pack = 0;
+	int32_t packed = 0;
+	int32_t hidden = 0;
 
 	for ( int32_t i = 0; i < from.out.count ( ); i++ ) {
 
@@ -51,24 +72,8 @@ void code::preprocessed_write ( const expander& from, bool markers, stock::write
 		if ( one.kind == token_kind::END || from.files [ one.file ].path == EXPAND_OPENING )
 			continue;
 
-		bool packed = pack < from.packs.count ( ) && from.packs [ pack ].at <= i;
-
-		if ( packed ) {
-
-			while ( pack + 1 < from.packs.count ( ) && from.packs [ pack + 1 ].at <= i )
-				pack++;
-
-			int32_t most = from.packs [ pack++ ].value;
-
-			out.add ( file < 0 ? "#pragma pack(" : "\n#pragma pack(" );
-
-			if ( most > 0 )
-				out.number ( most );
-
-			out.add ( ")\n" );
-			file = -1;
-
-		}
+		preprocessed_layer ( from.packing, true, i, packed, file, out );
+		preprocessed_layer ( from.hiding, false, i, hidden, file, out );
 
 		if ( file != one.file || line != one.line )
 			preprocessed_move ( from, one, markers, file, line, out );

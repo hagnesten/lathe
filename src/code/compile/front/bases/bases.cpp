@@ -1,4 +1,5 @@
 #include "code/compile/front/bases/bases.h"
+#include "code/compile/front/hidden_offsets/hidden_offsets.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -52,25 +53,26 @@ void code::bases_collect ( translation& t, int32_t record_index ) {
 void code::bases_place ( translation& t, int32_t record_index, int64_t& size, int32_t& align ) {
 
 	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
+	int32_t room = scopes_placed_align ( t.records [ record_index ], BASES_ENTRY, t.records [ record_index ].required );
 	int32_t previous = -1;
+
+	hidden_offsets_find ( t, record_index );
 
 	for ( int32_t i = 0; i < vbases.count ( ); i++ ) {
 
 		const record& one = t.records [ vbases [ i ] ];
 
-		if ( previous >= 0 && t.records [ previous ].ends_zero && one.leads_zero ) {
+		int32_t base_align = scopes_placed_align ( t.records [ record_index ], one.align, one.required );
 
-			size = ( size + BASES_ENTRY - 1 ) / BASES_ENTRY * BASES_ENTRY + BASES_ENTRY;
+		if ( t.records [ record_index ].vbase_hidden [ i ] || ( previous >= 0 && t.records [ previous ].ends_zero && one.leads_zero ) ) {
 
-			if ( align < BASES_ENTRY )
-				align = BASES_ENTRY;
+			size = ( size + room - 1 ) / room * room + BASES_ENTRY;
+			align = stock::max ( align, room );
 
 		}
 
-		if ( one.align > align )
-			align = one.align;
-
-		size = ( size + one.align - 1 ) / one.align * one.align;
+		align = stock::max ( align, base_align );
+		size = ( size + base_align - 1 ) / base_align * base_align;
 		t.records [ record_index ].vbase_offsets [ i ] = size;
 		t.records [ record_index ].ends_zero = one.ends_zero;
 		size += one.nv_size;
@@ -155,18 +157,24 @@ int32_t code::bases_vbtable ( translation& t, int32_t record_index, int32_t k ) 
 
 }
 
+int32_t code::bases_vbase_distance ( translation& t, int32_t address, int32_t holder, int32_t vbase ) {
+
+	const record& one = t.records [ holder ];
+	int64_t index = one.vbtable_order.find ( vbase ) + 1;
+	int32_t table = lower_load ( t, ir_type::I64, lower_offset ( t, address, one.vbptr ) );
+
+	return lower_load ( t, ir_type::I32, lower_offset ( t, table, index * BASES_ENTRY ) );
+
+}
+
 int32_t code::bases_vbase_address ( translation& t, int32_t address, int32_t holder, int32_t vbase ) {
 
 	if ( t.module.system == os::system_kind::LINUX )
 		return lower_add ( t, ir_op::ADD, ir_type::I64, address, lower_load ( t, ir_type::I64, lower_offset ( t, lower_load ( t, ir_type::I64, address ), tables_vbase_position ( t, holder, vbase ) ) ) );
 
-	const record& one = t.records [ holder ];
-	int64_t index = one.vbtable_order.find ( vbase ) + 1;
-	int32_t pointer = lower_offset ( t, address, one.vbptr );
-	int32_t table = lower_load ( t, ir_type::I64, pointer );
-	int32_t delta = lower_add ( t, ir_op::EXTEND_S, ir_type::I64, lower_load ( t, ir_type::I32, lower_offset ( t, table, index * BASES_ENTRY ) ) );
+	int32_t delta = lower_add ( t, ir_op::EXTEND_S, ir_type::I64, bases_vbase_distance ( t, address, holder, vbase ) );
 
-	return lower_add ( t, ir_op::ADD, ir_type::I64, pointer, delta );
+	return lower_add ( t, ir_op::ADD, ir_type::I64, lower_offset ( t, address, t.records [ holder ].vbptr ), delta );
 
 }
 

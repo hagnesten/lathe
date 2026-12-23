@@ -626,29 +626,8 @@ bool tests::link_compile_with_cl ( const stock::text& compiler, const stock::tex
 
 }
 
-void tests::link_deletes_through_a_second_base_across_compilers ( check& report ) {
+void tests::link_across_compilers ( check& report, const char* shared, const char* const* halves, int32_t expected, const char* what ) {
 
-	if ( !link_windows ( report ) )
-		return;
-
-	const char* shared =
-		"extern int gone;\n"
-		"void* operator new ( decltype ( sizeof ( 0 ) ) size );\n"
-		"void operator delete ( void* at ) noexcept;\n"
-		"void operator delete ( void* at, decltype ( sizeof ( 0 ) ) size ) noexcept;\n"
-		"struct left { int l = 1; virtual int last ( ) { return 5; } };\n"
-		"struct right { int r = 2; virtual ~right ( ) { gone += 10 * r; } };\n"
-		"struct both : left, right { int b = 3; ~both ( ) { gone += b + l; } };\n"
-		"right* make_one ( );\nright* make_two ( );\nvoid drop_one ( right* at );\nvoid drop_two ( right* at );\n";
-	const char* const halves [ 2 ] = {
-		"right* make_one ( ) { return new both; }\nvoid drop_one ( right* at ) { delete at; }\n",
-		"int gone = 0;\nint freed = 0;\nalignas ( 16 ) char heap [ 64 ];\n"
-		"void* operator new ( decltype ( sizeof ( 0 ) ) size ) { return heap; }\n"
-		"void operator delete ( void* at ) noexcept { freed += at == heap ? 1 : 50; }\n"
-		"void operator delete ( void* at, decltype ( sizeof ( 0 ) ) size ) noexcept { freed += at == heap && size == sizeof ( both ) ? 1 : 50; }\n"
-		"right* make_two ( ) { return new both; }\nvoid drop_two ( right* at ) { delete at; }\n"
-		"int main ( ) { drop_two ( make_one ( ) ); drop_one ( make_two ( ) ); drop_one ( make_one ( ) ); drop_two ( make_two ( ) ); return gone + freed; }\n"
-	};
 	code::toolset tools;
 	stock::text root;
 	stock::text studio;
@@ -677,6 +656,7 @@ void tests::link_deletes_through_a_second_base_across_compilers ( check& report 
 
 		if ( by_cl ? !has_cl : !has_clang )
 			continue;
+
 		stock::writer letters [ 2 ];
 		stock::list < code::coff_object > objects;
 		stock::list < uint8_t > bytes;
@@ -694,11 +674,69 @@ void tests::link_deletes_through_a_second_base_across_compilers ( check& report 
 
 		objects.push ( made [ first ] );
 		objects.push ( made [ 1 - first ] );
-		link_runs ( report, objects, "deletes.exe", 100, "every object is destroyed once, derived first, and its own start is freed, whichever object comes first" );
+		link_runs ( report, objects, "mixed.exe", expected, what );
 
 	}
 
 	os::folder_remove_tree ( root );
+
+}
+
+void tests::link_builds_virtual_bases_across_compilers ( check& report ) {
+
+	if ( !link_windows ( report ) )
+		return;
+
+	const char* shared =
+		"extern int seen;\n"
+		"extern int gone;\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size );\n"
+		"void operator delete ( void* at ) noexcept;\n"
+		"void operator delete ( void* at, decltype ( sizeof ( 0 ) ) size ) noexcept;\n"
+		"struct base { int k = 1; virtual int f ( ) { return k; } virtual int f ( int x ) { return x + k; } virtual ~base ( ) { gone += k; } };\n"
+		"int ask ( base* p );\n"
+		"struct part : virtual base { int m = 2; part ( ); int f ( ) override; ~part ( ); };\n"
+		"struct whole : part { int pad [ 5 ] = { 4 }; whole ( ); int f ( int x ) override; ~whole ( ); };\n"
+		"base* make_part ( );\nvoid drop ( base* at );\n";
+	const char* const halves [ 2 ] = {
+		"int ask ( base* p ) { return p->f ( ) * 10 + p->f ( 2 ); }\n"
+		"part::part ( ) { seen += ask ( this ); }\nint part::f ( ) { return m * 10 + k; }\npart::~part ( ) { gone += ask ( this ); }\n"
+		"base* make_part ( ) { return new part; }\nvoid drop ( base* at ) { delete at; }\n",
+		"int seen = 0;\nint gone = 0;\nint freed = 0;\nalignas ( 16 ) char heap [ 96 ];\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size ) { return heap; }\n"
+		"void operator delete ( void* at ) noexcept { freed += at == heap ? 1 : 5000; }\n"
+		"void operator delete ( void* at, decltype ( sizeof ( 0 ) ) size ) noexcept { freed += at == heap && ( size == sizeof ( part ) || size == sizeof ( whole ) ) ? 1 : 5000; }\n"
+		"whole::whole ( ) { seen += ask ( this ); }\nint whole::f ( int x ) { return x * pad [ 0 ]; }\nwhole::~whole ( ) { gone += ask ( this ); }\n"
+		"int main ( ) { base* one = new whole; int said = ask ( one ); drop ( one ); base* two = make_part ( ); said += ask ( two ); delete two; return seen + said + gone + freed; }\n"
+	};
+
+	link_across_compilers ( report, shared, halves, 1723, "a class of one compiler with a virtual base is built, asked and destroyed as part of a class of the other" );
+
+}
+void tests::link_deletes_through_a_second_base_across_compilers ( check& report ) {
+
+	if ( !link_windows ( report ) )
+		return;
+
+	const char* shared =
+		"extern int gone;\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size );\n"
+		"void operator delete ( void* at ) noexcept;\n"
+		"void operator delete ( void* at, decltype ( sizeof ( 0 ) ) size ) noexcept;\n"
+		"struct left { int l = 1; virtual int last ( ) { return 5; } };\n"
+		"struct right { int r = 2; virtual ~right ( ) { gone += 10 * r; } };\n"
+		"struct both : left, right { int b = 3; ~both ( ) { gone += b + l; } };\n"
+		"right* make_one ( );\nright* make_two ( );\nvoid drop_one ( right* at );\nvoid drop_two ( right* at );\n";
+	const char* const halves [ 2 ] = {
+		"right* make_one ( ) { return new both; }\nvoid drop_one ( right* at ) { delete at; }\n",
+		"int gone = 0;\nint freed = 0;\nalignas ( 16 ) char heap [ 64 ];\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size ) { return heap; }\n"
+		"void operator delete ( void* at ) noexcept { freed += at == heap ? 1 : 50; }\n"
+		"void operator delete ( void* at, decltype ( sizeof ( 0 ) ) size ) noexcept { freed += at == heap && size == sizeof ( both ) ? 1 : 50; }\n"
+		"right* make_two ( ) { return new both; }\nvoid drop_two ( right* at ) { delete at; }\n"
+		"int main ( ) { drop_two ( make_one ( ) ); drop_one ( make_two ( ) ); drop_one ( make_one ( ) ); drop_two ( make_two ( ) ); return gone + freed; }\n"
+	};
+	link_across_compilers ( report, shared, halves, 100, "every object is destroyed once, derived first, and its own start is freed, whichever object comes first" );
 
 }
 
@@ -1194,6 +1232,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_lets_files_share_one_copy", link_lets_files_share_one_copy );
 	into.add ( "link_imports_from_system_libraries", link_imports_from_system_libraries );
 	into.add ( "link_reads_clang_objects_and_lld_reads_ours", link_reads_clang_objects_and_lld_reads_ours );
+	into.add ( "link_builds_virtual_bases_across_compilers", link_builds_virtual_bases_across_compilers );
 	into.add ( "link_deletes_through_a_second_base_across_compilers", link_deletes_through_a_second_base_across_compilers );
 	into.add ( "link_joins_clang_cpp_by_msvc_names", link_joins_clang_cpp_by_msvc_names );
 	into.add ( "link_reads_clang_rtti", link_reads_clang_rtti );

@@ -1,4 +1,5 @@
 #include "code/compile/front/expand/expand.h"
+#include "code/compile/front/pragmas/pragmas.h"
 #include "code/compile/front/own_headers/own_headers.h"
 #include "code/compile/front/predefined/predefined.h"
 #include "code/compile/front/supplied/supplied.h"
@@ -1970,103 +1971,20 @@ void code::expand_pragma ( expander& into, const piece& at, const piece* words, 
 	if ( piece_is ( words [ 0 ], "once" ) && !into.levels.empty ( ) )
 		into.files [ into.levels.back ( ).file ].once = true;
 
-	bool pack = piece_is ( words [ 0 ], "pack" );
+	bool packs = piece_is ( words [ 0 ], "pack" );
+	bool layers = packs || piece_is ( words [ 0 ], "vtordisp" );
 
-	if ( !pack && !piece_is ( words [ 0 ], "comment" ) )
+	if ( !layers && !piece_is ( words [ 0 ], "comment" ) )
 		return;
 
 	stock::list < piece > said;
 
 	expand_isolated ( into, words + 1, count - 1, said );
 
-	if ( pack )
-		expand_pragma_pack ( into, at, said.data ( ), said.count ( ) );
+	if ( layers )
+		pragmas_layers ( into, at, said.data ( ), said.count ( ), packs );
 	else
 		expand_pragma_comment ( into, said.data ( ), said.count ( ) );
-
-}
-
-void code::expand_pragma_pack ( expander& into, const piece& at, const piece* words, int32_t count ) {
-
-	expand_pack now;
-	bool push = false;
-	bool pop = false;
-
-	if ( !into.packs.empty ( ) )
-		now = into.packs.back ( );
-
-	int32_t before = now.value;
-
-	if ( count == 2 )
-		now.value = 0;
-
-	for ( int32_t i = 1; i < count - 1; i += 2 ) {
-
-		const piece& one = words [ i ];
-
-		if ( piece_is ( one, "push" ) ) {
-
-			push = true;
-
-		} else if ( piece_is ( one, "pop" ) ) {
-
-			pop = true;
-
-			int32_t name = i + 2 < count - 1 && words [ i + 2 ].kind == token_kind::NAME ? words [ i + 2 ].name : -1;
-			int32_t found = into.pushed.count ( ) - 1;
-
-			while ( name >= 0 && found >= 0 && into.pushed [ found ].name != name )
-				found--;
-
-			if ( found >= 0 ) {
-
-				now.value = into.pushed [ found ].value;
-				into.pushed.resize ( found );
-
-			} else {
-
-				expand_warning ( into, at, stock::writer ( ).add ( "#pragma pack ( pop ) with nothing pushed" ) );
-
-			}
-
-		} else if ( one.kind == token_kind::NUMBER ) {
-
-			int32_t value = one.size == 1 ? one.letters [ 0 ] - '0' : one.size == 2 && one.letters [ 0 ] == '1' && one.letters [ 1 ] == '6' ? 16 : 0;
-
-			if ( value <= 0 || ( value & ( value - 1 ) ) != 0 ) {
-
-				expand_problem ( into, one, "#pragma pack takes 1, 2, 4, 8 or 16" );
-
-				return;
-
-			}
-
-			now.value = value;
-
-		} else if ( push && one.kind == token_kind::NAME ) {
-
-			now.name = one.name;
-
-		} else if ( !pop ) {
-
-			return;
-
-		}
-
-	}
-
-	if ( push ) {
-
-		expand_pack& kept = into.pushed.emplace ( );
-
-		kept.name = now.name;
-		kept.value = before;
-
-	}
-
-	now.at = into.out.count ( );
-	now.name = -1;
-	into.packs.push ( now );
 
 }
 

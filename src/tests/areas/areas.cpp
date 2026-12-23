@@ -484,6 +484,7 @@
 #include "tests/vector_tests/vector_tests.h"
 #include "tests/vector_code_tests/vector_code_tests.h"
 #include "tests/vehicles_tests/vehicles_tests.h"
+#include "tests/virtual_base_tests/virtual_base_tests.h"
 #include "tests/volumes_tests/volumes_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/vp8_tests/vp8_tests.h"
@@ -1001,6 +1002,7 @@ void tests::areas_add ( suite& into ) {
 	vector_tests ( into );
 	vector_code_tests ( into );
 	vehicles_tests ( into );
+	virtual_base_tests ( into );
 	volumes_tests ( into );
 	vorbis_tests ( into );
 	vp8_tests ( into );

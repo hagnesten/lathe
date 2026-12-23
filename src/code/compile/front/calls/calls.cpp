@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/hidden_offsets/hidden_offsets.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/permission/permission.h"
@@ -596,7 +597,7 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 		ir_relocation moved;
 
 		moved.offset = s * 8 + 8;
-		moved.symbol = dynamic_entry_symbol ( t, ( t.functions [ slots [ s ] ].flags & FUNCTION_DESTRUCTOR ) ? dynamic_deleting ( t, record_index ) : slots [ s ], 0 );
+		moved.symbol = dynamic_entry_symbol ( t, ( t.functions [ slots [ s ] ].flags & FUNCTION_DESTRUCTOR ) ? dynamic_deleting ( t, record_index ) : slots [ s ], 0, hidden_reach ( ) );
 		t.module.symbols [ symbol ].relocations.push ( moved );
 
 	}
@@ -637,6 +638,8 @@ void code::calls_store_vfptr ( translation& t, int32_t address, int32_t type ) {
 		lower_store ( t, place, lower_symbol ( t, dynamic_secondary_vtable ( t, record_index, k ) ) );
 
 	}
+
+	hidden_offsets_store ( t, address, record_index );
 
 }
 
@@ -861,7 +864,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	}
 
 	if ( member && owner >= 0 && t.functions [ function_index ].this_table >= 0 && lower_live ( t ) )
-		object = calls_table_address ( t, object, owner, t.functions [ function_index ].this_table );
+		object = lower_offset ( t, object, calls_this_offset ( t, function_index ) );
 
 	int32_t target = ( t.functions [ function_index ].flags & FUNCTION_IMPORT ) && lower_live ( t ) ? calls_imported ( t, symbol ) : -1;
 
@@ -1109,7 +1112,7 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 
 	if ( one.made == function_made::THUNK ) {
 
-		mangle_thunk ( t, one.target, one.type, one.adjust, out );
+		mangle_thunk ( t, one.target, one.type, one.adjust, one.hidden, out );
 
 		return;
 

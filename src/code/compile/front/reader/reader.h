@@ -105,8 +105,6 @@ namespace code {
 
 	int32_t read_asked_align ( translation& t, int32_t natural, const attribute_set& marks );
 
-	int32_t read_pack ( const translation& t, int32_t token );
-
 	bool read_names_value ( const translation& t, int32_t at );
 
 	bool read_names_template ( const translation& t, int32_t at );

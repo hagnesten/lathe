@@ -66,6 +66,8 @@ namespace code {
 
 	bool scopes_virtuals ( translation& t, int32_t record_index );
 
+	int32_t scopes_first_named ( const translation& t, int32_t scope, int32_t name );
+
 	void scopes_primary_slots ( translation& t, int32_t record_index );
 
 	void scopes_check_override ( translation& t, int32_t function_index, int32_t overridden );

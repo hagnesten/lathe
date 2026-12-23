@@ -481,6 +481,9 @@
     <Filter Include="src\code\compile\front\guides">
       <UniqueIdentifier>{AD12D2DD-C0B6-CBE5-DB3F-53D01EE4B1D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\hidden_offsets">
+      <UniqueIdentifier>{C26CD3B8-D04E-5D15-4C46-62E1972BC702}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\identity">
       <UniqueIdentifier>{739FB8DE-2B7A-DD96-9AB2-F8C32D4721A0}</UniqueIdentifier>
     </Filter>
@@ -564,6 +567,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\possible">
       <UniqueIdentifier>{B705958F-94CD-E03E-BC25-F188CE09F5ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\pragmas">
+      <UniqueIdentifier>{B54B523A-F9A0-C73C-47CC-780B9DCA9400}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\predefined">
       <UniqueIdentifier>{91728F4C-A6F9-50A7-45BF-1AB3B29A0868}</UniqueIdentifier>
@@ -5911,6 +5917,9 @@
     <Filter Include="src\tests\vehicles_tests">
       <UniqueIdentifier>{3EB5871F-EB31-2164-3C2D-29FD1F732E68}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\virtual_base_tests">
+      <UniqueIdentifier>{AD4B345C-894C-E633-6B32-D6063D35E1B3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\volumes_tests">
       <UniqueIdentifier>{347D1A9F-776B-E969-4005-D9C6D98BEE90}</UniqueIdentifier>
     </Filter>
@@ -7365,6 +7374,9 @@
     <ClCompile Include="src\code\compile\front\guides\guides.cpp">
       <Filter>src\code\compile\front\guides</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\hidden_offsets\hidden_offsets.cpp">
+      <Filter>src\code\compile\front\hidden_offsets</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\identity\identity.cpp">
       <Filter>src\code\compile\front\identity</Filter>
     </ClCompile>
@@ -7445,6 +7457,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\possible\possible.cpp">
       <Filter>src\code\compile\front\possible</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\pragmas\pragmas.cpp">
+      <Filter>src\code\compile\front\pragmas</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\predefined\predefined.cpp">
       <Filter>src\code\compile\front\predefined</Filter>
@@ -12225,6 +12240,9 @@
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp">
       <Filter>src\tests\vehicles_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\virtual_base_tests\virtual_base_tests.cpp">
+      <Filter>src\tests\virtual_base_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp">
       <Filter>src\tests\volumes_tests</Filter>
     </ClCompile>
@@ -13610,6 +13628,9 @@
     <ClInclude Include="src\code\compile\front\guides\guides.h">
       <Filter>src\code\compile\front\guides</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\hidden_offsets\hidden_offsets.h">
+      <Filter>src\code\compile\front\hidden_offsets</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\identity\identity.h">
       <Filter>src\code\compile\front\identity</Filter>
     </ClInclude>
@@ -13690,6 +13711,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\possible\possible.h">
       <Filter>src\code\compile\front\possible</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\pragmas\pragmas.h">
+      <Filter>src\code\compile\front\pragmas</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\predefined\predefined.h">
       <Filter>src\code\compile\front\predefined</Filter>
@@ -18613,6 +18637,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h">
       <Filter>src\tests\vehicles_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\virtual_base_tests\virtual_base_tests.h">
+      <Filter>src\tests\virtual_base_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\volumes_tests\volumes_tests.h">
       <Filter>src\tests\volumes_tests</Filter>

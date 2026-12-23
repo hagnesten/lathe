@@ -16,6 +16,8 @@ namespace code {
 
 	int32_t bases_vbtable ( translation& t, int32_t record_index, int32_t k );
 
+	int32_t bases_vbase_distance ( translation& t, int32_t address, int32_t holder, int32_t vbase );
+
 	int32_t bases_vbase_address ( translation& t, int32_t address, int32_t holder, int32_t vbase );
 
 	int32_t bases_address ( translation& t, int32_t address, int32_t derived, int32_t base );

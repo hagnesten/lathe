@@ -174,6 +174,7 @@ SOURCES = \
 	src/code/compile/front/fixed/values/values.cpp \
 	src/code/compile/front/fixed_calls/fixed_calls.cpp \
 	src/code/compile/front/guides/guides.cpp \
+	src/code/compile/front/hidden_offsets/hidden_offsets.cpp \
 	src/code/compile/front/identity/identity.cpp \
 	src/code/compile/front/immediate/immediate.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
@@ -201,6 +202,7 @@ SOURCES = \
 	src/code/compile/front/plain_c/filling/filling.cpp \
 	src/code/compile/front/plain_c/rules/rules.cpp \
 	src/code/compile/front/possible/possible.cpp \
+	src/code/compile/front/pragmas/pragmas.cpp \
 	src/code/compile/front/predefined/predefined.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
@@ -1822,6 +1824,7 @@ SOURCES = \
 	src/tests/vector_code_tests/vector_code_tests.cpp \
 	src/tests/vector_tests/vector_tests.cpp \
 	src/tests/vehicles_tests/vehicles_tests.cpp \
+	src/tests/virtual_base_tests/virtual_base_tests.cpp \
 	src/tests/volumes_tests/volumes_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
@@ -2285,6 +2288,7 @@ HEADERS = \
 	src/code/compile/front/fixed/values/values.h \
 	src/code/compile/front/fixed_calls/fixed_calls.h \
 	src/code/compile/front/guides/guides.h \
+	src/code/compile/front/hidden_offsets/hidden_offsets.h \
 	src/code/compile/front/identity/identity.h \
 	src/code/compile/front/immediate/immediate.h \
 	src/code/compile/front/initialize/initialize.h \
@@ -2312,6 +2316,7 @@ HEADERS = \
 	src/code/compile/front/plain_c/filling/filling.h \
 	src/code/compile/front/plain_c/rules/rules.h \
 	src/code/compile/front/possible/possible.h \
+	src/code/compile/front/pragmas/pragmas.h \
 	src/code/compile/front/predefined/predefined.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \
@@ -3968,6 +3973,7 @@ HEADERS = \
 	src/tests/vector_code_tests/vector_code_tests.h \
 	src/tests/vector_tests/vector_tests.h \
 	src/tests/vehicles_tests/vehicles_tests.h \
+	src/tests/virtual_base_tests/virtual_base_tests.h \
 	src/tests/volumes_tests/volumes_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \

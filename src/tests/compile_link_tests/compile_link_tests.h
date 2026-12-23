@@ -41,6 +41,10 @@ namespace tests {
 
 	void link_reads_clang_objects_and_lld_reads_ours ( check& report );
 
+	void link_across_compilers ( check& report, const char* shared, const char* const* halves, int32_t expected, const char* what );
+
+	void link_builds_virtual_bases_across_compilers ( check& report );
+
 	void link_deletes_through_a_second_base_across_compilers ( check& report );
 
 	void link_joins_clang_cpp_by_msvc_names ( check& report );
