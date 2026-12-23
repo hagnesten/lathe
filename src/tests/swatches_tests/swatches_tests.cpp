@@ -67,7 +67,7 @@ void tests::swatches_pictures_go_where_they_belong ( check& report ) {
 		return;
 
 	build_write ( root, "gate.wires", models::wires_text ( gate.graph ).get ( ) );
-	report.expect ( graphics::paints_compile ( root, stock::text ( "gate.wires" ), false, false, painted ), painted.problem.get ( ) );
+	report.expect ( graphics::paints_compile ( root, stock::text ( "gate.wires" ), false, graphics::paint_use::MESH, painted ), painted.problem.get ( ) );
 	os::folder_remove_tree ( root );
 
 }

@@ -20,13 +20,13 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "entity_create_3d",
 			.title = "Create 3D object",
-			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, an upright sprite card, a light wind for materials that sway, or fog. It is selected and is one step.",
+			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, an upright sprite card, a light wind for materials that sway, fog, or a decal lying on the ground. It is selected and is one step.",
 			.menu = "Entity/3D object",
-			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox sprite card billboard wind breeze mesh solid primitive add new",
+			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox sprite card billboard wind breeze fog mist decal mark stain poster mesh solid primitive add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_object,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, an area light, a sky, a sprite card, the wind or fog", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light point_light spot_light area_light sky sprite wind fog" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, an area light, a sky, a sprite card, the wind, fog or a decal", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light point_light spot_light area_light sky sprite wind fog decal" },
 				parent
 			}
 		},
@@ -137,7 +137,8 @@ workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
 		{ "sky", "\"Sky\"", { { "sky_3d.intensity", "1" } } },
 		{ "sprite", "\"Sprite\"", { { "position.value", "0 0 0" }, { "sprite_3d.facing", "2" }, { "sprite_3d.color", "0.82 0.82 0.84 1" } } },
 		{ "wind", "\"Wind\"", { { "position.value", "0 2 0" }, { "wind_3d.strength", "1" } } },
-		{ "fog", "\"Fog\"", { { "position.value", "0 0 0" }, { "fog_3d.density", "0.02" } } }
+		{ "fog", "\"Fog\"", { { "position.value", "0 0 0" }, { "fog_3d.density", "0.02" } } },
+		{ "decal", "\"Decal\"", { { "position.value", "0 0 0" }, { "rotation.value", "-0.7071068 0 0 0.7071068" }, { "decal_3d.color", "0.25 0.26 0.28 1" } } }
 	};
 
 	for ( const making_starter& one : starters )

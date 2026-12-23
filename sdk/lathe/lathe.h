@@ -2795,6 +2795,19 @@ namespace lathe {
 
 	};
 
+	struct decal_3d {
+
+		text picture;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		vector3 size = { 1.0f, 1.0f, 0.5f };
+		float metal = 0.0f;
+		float rough = 0.8f;
+		float turn = 75.0f;
+		float soft = 0.2f;
+		int32_t order = 0;
+
+	};
+
 	struct fog_3d {
 
 		vector4 color = { 0.7f, 0.76f, 0.82f, 1.0f };

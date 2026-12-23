@@ -17,6 +17,7 @@ namespace graphics {
 		stock::list < stock::text > materials;
 		stock::list < int32_t > samples;
 		bool liquids = false;
+		bool decals = false;
 		bool surfaces = false;
 		bool reliefs = false;
 		bool lights = false;
@@ -47,6 +48,6 @@ namespace graphics {
 
 	void readying_plains ( mesh_drawer& drawer, const models::material& look, stock::list < ready_plain >& out );
 
-	void readying_pipelines ( mesh_drawer& drawer, const models::material& look, bool liquids );
+	void readying_pipelines ( mesh_drawer& drawer, const models::material& look, const ready_wish& wish );
 
 }

@@ -18,6 +18,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.over_light = mesh_light ( );
 	view.standing = nullptr;
 	view.items.clear ( );
+	view.decals.clear ( );
 	view.movers.clear ( );
 	view.moved_over = 0.0;
 	view.lines.clear ( );
@@ -976,6 +977,13 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
+		for ( const decal_item& one : paint.scenes [ s ].view.decals ) {
+
+			materials_file ( paint.meshes, one.material );
+			meshes_picture_file ( paint.meshes, one.picture );
+
+		}
+
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
 		lampshades_gather ( paint.meshes, paint.scenes [ s ].view.light );
 
@@ -1115,7 +1123,7 @@ bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
 
-	return wanted && view.light.output == MESH_OUTPUT_LIT;
+	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( );
 
 }
 
@@ -1176,6 +1184,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	behind.pass = pass;
 	paint.meshes.behind = over ? nullptr : &behind;
 	paint.meshes.nearby = over || target.creases.width == 0 ? nullptr : &target.creases;
+	paint.meshes.decals = over ? nullptr : &view.decals;
 	paint.meshes.mirror.settings = view.post.mirror;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
 
@@ -1183,6 +1192,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 
 	paint.meshes.behind = nullptr;
 	paint.meshes.nearby = nullptr;
+	paint.meshes.decals = nullptr;
 	paint.meshes.mirror.before = nullptr;
 	gpu::pass_end ( list );
 

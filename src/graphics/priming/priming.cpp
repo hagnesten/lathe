@@ -305,10 +305,10 @@ void graphics::priming_work ( void* given ) {
 
 		if ( code ) {
 
-			paints_compile ( job->root, job->code, job->layered, false, job->program );
+			paints_compile ( job->root, job->code, job->layered, paint_use::MESH, job->program );
 
 			if ( job->liquid )
-				paints_compile ( job->root, job->code, job->layered, true, job->liquid_program );
+				paints_compile ( job->root, job->code, job->layered, paint_use::LIQUID, job->liquid_program );
 
 		} else {
 

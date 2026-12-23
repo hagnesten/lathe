@@ -166,6 +166,26 @@ A `depth_3d` beside it gives every pixel its own depth; see [mixing.md](mixing.m
 
 Cards are drawn with the depth buffer like solids, so they sort with them correctly, and both sides show. glTF materials with `alphaMode` `MASK` cut away the same way, at their `alphaCutoff`. Pictures are read once per path and shared by every card that names them.
 
+### Decals
+
+A `decal_3d` lays a picture over the surfaces inside its box: a poster on a wall, a stain on a floor, painted lines on a road, bullet holes. It has no geometry of its own, so it bends around steps, pipes and curbs. Choose Entity, 3D object, decal for one lying on the ground. The picture is seen from the entity's +Z side, as a sprite's is, and lands on what lies within the box behind and in front of it.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `picture` | empty | a picture in the game's folder; empty lays plain `color` |
+| `color` | white | multiplies the picture, or the color of the material; the fourth number is how opaque |
+| `size` | 1 by 1 by 0.5 | its width, its height and how deep it reaches in meters, times the entity's scale |
+| `metal`, `rough` | 0, 0.8 | how it shines without a material |
+| `turn` | 75 | surfaces turned further from it than this many degrees stay bare, so a poster does not smear down the side of a crate |
+| `soft` | 0.2 | how gently it fades toward that angle and toward the ends of its depth; 0 ends sharply |
+| `order` | 0 | where decals overlap, the higher is on top |
+
+A `material_3d` on the same entity gives it a whole material in place of the picture, with bumps, glow and code; its pictures repeat by its `tiling`. Decals are lit, shadowed and covered by fog as the surface under them is, and take the light layers of a `lit_3d`. They lie on solid surfaces only: see-through materials, sprites drawn as light and particles are drawn over them.
+
+A camera that shows decals draws its solid surfaces once more to find where they are; the decals after the first cost only the pixels they cover.
+
+![An alley with a painted tag running over a drain pipe, posters on a wall and around a pillar, moss, worn road markings that climb a flight of steps, and puddles that mirror the wall](../media/decals.png)
+
 ### Particles
 
 A `particles_3d` makes its entity an emitter of small glowing or see-through cards that always face the camera.

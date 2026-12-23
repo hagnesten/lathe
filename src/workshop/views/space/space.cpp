@@ -30,6 +30,7 @@
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/figures/figures.h"
 #include "workshop/revealing/revealing.h"
+#include "play/decals/decals.h"
 #include "play/drawing/drawing.h"
 #include "play/finishing/finishing.h"
 #include "play/sloshing/sloshing.h"
@@ -71,7 +72,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.fog_3d >= 0 && world::world_has ( in, one, in.types.fog_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || play::draping_soft ( in, one ) || world::world_has ( in, one, in.types.soft_pin_3d ) || world::world_has ( in, one, in.types.drops_3d ) || world::world_has ( in, one, in.types.liquid_spout_3d ) || world::world_has ( in, one, in.types.liquid_meter_3d ) || world::world_has ( in, one, in.types.vehicle_wheel ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.enclosure ) && world::world_has ( in, one, in.types.position ) ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.fog_3d >= 0 && world::world_has ( in, one, in.types.fog_3d ) ) || ( in.types.decal_3d >= 0 && world::world_has ( in, one, in.types.decal_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || play::draping_soft ( in, one ) || world::world_has ( in, one, in.types.soft_pin_3d ) || world::world_has ( in, one, in.types.drops_3d ) || world::world_has ( in, one, in.types.liquid_spout_3d ) || world::world_has ( in, one, in.types.liquid_meter_3d ) || world::world_has ( in, one, in.types.vehicle_wheel ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.enclosure ) && world::world_has ( in, one, in.types.position ) ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
 
 }
 
@@ -489,6 +490,21 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 		if ( in.types.fog_3d >= 0 && world::world_has ( in, one, in.types.fog_3d ) )
 			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
 
+		lathe::decal_3d decal;
+
+		if ( world::cells_read ( in, one, in.types.decal_3d, decal ) ) {
+
+			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
+
+			if ( chosen.valid ( ) && chosen == one ) {
+
+				placed.scale = { placed.scale.x * decal.size.x, placed.scale.y * decal.size.y, placed.scale.z * decal.size.z };
+				views_space_box ( placed, 0.0f, eye, color, out );
+
+			}
+
+		}
+
 	}
 
 }
@@ -619,6 +635,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drape_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::pour_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::break_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
+		play::decals_gather ( open, origin, view.decals );
 		play::drawing_sprites_gather ( open, origin, ahead, LATHE_LAYERS_ALL, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, LATHE_LAYERS_ALL, view.items );
 		open.shown = nullptr;

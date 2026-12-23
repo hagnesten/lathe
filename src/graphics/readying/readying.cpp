@@ -10,7 +10,7 @@ void graphics::ready_work::operator ( ) ( const jobs::piece& part ) const {
 
 		paint_program& one = ( *programs ) [ static_cast < int32_t > ( i ) ];
 
-		paints_compile ( *root, stock::text ( one.code ), one.layered, false, one );
+		paints_compile ( *root, stock::text ( one.code ), one.layered, paint_use::MESH, one );
 
 	}
 
@@ -87,7 +87,7 @@ void graphics::readying_plains ( mesh_drawer& drawer, const models::material& lo
 
 }
 
-void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material& look, bool liquids ) {
+void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material& look, const ready_wish& wish ) {
 
 	stock::list < ready_plain > plains;
 	int32_t paint = paints_file ( drawer, look );
@@ -98,10 +98,13 @@ void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material&
 
 		if ( !one.liquid )
 			paints_take ( drawer, paint, *one.plain );
-		else if ( liquids )
+		else if ( wish.liquids )
 			liquids_take ( drawer, paint, *one.plain, one.faces );
 
 	}
+
+	if ( wish.decals )
+		sampling_take ( drawer.on, decals_look ( drawer, paint ).own, drawer.samples );
 
 }
 
@@ -139,7 +142,7 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 			return false;
 
 		for ( const models::material& look : looks )
-			readying_pipelines ( drawer, look, wish.liquids );
+			readying_pipelines ( drawer, look, wish );
 
 	}
 

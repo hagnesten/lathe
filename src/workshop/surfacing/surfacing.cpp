@@ -424,7 +424,7 @@ void workshop::surfacing_look ( surfacing_sheet& sheet, const project* game ) {
 
 	if ( sheet.problem.empty ( ) && !sheet.laid.code.empty ( ) ) {
 
-		graphics::paints_compile ( game->folder, sheet.laid.code, models::material_layered ( sheet.laid ), false, sheet.paint );
+		graphics::paints_compile ( game->folder, sheet.laid.code, models::material_layered ( sheet.laid ), graphics::paint_use::MESH, sheet.paint );
 
 		for ( const stock::text& file : sheet.paint.files )
 			sheet.files.push ( file );

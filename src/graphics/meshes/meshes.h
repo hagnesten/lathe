@@ -9,6 +9,7 @@
 #include "gpu/device/device.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
+#include "graphics/decals/decals.h"
 #include "graphics/details/details.h"
 #include "graphics/mirrors/mirrors.h"
 #include "graphics/instances/instances.h"
@@ -359,6 +360,11 @@ namespace graphics {
 		int32_t open_binding = 0;
 		mirror_view mirror;
 		int32_t before_binding = 0;
+		int32_t facing_binding = 0;
+		const stock::list < decal_item >* decals = nullptr;
+		stock::list < decal_look > decal_looks;
+		stock::list < uint64_t > decal_keys;
+		stock::list < int32_t > decal_order;
 		stock::list < mesh_lamp > no_lamps;
 		stock::list < const mesh_item* > blended;
 		stock::list < const mesh_item* > leveled;

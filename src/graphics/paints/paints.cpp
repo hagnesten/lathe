@@ -5,6 +5,7 @@
 #include "graphics/layering/layering.h"
 #include "graphics/lobes/lobes.h"
 #include "graphics/priming/priming.h"
+#include "graphics/facings/facings.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/formats/formats.h"
@@ -207,7 +208,7 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 }
 
-bool graphics::paints_compile ( const stock::text& root, const stock::text& code, bool layered, bool liquid, paint_program& out ) {
+bool graphics::paints_compile ( const stock::text& root, const stock::text& code, bool layered, paint_use as, paint_program& out ) {
 
 	stock::writer source;
 	shade::request asked;
@@ -228,10 +229,14 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 	else
 		source.add ( layering_plain_source );
 
-	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_full_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( mesh_shader_source ).add ( liquid ? liquids_source : liquids_plain_source );
+	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_full_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mesh_shader_source ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
+
+	if ( as == paint_use::DECAL )
+		source.add ( decals_source );
+
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
-	asked.entry = "mesh_pixel";
+	asked.entry = as == paint_use::DECAL ? "decal_pixel" : "mesh_pixel";
 	asked.reader = paints_read;
 	asked.reader_context = &out;
 
@@ -316,7 +321,7 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 
 	paint_program read;
 
-	paints_compile ( drawer.content_root, look.code, models::material_layered ( look ), false, read );
+	paints_compile ( drawer.content_root, look.code, models::material_layered ( look ), paint_use::MESH, read );
 
 	return paints_add ( drawer, read );
 
@@ -397,7 +402,7 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 
 		paint_program read;
 
-		paints_compile ( drawer.content_root, one.program.code, one.program.layered, false, read );
+		paints_compile ( drawer.content_root, one.program.code, one.program.layered, paint_use::MESH, read );
 		paints_fill ( drawer, one, read );
 
 	}

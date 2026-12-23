@@ -70,6 +70,7 @@
 #include "tests/cursor_tests/cursor_tests.h"
 #include "tests/curve_tests/curve_tests.h"
 #include "tests/cutting_tests/cutting_tests.h"
+#include "tests/decals_tests/decals_tests.h"
 #include "tests/deciding_tests/deciding_tests.h"
 #include "tests/declarations_tests/declarations_tests.h"
 #include "tests/deduced_tests/deduced_tests.h"
@@ -575,6 +576,7 @@ void tests::areas_add ( suite& into ) {
 	cursor_tests ( into );
 	curve_tests ( into );
 	cutting_tests ( into );
+	decals_tests ( into );
 	deciding_tests ( into );
 	declarations_tests ( into );
 	deduced_tests ( into );

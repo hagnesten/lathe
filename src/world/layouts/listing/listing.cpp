@@ -175,6 +175,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::liquid_3d, liquid_3d ),
 	ROWS_TYPE ( lathe::wind_3d, wind_3d ),
 	ROWS_TYPE ( lathe::fog_3d, fog_3d ),
+	ROWS_TYPE ( lathe::decal_3d, decal_3d ),
 	ROWS_TYPE ( lathe::lit_3d, lit_3d ),
 	ROWS_TYPE ( lathe::finish_3d, finish_3d ),
 	ROWS_TYPE ( lathe::film, film ),

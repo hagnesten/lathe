@@ -48,7 +48,7 @@ void graphics::packing_material ( pack_crew& crew, const stock::text& root, cons
 			packing_picture ( crew, root, layer.pictures [ p ], materials_shows ( p ), layer.packing, keys );
 
 	if ( !look.code.empty ( ) )
-		paints_compile ( root, look.code, false, false, paint );
+		paints_compile ( root, look.code, false, paint_use::MESH, paint );
 
 	for ( const paint_picture& one : paint.pictures )
 		packing_picture ( crew, root, paints_picture ( look, one ), one.shown, look.packing, keys );

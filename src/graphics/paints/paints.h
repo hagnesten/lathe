@@ -47,6 +47,14 @@ namespace graphics {
 
 	};
 
+	enum class paint_use : uint8_t {
+
+		MESH,
+		LIQUID,
+		DECAL
+
+	};
+
 	struct paint_program {
 
 		stock::text root;
@@ -98,7 +106,7 @@ namespace graphics {
 
 	bool paints_learn ( paint_program& into );
 
-	bool paints_compile ( const stock::text& root, const stock::text& code, bool layered, bool liquid, paint_program& out );
+	bool paints_compile ( const stock::text& root, const stock::text& code, bool layered, paint_use as, paint_program& out );
 
 	int32_t paints_file ( mesh_drawer& drawer, const models::material& look );
 

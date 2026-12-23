@@ -110,6 +110,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.light.origin [ 0 ] += one.frame * one.origin_step;
 	view.items = one.items;
 	view.movers = one.movers;
+	view.decals = one.decals;
 	view.moved_over = one.moved_over;
 
 	if ( one.moved_over > 0.0 ) {
@@ -984,7 +985,7 @@ void tests::materials_say_what_is_wrong_with_code ( check& report ) {
 
 	for ( const auto& code : codes ) {
 
-		bool fine = materials_write ( one, "code.shade", code [ 0 ] ) && graphics::paints_compile ( one.root, stock::text ( "code.shade" ), false, false, read );
+		bool fine = materials_write ( one, "code.shade", code [ 0 ] ) && graphics::paints_compile ( one.root, stock::text ( "code.shade" ), false, graphics::paint_use::MESH, read );
 
 		report.expect ( !fine && read.problem.starts ( code [ 1 ] ), read.problem.get ( ) );
 

@@ -1441,6 +1441,9 @@
     <Filter Include="src\graphics\creases">
       <UniqueIdentifier>{0043ADAE-6332-BAEB-E710-CA6E5B7C8FDD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\decals">
+      <UniqueIdentifier>{44FB3C96-8795-9A96-EA11-3B2A8A21C6F0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\details">
       <UniqueIdentifier>{956DE9F0-9857-E57A-D2E2-9BC4D73F0C4F}</UniqueIdentifier>
     </Filter>
@@ -1449,6 +1452,9 @@
     </Filter>
     <Filter Include="src\graphics\exposure">
       <UniqueIdentifier>{F79B7FB5-4CEC-DFF2-267D-8FE4878A35EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\facings">
+      <UniqueIdentifier>{1C5E5F7E-6FA9-50A4-03DE-B449250CD54E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\fans">
       <UniqueIdentifier>{CF6F7298-BCC6-605E-8C66-756CA1BF6F82}</UniqueIdentifier>
@@ -3205,6 +3211,9 @@
     <Filter Include="src\play\crossing">
       <UniqueIdentifier>{5EDF134F-2772-CC4F-E368-051963A8765E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\decals">
+      <UniqueIdentifier>{B45D4624-6100-344C-5A72-59AC0EF3B85D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
     </Filter>
@@ -4545,6 +4554,9 @@
     </Filter>
     <Filter Include="src\tests\cutting_tests">
       <UniqueIdentifier>{0802C9A9-333E-692F-CA10-BA6DD3EF86A1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\decals_tests">
+      <UniqueIdentifier>{2B7C92E5-3F59-C6AE-629D-BF68DABB551D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\deciding_tests">
       <UniqueIdentifier>{AF5FCD0D-D13E-6544-B90C-63308FABDCAE}</UniqueIdentifier>
@@ -8082,6 +8094,9 @@
     <ClCompile Include="src\graphics\creases\creases.cpp">
       <Filter>src\graphics\creases</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\decals\decals.cpp">
+      <Filter>src\graphics\decals</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\details\details.cpp">
       <Filter>src\graphics\details</Filter>
     </ClCompile>
@@ -8090,6 +8105,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\exposure\exposure.cpp">
       <Filter>src\graphics\exposure</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\facings\facings.cpp">
+      <Filter>src\graphics\facings</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\fans\fans.cpp">
       <Filter>src\graphics\fans</Filter>
@@ -9582,6 +9600,9 @@
     <ClCompile Include="src\play\crossing\crossing.cpp">
       <Filter>src\play\crossing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\decals\decals.cpp">
+      <Filter>src\play\decals</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
     </ClCompile>
@@ -10763,6 +10784,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp">
       <Filter>src\tests\cutting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\decals_tests\decals_tests.cpp">
+      <Filter>src\tests\decals_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\deciding_tests\deciding_tests.cpp">
       <Filter>src\tests\deciding_tests</Filter>
@@ -14258,6 +14282,9 @@
     <ClInclude Include="src\graphics\creases\creases.h">
       <Filter>src\graphics\creases</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\decals\decals.h">
+      <Filter>src\graphics\decals</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\details\details.h">
       <Filter>src\graphics\details</Filter>
     </ClInclude>
@@ -14266,6 +14293,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\exposure\exposure.h">
       <Filter>src\graphics\exposure</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\facings\facings.h">
+      <Filter>src\graphics\facings</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\fans\fans.h">
       <Filter>src\graphics\fans</Filter>
@@ -15821,6 +15851,9 @@
     <ClInclude Include="src\play\crossing\crossing.h">
       <Filter>src\play\crossing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\decals\decals.h">
+      <Filter>src\play\decals</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
     </ClInclude>
@@ -17047,6 +17080,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h">
       <Filter>src\tests\cutting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\decals_tests\decals_tests.h">
+      <Filter>src\tests\decals_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\deciding_tests\deciding_tests.h">
       <Filter>src\tests\deciding_tests</Filter>

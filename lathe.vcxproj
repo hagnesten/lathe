@@ -442,9 +442,11 @@
     <ClCompile Include="src\graphics\behind\behind.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\creases\creases.cpp" />
+    <ClCompile Include="src\graphics\decals\decals.cpp" />
     <ClCompile Include="src\graphics\details\details.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
     <ClCompile Include="src\graphics\exposure\exposure.cpp" />
+    <ClCompile Include="src\graphics\facings\facings.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\finishes\finishes.cpp" />
     <ClCompile Include="src\graphics\focusing\focusing.cpp" />
@@ -942,6 +944,7 @@
     <ClCompile Include="src\play\conductor\conductor.cpp" />
     <ClCompile Include="src\play\control\control.cpp" />
     <ClCompile Include="src\play\crossing\crossing.cpp" />
+    <ClCompile Include="src\play\decals\decals.cpp" />
     <ClCompile Include="src\play\delays\delays.cpp" />
     <ClCompile Include="src\play\doll_lines\doll_lines.cpp" />
     <ClCompile Include="src\play\drape_looks\drape_looks.cpp" />
@@ -1336,6 +1339,7 @@
     <ClCompile Include="src\tests\cursor_tests\cursor_tests.cpp" />
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp" />
     <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp" />
+    <ClCompile Include="src\tests\decals_tests\decals_tests.cpp" />
     <ClCompile Include="src\tests\deciding_tests\deciding_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\deduced_tests\deduced_tests.cpp" />
@@ -2502,9 +2506,11 @@
     <ClInclude Include="src\graphics\behind\behind.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
     <ClInclude Include="src\graphics\creases\creases.h" />
+    <ClInclude Include="src\graphics\decals\decals.h" />
     <ClInclude Include="src\graphics\details\details.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
     <ClInclude Include="src\graphics\exposure\exposure.h" />
+    <ClInclude Include="src\graphics\facings\facings.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
     <ClInclude Include="src\graphics\finishes\finishes.h" />
     <ClInclude Include="src\graphics\focusing\focusing.h" />
@@ -3023,6 +3029,7 @@
     <ClInclude Include="src\play\conductor\conductor.h" />
     <ClInclude Include="src\play\control\control.h" />
     <ClInclude Include="src\play\crossing\crossing.h" />
+    <ClInclude Include="src\play\decals\decals.h" />
     <ClInclude Include="src\play\delays\delays.h" />
     <ClInclude Include="src\play\doll_lines\doll_lines.h" />
     <ClInclude Include="src\play\drape_looks\drape_looks.h" />
@@ -3432,6 +3439,7 @@
     <ClInclude Include="src\tests\cursor_tests\cursor_tests.h" />
     <ClInclude Include="src\tests\curve_tests\curve_tests.h" />
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h" />
+    <ClInclude Include="src\tests\decals_tests\decals_tests.h" />
     <ClInclude Include="src\tests\deciding_tests\deciding_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\deduced_tests\deduced_tests.h" />

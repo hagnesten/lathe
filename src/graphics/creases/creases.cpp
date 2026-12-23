@@ -1,6 +1,8 @@
 #include "graphics/creases/creases.h"
+#include "graphics/facings/facings.h"
 #include "graphics/shaders/shaders.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 #include "tools/profiler/marks/marks.h"
 
 constinit const char* const graphics::creases_shader_source =
@@ -44,7 +46,7 @@ constinit const char* const graphics::creases_shader_source =
 	"}\n"
 	"\n"
 	"float3 crease_faced ( int2 at ) {\n"
-	"\tfloat3 faced = load ( crease_facing, at, 0 ).xyz;\n"
+	"\tfloat3 faced = facing_flat ( load ( crease_facing, at, 0 ).xyz );\n"
 	"\treturn normalize ( float3 ( dot ( faced, crease_knobs.right.xyz ), dot ( faced, crease_knobs.up.xyz ), -dot ( faced, crease_knobs.ahead.xyz ) ) );\n"
 	"}\n"
 	"\n"
@@ -131,7 +133,11 @@ bool graphics::creases_begin ( crease_drawer& drawer, gpu::device on ) {
 	shade::result trace_code;
 	shade::result smooth_code;
 
-	if ( !shaders_compile ( creases_shader_source, "crease_vertex", vertex_code, drawer.problem ) || !shaders_compile ( creases_shader_source, "crease_trace", trace_code, drawer.problem ) || !shaders_compile ( creases_shader_source, "crease_smooth", smooth_code, drawer.problem ) )
+	stock::writer source;
+
+	source.add ( facings_source ).add ( creases_shader_source );
+
+	if ( !shaders_compile ( source.get ( ), "crease_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "crease_trace", trace_code, drawer.problem ) || !shaders_compile ( source.get ( ), "crease_smooth", smooth_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 3 ] = { &vertex_code.reflect, &trace_code.reflect, &smooth_code.reflect };

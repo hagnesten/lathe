@@ -448,9 +448,11 @@ SOURCES = \
 	src/graphics/behind/behind.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/creases/creases.cpp \
+	src/graphics/decals/decals.cpp \
 	src/graphics/details/details.cpp \
 	src/graphics/encoding/encoding.cpp \
 	src/graphics/exposure/exposure.cpp \
+	src/graphics/facings/facings.cpp \
 	src/graphics/fans/fans.cpp \
 	src/graphics/finishes/finishes.cpp \
 	src/graphics/focusing/focusing.cpp \
@@ -976,6 +978,7 @@ SOURCES = \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
 	src/play/crossing/crossing.cpp \
+	src/play/decals/decals.cpp \
 	src/play/delays/delays.cpp \
 	src/play/doll_lines/doll_lines.cpp \
 	src/play/drape_looks/drape_looks.cpp \
@@ -1370,6 +1373,7 @@ SOURCES = \
 	src/tests/cursor_tests/cursor_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
 	src/tests/cutting_tests/cutting_tests.cpp \
+	src/tests/decals_tests/decals_tests.cpp \
 	src/tests/deciding_tests/deciding_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
 	src/tests/deduced_tests/deduced_tests.cpp \
@@ -2536,9 +2540,11 @@ HEADERS = \
 	src/graphics/behind/behind.h \
 	src/graphics/canvas/canvas.h \
 	src/graphics/creases/creases.h \
+	src/graphics/decals/decals.h \
 	src/graphics/details/details.h \
 	src/graphics/encoding/encoding.h \
 	src/graphics/exposure/exposure.h \
+	src/graphics/facings/facings.h \
 	src/graphics/fans/fans.h \
 	src/graphics/finishes/finishes.h \
 	src/graphics/focusing/focusing.h \
@@ -3072,6 +3078,7 @@ HEADERS = \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \
 	src/play/crossing/crossing.h \
+	src/play/decals/decals.h \
 	src/play/delays/delays.h \
 	src/play/doll_lines/doll_lines.h \
 	src/play/drape_looks/drape_looks.h \
@@ -3481,6 +3488,7 @@ HEADERS = \
 	src/tests/cursor_tests/cursor_tests.h \
 	src/tests/curve_tests/curve_tests.h \
 	src/tests/cutting_tests/cutting_tests.h \
+	src/tests/decals_tests/decals_tests.h \
 	src/tests/deciding_tests/deciding_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
 	src/tests/deduced_tests/deduced_tests.h \

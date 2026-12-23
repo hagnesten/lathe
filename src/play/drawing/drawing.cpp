@@ -1,5 +1,6 @@
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
+#include "play/decals/decals.h"
 #include "graphics/focusing/focusing.h"
 #include "play/photometry/photometry.h"
 #include "world/cells/cells.h"
@@ -905,6 +906,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drape_looks_gather ( in, eye.place, eye.sees, out.items );
 	pour_looks_gather ( in, eye.place, eye.sees, out.items );
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
+	decals_gather ( in, eye.place, out.decals );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );
 

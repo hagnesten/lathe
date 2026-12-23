@@ -133,7 +133,7 @@ graphics::liquid_look& graphics::liquids_look ( mesh_drawer& drawer, int32_t pai
 	made.paint = paint;
 	made.version = version;
 
-	if ( paint < 0 ? paints_compile ( drawer.content_root, stock::text ( ), false, true, program ) : paints_compile ( drawer.content_root, drawer.paints [ paint ].program.code, drawer.paints [ paint ].program.layered, true, program ) )
+	if ( paint < 0 ? paints_compile ( drawer.content_root, stock::text ( ), false, paint_use::LIQUID, program ) : paints_compile ( drawer.content_root, drawer.paints [ paint ].program.code, drawer.paints [ paint ].program.layered, paint_use::LIQUID, program ) )
 		made.pixel = shaders_make ( drawer.on, program.made );
 
 	return made;

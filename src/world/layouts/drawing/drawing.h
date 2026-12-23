@@ -211,6 +211,20 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::decal_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::decal_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "What is laid over the surfaces; a material_3d on the entity takes its place" ),
+		ROWS_FIELD ( lathe::decal_3d, color, .color = true, .tip = "Multiplies the picture; the fourth number is how opaque" ),
+		ROWS_FIELD ( lathe::decal_3d, size, .least = 0.0, .tip = "Width, height and how deep it reaches, in meters" ),
+		ROWS_FIELD ( lathe::decal_3d, metal, .least = 0.0, .most = 1.0, .tip = "How metallic it is without a material" ),
+		ROWS_FIELD ( lathe::decal_3d, rough, .least = 0.0, .most = 1.0, .tip = "How rough it is without a material" ),
+		ROWS_FIELD ( lathe::decal_3d, turn, .least = 0.0, .most = 89.0, .tip = "Surfaces turned further from it than this many degrees stay bare" ),
+		ROWS_FIELD ( lathe::decal_3d, soft, .least = 0.0, .most = 1.0, .tip = "How gently it fades toward that angle and toward the ends of its depth" ),
+		ROWS_FIELD ( lathe::decal_3d, order, .tip = "Where decals overlap, the higher is on top" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::fog_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::fog_3d, color, .color = true, .tip = "What far things fade into" ),

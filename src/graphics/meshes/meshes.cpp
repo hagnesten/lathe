@@ -8,6 +8,7 @@
 #include "graphics/lobes/lobes.h"
 #include "graphics/slices/slices.h"
 #include "graphics/wind/wind.h"
+#include "graphics/facings/facings.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/blocks/blocks.h"
 #include "gpu/frames/frames.h"
@@ -79,6 +80,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_deep;\n"
 	"[pass] texture2d mesh_open;\n"
 	"[pass] texture2d mesh_before;\n"
+	"[pass] texture2d mesh_facing;\n"
 	"[material] texture2d mesh_picture;\n"
 	"[material] texture2d mesh_bumps;\n"
 	"[material] texture2d mesh_finish;\n"
@@ -382,7 +384,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tif ( output.x > 3.5 ) {\n"
 	"\t\t\tfloat3 flat = cross ( ddx ( from.world ), ddy ( from.world ) );\n"
 	"\t\t\tfloat wide = length ( flat );\n"
-	"\t\t\treturn float4 ( wide > 0.0 ? flat * ( ( dot ( flat, seen ) < 0.0 ? -1.0 : 1.0 ) / wide ) : smooth, 1.0 );\n"
+	"\t\t\treturn float4 ( facing_pack ( wide > 0.0 ? flat * ( ( dot ( flat, seen ) < 0.0 ? -1.0 : 1.0 ) / wide ) : smooth, smooth ), 1.0 );\n"
 	"\t\t}\n"
 	"\t\tfloat4 axis = mesh_lamps [ 35u ];\n"
 	"\t\tfloat depth = ( dot ( from.world, axis.xyz ) - axis.w ) * output.y;\n"
@@ -2048,7 +2050,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST )
 		meshes_lamp_sets_drop ( drawer );
 
-	gpu::bind_item items [ 14 ];
+	gpu::bind_item items [ 15 ];
 	mesh_lamp_set made;
 
 	items [ 0 ].slot = drawer.lamp_binding;
@@ -2081,6 +2083,8 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 12 ].picture = gpu::texture_view ( drawer.on, drawer.nearby ? drawer.nearby->open : drawer.white );
 	items [ 13 ].slot = drawer.before_binding;
 	items [ 13 ].picture = gpu::texture_view ( drawer.on, before );
+	items [ 14 ].slot = drawer.facing_binding;
+	items [ 14 ].picture = gpu::texture_view ( drawer.on, drawer.nearby ? drawer.nearby->facing : drawer.white );
 	made.buffer = buffer;
 	made.offset = offset;
 	made.size = drawer.lamp_size;
@@ -2088,7 +2092,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	made.behind = behind.value;
 	made.deep = deep.value;
 	made.before = before.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 14 );
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 15 );
 
 	if ( made.set.value )
 		drawer.lamp_sets.push ( made );
@@ -2154,7 +2158,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	shade::result pixel_code;
 	stock::writer source;
 
-	source.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
+	source.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
 
 	if ( !shaders_compile ( source.get ( ), "mesh_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "mesh_pixel", pixel_code, drawer.problem ) )
 		return false;
@@ -2187,6 +2191,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.deep_binding = shaders_binding ( pixel_code.reflect, "mesh_deep" );
 	drawer.open_binding = shaders_binding ( pixel_code.reflect, "mesh_open" );
 	drawer.before_binding = shaders_binding ( pixel_code.reflect, "mesh_before" );
+	drawer.facing_binding = shaders_binding ( pixel_code.reflect, "mesh_facing" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -2350,6 +2355,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	standing_end ( drawer.standing );
 	priming_end ( drawer );
 	liquids_end ( drawer );
+	decals_end ( drawer );
 	paints_end ( drawer );
 	sampling_drop ( drawer.on, drawer.opaque );
 
@@ -2631,7 +2637,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	drawer.painting = -1;
 	fine = fine && meshes_draw_solids ( drawer, list, items, count, false );
 
-	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && sheets_draw ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && ( drawer.surfacing || meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count ) );
+	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && sheets_draw ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && ( !drawer.decals || drawer.decals->empty ( ) || decals_draw ( drawer, list, constants, lamp_set, *drawer.decals ) ) && ( drawer.surfacing || meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count ) );
 
 }
 
