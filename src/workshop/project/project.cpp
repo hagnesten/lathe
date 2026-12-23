@@ -366,7 +366,7 @@ stock::text workshop::project_path ( const project& made, const stock::text& rel
 
 stock::text workshop::project_vault ( const project& made ) {
 
-	return content::web_is ( made.vault ) ? made.vault : project_path ( made, made.vault );
+	return content::web_is ( made.vault ) ? made.vault : stock::path_normalize ( project_path ( made, made.vault ) );
 
 }
 

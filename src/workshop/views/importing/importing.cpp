@@ -107,7 +107,7 @@ void workshop::views_importing_head ( shell& made ) {
 
 	views_content_mark ( tuning.path, listing_kind_of ( tuning.path, false ), shape, color );
 
-	int32_t head = gui::column ( ui, "file head", 0.0f, made.look.space_small );
+	int32_t head = gui::column ( ui, "file head", INSPECTOR_ROW_GAP, made.look.space_small );
 
 	ui.nodes [ head ].inset = made.look.space_small;
 

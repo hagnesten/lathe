@@ -281,7 +281,7 @@ void tests::vault_damage_is_found_out ( check& report ) {
 
 	os::folder_remove_tree ( stock::path_join ( bench.root, "vault" ) );
 	said = workshop::actions_command ( bench.registry, bench.other, "vault_get" );
-	report.expect ( !said.fine && said.message.ends ( "is not there" ), said.message.get ( ) );
+	report.expect ( !said.fine && said.message.ends ( "is not there" ) && said.message.find ( ".." ) < 0, said.message.get ( ) );
 	bench.other.game = nullptr;
 
 }
