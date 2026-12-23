@@ -4618,6 +4618,9 @@
     <Filter Include="src\tests\parts_tests">
       <UniqueIdentifier>{B5FD5CDC-642F-D9C5-D215-BE365816A608}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\patterning_tests">
+      <UniqueIdentifier>{4CD58CB4-950D-ED31-6C5A-0817480567F1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\patterns_tests">
       <UniqueIdentifier>{4F50BAA6-93D5-DE49-92A4-3D4BC3584A5C}</UniqueIdentifier>
     </Filter>
@@ -5520,6 +5523,9 @@
     </Filter>
     <Filter Include="src\workshop\parting">
       <UniqueIdentifier>{CEABD4BE-24BB-0C9C-50E2-0F185223A535}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\patterning">
+      <UniqueIdentifier>{A3253823-1BD7-D06A-67F8-944C1C083A25}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\picking">
       <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
@@ -10107,6 +10113,9 @@
     <ClCompile Include="src\tests\parts_tests\parts_tests.cpp">
       <Filter>src\tests\parts_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\patterning_tests\patterning_tests.cpp">
+      <Filter>src\tests\patterning_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp">
       <Filter>src\tests\patterns_tests</Filter>
     </ClCompile>
@@ -10991,6 +11000,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\parting\parting.cpp">
       <Filter>src\workshop\parting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\patterning\patterning.cpp">
+      <Filter>src\workshop\patterning</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\picking\picking.cpp">
       <Filter>src\workshop\picking</Filter>
@@ -15653,6 +15665,9 @@
     <ClInclude Include="src\tests\parts_tests\parts_tests.h">
       <Filter>src\tests\parts_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\patterning_tests\patterning_tests.h">
+      <Filter>src\tests\patterning_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h">
       <Filter>src\tests\patterns_tests</Filter>
     </ClInclude>
@@ -16543,6 +16558,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\parting\parting.h">
       <Filter>src\workshop\parting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\patterning\patterning.h">
+      <Filter>src\workshop\patterning</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\picking\picking.h">
       <Filter>src\workshop\picking</Filter>

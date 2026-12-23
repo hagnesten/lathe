@@ -49,6 +49,10 @@ namespace workshop {
 
 	void views_inspector_head ( shell& made, const world::world& in, world::entity one, stock::text& pending );
 
+	void views_inspector_pattern ( shell& made, stock::text& pending );
+
+	bool views_inspector_revert ( shell& made, const char* path, stock::text& pending );
+
 	void views_inspector_section ( shell& made, const world::world& in, world::entity one, int32_t type, inspector_keying& keying, stock::text& pending );
 
 	void views_inspector_section_head ( shell& made, const world::world& in, int32_t type, bool open, stock::text& pending );

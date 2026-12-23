@@ -12,6 +12,7 @@
 #include "workshop/unseen/unseen.h"
 #include "workshop/shooting/shooting.h"
 #include "workshop/templating/templating.h"
+#include "workshop/patterning/patterning.h"
 #include "workshop/placing/placing.h"
 #include "workshop/labeling/labeling.h"
 #include "workshop/remarks/remarks.h"
@@ -919,6 +920,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	keeping_register ( registry );
 	takes_register ( registry );
 	templating_register ( registry );
+	patterning_register ( registry );
 	placing_register ( registry );
 	labeling_register ( registry );
 	remarks_register ( registry );

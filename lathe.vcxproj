@@ -1372,6 +1372,7 @@
     <ClCompile Include="src\tests\panes_tests\panes_tests.cpp" />
     <ClCompile Include="src\tests\parcels_tests\parcels_tests.cpp" />
     <ClCompile Include="src\tests\parts_tests\parts_tests.cpp" />
+    <ClCompile Include="src\tests\patterning_tests\patterning_tests.cpp" />
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
     <ClCompile Include="src\tests\peers_tests\peers_tests.cpp" />
     <ClCompile Include="src\tests\perusing_tests\perusing_tests.cpp" />
@@ -1667,6 +1668,7 @@
     <ClCompile Include="src\workshop\pacing\pacing.cpp" />
     <ClCompile Include="src\workshop\parcels\parcels.cpp" />
     <ClCompile Include="src\workshop\parting\parting.cpp" />
+    <ClCompile Include="src\workshop\patterning\patterning.cpp" />
     <ClCompile Include="src\workshop\picking\picking.cpp" />
     <ClCompile Include="src\workshop\placing\placing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
@@ -3222,6 +3224,7 @@
     <ClInclude Include="src\tests\panes_tests\panes_tests.h" />
     <ClInclude Include="src\tests\parcels_tests\parcels_tests.h" />
     <ClInclude Include="src\tests\parts_tests\parts_tests.h" />
+    <ClInclude Include="src\tests\patterning_tests\patterning_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
     <ClInclude Include="src\tests\peers_tests\peers_tests.h" />
     <ClInclude Include="src\tests\perusing_tests\perusing_tests.h" />
@@ -3519,6 +3522,7 @@
     <ClInclude Include="src\workshop\pacing\pacing.h" />
     <ClInclude Include="src\workshop\parcels\parcels.h" />
     <ClInclude Include="src\workshop\parting\parting.h" />
+    <ClInclude Include="src\workshop\patterning\patterning.h" />
     <ClInclude Include="src\workshop\picking\picking.h" />
     <ClInclude Include="src\workshop\placing\placing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />

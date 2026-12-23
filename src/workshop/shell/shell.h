@@ -9,6 +9,7 @@
 #include "workshop/hiding/hiding.h"
 #include "workshop/shelving/shelving.h"
 #include "workshop/bookmarking/bookmarking.h"
+#include "workshop/patterning/patterning.h"
 #include "workshop/presetting/presetting.h"
 #include "workshop/tutoring/tutoring.h"
 #include "workshop/turning/turning.h"
@@ -441,6 +442,7 @@ namespace workshop {
 		previewing_state previewing;
 		shelving_state shelving;
 		presetting_state presets;
+		pattern_shown pattern;
 		changes_state changes;
 		stock::text state_typed;
 		stock::text table_type;

@@ -31,6 +31,7 @@
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_inspector ( shell& made ) {
@@ -81,11 +82,17 @@ void workshop::views_inspector ( shell& made ) {
 	bool many = made.chosen.count ( ) > 1;
 
 	views_inspector_head ( made, in, one, pending );
+
+	if ( !many && !made.play.playing && made.at && patterning_show ( *made.at, made.selected, made.pattern ) )
+		views_inspector_pattern ( made, pending );
+	else
+		made.pattern.entity = 0;
+
 	gui::scroller ( ui, "fields", INSPECTOR_SECTION_GAP );
 	views_inspector_keying ( made, in, one, keying );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
-		if ( world::scene_saved ( in, type ) && world::world_has ( in, one, type ) && ( !many || views_inspector_shared ( made, in, type ) ) )
+		if ( type != in.types.pattern_member && world::scene_saved ( in, type ) && world::world_has ( in, one, type ) && ( !many || views_inspector_shared ( made, in, type ) ) )
 			views_inspector_section ( made, in, one, type, keying, pending );
 
 	if ( !made.play.playing )
@@ -145,6 +152,55 @@ void workshop::views_inspector_head ( shell& made, const world::world& in, world
 	ui.nodes [ key_line ].inset = ICON_SIZE + ICON_GAP;
 	gui::keep_start ( ui, key_line );
 	gui::end ( ui );
+
+}
+
+void workshop::views_inspector_pattern ( shell& made, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	const pattern_shown& shown = made.pattern;
+	int32_t row = gui::row ( ui, "pattern", made.look.space );
+
+	ui.nodes [ row ].inset = made.look.space;
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, row, 0.0f, INSPECTOR_HEADER );
+
+	int32_t name = gui::label ( ui, "Pattern", gui::tone::TEXT_DIM );
+
+	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
+	gui::keep_start ( ui, name );
+	ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small;
+
+	int32_t file = gui::label ( ui, shown.path.empty ( ) ? "Its file is missing" : stock::path_stem ( shown.path ).get ( ), shown.path.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::TEXT );
+
+	gui::grow ( ui, file, 1.0f );
+	gui::keep_start ( ui, file );
+	gui::tip ( ui, file, shown.path.get ( ) );
+
+	int32_t tools = gui::row ( ui, "tools" );
+
+	gui::align ( ui, tools, gui::node_align::CENTER );
+
+	if ( shell_icon_tool ( made, "Revert this entity to the pattern", "pattern_revert", gui::glyph::UNDO, gui::tone::NONE, !shown.changed.empty ( ) && !shown.path.empty ( ) ) )
+		pending = action_line ( "pattern_revert" ).entity ( "id", made.selected ).take ( );
+
+	if ( shell_icon_tool ( made, "Apply the copy's changes to the pattern", "pattern_apply", gui::glyph::SAVE, gui::tone::NONE, shown.copy_changed && !shown.path.empty ( ) ) )
+		pending = action_line ( "pattern_apply" ).entity ( "id", made.selected ).take ( );
+
+	gui::end ( ui );
+	gui::end ( ui );
+
+}
+
+bool workshop::views_inspector_revert ( shell& made, const char* path, stock::text& pending ) {
+
+	if ( made.pattern.entity == 0 || made.pattern.path.empty ( ) || !patterning_changed ( made.pattern, path ) )
+		return false;
+
+	if ( shell_icon_tool ( made, "Changed from the pattern; revert", "pattern_revert", gui::glyph::UNDO, gui::tone::ACCENT ) )
+		pending = action_line ( "pattern_revert" ).entity ( "id", made.selected ).text ( "path", path ).take ( );
+
+	return true;
 
 }
 
@@ -218,10 +274,15 @@ bool workshop::views_inspector_section_tools ( shell& made, const world::world& 
 
 	if ( !made.play.playing ) {
 
+		int32_t remove = ui.nodes.count ( );
+
+		if ( views_inspector_revert ( made, name.get ( ), pending ) )
+			remove = ui.nodes.count ( );
+
 		if ( type != in.types.parent && shell_icon_tool ( made, "Remove", "component_remove", gui::glyph::REMOVE, gui::tone::NONE ) )
 			pending = made.chosen.count ( ) > 1 ? action_line ( "selection_component_remove" ).text ( "type", name ).take ( ) : action_line ( "component_remove" ).entity ( "id", made.selected ).text ( "type", name ).take ( );
 
-		return first < ui.nodes.count ( ) && ui.nodes [ first ].hovered;
+		return ( first < ui.nodes.count ( ) && ui.nodes [ first ].hovered ) || ( remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered );
 
 	}
 
@@ -308,6 +369,13 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 	inspector_value value;
 
 	views_inspector_read ( made, in, type, field, cell, value );
+
+	if ( views_inspector_revert ( made, value.key.get ( ), pending ) ) {
+
+		ui.nodes [ name ].want_width = INSPECTOR_NAME_WIDTH - SHELL_TOOL_SIDE - made.look.space;
+		ui.nodes [ name ].ink = gui::tone::TEXT;
+
+	}
 
 	if ( value.style != INSPECTOR_GRADIENT && value.style != INSPECTOR_CURVE )
 		gui::size ( ui, row, 0.0f, made.look.control_height );
