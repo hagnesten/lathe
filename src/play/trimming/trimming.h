@@ -7,6 +7,7 @@
 #include "world/world/world.h"
 
 #define TRIMMING_DEEPEST 16
+#define TRIMMING_GRAIN_SOLID 128
 
 namespace play {
 
@@ -16,6 +17,21 @@ namespace play {
 		stock::list < int32_t > counts;
 
 	};
+
+	struct trimmed_memory {
+
+		world::entity stencil;
+		bool known = false;
+		bool drawn = false;
+		trimmed_shapes region;
+
+	};
+
+	bool trimming_apart ( const stock::vector2* a, int32_t a_count, const stock::vector2* b, int32_t b_count );
+
+	void trimming_picture ( const code::module_picture& picture, float left, float top, float right, float bottom, stock::list < float >& points, stock::list < int32_t >& counts );
+
+	void trimming_grains ( const code::module_picture& picture, stock::list < float >& points, stock::list < int32_t >& counts );
 
 	void trimming_push ( trimmed_shapes& into, const stock::list < stock::vector2 >& shape );
 
@@ -33,6 +49,6 @@ namespace play {
 
 	bool trimming_shows ( const world::world& in, world::entity one, const drawing_frame& frame, stock::vector2 point );
 
-	void trimming_casters ( const world::world& in, world::entity one, const drawing_frame& frame, int32_t first_point, int32_t first_count, stock::list < float >& points, stock::list < int32_t >& counts );
+	void trimming_casters ( const world::world& in, world::entity one, const drawing_frame& frame, int32_t first_point, int32_t first_count, trimmed_memory& memory, stock::list < float >& points, stock::list < int32_t >& counts );
 
 }

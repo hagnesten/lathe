@@ -2,6 +2,7 @@
 
 #include "tests/suite/suite.h"
 #include "tests/lineup_tests/lineup_tests.h"
+#include "tests/bodies_tests/bodies_tests.h"
 
 #define STENCIL_TEST_MANY 18
 
@@ -38,6 +39,8 @@ namespace tests {
 	void stencil_is_cut_by_another ( check& report );
 
 	void stencil_most_is_a_setting ( check& report );
+
+	void stencil_casters ( check& report, bodies_bench& bench, world::entity wall, world::entity gate, const char* kind );
 
 	void stencil_trims_the_shadow_when_asked ( check& report );
 

@@ -148,7 +148,7 @@ A `cut_2d` draws its entity, and everything under it, only inside or only outsid
 
 A stencil can carry a `cut_2d` of its own, or stand under an entity that has one, and then cuts only with the part of it that shows: a round portrait in a list that scrolls inside a panel. Of stencils that cut each other in a ring, one counts whole.
 
-A view draws at most 16 stencils, or as many as `stencils` in the [simulation settings](simulation.md) says, up to 256; each is a picture as large as the view. Past those, the rest cut nothing, and the log names each of them once. `trims` follows shapes, sprites as their whole rectangle, and closed ribbons; a tile map or grains as the stencil trim no shadow. A `flat_3d` is not cut, and a hidden part still lights through its `glow_2d`.
+A view draws at most 16 stencils, or as many as `stencils` in the [simulation settings](simulation.md) says, up to 256; each is a picture as large as the view. Past those, the rest cut nothing, and the log names each of them once. `trims` follows shapes, sprites as their whole rectangle, closed ribbons, the filled cells of a tile map and the grains that are at least half opaque. A `flat_3d` is not cut, and a hidden part still lights through its `glow_2d`.
 
 The 2D scene view shows the cut as well, and a click passes through what is cut away. The Stencils cut button at its top, or `scene_cuts shown=off`, shows the art whole instead. A stencil that is not `shown` is there as its outline.
 

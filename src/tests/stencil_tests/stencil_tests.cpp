@@ -4,6 +4,10 @@
 #include "tests/bodies_tests/bodies_tests.h"
 #include "tests/outlining_tests/outlining_tests.h"
 #include "tests/shell_tools/shell_tools.h"
+#include "tests/grain_fields_tests/grain_fields_tests.h"
+#include "tests/tiling_tests/tiling_tests.h"
+#include "play/graining/graining.h"
+#include "play/tiling/tiling.h"
 #include "workshop/views/scene/scene.h"
 #include "play/shadowing/shadowing.h"
 #include "play/timing/timing.h"
@@ -343,32 +347,17 @@ void tests::stencil_most_is_a_setting ( check& report ) {
 
 }
 
-void tests::stencil_trims_the_shadow_when_asked ( check& report ) {
+void tests::stencil_casters ( check& report, bodies_bench& bench, world::entity wall, world::entity gate, const char* kind ) {
 
-	bodies_bench bench;
-	const lathe::vector2 block [ 4 ] = { { -2.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 1.0f }, { -2.0f, 1.0f } };
-	const double at [ 2 ] = { 11.0, 0.5 };
-	const float size [ 2 ] = { 1.0f, 4.0f };
-	lathe::shape_2d box;
-	lathe::stencil_2d look;
+	const char* said [ 3 ] = { "a wall that is cut casts whole unless asked", "trimmed inside, only the part in the stencil casts", "trimmed outside, only the part beside it" };
 	lathe::cut_2d cut;
 	play::drawing_frame frame;
 
 	frame.x = 10.0;
-	bodies_bench_start ( bench );
-
-	world::entity wall = outlining_add ( bench.game, 10.0, 0.0, block, 4, true, false );
-	world::entity gate = world::world_create ( bench.game );
-
-	lineup_put ( bench.game, gate, bench.game.types.position_2d, at, 16 );
-	lineup_put ( bench.game, gate, bench.game.types.scale_2d, size, 8 );
-	lineup_put ( bench.game, gate, bench.game.types.shape_2d, &box, sizeof ( box ) );
-	lineup_put ( bench.game, gate, bench.game.types.stencil_2d, &look, sizeof ( look ) );
 	stock::bytes_copy ( &cut.by, &gate, sizeof ( gate ) );
 
 	for ( int32_t i = 0; i < 3; i++ ) {
 
-		const char* said [ 3 ] = { "a wall that is cut casts whole unless asked", "trimmed inside, only the part in the stencil casts", "trimmed outside, only the part beside it" };
 		stock::list < float > points;
 		stock::list < int32_t > counts;
 		bool inside = false;
@@ -389,9 +378,44 @@ void tests::stencil_trims_the_shadow_when_asked ( check& report ) {
 
 		}
 
-		report.expect ( inside == ( i != 2 ) && beside == ( i != 1 ), said [ i ] );
+		report.expect ( inside == ( i != 2 ) && beside == ( i != 1 ), stock::writer ( ).add ( kind ).add ( ": " ).add ( said [ i ] ).get ( ) );
 
 	}
+
+}
+
+void tests::stencil_trims_the_shadow_when_asked ( check& report ) {
+
+	bodies_bench bench;
+	const lathe::vector2 block [ 4 ] = { { -2.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 1.0f }, { -2.0f, 1.0f } };
+	const double at [ 2 ] = { 11.0, 0.5 };
+	const float size [ 2 ] = { 2.0f, 4.0f };
+	lathe::shape_2d box;
+	lathe::stencil_2d look;
+
+	bodies_bench_start ( bench );
+
+	world::entity wall = outlining_add ( bench.game, 10.0, 0.0, block, 4, true, false );
+	world::entity shape = world::world_create ( bench.game );
+	world::entity tiles = tiling_map_make ( bench.game, 40, 4, "tiles.png" );
+	world::entity grains = grain_fields_field ( bench.game, 40, 4, 1.0f );
+	const world::entity gates [ 3 ] = { shape, tiles, grains };
+	const char* kinds [ 3 ] = { "a box", "a tile map", "grains" };
+
+	lineup_put ( bench.game, shape, bench.game.types.position_2d, at, 16 );
+	lineup_put ( bench.game, shape, bench.game.types.scale_2d, size, 8 );
+	lineup_put ( bench.game, shape, bench.game.types.shape_2d, &box, sizeof ( box ) );
+	report.expect ( play::tiling_set ( bench.game, tiles, 10, 0, 1 ) && play::tiling_set ( bench.game, tiles, 11, 0, 1 ), "two tiles stand where the box does" );
+	report.same ( play::graining_paint ( bench.game, grains, 11.0, 0.5, 1.0f, 1, true ), 2, "and two grains" );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		lineup_put ( bench.game, gates [ i ], bench.game.types.stencil_2d, &look, sizeof ( look ) );
+		stencil_casters ( report, bench, wall, gates [ i ], kinds [ i ] );
+
+	}
+
+	play::graining_close ( );
 
 }
 

@@ -15,6 +15,7 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 	counts.clear ( );
 
 	world::query_walk maps;
+	trimmed_memory memory;
 	world::query_walk colliders;
 	world::query_chunk chunk;
 
@@ -29,7 +30,7 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 				continue;
 
 			shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
-			trimming_casters ( in, chunk.ids [ r ], frame, first_point, first_count, points, counts );
+			trimming_casters ( in, chunk.ids [ r ], frame, first_point, first_count, memory, points, counts );
 
 		}
 
@@ -58,7 +59,7 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 			else
 				shadowing_corners ( placed, frame, corners, shadowing_form ( form, corners ), points, counts );
 
-			trimming_casters ( in, chunk.ids [ r ], frame, first_point, first_count, points, counts );
+			trimming_casters ( in, chunk.ids [ r ], frame, first_point, first_count, memory, points, counts );
 
 		}
 
@@ -75,6 +76,11 @@ void play::shadowing_tiles ( const world::world& in, world::entity one, const wo
 		return;
 
 	tiling_solids ( map, solids );
+	shadowing_solids ( solids, placed, frame, points, counts );
+
+}
+
+void play::shadowing_solids ( const stock::list < tiling_solid >& solids, const world::placed_transform& placed, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts ) {
 
 	for ( int32_t i = 0; i < solids.count ( ) && counts.count ( ) < SHADOWING_CASTERS_MOST; i++ ) {
 

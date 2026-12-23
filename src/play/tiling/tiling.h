@@ -111,6 +111,12 @@ namespace play {
 
 	void tiling_solid_rects ( const tiling_map& map, const tilework_rules* rules, stock::list < tiling_rect >& out );
 
+	void tiling_cover ( stock::list < uint8_t >& free, int32_t across, int32_t down, bool joins, stock::list < tiling_rect >& out );
+
+	void tiling_shapes ( const tiling_map& map, const stock::list < tiling_rect >& rects, stock::list < tiling_solid >& out );
+
+	void tiling_drawn ( const tiling_map& map, stock::list < tiling_solid >& out );
+
 	void tiling_solids ( const tiling_map& map, stock::list < tiling_solid >& out );
 
 	int32_t tiling_form ( const tiling_map& map, const tilework_form& form, uint32_t flips, stock::vector2* out );

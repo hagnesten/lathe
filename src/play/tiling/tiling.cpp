@@ -705,6 +705,34 @@ void play::tiling_solid_rects ( const tiling_map& map, const tilework_rules* rul
 
 	}
 
+	tiling_cover ( free, across, down, !tiling_hex ( map ), out );
+
+}
+
+void play::tiling_drawn ( const tiling_map& map, stock::list < tiling_solid >& out ) {
+
+	int32_t across = static_cast < int32_t > ( stock::min ( map.width, map.stored_width ) );
+	int32_t down = static_cast < int32_t > ( stock::min ( map.height, map.stored_height ) );
+	stock::list < tiling_rect > rects;
+	stock::list < uint8_t > free;
+
+	out.clear ( );
+
+	if ( !map.cells || across <= 0 || down <= 0 )
+		return;
+
+	free.fill ( across * down, 0 );
+
+	for ( int32_t i = 0; i < free.count ( ); i++ )
+		free [ i ] = tiling_at ( map, i % across, i / across ) != 0;
+
+	tiling_cover ( free, across, down, !tiling_hex ( map ), rects );
+	tiling_shapes ( map, rects, out );
+
+}
+
+void play::tiling_cover ( stock::list < uint8_t >& free, int32_t across, int32_t down, bool joins, stock::list < tiling_rect >& out ) {
+
 	for ( int32_t y = 0; y < down; y++ ) {
 
 		for ( int32_t x = 0; x < across; x++ ) {
@@ -714,7 +742,7 @@ void play::tiling_solid_rects ( const tiling_map& map, const tilework_rules* rul
 
 			int32_t wide = 1;
 			int32_t high = 1;
-			bool grows = !tiling_hex ( map );
+			bool grows = joins;
 
 			while ( grows && x + wide < across && free [ y * across + x + wide ] )
 				wide++;
@@ -747,13 +775,7 @@ void play::tiling_solid_rects ( const tiling_map& map, const tilework_rules* rul
 
 }
 
-void play::tiling_solids ( const tiling_map& map, stock::list < tiling_solid >& out ) {
-
-	const tilework_rules* rules = tiling_rules ( map );
-	stock::list < tiling_rect > rects;
-
-	out.clear ( );
-	tiling_solid_rects ( map, rules, rects );
+void play::tiling_shapes ( const tiling_map& map, const stock::list < tiling_rect >& rects, stock::list < tiling_solid >& out ) {
 
 	for ( const tiling_rect& rect : rects ) {
 
@@ -765,6 +787,17 @@ void play::tiling_solids ( const tiling_map& map, stock::list < tiling_solid >& 
 		out.push ( made );
 
 	}
+
+}
+
+void play::tiling_solids ( const tiling_map& map, stock::list < tiling_solid >& out ) {
+
+	const tilework_rules* rules = tiling_rules ( map );
+	stock::list < tiling_rect > rects;
+
+	out.clear ( );
+	tiling_solid_rects ( map, rules, rects );
+	tiling_shapes ( map, rects, out );
 
 	if ( !rules || rules->forms.empty ( ) || !map.cells )
 		return;
