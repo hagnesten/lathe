@@ -1,0 +1,23 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+
+#define LIBRARY_CODE_MOST_CALLS 10
+
+namespace tests {
+
+	struct library_code_call {
+
+		const char* name;
+		int32_t wanted;
+		const char* message;
+
+	};
+
+	void library_code_same ( const char* letters, const library_code_call ( & calls ) [ LIBRARY_CODE_MOST_CALLS ], check& report );
+
+	void references_and_deduced_names_take_parentheses_and_braces ( check& report );
+
+	void library_code_tests ( suite& into );
+
+}

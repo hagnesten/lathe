@@ -33,6 +33,8 @@ namespace code {
 
 	void statics_skip_initializer ( translation& t );
 
+	int32_t statics_held ( translation& t, int32_t symbol, int32_t type );
+
 	void statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t place );
 
 	void statics_one ( translation& t, const specifiers& given, declarator& named );

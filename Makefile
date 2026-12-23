@@ -1308,6 +1308,7 @@ SOURCES = \
 	src/tests/lens_tests/lens_tests.cpp \
 	src/tests/letters_tests/letters_tests.cpp \
 	src/tests/level_tests/level_tests.cpp \
+	src/tests/library_code_tests/library_code_tests.cpp \
 	src/tests/library_form_tests/library_form_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
 	src/tests/limbs_tests/limbs_tests.cpp \
@@ -3130,6 +3131,7 @@ HEADERS = \
 	src/tests/lens_tests/lens_tests.h \
 	src/tests/letters_tests/letters_tests.h \
 	src/tests/level_tests/level_tests.h \
+	src/tests/library_code_tests/library_code_tests.h \
 	src/tests/library_form_tests/library_form_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \
 	src/tests/limbs_tests/limbs_tests.h \

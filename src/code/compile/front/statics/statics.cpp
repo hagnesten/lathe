@@ -1,4 +1,5 @@
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/reader/reader.h"
@@ -243,20 +244,27 @@ void code::statics_skip_initializer ( translation& t ) {
 
 }
 
+int32_t code::statics_held ( translation& t, int32_t symbol, int32_t type ) {
+
+	const stock::text& name = t.module.symbols [ symbol ].name;
+	stock::writer kept;
+
+	if ( t.module.system == os::system_kind::LINUX && !t.module.symbols [ symbol ].local )
+		kept.add ( "_ZGR" ).add ( name.starts ( "_Z" ) ? name.part ( 2, name.size ( ) - 2 ) : name ).letter ( '_' );
+	else
+		kept.add ( name ).add ( "@value" );
+
+	return statics_data ( t, kept, scopes_size ( t, type ), scopes_align ( t, type ), symbol );
+
+}
+
 void code::statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t place ) {
 
 	int32_t target = -1;
+	operand value;
 
-	if ( !read_take_mark ( t, "=" ) ) {
-
+	if ( !initialize_one_value ( t, value ) )
 		read_problem ( t, place, "a reference needs a value to refer to" );
-		statics_skip_initializer ( t );
-
-		return;
-
-	}
-
-	operand value = expressions_assignment ( t );
 
 	if ( expressions_is_bad ( value ) )
 		return;
@@ -267,21 +275,26 @@ void code::statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t
 
 	} else {
 
-		const stock::text& name = t.module.symbols [ symbol ].name;
-		stock::writer kept;
 		int32_t referred = types_unqualified ( t.types, types_referred ( t.types, type ) );
+		int32_t holder = statics_held ( t, symbol, referred );
 		init_place at;
-
-		if ( t.module.system == os::system_kind::LINUX && !t.module.symbols [ symbol ].local )
-			kept.add ( "_ZGR" ).add ( name.starts ( "_Z" ) ? name.part ( 2, name.size ( ) - 2 ) : name ).letter ( '_' );
-		else
-			kept.add ( name ).add ( "@value" );
-
-		int32_t holder = statics_data ( t, kept, scopes_size ( t, referred ), scopes_align ( t, referred ), symbol );
 
 		target = lower_symbol ( t, holder );
 		at.address = target;
-		initialize_from ( t, at, referred, value, place );
+
+		if ( value.kind == operand_kind::BRACED ) {
+
+			int32_t end = t.at;
+
+			t.at = static_cast < int32_t > ( value.number );
+			aggregates_braced ( t, at, referred, place );
+			t.at = end;
+
+		} else {
+
+			initialize_from ( t, at, referred, value, place );
+
+		}
 
 		if ( cleanup_needed ( t, referred ) ) {
 

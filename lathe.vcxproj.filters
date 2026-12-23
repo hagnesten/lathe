@@ -4315,6 +4315,9 @@
     <Filter Include="src\tests\level_tests">
       <UniqueIdentifier>{AE618AC6-869B-1575-5242-0EAD44437725}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\library_code_tests">
+      <UniqueIdentifier>{F4D0F8E3-2700-6AA1-5464-176D8CFF91D5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\library_form_tests">
       <UniqueIdentifier>{9128080F-70C6-E27D-5280-226BE6EF49AC}</UniqueIdentifier>
     </Filter>
@@ -9689,6 +9692,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\level_tests\level_tests.cpp">
       <Filter>src\tests\level_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\library_code_tests\library_code_tests.cpp">
+      <Filter>src\tests\library_code_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\library_form_tests\library_form_tests.cpp">
       <Filter>src\tests\library_form_tests</Filter>
@@ -15112,6 +15118,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\level_tests\level_tests.h">
       <Filter>src\tests\level_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\library_code_tests\library_code_tests.h">
+      <Filter>src\tests\library_code_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\library_form_tests\library_form_tests.h">
       <Filter>src\tests\library_form_tests</Filter>

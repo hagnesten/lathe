@@ -11,6 +11,7 @@
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/lists/lists.h"
 #include "code/compile/front/statements/bindings/bindings.h"
+#include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
@@ -350,20 +351,11 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 
 		operand value;
 
-		if ( read_take_mark ( t, "=" ) ) {
-
-			value = read_mark ( t, "{" ) ? expressions_bad ( ) : expressions_assignment ( t );
-
-		} else if ( read_take_mark ( t, "{" ) ) {
-
-			value = expressions_assignment ( t );
-			read_expect ( t, "}" );
-
-		} else {
-
+		if ( !initialize_one_value ( t, value ) )
 			read_problem ( t, named.place, deduced ? "auto needs a value to start from" : "a reference needs a value to refer to" );
 
-		}
+		if ( !deduced && value.kind == operand_kind::BRACED )
+			value = calls_braced ( t, value, types_referred ( t.types, type ), named.place );
 
 		if ( expressions_is_bad ( value ) )
 			return false;

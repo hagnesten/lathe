@@ -60,6 +60,8 @@ namespace code {
 
 	int32_t initialize_reference ( translation& t, int32_t type, const operand& given, bool keeps, int32_t place );
 
+	bool initialize_global_held ( translation& t, int32_t symbol, int32_t type, int32_t start, int32_t place );
+
 	bool initialize_global ( translation& t, int32_t symbol, int32_t type, int32_t place );
 
 	int32_t initialize_set_member ( const translation& t, int32_t record_index );
@@ -91,6 +93,8 @@ namespace code {
 	bool initialize_copies ( translation& t, int32_t constructor );
 
 	operand initialize_as_class ( translation& t, int32_t type, const operand& value, bool allow_explicit, int32_t place );
+
+	bool initialize_one_value ( translation& t, operand& out );
 
 	bool initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place );
 

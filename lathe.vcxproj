@@ -1276,6 +1276,7 @@
     <ClCompile Include="src\tests\lens_tests\lens_tests.cpp" />
     <ClCompile Include="src\tests\letters_tests\letters_tests.cpp" />
     <ClCompile Include="src\tests\level_tests\level_tests.cpp" />
+    <ClCompile Include="src\tests\library_code_tests\library_code_tests.cpp" />
     <ClCompile Include="src\tests\library_form_tests\library_form_tests.cpp" />
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
     <ClCompile Include="src\tests\limbs_tests\limbs_tests.cpp" />
@@ -3085,6 +3086,7 @@
     <ClInclude Include="src\tests\lens_tests\lens_tests.h" />
     <ClInclude Include="src\tests\letters_tests\letters_tests.h" />
     <ClInclude Include="src\tests\level_tests\level_tests.h" />
+    <ClInclude Include="src\tests\library_code_tests\library_code_tests.h" />
     <ClInclude Include="src\tests\library_form_tests\library_form_tests.h" />
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />
     <ClInclude Include="src\tests\limbs_tests\limbs_tests.h" />

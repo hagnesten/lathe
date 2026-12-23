@@ -8,6 +8,7 @@
 #include "code/compile/front/possible/possible.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/statics/statics.h"
 #include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/system_layout/shared/shared.h"
 #include "code/compile/front/lower/lower.h"
@@ -815,6 +816,48 @@ code::operand code::initialize_as_class ( translation& t, int32_t type, const op
 
 }
 
+bool code::initialize_one_value ( translation& t, operand& out ) {
+
+	bool assigned = read_take_mark ( t, "=" );
+
+	if ( read_mark ( t, "{" ) ) {
+
+		bool single = !read_mark ( t, "}", 1 ) && !read_mark ( t, "{", 1 ) && !read_mark ( t, ".", 1 ) && piece_mark ( t.tokens [ read_element_end ( t, t.at + 1, false ) ], "}" );
+
+		if ( !single ) {
+
+			out = expressions_braced ( t );
+
+			return true;
+
+		}
+
+		t.at++;
+		out = expressions_assignment ( t );
+		read_expect ( t, "}" );
+
+		return true;
+
+	}
+
+	if ( assigned ) {
+
+		out = expressions_assignment ( t );
+
+		return true;
+
+	}
+
+	if ( !read_take_mark ( t, "(" ) )
+		return false;
+
+	out = expressions_parse ( t );
+	read_expect ( t, ")" );
+
+	return true;
+
+}
+
 bool code::initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
@@ -1597,6 +1640,39 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 
 }
 
+bool code::initialize_global_held ( translation& t, int32_t symbol, int32_t type, int32_t start, int32_t place ) {
+
+	int32_t referred = types_referred ( t.types, type );
+	int32_t failures = t.quiet_failures;
+	operand value;
+
+	t.at = start;
+	t.quiet++;
+
+	bool given = initialize_one_value ( t, value ) && !expressions_is_bad ( value );
+	bool passed = given && value.kind == operand_kind::ADDRESS && !value.fresh && convert_same_unqualified ( t, value.type, referred );
+
+	t.quiet--;
+	t.quiet_failures = failures;
+
+	if ( !given || passed )
+		return false;
+
+	int32_t holder = statics_held ( t, symbol, referred );
+
+	t.at = start;
+
+	if ( !initialize_global ( t, holder, referred, place ) )
+		return false;
+
+	t.module.symbols [ symbol ].bytes.fill ( 8, 0 );
+	t.module.symbols [ symbol ].relocations.clear ( );
+	t.module.symbols [ symbol ].relocations.push ( { 0, holder, 0 } );
+
+	return true;
+
+}
+
 bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int32_t place ) {
 
 	int64_t size = scopes_size ( t, type );
@@ -1655,13 +1731,13 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 
 	}
 
-	t.discard = discard;
-	t.emit = emit;
-	t.quiet--;
-
 	bool written = t.quiet_failures == failures;
 
 	t.quiet_failures = failures;
+	written = written || ( types_is_reference ( t.types, type ) && initialize_global_held ( t, symbol, type, start, place ) );
+	t.discard = discard;
+	t.emit = emit;
+	t.quiet--;
 
 	written = written || constants_global ( t, symbol, type, start, place );
 	t.previewing = previewing;

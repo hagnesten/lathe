@@ -173,6 +173,7 @@
 #include "tests/lens_tests/lens_tests.h"
 #include "tests/letters_tests/letters_tests.h"
 #include "tests/level_tests/level_tests.h"
+#include "tests/library_code_tests/library_code_tests.h"
 #include "tests/library_form_tests/library_form_tests.h"
 #include "tests/lighting_tests/lighting_tests.h"
 #include "tests/limbs_tests/limbs_tests.h"
@@ -608,6 +609,7 @@ void tests::areas_add ( suite& into ) {
 	lens_tests ( into );
 	letters_tests ( into );
 	level_tests ( into );
+	library_code_tests ( into );
 	library_form_tests ( into );
 	lighting_tests ( into );
 	limbs_tests ( into );
