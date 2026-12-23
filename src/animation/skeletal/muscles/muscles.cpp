@@ -94,7 +94,8 @@ animation::muscles_hold animation::muscles_carried ( physics::space& space, cons
 	out.turn = carry * MUSCLES_SPIN * step;
 	out.velocity = hips->velocity + ( ( wanted.bodies [ root ].position - hips->place.position ) * rate - hips->velocity ) * share;
 	out.spin = hips->angular_velocity + ( muscles_way ( hips->place.rotation, wanted.bodies [ root ].rotation ) * rate - hips->angular_velocity ) * share;
-	out.support = physics::space_pull ( space, hips->frame, hips->center, 1.0f ) * ( -step * stock::min ( carry * MUSCLES_LIFT / MUSCLES_WEIGHT, 1.0f ) );
+	out.share = stock::min ( carry * MUSCLES_LIFT / MUSCLES_WEIGHT, 1.0f );
+	out.support = physics::space_pull ( space, hips->frame, hips->center, 1.0f ) * ( -step * out.share );
 
 	return out;
 
@@ -187,6 +188,7 @@ float animation::muscles_support ( physics::space& space, const ragdoll_plan& pl
 		hold.held [ p ] = held;
 		hanging += one->mass * ( 1.0f - held );
 		one->velocity = one->velocity + hold.support * held;
+		one->collider.friction *= 1.0f - held * hold.share;
 
 		for ( muscles_goal& goal : goals )
 			if ( muscles_under ( plan, p, goal.part ) )

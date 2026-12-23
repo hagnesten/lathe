@@ -64,17 +64,23 @@ float tests::muscles_raised ( const animator_stage& stage, const animation::pose
 
 float tests::muscles_bent ( animator_stage& stage ) {
 
-	return muscles_gap ( stage, "Aim", 0.0f, FIGURE_SPINE ) + muscles_gap ( stage, "Aim", 0.0f, FIGURE_CHEST );
+	const int32_t joints [ 7 ] = { FIGURE_HIPS, FIGURE_SPINE, FIGURE_CHEST, FIGURE_THIGH_L, FIGURE_THIGH_R, FIGURE_SHIN_L, FIGURE_SHIN_R };
+	float total = 0.0f;
+
+	for ( int32_t joint : joints )
+		total += muscles_gap ( stage, "Aim", 0.0f, joint );
+
+	return total;
 
 }
 
-void tests::muscles_hit ( animator_stage& stage, float push ) {
+void tests::muscles_hit ( animator_stage& stage, stock::vector3 point, stock::vector3 push ) {
 
 	lathe::hit_3d hit;
 
 	hit.who = world::cells_entity ( stage.hero );
-	hit.point = { 0.0f, 1.25f, 0.05f };
-	hit.impulse = { 0.0f, 0.0f, push };
+	hit.point = { point.x, point.y, point.z };
+	hit.impulse = { push.x, push.y, push.z };
 	world::events_post ( stage.game, stage.game.types.hit_3d, reinterpret_cast < const uint8_t* > ( &hit ), TYPES_HIT_3D_SIZE );
 
 }
@@ -148,9 +154,11 @@ void tests::carried_ragdolls_walk_with_their_clip ( check& report ) {
 
 void tests::hit_ragdolls_give_way_and_come_back ( check& report ) {
 
-	const float pushes [ 2 ] = { -20.0f, -60.0f };
+	const char* names [ 5 ] = { "in the chest from the front", "hard in the chest from the front", "hard in the chest from behind", "hard in the chest from the side", "on a shin from the side" };
+	const stock::vector3 points [ 5 ] = { { 0.0f, 1.25f, 0.05f }, { 0.0f, 1.25f, 0.05f }, { 0.0f, 1.25f, -0.05f }, { 0.1f, 1.25f, 0.0f }, { 0.1f, 0.3f, 0.0f } };
+	const stock::vector3 pushes [ 5 ] = { { 0.0f, 0.0f, -20.0f }, { 0.0f, 0.0f, -60.0f }, { 0.0f, 0.0f, 60.0f }, { -60.0f, 0.0f, 0.0f }, { 25.0f, 0.0f, 0.0f } };
 
-	for ( float push : pushes ) {
+	for ( int32_t round = 0; round < 5; round++ ) {
 
 		animator_stage stage;
 
@@ -160,9 +168,8 @@ void tests::hit_ragdolls_give_way_and_come_back ( check& report ) {
 
 			float calm = muscles_bent ( stage );
 			float most = 0.0f;
-			float back = push < -40.0f ? 0.15f : 0.01f;
 
-			muscles_hit ( stage, push );
+			muscles_hit ( stage, points [ round ], pushes [ round ] );
 
 			for ( int32_t tick = 0; tick < 30; tick++ ) {
 
@@ -175,7 +182,7 @@ void tests::hit_ragdolls_give_way_and_come_back ( check& report ) {
 
 			float after = muscles_bent ( stage );
 
-			report.expect ( most > calm + 0.05f && after < calm + back && muscles_hips ( stage ) > 0.9f, stock::writer ( ).add ( "shot in the chest with " ).fixed ( static_cast < double > ( -push ), 0 ).add ( " N s on a floor, the back gives way by " ).fixed ( static_cast < double > ( most - calm ), 3 ).add ( " radians, is back within " ).fixed ( static_cast < double > ( stock::abs ( after - calm ) ), 4 ).add ( " after two seconds, and the hips stay at " ).fixed ( static_cast < double > ( muscles_hips ( stage ) ), 3 ).add ( " m" ).get ( ) );
+			report.expect ( most > calm + 0.05f && after < calm + 0.02f && muscles_hips ( stage ) > 0.9f, stock::writer ( ).add ( "hit " ).add ( names [ round ] ).add ( ", standing on a floor, back and legs give way by " ).fixed ( static_cast < double > ( most - calm ), 3 ).add ( " radians, are back within " ).fixed ( static_cast < double > ( stock::abs ( after - calm ) ), 4 ).add ( " after two seconds, and the hips stay at " ).fixed ( static_cast < double > ( muscles_hips ( stage ) ), 3 ).add ( " m" ).get ( ) );
 
 		}
 
@@ -327,7 +334,7 @@ void tests::muscled_ragdolls_give_the_same_bits ( check& report ) {
 		if ( muscles_stage ( report, stage, "Walk", 0.7f, 0.7f ) ) {
 
 			animator_ticks ( stage, 40 );
-			muscles_hit ( stage, -50.0f );
+			muscles_hit ( stage, { 0.0f, 1.25f, 0.05f }, { 0.0f, 0.0f, -50.0f } );
 			animator_ticks ( stage, 260 );
 			hashes [ round ] = ragdoll_hash ( stage );
 

@@ -17,7 +17,7 @@ namespace tests {
 
 	float muscles_bent ( animator_stage& stage );
 
-	void muscles_hit ( animator_stage& stage, float push );
+	void muscles_hit ( animator_stage& stage, stock::vector3 point, stock::vector3 push );
 
 	void muscles_hold_a_pose_against_gravity ( check& report );
 

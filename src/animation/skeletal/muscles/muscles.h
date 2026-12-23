@@ -53,6 +53,7 @@ namespace animation {
 	struct muscles_hold {
 
 		int32_t body = -1;
+		float share = 0.0f;
 		float lift = 0.0f;
 		float turn = 0.0f;
 		stock::vector3 place;
