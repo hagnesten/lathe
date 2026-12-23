@@ -46,6 +46,8 @@ namespace tests {
 
 	void walking_swims_alike_at_every_tick_rate ( check& report );
 
+	void walking_starts_on_the_ground_it_touches ( check& report );
+
 	void walking_tests ( suite& into );
 
 }

@@ -521,7 +521,7 @@ A car in 2D is made of a 2D body and two circles on joints of kind `wheel`, each
 
 ![The scene view paused at tick 70: a blue walker climbs steps, a crouched one rides a lift, and the selected ball's path is drawn ahead of it in green, down to the ground and up again](../media/movement.png)
 
-A `walker` is a person or creature that walks, jumps, crouches, climbs steps, swims, slides along walls and is carried by what it stands on. It is an upright capsule whose feet are at the entity's origin. It needs no rigid body or collider; add a `collider_3d` if rays and other bodies should meet it.
+A `walker` is a person or creature that walks, jumps, crouches, climbs steps, swims, slides along walls and is carried by what it stands on. It is an upright capsule whose feet are at the entity's origin. Placed at the height of the floor, or sunk into it no deeper than its `step`, it starts out standing on it. It needs no rigid body or collider; add a `collider_3d` if rays and other bodies should meet it.
 
 | Field | Default | Meaning |
 | --- | --- | --- |

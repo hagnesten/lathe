@@ -536,6 +536,47 @@ void tests::walking_swims_alike_at_every_tick_rate ( check& report ) {
 
 }
 
+void tests::walking_starts_on_the_ground_it_touches ( check& report ) {
+
+	const double depths [ 4 ] = { 0.0, 0.0000001, 0.002, 0.2 };
+	stock::list < physics::walk_order > keys;
+	physics::walk_settings how;
+
+	how.radius = 0.3;
+
+	for ( double deep : depths ) {
+
+		int32_t fallen = 0;
+
+		for ( int32_t i = 0; i < 200; i++ ) {
+
+			float across = static_cast < float > ( i ) * 0.0371f - 3.7f;
+			physics::space ground;
+			walked one;
+
+			physics::space_start ( ground, { } );
+			walking_box ( ground, { across, -0.5f, 1.0f - across * 0.3f }, { 4.5f, 0.5f, 4.5f } );
+			one.state.place = { 0.0, -deep, -0.8 };
+			walking_go ( ground, how, keys, 0.5, 60, one );
+			fallen += one.state.grounded && stock::abs ( one.state.place.y ) < 0.00001 ? 0 : 1;
+
+		}
+
+		report.expect ( fallen == 0, stock::writer ( ).add ( "a walker that starts " ).fixed ( deep * 1000.0, 4 ).add ( " mm inside the ground stands on it wherever the ground lies, " ).number ( fallen ).add ( " of 200 fell" ).get ( ) );
+
+	}
+
+	physics::space high;
+	walked one;
+
+	physics::space_start ( high, { } );
+	walking_box ( high, { 0.0f, 0.5f, 0.0f }, { 4.0f, 0.5f, 4.0f } );
+	one.state.place = { 0.0, 0.2, 0.0 };
+	walking_go ( high, how, keys, 0.25, 60, one );
+	report.expect ( one.state.place.y < 0.2, "one deeper inside than it can step is not lifted out" );
+
+}
+
 void tests::walking_tests ( suite& into ) {
 
 	into.add ( "walking_reaches_speed_and_stops_where_the_sums_say", walking_reaches_speed_and_stops_where_the_sums_say );
@@ -548,5 +589,6 @@ void tests::walking_tests ( suite& into ) {
 	into.add ( "walking_leaves_edges_and_forgives_late_and_early_jumps", walking_leaves_edges_and_forgives_late_and_early_jumps );
 	into.add ( "walking_crouches_under_and_stands_when_it_fits", walking_crouches_under_and_stands_when_it_fits );
 	into.add ( "walking_rides_what_it_stands_on", walking_rides_what_it_stands_on );
+	into.add ( "walking_starts_on_the_ground_it_touches", walking_starts_on_the_ground_it_touches );
 
 }

@@ -24,6 +24,7 @@ void physics::walking_step ( space& in, const walk_settings& how, const walk_ord
 
 	walking_ride ( in, state );
 	walking_clear ( in, how, state );
+	walking_settle ( in, how, state );
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -810,5 +811,23 @@ void physics::walking_clear ( const space& in, const walk_settings& how, walk_st
 		}
 
 	}
+
+}
+
+void physics::walking_settle ( const space& in, const walk_settings& how, walk_state& state ) {
+
+	if ( state.grounded || state.swimming || state.velocity.y > 0.0 )
+		return;
+
+	walk_footing below = walking_footing ( in, how, state.place );
+	double sunk = below.height - state.place.y;
+
+	if ( !below.found || sunk < -ARCS_SKIN * 0.5 || ( sunk > WALKING_DEEP && state.in_air > 0.0 ) )
+		return;
+
+	stock::vector3d up = { state.place.x, below.height + ARCS_SKIN, state.place.z };
+
+	if ( walking_fits ( in, how, state.crouched, up ) )
+		state.place = up;
 
 }

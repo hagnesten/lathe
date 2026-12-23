@@ -194,4 +194,6 @@ namespace physics {
 
 	void walking_clear ( const space& in, const walk_settings& how, walk_state& state );
 
+	void walking_settle ( const space& in, const walk_settings& how, walk_state& state );
+
 }
