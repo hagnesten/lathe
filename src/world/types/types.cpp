@@ -342,6 +342,53 @@ const world::type_record* world::types_at ( const type_registry& registry, int32
 
 }
 
+const world::field_record* world::types_field ( const type_registry& registry, int32_t type, const stock::text& name, field_record& part ) {
+
+	const type_record* record = types_at ( registry, type );
+	int32_t dot = name.find ( "." );
+	stock::text head = dot > 0 ? name.part ( 0, dot ) : name;
+	const field_record* found = record ? types_field ( *record, head.get ( ) ) : nullptr;
+	int32_t at = 0;
+
+	if ( !found || dot < 0 )
+		return found;
+
+	if ( dot + 1 >= name.size ( ) )
+		return nullptr;
+
+	for ( int32_t i = dot + 1; i < name.size ( ); i++ ) {
+
+		if ( name [ i ] < '0' || name [ i ] > '9' )
+			return nullptr;
+
+		at = at * 10 + name [ i ] - '0';
+
+		if ( at >= found->count )
+			return nullptr;
+
+	}
+
+	if ( found->count < 2 )
+		return nullptr;
+
+	part = types_part ( registry, *found, at );
+
+	return &part;
+
+}
+
+world::field_record world::types_part ( const type_registry& registry, const field_record& field, int32_t at ) {
+
+	field_record part = field;
+
+	part.name = stock::writer ( ).add ( field.name ).letter ( '.' ).number ( at ).take ( );
+	part.count = 1;
+	part.offset = field.offset + at * ( field_bytes ( registry, field ) / field.count );
+
+	return part;
+
+}
+
 void world::types_builtin ( type_registry& registry ) {
 
 	for ( int32_t i = 0; i < listing_count; i++ )

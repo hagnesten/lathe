@@ -413,6 +413,10 @@ namespace world {
 
 	const type_record* types_at ( const type_registry& registry, int32_t id );
 
+	const field_record* types_field ( const type_registry& registry, int32_t type, const stock::text& name, field_record& part );
+
+	field_record types_part ( const type_registry& registry, const field_record& field, int32_t at );
+
 	void types_builtin ( type_registry& registry );
 
 	void types_add_row ( type_registry& registry, const type_row& row );

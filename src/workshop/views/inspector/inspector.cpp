@@ -391,11 +391,21 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	}
 
+	if ( views_field_slotted ( field ) ) {
+
+		for ( int32_t i = 0; i < field.count; i++ )
+			if ( type != in.types.follow || views_following_slot ( cell, i ) )
+				views_inspector_field ( made, in, one, type, world::types_part ( in.types, field, i ), cell, keying, pending );
+
+		return;
+
+	}
+
 	int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 
-	int32_t name = gui::label ( ui, naming_label ( field.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
+	int32_t name = gui::label ( ui, views_field_label ( field ).get ( ), gui::tone::TEXT_DIM );
 
 	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 	gui::keep_start ( ui, name );
@@ -406,7 +416,7 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	views_inspector_read ( made, in, type, field, cell, value );
 
-	if ( views_inspector_revert ( made, value.key.get ( ), pending ) ) {
+	if ( views_inspector_revert ( made, views_field_reverted ( value.key ).get ( ), pending ) ) {
 
 		ui.nodes [ name ].want_width = INSPECTOR_NAME_WIDTH - SHELL_TOOL_SIDE - made.look.space;
 		ui.nodes [ name ].ink = gui::tone::TEXT;
@@ -668,6 +678,42 @@ void workshop::views_inspector_adding ( shell& made, const world::world& in, sto
 
 }
 
+stock::text workshop::views_field_label ( const world::field_record& field ) {
+
+	int32_t dot = field.name.find ( "." );
+	int64_t at = 0;
+
+	if ( dot < 0 || !stock::scan_number ( field.name.get ( ) + dot + 1, field.name.size ( ) - dot - 1, at ).fine )
+		return naming_label ( field.name.get ( ) );
+
+	return stock::writer ( ).add ( naming_label ( field.name.part ( 0, dot ).get ( ) ) ).letter ( ' ' ).number ( at + 1 ).take ( );
+
+}
+
+bool workshop::views_field_slotted ( const world::field_record& field ) {
+
+	bool listed = field.kind == world::field_kind::ENTITY || field.kind == world::field_kind::ASSET || field.kind == world::field_kind::TEXT || field.kind == world::field_kind::RECORD;
+
+	return listed && field.count > 1 && field.count <= INSPECTOR_SLOTS_MOST;
+
+}
+
+bool workshop::views_following_slot ( const uint8_t* cell, int32_t at ) {
+
+	lathe::follow how;
+
+	stock::bytes_copy ( &how, cell, sizeof ( how ) );
+
+	return at == 0 || how.targets [ at ].valid ( ) || how.targets [ at - 1 ].valid ( );
+
+}
+
+stock::text workshop::views_field_reverted ( const stock::text& key ) {
+
+	return key.ends ( ".0" ) ? key.part ( 0, key.size ( ) - 2 ) : key;
+
+}
+
 bool workshop::views_field_wanted ( const world::type_record& record, const world::field_record& field, const uint8_t* cell ) {
 
 	uint32_t kind = 0;
@@ -925,7 +971,8 @@ void workshop::views_inspector_layers ( shell& made, const char* key, const worl
 void workshop::views_inspector_numbers ( shell& made, const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending ) {
 
 	gui::context& ui = made.ui;
-	const char* names [ 4 ] = { "x", "y", "z", "w" };
+	bool listed = field.kind != world::field_kind::RECORD && field.count > 2;
+	const char* names [ 4 ] = { listed ? "1" : "x", listed ? "2" : "y", listed ? "3" : "z", listed ? "4" : "w" };
 	double values [ INSPECTOR_PARTS_MOST ] = { };
 
 	for ( int32_t i = 0; i < parts.count ( ) && i < INSPECTOR_PARTS_MOST; i++ )

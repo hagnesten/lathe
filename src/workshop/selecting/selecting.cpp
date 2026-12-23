@@ -132,16 +132,12 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 	int64_t part = -1;
 	int32_t dot = whole.find ( "." );
 	int32_t type = dot > 0 ? journal_type ( *at.doc, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
-	const world::type_record* record = world::types_at ( in.types, type );
-	const world::field_record* found = nullptr;
+	world::field_record slot;
+	const world::field_record* found = world::types_field ( in.types, type, whole.part ( dot + 1, whole.size ( ) - dot - 1 ), slot );
 	stock::text said;
 	int32_t set = 0;
 
 	stock::scan_number ( given.get ( "part" ), stock::length ( given.get ( "part" ) ), part );
-
-	for ( int32_t i = 0; record && i < record->fields.count ( ); i++ )
-		if ( record->fields [ i ].name == whole.part ( dot + 1, whole.size ( ) - dot - 1 ) )
-			found = &record->fields [ i ];
 
 	if ( !found ) {
 

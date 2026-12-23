@@ -69,11 +69,8 @@ bool workshop::finding_pick ( action_context& at, const action_values& given, ac
 	int32_t dot = whole.find ( "." );
 	int32_t type = dot > 0 ? world::types_find ( in.types, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
 	const world::type_record* record = world::types_at ( in.types, type );
-	const world::field_record* found = nullptr;
-
-	for ( int32_t i = 0; record && i < record->fields.count ( ); i++ )
-		if ( record->fields [ i ].name == whole.part ( dot + 1, whole.size ( ) - dot - 1 ) )
-			found = &record->fields [ i ];
+	world::field_record slot;
+	const world::field_record* found = world::types_field ( in.types, type, whole.part ( dot + 1, whole.size ( ) - dot - 1 ), slot );
 
 	if ( !world::scenes_find ( in, id ).valid ( ) ) {
 

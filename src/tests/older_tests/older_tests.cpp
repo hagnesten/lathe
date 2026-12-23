@@ -155,6 +155,7 @@ void tests::older_fields_change_kind_name_and_length ( check& report ) {
 	fields.push ( world::field_make ( "alive", world::field_kind::BOOLEAN, 4 ) );
 	fields.push ( world::field_make ( "level", world::field_kind::UINT16, 6 ) );
 	fields.push ( world::field_make ( "slots", world::field_kind::INT32, 8, 2 ) );
+	fields.back ( ).was = stock::text ( "places" );
 	fields.push ( world::field_make ( "share", world::field_kind::FLOAT32, 16 ) );
 	fields.push ( world::field_make ( "words", world::field_kind::INT32, 20 ) );
 
@@ -169,6 +170,7 @@ void tests::older_fields_change_kind_name_and_length ( check& report ) {
 	report.expect ( level != SCENE_NONE && world::world_has ( game, one, type ), why.empty ( ) ? "a component with a new name takes the values of its old one" : why.get ( ) );
 	report.expect ( older_value ( game, one, "game::foe.speed" ) == 3.0 && older_value ( game, one, "game::foe.alive" ) == 1.0 && older_value ( game, one, "game::foe.level" ) == 65535.0 && older_value ( game, one, "game::foe.share" ) == 1.0, "numbers are rounded and held to what their new kind can hold" );
 	report.expect ( older_value ( game, one, "game::foe.slots" ) == 1.0 && older_words ( game, level ).find ( "@4 game::foe.words \"abc\"\n" ) >= 0, "a shorter row keeps its start, and words where a number is wanted are kept aside" );
+	report.expect ( world::scene_set_line ( game, level, "@4 game::foe.places.1 8\n", 24, why ) && older_value ( game, one, "game::foe.slots" ) == 1.0 && older_words ( game, level ).find ( "@4 game::foe.slots 1 8\n" ) >= 0, "one part of a row is found by the name the row had before" );
 	report.expect ( !world::scene_set_line ( game, level, "@4 game::foe.speed 2.5\n", 23, why ) && why.find ( "whole number" ) >= 0, "a value typed by hand is still held to its kind" );
 
 }

@@ -133,7 +133,9 @@ bool world::leftovers_known ( const world& in, const leftover& given ) {
 
 	int32_t type = types_known ( in.types, given.type.get ( ) );
 
-	return scene_saved ( in, type ) && ( given.field.empty ( ) || types_field ( in.types.types [ type ], given.field.get ( ) ) );
+	field_record part;
+
+	return scene_saved ( in, type ) && ( given.field.empty ( ) || types_field ( in.types, type, given.field, part ) );
 
 }
 

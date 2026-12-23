@@ -19,6 +19,7 @@
 #define INSPECTOR_MIXED "\xe2\x80\x94"
 #define INSPECTOR_PARTS_MOST 16
 #define INSPECTOR_KEYED_MOST 16
+#define INSPECTOR_SLOTS_MOST 8
 #define INSPECTOR_STEP 0.01
 #define INSPECTOR_BRIEF 1000.0
 #define INSPECTOR_LONG 6
@@ -78,6 +79,14 @@ namespace workshop {
 	void views_inspector_words ( shell& made, const world::world& in, const world::field_record& field, inspector_value& value, stock::text& pending );
 
 	void views_inspector_adding ( shell& made, const world::world& in, stock::text& pending );
+
+	stock::text views_field_label ( const world::field_record& field );
+
+	bool views_field_slotted ( const world::field_record& field );
+
+	bool views_following_slot ( const uint8_t* cell, int32_t at );
+
+	stock::text views_field_reverted ( const stock::text& key );
 
 	bool views_field_wanted ( const world::type_record& record, const world::field_record& field, const uint8_t* cell );
 

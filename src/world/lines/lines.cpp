@@ -746,7 +746,8 @@ bool world::scene_read_component ( scene_reader& reader, entity holder, const st
 	if ( dot < 0 )
 		return tokens == 2 || reader.loose || scene_fail ( reader, "a line naming only a type holds nothing more" );
 
-	const field_record* field = types_field ( record, field_name.get ( ) );
+	field_record part;
+	const field_record* field = types_field ( into.types, type, field_name, part );
 
 	if ( ( !field || !cell ) && !reader.loose )
 		return scene_fail ( reader, "a field that the type does not have" );
