@@ -1375,6 +1375,10 @@ With `muscle` and `carry` above 0 a ragdoll is not limp: physics still has its b
 
 A part of a ragdoll file has a `muscle` of its own, times the component's, so 0 on an upper arm makes that arm hang; it is **Muscle** in the Ragdoll view and `muscle=` of `ragdoll_part_set`. A game drops both over a second for a character that is killed, or keeps them at 0.6 for one that staggers under hits and stands up straight again. A limb grips what it touches only as far as its muscles do not carry it, so a foot knocked aside slides back under the body, and a limp one drags. Muscles only turn bodies against each other, so they add no push or spin to the character as a whole. `carry` does push, as strings on a puppet would: limbs whose muscles are too weak hang from the hips by their weight. A pose outside the cones is followed up to their edge.
 
+![Four ragdolls five seconds into play: the limp one hanging from its hips, the weak one sagging at the knees with its arms half up, the strong one standing in its aiming pose, and one walking on the spot](../media/muscles.png)
+
+All four have `carry` 1, and the first three differ only in `muscle`: 0, 0.2 and 1. The picture is `lathe --editor --project Walker.project --scene muscles.scene --view game --play-ticks 300 --select Weak --shot muscles.png --size 1920x1080`.
+
 ### Hits
 
 An `hit_3d` event (`who`, `point` and `impulse`, both in the world) hits a character. A ragdolled character's nearest body takes the impulse at the point. Any other character with a `ragdoll_3d` reacts: the bone whose capsule is nearest the point, its parent and its parent's parent each start turning by the turn the impulse would give about them, times `react`, a half and a quarter, and each turn springs back with `stiffness` and `damping` until it is gone, on top of whatever the animators do. A game system sends hits like any event:
