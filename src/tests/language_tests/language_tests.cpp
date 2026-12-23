@@ -1399,6 +1399,27 @@ void tests::conversion_functions_beside_explicit_constructors ( check& report ) 
 
 }
 
+void tests::packs_expand_inside_packs ( check& report ) {
+
+	language_runs ( R"(
+		template < class... all > struct list { static constexpr int count = sizeof... ( all ); };
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		template < class... all > using lists = list < list < all, all... >... >;
+		static_assert ( same < lists < int, char >, list < list < int, int, char >, list < char, int, char > > > );
+		template < class... all > constexpr int counted = ( list < list < all >... >::count + ... + int ( sizeof ( all ) ) );
+		template < class... all > constexpr bool falling = ( int ( sizeof ( all ) ) > ... > 0 );
+		static_assert ( counted < int, char > == 7 && falling < int > );
+		int add ( ) { return 0; }
+		template < class a, class... all > int add ( a one, all... rest ) { return one + add ( rest... ); }
+		template < class... all > int nested ( all... given ) { return add ( ( given * add ( given... ) )... ); }
+		template < class... all > int through ( all... given ) { return add ( [ & ] ( auto... more ) { return add ( ( more * given )... ) + int ( sizeof ( all ) ); } ( given... )... ); }
+		template < class... all > int sizes ( all... ) { int sum = 0; ( [ & ] { sum = sum * 10 + int ( sizeof ( all ) ); } ( ), ... ); return sum; }
+		int failed ( ) { return nested ( 1, 2, 3 ) == 36 && through ( 1, 2 ) == 18 && sizes ( 1, 'c', short ( 2 ) ) == 412 ? 0 : 1; }
+	)", "[temp.variadic] expansions inside expansions and folds, and a lambda for each element of a pack", report );
+
+}
+
 void tests::lambdas_outside_functions_are_one_each ( check& report ) {
 
 	language_runs ( R"(
@@ -1490,6 +1511,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "constant_pointers_are_known_while_compiling", constant_pointers_are_known_while_compiling );
 	into.add ( "default_values_start_from_zero", default_values_start_from_zero );
 	into.add ( "conversion_functions_beside_explicit_constructors", conversion_functions_beside_explicit_constructors );
+	into.add ( "packs_expand_inside_packs", packs_expand_inside_packs );
 	into.add ( "lambdas_outside_functions_are_one_each", lambdas_outside_functions_are_one_each );
 
 }

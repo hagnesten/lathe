@@ -25,6 +25,7 @@ bool code::expressions_fold_operator ( const translation& t, int32_t at ) {
 int32_t code::expressions_fold_dots ( const translation& t, int32_t open, int32_t close ) {
 
 	int32_t depth = 0;
+	int32_t between = -1;
 
 	for ( int32_t i = open + 1; i < close; i++ ) {
 
@@ -34,12 +35,19 @@ int32_t code::expressions_fold_dots ( const translation& t, int32_t open, int32_
 			depth++;
 		else if ( piece_mark ( one, ")" ) || piece_mark ( one, "]" ) || piece_mark ( one, "}" ) )
 			depth--;
-		else if ( depth == 0 && piece_mark ( one, "..." ) && expressions_fold_operator ( t, i == open + 1 ? i + 1 : i - 1 ) )
+
+		if ( depth != 0 || !piece_mark ( one, "..." ) || !expressions_fold_operator ( t, i == open + 1 ? i + 1 : i - 1 ) )
+			continue;
+
+		if ( i == open + 1 || i + 1 == close )
 			return i;
+
+		if ( between < 0 || piece_mark ( t.tokens [ between - 1 ], ">" ) )
+			between = i;
 
 	}
 
-	return -1;
+	return between;
 
 }
 

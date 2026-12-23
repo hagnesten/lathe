@@ -136,7 +136,7 @@ bool code::templates_expansion ( translation& t, int32_t start, int32_t end, int
 		if ( named.kind == symbol_kind::VALUE && named.first == TEMPLATES_PLACEHOLDER && named.count > 0 )
 			out.placeholder = true;
 
-		if ( ( named.kind != symbol_kind::PACK && named.kind != symbol_kind::PARAMETER_PACK ) || qualify_pack_index ( t, found ) >= 0 || out.symbols.has ( found ) || templates_indexed ( t, i + 1 ) || templates_expanded_inside ( t, opens, i, end, dots ) )
+		if ( ( named.kind != symbol_kind::PACK && named.kind != symbol_kind::PARAMETER_PACK ) || out.symbols.has ( found ) || templates_indexed ( t, i + 1 ) || templates_expanded_inside ( t, opens, i, end, dots ) )
 			continue;
 
 		if ( !out.symbols.empty ( ) && named.count != out.length ) {

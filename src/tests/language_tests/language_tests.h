@@ -104,6 +104,8 @@ namespace tests {
 
 	void conversion_functions_beside_explicit_constructors ( check& report );
 
+	void packs_expand_inside_packs ( check& report );
+
 	void lambdas_outside_functions_are_one_each ( check& report );
 
 	void language_tests ( suite& into );
