@@ -4,6 +4,7 @@
 #include "tests/window_tests/window_tests.h"
 #include "gpu/frames/frames.h"
 #include "gpu/surfaces/surfaces.h"
+#include "gpu/vulkan/vulkan_device/vulkan_device.h"
 #include "gpu/keeping/keeping.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -84,6 +85,47 @@ bool tests::gpu_triangle_picture ( gpu::device on, gpu_triangle_kit& kit, const 
 	gpu::frame_end ( on );
 
 	return drawn && gpu::read ( on, kit.readback, ticket, 0, pixels, static_cast < int64_t > ( size ) * size * 4, true );
+
+}
+
+uint32_t tests::gpu_texture_layout ( gpu::texture picture ) {
+
+	gpu::texture_record* held = gpu::devices_now.open->textures.find ( picture.value );
+
+	return held ? static_cast < gpu::vulkan_texture_object* > ( held->native )->layout : VULKAN_LAYOUT_UNDEFINED;
+
+}
+
+void tests::gpu_pictures_can_be_read_before_anything_is_drawn_into_them ( check& report ) {
+
+	gpu_session session;
+
+	if ( !gpu_begin ( "gpu_pictures_can_be_read_before_anything_is_drawn_into_them", report, session ) )
+		return;
+
+	gpu_triangle_kit kit;
+	gpu::texture_desc desc;
+
+	desc.pixels = gpu::format::RGBA8_UNORM;
+	desc.width = 16;
+	desc.height = 16;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+
+	gpu::texture picture = gpu::texture_make ( session.device, desc );
+
+	if ( report.expect ( picture.value && gpu_triangle_kit_make ( session.device, kit, 16 ), "the pictures and the triangle are made" ) ) {
+
+		program::triangle_corners corners;
+		uint8_t pixels [ 16 * 16 * 4 ];
+
+		report.expect ( gpu_triangle_picture ( session.device, kit, corners, 16, pixels ), "a pass draws into another picture" );
+		report.same ( static_cast < int64_t > ( gpu_texture_layout ( picture ) ), static_cast < int64_t > ( VULKAN_LAYOUT_SHADER_READ ), "the layout of a picture nothing was drawn into, after that pass" );
+
+	}
+
+	gpu_triangle_kit_drop ( session.device, kit );
+	gpu::texture_destroy ( session.device, picture );
+	gpu_end ( session );
 
 }
 
@@ -517,6 +559,7 @@ void tests::gpu_drawing_tests ( suite& into ) {
 
 	into.add ( "gpu_pipelines_are_found_again", gpu_pipelines_are_found_again );
 	into.add ( "gpu_kept_pipelines_are_checked", gpu_kept_pipelines_are_checked );
+	into.add ( "gpu_pictures_can_be_read_before_anything_is_drawn_into_them", gpu_pictures_can_be_read_before_anything_is_drawn_into_them );
 	into.add ( "gpu_triangle_lands_with_clip_space_y_up", gpu_triangle_lands_with_clip_space_y_up );
 	into.add ( "gpu_vertex_colors_blend_across_the_triangle", gpu_vertex_colors_blend_across_the_triangle );
 	into.add ( "gpu_passes_over_an_area_leave_the_rest", gpu_passes_over_an_area_leave_the_rest );

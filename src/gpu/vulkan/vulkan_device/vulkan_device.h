@@ -66,6 +66,7 @@ namespace gpu {
 		int32_t layers = 1;
 		bool owned = true;
 		bool sampled = false;
+		bool stored = false;
 
 	};
 
@@ -90,10 +91,18 @@ namespace gpu {
 
 	};
 
+	struct vulkan_set_picture {
+
+		vulkan_texture_object* texture = nullptr;
+		bool written = false;
+
+	};
+
 	struct vulkan_set_object {
 
 		vulkan_descriptor_set set = nullptr;
 		vulkan_descriptor_pool pool = nullptr;
+		stock::list < vulkan_set_picture > pictures;
 
 	};
 
@@ -152,6 +161,7 @@ namespace gpu {
 		vulkan_slot slots [ VULKAN_SLOTS ];
 		int64_t used [ static_cast < int32_t > ( memory_kind::COUNT ) ] = { 0, 0, 0 };
 		stock::list < vulkan_descriptor_pool > pools;
+		stock::list < vulkan_texture_object* > unsettled;
 		uint64_t gate = 0;
 		int32_t current_slot = 0;
 		pass_native pass;

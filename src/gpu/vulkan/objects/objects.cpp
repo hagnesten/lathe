@@ -330,6 +330,11 @@ void* gpu::vulkan_texture_make ( void* native, const texture_desc& desc, const c
 	made->mips = desc.mips;
 	made->layers = desc.layers;
 	made->sampled = ( desc.uses & GPU_TEXTURE_SAMPLED ) != 0;
+	made->stored = ( desc.uses & GPU_TEXTURE_STORAGE ) != 0;
+
+	if ( made->sampled )
+		state.unsettled.push ( made );
+
 	vulkan_name ( state, VULKAN_OBJECT_IMAGE, image, name );
 
 	return made;
@@ -344,6 +349,11 @@ void gpu::vulkan_texture_drop ( void* native, void* object ) {
 
 	if ( !dropped )
 		return;
+
+	int32_t waiting = state.unsettled.find ( dropped );
+
+	if ( waiting >= 0 )
+		state.unsettled.remove_fast ( waiting );
 
 	if ( dropped->owned ) {
 

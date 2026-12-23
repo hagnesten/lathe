@@ -78,6 +78,7 @@ void gpu::vulkan_pass_begin ( void* native, void* list, const pass_native& pass 
 
 	}
 
+	vulkan_textures_settle ( state, commands );
 	info.area.offset.x = pass.left;
 	info.area.offset.y = pass.top;
 	info.area.extent.width = static_cast < uint32_t > ( pass.width );
@@ -135,6 +136,9 @@ void gpu::vulkan_set_use ( void* native, void* list, void* pipeline_object, int3
 	vulkan_device_state& state = *static_cast < vulkan_device_state* > ( native );
 	vulkan_pipeline_object& chosen = *static_cast < vulkan_pipeline_object* > ( pipeline_object );
 	vulkan_set_object& set = *static_cast < vulkan_set_object* > ( set_object );
+
+	if ( chosen.point == VULKAN_BIND_POINT_COMPUTE )
+		vulkan_set_turn ( state, static_cast < vulkan_command_buffer > ( list ), set );
 
 	state.opened->calls.command_bind_sets ( static_cast < vulkan_command_buffer > ( list ), chosen.point, chosen.layout, static_cast < uint32_t > ( index ), 1, &set.set, 0, nullptr );
 

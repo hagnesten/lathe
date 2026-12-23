@@ -125,6 +125,41 @@ void gpu::vulkan_texture_settle ( vulkan_device_state& state, vulkan_command_buf
 
 }
 
+void gpu::vulkan_textures_settle ( vulkan_device_state& state, vulkan_command_buffer list ) {
+
+	for ( vulkan_texture_object* each : state.unsettled )
+		if ( each->layout == VULKAN_LAYOUT_UNDEFINED || each->layout == VULKAN_LAYOUT_GENERAL )
+			vulkan_texture_settle ( state, list, *each );
+
+	state.unsettled.clear ( );
+
+}
+
+void gpu::vulkan_set_turn ( vulkan_device_state& state, vulkan_command_buffer list, const vulkan_set_object& set ) {
+
+	for ( vulkan_texture_object* each : state.unsettled )
+		if ( each->layout == VULKAN_LAYOUT_UNDEFINED )
+			vulkan_texture_settle ( state, list, *each );
+
+	for ( const vulkan_set_picture& each : set.pictures ) {
+
+		if ( !each.written ) {
+
+			vulkan_texture_settle ( state, list, *each.texture );
+
+			continue;
+
+		}
+
+		vulkan_texture_use ( state, list, *each.texture, VULKAN_LAYOUT_GENERAL, VULKAN_STAGE_COMPUTE_SHADER, VULKAN_ACCESS_SHADER_READ | VULKAN_ACCESS_SHADER_WRITE );
+
+		if ( each.texture->sampled && state.unsettled.find ( each.texture ) < 0 )
+			state.unsettled.push ( each.texture );
+
+	}
+
+}
+
 void gpu::vulkan_memory_fence ( vulkan_device_state& state, vulkan_command_buffer list, uint64_t stages_before, uint64_t access_before, uint64_t stages_after, uint64_t access_after ) {
 
 	vulkan_memory_barrier barrier;
@@ -226,6 +261,7 @@ uint64_t gpu::vulkan_commands_submit ( void* native, void* list ) {
 	vulkan_calls& calls = state.opened->calls;
 	vulkan_command_buffer commands = static_cast < vulkan_command_buffer > ( list );
 
+	vulkan_textures_settle ( state, commands );
 	vulkan_memory_fence ( state, commands, VULKAN_STAGE_ALL_COMMANDS, VULKAN_ACCESS_MEMORY_WRITE, VULKAN_STAGE_HOST, VULKAN_ACCESS_HOST_READ );
 	calls.end_command_buffer ( commands );
 

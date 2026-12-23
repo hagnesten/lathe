@@ -196,6 +196,7 @@ void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_nativ
 	vulkan_write_descriptor_set writes [ GPU_BIND_ENTRIES_MOST ];
 	vulkan_descriptor_buffer_info buffers [ GPU_BIND_ENTRIES_MOST ];
 	vulkan_descriptor_image_info images [ GPU_BIND_ENTRIES_MOST ];
+	stock::list < vulkan_set_picture > pictures;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -220,6 +221,9 @@ void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_nativ
 			images [ i ].layout = item.kind == bind_kind::STORAGE_TEXTURE ? VULKAN_LAYOUT_GENERAL : VULKAN_LAYOUT_SHADER_READ;
 			writes [ i ].images = &images [ i ];
 
+			if ( item.texture_object && static_cast < vulkan_texture_object* > ( item.texture_object )->stored )
+				pictures.push ( { static_cast < vulkan_texture_object* > ( item.texture_object ), item.kind == bind_kind::STORAGE_TEXTURE } );
+
 		}
 
 	}
@@ -231,6 +235,7 @@ void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_nativ
 
 	made->set = set;
 	made->pool = pool;
+	made->pictures = stock::move ( pictures );
 
 	return made;
 

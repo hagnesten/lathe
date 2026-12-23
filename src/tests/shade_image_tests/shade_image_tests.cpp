@@ -1,5 +1,7 @@
 #include "tests/shade_image_tests/shade_image_tests.h"
+#include "tests/gpu_drawing_tests/gpu_drawing_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "gpu/vulkan/vulkan_device/vulkan_device.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_resources_tests/gpu_resources_tests.h"
 #include "tests/shade_gpu_tests/shade_gpu_tests.h"
@@ -135,6 +137,9 @@ bool tests::shade_image_run ( check& report, gpu::device on, float* sums, uint8_
 		gpu::frame_end ( on );
 		fine = fine && gpu::read ( on, back, ticket, 0, sums, sum_bytes, true ) && gpu::read ( on, back, ticket, sum_bytes, colors, color_bytes, true );
 		report.expect ( fine, "one shader writes the images, the next reads them" );
+
+		if ( gpu::devices_now.open->backend == gpu::backend_kind::VULKAN )
+			report.same ( static_cast < int64_t > ( gpu_texture_layout ( pictures [ 1 ] ) ), static_cast < int64_t > ( VULKAN_LAYOUT_SHADER_READ ), "the layout of a picture one shader wrote and the next read" );
 
 	}
 

@@ -24,6 +24,10 @@ namespace tests {
 
 	bool gpu_triangle_picture ( gpu::device on, gpu_triangle_kit& kit, const program::triangle_corners& corners, int32_t size, uint8_t* pixels );
 
+	uint32_t gpu_texture_layout ( gpu::texture picture );
+
+	void gpu_pictures_can_be_read_before_anything_is_drawn_into_them ( check& report );
+
 	void gpu_triangle_lands_with_clip_space_y_up ( check& report );
 
 	void gpu_vertex_colors_blend_across_the_triangle ( check& report );
