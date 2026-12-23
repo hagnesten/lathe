@@ -10,6 +10,7 @@ namespace tests {
 
 		stock::list < stock::text > failures;
 		stock::text skipped;
+		bool asked = false;
 
 		void skip ( const char* why );
 

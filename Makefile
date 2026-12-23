@@ -1538,6 +1538,7 @@ SOURCES = \
 	src/tests/webp_tests/webp_tests.cpp \
 	src/tests/webp_tools/webp_tools.cpp \
 	src/tests/weighing_tests/weighing_tests.cpp \
+	src/tests/whole_build_tests/whole_build_tests.cpp \
 	src/tests/wide_tests/wide_tests.cpp \
 	src/tests/wind_tests/wind_tests.cpp \
 	src/tests/window_icon_tests/window_icon_tests.cpp \
@@ -3334,6 +3335,7 @@ HEADERS = \
 	src/tests/webp_tests/webp_tests.h \
 	src/tests/webp_tools/webp_tools.h \
 	src/tests/weighing_tests/weighing_tests.h \
+	src/tests/whole_build_tests/whole_build_tests.h \
 	src/tests/wide_tests/wide_tests.h \
 	src/tests/wind_tests/wind_tests.h \
 	src/tests/window_icon_tests/window_icon_tests.h \

@@ -1506,6 +1506,7 @@
     <ClCompile Include="src\tests\webp_tests\webp_tests.cpp" />
     <ClCompile Include="src\tests\webp_tools\webp_tools.cpp" />
     <ClCompile Include="src\tests\weighing_tests\weighing_tests.cpp" />
+    <ClCompile Include="src\tests\whole_build_tests\whole_build_tests.cpp" />
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp" />
     <ClCompile Include="src\tests\wind_tests\wind_tests.cpp" />
     <ClCompile Include="src\tests\window_icon_tests\window_icon_tests.cpp" />
@@ -3289,6 +3290,7 @@
     <ClInclude Include="src\tests\webp_tests\webp_tests.h" />
     <ClInclude Include="src\tests\webp_tools\webp_tools.h" />
     <ClInclude Include="src\tests\weighing_tests\weighing_tests.h" />
+    <ClInclude Include="src\tests\whole_build_tests\whole_build_tests.h" />
     <ClInclude Include="src\tests\wide_tests\wide_tests.h" />
     <ClInclude Include="src\tests\wind_tests\wind_tests.h" />
     <ClInclude Include="src\tests\window_icon_tests\window_icon_tests.h" />

@@ -403,6 +403,7 @@
 #include "tests/web_tests/web_tests.h"
 #include "tests/webp_tests/webp_tests.h"
 #include "tests/weighing_tests/weighing_tests.h"
+#include "tests/whole_build_tests/whole_build_tests.h"
 #include "tests/wide_tests/wide_tests.h"
 #include "tests/wind_tests/wind_tests.h"
 #include "tests/window_tests/window_tests.h"
@@ -825,6 +826,7 @@ void tests::areas_add ( suite& into ) {
 	web_tests ( into );
 	webp_tests ( into );
 	weighing_tests ( into );
+	whole_build_tests ( into );
 	wide_tests ( into );
 	wind_tests ( into );
 	window_tests ( into );

@@ -5011,6 +5011,9 @@
     <Filter Include="src\tests\weighing_tests">
       <UniqueIdentifier>{AF914E9B-1858-0933-617F-85D9267D846B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\whole_build_tests">
+      <UniqueIdentifier>{4E623480-969C-3B36-E787-4048B64B67C4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\wide_tests">
       <UniqueIdentifier>{B102784B-CB76-A87C-0578-5BC2A7A990E1}</UniqueIdentifier>
     </Filter>
@@ -10298,6 +10301,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\weighing_tests\weighing_tests.cpp">
       <Filter>src\tests\weighing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\whole_build_tests\whole_build_tests.cpp">
+      <Filter>src\tests\whole_build_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp">
       <Filter>src\tests\wide_tests</Filter>
@@ -15643,6 +15649,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\weighing_tests\weighing_tests.h">
       <Filter>src\tests\weighing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\whole_build_tests\whole_build_tests.h">
+      <Filter>src\tests\whole_build_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\wide_tests\wide_tests.h">
       <Filter>src\tests\wide_tests</Filter>

@@ -28,6 +28,12 @@ bool tests::runner_wants ( const stock::text& only, const stock::text& name ) {
 
 }
 
+bool tests::runner_names ( const stock::text& only, const stock::text& name ) {
+
+	return stock::writer ( ).letter ( ',' ).add ( only ).letter ( ',' ).take ( ).find ( stock::writer ( ).letter ( ',' ).add ( name ).letter ( ',' ).get ( ) ) >= 0;
+
+}
+
 int32_t tests::run_all ( const char* only ) {
 
 	int32_t ran = 0;
@@ -64,6 +70,7 @@ int32_t tests::run_all ( const char* only ) {
 
 				blocks = stock::memory_blocks ( );
 				check_now = &report;
+				report.asked = runner_names ( stock::text ( only ), stock::text ( each.name ) );
 				each.run ( report );
 				check_now = nullptr;
 				left = stock::memory_blocks ( ) - report.failures.count ( ) - ( report.failures.data ( ) ? 1 : 0 ) - ( report.skipped.empty ( ) ? 0 : 1 );
