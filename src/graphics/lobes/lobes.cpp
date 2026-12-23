@@ -123,7 +123,7 @@ constinit const char* const graphics::lobes_full_source =
 	"}\n"
 	"\n"
 	"float3 lobes_shade ( surface made, surface_place at, float3 n, float3 smooth, float3 along, float3 v, float3 l, float3 base, float metal, float rough, float3 again, float3 light, float open ) {\n"
-	"\tfloat3 h = normalize ( l + v );\n"
+	"\tfloat3 h = dot ( l + v, l + v ) > 0.000001 ? normalize ( l + v ) : n;\n"
 	"\tfloat facing = dot ( n, l );\n"
 	"\tfloat nl = max ( facing, 0.0 );\n"
 	"\tfloat nv = max ( dot ( n, v ), 0.0001 );\n"

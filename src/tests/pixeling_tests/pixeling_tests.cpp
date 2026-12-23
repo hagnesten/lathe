@@ -533,18 +533,25 @@ void tests::pixeling_matches_on_the_graphics_card ( check& report ) {
 void tests::pixeling_lamp_at_the_edge_lights_as_on_a_mesh ( check& report ) {
 
 	const float gray [ 3 ] = { 0.7f, 0.7f, 0.7f };
-	const char* views [ 2 ] = { "in perspective", "straight on" };
+	const char* views [ 2 ] = { "straight on", "in perspective" };
+	int64_t plain = 0;
 
 	for ( int32_t v = 0; v < 2; v++ ) {
 
 		flats_scene scene;
 		stock::list < uint8_t > pixels [ 2 ];
 		int64_t sums [ 2 ] = { };
+		lathe::flatten_3d straight;
 		lathe::light_3d lamp;
 		lathe::pixel_3d look;
 
-		if ( !( v == 0 ? depth_scene ( report, scene, { 0.0, 1.0, 7.0 }, { 0.0f, 0.0f, -1.0f }, { 0.0f, 0.0f, 1.0f } ) : pixeling_scene ( report, scene ) ) )
+		if ( !depth_scene ( report, scene, { 0.0, 1.0, 7.0 }, { 0.0f, 0.0f, -1.0f }, { 0.0f, 0.0f, 1.0f } ) )
 			return;
+
+		straight.height = 6.0f;
+
+		if ( v == 0 )
+			stock::bytes_copy ( world::world_add ( scene.game, world::world_create ( scene.game ), scene.game.types.flatten_3d ), &straight, sizeof ( straight ) );
 
 		world::entity ball = flats_solid ( scene.game, 2.0, 1.0, 0.0, 1.6f, lathe::MESH_3D_SPHERE, gray );
 		world::entity lit = world::world_create ( scene.game );
@@ -565,10 +572,13 @@ void tests::pixeling_lamp_at_the_edge_lights_as_on_a_mesh ( check& report ) {
 
 		for ( int32_t k = 0; drawn && k < 2; k++ )
 			for ( int32_t step = 0; step < 49; step++ )
-				sums [ k ] += flats_at ( scene, pixels [ k ], 1.55 + 0.15 * ( step % 7 ), 0.55 + 0.15 * ( step / 7 ), 0.5 ) [ 1 ];
+				sums [ k ] += flats_at ( scene, pixels [ k ], 1.55 + 0.15 * ( step % 7 ), 0.55 + 0.15 * ( step / 7 ), 0.0 ) [ 1 ];
+
+		if ( v == 0 )
+			plain = sums [ 0 ];
 
 		if ( drawn )
-			report.expect ( sums [ 0 ] > 49 * 40 && stock::abs ( sums [ 1 ] - sums [ 0 ] ) * 20 < sums [ 0 ], stock::writer ( ).add ( views [ v ] ).add ( " a lamp past the view's edge lights a pixel mesh as it does a plain one, " ).number ( sums [ 1 ] / 49 ).add ( " and " ).number ( sums [ 0 ] / 49 ).add ( " of 255" ).get ( ) );
+			report.expect ( plain > 49 * 40 && stock::abs ( sums [ 1 ] - plain ) * 20 < plain, stock::writer ( ).add ( views [ v ] ).add ( " a lamp past the view's edge lights a pixel mesh as it does a plain one seen straight on, " ).number ( sums [ 1 ] / 49 ).add ( " and " ).number ( plain / 49 ).add ( " of 255" ).get ( ) );
 
 		os::folder_remove_tree ( scene.root );
 

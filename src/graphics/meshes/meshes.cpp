@@ -123,7 +123,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"}\n"
 	"\n"
 	"float3 mesh_shade ( float3 n, float3 v, float3 l, float3 base, float metal, float rough, float3 again ) {\n"
-	"\tfloat3 h = normalize ( l + v );\n"
+	"\tfloat3 h = dot ( l + v, l + v ) > 0.000001 ? normalize ( l + v ) : n;\n"
 	"\tfloat nl = max ( dot ( n, l ), 0.0 );\n"
 	"\tfloat nv = max ( dot ( n, v ), 0.0001 );\n"
 	"\tfloat nh = max ( dot ( n, h ), 0.0 );\n"
