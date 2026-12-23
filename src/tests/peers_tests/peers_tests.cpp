@@ -26,7 +26,7 @@ void tests::peers_prepare ( peers_side& side, int32_t rate ) {
 	double step = 1.0 / rate;
 	const char* names [ 5 ] = { "peers_seats", "test_move", "peers_throw", "peers_fall", "peers_count" };
 	const world::system_run runs [ 5 ] = { peers_seats, prediction_move, peers_throw, peers_fall, peers_count };
-	const char* counted [ 6 ] = { "joined", "left", "thrown", "landed", "moved", "ordered" };
+	const char* counted [ 7 ] = { "joined", "left", "thrown", "landed", "moved", "ordered", "asked" };
 
 	world::world_start ( side.in );
 	prediction_types ( side.in );
@@ -35,7 +35,7 @@ void tests::peers_prepare ( peers_side& side, int32_t rate ) {
 	facts.size = sizeof ( peers_facts );
 	facts.align = 4;
 
-	for ( int32_t i = 0; i < 6; i++ )
+	for ( int32_t i = 0; i < 7; i++ )
 		facts.fields.push ( world::field_make ( counted [ i ], world::field_kind::INT32, i * 4 ) );
 
 	world::types_add ( side.in.types, facts, id, why );
@@ -58,6 +58,21 @@ void tests::peers_prepare ( peers_side& side, int32_t rate ) {
 
 		made.name = stock::text ( names [ i ] );
 		made.run = runs [ i ];
+		made.given = &side;
+		made.module = -1;
+		world::schedule_add ( side.plan, made );
+
+	}
+
+	const world::phase phases [ 4 ] = { world::phase::INPUT, world::phase::BEFORE_TICK, world::phase::TICK, world::phase::AFTER_TICK };
+
+	for ( world::phase when : phases ) {
+
+		world::system_record made;
+
+		made.name = stock::writer ( ).add ( "peers_ask_" ).add ( world::phase_name ( when ) ).get ( );
+		made.when = when;
+		made.run = peers_ask;
 		made.given = &side;
 		made.module = -1;
 		world::schedule_add ( side.plan, made );
@@ -112,8 +127,26 @@ void tests::peers_seats ( world::system_context& context ) {
 
 	const int32_t* orders = reinterpret_cast < const int32_t* > ( world::events_read ( in, world::types_find ( in.types, "test::order" ), count ) );
 
-	for ( int32_t i = 0; i < count; i++ )
+	for ( int32_t i = 0; i < count; i++ ) {
+
 		facts->ordered = facts->ordered * 31 + ( orders [ i * 2 ] + 1 ) * orders [ i * 2 + 1 ];
+		facts->asked += orders [ i * 2 + 1 ] == PEERS_ASKED ? 1 : 0;
+
+	}
+
+}
+
+void tests::peers_ask ( world::system_context& context ) {
+
+	world::world& in = *context.in;
+	const peers_side& side = *static_cast < const peers_side* > ( context.record->given );
+	const int32_t order [ 2 ] = { -1, PEERS_ASKED };
+	int64_t tick = 0;
+
+	stock::bytes_copy ( &tick, world::resource_read ( in, in.types.tick ) + 8, 8 );
+
+	if ( tick >= side.asks_from && tick < side.asks_until && tick % 5 == 0 )
+		world::events_post ( in, world::types_find ( in.types, "test::order" ), order, 8 );
 
 }
 
@@ -384,6 +417,44 @@ void tests::every_computer_runs_the_same_game ( check& report ) {
 
 }
 
+void tests::events_asked_for_on_the_tick_reach_every_computer_once ( check& report ) {
+
+	peers_bench bench;
+	stock::text how;
+	bool agreed = false;
+	int64_t reruns = 0;
+
+	if ( !bench.open ( report, 2, 16 ) )
+		return;
+
+	for ( int32_t i = 0; i < PEERS_PLAYERS; i++ )
+		if ( !bench.join ( report, 10000000ll * ( i + 1 ) ) )
+			return;
+
+	int64_t from = bench.authority.tick + bench.rate;
+
+	bench.server.asks_from = from;
+	bench.server.asks_until = from + 300;
+
+	for ( peers_guest* guest : bench.guests ) {
+
+		guest->side.asks_from = from;
+		guest->side.asks_until = from + 300;
+
+	}
+
+	bench.play ( bench.rate * 3 + 300 );
+	bench.settle ( );
+
+	for ( const peers_guest* guest : bench.guests )
+		reruns += guest->session.corrections;
+
+	report.expect ( reruns > 10, "wrong guesses run ticks again" );
+	report.same ( peers_read ( bench.server.in ).asked, 720, "three players' systems ask in each phase of 60 ticks, and each event is heard once" );
+	agreed = peers_agree ( bench, how );
+	report.expect ( agreed, how.get ( ) );
+
+}
 void tests::without_guesses_nothing_is_run_twice ( check& report ) {
 
 	peers_bench bench;
@@ -594,6 +665,7 @@ void tests::damaged_frames_and_worlds_are_refused ( check& report ) {
 void tests::peers_tests ( suite& into ) {
 
 	into.add ( "every_computer_runs_the_same_game", every_computer_runs_the_same_game );
+	into.add ( "events_asked_for_on_the_tick_reach_every_computer_once", events_asked_for_on_the_tick_reach_every_computer_once );
 	into.add ( "without_guesses_nothing_is_run_twice", without_guesses_nothing_is_run_twice );
 	into.add ( "a_player_joins_and_leaves_a_game_run_together", a_player_joins_and_leaves_a_game_run_together );
 	into.add ( "a_computer_that_differs_is_told_what_and_put_right", a_computer_that_differs_is_told_what_and_put_right );

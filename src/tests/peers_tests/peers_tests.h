@@ -8,6 +8,7 @@
 
 #define PEERS_PLAYERS 3
 #define PEERS_THROWN_MOST 40
+#define PEERS_ASKED 1000
 
 namespace tests {
 
@@ -16,6 +17,8 @@ namespace tests {
 		world::world in;
 		world::schedule plan;
 		world::query moved;
+		int64_t asks_from = 0;
+		int64_t asks_until = 0;
 
 	};
 
@@ -65,12 +68,15 @@ namespace tests {
 		int32_t landed = 0;
 		int32_t moved = 0;
 		int32_t ordered = 0;
+		int32_t asked = 0;
 
 	};
 
 	void peers_prepare ( peers_side& side, int32_t rate );
 
 	void peers_seats ( world::system_context& context );
+
+	void peers_ask ( world::system_context& context );
 
 	void peers_throw ( world::system_context& context );
 
@@ -83,6 +89,8 @@ namespace tests {
 	bool peers_agree ( const peers_bench& bench, stock::text& how );
 
 	void every_computer_runs_the_same_game ( check& report );
+
+	void events_asked_for_on_the_tick_reach_every_computer_once ( check& report );
 
 	void without_guesses_nothing_is_run_twice ( check& report );
 

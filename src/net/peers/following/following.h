@@ -74,6 +74,8 @@ namespace net {
 
 	void following_collect ( client_side& of );
 
+	void following_ask ( client_side& of, stock::list < peer_command >& asked );
+
 	void following_send ( client_side& of );
 
 }

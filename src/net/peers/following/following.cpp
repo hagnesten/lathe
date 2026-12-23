@@ -230,7 +230,8 @@ bool net::following_run ( client_side& of ) {
 
 		peers.running = true;
 
-		bool fine = ticking_run ( *of.in, *of.plan, of.jobs, tick, &of.replicas.catalog );
+		stock::list < peer_command > asked;
+		bool fine = ticking_run ( *of.in, *of.plan, of.jobs, tick, &of.replicas.catalog, &asked );
 
 		peers.running = false;
 
@@ -244,6 +245,9 @@ bool net::following_run ( client_side& of ) {
 			return false;
 
 		}
+
+		if ( tick > before )
+			following_ask ( of, asked );
 
 		if ( tick % second == 0 )
 			peers.proof = { tick, frames_hash ( *of.in ) };
@@ -324,35 +328,17 @@ void net::following_prove ( client_side& of ) {
 
 void net::following_collect ( client_side& of ) {
 
-	const net_catalog& catalog = of.replicas.catalog;
+	stock::list < peer_command > asked;
 
-	for ( int32_t e = 0; e < catalog.events.count ( ); e++ ) {
+	frames_asked ( *of.in, of.replicas.catalog, true, asked );
+	following_ask ( of, asked );
 
-		const net_event& kind = catalog.events [ e ];
-		world::event_queue* queue = kind.flow == TYPES_FLOW_TO_SERVER ? world::events_queue ( *of.in, kind.type ) : nullptr;
+}
 
-		if ( !queue )
-			continue;
+void net::following_ask ( client_side& of, stock::list < peer_command >& asked ) {
 
-		stock::list < uint8_t >* made_in [ 2 ] = { &queue->now, &queue->next };
-
-		for ( stock::list < uint8_t >* posted : made_in ) {
-
-			for ( int32_t at = 0; at + kind.size <= posted->count ( ) && !of.watching && of.peers.asked.count ( ) < ORDERING_COMMANDS_WAITING; at += kind.size ) {
-
-				peer_command made;
-
-				made.event = e;
-				made.bytes.add ( posted->data ( ) + at, kind.size );
-				of.peers.asked.push ( stock::move ( made ) );
-
-			}
-
-			posted->clear ( );
-
-		}
-
-	}
+	for ( int32_t i = 0; i < asked.count ( ) && !of.watching && of.peers.asked.count ( ) < ORDERING_COMMANDS_WAITING; i++ )
+		of.peers.asked.push ( stock::move ( asked [ i ] ) );
 
 }
 

@@ -25,7 +25,9 @@ bool net::ordering_tick ( server_side& of, int64_t now ) {
 	ticking_network ( *of.in, facts );
 	frames_apply ( made, of.replicas.catalog, *of.in );
 
-	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog ) ) {
+	stock::list < peer_command > asked;
+
+	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog, &asked ) ) {
 
 		of.problem = of.plan->problem;
 

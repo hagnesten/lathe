@@ -349,9 +349,9 @@ Once a second each player's computer sends a hash of its world for a tick the se
 
 Game code has to follow a few rules:
 
-- `network.role` is `NETWORK_SERVER` on every computer, since each runs the whole game. `network.slot` is the computer's own, so a system on the tick must not read it; use `net_entity.owner`.
+- `network.role` is `NETWORK_SERVER` on every computer, since each runs the whole game. `network.slot` is the computer's own, so a system on the tick must not read it for anything but asking with a `to_server` event; use `net_entity.owner`.
 - Ticks must give the same result everywhere: use the world's own random numbers, and keep everything that lasts from tick to tick in components and resources.
-- A `to_server` event travels in the frames and arrives in the same tick on every computer. A right it `needs` is checked by the server before it goes into a frame. A `to_clients` event is heard on every computer.
+- A `to_server` event, asked for on the tick or in a frame, travels in the frames and arrives in the same tick on every computer. A right it `needs` is checked by the server before it goes into a frame. A `to_clients` event is heard on every computer.
 - Every player's computer holds the whole game, so a cheat can show hidden players.
 
 A game run together takes at most 16 players, and its world has to fit in 1 MB when packed, since a joining player is sent all of it. It does not go with `watch_delay` or `hand_over`; the server says so and does not start.

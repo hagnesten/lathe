@@ -79,6 +79,8 @@ namespace net {
 
 	void frames_apply ( const peer_frame& one, const net_catalog& catalog, world::world& in );
 
+	void frames_asked ( world::world& in, const net_catalog& catalog, bool all, stock::list < peer_command >& out );
+
 	uint64_t frames_hash ( world::world& of );
 
 }

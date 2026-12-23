@@ -347,6 +347,38 @@ void net::frames_apply ( const peer_frame& one, const net_catalog& catalog, worl
 
 }
 
+void net::frames_asked ( world::world& in, const net_catalog& catalog, bool all, stock::list < peer_command >& out ) {
+
+	for ( int32_t e = 0; e < catalog.events.count ( ); e++ ) {
+
+		const net_event& kind = catalog.events [ e ];
+		world::event_queue* queue = kind.flow == TYPES_FLOW_TO_SERVER ? world::events_queue ( in, kind.type ) : nullptr;
+
+		if ( !queue )
+			continue;
+
+		stock::list < uint8_t >* made_in [ 2 ] = { &queue->next, &queue->now };
+
+		for ( int32_t i = all ? 1 : 0; i >= 0; i-- ) {
+
+			for ( int32_t at = 0; at + kind.size <= made_in [ i ]->count ( ); at += kind.size ) {
+
+				peer_command made;
+
+				made.event = e;
+				made.bytes.add ( made_in [ i ]->data ( ) + at, kind.size );
+				out.push ( stock::move ( made ) );
+
+			}
+
+			made_in [ i ]->clear ( );
+
+		}
+
+	}
+
+}
+
 uint64_t net::frames_hash ( world::world& of ) {
 
 	uint8_t* cell = of.types.network >= 0 ? world::resource_add ( of, of.types.network ) : nullptr;
