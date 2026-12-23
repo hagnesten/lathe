@@ -311,14 +311,14 @@ void tests::older_code_comes_and_goes_while_it_runs ( check& report ) {
 	live_write ( bench, "game/game.h", gone );
 	live_write ( bench, "game/game.cpp", "#include \"game.h\"\n" );
 	report.expect ( code::live_update ( live, bench.tools, 0, made, swapped ) && swapped, live.problem.empty ( ) ? "code without the component is swapped in" : live.problem.get ( ) );
-	report.expect ( older_words ( game, level ).find ( "@4 game::mover.speed 6\n" ) > 0, older_words ( game, level ).get ( ) );
+	report.expect ( older_words ( game, level ).find ( "@4 game::mover.speed 6.0\n" ) > 0, older_words ( game, level ).get ( ) );
 	live_write ( bench, "game/game.h", back );
 	report.expect ( code::live_update ( live, bench.tools, 0, made, swapped ) && swapped, live.problem.empty ( ) ? "code with the component under a new name is swapped in" : live.problem.get ( ) );
-	report.expect ( world::world_has ( game, world::scenes_find ( game, 4 ), world::types_find ( game.types, "game::walker" ) ) && older_words ( game, level ).find ( "@4 game::walker.speed 6\n" ) > 0, "and finds the entity that had it" );
+	report.expect ( world::world_has ( game, world::scenes_find ( game, 4 ), world::types_find ( game.types, "game::walker" ) ) && older_words ( game, level ).find ( "@4 game::walker.speed 6.0\n" ) > 0, older_words ( game, level ).get ( ) );
 	live_write ( bench, "game/game.h", again );
 	live_write ( bench, "game/game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::upgrade]]\nvoid mend ( const lathe::older& from, walker& now ) {\n\tif ( from.version < 3 )\n\t\tnow.tripled = static_cast < float > ( from.number ( \"doubled\", 5 ) * 1.5 );\n}\n}\n" );
 	report.expect ( code::live_update ( live, bench.tools, 0, made, swapped ) && swapped, live.problem.empty ( ) ? "code with an upgrade is swapped in" : live.problem.get ( ) );
-	report.expect ( older_value ( game, world::scenes_find ( game, 4 ), "game::walker.tripled" ) == 1.5, "and the upgrade runs on what is in the scene" );
+	report.expect ( older_value ( game, world::scenes_find ( game, 4 ), "game::walker.tripled" ) == 1.5 && older_words ( game, level ).find ( "doubled" ) < 0 && older_words ( game, level ).find ( "@4 game::walker.speed 6.0\n" ) > 0, older_words ( game, level ).get ( ) );
 	code::live_stop ( live );
 	report.expect ( os::folder_remove_tree ( bench.root ) == os::file_error::NONE, "the test folder is removed" );
 

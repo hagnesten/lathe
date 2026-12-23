@@ -65,6 +65,10 @@ namespace world {
 
 	bool leftovers_shape ( const stock::lines_document& document, int32_t line, stock::text& type, older_shape& out );
 
+	bool leftovers_first ( const leftover_set& set, int32_t line );
+
+	bool leftovers_worn ( const world& in, entity one, const leftover& given );
+
 	void leftovers_settle ( world& in );
 
 	void leftovers_gather ( const world& in, stock::lines_writer& out );

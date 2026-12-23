@@ -188,10 +188,29 @@ void world::leftovers_shapes ( const world& in, stock::lines_writer& out ) {
 
 }
 
+bool world::leftovers_first ( const leftover_set& set, int32_t line ) {
+
+	for ( int32_t i = 0; i < line; i++ )
+		if ( set.lines [ i ].type == set.lines [ line ].type )
+			return false;
+
+	return true;
+
+}
+
+bool world::leftovers_worn ( const world& in, entity one, const leftover& given ) {
+
+	int32_t type = types_known ( in.types, given.type.get ( ) );
+
+	return type != TYPES_NONE && world_has ( in, one, type );
+
+}
+
 void world::leftovers_settle ( world& in ) {
 
 	leftover_store kept = in.leftovers;
 	stock::lines_writer out;
+	stock::lines_writer onto;
 	stock::text why;
 
 	for ( const leftover_set& set : kept.sets.values )
@@ -203,11 +222,13 @@ void world::leftovers_settle ( world& in ) {
 
 	for ( const leftover_set& set : kept.sets.values )
 		if ( entities_alive ( in.entities, set.holder ) )
-			leftovers_write ( in, set.holder, nullptr, out );
+			for ( int32_t i = 0; i < set.lines.count ( ); i++ )
+				if ( leftovers_first ( set, i ) )
+					leftovers_write ( in, set.holder, set.lines [ i ].type.get ( ), leftovers_worn ( in, set.holder, set.lines [ i ] ) ? onto : out );
 
 	in.leftovers = leftover_store ( );
 
-	if ( !kept.sets.empty ( ) && !scene_apply ( in, SCENE_NONE, out.out.get ( ), out.out.size ( ), why ) )
+	if ( !kept.sets.empty ( ) && ( !scene_apply ( in, SCENE_NONE, out.out.get ( ), out.out.size ( ), why ) || !scene_apply ( in, SCENE_NONE, onto.out.get ( ), onto.out.size ( ), why ) ) )
 		in.leftovers = stock::move ( kept );
 
 }
@@ -239,6 +260,7 @@ void world::leftovers_take ( world& into, const char* letters, int32_t size ) {
 
 	stock::lines_document document;
 	stock::table < uint64_t, entity > ids;
+	stock::table < stock::text, older_shape > shapes;
 
 	if ( size == 0 || !stock::lines_read ( letters, size, document ) )
 		return;
@@ -252,7 +274,12 @@ void world::leftovers_take ( world& into, const char* letters, int32_t size ) {
 			stock::text type;
 			older_shape shape;
 
-			if ( leftovers_shape ( document, line, type, shape ) && types_known ( into.types, type.get ( ) ) == TYPES_NONE )
+			if ( !leftovers_shape ( document, line, type, shape ) )
+				continue;
+
+			shapes.set ( type, shape );
+
+			if ( types_known ( into.types, type.get ( ) ) == TYPES_NONE )
 				into.leftovers.shapes.set ( type, shape );
 
 			continue;
@@ -262,6 +289,10 @@ void world::leftovers_take ( world& into, const char* letters, int32_t size ) {
 		const entity* holder = ids.find ( stock::lines_token_at ( document, line, 0 )->reference );
 		leftover given = leftovers_line ( document, line );
 		const type_record* record = types_at ( into.types, types_known ( into.types, given.type.get ( ) ) );
+		const older_shape* shape = shapes.find ( given.type );
+
+		if ( record && record->upgrade && shape && shape->version < record->version )
+			continue;
 
 		if ( record )
 			given.type = record->name;
