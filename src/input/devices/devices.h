@@ -9,6 +9,7 @@
 
 #define DEVICES_PADS PAD_HUB_SEATS
 #define DEVICES_KEYS static_cast < int32_t > ( os::key::COUNT )
+#define DEVICES_TURN_LONGEST 50000000ll
 #define DEVICES_MOUSE static_cast < int32_t > ( os::mouse_button::COUNT )
 
 namespace input {
@@ -25,6 +26,7 @@ namespace input {
 	struct device_frame : device_state {
 
 		os::pad_family families [ DEVICES_PADS ] = { };
+		int64_t turned_at [ DEVICES_PADS ] = { };
 		change_log changes;
 
 	};
@@ -34,6 +36,8 @@ namespace input {
 	void devices_pad_reported ( const os::pad_report& one, int64_t time, device_frame& out );
 
 	void devices_pad ( const os::pad_state& before, const os::pad_state& after, int32_t pad, int64_t now, change_log& log );
+
+	void devices_turn ( const os::pad_state& after, int32_t pad, int64_t now, device_frame& out );
 
 	void devices_apply ( device_state& to, const device_change& one, bool forward );
 

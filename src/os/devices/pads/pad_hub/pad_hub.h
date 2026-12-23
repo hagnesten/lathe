@@ -3,6 +3,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/essentials/integers/integers.h"
 #include "os/devices/pads/pad_state/pad_state.h"
+#include "os/devices/pads/pad_rest/pad_rest.h"
 #include "os/devices/pads/xinput/xinput.h"
 
 #define PAD_HUB_SEATS 8
@@ -38,6 +39,7 @@ namespace os {
 		pad_info info;
 		pad_state now;
 		pad_state before;
+		pad_rest rest;
 		int32_t source = -1;
 		uint32_t packet = 0;
 		bool rumbling = false;
@@ -79,7 +81,7 @@ namespace os {
 
 	bool pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float high, int64_t lasting );
 
-	void pads_report ( pad_hub& hub, const pad_seat& seat, int64_t time );
+	void pads_report ( pad_hub& hub, pad_seat& seat, int64_t time );
 
 	pad_seat* pads_seat_for ( pad_hub& hub, int32_t source );
 

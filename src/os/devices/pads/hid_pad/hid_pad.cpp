@@ -61,7 +61,11 @@ void os::hid_pad_describe ( hid_pad& of, const stock::text& name, pad_info& info
 	info.kind = hid_pad_kind ( of );
 	info.family = of.family;
 	info.link = of.link;
-	info.features = of.family == pad_family::DUALSHOCK || of.family == pad_family::DUALSENSE ? PAD_FEATURE_RUMBLE | PAD_FEATURE_MOTION | PAD_FEATURE_TOUCHPAD | PAD_FEATURE_BATTERY : 0u;
+	info.features = of.family == pad_family::GENERIC ? 0u : PAD_FEATURE_MOTION | PAD_FEATURE_BATTERY;
+
+	if ( of.family == pad_family::DUALSHOCK || of.family == pad_family::DUALSENSE )
+		info.features |= PAD_FEATURE_RUMBLE | PAD_FEATURE_TOUCHPAD;
+
 	hid_pad_lay_out ( of, info.kind );
 
 }

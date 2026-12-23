@@ -173,7 +173,7 @@ void os::pads_poll_xinput ( pad_hub& hub, int32_t slot, int64_t now ) {
 
 }
 
-void os::pads_report ( pad_hub& hub, const pad_seat& seat, int64_t time ) {
+void os::pads_report ( pad_hub& hub, pad_seat& seat, int64_t time ) {
 
 	pad_report made;
 
@@ -182,6 +182,10 @@ void os::pads_report ( pad_hub& hub, const pad_seat& seat, int64_t time ) {
 	made.connected = seat.connected;
 	made.family = seat.info.family;
 	made.state = seat.now;
+
+	if ( ( seat.info.features & PAD_FEATURE_MOTION ) != 0 )
+		pad_rest_correct ( seat.rest, time, made.state );
+
 	hub.reports.push ( made );
 
 }

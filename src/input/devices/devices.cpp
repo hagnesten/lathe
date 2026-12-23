@@ -27,6 +27,7 @@ void input::devices_sample ( const os::window* shown, const os::pad_readings& pa
 
 void input::devices_pad_reported ( const os::pad_report& one, int64_t time, device_frame& out ) {
 
+	devices_turn ( one.state, one.seat, time, out );
 	devices_pad ( out.pads [ one.seat ], one.state, one.seat, time, out.changes );
 	out.pads [ one.seat ] = one.state;
 	out.connected [ one.seat ] = one.connected;
@@ -62,6 +63,31 @@ void input::devices_pad ( const os::pad_state& before, const os::pad_state& afte
 			stamps_add ( log, made );
 
 	}
+
+}
+
+void input::devices_turn ( const os::pad_state& after, int32_t pad, int64_t now, device_frame& out ) {
+
+	int64_t passed = now - out.turned_at [ pad ];
+	double seconds = static_cast < double > ( passed ) / 1.0e9;
+	device_change made;
+
+	if ( passed <= 0 )
+		return;
+
+	out.turned_at [ pad ] = now;
+
+	if ( passed > DEVICES_TURN_LONGEST )
+		return;
+
+	made.time = now;
+	made.kind = change_kind::PAD_TURN;
+	made.pad = pad;
+	made.dx = static_cast < float > ( -after.gyro [ 1 ] * seconds );
+	made.dy = static_cast < float > ( -after.gyro [ 0 ] * seconds );
+
+	if ( made.dx != 0.0f || made.dy != 0.0f )
+		stamps_add ( out.changes, made );
 
 }
 

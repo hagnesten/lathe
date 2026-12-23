@@ -81,7 +81,7 @@ bool input::stamps_merge ( change_log& log, int32_t at ) {
 
 	const device_change& one = log.changes [ at ];
 
-	if ( one.kind != change_kind::MOTION && one.kind != change_kind::PAD_AXIS )
+	if ( one.kind != change_kind::MOTION && one.kind != change_kind::PAD_AXIS && one.kind != change_kind::PAD_TURN )
 		return false;
 
 	for ( int32_t i = at + 1; i < log.count; i++ ) {

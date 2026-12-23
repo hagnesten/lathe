@@ -189,8 +189,8 @@ bool input::actions_share ( const binding& a, const binding& b ) {
 
 void input::actions_controls ( const binding& bound, bind_source& kind, int32_t& count ) {
 
-	const bind_source kinds [ 9 ] = { bind_source::KEY, bind_source::MOUSE, bind_source::PAD_BUTTON, bind_source::PAD_AXIS, bind_source::KEY, bind_source::KEY, bind_source::PAD_AXIS, bind_source::PAD_BUTTON, bind_source::MOTION };
-	const int32_t counts [ 9 ] = { 1, 1, 1, 1, 2, 4, 2, 4, 1 };
+	const bind_source kinds [ 10 ] = { bind_source::KEY, bind_source::MOUSE, bind_source::PAD_BUTTON, bind_source::PAD_AXIS, bind_source::KEY, bind_source::KEY, bind_source::PAD_AXIS, bind_source::PAD_BUTTON, bind_source::MOTION, bind_source::PAD_GYRO };
+	const int32_t counts [ 10 ] = { 1, 1, 1, 1, 2, 4, 2, 4, 1, 1 };
 	int32_t at = static_cast < int32_t > ( bound.source );
 
 	kind = kinds [ at ];
@@ -330,6 +330,7 @@ float input::actions_axis ( const binding& bound, const device_state& now ) {
 			return ( ( actions_key ( now, bound.codes [ 1 ] ) ? 1.0f : 0.0f ) - ( actions_key ( now, bound.codes [ 0 ] ) ? 1.0f : 0.0f ) ) * bound.scale;
 
 		case bind_source::MOTION:
+		case bind_source::PAD_GYRO:
 			return 0.0f;
 
 		case bind_source::KEY_SQUARE:

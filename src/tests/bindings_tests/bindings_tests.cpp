@@ -133,7 +133,7 @@ void tests::input_actions_refuse_what_would_break_it ( check& report ) {
 		{ "input_action_set action=jump name=walk", "there is already an action named walk" },
 		{ "input_bind action=jump to=\"key \\\"Sideways\\\"\"", "there is no key named \"Sideways\"" },
 		{ "input_bind action=jump to=\"pad south\nbind walk motion\"", "a binding is one line" },
-		{ "input_bind action=walk to=\"motion\"", "motion turns a stick marked look" },
+		{ "input_bind action=walk to=\"motion\"", "motion and gyro turn a stick marked look" },
 		{ "input_bind action=jump to=\"pad south\" place=1", "jump has 1 bindings, counted from 0" },
 		{ "input_unbind action=walk place=0", "walk has 0 bindings, counted from 0" }
 	};

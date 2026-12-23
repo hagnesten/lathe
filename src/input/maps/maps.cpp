@@ -305,14 +305,18 @@ bool input::maps_read_binding ( map_reader& reader ) {
 
 		bound.source = bind_source::MOTION;
 
-		if ( reader.into->actions [ found ].target != action_target::LOOK )
-			return maps_fail ( reader, "motion turns a stick marked look" );
+	} else if ( source == "gyro" ) {
+
+		bound.source = bind_source::PAD_GYRO;
 
 	} else {
 
-		return maps_fail ( reader, "a binding is key, mouse, motion, pad, axis, pair, keys, stick or buttons" );
+		return maps_fail ( reader, "a binding is key, mouse, motion, pad, gyro, axis, pair, keys, stick or buttons" );
 
 	}
+
+	if ( ( bound.source == bind_source::MOTION || bound.source == bind_source::PAD_GYRO ) && reader.into->actions [ found ].target != action_target::LOOK )
+		return maps_fail ( reader, "motion and gyro turn a stick marked look" );
 
 	while ( fine && reader.token < stock::lines_tokens ( *reader.document, reader.line ) ) {
 
@@ -728,6 +732,12 @@ void input::maps_write_binding ( const action& one, const binding& bound, stock:
 		case bind_source::MOTION:
 
 			stock::lines_word ( out, "motion" );
+
+			break;
+
+		case bind_source::PAD_GYRO:
+
+			stock::lines_word ( out, "gyro" );
 
 			break;
 

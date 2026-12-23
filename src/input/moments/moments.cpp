@@ -34,7 +34,7 @@ void input::moments_fill ( const action_map& map, action_player& player, const d
 		moments_due ( walk, log.changes [ i ].time + 1 );
 		moments_steer ( walk, fraction );
 
-		if ( log.changes [ i ].kind == change_kind::MOTION )
+		if ( log.changes [ i ].kind == change_kind::MOTION || log.changes [ i ].kind == change_kind::PAD_TURN )
 			moments_turn ( walk, log.changes [ i ], log, fraction );
 		else
 			moments_change ( walk, log.changes [ i ], fraction );
@@ -319,6 +319,7 @@ void input::moments_steer ( moment_walk& walk, float fraction ) {
 void input::moments_turn ( moment_walk& walk, const device_change& one, const change_log& log, float fraction ) {
 
 	lathe::vector2& aim = walk.player->aim;
+	bind_source from = one.kind == change_kind::PAD_TURN ? bind_source::PAD_GYRO : bind_source::MOTION;
 
 	for ( int32_t a = 0; a < walk.map->actions.count ( ); a++ ) {
 
@@ -331,7 +332,7 @@ void input::moments_turn ( moment_walk& walk, const device_change& one, const ch
 
 			const binding& bound = each.bindings [ i ];
 
-			if ( bound.source != bind_source::MOTION || ( walk.player->covered [ a ] >> i & 1u ) != 0 || !actions_chord_held ( bound, walk.state ) )
+			if ( bound.source != from || ( bound.pad != ACTIONS_ANY_PAD && bound.pad != one.pad ) || ( walk.player->covered [ a ] >> i & 1u ) != 0 || !actions_chord_held ( bound, walk.state ) )
 				continue;
 
 			float still = moments_fraction ( one.time - MOMENTS_STILL, log.window_start, log.window_length );

@@ -26,7 +26,8 @@ constinit const workshop::input_source workshop::input_sources [ INPUT_SOURCES ]
 	{ input::bind_source::KEY_SQUARE, "Four keys", false, false, true },
 	{ input::bind_source::PAD_STICK, "Pad stick", false, false, true },
 	{ input::bind_source::PAD_SQUARE, "Four pad buttons", false, false, true },
-	{ input::bind_source::MOTION, "Mouse movement", false, false, true }
+	{ input::bind_source::MOTION, "Mouse movement", false, false, true },
+	{ input::bind_source::PAD_GYRO, "Pad tilt", false, false, true }
 };
 
 void workshop::views_input ( shell& made ) {
@@ -505,6 +506,7 @@ bool workshop::views_input_controls ( shell& made, input::binding& bound ) {
 			return changed;
 
 		case input::bind_source::MOTION:
+		case input::bind_source::PAD_GYRO:
 			return false;
 
 	}
@@ -516,7 +518,7 @@ bool workshop::views_input_controls ( shell& made, input::binding& bound ) {
 bool workshop::views_input_shaping ( shell& made, const input::action& one, input::binding& bound ) {
 
 	bool analog = bound.source == input::bind_source::PAD_AXIS || bound.source == input::bind_source::PAD_STICK;
-	bool pad = analog || bound.source == input::bind_source::PAD_BUTTON || bound.source == input::bind_source::PAD_SQUARE;
+	bool pad = analog || bound.source == input::bind_source::PAD_BUTTON || bound.source == input::bind_source::PAD_SQUARE || bound.source == input::bind_source::PAD_GYRO;
 	bool changed = false;
 
 	if ( analog ) {
@@ -748,7 +750,7 @@ input::binding workshop::views_input_fresh ( input::bind_source source ) {
 
 bool workshop::views_input_offered ( const input_source& one, const input::action& of ) {
 
-	if ( one.source == input::bind_source::MOTION && of.target != input::action_target::LOOK )
+	if ( ( one.source == input::bind_source::MOTION || one.source == input::bind_source::PAD_GYRO ) && of.target != input::action_target::LOOK )
 		return false;
 
 	return of.kind == input::action_kind::BUTTON ? one.button : of.kind == input::action_kind::AXIS ? one.axis : one.stick;

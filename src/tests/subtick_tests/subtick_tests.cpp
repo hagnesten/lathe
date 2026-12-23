@@ -239,6 +239,59 @@ void tests::a_press_during_a_flick_keeps_the_exact_aim ( check& report ) {
 
 }
 
+void tests::tilting_a_pad_turns_the_aim_at_its_moment ( check& report ) {
+
+	const int64_t lengths [ 3 ] = { 100000000ll, 50000000ll, 5000000ll };
+
+	for ( int64_t length : lengths ) {
+
+		subtick_bench bench;
+		stock::text why;
+		const lathe::input_event* press = nullptr;
+		lathe::input given;
+		lathe::vector2 pressed;
+
+		if ( !report.expect ( input::maps_read ( SUBTICK_GYRO, stock::length ( SUBTICK_GYRO ), bench.map, why ), why.get ( ) ) )
+			return;
+
+		for ( int32_t seat = 0; seat < 2; seat++ ) {
+
+			for ( int64_t i = 0; i <= 25; i++ ) {
+
+				os::pad_report one;
+
+				one.seat = seat;
+				one.connected = true;
+				one.state.gyro [ 0 ] = 0.25f;
+				one.state.gyro [ 1 ] = seat == 1 ? -1.0f : 9.0f;
+				os::pad_press ( one.state, os::pad_button::LEFT_TRIGGER, i >= 5 );
+				os::pad_press ( one.state, os::pad_button::RIGHT_TRIGGER, seat == 1 && i >= 15 );
+				input::devices_pad_reported ( one, SUBTICK_START + i * 4000000ll, bench.frame );
+
+			}
+
+		}
+
+		while ( bench.now < SUBTICK_START + 100000000ll ) {
+
+			given = bench.tick ( length );
+			press = nullptr;
+
+			for ( uint32_t e = 0; e < given.event_count; e++ )
+				if ( given.events [ e ].action == 0 )
+					press = &given.events [ e ];
+
+			pressed = press ? press->aim : pressed;
+
+		}
+
+		report.expect ( subtick_near ( given.aim.x, 0.152, 1.0e-5 ) && subtick_near ( given.aim.y, 0.038, 1.0e-5 ), "a pad turned right at 1 radian a second and up at a quarter turns the aim twice as far for the 76 ms its trigger is down, and pad 0 does nothing" );
+		report.expect ( subtick_near ( pressed.x, 0.08, 1.0e-5 ) && subtick_near ( pressed.y, 0.02, 1.0e-5 ), "a shot 40 ms into it carries the aim of that moment" );
+
+	}
+
+}
+
 void tests::changes_past_the_limit_are_counted ( check& report ) {
 
 	subtick_bench bench;
@@ -559,6 +612,7 @@ void tests::subtick_tests ( suite& into ) {
 	into.add ( "walking_covers_the_same_ground_at_every_tick_rate", walking_covers_the_same_ground_at_every_tick_rate );
 	into.add ( "holds_and_taps_act_at_their_moment_at_every_tick_rate", holds_and_taps_act_at_their_moment_at_every_tick_rate );
 	into.add ( "a_press_during_a_flick_keeps_the_exact_aim", a_press_during_a_flick_keeps_the_exact_aim );
+	into.add ( "tilting_a_pad_turns_the_aim_at_its_moment", tilting_a_pad_turns_the_aim_at_its_moment );
 	into.add ( "changes_past_the_limit_are_counted", changes_past_the_limit_are_counted );
 	into.add ( "whole_actions_and_sub_tick_off_start_with_the_tick", whole_actions_and_sub_tick_off_start_with_the_tick );
 	into.add ( "play_ticks_fill_sub_tick_events", play_ticks_fill_sub_tick_events );

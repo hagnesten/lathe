@@ -6,6 +6,7 @@
 
 #define SUBTICK_LENGTH 15625000ll
 #define SUBTICK_START 1000000000ll
+#define SUBTICK_GYRO "lathe actions 1\naction look stick look\naction fire button 0\naction zoom button 1\nbind look gyro scale 2 pad_number 1 chord pad left_trigger\nbind fire pad right_trigger\nbind zoom pad left_trigger\n"
 #define SUBTICK_ACTIONS "lathe actions 1\naction move stick move\naction look stick look\naction fire button 0\naction jump button 1\naction use button 2 whole\nbind move keys \"A\" \"D\" \"W\" \"S\"\nbind look motion scale 0.001\nbind fire key \"J\"\nbind jump key \"Space\"\nbind use key \"E\"\n"
 
 namespace tests {
@@ -37,6 +38,8 @@ namespace tests {
 	void holds_and_taps_act_at_their_moment_at_every_tick_rate ( check& report );
 
 	void a_press_during_a_flick_keeps_the_exact_aim ( check& report );
+
+	void tilting_a_pad_turns_the_aim_at_its_moment ( check& report );
 
 	void changes_past_the_limit_are_counted ( check& report );
 

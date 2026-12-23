@@ -2641,6 +2641,9 @@
     <Filter Include="src\os\devices\pads\pad_reader">
       <UniqueIdentifier>{F628395D-055C-E6D3-47D4-4729E32DE67E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\devices\pads\pad_rest">
+      <UniqueIdentifier>{9011DF49-477F-73AD-253D-7AA028A18D7D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\devices\pads\pad_state">
       <UniqueIdentifier>{47CC411A-9B32-8B71-B9C0-3A672F514210}</UniqueIdentifier>
     </Filter>
@@ -8985,6 +8988,9 @@
     <ClCompile Include="src\os\devices\pads\pad_reader\pad_reader.cpp">
       <Filter>src\os\devices\pads\pad_reader</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\devices\pads\pad_rest\pad_rest.cpp">
+      <Filter>src\os\devices\pads\pad_rest</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\pads\pad_state\pad_state.cpp">
       <Filter>src\os\devices\pads\pad_state</Filter>
     </ClCompile>
@@ -15019,6 +15025,9 @@
     </ClInclude>
     <ClInclude Include="src\os\devices\pads\pad_reader\pad_reader.h">
       <Filter>src\os\devices\pads\pad_reader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\pads\pad_rest\pad_rest.h">
+      <Filter>src\os\devices\pads\pad_rest</Filter>
     </ClInclude>
     <ClInclude Include="src\os\devices\pads\pad_state\pad_state.h">
       <Filter>src\os\devices\pads\pad_state</Filter>

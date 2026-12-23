@@ -13,7 +13,8 @@ namespace input {
 		MOUSE,
 		MOTION,
 		PAD_BUTTON,
-		PAD_AXIS
+		PAD_AXIS,
+		PAD_TURN
 
 	};
 

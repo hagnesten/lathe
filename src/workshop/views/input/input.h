@@ -12,7 +12,7 @@
 #define INPUT_NAMED_BUTTONS static_cast < int32_t > ( os::pad_button::EXTRA )
 #define INPUT_MOUSE_SCALE 0.002f
 #define INPUT_STICK_DEAD 0.2f
-#define INPUT_SOURCES 9
+#define INPUT_SOURCES 10
 
 namespace workshop {
 

@@ -27,6 +27,8 @@ namespace tests {
 
 	void pads_switch_reads_buttons_sticks_motion_and_battery ( check& report );
 
+	void a_pad_at_rest_learns_its_drift ( check& report );
+
 	void hid_descriptor_reads_a_gamepad_layout ( check& report );
 
 	void hid_descriptor_handles_signs_ranges_pushes_and_long_items ( check& report );

@@ -45,7 +45,8 @@ namespace input {
 		KEY_SQUARE,
 		PAD_STICK,
 		PAD_SQUARE,
-		MOTION
+		MOTION,
+		PAD_GYRO
 
 	};
 

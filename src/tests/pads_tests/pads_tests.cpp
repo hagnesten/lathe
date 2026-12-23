@@ -5,6 +5,7 @@
 #include "stock/strings/writer/writer.h"
 #include "os/process/console/console.h"
 #include "os/devices/pads/pad_state/pad_state.h"
+#include "os/devices/pads/pad_rest/pad_rest.h"
 #include "os/devices/pads/pad_layout/pad_layout.h"
 #include "os/devices/pads/sony/sony.h"
 #include "os/devices/pads/switch_pro/switch_pro.h"
@@ -447,6 +448,41 @@ void tests::pads_switch_reads_buttons_sticks_motion_and_battery ( check& report 
 
 }
 
+void tests::a_pad_at_rest_learns_its_drift ( check& report ) {
+
+	os::pad_rest rest;
+	os::pad_state shown;
+	int64_t at = 0;
+	float seen = 0.0f;
+
+	auto hold = [ & ] ( float turn, float shiver, int32_t reports ) {
+
+		for ( int32_t i = 0; i < reports; i++ ) {
+
+			shown.gyro [ 0 ] = 0.0f;
+			shown.gyro [ 1 ] = turn + ( i % 2 == 0 ? shiver : -shiver );
+			shown.gyro [ 2 ] = 0.0f;
+			shown.acceleration [ 1 ] = PAD_GRAVITY;
+			at += 4000000;
+			os::pad_rest_correct ( rest, at, shown );
+			seen = shown.gyro [ 1 ];
+
+		}
+
+	};
+
+	hold ( 0.03f, 0.005f, 200 );
+	report.close ( seen, 0.025, 1.0e-6, "a pad on the table for 0.8 seconds still reads its sensor's drift" );
+	hold ( 0.03f, 0.005f, 60 );
+	report.close ( seen, -0.005, 1.0e-4, "after a second the drift is taken off and only the noise is left" );
+	hold ( 0.03f, 0.2f, 500 );
+	hold ( 1.0f, 0.0f, 500 );
+	report.close ( seen, 0.97, 1.0e-4, "neither a hand that shakes it nor an even turn of a radian a second is taken for rest" );
+	hold ( -0.02f, 0.0f, 600 );
+	report.close ( seen, 0.0, 1.0e-6, "and a drift that changed as the pad warmed up is learned again" );
+
+}
+
 void tests::hid_descriptor_reads_a_gamepad_layout ( check& report ) {
 
 	uint8_t bytes [ 256 ];
@@ -807,6 +843,7 @@ void tests::pads_tests ( suite& into ) {
 	into.add ( "pads_dualshock_bluetooth_checks_the_crc", pads_dualshock_bluetooth_checks_the_crc );
 	into.add ( "pads_dualsense_reads_every_control_on_both_links", pads_dualsense_reads_every_control_on_both_links );
 	into.add ( "pads_switch_reads_buttons_sticks_motion_and_battery", pads_switch_reads_buttons_sticks_motion_and_battery );
+	into.add ( "a_pad_at_rest_learns_its_drift", a_pad_at_rest_learns_its_drift );
 	into.add ( "hid_descriptor_reads_a_gamepad_layout", hid_descriptor_reads_a_gamepad_layout );
 	into.add ( "hid_descriptor_handles_signs_ranges_pushes_and_long_items", hid_descriptor_handles_signs_ranges_pushes_and_long_items );
 	into.add ( "hid_descriptor_refuses_hostile_descriptors", hid_descriptor_refuses_hostile_descriptors );

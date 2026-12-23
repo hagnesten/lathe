@@ -8,6 +8,8 @@
 
 On Windows, Xbox pads come from XInput and every other pad from its own HID reports: the DualShock 4 and the DualSense with rumble, on a cable or over Bluetooth, the Switch Pro Controller and Joy-Cons without it, and any pad, wheel or flight stick by the description it gives of its controls. A flight stick has its twist on `twist` and its lever on `throttle`, which is 1 pushed away from the player. A wheel has `steer`, and `throttle`, `brake` and `clutch` from 0 to 1 as the pedals go down; the pedals are named for Logitech's G25, G27, G29, G920 and G923 and for wheels that name their own. On Linux every pad the kernel shows as an event device (`/dev/input/event*`) is read: Xbox, PlayStation, Switch and generic pads, wheels and flight sticks. A pad plugged in or pulled out while the game runs is seen at once, since Lathe watches `/dev/input`. Buttons are named by where they sit, so `south` is A on an Xbox pad and cross on a PlayStation pad, and `west` is X and square. Pads that offer force feedback rumble. The player needs read access to the pad's event device, which desktop Linux gives the signed-in user for game controllers; write access as well for rumble.
 
+The motion sensor of a DualShock 4, a DualSense or a Switch pad is read on Windows, and its turning is added up report by report, so a shot carries the aim of its own moment. Every such sensor reads a small turn when it is still. A pad that lies still for a second has that taken off its readings, and again whenever it drifts anew.
+
 ## Actions
 
 An action map (`input::action_map`) holds named contexts and actions. Each action is a button, an axis or a stick, with any number of bindings:
@@ -23,6 +25,7 @@ An action map (`input::action_map`) holds named contexts and actions. Each actio
 | `stick left_x left_y` | Two pad axes as a stick |
 | `buttons dpad_left dpad_right dpad_up dpad_down` | Four pad buttons as a stick |
 | `motion scale 0.002` | Mouse movement that turns the aim, on the stick marked look; `scale` is radians for each count, and `flip_y` looks up when the mouse is pulled back |
+| `gyro scale 2` | Turning and tilting the pad itself turns the aim, on the stick marked look, `scale` times as far as the pad turns; `flip_y` looks up when the pad tilts down. With `chord pad left_trigger` it aims only while that trigger is down |
 
 Options after a binding: `dead` (a dead zone; round for sticks), `curve` (a power applied past the dead zone), `scale`, `threshold` (where an axis holds a button), `flip_y` (pads count up as positive, screens count down), `pad_number` (one pad seat instead of any) and `chord key "Left Control"` (another key, pad or mouse button that must be held).
 
@@ -125,7 +128,7 @@ A player changes the controls in the game itself. `screen.controls ( )` ([interf
 
 A click on a control makes it wait for a press, and the next key, button or stick that fits takes its place, even one that was down and up again between two frames. Until the press has been let go, the game and its menus get no input, so a new fire key does not fire. Escape stops the waiting, and so does a button of the other device: a pad button while a key is awaited, a key or mouse button while the pad is.
 
-A control that another action of the same context already uses is not taken away. The list names the action that has it and offers Swap, which trades the two, and Cancel. Keys and mouse buttons on one side and the pad on the other are changed apart from each other. A stick is changed as a whole and keeps its dead zone, curve and direction; mouse movement is not in the list.
+A control that another action of the same context already uses is not taken away. The list names the action that has it and offers Swap, which trades the two, and Cancel. Keys and mouse buttons on one side and the pad on the other are changed apart from each other. A stick is changed as a whole and keeps its dead zone, curve and direction; mouse movement and the turning of a pad are not in the list.
 
 A shipped game saves what the player changed as `controls.actions` in its settings folder and reads it when it starts. The file holds only the actions that differ, in the format above, so an update of the game can change everything the player left alone. In it `"None"` stands for no key and `none` for no pad button. A file that does not read is reported and the game's own controls stay. In the editor the changes last until the game is played again.
 

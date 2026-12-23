@@ -793,6 +793,7 @@
     <ClCompile Include="src\os\devices\pads\pad_hub\pad_hub.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_layout\pad_layout.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_reader\pad_reader.cpp" />
+    <ClCompile Include="src\os\devices\pads\pad_rest\pad_rest.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_state\pad_state.cpp" />
     <ClCompile Include="src\os\devices\pads\sony\sony.cpp" />
     <ClCompile Include="src\os\devices\pads\switch_pro\switch_pro.cpp" />
@@ -2806,6 +2807,7 @@
     <ClInclude Include="src\os\devices\pads\pad_hub\pad_hub.h" />
     <ClInclude Include="src\os\devices\pads\pad_layout\pad_layout.h" />
     <ClInclude Include="src\os\devices\pads\pad_reader\pad_reader.h" />
+    <ClInclude Include="src\os\devices\pads\pad_rest\pad_rest.h" />
     <ClInclude Include="src\os\devices\pads\pad_state\pad_state.h" />
     <ClInclude Include="src\os\devices\pads\sony\sony.h" />
     <ClInclude Include="src\os\devices\pads\switch_pro\switch_pro.h" />
