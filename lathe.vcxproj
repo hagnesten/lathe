@@ -2084,6 +2084,7 @@
     <ClCompile Include="src\workshop\views\wave\wave.cpp" />
     <ClCompile Include="src\workshop\views\weighing\weighing.cpp" />
     <ClCompile Include="src\workshop\views\weights\weights.cpp" />
+    <ClCompile Include="src\workshop\views\wheels\wheels.cpp" />
     <ClCompile Include="src\workshop\views\wiring\wiring.cpp" />
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp" />
     <ClCompile Include="src\workshop\weighing\weighing.cpp" />
@@ -4239,6 +4240,7 @@
     <ClInclude Include="src\workshop\views\wave\wave.h" />
     <ClInclude Include="src\workshop\views\weighing\weighing.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />
+    <ClInclude Include="src\workshop\views\wheels\wheels.h" />
     <ClInclude Include="src\workshop\views\wiring\wiring.h" />
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
     <ClInclude Include="src\workshop\weighing\weighing.h" />

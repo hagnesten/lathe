@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "sdk/lathe/lathe.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "workshop/shell/shell.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -39,7 +40,17 @@ namespace tests {
 
 	void dressing_layers_have_boxes ( check& report );
 
+	lathe::grading_3d dressing_grading ( const dressing_bench& bench );
+
 	void dressing_dropper_picks_white ( check& report );
+
+	void dressing_pull ( dressing_bench& bench, float x, float y, float to_x, float to_y, bool twice );
+
+	int32_t dressing_wheels_row ( const dressing_bench& bench );
+
+	void dressing_wheels_line_up ( check& report, dressing_bench& bench );
+
+	void dressing_wheels_color_the_picture ( check& report );
 
 	void dressing_tests ( suite& into );
 

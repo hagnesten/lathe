@@ -4,6 +4,7 @@
 #include "workshop/views/importing/importing.h"
 #include "workshop/views/leftovers/leftovers.h"
 #include "workshop/views/picker/picker.h"
+#include "workshop/views/wheels/wheels.h"
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/morphs/morphs.h"
 #include "workshop/views/outfit/outfit.h"
@@ -238,6 +239,9 @@ void workshop::views_inspector_section ( shell& made, const world::world& in, wo
 	gui::column ( ui, record.name.get ( ) );
 	views_inspector_section_head ( made, in, type, open, pending );
 
+	if ( open && cell && type == in.types.grading_3d && made.wheels.open && !made.play.playing && made.chosen.count ( ) <= 1 )
+		views_wheels ( made, cell, pending );
+
 	if ( open ) {
 
 		int32_t body = gui::column ( ui, "body", INSPECTOR_ROW_GAP, INSPECTOR_BODY_PADDING );
@@ -290,6 +294,17 @@ void workshop::views_inspector_section_head ( shell& made, const world::world& i
 
 }
 
+bool workshop::views_inspector_over ( const gui::context& ui, int32_t first ) {
+
+	bool over = false;
+
+	for ( int32_t i = first; i < ui.nodes.count ( ); i++ )
+		over = over || ui.nodes [ i ].hovered;
+
+	return over;
+
+}
+
 bool workshop::views_inspector_section_tools ( shell& made, const world::world& in, int32_t type, stock::text& pending ) {
 
 	gui::context& ui = made.ui;
@@ -300,18 +315,24 @@ bool workshop::views_inspector_section_tools ( shell& made, const world::world& 
 
 		bool aimed = made.whitening.id != 0;
 
-		if ( type == in.types.grading_3d && made.chosen.count ( ) <= 1 && shell_icon_tool ( made, "Pick white", "white_pick", gui::glyph::DROPPER, aimed ? gui::tone::ACCENT : gui::tone::NONE ) )
-			whitening_aim ( made, !aimed );
+		if ( type == in.types.grading_3d && made.chosen.count ( ) <= 1 ) {
 
-		int32_t remove = ui.nodes.count ( );
+			if ( shell_icon_tool ( made, "Color wheels", "", gui::glyph::WHEELS, made.wheels.open ? gui::tone::ACCENT : gui::tone::NONE ) )
+				made.wheels.open = !made.wheels.open;
 
-		if ( views_inspector_revert ( made, name.get ( ), pending ) )
-			remove = ui.nodes.count ( );
+			gui::tip ( ui, first, "Shows lift, gamma and gain as color wheels" );
+
+			if ( shell_icon_tool ( made, "Pick white", "white_pick", gui::glyph::DROPPER, aimed ? gui::tone::ACCENT : gui::tone::NONE ) )
+				whitening_aim ( made, !aimed );
+
+		}
+
+		views_inspector_revert ( made, name.get ( ), pending );
 
 		if ( type != in.types.parent && shell_icon_tool ( made, "Remove", "component_remove", gui::glyph::REMOVE, gui::tone::NONE ) )
 			pending = made.chosen.count ( ) > 1 ? action_line ( "selection_component_remove" ).text ( "type", name ).take ( ) : action_line ( "component_remove" ).entity ( "id", made.selected ).text ( "type", name ).take ( );
 
-		return ( first < ui.nodes.count ( ) && ui.nodes [ first ].hovered ) || ( remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered );
+		return views_inspector_over ( ui, first );
 
 	}
 
@@ -325,12 +346,10 @@ bool workshop::views_inspector_section_tools ( shell& made, const world::world& 
 	if ( !numbers.empty ( ) && shell_icon_tool ( made, going ? "Stop recording" : "Record into a clip", "play_take", gui::glyph::RECORD, going ? gui::tone::ACCENT : gui::tone::NONE ) )
 		pending = action_line ( "play_take" ).entity ( "id", made.selected ).text ( "fields", name ).take ( );
 
-	int32_t pin = ui.nodes.count ( );
-
 	if ( shell_icon_tool ( made, kept ? "Kept after play" : "Keep after play", "play_keep", gui::glyph::PIN, kept ? gui::tone::ACCENT : gui::tone::NONE ) )
 		pending = action_line ( "play_keep" ).entity ( "id", made.selected ).text ( "type", name ).take ( );
 
-	return ui.nodes [ first ].hovered || ui.nodes [ pin ].hovered;
+	return views_inspector_over ( ui, first );
 
 }
 

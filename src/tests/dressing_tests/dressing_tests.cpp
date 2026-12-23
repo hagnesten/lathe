@@ -1,6 +1,7 @@
 #include "tests/dressing_tests/dressing_tests.h"
 #include "gui/audit/audit.h"
 #include "stock/math/scalar/scalar.h"
+#include "world/cells/cells.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -277,6 +278,16 @@ void tests::dressing_layers_have_boxes ( check& report ) {
 
 }
 
+lathe::grading_3d tests::dressing_grading ( const dressing_bench& bench ) {
+
+	lathe::grading_3d now;
+
+	world::cells_read ( bench.scene.game, workshop::journal_entity ( bench.scene.doc, bench.entity ), bench.scene.game.types.grading_3d, now );
+
+	return now;
+
+}
+
 void tests::dressing_dropper_picks_white ( check& report ) {
 
 	dressing_bench bench;
@@ -320,9 +331,137 @@ void tests::dressing_dropper_picks_white ( check& report ) {
 	bench.made.whitening.found = true;
 	dressing_frame ( bench, 1920.0f, 1080.0f );
 
-	const lathe::grading_3d* now = reinterpret_cast < const lathe::grading_3d* > ( world::world_read ( bench.scene.game, workshop::journal_entity ( bench.scene.doc, bench.entity ), bench.scene.game.types.grading_3d ) );
+	lathe::grading_3d now = dressing_grading ( bench );
 
-	report.expect ( now && stock::abs ( now->temperature - 2856.0f ) < 60.0f && stock::abs ( now->tint + 0.106f ) < 0.02f && bench.made.whitening.id == 0, stock::writer ( ).add ( "lamplight that was picked sets the white to the lamp's: " ).fixed ( now ? now->temperature : 0.0f, 0 ).add ( " K" ).get ( ) );
+	report.expect ( stock::abs ( now.temperature - 2856.0f ) < 60.0f && stock::abs ( now.tint + 0.106f ) < 0.02f && bench.made.whitening.id == 0, stock::writer ( ).add ( "lamplight that was picked sets the white to the lamp's: " ).fixed ( now.temperature, 0 ).add ( " K" ).get ( ) );
+
+}
+
+void tests::dressing_pull ( dressing_bench& bench, float x, float y, float to_x, float to_y, bool twice ) {
+
+	gui::pointer_state pointer;
+
+	pointer.inside = true;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		pointer.down = i == 1 || i == 2;
+		pointer.twice = twice && i == 1;
+		pointer.x = i < 2 ? x : to_x;
+		pointer.y = i < 2 ? y : to_y;
+		workshop::shell_frame ( bench.made, 1920.0f, 1080.0f, pointer );
+
+	}
+
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+}
+
+int32_t tests::dressing_wheels_row ( const dressing_bench& bench ) {
+
+	const stock::list < gui::node >& nodes = bench.made.ui.nodes;
+
+	for ( int32_t i = 0; i < nodes.count ( ); i++ )
+		if ( nodes [ i ].kind == gui::node_kind::TEXT && nodes [ i ].words == "Gain" && nodes [ i ].next != NODES_NONE && nodes [ nodes [ i ].next ].kind == gui::node_kind::VIEWPORT )
+			return nodes [ nodes [ i ].parent ].parent;
+
+	return NODES_NONE;
+
+}
+
+void tests::dressing_wheels_line_up ( check& report, dressing_bench& bench ) {
+
+	const stock::list < gui::node >& nodes = bench.made.ui.nodes;
+	int32_t row = dressing_wheels_row ( bench );
+
+	if ( !report.expect ( row != NODES_NONE, "three wheels stand under the header" ) )
+		return;
+
+	const gui::node& box = nodes [ row ];
+	float left [ 3 ] = { };
+	float side = 0.0f;
+	float worst = 0.0f;
+	int32_t column = box.first;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		const gui::node& name = nodes [ nodes [ column ].first ];
+		const gui::node& disc = nodes [ name.next ];
+		const gui::node& bar = nodes [ disc.next ];
+
+		left [ i ] = disc.x;
+		side = i == 0 ? disc.width : side;
+		worst = stock::max ( worst, stock::max ( stock::abs ( disc.width - side ), stock::abs ( disc.height - side ) ) );
+		worst = stock::max ( worst, stock::max ( stock::abs ( bar.x - disc.x ), stock::abs ( bar.width - disc.width ) ) );
+		worst = stock::max ( worst, stock::abs ( name.x + name.width * 0.5f - disc.x - disc.width * 0.5f ) );
+		column = nodes [ column ].next;
+
+	}
+
+	worst = stock::max ( worst, stock::abs ( left [ 2 ] - left [ 1 ] - left [ 1 ] + left [ 0 ] ) );
+	worst = stock::max ( worst, stock::abs ( left [ 0 ] - box.x - ( box.x + box.width - left [ 2 ] - side ) ) );
+	report.expect ( worst <= 0.5f && side >= 48.0f, stock::writer ( ).add ( "they are equally large, evenly spaced and centered under their names, off by " ).fixed ( static_cast < double > ( worst ), 2 ).add ( " of a pixel at a width of " ).fixed ( static_cast < double > ( side ), 0 ).get ( ) );
+
+	stock::list < gui::audit_note > notes;
+
+	gui::audit_run ( bench.made.ui, notes );
+	report.expect ( notes.empty ( ), "and nothing is cut, overlapping or squashed" );
+
+}
+
+void tests::dressing_wheels_color_the_picture ( check& report ) {
+
+	dressing_bench bench;
+	int32_t tool = NODES_NONE;
+
+	dressing_open ( bench );
+	workshop::journal_set ( bench.scene.doc, bench.entity, "grading_3d.tint", "0.2" );
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+	const stock::list < gui::node >& nodes = bench.made.ui.nodes;
+
+	for ( int32_t i = 0; i < nodes.count ( ); i++ )
+		if ( nodes [ i ].shape == gui::glyph::WHEELS )
+			tool = i;
+
+	if ( !report.expect ( tool != NODES_NONE && dressing_wheels_row ( bench ) == NODES_NONE, "a grading's header has a button for its wheels, which are closed" ) )
+		return;
+
+	float x = nodes [ tool ].x + nodes [ tool ].width * 0.5f;
+	float y = nodes [ tool ].y + nodes [ tool ].height * 0.5f;
+
+	dressing_pull ( bench, x, y, x, y, false );
+	dressing_wheels_line_up ( report, bench );
+	dressing_frame ( bench, 1100.0f, 700.0f );
+	dressing_wheels_line_up ( report, bench );
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+	int32_t row = dressing_wheels_row ( bench );
+
+	if ( row == NODES_NONE )
+		return;
+
+	const gui::node disc = nodes [ nodes [ nodes [ nodes [ row ].last ].first ].next ];
+	const gui::node bar = nodes [ nodes [ nodes [ nodes [ nodes [ row ].first ].first ].next ].next ];
+	lathe::grading_3d now;
+
+	x = disc.x + disc.width * 0.5f;
+	y = disc.y + disc.height * 0.5f;
+	dressing_pull ( bench, x, y, disc.x + disc.width - 1.0f, y, false );
+	now = dressing_grading ( bench );
+	report.expect ( stock::abs ( now.gain.x - 1.5f ) < 0.001f && stock::abs ( now.gain.y - 0.75f ) < 0.001f && stock::abs ( now.gain.z - 0.75f ) < 0.001f, "a gain pulled all the way to red is 1.5 0.75 0.75, as bright on average as before" );
+	workshop::journal_undo ( bench.scene.doc );
+	now = dressing_grading ( bench );
+	report.expect ( now.gain.x == 1.0f && now.gain.y == 1.0f, "one undo takes the whole pull back" );
+	workshop::journal_redo ( bench.scene.doc );
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+	dressing_pull ( bench, x, y, x, y, true );
+	now = dressing_grading ( bench );
+	report.expect ( stock::abs ( now.gain.x - 1.0f ) < 0.001f && stock::abs ( now.gain.z - 1.0f ) < 0.001f, "a double press takes its color out" );
+	y = bar.y + bar.height * 0.5f;
+	dressing_pull ( bench, bar.x + bar.width * 0.5f, y, bar.x + 4.0f + ( bar.width - 8.0f ) * 0.75f, y, false );
+	now = dressing_grading ( bench );
+	report.expect ( stock::abs ( now.lift.x - 0.5f ) < 0.001f && stock::abs ( now.lift.y - 0.5f ) < 0.001f && stock::abs ( now.lift.z - 0.5f ) < 0.001f, "the bar under lift moves red, green and blue together" );
 
 }
 
@@ -332,5 +471,6 @@ void tests::dressing_tests ( suite& into ) {
 	into.add ( "dressing_numbers_stand_in_columns", dressing_numbers_stand_in_columns );
 	into.add ( "dressing_layers_have_boxes", dressing_layers_have_boxes );
 	into.add ( "dressing_dropper_picks_white", dressing_dropper_picks_white );
+	into.add ( "dressing_wheels_color_the_picture", dressing_wheels_color_the_picture );
 
 }

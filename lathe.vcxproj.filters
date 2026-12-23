@@ -6826,6 +6826,9 @@
     <Filter Include="src\workshop\views\weights">
       <UniqueIdentifier>{66B1255E-A471-0244-405F-4AA1118E2416}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\wheels">
+      <UniqueIdentifier>{AE25868E-7BBA-CC4F-BAB2-039D4CC21EEE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\wiring">
       <UniqueIdentifier>{BE35A3C2-9631-B637-A9E0-4ECF89D93E52}</UniqueIdentifier>
     </Filter>
@@ -13181,6 +13184,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\weights\weights.cpp">
       <Filter>src\workshop\views\weights</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\wheels\wheels.cpp">
+      <Filter>src\workshop\views\wheels</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wiring\wiring.cpp">
       <Filter>src\workshop\views\wiring</Filter>
@@ -19642,6 +19648,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\weights\weights.h">
       <Filter>src\workshop\views\weights</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\wheels\wheels.h">
+      <Filter>src\workshop\views\wheels</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\wiring\wiring.h">
       <Filter>src\workshop\views\wiring</Filter>

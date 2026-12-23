@@ -626,6 +626,23 @@ namespace workshop {
 
 	struct shell;
 
+	struct wheel_view {
+
+		float color [ 3 ] = { };
+		float usual = 0.0f;
+		float edge [ 4 ] = { };
+		float ground [ 4 ] = { };
+
+	};
+
+	struct grade_wheels {
+
+		bool open = false;
+		int32_t active = 0;
+		wheel_view views [ 3 ];
+
+	};
+
 	struct white_aim {
 
 		uint64_t id = 0;
@@ -679,6 +696,7 @@ namespace workshop {
 		int64_t assistant_seen = 0;
 		game_tile tiles [ PROJECT_PLAYERS_MOST ];
 		white_aim whitening;
+		grade_wheels wheels;
 		code::live_screen screen;
 		graphics::scene_keep space_kept;
 		rehearsal rehearsals [ REHEARSALS ];

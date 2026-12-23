@@ -2118,6 +2118,7 @@ SOURCES = \
 	src/workshop/views/wave/wave.cpp \
 	src/workshop/views/weighing/weighing.cpp \
 	src/workshop/views/weights/weights.cpp \
+	src/workshop/views/wheels/wheels.cpp \
 	src/workshop/views/wiring/wiring.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
 	src/workshop/weighing/weighing.cpp \
@@ -4288,6 +4289,7 @@ HEADERS = \
 	src/workshop/views/wave/wave.h \
 	src/workshop/views/weighing/weighing.h \
 	src/workshop/views/weights/weights.h \
+	src/workshop/views/wheels/wheels.h \
 	src/workshop/views/wiring/wiring.h \
 	src/workshop/wayfinding/wayfinding.h \
 	src/workshop/weighing/weighing.h \

@@ -124,7 +124,8 @@ namespace gui {
 		AXES,
 		MAGNET,
 		SIDES,
-		DROPPER
+		DROPPER,
+		WHEELS
 
 	};
 
