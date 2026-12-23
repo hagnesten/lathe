@@ -112,6 +112,12 @@ namespace tests {
 
 	void lambdas_outside_functions_are_one_each ( check& report );
 
+	void concepts_are_worked_out_once_per_type ( check& report );
+
+	void noexcept_is_worked_out_once_per_function ( check& report );
+
+	void copies_are_worked_out_once_per_class ( check& report );
+
 	void language_tests ( suite& into );
 
 }

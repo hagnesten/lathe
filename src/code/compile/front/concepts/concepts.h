@@ -10,6 +10,8 @@ namespace code {
 
 	void concepts_define ( translation& t, const stock::list < template_parameter >& parameters );
 
+	bool concepts_complete ( translation& t, const template_argument* arguments, int32_t count );
+
 	bool concepts_satisfied ( translation& t, int32_t concept_index, const template_argument* arguments, int32_t count );
 
 	bool concepts_any ( translation& t, int32_t end );

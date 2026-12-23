@@ -6,6 +6,8 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/instances/instances.h"
+#include "code/compile/front/types/types.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
@@ -273,14 +275,45 @@ bool code::concepts_check ( translation& t, const token_span& needs, int32_t bin
 
 }
 
+bool code::concepts_complete ( translation& t, const template_argument* arguments, int32_t count ) {
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const template_argument one = arguments [ i ];
+
+		if ( one.kind == argument_kind::PACK && !concepts_complete ( t, t.types.arguments.data ( ) + one.first, one.count ) )
+			return false;
+
+		const type_entry type = types_at ( t.types, types_unqualified ( t.types, types_referred ( t.types, one.type ) ) );
+
+		if ( one.kind == argument_kind::TYPE && type.kind == type_kind::RECORD && !t.records [ type.entity ].complete )
+			return false;
+
+	}
+
+	return true;
+
+}
+
 bool code::concepts_satisfied ( translation& t, int32_t concept_index, const template_argument* arguments, int32_t count ) {
 
 	if ( !t.templates [ concept_index ].is_concept )
 		return false;
 
-	int32_t bindings = templates_bind ( t, concept_index, arguments, count );
+	bool open = instances_open ( t, arguments, count );
+	uint64_t key = open ? 0 : static_cast < uint64_t > ( types_template_id ( t.types, concept_index, arguments, count ) );
+	int32_t known = open ? -1 : stock::lookup_find ( t.satisfied, key );
 
-	return concepts_check ( t, { t.templates [ concept_index ].first, t.templates [ concept_index ].end }, bindings, -1 );
+	if ( known >= 0 )
+		return known > 0;
+
+	int32_t bindings = templates_bind ( t, concept_index, arguments, count );
+	bool holds = concepts_check ( t, { t.templates [ concept_index ].first, t.templates [ concept_index ].end }, bindings, -1 );
+
+	if ( !open && ( holds || concepts_complete ( t, arguments, count ) ) )
+		stock::lookup_set ( t.satisfied, key, holds ? 1 : 0 );
+
+	return holds;
 
 }
 

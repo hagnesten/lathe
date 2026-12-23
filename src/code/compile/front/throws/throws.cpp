@@ -13,6 +13,14 @@ bool code::throws_function ( translation& t, int32_t function_index ) {
 	if ( one.flags & FUNCTION_NOEXCEPT )
 		return false;
 
+	if ( one.noexcept_first == ENTITIES_NOEXCEPT_ASKED ) {
+
+		t.throws_circular = true;
+
+		return true;
+
+	}
+
 	if ( one.noexcept_first < 0 && ( one.flags & FUNCTION_DESTRUCTOR ) == 0 )
 		return ( one.flags & FUNCTION_DEFAULTED ) == 0;
 
@@ -29,9 +37,11 @@ bool code::throws_function ( translation& t, int32_t function_index ) {
 
 	replay_state before;
 	bool holds = false;
+	bool circular = t.throws_circular;
 	int32_t failures = t.quiet_failures;
 
-	t.functions [ function_index ].noexcept_first = -1;
+	t.throws_circular = false;
+	t.functions [ function_index ].noexcept_first = ENTITIES_NOEXCEPT_ASKED;
 	templates_save ( t, before );
 	t.current = one.context;
 	t.pattern = false;
@@ -41,12 +51,15 @@ bool code::throws_function ( translation& t, int32_t function_index ) {
 	t.current = declarations_parameter_scope ( t, one.parameters_first );
 	t.at = one.noexcept_first + 1;
 
-	holds = expressions_truth ( t, holds ) && t.quiet_failures == failures && holds;
+	bool known = expressions_truth ( t, holds ) && t.quiet_failures == failures;
+
+	holds = known && holds;
 
 	t.quiet--;
 	t.quiet_failures = failures;
 	templates_restore ( t, before );
-	t.functions [ function_index ].noexcept_first = one.noexcept_first;
+	t.functions [ function_index ].noexcept_first = known && !t.throws_circular && ( one.flags & ( FUNCTION_DEFAULTED | FUNCTION_DESTRUCTOR ) ) == 0 ? -1 : one.noexcept_first;
+	t.throws_circular = t.throws_circular || circular;
 
 	if ( holds )
 		t.functions [ function_index ].flags |= FUNCTION_NOEXCEPT;

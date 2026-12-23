@@ -1524,6 +1524,48 @@ void tests::lambdas_outside_functions_are_one_each ( check& report ) {
 
 }
 
+void tests::concepts_are_worked_out_once_per_type ( check& report ) {
+
+	stock::writer letters;
+
+	letters.add ( "template < class type > concept step_0 = sizeof ( type ) == 4;\n" );
+
+	for ( int32_t i = 1; i <= 40; i++ )
+		letters.add ( "template < class type > concept step_" ).number ( i ).add ( " = step_" ).number ( i - 1 ).add ( " < type > && step_" ).number ( i - 1 ).add ( " < type >;\n" );
+
+	letters.add ( "int failed ( ) {\n\treturn step_40 < int > && !step_40 < char > ? 0 : 1;\n}\n" );
+	language_runs ( letters.get ( ), "[temp.names] forty concepts that each ask the one before twice need forty answers, not 2 to the 40", report );
+
+}
+
+void tests::noexcept_is_worked_out_once_per_function ( check& report ) {
+
+	stock::writer letters;
+
+	letters.add ( "int step_0 ( int a ) {\n\treturn a;\n}\n" );
+
+	for ( int32_t i = 1; i <= 40; i++ )
+		letters.add ( "int step_" ).number ( i ).add ( " ( int a ) noexcept ( noexcept ( step_" ).number ( i - 1 ).add ( " ( a ) ) || noexcept ( step_" ).number ( i - 1 ).add ( " ( a ) ) ) {\n\treturn a;\n}\n" );
+
+	letters.add ( "int failed ( ) {\n\treturn noexcept ( step_40 ( 1 ) ) ? 1 : 0;\n}\n" );
+	language_runs ( letters.get ( ), "[except.spec] forty functions that each ask twice whether the one before throws need forty answers, not 2 to the 40", report );
+
+}
+
+void tests::copies_are_worked_out_once_per_class ( check& report ) {
+
+	stock::writer letters;
+
+	letters.add ( "struct step_0 {\n\tint value;\n};\n" );
+
+	for ( int32_t i = 1; i <= 40; i++ )
+		letters.add ( "struct step_" ).number ( i ).add ( " : step_" ).number ( i - 1 ).add ( " { };\n" );
+
+	letters.add ( "int failed ( ) {\n\treturn __is_constructible ( step_40, step_40&& ) && __is_trivially_constructible ( step_40, step_40&& ) ? 0 : 1;\n}\n" );
+	language_runs ( letters.get ( ), "[class.copy.ctor] whether a class forty bases deep can be moved is worked out once for each base", report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1579,5 +1621,8 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "packs_expand_inside_packs", packs_expand_inside_packs );
 	into.add ( "operators_of_enums_are_found", operators_of_enums_are_found );
 	into.add ( "lambdas_outside_functions_are_one_each", lambdas_outside_functions_are_one_each );
+	into.add ( "concepts_are_worked_out_once_per_type", concepts_are_worked_out_once_per_type );
+	into.add ( "noexcept_is_worked_out_once_per_function", noexcept_is_worked_out_once_per_function );
+	into.add ( "copies_are_worked_out_once_per_class", copies_are_worked_out_once_per_class );
 
 }

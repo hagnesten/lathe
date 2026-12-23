@@ -429,6 +429,8 @@ namespace code {
 		stock::list < function > functions;
 		stock::list < template_entry > templates;
 		stock::lookup instances;
+		stock::lookup satisfied;
+		stock::lookup copied;
 		stock::list < fixed_value > fixed_values;
 		stock::lookup fixed_keys;
 		stock::list < held_value > held_values;

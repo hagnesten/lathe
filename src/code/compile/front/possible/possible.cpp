@@ -358,9 +358,21 @@ code::possible_answer code::possible_members ( translation& t, int32_t record_in
 	const stock::list < int32_t > bases = t.records [ record_index ].bases;
 	const stock::list < int32_t > fields = t.records [ record_index ].fields;
 	uint8_t qualifiers = types_qualifiers ( t.types, given.type );
+	uint64_t key = static_cast < uint64_t > ( record_index ) << 10 | static_cast < uint64_t > ( qualifiers ) << 2 | ( given.lvalue ? 2 : 0 ) | ( assigning ? 1 : 0 );
+	int32_t known = stock::lookup_find ( t.copied, key );
 	bool converting = t.converting;
 	operand source = given;
 	possible_answer made;
+
+	if ( known >= 0 ) {
+
+		made.holds = ( known & 1 ) != 0;
+		made.throws = ( known & 2 ) != 0;
+		made.trivial = ( known & 4 ) != 0;
+
+		return made;
+
+	}
 
 	made.trivial = t.records [ record_index ].vfptr == ENTITIES_NO_VFPTR && t.records [ record_index ].vbases.empty ( );
 	t.converting = false;
@@ -389,6 +401,9 @@ code::possible_answer code::possible_members ( translation& t, int32_t record_in
 
 	made.holds = made.holds && ( made.trivial || !t.records [ record_index ].is_union );
 	t.converting = converting;
+
+	if ( !t.throws_circular )
+		stock::lookup_set ( t.copied, key, ( made.holds ? 1 : 0 ) | ( made.throws ? 2 : 0 ) | ( made.trivial ? 4 : 0 ) );
 
 	return made;
 
