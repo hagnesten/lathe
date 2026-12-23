@@ -5,6 +5,7 @@
 #include "world/snapshots/snapshots.h"
 #include "world/binary/binary.h"
 #include "world/assets/assets.h"
+#include "world/patterns/patterns.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "play/enrolling/enrolling.h"
@@ -63,7 +64,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	world::world_start ( *state.authored );
 	code::module_host_start ( state.authored_host, *state.authored, state.authored_plan );
 
-	if ( !code::module_register ( state.authored_host, state.module.entry, why ) || !player_load ( state.folder, state.game.scene, bytes, why ) )
+	if ( !code::module_register ( state.authored_host, state.module.entry, why ) )
 		return false;
 
 	stock::list < content::billet_entry > packed;
@@ -88,6 +89,13 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 		return false;
 
 	}
+
+	for ( const content::billet_entry& entry : packed )
+		if ( entry.path.ends ( PATTERNS_EXTENSION ) && !player_pattern ( state, entry.path, why ) )
+			return false;
+
+	if ( !player_load ( state.folder, state.game.scene, bytes, why ) )
+		return false;
 
 	world::scenes_start ( state.set, 1 );
 
@@ -160,6 +168,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	}
 
 	world::assets_share ( *state.authored, *state.play.in );
+	world::patterns_share ( *state.authored, *state.play.in );
 
 	return true;
 
@@ -295,6 +304,7 @@ void ship::player_parts ( player_state& state, int64_t now, stock::list < stock:
 		return;
 
 	world::world* shown = match::online_shown ( state.online ).in;
+	bool patterns = false;
 
 	content::mounting_entries ( state.folder, packed );
 	player_learn ( packed, *state.authored );
@@ -309,17 +319,39 @@ void ship::player_parts ( player_state& state, int64_t now, stock::list < stock:
 
 		int32_t part = content::parts_of ( state.game.parts, entry.path );
 
-		if ( part >= 0 && fresh [ part ] )
-			came.push ( entry.path );
+		if ( part < 0 || !fresh [ part ] )
+			continue;
+
+		came.push ( entry.path );
+		patterns = ( entry.path.ends ( PATTERNS_EXTENSION ) && player_pattern ( state, entry.path, said ) ) || patterns;
 
 	}
 
+	if ( patterns && state.play.in )
+		world::patterns_share ( *state.authored, *state.play.in );
+
+	if ( patterns && shown && shown != state.play.in )
+		world::patterns_share ( *state.authored, *shown );
+
 }
+bool ship::player_pattern ( player_state& state, const stock::text& name, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( !player_load ( state.folder, name, bytes, why ) )
+		return false;
+
+	world::patterns_offer ( *state.authored, name, stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) );
+
+	return true;
+
+}
+
 bool ship::player_load ( const stock::text& folder, const stock::text& name, stock::list < uint8_t >& bytes, stock::text& why ) {
 
 	stock::text path = stock::path_join ( folder, name );
 
-	if ( os::file_load ( path, bytes ) == os::file_error::NONE )
+	if ( content::mounting_load ( path, bytes ) == os::file_error::NONE )
 		return true;
 
 	why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );

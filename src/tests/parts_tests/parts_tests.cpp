@@ -18,6 +18,7 @@
 #include "workshop/project/project.h"
 #include "workshop/shell/shell.h"
 #include "world/assets/assets.h"
+#include "world/patterns/patterns.h"
 
 void tests::parts_are_read_and_checked ( check& report ) {
 
@@ -206,14 +207,16 @@ void tests::parts_arrive_while_a_game_runs ( check& report ) {
 	report.expect ( os::file_load ( pack, bytes ) == os::file_error::NONE && os::file_remove ( pack ) == os::file_error::NONE, "the part is a pack of its own" );
 	report.expect ( ship::player_open ( played, made.game, why ) && ship::player_ticks ( played, 3, nullptr ) && played.trouble.empty ( ), why.empty ( ) ? "the game plays without it" : why.get ( ) );
 	report.expect ( !content::mounting_exists ( stock::path_join ( folder, "art/hero.png" ) ), "its picture is not there" );
+	report.expect ( played.play.in && !world::patterns_ready ( *played.play.in, "art/post.pattern" ), "and neither is its pattern" );
 	ship::player_parts ( played, played.parts_looked + PLAYER_PARTS_EVERY, came, why );
 	report.expect ( came.empty ( ) && why.empty ( ), "and nothing comes from nowhere" );
 	os::file_replace ( pack, bytes.data ( ), bytes.count ( ) );
 	ship::player_parts ( played, played.parts_looked + 1, came, why );
 	report.expect ( came.empty ( ), "the folder is looked at once a second" );
 	ship::player_parts ( played, played.parts_looked + PLAYER_PARTS_EVERY, came, why );
-	report.expect ( came.count ( ) == 1 && came [ 0 ] == "art/hero.png" && why.empty ( ) && content::mounting_exists ( stock::path_join ( folder, "art/hero.png" ) ), "a part that arrives is taken in while the game runs" );
+	report.expect ( came.count ( ) == 2 && came.find ( stock::text ( "art/hero.png" ) ) >= 0 && why.empty ( ) && content::mounting_exists ( stock::path_join ( folder, "art/hero.png" ) ), "a part that arrives is taken in while the game runs" );
 	report.expect ( played.play.in && world::assets_find ( *played.play.in, stock::text ( "art/hero.png" ) ) != 0 && ship::player_ticks ( played, 3, nullptr ), "the game knows its files by name and goes on" );
+	report.expect ( played.play.in && world::patterns_ready ( *played.play.in, "art/post.pattern" ), "and can place the patterns that came with it" );
 	ship::player_close ( played );
 	os::file_replace ( pack, bytes.data ( ), bytes.count ( ) - 3 );
 	report.expect ( ship::player_open ( played, made.game, why ) && played.trouble.starts ( "the part art cannot be used: " ) && ship::player_ticks ( played, 1, nullptr ), played.trouble.get ( ) );
@@ -222,7 +225,7 @@ void tests::parts_arrive_while_a_game_runs ( check& report ) {
 	report.expect ( came.empty ( ) && why.empty ( ), "a pack that is not whole is told of once" );
 	os::file_replace ( pack, bytes.data ( ), bytes.count ( ) );
 	ship::player_parts ( played, played.parts_looked + PLAYER_PARTS_EVERY, came, why );
-	report.expect ( came.count ( ) == 1 && why.empty ( ), "and used as soon as it is" );
+	report.expect ( came.count ( ) == 2 && why.empty ( ), "and used as soon as it is" );
 	ship::player_close ( played );
 	os::folder_remove_tree ( root );
 

@@ -44,6 +44,10 @@ bool tests::tailing_ship ( check& report, const char* name, stock::text& root, s
 	content::ids_read ( TAILING_HERO, IDS_LETTERS, side.id );
 	side.kind = content::asset_kind::PICTURE;
 	content::sidecars_save ( stock::path_join ( game, "art/hero.png" ), side, why );
+
+	if ( part )
+		build_write ( game, "art/post.pattern", "lathe scene 1\n@7 entity\n@7 position.value 1.0 0.0 0.0\n" );
+
 	os::program_path ( asked.program );
 	asked.name = stock::text ( "Sign" );
 	asked.scene = stock::path_join ( game, "project/sign.scene" );

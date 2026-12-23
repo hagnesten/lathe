@@ -8,6 +8,9 @@
 #include "ship/stamping/stamping.h"
 #include "workshop/emblem/emblem.h"
 #include "world/scenes/scenes.h"
+#include "world/cells/cells.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "sdk/lathe/lathe.h"
 #include "world/resources/resources.h"
 #include "play/recording/recording.h"
 #include "os/files/files/files.h"
@@ -547,6 +550,97 @@ void tests::ship_stamps_an_icon_into_a_program ( check& report ) {
 
 }
 
+void tests::ship_places_patterns_as_it_runs ( check& report ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	stock::text root;
+
+	if ( !driver_prepare ( "ship_places_patterns_as_it_runs", tools, asked.sdk, root ) )
+		return;
+
+	stock::text module = stock::path_join ( root, "module" );
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void drop ( const lathe::tick& now, lathe::commands make ) {\n"
+		"\tif ( now.number == 3 ) {\n"
+		"\t\tmake.place ( \"patterns/crate.pattern\", lathe::vector3d { 5.0, 1.0, 2.0 } );\n"
+		"\t\tmake.place ( \"patterns/crate.pattern\", lathe::vector3d { 8.0, 1.0, 2.0 }, lathe::quaternion { 0.0f, 1.0f, 0.0f, 0.0f } );\n"
+		"\t\tmake.place ( \"patterns/crate.pattern\" );\n"
+		"\t\tmake.place ( \"patterns/barrel.pattern\" );\n"
+		"\t}\n"
+		"}\n"
+		"}\n";
+
+	os::folder_create ( module );
+	os::folder_create ( stock::path_join ( root, "patterns" ) );
+	build_write ( module, "game.h", driver_header ( ) );
+	build_write ( module, "game.cpp", code );
+	build_write ( root, "patterns/crate.pattern", "lathe scene 1\n@7 entity\n@7 position.value 1.0 0.0 0.0\n@7 rotation.value 0 0 0 1\n@8 entity\n@8 position.value 0.0 1.0 0.0\n@8 parent.entity @7\n@8 parent.order 0\n" );
+	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 position.value 0.0 0.0 0.0\n" );
+	os::program_path ( asked.program );
+	asked.name = stock::text ( "Drops" );
+	asked.scene = stock::path_join ( root, "level.scene" );
+	asked.module = module;
+	asked.content = root;
+	asked.out = stock::path_join ( root, "Drops" );
+	asked.build = stock::path_join ( root, "objects" );
+
+	ship::ship_result made;
+
+	if ( !report.expect ( ship::ship_make ( asked, tools, made ), made.problem.get ( ) ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	{
+
+		ship::player_state played;
+		stock::text why;
+
+		if ( report.expect ( ship::player_open ( played, made.game, why ), why.empty ( ) ? "the shipped game opens" : why.get ( ) ) ) {
+
+			ship::player_ticks ( played, BUNDLE_CHECK_TICKS, nullptr );
+
+			const world::world& in = *played.play.in;
+			bool found [ 3 ] = { };
+			int32_t children = 0;
+
+			for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+				world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+				lathe::position at;
+				lathe::rotation turned;
+
+				if ( !one.valid ( ) || !world::world_has ( in, one, in.types.position ) )
+					continue;
+
+				children += world::hierarchy_parent ( in, one ).valid ( );
+				world::cells_read ( in, one, in.types.position, at );
+				world::cells_read ( in, one, in.types.rotation, turned );
+				found [ 0 ] = found [ 0 ] || at.value.x == 5.0;
+				found [ 1 ] = found [ 1 ] || ( at.value.x == 8.0 && turned.value.y == 1.0f );
+				found [ 2 ] = found [ 2 ] || at.value.x == 1.0;
+
+			}
+
+			report.expect ( world::world_count ( in ) == 7 && children == 3, "game code places whole patterns from the pack, and an unknown one makes nothing" );
+			report.expect ( found [ 0 ] && found [ 1 ] && found [ 2 ], "at a place, turned, or where the pattern itself stands" );
+			report.expect ( ship::player_hash ( played ) == made.hash, "and the world ends the same as when it was shipped" );
+
+		}
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::ship_tests ( suite& into ) {
 
 	into.add ( "ship_stamps_an_icon_into_a_program", ship_stamps_an_icon_into_a_program );
@@ -556,6 +650,7 @@ void tests::ship_tests ( suite& into ) {
 	into.add ( "ship_makes_a_server_without_pictures_or_sounds", ship_makes_a_server_without_pictures_or_sounds );
 	into.add ( "ship_takes_what_the_game_uses", ship_takes_what_the_game_uses );
 	into.add ( "ship_takes_materials_whole", ship_takes_materials_whole );
+	into.add ( "ship_places_patterns_as_it_runs", ship_places_patterns_as_it_runs );
 	into.add ( "ship_packs_and_patches", ship_packs_and_patches );
 	into.add ( "ship_refuses_what_it_cannot_ship", ship_refuses_what_it_cannot_ship );
 

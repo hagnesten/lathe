@@ -25,6 +25,8 @@ namespace tests {
 
 	void ship_stamps_an_icon_into_a_program ( check& report );
 
+	void ship_places_patterns_as_it_runs ( check& report );
+
 	void ship_tests ( suite& into );
 
 }

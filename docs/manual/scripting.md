@@ -274,7 +274,7 @@ void drop ( lathe::query < const lathe::position&, const crane& > cranes, lathe:
 
 The name is the file's place in the game's folder. A place, a place and a turn (`vector3d`, `quaternion`), or a place and an angle in 2D (`vector2d`, `float`) go to the top entity; without one the copy stands where the pattern was saved. The copy is made with the system's other commands, so later commands of the same system can already change the entity, and the same tick makes the same entities in every run, replay and predicted tick. A copy made this way is ordinary entities: it is not tied to its file.
 
-Patterns are read when the game starts, so placing one opens no file. A name no pattern has places nothing and is reported in the log with the system that asked. Shipping packs every pattern in the game's folder and the files they name.
+Patterns are read when the game starts, and those of a part when the part arrives, so placing one opens no file. A name no pattern has places nothing and is reported in the log with the system that asked. Shipping packs every pattern in the game's folder and the files they name.
 
 ## Registering a module
 

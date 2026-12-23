@@ -1,4 +1,5 @@
 #include "ship/bundle/bundle.h"
+#include "world/patterns/patterns.h"
 #include "ship/player/player.h"
 #include "match/levels/levels.h"
 #include "code/build/driver/driver.h"
@@ -667,6 +668,7 @@ bool ship::ship_scene_assets ( const ship_request& asked, const stock::text& sce
 	stock::list < stock::text > named;
 
 	ship_scene_files ( scene, named );
+	ship_patterns ( asked, named, result );
 
 	if ( !asked.server )
 		ship_sound_files ( asked, named );
@@ -928,6 +930,36 @@ bool ship::ship_shown ( const stock::text& path ) {
 	content::asset_kind kind = content::kinds_of ( path );
 
 	return kind == content::asset_kind::PICTURE || kind == content::asset_kind::SOUND || kind == content::asset_kind::FONT || kind == content::asset_kind::PROFILE;
+
+}
+
+void ship::ship_patterns ( const ship_request& asked, stock::list < stock::text >& out, ship_result& result ) {
+
+	stock::list < os::folder_entry > found;
+	stock::text shipped = stock::writer ( ).add ( stock::path_normalize ( asked.out ) ).letter ( '/' ).take ( );
+
+	if ( asked.content.empty ( ) )
+		return;
+
+	os::folder_walk ( asked.content, found );
+
+	for ( const os::folder_entry& one : found ) {
+
+		stock::list < uint8_t > bytes;
+		stock::list < stock::text > named;
+		stock::text from = stock::path_join ( asked.content, one.name );
+
+		if ( one.folder || !one.name.ends ( PATTERNS_EXTENSION ) || stock::path_normalize ( from ).starts ( shipped.get ( ) ) || os::file_load ( from, bytes ) != os::file_error::NONE )
+			continue;
+
+		ship_pack_file ( asked, one.name, result );
+		ship_scene_files ( stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ), named );
+
+		for ( const stock::text& file : named )
+			if ( out.find ( file ) < 0 )
+				out.push ( file );
+
+	}
 
 }
 
