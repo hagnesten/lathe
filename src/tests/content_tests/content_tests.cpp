@@ -262,7 +262,8 @@ void tests::content_double_click_names_the_file ( check& report ) {
 		{ "gif", "entity_create_sheet path=" }, { "ase", "entity_create_sheet path=" }, { "aseprite", "entity_create_sheet path=" }, { "psd", "entity_create_layers path=" }, { "psb", "entity_create_layers path=" },
 		{ "tmx", "entity_create_map path=" }, { "tmj", "entity_create_map path=" }, { "ldtk", "entity_create_map path=" },
 		{ "wav", "sound_show path=" }, { "ogg", "sound_show path=" }, { "oga", "sound_show path=" }, { "flac", "sound_show path=" }, { "mp3", "sound_show path=" }, { "aif", "sound_show path=" }, { "aiff", "sound_show path=" }, { "aifc", "sound_show path=" },
-		{ "tone", "tone_show path=" }, { "sounds", "sound_try path=" }, { "mid", "sound_try path=" }, { "midi", "sound_try path=" }, { "mod", "sound_try path=" }, { "s3m", "sound_try path=" }, { "xm", "sound_try path=" }, { "it", "sound_try path=" }
+		{ "tone", "tone_show path=" }, { "sounds", "sound_try path=" }, { "mid", "sound_try path=" }, { "midi", "sound_try path=" }, { "mod", "sound_try path=" }, { "s3m", "sound_try path=" }, { "xm", "sound_try path=" }, { "it", "sound_try path=" },
+		{ "material", "material_open path=" }, { "wires", "graph_open path=" }
 	};
 	const char* closed [ ] = { "project", "actions", "workspace", "game", "pattern", "score", "mixer", "txt" };
 	workshop::action_registry registry;
@@ -290,7 +291,7 @@ void tests::content_double_click_names_the_file ( check& report ) {
 	for ( const content::kind_ending& one : content::kinds_endings )
 		opening += !workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( one.ending ).take ( ) ).empty ( );
 
-	report.same ( opening, 28, "no other picture, model, sound, font, map or motion file opens with one" );
+	report.same ( opening, 29, "no other picture, model, sound, font, map, motion or material file opens with one" );
 
 	for ( const char* ending : closed )
 		report.expect ( workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( ending ).take ( ) ).empty ( ), stock::writer ( ).add ( "a ." ).add ( ending ).add ( " file is only picked" ).take ( ).get ( ) );

@@ -269,10 +269,10 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 		return action_line ( "entity_create_model" ).text ( "path", path ).take ( );
 
 	if ( models::wires_is ( path ) )
-		return stock::text ( "graph_open path=" );
+		return action_line ( "graph_open" ).text ( "path", path ).take ( );
 
 	if ( kind == listing_kind::MATERIAL )
-		return stock::text ( "material_open path=" );
+		return action_line ( "material_open" ).text ( "path", path ).take ( );
 
 	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) )
 		return action_line ( "entity_create_sheet" ).text ( "path", path ).take ( );
