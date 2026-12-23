@@ -1572,6 +1572,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	shaped_let_go ( paint.meshes );
 	priming_step ( paint.meshes );
 	materials_gather ( paint.meshes );
+	materials_watch ( paint.meshes, paint.width, paint.height );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ )
 		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.air.on && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )

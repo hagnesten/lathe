@@ -5,6 +5,7 @@
 
 #define FILMING_TESTS_WIDTH 64
 #define FILMING_TESTS_HEIGHT 48
+#define FILMING_TESTS_TURNS 40
 
 namespace tests {
 
@@ -14,6 +15,15 @@ namespace tests {
 		code::live_screen screens [ 2 ];
 		stock::text root;
 		int32_t owners = 0;
+
+	};
+
+	struct filming_wall {
+
+		play::play_state* game = nullptr;
+		code::live_screen screen;
+		stock::text root;
+		int32_t drawn = 0;
 
 	};
 
@@ -27,7 +37,7 @@ namespace tests {
 
 	bool filming_film ( const stock::text& folder, const char* name, int32_t frames, double rate, bool sound, check& report );
 
-	bool filming_start ( filming_bench& bench, const char* scene, check& report );
+	bool filming_start ( filming_bench& bench, const char* scene, check& report, code::module_entry module = nullptr );
 
 	bool filming_cell ( filming_bench& bench, const char* name, lathe::film& out );
 
@@ -42,6 +52,16 @@ namespace tests {
 	void filming_shows_the_frame_of_the_moment ( check& report );
 
 	void filming_shows_on_solid_things ( check& report );
+
+	bool filming_wall_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void filming_shows_on_materials ( check& report );
+
+	void filming_menu_glue ( lathe::context& at );
+
+	int32_t filming_menu_entry ( lathe::registry* into );
+
+	void filming_shows_in_the_interface ( check& report );
 
 	bool filming_pair_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 

@@ -1,4 +1,5 @@
 #include "tests/filming_tests/filming_tests.h"
+#include "tests/build_tests/build_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/needs_tests/needs_tests.h"
 #include "tests/shell_tests/shell_tests.h"
@@ -72,10 +73,13 @@ bool tests::filming_film ( const stock::text& folder, const char* name, int32_t 
 
 }
 
-bool tests::filming_start ( filming_bench& bench, const char* scene, check& report ) {
+bool tests::filming_start ( filming_bench& bench, const char* scene, check& report, code::module_entry module ) {
 
 	stock::list < code::module_entry > modules;
 	stock::text why;
+
+	if ( module )
+		modules.push ( module );
 
 	world::world_start ( bench.authored );
 
@@ -266,6 +270,126 @@ void tests::filming_shows_on_solid_things ( check& report ) {
 
 }
 
+bool tests::filming_wall_fill ( graphics::canvas& paint, gpu::commands, void* given ) {
+
+	filming_wall& wall = *static_cast < filming_wall* > ( given );
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	paint.content_root = wall.root;
+	paint.pictures.patient = true;
+
+	while ( world::query_each ( *wall.game->in, wall.game->in->types.film, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::film cell;
+
+			world::cells_read ( *wall.game->in, chunk.ids [ r ], wall.game->in->types.film, cell );
+			cell.time = wall.drawn < FILMING_TESTS_TURNS - 1 ? 0.05 : 0.95;
+			world::cells_write ( *wall.game->in, chunk.ids [ r ], wall.game->in->types.film, cell );
+
+		}
+
+	}
+
+	wall.drawn++;
+	play::play_draw ( *wall.game->in, wall.game->plan, wall.game->host, wall.screen, paint, 0.0f, 0.0f, FILMING_TESTS_WIDTH, FILMING_TESTS_HEIGHT, play::play_shown_time ( *wall.game ), &wall.game->smooth );
+
+	return true;
+
+}
+
+void tests::filming_shows_on_materials ( check& report ) {
+
+	const char* materials [ 2 ] = { "lathe material 1\npicture \"shot.film\"\nrough 1\n", "lathe material 1\ncolor 0 0 0 1\nglow 1 1 1 1\nglow_picture \"wall\"\nrough 1\n" };
+	const char* screens [ 2 ] = { "", "@1 film.screen \"wall\"\n" };
+	const char* kinds [ 2 ] = { "picture", "glow, by the name of its screen," };
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+	gpu::device on = reference_device_open ( report );
+
+	for ( int32_t k = 0; k < 2 && gpu::device_valid ( on ); k++ ) {
+
+		filming_bench bench;
+		stock::text why;
+		int32_t reds [ 2 ] = { };
+		stock::text scene = stock::writer ( ).add ( "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 0 0\n@1 scale.value 6 6 0.1\n@1 mesh_3d.shape 0\n@1 mesh_3d.color 1 1 1 1\n@1 material_3d.file \"wall.material\"\n@1 film.file \"shot.film\"\n@1 film.playing false\n" ).add ( screens [ k ] ).add ( "@2 entity\n@2 name.value \"eye\"\n@2 position.value 0 0 3\n@2 camera_3d.field_y 50\n@3 entity\n@3 name.value \"sun\"\n@3 position.value 0 2 3\n@3 light_3d.kind 0\n" ).take ( );
+
+		if ( !films_bench_start ( bench.folder, report ) || !filming_film ( bench.folder.root, "shot.film", 10, 10.0, false, report ) )
+			break;
+
+		build_write ( bench.folder.root, "wall.material", materials [ k ] );
+
+		if ( !filming_start ( bench, scene.get ( ), report ) )
+			break;
+
+		for ( int32_t i = 0; i < 2; i++ ) {
+
+			filming_wall wall;
+			stock::list < uint8_t > pixels;
+
+			wall.game = &bench.play;
+			wall.root = bench.folder.root;
+
+			bool drawn = graphics::offscreen_draw ( on, FILMING_TESTS_WIDTH, FILMING_TESTS_HEIGHT, clear, filming_wall_fill, &wall, pixels, why, FILMING_TESTS_TURNS - 1 + i );
+
+			if ( !report.expect ( drawn, drawn ? "it is drawn" : why.get ( ) ) )
+				return gpu::device_close ( on );
+
+			reds [ i ] = pixels [ ( FILMING_TESTS_HEIGHT / 2 * FILMING_TESTS_WIDTH + FILMING_TESTS_WIDTH / 2 ) * 4 ];
+
+		}
+
+		report.expect ( reds [ 1 ] > reds [ 0 ] + 20, stock::writer ( ).add ( "a material with the film as its " ).add ( kinds [ k ] ).add ( " still shows the frame of the moment after " ).number ( FILMING_TESTS_TURNS ).add ( " pictures, from " ).number ( reds [ 0 ] ).add ( " red to " ).number ( reds [ 1 ] ).take ( ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
+void tests::filming_menu_glue ( lathe::context& at ) {
+
+	lathe::ui screen;
+
+	screen.at = &at;
+	screen.picture ( "wall", static_cast < float > ( FILMING_TESTS_WIDTH ), static_cast < float > ( FILMING_TESTS_HEIGHT ) );
+
+}
+
+int32_t tests::filming_menu_entry ( lathe::registry* into ) {
+
+	lathe::system_info menu;
+
+	menu.name = "filming_menu";
+	menu.when = lathe::phase::FRAME;
+	menu.run = filming_menu_glue;
+
+	return into->calls->system_add ( into, &menu ) >= 0 ? 0 : 1;
+
+}
+
+void tests::filming_shows_in_the_interface ( check& report ) {
+
+	filming_bench bench;
+	lathe::film cell;
+	const char* scene = "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 film.file \"shot.film\"\n@1 film.screen \"wall\"\n@1 film.playing false\n";
+
+	if ( !films_bench_start ( bench.folder, report ) || !filming_film ( bench.folder.root, "shot.film", 10, 10.0, false, report ) || !filming_start ( bench, scene, report, filming_menu_entry ) || !filming_cell ( bench, "screen", cell ) )
+		return;
+
+	const int32_t frames [ 3 ] = { 0, 7, 3 };
+
+	for ( int32_t frame : frames ) {
+
+		cell.time = frame * 0.1 + 0.05;
+		filming_set ( bench, "screen", cell );
+		report.same ( filming_frame ( bench, report ), frame, "an interface picture that names the screen shows the frame of the moment" );
+
+	}
+
+}
+
 bool tests::filming_pair_fill ( graphics::canvas& paint, gpu::commands, void* given ) {
 
 	filming_pair& pair = *static_cast < filming_pair* > ( given );
@@ -444,6 +568,8 @@ void tests::filming_tests ( suite& into ) {
 	into.add ( "filming_time_is_kept", filming_time_is_kept );
 	into.add ( "filming_shows_the_frame_of_the_moment", filming_shows_the_frame_of_the_moment );
 	into.add ( "filming_shows_on_solid_things", filming_shows_on_solid_things );
+	into.add ( "filming_shows_on_materials", filming_shows_on_materials );
+	into.add ( "filming_shows_in_the_interface", filming_shows_in_the_interface );
 	into.add ( "filming_two_games_show_their_own_frames", filming_two_games_show_their_own_frames );
 	into.add ( "filming_sound_stays_with_the_picture", filming_sound_stays_with_the_picture );
 	into.add ( "filming_actions_make_and_place", filming_actions_make_and_place );

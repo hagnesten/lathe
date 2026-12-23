@@ -297,7 +297,7 @@ void tests::importers_go_through_the_cache_and_settings ( check& report ) {
 		int32_t cooked = content::serving_now.cooked.load ( );
 		int32_t reused = content::serving_now.reused.load ( );
 
-		report.expect ( content::kinds_of ( path ) == content::asset_kind::PICTURE && content::links_role ( path ) == content::link_role::ASSET && content::kinds_patterns ( ).find ( "*.dots9;" ) >= 0, "with an importer it is a picture everywhere" );
+		report.expect ( content::kinds_of ( path ) == content::asset_kind::PICTURE && content::links_role ( path ) == content::link_role::ASSET && content::kinds_patterns ( ).find ( "*.dots9;" ) >= 0 && content::kinds_patterns_of ( content::asset_kind::PICTURE ).ends ( ";*.dots9" ) && content::kinds_patterns_of ( content::asset_kind::MODEL ).find ( "dots9" ) < 0, "with an importer it is a picture everywhere" );
 		report.expect ( content::mounting_load ( path, bytes ) == os::file_error::NONE && image::decoding_plain ( bytes.data ( ), bytes.count ( ), picture, why ) && picture.width == TEACHING_TESTS_SIDE, "and loads as one" );
 		report.expect ( content::mounting_load ( path, bytes ) == os::file_error::NONE && content::serving_now.cooked.load ( ) == cooked + 1 && content::serving_now.reused.load ( ) == reused + 1, "the second time from the cache" );
 

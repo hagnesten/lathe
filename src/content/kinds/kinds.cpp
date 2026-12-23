@@ -67,6 +67,25 @@ stock::text content::kinds_patterns ( ) {
 
 }
 
+stock::text content::kinds_patterns_of ( asset_kind kind, asset_kind other ) {
+
+	stock::writer out;
+	stock::list < taught_reader > taught;
+
+	for ( const kind_ending& one : kinds_endings )
+		if ( one.kind == kind || ( other != asset_kind::NONE && one.kind == other ) )
+			out.add ( out.size ( ) > 0 ? ";*." : "*." ).add ( one.ending );
+
+	teaching_list ( taught );
+
+	for ( const taught_reader& one : taught )
+		if ( one.kind == kind || ( other != asset_kind::NONE && one.kind == other ) )
+			out.add ( out.size ( ) > 0 ? ";*." : "*." ).add ( one.ending );
+
+	return out.take ( );
+
+}
+
 const char* content::kinds_name ( asset_kind kind ) {
 
 	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map", "grade", "machine", "ragdoll", "rig", "rove", "stances", "material", "profile", "take", "table", "data", "tiles", "grains", "cels", "film", "cells" };

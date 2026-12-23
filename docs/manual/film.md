@@ -1,6 +1,6 @@
 # Films
 
-A film is a file of moving pictures, with sound or without. A `film` component plays one, and anything that shows a picture shows it: a sprite, an upright card, an interface picture.
+A film is a file of moving pictures, with sound or without. A `film` component plays one, and anything that shows a picture shows it: a sprite, an upright card, a material, an interface picture.
 
 ![A cinema scene in the Game view: a lighthouse film on the screen, with the Screen entity's film in the inspector](../media/film.png)
 
@@ -20,7 +20,7 @@ Drop a film from the Content view on the scene. A double click only shows it in 
 | `playing`, `loop` | Whether time goes on, and whether it starts over at the end |
 | `ended` | On once it has reached its end, off when it plays again |
 
-Every sprite, card or interface picture that names the file, or the screen, shows the frame of the moment. One film on ten screens is read once.
+Every sprite, card or interface picture that names the file, or the screen, shows the frame of the moment. So does a [material](materials.md) whose `picture` or `glow_picture` names one, on any solid or model it is put on; a glow makes a screen that lights up. When several games run in one window, as with two players in the editor, a material shows the film of the first. One film on ten screens is read once.
 
 On an entity that also has a `sound_3d`, the film is heard from where the entity is, with that component's distances, cone and volume; its `clip` stays empty. Without one it is heard the same everywhere.
 

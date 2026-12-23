@@ -27,8 +27,6 @@
 #define EDITING_ZOOM_MOST 200
 #define EDITING_SHOT_SETTLE 20000000000ll
 #define EDITING_SHOT_REST 2000000
-#define EDITING_MODELS "*.gltf;*.glb;*.fbx;*.obj;*.dae;*.3ds;*.dxf;*.step;*.stp;*.ifc;*.iges;*.igs;*.stl;*.ply;*.abc;*.vdb;*.usd;*.usda;*.usdc;*.usdz;*.outfit;*.tree"
-#define EDITING_FILMS "*.film;*.webm;*.mkv;*.mp4;*.m4v;*.mov;*.ivf"
 #define EDITING_SOUNDS "*.wav;*.aiff;*.aif;*.flac;*.mp3;*.ogg;*.tone"
 
 namespace program {
@@ -106,6 +104,8 @@ namespace program {
 	void editing_draw ( workshop::shell& made, graphics::canvas& paint, gpu::device on, gpu::commands list, gpu::texture into, int32_t width, int32_t height );
 
 	void editing_settle_frames ( workshop::shell& made, int32_t width, int32_t height );
+
+	void editing_settle_files ( workshop::shell& made, int64_t until );
 
 	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference, const char* carry, int32_t profile );
 

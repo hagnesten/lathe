@@ -50,6 +50,8 @@ namespace content {
 
 	stock::text kinds_patterns ( );
 
+	stock::text kinds_patterns_of ( asset_kind kind, asset_kind other = asset_kind::NONE );
+
 	const char* kinds_name ( asset_kind kind );
 
 	asset_kind kinds_named ( const char* letters, int32_t size );

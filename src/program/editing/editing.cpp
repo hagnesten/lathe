@@ -200,6 +200,8 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		if ( shot && ( ahead > 0 || record ) ) {
 
+			workshop::shell_assets ( *made );
+			editing_settle_files ( *made, os::clock_now ( ) + EDITING_SHOT_SETTLE );
 			workshop::shell_play ( *made, true );
 			workshop::shell_play_ticks ( *made, ahead );
 			made->play.paused = !record;
@@ -674,7 +676,7 @@ void program::editing_body_browse ( const doing_state& state, workshop::shell& m
 
 	made.animation.body_browse = false;
 
-	if ( one.valid ( ) && editing_pick_inside ( state, made, shown, "Pick a model to borrow clips from", "Models", EDITING_MODELS, relative ) )
+	if ( one.valid ( ) && editing_pick_inside ( state, made, shown, "Pick a model to borrow clips from", "Models", content::kinds_patterns_of ( content::asset_kind::MODEL ).get ( ), relative ) )
 		workshop::shell_act ( made, workshop::action_line ( "body_borrow" ).entity ( "id", world::scene_key ( *made.doc->in, one ) ).text ( "path", relative ) );
 
 }
@@ -686,7 +688,7 @@ void program::editing_outfit_browse ( const doing_state& state, workshop::shell&
 
 	made.animation.outfit_browse = stock::text ( );
 
-	if ( editing_pick_inside ( state, made, shown, "Pick a model to wear", "Models", EDITING_MODELS, relative ) )
+	if ( editing_pick_inside ( state, made, shown, "Pick a model to wear", "Models", content::kinds_patterns_of ( content::asset_kind::MODEL ).get ( ), relative ) )
 		workshop::shell_act ( made, workshop::action_line ( "outfit_piece" ).entity ( "id", made.selected ).text ( "slot", slot ).text ( "model", relative ) );
 
 }
@@ -744,9 +746,9 @@ void program::editing_turned_browse ( const doing_state& state, workshop::shell&
 	bool model = field == "model";
 	const char* title = sheet ? "Pick a turned sheet" : model ? "Pick a model" : "Pick a palette picture";
 	const char* kinds = sheet ? "Turned sheets" : model ? "Models" : "Pictures";
-	const char* pattern = sheet ? "*.turned" : model ? EDITING_MODELS : "*.png;*.bmp;*.tga";
+	stock::text pattern = sheet ? stock::text ( "*.turned" ) : content::kinds_patterns_of ( model ? content::asset_kind::MODEL : content::asset_kind::PICTURE );
 
-	if ( !editing_pick_inside ( state, made, shown, title, kinds, pattern, relative ) )
+	if ( !editing_pick_inside ( state, made, shown, title, kinds, pattern.get ( ), relative ) )
 		return;
 
 	if ( sheet )
@@ -767,12 +769,12 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 	bool shading = field == "shading";
 	bool code = field == "code" || shading;
 	const char* title = material ? "Pick a material" : code ? "Pick the code" : "Pick a picture";
-	const char* kinds = material ? "Materials" : shading ? "Shader code" : code ? "Shader code and graphs" : "Pictures";
-	const char* pattern = material ? "*.material" : shading ? "*.shade" : code ? "*.shade;*.wires" : "*.png;*.jpg;*.bmp;*.tga";
+	const char* kinds = material ? "Materials" : shading ? "Shader code" : code ? "Shader code and graphs" : "Pictures and films";
+	stock::text pattern = material ? stock::text ( "*.material" ) : shading ? stock::text ( "*.shade" ) : code ? stock::text ( "*.shade;*.wires" ) : content::kinds_patterns_of ( content::asset_kind::PICTURE, content::asset_kind::FILM );
 
 	made.surfacing.browse = stock::text ( );
 
-	if ( !editing_pick_inside ( state, made, shown, title, kinds, pattern, relative ) )
+	if ( !editing_pick_inside ( state, made, shown, title, kinds, pattern.get ( ), relative ) )
 		return;
 
 	if ( field == "path" )
@@ -796,7 +798,7 @@ void program::editing_tree_browse ( const doing_state& state, workshop::shell& m
 
 	made.planting.browse = stock::text ( );
 
-	if ( !editing_pick_inside ( state, made, shown, tree ? "Pick a tree" : "Pick a picture", tree ? "Trees" : "Pictures", tree ? "*.tree" : "*.png;*.jpg;*.bmp;*.tga", relative ) )
+	if ( !editing_pick_inside ( state, made, shown, tree ? "Pick a tree" : "Pick a picture", tree ? "Trees" : "Pictures", tree ? "*.tree" : content::kinds_patterns_of ( content::asset_kind::PICTURE ).get ( ), relative ) )
 		return;
 
 	if ( tree )
@@ -817,7 +819,7 @@ void program::editing_graph_browse ( const doing_state& state, workshop::shell& 
 
 	made.graphing.browse = stock::text ( );
 
-	if ( !editing_pick_inside ( state, made, shown, graph ? "Pick a material graph" : code ? "Pick shader code" : "Pick a picture", graph ? "Material graphs" : code ? "Shader code" : "Pictures", graph ? "*.wires" : code ? "*.shade" : "*.png;*.jpg;*.bmp;*.tga", relative ) )
+	if ( !editing_pick_inside ( state, made, shown, graph ? "Pick a material graph" : code ? "Pick shader code" : "Pick a picture", graph ? "Material graphs" : code ? "Shader code" : "Pictures and films", graph ? "*.wires" : code ? "*.shade" : content::kinds_patterns_of ( content::asset_kind::PICTURE, content::asset_kind::FILM ).get ( ), relative ) )
 		return;
 
 	if ( part == "path" )
@@ -908,7 +910,7 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 
 		stock::text place = field.part ( stock::length ( INTRODUCING_BROWSE ), field.size ( ) - stock::length ( INTRODUCING_BROWSE ) );
 
-		if ( editing_pick_inside ( state, made, shown, "Pick a film", "Films", EDITING_FILMS, relative ) )
+		if ( editing_pick_inside ( state, made, shown, "Pick a film", "Films", content::kinds_patterns_of ( content::asset_kind::FILM ).get ( ), relative ) )
 			workshop::shell_act ( made, workshop::action_line ( "intro_set" ).text ( "path", relative ).text ( "at", place ) );
 
 		return;
@@ -1666,6 +1668,17 @@ void program::editing_say_spent ( const editing_spent& spent, int32_t frames ) {
 
 }
 
+void program::editing_settle_files ( workshop::shell& made, int64_t until ) {
+
+	while ( ( made.intake.busy || !made.intake.waiting.empty ( ) ) && os::clock_now ( ) < until ) {
+
+		workshop::shell_intake ( made );
+		os::clock_rest ( EDITING_SHOT_REST );
+
+	}
+
+}
+
 int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference, const char* carry, int32_t profile ) {
 
 	gpu::device_options options;
@@ -1680,12 +1693,7 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	int64_t until = os::clock_now ( ) + EDITING_SHOT_SETTLE;
 
-	while ( ( made.intake.busy || !made.intake.waiting.empty ( ) ) && os::clock_now ( ) < until ) {
-
-		workshop::shell_intake ( made );
-		os::clock_rest ( EDITING_SHOT_REST );
-
-	}
+	editing_settle_files ( made, until );
 
 	while ( made.analysis.busy && os::clock_now ( ) < until ) {
 

@@ -117,6 +117,10 @@ namespace graphics {
 
 	void materials_gather ( mesh_drawer& drawer );
 
+	bool materials_names ( const mesh_drawer& drawer, const material_slot& look, stock::name picture );
+
+	void materials_watch ( mesh_drawer& drawer, int32_t width, int32_t height );
+
 	bool materials_upload ( mesh_drawer& drawer, gpu::commands list );
 
 	bool materials_send ( mesh_drawer& drawer, gpu::commands list, const void* from, int32_t size, gpu::buffer& into );

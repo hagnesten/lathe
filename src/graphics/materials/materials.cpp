@@ -288,6 +288,50 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 
 }
 
+bool graphics::materials_names ( const mesh_drawer& drawer, const material_slot& look, stock::name picture ) {
+
+	for ( int32_t p = 0; p < MATERIAL_COVER; p++ )
+		if ( materials_shows ( p ) && look.pictures [ p ] == picture )
+			return true;
+
+	if ( look.paint < 0 )
+		return false;
+
+	for ( const models::material& layer : look.look.over )
+		for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ )
+			if ( materials_shows ( p ) && stock::name ( layer.pictures [ p ] ) == picture )
+				return true;
+
+	for ( const paint_picture& one : drawer.paints [ look.paint ].program.pictures )
+		if ( one.shown && stock::name ( paints_picture ( look.look, one ) ) == picture )
+			return true;
+
+	return false;
+
+}
+
+void graphics::materials_watch ( mesh_drawer& drawer, int32_t width, int32_t height ) {
+
+	for ( mesh_picture_slot& one : drawer.picture_files ) {
+
+		bool watched = false;
+
+		if ( one.live_version == 0 || !one.shown )
+			continue;
+
+		for ( int32_t i = 0; i < drawer.looks.count ( ) && !watched; i++ )
+			watched = drawer.looks [ i ].finish.used == gpu::frame_number ( drawer.on ) && materials_names ( drawer, drawer.looks [ i ], one.path );
+
+		if ( !watched )
+			continue;
+
+		one.used = drawer.turn;
+		sights_whole ( one.sight, static_cast < float > ( width ), static_cast < float > ( height ) );
+
+	}
+
+}
+
 bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 	bool fine = true;
