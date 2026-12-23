@@ -50,6 +50,28 @@ bool code::ir_is_terminator ( ir_op op ) {
 
 }
 
+code::ir_op code::ir_opposite ( ir_op compare ) {
+
+	switch ( compare ) {
+
+		case ir_op::EQ: return ir_op::NE;
+		case ir_op::NE: return ir_op::EQ;
+		case ir_op::LT_S: return ir_op::GE_S;
+		case ir_op::GE_S: return ir_op::LT_S;
+		case ir_op::GT_S: return ir_op::LE_S;
+		case ir_op::LE_S: return ir_op::GT_S;
+		case ir_op::LT_U: return ir_op::GE_U;
+		case ir_op::GE_U: return ir_op::LT_U;
+		case ir_op::GT_U: return ir_op::LE_U;
+		case ir_op::LE_U: return ir_op::GT_U;
+		case ir_op::FEQ: return ir_op::FNE;
+		case ir_op::FNE: return ir_op::FEQ;
+		default: return ir_op::NOP;
+
+	}
+
+}
+
 bool code::ir_is_compare ( ir_op op ) {
 
 	return op >= ir_op::EQ && op <= ir_op::FGE;

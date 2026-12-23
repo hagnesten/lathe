@@ -341,6 +341,8 @@ namespace code {
 
 	bool ir_is_compare ( ir_op op );
 
+	ir_op ir_opposite ( ir_op compare );
+
 	bool ir_has_effect ( ir_op op );
 
 	bool ir_takes_list ( ir_op op );

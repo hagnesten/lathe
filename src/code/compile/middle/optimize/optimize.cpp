@@ -139,6 +139,19 @@ int32_t code::optimize_make_constant ( ir_function& into, ir_type type, int64_t 
 
 }
 
+int32_t code::optimize_truth ( const ir_function& from, const ir_instruction& one ) {
+
+	int64_t number = 0;
+
+	if ( ( one.op != ir_op::EQ && one.op != ir_op::NE ) || !optimize_constant ( from, one.b, number ) || number != 0 )
+		return -1;
+
+	int32_t asked = from.values [ one.a ].op == ir_op::EXTEND_U ? from.values [ one.a ].a : one.a;
+
+	return from.values [ asked ].type == ir_type::B ? asked : -1;
+
+}
+
 bool code::optimize_fold_one ( ir_function& into, int32_t value, int32_t& replacement ) {
 
 	const ir_instruction one = into.values [ value ];
@@ -281,17 +294,23 @@ bool code::optimize_fold_one ( ir_function& into, int32_t value, int32_t& replac
 		case ir_op::GT_U:
 		case ir_op::GE_U: {
 
-			if ( ( one.op == ir_op::NE || one.op == ir_op::EQ ) && kb && b == 0 && one.a >= 0 ) {
+			int32_t truth_of = optimize_truth ( into, one );
 
-				const ir_instruction& inner = into.values [ one.a ];
+			if ( truth_of >= 0 && one.op == ir_op::NE ) {
 
-				if ( inner.op == ir_op::EXTEND_U && inner.a >= 0 && into.values [ inner.a ].type == ir_type::B && one.op == ir_op::NE ) {
+				replacement = truth_of;
 
-					replacement = inner.a;
+				return true;
 
-					return true;
+			}
 
-				}
+			if ( truth_of >= 0 && into.stage != ir_stage::WRITTEN && ir_opposite ( into.values [ truth_of ].op ) != ir_op::NOP ) {
+
+				into.values [ value ].op = ir_opposite ( into.values [ truth_of ].op );
+				into.values [ value ].a = into.values [ truth_of ].a;
+				into.values [ value ].b = into.values [ truth_of ].b;
+
+				return true;
 
 			}
 
@@ -635,9 +654,149 @@ bool code::optimize_dead ( ir_function& into ) {
 	return changed;
 
 }
+
+void code::optimize_known ( ir_function& into, int32_t block, int32_t target, int32_t condition, bool truth ) {
+
+	for ( int32_t at : into.blocks [ target ].code ) {
+
+		const ir_instruction phi = into.values [ at ];
+
+		if ( phi.op != ir_op::PHI )
+			continue;
+
+		for ( int32_t i = 0; i < phi.count; i++ ) {
+
+			if ( into.operands [ phi.first + i * 2 ] != block || into.operands [ phi.first + i * 2 + 1 ] != condition )
+				continue;
+
+			int32_t known = optimize_make_constant ( into, ir_type::B, truth ? 1 : 0 );
+
+			into.operands [ phi.first + i * 2 + 1 ] = known;
+
+		}
+
+	}
+
+}
+
+bool code::optimize_shorten ( ir_function& into, int32_t block, const stock::list < int32_t >& uses ) {
+
+	if ( into.blocks [ block ].code.count ( ) != 2 )
+		return false;
+
+	int32_t asked = into.blocks [ block ].code [ 0 ];
+	const ir_instruction phi = into.values [ asked ];
+	const ir_instruction last = into.values [ into.blocks [ block ].code [ 1 ] ];
+	bool changed = false;
+
+	if ( phi.op != ir_op::PHI || last.op != ir_op::BRANCH || last.a != asked || uses [ asked ] != 1 )
+		return false;
+
+	for ( int32_t i = 0; i < phi.count; i++ ) {
+
+		int32_t before = into.operands [ phi.first + i * 2 ];
+		int64_t truth = 0;
+
+		if ( !optimize_constant ( into, into.operands [ phi.first + i * 2 + 1 ], truth ) || ir_invoke_pad ( into, before ) >= 0 )
+			continue;
+
+		ir_instruction& way = into.values [ into.blocks [ before ].code.back ( ) ];
+		int32_t target = static_cast < int32_t > ( truth ? last.number : last.extra );
+		bool jumps = way.op == ir_op::JUMP && way.number == block;
+		bool branches = way.op == ir_op::BRANCH && ( way.number == block ) != ( way.extra == block ) && way.number != target && way.extra != target;
+
+		if ( target == block || ( !jumps && !branches ) )
+			continue;
+
+		if ( way.number == block )
+			way.number = target;
+		else
+			way.extra = target;
+
+		for ( int32_t at : into.blocks [ target ].code ) {
+
+			ir_instruction& joined = into.values [ at ];
+
+			if ( joined.op != ir_op::PHI )
+				continue;
+
+			int32_t first = into.operands.count ( );
+
+			for ( int32_t k = 0; k < joined.count; k++ ) {
+
+				int32_t from = into.operands [ joined.first + k * 2 ];
+				int32_t value = into.operands [ joined.first + k * 2 + 1 ];
+
+				into.operands.push ( from );
+				into.operands.push ( value );
+
+				if ( from == block ) {
+
+					into.operands.push ( before );
+					into.operands.push ( value );
+
+				}
+
+			}
+
+			joined.count = ( into.operands.count ( ) - first ) / 2;
+			joined.first = first;
+
+		}
+
+		changed = true;
+
+	}
+
+	return changed;
+
+}
+
+bool code::optimize_ways ( ir_function& into ) {
+
+	stock::list < int32_t > uses;
+	bool changed = false;
+
+	for ( int32_t b = 0; b < into.blocks.count ( ); b++ ) {
+
+		if ( !into.blocks [ b ].alive || into.blocks [ b ].code.empty ( ) )
+			continue;
+
+		ir_instruction& last = into.values [ into.blocks [ b ].code.back ( ) ];
+
+		if ( last.op != ir_op::BRANCH || last.number == last.extra )
+			continue;
+
+		int32_t yes = static_cast < int32_t > ( last.number );
+		int32_t no = static_cast < int32_t > ( last.extra );
+		int32_t condition = last.a;
+		int32_t truth = into.values [ condition ].op == ir_op::EQ ? optimize_truth ( into, into.values [ condition ] ) : -1;
+
+		if ( truth >= 0 ) {
+
+			last.a = truth;
+			last.number = no;
+			last.extra = yes;
+
+		}
+
+		optimize_known ( into, b, yes, condition, true );
+		optimize_known ( into, b, no, condition, false );
+
+	}
+
+	ssa_uses ( into, uses );
+
+	for ( int32_t b = 0; b < into.blocks.count ( ); b++ )
+		changed = ( into.blocks [ b ].alive && optimize_shorten ( into, b, uses ) ) || changed;
+
+	return changed;
+
+}
+
 bool code::optimize_branches ( ir_function& into ) {
 
-	bool changed = false;
+	bool changed = into.stage != ir_stage::WRITTEN && optimize_ways ( into );
 
 	for ( ir_block& block : into.blocks ) {
 

@@ -17,6 +17,8 @@ namespace tests {
 
 	void addresses_take_two_registers_and_an_offset ( check& report );
 
+	void comparisons_are_asked_once ( check& report );
+
 	void operands_tests ( suite& into );
 
 }

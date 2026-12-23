@@ -186,10 +186,41 @@ void tests::addresses_take_two_registers_and_an_offset ( check& report ) {
 
 }
 
+void tests::comparisons_are_asked_once ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		extern "C" int neither ( int a, int b ) { bool one = a > 3 || b > 3; if ( !one ) return 7; return 2; }
+		extern "C" int not_less ( float a, float b ) { if ( !( a < b ) ) return 7; return 2; }
+		extern "C" int marked ( bool* mark, int a, int b ) { *mark = *mark || a != 1 || b != 2; return *mark ? 5 : 6; }
+	)", program, report ) ) {
+
+		int32_t ( *neither ) ( int32_t, int32_t ) = reinterpret_cast < int32_t ( * ) ( int32_t, int32_t ) > ( back_function ( program, "neither" ) );
+		int32_t ( *not_less ) ( float, float ) = reinterpret_cast < int32_t ( * ) ( float, float ) > ( back_function ( program, "not_less" ) );
+		int32_t ( *marked ) ( bool*, int32_t, int32_t ) = reinterpret_cast < int32_t ( * ) ( bool*, int32_t, int32_t ) > ( back_function ( program, "marked" ) );
+		bool mark = false;
+
+		report.same ( operands_count ( program, "neither", code::machine_op::SETCC ) + operands_count ( program, "neither", code::machine_op::TEST ), 0, "each comparison leads straight to its answer" );
+		report.same ( neither ( 1, 2 ) * 100 + neither ( 4, 0 ) * 10 + neither ( 0, 4 ), 722, "only two small numbers are neither" );
+		report.same ( not_less ( 1.0f, 2.0f ) * 100 + not_less ( 2.0f, 1.0f ) * 10 + not_less ( __builtin_nanf ( "" ), 1.0f ), 277, "1 is less, 2 is not, and nothing is less than 1 when it is no number" );
+		report.same ( marked ( &mark, 1, 2 ) * 10 + ( mark ? 1 : 0 ), 60, "nothing changed" );
+		report.same ( marked ( &mark, 1, 3 ) * 10 + ( mark ? 1 : 0 ), 51, "the second changed" );
+		report.same ( marked ( &mark, 1, 2 ) * 10 + ( mark ? 1 : 0 ), 51, "and the mark stays" );
+		report.same ( operands_count ( program, "not_less", code::machine_op::SETCC ), 0, "the branch reads the flags" );
+		report.same ( operands_count ( program, "marked", code::machine_op::SETCC ), 1, "only the last answer is worked out, the others are known where they lead" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::operands_tests ( suite& into ) {
 
 	into.add ( "values_are_read_where_they_are_used", values_are_read_where_they_are_used );
 	into.add ( "values_are_read_before_they_change", values_are_read_before_they_change );
 	into.add ( "addresses_take_two_registers_and_an_offset", addresses_take_two_registers_and_an_offset );
+	into.add ( "comparisons_are_asked_once", comparisons_are_asked_once );
 
 }
