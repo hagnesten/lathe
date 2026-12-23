@@ -1,5 +1,6 @@
 #include "net/prediction/rewinding/rewinding.h"
 #include "net/prediction/ahead/ahead.h"
+#include "net/replication/parentage/parentage.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/probing/probing.h"
@@ -23,28 +24,32 @@ void net::rewind_record ( rewind_history& of, world::world& in, int64_t tick ) {
 		return;
 
 	rewind_frame& frame = of.frames [ static_cast < int32_t > ( tick % of.frames.count ( ) ) ];
-	const int32_t shot_at [ 2 ] = { in.types.collider_3d, in.types.skeleton_3d };
+	const int32_t kinds [ 2 ] = { in.types.net_entity, in.types.net_part };
+	const int32_t moves [ 3 ] = { in.types.collider_3d, in.types.skeleton_3d, in.types.children };
 
 	frame.tick = tick;
 	frame.poses.clear ( );
 
-	for ( int32_t type : shot_at ) {
+	for ( int32_t at = 0; at < 6; at++ ) {
 
+		int32_t which = at / 2;
 		world::query all;
 		world::query_walk walk;
 		world::query_chunk chunk;
 
-		if ( type < 0 )
-			continue;
-
-		world::query_add ( all, type, world::query_access::READ );
-		world::query_add ( all, in.types.net_entity, world::query_access::READ );
+		world::query_add ( all, moves [ which ], world::query_access::READ );
+		world::query_add ( all, kinds [ at % 2 ], world::query_access::READ );
 		world::query_add ( all, in.types.position, world::query_access::READ );
+
+		for ( int32_t before = 0; before < which; before++ )
+			world::query_add ( all, moves [ before ], world::query_access::WITHOUT );
+
+		if ( at % 2 == 1 )
+			world::query_add ( all, kinds [ 0 ], world::query_access::WITHOUT );
 
 		while ( world::query_next ( in, all, walk, chunk ) )
 			for ( int32_t r = 0; r < chunk.count; r++ )
-				if ( type == shot_at [ 0 ] || shot_at [ 0 ] < 0 || !world::world_has ( in, chunk.ids [ r ], shot_at [ 0 ] ) )
-					rewind_keep ( frame, in, chunk.ids [ r ] );
+				rewind_keep ( frame, in, chunk.ids [ r ] );
 
 	}
 
@@ -103,6 +108,8 @@ void net::rewind_keep ( rewind_frame& into, const world::world& in, world::entit
 	const uint8_t* turn = in.types.rotation >= 0 ? world::world_read ( in, who, in.types.rotation ) : nullptr;
 
 	pose.who = who;
+	pose.above = world::hierarchy_parent ( in, who );
+	pose.owner = parentage_owner ( in, who );
 	stock::bytes_copy ( pose.place, world::world_read ( in, who, in.types.position ), 24 );
 
 	if ( turn ) {
@@ -164,16 +171,26 @@ void net::rewind_places ( rewind_history& of, const world::world& in, double whe
 	if ( !first )
 		return;
 
-	for ( const rewind_pose& pose : first->poses ) {
+	int32_t shooter = parentage_owner ( in, keep );
+	stock::list < moved_pose > carried;
 
-		if ( pose.who == keep || ahead_covers ( in, keep, pose.who, 1.0 ) || !world::world_has ( in, pose.who, in.types.position ) )
+	for ( int32_t at = 0; at < first->poses.count ( ); at++ ) {
+
+		const rewind_pose& pose = first->poses [ at ];
+
+		if ( pose.who == keep || ( shooter >= 0 && pose.owner == shooter ) || ahead_covers ( in, keep, pose.who, 1.0 ) || !world::world_has ( in, pose.who, in.types.position ) || ( pose.above.valid ( ) && !world::entities_alive ( in.entities, pose.above ) ) )
 			continue;
 
 		const rewind_pose* later = nullptr;
 
-		for ( int32_t i = 0; second && i < second->poses.count ( ) && !later; i++ )
-			if ( second->poses [ i ].who == pose.who )
+		for ( int32_t k = 0; second && k < second->poses.count ( ) && !later; k++ ) {
+
+			int32_t i = ( at + k ) % second->poses.count ( );
+
+			if ( second->poses [ i ].who == pose.who && second->poses [ i ].above == pose.above )
 				later = &second->poses [ i ];
+
+		}
 
 		double place [ 3 ] = { pose.place [ 0 ], pose.place [ 1 ], pose.place [ 2 ] };
 		float turn [ 4 ] = { pose.turn [ 0 ], pose.turn [ 1 ], pose.turn [ 2 ], pose.turn [ 3 ] };
@@ -211,7 +228,12 @@ void net::rewind_places ( rewind_history& of, const world::world& in, double whe
 		stock::bytes_copy ( &made.rotation, turn, 16 );
 		made.turned = pose.has_turn && world::world_has ( in, pose.who, in.types.rotation );
 
+		if ( !( world::hierarchy_parent ( in, pose.who ) == pose.above ) )
+			carried.push ( { moved.count ( ) - 1, pose.above } );
+
 	}
+
+	parentage_carry ( in, carried, moved );
 
 }
 

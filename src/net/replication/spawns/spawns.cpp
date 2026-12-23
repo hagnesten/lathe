@@ -1,21 +1,19 @@
 #include "net/replication/spawns/spawns.h"
 #include "net/replication/messages/messages.h"
+#include "net/replication/parentage/parentage.h"
 #include "world/store/store.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/text/text.h"
 
 bool net::spawn_skipped ( const world::type_registry& types, int32_t type ) {
 
-	return type == types.parent || type == types.children || type == types.scene_entry || type == types.pattern_member || type == types.world_transform || type == types.resting;
+	const int32_t kept [ 8 ] = { types.parent, types.children, types.scene_entry, types.pattern_member, types.world_transform, types.resting, types.switched_off, types.net_part };
 
-}
+	for ( int32_t one : kept )
+		if ( one == type )
+			return true;
 
-int32_t net::spawn_sent ( const world::type_registry& types, int32_t type ) {
-
-	if ( type == types.resting )
-		return types.switched_off;
-
-	return type == types.switched_off || spawn_skipped ( types, type ) || !world::types_at ( types, type ) ? TYPES_NONE : type;
+	return false;
 
 }
 
@@ -26,6 +24,11 @@ void net::spawn_write ( const world::world& in, world::entity which, uint32_t ne
 	out.u8 ( MESSAGES_SPAWN );
 	out.varint ( net );
 	out.signed_varint ( owner );
+
+	entity_link link = parentage_read ( in, which, ids );
+
+	parentage_put ( link, out );
+	out.u8 ( static_cast < uint8_t > ( ( parentage_part ( in, which ) ? SPAWNS_PART : 0 ) | ( parentage_off ( in, which, link ) ? SPAWNS_OFF : 0 ) ) );
 
 	if ( !slot ) {
 
@@ -39,7 +42,7 @@ void net::spawn_write ( const world::world& in, world::entity which, uint32_t ne
 	int32_t count = 0;
 
 	for ( const world::table_column& column : rows.columns )
-		if ( spawn_sent ( in.types, column.type ) != TYPES_NONE )
+		if ( !spawn_skipped ( in.types, column.type ) && world::types_at ( in.types, column.type ) )
 			count++;
 
 	out.varint ( static_cast < uint64_t > ( count ) );
@@ -49,7 +52,7 @@ void net::spawn_write ( const world::world& in, world::entity which, uint32_t ne
 	for ( int32_t c = 0; c < rows.columns.count ( ); c++ ) {
 
 		const world::table_column& column = rows.columns [ c ];
-		const world::type_record* record = world::types_at ( in.types, spawn_sent ( in.types, column.type ) );
+		const world::type_record* record = spawn_skipped ( in.types, column.type ) ? nullptr : world::types_at ( in.types, column.type );
 
 		if ( !record )
 			continue;
@@ -148,24 +151,28 @@ void net::spawn_scrub ( const world::world& in, const world::type_record& record
 
 }
 
-bool net::spawn_read ( stock::pack_reader& in, world::world& into, const id_map& ids, uint32_t& net, int32_t& owner, world::entity& made ) {
+bool net::spawn_read ( stock::pack_reader& in, world::world& into, const id_map& ids, spawned& out, stock::list < unmet_link >& unmet ) {
 
-	made = world::entity ( );
+	out = spawned ( );
 
 	if ( in.u8 ( ) != MESSAGES_SPAWN )
 		return false;
 
 	uint64_t net_wide = in.varint ( );
 
-	owner = static_cast < int32_t > ( in.signed_varint ( ) );
+	out.owner = static_cast < int32_t > ( in.signed_varint ( ) );
+
+	bool linked = parentage_take ( in, out.link );
+
+	out.facts = in.u8 ( );
 
 	uint64_t count = in.varint ( );
 
-	if ( in.failed || net_wide == 0 || net_wide > 0xFFFFFFFFull || count > MESSAGES_COMPONENTS_MOST )
+	if ( in.failed || !linked || net_wide == 0 || net_wide > 0xFFFFFFFFull || count > MESSAGES_COMPONENTS_MOST )
 		return false;
 
-	net = static_cast < uint32_t > ( net_wide );
-	made = world::world_create ( into );
+	out.net = static_cast < uint32_t > ( net_wide );
+	out.made = world::world_create ( into );
 
 	stock::list < uint8_t > bytes;
 	char name [ MESSAGES_NAME_MOST + 1 ] = { };
@@ -201,7 +208,7 @@ bool net::spawn_read ( stock::pack_reader& in, world::world& into, const id_map&
 
 		if ( usable ) {
 
-			uint8_t* added = world::world_add ( into, made, type );
+			uint8_t* added = world::world_add ( into, out.made, type );
 
 			cell = size > 0 ? added : nullptr;
 
@@ -210,7 +217,7 @@ bool net::spawn_read ( stock::pack_reader& in, world::world& into, const id_map&
 		if ( cell ) {
 
 			stock::bytes_copy ( cell, bytes.data ( ), static_cast < int64_t > ( size ) );
-			spawn_links ( into, *record, cell, 0, ids );
+			spawn_links ( into, *record, cell, 0, ids, { out.made, type }, unmet );
 
 		}
 
@@ -239,7 +246,7 @@ bool net::spawn_read ( stock::pack_reader& in, world::world& into, const id_map&
 
 }
 
-void net::spawn_links ( const world::world& in, const world::type_record& record, uint8_t* cell, int32_t base, const id_map& ids ) {
+void net::spawn_links ( const world::world& in, const world::type_record& record, uint8_t* cell, int32_t base, const id_map& ids, unmet_link from, stock::list < unmet_link >& unmet ) {
 
 	for ( const world::field_record& field : record.fields ) {
 
@@ -252,7 +259,7 @@ void net::spawn_links ( const world::world& in, const world::type_record& record
 
 			if ( nested ) {
 
-				spawn_links ( in, *nested, cell, offset, ids );
+				spawn_links ( in, *nested, cell, offset, ids, from, unmet );
 
 				continue;
 
@@ -276,6 +283,9 @@ void net::spawn_links ( const world::world& in, const world::type_record& record
 			world::entity local = ids_local ( ids, mapped [ 0 ] );
 
 			stock::bytes_copy ( cell + offset, &local, 8 );
+			from.offset = offset;
+			from.net = mapped [ 0 ];
+			ids_miss ( ids, from, unmet );
 
 		}
 

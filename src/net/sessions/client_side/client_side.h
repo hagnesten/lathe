@@ -72,12 +72,31 @@ namespace net {
 
 	};
 
+	struct predicted_part {
+
+		uint32_t net = 0;
+		world::entity local;
+		entity_state state;
+		play::character_work acting;
+		bool acts = false;
+		ahead_motion motion;
+
+	};
+
+	struct told_part {
+
+		predicted_part now;
+		const predicted_part* guess = nullptr;
+		bool answered = false;
+		bool alike = true;
+		bool wrong = false;
+
+	};
+
 	struct predicted {
 
 		int64_t tick = -1;
-		entity_state state;
-		play::character_work acting;
-		ahead_motion motion;
+		stock::list < predicted_part > parts;
 
 	};
 
@@ -185,8 +204,6 @@ namespace net {
 
 	void client_side_keep ( client_side& of, world::entity owned, int64_t tick );
 
-	void client_side_answer ( client_side& of, int64_t tick, bool turned );
-
 	bool client_side_steer ( client_side& of, int64_t tick, int64_t heard );
 
 	bool client_side_ready ( const client_side& of );
@@ -197,7 +214,17 @@ namespace net {
 
 	void client_side_give ( client_side& of, world::entity who, const lathe::input& given );
 
-	void client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth, bool turned );
+	bool client_side_mine ( const client_side& of, const mirrored& one );
+
+	void client_side_own ( client_side& of, stock::list < predicted_part >& out );
+
+	void client_side_put ( client_side& of, const stock::list < predicted_part >& from, bool told );
+
+	void client_side_told ( client_side& of, int64_t tick, stock::list < told_part >& out );
+
+	world::entity client_side_carrier ( client_side& of );
+
+	void client_side_reconcile ( client_side& of, int64_t tick, bool turned );
 
 	world::entity client_side_owned ( client_side& of );
 

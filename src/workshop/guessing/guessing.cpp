@@ -1,5 +1,6 @@
 #include "workshop/guessing/guessing.h"
 #include "workshop/docking/docking.h"
+#include "workshop/naming/naming.h"
 #include "workshop/playing/playing.h"
 
 void workshop::guessing_register ( action_registry& registry ) {
@@ -158,10 +159,21 @@ int32_t workshop::guessing_picked ( const network_play& of, const stock::list < 
 
 }
 
+void workshop::guessing_part ( const network_play& of, const guess_row& row, stock::writer& out ) {
+
+	const net::client_side& session = of.guests [ row.player ]->session;
+	world::entity one = net::ids_local ( session.replicas.ids, row.told->net );
+
+	if ( one.valid ( ) )
+		out.add ( naming_title ( *session.in, one ) ).add ( ": " );
+
+}
+
 void workshop::guessing_field ( const network_play& of, const guess_row& row, const net::traced_field& one, stock::writer& out ) {
 
 	const net::client_side& session = of.guests [ row.player ]->session;
 
+	guessing_part ( of, row, out );
 	net::tracing_name ( session.in->types, session.replicas.catalog.types [ one.type ], one.field, out );
 
 }
@@ -196,6 +208,10 @@ void workshop::guessing_result ( const guess_row& row, stock::writer& out ) {
 
 		case net::trace_ruling::OTHER_PARTS:
 			out.add ( "The server's has other components" );
+			break;
+
+		case net::trace_ruling::OTHER_PARENT:
+			out.add ( "The server has it under another parent" );
 			break;
 
 		case net::trace_ruling::OTHER_ACTION:

@@ -40,6 +40,8 @@ namespace net {
 		world::entity local;
 		bool alive = false;
 		bool seen = false;
+		bool part = false;
+		int32_t above = -1;
 		int32_t owner = -1;
 		float priority = 1.0f;
 		float distance = 0.0f;
@@ -58,7 +60,7 @@ namespace net {
 	struct viewer_entity {
 
 		bool spawned = false;
-		bool resting = false;
+		bool off = false;
 		uint32_t baseline = 0;
 		uint32_t epoch = 0;
 		double waiting = 0.0;
@@ -118,6 +120,8 @@ namespace net {
 		stock::list < viewer > viewers;
 		stock::list < outgoing > reliable;
 		stock::list < int32_t > order;
+		stock::list < int32_t > held;
+		stock::list < uint8_t > wanted;
 		sight_book sight;
 
 	};
@@ -130,15 +134,25 @@ namespace net {
 
 	void publisher_scan ( publisher& of, world::world& in );
 
+	void publisher_tag ( published& one, const uint8_t* cell, bool part );
+
+	void publisher_hold ( publisher& of, const world::world& in );
+
 	void publisher_drop ( publisher& of, int32_t row );
 
 	void publisher_capture ( publisher& of, const world::world& in, int64_t tick, double step );
+
+	void publisher_stand ( published& one, const world::world& in );
 
 	bool publisher_chunk_dirty ( const publisher& of, const world::world& in, int32_t table, int32_t chunk );
 
 	void publisher_look ( publisher& of, world::world& in );
 
 	void publisher_views ( publisher& of, const world::world& in, int32_t slot );
+
+	void publisher_want ( publisher& of, const viewer& seen );
+
+	void publisher_away ( publisher& of, viewer& seen, int32_t row );
 
 	bool publisher_relevant ( publisher& of, int32_t row, const viewer& seen, bool was );
 

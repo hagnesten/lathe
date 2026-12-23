@@ -3,6 +3,7 @@
 #include "net/replication/messages/messages.h"
 #include "code/reflect/emit/emit.h"
 #include "sdk/lathe/lathe.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "world/queries/queries.h"
 #include "world/events/events.h"
 #include "world/store/store.h"
@@ -146,7 +147,7 @@ int32_t tests::replication_mismatches ( replication_bench& bench, double slack )
 		const uint8_t* c = world::world_read ( bench.server, one.local, bench.server.types.rotation );
 		const uint8_t* d = there.valid ( ) ? world::world_read ( bench.client, there, bench.client.types.rotation ) : nullptr;
 
-		if ( !a || !b || !c || !d ) {
+		if ( !there.valid ( ) || !a != !b || !c != !d ) {
 
 			wrong++;
 
@@ -159,13 +160,22 @@ int32_t tests::replication_mismatches ( replication_bench& bench, double slack )
 		float r [ 4 ] = { };
 		float s [ 4 ] = { };
 
-		stock::bytes_copy ( p, a, 24 );
-		stock::bytes_copy ( q, b, 24 );
-		stock::bytes_copy ( r, c, 16 );
-		stock::bytes_copy ( s, d, 16 );
+		if ( a ) {
+
+			stock::bytes_copy ( p, a, 24 );
+			stock::bytes_copy ( q, b, 24 );
+
+		}
+
+		if ( c ) {
+
+			stock::bytes_copy ( r, c, 16 );
+			stock::bytes_copy ( s, d, 16 );
+
+		}
 
 		double dot = static_cast < double > ( r [ 0 ] * s [ 0 ] + r [ 1 ] * s [ 1 ] + r [ 2 ] * s [ 2 ] + r [ 3 ] * s [ 3 ] );
-		bool fine = stock::abs ( dot ) > 0.99999;
+		bool fine = !c || stock::abs ( dot ) > 0.99999;
 
 		for ( int32_t i = 0; i < 3; i++ )
 			fine = fine && stock::abs ( p [ i ] - q [ i ] ) <= slack;
@@ -628,9 +638,8 @@ void tests::replication_spawns_carry_every_component ( check& report ) {
 	stock::bytes_copy ( world::world_write ( bench.server, crate, bench.server.types.model_3d ), &path, 8 );
 
 	world::entity follower = replication_make ( bench.server, 0.0, 0.0, 0.0, -1 );
-	uint8_t* link = world::world_add ( bench.server, follower, bench.server.types.parent );
 
-	stock::bytes_copy ( link, &crate, 8 );
+	world::hierarchy_set_parent ( bench.server, follower, crate, 0 );
 
 	for ( int32_t t = 0; t < 60; t++ )
 		replication_tick ( bench );
@@ -657,7 +666,7 @@ void tests::replication_spawns_carry_every_component ( check& report ) {
 	const char* text_there = model_there ? world::store_text ( bench.client.data, path_there ) : nullptr;
 
 	report.expect ( text_there && stock::equal ( text_there, "art/crate.model" ), "and its text, copied into the client's own store" );
-	report.expect ( !world::world_has ( bench.client, replication_mirror_of ( bench, follower ), bench.client.types.parent ), "hierarchy links stay on the server" );
+	report.expect ( world::hierarchy_parent ( bench.client, replication_mirror_of ( bench, follower ) ) == there, "and what is below it is below it on the client" );
 
 	world::world_destroy ( bench.server, crate );
 

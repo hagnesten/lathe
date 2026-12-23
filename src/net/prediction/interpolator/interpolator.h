@@ -17,6 +17,7 @@ namespace net {
 		float turn [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		bool has_place = false;
 		bool has_turn = false;
+		entity_link link;
 
 	};
 

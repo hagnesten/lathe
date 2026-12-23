@@ -109,7 +109,7 @@ namespace net {
 
 	void ahead_keep ( client_side& of, int64_t tick );
 
-	void ahead_take ( client_side& of );
+	void ahead_write ( client_side& of, int64_t tick );
 
 	void ahead_finish ( client_side& of );
 

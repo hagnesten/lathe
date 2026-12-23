@@ -113,6 +113,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::animator_2d, animator_2d ),
 	ROWS_TYPE ( lathe::animation_event_2d, animation_event_2d, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::net_entity, net_entity, .replicated = true ),
+	ROWS_TYPE ( own_net_part, net_part, .inner = true ),
 	ROWS_TYPE ( lathe::net_input, net_input ),
 	ROWS_TYPE ( lathe::network, network, .role = type_role::RESOURCE ),
 	ROWS_TYPE ( lathe::net_peer, net_peer, .role = type_role::EVENT ),

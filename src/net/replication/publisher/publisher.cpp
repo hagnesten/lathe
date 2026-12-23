@@ -1,7 +1,11 @@
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/spawns/spawns.h"
 #include "net/replication/messages/messages.h"
+#include "net/replication/parentage/parentage.h"
 #include "world/cells/cells.h"
+#include "world/layouts/own/own.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/links/transforms/transforms.h"
 #include "world/queries/queries.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
@@ -44,51 +48,56 @@ void net::publisher_leave ( publisher& of, int32_t slot ) {
 
 void net::publisher_scan ( publisher& of, world::world& in ) {
 
+	const int32_t kinds [ 2 ] = { of.catalog.net_entity, in.types.net_part };
+	const int64_t sizes [ 2 ] = { TYPES_NET_ENTITY_SIZE, sizeof ( world::own_net_part ) };
+	stock::list < world::entity > fresh;
+
 	if ( of.catalog.net_entity < 0 )
 		return;
+
+	if ( !of.numbered )
+		parentage_mark ( in );
 
 	for ( published& one : of.entities )
 		one.seen = false;
 
-	world::query all;
-	world::query_walk walk;
-	world::query_chunk chunk;
-	stock::list < world::entity > fresh;
+	for ( int32_t k = 0; k < 2; k++ ) {
 
-	all.resting = true;
-	world::query_add ( all, of.catalog.net_entity, world::query_access::READ );
+		world::query all;
+		world::query_walk walk;
+		world::query_chunk chunk;
 
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+		all.resting = true;
+		world::query_add ( all, kinds [ k ], world::query_access::READ );
 
-		const uint8_t* cells = static_cast < const uint8_t* > ( chunk.arrays [ 0 ] );
+		if ( k == 1 )
+			world::query_add ( all, kinds [ 0 ], world::query_access::WITHOUT );
 
-		for ( int32_t r = 0; r < chunk.count; r++ ) {
+		while ( world::query_next ( in, all, walk, chunk ) ) {
 
-			const uint8_t* cell = cells + static_cast < int64_t > ( r ) * TYPES_NET_ENTITY_SIZE;
-			uint32_t id = 0;
-			int32_t* row = nullptr;
+			for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			stock::bytes_copy ( &id, cell, 4 );
-			row = id != 0 ? of.by_net.find ( id ) : nullptr;
+				const uint8_t* cell = static_cast < const uint8_t* > ( chunk.arrays [ 0 ] ) + r * sizes [ k ];
+				uint32_t id = 0;
 
-			if ( !row || !of.entities [ *row ].alive || of.entities [ *row ].local != chunk.ids [ r ] ) {
+				stock::bytes_copy ( &id, cell, 4 );
 
-				fresh.push ( chunk.ids [ r ] );
+				const int32_t* row = id != 0 ? of.by_net.find ( id ) : nullptr;
 
-				continue;
+				if ( row && of.entities [ *row ].alive && of.entities [ *row ].local == chunk.ids [ r ] )
+					publisher_tag ( of.entities [ *row ], cell, k == 1 );
+				else
+					fresh.push ( chunk.ids [ r ] );
 
 			}
-
-			published& one = of.entities [ *row ];
-
-			one.seen = true;
-			stock::bytes_copy ( &one.owner, cell + 4, 4 );
-			stock::bytes_copy ( &one.priority, cell + 8, 4 );
-			stock::bytes_copy ( &one.distance, cell + 12, 4 );
 
 		}
 
 	}
+
+	for ( int32_t i = of.held.count ( ) - 1; i >= 0; i-- )
+		if ( of.entities [ of.held [ i ] ].above >= 0 && !of.entities [ of.held [ i ] ].seen )
+			publisher_drop ( of, of.held [ i ] );
 
 	for ( int32_t row = 0; row < of.entities.count ( ); row++ )
 		if ( of.entities [ row ].alive && !of.entities [ row ].seen )
@@ -96,7 +105,8 @@ void net::publisher_scan ( publisher& of, world::world& in ) {
 
 	for ( world::entity which : fresh ) {
 
-		uint8_t* cell = world::world_write ( in, which, of.catalog.net_entity );
+		bool part = parentage_part ( in, which );
+		uint8_t* cell = world::world_write ( in, which, kinds [ part ? 1 : 0 ] );
 
 		if ( !cell )
 			continue;
@@ -128,12 +138,76 @@ void net::publisher_scan ( publisher& of, world::world& in ) {
 		one.net = net;
 		one.local = which;
 		one.alive = true;
-		one.seen = true;
-		stock::bytes_copy ( &one.owner, cell + 4, 4 );
-		stock::bytes_copy ( &one.priority, cell + 8, 4 );
-		stock::bytes_copy ( &one.distance, cell + 12, 4 );
+		publisher_tag ( one, cell, part );
 		of.by_net.set ( net, row );
 		ids_set ( of.ids, which, net );
+
+	}
+
+	publisher_hold ( of, in );
+
+}
+
+void net::publisher_tag ( published& one, const uint8_t* cell, bool part ) {
+
+	one.seen = true;
+	one.part = part;
+
+	if ( part )
+		return;
+
+	stock::bytes_copy ( &one.owner, cell + 4, 4 );
+	stock::bytes_copy ( &one.priority, cell + 8, 4 );
+	stock::bytes_copy ( &one.distance, cell + 12, 4 );
+
+}
+
+void net::publisher_hold ( publisher& of, const world::world& in ) {
+
+	stock::list < int32_t > depths;
+
+	of.held.clear ( );
+	depths.resize ( of.entities.count ( ) );
+
+	for ( int32_t row = 0; row < of.entities.count ( ); row++ ) {
+
+		published& one = of.entities [ row ];
+		world::entity above = one.alive ? world::hierarchy_parent ( in, one.local ) : world::entity ( );
+		const int32_t* holder = above.valid ( ) ? of.by_net.find ( ids_net ( of.ids, above ) ) : nullptr;
+
+		one.above = holder ? *holder : -1;
+		depths [ row ] = holder ? parentage_depth ( in, one.local ) : 0;
+
+		if ( one.alive && !holder )
+			of.held.push ( row );
+
+	}
+
+	int32_t apart = of.held.count ( );
+
+	for ( int32_t row = 0; row < of.entities.count ( ); row++ )
+		if ( of.entities [ row ].alive && of.entities [ row ].above >= 0 )
+			of.held.push ( row );
+
+	if ( of.held.count ( ) == apart )
+		return;
+
+	stock::sort_stable ( of.held, [ & ] ( int32_t a, int32_t b ) {
+
+		return depths [ a ] < depths [ b ];
+
+	} );
+
+	for ( int32_t row : of.held ) {
+
+		published& one = of.entities [ row ];
+
+		if ( !one.part || one.above < 0 )
+			continue;
+
+		one.owner = of.entities [ one.above ].owner;
+		one.priority = of.entities [ one.above ].priority;
+		one.distance = of.entities [ one.above ].distance;
 
 	}
 
@@ -148,19 +222,8 @@ void net::publisher_drop ( publisher& of, int32_t row ) {
 		if ( row >= seen.entities.count ( ) )
 			continue;
 
-		if ( seen.entities [ row ].spawned ) {
-
-			outgoing gone;
-			stock::pack_writer message;
-
-			message.u8 ( MESSAGES_DESPAWN );
-			message.varint ( one.net );
-			gone.slot = seen.slot;
-			gone.bytes = stock::move ( message.bytes );
-			of.reliable.push ( stock::move ( gone ) );
-			seen.despawned++;
-
-		}
+		if ( seen.entities [ row ].spawned )
+			publisher_away ( of, seen, row );
 
 		seen.entities [ row ] = viewer_entity ( );
 
@@ -202,7 +265,12 @@ void net::publisher_capture ( publisher& of, const world::world& in, int64_t tic
 		if ( in.types.animator_3d >= 0 && world::world_has ( in, one.local, in.types.animator_3d ) )
 			figures_capture ( in, one.local, ran, step, one.acting, acting );
 
-		bool dirty = one.history.empty ( ) || !figures_same ( one.history.back ( ).state.acting, acting ) || slot->table != one.table || slot->chunk != one.chunk || publisher_chunk_dirty ( of, in, slot->table, slot->chunk );
+		bool under = world::world_has ( in, one.local, in.types.parent );
+		bool moved = under && !one.history.empty ( ) && !parentage_same ( one.history.back ( ).state.link, parentage_read ( in, one.local, of.ids ) );
+		bool dirty = one.history.empty ( ) || moved || !figures_same ( one.history.back ( ).state.acting, acting ) || slot->table != one.table || slot->chunk != one.chunk || publisher_chunk_dirty ( of, in, slot->table, slot->chunk );
+
+		if ( dirty || under )
+			publisher_stand ( one, in );
 
 		if ( !dirty )
 			continue;
@@ -211,17 +279,6 @@ void net::publisher_capture ( publisher& of, const world::world& in, int64_t tic
 		one.chunk = slot->chunk;
 		state_read ( in, of.catalog, one.local, of.ids, read );
 		read.acting = acting;
-
-		if ( in.types.position >= 0 ) {
-
-			const uint8_t* place = world::world_read ( in, one.local, in.types.position );
-
-			one.placed = place != nullptr;
-
-			if ( place )
-				stock::bytes_copy ( one.place, place, 24 );
-
-		}
 
 		if ( !one.history.empty ( ) && state_same ( one.history.back ( ).state, read ) )
 			continue;
@@ -243,6 +300,21 @@ void net::publisher_capture ( publisher& of, const world::world& in, int64_t tic
 
 }
 
+void net::publisher_stand ( published& one, const world::world& in ) {
+
+	const uint8_t* place = in.types.position >= 0 ? world::world_read ( in, one.local, in.types.position ) : nullptr;
+
+	one.placed = place != nullptr;
+
+	if ( !place )
+		return;
+
+	world::placed_transform stood = world::transforms_world ( in, one.local );
+
+	stock::bytes_copy ( one.place, &stood.position, 24 );
+
+}
+
 bool net::publisher_chunk_dirty ( const publisher& of, const world::world& in, int32_t table, int32_t chunk ) {
 
 	const world::table& rows = in.tables [ table ];
@@ -253,7 +325,7 @@ bool net::publisher_chunk_dirty ( const publisher& of, const world::world& in, i
 	const world::table_chunk& place = rows.chunks [ chunk ];
 
 	for ( int32_t c = 0; c < rows.columns.count ( ); c++ )
-		if ( ( catalog_of ( of.catalog, rows.columns [ c ].type ) != CATALOG_NONE || rows.columns [ c ].type == in.types.position ) && place.written [ c ] >= of.captured_stamp )
+		if ( ( catalog_of ( of.catalog, rows.columns [ c ].type ) != CATALOG_NONE || rows.columns [ c ].type == in.types.position || rows.columns [ c ].type == in.types.parent ) && place.written [ c ] >= of.captured_stamp )
 			return true;
 
 	return false;
@@ -298,7 +370,7 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 
 		const published& one = of.entities [ row ];
 
-		if ( one.alive && one.owner == slot && one.placed ) {
+		if ( one.alive && !one.part && one.owner == slot && one.placed ) {
 
 			seen.eye [ 0 ] = one.place [ 0 ];
 			seen.eye [ 1 ] = one.place [ 1 ];
@@ -313,23 +385,27 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 	}
 
 	seen.entities.resize ( of.entities.count ( ) );
+	publisher_want ( of, seen );
 
-	for ( int32_t row = 0; row < of.entities.count ( ); row++ ) {
+	for ( int32_t i = of.held.count ( ) - 1; i >= 0; i-- )
+		if ( of.entities [ of.held [ i ] ].above >= 0 && of.wanted [ of.held [ i ] ] == 0 && seen.entities [ of.held [ i ] ].spawned )
+			publisher_away ( of, seen, of.held [ i ] );
+
+	for ( int32_t row : of.held ) {
 
 		const published& one = of.entities [ row ];
 		viewer_entity& known = seen.entities [ row ];
+		bool off = parentage_off ( in, one.local, parentage_read ( in, one.local, of.ids ) );
 
-		if ( !one.alive )
-			continue;
+		if ( of.wanted [ row ] == 0 && known.spawned ) {
 
-		bool relevant = publisher_relevant ( of, row, seen, known.spawned );
-		bool resting = world::world_has ( in, one.local, in.types.resting );
+			publisher_away ( of, seen, row );
 
-		if ( relevant && !known.spawned ) {
+		} else if ( of.wanted [ row ] != 0 && !known.spawned ) {
 
 			known = viewer_entity ( );
 			known.spawned = true;
-			known.resting = resting;
+			known.off = off;
 			known.epoch = of.snapshot;
 
 			outgoing made;
@@ -342,35 +418,58 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 			of.reliable.push ( stock::move ( made ) );
 			seen.spawned++;
 
-		} else if ( !relevant && known.spawned ) {
-
-			outgoing gone;
-			stock::pack_writer message;
-
-			message.u8 ( MESSAGES_DESPAWN );
-			message.varint ( one.net );
-			gone.slot = slot;
-			gone.bytes = stock::move ( message.bytes );
-			of.reliable.push ( stock::move ( gone ) );
-			known.spawned = false;
-			seen.despawned++;
-
-		} else if ( known.spawned && known.resting != resting ) {
+		} else if ( known.spawned && known.off != off ) {
 
 			outgoing turned;
 			stock::pack_writer message;
 
 			message.u8 ( MESSAGES_TURNED );
 			message.varint ( one.net );
-			message.u8 ( resting ? 0 : 1 );
+			message.u8 ( off ? 0 : 1 );
 			turned.slot = slot;
 			turned.bytes = stock::move ( message.bytes );
 			of.reliable.push ( stock::move ( turned ) );
-			known.resting = resting;
+			known.off = off;
 
 		}
 
 	}
+
+}
+
+void net::publisher_want ( publisher& of, const viewer& seen ) {
+
+	of.wanted.clear ( );
+	of.wanted.resize ( of.entities.count ( ) );
+
+	for ( int32_t row : of.held )
+		for ( int32_t at = of.entities [ row ].owner == seen.slot ? row : -1; at >= 0 && of.wanted [ at ] == 0; at = of.entities [ at ].above )
+			of.wanted [ at ] = 1;
+
+	for ( int32_t row : of.held ) {
+
+		const published& one = of.entities [ row ];
+		bool carried = one.above < 0 || of.wanted [ one.above ] != 0;
+
+		if ( of.wanted [ row ] == 0 && carried )
+			of.wanted [ row ] = ( one.part && one.above >= 0 ) || publisher_relevant ( of, row, seen, seen.entities [ row ].spawned ) ? 1 : 0;
+
+	}
+
+}
+
+void net::publisher_away ( publisher& of, viewer& seen, int32_t row ) {
+
+	outgoing gone;
+	stock::pack_writer message;
+
+	message.u8 ( MESSAGES_DESPAWN );
+	message.varint ( of.entities [ row ].net );
+	gone.slot = seen.slot;
+	gone.bytes = stock::move ( message.bytes );
+	of.reliable.push ( stock::move ( gone ) );
+	seen.entities [ row ].spawned = false;
+	seen.despawned++;
 
 }
 

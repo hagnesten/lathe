@@ -1,5 +1,6 @@
 #include "net/prediction/ahead/ahead.h"
 #include "net/replication/lending/lending.h"
+#include "net/replication/parentage/parentage.h"
 #include "net/sessions/client_side/client_side.h"
 #include "play/moving/moving.h"
 #include "world/cells/cells.h"
@@ -243,14 +244,15 @@ void net::ahead_leave ( client_side& of, ahead_body& one ) {
 
 const net::entity_state* net::ahead_truth ( const client_side& of, uint32_t net ) {
 
-	for ( const decoded& one : of.replicas.scratch )
-		if ( one.net == net )
-			return &one.state;
-
 	const int32_t* row = of.replicas.told_all ? of.replicas.by_net.find ( net ) : nullptr;
 	const published_state* newest = row ? mirror_newest ( of.replicas.entities [ *row ] ) : nullptr;
+	const entity_state* truth = newest ? &newest->state : nullptr;
 
-	return newest ? &newest->state : nullptr;
+	for ( const decoded& one : of.replicas.scratch )
+		if ( one.net == net )
+			truth = &one.state;
+
+	return truth && parentage_known ( *of.in, truth->link, of.replicas.ids ) ? truth : nullptr;
 
 }
 
@@ -321,8 +323,28 @@ void net::ahead_put ( client_side& of, int64_t tick ) {
 			state_read ( *of.in, of.replicas.catalog, one.local, of.replicas.ids, kept.state );
 
 		kept.tick = tick;
-		state_write ( *of.in, of.replicas.catalog, one.local, kept.state, of.replicas.ids );
-		ahead_hear ( *of.in, one.local );
+
+	}
+
+	ahead_write ( of, tick );
+
+}
+
+void net::ahead_write ( client_side& of, int64_t tick ) {
+
+	stock::list < const ahead_body* > held;
+
+	for ( const ahead_body& one : of.ahead.bodies )
+		if ( !one.leaving && one.history [ static_cast < int32_t > ( tick % one.history.count ( ) ) ].tick == tick && world::entities_alive ( of.in->entities, one.local ) )
+			held.push ( &one );
+
+	for ( const ahead_body* one : held )
+		parentage_loosen ( *of.in, one->local, one->history [ static_cast < int32_t > ( tick % one->history.count ( ) ) ].state.link, of.replicas.ids );
+
+	for ( const ahead_body* one : held ) {
+
+		state_write ( *of.in, of.replicas.catalog, one->local, one->history [ static_cast < int32_t > ( tick % one->history.count ( ) ) ].state, of.replicas.ids );
+		ahead_hear ( *of.in, one->local );
 
 	}
 
@@ -340,22 +362,6 @@ void net::ahead_keep ( client_side& of, int64_t tick ) {
 		kept.tick = tick;
 		ahead_tell_one ( *of.in, one.local );
 		state_read ( *of.in, of.replicas.catalog, one.local, of.replicas.ids, kept.state );
-
-	}
-
-}
-
-void net::ahead_take ( client_side& of ) {
-
-	for ( const ahead_body& one : of.ahead.bodies ) {
-
-		const ahead_state* kept = one.leaving ? nullptr : &one.history [ static_cast < int32_t > ( of.tick % one.history.count ( ) ) ];
-
-		if ( !kept || kept->tick != of.tick || !world::entities_alive ( of.in->entities, one.local ) )
-			continue;
-
-		state_write ( *of.in, of.replicas.catalog, one.local, kept->state, of.replicas.ids );
-		ahead_hear ( *of.in, one.local );
 
 	}
 

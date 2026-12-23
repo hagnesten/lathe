@@ -2,6 +2,9 @@
 #include "net/sessions/ticking/ticking.h"
 #include "net/replication/lending/lending.h"
 #include "net/replication/messages/messages.h"
+#include "net/replication/parentage/parentage.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/links/transforms/transforms.h"
 #include "play/animating/animating.h"
 #include "play/probing/probing.h"
 #include "play/timing/timing.h"
@@ -525,7 +528,7 @@ void net::client_side_snapshot ( client_side& of ) {
 
 	}
 
-	client_side_answer ( of, tick, turned );
+	client_side_reconcile ( of, tick, turned );
 
 	ahead_finish ( of );
 
@@ -551,30 +554,7 @@ void net::client_side_keep ( client_side& of, world::entity owned, int64_t tick 
 	predicted& kept = of.history [ static_cast < int32_t > ( tick % of.history.count ( ) ) ];
 
 	kept.tick = tick;
-	ahead_tell_one ( *of.in, owned );
-	state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, kept.state );
-	kept.acting = play::character_work ( );
-	play::characters_work_read ( *of.in, owned, kept.acting );
-	ahead_motion_read ( *of.in, owned, kept.motion );
-
-}
-
-void net::client_side_answer ( client_side& of, int64_t tick, bool turned ) {
-
-	const mirrored* own = of.owned.valid ( ) ? mirror_find ( of.replicas, of.owned_net, false ) : nullptr;
-
-	if ( !own )
-		return;
-
-	const predicted& kept = of.history [ static_cast < int32_t > ( tick % of.history.count ( ) ) ];
-	const entity_state* told = !of.replicas.own_left || own->newest == of.replicas.newest ? mirror_state_of ( *own, own->newest ) : nullptr;
-
-	if ( !told && ( of.ahead.bodies.empty ( ) || kept.tick != tick ) )
-		return;
-
-	entity_state truth = told ? *told : kept.state;
-
-	client_side_reconcile ( of, tick, truth, turned );
+	client_side_own ( of, kept.parts );
 
 }
 
@@ -705,6 +685,10 @@ double net::client_side_wanted ( const client_side& of ) {
 
 void net::client_side_give ( client_side& of, world::entity who, const lathe::input& given ) {
 
+	for ( const mirrored& one : of.replicas.entities )
+		if ( who == of.owned && client_side_mine ( of, one ) && !( one.local == who ) && world::world_has ( *of.in, one.local, of.in->types.net_input ) )
+			stock::bytes_copy ( world::world_write ( *of.in, one.local, of.in->types.net_input ), &given, sizeof ( lathe::input ) );
+
 	uint8_t* cell = who.valid ( ) && of.in->types.net_input >= 0 && world::world_has ( *of.in, who, of.in->types.net_input ) ? world::world_write ( *of.in, who, of.in->types.net_input ) : nullptr;
 
 	if ( cell )
@@ -714,51 +698,180 @@ void net::client_side_give ( client_side& of, world::entity who, const lathe::in
 
 }
 
-void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth, bool turned ) {
+bool net::client_side_mine ( const client_side& of, const mirrored& one ) {
 
-	world::entity owned = of.owned;
+	return of.slot >= 0 && one.net != 0 && one.spawned && one.owner == of.slot && world::entities_alive ( of.in->entities, one.local );
 
-	if ( !owned.valid ( ) || !world::entities_alive ( of.in->entities, owned ) || tick <= 0 )
+}
+
+void net::client_side_own ( client_side& of, stock::list < predicted_part >& out ) {
+
+	int32_t count = 0;
+
+	for ( const mirrored& one : of.replicas.entities ) {
+
+		if ( !client_side_mine ( of, one ) )
+			continue;
+
+		if ( count == out.count ( ) )
+			out.push ( predicted_part ( ) );
+
+		predicted_part& part = out [ count++ ];
+
+		part.net = one.net;
+		part.local = one.local;
+		ahead_tell_one ( *of.in, one.local );
+		state_read ( *of.in, of.replicas.catalog, one.local, of.replicas.ids, part.state );
+		part.acting = play::character_work ( );
+		part.acts = play::characters_work_read ( *of.in, one.local, part.acting );
+		part.motion = ahead_motion ( );
+		ahead_motion_read ( *of.in, one.local, part.motion );
+
+	}
+
+	out.cut ( count );
+
+}
+
+void net::client_side_put ( client_side& of, const stock::list < predicted_part >& from, bool told ) {
+
+	for ( const predicted_part& one : from )
+		parentage_loosen ( *of.in, one.local, one.state.link, of.replicas.ids );
+
+	for ( const predicted_part& one : from ) {
+
+		state_write ( *of.in, of.replicas.catalog, one.local, one.state, of.replicas.ids );
+		ahead_motion_write ( *of.in, one.local, one.motion );
+
+		if ( told )
+			ahead_hear ( *of.in, one.local );
+
+		if ( one.acts )
+			play::characters_work_state ( *of.in, one.acting );
+
+	}
+
+}
+
+void net::client_side_told ( client_side& of, int64_t tick, stock::list < told_part >& out ) {
+
+	const predicted& kept = of.history [ static_cast < int32_t > ( tick % of.history.count ( ) ) ];
+	double ran = halting_ran ( of.replicas.still, static_cast < double > ( tick ) );
+
+	for ( mirrored& one : of.replicas.entities ) {
+
+		if ( !client_side_mine ( of, one ) )
+			continue;
+
+		const entity_state* truth = !of.replicas.own_left || one.newest == of.replicas.newest ? mirror_state_of ( one, one.newest ) : nullptr;
+		told_part made;
+
+		for ( int32_t i = 0; kept.tick == tick && i < kept.parts.count ( ) && !made.guess; i++ )
+			if ( kept.parts [ i ].net == one.net )
+				made.guess = &kept.parts [ i ];
+
+		if ( truth && parentage_known ( *of.in, truth->link, of.replicas.ids ) ) {
+
+			made.answered = true;
+			made.now.net = one.net;
+			made.now.local = one.local;
+			made.now.state = *truth;
+			made.now.motion = made.guess ? made.guess->motion : ahead_motion ( );
+			made.now.acts = truth->acting.tick >= 0 && static_cast < double > ( truth->acting.tick ) <= ran && figures_at ( *of.in, one.local, truth->acting, ran, of.step, one.acting, made.now.acting );
+			made.alike = !made.now.acts || ( made.guess && figures_close ( made.now.acting, made.guess->acting ) );
+			made.wrong = !made.guess || !made.alike || !state_close ( of.replicas.catalog, made.guess->state, *truth, of.settings.close );
+			out.push ( stock::move ( made ) );
+
+		} else if ( made.guess ) {
+
+			made.now = *made.guess;
+			made.now.local = one.local;
+			out.push ( stock::move ( made ) );
+
+		}
+
+	}
+
+}
+
+world::entity net::client_side_carrier ( client_side& of ) {
+
+	world::entity at = client_side_owned ( of );
+
+	for ( world::entity above = at; above.valid ( ); above = world::hierarchy_parent ( *of.in, above ) ) {
+
+		const mirrored* known = mirror_find ( of.replicas, ids_net ( of.replicas.ids, above ), false );
+
+		if ( !known || !client_side_mine ( of, *known ) )
+			break;
+
+		if ( world::world_has ( *of.in, above, of.in->types.position ) )
+			at = above;
+
+	}
+
+	return at;
+
+}
+
+void net::client_side_reconcile ( client_side& of, int64_t tick, bool turned ) {
+
+	if ( !of.owned.valid ( ) || !world::entities_alive ( of.in->entities, of.owned ) || tick <= 0 )
 		return;
 
-	predicted& kept = of.history [ static_cast < int32_t > ( tick % of.history.count ( ) ) ];
+	stock::list < told_part > told;
+	stock::list < predicted_part > parts;
+	const told_part* shown = nullptr;
+	bool right = true;
 
-	mirrored* known = mirror_find ( of.replicas, of.owned_net, false );
-	play::character_work acting;
-	double ran = halting_ran ( of.replicas.still, static_cast < double > ( tick ) );
-	bool acts = known && truth.acting.tick >= 0 && static_cast < double > ( truth.acting.tick ) <= ran && figures_at ( *of.in, owned, truth.acting, ran, of.step, known->acting, acting );
+	client_side_told ( of, tick, told );
 
-	bool alike = !acts || figures_close ( acting, kept.acting );
+	for ( const told_part& one : told ) {
 
-	tracing_add ( of.traced, of.replicas.catalog, tick, kept.tick == tick ? &kept.state : nullptr, truth, alike, of.settings.close );
+		right = right && !one.wrong;
 
-	bool right = kept.tick == tick && alike && state_close ( of.replicas.catalog, kept.state, truth, of.settings.close );
+		if ( one.answered && ( !shown || ( one.wrong && !shown->wrong ) || ( one.wrong == shown->wrong && one.now.net == of.owned_net ) ) )
+			shown = &one;
+
+		parts.push ( one.now );
+
+	}
+
+	if ( !shown && ( told.empty ( ) || of.ahead.bodies.empty ( ) ) )
+		return;
+
+	bool traced = shown && of.traced.on;
+
+	if ( traced ) {
+
+		tracing_add ( of.traced, of.replicas.catalog, tick, shown->guess ? &shown->guess->state : nullptr, shown->now.state, shown->alike, of.settings.close );
+		of.traced.kept.back ( ).net = shown->now.net == of.owned_net ? 0 : shown->now.net;
+
+	}
 
 	if ( !turned && right && ahead_right ( of, tick ) )
 		return;
 
+	predicted& kept = of.history [ static_cast < int32_t > ( tick % of.history.count ( ) ) ];
+
 	if ( tick >= of.tick ) {
 
 		ahead_put ( of, tick );
-		state_write ( *of.in, of.replicas.catalog, owned, truth, of.replicas.ids );
-		ahead_hear ( *of.in, owned );
-
-		if ( acts )
-			play::characters_work_state ( *of.in, acting );
-
+		client_side_put ( of, parts, true );
 		kept.tick = tick;
-		kept.state = truth;
-		kept.acting = acting;
-		ahead_motion_read ( *of.in, owned, kept.motion );
+		client_side_own ( of, kept.parts );
 
 		return;
 
 	}
 
+	world::entity carrier = client_side_carrier ( of );
+	world::entity above = world::hierarchy_parent ( *of.in, carrier );
+	world::placed_transform stood = world::transforms_world ( *of.in, of.owned );
 	double before [ 3 ] = { };
 	double after [ 3 ] = { };
 
-	client_side_place ( *of.in, owned, before );
+	client_side_place ( *of.in, carrier, before );
 
 	for ( int32_t i = 0; i < 3; i++ )
 		before [ i ] += of.offset [ i ];
@@ -767,19 +880,9 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 	world::snapshot_take ( *of.in, saved );
 	ahead_put ( of, tick );
-	state_write ( *of.in, of.replicas.catalog, owned, truth, of.replicas.ids );
-
-	if ( kept.tick == tick )
-		ahead_motion_write ( *of.in, owned, kept.motion );
-
-	ahead_hear ( *of.in, owned );
-
-	if ( acts )
-		play::characters_work_state ( *of.in, acting );
-
+	client_side_put ( of, parts, true );
 	kept.tick = tick;
-	kept.state = truth;
-	kept.acting = acting;
+	kept.parts = parts;
 	of.events.muted = true;
 
 	if ( of.rerunning )
@@ -789,7 +892,7 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 		const input_command* command = inputs_at ( of.commands, t );
 
-		client_side_give ( of, owned, command ? command->given : lathe::input ( ) );
+		client_side_give ( of, of.owned, command ? command->given : lathe::input ( ) );
 
 		if ( command )
 			of.seen_time = static_cast < double > ( command->view_tick ) + inputs_fraction ( command->view_fraction );
@@ -797,7 +900,7 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t, &of.replicas.catalog, &of.replicas.flow ) )
 			break;
 
-		client_side_keep ( of, owned, t );
+		client_side_keep ( of, of.owned, t );
 
 	}
 
@@ -806,23 +909,25 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 	if ( of.rerunning )
 		*of.rerunning = false;
 
-	entity_state result;
-	ahead_motion motion;
-
-	state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, result );
-	acts = play::characters_work_read ( *of.in, owned, acting );
-	ahead_motion_read ( *of.in, owned, motion );
+	client_side_own ( of, parts );
 	world::snapshot_restore ( *of.in, saved );
-	ahead_take ( of );
-	state_write ( *of.in, of.replicas.catalog, owned, result, of.replicas.ids );
-	ahead_motion_write ( *of.in, owned, motion );
+	ahead_write ( of, of.tick );
+	client_side_put ( of, parts, false );
 
-	if ( acts )
-		play::characters_work_state ( *of.in, acting );
-
-	client_side_place ( *of.in, owned, after );
-
+	bool seated = client_side_carrier ( of ) == carrier && world::hierarchy_parent ( *of.in, carrier ) == above;
 	double size = 0.0;
+
+	if ( !seated ) {
+
+		stock::bytes_copy ( before, &stood.position, 24 );
+		stood = world::transforms_world ( *of.in, of.owned );
+		stock::bytes_copy ( after, &stood.position, 24 );
+
+	} else {
+
+		client_side_place ( *of.in, carrier, after );
+
+	}
 
 	for ( int32_t i = 0; i < 3; i++ ) {
 
@@ -839,25 +944,22 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 		of.corrections++;
 
 	of.correction_last = size;
+	of.correction_most = stock::max ( of.correction_most, size );
 
-	if ( of.traced.on ) {
+	if ( traced ) {
 
 		of.traced.kept.back ( ).moved = size;
 		of.traced.kept.back ( ).again = static_cast < int32_t > ( of.tick - tick );
 
 	}
 
-	if ( size > of.correction_most )
-		of.correction_most = size;
+	if ( seated && size <= static_cast < double > ( of.settings.snap ) )
+		return;
 
-	if ( size > static_cast < double > ( of.settings.snap ) ) {
+	for ( int32_t i = 0; i < 3; i++ )
+		of.offset [ i ] = 0.0;
 
-		for ( int32_t i = 0; i < 3; i++ )
-			of.offset [ i ] = 0.0;
-
-		of.snaps++;
-
-	}
+	of.snaps += seated ? 1 : 0;
 
 }
 
@@ -874,7 +976,7 @@ world::entity net::client_side_owned ( client_side& of ) {
 
 	for ( const mirrored& one : of.replicas.entities ) {
 
-		if ( one.net != 0 && one.spawned && one.owner == of.slot ) {
+		if ( one.net != 0 && one.spawned && !one.part && one.owner == of.slot ) {
 
 			of.owned = one.local;
 			of.owned_net = one.net;
@@ -921,6 +1023,7 @@ void net::client_side_lent ( client_side& of ) {
 void net::client_side_seen ( const client_side& of, double time, stock::list < world::moved_transform >& out ) {
 
 	const world::world& in = *of.in;
+	stock::list < moved_pose > carried;
 
 	if ( !of.welcomed || in.types.position < 0 )
 		return;
@@ -929,7 +1032,7 @@ void net::client_side_seen ( const client_side& of, double time, stock::list < w
 
 		pose_sample pose;
 
-		if ( one.net == 0 || !one.spawned || one.ahead || one.owner == of.slot || lending_slot ( in, one.local ) == of.slot || !world::entities_alive ( in.entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) )
+		if ( one.net == 0 || !one.spawned || one.ahead || one.owner == of.slot || lending_slot ( in, one.local ) == of.slot || !world::entities_alive ( in.entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) || !parentage_known ( in, pose.link, of.replicas.ids ) )
 			continue;
 
 		world::moved_transform made;
@@ -948,7 +1051,14 @@ void net::client_side_seen ( const client_side& of, double time, stock::list < w
 
 		out.push ( made );
 
+		world::entity then = parentage_find ( in, one.local, pose.link, of.replicas.ids );
+
+		if ( !( then == world::hierarchy_parent ( in, one.local ) ) )
+			carried.push ( { out.count ( ) - 1, then } );
+
 	}
+
+	parentage_carry ( in, carried, out );
 
 }
 
@@ -1178,20 +1288,20 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 
 	ahead_draw ( of, part );
 
-	world::entity owned = client_side_owned ( of );
+	world::entity carrier = client_side_carrier ( of );
 	rewind_saved kept;
 
-	if ( !owned.valid ( ) || !client_side_place ( *of.in, owned, place ) )
+	if ( !carrier.valid ( ) || !client_side_place ( *of.in, carrier, place ) )
 		return;
 
-	kept.who = owned;
+	kept.who = carrier;
 	stock::bytes_copy ( kept.place, place, 24 );
 	of.drawn.push ( kept );
 
 	for ( int32_t i = 0; i < 3; i++ )
 		place [ i ] += of.offset [ i ] * left;
 
-	stock::bytes_copy ( world::world_write ( *of.in, owned, of.in->types.position ), place, 24 );
+	stock::bytes_copy ( world::world_write ( *of.in, carrier, of.in->types.position ), place, 24 );
 
 }
 

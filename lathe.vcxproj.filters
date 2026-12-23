@@ -2479,6 +2479,9 @@
     <Filter Include="src\net\replication\mirror">
       <UniqueIdentifier>{747268A5-0221-5169-EB35-6DB2F4C366B6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\replication\parentage">
+      <UniqueIdentifier>{10C23A78-2000-0CD2-96DA-47ECD6B93828}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\replication\publisher">
       <UniqueIdentifier>{189A3C07-9FED-F305-95BB-CF662A73752A}</UniqueIdentifier>
     </Filter>
@@ -5034,6 +5037,9 @@
     </Filter>
     <Filter Include="src\tests\parcels_tests">
       <UniqueIdentifier>{90D32024-1F56-FD7E-044E-D8A09DD11D78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\parentage_tests">
+      <UniqueIdentifier>{B5C24B45-2203-9C8D-5BCA-0C1A09875F99}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\parts_tests">
       <UniqueIdentifier>{B5FD5CDC-642F-D9C5-D215-BE365816A608}</UniqueIdentifier>
@@ -8718,6 +8724,9 @@
     <ClCompile Include="src\net\replication\mirror\mirror.cpp">
       <Filter>src\net\replication\mirror</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\replication\parentage\parentage.cpp">
+      <Filter>src\net\replication\parentage</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\replication\publisher\publisher.cpp">
       <Filter>src\net\replication\publisher</Filter>
     </ClCompile>
@@ -10967,6 +10976,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\parcels_tests\parcels_tests.cpp">
       <Filter>src\tests\parcels_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\parentage_tests\parentage_tests.cpp">
+      <Filter>src\tests\parentage_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\parts_tests\parts_tests.cpp">
       <Filter>src\tests\parts_tests</Filter>
@@ -14618,6 +14630,9 @@
     <ClInclude Include="src\net\replication\mirror\mirror.h">
       <Filter>src\net\replication\mirror</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\replication\parentage\parentage.h">
+      <Filter>src\net\replication\parentage</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\replication\publisher\publisher.h">
       <Filter>src\net\replication\publisher</Filter>
     </ClInclude>
@@ -16969,6 +16984,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\parcels_tests\parcels_tests.h">
       <Filter>src\tests\parcels_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\parentage_tests\parentage_tests.h">
+      <Filter>src\tests\parentage_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\parts_tests\parts_tests.h">
       <Filter>src\tests\parts_tests</Filter>

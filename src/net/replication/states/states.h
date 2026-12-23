@@ -10,6 +10,7 @@
 
 #define STATES_TYPES_MOST 64
 #define STATES_VALUES_MOST 4096
+#define STATES_UNMET_MOST 4096
 #define STATES_ROTATION_SCALE 32767.0
 #define STATES_QUANTA_MOST 4611686018427387904.0
 
@@ -22,11 +23,37 @@ namespace net {
 
 	};
 
+	enum class link_kind : uint8_t {
+
+		NONE,
+		NETWORK,
+		SCENE
+
+	};
+
+	struct entity_link {
+
+		uint64_t above = 0;
+		int32_t order = 0;
+		link_kind kind = link_kind::NONE;
+
+	};
+
+	struct unmet_link {
+
+		world::entity holder;
+		int32_t type = TYPES_NONE;
+		int32_t offset = 0;
+		uint32_t net = 0;
+
+	};
+
 	struct entity_state {
 
 		stock::list < uint16_t > types;
 		stock::list < int64_t > values;
 		figure acting;
+		entity_link link;
 
 	};
 
@@ -37,6 +64,8 @@ namespace net {
 	void ids_set ( id_map& ids, world::entity which, uint32_t net );
 
 	void ids_drop ( id_map& ids, uint32_t net );
+
+	void ids_miss ( const id_map& ids, const unmet_link& one, stock::list < unmet_link >& unmet );
 
 	void state_read ( const world::world& in, const net_catalog& catalog, world::entity which, const id_map& ids, entity_state& out );
 
@@ -54,7 +83,7 @@ namespace net {
 
 	int32_t state_values_of ( const net_catalog& catalog, const entity_state& state, int32_t type_at );
 
-	void state_write ( world::world& in, const net_catalog& catalog, world::entity which, const entity_state& state, const id_map& ids );
+	void state_write ( world::world& in, const net_catalog& catalog, world::entity which, const entity_state& state, const id_map& ids, stock::list < unmet_link >* unmet = nullptr );
 
 	int64_t state_value_read ( const uint8_t* cell, const net_field& field, const id_map& ids );
 

@@ -28,6 +28,13 @@ namespace world {
 
 	};
 
+	struct own_net_part {
+
+		uint32_t id = 0;
+		uint32_t whole = 0;
+
+	};
+
 	struct own_pattern_member {
 
 		uint64_t pattern = 0;

@@ -1,4 +1,5 @@
 #include "net/replication/states/states.h"
+#include "net/replication/parentage/parentage.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -38,10 +39,18 @@ void net::ids_drop ( id_map& ids, uint32_t net ) {
 
 }
 
+void net::ids_miss ( const id_map& ids, const unmet_link& one, stock::list < unmet_link >& unmet ) {
+
+	if ( one.net != 0 && !ids.to_local.find ( one.net ) && unmet.count ( ) < STATES_UNMET_MOST )
+		unmet.push ( one );
+
+}
+
 void net::state_read ( const world::world& in, const net_catalog& catalog, world::entity which, const id_map& ids, entity_state& out ) {
 
 	out.types.clear ( );
 	out.values.clear ( );
+	out.link = parentage_read ( in, which, ids );
 
 	const world::entity_slot* slot = world::entities_slot ( in.entities, which );
 
@@ -80,7 +89,7 @@ void net::state_read ( const world::world& in, const net_catalog& catalog, world
 
 bool net::state_same ( const entity_state& a, const entity_state& b ) {
 
-	if ( a.types.count ( ) != b.types.count ( ) || a.values.count ( ) != b.values.count ( ) || !figures_same ( a.acting, b.acting ) )
+	if ( a.types.count ( ) != b.types.count ( ) || a.values.count ( ) != b.values.count ( ) || !figures_same ( a.acting, b.acting ) || !parentage_same ( a.link, b.link ) )
 		return false;
 
 	for ( int32_t i = 0; i < a.types.count ( ); i++ )
@@ -108,7 +117,7 @@ bool net::state_close ( const net_catalog& catalog, const entity_state& a, const
 
 	int32_t value = 0;
 
-	if ( !state_same_parts ( a, b ) )
+	if ( !state_same_parts ( a, b ) || !parentage_same ( a.link, b.link ) )
 		return false;
 
 	for ( uint16_t at : a.types ) {
@@ -207,10 +216,12 @@ int32_t net::state_values_of ( const net_catalog& catalog, const entity_state& s
 
 }
 
-void net::state_write ( world::world& in, const net_catalog& catalog, world::entity which, const entity_state& state, const id_map& ids ) {
+void net::state_write ( world::world& in, const net_catalog& catalog, world::entity which, const entity_state& state, const id_map& ids, stock::list < unmet_link >* unmet ) {
 
 	if ( !world::entities_alive ( in.entities, which ) )
 		return;
+
+	parentage_write ( in, which, state.link, ids );
 
 	for ( const net_type& type : catalog.types )
 		if ( world::world_has ( in, which, type.type ) && state_values_of ( catalog, state, static_cast < int32_t > ( &type - catalog.types.data ( ) ) ) < 0 )
@@ -227,6 +238,9 @@ void net::state_write ( world::world& in, const net_catalog& catalog, world::ent
 
 			if ( cell && value < state.values.count ( ) )
 				state_value_write ( cell, field, state.values [ value ], ids );
+
+			if ( unmet && field.codec == net_codec::ENTITY && cell && value < state.values.count ( ) )
+				ids_miss ( ids, { which, type.type, field.offset, static_cast < uint32_t > ( state.values [ value ] ) }, *unmet );
 
 			value++;
 
@@ -548,7 +562,13 @@ void net::state_encode ( stock::pack_writer& out, const net_catalog& catalog, co
 
 	}
 
+	bool moved = !parentage_same ( now.link, base ? base->link : entity_link ( ) );
+
 	figures_write ( now.acting, base ? &base->acting : nullptr, out );
+	out.flag ( moved );
+
+	if ( moved )
+		parentage_put ( now.link, out );
 
 }
 
@@ -646,7 +666,15 @@ bool net::state_decode ( stock::pack_reader& in, const net_catalog& catalog, con
 
 	}
 
-	return figures_read ( in, base ? &base->acting : nullptr, out.acting ) && !in.failed;
+	if ( !figures_read ( in, base ? &base->acting : nullptr, out.acting ) )
+		return false;
+
+	out.link = base ? base->link : entity_link ( );
+
+	if ( in.flag ( ) && !parentage_take ( in, out.link ) )
+		in.failed = true;
+
+	return !in.failed;
 
 }
 

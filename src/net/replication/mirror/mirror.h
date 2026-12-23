@@ -21,6 +21,7 @@ namespace net {
 		world::entity local;
 		bool spawned = false;
 		bool ahead = false;
+		bool part = false;
 		int32_t owner = -1;
 		stock::list < published_state > received;
 		uint32_t applied = 0;
@@ -62,6 +63,8 @@ namespace net {
 		int64_t bytes = 0;
 		int32_t last_size = 0;
 		stock::list < decoded > scratch;
+		stock::list < uint32_t > waiting;
+		stock::list < unmet_link > unmet;
 
 	};
 
@@ -90,6 +93,14 @@ namespace net {
 	const published_state* mirror_newest ( const mirrored& one );
 
 	void mirror_keep ( mirrored& one, uint32_t snapshot, const entity_state& state );
+
+	const published_state* mirror_due ( mirror& of, const world::world& in, const mirrored& one );
+
+	void mirror_apply ( mirror& of, world::world& in, mirrored& one, const published_state& from );
+
+	void mirror_meet ( mirror& of, world::world& in, uint32_t net );
+
+	void mirror_release ( mirror& of, world::world& in, world::entity which );
 
 	void mirror_forget ( mirror& of, world::world& in, uint32_t net );
 

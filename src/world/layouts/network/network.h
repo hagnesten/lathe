@@ -1,5 +1,6 @@
 #pragma once
 
+#include "world/layouts/own/own.h"
 #include "world/layouts/rows/rows.h"
 
 namespace world {
@@ -126,6 +127,14 @@ namespace world {
 		ROWS_FIELD ( lathe::net_odd, action ),
 		ROWS_FIELD ( lathe::net_odd, milliseconds ),
 		ROWS_FIELD ( lathe::net_odd, spread )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < own_net_part > [ ] = {
+
+		ROWS_FIELD ( own_net_part, id ),
+		ROWS_FIELD ( own_net_part, whole )
 
 	};
 

@@ -747,6 +747,7 @@
     <ClCompile Include="src\net\replication\halting\halting.cpp" />
     <ClCompile Include="src\net\replication\lending\lending.cpp" />
     <ClCompile Include="src\net\replication\mirror\mirror.cpp" />
+    <ClCompile Include="src\net\replication\parentage\parentage.cpp" />
     <ClCompile Include="src\net\replication\publisher\publisher.cpp" />
     <ClCompile Include="src\net\replication\remote\remote.cpp" />
     <ClCompile Include="src\net\replication\sight\sight.cpp" />
@@ -1497,6 +1498,7 @@
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp" />
     <ClCompile Include="src\tests\panes_tests\panes_tests.cpp" />
     <ClCompile Include="src\tests\parcels_tests\parcels_tests.cpp" />
+    <ClCompile Include="src\tests\parentage_tests\parentage_tests.cpp" />
     <ClCompile Include="src\tests\parts_tests\parts_tests.cpp" />
     <ClCompile Include="src\tests\patterning_tests\patterning_tests.cpp" />
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
@@ -2715,6 +2717,7 @@
     <ClInclude Include="src\net\replication\lending\lending.h" />
     <ClInclude Include="src\net\replication\messages\messages.h" />
     <ClInclude Include="src\net\replication\mirror\mirror.h" />
+    <ClInclude Include="src\net\replication\parentage\parentage.h" />
     <ClInclude Include="src\net\replication\publisher\publisher.h" />
     <ClInclude Include="src\net\replication\remote\remote.h" />
     <ClInclude Include="src\net\replication\sight\sight.h" />
@@ -3499,6 +3502,7 @@
     <ClInclude Include="src\tests\panels_tests\panels_tests.h" />
     <ClInclude Include="src\tests\panes_tests\panes_tests.h" />
     <ClInclude Include="src\tests\parcels_tests\parcels_tests.h" />
+    <ClInclude Include="src\tests\parentage_tests\parentage_tests.h" />
     <ClInclude Include="src\tests\parts_tests\parts_tests.h" />
     <ClInclude Include="src\tests\patterning_tests\patterning_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />

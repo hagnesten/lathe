@@ -1,4 +1,5 @@
 #include "net/prediction/tracing/tracing.h"
+#include "net/replication/parentage/parentage.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -12,7 +13,7 @@ void net::tracing_add ( guess_trace& of, const net_catalog& catalog, int64_t tic
 		return;
 
 	made.tick = tick;
-	made.ruling = !guessed ? trace_ruling::NOT_GUESSED : !same ? trace_ruling::OTHER_PARTS : acts_alike ? trace_ruling::RIGHT : trace_ruling::OTHER_ACTION;
+	made.ruling = !guessed ? trace_ruling::NOT_GUESSED : !same ? trace_ruling::OTHER_PARTS : !parentage_same ( guessed->link, told.link ) ? trace_ruling::OTHER_PARENT : acts_alike ? trace_ruling::RIGHT : trace_ruling::OTHER_ACTION;
 
 	for ( int32_t t = 0; same && t < told.types.count ( ); t++ ) {
 

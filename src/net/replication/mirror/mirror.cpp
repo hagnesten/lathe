@@ -2,6 +2,11 @@
 #include "net/replication/lending/lending.h"
 #include "net/replication/spawns/spawns.h"
 #include "net/replication/messages/messages.h"
+#include "net/replication/parentage/parentage.h"
+#include "world/layouts/own/own.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/links/transforms/transforms.h"
+#include "world/cells/cells.h"
 #include "world/queries/queries.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -26,7 +31,7 @@ void net::mirror_start ( mirror& of, world::world& in ) {
 			authored.push ( chunk.ids [ r ] );
 
 	for ( world::entity which : authored )
-		world::world_destroy ( in, which );
+		world::hierarchy_destroy_tree ( in, which );
 
 }
 
@@ -149,28 +154,36 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 
 	}
 
-	for ( decoded& one : of.scratch ) {
+	stock::list < mirrored* > due;
+
+	for ( const decoded& one : of.scratch ) {
 
 		mirrored* known = mirror_find ( of, one.net, true );
 
-		if ( !known )
+		if ( known )
+			mirror_keep ( *known, number, one.state );
+
+	}
+
+	for ( const decoded& one : of.scratch ) {
+
+		mirrored* known = mirror_find ( of, one.net, false );
+		const published_state* newest = known && ( of.slot < 0 || known->owner != of.slot ) ? mirror_due ( of, in, *known ) : nullptr;
+
+		if ( !newest )
 			continue;
 
-		mirror_keep ( *known, number, one.state );
+		parentage_loosen ( in, known->local, newest->state.link, of.ids );
+		due.push ( known );
 
-		if ( known->spawned && !known->ahead && of.apply && number > known->applied && ( of.slot < 0 || known->owner != of.slot ) ) {
+	}
 
-			lent_state held;
-			bool lent = of.slot >= 0 && lending_slot ( in, known->local ) == of.slot;
+	for ( mirrored* one : due ) {
 
-			lending_get ( in, known->local, held );
-			state_write ( in, of.catalog, known->local, one.state, of.ids );
-			known->applied = number;
+		const published_state* newest = mirror_due ( of, in, *one );
 
-			if ( lent && lending_slot ( in, known->local ) == of.slot )
-				lending_put ( in, known->local, held );
-
-		}
+		if ( newest )
+			mirror_apply ( of, in, *one, *newest );
 
 	}
 
@@ -188,14 +201,13 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 bool net::mirror_spawn ( mirror& of, world::world& in, const uint8_t* bytes, int32_t size ) {
 
 	stock::pack_reader reader ( bytes, size );
-	uint32_t net = 0;
-	int32_t owner = -1;
-	world::entity made;
+	stock::list < unmet_link > unmet;
+	spawned made;
 
-	if ( !spawn_read ( reader, in, of.ids, net, owner, made ) ) {
+	if ( !spawn_read ( reader, in, of.ids, made, unmet ) ) {
 
-		if ( made.valid ( ) )
-			world::world_destroy ( in, made );
+		if ( made.made.valid ( ) )
+			world::world_destroy ( in, made.made );
 
 		of.broken++;
 
@@ -203,47 +215,159 @@ bool net::mirror_spawn ( mirror& of, world::world& in, const uint8_t* bytes, int
 
 	}
 
-	mirrored* known = mirror_find ( of, net, true );
+	mirrored* known = mirror_find ( of, made.net, true );
 
 	if ( !known ) {
 
-		world::world_destroy ( in, made );
+		world::world_destroy ( in, made.made );
 
 		return false;
 
 	}
 
-	if ( known->spawned && world::entities_alive ( in.entities, known->local ) )
-		world::world_destroy ( in, known->local );
+	if ( known->spawned )
+		mirror_release ( of, in, known->local );
 
-	known->local = made;
+	known->local = made.made;
 	known->spawned = true;
-	known->owner = owner;
+	known->part = ( made.facts & SPAWNS_PART ) != 0;
+	known->owner = made.owner;
 	known->applied = 0;
 	known->ahead = false;
-	ids_set ( of.ids, made, net );
+	ids_set ( of.ids, made.made, made.net );
 
-	uint8_t* cell = of.catalog.net_entity >= 0 ? world::world_has ( in, made, of.catalog.net_entity ) ? world::world_write ( in, made, of.catalog.net_entity ) : world::world_add ( in, made, of.catalog.net_entity ) : nullptr;
+	if ( known->part ) {
 
-	if ( cell ) {
+		world::cells_put ( in, made.made, in.types.net_part, world::own_net_part { made.net, 1 } );
 
-		stock::bytes_copy ( cell, &net, 4 );
-		stock::bytes_copy ( cell + 4, &owner, 4 );
+	} else {
 
-	}
+		lathe::net_entity tag;
 
-	const published_state* newest = mirror_newest ( *known );
-
-	if ( newest && of.apply ) {
-
-		state_write ( in, of.catalog, made, newest->state, of.ids );
-		known->applied = newest->snapshot;
+		world::cells_read ( in, made.made, of.catalog.net_entity, tag );
+		tag.id = made.net;
+		tag.owner = made.owner;
+		world::cells_put ( in, made.made, of.catalog.net_entity, tag );
 
 	}
 
+	if ( parentage_known ( in, made.link, of.ids ) )
+		parentage_write ( in, made.made, made.link, of.ids );
+
+	if ( ( made.facts & SPAWNS_OFF ) != 0 )
+		world::world_add ( in, made.made, in.types.switched_off );
+
+	for ( int32_t i = 0; i < unmet.count ( ) && of.unmet.count ( ) < STATES_UNMET_MOST; i++ )
+		of.unmet.push ( unmet [ i ] );
+
+	const published_state* newest = mirror_due ( of, in, *known );
+
+	if ( newest )
+		mirror_apply ( of, in, *known, *newest );
+
+	mirror_meet ( of, in, made.net );
 	of.spawns++;
 
 	return true;
+
+}
+
+const net::published_state* net::mirror_due ( mirror& of, const world::world& in, const mirrored& one ) {
+
+	const published_state* newest = mirror_newest ( one );
+
+	if ( !one.spawned || one.ahead || !of.apply || !newest || newest->snapshot <= one.applied )
+		return nullptr;
+
+	if ( parentage_known ( in, newest->state.link, of.ids ) )
+		return newest;
+
+	if ( !of.waiting.has ( one.net ) )
+		of.waiting.push ( one.net );
+
+	return nullptr;
+
+}
+
+void net::mirror_apply ( mirror& of, world::world& in, mirrored& one, const published_state& from ) {
+
+	lent_state held;
+	bool lent = of.slot >= 0 && lending_slot ( in, one.local ) == of.slot;
+
+	for ( int32_t i = of.unmet.count ( ) - 1; i >= 0; i-- )
+		if ( of.unmet [ i ].holder == one.local && catalog_of ( of.catalog, of.unmet [ i ].type ) != CATALOG_NONE )
+			of.unmet.remove_fast ( i );
+
+	lending_get ( in, one.local, held );
+	state_write ( in, of.catalog, one.local, from.state, of.ids, &of.unmet );
+	one.applied = from.snapshot;
+
+	if ( lent && lending_slot ( in, one.local ) == of.slot )
+		lending_put ( in, one.local, held );
+
+}
+
+void net::mirror_meet ( mirror& of, world::world& in, uint32_t net ) {
+
+	world::entity made = ids_local ( of.ids, net );
+
+	for ( int32_t i = of.unmet.count ( ) - 1; i >= 0; i-- ) {
+
+		unmet_link one = of.unmet [ i ];
+
+		if ( one.net != net )
+			continue;
+
+		uint8_t* cell = world::world_write ( in, one.holder, one.type );
+
+		if ( cell )
+			stock::bytes_copy ( cell + one.offset, &made, 8 );
+
+		of.unmet.remove_fast ( i );
+
+	}
+
+	for ( int32_t i = of.waiting.count ( ) - 1; i >= 0; i-- ) {
+
+		mirrored* one = mirror_find ( of, of.waiting [ i ], false );
+		bool own = one && ( one->ahead || ( of.slot >= 0 && one->owner == of.slot ) );
+		const published_state* newest = one && !own ? mirror_due ( of, in, *one ) : nullptr;
+
+		if ( newest )
+			mirror_apply ( of, in, *one, *newest );
+
+		if ( newest || own || !one || !one->spawned )
+			of.waiting.remove_fast ( i );
+
+	}
+
+}
+
+void net::mirror_release ( mirror& of, world::world& in, world::entity which ) {
+
+	stock::list < world::entity > open;
+	stock::list < world::entity > known;
+
+	open.push ( which );
+
+	for ( int32_t at = 0; at < open.count ( ); at++ ) {
+
+		const world::entity* below = nullptr;
+		int32_t count = world::hierarchy_children ( in, open [ at ], below );
+
+		for ( int32_t i = 0; i < count; i++ )
+			( ids_net ( of.ids, below [ i ] ) != 0 ? known : open ).push ( below [ i ] );
+
+	}
+
+	for ( world::entity one : known )
+		world::transforms_attach ( in, one, world::entity ( ), true );
+
+	for ( int32_t i = of.unmet.count ( ) - 1; i >= 0; i-- )
+		if ( of.unmet [ i ].holder == which )
+			of.unmet.remove_fast ( i );
+
+	world::hierarchy_destroy_tree ( in, which );
 
 }
 
@@ -460,8 +584,8 @@ void net::mirror_forget ( mirror& of, world::world& in, uint32_t net ) {
 	int32_t at = *row;
 	mirrored& one = of.entities [ at ];
 
-	if ( one.spawned && world::entities_alive ( in.entities, one.local ) )
-		world::world_destroy ( in, one.local );
+	if ( one.spawned )
+		mirror_release ( of, in, one.local );
 
 	ids_drop ( of.ids, net );
 	of.by_net.remove ( net );

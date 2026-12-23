@@ -27,6 +27,8 @@ namespace workshop {
 
 	int32_t guessing_picked ( const network_play& of, const stock::list < guess_row >& rows );
 
+	void guessing_part ( const network_play& of, const guess_row& row, stock::writer& out );
+
 	void guessing_field ( const network_play& of, const guess_row& row, const net::traced_field& one, stock::writer& out );
 
 	void guessing_values ( const network_play& of, const guess_row& row, const net::traced_field& one, stock::writer& guessed, stock::writer& told, stock::writer& apart );

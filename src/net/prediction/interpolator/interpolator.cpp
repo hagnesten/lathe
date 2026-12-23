@@ -1,10 +1,12 @@
 #include "net/prediction/interpolator/interpolator.h"
+#include "net/replication/parentage/parentage.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
 bool net::interpolator_pose ( const net_catalog& catalog, const world::type_registry& types, const entity_state& state, pose_sample& out ) {
 
 	out = pose_sample ( );
+	out.link = state.link;
 
 	int32_t position = catalog_of ( catalog, types.position );
 	int32_t rotation = catalog_of ( catalog, types.rotation );
@@ -120,6 +122,14 @@ bool net::interpolator_sample ( const interpolator& of, uint32_t net, double tim
 
 	while ( time <= static_cast < double > ( samples [ after - 1 ].tick ) )
 		after--;
+
+	if ( !parentage_same ( samples [ after - 1 ].link, samples [ after ].link ) ) {
+
+		out = samples [ time < static_cast < double > ( samples [ after ].tick ) ? after - 1 : after ];
+
+		return true;
+
+	}
 
 	double span = static_cast < double > ( samples [ after ].tick - samples [ after - 1 ].tick );
 

@@ -753,6 +753,7 @@ SOURCES = \
 	src/net/replication/halting/halting.cpp \
 	src/net/replication/lending/lending.cpp \
 	src/net/replication/mirror/mirror.cpp \
+	src/net/replication/parentage/parentage.cpp \
 	src/net/replication/publisher/publisher.cpp \
 	src/net/replication/remote/remote.cpp \
 	src/net/replication/sight/sight.cpp \
@@ -1529,6 +1530,7 @@ SOURCES = \
 	src/tests/panels_tests/panels_tests.cpp \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/parcels_tests/parcels_tests.cpp \
+	src/tests/parentage_tests/parentage_tests.cpp \
 	src/tests/parts_tests/parts_tests.cpp \
 	src/tests/patterning_tests/patterning_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
@@ -2747,6 +2749,7 @@ HEADERS = \
 	src/net/replication/lending/lending.h \
 	src/net/replication/messages/messages.h \
 	src/net/replication/mirror/mirror.h \
+	src/net/replication/parentage/parentage.h \
 	src/net/replication/publisher/publisher.h \
 	src/net/replication/remote/remote.h \
 	src/net/replication/sight/sight.h \
@@ -3544,6 +3547,7 @@ HEADERS = \
 	src/tests/panels_tests/panels_tests.h \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/parcels_tests/parcels_tests.h \
+	src/tests/parentage_tests/parentage_tests.h \
 	src/tests/parts_tests/parts_tests.h \
 	src/tests/patterning_tests/patterning_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \

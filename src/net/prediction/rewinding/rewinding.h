@@ -18,6 +18,8 @@ namespace net {
 	struct rewind_pose {
 
 		world::entity who;
+		world::entity above;
+		int32_t owner = -1;
 		double place [ 3 ] = { };
 		float turn [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		bool has_turn = false;

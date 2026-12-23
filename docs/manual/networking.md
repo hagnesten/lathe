@@ -96,7 +96,7 @@ The server owns the world. An entity is sent to clients when it has the built-in
 | `priority` | 1 | how much more often than others the entity is sent when a snapshot cannot hold everything |
 | `distance` | 0 | how far from a client's own entity this one is still sent; 0 uses the server's setting, which may be 0 for everywhere |
 
-When a client first needs an entity, the server spawns it there with a reliable message holding every component the entity has, except hierarchy links and the engine's own bookkeeping. Text and buffers are copied into the client's store, and entity fields are turned into the client's own entities. After that only replicated components change it. A client drops the entities with `net_entity` from its own copy of the scene when it connects, so the server's are the only ones.
+When a client first needs an entity, the server spawns it there with a reliable message holding its parent and every component it has, except the engine's own bookkeeping. Text and buffers are copied into the client's store, and entity fields are turned into the client's own entities. After that only replicated components change it. A client drops the entities with `net_entity` from its own copy of the scene when it connects, so the server's are the only ones.
 
 Components and fields replicate when they are marked:
 
@@ -121,6 +121,22 @@ struct [[lathe::component]] mover {
 Each snapshot holds, for each entity that changed, only the fields that differ from the last state that client acknowledged, so a still scene costs a few bytes of header and nothing else. Positions and other numbers are sent as the difference from that state. A client that misses snapshots keeps acknowledging what it has; the server keeps encoding against the newest state the client is known to hold, and sends whole states once that is more than 48 snapshots old. When everything does not fit a snapshot's share of the connection's budget, entities wait their turn by priority: each waiting snapshot adds the entity's `priority`, times eight for the client's own entities and more the nearer the entity is, so far and unimportant ones are still sent every few snapshots. An entity farther than its `distance` from the client's own entity is taken away from that client and sent again when it comes back in reach, both by reliable messages.
 
 A server with 64 clients, each near the others, and 1000 replicated entities of which 250 move, and a relevance distance of 50 m, sends each client about 49 KB a second at 64 ticks a second and 97 KB at 128. A change is encoded once and shared by every client that needs it. Two tests, `server_keeps_its_budget_with_64_clients_and_1000_entities` and `server_keeps_its_budget_at_128_ticks_a_second`, hold the median tick of a release build under 4 ms and the traffic under 55 and 110 KB a second a client.
+
+### Entities below others
+
+Put `net_entity` on the entity at the top, such as a car. Its wheels, its doors and what hangs on them go with it, and need no `net_entity` of their own:
+
+- **Spawning:** the client gets everything below the entity, each at its place among its siblings. What is put below it later is sent then.
+- **Attaching:** a change of parent reaches clients like any other change, in the snapshot of the tick in which it happened, so an entity never shows up under a new parent with its place under the old one. A wheel that is taken off the car is still sent, and stays the same entity.
+- **Destroying:** when the parent goes, everything below it goes on the client too. An entity that was taken off first stays where it stood.
+- **Owner:** a child without `net_entity` has the owner, `priority` and `distance` of the nearest entity above it that has one. A turret on a player's tank is moved ahead of the server with the tank, and put right with it.
+- **Reach:** a child is never sent without its parent. Give a child its own `net_entity` when it should have its own owner or a shorter `distance`: it can then be left out while its parent is sent. Whatever is above a player's own entity is always sent to that player.
+
+A networked entity can also hang below one that is not. If that parent was made while the game runs, it is sent as well, without the other entities below it. If it belongs to the scene, every client already has it, and only the link is sent. The place of such a parent is not sent, so give a parent from the scene that moves its own `net_entity`.
+
+A message about a child can overtake the one that brings its parent. The child then waits where it was until the parent is there. An entity field that names an entity the client does not have yet is empty until that entity arrives. A tree can be 64 entities deep.
+
+The tests are in `parentage_tests`: `a_networked_entity_brings_what_is_below_it`, `attaching_and_changing_parents_reaches_clients`, `a_child_waits_for_a_parent_that_arrives_later` and `what_a_pushed_body_carries_stays_on_it` show most of this.
 
 ### Hiding players behind walls
 
@@ -323,11 +339,11 @@ The server also reports timing no hand keeps. Fingers vary by many milliseconds 
 
 ### Prediction
 
-The client runs the game's systems on its own world every tick, so its own entity moves the moment the player presses a key. It keeps the replicated state of its entity after each tick. When a snapshot arrives, the server's state of that entity is compared with the state the client had at the same tick; if they differ by more than a few millimeters, the client puts its entity back to the server's state and runs the ticks since then again with the commands it kept, without sending events a second time, and keeps only the result for its own entity. The move this makes is not drawn at once: the picture closes half the gap every 50 ms, at any tick rate and between ticks too. A move of more than a meter snaps.
+The client runs the game's systems on its own world every tick, so its own entity moves the moment the player presses a key. It keeps the replicated state of its entity after each tick. When a snapshot arrives, the server's state of that entity is compared with the state the client had at the same tick; if they differ by more than a few millimeters, the client puts its entity back to the server's state and runs the ticks since then again with the commands it kept, without sending events a second time, and keeps only the result for its own entity. Everything the player owns is guessed, compared and run again together, with what is [below it](#entities-below-others). The move this makes is not drawn at once: the picture closes half the gap every 50 ms, at any tick rate and between ticks too. A move of more than a meter snaps.
 
 ### Interpolation
 
-Other entities are drawn between the two snapshots around a moment about two snapshots behind the newest one, so they move smoothly through late and lost packets. Positions are blended straight and rotations by the shortest way. The tick itself always uses the newest state.
+Other entities are drawn between the two snapshots around a moment about two snapshots behind the newest one, so they move smoothly through late and lost packets. Positions are blended straight and rotations by the shortest way. An entity that changed its parent between the two is drawn under the one it had until the moment passes the change. The tick itself always uses the newest state.
 
 The two snapshots are the project's `drawn_behind`. A client whose snapshots arrive unevenly draws the others later than that: far enough that no more than one snapshot in 200 comes too late, going by the last 10 seconds or so, and never more than `drawn_behind_most` milliseconds. It moves there and back at a twentieth of a tick each tick, so nobody is seen to jump. A player can also choose the delay with [`steady`](#hosting-and-joining-from-the-game). `network.delay` says how far behind they are drawn now, in seconds. Each command carries the moment its player saw, so lag compensation answers to whichever delay was in use; the delay and the trip to the server together have to fit in `rewind_most`.
 
@@ -339,7 +355,7 @@ The server keeps the poses, for 300 ms unless the project says otherwise ([below
 rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
 ```
 
-first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, a cast for its own player is against the others as that player sees them; offline it is an ordinary ray cast at the present. `through_3d` with a seer, and any probe with one, rewind the same way ([physics.md](physics.md#lines-through-walls)).
+first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. One that hung below another is put back on the parent it had then. The shooter is never moved, nor anything else the shooter's player owns. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, a cast for its own player is against the others as that player sees them; offline it is an ordinary ray cast at the present. `through_3d` with a seer, and any probe with one, rewind the same way ([physics.md](physics.md#lines-through-walls)).
 
 To tell a hit on the head from one on the arm, cast against the capsules around a character's bones instead ([animation.md](animation.md)):
 
@@ -771,8 +787,8 @@ The Network view's Guesses page compares, tick by tick, what each player's game 
 
 | Column | Meaning |
 | --- | --- |
-| Furthest off | the field furthest from the server's, among those that were further off than prediction lets pass |
-| Result | how far the correction moved the player and how many ticks were run again, or why there was nothing to compare: the entity had other components on the server, its animator was elsewhere, or the server was ahead of the player's game |
+| Furthest off | the field furthest from the server's, among those that were further off than prediction lets pass, with the entity's name before it when it is below the player's own |
+| Result | how far the correction moved the player and how many ticks were run again, or why there was nothing to compare: the entity had other components or another parent on the server, its animator was elsewhere, or the server was ahead of the player's game |
 
 Click a tick to see every field of it that differed, with what was guessed, what the server had and how far apart they are. Fields close enough to be let pass are dimmed. A field that is wrong again and again is one that a system changes on the server only: let that system run for predicted entities too, or do not predict what depends on it.
 

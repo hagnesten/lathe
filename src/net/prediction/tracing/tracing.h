@@ -26,6 +26,7 @@ namespace net {
 		RIGHT,
 		WRONG,
 		OTHER_PARTS,
+		OTHER_PARENT,
 		OTHER_ACTION,
 		NOT_GUESSED
 
@@ -34,6 +35,7 @@ namespace net {
 	struct traced_tick {
 
 		int64_t tick = 0;
+		uint32_t net = 0;
 		trace_ruling ruling = trace_ruling::RIGHT;
 		stock::list < traced_field > fields;
 		double moved = 0.0;

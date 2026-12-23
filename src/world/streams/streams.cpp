@@ -1,5 +1,6 @@
 #include "world/streams/streams.h"
 #include "world/cells/cells.h"
+#include "world/layouts/own/own.h"
 #include "world/lines/lines.h"
 #include "world/schedule/schedule.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -8,6 +9,7 @@ stock::random_state world::stream_start ( const world& in, const stock::text& sy
 
 	lathe::random_settings settings;
 	lathe::net_entity shared;
+	own_net_part part;
 	stream_owner owner = stream_owner::SYSTEM;
 	uint64_t key = 0;
 
@@ -17,6 +19,11 @@ stock::random_state world::stream_start ( const world& in, const stock::text& sy
 
 		owner = stream_owner::NETWORK_ID;
 		key = shared.id;
+
+	} else if ( cells_read ( in, one, in.types.net_part, part ) && part.id != 0 ) {
+
+		owner = stream_owner::NETWORK_ID;
+		key = part.id;
 
 	} else if ( entities_alive ( in.entities, one ) ) {
 

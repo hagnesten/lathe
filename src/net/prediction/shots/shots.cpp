@@ -1,4 +1,5 @@
 #include "net/prediction/shots/shots.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -69,7 +70,10 @@ void net::shots_land ( shot& one, const world::world& in, bool hit, const lathe:
 	stock::bytes_copy ( &what, &found.what, 8 );
 	stock::bytes_copy ( one.point, &found.point, 12 );
 
-	const uint8_t* tag = in.types.net_entity >= 0 ? world::world_read ( in, what, in.types.net_entity ) : nullptr;
+	const uint8_t* tag = nullptr;
+
+	for ( ; what.valid ( ) && !tag; what = world::hierarchy_parent ( in, what ) )
+		tag = in.types.net_entity >= 0 ? world::world_read ( in, what, in.types.net_entity ) : nullptr;
 
 	if ( !tag )
 		return;
