@@ -233,8 +233,25 @@ void tests::stills_compare ( check& report, stills_case& one, const char* what )
 
 		int32_t off = 0;
 
-		for ( int32_t c = 0; c < 3; c++ )
-			off = stock::max ( off, stock::abs ( static_cast < int32_t > ( traced [ i * 4 + c ] ) - static_cast < int32_t > ( pixels [ i * 4 + c ] ) ) );
+		for ( int32_t c = 0; c < 3; c++ ) {
+
+			int32_t low = 255;
+			int32_t high = 0;
+
+			for ( int32_t k = 0; k < 9; k++ ) {
+
+				int32_t x = stock::clamp ( i % STILLS_TEST_SIZE + k % 3 - 1, 0, STILLS_TEST_SIZE - 1 );
+				int32_t y = stock::clamp ( i / STILLS_TEST_SIZE + k / 3 - 1, 0, STILLS_TEST_SIZE - 1 );
+				int32_t near = pixels [ ( y * STILLS_TEST_SIZE + x ) * 4 + c ];
+
+				low = stock::min ( low, near );
+				high = stock::max ( high, near );
+
+			}
+
+			off = stock::max ( off, stock::max ( low - traced [ i * 4 + c ], traced [ i * 4 + c ] - high ) );
+
+		}
 
 		lit += pixels [ i * 4 + 1 ] > 40 ? 1 : 0;
 		far += off > 3 ? 1 : 0;
@@ -242,9 +259,9 @@ void tests::stills_compare ( check& report, stills_case& one, const char* what )
 
 	}
 
-	said.add ( what ).add ( ": " ).number ( far ).add ( " pixels are more than 3 of 255 apart, the worst " ).number ( worst );
+	said.add ( what ).add ( ": " ).number ( far ).add ( " pixels are more than 3 of 255 outside what is drawn within a pixel of them, the worst " ).number ( worst );
 	report.expect ( lit > STILLS_TEST_SIZE * STILLS_TEST_SIZE / 4, "much of the picture is lit" );
-	report.expect ( far < STILLS_TEST_SIZE * STILLS_TEST_SIZE / 25, said.get ( ) );
+	report.expect ( far < 8, said.get ( ) );
 
 }
 
@@ -265,7 +282,7 @@ void tests::stills_match_the_drawn_picture ( check& report ) {
 	lamp.position [ 1 ] = 2.0f;
 	lamp.position [ 2 ] = 1.5f;
 	lamp.color [ 1 ] = 0.5f;
-	stills_compare ( report, one, "a still with no bounces is the drawn picture, but for edges" );
+	stills_compare ( report, one, "a still with no bounces is the drawn picture" );
 
 }
 
@@ -286,7 +303,7 @@ bool tests::stills_picture ( const stills_case& one, const char* name, const uin
 void tests::stills_materials_match_the_drawn_picture ( check& report ) {
 
 	stills_case one;
-	const char* words = "lathe material 1\ncolor 0.9 1 0.8 1\nrough 0.8\npicture \"color.tga\"\nbumps \"bumps.tga\"\nfinish \"finish.tga\"\ntiling 1.5 1.5\ncutout 0.5\nsides both\n";
+	const char* words = "lathe material 1\ncolor 0.9 1 0.8 1\nrough 0.8\npicture \"color.tga\"\nbumps \"bumps.tga\"\nfinish \"finish.tga\"\ntiling 0.5 0.5\n";
 	const uint8_t colors [ 2 ] [ 4 ] = { { 230, 120, 40, 255 }, { 60, 200, 90, 90 } };
 	const uint8_t bumps [ 2 ] [ 4 ] = { { 170, 128, 245, 255 }, { 128, 90, 240, 255 } };
 	const uint8_t finish [ 2 ] [ 4 ] = { { 255, 255, 0, 255 }, { 255, 120, 200, 255 } };
@@ -294,7 +311,7 @@ void tests::stills_materials_match_the_drawn_picture ( check& report ) {
 
 	if ( report.expect ( written, "a material with pictures is written" ) ) {
 
-		stills_look ( one.view, { 0.5f, 0.6f, 2.0f }, { } );
+		stills_look ( one.view, { 1.1f, 1.3f, 1.3f }, { 0.0f, -0.1f, 0.0f } );
 		stills_add ( one.view, graphics::solid::PLANE, { 0.0f, -1.0f, 0.0f }, { 40.0f, 1.0f, 40.0f }, { 0.4f, 0.5f, 0.3f } );
 		stills_add ( one.view, graphics::solid::CUBE, { }, { 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f } ).material = stock::name ( "one.material" );
 		one.view.items [ 1 ].metal = 1.0f;
@@ -303,7 +320,7 @@ void tests::stills_materials_match_the_drawn_picture ( check& report ) {
 		for ( int32_t c = 0; c < 3; c++ )
 			one.view.light.sun_color [ c ] = 1.0f;
 
-		stills_compare ( report, one, "pictures, bumps, finish and cut-outs of a material show as they are drawn" );
+		stills_compare ( report, one, "pictures, bumps and finish of a material show as they are drawn" );
 
 	}
 
@@ -375,6 +392,31 @@ void tests::stills_see_through_things ( check& report ) {
 
 	said.add ( "a pane a quarter there shows a quarter of its glow and three of what is behind it: " ).fixed ( static_cast < double > ( seen.y ), 3 ).add ( " and " ).fixed ( static_cast < double > ( seen.x ), 3 );
 	report.expect ( stock::abs ( seen.y - 0.25f ) < 0.01f && stock::abs ( seen.x - 0.75f ) < 0.01f, said.get ( ) );
+
+	const char* words = "lathe material 1\ncolor 0 0 0 1\nglow 0 1 0 1\npicture \"holes.tga\"\ncutout 0.5\n";
+	const uint8_t whole [ 4 ] = { 255, 255, 255, 255 };
+	const uint8_t gone [ 4 ] = { 255, 255, 255, 0 };
+
+	if ( report.expect ( os::folder_temp_make ( "lathe-stills", one.root ) == os::file_error::NONE && stills_picture ( one, "holes.tga", whole, gone ) && os::file_replace ( stock::path_join ( one.root, "holes.material" ), words, stock::length ( words ) ) == os::file_error::NONE, "a material with holes is written" ) ) {
+
+		pane.color [ 3 ] = 1.0f;
+		pane.blend = MESH_BLEND_OPAQUE;
+		pane.material = stock::name ( "holes.material" );
+
+		if ( stills_trace ( report, one, 16, 0, made ) ) {
+
+			stock::vector3 kept = stills_middle ( made, 28, 28, 2 );
+			stock::vector3 cut = stills_middle ( made, 36, 28, 2 );
+
+			said.clear ( );
+			said.add ( "a square the cut keeps glows and shows nothing behind it, " ).fixed ( static_cast < double > ( kept.y ), 3 ).letter ( ' ' ).fixed ( static_cast < double > ( kept.x ), 3 ).add ( ", and the next is a hole, " ).fixed ( static_cast < double > ( cut.y ), 3 ).letter ( ' ' ).fixed ( static_cast < double > ( cut.x ), 3 );
+			report.expect ( kept.y > 0.99f && kept.x < 0.01f && cut.y < 0.01f && cut.x > 0.99f, said.get ( ) );
+
+		}
+
+	}
+
+	os::folder_remove_tree ( one.root );
 
 }
 void tests::stills_area_lights_add_up ( check& report ) {
