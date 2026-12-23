@@ -52,7 +52,7 @@ bool tests::samples_play ( const char* sample, code::build_compiler which, const
 
 	stock::text samples;
 
-	project.add ( sample ).add ( "/project/" ).add ( sample ).add ( ".project" );
+	project.add ( sample ).add ( "/project/" ).add ( sample ).add ( ".lathe" );
 	driver_samples ( samples );
 
 	if ( !workshop::project_open ( stock::path_join ( samples, project.take ( ) ), game, why ) ) {

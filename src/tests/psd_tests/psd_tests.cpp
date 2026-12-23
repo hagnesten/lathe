@@ -790,7 +790,7 @@ void tests::psd_editor_makes_characters_from_layers ( check& report ) {
 	os::folder_create ( stock::path_join ( root, stock::text ( "art" ) ) );
 	os::folder_create ( stock::path_join ( root, stock::text ( "project" ) ) );
 	os::file_replace ( stock::path_join ( root, stock::text ( "art/hero.psd" ) ), bytes.data ( ), bytes.count ( ) );
-	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.file = stock::path_join ( root, stock::text ( "project/test.lathe" ) );
 	game.folder = stock::path_parent ( game.file );
 	game.name = stock::text ( "test" );
 	journal_bench_start ( bench );

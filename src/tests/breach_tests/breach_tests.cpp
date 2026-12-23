@@ -200,7 +200,7 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 	if ( !driver_prepare ( "breach_bots_agree_on_the_score", tools, sdk, root ) )
 		return;
 
-	if ( !driver_sample ( "breach_bots_agree_on_the_score", "breach/project/breach.project", project ) ) {
+	if ( !driver_sample ( "breach_bots_agree_on_the_score", "breach/project/breach.lathe", project ) ) {
 
 		os::folder_remove_tree ( root );
 

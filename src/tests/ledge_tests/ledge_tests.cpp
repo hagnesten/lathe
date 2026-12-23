@@ -41,7 +41,7 @@ void tests::ledge_ships_runs_and_jumps ( check& report ) {
 
 	stock::text project_file;
 
-	if ( !driver_sample ( "ledge_ships_runs_and_jumps", "ledge/project/ledge.project", project_file ) ) {
+	if ( !driver_sample ( "ledge_ships_runs_and_jumps", "ledge/project/ledge.lathe", project_file ) ) {
 
 		os::folder_remove_tree ( root );
 

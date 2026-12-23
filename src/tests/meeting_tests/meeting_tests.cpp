@@ -66,7 +66,7 @@ void tests::meeting_actions_change_the_project ( check& report ) {
 	if ( !report.expect ( os::folder_temp_make ( "meeting", root ) == os::file_error::NONE, "a folder for the project is made" ) )
 		return;
 
-	stock::text file = stock::path_join ( root, stock::text ( "Kite.project" ) );
+	stock::text file = stock::path_join ( root, stock::text ( "Kite.lathe" ) );
 	workshop::project game;
 	workshop::project back;
 	stock::lines_writer written;

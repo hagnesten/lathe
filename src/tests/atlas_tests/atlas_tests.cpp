@@ -214,7 +214,7 @@ void tests::atlas_makes_sprites_and_ships_with_its_picture ( check& report ) {
 	os::file_replace ( stock::path_join ( root, "art/hero.png" ), png );
 	build_write ( root, "art/hero.json", atlas_sample ( false ).get ( ) );
 	build_write ( root, "art/settings.json", "{ \"speed\": 3 }" );
-	game.file = stock::path_join ( root, "project/test.project" );
+	game.file = stock::path_join ( root, "project/test.lathe" );
 	game.folder = stock::path_parent ( game.file );
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );

@@ -3,7 +3,7 @@
 `lathe ship` turns a scene, its game code and its action file into a folder that runs on its own: no Lathe checkout, no clang, no SDK. The code is in `src/ship`, `src/program/shipping` and `src/program/running`. The game runs through `src/play`, the same play code the editor's Play uses, so a shipped game behaves exactly as it did in the editor.
 
 ```
-lathe ship --project games/Kite/project/Kite.project [--out folder] [--since folder]
+lathe ship --project games/Kite/project/Kite.lathe [--out folder] [--since folder]
 lathe ship Kite --scene Kite.scene --module games/Kite/module --actions Kite.actions [--out folder] [--since folder] [--window 1920x1080]
 ```
 
@@ -17,7 +17,7 @@ Every file of the project's folder that the game uses goes into its [pack](#pack
 
 The Ship view (`src/workshop/views/ship`), a tab beside the scene in the 2D workspace, shows what a ship takes from the project: the game's name, the target (Windows x64), the window size, and the scene, code and action file, named from the game's folder, with the whole path as a tip. The Folder field picks where it goes; left empty it is `build/ship/<name>` beside Lathe. Patch for takes the folder of an earlier ship, for a [patch](#patches) on top of it. [Parts](#parts) lists the folders that ship in packs of their own. All have a Browse button; Linux has no folder dialog, so there the path is typed. Its Ship button, and the bar's, run `game_ship` and show the view.
 
-After a ship it reports how long it took, the world hash after the 60 checking ticks, the folder, and every file written with its size and the total. A ship that fails shows why, with the build's problems by file, line and column. The picture above is a networked game after Ship Server. `lathe --editor --project <game>.project --view ship --act "game_ship server=true" --shot ship.png --size 1920x1080` takes one like it; `--ship` in place of the action ships the game itself before a shot.
+After a ship it reports how long it took, the world hash after the 60 checking ticks, the folder, and every file written with its size and the total. A ship that fails shows why, with the build's problems by file, line and column. The picture above is a networked game after Ship Server. `lathe --editor --project <game>.lathe --view ship --act "game_ship server=true" --shot ship.png --size 1920x1080` takes one like it; `--ship` in place of the action ships the game itself before a shot.
 
 ### What a ship holds, and what changed
 
@@ -110,7 +110,7 @@ A Lathe program that finds a `.game` file with its own name beside it is that ga
 | `Kite.exe --join <address or code> [--password word]` | Opens the window and joins that server; `--watch` in place of `--join` only watches. `--meter` with this or `--host` shows the [connection meter](networking.md#the-connection-meter) |
 | `Kite.exe --page [port] [--rate n] [--public]` | Opens no window and serves the game as a page to [play in a web browser](networking.md#playing-in-a-web-browser) |
 | `Kite.exe --serve [--port n] [--public] [--clients n] [--password word] [--host-password word] [--identity file] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n]` | Runs a dedicated server with no window, as [`lathe serve`](networking.md#servers) does |
-| `Kite.exe --follow C:/games/kite/project/Kite.project` | Plays the shipped game and takes in files as they change in the game's folder ([below](#changing-files-while-a-shipped-game-runs)) |
+| `Kite.exe --follow C:/games/kite/project/Kite.lathe` | Plays the shipped game and takes in files as they change in the game's folder ([below](#changing-files-while-a-shipped-game-runs)) |
 | `lathe --run Kite.game [--check N]` | The same from any Lathe program |
 
 The player loads the module in place, without the copy the editor makes for live code. It registers the module's types, reads the scene, and starts the play world from it as the editor's Play does.

@@ -475,7 +475,7 @@ void tests::a_tool_finds_the_scene_shared_on_its_computer ( check& report ) {
 		return;
 
 	workshop::actions_builtin ( registry );
-	game.file = stock::path_join ( root, "kite.project" );
+	game.file = stock::path_join ( root, "kite.lathe" );
 
 	for ( int32_t i = 0; i < 2; i++ ) {
 

@@ -22,9 +22,9 @@ void tests::the_command_of_an_assistant_is_cut_into_words ( check& report ) {
 
 void tests::an_assistant_is_told_how_to_reach_the_tools ( check& report ) {
 
-	stock::text made = workshop::assisting_tools ( stock::text ( "C:/lathe/lathe.com" ), stock::text ( "C:/games/kite \"2\"/kite.project" ), stock::text ( "127.0.0.1:5000/AAAA-BBBB-CCCC" ) );
+	stock::text made = workshop::assisting_tools ( stock::text ( "C:/lathe/lathe.com" ), stock::text ( "C:/games/kite \"2\"/kite.lathe" ), stock::text ( "127.0.0.1:5000/AAAA-BBBB-CCCC" ) );
 
-	report.expect ( made.find ( "\"mcpServers\"" ) >= 0 && made.find ( "\"C:/lathe/lathe.com\"" ) >= 0 && made.find ( "\"C:/games/kite \\\"2\\\"/kite.project\"" ) >= 0 && made.find ( "\"127.0.0.1:5000/AAAA-BBBB-CCCC\"" ) >= 0, "the file names Lathe, the project and the invitation, with quotes escaped" );
+	report.expect ( made.find ( "\"mcpServers\"" ) >= 0 && made.find ( "\"C:/lathe/lathe.com\"" ) >= 0 && made.find ( "\"C:/games/kite \\\"2\\\"/kite.lathe\"" ) >= 0 && made.find ( "\"127.0.0.1:5000/AAAA-BBBB-CCCC\"" ) >= 0, "the file names Lathe, the project and the invitation, with quotes escaped" );
 
 	stock::json_document read;
 
@@ -122,7 +122,7 @@ void tests::an_assistant_answers_and_leaves_nothing_behind ( check& report ) {
 	workshop::actions_builtin ( registry );
 	journal_bench_start ( bench );
 	bench.doc.name = stock::path_join ( root, "level.scene" );
-	game.file = stock::path_join ( root, "kite.project" );
+	game.file = stock::path_join ( root, "kite.lathe" );
 	at.doc = &bench.doc;
 	at.game = &game;
 	at.sharing = &sharing;

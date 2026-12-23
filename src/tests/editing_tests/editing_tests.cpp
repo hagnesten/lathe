@@ -159,7 +159,7 @@ void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
 		fonts::pixel_font_open ( bytes, font );
 		workshop::shell_start ( *made, nullptr, state.registry, state.at, &font, true );
 		made->hub = true;
-		made->hub_choice = stock::text ( "nowhere/none.project" );
+		made->hub_choice = stock::text ( "nowhere/none.lathe" );
 		report.expect ( !program::editing_open_choice ( state, *made ) && made->hub && made->status.starts ( "cannot read the project" ), "a project that cannot be read leaves the start page up and says why" );
 
 		made->hub_choice = path;
@@ -387,7 +387,7 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 
 	}
 
-	build_write ( root, "SecondLeftTest/project/SecondLeftTest.project", "lathe project 1\nname \"SecondLeftTest\"\nscene \"SecondLeftTest.scene\"\nmodule \"../module\"\nwindow 1280 720" );
+	build_write ( root, "SecondLeftTest/project/SecondLeftTest.lathe", "lathe project 1\nname \"SecondLeftTest\"\nscene \"SecondLeftTest.scene\"\nmodule \"../module\"\nwindow 1280 720" );
 
 	{
 

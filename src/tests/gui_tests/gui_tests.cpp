@@ -1050,7 +1050,7 @@ void tests::gui_long_words_end_in_dots ( check& report ) {
 	gui::layout_text ( ui, tail.get ( ), look.text, tail_width, tall );
 	report.expect ( tail.starts ( PAINT_DOTS ) && words.ends ( tail.part ( 3, tail.size ( ) - 3 ).get ( ) ) && tail_width <= width * 0.5f + 0.5f && tail.ends ( "project" ), "a path keeps its end instead, the dots in front" );
 
-	stock::text name ( "glean.project" );
+	stock::text name ( "glean.lathe" );
 	float name_width = 0.0f;
 
 	gui::layout_text ( ui, name.get ( ), look.text, name_width, tall );

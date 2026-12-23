@@ -155,7 +155,7 @@ Entity, Give art depth (`depth_make id=@... path=art/hero_depth.png near=-0.25 f
 
 The test `depth_sorts_each_pixel_of_a_card` stands cubes among the near and far halves of one card, in perspective and straight on, and `depth_casts_the_shadow_of_its_shape` compares the shadows of a thin and a thick shape under an overhead sun.
 
-The robots are one model, `<samples>/turned/art/robot.glb`, turned into a sheet from three angles and shown by three `flat_3d` entities; the picture is `lathe --editor --project project/turned.project --view game --play-ticks 25 --shot docs/media/depth-sprites.png --size 1920x1080`, run in `<samples>/turned`.
+The robots are one model, `<samples>/turned/art/robot.glb`, turned into a sheet from three angles and shown by three `flat_3d` entities; the picture is `lathe --editor --project project/turned.lathe --view game --play-ticks 25 --shot docs/media/depth-sprites.png --size 1920x1080`, run in `<samples>/turned`.
 
 ## Plane physics
 
@@ -250,7 +250,7 @@ The `.turned` file keeps a hash of the model file and the files it reads beside 
 
 ### The Turned Sprites view
 
-Window, Turned Sprites (`view_show view=turned`) opens a tab with a field for each setting, Browse buttons for the sheet, the model and the palette picture, and Turn, Turn again and Use on selected. Name a new sheet's file to start one, or an existing one to load its settings. Below, the view says whether the sheet is up to date, lists its rows, and shows its color, normals or depth at a whole-number zoom with the chosen row marked; Use on selected plays that row. With On the processor checked, turns are drawn on the processor's reference renderer, which gives the same bits on every machine; otherwise on the graphics card. The picture above is `lathe --editor --project project/turned.project --act "turned_open path=art/robot.turned" --shot docs/media/turned-sprites.png --size 1920x1080 --reference`, run in `<samples>/turned`.
+Window, Turned Sprites (`view_show view=turned`) opens a tab with a field for each setting, Browse buttons for the sheet, the model and the palette picture, and Turn, Turn again and Use on selected. Name a new sheet's file to start one, or an existing one to load its settings. Below, the view says whether the sheet is up to date, lists its rows, and shows its color, normals or depth at a whole-number zoom with the chosen row marked; Use on selected plays that row. With On the processor checked, turns are drawn on the processor's reference renderer, which gives the same bits on every machine; otherwise on the graphics card. The picture above is `lathe --editor --project project/turned.lathe --act "turned_open path=art/robot.turned" --shot docs/media/turned-sprites.png --size 1920x1080 --reference`, run in `<samples>/turned`.
 
 | Action | Does |
 | --- | --- |

@@ -75,7 +75,7 @@ void tests::placeholding_action_makes_and_reuses_pictures ( check& report ) {
 	image::picture read;
 
 	os::folder_create ( stock::path_join ( root, stock::text ( "project" ) ) );
-	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.file = stock::path_join ( root, stock::text ( "project/test.lathe" ) );
 	game.folder = stock::path_parent ( game.file );
 	game.name = stock::text ( "test" );
 	journal_bench_start ( bench );

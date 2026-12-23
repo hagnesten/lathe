@@ -51,7 +51,7 @@ void tests::project_reads_and_resolves_paths ( check& report ) {
 	stock::text samples;
 
 	if ( driver_samples ( samples ) )
-		report.expect ( workshop::project_open ( stock::path_join ( samples, "ember/project/ember.project" ), back, why ) && back.name == "Ember" && os::file_is_folder ( workshop::project_path ( back, back.module ) ) && os::file_exists ( workshop::project_path ( back, back.actions ) ), why.empty ( ) ? "Ember's project opens and names its module folder and action file" : why.get ( ) );
+		report.expect ( workshop::project_open ( stock::path_join ( samples, "ember/project/ember.lathe" ), back, why ) && back.name == "Ember" && os::file_is_folder ( workshop::project_path ( back, back.module ) ) && os::file_exists ( workshop::project_path ( back, back.actions ) ), why.empty ( ) ? "Ember's project opens and names its module folder and action file" : why.get ( ) );
 
 }
 
@@ -101,7 +101,7 @@ void tests::project_refuses_mistakes ( check& report ) {
 
 	}
 
-	report.expect ( !workshop::project_open ( stock::text ( "no such folder/none.project" ), back, why ) && why.starts ( "cannot read the project" ), "a missing project file is named" );
+	report.expect ( !workshop::project_open ( stock::text ( "no such folder/none.lathe" ), back, why ) && why.starts ( "cannot read the project" ), "a missing project file is named" );
 
 }
 
@@ -121,9 +121,9 @@ void tests::project_ships_from_the_editor ( check& report ) {
 	os::folder_create ( module );
 	build_write ( module, "game.h", driver_header ( ) );
 	build_write ( module, "game.cpp", driver_code ( false ) );
-	build_write ( root, "bench.project", "lathe project 1\nname \"Bench\"\nscene \"bench.scene\"\nmodule \"module\"\nwindow 640 360\n" );
+	build_write ( root, "bench.lathe", "lathe project 1\nname \"Bench\"\nscene \"bench.scene\"\nmodule \"module\"\nwindow 640 360\n" );
 
-	if ( !report.expect ( workshop::project_open ( stock::path_join ( root, "bench.project" ), opened, why ), why.get ( ) ) ) {
+	if ( !report.expect ( workshop::project_open ( stock::path_join ( root, "bench.lathe" ), opened, why ), why.get ( ) ) ) {
 
 		os::folder_remove_tree ( root );
 
@@ -340,11 +340,11 @@ void tests::project_hub_finds_and_remembers ( check& report ) {
 
 	stock::text folder = stock::path_join ( root, "one/project" );
 	stock::text recent = stock::path_join ( root, "settings/recent.lines" );
-	stock::text one = stock::path_join ( folder, "one.project" );
+	stock::text one = stock::path_join ( folder, "one.lathe" );
 
 	os::folder_create ( stock::path_join ( root, "one" ) );
 	os::folder_create ( folder );
-	build_write ( folder, "one.project", "lathe project 1\nname \"One\"\nscene \"one.scene\"\nmodule \"../module\"\n" );
+	build_write ( folder, "one.lathe", "lathe project 1\nname \"One\"\nscene \"one.scene\"\nmodule \"../module\"\n" );
 	workshop::starter_make ( stock::path_join ( root, "mine" ), stock::text ( "Mine" ), path, why );
 
 	stock::list < workshop::hub_entry > found;
@@ -372,7 +372,7 @@ void tests::project_hub_finds_and_remembers ( check& report ) {
 	workshop::hub_remember_at ( recent, one, 6000 );
 	workshop::hub_read_recent ( recent, remembered );
 	report.expect ( remembered.count ( ) == 2 && remembered [ 0 ].pinned && remembered [ 0 ].opened == 6000, "opening it again keeps the pin" );
-	report.expect ( !workshop::hub_pin ( recent, stock::path_join ( root, "nowhere.project" ), true ), "only a listed project can be pinned" );
+	report.expect ( !workshop::hub_pin ( recent, stock::path_join ( root, "nowhere.lathe" ), true ), "only a listed project can be pinned" );
 
 	report.expect ( workshop::hub_pin ( recent, one, false ) && workshop::hub_forget ( recent, one ), "a project can be unpinned and taken off the list" );
 	workshop::hub_find ( recent, found );
@@ -390,14 +390,14 @@ void tests::project_hub_finds_and_remembers ( check& report ) {
 	workshop::hub_find ( recent, found );
 	report.expect ( found.count ( ) == 1 && found [ 0 ].name == "Mine" && found [ 0 ].pinned, "projects that are gone are left out" );
 
-	build_write ( stock::path_join ( root, "settings" ), "recent.lines", "lathe recent 1\nproject\nproject \"old.project\"\nfolder \"x\"\n" );
+	build_write ( stock::path_join ( root, "settings" ), "recent.lines", "lathe recent 1\nproject\nproject \"old.lathe\"\nfolder \"x\"\n" );
 	workshop::hub_read_recent ( recent, remembered );
-	report.expect ( remembered.count ( ) == 1 && remembered [ 0 ].path == "old.project" && remembered [ 0 ].opened == 0 && !remembered [ 0 ].pinned, "a line without a time reads as never, and broken lines are skipped" );
+	report.expect ( remembered.count ( ) == 1 && remembered [ 0 ].path == "old.lathe" && remembered [ 0 ].opened == 0 && !remembered [ 0 ].pinned, "a line without a time reads as never, and broken lines are skipped" );
 
 	workshop::hub_entry kite;
 
 	kite.name = stock::text ( "Kite" );
-	kite.path = stock::text ( "C:/games/kite/project/kite.project" );
+	kite.path = stock::text ( "C:/games/kite/project/kite.lathe" );
 	report.expect ( workshop::hub_matches ( kite, stock::text ( "kI" ) ) && workshop::hub_matches ( kite, stock::text ( "games/k" ) ) && workshop::hub_matches ( kite, stock::text ( ) ) && !workshop::hub_matches ( kite, stock::text ( "glean" ) ), "search matches the name or path, ignoring case" );
 
 	int64_t today = stock::dates_days ( 2026, 12, 18 ) * DATES_DAY_SECONDS * DATES_SECOND;

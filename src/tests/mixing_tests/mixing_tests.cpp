@@ -19,12 +19,12 @@ bool tests::mixing_bench_open ( check& report, mixing_bench& made, const char* m
 
 	made.root = stock::path_join ( made.folder, "kite" );
 
-	build_write ( made.root, "game.project", stock::writer ( ).add ( "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\n" ).add ( mixer ? "mixer \"main.mixer\"\n" : "" ).add ( "window 1280 720\n" ).take ( ).get ( ) );
+	build_write ( made.root, "game.lathe", stock::writer ( ).add ( "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\n" ).add ( mixer ? "mixer \"main.mixer\"\n" : "" ).add ( "window 1280 720\n" ).take ( ).get ( ) );
 
 	if ( mixer )
 		build_write ( made.root, "main.mixer", mixer );
 
-	if ( !report.expect ( workshop::project_open ( stock::path_join ( made.root, "game.project" ), made.game, why ), why.empty ( ) ? "the project opens" : why.get ( ) ) )
+	if ( !report.expect ( workshop::project_open ( stock::path_join ( made.root, "game.lathe" ), made.game, why ), why.empty ( ) ? "the project opens" : why.get ( ) ) )
 		return false;
 
 	journal_bench_start ( made.bench );

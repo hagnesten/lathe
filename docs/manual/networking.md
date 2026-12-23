@@ -429,7 +429,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--identity file] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n] [--scene file]
+lathe serve --project game/project/game.lathe [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--identity file] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n] [--scene file]
 ```
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.

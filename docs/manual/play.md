@@ -79,7 +79,7 @@ When any sprite drawn under a light layer has normals, the layer first draws the
 
 A low `height` lights mostly the faces turned toward the light across the screen, for hard rim light; a high one lights faces turned out of the screen too, for softer, rounder light.
 
-`<samples>/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project <samples>/ledge/project/ledge.project --scene <samples>/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`. The room is `<samples>/lamps/project/lamps.scene`, taken the same way after two ticks into `lights-2d-kinds.png`.
+`<samples>/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project <samples>/ledge/project/ledge.lathe --scene <samples>/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`. The room is `<samples>/lamps/project/lamps.scene`, taken the same way after two ticks into `lights-2d-kinds.png`.
 
 ## Solids and 3D cameras
 

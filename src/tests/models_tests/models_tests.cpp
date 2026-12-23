@@ -979,7 +979,7 @@ void tests::models_place_and_ship_from_files ( check& report ) {
 	os::folder_create ( stock::path_join ( root, stock::text ( "project" ) ) );
 	os::file_replace ( stock::path_join ( root, stock::text ( "art/crate.glb" ) ), file.data ( ), file.count ( ) );
 	os::file_replace ( stock::path_join ( root, stock::text ( "art/broken.glb" ) ), "glTF", 4 );
-	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.file = stock::path_join ( root, stock::text ( "project/test.lathe" ) );
 	game.folder = stock::path_parent ( game.file );
 	game.name = stock::text ( "test" );
 	journal_bench_start ( bench );

@@ -35,7 +35,7 @@ bool tests::needs_make ( needs_bench& bench, check& report ) {
 	for ( const char* folder : folders )
 		os::folder_create ( folder [ 0 ] ? stock::path_join ( bench.game, folder ) : bench.game );
 
-	build_write ( bench.game, "project/bench.project", "lathe project 1\nname \"Bench\"\nscene \"bench.scene\"\nmodule \"../module\"\n" );
+	build_write ( bench.game, "project/bench.lathe", "lathe project 1\nname \"Bench\"\nscene \"bench.scene\"\nmodule \"../module\"\n" );
 	build_write ( bench.game, "project/bench.scene", "lathe scene 1\npicture \"art/Hero.png\"\nmodel \"models/box.gltf\"\npicture \"art/lost.png\"\n" );
 	build_write ( bench.game, "module/rules.cpp", "// plays old.wav no more\nvoid pick ( ) { cue ( \"coin\" ); show ( \"art/gone.png\" ); }\n" );
 	build_write ( bench.game, "models/box.gltf", "{\"buffers\":[{\"uri\":\"box.bin\"}],\"images\":[{\"uri\":\"my%20skin.png\"}]}" );
@@ -48,7 +48,7 @@ bool tests::needs_make ( needs_bench& bench, check& report ) {
 	for ( const char* one : plain )
 		build_write ( bench.game, one, "bytes" );
 
-	bench.project_file = stock::path_join ( bench.game, "project/bench.project" );
+	bench.project_file = stock::path_join ( bench.game, "project/bench.lathe" );
 
 	return true;
 
@@ -63,7 +63,7 @@ void tests::needs_find_names_in_every_kind_of_file ( check& report ) {
 		return;
 
 	const char* pairs [ ] [ 2 ] = {
-		{ "project/bench.project", "project/bench.scene" },
+		{ "project/bench.lathe", "project/bench.scene" },
 		{ "project/bench.scene", "art/hero.png" },
 		{ "project/bench.scene", "models/box.gltf" },
 		{ "models/box.gltf", "models/box.bin" },

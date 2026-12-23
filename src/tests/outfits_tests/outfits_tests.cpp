@@ -507,7 +507,7 @@ bool tests::outfits_bench_open ( check& report, figures_bench& made, workshop::p
 	}
 
 	os::folder_remove_tree ( root );
-	game.file = stock::path_join ( made.root, "game.project" );
+	game.file = stock::path_join ( made.root, "game.lathe" );
 	made.at.game = &game;
 
 	return report.expect ( workshop::journal_set ( made.bench.doc, made.hero, "model_3d.path", "\"body.glb\"" ), "an entity is given the body" );

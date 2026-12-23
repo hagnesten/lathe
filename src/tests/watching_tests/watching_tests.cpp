@@ -73,7 +73,7 @@ void tests::a_recording_is_watched_after_its_code_is_gone ( check& report ) {
 
 	workshop::project game;
 
-	game.file = stock::path_join ( root, "kite.project" );
+	game.file = stock::path_join ( root, "kite.lathe" );
 	at.game = &game;
 
 	workshop::action_result first = workshop::actions_command ( registry, at, "play_record_save" );
@@ -299,7 +299,7 @@ void tests::a_recording_is_named_from_the_games_folder ( check& report ) {
 	workshop::action_context at;
 	workshop::project game;
 
-	game.file = stock::text ( "C:/games/kite/kite.project" );
+	game.file = stock::text ( "C:/games/kite/kite.lathe" );
 	report.expect ( workshop::playing_tape_path ( at, "match.replay" ) == "match.replay", "without a project a name is left as it is" );
 	at.game = &game;
 	report.expect ( workshop::playing_tape_path ( at, "tapes/match.replay" ) == "C:/games/kite/tapes/match.replay", workshop::playing_tape_path ( at, "tapes/match.replay" ).get ( ) );

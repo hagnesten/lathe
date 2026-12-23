@@ -105,9 +105,9 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 ## Run
 
 - `lathe --editor` opens the editor on the start page.
-- `lathe new games Kite` makes a project from the 2D starter; `lathe --editor --project games/Kite/project/Kite.project` opens it.
-- `lathe ship --project games/Kite/project/Kite.project` writes a folder that plays the game on its own; `lathe --run build/ship/Kite/Kite.game --check 60` plays it without a window and prints its world hash.
-- `lathe --mcp --project games/Kite/project/Kite.project` serves every editor action as an MCP tool; `lathe tools` lists them and `lathe do level.scene entity_create` runs one on a scene file.
+- `lathe new games Kite` makes a project from the 2D starter; `lathe --editor --project games/Kite/project/Kite.lathe` opens it.
+- `lathe ship --project games/Kite/project/Kite.lathe` writes a folder that plays the game on its own; `lathe --run build/ship/Kite/Kite.game --check 60` plays it without a window and prints its world hash.
+- `lathe --mcp --project games/Kite/project/Kite.lathe` serves every editor action as an MCP tool; `lathe tools` lists them and `lathe do level.scene entity_create` runs one on a scene file.
 - `lathe --self-test` runs every test, `--only dds_,zstd` the ones whose names hold any of those words; each test is also checked for memory it left behind.
 - `lathe doctor` checks the tools that build game code.
 

@@ -724,11 +724,11 @@ void tests::shell_asks_to_save_before_leaving ( check& report ) {
 
 	made.window_closing = false;
 	workshop::writing_insert ( made.code.docs [ 1 ], stock::text ( "x" ), false );
-	report.expect ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_PROJECT, -1, stock::text ( "other.project" ) ) && made.hub_choice.empty ( ), "opening another project with changes asks first too" );
+	report.expect ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_PROJECT, -1, stock::text ( "other.lathe" ) ) && made.hub_choice.empty ( ), "opening another project with changes asks first too" );
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Don't save" );
 	os::file_load ( stock::path_join ( root, "two.h" ), saved );
-	report.expect ( made.hub_choice == "other.project" && made.code.docs.empty ( ) && stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ) == "int two ( );", "Don't save drops the changes and goes on to the other project" );
+	report.expect ( made.hub_choice == "other.lathe" && made.code.docs.empty ( ) && stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ) == "int two ( );", "Don't save drops the changes and goes on to the other project" );
 	os::folder_remove_tree ( root );
 
 }
@@ -976,7 +976,7 @@ void tests::shell_ship_view_reports ( check& report ) {
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No project is open" ) && !shell_hinted ( made, "build/ship/" ), "without a project the Ship view says what it needs" );
 
 	game.name = stock::text ( "Bench" );
-	game.file = stock::text ( "C:/games/bench/project/bench.project" );
+	game.file = stock::text ( "C:/games/bench/project/bench.lathe" );
 	game.scene = stock::text ( "bench.scene" );
 	game.module = stock::text ( "../module" );
 	at.game = &game;

@@ -77,7 +77,7 @@ void tests::contouring_traces_a_sprite ( check& report ) {
 	silhouette_picture ( lines, 8, 4, drawn );
 	image::png_write ( drawn, bytes );
 	os::file_save ( stock::path_join ( root, "boot.png" ), bytes );
-	game.file = stock::path_join ( root, "Boots.project" );
+	game.file = stock::path_join ( root, "Boots.lathe" );
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;

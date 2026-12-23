@@ -105,7 +105,7 @@ bool workshop::starter_make ( const stock::text& folder, const stock::text& name
 		"\n"
 		"}";
 
-	project = stock::path_join ( project_folder, stock::writer ( ).add ( name ).add ( ".project" ).take ( ) );
+	project = stock::path_join ( project_folder, stock::writer ( ).add ( name ).add ( ".lathe" ).take ( ) );
 
 	return starter_folder ( folder, why ) && starter_folder ( home, why ) && starter_folder ( project_folder, why ) && starter_folder ( module, why ) && starter_folder ( stock::path_join ( module, "parts" ), why ) && starter_folder ( stock::path_join ( module, "rules" ), why )
 		&& starter_write ( project, project_file.get ( ), why )

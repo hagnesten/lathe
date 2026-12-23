@@ -261,7 +261,7 @@ What a clip does to these numbers is only shown, never kept: before every action
 | `animation_curve id=@clip times="..." curve= [target=@entity] [channel] [handles="0.333 0 0.667 1"]` | Sets the keys' curves and bezier handles. One step |
 | `animation_event id=@clip time= name=` | Puts an event on a frame. One step |
 
-The picture above is a new project (`lathe new`) with `art/knight.psd`, a ten-layer knight drawn by a script for this page, after `entity_create_layers path=art/knight.psd pixels=42`, `rig_create`, `animation_clip_create name=Wave length=1.2`, five keys on each of five bones with `animation_key_set`, bezier curves on the arm and forearm and a `wave` event, all over MCP, then `lathe --editor --project Knight.project --act "view_move view=animation to=scene side=bottom" --act "animation_edit id=@<Wave>" --act "animation_time time=0.4" --act "animation_curves shown=true target=@<Forearm L> channel=angle" --select "Forearm L" --shot animation.png --size 1920x1080 --reference`. The knight's forearm sprite is selected, so the scene view's bar shows the weight brush's tools and the inspector its `skin_2d`.
+The picture above is a new project (`lathe new`) with `art/knight.psd`, a ten-layer knight drawn by a script for this page, after `entity_create_layers path=art/knight.psd pixels=42`, `rig_create`, `animation_clip_create name=Wave length=1.2`, five keys on each of five bones with `animation_key_set`, bezier curves on the arm and forearm and a `wave` event, all over MCP, then `lathe --editor --project Knight.lathe --act "view_move view=animation to=scene side=bottom" --act "animation_edit id=@<Wave>" --act "animation_time time=0.4" --act "animation_curves shown=true target=@<Forearm L> channel=angle" --select "Forearm L" --shot animation.png --size 1920x1080 --reference`. The knight's forearm sprite is selected, so the scene view's bar shows the weight brush's tools and the inspector its `skin_2d`.
 
 ## Characters from layered art
 
@@ -353,7 +353,7 @@ What it learned is kept in a `.flesh` file beside the model, `art/hero.flesh` fo
 
 ![The same body in the same pose: on the left bent by its joints alone, on the right with flesh, its elbow and knee keeping their thickness](../media/flesh.png)
 
-The picture is `lathe --editor --project Walker.project --scene bend.scene --view game --play-ticks 3 --shot flesh.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene bend.scene --view game --play-ticks 3 --shot flesh.png --size 1920x1080`.
 
 | Argument | Default | Meaning |
 | --- | --- | --- |
@@ -398,7 +398,7 @@ An outfit dresses one body in other models, changes its shape and colors it, and
 
 ![Four characters from one outfit: shirts and jackets, trousers and shorts, a cap, bare feet, and other builds and skin](../media/outfit.png)
 
-The picture is `lathe --editor --project Walker.project --scene dressed.scene --view game --play-ticks 2 --shot outfit.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene dressed.scene --view game --play-ticks 2 --shot outfit.png --size 1920x1080`.
 
 A name belongs to one slot, shape or tint only. What a character wears that is not usual is part of its model's path, `art/hero.outfit?Hat=Hood&Belly=0.400`, so it is saved, copied, undone and rewound with the scene, and characters that wear the same share one model.
 
@@ -410,7 +410,7 @@ Everything solid is drawn with one picture, and one call where it is all single-
 
 ![A dressed character in the scene view, with its slots, shapes and tints below its model's path in the inspector](../media/outfit-inspector.png)
 
-The picture is `lathe --editor --project Walker.project --scene fitting.scene --select Ben --act view_frame --act "animation_preview_3d id=@5 clip=Stand time=0.5" --shot outfit-inspector.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene fitting.scene --select Ben --act view_frame --act "animation_preview_3d id=@5 clip=Stand time=0.5" --shot outfit-inspector.png --size 1920x1080`.
 
 | Action | What it does |
 | --- | --- |
@@ -516,7 +516,7 @@ Curves, at the bar's right, shows the chosen row's x, y and z as curves under th
 
 Everything goes through the actions above, a drag of many keys as one step. The four shortcuts are the keys' own after a click in the view, and the scene's again after a click elsewhere. `animation_edit_3d id=@N clip= joint= channel=` opens a joint from the console.
 
-The wave is a copy of the standing clip, thinned, with the arm keyed up and the forearm's five swings set to `smooth`. The picture is that clip with `lathe --editor --project Walker.project --scene press.scene --select Walker --act view_frame --act "animation_edit_3d id=@4 clip=Wave time=1 joint=\"Forearm R\" channel=turn" --shot joint-keys.png --size 1920x1080`. The picture of the curves is the same clip with the swings set to `bezier` with handles `0.4 0 0.6 1`, the view moved below the scene with `view_move view=animation to=scene side=bottom`, and `animation_curves shown=true`.
+The wave is a copy of the standing clip, thinned, with the arm keyed up and the forearm's five swings set to `smooth`. The picture is that clip with `lathe --editor --project Walker.lathe --scene press.scene --select Walker --act view_frame --act "animation_edit_3d id=@4 clip=Wave time=1 joint=\"Forearm R\" channel=turn" --shot joint-keys.png --size 1920x1080`. The picture of the curves is the same clip with the swings set to `bezier` with handles `0.4 0 0.6 1`, the view moved below the scene with `view_move view=animation to=scene side=bottom`, and `animation_curves shown=true`.
 
 ## Packing clips
 
@@ -556,7 +556,7 @@ Fitting a clip compares how both models rest. The bodies are turned to face the 
 
 ![A short, wide figure walking with a clip borrowed from the tall one behind it, its body's parts and joints in the Animation view](../media/body.png)
 
-The figures here and in the pictures below have the skeleton and the clips of the one the self-tests build, 60 joints, under capsule bodies drawn by a script for this page. The clips are on the tall one; the short one's body file borrows them. The picture is `lathe --editor --project Walker.project --select Stocky --act view_frame --act body_edit --act "animation_preview_3d id=@5 clip=Walk time=0.1" --shot body.png --size 1920x1080`.
+The figures here and in the pictures below have the skeleton and the clips of the one the self-tests build, 60 joints, under capsule bodies drawn by a script for this page. The clips are on the tall one; the short one's body file borrows them. The picture is `lathe --editor --project Walker.lathe --select Stocky --act view_frame --act body_edit --act "animation_preview_3d id=@5 clip=Walk time=0.1" --shot body.png --size 1920x1080`.
 
 In the Animation view, **Body** shows the parts with their joints on the left, the joints to pick from in the middle and the models borrowed from on the right. `body_part_set`, `body_borrow` and `body_borrow_stop` are the same steps as commands, each undone like any other edit; `body_read` gives the body as JSON, with what keeps a model from being borrowed.
 
@@ -566,7 +566,7 @@ A hand on the hip, on the chest or on a knee rests on the skin of the first body
 
 ![The first body with a hand on its hip and one on its chest, and a thicker body borrowing the clip twice: with touch at 0 the hand sinks into the hip, with touch at 1 it rests on it](../media/touch.png)
 
-The picture is `lathe --editor --project Walker.project --scene hands.scene --view game --play-ticks 2 --shot touch.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene hands.scene --view game --play-ticks 2 --shot touch.png --size 1920x1080`.
 
 ### Adjusting the fit
 
@@ -630,7 +630,7 @@ A row's sources are added up. A row's own `channel` says the same of the control
 
 ![One performance on two faces: morph targets on the left, a jaw joint and brow joints on the right](../media/faces.png)
 
-The picture is `lathe --editor --project Walker.project --scene perform.scene --view game --play-ticks 70 --shot faces.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene perform.scene --view game --play-ticks 70 --shot faces.png --size 1920x1080`.
 
 In the Body page, **Face** beside a borrowed model shows its table in place of the parts: every control of this face with what drives it on the left, and the ranges of the picked one in the middle. **Add a source** lists the controls that move in the other model's clips. The first change writes down the pairs found by name and goes on from there; **Pair by names** drops the table again. `face_map_set`, `face_map_remove` and `face_map_reset` do the same as commands, each one step to undo, and `face_map_read` gives the table as JSON with the range every control moves over.
 
@@ -832,11 +832,11 @@ Each tick takes its share of what the rest of the clip's travel will not cover, 
 
 ![A character at the end of its Press gesture with its hand on the button it was steered to, and its Arrive 3D in the inspector](../media/arriving.png)
 
-The character walks up from wherever it stands, and its gesture is steered so that the hand ends on the button: `place` is where its feet belong in the button's space. The picture is `lathe --editor --project Walker.project --scene press.scene --view game --select Walker --act "component_show type=arrive_3d" --play-ticks 106 --shot arriving.png --size 1920x1080`.
+The character walks up from wherever it stands, and its gesture is steered so that the hand ends on the button: `place` is where its feet belong in the button's space. The picture is `lathe --editor --project Walker.lathe --scene press.scene --view game --select Walker --act "component_show type=arrive_3d" --play-ticks 106 --shot arriving.png --size 1920x1080`.
 
 ![The gestures of a machine fifty ticks into play: Lunge in two sections, the marker a third of the way through Reach, and the line along its foot where the character is steered to its target](../media/gestures.png)
 
-The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=project/art/walker.machine gesture=Lunge section=Reach" --view machine --play-ticks 50 --shot gestures.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --select Walker --act "machine_edit path=project/art/walker.machine gesture=Lunge section=Reach" --view machine --play-ticks 50 --shot gestures.png --size 1920x1080`.
 
 ## Spreads
 
@@ -870,7 +870,7 @@ On entering the state the first choice whose conditions all hold is picked, and 
 
 ![Three characters with one state machine 45 ticks after landing: from low already standing, from high still crouched, and from high while hurt staggering on](../media/choices.png)
 
-The picture is `lathe --editor --project Walker.project --scene land.scene --view game --select "High fall" --play-ticks 45 --shot choices.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene land.scene --view game --select "High fall" --play-ticks 45 --shot choices.png --size 1920x1080`.
 
 ## Marks
 
@@ -925,7 +925,7 @@ A `blend` and an `add` go from 0 to 1, their `amount` times their `parameter` wh
 
 Poses in the State Machine view's bar (`machine_edit path= poses=true`) shows the graph. Wire poses fills it with what the layers gave, so the character looks the same until it is changed. Dragging from the dot on the right of a box to one on the left of another connects them, and dragging it to Character shows that pose; dragging a box moves it, and dragging the empty graph moves all of it. The side edits the picked pose. While the character plays or is [rehearsed](#rehearsing-a-machine), the boxes give their amounts at that moment, and what reaches the character is lit.
 
-The picture is `lathe --editor --project Walker.project --scene poses.scene --select Walker --act "view_close view=inspector" --act "view_close view=hierarchy" --act "machine_edit path=project/art/poses.machine pose=Aiming" --view machine --act "rehearse shown=on" --act "rehearse_step ticks=22" --shot poses.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene poses.scene --select Walker --act "view_close view=inspector" --act "view_close view=hierarchy" --act "machine_edit path=project/art/poses.machine pose=Aiming" --view machine --act "rehearse shown=on" --act "rehearse_step ticks=22" --shot poses.png --size 1920x1080`.
 
 ## Root motion
 
@@ -965,7 +965,7 @@ A `body` goal lets the whole character help a joint reach its target. While a ha
 
 ![Four characters reaching marks near the floor, ahead, below with both hands, and overhead, with the settings of one goal in the inspector](../media/reach.png)
 
-The picture is `lathe --editor --project Walker.project --scene reach.scene --select "Lifter Hand R" --view game --play-ticks 4 --shot reach.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene reach.scene --select "Lifter Hand R" --view game --play-ticks 4 --shot reach.png --size 1920x1080`.
 
 - Any number of `body` and `hold` goals on a character, up to 16 with the feet, are solved together at the place of the first one in the order, so two hands and the head can each have a target.
 - The feet of the model's [body](#bodies-and-borrowed-clips) are held without being asked. A `body` goal on a foot moves it instead. For a creature whose feet are not known, add a `hold` for each.
@@ -996,7 +996,7 @@ A `legs_3d` on a character makes its legs walk by themselves, however the charac
 
 ![A spider with no clips walking over uneven stones, each foot on the stone under it](../media/legs.png)
 
-The picture is `lathe --editor --project Walker.project --scene spider.scene --view game --play-ticks 140 --select Spider --shot legs.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene spider.scene --view game --play-ticks 140 --select Spider --shot legs.png --size 1920x1080`.
 
 Each foot stays exactly where it stands while the body goes on. When it is left behind it steps to where it will be needed, ahead of its place under the body by half of what the body covers while it stands, turning included. The body goes up and down and tilts with the ground its feet are on, and goes down when a leg could not reach otherwise. When the character stops, the feet come back under it.
 
@@ -1145,7 +1145,7 @@ The Rig view (`view_show view=rig`, or `rig_edit path=`) shows the selected char
 
 ![The Rig view with a crouch: two controls on the left wired through the nodes that lower the hips, bend the spine and keep both feet planted, and the picked node's inputs and the rig's grips at the side](../media/rig.png)
 
-The picture is `lathe --editor --project Walker.project --scene crouch.scene --view rig --select Sneaking --act "rig_edit path=project/art/crouch.rig node=\"plant left\" grip=hips" --shot rig.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene crouch.scene --view rig --select Sneaking --act "rig_edit path=project/art/crouch.rig node=\"plant left\" grip=hips" --shot rig.png --size 1920x1080`.
 
 While the game is stopped a character with a rig is drawn as the rig poses it, over the clip the Animation view shows when it is showing that character's, and at rest otherwise. In the inspector its Rig 3D lists the controls by name: drag or type a value, and the arrow at the end hands it back to the rig. When the Animation view is recording, a control changed there is keyed, as `rig_3d.crouch`.
 
@@ -1163,7 +1163,7 @@ A drag is one undo step. While the Animation view is recording it keys the contr
 
 ![Three characters with the same rig: standing, half crouched, and crouched and leaning with both feet planted, with the grips on that one's hips and chest](../media/grips.png)
 
-The picture is `lathe --editor --project Walker.project --scene crouch.scene --select Ground --act "rig_set id=@5 name=crouch value=0.6" --act "rig_set id=@6 name=crouch value=1" --act "rig_set id=@6 name=lean value=35" --act view_frame --act "selection_set ids=@6" --shot grips.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene crouch.scene --select Ground --act "rig_set id=@5 name=crouch value=0.6" --act "rig_set id=@6 name=crouch value=1" --act "rig_set id=@6 name=lean value=35" --act view_frame --act "selection_set ids=@6" --shot grips.png --size 1920x1080`.
 
 ### Rig actions
 
@@ -1249,7 +1249,7 @@ Drag the white square to try a speed. The white line is the path that is asked f
 
 ![The Rove view: rings of whole meters a second with a dot for each clip, a speed of 2.8 forward and 0.6 to the right tried with the white square, and the run it goes to in blue](../media/rove.png)
 
-The picture is `lathe --editor --project Walker.project --scene rove.scene --select Runner --act "rove_edit path=project/art/braid.rove clip=Walk sideways=0.6 forward=2.8" --view rove --shot rove.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene rove.scene --select Runner --act "rove_edit path=project/art/braid.rove clip=Walk sideways=0.6 forward=2.8" --view rove --shot rove.png --size 1920x1080`.
 
 The bar adds one of the model's other clips. The side lists the clips, how the selected one is used, and the settings.
 
@@ -1302,7 +1302,7 @@ A `sway_3d` on an entity under a character makes a joint, and every joint below 
 
 ![A figure half a second into a run, its braid and tail swinging behind it, and the braid's settings in the inspector](../media/sway.png)
 
-The picture is `lathe --editor --project Walker.project --scene sway.scene --select "Sway Braid 1" --view game --play-ticks 32 --shot sway.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene sway.scene --select "Sway Braid 1" --view game --play-ticks 32 --shot sway.png --size 1920x1080`.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -1465,7 +1465,7 @@ The other fields say how it is doing: `every` is how many ticks it waits now, `s
 
 ![A street of 126 walkers a second into play; the selected one, 56 m from the camera, is posed on every eighth tick](../media/street.png)
 
-The picture is `lathe --editor --project Walker.project --scene street.scene --view game --play-ticks 60 --select "Walker 120" --shot street.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene street.scene --view game --play-ticks 60 --select "Walker 120" --shot street.png --size 1920x1080`.
 
 Sixteen characters of 61 joints near a camera with a budget of 366 pose 366 joints a tick instead of 976, the nearest on every second tick and the farthest on every fourth. Hits against a character are tested against its newest pose.
 
@@ -1513,11 +1513,11 @@ Spread clips on a selected state (`machine_edit path= state= spread=true`) shows
 
 ![A state's six clips spread over sideways and forward speed, the walk playing alone where the parameters stand](../media/spread.png)
 
-The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=project/art/walker.machine state=Move spread=true" --shot spread.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --select Walker --act "machine_edit path=project/art/walker.machine state=Move spread=true" --shot spread.png --size 1920x1080`.
 
 ![The State Machine view eight ticks into play: the character fading from Idle to Go, both boxes with their bars and the transition between them lit](../media/machine-live.png)
 
-While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with. The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=project/art/walker.machine" --view machine --play-ticks 8 --shot machine-live.png --size 1920x1080`.
+While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with. The picture is `lathe --editor --project Walker.lathe --select Walker --act "machine_edit path=project/art/walker.machine" --view machine --play-ticks 8 --shot machine-live.png --size 1920x1080`.
 
 ### Rehearsing a machine
 
@@ -1538,7 +1538,7 @@ The Animation view has a Rehearse of its own, with its own camera, which shows t
 | `rehearse_set name= value=` | Sets a parameter for the rehearsal; a trigger is set by 1 |
 | `rehearse_look view= yaw= pitch= distance=` | Turns the camera, in degrees and meters; frames the character with nothing given |
 
-The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=project/art/walker.machine" --view machine --act "rehearse shown=on" --act "rehearse_set name=speed value=3.5" --act "rehearse_step ticks=12" --shot rehearse.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --select Walker --act "machine_edit path=project/art/walker.machine" --view machine --act "rehearse shown=on" --act "rehearse_set name=speed value=3.5" --act "rehearse_step ticks=12" --shot rehearse.png --size 1920x1080`.
 
 ### Choices and changes from outside
 
@@ -1546,7 +1546,7 @@ Add choice on a state that plays one clip lets it [choose between several](#choo
 
 ![A landing state's three clips with what each waits for, the hard landing playing](../media/choosing.png)
 
-The picture is `lathe --editor --project Walker.project --scene land.scene --select "High fall" --act "machine_edit path=project/art/land.machine state=Land choice=1" --view machine --play-ticks 45 --shot choosing.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.lathe --scene land.scene --select "High fall" --act "machine_edit path=project/art/land.machine state=Land choice=1" --view machine --play-ticks 45 --shot choosing.png --size 1920x1080`.
 
 A `.machine` file changed outside the editor is read again when it is saved, and the status line says so. A file that no longer reads shows its problem in the view.
 

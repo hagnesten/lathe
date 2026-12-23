@@ -149,7 +149,7 @@ void tests::timing_projects_and_games_keep_their_rate ( check& report ) {
 	report.expect ( !workshop::configuring_change ( game, stock::text ( "tick_rate" ), stock::text ( "2000" ), why ) && game.time.rate == 128, "and refuses one out of range" );
 
 	workshop::project_write ( game, changed );
-	report.expect ( workshop::project_read ( changed.out.get ( ), changed.out.size ( ), read, why ) && read.time.rate == 128, "the .project file keeps the rate" );
+	report.expect ( workshop::project_read ( changed.out.get ( ), changed.out.size ( ), read, why ) && read.time.rate == 128, "the .lathe file keeps the rate" );
 
 	ship::game_manifest shipped;
 	ship::game_manifest back;
@@ -413,7 +413,7 @@ void tests::timing_system_set_writes_the_project ( check& report ) {
 	if ( !report.expect ( os::folder_temp_make ( "timing", root ) == os::file_error::NONE, "a folder for the project is made" ) )
 		return;
 
-	stock::text file = stock::path_join ( root, stock::text ( "Kite.project" ) );
+	stock::text file = stock::path_join ( root, stock::text ( "Kite.lathe" ) );
 	workshop::project game;
 	stock::lines_writer written;
 

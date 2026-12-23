@@ -720,7 +720,7 @@ With a `seer`, a server answers for the world as that player saw it, like `cast_
 
 The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, -9.81), `substeps` (4, at most 16), `debris` (1000, the most loose pieces of [broken things](#breaking-things) at once; 0 for no limit) and `layers`, 32 masks: two colliders touch only when bit `b` of `layers [ a ]` and bit `a` of `layers [ b ]` are both set, for `a` and `b` their layers. All bits are set at first, so everything touches everything.
 
-A project keeps its layers in its `.project` file, and a game starts with them. The **Physics** page of Settings names layers and has a box for every two of them, checked where they touch. A change is used at once while playing, and a body that slept on what it now passes through falls. The inspector shows a collider's `layer` and the `layers` of walkers, throws and zones by those names.
+A project keeps its layers in its `.lathe` file, and a game starts with them. The **Physics** page of Settings names layers and has a box for every two of them, checked where they touch. A change is used at once while playing, and a body that slept on what it now passes through falls. The inspector shows a collider's `layer` and the `layers` of walkers, throws and zones by those names.
 
 ![The Physics page of the Settings view with four named physics layers: ghosts pass through crates and through each other, and bullets pass through bullets](../media/physics-layers.png)
 

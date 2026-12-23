@@ -1238,7 +1238,7 @@ void tests::tiled_editor_makes_tile_maps_and_objects ( check& report ) {
 	os::folder_create ( stock::path_join ( root, stock::text ( "project" ) ) );
 	os::file_replace ( stock::path_join ( root, stock::text ( "art/level.tmx" ) ), tmx.get ( ), tmx.size ( ) );
 	os::file_replace ( stock::path_join ( root, stock::text ( "art/sky.png" ) ), png.data ( ), png.count ( ) );
-	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.file = stock::path_join ( root, stock::text ( "project/test.lathe" ) );
 	game.folder = stock::path_parent ( game.file );
 	game.name = stock::text ( "test" );
 	journal_bench_start ( bench );
@@ -1375,7 +1375,7 @@ void tests::tiled_lays_out_tiles_with_their_own_pictures ( check& report ) {
 	build_write ( root, files [ 1 ], "{ \"orientation\": \"orthogonal\", \"width\": 2, \"height\": 2, \"tilewidth\": 16, \"tileheight\": 16, \"tilesets\": [ { \"firstgid\": 1, \"name\": \"yard\", \"tilewidth\": 32, \"tileheight\": 48, \"tilecount\": 3, \"columns\": 0, \"tiles\": [ "
 		"{ \"id\": 7, \"image\": \"tree.png\", \"imagewidth\": 32, \"imageheight\": 48 }, { \"id\": 2, \"image\": \"rock.png\", \"imagewidth\": 16, \"imageheight\": 8 }, { \"id\": 3, \"image\": \"rock.png\", \"imagewidth\": 16, \"imageheight\": 8, \"width\": 8, \"height\": 8 } ] } ], "
 		"\"layers\": [ { \"type\": \"tilelayer\", \"name\": \"Yard\", \"width\": 2, \"height\": 2, \"data\": [ 0, 4, 8, 536870915 ] }, { \"type\": \"objectgroup\", \"name\": \"Things\", \"objects\": [ { \"id\": 1, \"gid\": 8, \"x\": 0, \"y\": 48, \"width\": 64, \"height\": 96 } ] } ] }" );
-	game.file = stock::path_join ( root, "project/test.project" );
+	game.file = stock::path_join ( root, "project/test.lathe" );
 	game.folder = stock::path_parent ( game.file );
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );

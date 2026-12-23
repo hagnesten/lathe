@@ -1107,7 +1107,7 @@ void program::editing_pick_project ( doing_state& state, workshop::shell& made, 
 
 	}
 
-	if ( shown && os::dialog_pick ( shown, "Open project", folder, "Lathe projects", "*.project", false, picked ) )
+	if ( shown && os::dialog_pick ( shown, "Open project", folder, "Lathe projects", "*.lathe", false, picked ) )
 		made.hub_choice = picked [ 0 ];
 
 }

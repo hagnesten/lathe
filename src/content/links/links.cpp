@@ -106,7 +106,7 @@ bool content::links_scan ( asset_links& links, const stock::text& root ) {
 content::link_role content::links_own ( const stock::text& ending ) {
 
 	const char* parts [ ] = { "mtl", "bin", "body", "motions", "flesh", "shade", "wires" };
-	const char* data [ ] = { "scene", "project", "game", "pattern", "mixer", "turned", "score", "strings", "actions", "steps", "lines", "json", "xml" };
+	const char* data [ ] = { "scene", "lathe", "game", "pattern", "mixer", "turned", "score", "strings", "actions", "steps", "lines", "json", "xml" };
 	const char* code [ ] = { "cpp", "h", "hpp", "c" };
 
 	for ( const char* one : parts )

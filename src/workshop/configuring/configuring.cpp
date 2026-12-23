@@ -29,7 +29,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 		{
 			.name = "settings_show",
 			.title = "Settings",
-			.description = "Shows the Settings view: the editor's own settings, kept for every project, and the open project's settings, kept in its .project file.",
+			.description = "Shows the Settings view: the editor's own settings, kept for every project, and the open project's settings, kept in its .lathe file.",
 			.menu = "File/Settings",
 			.shortcut = "Ctrl+,",
 			.keywords = "preferences options settings project configuration",
@@ -61,7 +61,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 		{
 			.name = "project_set",
 			.title = "Change project setting",
-			.description = "Changes one of the open project's settings and writes its .project file; a setting that would make the project unreadable is refused.",
+			.description = "Changes one of the open project's settings and writes its .lathe file; a setting that would make the project unreadable is refused.",
 			.keywords = "project settings name scene module actions mixer window compiler pictures textures compression tick rate hz simulation speed catch up random seed",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,

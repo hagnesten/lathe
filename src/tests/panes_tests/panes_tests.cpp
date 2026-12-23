@@ -401,7 +401,7 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 
 	workshop::project game;
 
-	game.file = stock::path_join ( root, "project/game.project" );
+	game.file = stock::path_join ( root, "project/game.lathe" );
 	game.folder = stock::path_join ( root, "project" );
 	game.name = stock::text ( "Game" );
 	game.module = stock::text ( "../module" );
@@ -497,7 +497,7 @@ void tests::changes_view_stages_and_commits ( check& report ) {
 
 	workshop::project game;
 
-	game.file = stock::path_join ( root, "project/game.project" );
+	game.file = stock::path_join ( root, "project/game.lathe" );
 	game.folder = stock::path_join ( root, "project" );
 	game.name = stock::text ( "Game" );
 	game.module = stock::text ( "../module" );

@@ -14,7 +14,7 @@ lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoo
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)); File > Open project and the recent projects switch projects later in the same window.
 
-`--play-ticks N` plays the scene for N ticks before the shot and pauses, and `--profile N` records N frames in the Profiler before it ([profiler.md](profiler.md)), so the picture above is `lathe new games Sandbox` then `lathe --editor --project games/Sandbox/project/Sandbox.project --play-ticks 120 --shot docs/media/editor.png --size 1920x1080 --reference`. Commands in these pages that start `<samples>/` take one of Lathe's sample games, which are kept outside this repository. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
+`--play-ticks N` plays the scene for N ticks before the shot and pauses, and `--profile N` records N frames in the Profiler before it ([profiler.md](profiler.md)), so the picture above is `lathe new games Sandbox` then `lathe --editor --project games/Sandbox/project/Sandbox.lathe --play-ticks 120 --shot docs/media/editor.png --size 1920x1080 --reference`. Commands in these pages that start `<samples>/` take one of Lathe's sample games, which are kept outside this repository. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
 
 The window is drawn by Lathe's own interface system, in the dark or light theme (`src/workshop/shell`, `src/workshop/views`). By default the theme follows Windows' setting for apps, read when the editor starts and again whenever Windows changes it; Window and Theme, or `theme_use theme=system|dark|light`, picks one, kept in `appearance.lines` in Lathe's settings folder for the next start (only by the editor's window, never by shots or tests). `--light` and `--dark` choose for one run, and shots are dark unless `--light` is given.
 
@@ -190,7 +190,7 @@ A picture, model, sound, font or map also keeps notes: a name, such as author, s
 | `content_note files="a.png\|b.wav" name=author [value="Kim Lee"]` | Keeps a note with every file named; an empty value takes it away |
 | `content_notes files="a.png\|b.wav"` | Lists the files' notes: file, name and value split by tabs |
 
-The picture is `lathe --editor --project <Orchard>/project/Orchard.project --act "content_label path=art/apple.png labels=\"fruit red\"" --act "content_search_save name=Fruit query=label:fruit replace=true" --act "content_search name=Fruit" --shot docs/media/searching.png --size 1920x1080 --reference`.
+The picture is `lathe --editor --project <Orchard>/project/Orchard.lathe --act "content_label path=art/apple.png labels=\"fruit red\"" --act "content_search_save name=Fruit query=label:fruit replace=true" --act "content_search name=Fruit" --shot docs/media/searching.png --size 1920x1080 --reference`.
 
 ### Placing files in the scene
 
@@ -208,7 +208,7 @@ A picture, model, sound, film or [pattern](#patterns) can be dragged from the Co
 | A film | A `film` playing it, with a `sprite_2d` in 2D or a `sprite_3d` card in 3D that shows it |
 | A film | A `film` playing it, with a `sprite_2d` in 2D or a `sprite_3d` card in 3D that shows it |
 
-Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...] [rest="0 1 0"]` does the same from the console or an MCP client, `rest` being the way the surface at that place faces; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.project --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
+Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...] [rest="0 1 0"]` does the same from the console or an MCP client, `rest` being the way the surface at that place faces; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.lathe --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
 
 ### Importing files
 
@@ -254,7 +254,7 @@ A scene file starts with a line for each file it uses, holding the id beside the
 | `content_scan` | Scans the game's folder as above. The message counts the assets and what it changed; the value has a line for each asset with its id, kind and path from the game's folder. Needs an open project |
 | `content_import_pick` | Opens the system's file dialog to pick files to import. Needs the editor's window |
 
-The picture above is `lathe --editor --project <samples>/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view, or picks a file.
+The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view, or picks a file.
 
 ### Lists
 
@@ -341,13 +341,13 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 
 The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Git, Profile, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, so Window lists Show view and Close view for every view. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
 
-Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
+Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
 
 ## The finder
 
 ![The finder over the editor, finding actions and coins for "co"](../media/finder.png)
 
-Ctrl+K, or Edit and Find, runs `finder_open` and shows the finder over the editor (`src/workshop/finding`), its field ready to type in. As it is typed it lists, up to 12, the actions whose name, title or keywords hold the words, with their shortcuts and dim when they cannot run here; the settings whose names or keywords hold them, such as Tick rate or Theme, which open the Settings view at their page; the scene's entities whose names hold them; and the files of the game's folder whose paths hold them, all without regard to case. A name that is exactly the words comes first, then names that start with them, names that hold them, and those found by a keyword or a folder. Enter picks the first and a click picks any: an action runs, on the selected entity when it takes one, or is written into the console's command line when it needs more; an entity is selected; a scene is opened with `scene_open`; any other file is shown and picked in the Content view. Escape, or a press outside it, closes the finder. It reads the game's files when it opens, up to 4,096, leaving out names that start with a dot. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --find co --shot docs/media/finder.png --size 1920x1080 --reference`; `--find` opens it with words typed.
+Ctrl+K, or Edit and Find, runs `finder_open` and shows the finder over the editor (`src/workshop/finding`), its field ready to type in. As it is typed it lists, up to 12, the actions whose name, title or keywords hold the words, with their shortcuts and dim when they cannot run here; the settings whose names or keywords hold them, such as Tick rate or Theme, which open the Settings view at their page; the scene's entities whose names hold them; and the files of the game's folder whose paths hold them, all without regard to case. A name that is exactly the words comes first, then names that start with them, names that hold them, and those found by a keyword or a folder. Enter picks the first and a click picks any: an action runs, on the selected entity when it takes one, or is written into the console's command line when it needs more; an entity is selected; a scene is opened with `scene_open`; any other file is shown and picked in the Content view. Escape, or a press outside it, closes the finder. It reads the game's files when it opens, up to 4,096, leaving out names that start with a dot. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --find co --shot docs/media/finder.png --size 1920x1080 --reference`; `--find` opens it with words typed.
 
 ### Picking what a field points at
 
@@ -403,7 +403,7 @@ group 0 inspector
 
 `split across` puts its sides left and right, `stacked` top and bottom; `first` or `second` says which keeps the size that follows. `group` gives the shown tab's place and then the views. A view in two groups, a name that is not a view, a shown tab out of range, a split missing a side, splits nested deeper than 24 and lines after the last group are refused with the reason.
 
-The editor window saves its arrangement to `workspaces/last.workspace` when it closes and starts with it the next time; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
+The editor window saves its arrangement to `workspaces/last.workspace` when it closes and starts with it the next time; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
 
 ## Shortcuts
 
@@ -433,7 +433,7 @@ shortcut edit_undo "Ctrl+Shift+U"
 shortcut entity_destroy ""
 ```
 
-A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots, tests and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --view shortcuts --shot docs/media/shortcuts.png --size 1920x1080 --reference`.
+A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots, tests and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --view shortcuts --shot docs/media/shortcuts.png --size 1920x1080 --reference`.
 
 ## The scene view
 
@@ -502,7 +502,7 @@ Each hierarchy row has an eye and a lock at its right end, shown while the point
 | `view_show_all` | Shows every hidden entity and [layer](#layers) again; locks stay. Edit > Show all, Shift+H |
 | `pick_filter components="mesh_3d shape_2d"` | Lets only entities with one of those components be picked in the scene views; none lets everything be picked again. A name that is not a component is refused |
 
-What is hidden, locked and filtered is kept per project in `view.lines` in the project's folder, beside the project file, so it is the same when the project opens again and is never part of a scene. The file holds a `lathe view 1` line, then a `hidden` line and a `locked` line of entity ids and a `pick` line of component names in quotes. The ids the editor makes are random 64-bit numbers, so one file serves every scene of the project. The picture is `lathe --editor --project <demo>/project/Kite.project --scene <demo>/project/campfire.scene --view scene --act "entity_hide ids=@1019 hidden=true" --act "entity_lock ids=@1020 locked=true" --act "selection_set ids=@1016" --shot docs/media/hiding.png --size 1920x1080`.
+What is hidden, locked and filtered is kept per project in `view.lines` in the project's folder, beside the project file, so it is the same when the project opens again and is never part of a scene. The file holds a `lathe view 1` line, then a `hidden` line and a `locked` line of entity ids and a `pick` line of component names in quotes. The ids the editor makes are random 64-bit numbers, so one file serves every scene of the project. The picture is `lathe --editor --project <demo>/project/Kite.lathe --scene <demo>/project/campfire.scene --view scene --act "entity_hide ids=@1019 hidden=true" --act "entity_lock ids=@1020 locked=true" --act "selection_set ids=@1016" --shot docs/media/hiding.png --size 1920x1080`.
 
 ### Layers
 
@@ -701,8 +701,8 @@ Ctrl and a digit keep where both scene views look as a bookmark of the open scen
 
 ```
 lathe new games Kite
-lathe --editor --project games/Kite/project/Kite.project
-lathe --mcp --project games/Kite/project/Kite.project
+lathe --editor --project games/Kite/project/Kite.lathe
+lathe --mcp --project games/Kite/project/Kite.lathe
 ```
 
 A project file (`src/workshop/project`) names a game and where its parts are. Each path is taken from the project file's own folder:
@@ -722,9 +722,9 @@ window 1280 720
 
 ![The start page: recent projects grouped by when they were opened on the left, opening a project from disk and making a new one on the right](../media/start.png)
 
-Opened with nothing to edit, the editor shows the start page (`src/workshop/hub`, `src/workshop/views/start`) instead of the scene. On the left is Open recent: the projects opened before, each by its name, the folder that holds its game and when it was last opened, grouped as Pinned, Today, Yesterday, This week, This month and Older, in local time. A click opens it as `--project` would, builds its module, and the editor is ready to play. The pointer over a project shows a pin, which keeps it at the top under Pinned, and a remove button, which takes it off the list and leaves its files alone. The search field above the list keeps the projects whose name or path holds the words; Enter opens the first match, or, when the words are a `.project` file or a folder holding one, that project. A project that cannot be read leaves the page up and says why in the status bar.
+Opened with nothing to edit, the editor shows the start page (`src/workshop/hub`, `src/workshop/views/start`) instead of the scene. On the left is Open recent: the projects opened before, each by its name, the folder that holds its game and when it was last opened, grouped as Pinned, Today, Yesterday, This week, This month and Older, in local time. A click opens it as `--project` would, builds its module, and the editor is ready to play. The pointer over a project shows a pin, which keeps it at the top under Pinned, and a remove button, which takes it off the list and leaves its files alone. The search field above the list keeps the projects whose name or path holds the words; Enter opens the first match, or, when the words are a `.lathe` file or a folder holding one, that project. A project that cannot be read leaves the page up and says why in the status bar.
 
-On the right, Get started has Open a project, which opens the system's file dialog for a `.project` file, and, while a project is still open behind the page, Back to it. Below it, a name and Create make a new project from the 2D starter (`src/workshop/starter`) in the folder shown, `Documents/Lathe` in the user's home, and open it. The starter is a game folder with a project, a scene of a camera, a floor and a player, an action file with a `move` stick on WASD, the arrow keys, a pad's left stick and its d-pad, and a module whose one rule moves the player by `move` at its `game::player` speed. It plays and ships as it is. A name already taken, or one that is not a plain file name, is refused.
+On the right, Get started has Open a project, which opens the system's file dialog for a `.lathe` file, and, while a project is still open behind the page, Back to it. Below it, a name and Create make a new project from the 2D starter (`src/workshop/starter`) in the folder shown, `Documents/Lathe` in the user's home, and open it. The starter is a game folder with a project, a scene of a camera, a floor and a player, an action file with a `move` stick on WASD, the arrow keys, a pad's left stick and its d-pad, and a module whose one rule moves the player by `move` at its `game::player` speed. It plays and ships as it is. A name already taken, or one that is not a plain file name, is refused.
 
 ### The File menu
 
@@ -732,7 +732,7 @@ On the right, Get started has Open a project, which opens the system's file dial
 | --- | --- |
 | New scene (Ctrl+N) | Shows the New scene panel ([below](#new-scenes-and-templates)) |
 | Save scene as template | Saves the open scene as one of the project's templates |
-| Open project (Ctrl+Shift+O) | Opens the system's file dialog for a `.project` file and opens it in this window. Where there is no system dialog, as on Linux, it shows the start page, whose search field takes a typed path |
+| Open project (Ctrl+Shift+O) | Opens the system's file dialog for a `.lathe` file and opens it in this window. Where there is no system dialog, as on Linux, it shows the start page, whose search field takes a typed path |
 | Start page | Shows the start page; the open project stays open behind it, and Back to returns to it |
 | Settings (Ctrl+,) | Shows the Settings view ([below](#settings)) |
 | 1 Kite, 2 Glean, ... | The nine newest recent projects other than the open one; pinned ones carry the pin |
@@ -741,7 +741,7 @@ Opening another project stops play, saves the scene, asks about code files with 
 
 | Action | Does |
 | --- | --- |
-| `project_open path=...` | Opens a `.project` file, or the one in a folder or its `project` folder, in the editor's window. The open project is refused |
+| `project_open path=...` | Opens a `.lathe` file, or the one in a folder or its `project` folder, in the editor's window. The open project is refused |
 | `project_open_pick` | The file dialog, as File > Open project |
 | `start_page` | Shows the start page |
 | `project_recent` | Lists the recent projects, pinned first, one per line: path, name, opened time in nanoseconds since 1970 and `pinned` |
@@ -768,14 +768,14 @@ File > New scene, or Ctrl+N, shows the New scene panel over the editor (`src/wor
 | `scene_templates` | Lists the templates, one a line as name, a tab and what it holds; it runs with nothing open, listing only the built-in ones |
 | `scene_new_pick` | Shows the panel, as File > New scene |
 
-The picture is `lathe --editor --project <Orchard>/project/Orchard.project --act scene_new_pick --shot docs/media/new-scene.png --size 1920x1080 --reference`.
+The picture is `lathe --editor --project <Orchard>/project/Orchard.lathe --act scene_new_pick --shot docs/media/new-scene.png --size 1920x1080 --reference`.
 
 These need the editor's window; the recent ones also need its recent file. The editor window remembers each project it opens in `recent.lines` in Lathe's settings folder: the newest 30 and every pinned one, with when each was opened:
 
 ```
 lathe recent 1
-project "C:/Users/me/Documents/Lathe/Spark/project/Spark.project" 1797614460000000000 pinned
-project "C:/Users/me/Documents/Lathe/Kite/project/Kite.project" 1797528060000000000
+project "C:/Users/me/Documents/Lathe/Spark/project/Spark.lathe" 1797614460000000000 pinned
+project "C:/Users/me/Documents/Lathe/Kite/project/Kite.lathe" 1797528060000000000
 ```
 
 Tests and shots never write it; `--recent file` points the editor at another one, which shots read and tests write. Local time comes from `GetTimeZoneInformation` on Windows and from `/etc/localtime`, read as a TZif file, on Linux (`src/os/time/clock`). The picture above is `lathe --editor --start --recent <file> --shot docs/media/start.png --size 1920x1080 --reference`.
@@ -802,7 +802,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Project | Vault for large files ([importing.md](importing.md#large-files-outside-version-control)) | `project_set field=vault value=../vault` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 
-The Editor page is kept in `appearance.lines` and `programs.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.project` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene, code folder or way to pack pictures is used the next time the project opens.
+The Editor page is kept in `appearance.lines` and `programs.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.lathe` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene, code folder or way to pack pictures is used the next time the project opens.
 
 ### Saving before closing
 
@@ -989,7 +989,7 @@ Stats and the frame rate are kept with the theme in `%APPDATA%\Lathe\appearance.
 | `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
 | `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Aspect |
 
-The picture is `lathe --editor --project <demo>/project/Kite.project --scene <demo>/project/campfire.scene --view game --act "game_aspect aspect=9:16" --play-ticks 90 --shot docs/media/game-aspect.png --size 1920x1080`.
+The picture is `lathe --editor --project <demo>/project/Kite.lathe --scene <demo>/project/campfire.scene --view game --act "game_aspect aspect=9:16" --play-ticks 90 --shot docs/media/game-aspect.png --size 1920x1080`.
 
 A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 
@@ -1124,7 +1124,7 @@ Engine code uses the same reader and writer for any reflected type, resources an
 ```
 lathe do --open entity_create
 lathe do --open view_show view=game
-lathe do --open play_start --project games/Yard/project/Yard.project
+lathe do --open play_start --project games/Yard/project/Yard.lathe
 ```
 
 `lathe do --open` hands the action to an editor that is already open on this computer, which runs it as if it were typed in its Console: the change is an undo step there, made by "command line", the new entity is selected, and the Console shows the line and its answer. The command prints the answer and returns 0, or `refused:` with the reason and 1. An action that needs a window or a running game works too, so a script can start the game, step it and stop it.
@@ -1181,7 +1181,7 @@ A replay holds the world of every tick with a description of its types, and for 
 
 ![A match watched as player 1 had it: the side is picked in the Game view's bar, and the recording is in the Content view](../media/recording-view.png)
 
-An agent builds a level with the editing actions, then plays it and looks. This is a game with walls and coins, through `lathe --mcp --project <samples>/glean/project/glean.project`:
+An agent builds a level with the editing actions, then plays it and looks. This is a game with walls and coins, through `lathe --mcp --project <samples>/glean/project/glean.lathe`:
 
 ```
 lathe: Claude Code ran lathe_play_start paused=true: playing a copy of the scene, paused at tick 0

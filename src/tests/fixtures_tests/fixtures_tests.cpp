@@ -218,7 +218,7 @@ void tests::fixtures_are_made_under_the_model ( check& report ) {
 	os::folder_create ( stock::path_join ( root, "art" ) );
 	os::folder_create ( stock::path_join ( root, "project" ) );
 	os::file_replace ( stock::path_join ( root, "art/set.fbx" ), file.data ( ), file.count ( ) );
-	game.file = stock::path_join ( root, "project/test.project" );
+	game.file = stock::path_join ( root, "project/test.lathe" );
 	game.folder = stock::path_parent ( game.file );
 	game.name = stock::text ( "test" );
 	journal_bench_start ( bench );

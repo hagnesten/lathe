@@ -287,7 +287,7 @@ void workshop::views_start_side ( shell& made ) {
 
 	}
 
-	if ( views_start_action ( made, "open project", gui::glyph::FOLDER, "Open a project", "Pick a .project file on disk" ) )
+	if ( views_start_action ( made, "open project", gui::glyph::FOLDER, "Open a project", "Pick a .lathe file on disk" ) )
 		shell_act ( made, "project_open_pick" );
 
 	gui::end ( ui );

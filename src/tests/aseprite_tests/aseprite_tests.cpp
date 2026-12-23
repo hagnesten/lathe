@@ -679,7 +679,7 @@ void tests::aseprite_editor_makes_animated_sprites ( check& report ) {
 	os::folder_create ( stock::path_join ( root, stock::text ( "project" ) ) );
 	os::file_replace ( stock::path_join ( root, stock::text ( "art/hero.aseprite" ) ), bytes.data ( ), bytes.count ( ) );
 	os::file_replace ( stock::path_join ( root, stock::text ( "art/fake.aseprite" ) ), "not a sprite", 12 );
-	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.file = stock::path_join ( root, stock::text ( "project/test.lathe" ) );
 	game.folder = stock::path_parent ( game.file );
 	game.name = stock::text ( "test" );
 	journal_bench_start ( bench );

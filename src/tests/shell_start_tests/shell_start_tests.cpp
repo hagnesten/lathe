@@ -30,7 +30,7 @@ void tests::shell_start_page_opens_and_makes_projects ( check& report ) {
 	workshop::hub_entry one;
 
 	one.name = stock::text ( "One" );
-	one.path = stock::text ( "C:/games/one/project/one.project" );
+	one.path = stock::text ( "C:/games/one/project/one.lathe" );
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, nullptr, registry, at, &font, true );
 	made.hub = true;
@@ -58,7 +58,7 @@ void tests::shell_start_page_opens_and_makes_projects ( check& report ) {
 	shell_frame_at ( made, &name, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Create" );
 
-	stock::text expected = stock::path_join ( root, "Spark/project/Spark.project" );
+	stock::text expected = stock::path_join ( root, "Spark/project/Spark.lathe" );
 
 	report.expect ( made.hub_name == "Spark" && made.hub_choice == expected && os::file_exists ( expected ), "naming a new project and pressing Create makes it from the starter and picks it" );
 
@@ -105,7 +105,7 @@ void tests::shell_start_page_makes_a_project_on_enter ( check& report ) {
 	made.ui.keys.enter = true;
 	shell_frame_at ( made, &name, false );
 
-	stock::text expected = stock::path_join ( root, "Glow/project/Glow.project" );
+	stock::text expected = stock::path_join ( root, "Glow/project/Glow.lathe" );
 
 	report.expect ( made.hub_name == "Glow" && made.hub_choice == expected && os::file_exists ( expected ), "typing a new project's name and pressing Enter makes it, as Create does" );
 
@@ -139,16 +139,16 @@ void tests::shell_start_page_groups_searches_and_pins ( check& report ) {
 	}
 
 	stock::text recent = stock::path_join ( root, "recent.lines" );
-	stock::text kite = stock::path_join ( root, "kite/project/kite.project" );
-	stock::text glean = stock::path_join ( root, "glean/project/glean.project" );
+	stock::text kite = stock::path_join ( root, "kite/project/kite.lathe" );
+	stock::text glean = stock::path_join ( root, "glean/project/glean.lathe" );
 	int64_t now = os::calendar_now ( );
 
 	os::folder_create ( stock::path_join ( root, "kite" ) );
 	os::folder_create ( stock::path_join ( root, "kite/project" ) );
 	os::folder_create ( stock::path_join ( root, "glean" ) );
 	os::folder_create ( stock::path_join ( root, "glean/project" ) );
-	build_write ( stock::path_join ( root, "kite/project" ), "kite.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\n" );
-	build_write ( stock::path_join ( root, "glean/project" ), "glean.project", "lathe project 1\nname \"Glean\"\nscene \"glean.scene\"\nmodule \"../module\"\n" );
+	build_write ( stock::path_join ( root, "kite/project" ), "kite.lathe", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\n" );
+	build_write ( stock::path_join ( root, "glean/project" ), "glean.lathe", "lathe project 1\nname \"Glean\"\nscene \"glean.scene\"\nmodule \"../module\"\n" );
 	workshop::hub_remember_at ( recent, glean, now - 40 * HUB_DAY );
 	workshop::hub_remember_at ( recent, kite, now );
 	journal_bench_start ( bench );
@@ -253,16 +253,16 @@ void tests::shell_file_menu_opens_projects ( check& report ) {
 	}
 
 	stock::text recent = stock::path_join ( root, "recent.lines" );
-	stock::text kite = stock::path_join ( root, "kite/project/kite.project" );
-	stock::text glean = stock::path_join ( root, "glean/project/glean.project" );
+	stock::text kite = stock::path_join ( root, "kite/project/kite.lathe" );
+	stock::text glean = stock::path_join ( root, "glean/project/glean.lathe" );
 	workshop::project open;
 
 	os::folder_create ( stock::path_join ( root, "kite" ) );
 	os::folder_create ( stock::path_join ( root, "kite/project" ) );
 	os::folder_create ( stock::path_join ( root, "glean" ) );
 	os::folder_create ( stock::path_join ( root, "glean/project" ) );
-	build_write ( stock::path_join ( root, "kite/project" ), "kite.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\n" );
-	build_write ( stock::path_join ( root, "glean/project" ), "glean.project", "lathe project 1\nname \"Glean\"\nscene \"glean.scene\"\nmodule \"../module\"\n" );
+	build_write ( stock::path_join ( root, "kite/project" ), "kite.lathe", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\n" );
+	build_write ( stock::path_join ( root, "glean/project" ), "glean.lathe", "lathe project 1\nname \"Glean\"\nscene \"glean.scene\"\nmodule \"../module\"\n" );
 	workshop::hub_remember_at ( recent, glean, 1000 );
 	workshop::hub_remember_at ( recent, kite, 2000 );
 	workshop::actions_builtin ( registry );
@@ -308,7 +308,7 @@ void tests::shell_file_menu_opens_projects ( check& report ) {
 	}
 
 	report.expect ( pick && start, "it opens a project from disk and shows the start page" );
-	report.expect ( recents == 1 && line.find ( "glean.project" ) >= 0, "and lists recent projects other than the open one" );
+	report.expect ( recents == 1 && line.find ( "glean.lathe" ) >= 0, "and lists recent projects other than the open one" );
 
 	workshop::shell_act ( made, line.get ( ) );
 	report.expect ( made.hub_choice == glean, "picking one asks the editor to switch to it" );

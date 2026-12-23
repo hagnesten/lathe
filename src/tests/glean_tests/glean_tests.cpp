@@ -55,7 +55,7 @@ void tests::glean_ships_and_gathers ( check& report ) {
 
 	stock::text project_file;
 
-	if ( !driver_sample ( "glean_ships_and_gathers", "glean/project/glean.project", project_file ) ) {
+	if ( !driver_sample ( "glean_ships_and_gathers", "glean/project/glean.lathe", project_file ) ) {
 
 		os::folder_remove_tree ( root );
 
@@ -171,7 +171,7 @@ void tests::glean_writing_grows_with_the_view ( check& report ) {
 	stock::text project;
 	int32_t rows [ 2 ] = { 0, 0 };
 
-	if ( !driver_sample ( "glean_writing_grows_with_the_view", "glean/project/glean.project", project ) ) {
+	if ( !driver_sample ( "glean_writing_grows_with_the_view", "glean/project/glean.lathe", project ) ) {
 
 		os::folder_remove_tree ( root );
 

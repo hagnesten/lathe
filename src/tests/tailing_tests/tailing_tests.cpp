@@ -38,7 +38,7 @@ bool tests::tailing_ship ( check& report, const char* name, stock::text& root, s
 	os::folder_create ( stock::path_join ( game, "project" ) );
 	build_write ( module, "game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::component]] sign { lathe::asset front; int32_t seen = 0; };\n}\n" );
 	build_write ( module, "game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid look ( lathe::query < sign& > signs, lathe::parts parts ) {\n\tif ( parts.state ( \"art\" ) == lathe::part_state::ABSENT )\n\t\tparts.fetch ( \"art\" );\n\tfor ( auto [ one ] : signs )\n\t\tone.seen++;\n}\n}\n" );
-	build_write ( game, "project/sign.project", "lathe project 1\nname \"Sign\"\nscene \"sign.scene\"\nmodule \"../module\"\nwindow 320 200\n" );
+	build_write ( game, "project/sign.lathe", "lathe project 1\nname \"Sign\"\nscene \"sign.scene\"\nmodule \"../module\"\nwindow 320 200\n" );
 	build_write ( game, "project/sign.scene", "lathe scene 1\nasset \"art/hero.png\" \"" TAILING_HERO "\"\n@7 entity\n@7 game::sign.front \"art/hero.png\"\n" );
 	assets_png ( stock::path_join ( game, "art/hero.png" ), 4, 4, 90 );
 	content::ids_read ( TAILING_HERO, IDS_LETTERS, side.id );
@@ -139,7 +139,7 @@ void tests::tailing_reloads_a_shipped_game ( check& report ) {
 		bool started = graphics::canvas_start ( paint, on, gpu::format::RGBA8_UNORM );
 
 		report.expect ( !program::tailing_start ( tail, stock::path_join ( root, "nothing" ), made.game, why ) && !why.empty ( ), why.get ( ) );
-		started = started && program::tailing_start ( tail, stock::path_join ( game, "project/sign.project" ), made.game, why ) && ship::player_open ( played, made.game, why );
+		started = started && program::tailing_start ( tail, stock::path_join ( game, "project/sign.lathe" ), made.game, why ) && ship::player_open ( played, made.game, why );
 
 		if ( report.expect ( started, started ? "the shipped game starts and follows its project" : why.get ( ) ) ) {
 

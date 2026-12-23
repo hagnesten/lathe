@@ -411,7 +411,7 @@ void tests::playing_takes_pictures ( check& report ) {
 	workshop::project game;
 
 	game.folder = root;
-	game.file = stock::path_join ( root, "game.project" );
+	game.file = stock::path_join ( root, "game.lathe" );
 	game.style = stock::text ( "game.style" );
 	game.strings = stock::text ( "strings" );
 	game.language = stock::text ( "fr" );

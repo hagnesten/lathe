@@ -27,12 +27,12 @@ void workshop::opening_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = opening_project,
-			.arguments = { { .name = "path", .tip = "The .project file, or a folder holding one", .required = true } }
+			.arguments = { { .name = "path", .tip = "The .lathe file, or a folder holding one", .required = true } }
 		},
 		{
 			.name = "project_open_pick",
 			.title = "Open project",
-			.description = "Opens the system's file dialog to pick a .project file and opens it in this window.",
+			.description = "Opens the system's file dialog to pick a .lathe file and opens it in this window.",
 			.menu = "File/Open project",
 			.shortcut = "Ctrl+Shift+O",
 			.keywords = "load browse dialog project game solution",
@@ -68,7 +68,7 @@ void workshop::opening_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = opening_pin,
 			.arguments = {
-				{ .name = "path", .tip = "The .project file as the recent list names it", .required = true },
+				{ .name = "path", .tip = "The .lathe file as the recent list names it", .required = true },
 				{ .name = "pinned", .kind = argument_kind::TRUTH, .tip = "true keeps it at the top of the list", .fallback = "true" }
 			}
 		},
@@ -80,7 +80,7 @@ void workshop::opening_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = opening_forget,
-			.arguments = { { .name = "path", .tip = "The .project file, or a folder holding one", .required = true } }
+			.arguments = { { .name = "path", .tip = "The .lathe file, or a folder holding one", .required = true } }
 		}
 	};
 

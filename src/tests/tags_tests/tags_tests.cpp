@@ -198,7 +198,7 @@ void tests::tags_are_made_and_given_in_the_editor ( check& report ) {
 		return;
 
 	game.folder = root;
-	game.file = stock::path_join ( root, "shore.project" );
+	game.file = stock::path_join ( root, "shore.lathe" );
 	game.name = stock::text ( "Shore" );
 	game.scene = stock::text ( "shore.scene" );
 	game.module = stock::text ( "../module" );

@@ -49,9 +49,9 @@ void tests::configuring_changes_project_settings ( check& report ) {
 
 	}
 
-	stock::text file = stock::path_join ( root, "game.project" );
+	stock::text file = stock::path_join ( root, "game.lathe" );
 
-	build_write ( root, "game.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nwindow 1280 720\n" );
+	build_write ( root, "game.lathe", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nwindow 1280 720\n" );
 	workshop::project_open ( file, game, why );
 	workshop::actions_builtin ( registry );
 	at.game = &game;
@@ -108,8 +108,8 @@ void tests::configuring_view_shows_both_pages ( check& report ) {
 
 	}
 
-	build_write ( root, "game.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nwindow 1280 720\n" );
-	workshop::project_open ( stock::path_join ( root, "game.project" ), game, why );
+	build_write ( root, "game.lathe", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nwindow 1280 720\n" );
+	workshop::project_open ( stock::path_join ( root, "game.lathe" ), game, why );
 	shell_bench_start ( bench );
 	at.game = &game;
 	shell_bench_open ( bench );

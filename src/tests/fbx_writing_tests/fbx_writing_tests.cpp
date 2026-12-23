@@ -363,7 +363,7 @@ void tests::fbx_writing_refuses_and_exports ( check& report ) {
 	os::folder_create ( stock::path_join ( root, "art" ) );
 	os::folder_create ( stock::path_join ( root, "project" ) );
 	os::file_replace ( stock::path_join ( root, "art/rig.fbx" ), file );
-	game.file = stock::path_join ( root, "project/test.project" );
+	game.file = stock::path_join ( root, "project/test.lathe" );
 	game.folder = stock::path_parent ( game.file );
 	game.name = stock::text ( "test" );
 	workshop::actions_builtin ( registry );

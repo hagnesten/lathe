@@ -237,7 +237,7 @@ The build driver takes `--compiler lathe` or `--compiler clang` (the default):
 
 ```
 lathe build <module> <files...> --compiler lathe [--release]
-lathe ship --project game.project --compiler lathe
+lathe ship --project game.lathe --compiler lathe
 ```
 
 A project records the choice on its own line, `compiler lathe`; `lathe ship --project`, the editor's Ship and the editor's live module all build with it. Each unit is compiled in the Lathe process with the SDK folder and the module's folders as include folders and `LATHE_MODULE=1` defined; the object (`.o`), its dependency list (`.o.d`) and its stamp (`.o.stamp`) sit where clang's would, so up-to-date checks work the same and switching compilers builds everything again. The module is linked as a DLL, or a shared library on Linux, with no entry and no default libraries. clang and lld are not needed for this path. The module has debug information unless it is shipped, on Windows in a PDB beside it.

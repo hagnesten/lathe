@@ -65,9 +65,9 @@ bool tests::vault_bench_start ( vault_bench& bench, check& report ) {
 
 		os::folder_ready ( stock::path_join ( game, "project" ) );
 		os::folder_ready ( stock::path_join ( game, "art" ) );
-		build_write ( game, "project/game.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nvault \"../../vault\"\n" );
+		build_write ( game, "project/game.lathe", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nvault \"../../vault\"\n" );
 
-		if ( !report.expect ( workshop::project_open ( stock::path_join ( game, "project/game.project" ), *games [ i ], why ), why.get ( ) ) )
+		if ( !report.expect ( workshop::project_open ( stock::path_join ( game, "project/game.lathe" ), *games [ i ], why ), why.get ( ) ) )
 			return false;
 
 		at [ i ]->game = games [ i ];

@@ -13,7 +13,7 @@
 #include "net/sessions/rules/rules.h"
 
 #define PROJECT_VERSION 1
-#define PROJECT_EXTENSION ".project"
+#define PROJECT_EXTENSION ".lathe"
 #define PROJECT_PLAYERS_MOST 4
 #define PROJECT_TEXTS 11
 

@@ -29,12 +29,12 @@ bool tests::hail_bench_start ( hail_bench& bench, check& report ) {
 	shell_bench_start ( bench.shell );
 	shell_bench_open ( bench.shell );
 
-	if ( !report.expect ( program::hailing_open ( bench.door, stock::path_join ( bench.folder, "open" ), stock::text ( "/games/yard.project" ), why ), "the editor listens" ) )
+	if ( !report.expect ( program::hailing_open ( bench.door, stock::path_join ( bench.folder, "open" ), stock::text ( "/games/yard.lathe" ), why ), "the editor listens" ) )
 		return false;
 
 	program::hailing_find ( stock::path_join ( bench.folder, "open" ), bench.open );
 
-	return report.expect ( bench.open.count ( ) == 1 && bench.open [ 0 ].project == "/games/yard.project" && bench.open [ 0 ].port == bench.door.place.port, "and its note says where, and which project it has open" );
+	return report.expect ( bench.open.count ( ) == 1 && bench.open [ 0 ].project == "/games/yard.lathe" && bench.open [ 0 ].port == bench.door.place.port, "and its note says where, and which project it has open" );
 
 }
 
@@ -171,13 +171,13 @@ void tests::hailing_lists_editors_while_they_are_open ( check& report ) {
 	program::hailing_find ( folder, bench.open );
 	report.expect ( bench.open.count ( ) == 2, "both are found" );
 
-	program::hailing_project ( second, stock::text ( "/games/maze.project" ) );
+	program::hailing_project ( second, stock::text ( "/games/maze.lathe" ) );
 	program::hailing_find ( folder, bench.open );
 
 	bool maze = false;
 
 	for ( const program::hail_editor& one : bench.open )
-		maze = maze || one.project == "/games/maze.project";
+		maze = maze || one.project == "/games/maze.lathe";
 
 	report.expect ( maze, "opening a project there shows in its note" );
 	program::hailing_close ( second );
@@ -205,7 +205,7 @@ void tests::hailing_picks_the_editor_of_a_project ( check& report ) {
 
 	stock::text folder = stock::path_join ( bench.folder, "gone" );
 
-	program::hailing_open ( gone, folder, stock::text ( "/games/old.project" ), why );
+	program::hailing_open ( gone, folder, stock::text ( "/games/old.lathe" ), why );
 	program::hailing_find ( folder, left );
 	program::hailing_close ( gone );
 
@@ -214,8 +214,8 @@ void tests::hailing_picks_the_editor_of_a_project ( check& report ) {
 
 	report.expect ( !program::hailing_pick ( left, stock::text ( ), picked, why ) && why == "no editor is open" && !os::file_exists ( left [ 0 ].note ), "it is not picked, and its note is cleared away" );
 	report.expect ( program::hailing_pick ( bench.open, stock::text ( ), picked, why ) && picked.key == bench.door.key, "the only editor open is picked, even while it is too busy to answer" );
-	report.expect ( program::hailing_pick ( bench.open, stock::text ( "/games/yard.project" ), picked, why ) && picked.key == bench.door.key, "and so is the one with the project asked for" );
-	report.expect ( !program::hailing_pick ( bench.open, stock::text ( "/games/maze.project" ), picked, why ) && why == "no editor has /games/maze.project open", "a project nobody has open is named in the refusal" );
+	report.expect ( program::hailing_pick ( bench.open, stock::text ( "/games/yard.lathe" ), picked, why ) && picked.key == bench.door.key, "and so is the one with the project asked for" );
+	report.expect ( !program::hailing_pick ( bench.open, stock::text ( "/games/maze.lathe" ), picked, why ) && why == "no editor has /games/maze.lathe open", "a project nobody has open is named in the refusal" );
 
 }
 
