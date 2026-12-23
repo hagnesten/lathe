@@ -234,9 +234,12 @@ void navigation::sources_hull_faces ( const physics::hull_view& view, const phys
 
 void navigation::sources_mesh_faces ( const physics::mesh& ground, const physics::pose& placed, stock::list < stock::vector3 >& out ) {
 
-	for ( int32_t f = 0; f < ground.faces.count ( ); f++ ) {
+	for ( int32_t f = 0; f < physics::meshes_count ( ground ); f++ ) {
 
 		stock::vector3 corners [ 3 ];
+
+		if ( physics::meshes_hole ( ground, f ) )
+			continue;
 
 		physics::meshes_corners ( ground, f, corners );
 

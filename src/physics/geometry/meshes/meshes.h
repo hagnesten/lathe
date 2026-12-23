@@ -116,6 +116,8 @@ namespace physics {
 
 	int32_t meshes_count ( const mesh& of );
 
+	bool meshes_hole ( const mesh& of, int32_t face );
+
 	const mesh_face& meshes_face ( const mesh& of, int32_t face, mesh_face& room );
 
 	stock::vector3 meshes_point ( const mesh& of, int32_t point );

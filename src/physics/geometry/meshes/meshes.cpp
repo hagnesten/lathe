@@ -113,6 +113,12 @@ int32_t physics::meshes_count ( const mesh& of ) {
 
 }
 
+bool physics::meshes_hole ( const mesh& of, int32_t face ) {
+
+	return !of.field.holes.empty ( ) && of.field.holes [ face / 2 ];
+
+}
+
 const physics::mesh_face& physics::meshes_face ( const mesh& of, int32_t face, mesh_face& room ) {
 
 	if ( of.field.columns == 0 )

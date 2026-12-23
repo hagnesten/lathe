@@ -230,6 +230,9 @@ void play::silhouettes_form ( const world::world& in, world::entity one, const w
 			stock::vector3 corners [ 3 ];
 			stock::list < stock::vector2 > projected;
 
+			if ( physics::meshes_hole ( *ground, f ) )
+				continue;
+
 			physics::meshes_corners ( *ground, f, corners );
 
 			for ( stock::vector3 corner : corners )

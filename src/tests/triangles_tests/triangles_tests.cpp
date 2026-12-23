@@ -669,6 +669,72 @@ void tests::triangles_field_moves_bodies_as_its_triangles_do ( check& report ) {
 
 }
 
+void tests::triangles_field_answers_questions_as_its_triangles_do ( check& report ) {
+
+	stock::list < float > heights;
+	stock::list < uint8_t > holes;
+	mesh_soup soup;
+	physics::field_definition given = triangles_heights ( heights, 12, 8, 0.5f, 0.3f );
+	physics::space worlds [ 2 ];
+	physics::space_settings settings;
+	physics::query_filter filter;
+	stock::text why;
+	int32_t alike [ 3 ] = { };
+	int32_t met = 0;
+
+	holes.fill ( 12 * 8, 0 );
+	holes [ 3 * 12 + 5 ] = 1;
+	given.holes = holes.data ( );
+	triangles_of_field ( given, soup );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		physics::shape form;
+
+		physics::space_start ( worlds [ i ], settings );
+
+		if ( i == 0 )
+			physics::space_shape_field ( worlds [ i ], given, form, why );
+		else
+			physics::space_shape_mesh ( worlds [ i ], soup.points.data ( ), soup.points.count ( ), soup.corners.data ( ), soup.corners.count ( ) / 3, form, why );
+
+		solver_add ( worlds [ i ], form, physics_at ( -3.0f, 0.0f, -2.0f ), physics::body_kind::STATIC );
+
+	}
+
+	for ( int32_t i = 0; i < 200; i++ ) {
+
+		stock::vector3 from = { 2.9f * stock::sin ( static_cast < float > ( i ) * 1.7f ), 2.0f, 1.9f * stock::sin ( static_cast < float > ( i ) * 2.9f ) };
+		stock::vector3 to = { from.x + 0.5f * stock::sin ( static_cast < float > ( i ) ), -2.0f, from.z + 0.3f };
+		stock::vector3 near = { from.x, 0.6f, from.z };
+		physics::query_hit rays [ 2 ];
+		physics::query_hit spots [ 2 ];
+		stock::list < physics::query_passage > ways [ 2 ];
+		bool seen [ 2 ];
+		bool close [ 2 ];
+
+		for ( int32_t w = 0; w < 2; w++ ) {
+
+			seen [ w ] = physics::queries_ray ( worlds [ w ], from, to, filter, rays [ w ] );
+			close [ w ] = physics::queries_closest ( worlds [ w ], near, 2.0f, filter, spots [ w ] );
+			physics::queries_through ( worlds [ w ], from, to, filter, ways [ w ] );
+
+		}
+
+		met += seen [ 0 ] ? 1 : 0;
+		alike [ 0 ] += seen [ 0 ] == seen [ 1 ] && stock::length ( rays [ 0 ].point - rays [ 1 ].point ) + stock::length ( rays [ 0 ].normal - rays [ 1 ].normal ) < 1.0e-4f ? 1 : 0;
+		alike [ 1 ] += close [ 0 ] && close [ 1 ] && stock::length ( spots [ 0 ].point - near ) - stock::length ( spots [ 1 ].point - near ) < 1.0e-4f && stock::length ( spots [ 1 ].point - near ) - stock::length ( spots [ 0 ].point - near ) < 1.0e-4f ? 1 : 0;
+		alike [ 2 ] += ways [ 0 ].count ( ) == ways [ 1 ].count ( ) ? 1 : 0;
+
+	}
+
+	report.expect ( met > 150 && met < 200, "most of 200 rays down meet the ground, and some go through its hole" );
+	report.same ( alike [ 0 ], 200, "rays meet a field where they meet a mesh of its triangles, with the same normal" );
+	report.same ( alike [ 1 ], 200, "the nearest spot is as far" );
+	report.same ( alike [ 2 ], 200, "and rays that go on pass the same number of walls" );
+
+}
+
 void tests::triangles_field_searches_look_at_little ( check& report ) {
 
 	stock::list < float > heights;
@@ -695,6 +761,7 @@ void tests::triangles_tests ( suite& into ) {
 
 	into.add ( "triangles_field_has_the_faces_of_its_triangles", triangles_field_has_the_faces_of_its_triangles );
 	into.add ( "triangles_field_moves_bodies_as_its_triangles_do", triangles_field_moves_bodies_as_its_triangles_do );
+	into.add ( "triangles_field_answers_questions_as_its_triangles_do", triangles_field_answers_questions_as_its_triangles_do );
 	into.add ( "triangles_field_searches_look_at_little", triangles_field_searches_look_at_little );
 	into.add ( "triangles_know_which_edges_are_ridges", triangles_know_which_edges_are_ridges );
 	into.add ( "triangles_refuse_what_is_no_mesh", triangles_refuse_what_is_no_mesh );

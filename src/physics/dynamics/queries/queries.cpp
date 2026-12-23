@@ -269,7 +269,8 @@ void physics::queries_through_mesh ( const mesh& ground, const pose& at, const q
 	for ( int32_t i = 0; i < crossings.count ( ); i++ ) {
 
 		const mesh_crossing& here = crossings [ i ];
-		stock::vector3 normal = pose_vector ( at, ground.faces [ here.face ].normal );
+		mesh_face room;
+		stock::vector3 normal = pose_vector ( at, meshes_face ( ground, here.face, room ).normal );
 
 		if ( here.front == inside && i > 0 )
 			continue;

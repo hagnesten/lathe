@@ -56,6 +56,8 @@ namespace tests {
 
 	void triangles_field_moves_bodies_as_its_triangles_do ( check& report );
 
+	void triangles_field_answers_questions_as_its_triangles_do ( check& report );
+
 	void triangles_field_searches_look_at_little ( check& report );
 
 	void triangles_tests ( suite& into );

@@ -12,10 +12,12 @@ bool physics::tracing_ray ( const mesh& ground, const pose& at, stock::vector3 f
 		if ( !one.front )
 			continue;
 
+		mesh_face room;
+
 		out.hit = true;
 		out.fraction = one.fraction;
 		out.point = from + way * one.fraction;
-		out.normal = pose_vector ( at, ground.faces [ one.face ].normal );
+		out.normal = pose_vector ( at, meshes_face ( ground, one.face, room ).normal );
 
 		return true;
 
@@ -180,6 +182,7 @@ bool physics::tracing_closest ( const mesh& ground, const pose& at, stock::vecto
 	for ( int32_t part : parts ) {
 
 		stock::vector3 corners [ 3 ];
+		mesh_face room;
 		proxy flat;
 
 		meshes_corners ( ground, part, corners );
@@ -194,7 +197,7 @@ bool physics::tracing_closest ( const mesh& ground, const pose& at, stock::vecto
 		found = true;
 		out.distance = near.distance;
 		out.point = pose_point ( at, near.point_a );
-		out.normal = pose_vector ( at, near.distance > 0.0f ? near.normal : ground.faces [ part ].normal );
+		out.normal = pose_vector ( at, near.distance > 0.0f ? near.normal : meshes_face ( ground, part, room ).normal );
 
 	}
 
