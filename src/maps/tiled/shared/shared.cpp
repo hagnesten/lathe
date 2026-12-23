@@ -111,9 +111,9 @@ bool maps::tiled_document_fine ( map_document& made, stock::text& why ) {
 
 	map_level level;
 
-	if ( !( made.orientation == "orthogonal" ) ) {
+	if ( !( made.orientation == "orthogonal" ) && !( made.orientation == "isometric" ) && !( made.orientation == "hexagonal" ) ) {
 
-		why = stock::writer ( ).add ( "the map is " ).add ( made.orientation ).add ( "; Lathe's tile maps are orthogonal" ).take ( );
+		why = stock::writer ( ).add ( "the map is " ).add ( made.orientation ).add ( "; Lathe reads orthogonal, isometric and hexagonal maps" ).take ( );
 
 		return false;
 

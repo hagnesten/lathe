@@ -160,6 +160,7 @@
 #include "tests/graining_tests/graining_tests.h"
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/graphing_tests/graphing_tests.h"
+#include "tests/gridding_tests/gridding_tests.h"
 #include "tests/grids_tests/grids_tests.h"
 #include "tests/gripping_tests/gripping_tests.h"
 #include "tests/grips_tests/grips_tests.h"
@@ -694,6 +695,7 @@ void tests::areas_add ( suite& into ) {
 	graining_tests ( into );
 	graph_tests ( into );
 	graphing_tests ( into );
+	gridding_tests ( into );
 	grids_tests ( into );
 	gripping_tests ( into );
 	grips_tests ( into );

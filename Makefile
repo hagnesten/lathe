@@ -1520,6 +1520,7 @@ SOURCES = \
 	src/tests/graining_tests/graining_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/graphing_tests/graphing_tests.cpp \
+	src/tests/gridding_tests/gridding_tests.cpp \
 	src/tests/grids_tests/grids_tests.cpp \
 	src/tests/gripping_tests/gripping_tests.cpp \
 	src/tests/grips_tests/grips_tests.cpp \
@@ -1961,6 +1962,7 @@ SOURCES = \
 	src/workshop/gauging/gauging.cpp \
 	src/workshop/gestures/gestures.cpp \
 	src/workshop/graphing/graphing.cpp \
+	src/workshop/gridding/gridding.cpp \
 	src/workshop/grips/grips.cpp \
 	src/workshop/guessing/guessing.cpp \
 	src/workshop/handling/handling.cpp \
@@ -3751,6 +3753,7 @@ HEADERS = \
 	src/tests/graining_tests/graining_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/graphing_tests/graphing_tests.h \
+	src/tests/gridding_tests/gridding_tests.h \
 	src/tests/grids_tests/grids_tests.h \
 	src/tests/gripping_tests/gripping_tests.h \
 	src/tests/grips_tests/grips_tests.h \
@@ -4194,6 +4197,7 @@ HEADERS = \
 	src/workshop/gauging/gauging.h \
 	src/workshop/gestures/gestures.h \
 	src/workshop/graphing/graphing.h \
+	src/workshop/gridding/gridding.h \
 	src/workshop/grips/grips.h \
 	src/workshop/guessing/guessing.h \
 	src/workshop/handling/handling.h \

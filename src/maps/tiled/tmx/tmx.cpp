@@ -468,12 +468,17 @@ bool maps::tmx_read ( const char* letters, int32_t size, map_document& out, stoc
 
 	const char* orientation = tmx_text ( xml, 0, "orientation" );
 	const char* infinite = tmx_text ( xml, 0, "infinite" );
+	const char* axis = tmx_text ( xml, 0, "staggeraxis" );
+	const char* index = tmx_text ( xml, 0, "staggerindex" );
 
 	out.orientation = stock::text ( orientation ? orientation : "orthogonal" );
 	out.width = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "width", 0 ), 0, 1 << 30 ) );
 	out.height = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "height", 0 ), 0, 1 << 30 ) );
 	out.tile_width = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "tilewidth", 0 ), 0, 1 << 20 ) );
 	out.tile_height = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "tileheight", 0 ), 0, 1 << 20 ) );
+	out.hex_side = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "hexsidelength", 0 ), 0, 1 << 20 ) );
+	out.stagger_columns = axis && stock::equal ( axis, "x" );
+	out.stagger_even = index && stock::equal ( index, "even" );
 	out.infinite = infinite && stock::equal ( infinite, "1" );
 
 	if ( !tiled_document_fine ( out, why ) )

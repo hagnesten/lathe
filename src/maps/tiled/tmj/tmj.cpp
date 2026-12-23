@@ -418,6 +418,8 @@ bool maps::tmj_read ( const char* letters, int32_t size, map_document& out, stoc
 
 	const char* type = tmj_text ( json, 0, "type" );
 	const char* orientation = tmj_text ( json, 0, "orientation" );
+	const char* axis = tmj_text ( json, 0, "staggeraxis" );
+	const char* index = tmj_text ( json, 0, "staggerindex" );
 
 	if ( type && !stock::equal ( type, "map" ) ) {
 
@@ -432,6 +434,9 @@ bool maps::tmj_read ( const char* letters, int32_t size, map_document& out, stoc
 	out.height = static_cast < int32_t > ( tmj_whole ( json, 0, "height", 0, 0, 1 << 30 ) );
 	out.tile_width = static_cast < int32_t > ( tmj_whole ( json, 0, "tilewidth", 0, 0, 1 << 20 ) );
 	out.tile_height = static_cast < int32_t > ( tmj_whole ( json, 0, "tileheight", 0, 0, 1 << 20 ) );
+	out.hex_side = static_cast < int32_t > ( tmj_whole ( json, 0, "hexsidelength", 0, 0, 1 << 20 ) );
+	out.stagger_columns = axis && stock::equal ( axis, "x" );
+	out.stagger_even = index && stock::equal ( index, "even" );
 	out.infinite = tmj_truth ( json, 0, "infinite", false );
 
 	if ( !tiled_document_fine ( out, why ) )

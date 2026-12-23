@@ -9,6 +9,7 @@
 #define LEVELS_DEPTH_STEP 0.01
 #define LEVELS_NOTES_MOST 4
 #define LEVELS_SPRITES_MOST 4096
+#define LEVELS_UNTURNED "tiles turned by a sixth on hexagons are laid unturned"
 
 namespace workshop {
 
@@ -51,7 +52,7 @@ namespace workshop {
 
 	bool levels_image ( levels_run& run, const maps::map_layer& layer, uint64_t holder, double z, int32_t& order );
 
-	bool levels_object ( levels_run& run, const maps::map_object& object, uint64_t holder, int32_t order );
+	bool levels_object ( levels_run& run, const maps::map_object& given, uint64_t holder, int32_t order );
 
 	bool levels_layer ( levels_run& run, int32_t index, uint64_t holder, double z, int32_t& order );
 

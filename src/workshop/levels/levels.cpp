@@ -1,5 +1,7 @@
 #include "workshop/levels/levels.h"
+#include "sdk/lathe/lathe.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/gridding/gridding.h"
 #include "workshop/making/making.h"
 #include "workshop/sheets/sheets.h"
 #include "workshop/journal/journal.h"
@@ -182,6 +184,9 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 	int32_t high = layer.height;
 	double cell_x = layer.cell_width > 0 ? layer.cell_width : map.tile_width;
 	double cell_y = layer.cell_height > 0 ? layer.cell_height : map.tile_height;
+	bool tiled = !( map.format == "ldtk" );
+	gridding_layout laid = gridding_of ( map, layer );
+	bool hexagons = laid.grid == lathe::GRID_2D_HEX_ROWS || laid.grid == lathe::GRID_2D_HEX_COLUMNS;
 
 	for ( uint32_t gid : layer.cells ) {
 
@@ -230,16 +235,18 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 
 		}
 
-		if ( sheet && ( sheet->tile_width != static_cast < int32_t > ( cell_x ) || sheet->tile_height != static_cast < int32_t > ( cell_y ) ) )
+		if ( sheet && !tiled && ( sheet->tile_width != static_cast < int32_t > ( cell_x ) || sheet->tile_height != static_cast < int32_t > ( cell_y ) ) )
 			levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( sheet->name ).add ( "'s tiles are drawn at the map's cell size" ).take ( ) );
 
-		int64_t count = static_cast < int64_t > ( wide ) * high;
+		bool sized = sheet && tiled && ( sheet->tile_width != laid.cell [ 0 ] || sheet->tile_height != laid.cell [ 1 ] );
+		double aside = sized ? ( sheet->tile_width - cell_x ) * 0.5 : 0.0;
+		int64_t count = static_cast < int64_t > ( laid.width ) * laid.height;
 		stock::list < uint8_t > bytes;
 		bool flipped = false;
 
 		bytes.fill ( static_cast < int32_t > ( TILING_HEAD + count * 3 ), 0 );
-		stock::write_le16 ( bytes.data ( ), static_cast < uint16_t > ( wide ) );
-		stock::write_le16 ( bytes.data ( ) + 2, static_cast < uint16_t > ( high ) );
+		stock::write_le16 ( bytes.data ( ), static_cast < uint16_t > ( laid.width ) );
+		stock::write_le16 ( bytes.data ( ) + 2, static_cast < uint16_t > ( laid.height ) );
 
 		for ( int32_t ty = 0; ty < high; ty++ ) {
 
@@ -260,7 +267,14 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 
 				}
 
-				int64_t at = static_cast < int64_t > ( high - 1 - ty ) * wide + tx;
+				if ( hexagons && ( gid & ( MAP_FLIP_DIAGONAL | MAP_FLIP_HEX ) ) != 0 ) {
+
+					levels_note ( run, stock::text ( LEVELS_UNTURNED ) );
+					gid &= ~( MAP_FLIP_DIAGONAL | MAP_FLIP_HEX );
+
+				}
+
+				int64_t at = gridding_at ( laid, tx, ty );
 				uint8_t turn = static_cast < uint8_t > ( ( ( gid & MAP_FLIP_X ) != 0 ? TILING_FLIP_X : 0u ) | ( ( gid & MAP_FLIP_Y ) != 0 ? TILING_FLIP_Y : 0u ) | ( ( gid & MAP_FLIP_DIAGONAL ) != 0 ? TILING_FLIP_DIAGONAL : 0u ) );
 
 				stock::write_le16 ( bytes.data ( ) + TILING_HEAD + at * 2, static_cast < uint16_t > ( local + 1 ) );
@@ -281,9 +295,16 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 
 		tint.real ( static_cast < double > ( layer.tint [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 1 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 2 ] ) ).letter ( ' ' ).real ( layer.visible ? layer.opacity * layer.tint [ 3 ] : 0.0 );
 		made.text ( "name.value", named.empty ( ) ? stock::text ( "Tiles" ) : named );
-		made.place ( "position.value", ( layer.offset_x + layer.x * cell_x ) / run.pixels, -( layer.offset_y + ( layer.y + high ) * cell_y ) / run.pixels, z );
-		made.number ( "tile_map_2d.width", wide ).number ( "tile_map_2d.height", high );
-		made.pair ( "tile_map_2d.cell", cell_x / run.pixels, cell_y / run.pixels );
+		made.place ( "position.value", ( layer.offset_x + laid.x + aside ) / run.pixels, -( layer.offset_y + laid.y ) / run.pixels, z );
+		made.number ( "tile_map_2d.width", laid.width ).number ( "tile_map_2d.height", laid.height );
+		made.pair ( "tile_map_2d.cell", laid.cell [ 0 ] / run.pixels, laid.cell [ 1 ] / run.pixels );
+
+		if ( laid.grid != lathe::GRID_2D_SQUARE )
+			made.number ( "tile_map_2d.grid", laid.grid );
+
+		if ( sized )
+			made.pair ( "tile_map_2d.art", sheet->tile_width / run.pixels, sheet->tile_height / run.pixels );
+
 		made.set ( "tile_map_2d.color", tint.get ( ) ).bytes ( "tile_map_2d.cells", bytes );
 
 		if ( sheet )
@@ -349,18 +370,22 @@ bool workshop::levels_prop ( levels_run& run, const maps::map_layer& layer, int3
 	uint32_t gid = layer.cells [ cell ];
 	bool across = ( gid & MAP_FLIP_X ) != 0;
 	bool down = ( gid & MAP_FLIP_Y ) != 0;
-	bool turned = ( gid & MAP_FLIP_DIAGONAL ) != 0;
-	double cell_x = layer.cell_width > 0 ? layer.cell_width : run.document->tile_width;
-	double cell_y = layer.cell_height > 0 ? layer.cell_height : run.document->tile_height;
+	bool hexagons = run.document->orientation == "hexagonal";
+	bool turned = !hexagons && ( gid & MAP_FLIP_DIAGONAL ) != 0;
 	double wide = turned ? shown.height : shown.width;
 	double high = turned ? shown.width : shown.height;
-	double left = ( layer.x + cell % layer.width ) * cell_x;
-	double bottom = ( layer.y + cell / layer.width + 1 ) * cell_y;
+	double left = 0.0;
+	double bottom = 0.0;
 	uint64_t id = journal_create ( doc );
 	stock::writer tint;
 	entity_filler made ( doc, id );
 
 	tint.real ( static_cast < double > ( layer.tint [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 1 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 2 ] ) ).letter ( ' ' ).real ( layer.visible ? layer.opacity * layer.tint [ 3 ] : 0.0 );
+	gridding_corner ( *run.document, layer, cell % layer.width, cell / layer.width, left, bottom );
+
+	if ( hexagons && ( gid & ( MAP_FLIP_DIAGONAL | MAP_FLIP_HEX ) ) != 0 )
+		levels_note ( run, stock::text ( LEVELS_UNTURNED ) );
+
 	made.text ( "name.value", stock::path_stem ( picture ) ).place ( "position.value", ( left + wide * 0.5 ) / run.pixels, ( high * 0.5 - bottom ) / run.pixels, 0.0 );
 	made.text ( "sprite_2d.picture", picture ).pair ( "sprite_2d.size", shown.width / run.pixels, shown.height / run.pixels ).set ( "sprite_2d.color", tint.get ( ) );
 	made.truth ( "sprite_2d.flip_x", turned ? down : across ).truth ( "sprite_2d.flip_y", turned ? !across : down );
@@ -444,10 +469,11 @@ bool workshop::levels_image ( levels_run& run, const maps::map_layer& layer, uin
 
 }
 
-bool workshop::levels_object ( levels_run& run, const maps::map_object& object, uint64_t holder, int32_t order ) {
+bool workshop::levels_object ( levels_run& run, const maps::map_object& given, uint64_t holder, int32_t order ) {
 
 	document& doc = *run.at->doc;
 	const maps::map_document& map = *run.document;
+	maps::map_object object = gridding_object ( map, given );
 	double local_x = 0.0;
 	double local_y = 0.0;
 

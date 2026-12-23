@@ -492,6 +492,15 @@ stock::text tests::tiled_tmx ( const maps::map_document& map, const char* encodi
 	stock::xml_write_attribute ( to, "tilewidth", stock::writer ( ).number ( map.tile_width ).get ( ) );
 	stock::xml_write_attribute ( to, "tileheight", stock::writer ( ).number ( map.tile_height ).get ( ) );
 	stock::xml_write_attribute ( to, "infinite", map.infinite ? "1" : "0" );
+
+	if ( map.orientation == "hexagonal" ) {
+
+		stock::xml_write_attribute ( to, "hexsidelength", stock::writer ( ).number ( map.hex_side ).get ( ) );
+		stock::xml_write_attribute ( to, "staggeraxis", map.stagger_columns ? "x" : "y" );
+		stock::xml_write_attribute ( to, "staggerindex", map.stagger_even ? "even" : "odd" );
+
+	}
+
 	tiled_xml_properties ( to, map.properties );
 
 	for ( const maps::map_tileset& set : map.tilesets )
@@ -797,6 +806,18 @@ stock::text tests::tiled_tmj ( const maps::map_document& map, const char* encodi
 	stock::json_write_integer ( to, map.tile_height );
 	stock::json_key ( to, "infinite" );
 	stock::json_write_truth ( to, map.infinite );
+
+	if ( map.orientation == "hexagonal" ) {
+
+		stock::json_key ( to, "hexsidelength" );
+		stock::json_write_integer ( to, map.hex_side );
+		stock::json_key ( to, "staggeraxis" );
+		stock::json_write_text ( to, map.stagger_columns ? "x" : "y" );
+		stock::json_key ( to, "staggerindex" );
+		stock::json_write_text ( to, map.stagger_even ? "even" : "odd" );
+
+	}
+
 	tiled_json_properties ( to, map.properties );
 	stock::json_key ( to, "tilesets" );
 	stock::json_begin_list ( to );
@@ -1079,7 +1100,7 @@ void tests::tiled_refuses_damaged_maps_with_reasons ( check& report ) {
 
 	report.expect ( refused ( stock::text ( "<map" ), false, "XML is damaged" ), why.get ( ) );
 	report.expect ( refused ( stock::text ( "<tileset/>" ), false, "not a Tiled map: its root is tileset" ), why.get ( ) );
-	report.expect ( refused ( swapped ( good, "orthogonal", "isometric" ), false, "the map is isometric; Lathe's tile maps are orthogonal" ), why.get ( ) );
+	report.expect ( refused ( swapped ( good, "orthogonal", "staggered" ), false, "the map is staggered; Lathe reads orthogonal, isometric and hexagonal maps" ), why.get ( ) );
 	report.expect ( refused ( swapped ( good, "tilewidth=\"16\" tileheight=\"16\" infinite", "tilewidth=\"0\" tileheight=\"16\" infinite" ), false, "the map has no tile size" ), why.get ( ) );
 	report.expect ( refused ( swapped ( good, "1,2,3,4,", "1,2," ), false, "holds 10 tiles for 12 cells" ), why.get ( ) );
 	report.expect ( refused ( swapped ( good, "1,2,3,4,", "1,x,3,4," ), false, "not a tile number" ), why.get ( ) );

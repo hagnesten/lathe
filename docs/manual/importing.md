@@ -330,7 +330,7 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 
 | Part | Read |
 | --- | --- |
-| Map | Orthogonal maps, finite and infinite; isometric, staggered and hexagonal maps are refused, as Lathe's tile maps are square grids |
+| Map | Orthogonal, isometric and hexagonal maps, finite and infinite; staggered maps are refused, as Lathe has no grid of diamonds in straight rows |
 | Tilesets | Embedded and external (`.tsx`, `.tsj`), with their pictures, tile size, columns, count, margin and spacing; first gids as the map gives them; collections, where each tile has a picture of its own |
 | Tile layers | CSV, base64, base64 compressed with zlib, gzip or Zstandard, and the old one-element-per-tile XML; the chunks of infinite maps, laid together from the leftmost and topmost chunk; the horizontal, vertical and diagonal flip flags of each tile |
 | Object layers | Rectangles, ellipses, points, polygons, polylines, text and tile objects, with name, class (or the older type), place, size, rotation and visibility |
@@ -353,12 +353,12 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 
 | In the map | In the scene |
 | --- | --- |
-| A tile layer | A `tile_map_2d` for each tileset the layer draws from (named `Ground (props)` when there is more than one), its `cell` the map's tile size in units and its cells laid from the bottom row up, so the map looks as it did. Each tile keeps its flips. A tileset whose picture has a margin or spacing is shown through a `#grid=` part ([above](#parts-of-a-picture)). A hidden layer is kept with its color's alpha at 0 |
+| A tile layer | A `tile_map_2d` for each tileset the layer draws from (named `Ground (props)` when there is more than one), its `cell` the map's tile size in units and its cells laid from the bottom row up, so the map looks as it did. An isometric layer has the `diamond` grid and a hexagonal one `hex_rows` or `hex_columns`, with an empty row or column more where Tiled moves the other half of them over ([play.md](play.md#diamond-and-hexagon-grids)). Tiles of another size than the map's cells keep it through `art`. Each tile keeps its flips; one turned by a sixth on a hexagonal map is laid unturned. A tileset whose picture has a margin or spacing is shown through a `#grid=` part ([above](#parts-of-a-picture)). A hidden layer is kept with its color's alpha at 0 |
 | An LDtk int grid | A `tile_map_2d` with no picture whose cells hold the values, for collisions (switch `solid` on) or for game code to read |
 | Tiles with a picture each | An entity for the layer, and under it a `sprite_2d` for each tile, as large as its picture and standing on its cell's bottom left as in Tiled, turned and flipped as flagged. Up to 4,096 in a map; tiles cut from a part of their picture are left out and counted |
 | An image layer | A `sprite_2d` of its picture, its top left at the layer's place |
 | A group, an object layer or an LDtk level | An entity at its offset or world place holding what is in it |
-| An object or an LDtk entity | An entity at the middle of its shape, turned as the map turns it, with an `object_2d`; a tile object, or an LDtk entity with a tile, also gets a `sprite_2d` of its tile, mirrored as flagged |
+| An object or an LDtk entity | An entity at the middle of its shape, turned as the map turns it, with an `object_2d`; a tile object, or an LDtk entity with a tile, also gets a `sprite_2d` of its tile, mirrored as flagged. On an isometric map objects slant with the cells: a rectangle becomes a polygon of its four corners |
 
 Layers are drawn in the map's order: each sits a hundredth of a unit nearer than the one below it in `position` z.
 

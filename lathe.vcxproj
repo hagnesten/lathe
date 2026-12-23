@@ -1487,6 +1487,7 @@
     <ClCompile Include="src\tests\graining_tests\graining_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp" />
+    <ClCompile Include="src\tests\gridding_tests\gridding_tests.cpp" />
     <ClCompile Include="src\tests\grids_tests\grids_tests.cpp" />
     <ClCompile Include="src\tests\gripping_tests\gripping_tests.cpp" />
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp" />
@@ -1928,6 +1929,7 @@
     <ClCompile Include="src\workshop\gauging\gauging.cpp" />
     <ClCompile Include="src\workshop\gestures\gestures.cpp" />
     <ClCompile Include="src\workshop\graphing\graphing.cpp" />
+    <ClCompile Include="src\workshop\gridding\gridding.cpp" />
     <ClCompile Include="src\workshop\grips\grips.cpp" />
     <ClCompile Include="src\workshop\guessing\guessing.cpp" />
     <ClCompile Include="src\workshop\handling\handling.cpp" />
@@ -3704,6 +3706,7 @@
     <ClInclude Include="src\tests\graining_tests\graining_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h" />
+    <ClInclude Include="src\tests\gridding_tests\gridding_tests.h" />
     <ClInclude Include="src\tests\grids_tests\grids_tests.h" />
     <ClInclude Include="src\tests\gripping_tests\gripping_tests.h" />
     <ClInclude Include="src\tests\grips_tests\grips_tests.h" />
@@ -4147,6 +4150,7 @@
     <ClInclude Include="src\workshop\gauging\gauging.h" />
     <ClInclude Include="src\workshop\gestures\gestures.h" />
     <ClInclude Include="src\workshop\graphing\graphing.h" />
+    <ClInclude Include="src\workshop\gridding\gridding.h" />
     <ClInclude Include="src\workshop\grips\grips.h" />
     <ClInclude Include="src\workshop\guessing\guessing.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />

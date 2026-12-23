@@ -152,6 +152,9 @@ namespace maps {
 		int32_t height = 0;
 		int32_t tile_width = 0;
 		int32_t tile_height = 0;
+		int32_t hex_side = 0;
+		bool stagger_columns = false;
+		bool stagger_even = false;
 		bool infinite = false;
 		stock::list < map_tileset > tilesets;
 		stock::list < map_layer > layers;

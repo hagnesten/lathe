@@ -5005,6 +5005,9 @@
     <Filter Include="src\tests\graphing_tests">
       <UniqueIdentifier>{D2ECBE28-4092-18BE-7366-AF6ECF572DFE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\gridding_tests">
+      <UniqueIdentifier>{AFE514AD-ACF8-4283-62A3-DACE7ADF77E8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\grids_tests">
       <UniqueIdentifier>{D953F406-F9D6-F571-0F3F-1AA836555DD9}</UniqueIdentifier>
     </Filter>
@@ -6348,6 +6351,9 @@
     </Filter>
     <Filter Include="src\workshop\graphing">
       <UniqueIdentifier>{3DA92423-6A60-6F73-B26A-44EBFA3350B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\gridding">
+      <UniqueIdentifier>{11A00A02-79F4-12F2-7CD0-E0A4D2DE920D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\grips">
       <UniqueIdentifier>{4C00A447-0A75-2911-D87C-78F806A27538}</UniqueIdentifier>
@@ -11490,6 +11496,9 @@
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp">
       <Filter>src\tests\graphing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\gridding_tests\gridding_tests.cpp">
+      <Filter>src\tests\gridding_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\grids_tests\grids_tests.cpp">
       <Filter>src\tests\grids_tests</Filter>
     </ClCompile>
@@ -12812,6 +12821,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\graphing\graphing.cpp">
       <Filter>src\workshop\graphing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\gridding\gridding.cpp">
+      <Filter>src\workshop\gridding</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\grips\grips.cpp">
       <Filter>src\workshop\grips</Filter>
@@ -18137,6 +18149,9 @@
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h">
       <Filter>src\tests\graphing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\gridding_tests\gridding_tests.h">
+      <Filter>src\tests\gridding_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\grids_tests\grids_tests.h">
       <Filter>src\tests\grids_tests</Filter>
     </ClInclude>
@@ -19465,6 +19480,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\graphing\graphing.h">
       <Filter>src\workshop\graphing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\gridding\gridding.h">
+      <Filter>src\workshop\gridding</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\grips\grips.h">
       <Filter>src\workshop\grips</Filter>
