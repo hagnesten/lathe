@@ -187,7 +187,7 @@ The picture is `lathe --editor --project <Orchard>/project/Orchard.project --act
 
 ![Dragging a picture from the Content view onto the scene view, the carried file's name and where it will land beside the pointer](../media/placing.png)
 
-A picture, model or sound can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane and in 3D on the ground where the pointer's line meets it, or ten units out when it does not; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
+A picture, model, sound or [pattern](#patterns) can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane and in 3D on the ground where the pointer's line meets it, or ten units out when it does not; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
 
 | File | Becomes |
 | --- | --- |
@@ -195,8 +195,9 @@ A picture, model or sound can be dragged from the Content view's tiles onto the 
 | A picture, in 3D | An upright `sprite_3d` card one meter high, as Entity > Create sprite from picture makes it |
 | A model | A `model_3d` drawing it, as `entity_create_model` makes it |
 | A sound | A `sound_3d` playing it from that place |
+| A pattern | A copy of it, with everything under it |
 
-Each is named after the file. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...]` does the same from the console or an MCP client; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.project --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
+Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...]` does the same from the console or an MCP client; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.project --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
 
 ### Importing files
 
@@ -514,6 +515,35 @@ A preset is a component's values kept under a name, to give other entities the s
 | `preset_list [type=...]` | Lists presets as component and name, one per line, the default marked `*` |
 
 Presets live in the project's `presets` folder, one `.presets` text file a component (`::` in a component's name becomes `..` in the file's), holding each preset's field lines as scene files write them, so they read well in version control. Names follow the rules of state names. The picture keeps the campfire's Glow and Moon lights as "Warm fire" and "Moonlight", makes "Warm fire" the default and keeps the tent's mesh as "Green canvas", then runs `view_show view=presets` with Glow selected.
+
+### Patterns
+
+![Four copies of a crate's pattern, their icons blue in the hierarchy, one of them recolored with the mark beside its color that puts the pattern's back](../media/patterns.png)
+
+A pattern (`src/workshop/patterning`) is an entity and everything under it saved as a `.pattern` file, to be placed many times. Entity > Make pattern saves the selected entity as `patterns/<name>.pattern` and makes it the first copy. Drag the file from the Content view for more ([above](#placing-files-in-the-scene)). The icon at the top of each copy is blue in the Hierarchy.
+
+A copy follows its pattern and keeps what is changed on it. Any edit to a copy, in the Inspector, with the handles or by an action, marks the field as the copy's own. The Inspector shows such a field with a blue arrow beside its name; the arrow puts the pattern's value back. Where the copy's top entity stands and turns, and what it is under, are always its own and are not marked. The Pattern row under the entity's name has the rest:
+
+| Tool | Does |
+| --- | --- |
+| Revert this entity to the pattern | Puts back everything changed on the selected entity |
+| Apply the copy's changes to the pattern | Writes the whole copy's changes to the file, and to every other copy that did not change the same field |
+| Unpack | Leaves ordinary entities that no longer follow the pattern |
+
+Each is one step that undo takes back, the file included. A copy knows its pattern by the id of the pattern's top entity, so the file can be renamed and moved. A `.pattern` file copied by hand has the same id and is refused with both names; make a variant instead. A variant is a pattern made from another: it follows the other's changes and keeps its own values.
+
+When a scene opens, its copies are brought up to their files in one "Update pattern copies" step, for a pattern changed in another scene or by version control. A scene whose copies already match gets no step.
+
+| Action | Does |
+| --- | --- |
+| `pattern_make id=@... [path=patterns/crate.pattern]` | Saves the entity as a pattern |
+| `pattern_place path=... [x= y= z=] [parent=@...]` | Places a copy |
+| `pattern_apply id=@...` | Applies the changes of the copy the entity is in |
+| `pattern_revert id=@... [path=health.amount]` | Reverts one component or field of the entity, or all of it |
+| `pattern_overrides id=@...` | Lists what the entity changed, one component or field a line |
+| `pattern_variant base=... path=...` | Makes a variant |
+| `pattern_unpack id=@...` | Unpacks the copy the entity is in |
+| `pattern_refresh` | Brings the scene's copies up to their files |
 
 ### 2D objects
 
