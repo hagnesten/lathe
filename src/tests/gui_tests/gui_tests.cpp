@@ -1,6 +1,7 @@
 #include "tests/gui_tests/gui_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
@@ -309,6 +310,47 @@ void tests::gui_drawn_icons_sit_in_the_middle ( check& report ) {
 		report.expect ( stock::abs ( least [ 0 ] + most [ 0 ] - 16.0f ) <= 1.01f && stock::abs ( least [ 1 ] + most [ 1 ] - 16.0f ) <= 1.01f && least [ 0 ] >= 0.5f && least [ 1 ] >= 0.5f && most [ 0 ] <= 15.5f && most [ 1 ] <= 15.5f, named.get ( ) );
 
 	}
+
+}
+
+void tests::gui_every_icon_has_a_picture_of_its_own ( check& report ) {
+
+	const gui::glyph painted [ ] = { gui::glyph::LOGO, gui::glyph::MINIMIZE, gui::glyph::MAXIMIZE, gui::glyph::RESTORE, gui::glyph::CLOSE_WINDOW, gui::glyph::BLANK, gui::glyph::SOURCE };
+	bool drawn [ ICON_GLYPHS ] = { };
+	bool within = true;
+
+	for ( const gui::stroke& one : gui::strokes_table ) {
+
+		int32_t at = static_cast < int32_t > ( one.shape );
+
+		within = within && at < ICON_GLYPHS;
+
+		if ( at < ICON_GLYPHS )
+			drawn [ at ] = true;
+
+	}
+
+	report.expect ( within, "ICON_GLYPHS counts every drawn icon" );
+
+	for ( gui::glyph one : painted )
+		drawn [ static_cast < int32_t > ( one ) ] = true;
+
+	for ( int32_t i = 0; i < ICON_ROWS; i++ ) {
+
+		const gui::icon_row& one = gui::icon_rows [ i ];
+
+		report.expect ( one.code != 0u && ( i == 0 || one.shape > gui::icon_rows [ i - 1 ].shape ), stock::writer ( ).add ( "icon " ).number ( static_cast < int32_t > ( one.shape ) ).add ( " has one letter, listed in order" ).get ( ) );
+
+		for ( int32_t j = 0; j < i; j++ )
+			report.expect ( gui::icon_rows [ j ].code != one.code || ( one.shape == gui::glyph::SPHERE && gui::icon_rows [ j ].shape == gui::glyph::CIRCLE ), stock::writer ( ).add ( "icon " ).number ( static_cast < int32_t > ( one.shape ) ).add ( " shares its letter with no other" ).get ( ) );
+
+	}
+
+	for ( int32_t i = 0; i < ICON_GLYPHS; i++ )
+		report.expect ( drawn [ i ] || gui::icon_code ( static_cast < gui::glyph > ( i ) ) != 0u, stock::writer ( ).add ( "icon " ).number ( i ).add ( " has a letter or is drawn" ).get ( ) );
+
+	report.expect ( gui::icon_code ( gui::glyph::PIN ) == 0xE718u && gui::icon_code ( gui::glyph::ERROR ) == 0xEA39u && gui::icon_code ( gui::glyph::INFO ) == 0xE946u, "the pin, the error and the note have their letters" );
+	report.expect ( gui::icon_code ( gui::glyph::BRUSH ) == 0u && gui::icon_code ( gui::glyph::ERASER ) == 0u && gui::icon_code ( gui::glyph::BUCKET ) == 0u, "the brush, the eraser and the bucket are drawn" );
 
 }
 
@@ -1648,6 +1690,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_ids_follow_keys", gui_ids_follow_keys );
 	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
 	into.add ( "gui_drawn_icons_sit_in_the_middle", gui_drawn_icons_sit_in_the_middle );
+	into.add ( "gui_every_icon_has_a_picture_of_its_own", gui_every_icon_has_a_picture_of_its_own );
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
 	into.add ( "gui_fields_select_copy_cut_and_paste", gui_fields_select_copy_cut_and_paste );
 	into.add ( "gui_fields_share_their_selection_and_paste_it_on_a_middle_click", gui_fields_share_their_selection_and_paste_it_on_a_middle_click );

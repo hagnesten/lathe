@@ -7,8 +7,18 @@
 #define ICON_SIZE 16.0f
 #define ICON_GAP 6.0f
 #define ICON_GLYPHS 77
+#define ICON_ROWS 50
 
 namespace gui {
+
+	struct icon_row {
+
+		glyph shape = glyph::BLANK;
+		uint32_t code = 0;
+
+	};
+
+	extern const icon_row icon_rows [ ICON_ROWS ];
 
 	int32_t icon ( context& ui, const char* key, glyph shape, float size, tone ink, int32_t index = 0 );
 

@@ -1,5 +1,60 @@
 #include "gui/widgets/icon/icon.h"
 
+constinit const gui::icon_row gui::icon_rows [ ICON_ROWS ] = {
+
+	{ glyph::FOLDER, 0xE8B7u },
+	{ glyph::FILE, 0xE8A5u },
+	{ glyph::SCENE, 0xE809u },
+	{ glyph::CODE, 0xE943u },
+	{ glyph::PICTURE, 0xE91Bu },
+	{ glyph::SOUND, 0xE8D6u },
+	{ glyph::GAME, 0xE7FCu },
+	{ glyph::LIST, 0xE945u },
+	{ glyph::REPLAY, 0xE81Cu },
+	{ glyph::PLAY, 0xE768u },
+	{ glyph::PAUSE, 0xE769u },
+	{ glyph::STOP, 0xE71Au },
+	{ glyph::STEP, 0xE893u },
+	{ glyph::SHIP, 0xE7B8u },
+	{ glyph::ADD, 0xE710u },
+	{ glyph::UNDO, 0xE7A7u },
+	{ glyph::REDO, 0xE7A6u },
+	{ glyph::REMOVE, 0xE74Du },
+	{ glyph::SEARCH, 0xE721u },
+	{ glyph::HIERARCHY, 0xE8FDu },
+	{ glyph::INSPECTOR, 0xE9E9u },
+	{ glyph::CONSOLE, 0xE756u },
+	{ glyph::CONTENT, 0xE838u },
+	{ glyph::KEYS, 0xE765u },
+	{ glyph::CAMERA, 0xE722u },
+	{ glyph::BOX, 0xF16Bu },
+	{ glyph::CIRCLE, 0xF126u },
+	{ glyph::DOWN, 0xE70Du },
+	{ glyph::RIGHT, 0xE76Cu },
+	{ glyph::CLOSE, 0xE711u },
+	{ glyph::RECORD, 0xE7C8u },
+	{ glyph::SETTINGS, 0xE713u },
+	{ glyph::ENTITY, 0xF158u },
+	{ glyph::CHECK, 0xE930u },
+	{ glyph::WARNING, 0xE7BAu },
+	{ glyph::SAVE, 0xE74Eu },
+	{ glyph::ZOOM, 0xE71Eu },
+	{ glyph::LIGHT, 0xE706u },
+	{ glyph::SPHERE, 0xF126u },
+	{ glyph::MOVE, 0xE7C2u },
+	{ glyph::TURN, 0xE7ADu },
+	{ glyph::SIZE, 0xE740u },
+	{ glyph::RENAME, 0xE8ACu },
+	{ glyph::ZOOM_OUT, 0xE71Fu },
+	{ glyph::MOON, 0xE708u },
+	{ glyph::PIN, 0xE718u },
+	{ glyph::ERROR, 0xEA39u },
+	{ glyph::INFO, 0xE946u },
+	{ glyph::NETWORK, 0xE968u },
+	{ glyph::SPEECH, 0xE8BDu }
+
+};
+
 int32_t gui::icon ( context& ui, const char* key, glyph shape, float size, tone ink, int32_t index ) {
 
 	int32_t at = nodes_add ( ui, node_kind::ICON, key, index );
@@ -52,11 +107,10 @@ void gui::flat ( context& ui, int32_t at ) {
 
 uint32_t gui::icon_code ( glyph shape ) {
 
-	const uint32_t codes [ ] = { 0xE8B7u, 0xE8A5u, 0xE809u, 0xE943u, 0xE91Bu, 0xE8D6u, 0xE7FCu, 0xE945u, 0xE81Cu, 0xE768u, 0xE769u, 0xE71Au, 0xE893u, 0xE7B8u, 0xE710u, 0xE7A7u, 0xE7A6u, 0xE74Du, 0xE721u, 0xE8FDu, 0xE9E9u, 0xE756u, 0xE838u, 0xE765u, 0xE722u, 0xF16Bu, 0xF126u, 0xE70Du, 0xE76Cu, 0xE711u, 0xE7C8u, 0xE713u, 0xF158u, 0xE930u, 0xE7BAu, 0xE74Eu, 0xE71Eu, 0u, 0xE706u, 0xF126u, 0xE7C2u, 0xE7ADu, 0xE740u, 0u, 0u, 0u, 0u, 0u, 0xE8ACu, 0u, 0u, 0u, 0u, 0u, 0xE71Fu, 0xE708u, 0u, 0u, 0u, 0u, 0u, 0xE718u, 0xEA39u, 0xE946u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0xE968u, 0xE8BDu, 0u };
-	int32_t at = static_cast < int32_t > ( shape );
+	for ( const icon_row& one : icon_rows )
+		if ( one.shape == shape )
+			return one.code;
 
-	static_assert ( sizeof ( codes ) == ICON_GLYPHS * 4 && static_cast < int32_t > ( glyph::LINK ) == ICON_GLYPHS - 1, "every glyph has a letter, or 0 when it is drawn" );
-
-	return at >= 0 && at < ICON_GLYPHS ? codes [ at ] : 0u;
+	return 0u;
 
 }
