@@ -332,6 +332,7 @@
 #include "tests/reels_tests/reels_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/reflections_tests/reflections_tests.h"
+#include "tests/regions_tests/regions_tests.h"
 #include "tests/registers_tests/registers_tests.h"
 #include "tests/registry_tests/registry_tests.h"
 #include "tests/rehearsing_tests/rehearsing_tests.h"
@@ -840,6 +841,7 @@ void tests::areas_add ( suite& into ) {
 	reels_tests ( into );
 	reflect_tokens_tests ( into );
 	reflections_tests ( into );
+	regions_tests ( into );
 	registers_tests ( into );
 	registry_tests ( into );
 	rehearsing_tests ( into );

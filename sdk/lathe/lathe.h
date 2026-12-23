@@ -572,6 +572,24 @@ namespace lathe {
 
 	};
 
+	enum zone_3d_shape : uint32_t {
+
+		ZONE_3D_BOX = 0,
+		ZONE_3D_BALL = 1,
+		ZONE_3D_EVERYWHERE = 2
+
+	};
+
+	struct zone_3d {
+
+		uint32_t shape = ZONE_3D_BOX;
+		vector3 size = { 4.0f, 4.0f, 4.0f };
+		float soft = 1.0f;
+		float share = 1.0f;
+		int32_t order = 0;
+
+	};
+
 	struct resolution_3d {
 
 		float scale = 1.0f;

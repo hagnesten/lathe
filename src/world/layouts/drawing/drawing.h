@@ -23,6 +23,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::quality_3d_level > [ ] = { "low", "medium", "high", "own" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::zone_3d_shape > [ ] = { "box", "ball", "everywhere" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::sprite_3d_facing > [ ] = { "flat", "camera", "upright" };
 
 	template < >
@@ -294,6 +297,17 @@ namespace world {
 
 		ROWS_FIELD ( lathe::detail_3d, error, .least = 0.0, .most = 64.0, .tip = "Pixels the surface of a far model may be off before a finer level of it is drawn; 0 always draws every triangle" ),
 		ROWS_FIELD ( lathe::detail_3d, fade, .least = 0.0, .most = 1.0, .tip = "How long one level fades into the next, as a share of the distance; 0 switches at once" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::zone_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::zone_3d, shape, .names = rows_names < lathe::zone_3d_shape > ( ), .tip = "Where a camera must be to take on the looks of this entity's other components" ),
+		ROWS_FIELD ( lathe::zone_3d, size, .least = 0.0, .tip = "Width, height and depth in meters; a ball is as wide as the first" ),
+		ROWS_FIELD ( lathe::zone_3d, soft, .least = 0.0, .tip = "Meters outside the shape over which the look comes in" ),
+		ROWS_FIELD ( lathe::zone_3d, share, .least = 0.0, .most = 1.0, .tip = "How much of the look is taken inside" ),
+		ROWS_FIELD ( lathe::zone_3d, order, .tip = "Where zones overlap, the higher is laid over the lower" )
 
 	};
 

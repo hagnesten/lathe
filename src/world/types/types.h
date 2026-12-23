@@ -272,6 +272,7 @@ namespace world {
 		int32_t detail_3d = TYPES_NONE;
 		int32_t resolution_3d = TYPES_NONE;
 		int32_t quality_3d = TYPES_NONE;
+		int32_t zone_3d = TYPES_NONE;
 		int32_t mirror_3d = TYPES_NONE;
 		int32_t material_3d = TYPES_NONE;
 		int32_t shared_value = TYPES_NONE;

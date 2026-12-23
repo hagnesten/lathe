@@ -1055,6 +1055,7 @@
     <ClCompile Include="src\play\wearing\wearing.cpp" />
     <ClCompile Include="src\play\wiring\wiring.cpp" />
     <ClCompile Include="src\play\zone_lines\zone_lines.cpp" />
+    <ClCompile Include="src\play\zones\zones.cpp" />
     <ClCompile Include="src\play\zoning\zoning.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\caching\caching.cpp" />
@@ -1616,6 +1617,7 @@
     <ClCompile Include="src\tests\reels_tests\reels_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp" />
+    <ClCompile Include="src\tests\regions_tests\regions_tests.cpp" />
     <ClCompile Include="src\tests\registers_tests\registers_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\rehearsing_tests\rehearsing_tests.cpp" />
@@ -3146,6 +3148,7 @@
     <ClInclude Include="src\play\wearing\wearing.h" />
     <ClInclude Include="src\play\wiring\wiring.h" />
     <ClInclude Include="src\play\zone_lines\zone_lines.h" />
+    <ClInclude Include="src\play\zones\zones.h" />
     <ClInclude Include="src\play\zoning\zoning.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\caching\caching.h" />
@@ -3723,6 +3726,7 @@
     <ClInclude Include="src\tests\reels_tests\reels_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\reflections_tests\reflections_tests.h" />
+    <ClInclude Include="src\tests\regions_tests\regions_tests.h" />
     <ClInclude Include="src\tests\registers_tests\registers_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\rehearsing_tests\rehearsing_tests.h" />

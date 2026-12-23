@@ -1089,6 +1089,7 @@ SOURCES = \
 	src/play/wearing/wearing.cpp \
 	src/play/wiring/wiring.cpp \
 	src/play/zone_lines/zone_lines.cpp \
+	src/play/zones/zones.cpp \
 	src/play/zoning/zoning.cpp \
 	src/program/building/building.cpp \
 	src/program/caching/caching.cpp \
@@ -1650,6 +1651,7 @@ SOURCES = \
 	src/tests/reels_tests/reels_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/reflections_tests/reflections_tests.cpp \
+	src/tests/regions_tests/regions_tests.cpp \
 	src/tests/registers_tests/registers_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/rehearsing_tests/rehearsing_tests.cpp \
@@ -3195,6 +3197,7 @@ HEADERS = \
 	src/play/wearing/wearing.h \
 	src/play/wiring/wiring.h \
 	src/play/zone_lines/zone_lines.h \
+	src/play/zones/zones.h \
 	src/play/zoning/zoning.h \
 	src/program/building/building.h \
 	src/program/caching/caching.h \
@@ -3772,6 +3775,7 @@ HEADERS = \
 	src/tests/reels_tests/reels_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/reflections_tests/reflections_tests.h \
+	src/tests/regions_tests/regions_tests.h \
 	src/tests/registers_tests/registers_tests.h \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/rehearsing_tests/rehearsing_tests.h \

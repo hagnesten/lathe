@@ -122,6 +122,8 @@ namespace play {
 
 	bool drawing_whole ( const lathe::camera_3d& lens );
 
+	void drawing_look_read ( const world::world& in, world::entity one, drawing_eye& out );
+
 	void drawing_eye_read ( world::world& in, const drawing_seat& from, drawing_eye& out );
 
 	void drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept );

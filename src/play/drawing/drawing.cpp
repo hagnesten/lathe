@@ -1,6 +1,7 @@
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
 #include "play/quality/quality.h"
+#include "play/zones/zones.h"
 #include "play/decals/decals.h"
 #include "graphics/focusing/focusing.h"
 #include "play/photometry/photometry.h"
@@ -702,10 +703,8 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 
 }
 
-void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawing_eye& out ) {
+void play::drawing_look_read ( const world::world& in, world::entity one, drawing_eye& out ) {
 
-	world::placed_transform placed = drawing_place ( in, from.one );
-	lathe::camera_3d lens;
 	lathe::post_3d post;
 	lathe::exposure_3d exposure;
 	lathe::grading_3d grading;
@@ -713,9 +712,56 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	lathe::crease_3d creases;
 	lathe::focus_3d focus;
 	lathe::motion_3d motion;
+	lathe::mirror_3d mirror;
+
+	if ( world::cells_read ( in, one, in.types.post_3d, post ) )
+		drawing_post_read ( in, post, out.post );
+
+	if ( world::cells_read ( in, one, in.types.exposure_3d, exposure ) )
+		drawing_exposure_read ( exposure, out.post.eye );
+
+	if ( world::cells_read ( in, one, in.types.grading_3d, grading ) )
+		drawing_grading_read ( in, grading, out.post.grading );
+
+	if ( world::cells_read ( in, one, in.types.lens_3d, glass ) )
+		drawing_lens_read ( glass, out.field_y, out.post.lens );
+
+	if ( world::cells_read ( in, one, in.types.crease_3d, creases ) ) {
+
+		out.post.crease.strength = stock::clamp ( creases.strength, 0.0f, 4.0f );
+		out.post.crease.reach = stock::clamp ( creases.reach, 0.01f, 100.0f );
+
+	}
+
+	if ( world::cells_read ( in, one, in.types.focus_3d, focus ) && out.flat <= 0.0f )
+		drawing_focus_read ( in, focus, out, out.post.focus );
+
+	if ( world::cells_read ( in, one, in.types.motion_3d, motion ) ) {
+
+		out.post.motion.shutter = stock::clamp ( motion.blur, 0.0f, 16.0f ) / stock::clamp ( out.photo.shutter, 0.01f, 100000.0f );
+		out.post.motion.camera = stock::clamp ( motion.camera, 0.0f, 1.0f );
+		out.post.motion.most = stock::clamp ( motion.most, 0.0f, 0.05f );
+		out.post.motion.steps = static_cast < int32_t > ( stock::clamp < uint32_t > ( motion.steps, 4, 64 ) );
+
+	}
+
+	if ( world::cells_read ( in, one, in.types.mirror_3d, mirror ) ) {
+
+		out.post.mirror.strength = stock::clamp ( mirror.strength, 0.0f, 1.0f );
+		out.post.mirror.reach = stock::clamp ( mirror.reach, 0.1f, 1000.0f );
+		out.post.mirror.thick = stock::clamp ( mirror.thick, 0.001f, 100.0f );
+		out.post.mirror.rough = stock::clamp ( mirror.rough, 0.05f, 1.0f );
+
+	}
+
+}
+
+void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawing_eye& out ) {
+
+	world::placed_transform placed = drawing_place ( in, from.one );
+	lathe::camera_3d lens;
 	lathe::detail_3d detail;
 	lathe::resolution_3d resolution;
-	lathe::mirror_3d mirror;
 
 	world::cells_read ( in, from.one, in.types.camera_3d, lens );
 	out.place = placed.position;
@@ -728,28 +774,6 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	out.post.smoothing = 1.0f;
 	out.photo = lathe::photo_3d ( );
 	world::cells_read ( in, from.one, in.types.photo_3d, out.photo );
-
-	if ( world::cells_read ( in, from.one, in.types.post_3d, post ) )
-		drawing_post_read ( in, post, out.post );
-
-	if ( world::cells_read ( in, from.one, in.types.exposure_3d, exposure ) )
-		drawing_exposure_read ( exposure, out.post.eye );
-
-	if ( world::cells_read ( in, from.one, in.types.grading_3d, grading ) )
-		drawing_grading_read ( in, grading, out.post.grading );
-
-	if ( world::cells_read ( in, from.one, in.types.lens_3d, glass ) )
-		drawing_lens_read ( glass, out.field_y, out.post.lens );
-
-	if ( world::cells_read ( in, from.one, in.types.crease_3d, creases ) ) {
-
-		out.post.crease.strength = stock::clamp ( creases.strength, 0.0f, 4.0f );
-		out.post.crease.reach = stock::clamp ( creases.reach, 0.01f, 100.0f );
-
-	}
-
-	if ( world::cells_read ( in, from.one, in.types.focus_3d, focus ) && lens.height <= 0.0f )
-		drawing_focus_read ( in, focus, out, out.post.focus );
 
 	if ( world::cells_read ( in, from.one, in.types.detail_3d, detail ) ) {
 
@@ -767,25 +791,9 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 
 	}
 
-	if ( world::cells_read ( in, from.one, in.types.motion_3d, motion ) ) {
-
-		out.post.motion.shutter = stock::clamp ( motion.blur, 0.0f, 16.0f ) / stock::clamp ( out.photo.shutter, 0.01f, 100000.0f );
-		out.post.motion.camera = stock::clamp ( motion.camera, 0.0f, 1.0f );
-		out.post.motion.most = stock::clamp ( motion.most, 0.0f, 0.05f );
-		out.post.motion.steps = static_cast < int32_t > ( stock::clamp < uint32_t > ( motion.steps, 4, 64 ) );
-
-	}
-
-	if ( world::cells_read ( in, from.one, in.types.mirror_3d, mirror ) ) {
-
-		out.post.mirror.strength = stock::clamp ( mirror.strength, 0.0f, 1.0f );
-		out.post.mirror.reach = stock::clamp ( mirror.reach, 0.1f, 1000.0f );
-		out.post.mirror.thick = stock::clamp ( mirror.thick, 0.001f, 100.0f );
-		out.post.mirror.rough = stock::clamp ( mirror.rough, 0.05f, 1.0f );
-
-	}
-
 	out.flat = stock::max ( lens.height, 0.0f );
+	drawing_look_read ( in, from.one, out );
+	zones_blend ( in, from.one, out );
 	out.shift [ 0 ] = lens.shift.x;
 	out.shift [ 1 ] = lens.shift.y;
 	stock::bytes_copy ( out.part, &lens.view, 16 );

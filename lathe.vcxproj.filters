@@ -3550,6 +3550,9 @@
     <Filter Include="src\play\zone_lines">
       <UniqueIdentifier>{7EC85377-1853-0E9B-3417-A956C819187A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\zones">
+      <UniqueIdentifier>{500698F0-3676-B735-6A76-E9B725E217AE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\zoning">
       <UniqueIdentifier>{C5BF8D83-9029-73FB-04B0-248EFA3FE2FD}</UniqueIdentifier>
     </Filter>
@@ -5391,6 +5394,9 @@
     </Filter>
     <Filter Include="src\tests\reflections_tests">
       <UniqueIdentifier>{B13DAB81-D5BF-6AE3-CF1F-376519A78AFC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\regions_tests">
+      <UniqueIdentifier>{A18FE478-088E-613B-E069-D561FD4E8853}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\registers_tests">
       <UniqueIdentifier>{2906FE00-96E3-39BD-7F35-395CF90A05FB}</UniqueIdentifier>
@@ -9951,6 +9957,9 @@
     <ClCompile Include="src\play\zone_lines\zone_lines.cpp">
       <Filter>src\play\zone_lines</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\zones\zones.cpp">
+      <Filter>src\play\zones</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\zoning\zoning.cpp">
       <Filter>src\play\zoning</Filter>
     </ClCompile>
@@ -11633,6 +11642,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp">
       <Filter>src\tests\reflections_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\regions_tests\regions_tests.cpp">
+      <Filter>src\tests\regions_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\registers_tests\registers_tests.cpp">
       <Filter>src\tests\registers_tests</Filter>
@@ -16220,6 +16232,9 @@
     <ClInclude Include="src\play\zone_lines\zone_lines.h">
       <Filter>src\play\zone_lines</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\zones\zones.h">
+      <Filter>src\play\zones</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\zoning\zoning.h">
       <Filter>src\play\zoning</Filter>
     </ClInclude>
@@ -17950,6 +17965,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\reflections_tests\reflections_tests.h">
       <Filter>src\tests\reflections_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\regions_tests\regions_tests.h">
+      <Filter>src\tests\regions_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\registers_tests\registers_tests.h">
       <Filter>src\tests\registers_tests</Filter>

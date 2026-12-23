@@ -72,7 +72,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.fog_3d >= 0 && world::world_has ( in, one, in.types.fog_3d ) ) || ( in.types.decal_3d >= 0 && world::world_has ( in, one, in.types.decal_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || play::draping_soft ( in, one ) || world::world_has ( in, one, in.types.soft_pin_3d ) || world::world_has ( in, one, in.types.drops_3d ) || world::world_has ( in, one, in.types.liquid_spout_3d ) || world::world_has ( in, one, in.types.liquid_meter_3d ) || world::world_has ( in, one, in.types.vehicle_wheel ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.enclosure ) && world::world_has ( in, one, in.types.position ) ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.fog_3d >= 0 && world::world_has ( in, one, in.types.fog_3d ) ) || ( in.types.decal_3d >= 0 && world::world_has ( in, one, in.types.decal_3d ) ) || ( in.types.zone_3d >= 0 && world::world_has ( in, one, in.types.zone_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || play::draping_soft ( in, one ) || world::world_has ( in, one, in.types.soft_pin_3d ) || world::world_has ( in, one, in.types.drops_3d ) || world::world_has ( in, one, in.types.liquid_spout_3d ) || world::world_has ( in, one, in.types.liquid_meter_3d ) || world::world_has ( in, one, in.types.vehicle_wheel ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.enclosure ) && world::world_has ( in, one, in.types.position ) ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
 
 }
 
@@ -489,6 +489,27 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 
 		if ( in.types.fog_3d >= 0 && world::world_has ( in, one, in.types.fog_3d ) )
 			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
+
+		lathe::zone_3d zone;
+
+		if ( world::cells_read ( in, one, in.types.zone_3d, zone ) ) {
+
+			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
+
+			if ( chosen.valid ( ) && chosen == one && zone.shape == lathe::ZONE_3D_BALL ) {
+
+				views_space_rings ( placed.position, stock::abs ( zone.size.x * placed.scale.x ) * 0.5f, eye, color, out );
+
+			} else if ( chosen.valid ( ) && chosen == one && zone.shape == lathe::ZONE_3D_BOX ) {
+
+				world::placed_transform box = placed;
+
+				box.scale = { placed.scale.x * zone.size.x, placed.scale.y * zone.size.y, placed.scale.z * zone.size.z };
+				views_space_box ( box, 0.0f, eye, color, out );
+
+			}
+
+		}
 
 		lathe::decal_3d decal;
 
