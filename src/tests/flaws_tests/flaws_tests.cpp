@@ -4,7 +4,10 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "fonts/builtin/pixel/pixel.h"
+#include "graphics/pictures/pictures.h"
+#include "models/loading/loading.h"
 #include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "ship/bundle/bundle.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -160,11 +163,51 @@ void tests::flaws_show_in_the_output_and_settings ( check& report ) {
 
 }
 
+void tests::flaws_name_the_size_of_large_files ( check& report ) {
+
+	stock::text root;
+	const char* names [ ] = { "crate.glb", "crate.obj", "crate.fbx", "wall.png" };
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-large", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	for ( const char* name : names ) {
+
+		content::link_file one;
+		content::check_file found;
+		models::model model;
+		stock::list < uint8_t > pixels;
+		stock::text why;
+		os::file made;
+		int32_t width = 0;
+		int32_t height = 0;
+		bool picture = stock::text ( name ).ends ( ".png" );
+		stock::text said = stock::writer ( ).add ( name ).add ( " is 3.0 GB; " ).add ( picture ? "a picture" : "a model" ).add ( " is at most 1.0 GB" ).take ( );
+
+		one.path = stock::path_join ( root, name );
+		one.kind = picture ? content::asset_kind::PICTURE : content::asset_kind::MODEL;
+		report.expect ( made.open ( one.path, os::file_mode::WRITE ) == os::file_error::NONE && made.truncate ( FLAWS_LARGE ) == os::file_error::NONE, "a file of 3 GB with nothing in it is made" );
+		made.close ( );
+
+		bool fine = picture ? graphics::pictures_load ( one.path, PICTURES_SIDE, width, height, pixels, &why ) : models::model_load ( one.path, model, why );
+
+		report.expect ( !fine && why == said, why.get ( ) );
+		content::checking_read ( one, found );
+		report.expect ( !found.fine && found.why == said, found.why.get ( ) );
+		os::file_remove ( one.path );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::flaws_tests ( suite& into ) {
 
 	into.add ( "flaws_are_found_by_every_rule", flaws_are_found_by_every_rule );
 	into.add ( "flaws_open_only_what_changed", flaws_open_only_what_changed );
 	into.add ( "flaws_stop_a_ship_when_asked", flaws_stop_a_ship_when_asked );
 	into.add ( "flaws_show_in_the_output_and_settings", flaws_show_in_the_output_and_settings );
+	into.add ( "flaws_name_the_size_of_large_files", flaws_name_the_size_of_large_files );
 
 }

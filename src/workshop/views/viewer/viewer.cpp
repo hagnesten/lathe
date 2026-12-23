@@ -178,12 +178,20 @@ void workshop::views_viewer_squares ( const shell& made, graphics::canvas& paint
 void workshop::views_viewer_picture ( shell& made, graphics::canvas& paint, const float* room ) {
 
 	looking_sheet& sheet = made.looking;
-	int32_t at = graphics::pictures_full ( paint.pictures, paint.on, sheet.path, paint.content_root );
+	int32_t at = graphics::pictures_named ( paint.pictures, paint.on, sheet.path, paint.content_root );
 	const float tints [ LOOKING_CHANNELS ] [ 4 ] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
 	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
 
 	if ( at < 0 )
 		return;
+
+	if ( paint.pictures.slots [ at ].failed ) {
+
+		sheet.problem = paint.pictures.slots [ at ].problem;
+
+		return;
+
+	}
 
 	sheet.width = paint.pictures.slots [ at ].width;
 	sheet.height = paint.pictures.slots [ at ].height;

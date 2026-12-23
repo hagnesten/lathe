@@ -76,11 +76,13 @@ bool graphics::slices_read ( const stock::text& root, const stock::text& file, u
 
 	stock::text full = stock::path_join ( root, file );
 	stock::list < uint8_t > bytes;
-	int64_t size = 0;
 	image::picture read;
 	image::picture plain;
 
-	if ( content::mounting_size ( full, size ) != os::file_error::NONE || size <= 0 || size > SLICES_FILE_MOST || content::mounting_load ( full, bytes ) != os::file_error::NONE ) {
+	if ( !content::mounting_fits ( full, DECODING_FILE_MOST, "a picture", why ) )
+		return false;
+
+	if ( content::mounting_load ( full, bytes ) != os::file_error::NONE ) {
 
 		why = stock::text ( stock::writer ( ).add ( "the picture " ).add ( file ).add ( " cannot be read" ).get ( ) );
 

@@ -1,12 +1,11 @@
 #include "workshop/targeting/targeting.h"
 #include "world/types/types.h"
 #include "stock/formats/lines/lines.h"
-#include "world/types/types.h"
 #include "content/kinds/kinds.h"
 
-static_assert ( TYPES_ASSET_TABLE == static_cast < int32_t > ( content::asset_kind::GRADE ), "a field's color table is a grade" );
+static_assert ( TYPES_ASSET_GRADE == static_cast < int32_t > ( content::asset_kind::GRADE ), "a field's color table is a grade" );
 
-static_assert ( TYPES_ASSET_STANCES == static_cast < int32_t > ( content::asset_kind::STANCES ), "the kinds a field picks from keep the numbers of the files' kinds" );
+static_assert ( TYPES_ASSET_DATA == static_cast < int32_t > ( content::asset_kind::DATA ), "the kinds a field picks from keep the numbers of the files' kinds" );
 
 const char* workshop::targeting_asset_name ( int32_t asset ) {
 

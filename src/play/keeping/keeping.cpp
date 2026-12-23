@@ -28,11 +28,11 @@ bool play::keeping_picture_make ( const stock::text& path, content::held_made& o
 	graphics::picture_load* made = stock::create < graphics::picture_load > ( stock::memory_tag::ASSETS );
 
 	made->path = path;
-	made->fine = graphics::pictures_load ( path, PICTURES_FULL_SIDE, made->width, made->height, made->pixels );
+	made->fine = graphics::pictures_load ( path, PICTURES_FULL_SIDE, made->width, made->height, made->pixels, &made->why );
 	out.data = made;
 
 	if ( !made->fine )
-		out.why = stock::writer ( ).add ( path ).add ( " is not a picture Lathe reads" ).take ( );
+		out.why = made->why;
 
 	return made->fine;
 

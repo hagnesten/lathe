@@ -5,7 +5,6 @@
 #include "image/picture/picture.h"
 
 #define SLICES_MARK "#flat="
-#define SLICES_FILE_MOST 67108864ll
 
 namespace graphics {
 

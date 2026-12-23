@@ -8,6 +8,7 @@
 
 #define DECODING_MARK '#'
 #define DECODING_GRID_MOST 4096
+#define DECODING_FILE_MOST 1073741824ll
 
 namespace image {
 

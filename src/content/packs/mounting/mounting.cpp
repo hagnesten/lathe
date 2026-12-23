@@ -198,6 +198,19 @@ os::file_error content::mounting_size ( const stock::text& path, int64_t& out ) 
 
 }
 
+bool content::mounting_fits ( const stock::text& path, int64_t most, const char* what, stock::text& why ) {
+
+	int64_t size = 0;
+
+	if ( mounting_size ( path, size ) != os::file_error::NONE || size <= most )
+		return true;
+
+	why = stock::writer ( ).add ( stock::path_name ( path ) ).add ( " is " ).bytes ( size ).add ( "; " ).add ( what ).add ( " is at most " ).bytes ( most ).take ( );
+
+	return false;
+
+}
+
 bool content::mounting_exists ( const stock::text& path ) {
 
 	int64_t size = 0;

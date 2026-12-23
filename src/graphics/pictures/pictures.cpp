@@ -29,7 +29,7 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 		if ( cache.background )
 			pictures_want ( cache, made );
 		else
-			made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels ) || !pictures_share ( cache, on, made, made.width, made.height, stock::move ( made.pixels ) );
+			made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels, &made.problem ) || !pictures_share ( cache, on, made, made.width, made.height, stock::move ( made.pixels ) );
 
 	}
 
@@ -84,12 +84,13 @@ int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const s
 		picture_slot& made = cache.slots [ at ];
 
 		if ( !taken.fine )
-			taken.fine = pictures_load ( whole, PICTURES_FULL_SIDE, taken.width, taken.height, taken.pixels );
+			taken.fine = pictures_load ( whole, PICTURES_FULL_SIDE, taken.width, taken.height, taken.pixels, &taken.why );
 
 		made.width = taken.width;
 		made.height = taken.height;
 		made.pixels = stock::move ( taken.pixels );
 		made.held = held == content::held_state::READY;
+		made.problem = stock::move ( taken.why );
 		made.failed = !taken.fine || !pictures_texture ( cache, on, made );
 
 	}
@@ -545,7 +546,7 @@ void graphics::pictures_batch_load ( picture_loader& loader, jobs::pool& on ) {
 
 		picture_load& load = loader.batch [ static_cast < int32_t > ( part.index ) ];
 
-		load.fine = pictures_load ( load.path, PICTURES_SIDE, load.width, load.height, load.pixels );
+		load.fine = pictures_load ( load.path, PICTURES_SIDE, load.width, load.height, load.pixels, &load.why );
 
 	} );
 
@@ -599,6 +600,7 @@ void graphics::pictures_batch_take ( picture_cache& cache, gpu::device on ) {
 
 		slot.loading = slot.again;
 		slot.failed = !slot.texture.value;
+		slot.problem = stock::move ( load.why );
 
 		if ( load.fine )
 			pictures_share ( cache, on, slot, load.width, load.height, stock::move ( load.pixels ) );
@@ -611,33 +613,47 @@ void graphics::pictures_batch_take ( picture_cache& cache, gpu::device on ) {
 
 }
 
-bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba ) {
+bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba, stock::text* problem ) {
 
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	stock::list < uint8_t > bytes;
 	stock::list < uint8_t > beside;
-	int64_t size = 0;
 	image::picture read;
 	image::picture plain;
 	stock::text file;
 	stock::text part;
-	stock::text why;
+	stock::text kept;
+	stock::text& why = problem ? *problem : kept;
 
 	if ( !content::mounting_exists ( path ) )
 		image::decoding_split ( path, file, part );
 	else
 		file = path;
 
-	if ( content::mounting_size ( file, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || content::mounting_load ( file, bytes ) != os::file_error::NONE )
-		return false;
+	why = stock::text ( );
 
 	stock::text cuts = image::decoding_side ( file, part );
 
-	if ( !cuts.empty ( ) && ( content::mounting_size ( cuts, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || content::mounting_load ( cuts, beside ) != os::file_error::NONE ) )
+	if ( !content::mounting_fits ( file, DECODING_FILE_MOST, "a picture", why ) || ( !cuts.empty ( ) && !content::mounting_fits ( cuts, DECODING_FILE_MOST, "a picture's sheet", why ) ) )
 		return false;
 
-	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why, &beside ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )
+	if ( content::mounting_load ( file, bytes, &why ) != os::file_error::NONE || ( !cuts.empty ( ) && content::mounting_load ( cuts, beside, &why ) != os::file_error::NONE ) ) {
+
+		if ( why.empty ( ) )
+			why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+
 		return false;
+
+	}
+
+	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why, &beside ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) ) {
+
+		if ( why.empty ( ) )
+			why = stock::writer ( ).add ( path ).add ( " is not a picture Lathe reads" ).take ( );
+
+		return false;
+
+	}
 
 	width = plain.width;
 	height = plain.height;

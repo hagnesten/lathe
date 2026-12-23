@@ -4,6 +4,8 @@
 #include "content/checking/checking.h"
 #include "tests/needs_tests/needs_tests.h"
 
+#define FLAWS_LARGE 3221225472ll
+
 namespace tests {
 
 	int32_t flaws_count ( const stock::list < content::check_finding >& found, content::check_rule rule );
@@ -17,6 +19,8 @@ namespace tests {
 	void flaws_stop_a_ship_when_asked ( check& report );
 
 	void flaws_show_in_the_output_and_settings ( check& report );
+
+	void flaws_name_the_size_of_large_files ( check& report );
 
 	void flaws_tests ( suite& into );
 

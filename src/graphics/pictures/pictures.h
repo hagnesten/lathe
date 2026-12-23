@@ -20,7 +20,6 @@
 #define PICTURES_BYTES_A_FRAME 540800
 #define PICTURES_CORES_LEFT 2
 #define PICTURES_FULL_SIDE 8192
-#define PICTURES_FILE_MOST 67108864ll
 
 namespace graphics {
 
@@ -31,6 +30,7 @@ namespace graphics {
 		int32_t height = 0;
 		stock::list < uint8_t > pixels;
 		bool fine = false;
+		stock::text why;
 
 	};
 
@@ -63,6 +63,7 @@ namespace graphics {
 		int32_t cell = -1;
 		bool held = false;
 		bool spare = false;
+		stock::text problem;
 
 	};
 
@@ -143,7 +144,7 @@ namespace graphics {
 
 	int32_t pictures_reload ( picture_cache& cache, gpu::device on, const stock::text& path );
 
-	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
+	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba, stock::text* problem = nullptr );
 
 	bool pictures_upload ( picture_cache& cache, gpu::device on, gpu::commands list );
 

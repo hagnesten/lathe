@@ -307,6 +307,9 @@ bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name
 	image::picture read;
 	image::picture plain;
 
+	if ( !content::mounting_fits ( full, DECODING_FILE_MOST, "a sky picture", drawer.sky_problem ) )
+		return false;
+
 	if ( content::mounting_load ( full, bytes ) != os::file_error::NONE ) {
 
 		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " cannot be read" ).get ( ) );

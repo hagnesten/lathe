@@ -103,6 +103,14 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 	if ( outfits_is ( path ) )
 		return outfits_load ( path, out, why );
 
+	if ( !content::mounting_fits ( path, GATHER_FILE_MOST, "a model", why ) ) {
+
+		out = model ( );
+
+		return false;
+
+	}
+
 	if ( content::kinds_built ( ending ) == content::asset_kind::NONE && content::teaching_kind ( ending ) == content::asset_kind::MODEL )
 		return loading_taught ( path, out, why );
 

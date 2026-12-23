@@ -65,6 +65,9 @@ bool graphics::lampshades_read ( const stock::text& path, lampshade& into, image
 
 	into.profile = content::kinds_of ( path ) == content::asset_kind::PROFILE;
 
+	if ( !content::mounting_fits ( path, DECODING_FILE_MOST, into.profile ? "a light profile" : "a picture", into.problem ) )
+		return false;
+
 	if ( content::mounting_load ( path, bytes ) != os::file_error::NONE ) {
 
 		into.problem = stock::text ( stock::writer ( ).add ( into.path.get ( ) ).add ( " cannot be read" ).get ( ) );

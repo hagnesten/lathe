@@ -1,11 +1,13 @@
 #include "content/checking/checking.h"
 #include "content/cooking/serving/serving.h"
 #include "content/grids/grids.h"
+#include "content/packs/mounting/mounting.h"
 #include "content/teaching/teaching.h"
 #include "fonts/file/face/face.h"
 #include "image/decoding/decoding.h"
 #include "jobs/loops/loops.h"
 #include "maps/loading/loading.h"
+#include "models/gathering/gathering.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "sound/formats/reading/reading.h"
@@ -292,6 +294,12 @@ void content::checking_read ( const link_file& one, check_file& out ) {
 	out.size = one.size;
 	out.modified = one.modified;
 	out.stamp = checking_stamp ( one );
+
+	if ( one.kind == asset_kind::PICTURE && !mounting_fits ( one.path, DECODING_FILE_MOST, "a picture", out.why ) )
+		return;
+
+	if ( one.kind == asset_kind::MODEL && !mounting_fits ( one.path, GATHER_FILE_MOST, "a model", out.why ) )
+		return;
 
 	if ( os::file_load ( one.path, bytes ) != os::file_error::NONE ) {
 

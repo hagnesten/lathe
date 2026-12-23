@@ -368,9 +368,11 @@ bool models::gltf_uri_bytes ( const gltf_file& file, const char* uri, stock::lis
 	}
 
 	stock::text path = stock::path_join ( file.folder, relative );
-	int64_t size = 0;
 
-	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size > GLTF_FILE_MOST || content::mounting_load ( path, out ) != os::file_error::NONE ) {
+	if ( !content::mounting_fits ( path, GLTF_FILE_MOST, "a buffer file", why ) )
+		return false;
+
+	if ( content::mounting_load ( path, out ) != os::file_error::NONE ) {
 
 		why = stock::writer ( ).add ( "cannot read the buffer file " ).add ( path ).take ( );
 

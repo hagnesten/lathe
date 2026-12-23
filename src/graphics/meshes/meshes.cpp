@@ -24,6 +24,7 @@
 #include "models/outfits/joining/joining.h"
 #include "content/holding/holding.h"
 #include "content/packs/mounting/mounting.h"
+#include "image/decoding/decoding.h"
 #include "graphics/pictures/pictures.h"
 #include "stock/strings/writer/writer.h"
 #include "gpu/device/device.h"
@@ -695,6 +696,14 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 			plain.srgb = one.shown;
 			stock::destroy ( taken );
+
+		}
+
+		if ( !content::mounting_fits ( full, DECODING_FILE_MOST, "a picture", one.problem ) ) {
+
+			one.failed = true;
+
+			continue;
 
 		}
 
