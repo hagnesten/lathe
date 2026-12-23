@@ -36,6 +36,8 @@ namespace tests {
 
 	void patterning_shows_and_reverts_in_the_inspector ( check& report );
 
+	void patterning_catches_up_with_changed_files ( check& report );
+
 	void patterning_tests ( suite& into );
 
 }

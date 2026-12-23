@@ -259,6 +259,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		made.scene.camera.framed = false;
 		made.scene.orbit.framed = false;
 		made.scene.chosen = false;
+		shell_patterns ( made );
 
 	}
 
@@ -1940,6 +1941,21 @@ void workshop::shell_status_part ( shell& made, const char* key, const char* wor
 
 	ui.nodes [ part ].inset = made.look.space + made.look.space_small;
 	gui::with_icon ( ui, part, shape, gui::tone::TEXT_DIM );
+
+}
+
+void workshop::shell_patterns ( shell& made ) {
+
+	if ( !made.at || !made.at->game || !made.registry || made.play.playing || made.doc->shared || !made.doc->steps.empty ( ) || !patterning_used ( *made.doc ) )
+		return;
+
+	action_result done = actions_command ( *made.registry, *made.at, "pattern_refresh" );
+
+	if ( done.fine && made.doc->steps.empty ( ) )
+		return;
+
+	shell_say ( made, done.message.get ( ) );
+	made.status_wrong = !done.fine;
 
 }
 

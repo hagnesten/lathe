@@ -242,6 +242,47 @@ void tests::patterning_shows_and_reverts_in_the_inspector ( check& report ) {
 
 }
 
+void tests::patterning_catches_up_with_changed_files ( check& report ) {
+
+	patterning_bench bench;
+
+	if ( !report.expect ( patterning_start ( bench ) && patterning_do ( bench, "pattern_make", bench.top, "path=patterns/crate.pattern" ).fine, "a crate becomes a pattern" ) )
+		return;
+
+	workshop::document& doc = bench.level.doc;
+	stock::text file = stock::path_join ( stock::path_join ( bench.root, "Bench" ), "patterns/crate.pattern" );
+	uint64_t second = workshop::actions_id ( patterning_do ( bench, "pattern_place", 0, "path=patterns/crate.pattern x=2" ).value.get ( ) );
+	uint64_t third = workshop::actions_id ( patterning_do ( bench, "pattern_place", 0, "path=patterns/crate.pattern x=4" ).value.get ( ) );
+
+	workshop::journal_set ( doc, third, "health.amount", "7" );
+
+	int32_t steps = doc.steps.count ( );
+
+	report.expect ( patterning_do ( bench, "pattern_refresh", 0, "" ).fine && doc.steps.count ( ) == steps, "copies that follow their pattern need no step" );
+
+	stock::list < uint8_t > bytes;
+	stock::text before = journal_text ( bench.level );
+
+	os::file_load ( file, bytes );
+
+	stock::text kept ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+	int32_t place = kept.find ( "health.amount 5" );
+
+	if ( report.expect ( place >= 0, "the pattern's file holds its health" ) ) {
+
+		stock::text changed = stock::writer ( ).add ( kept.part ( 0, place ) ).add ( "health.amount 6" ).add ( kept.part ( place + 15, kept.size ( ) - place - 15 ) ).take ( );
+
+		os::file_save ( file, changed.get ( ), changed.size ( ) );
+		report.expect ( patterning_do ( bench, "pattern_refresh", 0, "" ).fine && patterning_says ( bench, bench.top, "health.amount 6" ) && patterning_says ( bench, second, "health.amount 6" ) && patterning_says ( bench, second, "position.value 2.0 0.0 0.0" ), "copies take what changed in the file and stay where they are" );
+		report.expect ( patterning_says ( bench, third, "health.amount 7" ) && doc.steps.count ( ) == steps + 1, "a changed copy keeps its own value, in one step" );
+		report.expect ( workshop::journal_undo ( doc ) && journal_text ( bench.level ) == before, "which undo takes back" );
+
+	}
+
+	patterning_end ( bench );
+
+}
+
 void tests::patterning_tests ( suite& into ) {
 
 	into.add ( "patterning_makes_places_and_undoes", patterning_makes_places_and_undoes );
@@ -249,5 +290,6 @@ void tests::patterning_tests ( suite& into ) {
 	into.add ( "patterning_variants_follow_their_base", patterning_variants_follow_their_base );
 	into.add ( "patterning_survives_renames_and_refuses_mistakes", patterning_survives_renames_and_refuses_mistakes );
 	into.add ( "patterning_shows_and_reverts_in_the_inspector", patterning_shows_and_reverts_in_the_inspector );
+	into.add ( "patterning_catches_up_with_changed_files", patterning_catches_up_with_changed_files );
 
 }

@@ -97,6 +97,15 @@ void workshop::patterning_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = patterning_unpack,
 			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "Any entity of the copy, as @id", .required = true } }
+		},
+		{
+			.name = "pattern_refresh",
+			.title = "Update pattern copies",
+			.description = "Brings every copy in the scene up to its pattern's file, keeping what was changed on the copy. Opening a scene does this by itself.",
+			.menu = "Entity/Update pattern copies",
+			.keywords = "prefab sync reload refresh",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = patterning_refresh
 		}
 	};
 
@@ -223,7 +232,27 @@ bool workshop::patterning_open ( action_context& at, pattern_shelf& out, stock::
 
 	}
 
+	patterning_settle ( out );
+
 	return true;
+
+}
+
+void workshop::patterning_settle ( pattern_shelf& shelf ) {
+
+	world::pattern_library& library = shelf.library;
+
+	for ( const world::pattern_entry& entry : library.entries ) {
+
+		stock::list < uint64_t > chain;
+
+		chain.push ( entry.key );
+		world::patterns_dependents ( library, entry.key, chain );
+
+		for ( uint64_t one : chain )
+			world::patterns_sync ( *library.store, library.set, library, one );
+
+	}
 
 }
 
@@ -671,6 +700,9 @@ bool workshop::patterning_apply ( action_context& at, const action_values& given
 	if ( stood.out.size ( ) > 0 && !world::scene_apply ( to, world::scene_of ( to, source ), stood.out.get ( ), stood.out.size ( ), out.message ) )
 		return false;
 
+	for ( const world::pattern_entry& each : shelf.library.entries )
+		world::patterns_detect ( to, shelf.library, each.key );
+
 	patterning_hold ( in, journal_entity ( doc, tag.instance ) );
 	patterning_record ( doc, before );
 
@@ -795,6 +827,45 @@ bool workshop::patterning_unpack ( action_context& at, const action_values& give
 			return false;
 
 	out.message = stock::writer ( ).add ( "unpacked " ).number ( members.count ( ) ).add ( members.count ( ) == 1 ? " entity" : " entities" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::patterning_used ( const document& doc ) {
+
+	const world::world& in = *doc.in;
+	world::pattern_tag tag;
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && world::scene_of ( in, one ) == doc.scene && world::patterns_tag ( in, one, tag ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+bool workshop::patterning_refresh ( action_context& at, const action_values&, action_result& out ) {
+
+	document& doc = *at.doc;
+	pattern_shelf shelf;
+	pattern_snapshot before;
+
+	if ( !patterning_open ( at, shelf, out.message ) )
+		return false;
+
+	patterning_look ( doc, before );
+
+	for ( const world::pattern_entry& entry : shelf.library.entries )
+		world::patterns_sync ( *doc.in, *doc.set, shelf.library, entry.key );
+
+	patterning_record ( doc, before );
+	out.message = stock::text ( doc.pending.ops.empty ( ) ? "every copy already follows its pattern" : "brought the copies up to their patterns" );
 
 	return true;
 

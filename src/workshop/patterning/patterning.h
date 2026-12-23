@@ -89,4 +89,10 @@ namespace workshop {
 
 	bool patterning_unpack ( action_context& at, const action_values& given, action_result& out );
 
+	bool patterning_refresh ( action_context& at, const action_values& given, action_result& out );
+
+	bool patterning_used ( const document& doc );
+
+	void patterning_settle ( pattern_shelf& shelf );
+
 }

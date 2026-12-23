@@ -707,6 +707,8 @@ namespace workshop {
 
 	void shell_status_part ( shell& made, const char* key, const char* words, gui::glyph shape );
 
+	void shell_patterns ( shell& made );
+
 	void shell_act ( shell& made, const char* line );
 
 	void shell_act ( shell& made, const action_line& line );
