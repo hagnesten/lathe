@@ -137,6 +137,7 @@ SOURCES = \
 	src/code/compile/front/declarations/enums/enums.cpp \
 	src/code/compile/front/declarations/globals/globals.cpp \
 	src/code/compile/front/declarations/members/members.cpp \
+	src/code/compile/front/declarations/messages/messages.cpp \
 	src/code/compile/front/declarations/spaces/spaces.cpp \
 	src/code/compile/front/declarations/special/special.cpp \
 	src/code/compile/front/declarations/specifiers/specifiers.cpp \
@@ -2246,6 +2247,7 @@ HEADERS = \
 	src/code/compile/front/declarations/enums/enums.h \
 	src/code/compile/front/declarations/globals/globals.h \
 	src/code/compile/front/declarations/members/members.h \
+	src/code/compile/front/declarations/messages/messages.h \
 	src/code/compile/front/declarations/spaces/spaces.h \
 	src/code/compile/front/declarations/special/special.h \
 	src/code/compile/front/declarations/specifiers/specifiers.h \

@@ -2,6 +2,7 @@
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/members/members.h"
+#include "code/compile/front/declarations/messages/messages.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/declarations/spaces/spaces.h"
@@ -402,8 +403,14 @@ void code::declarations_static_assert ( translation& t ) {
 
 	stock::text said;
 
-	if ( read_take_mark ( t, "," ) )
-		said = declarations_message ( t );
+	if ( read_take_mark ( t, "," ) ) {
+
+		if ( read_peek ( t ).kind == token_kind::STRING || t.c_year > 0 )
+			said = declarations_message ( t );
+		else
+			messages_read ( t, !holds, said );
+
+	}
 
 	read_expect ( t, ")" );
 	read_expect ( t, ";" );

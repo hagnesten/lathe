@@ -131,6 +131,7 @@
     <ClCompile Include="src\code\compile\front\declarations\enums\enums.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\globals\globals.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\members\members.cpp" />
+    <ClCompile Include="src\code\compile\front\declarations\messages\messages.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\spaces\spaces.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\special\special.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\specifiers\specifiers.cpp" />
@@ -2212,6 +2213,7 @@
     <ClInclude Include="src\code\compile\front\declarations\enums\enums.h" />
     <ClInclude Include="src\code\compile\front\declarations\globals\globals.h" />
     <ClInclude Include="src\code\compile\front\declarations\members\members.h" />
+    <ClInclude Include="src\code\compile\front\declarations\messages\messages.h" />
     <ClInclude Include="src\code\compile\front\declarations\spaces\spaces.h" />
     <ClInclude Include="src\code\compile\front\declarations\special\special.h" />
     <ClInclude Include="src\code\compile\front\declarations\specifiers\specifiers.h" />

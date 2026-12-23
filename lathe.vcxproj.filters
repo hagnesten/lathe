@@ -358,6 +358,9 @@
     <Filter Include="src\code\compile\front\declarations\members">
       <UniqueIdentifier>{8F220C07-8C44-E17F-C1B2-B37397254EC4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\declarations\messages">
+      <UniqueIdentifier>{BD6E9E50-93AC-2894-5225-AADDB83CB5AE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\declarations\spaces">
       <UniqueIdentifier>{DC6477F4-A093-22AE-116A-5F55C61F6FF2}</UniqueIdentifier>
     </Filter>
@@ -7251,6 +7254,9 @@
     <ClCompile Include="src\code\compile\front\declarations\members\members.cpp">
       <Filter>src\code\compile\front\declarations\members</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\declarations\messages\messages.cpp">
+      <Filter>src\code\compile\front\declarations\messages</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\declarations\spaces\spaces.cpp">
       <Filter>src\code\compile\front\declarations\spaces</Filter>
     </ClCompile>
@@ -13489,6 +13495,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\declarations\members\members.h">
       <Filter>src\code\compile\front\declarations\members</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\declarations\messages\messages.h">
+      <Filter>src\code\compile\front\declarations\messages</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\declarations\spaces\spaces.h">
       <Filter>src\code\compile\front\declarations\spaces</Filter>

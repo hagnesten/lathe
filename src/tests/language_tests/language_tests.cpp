@@ -1172,6 +1172,22 @@ void tests::ranges_take_an_init_statement ( check& report ) {
 
 }
 
+void tests::static_asserts_say_what_an_object_holds ( check& report ) {
+
+	const char* shared =
+		"struct said {\n\tchar letters [ 8 ] = { };\n\tint count = 0;\n"
+		"\tconstexpr said ( int number ) { letters [ count++ ] = 'n'; letters [ count++ ] = '='; letters [ count++ ] = '0' + number; }\n"
+		"\tconstexpr int size ( ) const { return count; }\n\tconstexpr const char* data ( ) const { return letters; }\n};\n"
+		"struct mute { };\nint unknown ( );\nstruct late { int size ( ) const { return unknown ( ); } const char* data ( ) const { return \"\"; } };\n";
+	const char* const needs = "the message of static_assert needs a string, or an object whose size ( ) and data ( ) are known while compiling";
+
+	language_runs ( stock::writer ( ).add ( shared ).add ( "static_assert ( true, said ( 1 ) );\nstatic_assert ( 1 < 2, late { } );\nint failed ( ) { return 0; }\n" ).get ( ), "[dcl.pre] a message is worked out only when the assertion fails", report );
+	conform_refused ( stock::writer ( ).add ( shared ).add ( "static_assert ( false, said ( 7 ) );\n" ).get ( ), "static_assert failed: n=7", 11, 1, report );
+	conform_refused ( stock::writer ( ).add ( shared ).add ( "static_assert ( false, mute { } );\n" ).get ( ), needs, 11, 24, report );
+	conform_refused ( stock::writer ( ).add ( shared ).add ( "static_assert ( false, late { } );\n" ).get ( ), needs, 11, 24, report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1215,5 +1231,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "spellings_of_other_compilers_mean_the_same", spellings_of_other_compilers_mean_the_same );
 	into.add ( "escapes_take_their_digits_in_braces", escapes_take_their_digits_in_braces );
 	into.add ( "ranges_take_an_init_statement", ranges_take_an_init_statement );
+	into.add ( "static_asserts_say_what_an_object_holds", static_asserts_say_what_an_object_holds );
 
 }

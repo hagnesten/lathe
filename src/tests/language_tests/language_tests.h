@@ -88,6 +88,8 @@ namespace tests {
 
 	void ranges_take_an_init_statement ( check& report );
 
+	void static_asserts_say_what_an_object_holds ( check& report );
+
 	void language_tests ( suite& into );
 
 }
