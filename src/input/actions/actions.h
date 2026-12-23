@@ -30,7 +30,8 @@ namespace input {
 		NONE,
 		MOVE,
 		LOOK,
-		BUTTON
+		BUTTON,
+		AXIS
 
 	};
 

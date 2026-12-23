@@ -64,6 +64,10 @@ namespace net {
 
 	lathe::vector2 inputs_unpack_move ( stock::pack_reader& in );
 
+	void inputs_pack_axes ( stock::pack_writer& out, const float* axes );
+
+	void inputs_unpack_axes ( stock::pack_reader& in, float* axes );
+
 	void inputs_pack_aim ( stock::pack_writer& out, lathe::vector2 aim );
 
 	lathe::vector2 inputs_unpack_aim ( stock::pack_reader& in );

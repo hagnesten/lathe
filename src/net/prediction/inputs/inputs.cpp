@@ -185,6 +185,7 @@ void net::inputs_pack ( stock::pack_writer& out, const lathe::input& given, cons
 		inputs_pack_aim ( out, given.aim );
 
 	inputs_pack_move ( out, given.look );
+	inputs_pack_axes ( out, given.axes );
 	out.varint ( stock::min ( given.lost, static_cast < uint32_t > ( INPUTS_LOST_MOST ) ) );
 
 }
@@ -256,6 +257,7 @@ bool net::inputs_unpack ( stock::pack_reader& in, const lathe::input* before, la
 		out.aim = inputs_unpack_aim ( in );
 
 	out.look = inputs_unpack_move ( in );
+	inputs_unpack_axes ( in, out.axes );
 
 	uint64_t lost = in.varint ( );
 
@@ -288,6 +290,30 @@ lathe::vector2 net::inputs_unpack_move ( stock::pack_reader& in ) {
 	double y = static_cast < double > ( static_cast < int16_t > ( in.u16 ( ) ) ) / INPUTS_MOVE_ONE;
 
 	return { static_cast < float > ( stock::max ( x, -1.0 ) ), static_cast < float > ( stock::max ( y, -1.0 ) ) };
+
+}
+
+void net::inputs_pack_axes ( stock::pack_writer& out, const float* axes ) {
+
+	bool still = true;
+
+	for ( int32_t i = 0; i < LATHE_INPUT_AXES; i++ )
+		still = still && axes [ i ] == 0.0f;
+
+	out.flag ( !still );
+
+	for ( int32_t i = 0; i < LATHE_INPUT_AXES && !still; i++ )
+		out.u16 ( static_cast < uint16_t > ( stock::round_to_int32 ( stock::clamp ( static_cast < double > ( axes [ i ] ), -1.0, 1.0 ) * INPUTS_MOVE_ONE ) ) );
+
+}
+
+void net::inputs_unpack_axes ( stock::pack_reader& in, float* axes ) {
+
+	if ( !in.flag ( ) )
+		return;
+
+	for ( int32_t i = 0; i < LATHE_INPUT_AXES; i++ )
+		axes [ i ] = static_cast < float > ( stock::max ( static_cast < double > ( static_cast < int16_t > ( in.u16 ( ) ) ) / INPUTS_MOVE_ONE, -1.0 ) );
 
 }
 

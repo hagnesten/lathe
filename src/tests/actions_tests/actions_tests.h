@@ -24,6 +24,8 @@ namespace tests {
 
 	void actions_fill_the_input_resource ( check& report );
 
+	void actions_give_axes_by_number ( check& report );
+
 	void a_context_above_takes_its_controls_away ( check& report );
 
 	void actions_tests ( suite& into );

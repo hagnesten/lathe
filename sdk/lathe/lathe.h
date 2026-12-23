@@ -13,6 +13,7 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_SDK_VERSION 100u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
+#define LATHE_INPUT_AXES 4
 #define LATHE_INPUT_NO_ACTION 32u
 #define LATHE_ONLINE_PORT 27015
 #define LATHE_STRETCH_TURNING 0.004
@@ -395,6 +396,7 @@ namespace lathe {
 
 		vector2 move;
 		vector2 look;
+		float axes [ LATHE_INPUT_AXES ] = { };
 		uint32_t buttons = 0;
 		uint32_t pressed = 0;
 		vector2 aim;
@@ -2777,6 +2779,7 @@ namespace lathe {
 
 		vector2 move;
 		vector2 look;
+		float axes [ LATHE_INPUT_AXES ] = { };
 		uint32_t buttons = 0;
 		uint32_t pressed = 0;
 		vector2 aim;

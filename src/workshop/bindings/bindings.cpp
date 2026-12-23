@@ -70,27 +70,27 @@ void workshop::bindings_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "name", .tip = "The new action's name", .required = true },
 				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "Whether it is on or off, one number, or two", .fallback = "button", .choices = "button axis stick" },
-				{ .name = "use", .tip = "What the game reads it as: 0 to 31 is a button of lathe::input, move or look is a stick of it, and none is read by name only; the first free button, or none for an axis or a stick, when left out" },
+				{ .name = "use", .tip = "What the game reads it as: a button's or an axis's number in lathe::input, 0 to 31 or 0 to 3, a stick's move or look, or none for by name only; the first free number, or none for a stick, when left out" },
 				{ .name = "context", .tip = "The context it is in", .fallback = "game" }
 			}
 		},
 		{
 			.name = "input_action_set",
 			.title = "Change input action",
-			.description = "Changes an action's name, what the game reads it as, its context, how long it has to be held, or how its presses reach a game with slow ticks. It is one step.",
+			.description = "Changes an action's name, what the game reads it as, its context, how long it has to be held, or which of its presses count. It is one step.",
 			.keywords = "input controls rename hold tap whole alone wait",
 			.needs = edits,
 			.run = bindings_action_set,
 			.arguments = {
 				action,
 				{ .name = "name", .tip = "A new name; kept when left out" },
-				{ .name = "use", .tip = "What the game reads it as: 0 to 31 is a button of lathe::input, move or look is a stick of it, and none is read by name only; kept when left out" },
+				{ .name = "use", .tip = "What the game reads it as: a button's or an axis's number in lathe::input, 0 to 31 or 0 to 3, a stick's move or look, or none for by name only; kept when left out" },
 				{ .name = "context", .tip = "The context it is in; kept when left out" },
 				{ .name = "hold", .kind = argument_kind::WHOLE, .tip = "Milliseconds it is held before it counts, 0 for at once; takes the place of tap; kept when left out", .least = 0.0, .most = ACTIONS_LONGEST },
 				{ .name = "tap", .kind = argument_kind::WHOLE, .tip = "The longest press in milliseconds that counts, when it is let go, 0 for any; takes the place of hold; kept when left out", .least = 0.0, .most = ACTIONS_LONGEST },
-				{ .name = "wait", .kind = argument_kind::WHOLE, .tip = "Milliseconds a press waits for the game to take it, 0 for one tick; kept when left out", .least = 0.0, .most = PRESSING_WAIT_MOST },
+				{ .name = "wait", .kind = argument_kind::WHOLE, .tip = "The shortest time between two presses in milliseconds, 0 to take them all; kept when left out", .least = 0.0, .most = PRESSING_WAIT_MOST },
 				{ .name = "whole", .kind = argument_kind::TRUTH, .tip = "Whether its presses act at the start of a tick instead of inside it; kept when left out" },
-				{ .name = "alone", .kind = argument_kind::TRUTH, .tip = "Whether a tick takes at most one press of it; kept when left out" }
+				{ .name = "alone", .kind = argument_kind::TRUTH, .tip = "Whether a press counts only when no other action marked so is pressed in the same instant; kept when left out" }
 			}
 		},
 		{
@@ -264,7 +264,10 @@ int32_t workshop::bindings_context ( const bindings_edit& edit, const char* name
 
 bool workshop::bindings_use ( const input::action_map& map, const char* use, input::action& one, stock::text& why ) {
 
+	bool stick = one.kind == input::action_kind::STICK;
 	bool button = one.kind == input::action_kind::BUTTON;
+	int32_t most = button ? ACTIONS_BITS : stick ? 0 : LATHE_INPUT_AXES;
+	input::action_target numbered = button ? input::action_target::BUTTON : input::action_target::AXIS;
 	double number = 0.0;
 
 	one.target = input::action_target::NONE;
@@ -278,22 +281,22 @@ bool workshop::bindings_use ( const input::action_map& map, const char* use, inp
 		uint32_t taken = 0;
 
 		for ( const input::action& each : map.actions )
-			if ( each.target == input::action_target::BUTTON )
+			if ( each.target == numbered )
 				taken |= 1u << each.bit;
 
-		while ( one.bit < ACTIONS_BITS && ( taken >> one.bit & 1u ) != 0 )
-			one.bit++;
+		int32_t free = 0;
 
-		bool free = button && one.bit < ACTIONS_BITS;
+		while ( free < most && ( taken >> free & 1u ) != 0 )
+			free++;
 
-		one.target = free ? input::action_target::BUTTON : input::action_target::NONE;
-		one.bit = free ? one.bit : 0;
+		one.target = free < most ? numbered : input::action_target::NONE;
+		one.bit = free < most ? free : 0;
 
 		return true;
 
 	}
 
-	if ( one.kind == input::action_kind::STICK && ( stock::equal ( use, "move" ) || stock::equal ( use, "look" ) ) ) {
+	if ( stick && ( stock::equal ( use, "move" ) || stock::equal ( use, "look" ) ) ) {
 
 		one.target = stock::equal ( use, "move" ) ? input::action_target::MOVE : input::action_target::LOOK;
 
@@ -301,16 +304,16 @@ bool workshop::bindings_use ( const input::action_map& map, const char* use, inp
 
 	}
 
-	if ( button && stock::scan_real ( use, stock::length ( use ), number ).fine && number >= 0.0 && number < ACTIONS_BITS && number == stock::floor ( number ) ) {
+	if ( stock::scan_real ( use, stock::length ( use ), number ).fine && number >= 0.0 && number < most && number == stock::floor ( number ) ) {
 
-		one.target = input::action_target::BUTTON;
+		one.target = numbered;
 		one.bit = static_cast < int32_t > ( number );
 
 		return true;
 
 	}
 
-	why = stock::text ( button ? "a button is read as 0 to 31 or none" : one.kind == input::action_kind::STICK ? "a stick is read as move, look or none" : "an axis is read by its name only, so its use is none" );
+	why = stock::text ( button ? "a button is read as 0 to 31 or none" : stick ? "a stick is read as move, look or none" : "an axis is read as 0 to 3 or none" );
 
 	return false;
 

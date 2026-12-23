@@ -138,6 +138,20 @@ bool input::maps_read_action ( map_reader& reader ) {
 
 		made.kind = action_kind::AXIS;
 
+		const stock::lines_token* look = stock::lines_token_at ( *reader.document, reader.line, reader.token );
+
+		if ( look && look->kind == stock::lines_kind::NUMBER ) {
+
+			if ( !maps_whole ( reader, made.bit ) )
+				return false;
+
+			if ( made.bit < 0 || made.bit >= LATHE_INPUT_AXES )
+				return maps_fail ( reader, "an axis is number 0 to 3" );
+
+			made.target = action_target::AXIS;
+
+		}
+
 	} else if ( kind == "stick" ) {
 
 		made.kind = action_kind::STICK;
@@ -585,7 +599,7 @@ void input::maps_write ( const action_map& map, stock::lines_writer& out ) {
 		stock::lines_word ( out, one.name.get ( ) );
 		stock::lines_word ( out, maps_kind_name ( one.kind ) );
 
-		if ( one.target == action_target::BUTTON )
+		if ( one.target == action_target::BUTTON || one.target == action_target::AXIS )
 			stock::lines_integer ( out, one.bit );
 		else if ( one.target == action_target::MOVE || one.target == action_target::LOOK )
 			stock::lines_word ( out, one.target == action_target::MOVE ? "move" : "look" );

@@ -308,6 +308,32 @@ void tests::actions_fill_the_input_resource ( check& report ) {
 
 }
 
+void tests::actions_give_axes_by_number ( check& report ) {
+
+	const char* letters = "lathe actions 1\naction gas axis 0\naction turn axis 3\naction zoom axis\nbind gas axis right_trigger\nbind turn pair \"A\" \"D\"\nbind turn axis steer scale 4.0\nbind zoom key \"Z\"\n";
+	input::action_map map;
+	input::action_player player;
+	input::device_frame frame;
+	lathe::input filled;
+	stock::text why;
+	stock::lines_writer written;
+
+	if ( !report.expect ( input::maps_read ( letters, stock::length ( letters ), map, why ), why.get ( ) ) )
+		return;
+
+	input::maps_write ( map, written );
+	report.expect ( stock::equal ( written.out.get ( ), letters ), written.out.get ( ) );
+	actions_press ( frame, "Z", true );
+	frame.connected [ 0 ] = true;
+	frame.pads [ 0 ].axes [ static_cast < int32_t > ( os::pad_axis::RIGHT_TRIGGER ) ] = 0.75f;
+	frame.pads [ 0 ].axes [ static_cast < int32_t > ( os::pad_axis::STEER ) ] = -0.5f;
+	input::actions_sample ( map, player, frame, 0 );
+	input::actions_fill ( map, player, filled );
+	report.expect ( filled.axes [ 0 ] == 0.75f && filled.axes [ 1 ] == 0.0f && filled.axes [ 3 ] == -1.0f, "a trigger and a wheel fill the axes they are numbered for, held to 1 either way" );
+	report.expect ( !input::maps_read ( "lathe actions 1\naction gas axis 4\n", 34, map, why ) && why == "line 2: an axis is number 0 to 3", why.get ( ) );
+
+}
+
 void tests::a_context_above_takes_its_controls_away ( check& report ) {
 
 	const char* letters = "lathe actions 1\ncontext car above\ncontext chat\naction jump button 0\naction walk stick move\naction reload button 1\naction brake button 2 context car\naction steer axis context car\naction save button 3 context car\naction talk button 4 context chat\nbind jump key \"Space\"\nbind jump pad south\nbind walk keys \"A\" \"D\" \"W\" \"S\"\nbind reload key \"R\"\nbind brake key \"Space\"\nbind steer pair \"A\" \"D\"\nbind save key \"R\" chord key \"Left Control\"\nbind talk key \"R\"\n";
@@ -357,6 +383,7 @@ void tests::actions_tests ( suite& into ) {
 	into.add ( "actions_press_hold_and_tap", actions_press_hold_and_tap );
 	into.add ( "actions_follow_chords_and_contexts", actions_follow_chords_and_contexts );
 	into.add ( "actions_fill_the_input_resource", actions_fill_the_input_resource );
+	into.add ( "actions_give_axes_by_number", actions_give_axes_by_number );
 	into.add ( "a_context_above_takes_its_controls_away", a_context_above_takes_its_controls_away );
 
 }

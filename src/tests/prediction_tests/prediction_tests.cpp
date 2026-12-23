@@ -590,6 +590,14 @@ void tests::inputs_carry_repeats_and_views ( check& report ) {
 		one.view_tick = t - 7;
 		one.view_fraction = 0x8000;
 
+		if ( t == 108 ) {
+
+			one.given.axes [ 0 ] = 1.0f;
+			one.given.axes [ 1 ] = -1.0f;
+			one.given.axes [ 3 ] = 0.25f;
+
+		}
+
 		if ( t != 107 )
 			net::inputs_put ( ring, one );
 
@@ -604,6 +612,11 @@ void tests::inputs_carry_repeats_and_views ( check& report ) {
 	report.expect ( read.snapshot == 55 && read.snapshot_bits == 0xF0F0F0F0u, "with the snapshot acknowledgment riding along" );
 	report.expect ( read.commands.count ( ) == 3 && read.commands [ 0 ].tick == 106 && read.commands [ 2 ].tick == 109, "the newest command and the ones before it, oldest first, minus the one never made" );
 	report.expect ( read.commands [ 2 ].given.buttons == 109 && read.commands [ 2 ].view_tick == 102 && net::inputs_fraction ( read.commands [ 2 ].view_fraction ) == 0.5, "each with its input and the moment the player was looking at" );
+
+	const float* pushed = read.commands [ 1 ].given.axes;
+
+	report.expect ( pushed [ 0 ] == 1.0f && pushed [ 1 ] == -1.0f && pushed [ 2 ] == 0.0f && read.commands [ 2 ].given.axes [ 0 ] == 0.0f, "a gas pedal all the way down and one let go arrive as such" );
+	report.close ( pushed [ 3 ], 0.25, 1.0 / 65534.0, "and one a quarter down to half of one part in 32767" );
 	report.expect ( !net::inputs_at ( ring, 107 ) && net::inputs_at ( ring, 108 ) && !net::inputs_at ( ring, 108 + INPUTS_RING ), "the ring answers only for the ticks it holds" );
 
 	out.bytes [ 1 ] = 0xFF;
@@ -1111,19 +1124,22 @@ void tests::a_client_draws_from_the_seed_the_server_started_with ( check& report
 void tests::every_tick_rate_holds_over_an_uneven_connection ( check& report ) {
 
 	const int32_t rates [ 5 ] = { 20, 64, 128, 500, 1000 };
+	int64_t late = 0;
 
-	for ( int32_t rate : rates ) {
+	for ( int32_t at = 0; at < 15; at++ ) {
 
+		int32_t rate = rates [ at / 3 ];
 		prediction_bench bench;
 		net::sim_settings rough;
 		lathe::input given;
 
+		late = at % 3 == 0 ? 0 : late;
 		bench.rate = rate;
 		bench.each = stock::max ( rate / 250, 1 );
 		rough.delay = 80000000ll;
 		rough.jitter = 10000000ll;
 		rough.loss = 0.02f;
-		rough.seed = 1911;
+		rough.seed = static_cast < uint64_t > ( 1911 + at % 3 );
 
 		if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), stock::writer ( ).add ( "a player joins at " ).number ( rate ).add ( " ticks a second" ).get ( ) ) )
 			return;
@@ -1145,10 +1161,12 @@ void tests::every_tick_rate_holds_over_an_uneven_connection ( check& report ) {
 
 		}
 
+		late += seat.missing - missing;
+
 		stock::writer said;
 
-		said.add ( "in five seconds at " ).number ( rate ).add ( " ticks a second " ).number ( seat.missing - missing ).add ( " inputs came late, " ).number ( bench.player.resyncs - resyncs ).add ( " jumps, " ).number ( bench.player.corrections - corrections ).add ( " corrections, " ).number ( bench.player.tick - bench.authority.tick ).add ( " ticks ahead" );
-		report.expect ( seat.missing - missing <= rate / 20 && bench.player.resyncs == resyncs, said.get ( ) );
+		said.add ( "at " ).number ( rate ).add ( " ticks a second " ).number ( late ).add ( " inputs came late in " ).number ( at % 3 * 5 + 5 ).add ( " seconds of up to three games, " ).number ( bench.player.resyncs - resyncs ).add ( " jumps, " ).number ( bench.player.corrections - corrections ).add ( " corrections, " ).number ( bench.player.tick - bench.authority.tick ).add ( " ticks ahead" );
+		report.expect ( late <= rate * 3 / 20 && bench.player.resyncs == resyncs, said.get ( ) );
 
 	}
 

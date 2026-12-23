@@ -341,24 +341,23 @@ void workshop::views_input_action ( shell& made, int32_t action, stock::text& wa
 
 	gui::end ( ui );
 
-	if ( one.kind != input::action_kind::AXIS ) {
+	bool stick = one.kind == input::action_kind::STICK;
+	bool button = one.kind == input::action_kind::BUTTON;
 
-		choices.push ( stock::text ( "By name only" ) );
+	choices.push ( stock::text ( "By name only" ) );
 
-		if ( one.kind == input::action_kind::STICK ) {
+	if ( stick ) {
 
-			choices.push ( stock::text ( "move" ) );
-			choices.push ( stock::text ( "look" ) );
-
-		}
-
-		for ( int32_t i = 0; i < ACTIONS_BITS && one.kind == input::action_kind::BUTTON; i++ )
-			choices.push ( stock::writer ( ).add ( "Button " ).number ( i ).take ( ) );
-
-		if ( views_input_choice ( made, "Read as", views_input_use ( one ).get ( ), choices, picked ) )
-			wanted = action_line ( "input_action_set" ).text ( "action", one.name ).text ( "use", picked == 0 ? stock::text ( "none" ) : one.kind == input::action_kind::STICK ? choices [ picked ] : stock::writer ( ).number ( picked - 1 ).take ( ) ).take ( );
+		choices.push ( stock::text ( "move" ) );
+		choices.push ( stock::text ( "look" ) );
 
 	}
+
+	for ( int32_t i = 0; !stick && i < ( button ? ACTIONS_BITS : LATHE_INPUT_AXES ); i++ )
+		choices.push ( stock::writer ( ).add ( button ? "Button " : "Axis " ).number ( i ).take ( ) );
+
+	if ( views_input_choice ( made, "Read as", views_input_use ( one ).get ( ), choices, picked ) )
+		wanted = action_line ( "input_action_set" ).text ( "action", one.name ).text ( "use", picked == 0 ? stock::text ( "none" ) : stick ? choices [ picked ] : stock::writer ( ).number ( picked - 1 ).take ( ) ).take ( );
 
 	if ( sheet.file.contexts.count ( ) > 1 && views_input_choice ( made, "Context", sheet.file.contexts [ one.context ].get ( ), sheet.file.contexts, picked ) )
 		wanted = action_line ( "input_action_set" ).text ( "action", one.name ).text ( "context", sheet.file.contexts [ picked ] ).take ( );
@@ -387,7 +386,7 @@ void workshop::views_input_timing ( shell& made, input::action& one, stock::text
 
 	const char* names [ 3 ] = { "Hold, ms", "Tap, ms", "Wait, ms" };
 	const char* fields [ 3 ] = { "hold", "tap", "wait" };
-	const char* tips [ 3 ] = { "How long it is held before it counts; 0 counts at once", "The longest press that counts, when it is let go; 0 counts any press as it goes down", "How long a press waits for the game to take it; 0 is one tick" };
+	const char* tips [ 3 ] = { "How long it is held before it counts; 0 counts at once", "The longest press that counts, when it is let go; 0 counts any press as it goes down", "The shortest time between two presses; one that comes sooner is left out, and 0 takes them all" };
 	int32_t* values [ 3 ] = { &one.hold, &one.tap, &one.wait };
 
 	for ( int32_t i = 0; i < 3; i++ ) {
@@ -405,7 +404,7 @@ void workshop::views_input_timing ( shell& made, input::action& one, stock::text
 	if ( views_input_check ( made, "Whole ticks", "Its presses act at the start of a tick instead of at their moment inside it", one.whole ) )
 		wanted = action_line ( "input_action_set" ).text ( "action", one.name ).truth ( "whole", !one.whole ).take ( );
 
-	if ( views_input_check ( made, "One a tick", "A tick takes at most one press of it, and the next press waits", one.alone ) )
+	if ( views_input_check ( made, "Alone", "Pressed in the same instant as another action marked so, as one key bound to both does, neither counts", one.alone ) )
 		wanted = action_line ( "input_action_set" ).text ( "action", one.name ).truth ( "alone", !one.alone ).take ( );
 
 }
@@ -758,8 +757,8 @@ bool workshop::views_input_offered ( const input_source& one, const input::actio
 
 stock::text workshop::views_input_use ( const input::action& one ) {
 
-	if ( one.target == input::action_target::BUTTON )
-		return stock::writer ( ).add ( "Button " ).number ( one.bit ).take ( );
+	if ( one.target == input::action_target::BUTTON || one.target == input::action_target::AXIS )
+		return stock::writer ( ).add ( one.target == input::action_target::BUTTON ? "Button " : "Axis " ).number ( one.bit ).take ( );
 
 	return stock::text ( one.target == input::action_target::MOVE ? "move" : one.target == input::action_target::LOOK ? "look" : "By name only" );
 

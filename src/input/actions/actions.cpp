@@ -270,6 +270,10 @@ void input::actions_fill ( const action_map& map, const action_player& player, l
 			out.look.x = value.x;
 			out.look.y = value.y;
 
+		} else if ( one.target == action_target::AXIS && one.bit >= 0 && one.bit < LATHE_INPUT_AXES ) {
+
+			out.axes [ one.bit ] = stock::clamp ( value.x, -1.0f, 1.0f );
+
 		} else if ( one.target == action_target::BUTTON && one.bit >= 0 && one.bit < ACTIONS_BITS ) {
 
 			if ( value.held )

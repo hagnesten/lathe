@@ -20,6 +20,7 @@ namespace world {
 
 		ROWS_FIELD ( lathe::net_input, move ),
 		ROWS_FIELD ( lathe::net_input, look ),
+		ROWS_FIELD ( lathe::net_input, axes ),
 		ROWS_FIELD ( lathe::net_input, buttons ),
 		ROWS_FIELD ( lathe::net_input, pressed ),
 		ROWS_FIELD ( lathe::net_input, aim ),

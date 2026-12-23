@@ -30,7 +30,7 @@ Options after a binding: `dead` (a dead zone; round for sticks), `curve` (a powe
 
 Each action belongs to a context, `game` unless named; `actions_context ( map, player, "menu", false )`, which is `controls.context_on` in a game, turns a context off, and its actions read nothing until it is back on. Contexts that are on share controls, unless one is marked `above`: `context car above` takes every control the car's actions use away from the contexts named before it, so while it is on the space bar brakes and does not jump as well. A key it uses only with a chord stays free, and a binding of several keys is taken as a whole when they share one.
 
-`input::actions_fill ( map, player, input )` writes the tick's `lathe::input`: a stick aimed at `move` or `look` fills that stick, and a button with a bit sets that bit in `buttons` while held and in `pressed` on the tick it is pressed. `input::moments_fill` then adds the tick's changes at their moments and turns the aim: a stick marked look turns it by its scaled reading, in radians a second, and `motion` by the mouse.
+`input::actions_fill ( map, player, input )` writes the tick's `lathe::input`: a stick aimed at `move` or `look` fills that stick, a button with a bit sets that bit in `buttons` while held and in `pressed` on the tick it is pressed, and an axis with a number from 0 to 3, as in `action gas axis 0`, is `axes [ 0 ]`, from -1 to 1. `input::moments_fill` then adds the tick's changes at their moments and turns the aim: a stick marked look turns it by its scaled reading, in radians a second, and `motion` by the mouse.
 
 ## The action file
 
@@ -55,7 +55,7 @@ Reading refuses, with the line, an unknown key, pad button or axis, a bit outsid
 
 ## Controls in the game's code
 
-What a tick needs comes through `lathe::input`, which replays and online games carry. A frame system can also take a `lathe::controls` parameter, which works on the player at this computer:
+What a tick needs, such as a car's gas, comes through `lathe::input`, which replays and online games carry. A frame system can also take a `lathe::controls` parameter, which works on the player at this computer:
 
 ```
 [[lathe::system ( frame )]]

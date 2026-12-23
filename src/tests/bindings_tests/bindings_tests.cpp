@@ -96,8 +96,8 @@ void tests::input_actions_edit_the_file_and_undo ( check& report ) {
 	stock::text moved = files [ 14 ];
 	stock::text last = bindings_file ( made );
 
-	report.expect ( files [ 6 ] == "lathe actions 1\ncontext menu\ncontext car above\naction jump button 0\naction walk stick move\naction brake button 1 context car\naction gas axis context car\n", files [ 6 ].get ( ) );
-	report.expect ( moved == "lathe actions 1\ncontext truck above\ncontext menu\naction jump button 0\naction walk stick move\naction stop button 7 context truck tap 120 whole alone wait 40\naction gas axis context truck\nbind jump key \"J\" chord key \"Left Shift\"\nbind jump pad south\nbind walk keys \"A\" \"D\" \"W\" \"S\"\nbind stop axis left_trigger threshold 0.25\n", moved.get ( ) );
+	report.expect ( files [ 6 ] == "lathe actions 1\ncontext menu\ncontext car above\naction jump button 0\naction walk stick move\naction brake button 1 context car\naction gas axis 0 context car\n", files [ 6 ].get ( ) );
+	report.expect ( moved == "lathe actions 1\ncontext truck above\ncontext menu\naction jump button 0\naction walk stick move\naction stop button 7 context truck tap 120 whole alone wait 40\naction gas axis 0 context truck\nbind jump key \"J\" chord key \"Left Shift\"\nbind jump pad south\nbind walk keys \"A\" \"D\" \"W\" \"S\"\nbind stop axis left_trigger threshold 0.25\n", moved.get ( ) );
 	report.expect ( last == "lathe actions 1\ncontext menu\naction jump button 0\naction walk stick move\naction stop button 7 tap 120 whole alone wait 40\nbind jump key \"J\" chord key \"Left Shift\"\nbind walk keys \"A\" \"D\" \"W\" \"S\"\nbind stop axis left_trigger threshold 0.25\n", last.get ( ) );
 
 	for ( int32_t i = files.count ( ) - 1; i >= 0; i-- ) {
@@ -126,7 +126,7 @@ void tests::input_actions_refuse_what_would_break_it ( check& report ) {
 		{ "input_action_add name=jump", "there is already an action named jump" },
 		{ "input_action_add name=9lives", "an action's name is letters, digits and _ . - / :, starting with a letter or _" },
 		{ "input_action_add name=fly use=32", "a button is read as 0 to 31 or none" },
-		{ "input_action_add name=fly kind=axis use=3", "an axis is read by its name only, so its use is none" },
+		{ "input_action_add name=fly kind=axis use=4", "an axis is read as 0 to 3 or none" },
 		{ "input_action_set action=walk use=jump", "a stick is read as move, look or none" },
 		{ "input_action_set action=walk hold=200", "only a button takes hold or tap" },
 		{ "input_action_set action=jump hold=200 tap=100", "an action takes hold or tap, not both" },
@@ -207,7 +207,7 @@ void tests::the_input_view_makes_a_file_and_binds_keys ( check& report ) {
 void tests::the_input_view_shows_what_is_held_while_playing ( check& report ) {
 
 	mixing_bench made;
-	const char* words = "lathe actions 1\naction jump button 0\naction gas axis\nbind jump key \"Space\"\nbind gas pair \"A\" \"D\"\n";
+	const char* words = "lathe actions 1\naction jump button 0\naction gas axis 0\nbind jump key \"Space\"\nbind gas pair \"A\" \"D\"\n";
 
 	if ( !bindings_bench_open ( report, made, words ) )
 		return;
