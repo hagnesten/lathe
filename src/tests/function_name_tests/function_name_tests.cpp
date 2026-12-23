@@ -13,7 +13,9 @@ void tests::function_names_say_where_they_stand ( check& report ) {
 		inline namespace shown { bool open ( ... ) { return same ( __PRETTY_FUNCTION__, "bool open(...)" ); } }
 		const char* plain ( int ) { return ""; } const char* ( *rf ( ) ) ( int ) { return same ( __PRETTY_FUNCTION__, "const char *(*rf())(int)" ) ? nullptr : plain; }
 		bool takes ( int ( & ) [ 2 ], const char* const*, int n::box::*, void ( n::box::* ) ( ) const ) { return same ( __PRETTY_FUNCTION__, "bool takes(int (&)[2], const char *const *, int n::box::*, void (n::box::*)() const)" ); }
+		bool asked ( const char* by = __builtin_FUNCSIG ( ) ) { return same ( by, "int __cdecl failed(void)" ); }
 		int failed ( ) {
+			if ( !asked ( ) ) return 3;
 			static_assert ( sizeof ( __func__ ) == 7 && same ( __func__, "failed" ) );
 			constexpr char third = __func__ [ 2 ];
 			struct inner { bool f ( ) { return same ( __PRETTY_FUNCTION__, "bool failed()::inner::f()" ); } };
@@ -22,7 +24,7 @@ void tests::function_names_say_where_they_stand ( check& report ) {
 			if ( !b.v || !b.f ( 1, nullptr ) || !n::box::s ( ) || !hidden ( ) || !open ( ) || rf ( ) ) return 1;
 			return third == 'i' && inner ( ).f ( ) && closure ( 1 ) && takes ( two, nullptr, nullptr, nullptr ) ? 0 : 2;
 		}
-	)--", "[dcl.fct.def.general] __func__ is the function's own name, and __FUNCTION__, __PRETTY_FUNCTION__ and __FUNCSIG__ say its place and type", report );
+	)--", "[dcl.fct.def.general] __func__ is the function's own name, and __FUNCTION__, __PRETTY_FUNCTION__ and __FUNCSIG__ say its place and type; __builtin_FUNCSIG ( ) as a default argument tells of the caller", report );
 
 	conform_refused ( "int a;\nconst char* b = __func__;\n", "__func__ names the function it is written in, and there is none here", 2, 17, report );
 

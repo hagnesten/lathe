@@ -23,7 +23,9 @@ code::operand code::places ( translation& t, supplied_kind kind, int32_t place )
 
 		int32_t emission = signatures_emission ( t );
 
-		if ( emission >= 0 )
+		if ( emission >= 0 && kind == supplied_kind::CALL_SIGNATURE )
+			signatures_whole ( t, emission, true, text );
+		else if ( emission >= 0 )
 			signatures_name ( t, t.emissions [ emission ].function, text );
 
 	}

@@ -276,6 +276,7 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::CALL_COLUMN:
 		case supplied_kind::CALL_FILE:
 		case supplied_kind::CALL_FUNCTION:
+		case supplied_kind::CALL_SIGNATURE:
 			return places ( t, called.kind, place );
 
 		case supplied_kind::ATOMIC_OBJECT: return atomic_objects ( t, called, place );
