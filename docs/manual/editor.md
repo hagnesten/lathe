@@ -147,6 +147,8 @@ A folder is named from the game's folder (`folder=module/rules`) or in full. Eit
 
 ### The File Viewer
 
+![The File Viewer on a picture of a tree, with a checkerboard where the picture is clear](../media/file-viewer.png)
+
 The File Viewer (`src/workshop/views/viewer`) shows one picture, film or font. A picture lies on a checkerboard where it is clear. The wheel zooms about the pointer and dragging moves the picture; **Fit** shows all of it and **1:1** puts one of its pixels on one of the screen. **Red**, **Green** and **Blue** show one channel alone. A film shows its first picture until **Play** is pressed, and has a bar of time to drag, **Loop** and its sound; it pauses while another view is in front of it or the game plays. A font is shown as a line of text in eight sizes from 12 to 112 pixels, with a field for other words. The line at the top has the size in pixels, a film's length, or the font's name and glyphs, then the size of the file and its place. A file that changes is read again by itself.
 
 ### Searching, labels and saved searches
@@ -157,7 +159,7 @@ What is typed in Search looks through every folder of the game, not only the one
 
 | Typed | Keeps |
 | --- | --- |
-| `kind:picture`, or `t:picture` | Files of that kind: folder, project, scene, code, picture, sound, actions, replay, workspace, game, pattern, file, model or map, one or many (`pictures` works too). Given twice, either kind |
+| `kind:picture`, or `t:picture` | Files of that kind: folder, project, scene, code, picture, sound, actions, replay, workspace, game, pattern, file, model, map, font, film or take, one or many (`pictures` works too). Given twice, either kind |
 | `label:fruit`, or `l:fruit` | Files that have that label, in any case. Given twice, files with both |
 | `note:author`, `note:author=kim`, or `n:` for short | Files with a note of that name, or whose note has that in it, in any case ([below](#notes)) |
 | `is:unused` | Pictures, models, sounds, fonts, maps, state machines, ragdolls, rigs, rove files and stances nothing leads to ([below](#what-uses-what)) |

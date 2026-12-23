@@ -1536,7 +1536,7 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	picture.made = &made;
 
-	if ( gpu::device_valid ( on ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::INTERFACE ) ) ) {
+	if ( gpu::device_valid ( on ) && ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::INTERFACE ) ) || workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::VIEWER ) ) ) ) {
 
 		graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why );
 		editing_settle_frames ( made, width, height );
