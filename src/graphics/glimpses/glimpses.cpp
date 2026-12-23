@@ -131,11 +131,14 @@ bool graphics::glimpses_material ( const stock::text& path, models::model& out, 
 
 	models::model_part& part = out.parts [ 0 ];
 
-	for ( int32_t k = 0; k < 4; k++ )
-		part.color [ k ] = look.color [ k ];
+	part.color [ 3 ] = look.color [ 3 ];
 
-	for ( int32_t k = 0; k < 3; k++ )
-		part.glow [ k ] = look.glow [ k ] * look.glow_strength;
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		part.color [ k ] = glimpses_light ( look.color [ k ] );
+		part.glow [ k ] = glimpses_light ( look.glow [ k ] ) * look.glow_strength;
+
+	}
 
 	part.metal = look.metal;
 	part.cutout = look.cutout;
@@ -161,6 +164,12 @@ bool graphics::glimpses_material ( const stock::text& path, models::model& out, 
 	}
 
 	return true;
+
+}
+
+float graphics::glimpses_light ( float shown ) {
+
+	return static_cast < float > ( image::srgb_to_linear ( static_cast < double > ( stock::max ( shown, 0.0f ) ) ) );
 
 }
 

@@ -59,6 +59,8 @@ namespace graphics {
 
 	bool glimpses_material ( const stock::text& path, models::model& out, stock::text& why );
 
+	float glimpses_light ( float shown );
+
 	void glimpses_ball ( models::model& out );
 
 	bool glimpses_font ( const stock::list < uint8_t >& bytes, int32_t side, image::picture& out );

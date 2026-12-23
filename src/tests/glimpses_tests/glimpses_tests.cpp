@@ -130,6 +130,21 @@ void tests::glimpses_draw_a_material ( check& report ) {
 
 	}
 
+	for ( int32_t k = 0; k < 3; k++ )
+		look.color [ k ] = 0.5f;
+
+	look.rough = 1.0f;
+	look.set |= 1ull << models::material_field_find ( "rough" );
+	build_write ( root, "gray.material", models::material_text ( look ).get ( ) );
+
+	if ( report.expect ( graphics::pictures_load ( stock::path_join ( root, "gray.material" ), PICTURES_SIDE, width, height, pixels, &why ), "a gray material is drawn too" ) ) {
+
+		int32_t gray = pixels [ ( PICTURES_SIDE / 2 * PICTURES_SIDE + PICTURES_SIDE / 2 ) * 4 ];
+
+		report.expect ( gray > 60 && gray <= 128, "no lighter than the color it was given" );
+
+	}
+
 	build_write ( root, "broken.glb", "glTF and then nothing" );
 	report.expect ( !graphics::pictures_load ( broken, PICTURES_SIDE, width, height, pixels, &why ) && !why.empty ( ), "a model that cannot be read says why" );
 	os::folder_remove_tree ( root );
