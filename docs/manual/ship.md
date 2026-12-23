@@ -107,6 +107,7 @@ A Lathe program that finds a `.game` file with its own name beside it is that ga
 | `Kite.exe --saves <folder>` | Keeps the player's [saved games](scripting.md#saving-the-game) in that folder instead of the user's own |
 | `Kite.exe --check 60` | Runs 60 ticks without a window and prints the tick and the world hash |
 | `Kite.exe --check 400 --shot kite.png [--reference]` | Runs 400 ticks, then draws one frame at the game's window size into a PNG |
+| `Kite.exe --presses run.presses` | Plays the game from a [file of presses](input.md#playing-from-a-file) in place of the keyboard, mouse and pads; with `--check` too, without a window |
 | `Kite.exe --host [--port n] [--public] [--password word] [--level name]` | Opens the window and hosts at once, on `127.0.0.1` unless `--public` is given. `--share` asks the project's relay, or the one `--relay <address>` names, for a [code](networking.md#sharing-a-game-by-a-code) and prints it; `--list <name> [--details <text>]` also puts the game in that relay's list |
 | `Kite.exe --join <address or code> [--password word]` | Opens the window and joins that server; `--watch` in place of `--join` only watches. `--meter` with this or `--host` shows the [connection meter](networking.md#the-connection-meter) |
 | `Kite.exe --page [port] [--rate n] [--public]` | Opens no window and serves the game as a page to [play in a web browser](networking.md#playing-in-a-web-browser) |

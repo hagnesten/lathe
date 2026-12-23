@@ -131,6 +131,28 @@ void fight ( lathe::query < fighter&, lathe::input_past&, const lathe::net_input
 - A press is used up by the move that takes it, so ask for the longest motion first. With `LATHE_INPUT_NO_ACTION` instead of a button a motion counts by itself, once.
 - The times are seconds, so a move is as hard at 60 ticks a second as at 128, and a motion that starts and ends inside one tick counts. `note` takes `lathe::input` as well as `lathe::net_input`.
 
+## Playing from a file
+
+A shipped game takes its input from a file with `--presses`, in its window, joined to a server or without a window under `--check`, so a test can play the build that players get:
+
+```
+lathe presses 1
+at 0.5 press key "D"
+at 1.25 press pad south
+at 1.3 release pad south
+at 1.4 move right_trigger 0.8 pad_number 1
+at 1.5 turn 120 -20
+at 4 quit
+```
+
+Times are in seconds from the start and go up. `press` and `release` take a key, a mouse button or a pad button by its name in the action file, `move` a pad axis from -1 to 1, and `turn` the counts a mouse moves right and down. The presses go through the game's action file and count at their moment inside the tick, as a player's do. `quit` closes the window; `--check` ends after its ticks. With `--check` the game's frame systems run once after each tick, so contexts they turn on and off count there too, and the same file ends in the same world hash every time:
+
+```
+Kite.exe --check 300 --presses run.presses
+```
+
+In the editor, `play_hold` holds an action by its name ([editor.md](editor.md)).
+
 ## The Input view
 
 The Input view changes the open project's action file; `Create action file` makes one for a project without. The list on the left shows each context with its actions and what is bound to them, and the right side the picked one. A key field waits for a key when it is clicked and takes the next one, Escape included; a click somewhere else keeps the key it had. While the game plays, the list shows which buttons are held and where each axis and stick stands, for the player being steered.

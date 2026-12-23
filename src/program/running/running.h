@@ -8,6 +8,7 @@
 #include "gpu/device/device.h"
 #include "program/tailing/tailing.h"
 #include "ship/player/player.h"
+#include "input/scripted/scripted.h"
 
 namespace program {
 
@@ -22,6 +23,8 @@ namespace program {
 		int64_t waiting = 0;
 		net::route_state shared = net::route_state::OFF;
 		input::device_frame held;
+		bool scripted = false;
+		input::scripted_presses script;
 
 		running_turn ( ship::player_state& of, bool every );
 
@@ -32,6 +35,10 @@ namespace program {
 	int32_t running_run ( const stock::text& game, const stock::list < stock::text >& arguments );
 
 	void running_saves ( ship::player_state& state, const stock::list < stock::text >& arguments );
+
+	bool running_script ( const char* path, input::scripted_presses& out, stock::text& why );
+
+	bool running_check ( ship::player_state& state, int32_t ticks, input::scripted_presses& script );
 
 	bool running_online ( ship::player_state& state, const stock::list < stock::text >& arguments, stock::text& why );
 
@@ -45,6 +52,6 @@ namespace program {
 
 	void running_picture ( running_turn& of, graphics::canvas& paint, int32_t width, int32_t height, int64_t now );
 
-	int32_t running_window ( ship::player_state& state, int32_t frames, tailing_state& tail );
+	int32_t running_window ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail );
 
 }

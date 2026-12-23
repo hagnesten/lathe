@@ -50,6 +50,8 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 	const char* shot = option_value ( arguments, "--shot" );
 	const char* follow = option_value ( arguments, "--follow" );
 	tailing_state tail;
+	const char* presses = option_value ( arguments, "--presses" );
+	input::scripted_presses script;
 	int32_t result = 1;
 
 	if ( follow && !tailing_start ( tail, stock::text ( follow ), game, why ) ) {
@@ -64,11 +66,15 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		out.add ( why ).letter ( '\n' );
 
+	} else if ( presses && !running_script ( presses, script, why ) ) {
+
+		out.add ( presses ).add ( ": " ).add ( why ).letter ( '\n' );
+
 	} else if ( check > 0 || shot ) {
 
 		tailing_dress ( tail, *state );
 
-		bool fine = ship::player_ticks ( *state, check, nullptr );
+		bool fine = running_check ( *state, check, script );
 
 		play::logging_put ( state->log, state->play.telling );
 
@@ -96,7 +102,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		tailing_dress ( tail, *state );
 		running_saves ( *state, arguments );
-		result = option_given ( arguments, "--page" ) ? paging_run ( *state, arguments ) : running_window ( *state, option_number ( arguments, "--frames", 0 ), tail );
+		result = option_given ( arguments, "--page" ) ? paging_run ( *state, arguments ) : running_window ( *state, option_number ( arguments, "--frames", 0 ), presses ? &script : nullptr, tail );
 
 	} else {
 
@@ -125,6 +131,47 @@ void program::running_saves ( ship::player_state& state, const stock::list < sto
 		saves.folder = stock::path_join ( settings, STORING_FOLDER );
 
 }
+
+bool program::running_script ( const char* path, input::scripted_presses& out, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( stock::text ( path ), bytes ) == os::file_error::NONE )
+		return input::scripted_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why );
+
+	why = stock::text ( "the file cannot be read" );
+
+	return false;
+
+}
+
+bool program::running_check ( ship::player_state& state, int32_t ticks, input::scripted_presses& script ) {
+
+	input::device_frame held;
+	int64_t at = 0;
+
+	for ( int32_t i = 0; i < ticks; i++ ) {
+
+		int64_t interval = play::timing_interval_now ( state.play.time, state.play.in );
+
+		input::stamps_window ( held.changes, at, interval );
+		at += interval;
+		input::scripted_play ( script, 0, at, held );
+
+		if ( !ship::player_ticks ( state, 1, &held ) )
+			return false;
+
+		if ( !script.changes.empty ( ) )
+			world::schedule_run_phase ( state.play.plan, *state.play.in, world::phase::FRAME, nullptr );
+
+		input::stamps_prune ( held.changes, at );
+
+	}
+
+	return true;
+
+}
+
 bool program::running_online ( ship::player_state& state, const stock::list < stock::text >& arguments, stock::text& why ) {
 
 	match::online_wish& wish = state.online.wish;
@@ -206,7 +253,9 @@ void program::running_event ( running_turn& of, const os::event& got ) {
 	if ( got.kind == os::event_kind::FOCUS_GAINED || got.kind == os::event_kind::FOCUS_LOST )
 		of.away = got.kind == os::event_kind::FOCUS_LOST;
 
-	input::stamps_note ( of.held.changes, got );
+	if ( !of.scripted )
+		input::stamps_note ( of.held.changes, got );
+
 	play::interface_event ( match::online_shown ( of.state.online ).stage, got );
 
 }
@@ -312,7 +361,7 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 
 }
 
-int32_t program::running_window ( ship::player_state& state, int32_t frames, tailing_state& tail ) {
+int32_t program::running_window ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail ) {
 
 	stock::text why;
 	stock::text program;
@@ -377,8 +426,14 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 	os::pad_readings read;
 	running_turn turn ( state, frames > 0 );
 	int64_t drawn = 0;
-
 	stock::text controls;
+
+	if ( script ) {
+
+		turn.scripted = true;
+		turn.script = *script;
+
+	}
 
 	if ( frames <= 0 ) {
 
@@ -447,7 +502,14 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 		}
 
 		os::pads_reading_take ( pads, read );
-		input::devices_sample ( shown, read, now, turn.held );
+
+		if ( script )
+			input::scripted_play ( turn.script, turn.began, now, turn.held );
+		else
+			input::devices_sample ( shown, read, now, turn.held );
+
+		if ( script && turn.script.quit > 0 && now - turn.began >= turn.script.quit )
+			break;
 
 		if ( !running_step ( turn, now ) )
 			break;

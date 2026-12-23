@@ -595,6 +595,7 @@ SOURCES = \
 	src/input/moments/moments.cpp \
 	src/input/pressing/pressing.cpp \
 	src/input/remapping/remapping.cpp \
+	src/input/scripted/scripted.cpp \
 	src/input/stamps/stamps.cpp \
 	src/jobs/crew/crew.cpp \
 	src/jobs/gang/gang.cpp \
@@ -1627,6 +1628,7 @@ SOURCES = \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
 	src/tests/score_tests/score_tests.cpp \
+	src/tests/scripted_tests/scripted_tests.cpp \
 	src/tests/scripting_tests/scripting_tests.cpp \
 	src/tests/second_program/second_program.cpp \
 	src/tests/secure_tests/secure_tests.cpp \
@@ -2633,6 +2635,7 @@ HEADERS = \
 	src/input/moments/moments.h \
 	src/input/pressing/pressing.h \
 	src/input/remapping/remapping.h \
+	src/input/scripted/scripted.h \
 	src/input/stamps/stamps.h \
 	src/jobs/crew/crew.h \
 	src/jobs/gang/gang.h \
@@ -3687,6 +3690,7 @@ HEADERS = \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
 	src/tests/score_tests/score_tests.h \
+	src/tests/scripted_tests/scripted_tests.h \
 	src/tests/scripting_tests/scripting_tests.h \
 	src/tests/second_program/second_program.h \
 	src/tests/secure_tests/secure_tests.h \

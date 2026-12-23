@@ -6,6 +6,8 @@
 #include "ship/bundle/bundle.h"
 #include "ship/manifest/manifest.h"
 #include "ship/stamping/stamping.h"
+#include "input/scripted/scripted.h"
+#include "program/running/running.h"
 #include "workshop/emblem/emblem.h"
 #include "world/scenes/scenes.h"
 #include "world/cells/cells.h"
@@ -100,8 +102,10 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 	os::folder_create ( module );
 	build_write ( module, "game.h", driver_header ( ) );
 	build_write ( module, "game.cpp", driver_code ( false ) );
+	build_write ( module, "walking.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\n[[lathe::system ( frame )]]\nvoid walking ( lathe::controls held );\n}\n" );
+	build_write ( module, "walking.cpp", "#include \"walking.h\"\nvoid game::walking ( lathe::controls held ) {\nheld.context_on ( \"car\", false );\n}\n" );
 	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 position.value 0.0 0.0 0.0\n@7 game::mover.speed 4\n@7 game::mover.lane 2\n" );
-	build_write ( root, "keys.actions", "lathe actions 1\naction move stick move\nbind move keys \"A\" \"D\" \"W\" \"S\"\n" );
+	build_write ( root, "keys.actions", "lathe actions 1\ncontext car above\naction move stick move\naction gear button 0 context car\nbind move keys \"A\" \"D\" \"W\" \"S\"\nbind gear key \"D\"\n" );
 	os::program_path ( asked.program );
 	asked.name = stock::text ( "Mover" );
 	asked.scene = stock::path_join ( root, "level.scene" );
@@ -188,6 +192,33 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 	stock::text said = child.output_text ( );
 
 	report.expect ( ran && said.find ( wanted.get ( ) ) >= 0, ran ? said.get ( ) : "the shipped program runs" );
+	child.close ( );
+
+	const char* presses = "lathe presses 1\nat 0.5 press key \"D\"\n";
+	stock::writer pressed;
+
+	{
+
+		ship::player_state played;
+		input::scripted_presses script;
+		stock::text why;
+		bool fine = ship::player_open ( played, made.game, why ) && input::scripted_read ( presses, stock::length ( presses ), script, why ) && program::running_check ( played, 60, script );
+		uint64_t hash = ship::player_hash ( played );
+
+		const input::action_value* moved = fine ? input::actions_value ( played.play.controls, played.play.player, "move" ) : nullptr;
+
+		report.expect ( fine && hash != made.hash, "a key pressed half a second in changes the world the game ends in" );
+		report.expect ( moved && moved->x == 1.0f, "and moves the player, since the game's frame system turned off the car, which would take the key" );
+		pressed.add ( "Mover: tick 60, world hash " ).hex ( hash, 16 );
+
+	}
+
+	build_write ( root, "right.presses", presses );
+	settings.arguments.push ( stock::text ( "--presses" ) );
+	settings.arguments.push ( stock::path_join ( root, "right.presses" ) );
+	ran = child.start ( settings ) && child.wait ( BUILD_WAIT ) && child.exit_code ( ) == 0;
+	said = child.output_text ( );
+	report.expect ( ran && said.find ( pressed.get ( ) ) >= 0, ran ? said.get ( ) : "the shipped program plays a presses file" );
 	child.close ( );
 	os::folder_remove_tree ( root );
 
