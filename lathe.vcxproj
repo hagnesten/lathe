@@ -593,6 +593,7 @@
     <ClCompile Include="src\models\step\step.cpp" />
     <ClCompile Include="src\models\stl\stl.cpp" />
     <ClCompile Include="src\models\stored\stored.cpp" />
+    <ClCompile Include="src\models\swatches\swatches.cpp" />
     <ClCompile Include="src\models\tds\tds.cpp" />
     <ClCompile Include="src\models\thinning\thinning.cpp" />
     <ClCompile Include="src\models\unpacking\unpacking.cpp" />
@@ -1503,6 +1504,7 @@
     <ClCompile Include="src\tests\surfaces_tests\surfaces_tests.cpp" />
     <ClCompile Include="src\tests\surfacing_tests\surfacing_tests.cpp" />
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp" />
+    <ClCompile Include="src\tests\swatches_tests\swatches_tests.cpp" />
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp" />
     <ClCompile Include="src\tests\system_layout_tests\system_layout_tests.cpp" />
     <ClCompile Include="src\tests\system_names_tests\system_names_tests.cpp" />
@@ -1697,6 +1699,7 @@
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp" />
+    <ClCompile Include="src\workshop\swatches\swatches.cpp" />
     <ClCompile Include="src\workshop\takes\takes.cpp" />
     <ClCompile Include="src\workshop\targeting\targeting.cpp" />
     <ClCompile Include="src\workshop\templating\templating.cpp" />
@@ -2400,6 +2403,7 @@
     <ClInclude Include="src\models\step\step.h" />
     <ClInclude Include="src\models\stl\stl.h" />
     <ClInclude Include="src\models\stored\stored.h" />
+    <ClInclude Include="src\models\swatches\swatches.h" />
     <ClInclude Include="src\models\tds\tds.h" />
     <ClInclude Include="src\models\thinning\thinning.h" />
     <ClInclude Include="src\models\unpacking\unpacking.h" />
@@ -3345,6 +3349,7 @@
     <ClInclude Include="src\tests\surfaces_tests\surfaces_tests.h" />
     <ClInclude Include="src\tests\surfacing_tests\surfacing_tests.h" />
     <ClInclude Include="src\tests\surround_tests\surround_tests.h" />
+    <ClInclude Include="src\tests\swatches_tests\swatches_tests.h" />
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h" />
     <ClInclude Include="src\tests\system_layout_tests\system_layout_tests.h" />
     <ClInclude Include="src\tests\system_names_tests\system_names_tests.h" />
@@ -3541,6 +3546,7 @@
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
     <ClInclude Include="src\workshop\surfacing\surfacing.h" />
+    <ClInclude Include="src\workshop\swatches\swatches.h" />
     <ClInclude Include="src\workshop\takes\takes.h" />
     <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\templating\templating.h" />

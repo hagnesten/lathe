@@ -44,6 +44,8 @@ namespace workshop {
 
 	bool surfacing_named ( const stock::text& path, stock::text& why );
 
+	stock::text surfacing_within ( const project& game, const char* given );
+
 	bool surfacing_open ( const action_context& at, const action_values& given, surfacing_edit& out, stock::text& why );
 
 	bool surfacing_store ( action_context& at, const surfacing_edit& edit, const char* title, action_result& out );

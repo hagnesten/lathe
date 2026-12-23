@@ -599,6 +599,7 @@ SOURCES = \
 	src/models/step/step.cpp \
 	src/models/stl/stl.cpp \
 	src/models/stored/stored.cpp \
+	src/models/swatches/swatches.cpp \
 	src/models/tds/tds.cpp \
 	src/models/thinning/thinning.cpp \
 	src/models/unpacking/unpacking.cpp \
@@ -1535,6 +1536,7 @@ SOURCES = \
 	src/tests/surfaces_tests/surfaces_tests.cpp \
 	src/tests/surfacing_tests/surfacing_tests.cpp \
 	src/tests/surround_tests/surround_tests.cpp \
+	src/tests/swatches_tests/swatches_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
 	src/tests/system_layout_tests/system_layout_tests.cpp \
 	src/tests/system_names_tests/system_names_tests.cpp \
@@ -1729,6 +1731,7 @@ SOURCES = \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/surfacing/surfacing.cpp \
+	src/workshop/swatches/swatches.cpp \
 	src/workshop/takes/takes.cpp \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
@@ -2432,6 +2435,7 @@ HEADERS = \
 	src/models/step/step.h \
 	src/models/stl/stl.h \
 	src/models/stored/stored.h \
+	src/models/swatches/swatches.h \
 	src/models/tds/tds.h \
 	src/models/thinning/thinning.h \
 	src/models/unpacking/unpacking.h \
@@ -3390,6 +3394,7 @@ HEADERS = \
 	src/tests/surfaces_tests/surfaces_tests.h \
 	src/tests/surfacing_tests/surfacing_tests.h \
 	src/tests/surround_tests/surround_tests.h \
+	src/tests/swatches_tests/swatches_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \
 	src/tests/system_layout_tests/system_layout_tests.h \
 	src/tests/system_names_tests/system_names_tests.h \
@@ -3586,6 +3591,7 @@ HEADERS = \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/surfacing/surfacing.h \
+	src/workshop/swatches/swatches.h \
 	src/workshop/takes/takes.h \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \

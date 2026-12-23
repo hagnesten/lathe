@@ -344,6 +344,26 @@ When the value changes, in the editor or from a script, every material that name
 
 `from "materials/brick.material"` starts from another material: every field the file does not set comes from that one, and so on up. A wall that differs from the brick only in its tiling is three lines long, and follows when the brick changes. A material cannot be made from itself, directly or through others.
 
+## Made from pictures of a surface
+
+Scanned and painted surfaces come as several pictures with one name: `wall_color.png`, `wall_normal.png`, `wall_rough.png`. Pick any of them in the Content view and press the material mark in the strip below, or run `material_gather path=art/wall_color.png`, and Lathe makes `wall.material` beside them. Given a folder it makes one for each surface in it. A material that is there already stays as it is.
+
+| The name ends in | Used as |
+| --- | --- |
+| `color`, `basecolor`, `albedo`, `diffuse`, `diff`, `col` | The color |
+| `normal`, `normalgl`, `nor_gl`, `nrm` | Bumps |
+| `normaldx`, `nor_dx` | Bumps whose green points down, turned over by a [graph](#material-graphs) |
+| `roughness`, `rough` | Roughness |
+| `gloss`, `smoothness` | Roughness the other way around |
+| `metallic`, `metalness`, `metal` | Metal |
+| `ao`, `occlusion` | Shade |
+| `orm`, `arm` | Shade, roughness and metal in one [packed picture](#packed-pictures) |
+| `emissive`, `emission` | Glow |
+| `opacity`, `alpha`, `mask` | Holes, cut at half |
+| `height`, `displacement` | Not used |
+
+Capital letters do not matter, spaces and dashes count as underscores, and a size at the end, such as `_4k`, is kept in the material's name.
+
 ## The Material view
 
 ![The Material view with a brick material on a ball and a row for each of its fields](../media/material-view.png)
@@ -356,6 +376,7 @@ Double click a `.material` file in the Content view, or pick **New material** in
 | --- | --- |
 | `material_open path=materials/brick.material` | Shows a material in the view |
 | `material_new path=materials/wall.material from=materials/brick.material` | Makes one, and its folder when there is none; `from` may be left out |
+| `material_gather path=art/wall_color.png to=materials/wall.material` | Makes one from pictures that share a name, or from each such group in a folder; `to` may be left out |
 | `material_set path=materials/wall.material field=tiling value="4 2"` | Sets one field |
 | `material_clear path=materials/wall.material field=tiling` | Takes a field out |
 | `material_code path=materials/wall.material value=shaders/moss.shade` | Names the code that paints it; without `value` it has none |

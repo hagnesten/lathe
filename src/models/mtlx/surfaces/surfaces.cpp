@@ -445,6 +445,13 @@ void models::mtlx_finish_write ( mtlx_weave& weave, mtlx_finish& finish, mtlx_lo
 
 	}
 
+	if ( mtlx_direct ( weave, finish.glow, "picture", picture, strength ) ) {
+
+		mtlx_picture_field ( made, "glow_picture", picture );
+		finish.glow = mtlx_numbers ( 1.0f, 1.0f, 1.0f );
+
+	}
+
 	if ( mtlx_direct ( weave, finish.bump, "bumps", picture, strength ) ) {
 
 		mtlx_picture_field ( made, "bumps", picture );
@@ -512,7 +519,10 @@ void models::mtlx_finish_write ( mtlx_weave& weave, mtlx_finish& finish, mtlx_lo
 
 	for ( const stock::text& one : weave.pictures ) {
 
-		bool used = made.pictures [ 0 ] == one || made.pictures [ 1 ] == one;
+		bool used = false;
+
+		for ( const stock::text& own : made.pictures )
+			used = used || own == one;
 
 		for ( const wire_node& node : out.graph.nodes )
 			for ( const wire_part& part : node.parts )

@@ -4,6 +4,8 @@
 
 namespace models {
 
+	mtlx_value mtlx_picture_value ( mtlx_weave& weave, const stock::text& path, const mtlx_value& uv, bool curved, int32_t count );
+
 	mtlx_value mtlx_picture ( const mtlx_call& at );
 
 	mtlx_value mtlx_bumps ( const mtlx_call& at );

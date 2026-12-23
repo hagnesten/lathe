@@ -65,6 +65,21 @@ void models::mtlx_uv_give ( mtlx_weave& weave, wire_node& node, const mtlx_value
 
 }
 
+models::mtlx_value models::mtlx_picture_value ( mtlx_weave& weave, const stock::text& path, const mtlx_value& uv, bool curved, int32_t count ) {
+
+	wire_node node;
+
+	node.kind = stock::text ( curved ? "picture" : "data" );
+	mtlx_uv_give ( weave, node, uv );
+	mtlx_say ( node, "picture", path );
+
+	if ( weave.pictures.find ( path ) < 0 )
+		weave.pictures.push ( path );
+
+	return mtlx_emit ( weave, node, count == 1 ? "red" : curved ? "color" : "all", count );
+
+}
+
 models::mtlx_value models::mtlx_picture ( const mtlx_call& at ) {
 
 	mtlx_weave& weave = at.weave;
@@ -106,17 +121,9 @@ models::mtlx_value models::mtlx_picture ( const mtlx_call& at ) {
 
 		}
 
-		wire_node node;
 		bool curved = ( file.type.empty ( ) || count >= 3 ) && !at.of.type.starts ( "vector" ) && mtlx_curved ( file.space );
 
-		node.kind = stock::text ( curved ? "picture" : "data" );
-		mtlx_uv_give ( weave, node, uv );
-		mtlx_say ( node, "picture", file.value );
-
-		if ( weave.pictures.find ( file.value ) < 0 )
-			weave.pictures.push ( file.value );
-
-		made = mtlx_emit ( weave, node, count == 1 ? "red" : curved ? "color" : "all", count );
+		made = mtlx_picture_value ( weave, file.value, uv, curved, count );
 
 		if ( count >= 3 && !at.of.type.starts ( "vector" ) )
 			made = mtlx_colored ( weave, made, file.space, true );

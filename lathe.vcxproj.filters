@@ -1939,6 +1939,9 @@
     <Filter Include="src\models\stored">
       <UniqueIdentifier>{22E2631D-1DD2-6676-32DE-BB54E2545C01}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\swatches">
+      <UniqueIdentifier>{0A4B2D39-AF49-495E-296C-DAEF1A873C66}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\tds">
       <UniqueIdentifier>{3012F8F1-06EA-BA66-13B7-194C1B450E18}</UniqueIdentifier>
     </Filter>
@@ -5011,6 +5014,9 @@
     <Filter Include="src\tests\surround_tests">
       <UniqueIdentifier>{19B9E3FF-C606-5193-7719-2156C7067D80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\swatches_tests">
+      <UniqueIdentifier>{DC486110-39FE-9D4D-C2EC-2F54AE9DC6DA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\swaying_tests">
       <UniqueIdentifier>{BDA7C563-5500-EDB8-B1D2-4FE80379C6B3}</UniqueIdentifier>
     </Filter>
@@ -5613,6 +5619,9 @@
     </Filter>
     <Filter Include="src\workshop\surfacing">
       <UniqueIdentifier>{91C673C0-EFC7-8917-99D8-9940B2A0E80E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\swatches">
+      <UniqueIdentifier>{3A767DED-E4BD-001C-59EA-5FBB3AC5A4EE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\takes">
       <UniqueIdentifier>{F61624EE-A114-2FF2-1D5D-77F3600212D4}</UniqueIdentifier>
@@ -7745,6 +7754,9 @@
     </ClCompile>
     <ClCompile Include="src\models\stored\stored.cpp">
       <Filter>src\models\stored</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\swatches\swatches.cpp">
+      <Filter>src\models\swatches</Filter>
     </ClCompile>
     <ClCompile Include="src\models\tds\tds.cpp">
       <Filter>src\models\tds</Filter>
@@ -10476,6 +10488,9 @@
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp">
       <Filter>src\tests\surround_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\swatches_tests\swatches_tests.cpp">
+      <Filter>src\tests\swatches_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp">
       <Filter>src\tests\swaying_tests</Filter>
     </ClCompile>
@@ -11057,6 +11072,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp">
       <Filter>src\workshop\surfacing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\swatches\swatches.cpp">
+      <Filter>src\workshop\swatches</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\takes\takes.cpp">
       <Filter>src\workshop\takes</Filter>
@@ -13162,6 +13180,9 @@
     </ClInclude>
     <ClInclude Include="src\models\stored\stored.h">
       <Filter>src\models\stored</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\swatches\swatches.h">
+      <Filter>src\models\swatches</Filter>
     </ClInclude>
     <ClInclude Include="src\models\tds\tds.h">
       <Filter>src\models\tds</Filter>
@@ -15998,6 +16019,9 @@
     <ClInclude Include="src\tests\surround_tests\surround_tests.h">
       <Filter>src\tests\surround_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\swatches_tests\swatches_tests.h">
+      <Filter>src\tests\swatches_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h">
       <Filter>src\tests\swaying_tests</Filter>
     </ClInclude>
@@ -16585,6 +16609,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\surfacing\surfacing.h">
       <Filter>src\workshop\surfacing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\swatches\swatches.h">
+      <Filter>src\workshop\swatches</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\takes\takes.h">
       <Filter>src\workshop\takes</Filter>

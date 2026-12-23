@@ -3,6 +3,7 @@
 #include "workshop/querying/querying.h"
 #include "workshop/labeling/labeling.h"
 #include "workshop/looking/looking.h"
+#include "models/swatches/swatches.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/label/label.h"
@@ -609,6 +610,9 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 
 	if ( made.at && made.at->game && shell_icon_tool ( made, "Export", "content_export", gui::glyph::SAVE, gui::tone::NONE ) )
 		made.export_asked = true;
+
+	if ( made.at && made.at->game && picked->kind == listing_kind::PICTURE && models::swatches_name ( picked->path ).role != models::swatch_role::NONE && shell_icon_tool ( made, "Make material from this and its other pictures", "material_gather", views_content_glyph ( listing_kind::MATERIAL ), gui::tone::NONE ) )
+		shell_act ( made, action_line ( "material_gather" ).text ( "path", picked->path ) );
 
 	if ( picked->kind != listing_kind::FOLDER && made.at && made.at->game ) {
 

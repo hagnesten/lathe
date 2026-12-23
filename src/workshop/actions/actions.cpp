@@ -91,6 +91,7 @@
 #include "workshop/gathering/gathering.h"
 #include "workshop/motioning/motioning.h"
 #include "workshop/surfacing/surfacing.h"
+#include "workshop/swatches/swatches.h"
 #include "workshop/graphing/graphing.h"
 #include "workshop/vaults/vaults.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -997,6 +998,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	driving_register ( registry );
 	gathering_register ( registry );
 	surfacing_register ( registry );
+	swatches_register ( registry );
 	graphing_register ( registry );
 
 }

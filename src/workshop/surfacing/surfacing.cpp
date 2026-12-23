@@ -111,6 +111,15 @@ bool workshop::surfacing_named ( const stock::text& path, stock::text& why ) {
 
 }
 
+stock::text workshop::surfacing_within ( const project& game, const char* given ) {
+
+	stock::text path ( given );
+	stock::text within;
+
+	return stock::path_is_absolute ( path ) && stock::path_holds ( stock::path_normalize ( game.folder ), stock::path_normalize ( path ) ) && stock::path_relative_to ( stock::path_normalize ( path ), stock::path_normalize ( game.folder ), within ) ? within : path;
+
+}
+
 bool workshop::surfacing_open ( const action_context& at, const action_values& given, surfacing_edit& out, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;
@@ -360,14 +369,10 @@ bool workshop::surfacing_use ( action_context& at, const action_values& given, a
 
 bool workshop::surfacing_show ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text path ( given.get ( "path" ) );
-	stock::text within;
+	stock::text path = surfacing_within ( *at.game, given.get ( "path" ) );
 
 	if ( !surfacing_named ( path, out.message ) )
 		return false;
-
-	if ( stock::path_is_absolute ( path ) && stock::path_relative_to ( stock::path_normalize ( path ), stock::path_normalize ( at.game->folder ), within ) )
-		path = within;
 
 	if ( at.surfacing )
 		at.surfacing->path = path;
