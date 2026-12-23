@@ -1,4 +1,6 @@
 #include "tests/binary_tests/binary_tests.h"
+#include "tests/keyed_tests/keyed_tests.h"
+#include "match/feeding/feeding.h"
 #include "world/snapshots/snapshots.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
@@ -117,6 +119,117 @@ void tests::binary_converts_changed_layouts ( check& report ) {
 
 }
 
+int32_t tests::binary_listed ( world::world& in, bool newer ) {
+
+	world::type_record offer;
+	world::type_record stall;
+	stock::text why;
+	int32_t made = TYPES_NONE;
+
+	offer.name = stock::text ( "test::offer" );
+	offer.role = world::type_role::VALUE;
+	offer.size = newer ? 12 : 8;
+	offer.align = 4;
+	offer.fields.push ( world::field_make ( "cost", newer ? world::field_kind::FLOAT32 : world::field_kind::INT32, 0 ) );
+	offer.fields.push ( world::field_make ( newer ? "left" : "count", world::field_kind::INT32, 4 ) );
+
+	if ( newer ) {
+
+		offer.fields [ 1 ].was = stock::text ( "count" );
+		offer.fields.push ( world::field_make ( "off", world::field_kind::FLOAT32, 8 ) );
+		offer.defaults.fill ( 12, 0 );
+		world::types_put_float ( offer.defaults, 8, 0.25f );
+
+	}
+
+	world::types_add ( in.types, stock::move ( offer ), made, why );
+
+	int32_t priced = keyed_entry ( in, "int32_t to test::offer", world::field_kind::INT32, world::field_kind::RECORD, made );
+	int32_t narrow = keyed_entry ( in, newer ? "uint8_t to uint8_t" : "int32_t to int32_t", newer ? world::field_kind::UINT8 : world::field_kind::INT32, newer ? world::field_kind::UINT8 : world::field_kind::INT32, TYPES_NONE );
+	const char* names [ 5 ] = { "offers", "prices", "levels", "ranks", "turned" };
+	const world::field_kind kinds [ 5 ] = { world::field_kind::RECORD, world::field_kind::RECORD, newer ? world::field_kind::FLOAT32 : world::field_kind::INT32, world::field_kind::RECORD, newer ? world::field_kind::ENTITY : world::field_kind::INT32 };
+	const int32_t records [ 5 ] = { made, priced, TYPES_NONE, narrow, TYPES_NONE };
+
+	stall.name = stock::text ( "test::stall" );
+	stall.size = 40;
+	stall.align = 8;
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		world::field_record field = world::field_make ( names [ i ], world::field_kind::BUFFER, i * 8 );
+
+		field.item = kinds [ i ];
+		field.item_record = records [ i ];
+		field.keyed = i == 1 || i == 3;
+		stall.fields.push ( stock::move ( field ) );
+
+	}
+
+	world::types_add ( in.types, stock::move ( stall ), made, why );
+
+	return made;
+
+}
+
+void tests::binary_converts_the_items_of_lists ( check& report ) {
+
+	world::world before;
+	world::world after;
+	stock::list < uint8_t > bytes;
+	stock::text why;
+
+	world::world_start ( before );
+	world::world_start ( after );
+
+	int32_t old_stall = binary_listed ( before, false );
+	int32_t new_stall = binary_listed ( after, true );
+	world::entity one = world::world_create_with ( before, &old_stall, 1 );
+	world::entity bare = world::world_create_with ( before, &old_stall, 1 );
+	const int32_t values [ 5 ] [ 6 ] = { { 20, 1, 30, 2, 40, 3 }, { -3, 50, 5, 8, 60, 6 }, { 1, -2, 3 }, { -7, 1, 4, 2, 900, 300 }, { 5, 6 } };
+	const int32_t counts [ 5 ] = { 6, 6, 3, 6, 2 };
+	world::store_handle lists [ 5 ] = { };
+
+	for ( int32_t i = 0; i < 5; i++ )
+		world::store_put ( before.data, lists [ i ], values [ i ], counts [ i ] * 4 );
+
+	stock::bytes_copy ( world::world_write ( before, one, old_stall ), lists, sizeof ( lists ) );
+	world::binary_write ( before, bytes );
+
+	if ( !report.expect ( world::binary_read ( after, bytes.data ( ), bytes.count ( ), why ), why.get ( ) ) )
+		return;
+
+	stock::json_writer said;
+
+	match::feeding_record ( after, after.types.types [ new_stall ], world::world_read ( after, one, new_stall ), said );
+	report.expect ( stock::text ( said.out.get ( ), said.out.size ( ) ) == "{\"offers\":[{\"cost\":20.0,\"left\":1,\"off\":0.25},{\"cost\":30.0,\"left\":2,\"off\":0.25},{\"cost\":40.0,\"left\":3,\"off\":0.25}],\"prices\":[{\"key\":-3,\"value\":{\"cost\":50.0,\"left\":5,\"off\":0.25}},{\"key\":8,\"value\":{\"cost\":60.0,\"left\":6,\"off\":0.25}}],\"levels\":[1.0,-2.0,3.0],\"ranks\":[{\"key\":0,\"value\":1},{\"key\":4,\"value\":2},{\"key\":255,\"value\":255}],\"turned\":[]}", said.out.get ( ) );
+
+	stock::json_writer empty;
+
+	match::feeding_record ( after, after.types.types [ new_stall ], world::world_read ( after, bare, new_stall ), empty );
+	report.expect ( stock::text ( empty.out.get ( ), empty.out.size ( ) ) == "{\"offers\":[],\"prices\":[],\"levels\":[],\"ranks\":[],\"turned\":[]}", empty.out.get ( ) );
+
+	world::world again;
+
+	world::world_start ( again );
+	binary_listed ( again, true );
+	world::binary_write ( after, bytes );
+	report.expect ( world::binary_read ( again, bytes.data ( ), bytes.count ( ), why ) && world::snapshot_hash ( again ) == world::snapshot_hash ( after ), "lists of an unchanged type are kept byte for byte" );
+
+	const int32_t twice [ 6 ] = { -9, 1, -7, 2, 3, 4 };
+
+	world::store_put ( before.data, lists [ 3 ], twice, sizeof ( twice ) );
+	world::binary_write ( before, bytes );
+
+	if ( !report.expect ( world::binary_read ( after, bytes.data ( ), bytes.count ( ), why ), why.get ( ) ) )
+		return;
+
+	stock::json_writer single;
+
+	match::feeding_record ( after, after.types.types [ new_stall ], world::world_read ( after, one, new_stall ), single );
+	report.expect ( stock::text ( single.out.get ( ), single.out.size ( ) ).find ( "\"ranks\":[{\"key\":0,\"value\":1},{\"key\":3,\"value\":4}]" ) > 0, single.out.get ( ) );
+
+}
+
 void tests::binary_refuses_damaged_files ( check& report ) {
 
 	world::world game;
@@ -172,6 +285,7 @@ void tests::binary_tests ( suite& into ) {
 
 	into.add ( "binary_round_trips_a_world", binary_round_trips_a_world );
 	into.add ( "binary_converts_changed_layouts", binary_converts_changed_layouts );
+	into.add ( "binary_converts_the_items_of_lists", binary_converts_the_items_of_lists );
 	into.add ( "binary_refuses_damaged_files", binary_refuses_damaged_files );
 
 }

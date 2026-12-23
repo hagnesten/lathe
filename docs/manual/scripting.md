@@ -372,6 +372,7 @@ code:
 | A field is added | It takes the value the code gives it |
 | A field becomes another kind of number | The number is converted: rounded for a whole number, held to what the new kind can hold |
 | An array gets shorter or longer | The values that fit are kept, new places take the code's value |
+| The items of a list or the entries of a map change | Each one is brought over by the same rules as a field. When two keys of a map become the same number, the first one stays |
 | A field gets a new name | Write the old one: `[[lathe::was ( speed )]] float pace = 4;` |
 | A type gets a new name | Write the old one: `struct [[lathe::component, lathe::was ( mover )]] walker` |
 | A field or a type is removed | Its values stay in the scene and are kept aside until the code has it again or someone drops them ([editor.md](editor.md#values-without-code)) |

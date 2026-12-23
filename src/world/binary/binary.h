@@ -6,7 +6,7 @@
 #include "world/world/world.h"
 
 #define BINARY_MAGIC 0x444C574Cu
-#define BINARY_VERSION 3u
+#define BINARY_VERSION 4u
 #define BINARY_NAME_MOST 1024
 #define BINARY_VALUES_MOST 268435456
 #define BINARY_EVENTS_MOST 268435456
@@ -27,6 +27,9 @@ namespace world {
 		int32_t offset = 0;
 		int32_t count = 1;
 		int32_t record = -1;
+		field_kind item = field_kind::BUFFER;
+		int32_t item_record = -1;
+		bool keyed = false;
 
 	};
 
@@ -50,6 +53,14 @@ namespace world {
 		const stock::list < binary_type >* types = nullptr;
 		int32_t type = 0;
 		const uint8_t* bytes = nullptr;
+
+	};
+
+	struct binary_list {
+
+		store_handle handle;
+		const binary_field* from = nullptr;
+		const field_record* to = nullptr;
 
 	};
 
@@ -93,7 +104,7 @@ namespace world {
 
 	void binary_part_end ( const stock::list < uint8_t >& out, stock::list < binary_part >* parts, uint64_t key );
 
-	bool binary_read_events ( binary_reader& reader, world& into, const stock::list < binary_type >& types );
+	bool binary_read_events ( binary_reader& reader, world& into, const stock::list < binary_type >& types, stock::list < binary_list >& lists );
 
 	bool binary_read ( world& into, const uint8_t* bytes, int64_t size, stock::text& why );
 
@@ -111,8 +122,14 @@ namespace world {
 
 	bool binary_value ( const binary_older& from, const binary_field& field, int64_t index, double& out );
 
-	void binary_carry ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, uint8_t* out );
+	void binary_carry ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, uint8_t* out, stock::list < binary_list >& lists );
 
-	void binary_convert ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, int32_t to_type, uint8_t* out );
+	void binary_convert ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, int32_t to_type, uint8_t* out, stock::list < binary_list >& lists );
+
+	void binary_convert_field ( const world& in, const stock::list < binary_type >& file_types, const binary_field& from, const uint8_t* old, const field_record& to, uint8_t* out, stock::list < binary_list >& lists );
+
+	bool binary_items_changed ( const world& in, const stock::list < binary_type >& file_types, const binary_field& from, const field_record& to );
+
+	bool binary_convert_items ( world& in, const stock::list < binary_type >& file_types, const binary_list& one );
 
 }
