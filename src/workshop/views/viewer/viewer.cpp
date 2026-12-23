@@ -20,8 +20,12 @@ void workshop::views_viewer ( shell& made ) {
 
 	gui::grow ( ui, box, 1.0f );
 	looking_look ( made.looking, made.at ? made.at->game : nullptr );
+	looking_look_beside ( made.looking.beside, made.at ? made.at->game : nullptr );
 	made.looking.seen = true;
 	views_viewer_bar ( made );
+
+	if ( views_viewer_compared ( made.looking ) )
+		views_viewer_compare ( made );
 
 	if ( !made.looking.problem.empty ( ) ) {
 
@@ -37,17 +41,27 @@ void workshop::views_viewer ( shell& made ) {
 
 	gui::grow ( ui, picture, 1.0f );
 
+	if ( views_viewer_compared ( made.looking ) )
+		views_viewer_names ( made );
+
 	if ( made.looking.film )
 		views_viewer_transport ( made );
 
 	gui::end ( ui );
 
-	if ( !before || made.looking.path.empty ( ) )
+	if ( !before )
 		return;
 
 	const float room [ 4 ] = { before->x, before->y, before->width, before->height };
 
-	views_viewer_pointer ( made, room );
+	made.viewer_drop.seen = !made.looking.letters;
+	made.viewer_drop.x = room [ 0 ];
+	made.viewer_drop.y = room [ 1 ];
+	made.viewer_drop.width = room [ 2 ];
+	made.viewer_drop.height = room [ 3 ];
+
+	if ( !made.looking.path.empty ( ) )
+		views_viewer_pointer ( made, room );
 
 }
 
@@ -82,7 +96,8 @@ void workshop::views_viewer_bar ( shell& made ) {
 
 	} else {
 
-		const char* channels [ LOOKING_CHANNELS ] = { "Color", "Red", "Green", "Blue" };
+		const char* channels [ LOOKING_CHANNELS ] = { "Color", "R", "G", "B" };
+		const char* tips [ LOOKING_CHANNELS ] = { "All colors together", "Red alone", "Green alone", "Blue alone" };
 
 		if ( views_space_mode_button ( made, "Fit", sheet.zoom == 0.0f ) ) {
 
@@ -104,17 +119,100 @@ void workshop::views_viewer_bar ( shell& made ) {
 
 		gui::tip ( ui, ui.nodes.count ( ) - 1, "One pixel of the picture on one of the screen" );
 
-		for ( int32_t i = 0; i < LOOKING_CHANNELS; i++ )
+		for ( int32_t i = 0; i < LOOKING_CHANNELS; i++ ) {
+
 			if ( views_space_mode_button ( made, channels [ i ], sheet.channel == i ) )
 				sheet.channel = i;
 
+			gui::tip ( ui, ui.nodes.count ( ) - 1, tips [ i ] );
+
+		}
+
+		if ( !views_viewer_compared ( sheet ) ) {
+
+			if ( views_space_tool_button ( made, "Compare", "content_compare", gui::glyph::LAYERS, false ) )
+				shell_act ( made, action_line ( "content_compare" ).text ( "path", made.content.picked ) );
+
+			gui::tip ( ui, ui.nodes.count ( ) - 1, "Compare with the picture or film picked in the Content view; dragging it here does the same" );
+
+		}
+
 	}
 
-	int32_t said = gui::label ( ui, looking_facts ( sheet ).get ( ), gui::tone::TEXT_DIM );
+	stock::text facts = views_viewer_compared ( sheet ) ? stock::text ( ) : looking_facts ( sheet );
+	int32_t said = gui::label ( ui, facts.get ( ), gui::tone::TEXT_DIM );
 
 	views_mixer_fill ( ui, said );
 	ui.nodes [ said ].cut_end = true;
 	gui::end ( ui );
+
+}
+
+void workshop::views_viewer_compare ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	looking_sheet& sheet = made.looking;
+
+	int32_t row = gui::row ( ui, "viewer compare", made.look.space );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, row, 0.0f, made.look.control_height );
+
+	if ( views_space_mode_button ( made, "Beside", !sheet.slider ) )
+		shell_act ( made, action_line ( "content_compare" ).text ( "by", "side" ) );
+
+	gui::tip ( ui, ui.nodes.count ( ) - 1, "Show the two next to each other" );
+
+	if ( views_space_mode_button ( made, "Slider", sheet.slider ) )
+		shell_act ( made, action_line ( "content_compare" ).text ( "by", "slider" ) );
+
+	gui::tip ( ui, ui.nodes.count ( ) - 1, "Show the second in the place of the first, right of a line you drag" );
+
+	if ( views_space_mode_button ( made, "Stop comparing", false ) )
+		shell_act ( made, action_line ( "content_compare" ).truth ( "stop", true ) );
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_viewer_names ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t row = gui::row ( ui, "viewer names", made.look.space );
+	int32_t first = gui::label ( ui, looking_facts ( made.looking ).get ( ), gui::tone::TEXT_DIM );
+
+	views_mixer_fill ( ui, first );
+	ui.nodes [ first ].cut_middle = true;
+
+	int32_t second = gui::label ( ui, looking_facts_beside ( made.looking.beside ).get ( ), made.looking.beside.problem.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::DANGER );
+
+	views_mixer_fill ( ui, second );
+	ui.nodes [ second ].cut_middle = true;
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::end ( ui );
+
+}
+
+bool workshop::views_viewer_compared ( const looking_sheet& sheet ) {
+
+	return !sheet.path.empty ( ) && !sheet.letters && !sheet.beside.path.empty ( );
+
+}
+
+void workshop::views_viewer_rooms ( const looking_sheet& sheet, const float* room, float* first, float* second ) {
+
+	float half = stock::floor ( ( room [ 2 ] - VIEWER_GAP ) * 0.5f );
+	bool halved = views_viewer_compared ( sheet ) && !sheet.slider;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		first [ i ] = second [ i ] = room [ i ];
+
+	if ( !halved )
+		return;
+
+	first [ 2 ] = half;
+	second [ 0 ] = room [ 0 ] + room [ 2 ] - half;
+	second [ 2 ] = half;
 
 }
 
@@ -123,7 +221,8 @@ workshop::viewer_box workshop::views_viewer_box ( const looking_sheet& sheet, fl
 	viewer_box made;
 	float wide = static_cast < float > ( stock::max ( sheet.width, 1 ) );
 	float high = static_cast < float > ( stock::max ( sheet.height, 1 ) );
-	float fit = stock::min ( width / wide, height / high );
+	float taller = views_viewer_compared ( sheet ) && sheet.beside.width > 0 ? stock::max ( high, static_cast < float > ( sheet.beside.height ) * wide / static_cast < float > ( sheet.beside.width ) ) : high;
+	float fit = stock::min ( width / wide, height / taller );
 
 	made.zoom = sheet.zoom > 0.0f ? sheet.zoom : fit >= 1.0f ? stock::min ( stock::floor ( fit ), 8.0f ) : fit;
 	made.width = wide * made.zoom;
@@ -135,26 +234,65 @@ workshop::viewer_box workshop::views_viewer_box ( const looking_sheet& sheet, fl
 
 }
 
+workshop::viewer_box workshop::views_viewer_box_beside ( const looking_sheet& sheet, const float* room ) {
+
+	viewer_box first = views_viewer_box ( sheet, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] );
+	viewer_box made = first;
+
+	made.zoom = first.width / static_cast < float > ( stock::max ( sheet.beside.width, 1 ) );
+	made.height = static_cast < float > ( stock::max ( sheet.beside.height, 1 ) ) * made.zoom;
+	made.y = stock::round ( first.y + ( first.height - made.height ) * 0.5f );
+
+	return made;
+
+}
+
 void workshop::views_viewer_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	shell& made = *static_cast < shell* > ( given );
+	looking_sheet& sheet = made.looking;
 	const float room [ 4 ] = { x, y, width, height };
+	float first [ 4 ];
+	float second [ 4 ];
 
 	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( made.look, gui::tone::BACKGROUND ) );
 
-	if ( made.looking.path.empty ( ) || width <= 0.0f || height <= 0.0f )
+	if ( sheet.path.empty ( ) || width <= 0.0f || height <= 0.0f )
 		return;
 
-	graphics::canvas_clip_push ( paint, x, y, width, height );
+	bool compared = views_viewer_compared ( sheet );
+	float line = stock::round ( x + width * sheet.split );
 
-	if ( made.looking.letters )
+	views_viewer_rooms ( sheet, room, first, second );
+
+	if ( sheet.film )
+		views_viewer_roll ( made, paint );
+
+	graphics::canvas_clip_push ( paint, first [ 0 ], y, compared && sheet.slider ? line - x : first [ 2 ], height );
+
+	if ( sheet.letters )
 		views_viewer_letters ( made, paint, room );
-	else if ( made.looking.film )
-		views_viewer_film ( made, paint, room );
-	else
-		views_viewer_picture ( made, paint, room );
+	else if ( sheet.film ? views_viewer_rolled ( made, LOOKING_SCREEN ) : views_viewer_measured ( paint, sheet.path, sheet.width, sheet.height, sheet.problem ) )
+		views_viewer_shown ( made, paint, views_viewer_box ( sheet, first [ 0 ], y, first [ 2 ], height ), first, sheet.film ? stock::text ( LOOKING_SCREEN ) : sheet.path );
 
 	graphics::canvas_clip_pop ( paint );
+
+	if ( !compared )
+		return;
+
+	looking_beside& beside = sheet.beside;
+
+	graphics::canvas_clip_push ( paint, sheet.slider ? line : second [ 0 ], y, sheet.slider ? x + width - line : second [ 2 ], height );
+
+	if ( beside.problem.empty ( ) && ( beside.film ? views_viewer_rolled ( made, LOOKING_SCREEN_BESIDE ) : views_viewer_measured ( paint, beside.path, beside.width, beside.height, beside.problem ) ) )
+		views_viewer_shown ( made, paint, views_viewer_box_beside ( sheet, second ), second, beside.film ? stock::text ( LOOKING_SCREEN_BESIDE ) : beside.path );
+
+	graphics::canvas_clip_pop ( paint );
+
+	if ( sheet.slider )
+		graphics::canvas_rectangle ( paint, line - VIEWER_LINE * 0.5f, y, VIEWER_LINE, height, gui::style_color ( made.look, gui::tone::ACCENT ) );
+	else
+		graphics::canvas_rectangle ( paint, first [ 0 ] + first [ 2 ], y, second [ 0 ] - first [ 0 ] - first [ 2 ], height, gui::style_color ( made.look, gui::tone::PANEL ) );
 
 }
 
@@ -191,58 +329,65 @@ void workshop::views_viewer_squares ( const shell& made, graphics::canvas& paint
 
 }
 
-void workshop::views_viewer_picture ( shell& made, graphics::canvas& paint, const float* room ) {
+bool workshop::views_viewer_measured ( graphics::canvas& paint, const stock::text& path, int32_t& width, int32_t& height, stock::text& problem ) {
 
-	looking_sheet& sheet = made.looking;
-	int32_t at = graphics::pictures_named ( paint.pictures, paint.on, sheet.path, paint.content_root );
-	const float tints [ LOOKING_CHANNELS ] [ 4 ] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
-	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+	int32_t at = graphics::pictures_named ( paint.pictures, paint.on, path, paint.content_root );
 
 	if ( at < 0 )
-		return;
+		return false;
 
 	if ( paint.pictures.slots [ at ].failed ) {
 
-		sheet.problem = paint.pictures.slots [ at ].problem;
+		problem = paint.pictures.slots [ at ].problem;
 
-		return;
+		return false;
 
 	}
 
-	sheet.width = paint.pictures.slots [ at ].width;
-	sheet.height = paint.pictures.slots [ at ].height;
+	width = paint.pictures.slots [ at ].width;
+	height = paint.pictures.slots [ at ].height;
 
-	viewer_box box = views_viewer_box ( sheet, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] );
+	return true;
+
+}
+
+void workshop::views_viewer_shown ( const shell& made, graphics::canvas& paint, const viewer_box& box, const float* room, const stock::text& name ) {
+
+	const float tints [ LOOKING_CHANNELS ] [ 4 ] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
+	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
 	const float center [ 2 ] = { box.x + box.width * 0.5f, box.y + box.height * 0.5f };
 	const float size [ 2 ] = { box.width, box.height };
 
 	views_viewer_squares ( made, paint, box, room );
-	graphics::canvas_game_picture ( paint, sheet.path, center, size, 0.0f, whole, tints [ stock::clamp ( sheet.channel, 0, LOOKING_CHANNELS - 1 ) ], false, false, box.zoom >= 1.0f );
+	graphics::canvas_game_picture ( paint, name, center, size, 0.0f, whole, tints [ stock::clamp ( made.looking.channel, 0, LOOKING_CHANNELS - 1 ) ], false, false, box.zoom >= 1.0f );
 
 }
 
-void workshop::views_viewer_film ( shell& made, graphics::canvas& paint, const float* room ) {
+void workshop::views_viewer_roll ( shell& made, graphics::canvas& paint ) {
 
 	looking_sheet& sheet = made.looking;
 	looking_cinema& cinema = made.cinema;
-	const float tints [ LOOKING_CHANNELS ] [ 4 ] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
-	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
 
 	if ( cinema.full.empty ( ) || sheet.width <= 0 )
 		return;
 
 	play::screening_show_begin ( cinema.films, paint );
 	play::screening_show_one ( cinema.films, sheet.path, stock::text ( LOOKING_SCREEN ), sheet.reel, paint );
+
+	if ( views_viewer_compared ( sheet ) && sheet.beside.film && sheet.beside.width > 0 )
+		play::screening_show_one ( cinema.films, sheet.beside.path, stock::text ( LOOKING_SCREEN_BESIDE ), sheet.reel, paint );
+
 	play::screening_show_end ( cinema.films );
 
-	viewer_box box = views_viewer_box ( sheet, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] );
-	const float center [ 2 ] = { box.x + box.width * 0.5f, box.y + box.height * 0.5f };
-	const float size [ 2 ] = { box.width, box.height };
+}
 
-	views_viewer_squares ( made, paint, box, room );
+bool workshop::views_viewer_rolled ( const shell& made, const char* name ) {
 
-	if ( !cinema.films.screens.empty ( ) && cinema.films.screens.back ( ).sent )
-		graphics::canvas_game_picture ( paint, stock::text ( LOOKING_SCREEN ), center, size, 0.0f, whole, tints [ stock::clamp ( sheet.channel, 0, LOOKING_CHANNELS - 1 ) ], false, false, box.zoom >= 1.0f );
+	for ( const play::screening_screen& one : made.cinema.films.screens )
+		if ( one.name == name )
+			return one.sent;
+
+	return false;
 
 }
 
@@ -353,6 +498,14 @@ void workshop::views_viewer_pointer ( shell& made, const float* room ) {
 	gui::context& ui = made.ui;
 	looking_sheet& sheet = made.looking;
 	bool over = gui::input_hits ( ui.pointer, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] ) && !gui::nodes_over_block ( ui );
+	bool slides = views_viewer_compared ( sheet ) && sheet.slider;
+	bool near = slides && over && stock::abs ( ui.pointer.x - room [ 0 ] - room [ 2 ] * sheet.split ) <= VIEWER_REACH;
+	float first [ 4 ];
+	float second [ 4 ];
+
+	views_viewer_rooms ( sheet, room, first, second );
+
+	const float* under = ui.pointer.x >= second [ 0 ] ? second : first;
 
 	if ( over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
 
@@ -366,20 +519,31 @@ void workshop::views_viewer_pointer ( shell& made, const float* room ) {
 
 		}
 
-		viewer_box box = views_viewer_box ( sheet, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] );
+		viewer_box box = views_viewer_box ( sheet, under [ 0 ], under [ 1 ], under [ 2 ], under [ 3 ] );
 		float zoom = stock::clamp ( box.zoom * stock::pow ( VIEWER_ZOOM, ui.pointer.wheel ), LOOKING_ZOOM_LEAST, LOOKING_ZOOM_MOST );
 		float grown = zoom / box.zoom;
 
-		sheet.moved [ 0 ] = ( ui.pointer.x - room [ 0 ] - room [ 2 ] * 0.5f ) * ( 1.0f - grown ) + sheet.moved [ 0 ] * grown;
-		sheet.moved [ 1 ] = ( ui.pointer.y - room [ 1 ] - room [ 3 ] * 0.5f ) * ( 1.0f - grown ) + sheet.moved [ 1 ] * grown;
+		sheet.moved [ 0 ] = ( ui.pointer.x - under [ 0 ] - under [ 2 ] * 0.5f ) * ( 1.0f - grown ) + sheet.moved [ 0 ] * grown;
+		sheet.moved [ 1 ] = ( ui.pointer.y - under [ 1 ] - under [ 3 ] * 0.5f ) * ( 1.0f - grown ) + sheet.moved [ 1 ] * grown;
 		sheet.zoom = zoom;
 
 	}
 
-	if ( !ui.pointer.down )
-		sheet.grabbed = false;
+	if ( !ui.pointer.down ) {
 
-	if ( over && ui.pointer.down && !ui.was_down && !sheet.letters )
+		sheet.grabbed = false;
+		sheet.split_held = false;
+
+	}
+
+	bool pressed = over && ui.pointer.down && !ui.was_down && !sheet.letters;
+
+	if ( near || sheet.split_held )
+		made.cursor = SHELL_CURSOR_ACROSS;
+
+	if ( pressed && near )
+		sheet.split_held = true;
+	else if ( pressed )
 		sheet.grabbed = true;
 	else if ( sheet.grabbed ) {
 
@@ -387,6 +551,9 @@ void workshop::views_viewer_pointer ( shell& made, const float* room ) {
 		sheet.moved [ 1 ] += ui.pointer.y - sheet.grab [ 1 ];
 
 	}
+
+	if ( sheet.split_held && room [ 2 ] > 0.0f )
+		sheet.split = stock::clamp ( ( ui.pointer.x - room [ 0 ] ) / room [ 2 ], 0.0f, 1.0f );
 
 	sheet.grab [ 0 ] = ui.pointer.x;
 	sheet.grab [ 1 ] = ui.pointer.y;

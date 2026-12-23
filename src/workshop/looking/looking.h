@@ -13,10 +13,25 @@
 #define LOOKING_ZOOM_LEAST 0.02f
 #define LOOKING_ZOOM_MOST 64.0f
 #define LOOKING_SCREEN ".file viewer"
+#define LOOKING_SCREEN_BESIDE ".file viewer beside"
 #define LOOKING_LATE 0.25
 #define LOOKING_SAMPLE "The quick brown fox jumps over the lazy dog 0123456789"
 
 namespace workshop {
+
+	struct looking_beside {
+
+		stock::text path;
+		stock::text full;
+		stock::text problem;
+		int64_t stamp = -1;
+		int64_t size = -1;
+		int32_t width = 0;
+		int32_t height = 0;
+		bool film = false;
+		double length = 0.0;
+
+	};
 
 	struct looking_sheet {
 
@@ -41,6 +56,10 @@ namespace workshop {
 		bool dragged = false;
 		bool seen = false;
 		lathe::film reel;
+		looking_beside beside;
+		bool slider = false;
+		bool split_held = false;
+		float split = 0.5f;
 
 	};
 
@@ -50,6 +69,8 @@ namespace workshop {
 		play::hearing_state hearing;
 		stock::text full;
 		int64_t stamp = -1;
+		stock::text beside;
+		int64_t beside_stamp = -1;
 		int64_t ticked = 0;
 
 	};
@@ -62,13 +83,25 @@ namespace workshop {
 
 	void looking_look ( looking_sheet& sheet, const project* game );
 
+	void looking_look_beside ( looking_beside& beside, const project* game );
+
 	stock::text looking_facts ( const looking_sheet& sheet );
+
+	stock::text looking_facts_beside ( const looking_beside& beside );
 
 	void looking_dark ( looking_cinema& cinema );
 
 	void looking_follow ( looking_sheet& sheet, looking_cinema& cinema, const stock::text& root, bool aloud, bool game );
 
 	bool looking_watch ( action_context& at, const action_values& given, action_result& out );
+
+	bool looking_compare ( action_context& at, const action_values& given, action_result& out );
+
+	stock::text looking_place ( const action_context& at, const action_values& given );
+
+	bool looking_there ( const action_context& at, const stock::text& path, action_result& out );
+
+	void looking_order ( looking_sheet& sheet );
 
 	bool looking_show ( action_context& at, const action_values& given, action_result& out );
 

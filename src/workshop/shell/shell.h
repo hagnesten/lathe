@@ -553,6 +553,7 @@ namespace workshop {
 		dock_box rows_box;
 		drop_area scene_drop;
 		drop_area tree_drop;
+		drop_area viewer_drop;
 		stock::list < float > tab_needs;
 		stock::list < int64_t > tab_views;
 		stock::list < uint8_t > tab_compact;

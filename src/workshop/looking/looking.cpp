@@ -26,6 +26,20 @@ void workshop::looking_register ( action_registry& registry ) {
 			.arguments = { { .name = "path", .tip = "The picture, film or font in the game's folder, such as art/hero.png", .required = true } }
 		},
 		{
+			.name = "content_compare",
+			.title = "Compare with the picture in the File Viewer",
+			.description = "Shows a second picture or film of the game in the File Viewer, beside the first or behind a slider, at the same size and zoom. Films run at the same time. With no path it only changes how the two are shown; stop=true shows the first alone again.",
+			.keywords = "reference side by side before after difference slider",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = looking_compare,
+			.arguments = {
+				{ .name = "path", .tip = "The other picture or film in the game's folder, such as art/hero_reference.png" },
+				{ .name = "by", .kind = argument_kind::CHOICE, .tip = "Beside the first, or in its place right of a slider", .choices = "side slider" },
+				{ .name = "stop", .kind = argument_kind::TRUTH, .tip = "Show the first alone again", .fallback = "false" }
+			}
+		},
+		{
 			.name = "content_watch",
 			.title = "Play or pause the film in the File Viewer",
 			.description = "Plays or pauses the film the File Viewer shows, or moves to a time in it. A film at its end starts again.",
@@ -99,6 +113,28 @@ void workshop::looking_look ( looking_sheet& sheet, const project* game ) {
 
 }
 
+void workshop::looking_look_beside ( looking_beside& beside, const project* game ) {
+
+	stock::text full = game && !beside.path.empty ( ) ? browsing_place ( *game, beside.path ) : stock::text ( );
+	os::file_facts facts;
+	bool found = !full.empty ( ) && os::file_look ( full, facts ) == os::file_error::NONE;
+	int64_t stamp = found ? facts.modified : -1;
+	int64_t size = found ? facts.size : -1;
+
+	if ( full == beside.full && stamp == beside.stamp && size == beside.size )
+		return;
+
+	beside.full = full;
+	beside.stamp = stamp;
+	beside.size = size;
+	beside.width = 0;
+	beside.height = 0;
+	beside.length = 0.0;
+	beside.film = content::kinds_of ( beside.path ) == content::asset_kind::FILM;
+	beside.problem = stock::text ( full.empty ( ) || found ? "" : "The file is missing" );
+
+}
+
 stock::text workshop::looking_facts ( const looking_sheet& sheet ) {
 
 	stock::writer words;
@@ -119,6 +155,26 @@ stock::text workshop::looking_facts ( const looking_sheet& sheet ) {
 
 }
 
+stock::text workshop::looking_facts_beside ( const looking_beside& beside ) {
+
+	stock::writer words;
+
+	if ( !beside.problem.empty ( ) )
+		return stock::writer ( ).add ( beside.path ).add ( ": " ).add ( beside.problem ).take ( );
+
+	if ( beside.width > 0 )
+		words.number ( beside.width ).add ( " x " ).number ( beside.height ).add ( ", " );
+
+	if ( beside.film && beside.length > 0.0 )
+		words.fixed ( beside.length, 2 ).add ( " s, " );
+
+	if ( beside.size >= 0 )
+		words.bytes ( beside.size ).add ( ", " );
+
+	return words.add ( beside.path ).take ( );
+
+}
+
 void workshop::looking_dark ( looking_cinema& cinema ) {
 
 	play::screening_stop ( cinema.films );
@@ -126,6 +182,8 @@ void workshop::looking_dark ( looking_cinema& cinema ) {
 	cinema.films.root = stock::text ( );
 	cinema.full = stock::text ( );
 	cinema.stamp = -1;
+	cinema.beside = stock::text ( );
+	cinema.beside_stamp = -1;
 	cinema.ticked = 0;
 
 }
@@ -138,7 +196,9 @@ void workshop::looking_follow ( looking_sheet& sheet, looking_cinema& cinema, co
 
 	sheet.seen = false;
 
-	if ( !sheet.film || !sheet.problem.empty ( ) || !( sheet.full == cinema.full ) || sheet.stamp != cinema.stamp ) {
+	bool changed = !( sheet.full == cinema.full ) || sheet.stamp != cinema.stamp || !( sheet.beside.full == cinema.beside ) || sheet.beside.stamp != cinema.beside_stamp;
+
+	if ( !sheet.film || !sheet.problem.empty ( ) || changed ) {
 
 		if ( !cinema.full.empty ( ) )
 			looking_dark ( cinema );
@@ -148,6 +208,8 @@ void workshop::looking_follow ( looking_sheet& sheet, looking_cinema& cinema, co
 
 		cinema.full = sheet.full;
 		cinema.stamp = sheet.stamp;
+		cinema.beside = sheet.beside.full;
+		cinema.beside_stamp = sheet.beside.stamp;
 
 	}
 
@@ -165,12 +227,27 @@ void workshop::looking_follow ( looking_sheet& sheet, looking_cinema& cinema, co
 
 	}
 
+	bool sounding = found.channels > 0;
+
 	sheet.width = found.width;
 	sheet.height = found.height;
 	sheet.unheard = found.unheard;
 	play::screening_step ( sheet.reel, sheet.dragged ? 0.0 : step, found.length );
 
-	if ( sheet.reel.playing && found.channels > 0 && !cinema.hearing.mixer.started ( ) )
+	if ( sheet.beside.film && sheet.beside.problem.empty ( ) ) {
+
+		const play::screening_file& other = play::screening_look ( cinema.films, sheet.beside.path );
+
+		sheet.beside.width = other.width;
+		sheet.beside.height = other.height;
+		sheet.beside.length = other.length;
+
+		if ( !other.fine )
+			sheet.beside.problem = other.why;
+
+	}
+
+	if ( sheet.reel.playing && sounding && !cinema.hearing.mixer.started ( ) )
 		play::hearing_start ( cinema.hearing, aloud );
 
 	if ( !cinema.hearing.mixer.started ( ) )
@@ -228,9 +305,111 @@ bool workshop::looking_watch ( action_context& at, const action_values& given, a
 
 }
 
+stock::text workshop::looking_place ( const action_context& at, const action_values& given ) {
+
+	return at.game && *given.get ( "path" ) ? querying_relative ( browsing_root ( *at.game ), stock::path_normalize ( browsing_place ( *at.game, stock::text ( given.get ( "path" ) ) ) ) ) : stock::text ( );
+
+}
+
+bool workshop::looking_there ( const action_context& at, const stock::text& path, action_result& out ) {
+
+	os::file_facts facts;
+
+	if ( os::file_look ( browsing_place ( *at.game, path ), facts ) == os::file_error::NONE )
+		return true;
+
+	out.message = stock::writer ( ).add ( "there is no file " ).add ( path ).take ( );
+
+	return false;
+
+}
+
+bool workshop::looking_compare ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.looking || at.looking->path.empty ( ) || content::kinds_of ( at.looking->path ) == content::asset_kind::FONT ) {
+
+		out.message = stock::text ( "the File Viewer shows no picture or film to compare with" );
+
+		return false;
+
+	}
+
+	looking_sheet& sheet = *at.looking;
+	stock::text path = looking_place ( at, given );
+	content::asset_kind kind = content::kinds_of ( path );
+
+	if ( stock::equal ( given.get ( "stop" ), "true" ) ) {
+
+		sheet.beside = looking_beside ( );
+		out.message = stock::writer ( ).add ( "showing " ).add ( sheet.path ).add ( " alone" ).take ( );
+
+		return true;
+
+	}
+
+	if ( path.empty ( ) && ( sheet.beside.path.empty ( ) || !*given.get ( "by" ) ) ) {
+
+		out.message = stock::text ( "pick another picture or film in the Content view first" );
+
+		return false;
+
+	}
+
+	if ( !path.empty ( ) ) {
+
+		if ( kind != content::asset_kind::PICTURE && kind != content::asset_kind::FILM ) {
+
+			out.message = stock::writer ( ).add ( path ).add ( " is not a picture or a film" ).take ( );
+
+			return false;
+
+		}
+
+		if ( path == sheet.path ) {
+
+			out.message = stock::writer ( ).add ( path ).add ( " is the one shown; pick another in the Content view" ).take ( );
+
+			return false;
+
+		}
+
+		if ( !looking_there ( at, path, out ) )
+			return false;
+
+		sheet.beside = looking_beside ( );
+		sheet.beside.path = path;
+		looking_order ( sheet );
+
+	}
+
+	if ( *given.get ( "by" ) )
+		sheet.slider = stock::equal ( given.get ( "by" ), "slider" );
+
+	if ( at.layout )
+		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::VIEWER ) );
+
+	out.message = stock::writer ( ).add ( "comparing " ).add ( sheet.path ).add ( " with " ).add ( sheet.beside.path ).take ( );
+
+	return true;
+
+}
+
+void workshop::looking_order ( looking_sheet& sheet ) {
+
+	if ( content::kinds_of ( sheet.beside.path ) != content::asset_kind::FILM || content::kinds_of ( sheet.path ) == content::asset_kind::FILM )
+		return;
+
+	stock::text film = sheet.beside.path;
+
+	sheet.beside = looking_beside ( );
+	sheet.beside.path = sheet.path;
+	sheet.path = film;
+
+}
+
 bool workshop::looking_show ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text path = at.game ? querying_relative ( browsing_root ( *at.game ), stock::path_normalize ( browsing_place ( *at.game, stock::text ( given.get ( "path" ) ) ) ) ) : stock::text ( );
+	stock::text path = looking_place ( at, given );
 
 	if ( !at.looking || !at.layout ) {
 
@@ -248,22 +427,26 @@ bool workshop::looking_show ( action_context& at, const action_values& given, ac
 
 	}
 
-	stock::text full = browsing_place ( *at.game, path );
-	os::file_facts facts;
-
-	if ( os::file_look ( full, facts ) != os::file_error::NONE ) {
-
-		out.message = stock::writer ( ).add ( "there is no file " ).add ( path ).take ( );
-
+	if ( !looking_there ( at, path, out ) )
 		return false;
+
+	looking_sheet before = stock::move ( *at.looking );
+	bool compared = content::kinds_of ( path ) != content::asset_kind::FONT && !( path == before.beside.path );
+
+	at.looking->faces = before.faces;
+	looking_clear ( *at.looking );
+	at.looking->sample = before.sample;
+	at.looking->path = path;
+	at.looking->slider = before.slider;
+	at.looking->split = before.split;
+
+	if ( compared ) {
+
+		at.looking->beside.path = before.beside.path;
+		looking_order ( *at.looking );
 
 	}
 
-	stock::text sample = at.looking->sample;
-
-	looking_clear ( *at.looking );
-	at.looking->sample = sample;
-	at.looking->path = path;
 	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::VIEWER ) );
 	out.message = stock::writer ( ).add ( "showing " ).add ( path ).take ( );
 

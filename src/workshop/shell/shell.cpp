@@ -340,6 +340,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	made.rows_panel = -1;
 	made.scene_drop.seen = false;
 	made.tree_drop.seen = false;
+	made.viewer_drop.seen = false;
 
 	shell_drag ( made );
 	shell_bar ( made );
@@ -1674,14 +1675,16 @@ void workshop::shell_carry ( shell& made ) {
 	bool over_scene = made.scene_drop.seen && gui::input_hits ( ui.pointer, made.scene_drop.x, made.scene_drop.y, made.scene_drop.width, made.scene_drop.height );
 	bool over_tree = made.tree_drop.seen && gui::input_hits ( ui.pointer, made.tree_drop.x, made.tree_drop.y, made.tree_drop.width, made.tree_drop.height );
 	content::asset_kind kind = content::kinds_of ( carry.path );
-	gui::glyph shape = kind == content::asset_kind::PICTURE || kind == content::asset_kind::FILM ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : carry.path.ends ( PATTERNS_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
+	bool shown = kind == content::asset_kind::PICTURE || kind == content::asset_kind::FILM;
+	bool over_viewer = shown && made.viewer_drop.seen && gui::input_hits ( ui.pointer, made.viewer_drop.x, made.viewer_drop.y, made.viewer_drop.width, made.viewer_drop.height );
+	gui::glyph shape = shown ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : carry.path.ends ( PATTERNS_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
 	int32_t ghost = gui::overlay ( ui, "carrying", px + SHELL_CARRY_OFFSET, py + SHELL_CARRY_OFFSET, 0.0f, 0.0f, gui::tone::RAISED );
 
 	ui.nodes [ ghost ].padding = made.look.space_small;
 	ui.nodes [ ghost ].gap = made.look.space_small;
 	ui.nodes [ ghost ].outlined = true;
 	gui::with_icon ( ui, gui::label ( ui, stock::path_name ( carry.path ).get ( ) ), shape );
-	gui::label ( ui, over_scene ? "Drop to place it here" : over_tree ? "Drop to place it at the middle of the scene" : "Drag onto the scene or the hierarchy", gui::tone::TEXT_DIM );
+	gui::label ( ui, over_viewer ? ( made.looking.path.empty ( ) ? "Drop to look at it" : "Drop to compare the two" ) : over_scene ? "Drop to place it here" : over_tree ? "Drop to place it at the middle of the scene" : "Drag onto the scene or the hierarchy", gui::tone::TEXT_DIM );
 	gui::end ( ui );
 
 }
@@ -1690,7 +1693,17 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 
 	const drop_area& scene = made.scene_drop;
 	const drop_area& tree = made.tree_drop;
+	const drop_area& viewer = made.viewer_drop;
 	gui::pointer_state at = made.ui.pointer;
+
+	if ( viewer.seen && gui::input_hits ( at, viewer.x, viewer.y, viewer.width, viewer.height ) ) {
+
+		shell_act ( made, action_line ( made.looking.path.empty ( ) ? "content_look" : "content_compare" ).text ( "path", made.carrying.path ) );
+
+		return true;
+
+	}
+
 	action_line line ( "entity_place" );
 
 	line.text ( "path", made.carrying.path );
