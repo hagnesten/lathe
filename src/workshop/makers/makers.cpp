@@ -70,7 +70,7 @@ stock::text workshop::makers_said ( const action_context& at, content::asset_kin
 	int32_t which = makers_of ( kind );
 
 	if ( which < 0 || which >= at.makers.count ( ) || at.makers [ which ].empty ( ) )
-		return stock::text ( "the system's program for it" );
+		return stock::text ( "the system's program" );
 
 	return stock::path_stem ( at.makers [ which ] );
 

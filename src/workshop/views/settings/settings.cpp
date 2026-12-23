@@ -251,7 +251,7 @@ void workshop::views_settings_maker ( shell& made, int32_t which, stock::text& w
 	if ( gui::field_kept ( gui::text_field ( ui, one.name, now.get ( ), typed ) ) && !( typed == now ) )
 		wanted = action_line ( "program_set" ).text ( "kind", one.name ).text ( "path", typed ).take ( );
 
-	gui::field_hint ( ui, at, "The system's program for it" );
+	gui::field_hint ( ui, at, "The system's program" );
 	gui::grow ( ui, at, 1.0f );
 
 	int32_t pick = ui.nodes.count ( );

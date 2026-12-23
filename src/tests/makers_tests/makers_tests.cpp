@@ -48,7 +48,7 @@ void tests::makers_open_files_in_their_program ( check& report ) {
 
 	workshop::action_result said = workshop::actions_command ( registry, at, "content_edit file=art/hero.png" );
 
-	report.expect ( said.fine && said.value == hero && said.message == "this would open hero.png in the system's program for it", said.message.get ( ) );
+	report.expect ( said.fine && said.value == hero && said.message == "this would open hero.png in the system's program", said.message.get ( ) );
 	at.launch = makers_launch_told;
 	said = workshop::actions_command ( registry, at, "content_edit file=art/hero.png" );
 	report.expect ( !said.fine && said.message == stock::writer ( ).add ( hero ).letter ( '|' ).take ( ), said.message.get ( ) );
@@ -65,7 +65,7 @@ void tests::makers_open_files_in_their_program ( check& report ) {
 	os::file_remove ( painter );
 	said = workshop::actions_command ( registry, at, "content_edit file=art/hero.png" );
 	report.expect ( !said.fine && said.message.ends ( "pick the program for pictures again in the settings" ), said.message.get ( ) );
-	report.expect ( workshop::actions_command ( registry, at, "program_set kind=pictures" ).fine && workshop::actions_command ( registry, at, "content_edit file=art/hero.png" ).message.ends ( "in the system's program for it" ), "and the system's own choice comes back" );
+	report.expect ( workshop::actions_command ( registry, at, "program_set kind=pictures" ).fine && workshop::actions_command ( registry, at, "content_edit file=art/hero.png" ).message.ends ( "in the system's program" ), "and the system's own choice comes back" );
 
 }
 
@@ -110,7 +110,7 @@ void tests::makers_are_kept_and_shown ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	assets_settle ( made );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "In painter" ) != nullptr, "the inspector says where a picture is edited" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Opens in painter" ) != nullptr, "the inspector says where a picture is edited" );
 	shell_click ( made, gui::node_kind::BUTTON, "Edit" );
 	report.expect ( made.log.back ( ).starts ( "content_edit file=\"art/hero.png\"" ), made.log.back ( ).get ( ) );
 	noted = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
@@ -118,7 +118,7 @@ void tests::makers_are_kept_and_shown ( check& report ) {
 	workshop::shell_act ( made, "settings_show" );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Edit models in" ) && shell_field ( made, painter.get ( ) ) && shell_hinted ( made, "The system's program for it" ), "the Editor page has a program for each kind" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Edit models in" ) && shell_field ( made, painter.get ( ) ) && shell_hinted ( made, "The system's program" ), "the Editor page has a program for each kind" );
 
 	gui::node theme;
 	gui::node models;

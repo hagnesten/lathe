@@ -681,7 +681,7 @@ void workshop::views_importing_edit ( shell& made ) {
 	int32_t line = gui::row ( ui, "file edit", made.look.space_small );
 
 	gui::align ( ui, line, gui::node_align::CENTER );
-	gui::grow ( ui, gui::label ( ui, stock::writer ( ).add ( "In " ).add ( where ).take ( ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
+	gui::grow ( ui, gui::label ( ui, stock::writer ( ).add ( "Opens in " ).add ( where ).take ( ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
 
 	int32_t button = ui.nodes.count ( );
 
