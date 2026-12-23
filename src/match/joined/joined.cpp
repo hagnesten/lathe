@@ -67,6 +67,7 @@ void match::joined_update ( joined& of, int64_t now, const input::device_frame* 
 	hand.play = of.play;
 	hand.held = held;
 	hand.ahead = ahead;
+	hand.lost = held ? held->changes.lost : 0;
 
 	int64_t before = of.play->ticks;
 
@@ -87,7 +88,10 @@ void match::joined_sample ( void* given, int64_t start, int64_t length, lathe::i
 	if ( hand.held ) {
 
 		frame = *hand.held;
+		input::stamps_prune ( frame.changes, start + hand.ahead );
 		input::stamps_window ( frame.changes, start + hand.ahead, length );
+		frame.changes.lost = hand.lost;
+		hand.lost = 0;
 
 	}
 

@@ -31,6 +31,8 @@ namespace tests {
 
 	void presses_shorter_than_a_tick_reach_the_server_once ( check& report );
 
+	void frames_slower_than_ticks_take_every_press_once ( check& report );
+
 	void play_hosts_the_players_of_the_project ( check& report );
 
 	void profiler_counts_the_networked_game ( check& report );

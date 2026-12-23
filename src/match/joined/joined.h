@@ -41,6 +41,7 @@ namespace match {
 		play::play_state* play = nullptr;
 		const input::device_frame* held = nullptr;
 		int64_t ahead = 0;
+		int32_t lost = 0;
 
 	};
 

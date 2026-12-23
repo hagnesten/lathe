@@ -338,6 +338,85 @@ void tests::presses_shorter_than_a_tick_reach_the_server_once ( check& report ) 
 
 }
 
+void tests::frames_slower_than_ticks_take_every_press_once ( check& report ) {
+
+	world::world authored;
+	play::play_state first;
+	workshop::network_play playing;
+	stock::list < code::module_entry > modules;
+	workshop::network_setup setup;
+	input::device_frame held;
+	input::device_change key;
+	const char* text = "lathe actions 1\naction fire button 0\nbind fire key \"J\"\n";
+	stock::text why;
+
+	world::world_start ( authored );
+	setup.conditions.delay = 40000000ll;
+	setup.conditions.jitter = 5000000ll;
+	setup.conditions.seed = 31;
+	setup.time.rate = 128;
+	setup.first = &first;
+
+	if ( !report.expect ( play::play_controls ( first, text, stock::length ( text ), why ) && workshop::networking_begin ( playing, authored, modules, setup, why ), why.get ( ) ) )
+		return;
+
+	const int64_t frame = 25000000ll;
+	const int64_t tick = 7812500ll;
+	const int64_t second = 1000000000ll;
+	match::joined& guest = *playing.guests [ 0 ];
+	int64_t began = playing.now;
+	int64_t due = began;
+	int64_t next = began + second * 2;
+	int32_t made = 0;
+	int32_t downs = 0;
+	int32_t ups = 0;
+	int32_t most = 0;
+
+	key.kind = input::change_kind::KEY;
+	key.code = static_cast < int32_t > ( input::devices_key_named ( "J" ) );
+
+	for ( int64_t now = began; now < began + second * 8; now += frame ) {
+
+		for ( ; due <= now; due += tick ) {
+
+			match::hosted_tick ( *playing.served, due );
+
+			const lathe::input& taken = playing.served->server.seats [ stock::max ( guest.session.slot, 0 ) ].last.given;
+
+			for ( uint32_t e = 0; e < taken.event_count; e++ ) {
+
+				downs += taken.events [ e ].action == 0 && taken.events [ e ].down != 0 ? 1 : 0;
+				ups += taken.events [ e ].action == 0 && taken.events [ e ].down == 0 ? 1 : 0;
+
+			}
+
+		}
+
+		for ( ; next < now && next < began + second * 7; next += 37000000ll ) {
+
+			key.time = next;
+			key.down = true;
+			input::stamps_add ( held.changes, key );
+			key.time = next + 3000000ll;
+			key.down = false;
+			input::stamps_add ( held.changes, key );
+			made++;
+
+		}
+
+		int64_t before = guest.session.tick;
+
+		match::joined_update ( guest, now, &held, 0 );
+		most = now > began + second ? stock::max ( most, static_cast < int32_t > ( guest.session.tick - before ) ) : 0;
+		input::stamps_prune ( held.changes, guest.session.sampled_to );
+
+	}
+
+	report.expect ( most >= 3, "at 128 ticks and 40 frames a second a frame runs three or four ticks" );
+	report.expect ( made == 136 && downs == made && ups == made, stock::writer ( ).add ( "and each of " ).number ( made ).add ( " presses of 3 ms reaches the server once: " ).number ( downs ).add ( " down and " ).number ( ups ).add ( " up" ).get ( ) );
+
+}
+
 void tests::play_hosts_the_players_of_the_project ( check& report ) {
 
 	journal_bench bench;
@@ -448,6 +527,7 @@ void tests::sessions_tests ( suite& into ) {
 	into.add ( "network_settings_are_kept_checked_and_used", network_settings_are_kept_checked_and_used );
 	into.add ( "hosted_play_takes_every_press_once", hosted_play_takes_every_press_once );
 	into.add ( "presses_shorter_than_a_tick_reach_the_server_once", presses_shorter_than_a_tick_reach_the_server_once );
+	into.add ( "frames_slower_than_ticks_take_every_press_once", frames_slower_than_ticks_take_every_press_once );
 	into.add ( "play_hosts_the_players_of_the_project", play_hosts_the_players_of_the_project );
 	into.add ( "profiler_counts_the_networked_game", profiler_counts_the_networked_game );
 
