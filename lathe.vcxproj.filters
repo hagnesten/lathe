@@ -1267,6 +1267,24 @@
     <Filter Include="src\films\rolling">
       <UniqueIdentifier>{85902B54-3640-206A-6CCC-91FD4AE9C277}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\films\vp8">
+      <UniqueIdentifier>{36E4AEB6-BE31-123B-2C60-D76D34E76F90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp8\decoding">
+      <UniqueIdentifier>{CC23C540-231E-A515-2F42-7768F2C2B8A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp8\drawing">
+      <UniqueIdentifier>{B664F46A-1977-9CBC-8F4A-7E7BAAE9B754}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp8\heading">
+      <UniqueIdentifier>{D4ABEEA5-F360-6FE5-3469-E14F8FCFA960}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp8\moving">
+      <UniqueIdentifier>{8C485276-1E6F-F89C-DE28-FF6C7AFB7700}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp8\state">
+      <UniqueIdentifier>{9886B111-BB4F-D321-61A7-3740CF4564AF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\films\vp9">
       <UniqueIdentifier>{D0D3F2E3-A50B-8B12-E83C-EB1960F69127}</UniqueIdentifier>
     </Filter>
@@ -8886,6 +8904,18 @@
     <ClCompile Include="src\films\rolling\rolling.cpp">
       <Filter>src\films\rolling</Filter>
     </ClCompile>
+    <ClCompile Include="src\films\vp8\decoding\decoding.cpp">
+      <Filter>src\films\vp8\decoding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp8\drawing\drawing.cpp">
+      <Filter>src\films\vp8\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp8\heading\heading.cpp">
+      <Filter>src\films\vp8\heading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp8\moving\moving.cpp">
+      <Filter>src\films\vp8\moving</Filter>
+    </ClCompile>
     <ClCompile Include="src\films\vp9\bits\bits.cpp">
       <Filter>src\films\vp9\bits</Filter>
     </ClCompile>
@@ -16027,6 +16057,21 @@
     </ClInclude>
     <ClInclude Include="src\films\rolling\rolling.h">
       <Filter>src\films\rolling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp8\decoding\decoding.h">
+      <Filter>src\films\vp8\decoding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp8\drawing\drawing.h">
+      <Filter>src\films\vp8\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp8\heading\heading.h">
+      <Filter>src\films\vp8\heading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp8\moving\moving.h">
+      <Filter>src\films\vp8\moving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp8\state\state.h">
+      <Filter>src\films\vp8\state</Filter>
     </ClInclude>
     <ClInclude Include="src\films\vp9\bits\bits.h">
       <Filter>src\films\vp9\bits</Filter>

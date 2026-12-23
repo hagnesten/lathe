@@ -1,5 +1,6 @@
 #include "films/files/ivf/ivf.h"
 #include "films/av1/decoding/decoding.h"
+#include "films/vp8/heading/heading.h"
 #include "films/vp9/decoding/decoding.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
@@ -27,7 +28,7 @@ bool films::ivf_open ( ivf_reading& of, const sound::supply& from, track_set& ou
 	of.rate = stock::read_le32 ( head + 16 );
 	of.per = stock::read_le32 ( head + 20 );
 	made.name = stock::text ( reinterpret_cast < const char* > ( head + 8 ), 4 );
-	made.codec = made.name == "VP90" ? track_codec::VP9 : made.name == "AV01" ? track_codec::AV1 : track_codec::OTHER;
+	made.codec = made.name == "VP80" ? track_codec::VP8 : made.name == "VP90" ? track_codec::VP9 : made.name == "AV01" ? track_codec::AV1 : track_codec::OTHER;
 	made.picture = true;
 	made.width = stock::read_le16 ( head + 12 );
 	made.height = stock::read_le16 ( head + 14 );
@@ -62,7 +63,18 @@ void films::ivf_grow ( ivf_reading& of, int64_t until ) {
 		int32_t seen = stock::min ( one.size, IVF_BEGIN );
 		const uint8_t* start = seen > 0 ? packets_look ( of.from, one.at, seen ) : nullptr;
 
-		one.key = made.packets.empty ( ) || ( start && ( made.codec == track_codec::AV1 ? av1_begins ( start, seen ) : made.codec == track_codec::VP9 && vp9_begins ( start [ 0 ] ) ) );
+		one.hidden = made.codec == track_codec::VP8 && start && !vp8_shows ( start [ 0 ] );
+
+		switch ( start ? made.codec : track_codec::NONE ) {
+
+			case track_codec::VP8: one.key = vp8_begins ( start [ 0 ] ); break;
+			case track_codec::VP9: one.key = vp9_begins ( start [ 0 ] ); break;
+			case track_codec::AV1: one.key = av1_begins ( start, seen ); break;
+			default: break;
+
+		}
+
+		one.key = one.key || made.packets.empty ( );
 		packets_add ( made, one );
 		of.at = one.at + one.size;
 

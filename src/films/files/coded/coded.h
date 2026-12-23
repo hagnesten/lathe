@@ -8,6 +8,7 @@
 #include "films/files/packets/packets.h"
 #include "films/frame/frame.h"
 #include "films/av1/decoding/decoding.h"
+#include "films/vp8/decoding/decoding.h"
 #include "films/vp9/decoding/decoding.h"
 #include "jobs/pool/pool.h"
 #include "sound/sources/supply/supply.h"
@@ -29,6 +30,7 @@ namespace films {
 
 	struct coded_decoder {
 
+		vp8_decoder* vp8 = nullptr;
 		vp9_decoder* vp9 = nullptr;
 		av1_decoder* av1 = nullptr;
 

@@ -64,9 +64,9 @@ bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool
 
 	}
 
-	if ( ( to.picture->codec != track_codec::VP9 && to.picture->codec != track_codec::AV1 ) || to.picture->sealed ) {
+	if ( ( to.picture->codec != track_codec::VP8 && to.picture->codec != track_codec::VP9 && to.picture->codec != track_codec::AV1 ) || to.picture->sealed ) {
 
-		why = to.picture->sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( to.picture->name.get ( ) ) ).add ( "; Lathe reads VP9 and AV1" ).take ( );
+		why = to.picture->sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( to.picture->name.get ( ) ) ).add ( "; Lathe reads VP8, VP9 and AV1" ).take ( );
 		return false;
 
 	}
@@ -230,6 +230,7 @@ const films::raw_picture* films::coded_step ( coded_reader& of, const sound::sup
 
 void films::coded_leave ( coded_decoder& of ) {
 
+	vp8_close ( of.vp8 );
 	vp9_close ( of.vp9 );
 	av1_close ( of.av1 );
 	of = coded_decoder { };
@@ -237,6 +238,14 @@ void films::coded_leave ( coded_decoder& of ) {
 }
 
 const films::raw_picture* films::coded_decode ( coded_decoder& of, const track& from, bool clear, const stock::list < uint8_t >& bytes, jobs::pool& on, stock::text& why ) {
+
+	if ( from.codec == track_codec::VP8 ) {
+
+		of.vp8 = of.vp8 ? of.vp8 : vp8_open ( );
+
+		return vp8_decode ( *of.vp8, bytes.data ( ), bytes.count ( ), on, why );
+
+	}
 
 	if ( from.codec == track_codec::VP9 ) {
 

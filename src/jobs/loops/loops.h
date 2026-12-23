@@ -77,6 +77,25 @@ namespace jobs {
 
 	}
 
+	template < typename body >
+	void parallel_waves ( pool& on, int32_t across, int32_t down, int32_t lag, int64_t grain, const body& run ) {
+
+		for ( int32_t wave = 0; wave < across + lag * ( down - 1 ); wave++ ) {
+
+			int32_t first = wave < across ? 0 : ( wave - across ) / lag + 1;
+			int32_t last = wave / lag < down ? wave / lag : down - 1;
+
+			parallel_for ( on, last - first + 1, grain, [ & ] ( const piece& part ) {
+
+				for ( int32_t y = first + static_cast < int32_t > ( part.begin ); y < first + part.end; y++ )
+					run ( wave - y * lag, y );
+
+			} );
+
+		}
+
+	}
+
 	template < typename type, typename body, typename merge >
 	type parallel_reduce ( pool& on, int64_t count, int64_t grain, const type& start, body run, merge join ) {
 

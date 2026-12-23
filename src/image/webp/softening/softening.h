@@ -18,6 +18,8 @@ namespace image {
 
 	webp_limits webp_limits_of ( const webp_frame& frame, const webp_square& square );
 
+	webp_limits webp_limits_at ( int32_t level, int32_t sharpness );
+
 	void webp_soften_edges ( webp_plane& plane, int32_t x, int32_t y, int32_t side, const webp_limits& limits, bool simple, bool inside );
 
 	void webp_soften_line ( uint8_t* at, int32_t across, int32_t along, int32_t count, int32_t limit, const webp_limits& limits, bool simple, bool square_edge );

@@ -1,7 +1,9 @@
 #pragma once
 #include "tests/suite/suite.h"
 #include "tests/films_tests/films_tests.h"
+#include "films/files/packets/packets.h"
 #include "films/files/reading/reading.h"
+#include "video/coins/coins.h"
 
 #define PACKED_FILMS_TESTS_FRAMES 6
 #define PACKED_FILMS_TESTS_LOOKS 4
@@ -31,7 +33,8 @@ namespace tests {
 		int32_t down = 1;
 		uint32_t seed = 1;
 		uint32_t sums [ PACKED_FILMS_TESTS_FRAMES ] = { };
-		bool av1 = false;
+		films::track_codec codec = films::track_codec::VP9;
+		int32_t kind = 0;
 
 	};
 
@@ -69,6 +72,16 @@ namespace tests {
 
 	void coded_packet_av1 ( uint32_t& state, int32_t which, const coded_look& look, stock::list < uint8_t >& out );
 
+	void coded_change ( video::coin_writer& to, int32_t value, int32_t bits );
+
+	void coded_segments_vp8 ( uint32_t& state, bool key, int32_t step, int32_t level, video::coin_writer& to );
+
+	void coded_odds_vp8 ( uint32_t& state, bool key, video::coin_writer& to );
+
+	void coded_packet_vp8 ( uint32_t& state, int32_t which, const coded_look& look, stock::list < uint8_t >& out );
+
+	const char* coded_name ( const coded_look& look, const char* vp8, const char* vp9, const char* av1 );
+
 	void coded_stream ( const coded_look& look, stock::list < stock::list < uint8_t > >& out );
 
 	void coded_big ( uint64_t value, int32_t count, stock::list < uint8_t >& out );
@@ -99,6 +112,8 @@ namespace tests {
 
 	extern const coded_look coded_looks_av1 [ PACKED_FILMS_TESTS_LOOKS ];
 
+	extern const coded_look coded_looks_vp8 [ PACKED_FILMS_TESTS_LOOKS ];
+
 	bool coded_match ( const coded_look& look, int32_t threads, stock::text& said );
 
 	void coded_plain_sound ( coded_film& film );
@@ -110,6 +125,14 @@ namespace tests {
 	void vp9_pictures_match_other_decoders ( check& report );
 
 	void av1_pictures_match_other_decoders ( check& report );
+
+	void vp8_pictures_match_other_decoders ( check& report );
+
+	void vp8_pictures_are_the_ones_their_writer_kept ( check& report );
+
+	void vp8_films_pass_over_hidden_pictures ( check& report );
+
+	void vp8_survives_damage ( check& report );
 
 	void av1_films_start_from_what_their_file_says ( check& report );
 

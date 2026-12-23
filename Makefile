@@ -407,6 +407,10 @@ SOURCES = \
 	src/films/frame/frame.cpp \
 	src/films/making/making.cpp \
 	src/films/rolling/rolling.cpp \
+	src/films/vp8/decoding/decoding.cpp \
+	src/films/vp8/drawing/drawing.cpp \
+	src/films/vp8/heading/heading.cpp \
+	src/films/vp8/moving/moving.cpp \
 	src/films/vp9/bits/bits.cpp \
 	src/films/vp9/blocks/blocks.cpp \
 	src/films/vp9/chances/chances.cpp \
@@ -2817,6 +2821,11 @@ HEADERS = \
 	src/films/making/making.h \
 	src/films/picture/picture.h \
 	src/films/rolling/rolling.h \
+	src/films/vp8/decoding/decoding.h \
+	src/films/vp8/drawing/drawing.h \
+	src/films/vp8/heading/heading.h \
+	src/films/vp8/moving/moving.h \
+	src/films/vp8/state/state.h \
 	src/films/vp9/bits/bits.h \
 	src/films/vp9/blocks/blocks.h \
 	src/films/vp9/chances/chances.h \

@@ -112,23 +112,4 @@ namespace video {
 
 	}
 
-	template < typename body >
-	void vp8_waves ( const vp8_writer& of, int32_t lag, jobs::pool& on, const body& run ) {
-
-		for ( int32_t wave = 0; wave < of.across + lag * ( of.down - 1 ); wave++ ) {
-
-			int32_t first = wave < of.across ? 0 : ( wave - of.across ) / lag + 1;
-			int32_t last = wave / lag < of.down ? wave / lag : of.down - 1;
-
-			jobs::parallel_for ( on, last - first + 1, VP8_WRITING_GRAIN, [ & ] ( const jobs::piece& part ) {
-
-				for ( int32_t y = first + static_cast < int32_t > ( part.begin ); y < first + part.end; y++ )
-					run ( wave - y * lag, y );
-
-			} );
-
-		}
-
-	}
-
 }

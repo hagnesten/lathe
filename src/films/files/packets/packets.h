@@ -16,6 +16,7 @@ namespace films {
 	enum class track_codec : uint8_t {
 
 		NONE,
+		VP8,
 		VP9,
 		AV1,
 		OPUS,

@@ -132,6 +132,12 @@ namespace image {
 
 	void webp_square_read ( webp_frame& frame, int32_t x, int32_t y );
 
+	uint8_t webp_segment_read ( webp_frame& frame );
+
+	void webp_modes_read ( webp_frame& frame, int32_t x, webp_mode& luma, webp_mode& chroma, uint8_t* modes );
+
+	void webp_square_skip ( webp_frame& frame, int32_t x, bool split );
+
 	bool webp_square_tokens ( webp_frame& frame, webp_odds& in, int32_t x, const webp_steps& steps, bool split, int16_t* values );
 
 	int32_t webp_tokens ( webp_odds& in, const uint8_t odds [ WEBP_BANDS ] [ WEBP_NEIGHBORS ] [ WEBP_TOKEN_ODDS ], int32_t first, int32_t neighbors, const int32_t* steps, int16_t* values );

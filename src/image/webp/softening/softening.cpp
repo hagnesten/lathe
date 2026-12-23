@@ -29,24 +29,29 @@ void image::webp_soften ( webp_frame& frame ) {
 
 image::webp_limits image::webp_limits_of ( const webp_frame& frame, const webp_square& square ) {
 
-	webp_limits made;
 	int32_t level = frame.level;
 
 	if ( frame.level == 0 )
-		return made;
+		return webp_limits ( );
 
 	if ( frame.segmented )
 		level = stock::clamp ( frame.segments [ square.segment ].level + ( frame.segment_exact ? 0 : level ), 0, 63 );
 
-	level = stock::clamp ( level + frame.level_change + ( square.split ? frame.split_change : 0 ), 0, 63 );
+	return webp_limits_at ( stock::clamp ( level + frame.level_change + ( square.split ? frame.split_change : 0 ), 0, 63 ), frame.sharpness );
+
+}
+
+image::webp_limits image::webp_limits_at ( int32_t level, int32_t sharpness ) {
+
+	webp_limits made;
 
 	if ( level == 0 )
 		return made;
 
 	made.beside = level;
 
-	if ( frame.sharpness > 0 )
-		made.beside = stock::min ( level >> ( frame.sharpness > 4 ? 2 : 1 ), 9 - frame.sharpness );
+	if ( sharpness > 0 )
+		made.beside = stock::min ( level >> ( sharpness > 4 ? 2 : 1 ), 9 - sharpness );
 
 	made.beside = stock::max ( made.beside, 1 );
 	made.outer = ( level + 2 ) * 2 + made.beside;

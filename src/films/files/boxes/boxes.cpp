@@ -240,6 +240,7 @@ void films::boxes_known ( track& to, uint32_t name ) {
 
 	switch ( name ) {
 
+		case BOXES_NAME ( 'v', 'p', '0', '8' ): to.codec = track_codec::VP8; break;
 		case BOXES_NAME ( 'v', 'p', '0', '9' ): to.codec = track_codec::VP9; break;
 		case BOXES_NAME ( 'a', 'v', '0', '1' ): to.codec = track_codec::AV1; break;
 		case BOXES_NAME ( 'O', 'p', 'u', 's' ): to.codec = track_codec::OPUS; break;

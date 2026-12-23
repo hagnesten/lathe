@@ -82,10 +82,10 @@ bool video::vp8_write ( vp8_writer& of, const uint8_t* rgba, int32_t step, bool 
 	}
 
 	planes_colors ( rgba, of.width, of.height, on, of.wanted );
-	vp8_waves ( of, 1, on, [ & ] ( int32_t x, int32_t y ) { vp8_choose ( of, x, y ); } );
+	jobs::parallel_waves ( on, of.across, of.down, 1, VP8_WRITING_GRAIN, [ & ] ( int32_t x, int32_t y ) { vp8_choose ( of, x, y ); } );
 
 	if ( of.level > 0 )
-		vp8_waves ( of, 2, on, [ & ] ( int32_t x, int32_t y ) { vp8_soften ( of, x, y ); } );
+		jobs::parallel_waves ( on, of.across, of.down, 2, VP8_WRITING_GRAIN, [ & ] ( int32_t x, int32_t y ) { vp8_soften ( of, x, y ); } );
 
 	for ( int32_t i = 0; i < 3; i++ )
 		planes_keep ( of.made [ i ], on, of.before [ i ] );

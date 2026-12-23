@@ -251,7 +251,7 @@ void image::webp_frame_steps ( webp_frame& frame ) {
 
 	for ( webp_segment& one : frame.segments ) {
 
-		int32_t base = frame.segmented && frame.segment_exact ? one.step : shared + one.step;
+		int32_t base = !frame.segmented ? shared : one.step + ( frame.segment_exact ? 0 : shared );
 
 		one.steps.luma [ 0 ] = webp_first_steps [ stock::clamp ( base + changes [ 0 ], 0, WEBP_STEPS - 1 ) ];
 		one.steps.luma [ 1 ] = webp_other_steps [ stock::clamp ( base, 0, WEBP_STEPS - 1 ) ];
@@ -290,18 +290,43 @@ bool image::webp_frame_parts ( const uint8_t* bytes, int64_t size, webp_frame& f
 
 void image::webp_square_read ( webp_frame& frame, int32_t x, int32_t y ) {
 
-	webp_odds& head = frame.head;
 	webp_square made;
 	webp_mode luma = webp_mode::FLAT;
 	webp_mode chroma = webp_mode::FLAT;
 	uint8_t modes [ 16 ] = { };
 	int16_t values [ 25 * 16 ] = { };
-	uint8_t* above = frame.above_modes.data ( ) + x * 4;
 
 	if ( frame.segment_map )
-		made.segment = static_cast < uint8_t > ( head.flag ( frame.segment_odds [ 0 ] ) ? 2 + ( head.flag ( frame.segment_odds [ 2 ] ) ? 1 : 0 ) : head.flag ( frame.segment_odds [ 1 ] ) ? 1 : 0 );
+		made.segment = webp_segment_read ( frame );
 
-	bool skipped = frame.may_skip && head.flag ( frame.skip_odds );
+	bool skipped = frame.may_skip && frame.head.flag ( frame.skip_odds );
+
+	webp_modes_read ( frame, x, luma, chroma, modes );
+	made.split = luma == webp_mode::SPLIT;
+	made.empty = skipped || !webp_square_tokens ( frame, frame.parts [ y % frame.part_count ], x, frame.segments [ made.segment ].steps, made.split, values );
+
+	if ( skipped )
+		webp_square_skip ( frame, x, made.split );
+
+	webp_draw_luma ( frame, x, y, luma, modes, values );
+	webp_draw_chroma ( frame.planes [ 1 ], x, y, chroma, values + 16 * 16 );
+	webp_draw_chroma ( frame.planes [ 2 ], x, y, chroma, values + 20 * 16 );
+	frame.squares.push ( made );
+
+}
+
+uint8_t image::webp_segment_read ( webp_frame& frame ) {
+
+	bool high = frame.head.flag ( frame.segment_odds [ 0 ] );
+
+	return static_cast < uint8_t > ( ( high ? 2 : 0 ) + ( frame.head.flag ( frame.segment_odds [ high ? 2 : 1 ] ) ? 1 : 0 ) );
+
+}
+
+void image::webp_modes_read ( webp_frame& frame, int32_t x, webp_mode& luma, webp_mode& chroma, uint8_t* modes ) {
+
+	webp_odds& head = frame.head;
+	uint8_t* above = frame.above_modes.data ( ) + x * 4;
 
 	if ( !head.flag ( 145 ) )
 		luma = webp_mode::SPLIT;
@@ -324,25 +349,14 @@ void image::webp_square_read ( webp_frame& frame, int32_t x, int32_t y ) {
 	if ( head.flag ( 142 ) )
 		chroma = !head.flag ( 114 ) ? webp_mode::DOWN : head.flag ( 183 ) ? webp_mode::SLOPE : webp_mode::ACROSS;
 
-	made.split = luma == webp_mode::SPLIT;
-	made.empty = skipped || !webp_square_tokens ( frame, frame.parts [ y % frame.part_count ], x, frame.segments [ made.segment ].steps, made.split, values );
-
-	if ( skipped ) {
-
-		uint8_t* filled = frame.above_filled.data ( ) + x * 9;
-
-		stock::bytes_zero ( filled, made.split ? 8 : 9 );
-		stock::bytes_zero ( frame.left_filled, made.split ? 8 : 9 );
-
-	}
-
-	webp_draw_luma ( frame, x, y, luma, modes, values );
-	webp_draw_chroma ( frame.planes [ 1 ], x, y, chroma, values + 16 * 16 );
-	webp_draw_chroma ( frame.planes [ 2 ], x, y, chroma, values + 20 * 16 );
-	frame.squares.push ( made );
-
 }
 
+void image::webp_square_skip ( webp_frame& frame, int32_t x, bool split ) {
+
+	stock::bytes_zero ( frame.above_filled.data ( ) + x * 9, split ? 8 : 9 );
+	stock::bytes_zero ( frame.left_filled, split ? 8 : 9 );
+
+}
 bool image::webp_square_tokens ( webp_frame& frame, webp_odds& in, int32_t x, const webp_steps& steps, bool split, int16_t* values ) {
 
 	uint8_t* above = frame.above_filled.data ( ) + x * 9;
