@@ -26,10 +26,15 @@
 #include "input/moments/moments.h"
 
 #define CLIENT_SIDE_PREDICTED 128
+#define CLIENT_SIDE_PREDICTED_MOST 1024
 #define CLIENT_SIDE_RESYNC 16
+#define CLIENT_SIDE_RESYNC_SECONDS 0.1
+#define CLIENT_SIDE_LEAD_SECONDS 0.015
+#define CLIENT_SIDE_LEAD_MOST 0.05
 #define CLIENT_SIDE_CATCH 0.1
 #define CLIENT_SIDE_EASE 0.05
 #define CLIENT_SIDE_STEER 0.05
+#define CLIENT_SIDE_STEER_SECOND 3.2
 #define CLIENT_SIDE_STEER_MOST 0.25
 
 namespace net {
@@ -156,6 +161,10 @@ namespace net {
 	int32_t client_side_update ( client_side& of, int64_t now, const input_source& from );
 
 	double client_side_interval ( const client_side& of );
+
+	int64_t client_side_ticks ( const client_side& of, double seconds, int64_t least );
+
+	int64_t client_side_lead ( const client_side& of );
 
 	int32_t client_side_update ( client_side& of, int64_t now, const lathe::input* local );
 

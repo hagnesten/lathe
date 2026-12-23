@@ -2,19 +2,19 @@
 #include "net/replication/messages/messages.h"
 #include "stock/math/scalar/scalar.h"
 
-void net::inputs_start ( input_ring& of ) {
+void net::inputs_start ( input_ring& of, int32_t ticks ) {
 
 	of.slots.clear ( );
-	of.slots.resize ( INPUTS_RING );
+	of.slots.resize ( ticks );
 
 }
 
 void net::inputs_put ( input_ring& of, const input_command& one ) {
 
-	if ( of.slots.count ( ) != INPUTS_RING || one.tick < 0 )
+	if ( of.slots.empty ( ) || one.tick < 0 )
 		return;
 
-	input_command& slot = of.slots [ static_cast < int32_t > ( one.tick % INPUTS_RING ) ];
+	input_command& slot = of.slots [ static_cast < int32_t > ( one.tick % of.slots.count ( ) ) ];
 
 	slot = one;
 	slot.used = true;
@@ -23,10 +23,10 @@ void net::inputs_put ( input_ring& of, const input_command& one ) {
 
 const net::input_command* net::inputs_at ( const input_ring& of, int64_t tick ) {
 
-	if ( of.slots.count ( ) != INPUTS_RING || tick < 0 )
+	if ( of.slots.empty ( ) || tick < 0 )
 		return nullptr;
 
-	const input_command& slot = of.slots [ static_cast < int32_t > ( tick % INPUTS_RING ) ];
+	const input_command& slot = of.slots [ static_cast < int32_t > ( tick % of.slots.count ( ) ) ];
 
 	return slot.used && slot.tick == tick ? &slot : nullptr;
 

@@ -308,7 +308,7 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 				report.same ( taken [ i ].count, made [ i ].count, "each press of a bot counts once on the server" );
 
 			report.same ( agreeing, 4, "every client's scoreboard agrees with the server's" );
-			report.same ( hash, "5f0de2404cf34101", "the server's replicated state ends in the same bits on every system and build" );
+			report.same ( hash, "7b23f14a4ea76a22", "the server's replicated state ends in the same bits on every system and build" );
 
 		}
 

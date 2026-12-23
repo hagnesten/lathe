@@ -309,7 +309,7 @@ The `input` resource holds the same on the computer of the player who pressed it
 
 The server checks what a command claims. It refuses one whose changes are out of order, name an action that does not exist, or are more than a tick can hold. It keeps no more changes than the project allows, moves actions marked `whole` to the tick's start whatever the client says, leaves out presses that break an action's `wait` or `alone` ([input.md](input.md)), and holds a view that claims to show a tick the server has not run yet to the newest one it has.
 
-The client runs a little ahead of the server so its commands arrive before they are needed: the server reports how early they arrive, and the client ticks slightly faster or slower to keep them two ticks early. If it falls far out of step it jumps back in.
+The client runs a little ahead of the server so its commands arrive before they are needed: the server reports how early they arrive, and the client ticks slightly faster or slower to keep them two ticks or 15 ms early, whichever is more, and up to 50 ms early on an uneven connection. If it falls far out of step it jumps back in.
 
 The server also reports timing no hand keeps. Fingers vary by many milliseconds from one press to the next, a script does not. When twelve lengths in a row differ by less than 2 ms, it sends the game code the event `lathe::net_odd`, and a dedicated server prints a line:
 
@@ -397,7 +397,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 | `snapshot_every` | 1 | ticks between the snapshots each client is sent, 1 to 64. More saves bandwidth and draws others later |
 | `drawn_behind` | 2 | how many snapshots behind the newest the other players are drawn, 0 to 16. Fewer shows them sooner; a late or lost packet then shows as a stop |
 | `drawn_behind_most` | 150 | the most milliseconds others are drawn behind for a player with an [uneven connection](#interpolation) or who asked for it, 0 to 1000; 0 always keeps to `drawn_behind` |
-| `rewind_most` | 300 | how many milliseconds back a shot can put others, 0 to 1000. A shooter needs the round trip plus the time others are drawn behind; past this, shots miss moving targets. A lower cap favors the players shot at, who are hit less often after reaching cover; 0 never puts anyone back |
+| `rewind_most` | 300 | how many milliseconds back a shot can put others, 0 to 1000. A shooter needs the round trip, the time commands arrive early and the time others are drawn behind; past this, shots miss moving targets. A lower cap favors the players shot at, who are hit less often after reaching cover; 0 never puts anyone back |
 | `send_distance` | 0 | meters around a player's own entity that the player is sent, 0 for everything; `net_entity.distance` overrides it for one entity |
 | `client_rate` | 128 | the most kilobytes a second each client is sent, 8 to 100000. The server slows below it by itself when packets are lost |
 | `level_rate` | 4000 | the most kilobytes a second a joining player is sent of a [level](#levels-a-player-does-not-have) it does not have, 8 to 100000 |

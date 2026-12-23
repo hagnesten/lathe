@@ -218,10 +218,10 @@ bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* 
 	if ( bench.seed != 0 )
 		stock::bytes_copy ( world::resource_add ( bench.server, bench.server.types.random_settings ), &bench.seed, 8 );
 
-	double step = 1.0 / PREDICTION_RATE;
+	double step = 1.0 / bench.rate;
 
 	stock::bytes_copy ( world::resource_add ( bench.server, bench.server.types.tick ), &step, 8 );
-	bench.step = 1000000000ll / PREDICTION_RATE;
+	bench.step = 1000000000ll / bench.rate;
 
 	const char* names [ 3 ] = { "test_move", "test_targets", "test_fire" };
 	const world::system_run runs [ 3 ] = { prediction_move, prediction_targets, prediction_fire };
@@ -267,7 +267,7 @@ bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* 
 
 	lathe::input idle;
 
-	for ( int32_t i = 0; i < PREDICTION_RATE * 3 && !bench.player.welcomed; i++ )
+	for ( int32_t i = 0; i < bench.rate * 3 && !bench.player.welcomed; i++ )
 		prediction_step ( bench, idle );
 
 	if ( !bench.player.welcomed )
@@ -279,7 +279,7 @@ bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* 
 	bench.avatar = world::world_create_with ( bench.server, types, 5 );
 	stock::bytes_copy ( world::world_write ( bench.server, bench.avatar, bench.server.types.net_entity ) + 4, &owner, 4 );
 
-	for ( int32_t i = 0; i < PREDICTION_RATE * 3 && !net::client_side_owned ( bench.player ).valid ( ); i++ )
+	for ( int32_t i = 0; i < bench.rate * 3 && !net::client_side_owned ( bench.player ).valid ( ); i++ )
 		prediction_step ( bench, idle );
 
 	return net::client_side_owned ( bench.player ).valid ( );
@@ -303,7 +303,9 @@ void tests::prediction_step ( prediction_bench& bench, const lathe::input& given
 
 	}
 
-	net::client_side_update ( bench.player, bench.now, &given );
+	if ( bench.authority.tick % bench.each == 0 )
+		net::client_side_update ( bench.player, bench.now, &given );
+
 	bench.now += bench.step;
 
 }
@@ -1106,6 +1108,52 @@ void tests::a_client_draws_from_the_seed_the_server_started_with ( check& report
 
 }
 
+void tests::every_tick_rate_holds_over_an_uneven_connection ( check& report ) {
+
+	const int32_t rates [ 5 ] = { 20, 64, 128, 500, 1000 };
+
+	for ( int32_t rate : rates ) {
+
+		prediction_bench bench;
+		net::sim_settings rough;
+		lathe::input given;
+
+		bench.rate = rate;
+		bench.each = stock::max ( rate / 250, 1 );
+		rough.delay = 80000000ll;
+		rough.jitter = 10000000ll;
+		rough.loss = 0.02f;
+		rough.seed = 1911;
+
+		if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), stock::writer ( ).add ( "a player joins at " ).number ( rate ).add ( " ticks a second" ).get ( ) ) )
+			return;
+
+		given.move = { 0.6f, 0.8f };
+
+		for ( int32_t i = 0; i < rate * 2; i++ )
+			prediction_step ( bench, given );
+
+		const net::seat& seat = bench.authority.seats [ bench.player.slot ];
+		int64_t missing = seat.missing;
+		int64_t resyncs = bench.player.resyncs;
+		int64_t corrections = bench.player.corrections;
+
+		for ( int32_t i = 0; i < rate * 5; i++ ) {
+
+			given.move.x = i / ( rate / 2 ) % 2 == 0 ? 0.6f : -0.6f;
+			prediction_step ( bench, given );
+
+		}
+
+		stock::writer said;
+
+		said.add ( "in five seconds at " ).number ( rate ).add ( " ticks a second " ).number ( seat.missing - missing ).add ( " inputs came late, " ).number ( bench.player.resyncs - resyncs ).add ( " jumps, " ).number ( bench.player.corrections - corrections ).add ( " corrections, " ).number ( bench.player.tick - bench.authority.tick ).add ( " ticks ahead" );
+		report.expect ( seat.missing - missing <= rate / 20 && bench.player.resyncs == resyncs, said.get ( ) );
+
+	}
+
+}
+
 void tests::client_refuses_a_server_with_other_game_code ( check& report ) {
 
 	prediction_bench bench;
@@ -1168,6 +1216,7 @@ void tests::prediction_tests ( suite& into ) {
 	into.add ( "corrections_fade_without_a_jump", corrections_fade_without_a_jump );
 	into.add ( "server_holds_a_view_from_the_future_to_its_present", server_holds_a_view_from_the_future_to_its_present );
 	into.add ( "a_client_draws_from_the_seed_the_server_started_with", a_client_draws_from_the_seed_the_server_started_with );
+	into.add ( "every_tick_rate_holds_over_an_uneven_connection", every_tick_rate_holds_over_an_uneven_connection );
 	into.add ( "client_refuses_a_server_with_other_game_code", client_refuses_a_server_with_other_game_code );
 
 }

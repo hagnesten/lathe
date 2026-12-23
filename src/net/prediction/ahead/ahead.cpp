@@ -217,7 +217,7 @@ void net::ahead_join ( client_side& of, uint32_t net, world::entity one ) {
 	made.leaving = false;
 	made.crossing = true;
 	made.history.clear ( );
-	made.history.resize ( CLIENT_SIDE_PREDICTED );
+	made.history.resize ( of.history.count ( ) );
 	mirror_find ( of.replicas, net, false )->ahead = true;
 
 }
@@ -258,7 +258,7 @@ bool net::ahead_right ( const client_side& of, int64_t tick ) {
 
 	for ( const ahead_body& one : of.ahead.bodies ) {
 
-		const ahead_state* kept = one.leaving ? nullptr : &one.history [ static_cast < int32_t > ( tick % CLIENT_SIDE_PREDICTED ) ];
+		const ahead_state* kept = one.leaving ? nullptr : &one.history [ static_cast < int32_t > ( tick % one.history.count ( ) ) ];
 		const entity_state* truth = kept ? ahead_truth ( of, one.net ) : nullptr;
 
 		if ( kept && ( kept->tick != tick || ( truth && !state_close ( of.replicas.catalog, kept->state, *truth, of.settings.close ) ) ) )
@@ -312,7 +312,7 @@ void net::ahead_put ( client_side& of, int64_t tick ) {
 		if ( one.leaving )
 			continue;
 
-		ahead_state& kept = one.history [ static_cast < int32_t > ( tick % CLIENT_SIDE_PREDICTED ) ];
+		ahead_state& kept = one.history [ static_cast < int32_t > ( tick % one.history.count ( ) ) ];
 		const entity_state* truth = ahead_truth ( of, one.net );
 
 		if ( truth )
@@ -335,7 +335,7 @@ void net::ahead_keep ( client_side& of, int64_t tick ) {
 		if ( one.leaving || !world::entities_alive ( of.in->entities, one.local ) )
 			continue;
 
-		ahead_state& kept = one.history [ static_cast < int32_t > ( tick % CLIENT_SIDE_PREDICTED ) ];
+		ahead_state& kept = one.history [ static_cast < int32_t > ( tick % one.history.count ( ) ) ];
 
 		kept.tick = tick;
 		ahead_tell_one ( *of.in, one.local );
@@ -349,7 +349,7 @@ void net::ahead_take ( client_side& of ) {
 
 	for ( const ahead_body& one : of.ahead.bodies ) {
 
-		const ahead_state* kept = one.leaving ? nullptr : &one.history [ static_cast < int32_t > ( of.tick % CLIENT_SIDE_PREDICTED ) ];
+		const ahead_state* kept = one.leaving ? nullptr : &one.history [ static_cast < int32_t > ( of.tick % one.history.count ( ) ) ];
 
 		if ( !kept || kept->tick != of.tick || !world::entities_alive ( of.in->entities, one.local ) )
 			continue;

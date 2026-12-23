@@ -213,6 +213,7 @@ void tests::a_shot_hits_the_part_the_shooter_saw ( check& report ) {
 
 	animation::animator_input input;
 
+	bench.duel.authority.settings.history = ACTING_HISTORY;
 	play::characters_input_read ( bench.duel.server, world::world_read ( bench.duel.server, bench.hero, bench.duel.server.types.animator_3d ), input );
 	animation::animators_value_set ( input, animation::machines_key ( "speed" ), 4.0f );
 	play::characters_input_write ( bench.duel.server, bench.hero, input );

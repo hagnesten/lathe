@@ -12,6 +12,7 @@
 #define ACTING_ASIDE 1.0
 #define ACTING_TORSO 1.2
 #define ACTING_STRIDE 4.0f
+#define ACTING_HISTORY 340000000ll
 
 namespace tests {
 

@@ -26,6 +26,8 @@ namespace tests {
 		int32_t tally = TYPES_NONE;
 		world::entity avatar;
 		uint64_t seed = 0;
+		int32_t rate = PREDICTION_RATE;
+		int32_t each = 1;
 		stock::list < stock::list < double > > positions;
 
 	};
@@ -91,6 +93,8 @@ namespace tests {
 	void server_holds_a_view_from_the_future_to_its_present ( check& report );
 
 	void a_client_draws_from_the_seed_the_server_started_with ( check& report );
+
+	void every_tick_rate_holds_over_an_uneven_connection ( check& report );
 
 	void client_refuses_a_server_with_other_game_code ( check& report );
 

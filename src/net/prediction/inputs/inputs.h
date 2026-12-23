@@ -44,7 +44,7 @@ namespace net {
 
 	};
 
-	void inputs_start ( input_ring& of );
+	void inputs_start ( input_ring& of, int32_t ticks = INPUTS_RING );
 
 	void inputs_put ( input_ring& of, const input_command& one );
 
