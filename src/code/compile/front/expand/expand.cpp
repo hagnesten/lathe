@@ -1079,7 +1079,7 @@ bool code::expand_find_include ( expander& into, const stock::text& asked, bool 
 
 	}
 
-	if ( angled && !next && own_headers_find ( into, plain, true, found ) )
+	if ( angled && !next && own_headers_find ( into, plain, false, found ) )
 		return true;
 
 	if ( next && current >= 0 )
@@ -1100,7 +1100,7 @@ bool code::expand_find_include ( expander& into, const stock::text& asked, bool 
 
 	}
 
-	return !next && own_headers_find ( into, plain, false, found );
+	return !next && own_headers_find ( into, plain, true, found );
 
 }
 

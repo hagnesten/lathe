@@ -36,6 +36,8 @@ namespace tests {
 
 	void c_23_headers_are_there_everywhere ( check& report );
 
+	void c_math_follows_the_type_it_is_given ( check& report );
+
 	void c_mistakes_are_refused ( check& report );
 
 	void c_language_tests ( suite& into );

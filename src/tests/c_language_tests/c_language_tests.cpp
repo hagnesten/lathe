@@ -480,6 +480,25 @@ void tests::c_23_headers_are_there_everywhere ( check& report ) {
 
 }
 
+void tests::c_math_follows_the_type_it_is_given ( check& report ) {
+
+	c_language_program ( "#include <tgmath.h>\n" R"(
+		int main ( void ) {
+			float small = 4;
+			double wide = 4;
+			int whole = 9;
+			if ( sizeof sqrt ( small ) != 4 || sizeof sqrt ( wide ) != 8 || sizeof sqrt ( whole ) != 8 || sizeof fmax ( small, small ) != 4 || sizeof fmax ( small, wide ) != 8 ) return 1;
+			if ( sqrt ( small ) != 2 || sqrt ( whole ) != 3 || pow ( wide, 3 ) != 64 || hypot ( 3, 4 ) != 5 || fma ( small, 3.0f, 1 ) != 13 ) return 2;
+			#ifdef __linux__
+			double _Complex turned = -4;
+			if ( sizeof sqrt ( turned ) != 16 || __imag__ sqrt ( turned ) != 2 || fabs ( turned ) != 4 || creal ( turned ) != -4 || cimag ( conj ( CMPLX ( 1, 2 ) ) ) != -2 ) return 3;
+			#endif
+			return 66;
+		}
+	)", LANGUAGE_C_17, 66, report );
+
+}
+
 void tests::c_mistakes_are_refused ( check& report ) {
 
 	c_language_refuses ( "struct pair { int a; };\nstruct pair { int a; };\n", "this class is defined twice", 2, 8, report );
@@ -506,6 +525,7 @@ void tests::c_language_tests ( suite& into ) {
 	into.add ( "c_23_has_its_own_words", c_23_has_its_own_words );
 	into.add ( "c_literals_say_how_long_they_last", c_literals_say_how_long_they_last );
 	into.add ( "c_23_headers_are_there_everywhere", c_23_headers_are_there_everywhere );
+	into.add ( "c_math_follows_the_type_it_is_given", c_math_follows_the_type_it_is_given );
 	into.add ( "c_mistakes_are_refused", c_mistakes_are_refused );
 
 }

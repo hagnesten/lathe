@@ -1,13 +1,13 @@
 #include "code/compile/front/own_headers/own_headers.h"
 
-const code::own_header own_headers [ ] = {
+const code::own_header code::own_headers [ OWN_HEADERS_COUNT ] = {
 
 	{ OWN_HEADERS_FOLDER "/stdarg.h", R"(#pragma once
 #include_next <stdarg.h>
 #undef va_start
 #define va_start( __list, ... ) __builtin_c23_va_start ( __list __VA_OPT__ ( , ) __VA_ARGS__ )
 #define __STDC_VERSION_STDARG_H__ 202311L
-)", true },
+)", own_place::BEFORE_WINDOWS, 2023 },
 
 	{ OWN_HEADERS_FOLDER "/limits.h", R"(#pragma once
 #include_next <limits.h>
@@ -25,7 +25,7 @@ const code::own_header own_headers [ ] = {
 #define ULLONG_WIDTH 64
 #define BITINT_MAXWIDTH __BITINT_MAXWIDTH__
 #define __STDC_VERSION_LIMITS_H__ 202311L
-)", true },
+)", own_place::BEFORE_WINDOWS, 2023 },
 
 	{ OWN_HEADERS_FOLDER "/stddef.h", R"(#pragma once
 #include_next <stddef.h>
@@ -33,7 +33,7 @@ const code::own_header own_headers [ ] = {
 #define __STDC_VERSION_STDDEF_H__ 202311L
 typedef typeof ( nullptr ) nullptr_t;
 typedef double max_align_t;
-)", true },
+)", own_place::BEFORE_WINDOWS, 2023 },
 
 	{ OWN_HEADERS_FOLDER "/float.h", R"(#pragma once
 #include_next <float.h>
@@ -41,7 +41,7 @@ typedef double max_align_t;
 #define DBL_NORM_MAX DBL_MAX
 #define LDBL_NORM_MAX LDBL_MAX
 #define __STDC_VERSION_FLOAT_H__ 202311L
-)", true },
+)", own_place::BEFORE_WINDOWS, 2023 },
 
 	{ OWN_HEADERS_FOLDER "/stdint.h", R"(#pragma once
 #include_next <stdint.h>
@@ -79,14 +79,14 @@ typedef double max_align_t;
 #define WCHAR_WIDTH 16
 #define WINT_WIDTH 16
 #define __STDC_VERSION_STDINT_H__ 202311L
-)", true },
+)", own_place::BEFORE_WINDOWS, 2023 },
 
 	{ OWN_HEADERS_FOLDER "/stdckdint.h", R"(#pragma once
 #define __STDC_VERSION_STDCKDINT_H__ 202311L
 #define ckd_add( __result, __a, __b ) ( ( bool ) __builtin_add_overflow ( __a, __b, __result ) )
 #define ckd_sub( __result, __a, __b ) ( ( bool ) __builtin_sub_overflow ( __a, __b, __result ) )
 #define ckd_mul( __result, __a, __b ) ( ( bool ) __builtin_mul_overflow ( __a, __b, __result ) )
-)" },
+)", own_place::BEHIND_SYSTEM, 2023 },
 
 	{ OWN_HEADERS_FOLDER "/stdbit.h", "#pragma once\n#include <stdint.h>\n" R"(
 #define __STDC_VERSION_STDBIT_H__ 202311L
@@ -129,7 +129,140 @@ __lathe_bits ( ull, unsigned long long )
 #define stdc_has_single_bit( __v ) __lathe_bits_of ( stdc_has_single_bit, __v )
 #define stdc_bit_floor( __v ) __lathe_bits_of ( stdc_bit_floor, __v )
 #define stdc_bit_ceil( __v ) __lathe_bits_of ( stdc_bit_ceil, __v )
-)" }
+)", own_place::BEHIND_SYSTEM, 2023 },
+
+	{ OWN_HEADERS_FOLDER "/complex.h", R"(#pragma once
+#include_next <complex.h>
+#ifndef CMPLX
+#define CMPLX( __real, __other ) __builtin_complex ( ( double ) ( __real ), ( double ) ( __other ) )
+#define CMPLXF( __real, __other ) __builtin_complex ( ( float ) ( __real ), ( float ) ( __other ) )
+#endif
+)", own_place::BEFORE_LINUX, 2011 },
+
+	{ OWN_HEADERS_FOLDER "/tgmath.h", "#pragma once\n#include <math.h>\n#include <complex.h>\n" R"(
+#define __lathe_kind( __x ) _Generic ( ( __x ), float: 0.0f, float _Complex: ( float _Complex ) 0, double _Complex: ( double _Complex ) 0, long double _Complex: ( double _Complex ) 0, default: 0.0 )
+#define __lathe_real( __kind, __name ) _Generic ( ( __kind ), float: __name##f, default: __name )
+#define __lathe_any( __kind, __name, __complex_name ) _Generic ( ( __kind ), float: __name##f, float _Complex: __complex_name##f, double _Complex: __complex_name, default: __name )
+#define __lathe_side( __x, __name ) _Generic ( ( __x ), float: __name##f, float _Complex: __name##f, default: __name ) ( __x )
+#undef ceil
+#define ceil( __x ) __lathe_real ( __lathe_kind ( __x ), ceil ) ( __x )
+#undef cbrt
+#define cbrt( __x ) __lathe_real ( __lathe_kind ( __x ), cbrt ) ( __x )
+#undef erf
+#define erf( __x ) __lathe_real ( __lathe_kind ( __x ), erf ) ( __x )
+#undef erfc
+#define erfc( __x ) __lathe_real ( __lathe_kind ( __x ), erfc ) ( __x )
+#undef exp2
+#define exp2( __x ) __lathe_real ( __lathe_kind ( __x ), exp2 ) ( __x )
+#undef expm1
+#define expm1( __x ) __lathe_real ( __lathe_kind ( __x ), expm1 ) ( __x )
+#undef floor
+#define floor( __x ) __lathe_real ( __lathe_kind ( __x ), floor ) ( __x )
+#undef lgamma
+#define lgamma( __x ) __lathe_real ( __lathe_kind ( __x ), lgamma ) ( __x )
+#undef log10
+#define log10( __x ) __lathe_real ( __lathe_kind ( __x ), log10 ) ( __x )
+#undef log1p
+#define log1p( __x ) __lathe_real ( __lathe_kind ( __x ), log1p ) ( __x )
+#undef log2
+#define log2( __x ) __lathe_real ( __lathe_kind ( __x ), log2 ) ( __x )
+#undef logb
+#define logb( __x ) __lathe_real ( __lathe_kind ( __x ), logb ) ( __x )
+#undef nearbyint
+#define nearbyint( __x ) __lathe_real ( __lathe_kind ( __x ), nearbyint ) ( __x )
+#undef rint
+#define rint( __x ) __lathe_real ( __lathe_kind ( __x ), rint ) ( __x )
+#undef round
+#define round( __x ) __lathe_real ( __lathe_kind ( __x ), round ) ( __x )
+#undef tgamma
+#define tgamma( __x ) __lathe_real ( __lathe_kind ( __x ), tgamma ) ( __x )
+#undef trunc
+#define trunc( __x ) __lathe_real ( __lathe_kind ( __x ), trunc ) ( __x )
+#undef ilogb
+#define ilogb( __x ) __lathe_real ( __lathe_kind ( __x ), ilogb ) ( __x )
+#undef llrint
+#define llrint( __x ) __lathe_real ( __lathe_kind ( __x ), llrint ) ( __x )
+#undef llround
+#define llround( __x ) __lathe_real ( __lathe_kind ( __x ), llround ) ( __x )
+#undef lrint
+#define lrint( __x ) __lathe_real ( __lathe_kind ( __x ), lrint ) ( __x )
+#undef lround
+#define lround( __x ) __lathe_real ( __lathe_kind ( __x ), lround ) ( __x )
+#undef acos
+#define acos( __x ) __lathe_any ( __lathe_kind ( __x ), acos, cacos ) ( __x )
+#undef asin
+#define asin( __x ) __lathe_any ( __lathe_kind ( __x ), asin, casin ) ( __x )
+#undef atan
+#define atan( __x ) __lathe_any ( __lathe_kind ( __x ), atan, catan ) ( __x )
+#undef acosh
+#define acosh( __x ) __lathe_any ( __lathe_kind ( __x ), acosh, cacosh ) ( __x )
+#undef asinh
+#define asinh( __x ) __lathe_any ( __lathe_kind ( __x ), asinh, casinh ) ( __x )
+#undef atanh
+#define atanh( __x ) __lathe_any ( __lathe_kind ( __x ), atanh, catanh ) ( __x )
+#undef cos
+#define cos( __x ) __lathe_any ( __lathe_kind ( __x ), cos, ccos ) ( __x )
+#undef sin
+#define sin( __x ) __lathe_any ( __lathe_kind ( __x ), sin, csin ) ( __x )
+#undef tan
+#define tan( __x ) __lathe_any ( __lathe_kind ( __x ), tan, ctan ) ( __x )
+#undef cosh
+#define cosh( __x ) __lathe_any ( __lathe_kind ( __x ), cosh, ccosh ) ( __x )
+#undef sinh
+#define sinh( __x ) __lathe_any ( __lathe_kind ( __x ), sinh, csinh ) ( __x )
+#undef tanh
+#define tanh( __x ) __lathe_any ( __lathe_kind ( __x ), tanh, ctanh ) ( __x )
+#undef exp
+#define exp( __x ) __lathe_any ( __lathe_kind ( __x ), exp, cexp ) ( __x )
+#undef log
+#define log( __x ) __lathe_any ( __lathe_kind ( __x ), log, clog ) ( __x )
+#undef sqrt
+#define sqrt( __x ) __lathe_any ( __lathe_kind ( __x ), sqrt, csqrt ) ( __x )
+#undef fabs
+#define fabs( __x ) __lathe_any ( __lathe_kind ( __x ), fabs, cabs ) ( __x )
+#undef pow
+#define pow( __x, __y ) __lathe_any ( __lathe_kind ( __x ) + __lathe_kind ( __y ), pow, cpow ) ( __x, __y )
+#undef atan2
+#define atan2( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), atan2 ) ( __x, __y )
+#undef copysign
+#define copysign( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), copysign ) ( __x, __y )
+#undef fdim
+#define fdim( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), fdim ) ( __x, __y )
+#undef fmax
+#define fmax( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), fmax ) ( __x, __y )
+#undef fmin
+#define fmin( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), fmin ) ( __x, __y )
+#undef fmod
+#define fmod( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), fmod ) ( __x, __y )
+#undef hypot
+#define hypot( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), hypot ) ( __x, __y )
+#undef nextafter
+#define nextafter( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), nextafter ) ( __x, __y )
+#undef remainder
+#define remainder( __x, __y ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), remainder ) ( __x, __y )
+#undef frexp
+#define frexp( __x, __y ) __lathe_real ( __lathe_kind ( __x ), frexp ) ( __x, __y )
+#undef ldexp
+#define ldexp( __x, __y ) __lathe_real ( __lathe_kind ( __x ), ldexp ) ( __x, __y )
+#undef scalbn
+#define scalbn( __x, __y ) __lathe_real ( __lathe_kind ( __x ), scalbn ) ( __x, __y )
+#undef scalbln
+#define scalbln( __x, __y ) __lathe_real ( __lathe_kind ( __x ), scalbln ) ( __x, __y )
+#undef remquo
+#define remquo( __x, __y, __at ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ), remquo ) ( __x, __y, __at )
+#undef fma
+#define fma( __x, __y, __z ) __lathe_real ( __lathe_kind ( __x ) + __lathe_kind ( __y ) + __lathe_kind ( __z ), fma ) ( __x, __y, __z )
+#undef carg
+#define carg( __x ) __lathe_side ( __x, carg )
+#undef cimag
+#define cimag( __x ) __lathe_side ( __x, cimag )
+#undef conj
+#define conj( __x ) __lathe_side ( __x, conj )
+#undef cproj
+#define cproj( __x ) __lathe_side ( __x, cproj )
+#undef creal
+#define creal( __x ) __lathe_side ( __x, creal )
+)", own_place::BEFORE_LINUX, 1999 }
 
 };
 
@@ -143,15 +276,13 @@ const char* code::own_headers_text ( const stock::text& path ) {
 
 }
 
-bool code::own_headers_find ( const expander& into, const stock::text& asked, bool before_system, stock::text& found ) {
-
-	if ( into.c_year < 2023 || ( before_system && into.system != os::system_kind::WINDOWS ) )
-		return false;
+bool code::own_headers_find ( const expander& into, const stock::text& asked, bool behind, stock::text& found ) {
 
 	stock::text path = stock::writer ( ).add ( OWN_HEADERS_FOLDER ).letter ( '/' ).add ( asked ).take ( );
+	own_place place = behind ? own_place::BEHIND_SYSTEM : into.system == os::system_kind::LINUX ? own_place::BEFORE_LINUX : own_place::BEFORE_WINDOWS;
 
 	for ( const own_header& one : own_headers )
-		if ( one.before_system == before_system && path == one.path )
+		if ( one.place == place && into.c_year >= one.year && path == one.path )
 			found = path;
 
 	return !found.empty ( );

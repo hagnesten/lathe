@@ -366,9 +366,9 @@ A C source is read by the same front end with the rules of C where the two langu
 | `_BitInt` | From 1 bit unsigned or 2 bits signed to 128, with the `wb` and `uwb` suffixes, in C++ and templates too. `__BITINT_MAXWIDTH__` says 128; more is an error |
 | Expressions | `_Generic`, `'a'` and comparisons as `int`, `( { ... } )`, `&&label` with `goto *`, `a ?: b`, `__builtin_choose_expr`, `__builtin_types_compatible_p`, steps over `void*` |
 | C23 | `constexpr` objects, `auto`, `typeof`, enums with a base type or values wider than `int`, `[[...]]`, `#embed` with `limit`, `prefix`, `suffix` and `if_empty`, `__has_embed`, `__has_c_attribute`, `#elifdef`, `__VA_OPT__`, `0b101`, `1'000`, declarations after labels, `( static int [ ] ) { 4, 5 }` and `( constexpr int ) { 7 }` |
-| Headers | `lathe cc` brings `<stdbit.h>` and `<stdckdint.h>` for C23 where the system has none, and for Windows what C23 adds to `<stdarg.h>`, `<stddef.h>`, `<stdint.h>`, `<limits.h>` and `<float.h>` |
+| Headers | `lathe cc` brings `<stdbit.h>` and `<stdckdint.h>` for C23 where the system has none, for Linux `<tgmath.h>` and the `CMPLX` macros, and for Windows what C23 adds to `<stdarg.h>`, `<stddef.h>`, `<stdint.h>`, `<limits.h>` and `<float.h>` |
 
-Not there yet: `_Imaginary` (optional in the standard), `<tgmath.h>` and the `CMPLX` macros with glibc's headers, which ask for a newer GCC than the one `lathe cc` names itself, and structs of size 0 for Linux (they take one byte). The decimal floating types are optional in C23 and left out: the Windows and Linux systems for x86-64 give no printing or math for them, and clang refuses them for these systems too.
+Not there yet: `_Imaginary` (optional in the standard), and structs of size 0 for Linux (they take one byte). The decimal floating types are optional in C23 and left out: the Windows and Linux systems for x86-64 give no printing or math for them, and clang refuses them for these systems too.
 
 ### Constant evaluation
 
