@@ -38,7 +38,11 @@ namespace tests {
 
 	void wires_say_which_node_is_wrong ( check& report );
 
+	bool wires_band ( const materials_case& one, const char* name, float from, float to );
+
 	void wires_deepen_shifts_by_the_slant ( check& report );
+
+	void wires_deepen_hides_what_is_behind ( check& report );
 
 	void wires_match_on_the_graphics_card ( check& report );
 

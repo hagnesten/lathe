@@ -6,6 +6,8 @@
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
+#include "image/tga/tga.h"
+#include "stock/strings/paths/paths.h"
 
 bool tests::wires_write ( materials_case& one, const char* lines ) {
 
@@ -265,6 +267,58 @@ void tests::wires_say_which_node_is_wrong ( check& report ) {
 
 }
 
+bool tests::wires_band ( const materials_case& one, const char* name, float from, float to ) {
+
+	image::picture made;
+	stock::list < uint8_t > file;
+
+	made.create ( 256, 1, image::layout::RGBA8 );
+
+	for ( int32_t x = 0; x < 256; x++ )
+		for ( int32_t c = 0; c < 4; c++ )
+			made.row ( 0 ) [ x * 4 + c ] = c < 3 && static_cast < float > ( x ) >= from * 256.0f && static_cast < float > ( x ) < to * 256.0f ? 0 : 255;
+
+	return image::tga_write ( made, file ) && os::file_replace ( stock::path_join ( one.root, name ), file.data ( ), file.count ( ) ) == os::file_error::NONE;
+
+}
+
+void tests::wires_deepen_hides_what_is_behind ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	const char* lines = "@1 color from @3\n@2 deepen 0 0\n@2 depth 0.4\n@2 picture \"high.tga\"\n@3 picture 0 0\n@3 picture \"band.tga\"\n@3 uv from @2 uv\n";
+
+	if ( gpu::device_valid ( on ) && wires_begin ( report, one ) && report.expect ( wires_band ( one, "band.tga", 0.415f, 0.465f ) && wires_write ( one, lines ), "a dark band left of the middle is written" ) ) {
+
+		one.eye = { 1.5f, 0.0f, 1.5f };
+
+		const float edges [ 3 ] = { 0.0f, 0.516f, 0.547f };
+
+		for ( int32_t deep = 0; deep < 3; deep++ ) {
+
+			int32_t darkest = 255;
+
+			if ( !report.expect ( wires_band ( one, "high.tga", 0.0f, edges [ deep ] ), "a height picture is written" ) || !materials_draw ( report, on, one, pixels ) )
+				break;
+
+			for ( int32_t x = 24; x < 40; x++ )
+				darkest = stock::min < int32_t > ( darkest, pixels [ ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + x ) * 4 ] );
+
+			if ( deep == 0 )
+				report.expect ( darkest < 100, stock::writer ( ).add ( "on a flat surface the band is seen: " ).number ( darkest ).get ( ) );
+			else
+				report.expect ( darkest > 250, stock::writer ( ).add ( "with the left half carved 40 cm deep, the band lies hidden behind the edge: the darkest pixel is " ).number ( darkest ).get ( ) );
+
+		}
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::wires_deepen_shifts_by_the_slant ( check& report ) {
 
 	materials_case one;
@@ -351,6 +405,7 @@ void tests::wires_tests ( suite& into ) {
 	into.add ( "wires_parts_are_graphs_of_their_own", wires_parts_are_graphs_of_their_own );
 	into.add ( "wires_say_which_node_is_wrong", wires_say_which_node_is_wrong );
 	into.add ( "wires_deepen_shifts_by_the_slant", wires_deepen_shifts_by_the_slant );
+	into.add ( "wires_deepen_hides_what_is_behind", wires_deepen_hides_what_is_behind );
 	into.add ( "wires_match_on_the_graphics_card", wires_match_on_the_graphics_card );
 
 }

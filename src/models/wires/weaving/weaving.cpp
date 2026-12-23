@@ -334,6 +334,30 @@ bool models::weaving_input ( wire_loom& loom, wire_thread& thread, const wire_no
 
 }
 
+void models::weaving_steps ( const wire_loom& loom, const stock::text& place, wire_words& words ) {
+
+	bool carved = loom.carved.find ( place ) >= 0;
+	stock::writer steps;
+
+	if ( carved ) {
+
+		stock::text from = place.part ( 0, place.find ( "_out_" ) );
+
+		steps.add ( from ).add ( "_right * exp2 ( mesh_finer ( ) ), " ).add ( from ).add ( "_down * exp2 ( mesh_finer ( ) )" );
+
+	} else {
+
+		steps.add ( "mesh_finer ( )" );
+
+	}
+
+	words.names.push ( stock::text ( "by" ) );
+	words.values.push ( stock::text ( carved ? "_grad" : "_bias" ) );
+	words.names.push ( stock::text ( "steps" ) );
+	words.values.push ( steps.take ( ) );
+
+}
+
 void models::weaving_fill ( const char* form, const stock::text& type, const stock::text& result, const stock::list < stock::text >& names, const stock::list < stock::text >& values, stock::writer& out ) {
 
 	for ( const char* at = form; *at; at++ ) {
@@ -381,6 +405,9 @@ bool models::weaving_inputs ( wire_loom& loom, wire_thread& thread, const wire_n
 			out.width = stock::max ( out.width, width );
 
 	}
+
+	if ( kind.setting == wire_setting::PICTURE || kind.setting == wire_setting::DATA )
+		weaving_steps ( loom, words.values [ 0 ], words );
 
 	for ( int32_t i = 0; i < inputs; i++ ) {
 
@@ -479,6 +506,10 @@ bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_nod
 		return false;
 
 	weaving_write ( loom, kind, out.width, words );
+
+	if ( of.kind == "deepen" )
+		loom.carved.push ( stock::writer ( ).add ( words.result ).add ( "_out_uv" ).take ( ) );
+
 	out.number = number;
 	thread.steps [ place ] = out;
 

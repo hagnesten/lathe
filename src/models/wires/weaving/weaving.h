@@ -69,6 +69,7 @@ namespace models {
 		stock::writer body;
 		stock::list < wire_thread* > threads;
 		stock::list < stock::text > needs;
+		stock::list < stock::text > carved;
 		int32_t steps = 0;
 		woven* out = nullptr;
 
@@ -104,6 +105,8 @@ namespace models {
 	bool weaving_value ( wire_loom& loom, const wire_thread& thread, const wire_node& of, wire_setting setting, stock::text& out, int32_t& width );
 
 	bool weaving_picture ( wire_loom& loom, const wire_thread& thread, const wire_node& of, wire_setting setting, stock::text& out );
+
+	void weaving_steps ( const wire_loom& loom, const stock::text& place, wire_words& words );
 
 	bool weaving_input ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_input& input, stock::text& out, int32_t& width );
 
