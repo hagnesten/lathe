@@ -1,42 +1,42 @@
-#include "graphics/stills/rays/rays.h"
+#include "stock/math/rays/rays.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 
-void graphics::ray_box::hold ( stock::vector3 point ) {
+void stock::ray_box::hold ( vector3 point ) {
 
-	low = { stock::min ( low.x, point.x ), stock::min ( low.y, point.y ), stock::min ( low.z, point.z ) };
-	high = { stock::max ( high.x, point.x ), stock::max ( high.y, point.y ), stock::max ( high.z, point.z ) };
-
-}
-
-void graphics::ray_box::hold ( const ray_box& other ) {
-
-	low = { stock::min ( low.x, other.low.x ), stock::min ( low.y, other.low.y ), stock::min ( low.z, other.low.z ) };
-	high = { stock::max ( high.x, other.high.x ), stock::max ( high.y, other.high.y ), stock::max ( high.z, other.high.z ) };
+	low = { min ( low.x, point.x ), min ( low.y, point.y ), min ( low.z, point.z ) };
+	high = { max ( high.x, point.x ), max ( high.y, point.y ), max ( high.z, point.z ) };
 
 }
 
-float graphics::ray_box::area ( ) const {
+void stock::ray_box::hold ( const ray_box& other ) {
 
-	stock::vector3 size = high - low;
+	low = { min ( low.x, other.low.x ), min ( low.y, other.low.y ), min ( low.z, other.low.z ) };
+	high = { max ( high.x, other.high.x ), max ( high.y, other.high.y ), max ( high.z, other.high.z ) };
+
+}
+
+float stock::ray_box::area ( ) const {
+
+	vector3 size = high - low;
 
 	return size.x < 0.0f ? 0.0f : size.x * size.y + size.y * size.z + size.z * size.x;
 
 }
 
-float graphics::rays_axis ( stock::vector3 of, int32_t axis ) {
+float stock::rays_axis ( vector3 of, int32_t axis ) {
 
 	return axis == 0 ? of.x : axis == 1 ? of.y : of.z;
 
 }
 
-int32_t graphics::rays_bin ( const ray_cut& cut, stock::vector3 middle ) {
+int32_t stock::rays_bin ( const ray_cut& cut, vector3 middle ) {
 
-	return stock::clamp ( static_cast < int32_t > ( ( rays_axis ( middle, cut.axis ) - cut.low ) / cut.wide * RAYS_BINS ), 0, RAYS_BINS - 1 );
+	return clamp ( static_cast < int32_t > ( ( rays_axis ( middle, cut.axis ) - cut.low ) / cut.wide * RAYS_BINS ), 0, RAYS_BINS - 1 );
 
 }
 
-graphics::ray_cut graphics::rays_cut ( const stock::list < ray_box >& boxes, const stock::list < int32_t >& order, const ray_part& part ) {
+stock::ray_cut stock::rays_cut ( const list < ray_box >& boxes, const list < int32_t >& order, const ray_part& part ) {
 
 	ray_box middles;
 	ray_cut best;
@@ -104,7 +104,7 @@ graphics::ray_cut graphics::rays_cut ( const stock::list < ray_box >& boxes, con
 
 }
 
-int32_t graphics::rays_split ( const stock::list < ray_box >& boxes, stock::list < int32_t >& order, const ray_part& part ) {
+int32_t stock::rays_split ( const list < ray_box >& boxes, list < int32_t >& order, const ray_part& part ) {
 
 	ray_cut cut = part.depth < RAYS_EVEN_DEPTH ? rays_cut ( boxes, order, part ) : ray_cut ( );
 	int32_t left = part.first;
@@ -117,7 +117,7 @@ int32_t graphics::rays_split ( const stock::list < ray_box >& boxes, stock::list
 		const ray_box& box = boxes [ order [ i ] ];
 
 		if ( rays_bin ( cut, ( box.low + box.high ) * 0.5f ) < cut.bin )
-			stock::swap ( order [ i ], order [ left++ ] );
+			swap ( order [ i ], order [ left++ ] );
 
 	}
 
@@ -125,10 +125,10 @@ int32_t graphics::rays_split ( const stock::list < ray_box >& boxes, stock::list
 
 }
 
-void graphics::rays_build ( const stock::list < stock::vector3 >& points, const stock::list < ray_triangle >& triangles, ray_tree& out ) {
+void stock::rays_build ( const list < vector3 >& points, const list < ray_triangle >& triangles, ray_tree& out ) {
 
-	stock::list < ray_box > boxes;
-	stock::list < ray_part > waiting;
+	list < ray_box > boxes;
+	list < ray_part > waiting;
 
 	out.nodes.clear ( );
 	out.order.clear ( );
@@ -185,7 +185,7 @@ void graphics::rays_build ( const stock::list < stock::vector3 >& points, const 
 
 }
 
-bool graphics::rays_box ( const ray_box& box, stock::vector3 from, stock::vector3 inverse, float reach, float& near ) {
+bool stock::rays_box ( const ray_box& box, vector3 from, vector3 inverse, float reach, float& near ) {
 
 	float enters = 0.0f;
 	float leaves = reach;
@@ -198,7 +198,7 @@ bool graphics::rays_box ( const ray_box& box, stock::vector3 from, stock::vector
 		float b = ( rays_axis ( box.high, axis ) - start ) * slope;
 
 		if ( a > b )
-			stock::swap ( a, b );
+			swap ( a, b );
 
 		enters = a > enters ? a : enters;
 		leaves = b < leaves ? b : leaves;
@@ -211,24 +211,24 @@ bool graphics::rays_box ( const ray_box& box, stock::vector3 from, stock::vector
 
 }
 
-bool graphics::rays_touch ( const stock::list < stock::vector3 >& points, const ray_triangle& one, stock::vector3 from, stock::vector3 way, ray_hit& hit ) {
+bool stock::rays_touch ( const list < vector3 >& points, const ray_triangle& one, vector3 from, vector3 way, ray_hit& hit ) {
 
-	stock::vector3 corner = points [ one.corners [ 0 ] ];
-	stock::vector3 across = points [ one.corners [ 1 ] ] - corner;
-	stock::vector3 up = points [ one.corners [ 2 ] ] - corner;
-	stock::vector3 side = stock::cross ( way, up );
-	float facing = stock::dot ( across, side );
+	vector3 corner = points [ one.corners [ 0 ] ];
+	vector3 across = points [ one.corners [ 1 ] ] - corner;
+	vector3 up = points [ one.corners [ 2 ] ] - corner;
+	vector3 side = cross ( way, up );
+	float facing = dot ( across, side );
 
 	if ( facing == 0.0f )
 		return false;
 
-	stock::vector3 gap = from - corner;
-	stock::vector3 turned = stock::cross ( gap, across );
-	float u = stock::dot ( gap, side ) / facing;
-	float v = stock::dot ( way, turned ) / facing;
-	float away = stock::dot ( up, turned ) / facing;
+	vector3 gap = from - corner;
+	vector3 turned = cross ( gap, across );
+	float u = dot ( gap, side ) / facing;
+	float v = dot ( way, turned ) / facing;
+	float away = dot ( up, turned ) / facing;
 
-	if ( !( u >= 0.0f && v >= 0.0f && u + v <= 1.0f && away > 0.0f && away < hit.away ) )
+	if ( !( u >= 0.0f && v >= 0.0f && u + v <= 1.0f && away > hit.near && away < hit.away ) )
 		return false;
 
 	hit.away = away;

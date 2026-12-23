@@ -7,6 +7,7 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/surfaces/surfaces.h"
+#include "gpu/rays/rays.h"
 
 namespace gpu {
 
@@ -20,6 +21,7 @@ namespace gpu {
 		void* view_object = nullptr;
 		void* texture_object = nullptr;
 		void* sampler_object = nullptr;
+		void* rays_object = nullptr;
 
 	};
 
@@ -118,6 +120,12 @@ namespace gpu {
 		bool ( *surface_metadata ) ( void* native, void* object, const hdr_metadata& given ) = nullptr;
 		bool ( *pipelines_copy ) ( void* native, stock::list < uint8_t >& out ) = nullptr;
 		int32_t ( *pipelines_found ) ( void* native ) = nullptr;
+		void* ( *ray_mesh_make ) ( void* native, const ray_mesh_native& from, const char* name, int64_t& scratch_bytes ) = nullptr;
+		void* ( *ray_scene_make ) ( void* native, int32_t most, const char* name, int64_t& scratch_bytes ) = nullptr;
+		void ( *rays_drop ) ( void* native, void* object ) = nullptr;
+		void ( *ray_mesh_build ) ( void* native, void* list, void* object, const ray_mesh_native& from, void* scratch ) = nullptr;
+		void ( *ray_item_write ) ( const ray_item_native& item, uint8_t* into ) = nullptr;
+		void ( *ray_scene_build ) ( void* native, void* list, void* object, void* items, int64_t offset, int32_t count, void* scratch ) = nullptr;
 
 	};
 

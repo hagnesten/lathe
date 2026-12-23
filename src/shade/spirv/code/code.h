@@ -59,6 +59,8 @@ namespace shade {
 
 	uint32_t emit_texture_call ( emitter& out, node* made );
 
+	uint32_t emit_ray_call ( emitter& out, node* made );
+
 	uint32_t emit_list ( emitter& out, node* made, const type* of );
 
 	uint32_t emit_list_value ( emitter& out, node* made, const type* of );

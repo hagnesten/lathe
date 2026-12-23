@@ -1,4 +1,5 @@
 #include "gpu/reference/table/table.h"
+#include "gpu/reference/rays/rays.h"
 #include "gpu/reference/device/device.h"
 #include "gpu/reference/objects/objects.h"
 #include "gpu/reference/commands/commands.h"
@@ -62,6 +63,12 @@ constinit const gpu::backend_calls gpu::reference_table = {
 	gpu::reference_timestamps_read,
 	gpu::reference_surface_metadata,
 	gpu::reference_pipelines_copy,
-	gpu::reference_pipelines_found
+	gpu::reference_pipelines_found,
+	gpu::reference_ray_mesh_make,
+	gpu::reference_ray_scene_make,
+	gpu::reference_rays_drop,
+	gpu::reference_ray_mesh_build,
+	gpu::reference_ray_item_write,
+	gpu::reference_ray_scene_build
 
 };

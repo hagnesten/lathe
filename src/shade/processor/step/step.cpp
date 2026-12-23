@@ -1,5 +1,6 @@
 #include "shade/processor/step/step.h"
 #include "shade/processor/memory/memory.h"
+#include "shade/processor/rays/rays.h"
 #include "shade/processor/numbers/numbers.h"
 #include "shade/spirv/words/words.h"
 #include "stock/strings/writer/writer.h"
@@ -485,6 +486,20 @@ void shade::processor_glsl_step ( processor_run& run, processor_lane& lane, cons
 
 		}
 
+		lane.pc++;
+
+		return;
+
+	}
+
+	if ( instruction == SPIRV_GLSL_PACK_UNORM_2X16 ) {
+
+		uint32_t parts [ 2 ] = { };
+
+		for ( int32_t i = 0; i < 2; i++ )
+			parts [ i ] = static_cast < uint32_t > ( stock::round ( stock::clamp ( processor_real ( arguments [ 0 ] [ i ] ), 0.0f, 1.0f ) * 65535.0f ) );
+
+		out [ 0 ] = parts [ 0 ] | parts [ 1 ] << 16;
 		lane.pc++;
 
 		return;
@@ -1151,6 +1166,18 @@ void shade::processor_step ( processor_run& run, int32_t lane_index ) {
 		case 106u:
 
 			processor_image_step ( run, lane_index, at );
+
+			return;
+
+		case SPIRV_OP_RAY_QUERY_BEGIN:
+		case SPIRV_OP_RAY_QUERY_PROCEED:
+		case SPIRV_OP_RAY_QUERY_KIND:
+		case SPIRV_OP_RAY_QUERY_AWAY:
+		case SPIRV_OP_RAY_QUERY_ITEM:
+		case SPIRV_OP_RAY_QUERY_TRIANGLE:
+		case SPIRV_OP_RAY_QUERY_PLACE:
+
+			processor_ray_step ( run, lane, at );
 
 			return;
 

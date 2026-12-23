@@ -95,6 +95,7 @@ namespace shade {
 		bool extended = false;
 		bool demotes = false;
 		bool tables = false;
+		uint32_t ray_query = 0;
 		stock::list < emit_type > types;
 		stock::list < emit_pointer > pointers;
 		stock::list < emit_shape > shapes;

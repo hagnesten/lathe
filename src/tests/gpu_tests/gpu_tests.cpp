@@ -149,7 +149,7 @@ void tests::gpu_device_reports_limits_and_features ( check& report ) {
 	report.expect ( most.uniform_offset_alignment >= 1 && most.uniform_offset_alignment <= 256 && most.storage_offset_alignment >= 1 && most.storage_offset_alignment <= 256, "offset alignments are at most 256" );
 	report.expect ( ( most.color_sample_counts & 1 ) != 0 && ( most.color_sample_counts & 4 ) != 0, "one and four samples are offered" );
 	report.expect ( most.timestamp_nanoseconds > 0 || !has.timestamps, "timestamps have a period" );
-	report.expect ( !has.mesh_shaders && !has.ray_tracing, "mesh shaders and ray tracing are not offered yet" );
+	report.expect ( !has.mesh_shaders, "mesh shaders are not offered yet" );
 	report.expect ( gpu::device_adapter ( session.device ).memory_bytes > 0, "the adapter has memory" );
 	gpu_end ( session );
 

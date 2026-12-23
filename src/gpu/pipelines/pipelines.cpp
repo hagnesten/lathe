@@ -156,6 +156,15 @@ gpu::bind_set gpu::bind_set_make ( device on, bind_layout layout, const bind_ite
 
 			native.sampler_object = filter->native;
 
+		} else if ( entry->kind == bind_kind::RAY_SCENE ) {
+
+			ray_scene_record* scene = record->ray_scenes.find ( item.rays.value );
+
+			if ( !scene )
+				return made;
+
+			native.rays_object = scene->native;
+
 		} else {
 
 			view_record* picture = record->views.find ( item.picture.value );

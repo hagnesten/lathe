@@ -79,6 +79,7 @@ void* gpu::reference_open ( const device_options& options, adapter& chosen, limi
 	feature.names = true;
 	feature.timestamps = true;
 	feature.bindless = true;
+	feature.ray_tracing = true;
 
 	return stock::construct < reference_device > ( stock::allocate ( sizeof ( reference_device ), stock::memory_tag::GPU ) );
 

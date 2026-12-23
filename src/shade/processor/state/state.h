@@ -52,11 +52,41 @@ namespace shade {
 
 	};
 
+	struct processor_ray {
+
+		float from [ 3 ] = { };
+		float near = 0.0f;
+		float way [ 3 ] = { };
+		float far = 0.0f;
+		bool any = false;
+
+	};
+
+	struct processor_ray_hit {
+
+		int32_t item = -1;
+		int32_t triangle = -1;
+		float away = 0.0f;
+		float u = 0.0f;
+		float v = 0.0f;
+
+	};
+
+	struct processor_scene {
+
+		int32_t set = 0;
+		int32_t binding = 0;
+		const void* context = nullptr;
+		void ( *trace ) ( const void* context, const processor_ray& ray, processor_ray_hit& hit ) = nullptr;
+
+	};
+
 	struct processor_bindings {
 
 		stock::list < processor_buffer > buffers;
 		stock::list < processor_picture > pictures;
 		stock::list < processor_filter > filters;
+		stock::list < processor_scene > scenes;
 		const uint8_t* draw_data = nullptr;
 		int32_t draw_data_size = 0;
 

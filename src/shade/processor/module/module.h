@@ -11,6 +11,7 @@
 #define PROCESSOR_ROW_MAJOR 0x1u
 #define PROCESSOR_SPACE_LANE 0u
 #define PROCESSOR_SCRATCH_WORDS 64
+#define PROCESSOR_QUERY_WORDS 16
 
 namespace shade {
 
@@ -31,7 +32,9 @@ namespace shade {
 		FUNCTION,
 		IMAGE,
 		SAMPLER,
-		SAMPLED_IMAGE
+		SAMPLED_IMAGE,
+		RAY_SCENE,
+		RAY_QUERY
 
 	};
 
@@ -137,6 +140,8 @@ namespace shade {
 	bool processor_has_result ( uint32_t code );
 
 	bool processor_result_first ( uint32_t code );
+
+	bool processor_type_code ( uint32_t code );
 
 	bool processor_constant_fill ( processor_module& into, const processor_instruction& at, stock::text& why );
 

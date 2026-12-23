@@ -6,7 +6,7 @@ constinit const shade::processor_type shade::processor_no_type;
 
 bool shade::processor_has_result ( uint32_t code ) {
 
-	const uint32_t none [ ] = { 0u, 2u, 3u, 4u, 5u, 6u, 8u, 10u, 14u, 15u, 16u, 17u, 39u, 56u, 62u, 63u, 71u, 72u, 99u, 224u, 225u, 246u, 247u, 249u, 250u, 251u, 252u, 253u, 254u, 255u, 317u, 330u, 331u, 332u, 4416u, SPIRV_OP_DEMOTE };
+	const uint32_t none [ ] = { 0u, 2u, 3u, 4u, 5u, 6u, 8u, 10u, 14u, 15u, 16u, 17u, 39u, 56u, 62u, 63u, 71u, 72u, 99u, 224u, 225u, 246u, 247u, 249u, 250u, 251u, 252u, 253u, 254u, 255u, 317u, 330u, 331u, 332u, 4416u, SPIRV_OP_DEMOTE, SPIRV_OP_RAY_QUERY_BEGIN };
 
 	for ( uint32_t each : none )
 		if ( each == code )
@@ -18,7 +18,13 @@ bool shade::processor_has_result ( uint32_t code ) {
 
 bool shade::processor_result_first ( uint32_t code ) {
 
-	return code == 7u || code == SPIRV_OP_EXT_INST_IMPORT || code == SPIRV_OP_LABEL || ( code >= SPIRV_OP_TYPE_VOID && code <= 38u );
+	return code == 7u || code == SPIRV_OP_EXT_INST_IMPORT || code == SPIRV_OP_LABEL || processor_type_code ( code );
+
+}
+
+bool shade::processor_type_code ( uint32_t code ) {
+
+	return ( code >= SPIRV_OP_TYPE_VOID && code <= 38u ) || code == SPIRV_OP_TYPE_RAY_QUERY || code == SPIRV_OP_TYPE_RAY_SCENE;
 
 }
 
@@ -120,6 +126,20 @@ bool shade::processor_types_add ( processor_module& into, uint32_t id, const pro
 
 			made.kind = processor_kind::SAMPLER;
 			made.words = PROCESSOR_HANDLE_WORDS;
+
+			break;
+
+		case SPIRV_OP_TYPE_RAY_SCENE:
+
+			made.kind = processor_kind::RAY_SCENE;
+			made.words = PROCESSOR_HANDLE_WORDS;
+
+			break;
+
+		case SPIRV_OP_TYPE_RAY_QUERY:
+
+			made.kind = processor_kind::RAY_QUERY;
+			made.words = PROCESSOR_QUERY_WORDS;
 
 			break;
 
@@ -427,7 +447,7 @@ bool shade::processor_load ( const uint32_t* words, int32_t count, processor_mod
 		if ( result && !first )
 			into.type_of [ static_cast < int32_t > ( id ) ] = operand [ 0 ];
 
-		if ( each.code >= SPIRV_OP_TYPE_VOID && each.code <= 38u ) {
+		if ( processor_type_code ( each.code ) ) {
 
 			if ( !processor_types_add ( into, id, each, why ) )
 				return false;

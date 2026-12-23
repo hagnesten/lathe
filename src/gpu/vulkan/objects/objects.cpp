@@ -199,6 +199,12 @@ void* gpu::vulkan_buffer_make ( void* native, const buffer_desc& desc, const cha
 	if ( desc.uses & GPU_BUFFER_INDIRECT )
 		info.usage |= VULKAN_BUFFER_USAGE_INDIRECT;
 
+	if ( ( desc.uses & GPU_BUFFER_RAYS ) && state.opened->rays )
+		info.usage |= VULKAN_BUFFER_USAGE_ADDRESS | VULKAN_BUFFER_USAGE_RAY_INPUT;
+
+	if ( desc.uses & GPU_BUFFER_RAY_STORAGE )
+		info.usage |= VULKAN_BUFFER_USAGE_ADDRESS | VULKAN_BUFFER_USAGE_RAY_STORAGE;
+
 	if ( calls.create_buffer ( calls.device, &info, nullptr, &handle ) != VULKAN_SUCCESS )
 		return nullptr;
 

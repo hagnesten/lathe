@@ -1,4 +1,5 @@
 #include "gpu/reference/raster/raster.h"
+#include "gpu/reference/rays/rays.h"
 #include "gpu/blocks/blocks.h"
 #include "gpu/formats/formats.h"
 #include "shade/processor/run/run.h"
@@ -261,6 +262,10 @@ void gpu::reference_bindings_fill ( reference_drawing& state, shade::processor_b
 				made.bytes = data.bytes.data ( ) + item.offset;
 				made.size = item.size;
 				into.buffers.push ( made );
+
+			} else if ( item.kind == bind_kind::RAY_SCENE ) {
+
+				into.scenes.push ( { s, item.slot, item.rays_object, reference_ray_trace } );
 
 			} else if ( item.kind == bind_kind::SAMPLER ) {
 

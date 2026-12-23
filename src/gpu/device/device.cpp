@@ -98,6 +98,8 @@ void gpu::device_close ( device which ) {
 		}
 
 	} );
+	record->ray_scenes.each ( [ & ] ( uint32_t, ray_scene_record& each ) { calls->rays_drop ( record->native, each.native ); } );
+	record->ray_meshes.each ( [ & ] ( uint32_t, ray_mesh_record& each ) { calls->rays_drop ( record->native, each.native ); } );
 	record->views.each ( [ & ] ( uint32_t, view_record& each ) { calls->view_drop ( record->native, each.native ); } );
 	record->textures.each ( [ & ] ( uint32_t, texture_record& each ) { calls->texture_drop ( record->native, each.native ); } );
 	record->buffers.each ( [ & ] ( uint32_t, buffer_record& each ) { calls->buffer_drop ( record->native, each.native ); } );
@@ -230,6 +232,7 @@ void gpu::graves_settle ( device_record& record, bool everything ) {
 			case grave_kind::SET: record.calls->set_drop ( record.native, each.object ); break;
 			case grave_kind::PIPELINE: record.calls->pipeline_drop ( record.native, each.object ); break;
 			case grave_kind::SURFACE: record.calls->surface_drop ( record.native, each.object ); break;
+			case grave_kind::RAYS: record.calls->rays_drop ( record.native, each.object ); break;
 
 		}
 

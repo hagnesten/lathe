@@ -156,7 +156,7 @@ const char* shade::built_in_name ( built_in of ) {
 
 const char* shade::resource_kind_name ( resource_kind of ) {
 
-	const char* names [ static_cast < int32_t > ( resource_kind::COUNT ) ] = { "uniform", "draw_constants", "buffer", "rw_buffer", "texture", "depth_texture", "image", "sampler", "sampler_compare" };
+	const char* names [ static_cast < int32_t > ( resource_kind::COUNT ) ] = { "uniform", "draw_constants", "buffer", "rw_buffer", "texture", "depth_texture", "image", "sampler", "sampler_compare", "ray_scene" };
 
 	return names [ static_cast < int32_t > ( of ) ];
 

@@ -74,10 +74,10 @@ stock::vector3 graphics::paths_sun_disc ( const mesh_light& light, stock::vector
 
 bool graphics::path_nearest::operator ( ) ( int32_t triangle ) {
 
-	const ray_triangle& one = scene.triangles [ triangle ];
-	ray_hit tried = hit;
+	const stock::ray_triangle& one = scene.triangles [ triangle ];
+	stock::ray_hit tried = hit;
 
-	if ( !rays_touch ( scene.points, one, from, way, tried ) )
+	if ( !stock::rays_touch ( scene.points, one, from, way, tried ) )
 		return false;
 
 	float open = looks_open ( scene, one, tried );
@@ -95,11 +95,11 @@ bool graphics::path_nearest::operator ( ) ( int32_t triangle ) {
 
 bool graphics::path_blocked::operator ( ) ( int32_t triangle ) {
 
-	const ray_triangle& one = scene.triangles [ triangle ];
+	const stock::ray_triangle& one = scene.triangles [ triangle ];
 	const still_surface& surface = scene.surfaces [ one.surface ];
-	ray_hit tried = hit;
+	stock::ray_hit tried = hit;
 
-	if ( !surface.casts || ( surface.layers & casters ) == 0 || !rays_touch ( scene.points, one, from, way, tried ) )
+	if ( !surface.casts || ( surface.layers & casters ) == 0 || !stock::rays_touch ( scene.points, one, from, way, tried ) )
 		return false;
 
 	float open = looks_open ( scene, one, tried ) * ( 1.0f - surface.glass );
@@ -113,14 +113,14 @@ bool graphics::path_blocked::operator ( ) ( int32_t triangle ) {
 
 bool graphics::paths_open ( const still_scene& scene, const path_place& place, const path_light& light, stock::random_state& random ) {
 
-	ray_hit hit;
+	stock::ray_hit hit;
 	path_blocked blocked { scene, place.at, light.toward, light.casters, hit, random };
 
 	if ( light.casters == 0 )
 		return true;
 
 	hit.away = light.away;
-	rays_walk ( scene.tree, blocked.from, blocked.way, hit.away, blocked );
+	stock::rays_walk ( scene.tree, blocked.from, blocked.way, hit.away, blocked );
 
 	return hit.triangle < 0;
 
@@ -273,7 +273,7 @@ stock::vector3 graphics::paths_direct ( const still_scene& scene, const path_pla
 
 }
 
-stock::vector3 graphics::paths_bumped ( const still_scene& scene, const ray_triangle& one, const ray_hit& hit, stock::vector2 uv, stock::vector3 smooth ) {
+stock::vector3 graphics::paths_bumped ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit, stock::vector2 uv, stock::vector3 smooth ) {
 
 	const still_surface& surface = scene.surfaces [ one.surface ];
 	stock::vector4 read = looks_sample ( scene, surface, STILL_PICTURE_BUMPS, uv );
@@ -386,15 +386,15 @@ bool graphics::paths_turn ( const path_place& place, stock::random_state& random
 
 bool graphics::paths_meet ( const still_scene& scene, const stock::vector2* strengths, stock::vector3 from, stock::vector3 way, stock::random_state& random, path_place& out ) {
 
-	ray_hit hit;
+	stock::ray_hit hit;
 	path_nearest nearest { scene, from, way, hit, random };
 
-	rays_walk ( scene.tree, from, way, hit.away, nearest );
+	stock::rays_walk ( scene.tree, from, way, hit.away, nearest );
 
 	if ( hit.triangle < 0 )
 		return false;
 
-	const ray_triangle& one = scene.triangles [ hit.triangle ];
+	const stock::ray_triangle& one = scene.triangles [ hit.triangle ];
 	stock::vector3 corner = scene.points [ one.corners [ 0 ] ];
 	stock::vector3 at = from + way * hit.away;
 	stock::vector2 uv = looks_uv ( scene, one, hit );

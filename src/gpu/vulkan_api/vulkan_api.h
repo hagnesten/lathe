@@ -67,6 +67,18 @@
 #define VULKAN_STRUCTURE_DESCRIPTOR_POOL_CREATE_INFO 33u
 #define VULKAN_STRUCTURE_DESCRIPTOR_SET_ALLOCATE_INFO 34u
 #define VULKAN_STRUCTURE_WRITE_DESCRIPTOR_SET 35u
+#define VULKAN_STRUCTURE_MEMORY_ALLOCATE_FLAGS_INFO 1000060000u
+#define VULKAN_STRUCTURE_RAY_BUILD_INFO 1000150000u
+#define VULKAN_STRUCTURE_RAY_ADDRESS_INFO 1000150002u
+#define VULKAN_STRUCTURE_RAY_ITEMS 1000150004u
+#define VULKAN_STRUCTURE_RAY_TRIANGLES 1000150005u
+#define VULKAN_STRUCTURE_RAY_GEOMETRY 1000150006u
+#define VULKAN_STRUCTURE_RAY_WRITE 1000150007u
+#define VULKAN_STRUCTURE_RAY_STRUCTURE_FEATURES 1000150013u
+#define VULKAN_STRUCTURE_RAY_CREATE_INFO 1000150017u
+#define VULKAN_STRUCTURE_RAY_BUILD_SIZES 1000150020u
+#define VULKAN_STRUCTURE_BUFFER_ADDRESS_INFO 1000244001u
+#define VULKAN_STRUCTURE_RAY_QUERY_FEATURES 1000348013u
 #define VULKAN_STRUCTURE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO 1000161000u
 #define VULKAN_LAYOUT_CHANGED_AFTER_BIND 0x2u
 #define VULKAN_BINDING_CHANGED_AFTER_BIND 0x1u
@@ -298,6 +310,9 @@
 #define VULKAN_BUFFER_USAGE_INDEX 0x40u
 #define VULKAN_BUFFER_USAGE_VERTEX 0x80u
 #define VULKAN_BUFFER_USAGE_INDIRECT 0x100u
+#define VULKAN_BUFFER_USAGE_ADDRESS 0x20000u
+#define VULKAN_BUFFER_USAGE_RAY_INPUT 0x80000u
+#define VULKAN_BUFFER_USAGE_RAY_STORAGE 0x100000u
 
 #define VULKAN_FILTER_NEAREST 0u
 #define VULKAN_FILTER_LINEAR 1u
@@ -328,6 +343,7 @@
 #define VULKAN_DESCRIPTOR_STORAGE_IMAGE 3u
 #define VULKAN_DESCRIPTOR_UNIFORM_BUFFER 6u
 #define VULKAN_DESCRIPTOR_STORAGE_BUFFER 7u
+#define VULKAN_DESCRIPTOR_RAY_STRUCTURE 1000150000u
 #define VULKAN_DESCRIPTOR_KINDS 11
 #define VULKAN_DESCRIPTOR_POOL_FREE_SETS 0x1u
 #define VULKAN_DESCRIPTOR_POOL_CHANGED_AFTER_BIND 0x2u
@@ -431,6 +447,7 @@
 #define VULKAN_STAGE_CLEAR 0x800000000ull
 #define VULKAN_STAGE_INDEX_INPUT 0x1000000000ull
 #define VULKAN_STAGE_VERTEX_INPUT 0x2000000000ull
+#define VULKAN_STAGE_RAY_BUILD 0x2000000ull
 
 #define VULKAN_ACCESS_NONE 0x0ull
 #define VULKAN_ACCESS_INDIRECT_READ 0x1ull
@@ -452,6 +469,20 @@
 #define VULKAN_ACCESS_SAMPLED_READ 0x100000000ull
 #define VULKAN_ACCESS_STORAGE_READ 0x200000000ull
 #define VULKAN_ACCESS_STORAGE_WRITE 0x400000000ull
+#define VULKAN_ACCESS_RAY_READ 0x200000ull
+#define VULKAN_ACCESS_RAY_WRITE 0x400000ull
+
+#define VULKAN_RAY_TOP 0u
+#define VULKAN_RAY_BOTTOM 1u
+#define VULKAN_RAY_TRIANGLES 0u
+#define VULKAN_RAY_ITEMS 2u
+#define VULKAN_RAY_SOLID 1u
+#define VULKAN_RAY_BUILD_FOR_TRACING 4u
+#define VULKAN_RAY_BUILD_QUICKLY 8u
+#define VULKAN_RAY_BUILD_ON_DEVICE 1u
+#define VULKAN_RAY_ITEM_BOTH_SIDES 1u
+#define VULKAN_RAY_SCRATCH_ALIGNMENT 256
+#define VULKAN_MEMORY_HAS_ADDRESS 2u
 
 #define VULKAN_PRESENT_IMMEDIATE 0u
 #define VULKAN_PRESENT_MAILBOX 1u
@@ -481,6 +512,7 @@ namespace gpu {
 	VULKAN_HANDLE ( vulkan_pipeline_layout );
 	VULKAN_HANDLE ( vulkan_descriptor_pool );
 	VULKAN_HANDLE ( vulkan_descriptor_set );
+	VULKAN_HANDLE ( vulkan_ray_structure );
 	VULKAN_HANDLE ( vulkan_pipeline );
 	VULKAN_HANDLE ( vulkan_pipeline_cache );
 	VULKAN_HANDLE ( vulkan_command_pool );
@@ -1809,6 +1841,157 @@ namespace gpu {
 
 	};
 
+	struct vulkan_ray_structure_features {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_STRUCTURE_FEATURES;
+		void* next = nullptr;
+		uint32_t structures = 0;
+		uint32_t capture_replay = 0;
+		uint32_t indirect_build = 0;
+		uint32_t host_commands = 0;
+		uint32_t update_after_bind = 0;
+
+	};
+
+	struct vulkan_ray_query_features {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_QUERY_FEATURES;
+		void* next = nullptr;
+		uint32_t queries = 0;
+
+	};
+
+	struct vulkan_memory_flags_info {
+
+		uint32_t type = VULKAN_STRUCTURE_MEMORY_ALLOCATE_FLAGS_INFO;
+		const void* next = nullptr;
+		uint32_t flags = 0;
+		uint32_t device_mask = 0;
+
+	};
+
+	struct vulkan_buffer_address_info {
+
+		uint32_t type = VULKAN_STRUCTURE_BUFFER_ADDRESS_INFO;
+		const void* next = nullptr;
+		vulkan_buffer buffer = nullptr;
+
+	};
+
+	struct vulkan_ray_address_info {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_ADDRESS_INFO;
+		const void* next = nullptr;
+		vulkan_ray_structure structure = nullptr;
+
+	};
+
+	struct vulkan_ray_triangles {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_TRIANGLES;
+		const void* next = nullptr;
+		uint32_t format = VULKAN_FORMAT_R32G32B32_SFLOAT;
+		uint64_t points = 0;
+		uint64_t point_bytes = 0;
+		uint32_t last_point = 0;
+		uint32_t index_type = VULKAN_INDEX_UINT32;
+		uint64_t indices = 0;
+		uint64_t transform = 0;
+
+	};
+
+	struct vulkan_ray_items {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_ITEMS;
+		const void* next = nullptr;
+		uint32_t pointers = 0;
+		uint64_t items = 0;
+
+	};
+
+	union vulkan_ray_shape {
+
+		vulkan_ray_triangles triangles = { };
+		vulkan_ray_items items;
+
+	};
+
+	struct vulkan_ray_geometry {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_GEOMETRY;
+		const void* next = nullptr;
+		uint32_t kind = VULKAN_RAY_TRIANGLES;
+		vulkan_ray_shape shape;
+		uint32_t flags = VULKAN_RAY_SOLID;
+
+	};
+
+	struct vulkan_ray_build_info {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_BUILD_INFO;
+		const void* next = nullptr;
+		uint32_t level = VULKAN_RAY_BOTTOM;
+		uint32_t flags = 0;
+		uint32_t mode = 0;
+		vulkan_ray_structure from = nullptr;
+		vulkan_ray_structure into = nullptr;
+		uint32_t geometry_count = 0;
+		const vulkan_ray_geometry* geometries = nullptr;
+		const vulkan_ray_geometry* const* geometry_pointers = nullptr;
+		uint64_t scratch = 0;
+
+	};
+
+	struct vulkan_ray_build_range {
+
+		uint32_t count = 0;
+		uint32_t offset = 0;
+		uint32_t first_point = 0;
+		uint32_t transform_offset = 0;
+
+	};
+
+	struct vulkan_ray_create_info {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_CREATE_INFO;
+		const void* next = nullptr;
+		uint32_t flags = 0;
+		vulkan_buffer buffer = nullptr;
+		uint64_t offset = 0;
+		uint64_t size = 0;
+		uint32_t level = VULKAN_RAY_BOTTOM;
+		uint64_t address = 0;
+
+	};
+
+	struct vulkan_ray_build_sizes {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_BUILD_SIZES;
+		const void* next = nullptr;
+		uint64_t structure = 0;
+		uint64_t update_scratch = 0;
+		uint64_t build_scratch = 0;
+
+	};
+
+	struct vulkan_ray_write {
+
+		uint32_t type = VULKAN_STRUCTURE_RAY_WRITE;
+		const void* next = nullptr;
+		uint32_t count = 0;
+		const vulkan_ray_structure* structures = nullptr;
+
+	};
+
+	struct vulkan_ray_item {
+
+		float place [ 12 ] = { };
+		uint32_t number_and_mask = 0;
+		uint32_t table_and_flags = 0;
+		uint64_t mesh = 0;
+
+	};
+
 	struct vulkan_image_blit {
 
 		vulkan_subresource_layers source;
@@ -1933,6 +2116,12 @@ namespace gpu {
 	typedef void ( VULKAN_CALL *vulkan_command_reset_queries_call ) ( vulkan_command_buffer commands, vulkan_query_pool pool, uint32_t first, uint32_t count );
 	typedef void ( VULKAN_CALL *vulkan_command_label_begin_call ) ( vulkan_command_buffer commands, const vulkan_label* label );
 	typedef void ( VULKAN_CALL *vulkan_command_label_end_call ) ( vulkan_command_buffer commands );
+	typedef uint64_t ( VULKAN_CALL *vulkan_buffer_address_call ) ( vulkan_device device, const vulkan_buffer_address_info* info );
+	typedef int32_t ( VULKAN_CALL *vulkan_create_rays_call ) ( vulkan_device device, const vulkan_ray_create_info* info, const void* allocator, vulkan_ray_structure* made );
+	typedef void ( VULKAN_CALL *vulkan_destroy_rays_call ) ( vulkan_device device, vulkan_ray_structure structure, const void* allocator );
+	typedef uint64_t ( VULKAN_CALL *vulkan_ray_address_call ) ( vulkan_device device, const vulkan_ray_address_info* info );
+	typedef void ( VULKAN_CALL *vulkan_ray_sizes_call ) ( vulkan_device device, uint32_t where, const vulkan_ray_build_info* info, const uint32_t* counts, vulkan_ray_build_sizes* into );
+	typedef void ( VULKAN_CALL *vulkan_command_build_rays_call ) ( vulkan_command_buffer commands, uint32_t count, const vulkan_ray_build_info* infos, const vulkan_ray_build_range* const* ranges );
 
 }
 
@@ -1971,4 +2160,11 @@ static_assert ( sizeof ( gpu::vulkan_extension_properties ) == 260 );
 static_assert ( sizeof ( gpu::vulkan_queue_family_properties ) == 24 );
 static_assert ( sizeof ( gpu::vulkan_surface_capabilities ) == 52 );
 static_assert ( sizeof ( gpu::vulkan_label ) == 40 );
+static_assert ( sizeof ( gpu::vulkan_ray_structure_features ) == 40 );
+static_assert ( sizeof ( gpu::vulkan_ray_triangles ) == 64 );
+static_assert ( sizeof ( gpu::vulkan_ray_geometry ) == 96 );
+static_assert ( sizeof ( gpu::vulkan_ray_build_info ) == 80 );
+static_assert ( sizeof ( gpu::vulkan_ray_create_info ) == 64 );
+static_assert ( sizeof ( gpu::vulkan_ray_build_sizes ) == 40 );
+static_assert ( sizeof ( gpu::vulkan_ray_item ) == 64 );
 static_assert ( sizeof ( gpu::vulkan_object_name_info ) == 40 );

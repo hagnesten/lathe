@@ -7,7 +7,7 @@
 #include "stock/essentials/basics/basics.h"
 #include "os/process/environment/environment.h"
 
-void gpu::vulkan_chain_link ( vulkan_feature_chain& chain ) {
+void gpu::vulkan_chain_link ( vulkan_feature_chain& chain, bool rays ) {
 
 	chain.base.type = VULKAN_STRUCTURE_PHYSICAL_DEVICE_FEATURES_2;
 	chain.base.next = &chain.eleven;
@@ -16,7 +16,9 @@ void gpu::vulkan_chain_link ( vulkan_feature_chain& chain ) {
 	chain.twelve.type = VULKAN_STRUCTURE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
 	chain.twelve.next = &chain.thirteen;
 	chain.thirteen.type = VULKAN_STRUCTURE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
-	chain.thirteen.next = nullptr;
+	chain.thirteen.next = rays ? &chain.rays : nullptr;
+	chain.rays.next = &chain.queries;
+	chain.queries.next = nullptr;
 
 }
 
@@ -133,8 +135,6 @@ void gpu::vulkan_candidate_read ( vulkan_calls& calls, vulkan_physical_device ph
 	into.physical = physical;
 	calls.physical_properties ( physical, &into.properties );
 	calls.physical_memory ( physical, &into.memory );
-	vulkan_chain_link ( into.chain );
-	calls.physical_features ( physical, &into.chain.base );
 
 	uint32_t family_count = 0;
 	stock::list < vulkan_queue_family_properties > families;
@@ -169,6 +169,10 @@ void gpu::vulkan_candidate_read ( vulkan_calls& calls, vulkan_physical_device ph
 	extensions.cut ( static_cast < int32_t > ( extension_count ) );
 	into.swapchain = vulkan_extension_listed ( extensions, "VK_KHR_swapchain" );
 	into.hdr_metadata = vulkan_extension_listed ( extensions, "VK_EXT_hdr_metadata" );
+	into.rays = vulkan_extension_listed ( extensions, "VK_KHR_acceleration_structure" ) && vulkan_extension_listed ( extensions, "VK_KHR_ray_query" ) && vulkan_extension_listed ( extensions, "VK_KHR_deferred_host_operations" );
+	vulkan_chain_link ( into.chain, into.rays );
+	calls.physical_features ( physical, &into.chain.base );
+	into.rays = into.rays && into.chain.rays.structures != 0 && into.chain.queries.queries != 0 && into.chain.twelve.buffer_device_address != 0;
 
 	adapter& facts = into.facts;
 
@@ -366,7 +370,7 @@ int32_t gpu::vulkan_candidate_pick ( const stock::list < vulkan_candidate >& fou
 
 }
 
-void gpu::vulkan_features_wanted ( vulkan_feature_chain& chain ) {
+void gpu::vulkan_features_wanted ( vulkan_feature_chain& chain, bool rays ) {
 
 	vulkan_physical_device_features& base = chain.base.features;
 
@@ -384,7 +388,10 @@ void gpu::vulkan_features_wanted ( vulkan_feature_chain& chain ) {
 	chain.twelve.buffer_device_address_capture_replay = 0;
 	chain.twelve.buffer_device_address_multi_device = 0;
 	chain.thirteen.robust_image_access = 0;
-	vulkan_chain_link ( chain );
+	chain.rays.capture_replay = 0;
+	chain.rays.indirect_build = 0;
+	chain.rays.host_commands = 0;
+	vulkan_chain_link ( chain, rays );
 
 }
 
@@ -459,6 +466,7 @@ void gpu::vulkan_features_fill ( const vulkan_candidate& from, const vulkan_inst
 	into.surfaces = vulkan_surfaces_copied ( ) || ( instance_has.surface && instance_has.win32_surface && from.swapchain );
 	into.hdr = into.surfaces && !vulkan_surfaces_copied ( ) && instance_has.color_spaces && from.hdr_metadata;
 	into.names = instance_has.names;
+	into.ray_tracing = from.rays;
 
 }
 
@@ -507,19 +515,27 @@ gpu::vulkan_state* gpu::vulkan_open ( const device_options& options, adapter& ch
 	vulkan_feature_chain chain = pick.chain;
 	bool swapchain = got.surface && pick.swapchain;
 	bool hdr_metadata = swapchain && got.color_spaces && pick.hdr_metadata;
-	const char* extensions [ 2 ] = { };
+	const char* extensions [ 5 ] = { };
 	uint32_t extension_count = 0;
 	float priority = 1;
 	vulkan_queue_create_info queue;
 	vulkan_device_create_info info;
 
-	vulkan_features_wanted ( chain );
+	vulkan_features_wanted ( chain, pick.rays );
 
 	if ( swapchain )
 		extensions [ extension_count++ ] = "VK_KHR_swapchain";
 
 	if ( hdr_metadata )
 		extensions [ extension_count++ ] = "VK_EXT_hdr_metadata";
+
+	if ( pick.rays ) {
+
+		extensions [ extension_count++ ] = "VK_KHR_deferred_host_operations";
+		extensions [ extension_count++ ] = "VK_KHR_acceleration_structure";
+		extensions [ extension_count++ ] = "VK_KHR_ray_query";
+
+	}
 
 	queue.family = pick.family;
 	queue.count = 1;
@@ -547,7 +563,7 @@ gpu::vulkan_state* gpu::vulkan_open ( const device_options& options, adapter& ch
 
 	stock::text missing;
 
-	if ( !vulkan_load_device ( calls, swapchain, hdr_metadata, missing ) ) {
+	if ( !vulkan_load_device ( calls, swapchain, hdr_metadata, pick.rays, missing ) ) {
 
 		stock::writer line;
 
@@ -574,6 +590,7 @@ gpu::vulkan_state* gpu::vulkan_open ( const device_options& options, adapter& ch
 	state->memory = pick.memory;
 	state->swapchain = swapchain;
 	state->hdr_metadata = hdr_metadata;
+	state->rays = pick.rays;
 	calls.get_queue ( calls.device, pick.family, 0, &state->queue );
 	vulkan_kept_open ( *state, options.kept );
 	pick.swapchain = swapchain;

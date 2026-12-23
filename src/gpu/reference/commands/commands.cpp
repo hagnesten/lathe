@@ -1,5 +1,6 @@
 #include "gpu/reference/commands/commands.h"
 #include "gpu/reference/raster/raster.h"
+#include "gpu/reference/rays/rays.h"
 #include "gpu/formats/formats.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -625,6 +626,18 @@ void gpu::reference_execute ( reference_list& list ) {
 
 				if ( list.device && step.numbers [ 0 ] >= 0 && step.numbers [ 0 ] < GPU_FRAMES_IN_FLIGHT && step.numbers [ 1 ] >= 0 && step.numbers [ 1 ] < list.device->stamps [ step.numbers [ 0 ] ].count ( ) )
 					list.device->stamps [ step.numbers [ 0 ] ] [ static_cast < int32_t > ( step.numbers [ 1 ] ) ] = static_cast < uint64_t > ( os::clock_now ( ) );
+
+				break;
+
+			case reference_step::RAY_MESH:
+
+				reference_ray_mesh_run ( *static_cast < reference_rays* > ( step.first ), step.mesh );
+
+				break;
+
+			case reference_step::RAY_SCENE:
+
+				reference_ray_scene_run ( *static_cast < reference_rays* > ( step.first ), static_cast < const reference_buffer* > ( step.second )->bytes.data ( ) + step.numbers [ 0 ], static_cast < int32_t > ( step.numbers [ 1 ] ) );
 
 				break;
 

@@ -202,7 +202,7 @@ bool tests::shade_gpu_layouts ( gpu::device on, const shade::reflection* const* 
 
 			if ( !found ) {
 
-				gpu::bind_kind kinds [ static_cast < int32_t > ( shade::resource_kind::COUNT ) ] = { gpu::bind_kind::UNIFORM_BUFFER, gpu::bind_kind::UNIFORM_BUFFER, gpu::bind_kind::STORAGE_BUFFER, gpu::bind_kind::STORAGE_BUFFER, gpu::bind_kind::SAMPLED_TEXTURE, gpu::bind_kind::SAMPLED_TEXTURE, gpu::bind_kind::STORAGE_TEXTURE, gpu::bind_kind::SAMPLER, gpu::bind_kind::SAMPLER };
+				gpu::bind_kind kinds [ static_cast < int32_t > ( shade::resource_kind::COUNT ) ] = { gpu::bind_kind::UNIFORM_BUFFER, gpu::bind_kind::UNIFORM_BUFFER, gpu::bind_kind::STORAGE_BUFFER, gpu::bind_kind::STORAGE_BUFFER, gpu::bind_kind::SAMPLED_TEXTURE, gpu::bind_kind::SAMPLED_TEXTURE, gpu::bind_kind::STORAGE_TEXTURE, gpu::bind_kind::SAMPLER, gpu::bind_kind::SAMPLER, gpu::bind_kind::RAY_SCENE };
 
 				found = &set.entries [ set.count++ ];
 				found->slot = each.binding;

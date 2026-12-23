@@ -33,6 +33,12 @@ bool shade::processor_prepare ( processor_run& run, const processor_module& modu
 					if ( bound.filters [ f ].set == each.set && bound.filters [ f ].binding == each.binding )
 						run.resource_of [ i ] = f;
 
+			} else if ( kind == processor_kind::RAY_SCENE ) {
+
+				for ( int32_t t = 0; t < bound.scenes.count ( ); t++ )
+					if ( bound.scenes [ t ].set == each.set && bound.scenes [ t ].binding == each.binding )
+						run.resource_of [ i ] = t;
+
 			} else {
 
 				for ( int32_t p = 0; p < bound.pictures.count ( ); p++ )

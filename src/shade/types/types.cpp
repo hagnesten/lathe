@@ -151,6 +151,21 @@ const shade::type* shade::type_sampler ( type_table& table, bool compare ) {
 
 }
 
+const shade::type* shade::type_ray_scene ( type_table& table ) {
+
+	for ( type* each = table.derived; each; each = each->next )
+		if ( each->kind == type_kind::RAY_SCENE )
+			return each;
+
+	type* made = type_new ( table, type_kind::RAY_SCENE );
+
+	made->next = table.derived;
+	table.derived = made;
+
+	return made;
+
+}
+
 const shade::type* shade::type_buffer ( type_table& table, const type* element, bool writable ) {
 
 	for ( type* each = table.derived; each; each = each->next )
@@ -252,7 +267,7 @@ bool shade::type_is_truth ( const type* of ) {
 
 bool shade::type_is_opaque ( const type* of ) {
 
-	return of->kind == type_kind::TEXTURE || of->kind == type_kind::IMAGE || of->kind == type_kind::SAMPLER || of->kind == type_kind::BUFFER || of->kind == type_kind::BLOCK;
+	return of->kind == type_kind::TEXTURE || of->kind == type_kind::IMAGE || of->kind == type_kind::SAMPLER || of->kind == type_kind::RAY_SCENE || of->kind == type_kind::BUFFER || of->kind == type_kind::BLOCK;
 
 }
 
@@ -415,6 +430,10 @@ void shade::type_write ( stock::writer& out, const type* of ) {
 
 		case type_kind::SAMPLER:
 			out.add ( of->compare ? "sampler_compare" : "sampler" );
+			break;
+
+		case type_kind::RAY_SCENE:
+			out.add ( "ray_scene" );
 			break;
 
 	}

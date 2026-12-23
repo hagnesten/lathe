@@ -9,7 +9,7 @@
 #define RAYS_EVEN_DEPTH 40
 #define RAYS_FAR 1000000.0f
 
-namespace graphics {
+namespace stock {
 
 	struct ray_triangle {
 
@@ -20,10 +20,10 @@ namespace graphics {
 
 	struct ray_box {
 
-		stock::vector3 low = { RAYS_FAR, RAYS_FAR, RAYS_FAR };
-		stock::vector3 high = { -RAYS_FAR, -RAYS_FAR, -RAYS_FAR };
+		vector3 low = { RAYS_FAR, RAYS_FAR, RAYS_FAR };
+		vector3 high = { -RAYS_FAR, -RAYS_FAR, -RAYS_FAR };
 
-		void hold ( stock::vector3 point );
+		void hold ( vector3 point );
 
 		void hold ( const ray_box& other );
 
@@ -60,38 +60,39 @@ namespace graphics {
 
 	struct ray_tree {
 
-		stock::list < ray_node > nodes;
-		stock::list < int32_t > order;
+		list < ray_node > nodes;
+		list < int32_t > order;
 
 	};
 
 	struct ray_hit {
 
 		int32_t triangle = -1;
+		float near = 0.0f;
 		float away = RAYS_FAR;
 		float u = 0.0f;
 		float v = 0.0f;
 
 	};
 
-	float rays_axis ( stock::vector3 of, int32_t axis );
+	float rays_axis ( vector3 of, int32_t axis );
 
-	int32_t rays_bin ( const ray_cut& cut, stock::vector3 middle );
+	int32_t rays_bin ( const ray_cut& cut, vector3 middle );
 
-	ray_cut rays_cut ( const stock::list < ray_box >& boxes, const stock::list < int32_t >& order, const ray_part& part );
+	ray_cut rays_cut ( const list < ray_box >& boxes, const list < int32_t >& order, const ray_part& part );
 
-	int32_t rays_split ( const stock::list < ray_box >& boxes, stock::list < int32_t >& order, const ray_part& part );
+	int32_t rays_split ( const list < ray_box >& boxes, list < int32_t >& order, const ray_part& part );
 
-	void rays_build ( const stock::list < stock::vector3 >& points, const stock::list < ray_triangle >& triangles, ray_tree& out );
+	void rays_build ( const list < vector3 >& points, const list < ray_triangle >& triangles, ray_tree& out );
 
-	bool rays_box ( const ray_box& box, stock::vector3 from, stock::vector3 inverse, float reach, float& near );
+	bool rays_box ( const ray_box& box, vector3 from, vector3 inverse, float reach, float& near );
 
-	bool rays_touch ( const stock::list < stock::vector3 >& points, const ray_triangle& one, stock::vector3 from, stock::vector3 way, ray_hit& hit );
+	bool rays_touch ( const list < vector3 >& points, const ray_triangle& one, vector3 from, vector3 way, ray_hit& hit );
 
 	template < typename body >
-	void rays_walk ( const ray_tree& tree, stock::vector3 from, stock::vector3 way, const float& reach, body meet ) {
+	void rays_walk ( const ray_tree& tree, vector3 from, vector3 way, const float& reach, body meet ) {
 
-		const stock::vector3 inverse = { 1.0f / way.x, 1.0f / way.y, 1.0f / way.z };
+		const vector3 inverse = { 1.0f / way.x, 1.0f / way.y, 1.0f / way.z };
 		int32_t waiting [ RAYS_DEEP ];
 		float nears [ RAYS_DEEP ];
 		int32_t count = 0;

@@ -71,7 +71,7 @@ namespace graphics {
 		const still_scene& scene;
 		stock::vector3 from;
 		stock::vector3 way;
-		ray_hit& hit;
+		stock::ray_hit& hit;
 		stock::random_state& random;
 
 		bool operator ( ) ( int32_t triangle );
@@ -84,7 +84,7 @@ namespace graphics {
 		stock::vector3 from;
 		stock::vector3 way;
 		uint32_t casters = 0;
-		ray_hit& hit;
+		stock::ray_hit& hit;
 		stock::random_state& random;
 
 		bool operator ( ) ( int32_t triangle );
@@ -111,7 +111,7 @@ namespace graphics {
 
 	stock::vector3 paths_direct ( const still_scene& scene, const path_place& place, stock::random_state& random );
 
-	stock::vector3 paths_bumped ( const still_scene& scene, const ray_triangle& one, const ray_hit& hit, stock::vector2 uv, stock::vector3 smooth );
+	stock::vector3 paths_bumped ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit, stock::vector2 uv, stock::vector3 smooth );
 
 	bool paths_through ( const path_place& place, stock::random_state& random, path_step& out );
 

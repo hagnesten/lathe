@@ -78,6 +78,8 @@ namespace shade {
 		IS_NAN,
 		IS_INF,
 		BUFFER_COUNT,
+		TRACE,
+		BLOCKED,
 		COUNT
 
 	};
@@ -90,6 +92,7 @@ namespace shade {
 		VECTOR,
 		MATRIX,
 		TEXTURE,
+		RAY,
 		OTHER
 
 	};
@@ -148,6 +151,8 @@ namespace shade {
 	const type* intrinsic_store_result ( intrinsic_call& call );
 
 	const type* intrinsic_extent_result ( intrinsic_call& call );
+
+	const type* intrinsic_ray_result ( intrinsic_call& call );
 
 	const type* intrinsic_other_result ( intrinsic_call& call );
 

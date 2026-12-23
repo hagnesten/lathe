@@ -1387,6 +1387,9 @@
     <Filter Include="src\gpu\pipelines">
       <UniqueIdentifier>{2ABBF469-8405-42A9-D38D-2232F1023B00}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu\rays">
+      <UniqueIdentifier>{A21F5033-C030-FD17-7EDD-7A682C51CA45}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu\reference">
       <UniqueIdentifier>{158DC018-DB11-D039-B5C5-ED23ADBE7D6F}</UniqueIdentifier>
     </Filter>
@@ -1401,6 +1404,9 @@
     </Filter>
     <Filter Include="src\gpu\reference\raster">
       <UniqueIdentifier>{55FEE566-C949-02D8-310B-3D6866881190}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\reference\rays">
+      <UniqueIdentifier>{4272F23C-C9EE-3493-0A30-81CD61048EDE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gpu\reference\table">
       <UniqueIdentifier>{1415E84E-587C-EE49-8A82-E9934FE0D36F}</UniqueIdentifier>
@@ -1437,6 +1443,9 @@
     </Filter>
     <Filter Include="src\gpu\vulkan\pipelines">
       <UniqueIdentifier>{BFF9A512-3C62-AC57-0FA6-F2FCB8B02093}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\rays">
+      <UniqueIdentifier>{1850E291-CFF7-D34A-8D54-A0145286ECAD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gpu\vulkan\submit">
       <UniqueIdentifier>{EDE6D36C-167B-53A4-767E-31C11A6127E1}</UniqueIdentifier>
@@ -1749,9 +1758,6 @@
     </Filter>
     <Filter Include="src\graphics\stills\paths">
       <UniqueIdentifier>{67A133F8-0F63-987B-6C91-BF11253738A8}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\graphics\stills\rays">
-      <UniqueIdentifier>{3A9C8939-E5EF-922D-39B9-E9DCEAEA1CC5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\stills\scenes">
       <UniqueIdentifier>{E94B1231-AAF0-1B79-66C5-25AF12D7B7D1}</UniqueIdentifier>
@@ -3976,6 +3982,9 @@
     <Filter Include="src\shade\processor\pictures">
       <UniqueIdentifier>{E8D9B5E6-C546-4545-6532-0B010C0739EF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\shade\processor\rays">
+      <UniqueIdentifier>{293B73EE-0A90-CFD3-2EFD-653E0A74877E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\shade\processor\run">
       <UniqueIdentifier>{53FAFAAA-67EC-31D8-CC09-13D74CD39E78}</UniqueIdentifier>
     </Filter>
@@ -4572,6 +4581,9 @@
     </Filter>
     <Filter Include="src\stock\math\quaternions">
       <UniqueIdentifier>{45F59CB5-1379-E859-6B2B-8A3E470DA775}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\rays">
+      <UniqueIdentifier>{4C48210F-A620-7D17-FA99-4A0047B9BAC4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\math\roots">
       <UniqueIdentifier>{06324F3B-5CD3-904D-FF85-D00E7AC31836}</UniqueIdentifier>
@@ -5787,6 +5799,9 @@
     </Filter>
     <Filter Include="src\tests\raster_tests">
       <UniqueIdentifier>{81A15C37-EB0B-8679-799E-71155244A2AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\ray_scenes_tests">
+      <UniqueIdentifier>{E1E060D4-5BA4-8DF2-20A7-4D0798870968}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\reaching_tests">
       <UniqueIdentifier>{F1F71650-ACC3-8107-C52F-F365571DFF01}</UniqueIdentifier>
@@ -8616,6 +8631,9 @@
     <ClCompile Include="src\gpu\pipelines\pipelines.cpp">
       <Filter>src\gpu\pipelines</Filter>
     </ClCompile>
+    <ClCompile Include="src\gpu\rays\rays.cpp">
+      <Filter>src\gpu\rays</Filter>
+    </ClCompile>
     <ClCompile Include="src\gpu\reference\commands\commands.cpp">
       <Filter>src\gpu\reference\commands</Filter>
     </ClCompile>
@@ -8627,6 +8645,9 @@
     </ClCompile>
     <ClCompile Include="src\gpu\reference\raster\raster.cpp">
       <Filter>src\gpu\reference\raster</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\reference\rays\rays.cpp">
+      <Filter>src\gpu\reference\rays</Filter>
     </ClCompile>
     <ClCompile Include="src\gpu\reference\table\table.cpp">
       <Filter>src\gpu\reference\table</Filter>
@@ -8660,6 +8681,9 @@
     </ClCompile>
     <ClCompile Include="src\gpu\vulkan\pipelines\pipelines.cpp">
       <Filter>src\gpu\vulkan\pipelines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\rays\rays.cpp">
+      <Filter>src\gpu\vulkan\rays</Filter>
     </ClCompile>
     <ClCompile Include="src\gpu\vulkan\submit\submit.cpp">
       <Filter>src\gpu\vulkan\submit</Filter>
@@ -8957,9 +8981,6 @@
     </ClCompile>
     <ClCompile Include="src\graphics\stills\paths\paths.cpp">
       <Filter>src\graphics\stills\paths</Filter>
-    </ClCompile>
-    <ClCompile Include="src\graphics\stills\rays\rays.cpp">
-      <Filter>src\graphics\stills\rays</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\stills\scenes\scenes.cpp">
       <Filter>src\graphics\stills\scenes</Filter>
@@ -10887,6 +10908,9 @@
     <ClCompile Include="src\shade\processor\pictures\pictures.cpp">
       <Filter>src\shade\processor\pictures</Filter>
     </ClCompile>
+    <ClCompile Include="src\shade\processor\rays\rays.cpp">
+      <Filter>src\shade\processor\rays</Filter>
+    </ClCompile>
     <ClCompile Include="src\shade\processor\run\run.cpp">
       <Filter>src\shade\processor\run</Filter>
     </ClCompile>
@@ -11354,6 +11378,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\math\quaternions\quaternions.cpp">
       <Filter>src\stock\math\quaternions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\rays\rays.cpp">
+      <Filter>src\stock\math\rays</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\math\roots\roots.cpp">
       <Filter>src\stock\math\roots</Filter>
@@ -12545,6 +12572,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp">
       <Filter>src\tests\raster_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\ray_scenes_tests\ray_scenes_tests.cpp">
+      <Filter>src\tests\ray_scenes_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp">
       <Filter>src\tests\reaching_tests</Filter>
@@ -15422,6 +15452,9 @@
     <ClInclude Include="src\gpu\pipelines\pipelines.h">
       <Filter>src\gpu\pipelines</Filter>
     </ClInclude>
+    <ClInclude Include="src\gpu\rays\rays.h">
+      <Filter>src\gpu\rays</Filter>
+    </ClInclude>
     <ClInclude Include="src\gpu\reference\commands\commands.h">
       <Filter>src\gpu\reference\commands</Filter>
     </ClInclude>
@@ -15433,6 +15466,9 @@
     </ClInclude>
     <ClInclude Include="src\gpu\reference\raster\raster.h">
       <Filter>src\gpu\reference\raster</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\reference\rays\rays.h">
+      <Filter>src\gpu\reference\rays</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\reference\table\table.h">
       <Filter>src\gpu\reference\table</Filter>
@@ -15466,6 +15502,9 @@
     </ClInclude>
     <ClInclude Include="src\gpu\vulkan\pipelines\pipelines.h">
       <Filter>src\gpu\vulkan\pipelines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\rays\rays.h">
+      <Filter>src\gpu\vulkan\rays</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\vulkan\submit\submit.h">
       <Filter>src\gpu\vulkan\submit</Filter>
@@ -15769,9 +15808,6 @@
     </ClInclude>
     <ClInclude Include="src\graphics\stills\paths\paths.h">
       <Filter>src\graphics\stills\paths</Filter>
-    </ClInclude>
-    <ClInclude Include="src\graphics\stills\rays\rays.h">
-      <Filter>src\graphics\stills\rays</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\stills\scenes\scenes.h">
       <Filter>src\graphics\stills\scenes</Filter>
@@ -17771,6 +17807,9 @@
     <ClInclude Include="src\shade\processor\pictures\pictures.h">
       <Filter>src\shade\processor\pictures</Filter>
     </ClInclude>
+    <ClInclude Include="src\shade\processor\rays\rays.h">
+      <Filter>src\shade\processor\rays</Filter>
+    </ClInclude>
     <ClInclude Include="src\shade\processor\run\run.h">
       <Filter>src\shade\processor\run</Filter>
     </ClInclude>
@@ -18277,6 +18316,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\math\quaternions\quaternions.h">
       <Filter>src\stock\math\quaternions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\rays\rays.h">
+      <Filter>src\stock\math\rays</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\math\roots\roots.h">
       <Filter>src\stock\math\roots</Filter>
@@ -19474,6 +19516,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\raster_tests\raster_tests.h">
       <Filter>src\tests\raster_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ray_scenes_tests\ray_scenes_tests.h">
+      <Filter>src\tests\ray_scenes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\reaching_tests\reaching_tests.h">
       <Filter>src\tests\reaching_tests</Filter>

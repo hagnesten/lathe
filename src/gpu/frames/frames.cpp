@@ -173,7 +173,7 @@ gpu::upload_slice gpu::upload ( device on, int64_t size, int64_t alignment ) {
 	buffer_desc desc;
 
 	desc.size = stock::max < int64_t > ( least, ( size + alignment + 65535 ) & ~65535ll );
-	desc.uses = GPU_BUFFER_COPY_SOURCE | GPU_BUFFER_VERTEX | GPU_BUFFER_INDEX | GPU_BUFFER_UNIFORM | GPU_BUFFER_STORAGE | GPU_BUFFER_INDIRECT;
+	desc.uses = GPU_BUFFER_COPY_SOURCE | GPU_BUFFER_VERTEX | GPU_BUFFER_INDEX | GPU_BUFFER_UNIFORM | GPU_BUFFER_STORAGE | GPU_BUFFER_INDIRECT | GPU_BUFFER_RAYS;
 	desc.memory = memory_kind::UPLOAD;
 	desc.name = "upload";
 

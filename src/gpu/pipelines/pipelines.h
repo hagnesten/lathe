@@ -56,7 +56,8 @@ namespace gpu {
 		STORAGE_BUFFER,
 		SAMPLED_TEXTURE,
 		STORAGE_TEXTURE,
-		SAMPLER
+		SAMPLER,
+		RAY_SCENE
 
 	};
 
@@ -159,6 +160,7 @@ namespace gpu {
 		int64_t size = 0;
 		view picture;
 		sampler filter;
+		ray_scene rays;
 
 	};
 

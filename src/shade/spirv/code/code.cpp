@@ -963,6 +963,78 @@ uint32_t shade::emit_texture_call ( emitter& out, node* made ) {
 
 }
 
+uint32_t shade::emit_ray_call ( emitter& out, node* made ) {
+
+	const type_table& kinds = out.state->types;
+	const type* natural = type_number ( kinds, scalar::UINT, 1 );
+	bool nearest = made->intrinsic == static_cast < int32_t > ( intrinsic::TRACE );
+	uint32_t given [ 5 ] = { };
+	int32_t count = 0;
+
+	for ( node* argument = made->first; argument && count < 5; argument = argument->next )
+		given [ count++ ] = emit_value ( out, argument );
+
+	if ( !out.ray_query ) {
+
+		uint32_t query = emit_id ( out );
+
+		out.globals.op ( SPIRV_OP_TYPE_RAY_QUERY, query );
+		out.ray_query = emit_id ( out );
+		out.globals.op ( SPIRV_OP_VARIABLE, emit_pointer_of ( out, SPIRV_STORAGE_PRIVATE, query ), out.ray_query, SPIRV_STORAGE_PRIVATE );
+		out.interface.push ( out.ray_query );
+
+	}
+
+	uint32_t number = emit_type_of ( out, natural, EMIT_PLAIN );
+	uint32_t truth = emit_type_of ( out, type_number ( kinds, scalar::BOOL, 1 ), EMIT_PLAIN );
+	uint32_t committed = emit_natural ( out, 1u );
+	uint32_t kind = emit_id ( out );
+	uint32_t met = emit_id ( out );
+
+	out.code.op ( SPIRV_OP_RAY_QUERY_BEGIN, out.ray_query, given [ 0 ], emit_natural ( out, nearest ? SPIRV_RAY_SOLID : SPIRV_RAY_SOLID | SPIRV_RAY_FIRST ), emit_natural ( out, 0xFFu ), given [ 1 ], given [ 2 ], given [ 3 ], given [ 4 ] );
+	out.code.op ( SPIRV_OP_RAY_QUERY_PROCEED, truth, emit_id ( out ), out.ray_query );
+	out.code.op ( SPIRV_OP_RAY_QUERY_KIND, number, kind, out.ray_query, committed );
+	out.code.op ( 171u, truth, met, kind, emit_natural ( out, 0u ) );
+
+	if ( !nearest )
+		return met;
+
+	uint32_t real = emit_type_of ( out, type_number ( kinds, scalar::FLOAT, 1 ), EMIT_PLAIN );
+	uint32_t pair = emit_type_of ( out, type_number ( kinds, scalar::FLOAT, 2 ), EMIT_PLAIN );
+	uint32_t whole = emit_type_of ( out, type_number ( kinds, scalar::INT, 1 ), EMIT_PLAIN );
+	uint32_t four = emit_type_of ( out, made->of, EMIT_PLAIN );
+	uint32_t nothing = emit_spread ( out, made->of, emit_natural ( out, 0xFFFFFFFFu ) );
+	uint32_t before = out.block;
+	uint32_t yes = emit_id ( out );
+	uint32_t merge = emit_id ( out );
+	uint32_t away = emit_id ( out );
+	uint32_t item = emit_id ( out );
+	uint32_t triangle = emit_id ( out );
+	uint32_t place = emit_id ( out );
+	uint32_t bits [ 4 ] = { emit_id ( out ), emit_id ( out ), emit_id ( out ), emit_id ( out ) };
+	uint32_t found = emit_id ( out );
+	uint32_t result = emit_id ( out );
+
+	out.code.op ( 247u, merge, 0 );
+	out.code.op ( 250u, met, yes, merge );
+	out.open = false;
+	emit_label ( out, yes );
+	out.code.op ( SPIRV_OP_RAY_QUERY_AWAY, real, away, out.ray_query, committed );
+	out.code.op ( SPIRV_OP_RAY_QUERY_ITEM, whole, item, out.ray_query, committed );
+	out.code.op ( SPIRV_OP_RAY_QUERY_TRIANGLE, whole, triangle, out.ray_query, committed );
+	out.code.op ( SPIRV_OP_RAY_QUERY_PLACE, pair, place, out.ray_query, committed );
+	out.code.op ( 124u, number, bits [ 0 ], away );
+	out.code.op ( 124u, number, bits [ 1 ], item );
+	out.code.op ( 124u, number, bits [ 2 ], triangle );
+	out.code.op ( SPIRV_OP_EXT_INST, number, bits [ 3 ], out.glsl, SPIRV_GLSL_PACK_UNORM_2X16, place );
+	out.code.op ( SPIRV_OP_COMPOSITE_CONSTRUCT, four, found, bits [ 0 ], bits [ 1 ], bits [ 2 ], bits [ 3 ] );
+	emit_branch ( out, merge );
+	emit_label ( out, merge );
+	out.code.op ( 245u, four, result, nothing, before, found, yes );
+
+	return result;
+
+}
 uint32_t shade::emit_intrinsic ( emitter& out, node* made ) {
 
 	intrinsic which = static_cast < intrinsic > ( made->intrinsic );
@@ -970,6 +1042,9 @@ uint32_t shade::emit_intrinsic ( emitter& out, node* made ) {
 
 	if ( shape == call_shape::TEXTURE && which != intrinsic::BUFFER_COUNT )
 		return emit_texture_call ( out, made );
+
+	if ( shape == call_shape::RAY )
+		return emit_ray_call ( out, made );
 
 	if ( which == intrinsic::BUFFER_COUNT ) {
 

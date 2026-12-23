@@ -3,7 +3,7 @@
 
 const char* shade::intrinsic_name ( intrinsic of ) {
 
-	const char* names [ static_cast < int32_t > ( intrinsic::COUNT ) ] = { "", "abs", "sign", "floor", "ceil", "round", "trunc", "fract", "min", "max", "clamp", "saturate", "lerp", "step", "smoothstep", "sqrt", "rsqrt", "pow", "exp", "exp2", "log", "log2", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "mod", "fmod", "dot", "cross", "length", "distance", "normalize", "reflect", "refract", "any", "all", "select", "transpose", "determinant", "inverse", "ddx", "ddy", "fwidth", "sample", "sample_level", "sample_bias", "sample_grad", "sample_compare", "load", "store", "size", "levels", "gather", "count_bits", "first_bit_low", "first_bit_high", "reverse_bits", "as_float", "as_int", "as_uint", "is_nan", "is_inf", "count" };
+	const char* names [ static_cast < int32_t > ( intrinsic::COUNT ) ] = { "", "abs", "sign", "floor", "ceil", "round", "trunc", "fract", "min", "max", "clamp", "saturate", "lerp", "step", "smoothstep", "sqrt", "rsqrt", "pow", "exp", "exp2", "log", "log2", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "mod", "fmod", "dot", "cross", "length", "distance", "normalize", "reflect", "refract", "any", "all", "select", "transpose", "determinant", "inverse", "ddx", "ddy", "fwidth", "sample", "sample_level", "sample_bias", "sample_grad", "sample_compare", "load", "store", "size", "levels", "gather", "count_bits", "first_bit_low", "first_bit_high", "reverse_bits", "as_float", "as_int", "as_uint", "is_nan", "is_inf", "count", "trace", "blocked" };
 
 	return names [ static_cast < int32_t > ( of ) ];
 
@@ -65,6 +65,10 @@ shade::call_shape shade::intrinsic_shape ( intrinsic of ) {
 		case intrinsic::GATHER:
 		case intrinsic::BUFFER_COUNT:
 			return call_shape::TEXTURE;
+
+		case intrinsic::TRACE:
+		case intrinsic::BLOCKED:
+			return call_shape::RAY;
 
 		case intrinsic::AS_FLOAT:
 		case intrinsic::AS_INT:
@@ -187,6 +191,7 @@ const shade::type* shade::intrinsic_result ( intrinsic_call& call ) {
 		case call_shape::VECTOR: return intrinsic_vector_result ( call );
 		case call_shape::MATRIX: return intrinsic_matrix_result ( call );
 		case call_shape::TEXTURE: return intrinsic_texture_result ( call );
+		case call_shape::RAY: return intrinsic_ray_result ( call );
 		default: return intrinsic_other_result ( call );
 
 	}
@@ -664,6 +669,31 @@ const shade::type* shade::intrinsic_extent_result ( intrinsic_call& call ) {
 
 }
 
+const shade::type* shade::intrinsic_ray_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+	const int32_t rows [ 4 ] = { 3, 1, 3, 1 };
+
+	if ( !call.wants ( 5 ) )
+		return state.types.broken;
+
+	const type* scene = call.argument ( 0 )->of;
+
+	if ( scene->kind != type_kind::RAY_SCENE ) {
+
+		fail ( *state.report, call.argument ( 0 )->where, "% needs a ray_scene here, not %", intrinsic_name ( call.which ), scene );
+
+		return state.types.broken;
+
+	}
+
+	for ( int32_t i = 0; i < 4; i++ )
+		if ( !convert_to ( state, call.argument ( i + 1 ), type_number ( state.types, scalar::FLOAT, rows [ i ] ), true ) )
+			return state.types.broken;
+
+	return call.which == intrinsic::TRACE ? type_number ( state.types, scalar::UINT, 4 ) : type_number ( state.types, scalar::BOOL, 1 );
+
+}
 const shade::type* shade::intrinsic_other_result ( intrinsic_call& call ) {
 
 	checker& state = call.state;

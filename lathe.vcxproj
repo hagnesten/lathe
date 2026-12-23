@@ -429,10 +429,12 @@
     <ClCompile Include="src\gpu\frames\frames.cpp" />
     <ClCompile Include="src\gpu\keeping\keeping.cpp" />
     <ClCompile Include="src\gpu\pipelines\pipelines.cpp" />
+    <ClCompile Include="src\gpu\rays\rays.cpp" />
     <ClCompile Include="src\gpu\reference\commands\commands.cpp" />
     <ClCompile Include="src\gpu\reference\device\device.cpp" />
     <ClCompile Include="src\gpu\reference\objects\objects.cpp" />
     <ClCompile Include="src\gpu\reference\raster\raster.cpp" />
+    <ClCompile Include="src\gpu\reference\rays\rays.cpp" />
     <ClCompile Include="src\gpu\reference\table\table.cpp" />
     <ClCompile Include="src\gpu\resources\resources.cpp" />
     <ClCompile Include="src\gpu\surfaces\surfaces.cpp" />
@@ -444,6 +446,7 @@
     <ClCompile Include="src\gpu\vulkan\objects\objects.cpp" />
     <ClCompile Include="src\gpu\vulkan\opening\opening.cpp" />
     <ClCompile Include="src\gpu\vulkan\pipelines\pipelines.cpp" />
+    <ClCompile Include="src\gpu\vulkan\rays\rays.cpp" />
     <ClCompile Include="src\gpu\vulkan\submit\submit.cpp" />
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
@@ -543,7 +546,6 @@
     <ClCompile Include="src\graphics\stills\developing\developing.cpp" />
     <ClCompile Include="src\graphics\stills\looks\looks.cpp" />
     <ClCompile Include="src\graphics\stills\paths\paths.cpp" />
-    <ClCompile Include="src\graphics\stills\rays\rays.cpp" />
     <ClCompile Include="src\graphics\stills\scenes\scenes.cpp" />
     <ClCompile Include="src\graphics\streaks\streaks.cpp" />
     <ClCompile Include="src\graphics\surrounds\surrounds.cpp" />
@@ -1186,6 +1188,7 @@
     <ClCompile Include="src\shade\processor\module\module.cpp" />
     <ClCompile Include="src\shade\processor\numbers\numbers.cpp" />
     <ClCompile Include="src\shade\processor\pictures\pictures.cpp" />
+    <ClCompile Include="src\shade\processor\rays\rays.cpp" />
     <ClCompile Include="src\shade\processor\run\run.cpp" />
     <ClCompile Include="src\shade\processor\step\step.cpp" />
     <ClCompile Include="src\shade\program\program.cpp" />
@@ -1342,6 +1345,7 @@
     <ClCompile Include="src\stock\math\polygons\polygons.cpp" />
     <ClCompile Include="src\stock\math\positions\positions.cpp" />
     <ClCompile Include="src\stock\math\quaternions\quaternions.cpp" />
+    <ClCompile Include="src\stock\math\rays\rays.cpp" />
     <ClCompile Include="src\stock\math\roots\roots.cpp" />
     <ClCompile Include="src\stock\math\scalar\scalar.cpp" />
     <ClCompile Include="src\stock\math\tables\tables.cpp" />
@@ -1739,6 +1743,7 @@
     <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp" />
     <ClCompile Include="src\tests\random_program_tests\random_program_tests.cpp" />
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
+    <ClCompile Include="src\tests\ray_scenes_tests\ray_scenes_tests.cpp" />
     <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\readout_tests\readout_tests.cpp" />
@@ -2699,10 +2704,12 @@
     <ClInclude Include="src\gpu\handles\handles.h" />
     <ClInclude Include="src\gpu\keeping\keeping.h" />
     <ClInclude Include="src\gpu\pipelines\pipelines.h" />
+    <ClInclude Include="src\gpu\rays\rays.h" />
     <ClInclude Include="src\gpu\reference\commands\commands.h" />
     <ClInclude Include="src\gpu\reference\device\device.h" />
     <ClInclude Include="src\gpu\reference\objects\objects.h" />
     <ClInclude Include="src\gpu\reference\raster\raster.h" />
+    <ClInclude Include="src\gpu\reference\rays\rays.h" />
     <ClInclude Include="src\gpu\reference\table\table.h" />
     <ClInclude Include="src\gpu\resources\resources.h" />
     <ClInclude Include="src\gpu\surfaces\surfaces.h" />
@@ -2714,6 +2721,7 @@
     <ClInclude Include="src\gpu\vulkan\objects\objects.h" />
     <ClInclude Include="src\gpu\vulkan\opening\opening.h" />
     <ClInclude Include="src\gpu\vulkan\pipelines\pipelines.h" />
+    <ClInclude Include="src\gpu\vulkan\rays\rays.h" />
     <ClInclude Include="src\gpu\vulkan\submit\submit.h" />
     <ClInclude Include="src\gpu\vulkan\surfaces\surfaces.h" />
     <ClInclude Include="src\gpu\vulkan\table\table.h" />
@@ -2815,7 +2823,6 @@
     <ClInclude Include="src\graphics\stills\developing\developing.h" />
     <ClInclude Include="src\graphics\stills\looks\looks.h" />
     <ClInclude Include="src\graphics\stills\paths\paths.h" />
-    <ClInclude Include="src\graphics\stills\rays\rays.h" />
     <ClInclude Include="src\graphics\stills\scenes\scenes.h" />
     <ClInclude Include="src\graphics\streaks\streaks.h" />
     <ClInclude Include="src\graphics\surrounds\surrounds.h" />
@@ -3482,6 +3489,7 @@
     <ClInclude Include="src\shade\processor\module\module.h" />
     <ClInclude Include="src\shade\processor\numbers\numbers.h" />
     <ClInclude Include="src\shade\processor\pictures\pictures.h" />
+    <ClInclude Include="src\shade\processor\rays\rays.h" />
     <ClInclude Include="src\shade\processor\run\run.h" />
     <ClInclude Include="src\shade\processor\state\state.h" />
     <ClInclude Include="src\shade\processor\step\step.h" />
@@ -3651,6 +3659,7 @@
     <ClInclude Include="src\stock\math\polygons\polygons.h" />
     <ClInclude Include="src\stock\math\positions\positions.h" />
     <ClInclude Include="src\stock\math\quaternions\quaternions.h" />
+    <ClInclude Include="src\stock\math\rays\rays.h" />
     <ClInclude Include="src\stock\math\roots\roots.h" />
     <ClInclude Include="src\stock\math\scalar\scalar.h" />
     <ClInclude Include="src\stock\math\tables\tables.h" />
@@ -4050,6 +4059,7 @@
     <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h" />
     <ClInclude Include="src\tests\random_program_tests\random_program_tests.h" />
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
+    <ClInclude Include="src\tests\ray_scenes_tests\ray_scenes_tests.h" />
     <ClInclude Include="src\tests\reaching_tests\reaching_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
     <ClInclude Include="src\tests\readout_tests\readout_tests.h" />

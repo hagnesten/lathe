@@ -375,7 +375,7 @@ int32_t gpu::objects_alive ( device on ) {
 	record->buffers.each ( [ & ] ( uint32_t, buffer_record& each ) { internal += each.internal ? 1 : 0; } );
 	record->views.each ( [ & ] ( uint32_t, view_record& each ) { internal += each.internal ? 1 : 0; } );
 
-	return record->buffers.live + record->textures.live + record->views.live + record->samplers.live + record->shaders.live + record->layouts.live + record->sets.live + record->pipelines.live - internal;
+	return record->buffers.live + record->textures.live + record->views.live + record->samplers.live + record->shaders.live + record->layouts.live + record->sets.live + record->pipelines.live + record->ray_meshes.live + record->ray_scenes.live - internal;
 
 }
 

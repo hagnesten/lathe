@@ -64,6 +64,7 @@ namespace shade {
 		IMAGE,
 		SAMPLER,
 		SAMPLER_COMPARE,
+		RAY_SCENE,
 		COUNT
 
 	};

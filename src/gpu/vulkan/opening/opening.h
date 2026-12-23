@@ -16,6 +16,8 @@ namespace gpu {
 		vulkan_features_11 eleven;
 		vulkan_features_12 twelve;
 		vulkan_features_13 thirteen;
+		vulkan_ray_structure_features rays;
+		vulkan_ray_query_features queries;
 
 	};
 
@@ -39,6 +41,7 @@ namespace gpu {
 		vulkan_feature_chain chain;
 		bool swapchain = false;
 		bool hdr_metadata = false;
+		bool rays = false;
 
 	};
 
@@ -56,10 +59,11 @@ namespace gpu {
 		stock::atomic < int32_t > found;
 		bool swapchain = false;
 		bool hdr_metadata = false;
+		bool rays = false;
 
 	};
 
-	void vulkan_chain_link ( vulkan_feature_chain& chain );
+	void vulkan_chain_link ( vulkan_feature_chain& chain, bool rays );
 
 	bool vulkan_instance_open ( const char* application, bool overlays_off, vulkan_calls& calls, vulkan_instance_wishes& got, stock::text& reason );
 
@@ -71,7 +75,7 @@ namespace gpu {
 
 	int32_t vulkan_candidate_pick ( const stock::list < vulkan_candidate >& found, const device_options& options, stock::text& reason );
 
-	void vulkan_features_wanted ( vulkan_feature_chain& chain );
+	void vulkan_features_wanted ( vulkan_feature_chain& chain, bool rays );
 
 	void vulkan_limits_fill ( const vulkan_candidate& from, limits& into );
 

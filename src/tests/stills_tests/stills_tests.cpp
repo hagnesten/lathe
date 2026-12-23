@@ -6,7 +6,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "graphics/offscreen/offscreen.h"
-#include "graphics/stills/rays/rays.h"
+#include "stock/math/rays/rays.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/transforms/transforms.h"
@@ -127,20 +127,20 @@ void tests::stills_rays_find_the_nearest_triangle ( check& report ) {
 
 	scene.surfaces.push ( graphics::still_surface ( ) );
 	scene.uvs.fill ( scene.points.count ( ), stock::vector2 ( ) );
-	graphics::rays_build ( scene.points, scene.triangles, scene.tree );
+	stock::rays_build ( scene.points, scene.triangles, scene.tree );
 
 	for ( int32_t i = 0; i < STILLS_TEST_RAYS; i++ ) {
 
 		stock::vector3 from = { stock::random_between ( random, -12.0f, 12.0f ), stock::random_between ( random, -12.0f, 12.0f ), stock::random_between ( random, -12.0f, 12.0f ) };
 		stock::vector3 way = stock::normalize ( stock::vector3 { stock::random_between ( random, -1.0f, 1.0f ), i % 4 == 0 ? 0.0f : stock::random_between ( random, -1.0f, 1.0f ), stock::random_between ( random, 0.01f, 1.0f ) } );
-		graphics::ray_hit hit;
-		graphics::ray_hit plain;
+		stock::ray_hit hit;
+		stock::ray_hit plain;
 		graphics::path_nearest nearest { scene, from, way, hit, random };
 
-		graphics::rays_walk ( scene.tree, from, way, hit.away, nearest );
+		stock::rays_walk ( scene.tree, from, way, hit.away, nearest );
 
 		for ( int32_t k = 0; k < STILLS_TEST_TRIANGLES; k++ )
-			if ( graphics::rays_touch ( scene.points, scene.triangles [ k ], from, way, plain ) )
+			if ( stock::rays_touch ( scene.points, scene.triangles [ k ], from, way, plain ) )
 				plain.triangle = k;
 
 		wrong += hit.triangle != plain.triangle || hit.away != plain.away ? 1 : 0;

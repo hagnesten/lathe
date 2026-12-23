@@ -254,6 +254,9 @@ const shade::type* shade::type_named ( checker& state, slice name, node* inner, 
 	if ( slice_is ( name, "sampler_compare" ) )
 		return type_sampler ( state.types, true );
 
+	if ( slice_is ( name, "ray_scene" ) )
+		return type_ray_scene ( state.types );
+
 	if ( slice_is ( name, "buffer" ) || slice_is ( name, "rw_buffer" ) ) {
 
 		if ( !inner ) {
@@ -560,6 +563,7 @@ void shade::declare_resource ( checker& state, node* top ) {
 		case type_kind::TEXTURE: made->resource = of->depth ? resource_kind::DEPTH_TEXTURE : resource_kind::TEXTURE; break;
 		case type_kind::IMAGE: made->resource = resource_kind::IMAGE; break;
 		case type_kind::SAMPLER: made->resource = of->compare ? resource_kind::SAMPLER_COMPARE : resource_kind::SAMPLER; break;
+		case type_kind::RAY_SCENE: made->resource = resource_kind::RAY_SCENE; break;
 		case type_kind::BUFFER: made->resource = of->writable ? resource_kind::RW_BUFFER : resource_kind::BUFFER; break;
 		default: break;
 

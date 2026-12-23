@@ -360,6 +360,7 @@
 #include "tests/ragdoll_tests/ragdoll_tests.h"
 #include "tests/random_program_tests/random_program_tests.h"
 #include "tests/raster_tests/raster_tests.h"
+#include "tests/ray_scenes_tests/ray_scenes_tests.h"
 #include "tests/reaching_tests/reaching_tests.h"
 #include "tests/reading_tests/reading_tests.h"
 #include "tests/readout_tests/readout_tests.h"
@@ -922,6 +923,7 @@ void tests::areas_add ( suite& into ) {
 	ragdoll_tests ( into );
 	random_program_tests ( into );
 	raster_tests ( into );
+	ray_scenes_tests ( into );
 	reaching_tests ( into );
 	reading_tests ( into );
 	readout_tests ( into );

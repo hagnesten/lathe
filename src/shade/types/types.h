@@ -21,7 +21,8 @@ namespace shade {
 		BUFFER,
 		TEXTURE,
 		IMAGE,
-		SAMPLER
+		SAMPLER,
+		RAY_SCENE
 
 	};
 
@@ -91,6 +92,8 @@ namespace shade {
 	const type* type_image ( type_table& table, texture_shape shape, image_format format );
 
 	const type* type_sampler ( type_table& table, bool compare );
+
+	const type* type_ray_scene ( type_table& table );
 
 	const type* type_buffer ( type_table& table, const type* element, bool writable );
 

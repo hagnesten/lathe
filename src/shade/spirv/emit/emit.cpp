@@ -174,6 +174,13 @@ uint32_t shade::emit_type_of ( emitter& out, const type* of, int32_t layout ) {
 
 			break;
 
+		case type_kind::RAY_SCENE:
+
+			made = emit_id ( out );
+			out.globals.op ( SPIRV_OP_TYPE_RAY_SCENE, made );
+
+			break;
+
 		case type_kind::BUFFER: {
 
 			uint32_t element = emit_type_of ( out, of->element, EMIT_STD430 );
@@ -816,6 +823,15 @@ bool shade::emit_spirv ( checker& state, function* entry, reflection& reflect, s
 
 		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_NON_UNIFORM );
 		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_NON_UNIFORM_TEXTURES );
+
+	}
+
+	if ( out.ray_query ) {
+
+		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_RAY_QUERY );
+		start.begin ( SPIRV_OP_EXTENSION );
+		start.put_text ( "SPV_KHR_ray_query" );
+		start.end ( );
 
 	}
 

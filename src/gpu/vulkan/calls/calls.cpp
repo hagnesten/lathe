@@ -112,7 +112,7 @@ bool gpu::vulkan_load_instance ( vulkan_calls& into, stock::text& missing ) {
 
 }
 
-bool gpu::vulkan_load_device ( vulkan_calls& into, bool swapchain, bool hdr, stock::text& missing ) {
+bool gpu::vulkan_load_device ( vulkan_calls& into, bool swapchain, bool hdr, bool rays, stock::text& missing ) {
 
 	bool fine = true;
 
@@ -211,6 +211,17 @@ bool gpu::vulkan_load_device ( vulkan_calls& into, bool swapchain, bool hdr, sto
 		fine = vulkan_fetch_device ( into, into.swapchain_images, "vkGetSwapchainImagesKHR", missing ) && fine;
 		fine = vulkan_fetch_device ( into, into.acquire_image, "vkAcquireNextImageKHR", missing ) && fine;
 		fine = vulkan_fetch_device ( into, into.queue_present, "vkQueuePresentKHR", missing ) && fine;
+
+	}
+
+	if ( rays ) {
+
+		fine = vulkan_fetch_device ( into, into.buffer_address, "vkGetBufferDeviceAddress", missing ) && fine;
+		fine = vulkan_fetch_device ( into, into.create_rays, "vkCreateAccelerationStructureKHR", missing ) && fine;
+		fine = vulkan_fetch_device ( into, into.destroy_rays, "vkDestroyAccelerationStructureKHR", missing ) && fine;
+		fine = vulkan_fetch_device ( into, into.ray_address, "vkGetAccelerationStructureDeviceAddressKHR", missing ) && fine;
+		fine = vulkan_fetch_device ( into, into.ray_sizes, "vkGetAccelerationStructureBuildSizesKHR", missing ) && fine;
+		fine = vulkan_fetch_device ( into, into.command_build_rays, "vkCmdBuildAccelerationStructuresKHR", missing ) && fine;
 
 	}
 

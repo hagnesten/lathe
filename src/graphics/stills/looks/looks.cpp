@@ -162,7 +162,7 @@ stock::vector4 graphics::looks_sample ( const still_scene& scene, const still_su
 
 }
 
-stock::vector2 graphics::looks_uv ( const still_scene& scene, const ray_triangle& one, const ray_hit& hit ) {
+stock::vector2 graphics::looks_uv ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit ) {
 
 	const still_surface& surface = scene.surfaces [ one.surface ];
 	stock::vector2 uv = scene.uvs [ one.corners [ 0 ] ] * ( 1.0f - hit.u - hit.v ) + scene.uvs [ one.corners [ 1 ] ] * hit.u + scene.uvs [ one.corners [ 2 ] ] * hit.v;
@@ -171,7 +171,7 @@ stock::vector2 graphics::looks_uv ( const still_scene& scene, const ray_triangle
 
 }
 
-float graphics::looks_open ( const still_scene& scene, const ray_triangle& one, const ray_hit& hit ) {
+float graphics::looks_open ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit ) {
 
 	const still_surface& surface = scene.surfaces [ one.surface ];
 

@@ -39,6 +39,18 @@ namespace gpu {
 
 	};
 
+	struct ray_mesh {
+
+		uint32_t value = 0;
+
+	};
+
+	struct ray_scene {
+
+		uint32_t value = 0;
+
+	};
+
 	struct commands {
 
 		uint32_t value = 0;

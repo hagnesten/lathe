@@ -142,6 +142,12 @@ namespace gpu {
 		vulkan_command_fill_buffer_call command_fill_buffer = nullptr;
 		vulkan_command_write_timestamp_call command_write_timestamp = nullptr;
 		vulkan_command_reset_queries_call command_reset_queries = nullptr;
+		vulkan_buffer_address_call buffer_address = nullptr;
+		vulkan_create_rays_call create_rays = nullptr;
+		vulkan_destroy_rays_call destroy_rays = nullptr;
+		vulkan_ray_address_call ray_address = nullptr;
+		vulkan_ray_sizes_call ray_sizes = nullptr;
+		vulkan_command_build_rays_call command_build_rays = nullptr;
 
 	};
 
@@ -149,7 +155,7 @@ namespace gpu {
 
 	bool vulkan_load_instance ( vulkan_calls& into, stock::text& missing );
 
-	bool vulkan_load_device ( vulkan_calls& into, bool swapchain, bool hdr, stock::text& missing );
+	bool vulkan_load_device ( vulkan_calls& into, bool swapchain, bool hdr, bool rays, stock::text& missing );
 
 	vulkan_function vulkan_instance_address ( vulkan_calls& from, const char* name );
 

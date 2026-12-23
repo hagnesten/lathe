@@ -43,7 +43,7 @@ bool graphics::shaders_layouts ( gpu::device on, const shade::reflection* const*
 
 	gpu::bind_layout_desc sets [ 4 ];
 	const uint32_t stage_bits [ 3 ] = { GPU_STAGE_VERTEX, GPU_STAGE_PIXEL, GPU_STAGE_COMPUTE };
-	const gpu::bind_kind kinds [ static_cast < int32_t > ( shade::resource_kind::COUNT ) ] = { gpu::bind_kind::UNIFORM_BUFFER, gpu::bind_kind::UNIFORM_BUFFER, gpu::bind_kind::STORAGE_BUFFER, gpu::bind_kind::STORAGE_BUFFER, gpu::bind_kind::SAMPLED_TEXTURE, gpu::bind_kind::SAMPLED_TEXTURE, gpu::bind_kind::STORAGE_TEXTURE, gpu::bind_kind::SAMPLER, gpu::bind_kind::SAMPLER };
+	const gpu::bind_kind kinds [ static_cast < int32_t > ( shade::resource_kind::COUNT ) ] = { gpu::bind_kind::UNIFORM_BUFFER, gpu::bind_kind::UNIFORM_BUFFER, gpu::bind_kind::STORAGE_BUFFER, gpu::bind_kind::STORAGE_BUFFER, gpu::bind_kind::SAMPLED_TEXTURE, gpu::bind_kind::SAMPLED_TEXTURE, gpu::bind_kind::STORAGE_TEXTURE, gpu::bind_kind::SAMPLER, gpu::bind_kind::SAMPLER, gpu::bind_kind::RAY_SCENE };
 
 	for ( int32_t s = 0; s < stage_count; s++ ) {
 

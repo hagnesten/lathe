@@ -139,7 +139,8 @@ namespace gpu {
 		LAYOUT,
 		SET,
 		PIPELINE,
-		SURFACE
+		SURFACE,
+		RAYS
 
 	};
 
@@ -190,6 +191,8 @@ namespace gpu {
 		slots < bind_layout_record > layouts;
 		slots < bind_set_record > sets;
 		slots < pipeline_record > pipelines;
+		slots < ray_mesh_record > ray_meshes;
+		slots < ray_scene_record > ray_scenes;
 		int32_t pipelines_made = 0;
 		slots < surface_record > surfaces;
 		stock::list < grave > graves;

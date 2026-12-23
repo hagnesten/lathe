@@ -1,5 +1,6 @@
 #include "gpu/vulkan/pipelines/pipelines.h"
 #include "gpu/vulkan/objects/objects.h"
+#include "gpu/vulkan/rays/rays.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -28,6 +29,7 @@ uint32_t gpu::vulkan_descriptor ( bind_kind kind ) {
 		case bind_kind::STORAGE_BUFFER: return VULKAN_DESCRIPTOR_STORAGE_BUFFER;
 		case bind_kind::SAMPLED_TEXTURE: return VULKAN_DESCRIPTOR_SAMPLED_IMAGE;
 		case bind_kind::STORAGE_TEXTURE: return VULKAN_DESCRIPTOR_STORAGE_IMAGE;
+		case bind_kind::RAY_SCENE: return VULKAN_DESCRIPTOR_RAY_STRUCTURE;
 		default: return VULKAN_DESCRIPTOR_SAMPLER;
 
 	}
@@ -45,12 +47,13 @@ uint32_t gpu::vulkan_vertex_format ( vertex_format kind ) {
 gpu::vulkan_descriptor_pool gpu::vulkan_pool_add ( vulkan_device_state& state ) {
 
 	vulkan_calls& calls = state.opened->calls;
-	vulkan_descriptor_pool_size sizes [ 5 ];
+	vulkan_descriptor_pool_size sizes [ 6 ];
 	vulkan_descriptor_pool_create_info info;
 	vulkan_descriptor_pool made = nullptr;
-	const uint32_t kinds [ 5 ] = { VULKAN_DESCRIPTOR_UNIFORM_BUFFER, VULKAN_DESCRIPTOR_STORAGE_BUFFER, VULKAN_DESCRIPTOR_SAMPLED_IMAGE, VULKAN_DESCRIPTOR_STORAGE_IMAGE, VULKAN_DESCRIPTOR_SAMPLER };
+	const uint32_t kinds [ 6 ] = { VULKAN_DESCRIPTOR_UNIFORM_BUFFER, VULKAN_DESCRIPTOR_STORAGE_BUFFER, VULKAN_DESCRIPTOR_SAMPLED_IMAGE, VULKAN_DESCRIPTOR_STORAGE_IMAGE, VULKAN_DESCRIPTOR_SAMPLER, VULKAN_DESCRIPTOR_RAY_STRUCTURE };
+	const int32_t kind_count = state.opened->rays ? 6 : 5;
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < kind_count; i++ ) {
 
 		sizes [ i ].descriptor = kinds [ i ];
 		sizes [ i ].count = VULKAN_POOL_SETS * 8;
@@ -59,7 +62,7 @@ gpu::vulkan_descriptor_pool gpu::vulkan_pool_add ( vulkan_device_state& state ) 
 
 	info.flags = VULKAN_DESCRIPTOR_POOL_FREE_SETS;
 	info.sets_most = VULKAN_POOL_SETS;
-	info.size_count = 5;
+	info.size_count = static_cast < uint32_t > ( kind_count );
 	info.sizes = sizes;
 
 	if ( calls.create_descriptor_pool ( calls.device, &info, nullptr, &made ) != VULKAN_SUCCESS )
@@ -186,12 +189,13 @@ int32_t gpu::vulkan_table_places ( const bind_layout_desc& desc ) {
 
 gpu::vulkan_descriptor_pool gpu::vulkan_table_pool ( vulkan_device_state& state, int32_t places ) {
 
-	vulkan_descriptor_pool_size sizes [ 5 ];
+	vulkan_descriptor_pool_size sizes [ 6 ];
 	vulkan_descriptor_pool_create_info info;
 	vulkan_descriptor_pool made = nullptr;
-	const uint32_t kinds [ 5 ] = { VULKAN_DESCRIPTOR_SAMPLED_IMAGE, VULKAN_DESCRIPTOR_UNIFORM_BUFFER, VULKAN_DESCRIPTOR_STORAGE_BUFFER, VULKAN_DESCRIPTOR_STORAGE_IMAGE, VULKAN_DESCRIPTOR_SAMPLER };
+	const uint32_t kinds [ 6 ] = { VULKAN_DESCRIPTOR_SAMPLED_IMAGE, VULKAN_DESCRIPTOR_UNIFORM_BUFFER, VULKAN_DESCRIPTOR_STORAGE_BUFFER, VULKAN_DESCRIPTOR_STORAGE_IMAGE, VULKAN_DESCRIPTOR_SAMPLER, VULKAN_DESCRIPTOR_RAY_STRUCTURE };
+	const int32_t kind_count = state.opened->rays ? 6 : 5;
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < kind_count; i++ ) {
 
 		sizes [ i ].descriptor = kinds [ i ];
 		sizes [ i ].count = GPU_BIND_ENTRIES_MOST + ( i == 0 ? static_cast < uint32_t > ( places ) : 0u );
@@ -200,7 +204,7 @@ gpu::vulkan_descriptor_pool gpu::vulkan_table_pool ( vulkan_device_state& state,
 
 	info.flags = VULKAN_DESCRIPTOR_POOL_CHANGED_AFTER_BIND;
 	info.sets_most = 1;
-	info.size_count = 5;
+	info.size_count = static_cast < uint32_t > ( kind_count );
 	info.sizes = sizes;
 
 	return state.opened->calls.create_descriptor_pool ( state.opened->calls.device, &info, nullptr, &made ) == VULKAN_SUCCESS ? made : nullptr;
@@ -252,6 +256,7 @@ void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_nativ
 	vulkan_write_descriptor_set writes [ GPU_BIND_ENTRIES_MOST ];
 	vulkan_descriptor_buffer_info buffers [ GPU_BIND_ENTRIES_MOST ];
 	vulkan_descriptor_image_info images [ GPU_BIND_ENTRIES_MOST ];
+	vulkan_ray_write scenes [ GPU_BIND_ENTRIES_MOST ];
 	stock::list < vulkan_set_picture > pictures;
 
 	for ( int32_t i = 0; i < count; i++ ) {
@@ -269,6 +274,12 @@ void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_nativ
 			buffers [ i ].offset = static_cast < uint64_t > ( item.offset );
 			buffers [ i ].range = static_cast < uint64_t > ( item.size );
 			writes [ i ].buffers = &buffers [ i ];
+
+		} else if ( item.kind == bind_kind::RAY_SCENE ) {
+
+			scenes [ i ].count = 1;
+			scenes [ i ].structures = &static_cast < const vulkan_rays_object* > ( item.rays_object )->structure;
+			writes [ i ].next = &scenes [ i ];
 
 		} else {
 

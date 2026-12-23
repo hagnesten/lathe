@@ -286,7 +286,7 @@ void graphics::scenes_batch ( still_scene& scene, const solid_batch& batch ) {
 
 bool graphics::scenes_end ( still_scene& scene ) {
 
-	rays_build ( scene.points, scene.triangles, scene.tree );
+	stock::rays_build ( scene.points, scene.triangles, scene.tree );
 
 	return stock::invert ( scene.lens, scene.lens );
 

@@ -125,10 +125,18 @@ gpu::vulkan_block* gpu::vulkan_block_open ( vulkan_device_state& state, uint32_t
 
 	vulkan_calls& calls = state.opened->calls;
 	vulkan_memory_allocate_info info;
+	vulkan_memory_flags_info reached;
 	vulkan_memory memory = nullptr;
 
 	info.size = size;
 	info.memory_type = type;
+
+	if ( state.opened->rays && !images ) {
+
+		reached.flags = VULKAN_MEMORY_HAS_ADDRESS;
+		info.next = &reached;
+
+	}
 
 	if ( calls.allocate_memory ( calls.device, &info, nullptr, &memory ) != VULKAN_SUCCESS )
 		return nullptr;

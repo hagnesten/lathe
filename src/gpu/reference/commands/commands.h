@@ -25,7 +25,9 @@ namespace gpu {
 		DRAW_INDEXED,
 		DRAW_INDIRECT,
 		DISPATCH,
-		TIMESTAMP
+		TIMESTAMP,
+		RAY_MESH,
+		RAY_SCENE
 
 	};
 
@@ -38,6 +40,7 @@ namespace gpu {
 		float reals [ 6 ] = { };
 		texture_copy region;
 		clear_value clear;
+		ray_mesh_native mesh;
 		bool flag = false;
 		int32_t extra = -1;
 

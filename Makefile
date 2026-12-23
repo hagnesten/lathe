@@ -434,10 +434,12 @@ SOURCES = \
 	src/gpu/frames/frames.cpp \
 	src/gpu/keeping/keeping.cpp \
 	src/gpu/pipelines/pipelines.cpp \
+	src/gpu/rays/rays.cpp \
 	src/gpu/reference/commands/commands.cpp \
 	src/gpu/reference/device/device.cpp \
 	src/gpu/reference/objects/objects.cpp \
 	src/gpu/reference/raster/raster.cpp \
+	src/gpu/reference/rays/rays.cpp \
 	src/gpu/reference/table/table.cpp \
 	src/gpu/resources/resources.cpp \
 	src/gpu/surfaces/surfaces.cpp \
@@ -449,6 +451,7 @@ SOURCES = \
 	src/gpu/vulkan/objects/objects.cpp \
 	src/gpu/vulkan/opening/opening.cpp \
 	src/gpu/vulkan/pipelines/pipelines.cpp \
+	src/gpu/vulkan/rays/rays.cpp \
 	src/gpu/vulkan/submit/submit.cpp \
 	src/gpu/vulkan/surfaces/surfaces.cpp \
 	src/gpu/vulkan/table/table.cpp \
@@ -548,7 +551,6 @@ SOURCES = \
 	src/graphics/stills/developing/developing.cpp \
 	src/graphics/stills/looks/looks.cpp \
 	src/graphics/stills/paths/paths.cpp \
-	src/graphics/stills/rays/rays.cpp \
 	src/graphics/stills/scenes/scenes.cpp \
 	src/graphics/streaks/streaks.cpp \
 	src/graphics/surrounds/surrounds.cpp \
@@ -1219,6 +1221,7 @@ SOURCES = \
 	src/shade/processor/module/module.cpp \
 	src/shade/processor/numbers/numbers.cpp \
 	src/shade/processor/pictures/pictures.cpp \
+	src/shade/processor/rays/rays.cpp \
 	src/shade/processor/run/run.cpp \
 	src/shade/processor/step/step.cpp \
 	src/shade/program/program.cpp \
@@ -1375,6 +1378,7 @@ SOURCES = \
 	src/stock/math/polygons/polygons.cpp \
 	src/stock/math/positions/positions.cpp \
 	src/stock/math/quaternions/quaternions.cpp \
+	src/stock/math/rays/rays.cpp \
 	src/stock/math/roots/roots.cpp \
 	src/stock/math/scalar/scalar.cpp \
 	src/stock/math/tables/tables.cpp \
@@ -1772,6 +1776,7 @@ SOURCES = \
 	src/tests/ragdoll_tests/ragdoll_tests.cpp \
 	src/tests/random_program_tests/random_program_tests.cpp \
 	src/tests/raster_tests/raster_tests.cpp \
+	src/tests/ray_scenes_tests/ray_scenes_tests.cpp \
 	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
 	src/tests/readout_tests/readout_tests.cpp \
@@ -2732,10 +2737,12 @@ HEADERS = \
 	src/gpu/handles/handles.h \
 	src/gpu/keeping/keeping.h \
 	src/gpu/pipelines/pipelines.h \
+	src/gpu/rays/rays.h \
 	src/gpu/reference/commands/commands.h \
 	src/gpu/reference/device/device.h \
 	src/gpu/reference/objects/objects.h \
 	src/gpu/reference/raster/raster.h \
+	src/gpu/reference/rays/rays.h \
 	src/gpu/reference/table/table.h \
 	src/gpu/resources/resources.h \
 	src/gpu/surfaces/surfaces.h \
@@ -2747,6 +2754,7 @@ HEADERS = \
 	src/gpu/vulkan/objects/objects.h \
 	src/gpu/vulkan/opening/opening.h \
 	src/gpu/vulkan/pipelines/pipelines.h \
+	src/gpu/vulkan/rays/rays.h \
 	src/gpu/vulkan/submit/submit.h \
 	src/gpu/vulkan/surfaces/surfaces.h \
 	src/gpu/vulkan/table/table.h \
@@ -2848,7 +2856,6 @@ HEADERS = \
 	src/graphics/stills/developing/developing.h \
 	src/graphics/stills/looks/looks.h \
 	src/graphics/stills/paths/paths.h \
-	src/graphics/stills/rays/rays.h \
 	src/graphics/stills/scenes/scenes.h \
 	src/graphics/streaks/streaks.h \
 	src/graphics/surrounds/surrounds.h \
@@ -3529,6 +3536,7 @@ HEADERS = \
 	src/shade/processor/module/module.h \
 	src/shade/processor/numbers/numbers.h \
 	src/shade/processor/pictures/pictures.h \
+	src/shade/processor/rays/rays.h \
 	src/shade/processor/run/run.h \
 	src/shade/processor/state/state.h \
 	src/shade/processor/step/step.h \
@@ -3698,6 +3706,7 @@ HEADERS = \
 	src/stock/math/polygons/polygons.h \
 	src/stock/math/positions/positions.h \
 	src/stock/math/quaternions/quaternions.h \
+	src/stock/math/rays/rays.h \
 	src/stock/math/roots/roots.h \
 	src/stock/math/scalar/scalar.h \
 	src/stock/math/tables/tables.h \
@@ -4097,6 +4106,7 @@ HEADERS = \
 	src/tests/ragdoll_tests/ragdoll_tests.h \
 	src/tests/random_program_tests/random_program_tests.h \
 	src/tests/raster_tests/raster_tests.h \
+	src/tests/ray_scenes_tests/ray_scenes_tests.h \
 	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \
 	src/tests/readout_tests/readout_tests.h \

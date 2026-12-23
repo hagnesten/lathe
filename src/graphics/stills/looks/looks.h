@@ -3,7 +3,7 @@
 #include "graphics/batches/batches.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/solids/solids.h"
-#include "graphics/stills/rays/rays.h"
+#include "stock/math/rays/rays.h"
 #include "image/picture/picture.h"
 #include "models/materials/materials.h"
 #include "models/model/model.h"
@@ -72,13 +72,13 @@ namespace graphics {
 		stock::list < stock::vector3 > normals;
 		stock::list < stock::vector2 > uvs;
 		stock::list < stock::vector4 > tangents;
-		stock::list < ray_triangle > triangles;
+		stock::list < stock::ray_triangle > triangles;
 		stock::list < still_surface > surfaces;
 		stock::list < still_picture > pictures;
 		stock::list < still_model > models;
 		stock::list < still_material > materials;
 		stock::list < stock::text > problems;
-		ray_tree tree;
+		stock::ray_tree tree;
 		solid_set solids;
 		mesh_light light;
 		stock::matrix4 lens;
@@ -102,9 +102,9 @@ namespace graphics {
 
 	stock::vector4 looks_sample ( const still_scene& scene, const still_surface& surface, int32_t which, stock::vector2 uv );
 
-	stock::vector2 looks_uv ( const still_scene& scene, const ray_triangle& one, const ray_hit& hit );
+	stock::vector2 looks_uv ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit );
 
-	float looks_open ( const still_scene& scene, const ray_triangle& one, const ray_hit& hit );
+	float looks_open ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit );
 
 	void looks_read ( const still_scene& scene, stock::vector2 uv, still_surface& surface );
 
