@@ -8,10 +8,22 @@
 
 const char* world::phase_name ( phase which ) {
 
-	const char* names [ SCHEDULE_PHASES ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw" };
+	const char* names [ SCHEDULE_PHASES ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap" };
 	int32_t at = static_cast < int32_t > ( which );
 
 	return at >= 0 && at < SCHEDULE_PHASES ? names [ at ] : "unknown";
+
+}
+
+bool world::phase_ticks ( phase which ) {
+
+	return which == phase::INPUT || which == phase::BEFORE_TICK || which == phase::TICK || which == phase::AFTER_TICK;
+
+}
+
+bool world::phase_swaps ( phase which ) {
+
+	return which == phase::BEFORE_SWAP || which == phase::AFTER_SWAP;
 
 }
 
@@ -182,13 +194,13 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 	if ( which == phase::INPUT || which == phase::BEFORE_TICK )
 		of.held = schedule_paused ( in );
 
-	if ( which != phase::FRAME && which != phase::DRAW )
+	if ( phase_ticks ( which ) )
 		in.telling = true;
 
 	if ( marked )
 		tools::marks_begin ( phase_name ( which ), tools::mark_group::PHASE );
 
-	bool fine = schedule_run_order ( of, in, order, on );
+	bool fine = schedule_run_order ( of, in, order, on, !phase_swaps ( which ) );
 
 	if ( marked )
 		tools::marks_end ( );
@@ -197,10 +209,12 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 
 }
 
-bool world::schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on ) {
+bool world::schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on, bool advances ) {
 
 	in.tick++;
-	events_advance ( in );
+
+	if ( advances )
+		events_advance ( in );
 
 	for ( int32_t k = 0; k < order.count ( ); k++ ) {
 
@@ -347,7 +361,7 @@ bool world::schedule_paused ( const world& in ) {
 
 bool world::schedule_runs_now ( const system_record& one, int64_t tick, bool held ) {
 
-	bool shown = one.when == phase::FRAME || one.when == phase::DRAW;
+	bool shown = !phase_ticks ( one.when );
 
 	if ( one.off || ( held && !shown && !one.always ) )
 		return false;

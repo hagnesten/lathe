@@ -8,7 +8,7 @@
 #include "jobs/pool/pool.h"
 #include "jobs/graph/graph.h"
 
-#define SCHEDULE_PHASES 6
+#define SCHEDULE_PHASES 8
 #define SCHEDULE_ALL 0x40000000u
 #define SCHEDULE_BUFFERS 0x40000001u
 #define SCHEDULE_OUTSIDE 0x40000002u
@@ -22,7 +22,9 @@ namespace world {
 		TICK,
 		AFTER_TICK,
 		FRAME,
-		DRAW
+		DRAW,
+		BEFORE_SWAP,
+		AFTER_SWAP
 
 	};
 
@@ -79,6 +81,10 @@ namespace world {
 
 	const char* phase_name ( phase which );
 
+	bool phase_ticks ( phase which );
+
+	bool phase_swaps ( phase which );
+
 	int32_t schedule_add ( schedule& into, const system_record& record );
 
 	int32_t schedule_find ( const schedule& of, const char* name );
@@ -89,7 +95,7 @@ namespace world {
 
 	bool schedule_run_phase ( schedule& of, world& in, phase which, jobs::pool* on );
 
-	bool schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on );
+	bool schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on, bool advances = true );
 
 	bool schedule_alone ( const system_record& one );
 

@@ -17,6 +17,15 @@ namespace tests {
 
 	};
 
+	struct live_notes {
+
+		int32_t before = 0;
+		int32_t after = 0;
+		int32_t heard = 0;
+		int32_t ticks = 0;
+
+	};
+
 	void live_count_ticks ( world::system_context& context );
 
 	bool live_begin ( const char* test, live_bench& bench, world::world& game, world::schedule& plan, code::live_session& live, check& report );
@@ -32,6 +41,8 @@ namespace tests {
 	void live_swaps_code_and_keeps_state ( check& report );
 
 	void live_converts_changed_components ( check& report );
+
+	void live_tells_the_game_around_a_swap ( check& report );
 
 	void live_rolls_back_a_bad_first_tick ( check& report );
 

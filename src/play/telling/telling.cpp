@@ -9,7 +9,7 @@ void play::telling_hear ( void* given, const code::module_report& one ) {
 
 	telling_state& state = *static_cast < telling_state* > ( given );
 	world::phase when = one.from->record->when;
-	bool ticks = when != world::phase::FRAME && when != world::phase::DRAW;
+	bool ticks = world::phase_ticks ( when );
 	telling_line made;
 	stock::writer words;
 

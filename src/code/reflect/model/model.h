@@ -63,7 +63,9 @@ namespace code {
 		TICK,
 		AFTER_TICK,
 		FRAME,
-		DRAW
+		DRAW,
+		BEFORE_SWAP,
+		AFTER_SWAP
 
 	};
 

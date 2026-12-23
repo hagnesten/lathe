@@ -151,6 +151,7 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( "", "struct [[lathe::component]] c { int x; };", "belongs in a header" ), "a reflected type outside a header" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system]] void f ( lathe::commands make ) { }", "needs its phase" ), "a system without a phase" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tik )]] void f ( ) { }", "did you mean tick?" ), "a misspelled phase" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( after_swap, always )]] void f ( ) { }", "runs once around a swap" ), "a swap system marked always" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick, draw )]] void f ( ) { }", "names two phases" ), "two phases" );
 	report.expect ( generator_refuses ( "struct [[lathe::event ( to_clients, guessed )]] g { int x; };", "", "needs int32_t guess and int32_t target" ), "a guessed event with nowhere for the number" );
 	report.expect ( generator_refuses ( "struct [[lathe::event ( to_server, guessed )]] g { int32_t guess; int32_t target; };", "", "is guessed only when it goes to_clients" ), "a guessed event to the server" );

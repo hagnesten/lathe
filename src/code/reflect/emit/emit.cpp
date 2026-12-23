@@ -540,8 +540,8 @@ const char* code::emit_role_name ( model_role role ) {
 
 const char* code::emit_phase_name ( model_phase when ) {
 
-	const char* names [ 6 ] = { "lathe::phase::INPUT", "lathe::phase::BEFORE_TICK", "lathe::phase::TICK", "lathe::phase::AFTER_TICK", "lathe::phase::FRAME", "lathe::phase::DRAW" };
+	const char* names [ 8 ] = { "lathe::phase::INPUT", "lathe::phase::BEFORE_TICK", "lathe::phase::TICK", "lathe::phase::AFTER_TICK", "lathe::phase::FRAME", "lathe::phase::DRAW", "lathe::phase::BEFORE_SWAP", "lathe::phase::AFTER_SWAP" };
 
-	return names [ static_cast < int32_t > ( when ) % 6 ];
+	return names [ static_cast < int32_t > ( when ) % 8 ];
 
 }

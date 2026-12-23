@@ -2,6 +2,9 @@
 #include "tests/driver_tests/driver_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "code/live/checks/checks.h"
+#include "code/loader/load/load.h"
+#include "play/session/session.h"
+#include "world/cells/cells.h"
 #include "world/resources/resources.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -233,6 +236,103 @@ void tests::live_converts_changed_components ( check& report ) {
 
 }
 
+void tests::live_tells_the_game_around_a_swap ( check& report ) {
+
+	live_bench bench;
+
+	if ( !driver_prepare ( "live_tells_the_game_around_a_swap", bench.tools, bench.sdk, bench.root ) )
+		return;
+
+	const char* header =
+		"#pragma once\n"
+		"#include \"lathe.h\"\n"
+		"namespace game {\n"
+		"struct [[lathe::component]] marker { int32_t by = 0; };\n"
+		"struct [[lathe::event]] handed { int32_t by = 0; };\n"
+		"struct [[lathe::resource]] notes { int32_t before = 0; int32_t after = 0; int32_t heard = 0; int32_t ticks = 0; };\n"
+		"}\n";
+	const char* code =
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void run ( notes& all ) {\n"
+		"\tall.ticks++;\n"
+		"}\n"
+		"[[lathe::system ( input )]]\n"
+		"void hear ( notes& all, lathe::events < handed > given ) {\n"
+		"\tfor ( const handed& one : given )\n"
+		"\t\tall.heard = one.by;\n"
+		"}\n"
+		"[[lathe::system ( before_swap )]]\n"
+		"void leave ( notes& all, lathe::emit < handed > tell ) {\n"
+		"\thanded one;\n"
+		"\tone.by = BUILT;\n"
+		"\ttell ( one );\n"
+		"\tall.before = BUILT;\n"
+		"}\n"
+		"[[lathe::system ( after_swap )]]\n"
+		"void arrive ( notes& all, lathe::commands make ) {\n"
+		"\tall.after = BUILT;\n"
+		"\tmake.create < marker > ( );\n"
+		"}\n"
+		"}\n";
+	code::loaded_module loaded [ 2 ];
+	stock::list < code::module_entry > modules [ 2 ];
+	stock::text why;
+	bool ready = true;
+
+	for ( int32_t i = 0; i < 2 && ready; i++ ) {
+
+		code::build_request asked;
+		code::build_result made;
+
+		live_write ( bench, "game/game.h", header );
+		live_write ( bench, "game/game.cpp", stock::writer ( ).add ( "#include \"game.h\"\n#define BUILT " ).number ( i + 1 ).letter ( '\n' ).add ( code ).take ( ).get ( ) );
+		asked.name = stock::text ( "game" );
+		asked.sources.push ( stock::path_join ( bench.root, "game/game.h" ) );
+		asked.sources.push ( stock::path_join ( bench.root, "game/game.cpp" ) );
+		asked.folder = stock::path_join ( bench.root, i == 0 ? "first" : "second" );
+		asked.sdk = bench.sdk;
+		asked.debug_info = false;
+		ready = code::build_module ( bench.tools, asked, made ) && code::load_module ( made.library, i + 1, loaded [ i ], why );
+		modules [ i ].push ( loaded [ i ].entry );
+
+	}
+
+	world::world authored;
+	play::play_state play;
+
+	world::world_start ( authored );
+
+	if ( report.expect ( ready && play::play_start ( play, authored, modules [ 0 ] ), why.empty ( ) ? play.problem.get ( ) : why.get ( ) ) ) {
+
+		live_notes seen;
+
+		play::play_tick ( play, nullptr );
+		play::play_tick ( play, nullptr );
+		world::cells_resource ( *play.in, world::types_find ( play.in->types, "game::notes" ), seen );
+		report.expect ( seen.ticks == 2 && seen.before == 0 && seen.after == 0, "neither runs while the game only plays" );
+
+		int32_t living = world::world_count ( *play.in );
+		bool swapped = play::play_swap ( play, modules [ 1 ], why );
+
+		world::cells_resource ( *play.in, world::types_find ( play.in->types, "game::notes" ), seen );
+		report.expect ( swapped && seen.before == 1 && seen.after == 2, why.empty ( ) ? "the old code runs just before the swap and the new code just after" : why.get ( ) );
+		report.expect ( seen.ticks == 2 && play.ticks == 2 && world::world_count ( *play.in ) == living + 1, "once each and outside any tick, and what the new code makes is there at once" );
+
+		play::play_tick ( play, nullptr );
+		world::cells_resource ( *play.in, world::types_find ( play.in->types, "game::notes" ), seen );
+		report.expect ( seen.ticks == 3 && seen.heard == 1, "an event the old code sent reaches the new code in the first phase it runs" );
+		play::play_stop ( play );
+
+	}
+
+	report.expect ( world::world_count ( authored ) == 0, "the scene being edited is left alone" );
+	code::load_release ( loaded [ 0 ] );
+	code::load_release ( loaded [ 1 ] );
+	os::folder_remove_tree ( bench.root );
+
+}
+
 void tests::live_rolls_back_a_bad_first_tick ( check& report ) {
 
 	world::world game;
@@ -434,6 +534,7 @@ void tests::live_tests ( suite& into ) {
 
 	into.add ( "live_swaps_code_and_keeps_state", live_swaps_code_and_keeps_state );
 	into.add ( "live_converts_changed_components", live_converts_changed_components );
+	into.add ( "live_tells_the_game_around_a_swap", live_tells_the_game_around_a_swap );
 	into.add ( "live_rolls_back_a_bad_first_tick", live_rolls_back_a_bad_first_tick );
 	into.add ( "live_keeps_running_code_when_a_build_fails", live_keeps_running_code_when_a_build_fails );
 	into.add ( "live_refuses_a_swap_that_cannot_schedule", live_refuses_a_swap_that_cannot_schedule );

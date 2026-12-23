@@ -33,6 +33,25 @@ After a swap the session is settling: the old library stays loaded until the fir
 
 Module state that must survive a swap belongs in resources; a module's own globals start over with each library.
 
+## Before and after a swap
+
+A game can run code of its own around a swap:
+
+```cpp
+[[lathe::system ( before_swap )]]
+void leave ( route& kept, const planner& all );
+
+[[lathe::system ( after_swap )]]
+void arrive ( planner& all, const route& kept );
+```
+
+When new code is swapped into a playing game, the systems marked `before_swap` run in the old code, the swap is made, and the systems marked `after_swap` run in the new code. Use them to put away what the new code cannot read, or to work out again what depends on constants in the code.
+
+- Each runs once a swap, between two ticks, whether the game is paused or not. Commands take effect at once. An event sent is read, as always, in the next phase that runs, here `input` of the next tick; to hand more than that across, write it into a resource.
+- They run in the playing game only: not in the scene being edited, in a recording being watched, or in a networked game, which starts again with the new code.
+- What they change is part of the world, and rewinding starts from after the swap.
+- An `after_swap` system runs from the first swap that brings it in, since it is the new code that runs it. A `before_swap` system runs from the swap after that.
+
 ## Watching
 
 `code::watch_start ( watch, tools, request, folder )` (`src/code/live/watch`) starts a thread that looks at the module's folder five times a second: the names, sizes and change times of its files. When they change and then stay the same for one more look, it builds the module on that thread, so a file still being written is never built and the game never waits for clang. The game asks with `watch_take` at a tick boundary; a finished build hands back whether it built, the library and its messages. The game swaps, then calls `watch_done`, and only then may the next build start, so a library is never rewritten while it is being loaded.

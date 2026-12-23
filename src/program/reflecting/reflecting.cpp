@@ -45,7 +45,7 @@ int32_t program::reflecting_run ( const stock::list < stock::text >& arguments )
 	if ( fine ) {
 
 		const char* roles [ 6 ] = { "component", "tag", "resource", "event", "value", "row" };
-		const char* phases [ 6 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw" };
+		const char* phases [ 8 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap" };
 		int32_t types = 0;
 
 		for ( const code::model_type& one : made.types )
@@ -68,7 +68,7 @@ int32_t program::reflecting_run ( const stock::list < stock::text >& arguments )
 		}
 
 		for ( const code::model_system& one : made.systems )
-			out.add ( "  system " ).add ( one.function.get ( ) + 2 ).add ( "  " ).add ( phases [ static_cast < int32_t > ( one.when ) % 6 ] ).letter ( '\n' );
+			out.add ( "  system " ).add ( one.function.get ( ) + 2 ).add ( "  " ).add ( phases [ static_cast < int32_t > ( one.when ) % 8 ] ).letter ( '\n' );
 
 	}
 

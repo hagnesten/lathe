@@ -547,6 +547,9 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 	stock::list < uint8_t > bytes;
 	stock::list < world::system_record > kept;
 
+	if ( !state.watch.on )
+		world::schedule_run_phase ( state.plan, *state.in, world::phase::BEFORE_SWAP, nullptr );
+
 	world::binary_write ( *state.in, bytes );
 	code::live_engine_systems ( state.plan, kept );
 	blocks_drop ( state.hearing.rack );
@@ -580,6 +583,9 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 		return false;
 
 	}
+
+	if ( !state.watch.on )
+		world::schedule_run_phase ( state.plan, *state.in, world::phase::AFTER_SWAP, nullptr );
 
 	state.holds.clear ( );
 	recording_end ( state );

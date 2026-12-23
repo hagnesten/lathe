@@ -29,7 +29,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	const char* struct_words [ 9 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version" };
 	const char* field_words [ 7 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was" };
 	const char* function_words [ 3 ] = { "system", "importer", "upgrade" };
-	const char* system_words [ 11 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before", "after", "parallel", "ahead", "always" };
+	const char* system_words [ 13 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
 	stock::list < stock::text > enum_choices;
@@ -494,7 +494,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 				} else {
 
 					stock::writer message;
-					stock::text suggestion = model_suggest ( argument.name.get ( ), system_words, 11 );
+					stock::text suggestion = model_suggest ( argument.name.get ( ), system_words, 13 );
 
 					message.add ( argument.name ).add ( " is not a system option" );
 
@@ -507,8 +507,12 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 			}
 
+			bool swaps = made.when == model_phase::BEFORE_SWAP || made.when == model_phase::AFTER_SWAP;
+
 			if ( !phased )
 				fail ( one.file, one.line, one.column, made.name.get ( ), " needs its phase, as in lathe::system ( tick )", nullptr );
+			else if ( swaps && ( made.ahead || made.always ) )
+				fail ( one.file, one.line, one.column, made.name.get ( ), " runs once around a swap of code; ahead and always are for systems of a tick phase", nullptr );
 			else if ( made.ahead && !model_tick_phase ( made.when ) )
 				fail ( one.file, one.line, one.column, made.name.get ( ), " runs every frame already; only a system of a tick phase can also run ahead", nullptr );
 			else if ( made.always && !model_tick_phase ( made.when ) )
@@ -1360,9 +1364,9 @@ int32_t code::model_distance ( const char* a, const char* b ) {
 
 bool code::model_phase_named ( const stock::text& name, model_phase& out ) {
 
-	const char* names [ 6 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw" };
+	const char* names [ 8 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap" };
 
-	for ( int32_t i = 0; i < 6; i++ ) {
+	for ( int32_t i = 0; i < 8; i++ ) {
 
 		if ( name == names [ i ] ) {
 
