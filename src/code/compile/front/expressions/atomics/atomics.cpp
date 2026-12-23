@@ -102,7 +102,7 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 	ir_type width = lower_type ( t, type );
 	int32_t address = convert_materialize ( t, target );
 	int32_t given = -1;
-	bool strict = true;
+	bool strict = called.kind != supplied_kind::ATOMIC_RELEASE;
 	operand expected;
 	operand made;
 
@@ -121,7 +121,11 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 
 	}
 
-	if ( called.kind != supplied_kind::ATOMIC_LOAD ) {
+	if ( called.kind == supplied_kind::ATOMIC_RELEASE ) {
+
+		given = lower_constant ( t, width, 0 );
+
+	} else if ( called.kind != supplied_kind::ATOMIC_LOAD ) {
 
 		if ( !read_expect ( t, "," ) )
 			return expressions_bad ( );
@@ -135,7 +139,7 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 
 	}
 
-	int32_t orders = called.kind == supplied_kind::ATOMIC_COMPARE ? 3 : 1;
+	int32_t orders = called.kind == supplied_kind::ATOMIC_COMPARE ? 3 : called.shape [ 0 ] == 0 ? 1 : 0;
 
 	for ( int32_t i = 0; i < orders; i++ )
 		if ( !expressions_atomic_order ( t, strict ) )
@@ -150,6 +154,7 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 			return made;
 
 		case supplied_kind::ATOMIC_STORE:
+		case supplied_kind::ATOMIC_RELEASE:
 
 			if ( strict )
 				lower_add ( t, ir_op::ATOMIC_SWAP, width, address, given );

@@ -1,10 +1,14 @@
 #include "code/compile/front/expressions/builtins/builtins.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/expressions/atomic_objects/atomic_objects.h"
 #include "code/compile/front/expressions/atomics/atomics.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/checked/checked.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/expressions/places/places.h"
+#include "code/compile/front/expressions/reals/reals.h"
+#include "code/compile/front/expressions/rooms/rooms.h"
 #include "code/compile/front/expressions/rest/rest.h"
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/cleanup/cleanup.h"
@@ -194,8 +198,43 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::ATOMIC_COMPARE:
 		case supplied_kind::ATOMIC_BEFORE:
 		case supplied_kind::ATOMIC_AFTER:
+		case supplied_kind::ATOMIC_RELEASE:
 
 			return expressions_atomic ( t, called, place );
+
+		case supplied_kind::REAL_SIZE:
+		case supplied_kind::REAL_NOT_A_NUMBER:
+		case supplied_kind::REAL_INFINITE:
+		case supplied_kind::REAL_INFINITE_SIGN:
+		case supplied_kind::REAL_FINITE:
+		case supplied_kind::REAL_NORMAL:
+		case supplied_kind::REAL_NEGATIVE:
+		case supplied_kind::REAL_ORDER:
+		case supplied_kind::REAL_CLASS:
+			return reals ( t, called, place );
+		case supplied_kind::KNOWN: return places_known ( t );
+		case supplied_kind::OBJECT_ROOM: return places_room ( t );
+		case supplied_kind::ROOM:
+		case supplied_kind::ROOM_ALIGNED:
+			return rooms ( t, called, place );
+
+		case supplied_kind::CALL_LINE:
+		case supplied_kind::CALL_COLUMN:
+		case supplied_kind::CALL_FILE:
+		case supplied_kind::CALL_FUNCTION:
+			return places ( t, called.kind, place );
+
+		case supplied_kind::ATOMIC_OBJECT: return atomic_objects ( t, called, place );
+		case supplied_kind::ATOMIC_FLAG: return atomic_objects_flag ( t, called, place );
+		case supplied_kind::ATOMIC_FREE: return atomic_objects_free ( t, called, place );
+		case supplied_kind::ATOMIC_PAIR: return atomic_objects_pair ( t, called, place );
+
+		case supplied_kind::ATOMIC_BARRIER:
+
+			lower_add ( t, ir_op::FENCE, ir_type::NONE );
+			made.type = types_builtin ( type_kind::VOID );
+
+			return made;
 
 		case supplied_kind::ATOMIC_FENCE:
 

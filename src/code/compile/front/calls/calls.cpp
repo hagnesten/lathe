@@ -106,11 +106,13 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 	const function& one = t.functions [ function_index ];
 	int32_t first = one.defaults_first [ index ];
 	int32_t end = one.defaults_end [ index ];
+	int32_t called_at = t.called_at;
 	replay_state before;
 
 	templates_save ( t, before );
 	t.current = one.defaults_context >= 0 ? one.defaults_context : one.context;
 	t.at = first;
+	t.called_at = called_at >= 0 ? called_at : place;
 
 	operand value;
 
@@ -130,6 +132,7 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 		read_problem ( t, first, "this default argument does not end where expected" );
 
 	templates_restore ( t, before );
+	t.called_at = called_at;
 
 	return value;
 

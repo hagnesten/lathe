@@ -304,7 +304,7 @@ void code::ranges_trace ( register_state& s ) {
 
 	}
 
-	if ( f.exception_slot >= 0 )
+	if ( f.based )
 		ranges_mark ( &s.taken [ MACHINE_RBP * s.stretch ], 0, s.stretch * 64 - 1 );
 
 }

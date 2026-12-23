@@ -4,7 +4,9 @@ void code::assemble_layout ( machine_function& from, int32_t cookie_symbol, asse
 
 	const int32_t order [ 8 ] = { MACHINE_RBX, MACHINE_RBP, MACHINE_RSI, MACHINE_RDI, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 };
 
-	if ( from.exception_slot >= 0 ) {
+	frame.takes_stack = from.takes_stack;
+
+	if ( from.based ) {
 
 		from.saved |= 1u << MACHINE_RBP;
 		frame.base = MACHINE_RBP;
@@ -74,6 +76,13 @@ bool code::assemble_resolve ( machine_operand& operand, const machine_function& 
 
 	if ( operand.kind != machine_kind::MEMORY )
 		return true;
+
+	if ( operand.slot == MACHINE_ABOVE_OUTGOING ) {
+
+		operand.value += frame.outgoing;
+		operand.slot = -1;
+
+	}
 
 	if ( operand.slot >= 0 ) {
 
@@ -262,6 +271,18 @@ bool code::assemble_prologue ( encode_output& out, const assemble_frame& frame, 
 bool code::assemble_epilogue ( encode_output& out, const assemble_frame& frame, int32_t fail_label ) {
 
 	machine_instruction one;
+
+	if ( frame.takes_stack ) {
+
+		one.op = machine_op::MOV;
+		one.size = 8;
+		one.a = machine_register ( MACHINE_RSP, 8 );
+		one.b = machine_register ( MACHINE_RBP, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+	}
 
 	out.moves.push ( { out.bytes.count ( ), frame_move::LEAVING } );
 

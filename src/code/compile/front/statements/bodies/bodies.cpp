@@ -21,6 +21,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/exceptions/guards/guards.h"
 #include "code/compile/front/exceptions/pads/pads.h"
+#include "code/compile/front/expressions/rooms/rooms.h"
 #include "code/compile/front/exceptions/tries/tries.h"
 #include "code/compile/front/throws/throws.h"
 #include "code/compile/front/names/names.h"
@@ -267,6 +268,7 @@ void code::statements_end ( translation& t ) {
 
 	guards_finish ( t );
 	pads_finish ( t );
+	rooms_finish ( t );
 
 }
 

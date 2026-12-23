@@ -1664,6 +1664,19 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 			return;
 
+		case ir_op::TAKE_STACK: {
+
+			machine_operand above = machine_memory ( MACHINE_RSP, 0, 8 );
+
+			above.slot = MACHINE_ABOVE_OUTGOING;
+			select_emit ( s, machine_op::SUB, 8, machine_register ( MACHINE_RSP, 8 ), machine_register ( select_register ( s, one.a ), 8 ) );
+			select_emit ( s, machine_op::CMP, 8, machine_memory ( MACHINE_RSP, 0, 8 ), machine_register ( MACHINE_RSP, 8 ) );
+			select_emit ( s, machine_op::LEA, 8, machine_register ( select_vreg ( s, value ), 8 ), above );
+
+			return;
+
+		}
+
 		case ir_op::TRAP:
 
 			s.terminator [ one.block ] = s.into->blocks [ s.current ].code.count ( );
@@ -2018,6 +2031,8 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 		if ( one.op == ir_op::OUTGOING && one.extra > out.outgoing )
 			out.outgoing = one.extra;
 
+		out.takes_stack = out.takes_stack || one.op == ir_op::TAKE_STACK;
+
 		if ( one.op != ir_op::SLOT || ( s.uses [ v ] == 0 && v != from.exception_slot ) )
 			continue;
 
@@ -2033,6 +2048,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 		out.homes.push ( s.uses [ one.value ] > 0 ? s.slot_of [ one.value ] : -1 );
 
 	out.exception_slot = from.exception_slot >= 0 ? s.slot_of [ from.exception_slot ] : -1;
+	out.based = out.exception_slot >= 0 || out.takes_stack;
 
 	stock::list < int32_t > order;
 

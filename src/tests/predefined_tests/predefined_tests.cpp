@@ -128,10 +128,20 @@ void tests::words_of_windows_are_plain_names_elsewhere ( check& report ) {
 
 }
 
+void tests::library_calls_take_a_list_of_arguments ( check& report ) {
+
+	const char* letters = "int one ( char* to, const char* form, ... ) { __builtin_va_list list; __builtin_va_start ( list, form ); int made = __builtin_vsnprintf ( to, 8, form, list ); __builtin_va_end ( list ); return made + __builtin_snprintf ( to, 8, form, 1, 2.0 ); }";
+
+	predefined_compiles ( letters, LANGUAGE_CPP_20, os::system_kind::WINDOWS, true, report );
+	predefined_compiles ( letters, LANGUAGE_CPP_20, os::system_kind::LINUX, true, report );
+
+}
+
 void tests::predefined_tests ( suite& into ) {
 
 	into.add ( "predefined_features_are_there", predefined_features_are_there );
 	into.add ( "predefined_macros_follow_the_language_and_the_system", predefined_macros_follow_the_language_and_the_system );
 	into.add ( "words_of_windows_are_plain_names_elsewhere", words_of_windows_are_plain_names_elsewhere );
+	into.add ( "library_calls_take_a_list_of_arguments", library_calls_take_a_list_of_arguments );
 
 }

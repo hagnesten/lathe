@@ -152,11 +152,114 @@ void tests::templates_of_a_real_library_are_understood ( check& report ) {
 
 }
 
+void tests::built_in_questions_about_real_numbers ( check& report ) {
+
+	const char* letters = R"(
+		double zero = 0.0;
+		int kinds ( double one ) { return __builtin_isnan ( one ) + __builtin_isinf ( one ) * 2 + __builtin_isfinite ( one ) * 4 + __builtin_isnormal ( one ) * 8 + ( __builtin_signbit ( one ) != 0 ) * 16; }
+		int classed ( double one ) { return __builtin_fpclassify ( 1, 2, 3, 4, 5, one ); }
+		int plain ( int k ) { return kinds ( 1.5 ) + k; }
+		int minus ( int k ) { return kinds ( -1.5 ) + k; }
+		int none ( int k ) { return kinds ( zero / zero ) % 16 + k; }
+		int endless ( int k ) { return kinds ( 1.0 / zero ) + k; }
+		int nothing ( int k ) { return kinds ( zero ) + k; }
+		int least ( int k ) { return kinds ( 0x1p-1060 ) + k; }
+		int signs ( int k ) { return __builtin_isinf_sign ( -1.0 / zero ) * 10 + __builtin_isinf_sign ( 1.0 / zero ) + k; }
+		int classes ( int k ) { return classed ( zero / zero ) * 10000 + classed ( 1.0 / zero ) * 1000 + classed ( 2.0 ) * 100 + classed ( 0x1p-1060 ) * 10 + classed ( zero ) + k; }
+		int ordered ( int k ) { double none = zero / zero; return __builtin_isgreater ( 2.0, 1.0 ) + __builtin_isless ( 2.0, none ) * 2 + __builtin_isunordered ( 1.0, none ) * 4 + __builtin_islessgreater ( 1.0, 2.0f ) * 8 + __builtin_isgreaterequal ( 1.0, 1 ) * 16 + __builtin_islessequal ( none, none ) * 32 + k; }
+		int sized ( int k ) { return static_cast < int > ( __builtin_fabs ( -3.5 ) * 10 + __builtin_fabsf ( -2.0f ) ) + k; }
+	)";
+	const library_code_call calls [ LIBRARY_CODE_MOST_CALLS ] = {
+		{ "plain(int)", 12, "1.5 is finite and normal" },
+		{ "minus(int)", 28, "-1.5 has its sign bit set too" },
+		{ "none(int)", 1, "0 / 0 is no number" },
+		{ "endless(int)", 2, "1 / 0 is infinite" },
+		{ "nothing(int)", 4, "0 is finite and not normal" },
+		{ "least(int)", 4, "a number below the normal range is finite" },
+		{ "signs(int)", -9, "-10 for minus infinity and 1 for infinity" },
+		{ "classes(int)", 12345, "the five classes in their order" },
+		{ "ordered(int)", 29, "1, 4, 8 and 16 hold; comparing with no number does not" },
+		{ "sized(int)", 37, "35 and 2" }
+	};
+
+	library_code_same ( letters, calls, report );
+
+}
+
+void tests::alloca_takes_memory_from_the_stack ( check& report ) {
+
+	const char* letters = R"(
+		int filled ( char* room, int size ) { for ( int i = 0; i < size; i++ ) room [ i ] = static_cast < char > ( i ); int sum = 0; for ( int i = 0; i < size; i++ ) sum += static_cast < unsigned char > ( room [ i ] ); return sum; }
+		int small ( int k ) { return filled ( static_cast < char* > ( __builtin_alloca ( 16 ) ), 16 ) + k; }
+		int large ( int k ) { int size = 100000 + k; return filled ( static_cast < char* > ( __builtin_alloca ( size ) ), size ); }
+		int many ( int k ) { int* last = nullptr; for ( int i = 1; i <= 10; i++ ) { int** made = static_cast < int** > ( __builtin_alloca ( 8 + k ) ); *made = last; last = reinterpret_cast < int* > ( made ); } int count = 0; for ( ; last != nullptr; last = *reinterpret_cast < int** > ( last ) ) count++; return count; }
+		int aligned ( int k ) { int wrong = 0; for ( int i = 1; i < 40; i++ ) wrong += ( reinterpret_cast < unsigned long long > ( __builtin_alloca ( i + k ) ) & 15 ) != 0; return wrong; }
+	)";
+	const library_code_call calls [ LIBRARY_CODE_MOST_CALLS ] = {
+		{ "small(int)", 120, "0 to 15 added" },
+		{ "large(int)", 12742320, "100,000 bytes: 390 times 32,640, and 12,720" },
+		{ "many(int)", 10, "each turn of a loop keeps its own memory" },
+		{ "aligned(int)", 0, "every address is a multiple of 16" }
+	};
+
+	library_code_same ( letters, calls, report );
+
+}
+
+void tests::built_in_atomics_take_whole_objects ( check& report ) {
+
+	const char* letters = R"(
+		struct pair { int a; int b; };
+		int added ( int k ) { int one = 5; int before = __atomic_fetch_add ( &one, 3, 5 ); return before * 100 + __atomic_add_fetch ( &one, 2, 0 ) * 10 + __atomic_load_n ( &one, 2 ) - one + k; }
+		int bits ( int k ) { int one = 12; int before = __atomic_fetch_or ( &one, 3, 5 ); int after = __atomic_and_fetch ( &one, 6, 5 ); return before * 100 + after * 10 + __atomic_fetch_xor ( &one, 1, 5 ) + one * 1000 + k; }
+		int whole ( int k ) { pair one = { 1, 2 }; pair two = { 3, 4 }; pair kept; __atomic_exchange ( &one, &two, &kept, 5 ); pair seen; __atomic_load ( &one, &seen, 5 ); return kept.a * 1000 + kept.b * 100 + seen.a * 10 + seen.b + k; }
+		int compared ( int k ) { int one = 5; int wanted = 4; bool first = __atomic_compare_exchange_n ( &one, &wanted, 9, false, 5, 5 ); bool second = __atomic_compare_exchange_n ( &one, &wanted, 9, false, 5, 5 ); return one * 1000 + wanted * 100 + first * 10 + second + k; }
+		int flagged ( int k ) { bool one = false; int before = __atomic_test_and_set ( &one, 5 ); int after = __atomic_test_and_set ( &one, 5 ); __atomic_clear ( &one, 5 ); return before * 100 + after * 10 + one + k; }
+		int free ( int k ) { return __atomic_always_lock_free ( 8, 0 ) + __atomic_is_lock_free ( 4, nullptr ) * 2 + k; }
+	)";
+	const library_code_call calls [ LIBRARY_CODE_MOST_CALLS ] = {
+		{ "added(int)", 600, "5 before, 10 after both" },
+		{ "bits(int)", 8266, "12, then 15 with 6 is 6, then 7" },
+		{ "whole(int)", 1234, "the old pair and the new one" },
+		{ "compared(int)", 9501, "the first try reports 5, the second stores 9" },
+		{ "flagged(int)", 10, "clear before, set after, and clear again" },
+		{ "free(int)", 3, "8 and 4 bytes need no lock" }
+	};
+
+	library_code_same ( letters, calls, report );
+
+}
+
+void tests::built_in_places_name_the_caller ( check& report ) {
+
+	const char* letters = R"(
+		int written ( int line = __builtin_LINE ( ), const char* name = __builtin_FUNCTION ( ) ) { return line * 10 + ( name [ 0 ] == 'p' ); }
+		int placed ( int k ) {
+			int one = written ( );
+			return written ( ) - one + k;
+		}
+		int named ( int k ) { return written ( ) % 10 + k; }
+		int known ( int k ) { return __builtin_constant_p ( 3 * 4 ) * 10 + __builtin_constant_p ( k ) + k; }
+	)";
+	const library_code_call calls [ LIBRARY_CODE_MOST_CALLS ] = {
+		{ "placed(int)", 10, "two calls one line apart" },
+		{ "named(int)", 0, "the name is the caller's, which starts with n" },
+		{ "known(int)", 10, "3 * 4 is known, a parameter is not" }
+	};
+
+	library_code_same ( letters, calls, report );
+
+}
+
 void tests::library_code_tests ( suite& into ) {
 
 	into.add ( "classes_inside_templates_are_made_when_used", classes_inside_templates_are_made_when_used );
 	into.add ( "references_and_deduced_names_take_parentheses_and_braces", references_and_deduced_names_take_parentheses_and_braces );
 	into.add ( "built_in_type_changes_follow_the_standard_ones", built_in_type_changes_follow_the_standard_ones );
 	into.add ( "templates_of_a_real_library_are_understood", templates_of_a_real_library_are_understood );
+	into.add ( "built_in_questions_about_real_numbers", built_in_questions_about_real_numbers );
+	into.add ( "alloca_takes_memory_from_the_stack", alloca_takes_memory_from_the_stack );
+	into.add ( "built_in_atomics_take_whole_objects", built_in_atomics_take_whole_objects );
+	into.add ( "built_in_places_name_the_caller", built_in_places_name_the_caller );
 
 }

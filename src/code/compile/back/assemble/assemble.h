@@ -54,6 +54,7 @@ namespace code {
 		int64_t size = 0;
 		int64_t outgoing = 0;
 		int32_t base = MACHINE_RSP;
+		bool takes_stack = false;
 		int64_t cookie = -1;
 		int32_t cookie_symbol = -1;
 

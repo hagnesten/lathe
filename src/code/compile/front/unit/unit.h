@@ -468,6 +468,7 @@ namespace code {
 		bool replaces_member = false;
 		int32_t instantiating = -1;
 		int32_t assumed_types = 0;
+		int32_t called_at = -1;
 		int32_t part_of = -1;
 		int32_t withholds_in = -1;
 		int32_t refused_at = -1;

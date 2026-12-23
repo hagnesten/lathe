@@ -24,6 +24,14 @@ namespace tests {
 
 	void templates_of_a_real_library_are_understood ( check& report );
 
+	void built_in_questions_about_real_numbers ( check& report );
+
+	void alloca_takes_memory_from_the_stack ( check& report );
+
+	void built_in_atomics_take_whole_objects ( check& report );
+
+	void built_in_places_name_the_caller ( check& report );
+
 	void library_code_tests ( suite& into );
 
 }

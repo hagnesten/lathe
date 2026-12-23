@@ -3,7 +3,7 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define SUPPLIED_COUNT 224
+#define SUPPLIED_COUNT 464
 #define SUPPLIED_STRICT_ORDER 5
 
 namespace code {
@@ -37,6 +37,29 @@ namespace code {
 		ATOMIC_BEFORE,
 		ATOMIC_AFTER,
 		ATOMIC_FENCE,
+		REAL_SIZE,
+		REAL_NOT_A_NUMBER,
+		REAL_INFINITE,
+		REAL_INFINITE_SIGN,
+		REAL_FINITE,
+		REAL_NORMAL,
+		REAL_NEGATIVE,
+		REAL_ORDER,
+		REAL_CLASS,
+		KNOWN,
+		OBJECT_ROOM,
+		ROOM,
+		ROOM_ALIGNED,
+		CALL_LINE,
+		CALL_COLUMN,
+		CALL_FILE,
+		CALL_FUNCTION,
+		ATOMIC_OBJECT,
+		ATOMIC_FLAG,
+		ATOMIC_FREE,
+		ATOMIC_PAIR,
+		ATOMIC_RELEASE,
+		ATOMIC_BARRIER,
 		ADDRESS,
 		ALIGNED,
 		SAME_POINTER,
@@ -71,7 +94,10 @@ namespace code {
 		SHIFT_PAIR,
 		ROTATE,
 		CARRY,
-		SIGN_BIT
+		SIGN_BIT,
+		WHOLE_SIZE,
+		FIRST_BIT,
+		ODD_BITS
 
 	};
 

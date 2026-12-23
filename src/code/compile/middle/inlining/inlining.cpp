@@ -37,7 +37,7 @@ int32_t code::inlining_weigh ( const ir_function& from ) {
 
 		const ir_instruction& one = from.values [ v ];
 
-		if ( one.op == ir_op::REST_ADDRESS || one.op == ir_op::SET_STACK || ( one.op == ir_op::INCOMING && uses [ v ] > 0 ) )
+		if ( one.op == ir_op::REST_ADDRESS || one.op == ir_op::SET_STACK || one.op == ir_op::TAKE_STACK || ( one.op == ir_op::INCOMING && uses [ v ] > 0 ) )
 			return INLINING_NEVER;
 
 		if ( one.op == ir_op::SLOT && uses [ v ] > 0 )

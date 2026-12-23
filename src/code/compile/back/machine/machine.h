@@ -45,6 +45,7 @@
 #define MACHINE_CC_LE 14
 #define MACHINE_CC_G 15
 #define MACHINE_OP_COUNT 75
+#define MACHINE_ABOVE_OUTGOING -2
 #define MACHINE_NOT_INCOMING -1
 #define MACHINE_THREAD_BLOCKS 0x58
 #define MACHINE_GENERAL 0
@@ -230,6 +231,8 @@ namespace code {
 		bool saves_all = false;
 		int32_t cookie_slot = -1;
 		int32_t exception_slot = -1;
+		bool based = false;
+		bool takes_stack = false;
 		const ir_listing* listings = nullptr;
 
 	};

@@ -20,6 +20,8 @@ namespace tests {
 
 	void words_of_windows_are_plain_names_elsewhere ( check& report );
 
+	void library_calls_take_a_list_of_arguments ( check& report );
+
 	void predefined_tests ( suite& into );
 
 }

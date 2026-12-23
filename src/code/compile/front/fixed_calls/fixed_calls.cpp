@@ -17,7 +17,12 @@ int32_t code::fixed_calls_type ( translation& t, const char*& shape ) {
 	if ( letter == 'p' || qualifiers != 0 )
 		return types_pointer ( t.types, types_qualified ( t.types, fixed_calls_type ( t, shape ), qualifiers ) );
 
-	return types_builtin ( supplied_letter ( letter ) );
+	if ( letter != 'a' )
+		return types_builtin ( supplied_letter ( letter ) );
+
+	int32_t list = t.symbols [ scopes_find ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, "__builtin_va_list" ) ) ].type;
+
+	return types_kind ( t.types, list ) == type_kind::ARRAY ? types_pointer ( t.types, types_at ( t.types, list ).base ) : list;
 
 }
 
@@ -28,7 +33,7 @@ code::operand code::fixed_calls ( translation& t, const supplied_function& calle
 	stock::list < operand > given;
 	stock::list < int32_t > values;
 
-	while ( *shape != 0 ) {
+	while ( *shape != 0 && *shape != '.' ) {
 
 		int32_t type = fixed_calls_type ( t, shape );
 
@@ -36,6 +41,17 @@ code::operand code::fixed_calls ( translation& t, const supplied_function& calle
 			return expressions_bad ( );
 
 		operand value = convert_to ( t, expressions_assignment ( t ), type, place, false );
+
+		if ( expressions_is_bad ( value ) )
+			return value;
+
+		given.push ( value );
+
+	}
+
+	while ( *shape == '.' && read_take_mark ( t, "," ) ) {
+
+		operand value = expressions_assignment ( t );
 
 		if ( expressions_is_bad ( value ) )
 			return value;
@@ -64,11 +80,14 @@ code::operand code::fixed_calls ( translation& t, const supplied_function& calle
 code::operand code::fixed_calls_library ( translation& t, const supplied_function& called, int32_t result, stock::list < operand >& given, int32_t place ) {
 
 	stock::list < int32_t > parameters;
+	const char* shape = called.shape;
 
-	for ( const operand& value : given )
-		parameters.push ( value.type );
+	fixed_calls_type ( t, shape );
 
-	int32_t found = fixed_calls_find ( t, called, types_function ( t.types, result, parameters.data ( ), parameters.count ( ), false ), place );
+	while ( *shape != 0 && *shape != '.' )
+		parameters.push ( fixed_calls_type ( t, shape ) );
+
+	int32_t found = fixed_calls_find ( t, called, types_function ( t.types, result, parameters.data ( ), parameters.count ( ), *shape == '.' ), place );
 	operand made = calls_function ( t, found, -1, 0, given, place );
 
 	if ( made.value >= 0 )
@@ -153,6 +172,37 @@ int32_t code::fixed_calls_lower ( translation& t, const supplied_function& calle
 			int32_t held = ir_incoming ( *lower_function ( t ), -8 );
 
 			return called.op == ir_op::LOAD ? lower_load ( t, result, held ) : held;
+
+		}
+
+		case supplied_kind::WHOLE_SIZE: {
+
+			int32_t zero = lower_constant ( t, result, 0 );
+			int32_t minus = lower_add ( t, ir_op::NEG, result, values [ 0 ] );
+
+			return lower_add ( t, ir_op::SELECT, result, lower_add ( t, ir_op::LT_S, ir_type::B, values [ 0 ], zero ), minus, values [ 0 ] );
+
+		}
+
+		case supplied_kind::FIRST_BIT: {
+
+			int32_t none = lower_add ( t, ir_op::EQ, ir_type::B, values [ 0 ], lower_constant ( t, last, 0 ) );
+			int32_t counted = lower_add ( t, called.op, last, values [ 0 ] );
+
+			counted = last == ir_type::I64 ? lower_add ( t, ir_op::TRUNCATE, ir_type::I32, counted ) : counted;
+			counted = lower_add ( t, ir_op::ADD, ir_type::I32, counted, lower_constant ( t, ir_type::I32, 1 ) );
+
+			return lower_add ( t, ir_op::SELECT, ir_type::I32, none, lower_constant ( t, ir_type::I32, 0 ), counted );
+
+		}
+
+		case supplied_kind::ODD_BITS: {
+
+			int32_t counted = lower_add ( t, called.op, last, values [ 0 ] );
+
+			counted = last == ir_type::I64 ? lower_add ( t, ir_op::TRUNCATE, ir_type::I32, counted ) : counted;
+
+			return lower_add ( t, ir_op::AND, ir_type::I32, counted, lower_constant ( t, ir_type::I32, 1 ) );
 
 		}
 

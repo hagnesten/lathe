@@ -37,7 +37,7 @@ const char* code::ir_type_name ( ir_type type ) {
 
 const char* code::ir_op_name ( ir_op op ) {
 
-	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address", "incoming", "outgoing", "listing", "evaluating", "set_stack", "lanes", "guard" };
+	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address", "incoming", "outgoing", "listing", "evaluating", "set_stack", "take_stack", "lanes", "guard" };
 	int32_t index = static_cast < int32_t > ( op );
 
 	return index >= 0 && index < static_cast < int32_t > ( ir_op::COUNT ) ? names [ index ] : "?";
@@ -80,7 +80,7 @@ bool code::ir_is_compare ( ir_op op ) {
 
 bool code::ir_has_effect ( ir_op op ) {
 
-	return op == ir_op::STORE || op == ir_op::COPY_MEMORY || op == ir_op::ZERO_MEMORY || op == ir_op::CALL || op == ir_op::LISTING || op == ir_op::SET_STACK || op == ir_op::GUARD || ( op >= ir_op::ATOMIC_CAS && op <= ir_op::SEGMENT_LOAD ) || ir_is_terminator ( op );
+	return op == ir_op::STORE || op == ir_op::COPY_MEMORY || op == ir_op::ZERO_MEMORY || op == ir_op::CALL || op == ir_op::LISTING || op == ir_op::SET_STACK || op == ir_op::TAKE_STACK || op == ir_op::GUARD || ( op >= ir_op::ATOMIC_CAS && op <= ir_op::SEGMENT_LOAD ) || ir_is_terminator ( op );
 
 }
 

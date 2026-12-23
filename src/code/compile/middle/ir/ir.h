@@ -140,6 +140,7 @@ namespace code {
 		LISTING,
 		EVALUATING,
 		SET_STACK,
+		TAKE_STACK,
 		LANES,
 		GUARD,
 		COUNT
