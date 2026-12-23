@@ -38,6 +38,8 @@ namespace tests {
 
 	void bodies_fall_and_rest_on_colliders ( check& report );
 
+	void bodies_of_two_surface_kinds_slide_and_bounce_apart ( check& report );
+
 	void bodies_collisions_reach_game_code_as_events ( check& report );
 
 	void bodies_follow_their_components ( check& report );

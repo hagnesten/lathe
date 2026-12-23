@@ -3,6 +3,7 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/probing/probing.h"
 #include "play/tiling/tiling.h"
 #include "workshop/actions/actions.h"
 #include "workshop/views/space/space.h"
@@ -293,6 +294,81 @@ void tests::bodies_fall_and_rest_on_colliders ( check& report ) {
 	stock::bytes_copy ( &body, world::world_read ( game, crate, game.types.rigid_body_3d ), sizeof ( body ) );
 	report.expect ( body.asleep && body.velocity.y == 0.0f, "and falls asleep once it rests, as its component says" );
 	report.expect ( stock::abs ( bodies_where ( game, ground ).y + 0.5 ) < 1.0e-9, "a collider with no body never moves" );
+
+}
+
+void tests::bodies_of_two_surface_kinds_slide_and_bounce_apart ( check& report ) {
+
+	const char* const names [ 2 ] = { "ice", "rubber" };
+	const float frictions [ 2 ] = { 0.2f, 0.8f };
+	const float bounces [ 2 ] = { 0.3f, 0.8f };
+	const float slides [ 2 ] = { 2.579f, 1.289f };
+	const float rises [ 2 ] = { 0.18f, 1.28f };
+
+	for ( int32_t kind = 0; kind < 2; kind++ ) {
+
+		bodies_bench bench;
+		lathe::probe ray;
+		lathe::hit met;
+
+		bodies_bench_start ( bench );
+
+		world::world& game = bench.game;
+		world::entity floor = bodies_solid ( game, 0.0, -0.5, 0.0, lathe::COLLIDER_BOX, false );
+		world::entity crate = bodies_solid ( game, 0.0, 0.5, 0.0, lathe::COLLIDER_BOX, true );
+		world::entity ball = bodies_solid ( game, 0.0, 2.5, 5.0, lathe::COLLIDER_SPHERE, true );
+		const world::entity both [ 2 ] = { crate, ball };
+		double highest = 0.0;
+		bool landed = false;
+
+		bodies_size ( game, floor, 40.0f, 1.0f, 40.0f );
+		world::cells_edit < lathe::collider_3d > ( game, floor, game.types.collider_3d )->friction = 0.5f;
+		world::cells_edit < lathe::rigid_body_3d > ( game, crate, game.types.rigid_body_3d )->velocity.x = 4.0f;
+
+		for ( world::entity one : both ) {
+
+			lathe::collider_3d* made = world::cells_edit < lathe::collider_3d > ( game, one, game.types.collider_3d );
+			world::store_handle name;
+
+			stock::bytes_copy ( &name, &made->surface, 8 );
+			world::store_text_set ( game.data, name, names [ kind ] );
+			stock::bytes_copy ( &made->surface, &name, 8 );
+			made->friction = frictions [ kind ];
+			made->bounce = one == ball ? bounces [ kind ] : 0.0f;
+
+		}
+
+		for ( int32_t t = 0; t < 120; t++ ) {
+
+			double before = bodies_where ( game, ball ).y;
+
+			bodies_run ( bench, 1 );
+
+			double now = bodies_where ( game, ball ).y;
+
+			if ( now > before )
+				landed = true;
+
+			if ( landed && t < 80 )
+				highest = stock::max ( highest, now );
+
+		}
+
+		stock::writer slid;
+		stock::writer rose;
+		float along = static_cast < float > ( bodies_where ( game, crate ).x );
+		float up = static_cast < float > ( highest ) - 0.5f;
+
+		slid.add ( names [ kind ] ).add ( " sent off at 4 m/s slides v squared over 2 mu g, " ).fixed ( slides [ kind ], 3 ).add ( " m, got " ).fixed ( along, 3 );
+		rose.add ( names [ kind ] ).add ( " dropped 2 m rises the square of its bounce times that, " ).fixed ( rises [ kind ], 3 ).add ( " m, got " ).fixed ( up, 3 );
+		report.expect ( stock::abs ( along - slides [ kind ] ) < 0.05f, slid.get ( ) );
+		report.expect ( stock::abs ( up - rises [ kind ] ) < 0.05f, rose.get ( ) );
+		ray.from = { along, 5.0f, 0.0f };
+		ray.direction = { 0.0f, -1.0f, 0.0f };
+		ray.distance = 10.0f;
+		report.expect ( play::probing_run ( game, ray, &met, nullptr, 1 ) == 1 && met.surface == lathe::event_key ( names [ kind ] ), "and a ray that meets it is told what it is made of" );
+
+	}
 
 }
 
@@ -766,6 +842,7 @@ void tests::bodies_tests ( suite& into ) {
 	into.add ( "bodies_types_name_every_byte", bodies_types_name_every_byte );
 	into.add ( "bodies_types_match_the_sdk", bodies_types_match_the_sdk );
 	into.add ( "bodies_fall_and_rest_on_colliders", bodies_fall_and_rest_on_colliders );
+	into.add ( "bodies_of_two_surface_kinds_slide_and_bounce_apart", bodies_of_two_surface_kinds_slide_and_bounce_apart );
 	into.add ( "bodies_collisions_reach_game_code_as_events", bodies_collisions_reach_game_code_as_events );
 	into.add ( "bodies_follow_their_components", bodies_follow_their_components );
 	into.add ( "bodies_rewind_replays_the_same_bits", bodies_rewind_replays_the_same_bits );
