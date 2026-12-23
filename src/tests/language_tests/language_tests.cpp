@@ -1357,6 +1357,48 @@ void tests::constant_pointers_are_known_while_compiling ( check& report ) {
 
 }
 
+void tests::default_values_start_from_zero ( check& report ) {
+
+	language_runs ( R"(
+		struct none { none ( ) = default; none ( const none& ) { } };
+		struct cell { int value; int* where; cell ( ) = default; cell ( int given ) : value ( given ), where ( nullptr ) { } };
+		struct held { cell inside; int after; held ( ) : inside ( ), after ( 6 ) { } };
+		struct marked : none { char letter; marked ( ) : none ( ), letter ( 'm' ) { } };
+		struct row { char before; marked middle; char after; };
+		int dirty ( ) { volatile int all [ 32 ]; for ( int i = 0; i < 32; i++ ) all [ i ] = -1; return all [ 7 ]; }
+		int clean ( ) { cell one = cell ( ); cell two { }; held three; return one.value | two.value | three.inside.value | ( one.where != nullptr ) | ( three.inside.where != nullptr ) | ( three.after != 6 ); }
+		int failed ( ) {
+			if ( dirty ( ) != -1 || clean ( ) != 0 ) return 1;
+			row all = { 'a', marked ( ), 'z' };
+			none* part = &all.middle;
+			*part = none ( );
+			return all.before == 'a' && all.middle.letter == 'm' && all.after == 'z' ? 0 : 2;
+		}
+	)", "[dcl.init.general] T ( ) and T { } clear an object whose default constructor is defaulted, and an empty base owns none of its bytes", report );
+
+}
+
+void tests::conversion_functions_beside_explicit_constructors ( check& report ) {
+
+	language_runs ( R"(
+		struct view {
+			const char* from; int count;
+			constexpr view ( const char* a, int b ) : from ( a ), count ( b ) { }
+			template < class type > requires requires ( type& one ) { one.data ( ); } explicit view ( type&& ) : from ( nullptr ), count ( 99 ) { }
+		};
+		struct word { char letters [ 8 ]; int count; const char* data ( ) const { return letters; } operator view ( ) const { return view ( letters, count ); } };
+		int taken ( view given ) { return given.count; }
+		view given_back ( word& one ) { return one; }
+		int failed ( ) {
+			word one { "abc", 3 };
+			view copied = one;
+			view direct ( one );
+			return copied.count == 3 && copied.from == one.letters && taken ( one ) == 3 && given_back ( one ).count == 3 && direct.count == 99 ? 0 : 1;
+		}
+	)", "[over.match.copy] = and arguments leave explicit constructors out and use the conversion function; ( ) takes the constructor", report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1406,5 +1448,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "alignas_takes_a_pack", alignas_takes_a_pack );
 	into.add ( "overloaded_logical_operators_are_called", overloaded_logical_operators_are_called );
 	into.add ( "constant_pointers_are_known_while_compiling", constant_pointers_are_known_while_compiling );
+	into.add ( "default_values_start_from_zero", default_values_start_from_zero );
+	into.add ( "conversion_functions_beside_explicit_constructors", conversion_functions_beside_explicit_constructors );
 
 }

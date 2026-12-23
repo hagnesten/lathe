@@ -220,6 +220,7 @@ void code::initialize_part ( translation& t, const init_place& at, int32_t type,
 		}
 
 		t.part_next = true;
+		t.unset_next = true;
 		initialize_construct ( t, initialize_address ( t, at ), type, none, false, place );
 
 		return;
@@ -821,7 +822,14 @@ code::operand code::initialize_as_class ( translation& t, int32_t type, const op
 
 	}
 
+	bool converting = t.converting;
+
+	t.converting = !allow_explicit;
+
 	int32_t constructor = possible_resolved ( t, constructors, possible_value ( t, plain ), &value, 1, place );
+
+	t.converting = converting;
+
 	int32_t conversion = constructor >= 0 && !initialize_copies ( t, constructor ) ? -1 : conversions_find ( t, value, plain, conversion_result::VALUE, allow_explicit );
 
 	return conversion < 0 ? value : initialize_as_class ( t, type, conversions_call ( t, value, conversion, place ), allow_explicit, place );
@@ -876,11 +884,13 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 	int32_t record_index = types_at ( t.types, plain ).entity;
 	int32_t found = initialize_constructors ( t, plain );
 	bool part = t.part_next;
+	bool unset = t.unset_next;
 	int32_t flag = t.flag_next;
 	init_place at;
 
 	at.address = address;
 	t.part_next = false;
+	t.unset_next = false;
 	t.flag_next = -1;
 
 	for ( const operand& one : arguments )
@@ -974,6 +984,9 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 		if ( arguments.empty ( ) ) {
 
+			if ( !unset )
+				initialize_zero ( t, at, plain, part ? t.records [ record_index ].nv_size : scopes_copy_size ( t, plain ) );
+
 			if ( !part )
 				initialize_virtual_bases ( t, at, record_index, place );
 
@@ -987,9 +1000,10 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 		} else {
 
-			operand source = convert_address ( t, arguments [ 0 ] );
+			int32_t taken = t.types.lists [ types_at ( t.types, t.functions [ chosen ].type ).first ];
+			int32_t source = calls_pass ( t, arguments [ 0 ], taken, place );
 
-			lower_copy ( t, address, source.value, scopes_copy_size ( t, plain ) );
+			lower_copy ( t, address, source, scopes_copy_size ( t, plain ) );
 			calls_store_vfptr ( t, address, plain );
 
 		}
@@ -1186,6 +1200,7 @@ void code::initialize_default ( translation& t, const init_place& at, int32_t ty
 
 		}
 
+		t.unset_next = true;
 		initialize_construct ( t, initialize_address ( t, at ), type, none, false, place );
 
 		return;
@@ -1255,7 +1270,17 @@ void code::initialize_default ( translation& t, const init_place& at, int32_t ty
 
 void code::initialize_value ( translation& t, const init_place& at, int32_t type, int32_t place ) {
 
-	initialize_zero ( t, at, type, scopes_size ( t, type ) );
+	stock::list < operand > none;
+
+	if ( at.symbol < 0 && initialize_constructors ( t, type ) >= 0 ) {
+
+		initialize_construct ( t, initialize_address ( t, at ), type, none, false, place );
+
+		return;
+
+	}
+
+	initialize_zero ( t, at, type, scopes_copy_size ( t, type ) );
 	initialize_default ( t, at, type, place );
 
 }
@@ -1589,7 +1614,9 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 	at.address = address;
 	at.keeps = true;
 
-	if ( lists_element ( t, type ) == 0 && initialize_constructors ( t, type ) >= 0 ) {
+	bool given = read_mark ( t, "=" ) || read_mark ( t, "{" ) || read_mark ( t, "(" );
+
+	if ( given && lists_element ( t, type ) == 0 && initialize_constructors ( t, type ) >= 0 ) {
 
 		stock::list < operand > arguments;
 		bool copying = read_take_mark ( t, "=" );
@@ -1607,10 +1634,9 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 			if ( !lists_arguments ( t, type, arguments ) )
 				return;
 
-		} else if ( read_mark ( t, "(" ) ) {
+		} else if ( !expressions_arguments ( t, arguments ) ) {
 
-			if ( !expressions_arguments ( t, arguments ) )
-				return;
+			return;
 
 		}
 

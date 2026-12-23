@@ -683,10 +683,13 @@ int64_t code::scopes_copy_size ( translation& t, int32_t type ) {
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
-	if ( t.module.system != os::system_kind::LINUX || one.kind != type_kind::RECORD )
+	if ( one.kind != type_kind::RECORD )
 		return scopes_size ( t, type );
 
-	return scopes_empty ( t, one.entity ) ? 0 : t.records [ one.entity ].data_size;
+	if ( scopes_empty ( t, one.entity ) )
+		return 0;
+
+	return t.module.system == os::system_kind::LINUX ? t.records [ one.entity ].data_size : scopes_size ( t, type );
 
 }
 

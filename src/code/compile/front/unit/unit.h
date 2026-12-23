@@ -58,13 +58,6 @@ namespace code {
 
 	};
 
-	struct pack_index {
-
-		int32_t symbol = -1;
-		int32_t index = 0;
-
-	};
-
 	struct replay_state {
 
 		stock::list < pack_index > packs;
@@ -471,8 +464,10 @@ namespace code {
 		bool exceptions = false;
 		bool asks_throws = false;
 		bool throws = false;
+		bool throws_circular = false;
 		bool direct = false;
 		bool part_next = false;
+		bool unset_next = false;
 		int32_t flag_next = -1;
 		bool in_angle = false;
 		bool pattern = false;

@@ -100,6 +100,10 @@ namespace tests {
 
 	void constant_pointers_are_known_while_compiling ( check& report );
 
+	void default_values_start_from_zero ( check& report );
+
+	void conversion_functions_beside_explicit_constructors ( check& report );
+
 	void language_tests ( suite& into );
 
 }
