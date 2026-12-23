@@ -1810,6 +1810,24 @@
     <Filter Include="src\models\flesh">
       <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\forms">
+      <UniqueIdentifier>{921E9ECF-01F7-AE99-39D8-68EE95B27F16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\curves">
+      <UniqueIdentifier>{FA14F926-85F2-3768-38C9-5B47D956FC5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\facing">
+      <UniqueIdentifier>{8865F133-0E63-9DF5-4BCA-8E4C2B9F8340}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\space">
+      <UniqueIdentifier>{8C880EC5-2BB4-06D9-558A-EBC412444024}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\surfaces">
+      <UniqueIdentifier>{591E2D89-D99E-74AF-138F-A932B32AF83F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\weaving">
+      <UniqueIdentifier>{98B55C29-C35A-B223-6AEC-3B4D6D3A1A6F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\gathering">
       <UniqueIdentifier>{127C3FD3-EFAD-E5A3-7089-084BC8BF81DD}</UniqueIdentifier>
     </Filter>
@@ -1864,8 +1882,14 @@
     <Filter Include="src\models\polygons">
       <UniqueIdentifier>{5884A88A-3663-6B80-6C56-0AACB88D5641}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\records">
+      <UniqueIdentifier>{FA108963-98ED-0FE0-4643-0B04EA77665F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\shelling">
       <UniqueIdentifier>{AE22BC9D-7611-28FE-FD83-15FD2791D678}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\step">
+      <UniqueIdentifier>{86ACE1C8-C803-7578-EDEA-8793B3BC225D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\stl">
       <UniqueIdentifier>{8C7C6452-C5D8-4FA7-187B-EE75582F2AFE}</UniqueIdentifier>
@@ -4888,6 +4912,9 @@
     <Filter Include="src\tests\steadying_tests">
       <UniqueIdentifier>{89A2141A-0612-442A-AC81-A970B8A3A53F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\step_tests">
+      <UniqueIdentifier>{3AAED16A-B41F-CECD-62B7-ABFDDE7D2703}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stepping_tests">
       <UniqueIdentifier>{5A61654B-20B5-298B-6B49-E1450185DD62}</UniqueIdentifier>
     </Filter>
@@ -7551,6 +7578,21 @@
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <Filter>src\models\flesh</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\forms\curves\curves.cpp">
+      <Filter>src\models\forms\curves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\facing\facing.cpp">
+      <Filter>src\models\forms\facing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\space\space.cpp">
+      <Filter>src\models\forms\space</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\surfaces\surfaces.cpp">
+      <Filter>src\models\forms\surfaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\weaving\weaving.cpp">
+      <Filter>src\models\forms\weaving</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\gathering\gathering.cpp">
       <Filter>src\models\gathering</Filter>
     </ClCompile>
@@ -7599,8 +7641,14 @@
     <ClCompile Include="src\models\polygons\polygons.cpp">
       <Filter>src\models\polygons</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\records\records.cpp">
+      <Filter>src\models\records</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\shelling\shelling.cpp">
       <Filter>src\models\shelling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\step\step.cpp">
+      <Filter>src\models\step</Filter>
     </ClCompile>
     <ClCompile Include="src\models\stl\stl.cpp">
       <Filter>src\models\stl</Filter>
@@ -10281,6 +10329,9 @@
     <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp">
       <Filter>src\tests\steadying_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\step_tests\step_tests.cpp">
+      <Filter>src\tests\step_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
       <Filter>src\tests\stepping_tests</Filter>
     </ClCompile>
@@ -12896,6 +12947,21 @@
     <ClInclude Include="src\models\flesh\flesh.h">
       <Filter>src\models\flesh</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\forms\curves\curves.h">
+      <Filter>src\models\forms\curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\facing\facing.h">
+      <Filter>src\models\forms\facing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\space\space.h">
+      <Filter>src\models\forms\space</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\surfaces\surfaces.h">
+      <Filter>src\models\forms\surfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\weaving\weaving.h">
+      <Filter>src\models\forms\weaving</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\gathering\gathering.h">
       <Filter>src\models\gathering</Filter>
     </ClInclude>
@@ -12944,8 +13010,14 @@
     <ClInclude Include="src\models\polygons\polygons.h">
       <Filter>src\models\polygons</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\records\records.h">
+      <Filter>src\models\records</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\shelling\shelling.h">
       <Filter>src\models\shelling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\step\step.h">
+      <Filter>src\models\step</Filter>
     </ClInclude>
     <ClInclude Include="src\models\stl\stl.h">
       <Filter>src\models\stl</Filter>
@@ -15730,6 +15802,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\steadying_tests\steadying_tests.h">
       <Filter>src\tests\steadying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\step_tests\step_tests.h">
+      <Filter>src\tests\step_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h">
       <Filter>src\tests\stepping_tests</Filter>

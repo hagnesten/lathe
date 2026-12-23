@@ -554,6 +554,11 @@
     <ClCompile Include="src\models\fitting\fitting.cpp" />
     <ClCompile Include="src\models\fixtures\fixtures.cpp" />
     <ClCompile Include="src\models\flesh\flesh.cpp" />
+    <ClCompile Include="src\models\forms\curves\curves.cpp" />
+    <ClCompile Include="src\models\forms\facing\facing.cpp" />
+    <ClCompile Include="src\models\forms\space\space.cpp" />
+    <ClCompile Include="src\models\forms\surfaces\surfaces.cpp" />
+    <ClCompile Include="src\models\forms\weaving\weaving.cpp" />
     <ClCompile Include="src\models\gathering\gathering.cpp" />
     <ClCompile Include="src\models\glb\glb.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
@@ -570,7 +575,9 @@
     <ClCompile Include="src\models\ply\layout\layout.cpp" />
     <ClCompile Include="src\models\ply\reading\reading.cpp" />
     <ClCompile Include="src\models\polygons\polygons.cpp" />
+    <ClCompile Include="src\models\records\records.cpp" />
     <ClCompile Include="src\models\shelling\shelling.cpp" />
+    <ClCompile Include="src\models\step\step.cpp" />
     <ClCompile Include="src\models\stl\stl.cpp" />
     <ClCompile Include="src\models\stored\stored.cpp" />
     <ClCompile Include="src\models\tds\tds.cpp" />
@@ -1464,6 +1471,7 @@
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp" />
     <ClCompile Include="src\tests\stances_tests\stances_tests.cpp" />
     <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp" />
+    <ClCompile Include="src\tests\step_tests\step_tests.cpp" />
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp" />
     <ClCompile Include="src\tests\stl_tests\stl_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
@@ -2337,6 +2345,11 @@
     <ClInclude Include="src\models\fitting\fitting.h" />
     <ClInclude Include="src\models\fixtures\fixtures.h" />
     <ClInclude Include="src\models\flesh\flesh.h" />
+    <ClInclude Include="src\models\forms\curves\curves.h" />
+    <ClInclude Include="src\models\forms\facing\facing.h" />
+    <ClInclude Include="src\models\forms\space\space.h" />
+    <ClInclude Include="src\models\forms\surfaces\surfaces.h" />
+    <ClInclude Include="src\models\forms\weaving\weaving.h" />
     <ClInclude Include="src\models\gathering\gathering.h" />
     <ClInclude Include="src\models\glb\glb.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
@@ -2353,7 +2366,9 @@
     <ClInclude Include="src\models\ply\layout\layout.h" />
     <ClInclude Include="src\models\ply\reading\reading.h" />
     <ClInclude Include="src\models\polygons\polygons.h" />
+    <ClInclude Include="src\models\records\records.h" />
     <ClInclude Include="src\models\shelling\shelling.h" />
+    <ClInclude Include="src\models\step\step.h" />
     <ClInclude Include="src\models\stl\stl.h" />
     <ClInclude Include="src\models\stored\stored.h" />
     <ClInclude Include="src\models\tds\tds.h" />
@@ -3282,6 +3297,7 @@
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h" />
     <ClInclude Include="src\tests\stances_tests\stances_tests.h" />
     <ClInclude Include="src\tests\steadying_tests\steadying_tests.h" />
+    <ClInclude Include="src\tests\step_tests\step_tests.h" />
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h" />
     <ClInclude Include="src\tests\stl_tests\stl_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />

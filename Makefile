@@ -560,6 +560,11 @@ SOURCES = \
 	src/models/fitting/fitting.cpp \
 	src/models/fixtures/fixtures.cpp \
 	src/models/flesh/flesh.cpp \
+	src/models/forms/curves/curves.cpp \
+	src/models/forms/facing/facing.cpp \
+	src/models/forms/space/space.cpp \
+	src/models/forms/surfaces/surfaces.cpp \
+	src/models/forms/weaving/weaving.cpp \
 	src/models/gathering/gathering.cpp \
 	src/models/glb/glb.cpp \
 	src/models/gltf/gltf.cpp \
@@ -576,7 +581,9 @@ SOURCES = \
 	src/models/ply/layout/layout.cpp \
 	src/models/ply/reading/reading.cpp \
 	src/models/polygons/polygons.cpp \
+	src/models/records/records.cpp \
 	src/models/shelling/shelling.cpp \
+	src/models/step/step.cpp \
 	src/models/stl/stl.cpp \
 	src/models/stored/stored.cpp \
 	src/models/tds/tds.cpp \
@@ -1496,6 +1503,7 @@ SOURCES = \
 	src/tests/squeezing_tests/squeezing_tests.cpp \
 	src/tests/stances_tests/stances_tests.cpp \
 	src/tests/steadying_tests/steadying_tests.cpp \
+	src/tests/step_tests/step_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
 	src/tests/stl_tests/stl_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
@@ -2369,6 +2377,11 @@ HEADERS = \
 	src/models/fitting/fitting.h \
 	src/models/fixtures/fixtures.h \
 	src/models/flesh/flesh.h \
+	src/models/forms/curves/curves.h \
+	src/models/forms/facing/facing.h \
+	src/models/forms/space/space.h \
+	src/models/forms/surfaces/surfaces.h \
+	src/models/forms/weaving/weaving.h \
 	src/models/gathering/gathering.h \
 	src/models/glb/glb.h \
 	src/models/gltf/gltf.h \
@@ -2385,7 +2398,9 @@ HEADERS = \
 	src/models/ply/layout/layout.h \
 	src/models/ply/reading/reading.h \
 	src/models/polygons/polygons.h \
+	src/models/records/records.h \
 	src/models/shelling/shelling.h \
+	src/models/step/step.h \
 	src/models/stl/stl.h \
 	src/models/stored/stored.h \
 	src/models/tds/tds.h \
@@ -3327,6 +3342,7 @@ HEADERS = \
 	src/tests/squeezing_tests/squeezing_tests.h \
 	src/tests/stances_tests/stances_tests.h \
 	src/tests/steadying_tests/steadying_tests.h \
+	src/tests/step_tests/step_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
 	src/tests/stl_tests/stl_tests.h \
 	src/tests/stock_tests/stock_tests.h \
