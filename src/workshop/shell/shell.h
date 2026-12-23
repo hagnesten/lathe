@@ -794,6 +794,7 @@ namespace workshop {
 		int32_t output_source = 0;
 		int32_t output_seen = -1;
 		int32_t settings_page = 0;
+		stock::text settings_row;
 		float settings_room = 0.0f;
 		tutoring_state tutoring;
 		bool check_off = false;

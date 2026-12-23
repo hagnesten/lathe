@@ -13,6 +13,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 
 	const stock::text views = actions_choices ( DOCK_VIEWS, dock_view_key );
 	const stock::text sides = actions_choices ( static_cast < int32_t > ( dock_side::BOTTOM ) + 1, [ ] ( int32_t i ) { return dock_side_key ( static_cast < dock_side > ( i ) ); } );
+	const stock::text outputs = actions_choices ( ARRANGING_OUTPUTS, arranging_output_name );
 	const argument_row view = { .name = "view", .kind = argument_kind::CHOICE, .tip = "The view", .required = true, .choices = views.get ( ) };
 	const stock::text workspace_tip = stock::writer ( ).add ( "The workspace's name: " ).add ( dock_workspace_names ( " and " ) ).add ( " are built in" ).take ( );
 	const stock::text workspace_told = stock::writer ( ).add ( "Arranges the views as a workspace: a built-in one, " ).add ( dock_workspace_names ( " or " ) ).add ( ", or one saved with workspace_save." ).take ( );
@@ -28,6 +29,16 @@ void workshop::arranging_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = arranging_show,
 			.arguments = { view }
+		},
+		{
+			.name = "output_show",
+			.title = "Show output",
+			.description = "Shows the Output view with the list asked for: what the code's build said, what Lathe said, what imports did or what the checks found.",
+			.keywords = "build log imports checks messages list",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_output,
+			.arguments = { { .name = "from", .kind = argument_kind::CHOICE, .tip = "The list to show", .required = true, .choices = outputs.get ( ) } }
 		},
 		{
 			.name = "view_close",
@@ -566,6 +577,33 @@ bool workshop::arranging_show ( action_context& at, const action_values& given, 
 		retracing_note ( at.layout_past, at.doc, before, *at.layout );
 
 	out.message = stock::text ( stock::writer ( ).add ( "showing " ).add ( dock_view_title ( view ) ).get ( ) );
+
+	return true;
+
+}
+
+const char* workshop::arranging_output_name ( int32_t from ) {
+
+	const char* names [ ARRANGING_OUTPUTS ] = { "build", "lathe", "imports", "checks" };
+
+	return names [ from ];
+
+}
+
+bool workshop::arranging_output ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text from = stock::text ( given.get ( "from" ) );
+
+	for ( int32_t i = 0; i < ARRANGING_OUTPUTS && at.output_source && at.output_seen; i++ )
+		if ( from == arranging_output_name ( i ) && *at.output_source != i ) {
+
+			*at.output_source = i;
+			*at.output_seen = -1;
+
+		}
+
+	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::OUTPUT ) );
+	out.message = stock::writer ( ).add ( "showing the output from " ).add ( from ).take ( );
 
 	return true;
 

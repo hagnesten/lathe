@@ -235,6 +235,9 @@ namespace workshop {
 		code_look* code_paint = nullptr;
 		gui::theme_paint* editor_paint = nullptr;
 		int32_t* settings_page = nullptr;
+		stock::text* settings_row = nullptr;
+		int32_t* output_source = nullptr;
+		int32_t* output_seen = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;
 		code_builder build = nullptr;

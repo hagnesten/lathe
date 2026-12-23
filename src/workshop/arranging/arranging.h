@@ -15,6 +15,7 @@
 #define ARRANGING_THEME_SYSTEM 0
 #define ARRANGING_THEME_DARK 1
 #define ARRANGING_THEME_LIGHT 2
+#define ARRANGING_OUTPUTS 4
 #define ARRANGING_STEP_LEAST 0.001
 #define ARRANGING_STEP_MOST 1000.0
 
@@ -23,6 +24,10 @@ namespace workshop {
 	void arranging_register ( action_registry& registry );
 
 	bool arranging_show ( action_context& at, const action_values& given, action_result& out );
+
+	const char* arranging_output_name ( int32_t from );
+
+	bool arranging_output ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_close ( action_context& at, const action_values& given, action_result& out );
 

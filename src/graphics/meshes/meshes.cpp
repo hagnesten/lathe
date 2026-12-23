@@ -514,7 +514,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"bool mesh_card_gone ( mesh_to_pixel from, float3 toward_eye ) {\n"
 	"\tfloat3 face = cross ( ddx ( from.world ), ddy ( from.world ) );\n"
 	"\tfloat seen = abs ( dot ( face, toward_eye ) ) / max ( length ( face ), 0.000000000000000001 );\n"
-	"\tfloat whole = mesh_material.through.w;\n"
+	"\tfloat whole = -mesh_material.through.w;\n"
 	"\tfloat grain = fract ( 52.9829189 * fract ( dot ( from.position.xy, float2 ( 0.06711056, 0.00583715 ) ) ) );\n"
 	"\treturn seen < whole * lerp ( MESH_CARD_GONE, 1.0, grain );\n"
 	"}\n"
@@ -550,7 +550,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tmade.cloth = mesh_material.cloth.rgb;\n"
 	"\tmade.cloth_rough = mesh_material.cloth.w;\n"
 	"\tmade.through = mesh_material.through.rgb;\n"
-	"\tmade.soft_spread = mesh_material.through.w;\n"
+	"\tmade.soft_spread = max ( mesh_material.through.w, 0.0 );\n"
 	"\tmade.soft = mesh_material.soft.rgb;\n"
 	"\tmade.soft_depth = mesh_material.soft.w;\n"
 	"\tmade.glass = mesh_material.glass.x;\n"
@@ -568,7 +568,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tdiscard;\n"
 	"\tif ( cut > 0 && base.a < cut )\n"
 	"\t\tdiscard;\n"
-	"\tif ( cut > 0 && mesh_material.through.w > 0 && mesh_card_gone ( from, at.toward_eye ) )\n"
+	"\tif ( cut > 0 && mesh_material.through.w < 0 && mesh_card_gone ( from, at.toward_eye ) )\n"
 	"\t\tdiscard;\n"
 	"\tif ( ( cut > 0 || min ( from.finish.w, mesh_material.surface.w ) < 0 ) && mesh_material.glass.w == 0 )\n"
 	"\t\tbase.a = from.color.a * mesh_material.color.a;\n"
@@ -2881,7 +2881,7 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 
 	material_buffer cards = thin;
 
-	cards.look.through [ 3 ] = MESH_CARD_WHOLE;
+	cards.look.through [ 3 ] = -MESH_CARD_WHOLE;
 
 	bool fine = gpu::upload_to_buffer ( list, drawer.points, 0, drawer.solids.points.data ( ), static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES ) && gpu::upload_to_buffer ( list, drawer.indices, 0, drawer.solids.indices.data ( ), static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4 ) && materials_send ( drawer, list, &plain, MATERIALS_BUFFER_BYTES, drawer.plain_values ) && materials_send ( drawer, list, &thin, MATERIALS_BUFFER_BYTES, drawer.thin_values ) && materials_send ( drawer, list, &cards, MATERIALS_BUFFER_BYTES, drawer.card_values );
 

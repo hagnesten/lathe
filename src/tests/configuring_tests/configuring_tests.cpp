@@ -146,6 +146,21 @@ void tests::configuring_view_shows_both_pages ( check& report ) {
 
 	shell_click ( made, gui::node_kind::BUTTON, "Browse..." );
 	report.expect ( made.settings_browse == "scene", "a path has a Browse button for the system's file dialog" );
+	made.settings_browse = stock::text ( );
+	workshop::shell_act ( made, "settings_show page=project row=\"Intro films\"" );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		shell_frame_at ( made, nullptr, false );
+
+	gui::node sought;
+
+	if ( shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Intro films" ), "the heading asked for", sought ) )
+		report.expect ( made.settings_row.empty ( ) && sought.y > 0.0f && sought.y < 700.0f, stock::writer ( ).add ( "a setting named is scrolled to, at " ).real ( sought.y ).take ( ).get ( ) );
+
+	workshop::shell_act ( made, "settings_show page=project row=Nowhere" );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.settings_row.empty ( ) && made.log.back ( ).starts ( "No setting on this page starts with Nowhere" ), "and one that is not there is said to be missing" );
 	at.game = nullptr;
 	os::folder_remove_tree ( root );
 

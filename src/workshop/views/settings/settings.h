@@ -22,6 +22,8 @@ namespace workshop {
 
 	void views_settings ( shell& made );
 
+	void views_settings_seek ( shell& made, int32_t list );
+
 	float views_settings_label_width ( const shell& made );
 
 	float views_settings_control_width ( const shell& made );

@@ -435,8 +435,7 @@ void tests::cooking_activity_is_told ( check& report ) {
 	report.expect ( done.fine && done.message.starts ( "2 imports, " ) && done.value.starts ( "art/hero.png: made in " ) && done.value.find ( "\nart/hero.png: from the cache in " ) > 0, done.value.get ( ) );
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, &scene.doc, registry, at, &font, true );
-	made.output_source = OUTPUT_SOURCE_IMPORTS;
-	workshop::shell_show ( made, workshop::dock_view::OUTPUT );
+	workshop::shell_act ( made, "output_show from=imports" );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "art/hero.png" ) && shell_node ( made, gui::node_kind::TEXT, "made" ) && shell_node ( made, gui::node_kind::TEXT, "from the cache" ) && made.output_counts [ 0 ] >= 1 && made.output_counts [ 1 ] >= 1, "the Output view lists them, with counts" );

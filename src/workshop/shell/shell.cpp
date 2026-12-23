@@ -156,6 +156,9 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.code_paint = &made.code_paint;
 	at.editor_paint = &made.editor_paint;
 	at.settings_page = &made.settings_page;
+	at.settings_row = &made.settings_row;
+	at.output_source = &made.output_source;
+	at.output_seen = &made.output_seen;
 	at.hiding = &made.hiding;
 	at.measure = &made.scene.measure;
 	at.shelving = &made.shelving;

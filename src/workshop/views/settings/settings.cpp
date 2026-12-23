@@ -60,11 +60,39 @@ void workshop::views_settings ( shell& made ) {
 	else
 		views_settings_editor ( made, wanted );
 
+	views_settings_seek ( made, list );
 	gui::end ( ui );
 	gui::end ( ui );
 
 	if ( !wanted.empty ( ) )
 		shell_act ( made, wanted.get ( ) );
+
+}
+
+void workshop::views_settings_seek ( shell& made, int32_t list ) {
+
+	gui::context& ui = made.ui;
+	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ list ].id );
+
+	if ( made.settings_row.empty ( ) || !room )
+		return;
+
+	for ( int32_t i = list + 1; i < ui.nodes.count ( ); i++ ) {
+
+		const gui::node* before = gui::nodes_before ( ui, ui.nodes [ i ].id );
+
+		if ( !before || ui.nodes [ i ].kind != gui::node_kind::TEXT || !ui.nodes [ i ].words.starts ( made.settings_row.get ( ) ) )
+			continue;
+
+		ui.nodes [ list ].scroll = stock::max ( room->scroll + before->y - room->y - made.look.space, 0.0f );
+		made.settings_row = stock::text ( );
+
+		return;
+
+	}
+
+	shell_say ( made, stock::writer ( ).add ( "No setting on this page starts with " ).add ( made.settings_row ).get ( ) );
+	made.settings_row = stock::text ( );
 
 }
 
