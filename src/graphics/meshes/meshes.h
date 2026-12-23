@@ -89,7 +89,7 @@
 #define MESH_RING_MARGIN_TEXELS 3.0f
 #define MESH_RING_SLIDE_TEXELS 32.0f
 #define MESH_LAMP_PLACE_STEPS 1024.0
-#define MESH_SHADOW_DRAW_DATA 80
+#define MESH_SHADOW_DRAW_DATA 96
 #define MESH_LAMP_SHADOW_SIZE 2048
 #define MESH_LAMP_TILE_SIZE 512
 #define MESH_LAMP_TILES 16
@@ -270,6 +270,7 @@ namespace graphics {
 		uint64_t key = 0;
 		float weight = 0.0f;
 		uint32_t layers = MESH_LAYERS_ALL;
+		uint32_t casters = MESH_LAYERS_ALL;
 		bool real = false;
 		stock::name shade;
 		float spread = 0.0f;
@@ -284,6 +285,7 @@ namespace graphics {
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
 		bool sun_shadows = false;
 		uint32_t sun_layers = MESH_LAYERS_ALL;
+		uint32_t sun_casters = MESH_LAYERS_ALL;
 		uint32_t sees = BATCH_LAYERS_ALL;
 		float sun_contact = 0.0f;
 		float sun_wide = 0.0f;

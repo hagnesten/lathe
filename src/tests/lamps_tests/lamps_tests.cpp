@@ -403,6 +403,111 @@ void tests::lamps_light_only_their_layers ( check& report ) {
 
 }
 
+void tests::lamps_shade_only_by_their_casters ( check& report ) {
+
+	const char* ways [ 5 ] = { "a plain mesh", "a model", "a picture", "a mesh that stands still", "a bent model" };
+	const uint32_t masks [ 3 ] = { 65535, 2, 65533 };
+	const uint8_t white [ 4 ] = { 255, 255, 255, 255 };
+	const float plain [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const char* square = "v -0.5 -0.5 0\nv 0.5 -0.5 0\nv 0.5 0.5 0\nv -0.5 0.5 0\nvn 0 0 1\nf 1//1 2//1 3//1 4//1\n";
+	materials_case one;
+	stock::list < uint8_t > model;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	models_skin_glb ( false, model );
+
+	bool written = materials_write ( one, "square.obj", square ) && materials_picture ( one, "white.tga", "aaaa", white, white ) && os::file_replace ( stock::path_join ( one.root, "body.glb" ), model ) == os::file_error::NONE;
+
+	one.light.output = MESH_OUTPUT_LIT;
+	one.light.shadow_reach = 4.0f;
+	one.light.rings = 1;
+	one.light.sun [ 0 ] = 0.0f;
+	one.light.sun [ 1 ] = -1.0f;
+	one.light.sun [ 2 ] = -1.0f;
+	report.expect ( written, "the models and picture are written" );
+
+	for ( int32_t way = 0; written && way < 5; way++ ) {
+
+		int32_t wrong = 0;
+
+		for ( int32_t k = 0; k < 6; k++ ) {
+
+			bool sun = k < 3;
+			graphics::mesh_item caster = materials_pane ( "", way == 4 ? 0.4f : 0.6f, 1.0f );
+			graphics::mesh_lamp lamp;
+			world::world game;
+			stock::list < uint8_t > pixels;
+
+			one.items.clear ( );
+			one.kept = graphics::solid_batch ( );
+			one.light.lamps.clear ( );
+			one.light.sun_shadows = sun;
+			one.light.sun_casters = masks [ k % 3 ];
+			lamp.position [ 1 ] = 2.0f;
+			lamp.position [ 2 ] = 2.0f;
+			lamp.range = 8.0f;
+			lamp.shadows = true;
+			lamp.casters = masks [ k % 3 ];
+			caster.model [ 13 ] = 1.0f;
+			caster.layers = 2;
+			one.items.push ( materials_pane ( "", 2.0f, 0.0f ) );
+
+			for ( int32_t c = 0; c < 3; c++ )
+				one.light.sun_color [ c ] = sun ? 1.0f : 0.0f;
+
+			if ( !sun )
+				one.light.lamps.push ( lamp );
+
+			if ( way == 1 || way == 4 )
+				caster.file = stock::name ( way == 1 ? "square.obj" : "body.glb" );
+
+			if ( way == 2 ) {
+
+				caster.shape = graphics::solid::CARD;
+				caster.picture = stock::name ( "white.tga" );
+
+			}
+
+			if ( way == 3 ) {
+
+				const double place [ 3 ] = { 0.0, 1.0, 1.0 };
+				const float scale [ 3 ] = { 0.6f, 0.6f, 0.01f };
+
+				world::world_start ( game );
+
+				world::entity made = materials_kept ( game, "", 1.0f, plain );
+
+				stock::bytes_copy ( world::world_write ( game, made, game.types.position ), place, 24 );
+				stock::bytes_copy ( world::world_write ( game, made, game.types.scale ), scale, 12 );
+				reinterpret_cast < lathe::lit_3d* > ( world::world_add ( game, made, game.types.lit_3d ) )->layers = 2;
+				play::solids_gather ( game, one.kept );
+
+			} else {
+
+				one.items.push ( caster );
+
+			}
+
+			bool drawn = materials_draw ( report, on, one, pixels );
+			int32_t middle = drawn ? pixels [ ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + MATERIALS_TEST_SIZE / 2 ) * 4 ] : -1;
+			int32_t beside = drawn ? pixels [ ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + 4 ) * 4 ] : -1;
+
+			wrong += beside < 60 || ( k % 3 == 2 ? middle < 60 : middle != 0 );
+
+		}
+
+		report.same ( wrong, 0, stock::writer ( ).add ( ways [ way ] ).add ( " shades the wall behind it from a sun and a lamp that count its layer, and not from ones that leave it out" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::lamps_take_layers_from_components ( check& report ) {
 
 	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -453,12 +558,13 @@ void tests::lamps_take_layers_from_components ( check& report ) {
 
 		lamp.kind = k == 0 ? lathe::LIGHT_3D_SUN : lathe::LIGHT_3D_POINT;
 		lamp.layers = k == 0 ? 5 : 9;
+		lamp.casters = k == 0 ? 6 : 10;
 		stock::bytes_copy ( world::world_add ( game, one, game.types.light_3d ), &lamp, sizeof ( lamp ) );
 
 	}
 
 	play::drawing_light ( game, { }, { }, light );
-	report.expect ( light.sun_layers == 5 && light.lamps.count ( ) == 1 && light.lamps [ 0 ].layers == 9, "and a sun and a lamp keep the layers of their light_3d" );
+	report.expect ( light.sun_layers == 5 && light.lamps.count ( ) == 1 && light.lamps [ 0 ].layers == 9 && light.sun_casters == 6 && light.lamps [ 0 ].casters == 10, "and a sun and a lamp keep the layers and casters of their light_3d" );
 
 }
 
@@ -469,6 +575,7 @@ void tests::lamps_tests ( suite& into ) {
 	into.add ( "lamps_come_nearest_first", lamps_come_nearest_first );
 	into.add ( "lamps_by_the_thousand_light_the_ground", lamps_by_the_thousand_light_the_ground );
 	into.add ( "lamps_light_only_their_layers", lamps_light_only_their_layers );
+	into.add ( "lamps_shade_only_by_their_casters", lamps_shade_only_by_their_casters );
 	into.add ( "lamps_take_layers_from_components", lamps_take_layers_from_components );
 	into.add ( "lamps_match_on_the_graphics_card", lamps_match_on_the_graphics_card );
 

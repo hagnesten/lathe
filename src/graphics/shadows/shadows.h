@@ -14,6 +14,7 @@ namespace graphics {
 		int32_t left = 0;
 		int32_t top = 0;
 		int32_t size = 0;
+		uint32_t casters = MESH_LAYERS_ALL;
 		uint64_t key = 0;
 		const char* name = "";
 
@@ -37,7 +38,7 @@ namespace graphics {
 
 	bool shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 
-	bool shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count );
+	bool shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, uint32_t casters, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count );
 
 	gpu::bind_set shadows_material ( mesh_drawer& drawer, gpu::texture picture, gpu::buffer values, gpu::sampler filter );
 

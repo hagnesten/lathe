@@ -117,11 +117,13 @@ constinit const char* const graphics::relief_shadow_source =
 	"\tfloat4 place;\n"
 	"\tfloat4 color;\n"
 	"\tfloat4 surface;\n"
+	"\tfloat4 lit;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform shadow_camera {\n"
 	"\tfloat4x4 view_projection;\n"
 	"\tfloat4 eye;\n"
+	"\tfloat4 origin;\n"
 	"}\n"
 	"\n"
 	"[material] texture2d relief_picture;\n"
@@ -182,6 +184,8 @@ constinit const char* const graphics::relief_shadow_source =
 	"\tout.place = from.place.xyz;\n"
 	"\tout.knobs = from.surface;\n"
 	"\tout.alpha = from.color.a;\n"
+	"\tif ( ( uint ( from.lit.x + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
+	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -360,6 +364,8 @@ bool graphics::reliefs_shadows_begin ( mesh_drawer& drawer ) {
 	desc.draw_data_size = MESH_SHADOW_DRAW_DATA;
 	desc.attribute_count = 10;
 	reliefs_streams ( desc );
+	desc.attributes [ 10 ] = gpu::vertex_attribute { 10, 1, gpu::vertex_format::FLOAT4, 160 };
+	desc.attribute_count = 11;
 	desc.colors [ 0 ] = gpu::format::R32_FLOAT;
 	desc.depth = gpu::format::D32_FLOAT;
 	desc.name = "relief shadows";

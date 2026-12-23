@@ -115,7 +115,7 @@ void tests::dressing_lights_show_only_their_fields ( check& report ) {
 
 	dressing_bench bench;
 	const char* kinds [ 4 ] = { "0", "1", "2", "3" };
-	const int32_t rows [ 4 ] = { 16, 11, 13, 12 };
+	const int32_t rows [ 4 ] = { 17, 12, 14, 13 };
 
 	dressing_open ( bench );
 

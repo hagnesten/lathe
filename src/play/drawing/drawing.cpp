@@ -1336,6 +1336,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 				found.position [ 2 ] = static_cast < float > ( placed.position.z - origin.z );
 				found.range = stock::max ( light.range, 0.0f );
 				found.layers = light.layers;
+				found.casters = light.casters;
 				found.contact = stock::clamp ( light.contact, 0.0f, 10.0f );
 				found.kind = light.kind == lathe::LIGHT_3D_AREA ? MESH_LAMP_PANEL : light.kind == lathe::LIGHT_3D_SPOT ? MESH_LAMP_SPOT : MESH_LAMP_POINT;
 				stock::bytes_copy ( found.across, &across, 12 );
@@ -1367,6 +1368,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 			out.sun [ 1 ] = toward.y;
 			out.sun [ 2 ] = toward.z;
 			out.sun_layers = light.layers;
+			out.sun_casters = light.casters;
 			out.sun_contact = stock::clamp ( light.contact, 0.0f, 10.0f );
 			out.sun_wide = stock::tan ( stock::clamp ( light.wide, 0.0f, 90.0f ) * 0.5f * stock::pi_float / 180.0f );
 			out.sun_shade = stock::name ( world::cells_text ( in, light.shade ) );

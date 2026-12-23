@@ -32,6 +32,8 @@ namespace tests {
 
 	void lamps_light_only_their_layers ( check& report );
 
+	void lamps_shade_only_by_their_casters ( check& report );
+
 	void lamps_take_layers_from_components ( check& report );
 
 	void lamps_match_on_the_graphics_card ( check& report );

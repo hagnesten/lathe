@@ -5,6 +5,7 @@
 #include "graphics/canvas/canvas.h"
 
 #define SOFTNESS_TEST_SIZE 64
+#define SOFTNESS_TEST_AWAY 30.0
 
 namespace tests {
 
@@ -15,8 +16,9 @@ namespace tests {
 		float wide = 0.8f;
 		float edge = 1.0f;
 		bool sun = false;
-		bool kept = false;
+		bool stands = false;
 		bool shadows = true;
+		graphics::solid_batch kept;
 
 	};
 

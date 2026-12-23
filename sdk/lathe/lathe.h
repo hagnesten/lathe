@@ -689,7 +689,7 @@ namespace lathe {
 		uint32_t layers = 65535;
 		uint32_t shape = LIGHT_3D_RECTANGLE;
 		float wide = 0.0f;
-		uint32_t spare_2 = 0;
+		uint32_t casters = 65535;
 		text shade;
 
 	};

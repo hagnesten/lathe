@@ -269,6 +269,7 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 
 	stock::bytes_copy ( flat, &thick, 4 );
 	stock::bytes_copy ( flat + 4, &layers, 4 );
+	reinterpret_cast < lathe::lit_3d* > ( world::world_add ( game, map, game.types.lit_3d ) )->layers = 6;
 	items.clear ( );
 	play::flats_gather ( game, origin, LATHE_LAYERS_ALL, items );
 
@@ -282,6 +283,13 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 	stock::bytes_copy ( &face, items [ 3 ].model, 64 );
 	report.expect ( items.count ( ) == 3 * ( 4 + 4 ) && items [ 0 ].picture == "sheet.png#flat=0,4,2,0,1" && stock::abs ( back.columns [ 3 ].z + 1.02f ) < 1.0e-5f && stock::abs ( face.columns [ 3 ].z + 0.98f ) < 1.0e-5f, "4 cm thick in four slices, each tile is cut from its sheet, from 2 cm behind its plane to 2 cm in front, with four edges" );
 	report.expect ( items [ 1 ].color [ 0 ] < items [ 0 ].color [ 0 ] && items [ 3 ].color [ 0 ] == items [ 0 ].color [ 0 ], "the inner slices are a shade darker, so the edges read as paper" );
+
+	int32_t layered = 0;
+
+	for ( const graphics::mesh_item& item : items )
+		layered += item.layers == 6 ? 1 : 0;
+
+	report.same ( layered, items.count ( ), "every slice and edge is on the light layers of its map" );
 
 	world::store_handle named;
 

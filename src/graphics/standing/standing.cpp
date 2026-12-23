@@ -119,6 +119,8 @@ constinit const char* const graphics::standing_shadow_source =
 	"\tout.cut = 0;\n"
 	"\tout.alpha = 1;\n"
 	"\tout.over = 0;\n"
+	"\tif ( ( uint ( standing_rows [ at + 3u ].w + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
+	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
 	"\treturn out;\n"
 	"}";
 
@@ -427,7 +429,7 @@ bool graphics::standing_draw ( standing_state& state, gpu::commands list, const 
 	if ( !into )
 		return false;
 
-	stock::bytes_copy ( data, constants, view.shadow ? 80 : size );
+	stock::bytes_copy ( data, constants, size );
 
 	for ( int32_t i = 0; i < 3; i++ ) {
 

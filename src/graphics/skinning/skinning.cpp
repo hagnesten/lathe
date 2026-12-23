@@ -122,6 +122,7 @@ constinit const char* const graphics::skinning_shadow_source =
 	"[draw] uniform shadow_camera {\n"
 	"\tfloat4x4 view_projection;\n"
 	"\tfloat4 eye;\n"
+	"\tfloat4 origin;\n"
 	"}\n"
 	"\n"
 	"[draw] buffer < float4 > skinned_joints;\n"
@@ -164,6 +165,8 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\tout.cut = from.surface.w;\n"
 	"\tout.alpha = from.color.a;\n"
 	"\tout.over = 0;\n"
+	"\tif ( ( uint ( from.skin.y + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
+	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
 	"\treturn out;\n"
 	"}";
 

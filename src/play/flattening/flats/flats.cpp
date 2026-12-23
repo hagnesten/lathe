@@ -128,6 +128,7 @@ void play::flats_sprite ( const world::world& in, world::entity one, const world
 	base.rough = 0.8f;
 	base.cutout = stock::clamp ( flat.cutout, 0.0f, 1.0f );
 	base.casts = flat.shadows;
+	base.layers = drawing_layers ( in, one );
 	base.bumps = stock::name ( world::store_text ( in.data, normals ) );
 	flats_depth ( in, one, placed, base );
 	gpu::format_srgb_light ( base.color, base.color );
@@ -153,6 +154,7 @@ void play::flats_tiles ( const world::world& in, world::entity one, const world:
 	base.rough = 0.8f;
 	base.cutout = stock::clamp ( flat.cutout, 0.0f, 1.0f );
 	base.casts = flat.shadows;
+	base.layers = drawing_layers ( in, one );
 	base.crisp = !map.smooth;
 	flats_depth ( in, one, placed, base );
 
