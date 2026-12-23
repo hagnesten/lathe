@@ -3304,6 +3304,9 @@
     <Filter Include="src\play\roving">
       <UniqueIdentifier>{F2541589-96D9-8BF5-594E-5864C611ECA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\saving">
+      <UniqueIdentifier>{A4DFE3F7-E1D6-ACB2-3FAC-53CA9D0B47BF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\screening">
       <UniqueIdentifier>{BAD8C925-CFD3-12EA-74F9-B0EF56CE640F}</UniqueIdentifier>
     </Filter>
@@ -5268,6 +5271,9 @@
     </Filter>
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\saving_tests">
+      <UniqueIdentifier>{4FA70F01-1D91-0D4F-EEE6-52DA0526604F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\scene_tests">
       <UniqueIdentifier>{01A71A7D-6FBA-3F45-B731-326DB9AD3115}</UniqueIdentifier>
@@ -9465,6 +9471,9 @@
     <ClCompile Include="src\play\roving\roving.cpp">
       <Filter>src\play\roving</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\saving\saving.cpp">
+      <Filter>src\play\saving</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\screening\screening.cpp">
       <Filter>src\play\screening</Filter>
     </ClCompile>
@@ -11267,6 +11276,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\saving_tests\saving_tests.cpp">
+      <Filter>src\tests\saving_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp">
       <Filter>src\tests\scene_tests</Filter>
@@ -15485,6 +15497,9 @@
     <ClInclude Include="src\play\roving\roving.h">
       <Filter>src\play\roving</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\saving\saving.h">
+      <Filter>src\play\saving</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\screening\screening.h">
       <Filter>src\play\screening</Filter>
     </ClInclude>
@@ -17335,6 +17350,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\saving_tests\saving_tests.h">
+      <Filter>src\tests\saving_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\scene_tests\scene_tests.h">
       <Filter>src\tests\scene_tests</Filter>

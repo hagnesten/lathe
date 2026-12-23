@@ -974,6 +974,7 @@
     <ClCompile Include="src\play\rope_looks\rope_looks.cpp" />
     <ClCompile Include="src\play\roping\roping.cpp" />
     <ClCompile Include="src\play\roving\roving.cpp" />
+    <ClCompile Include="src\play\saving\saving.cpp" />
     <ClCompile Include="src\play\screening\screening.cpp" />
     <ClCompile Include="src\play\serving\serving.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
@@ -1575,6 +1576,7 @@
     <ClCompile Include="src\tests\rows_tests\rows_tests.cpp" />
     <ClCompile Include="src\tests\ruling_tests\ruling_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
+    <ClCompile Include="src\tests\saving_tests\saving_tests.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp" />
@@ -2982,6 +2984,7 @@
     <ClInclude Include="src\play\rope_looks\rope_looks.h" />
     <ClInclude Include="src\play\roping\roping.h" />
     <ClInclude Include="src\play\roving\roving.h" />
+    <ClInclude Include="src\play\saving\saving.h" />
     <ClInclude Include="src\play\screening\screening.h" />
     <ClInclude Include="src\play\serving\serving.h" />
     <ClInclude Include="src\play\session\session.h" />
@@ -3599,6 +3602,7 @@
     <ClInclude Include="src\tests\rows_tests\rows_tests.h" />
     <ClInclude Include="src\tests\ruling_tests\ruling_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
+    <ClInclude Include="src\tests\saving_tests\saving_tests.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />

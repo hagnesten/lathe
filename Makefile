@@ -1006,6 +1006,7 @@ SOURCES = \
 	src/play/rope_looks/rope_looks.cpp \
 	src/play/roping/roping.cpp \
 	src/play/roving/roving.cpp \
+	src/play/saving/saving.cpp \
 	src/play/screening/screening.cpp \
 	src/play/serving/serving.cpp \
 	src/play/session/session.cpp \
@@ -1607,6 +1608,7 @@ SOURCES = \
 	src/tests/rows_tests/rows_tests.cpp \
 	src/tests/ruling_tests/ruling_tests.cpp \
 	src/tests/runner/runner.cpp \
+	src/tests/saving_tests/saving_tests.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
@@ -3027,6 +3029,7 @@ HEADERS = \
 	src/play/rope_looks/rope_looks.h \
 	src/play/roping/roping.h \
 	src/play/roving/roving.h \
+	src/play/saving/saving.h \
 	src/play/screening/screening.h \
 	src/play/serving/serving.h \
 	src/play/session/session.h \
@@ -3644,6 +3647,7 @@ HEADERS = \
 	src/tests/rows_tests/rows_tests.h \
 	src/tests/ruling_tests/ruling_tests.h \
 	src/tests/runner/runner.h \
+	src/tests/saving_tests/saving_tests.h \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
