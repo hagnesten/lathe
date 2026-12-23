@@ -28,7 +28,11 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 
 	const node& holder = ui.nodes [ ui.nodes [ at ].parent ];
 	float room = holder.wraps ? holder.cell_width - ui.nodes [ at ].padding * 2.0f : 0.0f;
-	stock::text lines = room > 0.0f ? tile_lines ( ui, stock::text ( words ? words : "" ), room ) : stock::text ( words ? words : "" );
+	stock::text whole ( words ? words : "" );
+	stock::text line = room > 0.0f ? tile_line ( ui, whole, room ) : whole;
+
+	if ( !( line == whole ) )
+		ui.nodes [ at ].tip = whole;
 
 	nodes_push ( ui, at );
 	space ( ui, "above", 1.0f );
@@ -40,7 +44,7 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 
 	int32_t name = label ( ui, words, tone::TEXT );
 
-	ui.nodes [ name ].words = lines;
+	ui.nodes [ name ].words = line;
 	ui.nodes [ name ].cut_middle = true;
 	space ( ui, "below", 1.0f );
 	nodes_pop ( ui );
@@ -59,55 +63,35 @@ int32_t gui::tile_icon ( const context& ui, int32_t at ) {
 
 }
 
-stock::text gui::tile_lines ( const context& ui, const stock::text& words, float room ) {
+stock::text gui::tile_line ( const context& ui, const stock::text& words, float room ) {
 
 	float size = ui.look ? ui.look->text : 16.0f;
 	float width = 0.0f;
 	float tall = 0.0f;
+	int32_t ending = words.size ( ) - 1;
 
 	layout_text ( ui, words.get ( ), size, width, tall );
 
-	if ( width <= room + 0.5f || words.size ( ) < 2 )
+	if ( width <= room + 0.5f )
 		return words;
 
-	int32_t cut = 0;
+	while ( ending > 0 && words [ ending ] != '.' )
+		ending--;
 
-	for ( int32_t i = words.size ( ) - 1; i > 0 && cut == 0; i-- ) {
+	for ( int32_t kept = ending - 1; ending > 0 && kept >= TILE_LETTERS_LEAST; kept-- ) {
 
-		char before = words [ i - 1 ];
-
-		if ( before != '.' && before != '-' && before != '_' && before != ' ' )
+		if ( ( static_cast < uint8_t > ( words [ kept ] ) & 0xC0 ) == 0x80 )
 			continue;
 
-		layout_text ( ui, words.part ( 0, i ).get ( ), size, width, tall );
+		stock::text tried = stock::writer ( ).add ( words.part ( 0, kept ) ).add ( PAINT_DOTS ).add ( words.part ( ending + 1, words.size ( ) - ending - 1 ) ).take ( );
+
+		layout_text ( ui, tried.get ( ), size, width, tall );
 
 		if ( width <= room + 0.5f )
-			cut = i;
+			return tried;
 
 	}
 
-	for ( int32_t i = words.size ( ) - 1; i > 0 && cut == 0; i-- ) {
-
-		if ( ( static_cast < uint8_t > ( words [ i ] ) & 0xC0 ) == 0x80 )
-			continue;
-
-		layout_text ( ui, words.part ( 0, i ).get ( ), size, width, tall );
-
-		if ( width <= room + 0.5f )
-			cut = i;
-
-	}
-
-	if ( cut == 0 )
-		return words;
-
-	stock::text rest = words.part ( cut, words.size ( ) - cut );
-
-	layout_text ( ui, rest.get ( ), size, width, tall );
-
-	if ( width > room + 0.5f )
-		rest = paint_fit_middle ( ui, rest, size, room );
-
-	return stock::text ( stock::writer ( ).add ( words.part ( 0, cut ) ).letter ( '\n' ).add ( rest ).get ( ) );
+	return paint_fit_middle ( ui, words, size, room );
 
 }

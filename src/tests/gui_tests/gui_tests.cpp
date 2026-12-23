@@ -1337,10 +1337,10 @@ void tests::gui_grids_wrap_tiles ( check& report ) {
 	const gui::node* name = nullptr;
 
 	for ( const gui::node& one : ui.nodes )
-		if ( one.kind == gui::node_kind::TEXT && one.words.starts ( "glean." ) )
+		if ( one.kind == gui::node_kind::TEXT && one.words.ends ( "actions" ) )
 			name = &one;
 
-	report.expect ( name && name->words == "glean.\nactions", name ? name->words.get ( ) : "the long name is shown" );
+	report.expect ( name && name->words.starts ( "g" ) && name->words.ends ( "...actions" ) && tiles [ 3 ].tip == "glean.actions", name ? name->words.get ( ) : "the long name is shown" );
 
 	int32_t first = -1;
 

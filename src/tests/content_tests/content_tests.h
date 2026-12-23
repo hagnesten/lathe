@@ -23,6 +23,8 @@ namespace tests {
 
 	void content_view_browses_the_game_folder ( check& report );
 
+	const gui::node* content_tile ( const workshop::shell& made, const char* start );
+
 	bool content_open_tile ( workshop::shell& made, const char* start );
 
 	void content_double_click_names_the_file ( check& report );

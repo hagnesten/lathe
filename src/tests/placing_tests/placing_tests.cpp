@@ -236,7 +236,7 @@ void tests::placing_drops_onto_what_is_under_the_pointer ( check& report ) {
 	for ( int32_t i = 0; i < 3; i++ )
 		shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	const gui::node* found = shell_node ( made, gui::node_kind::TEXT, "crate." );
+	const gui::node* found = content_tile ( made, "crate." );
 
 	if ( !report.expect ( found && made.scene.space && made.scene_drop.seen, "the pattern shows as a tile beside the 3D view" ) )
 		return;

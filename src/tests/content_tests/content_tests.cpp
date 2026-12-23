@@ -221,6 +221,24 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 
 }
 
+const gui::node* tests::content_tile ( const workshop::shell& made, const char* start ) {
+
+	for ( const gui::node& one : made.ui.nodes ) {
+
+		if ( one.kind != gui::node_kind::TEXT || one.parent == NODES_NONE )
+			continue;
+
+		const gui::node& tile = made.ui.nodes [ one.parent ];
+
+		if ( tile.kind == gui::node_kind::TILE && ( one.words.starts ( start ) || tile.tip.starts ( start ) ) )
+			return &tile;
+
+	}
+
+	return nullptr;
+
+}
+
 bool tests::content_open_tile ( workshop::shell& made, const char* start ) {
 
 	for ( int32_t frame = 0; frame <= CONTENT_REFRESH; frame++ )
@@ -229,19 +247,15 @@ bool tests::content_open_tile ( workshop::shell& made, const char* start ) {
 	assets_settle ( made );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	gui::node tile;
+	const gui::node* tile = content_tile ( made, start );
 
-	for ( const gui::node& one : made.ui.nodes )
-		if ( one.kind == gui::node_kind::TEXT && one.words.starts ( start ) && one.parent != NODES_NONE && made.ui.nodes [ one.parent ].kind == gui::node_kind::TILE )
-			tile = made.ui.nodes [ one.parent ];
-
-	if ( tile.kind != gui::node_kind::TILE )
+	if ( !tile )
 		return false;
 
 	gui::pointer_state twice;
 
-	twice.x = tile.x + tile.width * 0.5f;
-	twice.y = tile.y + tile.height * 0.5f;
+	twice.x = tile->x + tile->width * 0.5f;
+	twice.y = tile->y + tile->height * 0.5f;
 	twice.inside = true;
 	shell_frame_point ( made, twice.x, twice.y, false );
 	shell_frame_point ( made, twice.x, twice.y, false );
