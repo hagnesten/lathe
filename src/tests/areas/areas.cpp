@@ -79,6 +79,7 @@
 #include "tests/driving_tests/driving_tests.h"
 #include "tests/drop_tests/drop_tests.h"
 #include "tests/dxf_tests/dxf_tests.h"
+#include "tests/early_reads_tests/early_reads_tests.h"
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/effects_tests/effects_tests.h"
 #include "tests/enclosing_tests/enclosing_tests.h"
@@ -507,6 +508,7 @@ void tests::areas_add ( suite& into ) {
 	driving_tests ( into );
 	drop_tests ( into );
 	dxf_tests ( into );
+	early_reads_tests ( into );
 	editing_tests ( into );
 	effects_tests ( into );
 	enclosing_tests ( into );

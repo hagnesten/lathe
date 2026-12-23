@@ -697,6 +697,9 @@
     <Filter Include="src\code\compile\middle">
       <UniqueIdentifier>{869AD2D5-60A4-BC50-ABA2-EC23F2440BAD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\middle\early_reads">
+      <UniqueIdentifier>{AD0824D8-359F-2FFD-16CD-52B3C8AA2157}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle\evaluate">
       <UniqueIdentifier>{AB879820-F4CE-39F8-0B4D-1D5F02B875D8}</UniqueIdentifier>
     </Filter>
@@ -3997,6 +4000,9 @@
     <Filter Include="src\tests\dxf_tests">
       <UniqueIdentifier>{48FB0541-E2CA-8C64-F1DA-0E48C68C809E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\early_reads_tests">
+      <UniqueIdentifier>{CC6A92F1-F317-0C68-04F9-490F1467FB1B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\editing_tests">
       <UniqueIdentifier>{958C5DDF-24FE-C610-CF7A-4EAF19607F83}</UniqueIdentifier>
     </Filter>
@@ -6518,6 +6524,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\system\system.cpp">
       <Filter>src\code\compile\link\system</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\early_reads\early_reads.cpp">
+      <Filter>src\code\compile\middle\early_reads</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp">
       <Filter>src\code\compile\middle\evaluate</Filter>
@@ -9330,6 +9339,9 @@
     <ClCompile Include="src\tests\dxf_tests\dxf_tests.cpp">
       <Filter>src\tests\dxf_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\early_reads_tests\early_reads_tests.cpp">
+      <Filter>src\tests\early_reads_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp">
       <Filter>src\tests\editing_tests</Filter>
     </ClCompile>
@@ -11776,6 +11788,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\system\system.h">
       <Filter>src\code\compile\link\system</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\early_reads\early_reads.h">
+      <Filter>src\code\compile\middle\early_reads</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h">
       <Filter>src\code\compile\middle\evaluate</Filter>
@@ -14710,6 +14725,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\dxf_tests\dxf_tests.h">
       <Filter>src\tests\dxf_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\early_reads_tests\early_reads_tests.h">
+      <Filter>src\tests\early_reads_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\editing_tests\editing_tests.h">
       <Filter>src\tests\editing_tests</Filter>

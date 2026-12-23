@@ -239,6 +239,7 @@ SOURCES = \
 	src/code/compile/link/pdb/modules/modules.cpp \
 	src/code/compile/link/pdb/types/types.cpp \
 	src/code/compile/link/system/system.cpp \
+	src/code/compile/middle/early_reads/early_reads.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
 	src/code/compile/middle/graph/graph.cpp \
 	src/code/compile/middle/inlining/inlining.cpp \
@@ -1202,6 +1203,7 @@ SOURCES = \
 	src/tests/driving_tests/driving_tests.cpp \
 	src/tests/drop_tests/drop_tests.cpp \
 	src/tests/dxf_tests/dxf_tests.cpp \
+	src/tests/early_reads_tests/early_reads_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/enclosing_tests/enclosing_tests.cpp \
@@ -2019,6 +2021,7 @@ HEADERS = \
 	src/code/compile/link/pdb/modules/modules.h \
 	src/code/compile/link/pdb/types/types.h \
 	src/code/compile/link/system/system.h \
+	src/code/compile/middle/early_reads/early_reads.h \
 	src/code/compile/middle/evaluate/evaluate.h \
 	src/code/compile/middle/graph/graph.h \
 	src/code/compile/middle/inlining/inlining.h \
@@ -3010,6 +3013,7 @@ HEADERS = \
 	src/tests/driving_tests/driving_tests.h \
 	src/tests/drop_tests/drop_tests.h \
 	src/tests/dxf_tests/dxf_tests.h \
+	src/tests/early_reads_tests/early_reads_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
 	src/tests/enclosing_tests/enclosing_tests.h \

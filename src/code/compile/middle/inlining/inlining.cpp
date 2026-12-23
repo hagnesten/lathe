@@ -1,4 +1,5 @@
 #include "code/compile/middle/inlining/inlining.h"
+#include "code/compile/middle/early_reads/early_reads.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/middle/repeats/repeats.h"
 #include "code/compile/middle/splitting/splitting.h"
@@ -540,6 +541,19 @@ void code::inlining_prepare ( ir_module& module, int32_t index, int32_t depth ) 
 
 		ssa_promote ( made );
 		optimize_function ( made );
+
+	}
+
+	inlining_join ( made );
+
+	for ( int32_t round = 0; round < EARLY_READS_MOST_ROUNDS && early_reads_run ( made ); round++ ) {
+
+		optimize_function ( made );
+		ssa_promote ( made );
+		optimize_function ( made );
+
+		if ( repeats_remove ( made ) )
+			optimize_function ( made );
 
 	}
 
