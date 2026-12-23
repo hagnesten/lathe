@@ -57,7 +57,7 @@ bool content::following_place ( const stock::text& path, stock::text& out ) {
 		const followed_folder& one = ( *following_now.list ) [ i ];
 		stock::text inside;
 
-		if ( !stock::path_relative_to ( whole, one.root, inside ) )
+		if ( !stock::path_within ( whole, one.root, inside ) )
 			continue;
 
 		stock::text loose = stock::path_join ( one.source, inside );

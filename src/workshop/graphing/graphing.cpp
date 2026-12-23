@@ -253,7 +253,7 @@ bool workshop::graphing_show ( action_context& at, const action_values& given, a
 
 	}
 
-	if ( stock::path_is_absolute ( path ) && stock::path_relative_to ( stock::path_normalize ( path ), browsing_root ( *at.game ), within ) )
+	if ( stock::path_is_absolute ( path ) && stock::path_within ( stock::path_normalize ( path ), browsing_root ( *at.game ), within ) )
 		path = within;
 
 	if ( at.graphing )

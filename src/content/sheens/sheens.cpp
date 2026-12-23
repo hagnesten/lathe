@@ -126,7 +126,7 @@ const stock::text* content::sheens_picture ( const stock::text& from, const stoc
 
 	}
 
-	if ( !stock::path_relative_to ( to, stock::path_normalize ( site.root ), made.to ) )
+	if ( !stock::path_within ( to, stock::path_normalize ( site.root ), made.to ) )
 		made.to = to;
 
 	return &made.to;
@@ -208,7 +208,7 @@ bool content::sheens_plan ( const stock::text& path, const stock::text& into, co
 			graph.kind = kinds_of ( graph.to );
 			sheens_letters ( models::wires_text ( look.graph ), graph.made );
 
-			if ( !stock::path_relative_to ( graph.to, stock::path_normalize ( site.root ), look.made.code ) )
+			if ( !stock::path_within ( graph.to, stock::path_normalize ( site.root ), look.made.code ) )
 				look.made.code = graph.to;
 
 		}

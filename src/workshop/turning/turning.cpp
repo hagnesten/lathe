@@ -665,7 +665,7 @@ bool workshop::turning_use ( action_context& at, const action_values& given, act
 
 	}
 
-	if ( stock::path_is_absolute ( path ) && stock::path_relative_to ( stock::path_normalize ( path ), stock::path_normalize ( root ), relative ) )
+	if ( stock::path_is_absolute ( path ) && stock::path_within ( stock::path_normalize ( path ), stock::path_normalize ( root ), relative ) )
 		path = relative;
 
 	float meters = static_cast < float > ( sheet.cell ) / sheet.pixels;

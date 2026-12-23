@@ -124,7 +124,7 @@ stock::text workshop::browsing_within ( const project& game, const char* given )
 	stock::text root = browsing_root ( game );
 	stock::text within;
 
-	return stock::path_is_absolute ( path ) && stock::path_holds ( root, path ) && stock::path_relative_to ( path, root, within ) ? within : stock::text ( given );
+	return stock::path_is_absolute ( path ) && stock::path_within ( path, root, within ) ? within : stock::text ( given );
 
 }
 

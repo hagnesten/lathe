@@ -120,7 +120,7 @@ const content::billet_entry* content::mounting_find ( const stock::text& path, c
 
 		stock::text inside;
 
-		if ( !stock::path_relative_to ( whole, folder->root, inside ) )
+		if ( !stock::path_within ( whole, folder->root, inside ) )
 			continue;
 
 		if ( const billet_entry* found = mounting_inside ( *folder, inside, from ) )

@@ -28,7 +28,7 @@ void content::bringing_project ( const stock::text& folder, const stock::text& i
 
 	stock::text to = stock::path_join ( into, company.census.name );
 
-	if ( stock::path_relative_to ( to, stock::path_normalize ( site.root ), prefix ) )
+	if ( stock::path_within ( to, stock::path_normalize ( site.root ), prefix ) )
 		prefix = stock::writer ( ).add ( prefix ).letter ( '/' ).take ( );
 	else
 		prefix = stock::text ( );

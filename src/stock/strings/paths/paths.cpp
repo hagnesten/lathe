@@ -291,6 +291,12 @@ bool stock::path_relative_to ( const text& path, const text& base, text& out ) {
 
 }
 
+bool stock::path_within ( const text& path, const text& folder, text& out ) {
+
+	return path_relative_to ( path, folder, out ) && out != ".." && !out.starts ( "../" );
+
+}
+
 bool stock::path_holds ( const text& folder, const text& path ) {
 
 	text base = path_normalize ( folder );

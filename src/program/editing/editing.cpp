@@ -603,7 +603,7 @@ bool program::editing_pick_inside ( const doing_state& state, workshop::shell& m
 	if ( !shown || !os::dialog_pick ( shown, title, root, kinds, pattern, false, picked ) )
 		return false;
 
-	if ( stock::path_relative_to ( stock::path_normalize ( picked [ 0 ] ), root, out ) )
+	if ( stock::path_within ( stock::path_normalize ( picked [ 0 ] ), root, out ) )
 		return true;
 
 	workshop::shell_say ( made, "pick a file inside the game's folder" );
@@ -660,7 +660,7 @@ void program::editing_ship_browse ( const doing_state& state, workshop::shell& m
 
 	stock::text inside;
 
-	if ( !stock::path_relative_to ( stock::path_normalize ( picked ), root, inside ) )
+	if ( !stock::path_within ( stock::path_normalize ( picked ), root, inside ) )
 		workshop::shell_say ( made, "pick a folder inside the game's folder" );
 	else
 		workshop::shell_act ( made, stock::writer ( ).add ( "part_set folder=" ).add ( workshop::actions_quoted ( inside ) ).add ( made.ship_part.empty ( ) ? "" : " was=" ).add ( made.ship_part ).get ( ) );
@@ -726,7 +726,7 @@ void program::editing_rule_browse ( const doing_state& state, workshop::shell& m
 	if ( !shown || !os::dialog_pick_folder ( shown, "Pick the folder these files go to", home, picked ) )
 		return;
 
-	if ( stock::path_relative_to ( stock::path_normalize ( picked ), home, relative ) )
+	if ( stock::path_within ( stock::path_normalize ( picked ), home, relative ) )
 		workshop::shell_act ( made, stock::writer ( ).add ( line ).add ( " with=" ).add ( workshop::actions_quoted ( relative ) ).get ( ) );
 	else
 		workshop::shell_say ( made, "pick a folder inside the one the rule is in" );
@@ -939,9 +939,9 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 	stock::text home = stock::path_normalize ( state.opened.folder );
 	stock::text above = stock::path_parent ( home );
 
-	if ( stock::path_relative_to ( chosen, home, relative ) )
+	if ( stock::path_within ( chosen, home, relative ) )
 		chosen = relative;
-	else if ( stock::path_relative_to ( chosen, above, relative ) )
+	else if ( stock::path_within ( chosen, above, relative ) )
 		chosen = stock::text ( stock::writer ( ).add ( "../" ).add ( relative ).get ( ) );
 	else if ( chosen == above )
 		chosen = stock::text ( ".." );

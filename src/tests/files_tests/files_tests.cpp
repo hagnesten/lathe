@@ -763,6 +763,8 @@ void tests::paths_relative_to_a_base ( check& report ) {
 	report.expect ( !stock::path_relative_to ( "D:/a", "C:/a", out ), "different drives do not relate" );
 	report.same ( out, "", "a failure leaves nothing" );
 	report.expect ( !stock::path_relative_to ( "C:/a", "a", out ), "absolute and relative do not relate" );
+	report.expect ( stock::path_within ( "c:/a/b/c.txt", "C:/a", out ) && out == "b/c.txt" && stock::path_within ( "C:/a/..b", "C:/a", out ) && out == "..b", "a path inside a folder is named from it" );
+	report.expect ( !stock::path_within ( "C:/a/x", "C:/a/b", out ) && !stock::path_within ( "C:/a", "C:/a/b", out ) && !stock::path_within ( "C:/a/b/../x", "C:/a/b", out ), "a path beside or above the folder is not inside it" );
 	report.expect ( !stock::path_relative_to ( "a", "../b", out ), "a base above the start cannot be climbed out of" );
 	report.expect ( stock::path_relative_to ( "../a", "../b", out ), "shared leading climbs are fine" );
 	report.same ( out, "../a", "and relate" );

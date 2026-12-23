@@ -453,7 +453,7 @@ bool content::parcels_set_aside ( const stock::text& root, const stock::text& pa
 
 	stock::text relative;
 
-	if ( !stock::path_relative_to ( path, root, relative ) )
+	if ( !stock::path_within ( path, root, relative ) )
 		return false;
 
 	stock::text to = stock::path_join ( stock::path_join ( root, PARCELS_REPLACED ), relative );
