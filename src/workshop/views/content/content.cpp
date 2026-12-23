@@ -6,6 +6,7 @@
 #include "workshop/labeling/labeling.h"
 #include "workshop/looking/looking.h"
 #include "models/swatches/swatches.h"
+#include "models/trees/recipes/recipes.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/label/label.h"
@@ -301,6 +302,9 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 
 	if ( kind == listing_kind::TABLE )
 		return action_line ( "table_open" ).text ( "path", path ).take ( );
+
+	if ( models::trees_is ( path ) )
+		return action_line ( "tree_open" ).text ( "path", path ).take ( );
 
 	if ( kind == listing_kind::MODEL )
 		return action_line ( "entity_create_model" ).text ( "path", path ).take ( );

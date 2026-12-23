@@ -5911,6 +5911,9 @@
     <Filter Include="src\tests\plane_tests">
       <UniqueIdentifier>{A7CBFFA6-A765-FEC6-B2DD-BAB253E9FAD6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\planting_tests">
+      <UniqueIdentifier>{42639EC0-1872-9C73-CE0D-212E5798F516}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\playing_tests">
       <UniqueIdentifier>{C8EC059A-CB71-E237-654B-5695F6FCC0F2}</UniqueIdentifier>
     </Filter>
@@ -7048,6 +7051,9 @@
     <Filter Include="src\workshop\placing">
       <UniqueIdentifier>{2C583D90-1F7F-3EFE-F753-FE870F4C0D68}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\planting">
+      <UniqueIdentifier>{4FB6139A-7ADF-91C7-2C6C-C28468B46144}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\playing">
       <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
     </Filter>
@@ -7530,6 +7536,9 @@
     </Filter>
     <Filter Include="src\workshop\views\tone">
       <UniqueIdentifier>{7989F9BA-2828-D9D4-44EA-B88B97243122}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\tree">
+      <UniqueIdentifier>{09CC69E6-DE79-8247-FD09-C6E3B782A3FD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\turned">
       <UniqueIdentifier>{9BA0396B-7F38-2407-5535-63B55325EE75}</UniqueIdentifier>
@@ -12987,6 +12996,9 @@
     <ClCompile Include="src\tests\plane_tests\plane_tests.cpp">
       <Filter>src\tests\plane_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\planting_tests\planting_tests.cpp">
+      <Filter>src\tests\planting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp">
       <Filter>src\tests\playing_tests</Filter>
     </ClCompile>
@@ -14106,6 +14118,9 @@
     <ClCompile Include="src\workshop\placing\placing.cpp">
       <Filter>src\workshop\placing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\planting\planting.cpp">
+      <Filter>src\workshop\planting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\playing\playing.cpp">
       <Filter>src\workshop\playing</Filter>
     </ClCompile>
@@ -14582,6 +14597,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\tone\tone.cpp">
       <Filter>src\workshop\views\tone</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\tree\tree.cpp">
+      <Filter>src\workshop\views\tree</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\turned\turned.cpp">
       <Filter>src\workshop\views\turned</Filter>
@@ -20240,6 +20258,9 @@
     <ClInclude Include="src\tests\plane_tests\plane_tests.h">
       <Filter>src\tests\plane_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\planting_tests\planting_tests.h">
+      <Filter>src\tests\planting_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\playing_tests\playing_tests.h">
       <Filter>src\tests\playing_tests</Filter>
     </ClInclude>
@@ -21365,6 +21386,9 @@
     <ClInclude Include="src\workshop\placing\placing.h">
       <Filter>src\workshop\placing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\planting\planting.h">
+      <Filter>src\workshop\planting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\playing\playing.h">
       <Filter>src\workshop\playing</Filter>
     </ClInclude>
@@ -21841,6 +21865,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\tone\tone.h">
       <Filter>src\workshop\views\tone</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\tree\tree.h">
+      <Filter>src\workshop\views\tree</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\turned\turned.h">
       <Filter>src\workshop\views\turned</Filter>

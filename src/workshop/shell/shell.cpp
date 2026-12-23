@@ -110,6 +110,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.looking = &made.looking;
 	at.trying = &made.trying;
 	at.surfacing = &made.surfacing;
+	at.planting = &made.planting;
 	at.graphing = &made.graphing;
 	at.rows = &made.table_file;
 	at.single = &made.single_wanted;

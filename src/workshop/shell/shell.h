@@ -59,6 +59,7 @@
 #include "workshop/looking/looking.h"
 #include "workshop/trying/trying.h"
 #include "workshop/surfacing/surfacing.h"
+#include "workshop/planting/planting.h"
 #include "workshop/graphing/graphing.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
@@ -592,6 +593,7 @@ namespace workshop {
 		stock::list < uint64_t > shaped;
 		stock::text stance;
 		surfacing_sheet surfacing;
+		planting_sheet planting;
 		graphing_sheet graphing;
 		mixing_sheet mixing;
 		bindings_sheet bindings;

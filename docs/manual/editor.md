@@ -122,6 +122,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click code | Opens a `.cpp` or `.h` file in the code editor through `code_edit` ([below](#the-code-editor)); a `.cpp` shows the C++ logo, a `.h` a purple page |
 | Double click a model | Makes an entity showing a `.gltf`, `.glb`, `.fbx`, `.obj`, `.dae`, `.3ds`, `.dxf`, `.step`, `.ifc`, `.iges`, `.stl`, `.ply`, `.abc`, `.vdb` or USD (`.usd`, `.usda`, `.usdc`, `.usdz`) file through `entity_create_model` ([play.md](play.md#models-from-files)) |
 | Double click an Aseprite or GIF file | Makes an animated sprite from it through `entity_create_sheet` ([importing.md](importing.md#aseprite)) |
+| Double click a tree | Shows a `.tree` file in the Tree view through `tree_open`; dropped on the scene, it makes an entity showing the tree ([trees.md](trees.md)) |
 | Double click a film | Shows it in the File Viewer through `content_look`; dropped on the scene, it makes a screen that plays it ([film.md](film.md)) |
 | Double click a Photoshop file | Makes a character with a sprite for each visible layer through `entity_create_layers` ([importing.md](importing.md#characters-from-layered-art)) |
 | Double click a Tiled map or an LDtk project | Lays its layers, objects and levels out as entities through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)) |

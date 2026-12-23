@@ -788,6 +788,24 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 
 }
 
+void program::editing_tree_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text field = made.planting.browse;
+	stock::text relative;
+	bool tree = field == "path";
+
+	made.planting.browse = stock::text ( );
+
+	if ( !editing_pick_inside ( state, made, shown, tree ? "Pick a tree" : "Pick a picture", tree ? "Trees" : "Pictures", tree ? "*.tree" : "*.png;*.jpg;*.bmp;*.tga", relative ) )
+		return;
+
+	if ( tree )
+		workshop::shell_act ( made, workshop::action_line ( "tree_open" ).text ( "path", relative ) );
+	else
+		workshop::shell_act ( made, workshop::action_line ( "tree_set" ).text ( "path", made.planting.path ).text ( "field", field ).text ( "value", stock::path_join ( workshop::browsing_root ( *state.at.game ), relative ) ) );
+
+}
+
 void program::editing_graph_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text part = made.graphing.browse;
@@ -2069,6 +2087,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( !made.surfacing.browse.empty ( ) && feed.empty ( ) )
 			editing_material_browse ( state, made, shown );
+
+		if ( !made.planting.browse.empty ( ) && feed.empty ( ) )
+			editing_tree_browse ( state, made, shown );
 
 		if ( !made.graphing.browse.empty ( ) && feed.empty ( ) )
 			editing_graph_browse ( state, made, shown );

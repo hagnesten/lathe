@@ -128,7 +128,8 @@ namespace gui {
 		WHEELS,
 		TAKE,
 		SCATTER,
-		COLUMNS
+		COLUMNS,
+		TREE
 
 	};
 

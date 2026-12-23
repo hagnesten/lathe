@@ -126,6 +126,7 @@
 #include "workshop/gathering/gathering.h"
 #include "workshop/motioning/motioning.h"
 #include "workshop/surfacing/surfacing.h"
+#include "workshop/planting/planting.h"
 #include "workshop/swatches/swatches.h"
 #include "workshop/graphing/graphing.h"
 #include "workshop/filming/filming.h"
@@ -1074,6 +1075,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	driving_register ( registry );
 	gathering_register ( registry );
 	surfacing_register ( registry );
+	planting_register ( registry );
 	swatches_register ( registry );
 	graphing_register ( registry );
 

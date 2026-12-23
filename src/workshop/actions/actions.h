@@ -66,6 +66,8 @@ namespace workshop {
 
 	struct surfacing_sheet;
 
+	struct planting_sheet;
+
 	struct graphing_sheet;
 
 	struct parcel_clash;
@@ -176,6 +178,7 @@ namespace workshop {
 		looking_sheet* looking = nullptr;
 		trying_state* trying = nullptr;
 		surfacing_sheet* surfacing = nullptr;
+		planting_sheet* planting = nullptr;
 		graphing_sheet* graphing = nullptr;
 		rows_sheet* rows = nullptr;
 		stock::text* single = nullptr;

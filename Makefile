@@ -1810,6 +1810,7 @@ SOURCES = \
 	src/tests/placement_tests/placement_tests.cpp \
 	src/tests/placing_tests/placing_tests.cpp \
 	src/tests/plane_tests/plane_tests.cpp \
+	src/tests/planting_tests/planting_tests.cpp \
 	src/tests/playing_tests/playing_tests.cpp \
 	src/tests/plotting_tests/plotting_tests.cpp \
 	src/tests/ply_tests/ply_tests.cpp \
@@ -2183,6 +2184,7 @@ SOURCES = \
 	src/workshop/picking/picking.cpp \
 	src/workshop/placeholding/placeholding.cpp \
 	src/workshop/placing/placing.cpp \
+	src/workshop/planting/planting.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/presetting/presetting.cpp \
 	src/workshop/previewing/previewing.cpp \
@@ -2342,6 +2344,7 @@ SOURCES = \
 	src/workshop/views/tabbing/tabbing.cpp \
 	src/workshop/views/table/table.cpp \
 	src/workshop/views/tone/tone.cpp \
+	src/workshop/views/tree/tree.cpp \
 	src/workshop/views/turned/turned.cpp \
 	src/workshop/views/tutorial/tutorial.cpp \
 	src/workshop/views/viewer/viewer.cpp \
@@ -4243,6 +4246,7 @@ HEADERS = \
 	src/tests/placement_tests/placement_tests.h \
 	src/tests/placing_tests/placing_tests.h \
 	src/tests/plane_tests/plane_tests.h \
+	src/tests/planting_tests/planting_tests.h \
 	src/tests/playing_tests/playing_tests.h \
 	src/tests/plotting_tests/plotting_tests.h \
 	src/tests/ply_tests/ply_tests.h \
@@ -4618,6 +4622,7 @@ HEADERS = \
 	src/workshop/picking/picking.h \
 	src/workshop/placeholding/placeholding.h \
 	src/workshop/placing/placing.h \
+	src/workshop/planting/planting.h \
 	src/workshop/playing/playing.h \
 	src/workshop/presetting/presetting.h \
 	src/workshop/previewing/previewing.h \
@@ -4777,6 +4782,7 @@ HEADERS = \
 	src/workshop/views/tabbing/tabbing.h \
 	src/workshop/views/table/table.h \
 	src/workshop/views/tone/tone.h \
+	src/workshop/views/tree/tree.h \
 	src/workshop/views/turned/turned.h \
 	src/workshop/views/tutorial/tutorial.h \
 	src/workshop/views/viewer/viewer.h \
