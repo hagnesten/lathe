@@ -122,8 +122,8 @@ namespace play {
 		timing time;
 		meeting_rules layers;
 		world::smoothing smooth;
-		lineup_state lineup;
 		graphics::scene_keep kept;
+		lineup_shelf lineup;
 		world::ahead_state ahead;
 		gui::stage stage;
 		jobs::pool* crew = nullptr;

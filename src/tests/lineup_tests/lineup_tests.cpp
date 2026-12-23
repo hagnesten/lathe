@@ -40,7 +40,7 @@ bool tests::lineup_start ( check& report, lineup_bench& bench ) {
 
 	world::world_start ( bench.game );
 	code::screen_output ( bench.screen, bench.output );
-	bench.output.lineup = &bench.kept;
+	bench.output.lineup = &bench.shelf;
 	play::drawing_add ( bench.plan, &bench.output );
 	world::schedule_build ( bench.plan );
 	facts.width = LINEUP_TEST_WIDTH;
@@ -85,7 +85,7 @@ void tests::lineup_field ( lineup_bench& bench, int32_t count, int32_t pictures 
 
 void tests::lineup_draw ( lineup_bench& bench, graphics::canvas& paint, gpu::device on, lineup_frames& out ) {
 
-	lineup_frames before { stock::memory_cache_taken ( ), bench.kept.work.placed, bench.kept.work.sorted, bench.kept.work.named, paint.pictures.resolved, paint.sheaves.sent };
+	lineup_frames before { stock::memory_cache_taken ( ), bench.shelf.whole.work.placed, bench.shelf.whole.work.sorted, bench.shelf.whole.work.named, paint.pictures.resolved, paint.sheaves.sent };
 
 	bench.screen.paint = &paint;
 	paint.content_root = bench.root;
@@ -97,7 +97,7 @@ void tests::lineup_draw ( lineup_bench& bench, graphics::canvas& paint, gpu::dev
 	graphics::canvas_begin ( paint, LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT );
 	world::schedule_run_phase ( bench.plan, bench.game, world::phase::DRAW, nullptr );
 	graphics::canvas_upload ( paint, list );
-	out = lineup_frames { stock::memory_cache_taken ( ) - began, bench.kept.work.placed - before.placed, bench.kept.work.sorted - before.sorted, bench.kept.work.named - before.named, paint.pictures.resolved - before.resolved, paint.sheaves.sent - before.sent };
+	out = lineup_frames { stock::memory_cache_taken ( ) - began, bench.shelf.whole.work.placed - before.placed, bench.shelf.whole.work.sorted - before.sorted, bench.shelf.whole.work.named - before.named, paint.pictures.resolved - before.resolved, paint.sheaves.sent - before.sent };
 	gpu::commands_submit ( on, list );
 	gpu::frame_end ( on );
 
@@ -132,7 +132,7 @@ void tests::lineup_still_sprites_cost_nothing ( check& report ) {
 		report.same ( later.named + later.resolved, 0, "no picture name is looked up" );
 		report.same ( later.sent, 0, "nothing is sent" );
 		report.same ( later.taken, 0, "and the frame takes no memory" );
-		report.same ( paint.sheaf_draws.count ( ), bench.kept.runs.count ( ), "while every run of sprites is still drawn" );
+		report.same ( paint.sheaf_draws.count ( ), bench.shelf.whole.runs.count ( ), "while every run of sprites is still drawn" );
 		graphics::canvas_stop ( paint );
 
 	}
@@ -177,7 +177,7 @@ void tests::lineup_touches_only_what_changed ( check& report ) {
 		lineup_put ( bench.game, bench.sprites [ 5000 ], bench.game.types.position, front, 24 );
 		lineup_draw ( bench, paint, on, seen );
 		report.same ( seen.sorted, 1, "a sprite that comes forward is the only one sorted" );
-		report.expect ( bench.kept.items.back ( ).drawn.one == bench.sprites [ 5000 ], "and it is drawn last" );
+		report.expect ( bench.shelf.whole.items.back ( ).drawn.one == bench.sprites [ 5000 ], "and it is drawn last" );
 
 		lineup_put ( bench.game, bench.eye, bench.game.types.position, aside, 24 );
 		lineup_draw ( bench, paint, on, seen );
@@ -271,9 +271,9 @@ void tests::lineup_matches_a_fresh_one ( check& report ) {
 		play::lineup_state fresh;
 
 		bench.game.tick++;
-		play::lineup_update ( bench.kept, bench.game, frame );
+		play::lineup_update ( bench.shelf.whole, bench.game, frame );
 		play::lineup_update ( fresh, bench.game, frame );
-		wrong = lineup_same ( bench.kept, fresh ) ? -1 : step;
+		wrong = lineup_same ( bench.shelf.whole, fresh ) ? -1 : step;
 
 	}
 
@@ -395,11 +395,11 @@ void tests::lineup_blends_what_moved ( check& report ) {
 
 		smooth.blend = blend;
 		bench.game.tick++;
-		play::lineup_update ( bench.kept, bench.game, frame );
+		play::lineup_update ( bench.shelf.whole, bench.game, frame );
 
-		for ( int32_t i = 0; i < bench.kept.items.count ( ); i++ )
-			if ( bench.kept.items [ i ].drawn.one == mover )
-				return ( bench.kept.shown [ i ].center [ 0 ] - LINEUP_TEST_WIDTH * 0.5f ) / frame.scale;
+		for ( int32_t i = 0; i < bench.shelf.whole.items.count ( ); i++ )
+			if ( bench.shelf.whole.items [ i ].drawn.one == mover )
+				return ( bench.shelf.whole.shown [ i ].center [ 0 ] - LINEUP_TEST_WIDTH * 0.5f ) / frame.scale;
 
 		return -1.0f;
 
@@ -410,15 +410,15 @@ void tests::lineup_blends_what_moved ( check& report ) {
 
 	world::smoothing_capture ( smooth, bench.game );
 
-	int64_t placed = bench.kept.work.placed;
+	int64_t placed = bench.shelf.whole.work.placed;
 
 	report.expect ( smooth.captured < 1200, "the next tick looks only at the sprites stored with the one that moved" );
 	report.close ( shown_at ( 0.5f ), 4.0, 0.001, "a tick without a move settles it at its place" );
 	shown_at ( 0.5f );
-	report.expect ( bench.kept.work.placed - placed < 200, "and only its neighbors in storage were placed for that" );
-	placed = bench.kept.work.placed;
+	report.expect ( bench.shelf.whole.work.placed - placed < 200, "and only its neighbors in storage were placed for that" );
+	placed = bench.shelf.whole.work.placed;
 	shown_at ( 0.5f );
-	report.same ( bench.kept.work.placed - placed, 0, "then nothing is placed, blending or not" );
+	report.same ( bench.shelf.whole.work.placed - placed, 0, "then nothing is placed, blending or not" );
 	bench.game.smooth = nullptr;
 	os::folder_remove_tree ( bench.root );
 

@@ -10,6 +10,8 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.text = screen_text;
 	out.push = screen_push;
 	out.pop = screen_pop;
+	out.clip = screen_clip;
+	out.unclip = screen_unclip;
 	out.scene = screen_scene;
 	out.picture = screen_picture;
 	out.sheaf = screen_sheaf;
@@ -23,6 +25,24 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.ui_stack = screen.stage ? gui::stage_output_stack : nullptr;
 	out.ui_say = screen.stage ? gui::stage_output_say : nullptr;
 	out.ui_language = screen.stage ? gui::stage_output_language : nullptr;
+
+}
+
+void code::screen_clip ( void* given, float x, float y, float width, float height ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_clip_push ( *screen.paint, x, y, width, height );
+
+}
+
+void code::screen_unclip ( void* given ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_clip_pop ( *screen.paint );
 
 }
 

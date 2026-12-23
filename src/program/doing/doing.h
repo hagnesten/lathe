@@ -25,7 +25,7 @@ namespace program {
 		world::world* game = nullptr;
 		world::schedule plan;
 		code::live_session* live = nullptr;
-		play::lineup_state lineup;
+		play::lineup_shelf lineup;
 		play::screening_state films;
 		graphics::scene_keep kept;
 		world::scene_set set;

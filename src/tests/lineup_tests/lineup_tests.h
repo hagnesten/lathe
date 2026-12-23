@@ -16,7 +16,7 @@ namespace tests {
 		world::schedule plan;
 		code::module_output output;
 		code::live_screen screen;
-		play::lineup_state kept;
+		play::lineup_shelf shelf;
 		stock::text root;
 		world::entity eye;
 		lathe::camera_2d lens;

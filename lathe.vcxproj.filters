@@ -6598,6 +6598,9 @@
     <Filter Include="src\workshop\skeletons">
       <UniqueIdentifier>{DCF1F023-1BC3-6C3D-4178-0D2D1A84C81A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\splitting">
+      <UniqueIdentifier>{426EC5F4-683B-8893-9DBF-EF325128CD3B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\stances">
       <UniqueIdentifier>{53DA2B5E-B416-F3E0-9AC1-F6041CA81CBC}</UniqueIdentifier>
     </Filter>
@@ -13061,6 +13064,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp">
       <Filter>src\workshop\skeletons</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\splitting\splitting.cpp">
+      <Filter>src\workshop\splitting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\stances\stances.cpp">
       <Filter>src\workshop\stances</Filter>
@@ -19723,6 +19729,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\skeletons\skeletons.h">
       <Filter>src\workshop\skeletons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\splitting\splitting.h">
+      <Filter>src\workshop\splitting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\stances\stances.h">
       <Filter>src\workshop\stances</Filter>

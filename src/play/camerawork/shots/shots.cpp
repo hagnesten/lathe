@@ -152,12 +152,13 @@ world::entity play::shots_best ( world::world& in, int32_t cameras ) {
 
 bool play::shots_whole ( const world::world& in, world::entity one, int32_t cameras ) {
 
+	lathe::camera_2d flat;
 	lathe::camera_3d lens;
 
-	if ( cameras != in.types.camera_3d )
-		return one.valid ( );
+	if ( cameras == in.types.camera_2d )
+		return world::cells_read ( in, one, cameras, flat ) && drawing_whole ( flat.view );
 
-	return world::cells_read ( in, one, cameras, lens ) && drawing_whole ( lens );
+	return world::cells_read ( in, one, cameras, lens ) && drawing_whole ( lens.view );
 
 }
 

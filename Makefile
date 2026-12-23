@@ -2042,6 +2042,7 @@ SOURCES = \
 	src/workshop/shipping/shipping.cpp \
 	src/workshop/shooting/shooting.cpp \
 	src/workshop/skeletons/skeletons.cpp \
+	src/workshop/splitting/splitting.cpp \
 	src/workshop/stances/stances.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
@@ -4278,6 +4279,7 @@ HEADERS = \
 	src/workshop/shipping/shipping.h \
 	src/workshop/shooting/shooting.h \
 	src/workshop/skeletons/skeletons.h \
+	src/workshop/splitting/splitting.h \
 	src/workshop/stances/stances.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \

@@ -4,17 +4,25 @@
 #include "workshop/views/scene/scene.h"
 #include "play/drawing/drawing.h"
 #include "play/camerawork/pursuing/pursuing.h"
+#include "world/cells/cells.h"
 #include "stock/math/scalar/scalar.h"
 
 void workshop::views_reaches_draw ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	if ( !world::world_has ( in, one, in.types.camera_2d ) )
+	lathe::camera_2d lens;
+	play::drawing_box part;
+
+	if ( !world::cells_read ( in, one, in.types.camera_2d, lens ) )
 		return;
 
 	const float* color = gui::style_color ( made.look, gui::tone::ACCENT );
 	const float faint [ 4 ] = { color [ 0 ], color [ 1 ], color [ 2 ], 0.6f };
 	float aspect = pacing_shape_aspect ( made.game_shape, made.at ? made.at->game : nullptr, GAME_ASPECT, 1.0f );
 	float across = REACHES_VIEW_HEIGHT * aspect;
+
+	if ( play::drawing_part ( lens.view, across, REACHES_VIEW_HEIGHT, part ) )
+		across = REACHES_VIEW_HEIGHT * part.width / part.height;
+
 	play::drawing_camera camera = play::drawing_camera_read ( in, one, across, REACHES_VIEW_HEIGHT );
 	float grow = static_cast < float > ( made.scene.camera.scale );
 	float seen = play::drawing_frame_of ( camera, across, REACHES_VIEW_HEIGHT ).scale;

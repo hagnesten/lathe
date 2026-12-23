@@ -229,13 +229,13 @@ void tests::living_cameras_with_pictures_stay_off_the_screen ( check& report ) {
 	stock::bytes_copy ( world::world_add ( game, watching, game.types.camera_3d ), &lens, sizeof ( lens ) );
 	stock::bytes_copy ( world::world_add ( game, watching, game.types.camera_picture ), &picture, sizeof ( picture ) );
 	stock::bytes_copy ( world::world_add ( game, playing, game.types.camera_3d ), &lens, sizeof ( lens ) );
-	report.expect ( play::drawing_seats ( game, seats ) == 1 && seats [ 0 ].one == playing, "the first camera draws into a picture, so the second fills the screen" );
+	report.expect ( play::drawing_seats ( game, game.types.camera_3d, seats ) == 1 && seats [ 0 ].one == playing, "the first camera draws into a picture, so the second fills the screen" );
 	play::drawing_into_pictures ( game, 0.0, kept );
 	play::drawing_into_pictures ( game, 0.0, kept );
 	report.expect ( kept.pictures.count ( ) == 1 && kept.pictures [ 0 ].into == stock::name ( "yard" ) && kept.pictures [ 0 ].into_size [ 0 ] == 320 && kept.pictures [ 0 ].into_size [ 1 ] == LIVING_SIDE_LEAST, "one picture is asked for, 320 wide and no less than 8 high" );
 	world::world_remove ( game, watching, game.types.camera_picture );
 	play::drawing_into_pictures ( game, 0.0, kept );
-	report.expect ( kept.pictures.empty ( ) && play::drawing_seats ( game, seats ) == 1 && seats [ 0 ].one == watching, "without it the camera is an ordinary one again" );
+	report.expect ( kept.pictures.empty ( ) && play::drawing_seats ( game, game.types.camera_3d, seats ) == 1 && seats [ 0 ].one == watching, "without it the camera is an ordinary one again" );
 
 }
 

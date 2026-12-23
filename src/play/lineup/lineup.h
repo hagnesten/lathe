@@ -118,9 +118,18 @@ namespace play {
 
 	};
 
+	struct lineup_shelf {
+
+		lineup_state whole;
+		stock::list < lineup_state > parts;
+
+	};
+
 	extern stock::atomic < uint64_t > lineup_stamps;
 
 	void lineup_clear ( lineup_state& state );
+
+	void lineup_anew ( lineup_shelf& shelf );
 
 	void lineup_update ( lineup_state& state, world::world& in, const drawing_frame& frame );
 

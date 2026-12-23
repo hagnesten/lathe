@@ -21,7 +21,7 @@ The engine draws scene entities itself, so a scene made in the editor shows in t
 | Component | Fields |
 | --- | --- |
 | `shape_2d` | `kind`: 0 a box, 1 a circle; `color`: red, green, blue and alpha. The default is a white box |
-| `camera_2d` | `height`: how many units of the world the view shows top to bottom, 10 by default; `background`: a color filling the whole view before anything else is drawn, clear (nothing) by default; `pixels`: for pixel art, how many art pixels make one unit (0, off, by default). With `pixels` set the view zooms by whole steps only, the step that comes nearest to showing `height` units, and the camera and every shape, sprite and tile that is not turned land on whole screen pixels, so pixel art stays square and never shimmers as the camera moves |
+| `camera_2d` | `height`: how many units of the world the view shows top to bottom, 10 by default; `background`: a color filling the whole view before anything else is drawn, clear (nothing) by default; `pixels`: for pixel art, how many art pixels make one unit (0, off, by default). With `pixels` set the view zooms by whole steps only, the step that comes nearest to showing `height` units, and the camera and every shape, sprite and tile that is not turned land on whole screen pixels, so pixel art stays square and never shimmers as the camera moves; `view`: the part of the window it fills ([Split screen](#split-screen)) |
 | `sprite_2d` | `picture`: a PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, Aseprite or Photoshop file in the game's folder ([importing.md](importing.md)); `color`, multiplying it; `size`, in units times the scale (1 by 1); `pivot`, the point of the picture on the entity's place from 0, 0 at the bottom left to 1, 1 at the top right (the middle by default); `frame`, `columns` and `rows`, to show one cell of a sprite sheet, counted across the rows from the top left; `flip_x` and `flip_y`; `smooth`, off by default so pixel art keeps square texels, on to blend them when scaled; `normals`, an optional normal picture laid out like `picture`, which turns 2D light by the shape it paints ([Lights in 2D](#normals)) |
 | `tile_map_2d` | A grid of tiles cut from one sheet: `picture` and its `columns` and `rows`; `cells`, the painted tiles; `color`; `cell`, the size of one tile in units (1 by 1); `width` and `height`, the map in tiles (16 by 16); `smooth`; `solid` and `layer`, for collisions; `grid`, the shape of its cells; `art`, the size a tile is drawn at; `rules`, a file that says how its tiles blend, move and collide |
 
@@ -80,6 +80,12 @@ void bomb_lands ( lathe::query < const bomb, const lathe::position > bombs, lath
 
 }
 ```
+
+### Split screen
+
+`view` on a `camera_2d` or a `camera_3d` is the part of the window the camera fills: left, top, width and height, each from 0 to 1. It is 0 0 1 1, the whole window, by default; two 2D cameras with 0 0 0.5 1 and 0.5 0 0.5 1 split it down the middle, and one with 0.7 0.05 0.25 0.25 is a small picture near the top right corner of what a whole camera shows. "Show camera on part of the screen" (`camera_part id=@... place=left`) sets it: `whole`, a half (`left`, `right`, `top`, `bottom`), a quarter (`top_left` and so on) or an `inset`.
+
+The camera for the whole window is drawn first and the parts over it, by stable id, up to 15 of them. A `shot` picks and blends among the whole cameras only. Each part of a 2D scene has its own `height`, `background`, `pixels`, lights and flood light, and a `follow_2d` keeps its room to the part's own shape. With only parts and no whole camera, the rest of the window stays empty. `draw` systems run once and draw over all of it.
 
 ### Tile maps
 

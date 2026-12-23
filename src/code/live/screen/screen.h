@@ -33,6 +33,10 @@ namespace code {
 
 	void screen_pop ( void* given );
 
+	void screen_clip ( void* given, float x, float y, float width, float height );
+
+	void screen_unclip ( void* given );
+
 	void screen_scene ( void* given, const graphics::scene_view& view, float x, float y, float width, float height );
 
 	void screen_picture ( void* given, const module_picture& one );

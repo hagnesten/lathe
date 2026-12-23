@@ -1,10 +1,15 @@
 #include "tests/camerawork_tests/camerawork_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/journal_tests/journal_tests.h"
 #include "code/reflect/model/model.h"
+#include "graphics/offscreen/offscreen.h"
 #include "play/camerawork/pursuing/pursuing.h"
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
+#include "play/session/session.h"
 #include "workshop/views/reaches/reaches.h"
+#include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/links/smoothing/smoothing.h"
 #include "world/resources/resources.h"
@@ -391,14 +396,139 @@ void tests::camerawork_shots_leave_corner_views_alone ( check& report ) {
 	shot.rank = 9;
 	camerawork_put ( bench.game, corner, bench.game.types.shot, &shot, sizeof ( shot ) );
 	camerawork_run ( bench, 1 );
-	report.expect ( play::drawing_seats ( bench.game, seats ) == 2 && seats [ 0 ].one == first && seats [ 0 ].whole && seats [ 1 ].one == corner && !seats [ 1 ].whole, "the view behind is the best whole camera, whatever rank a corner one has" );
+	report.expect ( play::drawing_seats ( bench.game, bench.game.types.camera_3d, seats ) == 2 && seats [ 0 ].one == first && seats [ 0 ].whole && seats [ 1 ].one == corner && !seats [ 1 ].whole, "the view behind is the best whole camera, whatever rank a corner one has" );
 	shot.rank = 1;
 	stock::bytes_copy ( world::world_write ( bench.game, second, bench.game.types.shot ), &shot.rank, 4 );
 	camerawork_run ( bench, 30 );
-	report.expect ( play::drawing_seats ( bench.game, seats ) == 2 && seats [ 0 ].one == second && play::drawing_find_eye ( bench.game, eye ) && drawing_near ( static_cast < float > ( eye.place.y ), 4.0f ), "and it blends while the corner stays" );
+	report.expect ( play::drawing_seats ( bench.game, bench.game.types.camera_3d, seats ) == 2 && seats [ 0 ].one == second && play::drawing_find_eye ( bench.game, eye ) && drawing_near ( static_cast < float > ( eye.place.y ), 4.0f ), "and it blends while the corner stays" );
 	world::world_destroy ( bench.game, first );
 	world::world_destroy ( bench.game, second );
-	report.expect ( play::drawing_seats ( bench.game, seats ) == 1 && seats [ 0 ].one == corner && play::drawing_find_eye ( bench.game, eye ) && eye.place.x == 50.0, "a corner view alone is still found" );
+	report.expect ( play::drawing_seats ( bench.game, bench.game.types.camera_3d, seats ) == 1 && seats [ 0 ].one == corner && play::drawing_find_eye ( bench.game, eye ) && eye.place.x == 50.0, "a corner view alone is still found" );
+
+}
+
+bool tests::camerawork_screen_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	camerawork_screen& on = *static_cast < camerawork_screen* > ( given );
+
+	play::play_draw ( on.bench.game, on.plan, on.host, on.screen, paint, 0.0f, 0.0f, CAMERAWORK_WIDTH, CAMERAWORK_HEIGHT, 0.0, nullptr );
+
+	return true;
+
+}
+
+bool tests::camerawork_screen_shows ( const camerawork_screen& on, int32_t x, int32_t y, int32_t red, int32_t green, int32_t blue ) {
+
+	const uint8_t* at = on.pixels.data ( ) + ( y * static_cast < int32_t > ( CAMERAWORK_WIDTH ) + x ) * 4;
+
+	return stock::abs ( at [ 0 ] - red ) <= 1 && stock::abs ( at [ 1 ] - green ) <= 1 && stock::abs ( at [ 2 ] - blue ) <= 1;
+
+}
+
+void tests::camerawork_parts_split_the_screen_between_2d_cameras ( check& report ) {
+
+	camerawork_screen on;
+	world::world& game = on.bench.game;
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+	const float wide [ 3 ] = { 100.0f, 100.0f, 1.0f };
+	const lathe::vector4 inks [ 2 ] = { { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
+	lathe::shape_2d fill;
+	lathe::light_2d dim;
+	world::entity eyes [ 2 ];
+	stock::text why;
+
+	camerawork_start ( on.bench, 60 );
+	code::module_host_start ( on.host, game, on.plan );
+	play::drawing_add ( on.plan, &on.host.output );
+	on.host.output.lineup = &on.shelf;
+	world::schedule_build ( on.plan );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		world::entity wall = drawing_entity ( game, i * 1000.0, 0.0, 0.0 );
+
+		fill.color = inks [ i ];
+		camerawork_put ( game, wall, game.types.shape_2d, &fill, sizeof ( fill ) );
+		camerawork_put ( game, wall, game.types.scale, wide, sizeof ( wide ) );
+		on.bench.lens.view = { i * 0.5f, 0.0f, 0.5f, 1.0f };
+		eyes [ i ] = i == 0 ? on.bench.eye : drawing_entity ( game, 1000.0, 0.0, 0.0 );
+		camerawork_put ( game, eyes [ i ], game.types.camera_2d, &on.bench.lens, sizeof ( on.bench.lens ) );
+
+	}
+
+	gpu::device device = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( device ) )
+		return;
+
+	int32_t width = static_cast < int32_t > ( CAMERAWORK_WIDTH );
+	int32_t height = static_cast < int32_t > ( CAMERAWORK_HEIGHT );
+
+	report.expect ( graphics::offscreen_draw ( device, width, height, clear, camerawork_screen_fill, &on, on.pixels, why ), "the split screen draws" );
+	report.expect ( camerawork_screen_shows ( on, 0, 0, 255, 0, 0 ) && camerawork_screen_shows ( on, 79, 89, 255, 0, 0 ) && camerawork_screen_shows ( on, 80, 0, 0, 0, 255 ) && camerawork_screen_shows ( on, 159, 89, 0, 0, 255 ), "each half shows its own camera, up to the line between them" );
+	report.expect ( on.shelf.parts.count ( ) == 2 && on.shelf.whole.items.empty ( ), "a sorted list is kept for each part, and none for the whole window no camera fills" );
+
+	bool kept = on.shelf.parts.count ( ) == 2 && on.shelf.parts [ 0 ].edition == game.edition && on.shelf.parts [ 1 ].edition == game.edition;
+
+	play::lineup_anew ( on.shelf );
+	report.expect ( kept && on.shelf.parts [ 0 ].edition == 0 && on.shelf.parts [ 1 ].edition == 0, "and both start over when the world is run ahead for one picture" );
+
+	dim.kind = lathe::LIGHT_2D_GLOBAL;
+	dim.color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	dim.intensity = 0.5f;
+	camerawork_put ( game, on.bench.target, game.types.light_2d, &dim, sizeof ( dim ) );
+	graphics::offscreen_draw ( device, width, height, clear, camerawork_screen_fill, &on, on.pixels, why );
+	report.expect ( camerawork_screen_shows ( on, 40, 45, 128, 0, 0 ) && camerawork_screen_shows ( on, 120, 45, 0, 0, 128 ), "light falls on each part once" );
+	world::world_remove ( game, on.bench.target, game.types.light_2d );
+	on.bench.lens.view = { 0.0f, 0.0f, 1.0f, 1.0f };
+	camerawork_put ( game, eyes [ 0 ], game.types.camera_2d, &on.bench.lens, sizeof ( on.bench.lens ) );
+	on.bench.lens.view = { 0.75f, 0.0f, 0.25f, 0.5f };
+	camerawork_put ( game, eyes [ 1 ], game.types.camera_2d, &on.bench.lens, sizeof ( on.bench.lens ) );
+	graphics::offscreen_draw ( device, width, height, clear, camerawork_screen_fill, &on, on.pixels, why );
+	report.expect ( camerawork_screen_shows ( on, 119, 10, 255, 0, 0 ) && camerawork_screen_shows ( on, 120, 10, 0, 0, 255 ) && camerawork_screen_shows ( on, 159, 44, 0, 0, 255 ) && camerawork_screen_shows ( on, 159, 45, 255, 0, 0 ), "a whole camera fills the window behind an inset" );
+	report.same ( on.shelf.parts.count ( ), 1, "and the list of the part that is gone is let go" );
+	gpu::device_close ( device );
+
+}
+
+void tests::camerawork_action_puts_a_camera_on_part_of_the_screen ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	const char* kinds [ 2 ] = { "entity_create_2d kind=camera", "entity_create_3d kind=camera" };
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		workshop::action_result eye = workshop::actions_command ( registry, at, kinds [ k ] );
+		world::entity one = workshop::journal_entity ( bench.doc, workshop::actions_id ( eye.value.get ( ) ) );
+		int32_t type = k == 0 ? bench.game.types.camera_2d : bench.game.types.camera_3d;
+		int32_t steps = bench.doc.at;
+		workshop::action_result placed = workshop::actions_command ( registry, at, stock::writer ( ).add ( "camera_part place=bottom_right id=" ).add ( eye.value ).get ( ) );
+		lathe::camera_2d flat;
+		lathe::camera_3d solid;
+
+		if ( !report.expect ( placed.fine && bench.doc.at == steps + 1 && world::world_has ( bench.game, one, type ), "one step places a camera" ) )
+			return;
+
+		world::cells_read ( bench.game, one, bench.game.types.camera_2d, flat );
+		world::cells_read ( bench.game, one, bench.game.types.camera_3d, solid );
+
+		lathe::vector4 view = k == 0 ? flat.view : solid.view;
+
+		report.expect ( view.x == 0.5f && view.y == 0.5f && view.z == 0.5f && view.w == 0.5f && !play::shots_whole ( bench.game, one, type ), "on the bottom right quarter" );
+		workshop::journal_undo ( bench.doc );
+		report.expect ( play::shots_whole ( bench.game, one, type ), "and undo gives it the whole window again" );
+
+	}
+
+	workshop::action_result box = workshop::actions_command ( registry, at, "entity_create_2d kind=box" );
+
+	report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "camera_part place=left id=" ).add ( box.value ).get ( ) ).fine, "an entity that is no camera is refused" );
 
 }
 
@@ -445,6 +575,8 @@ void tests::camerawork_tests ( suite& into ) {
 	into.add ( "camerawork_jolts_shake_the_view_and_fade", camerawork_jolts_shake_the_view_and_fade );
 	into.add ( "camerawork_scene_view_shows_what_a_camera_sees", camerawork_scene_view_shows_what_a_camera_sees );
 	into.add ( "camerawork_shots_leave_corner_views_alone", camerawork_shots_leave_corner_views_alone );
+	into.add ( "camerawork_parts_split_the_screen_between_2d_cameras", camerawork_parts_split_the_screen_between_2d_cameras );
+	into.add ( "camerawork_action_puts_a_camera_on_part_of_the_screen", camerawork_action_puts_a_camera_on_part_of_the_screen );
 	into.add ( "camerawork_types_match_the_sdk", camerawork_types_match_the_sdk );
 
 }

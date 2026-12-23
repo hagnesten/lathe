@@ -105,33 +105,63 @@ void play::drawing_shapes ( world::system_context& context ) {
 	if ( facts.width <= 0 || facts.height <= 0 )
 		return;
 
-	lineup_state once;
-	lineup_state& kept = output->lineup ? *static_cast < lineup_state* > ( output->lineup ) : once;
+	lineup_shelf once;
+	lineup_shelf& shelf = output->lineup ? *static_cast < lineup_shelf* > ( output->lineup ) : once;
 	float width = static_cast < float > ( facts.width );
 	float height = static_cast < float > ( facts.height );
-	drawing_camera camera = drawing_find_camera ( in, width, height );
+	drawing_seat seats [ DRAWING_EYES_MOST ];
+	int32_t count = drawing_seats ( in, in.types.camera_2d, seats );
+	int32_t first = count > 0 && seats [ 0 ].whole ? 1 : 0;
+
+	if ( count == 0 || first == 1 )
+		drawing_flat_view ( in, *output, drawing_find_camera ( in, width, height ), width, height, shelf.whole );
+
+	shelf.parts.resize ( count - first );
+
+	for ( int32_t i = first; i < count && output->clip && output->push; i++ ) {
+
+		lathe::camera_2d lens;
+		drawing_box box;
+
+		if ( !world::cells_read ( in, seats [ i ].one, in.types.camera_2d, lens ) || !drawing_part ( lens.view, width, height, box ) )
+			continue;
+
+		const float corner [ 6 ] = { 1.0f, 0.0f, 0.0f, 1.0f, box.left, box.top };
+
+		output->clip ( output->given, box.left, box.top, box.width, box.height );
+		output->push ( output->given, corner );
+		drawing_flat_view ( in, *output, drawing_camera_read ( in, seats [ i ].one, box.width, box.height ), box.width, box.height, shelf.parts [ i - first ] );
+		output->pop ( output->given );
+		output->unclip ( output->given );
+
+	}
+
+}
+
+void play::drawing_flat_view ( world::world& in, const code::module_output& output, const drawing_camera& camera, float width, float height, lineup_state& kept ) {
+
 	drawing_frame frame = drawing_frame_of ( camera, width, height );
 
 	lineup_update ( kept, in, frame );
 
-	if ( output->shape && camera.background [ 3 ] > 0.0f ) {
+	if ( output.shape && camera.background [ 3 ] > 0.0f ) {
 
 		lathe::shape sky;
 
-		sky.center [ 0 ] = static_cast < float > ( facts.width ) * 0.5f;
-		sky.center [ 1 ] = static_cast < float > ( facts.height ) * 0.5f;
-		sky.size [ 0 ] = static_cast < float > ( facts.width );
-		sky.size [ 1 ] = static_cast < float > ( facts.height );
+		sky.center [ 0 ] = width * 0.5f;
+		sky.center [ 1 ] = height * 0.5f;
+		sky.size [ 0 ] = width;
+		sky.size [ 1 ] = height;
 
 		for ( int32_t c = 0; c < 4; c++ )
 			sky.color [ c ] = camera.background [ c ];
 
-		output->shape ( output->given, sky );
+		output.shape ( output.given, sky );
 
 	}
 
 	float affine [ 6 ] = { };
-	bool sheaves = output->sheaf && !( kept.normals && drawing_lit_2d ( in ) );
+	bool sheaves = output.sheaf && !( kept.normals && drawing_lit_2d ( in ) );
 
 	lineup_follows ( kept.frame, frame, affine );
 
@@ -139,7 +169,7 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 		if ( span.way == lineup_way::SPRITES && sheaves ) {
 
-			output->sheaf ( output->given, lineup_sheaf ( kept ), affine, kept.runs.data ( ) + span.first, span.count );
+			output.sheaf ( output.given, lineup_sheaf ( kept ), affine, kept.runs.data ( ) + span.first, span.count );
 
 			continue;
 
@@ -148,7 +178,7 @@ void play::drawing_shapes ( world::system_context& context ) {
 		if ( span.way == lineup_way::SPRITES ) {
 
 			for ( int32_t i = span.first; i < span.first + span.count; i++ )
-				drawing_pictures ( in, *output, kept, frame, kept.runs [ i ].first, kept.runs [ i ].count );
+				drawing_pictures ( in, output, kept, frame, kept.runs [ i ].first, kept.runs [ i ].count );
 
 			continue;
 
@@ -163,8 +193,8 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 				case lineup_way::SHAPES:
 
-					if ( output->shape )
-						output->shape ( output->given, drawing_shape ( in, item, frame ) );
+					if ( output.shape )
+						output.shape ( output.given, drawing_shape ( in, item, frame ) );
 
 					break;
 
@@ -173,8 +203,8 @@ void play::drawing_shapes ( world::system_context& context ) {
 					kept.cells.clear ( );
 					tiling_pictures ( in, item.one, item.placed, frame, kept.cells );
 
-					for ( int32_t c = 0; output->picture && c < kept.cells.count ( ); c++ )
-						output->picture ( output->given, kept.cells [ c ] );
+					for ( int32_t c = 0; output.picture && c < kept.cells.count ( ); c++ )
+						output.picture ( output.given, kept.cells [ c ] );
 
 					break;
 
@@ -182,8 +212,8 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 					code::module_picture field;
 
-					if ( output->picture && graining_picture ( in, item.one, item.placed, frame, field ) )
-						output->picture ( output->given, field );
+					if ( output.picture && graining_picture ( in, item.one, item.placed, frame, field ) )
+						output.picture ( output.given, field );
 
 					break;
 
@@ -191,10 +221,10 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 				default:
 
-					if ( output->mesh && drawing_skin ( in, item.one, frame, kept.bent_points, kept.bent_corners, bent ) )
-						output->mesh ( output->given, bent );
+					if ( output.mesh && drawing_skin ( in, item.one, frame, kept.bent_points, kept.bent_corners, bent ) )
+						output.mesh ( output.given, bent );
 					else
-						drawing_pictures ( in, *output, kept, frame, i, 1 );
+						drawing_pictures ( in, output, kept, frame, i, 1 );
 
 					break;
 
@@ -209,11 +239,11 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 	rope_looks_flat ( in, frame, ropes );
 
-	for ( int32_t i = 0; output->shape && i < ropes.count ( ); i++ )
-		output->shape ( output->given, ropes [ i ] );
+	for ( int32_t i = 0; output.shape && i < ropes.count ( ); i++ )
+		output.shape ( output.given, ropes [ i ] );
 
-	if ( output->lights && drawing_lights_2d ( in, frame, kept, lighting ) )
-		output->lights ( output->given, lighting, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+	if ( output.lights && drawing_lights_2d ( in, frame, kept, lighting ) )
+		output.lights ( output.given, lighting, width, height );
 
 }
 
@@ -642,7 +672,7 @@ void play::drawing_meshes ( world::system_context& context ) {
 	graphics::scene_keep& kept = *output->kept;
 	float width = static_cast < float > ( facts.width );
 	float height = static_cast < float > ( facts.height );
-	int32_t count = drawing_seats ( in, seats );
+	int32_t count = drawing_seats ( in, in.types.camera_3d, seats );
 	lathe::quality_3d quality = quality_find ( in );
 
 	if ( count > 0 ) {
@@ -669,20 +699,17 @@ void play::drawing_meshes ( world::system_context& context ) {
 
 		quality_eye ( quality, eye );
 
-		float left = stock::round ( stock::saturate ( eye.part [ 0 ] ) * width );
-		float top = stock::round ( stock::saturate ( eye.part [ 1 ] ) * height );
-		float wide = stock::round ( stock::saturate ( eye.part [ 0 ] + eye.part [ 2 ] ) * width ) - left;
-		float high = stock::round ( stock::saturate ( eye.part [ 1 ] + eye.part [ 3 ] ) * height ) - top;
+		drawing_box box;
 
-		if ( wide < 1.0f || high < 1.0f )
+		if ( !drawing_part ( { eye.part [ 0 ], eye.part [ 1 ], eye.part [ 2 ], eye.part [ 3 ] }, width, height, box ) )
 			continue;
 
 		graphics::scene_view& view = i == 0 ? kept.view : kept.others [ i - 1 ];
 
-		drawing_view_fill ( in, eye, wide / high, kept, view );
+		drawing_view_fill ( in, eye, box.width / box.height, kept, view );
 		quality_light ( quality, view.light );
 		view.time = facts.time;
-		output->scene ( output->given, view, left, top, wide, high );
+		output->scene ( output->given, view, box.left, box.top, box.width, box.height );
 
 	}
 
@@ -732,27 +759,38 @@ void play::drawing_into_pictures ( world::world& in, double time, graphics::scen
 
 }
 
-bool play::drawing_whole ( const lathe::camera_3d& lens ) {
+bool play::drawing_whole ( const lathe::vector4& view ) {
 
-	return lens.view.x <= 0.0f && lens.view.y <= 0.0f && lens.view.x + lens.view.z >= 1.0f && lens.view.y + lens.view.w >= 1.0f;
+	return view.x <= 0.0f && view.y <= 0.0f && view.x + view.z >= 1.0f && view.y + view.w >= 1.0f;
 
 }
 
-int32_t play::drawing_seats ( world::world& in, drawing_seat* out ) {
+bool play::drawing_part ( const lathe::vector4& view, float width, float height, drawing_box& out ) {
+
+	out.left = stock::round ( stock::saturate ( view.x ) * width );
+	out.top = stock::round ( stock::saturate ( view.y ) * height );
+	out.width = stock::round ( stock::saturate ( view.x + view.z ) * width ) - out.left;
+	out.height = stock::round ( stock::saturate ( view.y + view.w ) * height ) - out.top;
+
+	return out.width >= 1.0f && out.height >= 1.0f;
+
+}
+
+int32_t play::drawing_seats ( world::world& in, int32_t cameras, drawing_seat* out ) {
 
 	world::query_walk walk;
 	world::query_chunk chunk;
-	world::entity behind = shots_best ( in, in.types.camera_3d );
+	world::entity behind = shots_best ( in, cameras );
 	int32_t count = 1;
-	bool any = shots_whole ( in, behind, in.types.camera_3d );
+	bool any = shots_whole ( in, behind, cameras );
 
-	while ( world::query_each ( in, in.types.camera_3d, walk, chunk ) ) {
+	while ( world::query_each ( in, cameras, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			drawing_seat one { chunk.ids [ r ], world::scene_key ( in, chunk.ids [ r ] ) };
 
-			if ( world::world_has ( in, one.one, in.types.camera_picture ) || shots_whole ( in, one.one, in.types.camera_3d ) )
+			if ( ( cameras == in.types.camera_3d && world::world_has ( in, one.one, in.types.camera_picture ) ) || shots_whole ( in, one.one, cameras ) )
 				continue;
 
 			if ( count == DRAWING_EYES_MOST && one.key > out [ count - 1 ].key )

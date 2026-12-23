@@ -134,7 +134,7 @@ void tests::framing_flat_cameras_follow_layers_as_they_change ( check& report ) 
 	world::schedule plan;
 	code::module_output output;
 	drawing_seen seen;
-	play::lineup_state lined;
+	play::lineup_shelf lined;
 	lathe::view facts;
 	lathe::camera_layers kept;
 

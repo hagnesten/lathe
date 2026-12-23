@@ -2009,6 +2009,7 @@
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
     <ClCompile Include="src\workshop\shooting\shooting.cpp" />
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp" />
+    <ClCompile Include="src\workshop\splitting\splitting.cpp" />
     <ClCompile Include="src\workshop\stances\stances.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
@@ -4231,6 +4232,7 @@
     <ClInclude Include="src\workshop\shipping\shipping.h" />
     <ClInclude Include="src\workshop\shooting\shooting.h" />
     <ClInclude Include="src\workshop\skeletons\skeletons.h" />
+    <ClInclude Include="src\workshop\splitting\splitting.h" />
     <ClInclude Include="src\workshop\stances\stances.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />

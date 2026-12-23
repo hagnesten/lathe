@@ -24,6 +24,15 @@ void play::lineup_clear ( lineup_state& state ) {
 
 }
 
+void play::lineup_anew ( lineup_shelf& shelf ) {
+
+	shelf.whole.edition = 0;
+
+	for ( lineup_state& part : shelf.parts )
+		part.edition = 0;
+
+}
+
 void play::lineup_update ( lineup_state& state, world::world& in, const drawing_frame& frame ) {
 
 	float affine [ 6 ] = { };

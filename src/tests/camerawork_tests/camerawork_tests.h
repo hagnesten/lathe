@@ -1,8 +1,10 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "code/live/screen/screen.h"
 #include "code/loader/host/host.h"
 #include "play/drawing/drawing.h"
+#include "play/lineup/lineup.h"
 #include "world/schedule/schedule.h"
 #include "world/world/world.h"
 
@@ -20,6 +22,17 @@ namespace tests {
 		lathe::camera_2d lens;
 		lathe::follow_2d follow;
 		lathe::tick step;
+
+	};
+
+	struct camerawork_screen {
+
+		camerawork_bench bench;
+		world::schedule plan;
+		code::module_host host;
+		code::live_screen screen;
+		play::lineup_shelf shelf;
+		stock::list < uint8_t > pixels;
 
 	};
 
@@ -50,6 +63,14 @@ namespace tests {
 	void camerawork_scene_view_shows_what_a_camera_sees ( check& report );
 
 	void camerawork_shots_leave_corner_views_alone ( check& report );
+
+	bool camerawork_screen_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	bool camerawork_screen_shows ( const camerawork_screen& on, int32_t x, int32_t y, int32_t red, int32_t green, int32_t blue );
+
+	void camerawork_parts_split_the_screen_between_2d_cameras ( check& report );
+
+	void camerawork_action_puts_a_camera_on_part_of_the_screen ( check& report );
 
 	void camerawork_types_match_the_sdk ( check& report );
 

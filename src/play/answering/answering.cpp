@@ -48,7 +48,7 @@ void play::answering_run ( play_state& state ) {
 	state.telling.quiet = false;
 	state.hearing.moment = hearing_moment::FRAME;
 	world::smoothing_exact ( state.smooth, state.ahead.moved );
-	state.lineup.edition = 0;
+	lineup_anew ( state.lineup );
 
 }
 
@@ -68,6 +68,6 @@ bool play::answering_begin ( play_state& state, const input::device_frame& held 
 void play::answering_end ( play_state& state ) {
 
 	world::ahead_restore ( state.ahead, *state.in );
-	state.lineup.edition = 0;
+	lineup_anew ( state.lineup );
 
 }

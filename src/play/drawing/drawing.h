@@ -49,6 +49,15 @@ namespace play {
 
 	};
 
+	struct drawing_box {
+
+		float left = 0.0f;
+		float top = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+
+	};
+
 	struct drawing_emitter {
 
 		stock::name picture;
@@ -105,6 +114,8 @@ namespace play {
 
 	void drawing_shapes ( world::system_context& context );
 
+	void drawing_flat_view ( world::world& in, const code::module_output& output, const drawing_camera& camera, float width, float height, lineup_state& kept );
+
 	void drawing_pictures ( const world::world& in, const code::module_output& output, const lineup_state& kept, const drawing_frame& frame, int32_t first, int32_t count );
 
 	bool drawing_lit_2d ( world::world& in );
@@ -127,9 +138,11 @@ namespace play {
 
 	void drawing_eye_mix ( const drawing_eye& live, const drawing_eye& other, float share, drawing_eye& out );
 
-	int32_t drawing_seats ( world::world& in, drawing_seat* out );
+	int32_t drawing_seats ( world::world& in, int32_t cameras, drawing_seat* out );
 
-	bool drawing_whole ( const lathe::camera_3d& lens );
+	bool drawing_whole ( const lathe::vector4& view );
+
+	bool drawing_part ( const lathe::vector4& view, float width, float height, drawing_box& out );
 
 	void drawing_look_read ( const world::world& in, world::entity one, drawing_eye& out );
 
