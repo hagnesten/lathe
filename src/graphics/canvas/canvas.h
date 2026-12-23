@@ -76,6 +76,8 @@ namespace graphics {
 		detail_settings detail;
 		scaling_settings scaling;
 		uint64_t camera = 0;
+		stock::name into;
+		int32_t into_size [ 2 ] = { };
 		double time = 0.0;
 		stock::list < models::material_shared > shared;
 		wind_state wind;
@@ -88,6 +90,7 @@ namespace graphics {
 		solid_batch standing;
 		scene_view view;
 		stock::list < scene_view > others;
+		stock::list < scene_view > pictures;
 
 	};
 

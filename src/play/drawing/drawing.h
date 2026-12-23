@@ -13,6 +13,7 @@
 #define DRAWING_MESHES_SYSTEM "lathe_draw_meshes"
 #define DRAWING_HEIGHT 10.0f
 #define DRAWING_EYES_MOST 16
+#define DRAWING_PICTURES_MOST 8
 #define DRAWING_PARTICLE_RATE_MOST 1000000.0f
 
 namespace play {
@@ -126,6 +127,8 @@ namespace play {
 	void drawing_look_read ( const world::world& in, world::entity one, drawing_eye& out );
 
 	void drawing_eye_read ( world::world& in, const drawing_seat& from, drawing_eye& out );
+
+	void drawing_into_pictures ( world::world& in, double time, graphics::scene_keep& kept );
 
 	void drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept );
 

@@ -2,9 +2,13 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "os/files/folders/folders.h"
+#include "graphics/offscreen/offscreen.h"
 #include "play/drawing/drawing.h"
 #include "sdk/lathe/lathe.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+#include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "world/store/store.h"
@@ -154,6 +158,87 @@ void tests::living_pictures_come_from_the_components ( check& report ) {
 
 }
 
+bool tests::living_seen_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	graphics::scene_view view;
+	stock::matrix4 place = stock::translation ( { -0.5f, 0.0f, 0.0f } ) * stock::scaling ( { 1.0f, 2.0f, 0.01f } );
+	stock::matrix4 both = stock::perspective ( 2.0f * stock::atan ( 1.0f / 3.0f ), 1.0f, 0.1f, 100.0f ) * stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+
+	paint.content_root = static_cast < materials_case* > ( given )->root;
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		view.light.sun_color [ c ] = 0.0f;
+		view.light.ambient [ c ] = 0.0f;
+
+	}
+
+	view.items.push ( materials_pane ( "gray.material", 1.0f, 0.0f ) );
+	stock::bytes_copy ( view.items [ 0 ].model, &place, 64 );
+	view.into = stock::name ( "pond" );
+	view.into_size [ 0 ] = 64;
+	view.into_size [ 1 ] = 64;
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, 0.0f, 0.0f ) && materials_fill ( paint, list, given );
+
+}
+
+void tests::living_cameras_draw_into_pictures ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && living_begin ( report, one ) && report.expect ( materials_write ( one, "gray.material", "lathe material 1\ncolor 0 0 0 1\nrough 1\nglow 1 1 1 1\nglow_strength 0.25\n" ), "and a glowing one" ) ) {
+
+		bool drawn = graphics::offscreen_draw ( on, one.size, one.size, nullptr, living_seen_fill, &one, pixels, why, 1 );
+
+		report.expect ( drawn && pixels.count ( ) == one.size * one.size * 4, why.empty ( ) ? "a camera draws into a picture and another shows it" : why.get ( ) );
+
+		if ( drawn )
+			report.expect ( materials_near ( pixels, 24, 137, 137, 137, 1 ) && materials_near ( pixels, 40, 0, 0, 0, 1 ) && materials_near ( pixels, 8, 0, 0, 0, 1 ), "the pane shows, in the same frame, the gray left half and the empty right half the first camera sees" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::living_cameras_with_pictures_stay_off_the_screen ( check& report ) {
+
+	world::world game;
+	play::drawing_seat seats [ DRAWING_EYES_MOST ];
+	graphics::scene_keep kept;
+	lathe::camera_3d lens;
+	lathe::camera_picture picture;
+	world::store_handle handle;
+
+	world::world_start ( game );
+
+	world::entity watching = world::world_create ( game );
+	world::entity playing = world::world_create ( game );
+
+	world::store_text_set ( game.data, handle, "yard" );
+	stock::bytes_copy ( &picture.name, &handle, sizeof ( handle ) );
+	picture.width = 320;
+	picture.height = 2;
+	stock::bytes_copy ( world::world_add ( game, watching, game.types.camera_3d ), &lens, sizeof ( lens ) );
+	stock::bytes_copy ( world::world_add ( game, watching, game.types.camera_picture ), &picture, sizeof ( picture ) );
+	stock::bytes_copy ( world::world_add ( game, playing, game.types.camera_3d ), &lens, sizeof ( lens ) );
+	report.expect ( play::drawing_seats ( game, seats ) == 1 && seats [ 0 ].one == playing, "the first camera draws into a picture, so the second fills the screen" );
+	play::drawing_into_pictures ( game, 0.0, kept );
+	play::drawing_into_pictures ( game, 0.0, kept );
+	report.expect ( kept.pictures.count ( ) == 1 && kept.pictures [ 0 ].into == stock::name ( "yard" ) && kept.pictures [ 0 ].into_size [ 0 ] == 320 && kept.pictures [ 0 ].into_size [ 1 ] == LIVING_SIDE_LEAST, "one picture is asked for, 320 wide and no less than 8 high" );
+	world::world_remove ( game, watching, game.types.camera_picture );
+	play::drawing_into_pictures ( game, 0.0, kept );
+	report.expect ( kept.pictures.empty ( ) && play::drawing_seats ( game, seats ) == 1 && seats [ 0 ].one == watching, "without it the camera is an ordinary one again" );
+
+}
+
 void tests::living_pictures_match_on_the_graphics_card ( check& report ) {
 
 	gpu_session session;
@@ -197,6 +282,8 @@ void tests::living_tests ( suite& into ) {
 	into.add ( "living_pictures_read_their_neighbors", living_pictures_read_their_neighbors );
 	into.add ( "living_pictures_say_what_is_wrong", living_pictures_say_what_is_wrong );
 	into.add ( "living_pictures_come_from_the_components", living_pictures_come_from_the_components );
+	into.add ( "living_cameras_draw_into_pictures", living_cameras_draw_into_pictures );
+	into.add ( "living_cameras_with_pictures_stay_off_the_screen", living_cameras_with_pictures_stay_off_the_screen );
 	into.add ( "living_pictures_match_on_the_graphics_card", living_pictures_match_on_the_graphics_card );
 
 }

@@ -349,6 +349,15 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::camera_picture > [ ] = {
+
+		ROWS_FIELD ( lathe::camera_picture, name, .tip = "What materials call what this camera sees: a picture field holding live:NAME shows it" ),
+		ROWS_FIELD ( lathe::camera_picture, width, .least = 8.0, .most = 4096.0, .tip = "How many pixels it is wide" ),
+		ROWS_FIELD ( lathe::camera_picture, height, .least = 8.0, .most = 4096.0, .tip = "How many pixels it is high" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::live_picture > [ ] = {
 
 		ROWS_FIELD ( lathe::live_picture, name, .tip = "What materials call it: a picture field holding live:NAME shows it" ),

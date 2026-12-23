@@ -25,6 +25,12 @@ namespace tests {
 
 	void living_pictures_come_from_the_components ( check& report );
 
+	bool living_seen_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void living_cameras_draw_into_pictures ( check& report );
+
+	void living_cameras_with_pictures_stay_off_the_screen ( check& report );
+
 	void living_pictures_match_on_the_graphics_card ( check& report );
 
 	void living_tests ( suite& into );

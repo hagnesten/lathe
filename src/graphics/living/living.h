@@ -27,6 +27,8 @@ namespace graphics {
 
 	extern const char* const living_shader_source;
 
+	extern const char* const living_show_source;
+
 	struct living_item {
 
 		stock::name name;
@@ -49,6 +51,7 @@ namespace graphics {
 		double time = 0.0;
 		int64_t steps = 0;
 		int32_t idle = 0;
+		uint32_t shown_from = 0;
 
 	};
 
@@ -69,6 +72,8 @@ namespace graphics {
 		stock::list < living_slot > slots;
 		gpu::shader keep;
 		gpu::pipeline keep_pipeline;
+		gpu::shader show;
+		gpu::pipeline show_pipeline;
 		gpu::bind_layout layouts [ 4 ];
 		int32_t before_binding = 0;
 		int32_t after_binding = 0;
@@ -88,9 +93,13 @@ namespace graphics {
 
 	void living_fill ( mesh_drawer& drawer, living_slot& into );
 
-	bool living_make ( mesh_drawer& drawer, living_slot& into );
+	bool living_make ( mesh_drawer& drawer, living_slot& into, gpu::texture seen );
 
 	void living_drop ( mesh_drawer& drawer, living_slot& which );
+
+	void living_forget ( mesh_drawer& drawer, living_slot& which );
+
+	living_slot* living_place ( mesh_drawer& drawer, const living_item& asked );
 
 	void living_take ( mesh_drawer& drawer, const living_item& item, double time );
 
@@ -99,6 +108,8 @@ namespace graphics {
 	bool living_step ( mesh_drawer& drawer, gpu::commands list, living_slot& at, gpu::pipeline pipeline, int32_t from );
 
 	bool living_run ( mesh_drawer& drawer, gpu::commands list );
+
+	bool living_show ( mesh_drawer& drawer, gpu::commands list, stock::name name, gpu::texture from, int32_t width, int32_t height );
 
 	gpu::texture living_found ( const mesh_drawer& drawer, const stock::text& path );
 

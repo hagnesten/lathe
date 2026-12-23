@@ -28,6 +28,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.filters.clear ( );
 	view.flares.clear ( );
 	view.living.clear ( );
+	view.into = stock::name ( );
 	view.flare = flare_screen ( );
 	view.moved_over = 0.0;
 	view.running = false;
@@ -934,8 +935,9 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 	float scale = canvas_scale ( paint );
 	int32_t across = view.post.anti_aliasing == POST_SUPERSAMPLE ? 2 : 1;
-	int32_t shown_wide = static_cast < int32_t > ( stock::round ( width * scale ) );
-	int32_t shown_high = static_cast < int32_t > ( stock::round ( height * scale ) );
+	bool kept = !view.into.empty ( );
+	int32_t shown_wide = kept ? stock::clamp ( view.into_size [ 0 ], LIVING_SIDE_LEAST, LIVING_SIDE_MOST ) : static_cast < int32_t > ( stock::round ( width * scale ) );
+	int32_t shown_high = kept ? stock::clamp ( view.into_size [ 1 ], LIVING_SIDE_LEAST, LIVING_SIDE_MOST ) : static_cast < int32_t > ( stock::round ( height * scale ) );
 	int32_t samples = sampling_fit ( paint.on, sampling_of ( view.post.anti_aliasing ) );
 
 	if ( shown_wide <= 0 || shown_high <= 0 )
@@ -972,8 +974,12 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	request.view = view;
 	request.view.first_marked = marking_last ( request.view.items );
 	request.target = target;
-	request.size [ 0 ] = width * scale;
-	request.size [ 1 ] = height * scale;
+	request.size [ 0 ] = kept ? 0.0f : width * scale;
+	request.size [ 1 ] = kept ? 0.0f : height * scale;
+
+	if ( kept )
+		return true;
+
 	canvas_place ( paint, x, y, request.place [ 0 ], request.place [ 1 ] );
 	canvas_sprite ( paint, size.shown_width > 0 ? paint.targets [ target ].shown : paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
 
@@ -1289,6 +1295,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		if ( fine && target.shown.value )
 			fine = enlarging_draw ( paint.post, list, target.color, target.shown, request.view.scaling.sharp );
+
+		if ( fine && !request.view.into.empty ( ) )
+			fine = living_show ( paint.meshes, list, request.view.into, target.shown.value ? target.shown : target.color, request.view.into_size [ 0 ], request.view.into_size [ 1 ] );
 
 	}
 

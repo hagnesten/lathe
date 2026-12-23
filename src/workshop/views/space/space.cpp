@@ -750,6 +750,11 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		view.light.time = static_cast < float > ( play::drawing_seconds ( open, 0.0 ) );
 		play::solids_gather ( open, made.space_kept.standing );
 		view.standing = &made.space_kept.standing;
+		play::drawing_into_pictures ( open, static_cast < double > ( view.light.time ), made.space_kept );
+
+		for ( const graphics::scene_view& one : made.space_kept.pictures )
+			graphics::canvas_scene ( paint, one, 0.0f, 0.0f, 0.0f, 0.0f );
+
 		play::drawing_files_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::sloshing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::trailing_gather ( open, origin, LATHE_LAYERS_ALL, view.ribbons, view.items );

@@ -590,7 +590,16 @@ void play::drawing_meshes ( world::system_context& context ) {
 	float height = static_cast < float > ( facts.height );
 	int32_t count = drawing_seats ( in, seats );
 	lathe::quality_3d quality = quality_find ( in );
-	bool gathered = false;
+
+	if ( count > 0 ) {
+
+		solids_gather ( in, kept.standing );
+		drawing_into_pictures ( in, facts.time, kept );
+
+		for ( const graphics::scene_view& one : kept.pictures )
+			output->scene ( output->given, one, 0.0f, 0.0f, 0.0f, 0.0f );
+
+	}
 
 	while ( kept.others.count ( ) < count - 1 )
 		kept.others.push ( graphics::scene_view ( ) );
@@ -612,16 +621,56 @@ void play::drawing_meshes ( world::system_context& context ) {
 
 		graphics::scene_view& view = i == 0 ? kept.view : kept.others [ i - 1 ];
 
-		if ( !gathered )
-			solids_gather ( in, kept.standing );
-
-		gathered = true;
 		drawing_view_fill ( in, eye, wide / high, kept, view );
 		quality_light ( quality, view.light );
 		view.time = facts.time;
 		output->scene ( output->given, view, left, top, wide, high );
 
 	}
+
+}
+
+void play::drawing_into_pictures ( world::world& in, double time, graphics::scene_keep& kept ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	lathe::quality_3d quality = quality_find ( in );
+	int32_t count = 0;
+
+	while ( world::query_each ( in, in.types.camera_picture, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count && count < DRAWING_PICTURES_MOST; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			lathe::camera_picture picture;
+			drawing_eye eye;
+
+			world::cells_read ( in, one, in.types.camera_picture, picture );
+
+			stock::name name ( world::cells_text ( in, picture.name ) );
+
+			if ( name.empty ( ) || !world::world_has ( in, one, in.types.camera_3d ) || !world::world_shown ( in, one ) )
+				continue;
+
+			if ( kept.pictures.count ( ) == count )
+				kept.pictures.push ( graphics::scene_view ( ) );
+
+			graphics::scene_view& view = kept.pictures [ count++ ];
+
+			view.into_size [ 0 ] = stock::clamp ( picture.width, LIVING_SIDE_LEAST, LIVING_SIDE_MOST );
+			view.into_size [ 1 ] = stock::clamp ( picture.height, LIVING_SIDE_LEAST, LIVING_SIDE_MOST );
+			drawing_eye_read ( in, { one, world::scene_key ( in, one ) }, eye );
+			quality_eye ( quality, eye );
+			drawing_view_fill ( in, eye, static_cast < float > ( view.into_size [ 0 ] ) / static_cast < float > ( view.into_size [ 1 ] ), kept, view );
+			quality_light ( quality, view.light );
+			view.time = time;
+			view.into = name;
+
+		}
+
+	}
+
+	kept.pictures.cut ( count );
 
 }
 
@@ -645,6 +694,9 @@ int32_t play::drawing_seats ( world::world& in, drawing_seat* out ) {
 
 			drawing_seat one { chunk.ids [ r ], world::scene_key ( in, chunk.ids [ r ] ) };
 			lathe::camera_3d lens;
+
+			if ( world::world_has ( in, one.one, in.types.camera_picture ) )
+				continue;
 
 			world::cells_read ( in, one.one, in.types.camera_3d, lens );
 
@@ -695,6 +747,9 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			drawing_seat one { chunk.ids [ r ], world::scene_key ( in, chunk.ids [ r ] ) };
+
+			if ( world::world_has ( in, one.one, in.types.camera_picture ) )
+				continue;
 
 			if ( !any || one.key < first.key )
 				first = one;

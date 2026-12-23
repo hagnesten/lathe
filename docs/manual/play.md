@@ -780,6 +780,17 @@ A saved file is used at once, and a mistake is named in the Console while the la
 
 A filter can also be drawn as a [graph](materials.md#material-graphs) instead of written: `graph_new path=graphs/dusk.wires for=filter` makes one with a `filter` node, which says what the picture becomes, and shows it in the Material Graph view. Every node for numbers, shapes, vectors and patterns works in it, and the Filter group has the picture so far, the place on the screen, the distance ahead, marks and the component's picture. Name the `.wires` file in `file` like any other filter.
 
+### A camera in a picture
+
+A `camera_picture` beside a `camera_3d` draws what that camera sees into a picture instead of on the screen: a monitor, a scope, a rear mirror, a portrait of the player in a menu. Any picture field of a material shows it as `live:` and its name; `glow_picture "live:yard"` with a black `color` gives a lit screen.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `name` | empty | what materials call it |
+| `width`, `height` | 512 | its size in pixels, 8 to 4096; the camera sees as wide as their ratio says |
+
+The camera has its own look: everything that goes on a camera's entity works on it, and the picture holds what comes out at the end. The pictures are drawn before the cameras of the screen, so a monitor is never a frame late, except that a camera sees its own screen as it was the frame before. Each draws the scene once more, so keep them small, or give one a [`resolution_3d`](#resolution) where it costs too much. Up to 8 work at once, and the Scene view shows them too.
+
 ### Zones
 A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `hues_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.
 
