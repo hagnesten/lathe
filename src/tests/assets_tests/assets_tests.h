@@ -29,6 +29,8 @@ namespace tests {
 
 	void content_import_action_brings_files_into_the_game ( check& report );
 
+	void assets_changes_beside_a_model_reload_it ( check& report );
+
 	void dialog_splits_picked_files ( check& report );
 
 	void dialog_makes_a_folder_picker ( check& report );

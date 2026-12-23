@@ -100,6 +100,7 @@ int32_t program::tailing_take ( tailing_state& state, const stock::list < os::wa
 		} else {
 
 			names.push ( content::sidecars_is ( one.path ) ? content::sidecars_source ( one.path ) : one.path );
+			tailing_models ( state, names );
 
 		}
 
@@ -134,6 +135,29 @@ int32_t program::tailing_frame ( tailing_state& state, ship::player_state& playe
 		return 0;
 
 	return tailing_take ( state, changes, played, paint, said );
+
+}
+
+void program::tailing_models ( tailing_state& state, stock::list < stock::text >& names ) {
+
+	stock::list < stock::text > resting;
+	stock::text name = names [ 0 ];
+	bool part = stock::equal_folded ( stock::path_extension ( name ).get ( ), "mtl" ) || stock::equal_folded ( stock::path_extension ( name ).get ( ), "bin" );
+
+	if ( !part && content::kinds_of ( name ) != content::asset_kind::PICTURE )
+		return;
+
+	if ( content::links_scan ( state.links, state.source ) )
+		content::links_resting ( state.links, stock::path_join ( state.source, name ), resting );
+
+	for ( const stock::text& full : resting ) {
+
+		stock::text model;
+
+		if ( stock::path_relative_to ( full, state.source, model ) )
+			names.push ( model );
+
+	}
 
 }
 
@@ -195,5 +219,6 @@ void program::tailing_stop ( tailing_state& state ) {
 		content::following_stop ( state.folder );
 
 	state.folder = stock::text ( );
+	state.links = content::asset_links ( );
 
 }

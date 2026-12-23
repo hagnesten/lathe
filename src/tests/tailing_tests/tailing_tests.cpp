@@ -173,6 +173,14 @@ void tests::tailing_reloads_a_shipped_game ( check& report ) {
 			report.same ( program::tailing_take ( tail, changes, played, paint, said ), 0, "a removed file reloads nothing" );
 			changes [ 0 ] = defaults;
 			report.same ( program::tailing_take ( tail, changes, played, paint, said ), 1, "changed defaults of a folder reload what is in it" );
+
+			stock::list < stock::text > names;
+
+			build_write ( game, "art/crate.obj", "mtllib crate.mtl\nusemtl wood\n" );
+			build_write ( game, "art/crate.mtl", "newmtl wood\nmap_Kd hero.png\n" );
+			names.push ( stock::text ( "art/hero.png" ) );
+			program::tailing_models ( tail, names );
+			report.expect ( names.count ( ) == 2 && names [ 1 ] == "art/crate.obj", "a changed picture brings along the model that wears it" );
 			report.expect ( ship::player_ticks ( played, 3, nullptr ) && played.play.ticks == 3, "and the game plays on through all of it" );
 
 		}

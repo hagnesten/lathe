@@ -2389,6 +2389,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 
 	bool rescan = false;
 	stock::group < stock::text > changed;
+	stock::list < stock::text > resting;
 
 	reload.clear ( );
 
@@ -2420,6 +2421,16 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 
 		if ( ( cuts || content::kinds_of ( source ) != content::asset_kind::NONE ) && ( side ? os::file_exists ( source ) : one.change != os::watch_change::REMOVED ) && changed.add ( source ) )
 			reload.push ( source );
+
+		if ( one.change != os::watch_change::REMOVED ) {
+
+			content::links_resting ( made.intake.links, source, resting );
+
+			for ( const stock::text& model : resting )
+				if ( changed.add ( model ) )
+					reload.push ( model );
+
+		}
 
 		if ( content::ruling_is ( path ) )
 			made.defaults_changed.push ( stock::path_parent ( path ) );

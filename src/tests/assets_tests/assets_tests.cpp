@@ -800,6 +800,56 @@ void tests::assets_changes_rescan_and_reload ( check& report ) {
 
 }
 
+void tests::assets_changes_beside_a_model_reload_it ( check& report ) {
+
+	const char* paths [ 4 ] [ 2 ] = { { "art/crate.mtl", "art/crate.obj" }, { "art/skins/paint.png", "art/crate.obj" }, { "art/shape.bin", "art/crate.gltf" }, { "art/skins/bark.png", "art/crate.gltf" } };
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+
+	workshop::actions_builtin ( registry );
+	at.game = &opened;
+	made.registry = &registry;
+	made.at = &at;
+	os::folder_create ( stock::path_join ( game, "art/skins" ) );
+	build_write ( game, "art/skins/paint.png", "one" );
+	build_write ( game, "art/skins/bark.png", "one" );
+	build_write ( game, "art/shape.bin", "one" );
+	build_write ( game, "art/crate.mtl", "newmtl wood\nmap_Kd skins/paint.png\n" );
+	build_write ( game, "art/crate.obj", "mtllib crate.mtl\nusemtl wood\n" );
+	build_write ( game, "art/crate.gltf", "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"uri\": \"shape.bin\", \"byteLength\": 3 } ], \"images\": [ { \"uri\": \"skins/bark.png\" } ] }" );
+	workshop::shell_assets ( made );
+	assets_settle ( made );
+
+	for ( const auto& one : paths ) {
+
+		stock::list < os::watch_event > changes;
+		stock::list < stock::text > reload;
+		os::watch_event edited;
+
+		edited.change = os::watch_change::CHANGED;
+		edited.path = stock::text ( one [ 0 ] );
+		changes.push ( edited );
+		workshop::shell_files_changed ( made, game, changes, reload );
+		assets_settle ( made );
+		report.expect ( reload.has ( stock::path_join ( game, one [ 1 ] ) ), stock::writer ( ).add ( "a change to " ).add ( one [ 0 ] ).add ( " reloads " ).add ( one [ 1 ] ).take ( ).get ( ) );
+		report.expect ( !reload.has ( stock::path_join ( game, one [ 1 ] == paths [ 0 ] [ 1 ] ? "art/crate.gltf" : "art/crate.obj" ) ), "and not the model that does not use it" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::dialog_splits_picked_files ( check& report ) {
 
 	const wchar_t one [ ] = L"C:\\art\\hero.png\0\0";
@@ -949,5 +999,6 @@ void tests::assets_tests ( suite& into ) {
 	into.add ( "assets_thumbnails_load_in_the_background", assets_thumbnails_load_in_the_background );
 	into.add ( "assets_pictures_make_room", assets_pictures_make_room );
 	into.add ( "assets_changes_rescan_and_reload", assets_changes_rescan_and_reload );
+	into.add ( "assets_changes_beside_a_model_reload_it", assets_changes_beside_a_model_reload_it );
 
 }

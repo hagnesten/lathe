@@ -95,6 +95,8 @@ namespace content {
 
 	int32_t links_find ( const asset_links& links, const stock::text& path );
 
+	void links_resting ( const asset_links& links, const stock::text& path, stock::list < stock::text >& out );
+
 	int32_t links_resolve ( const asset_links& links, const link_file& from, const link_mention& mention );
 
 	void links_use ( asset_links& links, int32_t user, int32_t used );

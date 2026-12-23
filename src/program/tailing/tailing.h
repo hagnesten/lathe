@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "content/cooking/serving/serving.h"
+#include "content/links/links.h"
 #include "graphics/canvas/canvas.h"
 #include "os/files/watching/watching.h"
 #include "ship/player/player.h"
@@ -16,6 +17,7 @@ namespace program {
 		stock::text source;
 		stock::text folder;
 		content::serving_hold served;
+		content::asset_links links;
 		os::folder_watch watch;
 
 		tailing_state ( ) = default;
@@ -35,6 +37,8 @@ namespace program {
 	int32_t tailing_take ( tailing_state& state, const stock::list < os::watch_event >& changes, ship::player_state& played, graphics::canvas& paint, stock::text& said );
 
 	int32_t tailing_frame ( tailing_state& state, ship::player_state& played, graphics::canvas& paint, stock::text& said );
+
+	void tailing_models ( tailing_state& state, stock::list < stock::text >& names );
 
 	void tailing_say ( const stock::text& words );
 

@@ -402,6 +402,37 @@ int32_t content::links_find ( const asset_links& links, const stock::text& path 
 
 }
 
+void content::links_resting ( const asset_links& links, const stock::text& path, stock::list < stock::text >& out ) {
+
+	stock::list < int32_t > near;
+	int32_t first = links_find ( links, path );
+
+	out.clear ( );
+
+	if ( first >= 0 )
+		near.push ( first );
+
+	for ( int32_t i = 0; i < near.count ( ); i++ ) {
+
+		for ( int32_t user : links.files [ near [ i ] ].users ) {
+
+			const link_file& one = links.files [ user ];
+			bool model = one.kind == asset_kind::MODEL;
+
+			if ( ( !model && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "mtl" ) ) || near.has ( user ) )
+				continue;
+
+			near.push ( user );
+
+			if ( model )
+				out.push ( one.path );
+
+		}
+
+	}
+
+}
+
 int32_t content::links_resolve ( const asset_links& links, const link_file& from, const link_mention& mention ) {
 
 	stock::text folder = stock::path_parent ( from.path );
