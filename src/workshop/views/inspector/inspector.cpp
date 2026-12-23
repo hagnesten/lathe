@@ -187,6 +187,9 @@ void workshop::views_inspector_pattern ( shell& made, stock::text& pending ) {
 	if ( shell_icon_tool ( made, "Apply the copy's changes to the pattern", "pattern_apply", gui::glyph::SAVE, gui::tone::NONE, shown.copy_changed && !shown.path.empty ( ) ) )
 		pending = action_line ( "pattern_apply" ).entity ( "id", made.selected ).take ( );
 
+	if ( shell_icon_tool ( made, "Unpack: stop following the pattern", "pattern_unpack", gui::glyph::LINK, gui::tone::NONE ) )
+		pending = action_line ( "pattern_unpack" ).entity ( "id", made.selected ).take ( );
+
 	gui::end ( ui );
 	gui::end ( ui );
 

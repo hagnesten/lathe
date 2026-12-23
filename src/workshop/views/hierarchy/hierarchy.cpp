@@ -332,6 +332,11 @@ void workshop::views_hierarchy_pick ( shell& made, world::entity one, const stoc
 
 	}
 
+	world::pattern_tag tag;
+
+	if ( world::patterns_tag ( in, one, tag ) && tag.instance == id )
+		gui::with_icon ( ui, before, views_hierarchy_glyph ( in, one ), gui::tone::ACCENT );
+
 	bool hovered = ui.nodes [ before ].hovered && clicked != TREE_FOLDED;
 	stock::text others = views_sharing_choosers ( made, id );
 
