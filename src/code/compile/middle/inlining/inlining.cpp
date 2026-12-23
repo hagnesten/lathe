@@ -440,7 +440,7 @@ void code::inlining_prepare ( ir_module& module, int32_t index, int32_t depth ) 
 	stock::list < int32_t > calls;
 	bool changed = false;
 
-	if ( module.functions [ index ].stage != ir_stage::WRITTEN )
+	if ( module.functions [ index ].stage != ir_stage::WRITTEN || module.functions [ index ].pinned )
 		return;
 
 	module.functions [ index ].stage = ir_stage::WORKING;

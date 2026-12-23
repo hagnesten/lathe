@@ -5,6 +5,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/exceptions/guards/guards.h"
 #include "code/compile/front/exceptions/support/support.h"
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/declarations/special/special.h"
@@ -367,6 +368,8 @@ void code::cleanup_run ( translation& t, const cleanup_entry& one, int32_t landi
 		case cleanup_kind::MEMORY: dynamic_give_back ( t, t.emissions [ t.emit ].releases [ one.extra ], place ); break;
 		case cleanup_kind::GUARD: statics_let_guard ( t, one.address ); break;
 		case cleanup_kind::UNTHROWN: lower_call ( t, ir_type::NONE, -1, images_outside ( t, SUPPORT_FREE, ir_symbol_kind::FUNCTION ), &one.address, 1 ); break;
+		case cleanup_kind::FINALLY: guards_run ( t, one.extra ); break;
+		case cleanup_kind::FINISHING: guards_lift_stack ( t, one.extra ); break;
 		case cleanup_kind::CAUGHT: support_call ( t, SUPPORT_CATCH_END, one.address, landing >= 0 ? landing : lower_constant ( t, ir_type::I64, 0 ) ); break;
 
 	}

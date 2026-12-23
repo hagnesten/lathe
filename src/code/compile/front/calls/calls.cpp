@@ -359,6 +359,18 @@ void code::calls_check_vector ( translation& t, int32_t function_type, bool memb
 
 }
 
+bool code::calls_returns_twice ( const translation& t, int32_t symbol ) {
+
+	const char* const names [ ] = { "_setjmp", "_setjmpex", "setjmp", "sigsetjmp", "__sigsetjmp", "getcontext", "vfork" };
+
+	for ( const char* name : names )
+		if ( symbol >= 0 && t.module.symbols [ symbol ].name == name )
+			return true;
+
+	return false;
+
+}
+
 code::operand code::calls_emit ( translation& t, int32_t function_type, bool member, int32_t this_value, int32_t callee_value, int32_t symbol, stock::list < operand >& arguments, int32_t hidden, int32_t place ) {
 
 	const type_entry type = types_at ( t.types, function_type );
@@ -430,6 +442,15 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	passing_finish ( t, call );
 	cleanup_let_go ( t, depth );
+
+	if ( lower_function ( t ) && calls_returns_twice ( t, symbol ) ) {
+
+		lower_function ( t )->pinned = true;
+
+		if ( !linux && call.values.count ( ) == 1 )
+			call.values.push ( ir_outgoing ( *lower_function ( t ), 0, 0 ) );
+
+	}
 
 	int32_t called = lower_call ( t, passing_result ( t, result, member ), callee_value, callee_value >= 0 ? -1 : symbol, call.values.data ( ), call.values.count ( ) );
 

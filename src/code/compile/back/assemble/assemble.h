@@ -30,6 +30,7 @@ namespace code {
 		stock::list < assembled_relocation > relocations;
 		stock::list < encoded_place > places;
 		stock::list < encoded_move > moves;
+		stock::list < encoded_guard > guards;
 		stock::list < int64_t > homes;
 		stock::list < uint8_t > unwind;
 		stock::list < int32_t > landing;
@@ -68,6 +69,8 @@ namespace code {
 
 	bool assemble_epilogue ( encode_output& out, const assemble_frame& frame, int32_t fail_label );
 
+	void assemble_guarded ( encode_output& out, int32_t start, int32_t guard );
+
 	bool assemble_body ( machine_function& from, const assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, int32_t& prologue, stock::list < uint8_t >& codes, stock::writer& why );
 
 	void assemble_listing ( encode_output& out, const ir_listing& listing );
@@ -79,6 +82,8 @@ namespace code {
 	void assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, bool based, stock::list < uint8_t >& out );
 
 	void assemble_push32 ( stock::list < uint8_t >& out, uint32_t value );
+
+	void assemble_name_handler ( const ir_function& from, assembled_function& out );
 
 	void assemble_handler ( const ir_function& from, assembled_function& out );
 

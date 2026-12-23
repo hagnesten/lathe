@@ -177,6 +177,7 @@ namespace code {
 
 		stock::list < machine_instruction > code;
 		int32_t source = -1;
+		int32_t guard = -1;
 
 	};
 
@@ -226,6 +227,7 @@ namespace code {
 		int32_t place = -1;
 		uint32_t saved = 0;
 		bool guarded = false;
+		bool saves_all = false;
 		int32_t cookie_slot = -1;
 		int32_t exception_slot = -1;
 		const ir_listing* listings = nullptr;

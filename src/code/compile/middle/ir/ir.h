@@ -141,6 +141,7 @@ namespace code {
 		EVALUATING,
 		SET_STACK,
 		LANES,
+		GUARD,
 		COUNT
 
 	};
@@ -175,6 +176,7 @@ namespace code {
 	struct ir_block {
 
 		stock::list < int32_t > code;
+		int32_t guard = -1;
 		bool alive = true;
 
 	};
@@ -228,6 +230,14 @@ namespace code {
 
 	};
 
+	struct ir_guard {
+
+		int32_t parent = -1;
+		int32_t filter = -1;
+		int32_t body = -1;
+
+	};
+
 	enum class ir_stage : uint8_t {
 
 		WRITTEN,
@@ -247,6 +257,7 @@ namespace code {
 		stock::list < ir_home > homes;
 		stock::list < ir_catch > catches;
 		stock::list < ir_pad > pads;
+		stock::list < ir_guard > guards;
 		ir_type result = ir_type::NONE;
 		uint16_t returning = 0;
 		int32_t symbol = -1;
@@ -260,6 +271,7 @@ namespace code {
 		bool wide = false;
 		bool naked = false;
 		bool apart = false;
+		bool pinned = false;
 		ir_stage stage = ir_stage::WRITTEN;
 		int32_t weight = 0;
 

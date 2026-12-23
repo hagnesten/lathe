@@ -202,6 +202,9 @@
     <Filter Include="src\code\compile\back\generate">
       <UniqueIdentifier>{DD8D19B1-8D93-7623-398E-FC404761804A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\guards">
+      <UniqueIdentifier>{264D35A8-05BB-574E-148F-470D9E603416}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\landings">
       <UniqueIdentifier>{8B99D8A8-A810-7E19-19DC-D34619FAD998}</UniqueIdentifier>
     </Filter>
@@ -363,6 +366,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\exceptions">
       <UniqueIdentifier>{BD55F4DB-E81E-2D82-5A29-F0F6CBA3E87A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\exceptions\guards">
+      <UniqueIdentifier>{28EE284E-8D50-49EF-C7ED-5B88C5B9CB50}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\exceptions\pads">
       <UniqueIdentifier>{1CC6EB3C-887E-64DA-6B35-7D45B7957CF4}</UniqueIdentifier>
@@ -702,6 +708,9 @@
     </Filter>
     <Filter Include="src\code\compile\middle\optimize">
       <UniqueIdentifier>{8405F63E-5CED-F76D-5646-AB331169C587}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\pinning">
+      <UniqueIdentifier>{6CFF921E-54CB-61FD-1A76-DBF9F8E713FA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\repeats">
       <UniqueIdentifier>{0BBC5AC2-290E-23BD-4D94-9E8BA1B1B6A5}</UniqueIdentifier>
@@ -4138,6 +4147,9 @@
     <Filter Include="src\tests\grips_tests">
       <UniqueIdentifier>{458F372C-88FB-B486-0313-E817EF070627}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\guards_tests">
+      <UniqueIdentifier>{AE848436-3837-E3CD-9EEA-561F094B5477}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\guessing_tests">
       <UniqueIdentifier>{7666EBFE-55C7-6C65-5B95-B234F1A479E1}</UniqueIdentifier>
     </Filter>
@@ -6048,6 +6060,9 @@
     <ClCompile Include="src\code\compile\back\generate\generate.cpp">
       <Filter>src\code\compile\back\generate</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\guards\guards.cpp">
+      <Filter>src\code\compile\back\guards</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\landings\landings.cpp">
       <Filter>src\code\compile\back\landings</Filter>
     </ClCompile>
@@ -6188,6 +6203,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp">
       <Filter>src\code\compile\front\dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\exceptions\guards\guards.cpp">
+      <Filter>src\code\compile\front\exceptions\guards</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\exceptions\pads\pads.cpp">
       <Filter>src\code\compile\front\exceptions\pads</Filter>
@@ -6500,6 +6518,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\pinning\pinning.cpp">
+      <Filter>src\code\compile\middle\pinning</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\repeats\repeats.cpp">
       <Filter>src\code\compile\middle\repeats</Filter>
@@ -9447,6 +9468,9 @@
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp">
       <Filter>src\tests\grips_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\guards_tests\guards_tests.cpp">
+      <Filter>src\tests\guards_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp">
       <Filter>src\tests\guessing_tests</Filter>
     </ClCompile>
@@ -11276,6 +11300,9 @@
     <ClInclude Include="src\code\compile\back\generate\generate.h">
       <Filter>src\code\compile\back\generate</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\back\guards\guards.h">
+      <Filter>src\code\compile\back\guards</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\back\landings\landings.h">
       <Filter>src\code\compile\back\landings</Filter>
     </ClInclude>
@@ -11419,6 +11446,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\entities\entities.h">
       <Filter>src\code\compile\front\entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\exceptions\guards\guards.h">
+      <Filter>src\code\compile\front\exceptions\guards</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\exceptions\pads\pads.h">
       <Filter>src\code\compile\front\exceptions\pads</Filter>
@@ -11734,6 +11764,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\pinning\pinning.h">
+      <Filter>src\code\compile\middle\pinning</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\repeats\repeats.h">
       <Filter>src\code\compile\middle\repeats</Filter>
@@ -14803,6 +14836,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\grips_tests\grips_tests.h">
       <Filter>src\tests\grips_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\guards_tests\guards_tests.h">
+      <Filter>src\tests\guards_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h">
       <Filter>src\tests\guessing_tests</Filter>

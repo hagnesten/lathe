@@ -30,6 +30,8 @@ namespace code {
 
 	void calls_check_vector ( translation& t, int32_t function_type, bool member, int32_t place );
 
+	bool calls_returns_twice ( const translation& t, int32_t symbol );
+
 	operand calls_emit ( translation& t, int32_t function_type, bool member, int32_t this_value, int32_t callee_value, int32_t symbol, stock::list < operand >& arguments, int32_t hidden, int32_t place );
 
 	int32_t calls_table_address ( translation& t, int32_t address, int32_t record_index, int32_t k );

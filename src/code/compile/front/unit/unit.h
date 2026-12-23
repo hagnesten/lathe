@@ -94,7 +94,9 @@ namespace code {
 		MEMORY,
 		GUARD,
 		CAUGHT,
-		UNTHROWN
+		UNTHROWN,
+		FINALLY,
+		FINISHING
 
 	};
 
@@ -150,6 +152,23 @@ namespace code {
 		int32_t step = -1;
 		bool done = false;
 		stock::list < try_handler > handlers;
+
+	};
+
+	struct guard_entry {
+
+		int32_t parent = -1;
+		int32_t depth = 0;
+		int32_t leave = -1;
+		int32_t body = -1;
+		int32_t choose = -1;
+		int32_t after = -1;
+		int32_t code = -1;
+		int32_t state = -1;
+		int32_t back = -1;
+		int32_t stack = -1;
+		int32_t around = -1;
+		stock::list < int32_t > goes;
 
 	};
 
@@ -294,6 +313,12 @@ namespace code {
 		stock::list < try_entry > tries;
 		stock::list < memory_release > releases;
 		stock::list < pad_step > steps;
+		stock::list < guard_entry > guards;
+		int32_t guard = -1;
+		int32_t held = -1;
+		int32_t finishing = -1;
+		bool filtering = false;
+		bool has_guards = false;
 		int32_t choices = 0;
 		int32_t ending = -1;
 		int32_t leaving = -1;

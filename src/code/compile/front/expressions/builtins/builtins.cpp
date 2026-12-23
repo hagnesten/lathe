@@ -9,6 +9,7 @@
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/exceptions/guards/guards.h"
 #include "code/compile/front/coroutines/running/running.h"
 #include "code/compile/front/fixed_calls/fixed_calls.h"
 #include "code/compile/front/initialize/initialize.h"
@@ -164,6 +165,10 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::COROUTINE_PROMISE:
 		case supplied_kind::COROUTINE_NOTHING:
 			return running_supplied ( t, called.kind, place );
+		case supplied_kind::EXCEPTION_CODE:
+		case supplied_kind::EXCEPTION_PLACE:
+		case supplied_kind::LEFT_EARLY:
+			return guards_supplied ( t, called.kind, place );
 		case supplied_kind::ALIGNED: return expressions_aligned ( t, place );
 		case supplied_kind::SAME_POINTER: return expressions_same_pointer ( t, place );
 		case supplied_kind::ASSUMED: return expressions_assumed ( t );

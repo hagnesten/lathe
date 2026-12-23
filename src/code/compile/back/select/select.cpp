@@ -263,7 +263,7 @@ code::machine_operand code::select_memory ( select_state& s, int32_t address, ui
 
 int32_t code::select_split ( select_state& s ) {
 
-	s.into->blocks.emplace ( );
+	s.into->blocks.emplace ( ).guard = s.into->blocks [ s.current ].guard;
 
 	return s.into->blocks.count ( ) - 1;
 
@@ -434,11 +434,9 @@ void code::select_call ( select_state& s, int32_t value ) {
 	call.condition = ( one.flags & IR_DIRECT ) ? 1 : 0;
 	call.reads = reads;
 	call.clobbers = rules.volatiles;
-	call.unwind = ( one.flags & IR_INVOKE ) ? s.first_block [ static_cast < int32_t > ( one.extra ) ] : -1;
 
-	for ( int32_t i = 0; i < s.from->pads.count ( ) && call.unwind >= 0 && call.pad < 0; i++ )
-		if ( s.from->pads [ i ].block == one.extra )
-			call.pad = i;
+	if ( one.flags & IR_INVOKE )
+		select_unwind ( s, call, static_cast < int32_t > ( one.extra ) );
 
 	s.into->calls = true;
 
@@ -577,6 +575,15 @@ void code::select_bits ( select_state& s, int32_t value ) {
 	select_emit ( s, machine_op::MOV, width, machine_register ( mask, width ), machine_immediate ( width == 8 ? 0x0101010101010101ll : 0x01010101ll, width ) );
 	select_emit ( s, machine_op::IMUL, width, result, machine_register ( mask, width ) );
 	select_emit ( s, machine_op::SHR, width, result, machine_immediate ( width * 8 - 8, 1 ) );
+
+}
+
+void code::select_unwind ( select_state& s, machine_instruction& from, int32_t block ) {
+
+	from.unwind = s.first_block [ block ];
+
+	while ( s.from->pads [ ++from.pad ].block != block )
+		;
 
 }
 
@@ -1319,6 +1326,12 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 			return;
 
+		case ir_op::GUARD:
+
+			select_unwind ( s, select_emit ( s, machine_op::NOP, 8, machine_operand ( ), machine_operand ( ) ), static_cast < int32_t > ( one.extra ) );
+
+			return;
+
 		case ir_op::SEGMENT_LOAD:
 
 			select_emit ( s, machine_op::GS_LOAD, size, machine_register ( select_vreg ( s, value ), size < 4 ? 4 : size ), machine_immediate ( one.number, 4 ) );
@@ -1564,7 +1577,7 @@ void code::select_phis ( select_state& s ) {
 					if ( ( one.op == machine_op::JCC || one.op == machine_op::JMP ) && one.target == s.first_block [ b ] )
 						one.target = holder;
 
-					if ( one.op == machine_op::CALL && one.unwind == s.first_block [ b ] )
+					if ( one.unwind == s.first_block [ b ] )
 						one.unwind = holder;
 
 				}
@@ -1598,7 +1611,7 @@ void code::select_landings ( select_state& s ) {
 
 		for ( machine_instruction& one : s.into->blocks [ b ].code ) {
 
-			if ( one.op != machine_op::CALL || one.unwind < 0 )
+			if ( one.unwind < 0 )
 				continue;
 
 			int32_t known = targets.find ( one.unwind );
@@ -1796,6 +1809,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 		s.first_block [ b ] = out.blocks.count ( );
 		out.blocks.emplace ( ).source = b;
+		out.blocks.back ( ).guard = from.blocks [ b ].guard;
 
 	}
 

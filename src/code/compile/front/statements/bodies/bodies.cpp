@@ -19,6 +19,7 @@
 #include "code/compile/front/coroutines/starting/starting.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/exceptions/guards/guards.h"
 #include "code/compile/front/exceptions/pads/pads.h"
 #include "code/compile/front/exceptions/tries/tries.h"
 #include "code/compile/front/throws/throws.h"
@@ -50,7 +51,8 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 	bool memory = !deduce && passing_in_memory ( t, result, member );
 	ir_type returned = deduce ? ir_type::NONE : passing_result ( t, result, member );
-	bool contains = t.exceptions && one.made != function_made::THUNK && !throws_function ( t, function_index );
+	bool guards = t.exceptions && guards_written ( t, function_index );
+	bool contains = t.exceptions && !guards && one.made != function_made::THUNK && !throws_function ( t, function_index );
 	uint16_t returning = deduce ? 0 : passing_result_flags ( t, result );
 	ir_function& made = t.module.functions [ ir ];
 
@@ -81,6 +83,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	here.deduce_result = deduce;
 	here.passed.system = t.module.system;
 	here.contains = contains;
+	here.has_guards = guards;
 	t.emit = index;
 
 	bool linux = t.module.system == os::system_kind::LINUX;
@@ -262,6 +265,7 @@ void code::statements_end ( translation& t ) {
 	if ( ir_block_open ( made ) )
 		statements_run_off ( t, made );
 
+	guards_finish ( t );
 	pads_finish ( t );
 
 }

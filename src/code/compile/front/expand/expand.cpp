@@ -143,9 +143,9 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 	}
 
-	if ( settings.opening ) {
+	for ( const char* opening : settings.openings ) {
 
-		expand_run_text ( into, EXPAND_OPENING, settings.opening, stock::length ( settings.opening ), true );
+		expand_run_text ( into, EXPAND_OPENING, opening, stock::length ( opening ), true );
 		into.out.pop ( );
 
 	}

@@ -84,6 +84,7 @@
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp" />
     <ClCompile Include="src\code\compile\back\encode\encode.cpp" />
     <ClCompile Include="src\code\compile\back\generate\generate.cpp" />
+    <ClCompile Include="src\code\compile\back\guards\guards.cpp" />
     <ClCompile Include="src\code\compile\back\landings\landings.cpp" />
     <ClCompile Include="src\code\compile\back\listing\listing.cpp" />
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
@@ -131,6 +132,7 @@
     <ClCompile Include="src\code\compile\front\declarations\units\units.cpp" />
     <ClCompile Include="src\code\compile\front\deduction\deduction.cpp" />
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp" />
+    <ClCompile Include="src\code\compile\front\exceptions\guards\guards.cpp" />
     <ClCompile Include="src\code\compile\front\exceptions\pads\pads.cpp" />
     <ClCompile Include="src\code\compile\front\exceptions\support\support.cpp" />
     <ClCompile Include="src\code\compile\front\exceptions\thrown\thrown.cpp" />
@@ -235,6 +237,7 @@
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp" />
     <ClCompile Include="src\code\compile\middle\library\library.cpp" />
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp" />
+    <ClCompile Include="src\code\compile\middle\pinning\pinning.cpp" />
     <ClCompile Include="src\code\compile\middle\repeats\repeats.cpp" />
     <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp" />
     <ClCompile Include="src\code\compile\middle\splitting\splitting.cpp" />
@@ -1217,6 +1220,7 @@
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp" />
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp" />
+    <ClCompile Include="src\tests\guards_tests\guards_tests.cpp" />
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
     <ClCompile Include="src\tests\guests_tests\guests_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
@@ -1828,6 +1832,7 @@
     <ClInclude Include="src\code\compile\back\assemble\assemble.h" />
     <ClInclude Include="src\code\compile\back\encode\encode.h" />
     <ClInclude Include="src\code\compile\back\generate\generate.h" />
+    <ClInclude Include="src\code\compile\back\guards\guards.h" />
     <ClInclude Include="src\code\compile\back\landings\landings.h" />
     <ClInclude Include="src\code\compile\back\listing\listing.h" />
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
@@ -1876,6 +1881,7 @@
     <ClInclude Include="src\code\compile\front\deduction\deduction.h" />
     <ClInclude Include="src\code\compile\front\dynamic\dynamic.h" />
     <ClInclude Include="src\code\compile\front\entities\entities.h" />
+    <ClInclude Include="src\code\compile\front\exceptions\guards\guards.h" />
     <ClInclude Include="src\code\compile\front\exceptions\pads\pads.h" />
     <ClInclude Include="src\code\compile\front\exceptions\support\support.h" />
     <ClInclude Include="src\code\compile\front\exceptions\thrown\thrown.h" />
@@ -1981,6 +1987,7 @@
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
     <ClInclude Include="src\code\compile\middle\library\library.h" />
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
+    <ClInclude Include="src\code\compile\middle\pinning\pinning.h" />
     <ClInclude Include="src\code\compile\middle\repeats\repeats.h" />
     <ClInclude Include="src\code\compile\middle\sequence\sequence.h" />
     <ClInclude Include="src\code\compile\middle\splitting\splitting.h" />
@@ -3004,6 +3011,7 @@
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h" />
     <ClInclude Include="src\tests\grips_tests\grips_tests.h" />
+    <ClInclude Include="src\tests\guards_tests\guards_tests.h" />
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />
     <ClInclude Include="src\tests\guests_tests\guests_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />

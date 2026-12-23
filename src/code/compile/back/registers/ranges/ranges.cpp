@@ -20,7 +20,7 @@ void code::ranges_graph ( register_state& s ) {
 			if ( ( one.op == machine_op::JCC || one.op == machine_op::JMP ) && !next.has ( one.target ) )
 				next.push ( one.target );
 
-			if ( one.op == machine_op::CALL && one.unwind >= 0 && !next.has ( one.unwind ) )
+			if ( one.unwind >= 0 && !next.has ( one.unwind ) )
 				next.push ( one.unwind );
 
 		}
@@ -52,7 +52,7 @@ void code::ranges_heat ( register_state& s ) {
 
 	for ( const machine_block& block : f.blocks )
 		for ( const machine_instruction& one : block.code )
-			if ( one.op == machine_op::CALL && one.unwind >= 0 )
+			if ( one.unwind >= 0 )
 				landing [ one.unwind ] = 1;
 
 	for ( int32_t block : s.graph.order ) {
@@ -255,7 +255,7 @@ void code::ranges_trace ( register_state& s ) {
 
 	}
 
-	f.saved = 0;
+	f.saved = f.saves_all ? f.rules.saved : 0;
 	s.stretch = position / 64 + 1;
 	s.taken.fill ( MACHINE_FIRST_VIRTUAL * s.stretch, 0 );
 

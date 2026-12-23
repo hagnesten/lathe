@@ -342,17 +342,30 @@ bool code::assemble_epilogue ( encode_output& out, const assemble_frame& frame, 
 
 }
 
+void code::assemble_guarded ( encode_output& out, int32_t start, int32_t guard ) {
+
+	int32_t end = out.bytes.count ( );
+
+	if ( !out.guards.empty ( ) && out.guards.back ( ).guard == guard && out.guards.back ( ).end == start )
+		out.guards.back ( ).end = end;
+	else if ( end > start )
+		out.guards.push ( { start, end, guard } );
+
+}
+
 bool code::assemble_body ( machine_function& from, const assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, int32_t& prologue, stock::list < uint8_t >& codes, stock::writer& why ) {
 
 	int32_t blocks = from.blocks.count ( );
 	int32_t fail_label = blocks;
 	stock::list < int32_t > next;
 	int32_t ordinal = 0;
+	int32_t last_guarded = -1;
 
 	out.bytes.clear ( );
 	out.fixups.clear ( );
 	out.places.clear ( );
 	out.moves.clear ( );
+	out.guards.clear ( );
 	block_offsets.fill ( blocks + 1, 0 );
 	jump_fixups.clear ( );
 	landing.clear ( );
@@ -385,6 +398,9 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 				out.places.push ( { out.bytes.count ( ), given.place } );
 
 			if ( given.op == machine_op::RET ) {
+
+				if ( out.bytes.count ( ) == last_guarded )
+					encode_byte ( out, 0x90 );
 
 				if ( !assemble_epilogue ( out, frame, fail_label ) ) {
 
@@ -431,13 +447,16 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 
 			}
 
-			if ( one.op == machine_op::CALL && one.unwind >= 0 && one.unwind < blocks ) {
+			if ( one.unwind >= 0 ) {
 
 				landing.push ( out.bytes.count ( ) );
 				landing.push ( one.unwind );
 				landing.push ( one.pad );
 
 			}
+
+			if ( one.op == machine_op::CALL && ( one.unwind >= 0 || from.blocks [ b ].guard >= 0 ) )
+				last_guarded = out.bytes.count ( );
 
 			if ( jump ) {
 
@@ -453,6 +472,9 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 			}
 
 		}
+
+		if ( from.blocks [ b ].guard >= 0 )
+			assemble_guarded ( out, block_offsets [ b ], from.blocks [ b ].guard );
 
 	}
 
@@ -561,14 +583,20 @@ void code::assemble_push32 ( stock::list < uint8_t >& out, uint32_t value ) {
 
 }
 
+void code::assemble_name_handler ( const ir_function& from, assembled_function& out ) {
+
+	out.unwind [ 0 ] = static_cast < uint8_t > ( ASSEMBLE_UNWIND_VERSION | ( ( ASSEMBLE_EXCEPTION_HANDLER | ASSEMBLE_UNWIND_HANDLER ) << 3 ) );
+	out.unwind_relocations.push ( { out.unwind.count ( ), from.handler } );
+	assemble_push32 ( out.unwind, 0 );
+
+}
+
 void code::assemble_handler ( const ir_function& from, assembled_function& out ) {
 
 	if ( from.handler < 0 || out.landing.empty ( ) )
 		return;
 
-	out.unwind [ 0 ] = static_cast < uint8_t > ( ASSEMBLE_UNWIND_VERSION | ( ( ASSEMBLE_EXCEPTION_HANDLER | ASSEMBLE_UNWIND_HANDLER ) << 3 ) );
-	out.unwind_relocations.push ( { out.unwind.count ( ), from.handler } );
-	assemble_push32 ( out.unwind, 0 );
+	assemble_name_handler ( from, out );
 	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.exception_offset ) );
 	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.outgoing ) );
 	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.landing.count ( ) / 3 ) );
@@ -697,6 +725,7 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 	assemble_relocate ( encoded, out );
 	out.places = stock::move ( encoded.places );
 	out.moves = stock::move ( encoded.moves );
+	out.guards = stock::move ( encoded.guards );
 	out.homes.clear ( );
 
 	for ( int32_t slot : from.homes )

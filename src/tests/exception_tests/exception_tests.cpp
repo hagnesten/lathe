@@ -302,6 +302,18 @@ void tests::exceptions_pass_through_inlined_calls ( check& report ) {
 
 }
 
+void tests::exceptions_reach_calls_that_end_their_function ( check& report ) {
+
+	exceptions_run ( R"(
+		__attribute__ ( ( noinline ) ) int raise ( int n ) { if ( n > 2 ) throw n; return n * 10; }
+		__attribute__ ( ( noinline ) ) int given ( int n ) { try { return raise ( n ); } catch ( int e ) { return -e; } }
+		__attribute__ ( ( noinline ) ) void last ( int n ) { try { raise ( n ); } catch ( ... ) { say ( "last " ); } }
+		__attribute__ ( ( noinline ) ) int tidy ( int n ) { try { if ( n & 1 ) { noted a ( n ); raise ( n ); } return raise ( n + 1 ); } catch ( ... ) { return n; } }
+		void act ( ) { say ( given ( 2 ) ); say ( given ( 3 ) ); say ( ' ' ); last ( 1 ); last ( 4 ); say ( tidy ( 1 ) ); say ( tidy ( 5 ) ); say ( tidy ( 2 ) ); }
+	)", "20-3 last +1-120+5-552", "[except.throw] the handler of a call is found even when the function returns right after it", report );
+
+}
+
 void tests::exceptions_stop_at_noexcept ( check& report ) {
 
 	exceptions_run ( R"(
@@ -456,6 +468,7 @@ void tests::exception_tests ( suite& into ) {
 	into.add ( "exceptions_start_statics_again", exceptions_start_statics_again );
 	into.add ( "exceptions_keep_registers_and_stack", exceptions_keep_registers_and_stack );
 	into.add ( "exceptions_pass_through_inlined_calls", exceptions_pass_through_inlined_calls );
+	into.add ( "exceptions_reach_calls_that_end_their_function", exceptions_reach_calls_that_end_their_function );
 	into.add ( "exceptions_stop_at_noexcept", exceptions_stop_at_noexcept );
 	into.add ( "exceptions_report_failed_casts", exceptions_report_failed_casts );
 	into.add ( "exceptions_cross_between_compilers", exceptions_cross_between_compilers );

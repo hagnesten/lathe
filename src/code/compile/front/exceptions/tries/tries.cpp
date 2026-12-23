@@ -32,6 +32,8 @@ int32_t code::tries_open ( translation& t, int32_t place ) {
 
 	if ( !t.exceptions )
 		read_problem ( t, place, "try needs the option -fexceptions" );
+	else if ( t.emissions [ t.emit ].has_guards )
+		read_problem ( t, place, "try and __try cannot stand in one function" );
 
 	tries.emplace ( ).depth = cleanup_depth ( t );
 

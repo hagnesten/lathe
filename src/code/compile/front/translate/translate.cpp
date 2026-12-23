@@ -29,14 +29,19 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	out.system = settings.system;
 	out.predefined = true;
 
-	if ( settings.exceptions ) {
+	if ( settings.system == os::system_kind::WINDOWS )
+		out.openings.push ( support_frames );
 
-		out.opening = settings.system == os::system_kind::WINDOWS ? support_text : nullptr;
+	if ( settings.exceptions ) {
 		out.defines.push ( stock::text ( "__cpp_exceptions=199711L" ) );
 		out.defines.push ( stock::text ( "__EXCEPTIONS=1" ) );
 
-		if ( settings.system == os::system_kind::WINDOWS )
+		if ( settings.system == os::system_kind::WINDOWS ) {
+
+			out.openings.push ( support_text );
 			out.defines.push ( stock::text ( "_CPPUNWIND=1" ) );
+
+		}
 
 	}
 

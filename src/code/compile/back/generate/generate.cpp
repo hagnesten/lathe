@@ -3,6 +3,8 @@
 #include "code/compile/middle/ssa/ssa.h"
 #include "code/compile/middle/wide/wide.h"
 #include "code/compile/middle/optimize/optimize.h"
+#include "code/compile/middle/pinning/pinning.h"
+#include "code/compile/back/guards/guards.h"
 #include "code/compile/back/select/select.h"
 #include "code/compile/back/registers/rounds/rounds.h"
 #include "code/compile/back/landings/landings.h"
@@ -61,18 +63,23 @@ void code::generate_align_slots ( ir_function& into ) {
 bool code::generate_function ( ir_module& module, int32_t function_index, int32_t cookie_symbol, generated_function& out, stock::writer& why ) {
 
 	machine_function machine;
+	bool pinned = module.functions [ function_index ].pinned;
+	bool optimize = module.optimize && !pinned;
 
-	if ( module.optimize )
+	if ( optimize )
 		inlining_prepare ( module, function_index, 0 );
 	else
 		wide_split ( module, function_index );
 
 	ir_function& from = module.functions [ function_index ];
 
-	if ( module.in_memory )
+	if ( module.in_memory || pinned )
 		ssa_prune ( from );
-	else if ( !module.optimize )
+	else if ( !optimize )
 		ssa_promote ( from );
+
+	if ( pinned )
+		pinning_run ( from );
 
 	generate_align_slots ( from );
 	optimize_function ( from );
@@ -84,8 +91,9 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 		return false;
 
 	machine.guarded = from.guarded && cookie_symbol >= 0;
+	machine.saves_all = !from.guards.empty ( );
 
-	if ( !rounds_run ( machine, !module.optimize, why ) )
+	if ( !rounds_run ( machine, !optimize, why ) )
 		return false;
 
 	out.symbol = from.symbol;
@@ -101,7 +109,9 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	if ( !assemble_function ( machine, cookie_symbol, out.code, why ) )
 		return false;
 
-	if ( module.system == os::system_kind::WINDOWS )
+	if ( !from.guards.empty ( ) )
+		guards_write ( from, out.code );
+	else if ( module.system == os::system_kind::WINDOWS )
 		assemble_handler ( from, out.code );
 	else if ( from.handler >= 0 && !out.code.landing.empty ( ) )
 		landings_write ( from, out.code );

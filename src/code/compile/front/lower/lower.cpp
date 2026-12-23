@@ -323,8 +323,11 @@ void code::lower_enter ( translation& t, int32_t block ) {
 
 	ir_function* into = lower_function ( t );
 
-	if ( into && block >= 0 )
-		ir_block_enter ( *into, block );
+	if ( !into || block < 0 )
+		return;
+
+	into->blocks [ block ].guard = t.emissions [ t.emit ].guard;
+	ir_block_enter ( *into, block );
 
 }
 

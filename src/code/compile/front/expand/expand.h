@@ -118,7 +118,7 @@ namespace code {
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
 		const char* language = LANGUAGE_CPP_20;
-		const char* opening = nullptr;
+		stock::list < const char* > openings;
 		os::system_kind system = os::system_kind::WINDOWS;
 		bool predefined = true;
 		bool digests = false;

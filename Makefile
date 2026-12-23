@@ -90,6 +90,7 @@ SOURCES = \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
 	src/code/compile/back/generate/generate.cpp \
+	src/code/compile/back/guards/guards.cpp \
 	src/code/compile/back/landings/landings.cpp \
 	src/code/compile/back/listing/listing.cpp \
 	src/code/compile/back/machine/machine.cpp \
@@ -137,6 +138,7 @@ SOURCES = \
 	src/code/compile/front/declarations/units/units.cpp \
 	src/code/compile/front/deduction/deduction.cpp \
 	src/code/compile/front/dynamic/dynamic.cpp \
+	src/code/compile/front/exceptions/guards/guards.cpp \
 	src/code/compile/front/exceptions/pads/pads.cpp \
 	src/code/compile/front/exceptions/support/support.cpp \
 	src/code/compile/front/exceptions/thrown/thrown.cpp \
@@ -241,6 +243,7 @@ SOURCES = \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/library/library.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
+	src/code/compile/middle/pinning/pinning.cpp \
 	src/code/compile/middle/repeats/repeats.cpp \
 	src/code/compile/middle/sequence/sequence.cpp \
 	src/code/compile/middle/splitting/splitting.cpp \
@@ -1249,6 +1252,7 @@ SOURCES = \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/graphing_tests/graphing_tests.cpp \
 	src/tests/grips_tests/grips_tests.cpp \
+	src/tests/guards_tests/guards_tests.cpp \
 	src/tests/guessing_tests/guessing_tests.cpp \
 	src/tests/guests_tests/guests_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
@@ -1860,6 +1864,7 @@ HEADERS = \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \
 	src/code/compile/back/generate/generate.h \
+	src/code/compile/back/guards/guards.h \
 	src/code/compile/back/landings/landings.h \
 	src/code/compile/back/listing/listing.h \
 	src/code/compile/back/machine/machine.h \
@@ -1908,6 +1913,7 @@ HEADERS = \
 	src/code/compile/front/deduction/deduction.h \
 	src/code/compile/front/dynamic/dynamic.h \
 	src/code/compile/front/entities/entities.h \
+	src/code/compile/front/exceptions/guards/guards.h \
 	src/code/compile/front/exceptions/pads/pads.h \
 	src/code/compile/front/exceptions/support/support.h \
 	src/code/compile/front/exceptions/thrown/thrown.h \
@@ -2013,6 +2019,7 @@ HEADERS = \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/library/library.h \
 	src/code/compile/middle/optimize/optimize.h \
+	src/code/compile/middle/pinning/pinning.h \
 	src/code/compile/middle/repeats/repeats.h \
 	src/code/compile/middle/sequence/sequence.h \
 	src/code/compile/middle/splitting/splitting.h \
@@ -3049,6 +3056,7 @@ HEADERS = \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/graphing_tests/graphing_tests.h \
 	src/tests/grips_tests/grips_tests.h \
+	src/tests/guards_tests/guards_tests.h \
 	src/tests/guessing_tests/guessing_tests.h \
 	src/tests/guests_tests/guests_tests.h \
 	src/tests/gui_tests/gui_tests.h \

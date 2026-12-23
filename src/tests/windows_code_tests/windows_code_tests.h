@@ -18,7 +18,11 @@ namespace tests {
 
 	void operators_take_the_address_of_a_class ( check& report );
 
+	void windows_run ( const char* letters, const char* option, uint32_t wanted, const char* clause, check& report );
+
 	void windows_h_program_runs ( check& report );
+
+	void windows_longjmp_lands_where_setjmp_was ( check& report );
 
 	void windows_code_tests ( suite& into );
 

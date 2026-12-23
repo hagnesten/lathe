@@ -37,7 +37,7 @@ void code::pieces_loops ( const register_state& s, register_split& p ) {
 	for ( int32_t b = 0; b < s.into->blocks.count ( ); b++ ) {
 
 		for ( const machine_instruction& one : s.into->blocks [ b ].code )
-			if ( one.op == machine_op::CALL && one.unwind >= 0 )
+			if ( one.unwind >= 0 )
 				for ( int32_t i = s.loops.of [ one.unwind ]; i >= 0; i = s.loops.loops [ i ].parent )
 					if ( s.loops.loops [ i ].header == one.unwind )
 						p.closed [ i ] = 1;

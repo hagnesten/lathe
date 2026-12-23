@@ -213,6 +213,53 @@ void tests::operators_take_the_address_of_a_class ( check& report ) {
 
 }
 
+void tests::windows_run ( const char* letters, const char* option, uint32_t wanted, const char* clause, check& report ) {
+
+	stock::list < stock::text > folders;
+	stock::text folder;
+
+	code::system_include_folders ( folders );
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS || folders.count ( ) < 2 ) {
+
+		report.skip ( "the headers of Visual Studio and the Windows SDK are not on this computer" );
+
+		return;
+
+	}
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text source = files_in ( folder, "main.cpp" );
+	stock::text output = files_in ( folder, "main.exe" );
+	stock::list < stock::text > given;
+	code::command_options asked;
+	stock::writer printed;
+
+	given.push ( source );
+	given.push ( stock::text ( option ) );
+	given.push ( stock::text ( "-o" ) );
+	given.push ( output );
+
+	bool fine = os::file_save ( source, letters, stock::length ( letters ) ) == os::file_error::NONE && code::command_parse ( given, 0, asked, printed ) && code::command_run ( asked, printed ) == 0;
+
+	if ( report.expect ( fine, printed.empty ( ) ? "a program compiles and links with the C runtime no option names" : printed.get ( ) ) ) {
+
+		os::spawn_settings settings;
+		os::process run;
+
+		settings.program = output;
+
+		if ( report.expect ( run.start ( settings ) && run.wait ( ), "it starts and ends" ) )
+			report.same ( run.exit_code ( ), wanted, clause );
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
 void tests::windows_h_program_runs ( check& report ) {
 
 	const char* letters =
@@ -238,48 +285,29 @@ void tests::windows_h_program_runs ( check& report ) {
 		"\tLARGE_INTEGER wide; wide.QuadPart = 0x700000002; char text [ 8 ]; sprintf_s ( text, \"%d\", 1 );\n"
 		"\treturn total + second->answer ( ) + wide.HighPart + ( text [ 0 ] - '0' );\n"
 		"}\n";
-	stock::list < stock::text > folders;
-	stock::text folder;
+	windows_run ( letters, "-fexceptions", 80, "four threads, a COM class, LARGE_INTEGER and sprintf_s: 20 + 12 + 40 + 7 + 1", report );
 
-	code::system_include_folders ( folders );
+}
 
-	if ( os::system_now ( ) != os::system_kind::WINDOWS || folders.count ( ) < 2 ) {
+void tests::windows_longjmp_lands_where_setjmp_was ( check& report ) {
 
-		report.skip ( "the headers of Visual Studio and the Windows SDK are not on this computer" );
+	const char* letters =
+		"#include <setjmp.h>\n"
+		"jmp_buf place; int seen;\n"
+		"void leaps ( int n ) { char room [ 200 ]; room [ n ] = 1; if ( n == 0 ) longjmp ( place, 5 ); leaps ( n - 1 ); seen += room [ n ]; }\n"
+		"void guarded ( ) { __try { leaps ( 3 ); } __finally { seen += 10; } }\n"
+		"int lands ( int a, int b ) {\n"
+		"\tint kept = a * b, only = a + b;\n"
+		"\tint back = setjmp ( place );\n"
+		"\tif ( back == 0 ) { int rows [ 8 ]; for ( int i = 0; i < 8; i++ ) rows [ i ] = i * a; guarded ( ); return rows [ b ]; }\n"
+		"\treturn kept * 10 + only + back;\n"
+		"}\n"
+		"int again ( ) { volatile int tries = 0; int back = setjmp ( place ); tries = tries + 1; if ( back < 3 ) longjmp ( place, back + 1 ); return tries; }\n"
+		"int main ( ) { int first = lands ( 3, 4 ); return first + seen + again ( ); }\n";
+	const char* clause = "120 + 7 + 5 where setjmp was called, 10 from the __finally in between, and four rounds";
 
-		return;
-
-	}
-
-	if ( !files_scratch ( report, folder ) )
-		return;
-
-	stock::text source = files_in ( folder, "main.cpp" );
-	stock::text output = files_in ( folder, "main.exe" );
-	stock::list < stock::text > given;
-	code::command_options asked;
-	stock::writer printed;
-
-	given.push ( source );
-	given.push ( stock::text ( "-fexceptions" ) );
-	given.push ( stock::text ( "-o" ) );
-	given.push ( output );
-
-	bool fine = os::file_save ( source, letters, stock::length ( letters ) ) == os::file_error::NONE && code::command_parse ( given, 0, asked, printed ) && code::command_run ( asked, printed ) == 0;
-
-	if ( report.expect ( fine, printed.empty ( ) ? "a program compiles and links with the C runtime no option names" : printed.get ( ) ) ) {
-
-		os::spawn_settings settings;
-		os::process run;
-
-		settings.program = output;
-
-		if ( report.expect ( run.start ( settings ) && run.wait ( ), "it starts and ends" ) )
-			report.same ( run.exit_code ( ), 80, "four threads, a COM class, LARGE_INTEGER and sprintf_s: 20 + 12 + 40 + 7 + 1" );
-
-	}
-
-	files_clean ( report, folder );
+	windows_run ( letters, "-O0", 146, clause, report );
+	windows_run ( letters, "-O2", 146, clause, report );
 
 }
 
@@ -293,5 +321,6 @@ void tests::windows_code_tests ( suite& into ) {
 	into.add ( "windows_pragmas_expand_their_macros", windows_pragmas_expand_their_macros );
 	into.add ( "operators_take_the_address_of_a_class", operators_take_the_address_of_a_class );
 	into.add ( "windows_h_program_runs", windows_h_program_runs );
+	into.add ( "windows_longjmp_lands_where_setjmp_was", windows_longjmp_lands_where_setjmp_was );
 
 }

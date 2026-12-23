@@ -46,10 +46,19 @@ namespace code {
 
 	};
 
+	struct encoded_guard {
+
+		int32_t start = 0;
+		int32_t end = 0;
+		int32_t guard = -1;
+
+	};
+
 	struct encode_output {
 
 		stock::list < encoded_place > places;
 		stock::list < encoded_move > moves;
+		stock::list < encoded_guard > guards;
 		stock::list < uint8_t > bytes;
 		stock::list < encode_fixup > fixups;
 

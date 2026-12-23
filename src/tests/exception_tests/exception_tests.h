@@ -37,6 +37,8 @@ namespace tests {
 
 	void exceptions_pass_through_inlined_calls ( check& report );
 
+	void exceptions_reach_calls_that_end_their_function ( check& report );
+
 	void exceptions_stop_at_noexcept ( check& report );
 
 	void exceptions_report_failed_casts ( check& report );

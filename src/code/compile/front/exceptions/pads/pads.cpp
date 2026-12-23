@@ -1,4 +1,5 @@
 #include "code/compile/front/exceptions/pads/pads.h"
+#include "code/compile/front/exceptions/guards/guards.h"
 #include "code/compile/front/exceptions/support/support.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/lower/lower.h"
@@ -91,6 +92,10 @@ void code::pads_guard ( translation& t, int32_t called ) {
 		return;
 
 	emission& here = t.emissions [ t.emit ];
+
+	if ( here.has_guards )
+		return guards_check ( t, t.at );
+
 	int32_t step = here.unwinding ? -1 : pads_chain ( here );
 
 	if ( step < 0 && !here.unwinding && !here.contains )

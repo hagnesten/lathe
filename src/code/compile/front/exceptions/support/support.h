@@ -4,6 +4,7 @@
 
 #define SUPPORT_SPACE "__lathe_thrown"
 #define SUPPORT_HANDLER "handle"
+#define SUPPORT_GUARD "guard"
 #define SUPPORT_CATCH "caught"
 #define SUPPORT_CATCH_END "caught_end"
 #define SUPPORT_RESUME "resume"
@@ -19,6 +20,8 @@
 #define SUPPORT_LANDING_STACK 0
 #define SUPPORT_LANDING_BACK 8
 #define SUPPORT_LANDING_CHOICE 16
+#define SUPPORT_LANDING_CODE 20
+#define SUPPORT_LANDING_THROWN 24
 #define SUPPORT_CATCH_SIZE 48
 #define SUPPORT_ARRIVED_SIZE 16
 #define SUPPORT_ARRIVED_CHOICE 8
@@ -34,6 +37,8 @@ namespace code {
 		bool takes_thrown;
 
 	};
+
+	extern const char support_frames [ ];
 
 	extern const char support_text [ ];
 

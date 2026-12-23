@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/blocks/blocks.h"
+#include "code/compile/front/exceptions/guards/guards.h"
 #include "code/compile/front/exceptions/tries/tries.h"
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
@@ -155,6 +156,14 @@ void code::statements_one ( translation& t ) {
 	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_TRY ) {
 
 		tries_statement ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_GUARDED ) {
+
+		guards_statement ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_LEAVE ) {
+
+		guards_leave ( t );
 
 	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_CO_RETURN ) {
 
