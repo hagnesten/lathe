@@ -396,6 +396,24 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 
 }
 
+void tests::surfacing_finds_files_beside_the_project ( check& report ) {
+
+	mixing_bench made;
+
+	if ( !surfacing_bench ( report, made, "art/wall.material" ) )
+		return;
+
+	build_write ( made.root, "art/wall.material", "lathe material 1\nrough 0.75\n" );
+	made.game.folder = stock::path_join ( made.root, "project" );
+	made.game.file = stock::path_join ( made.game.folder, "Bench.lathe" );
+	surfacing_show ( made, 1920.0f, 1080.0f );
+	report.expect ( surfacing_row ( made, "Rough" ), "a material is found beside the project's own folder, as the scene finds it" );
+	workshop::shell_act ( made.made, "material_set path=art/wall.material field=rough value=0.25" );
+	report.expect ( !made.made.status_wrong && surfacing_file ( made, "art/wall.material" ).find ( "rough 0.25" ) >= 0, made.made.status.get ( ) );
+	mixing_bench_close ( made );
+
+}
+
 void tests::surfacing_tests ( suite& into ) {
 
 	into.add ( "surfacing_actions_edit_the_file_and_undo", surfacing_actions_edit_the_file_and_undo );
@@ -406,5 +424,6 @@ void tests::surfacing_tests ( suite& into ) {
 	into.add ( "surfacing_view_measures_up", surfacing_view_measures_up );
 	into.add ( "surfacing_code_shows_its_values", surfacing_code_shows_its_values );
 	into.add ( "surfacing_ships_what_a_material_names", surfacing_ships_what_a_material_names );
+	into.add ( "surfacing_finds_files_beside_the_project", surfacing_finds_files_beside_the_project );
 
 }

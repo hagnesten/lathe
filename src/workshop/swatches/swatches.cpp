@@ -118,8 +118,8 @@ bool workshop::swatches_write ( const project& game, const models::swatch_set& f
 bool workshop::swatches_gather ( action_context& at, const action_values& given, action_result& out ) {
 
 	stock::list < models::swatch_set > sets;
-	stock::text path = surfacing_within ( *at.game, given.get ( "path" ) );
-	stock::text to = surfacing_within ( *at.game, given.get ( "to" ) );
+	stock::text path = browsing_within ( *at.game, given.get ( "path" ) );
+	stock::text to = browsing_within ( *at.game, given.get ( "to" ) );
 	stock::text made;
 	stock::text first;
 	stock::text why;

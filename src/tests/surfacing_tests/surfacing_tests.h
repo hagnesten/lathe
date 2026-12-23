@@ -29,6 +29,8 @@ namespace tests {
 
 	void surfacing_ships_what_a_material_names ( check& report );
 
+	void surfacing_finds_files_beside_the_project ( check& report );
+
 	void surfacing_tests ( suite& into );
 
 }

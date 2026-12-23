@@ -32,6 +32,8 @@ namespace workshop {
 
 	stock::text browsing_root ( const project& game );
 
+	stock::text browsing_within ( const project& game, const char* given );
+
 	stock::text browsing_place ( const project& game, const stock::text& path );
 
 	bool browsing_folder ( const action_context& at, const char* given, stock::text& folder, stock::text& why );
