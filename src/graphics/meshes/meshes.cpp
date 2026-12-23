@@ -27,6 +27,7 @@
 #include "films/files/reading/reading.h"
 #include "models/loading/loading.h"
 #include "models/outfits/joining/joining.h"
+#include "models/trees/covering/covering.h"
 #include "content/holding/holding.h"
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
@@ -1350,7 +1351,7 @@ gpu::bind_set graphics::meshes_item_set ( mesh_drawer& drawer, const mesh_item& 
 
 }
 
-int32_t graphics::meshes_file ( mesh_drawer& drawer, stock::name path ) {
+int32_t graphics::meshes_file ( mesh_drawer& drawer, stock::name path, bool passing ) {
 
 	for ( int32_t i = 0; i < drawer.files.count ( ); i++ ) {
 
@@ -1358,6 +1359,7 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, stock::name path ) {
 			continue;
 
 		drawer.files [ i ].used = drawer.turn;
+		drawer.files [ i ].passing = drawer.files [ i ].passing && passing;
 
 		return drawer.files [ i ].failed ? -1 : i;
 
@@ -1395,6 +1397,7 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, stock::name path ) {
 	made.path = path;
 	made.used = drawer.turn;
 	made.held = held == content::held_state::READY;
+	made.passing = passing;
 	meshes_file_fill ( drawer, made );
 
 	if ( at < drawer.files.count ( ) ) {
@@ -1437,7 +1440,7 @@ void graphics::meshes_follow ( mesh_drawer& drawer ) {
 
 		}
 
-		if ( !one.spare || drawer.turn - one.used < HOLDING_IDLE )
+		if ( !( one.spare || ( one.passing && !one.held ) ) || drawer.turn - one.used < HOLDING_IDLE )
 			continue;
 
 		meshes_file_drop ( drawer, one );
@@ -1558,7 +1561,7 @@ int32_t graphics::meshes_file_spare ( const mesh_drawer& drawer ) {
 	int32_t found = -1;
 
 	for ( int32_t i = 0; i < drawer.files.count ( ); i++ )
-		if ( drawer.files [ i ].used < drawer.turn && models::outfits_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) && ( found < 0 || drawer.files [ i ].used < drawer.files [ found ].used ) )
+		if ( drawer.files [ i ].used < drawer.turn && ( models::outfits_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) || models::trees_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) ) && ( found < 0 || drawer.files [ i ].used < drawer.files [ found ].used ) )
 			found = i;
 
 	return found;
@@ -1570,20 +1573,29 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 	stock::text wanted = stock::path_normalize ( path );
 	int32_t done = materials_reload ( drawer, wanted ) + lampshades_reload ( drawer, wanted ) + living_reload ( drawer, wanted );
 
-	for ( mesh_model_slot& one : drawer.files ) {
+	for ( int32_t i = drawer.files.count ( ) - 1; i >= 0; i-- ) {
 
+		mesh_model_slot& one = drawer.files [ i ];
 		stock::text full = stock::path_normalize ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
 
-		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) && !models::outfits_rests_on ( full, wanted ) )
+		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) && !models::outfits_rests_on ( full, wanted ) && !models::trees_rests_on ( full, wanted ) )
 			continue;
 
 		meshes_file_drop ( drawer, one );
+
+		if ( one.passing && drawer.turn - one.used > 1 ) {
+
+			drawer.files.remove ( i );
+			continue;
+
+		}
 
 		mesh_model_slot fresh;
 
 		fresh.path = one.path;
 		fresh.used = one.used;
 		fresh.held = one.held;
+		fresh.passing = one.passing;
 		one = stock::move ( fresh );
 		meshes_file_fill ( drawer, one );
 		done++;

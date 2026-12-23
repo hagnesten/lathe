@@ -1,0 +1,562 @@
+#include "tests/trees_tests/trees_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "content/kinds/kinds.h"
+#include "models/fitting/fitting.h"
+#include "models/loading/loading.h"
+#include "graphics/packs/packs.h"
+#include "image/resize/resize.h"
+#include "models/trees/coloring/coloring.h"
+#include "models/trees/covering/covering.h"
+#include "os/files/folders/folders.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/random/random.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+models::tree_recipe tests::trees_recipe ( const char* name ) {
+
+	models::tree_recipe out;
+
+	models::trees_grower ( stock::text ( name ), out );
+
+	return out;
+
+}
+
+bool tests::trees_same ( const models::model& a, const models::model& b ) {
+
+	return a.vertices.count ( ) == b.vertices.count ( ) && a.indices.count ( ) == b.indices.count ( ) && stock::bytes_equal ( a.vertices.data ( ), b.vertices.data ( ), static_cast < int64_t > ( a.vertices.count ( ) ) * static_cast < int64_t > ( sizeof ( models::model_vertex ) ) ) && stock::bytes_equal ( a.indices.data ( ), b.indices.data ( ), static_cast < int64_t > ( a.indices.count ( ) ) * 4 );
+
+}
+
+int32_t tests::trees_turned_in ( const models::model& made, int32_t part ) {
+
+	const models::model_part& of = made.parts [ part ];
+	int32_t wrong = 0;
+
+	for ( int32_t i = of.first_index; i < of.first_index + of.index_count; i += 3 ) {
+
+		stock::vector3 corners [ 3 ];
+		stock::vector3 normal;
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			const models::model_vertex& one = made.vertices [ static_cast < int32_t > ( made.indices [ i + k ] ) ];
+
+			corners [ k ] = { one.position [ 0 ], one.position [ 1 ], one.position [ 2 ] };
+			normal = normal + stock::vector3 { one.normal [ 0 ], one.normal [ 1 ], one.normal [ 2 ] };
+
+		}
+
+		stock::vector3 facing = stock::cross ( corners [ 1 ] - corners [ 0 ], corners [ 2 ] - corners [ 0 ] );
+
+		wrong += stock::dot ( facing, normal ) < 0.0f ? 1 : 0;
+
+	}
+
+	return wrong;
+
+}
+
+void tests::trees_keep_their_recipe ( check& report ) {
+
+	for ( const models::tree_grower& one : models::tree_growers ) {
+
+		models::tree_recipe first;
+		models::tree_recipe second;
+		stock::text why;
+		bool same = true;
+
+		report.expect ( models::trees_grower ( stock::text ( one.name ), first ), one.name );
+
+		stock::text written = models::trees_text ( first );
+
+		report.expect ( models::trees_parse ( written.get ( ), written.size ( ), second, why ), "a written tree is read" );
+
+		for ( int32_t i = 0; i < TREE_FIELDS_ALL; i++ )
+			same = same && ( !models::trees_field ( i ).row || models::trees_field_same ( first, second, i ) );
+
+		report.expect ( same && models::trees_text ( second ) == written, "and keeps every value" );
+
+	}
+
+	models::tree_recipe set;
+	stock::text why;
+	int32_t kept = 0;
+	int32_t known = 0;
+
+	for ( int32_t i = 0; i < TREE_FIELDS_ALL; i++ ) {
+
+		models::tree_field field = models::trees_field ( i );
+
+		if ( !field.row )
+			continue;
+
+		stock::text name = models::trees_field_name ( i );
+		stock::text value = field.row->kind == models::tree_kind::CHOICE ? stock::text ( field.row->choices [ 1 ] ) : field.row->kind == models::tree_kind::PICTURE ? stock::text ( "art/a \"b\".png" ) : field.row->kind == models::tree_kind::COLOR ? stock::text ( "0.25 0.5 0.75" ) : field.row->kind == models::tree_kind::WHOLE ? stock::writer ( ).number ( static_cast < int64_t > ( field.row->most ) ).take ( ) : stock::writer ( ).real ( field.row->most ).take ( );
+		models::tree_recipe read;
+
+		known++;
+
+		bool put = models::trees_field_find ( name ) == i && models::trees_field_put ( set, name, value, why ) && models::trees_field_value ( set, i ) == value;
+		stock::text written = models::trees_text ( set );
+
+		kept += put && models::trees_parse ( written.get ( ), written.size ( ), read, why ) && models::trees_field_same ( set, read, i ) ? 1 : 0;
+
+	}
+
+	report.same ( kept, known, "every field is set by its name, written and read back" );
+
+}
+
+void tests::trees_say_what_is_wrong ( check& report ) {
+
+	const char* files [ ] = { "lathe tree 1\nheight tall\n", "lathe tree 1\n\nleafs 4\n", "lathe tree 1\ncrown round\n", "lathe tree 2\n", "lathe tree 1\nleaf_color 1 0\n", "lathe tree 1\ntrunk_flat 1\n" };
+	const char* words [ ] = { "line 2: height takes a number from", "line 3: leafs is not part of a tree", "crown takes one of even, cone", "does not start with lathe tree 1", "leaf_color takes three numbers", "trunk_flat is not part of a tree" };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		models::tree_recipe out;
+		stock::text why;
+
+		report.expect ( !models::trees_parse ( files [ i ], stock::length ( files [ i ] ), out, why ) && why.find ( words [ i ] ) >= 0, words [ i ] );
+
+	}
+
+	models::tree_recipe much = trees_recipe ( "oak" );
+	models::tree_grown grown;
+	stock::text why;
+
+	much.limbs [ 1 ].count = 400;
+	much.limbs [ 2 ].count = 400;
+	report.expect ( !models::trees_grow ( much, grown, why ) && why.find ( "lower branch_count or twig_count" ) >= 0, "a tree with too many branches says which numbers to lower" );
+	much = trees_recipe ( "oak" );
+	much.leaf_count = 400;
+	much.limbs [ 2 ].count = 60;
+	report.expect ( !models::trees_grow ( much, grown, why ) && why.find ( "lower leaf_count" ) >= 0, "and so does one with too many leaves" );
+
+}
+
+void tests::trees_grow_by_rule ( check& report ) {
+
+	models::tree_recipe by = trees_recipe ( "pine" );
+	stock::list < float > heights;
+	stock::list < uint64_t > seeds;
+	stock::text why;
+	int32_t before = 0;
+	float tall = 0.0f;
+	bool rises = true;
+	bool more = true;
+	float moved = 0.0f;
+	int32_t met = 0;
+
+	by.clear = 0.0f;
+	by.limbs [ 0 ].gnarl = 0.0f;
+
+	for ( int32_t i = 1; i <= TREES_TESTS_AGES; i++ ) {
+
+		models::tree_grown grown;
+
+		by.age = static_cast < float > ( i ) / TREES_TESTS_AGES;
+		report.expect ( models::trees_grow ( by, grown, why ), "a tree grows at every age" );
+		rises = rises && grown.woods [ 0 ].length > tall;
+		tall = grown.woods [ 0 ].length;
+
+		int32_t branches = 0;
+
+		for ( const models::tree_wood& wood : grown.woods ) {
+
+			if ( wood.level != 1 )
+				continue;
+
+			float height = grown.rings [ wood.first_ring ].place.y;
+			int32_t known = seeds.find ( wood.seed );
+
+			branches++;
+
+			if ( known < 0 ) {
+
+				seeds.push ( wood.seed );
+				heights.push ( height );
+
+				continue;
+
+			}
+
+			met++;
+			moved = stock::max ( moved, stock::abs ( heights [ known ] - height ) );
+
+		}
+
+		more = more && branches >= before;
+		before = branches;
+
+	}
+
+	report.expect ( rises && stock::abs ( tall - by.height ) < 0.001f, "the trunk only grows, up to its height" );
+	report.expect ( more && before == by.limbs [ 1 ].count, "branches are only added, until all are there" );
+	report.expect ( met > 1000 && moved < 0.01f, "and each one stays at the height where it started" );
+
+}
+
+void tests::trees_shed_low_branches ( check& report ) {
+
+	models::tree_recipe by = trees_recipe ( "oak" );
+	models::tree_grown young;
+	models::tree_grown old;
+	stock::text why;
+	int32_t low_young = 0;
+	int32_t low_old = 0;
+
+	by.clear = 0.5f;
+	by.age = 0.5f;
+	models::trees_grow ( by, young, why );
+	by.age = 1.0f;
+	models::trees_grow ( by, old, why );
+
+	float middle = by.height * ( by.limbs [ 1 ].start + ( by.limbs [ 1 ].end - by.limbs [ 1 ].start ) * 0.4f ) * 0.8f;
+
+	for ( const models::tree_wood& wood : young.woods )
+		low_young += wood.level == 1 && young.rings [ wood.first_ring ].place.y < middle ? 1 : 0;
+
+	for ( const models::tree_wood& wood : old.woods )
+		low_old += wood.level == 1 && old.rings [ wood.first_ring ].place.y < middle ? 1 : 0;
+
+	report.expect ( low_young > 0 && low_old == 0, "a young tree has the low branches an old one has shed" );
+
+}
+
+void tests::trees_come_in_variants ( check& report ) {
+
+	models::tree_recipe by = trees_recipe ( "birch" );
+	stock::list < models::model > made;
+	stock::text why;
+	int32_t twins = 0;
+	bool within = true;
+	bool again = true;
+
+	for ( int32_t i = 0; i < TREES_TESTS_VARIANTS; i++ ) {
+
+		models::model one;
+		models::model two;
+		models::tree_recipe varied = by;
+		models::tree_asked asked;
+
+		asked.variant = i;
+		report.expect ( models::trees_make ( by, asked, stock::text ( ), one, why ) && models::trees_make ( by, asked, stock::text ( ), two, why ), "every variant is a tree" );
+		again = again && trees_same ( one, two );
+		models::trees_vary ( varied, i );
+		within = within && stock::abs ( varied.height / by.height - 1.0f ) <= by.vary + 0.001f;
+
+		for ( const models::model& other : made )
+			twins += trees_same ( one, other ) ? 1 : 0;
+
+		made.push ( stock::move ( one ) );
+
+	}
+
+	report.expect ( again, "the same variant is the same tree each time" );
+	report.same ( twins, 0, "no two variants are alike" );
+	report.expect ( within, "and none is further off than the recipe allows" );
+
+}
+
+void tests::trees_have_levels_of_detail ( check& report ) {
+
+	for ( const models::tree_grower& one : models::tree_growers ) {
+
+		models::tree_recipe by = trees_recipe ( one.name );
+		models::tree_asked asked;
+		models::model full;
+		stock::text why;
+		int32_t before = 0;
+
+		for ( int32_t level = 0; level < TREE_LEVELS; level++ ) {
+
+			models::model made;
+
+			asked.level = level;
+			report.expect ( models::trees_make ( by, asked, stock::text ( ), made, why ), one.name );
+			report.expect ( level == 0 || made.indices.count ( ) * 10 < before * 8, "each level has fewer triangles than the one before" );
+			before = made.indices.count ( );
+
+			if ( level == 0 ) {
+
+				full = stock::move ( made );
+
+				continue;
+
+			}
+
+			float high = full.high [ 1 ] - full.low [ 1 ];
+
+			stock::text said = stock::writer ( ).add ( one.name ).add ( " level " ).number ( level ).add ( ": " ).number ( made.indices.count ( ) / 3 ).add ( " triangles, top " ).real ( made.high [ 1 ] ).add ( " of " ).real ( full.high [ 1 ] ).add ( ", right " ).real ( made.high [ 0 ] ).add ( " of " ).real ( full.high [ 0 ] ).add ( ", left " ).real ( made.low [ 0 ] ).add ( " of " ).real ( full.low [ 0 ] ).take ( );
+
+			report.expect ( stock::abs ( made.high [ 1 ] - full.high [ 1 ] ) < high * 0.15f && stock::abs ( made.high [ 0 ] - full.high [ 0 ] ) < high * 0.2f && stock::abs ( made.low [ 0 ] - full.low [ 0 ] ) < high * 0.2f, said.get ( ) );
+
+		}
+
+	}
+
+}
+
+void tests::trees_put_leaves_on_branches ( check& report ) {
+
+	models::tree_recipe by = trees_recipe ( "pine" );
+	models::tree_grown bare;
+	models::tree_grown full;
+	stock::text why;
+	int32_t inner = 0;
+	bool outer = true;
+
+	by.leaf_inner = 0;
+	report.expect ( models::trees_grow ( by, bare, why ), why.get ( ) );
+	by.leaf_inner = 12;
+	report.expect ( models::trees_grow ( by, full, why ) && full.leaves.count ( ) > bare.leaves.count ( ), "leaf_inner adds leaf cards" );
+
+	for ( const models::tree_leaf& leaf : full.leaves ) {
+
+		if ( full.woods [ leaf.wood ].level != 1 )
+			continue;
+
+		inner++;
+		outer = outer && leaf.along >= TREE_LEAF_INNER_FROM;
+
+	}
+
+	report.same ( inner, full.leaves.count ( ) - bare.leaves.count ( ), "all of them on the branches themselves" );
+	report.expect ( outer, "and none on the third nearest the trunk" );
+	by.leaf_count = 0;
+	report.expect ( models::trees_grow ( by, full, why ) && full.leaves.empty ( ), "a tree with no leaves on its twigs is bare" );
+
+}
+
+void tests::trees_hold_their_lower_levels_down ( check& report ) {
+
+	const int32_t most [ TREE_LEVELS ] = { TREE_LEAVES_MOST, 6000, 2600, 950 };
+	models::tree_recipe by = trees_recipe ( "pine" );
+
+	by.leaf_count = 60;
+
+	for ( int32_t level = 1; level < TREE_LEVELS; level++ ) {
+
+		models::tree_asked asked;
+		models::model made;
+		stock::text why;
+
+		asked.level = level;
+		report.expect ( models::trees_make ( by, asked, stock::text ( ), made, why ), why.get ( ) );
+
+		int32_t cards = made.parts [ 1 ].index_count / 6;
+
+		report.expect ( cards > most [ level ] * 9 / 10 && cards < most [ level ] * 11 / 10, stock::writer ( ).add ( "a very full tree has about " ).number ( most [ level ] ).add ( " leaf cards at level " ).number ( level ).add ( ", not " ).number ( cards ).take ( ).get ( ) );
+
+	}
+
+}
+
+void tests::trees_carry_bend_weights ( check& report ) {
+
+	models::tree_recipe by = trees_recipe ( "oak" );
+	models::model made;
+	stock::text why;
+	bool within = true;
+	float foot = 0.0f;
+	float top = 0.0f;
+	float tips = 1.0f;
+
+	by.limbs [ 2 ].count = 4;
+	report.expect ( models::trees_make ( by, models::tree_asked ( ), stock::text ( ), made, why ) && made.sways.count ( ) == made.vertices.count ( ), "every corner has its weights" );
+
+	for ( int32_t i = 0; i < made.sways.count ( ); i++ ) {
+
+		const models::model_sway& one = made.sways [ i ];
+		float height = made.vertices [ i ].position [ 1 ];
+
+		within = within && one.trunk >= 0.0f && one.trunk <= 1.0f && one.branch >= 0.0f && one.branch <= 1.0f && one.phase >= 0.0f && one.phase <= 1.0f;
+		foot = height <= 0.0f && one.branch == 0.0f ? stock::max ( foot, one.trunk ) : foot;
+		top = stock::max ( top, one.trunk );
+
+	}
+
+	const models::model_part& leaves = made.parts [ 1 ];
+
+	for ( int32_t i = leaves.first_index; i < leaves.first_index + leaves.index_count; i++ ) {
+
+		int32_t v = static_cast < int32_t > ( made.indices [ i ] );
+
+		if ( made.vertices [ v ].uv [ 1 ] == 0.0f )
+			tips = stock::min ( tips, made.sways [ v ].leaf );
+
+	}
+
+	report.expect ( within && foot == 0.0f && top > 0.9f && tips == 1.0f, "the foot stands still, the top and the leaf tips move most" );
+
+	models::fitting wanted;
+
+	wanted.smooth = 30.0f;
+	models::fitting_apply ( made, wanted );
+	report.same ( made.sways.count ( ), made.vertices.count ( ), "and they follow their corners through the import settings" );
+
+}
+
+void tests::trees_face_outward ( check& report ) {
+
+	for ( const models::tree_grower& one : models::tree_growers ) {
+
+		models::model made;
+		stock::text why;
+		bool whole = true;
+
+		models::trees_make ( trees_recipe ( one.name ), models::tree_asked ( ), stock::text ( ), made, why );
+
+		for ( const models::model_vertex& vertex : made.vertices ) {
+
+			float length = vertex.normal [ 0 ] * vertex.normal [ 0 ] + vertex.normal [ 1 ] * vertex.normal [ 1 ] + vertex.normal [ 2 ] * vertex.normal [ 2 ];
+
+			whole = whole && stock::abs ( length - 1.0f ) < 0.01f && stock::is_finite ( vertex.position [ 0 ] + vertex.position [ 1 ] + vertex.position [ 2 ] );
+
+		}
+
+		report.expect ( whole, one.name );
+		report.expect ( trees_turned_in ( made, 0 ) * 200 < made.parts [ 0 ].index_count / 3, "its wood faces outward" );
+
+	}
+
+}
+
+void tests::trees_open_as_models ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "trees", root ) == os::file_error::NONE, "a folder for the trees" ) )
+		return;
+
+	stock::text path = stock::path_join ( root, stock::text ( "oak.tree" ) );
+	models::tree_recipe by = trees_recipe ( "bush" );
+	models::tree_recipe wanted = by;
+	models::tree_asked asked;
+	models::model plain;
+	models::model changed;
+	stock::text why;
+
+	build_write ( root, "oak.tree", models::trees_text ( by ).get ( ) );
+	report.expect ( models::loading_known ( path ) && content::kinds_of ( stock::text ( "oak.tree?variant=3&age=0.5" ) ) == content::asset_kind::MODEL, "a tree is a model, with or without words after it" );
+	report.expect ( models::model_load ( path, plain, why ) && plain.parts.count ( ) == 2 && plain.images.count ( ) == 3 && plain.parts [ 0 ].material == TREE_BARK_NAME && plain.parts [ 1 ].cutout > 0.0f, "it opens with bark, bumps and leaves" );
+	wanted.age = 0.5f;
+	wanted.leaf_color [ 0 ] = 0.75f;
+	asked.variant = 3;
+	asked.level = 1;
+
+	stock::text worded = models::trees_path ( path, by, wanted, asked );
+
+	report.expect ( worded.ends ( "oak.tree?variant=3&level=1&age=0.5&leaf_color=0.75,0.3,0.09" ), "a changed value goes into the path" );
+	report.expect ( models::model_load ( worded, changed, why ) && !trees_same ( plain, changed ), "and grows another tree from the same file" );
+	report.expect ( !models::model_load ( stock::writer ( ).add ( path ).add ( "?age=old" ).take ( ), changed, why ) && why.find ( "age takes a number from 0.0 to 1.0" ) >= 0 && !models::model_load ( stock::writer ( ).add ( path ).add ( "?level=9" ).take ( ), changed, why ) && why.find ( "0 to 3" ) >= 0, "a wrong word says what it takes" );
+	by.leaf_picture = stock::text ( "sprig.png" );
+	build_write ( root, "oak.tree", models::trees_text ( by ).get ( ) );
+	report.expect ( !models::model_load ( path, changed, why ) && why.find ( "sprig.png is not in the tree's folder" ) >= 0, "a picture that is not there is named" );
+
+	stock::list < stock::text > beside;
+
+	models::loading_side_files ( path, beside );
+	report.expect ( beside.count ( ) == 1 && beside [ 0 ] == "sprig.png" && models::trees_rests_on ( stock::path_normalize ( worded ), stock::path_normalize ( stock::path_join ( root, stock::text ( "sprig.png" ) ) ) ), "and goes with the tree, which is read again when it changes" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::trees_keep_their_cover_from_afar ( check& report ) {
+
+	const char* names [ 3 ] = { "pine", "birch", "willow" };
+
+	for ( const char* name : names ) {
+
+		image::picture painted;
+		stock::list < image::picture > plain;
+		stock::list < image::picture > kept;
+		int64_t counts [ 256 ] = { };
+		double shares [ 3 ] = { };
+
+		if ( !report.expect ( models::coloring_leaf ( trees_recipe ( name ), painted ) && graphics::packs_levels ( painted, plain ) && graphics::packs_levels ( painted, kept, TREE_CUTOUT ), "the leaf's picture has smaller sizes" ) )
+			return;
+
+		const image::picture* looked [ 3 ] = { &plain [ 0 ], &plain [ 4 ], &kept [ 4 ] };
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			image::mip_alphas ( *looked [ i ], counts );
+
+			for ( int32_t a = 128; a < 256; a++ )
+				shares [ i ] += static_cast < double > ( counts [ a ] );
+
+			shares [ i ] /= static_cast < double > ( looked [ i ]->width * looked [ i ]->height );
+
+		}
+
+		report.expect ( stock::abs ( static_cast < float > ( shares [ 2 ] - shares [ 0 ] ) ) < 0.06f, stock::writer ( ).add ( name ).add ( ": of the whole picture " ).fixed ( shares [ 0 ], 3 ).add ( " is leaf, at a sixteenth " ).fixed ( shares [ 2 ], 3 ).add ( ", and without care " ).fixed ( shares [ 1 ], 3 ).take ( ).get ( ) );
+
+	}
+
+}
+
+void tests::trees_survive_damage ( check& report ) {
+
+	stock::random_state drawn = stock::random_seeded ( 318 );
+	int32_t read = 0;
+
+	for ( int32_t round = 0; round < TREES_TESTS_ROUNDS; round++ ) {
+
+		stock::text good = models::trees_text ( trees_recipe ( models::tree_growers [ round % TREE_KINDS ].name ) );
+		stock::list < char > letters;
+		models::tree_recipe out;
+		models::tree_asked asked;
+		stock::text why;
+
+		letters.add ( good.get ( ), good.size ( ) );
+
+		for ( int32_t i = 0; i < 1 + round % 5; i++ ) {
+
+			int32_t at = static_cast < int32_t > ( stock::random_below ( drawn, static_cast < uint32_t > ( letters.count ( ) ) ) );
+
+			if ( stock::random_chance ( drawn, 0.3f ) )
+				letters.resize ( stock::max ( at, 1 ) );
+			else
+				letters [ at ] = static_cast < char > ( stock::random_chance ( drawn, 0.6f ) ? '0' + stock::random_below ( drawn, 10 ) : stock::random_below ( drawn, 256 ) );
+
+		}
+
+		bool fine = models::trees_parse ( letters.data ( ), letters.count ( ), out, why );
+		models::tree_grown grown;
+
+		report.expect ( fine || !why.empty ( ), "a damaged tree says why" );
+		models::trees_ask ( stock::text ( letters.data ( ), letters.count ( ) ), out, asked, why );
+		read += fine ? 1 : 0;
+
+		if ( fine && round % 8 == 0 && models::trees_grow ( out, grown, why ) )
+			report.expect ( !grown.rings.empty ( ) && stock::is_finite ( grown.rings.back ( ).place.x + grown.rings.back ( ).place.y ), "and what still reads still grows" );
+
+	}
+
+	report.expect ( read > TREES_TESTS_ROUNDS / 20, "some damaged files still read" );
+
+}
+
+void tests::trees_tests ( suite& into ) {
+
+	into.add ( "trees_keep_their_recipe", trees_keep_their_recipe );
+	into.add ( "trees_say_what_is_wrong", trees_say_what_is_wrong );
+	into.add ( "trees_grow_by_rule", trees_grow_by_rule );
+	into.add ( "trees_shed_low_branches", trees_shed_low_branches );
+	into.add ( "trees_come_in_variants", trees_come_in_variants );
+	into.add ( "trees_have_levels_of_detail", trees_have_levels_of_detail );
+	into.add ( "trees_put_leaves_on_branches", trees_put_leaves_on_branches );
+	into.add ( "trees_hold_their_lower_levels_down", trees_hold_their_lower_levels_down );
+	into.add ( "trees_carry_bend_weights", trees_carry_bend_weights );
+	into.add ( "trees_face_outward", trees_face_outward );
+	into.add ( "trees_open_as_models", trees_open_as_models );
+	into.add ( "trees_keep_their_cover_from_afar", trees_keep_their_cover_from_afar );
+	into.add ( "trees_survive_damage", trees_survive_damage );
+
+}

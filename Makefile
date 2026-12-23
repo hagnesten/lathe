@@ -790,6 +790,10 @@ SOURCES = \
 	src/models/tangents/tangents.cpp \
 	src/models/tds/tds.cpp \
 	src/models/thinning/thinning.cpp \
+	src/models/trees/coloring/coloring.cpp \
+	src/models/trees/covering/covering.cpp \
+	src/models/trees/growing/growing.cpp \
+	src/models/trees/recipes/recipes.cpp \
 	src/models/unpacking/unpacking.cpp \
 	src/models/usd/crate/crate.cpp \
 	src/models/usd/crating/crating.cpp \
@@ -2008,6 +2012,7 @@ SOURCES = \
 	src/tests/trailing_tests/trailing_tests.cpp \
 	src/tests/trait_tests/trait_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
+	src/tests/trees_tests/trees_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
 	src/tests/triangles_tests/triangles_tests.cpp \
 	src/tests/turned_tests/turned_tests.cpp \
@@ -3195,6 +3200,10 @@ HEADERS = \
 	src/models/tangents/tangents.h \
 	src/models/tds/tds.h \
 	src/models/thinning/thinning.h \
+	src/models/trees/coloring/coloring.h \
+	src/models/trees/covering/covering.h \
+	src/models/trees/growing/growing.h \
+	src/models/trees/recipes/recipes.h \
 	src/models/unpacking/unpacking.h \
 	src/models/usd/crate/crate.h \
 	src/models/usd/crating/crating.h \
@@ -4436,6 +4445,7 @@ HEADERS = \
 	src/tests/trailing_tests/trailing_tests.h \
 	src/tests/trait_tests/trait_tests.h \
 	src/tests/transport_tests/transport_tests.h \
+	src/tests/trees_tests/trees_tests.h \
 	src/tests/trial_tests/trial_tests.h \
 	src/tests/triangles_tests/triangles_tests.h \
 	src/tests/turned_tests/turned_tests.h \

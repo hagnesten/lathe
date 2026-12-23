@@ -7,6 +7,7 @@
 #include "animation/skeletal/wiring/wiring.h"
 #include "models/loading/loading.h"
 #include "models/outfits/joining/joining.h"
+#include "models/trees/covering/covering.h"
 #include "content/holding/holding.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/memory/allocator/allocator.h"
@@ -654,7 +655,7 @@ void animation::shelf_forget ( const char* path ) {
 
 	auto rests_on = [ & ] ( const shelf_model& one ) {
 
-		bool found = named ( one ) || models::outfits_rests_on ( one.full, full ) || one.body_full == full || one.motions_full == full || one.flesh_full == full;
+		bool found = named ( one ) || models::outfits_rests_on ( one.full, full ) || models::trees_rests_on ( one.full, full ) || one.body_full == full || one.motions_full == full || one.flesh_full == full;
 
 		for ( const stock::text& borrowed : one.body.borrowed )
 			found = found || shelf_full ( borrowed.get ( ) ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".motions" ) == full;

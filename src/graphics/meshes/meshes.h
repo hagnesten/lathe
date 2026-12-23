@@ -162,6 +162,7 @@ namespace graphics {
 		float glow [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		bool casts = true;
 		stock::name file;
+		bool passing = false;
 		stock::name material;
 		float own [ 4 ] = { };
 		models::material_shared values [ MESH_VALUES_MOST ];
@@ -229,6 +230,7 @@ namespace graphics {
 		bool shaped = false;
 		uint64_t version = 0;
 		uint64_t asked = 0;
+		bool passing = false;
 
 	};
 
@@ -611,7 +613,7 @@ namespace graphics {
 
 	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
 
-	int32_t meshes_file ( mesh_drawer& drawer, stock::name path );
+	int32_t meshes_file ( mesh_drawer& drawer, stock::name path, bool passing = false );
 
 	void meshes_follow ( mesh_drawer& drawer );
 

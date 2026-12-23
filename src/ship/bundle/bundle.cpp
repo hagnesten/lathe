@@ -6,6 +6,7 @@
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
 #include "models/outfits/wearing/wearing.h"
+#include "models/trees/recipes/recipes.h"
 #include "animation/skeletal/carrying/carrying.h"
 #include "graphics/boards/boards.h"
 #include "graphics/inking/inking.h"
@@ -994,7 +995,7 @@ bool ship::ship_named_file ( const ship_request& asked, const stock::text& relat
 	if ( !os::file_exists ( from ) )
 		return !required || ship_fail ( result, "the scene needs a model that is not there: ", from );
 
-	if ( models::outfits_is ( relative ) ) {
+	if ( models::outfits_is ( relative ) || models::trees_is ( relative ) ) {
 
 		ship_pack_file ( asked, relative, result );
 

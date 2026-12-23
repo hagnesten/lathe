@@ -432,10 +432,14 @@ void models::fitting_spread ( model& made, const stock::list < int32_t >& source
 
 	stock::list < model_vertex > vertices;
 	stock::list < model_bind > binds;
+	stock::list < model_sway > sways;
 
 	for ( int32_t from : sources ) {
 
 		vertices.push ( made.vertices [ from ] );
+
+		if ( from < made.sways.count ( ) )
+			sways.push ( made.sways [ from ] );
 
 		if ( !made.binds.empty ( ) )
 			binds.push ( from < made.binds.count ( ) ? made.binds [ from ] : model_bind ( ) );
@@ -471,6 +475,7 @@ void models::fitting_spread ( model& made, const stock::list < int32_t >& source
 
 	made.vertices = stock::move ( vertices );
 	made.binds = stock::move ( binds );
+	made.sways = stock::move ( sways );
 
 }
 

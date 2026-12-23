@@ -300,7 +300,7 @@ void play::readying_draw ( play_state& state, graphics::canvas& paint ) {
 		else if ( file.ends ( READYING_SCENE ) )
 			readying_scene ( stock::path_join ( paint.content_root, file ), wish );
 		else
-			wish.thin = wish.thin || readying_thin ( stock::path_join ( paint.content_root, file ) );
+			wish.thin = wish.thin || file.ends ( ".tree" ) || readying_thin ( stock::path_join ( paint.content_root, file ) );
 
 	}
 

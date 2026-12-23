@@ -2566,6 +2566,21 @@
     <Filter Include="src\models\thinning">
       <UniqueIdentifier>{A6467D09-4C56-0AA0-EC6F-A11144BAFE77}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\trees">
+      <UniqueIdentifier>{BF15B5B4-309A-EC6A-5812-B545619CE3E2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\trees\coloring">
+      <UniqueIdentifier>{0D006577-AE7C-1D90-3A35-C8EA954E5CE9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\trees\covering">
+      <UniqueIdentifier>{4F1C1663-801C-232D-03A5-6089B64D2DCA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\trees\growing">
+      <UniqueIdentifier>{8BE1E31D-2889-E89E-9BE9-00FBA4D37DAA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\trees\recipes">
+      <UniqueIdentifier>{D8E31665-9DAE-DEE7-FF23-E4A2D594567B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\unpacking">
       <UniqueIdentifier>{1898FFB7-DA06-C150-902D-A415797D6A51}</UniqueIdentifier>
     </Filter>
@@ -6502,6 +6517,9 @@
     <Filter Include="src\tests\transport_tests">
       <UniqueIdentifier>{4D674C0F-791B-989E-CB7C-6FA764B72EB8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\trees_tests">
+      <UniqueIdentifier>{08DEF0FC-7505-813B-745F-5F92489C708D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\trial_tests">
       <UniqueIdentifier>{9BA8601F-B2FE-D99B-2B71-7C6DDD4FD247}</UniqueIdentifier>
     </Filter>
@@ -9992,6 +10010,18 @@
     </ClCompile>
     <ClCompile Include="src\models\thinning\thinning.cpp">
       <Filter>src\models\thinning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\trees\coloring\coloring.cpp">
+      <Filter>src\models\trees\coloring</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\trees\covering\covering.cpp">
+      <Filter>src\models\trees\covering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\trees\growing\growing.cpp">
+      <Filter>src\models\trees\growing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\trees\recipes\recipes.cpp">
+      <Filter>src\models\trees\recipes</Filter>
     </ClCompile>
     <ClCompile Include="src\models\unpacking\unpacking.cpp">
       <Filter>src\models\unpacking</Filter>
@@ -13563,6 +13593,9 @@
     <ClCompile Include="src\tests\transport_tests\transport_tests.cpp">
       <Filter>src\tests\transport_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\trees_tests\trees_tests.cpp">
+      <Filter>src\tests\trees_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\trial_tests\trial_tests.cpp">
       <Filter>src\tests\trial_tests</Filter>
     </ClCompile>
@@ -17119,6 +17152,18 @@
     </ClInclude>
     <ClInclude Include="src\models\thinning\thinning.h">
       <Filter>src\models\thinning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\trees\coloring\coloring.h">
+      <Filter>src\models\trees\coloring</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\trees\covering\covering.h">
+      <Filter>src\models\trees\covering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\trees\growing\growing.h">
+      <Filter>src\models\trees\growing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\trees\recipes\recipes.h">
+      <Filter>src\models\trees\recipes</Filter>
     </ClInclude>
     <ClInclude Include="src\models\unpacking\unpacking.h">
       <Filter>src\models\unpacking</Filter>
@@ -20800,6 +20845,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\transport_tests\transport_tests.h">
       <Filter>src\tests\transport_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\trees_tests\trees_tests.h">
+      <Filter>src\tests\trees_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\trial_tests\trial_tests.h">
       <Filter>src\tests\trial_tests</Filter>

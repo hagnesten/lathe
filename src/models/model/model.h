@@ -132,6 +132,15 @@ namespace models {
 
 	};
 
+	struct model_sway {
+
+		float trunk = 0.0f;
+		float branch = 0.0f;
+		float phase = 0.0f;
+		float leaf = 0.0f;
+
+	};
+
 	struct model_image {
 
 		int32_t source = -1;
@@ -184,6 +193,7 @@ namespace models {
 		stock::list < model_bind > binds;
 		stock::list < model_skin > skins;
 		stock::list < model_morph > morphs;
+		stock::list < model_sway > sways;
 		stock::list < model_camera > cameras;
 		stock::list < model_lamp > lamps;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };

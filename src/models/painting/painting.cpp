@@ -89,6 +89,7 @@ bool models::painting_apply ( model& made, const stock::list < painting_ink >& i
 	kept.name = stock::text ( "colors" );
 	kept.source = made.images.count ( );
 	made.vertices = stock::move ( vertices );
+	made.sways.clear ( );
 
 	for ( model_part& part : made.parts ) {
 

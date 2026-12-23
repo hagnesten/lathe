@@ -1518,7 +1518,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		for ( mesh_item& item : paint.scenes [ s ].view.items ) {
 
 			if ( !item.file.empty ( ) )
-				meshes_file ( paint.meshes, item.file );
+				meshes_file ( paint.meshes, item.file, item.passing );
 
 			paint.meshes.pours = paint.meshes.pours || item.liquid;
 			materials_file ( paint.meshes, item.material );
