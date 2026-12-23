@@ -20,8 +20,6 @@
 #define STATICS_TLS_END "__lathe_tls_end"
 #define STATICS_TLS_CALLBACKS "__lathe_tls_callbacks"
 #define STATICS_TLS_DIRECTORY_SIZE 40
-#define STATICS_TLS_ALIGNMENT_BYTE 38
-#define STATICS_TLS_ALIGN_16 0x50
 
 namespace code {
 

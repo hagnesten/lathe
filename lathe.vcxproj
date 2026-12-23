@@ -1609,6 +1609,7 @@
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\texture_files_tests\texture_files_tests.cpp" />
     <ClCompile Include="src\tests\thinning_tests\thinning_tests.cpp" />
+    <ClCompile Include="src\tests\thread_variable_tests\thread_variable_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
     <ClCompile Include="src\tests\ties_tests\ties_tests.cpp" />
     <ClCompile Include="src\tests\tiff_tests\tiff_tests.cpp" />
@@ -3557,6 +3558,7 @@
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\texture_files_tests\texture_files_tests.h" />
     <ClInclude Include="src\tests\thinning_tests\thinning_tests.h" />
+    <ClInclude Include="src\tests\thread_variable_tests\thread_variable_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
     <ClInclude Include="src\tests\ties_tests\ties_tests.h" />
     <ClInclude Include="src\tests\tiff_tests\tiff_tests.h" />

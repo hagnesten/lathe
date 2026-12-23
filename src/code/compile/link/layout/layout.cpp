@@ -973,6 +973,15 @@ void code::layout_write_config ( link_state& s ) {
 
 	if ( tls && layout_global_address ( s, *tls, rva, absolute, 0 ) && !absolute ) {
 
+		uint8_t* at = layout_bytes_at ( s, rva, LINK_TLS_SIZE );
+		int32_t align = 1;
+
+		for ( int32_t p : s.outputs [ LINK_OUT_TLS ].pieces )
+			align = stock::max ( align, s.pieces [ p ].align );
+
+		if ( at )
+			coff_put32 ( at + LINK_TLS_ALIGN, coff_alignment_flags ( align ) );
+
 		s.directories [ LINK_DIRECTORY_TLS * 2 ] = rva;
 		s.directories [ LINK_DIRECTORY_TLS * 2 + 1 ] = LINK_TLS_SIZE;
 

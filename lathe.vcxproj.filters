@@ -5362,6 +5362,9 @@
     <Filter Include="src\tests\thinning_tests">
       <UniqueIdentifier>{7BC67FD4-1D21-74AB-8F86-66D23462ACD8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\thread_variable_tests">
+      <UniqueIdentifier>{C66BA2E6-5312-5898-BB2D-7FA96C9ACFF0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
     </Filter>
@@ -11132,6 +11135,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\thinning_tests\thinning_tests.cpp">
       <Filter>src\tests\thinning_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\thread_variable_tests\thread_variable_tests.cpp">
+      <Filter>src\tests\thread_variable_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
@@ -16972,6 +16978,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\thinning_tests\thinning_tests.h">
       <Filter>src\tests\thinning_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\thread_variable_tests\thread_variable_tests.h">
+      <Filter>src\tests\thread_variable_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>

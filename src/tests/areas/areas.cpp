@@ -397,6 +397,7 @@
 #include "tests/text_tests/text_tests.h"
 #include "tests/texture_files_tests/texture_files_tests.h"
 #include "tests/thinning_tests/thinning_tests.h"
+#include "tests/thread_variable_tests/thread_variable_tests.h"
 #include "tests/threads_tests/threads_tests.h"
 #include "tests/ties_tests/ties_tests.h"
 #include "tests/tiff_tests/tiff_tests.h"
@@ -849,6 +850,7 @@ void tests::areas_add ( suite& into ) {
 	text_tests ( into );
 	texture_files_tests ( into );
 	thinning_tests ( into );
+	thread_variable_tests ( into );
 	threads_tests ( into );
 	ties_tests ( into );
 	tiff_tests ( into );

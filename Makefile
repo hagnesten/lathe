@@ -1641,6 +1641,7 @@ SOURCES = \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/texture_files_tests/texture_files_tests.cpp \
 	src/tests/thinning_tests/thinning_tests.cpp \
+	src/tests/thread_variable_tests/thread_variable_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/ties_tests/ties_tests.cpp \
 	src/tests/tiff_tests/tiff_tests.cpp \
@@ -3602,6 +3603,7 @@ HEADERS = \
 	src/tests/text_tests/text_tests.h \
 	src/tests/texture_files_tests/texture_files_tests.h \
 	src/tests/thinning_tests/thinning_tests.h \
+	src/tests/thread_variable_tests/thread_variable_tests.h \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/ties_tests/ties_tests.h \
 	src/tests/tiff_tests/tiff_tests.h \
