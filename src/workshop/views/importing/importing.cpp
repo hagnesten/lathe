@@ -176,7 +176,6 @@ void workshop::views_importing_rows ( shell& made, stock::text& wanted ) {
 	for ( const content::settled_setting& one : tuning.settled ) {
 
 		bool own = one.from == here;
-		bool truth = stock::text ( one.rule->options [ 0 ] ) == "no" || stock::text ( one.rule->options [ 0 ] ) == "yes";
 		int32_t row = gui::row ( ui, one.rule->name, made.look.space );
 		int32_t name = gui::label ( ui, one.rule->title, own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
 
@@ -188,7 +187,7 @@ void workshop::views_importing_rows ( shell& made, stock::text& wanted ) {
 		int32_t control = ui.nodes.count ( );
 		stock::text chosen;
 
-		if ( truth ) {
+		if ( content::known_truth ( *one.rule ) ) {
 
 			if ( gui::check ( ui, one.rule->name, one.value == "yes" ) )
 				chosen = stock::text ( one.value == "yes" ? "no" : "yes" );

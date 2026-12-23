@@ -1,4 +1,5 @@
 #include "models/fbx/geometry/geometry.h"
+#include "models/facets/facets.h"
 #include "models/fbx/materials/materials.h"
 #include "models/fbx/morphs/morphs.h"
 #include "models/fbx/nodes/nodes.h"
@@ -181,6 +182,9 @@ bool models::fbx_mesh_build ( fbx_file& file, fbx_mesh_run& run, int32_t node, i
 
 			polygon_triangulate ( run.outline.data ( ), run.starts [ f + 1 ] - first, run.cut );
 
+			if ( !run.cut.triangles.empty ( ) )
+				part.faces.push ( run.cut.triangles.count ( ) / 3 );
+
 			for ( int32_t corner : run.cut.triangles ) {
 
 				fbx_corner made;
@@ -207,6 +211,8 @@ bool models::fbx_mesh_build ( fbx_file& file, fbx_mesh_run& run, int32_t node, i
 
 		if ( part.index_count == 0 )
 			continue;
+
+		facets_settle ( part );
 
 		fbx_look look;
 

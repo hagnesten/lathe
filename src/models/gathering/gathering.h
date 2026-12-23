@@ -48,6 +48,7 @@ namespace models {
 		stock::list < float > flats;
 		stock::list < gathered_look > looks;
 		stock::list < stock::list < gathered_corner > > groups;
+		stock::list < stock::list < int32_t > > faces;
 		stock::list < gathered_corner > face;
 		stock::list < float > outline;
 		stock::list < int32_t > point_of;

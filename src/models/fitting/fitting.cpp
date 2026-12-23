@@ -1,12 +1,14 @@
 #include "models/fitting/fitting.h"
 #include "models/fixtures/fixtures.h"
 #include "models/joining/joining.h"
+#include "models/rounding/rounding.h"
 #include "models/thinning/thinning.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
 
 models::fitting models::fitting_of ( const stock::list < content::settled_setting >& settled ) {
 
@@ -40,6 +42,10 @@ models::fitting models::fitting_of ( const stock::list < content::settled_settin
 			made.share = shares [ option ];
 		else if ( name == "join" )
 			made.join = true;
+		else if ( name == "round" )
+			made.round = option;
+		else if ( name == "keep_faces" )
+			made.faces = true;
 
 	}
 
@@ -54,6 +60,13 @@ void models::fitting_apply ( model& made, const fitting& wanted ) {
 
 	if ( wanted.join )
 		joining_apply ( made );
+
+	if ( wanted.round > 0 && !rounding_apply ( made, wanted.round ) )
+		made.remark = stock::writer ( ).add ( made.remark ).add ( made.remark.empty ( ) ? "" : "; " ).add ( "it has too many faces to round its shape" ).add ( wanted.round > 1 ? " that often" : "" ).take ( );
+
+	for ( model_part& part : made.parts )
+		if ( !wanted.faces )
+			part.faces.clear ( );
 
 	thinning_apply ( made, wanted.share );
 

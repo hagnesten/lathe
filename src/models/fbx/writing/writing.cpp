@@ -555,11 +555,15 @@ void models::fbx_write_mesh ( fbx_writing& to, fbx_group& group ) {
 		for ( float part : point.place )
 			places.push ( stock::is_finite ( part ) ? part : 0.0 );
 
-	for ( int32_t i = 0; i < body.corners.count ( ); i++ ) {
+	for ( int32_t count : body.faces ) {
 
-		int32_t point = body.point_of [ body.corners [ i ] ];
+		for ( int32_t k = 0; k < count; k++ ) {
 
-		polygons.push ( i % 3 == 2 ? ~point : point );
+			int32_t point = body.point_of [ body.corners [ polygons.count ( ) ] ];
+
+			polygons.push ( k == count - 1 ? ~point : point );
+
+		}
 
 	}
 

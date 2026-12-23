@@ -725,6 +725,7 @@ SOURCES = \
 	src/models/dxf/drawing/drawing.cpp \
 	src/models/dxf/tags/tags.cpp \
 	src/models/embedding/embedding.cpp \
+	src/models/facets/facets.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/attributes/attributes.cpp \
 	src/models/fbx/binary/binary.cpp \
@@ -782,6 +783,7 @@ SOURCES = \
 	src/models/ply/reading/reading.cpp \
 	src/models/polygons/polygons.cpp \
 	src/models/records/records.cpp \
+	src/models/rounding/rounding.cpp \
 	src/models/shelling/shelling.cpp \
 	src/models/step/step.cpp \
 	src/models/stl/stl.cpp \
@@ -1870,6 +1872,7 @@ SOURCES = \
 	src/tests/ribbons_tests/ribbons_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/ropes_tests/ropes_tests.cpp \
+	src/tests/rounding_tests/rounding_tests.cpp \
 	src/tests/roving_tests/roving_tests.cpp \
 	src/tests/rows_tests/rows_tests.cpp \
 	src/tests/ruling_tests/ruling_tests.cpp \
@@ -3138,6 +3141,7 @@ HEADERS = \
 	src/models/dxf/drawing/drawing.h \
 	src/models/dxf/tags/tags.h \
 	src/models/embedding/embedding.h \
+	src/models/facets/facets.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/attributes/attributes.h \
 	src/models/fbx/binary/binary.h \
@@ -3195,6 +3199,7 @@ HEADERS = \
 	src/models/ply/reading/reading.h \
 	src/models/polygons/polygons.h \
 	src/models/records/records.h \
+	src/models/rounding/rounding.h \
 	src/models/shelling/shelling.h \
 	src/models/step/step.h \
 	src/models/stl/stl.h \
@@ -4306,6 +4311,7 @@ HEADERS = \
 	src/tests/ribbons_tests/ribbons_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/ropes_tests/ropes_tests.h \
+	src/tests/rounding_tests/rounding_tests.h \
 	src/tests/roving_tests/roving_tests.h \
 	src/tests/rows_tests/rows_tests.h \
 	src/tests/ruling_tests/ruling_tests.h \

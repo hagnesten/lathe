@@ -35,6 +35,7 @@ namespace models {
 		stock::list < int32_t > point_of;
 		stock::list < int32_t > used;
 		stock::list < int32_t > corners;
+		stock::list < int32_t > faces;
 		stock::list < int32_t > slots;
 
 	};

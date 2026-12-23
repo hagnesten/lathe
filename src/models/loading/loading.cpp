@@ -60,6 +60,9 @@ bool models::model_load ( const stock::text& path, model& out, stock::text& why 
 
 	if ( fitted )
 		fitting_apply ( out, fitting_of ( settled ) );
+	else
+		for ( model_part& part : out.parts )
+			part.faces.clear ( );
 
 	if ( fitted || ( !out.remark.empty ( ) && content::serving_root ( stock::path_normalize ( path ), root ) ) ) {
 

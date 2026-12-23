@@ -408,6 +408,7 @@
 #include "tests/ribbons_tests/ribbons_tests.h"
 #include "tests/rigs_tests/rigs_tests.h"
 #include "tests/ropes_tests/ropes_tests.h"
+#include "tests/rounding_tests/rounding_tests.h"
 #include "tests/roving_tests/roving_tests.h"
 #include "tests/rows_tests/rows_tests.h"
 #include "tests/ruling_tests/ruling_tests.h"
@@ -1004,6 +1005,7 @@ void tests::areas_add ( suite& into ) {
 	ribbons_tests ( into );
 	rigs_tests ( into );
 	ropes_tests ( into );
+	rounding_tests ( into );
 	roving_tests ( into );
 	rows_tests ( into );
 	ruling_tests ( into );

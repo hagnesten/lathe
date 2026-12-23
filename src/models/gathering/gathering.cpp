@@ -1,4 +1,5 @@
 #include "models/gathering/gathering.h"
+#include "models/facets/facets.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/containers/lookup/lookup.h"
 #include "stock/essentials/basics/basics.h"
@@ -96,6 +97,12 @@ void models::gather_face ( gathering& state ) {
 
 	for ( int32_t corner : state.cut.triangles )
 		group.push ( state.face [ corner ] );
+
+	while ( state.faces.count ( ) <= state.look )
+		state.faces.push ( stock::list < int32_t > ( ) );
+
+	if ( !state.cut.triangles.empty ( ) )
+		state.faces [ state.look ].push ( state.cut.triangles.count ( ) / 3 );
 
 }
 
@@ -320,6 +327,11 @@ bool models::gather_build ( gathering& state, const stock::text& folder, int32_t
 		}
 
 		part.index_count = out.indices.count ( ) - part.first_index;
+
+		if ( g < state.faces.count ( ) )
+			part.faces = stock::move ( state.faces [ g ] );
+
+		facets_settle ( part );
 		part.material = look.name;
 		part.node = node;
 		part.skin = skin;
@@ -343,6 +355,8 @@ bool models::gather_build ( gathering& state, const stock::text& folder, int32_t
 		out.parts.push ( part );
 
 	}
+
+	state.faces.clear ( );
 
 	if ( state.smoothed )
 		gather_smooth ( out, base, first_index, smoothed );

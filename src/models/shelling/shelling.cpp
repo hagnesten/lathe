@@ -1,5 +1,6 @@
 #include "models/shelling/shelling.h"
 #include "models/embedding/embedding.h"
+#include "models/facets/facets.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/lookup/lookup.h"
 #include "stock/essentials/basics/basics.h"
@@ -126,6 +127,7 @@ void models::shell_make ( const shell_plan& plan, const shell_group& group, shel
 	bool mirrored = stock::determinant ( back ) < 0.0f;
 	stock::lookup seen;
 	stock::list < int32_t > chain;
+	stock::list < uint32_t > ring;
 
 	out.point_of.fill ( from.vertices.count ( ), -1 );
 
@@ -133,17 +135,33 @@ void models::shell_make ( const shell_plan& plan, const shell_group& group, shel
 
 		const model_part& part = from.parts [ p ];
 
-		for ( int32_t i = 0; i + 2 < part.index_count; i += 3 ) {
+		bool whole = facets_whole ( part );
+		int32_t face = 0;
+		int32_t slot = 0;
 
-			int32_t slot = 0;
+		while ( slot < group.looks.count ( ) - 1 && !embedding_same_look ( from.parts [ plan.looks [ group.looks [ slot ] ] ], part ) )
+			slot++;
 
-			while ( slot < group.looks.count ( ) - 1 && !embedding_same_look ( from.parts [ plan.looks [ group.looks [ slot ] ] ], part ) )
-				slot++;
+		for ( int32_t i = 0; i + 2 < part.index_count; ) {
 
-			out.slots.push ( slot );
+			const uint32_t* corners = from.indices.data ( ) + part.first_index + i;
+			int32_t triangles = whole ? part.faces [ face++ ] : 1;
+			bool ringed = triangles > 1 && facets_outline ( corners, triangles, ring );
 
-			for ( int32_t k = 0; k < 3; k++ )
-				out.corners.push ( static_cast < int32_t > ( from.indices [ part.first_index + i + ( mirrored && k > 0 ? 3 - k : k ) ] ) );
+			for ( int32_t t = 0; t < ( ringed ? 1 : triangles ); t++ ) {
+
+				const uint32_t* one = ringed ? ring.data ( ) : corners + t * 3;
+				int32_t count = ringed ? ring.count ( ) : 3;
+
+				for ( int32_t k = 0; k < count; k++ )
+					out.corners.push ( static_cast < int32_t > ( one [ mirrored && k > 0 ? count - k : k ] ) );
+
+				out.faces.push ( count );
+				out.slots.push ( slot );
+
+			}
+
+			i += triangles * 3;
 
 		}
 

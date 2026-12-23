@@ -30,7 +30,9 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | Model | `over` | `no`, `yes` | Turns the faces over, for a model that shows its inside |
 | Model | `clips` | `yes`, `no` | Keeps the animations in the file or leaves them out |
 | Model | `join` | `no`, `yes` | Makes one mesh of those with the same material that no animation moves apart, so they are drawn together. Code can then no longer move them one by one |
+| Model | `round` | `no`, `1`, `2`, `3` | Splits every face of the file in four and eases its corners, one to three times, for a coarse shape made to be smoothed. It works on the four-sided and larger faces the file has, and takes joints, blend shapes and picture coordinates along. An open edge stays an edge, the corners of a flat sheet stay in place, and points at the same place count as one |
 | Model | `triangles` | `all`, `75` to `2` | Keeps this percentage of the triangles. Those whose loss shows least go first, judged by shape, normals, picture coordinates and joints. Open edges, the lines between meshes and what a blend shape moves are held, so a model made mostly of those keeps more |
+| Model | `keep_faces` | `no`, `yes` | Keeps which triangles make up each face of the file, so an FBX or USD file written from the model has its four-sided and larger faces again |
 | Font | `letters` | `all`, `english`, `western`, `latin`, `european`, `typed` | Which characters the game loads. `english` is the letters, digits and signs of English with its dashes and quotes; `western` adds the accents, signs and currencies of western Europe, `latin` every other Latin letter, Vietnamese included, and `european` Greek and Cyrillic; `typed` is only the ones below |
 | Font | `also` | Any text | Characters to keep besides those, typed one after another |
 

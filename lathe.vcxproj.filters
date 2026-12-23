@@ -2356,6 +2356,9 @@
     <Filter Include="src\models\embedding">
       <UniqueIdentifier>{1C70EA21-A1D4-99C6-4E2D-01EED5FA456E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\facets">
+      <UniqueIdentifier>{26457959-4E0C-6079-6F4A-CF9F553D94E9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx">
       <UniqueIdentifier>{F34B2249-C9D7-B257-C020-5B3702F05DE5}</UniqueIdentifier>
     </Filter>
@@ -2541,6 +2544,9 @@
     </Filter>
     <Filter Include="src\models\records">
       <UniqueIdentifier>{FA108963-98ED-0FE0-4643-0B04EA77665F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\rounding">
+      <UniqueIdentifier>{10839440-A07A-5C68-95C9-1EDA29518BE5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\shelling">
       <UniqueIdentifier>{AE22BC9D-7611-28FE-FD83-15FD2791D678}</UniqueIdentifier>
@@ -6090,6 +6096,9 @@
     </Filter>
     <Filter Include="src\tests\ropes_tests">
       <UniqueIdentifier>{C91A7BB6-ECF2-96F4-2D0B-7F740FBD61FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\rounding_tests">
+      <UniqueIdentifier>{E3DE0A3B-6CCD-79BA-ADA0-09C213EA870B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\roving_tests">
       <UniqueIdentifier>{C6E1B15D-0224-D588-75DE-F0298B486AF1}</UniqueIdentifier>
@@ -9825,6 +9834,9 @@
     <ClCompile Include="src\models\embedding\embedding.cpp">
       <Filter>src\models\embedding</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\facets\facets.cpp">
+      <Filter>src\models\facets</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp">
       <Filter>src\models\fbx\ascii</Filter>
     </ClCompile>
@@ -9995,6 +10007,9 @@
     </ClCompile>
     <ClCompile Include="src\models\records\records.cpp">
       <Filter>src\models\records</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\rounding\rounding.cpp">
+      <Filter>src\models\rounding</Filter>
     </ClCompile>
     <ClCompile Include="src\models\shelling\shelling.cpp">
       <Filter>src\models\shelling</Filter>
@@ -13175,6 +13190,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ropes_tests\ropes_tests.cpp">
       <Filter>src\tests\ropes_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\rounding_tests\rounding_tests.cpp">
+      <Filter>src\tests\rounding_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp">
       <Filter>src\tests\roving_tests</Filter>
@@ -16976,6 +16994,9 @@
     <ClInclude Include="src\models\embedding\embedding.h">
       <Filter>src\models\embedding</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\facets\facets.h">
+      <Filter>src\models\facets</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\ascii\ascii.h">
       <Filter>src\models\fbx\ascii</Filter>
     </ClInclude>
@@ -17146,6 +17167,9 @@
     </ClInclude>
     <ClInclude Include="src\models\records\records.h">
       <Filter>src\models\records</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\rounding\rounding.h">
+      <Filter>src\models\rounding</Filter>
     </ClInclude>
     <ClInclude Include="src\models\shelling\shelling.h">
       <Filter>src\models\shelling</Filter>
@@ -20437,6 +20461,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ropes_tests\ropes_tests.h">
       <Filter>src\tests\ropes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\rounding_tests\rounding_tests.h">
+      <Filter>src\tests\rounding_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\roving_tests\roving_tests.h">
       <Filter>src\tests\roving_tests</Filter>

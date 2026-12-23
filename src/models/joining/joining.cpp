@@ -1,4 +1,5 @@
 #include "models/joining/joining.h"
+#include "models/facets/facets.h"
 #include "stock/essentials/basics/basics.h"
 
 int32_t models::joining_apply ( model& made ) {
@@ -29,12 +30,16 @@ int32_t models::joining_apply ( model& made ) {
 				continue;
 
 			indices.add ( made.indices.data ( ) + other.first_index, other.index_count );
+
+			if ( k > i && ( !joined.faces.empty ( ) || !other.faces.empty ( ) ) )
+				facets_join ( joined, other );
+
+			joined.index_count = indices.count ( ) - first;
 			done [ k ] = true;
 
 		}
 
 		joined.first_index = first;
-		joined.index_count = indices.count ( ) - first;
 		parts.push ( joined );
 
 	}

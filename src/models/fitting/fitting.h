@@ -27,6 +27,8 @@ namespace models {
 		bool clips = true;
 		float share = 1.0f;
 		bool join = false;
+		int32_t round = 0;
+		bool faces = false;
 
 	};
 

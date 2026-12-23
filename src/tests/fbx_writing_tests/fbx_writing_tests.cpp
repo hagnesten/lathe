@@ -127,6 +127,10 @@ void tests::fbx_writing_keeps_shapes_and_mirrors ( check& report ) {
 	}
 
 	made.clips.clear ( );
+
+	for ( models::model_part& part : made.parts )
+		part.faces.clear ( );
+
 	report.expect ( fbx_writing_round ( made, back, file, why ) && back.nodes [ 0 ].rest.scale.x * back.nodes [ 0 ].rest.scale.y * back.nodes [ 0 ].rest.scale.z < 0.0f, "a node that mirrors still does" );
 	report.expect ( glb_apart ( made, back, -1 ) < 0.0001f, "and keeps its corners in their order" );
 

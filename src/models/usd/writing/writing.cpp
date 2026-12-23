@@ -1239,7 +1239,10 @@ void models::usd_write_corners ( usd_writing& to, const shell_group& group, cons
 	usd_value extent;
 
 	slot_of.fill ( from.vertices.count ( ), -1 );
-	counts.numbers.fill ( made.corners.count ( ) / 3, 3.0 );
+
+	for ( int32_t count : made.faces )
+		counts.numbers.push ( count );
+
 	extent.numbers.fill ( 6, 0.0 );
 
 	for ( int32_t v : made.used ) {
