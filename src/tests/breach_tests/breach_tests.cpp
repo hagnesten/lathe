@@ -1,4 +1,5 @@
 #include "tests/breach_tests/breach_tests.h"
+#include "stock/essentials/bits/bits.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "program/doing/doing.h"
 #include "workshop/playing/playing.h"
@@ -167,18 +168,25 @@ lathe::input tests::breach_bot ( world::world& in, net::client_side& session, in
 
 		out.aim.x = static_cast < float > ( stock::atan2 ( aim [ 0 ], aim [ 2 ] ) );
 		out.aim.y = static_cast < float > ( stock::atan2 ( aim [ 1 ] - 0.2, flat ) );
-		out.buttons = firing && flat < 30.0 ? 1u : 0u;
+		out.buttons = firing && flat < 30.0 ? BREACH_TESTS_FIRE : 0u;
 
 	}
 
 	if ( ( tick + index * 37 ) % 200 == 0 ) {
 
-		out.buttons |= 2u;
-		out.pressed |= 2u;
+		out.buttons |= BREACH_TESTS_JUMP;
+		out.pressed |= BREACH_TESTS_JUMP;
 
 	}
 
 	return out;
+
+}
+
+void tests::breach_count ( breach_presses& of, const lathe::input& given ) {
+
+	of.count += stock::bit_count ( ( given.buttons & ~of.held & BREACH_TESTS_FIRE ) | ( given.pressed & BREACH_TESTS_JUMP ) );
+	of.held = given.buttons;
 
 }
 
@@ -235,7 +243,7 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 		}
 
 		code::live_entries ( *state.live, LIVE_NONE, nullptr, modules );
-		setup.clients = 4;
+		setup.clients = BREACH_TESTS_BOTS;
 		setup.conditions.delay = 80000000ll;
 		setup.conditions.jitter = 10000000ll;
 		setup.conditions.loss = 0.02f;
@@ -247,6 +255,9 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 			int64_t ticks = step > 0 ? static_cast < int64_t > ( BREACH_TESTS_SECONDS ) * 1000000000ll / step : 0;
 			int64_t settle = step > 0 ? static_cast < int64_t > ( BREACH_TESTS_SETTLE ) * 1000000000ll / step : 0;
 			bool fine = true;
+			breach_presses made [ BREACH_TESTS_BOTS ];
+			breach_presses taken [ BREACH_TESTS_BOTS ];
+			int64_t counted [ BREACH_TESTS_BOTS ] = { };
 
 			for ( int64_t t = 0; t < ticks + settle && fine; t++ ) {
 
@@ -255,9 +266,19 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 				for ( int32_t i = 0; i < playing.guests.count ( ); i++ ) {
 
 					match::joined& guest = *playing.guests [ i ];
+
+					if ( guest.session.slot >= 0 )
+						breach_count ( taken [ i ], playing.served->server.seats [ guest.session.slot ].last.given );
+
 					lathe::input given = breach_bot ( *guest.play->in, guest.session, t, i, t < ticks );
 
 					net::client_side_update ( guest.session, playing.now, &given );
+
+					for ( counted [ i ] = stock::max ( counted [ i ], guest.session.tick - INPUTS_RING ) + 1; counted [ i ] <= guest.session.tick; counted [ i ]++ )
+						if ( const net::input_command* one = net::inputs_at ( guest.session.commands, counted [ i ] ) )
+							breach_count ( made [ i ], one->given );
+
+					counted [ i ] = guest.session.tick;
 
 				}
 
@@ -283,8 +304,11 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 			report.expect ( fine, playing.served->server.problem.get ( ) );
 			report.same ( net::server_side_clients ( playing.served->server ), 4, "all four bots stay connected" );
 			report.expect ( truth.found && truth.frags > 0 && truth.round > 1, stock::text ( stock::writer ( ).add ( "they fight through more than one round: " ).number ( truth.frags ).add ( " frags by round " ).number ( truth.round ).get ( ) ).get ( ) );
+			for ( int32_t i = 0; i < BREACH_TESTS_BOTS; i++ )
+				report.same ( taken [ i ].count, made [ i ].count, "each press of a bot counts once on the server" );
+
 			report.same ( agreeing, 4, "every client's scoreboard agrees with the server's" );
-			report.same ( hash, "a35111238e0756ab", "the server's replicated state ends in the same bits on every system and build" );
+			report.same ( hash, "5f0de2404cf34101", "the server's replicated state ends in the same bits on every system and build" );
 
 		}
 

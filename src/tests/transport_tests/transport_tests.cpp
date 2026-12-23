@@ -371,7 +371,7 @@ void tests::transport_refuses_another_version ( check& report ) {
 	net::link_settings settings;
 
 	transport_pair_open ( pair, settings, nullptr );
-	pair.client.settings.version = 2;
+	pair.client.settings.version = LINKS_VERSION + 1;
 	transport_pair_wait ( pair, 500000000ll );
 	report.expect ( !net::endpoint_connected ( pair.client, 0 ) && pair.client.links [ 0 ].ended == net::link_end::DENIED_VERSION, "a client of another version is turned away and told why" );
 	report.same ( net::endpoint_count ( pair.server ), 0, "and the server holds nothing for it" );

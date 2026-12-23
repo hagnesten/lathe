@@ -12,6 +12,7 @@
 #include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/random/random.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -239,6 +240,104 @@ void tests::hosted_play_takes_every_press_once ( check& report ) {
 
 }
 
+void tests::sessions_short_presses ( check& report, int32_t rate, bool together ) {
+
+	world::world authored;
+	play::play_state first;
+	workshop::network_play playing;
+	stock::list < code::module_entry > modules;
+	workshop::network_setup setup;
+	input::device_frame held;
+	input::device_change key;
+	stock::random_state dice = stock::random_seeded ( static_cast < uint64_t > ( rate ) );
+	const char* text = "lathe actions 1\naction fire button 0\nbind fire key \"J\"\n";
+	stock::text why;
+
+	world::world_start ( authored );
+	setup.rules.together = together ? 1.0 : 0.0;
+	setup.conditions.delay = 40000000ll;
+	setup.conditions.jitter = 15000000ll;
+	setup.conditions.loss = 0.05f;
+	setup.conditions.seed = 31;
+	setup.time.rate = rate;
+	setup.first = &first;
+
+	if ( !report.expect ( play::play_controls ( first, text, stock::length ( text ), why ) && workshop::networking_begin ( playing, authored, modules, setup, why ), why.get ( ) ) )
+		return;
+
+	key.kind = input::change_kind::KEY;
+	key.code = static_cast < int32_t > ( input::devices_key_named ( "J" ) );
+
+	net::server_side& server = playing.served->server;
+	net::client_side& session = playing.guests [ 0 ]->session;
+	const int64_t began = 5000000000000ll;
+	const int64_t second = 1000000000ll;
+	int64_t clock = began;
+	int64_t next = began + second * 2;
+	int32_t made = 0;
+	int32_t downs = 0;
+	int32_t ups = 0;
+	int64_t before = 0;
+	int64_t step = static_cast < int64_t > ( server.step * 1.0e9 );
+
+	while ( clock < began + second * 12 ) {
+
+		int64_t reached = ( clock - began ) / second;
+
+		for ( ; next < clock + step && next < began + second * 10; next += 30000000ll + stock::random_below ( dice, 30000000 ) ) {
+
+			key.time = next;
+			key.down = true;
+			input::stamps_add ( held.changes, key );
+			key.time = next + 3000000ll;
+			key.down = false;
+			input::stamps_add ( held.changes, key );
+			made++;
+
+		}
+
+		if ( reached != before && ( reached == 7 || reached == 8 ) ) {
+
+			setup.conditions.delay = reached == 7 ? 400000000ll : 40000000ll;
+			net::endpoint_simulate ( session.link, setup.conditions );
+
+		}
+
+		before = reached;
+		input::stamps_window ( held.changes, clock, step );
+		workshop::networking_tick ( playing, &held );
+		clock += step;
+		input::stamps_prune ( held.changes, workshop::networking_unread ( playing, clock ) );
+
+		const lathe::input& taken = server.seats [ session.slot < 0 ? 0 : session.slot ].last.given;
+
+		for ( uint32_t e = 0; e < taken.event_count; e++ ) {
+
+			downs += taken.events [ e ].action == 0 && taken.events [ e ].down != 0 ? 1 : 0;
+			ups += taken.events [ e ].action == 0 && taken.events [ e ].down == 0 ? 1 : 0;
+
+		}
+
+	}
+
+	const net::seat& seat = server.seats [ session.slot ];
+
+	report.expect ( seat.missing > 0 && session.resyncs > 0, stock::writer ( ).add ( "at " ).number ( rate ).add ( together ? " ticks a second, run together, " : " ticks a second " ).number ( seat.missing ).add ( " commands come too late and the player's game jumps " ).number ( session.resyncs ).add ( " times" ).get ( ) );
+	report.expect ( made > 150 && downs == made && ups == made, stock::writer ( ).add ( "and the server still sees each of " ).number ( made ).add ( " presses of 3 ms once: " ).number ( downs ).add ( " down and " ).number ( ups ).add ( " up" ).get ( ) );
+	report.same ( static_cast < int32_t > ( first.lost_changes ), 0, "none is reported lost" );
+
+}
+
+void tests::presses_shorter_than_a_tick_reach_the_server_once ( check& report ) {
+
+	const int32_t rates [ 3 ] = { 20, 64, 128 };
+
+	for ( int32_t rate : rates )
+		for ( int32_t together = 0; together < 2; together++ )
+			sessions_short_presses ( report, rate, together != 0 );
+
+}
+
 void tests::play_hosts_the_players_of_the_project ( check& report ) {
 
 	journal_bench bench;
@@ -348,6 +447,7 @@ void tests::sessions_tests ( suite& into ) {
 
 	into.add ( "network_settings_are_kept_checked_and_used", network_settings_are_kept_checked_and_used );
 	into.add ( "hosted_play_takes_every_press_once", hosted_play_takes_every_press_once );
+	into.add ( "presses_shorter_than_a_tick_reach_the_server_once", presses_shorter_than_a_tick_reach_the_server_once );
 	into.add ( "play_hosts_the_players_of_the_project", play_hosts_the_players_of_the_project );
 	into.add ( "profiler_counts_the_networked_game", profiler_counts_the_networked_game );
 

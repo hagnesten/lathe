@@ -5,6 +5,9 @@
 
 #define BREACH_TESTS_SECONDS 30
 #define BREACH_TESTS_SETTLE 3
+#define BREACH_TESTS_BOTS 4
+#define BREACH_TESTS_FIRE 1u
+#define BREACH_TESTS_JUMP 2u
 
 namespace tests {
 
@@ -17,6 +20,15 @@ namespace tests {
 		bool found = false;
 
 	};
+
+	struct breach_presses {
+
+		int64_t count = 0;
+		uint32_t held = 0;
+
+	};
+
+	void breach_count ( breach_presses& of, const lathe::input& given );
 
 	breach_board breach_read_board ( world::world& in );
 

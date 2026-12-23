@@ -631,6 +631,7 @@
     <ClCompile Include="src\net\peers\ordering\ordering.cpp" />
     <ClCompile Include="src\net\peers\worlds\worlds.cpp" />
     <ClCompile Include="src\net\prediction\arrivals\arrivals.cpp" />
+    <ClCompile Include="src\net\prediction\carrying\carrying.cpp" />
     <ClCompile Include="src\net\prediction\inputs\inputs.cpp" />
     <ClCompile Include="src\net\prediction\interpolator\interpolator.cpp" />
     <ClCompile Include="src\net\prediction\rewinding\rewinding.cpp" />
@@ -2442,6 +2443,7 @@
     <ClInclude Include="src\net\peers\ordering\ordering.h" />
     <ClInclude Include="src\net\peers\worlds\worlds.h" />
     <ClInclude Include="src\net\prediction\arrivals\arrivals.h" />
+    <ClInclude Include="src\net\prediction\carrying\carrying.h" />
     <ClInclude Include="src\net\prediction\inputs\inputs.h" />
     <ClInclude Include="src\net\prediction\interpolator\interpolator.h" />
     <ClInclude Include="src\net\prediction\rewinding\rewinding.h" />

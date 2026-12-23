@@ -20,7 +20,8 @@ namespace net {
 		LOST,
 		INPUT,
 		REQUEST,
-		LENT
+		LENT,
+		LATE
 
 	};
 

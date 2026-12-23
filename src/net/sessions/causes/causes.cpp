@@ -66,8 +66,16 @@ void net::causes_write ( const stock::list < cause_tick >& of, stock::list < uin
 			} else if ( one.kind == cause_kind::INPUT ) {
 
 				made.varint ( static_cast < uint64_t > ( one.command.tick - now.tick ) );
+				made.signed_varint ( one.command.jumped );
 				inputs_pack ( made, one.command.given, causes_before ( of, t, i, one.slot ) );
 				made.varint ( static_cast < uint64_t > ( one.command.tick - one.command.view_tick ) );
+				made.u16 ( one.command.view_fraction );
+
+			} else if ( one.kind == cause_kind::LATE ) {
+
+				made.varint ( static_cast < uint64_t > ( one.command.tick - one.command.jumped ) );
+				inputs_pack ( made, one.command.given, nullptr );
+				made.varint ( static_cast < uint64_t > ( stock::max ( one.command.view_tick, 0ll ) ) );
 				made.u16 ( one.command.view_fraction );
 
 			} else if ( one.kind == cause_kind::REQUEST || one.kind == cause_kind::LENT ) {
@@ -126,7 +134,7 @@ bool net::causes_take ( stock::pack_reader& in, stock::list < cause_tick >& out 
 	uint64_t slot = in.varint ( );
 	cause one;
 
-	if ( in.failed || kind > static_cast < uint32_t > ( cause_kind::LENT ) || slot > CAUSES_SLOT_MOST )
+	if ( in.failed || kind > static_cast < uint32_t > ( cause_kind::LATE ) || slot > CAUSES_SLOT_MOST )
 		return false;
 
 	one.kind = static_cast < cause_kind > ( kind );
@@ -139,8 +147,10 @@ bool net::causes_take ( stock::pack_reader& in, stock::list < cause_tick >& out 
 	} else if ( one.kind == cause_kind::INPUT ) {
 
 		uint64_t ahead = in.varint ( );
+		int64_t jumped = in.signed_varint ( );
+		int64_t tick = now.tick + static_cast < int64_t > ( ahead );
 
-		if ( in.failed || ahead > INPUTS_RING / 2 || !inputs_unpack ( in, causes_before ( out, out.count ( ) - 1, now.causes.count ( ), one.slot ), one.command.given ) )
+		if ( in.failed || ahead > INPUTS_RING / 2 || !inputs_serial_fits ( tick, jumped ) || !inputs_unpack ( in, causes_before ( out, out.count ( ) - 1, now.causes.count ( ), one.slot ), one.command.given ) )
 			return false;
 
 		uint64_t back = in.varint ( );
@@ -148,10 +158,27 @@ bool net::causes_take ( stock::pack_reader& in, stock::list < cause_tick >& out 
 		if ( back > INPUTS_VIEW_MOST )
 			return false;
 
-		one.command.tick = now.tick + static_cast < int64_t > ( ahead );
+		one.command.tick = tick;
+		one.command.jumped = jumped;
 		one.command.view_tick = one.command.tick - static_cast < int64_t > ( back );
 		one.command.view_fraction = in.u16 ( );
 		one.command.used = true;
+
+	} else if ( one.kind == cause_kind::LATE ) {
+
+		uint64_t serial = in.varint ( );
+
+		if ( serial > static_cast < uint64_t > ( INPUTS_TICK_MOST ) || !inputs_unpack ( in, nullptr, one.command.given ) )
+			return false;
+
+		uint64_t seen = in.varint ( );
+
+		if ( seen > static_cast < uint64_t > ( INPUTS_TICK_MOST ) )
+			return false;
+
+		one.command.tick = static_cast < int64_t > ( serial );
+		one.command.view_tick = static_cast < int64_t > ( seen );
+		one.command.view_fraction = in.u16 ( );
 
 	} else if ( one.kind == cause_kind::REQUEST || one.kind == cause_kind::LENT ) {
 

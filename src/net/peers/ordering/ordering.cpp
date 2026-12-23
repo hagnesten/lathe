@@ -72,7 +72,6 @@ void net::ordering_frame ( server_side& of, peer_frame& out ) {
 
 			one.last = *given;
 			one.applied = of.tick;
-			input::pressing_refuse ( of.settings.moments.presses, one.watch, of.tick * length, length, one.last.given );
 
 		} else {
 
@@ -80,6 +79,9 @@ void net::ordering_frame ( server_side& of, peer_frame& out ) {
 			frames_repeat ( one.last.given );
 
 		}
+
+		if ( carrying_give ( one.carried, of.settings.moments.on, given ? given->tick - given->jumped : -1, one.last.given ) || given )
+			input::pressing_refuse ( of.settings.moments.presses, one.watch, of.tick * length, length, one.last.given );
 
 		out.present |= 1u << slot;
 		out.given [ slot ] = one.last.given;

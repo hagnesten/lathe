@@ -17,6 +17,7 @@
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/arrivals/arrivals.h"
+#include "net/prediction/carrying/carrying.h"
 #include "net/prediction/interpolator/interpolator.h"
 #include "net/prediction/rewinding/rewinding.h"
 #include "net/prediction/tracing/tracing.h"
@@ -100,6 +101,7 @@ namespace net {
 		int32_t snapshot_every = 1;
 		input::moment_rules moments;
 		int64_t tick = 0;
+		int64_t jumped = 0;
 		int64_t next_at = 0;
 		int64_t sampled_to = 0;
 		arrivals arriving;
@@ -142,6 +144,8 @@ namespace net {
 	int32_t client_side_update ( client_side& of, int64_t now, const lathe::input* local );
 
 	void client_side_steady ( void* given, int64_t start, int64_t length, lathe::input& out );
+
+	void client_side_inputs ( client_side& of, int64_t newest, int32_t count, channel on );
 
 	void client_side_listen ( client_side& of, int64_t now );
 

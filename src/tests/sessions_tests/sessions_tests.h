@@ -27,6 +27,10 @@ namespace tests {
 
 	void hosted_play_takes_every_press_once ( check& report );
 
+	void sessions_short_presses ( check& report, int32_t rate, bool together );
+
+	void presses_shorter_than_a_tick_reach_the_server_once ( check& report );
+
 	void play_hosts_the_players_of_the_project ( check& report );
 
 	void profiler_counts_the_networked_game ( check& report );

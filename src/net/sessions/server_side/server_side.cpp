@@ -641,14 +641,18 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 
 		for ( const input_command& command : given.commands ) {
 
-			if ( command.tick <= of.tick || command.tick > of.tick + INPUTS_RING / 2 )
+			bool timely = command.tick > of.tick && command.tick <= of.tick + INPUTS_RING / 2;
+
+			if ( timely )
+				one.newest = stock::max ( one.newest, command.tick );
+
+			if ( !carrying_first ( one.carried, command.tick - command.jumped ) )
 				continue;
 
-			if ( !inputs_at ( one.inputs, command.tick ) )
+			if ( timely && !inputs_at ( one.inputs, command.tick ) )
 				server_side_given ( of, slot, command );
-
-			if ( command.tick > one.newest )
-				one.newest = command.tick;
+			else if ( carrying_changes ( command.given ) )
+				server_side_overdue ( of, slot, command );
 
 		}
 
@@ -698,6 +702,8 @@ void net::server_side_lose ( server_side& of, int32_t slot, int64_t now ) {
 	left.state = seat_state::AWAY;
 	left.until = now + of.settings.held;
 	left.last = input_command ( );
+	left.carried.waiting.clear ( );
+	left.carried.kept = 0;
 	publisher_leave ( server_side_replicas ( of, slot ), slot );
 	server_side_tell ( of, slot, seat_news::LOST );
 
@@ -726,7 +732,10 @@ void net::server_side_repeat ( server_side& of, const cause& one, int64_t now ) 
 			return server_side_request ( of, one.slot, one.bytes );
 
 		case cause_kind::LENT:
-			server_side_lent ( of, one.slot, one.bytes );
+			return server_side_lent ( of, one.slot, one.bytes );
+
+		case cause_kind::LATE:
+			server_side_overdue ( of, one.slot, one.command );
 
 	}
 
@@ -741,6 +750,18 @@ void net::server_side_given ( server_side& of, int32_t slot, const input_command
 
 	input::moments_fit ( kept.given, of.settings.moments );
 	inputs_put ( of.seats [ slot ].inputs, kept );
+
+}
+
+void net::server_side_overdue ( server_side& of, int32_t slot, const input_command& command ) {
+
+	lathe::input kept = command.given;
+
+	if ( cause* made = causes_add ( of.causes, cause_kind::LATE, slot ) )
+		made->command = command;
+
+	input::moments_fit ( kept, of.settings.moments );
+	carrying_add ( of.seats [ slot ].carried, kept, command.tick - command.jumped, static_cast < double > ( command.view_tick ) + inputs_fraction ( command.view_fraction ) );
 
 }
 
@@ -858,7 +879,6 @@ void net::server_side_inputs ( server_side& of ) {
 
 			one.last = *given;
 			one.applied = of.tick;
-			server_side_presses ( of, slot );
 
 		} else {
 
@@ -870,6 +890,7 @@ void net::server_side_inputs ( server_side& of ) {
 
 		}
 
+		server_side_presses ( of, slot, given != nullptr );
 		server_side_view ( of, one );
 
 		if ( of.in->types.net_input < 0 )
@@ -891,16 +912,17 @@ void net::server_side_inputs ( server_side& of ) {
 
 }
 
-void net::server_side_presses ( server_side& of, int32_t slot ) {
+void net::server_side_presses ( server_side& of, int32_t slot, bool heard ) {
 
 	seat& one = of.seats [ slot ];
 	int64_t length = static_cast < int64_t > ( of.step * 1.0e9 );
 	stock::list < odd_timing > found;
 
-	if ( of.settings.moments.on )
+	if ( heard && of.settings.moments.on )
 		habits_read ( one.hands, one.last.given, of.settings.moments.presses.whole, of.tick * length, length, found );
 
-	input::pressing_refuse ( of.settings.moments.presses, one.watch, of.tick * length, length, one.last.given );
+	if ( carrying_give ( one.carried, of.settings.moments.on, heard ? one.last.tick - one.last.jumped : -1, one.last.given ) || heard )
+		input::pressing_refuse ( of.settings.moments.presses, one.watch, of.tick * length, length, one.last.given );
 
 	one.odd += found.count ( );
 
@@ -1142,7 +1164,7 @@ bool net::server_side_seen ( server_side& of, world::entity seer, float moment, 
 	double part = stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
 	double oldest = static_cast < double > ( of.tick - 1 ) + part - static_cast < double > ( of.settings.history ) / 1.0e9 / of.step;
 
-	when = static_cast < double > ( one.view_tick ) + one.view_fraction + part;
+	when = stock::min ( carrying_seen ( one.carried, part, static_cast < double > ( one.view_tick ) + one.view_fraction ), static_cast < double > ( of.tick - 1 ) + part );
 	limited = when < oldest;
 
 	if ( limited )

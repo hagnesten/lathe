@@ -15,12 +15,14 @@
 #define INPUTS_COUNT_BITS 6
 #define INPUTS_LOST_MOST 255
 #define INPUTS_VIEW_MOST 4096
+#define INPUTS_TICK_MOST 0x7FFFFFFFFFFFll
 
 namespace net {
 
 	struct input_command {
 
 		int64_t tick = 0;
+		int64_t jumped = 0;
 		lathe::input given;
 		int64_t view_tick = 0;
 		uint16_t view_fraction = 0;
@@ -51,6 +53,8 @@ namespace net {
 	void inputs_write ( stock::pack_writer& out, uint32_t snapshot, uint32_t snapshot_bits, const input_ring& from, int64_t newest, int32_t repeat );
 
 	bool inputs_read ( stock::pack_reader& in, input_message& out );
+
+	bool inputs_serial_fits ( int64_t tick, int64_t jumped );
 
 	void inputs_pack ( stock::pack_writer& out, const lathe::input& given, const lathe::input* before );
 

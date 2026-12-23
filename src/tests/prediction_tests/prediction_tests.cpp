@@ -384,6 +384,183 @@ int32_t tests::prediction_five_shots ( prediction_bench& bench, world::entity at
 
 }
 
+lathe::input tests::prediction_changes ( uint32_t start, uint32_t ends, uint32_t action, bool down ) {
+
+	lathe::input made;
+
+	made.start_buttons = start;
+	made.buttons = ends;
+	made.event_count = 1;
+	made.events [ 0 ].action = action;
+	made.events [ 0 ].down = down ? 1u : 0u;
+	made.events [ 0 ].fraction = 0.5f;
+	made.events [ 0 ].aim = { 0.25f, 0.0f };
+
+	return made;
+
+}
+
+void tests::late_presses_go_into_the_next_tick ( check& report ) {
+
+	net::carried_presses late;
+	lathe::input idle;
+	lathe::input held;
+	lathe::input next = prediction_changes ( 2, 0, 1, false );
+
+	report.expect ( net::carrying_first ( late, 100 ) && !net::carrying_first ( late, 100 ) && net::carrying_first ( late, 98 ) && net::carrying_first ( late, 102 ) && net::carrying_first ( late, 101 ) && !net::carrying_first ( late, 98 ), "each number is taken once, in any order" );
+	report.expect ( net::carrying_first ( late, 102 + CARRYING_REMEMBERED ) && !net::carrying_first ( late, 102 ) && net::carrying_first ( late, 103 ), "one from longer ago than is remembered is not taken" );
+	net::carrying_add ( late, prediction_changes ( 0, 1, 0, true ), 10, 40.25 );
+	net::carrying_add ( late, prediction_changes ( 1, 0, 0, false ), 11, 41.25 );
+	report.expect ( net::carrying_give ( late, true, 12, next ), "a press and its release that came late are given" );
+	report.expect ( next.event_count == 4 && next.pressed == 1 && next.start_buttons == 2 && next.buttons == 0, "beside what the next tick has of its own" );
+	report.expect ( next.events [ 0 ].action == 0 && next.events [ 0 ].down == 1 && next.events [ 1 ].action == 0 && next.events [ 1 ].down == 0 && next.events [ 0 ].fraction == 0.0f && next.events [ 1 ].fraction == 1.0f / 65536.0f && next.events [ 0 ].aim.x == 0.25f, "first, at the start of the tick, in their order and aimed as they were" );
+	report.expect ( net::carrying_seen ( late, 0.0, 70.0 ) == 40.75 && net::carrying_seen ( late, 1.0 / 65536.0, 70.0 ) == 41.75 && net::carrying_seen ( late, 0.5, 70.0 ) == 70.5, "each looks at the moment its player saw, and everything else at the tick's own" );
+	report.expect ( next.events [ 2 ].action == LATHE_INPUT_NO_ACTION && next.events [ 2 ].aim.x == 0.0f && next.events [ 3 ].action == 1 && next.events [ 3 ].fraction == 0.5f, "then the tick goes on from its own aim" );
+	report.expect ( !net::carrying_give ( late, true, 13, idle ) && idle.event_count == 0, "and only once" );
+
+	net::carrying_add ( late, prediction_changes ( 0, 1, 0, true ), 20, 50.0 );
+	report.expect ( net::carrying_give ( late, true, 15, idle ) && idle.start_buttons == 0 && idle.buttons == 1, "a press that goes into a command older than itself" );
+	net::carrying_give ( late, true, 16, held );
+	report.expect ( held.start_buttons == 1 && held.buttons == 1 && held.pressed == 0, "stays down through the others that are older" );
+	held = lathe::input ( );
+	net::carrying_give ( late, true, 21, held );
+	report.expect ( held.start_buttons == 0 && held.buttons == 0, "until one newer than it says otherwise" );
+
+	for ( int32_t i = 0; i < 100; i++ )
+		net::carrying_add ( late, prediction_changes ( 0, 1, 0, true ), 30, 60.0 );
+
+	int32_t given = 0;
+
+	for ( int32_t i = 0; i < 10; i++ ) {
+
+		held = lathe::input ( );
+		net::carrying_give ( late, true, 40, held );
+		given += static_cast < int32_t > ( held.event_count );
+
+	}
+
+	report.same ( given, CARRYING_MOST + 3, "somebody who sends a hundred late presses gets the 64 that are kept, over three ticks" );
+
+}
+
+void tests::prediction_kick ( world::system_context& context ) {
+
+	world::world& in = *context.in;
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.net_input, world::query_access::READ );
+	world::query_add ( all, in.types.position, world::query_access::WRITE );
+
+	while ( world::query_next ( in, all, walk, chunk ) )
+		for ( int32_t r = 0; r < chunk.count; r++ )
+			if ( ( reinterpret_cast < const lathe::net_input* > ( chunk.arrays [ 0 ] ) [ r ].pressed & 1u ) != 0 )
+				reinterpret_cast < double* > ( chunk.arrays [ 1 ] ) [ r * 3 + 1 ] += 0.25;
+
+}
+
+void tests::a_late_shot_is_judged_when_it_was_fired ( check& report ) {
+
+	prediction_bench bench;
+	net::sim_settings rough;
+	world::system_record kick;
+	lathe::input idle;
+
+	kick.name = stock::text ( "test_kick" );
+	kick.run = prediction_kick;
+	kick.module = -1;
+	world::schedule_add ( bench.server_plan, kick );
+	world::schedule_add ( bench.client_plan, kick );
+	rough.delay = 20000000ll;
+	rough.seed = 1911;
+
+	if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a client connects" ) )
+		return;
+
+	world::entity target = prediction_target ( bench, -10.0, 12.0, 8.0f, 60.0f );
+	uint32_t number = 0;
+
+	for ( int32_t i = 0; i < PREDICTION_RATE; i++ )
+		prediction_step ( bench, idle );
+
+	number = net::ids_net ( bench.authority.replicas.ids, target );
+
+	net::pose_sample seen;
+	const net::seat& seat = bench.authority.seats [ bench.player.slot ];
+	int64_t missing = seat.missing;
+	double moment = bench.player.view_time;
+
+	bench.authority.shots.on = true;
+
+	if ( !report.expect ( net::interpolator_sample ( bench.player.poses, number, moment, seen ), "the player sees the target" ) )
+		return;
+
+	lathe::input shot = prediction_shot ( bench, seen );
+
+	rough.delay = 120000000ll;
+	net::endpoint_simulate ( bench.player.link, rough );
+	prediction_step ( bench, shot );
+
+	int64_t fired = bench.player.tick;
+
+	shot.pressed = 0;
+	shot.buttons = 0;
+
+	for ( int32_t i = 0; i < PREDICTION_RATE * 2; i++ )
+		prediction_step ( bench, shot );
+
+	int32_t shots = 0;
+	int32_t hits = 0;
+	int32_t plain = 0;
+	double places [ 2 ] [ 3 ] = { };
+
+	prediction_tally ( bench, shots, hits, plain );
+	prediction_place ( bench.server, bench.avatar, places [ 0 ] );
+	prediction_place ( bench.client, net::client_side_owned ( bench.player ), places [ 1 ] );
+
+	if ( !report.expect ( shots == 1 && bench.authority.shots.kept.count ( ) == 1, stock::writer ( ).add ( "a shot whose command comes too late is fired once: " ).number ( shots ).get ( ) ) )
+		return;
+
+	const net::shot& ruled = bench.authority.shots.kept [ 0 ];
+
+	report.expect ( seat.missing > missing && ruled.tick > fired, stock::writer ( ).add ( "in a tick after the player's own: " ).number ( ruled.tick - fired ).get ( ) );
+	report.expect ( stock::abs ( ruled.seen - moment ) < 0.001 && !ruled.limited, stock::writer ( ).add ( "at the moment the player saw when it was fired: " ).fixed ( ruled.seen - moment, 3 ).add ( " ticks off" ).get ( ) );
+	report.expect ( hits == 1 && plain == 0, "so it hits a target that has run on since" );
+	report.expect ( places [ 0 ] [ 1 ] == 0.25 && stock::abs ( places [ 1 ] [ 1 ] - 0.25 ) < 0.001 && bench.player.corrections > 0, "and the player, who had guessed it earlier, is put right and does not fire again" );
+
+	const int64_t history = bench.authority.settings.history;
+	net::input_ring forged;
+	net::input_command one;
+	stock::pack_writer out;
+
+	net::inputs_start ( forged );
+	one.given = prediction_changes ( 0, 1, 0, true );
+	one.tick = bench.authority.tick - 10;
+	one.jumped = -500;
+	one.view_tick = one.tick - 90;
+	net::inputs_put ( forged, one );
+	net::inputs_write ( out, 0, 0, forged, one.tick, 1 );
+	net::endpoint_simulate ( bench.player.link, net::sim_settings ( ) );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		net::endpoint_send ( bench.player.link, 0, net::channel::UNRELIABLE, out.bytes.data ( ), out.bytes.count ( ) );
+
+	for ( int32_t i = 0; i < 20; i++ )
+		prediction_step ( bench, shot );
+
+	prediction_tally ( bench, shots, hits, plain );
+
+	if ( !report.expect ( shots == 2, stock::writer ( ).add ( "a changed client that sends one late shot three times fires once: " ).number ( shots - 1 ).get ( ) ) )
+		return;
+
+	const net::shot& claimed = bench.authority.shots.kept [ 1 ];
+	double oldest = static_cast < double > ( claimed.tick - 1 ) - static_cast < double > ( history ) * PREDICTION_RATE / 1.0e9;
+
+	report.expect ( claimed.limited && stock::abs ( claimed.seen - oldest ) < 0.001, "and one that claims to have seen what was there a second and a half ago is held to the rewind limit, counted from the tick that fires it" );
+
+}
+
 void tests::inputs_carry_repeats_and_views ( check& report ) {
 
 	net::input_ring ring;
@@ -932,6 +1109,8 @@ void tests::client_refuses_a_server_with_other_game_code ( check& report ) {
 void tests::prediction_tests ( suite& into ) {
 
 	into.add ( "inputs_carry_repeats_and_views", inputs_carry_repeats_and_views );
+	into.add ( "late_presses_go_into_the_next_tick", late_presses_go_into_the_next_tick );
+	into.add ( "a_late_shot_is_judged_when_it_was_fired", a_late_shot_is_judged_when_it_was_fired );
 	into.add ( "predicted_player_tracks_the_server", predicted_player_tracks_the_server );
 	into.add ( "interpolation_draws_others_at_a_delay", interpolation_draws_others_at_a_delay );
 	into.add ( "a_lost_snapshot_does_not_stop_others", a_lost_snapshot_does_not_stop_others );

@@ -11,6 +11,7 @@
 #include "net/transport/pacing/pacing.h"
 
 #define LINKS_PROTOCOL 0x4C4154484520554Eull
+#define LINKS_VERSION 2
 #define LINKS_SINGLE_MOST ( PACKETS_BODY_MOST - 8 )
 #define LINKS_PACKETS_MOST 64
 #define LINKS_MESSAGES_MOST 512
@@ -47,7 +48,7 @@ namespace net {
 	struct link_settings {
 
 		uint64_t protocol = LINKS_PROTOCOL;
-		uint32_t version = 1;
+		uint32_t version = LINKS_VERSION;
 		int32_t links_most = 64;
 		int64_t timeout = 5000000000ll;
 		int64_t keep_alive = 100000000ll;

@@ -637,6 +637,7 @@ SOURCES = \
 	src/net/peers/ordering/ordering.cpp \
 	src/net/peers/worlds/worlds.cpp \
 	src/net/prediction/arrivals/arrivals.cpp \
+	src/net/prediction/carrying/carrying.cpp \
 	src/net/prediction/inputs/inputs.cpp \
 	src/net/prediction/interpolator/interpolator.cpp \
 	src/net/prediction/rewinding/rewinding.cpp \
@@ -2474,6 +2475,7 @@ HEADERS = \
 	src/net/peers/ordering/ordering.h \
 	src/net/peers/worlds/worlds.h \
 	src/net/prediction/arrivals/arrivals.h \
+	src/net/prediction/carrying/carrying.h \
 	src/net/prediction/inputs/inputs.h \
 	src/net/prediction/interpolator/interpolator.h \
 	src/net/prediction/rewinding/rewinding.h \

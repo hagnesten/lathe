@@ -120,9 +120,7 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 
 	if ( ran > 0 ) {
 
-		of.scratch.clear ( );
-		inputs_write ( of.scratch, of.peers.on ? static_cast < uint32_t > ( of.peers.known ) : of.replicas.newest, of.replicas.bits, of.commands, of.tick, of.settings.repeat );
-		endpoint_send ( of.link, 0, channel::UNRELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+		client_side_inputs ( of, of.tick, of.settings.repeat, channel::UNRELIABLE );
 		client_side_lent ( of );
 
 	}
@@ -140,6 +138,14 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 	endpoint_update ( of.link, now );
 
 	return ran;
+
+}
+
+void net::client_side_inputs ( client_side& of, int64_t newest, int32_t count, channel on ) {
+
+	of.scratch.clear ( );
+	inputs_write ( of.scratch, of.peers.on ? static_cast < uint32_t > ( of.peers.known ) : of.replicas.newest, of.replicas.bits, of.commands, newest, count );
+	endpoint_send ( of.link, 0, on, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
 
 }
 
@@ -497,6 +503,7 @@ bool net::client_side_steer ( client_side& of, int64_t tick, int64_t heard ) {
 
 	if ( lost ) {
 
+		of.jumped += wanted - of.tick;
 		of.tick = wanted;
 		of.resyncs++;
 
@@ -519,6 +526,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	input_command command;
 
 	command.tick = of.tick;
+	command.jumped = of.jumped;
 	command.given = local;
 	input::moments_fit ( command.given, of.moments );
 	inputs_settle ( command.given );
@@ -528,6 +536,9 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	command.view_tick = static_cast < int64_t > ( view );
 	command.view_fraction = inputs_fraction_of ( view - static_cast < double > ( command.view_tick ) );
 	inputs_put ( of.commands, command );
+
+	if ( carrying_changes ( command.given ) )
+		client_side_inputs ( of, of.tick, 1, channel::RELIABLE );
 
 	if ( of.peers.on )
 		return following_run ( of );

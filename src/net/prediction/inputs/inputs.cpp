@@ -42,10 +42,17 @@ void net::inputs_write ( stock::pack_writer& out, uint32_t snapshot, uint32_t sn
 	out.u8 ( static_cast < uint8_t > ( repeat ) );
 
 	const input_command* before = nullptr;
+	const input_command* last = inputs_at ( from, newest );
+	int64_t jumped = last ? last->jumped : 0;
+
+	out.signed_varint ( jumped );
 
 	for ( int32_t i = repeat - 1; i >= 0; i-- ) {
 
 		const input_command* one = inputs_at ( from, newest - i );
+
+		if ( one && one->jumped != jumped )
+			one = nullptr;
 
 		out.flag ( one != nullptr );
 
@@ -80,8 +87,9 @@ bool net::inputs_read ( stock::pack_reader& in, input_message& out ) {
 
 	uint64_t newest = in.varint ( );
 	int32_t repeat = in.u8 ( );
+	int64_t jumped = in.signed_varint ( );
 
-	if ( in.failed || snapshot > 0xFFFFFFFFull || newest > 0x7FFFFFFFFFFFull || repeat > INPUTS_REPEAT_MOST )
+	if ( in.failed || snapshot > 0xFFFFFFFFull || newest > static_cast < uint64_t > ( INPUTS_TICK_MOST ) || repeat > INPUTS_REPEAT_MOST )
 		return false;
 
 	out.snapshot = static_cast < uint32_t > ( snapshot );
@@ -101,6 +109,7 @@ bool net::inputs_read ( stock::pack_reader& in, input_message& out ) {
 		input_command one;
 
 		one.tick = static_cast < int64_t > ( newest ) - i;
+		one.jumped = jumped;
 
 		if ( !inputs_unpack ( in, joined ? &out.commands.back ( ).given : nullptr, one.given ) )
 			return false;
@@ -109,7 +118,7 @@ bool net::inputs_read ( stock::pack_reader& in, input_message& out ) {
 
 		one.view_fraction = in.u16 ( );
 
-		if ( in.failed || back > INPUTS_VIEW_MOST || one.tick < 0 )
+		if ( in.failed || back > INPUTS_VIEW_MOST || one.tick < 0 || !inputs_serial_fits ( one.tick, jumped ) )
 			return false;
 
 		one.view_tick = one.tick - static_cast < int64_t > ( back );
@@ -120,6 +129,12 @@ bool net::inputs_read ( stock::pack_reader& in, input_message& out ) {
 	}
 
 	return !in.failed;
+
+}
+
+bool net::inputs_serial_fits ( int64_t tick, int64_t jumped ) {
+
+	return jumped <= tick && jumped >= tick - INPUTS_TICK_MOST;
 
 }
 

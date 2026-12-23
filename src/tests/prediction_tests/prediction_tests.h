@@ -56,6 +56,14 @@ namespace tests {
 
 	int32_t prediction_stalls ( prediction_bench& bench, double seconds );
 
+	lathe::input prediction_changes ( uint32_t start, uint32_t ends, uint32_t action, bool down );
+
+	void late_presses_go_into_the_next_tick ( check& report );
+
+	void prediction_kick ( world::system_context& context );
+
+	void a_late_shot_is_judged_when_it_was_fired ( check& report );
+
 	void inputs_carry_repeats_and_views ( check& report );
 
 	void predicted_player_tracks_the_server ( check& report );

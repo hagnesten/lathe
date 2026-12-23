@@ -2080,6 +2080,9 @@
     <Filter Include="src\net\prediction\arrivals">
       <UniqueIdentifier>{B97E5E8D-43CC-98EA-2A63-97C3A978A401}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\prediction\carrying">
+      <UniqueIdentifier>{A9DCD7AA-77DB-B3C7-0EE0-8AA6C2446D87}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\prediction\inputs">
       <UniqueIdentifier>{C0C1779D-64FB-6F3C-5CDE-5DFA445DF52D}</UniqueIdentifier>
     </Filter>
@@ -7872,6 +7875,9 @@
     <ClCompile Include="src\net\prediction\arrivals\arrivals.cpp">
       <Filter>src\net\prediction\arrivals</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\prediction\carrying\carrying.cpp">
+      <Filter>src\net\prediction\carrying</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\prediction\inputs\inputs.cpp">
       <Filter>src\net\prediction\inputs</Filter>
     </ClCompile>
@@ -13300,6 +13306,9 @@
     </ClInclude>
     <ClInclude Include="src\net\prediction\arrivals\arrivals.h">
       <Filter>src\net\prediction\arrivals</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\prediction\carrying\carrying.h">
+      <Filter>src\net\prediction\carrying</Filter>
     </ClInclude>
     <ClInclude Include="src\net\prediction\inputs\inputs.h">
       <Filter>src\net\prediction\inputs</Filter>

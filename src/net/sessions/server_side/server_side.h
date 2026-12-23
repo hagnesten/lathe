@@ -18,6 +18,7 @@
 #include "net/replication/lending/lending.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
+#include "net/prediction/carrying/carrying.h"
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/rewinding/rewinding.h"
 #include "net/peers/ordering/ordering.h"
@@ -73,6 +74,7 @@ namespace net {
 		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 		input_ring inputs;
 		input_command last;
+		carried_presses carried;
 		int64_t applied = -1;
 		int64_t newest = -1;
 		int64_t missing = 0;
@@ -181,6 +183,8 @@ namespace net {
 
 	void server_side_request ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
 
+	void server_side_overdue ( server_side& of, int32_t slot, const input_command& command );
+
 	void server_side_lent ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
 
 	void server_side_lend ( server_side& of );
@@ -191,7 +195,7 @@ namespace net {
 
 	void server_side_inputs ( server_side& of );
 
-	void server_side_presses ( server_side& of, int32_t slot );
+	void server_side_presses ( server_side& of, int32_t slot, bool heard );
 
 	void server_side_view ( const server_side& of, seat& one );
 
