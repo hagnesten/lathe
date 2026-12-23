@@ -1,4 +1,5 @@
 #include "gpu/resources/resources.h"
+#include "stock/essentials/check/check.h"
 #include "gpu/device/device.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -62,7 +63,18 @@ uint8_t* gpu::buffer_mapped ( device on, buffer which ) {
 	device_record* record = device_find ( on );
 	buffer_record* found = record ? record->buffers.find ( which.value ) : nullptr;
 
+	LATHE_CHECK ( !found || found->desc.memory != memory_kind::UPLOAD || !buffer_in_flight ( on, which ) );
+
 	return found ? found->mapped : nullptr;
+
+}
+
+bool gpu::buffer_in_flight ( device on, buffer which ) {
+
+	device_record* record = device_find ( on );
+	buffer_record* found = record ? record->buffers.find ( which.value ) : nullptr;
+
+	return found && found->read_frame != 0 && found->read_frame < record->frame && record->frame - found->read_frame < GPU_FRAMES_IN_FLIGHT;
 
 }
 

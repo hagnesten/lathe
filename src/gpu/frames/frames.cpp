@@ -293,6 +293,7 @@ bool gpu::copy_buffer ( commands list, buffer from, int64_t from_offset, buffer 
 	if ( source == target && from_offset < to_offset + size && to_offset < from_offset + size )
 		return false;
 
+	source->read_frame = record->frame;
 	record->calls->copy_buffer ( record->native, found->native, source->native, from_offset, target->native, to_offset, size );
 
 	return true;
@@ -383,6 +384,7 @@ bool gpu::copy_to_texture ( commands list, buffer from, texture to, const textur
 	if ( region.buffer_offset + texture_copy_bytes ( target->desc, region ) > source->desc.size )
 		return false;
 
+	source->read_frame = record->frame;
 	record->calls->copy_buffer_texture ( record->native, found->native, source->native, target->native, target->desc, region, true );
 
 	return true;

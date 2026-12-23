@@ -160,6 +160,7 @@ namespace gpu {
 		stock::text name;
 		void* native = nullptr;
 		uint8_t* mapped = nullptr;
+		uint64_t read_frame = 0;
 		bool internal = false;
 
 	};
@@ -205,6 +206,8 @@ namespace gpu {
 	const buffer_desc* buffer_about ( device on, buffer which );
 
 	uint8_t* buffer_mapped ( device on, buffer which );
+
+	bool buffer_in_flight ( device on, buffer which );
 
 	texture texture_make ( device on, const texture_desc& desc );
 

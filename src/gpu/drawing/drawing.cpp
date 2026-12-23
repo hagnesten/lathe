@@ -130,6 +130,10 @@ bool gpu::bind_set_use ( commands list, int32_t index, bind_set which ) {
 	if ( !bound || !set || index < 0 || index >= bound->desc.layout_count || bound->desc.layouts [ index ].value != set->layout.value )
 		return false;
 
+	for ( buffer one : set->mapped )
+		if ( buffer_record* data = record->buffers.find ( one.value ) )
+			data->read_frame = record->frame;
+
 	record->calls->set_use ( record->native, found->native, bound->native, index, set->native );
 
 	return true;
@@ -160,6 +164,7 @@ bool gpu::vertices_set ( commands list, int32_t stream, buffer from, int64_t off
 	if ( !found || !data || stream < 0 || stream >= GPU_VERTEX_STREAMS_MOST || offset < 0 || offset >= data->desc.size || ( data->desc.uses & GPU_BUFFER_VERTEX ) == 0 )
 		return false;
 
+	data->read_frame = record->frame;
 	record->calls->vertices_set ( record->native, found->native, stream, data->native, offset );
 
 	return true;
@@ -175,6 +180,7 @@ bool gpu::indices_set ( commands list, buffer from, int64_t offset, bool wide ) 
 	if ( !found || !data || offset < 0 || offset >= data->desc.size || offset % ( wide ? 4 : 2 ) != 0 || ( data->desc.uses & GPU_BUFFER_INDEX ) == 0 )
 		return false;
 
+	data->read_frame = record->frame;
 	record->calls->indices_set ( record->native, found->native, data->native, offset, wide );
 
 	return true;
@@ -247,6 +253,7 @@ bool gpu::draw_indirect ( commands list, buffer from, int64_t offset, int32_t co
 	if ( stride < each || stride % 4 != 0 || ( count > 0 && offset + static_cast < int64_t > ( count - 1 ) * stride + each > data->desc.size ) )
 		return false;
 
+	data->read_frame = record->frame;
 	record->calls->draw_indirect ( record->native, found->native, data->native, offset, count, stride, indexed );
 
 	record->timing.draws += count;

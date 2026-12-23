@@ -165,8 +165,16 @@ gpu::bind_set gpu::bind_set_make ( device on, bind_layout layout, const bind_ite
 	if ( !kept.native )
 		return made;
 
-	for ( int32_t i = 0; i < count; i++ )
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const buffer_record* data = record->buffers.find ( items [ i ].data.value );
+
 		kept.items.push ( items [ i ] );
+
+		if ( data && data->desc.memory == memory_kind::UPLOAD )
+			kept.mapped.push ( items [ i ].data );
+
+	}
 
 	made.value = record->sets.add ( kept );
 

@@ -75,6 +75,16 @@ A pass uses at most 16 textures, 8 of them color targets. The first pass that dr
 
 A pass is kept when something it writes is imported, exported or read by a kept pass. `graph_keep` keeps one whatever it writes, such as a pass that fills a buffer the graph does not know about.
 
+## Memory written each frame
+
+The processor writes the next frame while the graphics card may still draw the one before, so nothing the card reads may be written in place. Engine code has two ways to hand the card something new:
+
+- `gpu::upload`, `upload_to_buffer` and `upload_to_texture` write into memory that belongs to the frame, and the card copies it in its own order. Materials, kept meshes, glyphs, pictures and skies go this way.
+- `instances_take` (`src/graphics/instances`) gives a piece of memory the card reads directly, for one frame. Meshes, sprites, shapes, lines, posed models, cloth and lamps go this way. The two frames that can be under way have a buffer each, a quarter larger than the scene needs. After a large scene is gone, its memory is given back within 240 frames.
+
+Before 1.0 both frames wrote the same buffer. A frame the card had not finished could then take places, colors or lights from the next one: a thing flickered or stood wrong for a frame, or an automatic exposure started from the wrong brightness and took a second to settle.
+
+`gpu::buffer_in_flight` tells whether the frame before may still read a buffer. A Debug build stops at `buffer_mapped` with that condition when code asks to write such memory.
 ## When a graph is wrong
 
 `graph_compile` and `graph_record` return false, and `problem` says why with the pass and the texture, for the first mistake only:

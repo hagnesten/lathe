@@ -237,6 +237,7 @@ namespace gpu {
 
 		bind_layout layout;
 		stock::list < bind_item > items;
+		stock::list < buffer > mapped;
 		void* native = nullptr;
 
 	};
