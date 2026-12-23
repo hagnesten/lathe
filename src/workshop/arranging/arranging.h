@@ -54,6 +54,8 @@ namespace workshop {
 
 	bool arranging_tool_snap ( action_context& at, const action_values& given, action_result& out );
 
+	bool arranging_scene_cuts ( action_context& at, const action_values& given, action_result& out );
+
 	bool arranging_frame ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_minimize ( action_context& at, const action_values& given, action_result& out );

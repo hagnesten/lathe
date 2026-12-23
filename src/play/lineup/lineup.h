@@ -136,6 +136,8 @@ namespace play {
 
 		lineup_state whole;
 		stock::list < lineup_state > parts;
+		int32_t stencils_most = STENCILING_MOST;
+		stock::list < world::entity > told;
 
 	};
 
@@ -165,9 +167,9 @@ namespace play {
 
 	lineup_way lineup_way_of ( const lineup_item& item );
 
-	void lineup_stencils ( lineup_state& state );
+	void lineup_stencils ( lineup_state& state, const world::world& in );
 
-	void lineup_spans ( lineup_state& state );
+	void lineup_spans ( lineup_state& state, const world::world& in );
 
 	bool lineup_follows ( const drawing_frame& kept, const drawing_frame& now, float* affine );
 

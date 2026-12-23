@@ -6,6 +6,7 @@
 #include "stock/containers/list/list.h"
 #include "world/schedule/schedule.h"
 #include "input/moments/moments.h"
+#include "play/stenciling/stenciling.h"
 
 #define TIMING_RATE 60
 #define TIMING_RATE_LEAST 1
@@ -42,6 +43,7 @@ namespace play {
 		bool by_sound = false;
 		int64_t seed = TIMING_SEED;
 		int32_t posed_joints = 0;
+		int32_t stencils = STENCILING_MOST;
 		input::moment_rules moments;
 		double keep = TIMING_KEEP;
 		stock::list < system_rule > rules;

@@ -193,6 +193,17 @@ void workshop::arranging_register ( action_registry& registry ) {
 			}
 		},
 		{
+			.name = "scene_cuts",
+			.title = "Stencils cut",
+			.shape = gui::glyph::LAYERS,
+			.description = "Shows 2D art in the scene view as its stencils cut it, or whole. Left out, shown changes to the other one.",
+			.keywords = "mask clip stencil whole uncut 2d scene view",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_scene_cuts,
+			.arguments = { { .name = "shown", .kind = argument_kind::CHOICE, .tip = "The other one when left out", .choices = "on off" } }
+		},
+		{
 			.name = "view_frame",
 			.title = "Frame selected",
 			.shape = gui::glyph::ZOOM,
@@ -431,6 +442,17 @@ bool workshop::arranging_tool_snap ( action_context& at, const action_values& gi
 		at.handles->snap = always == "true";
 
 	out.message = stock::writer ( ).add ( at.handles->snap ? "snapping always, moves by " : "snapping with Ctrl, moves by " ).real ( *steps [ 0 ] ).add ( ", turns by " ).real ( *steps [ 1 ] ).add ( " degrees and sizes by " ).real ( *steps [ 2 ] ).take ( );
+
+	return true;
+
+}
+
+bool workshop::arranging_scene_cuts ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* shown = given.get ( "shown" );
+
+	at.handles->cuts = shown && shown [ 0 ] ? stock::equal ( shown, "on" ) : !at.handles->cuts;
+	out.message = stock::text ( at.handles->cuts ? "the 2D scene view shows what stencils cut" : "the 2D scene view shows art whole" );
 
 	return true;
 

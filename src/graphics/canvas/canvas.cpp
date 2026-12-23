@@ -215,7 +215,6 @@ void graphics::canvas_note ( canvas& paint, canvas_kind kind, int32_t first, int
 	const int32_t* clip = paint.clips [ paint.clip_depth - 1 ];
 	stock::list < canvas_item >& into = paint.stenciling ? paint.stencil_items : paint.coarsing ? paint.coarse_items : paint.items;
 	int32_t start = paint.stenciling ? paint.stencils.back ( ).first : paint.coarsing ? paint.coarse.back ( ).first : 0;
-	int32_t cut = paint.stenciling ? STENCIL_NONE : paint.cut;
 
 	paint.prepared = false;
 
@@ -224,7 +223,7 @@ void graphics::canvas_note ( canvas& paint, canvas_kind kind, int32_t first, int
 		canvas_item& last = into.back ( );
 		bool same_clip = last.clip [ 0 ] == clip [ 0 ] && last.clip [ 1 ] == clip [ 1 ] && last.clip [ 2 ] == clip [ 2 ] && last.clip [ 3 ] == clip [ 3 ];
 
-		if ( last.kind == kind && same_clip && last.cut == cut && last.first + last.count == first ) {
+		if ( last.kind == kind && same_clip && last.cut == paint.cut && last.first + last.count == first ) {
 
 			last.count += count;
 
@@ -239,7 +238,7 @@ void graphics::canvas_note ( canvas& paint, canvas_kind kind, int32_t first, int
 	made.kind = kind;
 	made.first = first;
 	made.count = count;
-	made.cut = cut;
+	made.cut = paint.cut;
 
 	for ( int32_t i = 0; i < 4; i++ )
 		made.clip [ i ] = clip [ i ];

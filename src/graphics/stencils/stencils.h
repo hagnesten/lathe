@@ -9,7 +9,7 @@
 
 #define STENCIL_NONE -1
 #define STENCIL_IDLE 120
-#define STENCILS_MOST 16
+#define STENCILS_MOST 256
 #define STENCIL_KNOBS 4
 #define STENCIL_PLAIN \
 	"float stencil_share ( float2 at, float4 cut ) {\n" \

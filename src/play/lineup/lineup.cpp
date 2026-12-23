@@ -92,7 +92,7 @@ void play::lineup_update ( lineup_state& state, world::world& in, const drawing_
 	}
 
 	if ( state.spans_changed )
-		lineup_spans ( state );
+		lineup_spans ( state, in );
 
 	state.spans_changed = false;
 	state.tick = in.tick;
@@ -420,42 +420,36 @@ play::lineup_way play::lineup_way_of ( const lineup_item& item ) {
 
 }
 
-void play::lineup_stencils ( lineup_state& state ) {
+void play::lineup_stencils ( lineup_state& state, const world::world& in ) {
 
-	stock::list < world::entity > wanted;
+	stock::list < world::entity > path;
+	world::entity last;
 
 	state.stencils.clear ( );
 	state.stencil_items.clear ( );
 
-	for ( const lineup_item& item : state.items )
-		if ( item.cut.stencil.valid ( ) && ( wanted.empty ( ) || !( wanted.back ( ) == item.cut.stencil ) ) && wanted.find ( item.cut.stencil ) < 0 )
-			wanted.push ( item.cut.stencil );
+	for ( const lineup_item& item : state.items ) {
 
-	if ( wanted.empty ( ) )
-		return;
-
-	for ( int32_t i = 0; i < state.items.count ( ); i++ ) {
-
-		const lineup_item& item = state.items [ i ];
-
-		if ( !item.stencil || wanted.find ( item.drawn.one ) < 0 )
+		if ( !item.cut.stencil.valid ( ) || item.cut.stencil == last )
 			continue;
 
-		state.stencil_items.push ( i );
-
-		if ( state.stencils.find ( item.drawn.one ) < 0 )
-			state.stencils.push ( item.drawn.one );
+		last = item.cut.stencil;
+		stenciling_add ( in, last, path, state.stencils );
 
 	}
 
+	for ( int32_t i = 0; !state.stencils.empty ( ) && i < state.items.count ( ); i++ )
+		if ( state.items [ i ].stencil && state.stencils.find ( state.items [ i ].drawn.one ) >= 0 )
+			state.stencil_items.push ( i );
+
 }
 
-void play::lineup_spans ( lineup_state& state ) {
+void play::lineup_spans ( lineup_state& state, const world::world& in ) {
 
 	state.spans.clear ( );
 	state.runs.clear ( );
 	state.normals = false;
-	lineup_stencils ( state );
+	lineup_stencils ( state, in );
 
 	for ( int32_t i = 0; i < state.items.count ( ); i++ ) {
 

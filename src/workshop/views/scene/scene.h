@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "graphics/canvas/canvas.h"
 #include "play/drawing/drawing.h"
+#include "stock/containers/list/list.h"
 #include "workshop/shell/shell.h"
 
 #define SCENE_PICK 12.0f
@@ -38,6 +39,13 @@
 
 namespace workshop {
 
+	struct scene_cuts {
+
+		stock::list < world::entity > stencils;
+		stock::list < int32_t > places;
+
+	};
+
 	void views_scene ( shell& made );
 
 	void views_scene_frame ( shell& made, float width, float height );
@@ -63,6 +71,12 @@ namespace workshop {
 	bool views_scene_map_hit ( const shell& made, const world::world& in, const play::drawing_item& item, float x, float y, float width, float height, float px, float py );
 
 	play::drawing_frame views_scene_view_frame ( const shell& made, float x, float y, float width, float height );
+
+	void views_scene_stencils ( const shell& made, const world::world& in, const stock::list < play::drawing_item >& items, graphics::canvas& paint, float x, float y, float width, float height, scene_cuts& out );
+
+	void views_scene_cut ( const world::world& in, world::entity one, const scene_cuts& cuts, int32_t below, graphics::canvas& paint );
+
+	void views_scene_art ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height );
 
 	void views_scene_pictures ( const shell& made, const world::world& in, world::entity one, const world::placed_transform& placed, graphics::canvas& paint, float x, float y, float width, float height );
 

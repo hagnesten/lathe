@@ -93,6 +93,7 @@ namespace world {
 
 		ROWS_FIELD ( lathe::cut_2d, by, .tip = "The entity with a stencil_2d whose drawing cuts this one and all under it" ),
 		ROWS_FIELD ( lathe::cut_2d, outside, .tip = "Shows what lies outside the stencil instead of inside it" ),
+		ROWS_FIELD ( lathe::cut_2d, trims, .tip = "The hidden parts cast no 2D shadow either; off, the whole casts as if it were not cut" ),
 		ROWS_FIELD ( lathe::cut_2d, spare, .spare = true )
 
 	};

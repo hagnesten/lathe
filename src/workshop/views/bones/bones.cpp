@@ -8,6 +8,17 @@
 #include "world/lines/lines.h"
 #include "stock/math/scalar/scalar.h"
 
+bool workshop::views_bones_art ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	bool skinned = animation::skins_is ( in, one ) && in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d );
+
+	if ( skinned && !views_bones_skin ( made, in, one, paint, x, y, width, height ) )
+		views_scene_pictures ( made, in, one, play::drawing_place ( in, one ), paint, x, y, width, height );
+
+	return skinned || animation::bones_is ( in, one );
+
+}
+
 bool workshop::views_bones_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, bool over ) {
 
 	bool skinned = animation::skins_is ( in, one ) && in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d );
@@ -26,9 +37,6 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 	if ( skinned ) {
 
 		animation::skin_mesh mesh;
-
-		if ( !over && !views_bones_skin ( made, in, one, paint, x, y, width, height ) )
-			views_scene_pictures ( made, in, one, play::drawing_place ( in, one ), paint, x, y, width, height );
 
 		if ( animation::skins_mesh ( in, one, mesh ) ) {
 

@@ -16,6 +16,8 @@
 #include "play/ribbons/ribbons.h"
 #include "play/stretching/stretching.h"
 #include "play/tiling/tiling.h"
+#include "play/stenciling/stenciling.h"
+#include "play/trimming/trimming.h"
 #include "workshop/views/palette/palette.h"
 #include "play/graining/graining.h"
 #include "workshop/views/pouring/pouring.h"
@@ -34,6 +36,7 @@
 #include "gui/widgets/viewport/viewport.h"
 #include "world/cells/cells.h"
 #include "world/lines/lines.h"
+#include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "fonts/text/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
@@ -458,11 +461,24 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 	stock::list < play::drawing_item > items;
 	stock::list < world::entity > picked;
+	scene_cuts cuts;
 	world::entity chosen;
 
 	views_scene_order ( made, *in, items );
 
+	views_scene_stencils ( made, *in, items, paint, x, y, width, height, cuts );
+
 	for ( const play::drawing_item& item : items ) {
+
+		bool shown = true;
+
+		if ( !made.handles.cuts || !play::stenciling_read ( *in, item.one, shown ) || shown ) {
+
+			views_scene_cut ( *in, item.one, cuts, cuts.stencils.count ( ), paint );
+			views_scene_art ( made, *in, item.one, paint, x, y, width, height );
+			graphics::canvas_cut_by ( paint, -1, false, 0.0f );
+
+		}
 
 		views_scene_entity ( made, *in, item.one, paint, x, y, width, height, false );
 
@@ -576,6 +592,79 @@ play::drawing_frame workshop::views_scene_view_frame ( const shell& made, float 
 	frame.height = height;
 
 	return frame;
+
+}
+
+void workshop::views_scene_stencils ( const shell& made, const world::world& in, const stock::list < play::drawing_item >& items, graphics::canvas& paint, float x, float y, float width, float height, scene_cuts& out ) {
+
+	int32_t most = made.at && made.at->game ? made.at->game->time.stencils : STENCILING_MOST;
+	stock::list < world::entity > path;
+
+	if ( !made.handles.cuts )
+		return;
+
+	for ( const play::drawing_item& item : items ) {
+
+		play::stenciling_by cut = play::stenciling_of ( in, item.one );
+
+		if ( cut.stencil.valid ( ) )
+			play::stenciling_add ( in, cut.stencil, path, out.stencils );
+
+	}
+
+	for ( int32_t i = 0; i < out.stencils.count ( ); i++ ) {
+
+		int32_t place = -1;
+
+		views_scene_cut ( in, out.stencils [ i ], out, i, paint );
+
+		if ( i < most && graphics::canvas_stencil_open ( paint ) ) {
+
+			views_scene_art ( made, in, out.stencils [ i ], paint, x, y, width, height );
+			place = graphics::canvas_stencil_close ( paint );
+
+		}
+
+		out.places.push ( place );
+
+	}
+
+	graphics::canvas_cut_by ( paint, -1, false, 0.0f );
+
+}
+
+void workshop::views_scene_cut ( const world::world& in, world::entity one, const scene_cuts& cuts, int32_t below, graphics::canvas& paint ) {
+
+	play::stenciling_by cut = play::stenciling_of ( in, one );
+	int32_t at = cut.stencil.valid ( ) ? cuts.stencils.find ( cut.stencil ) : -1;
+
+	graphics::canvas_cut_by ( paint, at >= 0 && at < below ? cuts.places [ at ] : -1, cut.outside, at >= 0 ? play::stenciling_edge ( in, cut.stencil ) : 0.0f );
+
+}
+
+void workshop::views_scene_art ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	world::placed_transform placed = play::drawing_place ( in, one );
+	lathe::shape_2d look;
+
+	if ( views_bones_art ( made, in, one, paint, x, y, width, height ) )
+		return;
+
+	if ( world::cells_read ( in, one, in.types.shape_2d, look ) ) {
+
+		graphics::shape filled;
+
+		stock::bytes_copy ( filled.color, &look.color, sizeof ( look.color ) );
+		filled.kind = look.kind == lathe::SHAPE_2D_CIRCLE ? graphics::shape_kind::ELLIPSE : graphics::shape_kind::BOX;
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, placed.position.x, placed.position.y, filled.center [ 0 ], filled.center [ 1 ] );
+		filled.size [ 0 ] = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.x );
+		filled.size [ 1 ] = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.y );
+		filled.angle = -play::drawing_turn ( placed.rotation );
+		graphics::canvas_shape ( paint, filled );
+
+	}
+
+	views_scene_pictures ( made, in, one, placed, paint, x, y, width, height );
 
 }
 
@@ -788,29 +877,8 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	bool pointed = !over && made.scene.hover && world::scene_key ( in, one ) == made.scene.hover;
 	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;
 
-	if ( look && !over ) {
-
-		graphics::shape filled;
-		lathe::shape_2d drawn;
-
-		stock::bytes_copy ( &drawn, look, sizeof ( drawn ) );
-		stock::bytes_copy ( filled.color, &drawn.color, sizeof ( drawn.color ) );
-		filled.kind = drawn.kind == lathe::SHAPE_2D_CIRCLE ? graphics::shape_kind::ELLIPSE : graphics::shape_kind::BOX;
-		filled.center [ 0 ] = sx;
-		filled.center [ 1 ] = sy;
-		filled.size [ 0 ] = across * 2.0f;
-		filled.size [ 1 ] = up * 2.0f;
-		filled.angle = -angle;
-		graphics::canvas_shape ( paint, filled );
-
-	}
-
-	if ( !over ) {
-
-		views_scene_pictures ( made, in, one, placed, paint, x, y, width, height );
+	if ( !over )
 		views_scene_map_bounds ( made, in, one, placed, paint, x, y, width, height, gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
-
-	}
 
 	float turn_cos = stock::cos ( angle );
 	float turn_sin = stock::sin ( angle );
@@ -947,11 +1015,13 @@ uint64_t workshop::views_scene_pick ( const shell& made, const world::world& in,
 
 	stock::list < play::drawing_item > items;
 
+	play::drawing_frame frame = views_scene_view_frame ( made, x, y, width, height );
+
 	views_scene_order ( made, in, items );
 
 	for ( int32_t i = items.count ( ) - 1; i >= 0; i-- ) {
 
-		if ( !hiding_pickable ( made.hiding, in, items [ i ].one ) )
+		if ( !hiding_pickable ( made.hiding, in, items [ i ].one ) || ( made.handles.cuts && !play::trimming_shows ( in, items [ i ].one, frame, { px, py } ) ) )
 			continue;
 
 		int32_t special = views_bones_hit ( made, in, items [ i ].one, x, y, width, height, px, py );

@@ -635,7 +635,8 @@ namespace lathe {
 
 		entity by;
 		bool outside = false;
-		bool spare [ 7 ] = { };
+		bool trims = false;
+		bool spare [ 6 ] = { };
 
 	};
 

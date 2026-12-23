@@ -1756,6 +1756,9 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 
 	} else {
 
+		if ( views_space_tool_button ( made, "Stencils cut", "scene_cuts", gui::glyph::LAYERS, made.handles.cuts ) )
+			shell_act ( made, made.handles.cuts ? "scene_cuts shown=off" : "scene_cuts shown=on" );
+
 		views_palette_tools ( made );
 		views_weights_tools ( made );
 		views_pouring_tools ( made );

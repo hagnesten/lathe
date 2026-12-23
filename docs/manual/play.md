@@ -140,12 +140,17 @@ A `cut_2d` draws its entity, and everything under it, only inside or only outsid
 | --- | --- | --- |
 | `cut_2d.by` | none | the entity with the `stencil_2d` |
 | `cut_2d.outside` | off | shows what lies outside the stencil instead of inside it |
+| `cut_2d.trims` | off | the hidden parts cast no 2D shadow either; off, the whole casts as if it were not cut |
 | `stencil_2d.edge` | 0 | 0 cuts as softly as the stencil's own alpha; above 0, what is at least this opaque counts as whole and the rest as nothing |
 | `stencil_2d.shown` | off | the stencil is also drawn itself, where its depth puts it |
 
 `entity_cut by=@id [ids="@1 @2"] [outside=true]` cuts the selected entities, and makes the other a stencil if it is none yet. A `cut_2d` on a child takes the place of the one on its parent. A stencil that is gone or turned off cuts nothing, and one stencil can cut any number of entities.
 
-Sixteen stencils cut in one view; past those, the rest cut nothing. A stencil is not cut by another, a `flat_3d` is not cut, and a hidden part still casts its 2D shadow and still lights through its `glow_2d`. The 2D scene view of the editor draws everything whole, so that each can be picked; the Game view shows the cut.
+A stencil can carry a `cut_2d` of its own, or stand under an entity that has one, and then cuts only with the part of it that shows: a round portrait in a list that scrolls inside a panel. Of stencils that cut each other in a ring, one counts whole.
+
+A view draws at most 16 stencils, or as many as `stencils` in the [simulation settings](simulation.md) says, up to 256; each is a picture as large as the view. Past those, the rest cut nothing, and the log names each of them once. `trims` follows shapes, sprites as their whole rectangle, and closed ribbons; a tile map or grains as the stencil trim no shadow. A `flat_3d` is not cut, and a hidden part still lights through its `glow_2d`.
+
+The 2D scene view shows the cut as well, and a click passes through what is cut away. The Stencils cut button at its top, or `scene_cuts shown=off`, shows the art whole instead. A stencil that is not `shown` is there as its outline.
 
 ### How it is drawn
 

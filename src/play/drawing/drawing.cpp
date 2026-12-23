@@ -118,7 +118,7 @@ void play::drawing_shapes ( world::system_context& context ) {
 	int32_t first = count > 0 && seats [ 0 ].whole ? 1 : 0;
 
 	if ( count == 0 || first == 1 )
-		drawing_flat_view ( in, *output, drawing_find_camera ( in, width, height ), width, height, shelf.whole );
+		drawing_flat_view ( in, *output, drawing_find_camera ( in, width, height ), width, height, shelf.whole, shelf.stencils_most );
 
 	shelf.parts.resize ( count - first );
 
@@ -134,15 +134,17 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 		output->clip ( output->given, box.left, box.top, box.width, box.height );
 		output->push ( output->given, corner );
-		drawing_flat_view ( in, *output, drawing_camera_read ( in, seats [ i ].one, box.width, box.height ), box.width, box.height, shelf.parts [ i - first ] );
+		drawing_flat_view ( in, *output, drawing_camera_read ( in, seats [ i ].one, box.width, box.height ), box.width, box.height, shelf.parts [ i - first ], shelf.stencils_most );
 		output->pop ( output->given );
 		output->unclip ( output->given );
 
 	}
 
+	drawing_tell_stencils ( context, *output, shelf );
+
 }
 
-void play::drawing_flat_view ( world::world& in, const code::module_output& output, const drawing_camera& camera, float width, float height, lineup_state& kept ) {
+void play::drawing_flat_view ( world::world& in, const code::module_output& output, const drawing_camera& camera, float width, float height, lineup_state& kept, int32_t stencils_most ) {
 
 	drawing_frame frame = drawing_frame_of ( camera, width, height );
 
@@ -169,7 +171,7 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 	lineup_follows ( kept.frame, frame, affine );
 
-	drawing_stencils ( in, output, frame, kept );
+	drawing_stencils ( in, output, frame, kept, stencils_most );
 
 	bool coarse = drawing_coarse ( output, frame );
 
@@ -235,15 +237,61 @@ bool play::drawing_coarse ( const code::module_output& output, const drawing_fra
 
 }
 
-void play::drawing_stencils ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept ) {
+void play::drawing_tell_stencils ( const world::system_context& context, const code::module_output& output, lineup_shelf& shelf ) {
+
+	stock::list < world::entity > over;
+
+	for ( int32_t i = -1; i < shelf.parts.count ( ); i++ ) {
+
+		const lineup_state& state = i < 0 ? shelf.whole : shelf.parts [ i ];
+
+		for ( int32_t k = shelf.stencils_most; k < state.stencils.count ( ); k++ )
+			if ( over.find ( state.stencils [ k ] ) < 0 )
+				over.push ( state.stencils [ k ] );
+
+	}
+
+	for ( world::entity one : over ) {
+
+		if ( !output.report || shelf.told.find ( one ) >= 0 )
+			continue;
+
+		lathe::entity which;
+		code::module_report made;
+
+		stock::bytes_copy ( &which, &one, sizeof ( which ) );
+
+		const lathe::report_value given [ 2 ] = { which, shelf.stencils_most };
+
+		made.level = lathe::report_level::WARNING;
+		made.words = "the stencil {} cuts nothing: a view draws at most {} stencils, the stencils setting of the project";
+		made.given = given;
+		made.count = 2;
+		made.system = DRAWING_SYSTEM;
+		made.from = &context;
+		output.report ( output.teller, made );
+
+	}
+
+	shelf.told = over;
+
+}
+
+void play::drawing_stencils ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept, int32_t most ) {
 
 	kept.stencil_places.clear ( );
 
-	for ( world::entity one : kept.stencils ) {
+	for ( int32_t k = 0; k < kept.stencils.count ( ); k++ ) {
 
+		world::entity one = kept.stencils [ k ];
+		stenciling_by by = stenciling_of ( in, one );
+		int32_t under = by.stencil.valid ( ) ? kept.stencils.find ( by.stencil ) : -1;
 		int32_t place = -1;
 
-		if ( output.stencil_open && output.stencil_close && output.stencil_open ( output.given ) ) {
+		if ( output.cut )
+			output.cut ( output.given, under >= 0 && under < k ? kept.stencil_places [ under ] : -1, by.outside, under >= 0 ? stenciling_edge ( in, by.stencil ) : 0.0f );
+
+		if ( k < most && output.stencil_open && output.stencil_close && output.stencil_open ( output.given ) ) {
 
 			for ( int32_t i : kept.stencil_items )
 				if ( kept.items [ i ].drawn.one == one )

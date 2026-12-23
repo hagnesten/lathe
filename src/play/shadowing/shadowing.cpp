@@ -3,6 +3,7 @@
 #include "play/framing/framing.h"
 #include "play/outlining/outlining.h"
 #include "play/tiling/tiling.h"
+#include "play/trimming/trimming.h"
 #include "world/queries/queries.h"
 #include "world/types/types.h"
 #include "stock/math/scalar/scalar.h"
@@ -17,10 +18,22 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 	world::query_walk colliders;
 	world::query_chunk chunk;
 
-	while ( world::query_each ( in, in.types.tile_map_2d, maps, chunk ) )
-		for ( int32_t r = 0; r < chunk.count; r++ )
-			if ( framing_shown ( in, chunk.ids [ r ], frame.sees ) )
-				shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
+	while ( world::query_each ( in, in.types.tile_map_2d, maps, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			int32_t first_point = points.count ( );
+			int32_t first_count = counts.count ( );
+
+			if ( !framing_shown ( in, chunk.ids [ r ], frame.sees ) )
+				continue;
+
+			shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
+			trimming_casters ( in, chunk.ids [ r ], frame, first_point, first_count, points, counts );
+
+		}
+
+	}
 
 	while ( world::query_each ( in, in.types.collider_2d, colliders, chunk ) ) {
 
@@ -32,6 +45,8 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 			world::placed_transform placed = drawing_place ( in, chunk.ids [ r ] );
 			stock::vector2 corners [ SHADOWING_ROUND_SIDES ];
 			physics::shape form;
+			int32_t first_point = points.count ( );
+			int32_t first_count = counts.count ( );
 
 			bodies_shape_2d ( world::world_read ( in, chunk.ids [ r ], in.types.collider_2d ), placed.scale, form );
 
@@ -42,6 +57,8 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 				shadowing_drawn ( in, chunk.ids [ r ], placed, frame, points, counts );
 			else
 				shadowing_corners ( placed, frame, corners, shadowing_form ( form, corners ), points, counts );
+
+			trimming_casters ( in, chunk.ids [ r ], frame, first_point, first_count, points, counts );
 
 		}
 

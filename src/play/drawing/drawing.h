@@ -22,6 +22,8 @@ namespace play {
 
 	struct lineup_state;
 
+	struct lineup_shelf;
+
 	struct drawing_eye {
 
 		stock::vector3d place;
@@ -119,11 +121,13 @@ namespace play {
 
 	void drawing_shapes ( world::system_context& context );
 
-	void drawing_flat_view ( world::world& in, const code::module_output& output, const drawing_camera& camera, float width, float height, lineup_state& kept );
+	void drawing_flat_view ( world::world& in, const code::module_output& output, const drawing_camera& camera, float width, float height, lineup_state& kept, int32_t stencils_most );
 
 	bool drawing_coarse ( const code::module_output& output, const drawing_frame& frame );
 
-	void drawing_stencils ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept );
+	void drawing_stencils ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept, int32_t most );
+
+	void drawing_tell_stencils ( const world::system_context& context, const code::module_output& output, lineup_shelf& shelf );
 
 	void drawing_flat_item ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept, int32_t i );
 

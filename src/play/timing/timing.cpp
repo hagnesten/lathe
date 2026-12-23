@@ -60,7 +60,7 @@ bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most && with.keep == plain.keep;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.stencils == plain.stencils && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most && with.keep == plain.keep;
 
 }
 
@@ -114,6 +114,14 @@ bool play::timing_check ( const timing& with, stock::text& why ) {
 
 	}
 
+	if ( with.stencils < 0 || with.stencils > STENCILING_LARGEST ) {
+
+		why = stock::text ( stock::writer ( ).add ( "a view draws from 0 to " ).number ( STENCILING_LARGEST ).add ( " stencils" ).get ( ) );
+
+		return false;
+
+	}
+
 	if ( !( with.keep >= 0.0 && with.keep <= TIMING_KEEP_MOST ) ) {
 
 		why = stock::text ( "assets no longer used are kept from 0 seconds to a day" );
@@ -161,6 +169,12 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 
 		}
 
+		if ( with.stencils != STENCILING_MOST ) {
+
+			stock::lines_word ( out, "stencils" );
+			stock::lines_integer ( out, with.stencils );
+
+		}
 
 		if ( with.keep != TIMING_KEEP ) {
 
@@ -404,13 +418,17 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.posed_joints = static_cast < int32_t > ( stock::clamp ( value->integer, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( TIMING_POSED_JOINTS_MOST + 1 ) ) );
 
+		} else if ( stock::lines_word_is ( document, line, at, "stencils" ) && whole ) {
+
+			out.stencils = static_cast < int32_t > ( stock::clamp ( value->integer, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( STENCILING_LARGEST + 1 ) ) );
+
 		} else if ( stock::lines_word_is ( document, line, at, "keep" ) ) {
 
 			out.keep = whole ? static_cast < double > ( value->integer ) : value->number;
 
 		} else {
 
-			why = stock::text ( "simulation knows rate, catch_up, changes, seed and posed_joints as whole numbers, speed, smooth, sub_tick and by_sound as 0 or 1, and keep in seconds" );
+			why = stock::text ( "simulation knows rate, catch_up, changes, seed, posed_joints and stencils as whole numbers, speed, smooth, sub_tick and by_sound as 0 or 1, and keep in seconds" );
 
 			return false;
 
@@ -424,7 +442,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "keep";
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "stencils" || field == "keep";
 
 }
 
@@ -497,9 +515,13 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 		changed.posed_joints = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( TIMING_POSED_JOINTS_MOST + 1 ) ) );
 
+	} else if ( field == "stencils" ) {
+
+		changed.stencils = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( STENCILING_LARGEST + 1 ) ) );
+
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints and keep" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints, stencils and keep" );
 
 		return false;
 

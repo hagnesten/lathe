@@ -207,6 +207,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	}
 
+	state.lineup.stencils_most = state.time.stencils;
+	state.lineup.told.clear ( );
 	state.playing = true;
 	state.paused = false;
 	state.ticks = fresh ? 0 : step.number;

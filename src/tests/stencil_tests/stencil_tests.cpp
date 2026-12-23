@@ -1,6 +1,13 @@
 #include "tests/stencil_tests/stencil_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/journal_tests/journal_tests.h"
+#include "tests/bodies_tests/bodies_tests.h"
+#include "tests/outlining_tests/outlining_tests.h"
+#include "tests/shell_tools/shell_tools.h"
+#include "workshop/views/scene/scene.h"
+#include "play/shadowing/shadowing.h"
+#include "play/timing/timing.h"
+#include "stock/math/polygons/polygons.h"
 #include "code/reflect/model/model.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/stencils/stencils.h"
@@ -228,9 +235,13 @@ void tests::stencil_past_the_most_draws_whole ( check& report ) {
 
 	lineup_bench bench;
 	lathe::stencil_2d look;
+	stencil_told told;
 
 	if ( !lineup_start ( report, bench ) )
 		return;
+
+	bench.output.teller = &told;
+	bench.output.report = stencil_hear;
 
 	gpu::device on = reference_device_open ( report );
 
@@ -252,12 +263,200 @@ void tests::stencil_past_the_most_draws_whole ( check& report ) {
 		for ( int32_t i = 0; i < STENCIL_TEST_MANY; i++ )
 			whole += stencil_red ( bench, on, 80 + static_cast < int32_t > ( ( i * 0.9 - 7.65 ) * 9.0 ), 20 ) == 255 ? 1 : 0;
 
-		report.same ( whole, STENCIL_TEST_MANY - STENCILS_MOST, "of more stencils than a view holds the last ones cut nothing" );
+		report.same ( whole, STENCIL_TEST_MANY - STENCILING_MOST, "of more stencils than a view holds the last ones cut nothing" );
+		report.expect ( told.count == whole && told.which.count ( ) == whole && told.most == STENCILING_MOST, "each of those is told of once, by name, however many frames are drawn" );
+		bench.shelf.stencils_most = STENCIL_TEST_MANY;
+		report.same ( stencil_red ( bench, on, 80 + static_cast < int32_t > ( ( ( STENCIL_TEST_MANY - 1 ) * 0.9 - 7.65 ) * 9.0 ), 20 ), 0, "and with a higher setting they cut too" );
 
 	}
 
 	gpu::device_close ( on );
 	os::folder_remove_tree ( bench.root );
+
+}
+
+void tests::stencil_hear ( void* teller, const code::module_report& one ) {
+
+	stencil_told& told = *static_cast < stencil_told* > ( teller );
+
+	told.count++;
+
+	if ( one.count == 2 && one.level == lathe::report_level::WARNING ) {
+
+		told.which.push ( one.given [ 0 ].which );
+		told.most = static_cast < int32_t > ( one.given [ 1 ].whole );
+
+	}
+
+}
+
+void tests::stencil_is_cut_by_another ( check& report ) {
+
+	lineup_bench bench;
+	lathe::stencil_2d look;
+
+	if ( !lineup_start ( report, bench ) )
+		return;
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) ) {
+
+		world::entity cover = stencil_box ( bench, 0.0, 0.0, 10.0f, 8.0f, { 1.0f, 0.0f, 0.0f, 1.0f } );
+		world::entity panel = stencil_box ( bench, 0.0, 1.0, 4.0f, 4.0f, { 0.0f, 0.0f, 0.0f, 1.0f } );
+		world::entity mask = stencil_box ( bench, 2.0, 1.0, 4.0f, 4.0f, { 0.0f, 0.0f, 0.0f, 1.0f } );
+
+		lineup_put ( bench.game, panel, bench.game.types.stencil_2d, &look, sizeof ( look ) );
+		lineup_put ( bench.game, mask, bench.game.types.stencil_2d, &look, sizeof ( look ) );
+		stencil_cut ( bench, cover, mask, false );
+		report.expect ( stencil_red ( bench, on, 89, 45 ) == 255 && stencil_red ( bench, on, 107, 45 ) == 255, "the mask alone shows all it covers" );
+		stencil_cut ( bench, mask, panel, false );
+		report.same ( stencil_red ( bench, on, 89, 45 ), 255, "cut by the panel, the mask shows what lies in both" );
+		report.same ( stencil_red ( bench, on, 107, 45 ), 0, "and not what lies past the panel" );
+		report.same ( stencil_red ( bench, on, 71, 45 ), 0, "nor what is in the panel alone" );
+		stencil_cut ( bench, mask, panel, true );
+		report.same ( stencil_red ( bench, on, 89, 45 ), 0, "cut outside the panel, the mask loses that part" );
+		report.same ( stencil_red ( bench, on, 107, 45 ), 255, "and keeps the rest" );
+		stencil_cut ( bench, mask, panel, false );
+		stencil_cut ( bench, panel, mask, false );
+		report.expect ( stencil_red ( bench, on, 89, 45 ) == 255 && stencil_red ( bench, on, 107, 45 ) == 0, "two that cut each other still draw, one of them whole" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( bench.root );
+
+}
+
+void tests::stencil_most_is_a_setting ( check& report ) {
+
+	play::timing set;
+	play::timing back;
+	stock::lines_writer written;
+	stock::lines_document document;
+	stock::text why;
+
+	report.expect ( set.stencils == STENCILING_MOST && play::timing_set ( set, stock::text ( "stencils" ), stock::text ( "40" ), why ) && set.stencils == 40, "the most stencils of a view is set by name" );
+	play::timing_write ( set, written );
+	report.expect ( stock::lines_read ( written.out.get ( ), written.out.size ( ), document ) && play::timing_read ( document, 0, back, why ) && back.stencils == 40, "and is kept in the file" );
+	report.expect ( !play::timing_set ( set, stock::text ( "stencils" ), stock::text ( "-1" ), why ) && !play::timing_set ( set, stock::text ( "stencils" ), stock::text ( "257" ), why ) && set.stencils == 40, "a negative number and one past the most are refused" );
+
+}
+
+void tests::stencil_trims_the_shadow_when_asked ( check& report ) {
+
+	bodies_bench bench;
+	const lathe::vector2 block [ 4 ] = { { -2.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 1.0f }, { -2.0f, 1.0f } };
+	const double at [ 2 ] = { 11.0, 0.5 };
+	const float size [ 2 ] = { 1.0f, 4.0f };
+	lathe::shape_2d box;
+	lathe::stencil_2d look;
+	lathe::cut_2d cut;
+	play::drawing_frame frame;
+
+	frame.x = 10.0;
+	bodies_bench_start ( bench );
+
+	world::entity wall = outlining_add ( bench.game, 10.0, 0.0, block, 4, true, false );
+	world::entity gate = world::world_create ( bench.game );
+
+	lineup_put ( bench.game, gate, bench.game.types.position_2d, at, 16 );
+	lineup_put ( bench.game, gate, bench.game.types.scale_2d, size, 8 );
+	lineup_put ( bench.game, gate, bench.game.types.shape_2d, &box, sizeof ( box ) );
+	lineup_put ( bench.game, gate, bench.game.types.stencil_2d, &look, sizeof ( look ) );
+	stock::bytes_copy ( &cut.by, &gate, sizeof ( gate ) );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		const char* said [ 3 ] = { "a wall that is cut casts whole unless asked", "trimmed inside, only the part in the stencil casts", "trimmed outside, only the part beside it" };
+		stock::list < float > points;
+		stock::list < int32_t > counts;
+		bool inside = false;
+		bool beside = false;
+
+		cut.trims = i > 0;
+		cut.outside = i == 2;
+		lineup_put ( bench.game, wall, bench.game.types.cut_2d, &cut, sizeof ( cut ) );
+		play::shadowing_outlines ( bench.game, frame, points, counts );
+
+		const stock::vector2* from = reinterpret_cast < const stock::vector2* > ( points.data ( ) );
+
+		for ( int32_t count : counts ) {
+
+			inside = inside || stock::polygon_holds ( from, count, { 1.0f, -0.5f } );
+			beside = beside || stock::polygon_holds ( from, count, { -1.0f, -0.5f } );
+			from += count;
+
+		}
+
+		report.expect ( inside == ( i != 2 ) && beside == ( i != 1 ), said [ i ] );
+
+	}
+
+}
+
+bool tests::stencil_scene_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	workshop::views_scene_draw ( given, paint, 0.0f, 0.0f, static_cast < float > ( LINEUP_TEST_WIDTH ), static_cast < float > ( LINEUP_TEST_HEIGHT ) );
+
+	return true;
+
+}
+
+void tests::stencil_scene_view_shows_the_cut ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	stock::writer line;
+	float at [ 2 ] = { };
+	float wide = static_cast < float > ( LINEUP_TEST_WIDTH );
+	float high = static_cast < float > ( LINEUP_TEST_HEIGHT );
+	const float hole_size [ 2 ] = { 2.0f, 2.0f };
+	const float cover_size [ 2 ] = { 6.0f, 6.0f };
+	lathe::shape_2d box;
+
+	shell_bench_start ( bench );
+
+	uint64_t hole = workshop::journal_create ( bench.doc );
+	uint64_t cover = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, hole, "shape_2d" );
+	workshop::journal_add ( bench.doc, cover, "shape_2d" );
+	shell_bench_open ( bench );
+	line.add ( "entity_cut outside=true by=@" ).natural ( hole ).add ( " ids=@" ).natural ( cover );
+	workshop::shell_act ( made, line.get ( ) );
+	box.color = { 1.0f, 0.0f, 0.0f, 1.0f };
+	lineup_put ( bench.game, workshop::journal_entity ( bench.doc, hole ), bench.game.types.scale_2d, hole_size, 8 );
+	lineup_put ( bench.game, workshop::journal_entity ( bench.doc, cover ), bench.game.types.scale_2d, cover_size, 8 );
+	lineup_put ( bench.game, workshop::journal_entity ( bench.doc, cover ), bench.game.types.shape_2d, &box, sizeof ( box ) );
+	made.selected = 0;
+	made.chosen.clear ( );
+	made.scene.camera.scale = 10.0;
+	made.hiding.locked.push ( hole );
+	workshop::views_scene_to_screen ( made.scene.camera, 0.0f, 0.0f, wide, high, 0.5, 0.5, at [ 0 ], at [ 1 ] );
+	report.expect ( made.handles.cuts && workshop::views_scene_pick ( made, bench.game, 0.0f, 0.0f, wide, high, at [ 0 ], at [ 1 ] ) == 0, "a click in the hole passes through what is cut" );
+	report.same ( static_cast < int64_t > ( workshop::views_scene_pick ( made, bench.game, 0.0f, 0.0f, wide, high, at [ 0 ] + 15.0f, at [ 1 ] ) ), static_cast < int64_t > ( cover ), "one beside it picks it" );
+
+	gpu::device on = reference_device_open ( report );
+	int32_t place = ( static_cast < int32_t > ( at [ 1 ] ) * LINEUP_TEST_WIDTH + static_cast < int32_t > ( at [ 0 ] ) ) * 4;
+
+	for ( int32_t i = 0; gpu::device_valid ( on ) && i < 2; i++ ) {
+
+		stock::list < uint8_t > pixels;
+		stock::text why;
+
+		if ( i == 1 )
+			workshop::shell_act ( made, "scene_cuts shown=off" );
+
+		bool drawn = graphics::offscreen_draw ( on, LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT, nullptr, stencil_scene_fill, &made, pixels, why ) && place + 63 < pixels.count ( );
+
+		report.expect ( drawn && pixels [ place + 60 ] == 255 && ( pixels [ place ] == 255 ) == ( i == 1 ), i == 0 ? "the 2D scene view draws the hole" : "and with the switch off it draws the art whole" );
+
+	}
+
+	gpu::device_close ( on );
+	made.handles.cuts = false;
+	report.same ( static_cast < int64_t > ( workshop::views_scene_pick ( made, bench.game, 0.0f, 0.0f, wide, high, at [ 0 ], at [ 1 ] ) ), static_cast < int64_t > ( cover ), "whole, it is picked anywhere" );
 
 }
 
@@ -319,6 +518,10 @@ void tests::stencil_tests ( suite& into ) {
 	into.add ( "stencil_gone_or_off_leaves_it_whole", stencil_gone_or_off_leaves_it_whole );
 	into.add ( "stencil_sheaves_and_pictures_cut_alike", stencil_sheaves_and_pictures_cut_alike );
 	into.add ( "stencil_past_the_most_draws_whole", stencil_past_the_most_draws_whole );
+	into.add ( "stencil_is_cut_by_another", stencil_is_cut_by_another );
+	into.add ( "stencil_most_is_a_setting", stencil_most_is_a_setting );
+	into.add ( "stencil_trims_the_shadow_when_asked", stencil_trims_the_shadow_when_asked );
+	into.add ( "stencil_scene_view_shows_the_cut", stencil_scene_view_shows_the_cut );
 	into.add ( "stencil_action_cuts_the_selected", stencil_action_cuts_the_selected );
 	into.add ( "stencil_types_match_the_sdk", stencil_types_match_the_sdk );
 
