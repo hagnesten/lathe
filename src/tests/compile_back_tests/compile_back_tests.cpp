@@ -822,24 +822,31 @@ void tests::only_reached_functions_are_generated ( check& report ) {
 		"template < class t > int made ( t x ) { return x + 9; }\n"
 		"template int made < int > ( int );\n"
 		"int start ( ) { shape one; shape* p = &one; return second ( ) + p->sides ( ) + made ( 'a' ); }\n";
-	const char* wanted [ 9 ] = { "start()", "second()", "third()", "pointed()", "shape::sides()", "marked()", "given()", "made<int>(int)", "made<char>(char)" };
-	code::translation* unit = stock::create < code::translation > ( );
-	code::unit_settings settings;
-	code::problems problems;
-	code::generated_unit made;
-	stock::writer why;
-	bool fine = code::translate_text ( "test.cpp", letters, stock::length ( letters ), settings, *unit, problems ) && code::generate_unit ( unit->module, made, why );
-	int32_t found = 0;
+	const char* wanted [ 9 ] = { "start()", "pointed()", "shape::sides()", "marked()", "given()", "made<int>(int)", "second()", "third()", "made<char>(char)" };
 
-	report.expect ( fine, "the unit is read and generated" );
+	for ( int32_t level = 0; level < 2; level++ ) {
 
-	for ( const code::generated_function& one : made.functions )
-		for ( const char* name : wanted )
-			found += unit->module.symbols [ one.symbol ].shown == name ? 1 : 0;
+		code::translation* unit = stock::create < code::translation > ( );
+		code::unit_settings settings;
+		code::problems problems;
+		code::generated_unit made;
+		stock::writer why;
+		bool optimize = level != 0;
+		int32_t count = optimize ? 6 : 9;
+		int32_t found = 0;
 
-	report.same ( found, 9, "what the unit exports, keeps or refers to is generated" );
-	report.same ( made.functions.count ( ), 9, "inline, static and compile-time functions nothing refers to are not" );
-	stock::destroy ( unit );
+		settings.optimize = optimize;
+		report.expect ( code::translate_text ( "test.cpp", letters, stock::length ( letters ), settings, *unit, problems ) && code::generate_unit ( unit->module, made, why ), "the unit is read and generated" );
+
+		for ( const code::generated_function& one : made.functions )
+			for ( int32_t i = 0; i < count; i++ )
+				found += unit->module.symbols [ one.symbol ].shown == wanted [ i ] ? 1 : 0;
+
+		report.same ( found, count, optimize ? "optimized, what the unit exports, keeps, points to or calls through a table is still generated" : "what the unit exports, keeps or refers to is generated" );
+		report.same ( made.functions.count ( ), count, optimize ? "and functions that took the place of every call to them are not" : "inline, static and compile-time functions nothing refers to are not" );
+		stock::destroy ( unit );
+
+	}
 
 }
 
