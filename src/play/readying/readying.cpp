@@ -118,6 +118,7 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 	out.liquids = out.liquids || readying_holds ( in, in.types.liquid_3d );
 	out.decals = out.decals || readying_holds ( in, in.types.decal_3d );
 	out.reliefs = out.reliefs || readying_holds ( in, in.types.sprite_3d );
+	out.trails = out.trails || readying_holds ( in, in.types.trail_3d );
 	out.lights = out.lights || readying_holds ( in, in.types.light_2d );
 	out.skins = out.skins || readying_holds ( in, in.types.skin_2d );
 
@@ -136,6 +137,7 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0;
 	out.decals = out.decals || words.find ( " decal_3d" ) >= 0;
 	out.reliefs = out.reliefs || words.find ( " sprite_3d" ) >= 0;
+	out.trails = out.trails || words.find ( " trail_3d" ) >= 0;
 	out.lights = out.lights || words.find ( " light_2d" ) >= 0;
 	out.skins = out.skins || words.find ( " skin_2d" ) >= 0;
 	out.mixed = out.mixed || words.find ( " post_3d.see_through 1" ) >= 0;

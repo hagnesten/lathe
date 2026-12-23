@@ -38,6 +38,10 @@ namespace graphics {
 
 	bool ribbons_begin ( mesh_drawer& drawer );
 
+	bool ribbons_ready ( mesh_drawer& drawer );
+
+	bool ribbons_take ( mesh_drawer& drawer );
+
 	void ribbons_end ( mesh_drawer& drawer );
 
 	void ribbons_across ( stock::list < ribbon_point >& into, const ribbon_point ( &from ) [ 2 ], const ribbon_point ( &to ) [ 2 ] );

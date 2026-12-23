@@ -43,7 +43,7 @@ bool tests::readying_open ( check& report, readying_case& one ) {
 
 	const int32_t eye [ 3 ] = { authored.types.position, authored.types.camera_3d, authored.types.post_3d };
 	const uint32_t kinds [ 2 ] = { lathe::POST_3D_SAMPLES_4, one.creased ? lathe::POST_3D_SAMPLES_4 : lathe::POST_3D_ALIASED };
-	const int32_t others [ 2 ] = { authored.types.liquid_3d, authored.types.sprite_3d };
+	const int32_t others [ 3 ] = { authored.types.liquid_3d, authored.types.sprite_3d, authored.types.trail_3d };
 
 	for ( uint32_t kind : kinds ) {
 
@@ -55,12 +55,12 @@ bool tests::readying_open ( check& report, readying_case& one ) {
 
 	}
 
-	world::world_create_with ( authored, others, 2 );
+	world::world_create_with ( authored, others, 3 );
 
 	if ( one.creased )
 		world::world_create_with ( authored, &authored.types.crease_3d, 1 );
 
-	return report.expect ( fine && play::play_start ( one.game, authored, modules ), "a game with two cameras, a liquid, a sprite in depth and six materials nothing wears yet starts" );
+	return report.expect ( fine && play::play_start ( one.game, authored, modules ), "a game with two cameras, a liquid, a sprite in depth, a trail and six materials nothing wears yet starts" );
 
 }
 
@@ -78,6 +78,8 @@ bool tests::readying_fill ( graphics::canvas& paint, gpu::commands list, void* g
 	}
 
 	worn.items.clear ( );
+	worn.ribbons.clear ( );
+	worn.ribbons.fill ( RIBBONS_CORNERS, graphics::ribbon_point ( ) );
 	worn.anti_aliasing = one.creased || one.frame % 2 == 0 ? POST_SAMPLES_4 : POST_ALIASED;
 	worn.crease.strength = one.creased ? 1.0f : 0.0f;
 	worn.see_through = one.mixed ? POST_MIXED : POST_SORTED;
@@ -95,6 +97,18 @@ bool tests::readying_fill ( graphics::canvas& paint, gpu::commands list, void* g
 		worn.items.back ( ).file = stock::name ( "body.glb" );
 		worn.items.push ( liquids_box ( name, 0.5f, 0.0f ) );
 		worn.items.push ( card );
+
+		for ( int32_t adds = 0; adds < 2; adds++ ) {
+
+			graphics::mesh_item bare = materials_pane ( "", 0.5f, 0.25f );
+
+			bare.blend = adds > 0 ? MESH_BLEND_ADD : MESH_BLEND_ALPHA;
+			bare.color [ 3 ] = 0.5f;
+			worn.items.push ( bare );
+			bare.ribbon_count = worn.ribbons.count ( );
+			worn.items.push ( bare );
+
+		}
 
 	}
 

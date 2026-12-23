@@ -118,7 +118,14 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 
 	stock::list < models::material > looks;
 
-	looks.push ( models::material ( ) );
+	for ( int32_t blend = 0; blend <= static_cast < int32_t > ( models::material_blend::ADD ); blend++ ) {
+
+		models::material bare;
+
+		bare.blend = static_cast < models::material_blend > ( blend );
+		looks.push ( bare );
+
+	}
 
 	for ( const stock::text& path : wish.materials ) {
 
@@ -135,7 +142,7 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 	priming_finish ( drawer );
 	readying_programs ( drawer, looks );
 
-	if ( wish.reliefs && !reliefs_ready ( drawer ) )
+	if ( ( wish.reliefs && !reliefs_ready ( drawer ) ) || ( wish.trails && !ribbons_ready ( drawer ) ) )
 		return false;
 
 	int32_t before = drawer.samples;
@@ -146,6 +153,9 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 			return false;
 
 		if ( wish.reliefs && ( !sampling_take ( drawer.on, drawer.reliefs.card, drawer.samples ).value || !sampling_take ( drawer.on, drawer.reliefs.deep, drawer.samples ).value ) )
+			return false;
+
+		if ( wish.trails && !ribbons_take ( drawer ) )
 			return false;
 
 		for ( const models::material& look : looks )

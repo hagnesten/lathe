@@ -71,6 +71,18 @@ bool graphics::ribbons_begin ( mesh_drawer& drawer ) {
 
 }
 
+bool graphics::ribbons_ready ( mesh_drawer& drawer ) {
+
+	return drawer.ribbons.vertex.value || ribbons_begin ( drawer );
+
+}
+
+bool graphics::ribbons_take ( mesh_drawer& drawer ) {
+
+	return sampling_take ( drawer.on, drawer.ribbons.blended, drawer.samples ).value && sampling_take ( drawer.on, drawer.ribbons.added, drawer.samples ).value && ( !drawer.mixes || sampling_take ( drawer.on, drawer.ribbons.mixed, drawer.samples ).value );
+
+}
+
 void graphics::ribbons_end ( mesh_drawer& drawer ) {
 
 	sampling_drop ( drawer.on, drawer.ribbons.blended );
@@ -98,7 +110,7 @@ bool graphics::ribbons_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 	if ( !look.value || !ribbons.points )
 		return true;
 
-	if ( !ribbons.vertex.value && !ribbons_begin ( drawer ) )
+	if ( !ribbons_ready ( drawer ) )
 		return false;
 
 	int64_t offset = 0;
