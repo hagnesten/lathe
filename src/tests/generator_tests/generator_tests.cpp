@@ -147,6 +147,9 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( "struct [[lathe::component]] d : other { int x; };", "", "base classes" ), "a base class" );
 	report.expect ( generator_refuses ( "struct [[lathe::component]] u { thing x; };", "", "does not know: thing" ), "a field of an unknown type" );
 	report.expect ( generator_refuses ( "struct [[lathe::component]] b { int x : 3; };", "", "bit field" ), "a bit field" );
+	report.expect ( generator_refuses ( "struct [[lathe::component]] l { lathe::buffer < lathe::text > names; };", "", "stored text or lists; a list holds plain data" ), "a list of text" );
+	report.expect ( generator_refuses ( "struct [[lathe::value]] inner { lathe::text name; }; struct [[lathe::value]] outer { inner one; }; struct [[lathe::component]] l { lathe::buffer < outer > rows; };", "", "items that keep text or lists of their own" ), "a list of items with text further in" );
+	report.expect ( generator_refuses ( "struct mark { int x; }; struct [[lathe::component]] l { lathe::buffer < mark > marks; };", "", "is marked [[lathe::value]]: mark" ), "a list of a struct nobody marked" );
 	report.expect ( generator_refuses ( "struct [[lathe::component ( fast )]] f { int x; };", "", "takes only frame or interpolated" ), "an unknown type option" );
 	report.expect ( generator_refuses ( "", "struct [[lathe::component]] c { int x; };", "belongs in a header" ), "a reflected type outside a header" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system]] void f ( lathe::commands make ) { }", "needs its phase" ), "a system without a phase" );

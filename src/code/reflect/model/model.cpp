@@ -393,8 +393,15 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					field.item_record = model_find_type ( out, item.name, one.space );
 
-					if ( field.item_record != MODEL_NONE )
-						field.item = model_kind::RECORD;
+					if ( field.item_record == MODEL_NONE || out.types [ field.item_record ].role == model_role::TAG ) {
+
+						fail ( one.file, member.line, member.column, member.name.get ( ), " is a list of a type the generator does not know; a struct in a list is marked [[lathe::value]]: ", item.name.get ( ) );
+
+						continue;
+
+					}
+
+					field.item = model_kind::RECORD;
 
 				}
 
@@ -443,6 +450,24 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 		if ( out.types [ index ].guessed && ( !model_has_whole ( out.types [ index ], "guess" ) || !model_has_whole ( out.types [ index ], "target" ) ) )
 			fail ( one.file, one.line, one.column, one.name.get ( ), " is guessed, so it needs int32_t guess and int32_t target", nullptr );
+
+	}
+
+	for ( const model_source& source : sources ) {
+
+		for ( const declaration& one : source.unit->declarations ) {
+
+			int32_t index = one.kind == declared_kind::STRUCT ? model_find_type ( out, one.name, one.space ) : MODEL_NONE;
+
+			if ( index == MODEL_NONE || out.types [ index ].builtin )
+				continue;
+
+			for ( const declared_member& member : one.members )
+				for ( const model_field& field : out.types [ index ].fields )
+					if ( field.name == member.name && field.item == model_kind::RECORD && model_holds_stored ( out, field.item_record ) )
+						fail ( one.file, member.line, member.column, member.name.get ( ), " is a list of items that keep text or lists of their own; a list holds plain data", nullptr );
+
+		}
 
 	}
 
@@ -1030,6 +1055,16 @@ bool code::model_holds_links ( const model& in, int32_t type ) {
 
 	for ( const model_field& field : in.types [ type ].fields )
 		if ( field.kind == model_kind::ENTITY || field.kind == model_kind::TEXT || field.kind == model_kind::BUFFER || ( field.kind == model_kind::RECORD && field.record != MODEL_NONE && model_holds_links ( in, field.record ) ) )
+			return true;
+
+	return false;
+
+}
+
+bool code::model_holds_stored ( const model& in, int32_t type ) {
+
+	for ( const model_field& field : in.types [ type ].fields )
+		if ( field.kind == model_kind::TEXT || field.kind == model_kind::BUFFER || ( field.kind == model_kind::RECORD && field.record != MODEL_NONE && model_holds_stored ( in, field.record ) ) )
 			return true;
 
 	return false;

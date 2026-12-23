@@ -230,6 +230,8 @@ namespace code {
 
 	bool model_holds_links ( const model& in, int32_t type );
 
+	bool model_holds_stored ( const model& in, int32_t type );
+
 	void model_builtins ( model& into );
 
 	bool model_has_whole ( const model_type& type, const char* name );

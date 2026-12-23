@@ -118,6 +118,42 @@ for ( auto [ at, how ] : things )
 
 Rows are walked chunk by chunk; inside a chunk each part is a plain array, so the loop is a loop over arrays and never calls the engine. The header declares `std::tuple_size` and `std::tuple_element` itself for its own row type, which is all structured bindings need.
 
+## Text and lists
+
+A `lathe::text` or `lathe::buffer < type >` field of a component is kept by the world: it is saved in the scene, copied with its entity, rewound with it and freed with it. A list holds numbers, truths, vectors, entities, files or a struct of those marked `[[lathe::value]]`; a list of text, or of anything that keeps text or lists itself, is refused when the code is built.
+
+```
+struct [[lathe::component]] patrol {
+
+	lathe::buffer < lathe::vector3 > route;
+	lathe::text says;
+	int32_t next = 0;
+
+};
+
+[[lathe::system ( tick )]]
+void walk ( lathe::query < const lathe::position&, patrol& > guards, lathe::kept kept ) {
+
+	for ( auto [ at, one ] : guards ) {
+
+		auto route = kept.items ( one.route );
+
+		if ( one.next >= route.count ( ) )
+			continue;
+
+		float x = route [ one.next ].x - at.value.x;
+		float z = route [ one.next ].z - at.value.z;
+
+		if ( x * x + z * z < 0.01f )
+			one.next = ( one.next + 1 ) % route.count ( );
+
+	}
+
+}
+```
+
+The Inspector [edits a list item by item](editor.md#lists), and a scene writes it as one readable line. Keep an index rather than a pointer from one tick to the next, since the items may move when the list changes.
+
 ## Loading files ahead
 
 A picture, model or sound is read from disk the first time something shows or plays it. To have it there beforehand, load it by its handle:

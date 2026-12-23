@@ -29,7 +29,7 @@ void tests::kept_text_and_lists_are_changed_by_a_game ( check& report ) {
 		"#pragma once\n"
 		"#include \"lathe.h\"\n"
 		"namespace game {\n"
-		"struct mark { int32_t worth = 0; float x = 0; };\n"
+		"struct [[lathe::value]] mark { int32_t worth = 0; float x = 0; };\n"
 		"struct [[lathe::component]] sign { lathe::text words; lathe::buffer < mark > marks; };\n"
 		"struct [[lathe::resource]] tally { int32_t letters = 0; int32_t first = 0; int32_t marks = 0; int32_t sum = 0; int32_t last = 0; int32_t refused = 0; };\n"
 		"}\n";
