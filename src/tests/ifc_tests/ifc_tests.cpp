@@ -35,7 +35,12 @@ double tests::ifc_volume_of ( check& report, const char* solid, const char* item
 
 	models::model made;
 
-	return ifc_opens ( report, ifc_file ( "$", ifc_part ( solid, items ).get ( ) ), made ) ? step_volume ( made ) : 0.0;
+	if ( !ifc_opens ( report, ifc_file ( "$", ifc_part ( solid, items ).get ( ) ), made ) )
+		return 0.0;
+
+	report.expect ( step_closed ( made ), stock::writer ( ).add ( solid ).add ( " has no open edges" ).get ( ) );
+
+	return step_volume ( made );
 
 }
 
@@ -55,6 +60,7 @@ void tests::ifc_reads_a_house ( check& report ) {
 	report.close ( step_volume ( made ), 4.0 * 0.2 * 2.5 - 1.0 * 0.2 * 1.2, 1.0e-4, "a wall with a window cut out of it, in cubic meters" );
 	report.expect ( stock::abs ( made.low [ 1 ] - 3.0f ) < 1.0e-5f && stock::abs ( made.high [ 1 ] - 5.5f ) < 1.0e-5f && stock::abs ( made.high [ 0 ] - 4.0f ) < 1.0e-5f, "standing on its floor, 3 m up" );
 	report.expect ( made.nodes.count ( ) == 5 && made.nodes [ 0 ].name == "House" && made.nodes [ 3 ].name == "First floor" && made.nodes [ 4 ].name == "North wall" && made.nodes [ 4 ].parent == 3, stock::writer ( ).number ( made.nodes.count ( ) ).add ( " nodes: project, site, building, floor and wall" ).get ( ) );
+	report.expect ( step_closed ( made ), "with no gaps around the window" );
 	report.expect ( made.parts.count ( ) == 1 && stock::abs ( made.parts [ 0 ].color [ 0 ] - 0.8f ) < 0.003f && stock::abs ( made.parts [ 0 ].color [ 2 ] - 0.2f ) < 0.003f, "in the color of the material of its first layer" );
 
 }
@@ -106,6 +112,8 @@ void tests::ifc_reads_triangles_and_copies ( check& report ) {
 	report.close ( step_volume ( made ), 9.0 / 6.0, 1.0e-5, "a shape placed twice, once at twice its size" );
 	report.expect ( stock::abs ( made.high [ 0 ] - 7.0f ) < 1.0e-5f && step_closed ( made ), "where each copy says" );
 	report.close ( ifc_volume_of ( report, "#114", lines.get ( ) ), 1.0 / 6.0, 1.0e-6, "the same shape as polygons" );
+	lines.add ( "#130=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(1.,0.,0.),(0.,1.,0.),(0.,0.,1.),(0.5,0.,0.)));\n#131=IFCTRIANGULATEDFACESET(#130,$,.T.,((1,3,5),(5,3,2),(1,5,2),(1,2,4),(2,3,4),(1,4,3)),$);\n" );
+	report.close ( ifc_volume_of ( report, "#131", lines.get ( ) ), 1.0 / 6.0, 1.0e-6, "and with a triangle of no area where two edges meet a longer one" );
 
 }
 

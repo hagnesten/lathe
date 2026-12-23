@@ -1,4 +1,5 @@
 #include "models/forms/carving/carving.h"
+#include "models/forms/sewing/sewing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -62,6 +63,7 @@ bool models::carve ( const form_mesh& from, const form_mesh& with, bool keep_sha
 	sides [ 0 ].clear ( );
 	carve_all ( trees [ 0 ], sides [ 0 ] );
 	carve_mesh ( sides [ 0 ], out );
+	form_sew ( out );
 
 	return true;
 

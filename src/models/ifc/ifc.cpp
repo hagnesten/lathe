@@ -1,4 +1,5 @@
 #include "models/ifc/ifc.h"
+#include "models/forms/sewing/sewing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
@@ -1333,6 +1334,7 @@ bool models::ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out, 
 	stock::list < form_point > normals;
 	stock::list < int32_t > picks;
 	int32_t index = -1;
+	int32_t thin = 0;
 
 	for ( int32_t k = 0; k < 2; k++ )
 		for ( int32_t row = records_inside ( file, k ? records_value ( file, part, 1 ) : records_value ( file, held, 0 ) ); row != RECORDS_NONE; row = file.values [ row ].next ) {
@@ -1381,8 +1383,13 @@ bool models::ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out, 
 
 		form_point flat = form_unit ( form_cross ( form_add ( corners [ 1 ].point, corners [ 0 ].point, -1.0 ), form_add ( corners [ 2 ].point, corners [ 0 ].point, -1.0 ) ) );
 
-		if ( form_length ( flat ) == 0.0 )
+		if ( form_length ( flat ) == 0.0 ) {
+
+			thin++;
+
 			continue;
+
+		}
 
 		if ( out.corners.count ( ) > FORM_CORNERS_MOST )
 			return false;
@@ -1400,6 +1407,9 @@ bool models::ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out, 
 		faces.push ( index );
 
 	}
+
+	if ( thin && !in.maps.has ( part ) )
+		form_sew ( out );
 
 	return !out.triangles.empty ( );
 
@@ -1666,6 +1676,8 @@ bool models::ifc_item ( ifc_scene& in, int32_t part, int32_t look, int32_t depth
 		for ( int32_t at = records_inside ( file, records_value ( file, part, 1 ) ); at != RECORDS_NONE; at = file.values [ at ].next )
 			ifc_shell ( in, records_link ( file, at ), made.mesh );
 
+		form_sew ( made.mesh );
+
 	} else if ( records_is ( file, part, "IFCEXTRUDEDAREASOLID" ) || records_is ( file, part, "IFCEXTRUDEDAREASOLIDTAPERED" ) ) {
 
 		fine = ifc_drawn ( in, part, made.mesh );
@@ -1685,6 +1697,9 @@ bool models::ifc_item ( ifc_scene& in, int32_t part, int32_t look, int32_t depth
 	} else if ( records_is ( file, part, "IFCPOLYGONALFACESET" ) ) {
 
 		fine = ifc_polygons ( in, part, made.mesh, made.faces );
+
+		if ( !in.maps.has ( part ) )
+			form_sew ( made.mesh );
 
 	} else if ( records_is ( file, part, "IFCBLOCK" ) ) {
 

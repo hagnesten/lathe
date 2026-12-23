@@ -564,6 +564,7 @@ SOURCES = \
 	src/models/forms/carving/carving.cpp \
 	src/models/forms/curves/curves.cpp \
 	src/models/forms/facing/facing.cpp \
+	src/models/forms/sewing/sewing.cpp \
 	src/models/forms/space/space.cpp \
 	src/models/forms/surfaces/surfaces.cpp \
 	src/models/forms/weaving/weaving.cpp \
@@ -2400,6 +2401,7 @@ HEADERS = \
 	src/models/forms/carving/carving.h \
 	src/models/forms/curves/curves.h \
 	src/models/forms/facing/facing.h \
+	src/models/forms/sewing/sewing.h \
 	src/models/forms/space/space.h \
 	src/models/forms/surfaces/surfaces.h \
 	src/models/forms/weaving/weaving.h \

@@ -558,6 +558,7 @@
     <ClCompile Include="src\models\forms\carving\carving.cpp" />
     <ClCompile Include="src\models\forms\curves\curves.cpp" />
     <ClCompile Include="src\models\forms\facing\facing.cpp" />
+    <ClCompile Include="src\models\forms\sewing\sewing.cpp" />
     <ClCompile Include="src\models\forms\space\space.cpp" />
     <ClCompile Include="src\models\forms\surfaces\surfaces.cpp" />
     <ClCompile Include="src\models\forms\weaving\weaving.cpp" />
@@ -2368,6 +2369,7 @@
     <ClInclude Include="src\models\forms\carving\carving.h" />
     <ClInclude Include="src\models\forms\curves\curves.h" />
     <ClInclude Include="src\models\forms\facing\facing.h" />
+    <ClInclude Include="src\models\forms\sewing\sewing.h" />
     <ClInclude Include="src\models\forms\space\space.h" />
     <ClInclude Include="src\models\forms\surfaces\surfaces.h" />
     <ClInclude Include="src\models\forms\weaving\weaving.h" />
