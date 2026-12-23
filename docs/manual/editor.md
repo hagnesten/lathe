@@ -696,7 +696,7 @@ The Editor page is kept in `appearance.lines` and `programs.lines` in Lathe's se
 
 ### Saving before closing
 
-Closing a code file with changes, opening another project, or closing Lathe while code files have changes brings up Save changes? over the window, listing the files with changes. Save writes them and goes on; Don't save drops the changes and goes on; Cancel, or Esc, keeps everything open as it was. Enter is Save. Scenes need no asking: the editor saves the scene as it changes.
+Closing a code file with changes, opening another project, or closing Lathe while code files have changes brings up Save changes? over the window, listing the files with changes. Save writes them and goes on; Don't save drops the changes and goes on; Cancel, or Esc, keeps everything open as it was. Enter is Save. The editor saves the scene as it changes, so a scene is listed only when that failed, with the reason, or when it has no file yet; Save then tries again, or makes `untitled.scene` in the game's folder.
 
 ### Recovering after a crash
 

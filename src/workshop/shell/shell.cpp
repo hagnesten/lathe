@@ -407,6 +407,9 @@ void workshop::shell_built ( shell& made, const code::problems& report ) {
 
 bool workshop::shell_unsaved ( const shell& made, int32_t only ) {
 
+	if ( only < 0 && made.doc && journal_dirty ( *made.doc ) )
+		return true;
+
 	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
 		if ( ( only < 0 || only == i ) && writing_dirty ( made.code.docs [ i ] ) )
 			return true;
@@ -464,7 +467,12 @@ void workshop::shell_leave_answer ( shell& made, bool save, bool go ) {
 
 	}
 
+	made.leaving.saving = save && made.doc && journal_dirty ( *made.doc );
+
 	if ( !save ) {
+
+		if ( made.doc )
+			journal_saved ( *made.doc );
 
 		for ( const text_document& doc : made.code.docs )
 			recovering_drop ( made.recovery.folder, doc.path );

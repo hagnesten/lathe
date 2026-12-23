@@ -4,6 +4,8 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/icon/icon.h"
+#include "gui/widgets/floating/floating.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -19,7 +21,10 @@ void workshop::views_leaving ( shell& made ) {
 		if ( ( made.leaving.what != SHELL_LEAVE_FILE || i == made.leaving.file ) && writing_dirty ( made.code.docs [ i ] ) )
 			files.push ( i );
 
-	if ( files.empty ( ) ) {
+	bool scene = made.leaving.what != SHELL_LEAVE_FILE && made.doc && journal_dirty ( *made.doc );
+	int32_t count = files.count ( ) + ( scene ? 1 : 0 );
+
+	if ( count == 0 ) {
 
 		shell_leave_answer ( made, false, true );
 
@@ -29,7 +34,7 @@ void workshop::views_leaving ( shell& made ) {
 
 	stock::writer heading;
 
-	heading.add ( "Save the changes to " ).add ( files.count ( ) == 1 ? "this file" : "these files" );
+	heading.add ( "Save the changes to " ).add ( count == 1 && scene ? "this scene" : count == 1 ? "this file" : "these files" );
 	heading.add ( made.leaving.what == SHELL_LEAVE_FILE ? " before closing it?" : made.leaving.what == SHELL_LEAVE_PROJECT ? " before opening another project?" : " before closing Lathe?" );
 
 	int32_t shade = gui::overlay ( ui, "leaving shade", 0.0f, 0.0f, ui.width, ui.height, gui::tone::NONE );
@@ -49,8 +54,28 @@ void workshop::views_leaving ( shell& made ) {
 
 	ui.nodes [ list ].radius = made.look.radius;
 
-	for ( int32_t i : files ) {
+	if ( scene ) {
 
+		gui::glyph shape = gui::glyph::FILE;
+		float color [ 4 ] = { };
+		bool tinted = views_content_mark ( made.doc->name, listing_kind::SCENE, shape, color );
+		int32_t at = gui::label ( ui, stock::path_name ( made.doc->name ).get ( ), gui::tone::TEXT );
+
+		gui::with_icon ( ui, at, shape );
+		ui.nodes [ at ].tinted = tinted;
+		ui.nodes [ at ].cut_middle = true;
+		ui.nodes [ at ].tip = made.doc->name;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			ui.nodes [ at ].color [ c ] = color [ c ];
+
+		stock::text said = made.leaving.problem.empty ( ) ? stock::text ( "This scene has no file yet; Save makes one in the game's folder" ) : made.leaving.problem;
+
+		gui::label ( ui, gui::floating_wrap ( ui, said, LEAVING_WIDTH - made.look.space_large * 4.0f ).get ( ), gui::tone::TEXT_DIM );
+
+	}
+
+	for ( int32_t i : files ) {
 		const text_document& doc = made.code.docs [ i ];
 		gui::glyph shape = gui::glyph::FILE;
 		float color [ 4 ] = { };

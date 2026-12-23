@@ -131,6 +131,8 @@ namespace program {
 
 	void editing_hdr_stop ( gpu::device on, editing_hdr& kept );
 
+	bool editing_keep_scene ( doing_state& state, workshop::shell& made );
+
 	bool editing_open_choice ( doing_state& state, workshop::shell& made );
 
 	void editing_recent ( doing_state& state, workshop::shell& made, const stock::text& recent, bool remember );

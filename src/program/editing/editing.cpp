@@ -960,6 +960,28 @@ void program::editing_start_page ( workshop::shell& made ) {
 
 }
 
+bool program::editing_keep_scene ( doing_state& state, workshop::shell& made ) {
+
+	if ( made.leaving.saving && state.at.doc && state.file.empty ( ) ) {
+
+		stock::text path = code::build_absolute ( stock::path_join ( state.opened.folder, "untitled.scene" ) );
+
+		for ( int32_t i = 2; os::file_exists ( path ); i++ )
+			path = code::build_absolute ( stock::path_join ( state.opened.folder, stock::writer ( ).add ( "untitled " ).number ( i ).add ( ".scene" ).get ( ) ) );
+
+		state.file = path;
+		state.doc.name = path;
+
+	}
+
+	made.leaving.saving = false;
+	made.leaving.problem = stock::text ( );
+	doing_save ( state, made.leaving.problem );
+
+	return !state.at.doc || !workshop::journal_dirty ( state.doc );
+
+}
+
 bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) {
 
 	stock::list < stock::text > arguments;
@@ -991,17 +1013,10 @@ bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) 
 
 	if ( state.at.game || state.at.doc ) {
 
+		editing_keep_scene ( state, made );
+
 		if ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_PROJECT, -1, found.file ) || !workshop::shell_leave_project ( made ) )
 			return false;
-
-		if ( !doing_save ( state, problem ) ) {
-
-			workshop::shell_say ( made, problem.get ( ) );
-			made.status_wrong = true;
-
-			return false;
-
-		}
 
 		doing_reset ( state );
 
@@ -1943,8 +1958,14 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			pointer.twice = false;
 			pointer.middle = false;
 			editing_settle ( pointer, hands.buttons );
-			editing_chrome ( made, shown, quit );
+			if ( made.window_closing && made.leaving.saving && !editing_keep_scene ( state, made ) ) {
 
+			made.window_closing = false;
+			workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) );
+
+		}
+
+		editing_chrome ( made, shown, quit );
 			if ( made.dark != framed_dark ) {
 
 				framed_dark = made.dark;
@@ -2033,10 +2054,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				workshop::shell_say ( made, saved.get ( ) );
 
 			save_failed = saved;
+			made.leaving.problem = saved;
 
 		} else if ( drawn >= save_after ) {
 
 			save_failed = stock::text ( );
+			made.leaving.problem = stock::text ( );
 
 		}
 

@@ -391,6 +391,8 @@ namespace workshop {
 		int32_t what = SHELL_LEAVE_NONE;
 		int32_t file = -1;
 		stock::text project;
+		stock::text problem;
+		bool saving = false;
 
 	};
 

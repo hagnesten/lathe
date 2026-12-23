@@ -2,6 +2,8 @@
 #include "tests/build_tests/build_tests.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "workshop/shell/shell.h"
+#include "workshop/views/content/content.h"
+#include "tests/shell_tools/shell_tools.h"
 #include "workshop/starter/starter.h"
 #include "workshop/keying/keying.h"
 #include "workshop/views/code/code.h"
@@ -471,6 +473,101 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 
 }
 
+void tests::editing_asks_about_a_changed_scene_before_another_project ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+	stock::text first;
+	stock::text second;
+	stock::text why;
+	stock::list < uint8_t > before;
+	stock::list < uint8_t > saved;
+
+	if ( !driver_prepare ( "editing_asks_about_a_changed_scene_before_another_project", tools, sdk, root ) )
+		return;
+
+	if ( !report.expect ( workshop::starter_make ( root, stock::text ( "FirstAskedTest" ), first, why ) && workshop::starter_make ( root, stock::text ( "SecondAskedTest" ), second, why ), why.get ( ) ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	stock::text scene = stock::writer ( ).add ( stock::path_parent ( first ) ).add ( "/FirstAskedTest.scene" ).take ( );
+
+	second = stock::path_normalize ( second );
+
+	{
+
+		program::doing_state state;
+		stock::list < uint8_t > bytes;
+		fonts::face font;
+		workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::TESTS );
+
+		fonts::pixel_font_open ( bytes, font );
+		workshop::shell_start ( *made, nullptr, state.registry, state.at, &font, true );
+		made->hub_choice = first;
+
+		bool opened = program::editing_open_choice ( state, *made );
+
+		if ( report.expect ( opened, made->status.get ( ) ) ) {
+
+			workshop::shell_frame ( *made, 1280.0f, 720.0f, gui::pointer_state ( ) );
+			workshop::shell_act ( *made, "entity_create" );
+			report.expect ( workshop::journal_dirty ( state.doc ), "the scene of the first project is changed and not saved" );
+			made->content.search = stock::text ( "tree" );
+			os::file_load ( scene, before );
+			os::file_remove ( scene );
+			os::folder_create ( scene );
+			workshop::shell_act ( *made, workshop::views_content_open_line ( second ).get ( ) );
+			report.expect ( made->hub_choice == second && !program::editing_open_choice ( state, *made ) && made->leaving.what == SHELL_LEAVE_PROJECT && !made->leaving.problem.empty ( ), "a changed scene that cannot be written is asked about, with the reason" );
+			workshop::shell_frame ( *made, 1280.0f, 720.0f, gui::pointer_state ( ) );
+			report.expect ( shell_node ( *made, gui::node_kind::TEXT, "FirstAskedTest.scene" ) && made->at->game && made->at->game->name == "FirstAskedTest", "naming the scene, with its project still open" );
+			workshop::shell_leave_answer ( *made, false, false );
+			report.expect ( made->hub_choice.empty ( ) && workshop::journal_dirty ( state.doc ) && made->content.search == "tree", "Cancel keeps the project, the change and the views" );
+			workshop::shell_act ( *made, workshop::views_content_open_line ( second ).get ( ) );
+			program::editing_open_choice ( state, *made );
+			workshop::shell_leave_answer ( *made, true, true );
+			report.expect ( !program::editing_open_choice ( state, *made ) && made->leaving.what == SHELL_LEAVE_PROJECT && workshop::journal_dirty ( state.doc ), "Save asks again while the file still cannot be written" );
+			os::folder_remove_tree ( scene );
+			workshop::shell_leave_answer ( *made, true, true );
+			opened = program::editing_open_choice ( state, *made );
+			report.expect ( opened && made->at->game && made->at->game->name == "SecondAskedTest", made->status.get ( ) );
+			os::file_load ( scene, saved );
+			report.expect ( saved.count ( ) > before.count ( ), "and once it can be, Save writes the change before the other project opens" );
+			workshop::shell_act ( *made, "entity_create" );
+			state.file = stock::text ( );
+			made->hub_choice = first;
+			report.expect ( !program::editing_open_choice ( state, *made ) && made->leaving.what == SHELL_LEAVE_PROJECT, "a changed scene with no file is asked about too" );
+			workshop::shell_leave_answer ( *made, true, true );
+			report.expect ( program::editing_open_choice ( state, *made ) && made->at->game && made->at->game->name == "FirstAskedTest" && os::file_exists ( stock::path_join ( stock::path_parent ( second ), "untitled.scene" ) ), "and Save gives it a file in its game's folder" );
+			workshop::shell_act ( *made, "entity_create" );
+			state.file = stock::text ( );
+			made->hub_choice = second;
+			program::editing_open_choice ( state, *made );
+			workshop::shell_leave_answer ( *made, false, true );
+			report.expect ( program::editing_open_choice ( state, *made ) && made->at->game && made->at->game->name == "SecondAskedTest" && !os::file_exists ( stock::path_join ( stock::path_parent ( first ), "untitled.scene" ) ), "while Don't save leaves it out" );
+
+		}
+
+		stock::destroy ( made );
+		program::doing_close ( state );
+
+	}
+
+	stock::text objects = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "build/modules" );
+	const char* names [ 2 ] = { "FirstAskedTest", "SecondAskedTest" };
+
+	for ( const char* name : names )
+		if ( os::file_is_folder ( stock::path_join ( objects, name ) ) )
+			os::folder_remove_tree ( stock::path_join ( objects, name ) );
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::editing_tests ( suite& into ) {
 
 	into.add ( "editing_swaps_new_code_while_playing", editing_swaps_new_code_while_playing );
@@ -478,5 +575,6 @@ void tests::editing_tests ( suite& into ) {
 	into.add ( "editing_start_page_keeps_workspace_and_shortcuts", editing_start_page_keeps_workspace_and_shortcuts );
 	into.add ( "editing_opens_another_scene", editing_opens_another_scene );
 	into.add ( "editing_leaves_nothing_of_the_last_project", editing_leaves_nothing_of_the_last_project );
+	into.add ( "editing_asks_about_a_changed_scene_before_another_project", editing_asks_about_a_changed_scene_before_another_project );
 
 }
