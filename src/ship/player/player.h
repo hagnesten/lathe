@@ -92,6 +92,8 @@ namespace ship {
 
 	bool player_scene ( void* given, const stock::text& scene, stock::list < uint8_t >& world, stock::text& why );
 
+	bool player_scene_read ( const player_state& state, const stock::text& scene, const char* letters, int32_t size, stock::list < uint8_t >& world, stock::text& why );
+
 	bool player_ticks ( player_state& state, int32_t ticks, const input::device_frame* now );
 
 	uint64_t player_hash ( const player_state& state );

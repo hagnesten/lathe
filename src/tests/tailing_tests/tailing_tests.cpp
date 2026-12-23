@@ -18,6 +18,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "world/scenes/scenes.h"
 
 bool tests::tailing_ship ( check& report, const char* name, stock::text& root, ship::ship_result& made, const char* part ) {
 
@@ -196,9 +197,82 @@ void tests::tailing_reloads_a_shipped_game ( check& report ) {
 
 }
 
+bool tests::tailing_change ( const stock::text& game, const char* file, const char* words, program::tailing_state& tail, ship::player_state& played, graphics::canvas& paint ) {
+
+	stock::list < os::watch_event > changes;
+	os::watch_event one;
+	stock::text said;
+
+	build_write ( game, file, words );
+	one.path = stock::text ( file );
+	changes.push ( one );
+
+	return program::tailing_take ( tail, changes, played, paint, said ) == 1;
+
+}
+
+void tests::tailing_takes_a_changed_scene_in ( check& report ) {
+
+	stock::text root;
+	ship::ship_result made;
+
+	if ( !tailing_ship ( report, "tailing_takes_a_changed_scene_in", root, made, "art" ) ) {
+
+		if ( !root.empty ( ) )
+			os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	stock::text game = stock::path_join ( root, "game" );
+	stock::text why;
+	ship::player_state played;
+	program::tailing_state tail;
+	graphics::canvas paint;
+	bool started = program::tailing_start ( tail, stock::path_join ( game, "project/sign.project" ), made.game, why ) && ship::player_open ( played, made.game, why );
+
+	if ( report.expect ( started, started ? "the shipped game starts and follows its project" : why.get ( ) ) ) {
+
+		const char* const scene = "project/sign.scene";
+
+		build_write ( game, scene, "lathe scene 1\nasset \"art/hero.png\" \"" TAILING_HERO "\"\n@7 entity\n@7 position.value 2 0 0\n@7 game::sign.front \"art/hero.png\"\n" );
+		program::tailing_dress ( tail, played );
+
+		report.expect ( tailing_holds ( played, "@7 position.value 2.0 0.0 0.0" ), "it starts with what the scene gained since it was shipped" );
+		ship::player_ticks ( played, 3, nullptr );
+		report.expect ( tailing_change ( game, scene, "lathe scene 1\nasset \"art/hero.png\" \"" TAILING_HERO "\"\n@7 entity\n@7 position.value 4 5 6\n@7 game::sign.front \"art/hero.png\"\n@9 entity\n@9 position.value 1 2 3\n", tail, played, paint ), "a changed scene is taken in" );
+
+		world::world& in = *played.play.in;
+		report.expect ( tailing_holds ( played, "@7 position.value 4.0 5.0 6.0" ) && tailing_holds ( played, "@9 position.value 1.0 2.0 3.0" ), "what was added is there" );
+		report.expect ( tailing_holds ( played, "@7 game::sign.seen 3" ), "and what the game counted is still counted" );
+		report.expect ( !tailing_change ( game, scene, "lathe scene 1\n@7 entity\n@7 position.value 4 fi", tail, played, paint ) && world::scenes_find ( in, 9 ).valid ( ), "a scene that cannot be read changes nothing" );
+		report.expect ( tailing_change ( game, scene, "lathe scene 1\nasset \"art/hero.png\" \"" TAILING_HERO "\"\n@7 entity\n@7 position.value 4 5 7\n@7 game::sign.front \"art/hero.png\"\n", tail, played, paint ) && !world::scenes_find ( in, 9 ).valid ( ), "what the scene no longer has goes" );
+		report.expect ( tailing_change ( game, "art/post.pattern", "lathe scene 1\n@7 entity\n@7 position.value 8 0 0\n", tail, played, paint ), "and a changed pattern is taken in" );
+		report.expect ( ship::player_ticks ( played, 2, nullptr ) && tailing_holds ( played, "@7 game::sign.seen 5" ), "while the game plays on" );
+
+	}
+
+	ship::player_close ( played );
+	program::tailing_stop ( tail );
+	os::folder_remove_tree ( root );
+
+}
+
+bool tests::tailing_holds ( const ship::player_state& played, const char* line ) {
+
+	stock::lines_writer plain;
+
+	world::scenes_save ( *played.play.in, world::scenes_named ( played.set, played.game.scene.get ( ) ), plain );
+
+	return plain.out.take ( ).find ( line ) >= 0;
+
+}
+
 void tests::tailing_tests ( suite& into ) {
 
 	into.add ( "following_stands_in_for_packed_files", following_stands_in_for_packed_files );
 	into.add ( "tailing_reloads_a_shipped_game", tailing_reloads_a_shipped_game );
+	into.add ( "tailing_takes_a_changed_scene_in", tailing_takes_a_changed_scene_in );
 
 }

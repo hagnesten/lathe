@@ -371,22 +371,29 @@ bool ship::player_load ( const stock::text& folder, const stock::text& name, sto
 bool ship::player_scene ( void* given, const stock::text& scene, stock::list < uint8_t >& world, stock::text& why ) {
 
 	const player_state& state = *static_cast < const player_state* > ( given );
+	stock::list < uint8_t > bytes;
+
+	return player_load ( state.folder, scene, bytes, why ) && player_scene_read ( state, scene, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), world, why );
+
+}
+
+bool ship::player_scene_read ( const player_state& state, const stock::text& scene, const char* letters, int32_t size, stock::list < uint8_t >& world, stock::text& why ) {
+
 	world::world authored;
 	world::schedule plan;
 	code::module_host host;
 	world::scene_set set;
-	stock::list < uint8_t > bytes;
 	stock::text problem;
 
 	world::world_start ( authored );
 	code::module_host_start ( host, authored, plan );
 
-	bool fine = code::module_register ( host, state.module.entry, why ) && player_load ( state.folder, scene, bytes, why );
+	bool fine = code::module_register ( host, state.module.entry, why );
 
 	if ( fine ) {
 
 		world::scenes_start ( set, 1 );
-		fine = world::scenes_load ( authored, set, scene.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), problem ) != SCENE_NONE;
+		fine = world::scenes_load ( authored, set, scene.get ( ), letters, size, problem ) != SCENE_NONE;
 
 		if ( fine )
 			world::binary_write ( authored, world );

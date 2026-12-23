@@ -12,6 +12,7 @@
 #include "play/hearing/hearing.h"
 #include "os/process/console/console.h"
 #include "play/interface/interface.h"
+#include "program/revising/revising.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "workshop/browsing/browsing.h"
@@ -60,7 +61,9 @@ bool program::tailing_start ( tailing_state& state, const stock::text& project, 
 
 }
 
-void program::tailing_dress ( const tailing_state& state, ship::player_state& played ) {
+void program::tailing_dress ( tailing_state& state, ship::player_state& played ) {
+
+	revising_start ( state, played );
 
 	if ( !state.from.style.empty ( ) )
 		play::interface_style_load ( played.play.stage, state.from.folder, state.from.style );
@@ -106,7 +109,12 @@ int32_t program::tailing_take ( tailing_state& state, const stock::list < os::wa
 
 		for ( const stock::text& name : names ) {
 
-			if ( !seen.add ( name ) || !tailing_one ( state.folder, name, played, paint ) )
+			if ( !seen.add ( name ) )
+				continue;
+
+			bool taken = revising_take ( state, name, played );
+
+			if ( !tailing_one ( state.folder, name, played, paint ) && !taken )
 				continue;
 
 			if ( done == 0 )
@@ -219,6 +227,7 @@ void program::tailing_stop ( tailing_state& state ) {
 		content::following_stop ( state.folder );
 
 	state.folder = stock::text ( );
+	state.scene = stock::text ( );
 	state.links = content::asset_links ( );
 
 }

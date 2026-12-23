@@ -16,6 +16,7 @@ namespace program {
 		workshop::project from;
 		stock::text source;
 		stock::text folder;
+		stock::text scene;
 		content::serving_hold served;
 		content::asset_links links;
 		os::folder_watch watch;
@@ -32,7 +33,7 @@ namespace program {
 
 	bool tailing_start ( tailing_state& state, const stock::text& project, const stock::text& game, stock::text& why );
 
-	void tailing_dress ( const tailing_state& state, ship::player_state& played );
+	void tailing_dress ( tailing_state& state, ship::player_state& played );
 
 	int32_t tailing_take ( tailing_state& state, const stock::list < os::watch_event >& changes, ship::player_state& played, graphics::canvas& paint, stock::text& said );
 
