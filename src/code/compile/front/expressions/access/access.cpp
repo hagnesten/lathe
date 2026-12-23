@@ -12,6 +12,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -139,6 +140,9 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 	}
 
 	const symbol member = t.symbols [ found ];
+
+	if ( member.kind != symbol_kind::FUNCTION && member.kind != symbol_kind::TEMPLATE && !permission_symbol ( t, found, record_index, name_place ) )
+		return expressions_bad ( );
 
 	if ( member.kind == symbol_kind::FIELD )
 		return expressions_field ( t, base, member.entity, name_place );

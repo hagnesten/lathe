@@ -178,6 +178,7 @@
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp" />
     <ClCompile Include="src\code\compile\front\padding\padding.cpp" />
     <ClCompile Include="src\code\compile\front\passing\passing.cpp" />
+    <ClCompile Include="src\code\compile\front\permission\permission.cpp" />
     <ClCompile Include="src\code\compile\front\possible\possible.cpp" />
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp" />
     <ClCompile Include="src\code\compile\front\reader\reader.cpp" />
@@ -1347,6 +1348,7 @@
     <ClCompile Include="src\tests\parts_tests\parts_tests.cpp" />
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
     <ClCompile Include="src\tests\peers_tests\peers_tests.cpp" />
+    <ClCompile Include="src\tests\permission_tests\permission_tests.cpp" />
     <ClCompile Include="src\tests\photometry_tests\photometry_tests.cpp" />
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp" />
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
@@ -1943,6 +1945,7 @@
     <ClInclude Include="src\code\compile\front\overloads\overloads.h" />
     <ClInclude Include="src\code\compile\front\padding\padding.h" />
     <ClInclude Include="src\code\compile\front\passing\passing.h" />
+    <ClInclude Include="src\code\compile\front\permission\permission.h" />
     <ClInclude Include="src\code\compile\front\possible\possible.h" />
     <ClInclude Include="src\code\compile\front\qualify\qualify.h" />
     <ClInclude Include="src\code\compile\front\reader\reader.h" />
@@ -3155,6 +3158,7 @@
     <ClInclude Include="src\tests\parts_tests\parts_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
     <ClInclude Include="src\tests\peers_tests\peers_tests.h" />
+    <ClInclude Include="src\tests\permission_tests\permission_tests.h" />
     <ClInclude Include="src\tests\photometry_tests\photometry_tests.h" />
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />

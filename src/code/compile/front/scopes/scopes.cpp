@@ -92,6 +92,9 @@ int32_t code::scopes_declare ( translation& t, int32_t scope, int32_t name, symb
 	made.scope = scope;
 	made.next = name >= 0 ? scopes_head ( t, scope, name ) : -1;
 
+	if ( scope >= 0 && t.scopes [ scope ].kind == scope_kind::RECORD )
+		made.access = t.records [ t.scopes [ scope ].entity ].access;
+
 	if ( kind == symbol_kind::TEMPLATE && name >= 0 ) {
 
 		while ( t.template_names.count ( ) <= name )

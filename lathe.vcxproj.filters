@@ -511,6 +511,9 @@
     <Filter Include="src\code\compile\front\passing">
       <UniqueIdentifier>{8E9ED8E4-7CE9-51EB-9BA6-659C34E61430}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\permission">
+      <UniqueIdentifier>{2A763B94-BD8A-8319-25A4-646CA53AC79F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\possible">
       <UniqueIdentifier>{B705958F-94CD-E03E-BC25-F188CE09F5ED}</UniqueIdentifier>
     </Filter>
@@ -4534,6 +4537,9 @@
     <Filter Include="src\tests\peers_tests">
       <UniqueIdentifier>{8EC1DB7A-9598-FB20-0B68-1C46FBA242A6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\permission_tests">
+      <UniqueIdentifier>{D3714B46-6447-4E61-1525-D04A74C61CE5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\photometry_tests">
       <UniqueIdentifier>{623B6DE7-8876-0612-F2D2-C24C00688238}</UniqueIdentifier>
     </Filter>
@@ -6389,6 +6395,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\passing\passing.cpp">
       <Filter>src\code\compile\front\passing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\permission\permission.cpp">
+      <Filter>src\code\compile\front\permission</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\possible\possible.cpp">
       <Filter>src\code\compile\front\possible</Filter>
@@ -9897,6 +9906,9 @@
     <ClCompile Include="src\tests\peers_tests\peers_tests.cpp">
       <Filter>src\tests\peers_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\permission_tests\permission_tests.cpp">
+      <Filter>src\tests\permission_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\photometry_tests\photometry_tests.cpp">
       <Filter>src\tests\photometry_tests</Filter>
     </ClCompile>
@@ -11680,6 +11692,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\passing\passing.h">
       <Filter>src\code\compile\front\passing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\permission\permission.h">
+      <Filter>src\code\compile\front\permission</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\possible\possible.h">
       <Filter>src\code\compile\front\possible</Filter>
@@ -15316,6 +15331,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\peers_tests\peers_tests.h">
       <Filter>src\tests\peers_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\permission_tests\permission_tests.h">
+      <Filter>src\tests\permission_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\photometry_tests\photometry_tests.h">
       <Filter>src\tests\photometry_tests</Filter>

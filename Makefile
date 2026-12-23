@@ -184,6 +184,7 @@ SOURCES = \
 	src/code/compile/front/overloads/overloads.cpp \
 	src/code/compile/front/padding/padding.cpp \
 	src/code/compile/front/passing/passing.cpp \
+	src/code/compile/front/permission/permission.cpp \
 	src/code/compile/front/possible/possible.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
@@ -1379,6 +1380,7 @@ SOURCES = \
 	src/tests/parts_tests/parts_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
 	src/tests/peers_tests/peers_tests.cpp \
+	src/tests/permission_tests/permission_tests.cpp \
 	src/tests/photometry_tests/photometry_tests.cpp \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
@@ -1975,6 +1977,7 @@ HEADERS = \
 	src/code/compile/front/overloads/overloads.h \
 	src/code/compile/front/padding/padding.h \
 	src/code/compile/front/passing/passing.h \
+	src/code/compile/front/permission/permission.h \
 	src/code/compile/front/possible/possible.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \
@@ -3200,6 +3203,7 @@ HEADERS = \
 	src/tests/parts_tests/parts_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \
 	src/tests/peers_tests/peers_tests.h \
+	src/tests/permission_tests/permission_tests.h \
 	src/tests/photometry_tests/photometry_tests.h \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \

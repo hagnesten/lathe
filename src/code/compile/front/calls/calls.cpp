@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/immediate/immediate.h"
@@ -681,6 +682,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 		return expressions_bad ( );
 
 	}
+
+	if ( !permission_function ( t, function_index, object_type, part, place ) )
+		return expressions_bad ( );
 
 	if ( !calls_settle ( t, function_index, place ) )
 		return expressions_bad ( );

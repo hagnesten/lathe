@@ -126,6 +126,7 @@ namespace code {
 		int32_t first = 0;
 		int32_t count = 0;
 		int32_t friend_of = -1;
+		uint8_t access = ENTITIES_PUBLIC;
 
 	};
 
@@ -235,6 +236,16 @@ namespace code {
 
 	};
 
+	struct befriended {
+
+		int32_t record = -1;
+		int32_t scope = -1;
+		int32_t name = -1;
+		int32_t type = 0;
+		bool is_class = false;
+
+	};
+
 	struct record {
 
 		int32_t name = -1;
@@ -268,6 +279,7 @@ namespace code {
 		stock::list < int64_t > base_offsets;
 		stock::list < uint8_t > base_virtual;
 		stock::list < uint8_t > base_access;
+		stock::list < befriended > friends;
 		stock::list < int32_t > vbases;
 		stock::list < int64_t > vbase_offsets;
 		stock::list < int32_t > vbtable_order;

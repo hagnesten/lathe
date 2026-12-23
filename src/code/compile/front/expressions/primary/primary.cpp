@@ -16,6 +16,7 @@
 #include "code/compile/front/identity/identity.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/rtti/rtti.h"
@@ -242,6 +243,15 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 	operand made;
 
 	made.place = found.place;
+
+	if ( found.kind == symbol_kind::FIELD || found.kind == symbol_kind::VARIABLE || found.kind == symbol_kind::ENUMERATOR || found.kind == symbol_kind::VALUE ) {
+
+		bool named_class = found.qualified && found.kind != symbol_kind::FIELD && found.scope >= 0 && t.scopes [ found.scope ].kind == scope_kind::RECORD;
+
+		if ( found.symbol >= 0 && !permission_symbol ( t, found.symbol, named_class ? t.scopes [ found.scope ].entity : -1, found.place ) )
+			return expressions_bad ( );
+
+	}
 
 	switch ( found.kind ) {
 

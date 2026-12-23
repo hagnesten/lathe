@@ -20,6 +20,8 @@ namespace code {
 
 	void templated_declaration ( translation& t );
 
+	void templated_friend ( translation& t );
+
 	bool templated_class_ahead ( const translation& t, int32_t ahead = 0 );
 
 	bool templated_class_head ( translation& t, class_head& out );

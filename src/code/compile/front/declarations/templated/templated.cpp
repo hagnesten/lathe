@@ -10,6 +10,7 @@
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/outside/outside.h"
 #include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -73,7 +74,7 @@ void code::templated_declaration ( translation& t ) {
 		return;
 
 	if ( read_is ( t, KEYWORD_FRIEND ) && templated_class_ahead ( t, 1 ) )
-		read_skip_statement ( t );
+		templated_friend ( t );
 	else if ( templated_class_ahead ( t ) )
 		templated_class ( t, parameters, needs );
 	else if ( read_is ( t, KEYWORD_USING ) )
@@ -88,6 +89,19 @@ void code::templated_declaration ( translation& t ) {
 			templated_function ( t, parameters, needs );
 
 	}
+
+}
+
+void code::templated_friend ( translation& t ) {
+
+	class_head head;
+
+	t.at++;
+
+	if ( templated_class_head ( t, head ) )
+		permission_befriend ( t, scopes_record_of ( t, t.current ), head.scope == t.current ? scopes_enclosing_namespace ( t, t.current ) : head.scope, head.name, 0, true );
+
+	read_skip_statement ( t );
 
 }
 
@@ -513,6 +527,9 @@ void code::templated_declare ( translation& t, int32_t index, const specifiers& 
 		t.records [ holder ].provided_constructor = true;
 
 	}
+
+	if ( given.is_friend )
+		permission_befriend ( t, scopes_record_of ( t, t.current ), named.scope >= 0 ? named.scope : scopes_enclosing_namespace ( t, t.current ), named.name, 0, false );
 
 	if ( given.is_friend && ( named.scope >= 0 || named.has_arguments ) )
 		return;

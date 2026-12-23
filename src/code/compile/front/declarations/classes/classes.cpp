@@ -236,6 +236,7 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 	}
 
 	read_expect ( t, "}" );
+	t.records [ record_index ].access = ENTITIES_PUBLIC;
 
 	if ( read_is ( t, KEYWORD_ATTRIBUTE ) )
 		read_join ( marks, read_attributes ( t ) );

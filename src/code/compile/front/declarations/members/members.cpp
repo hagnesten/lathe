@@ -6,6 +6,7 @@
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -120,11 +121,19 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 void code::declarations_friend ( translation& t, specifiers& given ) {
 
 	declarator named;
+	int32_t members = t.current;
+	int32_t record_index = t.scopes [ members ].entity;
 
-	if ( read_take_mark ( t, ";" ) )
+	if ( read_take_mark ( t, ";" ) ) {
+
+		if ( types_is_record ( t.types, given.type ) )
+			t.records [ record_index ].friends.emplace ( ).record = types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity;
+
 		return;
 
-	if ( !declarations_declarator ( t, given.type, named, false ) || types_kind ( t.types, named.type ) != type_kind::FUNCTION || named.scope >= 0 || named.has_arguments ) {
+	}
+
+	if ( !declarations_declarator ( t, given.type, named, false ) || types_kind ( t.types, named.type ) != type_kind::FUNCTION ) {
 
 		read_skip_statement ( t );
 
@@ -132,7 +141,16 @@ void code::declarations_friend ( translation& t, specifiers& given ) {
 
 	}
 
-	int32_t members = t.current;
+	permission_befriend ( t, record_index, named.scope >= 0 ? named.scope : scopes_enclosing_namespace ( t, members ), named.name, named.has_arguments ? 0 : named.type, false );
+
+	if ( named.scope >= 0 || named.has_arguments ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
 	int32_t instantiating = t.instantiating;
 
 	given.friend_scope = members;

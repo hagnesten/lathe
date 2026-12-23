@@ -388,8 +388,10 @@ bool code::declarations_using_one ( translation& t, int32_t holder ) {
 
 		int32_t made = scopes_declare ( t, t.current, copied.name, copied.kind );
 		int32_t next = t.symbols [ made ].next;
+		uint8_t access = t.symbols [ made ].access;
 
 		t.symbols [ made ] = copied;
+		t.symbols [ made ].access = access;
 		t.symbols [ made ].scope = t.current;
 		t.symbols [ made ].next = next;
 
