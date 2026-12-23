@@ -573,7 +573,36 @@ void tests::walking_starts_on_the_ground_it_touches ( check& report ) {
 	walking_box ( high, { 0.0f, 0.5f, 0.0f }, { 4.0f, 0.5f, 4.0f } );
 	one.state.place = { 0.0, 0.2, 0.0 };
 	walking_go ( high, how, keys, 0.25, 60, one );
-	report.expect ( one.state.place.y < 0.2, "one deeper inside than it can step is not lifted out" );
+	report.expect ( !one.state.grounded && one.state.place.y < 0.2, "one deeper inside than it can step is not lifted out" );
+
+	const double heights [ 3 ] = { 0.0004, 0.05, 1.5 };
+
+	for ( double above : heights ) {
+
+		physics::space ground;
+		walked falling;
+
+		physics::space_start ( ground, { } );
+		walking_box ( ground, { 0.0f, -0.5f, 0.0f }, { 4.0f, 0.5f, 4.0f } );
+		falling.state.place = { 0.0, above, 0.0 };
+		walking_go ( ground, how, keys, 1.0, 60, falling );
+		report.expect ( falling.state.grounded && stock::abs ( falling.state.place.y ) < 0.00001 && walking_count ( falling, physics::walk_happening::LANDED ) == 1, stock::writer ( ).add ( "one that starts " ).fixed ( above * 1000.0, 1 ).add ( " mm above the ground lands on it once" ).get ( ) );
+
+		const physics::walk_event* landed = walking_event ( falling, physics::walk_happening::LANDED, 0 );
+
+		if ( landed && above > 0.01 )
+			report.expect ( landed->time <= stock::sqrt ( 2.0 * above / how.gravity ) && landed->time > stock::sqrt ( 2.0 * ( above - ARCS_SKIN * 1.1 ) / how.gravity ), "after the time the fall takes, to its last millimeter" );
+
+	}
+
+	physics::space walled;
+	walked stuck;
+
+	physics::space_start ( walled, { } );
+	walking_box ( walled, { 0.0f, 1.5f, 0.0f }, { 2.0f, 1.5f, 2.0f } );
+	stuck.state.place = { 0.0, 1.0, 0.0 };
+	walking_go ( walled, how, keys, 0.1, 60, stuck );
+	report.expect ( !stuck.state.grounded && stuck.state.place.y < 1.0 && walking_count ( stuck, physics::walk_happening::LANDED ) == 0, "one deep inside a wall does not count as standing" );
 
 }
 
