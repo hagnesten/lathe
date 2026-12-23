@@ -54,7 +54,7 @@
 
 play::play_state& workshop::shell_steered ( shell& made ) {
 
-	return made.network.running ? made.network.guests [ made.network.steered ]->own : made.play;
+	return made.network.running ? *made.network.guests [ made.network.steered ]->play : made.play;
 
 }
 

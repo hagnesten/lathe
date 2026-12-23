@@ -460,6 +460,7 @@ void tests::play_hosts_the_players_of_the_project ( check& report ) {
 		return;
 
 	report.expect ( made.network.guests [ 0 ]->play == &made.play, "one press of Play starts a server and two players, and the first player's game is the one the other views show" );
+	report.expect ( &workshop::shell_steered ( made ) == made.network.guests [ 0 ]->play, "which the keys go to first" );
 	workshop::shell_play_ticks ( made, 60 );
 	shell_frame_at ( made, nullptr, false );
 	report.same ( net::server_side_clients ( made.network.served->server ), 2, "both join" );
