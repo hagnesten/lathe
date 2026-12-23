@@ -3202,6 +3202,9 @@
     <Filter Include="src\play\gesturing">
       <UniqueIdentifier>{5CA5F31B-9113-F028-86B5-589F01AB1303}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\gripping">
+      <UniqueIdentifier>{158C75EA-01D0-0383-847A-AAE24459C986}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\hearing">
       <UniqueIdentifier>{033B5809-93E2-5470-7E70-C8E6F55077E8}</UniqueIdentifier>
     </Filter>
@@ -4701,6 +4704,9 @@
     </Filter>
     <Filter Include="src\tests\grids_tests">
       <UniqueIdentifier>{D953F406-F9D6-F571-0F3F-1AA836555DD9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\gripping_tests">
+      <UniqueIdentifier>{069EEA9C-F9E9-290A-BBA3-3B829D510B65}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\grips_tests">
       <UniqueIdentifier>{458F372C-88FB-B486-0313-E817EF070627}</UniqueIdentifier>
@@ -9411,6 +9417,9 @@
     <ClCompile Include="src\play\gesturing\gesturing.cpp">
       <Filter>src\play\gesturing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\gripping\gripping.cpp">
+      <Filter>src\play\gripping</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\hearing\hearing.cpp">
       <Filter>src\play\hearing</Filter>
     </ClCompile>
@@ -10754,6 +10763,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\grids_tests\grids_tests.cpp">
       <Filter>src\tests\grids_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\gripping_tests\gripping_tests.cpp">
+      <Filter>src\tests\gripping_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp">
       <Filter>src\tests\grips_tests</Filter>
@@ -15485,6 +15497,9 @@
     <ClInclude Include="src\play\gesturing\gesturing.h">
       <Filter>src\play\gesturing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\gripping\gripping.h">
+      <Filter>src\play\gripping</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\hearing\hearing.h">
       <Filter>src\play\hearing</Filter>
     </ClInclude>
@@ -16873,6 +16888,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\grids_tests\grids_tests.h">
       <Filter>src\tests\grids_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\gripping_tests\gripping_tests.h">
+      <Filter>src\tests\gripping_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\grips_tests\grips_tests.h">
       <Filter>src\tests\grips_tests</Filter>

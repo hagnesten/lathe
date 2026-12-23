@@ -16,6 +16,8 @@ namespace tests {
 		int32_t pops = 0;
 		int32_t sounds = 0;
 		lathe::online_request asked;
+		stock::text context;
+		lathe::pad_shake shaken;
 		stock::text right;
 		stock::text marked;
 		stock::text reported;
@@ -47,6 +49,12 @@ namespace tests {
 	void driver_record_push ( void* given, const float* affine );
 
 	void driver_record_pop ( void* given );
+
+	void driver_record_context ( void* given, const char* name, bool on );
+
+	bool driver_record_control ( void* given, const char* action, lathe::control& out );
+
+	void driver_record_shake ( void* given, const lathe::pad_shake& one );
 
 	void driver_record_online ( void* given, const lathe::online_request& one );
 

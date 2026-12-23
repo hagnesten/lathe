@@ -1333,11 +1333,11 @@ void tests::interface_screens_stack_and_take_input ( check& report ) {
 	gui::stage_stack ( menu.play.stage, lathe::ui_verb::PUSH, "pause" );
 	play::play_tick ( menu.play, nullptr );
 
-	bool blocked = !menu.play.player.contexts_on [ game ];
+	bool blocked = menu.play.player.blocked == game;
 
 	gui::stage_stack ( menu.play.stage, lathe::ui_verb::POP, nullptr );
 	play::play_tick ( menu.play, nullptr );
-	report.expect ( blocked && menu.play.player.contexts_on [ game ], "while a screen is open the game's own actions are off, and they come back when it closes" );
+	report.expect ( blocked && menu.play.player.blocked == ACTIONS_NONE, "while a screen is open the game's own actions are off, and they come back when it closes" );
 
 }
 

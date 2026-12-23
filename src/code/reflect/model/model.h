@@ -80,6 +80,7 @@ namespace code {
 		DRAW,
 		SOUNDS,
 		ONLINE,
+		CONTROLS,
 		SEATS,
 		WEB,
 		SAVES,

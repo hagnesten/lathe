@@ -46,9 +46,7 @@ namespace workshop {
 
 	void views_input_row ( shell& made, int32_t action );
 
-	stock::text views_input_reading ( const shell& made, int32_t action, bool& held );
-
-	const play::play_state& views_input_player ( const shell& made );
+	stock::text views_input_reading ( shell& made, int32_t action, bool& held );
 
 	void views_input_context ( shell& made, int32_t context, stock::text& wanted );
 

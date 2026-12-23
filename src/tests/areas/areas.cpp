@@ -144,6 +144,7 @@
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/graphing_tests/graphing_tests.h"
 #include "tests/grids_tests/grids_tests.h"
+#include "tests/gripping_tests/gripping_tests.h"
 #include "tests/grips_tests/grips_tests.h"
 #include "tests/guards_tests/guards_tests.h"
 #include "tests/guessing_tests/guessing_tests.h"
@@ -631,6 +632,7 @@ void tests::areas_add ( suite& into ) {
 	graph_tests ( into );
 	graphing_tests ( into );
 	grids_tests ( into );
+	gripping_tests ( into );
 	grips_tests ( into );
 	guards_tests ( into );
 	guessing_tests ( into );

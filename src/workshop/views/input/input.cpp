@@ -245,14 +245,14 @@ void workshop::views_input_row ( shell& made, int32_t action ) {
 
 }
 
-stock::text workshop::views_input_reading ( const shell& made, int32_t action, bool& held ) {
+stock::text workshop::views_input_reading ( shell& made, int32_t action, bool& held ) {
 
 	const input::action& one = made.bindings.file.actions [ action ];
 	stock::writer said;
 
 	if ( made.play.playing ) {
 
-		const play::play_state& play = views_input_player ( made );
+		const play::play_state& play = shell_steered ( made );
 		const input::action_value* value = input::actions_value ( play.controls, play.player, one.name.get ( ) );
 
 		if ( !value )
@@ -275,12 +275,6 @@ stock::text workshop::views_input_reading ( const shell& made, int32_t action, b
 		said.add ( said.size ( ) > 0 ? ", " : "" ).add ( input::remapping_words ( bound, os::pad_family::GENERIC ) );
 
 	return said.take ( );
-
-}
-
-const play::play_state& workshop::views_input_player ( const shell& made ) {
-
-	return made.network.running ? made.network.guests [ made.network.steered ]->own : made.play;
 
 }
 
@@ -313,7 +307,7 @@ void workshop::views_input_context ( shell& made, int32_t context, stock::text& 
 		wanted = action_line ( "input_context_set" ).text ( "context", name ).number ( "place", context + 1 ).take ( );
 
 	gui::end ( ui );
-	gui::paragraph ( ui, "The game turns contexts on and off as it plays. A context comes after, and so above, the ones listed before it.", gui::tone::TEXT_DIM );
+	gui::paragraph ( ui, "The game turns contexts on and off with controls.context_on. A context comes after, and so above, the ones listed before it.", gui::tone::TEXT_DIM );
 
 	if ( !typed.empty ( ) && !wanted.empty ( ) )
 		sheet.context = typed;

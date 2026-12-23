@@ -52,6 +52,12 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
 
+play::play_state& workshop::shell_steered ( shell& made ) {
+
+	return made.network.running ? made.network.guests [ made.network.steered ]->own : made.play;
+
+}
+
 void workshop::shell_online_asked ( void* given, const lathe::online_request& ) {
 
 	static_cast < shell* > ( given )->status = stock::text ( "The game asked to host, join or leave, which only a shipped game does; pick a number of players beside Play to play it online here" );

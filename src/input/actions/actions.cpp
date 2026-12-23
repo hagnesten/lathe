@@ -120,7 +120,7 @@ input::press_rules input::actions_rules ( const action_map& map ) {
 
 bool input::actions_live ( const action& one, const action_player& player ) {
 
-	return one.context >= 0 && one.context < player.contexts_on.count ( ) && player.contexts_on [ one.context ];
+	return one.context >= 0 && one.context < player.contexts_on.count ( ) && one.context != player.blocked && player.contexts_on [ one.context ];
 
 }
 
@@ -140,7 +140,7 @@ void input::actions_cover ( const action_map& map, action_player& player ) {
 	player.covered.clear ( );
 
 	for ( int32_t a = 0; a < map.actions.count ( ); a++ )
-		player.covered.push ( actions_covered ( map, player, a ) );
+		player.covered.push ( player.uncovered ? 0u : actions_covered ( map, player, a ) );
 
 }
 

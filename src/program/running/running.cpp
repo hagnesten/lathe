@@ -203,6 +203,9 @@ program::running_turn::running_turn ( ship::player_state& of, bool every ) : sta
 
 void program::running_event ( running_turn& of, const os::event& got ) {
 
+	if ( got.kind == os::event_kind::FOCUS_GAINED || got.kind == os::event_kind::FOCUS_LOST )
+		of.away = got.kind == os::event_kind::FOCUS_LOST;
+
 	input::stamps_note ( of.held.changes, got );
 	play::interface_event ( match::online_shown ( of.state.online ).stage, got );
 
@@ -448,6 +451,10 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 
 		if ( !running_step ( turn, now ) )
 			break;
+
+		play::play_state& steered = match::online_shown ( state.online );
+
+		play::gripping_send ( steered.gripping, pads, turn.away || steered.paused, now );
 
 		int64_t drawing_from = os::clock_now ( );
 

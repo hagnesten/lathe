@@ -113,6 +113,8 @@ namespace input {
 
 		stock::list < action_value > values;
 		stock::list < bool > contexts_on;
+		int32_t blocked = ACTIONS_NONE;
+		bool uncovered = false;
 		stock::list < uint32_t > covered;
 		lathe::vector2 aim;
 		press_watch watch;

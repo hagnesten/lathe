@@ -21,6 +21,7 @@
 #include "play/asking/asking.h"
 #include "play/storing/storing.h"
 #include "play/screening/screening.h"
+#include "play/gripping/gripping.h"
 #include "play/hearing/hearing.h"
 #include "play/keeping/keeping.h"
 #include "play/lineup/lineup.h"
@@ -105,6 +106,7 @@ namespace play {
 		screening_state films;
 		prelude_state prelude;
 		keeping_state keeping;
+		gripping_state gripping;
 		bool aloud = false;
 		timing time;
 		meeting_rules layers;

@@ -940,6 +940,7 @@
     <ClCompile Include="src\play\forming\forming.cpp" />
     <ClCompile Include="src\play\framing\framing.cpp" />
     <ClCompile Include="src\play\gesturing\gesturing.cpp" />
+    <ClCompile Include="src\play\gripping\gripping.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\heights\heights.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
@@ -1388,6 +1389,7 @@
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp" />
     <ClCompile Include="src\tests\grids_tests\grids_tests.cpp" />
+    <ClCompile Include="src\tests\gripping_tests\gripping_tests.cpp" />
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp" />
     <ClCompile Include="src\tests\guards_tests\guards_tests.cpp" />
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
@@ -2966,6 +2968,7 @@
     <ClInclude Include="src\play\forming\forming.h" />
     <ClInclude Include="src\play\framing\framing.h" />
     <ClInclude Include="src\play\gesturing\gesturing.h" />
+    <ClInclude Include="src\play\gripping\gripping.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\heights\heights.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
@@ -3429,6 +3432,7 @@
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h" />
     <ClInclude Include="src\tests\grids_tests\grids_tests.h" />
+    <ClInclude Include="src\tests\gripping_tests\gripping_tests.h" />
     <ClInclude Include="src\tests\grips_tests\grips_tests.h" />
     <ClInclude Include="src\tests\guards_tests\guards_tests.h" />
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />

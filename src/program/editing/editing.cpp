@@ -1930,6 +1930,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.captured )
 			input::devices_sample ( shown, read, now, made.held );
 
+		play::play_state& steered = workshop::shell_steered ( made );
+
+		play::gripping_send ( steered.gripping, pads, !made.captured || !steered.playing || steered.paused, now );
+
 		play::delays_read ( made.presses, made.held.changes, now );
 
 		if ( watching )

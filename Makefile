@@ -972,6 +972,7 @@ SOURCES = \
 	src/play/forming/forming.cpp \
 	src/play/framing/framing.cpp \
 	src/play/gesturing/gesturing.cpp \
+	src/play/gripping/gripping.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/heights/heights.cpp \
 	src/play/hitting/hitting.cpp \
@@ -1420,6 +1421,7 @@ SOURCES = \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/graphing_tests/graphing_tests.cpp \
 	src/tests/grids_tests/grids_tests.cpp \
+	src/tests/gripping_tests/gripping_tests.cpp \
 	src/tests/grips_tests/grips_tests.cpp \
 	src/tests/guards_tests/guards_tests.cpp \
 	src/tests/guessing_tests/guessing_tests.cpp \
@@ -3011,6 +3013,7 @@ HEADERS = \
 	src/play/forming/forming.h \
 	src/play/framing/framing.h \
 	src/play/gesturing/gesturing.h \
+	src/play/gripping/gripping.h \
 	src/play/hearing/hearing.h \
 	src/play/heights/heights.h \
 	src/play/hitting/hitting.h \
@@ -3474,6 +3477,7 @@ HEADERS = \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/graphing_tests/graphing_tests.h \
 	src/tests/grids_tests/grids_tests.h \
+	src/tests/gripping_tests/gripping_tests.h \
 	src/tests/grips_tests/grips_tests.h \
 	src/tests/guards_tests/guards_tests.h \
 	src/tests/guessing_tests/guessing_tests.h \

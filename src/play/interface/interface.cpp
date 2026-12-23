@@ -285,6 +285,7 @@ void play::interface_steer ( gui::stage& on, const input::action_map& map, input
 	if ( on.desk )
 		input::remapping_listen ( *on.desk, now );
 
+	player.uncovered = true;
 	input::actions_sample ( map, player, now, static_cast < int64_t > ( seconds * 1.0e9 ) );
 
 	const input::action_value* move = input::actions_value ( map, player, settings.navigate.get ( ) );

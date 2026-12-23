@@ -125,6 +125,9 @@ namespace code {
 		bool ( *online_speaking ) ( void* party, int32_t slot ) = nullptr;
 		bool ( *seat_ask ) ( void* rewinder, const lathe::seat_request& one ) = nullptr;
 		void* desk = nullptr;
+		void ( *control_context ) ( void* desk, const char* name, bool on ) = nullptr;
+		bool ( *control_read ) ( void* desk, const char* action, lathe::control& out ) = nullptr;
+		void ( *control_shake ) ( void* desk, const lathe::pad_shake& one ) = nullptr;
 		bool ( *web_ask ) ( void* desk, lathe::web_act act, int32_t& number, const lathe::web_request* request, lathe::web_answer* out ) = nullptr;
 		bool ( *save_ask ) ( void* desk, lathe::save_act act, const char* slot, const char* title, int32_t& number, lathe::save_facts* out ) = nullptr;
 		void* recorder = nullptr;
@@ -307,6 +310,12 @@ namespace code {
 	bool module_save_ask ( lathe::context* at, lathe::save_act act, const char* slot, const char* title, int32_t* number, lathe::save_facts* out );
 
 	bool module_web_ask ( lathe::context* at, lathe::web_act act, int32_t* number, const lathe::web_request* request, lathe::web_answer* out );
+
+	void module_control_context ( lathe::context* at, const char* name, bool on );
+
+	bool module_control_read ( lathe::context* at, const char* action, lathe::control* out );
+
+	void module_control_shake ( lathe::context* at, const lathe::pad_shake* one );
 
 	bool module_seat_ask ( lathe::context* at, const lathe::seat_request* request );
 

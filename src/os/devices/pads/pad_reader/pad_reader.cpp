@@ -51,6 +51,7 @@ void os::pads_reading_run ( void* given ) {
 void os::pads_reading_poll ( pad_reader& of, int64_t now ) {
 
 	pads_poll ( of.hub, now );
+	pads_reading_grant ( of, now );
 
 	if ( of.hub.reports.empty ( ) )
 		return;
@@ -85,5 +86,36 @@ void os::pads_reading_take ( pad_reader& of, pad_readings& out ) {
 
 	for ( int32_t i = 0; i < PAD_HUB_SEATS; i++ )
 		out.latest [ i ] = of.waiting.latest [ i ];
+
+}
+
+void os::pads_reading_shake ( pad_reader& of, int32_t seat, float low, float high, int64_t lasting ) {
+
+	lock_hold held ( of.guard );
+
+	of.wishes [ seat ] = { low, high, lasting, true };
+
+}
+
+void os::pads_reading_grant ( pad_reader& of, int64_t now ) {
+
+	pad_wish wishes [ PAD_HUB_SEATS ];
+
+	{
+
+		lock_hold held ( of.guard );
+
+		for ( int32_t i = 0; i < PAD_HUB_SEATS; i++ ) {
+
+			wishes [ i ] = of.wishes [ i ];
+			of.wishes [ i ].asked = false;
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < PAD_HUB_SEATS; i++ )
+		if ( wishes [ i ].asked )
+			pads_rumble ( of.hub, i, wishes [ i ].low, wishes [ i ].high, wishes [ i ].lasting, now );
 
 }

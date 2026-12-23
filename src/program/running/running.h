@@ -16,6 +16,7 @@ namespace program {
 		ship::player_state& state;
 		bool steady = false;
 		bool sent = false;
+		bool away = false;
 		int64_t began = 0;
 		int64_t previous = 0;
 		int64_t waiting = 0;

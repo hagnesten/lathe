@@ -28,7 +28,7 @@ Options after a binding: `dead` (a dead zone; round for sticks), `curve` (a powe
 
 `input::actions_sample ( map, player, frame )` works out every action for the tick. A button is held while any binding is down, pressed on the tick it starts and released on the tick it ends. An axis adds its bindings and is clamped; a stick takes whichever binding is pushed furthest. Past its dead zone a stick is scaled back to full range, so a small push still reaches small speeds. A button with `hold 300` presses 300 ms after its key went down, if it is still down; one with `tap 200` presses when its key is let go, if that was within 200 ms. Both take 1 to 10000 ms and act at their own moment inside the tick, so they feel the same at every tick rate. An action marked `whole` happens at the start of its tick instead of at the moment of the press ([simulation.md](simulation.md#sub-tick-input)). `wait 100` leaves out a press less than 100 ms after the last one that counted. Of the actions marked `alone`, two pressed in the same instant, as one key bound to both does, are both left out. A press that is left out is not held either. In a networked game the server applies both rules again to what it is sent.
 
-Each action belongs to a context, `game` unless named; `actions_context ( map, player, "menu", false )` turns a context off, and its actions read nothing until it is back on. Contexts that are on share controls, unless one is marked `above`: `context car above` takes every control the car's actions use away from the contexts named before it, so while it is on the space bar brakes and does not jump as well. A key it uses only with a chord stays free, and a binding of several keys is taken as a whole when they share one.
+Each action belongs to a context, `game` unless named; `actions_context ( map, player, "menu", false )`, which is `controls.context_on` in a game, turns a context off, and its actions read nothing until it is back on. Contexts that are on share controls, unless one is marked `above`: `context car above` takes every control the car's actions use away from the contexts named before it, so while it is on the space bar brakes and does not jump as well. A key it uses only with a chord stays free, and a binding of several keys is taken as a whole when they share one.
 
 `input::actions_fill ( map, player, input )` writes the tick's `lathe::input`: a stick aimed at `move` or `look` fills that stick, and a button with a bit sets that bit in `buttons` while held and in `pressed` on the tick it is pressed. `input::moments_fill` then adds the tick's changes at their moments and turns the aim: a stick marked look turns it by its scaled reading, in radians a second, and `motion` by the mouse.
 
@@ -52,6 +52,26 @@ bind save key "S" chord key "Left Control"
 ```
 
 Reading refuses, with the line, an unknown key, pad button or axis, a bit outside 0 to 31, a dead zone outside 0 to 1, an action named twice, a binding before its action and a context not named yet. A map written and read again writes the same text.
+
+## Controls in the game's code
+
+What a tick needs comes through `lathe::input`, which replays and online games carry. A frame system can also take a `lathe::controls` parameter, which works on the player at this computer:
+
+```
+[[lathe::system ( frame )]]
+void game::hands ( lathe::controls held, const driving& now, lathe::events < crash > crashes ) {
+
+	held.context_on ( "car", now.inside );
+
+	for ( const crash& one : crashes )
+		held.shake ( one.force, 0.3f, 0.4f );
+
+}
+```
+
+`context_on` turns a context on or off by name; all are on when the game starts. `read` gives an action by its name as `x`, `y` and `held`, whether it has a button in `lathe::input` or not, for menus, cameras and other things only this player sees.
+
+`shake ( low, high, seconds, fade, pad )` runs a pad's slow heavy motor and its fast light one, each from 0 to 1. It fades to nothing over its time unless `fade` is false, and shakes every pad unless `pad` names one, counted from 0. Of shakes that overlap, the strongest is felt. The pads are still while the game is paused or another window is in front.
 
 ## The Input view
 

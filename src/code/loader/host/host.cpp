@@ -101,6 +101,9 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.rows_find = module_rows_find;
 	host.calls.rows_key = module_rows_key;
 	host.calls.importer_add = module_importer_add;
+	host.calls.control_context = module_control_context;
+	host.calls.control_read = module_control_read;
+	host.calls.control_shake = module_control_shake;
 
 }
 
@@ -1116,6 +1119,32 @@ bool code::module_save_ask ( lathe::context* at, lathe::save_act act, const char
 	module_output* output = module_output_of ( at );
 
 	return output && output->save_ask && number && output->save_ask ( output->desk, act, slot, title, *number, out );
+
+}
+
+void code::module_control_context ( lathe::context* at, const char* name, bool on ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->control_context && name )
+		out->control_context ( out->desk, name, on );
+
+}
+
+bool code::module_control_read ( lathe::context* at, const char* action, lathe::control* out ) {
+
+	module_output* output = module_output_of ( at );
+
+	return output && output->control_read && action && out && output->control_read ( output->desk, action, *out );
+
+}
+
+void code::module_control_shake ( lathe::context* at, const lathe::pad_shake* one ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->control_shake && one )
+		out->control_shake ( out->desk, *one );
 
 }
 

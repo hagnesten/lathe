@@ -112,6 +112,9 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.desk = &state;
 	state.host.output.web_ask = asking_hear;
 	state.host.output.save_ask = storing_hear;
+	state.host.output.control_context = gripping_context;
+	state.host.output.control_read = gripping_read;
+	state.host.output.control_shake = gripping_ask;
 	state.host.output.recorder = &state;
 	state.host.output.mark = recording_mark;
 	state.host.output.teller = &state.telling;
@@ -317,7 +320,7 @@ void play::play_controls_read ( play_state& state, const input::device_frame* no
 	const input::device_frame& held = now && !input::remapping_busy ( state.desk ) ? *now : idle;
 
 	input::moments_state ( held, held.changes.window_start + held.changes.window_length, ended );
-	input::actions_context ( state.controls, state.player, state.stage.styled.steer.blocks.get ( ), state.stage.screens.empty ( ) );
+	state.player.blocked = state.stage.screens.empty ( ) ? ACTIONS_NONE : input::actions_context_find ( state.controls, state.stage.styled.steer.blocks.get ( ) );
 	input::actions_sample ( state.controls, state.player, ended, held.changes.window_start + held.changes.window_length );
 	play_apply_presses ( state );
 	play_apply_holds ( state );
@@ -821,6 +824,7 @@ void play::play_stop ( play_state& state ) {
 	storing_forget ( state.storing );
 	screening_stop ( state.films );
 	prelude_stop ( state.prelude );
+	state.gripping.shakes.clear ( );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	jobs::crew_release ( state.crew );

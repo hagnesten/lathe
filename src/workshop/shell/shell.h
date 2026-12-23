@@ -657,6 +657,8 @@ namespace workshop {
 
 	};
 
+	play::play_state& shell_steered ( shell& made );
+
 	void shell_online_asked ( void* given, const lathe::online_request& request );
 
 	void shell_start ( shell& made, document* doc, const action_registry& registry, action_context& at, const fonts::face* font, bool dark );

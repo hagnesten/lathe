@@ -18,11 +18,21 @@ namespace os {
 
 	};
 
+	struct pad_wish {
+
+		float low = 0.0f;
+		float high = 0.0f;
+		int64_t lasting = 0;
+		bool asked = false;
+
+	};
+
 	struct pad_reader {
 
 		pad_hub hub;
 		lock guard;
 		pad_readings waiting;
+		pad_wish wishes [ PAD_HUB_SEATS ];
 		thread runner;
 		once_event ending;
 
@@ -37,5 +47,9 @@ namespace os {
 	void pads_reading_poll ( pad_reader& of, int64_t now );
 
 	void pads_reading_take ( pad_reader& of, pad_readings& out );
+
+	void pads_reading_shake ( pad_reader& of, int32_t seat, float low, float high, int64_t lasting );
+
+	void pads_reading_grant ( pad_reader& of, int64_t now );
 
 }

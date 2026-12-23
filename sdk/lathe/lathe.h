@@ -4089,6 +4089,24 @@ namespace lathe {
 
 	};
 
+	struct control {
+
+		float x = 0.0f;
+		float y = 0.0f;
+		bool held = false;
+
+	};
+
+	struct pad_shake {
+
+		float low = 0.0f;
+		float high = 0.0f;
+		float seconds = 0.0f;
+		int32_t pad = -1;
+		bool fade = true;
+
+	};
+
 	struct engine {
 
 		uint32_t version = LATHE_SDK_VERSION;
@@ -4160,6 +4178,10 @@ namespace lathe {
 		void* ( *kept_room ) ( context* at, void* handle, int32_t size ) = nullptr;
 		bool ( *open_scene ) ( context* at, const char* scene ) = nullptr;
 		bool ( *save_ask ) ( context* at, save_act act, const char* slot, const char* title, int32_t* number, save_facts* out ) = nullptr;
+
+		void ( *control_context ) ( context* at, const char* name, bool on ) = nullptr;
+		bool ( *control_read ) ( context* at, const char* action, control* out ) = nullptr;
+		void ( *control_shake ) ( context* at, const pad_shake* one ) = nullptr;
 
 	};
 
@@ -6285,6 +6307,39 @@ namespace lathe {
 
 			if ( at->calls->online_ask )
 				at->calls->online_ask ( at, &request );
+
+		}
+
+	};
+
+	struct controls {
+
+		context* at = nullptr;
+
+		void context_on ( const char* name, bool on = true ) const {
+
+			if ( at->calls->control_context )
+				at->calls->control_context ( at, name, on );
+
+		}
+
+		control read ( const char* action ) const {
+
+			control made;
+
+			if ( at->calls->control_read )
+				at->calls->control_read ( at, action, &made );
+
+			return made;
+
+		}
+
+		void shake ( float low, float high, float seconds, bool fade = true, int32_t pad = -1 ) const {
+
+			pad_shake made { low, high, seconds, pad, fade };
+
+			if ( at->calls->control_shake )
+				at->calls->control_shake ( at, &made );
 
 		}
 
