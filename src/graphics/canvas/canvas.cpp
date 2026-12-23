@@ -1148,6 +1148,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		paint.scenes [ s ].view.deep_filters = filters_ready ( paint.meshes, paint.post, paint.filters, paint.scenes [ s ].view.filters );
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
+		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.bloom_shape );
 		lampshades_gather ( paint.meshes, paint.scenes [ s ].view.light );
 
 		if ( paint.scenes [ s ].view.standing )
@@ -1506,7 +1507,14 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	if ( view.post.bloom > 0.0f ) {
 
-		if ( !post_bloom ( paint.post, list, light, from.eye, target.lit_width, target.lit_height, target.chain, view.post ) )
+		gpu::texture shape = meshes_picture_found ( paint.meshes, view.post.bloom_shape );
+
+		from.shaped = shape.value != 0;
+
+		if ( !from.shaped )
+			glows_drop ( paint.post, target.glow );
+
+		if ( from.shaped ? !glows_draw ( paint.post, list, from, shape, target.lit_width, target.lit_height, view.post, target.chain, target.glow ) : !post_bloom ( paint.post, list, light, from.eye, target.lit_width, target.lit_height, target.chain, view.post ) )
 			return false;
 
 		from.glow = target.chain.levels [ 0 ];
@@ -1515,6 +1523,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 	} else if ( target.chain.count > 0 ) {
 
 		post_chain_drop ( paint.post, target.chain );
+		glows_drop ( paint.post, target.glow );
 
 	}
 
@@ -1837,6 +1846,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	mixing_drop ( paint.mixing, target.mixing );
 	creases_drop ( paint.creases, target.creases );
 	focusing_drop ( paint.post, target.focus );
+	glows_drop ( paint.post, target.glow );
 	flares_drop ( paint.post, target.flared );
 	hazes_drop ( paint.on, target.hazed );
 	filters_drop ( paint.on, target.filtered.light );

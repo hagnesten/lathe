@@ -42,16 +42,16 @@ bool tests::lens_fill ( graphics::canvas& paint, gpu::commands list, void* given
 	if ( one.light == 0.0f )
 		view.items.push ( bar );
 
-	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, LENS_TEST_SIZE, LENS_TEST_SIZE );
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( one.size ), static_cast < float > ( one.size ) );
 
 }
 
 bool tests::lens_draw ( check& report, gpu::device on, lens_case& one, stock::list < uint8_t >& pixels ) {
 
 	stock::text why;
-	bool drawn = graphics::offscreen_draw ( on, LENS_TEST_SIZE, LENS_TEST_SIZE, nullptr, lens_fill, &one, pixels, why );
+	bool drawn = graphics::offscreen_draw ( on, one.size, one.size, nullptr, lens_fill, &one, pixels, why );
 
-	return report.expect ( drawn && pixels.count ( ) == LENS_TEST_SIZE * LENS_TEST_SIZE * 4, why.empty ( ) ? "the scene is drawn" : why.get ( ) );
+	return report.expect ( drawn && pixels.count ( ) == one.size * one.size * 4, why.empty ( ) ? "the scene is drawn" : why.get ( ) );
 
 }
 

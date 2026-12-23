@@ -1507,6 +1507,9 @@
     <Filter Include="src\graphics\fogs">
       <UniqueIdentifier>{1D8261E9-10DA-5114-7FD6-B1696DC868FA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\glows">
+      <UniqueIdentifier>{CEA2CB46-CE47-65DE-BA6A-CD399675ECEB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\glyphs">
       <UniqueIdentifier>{973E0EE9-EBD2-C9DF-9C72-E5B67B193A70}</UniqueIdentifier>
     </Filter>
@@ -4902,6 +4905,9 @@
     </Filter>
     <Filter Include="src\tests\global_tests">
       <UniqueIdentifier>{28958F99-2EB6-D5E6-5F2E-D09C19DCE07A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\glows_tests">
+      <UniqueIdentifier>{4C005256-AA32-51A7-BCAA-3DFA666C1310}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\gpu_drawing_tests">
       <UniqueIdentifier>{762435B3-AC0E-8C3D-8ED0-6D5C13363DF6}</UniqueIdentifier>
@@ -8319,6 +8325,9 @@
     <ClCompile Include="src\graphics\fogs\fogs.cpp">
       <Filter>src\graphics\fogs</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\glows\glows.cpp">
+      <Filter>src\graphics\glows</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp">
       <Filter>src\graphics\glyphs</Filter>
     </ClCompile>
@@ -11291,6 +11300,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\global_tests\global_tests.cpp">
       <Filter>src\tests\global_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\glows_tests\glows_tests.cpp">
+      <Filter>src\tests\glows_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp">
       <Filter>src\tests\gpu_drawing_tests</Filter>
@@ -14666,6 +14678,9 @@
     <ClInclude Include="src\graphics\fogs\fogs.h">
       <Filter>src\graphics\fogs</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\glows\glows.h">
+      <Filter>src\graphics\glows</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\glyphs\glyphs.h">
       <Filter>src\graphics\glyphs</Filter>
     </ClInclude>
@@ -17746,6 +17761,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\global_tests\global_tests.h">
       <Filter>src\tests\global_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\glows_tests\glows_tests.h">
+      <Filter>src\tests\glows_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h">
       <Filter>src\tests\gpu_drawing_tests</Filter>

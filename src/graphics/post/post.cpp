@@ -2,6 +2,7 @@
 #include "graphics/exposure/exposure.h"
 #include "graphics/enlarging/enlarging.h"
 #include "graphics/focusing/focusing.h"
+#include "graphics/glows/glows.h"
 #include "graphics/graining/graining.h"
 #include "graphics/lens/lens.h"
 #include "graphics/streaks/streaks.h"
@@ -52,6 +53,18 @@ constinit const char* const graphics::post_shader_head =
 	"\n";
 
 constinit const char* const graphics::post_shader_source =
+	"float3 post_bright ( float3 light ) {\n"
+	"\tfloat3 sum = light * post_knobs.b.x;\n"
+	"\tif ( post_knobs.b.z > 0.5 )\n"
+	"\t\tsum = sum * exp2 ( load ( post_eye, int2 ( 0, 0 ), 0 ).r );\n"
+	"\tfloat bright = max ( max ( sum.r, sum.g ), sum.b );\n"
+	"\tfloat knee = post_knobs.a.z * 0.5 + 0.00001;\n"
+	"\tfloat soft = clamp ( bright - post_knobs.a.z + knee, 0.0, 2.0 * knee );\n"
+	"\tsoft = soft * soft / ( 4.0 * knee );\n"
+	"\tsum = sum * ( max ( soft, bright - post_knobs.a.z ) / max ( bright, 0.00001 ) );\n"
+	"\treturn clamp ( sum, float3 ( 0.0 ), float3 ( post_knobs.b.y ) );\n"
+	"}\n"
+	"\n"
 	"pixel float4 post_down ( post_to_pixel from ) {\n"
 	"\tfloat2 t = post_knobs.a.xy;\n"
 	"\tfloat3 sum = sample ( post_source, post_filter, from.uv + float2 ( -t.x, -t.y ) ).rgb;\n"
@@ -59,17 +72,8 @@ constinit const char* const graphics::post_shader_source =
 	"\tsum += sample ( post_source, post_filter, from.uv + float2 ( -t.x, t.y ) ).rgb;\n"
 	"\tsum += sample ( post_source, post_filter, from.uv + float2 ( t.x, t.y ) ).rgb;\n"
 	"\tsum = sum * 0.25;\n"
-	"\tif ( post_knobs.a.w > 0.5 ) {\n"
-	"\t\tsum = sum * post_knobs.b.x;\n"
-	"\t\tif ( post_knobs.b.z > 0.5 )\n"
-	"\t\t\tsum = sum * exp2 ( load ( post_eye, int2 ( 0, 0 ), 0 ).r );\n"
-	"\t\tfloat bright = max ( max ( sum.r, sum.g ), sum.b );\n"
-	"\t\tfloat knee = post_knobs.a.z * 0.5 + 0.00001;\n"
-	"\t\tfloat soft = clamp ( bright - post_knobs.a.z + knee, 0.0, 2.0 * knee );\n"
-	"\t\tsoft = soft * soft / ( 4.0 * knee );\n"
-	"\t\tsum = sum * ( max ( soft, bright - post_knobs.a.z ) / max ( bright, 0.00001 ) );\n"
-	"\t\tsum = min ( sum, float3 ( post_knobs.b.y ) );\n"
-	"\t}\n"
+	"\tif ( post_knobs.a.w > 0.5 )\n"
+	"\t\tsum = post_bright ( sum );\n"
 	"\treturn float4 ( max ( sum, float3 ( 0.0 ) ), 1 );\n"
 	"}\n"
 	"\n"
@@ -328,7 +332,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	shade::result settle_code;
 	shade::result spread_code;
 	shade::result steady_code;
-	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( graining_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).add ( focusing_shader_source ).add ( streaks_shader_source ).add ( enlarging_shader_source ).get ( ) );
+	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( graining_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).add ( focusing_shader_source ).add ( glows_shader_source ).add ( streaks_shader_source ).add ( enlarging_shader_source ).get ( ) );
 	const char* names [ 9 ] = { "post_vertex", "post_down", "post_up", "post_finish", "post_over", "exposure_meter", "exposure_settle", "exposure_spread", "steadying_mix" };
 	shade::result* codes [ 9 ] = { &vertex_code, &down_code, &up_code, &finish_code, &over_code, &meter_code, &settle_code, &spread_code, &steady_code };
 
@@ -389,7 +393,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 
 	}
 
-	return focusing_begin ( drawer, source.get ( ) ) && streaks_post_begin ( drawer, source.get ( ) ) && enlarging_begin ( drawer, source.get ( ), picture );
+	return focusing_begin ( drawer, source.get ( ) ) && glows_begin ( drawer, source.get ( ) ) && streaks_post_begin ( drawer, source.get ( ) ) && enlarging_begin ( drawer, source.get ( ), picture );
 
 }
 
@@ -419,6 +423,7 @@ gpu::pipeline graphics::post_pipeline ( post_drawer& drawer, gpu::shader pixel, 
 void graphics::post_end ( post_drawer& drawer ) {
 
 	focusing_end ( drawer );
+	glows_end ( drawer );
 	streaks_post_end ( drawer );
 	enlarging_end ( drawer );
 
@@ -577,6 +582,15 @@ bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipelin
 
 }
 
+void graphics::post_bright_knobs ( const post_settings& settings, gpu::texture eye, float* out ) {
+
+	out [ 2 ] = stock::max ( settings.bloom_threshold, 0.0f );
+	out [ 4 ] = stock::exp2 ( settings.exposure );
+	out [ 5 ] = POST_GLOW_MOST;
+	out [ 6 ] = eye.value ? 1.0f : 0.0f;
+
+}
+
 bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture eye, int32_t width, int32_t height, post_chain& chain, const post_settings& settings ) {
 
 	tools::mark_scope marked ( "bloom", tools::mark_group::PASS );
@@ -588,11 +602,8 @@ bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::textur
 
 	knobs [ 0 ] = 1.0f / static_cast < float > ( stock::max ( width, 1 ) );
 	knobs [ 1 ] = 1.0f / static_cast < float > ( stock::max ( height, 1 ) );
-	knobs [ 2 ] = stock::max ( settings.bloom_threshold, 0.0f );
 	knobs [ 3 ] = 1.0f;
-	knobs [ 4 ] = stock::exp2 ( settings.exposure );
-	knobs [ 5 ] = POST_GLOW_MOST;
-	knobs [ 6 ] = eye.value ? 1.0f : 0.0f;
+	post_bright_knobs ( settings, eye, knobs );
 
 	const gpu::texture first [ POST_PICTURES ] = { light, { }, eye };
 	bool fine = post_pass ( drawer, list, drawer.down_pipeline, chain.levels [ 0 ], chain.widths [ 0 ], chain.heights [ 0 ], false, first, knobs, "bloom down" );
@@ -680,6 +691,7 @@ bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post
 	knobs [ 12 ] = 1.0f / static_cast < float > ( stock::max ( width, 1 ) );
 	knobs [ 13 ] = 1.0f / static_cast < float > ( stock::max ( height, 1 ) );
 
+	knobs [ 1 ] = from.shaped ? stock::max ( settings.bloom, 0.0f ) : knobs [ 1 ];
 	knobs [ 15 ] = from.eye.value ? 1.0f : 0.0f;
 	knobs [ 19 ] = from.dirt.value ? stock::max ( settings.dirt_strength, 0.0f ) : 0.0f;
 	lens_knobs ( settings.lens, static_cast < float > ( width ) / static_cast < float > ( stock::max ( height, 1 ) ), knobs + 20 );

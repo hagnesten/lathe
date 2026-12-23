@@ -462,6 +462,7 @@
     <ClCompile Include="src\graphics\flares\flares.cpp" />
     <ClCompile Include="src\graphics\focusing\focusing.cpp" />
     <ClCompile Include="src\graphics\fogs\fogs.cpp" />
+    <ClCompile Include="src\graphics\glows\glows.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\grading\grading.cpp" />
     <ClCompile Include="src\graphics\graining\graining.cpp" />
@@ -1453,6 +1454,7 @@
     <ClCompile Include="src\tests\glb_tests\glb_tests.cpp" />
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp" />
     <ClCompile Include="src\tests\global_tests\global_tests.cpp" />
+    <ClCompile Include="src\tests\glows_tests\glows_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
     <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp" />
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
@@ -2579,6 +2581,7 @@
     <ClInclude Include="src\graphics\flares\flares.h" />
     <ClInclude Include="src\graphics\focusing\focusing.h" />
     <ClInclude Include="src\graphics\fogs\fogs.h" />
+    <ClInclude Include="src\graphics\glows\glows.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\grading\grading.h" />
     <ClInclude Include="src\graphics\graining\graining.h" />
@@ -3606,6 +3609,7 @@
     <ClInclude Include="src\tests\glb_tests\glb_tests.h" />
     <ClInclude Include="src\tests\glean_tests\glean_tests.h" />
     <ClInclude Include="src\tests\global_tests\global_tests.h" />
+    <ClInclude Include="src\tests\glows_tests\glows_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />
     <ClInclude Include="src\tests\gpu_reference_tests\gpu_reference_tests.h" />
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />

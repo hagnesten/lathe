@@ -147,6 +147,7 @@
 #include "tests/glb_tests/glb_tests.h"
 #include "tests/glean_tests/glean_tests.h"
 #include "tests/global_tests/global_tests.h"
+#include "tests/glows_tests/glows_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "tests/gpu_drawing_tests/gpu_drawing_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
@@ -670,6 +671,7 @@ void tests::areas_add ( suite& into ) {
 	glb_tests ( into );
 	glean_tests ( into );
 	global_tests ( into );
+	glows_tests ( into );
 	gpu_tests ( into );
 	gpu_drawing_tests ( into );
 	gpu_reference_tests ( into );

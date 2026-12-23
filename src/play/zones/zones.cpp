@@ -145,6 +145,7 @@ void play::zones_post ( graphics::post_settings& from, const graphics::post_sett
 	zones_numbers ( &from.bloom_spread, &to.bloom_spread, 1, share );
 	zones_numbers ( from.bloom_tint, to.bloom_tint, 3, share );
 	zones_numbers ( &from.dirt_strength, &to.dirt_strength, 1, share );
+	zones_numbers ( &from.bloom_shape_size, &to.bloom_shape_size, 1, share );
 	zones_numbers ( &from.vignette, &to.vignette, 1, share );
 	zones_numbers ( &from.saturation, &to.saturation, 1, share );
 	zones_numbers ( &from.contrast, &to.contrast, 1, share );
@@ -175,6 +176,7 @@ void play::zones_post ( graphics::post_settings& from, const graphics::post_sett
 
 		from.tone = to.tone;
 		from.dirt = to.dirt;
+		from.bloom_shape = to.bloom_shape;
 		from.eye.automatic = to.eye.automatic;
 		from.focus.most = to.focus.most;
 		from.focus.blades = to.focus.blades;

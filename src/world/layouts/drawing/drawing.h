@@ -134,7 +134,8 @@ namespace world {
 		ROWS_FIELD ( lathe::post_3d, grain, .least = 0.0, .most = 1.0, .tip = "How strongly film grain lies over the picture; 0 is off" ),
 		ROWS_FIELD ( lathe::post_3d, grain_size, .least = 0.1, .most = 100.0, .tip = "How wide its specks are, in pixels of a picture 1080 high" ),
 		ROWS_FIELD ( lathe::post_3d, see_through, .names = rows_names < lathe::post_3d_see_through > ( ), .tip = "Sorted draws see-through things one by one, farthest first; mixed weighs them at each pixel, so crossing ones never jump" ),
-		ROWS_FIELD ( lathe::post_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::post_3d, bloom_shape_size, .least = 0.01, .most = 2.0, .tip = "How much of the picture's height the shape spans around each light" ),
+		ROWS_FIELD ( lathe::post_3d, bloom_shape, .asset = TYPES_ASSET_PICTURE, .tip = "A picture of the glow around one point of light, such as a star; empty gives a round one" )
 
 	};
 

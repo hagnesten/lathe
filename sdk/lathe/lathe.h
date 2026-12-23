@@ -510,7 +510,8 @@ namespace lathe {
 		float grain = 0.0f;
 		float grain_size = 1.0f;
 		uint32_t see_through = POST_3D_SORTED;
-		uint32_t spare = 0;
+		float bloom_shape_size = 1.0f;
+		text bloom_shape;
 
 	};
 

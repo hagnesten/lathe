@@ -840,6 +840,8 @@ void play::drawing_post_read ( const world::world& in, const lathe::post_3d& fro
 	out.bloom_tint [ 2 ] = gpu::format_srgb_decode ( from.bloom_color.z );
 	out.dirt_strength = stock::max ( from.dirt_strength, 0.0f );
 	out.dirt = stock::name ( world::cells_text ( in, from.dirt ) );
+	out.bloom_shape = stock::name ( world::cells_text ( in, from.bloom_shape ) );
+	out.bloom_shape_size = stock::clamp ( from.bloom_shape_size, 0.01f, 2.0f );
 
 }
 

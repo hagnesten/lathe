@@ -15,6 +15,7 @@ namespace tests {
 		float light = 0.0f;
 		float bar = 0.0f;
 		float half_high = 0.57735f;
+		int32_t size = LENS_TEST_SIZE;
 
 	};
 

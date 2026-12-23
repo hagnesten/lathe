@@ -28,6 +28,7 @@
 #define POST_PICTURES 7
 #define POST_FOCUS_PASSES 6
 #define POST_STREAK_PASSES 4
+#define POST_GLOW_PASSES 5
 #define POST_GLOW_MOST 64.0f
 #define POST_NEUTRAL_START 0.76f
 #define POST_NEUTRAL_FADE 0.15f
@@ -133,6 +134,8 @@ namespace graphics {
 		float bloom_tint [ 3 ] = { 1.0f, 1.0f, 1.0f };
 		float dirt_strength = 0.0f;
 		stock::name dirt;
+		float bloom_shape_size = 1.0f;
+		stock::name bloom_shape;
 
 	};
 
@@ -161,6 +164,7 @@ namespace graphics {
 		gpu::texture grading;
 		gpu::texture table;
 		gpu::texture dirt;
+		bool shaped = false;
 
 	};
 
@@ -189,6 +193,8 @@ namespace graphics {
 		gpu::pipeline enlarge_pipeline;
 		gpu::shader focus_shaders [ POST_FOCUS_PASSES ];
 		gpu::pipeline focus_pipelines [ POST_FOCUS_PASSES ];
+		gpu::shader glow_shaders [ POST_GLOW_PASSES ];
+		gpu::pipeline glow_pipelines [ POST_GLOW_PASSES ];
 		gpu::shader streak_shaders [ POST_STREAK_PASSES ];
 		gpu::pipeline streak_pipelines [ POST_STREAK_PASSES ];
 		gpu::sampler filter;
@@ -214,6 +220,8 @@ namespace graphics {
 	gpu::bind_set post_set_for ( post_drawer& drawer, const gpu::texture* pictures );
 
 	bool post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, const gpu::texture* pictures, const float* knobs, const char* name );
+
+	void post_bright_knobs ( const post_settings& settings, gpu::texture eye, float* out );
 
 	bool post_bloom ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture eye, int32_t width, int32_t height, post_chain& chain, const post_settings& settings );
 

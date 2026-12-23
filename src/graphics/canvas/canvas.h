@@ -23,6 +23,7 @@
 #include "graphics/focusing/focusing.h"
 #include "graphics/resolving/resolving.h"
 #include "graphics/exposure/exposure.h"
+#include "graphics/glows/glows.h"
 #include "graphics/streaks/streaks.h"
 #include "graphics/steadying/steadying.h"
 #include "graphics/scaling/scaling.h"
@@ -113,6 +114,7 @@ namespace graphics {
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;
 		post_chain chain;
+		glow_picture glow;
 		exposure_around around;
 		grading_rows grading;
 		int32_t width = 0;

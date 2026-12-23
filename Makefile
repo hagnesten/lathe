@@ -468,6 +468,7 @@ SOURCES = \
 	src/graphics/flares/flares.cpp \
 	src/graphics/focusing/focusing.cpp \
 	src/graphics/fogs/fogs.cpp \
+	src/graphics/glows/glows.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/grading/grading.cpp \
 	src/graphics/graining/graining.cpp \
@@ -1487,6 +1488,7 @@ SOURCES = \
 	src/tests/glb_tests/glb_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
 	src/tests/global_tests/global_tests.cpp \
+	src/tests/glows_tests/glows_tests.cpp \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.cpp \
 	src/tests/gpu_reference_tests/gpu_reference_tests.cpp \
 	src/tests/gpu_resources_tests/gpu_resources_tests.cpp \
@@ -2613,6 +2615,7 @@ HEADERS = \
 	src/graphics/flares/flares.h \
 	src/graphics/focusing/focusing.h \
 	src/graphics/fogs/fogs.h \
+	src/graphics/glows/glows.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/grading/grading.h \
 	src/graphics/graining/graining.h \
@@ -3655,6 +3658,7 @@ HEADERS = \
 	src/tests/glb_tests/glb_tests.h \
 	src/tests/glean_tests/glean_tests.h \
 	src/tests/global_tests/global_tests.h \
+	src/tests/glows_tests/glows_tests.h \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.h \
 	src/tests/gpu_reference_tests/gpu_reference_tests.h \
 	src/tests/gpu_resources_tests/gpu_resources_tests.h \
