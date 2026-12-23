@@ -328,6 +328,38 @@ void tests::stills_materials_match_the_drawn_picture ( check& report ) {
 
 }
 
+void tests::stills_models_match_the_drawn_picture ( check& report ) {
+
+	stills_case one;
+	const char* shape = "mtllib corner.mtl\n"
+		"v -1 0 1\nv 1 0 1\nv 1 0 -1\nv -1 0 -1\nv 1 1.5 -1\nv -1 1.5 -1\nv -1 0 -1.4\nv -1 1.5 -1.4\n"
+		"vt 0 0\nvt 2 0\nvt 2 2\nvt 0 2\nvn 0 1 0\nvn 0 0 1\nvn -1 0 0\n"
+		"usemtl tiles\nf 1/1/1 2/2/1 3/3/1 4/4/1\nusemtl brass\nf 4/1/2 3/2/2 5/3/2 6/4/2\nf 7/1/3 4/2/3 6/3/3 8/4/3\n";
+	const char* looks = "newmtl tiles\nKd 1 1 1\nPr 0.7\nmap_Kd tiles.tga\nnewmtl brass\nKd 0.8 0.6 0.2\nPm 1\nPr 0.5\n";
+	const uint8_t tiles [ 2 ] [ 4 ] = { { 220, 210, 190, 255 }, { 60, 90, 140, 255 } };
+	bool written = os::folder_temp_make ( "lathe-stills", one.root ) == os::file_error::NONE && stills_picture ( one, "tiles.tga", tiles [ 0 ], tiles [ 1 ] ) && os::file_replace ( stock::path_join ( one.root, "corner.obj" ), shape, stock::length ( shape ) ) == os::file_error::NONE && os::file_replace ( stock::path_join ( one.root, "corner.mtl" ), looks, stock::length ( looks ) ) == os::file_error::NONE;
+
+	if ( report.expect ( written, "a model of two parts is written" ) ) {
+
+		stills_look ( one.view, { -1.2f, 1.6f, 2.6f }, { 0.0f, 0.4f, -0.2f } );
+
+		graphics::mesh_item& corner = stills_add ( one.view, graphics::solid::CUBE, { 0.1f, 0.0f, 0.0f }, { 1.2f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f } );
+
+		corner.file = stock::name ( "corner.obj" );
+		corner.metal = 1.0f;
+		corner.rough = 1.0f;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			one.view.light.sun_color [ c ] = 1.0f;
+
+		stills_compare ( report, one, "the parts of a model and their pictures show as they are drawn" );
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::stills_glass_loses_no_light ( check& report ) {
 
 	stills_case one;
@@ -545,6 +577,7 @@ void tests::stills_tests ( suite& into ) {
 	into.add ( "stills_mirrors_lose_no_light", stills_mirrors_lose_no_light );
 	into.add ( "stills_match_the_drawn_picture", stills_match_the_drawn_picture );
 	into.add ( "stills_materials_match_the_drawn_picture", stills_materials_match_the_drawn_picture );
+	into.add ( "stills_models_match_the_drawn_picture", stills_models_match_the_drawn_picture );
 	into.add ( "stills_glass_loses_no_light", stills_glass_loses_no_light );
 	into.add ( "stills_see_through_things", stills_see_through_things );
 	into.add ( "stills_area_lights_add_up", stills_area_lights_add_up );

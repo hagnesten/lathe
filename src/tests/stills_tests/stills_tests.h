@@ -45,6 +45,8 @@ namespace tests {
 
 	void stills_materials_match_the_drawn_picture ( check& report );
 
+	void stills_models_match_the_drawn_picture ( check& report );
+
 	void stills_glass_loses_no_light ( check& report );
 
 	void stills_see_through_things ( check& report );
