@@ -1,6 +1,9 @@
 #include "os/devices/pads/sony/sony.h"
 #include "stock/codecs/crc/crc.h"
+#include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 
 bool os::sony_is_dualshock ( uint16_t vendor, uint16_t product ) {
 
@@ -169,6 +172,48 @@ bool os::dualshock_read ( const uint8_t* report, int32_t size, pad_state& state 
 			state.touches [ i ].down = false;
 
 	return true;
+
+}
+
+void os::dualsense_trigger ( const pad_trigger& how, uint8_t ( &out ) [ SONY_TRIGGER_SIZE ] ) {
+
+	int32_t from = static_cast < int32_t > ( stock::clamp ( how.from, 0.0f, 0.99f ) * SONY_TRIGGER_ZONES );
+	int32_t to = stock::max ( static_cast < int32_t > ( stock::clamp ( how.to, 0.0f, 1.0f ) * SONY_TRIGGER_ZONES + 0.5f ), from + 1 );
+	int32_t strength = static_cast < int32_t > ( stock::clamp ( how.strength, 0.0f, 1.0f ) * 8.0f + 0.5f );
+	uint32_t strengths = 0;
+	uint16_t zones = 0;
+
+	stock::bytes_zero ( out, SONY_TRIGGER_SIZE );
+	out [ 0 ] = SONY_TRIGGER_LOOSE;
+
+	if ( how.feel == trigger_feel::LOOSE || strength == 0 )
+		return;
+
+	if ( how.feel == trigger_feel::SNAP ) {
+
+		from = stock::clamp ( from, 2, 7 );
+		to = stock::clamp ( to, from + 1, 8 );
+		out [ 0 ] = SONY_TRIGGER_SNAP;
+		stock::write_le16 ( out + 1, static_cast < uint16_t > ( 1 << from | 1 << to ) );
+		out [ 3 ] = static_cast < uint8_t > ( strength - 1 );
+
+		return;
+
+	}
+
+	for ( int32_t zone = from; zone < to; zone++ ) {
+
+		zones |= static_cast < uint16_t > ( 1 << zone );
+		strengths |= static_cast < uint32_t > ( strength - 1 ) << ( zone * 3 );
+
+	}
+
+	out [ 0 ] = how.feel == trigger_feel::STIFF ? SONY_TRIGGER_STIFF : SONY_TRIGGER_BUZZ;
+	stock::write_le16 ( out + 1, zones );
+	stock::write_le32 ( out + 3, strengths );
+
+	if ( how.feel == trigger_feel::BUZZ )
+		out [ 9 ] = static_cast < uint8_t > ( stock::clamp ( how.rate, 1.0f, 255.0f ) );
 
 }
 

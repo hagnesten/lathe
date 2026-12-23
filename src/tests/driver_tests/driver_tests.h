@@ -18,6 +18,8 @@ namespace tests {
 		lathe::online_request asked;
 		stock::text context;
 		lathe::pad_shake shaken;
+		lathe::vector3 lit;
+		lathe::pad_trigger pulled;
 		stock::text right;
 		stock::text marked;
 		stock::text reported;
@@ -55,6 +57,14 @@ namespace tests {
 	bool driver_record_control ( void* given, const char* action, lathe::control& out );
 
 	void driver_record_shake ( void* given, const lathe::pad_shake& one );
+
+	bool driver_record_down ( void* given, const char* name, bool mouse );
+
+	bool driver_record_pad ( void* given, int32_t pad, lathe::pad_look& out );
+
+	void driver_record_light ( void* given, const lathe::vector3& color, int32_t pad );
+
+	void driver_record_trigger ( void* given, const lathe::pad_trigger& one );
 
 	void driver_record_online ( void* given, const lathe::online_request& one );
 

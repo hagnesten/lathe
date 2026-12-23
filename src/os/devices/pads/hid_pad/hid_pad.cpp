@@ -64,7 +64,10 @@ void os::hid_pad_describe ( hid_pad& of, const stock::text& name, pad_info& info
 	info.features = of.family == pad_family::GENERIC ? 0u : PAD_FEATURE_MOTION | PAD_FEATURE_BATTERY;
 
 	if ( of.family == pad_family::DUALSHOCK || of.family == pad_family::DUALSENSE )
-		info.features |= PAD_FEATURE_RUMBLE | PAD_FEATURE_TOUCHPAD;
+		info.features |= PAD_FEATURE_RUMBLE | PAD_FEATURE_TOUCHPAD | PAD_FEATURE_LIGHT;
+
+	if ( of.family == pad_family::DUALSENSE )
+		info.features |= PAD_FEATURE_TRIGGER_EFFECTS;
 
 	hid_pad_lay_out ( of, info.kind );
 
@@ -187,11 +190,16 @@ int32_t os::hid_pad_value ( const hid_control& control, uint32_t value ) {
 
 }
 
-int32_t os::hid_pad_shake ( hid_pad& of, float low, float high, uint8_t ( &out ) [ HID_PAD_OUTPUT ] ) {
+int32_t os::hid_pad_tell ( hid_pad& of, float low, float high, const pad_dress& dress, uint8_t ( &out ) [ HID_PAD_OUTPUT ] ) {
 
 	bool wireless = of.link == pad_link::WIRELESS;
 	uint8_t strong = static_cast < uint8_t > ( stock::clamp ( low, 0.0f, 1.0f ) * 255.0f + 0.5f );
 	uint8_t weak = static_cast < uint8_t > ( stock::clamp ( high, 0.0f, 1.0f ) * 255.0f + 0.5f );
+
+	uint8_t light [ 3 ];
+
+	for ( int32_t i = 0; i < 3; i++ )
+		light [ i ] = static_cast < uint8_t > ( stock::clamp ( dress.light [ i ], 0.0f, 1.0f ) * 255.0f + 0.5f );
 
 	stock::bytes_zero ( out, HID_PAD_OUTPUT );
 
@@ -200,9 +208,12 @@ int32_t os::hid_pad_shake ( hid_pad& of, float low, float high, uint8_t ( &out )
 		uint8_t* at = out + ( wireless ? 3 : 1 );
 
 		out [ 0 ] = wireless ? SONY_DUALSHOCK_WIRELESS_OUTPUT : SONY_DUALSHOCK_OUTPUT;
-		at [ 0 ] = 1;
+		at [ 0 ] = dress.lit ? 3 : 1;
 		at [ 3 ] = weak;
 		at [ 4 ] = strong;
+
+		for ( int32_t i = 0; i < 3 && dress.lit; i++ )
+			at [ 5 + i ] = light [ i ];
 
 		if ( !wireless )
 			return SONY_DUALSHOCK_OUTPUT_SIZE;
@@ -214,9 +225,24 @@ int32_t os::hid_pad_shake ( hid_pad& of, float low, float high, uint8_t ( &out )
 		uint8_t* at = out + ( wireless ? 3 : 1 );
 
 		out [ 0 ] = wireless ? SONY_DUALSENSE_WIRELESS_OUTPUT : SONY_DUALSENSE_OUTPUT;
-		at [ 0 ] = 3;
+		uint8_t feels [ 2 ] [ SONY_TRIGGER_SIZE ];
+
+		dualsense_trigger ( dress.right, feels [ 0 ] );
+		dualsense_trigger ( dress.left, feels [ 1 ] );
+		at [ 0 ] = 0x0F;
 		at [ 2 ] = weak;
 		at [ 3 ] = strong;
+		stock::bytes_copy ( at + 10, feels, sizeof ( feels ) );
+
+		if ( dress.lit ) {
+
+			at [ 1 ] = 0x04;
+			at [ 38 ] = of.lit ? 0 : 0x02;
+			at [ 41 ] = of.lit ? 0 : 0x02;
+			stock::bytes_copy ( at + 44, light, sizeof ( light ) );
+			of.lit = true;
+
+		}
 
 		if ( !wireless )
 			return SONY_DUALSENSE_OUTPUT_SIZE;

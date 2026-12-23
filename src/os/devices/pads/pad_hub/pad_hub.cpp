@@ -266,6 +266,18 @@ void os::pads_rumble_all ( pad_hub& hub, float low, float high, int64_t lasting,
 
 }
 
+void os::pads_dress ( pad_hub& hub, int32_t seat, const pad_dress& dress ) {
+
+	pad_seat& one = hub.seats [ seat ];
+
+	if ( !one.connected || ( one.info.features & ( PAD_FEATURE_LIGHT | PAD_FEATURE_TRIGGER_EFFECTS ) ) == 0 || dress == one.dress )
+		return;
+
+	one.dress = dress;
+	pads_devices_dress ( hub, one );
+
+}
+
 bool os::pad_went_down ( const pad_seat& seat, pad_button which ) {
 
 	return seat.connected && pad_held ( seat.now, which ) && !pad_held ( seat.before, which );
@@ -339,13 +351,27 @@ bool os::pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float hi
 
 		device->low = low;
 		device->high = high;
-		device->shaken = true;
+		device->dirty = true;
 
 		return true;
 
 	}
 
 	return false;
+
+}
+
+void os::pads_devices_dress ( pad_hub& hub, const pad_seat& seat ) {
+
+	for ( pad_device* device : hub.devices->open ) {
+
+		if ( device->source != seat.source )
+			continue;
+
+		device->dress = seat.dress;
+		device->dirty = true;
+
+	}
 
 }
 
@@ -421,6 +447,10 @@ bool os::pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float hi
 			return linux_pad_rumble ( *device, low, high, lasting );
 
 	return false;
+
+}
+
+void os::pads_devices_dress ( pad_hub&, const pad_seat& ) {
 
 }
 

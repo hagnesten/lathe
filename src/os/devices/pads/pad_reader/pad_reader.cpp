@@ -93,10 +93,23 @@ void os::pads_reading_shake ( pad_reader& of, int32_t seat, float low, float hig
 
 	lock_hold held ( of.guard );
 
-	of.wishes [ seat ] = { low, high, lasting, true };
+	pad_wish& wish = of.wishes [ seat ];
+
+	wish.low = low;
+	wish.high = high;
+	wish.lasting = lasting;
+	wish.asked = true;
 
 }
 
+void os::pads_reading_dress ( pad_reader& of, int32_t seat, const pad_dress& dress ) {
+
+	lock_hold held ( of.guard );
+
+	of.wishes [ seat ].dress = dress;
+	of.wishes [ seat ].dressed = true;
+
+}
 void os::pads_reading_grant ( pad_reader& of, int64_t now ) {
 
 	pad_wish wishes [ PAD_HUB_SEATS ];
@@ -109,13 +122,19 @@ void os::pads_reading_grant ( pad_reader& of, int64_t now ) {
 
 			wishes [ i ] = of.wishes [ i ];
 			of.wishes [ i ].asked = false;
+			of.wishes [ i ].dressed = false;
 
 		}
 
 	}
 
-	for ( int32_t i = 0; i < PAD_HUB_SEATS; i++ )
+	for ( int32_t i = 0; i < PAD_HUB_SEATS; i++ ) {
+
 		if ( wishes [ i ].asked )
 			pads_rumble ( of.hub, i, wishes [ i ].low, wishes [ i ].high, wishes [ i ].lasting, now );
 
+		if ( wishes [ i ].dressed )
+			pads_dress ( of.hub, i, wishes [ i ].dress );
+
+	}
 }

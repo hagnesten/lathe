@@ -36,6 +36,8 @@ namespace tests {
 
 	void rumble_is_written_for_each_pad_and_link ( check& report );
 
+	void lights_and_trigger_feel_are_written ( check& report );
+
 	void a_switch_pad_is_asked_for_full_reports ( check& report );
 
 	void hid_pad_tests ( suite& into );

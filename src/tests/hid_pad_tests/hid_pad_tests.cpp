@@ -2,6 +2,7 @@
 #include "os/devices/pads/generic/generic.h"
 #include "os/devices/pads/sony/sony.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/random/random.h"
 
 void tests::hid_pad_bench::axis ( uint32_t usage, int32_t least, int32_t most, int32_t bits ) {
@@ -190,27 +191,64 @@ void tests::rumble_is_written_for_each_pad_and_link ( check& report ) {
 
 	uint8_t out [ HID_PAD_OUTPUT ];
 	os::hid_pad pad;
+	os::pad_dress plain;
 
 	pad.family = os::pad_family::DUALSHOCK;
 	pad.link = os::pad_link::WIRED;
-	report.same ( os::hid_pad_shake ( pad, 1.0f, 0.2f, out ), 32, "a DualShock 4 on a cable takes 32 bytes" );
+	report.same ( os::hid_pad_tell ( pad, 1.0f, 0.2f, plain, out ), 32, "a DualShock 4 on a cable takes 32 bytes" );
 	report.expect ( out [ 0 ] == 0x05 && out [ 1 ] == 1 && out [ 4 ] == 51 && out [ 5 ] == 255 && out [ 6 ] == 0, "with the weak motor before the strong one, and leaves the light alone" );
 
 	pad.link = os::pad_link::WIRELESS;
-	report.same ( os::hid_pad_shake ( pad, 1.0f, 0.2f, out ), 78, "and 78 over Bluetooth" );
+	report.same ( os::hid_pad_tell ( pad, 1.0f, 0.2f, plain, out ), 78, "and 78 over Bluetooth" );
 	report.expect ( out [ 0 ] == 0x11 && out [ 1 ] == 0xC0 && out [ 3 ] == 1 && out [ 6 ] == 51 && out [ 7 ] == 255 && os::sony_crc_fits ( SONY_CRC_OUTPUT, out, 78 ), "which end in a checksum" );
 
 	pad.family = os::pad_family::DUALSENSE;
-	report.same ( os::hid_pad_shake ( pad, 0.0f, 1.0f, out ), 78, "a DualSense takes 78 over Bluetooth" );
-	report.expect ( out [ 0 ] == 0x31 && out [ 1 ] == 0x00 && out [ 2 ] == 0x10 && out [ 3 ] == 3 && out [ 5 ] == 255 && out [ 6 ] == 0 && os::sony_crc_fits ( SONY_CRC_OUTPUT, out, 78 ), "numbered from 0" );
-	os::hid_pad_shake ( pad, 0.0f, 0.0f, out );
+	report.same ( os::hid_pad_tell ( pad, 0.0f, 1.0f, plain, out ), 78, "a DualSense takes 78 over Bluetooth" );
+	report.expect ( out [ 0 ] == 0x31 && out [ 1 ] == 0x00 && out [ 2 ] == 0x10 && out [ 3 ] == 15 && out [ 5 ] == 255 && out [ 6 ] == 0 && os::sony_crc_fits ( SONY_CRC_OUTPUT, out, 78 ), "numbered from 0" );
+	os::hid_pad_tell ( pad, 0.0f, 0.0f, plain, out );
 	report.same ( out [ 1 ], 0x10, "and up by one each time" );
 
 	pad.link = os::pad_link::WIRED;
-	report.expect ( os::hid_pad_shake ( pad, 0.5f, 0.0f, out ) == 48 && out [ 0 ] == 0x02 && out [ 1 ] == 3 && out [ 3 ] == 0 && out [ 4 ] == 128, "and 48 on a cable" );
+	report.expect ( os::hid_pad_tell ( pad, 0.5f, 0.0f, plain, out ) == 48 && out [ 0 ] == 0x02 && out [ 1 ] == 15 && out [ 11 ] == 0x05 && out [ 22 ] == 0x05 && out [ 3 ] == 0 && out [ 4 ] == 128, "and 48 on a cable, with both triggers loose" );
 
 	pad.family = os::pad_family::GENERIC;
-	report.same ( os::hid_pad_shake ( pad, 1.0f, 1.0f, out ), 0, "a pad with no known motors is sent nothing" );
+	report.same ( os::hid_pad_tell ( pad, 1.0f, 1.0f, plain, out ), 0, "a pad with no known motors is sent nothing" );
+
+}
+
+void tests::lights_and_trigger_feel_are_written ( check& report ) {
+
+	const uint8_t stiff [ 7 ] = { 0x21, 0xF0, 0x03, 0x00, 0xB0, 0x6D, 0x1B };
+	const uint8_t snap [ 4 ] = { 0x25, 0x44, 0x00, 0x07 };
+	uint8_t out [ HID_PAD_OUTPUT ];
+	uint8_t feel [ SONY_TRIGGER_SIZE ];
+	os::hid_pad pad;
+	os::pad_dress dress;
+
+	os::dualsense_trigger ( { os::trigger_feel::STIFF, 0.4f, 1.0f, 0.5f }, feel );
+	report.expect ( stock::bytes_equal ( feel, stiff, sizeof ( stiff ) ), "stiff from 40% on is the zones 4 to 9, each with 3 for a strength of 4 in 8" );
+	os::dualsense_trigger ( { os::trigger_feel::SNAP, 0.2f, 0.6f, 1.0f }, feel );
+	report.expect ( stock::bytes_equal ( feel, snap, sizeof ( snap ) ), "a snap marks the zones it starts and gives way in" );
+	os::dualsense_trigger ( { os::trigger_feel::BUZZ, 0.9f, 1.0f, 0.125f, 40.0f }, feel );
+	report.expect ( feel [ 0 ] == 0x26 && feel [ 1 ] == 0 && feel [ 2 ] == 2 && feel [ 9 ] == 40, "a buzz carries its rate" );
+	os::dualsense_trigger ( { os::trigger_feel::STIFF, 0.0f, 1.0f, 0.0f }, feel );
+	report.same ( feel [ 0 ], 0x05, "and no strength is loose" );
+
+	dress.lit = true;
+	dress.light [ 0 ] = 1.0f;
+	dress.light [ 2 ] = 0.2f;
+	dress.left = { os::trigger_feel::SNAP, 0.2f, 0.6f, 1.0f };
+	pad.family = os::pad_family::DUALSENSE;
+	pad.link = os::pad_link::WIRED;
+	os::hid_pad_tell ( pad, 0.0f, 0.0f, dress, out );
+	report.expect ( out [ 2 ] == 4 && out [ 39 ] == 2 && out [ 42 ] == 2 && out [ 45 ] == 255 && out [ 46 ] == 0 && out [ 47 ] == 51, "the first color takes the light over from the pad" );
+	report.expect ( out [ 11 ] == 0x05 && stock::bytes_equal ( out + 22, snap, sizeof ( snap ) ), "and only the left trigger snaps" );
+	os::hid_pad_tell ( pad, 0.0f, 0.0f, dress, out );
+	report.expect ( out [ 39 ] == 0 && out [ 45 ] == 255, "which is done once" );
+
+	pad.family = os::pad_family::DUALSHOCK;
+	os::hid_pad_tell ( pad, 0.0f, 0.0f, dress, out );
+	report.expect ( out [ 1 ] == 3 && out [ 6 ] == 255 && out [ 7 ] == 0 && out [ 8 ] == 51, "a DualShock 4 takes the color beside its motors" );
 
 }
 
@@ -237,6 +275,7 @@ void tests::hid_pad_tests ( suite& into ) {
 	into.add ( "a_plain_pad_reads_by_its_own_description", a_plain_pad_reads_by_its_own_description );
 	into.add ( "odd_descriptions_and_reports_stay_in_range", odd_descriptions_and_reports_stay_in_range );
 	into.add ( "rumble_is_written_for_each_pad_and_link", rumble_is_written_for_each_pad_and_link );
+	into.add ( "lights_and_trigger_feel_are_written", lights_and_trigger_feel_are_written );
 	into.add ( "a_switch_pad_is_asked_for_full_reports", a_switch_pad_is_asked_for_full_reports );
 
 }

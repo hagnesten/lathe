@@ -115,6 +115,10 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.control_context = gripping_context;
 	state.host.output.control_read = gripping_read;
 	state.host.output.control_shake = gripping_ask;
+	state.host.output.control_down = gripping_down;
+	state.host.output.control_pad = gripping_pad;
+	state.host.output.control_light = gripping_light;
+	state.host.output.control_trigger = gripping_trigger;
 	state.host.output.recorder = &state;
 	state.host.output.mark = recording_mark;
 	state.host.output.teller = &state.telling;
@@ -824,7 +828,7 @@ void play::play_stop ( play_state& state ) {
 	storing_forget ( state.storing );
 	screening_stop ( state.films );
 	prelude_stop ( state.prelude );
-	state.gripping.shakes.clear ( );
+	gripping_start ( state.gripping );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	jobs::crew_release ( state.crew );

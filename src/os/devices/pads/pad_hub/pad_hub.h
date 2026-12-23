@@ -40,6 +40,7 @@ namespace os {
 		pad_state now;
 		pad_state before;
 		pad_rest rest;
+		pad_dress dress;
 		int32_t source = -1;
 		uint32_t packet = 0;
 		bool rumbling = false;
@@ -80,6 +81,10 @@ namespace os {
 	void pads_devices_poll ( pad_hub& hub, int64_t now );
 
 	bool pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float high, int64_t lasting );
+
+	void pads_devices_dress ( pad_hub& hub, const pad_seat& seat );
+
+	void pads_dress ( pad_hub& hub, int32_t seat, const pad_dress& dress );
 
 	void pads_report ( pad_hub& hub, pad_seat& seat, int64_t time );
 

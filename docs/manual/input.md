@@ -76,6 +76,27 @@ void game::hands ( lathe::controls held, const driving& now, lathe::events < cra
 
 `shake ( low, high, seconds, fade, pad )` runs a pad's slow heavy motor and its fast light one, each from 0 to 1. It fades to nothing over its time unless `fade` is false, and shakes every pad unless `pad` names one, counted from 0. Of shakes that overlap, the strongest is felt. The pads are still while the game is paused or another window is in front.
 
+The devices themselves can be read as well:
+
+```
+if ( held.key ( "F3" ) || held.mouse ( "middle" ) )
+	show_map ( );
+
+lathe::pad_look pad = held.pad ( 0 );
+
+if ( pad.make == lathe::PAD_DUALSENSE && pad.fingers [ 0 ].down )
+	drag_map ( pad.fingers [ 0 ].at );
+```
+
+Keys and mouse buttons have the names of the action file. `pad` gives everything the pad in a seat from 0 to 7 reports: its `make`, for showing the right button pictures, `down ( lathe::PAD_SOUTH )`, `axes`, how it `turn`s in radians a second and is `push`ed in meters a second squared, up to two `fingers` on its touchpad from 0, 0 at the top left to 1, 1, and `battery` from 0 to 1, or -1 when it does not say. The first axis of `turn` and `push` points right, the second up and the third to the player. All of it reads nothing while the game is paused, another window is in front or the player is changing the controls. It is not part of `lathe::input`, so a replay or a server does not know of it: what changes the game belongs in an action.
+
+`light ( color, pad )` colors a DualShock 4 or a DualSense. `trigger` gives a DualSense's trigger a feel until it is given another one:
+
+```
+held.trigger ( { .right = true, .feel = lathe::TRIGGER_SNAP, .from = 0.2f, .to = 0.5f, .strength = 0.8f } );
+```
+
+`TRIGGER_STIFF` resists between `from` and `to`, `TRIGGER_SNAP` resists there and then gives way like a gun's, `TRIGGER_BUZZ` shakes there `rate` times a second and `TRIGGER_LOOSE` lets go. Triggers are loose while the game is paused and after it ends. Both work on Windows.
 ## Motions and early presses
 
 A fighting game's moves are a motion of the stick and a button, and a press that comes a moment before it can act should still act. `lathe::input_past` is a component that remembers the last 24 presses and changes of direction with their time inside the tick. Note the input in it every tick, then ask:

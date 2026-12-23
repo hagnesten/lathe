@@ -24,6 +24,8 @@ namespace os {
 		float high = 0.0f;
 		int64_t lasting = 0;
 		bool asked = false;
+		pad_dress dress;
+		bool dressed = false;
 
 	};
 
@@ -49,6 +51,8 @@ namespace os {
 	void pads_reading_take ( pad_reader& of, pad_readings& out );
 
 	void pads_reading_shake ( pad_reader& of, int32_t seat, float low, float high, int64_t lasting );
+
+	void pads_reading_dress ( pad_reader& of, int32_t seat, const pad_dress& dress );
 
 	void pads_reading_grant ( pad_reader& of, int64_t now );
 

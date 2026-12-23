@@ -454,7 +454,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 
 		play::play_state& steered = match::online_shown ( state.online );
 
-		play::gripping_send ( steered.gripping, pads, turn.away || steered.paused, now );
+		play::gripping_send ( steered.gripping, pads, turn.held, turn.away || steered.paused, now );
 
 		int64_t drawing_from = os::clock_now ( );
 

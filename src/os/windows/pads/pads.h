@@ -9,6 +9,7 @@
 
 #if defined ( _WIN32 )
 
+#define WIN32_PAD_REST_WAIT 100
 #define WIN32_HID_FINE 0x00110000
 #define WIN32_HID_INPUT 0
 #define WIN32_HID_NAME_ROOM 128
@@ -124,7 +125,9 @@ namespace os {
 		int32_t source = -1;
 		int32_t output_bytes = 0;
 		int32_t feature_bytes = 0;
-		bool shaken = false;
+		pad_dress dress;
+		bool told = false;
+		bool dirty = false;
 		bool reading = false;
 		bool writing = false;
 
@@ -157,6 +160,8 @@ namespace os {
 	void win32_pad_wake ( pad_device& device );
 
 	void win32_pad_drop ( pad_device* device );
+
+	void win32_pad_rest ( pad_device& device );
 
 	void win32_pad_close ( pad_hub& hub, int32_t at );
 

@@ -44,6 +44,7 @@ namespace os {
 		pad_raw raw;
 		switch_calibration calibration;
 		uint8_t sent = 0;
+		bool lit = false;
 
 	};
 
@@ -65,6 +66,6 @@ namespace os {
 
 	int32_t hid_pad_value ( const hid_control& control, uint32_t value );
 
-	int32_t hid_pad_shake ( hid_pad& of, float low, float high, uint8_t ( &out ) [ HID_PAD_OUTPUT ] );
+	int32_t hid_pad_tell ( hid_pad& of, float low, float high, const pad_dress& dress, uint8_t ( &out ) [ HID_PAD_OUTPUT ] );
 
 }

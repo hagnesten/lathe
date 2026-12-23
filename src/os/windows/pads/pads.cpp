@@ -294,8 +294,29 @@ void os::win32_pad_drop ( pad_device* device ) {
 
 }
 
+void os::win32_pad_rest ( pad_device& device ) {
+
+	bool waited = !device.writing || WaitForSingleObject ( device.write.event, WIN32_PAD_REST_WAIT ) == WIN32_WAIT_TAKEN;
+
+	if ( !device.told || !waited )
+		return;
+
+	device.asks.clear ( );
+	device.low = 0.0f;
+	device.high = 0.0f;
+	device.dress.left = pad_trigger ( );
+	device.dress.right = pad_trigger ( );
+	device.dirty = true;
+	win32_pad_send ( device );
+
+	if ( device.writing )
+		WaitForSingleObject ( device.write.event, WIN32_PAD_REST_WAIT );
+
+}
+
 void os::win32_pad_close ( pad_hub& hub, int32_t at ) {
 
+	win32_pad_rest ( *hub.devices->open [ at ] );
 	win32_pad_drop ( hub.devices->open [ at ] );
 	hub.devices->open.remove ( at );
 
@@ -374,13 +395,14 @@ void os::win32_pad_send ( pad_device& device ) {
 		device.leaving = stock::move ( device.asks [ 0 ] );
 		device.asks.remove ( 0 );
 
-	} else if ( device.shaken ) {
+	} else if ( device.dirty ) {
 
 		uint8_t made [ HID_PAD_OUTPUT ];
 
 		device.leaving.clear ( );
-		device.leaving.add ( made, hid_pad_shake ( device.pad, device.low, device.high, made ) );
-		device.shaken = false;
+		device.leaving.add ( made, hid_pad_tell ( device.pad, device.low, device.high, device.dress, made ) );
+		device.dirty = false;
+		device.told = true;
 
 	} else {
 

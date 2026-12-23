@@ -39,11 +39,12 @@ void tests::a_shake_reaches_the_pad_and_stops ( check& report ) {
 
 	play::gripping_state of;
 	os::pad_reader pads;
+	input::device_frame held;
 	int64_t at = PAD_HUB_TEST_SECOND;
 
 	auto frame = [ & ] ( bool quiet ) {
 
-		play::gripping_send ( of, pads, quiet, at );
+		play::gripping_send ( of, pads, held, quiet, at );
 		os::pads_reading_poll ( pads, at );
 		at += PAD_HUB_TEST_SECOND / 100;
 
@@ -121,10 +122,48 @@ void tests::a_game_turns_contexts_off_and_reads_actions_by_name ( check& report 
 
 }
 
+void tests::a_game_reads_keys_and_pads_raw_and_dresses_the_pad ( check& report ) {
+
+	play::play_state played;
+	os::pad_reader pads;
+	input::device_frame held;
+	lathe::pad_look seen;
+	os::pad_state& pad = held.pads [ 1 ];
+
+	held.keys [ static_cast < int32_t > ( os::key::W ) ] = true;
+	held.mouse [ static_cast < int32_t > ( os::mouse_button::RIGHT ) ] = true;
+	held.connected [ 1 ] = true;
+	held.families [ 1 ] = os::pad_family::DUALSENSE;
+	os::pad_press ( pad, os::pad_button::DPAD_LEFT, true );
+	os::pad_move ( pad, os::pad_axis::RIGHT_TRIGGER, 0.5f );
+	pad.gyro [ 1 ] = 2.0f;
+	pad.touches [ 1 ] = { true, 7, 0.25f, 0.75f };
+	play::gripping_light ( &played, { 0.0f, 9.0f, __builtin_nanf ( "" ) }, -1 );
+	play::gripping_trigger ( &played, { false, lathe::TRIGGER_BUZZ, 0.5f, 1.0f, 0.75f, __builtin_nanf ( "" ), 1 } );
+	play::gripping_send ( played.gripping, pads, held, false, 0 );
+	report.expect ( play::gripping_down ( &played, "W", false ) && !play::gripping_down ( &played, "S", false ) && !play::gripping_down ( &played, "Sideways", false ), "a key is read by its name" );
+	report.expect ( play::gripping_down ( &played, "right", true ) && !play::gripping_down ( &played, "left", true ) && !play::gripping_down ( &played, "top", true ), "and a mouse button" );
+	report.expect ( play::gripping_pad ( &played, 1, seen ) && seen.connected && seen.make == lathe::PAD_DUALSENSE && seen.down ( lathe::PAD_LEFT ) && !seen.down ( lathe::PAD_SOUTH ) && !seen.down ( 200 ), "a pad tells what it is and which buttons are down" );
+	report.expect ( seen.axes [ lathe::PAD_AXIS_RIGHT_TRIGGER ] == 0.5f && seen.turn.y == 2.0f && seen.fingers [ 1 ].down && seen.fingers [ 1 ].number == 7 && seen.fingers [ 1 ].at.y == 0.75f, "its trigger, how it turns and the finger on its touchpad" );
+	report.expect ( !play::gripping_pad ( &played, 0, seen ) && !play::gripping_pad ( &played, -1, seen ) && !play::gripping_pad ( &played, DEVICES_PADS, seen ), "a seat with no pad, or no seat at all, tells nothing" );
+
+	const os::pad_dress& first = pads.wishes [ 0 ].dress;
+	const os::pad_dress& second = pads.wishes [ 1 ].dress;
+
+	report.expect ( first.lit && first.light [ 0 ] == 0.0f && first.light [ 1 ] == 1.0f && first.light [ 2 ] == 0.0f && second.lit, "a color for every pad is kept between 0 and 1" );
+	report.expect ( first.left.feel == os::trigger_feel::LOOSE && second.left.feel == os::trigger_feel::BUZZ && second.left.strength == 0.75f && second.left.rate == 1.0f && second.right.feel == os::trigger_feel::LOOSE, "and only the left trigger of pad 1 buzzes" );
+	play::gripping_send ( played.gripping, pads, held, true, 0 );
+	report.expect ( second.left.feel == os::trigger_feel::LOOSE && second.lit && !play::gripping_down ( &played, "W", false ) && !play::gripping_pad ( &played, 1, seen ), "while the game is paused or behind another window the trigger is loose and nothing is read" );
+	play::gripping_send ( played.gripping, pads, held, false, 0 );
+	report.expect ( second.left.feel == os::trigger_feel::BUZZ, "and after it buzzes again" );
+
+}
+
 void tests::gripping_tests ( suite& into ) {
 
 	into.add ( "shakes_fade_and_the_strongest_is_felt", shakes_fade_and_the_strongest_is_felt );
 	into.add ( "a_shake_reaches_the_pad_and_stops", a_shake_reaches_the_pad_and_stops );
+	into.add ( "a_game_reads_keys_and_pads_raw_and_dresses_the_pad", a_game_reads_keys_and_pads_raw_and_dresses_the_pad );
 	into.add ( "a_game_turns_contexts_off_and_reads_actions_by_name", a_game_turns_contexts_off_and_reads_actions_by_name );
 
 }

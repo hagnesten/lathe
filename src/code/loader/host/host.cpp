@@ -104,6 +104,10 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.control_context = module_control_context;
 	host.calls.control_read = module_control_read;
 	host.calls.control_shake = module_control_shake;
+	host.calls.control_down = module_control_down;
+	host.calls.control_pad = module_control_pad;
+	host.calls.control_light = module_control_light;
+	host.calls.control_trigger = module_control_trigger;
 
 }
 
@@ -1145,6 +1149,40 @@ void code::module_control_shake ( lathe::context* at, const lathe::pad_shake* on
 
 	if ( out && out->control_shake && one )
 		out->control_shake ( out->desk, *one );
+
+}
+
+bool code::module_control_down ( lathe::context* at, const char* name, bool mouse ) {
+
+	module_output* out = module_output_of ( at );
+
+	return out && out->control_down && name && out->control_down ( out->desk, name, mouse );
+
+}
+
+bool code::module_control_pad ( lathe::context* at, int32_t pad, lathe::pad_look* out ) {
+
+	module_output* output = module_output_of ( at );
+
+	return output && output->control_pad && out && output->control_pad ( output->desk, pad, *out );
+
+}
+
+void code::module_control_light ( lathe::context* at, const lathe::vector3* color, int32_t pad ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->control_light && color )
+		out->control_light ( out->desk, *color, pad );
+
+}
+
+void code::module_control_trigger ( lathe::context* at, const lathe::pad_trigger* one ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->control_trigger && one )
+		out->control_trigger ( out->desk, *one );
 
 }
 

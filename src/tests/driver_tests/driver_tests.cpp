@@ -656,6 +656,33 @@ void tests::driver_record_shake ( void* given, const lathe::pad_shake& one ) {
 
 }
 
+bool tests::driver_record_down ( void*, const char* name, bool mouse ) {
+
+	return !mouse && stock::equal ( name, "W" );
+
+}
+
+bool tests::driver_record_pad ( void*, int32_t pad, lathe::pad_look& out ) {
+
+	out.buttons = pad == 1 ? 1ull << lathe::PAD_START : 0ull;
+
+	return true;
+
+}
+
+void tests::driver_record_light ( void* given, const lathe::vector3& color, int32_t pad ) {
+
+	if ( pad == 1 )
+		static_cast < driver_record* > ( given )->lit = color;
+
+}
+
+void tests::driver_record_trigger ( void* given, const lathe::pad_trigger& one ) {
+
+	static_cast < driver_record* > ( given )->pulled = one;
+
+}
+
 void tests::driver_record_online ( void* given, const lathe::online_request& one ) {
 
 	static_cast < driver_record* > ( given )->asked = one;
@@ -723,7 +750,7 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 		"[[lathe::system ( frame )]]\n"
 		"void gather ( lathe::online party ) {\n\tparty.host ( 28000 );\n}\n"
 		"[[lathe::system ( frame )]]\n"
-		"void grip ( lathe::controls held ) {\n\theld.context_on ( \"car\", false );\n\tif ( held.read ( \"gas\" ).x == 0.5f )\n\t\theld.shake ( 0.25f, 1.0f, 2.0f );\n}\n"
+		"void grip ( lathe::controls held ) {\n\theld.context_on ( \"car\", false );\n\tif ( held.read ( \"gas\" ).x == 0.5f )\n\t\theld.shake ( 0.25f, 1.0f, 2.0f );\n\tif ( held.key ( \"W\" ) && !held.mouse ( \"left\" ) && held.pad ( 1 ).down ( lathe::PAD_START ) ) {\n\t\theld.light ( { 1.0f, 0.5f, 0.0f }, 1 );\n\t\theld.trigger ( { .right = false, .feel = lathe::TRIGGER_SNAP, .from = 0.2f } );\n\t}\n}\n"
 		"[[lathe::system ( draw )]]\n"
 		"void paint ( lathe::query < const lathe::position&, const mover& > shown, const lathe::view& seen, lathe::draw out ) {\n"
 		"\tconst float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };\n"
@@ -782,6 +809,10 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 		host.output.control_context = driver_record_context;
 		host.output.control_read = driver_record_control;
 		host.output.control_shake = driver_record_shake;
+		host.output.control_down = driver_record_down;
+		host.output.control_pad = driver_record_pad;
+		host.output.control_light = driver_record_light;
+		host.output.control_trigger = driver_record_trigger;
 		host.output.rewinder = &seen;
 		host.output.seat_ask = driver_record_seat;
 		host.output.recorder = &seen;
@@ -809,6 +840,7 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 
 			report.expect ( seen.asked.act == lathe::online_act::HOST && seen.asked.port == 28000 && !seen.asked.only_here, "a frame system asks to host a game" );
 			report.expect ( seen.context == "car off" && seen.shaken.low == 0.25f && seen.shaken.high == 1.0f && seen.shaken.seconds == 2.0f && seen.shaken.fade && seen.shaken.pad == -1, "another turns a context off, reads an action by name and shakes the pad" );
+			report.expect ( seen.lit.x == 1.0f && seen.lit.y == 0.5f && !seen.pulled.right && seen.pulled.feel == lathe::TRIGGER_SNAP && seen.pulled.from == 0.2f && seen.pulled.pad == -1, "reads a key and a pad, colors its light and gives a trigger its feel" );
 			report.expect ( seen.marked == "bump 1.5 3.0", "and marks a moment for the recording" );
 			report.expect ( seen.reported == "bump warning bumped 2 of three" || seen.reported == "game::bump warning bumped 2 of three", "and writes a warning to the log" );
 			report.expect ( seen.right == "kick", "a tick system asks what a player may do" );

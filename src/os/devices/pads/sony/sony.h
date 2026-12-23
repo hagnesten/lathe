@@ -32,6 +32,12 @@
 #define SONY_DUALSENSE_OUTPUT 0x02
 #define SONY_DUALSENSE_OUTPUT_SIZE 48
 #define SONY_DUALSENSE_WIRELESS_OUTPUT 0x31
+#define SONY_TRIGGER_SIZE 11
+#define SONY_TRIGGER_ZONES 10
+#define SONY_TRIGGER_LOOSE 0x05
+#define SONY_TRIGGER_STIFF 0x21
+#define SONY_TRIGGER_SNAP 0x25
+#define SONY_TRIGGER_BUZZ 0x26
 #define SONY_GYRO_DEGREES_PER_COUNT 0.06103515625f
 #define SONY_COUNTS_PER_G 8192.0f
 
@@ -60,6 +66,8 @@ namespace os {
 	bool sony_read_basic ( const uint8_t* report, int32_t size, pad_state& state );
 
 	bool dualshock_read ( const uint8_t* report, int32_t size, pad_state& state );
+
+	void dualsense_trigger ( const pad_trigger& how, uint8_t ( &out ) [ SONY_TRIGGER_SIZE ] );
 
 	bool dualsense_read ( const uint8_t* report, int32_t size, pad_state& state );
 

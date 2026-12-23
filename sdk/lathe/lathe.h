@@ -4127,6 +4127,115 @@ namespace lathe {
 
 	};
 
+	enum pad_button : uint32_t {
+
+		PAD_SOUTH,
+		PAD_EAST,
+		PAD_WEST,
+		PAD_NORTH,
+		PAD_LEFT_SHOULDER,
+		PAD_RIGHT_SHOULDER,
+		PAD_LEFT_TRIGGER,
+		PAD_RIGHT_TRIGGER,
+		PAD_SELECT,
+		PAD_START,
+		PAD_HOME,
+		PAD_LEFT_STICK,
+		PAD_RIGHT_STICK,
+		PAD_UP,
+		PAD_DOWN,
+		PAD_LEFT,
+		PAD_RIGHT,
+		PAD_TOUCHPAD,
+		PAD_SHARE,
+		PAD_MUTE,
+		PAD_PADDLE_1,
+		PAD_PADDLE_2,
+		PAD_PADDLE_3,
+		PAD_PADDLE_4,
+		PAD_EXTRA
+
+	};
+
+	enum pad_axis : uint32_t {
+
+		PAD_AXIS_LEFT_X,
+		PAD_AXIS_LEFT_Y,
+		PAD_AXIS_RIGHT_X,
+		PAD_AXIS_RIGHT_Y,
+		PAD_AXIS_LEFT_TRIGGER,
+		PAD_AXIS_RIGHT_TRIGGER,
+		PAD_AXIS_STEER,
+		PAD_AXIS_THROTTLE,
+		PAD_AXIS_BRAKE,
+		PAD_AXIS_CLUTCH,
+		PAD_AXIS_TWIST,
+		PAD_AXIS_SLIDER,
+		PAD_AXES
+
+	};
+
+	enum pad_make : uint32_t {
+
+		PAD_PLAIN,
+		PAD_XBOX,
+		PAD_DUALSHOCK,
+		PAD_DUALSENSE,
+		PAD_SWITCH,
+		PAD_JOYCON_LEFT,
+		PAD_JOYCON_RIGHT
+
+	};
+
+	struct pad_finger {
+
+		bool down = false;
+		int32_t number = 0;
+		vector2 at;
+
+	};
+
+	struct pad_look {
+
+		bool connected = false;
+		bool charging = false;
+		pad_make make = PAD_PLAIN;
+		uint64_t buttons = 0;
+		float axes [ PAD_AXES ] = { };
+		vector3 turn;
+		vector3 push;
+		pad_finger fingers [ 2 ];
+		float battery = -1.0f;
+
+		bool down ( uint32_t button ) const {
+
+			return button < 64 && ( buttons >> button & 1u ) != 0;
+
+		}
+
+	};
+
+	enum trigger_feel : uint32_t {
+
+		TRIGGER_LOOSE,
+		TRIGGER_STIFF,
+		TRIGGER_SNAP,
+		TRIGGER_BUZZ
+
+	};
+
+	struct pad_trigger {
+
+		bool right = true;
+		trigger_feel feel = TRIGGER_LOOSE;
+		float from = 0.0f;
+		float to = 1.0f;
+		float strength = 1.0f;
+		float rate = 30.0f;
+		int32_t pad = -1;
+
+	};
+
 	struct pad_shake {
 
 		float low = 0.0f;
@@ -4212,6 +4321,10 @@ namespace lathe {
 		void ( *control_context ) ( context* at, const char* name, bool on ) = nullptr;
 		bool ( *control_read ) ( context* at, const char* action, control* out ) = nullptr;
 		void ( *control_shake ) ( context* at, const pad_shake* one ) = nullptr;
+		bool ( *control_down ) ( context* at, const char* name, bool mouse ) = nullptr;
+		bool ( *control_pad ) ( context* at, int32_t pad, pad_look* out ) = nullptr;
+		void ( *control_light ) ( context* at, const vector3* color, int32_t pad ) = nullptr;
+		void ( *control_trigger ) ( context* at, const pad_trigger* one ) = nullptr;
 
 	};
 
@@ -6506,6 +6619,43 @@ namespace lathe {
 
 			if ( at->calls->control_shake )
 				at->calls->control_shake ( at, &made );
+
+		}
+
+		bool key ( const char* name ) const {
+
+			return at->calls->control_down && at->calls->control_down ( at, name, false );
+
+		}
+
+		bool mouse ( const char* name ) const {
+
+			return at->calls->control_down && at->calls->control_down ( at, name, true );
+
+		}
+
+		pad_look pad ( int32_t which = 0 ) const {
+
+			pad_look made;
+
+			if ( at->calls->control_pad )
+				at->calls->control_pad ( at, which, &made );
+
+			return made;
+
+		}
+
+		void light ( const vector3& color, int32_t pad = -1 ) const {
+
+			if ( at->calls->control_light )
+				at->calls->control_light ( at, &color, pad );
+
+		}
+
+		void trigger ( const pad_trigger& one ) const {
+
+			if ( at->calls->control_trigger )
+				at->calls->control_trigger ( at, &one );
 
 		}
 

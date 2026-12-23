@@ -126,6 +126,38 @@ namespace os {
 
 	};
 
+	enum class trigger_feel : uint8_t {
+
+		LOOSE,
+		STIFF,
+		SNAP,
+		BUZZ
+
+	};
+
+	struct pad_trigger {
+
+		trigger_feel feel = trigger_feel::LOOSE;
+		float from = 0.0f;
+		float to = 1.0f;
+		float strength = 0.0f;
+		float rate = 0.0f;
+
+		bool operator== ( const pad_trigger& other ) const = default;
+
+	};
+
+	struct pad_dress {
+
+		bool lit = false;
+		float light [ 3 ] = { };
+		pad_trigger left;
+		pad_trigger right;
+
+		bool operator== ( const pad_dress& other ) const = default;
+
+	};
+
 	struct pad_info {
 
 		uint32_t id = 0;
