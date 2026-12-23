@@ -196,17 +196,23 @@
     <Filter Include="src\code\compile\back">
       <UniqueIdentifier>{A018E28B-A681-518B-1FF8-395C6DA30AE7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\code\compile\back\allocate">
-      <UniqueIdentifier>{DE2876CE-31F6-0998-AB3D-0AB4867B64ED}</UniqueIdentifier>
+    <Filter Include="src\code\compile\back\arranging">
+      <UniqueIdentifier>{928B75A5-4A61-E4F6-78A1-1818DFF957EF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\assemble">
       <UniqueIdentifier>{76B34F5E-802E-57DA-C3C6-7F83B0FB3F55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\dividing">
+      <UniqueIdentifier>{BD46576D-E80F-CB91-3A69-D83BCFBD5987}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\encode">
       <UniqueIdentifier>{81F57F51-9B6E-868D-865C-B9D8193D0DE4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\generate">
       <UniqueIdentifier>{DD8D19B1-8D93-7623-398E-FC404761804A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\guards">
+      <UniqueIdentifier>{264D35A8-05BB-574E-148F-470D9E603416}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\landings">
       <UniqueIdentifier>{8B99D8A8-A810-7E19-19DC-D34619FAD998}</UniqueIdentifier>
@@ -216,6 +222,30 @@
     </Filter>
     <Filter Include="src\code\compile\back\machine">
       <UniqueIdentifier>{53E5EBCC-9A20-3F84-FFA2-FE74C703763B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers">
+      <UniqueIdentifier>{46869B99-911B-BDAD-EAC7-724D8413D48E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\accesses">
+      <UniqueIdentifier>{89488C69-9D42-B3F4-B576-37583AD80698}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\copies">
+      <UniqueIdentifier>{BD573B6C-13EC-06DB-3D0A-3BB46F0ECA92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\joining">
+      <UniqueIdentifier>{C2062F6F-6B7D-8865-F51F-594EE3FAD4D5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\pieces">
+      <UniqueIdentifier>{22487FE0-9B87-829B-D117-5332708E4CD8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\placing">
+      <UniqueIdentifier>{3A942627-7C01-456A-C8E3-06C097C623F5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\ranges">
+      <UniqueIdentifier>{6BFBDFD6-49FF-B662-7823-73ADAB671821}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\rounds">
+      <UniqueIdentifier>{C26C73B2-6869-2D22-FE9A-B59A09F1EFFD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\select">
       <UniqueIdentifier>{24EA3663-0998-9EC4-FA5E-633162F9E585}</UniqueIdentifier>
@@ -349,6 +379,9 @@
     <Filter Include="src\code\compile\front\exceptions">
       <UniqueIdentifier>{BD55F4DB-E81E-2D82-5A29-F0F6CBA3E87A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\exceptions\guards">
+      <UniqueIdentifier>{28EE284E-8D50-49EF-C7ED-5B88C5B9CB50}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\exceptions\pads">
       <UniqueIdentifier>{1CC6EB3C-887E-64DA-6B35-7D45B7957CF4}</UniqueIdentifier>
     </Filter>
@@ -372,6 +405,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\expressions\arithmetic">
       <UniqueIdentifier>{79FDBF5C-CF48-CF85-5ABB-052DAA7E1C72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\expressions\atomic_objects">
+      <UniqueIdentifier>{8CCC20C4-16C9-B4EF-D590-47646E72708A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\expressions\atomics">
       <UniqueIdentifier>{066220C3-9E53-F63B-0FEB-E49BA8660E5B}</UniqueIdentifier>
@@ -397,11 +433,20 @@
     <Filter Include="src\code\compile\front\expressions\parse">
       <UniqueIdentifier>{D3DC30DC-EFE4-F029-C815-A58EAC8D2C02}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\expressions\places">
+      <UniqueIdentifier>{6EA0E349-7E26-C630-7B50-0750CC458C15}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\expressions\primary">
       <UniqueIdentifier>{2F905A47-241F-7623-F5AD-951ABDEAC1CC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\expressions\reals">
+      <UniqueIdentifier>{457F1E4E-3F09-998F-68EF-A90D0BDE2532}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\expressions\rest">
       <UniqueIdentifier>{BAE5AEC5-4BB1-49F4-0061-DCC2FB8BF695}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\expressions\rooms">
+      <UniqueIdentifier>{EAC67BB8-B9CD-877B-0B69-C94543CF01A2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\expressions\type_of">
       <UniqueIdentifier>{2269CBBE-6CF9-5E30-AA0B-8A25471724ED}</UniqueIdentifier>
@@ -427,6 +472,9 @@
     <Filter Include="src\code\compile\front\guides">
       <UniqueIdentifier>{AD12D2DD-C0B6-CBE5-DB3F-53D01EE4B1D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\identity">
+      <UniqueIdentifier>{739FB8DE-2B7A-DD96-9AB2-F8C32D4721A0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\immediate">
       <UniqueIdentifier>{3346D9D8-4D9D-0077-885E-20D19EA5F0C0}</UniqueIdentifier>
     </Filter>
@@ -435,6 +483,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\instances">
       <UniqueIdentifier>{A8AB7130-F9F6-2049-DF3B-89B6B755457A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\lanes">
+      <UniqueIdentifier>{55AB379F-4F4E-F425-8DA1-2FCF9EBC8806}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\linkage">
       <UniqueIdentifier>{15E120E0-F783-73B8-14DA-482D62924090}</UniqueIdentifier>
@@ -475,8 +526,14 @@
     <Filter Include="src\code\compile\front\passing">
       <UniqueIdentifier>{8E9ED8E4-7CE9-51EB-9BA6-659C34E61430}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\permission">
+      <UniqueIdentifier>{2A763B94-BD8A-8319-25A4-646CA53AC79F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\possible">
       <UniqueIdentifier>{B705958F-94CD-E03E-BC25-F188CE09F5ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\predefined">
+      <UniqueIdentifier>{91728F4C-A6F9-50A7-45BF-1AB3B29A0868}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\qualify">
       <UniqueIdentifier>{C7DADEE3-08B4-E9BA-2AE1-2AD80E61505C}</UniqueIdentifier>
@@ -598,6 +655,9 @@
     <Filter Include="src\code\compile\front\unit">
       <UniqueIdentifier>{002D6162-4117-DE27-B4B7-ACD72FD8D574}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\vectors">
+      <UniqueIdentifier>{E16BED57-AB82-016E-0982-BA115E221587}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\link">
       <UniqueIdentifier>{B756A8E1-9875-7EE3-7146-B3E3573C7339}</UniqueIdentifier>
     </Filter>
@@ -664,8 +724,20 @@
     <Filter Include="src\code\compile\middle">
       <UniqueIdentifier>{869AD2D5-60A4-BC50-ABA2-EC23F2440BAD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\middle\deciding">
+      <UniqueIdentifier>{FFF6C5B5-6ACD-2670-D1C2-43105BCD0927}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\early_reads">
+      <UniqueIdentifier>{AD0824D8-359F-2FFD-16CD-52B3C8AA2157}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle\evaluate">
       <UniqueIdentifier>{AB879820-F4CE-39F8-0B4D-1D5F02B875D8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\gathering">
+      <UniqueIdentifier>{1568866D-103C-AA31-83B6-7EDEC2FA3972}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\graph">
+      <UniqueIdentifier>{E0F16A71-0E08-AF52-AC9E-0B8509CA3E15}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\inlining">
       <UniqueIdentifier>{5DC869EF-AC2D-1417-F38E-22458442D050}</UniqueIdentifier>
@@ -678,6 +750,12 @@
     </Filter>
     <Filter Include="src\code\compile\middle\optimize">
       <UniqueIdentifier>{8405F63E-5CED-F76D-5646-AB331169C587}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\pairing">
+      <UniqueIdentifier>{9CD93E51-E543-101B-3AC4-CBA19C4EAAA4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\pinning">
+      <UniqueIdentifier>{6CFF921E-54CB-61FD-1A76-DBF9F8E713FA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\repeats">
       <UniqueIdentifier>{0BBC5AC2-290E-23BD-4D94-9E8BA1B1B6A5}</UniqueIdentifier>
@@ -729,6 +807,9 @@
     </Filter>
     <Filter Include="src\code\loader\load">
       <UniqueIdentifier>{57FF0D15-4DB4-6DC6-D263-0455BD5247B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\loader\making">
+      <UniqueIdentifier>{A5620AD0-0C1D-E9EC-39F1-2CC32286F169}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\loader\splitting">
       <UniqueIdentifier>{255DD993-3B27-9981-495E-37B903C7BCF7}</UniqueIdentifier>
@@ -802,8 +883,23 @@
     <Filter Include="src\content\depot\speaking">
       <UniqueIdentifier>{E2637880-8AB3-03C7-3189-6AD45D3445A8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\fetching">
+      <UniqueIdentifier>{5CB8437C-7ED4-28EE-543E-8D2233F8CB48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\fetching\distant">
+      <UniqueIdentifier>{24225BFE-8D5E-98C0-D0E3-8461D60CECF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\fetching\downloads">
+      <UniqueIdentifier>{BE6D84D7-C4EB-D85C-495B-FE77124B5B23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\fetching\web">
+      <UniqueIdentifier>{27EA1A13-F4A0-9283-6E0B-0F8E6D01B29E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\following">
       <UniqueIdentifier>{9EF0A194-BC9B-8AF9-5CA2-E7A138409B61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\grids">
+      <UniqueIdentifier>{104E5337-8F83-A3D1-C992-5B6291AE0F81}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\guests">
       <UniqueIdentifier>{9B0F0BC7-096F-52DA-4CF0-E475894DC6CF}</UniqueIdentifier>
@@ -817,11 +913,17 @@
     <Filter Include="src\content\guests\census">
       <UniqueIdentifier>{FE7F16EE-A5A1-D6C9-7263-0563CCB97A5C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\guests\crates">
+      <UniqueIdentifier>{B3A47FD0-D1FA-8629-85C6-92D442DB0B30}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\guests\sheets">
       <UniqueIdentifier>{B74A5FF9-CC52-2688-4159-5997C054E895}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\guests\turning">
       <UniqueIdentifier>{237C523C-7E15-C39A-C3C3-C0C2ECE53C29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\holding">
+      <UniqueIdentifier>{2F7AF721-BB60-28A2-5442-EF9C45FC30A8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\ids">
       <UniqueIdentifier>{2803A3F3-068D-70BC-B697-15C30D804686}</UniqueIdentifier>
@@ -831,6 +933,9 @@
     </Filter>
     <Filter Include="src\content\intake">
       <UniqueIdentifier>{1272B0FA-5F98-C62D-8CF4-4B942916FAA2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\intros">
+      <UniqueIdentifier>{F3B31471-71EC-EB2A-E496-E0E3FCC43455}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\kinds">
       <UniqueIdentifier>{D69A07A8-C424-5813-5FD6-58CCA8277DF5}</UniqueIdentifier>
@@ -883,11 +988,227 @@
     <Filter Include="src\content\settings\ruling">
       <UniqueIdentifier>{D6630CF8-ECC1-F98F-7B0D-FAC62CC4CDDD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\sheens">
+      <UniqueIdentifier>{8D366ED4-6EE7-3C61-004C-34560B223EF3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\sidecars">
       <UniqueIdentifier>{83BFA34A-B90D-5AF1-6680-FC131EA3F0A9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\teaching">
+      <UniqueIdentifier>{283365BE-44C9-96A1-632E-DB660AEA2115}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\turned">
       <UniqueIdentifier>{26805F84-1489-A021-9E63-FD47CD6A8FBF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\vaulting">
+      <UniqueIdentifier>{E120C9CB-87EE-417E-7F93-EE622725D54E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films">
+      <UniqueIdentifier>{6388591C-6B0E-655B-2EAF-7D2D800BAE83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1">
+      <UniqueIdentifier>{379F14A4-27FF-9245-128E-97326FCEB405}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\bits">
+      <UniqueIdentifier>{89C1D993-FD91-D002-E8F0-5632ABF7E40F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\blocks">
+      <UniqueIdentifier>{B64E08D2-4287-4D61-B33B-5BF70B080709}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\chances">
+      <UniqueIdentifier>{FBF966F6-134C-403F-4003-A9511E68A4B9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\choosing">
+      <UniqueIdentifier>{545B0865-E054-FC69-545E-C987B93D0D02}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\decoding">
+      <UniqueIdentifier>{1CCA3989-D29A-7A61-A7B2-61F42716ED49}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\dering">
+      <UniqueIdentifier>{2C7ACBBA-A327-A51A-3233-8BFD1B762777}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\fields">
+      <UniqueIdentifier>{A6ADDD99-E6E2-ACF8-AEE0-6442E38EBCB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\grain">
+      <UniqueIdentifier>{9E7DCBC5-238F-425E-945A-E9056A599B37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\growing">
+      <UniqueIdentifier>{B716D35B-ED44-7653-A6A6-241C322E4270}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\guessing">
+      <UniqueIdentifier>{D5E148B3-1C10-8E39-8AB7-5C75CCA18AE9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\heading">
+      <UniqueIdentifier>{F3A94D2C-2688-5583-64CD-50CF01798718}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\masking">
+      <UniqueIdentifier>{AD530D96-3079-5008-0E59-9BB2DC0C1DCF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\moving">
+      <UniqueIdentifier>{CA651BB4-9583-3727-871C-9C3BF88E7368}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\pairing">
+      <UniqueIdentifier>{12FF590B-13BD-13EE-649D-80405C13268E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\placing">
+      <UniqueIdentifier>{728C6127-A77E-9E29-C766-B5BE3083F9BD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\residue">
+      <UniqueIdentifier>{F4DA0CFB-1162-0C3A-FCB5-907835E08D60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\restoring">
+      <UniqueIdentifier>{A00885C5-B0AA-6FAE-91B6-9F9E7701713D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\sequencing">
+      <UniqueIdentifier>{1BCF8879-5617-DDC0-9943-165733C46523}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\smoothing">
+      <UniqueIdentifier>{2C7B8B46-3256-57C0-8C24-3596684AAF80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\state">
+      <UniqueIdentifier>{3A61B0F4-05FF-C321-DD69-3F55EF7CD376}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables">
+      <UniqueIdentifier>{770A40A5-07D2-63EB-B72B-A769C530D12E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\filters">
+      <UniqueIdentifier>{D0C254C1-22F0-0986-3F5B-D60C4FDF121D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\first">
+      <UniqueIdentifier>{B050278F-63FB-A43F-2FA8-00E1C691A702}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\levels">
+      <UniqueIdentifier>{1B53CE2C-CFAA-34F3-F7CA-05AE0968D34B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\light">
+      <UniqueIdentifier>{E64AF2C0-0B1E-FC27-AACB-14C15B570EFA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\moves">
+      <UniqueIdentifier>{16568684-9862-43D4-B195-50B20186B7FE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\noise">
+      <UniqueIdentifier>{55D3202D-7B8F-5127-F910-8768A4E65748}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\quants">
+      <UniqueIdentifier>{FDCCE4BF-3329-A3A9-3CFA-543D04408A7B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\shapes">
+      <UniqueIdentifier>{EC7E1711-5D1C-4FDF-7807-D38AC3CD1E01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\tables\strong">
+      <UniqueIdentifier>{D39211CC-8D7E-18BE-6F10-2D5D839DA92A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\turning">
+      <UniqueIdentifier>{A2501275-1723-C483-A5C5-C6B307557C65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\vectors">
+      <UniqueIdentifier>{1470FEBD-D8EC-C569-A091-2412E77AE7D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\walks">
+      <UniqueIdentifier>{339EEF52-FE47-B893-3D79-0FA95A030AA7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\av1\warping">
+      <UniqueIdentifier>{7056B2B1-F6BE-672B-DA97-310BE7F5C9D6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\bitwise">
+      <UniqueIdentifier>{8A043A6C-182A-D6B8-5FA4-EF7CFA46B638}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\coding">
+      <UniqueIdentifier>{0B5D9EF0-9E53-A8C3-0375-59718FD475BB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\coding\pressing">
+      <UniqueIdentifier>{45AE8E24-9345-0F41-2CC5-48484DF236B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\coding\tokens">
+      <UniqueIdentifier>{1561497B-E06D-014E-11FB-79EC53CB5971}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\coding\waves">
+      <UniqueIdentifier>{9C65F903-29FC-FD02-C81E-240C184AA1BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files">
+      <UniqueIdentifier>{2A84356A-9A0C-DF92-3BF9-D21A3D73B75D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\boxes">
+      <UniqueIdentifier>{EBFDB56D-C3B1-3954-0AA5-D76E78451531}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\coded">
+      <UniqueIdentifier>{3357ECD3-0D28-5E22-9DA4-E9391770203C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\ivf">
+      <UniqueIdentifier>{41B9E8B4-4825-54B6-48B8-188F8AD48C65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\matroska">
+      <UniqueIdentifier>{E9742DF4-453D-2518-79D8-389BB9C41D5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\packets">
+      <UniqueIdentifier>{BD836D4F-5C02-65F7-E736-62AB0B8797B2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\plain">
+      <UniqueIdentifier>{E4B6D7DE-C8FB-9E10-A771-D69BC42117D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\reading">
+      <UniqueIdentifier>{CDAF12A0-4B15-1C2A-98AE-AEC95D822BB7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\reel">
+      <UniqueIdentifier>{05F733F9-D1BB-A31C-5A4C-DD33C7089686}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\voicing">
+      <UniqueIdentifier>{97733F2C-891F-4071-912A-105DF5CEA15F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\frame">
+      <UniqueIdentifier>{56416967-16B4-B5BA-D9A0-4661DF62CEA9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\making">
+      <UniqueIdentifier>{BFE7FF29-3F75-F79A-5A06-78C99D63C6DC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\picture">
+      <UniqueIdentifier>{1073C566-63AA-D0B5-3C19-AE60CC3C5135}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\rolling">
+      <UniqueIdentifier>{85902B54-3640-206A-6CCC-91FD4AE9C277}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9">
+      <UniqueIdentifier>{D0D3F2E3-A50B-8B12-E83C-EB1960F69127}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\bits">
+      <UniqueIdentifier>{1BBACC55-D4CE-C0EA-F979-2BDD242D7E55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\blocks">
+      <UniqueIdentifier>{4EB315ED-699A-EEB3-A83F-7FEBF657B1ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\chances">
+      <UniqueIdentifier>{13EC7FCF-8A0D-4EEA-9521-E4EE756171AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\decoding">
+      <UniqueIdentifier>{20F858E2-EB29-AD92-1810-70C094598F53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\edges">
+      <UniqueIdentifier>{38204617-A5CB-CBA3-61FC-C66507D69714}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\heading">
+      <UniqueIdentifier>{D0006062-5879-80D4-0D36-5040A3D0A4AA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\levels">
+      <UniqueIdentifier>{94F51BBB-343D-6BCE-3D83-88DA5DACA44F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\moving">
+      <UniqueIdentifier>{35002F57-11D1-26DF-6616-3500452B98EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\shifting">
+      <UniqueIdentifier>{3C5929D2-454D-B675-F363-31E21DB36B95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\smoothing">
+      <UniqueIdentifier>{0859A2D4-961F-000A-3190-A439EAD3B3E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\state">
+      <UniqueIdentifier>{C1BEB62C-B54F-A305-A864-2E431EB4E087}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\tables">
+      <UniqueIdentifier>{3CEE36A8-F271-8CC6-B67E-9E227F2F9D83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\vp9\turning">
+      <UniqueIdentifier>{BEBFAE4D-91E0-984A-2ADE-089E561D0C67}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts">
       <UniqueIdentifier>{A589902F-281E-E445-9BA6-4F7960CF26D7}</UniqueIdentifier>
@@ -1060,6 +1381,9 @@
     <Filter Include="src\graphics\batches">
       <UniqueIdentifier>{A813B45A-E37B-7449-3171-42363109B84B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\beams">
+      <UniqueIdentifier>{A799D36E-AC96-F02D-58D3-FBD3C120125A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\behind">
       <UniqueIdentifier>{3FFCF635-261F-1F05-DD07-39CA31169A26}</UniqueIdentifier>
     </Filter>
@@ -1138,6 +1462,9 @@
     <Filter Include="src\graphics\pictures">
       <UniqueIdentifier>{B3BDFCB2-67BA-55FD-DA0B-C9287B24B5BF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\pieces">
+      <UniqueIdentifier>{8C3AC55B-D335-C409-5803-EE1A8737B7CC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\post">
       <UniqueIdentifier>{89845BF7-D52F-5DFC-DACF-5BC87D6AFE59}</UniqueIdentifier>
     </Filter>
@@ -1170,6 +1497,9 @@
     </Filter>
     <Filter Include="src\graphics\sheets">
       <UniqueIdentifier>{1F0F8ACF-7DE0-994A-D2C1-EBF0ABC366CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\sights">
+      <UniqueIdentifier>{C80996DF-457B-63EE-B3C4-0B2C97B01804}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\skies">
       <UniqueIdentifier>{57A27DD5-AF1A-2062-27E0-A0BB5591BCFB}</UniqueIdentifier>
@@ -1753,6 +2083,30 @@
     <Filter Include="src\models\flesh">
       <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\forms">
+      <UniqueIdentifier>{921E9ECF-01F7-AE99-39D8-68EE95B27F16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\carving">
+      <UniqueIdentifier>{F73C02C6-6C37-28B4-EBC5-9C307A68CEDA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\curves">
+      <UniqueIdentifier>{FA14F926-85F2-3768-38C9-5B47D956FC5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\facing">
+      <UniqueIdentifier>{8865F133-0E63-9DF5-4BCA-8E4C2B9F8340}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\sewing">
+      <UniqueIdentifier>{46B6CBD2-320B-A984-D785-20DF414F4D8C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\space">
+      <UniqueIdentifier>{8C880EC5-2BB4-06D9-558A-EBC412444024}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\surfaces">
+      <UniqueIdentifier>{591E2D89-D99E-74AF-138F-A932B32AF83F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\forms\weaving">
+      <UniqueIdentifier>{98B55C29-C35A-B223-6AEC-3B4D6D3A1A6F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\gathering">
       <UniqueIdentifier>{127C3FD3-EFAD-E5A3-7089-084BC8BF81DD}</UniqueIdentifier>
     </Filter>
@@ -1761,6 +2115,12 @@
     </Filter>
     <Filter Include="src\models\gltf">
       <UniqueIdentifier>{1BD5D5DE-0F6A-677C-897F-4A26F28D5DB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\ifc">
+      <UniqueIdentifier>{8407A7B6-4036-C59E-A309-65679B63D5D8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\iges">
+      <UniqueIdentifier>{EA0D35A2-2E11-9904-5E74-B0C1022FE273}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\joining">
       <UniqueIdentifier>{4ABB177E-F8D5-8817-9289-CD53BE2090DB}</UniqueIdentifier>
@@ -1773,6 +2133,36 @@
     </Filter>
     <Filter Include="src\models\model">
       <UniqueIdentifier>{27225538-D1CE-A45E-8B3B-AF0D90E7A256}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx">
+      <UniqueIdentifier>{AD17C116-8810-AD2C-662E-98EAD8126D4C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\arithmetic">
+      <UniqueIdentifier>{31EFEF16-61AC-721F-4435-25FBD318FCF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\blends">
+      <UniqueIdentifier>{5E5D42DE-897F-AC3C-49C1-889AB7F54328}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\colors">
+      <UniqueIdentifier>{1AE73CB8-B104-A239-02BE-7638157C672A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\documents">
+      <UniqueIdentifier>{E9D63CA5-103A-5EB1-0EFE-E6BA9905DB71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\networks">
+      <UniqueIdentifier>{2C7D533E-5899-C62E-35FC-516D3AF2032D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\patterns">
+      <UniqueIdentifier>{E47AA103-052D-1206-F278-22E2563D30DD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\picturing">
+      <UniqueIdentifier>{DBAC12EA-42D8-3513-5684-D5846CB16063}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\steps">
+      <UniqueIdentifier>{85783D87-1440-EB05-0BEA-693864D5A028}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\surfaces">
+      <UniqueIdentifier>{153B0F0F-CDC2-51B3-5407-085B10575321}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\obj">
       <UniqueIdentifier>{E751D699-BE05-3942-1A18-8678C7A80A12}</UniqueIdentifier>
@@ -1807,14 +2197,26 @@
     <Filter Include="src\models\polygons">
       <UniqueIdentifier>{5884A88A-3663-6B80-6C56-0AACB88D5641}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\records">
+      <UniqueIdentifier>{FA108963-98ED-0FE0-4643-0B04EA77665F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\shelling">
       <UniqueIdentifier>{AE22BC9D-7611-28FE-FD83-15FD2791D678}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\step">
+      <UniqueIdentifier>{86ACE1C8-C803-7578-EDEA-8793B3BC225D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\stl">
       <UniqueIdentifier>{8C7C6452-C5D8-4FA7-187B-EE75582F2AFE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\stored">
       <UniqueIdentifier>{22E2631D-1DD2-6676-32DE-BB54E2545C01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\swatches">
+      <UniqueIdentifier>{0A4B2D39-AF49-495E-296C-DAEF1A873C66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\tangents">
+      <UniqueIdentifier>{1A16FCDF-D095-2AE6-BB68-97BDD8162B1A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\tds">
       <UniqueIdentifier>{3012F8F1-06EA-BA66-13B7-194C1B450E18}</UniqueIdentifier>
@@ -1866,6 +2268,18 @@
     </Filter>
     <Filter Include="src\models\usd\written">
       <UniqueIdentifier>{9E932843-6624-77F3-1698-9A1A72AAA4B3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\volumes">
+      <UniqueIdentifier>{3CB4ADFA-3990-7824-F842-531FBDEEF045}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\volumes\chunks">
+      <UniqueIdentifier>{E72D09B7-4A74-18E3-A288-09502159F6F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\volumes\grids">
+      <UniqueIdentifier>{C327DA13-A67D-6846-A2EC-634F3CD7CE36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\volumes\surfacing">
+      <UniqueIdentifier>{AE01C515-878F-D37F-A668-03D3B45619B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\wires">
       <UniqueIdentifier>{4C02ADF4-E91F-D99A-8D1A-C37529933466}</UniqueIdentifier>
@@ -1948,8 +2362,14 @@
     <Filter Include="src\net\prediction">
       <UniqueIdentifier>{3BBB78CF-5A00-B1DE-F7F1-EE449F177919}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\prediction\ahead">
+      <UniqueIdentifier>{AA7B4BA1-B0A0-78DC-D8ED-4F9B59E7A53D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\prediction\arrivals">
       <UniqueIdentifier>{B97E5E8D-43CC-98EA-2A63-97C3A978A401}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\prediction\carrying">
+      <UniqueIdentifier>{A9DCD7AA-77DB-B3C7-0EE0-8AA6C2446D87}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net\prediction\inputs">
       <UniqueIdentifier>{C0C1779D-64FB-6F3C-5CDE-5DFA445DF52D}</UniqueIdentifier>
@@ -1998,6 +2418,9 @@
     </Filter>
     <Filter Include="src\net\replication\guessing">
       <UniqueIdentifier>{A6FF9F3C-CA81-3011-795A-3F7D2E8FCEF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\halting">
+      <UniqueIdentifier>{09A4D099-6D1B-B4E3-6AAB-80252854A8B9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net\replication\lending">
       <UniqueIdentifier>{869D0629-A4C3-020B-2374-6B90DF757AD7}</UniqueIdentifier>
@@ -2680,6 +3103,9 @@
     <Filter Include="src\play\enclosure_lines">
       <UniqueIdentifier>{FCAF9F67-4D44-8BB7-0D2B-AB7E62A50361}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\enrolling">
+      <UniqueIdentifier>{A4878FCD-2A7E-D743-3113-394933DED63D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\filming">
       <UniqueIdentifier>{B5C3F03E-DCCB-C5D9-5F36-37B0DC8C9E1B}</UniqueIdentifier>
     </Filter>
@@ -2710,6 +3136,9 @@
     <Filter Include="src\play\hearing">
       <UniqueIdentifier>{033B5809-93E2-5470-7E70-C8E6F55077E8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\heights">
+      <UniqueIdentifier>{47EE4436-A432-58AE-D89D-26893F0E6808}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\hitting">
       <UniqueIdentifier>{69E8B93E-2659-13D4-4EFF-96D045F3D256}</UniqueIdentifier>
     </Filter>
@@ -2721,6 +3150,9 @@
     </Filter>
     <Filter Include="src\play\jointing">
       <UniqueIdentifier>{384B178C-2E92-1814-8BB4-AD0C0BB84135}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\keeping">
+      <UniqueIdentifier>{0D85D3B6-5458-ED6B-6283-1EEA3A7933BF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\latency">
       <UniqueIdentifier>{F22968C1-E19C-A897-D990-CC7BB64087C2}</UniqueIdentifier>
@@ -2764,6 +3196,9 @@
     <Filter Include="src\play\passing">
       <UniqueIdentifier>{F03BBFDB-C0BE-C3E4-FC80-29C12E180222}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\perusing">
+      <UniqueIdentifier>{E49D232E-3372-103A-0943-F5BE02EBDFBC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\photometry">
       <UniqueIdentifier>{2471A46E-C63A-FC8C-B1F8-16BE0A58197D}</UniqueIdentifier>
     </Filter>
@@ -2779,11 +3214,17 @@
     <Filter Include="src\play\pouring">
       <UniqueIdentifier>{640203B3-C27B-C76B-DE86-B0BF522FEE4C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\prelude">
+      <UniqueIdentifier>{334EDBB6-65A5-8FC4-CD0D-1857B7FF383A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\probing">
       <UniqueIdentifier>{A21064EB-6BA2-F093-6C5A-3C3B13359351}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\ragdolling">
       <UniqueIdentifier>{9BB9A5CC-285B-1484-D3E3-13A2EBDBAB5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\reach_lines">
+      <UniqueIdentifier>{8262BD89-40FC-4F6A-1E3C-7C0E71D21D0B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\readout">
       <UniqueIdentifier>{D6ABE1C7-B086-CA8F-11DD-9FEFDDF54B34}</UniqueIdentifier>
@@ -2802,6 +3243,9 @@
     </Filter>
     <Filter Include="src\play\roving">
       <UniqueIdentifier>{F2541589-96D9-8BF5-594E-5864C611ECA1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\screening">
+      <UniqueIdentifier>{BAD8C925-CFD3-12EA-74F9-B0EF56CE640F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\serving">
       <UniqueIdentifier>{D97D6AF8-2A9E-6E12-45BB-C3660112603C}</UniqueIdentifier>
@@ -2868,6 +3312,9 @@
     </Filter>
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\stocking">
+      <UniqueIdentifier>{B7F3D48F-F4CD-A5E2-BDC5-C8A7CD422E39}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\strands">
       <UniqueIdentifier>{E382CD6E-3B30-9DF0-3894-A35984FBBE65}</UniqueIdentifier>
@@ -2964,6 +3411,9 @@
     </Filter>
     <Filter Include="src\program\feeding">
       <UniqueIdentifier>{606AE37E-91CD-1FB6-9129-9004EE9A2CC2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\filming">
+      <UniqueIdentifier>{192AD81E-E3B7-0E7E-C7EE-5197A2BFB2B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
@@ -3087,6 +3537,9 @@
     </Filter>
     <Filter Include="src\ship\bundle">
       <UniqueIdentifier>{419E8D89-C284-9BC3-17BE-00DD82BD6AC5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ship\fetching">
+      <UniqueIdentifier>{BEE56CD4-A649-405E-68BA-37E84CECB11B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ship\history">
       <UniqueIdentifier>{FF96CEA9-9814-2706-3A8D-2AA07EF5DCF9}</UniqueIdentifier>
@@ -3721,6 +4174,9 @@
     <Filter Include="src\tests\adopting_tests">
       <UniqueIdentifier>{A68C4618-0FE6-906D-936E-4AAE7C86316B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ahead_tests">
+      <UniqueIdentifier>{72905D06-F6CB-C703-A8DD-FCBFD5C2BAAF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\alembic_tests">
       <UniqueIdentifier>{83765197-6C47-DA04-455E-61849454C6E1}</UniqueIdentifier>
     </Filter>
@@ -3772,6 +4228,9 @@
     <Filter Include="src\tests\bit_tools">
       <UniqueIdentifier>{017B6AFE-194B-DF61-1E48-8A54B793F819}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\block_order_tests">
+      <UniqueIdentifier>{CB3DDDDD-6E29-1F0B-BE6B-4FBBF31DDEC7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\block_packing_tests">
       <UniqueIdentifier>{F8C3C282-2414-04F7-6F90-AD7A01E6BB19}</UniqueIdentifier>
     </Filter>
@@ -3801,6 +4260,9 @@
     </Filter>
     <Filter Include="src\tests\building_tests">
       <UniqueIdentifier>{83E1C5AB-99A5-9C90-BF7D-6E6AE62C04E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\bumps_tests">
+      <UniqueIdentifier>{571FE085-E71A-E722-2F44-C922716E7169}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\calling_tests">
       <UniqueIdentifier>{090871B4-46B9-E8D3-69E6-079AFCC70D2A}</UniqueIdentifier>
@@ -3904,6 +4366,9 @@
     <Filter Include="src\tests\cutting_tests">
       <UniqueIdentifier>{0802C9A9-333E-692F-CA10-BA6DD3EF86A1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\deciding_tests">
+      <UniqueIdentifier>{AF5FCD0D-D13E-6544-B90C-63308FABDCAE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
     </Filter>
@@ -3918,6 +4383,12 @@
     </Filter>
     <Filter Include="src\tests\desk_tests">
       <UniqueIdentifier>{79D7C578-5CF9-DF4B-2698-9AF6A4F95B79}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\distant_tests">
+      <UniqueIdentifier>{B5917949-EF04-A54B-5F57-DC416C4CC2E0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\dividing_tests">
+      <UniqueIdentifier>{E2ED3B35-36F7-C54A-BA4B-847384DCFB7F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\docking_tests">
       <UniqueIdentifier>{B0EE31AE-9F1E-6A56-1148-655E8FF488AC}</UniqueIdentifier>
@@ -3955,6 +4426,9 @@
     <Filter Include="src\tests\dxf_tests">
       <UniqueIdentifier>{48FB0541-E2CA-8C64-F1DA-0E48C68C809E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\early_reads_tests">
+      <UniqueIdentifier>{CC6A92F1-F317-0C68-04F9-490F1467FB1B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\editing_tests">
       <UniqueIdentifier>{958C5DDF-24FE-C610-CF7A-4EAF19607F83}</UniqueIdentifier>
     </Filter>
@@ -3966,6 +4440,9 @@
     </Filter>
     <Filter Include="src\tests\encoding_tests">
       <UniqueIdentifier>{979812E3-D306-ACF7-0B7F-BA79F47CCA5C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\enrolling_tests">
+      <UniqueIdentifier>{F18D444E-F50F-0E5A-F471-D34CB35F0FAF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
@@ -4003,6 +4480,9 @@
     <Filter Include="src\tests\feeding_tests">
       <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\fetching_tests">
+      <UniqueIdentifier>{04292961-C9DC-60CC-6640-087AF364D698}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\fields_tests">
       <UniqueIdentifier>{21866A11-7AC0-736F-2D6F-873861B09594}</UniqueIdentifier>
     </Filter>
@@ -4014,6 +4494,12 @@
     </Filter>
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\filming_tests">
+      <UniqueIdentifier>{5CDFC001-5F2A-BB72-F103-9D2DDE9FA5AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\films_tests">
+      <UniqueIdentifier>{B8BFCE5B-9D7F-A415-8D95-F78412C4C3BC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\finding_tests">
       <UniqueIdentifier>{11F2630A-08E7-3D90-A352-DB38895742DC}</UniqueIdentifier>
@@ -4066,6 +4552,9 @@
     <Filter Include="src\tests\function_name_tests">
       <UniqueIdentifier>{39341AF6-C359-0E31-F907-20CA97E52B9E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\gathering_tests">
+      <UniqueIdentifier>{9DD5C335-32CA-F739-8EB7-3DD0AF21CC7F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\generator_tests">
       <UniqueIdentifier>{F5F9285E-3DBF-17E1-DF92-DBED25BD93E5}</UniqueIdentifier>
     </Filter>
@@ -4111,8 +4600,14 @@
     <Filter Include="src\tests\graphing_tests">
       <UniqueIdentifier>{D2ECBE28-4092-18BE-7366-AF6ECF572DFE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\grids_tests">
+      <UniqueIdentifier>{D953F406-F9D6-F571-0F3F-1AA836555DD9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\grips_tests">
       <UniqueIdentifier>{458F372C-88FB-B486-0313-E817EF070627}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\guards_tests">
+      <UniqueIdentifier>{AE848436-3837-E3CD-9EEA-561F094B5477}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\guessing_tests">
       <UniqueIdentifier>{7666EBFE-55C7-6C65-5B95-B234F1A479E1}</UniqueIdentifier>
@@ -4125,6 +4620,9 @@
     </Filter>
     <Filter Include="src\tests\guide_tests">
       <UniqueIdentifier>{6125D01E-EF26-F20E-1879-9628337C313D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\halting_tests">
+      <UniqueIdentifier>{B2AEAD6F-09FA-5A1D-D610-C14667D42749}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\handles_tests">
       <UniqueIdentifier>{6823A801-057C-A326-0527-3BF9E9E6C43A}</UniqueIdentifier>
@@ -4141,11 +4639,23 @@
     <Filter Include="src\tests\hearing_tests">
       <UniqueIdentifier>{D6E8C9D5-8711-9854-9CBD-181B2F077155}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\heights_tests">
+      <UniqueIdentifier>{B54D65FD-2588-6C84-B7D8-1F6DA95727D9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\hiding_tests">
       <UniqueIdentifier>{8B201F60-3F2A-B86D-262D-356D7915BB39}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\history_tests">
       <UniqueIdentifier>{510EA005-0724-88E5-5BBE-81596FBAF308}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\holding_tests">
+      <UniqueIdentifier>{881D7E2D-2C0D-AC4D-E36B-0781F77FE180}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\ifc_tests">
+      <UniqueIdentifier>{05BABB4D-1B6A-E439-8DDB-3030A22A14DA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\iges_tests">
+      <UniqueIdentifier>{350D3541-F83E-CF7E-3361-8CD854F6BA61}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\image_files_tests">
       <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
@@ -4155,6 +4665,9 @@
     </Filter>
     <Filter Include="src\tests\interface_tests">
       <UniqueIdentifier>{26EB61A7-BE29-95D0-1D5D-399509FEEF5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\intros_tests">
+      <UniqueIdentifier>{A621DC5E-31F6-952A-858F-76355A39AEC6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\jellies_tests">
       <UniqueIdentifier>{CC960128-4849-21AE-DBD7-6D32A41A6C10}</UniqueIdentifier>
@@ -4201,6 +4714,9 @@
     <Filter Include="src\tests\landing_tests">
       <UniqueIdentifier>{885E4B4F-56A7-DFBF-8E73-DF2617814C7C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\lanes_tests">
+      <UniqueIdentifier>{86D746A0-8D95-20AF-9A48-99D7AD10A510}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\language_tests">
       <UniqueIdentifier>{743EF7B2-AD1C-A819-6A85-A6C921B1EFB7}</UniqueIdentifier>
     </Filter>
@@ -4233,6 +4749,9 @@
     </Filter>
     <Filter Include="src\tests\level_tests">
       <UniqueIdentifier>{AE618AC6-869B-1575-5242-0EAD44437725}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\library_code_tests">
+      <UniqueIdentifier>{F4D0F8E3-2700-6AA1-5464-176D8CFF91D5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\library_form_tests">
       <UniqueIdentifier>{9128080F-70C6-E27D-5280-226BE6EF49AC}</UniqueIdentifier>
@@ -4272,6 +4791,9 @@
     </Filter>
     <Filter Include="src\tests\lobes_tests">
       <UniqueIdentifier>{CB583E05-5099-820E-FF3F-3BE5DBFBA1CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\looking_tests">
+      <UniqueIdentifier>{8A2AAC82-EFDF-A1BE-BEC3-24B44B1231CB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\machining_tests">
       <UniqueIdentifier>{9EE81B93-C699-CA7F-DB64-661260F4F7A2}</UniqueIdentifier>
@@ -4375,6 +4897,9 @@
     <Filter Include="src\tests\mp3_tools">
       <UniqueIdentifier>{A16E733D-477A-A88E-4C6D-E1A41E34DF7C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\mtlx_tests">
+      <UniqueIdentifier>{73C9E023-7F07-5ED7-ABD2-09A03DBDCD13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\muscles_tests">
       <UniqueIdentifier>{1BCD6A0F-EE70-A0F6-24B8-7CA18E88CC8A}</UniqueIdentifier>
     </Filter>
@@ -4399,8 +4924,14 @@
     <Filter Include="src\tests\older_pictures_tests">
       <UniqueIdentifier>{1DF3FFB8-F76D-73A7-CBD9-25A9AABDFADA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\older_tests">
+      <UniqueIdentifier>{1BD86DB1-723F-58A2-6B67-2A039AD6AA4D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\online_tests">
       <UniqueIdentifier>{B72192B3-D5FC-C65C-2E3A-0D3355D712E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\operands_tests">
+      <UniqueIdentifier>{BFA7D8BE-C327-6400-5738-63664B8EB738}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
@@ -4423,6 +4954,9 @@
     <Filter Include="src\tests\pacing_tests">
       <UniqueIdentifier>{E8B79739-940E-F995-94F2-8B8045B6B365}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\packed_films_tests">
+      <UniqueIdentifier>{2232C8F9-FAED-FE13-A899-9B7662FAA56A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\packs_tests">
       <UniqueIdentifier>{689126A9-F1A5-B80C-626F-86EB3556F96C}</UniqueIdentifier>
     </Filter>
@@ -4434,6 +4968,9 @@
     </Filter>
     <Filter Include="src\tests\paging_tests">
       <UniqueIdentifier>{B10F90B9-2780-B5C9-28E8-CAEBD8714D37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\pairing_tests">
+      <UniqueIdentifier>{4E4A7279-5685-EDDB-78E1-1448A9E77CCC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\panels_tests">
       <UniqueIdentifier>{D9489526-5639-0810-6F6F-E74C1CBDB8D5}</UniqueIdentifier>
@@ -4447,11 +4984,20 @@
     <Filter Include="src\tests\parts_tests">
       <UniqueIdentifier>{B5FD5CDC-642F-D9C5-D215-BE365816A608}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\patterning_tests">
+      <UniqueIdentifier>{4CD58CB4-950D-ED31-6C5A-0817480567F1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\patterns_tests">
       <UniqueIdentifier>{4F50BAA6-93D5-DE49-92A4-3D4BC3584A5C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\peers_tests">
       <UniqueIdentifier>{8EC1DB7A-9598-FB20-0B68-1C46FBA242A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\permission_tests">
+      <UniqueIdentifier>{D3714B46-6447-4E61-1525-D04A74C61CE5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\perusing_tests">
+      <UniqueIdentifier>{D3BBA16A-6B1F-5280-181E-9087579D12C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\photometry_tests">
       <UniqueIdentifier>{623B6DE7-8876-0612-F2D2-C24C00688238}</UniqueIdentifier>
@@ -4491,6 +5037,9 @@
     </Filter>
     <Filter Include="src\tests\pouring_tests">
       <UniqueIdentifier>{71B8AA0A-C722-6F1B-176B-34E56EFD12B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\predefined_tests">
+      <UniqueIdentifier>{5E67387C-8F6A-D011-D940-8337450AE146}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\prediction_tests">
       <UniqueIdentifier>{0B8A186C-A676-6C81-60D2-6D74F6023B65}</UniqueIdentifier>
@@ -4543,6 +5092,9 @@
     <Filter Include="src\tests\ragdoll_tests">
       <UniqueIdentifier>{43C31AA0-ED0D-C887-6F7D-F482B930960B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\random_program_tests">
+      <UniqueIdentifier>{0B5C21D4-4B11-41AF-AE60-FDD76357085D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\raster_tests">
       <UniqueIdentifier>{81A15C37-EB0B-8679-799E-71155244A2AD}</UniqueIdentifier>
     </Filter>
@@ -4572,6 +5124,9 @@
     </Filter>
     <Filter Include="src\tests\reflections_tests">
       <UniqueIdentifier>{B13DAB81-D5BF-6AE3-CF1F-376519A78AFC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\registers_tests">
+      <UniqueIdentifier>{2906FE00-96E3-39BD-7F35-395CF90A05FB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\registry_tests">
       <UniqueIdentifier>{8E17F9F3-ECAE-573C-693C-BDEE95CFD633}</UniqueIdentifier>
@@ -4608,6 +5163,9 @@
     </Filter>
     <Filter Include="src\tests\roving_tests">
       <UniqueIdentifier>{C6E1B15D-0224-D588-75DE-F0298B486AF1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\rows_tests">
+      <UniqueIdentifier>{601A6550-A96B-38DC-D19D-07BA0EEF4102}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\ruling_tests">
       <UniqueIdentifier>{741F4516-735C-9FE5-AB48-D4EB0EEB04EC}</UniqueIdentifier>
@@ -4789,6 +5347,9 @@
     <Filter Include="src\tests\steadying_tests">
       <UniqueIdentifier>{89A2141A-0612-442A-AC81-A970B8A3A53F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\step_tests">
+      <UniqueIdentifier>{3AAED16A-B41F-CECD-62B7-ABFDDE7D2703}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stepping_tests">
       <UniqueIdentifier>{5A61654B-20B5-298B-6B49-E1450185DD62}</UniqueIdentifier>
     </Filter>
@@ -4834,8 +5395,14 @@
     <Filter Include="src\tests\surround_tests">
       <UniqueIdentifier>{19B9E3FF-C606-5193-7719-2156C7067D80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\swatches_tests">
+      <UniqueIdentifier>{DC486110-39FE-9D4D-C2EC-2F54AE9DC6DA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\swaying_tests">
       <UniqueIdentifier>{BDA7C563-5500-EDB8-B1D2-4FE80379C6B3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\switching_tests">
+      <UniqueIdentifier>{C35D015C-DB59-8162-0FCF-EEC7B97558F4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\system_layout_tests">
       <UniqueIdentifier>{D8123FD6-FBEF-5AF3-3AAB-4FD7259184D1}</UniqueIdentifier>
@@ -4848,6 +5415,9 @@
     </Filter>
     <Filter Include="src\tests\tables_text_tests">
       <UniqueIdentifier>{50EF2D41-DD0C-324B-5FA2-C550ECFC0911}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tags_tests">
+      <UniqueIdentifier>{154254E0-0780-5E81-3D36-A85D6B284C48}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\tailing_tests">
       <UniqueIdentifier>{0162EDBD-869D-9701-ECF5-6B6BDB400F0A}</UniqueIdentifier>
@@ -4870,6 +5440,9 @@
     <Filter Include="src\tests\tds_tests">
       <UniqueIdentifier>{551BFF92-187B-79A1-AA9C-D1E1CF9E1486}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\teaching_tests">
+      <UniqueIdentifier>{C78D687A-2584-9B0F-CA5A-7AA407E307E2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\telling_tests">
       <UniqueIdentifier>{D56AE94B-FFB1-3232-803B-DEAFD85494C2}</UniqueIdentifier>
     </Filter>
@@ -4888,6 +5461,9 @@
     <Filter Include="src\tests\thinning_tests">
       <UniqueIdentifier>{7BC67FD4-1D21-74AB-8F86-66D23462ACD8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\thread_variable_tests">
+      <UniqueIdentifier>{C66BA2E6-5312-5898-BB2D-7FA96C9ACFF0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
     </Filter>
@@ -4896,6 +5472,9 @@
     </Filter>
     <Filter Include="src\tests\tiff_tests">
       <UniqueIdentifier>{E0F071D6-BC64-BFB1-98BD-34925B218B57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tiled_films_tests">
+      <UniqueIdentifier>{37794B63-E36B-46E3-C925-E2AA097CF1ED}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\tiled_tests">
       <UniqueIdentifier>{B22B4751-E805-1A30-93A6-AB4C4C280DDC}</UniqueIdentifier>
@@ -4948,8 +5527,17 @@
     <Filter Include="src\tests\variants_tests">
       <UniqueIdentifier>{DD7C3A42-B3DC-DADE-C643-ABFFDE487B7E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\vaults_tests">
+      <UniqueIdentifier>{ACDD12A8-BA03-1FCC-C349-0AE047BA9309}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\vector_code_tests">
+      <UniqueIdentifier>{90B17796-4FD5-2D44-FC14-0820F408F19F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\vehicles_tests">
       <UniqueIdentifier>{3EB5871F-EB31-2164-3C2D-29FD1F732E68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\volumes_tests">
+      <UniqueIdentifier>{347D1A9F-776B-E969-4005-D9C6D98BEE90}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\vorbis_data">
       <UniqueIdentifier>{6EC0CB01-2618-9B38-58CA-40B7F3152964}</UniqueIdentifier>
@@ -4990,6 +5578,9 @@
     <Filter Include="src\tests\weighing_tests">
       <UniqueIdentifier>{AF914E9B-1858-0933-617F-85D9267D846B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\whole_build_tests">
+      <UniqueIdentifier>{4E623480-969C-3B36-E787-4048B64B67C4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\wide_tests">
       <UniqueIdentifier>{B102784B-CB76-A87C-0578-5BC2A7A990E1}</UniqueIdentifier>
     </Filter>
@@ -5007,6 +5598,9 @@
     </Filter>
     <Filter Include="src\tests\window_tests">
       <UniqueIdentifier>{CE249E85-BEEB-0568-0B83-BFACC9D769F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\windows_code_tests">
+      <UniqueIdentifier>{ADADB756-C903-56B7-3D6A-262DCB9C9E5D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\windows_note_tests">
       <UniqueIdentifier>{D0342AB3-9146-4A30-A9D7-13EBA9E28D25}</UniqueIdentifier>
@@ -5179,6 +5773,9 @@
     <Filter Include="src\workshop\filling">
       <UniqueIdentifier>{DE6473EB-9CE4-8A63-6A69-60343C7C5F16}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\filming">
+      <UniqueIdentifier>{8BA90A96-5C9C-86C5-4C93-8D449803ACB7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
     </Filter>
@@ -5227,6 +5824,9 @@
     <Filter Include="src\workshop\interfacing">
       <UniqueIdentifier>{6CD43AF0-0956-9A14-5046-E4AD0DF856A9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\introducing">
+      <UniqueIdentifier>{D9B6A623-A13B-0431-471C-D32EE7AC410D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
     </Filter>
@@ -5241,6 +5841,9 @@
     </Filter>
     <Filter Include="src\workshop\labeling">
       <UniqueIdentifier>{F8D78A2E-85E7-A0E4-D49C-65FB76C770E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\latching">
+      <UniqueIdentifier>{FD2902E7-88A8-BB9F-8E6F-080B1F04A8C8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\layering">
       <UniqueIdentifier>{8A83035F-72ED-E35B-AA89-F18BC4CA77F5}</UniqueIdentifier>
@@ -5260,6 +5863,9 @@
     <Filter Include="src\workshop\logbook">
       <UniqueIdentifier>{5A5AC71E-A20F-F404-D053-43A171568EE2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\looking">
+      <UniqueIdentifier>{EB06E1A5-35D1-CF4D-603E-C61A2C364DE8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\machining">
       <UniqueIdentifier>{04C311C5-9FB2-0167-66C9-150CA674A6D1}</UniqueIdentifier>
     </Filter>
@@ -5271,6 +5877,9 @@
     </Filter>
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\measuring">
+      <UniqueIdentifier>{207FFB3B-707A-948C-31AF-D1947D062AEA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\merging">
       <UniqueIdentifier>{ECCC01F0-AA05-7954-323C-01D06669B9B8}</UniqueIdentifier>
@@ -5310,6 +5919,9 @@
     </Filter>
     <Filter Include="src\workshop\parting">
       <UniqueIdentifier>{CEABD4BE-24BB-0C9C-50E2-0F185223A535}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\patterning">
+      <UniqueIdentifier>{A3253823-1BD7-D06A-67F8-944C1C083A25}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\picking">
       <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
@@ -5356,6 +5968,9 @@
     <Filter Include="src\workshop\resting">
       <UniqueIdentifier>{0E6AC1EA-11E2-4DA4-6243-5E3B62357CBD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\retaining">
+      <UniqueIdentifier>{3548E287-A8D7-38C2-3A24-EA755EC65030}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\revising">
       <UniqueIdentifier>{C19B7E8E-8ECA-750E-7A43-3A8F0A473386}</UniqueIdentifier>
     </Filter>
@@ -5364,6 +5979,9 @@
     </Filter>
     <Filter Include="src\workshop\roving">
       <UniqueIdentifier>{C9949155-A357-B119-F5E2-3020D320DF2C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\rows">
+      <UniqueIdentifier>{B2DD2C29-CCCF-FD0E-24A2-62FF29A45B30}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\ruling">
       <UniqueIdentifier>{15A1B49C-B4E8-C2A7-788D-1FE967B97411}</UniqueIdentifier>
@@ -5419,6 +6037,15 @@
     <Filter Include="src\workshop\surfacing">
       <UniqueIdentifier>{91C673C0-EFC7-8917-99D8-9940B2A0E80E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\swatches">
+      <UniqueIdentifier>{3A767DED-E4BD-001C-59EA-5FBB3AC5A4EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\switching">
+      <UniqueIdentifier>{F7CC59BB-D753-0E82-1469-CF41D4B0BE37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\tagging">
+      <UniqueIdentifier>{375B6205-513C-5095-7A37-BA9FA0BDFC6D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\takes">
       <UniqueIdentifier>{F61624EE-A114-2FF2-1D5D-77F3600212D4}</UniqueIdentifier>
     </Filter>
@@ -5448,6 +6075,9 @@
     </Filter>
     <Filter Include="src\workshop\unseen">
       <UniqueIdentifier>{CD31D0CA-3373-EE1C-FA3C-0D041319BE61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\vaults">
+      <UniqueIdentifier>{9C271794-43FB-AE98-AE39-15B52DF4BD0A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\versioning">
       <UniqueIdentifier>{2A9C1EA8-F917-B890-807A-945AB1F5F363}</UniqueIdentifier>
@@ -5566,11 +6196,17 @@
     <Filter Include="src\workshop\views\joints">
       <UniqueIdentifier>{53F5A4C1-FD2E-FD9D-D26C-BF7670598B9F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\lamps">
+      <UniqueIdentifier>{6803C6A2-4269-F3B1-DC31-CF2FB833458F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\layers">
       <UniqueIdentifier>{3F3B84BE-CD67-548E-2F98-0E3D23494AD5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\leaving">
       <UniqueIdentifier>{9FD30289-5347-3DEF-EDAA-71DAB21E4043}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\leftovers">
+      <UniqueIdentifier>{8DCFBAEE-3CE0-60BF-5FE5-AC7158D41D0B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\log">
       <UniqueIdentifier>{629846FD-C4AF-9797-267C-755512E0332F}</UniqueIdentifier>
@@ -5580,6 +6216,9 @@
     </Filter>
     <Filter Include="src\workshop\views\material">
       <UniqueIdentifier>{A09120A6-3DC8-A23B-446B-3E89BC0FD1F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\measure">
+      <UniqueIdentifier>{865D5A1F-F464-A70A-11CF-2A5AC6CEC727}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\mixer">
       <UniqueIdentifier>{A5782B3C-F9CC-EF03-497C-DA4156722F51}</UniqueIdentifier>
@@ -5632,6 +6271,9 @@
     <Filter Include="src\workshop\views\roving">
       <UniqueIdentifier>{D4EF91F2-66C7-78E4-F750-D75EC39D16D3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\rows">
+      <UniqueIdentifier>{CC44C08D-1A23-99AA-D742-F02A04D5E312}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
     </Filter>
@@ -5673,6 +6315,9 @@
     </Filter>
     <Filter Include="src\workshop\views\tutorial">
       <UniqueIdentifier>{AF3DA3D9-3EC6-0835-C281-369EFB66B02A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\viewer">
+      <UniqueIdentifier>{732A0116-EECE-9EB8-5573-70B525E130BB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\wave">
       <UniqueIdentifier>{88005C0B-4123-D69E-5FA6-CCC9A639F8A6}</UniqueIdentifier>
@@ -5740,6 +6385,9 @@
     <Filter Include="src\world\layouts\drawing_2d">
       <UniqueIdentifier>{5F937E51-A73A-602C-3C06-781CECCD8648}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\layouts\filming">
+      <UniqueIdentifier>{07106104-1505-AE59-7C86-69A04190065F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\layouts\flattening">
       <UniqueIdentifier>{DA3C6E0E-2B4F-BE4A-B85E-3D2633469945}</UniqueIdentifier>
     </Filter>
@@ -5776,6 +6424,9 @@
     <Filter Include="src\world\layouts\values">
       <UniqueIdentifier>{B113EA3E-127D-14CC-8E19-672C57559DE3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\leftovers">
+      <UniqueIdentifier>{7D5D1386-B8D0-511D-C9E0-2C0AAFB1F2B6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\lines">
       <UniqueIdentifier>{3DB0E2CC-CA03-53B9-0426-2ACC510A8921}</UniqueIdentifier>
     </Filter>
@@ -5790,6 +6441,9 @@
     </Filter>
     <Filter Include="src\world\links\transforms">
       <UniqueIdentifier>{A7743B26-6781-6EB0-473E-86818CBD9BCB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\older">
+      <UniqueIdentifier>{CDCA050B-9C06-CD32-2819-3AFE827CB9E7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\patterns">
       <UniqueIdentifier>{FDBF062B-8A6E-B9B8-E83F-C32A90EAA4FA}</UniqueIdentifier>
@@ -5812,6 +6466,9 @@
     <Filter Include="src\world\resources">
       <UniqueIdentifier>{1B7E37F3-4708-B726-5AA2-9B71F2FC5D2E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\rosters">
+      <UniqueIdentifier>{1C92D594-4ECD-75EA-3231-2AF6BAF82F50}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\scenes">
       <UniqueIdentifier>{1D046FBA-2FD3-7E2B-B86B-FEC506741ECA}</UniqueIdentifier>
     </Filter>
@@ -5832,6 +6489,9 @@
     </Filter>
     <Filter Include="src\world\tables">
       <UniqueIdentifier>{F4F775DE-380B-6A39-556C-7AA5250A1079}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\tags">
+      <UniqueIdentifier>{7FFAB573-49E0-AB51-8514-36A2F2377BD8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\types">
       <UniqueIdentifier>{A5E3F5BD-5E6F-8774-18D5-1C20506B6F90}</UniqueIdentifier>
@@ -6006,17 +6666,23 @@
     <ClCompile Include="src\code\build\workspaces\workspaces.cpp">
       <Filter>src\code\build\workspaces</Filter>
     </ClCompile>
-    <ClCompile Include="src\code\compile\back\allocate\allocate.cpp">
-      <Filter>src\code\compile\back\allocate</Filter>
+    <ClCompile Include="src\code\compile\back\arranging\arranging.cpp">
+      <Filter>src\code\compile\back\arranging</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp">
       <Filter>src\code\compile\back\assemble</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\dividing\dividing.cpp">
+      <Filter>src\code\compile\back\dividing</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\encode\encode.cpp">
       <Filter>src\code\compile\back\encode</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\generate\generate.cpp">
       <Filter>src\code\compile\back\generate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\guards\guards.cpp">
+      <Filter>src\code\compile\back\guards</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\landings\landings.cpp">
       <Filter>src\code\compile\back\landings</Filter>
@@ -6026,6 +6692,27 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\back\machine\machine.cpp">
       <Filter>src\code\compile\back\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\accesses\accesses.cpp">
+      <Filter>src\code\compile\back\registers\accesses</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\copies\copies.cpp">
+      <Filter>src\code\compile\back\registers\copies</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\joining\joining.cpp">
+      <Filter>src\code\compile\back\registers\joining</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\pieces\pieces.cpp">
+      <Filter>src\code\compile\back\registers\pieces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\placing\placing.cpp">
+      <Filter>src\code\compile\back\registers\placing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\ranges\ranges.cpp">
+      <Filter>src\code\compile\back\registers\ranges</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\rounds\rounds.cpp">
+      <Filter>src\code\compile\back\registers\rounds</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\select\select.cpp">
       <Filter>src\code\compile\back\select</Filter>
@@ -6141,6 +6828,9 @@
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp">
       <Filter>src\code\compile\front\dynamic</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\exceptions\guards\guards.cpp">
+      <Filter>src\code\compile\front\exceptions\guards</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\exceptions\pads\pads.cpp">
       <Filter>src\code\compile\front\exceptions\pads</Filter>
     </ClCompile>
@@ -6161,6 +6851,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\arithmetic\arithmetic.cpp">
       <Filter>src\code\compile\front\expressions\arithmetic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\atomic_objects\atomic_objects.cpp">
+      <Filter>src\code\compile\front\expressions\atomic_objects</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\atomics\atomics.cpp">
       <Filter>src\code\compile\front\expressions\atomics</Filter>
@@ -6186,11 +6879,20 @@
     <ClCompile Include="src\code\compile\front\expressions\parse\parse.cpp">
       <Filter>src\code\compile\front\expressions\parse</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\places\places.cpp">
+      <Filter>src\code\compile\front\expressions\places</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\primary\primary.cpp">
       <Filter>src\code\compile\front\expressions\primary</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\reals\reals.cpp">
+      <Filter>src\code\compile\front\expressions\reals</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\rest\rest.cpp">
       <Filter>src\code\compile\front\expressions\rest</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\rooms\rooms.cpp">
+      <Filter>src\code\compile\front\expressions\rooms</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\type_of\type_of.cpp">
       <Filter>src\code\compile\front\expressions\type_of</Filter>
@@ -6213,6 +6915,9 @@
     <ClCompile Include="src\code\compile\front\guides\guides.cpp">
       <Filter>src\code\compile\front\guides</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\identity\identity.cpp">
+      <Filter>src\code\compile\front\identity</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp">
       <Filter>src\code\compile\front\immediate</Filter>
     </ClCompile>
@@ -6221,6 +6926,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\instances\instances.cpp">
       <Filter>src\code\compile\front\instances</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\lanes\lanes.cpp">
+      <Filter>src\code\compile\front\lanes</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\linkage\linkage.cpp">
       <Filter>src\code\compile\front\linkage</Filter>
@@ -6261,8 +6969,14 @@
     <ClCompile Include="src\code\compile\front\passing\passing.cpp">
       <Filter>src\code\compile\front\passing</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\permission\permission.cpp">
+      <Filter>src\code\compile\front\permission</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\possible\possible.cpp">
       <Filter>src\code\compile\front\possible</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\predefined\predefined.cpp">
+      <Filter>src\code\compile\front\predefined</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp">
       <Filter>src\code\compile\front\qualify</Filter>
@@ -6372,6 +7086,9 @@
     <ClCompile Include="src\code\compile\front\types\types.cpp">
       <Filter>src\code\compile\front\types</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\vectors\vectors.cpp">
+      <Filter>src\code\compile\front\vectors</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\link\archives\archives.cpp">
       <Filter>src\code\compile\link\archives</Filter>
     </ClCompile>
@@ -6429,8 +7146,20 @@
     <ClCompile Include="src\code\compile\link\system\system.cpp">
       <Filter>src\code\compile\link\system</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\middle\deciding\deciding.cpp">
+      <Filter>src\code\compile\middle\deciding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\early_reads\early_reads.cpp">
+      <Filter>src\code\compile\middle\early_reads</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp">
       <Filter>src\code\compile\middle\evaluate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\gathering\gathering.cpp">
+      <Filter>src\code\compile\middle\gathering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\graph\graph.cpp">
+      <Filter>src\code\compile\middle\graph</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\inlining\inlining.cpp">
       <Filter>src\code\compile\middle\inlining</Filter>
@@ -6443,6 +7172,12 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\pairing\pairing.cpp">
+      <Filter>src\code\compile\middle\pairing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\pinning\pinning.cpp">
+      <Filter>src\code\compile\middle\pinning</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\repeats\repeats.cpp">
       <Filter>src\code\compile\middle\repeats</Filter>
@@ -6488,6 +7223,9 @@
     </ClCompile>
     <ClCompile Include="src\code\loader\load\load.cpp">
       <Filter>src\code\loader\load</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\loader\making\making.cpp">
+      <Filter>src\code\loader\making</Filter>
     </ClCompile>
     <ClCompile Include="src\code\loader\splitting\splitting.cpp">
       <Filter>src\code\loader\splitting</Filter>
@@ -6549,8 +7287,20 @@
     <ClCompile Include="src\content\depot\speaking\speaking.cpp">
       <Filter>src\content\depot\speaking</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\fetching\distant\distant.cpp">
+      <Filter>src\content\fetching\distant</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\fetching\downloads\downloads.cpp">
+      <Filter>src\content\fetching\downloads</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\fetching\web\web.cpp">
+      <Filter>src\content\fetching\web</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\following\following.cpp">
       <Filter>src\content\following</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\grids\grids.cpp">
+      <Filter>src\content\grids</Filter>
     </ClCompile>
     <ClCompile Include="src\content\guests\bringing\bringing.cpp">
       <Filter>src\content\guests\bringing</Filter>
@@ -6561,11 +7311,17 @@
     <ClCompile Include="src\content\guests\census\census.cpp">
       <Filter>src\content\guests\census</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\guests\crates\crates.cpp">
+      <Filter>src\content\guests\crates</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\guests\sheets\sheets.cpp">
       <Filter>src\content\guests\sheets</Filter>
     </ClCompile>
     <ClCompile Include="src\content\guests\turning\turning.cpp">
       <Filter>src\content\guests\turning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\holding\holding.cpp">
+      <Filter>src\content\holding</Filter>
     </ClCompile>
     <ClCompile Include="src\content\ids\ids.cpp">
       <Filter>src\content\ids</Filter>
@@ -6575,6 +7331,9 @@
     </ClCompile>
     <ClCompile Include="src\content\intake\intake.cpp">
       <Filter>src\content\intake</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\intros\intros.cpp">
+      <Filter>src\content\intros</Filter>
     </ClCompile>
     <ClCompile Include="src\content\kinds\kinds.cpp">
       <Filter>src\content\kinds</Filter>
@@ -6621,11 +7380,194 @@
     <ClCompile Include="src\content\settings\ruling\ruling.cpp">
       <Filter>src\content\settings\ruling</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\sheens\sheens.cpp">
+      <Filter>src\content\sheens</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
       <Filter>src\content\sidecars</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\teaching\teaching.cpp">
+      <Filter>src\content\teaching</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\turned\turned.cpp">
       <Filter>src\content\turned</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\vaulting\vaulting.cpp">
+      <Filter>src\content\vaulting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\bits\bits.cpp">
+      <Filter>src\films\av1\bits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\blocks\blocks.cpp">
+      <Filter>src\films\av1\blocks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\choosing\choosing.cpp">
+      <Filter>src\films\av1\choosing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\decoding\decoding.cpp">
+      <Filter>src\films\av1\decoding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\dering\dering.cpp">
+      <Filter>src\films\av1\dering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\fields\fields.cpp">
+      <Filter>src\films\av1\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\grain\grain.cpp">
+      <Filter>src\films\av1\grain</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\growing\growing.cpp">
+      <Filter>src\films\av1\growing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\guessing\guessing.cpp">
+      <Filter>src\films\av1\guessing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\heading\heading.cpp">
+      <Filter>src\films\av1\heading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\masking\masking.cpp">
+      <Filter>src\films\av1\masking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\moving\moving.cpp">
+      <Filter>src\films\av1\moving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\pairing\pairing.cpp">
+      <Filter>src\films\av1\pairing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\placing\placing.cpp">
+      <Filter>src\films\av1\placing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\residue\residue.cpp">
+      <Filter>src\films\av1\residue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\restoring\restoring.cpp">
+      <Filter>src\films\av1\restoring</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\sequencing\sequencing.cpp">
+      <Filter>src\films\av1\sequencing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\smoothing\smoothing.cpp">
+      <Filter>src\films\av1\smoothing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\filters\filters.cpp">
+      <Filter>src\films\av1\tables\filters</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\first\first.cpp">
+      <Filter>src\films\av1\tables\first</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\levels\levels.cpp">
+      <Filter>src\films\av1\tables\levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\light\light.cpp">
+      <Filter>src\films\av1\tables\light</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\moves\moves.cpp">
+      <Filter>src\films\av1\tables\moves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\noise\noise.cpp">
+      <Filter>src\films\av1\tables\noise</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\quants\quants.cpp">
+      <Filter>src\films\av1\tables\quants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\shapes\shapes.cpp">
+      <Filter>src\films\av1\tables\shapes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\tables\strong\strong.cpp">
+      <Filter>src\films\av1\tables\strong</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\turning\turning.cpp">
+      <Filter>src\films\av1\turning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\vectors\vectors.cpp">
+      <Filter>src\films\av1\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\av1\warping\warping.cpp">
+      <Filter>src\films\av1\warping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\bitwise\bitwise.cpp">
+      <Filter>src\films\bitwise</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\coding\pressing\pressing.cpp">
+      <Filter>src\films\coding\pressing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\coding\tokens\tokens.cpp">
+      <Filter>src\films\coding\tokens</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\coding\waves\waves.cpp">
+      <Filter>src\films\coding\waves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\boxes\boxes.cpp">
+      <Filter>src\films\files\boxes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\coded\coded.cpp">
+      <Filter>src\films\files\coded</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\ivf\ivf.cpp">
+      <Filter>src\films\files\ivf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\matroska\matroska.cpp">
+      <Filter>src\films\files\matroska</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\packets\packets.cpp">
+      <Filter>src\films\files\packets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\plain\plain.cpp">
+      <Filter>src\films\files\plain</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\reading\reading.cpp">
+      <Filter>src\films\files\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\reel\reel.cpp">
+      <Filter>src\films\files\reel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\voicing\voicing.cpp">
+      <Filter>src\films\files\voicing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\frame\frame.cpp">
+      <Filter>src\films\frame</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\making\making.cpp">
+      <Filter>src\films\making</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\rolling\rolling.cpp">
+      <Filter>src\films\rolling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\bits\bits.cpp">
+      <Filter>src\films\vp9\bits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\blocks\blocks.cpp">
+      <Filter>src\films\vp9\blocks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\chances\chances.cpp">
+      <Filter>src\films\vp9\chances</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\decoding\decoding.cpp">
+      <Filter>src\films\vp9\decoding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\edges\edges.cpp">
+      <Filter>src\films\vp9\edges</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\heading\heading.cpp">
+      <Filter>src\films\vp9\heading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\levels\levels.cpp">
+      <Filter>src\films\vp9\levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\moving\moving.cpp">
+      <Filter>src\films\vp9\moving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\shifting\shifting.cpp">
+      <Filter>src\films\vp9\shifting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\smoothing\smoothing.cpp">
+      <Filter>src\films\vp9\smoothing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\tables\tables.cpp">
+      <Filter>src\films\vp9\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\vp9\turning\turning.cpp">
+      <Filter>src\films\vp9\turning</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp">
       <Filter>src\fonts\builtin\icons</Filter>
@@ -6750,6 +7692,9 @@
     <ClCompile Include="src\graphics\batches\batches.cpp">
       <Filter>src\graphics\batches</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\beams\beams.cpp">
+      <Filter>src\graphics\beams</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\behind\behind.cpp">
       <Filter>src\graphics\behind</Filter>
     </ClCompile>
@@ -6828,6 +7773,9 @@
     <ClCompile Include="src\graphics\pictures\pictures.cpp">
       <Filter>src\graphics\pictures</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\pieces\pieces.cpp">
+      <Filter>src\graphics\pieces</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\post\post.cpp">
       <Filter>src\graphics\post</Filter>
     </ClCompile>
@@ -6860,6 +7808,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\sheets\sheets.cpp">
       <Filter>src\graphics\sheets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\sights\sights.cpp">
+      <Filter>src\graphics\sights</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\skies\skies.cpp">
       <Filter>src\graphics\skies</Filter>
@@ -7371,6 +8322,27 @@
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <Filter>src\models\flesh</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\forms\carving\carving.cpp">
+      <Filter>src\models\forms\carving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\curves\curves.cpp">
+      <Filter>src\models\forms\curves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\facing\facing.cpp">
+      <Filter>src\models\forms\facing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\sewing\sewing.cpp">
+      <Filter>src\models\forms\sewing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\space\space.cpp">
+      <Filter>src\models\forms\space</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\surfaces\surfaces.cpp">
+      <Filter>src\models\forms\surfaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\forms\weaving\weaving.cpp">
+      <Filter>src\models\forms\weaving</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\gathering\gathering.cpp">
       <Filter>src\models\gathering</Filter>
     </ClCompile>
@@ -7379,6 +8351,12 @@
     </ClCompile>
     <ClCompile Include="src\models\gltf\gltf.cpp">
       <Filter>src\models\gltf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\ifc\ifc.cpp">
+      <Filter>src\models\ifc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\iges\iges.cpp">
+      <Filter>src\models\iges</Filter>
     </ClCompile>
     <ClCompile Include="src\models\joining\joining.cpp">
       <Filter>src\models\joining</Filter>
@@ -7391,6 +8369,33 @@
     </ClCompile>
     <ClCompile Include="src\models\model\model.cpp">
       <Filter>src\models\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\arithmetic\arithmetic.cpp">
+      <Filter>src\models\mtlx\arithmetic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\blends\blends.cpp">
+      <Filter>src\models\mtlx\blends</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\colors\colors.cpp">
+      <Filter>src\models\mtlx\colors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\documents\documents.cpp">
+      <Filter>src\models\mtlx\documents</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\networks\networks.cpp">
+      <Filter>src\models\mtlx\networks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\patterns\patterns.cpp">
+      <Filter>src\models\mtlx\patterns</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\picturing\picturing.cpp">
+      <Filter>src\models\mtlx\picturing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\steps\steps.cpp">
+      <Filter>src\models\mtlx\steps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\surfaces\surfaces.cpp">
+      <Filter>src\models\mtlx\surfaces</Filter>
     </ClCompile>
     <ClCompile Include="src\models\obj\obj.cpp">
       <Filter>src\models\obj</Filter>
@@ -7419,14 +8424,26 @@
     <ClCompile Include="src\models\polygons\polygons.cpp">
       <Filter>src\models\polygons</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\records\records.cpp">
+      <Filter>src\models\records</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\shelling\shelling.cpp">
       <Filter>src\models\shelling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\step\step.cpp">
+      <Filter>src\models\step</Filter>
     </ClCompile>
     <ClCompile Include="src\models\stl\stl.cpp">
       <Filter>src\models\stl</Filter>
     </ClCompile>
     <ClCompile Include="src\models\stored\stored.cpp">
       <Filter>src\models\stored</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\swatches\swatches.cpp">
+      <Filter>src\models\swatches</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\tangents\tangents.cpp">
+      <Filter>src\models\tangents</Filter>
     </ClCompile>
     <ClCompile Include="src\models\tds\tds.cpp">
       <Filter>src\models\tds</Filter>
@@ -7475,6 +8492,15 @@
     </ClCompile>
     <ClCompile Include="src\models\usd\written\written.cpp">
       <Filter>src\models\usd\written</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\volumes\chunks\chunks.cpp">
+      <Filter>src\models\volumes\chunks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\volumes\grids\grids.cpp">
+      <Filter>src\models\volumes\grids</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\volumes\surfacing\surfacing.cpp">
+      <Filter>src\models\volumes\surfacing</Filter>
     </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
       <Filter>src\models\wires\files</Filter>
@@ -7533,8 +8559,14 @@
     <ClCompile Include="src\net\peers\worlds\worlds.cpp">
       <Filter>src\net\peers\worlds</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\prediction\ahead\ahead.cpp">
+      <Filter>src\net\prediction\ahead</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\prediction\arrivals\arrivals.cpp">
       <Filter>src\net\prediction\arrivals</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\prediction\carrying\carrying.cpp">
+      <Filter>src\net\prediction\carrying</Filter>
     </ClCompile>
     <ClCompile Include="src\net\prediction\inputs\inputs.cpp">
       <Filter>src\net\prediction\inputs</Filter>
@@ -7577,6 +8609,9 @@
     </ClCompile>
     <ClCompile Include="src\net\replication\guessing\guessing.cpp">
       <Filter>src\net\replication\guessing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\replication\halting\halting.cpp">
+      <Filter>src\net\replication\halting</Filter>
     </ClCompile>
     <ClCompile Include="src\net\replication\lending\lending.cpp">
       <Filter>src\net\replication\lending</Filter>
@@ -8115,6 +9150,9 @@
     <ClCompile Include="src\play\enclosure_lines\enclosure_lines.cpp">
       <Filter>src\play\enclosure_lines</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\enrolling\enrolling.cpp">
+      <Filter>src\play\enrolling</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\filming\filming.cpp">
       <Filter>src\play\filming</Filter>
     </ClCompile>
@@ -8142,6 +9180,9 @@
     <ClCompile Include="src\play\hearing\hearing.cpp">
       <Filter>src\play\hearing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\heights\heights.cpp">
+      <Filter>src\play\heights</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\hitting\hitting.cpp">
       <Filter>src\play\hitting</Filter>
     </ClCompile>
@@ -8153,6 +9194,9 @@
     </ClCompile>
     <ClCompile Include="src\play\jointing\jointing.cpp">
       <Filter>src\play\jointing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\keeping\keeping.cpp">
+      <Filter>src\play\keeping</Filter>
     </ClCompile>
     <ClCompile Include="src\play\latency\latency.cpp">
       <Filter>src\play\latency</Filter>
@@ -8196,6 +9240,9 @@
     <ClCompile Include="src\play\passing\passing.cpp">
       <Filter>src\play\passing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\perusing\perusing.cpp">
+      <Filter>src\play\perusing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\photometry\photometry.cpp">
       <Filter>src\play\photometry</Filter>
     </ClCompile>
@@ -8211,11 +9258,17 @@
     <ClCompile Include="src\play\pouring\pouring.cpp">
       <Filter>src\play\pouring</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\prelude\prelude.cpp">
+      <Filter>src\play\prelude</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\probing\probing.cpp">
       <Filter>src\play\probing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp">
       <Filter>src\play\ragdolling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\reach_lines\reach_lines.cpp">
+      <Filter>src\play\reach_lines</Filter>
     </ClCompile>
     <ClCompile Include="src\play\readout\readout.cpp">
       <Filter>src\play\readout</Filter>
@@ -8234,6 +9287,9 @@
     </ClCompile>
     <ClCompile Include="src\play\roving\roving.cpp">
       <Filter>src\play\roving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\screening\screening.cpp">
+      <Filter>src\play\screening</Filter>
     </ClCompile>
     <ClCompile Include="src\play\serving\serving.cpp">
       <Filter>src\play\serving</Filter>
@@ -8297,6 +9353,9 @@
     </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\stocking\stocking.cpp">
+      <Filter>src\play\stocking</Filter>
     </ClCompile>
     <ClCompile Include="src\play\strands\strands.cpp">
       <Filter>src\play\strands</Filter>
@@ -8390,6 +9449,9 @@
     </ClCompile>
     <ClCompile Include="src\program\feeding\feeding.cpp">
       <Filter>src\program\feeding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\filming\filming.cpp">
+      <Filter>src\program\filming</Filter>
     </ClCompile>
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
@@ -8495,6 +9557,9 @@
     </ClCompile>
     <ClCompile Include="src\ship\bundle\bundle.cpp">
       <Filter>src\ship\bundle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ship\fetching\fetching.cpp">
+      <Filter>src\ship\fetching</Filter>
     </ClCompile>
     <ClCompile Include="src\ship\history\history.cpp">
       <Filter>src\ship\history</Filter>
@@ -8997,6 +10062,9 @@
     <ClCompile Include="src\tests\adopting_tests\adopting_tests.cpp">
       <Filter>src\tests\adopting_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ahead_tests\ahead_tests.cpp">
+      <Filter>src\tests\ahead_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\alembic_tests\alembic_tests.cpp">
       <Filter>src\tests\alembic_tests</Filter>
     </ClCompile>
@@ -9048,6 +10116,9 @@
     <ClCompile Include="src\tests\bit_tools\bit_tools.cpp">
       <Filter>src\tests\bit_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\block_order_tests\block_order_tests.cpp">
+      <Filter>src\tests\block_order_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\block_packing_tests\block_packing_tests.cpp">
       <Filter>src\tests\block_packing_tests</Filter>
     </ClCompile>
@@ -9077,6 +10148,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\building_tests\building_tests.cpp">
       <Filter>src\tests\building_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\bumps_tests\bumps_tests.cpp">
+      <Filter>src\tests\bumps_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\calling_tests\calling_tests.cpp">
       <Filter>src\tests\calling_tests</Filter>
@@ -9180,6 +10254,9 @@
     <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp">
       <Filter>src\tests\cutting_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\deciding_tests\deciding_tests.cpp">
+      <Filter>src\tests\deciding_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
     </ClCompile>
@@ -9194,6 +10271,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp">
       <Filter>src\tests\desk_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\distant_tests\distant_tests.cpp">
+      <Filter>src\tests\distant_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\dividing_tests\dividing_tests.cpp">
+      <Filter>src\tests\dividing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp">
       <Filter>src\tests\docking_tests</Filter>
@@ -9231,6 +10314,9 @@
     <ClCompile Include="src\tests\dxf_tests\dxf_tests.cpp">
       <Filter>src\tests\dxf_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\early_reads_tests\early_reads_tests.cpp">
+      <Filter>src\tests\early_reads_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp">
       <Filter>src\tests\editing_tests</Filter>
     </ClCompile>
@@ -9242,6 +10328,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp">
       <Filter>src\tests\encoding_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\enrolling_tests\enrolling_tests.cpp">
+      <Filter>src\tests\enrolling_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
@@ -9279,6 +10368,9 @@
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
       <Filter>src\tests\feeding_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\fetching_tests\fetching_tests.cpp">
+      <Filter>src\tests\fetching_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\fields_tests\fields_tests.cpp">
       <Filter>src\tests\fields_tests</Filter>
     </ClCompile>
@@ -9290,6 +10382,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\filming_tests\filming_tests.cpp">
+      <Filter>src\tests\filming_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\films_tests\films_tests.cpp">
+      <Filter>src\tests\films_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
       <Filter>src\tests\finding_tests</Filter>
@@ -9342,6 +10440,9 @@
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp">
       <Filter>src\tests\function_name_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\gathering_tests\gathering_tests.cpp">
+      <Filter>src\tests\gathering_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp">
       <Filter>src\tests\generator_tests</Filter>
     </ClCompile>
@@ -9387,8 +10488,14 @@
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp">
       <Filter>src\tests\graphing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\grids_tests\grids_tests.cpp">
+      <Filter>src\tests\grids_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp">
       <Filter>src\tests\grips_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\guards_tests\guards_tests.cpp">
+      <Filter>src\tests\guards_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp">
       <Filter>src\tests\guessing_tests</Filter>
@@ -9401,6 +10508,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp">
       <Filter>src\tests\guide_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\halting_tests\halting_tests.cpp">
+      <Filter>src\tests\halting_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\handles_tests\handles_tests.cpp">
       <Filter>src\tests\handles_tests</Filter>
@@ -9417,11 +10527,23 @@
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
       <Filter>src\tests\hearing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\heights_tests\heights_tests.cpp">
+      <Filter>src\tests\heights_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp">
       <Filter>src\tests\hiding_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\history_tests\history_tests.cpp">
       <Filter>src\tests\history_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\holding_tests\holding_tests.cpp">
+      <Filter>src\tests\holding_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\ifc_tests\ifc_tests.cpp">
+      <Filter>src\tests\ifc_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\iges_tests\iges_tests.cpp">
+      <Filter>src\tests\iges_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
       <Filter>src\tests\image_files_tests</Filter>
@@ -9431,6 +10553,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp">
       <Filter>src\tests\interface_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\intros_tests\intros_tests.cpp">
+      <Filter>src\tests\intros_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\jellies_tests\jellies_tests.cpp">
       <Filter>src\tests\jellies_tests</Filter>
@@ -9477,6 +10602,9 @@
     <ClCompile Include="src\tests\landing_tests\landing_tests.cpp">
       <Filter>src\tests\landing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\lanes_tests\lanes_tests.cpp">
+      <Filter>src\tests\lanes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\language_tests\language_tests.cpp">
       <Filter>src\tests\language_tests</Filter>
     </ClCompile>
@@ -9509,6 +10637,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\level_tests\level_tests.cpp">
       <Filter>src\tests\level_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\library_code_tests\library_code_tests.cpp">
+      <Filter>src\tests\library_code_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\library_form_tests\library_form_tests.cpp">
       <Filter>src\tests\library_form_tests</Filter>
@@ -9548,6 +10679,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\lobes_tests\lobes_tests.cpp">
       <Filter>src\tests\lobes_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\looking_tests\looking_tests.cpp">
+      <Filter>src\tests\looking_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp">
       <Filter>src\tests\machining_tests</Filter>
@@ -9645,6 +10779,9 @@
     <ClCompile Include="src\tests\mp3_tools\mp3_tools.cpp">
       <Filter>src\tests\mp3_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\mtlx_tests\mtlx_tests.cpp">
+      <Filter>src\tests\mtlx_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\muscles_tests\muscles_tests.cpp">
       <Filter>src\tests\muscles_tests</Filter>
     </ClCompile>
@@ -9669,8 +10806,14 @@
     <ClCompile Include="src\tests\older_pictures_tests\older_pictures_tests.cpp">
       <Filter>src\tests\older_pictures_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\older_tests\older_tests.cpp">
+      <Filter>src\tests\older_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\online_tests\online_tests.cpp">
       <Filter>src\tests\online_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\operands_tests\operands_tests.cpp">
+      <Filter>src\tests\operands_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
@@ -9693,6 +10836,9 @@
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp">
       <Filter>src\tests\pacing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\packed_films_tests\packed_films_tests.cpp">
+      <Filter>src\tests\packed_films_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\packs_tests\packs_tests.cpp">
       <Filter>src\tests\packs_tests</Filter>
     </ClCompile>
@@ -9704,6 +10850,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\paging_tests\paging_tests.cpp">
       <Filter>src\tests\paging_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\pairing_tests\pairing_tests.cpp">
+      <Filter>src\tests\pairing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp">
       <Filter>src\tests\panels_tests</Filter>
@@ -9717,11 +10866,20 @@
     <ClCompile Include="src\tests\parts_tests\parts_tests.cpp">
       <Filter>src\tests\parts_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\patterning_tests\patterning_tests.cpp">
+      <Filter>src\tests\patterning_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp">
       <Filter>src\tests\patterns_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\peers_tests\peers_tests.cpp">
       <Filter>src\tests\peers_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\permission_tests\permission_tests.cpp">
+      <Filter>src\tests\permission_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\perusing_tests\perusing_tests.cpp">
+      <Filter>src\tests\perusing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\photometry_tests\photometry_tests.cpp">
       <Filter>src\tests\photometry_tests</Filter>
@@ -9761,6 +10919,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\pouring_tests\pouring_tests.cpp">
       <Filter>src\tests\pouring_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\predefined_tests\predefined_tests.cpp">
+      <Filter>src\tests\predefined_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\prediction_tests\prediction_tests.cpp">
       <Filter>src\tests\prediction_tests</Filter>
@@ -9813,6 +10974,9 @@
     <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp">
       <Filter>src\tests\ragdoll_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\random_program_tests\random_program_tests.cpp">
+      <Filter>src\tests\random_program_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp">
       <Filter>src\tests\raster_tests</Filter>
     </ClCompile>
@@ -9842,6 +11006,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp">
       <Filter>src\tests\reflections_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\registers_tests\registers_tests.cpp">
+      <Filter>src\tests\registers_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
       <Filter>src\tests\registry_tests</Filter>
@@ -9878,6 +11045,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp">
       <Filter>src\tests\roving_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\rows_tests\rows_tests.cpp">
+      <Filter>src\tests\rows_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ruling_tests\ruling_tests.cpp">
       <Filter>src\tests\ruling_tests</Filter>
@@ -10059,6 +11229,9 @@
     <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp">
       <Filter>src\tests\steadying_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\step_tests\step_tests.cpp">
+      <Filter>src\tests\step_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
       <Filter>src\tests\stepping_tests</Filter>
     </ClCompile>
@@ -10104,8 +11277,14 @@
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp">
       <Filter>src\tests\surround_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\swatches_tests\swatches_tests.cpp">
+      <Filter>src\tests\swatches_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp">
       <Filter>src\tests\swaying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\switching_tests\switching_tests.cpp">
+      <Filter>src\tests\switching_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\system_layout_tests\system_layout_tests.cpp">
       <Filter>src\tests\system_layout_tests</Filter>
@@ -10118,6 +11297,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp">
       <Filter>src\tests\tables_text_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tags_tests\tags_tests.cpp">
+      <Filter>src\tests\tags_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\tailing_tests\tailing_tests.cpp">
       <Filter>src\tests\tailing_tests</Filter>
@@ -10140,6 +11322,9 @@
     <ClCompile Include="src\tests\tds_tests\tds_tests.cpp">
       <Filter>src\tests\tds_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\teaching_tests\teaching_tests.cpp">
+      <Filter>src\tests\teaching_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\telling_tests\telling_tests.cpp">
       <Filter>src\tests\telling_tests</Filter>
     </ClCompile>
@@ -10158,6 +11343,9 @@
     <ClCompile Include="src\tests\thinning_tests\thinning_tests.cpp">
       <Filter>src\tests\thinning_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\thread_variable_tests\thread_variable_tests.cpp">
+      <Filter>src\tests\thread_variable_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
     </ClCompile>
@@ -10166,6 +11354,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tiff_tests\tiff_tests.cpp">
       <Filter>src\tests\tiff_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tiled_films_tests\tiled_films_tests.cpp">
+      <Filter>src\tests\tiled_films_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp">
       <Filter>src\tests\tiled_tests</Filter>
@@ -10218,8 +11409,17 @@
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp">
       <Filter>src\tests\variants_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\vaults_tests\vaults_tests.cpp">
+      <Filter>src\tests\vaults_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\vector_code_tests\vector_code_tests.cpp">
+      <Filter>src\tests\vector_code_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp">
       <Filter>src\tests\vehicles_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp">
+      <Filter>src\tests\volumes_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp">
       <Filter>src\tests\vorbis_data</Filter>
@@ -10260,6 +11460,9 @@
     <ClCompile Include="src\tests\weighing_tests\weighing_tests.cpp">
       <Filter>src\tests\weighing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\whole_build_tests\whole_build_tests.cpp">
+      <Filter>src\tests\whole_build_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp">
       <Filter>src\tests\wide_tests</Filter>
     </ClCompile>
@@ -10277,6 +11480,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\window_tests\window_tests.cpp">
       <Filter>src\tests\window_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\windows_code_tests\windows_code_tests.cpp">
+      <Filter>src\tests\windows_code_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\windows_note_tests\windows_note_tests.cpp">
       <Filter>src\tests\windows_note_tests</Filter>
@@ -10434,6 +11640,9 @@
     <ClCompile Include="src\workshop\filling\filling.cpp">
       <Filter>src\workshop\filling</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\filming\filming.cpp">
+      <Filter>src\workshop\filming</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
     </ClCompile>
@@ -10482,6 +11691,9 @@
     <ClCompile Include="src\workshop\interfacing\interfacing.cpp">
       <Filter>src\workshop\interfacing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\introducing\introducing.cpp">
+      <Filter>src\workshop\introducing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
     </ClCompile>
@@ -10496,6 +11708,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\labeling\labeling.cpp">
       <Filter>src\workshop\labeling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\latching\latching.cpp">
+      <Filter>src\workshop\latching</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\layering\layering.cpp">
       <Filter>src\workshop\layering</Filter>
@@ -10515,6 +11730,9 @@
     <ClCompile Include="src\workshop\logbook\logbook.cpp">
       <Filter>src\workshop\logbook</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\looking\looking.cpp">
+      <Filter>src\workshop\looking</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\machining\machining.cpp">
       <Filter>src\workshop\machining</Filter>
     </ClCompile>
@@ -10526,6 +11744,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\measuring\measuring.cpp">
+      <Filter>src\workshop\measuring</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\merging\merging.cpp">
       <Filter>src\workshop\merging</Filter>
@@ -10562,6 +11783,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\parting\parting.cpp">
       <Filter>src\workshop\parting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\patterning\patterning.cpp">
+      <Filter>src\workshop\patterning</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\picking\picking.cpp">
       <Filter>src\workshop\picking</Filter>
@@ -10608,6 +11832,9 @@
     <ClCompile Include="src\workshop\resting\resting.cpp">
       <Filter>src\workshop\resting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\retaining\retaining.cpp">
+      <Filter>src\workshop\retaining</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\revising\revising.cpp">
       <Filter>src\workshop\revising</Filter>
     </ClCompile>
@@ -10616,6 +11843,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\roving\roving.cpp">
       <Filter>src\workshop\roving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\rows\rows.cpp">
+      <Filter>src\workshop\rows</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\ruling\ruling.cpp">
       <Filter>src\workshop\ruling</Filter>
@@ -10668,6 +11898,15 @@
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp">
       <Filter>src\workshop\surfacing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\swatches\swatches.cpp">
+      <Filter>src\workshop\swatches</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\switching\switching.cpp">
+      <Filter>src\workshop\switching</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\tagging\tagging.cpp">
+      <Filter>src\workshop\tagging</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\takes\takes.cpp">
       <Filter>src\workshop\takes</Filter>
     </ClCompile>
@@ -10697,6 +11936,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\unseen\unseen.cpp">
       <Filter>src\workshop\unseen</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\vaults\vaults.cpp">
+      <Filter>src\workshop\vaults</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
       <Filter>src\workshop\versioning</Filter>
@@ -10812,11 +12054,17 @@
     <ClCompile Include="src\workshop\views\joints\joints.cpp">
       <Filter>src\workshop\views\joints</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\lamps\lamps.cpp">
+      <Filter>src\workshop\views\lamps</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\layers\layers.cpp">
       <Filter>src\workshop\views\layers</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp">
       <Filter>src\workshop\views\leaving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\leftovers\leftovers.cpp">
+      <Filter>src\workshop\views\leftovers</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\log\log.cpp">
       <Filter>src\workshop\views\log</Filter>
@@ -10826,6 +12074,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\material\material.cpp">
       <Filter>src\workshop\views\material</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\measure\measure.cpp">
+      <Filter>src\workshop\views\measure</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp">
       <Filter>src\workshop\views\mixer</Filter>
@@ -10878,6 +12129,9 @@
     <ClCompile Include="src\workshop\views\roving\roving.cpp">
       <Filter>src\workshop\views\roving</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\rows\rows.cpp">
+      <Filter>src\workshop\views\rows</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
     </ClCompile>
@@ -10919,6 +12173,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp">
       <Filter>src\workshop\views\tutorial</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\viewer\viewer.cpp">
+      <Filter>src\workshop\views\viewer</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wave\wave.cpp">
       <Filter>src\workshop\views\wave</Filter>
@@ -10971,6 +12228,9 @@
     <ClCompile Include="src\world\layouts\listing\listing.cpp">
       <Filter>src\world\layouts\listing</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\leftovers\leftovers.cpp">
+      <Filter>src\world\leftovers</Filter>
+    </ClCompile>
     <ClCompile Include="src\world\lines\lines.cpp">
       <Filter>src\world\lines</Filter>
     </ClCompile>
@@ -10982,6 +12242,9 @@
     </ClCompile>
     <ClCompile Include="src\world\links\transforms\transforms.cpp">
       <Filter>src\world\links\transforms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\older\older.cpp">
+      <Filter>src\world\older</Filter>
     </ClCompile>
     <ClCompile Include="src\world\patterns\patterns.cpp">
       <Filter>src\world\patterns</Filter>
@@ -11004,6 +12267,9 @@
     <ClCompile Include="src\world\resources\resources.cpp">
       <Filter>src\world\resources</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\rosters\rosters.cpp">
+      <Filter>src\world\rosters</Filter>
+    </ClCompile>
     <ClCompile Include="src\world\scenes\scenes.cpp">
       <Filter>src\world\scenes</Filter>
     </ClCompile>
@@ -11024,6 +12290,9 @@
     </ClCompile>
     <ClCompile Include="src\world\tables\tables.cpp">
       <Filter>src\world\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\tags\tags.cpp">
+      <Filter>src\world\tags</Filter>
     </ClCompile>
     <ClCompile Include="src\world\types\types.cpp">
       <Filter>src\world\types</Filter>
@@ -11201,17 +12470,23 @@
     <ClInclude Include="src\code\build\workspaces\workspaces.h">
       <Filter>src\code\build\workspaces</Filter>
     </ClInclude>
-    <ClInclude Include="src\code\compile\back\allocate\allocate.h">
-      <Filter>src\code\compile\back\allocate</Filter>
+    <ClInclude Include="src\code\compile\back\arranging\arranging.h">
+      <Filter>src\code\compile\back\arranging</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\assemble\assemble.h">
       <Filter>src\code\compile\back\assemble</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\dividing\dividing.h">
+      <Filter>src\code\compile\back\dividing</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\encode\encode.h">
       <Filter>src\code\compile\back\encode</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\generate\generate.h">
       <Filter>src\code\compile\back\generate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\guards\guards.h">
+      <Filter>src\code\compile\back\guards</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\landings\landings.h">
       <Filter>src\code\compile\back\landings</Filter>
@@ -11221,6 +12496,27 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\machine\machine.h">
       <Filter>src\code\compile\back\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\accesses\accesses.h">
+      <Filter>src\code\compile\back\registers\accesses</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\copies\copies.h">
+      <Filter>src\code\compile\back\registers\copies</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\joining\joining.h">
+      <Filter>src\code\compile\back\registers\joining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\pieces\pieces.h">
+      <Filter>src\code\compile\back\registers\pieces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\placing\placing.h">
+      <Filter>src\code\compile\back\registers\placing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\ranges\ranges.h">
+      <Filter>src\code\compile\back\registers\ranges</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\rounds\rounds.h">
+      <Filter>src\code\compile\back\registers\rounds</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\select\select.h">
       <Filter>src\code\compile\back\select</Filter>
@@ -11339,6 +12635,9 @@
     <ClInclude Include="src\code\compile\front\entities\entities.h">
       <Filter>src\code\compile\front\entities</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\exceptions\guards\guards.h">
+      <Filter>src\code\compile\front\exceptions\guards</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\exceptions\pads\pads.h">
       <Filter>src\code\compile\front\exceptions\pads</Filter>
     </ClInclude>
@@ -11359,6 +12658,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\arithmetic\arithmetic.h">
       <Filter>src\code\compile\front\expressions\arithmetic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\atomic_objects\atomic_objects.h">
+      <Filter>src\code\compile\front\expressions\atomic_objects</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\atomics\atomics.h">
       <Filter>src\code\compile\front\expressions\atomics</Filter>
@@ -11384,11 +12686,20 @@
     <ClInclude Include="src\code\compile\front\expressions\parse\parse.h">
       <Filter>src\code\compile\front\expressions\parse</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\places\places.h">
+      <Filter>src\code\compile\front\expressions\places</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\primary\primary.h">
       <Filter>src\code\compile\front\expressions\primary</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\reals\reals.h">
+      <Filter>src\code\compile\front\expressions\reals</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\rest\rest.h">
       <Filter>src\code\compile\front\expressions\rest</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\rooms\rooms.h">
+      <Filter>src\code\compile\front\expressions\rooms</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\type_of\type_of.h">
       <Filter>src\code\compile\front\expressions\type_of</Filter>
@@ -11411,6 +12722,9 @@
     <ClInclude Include="src\code\compile\front\guides\guides.h">
       <Filter>src\code\compile\front\guides</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\identity\identity.h">
+      <Filter>src\code\compile\front\identity</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\immediate\immediate.h">
       <Filter>src\code\compile\front\immediate</Filter>
     </ClInclude>
@@ -11419,6 +12733,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\instances\instances.h">
       <Filter>src\code\compile\front\instances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\lanes\lanes.h">
+      <Filter>src\code\compile\front\lanes</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\linkage\linkage.h">
       <Filter>src\code\compile\front\linkage</Filter>
@@ -11459,8 +12776,14 @@
     <ClInclude Include="src\code\compile\front\passing\passing.h">
       <Filter>src\code\compile\front\passing</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\permission\permission.h">
+      <Filter>src\code\compile\front\permission</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\possible\possible.h">
       <Filter>src\code\compile\front\possible</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\predefined\predefined.h">
+      <Filter>src\code\compile\front\predefined</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\qualify\qualify.h">
       <Filter>src\code\compile\front\qualify</Filter>
@@ -11573,6 +12896,9 @@
     <ClInclude Include="src\code\compile\front\unit\unit.h">
       <Filter>src\code\compile\front\unit</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\vectors\vectors.h">
+      <Filter>src\code\compile\front\vectors</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\link\archives\archives.h">
       <Filter>src\code\compile\link\archives</Filter>
     </ClInclude>
@@ -11630,8 +12956,20 @@
     <ClInclude Include="src\code\compile\link\system\system.h">
       <Filter>src\code\compile\link\system</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\middle\deciding\deciding.h">
+      <Filter>src\code\compile\middle\deciding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\early_reads\early_reads.h">
+      <Filter>src\code\compile\middle\early_reads</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h">
       <Filter>src\code\compile\middle\evaluate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\gathering\gathering.h">
+      <Filter>src\code\compile\middle\gathering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\graph\graph.h">
+      <Filter>src\code\compile\middle\graph</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\inlining\inlining.h">
       <Filter>src\code\compile\middle\inlining</Filter>
@@ -11644,6 +12982,12 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\pairing\pairing.h">
+      <Filter>src\code\compile\middle\pairing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\pinning\pinning.h">
+      <Filter>src\code\compile\middle\pinning</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\repeats\repeats.h">
       <Filter>src\code\compile\middle\repeats</Filter>
@@ -11689,6 +13033,9 @@
     </ClInclude>
     <ClInclude Include="src\code\loader\load\load.h">
       <Filter>src\code\loader\load</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\loader\making\making.h">
+      <Filter>src\code\loader\making</Filter>
     </ClInclude>
     <ClInclude Include="src\code\loader\splitting\splitting.h">
       <Filter>src\code\loader\splitting</Filter>
@@ -11750,8 +13097,20 @@
     <ClInclude Include="src\content\depot\speaking\speaking.h">
       <Filter>src\content\depot\speaking</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\fetching\distant\distant.h">
+      <Filter>src\content\fetching\distant</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\fetching\downloads\downloads.h">
+      <Filter>src\content\fetching\downloads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\fetching\web\web.h">
+      <Filter>src\content\fetching\web</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\following\following.h">
       <Filter>src\content\following</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\grids\grids.h">
+      <Filter>src\content\grids</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\bringing\bringing.h">
       <Filter>src\content\guests\bringing</Filter>
@@ -11762,11 +13121,17 @@
     <ClInclude Include="src\content\guests\census\census.h">
       <Filter>src\content\guests\census</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\guests\crates\crates.h">
+      <Filter>src\content\guests\crates</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\guests\sheets\sheets.h">
       <Filter>src\content\guests\sheets</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\turning\turning.h">
       <Filter>src\content\guests\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\holding\holding.h">
+      <Filter>src\content\holding</Filter>
     </ClInclude>
     <ClInclude Include="src\content\ids\ids.h">
       <Filter>src\content\ids</Filter>
@@ -11776,6 +13141,9 @@
     </ClInclude>
     <ClInclude Include="src\content\intake\intake.h">
       <Filter>src\content\intake</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\intros\intros.h">
+      <Filter>src\content\intros</Filter>
     </ClInclude>
     <ClInclude Include="src\content\kinds\kinds.h">
       <Filter>src\content\kinds</Filter>
@@ -11822,11 +13190,209 @@
     <ClInclude Include="src\content\settings\ruling\ruling.h">
       <Filter>src\content\settings\ruling</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\sheens\sheens.h">
+      <Filter>src\content\sheens</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\sidecars\sidecars.h">
       <Filter>src\content\sidecars</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\teaching\teaching.h">
+      <Filter>src\content\teaching</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\turned\turned.h">
       <Filter>src\content\turned</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\vaulting\vaulting.h">
+      <Filter>src\content\vaulting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\bits\bits.h">
+      <Filter>src\films\av1\bits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\blocks\blocks.h">
+      <Filter>src\films\av1\blocks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\chances\chances.h">
+      <Filter>src\films\av1\chances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\choosing\choosing.h">
+      <Filter>src\films\av1\choosing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\decoding\decoding.h">
+      <Filter>src\films\av1\decoding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\dering\dering.h">
+      <Filter>src\films\av1\dering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\fields\fields.h">
+      <Filter>src\films\av1\fields</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\grain\grain.h">
+      <Filter>src\films\av1\grain</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\growing\growing.h">
+      <Filter>src\films\av1\growing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\guessing\guessing.h">
+      <Filter>src\films\av1\guessing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\heading\heading.h">
+      <Filter>src\films\av1\heading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\masking\masking.h">
+      <Filter>src\films\av1\masking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\moving\moving.h">
+      <Filter>src\films\av1\moving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\pairing\pairing.h">
+      <Filter>src\films\av1\pairing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\placing\placing.h">
+      <Filter>src\films\av1\placing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\residue\residue.h">
+      <Filter>src\films\av1\residue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\restoring\restoring.h">
+      <Filter>src\films\av1\restoring</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\sequencing\sequencing.h">
+      <Filter>src\films\av1\sequencing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\smoothing\smoothing.h">
+      <Filter>src\films\av1\smoothing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\state\state.h">
+      <Filter>src\films\av1\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\filters\filters.h">
+      <Filter>src\films\av1\tables\filters</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\first\first.h">
+      <Filter>src\films\av1\tables\first</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\levels\levels.h">
+      <Filter>src\films\av1\tables\levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\light\light.h">
+      <Filter>src\films\av1\tables\light</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\moves\moves.h">
+      <Filter>src\films\av1\tables\moves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\noise\noise.h">
+      <Filter>src\films\av1\tables\noise</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\quants\quants.h">
+      <Filter>src\films\av1\tables\quants</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\shapes\shapes.h">
+      <Filter>src\films\av1\tables\shapes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\tables\strong\strong.h">
+      <Filter>src\films\av1\tables\strong</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\turning\turning.h">
+      <Filter>src\films\av1\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\vectors\vectors.h">
+      <Filter>src\films\av1\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\walks\walks.h">
+      <Filter>src\films\av1\walks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\av1\warping\warping.h">
+      <Filter>src\films\av1\warping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\bitwise\bitwise.h">
+      <Filter>src\films\bitwise</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\coding\pressing\pressing.h">
+      <Filter>src\films\coding\pressing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\coding\tokens\tokens.h">
+      <Filter>src\films\coding\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\coding\waves\waves.h">
+      <Filter>src\films\coding\waves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\boxes\boxes.h">
+      <Filter>src\films\files\boxes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\coded\coded.h">
+      <Filter>src\films\files\coded</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\ivf\ivf.h">
+      <Filter>src\films\files\ivf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\matroska\matroska.h">
+      <Filter>src\films\files\matroska</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\packets\packets.h">
+      <Filter>src\films\files\packets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\plain\plain.h">
+      <Filter>src\films\files\plain</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\reading\reading.h">
+      <Filter>src\films\files\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\reel\reel.h">
+      <Filter>src\films\files\reel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\voicing\voicing.h">
+      <Filter>src\films\files\voicing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\frame\frame.h">
+      <Filter>src\films\frame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\making\making.h">
+      <Filter>src\films\making</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\picture\picture.h">
+      <Filter>src\films\picture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\rolling\rolling.h">
+      <Filter>src\films\rolling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\bits\bits.h">
+      <Filter>src\films\vp9\bits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\blocks\blocks.h">
+      <Filter>src\films\vp9\blocks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\chances\chances.h">
+      <Filter>src\films\vp9\chances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\decoding\decoding.h">
+      <Filter>src\films\vp9\decoding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\edges\edges.h">
+      <Filter>src\films\vp9\edges</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\heading\heading.h">
+      <Filter>src\films\vp9\heading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\levels\levels.h">
+      <Filter>src\films\vp9\levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\moving\moving.h">
+      <Filter>src\films\vp9\moving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\shifting\shifting.h">
+      <Filter>src\films\vp9\shifting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\smoothing\smoothing.h">
+      <Filter>src\films\vp9\smoothing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\state\state.h">
+      <Filter>src\films\vp9\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\tables\tables.h">
+      <Filter>src\films\vp9\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\vp9\turning\turning.h">
+      <Filter>src\films\vp9\turning</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\builtin\icons\icons.h">
       <Filter>src\fonts\builtin\icons</Filter>
@@ -11966,6 +13532,9 @@
     <ClInclude Include="src\graphics\batches\batches.h">
       <Filter>src\graphics\batches</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\beams\beams.h">
+      <Filter>src\graphics\beams</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\behind\behind.h">
       <Filter>src\graphics\behind</Filter>
     </ClInclude>
@@ -12044,6 +13613,9 @@
     <ClInclude Include="src\graphics\pictures\pictures.h">
       <Filter>src\graphics\pictures</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\pieces\pieces.h">
+      <Filter>src\graphics\pieces</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\post\post.h">
       <Filter>src\graphics\post</Filter>
     </ClInclude>
@@ -12076,6 +13648,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\sheets\sheets.h">
       <Filter>src\graphics\sheets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\sights\sights.h">
+      <Filter>src\graphics\sights</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\skies\skies.h">
       <Filter>src\graphics\skies</Filter>
@@ -12593,6 +14168,27 @@
     <ClInclude Include="src\models\flesh\flesh.h">
       <Filter>src\models\flesh</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\forms\carving\carving.h">
+      <Filter>src\models\forms\carving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\curves\curves.h">
+      <Filter>src\models\forms\curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\facing\facing.h">
+      <Filter>src\models\forms\facing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\sewing\sewing.h">
+      <Filter>src\models\forms\sewing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\space\space.h">
+      <Filter>src\models\forms\space</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\surfaces\surfaces.h">
+      <Filter>src\models\forms\surfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\forms\weaving\weaving.h">
+      <Filter>src\models\forms\weaving</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\gathering\gathering.h">
       <Filter>src\models\gathering</Filter>
     </ClInclude>
@@ -12601,6 +14197,12 @@
     </ClInclude>
     <ClInclude Include="src\models\gltf\gltf.h">
       <Filter>src\models\gltf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\ifc\ifc.h">
+      <Filter>src\models\ifc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\iges\iges.h">
+      <Filter>src\models\iges</Filter>
     </ClInclude>
     <ClInclude Include="src\models\joining\joining.h">
       <Filter>src\models\joining</Filter>
@@ -12613,6 +14215,33 @@
     </ClInclude>
     <ClInclude Include="src\models\model\model.h">
       <Filter>src\models\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\arithmetic\arithmetic.h">
+      <Filter>src\models\mtlx\arithmetic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\blends\blends.h">
+      <Filter>src\models\mtlx\blends</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\colors\colors.h">
+      <Filter>src\models\mtlx\colors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\documents\documents.h">
+      <Filter>src\models\mtlx\documents</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\networks\networks.h">
+      <Filter>src\models\mtlx\networks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\patterns\patterns.h">
+      <Filter>src\models\mtlx\patterns</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\picturing\picturing.h">
+      <Filter>src\models\mtlx\picturing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\steps\steps.h">
+      <Filter>src\models\mtlx\steps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\surfaces\surfaces.h">
+      <Filter>src\models\mtlx\surfaces</Filter>
     </ClInclude>
     <ClInclude Include="src\models\obj\obj.h">
       <Filter>src\models\obj</Filter>
@@ -12641,14 +14270,26 @@
     <ClInclude Include="src\models\polygons\polygons.h">
       <Filter>src\models\polygons</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\records\records.h">
+      <Filter>src\models\records</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\shelling\shelling.h">
       <Filter>src\models\shelling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\step\step.h">
+      <Filter>src\models\step</Filter>
     </ClInclude>
     <ClInclude Include="src\models\stl\stl.h">
       <Filter>src\models\stl</Filter>
     </ClInclude>
     <ClInclude Include="src\models\stored\stored.h">
       <Filter>src\models\stored</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\swatches\swatches.h">
+      <Filter>src\models\swatches</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\tangents\tangents.h">
+      <Filter>src\models\tangents</Filter>
     </ClInclude>
     <ClInclude Include="src\models\tds\tds.h">
       <Filter>src\models\tds</Filter>
@@ -12697,6 +14338,15 @@
     </ClInclude>
     <ClInclude Include="src\models\usd\written\written.h">
       <Filter>src\models\usd\written</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\volumes\chunks\chunks.h">
+      <Filter>src\models\volumes\chunks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\volumes\grids\grids.h">
+      <Filter>src\models\volumes\grids</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\volumes\surfacing\surfacing.h">
+      <Filter>src\models\volumes\surfacing</Filter>
     </ClInclude>
     <ClInclude Include="src\models\wires\files\files.h">
       <Filter>src\models\wires\files</Filter>
@@ -12755,8 +14405,14 @@
     <ClInclude Include="src\net\peers\worlds\worlds.h">
       <Filter>src\net\peers\worlds</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\prediction\ahead\ahead.h">
+      <Filter>src\net\prediction\ahead</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\prediction\arrivals\arrivals.h">
       <Filter>src\net\prediction\arrivals</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\prediction\carrying\carrying.h">
+      <Filter>src\net\prediction\carrying</Filter>
     </ClInclude>
     <ClInclude Include="src\net\prediction\inputs\inputs.h">
       <Filter>src\net\prediction\inputs</Filter>
@@ -12799,6 +14455,9 @@
     </ClInclude>
     <ClInclude Include="src\net\replication\guessing\guessing.h">
       <Filter>src\net\replication\guessing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\replication\halting\halting.h">
+      <Filter>src\net\replication\halting</Filter>
     </ClInclude>
     <ClInclude Include="src\net\replication\lending\lending.h">
       <Filter>src\net\replication\lending</Filter>
@@ -13394,6 +15053,9 @@
     <ClInclude Include="src\play\enclosure_lines\enclosure_lines.h">
       <Filter>src\play\enclosure_lines</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\enrolling\enrolling.h">
+      <Filter>src\play\enrolling</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\filming\filming.h">
       <Filter>src\play\filming</Filter>
     </ClInclude>
@@ -13421,6 +15083,9 @@
     <ClInclude Include="src\play\hearing\hearing.h">
       <Filter>src\play\hearing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\heights\heights.h">
+      <Filter>src\play\heights</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\hitting\hitting.h">
       <Filter>src\play\hitting</Filter>
     </ClInclude>
@@ -13432,6 +15097,9 @@
     </ClInclude>
     <ClInclude Include="src\play\jointing\jointing.h">
       <Filter>src\play\jointing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\keeping\keeping.h">
+      <Filter>src\play\keeping</Filter>
     </ClInclude>
     <ClInclude Include="src\play\latency\latency.h">
       <Filter>src\play\latency</Filter>
@@ -13475,6 +15143,9 @@
     <ClInclude Include="src\play\passing\passing.h">
       <Filter>src\play\passing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\perusing\perusing.h">
+      <Filter>src\play\perusing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\photometry\photometry.h">
       <Filter>src\play\photometry</Filter>
     </ClInclude>
@@ -13490,11 +15161,17 @@
     <ClInclude Include="src\play\pouring\pouring.h">
       <Filter>src\play\pouring</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\prelude\prelude.h">
+      <Filter>src\play\prelude</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\probing\probing.h">
       <Filter>src\play\probing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\ragdolling\ragdolling.h">
       <Filter>src\play\ragdolling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\reach_lines\reach_lines.h">
+      <Filter>src\play\reach_lines</Filter>
     </ClInclude>
     <ClInclude Include="src\play\readout\readout.h">
       <Filter>src\play\readout</Filter>
@@ -13513,6 +15190,9 @@
     </ClInclude>
     <ClInclude Include="src\play\roving\roving.h">
       <Filter>src\play\roving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\screening\screening.h">
+      <Filter>src\play\screening</Filter>
     </ClInclude>
     <ClInclude Include="src\play\serving\serving.h">
       <Filter>src\play\serving</Filter>
@@ -13576,6 +15256,9 @@
     </ClInclude>
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\stocking\stocking.h">
+      <Filter>src\play\stocking</Filter>
     </ClInclude>
     <ClInclude Include="src\play\strands\strands.h">
       <Filter>src\play\strands</Filter>
@@ -13669,6 +15352,9 @@
     </ClInclude>
     <ClInclude Include="src\program\feeding\feeding.h">
       <Filter>src\program\feeding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\filming\filming.h">
+      <Filter>src\program\filming</Filter>
     </ClInclude>
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
@@ -13780,6 +15466,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\bundle\bundle.h">
       <Filter>src\ship\bundle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\fetching\fetching.h">
+      <Filter>src\ship\fetching</Filter>
     </ClInclude>
     <ClInclude Include="src\ship\history\history.h">
       <Filter>src\ship\history</Filter>
@@ -14321,6 +16010,9 @@
     <ClInclude Include="src\tests\adopting_tests\adopting_tests.h">
       <Filter>src\tests\adopting_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\ahead_tests\ahead_tests.h">
+      <Filter>src\tests\ahead_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\alembic_tests\alembic_tests.h">
       <Filter>src\tests\alembic_tests</Filter>
     </ClInclude>
@@ -14372,6 +16064,9 @@
     <ClInclude Include="src\tests\bit_tools\bit_tools.h">
       <Filter>src\tests\bit_tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\block_order_tests\block_order_tests.h">
+      <Filter>src\tests\block_order_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\block_packing_tests\block_packing_tests.h">
       <Filter>src\tests\block_packing_tests</Filter>
     </ClInclude>
@@ -14401,6 +16096,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\building_tests\building_tests.h">
       <Filter>src\tests\building_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\bumps_tests\bumps_tests.h">
+      <Filter>src\tests\bumps_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\calling_tests\calling_tests.h">
       <Filter>src\tests\calling_tests</Filter>
@@ -14504,6 +16202,9 @@
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h">
       <Filter>src\tests\cutting_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\deciding_tests\deciding_tests.h">
+      <Filter>src\tests\deciding_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
     </ClInclude>
@@ -14518,6 +16219,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\desk_tests\desk_tests.h">
       <Filter>src\tests\desk_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\distant_tests\distant_tests.h">
+      <Filter>src\tests\distant_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\dividing_tests\dividing_tests.h">
+      <Filter>src\tests\dividing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\docking_tests\docking_tests.h">
       <Filter>src\tests\docking_tests</Filter>
@@ -14555,6 +16262,9 @@
     <ClInclude Include="src\tests\dxf_tests\dxf_tests.h">
       <Filter>src\tests\dxf_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\early_reads_tests\early_reads_tests.h">
+      <Filter>src\tests\early_reads_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\editing_tests\editing_tests.h">
       <Filter>src\tests\editing_tests</Filter>
     </ClInclude>
@@ -14566,6 +16276,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\encoding_tests\encoding_tests.h">
       <Filter>src\tests\encoding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\enrolling_tests\enrolling_tests.h">
+      <Filter>src\tests\enrolling_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>
@@ -14603,6 +16316,9 @@
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
       <Filter>src\tests\feeding_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\fetching_tests\fetching_tests.h">
+      <Filter>src\tests\fetching_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\fields_tests\fields_tests.h">
       <Filter>src\tests\fields_tests</Filter>
     </ClInclude>
@@ -14614,6 +16330,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\filming_tests\filming_tests.h">
+      <Filter>src\tests\filming_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\films_tests\films_tests.h">
+      <Filter>src\tests\films_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\finding_tests\finding_tests.h">
       <Filter>src\tests\finding_tests</Filter>
@@ -14666,6 +16388,9 @@
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h">
       <Filter>src\tests\function_name_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\gathering_tests\gathering_tests.h">
+      <Filter>src\tests\gathering_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\generator_tests\generator_tests.h">
       <Filter>src\tests\generator_tests</Filter>
     </ClInclude>
@@ -14711,8 +16436,14 @@
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h">
       <Filter>src\tests\graphing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\grids_tests\grids_tests.h">
+      <Filter>src\tests\grids_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\grips_tests\grips_tests.h">
       <Filter>src\tests\grips_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\guards_tests\guards_tests.h">
+      <Filter>src\tests\guards_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h">
       <Filter>src\tests\guessing_tests</Filter>
@@ -14725,6 +16456,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\guide_tests\guide_tests.h">
       <Filter>src\tests\guide_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\halting_tests\halting_tests.h">
+      <Filter>src\tests\halting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\handles_tests\handles_tests.h">
       <Filter>src\tests\handles_tests</Filter>
@@ -14741,11 +16475,23 @@
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h">
       <Filter>src\tests\hearing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\heights_tests\heights_tests.h">
+      <Filter>src\tests\heights_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h">
       <Filter>src\tests\hiding_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\history_tests\history_tests.h">
       <Filter>src\tests\history_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\holding_tests\holding_tests.h">
+      <Filter>src\tests\holding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ifc_tests\ifc_tests.h">
+      <Filter>src\tests\ifc_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\iges_tests\iges_tests.h">
+      <Filter>src\tests\iges_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
       <Filter>src\tests\image_files_tests</Filter>
@@ -14755,6 +16501,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\interface_tests\interface_tests.h">
       <Filter>src\tests\interface_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\intros_tests\intros_tests.h">
+      <Filter>src\tests\intros_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\jellies_tests\jellies_tests.h">
       <Filter>src\tests\jellies_tests</Filter>
@@ -14801,6 +16550,9 @@
     <ClInclude Include="src\tests\landing_tests\landing_tests.h">
       <Filter>src\tests\landing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\lanes_tests\lanes_tests.h">
+      <Filter>src\tests\lanes_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\language_tests\language_tests.h">
       <Filter>src\tests\language_tests</Filter>
     </ClInclude>
@@ -14833,6 +16585,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\level_tests\level_tests.h">
       <Filter>src\tests\level_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\library_code_tests\library_code_tests.h">
+      <Filter>src\tests\library_code_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\library_form_tests\library_form_tests.h">
       <Filter>src\tests\library_form_tests</Filter>
@@ -14872,6 +16627,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\lobes_tests\lobes_tests.h">
       <Filter>src\tests\lobes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\looking_tests\looking_tests.h">
+      <Filter>src\tests\looking_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\machining_tests\machining_tests.h">
       <Filter>src\tests\machining_tests</Filter>
@@ -14972,6 +16730,9 @@
     <ClInclude Include="src\tests\mp3_tools\mp3_tools.h">
       <Filter>src\tests\mp3_tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\mtlx_tests\mtlx_tests.h">
+      <Filter>src\tests\mtlx_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\muscles_tests\muscles_tests.h">
       <Filter>src\tests\muscles_tests</Filter>
     </ClInclude>
@@ -14996,8 +16757,14 @@
     <ClInclude Include="src\tests\older_pictures_tests\older_pictures_tests.h">
       <Filter>src\tests\older_pictures_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\older_tests\older_tests.h">
+      <Filter>src\tests\older_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\online_tests\online_tests.h">
       <Filter>src\tests\online_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\operands_tests\operands_tests.h">
+      <Filter>src\tests\operands_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>
@@ -15020,6 +16787,9 @@
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h">
       <Filter>src\tests\pacing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\packed_films_tests\packed_films_tests.h">
+      <Filter>src\tests\packed_films_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\packs_tests\packs_tests.h">
       <Filter>src\tests\packs_tests</Filter>
     </ClInclude>
@@ -15031,6 +16801,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\paging_tests\paging_tests.h">
       <Filter>src\tests\paging_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pairing_tests\pairing_tests.h">
+      <Filter>src\tests\pairing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\panels_tests\panels_tests.h">
       <Filter>src\tests\panels_tests</Filter>
@@ -15044,11 +16817,20 @@
     <ClInclude Include="src\tests\parts_tests\parts_tests.h">
       <Filter>src\tests\parts_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\patterning_tests\patterning_tests.h">
+      <Filter>src\tests\patterning_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h">
       <Filter>src\tests\patterns_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\peers_tests\peers_tests.h">
       <Filter>src\tests\peers_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\permission_tests\permission_tests.h">
+      <Filter>src\tests\permission_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\perusing_tests\perusing_tests.h">
+      <Filter>src\tests\perusing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\photometry_tests\photometry_tests.h">
       <Filter>src\tests\photometry_tests</Filter>
@@ -15088,6 +16870,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\pouring_tests\pouring_tests.h">
       <Filter>src\tests\pouring_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\predefined_tests\predefined_tests.h">
+      <Filter>src\tests\predefined_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\prediction_tests\prediction_tests.h">
       <Filter>src\tests\prediction_tests</Filter>
@@ -15140,6 +16925,9 @@
     <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h">
       <Filter>src\tests\ragdoll_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\random_program_tests\random_program_tests.h">
+      <Filter>src\tests\random_program_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\raster_tests\raster_tests.h">
       <Filter>src\tests\raster_tests</Filter>
     </ClInclude>
@@ -15169,6 +16957,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\reflections_tests\reflections_tests.h">
       <Filter>src\tests\reflections_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\registers_tests\registers_tests.h">
+      <Filter>src\tests\registers_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\registry_tests\registry_tests.h">
       <Filter>src\tests\registry_tests</Filter>
@@ -15205,6 +16996,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\roving_tests\roving_tests.h">
       <Filter>src\tests\roving_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\rows_tests\rows_tests.h">
+      <Filter>src\tests\rows_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ruling_tests\ruling_tests.h">
       <Filter>src\tests\ruling_tests</Filter>
@@ -15386,6 +17180,9 @@
     <ClInclude Include="src\tests\steadying_tests\steadying_tests.h">
       <Filter>src\tests\steadying_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\step_tests\step_tests.h">
+      <Filter>src\tests\step_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h">
       <Filter>src\tests\stepping_tests</Filter>
     </ClInclude>
@@ -15431,8 +17228,14 @@
     <ClInclude Include="src\tests\surround_tests\surround_tests.h">
       <Filter>src\tests\surround_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\swatches_tests\swatches_tests.h">
+      <Filter>src\tests\swatches_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h">
       <Filter>src\tests\swaying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\switching_tests\switching_tests.h">
+      <Filter>src\tests\switching_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\system_layout_tests\system_layout_tests.h">
       <Filter>src\tests\system_layout_tests</Filter>
@@ -15445,6 +17248,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h">
       <Filter>src\tests\tables_text_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tags_tests\tags_tests.h">
+      <Filter>src\tests\tags_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tailing_tests\tailing_tests.h">
       <Filter>src\tests\tailing_tests</Filter>
@@ -15467,6 +17273,9 @@
     <ClInclude Include="src\tests\tds_tests\tds_tests.h">
       <Filter>src\tests\tds_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\teaching_tests\teaching_tests.h">
+      <Filter>src\tests\teaching_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\telling_tests\telling_tests.h">
       <Filter>src\tests\telling_tests</Filter>
     </ClInclude>
@@ -15485,6 +17294,9 @@
     <ClInclude Include="src\tests\thinning_tests\thinning_tests.h">
       <Filter>src\tests\thinning_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\thread_variable_tests\thread_variable_tests.h">
+      <Filter>src\tests\thread_variable_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>
     </ClInclude>
@@ -15493,6 +17305,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tiff_tests\tiff_tests.h">
       <Filter>src\tests\tiff_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tiled_films_tests\tiled_films_tests.h">
+      <Filter>src\tests\tiled_films_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h">
       <Filter>src\tests\tiled_tests</Filter>
@@ -15545,8 +17360,17 @@
     <ClInclude Include="src\tests\variants_tests\variants_tests.h">
       <Filter>src\tests\variants_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\vaults_tests\vaults_tests.h">
+      <Filter>src\tests\vaults_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\vector_code_tests\vector_code_tests.h">
+      <Filter>src\tests\vector_code_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h">
       <Filter>src\tests\vehicles_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\volumes_tests\volumes_tests.h">
+      <Filter>src\tests\volumes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h">
       <Filter>src\tests\vorbis_data</Filter>
@@ -15587,6 +17411,9 @@
     <ClInclude Include="src\tests\weighing_tests\weighing_tests.h">
       <Filter>src\tests\weighing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\whole_build_tests\whole_build_tests.h">
+      <Filter>src\tests\whole_build_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\wide_tests\wide_tests.h">
       <Filter>src\tests\wide_tests</Filter>
     </ClInclude>
@@ -15604,6 +17431,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\window_tests\window_tests.h">
       <Filter>src\tests\window_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\windows_code_tests\windows_code_tests.h">
+      <Filter>src\tests\windows_code_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\windows_note_tests\windows_note_tests.h">
       <Filter>src\tests\windows_note_tests</Filter>
@@ -15764,6 +17594,9 @@
     <ClInclude Include="src\workshop\filling\filling.h">
       <Filter>src\workshop\filling</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\filming\filming.h">
+      <Filter>src\workshop\filming</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>
     </ClInclude>
@@ -15812,6 +17645,9 @@
     <ClInclude Include="src\workshop\interfacing\interfacing.h">
       <Filter>src\workshop\interfacing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\introducing\introducing.h">
+      <Filter>src\workshop\introducing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>
     </ClInclude>
@@ -15826,6 +17662,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\labeling\labeling.h">
       <Filter>src\workshop\labeling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\latching\latching.h">
+      <Filter>src\workshop\latching</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\layering\layering.h">
       <Filter>src\workshop\layering</Filter>
@@ -15845,6 +17684,9 @@
     <ClInclude Include="src\workshop\logbook\logbook.h">
       <Filter>src\workshop\logbook</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\looking\looking.h">
+      <Filter>src\workshop\looking</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\machining\machining.h">
       <Filter>src\workshop\machining</Filter>
     </ClInclude>
@@ -15856,6 +17698,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\measuring\measuring.h">
+      <Filter>src\workshop\measuring</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\merging\merging.h">
       <Filter>src\workshop\merging</Filter>
@@ -15895,6 +17740,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\parting\parting.h">
       <Filter>src\workshop\parting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\patterning\patterning.h">
+      <Filter>src\workshop\patterning</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\picking\picking.h">
       <Filter>src\workshop\picking</Filter>
@@ -15941,6 +17789,9 @@
     <ClInclude Include="src\workshop\resting\resting.h">
       <Filter>src\workshop\resting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\retaining\retaining.h">
+      <Filter>src\workshop\retaining</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\revising\revising.h">
       <Filter>src\workshop\revising</Filter>
     </ClInclude>
@@ -15949,6 +17800,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\roving\roving.h">
       <Filter>src\workshop\roving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\rows\rows.h">
+      <Filter>src\workshop\rows</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\ruling\ruling.h">
       <Filter>src\workshop\ruling</Filter>
@@ -16001,6 +17855,15 @@
     <ClInclude Include="src\workshop\surfacing\surfacing.h">
       <Filter>src\workshop\surfacing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\swatches\swatches.h">
+      <Filter>src\workshop\swatches</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\switching\switching.h">
+      <Filter>src\workshop\switching</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\tagging\tagging.h">
+      <Filter>src\workshop\tagging</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\takes\takes.h">
       <Filter>src\workshop\takes</Filter>
     </ClInclude>
@@ -16030,6 +17893,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\unseen\unseen.h">
       <Filter>src\workshop\unseen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\vaults\vaults.h">
+      <Filter>src\workshop\vaults</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\versioning\versioning.h">
       <Filter>src\workshop\versioning</Filter>
@@ -16145,11 +18011,17 @@
     <ClInclude Include="src\workshop\views\joints\joints.h">
       <Filter>src\workshop\views\joints</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\lamps\lamps.h">
+      <Filter>src\workshop\views\lamps</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\layers\layers.h">
       <Filter>src\workshop\views\layers</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\leaving\leaving.h">
       <Filter>src\workshop\views\leaving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\leftovers\leftovers.h">
+      <Filter>src\workshop\views\leftovers</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\log\log.h">
       <Filter>src\workshop\views\log</Filter>
@@ -16159,6 +18031,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\material\material.h">
       <Filter>src\workshop\views\material</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\measure\measure.h">
+      <Filter>src\workshop\views\measure</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\mixer\mixer.h">
       <Filter>src\workshop\views\mixer</Filter>
@@ -16211,6 +18086,9 @@
     <ClInclude Include="src\workshop\views\roving\roving.h">
       <Filter>src\workshop\views\roving</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\rows\rows.h">
+      <Filter>src\workshop\views\rows</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>
     </ClInclude>
@@ -16252,6 +18130,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h">
       <Filter>src\workshop\views\tutorial</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\viewer\viewer.h">
+      <Filter>src\workshop\views\viewer</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\wave\wave.h">
       <Filter>src\workshop\views\wave</Filter>
@@ -16313,6 +18194,9 @@
     <ClInclude Include="src\world\layouts\drawing_2d\drawing_2d.h">
       <Filter>src\world\layouts\drawing_2d</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\layouts\filming\filming.h">
+      <Filter>src\world\layouts\filming</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\layouts\flattening\flattening.h">
       <Filter>src\world\layouts\flattening</Filter>
     </ClInclude>
@@ -16349,6 +18233,9 @@
     <ClInclude Include="src\world\layouts\values\values.h">
       <Filter>src\world\layouts\values</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\leftovers\leftovers.h">
+      <Filter>src\world\leftovers</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\lines\lines.h">
       <Filter>src\world\lines</Filter>
     </ClInclude>
@@ -16360,6 +18247,9 @@
     </ClInclude>
     <ClInclude Include="src\world\links\transforms\transforms.h">
       <Filter>src\world\links\transforms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\older\older.h">
+      <Filter>src\world\older</Filter>
     </ClInclude>
     <ClInclude Include="src\world\patterns\patterns.h">
       <Filter>src\world\patterns</Filter>
@@ -16382,6 +18272,9 @@
     <ClInclude Include="src\world\resources\resources.h">
       <Filter>src\world\resources</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\rosters\rosters.h">
+      <Filter>src\world\rosters</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\scenes\scenes.h">
       <Filter>src\world\scenes</Filter>
     </ClInclude>
@@ -16402,6 +18295,9 @@
     </ClInclude>
     <ClInclude Include="src\world\tables\tables.h">
       <Filter>src\world\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\tags\tags.h">
+      <Filter>src\world\tags</Filter>
     </ClInclude>
     <ClInclude Include="src\world\types\types.h">
       <Filter>src\world\types</Filter>
