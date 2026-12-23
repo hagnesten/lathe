@@ -1,5 +1,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
+#include "code/compile/front/covariant/covariant.h"
+#include "code/compile/front/system_layout/overriding/overriding.h"
 #include "code/compile/front/system_layout/placing/placing.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
@@ -804,9 +806,26 @@ int32_t code::scopes_field_deep ( const translation& t, int32_t record_index, in
 
 }
 
+stock::list < int32_t > code::scopes_own_methods ( const translation& t, int32_t record_index ) {
+
+	stock::list < int32_t > own;
+
+	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
+
+		const function& one = t.functions [ f ];
+
+		if ( one.record == record_index && ( one.flags & ( FUNCTION_STATIC | FUNCTION_CONSTRUCTOR ) ) == 0 && one.made == function_made::WRITTEN )
+			own.push ( f );
+
+	}
+
+	return own;
+
+}
+
 bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
-	stock::list < int32_t > slots;
+	bool adds = false;
 	int32_t primary = -1;
 
 	for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ) && primary < 0; b++ ) {
@@ -817,47 +836,47 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 			continue;
 
 		primary = b;
-		slots = t.records [ base ].slots;
 
 	}
 
 	t.records [ record_index ].primary = primary;
 
-	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
+	for ( int32_t f : scopes_own_methods ( t, record_index ) ) {
 
-		if ( t.functions [ f ].record != record_index || ( t.functions [ f ].flags & FUNCTION_STATIC ) || ( t.functions [ f ].flags & FUNCTION_CONSTRUCTOR ) || t.functions [ f ].made != function_made::WRITTEN )
-			continue;
-
-		int32_t overridden = -1;
-
-		for ( int32_t s = 0; s < slots.count ( ); s++ ) {
-
-			const function& old = t.functions [ slots [ s ] ];
-
-			if ( old.name != t.functions [ f ].name || old.type != t.functions [ f ].type || ( old.flags & FUNCTION_OBJECT ) != ( t.functions [ f ].flags & FUNCTION_OBJECT ) )
-				continue;
-
-			overridden = slots [ s ];
-			slots [ s ] = f;
-
-		}
-
-		if ( overridden < 0 )
-			overridden = scopes_overridden_elsewhere ( t, record_index, f );
+		int32_t overridden = scopes_overridden ( t, record_index, f );
+		returned_move moved;
 
 		if ( overridden >= 0 )
 			t.functions [ f ].flags |= FUNCTION_VIRTUAL;
 		else if ( t.functions [ f ].flags & FUNCTION_VIRTUAL )
-			slots.push ( f );
+			adds = true;
 
 		scopes_check_override ( t, f, overridden );
 
+		if ( overridden >= 0 && !overriding_returns ( t, f, overridden, moved ) )
+			read_problem ( t, t.functions [ f ].place, OVERRIDING_REFUSED );
+
 	}
 
-	t.records [ record_index ].slots = slots;
-	t.records [ record_index ].vfptr = slots.empty ( ) ? ENTITIES_NO_VFPTR : 0;
+	t.records [ record_index ].vfptr = primary >= 0 || adds ? 0 : ENTITIES_NO_VFPTR;
 
-	return primary < 0 && !slots.empty ( );
+	return primary < 0 && adds;
+
+}
+
+void code::scopes_primary_slots ( translation& t, int32_t record_index ) {
+
+	int32_t primary = t.records [ record_index ].primary;
+	stock::list < int32_t > slots;
+
+	if ( primary >= 0 )
+		slots = t.records [ t.records [ record_index ].bases [ primary ] ].slots;
+
+	for ( int32_t f : scopes_own_methods ( t, record_index ) )
+		if ( !covariant_place ( t, f, slots ) && ( t.functions [ f ].flags & FUNCTION_VIRTUAL ) && scopes_overridden ( t, record_index, f ) < 0 )
+			slots.push ( f );
+
+	t.records [ record_index ].slots = slots;
 
 }
 
@@ -1128,16 +1147,8 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 
 	}
 
+	scopes_primary_slots ( t, record_index );
 	scopes_secondary_tables ( t, record_index );
-
-}
-
-bool code::scopes_same_slot ( const translation& t, int32_t a, int32_t b ) {
-
-	const function& one = t.functions [ a ];
-	const function& other = t.functions [ b ];
-
-	return one.name == other.name && one.type == other.type && ( one.flags & FUNCTION_OBJECT ) == ( other.flags & FUNCTION_OBJECT );
 
 }
 
@@ -1165,21 +1176,18 @@ void code::scopes_check_override ( translation& t, int32_t function_index, int32
 
 }
 
-int32_t code::scopes_overridden_elsewhere ( const translation& t, int32_t record_index, int32_t function_index ) {
+int32_t code::scopes_overridden ( const translation& t, int32_t record_index, int32_t function_index ) {
 
-	const record& holder = t.records [ record_index ];
+	for ( int32_t index : t.records [ record_index ].bases ) {
 
-	for ( int32_t b = 0; b < holder.bases.count ( ); b++ ) {
+		const record& base = t.records [ index ];
 
-		const record& base = t.records [ holder.bases [ b ] ];
-
-		if ( b != holder.primary )
-			for ( int32_t one : base.slots )
-				if ( scopes_same_slot ( t, one, function_index ) )
-					return one;
+		for ( int32_t one : base.slots )
+			if ( overriding_same ( t, one, function_index ) )
+				return one;
 
 		for ( int32_t one : base.table_slots )
-			if ( scopes_same_slot ( t, one, function_index ) )
+			if ( overriding_same ( t, one, function_index ) )
 				return one;
 
 	}
@@ -1260,50 +1268,62 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 		for ( int32_t e = t.records [ record_index ].table_firsts [ k ]; e < scopes_table_end ( t.records [ record_index ], k ); e++ )
 			scopes_inherit_overrider ( t, record_index, k, e );
 
-	stock::list < int32_t > own;
+	stock::list < int32_t > own = scopes_own_methods ( t, record_index );
 	stock::list < int32_t > reported;
-
-	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
-
-		const function& one = t.functions [ f ];
-
-		if ( one.record == record_index && ( one.flags & ( FUNCTION_STATIC | FUNCTION_CONSTRUCTOR ) ) == 0 && one.made == function_made::WRITTEN )
-			own.push ( f );
-
-	}
-
+	stock::list < int32_t > slots;
+	stock::list < int32_t > firsts;
+	stock::list < int64_t > adjusts;
 	record& made = t.records [ record_index ];
 
 	for ( int32_t k = 0; k < made.table_offsets.count ( ); k++ ) {
 
-		int32_t end = k + 1 < made.table_firsts.count ( ) ? made.table_firsts [ k + 1 ] : made.table_slots.count ( );
+		stock::list < int32_t > entries;
+		int32_t first = made.table_firsts [ k ];
+		int32_t count = scopes_table_end ( made, k ) - first;
 
-		for ( int32_t e = made.table_firsts [ k ]; e < end; e++ ) {
+		for ( int32_t e = 0; e < count; e++ )
+			entries.push ( made.table_slots [ first + e ] );
 
-			for ( int32_t f : own ) {
+		for ( int32_t f : own ) {
 
-				if ( !scopes_same_slot ( t, f, made.table_slots [ e ] ) )
-					continue;
+			if ( !covariant_place ( t, f, entries ) )
+				continue;
 
-				if ( made.table_vbases [ k ] >= 0 && ( made.user_constructor || made.user_destructor ) && ( t.functions [ f ].flags & ( FUNCTION_DESTRUCTOR | FUNCTION_PURE ) ) == 0 && !reported.has ( f ) ) {
+			const char* fault = nullptr;
 
-					read_problem ( t, t.functions [ f ].place, "a class with its own constructor or destructor cannot override a function of a virtual base yet: the Windows class layout needs a hidden offset before that base, which is not made" );
-					reported.push ( f );
+			if ( made.table_vbases [ k ] >= 0 && ( made.user_constructor || made.user_destructor ) && ( t.functions [ f ].flags & ( FUNCTION_DESTRUCTOR | FUNCTION_PURE ) ) == 0 )
+				fault = "a class with its own constructor or destructor cannot override a function of a virtual base yet: the Windows class layout needs a hidden offset before that base, which is not made";
+			else if ( made.table_vbases [ k ] >= 0 && entries.count ( ) > count )
+				fault = "a function of a virtual base cannot be overridden by one whose result has to be moved yet: the Windows class layout needs another entry in the table of that base, which is not made";
 
-				}
+			if ( fault && !reported.has ( f ) ) {
 
-				made.table_slots [ e ] = f;
-				made.table_adjusts [ e ] = made.table_offsets [ k ];
-				t.functions [ f ].flags |= FUNCTION_VIRTUAL;
-
-				if ( t.functions [ f ].this_table < 0 && !made.slots.has ( f ) && ( t.functions [ f ].flags & FUNCTION_DESTRUCTOR ) == 0 )
-					t.functions [ f ].this_table = k;
+				read_problem ( t, t.functions [ f ].place, fault );
+				reported.push ( f );
 
 			}
+
+			if ( t.functions [ f ].this_table < 0 && !made.slots.has ( f ) && ( t.functions [ f ].flags & FUNCTION_DESTRUCTOR ) == 0 )
+				t.functions [ f ].this_table = k;
+
+		}
+
+		firsts.push ( slots.count ( ) );
+
+		for ( int32_t e = 0; e < entries.count ( ); e++ ) {
+
+			bool kept = e < count && entries [ e ] == made.table_slots [ first + e ];
+
+			slots.push ( entries [ e ] );
+			adjusts.push ( kept ? made.table_adjusts [ first + e ] : made.table_offsets [ k ] );
 
 		}
 
 	}
+
+	made.table_firsts = firsts;
+	made.table_slots = slots;
+	made.table_adjusts = adjusts;
 
 }
 

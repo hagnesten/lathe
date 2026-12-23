@@ -55,6 +55,8 @@ void code::placing_record ( translation& t, int32_t record_index, const attribut
 
 	}
 
+	overriding_order ( t, record_index );
+
 	for ( int32_t index : before.placed )
 		placing_field ( t, state, index );
 

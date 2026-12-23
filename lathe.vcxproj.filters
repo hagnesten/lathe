@@ -334,6 +334,9 @@
     <Filter Include="src\code\compile\front\coroutines\waiting">
       <UniqueIdentifier>{289F0DD0-95AC-C92C-617F-06B4823509EA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\covariant">
+      <UniqueIdentifier>{67865230-7AC1-7081-74EF-88DDA008065D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\declarations">
       <UniqueIdentifier>{97D1C0B4-164A-C88C-1F77-38CF16566493}</UniqueIdentifier>
     </Filter>
@@ -6846,6 +6849,9 @@
     <ClCompile Include="src\code\compile\front\coroutines\waiting\waiting.cpp">
       <Filter>src\code\compile\front\coroutines\waiting</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\covariant\covariant.cpp">
+      <Filter>src\code\compile\front\covariant</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\declarations\callables\callables.cpp">
       <Filter>src\code\compile\front\declarations\callables</Filter>
     </ClCompile>
@@ -12697,6 +12703,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\coroutines\waiting\waiting.h">
       <Filter>src\code\compile\front\coroutines\waiting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\covariant\covariant.h">
+      <Filter>src\code\compile\front\covariant</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\declarations\callables\callables.h">
       <Filter>src\code\compile\front\declarations\callables</Filter>

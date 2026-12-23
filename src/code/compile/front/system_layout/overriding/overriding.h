@@ -2,6 +2,8 @@
 
 #include "code/compile/front/unit/unit.h"
 
+#define OVERRIDING_REFUSED "this function overrides one of a base and returns something the base's result cannot be made from"
+
 namespace code {
 
 	struct inside_part {
@@ -40,6 +42,8 @@ namespace code {
 	int32_t overriding_in_bases ( const translation& t, int32_t record_index, int32_t function_index );
 
 	void overriding_slots ( translation& t, int32_t record_index );
+
+	void overriding_order ( translation& t, int32_t record_index );
 
 	void overriding_slot ( translation& t, int32_t record_index, int32_t function_index, stock::list < int32_t >& slots );
 

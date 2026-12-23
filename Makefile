@@ -130,6 +130,7 @@ SOURCES = \
 	src/code/compile/front/coroutines/running/running.cpp \
 	src/code/compile/front/coroutines/starting/starting.cpp \
 	src/code/compile/front/coroutines/waiting/waiting.cpp \
+	src/code/compile/front/covariant/covariant.cpp \
 	src/code/compile/front/declarations/callables/callables.cpp \
 	src/code/compile/front/declarations/classes/classes.cpp \
 	src/code/compile/front/declarations/declarators/declarators.cpp \
@@ -2108,6 +2109,7 @@ HEADERS = \
 	src/code/compile/front/coroutines/running/running.h \
 	src/code/compile/front/coroutines/starting/starting.h \
 	src/code/compile/front/coroutines/waiting/waiting.h \
+	src/code/compile/front/covariant/covariant.h \
 	src/code/compile/front/declarations/callables/callables.h \
 	src/code/compile/front/declarations/classes/classes.h \
 	src/code/compile/front/declarations/declarators/declarators.h \

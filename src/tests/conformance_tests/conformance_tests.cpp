@@ -1,6 +1,7 @@
 #include "tests/conformance_tests/conformance_tests.h"
 #include "tests/compile_front_tests/compile_front_tests.h"
 #include "tests/language_tests/language_tests.h"
+#include "tests/system_layout_tests/system_layout_tests.h"
 #include "code/compile/front/translate/translate.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
@@ -830,6 +831,88 @@ void tests::class_virtual_calls_reach_the_final_overrider ( check& report ) {
 	}
 
 	back_release ( program );
+
+}
+
+void tests::class_overriders_may_return_a_derived_class ( check& report ) {
+
+	language_runs ( R"(
+		struct first { int f = 1; virtual first* self ( ) { return this; } virtual int last ( ) { return 5; } };
+		struct other { int o = 2; virtual int kind ( ) { return 6; } };
+		struct near : first { int n = 3; near* self ( ) override { return this; } };
+		struct far : other, first { int z = 4; far* self ( ) override { return z == 0 ? nullptr : this; } int last ( ) override { return 7; } };
+		struct farther : far { int m = 8; farther* self ( ) override { return z == 0 ? nullptr : this; } };
+		struct again : far { far* self ( ) override { return this; } };
+		struct maker { int u = 9; virtual other* make ( ) { return nullptr; } virtual int last ( ) { return 10; } };
+		struct both : maker, other { int k = 11; both* make ( ) override { return this; } int last ( ) override { return 12; } };
+		struct shared : virtual other { int s = 13; };
+		struct giver { virtual other& give ( ) = 0; };
+		struct holder : giver { shared held; shared& give ( ) override { return held; } };
+
+		int failed ( ) {
+
+			near a; far b; farther c; again d; both e; holder f;
+			first* starts [ ] = { &a, &b, &c, &d };
+			maker* made = &e;
+			giver* gives = &f;
+			far* middle = &c;
+
+			for ( first* one : starts )
+				if ( one->self ( ) != one || one->self ( )->f != 1 )
+					return 1;
+
+			if ( a.self ( )->n != 3 || b.self ( )->z != 4 || c.self ( )->m != 8 || middle->self ( ) != middle || d.self ( )->z != 4 )
+				return 2;
+
+			if ( starts [ 1 ]->last ( ) != 7 || made->last ( ) != 12 || made->make ( ) != static_cast < other* > ( &e ) || made->make ( )->o != 2 || e.make ( )->k != 11 )
+				return 3;
+
+			if ( gives->give ( ).o != 2 || gives->give ( ).kind ( ) != 6 || f.give ( ).s != 13 )
+				return 4;
+
+			b.z = 0;
+			c.z = 0;
+
+			return starts [ 1 ]->self ( ) == nullptr && starts [ 2 ]->self ( ) == nullptr && middle->self ( ) == nullptr ? 0 : 5;
+
+		}
+	)", "[class.virtual] a result of a derived class is moved to the base the caller knows, and a null pointer stays null", report );
+
+	conform_refused ( "struct a { virtual int f ( ); };\nstruct b : a { long f ( ); };\n", "this function overrides one of a base and returns something the base's result cannot be made from", 2, 21, report );
+
+}
+
+void tests::class_windows_tables_hold_what_cl_puts_there ( check& report ) {
+
+	const char* letters = R"(
+		struct a { int x; virtual void first ( ); virtual a* self ( ); virtual void last ( ); };
+		struct p { int w; virtual void q ( ); };
+		struct c : p, a { int z; c* self ( ) override; };
+		struct e : c { int m; e* self ( ) override; };
+		struct g : c { int o; c* self ( ) override; };
+		struct z { int v; virtual ~z ( ); };
+		struct h : p, z { int k; };
+		c cc; e ee; g gg; h hh;
+	)";
+	const char* const tables [ ] [ 2 ] = {
+		{ "??_7c@@6Ba@@@", "?first@a@@UEAAXXZ ?self@c@@QEAAPEAUa@@XZ ?last@a@@UEAAXXZ ?self@c@@UEAAPEAU1@XZ" },
+		{ "??_7e@@6Ba@@@", "?first@a@@UEAAXXZ ?self@e@@QEAAPEAUa@@XZ ?last@a@@UEAAXXZ ?self@e@@QEAAPEAUc@@XZ ?self@e@@UEAAPEAU1@XZ" },
+		{ "??_7g@@6Ba@@@", "?first@a@@UEAAXXZ ?self@g@@QEAAPEAUa@@XZ ?last@a@@UEAAXXZ ?self@g@@UEAAPEAUc@@XZ" },
+		{ "??_7h@@6Bz@@@", "??_Eh@@WBA@EAAPEAXI@Z" }
+	};
+	code::coff_object made;
+
+	if ( !link_compile ( letters, "tables.cpp", made, report ) )
+		return;
+
+	for ( const auto& table : tables ) {
+
+		stock::writer got;
+
+		system_layout_table ( made, table [ 0 ], got );
+		report.expect ( stock::equal ( got.get ( ), table [ 1 ] ), stock::writer ( ).add ( table [ 0 ] ).add ( " is " ).add ( got.get ( ) ).get ( ) );
+
+	}
 
 }
 
@@ -2099,6 +2182,8 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "expr_conditional_joins_pointer_qualifiers", expr_conditional_joins_pointer_qualifiers );
 	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
 	into.add ( "class_virtual_calls_reach_every_base", class_virtual_calls_reach_every_base );
+	into.add ( "class_overriders_may_return_a_derived_class", class_overriders_may_return_a_derived_class );
+	into.add ( "class_windows_tables_hold_what_cl_puts_there", class_windows_tables_hold_what_cl_puts_there );
 	into.add ( "expr_new_and_delete_build_and_free_objects", expr_new_and_delete_build_and_free_objects );
 	into.add ( "class_static_members_live_once", class_static_members_live_once );
 	into.add ( "class_conv_functions_convert_objects", class_conv_functions_convert_objects );

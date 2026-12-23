@@ -67,7 +67,9 @@ namespace code {
 
 	int32_t dynamic_secondary_vtable ( translation& t, int32_t record_index, int32_t k );
 
-	int32_t dynamic_thunk ( translation& t, int32_t target, int64_t adjust );
+	int32_t dynamic_entry_symbol ( translation& t, int32_t entry, int64_t adjust );
+
+	int32_t dynamic_thunk ( translation& t, int32_t entry, int64_t adjust );
 
 	int32_t dynamic_thunk_add ( translation& t, int32_t target, const stock::writer& name, const stock::writer& shown, function_made made, int64_t adjust );
 

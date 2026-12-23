@@ -80,13 +80,9 @@ void code::overriding_slots ( translation& t, int32_t record_index ) {
 
 	const stock::list < int32_t > bases = t.records [ record_index ].bases;
 	int32_t lead = t.records [ record_index ].lead;
-	stock::list < int32_t > slots;
 	stock::list < int32_t > own;
 	int32_t inherited = -1;
 	bool destroys = false;
-
-	if ( lead >= 0 )
-		slots = t.records [ lead ].slots;
 
 	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
 
@@ -102,7 +98,7 @@ void code::overriding_slots ( translation& t, int32_t record_index ) {
 		scopes_check_override ( t, f, overridden );
 
 		if ( overridden >= 0 && !overriding_returns ( t, f, overridden, moved ) )
-			read_problem ( t, t.functions [ f ].place, "this function overrides one of a base and returns something the base's result cannot be made from" );
+			read_problem ( t, t.functions [ f ].place, OVERRIDING_REFUSED );
 
 		if ( ( t.functions [ f ].flags & FUNCTION_VIRTUAL ) == 0 )
 			continue;
@@ -120,9 +116,6 @@ void code::overriding_slots ( translation& t, int32_t record_index ) {
 	if ( !destroys && inherited >= 0 )
 		own.push ( inherited );
 
-	for ( int32_t one : own )
-		overriding_slot ( t, record_index, one, slots );
-
 	record& made = t.records [ record_index ];
 	bool dynamic = lead >= 0 || !own.empty ( ) || !made.vbases.empty ( );
 
@@ -130,8 +123,22 @@ void code::overriding_slots ( translation& t, int32_t record_index ) {
 		dynamic = dynamic || t.records [ base ].vfptr != ENTITIES_NO_VFPTR;
 
 	made.virtuals = own;
-	made.slots = slots;
 	made.vfptr = dynamic ? 0 : ENTITIES_NO_VFPTR;
+
+}
+
+void code::overriding_order ( translation& t, int32_t record_index ) {
+
+	int32_t lead = t.records [ record_index ].lead;
+	stock::list < int32_t > slots;
+
+	if ( lead >= 0 )
+		slots = t.records [ lead ].slots;
+
+	for ( int32_t one : t.records [ record_index ].virtuals )
+		overriding_slot ( t, record_index, one, slots );
+
+	t.records [ record_index ].slots = slots;
 
 }
 

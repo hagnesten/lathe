@@ -62,13 +62,15 @@ namespace code {
 	bool scopes_holds_offsets ( const translation& t, int32_t record_index );
 	void scopes_layout ( translation& t, int32_t record_index, const attribute_set& marks );
 
+	stock::list < int32_t > scopes_own_methods ( const translation& t, int32_t record_index );
+
 	bool scopes_virtuals ( translation& t, int32_t record_index );
 
-	bool scopes_same_slot ( const translation& t, int32_t a, int32_t b );
+	void scopes_primary_slots ( translation& t, int32_t record_index );
 
 	void scopes_check_override ( translation& t, int32_t function_index, int32_t overridden );
 
-	int32_t scopes_overridden_elsewhere ( const translation& t, int32_t record_index, int32_t function_index );
+	int32_t scopes_overridden ( const translation& t, int32_t record_index, int32_t function_index );
 
 	int32_t scopes_table_end ( const record& holder, int32_t k );
 

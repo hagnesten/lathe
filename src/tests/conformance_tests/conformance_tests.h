@@ -75,6 +75,10 @@ namespace tests {
 
 	void class_virtual_calls_reach_every_base ( check& report );
 
+	void class_overriders_may_return_a_derived_class ( check& report );
+
+	void class_windows_tables_hold_what_cl_puts_there ( check& report );
+
 	void expr_new_and_delete_build_and_free_objects ( check& report );
 
 	void class_static_members_live_once ( check& report );

@@ -7,6 +7,7 @@
 #include "code/compile/front/system_layout/tables/tables.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/covariant/covariant.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/templates/templates.h"
@@ -1134,12 +1135,12 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 
 		}
 
-		adjust -= calls_this_offset ( t, aimed );
+		adjust -= calls_this_offset ( t, covariant_called ( t, aimed ) );
 
 		ir_relocation moved;
 
 		moved.offset = ( e - first ) * 8 + 8;
-		moved.symbol = adjust != 0 ? dynamic_thunk ( t, aimed, adjust ) : calls_symbol ( t, aimed );
+		moved.symbol = dynamic_entry_symbol ( t, aimed, adjust );
 		t.module.symbols [ symbol ].relocations.push ( moved );
 
 	}
@@ -1148,20 +1149,37 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 
 }
 
-int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
+int32_t code::dynamic_entry_symbol ( translation& t, int32_t entry, int64_t adjust ) {
 
+	return adjust != 0 || t.functions [ entry ].made == function_made::MOVED_RESULT ? dynamic_thunk ( t, entry, adjust ) : calls_symbol ( t, entry );
+
+}
+
+int32_t code::dynamic_thunk ( translation& t, int32_t entry, int64_t adjust ) {
+
+	int32_t target = covariant_called ( t, entry );
+	int32_t type = t.functions [ entry ].type;
 	stock::writer name;
 	stock::writer shown;
 
 	calls_mangle ( t, target, shown );
-	shown.add ( "(this-" ).number ( adjust ).letter ( ')' );
+	shown.add ( "(this-" ).number ( adjust );
+
+	if ( target != entry )
+		scopes_write_type ( t, types_at ( t.types, type ).base, shown.add ( " as " ) );
+
+	shown.letter ( ')' );
 
 	if ( t.functions [ target ].flags & FUNCTION_INTERNAL )
 		name.add ( shown.get ( ), shown.size ( ) );
 	else
-		mangle_thunk ( t, target, adjust, name );
+		mangle_thunk ( t, target, type, adjust, name );
 
-	return dynamic_thunk_add ( t, target, name, shown, function_made::THUNK, adjust );
+	int32_t symbol = dynamic_thunk_add ( t, target, name, shown, function_made::THUNK, adjust );
+
+	t.functions [ t.symbol_functions [ symbol ] ].type = type;
+
+	return symbol;
 
 }
 
@@ -1237,7 +1255,9 @@ void code::dynamic_forward ( translation& t, int32_t function_index ) {
 	else
 		self = lower_offset ( t, self, -made.adjust );
 
-	lower_return ( t, calls_forward ( t, callee, callee < 0 ? calls_symbol ( t, made.target ) : -1, self, -1, t.emissions [ t.emit ].sret ) );
+	int32_t result = calls_forward ( t, callee, callee < 0 ? calls_symbol ( t, made.target ) : -1, self, -1, t.emissions [ t.emit ].sret );
+
+	lower_return ( t, made.made == function_made::THUNK ? covariant_result ( t, result, made.target, function_index ) : result );
 	statements_end ( t );
 	t.emit = previous;
 	templates_restore ( t, before );
@@ -1264,11 +1284,6 @@ int32_t code::dynamic_deleting ( translation& t, int32_t record_index ) {
 	made.place = t.records [ record_index ].place;
 	made.made = function_made::DELETING;
 	t.records [ record_index ].deleting = index;
-
-	int32_t table = -1;
-
-	if ( dynamic_destructor_slot ( t, record_index, table ) >= 0 )
-		t.functions [ index ].this_table = table;
 
 	return index;
 

@@ -846,15 +846,28 @@ void code::mangle_object ( uint8_t qualifiers, stock::writer& out ) {
 
 }
 
-void code::mangle_thunk ( translation& t, int32_t function_index, int64_t adjust, stock::writer& out ) {
+void code::mangle_thunk ( translation& t, int32_t function_index, int32_t type, int64_t adjust, stock::writer& out ) {
 
-	const function one = t.functions [ function_index ];
+	function one = t.functions [ function_index ];
 	mangle_state state;
 
+	if ( one.type != type )
+		one.spelled_result = 0;
+
+	one.type = type;
 	out.letter ( '?' );
 	mangle_function_name ( t, state, function_index, out );
-	out.letter ( one.access == ENTITIES_PRIVATE ? 'G' : one.access == ENTITIES_PROTECTED ? 'O' : 'W' );
-	mangle_number ( adjust, out );
+	if ( adjust == 0 ) {
+
+		out.letter ( 'Q' );
+
+	} else {
+
+		out.letter ( one.access == ENTITIES_PRIVATE ? 'G' : one.access == ENTITIES_PROTECTED ? 'O' : 'W' );
+		mangle_number ( adjust, out );
+
+	}
+
 	mangle_object ( scopes_object_qualifiers ( one.flags ), out );
 	mangle_function_type ( t, state, one.type, &one, out );
 

@@ -596,7 +596,7 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 		ir_relocation moved;
 
 		moved.offset = s * 8 + 8;
-		moved.symbol = calls_symbol ( t, ( t.functions [ slots [ s ] ].flags & FUNCTION_DESTRUCTOR ) ? dynamic_deleting ( t, record_index ) : slots [ s ] );
+		moved.symbol = dynamic_entry_symbol ( t, ( t.functions [ slots [ s ] ].flags & FUNCTION_DESTRUCTOR ) ? dynamic_deleting ( t, record_index ) : slots [ s ], 0 );
 		t.module.symbols [ symbol ].relocations.push ( moved );
 
 	}
@@ -1105,7 +1105,7 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 
 	if ( one.made == function_made::THUNK ) {
 
-		mangle_thunk ( t, one.target, one.adjust, out );
+		mangle_thunk ( t, one.target, one.type, one.adjust, out );
 
 		return;
 

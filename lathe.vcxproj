@@ -124,6 +124,7 @@
     <ClCompile Include="src\code\compile\front\coroutines\running\running.cpp" />
     <ClCompile Include="src\code\compile\front\coroutines\starting\starting.cpp" />
     <ClCompile Include="src\code\compile\front\coroutines\waiting\waiting.cpp" />
+    <ClCompile Include="src\code\compile\front\covariant\covariant.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\callables\callables.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\classes\classes.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\declarators\declarators.cpp" />
@@ -2076,6 +2077,7 @@
     <ClInclude Include="src\code\compile\front\coroutines\running\running.h" />
     <ClInclude Include="src\code\compile\front\coroutines\starting\starting.h" />
     <ClInclude Include="src\code\compile\front\coroutines\waiting\waiting.h" />
+    <ClInclude Include="src\code\compile\front\covariant\covariant.h" />
     <ClInclude Include="src\code\compile\front\declarations\callables\callables.h" />
     <ClInclude Include="src\code\compile\front\declarations\classes\classes.h" />
     <ClInclude Include="src\code\compile\front\declarations\declarators\declarators.h" />
