@@ -162,8 +162,12 @@ bool program::running_check ( ship::player_state& state, int32_t ticks, input::s
 		if ( !ship::player_ticks ( state, 1, &held ) )
 			return false;
 
-		if ( !script.changes.empty ( ) )
+		if ( !script.changes.empty ( ) ) {
+
 			world::schedule_run_phase ( state.play.plan, *state.play.in, world::phase::FRAME, nullptr );
+			play::gripping_shown ( state.play );
+
+		}
 
 		input::stamps_prune ( held.changes, at );
 

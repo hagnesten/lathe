@@ -40,8 +40,17 @@ bool play::gripping_read ( void* given, const char* action, int32_t player, lath
 	out.x = found->x;
 	out.y = found->y;
 	out.held = found->held;
+	out.pressed = found->presses != found->shown;
 
 	return true;
+
+}
+
+void play::gripping_shown ( play_state& state ) {
+
+	for ( int32_t player = 0; player < state.controls.players && state.controlled; player++ )
+		for ( input::action_value& one : play_player ( state, player ).values )
+			one.shown = one.presses;
 
 }
 

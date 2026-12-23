@@ -110,6 +110,8 @@ namespace input {
 		bool pressed = false;
 		bool released = false;
 		bool forced = false;
+		uint32_t presses = 0;
+		uint32_t shown = 0;
 		action_timing timing;
 		action_timing before;
 

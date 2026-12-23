@@ -75,7 +75,7 @@ void game::hands ( lathe::controls held, const driving& now, lathe::events < cra
 }
 ```
 
-`context_on` turns a context on or off by name; all are on when the game starts. `read` gives an action by its name as `x`, `y` and `held`, whether it has a button in `lathe::input` or not, for menus, cameras and other things only this player sees.
+`context_on` turns a context on or off by name; all are on when the game starts. `read` gives an action by its name as `x`, `y`, `held` and `pressed`, whether it has a button in `lathe::input` or not, for menus, cameras and other things only this player sees. `held` is how the last tick ended; `pressed` is true in one picture after each press, also when the button was up again before the picture.
 
 `shake ( low, high, seconds, fade, pad )` runs a pad's slow heavy motor and its fast light one, each from 0 to 1. It fades to nothing over its time unless `fade` is false, and shakes every pad unless `pad` names one, counted from 0. Of shakes that overlap, the strongest is felt. The pads are still while the game is paused or another window is in front.
 

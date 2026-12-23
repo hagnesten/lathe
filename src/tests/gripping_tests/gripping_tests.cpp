@@ -87,7 +87,7 @@ void tests::a_shake_reaches_the_pad_and_stops ( check& report ) {
 
 void tests::a_game_turns_contexts_off_and_reads_actions_by_name ( check& report ) {
 
-	const char* text = "lathe actions 1\ncontext car above\naction jump button 0\naction brake button 1 context car\naction gas axis context car\nbind jump key \"Space\"\nbind brake key \"Space\"\nbind gas pair \"S\" \"W\"\n";
+	const char* text = "lathe actions 1\ncontext car above\naction jump button 0\naction brake button 1 context car\naction gas axis context car\naction radio button\nbind radio key \"R\"\nbind jump key \"Space\"\nbind brake key \"Space\"\nbind gas pair \"S\" \"W\"\n";
 	world::world authored;
 	stock::list < code::module_entry > none;
 	play::play_state played;
@@ -118,6 +118,46 @@ void tests::a_game_turns_contexts_off_and_reads_actions_by_name ( check& report 
 	report.expect ( played.host.output.control_read ( &played, "gas", 0, gas ) && gas.x == 0.0f, "and the gas reads nothing" );
 	played.host.output.control_context ( &played, "car", true );
 	report.same ( pressed ( ), 2, "back in the car it brakes again" );
+
+	lathe::control radio;
+
+	auto read = [ & ] ( ) {
+
+		played.host.output.control_read ( &played, "radio", 0, radio );
+		play::gripping_shown ( played );
+
+		return radio.pressed;
+
+	};
+
+	auto turn = [ & ] ( bool down, int64_t at ) {
+
+		input::device_change one;
+
+		one.kind = input::change_kind::KEY;
+		one.code = static_cast < int32_t > ( os::key::R );
+		one.down = down;
+		one.time = at;
+		input::stamps_add ( held.changes, one );
+		input::devices_apply ( held, one, true );
+
+	};
+
+	input::stamps_window ( held.changes, 0, 10000000 );
+	turn ( true, 4000000 );
+	turn ( false, 6000000 );
+	pressed ( );
+	report.expect ( read ( ) && !radio.held, "a press of 2 ms between two pictures is seen in the next one, though the key is up again" );
+	report.expect ( !read ( ), "and only in that one" );
+	input::stamps_prune ( held.changes, 10000000 );
+	input::stamps_window ( held.changes, 10000000, 10000000 );
+	turn ( true, 14000000 );
+	pressed ( );
+	report.expect ( read ( ) && radio.held, "a key that stays down is pressed" );
+	input::stamps_prune ( held.changes, 20000000 );
+	input::stamps_window ( held.changes, 20000000, 10000000 );
+	pressed ( );
+	report.expect ( !read ( ) && radio.held, "and then only held" );
 	play::play_stop ( played );
 
 }

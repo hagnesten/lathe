@@ -46,6 +46,8 @@ namespace play {
 
 	int32_t gripping_seat ( void* given, int32_t player, bool leave );
 
+	void gripping_shown ( play_state& state );
+
 	void gripping_ask ( void* given, const lathe::pad_shake& one );
 
 	bool gripping_down ( void* given, const char* name, bool mouse );

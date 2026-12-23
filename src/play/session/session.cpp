@@ -833,6 +833,9 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );
 	world::schedule_run_phase ( plan, in, world::phase::DRAW, nullptr );
 
+	if ( host.output.control_read == gripping_read )
+		gripping_shown ( *static_cast < play_state* > ( host.output.desk ) );
+
 	if ( screen.stage ) {
 
 		gui::stage_end ( *screen.stage );

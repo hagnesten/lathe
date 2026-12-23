@@ -77,6 +77,10 @@ namespace input {
 
 	void moments_aim ( lathe::vector2& aim, float yaw, float pitch );
 
+	uint32_t moments_bit ( const action& one );
+
+	void moments_press ( moment_walk& walk, int32_t action, bool down, float fraction );
+
 	void moments_event ( moment_walk& walk, uint32_t action, bool down, float fraction );
 
 	bool moments_steady ( const action& one, const action_value& value );

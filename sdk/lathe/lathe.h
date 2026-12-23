@@ -4142,6 +4142,7 @@ namespace lathe {
 		float x = 0.0f;
 		float y = 0.0f;
 		bool held = false;
+		bool pressed = false;
 
 	};
 
