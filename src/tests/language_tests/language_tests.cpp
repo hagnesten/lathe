@@ -1188,6 +1188,70 @@ void tests::static_asserts_say_what_an_object_holds ( check& report ) {
 
 }
 
+void tests::conditions_may_bind_names ( check& report ) {
+
+	language_runs ( R"(
+		using size = decltype ( sizeof 0 );
+		namespace std { template < class T > struct tuple_size; template < size I, class T > struct tuple_element; }
+
+		int order = 0;
+
+		struct pair { int a; int b; explicit operator bool ( ) const { return a > 0; } };
+		struct cell { int left; explicit operator bool ( ) const { return left > 0; } };
+		struct track { int* gone; ~track ( ) { ++*gone; } };
+		struct holder { track t; int v; explicit operator bool ( ) const { return v > 1; } };
+		struct parts {
+			explicit operator bool ( ) const { order = order * 10 + 1; return true; }
+			template < size I > int get ( ) const { order = order * 10 + 2 + ( int ) I; return ( int ) I + 5; }
+		};
+
+		template < > struct std::tuple_size < parts > { static const int value = 2; };
+		template < size I > struct std::tuple_element < I, parts > { using type = int; };
+
+		int failed ( ) {
+
+			int sum = 0;
+			int left = 4;
+			int gone = 0;
+			pair k { 3, 4 };
+
+			if ( auto [ a, b ] = pair { 1, 2 } )
+				sum += a + b;
+			else
+				sum += 100;
+
+			if ( auto [ a, b ] = pair { 0, 7 } )
+				sum += 100;
+			else
+				sum += b;
+
+			if ( auto& [ a, b ] = k )
+				b = 9;
+
+			while ( auto [ n ] = cell { left } ) {
+
+				sum += n;
+				left--;
+
+			}
+
+			for ( int i = 3; auto [ n ] = cell { i }; i-- )
+				sum += n;
+
+			if ( const auto [ t, v ] = holder { { &gone }, 2 } )
+				sum += gone == 0 ? v : 1000;
+
+			if ( auto [ x, y ] = parts ( ) )
+				sum += x + y;
+
+			return k.b == 9 && gone == 1 && order == 123 && sum == 3 + 7 + 10 + 6 + 2 + 11 ? 0 : 1;
+
+		}
+	)", "[dcl.struct.bind] the whole value is tested, before its parts are read", report );
+	conform_refused ( "struct pair { int a; int b; };\nint f ( ) {\n\tif ( auto [ a, b ] = pair { 1, 2 } )\n\t\treturn a;\n\treturn 0;\n}\n", "cannot be used as a condition", 3, 12, report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1232,5 +1296,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "escapes_take_their_digits_in_braces", escapes_take_their_digits_in_braces );
 	into.add ( "ranges_take_an_init_statement", ranges_take_an_init_statement );
 	into.add ( "static_asserts_say_what_an_object_holds", static_asserts_say_what_an_object_holds );
+	into.add ( "conditions_may_bind_names", conditions_may_bind_names );
 
 }

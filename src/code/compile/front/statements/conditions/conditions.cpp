@@ -4,6 +4,7 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/primary/primary.h"
+#include "code/compile/front/statements/bindings/bindings.h"
 #include "code/compile/front/statements/blocks/blocks.h"
 #include "code/compile/front/statements/locals/locals.h"
 #include "code/compile/front/cleanup/cleanup.h"
@@ -43,7 +44,36 @@ bool code::statements_condition_start ( translation& t ) {
 
 }
 
-code::operand code::statements_condition_value ( translation& t, bool init ) {
+code::operand code::statements_condition_bound ( translation& t, int32_t type, bool tests ) {
+
+	int32_t place = t.at;
+	int32_t value = -1;
+	int32_t known = -1;
+	bound_names names;
+	operand whole;
+
+	if ( !statements_bound_value ( t, type, nullptr, place, names, whole ) || ( tests && !convert_condition ( t, whole, place, value, known ) ) )
+		return expressions_bad ( );
+
+	statements_bind_all ( t, names, whole, place );
+
+	if ( !tests )
+		return whole;
+
+	operand made = convert_constant ( types_builtin ( type_kind::BOOL ), known );
+
+	if ( known < 0 ) {
+
+		made.kind = operand_kind::VALUE;
+		made.value = value;
+
+	}
+
+	return made;
+
+}
+
+code::operand code::statements_condition_value ( translation& t, bool init, bool tests ) {
 
 	bool opened = init && statements_condition_start ( t );
 
@@ -61,7 +91,13 @@ code::operand code::statements_condition_value ( translation& t, bool init ) {
 	int32_t place = t.at;
 	int32_t made = -1;
 
-	if ( !declarations_specifiers ( t, given ) || !declarations_declarator ( t, given.type, named, false ) )
+	if ( !declarations_specifiers ( t, given ) )
+		return expressions_bad ( );
+
+	if ( statements_binds_next ( t, given.type ) )
+		return statements_condition_bound ( t, given.type, tests );
+
+	if ( !declarations_declarator ( t, given.type, named, false ) )
 		return expressions_bad ( );
 
 	if ( !read_mark ( t, "=" ) && !read_mark ( t, "{" ) ) {
@@ -87,7 +123,7 @@ bool code::statements_condition ( translation& t, int32_t& value, int32_t& known
 		return false;
 
 	int32_t mark = cleanup_mark ( t );
-	operand condition = statements_condition_value ( t, true );
+	operand condition = statements_condition_value ( t, true, true );
 
 	if ( !read_expect ( t, ")" ) || expressions_is_bad ( condition ) )
 		return false;
@@ -118,7 +154,7 @@ bool code::statements_fixed_condition ( translation& t, int32_t& known ) {
 
 	t.discard = discard || !declares;
 
-	operand condition = statements_condition_value ( t, false );
+	operand condition = statements_condition_value ( t, false, true );
 	int32_t end = t.at;
 	bool fine = !expressions_is_bad ( condition ) && convert_condition ( t, condition, place, value, known );
 
@@ -296,7 +332,7 @@ void code::statements_switch ( translation& t ) {
 
 	int32_t saved = t.current;
 	int32_t mark = cleanup_mark ( t );
-	operand given = convert_value ( t, statements_condition_value ( t, true ) );
+	operand given = convert_value ( t, statements_condition_value ( t, true, false ) );
 
 	cleanup_flush ( t, mark, place );
 	read_expect ( t, ")" );

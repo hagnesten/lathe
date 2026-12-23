@@ -170,12 +170,9 @@ void code::statements_declaration ( translation& t ) {
 
 	}
 
-	bool is_auto = types_kind ( t.types, types_unqualified ( t.types, given.type ) ) == type_kind::AUTO;
-
 	for ( ;; ) {
 
-		if ( is_auto && ( read_mark ( t, "[" ) || ( ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) && read_mark ( t, "[", 1 ) ) ) ) {
-
+		if ( statements_binds_next ( t, given.type ) ) {
 			int32_t mark = cleanup_mark ( t );
 
 			statements_structured ( t, given.type, nullptr, place );
@@ -430,10 +427,7 @@ void code::statements_declare_from ( translation& t, int32_t declaration, const 
 
 	}
 
-	bool is_auto = types_kind ( t.types, types_unqualified ( t.types, given.type ) ) == type_kind::AUTO;
-
-	if ( is_auto && ( read_mark ( t, "[" ) || ( ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) && read_mark ( t, "[", 1 ) ) ) ) {
-
+	if ( statements_binds_next ( t, given.type ) ) {
 		statements_structured ( t, given.type, &value, place );
 
 		return;

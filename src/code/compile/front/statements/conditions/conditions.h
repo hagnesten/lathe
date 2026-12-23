@@ -10,7 +10,9 @@ namespace code {
 
 	bool statements_condition_start ( translation& t );
 
-	operand statements_condition_value ( translation& t, bool init );
+	operand statements_condition_value ( translation& t, bool init, bool tests );
+
+	operand statements_condition_bound ( translation& t, int32_t type, bool tests );
 
 	bool statements_templated ( const translation& t );
 

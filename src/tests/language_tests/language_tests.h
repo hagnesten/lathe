@@ -90,6 +90,8 @@ namespace tests {
 
 	void static_asserts_say_what_an_object_holds ( check& report );
 
+	void conditions_may_bind_names ( check& report );
+
 	void language_tests ( suite& into );
 
 }

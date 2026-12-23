@@ -16,17 +16,38 @@
 void code::statements_structured ( translation& t, int32_t type, const operand* given, int32_t place ) {
 
 	bound_names made;
-	operand value;
 	operand whole;
-	type_kind by = read_take_mark ( t, "&" ) ? type_kind::REFERENCE : read_take_mark ( t, "&&" ) ? type_kind::RVALUE : type_kind::NONE;
 
-	if ( !statements_bound_names ( t, made ) ) {
+	if ( statements_bound_value ( t, type, given, place, made, whole ) ) {
+
+		statements_bind_all ( t, made, whole, place );
+
+		if ( !given )
+			read_expect ( t, ";" );
+
+	} else if ( !given ) {
 
 		read_skip_statement ( t );
 
-		return;
-
 	}
+
+}
+
+bool code::statements_binds_next ( translation& t, int32_t type ) {
+
+	bool refers = read_mark ( t, "&" ) || read_mark ( t, "&&" );
+
+	return types_kind ( t.types, types_unqualified ( t.types, type ) ) == type_kind::AUTO && read_mark ( t, "[", refers ? 1 : 0 );
+
+}
+
+bool code::statements_bound_value ( translation& t, int32_t type, const operand* given, int32_t place, bound_names& names, operand& whole ) {
+
+	operand value;
+	type_kind by = read_take_mark ( t, "&" ) ? type_kind::REFERENCE : read_take_mark ( t, "&&" ) ? type_kind::RVALUE : type_kind::NONE;
+
+	if ( !statements_bound_names ( t, names ) )
+		return false;
 
 	if ( given ) {
 
@@ -50,16 +71,7 @@ void code::statements_structured ( translation& t, int32_t type, const operand* 
 
 	}
 
-	if ( !expressions_is_bad ( value ) && statements_bound_whole ( t, value, types_qualifiers ( t.types, type ), by, place, whole ) )
-		statements_bind_all ( t, made, whole, place );
-
-	if ( given )
-		return;
-
-	if ( expressions_is_bad ( value ) )
-		read_skip_statement ( t );
-	else
-		read_expect ( t, ";" );
+	return !expressions_is_bad ( value ) && statements_bound_whole ( t, value, types_qualifiers ( t.types, type ), by, place, whole );
 
 }
 

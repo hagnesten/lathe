@@ -13,6 +13,10 @@ namespace code {
 
 	void statements_structured ( translation& t, int32_t type, const operand* given, int32_t place );
 
+	bool statements_binds_next ( translation& t, int32_t type );
+
+	bool statements_bound_value ( translation& t, int32_t type, const operand* given, int32_t place, bound_names& names, operand& whole );
+
 	bool statements_bound_names ( translation& t, bound_names& out );
 
 	bool statements_bound_whole ( translation& t, const operand& value, uint8_t qualifiers, type_kind by, int32_t place, operand& out );
