@@ -481,6 +481,14 @@ namespace graphics {
 
 	};
 
+	bool meshes_program_begin ( mesh_drawer& drawer );
+
+	void meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu::format depth );
+
+	bool meshes_pictures_begin ( mesh_drawer& drawer );
+
+	bool meshes_solids_begin ( mesh_drawer& drawer );
+
 	bool meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth, int32_t samples = 1 );
 
 	bool meshes_samples ( mesh_drawer& drawer, int32_t samples );
@@ -488,6 +496,12 @@ namespace graphics {
 	void meshes_end ( mesh_drawer& drawer );
 
 	bool meshes_fill ( mesh_drawer& drawer, gpu::commands list );
+
+	bool meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light );
+
+	bool meshes_lamps_write ( mesh_drawer& drawer, const float* view_projection, const float* eye, const mesh_light& light, int64_t& offset, float& shade );
+
+	bool meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, const float* eye, float pixels_high, const mesh_light& light, const solid_batch& standing, gpu::bind_set lamps, const float* constants );
 
 	bool meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 

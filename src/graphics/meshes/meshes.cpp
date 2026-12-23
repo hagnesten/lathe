@@ -2159,23 +2159,7 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 }
 
-bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth, int32_t samples ) {
-
-	stock::list < mesh_picture_slot > waiting = stock::move ( drawer.picture_files );
-
-	for ( int32_t i = waiting.count ( ) - 1; i >= 0; i-- )
-		if ( waiting [ i ].texture.value )
-			waiting.remove ( i );
-
-	drawer = mesh_drawer ( );
-	drawer.picture_files = stock::move ( waiting );
-	drawer.on = on;
-	drawer.reliefs.color = color;
-	drawer.reliefs.depth = depth;
-	drawer.instances.name = "mesh instances";
-	drawer.lamp_memory.name = "mesh lamps";
-	drawer.lamp_memory.uses = GPU_BUFFER_STORAGE;
-	drawer.lamp_memory.alignment = stock::max < int64_t > ( gpu::device_limits ( on ).storage_offset_alignment, 16 );
+bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 
 	shade::result vertex_code;
 	shade::result pixel_code;
@@ -2187,12 +2171,11 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
-	gpu::pipeline_desc desc;
 
-	drawer.vertex = shaders_make ( on, vertex_code );
-	drawer.pixel = shaders_make ( on, pixel_code );
+	drawer.vertex = shaders_make ( drawer.on, vertex_code );
+	drawer.pixel = shaders_make ( drawer.on, pixel_code );
 
-	if ( !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.pixel.value ) {
+	if ( !shaders_layouts ( drawer.on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.pixel.value ) {
 
 		drawer.problem = stock::text ( "the mesh shaders or layouts could not be made" );
 
@@ -2222,6 +2205,15 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.material_bindings [ 4 ] = shaders_binding ( pixel_code.reflect, "mesh_shade" );
 	drawer.picture_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_picture_filter" );
 	drawer.values_binding = shaders_binding ( pixel_code.reflect, "mesh_material" );
+
+	return true;
+
+}
+
+void graphics::meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu::format depth ) {
+
+	gpu::pipeline_desc desc;
+
 	desc.vertex = drawer.vertex;
 	desc.pixel = drawer.pixel;
 	desc.layout_count = 3;
@@ -2267,6 +2259,105 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
+}
+
+bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
+
+	gpu::texture_desc blank;
+	gpu::sampler_desc smooth;
+
+	blank.width = 1;
+	blank.height = 1;
+	blank.pixels = gpu::format::RGBA8_UNORM;
+	blank.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
+	blank.name = "mesh white";
+	smooth.u = gpu::address::REPEAT;
+	smooth.v = gpu::address::REPEAT;
+	smooth.name = "mesh pictures";
+	drawer.white = gpu::texture_make ( drawer.on, blank );
+	blank.kind = gpu::texture_kind::FLAT_ARRAY;
+	blank.name = "no lampshades";
+	drawer.lampshade_pictures = gpu::texture_make ( drawer.on, blank );
+	blank.kind = gpu::texture_kind::FLAT;
+	blank.name = "mesh flat";
+	drawer.flat = gpu::texture_make ( drawer.on, blank );
+	blank.width = MESH_DOT_SIDE;
+	blank.height = MESH_DOT_SIDE;
+	blank.name = "mesh dot";
+	drawer.dot = gpu::texture_make ( drawer.on, blank );
+	blank.width = REFLECTIONS_ACROSS;
+	blank.height = REFLECTIONS_ROWS + PANELS_ROWS + LOBES_ROWS;
+	blank.pixels = gpu::format::RGBA16_FLOAT;
+	blank.name = "reflection strengths";
+	drawer.response = gpu::texture_make ( drawer.on, blank );
+	drawer.picture_filter = gpu::sampler_make ( drawer.on, smooth );
+	smooth.u = gpu::address::CLAMP;
+	smooth.v = gpu::address::CLAMP;
+	drawer.picture_clamp = gpu::sampler_make ( drawer.on, smooth );
+
+	if ( !drawer.white.value || !drawer.lampshade_pictures.value || !drawer.flat.value || !drawer.dot.value || !drawer.response.value || !drawer.picture_filter.value || !drawer.picture_clamp.value ) {
+
+		drawer.problem = stock::text ( "the mesh white picture or filter could not be made" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool graphics::meshes_solids_begin ( mesh_drawer& drawer ) {
+
+	solids_build ( drawer.solids );
+
+	gpu::buffer_desc points;
+	gpu::buffer_desc indices;
+
+	points.size = static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES;
+	points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET;
+	points.name = "solid points";
+	indices.size = static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4;
+	indices.uses = GPU_BUFFER_INDEX | GPU_BUFFER_COPY_TARGET;
+	indices.name = "solid indices";
+	drawer.points = gpu::buffer_make ( drawer.on, points );
+	drawer.indices = gpu::buffer_make ( drawer.on, indices );
+
+	if ( !drawer.points.value || !drawer.indices.value ) {
+
+		drawer.problem = stock::text ( "the solid buffers could not be made" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth, int32_t samples ) {
+
+	stock::list < mesh_picture_slot > waiting = stock::move ( drawer.picture_files );
+
+	for ( int32_t i = waiting.count ( ) - 1; i >= 0; i-- )
+		if ( waiting [ i ].texture.value )
+			waiting.remove ( i );
+
+	drawer = mesh_drawer ( );
+	drawer.picture_files = stock::move ( waiting );
+	drawer.on = on;
+	drawer.reliefs.color = color;
+	drawer.reliefs.depth = depth;
+	drawer.instances.name = "mesh instances";
+	drawer.lamp_memory.name = "mesh lamps";
+	drawer.lamp_memory.uses = GPU_BUFFER_STORAGE;
+	drawer.lamp_memory.alignment = stock::max < int64_t > ( gpu::device_limits ( on ).storage_offset_alignment, 16 );
+
+	if ( !meshes_program_begin ( drawer ) )
+		return false;
+
+	meshes_looks_begin ( drawer, color, depth );
+
 	if ( !skinning_begin ( drawer.skinned, on, drawer.pixel, drawer.layouts, color, depth ) ) {
 
 		drawer.problem = drawer.skinned.problem;
@@ -2283,69 +2374,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
-	solids_build ( drawer.solids );
-
-	gpu::texture_desc blank;
-	gpu::sampler_desc smooth;
-
-	blank.width = 1;
-	blank.height = 1;
-	blank.pixels = gpu::format::RGBA8_UNORM;
-	blank.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
-	blank.name = "mesh white";
-	smooth.u = gpu::address::REPEAT;
-	smooth.v = gpu::address::REPEAT;
-	smooth.name = "mesh pictures";
-	drawer.white = gpu::texture_make ( on, blank );
-	blank.kind = gpu::texture_kind::FLAT_ARRAY;
-	blank.name = "no lampshades";
-	drawer.lampshade_pictures = gpu::texture_make ( on, blank );
-	blank.kind = gpu::texture_kind::FLAT;
-	blank.name = "mesh flat";
-	drawer.flat = gpu::texture_make ( on, blank );
-	blank.width = MESH_DOT_SIDE;
-	blank.height = MESH_DOT_SIDE;
-	blank.name = "mesh dot";
-	drawer.dot = gpu::texture_make ( on, blank );
-	blank.width = REFLECTIONS_ACROSS;
-	blank.height = REFLECTIONS_ROWS + PANELS_ROWS + LOBES_ROWS;
-	blank.pixels = gpu::format::RGBA16_FLOAT;
-	blank.name = "reflection strengths";
-	drawer.response = gpu::texture_make ( on, blank );
-	drawer.picture_filter = gpu::sampler_make ( on, smooth );
-	smooth.u = gpu::address::CLAMP;
-	smooth.v = gpu::address::CLAMP;
-	drawer.picture_clamp = gpu::sampler_make ( on, smooth );
-
-	if ( !drawer.white.value || !drawer.lampshade_pictures.value || !drawer.flat.value || !drawer.dot.value || !drawer.response.value || !drawer.picture_filter.value || !drawer.picture_clamp.value ) {
-
-		drawer.problem = stock::text ( "the mesh white picture or filter could not be made" );
-
-		return false;
-
-	}
-
-	gpu::buffer_desc points;
-	gpu::buffer_desc indices;
-
-	points.size = static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES;
-	points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET;
-	points.name = "solid points";
-	indices.size = static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4;
-	indices.uses = GPU_BUFFER_INDEX | GPU_BUFFER_COPY_TARGET;
-	indices.name = "solid indices";
-	drawer.points = gpu::buffer_make ( on, points );
-	drawer.indices = gpu::buffer_make ( on, indices );
-
-	if ( !drawer.points.value || !drawer.indices.value ) {
-
-		drawer.problem = stock::text ( "the solid buffers could not be made" );
-
-		return false;
-
-	}
-
-	return finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && fogs_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
+	return meshes_pictures_begin ( drawer ) && meshes_solids_begin ( drawer ) && finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && fogs_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
 
 }
 
@@ -2515,43 +2544,31 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 
 }
 
-bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+bool graphics::meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light ) {
 
-	bool panorama = skies_ready ( drawer, light );
-	float turn = light.sky_turn * stock::pi_float / 180.0f;
+	float sky [ MESH_SKY_DRAW_DATA / 4 ] = { };
+	gpu::bind_set pictured = skies_set ( drawer );
 
-	if ( light.sky && !drawer.surfacing ) {
+	skies_data ( light, view_projection, eye, sky );
 
-		float sky [ MESH_SKY_DRAW_DATA / 4 ] = { };
-		gpu::bind_set pictured = skies_set ( drawer );
+	if ( skies_ready ( drawer, light ) ) {
 
-		skies_data ( light, view_projection, eye, sky );
+		float turn = light.sky_turn * stock::pi_float / 180.0f;
 
-		if ( panorama ) {
-
-			sky [ 3 ] = stock::cos ( turn );
-			sky [ 7 ] = stock::sin ( turn );
-			sky [ 11 ] = light.sky_intensity;
-			sky [ 19 ] = 0.0f;
-
-		}
-
-		if ( !pictured.value || !gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.sky_pipeline, drawer.samples ) ) || !gpu::bind_set_use ( list, 1, pictured ) || !gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) || !gpu::draw ( list, 3 ) )
-			return false;
+		sky [ 3 ] = stock::cos ( turn );
+		sky [ 7 ] = stock::sin ( turn );
+		sky [ 11 ] = light.sky_intensity;
+		sky [ 19 ] = 0.0f;
 
 	}
 
-	if ( light.fog.density > 0.0f && light.output == MESH_OUTPUT_LIT && !drawer.surfacing && !fogs_draw_sky ( drawer, list, light, view_projection, eye ) )
-		return false;
+	return pictured.value && gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.sky_pipeline, drawer.samples ) ) && gpu::bind_set_use ( list, 1, pictured ) && gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) && gpu::draw ( list, 3 );
 
-	if ( count <= 0 && !standing )
-		return true;
+}
 
-	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
+bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_projection, const float* eye, const mesh_light& light, int64_t& offset, float& shade ) {
 
-	float constants [ MESH_DRAW_DATA / 4 ] = { };
 	float head [ MESH_LIGHT_HEAD_BYTES / 4 ] = { };
-	int64_t lamp_offset = 0;
 
 	lamps_sort ( view_projection, eye, drawer.surfacing ? drawer.no_lamps : light.lamps, drawer.grid );
 
@@ -2563,14 +2580,16 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	while ( drawer.lamp_size < cells_at + lamps_bytes ( drawer.grid ) )
 		drawer.lamp_size *= 2;
 
-	uint8_t* lamp_into = instances_take ( drawer.on, drawer.lamp_memory, drawer.lamp_size, lamp_offset );
+	uint8_t* into = instances_take ( drawer.on, drawer.lamp_memory, drawer.lamp_size, offset );
 
-	if ( !lamp_into )
+	if ( !into )
 		return false;
 
 	meshes_light_head ( light, head );
 
-	if ( panorama ) {
+	if ( skies_ready ( drawer, light ) ) {
+
+		float turn = light.sky_turn * stock::pi_float / 180.0f;
 
 		for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
 			for ( int32_t c = 0; c < 3; c++ )
@@ -2591,7 +2610,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 2 ] = drawer.grid.touched.empty ( ) ? 0.0f : drawer.grid.flat ? 2.0f : 1.0f;
 	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 3 ] = drawer.grid.start;
 	head [ MESH_LIGHT_BEHIND * 4 + 3 ] = drawer.behind ? static_cast < float > ( drawer.behind->pass.height ) : 0.0f;
-	constants [ 31 ] = lampshades_sun ( drawer, light, head );
+	shade = lampshades_sun ( drawer, light, head );
 
 	if ( drawer.surfacing )
 		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_SURFACE );
@@ -2603,8 +2622,8 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		mirrors_head ( drawer.mirror, light.origin, head + MESH_LIGHT_MIRROR * 4 );
 
 	fogs_head ( light, head + MESH_LIGHT_FOG * 4 );
-	stock::bytes_copy ( lamp_into, head, MESH_LIGHT_HEAD_BYTES );
-	stock::bytes_copy ( lamp_into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
+	stock::bytes_copy ( into, head, MESH_LIGHT_HEAD_BYTES );
+	stock::bytes_copy ( into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
 
 	for ( int32_t i = 0; i < lamps; i++ ) {
 
@@ -2612,13 +2631,55 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 		meshes_lamp_write ( light.lamps [ i ], written );
 		lampshades_lamp ( drawer, light.lamps [ i ], written );
-		stock::bytes_copy ( lamp_into + MESH_LAMPS_AT * 16 + static_cast < int64_t > ( i ) * MESH_LAMP_BYTES, written, MESH_LAMP_BYTES );
+		stock::bytes_copy ( into + MESH_LAMPS_AT * 16 + static_cast < int64_t > ( i ) * MESH_LAMP_BYTES, written, MESH_LAMP_BYTES );
 
 	}
 
-	lamps_write ( drawer.grid, reinterpret_cast < float* > ( lamp_into + cells_at ) );
+	lamps_write ( drawer.grid, reinterpret_cast < float* > ( into + cells_at ) );
 
-	gpu::bind_set lamp_set = meshes_lamp_set ( drawer, lamp_offset, gpu::texture ( ) );
+	return true;
+
+}
+
+bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, const float* eye, float pixels_high, const mesh_light& light, const solid_batch& standing, gpu::bind_set lamps, const float* constants ) {
+
+	standing_view kept;
+
+	kept.batch = &standing;
+	kept.solids = &drawer.solids;
+	kept.points = drawer.points;
+	kept.indices = drawer.indices;
+	kept.lamps = lamps;
+	kept.materials = &drawer.kept_looks;
+	kept.pipelines = &drawer.kept_pipelines;
+	kept.origin = light.origin;
+	kept.eye = eye;
+	kept.sees = light.sees;
+	kept.reach = wind_reach_most ( drawer, standing );
+	kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( drawer.samples ) );
+
+	return standing_draw ( drawer.standing, list, kept, constants );
+
+}
+
+bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	if ( light.sky && !drawer.surfacing && !meshes_sky_draw ( drawer, list, view_projection, eye, light ) )
+		return false;
+
+	if ( light.fog.density > 0.0f && light.output == MESH_OUTPUT_LIT && !drawer.surfacing && !fogs_draw_sky ( drawer, list, light, view_projection, eye ) )
+		return false;
+
+	if ( count <= 0 && !standing )
+		return true;
+
+	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
+
+	float constants [ MESH_DRAW_DATA / 4 ] = { };
+	int64_t lamp_offset = 0;
+
+	if ( !meshes_lamps_write ( drawer, view_projection, eye, light, lamp_offset, constants [ 31 ] ) )
+		return false;
 
 	for ( int32_t i = 0; i < 16; i++ )
 		constants [ i ] = view_projection [ i ];
@@ -2632,28 +2693,9 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
+	gpu::bind_set lamp_set = meshes_lamp_set ( drawer, lamp_offset, gpu::texture ( ) );
 	gpu::bind_set plain = meshes_plain_set ( drawer, false );
-	bool fine = lamp_set.value && plain.value && ( !standing || materials_sets ( drawer, *standing, false ) );
-
-	if ( fine && standing ) {
-
-		standing_view kept;
-
-		kept.batch = standing;
-		kept.solids = &drawer.solids;
-		kept.points = drawer.points;
-		kept.indices = drawer.indices;
-		kept.lamps = lamp_set;
-		kept.materials = &drawer.kept_looks;
-		kept.pipelines = &drawer.kept_pipelines;
-		kept.origin = light.origin;
-		kept.eye = eye;
-		kept.sees = light.sees;
-		kept.reach = wind_reach_most ( drawer, *standing );
-		kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( drawer.samples ) );
-		fine = standing_draw ( drawer.standing, list, kept, constants );
-
-	}
+	bool fine = lamp_set.value && plain.value && ( !standing || ( materials_sets ( drawer, *standing, false ) && meshes_standing_draw ( drawer, list, eye, pixels_high, light, *standing, lamp_set, constants ) ) );
 
 	fine = fine && gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.opaque, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
