@@ -1401,6 +1401,7 @@ SOURCES = \
 	src/tests/jpeg_tools/jpeg_tools.cpp \
 	src/tests/json_tests/json_tests.cpp \
 	src/tests/keeping_tests/keeping_tests.cpp \
+	src/tests/kept_tests/kept_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/lamps_tests/lamps_tests.cpp \
@@ -3374,6 +3375,7 @@ HEADERS = \
 	src/tests/jpeg_tools/jpeg_tools.h \
 	src/tests/json_tests/json_tests.h \
 	src/tests/keeping_tests/keeping_tests.h \
+	src/tests/kept_tests/kept_tests.h \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/lamps_tests/lamps_tests.h \

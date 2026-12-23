@@ -314,6 +314,21 @@ void world::schedule_resources ( world& in, const system_record& one ) {
 
 }
 
+bool world::schedule_keeps ( const world& in, const system_record& one ) {
+
+	for ( int32_t type : one.writes ) {
+
+		const type_record* record = types_at ( in.types, type );
+
+		if ( record && record->holds_handles )
+			return true;
+
+	}
+
+	return one.keeps;
+
+}
+
 void world::schedule_touches ( const world& in, const system_record& one, stock::list < uint32_t >& reads, stock::list < uint32_t >& writes ) {
 
 	reads.clear ( );
@@ -322,6 +337,9 @@ void world::schedule_touches ( const world& in, const system_record& one, stock:
 
 	if ( one.ordered )
 		writes.push ( SCHEDULE_OUTSIDE );
+
+	if ( one.keeps )
+		writes.push ( SCHEDULE_BUFFERS );
 
 	for ( int32_t side = 0; side < 2; side++ ) {
 

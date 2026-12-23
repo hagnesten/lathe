@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 106u
+#define LATHE_SDK_VERSION 72u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -3715,6 +3715,7 @@ namespace lathe {
 		bool parallel = false;
 		bool ordered = false;
 		bool always = false;
+		bool keeps = false;
 
 	};
 
@@ -4129,6 +4130,8 @@ namespace lathe {
 		int32_t ( *tag_find ) ( context* at, const char* name ) = nullptr;
 		bool ( *tag_has ) ( context* at, entity which, int32_t tag ) = nullptr;
 		bool ( *tag_next ) ( context* at, int32_t tag, int32_t* walk, chunk_view* out ) = nullptr;
+		const void* ( *kept_look ) ( context* at, const void* handle, int32_t* size ) = nullptr;
+		void* ( *kept_room ) ( context* at, void* handle, int32_t size ) = nullptr;
 
 	};
 
@@ -5063,6 +5066,175 @@ namespace lathe {
 				total += view.count;
 
 			return total;
+
+		}
+
+	};
+
+	template < typename type >
+	struct kept_items {
+
+		type* first = nullptr;
+		int32_t size = 0;
+
+		type* begin ( ) const {
+
+			return first;
+
+		}
+
+		type* end ( ) const {
+
+			return first + size;
+
+		}
+
+		type& operator [ ] ( int32_t index ) const {
+
+			return first [ index ];
+
+		}
+
+		int32_t count ( ) const {
+
+			return size;
+
+		}
+
+		bool empty ( ) const {
+
+			return size == 0;
+
+		}
+
+	};
+
+	struct kept {
+
+		context* at = nullptr;
+
+		const char* words ( const text& which ) const {
+
+			int32_t size = 0;
+			const void* bytes = at->calls->kept_look ( at, &which, &size );
+
+			return bytes && size > 0 ? static_cast < const char* > ( bytes ) : "";
+
+		}
+
+		bool write ( text& which, const char* letters ) const {
+
+			int32_t size = 1;
+
+			while ( letters && letters [ size - 1 ] )
+				size++;
+
+			char* bytes = static_cast < char* > ( at->calls->kept_room ( at, &which, size ) );
+
+			if ( !bytes )
+				return false;
+
+			for ( int32_t i = 0; i + 1 < size; i++ )
+				bytes [ i ] = letters [ i ];
+
+			bytes [ size - 1 ] = 0;
+
+			return true;
+
+		}
+
+		template < typename type >
+		kept_items < const type > items ( const buffer < type >& which ) const {
+
+			int32_t size = 0;
+			const void* bytes = at->calls->kept_look ( at, &which, &size );
+
+			return kept_items < const type > { static_cast < const type* > ( bytes ), bytes ? size / static_cast < int32_t > ( sizeof ( type ) ) : 0 };
+
+		}
+
+		template < typename type >
+		int32_t count ( const buffer < type >& which ) const {
+
+			return items ( which ).size;
+
+		}
+
+		template < typename type >
+		kept_items < type > change ( buffer < type >& which ) const {
+
+			return resize ( which, count ( which ) );
+
+		}
+
+		template < typename type >
+		kept_items < type > resize ( buffer < type >& which, int32_t count ) const {
+
+			if ( count < 0 || count > 0x7fffffff / static_cast < int32_t > ( sizeof ( type ) ) )
+				return kept_items < type > ( );
+
+			void* bytes = at->calls->kept_room ( at, &which, count * static_cast < int32_t > ( sizeof ( type ) ) );
+
+			return kept_items < type > { static_cast < type* > ( bytes ), bytes ? count : 0 };
+
+		}
+
+		template < typename type >
+		bool insert ( buffer < type >& which, int32_t index, const type& value ) const {
+
+			type copy = value;
+			int32_t had = count ( which );
+
+			if ( index < 0 || index > had )
+				return false;
+
+			kept_items < type > now = resize ( which, had + 1 );
+
+			if ( now.empty ( ) )
+				return false;
+
+			for ( int32_t i = had; i > index; i-- )
+				now [ i ] = now [ i - 1 ];
+
+			now [ index ] = copy;
+
+			return true;
+
+		}
+
+		template < typename type >
+		bool add ( buffer < type >& which, const type& value ) const {
+
+			return insert ( which, count ( which ), value );
+
+		}
+
+		template < typename type >
+		bool remove ( buffer < type >& which, int32_t index ) const {
+
+			int32_t had = count ( which );
+
+			if ( index < 0 || index >= had )
+				return false;
+
+			kept_items < type > now = change ( which );
+
+			if ( now.empty ( ) )
+				return false;
+
+			for ( int32_t i = index; i + 1 < had; i++ )
+				now [ i ] = now [ i + 1 ];
+
+			resize ( which, had - 1 );
+
+			return true;
+
+		}
+
+		template < typename type >
+		void clear ( buffer < type >& which ) const {
+
+			at->calls->kept_room ( at, &which, 0 );
 
 		}
 

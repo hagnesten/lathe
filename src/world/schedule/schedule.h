@@ -50,6 +50,7 @@ namespace world {
 		bool ahead = false;
 		bool ordered = false;
 		bool always = false;
+		bool keeps = false;
 
 	};
 
@@ -100,6 +101,8 @@ namespace world {
 	bool schedule_alone ( const system_record& one );
 
 	void schedule_resources ( world& in, const system_record& one );
+
+	bool schedule_keeps ( const world& in, const system_record& one );
 
 	void schedule_touches ( const world& in, const system_record& one, stock::list < uint32_t >& reads, stock::list < uint32_t >& writes );
 

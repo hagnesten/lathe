@@ -47,6 +47,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.tag_find = module_tag_find;
 	host.calls.tag_has = module_tag_has;
 	host.calls.tag_next = module_tag_next;
+	host.calls.kept_look = module_kept_look;
+	host.calls.kept_room = module_kept_room;
 	host.calls.destroy = module_destroy;
 	host.calls.add = module_add;
 	host.calls.remove = module_remove;
@@ -358,6 +360,7 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 	record.ahead = info->ahead;
 	record.ordered = info->ordered;
 	record.always = info->always;
+	record.keeps = info->keeps;
 
 	for ( int32_t type : record.writes ) {
 
@@ -661,6 +664,64 @@ bool code::module_tag_next ( lathe::context* at, int32_t tag, int32_t* walk, lat
 	out->ids = reinterpret_cast < const lathe::entity* > ( chunk.ids );
 
 	return found;
+
+}
+
+const void* code::module_kept_look ( lathe::context* at, const void* handle, int32_t* size ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	world::store_handle which;
+
+	if ( !bridge || !handle || !size )
+		return nullptr;
+
+	const world::store& data = bridge->system->in->data;
+
+	stock::bytes_copy ( &which, handle, sizeof ( which ) );
+	*size = world::store_size ( data, which );
+
+	return world::store_bytes ( data, which );
+
+}
+
+void* code::module_kept_room ( lathe::context* at, void* handle, int32_t size ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	world::store_handle which;
+
+	if ( !bridge || !handle || size < 0 )
+		return nullptr;
+
+	world::world& in = *bridge->system->in;
+	const world::system_record& record = *bridge->system->record;
+
+	if ( bridge->block != SPLITTING_NONE || record.ahead || !world::schedule_keeps ( in, record ) ) {
+
+		module_report_say ( at, lathe::report_level::FAULT, bridge->block != SPLITTING_NONE ? "a system split across the cores can read stored text and lists, not change them" : record.ahead ? "a system that runs ahead can read stored text and lists, not change them" : "this system changes stored text or a list, but takes no component that holds one to write", nullptr, 0 );
+
+		return nullptr;
+
+	}
+
+	stock::bytes_copy ( &which, handle, sizeof ( which ) );
+
+	if ( size == 0 ) {
+
+		world::store_free ( in.data, which );
+		stock::bytes_zero ( handle, sizeof ( which ) );
+
+		return nullptr;
+
+	}
+
+	if ( !world::store_slot_of ( in.data, which ) )
+		which = world::store_make ( in.data, size );
+	else if ( !world::store_resize ( in.data, which, size ) )
+		return nullptr;
+
+	stock::bytes_copy ( handle, &which, sizeof ( which ) );
+
+	return world::store_bytes ( in.data, which );
 
 }
 

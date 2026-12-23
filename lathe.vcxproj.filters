@@ -4636,6 +4636,9 @@
     <Filter Include="src\tests\keeping_tests">
       <UniqueIdentifier>{6F4EB2FC-AA7E-8C81-6D94-C1111529EB31}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\kept_tests">
+      <UniqueIdentifier>{F843F1A3-F806-1AF1-2A86-112938887F07}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\keying_tests">
       <UniqueIdentifier>{1C62C678-D70B-DF17-3C4B-285A948036F4}</UniqueIdentifier>
     </Filter>
@@ -10451,6 +10454,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\keeping_tests\keeping_tests.cpp">
       <Filter>src\tests\keeping_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\kept_tests\kept_tests.cpp">
+      <Filter>src\tests\kept_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp">
       <Filter>src\tests\keying_tests</Filter>
@@ -16327,6 +16333,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\keeping_tests\keeping_tests.h">
       <Filter>src\tests\keeping_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\kept_tests\kept_tests.h">
+      <Filter>src\tests\kept_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\keying_tests\keying_tests.h">
       <Filter>src\tests\keying_tests</Filter>

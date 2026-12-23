@@ -227,6 +227,10 @@ namespace code {
 
 	bool module_tag_next ( lathe::context* at, int32_t tag, int32_t* walk, lathe::chunk_view* out );
 
+	const void* module_kept_look ( lathe::context* at, const void* handle, int32_t* size );
+
+	void* module_kept_room ( lathe::context* at, void* handle, int32_t size );
+
 	void module_turn ( lathe::context* at, lathe::entity which, bool on );
 
 	lathe::entity module_place ( lathe::context* at, const char* pattern, const lathe::pattern_spot* where );

@@ -674,6 +674,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					given.kind = parameter_kind::TAGS;
 
+				} else if ( kind.name == "lathe::kept" ) {
+
+					given.kind = parameter_kind::KEPT;
+
 				} else if ( kind.name == "lathe::random" ) {
 
 					const char* touched [ 3 ] = { "lathe::random_settings", "lathe::tick", "lathe::net_entity" };
@@ -1020,6 +1024,22 @@ bool code::model_takes ( const model_system& of, bool ( *kind ) ( parameter_kind
 			return true;
 
 	return false;
+
+}
+
+bool code::model_keeps ( const model_system& of ) {
+
+	bool kept = false;
+	bool commands = false;
+
+	for ( const model_parameter& given : of.parameters ) {
+
+		kept = kept || given.kind == parameter_kind::KEPT;
+		commands = commands || given.kind == parameter_kind::COMMANDS;
+
+	}
+
+	return kept && commands;
 
 }
 

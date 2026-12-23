@@ -166,6 +166,7 @@
 #include "tests/jpeg_tests/jpeg_tests.h"
 #include "tests/json_tests/json_tests.h"
 #include "tests/keeping_tests/keeping_tests.h"
+#include "tests/kept_tests/kept_tests.h"
 #include "tests/keying_tests/keying_tests.h"
 #include "tests/keysyms_tests/keysyms_tests.h"
 #include "tests/lamps_tests/lamps_tests.h"
@@ -622,6 +623,7 @@ void tests::areas_add ( suite& into ) {
 	jpeg_tests ( into );
 	json_tests ( into );
 	keeping_tests ( into );
+	kept_tests ( into );
 	keying_tests ( into );
 	keysyms_tests ( into );
 	lamps_tests ( into );

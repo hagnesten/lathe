@@ -89,6 +89,7 @@ namespace code {
 		RAYS,
 		FAMILY,
 		TAGS,
+		KEPT,
 		RANDOM,
 		UI
 
@@ -250,6 +251,8 @@ namespace code {
 	bool model_outside ( parameter_kind which );
 
 	bool model_takes ( const model_system& of, bool ( *kind ) ( parameter_kind which ) );
+
+	bool model_keeps ( const model_system& of );
 
 	bool model_moves ( const model_system& of, const model_parameter& seen );
 
