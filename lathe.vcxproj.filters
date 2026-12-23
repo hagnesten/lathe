@@ -1441,6 +1441,9 @@
     <Filter Include="src\graphics\creases">
       <UniqueIdentifier>{0043ADAE-6332-BAEB-E710-CA6E5B7C8FDD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\details">
+      <UniqueIdentifier>{956DE9F0-9857-E57A-D2E2-9BC4D73F0C4F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\encoding">
       <UniqueIdentifier>{4B13880D-6B93-2761-8167-6298C7B66993}</UniqueIdentifier>
     </Filter>
@@ -2052,6 +2055,9 @@
     </Filter>
     <Filter Include="src\models\binding">
       <UniqueIdentifier>{F2B2B592-EAFE-711E-64DD-0C3C5F240591}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\coarsening">
+      <UniqueIdentifier>{B178C329-6980-1E76-083D-05D7EA987BA8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\collada">
       <UniqueIdentifier>{2A3DE876-41CC-2C70-3D5E-7389112CC9C9}</UniqueIdentifier>
@@ -4455,6 +4461,9 @@
     </Filter>
     <Filter Include="src\tests\cloth_tests">
       <UniqueIdentifier>{6E93A0AF-C4F4-E7E8-7860-ADE8A0B94900}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\coarsening_tests">
+      <UniqueIdentifier>{9CF8179E-DDAC-32FC-C55B-CFDCCD5D4CB8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
@@ -8064,6 +8073,9 @@
     <ClCompile Include="src\graphics\creases\creases.cpp">
       <Filter>src\graphics\creases</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\details\details.cpp">
+      <Filter>src\graphics\details</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\encoding\encoding.cpp">
       <Filter>src\graphics\encoding</Filter>
     </ClCompile>
@@ -8615,6 +8627,9 @@
     </ClCompile>
     <ClCompile Include="src\models\binding\binding.cpp">
       <Filter>src\models\binding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\coarsening\coarsening.cpp">
+      <Filter>src\models\coarsening</Filter>
     </ClCompile>
     <ClCompile Include="src\models\collada\document\document.cpp">
       <Filter>src\models\collada\document</Filter>
@@ -10655,6 +10670,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\cloth_tests\cloth_tests.cpp">
       <Filter>src\tests\cloth_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\coarsening_tests\coarsening_tests.cpp">
+      <Filter>src\tests\coarsening_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
@@ -14222,6 +14240,9 @@
     <ClInclude Include="src\graphics\creases\creases.h">
       <Filter>src\graphics\creases</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\details\details.h">
+      <Filter>src\graphics\details</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\encoding\encoding.h">
       <Filter>src\graphics\encoding</Filter>
     </ClInclude>
@@ -14779,6 +14800,9 @@
     </ClInclude>
     <ClInclude Include="src\models\binding\binding.h">
       <Filter>src\models\binding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\coarsening\coarsening.h">
+      <Filter>src\models\coarsening</Filter>
     </ClInclude>
     <ClInclude Include="src\models\collada\document\document.h">
       <Filter>src\models\collada\document</Filter>
@@ -16921,6 +16945,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\cloth_tests\cloth_tests.h">
       <Filter>src\tests\cloth_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\coarsening_tests\coarsening_tests.h">
+      <Filter>src\tests\coarsening_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>

@@ -708,6 +708,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	lathe::crease_3d creases;
 	lathe::focus_3d focus;
 	lathe::motion_3d motion;
+	lathe::detail_3d detail;
 	lathe::mirror_3d mirror;
 
 	world::cells_read ( in, from.one, in.types.camera_3d, lens );
@@ -743,6 +744,13 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 
 	if ( world::cells_read ( in, from.one, in.types.focus_3d, focus ) && lens.height <= 0.0f )
 		drawing_focus_read ( in, focus, out, out.post.focus );
+
+	if ( world::cells_read ( in, from.one, in.types.detail_3d, detail ) ) {
+
+		out.detail.error = stock::clamp ( detail.error, 0.0f, 64.0f );
+		out.detail.fade = stock::clamp ( detail.fade, 0.0f, 1.0f );
+
+	}
 
 	if ( world::cells_read ( in, from.one, in.types.motion_3d, motion ) ) {
 
@@ -882,6 +890,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	gpu::format_srgb_light ( eye.background, out.clear );
 
 	out.post = eye.post;
+	out.detail = eye.detail;
 	out.camera = eye.camera;
 	drawing_light ( in, eye.place, eye.photo, out.light );
 	out.light.sees = eye.sees;

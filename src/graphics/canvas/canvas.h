@@ -47,6 +47,7 @@ namespace graphics {
 		stock::list < mesh_item > over_items;
 		stock::list < mesh_line > over_lines;
 		post_settings post;
+		detail_settings detail;
 		uint64_t camera = 0;
 		double time = 0.0;
 		stock::list < models::material_shared > shared;

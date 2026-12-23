@@ -27,6 +27,7 @@ namespace play {
 		float far = 1000.0f;
 		float background [ 4 ] = { 0.09f, 0.1f, 0.12f, 1.0f };
 		graphics::post_settings post;
+		graphics::detail_settings detail;
 		lathe::photo_3d photo;
 		float flat = 0.0f;
 		float shift [ 2 ] = { };

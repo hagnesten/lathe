@@ -1,4 +1,5 @@
 #include "graphics/meshes/meshes.h"
+#include "models/coarsening/coarsening.h"
 #include "graphics/shadows/shadows.h"
 #include "graphics/skies/skies.h"
 #include "graphics/reflections/reflections.h"
@@ -97,7 +98,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 own;\n"
 	"\tfloat4 fill;\n"
 	"\tfloat4 top;\n"
-	"\tfloat lit;\n"
+	"\tfloat2 lit;\n"
 	"}\n"
 	"\n"
 	"float3 mesh_ray ( float3 world, out float reach ) {\n"
@@ -213,7 +214,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.own = from.own;\n"
 	"\tout.fill = from.fill;\n"
 	"\tout.top = from.top;\n"
-	"\tout.lit = from.lit.x;\n"
+	"\tout.lit = from.lit.xy;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -289,6 +290,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn 1.0;\n"
 	"}\n"
 	"\n"
+	"bool mesh_faded ( uint2 at, float share ) {\n"
+	"\tuint2 half = at >> 1u;\n"
+	"\tuint step = ( ( ( at.x ^ at.y ) & 1u ) << 3u ) | ( ( at.y & 1u ) << 2u ) | ( ( ( half.x ^ half.y ) & 1u ) << 1u ) | ( half.y & 1u );\n"
+	"\tfloat own = ( float ( step ) + 0.5 ) * 0.0625;\n"
+	"\treturn share > 0.0 ? own >= share : own < -share;\n"
+	"}\n"
+	"\n"
 	"float4 mesh_surface ( mesh_to_pixel given ) {\n"
 	"\tmesh_to_pixel from = liquid_cut ( given );\n"
 	"\tsurface_place at;\n"
@@ -329,6 +337,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 base = made.color;\n"
 	"\tfloat3 glow = made.glow;\n"
 	"\tfloat cut = max ( from.finish.w, mesh_material.surface.w );\n"
+	"\tif ( from.lit.y != 0.0 && mesh_faded ( uint2 ( from.position.xy ), from.lit.y ) )\n"
+	"\t\tdiscard;\n"
 	"\tif ( cut > 0 && base.a < cut )\n"
 	"\t\tdiscard;\n"
 	"\tif ( ( cut > 0 || min ( from.finish.w, mesh_material.surface.w ) < 0 ) && mesh_material.glass.w == 0 )\n"
@@ -407,7 +417,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t}\n"
 	"\t\tunshaded += left;\n"
 	"\t}\n"
-	"\tuint lit = uint ( from.lit + 0.5 );\n"
+	"\tuint lit = uint ( from.lit.x + 0.5 );\n"
 	"\tif ( ( lit & uint ( mesh_lamps [ 29u ].w ) ) == 0u )\n"
 	"\t\tunshaded = 0;\n"
 	"\tfloat4 nearby = mesh_lamps [ 39u ];\n"
@@ -1148,6 +1158,8 @@ void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 
 	if ( !made.failed ) {
 
+		models::coarsening_levels ( made.data );
+
 		gpu::buffer_desc points;
 		gpu::buffer_desc indices;
 
@@ -1385,7 +1397,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 	for ( int32_t i = 0; i < count; i++ )
 		if ( meshes_file_here ( drawer, items [ i ], casters_only, blend, slot ) )
-			wanted += drawer.files [ slot ].parts.count ( );
+			wanted += drawer.files [ slot ].parts.count ( ) * 2;
 
 	if ( wanted == 0 )
 		return true;
@@ -1440,11 +1452,27 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 			stock::bytes_copy ( made.surface, look.surface, 16 );
 			stock::bytes_copy ( made.glow, look.glow, 16 );
 			liquids_fill ( items [ i ], file.low, file.high, made );
-			wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], made );
-			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
-			fine = fine && gpu::bind_set_use ( list, 2, look.set ) && gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
-			written++;
-			drawer.draws++;
+
+			float allowed = details_allowed ( drawer.details, made.model, file.low, file.high );
+
+			if ( wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], made ) )
+				allowed = 0.0f;
+
+			detail_pick picks [ 2 ];
+			int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );
+
+			fine = fine && gpu::bind_set_use ( list, 2, look.set );
+
+			for ( int32_t d = 0; fine && d < picked; d++ ) {
+
+				made.lit [ 1 ] = picks [ d ].share;
+				stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
+				fine = gpu::draw_indexed ( list, picks [ d ].index_count, 1, picks [ d ].first_index, 0, written );
+				drawer.triangles += picks [ d ].index_count / 3;
+				written++;
+				drawer.draws++;
+
+			}
 
 		}
 
@@ -1688,7 +1716,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 
 		for ( const models::model_part& part : drawer.files [ slot ].parts )
 			if ( part.skin >= 0 )
-				wanted++;
+				wanted += 2;
 
 	}
 
@@ -1755,11 +1783,27 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 			fine = meshes_part_look ( drawer, file, part, items [ i ], casters_only, look );
 			mesh_instance placed = meshes_instance ( items [ i ] );
 
-			wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], placed );
-			skinning_instance ( placed.model, look.color, look.surface, look.glow, items [ i ].own, meshes_lit ( items [ i ] ), first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
-			fine = fine && gpu::bind_set_use ( list, 2, look.set ) && gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
-			written++;
-			drawer.draws++;
+			float allowed = details_allowed ( drawer.details, placed.model, file.low, file.high );
+
+			if ( wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], placed ) )
+				allowed = 0.0f;
+
+			detail_pick picks [ 2 ];
+			int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );
+
+			fine = fine && gpu::bind_set_use ( list, 2, look.set );
+
+			for ( int32_t d = 0; fine && d < picked; d++ ) {
+
+				const float lit [ 2 ] = { meshes_lit ( items [ i ] ), picks [ d ].share };
+
+				skinning_instance ( placed.model, look.color, look.surface, look.glow, items [ i ].own, lit, first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
+				fine = gpu::draw_indexed ( list, picks [ d ].index_count, 1, picks [ d ].first_index, 0, written );
+				drawer.triangles += picks [ d ].index_count / 3;
+				written++;
+				drawer.draws++;
+
+			}
 
 		}
 
@@ -2465,6 +2509,8 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	if ( count <= 0 && !standing )
 		return true;
+
+	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
 
 	float constants [ MESH_DRAW_DATA / 4 ] = { };
 	float head [ MESH_LIGHT_HEAD_BYTES / 4 ] = { };

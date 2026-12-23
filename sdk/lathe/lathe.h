@@ -542,6 +542,13 @@ namespace lathe {
 
 	};
 
+	struct detail_3d {
+
+		float error = 1.0f;
+		float fade = 0.25f;
+
+	};
+
 	struct lens_3d {
 
 		float bend = 0.0f;

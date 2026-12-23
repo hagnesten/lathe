@@ -273,6 +273,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::detail_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::detail_3d, error, .least = 0.0, .most = 64.0, .tip = "Pixels the surface of a far model may be off before a finer level of it is drawn; 0 always draws every triangle" ),
+		ROWS_FIELD ( lathe::detail_3d, fade, .least = 0.0, .most = 1.0, .tip = "How long one level fades into the next, as a share of the distance; 0 switches at once" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::crease_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::crease_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much corners and creases darken in the light of the sky; 1 is what they really lose, 0 is off" ),

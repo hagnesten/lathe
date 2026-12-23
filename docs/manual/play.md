@@ -483,6 +483,21 @@ A camera freezes what moves. Add a `motion_3d` to its entity and what moves whil
 
 The blur depends on the shutter and not on the frame rate. A mesh or model blurs by the way its entity moves, turns and grows from tick to tick, which needs `smooth` in the project's time settings; the bones of a posed model add none of their own. The camera blurs by the way it moved since the last frame, and not in the first frame after a cut to another camera. Sprites, particles and see-through things blur with what is behind them.
 
+### Detail of far models
+
+When a model is loaded, Lathe makes up to six coarser levels of each of its parts, each with about half the triangles of the one before, and knows how far each one strays from the whole. A camera draws the coarsest level that strays by less than a pixel, and shadows the coarsest that strays by less than half a texel of their picture, so there is nothing to set up. Levels use the model's own points: pictures, bones and morphs stay as they are, seams of the picture stay closed, and parts always meet. How far a level strays counts what bones and morphs may do to a point, so joints keep theirs longer.
+
+Add a `detail_3d` to a camera to change how it chooses:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `error` | 1 | pixels a surface may be off before a finer level is drawn. 2 to 4 saves more in a crowded scene; 0 always draws every triangle |
+| `fade` | 0.25 | how long one level fades into the next, as a share of the distance where they change; meanwhile each is drawn in some of the pixels. 0 switches at once |
+
+Parts of 32 triangles or fewer have no levels, nor do parts whose triangles all have hard edges, and a model that sways in the wind is always drawn whole.
+
+![A valley of 420 boulders of 32,000 triangles each, drawn whole up close and coarser with distance](../media/detail.png)
+
 ### Lamps
 
 ![A ring, a capsule and a ball on plinths between a blue and an orange area light, whose shapes shine in the floor and the ball](../media/area-lights.png)

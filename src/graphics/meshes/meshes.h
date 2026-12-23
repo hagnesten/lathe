@@ -9,6 +9,7 @@
 #include "gpu/device/device.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
+#include "graphics/details/details.h"
 #include "graphics/mirrors/mirrors.h"
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
@@ -464,6 +465,9 @@ namespace graphics {
 		int32_t shadow_binding = 0;
 		int32_t shadow_filter_binding = 0;
 		int32_t draws = 0;
+		int64_t triangles = 0;
+		detail_settings detail;
+		detail_view details;
 		stock::text problem;
 
 	};

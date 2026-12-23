@@ -442,6 +442,7 @@
     <ClCompile Include="src\graphics\behind\behind.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\creases\creases.cpp" />
+    <ClCompile Include="src\graphics\details\details.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
     <ClCompile Include="src\graphics\exposure\exposure.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
@@ -626,6 +627,7 @@
     <ClCompile Include="src\models\alembic\archive\archive.cpp" />
     <ClCompile Include="src\models\alembic\reading\reading.cpp" />
     <ClCompile Include="src\models\binding\binding.cpp" />
+    <ClCompile Include="src\models\coarsening\coarsening.cpp" />
     <ClCompile Include="src\models\collada\document\document.cpp" />
     <ClCompile Include="src\models\collada\looks\looks.cpp" />
     <ClCompile Include="src\models\collada\motion\motion.cpp" />
@@ -1306,6 +1308,7 @@
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
     <ClCompile Include="src\tests\closure_tests\closure_tests.cpp" />
     <ClCompile Include="src\tests\cloth_tests\cloth_tests.cpp" />
+    <ClCompile Include="src\tests\coarsening_tests\coarsening_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\coded_tests\coded_tests.cpp" />
     <ClCompile Include="src\tests\collada_tests\collada_tests.cpp" />
@@ -2496,6 +2499,7 @@
     <ClInclude Include="src\graphics\behind\behind.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
     <ClInclude Include="src\graphics\creases\creases.h" />
+    <ClInclude Include="src\graphics\details\details.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
     <ClInclude Include="src\graphics\exposure\exposure.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
@@ -2682,6 +2686,7 @@
     <ClInclude Include="src\models\alembic\archive\archive.h" />
     <ClInclude Include="src\models\alembic\reading\reading.h" />
     <ClInclude Include="src\models\binding\binding.h" />
+    <ClInclude Include="src\models\coarsening\coarsening.h" />
     <ClInclude Include="src\models\collada\document\document.h" />
     <ClInclude Include="src\models\collada\looks\looks.h" />
     <ClInclude Include="src\models\collada\motion\motion.h" />
@@ -3396,6 +3401,7 @@
     <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
     <ClInclude Include="src\tests\closure_tests\closure_tests.h" />
     <ClInclude Include="src\tests\cloth_tests\cloth_tests.h" />
+    <ClInclude Include="src\tests\coarsening_tests\coarsening_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\coded_tests\coded_tests.h" />
     <ClInclude Include="src\tests\collada_tests\collada_tests.h" />

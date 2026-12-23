@@ -1003,6 +1003,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
 		paint.meshes.shared = request.view.shared;
 		paint.meshes.wind = request.view.wind;
+		paint.meshes.detail = request.view.detail;
 
 		fine = materials_upload ( paint.meshes, list ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
 

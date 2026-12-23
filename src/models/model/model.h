@@ -20,6 +20,7 @@
 #define MODEL_JOINTS_MOST 1024
 #define MODEL_MORPHS_MOST 256
 #define MODEL_FIXTURES_MOST 4096
+#define MODEL_LEVELS_MOST 6
 
 namespace models {
 
@@ -78,6 +79,14 @@ namespace models {
 
 	};
 
+	struct model_level {
+
+		int32_t first_index = 0;
+		int32_t index_count = 0;
+		float error = 0.0f;
+
+	};
+
 	struct model_part {
 
 		int32_t first_index = 0;
@@ -97,6 +106,8 @@ namespace models {
 		int32_t shade_image = -1;
 		float shade_strength = 1.0f;
 		float cutout = 0.0f;
+		int32_t level_count = 0;
+		model_level levels [ MODEL_LEVELS_MOST ];
 
 	};
 

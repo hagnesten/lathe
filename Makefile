@@ -448,6 +448,7 @@ SOURCES = \
 	src/graphics/behind/behind.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/creases/creases.cpp \
+	src/graphics/details/details.cpp \
 	src/graphics/encoding/encoding.cpp \
 	src/graphics/exposure/exposure.cpp \
 	src/graphics/fans/fans.cpp \
@@ -632,6 +633,7 @@ SOURCES = \
 	src/models/alembic/archive/archive.cpp \
 	src/models/alembic/reading/reading.cpp \
 	src/models/binding/binding.cpp \
+	src/models/coarsening/coarsening.cpp \
 	src/models/collada/document/document.cpp \
 	src/models/collada/looks/looks.cpp \
 	src/models/collada/motion/motion.cpp \
@@ -1340,6 +1342,7 @@ SOURCES = \
 	src/tests/clips_tests/clips_tests.cpp \
 	src/tests/closure_tests/closure_tests.cpp \
 	src/tests/cloth_tests/cloth_tests.cpp \
+	src/tests/coarsening_tests/coarsening_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/coded_tests/coded_tests.cpp \
 	src/tests/collada_tests/collada_tests.cpp \
@@ -2530,6 +2533,7 @@ HEADERS = \
 	src/graphics/behind/behind.h \
 	src/graphics/canvas/canvas.h \
 	src/graphics/creases/creases.h \
+	src/graphics/details/details.h \
 	src/graphics/encoding/encoding.h \
 	src/graphics/exposure/exposure.h \
 	src/graphics/fans/fans.h \
@@ -2716,6 +2720,7 @@ HEADERS = \
 	src/models/alembic/archive/archive.h \
 	src/models/alembic/reading/reading.h \
 	src/models/binding/binding.h \
+	src/models/coarsening/coarsening.h \
 	src/models/collada/document/document.h \
 	src/models/collada/looks/looks.h \
 	src/models/collada/motion/motion.h \
@@ -3445,6 +3450,7 @@ HEADERS = \
 	src/tests/clips_tests/clips_tests.h \
 	src/tests/closure_tests/closure_tests.h \
 	src/tests/cloth_tests/cloth_tests.h \
+	src/tests/coarsening_tests/coarsening_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/coded_tests/coded_tests.h \
 	src/tests/collada_tests/collada_tests.h \

@@ -112,16 +112,18 @@ uint64_t graphics::wind_shadow_key ( const mesh_drawer& drawer, const solid_batc
 
 }
 
-void graphics::wind_place ( const mesh_drawer& drawer, const mesh_item& item, float low, float high, mesh_instance& into ) {
+bool graphics::wind_place ( const mesh_drawer& drawer, const mesh_item& item, float low, float high, mesh_instance& into ) {
 
 	const material_slot* look = materials_find ( drawer, item.material );
 
 	if ( !look || look->sway + look->flutter <= 0.0f || high <= low )
-		return;
+		return false;
 
 	into.model [ 3 ] = low;
 	into.model [ 7 ] = 1.0f / ( high - low );
 	into.model [ 11 ] = static_cast < float > ( drawer.origin [ 0 ] + item.model [ 12 ] );
 	into.model [ 15 ] = static_cast < float > ( drawer.origin [ 2 ] + item.model [ 14 ] );
+
+	return true;
 
 }

@@ -115,7 +115,7 @@ namespace graphics {
 
 	void skinning_normals ( const stock::list < models::model_morph >& morphs, const stock::list < float >& weights, const stock::list < int32_t >& firsts, bool bound, float* points );
 
-	void skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, const float* own, float layers, int32_t first, uint8_t* out );
+	void skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, const float* own, const float* lit, int32_t first, uint8_t* out );
 
 	uint64_t skinning_hash ( uint64_t hash, const void* bytes, int64_t size );
 

@@ -378,6 +378,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 	gpu::bind_set plain = meshes_plain_set ( drawer, true );
 
 	stock::bytes_copy ( data, matrix, 64 );
+	details_view ( matrix, pixels_high, drawer.detail.error > 0.0f ? DETAILS_SHADOW_TEXELS : 0.0f, 0.0f, drawer.details );
 
 	if ( eye )
 		stock::bytes_copy ( data + 16, eye, 16 );

@@ -17,6 +17,8 @@ bool tests::skinning_fill ( graphics::canvas& paint, gpu::commands list, void* g
 
 	const skinning_scene& scene = *static_cast < const skinning_scene* > ( given );
 	graphics::scene_view view;
+
+	view.detail.error = 0.0f;
 	graphics::mesh_item arm;
 	stock::vector3 eye = scene.ground ? stock::vector3 { 0.75f, SKINNING_TEST_GROUND, 0.0f } : stock::vector3 { 0.0f, 1.0f, 4.0f };
 	stock::vector3 target = scene.ground ? stock::vector3 { 0.75f, 0.0f, 0.0f } : stock::vector3 { 0.0f, 1.0f, 0.0f };
