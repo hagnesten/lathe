@@ -16,7 +16,8 @@
 #define FEEDING_PROBE 8
 #define FEEDING_HOLD 9
 #define FEEDING_LET 10
-#define FEEDING_KINDS 11
+#define FEEDING_TURN 11
+#define FEEDING_KINDS 12
 #define FEEDING_STEPS_MOST 100000
 
 namespace program {

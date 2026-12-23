@@ -11,6 +11,8 @@
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "input/maps/maps.h"
+#include "input/moments/moments.h"
 
 void tests::feeding_reads_steps_and_refuses_mistakes ( check& report ) {
 
@@ -23,7 +25,7 @@ void tests::feeding_reads_steps_and_refuses_mistakes ( check& report ) {
 
 	stock::text good = stock::path_join ( root, "good.lines" );
 	stock::text bad = stock::path_join ( root, "bad.lines" );
-	const char* written = "lathe feed 1\nat 3 click 120 40\nat 5 type \"Spark run\"\nat 6 key Ctrl+S\nat 7 wheel 10 20 -2\nat 8 press 5 6 right\nat 9 grab \"out.png\"\nat 9 probe\n";
+	const char* written = "lathe feed 1\nat 3 click 120 40\nat 5 type \"Spark run\"\nat 6 key Ctrl+S\nat 7 wheel 10 20 -2\nat 8 press 5 6 right\nat 9 grab \"out.png\"\nat 9 probe\nat 10 turn -30 4\n";
 	const char* broken = "lathe feed 1\nat 3 jump 1 2\n";
 
 	os::file_replace ( good, written, stock::length ( written ) );
@@ -31,15 +33,16 @@ void tests::feeding_reads_steps_and_refuses_mistakes ( check& report ) {
 
 	bool read = program::feeding_read ( good, steps, why );
 
-	report.expect ( read && steps.count ( ) == 7, why.empty ( ) ? "a feed is read one step a line" : why.get ( ) );
+	report.expect ( read && steps.count ( ) == 8, why.empty ( ) ? "a feed is read one step a line" : why.get ( ) );
 
-	if ( read && steps.count ( ) == 7 ) {
+	if ( read && steps.count ( ) == 8 ) {
 
 		report.expect ( steps [ 0 ].frame == 3 && steps [ 0 ].kind == FEEDING_CLICK && steps [ 0 ].x == 120 && steps [ 0 ].y == 40, "with its frame, what it does and where" );
 		report.expect ( steps [ 1 ].kind == FEEDING_TYPE && steps [ 1 ].words == "Spark run", "quoted words keep their spaces" );
 		report.expect ( steps [ 2 ].kind == FEEDING_KEY && steps [ 2 ].pressed == os::key::S && ( steps [ 2 ].modifiers & WINDOW_MODIFIER_CONTROL ) != 0, "keys carry Ctrl, Shift and Alt" );
 		report.expect ( steps [ 3 ].kind == FEEDING_WHEEL && steps [ 3 ].amount == -2.0f && steps [ 4 ].button == os::mouse_button::RIGHT, "wheels turn and buttons can be the right one" );
 		report.expect ( steps [ 5 ].kind == FEEDING_GRAB && steps [ 6 ].kind == FEEDING_PROBE, "grabs and probes look at the window" );
+		report.expect ( steps [ 7 ].kind == FEEDING_TURN && steps [ 7 ].x == -30 && steps [ 7 ].y == 4, "and turns move the mouse by so much" );
 
 	}
 
@@ -171,11 +174,45 @@ void tests::feeding_holds_keys_and_ticks_with_frames ( check& report ) {
 
 }
 
+void tests::feeding_turns_the_aim_of_a_game_with_the_mouse ( check& report ) {
+
+	const char* text = "lathe actions 1\naction look stick look\nbind look motion scale 0.01\n";
+	const int64_t tick = 10000000;
+	input::action_map map;
+	input::action_player player;
+	input::device_frame held;
+	lathe::input out;
+	program::feed_step step;
+	stock::text why;
+	os::event got;
+	int32_t x = 70;
+	int32_t y = 80;
+
+	if ( !report.expect ( input::maps_read ( text, stock::length ( text ), map, why ), why.get ( ) ) )
+		return;
+
+	os::events_begin ( );
+	step.kind = FEEDING_TURN;
+	step.x = 30;
+	step.y = -20;
+	program::feeding_push ( nullptr, step, x, y );
+	report.expect ( x == 70 && y == 80, "a turn leaves the pointer where it was" );
+	report.expect ( os::event_next ( got ) && got.fed && program::feeding_input ( got ) && input::stamps_note ( held.changes, got ), "and reaches the game's input as the mouse's own movement" );
+	input::stamps_window ( held.changes, got.time - tick / 2, tick );
+	input::actions_sample ( map, player, held );
+	input::moments_fill ( map, player, held, { true, LATHE_INPUT_EVENTS, input::actions_rules ( map ) }, 0.01, out );
+	report.close ( out.aim.x, 0.3f, 0.0001f, "30 steps to the right turn 0.3 to the right" );
+	report.close ( out.aim.y, 0.2f, 0.0001f, "and 20 up look up by 0.2" );
+	os::events_end ( );
+
+}
+
 void tests::feeding_tests ( suite& into ) {
 
 	into.add ( "feeding_holds_keys_and_ticks_with_frames", feeding_holds_keys_and_ticks_with_frames );
 	into.add ( "feeding_keeps_a_click_inside_one_batch", feeding_keeps_a_click_inside_one_batch );
 	into.add ( "feeding_menus_and_files_carry_icons", feeding_menus_and_files_carry_icons );
 	into.add ( "feeding_reads_steps_and_refuses_mistakes", feeding_reads_steps_and_refuses_mistakes );
+	into.add ( "feeding_turns_the_aim_of_a_game_with_the_mouse", feeding_turns_the_aim_of_a_game_with_the_mouse );
 
 }

@@ -117,7 +117,7 @@ void program::feeding_split ( const char* letters, int32_t size, stock::list < s
 bool program::feeding_line ( const stock::list < stock::text >& words, feed_step& out, stock::text& why ) {
 
 	int64_t number = 0;
-	const char* kinds [ FEEDING_KINDS ] = { "move", "press", "release", "click", "type", "key", "wheel", "grab", "probe", "hold", "let" };
+	const char* kinds [ FEEDING_KINDS ] = { "move", "press", "release", "click", "type", "key", "wheel", "grab", "probe", "hold", "let", "turn" };
 
 	if ( words.count ( ) < 3 || !( words [ 0 ] == "at" ) || !feeding_number ( words [ 1 ], number ) || number < 0 ) {
 
@@ -136,7 +136,7 @@ bool program::feeding_line ( const stock::list < stock::text >& words, feed_step
 
 	if ( out.kind < 0 ) {
 
-		why = stock::text ( "the step is move, press, release, click, type, key, hold, let, wheel, grab or probe" );
+		why = stock::text ( "the step is move, press, release, click, type, key, hold, let, wheel, turn, grab or probe" );
 
 		return false;
 
@@ -198,7 +198,7 @@ bool program::feeding_line ( const stock::list < stock::text >& words, feed_step
 
 	if ( words.count ( ) < 5 || !feeding_number ( words [ 3 ], x ) || !feeding_number ( words [ 4 ], y ) ) {
 
-		why = stock::text ( "the step takes x and y in the window's pixels" );
+		why = stock::text ( out.kind == FEEDING_TURN ? "turn takes how far the mouse moves across and down, in its own steps" : "the step takes x and y in the window's pixels" );
 
 		return false;
 
@@ -243,6 +243,7 @@ bool program::feeding_input ( const os::event& got ) {
 	switch ( got.kind ) {
 
 		case os::event_kind::MOUSE_MOVED:
+		case os::event_kind::MOUSE_MOTION:
 		case os::event_kind::MOUSE_DOWN:
 		case os::event_kind::MOUSE_UP:
 		case os::event_kind::MOUSE_WHEEL:
@@ -376,6 +377,16 @@ void program::feeding_push ( os::window* shown, const feed_step& step, int32_t& 
 		turned.x = at_x;
 		turned.y = at_y;
 		turned.delta_y = step.amount;
+		feeding_send ( turned );
+
+	}
+
+	if ( step.kind == FEEDING_TURN ) {
+
+		os::event turned = os::event_make ( shown, os::event_kind::MOUSE_MOTION );
+
+		turned.delta_x = static_cast < float > ( step.x );
+		turned.delta_y = static_cast < float > ( step.y );
 		feeding_send ( turned );
 
 	}
