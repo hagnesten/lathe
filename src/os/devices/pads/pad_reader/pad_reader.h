@@ -8,6 +8,7 @@
 #define PAD_READER_MOST 1024
 #define PAD_READER_PAUSE 1000000ll
 #define PAD_READER_IDLE 50000000ll
+#define PAD_READER_KEPT 500000000ll
 
 namespace os {
 
@@ -26,6 +27,7 @@ namespace os {
 		bool asked = false;
 		pad_dress dress;
 		bool dressed = false;
+		int64_t dressed_at = 0;
 
 	};
 

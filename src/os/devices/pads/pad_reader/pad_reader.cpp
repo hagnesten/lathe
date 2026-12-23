@@ -110,6 +110,7 @@ void os::pads_reading_dress ( pad_reader& of, int32_t seat, const pad_dress& dre
 	of.wishes [ seat ].dressed = true;
 
 }
+
 void os::pads_reading_grant ( pad_reader& of, int64_t now ) {
 
 	pad_wish wishes [ PAD_HUB_SEATS ];
@@ -119,6 +120,9 @@ void os::pads_reading_grant ( pad_reader& of, int64_t now ) {
 		lock_hold held ( of.guard );
 
 		for ( int32_t i = 0; i < PAD_HUB_SEATS; i++ ) {
+
+			if ( of.wishes [ i ].dressed )
+				of.wishes [ i ].dressed_at = now;
 
 			wishes [ i ] = of.wishes [ i ];
 			of.wishes [ i ].asked = false;
@@ -135,6 +139,9 @@ void os::pads_reading_grant ( pad_reader& of, int64_t now ) {
 
 		if ( wishes [ i ].dressed )
 			pads_dress ( of.hub, i, wishes [ i ].dress );
+		else if ( now - wishes [ i ].dressed_at >= PAD_READER_KEPT )
+			pads_let_go ( of.hub, i );
 
 	}
+
 }

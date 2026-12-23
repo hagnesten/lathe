@@ -135,6 +135,17 @@ void play::gripping_trigger ( void* given, const lathe::pad_trigger& one ) {
 
 }
 
+void play::gripping_force ( void* given, const lathe::pad_force& one ) {
+
+	play_state& state = *static_cast < play_state* > ( given );
+	const float pulls [ PAD_PULLS ] = { gripping_share ( one.push ) - gripping_share ( -one.push ), gripping_share ( one.center ), gripping_share ( one.drag ) };
+
+	for ( int32_t i = 0; i < DEVICES_PADS && !state.watch.on; i++ )
+		for ( int32_t each = 0; each < PAD_PULLS && ( one.pad < 0 || one.pad == i ); each++ )
+			state.gripping.wanted [ i ].pulls [ each ] = pulls [ each ];
+
+}
+
 void play::gripping_start ( gripping_state& of ) {
 
 	of.shakes.clear ( );
@@ -227,6 +238,9 @@ void play::gripping_send ( gripping_state& of, os::pad_reader& pads, const input
 
 			worn.left = os::pad_trigger ( );
 			worn.right = os::pad_trigger ( );
+
+			for ( float& one : worn.pulls )
+				one = 0.0f;
 
 		}
 

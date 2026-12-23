@@ -2935,6 +2935,9 @@
     <Filter Include="src\os\windows\threads">
       <UniqueIdentifier>{6D5E9234-FD1A-DA09-802E-514C1BE3520B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\windows\wheels">
+      <UniqueIdentifier>{F23AFA48-84EE-7D66-9AEF-22090E449190}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\windows\window">
       <UniqueIdentifier>{ACFCCBE3-C9ED-A7FE-D827-16B7D7973053}</UniqueIdentifier>
     </Filter>
@@ -5772,6 +5775,9 @@
     </Filter>
     <Filter Include="src\tests\weighing_tests">
       <UniqueIdentifier>{AF914E9B-1858-0933-617F-85D9267D846B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\wheels_tests">
+      <UniqueIdentifier>{2A59EA8E-8FDA-6FC3-1995-8EE317589CF5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\whole_build_tests">
       <UniqueIdentifier>{4E623480-969C-3B36-E787-4048B64B67C4}</UniqueIdentifier>
@@ -9243,6 +9249,9 @@
     <ClCompile Include="src\os\windows\pointers\pointers.cpp">
       <Filter>src\os\windows\pointers</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\windows\wheels\wheels.cpp">
+      <Filter>src\os\windows\wheels</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\breaking\shards\shards.cpp">
       <Filter>src\physics\breaking\shards</Filter>
     </ClCompile>
@@ -11879,6 +11888,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\weighing_tests\weighing_tests.cpp">
       <Filter>src\tests\weighing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\wheels_tests\wheels_tests.cpp">
+      <Filter>src\tests\wheels_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\whole_build_tests\whole_build_tests.cpp">
       <Filter>src\tests\whole_build_tests</Filter>
@@ -15371,6 +15383,9 @@
     <ClInclude Include="src\os\windows\threads\threads.h">
       <Filter>src\os\windows\threads</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\windows\wheels\wheels.h">
+      <Filter>src\os\windows\wheels</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
     </ClInclude>
@@ -18061,6 +18076,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\weighing_tests\weighing_tests.h">
       <Filter>src\tests\weighing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\wheels_tests\wheels_tests.h">
+      <Filter>src\tests\wheels_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\whole_build_tests\whole_build_tests.h">
       <Filter>src\tests\whole_build_tests</Filter>

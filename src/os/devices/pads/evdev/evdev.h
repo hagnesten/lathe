@@ -65,7 +65,11 @@
 #define EVDEV_AXIS_HAT_Y 0x11
 
 #define EVDEV_FORCE_RUMBLE 0x50
+#define EVDEV_FORCE_CONSTANT 0x52
+#define EVDEV_FORCE_SPRING 0x53
+#define EVDEV_FORCE_DAMPER 0x55
 #define EVDEV_FORCE_GAIN 0x60
+#define EVDEV_FORCE_RIGHT 0xC000
 #define EVDEV_TRIGGER_PRESSED 0.12f
 #define EVDEV_LONGEST_RUMBLE 32767
 
@@ -128,6 +132,38 @@ namespace os {
 
 	};
 
+	struct evdev_condition {
+
+		uint16_t right_most = 65535;
+		uint16_t left_most = 65535;
+		int16_t right = 0;
+		int16_t left = 0;
+		uint16_t dead = 0;
+		int16_t center = 0;
+
+	};
+
+	struct evdev_pull_effect {
+
+		uint16_t type = 0;
+		int16_t id = -1;
+		uint16_t direction = EVDEV_FORCE_RIGHT;
+		uint16_t trigger_button = 0;
+		uint16_t trigger_interval = 0;
+		uint16_t replay_length = 0;
+		uint16_t replay_delay = 0;
+		uint16_t padding = 0;
+
+		union {
+
+			int16_t level;
+			evdev_condition held [ 2 ];
+			uint64_t rest [ 4 ] = { };
+
+		};
+
+	};
+
 	struct evdev_abilities {
 
 		evdev_id id;
@@ -156,6 +192,7 @@ namespace os {
 		pad_button buttons [ EVDEV_KEYS ] = { };
 		evdev_axis axes [ EVDEV_AXES ];
 		bool rumble = false;
+		bool pulls [ PAD_PULLS ] = { };
 
 	};
 
@@ -165,7 +202,9 @@ namespace os {
 
 	static_assert ( sizeof ( evdev_id ) == 8, "a device id is 8 bytes" );
 
-	static_assert ( sizeof ( evdev_rumble_effect ) == 48, "a force effect is 48 bytes" );
+	static_assert ( sizeof ( evdev_pull_effect ) == 48 && sizeof ( evdev_rumble_effect ) == 48, "a force effect is 48 bytes" );
+
+	inline constexpr uint16_t evdev_pulls [ PAD_PULLS ] = { EVDEV_FORCE_CONSTANT, EVDEV_FORCE_SPRING, EVDEV_FORCE_DAMPER };
 
 	bool evdev_bit ( const uint8_t* bits, int32_t room, int32_t code );
 
@@ -192,5 +231,7 @@ namespace os {
 	int32_t evdev_unpack ( const uint8_t* bytes, int32_t size, evdev_event* out, int32_t room );
 
 	evdev_rumble_effect evdev_rumble ( float low, float high, int64_t lasting, int16_t id );
+
+	evdev_pull_effect evdev_pull ( pad_pull which, float strength, int16_t id );
 
 }

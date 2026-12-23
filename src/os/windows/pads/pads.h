@@ -6,6 +6,7 @@
 #include "os/devices/pads/hid_pad/hid_pad.h"
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "os/windows/files/files.h"
+#include "os/windows/wheels/wheels.h"
 
 #if defined ( _WIN32 )
 
@@ -126,6 +127,7 @@ namespace os {
 		int32_t output_bytes = 0;
 		int32_t feature_bytes = 0;
 		pad_dress dress;
+		win32_wheel wheel;
 		bool told = false;
 		bool dirty = false;
 		bool reading = false;
@@ -136,6 +138,7 @@ namespace os {
 	struct pad_devices {
 
 		stock::list < pad_device* > open;
+		win32_wheels wheels;
 		stock::list < stock::text > refused;
 		int64_t searched = 0;
 		bool searched_once = false;
@@ -150,6 +153,8 @@ namespace os {
 	void win32_pad_search ( pad_hub& hub, int64_t now );
 
 	bool win32_pad_open ( pad_hub& hub, const stock::text& path );
+
+	void win32_pad_force ( pad_hub& hub, pad_device& device, pad_info& info );
 
 	bool win32_pad_look ( pad_device& device );
 

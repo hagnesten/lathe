@@ -270,11 +270,22 @@ void os::pads_dress ( pad_hub& hub, int32_t seat, const pad_dress& dress ) {
 
 	pad_seat& one = hub.seats [ seat ];
 
-	if ( !one.connected || ( one.info.features & ( PAD_FEATURE_LIGHT | PAD_FEATURE_TRIGGER_EFFECTS ) ) == 0 || dress == one.dress )
+	if ( !one.connected || ( one.info.features & ( PAD_FEATURE_LIGHT | PAD_FEATURE_TRIGGER_EFFECTS | PAD_FEATURE_FORCE ) ) == 0 || dress == one.dress )
 		return;
 
 	one.dress = dress;
 	pads_devices_dress ( hub, one );
+
+}
+
+void os::pads_let_go ( pad_hub& hub, int32_t seat ) {
+
+	pad_dress dress = hub.seats [ seat ].dress;
+
+	for ( float& one : dress.pulls )
+		one = 0.0f;
+
+	pads_dress ( hub, seat, dress );
 
 }
 
@@ -302,6 +313,7 @@ void os::pads_devices_stop ( pad_hub& hub ) {
 	while ( !hub.devices->open.empty ( ) )
 		win32_pad_close ( hub, hub.devices->open.count ( ) - 1 );
 
+	win32_wheels_stop ( hub.devices->wheels );
 	stock::destroy ( hub.devices );
 	hub.devices = nullptr;
 
@@ -316,6 +328,8 @@ void os::pads_devices_poll ( pad_hub& hub, int64_t now ) {
 
 	if ( !devices.searched_once || now - devices.searched >= PAD_HUB_SEARCH_EVERY )
 		win32_pad_search ( hub, now );
+
+	win32_wheels_pump ( devices.wheels );
 
 	for ( int32_t i = devices.open.count ( ) - 1; i >= 0; i-- ) {
 
@@ -363,10 +377,21 @@ bool os::pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float hi
 
 void os::pads_devices_dress ( pad_hub& hub, const pad_seat& seat ) {
 
+	if ( !hub.devices )
+		return;
+
 	for ( pad_device* device : hub.devices->open ) {
 
 		if ( device->source != seat.source )
 			continue;
+
+		if ( device->wheel.device ) {
+
+			win32_wheel_tell ( device->wheel, seat.dress.pulls );
+
+			continue;
+
+		}
 
 		device->dress = seat.dress;
 		device->dirty = true;
@@ -450,7 +475,14 @@ bool os::pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float hi
 
 }
 
-void os::pads_devices_dress ( pad_hub&, const pad_seat& ) {
+void os::pads_devices_dress ( pad_hub& hub, const pad_seat& seat ) {
+
+	if ( !hub.devices )
+		return;
+
+	for ( pad_device* device : hub.devices->open )
+		if ( device->source == seat.source )
+			linux_pad_pull ( *device, seat.dress.pulls );
 
 }
 

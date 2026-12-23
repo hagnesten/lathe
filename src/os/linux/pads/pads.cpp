@@ -87,7 +87,7 @@ bool os::linux_pad_open ( pad_hub& hub, const stock::text& path ) {
 	seat->info.key = stock::writer ( ).add ( "evdev:" ).hex ( device->abilities.id.vendor, 4 ).letter ( ':' ).hex ( device->abilities.id.product, 4 ).letter ( ':' ).add ( stock::path_name ( path ) ).take ( );
 
 	if ( !writable )
-		seat->info.features &= ~PAD_FEATURE_RUMBLE;
+		seat->info.features &= ~( PAD_FEATURE_RUMBLE | PAD_FEATURE_FORCE );
 
 	linux_pad_resync ( *device );
 	seat->now = device->pending;
@@ -106,6 +106,10 @@ void os::linux_pad_close ( pad_hub& hub, int32_t at ) {
 
 	if ( device->effect >= 0 && device->writable )
 		linux_call ( LINUX_CALL_IOCTL, device->file, LINUX_INPUT_REMOVE_FORCE, static_cast < int64_t > ( device->effect ) );
+
+	for ( int16_t pull : device->pulls )
+		if ( pull >= 0 && device->writable )
+			linux_call ( LINUX_CALL_IOCTL, device->file, LINUX_INPUT_REMOVE_FORCE, static_cast < int64_t > ( pull ) );
 
 	linux_call ( LINUX_CALL_CLOSE, device->file );
 	stock::destroy ( device );
@@ -390,21 +394,8 @@ bool os::linux_pad_rumble ( pad_device& device, float low, float high, int64_t l
 	if ( !device.writable || !device.layout.rumble )
 		return false;
 
-	evdev_event play;
-
-	play.type = EVDEV_FORCE;
-
-	if ( low <= 0.0f && high <= 0.0f ) {
-
-		if ( device.effect < 0 )
-			return true;
-
-		play.code = static_cast < uint16_t > ( device.effect );
-		play.value = 0;
-
-		return linux_write_all ( device.file, &play, sizeof ( play ) ) == static_cast < int64_t > ( sizeof ( play ) );
-
-	}
+	if ( low <= 0.0f && high <= 0.0f )
+		return device.effect < 0 || linux_pad_play ( device, device.effect, false );
 
 	evdev_rumble_effect effect = evdev_rumble ( low, high, lasting, device.effect );
 
@@ -412,11 +403,45 @@ bool os::linux_pad_rumble ( pad_device& device, float low, float high, int64_t l
 		return false;
 
 	device.effect = effect.id;
-	play.code = static_cast < uint16_t > ( effect.id );
-	play.value = 1;
+
+	return linux_pad_play ( device, device.effect, true );
+
+}
+
+bool os::linux_pad_play ( const pad_device& device, int16_t effect, bool on ) {
+
+	evdev_event play;
+
+	play.type = EVDEV_FORCE;
+	play.code = static_cast < uint16_t > ( effect );
+	play.value = on ? 1 : 0;
 
 	return linux_write_all ( device.file, &play, sizeof ( play ) ) == static_cast < int64_t > ( sizeof ( play ) );
 
 }
 
+void os::linux_pad_pull ( pad_device& device, const float ( &wanted ) [ PAD_PULLS ] ) {
+
+	for ( int32_t i = 0; i < PAD_PULLS; i++ ) {
+
+		if ( !device.writable || !device.layout.pulls [ i ] || wanted [ i ] == device.told [ i ] )
+			continue;
+
+		if ( wanted [ i ] != 0.0f ) {
+
+			evdev_pull_effect effect = evdev_pull ( static_cast < pad_pull > ( i ), wanted [ i ], device.pulls [ i ] );
+
+			if ( linux_failed ( linux_call ( LINUX_CALL_IOCTL, device.file, LINUX_INPUT_SET_FORCE, &effect ) ) )
+				continue;
+
+			device.pulls [ i ] = effect.id;
+
+		}
+
+		if ( ( wanted [ i ] != 0.0f ) == ( device.told [ i ] != 0.0f ) || linux_pad_play ( device, device.pulls [ i ], wanted [ i ] != 0.0f ) )
+			device.told [ i ] = wanted [ i ];
+
+	}
+
+}
 #endif

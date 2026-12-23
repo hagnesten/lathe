@@ -110,6 +110,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.control_trigger = module_control_trigger;
 	host.calls.control_seat = module_control_seat;
 	host.calls.control_screen = module_control_screen;
+	host.calls.control_force = module_control_force;
 
 }
 
@@ -1185,6 +1186,15 @@ void code::module_control_trigger ( lathe::context* at, const lathe::pad_trigger
 
 	if ( out && out->control_trigger && one )
 		out->control_trigger ( out->desk, *one );
+
+}
+
+void code::module_control_force ( lathe::context* at, const lathe::pad_force* one ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->control_force && one )
+		out->control_force ( out->desk, *one );
 
 }
 

@@ -37,6 +37,8 @@ namespace os {
 		bool writable = false;
 		bool stamped = false;
 		int16_t effect = -1;
+		int16_t pulls [ PAD_PULLS ] = { -1, -1, -1 };
+		float told [ PAD_PULLS ] = { };
 
 	};
 
@@ -87,6 +89,10 @@ namespace os {
 	void linux_pad_resync ( pad_device& device );
 
 	bool linux_pad_rumble ( pad_device& device, float low, float high, int64_t lasting );
+
+	bool linux_pad_play ( const pad_device& device, int16_t effect, bool on );
+
+	void linux_pad_pull ( pad_device& device, const float ( &wanted ) [ PAD_PULLS ] );
 
 }
 

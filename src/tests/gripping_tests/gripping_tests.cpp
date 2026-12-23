@@ -159,11 +159,72 @@ void tests::a_game_reads_keys_and_pads_raw_and_dresses_the_pad ( check& report )
 
 }
 
+void tests::a_wheel_pulls_until_the_game_stops_asking ( check& report ) {
+
+	play::play_state played;
+	os::pad_reader pads;
+	input::device_frame held;
+	int64_t at = PAD_HUB_TEST_SECOND;
+
+	auto frame = [ & ] ( bool quiet ) {
+
+		play::gripping_send ( played.gripping, pads, held, quiet, at );
+		os::pads_reading_poll ( pads, at );
+		at += PAD_HUB_TEST_SECOND / 100;
+
+	};
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		pads.hub.seats [ i ].connected = true;
+		pads.hub.seats [ i ].source = PAD_HUB_DEVICE_SOURCE + i;
+
+	}
+
+	pads.hub.seats [ 1 ].info.kind = os::pad_kind::WHEEL;
+	pads.hub.seats [ 1 ].info.features = PAD_FEATURE_FORCE;
+
+	const os::pad_dress& pad = pads.hub.seats [ 0 ].dress;
+	const os::pad_dress& wheel = pads.hub.seats [ 1 ].dress;
+
+	play::gripping_force ( &played, { -3.0f, 0.5f, __builtin_nanf ( "" ) } );
+	frame ( false );
+	report.expect ( wheel.pulls [ 0 ] == -1.0f && wheel.pulls [ 1 ] == 0.5f && wheel.pulls [ 2 ] == 0.0f, "a push stays between -1 and 1 and the others between 0 and 1" );
+	report.same ( static_cast < int32_t > ( pad.pulls [ 0 ] ), 0, "a pad that has no such motor is left alone" );
+	play::gripping_force ( &played, { .push = 0.25f, .pad = 0 } );
+	frame ( false );
+	report.expect ( wheel.pulls [ 0 ] == -1.0f, "a force for another pad changes nothing here" );
+	frame ( true );
+	report.expect ( wheel.pulls [ 0 ] == 0.0f && wheel.pulls [ 1 ] == 0.0f, "the wheel is free while the game is paused or behind another window" );
+	frame ( false );
+	report.expect ( wheel.pulls [ 0 ] == -1.0f, "and is pulled again after" );
+
+	for ( int32_t i = 0; i < 40; i++ ) {
+
+		os::pads_reading_poll ( pads, at );
+		at += PAD_HUB_TEST_SECOND / 100;
+
+	}
+
+	report.expect ( wheel.pulls [ 0 ] == -1.0f, "a slow frame does not let go" );
+
+	for ( int32_t i = 0; i < 20; i++ ) {
+
+		os::pads_reading_poll ( pads, at );
+		at += PAD_HUB_TEST_SECOND / 100;
+
+	}
+
+	report.expect ( wheel.pulls [ 0 ] == 0.0f && wheel.pulls [ 1 ] == 0.0f, "a game that stops answering lets go of the wheel within half a second" );
+
+}
+
 void tests::gripping_tests ( suite& into ) {
 
 	into.add ( "shakes_fade_and_the_strongest_is_felt", shakes_fade_and_the_strongest_is_felt );
 	into.add ( "a_shake_reaches_the_pad_and_stops", a_shake_reaches_the_pad_and_stops );
 	into.add ( "a_game_reads_keys_and_pads_raw_and_dresses_the_pad", a_game_reads_keys_and_pads_raw_and_dresses_the_pad );
+	into.add ( "a_wheel_pulls_until_the_game_stops_asking", a_wheel_pulls_until_the_game_stops_asking );
 	into.add ( "a_game_turns_contexts_off_and_reads_actions_by_name", a_game_turns_contexts_off_and_reads_actions_by_name );
 
 }

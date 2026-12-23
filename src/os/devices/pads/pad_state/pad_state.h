@@ -16,6 +16,7 @@
 #define PAD_FEATURE_BATTERY 0x080u
 #define PAD_FEATURE_FORCE 0x100u
 #define PAD_FEATURE_MUTE_LIGHT 0x200u
+#define PAD_PULLS 3
 #define PAD_GRAVITY 9.80665f
 #define PAD_RADIANS_PER_DEGREE 0.017453292519943295f
 
@@ -147,10 +148,19 @@ namespace os {
 
 	};
 
+	enum class pad_pull : int32_t {
+
+		PUSH,
+		CENTER,
+		DRAG
+
+	};
+
 	struct pad_dress {
 
 		bool lit = false;
 		float light [ 3 ] = { };
+		float pulls [ PAD_PULLS ] = { };
 		pad_trigger left;
 		pad_trigger right;
 

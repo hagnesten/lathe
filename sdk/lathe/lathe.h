@@ -4285,6 +4285,15 @@ namespace lathe {
 
 	};
 
+	struct pad_force {
+
+		float push = 0.0f;
+		float center = 0.0f;
+		float drag = 0.0f;
+		int32_t pad = -1;
+
+	};
+
 	struct pad_shake {
 
 		float low = 0.0f;
@@ -4376,6 +4385,7 @@ namespace lathe {
 		void ( *control_trigger ) ( context* at, const pad_trigger* one ) = nullptr;
 		int32_t ( *control_seat ) ( context* at, int32_t player, bool leave ) = nullptr;
 		void ( *control_screen ) ( context* at, screen_look* out ) = nullptr;
+		void ( *control_force ) ( context* at, const pad_force* one ) = nullptr;
 
 	};
 
@@ -6718,6 +6728,13 @@ namespace lathe {
 
 			if ( at->calls->control_trigger )
 				at->calls->control_trigger ( at, &one );
+
+		}
+
+		void force ( const pad_force& one ) const {
+
+			if ( at->calls->control_force )
+				at->calls->control_force ( at, &one );
 
 		}
 

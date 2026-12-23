@@ -322,6 +322,24 @@ void tests::evdev_unpacks_events_and_makes_rumble ( check& report ) {
 	report.same ( os::evdev_rumble ( 1.0f, 1.0f, 100000000000ll, 0 ).replay_length, EVDEV_LONGEST_RUMBLE, "the longest rumble is what the kernel can hold" );
 	report.same ( os::evdev_rumble ( 1.0f, 1.0f, 0, 0 ).replay_length, 0, "and no time asks for one that runs until stopped" );
 
+	os::evdev_pull_effect push = os::evdev_pull ( os::pad_pull::PUSH, -0.5f, -1 );
+	os::evdev_pull_effect center = os::evdev_pull ( os::pad_pull::CENTER, 1.0f, 3 );
+
+	report.expect ( push.type == 0x52 && push.id == -1 && push.direction == 0xC000 && push.level == -16384 && push.replay_length == 0, "a push to the left is a constant force against the right that runs until stopped" );
+	report.expect ( center.type == 0x53 && center.id == 3 && center.held [ 0 ].left == 32767 && center.held [ 0 ].right == 32767 && center.held [ 0 ].left_most == 65535 && center.held [ 0 ].center == 0, "a full spring pulls back to the middle from both sides" );
+	report.same ( os::evdev_pull ( os::pad_pull::DRAG, 0.1f, 0 ).type, 0x55, "and a drag is a damper" );
+
+	os::evdev_abilities wheel = evdev_test_xbox ( );
+	os::evdev_layout layout;
+	os::pad_info info;
+
+	os::evdev_bit_set ( wheel.forces, EVDEV_FORCES / 8, EVDEV_FORCE_CONSTANT );
+	os::evdev_describe ( wheel, info, layout );
+	report.expect ( ( info.features & PAD_FEATURE_FORCE ) == 0, "a gamepad is not pulled" );
+	os::evdev_bit_set ( wheel.keys, EVDEV_KEYS / 8, EVDEV_BUTTON_WHEEL );
+	os::evdev_describe ( wheel, info, layout );
+	report.expect ( info.kind == os::pad_kind::WHEEL && ( info.features & PAD_FEATURE_FORCE ) != 0 && layout.pulls [ 0 ] && !layout.pulls [ 1 ] && !layout.pulls [ 2 ], "a wheel is, by the forces it has" );
+
 }
 
 void tests::evdev_tests ( suite& into ) {

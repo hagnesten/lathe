@@ -56,6 +56,8 @@ namespace play {
 
 	void gripping_trigger ( void* given, const lathe::pad_trigger& one );
 
+	void gripping_force ( void* given, const lathe::pad_force& one );
+
 	void gripping_start ( gripping_state& of );
 
 	void gripping_shake ( gripping_state& of, const lathe::pad_shake& one, int64_t now );

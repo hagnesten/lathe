@@ -129,12 +129,25 @@ bool os::win32_pad_open ( pad_hub& hub, const stock::text& path ) {
 	seat.info.id = hub.next_id++;
 	hid_pad_describe ( device->pad, stock::narrow ( name, letters ), seat.info );
 	seat.info.key = stock::writer ( ).add ( "hid:" ).hex ( device->pad.vendor, 4 ).letter ( ':' ).hex ( device->pad.product, 4 ).take ( );
+	win32_pad_force ( hub, *device, seat.info );
 	win32_pad_wake ( *device );
 	pads_report ( hub, seat, clock_now ( ) );
 	hub.devices->open.push ( device );
 	hub.changes++;
 
 	return true;
+
+}
+
+void os::win32_pad_force ( pad_hub& hub, pad_device& device, pad_info& info ) {
+
+	if ( info.kind != pad_kind::WHEEL && info.kind != pad_kind::FLIGHT_STICK )
+		return;
+
+	win32_wheels_start ( hub.devices->wheels );
+
+	if ( win32_wheel_open ( hub.devices->wheels, device.pad.vendor, device.pad.product, device.wheel ) )
+		info.features |= PAD_FEATURE_FORCE;
 
 }
 
@@ -268,6 +281,8 @@ void os::win32_pad_wake ( pad_device& device ) {
 void os::win32_pad_drop ( pad_device* device ) {
 
 	uint32_t moved = 0;
+
+	win32_wheel_close ( device->wheel );
 
 	if ( device->reading || device->writing )
 		CancelIoEx ( device->file, nullptr );

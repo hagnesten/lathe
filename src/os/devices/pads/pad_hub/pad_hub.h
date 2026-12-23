@@ -86,6 +86,8 @@ namespace os {
 
 	void pads_dress ( pad_hub& hub, int32_t seat, const pad_dress& dress );
 
+	void pads_let_go ( pad_hub& hub, int32_t seat );
+
 	void pads_report ( pad_hub& hub, pad_seat& seat, int64_t time );
 
 	pad_seat* pads_seat_for ( pad_hub& hub, int32_t source );

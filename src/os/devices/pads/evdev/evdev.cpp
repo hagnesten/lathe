@@ -232,7 +232,9 @@ void os::evdev_describe ( const evdev_abilities& abilities, pad_info& info, evde
 
 	}
 
-	layout.rumble = evdev_bit ( abilities.kinds, EVDEV_KINDS / 8, EVDEV_FORCE ) && evdev_bit ( abilities.forces, EVDEV_FORCES / 8, EVDEV_FORCE_RUMBLE );
+	bool forced = evdev_bit ( abilities.kinds, EVDEV_KINDS / 8, EVDEV_FORCE );
+
+	layout.rumble = forced && evdev_bit ( abilities.forces, EVDEV_FORCES / 8, EVDEV_FORCE_RUMBLE );
 
 	info.name = abilities.name.empty ( ) ? stock::text ( "Gamepad" ) : abilities.name;
 	info.vendor = abilities.id.vendor;
@@ -241,6 +243,15 @@ void os::evdev_describe ( const evdev_abilities& abilities, pad_info& info, evde
 	info.family = evdev_family ( abilities );
 	info.link = abilities.id.bus == EVDEV_BUS_BLUETOOTH ? pad_link::WIRELESS : abilities.id.bus == EVDEV_BUS_USB ? pad_link::WIRED : pad_link::UNKNOWN;
 	info.features = layout.rumble ? PAD_FEATURE_RUMBLE : 0u;
+
+	for ( int32_t i = 0; i < PAD_PULLS && ( info.kind == pad_kind::WHEEL || info.kind == pad_kind::FLIGHT_STICK ); i++ ) {
+
+		layout.pulls [ i ] = forced && evdev_bit ( abilities.forces, EVDEV_FORCES / 8, evdev_pulls [ i ] );
+
+		if ( layout.pulls [ i ] )
+			info.features |= PAD_FEATURE_FORCE;
+
+	}
 
 }
 
@@ -358,6 +369,30 @@ os::evdev_rumble_effect os::evdev_rumble ( float low, float high, int64_t lastin
 	made.replay_length = static_cast < uint16_t > ( milliseconds );
 	made.strong = static_cast < uint16_t > ( stock::round ( stock::saturate ( low ) * 65535.0f ) );
 	made.weak = static_cast < uint16_t > ( stock::round ( stock::saturate ( high ) * 65535.0f ) );
+
+	return made;
+
+}
+
+os::evdev_pull_effect os::evdev_pull ( pad_pull which, float strength, int16_t id ) {
+
+	evdev_pull_effect made;
+	int16_t level = static_cast < int16_t > ( stock::round ( strength * 32767.0f ) );
+
+	made.type = evdev_pulls [ static_cast < int32_t > ( which ) ];
+	made.id = id;
+
+	if ( which == pad_pull::PUSH ) {
+
+		made.level = level;
+
+		return made;
+
+	}
+
+	made.held [ 0 ] = evdev_condition ( );
+	made.held [ 0 ].right = level;
+	made.held [ 0 ].left = level;
 
 	return made;
 

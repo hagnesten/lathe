@@ -20,6 +20,7 @@ namespace tests {
 		lathe::pad_shake shaken;
 		lathe::vector3 lit;
 		lathe::pad_trigger pulled;
+		lathe::pad_force steered;
 		stock::text right;
 		stock::text marked;
 		stock::text reported;
@@ -65,6 +66,8 @@ namespace tests {
 	void driver_record_light ( void* given, const lathe::vector3& color, int32_t pad );
 
 	void driver_record_trigger ( void* given, const lathe::pad_trigger& one );
+
+	void driver_record_force ( void* given, const lathe::pad_force& one );
 
 	void driver_record_online ( void* given, const lathe::online_request& one );
 

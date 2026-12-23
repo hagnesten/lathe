@@ -101,6 +101,14 @@ held.trigger ( { .right = true, .feel = lathe::TRIGGER_SNAP, .from = 0.2f, .to =
 
 `TRIGGER_STIFF` resists between `from` and `to`, `TRIGGER_SNAP` resists there and then gives way like a gun's, `TRIGGER_BUZZ` shakes there `rate` times a second and `TRIGGER_LOOSE` lets go. Triggers are loose while the game is paused and after it ends. Both work on Windows.
 
+`force` pulls a wheel or a flight stick that has the motors for it, until it is given another one:
+
+```
+held.force ( { .push = 0.4f, .center = 0.6f, .drag = 0.2f } );
+```
+
+`push` turns the wheel to the right, or to the left below 0, and goes from -1 to 1. `center` is a spring that pulls it back to the middle, stronger the further it is turned, and `drag` slows it down; both go from 0 to 1. A car usually takes `push` from its front tires each frame. The wheel is free while the game is paused or another window is in front, and half a second after the game stops answering. On Windows the game takes the wheel's motors for itself at the first force, and on Linux it needs write access to the device.
+
 ## Touch, pens and on-screen controls
 
 A frame system draws sticks and buttons for thumbs with the rest of the interface and names the action each one works:
