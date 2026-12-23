@@ -1,6 +1,7 @@
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
 #include "play/airing/airing.h"
+#include "play/heavens/heavens.h"
 #include "play/quality/quality.h"
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
@@ -994,7 +995,7 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 
 }
 
-double play::drawing_seconds ( world::world& in, double fallback ) {
+double play::drawing_seconds ( const world::world& in, double fallback ) {
 
 	lathe::tick clock;
 	bool ticked = world::cells_resource ( in, in.types.tick, clock );
@@ -1288,6 +1289,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 	world::query_chunk chunk;
 	uint64_t best = 0;
 	bool any = false;
+	world::entity lit;
 
 	while ( world::query_each ( in, in.types.light_3d, walk, chunk ) ) {
 
@@ -1357,6 +1359,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 			out.ring_blend = stock::clamp ( light.ring_blend, 0.0f, 1.0f );
 			out.ring_size = static_cast < int32_t > ( stock::clamp ( light.ring_size, MESH_RING_SIZE_LEAST, MESH_RING_SIZE_MOST ) );
 			photometry_light ( light, found, shown, out.sun_color );
+			lit = one;
 			best = key;
 			any = true;
 
@@ -1366,6 +1369,11 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 
 	for ( int32_t i = 0; i < 3 && !any && !out.lamps.empty ( ); i++ )
 		out.sun_color [ i ] = 0.0f;
+
+	lathe::day_3d day;
+
+	if ( any && world::cells_read ( in, lit, in.types.day_3d, day ) )
+		heavens_apply ( day, drawing_seconds ( in, 0.0 ), out );
 
 	airing_apply ( in, sky, out );
 	drawing_lamps_order ( out.lamps );

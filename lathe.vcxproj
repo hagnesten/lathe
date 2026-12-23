@@ -469,6 +469,7 @@
     <ClCompile Include="src\graphics\materials\materials.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\mirrors\mirrors.cpp" />
+    <ClCompile Include="src\graphics\nights\nights.cpp" />
     <ClCompile Include="src\graphics\notes\notes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\overlaps\overlaps.cpp" />
@@ -974,6 +975,7 @@
     <ClCompile Include="src\play\gripping\gripping.cpp" />
     <ClCompile Include="src\play\handling\handling.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
+    <ClCompile Include="src\play\heavens\heavens.cpp" />
     <ClCompile Include="src\play\heights\heights.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
     <ClCompile Include="src\play\interface\interface.cpp" />
@@ -1450,6 +1452,7 @@
     <ClCompile Include="src\tests\header_form_tests\header_form_tests.cpp" />
     <ClCompile Include="src\tests\heads_tests\heads_tests.cpp" />
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
+    <ClCompile Include="src\tests\heavens_tests\heavens_tests.cpp" />
     <ClCompile Include="src\tests\heights_tests\heights_tests.cpp" />
     <ClCompile Include="src\tests\hid_pad_tests\hid_pad_tests.cpp" />
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp" />
@@ -2545,6 +2548,7 @@
     <ClInclude Include="src\graphics\materials\materials.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\mirrors\mirrors.h" />
+    <ClInclude Include="src\graphics\nights\nights.h" />
     <ClInclude Include="src\graphics\notes\notes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\overlaps\overlaps.h" />
@@ -3071,6 +3075,7 @@
     <ClInclude Include="src\play\gripping\gripping.h" />
     <ClInclude Include="src\play\handling\handling.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
+    <ClInclude Include="src\play\heavens\heavens.h" />
     <ClInclude Include="src\play\heights\heights.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
     <ClInclude Include="src\play\interface\interface.h" />
@@ -3562,6 +3567,7 @@
     <ClInclude Include="src\tests\header_form_tests\header_form_tests.h" />
     <ClInclude Include="src\tests\heads_tests\heads_tests.h" />
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />
+    <ClInclude Include="src\tests\heavens_tests\heavens_tests.h" />
     <ClInclude Include="src\tests\heights_tests\heights_tests.h" />
     <ClInclude Include="src\tests\hid_pad_tests\hid_pad_tests.h" />
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />

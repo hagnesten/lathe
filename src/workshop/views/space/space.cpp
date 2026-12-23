@@ -30,6 +30,7 @@
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/figures/figures.h"
 #include "workshop/revealing/revealing.h"
+#include "play/heavens/heavens.h"
 #include "play/decals/decals.h"
 #include "play/drawing/drawing.h"
 #include "play/finishing/finishing.h"
@@ -460,6 +461,10 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
 
 			bool picked = chosen.valid ( ) && chosen == one;
+			lathe::day_3d day;
+
+			if ( lamp.kind == lathe::LIGHT_3D_SUN && world::cells_read ( in, one, in.types.day_3d, day ) )
+				placed.rotation = stock::rotation_between ( { 0.0f, 0.0f, 1.0f }, play::heavens_seen ( day, play::drawing_seconds ( in, 0.0 ) ).sun );
 
 			if ( lamp.kind == lathe::LIGHT_3D_POINT ) {
 

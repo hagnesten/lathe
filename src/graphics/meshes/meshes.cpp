@@ -2431,6 +2431,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
 	gpu::texture_destroy ( drawer.on, drawer.sky_rough );
 	air_end ( drawer.air );
+	nights_end ( drawer.nights );
 	gpu::texture_destroy ( drawer.on, drawer.response );
 	gpu::sampler_destroy ( drawer.on, drawer.sky_filter );
 
@@ -2548,7 +2549,7 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 
 }
 
-bool graphics::meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light ) {
+bool graphics::meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light ) {
 
 	float sky [ MESH_SKY_DRAW_DATA / 4 ] = { };
 	gpu::bind_set pictured = skies_set ( drawer );
@@ -2572,7 +2573,12 @@ bool graphics::meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const 
 
 	}
 
-	return pictured.value && gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.sky_pipeline, drawer.samples ) ) && gpu::bind_set_use ( list, 1, pictured ) && gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) && gpu::draw ( list, 3 );
+	bool fine = pictured.value && gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.sky_pipeline, drawer.samples ) ) && gpu::bind_set_use ( list, 1, pictured ) && gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) && gpu::draw ( list, 3 );
+
+	if ( !light.night.on )
+		return fine;
+
+	return fine && ( drawer.nights.on.value || nights_begin ( drawer.nights, drawer.on, drawer.sky_pipeline.desc.colors [ 0 ], drawer.sky_pipeline.desc.depth, drawer.problem ) ) && nights_draw ( drawer.nights, list, light.night, sky, pixels_high, drawer.samples );
 
 }
 
@@ -2678,7 +2684,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	drawer.airy = light.air.on;
 
-	if ( light.sky && !drawer.surfacing && !meshes_sky_draw ( drawer, list, view_projection, eye, light ) )
+	if ( light.sky && !drawer.surfacing && !meshes_sky_draw ( drawer, list, view_projection, eye, pixels_high, light ) )
 		return false;
 
 	if ( light.fog.density > 0.0f && light.output == MESH_OUTPUT_LIT && !drawer.surfacing && !fogs_draw_sky ( drawer, list, light, view_projection, eye ) )

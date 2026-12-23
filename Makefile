@@ -475,6 +475,7 @@ SOURCES = \
 	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/mirrors/mirrors.cpp \
+	src/graphics/nights/nights.cpp \
 	src/graphics/notes/notes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
 	src/graphics/overlaps/overlaps.cpp \
@@ -1008,6 +1009,7 @@ SOURCES = \
 	src/play/gripping/gripping.cpp \
 	src/play/handling/handling.cpp \
 	src/play/hearing/hearing.cpp \
+	src/play/heavens/heavens.cpp \
 	src/play/heights/heights.cpp \
 	src/play/hitting/hitting.cpp \
 	src/play/interface/interface.cpp \
@@ -1484,6 +1486,7 @@ SOURCES = \
 	src/tests/header_form_tests/header_form_tests.cpp \
 	src/tests/heads_tests/heads_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
+	src/tests/heavens_tests/heavens_tests.cpp \
 	src/tests/heights_tests/heights_tests.cpp \
 	src/tests/hid_pad_tests/hid_pad_tests.cpp \
 	src/tests/hiding_tests/hiding_tests.cpp \
@@ -2579,6 +2582,7 @@ HEADERS = \
 	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/mirrors/mirrors.h \
+	src/graphics/nights/nights.h \
 	src/graphics/notes/notes.h \
 	src/graphics/offscreen/offscreen.h \
 	src/graphics/overlaps/overlaps.h \
@@ -3120,6 +3124,7 @@ HEADERS = \
 	src/play/gripping/gripping.h \
 	src/play/handling/handling.h \
 	src/play/hearing/hearing.h \
+	src/play/heavens/heavens.h \
 	src/play/heights/heights.h \
 	src/play/hitting/hitting.h \
 	src/play/interface/interface.h \
@@ -3611,6 +3616,7 @@ HEADERS = \
 	src/tests/header_form_tests/header_form_tests.h \
 	src/tests/heads_tests/heads_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
+	src/tests/heavens_tests/heavens_tests.h \
 	src/tests/heights_tests/heights_tests.h \
 	src/tests/hid_pad_tests/hid_pad_tests.h \
 	src/tests/hiding_tests/hiding_tests.h \

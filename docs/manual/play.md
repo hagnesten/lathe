@@ -377,6 +377,24 @@ Of the `sky_3d`, `intensity` multiplies the whole sky, `ground` is the color of 
 
 The numbers are Earth's: air that thins by e every 8 kilometers and haze every 1.2, a band of ozone around 25 kilometers up, 100 kilometers of air in all over a round planet. Each pixel of the sky adds up the light sent its way at 32 places along its view, both straight from the sun and after bouncing on through the air. How much sunlight reaches each place, and how much light bounces around there, come from a table made when `blue`, `haze`, `ozone` or `ground` changes. The sky's light and the copies that shiny things mirror are made again only when the sun has moved by 0.03 of a degree or the air has changed. The air colors the sky, not the space between the camera and the things in view; add a `fog_3d` for that.
 
+### Day and night
+
+Add a `day_3d` to the entity with the sun light, or choose Entity, 3D object, day and night, and the sun stands where it does at a date, an hour and a place on Earth, whatever way the entity is turned. At night the moon takes its place, and the stars turn about the pole. It works best with an [atmosphere](#atmosphere), whose sky follows; the three colors of a plain `sky_3d` stay as they are.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `year`, `month`, `day` | 2026, 6, 21 | the date, from 1901 to 2099 |
+| `hour` | 12 | hours on the clock when play starts; 13.5 is half past one |
+| `zone` | 0 | hours the clock is ahead of UTC |
+| `latitude`, `longitude` | 40, 0 | degrees north of the equator and east of Greenwich |
+| `north` | 0 | degrees north is turned from -Z toward +X |
+| `pace` | 0 | seconds on the clock in each second of play: 0 stands still, 1 is real time, 60 makes a day last 24 minutes |
+| `moonlight` | 0.02 | how strongly the full moon lights things, as a share of the sun; the real one is 400,000 times weaker |
+| `moon_size` | 0.52 | the moon's disc across, in degrees; 0 hides it |
+| `stars` | 1 | how bright the stars are; 0 hides them |
+
+The hour follows the play clock, so it stops with it, and the same tick always has the same sky. The scene view shows the hour play starts at. The sun is right to about a hundredth of a degree and the moon to about a third, from the short series astronomers publish for both. The moon shows the phase the sun gives it, and pales by day. When the sun is 11.5 degrees under the horizon the scene's one sun light, with its shadows, becomes the moon's, from nothing up to `moonlight` at 15 degrees, less when the moon is not full. The stars come out from 5 degrees under and are all there at 13. They are scattered at random, as many of each brightness as in the real sky, but do not form its constellations.
+
 ### Fog
 
 ![A wooded valley at sunrise filled with fog, thick around a church below and thinning up the hills, glowing around the sun](../media/fog.png)

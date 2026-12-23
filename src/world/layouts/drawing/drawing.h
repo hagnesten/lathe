@@ -376,6 +376,24 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::day_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::day_3d, year, .least = 1901.0, .most = 2099.0, .tip = "The year of the date" ),
+		ROWS_FIELD ( lathe::day_3d, month, .least = 1.0, .most = 12.0, .tip = "The month of the date, from 1" ),
+		ROWS_FIELD ( lathe::day_3d, day, .least = 1.0, .most = 31.0, .tip = "The day of the month" ),
+		ROWS_FIELD ( lathe::day_3d, hour, .tip = "Hours on the clock when play starts; 13.5 is half past one" ),
+		ROWS_FIELD ( lathe::day_3d, zone, .least = -14.0, .most = 14.0, .tip = "Hours the clock is ahead of UTC" ),
+		ROWS_FIELD ( lathe::day_3d, latitude, .least = -90.0, .most = 90.0, .tip = "Degrees north of the equator" ),
+		ROWS_FIELD ( lathe::day_3d, longitude, .least = -180.0, .most = 180.0, .tip = "Degrees east of Greenwich" ),
+		ROWS_FIELD ( lathe::day_3d, north, .tip = "Degrees north is turned from -Z toward +X" ),
+		ROWS_FIELD ( lathe::day_3d, pace, .tip = "Seconds on the clock in each second of play; 60 makes a day last 24 minutes" ),
+		ROWS_FIELD ( lathe::day_3d, moonlight, .least = 0.0, .tip = "How strongly the full moon lights things, as a share of the sun" ),
+		ROWS_FIELD ( lathe::day_3d, moon_size, .least = 0.0, .most = 20.0, .tip = "The moon's disc across, in degrees; 0 hides it" ),
+		ROWS_FIELD ( lathe::day_3d, stars, .least = 0.0, .most = 100.0, .tip = "How bright the stars are" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::sky_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::sky_3d, top, .color = true, .tip = "The color straight up" ),

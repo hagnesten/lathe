@@ -12,6 +12,7 @@ namespace tests {
 
 	struct airs_case {
 
+		int32_t size = AIRS_SIDE;
 		graphics::mesh_light light;
 		stock::list < graphics::mesh_item > items;
 		stock::vector3 eye;

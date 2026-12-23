@@ -169,6 +169,7 @@
 #include "tests/header_form_tests/header_form_tests.h"
 #include "tests/heads_tests/heads_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
+#include "tests/heavens_tests/heavens_tests.h"
 #include "tests/heights_tests/heights_tests.h"
 #include "tests/hid_pad_tests/hid_pad_tests.h"
 #include "tests/hiding_tests/hiding_tests.h"
@@ -679,6 +680,7 @@ void tests::areas_add ( suite& into ) {
 	header_form_tests ( into );
 	heads_tests ( into );
 	hearing_tests ( into );
+	heavens_tests ( into );
 	heights_tests ( into );
 	hid_pad_tests ( into );
 	hiding_tests ( into );

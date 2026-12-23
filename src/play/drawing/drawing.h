@@ -138,7 +138,7 @@ namespace play {
 
 	void drawing_sprite_place ( const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item );
 
-	double drawing_seconds ( world::world& in, double fallback );
+	double drawing_seconds ( const world::world& in, double fallback );
 
 	void drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, uint32_t sees, stock::list < graphics::mesh_item >& out );
 

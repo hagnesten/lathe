@@ -49,7 +49,7 @@ bool tests::airs_fill ( graphics::canvas& paint, gpu::commands list, void* given
 	view.light = from.light;
 	view.items = from.items;
 
-	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( AIRS_SIDE ), static_cast < float > ( AIRS_SIDE ) );
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( from.size ), static_cast < float > ( from.size ) );
 
 }
 

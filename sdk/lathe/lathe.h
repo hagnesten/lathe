@@ -661,6 +661,23 @@ namespace lathe {
 
 	};
 
+	struct day_3d {
+
+		int32_t year = 2026;
+		int32_t month = 6;
+		int32_t day = 21;
+		float hour = 12.0f;
+		float zone = 0.0f;
+		float latitude = 40.0f;
+		float longitude = 0.0f;
+		float north = 0.0f;
+		float pace = 0.0f;
+		float moonlight = 0.02f;
+		float moon_size = 0.52f;
+		float stars = 1.0f;
+
+	};
+
 	struct sky_3d {
 
 		vector4 top = { 0.22f, 0.4f, 0.75f, 1.0f };

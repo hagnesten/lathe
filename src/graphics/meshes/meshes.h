@@ -8,6 +8,7 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/air/painting/painting.h"
+#include "graphics/nights/nights.h"
 #include "graphics/notes/notes.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
@@ -306,6 +307,7 @@ namespace graphics {
 		float sky_intensity = 1.0f;
 		stock::name sky_picture;
 		air_look air;
+		night_look night;
 		stock::list < mesh_lamp > lamps;
 		fog_state fog;
 		int32_t output = MESH_OUTPUT_LIT;
@@ -414,6 +416,7 @@ namespace graphics {
 		gpu::texture sky_picture;
 		gpu::texture sky_rough;
 		air_painter air;
+		night_painter nights;
 		bool airy = false;
 		gpu::texture response;
 		int32_t sky_wide = 0;
@@ -502,7 +505,7 @@ namespace graphics {
 
 	bool meshes_fill ( mesh_drawer& drawer, gpu::commands list );
 
-	bool meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light );
+	bool meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light );
 
 	bool meshes_lamps_write ( mesh_drawer& drawer, const float* view_projection, const float* eye, const mesh_light& light, int64_t& offset, float& shade );
 
