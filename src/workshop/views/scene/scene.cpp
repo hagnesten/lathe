@@ -934,15 +934,25 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 		return;
 
 	float reach = 0.0f;
+	float least = points [ 0 ] [ 1 ];
+	float most = points [ 0 ] [ 1 ];
 
-	for ( int32_t c = 0; c < 4; c++ )
+	for ( int32_t c = 0; c < 4; c++ ) {
+
 		reach = stock::max ( reach, points [ c ] [ 0 ] - sx );
+		least = stock::min ( least, points [ c ] [ 1 ] );
+		most = stock::max ( most, points [ c ] [ 1 ] );
+
+	}
+
+	least = stock::max ( least, y );
+	most = stock::min ( most, y + height );
 
 	if ( !made.play.playing && world::scene_key ( in, one ) == made.selected )
 		reach = stock::max ( reach, SCENE_ARROW + SCENE_ARROW_HEAD );
 
-	if ( sx - reach < x + width )
-		views_scene_tag ( made, paint, naming_title ( in, one ).get ( ), sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space, sy, x + width );
+	if ( sx - reach < x + width && least <= most )
+		views_scene_tag ( made, paint, naming_title ( in, one ).get ( ), sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space, ( least + most ) * 0.5f, x + width );
 
 }
 
