@@ -147,8 +147,11 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "Box" ) != nullptr, "and a shape's kind is picked by its name" );
 
 	int32_t steps = bench.doc.steps.count ( );
+	gui::node alive = *box;
 
-	shell_click ( made, gui::node_kind::CHECK, nullptr );
+	shell_frame_at ( made, &alive, false );
+	shell_frame_at ( made, &alive, true );
+	shell_frame_at ( made, &alive, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( journal_text ( bench ).find ( "health.alive true" ) >= 0 && bench.doc.steps.count ( ) == steps + 1, "checking the box sets the field as one step" );
 

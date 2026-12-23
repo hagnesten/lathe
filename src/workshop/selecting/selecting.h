@@ -7,6 +7,8 @@ namespace workshop {
 
 	void selecting_register ( action_registry& registry );
 
+	bool selecting_ids ( const action_context& at, const action_values& given, stock::list < uint64_t >& out, action_result& result );
+
 	bool selecting_set ( action_context& at, const action_values& given, action_result& out );
 
 	bool selecting_destroy ( action_context& at, const action_values& given, action_result& out );

@@ -94,7 +94,7 @@ void workshop::views_inspector ( shell& made ) {
 	views_inspector_keying ( made, in, one, keying );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
-		if ( type != in.types.pattern_member && world::scene_saved ( in, type ) && world::world_has ( in, one, type ) && ( !many || views_inspector_shared ( made, in, type ) ) )
+		if ( type != in.types.pattern_member && type != in.types.switched_off && world::scene_saved ( in, type ) && world::world_has ( in, one, type ) && ( !many || views_inspector_shared ( made, in, type ) ) )
 			views_inspector_section ( made, in, one, type, keying, pending );
 
 	if ( !many )
@@ -135,7 +135,20 @@ void workshop::views_inspector_head ( shell& made, const world::world& in, world
 	ui.nodes [ head ].inset = made.look.space_small;
 
 	int32_t line = gui::row ( ui, "name", made.look.space_small );
-	int32_t name = gui::label ( ui, named.get ( ) );
+	bool off = world::world_has ( in, one, in.types.switched_off );
+
+	if ( !made.play.playing ) {
+
+		int32_t box = ui.nodes.count ( );
+
+		if ( gui::check ( ui, "on", !off ) )
+			pending = many ? action_line ( "entity_turn" ).text ( "on", off ? "true" : "false" ).take ( ) : action_line ( "entity_turn" ).entity ( "ids", made.selected ).take ( );
+
+		gui::tip ( ui, box, off ? "Turn on" : "Turn off" );
+
+	}
+
+	int32_t name = gui::label ( ui, named.get ( ), world::world_has ( in, one, in.types.resting ) ? gui::tone::TEXT_DIM : gui::tone::TEXT );
 
 	gui::size ( ui, line, 0.0f, SHELL_TOOL_SIDE );
 	gui::align ( ui, line, gui::node_align::CENTER );
@@ -154,7 +167,7 @@ void workshop::views_inspector_head ( shell& made, const world::world& in, world
 
 	int32_t key_line = gui::label ( ui, title.get ( ), gui::tone::TEXT_DIM );
 
-	ui.nodes [ key_line ].inset = ICON_SIZE + ICON_GAP;
+	ui.nodes [ key_line ].inset = ( made.play.playing ? 0.0f : CHECK_SIZE + made.look.space_small ) + ICON_SIZE + ICON_GAP;
 	gui::keep_start ( ui, key_line );
 	gui::end ( ui );
 

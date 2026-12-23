@@ -5314,6 +5314,9 @@
     <Filter Include="src\tests\swaying_tests">
       <UniqueIdentifier>{BDA7C563-5500-EDB8-B1D2-4FE80379C6B3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\switching_tests">
+      <UniqueIdentifier>{C35D015C-DB59-8162-0FCF-EEC7B97558F4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\system_layout_tests">
       <UniqueIdentifier>{D8123FD6-FBEF-5AF3-3AAB-4FD7259184D1}</UniqueIdentifier>
     </Filter>
@@ -5943,6 +5946,9 @@
     </Filter>
     <Filter Include="src\workshop\swatches">
       <UniqueIdentifier>{3A767DED-E4BD-001C-59EA-5FBB3AC5A4EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\switching">
+      <UniqueIdentifier>{F7CC59BB-D753-0E82-1469-CF41D4B0BE37}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\takes">
       <UniqueIdentifier>{F61624EE-A114-2FF2-1D5D-77F3600212D4}</UniqueIdentifier>
@@ -11094,6 +11100,9 @@
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp">
       <Filter>src\tests\swaying_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\switching_tests\switching_tests.cpp">
+      <Filter>src\tests\switching_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\system_layout_tests\system_layout_tests.cpp">
       <Filter>src\tests\system_layout_tests</Filter>
     </ClCompile>
@@ -11702,6 +11711,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\swatches\swatches.cpp">
       <Filter>src\workshop\swatches</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\switching\switching.cpp">
+      <Filter>src\workshop\switching</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\takes\takes.cpp">
       <Filter>src\workshop\takes</Filter>
@@ -16943,6 +16955,9 @@
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h">
       <Filter>src\tests\swaying_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\switching_tests\switching_tests.h">
+      <Filter>src\tests\switching_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\system_layout_tests\system_layout_tests.h">
       <Filter>src\tests\system_layout_tests</Filter>
     </ClInclude>
@@ -17557,6 +17572,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\swatches\swatches.h">
       <Filter>src\workshop\swatches</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\switching\switching.h">
+      <Filter>src\workshop\switching</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\takes\takes.h">
       <Filter>src\workshop\takes</Filter>

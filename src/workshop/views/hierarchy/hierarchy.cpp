@@ -340,6 +340,9 @@ void workshop::views_hierarchy_pick ( shell& made, world::entity one, const stoc
 	bool hovered = ui.nodes [ before ].hovered && clicked != TREE_FOLDED;
 	stock::text others = views_sharing_choosers ( made, id );
 
+	if ( world::world_has ( in, one, in.types.resting ) )
+		ui.nodes [ before ].ink = gui::tone::TEXT_DIM;
+
 	gui::grow ( ui, before, 1.0f );
 	ui.nodes [ before ].across = true;
 

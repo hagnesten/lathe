@@ -1625,6 +1625,7 @@ SOURCES = \
 	src/tests/surround_tests/surround_tests.cpp \
 	src/tests/swatches_tests/swatches_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
+	src/tests/switching_tests/switching_tests.cpp \
 	src/tests/system_layout_tests/system_layout_tests.cpp \
 	src/tests/system_names_tests/system_names_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
@@ -1828,6 +1829,7 @@ SOURCES = \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/surfacing/surfacing.cpp \
 	src/workshop/swatches/swatches.cpp \
+	src/workshop/switching/switching.cpp \
 	src/workshop/takes/takes.cpp \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
@@ -3589,6 +3591,7 @@ HEADERS = \
 	src/tests/surround_tests/surround_tests.h \
 	src/tests/swatches_tests/swatches_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \
+	src/tests/switching_tests/switching_tests.h \
 	src/tests/system_layout_tests/system_layout_tests.h \
 	src/tests/system_names_tests/system_names_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
@@ -3794,6 +3797,7 @@ HEADERS = \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/surfacing/surfacing.h \
 	src/workshop/swatches/swatches.h \
+	src/workshop/switching/switching.h \
 	src/workshop/takes/takes.h \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \

@@ -1,4 +1,5 @@
 #include "workshop/hiding/hiding.h"
+#include "workshop/selecting/selecting.h"
 #include "workshop/journal/journal.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
@@ -50,7 +51,7 @@ bool workshop::hiding_tagged ( const stock::list < stock::text >& layers, const 
 
 bool workshop::hiding_hidden ( const hiding_state& state, const world::world& in, world::entity one ) {
 
-	return hiding_under ( state.hidden, in, one ) || hiding_tagged ( state.hidden_layers, in, one );
+	return world::world_has ( in, one, in.types.resting ) || hiding_under ( state.hidden, in, one ) || hiding_tagged ( state.hidden_layers, in, one );
 
 }
 
@@ -292,58 +293,12 @@ void workshop::hiding_register ( action_registry& registry ) {
 
 bool workshop::hiding_ids ( action_context& at, const action_values& given, stock::list < uint64_t >& out, action_result& result ) {
 
-	stock::text typed ( given.get ( "ids" ) );
-	int32_t from = 0;
+	if ( at.hiding )
+		return selecting_ids ( at, given, out, result );
 
-	out.clear ( );
+	result.message = stock::text ( "there are no scene views here" );
 
-	if ( !at.hiding ) {
-
-		result.message = stock::text ( "there are no scene views here" );
-
-		return false;
-
-	}
-
-	for ( int32_t i = 0; i <= typed.size ( ); i++ ) {
-
-		if ( i < typed.size ( ) && typed [ i ] != ' ' && typed [ i ] != ',' )
-			continue;
-
-		if ( i > from ) {
-
-			stock::text word = typed.part ( from, i - from );
-			uint64_t id = actions_id ( word.get ( ) );
-
-			if ( !id || !journal_entity ( *at.doc, id ).valid ( ) ) {
-
-				result.message = stock::writer ( ).add ( "there is no entity " ).add ( word ).add ( " in the document" ).take ( );
-
-				return false;
-
-			}
-
-			if ( out.find ( id ) < 0 )
-				out.push ( id );
-
-		}
-
-		from = i + 1;
-
-	}
-
-	if ( out.empty ( ) )
-		out = at.selection;
-
-	if ( out.empty ( ) ) {
-
-		result.message = stock::text ( "select entities first, or name them with ids" );
-
-		return false;
-
-	}
-
-	return true;
+	return false;
 
 }
 

@@ -307,6 +307,55 @@ bool workshop::selecting_remove ( action_context& at, const action_values& given
 
 }
 
+bool workshop::selecting_ids ( const action_context& at, const action_values& given, stock::list < uint64_t >& out, action_result& result ) {
+
+	stock::text typed ( given.get ( "ids" ) );
+	int32_t from = 0;
+
+	out.clear ( );
+
+	for ( int32_t i = 0; i <= typed.size ( ); i++ ) {
+
+		if ( i < typed.size ( ) && typed [ i ] != ' ' && typed [ i ] != ',' )
+			continue;
+
+		if ( i > from ) {
+
+			stock::text word = typed.part ( from, i - from );
+			uint64_t id = actions_id ( word.get ( ) );
+
+			if ( !id || !journal_entity ( *at.doc, id ).valid ( ) ) {
+
+				result.message = stock::writer ( ).add ( "there is no entity " ).add ( word ).add ( " in the document" ).take ( );
+
+				return false;
+
+			}
+
+			if ( out.find ( id ) < 0 )
+				out.push ( id );
+
+		}
+
+		from = i + 1;
+
+	}
+
+	if ( out.empty ( ) )
+		out = at.selection;
+
+	if ( out.empty ( ) ) {
+
+		result.message = stock::text ( "select entities first, or name them with ids" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
 bool workshop::selecting_set ( action_context& at, const action_values& given, action_result& out ) {
 
 	stock::text typed ( given.get ( "ids" ) );

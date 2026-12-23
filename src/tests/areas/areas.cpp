@@ -380,6 +380,7 @@
 #include "tests/surround_tests/surround_tests.h"
 #include "tests/swatches_tests/swatches_tests.h"
 #include "tests/swaying_tests/swaying_tests.h"
+#include "tests/switching_tests/switching_tests.h"
 #include "tests/system_layout_tests/system_layout_tests.h"
 #include "tests/system_names_tests/system_names_tests.h"
 #include "tests/tabbing_tests/tabbing_tests.h"
@@ -834,6 +835,7 @@ void tests::areas_add ( suite& into ) {
 	surround_tests ( into );
 	swatches_tests ( into );
 	swaying_tests ( into );
+	switching_tests ( into );
 	system_layout_tests ( into );
 	system_names_tests ( into );
 	tabbing_tests ( into );
