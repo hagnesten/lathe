@@ -149,7 +149,7 @@ bool graphics::materials_same ( const mesh_drawer& drawer, const material_slot& 
 	layering_values_of ( one.look, over_before );
 	layering_values_of ( look, over_after );
 
-	if ( one.look.sway != look.sway || one.look.flutter != look.flutter || !( one.look.code == look.code ) || one.linked || models::material_linked ( look ) || !stock::bytes_equal ( &over_before, &over_after, LAYERING_VALUE_BYTES ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
+	if ( one.look.sway != look.sway || one.look.flutter != look.flutter || !paints_same ( paints_ask ( one.look ), paints_ask ( look ) ) || one.linked || models::material_linked ( look ) || !stock::bytes_equal ( &over_before, &over_after, LAYERING_VALUE_BYTES ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
 		return false;
 
 	if ( one.paint < 0 )
@@ -318,7 +318,7 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 		}
 
-		if ( one.paint >= 0 && drawer.paints [ one.paint ].program.layered ) {
+		if ( one.paint >= 0 && drawer.paints [ one.paint ].program.asked.layered ) {
 
 			layering_values over;
 

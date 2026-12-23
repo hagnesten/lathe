@@ -55,17 +55,24 @@ namespace graphics {
 
 	};
 
+	struct paint_ask {
+
+		stock::text code;
+		stock::text shading;
+		bool layered = false;
+
+	};
+
 	struct paint_program {
 
 		stock::text root;
-		stock::text code;
+		paint_ask asked;
 		stock::list < stock::text > files;
 		stock::list < stock::text > names;
 		stock::list < paint_knob > knobs;
 		stock::list < paint_picture > pictures;
 		int32_t value_bytes = 0;
 		int32_t value_binding = -1;
-		bool layered = false;
 		stock::list < models::wire_usual > usual;
 		stock::text woven_problem;
 		uint64_t woven_at = 0;
@@ -106,7 +113,13 @@ namespace graphics {
 
 	bool paints_learn ( paint_program& into );
 
-	bool paints_compile ( const stock::text& root, const stock::text& code, bool layered, paint_use as, paint_program& out );
+	paint_ask paints_ask ( const models::material& look );
+
+	bool paints_same ( const paint_ask& one, const paint_ask& other );
+
+	const stock::text& paints_named ( const paint_ask& of );
+
+	bool paints_compile ( const stock::text& root, const paint_ask& ask, paint_use as, paint_program& out );
 
 	int32_t paints_file ( mesh_drawer& drawer, const models::material& look );
 

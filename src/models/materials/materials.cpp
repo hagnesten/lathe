@@ -50,13 +50,20 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "worn_edge", material_kind::NUMBER, __builtin_offsetof ( material, worn_edge ), 1, 0.0f, 1.0f, "0 chips off with a sharp edge, 1 fades away" },
 	{ "vary_size", material_kind::NUMBER, __builtin_offsetof ( material, vary_size ), 1, 0.0f, 0.9f, "How much the seed may grow or shrink the picture; 0.5 is by half" },
 	{ "vary_turn", material_kind::NUMBER, __builtin_offsetof ( material, vary_turn ), 1, 0.0f, 180.0f, "How many degrees the seed may turn the picture either way" },
-	{ "vary_place", material_kind::NUMBER, __builtin_offsetof ( material, vary_place ), 1, 0.0f, 1.0f, "How far the seed may slide the picture; 1 is anywhere" }
+	{ "vary_place", material_kind::NUMBER, __builtin_offsetof ( material, vary_place ), 1, 0.0f, 1.0f, "How far the seed may slide the picture; 1 is anywhere" },
+	{ "shading", material_kind::SHADING, 0, 1, 0.0f, 0.0f, "A .shade file whose respond function says how it answers each light; empty is the engine's own" }
 
 };
 
 bool models::material_is ( const stock::text& path ) {
 
 	return stock::equal_folded ( stock::path_extension ( path ).get ( ), &MATERIAL_ENDING [ 1 ] );
+
+}
+
+bool models::material_names_file ( material_kind kind ) {
+
+	return kind == material_kind::PICTURE || kind == material_kind::LAYER || kind == material_kind::SHADING;
 
 }
 
@@ -112,13 +119,13 @@ bool models::material_linked ( const material& of ) {
 
 stock::text& models::material_path ( material& of, const material_field& field ) {
 
-	return field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
+	return field.kind == material_kind::SHADING ? of.shading : field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
 
 }
 
 const stock::text& models::material_path ( const material& of, const material_field& field ) {
 
-	return field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
+	return field.kind == material_kind::SHADING ? of.shading : field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
 
 }
 
@@ -156,7 +163,7 @@ bool models::material_field_read ( const stock::lines_document& read, int32_t li
 
 	}
 
-	if ( known.kind == material_kind::PICTURE || known.kind == material_kind::LAYER ) {
+	if ( material_names_file ( known.kind ) ) {
 
 		const stock::lines_token* named = stock::lines_token_at ( read, line, 1 );
 
@@ -198,7 +205,7 @@ void models::material_field_write ( const material& from, int32_t field, stock::
 
 	if ( known.kind == material_kind::CHOICE )
 		stock::lines_word ( out, known.choices [ *reinterpret_cast < const int32_t* > ( at ) ] );
-	else if ( known.kind == material_kind::PICTURE || known.kind == material_kind::LAYER )
+	else if ( material_names_file ( known.kind ) )
 		stock::lines_text ( out, material_path ( from, known ).get ( ), material_path ( from, known ).size ( ) );
 	else
 		for ( int32_t i = 0; i < known.count; i++ )
@@ -213,7 +220,7 @@ void models::material_field_copy ( const material& from, int32_t field, material
 
 	const material_field& known = material_fields [ field ];
 
-	if ( known.kind == material_kind::PICTURE || known.kind == material_kind::LAYER )
+	if ( material_names_file ( known.kind ) )
 		material_path ( into, known ) = material_path ( from, known );
 	else
 		stock::bytes_copy ( reinterpret_cast < uint8_t* > ( &into ) + known.offset, reinterpret_cast < const uint8_t* > ( &from ) + known.offset, known.count * 4 );

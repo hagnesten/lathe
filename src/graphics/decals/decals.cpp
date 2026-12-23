@@ -73,7 +73,7 @@ graphics::decal_look& graphics::decals_look ( mesh_drawer& drawer, int32_t paint
 	made.paint = paint;
 	made.version = version;
 
-	if ( paints_compile ( drawer.content_root, painted ? painted->code : stock::text ( ), painted && painted->layered, paint_use::DECAL, program ) )
+	if ( paints_compile ( drawer.content_root, painted ? painted->asked : paint_ask ( ), paint_use::DECAL, program ) )
 		made.pixel = shaders_make ( drawer.on, program.made );
 
 	made.own.desc = drawer.glass [ 0 ].desc;

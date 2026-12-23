@@ -35,8 +35,7 @@ namespace graphics {
 	struct prime_job {
 
 		stock::text root;
-		stock::text code;
-		bool layered = false;
+		paint_ask asked;
 		bool liquid = false;
 		bool busy = false;
 		bool again = false;
@@ -66,7 +65,7 @@ namespace graphics {
 
 	void priming_stop ( prime_crew& crew );
 
-	void priming_ask ( mesh_drawer& drawer, const stock::text& code, bool layered );
+	void priming_ask ( mesh_drawer& drawer, const paint_ask& ask );
 
 	void priming_step ( mesh_drawer& drawer );
 

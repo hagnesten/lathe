@@ -742,10 +742,11 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 	stock::text relative;
 	stock::writer line;
 	bool material = field == "path" || field == "from" || ( field.starts ( "layer" ) && field != "layers" );
-	bool code = field == "code";
+	bool shading = field == "shading";
+	bool code = field == "code" || shading;
 	const char* title = material ? "Pick a material" : code ? "Pick the code" : "Pick a picture";
-	const char* kinds = material ? "Materials" : code ? "Shader code and graphs" : "Pictures";
-	const char* pattern = material ? "*.material" : code ? "*.shade;*.wires" : "*.png;*.jpg;*.bmp;*.tga";
+	const char* kinds = material ? "Materials" : shading ? "Shader code" : code ? "Shader code and graphs" : "Pictures";
+	const char* pattern = material ? "*.material" : shading ? "*.shade" : code ? "*.shade;*.wires" : "*.png;*.jpg;*.bmp;*.tga";
 
 	made.surfacing.browse = stock::text ( );
 
@@ -756,7 +757,7 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 		line.add ( "material_open path=" ).add ( workshop::actions_quoted ( relative ) );
 	else if ( field == "from" )
 		line.add ( "material_from path=" ).add ( workshop::actions_quoted ( made.surfacing.path ) ).add ( " from=" ).add ( workshop::actions_quoted ( relative ) );
-	else if ( code )
+	else if ( code && !shading )
 		line.add ( "material_code path=" ).add ( workshop::actions_quoted ( made.surfacing.path ) ).add ( " value=" ).add ( workshop::actions_quoted ( relative ) );
 	else
 		line.add ( models::material_field_find ( field.get ( ) ) >= 0 ? "material_set path=" : "material_knob path=" ).add ( workshop::actions_quoted ( made.surfacing.path ) ).add ( models::material_field_find ( field.get ( ) ) >= 0 ? " field=" : " name=" ).add ( field ).add ( " value=" ).add ( workshop::actions_quoted ( relative ) );

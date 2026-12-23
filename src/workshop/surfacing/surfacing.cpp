@@ -205,7 +205,7 @@ bool workshop::surfacing_set ( action_context& at, const action_values& given, a
 	line.out.add ( "lathe material 1\n" );
 	stock::lines_word ( line, models::material_fields [ field ].name );
 
-	if ( models::material_fields [ field ].kind == models::material_kind::PICTURE || models::material_fields [ field ].kind == models::material_kind::LAYER )
+	if ( models::material_names_file ( models::material_fields [ field ].kind ) )
 		stock::lines_text ( line, value.get ( ), value.size ( ) );
 	else
 		line.out.letter ( ' ' ).add ( value );
@@ -422,9 +422,9 @@ void workshop::surfacing_look ( surfacing_sheet& sheet, const project* game ) {
 	if ( models::material_load ( game->folder, sheet.path, sheet.laid, sheet.files, sheet.problem ) && os::file_load ( sheet.files [ 0 ], bytes ) == os::file_error::NONE )
 		models::material_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.own, sheet.problem );
 
-	if ( sheet.problem.empty ( ) && !sheet.laid.code.empty ( ) ) {
+	if ( sheet.problem.empty ( ) && ( !sheet.laid.code.empty ( ) || !sheet.laid.shading.empty ( ) ) ) {
 
-		graphics::paints_compile ( game->folder, sheet.laid.code, models::material_layered ( sheet.laid ), graphics::paint_use::MESH, sheet.paint );
+		graphics::paints_compile ( game->folder, graphics::paints_ask ( sheet.laid ), graphics::paint_use::MESH, sheet.paint );
 
 		for ( const stock::text& file : sheet.paint.files )
 			sheet.files.push ( file );

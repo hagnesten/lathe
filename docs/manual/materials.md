@@ -55,6 +55,7 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `layer1`, `layer2`, `layer3` | none | other materials laid over this one, each over the one before |
 | `layers` | none | a picture whose red, green and blue say where each layer lies |
 | `layer_edge` | 0 | 0 follows the picture's soft edges, toward 1 cuts them sharp at half |
+| `shading` | none | a `.shade` file that says how the surface [answers light](#its-own-answer-to-light) |
 
 Paths start at the game's folder. See-through and added surfaces are drawn after the solid ones, farthest first, and cast no shadow.
 
@@ -245,6 +246,31 @@ surface paint ( surface made, surface_place at ) {
 A material sets what the code reads by name: `set height 1.5`, `set moss_color 0.2 0.4 0.1` or `set speckle_data "pictures/specks.png"`. What it leaves out is 0, or a white picture. One uniform of `float` to `float4` values and eight pictures fit in a material. A `float3` or `float4` whose name ends in `color` is a color and gets a swatch in the editor; a picture whose name ends in `_data` holds plain numbers instead of colors. `import "shaders/noise.shade";` brings in another file, by its path in the game's folder, and materials made from one another inherit the code and its values.
 
 Saving the file changes the scene a moment later: the code is read and compiled on another thread, and until it is ready the scene keeps the code it had, or shows the material's own fields and pictures when it had none. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
+
+## Its own answer to light
+
+`shading "shaders/drawn.shade"` replaces how a surface gives light back, for a look drawn in two tones, velvet, or anything the fields above cannot give. The file has one function, which runs for the sun and for every lamp that reaches the pixel, and what it returns is added up:
+
+```
+[material] uniform tones {
+	float3 shadow_color;
+	float edge;
+}
+
+float3 respond ( surface made, surface_place at, light_ray ray ) {
+	float lit = max ( dot ( ray.normal, ray.toward_light ), 0.0 ) * ray.open;
+	return made.color.rgb * ray.color * lerp ( tones.shadow_color, float3 ( 1.0 ), smoothstep ( tones.edge, tones.edge + 0.02, lit ) );
+}
+```
+
+| `light_ray` | Meaning |
+| --- | --- |
+| `normal` | which way the surface faces, bumps included |
+| `toward_light`, `toward_eye` | the directions to the light, for a lit area to its middle, and to the camera |
+| `color` | the light that would arrive with nothing in the way, facing it straight |
+| `open` | how much of it arrives: 0 in shadow and on the side turned away, 1 in the open |
+
+`made` is the surface after its pictures, layers and code, and `at` its place, as for [code](#painted-by-code). The function also runs on the side turned away and in shadow, so a drawn shadow can keep a color; it runs for each light, so that color adds up too. It has values and pictures of its own like other code, set with `set`. Light from the sky, mirrors, glow and fog stay the engine's; a high `rough` keeps the sky's reflection out of a drawn look. A material can have both `code` or a graph and `shading`, and materials made from it inherit both.
 
 ## Material graphs
 

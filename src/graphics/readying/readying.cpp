@@ -10,7 +10,7 @@ void graphics::ready_work::operator ( ) ( const jobs::piece& part ) const {
 
 		paint_program& one = ( *programs ) [ static_cast < int32_t > ( i ) ];
 
-		paints_compile ( *root, stock::text ( one.code ), one.layered, paint_use::MESH, one );
+		paints_compile ( *root, paint_ask ( one.asked ), paint_use::MESH, one );
 
 	}
 
@@ -25,15 +25,14 @@ void graphics::readying_programs ( mesh_drawer& drawer, const stock::list < mode
 		bool known = !paints_needed ( look ) || paints_find ( drawer, look ) >= 0;
 
 		for ( const paint_program& one : programs )
-			known = known || ( one.code == look.code && one.layered == models::material_layered ( look ) );
+			known = known || paints_same ( one.asked, paints_ask ( look ) );
 
 		if ( known )
 			continue;
 
 		paint_program made;
 
-		made.code = look.code;
-		made.layered = models::material_layered ( look );
+		made.asked = paints_ask ( look );
 		programs.push ( stock::move ( made ) );
 
 	}

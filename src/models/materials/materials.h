@@ -15,7 +15,7 @@
 #define MATERIAL_WORN 7
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 44
+#define MATERIAL_FIELDS 45
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -56,6 +56,7 @@ namespace models {
 		COLOR,
 		PICTURE,
 		LAYER,
+		SHADING,
 		CHOICE
 
 	};
@@ -122,6 +123,7 @@ namespace models {
 		float vary_place = 0.0f;
 		stock::text from;
 		stock::text code;
+		stock::text shading;
 		stock::list < material_knob > knobs;
 		stock::list < material_link > links;
 		stock::list < material > over;
@@ -145,6 +147,8 @@ namespace models {
 	extern const material_field material_fields [ MATERIAL_FIELDS ];
 
 	bool material_is ( const stock::text& path );
+
+	bool material_names_file ( material_kind kind );
 
 	bool material_special ( const material& of );
 

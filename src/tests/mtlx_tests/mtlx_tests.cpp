@@ -165,7 +165,7 @@ void tests::mtlx_every_node_compiles ( check& report ) {
 				continue;
 
 			build_write ( root, "one.wires", models::wires_text ( look.graph ).get ( ) );
-			report.expect ( graphics::paints_compile ( root, stock::text ( "one.wires" ), false, graphics::paint_use::MESH, made ), stock::writer ( ).add ( row.kind ).add ( " as a " ).add ( type ).add ( ": " ).add ( made.problem ).take ( ).get ( ) );
+			report.expect ( graphics::paints_compile ( root, { .code = stock::text ( "one.wires" ) }, graphics::paint_use::MESH, made ), stock::writer ( ).add ( row.kind ).add ( " as a " ).add ( type ).add ( ": " ).add ( made.problem ).take ( ).get ( ) );
 
 		}
 
@@ -347,7 +347,7 @@ void tests::mtlx_comes_in_with_its_pictures ( check& report ) {
 
 	report.expect ( done.count ( ) == 4 && os::file_exists ( stock::path_join ( site.root, "walls/pictures/wall.png" ) ) && !os::file_exists ( stock::path_join ( site.root, "walls/pictures/secret.txt" ) ), "only pictures are taken along" );
 	report.expect ( models::material_load ( site.root, stock::text ( "walls/Old Wall.material" ), look, used, why ) && look.pictures [ 0 ] == "walls/pictures/wall.png" && look.code == "walls/Old Wall.wires", why.get ( ) );
-	report.expect ( graphics::paints_compile ( site.root, look.code, false, graphics::paint_use::MESH, painted ), painted.problem.get ( ) );
+	report.expect ( graphics::paints_compile ( site.root, { .code = look.code }, graphics::paint_use::MESH, painted ), painted.problem.get ( ) );
 
 	stock::list < uint8_t > notes;
 

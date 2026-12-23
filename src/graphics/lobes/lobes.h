@@ -11,7 +11,11 @@ namespace graphics {
 
 	extern const char* const lobes_plain_source;
 
+	extern const char* const lobes_shared_source;
+
 	extern const char* const lobes_full_source;
+
+	extern const char* const lobes_own_source;
 
 	float lobes_cloth_strength ( float facing, float rough );
 

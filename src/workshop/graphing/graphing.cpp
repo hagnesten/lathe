@@ -536,7 +536,7 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 	}
 
 	if ( sheet.problem.empty ( ) && sheet.whole )
-		graphics::paints_compile ( game->folder, sheet.path, false, graphics::paint_use::MESH, sheet.paint );
+		graphics::paints_compile ( game->folder, graphics::paint_ask { sheet.path }, graphics::paint_use::MESH, sheet.paint );
 
 	sheet.cost = graphing_cost ( sheet.paint.made.words );
 

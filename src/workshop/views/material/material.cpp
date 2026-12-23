@@ -218,7 +218,7 @@ void workshop::views_material_row ( shell& made, int32_t field, stock::text& wan
 
 	views_material_named ( made, known.name, naming_label ( known.name ).get ( ), known.tip, own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
 
-	bool path = known.kind == models::material_kind::PICTURE || known.kind == models::material_kind::LAYER;
+	bool path = models::material_names_file ( known.kind );
 
 	if ( path )
 		views_material_picture ( made, views_material_line ( made, "material_set", field ), models::material_path ( made.surfacing.laid, known ), known.name, wanted );

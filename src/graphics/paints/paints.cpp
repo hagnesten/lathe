@@ -48,6 +48,14 @@ constinit const char* const graphics::paints_surface_source =
 	"\tfloat4 own;\n"
 	"\tfloat below;\n"
 	"}\n"
+	"\n"
+	"struct light_ray {\n"
+	"\tfloat3 normal;\n"
+	"\tfloat3 toward_light;\n"
+	"\tfloat3 toward_eye;\n"
+	"\tfloat3 color;\n"
+	"\tfloat open;\n"
+	"}\n"
 	"\n";
 
 constinit const char* const graphics::paints_plain_source =
@@ -168,7 +176,7 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 		if ( one.set != 2 || ( one.kind != shade::resource_kind::UNIFORM && ( one.kind != shade::resource_kind::TEXTURE || one.shape != shade::texture_shape::TWO_D ) ) ) {
 
-			into.problem = stock::writer ( ).add ( into.code ).add ( ": " ).add ( one.name ).add ( " must be a [material] uniform or a [material] texture2d" ).take ( );
+			into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": " ).add ( one.name ).add ( " must be a [material] uniform or a [material] texture2d" ).take ( );
 
 			return false;
 
@@ -184,7 +192,7 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 		if ( into.value_binding >= 0 || one.size > PAINTS_VALUE_BYTES_MOST ) {
 
-			into.problem = stock::writer ( ).add ( into.code ).add ( ": " ).add ( one.name ).add ( into.value_binding >= 0 ? " is a second uniform, and a material has room for one" : " is too big" ).take ( );
+			into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": " ).add ( one.name ).add ( into.value_binding >= 0 ? " is a second uniform, and a material has room for one" : " is too big" ).take ( );
 
 			return false;
 
@@ -197,7 +205,7 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 			if ( each.type.of != shade::scalar::FLOAT || each.type.columns != 1 || each.count > 1 || !each.members.empty ( ) ) {
 
-				into.problem = stock::writer ( ).add ( into.code ).add ( ": " ).add ( each.name ).add ( " must be a float, float2, float3 or float4" ).take ( );
+				into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": " ).add ( each.name ).add ( " must be a float, float2, float3 or float4" ).take ( );
 
 				return false;
 
@@ -214,34 +222,61 @@ bool graphics::paints_learn ( paint_program& into ) {
 	if ( into.pictures.count ( ) <= PAINTS_PICTURES_MOST )
 		return true;
 
-	into.problem = stock::writer ( ).add ( into.code ).add ( ": it has more than " ).number ( PAINTS_PICTURES_MOST ).add ( " pictures" ).take ( );
+	into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": it has more than " ).number ( PAINTS_PICTURES_MOST ).add ( " pictures" ).take ( );
 
 	return false;
 
 }
 
-bool graphics::paints_compile ( const stock::text& root, const stock::text& code, bool layered, paint_use as, paint_program& out ) {
+graphics::paint_ask graphics::paints_ask ( const models::material& look ) {
+
+	paint_ask out;
+
+	out.code = look.code;
+	out.shading = look.shading;
+	out.layered = models::material_layered ( look );
+
+	return out;
+
+}
+
+bool graphics::paints_same ( const paint_ask& one, const paint_ask& other ) {
+
+	return one.code == other.code && one.shading == other.shading && one.layered == other.layered;
+
+}
+
+const stock::text& graphics::paints_named ( const paint_ask& of ) {
+
+	return of.code.empty ( ) ? of.shading : of.code;
+
+}
+bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, paint_use as, paint_program& out ) {
 
 	stock::writer source;
 	shade::request asked;
 
 	out = paint_program ( );
 	out.root = root;
-	out.code = code;
-	out.layered = layered;
+	out.asked = ask;
 	source.add ( "import \"" PAINTS_SURFACE "\";\n" );
 
-	if ( code.empty ( ) )
+	if ( ask.code.empty ( ) )
 		source.add ( paints_plain_source );
 	else
-		source.add ( "import \"" ).add ( code ).add ( "\";\n" );
+		source.add ( "import \"" ).add ( ask.code ).add ( "\";\n" );
 
-	if ( layered )
+	if ( !ask.shading.empty ( ) )
+		source.add ( "import \"" ).add ( ask.shading ).add ( "\";\n" );
+
+	if ( ask.layered )
 		layering_source ( source );
 	else
 		source.add ( layering_plain_source );
 
-	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_full_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
+	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_shared_source );
+
+	source.add ( ask.shading.empty ( ) ? lobes_full_source : lobes_own_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
 
 	if ( as == paint_use::DECAL )
 		source.add ( decals_source );
@@ -259,14 +294,14 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 
 	if ( !out.woven_problem.empty ( ) ) {
 
-		out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( out.woven_problem ).take ( );
+		out.problem = stock::writer ( ).add ( paints_named ( ask ) ).add ( ": " ).add ( out.woven_problem ).take ( );
 
 		return false;
 
 	}
 
 	if ( first.file == asked.file )
-		out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( first.message ).take ( );
+		out.problem = stock::writer ( ).add ( paints_named ( ask ) ).add ( ": " ).add ( first.message ).take ( );
 	else
 		out.problem = stock::writer ( ).add ( first.file ).add ( ", line " ).number ( first.line ).add ( ": " ).add ( first.message ).take ( );
 
@@ -276,16 +311,16 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 
 bool graphics::paints_needed ( const models::material& look ) {
 
-	return !look.code.empty ( ) || models::material_layered ( look ) || models::material_special ( look );
+	return !look.code.empty ( ) || !look.shading.empty ( ) || models::material_layered ( look ) || models::material_special ( look );
 
 }
 
 int32_t graphics::paints_find ( const mesh_drawer& drawer, const models::material& look ) {
 
-	bool layered = models::material_layered ( look );
+	paint_ask ask = paints_ask ( look );
 
 	for ( int32_t i = 0; i < drawer.paints.count ( ); i++ )
-		if ( drawer.paints [ i ].program.code == look.code && drawer.paints [ i ].program.layered == layered )
+		if ( paints_same ( drawer.paints [ i ].program.asked, ask ) )
 			return i;
 
 	return -1;
@@ -299,8 +334,7 @@ int32_t graphics::paints_add ( mesh_drawer& drawer, paint_program& read ) {
 
 	paint_slot made;
 
-	made.program.code = read.code;
-	made.program.layered = read.layered;
+	made.program.asked = read.asked;
 	paints_fill ( drawer, made, read );
 	drawer.paints.push ( stock::move ( made ) );
 
@@ -330,10 +364,9 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 
 		paint_slot waiting;
 
-		waiting.program.code = look.code;
-		waiting.program.layered = models::material_layered ( look );
+		waiting.program.asked = paints_ask ( look );
 		drawer.paints.push ( stock::move ( waiting ) );
-		priming_ask ( drawer, look.code, models::material_layered ( look ) );
+		priming_ask ( drawer, paints_ask ( look ) );
 
 		return drawer.paints.count ( ) - 1;
 
@@ -341,7 +374,7 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 
 	paint_program read;
 
-	paints_compile ( drawer.content_root, look.code, models::material_layered ( look ), paint_use::MESH, read );
+	paints_compile ( drawer.content_root, paints_ask ( look ), paint_use::MESH, read );
 
 	return paints_add ( drawer, read );
 
@@ -367,7 +400,7 @@ void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made, paint_progra
 
 	if ( !shaders_layouts ( drawer.on, stages, 1, layouts ) || !pixel.value ) {
 
-		made.problem = stock::writer ( ).add ( read.code ).add ( " could not be made on this graphics card" ).take ( );
+		made.problem = stock::writer ( ).add ( paints_named ( read.asked ) ).add ( " could not be made on this graphics card" ).take ( );
 		notes_say ( drawer.said, made.problem );
 		gpu::shader_destroy ( drawer.on, pixel );
 
@@ -416,7 +449,7 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 
 		if ( drawer.priming ) {
 
-			priming_ask ( drawer, one.program.code, one.program.layered );
+			priming_ask ( drawer, one.program.asked );
 
 			continue;
 
@@ -424,7 +457,7 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 
 		paint_program read;
 
-		paints_compile ( drawer.content_root, one.program.code, one.program.layered, paint_use::MESH, read );
+		paints_compile ( drawer.content_root, one.program.asked, paint_use::MESH, read );
 		paints_fill ( drawer, one, read );
 
 	}
@@ -508,7 +541,7 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 	gpu::bind_item items [ PAINTS_BOUND_MOST + 4 ];
 	uint32_t key [ PAINTS_BOUND_MOST ] = { };
 	int32_t over = MESH_MATERIAL_PICTURES + from.program.pictures.count ( );
-	int32_t bound = over + ( from.program.layered ? LAYERING_PICTURES : 0 );
+	int32_t bound = over + ( from.program.asked.layered ? LAYERING_PICTURES : 0 );
 	int32_t count = 0;
 
 	static_assert ( MESH_MATERIAL_PICTURES + PAINTS_PICTURES_MOST + LAYERING_PICTURES <= PAINTS_BOUND_MOST, "every picture of a material fits" );
@@ -525,7 +558,7 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 
 	}
 
-	if ( from.program.layered )
+	if ( from.program.asked.layered )
 		layering_pictures ( drawer, look.look, key + over );
 
 	if ( look.painted.value && look.painted_version == from.version && look.painted_filter == filter.value && stock::bytes_equal ( key, look.painted_pictures, sizeof ( key ) ) )
@@ -560,7 +593,7 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 
 	}
 
-	if ( from.program.layered ) {
+	if ( from.program.asked.layered ) {
 
 		items [ count ].slot = shaders_binding ( seen, "mesh_over" );
 		items [ count ].data = look.over_values;

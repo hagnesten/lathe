@@ -5641,6 +5641,9 @@
     <Filter Include="src\tests\shade_spirv_tests">
       <UniqueIdentifier>{44A3B3F2-45DB-13B7-EE9B-5947B0804042}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shading_tests">
+      <UniqueIdentifier>{0E6BCDDA-7688-5BE4-F3D8-FF8EF0E96CEC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shadow_edges_tests">
       <UniqueIdentifier>{F3ED1B59-BE95-BE5A-9220-1E4D8C7D4AF0}</UniqueIdentifier>
     </Filter>
@@ -12032,6 +12035,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp">
       <Filter>src\tests\shade_spirv_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shading_tests\shading_tests.cpp">
+      <Filter>src\tests\shading_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shadow_edges_tests\shadow_edges_tests.cpp">
       <Filter>src\tests\shadow_edges_tests</Filter>
@@ -18499,6 +18505,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h">
       <Filter>src\tests\shade_spirv_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shading_tests\shading_tests.h">
+      <Filter>src\tests\shading_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shadow_edges_tests\shadow_edges_tests.h">
       <Filter>src\tests\shadow_edges_tests</Filter>

@@ -61,7 +61,7 @@ bool graphics::filters_compile ( const stock::text& root, const stock::text& cod
 
 	out = paint_program ( );
 	out.root = root;
-	out.code = code;
+	out.asked.code = code;
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
 	asked.entry = "filter_pixel";
@@ -98,14 +98,14 @@ void graphics::filters_fill ( post_drawer& post, filter_slot& into, paint_progra
 	if ( !over_light.value || !over_picture.value ) {
 
 		if ( read.problem.empty ( ) )
-			read.problem = stock::writer ( ).add ( read.code ).add ( ": the graphics card refused it" ).take ( );
+			read.problem = stock::writer ( ).add ( read.asked.code ).add ( ": the graphics card refused it" ).take ( );
 
 		gpu::pipeline_destroy ( post.on, over_light );
 		gpu::pipeline_destroy ( post.on, over_picture );
 		gpu::shader_destroy ( post.on, pixel );
 		into.program.files = read.files;
 		into.program.names = read.names;
-		into.program.code = read.code;
+		into.program.asked.code = read.asked.code;
 		into.program.problem = read.problem;
 
 		return;
@@ -130,7 +130,7 @@ void graphics::filters_fill ( post_drawer& post, filter_slot& into, paint_progra
 int32_t graphics::filters_find ( const stock::list < filter_slot >& slots, stock::name file ) {
 
 	for ( int32_t i = 0; i < slots.count ( ); i++ )
-		if ( slots [ i ].program.code == file.get ( ) )
+		if ( slots [ i ].program.asked.code == file.get ( ) )
 			return i;
 
 	return -1;
@@ -166,7 +166,7 @@ int32_t graphics::filters_reload ( mesh_drawer& meshes, post_drawer& post, stock
 
 		paint_program read;
 
-		filters_compile ( meshes.content_root, one.program.code, read );
+		filters_compile ( meshes.content_root, one.program.asked.code, read );
 		filters_fill ( post, one, read );
 		notes_say ( meshes.said, one.program.problem );
 		done++;

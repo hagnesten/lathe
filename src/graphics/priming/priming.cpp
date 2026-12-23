@@ -26,14 +26,14 @@ void graphics::priming_stop ( prime_crew& crew ) {
 
 }
 
-void graphics::priming_ask ( mesh_drawer& drawer, const stock::text& code, bool layered ) {
+void graphics::priming_ask ( mesh_drawer& drawer, const paint_ask& ask ) {
 
 	prime_crew& crew = *drawer.priming;
 	os::lock_hold held ( crew.guard );
 
 	for ( prime_job* job : crew.jobs ) {
 
-		if ( !( job->code == code ) || job->layered != layered )
+		if ( !paints_same ( job->asked, ask ) )
 			continue;
 
 		job->again = job->again || job->busy || job->step != prime_step::CODE;
@@ -45,8 +45,7 @@ void graphics::priming_ask ( mesh_drawer& drawer, const stock::text& code, bool 
 	prime_job* made = stock::create < prime_job > ( stock::memory_tag::ASSETS );
 
 	made->root = drawer.content_root;
-	made->code = code;
-	made->layered = layered;
+	made->asked = ask;
 	made->liquid = drawer.pours;
 	crew.jobs.push ( made );
 	crew.work.wake_all ( );
@@ -150,8 +149,7 @@ bool graphics::priming_waits ( const prime_job& job ) {
 void graphics::priming_make ( mesh_drawer& drawer, prime_job& job ) {
 
 	job.step = prime_step::BUILT;
-	job.made.program.code = job.code;
-	job.made.program.layered = job.layered;
+	job.made.program.asked = job.asked;
 	paints_fill ( drawer, job.made, job.program );
 
 	if ( !job.made.pixel.value )
@@ -163,7 +161,7 @@ void graphics::priming_make ( mesh_drawer& drawer, prime_job& job ) {
 	stock::list < ready_plain > plains;
 
 	for ( const material_slot& look : drawer.looks )
-		if ( look.paint >= 0 && drawer.paints [ look.paint ].program.code == job.code && drawer.paints [ look.paint ].program.layered == job.layered )
+		if ( look.paint >= 0 && paints_same ( drawer.paints [ look.paint ].program.asked, job.asked ) )
 			readying_plains ( drawer, look.look, plains );
 
 	for ( const ready_plain& one : plains ) {
@@ -224,7 +222,7 @@ void graphics::priming_show ( mesh_drawer& drawer, prime_job& job ) {
 
 		paint_slot& into = drawer.paints [ i ];
 
-		if ( !( into.program.code == job.code ) || into.program.layered != job.layered )
+		if ( !paints_same ( into.program.asked, job.asked ) )
 			continue;
 
 		into.problem = job.made.problem;
@@ -306,10 +304,10 @@ void graphics::priming_work ( void* given ) {
 
 		if ( code ) {
 
-			paints_compile ( job->root, job->code, job->layered, paint_use::MESH, job->program );
+			paints_compile ( job->root, job->asked, paint_use::MESH, job->program );
 
 			if ( job->liquid )
-				paints_compile ( job->root, job->code, job->layered, paint_use::LIQUID, job->liquid_program );
+				paints_compile ( job->root, job->asked, paint_use::LIQUID, job->liquid_program );
 
 		} else {
 

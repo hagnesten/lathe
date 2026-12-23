@@ -91,7 +91,7 @@ void tests::wires_every_node_compiles ( check& report ) {
 				if ( kind.setting == models::wire_setting::NUMBERS )
 					lines.add ( "@2 value " ).add ( values ).letter ( '\n' );
 
-				bool fine = wires_write ( one, lines.get ( ) ) && graphics::paints_compile ( one.root, stock::text ( "one.wires" ), false, graphics::paint_use::MESH, made );
+				bool fine = wires_write ( one, lines.get ( ) ) && graphics::paints_compile ( one.root, graphics::paint_ask { stock::text ( "one.wires" ) }, graphics::paint_use::MESH, made );
 
 				tried++;
 
@@ -188,7 +188,7 @@ void tests::wires_named_values_belong_to_the_material ( check& report ) {
 	bool fine = materials_picture ( one, "dark.tga", "aaaa", dark, light ) && materials_picture ( one, "light.tga", "bbbb", dark, light );
 
 	fine = fine && wires_write ( one, "@1 color from @5\n@2 color 0 0\n@2 name \"moss\"\n@2 value 1 0 0 1\n@3 number 0 0\n@3 name \"share\"\n@3 value 1\n@4 data 0 0\n@4 name \"where\"\n@4 picture \"light.tga\"\n@5 mix 0 0\n@5 a 0 0 1\n@5 b from @2\n@5 share from @6\n@6 times 0 0\n@6 a from @3\n@6 b from @4 red\n" );
-	report.expect ( fine && graphics::paints_compile ( one.root, stock::text ( "one.wires" ), false, graphics::paint_use::MESH, made ) && made.knobs.count ( ) == 2 && made.knobs [ 0 ].name == "moss_color" && made.knobs [ 0 ].color && made.knobs [ 1 ].name == "share" && made.knobs [ 1 ].usual [ 0 ] == 1.0f && made.pictures.count ( ) == 1 && made.pictures [ 0 ].name == "where_data" && !made.pictures [ 0 ].shown && made.pictures [ 0 ].usual == "light.tga", made.problem.empty ( ) ? "a named color, number and picture are the material's to set" : made.problem.get ( ) );
+	report.expect ( fine && graphics::paints_compile ( one.root, graphics::paint_ask { stock::text ( "one.wires" ) }, graphics::paint_use::MESH, made ) && made.knobs.count ( ) == 2 && made.knobs [ 0 ].name == "moss_color" && made.knobs [ 0 ].color && made.knobs [ 1 ].name == "share" && made.knobs [ 1 ].usual [ 0 ] == 1.0f && made.pictures.count ( ) == 1 && made.pictures [ 0 ].name == "where_data" && !made.pictures [ 0 ].shown && made.pictures [ 0 ].usual == "light.tga", made.problem.empty ( ) ? "a named color, number and picture are the material's to set" : made.problem.get ( ) );
 	fine = fine && materials_draw ( report, on, one, pixels );
 	report.expect ( fine && materials_near ( pixels, 32, 255, 0, 0, 1 ), "and what it leaves alone is as the graph has it, red" );
 	one.later = "lathe material 1\ncode \"one.wires\"\nset moss_color 0 1 0 1\n";
@@ -257,7 +257,7 @@ void tests::wires_say_which_node_is_wrong ( check& report ) {
 
 	for ( const wires_wrong& wrong : wrongs ) {
 
-		bool fine = wires_write ( one, wrong.lines ) && graphics::paints_compile ( one.root, stock::text ( "one.wires" ), false, graphics::paint_use::MESH, made );
+		bool fine = wires_write ( one, wrong.lines ) && graphics::paints_compile ( one.root, graphics::paint_ask { stock::text ( "one.wires" ) }, graphics::paint_use::MESH, made );
 
 		report.expect ( !fine && made.problem == wrong.said && made.woven_at == wrong.at, stock::writer ( ).add ( made.problem ).add ( ", node " ).natural ( made.woven_at ).take ( ).get ( ) );
 
