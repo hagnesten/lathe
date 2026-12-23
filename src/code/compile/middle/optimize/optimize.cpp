@@ -152,6 +152,51 @@ int32_t code::optimize_truth ( const ir_function& from, const ir_instruction& on
 
 }
 
+bool code::optimize_narrow ( ir_function& into, int32_t value ) {
+
+	const ir_instruction one = into.values [ value ];
+	const ir_instruction left = into.values [ one.a ];
+	const ir_instruction right = into.values [ one.b ];
+	int64_t number = 0;
+
+	if ( ( one.op != ir_op::EQ && one.op != ir_op::NE ) || ( left.op != ir_op::EXTEND_S && left.op != ir_op::EXTEND_U ) )
+		return false;
+
+	ir_type narrow = into.values [ left.a ].type;
+	int32_t other = -1;
+
+	if ( narrow != ir_type::I8 && narrow != ir_type::I16 )
+		return false;
+
+	if ( right.op == left.op && into.values [ right.a ].type == narrow ) {
+
+		other = right.a;
+
+	} else if ( optimize_constant ( into, one.b, number ) ) {
+
+		int64_t kept = optimize_wrap ( narrow, number );
+
+		if ( left.op == ir_op::EXTEND_U )
+			kept &= narrow == ir_type::I8 ? 0xFF : 0xFFFF;
+
+		if ( kept != optimize_wrap ( left.type, number ) )
+			return false;
+
+		other = optimize_make_constant ( into, narrow, number );
+
+	} else {
+
+		return false;
+
+	}
+
+	into.values [ value ].a = left.a;
+	into.values [ value ].b = other;
+
+	return true;
+
+}
+
 bool code::optimize_fold_one ( ir_function& into, int32_t value, int32_t& replacement ) {
 
 	const ir_instruction one = into.values [ value ];
@@ -315,7 +360,7 @@ bool code::optimize_fold_one ( ir_function& into, int32_t value, int32_t& replac
 			}
 
 			if ( !ka || !kb )
-				return false;
+				return into.stage != ir_stage::WRITTEN && optimize_narrow ( into, value );
 
 			bool full = operand == ir_type::I64;
 			int64_t sa = full ? a : optimize_wrap ( operand, a );

@@ -20,6 +20,8 @@ namespace tests {
 
 	void copies_give_way_to_their_source ( check& report );
 
+	void addresses_made_again_in_a_loop_have_a_register ( check& report );
+
 	void registers_tests ( suite& into );
 
 }

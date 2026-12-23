@@ -1,5 +1,6 @@
 #include "tests/registers_tests/registers_tests.h"
 #include "code/compile/back/registers/copies/copies.h"
+#include "code/compile/back/registers/pieces/pieces.h"
 #include "code/compile/back/registers/rounds/rounds.h"
 #include "code/compile/back/select/select.h"
 #include "tests/repeats_tests/repeats_tests.h"
@@ -213,6 +214,52 @@ void tests::copies_give_way_to_their_source ( check& report ) {
 
 }
 
+void tests::addresses_made_again_in_a_loop_have_a_register ( check& report ) {
+
+	code::machine_function made;
+	code::register_state s;
+	stock::list < int32_t > written;
+	const int32_t address = code::machine_new_register ( made, MACHINE_GENERAL );
+	const int32_t sum = code::machine_new_register ( made, MACHINE_GENERAL );
+
+	auto place = [ & ] ( int32_t block ) { code::machine_add ( made, block, code::machine_op::LEA, 8, code::machine_register ( address, 8 ), code::machine_slot_memory ( 0, 16, 8 ) ); };
+	auto add = [ & ] ( int32_t block ) { code::machine_add ( made, block, code::machine_op::ADD, 8, code::machine_register ( sum, 8 ), code::machine_register ( address, 8 ) ); };
+	auto jump = [ & ] ( int32_t block, code::machine_op op, int32_t to ) { code::machine_add ( made, block, op, 8, code::machine_operand ( ), code::machine_operand ( ) ).target = to; };
+
+	made.slots.emplace ( ).size = 32;
+	made.blocks.resize ( 4 );
+	code::machine_add ( made, 0, code::machine_op::MOV, 8, code::machine_register ( sum, 8 ), code::machine_immediate ( 0, 8 ) );
+	place ( 0 );
+	add ( 0 );
+	jump ( 0, code::machine_op::JMP, 1 );
+	place ( 1 );
+	jump ( 1, code::machine_op::JMP, 2 );
+	add ( 2 );
+	jump ( 2, code::machine_op::JCC, 1 );
+	jump ( 2, code::machine_op::JMP, 3 );
+	code::machine_add ( made, 3, code::machine_op::RET, 8, code::machine_operand ( ), code::machine_operand ( ) );
+
+	s.into = &made;
+	s.traits.resize ( made.classes.count ( ) );
+	code::ranges_graph ( s );
+	code::ranges_crossing ( s );
+	s.failed.push ( address - MACHINE_FIRST_VIRTUAL );
+	code::pieces_run ( s, false );
+
+	for ( const code::machine_block& block : made.blocks )
+		for ( const code::machine_instruction& one : block.code )
+			if ( one.op == code::machine_op::LEA )
+				written.push ( one.a.reg );
+
+	for ( const code::machine_block& block : made.blocks )
+		for ( const code::machine_instruction& one : block.code )
+			if ( one.op == code::machine_op::ADD )
+				report.expect ( written.has ( one.b.reg ), "an address that is added was worked out" );
+
+	report.same ( written.count ( ), 2, "once before the loop for each of the two uses" );
+
+}
+
 void tests::registers_tests ( suite& into ) {
 
 	into.add ( "values_outside_a_loop_leave_it_alone", values_outside_a_loop_leave_it_alone );
@@ -220,5 +267,6 @@ void tests::registers_tests ( suite& into ) {
 	into.add ( "crowded_loops_keep_every_value", crowded_loops_keep_every_value );
 	into.add ( "brief_settling_leaves_no_value_behind", brief_settling_leaves_no_value_behind );
 	into.add ( "copies_give_way_to_their_source", copies_give_way_to_their_source );
+	into.add ( "addresses_made_again_in_a_loop_have_a_register", addresses_made_again_in_a_loop_have_a_register );
 
 }

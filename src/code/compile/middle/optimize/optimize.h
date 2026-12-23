@@ -12,6 +12,8 @@ namespace code {
 
 	int32_t optimize_truth ( const ir_function& from, const ir_instruction& one );
 
+	bool optimize_narrow ( ir_function& into, int32_t value );
+
 	bool optimize_fold_one ( ir_function& into, int32_t value, int32_t& replacement );
 
 	bool optimize_must_stay ( const ir_function& from, const ir_instruction& one );

@@ -642,7 +642,7 @@ void code::pieces_enter ( register_state& s, const register_plan& plan ) {
 
 		int32_t header = s.loops.loops [ piece.loop ].header;
 
-		if ( !ranges_live ( s, s.entering, header, plan.value ) )
+		if ( !plan.remade && !ranges_live ( s, s.entering, header, plan.value ) )
 			continue;
 
 		for ( int32_t before : s.graph.predecessors [ header ] ) {

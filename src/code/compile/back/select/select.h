@@ -46,6 +46,10 @@ namespace code {
 
 	int32_t select_from_memory ( const ir_function& from, const ir_instruction& one );
 
+	machine_op select_sum ( ir_op op );
+
+	int32_t select_changed ( const select_state& s, const ir_instruction& store );
+
 	void select_loads ( select_state& s );
 
 	void select_arguments ( select_state& s );
@@ -67,6 +71,8 @@ namespace code {
 	int32_t select_split ( select_state& s );
 
 	void select_instruction ( select_state& s, int32_t value );
+
+	uint8_t select_flags ( select_state& s, const ir_instruction& one );
 
 	void select_compare ( select_state& s, const ir_instruction& one, int32_t yes, int32_t no, int32_t result );
 
@@ -100,7 +106,7 @@ namespace code {
 
 	void select_addresses ( select_state& s );
 
-	void select_fold_address ( select_state& s, stock::list < int32_t >& wanted, int32_t address, int64_t offset, bool indexed );
+	void select_fold_address ( select_state& s, stock::list < int32_t >& wanted, int32_t address, int64_t offset, bool indexed, bool far );
 
 	bool select_is_compare_folded ( select_state& s, int32_t branch_value );
 

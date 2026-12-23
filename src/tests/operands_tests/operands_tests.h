@@ -19,6 +19,14 @@ namespace tests {
 
 	void comparisons_are_asked_once ( check& report );
 
+	void numbers_are_told_from_none_in_one_jump ( check& report );
+
+	void small_numbers_are_compared_as_they_are ( check& report );
+
+	void shared_addresses_are_worked_out_once ( check& report );
+
+	void numbers_change_where_they_are_kept ( check& report );
+
 	void operands_tests ( suite& into );
 
 }
