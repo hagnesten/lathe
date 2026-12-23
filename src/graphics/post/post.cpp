@@ -12,6 +12,7 @@
 #include "graphics/steadying/steadying.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
+#include "gpu/frames/frames.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/roots/roots.h"
@@ -188,8 +189,6 @@ constinit const char* const graphics::post_shader_source =
 	"}\n"
 	"\n"
 	"int post_mark ( float2 place ) {\n"
-	"\tif ( post_knobs.h.w < 0.5 )\n"
-	"\t\treturn 0;\n"
 	"\tint2 wide = int2 ( size ( post_marks ) );\n"
 	"\tint2 at = clamp ( int2 ( floor ( place * float2 ( wide ) ) ), int2 ( 0, 0 ), wide - int2 ( 1, 1 ) );\n"
 	"\treturn int ( load ( post_marks, at, 0 ).r + 0.5 );\n"
@@ -380,6 +379,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &finish_code.reflect };
 	gpu::sampler_desc filter;
+	gpu::texture_desc blank;
 
 	drawer.vertex = shaders_make ( on, vertex_code );
 	drawer.down = shaders_make ( on, down_code );
@@ -407,8 +407,14 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	filter.v = gpu::address::CLAMP;
 	filter.name = "post";
 	drawer.filter = gpu::sampler_make ( on, filter );
+	blank.width = 1;
+	blank.height = 1;
+	blank.pixels = gpu::format::RGBA8_UNORM;
+	blank.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
+	blank.name = "post black";
+	drawer.black = gpu::texture_make ( on, blank );
 
-	if ( !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.down.value || !drawer.up.value || !drawer.finish.value || !drawer.over.value || !drawer.meter.value || !drawer.settle.value || !drawer.spread.value || !drawer.steady.value || !drawer.filter.value ) {
+	if ( !drawer.black.value || !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.down.value || !drawer.up.value || !drawer.finish.value || !drawer.over.value || !drawer.meter.value || !drawer.settle.value || !drawer.spread.value || !drawer.steady.value || !drawer.filter.value ) {
 
 		drawer.problem = stock::text ( "the post shaders, layouts or sampler could not be made" );
 
@@ -493,6 +499,7 @@ void graphics::post_end ( post_drawer& drawer ) {
 	for ( int32_t i = 0; i < 4; i++ )
 		gpu::bind_layout_destroy ( drawer.on, drawer.layouts [ i ] );
 
+	gpu::texture_destroy ( drawer.on, drawer.black );
 	gpu::sampler_destroy ( drawer.on, drawer.filter );
 	drawer = post_drawer ( );
 
@@ -557,7 +564,7 @@ gpu::bind_set graphics::post_set_for ( post_drawer& drawer, const gpu::texture* 
 	uint32_t wanted [ POST_PICTURES ] = { };
 
 	for ( int32_t i = 0; i < POST_PICTURES; i++ )
-		wanted [ i ] = pictures [ i ].value ? pictures [ i ].value : pictures [ 0 ].value;
+		wanted [ i ] = pictures [ i ].value ? pictures [ i ].value : i == POST_MARKS ? drawer.black.value : pictures [ 0 ].value;
 
 	for ( const post_set& one : drawer.sets )
 		if ( stock::bytes_equal ( one.pictures, wanted, sizeof ( wanted ) ) )
@@ -596,10 +603,14 @@ gpu::bind_set graphics::post_set_for ( post_drawer& drawer, const gpu::texture* 
 
 bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, const gpu::texture* pictures, const float* knobs, const char* name ) {
 
+	const uint8_t black [ 4 ] = { };
 	gpu::bind_set set = post_set_for ( drawer, pictures );
 	gpu::pass_desc pass;
 
-	if ( !set.value )
+	if ( !drawer.black_filled )
+		drawer.black_filled = gpu::upload_to_texture ( list, drawer.black, 0, 0, black, 4 );
+
+	if ( !set.value || !drawer.black_filled )
 		return false;
 
 	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into );
@@ -734,7 +745,6 @@ bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post
 	knobs [ 13 ] = 1.0f / static_cast < float > ( stock::max ( height, 1 ) );
 
 	knobs [ 1 ] = from.shaped ? stock::max ( settings.bloom, 0.0f ) : knobs [ 1 ];
-	knobs [ POST_KNOBS - 1 ] = from.marks.value ? 1.0f : 0.0f;
 	knobs [ 15 ] = from.eye.value ? 1.0f : 0.0f;
 	knobs [ 19 ] = from.dirt.value ? stock::max ( settings.dirt_strength, 0.0f ) : 0.0f;
 	lens_knobs ( settings.lens, static_cast < float > ( width ) / static_cast < float > ( stock::max ( height, 1 ) ), knobs + 20 );

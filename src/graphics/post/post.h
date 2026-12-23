@@ -211,6 +211,8 @@ namespace graphics {
 		gpu::format light = gpu::format::RGBA16_FLOAT;
 		int32_t bindings [ POST_PICTURES ] = { };
 		int32_t filter_binding = 0;
+		gpu::texture black;
+		bool black_filled = false;
 		stock::list < post_set > sets;
 		int32_t passes = 0;
 		stock::text problem;
