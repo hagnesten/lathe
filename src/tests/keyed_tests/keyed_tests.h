@@ -36,6 +36,8 @@ namespace tests {
 
 	void keyed_entries_are_edited_in_the_inspector ( check& report );
 
+	void keyed_keys_are_picked_in_the_finder ( check& report );
+
 	void keyed_tests ( suite& into );
 
 }

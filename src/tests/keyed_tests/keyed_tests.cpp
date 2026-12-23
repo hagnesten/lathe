@@ -449,11 +449,49 @@ void tests::keyed_entries_are_edited_in_the_inspector ( check& report ) {
 
 }
 
+void tests::keyed_keys_are_picked_in_the_finder ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+	keyed_type ( bench.game );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+	uint64_t baker = workshop::journal_create ( bench.doc );
+	uint64_t smith = workshop::journal_create ( bench.doc );
+	stock::text id = stock::writer ( ).letter ( '@' ).natural ( one ).take ( );
+
+	workshop::journal_set ( bench.doc, baker, "name.value", "\"Baker\"" );
+	workshop::journal_set ( bench.doc, smith, "name.value", "\"Smith\"" );
+	workshop::journal_set ( bench.doc, one, "game::shop.debts", stock::writer ( ).letter ( '@' ).natural ( baker ).add ( " 15" ).get ( ) );
+	shell_bench_open ( bench );
+	made.selected = one;
+	made.opened_lists.push ( stock::text ( "game::shop.debts" ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_field ( made, "Baker" ), "a key that is an entity shows its name" );
+	shell_click ( made, gui::node_kind::BUTTON, "Pick" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.finder.open && made.finder.target.active && made.finder.target.title == "Shop Debts", stock::writer ( ).add ( "its button opens the finder for the map: " ).add ( made.finder.target.title ).add ( ", " ).add ( made.status ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	int32_t steps = bench.doc.at;
+
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Smith" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( items_line ( bench, stock::writer ( ).add ( id ).add ( " game::shop.debts @" ).natural ( smith ).add ( " 15" ).get ( ) ) && shell_field ( made, "Smith" ), "picking another entity makes it the key and keeps the value" );
+	report.same ( bench.doc.at, steps + 1, "in one step" );
+	report.expect ( !workshop::actions_command ( bench.registry, bench.at, keyed_line ( "field_pick id=@1 field=game::shop.debts.0.value", one ).get ( ) ).fine, "a value that is a number has nothing to pick" );
+
+}
+
 void tests::keyed_tests ( suite& into ) {
 
 	into.add ( "keyed_maps_are_changed_by_a_game", keyed_maps_are_changed_by_a_game );
 	into.add ( "keyed_maps_with_wrong_keys_are_refused", keyed_maps_with_wrong_keys_are_refused );
 	into.add ( "keyed_entries_change_by_actions", keyed_entries_change_by_actions );
 	into.add ( "keyed_entries_are_edited_in_the_inspector", keyed_entries_are_edited_in_the_inspector );
+	into.add ( "keyed_keys_are_picked_in_the_finder", keyed_keys_are_picked_in_the_finder );
 
 }

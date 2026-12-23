@@ -70,7 +70,14 @@ bool workshop::finding_pick ( action_context& at, const action_values& given, ac
 	int32_t type = dot > 0 ? world::types_find ( in.types, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
 	const world::type_record* record = world::types_at ( in.types, type );
 	world::field_record slot;
-	const world::field_record* found = world::types_field ( in.types, type, whole.part ( dot + 1, whole.size ( ) - dot - 1 ), slot );
+	stock::text name = whole.part ( dot + 1, whole.size ( ) - dot - 1 );
+	int32_t item = 0;
+	const world::field_record* found = world::types_field ( in.types, type, name, slot );
+	const world::field_record* listed = found ? nullptr : world::types_listed ( in.types, type, name, item, slot );
+	const world::field_record* named = listed ? listed : found;
+
+	if ( listed )
+		found = &slot;
 
 	if ( !world::scenes_find ( in, id ).valid ( ) ) {
 
@@ -104,7 +111,7 @@ bool workshop::finding_pick ( action_context& at, const action_values& given, ac
 	target.active = true;
 	target.entity = id;
 	target.field = whole;
-	target.title = stock::text ( stock::writer ( ).add ( naming_label ( record->name.get ( ) ) ).add ( " " ).add ( naming_label ( found->name.get ( ) ) ).get ( ) );
+	target.title = stock::text ( stock::writer ( ).add ( naming_label ( record->name.get ( ) ) ).add ( " " ).add ( naming_label ( named->name.get ( ) ) ).get ( ) );
 	target.kind = link ? TARGETING_ENTITY : TARGETING_FILE;
 	target.asset = link ? TYPES_ASSET_NONE : found->asset;
 	*at.finding = true;
