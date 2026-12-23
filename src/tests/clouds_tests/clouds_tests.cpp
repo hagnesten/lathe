@@ -55,7 +55,7 @@ int32_t tests::clouds_covered ( const stock::list < uint8_t >& pixels ) {
 
 }
 
-bool tests::clouds_even ( check& report, materials_case& one ) {
+bool tests::clouds_even ( check& report, materials_case& one, float& shape ) {
 
 	stock::list < uint8_t > puffs;
 
@@ -77,6 +77,7 @@ bool tests::clouds_even ( check& report, materials_case& one ) {
 		one.clouds.low = -100.0f;
 		one.clouds.thick = 200.0f;
 		one.clouds.sea = -10000.0f;
+		shape = static_cast < float > ( puffs [ ( slice + x ) * 4 ] + puffs [ ( slice + ( PUFFS_SIZE - 1 ) * PUFFS_SIZE + x ) * 4 ] ) / 510.0f;
 
 		return true;
 
@@ -218,8 +219,9 @@ void tests::clouds_hide_what_is_inside_them ( check& report ) {
 	stock::list < uint8_t > pixels;
 	gpu::device on = reference_device_open ( report );
 	const int32_t middle = MATERIALS_TEST_SIZE / 2;
+	float shape = 0.0f;
 
-	if ( gpu::device_valid ( on ) && clouds_begin ( report, one ) && clouds_even ( report, one ) && report.expect ( materials_write ( one, "white.material", "lathe material 1\ncolor 0 0 0 1\nglow 0.735357 0.735357 0.735357 1\nrough 1\n" ), "a material that glows at half of white is written" ) ) {
+	if ( gpu::device_valid ( on ) && clouds_begin ( report, one ) && clouds_even ( report, one, shape ) && report.expect ( materials_write ( one, "white.material", "lathe material 1\ncolor 0 0 0 1\nglow 0.735357 0.735357 0.735357 1\nrough 1\n" ), "a material that glows at half of white is written" ) ) {
 
 		one.clouds.over = true;
 		one.light.sky_light = 0.0f;
@@ -352,6 +354,63 @@ void tests::clouds_are_brighter_on_the_sunny_side ( check& report ) {
 
 }
 
+void tests::clouds_shade_what_is_below ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	const int32_t middle = MATERIALS_TEST_SIZE / 2;
+	float shape = 0.0f;
+
+	if ( gpu::device_valid ( on ) && clouds_begin ( report, one ) && clouds_even ( report, one, shape ) && report.expect ( materials_write ( one, "white.material", "lathe material 1\nrough 1\n" ), "a white material is written" ) ) {
+
+		double seen [ 3 ] = { };
+		double gone = 0.0;
+
+		one.items.push ( materials_pane ( "white.material", 1.0f, 0.0f ) );
+		one.clouds.low = 100.0f;
+		one.clouds.density = 0.004f;
+		one.light.sun [ 1 ] = -1.0f;
+		one.light.sun [ 2 ] = -1.0f;
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+
+			one.light.sun_color [ c ] = 1.0f;
+			one.light.sky_top [ c ] = 0.0f;
+			one.light.sky_horizon [ c ] = 0.0f;
+			one.light.sky_ground [ c ] = 0.0f;
+
+		}
+
+		for ( int32_t i = 0; i < 1000; i++ ) {
+
+			double share = ( i + 0.5 ) / 1000.0;
+			double rise = stock::min ( share * 10.0, 1.0 );
+			double top = stock::max ( share * 1.25 - 0.25, 0.0 );
+
+			gone += stock::clamp ( ( static_cast < double > ( shape ) - 1.0 + rise * rise * ( 3.0 - 2.0 * rise ) * ( 1.0 - top * top ) ) * 5.0, 0.0, 1.0 ) * 0.004 * 200.0 * stock::sqrt ( 2.0 ) / 1000.0;
+
+		}
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			one.clouds.shadow = i == 0 ? 0.0f : 1.0f;
+			one.clouds.low = i == 2 ? -1000.0f : 100.0f;
+
+			if ( materials_draw ( report, on, one, pixels ) )
+				seen [ i ] = static_cast < double > ( gpu::format_srgb_decode ( static_cast < float > ( clouds_at ( pixels, middle, middle ) ) / 255.0f ) );
+
+		}
+
+		report.expect ( seen [ 0 ] > 0.5 && stock::abs ( seen [ 1 ] / seen [ 0 ] - stock::exp ( -gone ) ) < 0.03, stock::writer ( ).add ( "under a layer that lets " ).fixed ( stock::exp ( -gone ), 3 ).add ( " of slanting sunlight through a wall keeps " ).fixed ( seen [ 1 ] / seen [ 0 ], 3 ).get ( ) );
+		report.expect ( seen [ 2 ] == seen [ 0 ], "and above the clouds it is lit as without them" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
 void tests::clouds_fade_into_fog ( check& report ) {
 
 	materials_case one;
@@ -478,6 +537,7 @@ void tests::clouds_tests ( suite& into ) {
 	into.add ( "clouds_hide_what_is_inside_them", clouds_hide_what_is_inside_them );
 	into.add ( "clouds_are_as_bright_as_the_sky_around", clouds_are_as_bright_as_the_sky_around );
 	into.add ( "clouds_are_brighter_on_the_sunny_side", clouds_are_brighter_on_the_sunny_side );
+	into.add ( "clouds_shade_what_is_below", clouds_shade_what_is_below );
 	into.add ( "clouds_fade_into_fog", clouds_fade_into_fog );
 	into.add ( "clouds_come_from_the_component", clouds_come_from_the_component );
 	into.add ( "clouds_match_on_the_graphics_card", clouds_match_on_the_graphics_card );

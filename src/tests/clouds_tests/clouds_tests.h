@@ -11,7 +11,7 @@ namespace tests {
 
 	int32_t clouds_covered ( const stock::list < uint8_t >& pixels );
 
-	bool clouds_even ( check& report, materials_case& one );
+	bool clouds_even ( check& report, materials_case& one, float& shape );
 
 	void clouds_shapes_are_even_and_repeat ( check& report );
 
@@ -24,6 +24,8 @@ namespace tests {
 	void clouds_are_as_bright_as_the_sky_around ( check& report );
 
 	void clouds_are_brighter_on_the_sunny_side ( check& report );
+
+	void clouds_shade_what_is_below ( check& report );
 
 	void clouds_fade_into_fog ( check& report );
 

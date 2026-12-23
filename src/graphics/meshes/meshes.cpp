@@ -84,6 +84,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_before;\n"
 	"[pass] texture2d mesh_facing;\n"
 	"[pass] texture2d mesh_spread;\n"
+	"[pass] texture2d mesh_cloud_shade;\n"
 	"[material] texture2d mesh_picture;\n"
 	"[material] texture2d mesh_bumps;\n"
 	"[material] texture2d mesh_finish;\n"
@@ -319,6 +320,20 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn sample_level ( mesh_lampshades, mesh_lampshade_filter, float3 ( uv, mesh_camera.eye.w - 1.0 ), level ).rgb;\n"
 	"}\n"
 	"\n"
+	"float mesh_cloud_open ( float3 world ) {\n"
+	"\tfloat4 layer = mesh_lamps [ 49u ];\n"
+	"\tif ( layer.w <= 0.0 )\n"
+	"\t\treturn 1.0;\n"
+	"\tfloat4 map = mesh_lamps [ 50u ];\n"
+	"\tfloat2 at = ( world.xz + map.zw * ( layer.x - world.y ) - map.xy ) * layer.z;\n"
+	"\tfloat inside = saturate ( ( 0.5 - max ( abs ( at.x ), abs ( at.y ) ) ) * 10.0 );\n"
+	"\tfloat under = saturate ( ( layer.x + layer.y - world.y ) / layer.y );\n"
+	"\tif ( inside * under <= 0.0 )\n"
+	"\t\treturn 1.0;\n"
+	"\tfloat open = max ( sample_level ( mesh_cloud_shade, mesh_sky_filter, at + 0.5, 0 ).r, 0.000001 );\n"
+	"\treturn lerp ( 1.0, pow ( open, under ), layer.w * inside );\n"
+	"}\n"
+	"\n"
 	"float mesh_deep_away ( float depth ) {\n"
 	"\tfloat4 by = mesh_lamps [ 38u ];\n"
 	"\treturn ( by.x * depth + by.y ) / ( by.z * depth + by.w );\n"
@@ -540,14 +555,14 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tif ( passes > 0.0 )\n"
 	"\t\tsky += lobes_behind ( made, from.world, n, seen, clamp ( made.rough, 0.04, 1.0 ) ) * tint * ( float3 ( 1.0 ) - sheen ) * passes;\n"
 	"\tfloat3 color = lobes_sky ( made, from.world, sky, n, smooth, seen, base.rgb ) * made.shade + base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * thrown;\n"
-	"\tfloat3 sun = ( lit & uint ( mesh_lamps [ 29u ].w ) ) == 0u ? float3 ( 0.0 ) : mesh_camera.sun_color.rgb;\n"
+	"\tfloat3 sun = ( lit & uint ( mesh_lamps [ 29u ].w ) ) == 0u ? float3 ( 0.0 ) : mesh_camera.sun_color.rgb * mesh_cloud_open ( from.world );\n"
 	"\tif ( mesh_camera.eye.w > 0.5 )\n"
 	"\t\tsun *= mesh_lampshade_sun ( from.world, -toward, pixel_wide );\n"
 	"\tcolor += lobes_shade ( made, at, n, smooth, t, seen, toward, base.rgb, metal, rough, again, sun, unshaded );\n"
 	"\tfloat4 lobe = mesh_answer ( sqrt ( 1.0 - clamp ( dot ( n, seen ), 0.0, 1.0 ) ), 34.0 + rough * 32.0 );\n"
 	"\tuint2 cell = mesh_lamp_cell ( from.world );\n"
 	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
-	"\t\tuint k = 49u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
+	"\t\tuint k = 51u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
 	"\t\tfloat4 place = mesh_lamps [ k ];\n"
 	"\t\tfloat4 tint = mesh_lamps [ k + 1u ];\n"
 	"\t\tfloat4 aim = mesh_lamps [ k + 2u ];\n"
@@ -2104,7 +2119,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	gpu::texture before = drawer.mirror.before ? drawer.mirror.before->light.picture : drawer.white;
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value )
+		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value && one.cloud == drawer.cloud_shade.value )
 			return one.set;
 
 	bool stale = false;
@@ -2115,7 +2130,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST )
 		meshes_lamp_sets_drop ( drawer );
 
-	gpu::bind_item items [ 17 ];
+	gpu::bind_item items [ 18 ];
 	mesh_lamp_set made;
 
 	items [ 0 ].slot = drawer.lamp_binding;
@@ -2154,6 +2169,8 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 15 ].picture = gpu::texture_view ( drawer.on, drawer.surrounds.pictures.value ? drawer.surrounds.pictures : drawer.no_surrounds );
 	items [ 16 ].slot = drawer.spread_binding;
 	items [ 16 ].picture = gpu::texture_view ( drawer.on, drawer.spread.value ? drawer.spread : drawer.white );
+	items [ 17 ].slot = drawer.cloud_binding;
+	items [ 17 ].picture = gpu::texture_view ( drawer.on, drawer.cloud_shade.value ? drawer.cloud_shade : drawer.white );
 	made.buffer = buffer;
 	made.offset = offset;
 	made.size = drawer.lamp_size;
@@ -2162,7 +2179,8 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	made.deep = deep.value;
 	made.before = before.value;
 	made.spread = drawer.spread.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 17 );
+	made.cloud = drawer.cloud_shade.value;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 18 );
 
 	if ( made.set.value )
 		drawer.lamp_sets.push ( made );
@@ -2254,6 +2272,7 @@ bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 	drawer.before_binding = shaders_binding ( pixel_code.reflect, "mesh_before" );
 	drawer.facing_binding = shaders_binding ( pixel_code.reflect, "mesh_facing" );
 	drawer.spread_binding = shaders_binding ( pixel_code.reflect, "mesh_spread" );
+	drawer.cloud_binding = shaders_binding ( pixel_code.reflect, "mesh_cloud_shade" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -2732,8 +2751,11 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	stock::bytes_copy ( into, head, MESH_LIGHT_HEAD_BYTES );
 
 	const float more [ 4 ] = { light.sun_wide, static_cast < float > ( light.rooms.count ( ) ), static_cast < float > ( rooms_at / 16 ), drawer.spread.value ? 1.0f : 0.0f };
+	const cloud_shadow& cloud = drawer.shading;
+	const float clouds [ 8 ] = { cloud.low, cloud.thick, 1.0f / cloud.wide, cloud.strength, cloud.middle [ 0 ], cloud.middle [ 1 ], cloud.lean [ 0 ], cloud.lean [ 1 ] };
 
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
+	stock::bytes_copy ( into + MESH_LIGHT_CLOUDS * 16, clouds, sizeof ( clouds ) );
 
 	for ( int32_t i = 0; i < lamps; i++ ) {
 

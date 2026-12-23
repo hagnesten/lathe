@@ -4,6 +4,7 @@
 #include "graphics/puffs/puffs.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 #include "tools/profiler/marks/marks.h"
 
@@ -184,6 +185,22 @@ constinit const char* const graphics::clouds_source =
 	"\tif ( !met )\n"
 	"\t\tout.before = out.behind;\n"
 	"\treturn out;\n"
+	"}\n"
+	"\n"
+	"pixel float4 cloud_shade ( cloud_to_pixel from ) {\n"
+	"\tuint k = uint ( mesh_camera.ambient.w );\n"
+	"\tfloat4 layer = mesh_lamps [ k ];\n"
+	"\tfloat4 map = mesh_lamps [ k + 5u ];\n"
+	"\tfloat3 toward = normalize ( -mesh_camera.sun.xyz );\n"
+	"\tfloat2 at = ( from.position.xy * map.w - 0.5 ) * map.z + map.xy;\n"
+	"\tfloat wide = layer.y / toward.y / 12.0;\n"
+	"\tfloat gone = 0.0;\n"
+	"\tfor ( int i = 0; i < 12; i++ ) {\n"
+	"\t\tfloat away = wide * ( float ( i ) + 0.5 );\n"
+	"\t\tfloat3 off = toward * away;\n"
+	"\t\tgone += cloud_thick ( float3 ( at.x, 0.0, at.y ) + off, off.y, false ) * wide;\n"
+	"\t}\n"
+	"\treturn float4 ( exp ( -gone ), 0, 0, 1 );\n"
 	"}\n";
 
 constinit const char* const graphics::clouds_lay_source =
@@ -223,6 +240,7 @@ bool graphics::clouds_begin ( cloud_drawer& drawer, const mesh_drawer& meshes ) 
 	stock::writer source;
 	shade::result vertex_code;
 	shade::result march_code;
+	shade::result shade_code;
 	shade::result lay_vertex_code;
 	shade::result lay_code;
 
@@ -231,18 +249,20 @@ bool graphics::clouds_begin ( cloud_drawer& drawer, const mesh_drawer& meshes ) 
 	meshes_source ( source );
 	source.add ( clouds_source );
 
-	if ( !shaders_compile ( source.get ( ), "cloud_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "cloud_march", march_code, drawer.problem ) || !shaders_compile ( clouds_lay_source, "cloud_sky_vertex", lay_vertex_code, drawer.problem ) || !shaders_compile ( clouds_lay_source, "cloud_sky", lay_code, drawer.problem ) )
+	if ( !shaders_compile ( source.get ( ), "cloud_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "cloud_march", march_code, drawer.problem ) || !shaders_compile ( source.get ( ), "cloud_shade", shade_code, drawer.problem ) || !shaders_compile ( clouds_lay_source, "cloud_sky_vertex", lay_vertex_code, drawer.problem ) || !shaders_compile ( clouds_lay_source, "cloud_sky", lay_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* march_stages [ 1 ] = { &march_code.reflect };
 	const shade::reflection* lay_stages [ 1 ] = { &lay_code.reflect };
 	gpu::texture_desc puffs;
+	gpu::texture_desc shade;
 	gpu::sampler_desc filter;
 	gpu::bind_item items [ 2 ];
 	gpu::pipeline_desc desc;
 
 	drawer.vertex = shaders_make ( drawer.on, vertex_code );
 	drawer.march = shaders_make ( drawer.on, march_code );
+	drawer.shade = shaders_make ( drawer.on, shade_code );
 	drawer.lay_vertex = shaders_make ( drawer.on, lay_vertex_code );
 	drawer.lay = shaders_make ( drawer.on, lay_code );
 	puffs.kind = gpu::texture_kind::VOLUME;
@@ -253,13 +273,19 @@ bool graphics::clouds_begin ( cloud_drawer& drawer, const mesh_drawer& meshes ) 
 	puffs.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
 	puffs.name = "cloud shapes";
 	drawer.puffs = gpu::texture_make ( drawer.on, puffs );
+	shade.width = CLOUDS_SHADE_SIZE;
+	shade.height = CLOUDS_SHADE_SIZE;
+	shade.pixels = gpu::format::R16_FLOAT;
+	shade.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	shade.name = "shadows of clouds";
+	drawer.shaded = gpu::texture_make ( drawer.on, shade );
 	filter.u = gpu::address::REPEAT;
 	filter.v = gpu::address::REPEAT;
 	filter.w = gpu::address::REPEAT;
 	filter.name = "cloud shapes";
 	drawer.filter = gpu::sampler_make ( drawer.on, filter );
 
-	if ( !drawer.puffs.value || !drawer.filter.value || !shaders_layouts ( drawer.on, march_stages, 1, drawer.march_layouts ) || !shaders_layouts ( drawer.on, lay_stages, 1, drawer.lay_layouts ) ) {
+	if ( !drawer.puffs.value || !drawer.shaded.value || !drawer.filter.value || !shaders_layouts ( drawer.on, march_stages, 1, drawer.march_layouts ) || !shaders_layouts ( drawer.on, lay_stages, 1, drawer.lay_layouts ) ) {
 
 		drawer.problem = stock::text ( "the pictures and layouts for clouds could not be made" );
 
@@ -289,6 +315,11 @@ bool graphics::clouds_begin ( cloud_drawer& drawer, const mesh_drawer& meshes ) 
 	desc.color_count = 2;
 	desc.name = "clouds";
 	drawer.march_pipeline = gpu::pipeline_make ( drawer.on, desc );
+	desc.pixel = drawer.shade;
+	desc.colors [ 0 ] = shade.pixels;
+	desc.color_count = 1;
+	desc.name = shade.name;
+	drawer.shade_pipeline = gpu::pipeline_make ( drawer.on, desc );
 	desc = gpu::pipeline_desc ( );
 	desc.vertex = drawer.lay_vertex;
 	desc.pixel = drawer.lay;
@@ -313,7 +344,7 @@ bool graphics::clouds_begin ( cloud_drawer& drawer, const mesh_drawer& meshes ) 
 	desc.name = "clouds over the sky";
 	drawer.lay_pipeline.desc = desc;
 
-	if ( !drawer.shapes.value || !drawer.march_pipeline.value || !drawer.lay_vertex.value || !drawer.lay.value )
+	if ( !drawer.shapes.value || !drawer.march_pipeline.value || !drawer.shade_pipeline.value || !drawer.lay_vertex.value || !drawer.lay.value )
 		drawer.problem = stock::text ( "the shaders for clouds could not be made" );
 
 	return drawer.problem.empty ( );
@@ -324,11 +355,14 @@ void graphics::clouds_end ( cloud_drawer& drawer ) {
 
 	sampling_drop ( drawer.on, drawer.lay_pipeline );
 	gpu::pipeline_destroy ( drawer.on, drawer.march_pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.shade_pipeline );
 	gpu::bind_set_destroy ( drawer.on, drawer.shapes );
 	gpu::sampler_destroy ( drawer.on, drawer.filter );
 	gpu::texture_destroy ( drawer.on, drawer.puffs );
+	gpu::texture_destroy ( drawer.on, drawer.shaded );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.march );
+	gpu::shader_destroy ( drawer.on, drawer.shade );
 	gpu::shader_destroy ( drawer.on, drawer.lay_vertex );
 	gpu::shader_destroy ( drawer.on, drawer.lay );
 
@@ -381,18 +415,78 @@ bool graphics::clouds_wanted ( const scene_view& view ) {
 
 }
 
-void graphics::clouds_write ( const cloud_layer& layer, int32_t width, int32_t height, float* into ) {
+bool graphics::clouds_shade ( const cloud_layer& layer, const mesh_light& light, cloud_shadow& out ) {
+
+	float length = stock::sqrt ( light.sun [ 0 ] * light.sun [ 0 ] + light.sun [ 1 ] * light.sun [ 1 ] + light.sun [ 2 ] * light.sun [ 2 ] );
+	float climb = length > 0.0f ? -light.sun [ 1 ] / length : 0.0f;
+
+	out = cloud_shadow ( );
+	out.strength = layer.shadow * stock::clamp ( ( climb - CLOUDS_SHADE_LOW ) / CLOUDS_SHADE_LOW, 0.0f, 1.0f );
+
+	if ( light.sun_color [ 0 ] + light.sun_color [ 1 ] + light.sun_color [ 2 ] <= 0.0f || out.strength <= 0.0f )
+		return false;
+
+	out.low = layer.low;
+	out.thick = layer.thick;
+	out.wide = stock::min ( layer.size * CLOUDS_SHADE_CLOUDS, layer.reach );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		double texel = static_cast < double > ( out.wide / CLOUDS_SHADE_SIZE );
+		double origin = light.origin [ i * 2 ];
+
+		out.lean [ i ] = light.sun [ i * 2 ] / light.sun [ 1 ];
+		out.middle [ i ] = static_cast < float > ( stock::floor ( ( origin + static_cast < double > ( out.lean [ i ] * layer.low ) ) / texel ) * texel - origin );
+
+	}
+
+	return true;
+
+}
+
+void graphics::clouds_write ( const cloud_layer& layer, const cloud_shadow& shadow, int32_t width, int32_t height, float* into ) {
 
 	const float rows [ CLOUDS_ROWS * 4 ] = {
 		layer.low, layer.thick, 1.0f / ( layer.size * CLOUDS_TILE ), layer.reach,
 		layer.place [ 0 ], layer.place [ 1 ], layer.cover, layer.uneven,
 		layer.color [ 0 ], layer.color [ 1 ], layer.color [ 2 ], layer.density,
 		layer.ragged, static_cast < float > ( layer.steps ), static_cast < float > ( width ), static_cast < float > ( height ),
-		layer.sea, layer.over ? 1.0f : 0.0f, 0.0f, 0.0f
+		layer.sea, layer.over ? 1.0f : 0.0f, 0.0f, 0.0f,
+		shadow.middle [ 0 ], shadow.middle [ 1 ], shadow.wide, 1.0f / CLOUDS_SHADE_SIZE
 	};
 
 	for ( float one : rows )
 		*into++ = one;
+
+}
+
+bool graphics::clouds_pass ( cloud_drawer& drawer, gpu::commands list, const gpu::texture* into, int32_t count, int32_t width, int32_t height, gpu::pipeline by, gpu::bind_set lit, const float* constants, const char* name ) {
+
+	gpu::pass_desc pass;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		pass.colors [ i ].target = gpu::texture_view ( drawer.on, into [ i ] );
+		pass.colors [ i ].load = gpu::load_choice::DISCARD;
+
+	}
+
+	pass.color_count = count;
+	pass.width = width;
+	pass.height = height;
+	pass.name = name;
+
+	if ( !gpu::pass_begin ( list, pass ) )
+		return false;
+
+	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( width ), static_cast < float > ( height ) );
+	gpu::scissor_set ( list, 0, 0, width, height );
+
+	bool fine = gpu::pipeline_set ( list, by ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lit ) && gpu::bind_set_use ( list, 3, drawer.shapes ) && gpu::draw ( list, 3 );
+
+	gpu::pass_end ( list );
+
+	return fine;
 
 }
 
@@ -411,6 +505,8 @@ bool graphics::clouds_draw ( cloud_drawer& drawer, mesh_drawer& meshes, gpu::com
 
 	float constants [ MESH_DRAW_DATA / 4 ];
 	int64_t offset = 0;
+	cloud_shadow shadow;
+	bool shades = clouds_shade ( view.clouds, view.light, shadow );
 
 	meshes_constants ( view_projection, view.eye, view.light, constants );
 	meshes.extra_bytes = CLOUDS_ROWS * 16;
@@ -422,33 +518,19 @@ bool graphics::clouds_draw ( cloud_drawer& drawer, mesh_drawer& meshes, gpu::com
 	if ( !fine )
 		return false;
 
-	clouds_write ( view.clouds, width, height, meshes.extra );
+	clouds_write ( view.clouds, shadow, width, height, meshes.extra );
 	constants [ 27 ] = static_cast < float > ( meshes.extra_at / 16 );
 
 	gpu::bind_set lit = meshes_lamp_set ( meshes, offset, gpu::texture ( ) );
-	gpu::pass_desc pass;
+	const gpu::texture seen [ 2 ] = { into.behind, into.before };
 
-	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into.behind );
-	pass.colors [ 0 ].load = gpu::load_choice::DISCARD;
-	pass.colors [ 1 ].target = gpu::texture_view ( drawer.on, into.before );
-	pass.colors [ 1 ].load = gpu::load_choice::DISCARD;
-	pass.color_count = 2;
-	pass.width = into.width;
-	pass.height = into.height;
-	pass.name = "clouds";
-
-	if ( !lit.value || !gpu::pass_begin ( list, pass ) )
-		return false;
-
-	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( into.width ), static_cast < float > ( into.height ) );
-	gpu::scissor_set ( list, 0, 0, into.width, into.height );
-	fine = gpu::pipeline_set ( list, drawer.march_pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lit ) && gpu::bind_set_use ( list, 3, drawer.shapes ) && gpu::draw ( list, 3 );
-	gpu::pass_end ( list );
+	fine = lit.value && clouds_pass ( drawer, list, seen, 2, into.width, into.height, drawer.march_pipeline, lit, constants, "clouds" ) && ( !shades || clouds_pass ( drawer, list, &drawer.shaded, 1, CLOUDS_SHADE_SIZE, CLOUDS_SHADE_SIZE, drawer.shade_pipeline, lit, constants, "shadows of clouds" ) );
+	meshes.shading = shades ? shadow : cloud_shadow ( );
+	meshes.cloud_shade = shades ? drawer.shaded : gpu::texture ( );
 
 	return fine;
 
 }
-
 bool graphics::clouds_draw_sky ( cloud_drawer& drawer, gpu::commands list, const cloud_picture& from, int32_t samples ) {
 
 	const float size [ CLOUDS_LAY_DATA / 4 ] = { static_cast < float > ( from.width ), static_cast < float > ( from.height ), 0.0f, 0.0f };

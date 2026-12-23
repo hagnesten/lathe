@@ -96,7 +96,8 @@
 #define MESH_LAMP_PLACE_STEPS 1024.0
 #define MESH_SHADOW_DRAW_DATA 96
 #define MESH_LIGHT_MORE 48
-#define MESH_LAMPS_AT 49
+#define MESH_LIGHT_CLOUDS 49
+#define MESH_LAMPS_AT 51
 #define MESH_LAMP_TILE_ROWS 5
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
@@ -341,6 +342,7 @@ namespace graphics {
 		uint32_t deep = 0;
 		uint32_t before = 0;
 		uint32_t spread = 0;
+		uint32_t cloud = 0;
 		gpu::bind_set set;
 
 	};
@@ -391,6 +393,9 @@ namespace graphics {
 		float* extra = nullptr;
 		cloud_drawer* clouds = nullptr;
 		const cloud_picture* clouded = nullptr;
+		cloud_shadow shading;
+		gpu::texture cloud_shade;
+		int32_t cloud_binding = 0;
 		bool surfacing = false;
 		bool spreading = false;
 		bool marking = false;

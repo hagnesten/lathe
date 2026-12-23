@@ -51,7 +51,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`; see [materials.md](materials.md#wind) |
 | `decal_3d` | A picture or material laid over the surfaces inside a box: `picture`, `color`, `size`, `metal`, `rough`, `turn`, `soft`, `order`; see [play.md](play.md#decals) |
 | `fog_3d` | Fog over a 3D scene: `color`, `density`, `halves`, `start`, `most`, `sun`, `focus`, `haze`, `haze_spread`; see [play.md](play.md#fog) |
-| `cloud_3d` | Clouds in the sky: `color`, `cover`, `uneven`, `density`, `ragged`, `height`, `thick`, `size`, `reach`, `wind`, `steps`, `over`; see [play.md](play.md#clouds) |
+| `cloud_3d` | Clouds in the sky: `color`, `cover`, `uneven`, `density`, `ragged`, `height`, `thick`, `size`, `reach`, `wind`, `shadow`, `steps`, `over`; see [play.md](play.md#clouds) |
 | `beam_3d` | Lights that show in the fog: `sun`, `lamps`, `forward`, `reach`, `steps`; see [play.md](play.md#light-in-fog) |
 | `light_layers` | Names for the sixteen light layers: `layer_1` to `layer_16`; see [play.md](play.md#lamps) |
 | `mist_3d` | Fog in one place: `shape`, `size`, `color`, `density`, `soft`, `uneven`, `puffs`, `drift`; see [play.md](play.md#light-in-fog) |

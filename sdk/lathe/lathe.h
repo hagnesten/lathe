@@ -3064,9 +3064,10 @@ namespace lathe {
 		float size = 2000.0f;
 		float reach = 80000.0f;
 		vector2 wind = { 8.0f, 0.0f };
+		float shadow = 1.0f;
 		uint32_t steps = 64;
 		bool over = true;
-		bool spare [ 3 ] = { };
+		bool spare [ 7 ] = { };
 
 	};
 

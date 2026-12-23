@@ -1193,6 +1193,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
 		paint.meshes.shared = request.view.shared;
 		paint.meshes.wind = request.view.wind;
+		paint.meshes.shading = cloud_shadow ( );
+		paint.meshes.cloud_shade = gpu::texture ( );
 		paint.meshes.detail = request.view.detail;
 		paint.meshes.finer = stock::log2 ( static_cast < float > ( target.width ) / static_cast < float > ( target.lit_width ) );
 

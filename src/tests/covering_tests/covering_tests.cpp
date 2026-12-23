@@ -58,6 +58,7 @@ constinit const tests::covering_row tests::covering_rows [ COVERING_ROWS ] = {
 	{ "glows_lay", "glows_match_on_the_graphics_card" },
 	{ "cloud_vertex", "clouds_match_on_the_graphics_card" },
 	{ "cloud_march", "clouds_match_on_the_graphics_card" },
+	{ "cloud_shade", "clouds_match_on_the_graphics_card" },
 	{ "cloud_sky_vertex", "clouds_match_on_the_graphics_card" },
 	{ "cloud_sky", "clouds_match_on_the_graphics_card" },
 	{ "haze_vertex", "hazes_match_on_the_graphics_card" },

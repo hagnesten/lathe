@@ -8,15 +8,20 @@
 #include "gpu/resources/resources.h"
 #include "graphics/sampling/sampling.h"
 
-#define CLOUDS_ROWS 5
+#define CLOUDS_ROWS 6
 #define CLOUDS_STEPS_MOST 256
 #define CLOUDS_TILE 4.0f
 #define CLOUDS_TURNS 8.0
 #define CLOUDS_LAY_DATA 16
+#define CLOUDS_SHADE_SIZE 512
+#define CLOUDS_SHADE_CLOUDS 12.0f
+#define CLOUDS_SHADE_LOW 0.05f
 
 namespace graphics {
 
 	struct mesh_drawer;
+
+	struct mesh_light;
 
 	struct scene_view;
 
@@ -38,8 +43,20 @@ namespace graphics {
 		float reach = 80000.0f;
 		float sea = 0.0f;
 		float place [ 2 ] = { 0.0f, 0.0f };
+		float shadow = 1.0f;
 		int32_t steps = 64;
 		bool over = true;
+
+	};
+
+	struct cloud_shadow {
+
+		float low = 0.0f;
+		float thick = 1.0f;
+		float wide = 1.0f;
+		float strength = 0.0f;
+		float middle [ 2 ] = { 0.0f, 0.0f };
+		float lean [ 2 ] = { 0.0f, 0.0f };
 
 	};
 
@@ -48,13 +65,16 @@ namespace graphics {
 		gpu::device on;
 		gpu::shader vertex;
 		gpu::shader march;
+		gpu::shader shade;
 		gpu::shader lay_vertex;
 		gpu::shader lay;
 		gpu::bind_layout march_layouts [ 4 ];
 		gpu::bind_layout lay_layouts [ 4 ];
 		gpu::pipeline march_pipeline;
+		gpu::pipeline shade_pipeline;
 		sampled_pipeline lay_pipeline;
 		gpu::texture puffs;
+		gpu::texture shaded;
 		gpu::sampler filter;
 		gpu::bind_set shapes;
 		int32_t seen_binding = 0;
@@ -83,7 +103,11 @@ namespace graphics {
 
 	bool clouds_wanted ( const scene_view& view );
 
-	void clouds_write ( const cloud_layer& layer, int32_t width, int32_t height, float* into );
+	bool clouds_shade ( const cloud_layer& layer, const mesh_light& light, cloud_shadow& out );
+
+	void clouds_write ( const cloud_layer& layer, const cloud_shadow& shadow, int32_t width, int32_t height, float* into );
+
+	bool clouds_pass ( cloud_drawer& drawer, gpu::commands list, const gpu::texture* into, int32_t count, int32_t width, int32_t height, gpu::pipeline by, gpu::bind_set lit, const float* constants, const char* name );
 
 	bool clouds_draw ( cloud_drawer& drawer, mesh_drawer& meshes, gpu::commands list, const scene_view& view, const float* view_projection, int32_t width, int32_t height, cloud_picture& into );
 

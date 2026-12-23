@@ -358,6 +358,7 @@ namespace world {
 		ROWS_FIELD ( lathe::cloud_3d, size, .least = 10.0, .most = 100000.0, .tip = "Meters from one large cloud to the next" ),
 		ROWS_FIELD ( lathe::cloud_3d, reach, .least = 100.0, .most = 400000.0, .tip = "Meters from the camera by which they have faded into the sky" ),
 		ROWS_FIELD ( lathe::cloud_3d, wind, .tip = "Meters a second they move toward +X and +Z" ),
+		ROWS_FIELD ( lathe::cloud_3d, shadow, .least = 0.0, .most = 1.0, .tip = "How far they keep the sun from what is below them" ),
 		ROWS_FIELD ( lathe::cloud_3d, steps, .least = 8.0, .most = 256.0, .tip = "In how many steps each line of sight is looked through; more is smoother and slower" ),
 		ROWS_FIELD ( lathe::cloud_3d, over, .tip = "Clouds also hide solid things inside and behind them, for mountains and flying; off is faster" ),
 		ROWS_FIELD ( lathe::cloud_3d, spare, .spare = true )

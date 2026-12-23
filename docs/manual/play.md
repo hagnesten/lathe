@@ -425,10 +425,11 @@ Add a `cloud_3d` to any entity, or choose Entity, 3D object, clouds, and clouds 
 | `size` | 2000 | meters from one large cloud to the next |
 | `reach` | 80000 | meters from the camera by which they have faded into the sky |
 | `wind` | 8 0 | meters a second they move toward +X and +Z |
+| `shadow` | 1 | how far they keep the sun from what is below them |
 | `steps` | 64 | in how many steps each line of sight is looked through, 8 to 256; more is smoother and slower |
 | `over` | true | whether they also hide solid things inside and behind them, which draws the solid things once more; off is faster when nothing comes near them |
 
-The layer bends with a round Earth, so clouds sink to the horizon. The camera may fly through it and above it. Light that bounces on inside a cloud is estimated, not traced. The clouds follow the play clock, the same tick always has the same sky, and a `fog_3d` covers them at their distance. They are worked out at half the picture's size. See-through things count as being where the solid thing behind them is. Clouds cast no shadow on the ground, and the sky that shiny things mirror and that lights the scene stays the clear one. Flat cameras show none.
+The layer bends with a round Earth, so clouds sink to the horizon. The camera may fly through it and above it. Light that bounces on inside a cloud is estimated, not traced. The clouds follow the play clock, the same tick always has the same sky, and a `fog_3d` covers them at their distance. They are worked out at half the picture's size. See-through things count as being where the solid thing behind them is. Their shadows drift over the ground and cut the shafts of a `beam_3d`, reach out to six times `size` around the camera, and are gone when the sun is within 3 degrees of the horizon. The sky that shiny things mirror and that lights the scene stays the clear one. Flat cameras show none.
 
 ### Fog
 

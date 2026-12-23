@@ -52,6 +52,7 @@ void play::clouding_gather ( world::world& in, const drawing_eye& eye, double se
 			out.size = stock::clamp ( cloud.size, 10.0f, 100000.0f );
 			out.reach = stock::clamp ( cloud.reach, 100.0f, 400000.0f );
 			out.steps = static_cast < int32_t > ( stock::clamp < uint32_t > ( cloud.steps, 8, CLOUDS_STEPS_MOST ) );
+			out.shadow = stock::clamp ( cloud.shadow, 0.0f, 1.0f );
 			out.over = cloud.over;
 			out.place [ 0 ] = clouding_place ( eye.place.x, seconds * static_cast < double > ( cloud.wind.x ), static_cast < double > ( out.size ) );
 			out.place [ 1 ] = clouding_place ( eye.place.z, seconds * static_cast < double > ( cloud.wind.y ), static_cast < double > ( out.size ) );
