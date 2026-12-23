@@ -3,7 +3,8 @@
 #include "tests/suite/suite.h"
 #include "workshop/shell/shell.h"
 
-#define PANES_SETTLE 30000000000ll
+#define PANES_SETTLE SUITE_PATIENCE
+#define PANES_LATE_TRIES 100
 #define PANES_CODE_WIDTH 440
 #define PANES_CODE_HEIGHT 260
 
@@ -13,7 +14,7 @@ namespace tests {
 
 	void panes_settle ( workshop::shell& made );
 
-	bool panes_git ( workshop::changes_state& state, const char* first, const char* second = nullptr, const char* third = nullptr, const char* fourth = nullptr );
+	bool panes_git ( check& report, workshop::changes_state& state, const char* first, const char* second = nullptr, const char* third = nullptr, const char* fourth = nullptr );
 
 	void referencing_finds_names_outside_comments_and_text ( check& report );
 

@@ -9,7 +9,7 @@ namespace workshop {
 
 	void committing_register ( action_registry& registry );
 
-	changes_state* committing_state ( action_context& at, changes_state& local, action_result& out );
+	changes_state* committing_state ( action_context& at, changes_state& local, action_result& out, int64_t wait = VERSIONING_WAIT );
 
 	bool committing_steps ( action_context& at, const stock::list < stock::list < stock::text > >& steps, const char* doing, const char* done, action_result& out );
 

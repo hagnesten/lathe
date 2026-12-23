@@ -4,6 +4,8 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 
+#define SUITE_PATIENCE 120000000000ll
+
 namespace tests {
 
 	struct check {

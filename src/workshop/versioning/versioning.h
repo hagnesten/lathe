@@ -17,6 +17,15 @@
 
 namespace workshop {
 
+	enum class git_end : int32_t {
+
+		FINE,
+		REFUSED,
+		LATE,
+		UNSTARTED
+
+	};
+
 	struct change_file {
 
 		stock::text path;
@@ -69,7 +78,9 @@ namespace workshop {
 
 	void versioning_settings ( const changes_state& state, const stock::list < stock::text >& arguments, os::spawn_settings& out );
 
-	bool versioning_run ( const changes_state& state, const stock::list < stock::text >& arguments, stock::text& said, stock::text& why, int64_t wait = VERSIONING_QUICK );
+	git_end versioning_ask ( const changes_state& state, const stock::list < stock::text >& arguments, stock::text& said, stock::text& why, int64_t wait = VERSIONING_WAIT, int32_t* code = nullptr );
+
+	bool versioning_run ( const changes_state& state, const stock::list < stock::text >& arguments, stock::text& said, stock::text& why, int64_t wait = VERSIONING_WAIT );
 
 	void versioning_queue ( changes_state& state, int32_t kind, const stock::list < stock::text >& arguments, const char* doing );
 

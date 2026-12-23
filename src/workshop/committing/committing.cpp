@@ -95,7 +95,7 @@ void workshop::committing_register ( action_registry& registry ) {
 
 }
 
-workshop::changes_state* workshop::committing_state ( action_context& at, changes_state& local, action_result& out ) {
+workshop::changes_state* workshop::committing_state ( action_context& at, changes_state& local, action_result& out, int64_t wait ) {
 
 	if ( !at.game ) {
 
@@ -140,7 +140,18 @@ workshop::changes_state* workshop::committing_state ( action_context& at, change
 	}
 
 	versioning_words ( top, "rev-parse", "--show-toplevel" );
-	local.repository = versioning_run ( local, top, said, why );
+
+	git_end ended = versioning_ask ( local, top, said, why, wait );
+
+	if ( ended == git_end::LATE || ended == git_end::UNSTARTED ) {
+
+		out.message = why;
+
+		return nullptr;
+
+	}
+
+	local.repository = ended == git_end::FINE;
 
 	if ( local.repository ) {
 
@@ -229,9 +240,11 @@ bool workshop::committing_status ( action_context& at, const action_values& give
 	stock::writer lines;
 	changes_state* shown = at.changes;
 
+	int64_t wait = shown ? VERSIONING_QUICK : VERSIONING_WAIT;
+
 	at.changes = nullptr;
 
-	bool found = committing_state ( at, local, out ) != nullptr;
+	bool found = committing_state ( at, local, out, wait ) != nullptr;
 
 	at.changes = shown;
 
@@ -252,7 +265,7 @@ bool workshop::committing_status ( action_context& at, const action_values& give
 	status.push ( stock::text ( "-z" ) );
 	status.push ( stock::text ( "--untracked-files=all" ) );
 
-	if ( !versioning_run ( local, status, said, why ) ) {
+	if ( !versioning_run ( local, status, said, why, wait ) ) {
 
 		out.message = why;
 
@@ -318,7 +331,18 @@ bool workshop::committing_unstage ( action_context& at, const action_values& giv
 		stock::text why;
 
 		versioning_words ( head, "rev-parse", "--verify", "-q", "HEAD" );
-		born = versioning_run ( *state, head, said, why );
+
+		git_end ended = versioning_ask ( *state, head, said, why );
+
+		if ( ended == git_end::LATE || ended == git_end::UNSTARTED ) {
+
+			out.message = why;
+
+			return false;
+
+		}
+
+		born = ended == git_end::FINE;
 
 	}
 

@@ -8,6 +8,7 @@
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/committing/committing.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
@@ -33,7 +34,7 @@ void tests::panes_settle ( workshop::shell& made ) {
 
 }
 
-bool tests::panes_git ( workshop::changes_state& state, const char* first, const char* second, const char* third, const char* fourth ) {
+bool tests::panes_git ( check& report, workshop::changes_state& state, const char* first, const char* second, const char* third, const char* fourth ) {
 
 	stock::list < stock::text > arguments;
 	stock::text said;
@@ -41,7 +42,10 @@ bool tests::panes_git ( workshop::changes_state& state, const char* first, const
 
 	workshop::versioning_words ( arguments, first, second, third, fourth );
 
-	return workshop::versioning_run ( state, arguments, said, why );
+	int32_t code = 0;
+	workshop::git_end ended = workshop::versioning_ask ( state, arguments, said, why, SUITE_PATIENCE, &code );
+
+	return report.expect ( ended == workshop::git_end::FINE, stock::writer ( ).add ( "git " ).add ( first ).add ( " ended with code " ).number ( code ).add ( ": " ).add ( why ).take ( ).get ( ) );
 
 }
 
@@ -129,11 +133,11 @@ void tests::versioning_runs_git_in_a_repository ( check& report ) {
 
 	state.folder = root;
 	state.found = true;
-	report.expect ( panes_git ( state, "init", "-q" ), "a repository is made" );
-	panes_git ( state, "config", "user.name", "Lathe Test" );
-	panes_git ( state, "config", "user.email", "test@example.invalid" );
-	panes_git ( state, "config", "commit.gpgsign", "false" );
-	panes_git ( state, "config", "core.autocrlf", "false" );
+	panes_git ( report, state, "init", "-q" );
+	panes_git ( report, state, "config", "user.name", "Lathe Test" );
+	panes_git ( report, state, "config", "user.email", "test@example.invalid" );
+	panes_git ( report, state, "config", "commit.gpgsign", "false" );
+	panes_git ( report, state, "config", "core.autocrlf", "false" );
 	build_write ( root, "rules.cpp", "int one ( ) { return 1; }\n" );
 	status.push ( stock::text ( "status" ) );
 	status.push ( stock::text ( "--porcelain=v1" ) );
@@ -141,7 +145,8 @@ void tests::versioning_runs_git_in_a_repository ( check& report ) {
 	status.push ( stock::text ( "-z" ) );
 	status.push ( stock::text ( "--untracked-files=all" ) );
 	report.expect ( workshop::versioning_run ( state, status, said, why ) && workshop::versioning_parse_status ( said, state ) && state.files.count ( ) == 1 && state.files [ 0 ].worked == '?' && !state.born, why.get ( ) );
-	report.expect ( panes_git ( state, "add", "-A" ) && panes_git ( state, "commit", "-q", "-m", "first" ), "and committed to" );
+	panes_git ( report, state, "add", "-A" );
+	panes_git ( report, state, "commit", "-q", "-m", "first" );
 	build_write ( root, "rules.cpp", "int one ( ) { return 2; }\n" );
 	workshop::versioning_run ( state, status, said, why );
 	workshop::versioning_parse_status ( said, state );
@@ -150,6 +155,13 @@ void tests::versioning_runs_git_in_a_repository ( check& report ) {
 	stock::list < stock::text > diff;
 
 	workshop::versioning_words ( diff, "diff", "--", "rules.cpp" );
+
+	workshop::git_end late = workshop::git_end::FINE;
+
+	for ( int32_t i = 0; i < PANES_LATE_TRIES && late != workshop::git_end::LATE; i++ )
+		late = workshop::versioning_ask ( state, diff, said, why, 0 );
+
+	report.expect ( late == workshop::git_end::LATE && why.find ( "gave no answer to diff" ) >= 0, "a Git that is too slow is told from one that refuses" );
 	workshop::versioning_run ( state, diff, said, why );
 	workshop::versioning_parse_diff ( said, state.diff );
 	report.expect ( state.diff.count ( ) == 3 && state.diff [ 1 ] == "-int one ( ) { return 1; }" && state.diff [ 2 ] == "+int one ( ) { return 2; }", "with its diff" );
@@ -500,10 +512,10 @@ void tests::changes_view_stages_and_commits ( check& report ) {
 	panes_settle ( made );
 	plain.folder = workshop::browsing_root ( game );
 	plain.found = true;
-	panes_git ( plain, "config", "user.name", "Lathe Test" );
-	panes_git ( plain, "config", "user.email", "test@example.invalid" );
-	panes_git ( plain, "config", "commit.gpgsign", "false" );
-	panes_git ( plain, "config", "core.autocrlf", "false" );
+	panes_git ( report, plain, "config", "user.name", "Lathe Test" );
+	panes_git ( report, plain, "config", "user.email", "test@example.invalid" );
+	panes_git ( report, plain, "config", "commit.gpgsign", "false" );
+	panes_git ( report, plain, "config", "core.autocrlf", "false" );
 	workshop::versioning_refresh ( made.changes );
 	panes_settle ( made );
 	report.expect ( made.changes.repository && made.changes.files.count ( ) == 2 && shell_node ( made, gui::node_kind::TEXT, "Changes (2)" ) && shell_node ( made, gui::node_kind::TEXT, "rules.cpp" ), "then it lists the new files as changes" );
@@ -541,7 +553,7 @@ void tests::changes_view_stages_and_commits ( check& report ) {
 	shell_click ( made, gui::node_kind::BUTTON, "Commit All" );
 	panes_settle ( made );
 	workshop::versioning_run ( plain, log, said, why );
-	report.expect ( said.starts ( "The rest" ) && made.changes.files.empty ( ) && shell_node ( made, gui::node_kind::TEXT, "No changes" ), "and Commit All commits everything" );
+	report.expect ( said.starts ( "The rest" ) && made.changes.files.empty ( ) && shell_node ( made, gui::node_kind::TEXT, "No changes" ), stock::writer ( ).add ( "and Commit All commits everything, but Git said: " ).add ( made.changes.problem ).add ( why ).take ( ).get ( ) );
 
 	workshop::action_result listed = workshop::actions_command ( registry, at, "git_status" );
 
@@ -549,6 +561,22 @@ void tests::changes_view_stages_and_commits ( check& report ) {
 	workshop::actions_command ( registry, at, "git_push" );
 	panes_settle ( made );
 	report.expect ( !made.changes.problem.empty ( ), "pushing with no remote is refused by Git, and the view says why" );
+
+	workshop::changes_state* shown = at.changes;
+
+	at.changes = nullptr;
+	listed = workshop::action_result ( );
+
+	for ( int32_t i = 0; i < PANES_LATE_TRIES && listed.message.empty ( ); i++ ) {
+
+		workshop::changes_state asked;
+
+		workshop::committing_state ( at, asked, listed, 0 );
+
+	}
+
+	report.expect ( listed.message.find ( "gave no answer" ) >= 0, "a slow Git is not taken for a folder outside any repository" );
+	at.changes = shown;
 	at.game = nullptr;
 	os::folder_remove_tree ( root );
 

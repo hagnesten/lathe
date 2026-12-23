@@ -98,7 +98,7 @@ void workshop::versioning_settings ( const changes_state& state, const stock::li
 
 }
 
-bool workshop::versioning_run ( const changes_state& state, const stock::list < stock::text >& arguments, stock::text& said, stock::text& why, int64_t wait ) {
+workshop::git_end workshop::versioning_ask ( const changes_state& state, const stock::list < stock::text >& arguments, stock::text& said, stock::text& why, int64_t wait, int32_t* code ) {
 
 	os::process run;
 	os::spawn_settings settings;
@@ -110,7 +110,7 @@ bool workshop::versioning_run ( const changes_state& state, const stock::list < 
 
 		why = stock::text ( "Git was not found" );
 
-		return false;
+		return git_end::UNSTARTED;
 
 	}
 
@@ -120,23 +120,38 @@ bool workshop::versioning_run ( const changes_state& state, const stock::list < 
 
 		why = stock::writer ( ).add ( "cannot start " ).add ( state.git ).take ( );
 
-		return false;
+		return git_end::UNSTARTED;
 
 	}
 
 	if ( !run.wait ( wait ) ) {
 
 		run.kill ( );
-		why = stock::text ( "Git took too long" );
+		why = stock::writer ( ).add ( "Git gave no answer to " ).add ( arguments.empty ( ) ? "" : arguments [ 0 ].get ( ) ).add ( " within " ).number ( wait / 1000000000 ).add ( " seconds" ).take ( );
 
-		return false;
+		return git_end::LATE;
 
 	}
 
 	said = run.output_text ( );
 	why = run.error_text ( );
 
-	return run.exit_code ( ) == 0;
+	if ( code )
+		*code = run.exit_code ( );
+
+	if ( run.exit_code ( ) == 0 )
+		return git_end::FINE;
+
+	if ( why.empty ( ) )
+		why = stock::writer ( ).add ( "Git ended with code " ).number ( run.exit_code ( ) ).take ( );
+
+	return git_end::REFUSED;
+
+}
+
+bool workshop::versioning_run ( const changes_state& state, const stock::list < stock::text >& arguments, stock::text& said, stock::text& why, int64_t wait ) {
+
+	return versioning_ask ( state, arguments, said, why, wait ) == git_end::FINE;
 
 }
 
