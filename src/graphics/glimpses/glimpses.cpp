@@ -1,0 +1,486 @@
+#include "graphics/glimpses/glimpses.h"
+#include "content/cooking/serving/serving.h"
+#include "content/kinds/kinds.h"
+#include "content/packs/mounting/mounting.h"
+#include "graphics/packs/packs.h"
+#include "image/resize/resize.h"
+#include "image/transfer/transfer.h"
+#include "models/loading/loading.h"
+#include "models/materials/materials.h"
+#include "os/files/files/files.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool graphics::glimpses_takes ( const stock::text& path ) {
+
+	content::asset_kind kind = content::kinds_of ( path );
+
+	return kind == content::asset_kind::MODEL || kind == content::asset_kind::FONT || models::material_is ( path );
+
+}
+
+bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::picture& out, stock::text& why ) {
+
+	models::model made;
+	stock::list < uint8_t > bytes;
+
+	if ( !content::mounting_fits ( path, GLIMPSES_FILE_MOST, "a file drawn small", why ) )
+		return false;
+
+	if ( content::kinds_of ( path ) == content::asset_kind::FONT ) {
+
+		if ( content::mounting_load ( path, bytes, &why ) == os::file_error::NONE && glimpses_font ( bytes, side, out ) )
+			return true;
+
+	} else if ( models::material_is ( path ) ? glimpses_material ( path, made, why ) : models::model_load ( path, made, why ) ) {
+
+		if ( glimpses_model ( made, side, out ) )
+			return true;
+
+	}
+
+	if ( why.empty ( ) )
+		why = stock::writer ( ).add ( path ).add ( " has nothing to draw" ).take ( );
+
+	return false;
+
+}
+
+bool graphics::glimpses_model ( const models::model& of, int32_t side, image::picture& out ) {
+
+	stock::list < image::picture > shown;
+	stock::list < still_point > points;
+	glimpse_sheet sheet;
+	stock::text why;
+
+	if ( side <= 0 || !models::model_valid ( of, why ) || !glimpses_points ( of, side * GLIMPSES_FINER, points ) )
+		return false;
+
+	glimpses_open ( of, shown );
+	sheet.side = side * GLIMPSES_FINER;
+	sheet.colors.fill ( sheet.side * sheet.side * 4, 0.0f );
+	sheet.depths.fill ( sheet.side * sheet.side, -stock::float_most );
+
+	for ( int32_t clear = 0; clear < 2; clear++ ) {
+
+		for ( const models::model_part& part : of.parts ) {
+
+			glimpse_look look;
+
+			if ( ( part.color [ 3 ] < 1.0f ) != ( clear == 1 ) )
+				continue;
+
+			look.part = &part;
+			look.shown = part.image >= 0 && part.image < shown.count ( ) ? &shown [ part.image ] : nullptr;
+			look.glowing = part.glow_image >= 0 && part.glow_image < shown.count ( ) ? &shown [ part.glow_image ] : nullptr;
+
+			for ( int32_t i = part.first_index; i + 2 < part.first_index + part.index_count; i += 3 ) {
+
+				const still_point* const corners [ 3 ] = { &points [ static_cast < int32_t > ( of.indices [ i ] ) ], &points [ static_cast < int32_t > ( of.indices [ i + 1 ] ) ], &points [ static_cast < int32_t > ( of.indices [ i + 2 ] ) ] };
+
+				glimpses_triangle ( corners, look, sheet );
+
+			}
+
+		}
+
+	}
+
+	return glimpses_settle ( sheet, side, out );
+
+}
+
+bool graphics::glimpses_material ( const stock::text& path, models::model& out, stock::text& why ) {
+
+	const int32_t taken [ 2 ] = { 0, 3 };
+	models::material look;
+	stock::list < stock::text > files;
+	stock::text root;
+	stock::text relative;
+
+	if ( !content::serving_root ( stock::path_normalize ( path ), root ) || !stock::path_relative_to ( stock::path_normalize ( path ), root, relative ) ) {
+
+		root = stock::path_parent ( path );
+		relative = stock::path_name ( path );
+
+	}
+
+	if ( !models::material_load ( root, relative, look, files, why ) )
+		return false;
+
+	glimpses_ball ( out );
+
+	models::model_part& part = out.parts [ 0 ];
+
+	for ( int32_t k = 0; k < 4; k++ )
+		part.color [ k ] = look.color [ k ];
+
+	for ( int32_t k = 0; k < 3; k++ )
+		part.glow [ k ] = look.glow [ k ] * look.glow_strength;
+
+	part.metal = look.metal;
+	part.cutout = look.cutout;
+
+	if ( look.blend == models::material_blend::SOLID )
+		part.color [ 3 ] = 1.0f;
+
+	for ( models::model_vertex& one : out.vertices )
+		for ( int32_t k = 0; k < 2; k++ )
+			one.uv [ k ] = one.uv [ k ] * look.tiling [ k ] + look.offset [ k ];
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		models::model_image one;
+		stock::text problem;
+
+		if ( look.pictures [ taken [ k ] ].empty ( ) || content::mounting_load ( stock::path_join ( root, look.pictures [ taken [ k ] ] ), one.bytes, &problem ) != os::file_error::NONE )
+			continue;
+
+		( k == 0 ? part.image : part.glow_image ) = out.images.count ( );
+		out.images.push ( stock::move ( one ) );
+
+	}
+
+	return true;
+
+}
+
+void graphics::glimpses_ball ( models::model& out ) {
+
+	models::model_part part;
+
+	for ( int32_t y = 0; y <= GLIMPSES_BALL_DOWN; y++ ) {
+
+		for ( int32_t x = 0; x <= GLIMPSES_BALL_AROUND; x++ ) {
+
+			models::model_vertex one;
+			float across = static_cast < float > ( x ) / GLIMPSES_BALL_AROUND;
+			float down = static_cast < float > ( y ) / GLIMPSES_BALL_DOWN;
+			float ring = stock::sin ( down * stock::pi_float );
+
+			one.normal [ 0 ] = ring * stock::sin ( across * stock::tau_float );
+			one.normal [ 1 ] = stock::cos ( down * stock::pi_float );
+			one.normal [ 2 ] = ring * stock::cos ( across * stock::tau_float );
+			one.uv [ 0 ] = across * 2.0f;
+			one.uv [ 1 ] = down;
+
+			for ( int32_t k = 0; k < 3; k++ )
+				one.position [ k ] = one.normal [ k ];
+
+			out.vertices.push ( one );
+
+			if ( x == GLIMPSES_BALL_AROUND || y == GLIMPSES_BALL_DOWN )
+				continue;
+
+			uint32_t a = static_cast < uint32_t > ( y * ( GLIMPSES_BALL_AROUND + 1 ) + x );
+			uint32_t b = a + GLIMPSES_BALL_AROUND + 1;
+			const uint32_t corners [ 6 ] = { a, b, b + 1, a, b + 1, a + 1 };
+
+			out.indices.add ( corners, 6 );
+
+		}
+
+	}
+
+	part.index_count = out.indices.count ( );
+	out.parts.push ( stock::move ( part ) );
+
+}
+
+bool graphics::glimpses_font ( const stock::list < uint8_t >& bytes, int32_t side, image::picture& out ) {
+
+	fonts::face font;
+	fonts::raster_work work;
+	fonts::outline whole;
+	fonts::coverage drawn;
+	stock::list < uint32_t > letters;
+	float along = 0.0f;
+
+	if ( side <= 0 || !fonts::face_open ( fonts::view { bytes.data ( ), bytes.count ( ) }, 0, font ) || font.units_per_em <= 0 || !glimpses_letters ( font, letters ) )
+		return false;
+
+	for ( uint32_t glyph : letters ) {
+
+		fonts::outline one;
+		fonts::placement moved;
+
+		if ( fonts::face_outline ( font, glyph, one ) ) {
+
+			moved.dx = along;
+			fonts::outline_transform ( one, moved );
+			fonts::outline_add ( whole, one );
+
+		}
+
+		along += static_cast < float > ( fonts::face_glyph_metrics ( font, glyph ).advance );
+
+	}
+
+	fonts::extent box = fonts::outline_extent ( whole );
+	float size = stock::max ( stock::max ( box.x_most - box.x_least, box.y_most - box.y_least ), static_cast < float > ( font.units_per_em ) * GLIMPSES_FONT_EDGE );
+
+	if ( !box.any || !stock::is_finite ( size ) || !fonts::raster_outline ( whole, static_cast < float > ( side ) * GLIMPSES_FONT_EDGE / size, 0.0f, work, drawn ) || drawn.width <= 0 || drawn.height <= 0 || drawn.width > side || drawn.height > side || !out.create ( side, side, image::layout::RGBA8 ) )
+		return false;
+
+	int32_t left = ( side - drawn.width ) / 2;
+	int32_t top = ( side - drawn.height ) / 2;
+
+	for ( int32_t i = 0; i < side * side * 4; i++ )
+		out.pixels [ i ] = i % 4 == 3 ? 0 : GLIMPSES_FONT_SHADE;
+
+	for ( int32_t y = 0; y < drawn.height; y++ )
+		for ( int32_t x = 0; x < drawn.width; x++ )
+			out.pixels [ ( ( top + y ) * side + left + x ) * 4 + 3 ] = drawn.values [ y * drawn.width + x ];
+
+	return true;
+
+}
+
+bool graphics::glimpses_letters ( const fonts::face& font, stock::list < uint32_t >& out ) {
+
+	const uint32_t wanted [ 2 ] = { 'A', 'g' };
+
+	for ( uint32_t letter : wanted )
+		if ( uint32_t glyph = fonts::face_glyph ( font, letter ) )
+			out.push ( glyph );
+
+	for ( int32_t i = 1; out.empty ( ) && i < font.glyph_count; i++ ) {
+
+		fonts::outline one;
+
+		if ( fonts::face_outline ( font, static_cast < uint32_t > ( i ), one ) && !one.empty ( ) )
+			out.push ( static_cast < uint32_t > ( i ) );
+
+	}
+
+	return !out.empty ( );
+
+}
+
+void graphics::glimpses_open ( const models::model& of, stock::list < image::picture >& out ) {
+
+	stock::list < uint8_t > used;
+
+	used.fill ( of.images.count ( ), 0 );
+	out.resize ( of.images.count ( ) );
+
+	for ( const models::model_part& part : of.parts ) {
+
+		if ( part.image >= 0 && part.image < used.count ( ) )
+			used [ part.image ] = 1;
+
+		if ( part.glow_image >= 0 && part.glow_image < used.count ( ) )
+			used [ part.glow_image ] = 1;
+
+	}
+
+	for ( int32_t i = 0; i < used.count ( ); i++ ) {
+
+		image::picture whole;
+
+		if ( !used [ i ] || of.images [ i ].bytes.empty ( ) || !packs_open ( of.images [ i ].bytes, true, whole ) || whole.empty ( ) )
+			continue;
+
+		float scale = stock::min ( 1.0f, static_cast < float > ( GLIMPSES_PICTURE_SIDE ) / static_cast < float > ( stock::max ( whole.width, whole.height ) ) );
+		int32_t width = stock::max ( 1, static_cast < int32_t > ( static_cast < float > ( whole.width ) * scale ) );
+		int32_t height = stock::max ( 1, static_cast < int32_t > ( static_cast < float > ( whole.height ) * scale ) );
+
+		if ( scale == 1.0f )
+			out [ i ] = stock::move ( whole );
+		else
+			image::resize ( whole, width, height, image::filter::BOX, out [ i ] );
+
+	}
+
+}
+
+bool graphics::glimpses_points ( const models::model& of, int32_t side, stock::list < still_point >& out ) {
+
+	const stock::vector3 toward = stock::normalize ( stock::vector3 { 0.55f, 0.42f, 0.75f } );
+	const stock::vector3 right = stock::normalize ( stock::cross ( stock::vector3 { 0.0f, 1.0f, 0.0f }, toward ) );
+	const stock::vector3 up = stock::cross ( toward, right );
+	float low [ 2 ] = { stock::float_most, stock::float_most };
+	float high [ 2 ] = { -stock::float_most, -stock::float_most };
+
+	for ( const models::model_vertex& vertex : of.vertices ) {
+
+		still_point one;
+		stock::vector3 at = { vertex.position [ 0 ], vertex.position [ 1 ], vertex.position [ 2 ] };
+
+		one.at = { stock::dot ( at, right ), stock::dot ( at, up ), stock::dot ( at, toward ) };
+		one.normal = { vertex.normal [ 0 ], vertex.normal [ 1 ], vertex.normal [ 2 ] };
+		one.uv [ 0 ] = vertex.uv [ 0 ];
+		one.uv [ 1 ] = vertex.uv [ 1 ];
+		out.push ( one );
+
+	}
+
+	for ( uint32_t index : of.indices ) {
+
+		const stock::vector3& at = out [ static_cast < int32_t > ( index ) ].at;
+
+		if ( !stock::is_finite ( at.x ) || !stock::is_finite ( at.y ) || !stock::is_finite ( at.z ) )
+			continue;
+
+		low [ 0 ] = stock::min ( low [ 0 ], at.x );
+		low [ 1 ] = stock::min ( low [ 1 ], at.y );
+		high [ 0 ] = stock::max ( high [ 0 ], at.x );
+		high [ 1 ] = stock::max ( high [ 1 ], at.y );
+
+	}
+
+	float size = stock::max ( high [ 0 ] - low [ 0 ], high [ 1 ] - low [ 1 ] );
+
+	if ( !( size > 0.0f ) || !stock::is_finite ( size ) )
+		return false;
+
+	float scale = static_cast < float > ( side ) * GLIMPSES_EDGE / size;
+	float half = static_cast < float > ( side ) * 0.5f;
+
+	for ( still_point& one : out )
+		one.at = { half + ( one.at.x - low [ 0 ] * 0.5f - high [ 0 ] * 0.5f ) * scale, half - ( one.at.y - low [ 1 ] * 0.5f - high [ 1 ] * 0.5f ) * scale, one.at.z * scale };
+
+	return true;
+
+}
+
+void graphics::glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], const glimpse_look& look, glimpse_sheet& into ) {
+
+	const stock::vector3& a = corners [ 0 ]->at;
+	const stock::vector3& b = corners [ 1 ]->at;
+	const stock::vector3& c = corners [ 2 ]->at;
+	float area = ( b.x - a.x ) * ( c.y - a.y ) - ( c.x - a.x ) * ( b.y - a.y );
+	float most = static_cast < float > ( into.side - 1 );
+
+	if ( !stock::is_finite ( area + a.z + b.z + c.z ) || area == 0.0f )
+		return;
+
+	int32_t first_x = static_cast < int32_t > ( stock::clamp ( stock::min ( a.x, stock::min ( b.x, c.x ) ), 0.0f, most ) );
+	int32_t first_y = static_cast < int32_t > ( stock::clamp ( stock::min ( a.y, stock::min ( b.y, c.y ) ), 0.0f, most ) );
+	int32_t last_x = static_cast < int32_t > ( stock::clamp ( stock::max ( a.x, stock::max ( b.x, c.x ) ), 0.0f, most ) );
+	int32_t last_y = static_cast < int32_t > ( stock::clamp ( stock::max ( a.y, stock::max ( b.y, c.y ) ), 0.0f, most ) );
+
+	for ( int32_t y = first_y; y <= last_y; y++ ) {
+
+		for ( int32_t x = first_x; x <= last_x; x++ ) {
+
+			float px = static_cast < float > ( x ) + 0.5f;
+			float py = static_cast < float > ( y ) + 0.5f;
+			float v = ( ( px - a.x ) * ( c.y - a.y ) - ( c.x - a.x ) * ( py - a.y ) ) / area;
+			float w = ( ( b.x - a.x ) * ( py - a.y ) - ( px - a.x ) * ( b.y - a.y ) ) / area;
+			float u = 1.0f - v - w;
+			int32_t at = y * into.side + x;
+			float depth = a.z * u + b.z * v + c.z * w;
+
+			if ( !( u >= 0.0f && v >= 0.0f && w >= 0.0f ) || !( depth > into.depths [ at ] ) )
+				continue;
+
+			still_point here;
+
+			here.at.z = depth;
+			here.normal = corners [ 0 ]->normal * u + corners [ 1 ]->normal * v + corners [ 2 ]->normal * w;
+			here.uv [ 0 ] = corners [ 0 ]->uv [ 0 ] * u + corners [ 1 ]->uv [ 0 ] * v + corners [ 2 ]->uv [ 0 ] * w;
+			here.uv [ 1 ] = corners [ 0 ]->uv [ 1 ] * u + corners [ 1 ]->uv [ 1 ] * v + corners [ 2 ]->uv [ 1 ] * w;
+			glimpses_pixel ( here, look, into.colors.data ( ) + at * 4, into.depths [ at ] );
+
+		}
+
+	}
+
+}
+
+void graphics::glimpses_pixel ( const still_point& at, const glimpse_look& look, float* under, float& depth ) {
+
+	const stock::vector3 toward = stock::normalize ( stock::vector3 { 0.55f, 0.42f, 0.75f } );
+	const stock::vector3 key = stock::normalize ( stock::vector3 { -0.25f, 0.8f, 0.55f } );
+	float color [ 4 ];
+	float glow [ 4 ];
+
+	glimpses_sample ( look.shown, at.uv, color );
+	glimpses_sample ( look.glowing, at.uv, glow );
+
+	if ( look.part->cutout > 0.0f && color [ 3 ] * look.part->color [ 3 ] < look.part->cutout )
+		return;
+
+	float length = stock::length ( at.normal );
+	stock::vector3 normal = length > 0.0f && stock::is_finite ( length ) ? at.normal / length : toward;
+
+	if ( stock::dot ( normal, toward ) < 0.0f )
+		normal = normal * -1.0f;
+
+	float light = 0.22f + normal.y * 0.1f + stock::max ( stock::dot ( normal, key ), 0.0f ) * 0.55f;
+	float shine = stock::max ( stock::dot ( normal, stock::normalize ( key + toward ) ), 0.0f );
+	float cover = look.part->color [ 3 ] < 1.0f ? stock::clamp ( look.part->color [ 3 ] * color [ 3 ], 0.0f, 1.0f ) : 1.0f;
+
+	shine *= shine;
+	shine *= shine;
+	shine *= shine;
+	shine = shine * shine * ( 0.06f + look.part->metal * 0.3f );
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		float lit = stock::clamp ( color [ k ] * look.part->color [ k ] * light + shine + glow [ k ] * look.part->glow [ k ], 0.0f, 1.0f );
+
+		under [ k ] = lit * cover + under [ k ] * ( 1.0f - cover );
+
+	}
+
+	under [ 3 ] = cover + under [ 3 ] * ( 1.0f - cover );
+
+	if ( cover == 1.0f )
+		depth = at.at.z;
+
+}
+
+void graphics::glimpses_sample ( const image::picture* from, const float* uv, float* out ) {
+
+	for ( int32_t k = 0; k < 4; k++ )
+		out [ k ] = 1.0f;
+
+	if ( !from || from->empty ( ) || !stock::is_finite ( uv [ 0 ] ) || !stock::is_finite ( uv [ 1 ] ) )
+		return;
+
+	int32_t x = stock::clamp ( static_cast < int32_t > ( ( uv [ 0 ] - stock::floor ( uv [ 0 ] ) ) * static_cast < float > ( from->width ) ), 0, from->width - 1 );
+	int32_t y = stock::clamp ( static_cast < int32_t > ( ( uv [ 1 ] - stock::floor ( uv [ 1 ] ) ) * static_cast < float > ( from->height ) ), 0, from->height - 1 );
+	const uint8_t* texel = from->pixels + ( y * from->width + x ) * 4;
+
+	for ( int32_t k = 0; k < 3; k++ )
+		out [ k ] = image::transfer_now.linear [ texel [ k ] ];
+
+	out [ 3 ] = static_cast < float > ( texel [ 3 ] ) / 255.0f;
+
+}
+
+bool graphics::glimpses_settle ( const glimpse_sheet& from, int32_t side, image::picture& out ) {
+
+	const float share = 1.0f / ( GLIMPSES_FINER * GLIMPSES_FINER );
+
+	if ( !out.create ( side, side, image::layout::RGBA8 ) )
+		return false;
+
+	for ( int32_t i = 0; i < side * side; i++ ) {
+
+		float total [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+		for ( int32_t s = 0; s < GLIMPSES_FINER * GLIMPSES_FINER; s++ ) {
+
+			int32_t at = ( ( i / side * GLIMPSES_FINER + s / GLIMPSES_FINER ) * from.side + i % side * GLIMPSES_FINER + s % GLIMPSES_FINER ) * 4;
+
+			for ( int32_t k = 0; k < 4; k++ )
+				total [ k ] += from.colors [ at + k ] * share;
+
+		}
+
+		for ( int32_t k = 0; k < 3; k++ )
+			out.pixels [ i * 4 + k ] = image::srgb8_from_linear ( total [ 3 ] > 0.0f ? stock::min ( total [ k ] / total [ 3 ], 1.0f ) : 0.0f );
+
+		out.pixels [ i * 4 + 3 ] = image::unit_to_8 ( total [ 3 ] );
+
+	}
+
+	return true;
+
+}

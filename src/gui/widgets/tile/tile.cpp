@@ -34,7 +34,7 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 	space ( ui, "above", 1.0f );
 
 	if ( shown && shown [ 0 ] )
-		picture ( ui, "icon", shown, TILE_ICON, tone::TEXT_DIM );
+		ui.nodes [ picture ( ui, "icon", shown, TILE_ICON, tone::TEXT_DIM ) ].shape = shape;
 	else
 		icon ( ui, "icon", shape, TILE_ICON, tone::TEXT_DIM );
 
@@ -52,7 +52,7 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 int32_t gui::tile_icon ( const context& ui, int32_t at ) {
 
 	for ( int32_t i = at + 1; at >= 0 && i < ui.nodes.count ( ); i++ )
-		if ( ui.nodes [ i ].parent == at && ui.nodes [ i ].kind == node_kind::ICON )
+		if ( ui.nodes [ i ].parent == at && ( ui.nodes [ i ].kind == node_kind::ICON || ui.nodes [ i ].kind == node_kind::PICTURE ) )
 			return i;
 
 	return NODES_NONE;

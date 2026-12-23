@@ -12,6 +12,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "graphics/glimpses/glimpses.h"
 #include "gui/widgets/tile/tile.h"
 #include "gui/widgets/tree/tree.h"
 #include "gui/widgets/icon/icon.h"
@@ -189,6 +190,12 @@ void workshop::views_content_refresh_marks ( shell& made, const stock::text& roo
 
 }
 
+bool workshop::views_content_drawn ( const listing_entry& one ) {
+
+	return one.kind == listing_kind::PICTURE || one.kind == listing_kind::FILM || ( one.kind != listing_kind::FOLDER && graphics::glimpses_takes ( one.path ) );
+
+}
+
 stock::text workshop::views_content_tiles ( shell& made, const stock::text& root, const content_query& query, const stock::text& filter, bool everywhere, int32_t& shown ) {
 
 	gui::context& ui = made.ui;
@@ -213,7 +220,7 @@ stock::text workshop::views_content_tiles ( shell& made, const stock::text& root
 			continue;
 
 		int32_t place = ui.nodes.count ( );
-		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content.picked == one.path, i, one.kind == listing_kind::PICTURE ? one.path.get ( ) : nullptr );
+		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content.picked == one.path, i, views_content_drawn ( one ) ? one.path.get ( ) : nullptr );
 
 		if ( everywhere )
 			ui.nodes [ place ].tip = relative;

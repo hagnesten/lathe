@@ -1,6 +1,7 @@
 #include "graphics/pictures/pictures.h"
 #include "graphics/boards/boards.h"
 #include "graphics/sprites/sprites.h"
+#include "graphics/glimpses/glimpses.h"
 #include "gpu/frames/frames.h"
 #include "image/decoding/decoding.h"
 #include "ink/svg/svg.h"
@@ -817,6 +818,9 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 
 	if ( part.empty ( ) && side >= PICTURES_FULL_SIDE && boards_take ( file, width, height, rgba ) )
 		return true;
+
+	if ( side <= PICTURES_SIDE && part.empty ( ) && glimpses_takes ( file ) )
+		return glimpses_make ( file, side, plain, why ) && pictures_fit ( plain, side, width, height, rgba );
 
 	bool drawing = part.empty ( ) && side < PICTURES_FULL_SIDE && inking_fits ( file );
 

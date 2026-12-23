@@ -27,6 +27,8 @@ namespace workshop {
 
 	void views_content_refresh_marks ( shell& made, const stock::text& root, bool everywhere );
 
+	bool views_content_drawn ( const listing_entry& one );
+
 	stock::text views_content_tiles ( shell& made, const stock::text& root, const content_query& query, const stock::text& filter, bool everywhere, int32_t& shown );
 
 	void views_content_crumbs ( shell& made, const stock::text& root );
