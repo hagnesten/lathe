@@ -437,6 +437,8 @@ A light's `intensity` is a share of full white unless its `unit` says otherwise.
 
 A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4), `shutter` (60 is 1/60 of a second) and `iso` (100). White on the screen is 1.2 * aperture * aperture * shutter * 100 / iso nits, 1152 for the settings above, which a camera without a `photo_3d` uses too. They only set how bright real units look; they add no blur or grain. `exposure_3d` and `exposure` in `post_3d` work on top. Plain lights, glowing materials and skies do not depend on the camera's settings, except a sky with `nits` on, whose `intensity` is its brightness in nits.
 
+![One room lit by bulbs of 800 and 250 lumens and the dusk outside, through three cameras alike but for their iso: 200, 800 and 3200](../media/light-units.png)
+
 | | amount | color | settings that suit it |
 | --- | --- | --- | --- |
 | Sun at noon | 100,000 lux | 5500 K | f/16, 1/125, ISO 100 |

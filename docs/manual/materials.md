@@ -291,6 +291,10 @@ Numbers fit themselves to where they go. One number fills every part of a color 
 
 A graph with `input` and `output` nodes can be used in others as one `part` node. The part has an input for each `input` and an output for each `output`, by their names, and changing the file changes every graph that uses it. Parts may be up to eight deep.
 
+![A graph that paints two rusted colors in stripes, using one part for both](../media/graph-parts.png)
+
+![The part itself: a color and an amount go in, the rusted color and its roughness come out](../media/graph-part.png)
+
 ### The Material Graph view
 
 Window > Material Graph shows a graph beside a list of every node. Click a name in the list to add it. Drag from the dot of an output to an input to connect them; drag a wire off its input to move it, or let it go over nothing to take it out. Drag a node by its head, drag the ground to move the view and turn the wheel to zoom. The picked node's values are at the top of the list. A red border marks the node a mistake is in. The number of steps at the top is how many instructions the whole surface takes, light and shadows included, with loops counted once.
@@ -318,6 +322,8 @@ surface paint ( surface made, surface_place at ) {
 
 A script or an animation may change them at any time. Meshes with different numbers are still drawn together.
 
+![A yard of crates sharing one material, each with its own paint and wear from its four numbers](../media/own-numbers.png)
+
 ## Values shared by the whole scene
 
 A material can follow numbers the scene holds. Add a `shared_value` to any entity, give it a one-word `name` and a `value`, and write that name after the numbers of a field or of a `set` line:
@@ -329,6 +335,8 @@ set height 1.5 shared moss_height
 ```
 
 When the value changes, in the editor or from a script, every material that names it changes in the next picture, so one number can wet a whole street. A field with one number takes the value's `x`, a color its red, green, blue and opacity, both held in the field's range. The numbers in the file are used where the scene has no such value. In the Material view, the link button at the end of a row opens a line for the name.
+
+![A garage where paint, felt, scales, glass, floor, wall stripes and a light tube all follow one shared color, open in the inspector](../media/shared-values.png)
 
 ## Materials made from others
 
