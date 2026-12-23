@@ -19,6 +19,8 @@ namespace tests {
 
 	void save_slots_are_names_and_not_paths ( check& report );
 
+	void a_loaded_game_goes_on_as_it_would_have ( check& report );
+
 	void saving_tests ( suite& into );
 
 }

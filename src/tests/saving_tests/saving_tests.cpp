@@ -1,4 +1,6 @@
 #include "tests/saving_tests/saving_tests.h"
+#include "play/recording/recording.h"
+#include "play/session/session.h"
 #include "world/cells/cells.h"
 #include "world/layouts/rows/rows.h"
 #include "world/lines/lines.h"
@@ -186,6 +188,52 @@ void tests::save_slots_are_names_and_not_paths ( check& report ) {
 
 }
 
+void tests::a_loaded_game_goes_on_as_it_would_have ( check& report ) {
+
+	world::world authored;
+	world::scene_set set;
+	play::play_state game;
+	play::save_head head;
+	play::save_head read;
+	stock::list < code::module_entry > modules;
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > state;
+	stock::text why;
+
+	if ( !saving_house ( report, authored, set ) || !report.expect ( play::play_start ( game, authored, modules ), "the game starts" ) )
+		return;
+
+	head.game = "Cellar";
+
+	for ( int32_t i = 0; i < 50; i++ )
+		play::play_tick ( game, nullptr );
+
+	report.expect ( play::saving_pack ( head, *game.in, bytes ), "it is saved at tick 50" );
+
+	for ( int32_t i = 0; i < 70; i++ )
+		play::play_tick ( game, nullptr );
+
+	uint64_t later = world::snapshot_hash ( *game.in );
+
+	report.expect ( play::recording_start ( game, why ), "a recording begins" );
+	play::play_tick ( game, nullptr );
+	report.expect ( play::saving_unpack ( bytes, "Cellar", read, state, why ) && play::play_resume ( game, state, why ), why.empty ( ) ? "the save is loaded into the running game" : why.get ( ) );
+	report.expect ( game.ticks == 50 && !game.recording && play::recording_ticks ( game ) == 0, "it is tick 50 again, and the recording of what is no longer true has ended" );
+
+	for ( int32_t i = 0; i < 70; i++ )
+		play::play_tick ( game, nullptr );
+
+	report.expect ( game.ticks == 120 && world::snapshot_hash ( *game.in ) == later, "the ticks after it come out the same" );
+	report.expect ( play::play_rewind ( game, 60, why ) && game.ticks == 60, "it rewinds as far as the save" );
+	report.expect ( !play::play_rewind ( game, 40, why ), "and not to a time before it" );
+
+	uint64_t running = world::snapshot_hash ( *game.in );
+
+	state.cut ( state.count ( ) / 2 );
+	report.expect ( !play::play_resume ( game, state, why ) && game.ticks == 60 && world::snapshot_hash ( *game.in ) == running, "a save that does not read changes nothing" );
+	report.expect ( play::play_tick ( game, nullptr ) && game.ticks == 61, "and the game goes on" );
+
+}
 void tests::saving_tests ( suite& into ) {
 
 	into.add ( "saves_come_back_to_the_same_hash", saves_come_back_to_the_same_hash );
@@ -193,5 +241,6 @@ void tests::saving_tests ( suite& into ) {
 	into.add ( "damaged_saves_leave_the_game_alone", damaged_saves_leave_the_game_alone );
 	into.add ( "saves_of_another_game_are_refused", saves_of_another_game_are_refused );
 	into.add ( "save_slots_are_names_and_not_paths", save_slots_are_names_and_not_paths );
+	into.add ( "a_loaded_game_goes_on_as_it_would_have", a_loaded_game_goes_on_as_it_would_have );
 
 }

@@ -11,6 +11,7 @@
 #include "play/flattening/handover/handover.h"
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
+#include "play/saving/saving.h"
 #include "play/watching/watching.h"
 #include "play/interface/interface.h"
 #include "os/time/clock/clock.h"
@@ -547,6 +548,54 @@ void play::play_apply_holds ( play_state& state ) {
 
 }
 
+bool play::play_resume ( play_state& state, const stock::list < uint8_t >& saved, stock::text& why ) {
+
+	if ( !state.playing || !state.in || state.watch.on ) {
+
+		why = stock::text ( "no game is running that could go on from a save" );
+
+		return false;
+
+	}
+
+	if ( !saving_enter ( *state.in, saved, why ) )
+		return false;
+
+	lathe::tick step;
+	uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) );
+
+	if ( place ) {
+
+		stock::bytes_copy ( &step, place, sizeof ( lathe::tick ) );
+		step.step = timing_step ( state.time );
+		step.rate = state.time.rate;
+		stock::bytes_copy ( place, &step, sizeof ( lathe::tick ) );
+
+	}
+
+	hearing_start ( state.hearing, state.aloud );
+	recording_end ( state );
+	telling_clear ( state.telling );
+	state.tape = world::world_replay ( );
+	state.holds.clear ( );
+	state.stage.pressed.clear ( );
+	state.smooth = world::smoothing ( );
+	state.ticks = step.number;
+	state.telling.told = state.ticks;
+	state.past = play_past ( );
+	state.past.first = state.ticks;
+	state.past.last = state.ticks;
+
+	if ( state.remembering ) {
+
+		state.past.marks.push ( world::snapshot ( ) );
+		world::snapshot_take ( *state.in, state.past.marks.back ( ) );
+
+	}
+
+	return true;
+
+}
 bool play::play_swap ( play_state& state, const stock::list < code::module_entry >& modules, stock::text& why ) {
 
 	if ( !state.playing || !state.in )
