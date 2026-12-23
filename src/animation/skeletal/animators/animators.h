@@ -102,6 +102,8 @@ namespace animation {
 
 	void animators_value_clear ( animator_input& input, uint32_t key );
 
+	void animators_settle ( animator_input& input );
+
 	void animators_reset ( const machine& made, animator_run& run );
 
 	bool animators_fits ( const machine& made, const animator_run& run );

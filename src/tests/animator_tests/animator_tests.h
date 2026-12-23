@@ -71,6 +71,8 @@ namespace tests {
 
 	void blended_foot_cycles_stay_in_step ( check& report );
 
+	void animators_go_on_after_a_speed_that_is_no_number ( check& report );
+
 	void root_motion_moves_the_entity ( check& report );
 
 	void animator_events_reach_game_systems ( check& report );

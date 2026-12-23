@@ -109,7 +109,7 @@ int32_t play::pacing_every ( const lathe::pace_3d& kept, float away ) {
 	if ( away >= kept.far )
 		return slowest;
 
-	return 1 + static_cast < int32_t > ( static_cast < float > ( slowest - 1 ) * ( away - kept.near ) / ( kept.far - kept.near ) );
+	return 1 + stock::to_int32 ( static_cast < float > ( slowest - 1 ) * ( away - kept.near ) / ( kept.far - kept.near ) );
 
 }
 

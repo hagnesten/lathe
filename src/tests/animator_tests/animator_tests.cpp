@@ -781,6 +781,62 @@ void tests::snapshots_rewind_animators ( check& report ) {
 
 }
 
+void tests::animators_go_on_after_a_speed_that_is_no_number ( check& report ) {
+
+	const float speeds [ 3 ] = { stock::float_nan, stock::float_infinity, 3e38f };
+	animation::machine made;
+	stock::text why;
+	stock::text fast;
+
+	animation::machines_read ( animator_test_machine, stock::text ( animator_test_machine ).size ( ), made, why );
+	made.layers [ 0 ].states [ 0 ].speed = 1000.0f;
+	animation::machines_write ( made, fast );
+
+	for ( int32_t round = 0; round < 6; round++ ) {
+
+		bool machine = round >= 3;
+		animator_stage stage;
+
+		if ( !animator_stage_open ( report, stage, machine ? fast.get ( ) : nullptr, machine ? nullptr : "Walk" ) ) {
+
+			animator_stage_close ( stage );
+
+			return;
+
+		}
+
+		float reached [ 2 ] = { };
+
+		for ( int32_t part = 0; part < 2; part++ ) {
+
+			float speed = part == 0 ? speeds [ round % 3 ] : machine ? 0.001f : 1.0f;
+			animation::animator_layer layer;
+
+			stock::bytes_copy ( world::world_write ( stage.game, stage.hero, stage.game.types.animator_3d ) + 28, &speed, 4 );
+			animator_ticks ( stage, 5 );
+			stock::bytes_copy ( &reached [ part ], world::world_read ( stage.game, stage.hero, stage.game.types.animator_3d ) + 24, 4 );
+
+			if ( machine && report.expect ( animator_layer ( stage, 0, layer ), "the machine keeps its place" ) )
+				reached [ part ] = layer.phase;
+
+		}
+
+		stock::writer said;
+
+		said.add ( machine ? "a machine" : "a clip" ).add ( " told to play at a speed of " ).real ( speeds [ round % 3 ] ).add ( " stands at " ).real ( reached [ 0 ] ).add ( ", and at " ).real ( reached [ 1 ] ).add ( " once the speed is right again" );
+		report.expect ( stock::is_finite ( reached [ 0 ] ) && stock::is_finite ( reached [ 1 ] ) && reached [ 0 ] != reached [ 1 ], said.get ( ) );
+		animator_stage_close ( stage );
+
+	}
+
+	animation::animator_input input;
+
+	made.parameters [ 0 ].value = 1.5f;
+	animation::animators_value_set ( input, made.parameters [ 0 ].key, stock::float_nan );
+	report.expect ( animation::animators_value ( input, made, 0 ) == 1.5f, "a parameter set to something that is no number keeps the machine's own value" );
+
+}
+
 void tests::skeletal_types_match_the_sdk ( check& report ) {
 
 	world::world game;
@@ -854,6 +910,7 @@ void tests::animator_tests ( suite& into ) {
 	into.add ( "animator_events_reach_game_systems", animator_events_reach_game_systems );
 	into.add ( "animators_give_the_same_bits_every_run", animators_give_the_same_bits_every_run );
 	into.add ( "snapshots_rewind_animators", snapshots_rewind_animators );
+	into.add ( "animators_go_on_after_a_speed_that_is_no_number", animators_go_on_after_a_speed_that_is_no_number );
 	into.add ( "skeletal_types_match_the_sdk", skeletal_types_match_the_sdk );
 
 }

@@ -223,6 +223,26 @@ void tests::paces_slow_down_with_distance ( check& report ) {
 
 }
 
+void tests::paces_take_distances_that_are_no_numbers ( check& report ) {
+
+	const float nears [ 3 ] = { stock::float_nan, 10.0f, stock::float_nan };
+	const float fars [ 3 ] = { 50.0f, stock::float_nan, stock::float_nan };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		lathe::pace_3d kept;
+
+		kept.near = nears [ i ];
+		kept.far = fars [ i ];
+
+		int32_t every = play::pacing_every ( kept, 30.0f );
+
+		report.expect ( every == 1, stock::writer ( ).add ( "from " ).real ( kept.near ).add ( " to " ).real ( kept.far ).add ( " m, a character 30 m away is posed every " ).number ( every ).add ( " ticks" ).get ( ) );
+
+	}
+
+}
+
 void tests::paces_keep_to_a_budget_of_joints ( check& report ) {
 
 	animator_stage stage;
@@ -427,6 +447,7 @@ void tests::paces_tests ( suite& into ) {
 
 	into.add ( "poses_hold_still_in_a_pause", poses_hold_still_in_a_pause );
 	into.add ( "paces_slow_down_with_distance", paces_slow_down_with_distance );
+	into.add ( "paces_take_distances_that_are_no_numbers", paces_take_distances_that_are_no_numbers );
 	into.add ( "paces_keep_to_a_budget_of_joints", paces_keep_to_a_budget_of_joints );
 	into.add ( "paces_draw_smoothly_between_poses", paces_draw_smoothly_between_poses );
 	into.add ( "paces_hurry_for_ragdolls_and_rewind", paces_hurry_for_ragdolls_and_rewind );

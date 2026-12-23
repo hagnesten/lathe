@@ -25,6 +25,8 @@ namespace tests {
 
 	void paces_slow_down_with_distance ( check& report );
 
+	void paces_take_distances_that_are_no_numbers ( check& report );
+
 	void paces_keep_to_a_budget_of_joints ( check& report );
 
 	void paces_draw_smoothly_between_poses ( check& report );

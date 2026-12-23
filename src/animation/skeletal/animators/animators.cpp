@@ -95,10 +95,20 @@ float animation::animators_value ( const animator_input& input, const machine& m
 	uint32_t key = made.parameters [ parameter ].key;
 
 	for ( int32_t i = 0; i < ANIMATORS_KEYS; i++ )
-		if ( input.keys [ i ] == key )
+		if ( input.keys [ i ] == key && stock::is_finite ( input.values [ i ] ) )
 			return input.values [ i ];
 
 	return made.parameters [ parameter ].value;
+
+}
+
+void animation::animators_settle ( animator_input& input ) {
+
+	float* numbers [ 5 ] = { &input.time, &input.speed, &input.next_time, &input.fade, &input.faded };
+
+	for ( float* one : numbers )
+		if ( !stock::is_finite ( *one ) )
+			*one = 0.0f;
 
 }
 
@@ -436,6 +446,9 @@ void animation::animators_advance ( const shelf_model& model, const machine& mad
 	bool marked = marks_wanted ( made, one );
 	float next = ( marked ? animators_seconds ( model, made, one, weights, phase ) / length : phase ) + step * rate / length;
 
+	if ( !stock::is_finite ( next ) )
+		return;
+
 	if ( one.loop ) {
 
 		wrapped = next >= 1.0f || next < 0.0f;
@@ -584,6 +597,8 @@ float animation::animators_layer_weight ( const machine& made, const machine_lay
 }
 
 void animation::animators_step_machine ( const shelf_model& model, const machine& made, animator_input& input, animator_run& run, float step, animator_output& out ) {
+
+	animators_settle ( input );
 
 	if ( !animators_fits ( made, run ) )
 		animators_reset ( made, run );
@@ -744,6 +759,8 @@ int32_t animation::animators_plain_clip ( const shelf_model& model, const animat
 }
 
 void animation::animators_step_plain ( const shelf_model& model, animator_input& input, float step, animator_output& out ) {
+
+	animators_settle ( input );
 
 	int32_t clip = animators_plain_clip ( model, input );
 	int32_t root = animators_root ( model, nullptr );

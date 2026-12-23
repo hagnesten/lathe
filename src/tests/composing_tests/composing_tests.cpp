@@ -161,6 +161,8 @@ void tests::pose_graphs_blend_add_pick_and_mirror ( check& report ) {
 	animation::poses_copy ( hold, expected );
 	animation::poses_blend ( expected, turned, 0.5f, nullptr );
 	report.expect ( composing_shown ( model, made, "Pick", input, shown ) && composing_same ( expected, shown ), "and halfway between two it blends them" );
+	animation::animators_value_set ( input, which, stock::float_nan );
+	report.expect ( composing_shown ( model, made, "Pick", input, shown ) && composing_same ( base, shown ), "a parameter that is no number shows the pose of the machine's own value" );
 	animator_stage_close ( stage );
 
 }
