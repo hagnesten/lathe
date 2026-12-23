@@ -3,6 +3,7 @@
 #include "play/airing/airing.h"
 #include "play/heavens/heavens.h"
 #include "play/trailing/trailing.h"
+#include "play/plotting/plotting.h"
 #include "play/quality/quality.h"
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
@@ -582,9 +583,6 @@ void play::drawing_meshes ( world::system_context& context ) {
 	lathe::quality_3d quality = quality_find ( in );
 	bool gathered = false;
 
-	if ( kept.number == 0 )
-		kept.number = graphics::batches_change ( );
-
 	while ( kept.others.count ( ) < count - 1 )
 		kept.others.push ( graphics::scene_view ( ) );
 
@@ -609,10 +607,9 @@ void play::drawing_meshes ( world::system_context& context ) {
 			solids_gather ( in, kept.standing );
 
 		gathered = true;
-		drawing_view_fill ( in, eye, wide / high, kept.standing, view );
+		drawing_view_fill ( in, eye, wide / high, kept, view );
 		quality_light ( quality, view.light );
 		view.time = facts.time;
-		view.camera = stock::hash_bytes ( &eye.camera, sizeof ( eye.camera ), kept.number );
 		output->scene ( output->given, view, left, top, wide, high );
 
 	}
@@ -899,12 +896,22 @@ void play::drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* vie
 void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept ) {
 
 	solids_gather ( in, kept.standing );
-	drawing_view_fill ( in, eye, aspect, kept.standing, kept.view );
+	drawing_view_fill ( in, eye, aspect, kept, kept.view );
 
 }
 
-void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float aspect, const graphics::solid_batch& standing, graphics::scene_view& out ) {
+uint64_t play::drawing_game ( graphics::scene_keep& kept ) {
 
+	if ( kept.number == 0 )
+		kept.number = graphics::batches_change ( );
+
+	return kept.number;
+
+}
+
+void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept, graphics::scene_view& out ) {
+
+	uint64_t game = drawing_game ( kept );
 	lathe::tick clock;
 
 	graphics::canvas_scene_clear ( out );
@@ -918,16 +925,17 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	out.post = eye.post;
 	out.detail = eye.detail;
 	out.scaling = eye.scaling;
-	out.camera = eye.camera;
+	out.camera = stock::hash_bytes ( &eye.camera, sizeof ( eye.camera ), game );
 	drawing_light ( in, eye.place, eye.photo, out.light );
 	out.light.sees = eye.sees;
 	drawing_shared_gather ( in, out.shared );
 	drawing_wind_read ( in, out.wind );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
-	out.standing = &standing;
+	out.standing = &kept.standing;
 	drawing_files_gather ( in, eye.place, eye.sees, out.items );
 	sloshing_gather ( in, eye.place, eye.sees, out.items );
 	trailing_gather ( in, eye.place, out.ribbons, out.items );
+	plotting_gather ( in, eye.place, game, out.shaped, out.items );
 	finishing_gather ( in, eye.place, eye.sees, out.items );
 	rope_looks_gather ( in, eye.place, eye.sees, out.items );
 	drape_looks_gather ( in, eye.place, eye.sees, out.items );

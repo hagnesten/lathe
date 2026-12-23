@@ -1591,6 +1591,9 @@
     <Filter Include="src\graphics\shadows">
       <UniqueIdentifier>{02C72215-9CC3-3EB6-03A0-7B6402751BB0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\shaped">
+      <UniqueIdentifier>{3E7C1008-0BAC-6846-2BFE-E6B853131C57}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\shapes">
       <UniqueIdentifier>{AE451371-159D-2062-0482-993F7F6564BE}</UniqueIdentifier>
     </Filter>
@@ -3390,6 +3393,9 @@
     </Filter>
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\plotting">
+      <UniqueIdentifier>{651FC423-9624-7CC9-DDF2-54C09FD1C305}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\posture">
       <UniqueIdentifier>{FCBC6438-5C09-6375-C89C-4C59F2004FF4}</UniqueIdentifier>
@@ -5319,6 +5325,9 @@
     </Filter>
     <Filter Include="src\tests\playing_tests">
       <UniqueIdentifier>{C8EC059A-CB71-E237-654B-5695F6FCC0F2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\plotting_tests">
+      <UniqueIdentifier>{9A4ABCC1-C75B-09C9-6B0B-1CCE11734CC0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\ply_tests">
       <UniqueIdentifier>{B56ACD1E-0EA0-2680-602F-50550E830DE4}</UniqueIdentifier>
@@ -8298,6 +8307,9 @@
     <ClCompile Include="src\graphics\shadows\shadows.cpp">
       <Filter>src\graphics\shadows</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\shaped\shaped.cpp">
+      <Filter>src\graphics\shaped</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\shapes\shapes.cpp">
       <Filter>src\graphics\shapes</Filter>
     </ClCompile>
@@ -9830,6 +9842,9 @@
     </ClCompile>
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\plotting\plotting.cpp">
+      <Filter>src\play\plotting</Filter>
     </ClCompile>
     <ClCompile Include="src\play\posture\posture.cpp">
       <Filter>src\play\posture</Filter>
@@ -11597,6 +11612,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp">
       <Filter>src\tests\playing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\plotting_tests\plotting_tests.cpp">
+      <Filter>src\tests\plotting_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ply_tests\ply_tests.cpp">
       <Filter>src\tests\ply_tests</Filter>
@@ -14540,6 +14558,9 @@
     <ClInclude Include="src\graphics\shadows\shadows.h">
       <Filter>src\graphics\shadows</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\shaped\shaped.h">
+      <Filter>src\graphics\shaped</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\shapes\shapes.h">
       <Filter>src\graphics\shapes</Filter>
     </ClInclude>
@@ -16135,6 +16156,9 @@
     </ClInclude>
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\plotting\plotting.h">
+      <Filter>src\play\plotting</Filter>
     </ClInclude>
     <ClInclude Include="src\play\posture\posture.h">
       <Filter>src\play\posture</Filter>
@@ -17950,6 +17974,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\playing_tests\playing_tests.h">
       <Filter>src\tests\playing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\plotting_tests\plotting_tests.h">
+      <Filter>src\tests\plotting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ply_tests\ply_tests.h">
       <Filter>src\tests\ply_tests</Filter>

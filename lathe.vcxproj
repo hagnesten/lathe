@@ -491,6 +491,7 @@
     <ClCompile Include="src\graphics\scaling\scaling.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shadows\shadows.cpp" />
+    <ClCompile Include="src\graphics\shaped\shaped.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp" />
     <ClCompile Include="src\graphics\sheets\sheets.cpp" />
@@ -1002,6 +1003,7 @@
     <ClCompile Include="src\play\phoning\phoning.cpp" />
     <ClCompile Include="src\play\photometry\photometry.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
+    <ClCompile Include="src\play\plotting\plotting.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
     <ClCompile Include="src\play\pour_looks\pour_looks.cpp" />
     <ClCompile Include="src\play\pouring\pouring.cpp" />
@@ -1591,6 +1593,7 @@
     <ClCompile Include="src\tests\placing_tests\placing_tests.cpp" />
     <ClCompile Include="src\tests\plane_tests\plane_tests.cpp" />
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp" />
+    <ClCompile Include="src\tests\plotting_tests\plotting_tests.cpp" />
     <ClCompile Include="src\tests\ply_tests\ply_tests.cpp" />
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\post_tests\post_tests.cpp" />
@@ -2573,6 +2576,7 @@
     <ClInclude Include="src\graphics\scaling\scaling.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shadows\shadows.h" />
+    <ClInclude Include="src\graphics\shaped\shaped.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sheaves\sheaves.h" />
     <ClInclude Include="src\graphics\sheets\sheets.h" />
@@ -3105,6 +3109,7 @@
     <ClInclude Include="src\play\phoning\phoning.h" />
     <ClInclude Include="src\play\photometry\photometry.h" />
     <ClInclude Include="src\play\picture\picture.h" />
+    <ClInclude Include="src\play\plotting\plotting.h" />
     <ClInclude Include="src\play\posture\posture.h" />
     <ClInclude Include="src\play\pour_looks\pour_looks.h" />
     <ClInclude Include="src\play\pouring\pouring.h" />
@@ -3710,6 +3715,7 @@
     <ClInclude Include="src\tests\placing_tests\placing_tests.h" />
     <ClInclude Include="src\tests\plane_tests\plane_tests.h" />
     <ClInclude Include="src\tests\playing_tests\playing_tests.h" />
+    <ClInclude Include="src\tests\plotting_tests\plotting_tests.h" />
     <ClInclude Include="src\tests\ply_tests\ply_tests.h" />
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\post_tests\post_tests.h" />

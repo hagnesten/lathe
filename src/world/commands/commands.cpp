@@ -4,6 +4,7 @@
 #include "world/patterns/patterns.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/transforms/transforms.h"
+#include "world/store/store.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -112,6 +113,15 @@ void world::commands_set ( command_list& into, entity which, int32_t type, const
 
 }
 
+void world::commands_fill ( command_list& into, entity which, int32_t type, int32_t field_offset, const void* bytes, int32_t size ) {
+
+	command& made = commands_push ( into, command_kind::FILL, which, type );
+
+	made.field_offset = field_offset;
+	commands_bytes ( into, made, bytes, size );
+
+}
+
 void world::commands_emit ( command_list& into, int32_t type, const void* bytes, int32_t size ) {
 
 	command& made = commands_push ( into, command_kind::EMIT, entity ( ), type );
@@ -132,6 +142,34 @@ world::entity world::commands_made ( const stock::list < entity >& created, enti
 		return which;
 
 	return which.index < static_cast < uint32_t > ( created.count ( ) ) ? created [ static_cast < int32_t > ( which.index ) ] : entity ( );
+
+}
+
+void world::commands_fill_apply ( world& in, entity target, const command& one, const uint8_t* bytes ) {
+
+	const type_record* record = types_at ( in.types, one.type );
+
+	if ( !record )
+		return;
+
+	for ( const field_record& field : record->fields ) {
+
+		if ( field.kind != field_kind::BUFFER || field.offset != one.field_offset )
+			continue;
+
+		uint8_t* place = world_write ( in, target, one.type );
+		store_handle handle;
+
+		if ( !place )
+			return;
+
+		stock::bytes_copy ( &handle, place + field.offset, sizeof ( handle ) );
+		store_put ( in.data, handle, bytes, one.data_size );
+		stock::bytes_copy ( place + field.offset, &handle, sizeof ( handle ) );
+
+		return;
+
+	}
 
 }
 
@@ -261,6 +299,12 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 			case command_kind::REMOVE:
 
 				world_remove ( in, target, one.type );
+
+				break;
+
+			case command_kind::FILL:
+
+				commands_fill_apply ( in, target, one, bytes );
 
 				break;
 

@@ -115,6 +115,14 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.movers = one.movers;
 	view.decals = one.decals;
 	view.ribbons = one.ribbons;
+
+	if ( one.shaped_frames == 0 || one.frame <= one.shaped_frames )
+		view.shaped = one.shaped;
+
+	one.files = 0;
+
+	for ( const graphics::mesh_model_slot& file : paint.meshes.files )
+		one.files += file.points.value ? 1 : 0;
 	view.moved_over = one.moved_over;
 
 	if ( one.moved_over > 0.0 ) {

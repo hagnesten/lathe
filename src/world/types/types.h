@@ -286,6 +286,7 @@ namespace world {
 		int32_t atmosphere_3d = TYPES_NONE;
 		int32_t day_3d = TYPES_NONE;
 		int32_t trail_3d = TYPES_NONE;
+		int32_t shaped_3d = TYPES_NONE;
 		int32_t sprite_3d = TYPES_NONE;
 		int32_t sound_3d = TYPES_NONE;
 		int32_t listener_3d = TYPES_NONE;

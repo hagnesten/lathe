@@ -394,6 +394,22 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::shaped_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::shaped_3d, color, .color = true, .tip = "The color of its surface, unless it has a material" ),
+		ROWS_FIELD ( lathe::shaped_3d, metal, .least = 0.0, .most = 1.0, .tip = "How metallic it is" ),
+		ROWS_FIELD ( lathe::shaped_3d, rough, .least = 0.0, .most = 1.0, .tip = "How rough it is" ),
+		ROWS_FIELD ( lathe::shaped_3d, shadows, .tip = "Whether it casts shadows" ),
+		ROWS_FIELD ( lathe::shaped_3d, smooth, .tip = "Whether triangles that share points are shaded as one bent surface when no normals are given" ),
+		ROWS_FIELD ( lathe::shaped_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::shaped_3d, points ),
+		ROWS_FIELD ( lathe::shaped_3d, normals ),
+		ROWS_FIELD ( lathe::shaped_3d, across ),
+		ROWS_FIELD ( lathe::shaped_3d, corners )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::trail_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::trail_3d, color, .color = true, .tip = "The color where it is laid" ),

@@ -12,6 +12,7 @@
 #include "world/links/transforms/transforms.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
+#include "world/store/store.h"
 #include "world/streams/streams.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/allocator/allocator.h"
@@ -112,6 +113,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.control_screen = module_control_screen;
 	host.calls.control_force = module_control_force;
 	host.calls.control_phone = module_control_phone;
+	host.calls.fill = module_fill;
+	host.calls.filled = module_filled;
 
 }
 
@@ -1337,6 +1340,27 @@ const uint8_t* code::module_asset_read ( lathe::context* at, uint64_t key, int64
 	*size = 0;
 
 	return able ? out->asset_read ( out->keeper, *bridge->system->in, key, *size ) : nullptr;
+
+}
+
+void code::module_fill ( lathe::context* at, lathe::entity which, int32_t type, int32_t field_offset, const void* bytes, int32_t size ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_fill ( *bridge->system->commands, module_entity ( which ), type, field_offset, bytes, size );
+
+}
+
+const void* code::module_filled ( lathe::context* at, uint32_t slot, uint32_t generation, int32_t* size ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	const world::world* in = bridge && bridge->system ? bridge->system->in : nullptr;
+	world::store_handle handle = { slot, generation };
+
+	*size = in ? stock::max ( world::store_size ( in->data, handle ), 0 ) : 0;
+
+	return *size > 0 ? world::store_bytes ( in->data, handle ) : nullptr;
 
 }
 

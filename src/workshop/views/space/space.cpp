@@ -31,6 +31,7 @@
 #include "workshop/figures/figures.h"
 #include "workshop/revealing/revealing.h"
 #include "play/trailing/trailing.h"
+#include "play/plotting/plotting.h"
 #include "play/heavens/heavens.h"
 #include "play/decals/decals.h"
 #include "play/drawing/drawing.h"
@@ -658,6 +659,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drawing_files_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::sloshing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::trailing_gather ( open, origin, view.ribbons, view.items );
+		play::plotting_gather ( open, origin, play::drawing_game ( made.space_kept ), view.shaped, view.items );
 		play::finishing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::rope_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::drape_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );

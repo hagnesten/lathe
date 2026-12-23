@@ -497,6 +497,7 @@ SOURCES = \
 	src/graphics/scaling/scaling.cpp \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shadows/shadows.cpp \
+	src/graphics/shaped/shaped.cpp \
 	src/graphics/shapes/shapes.cpp \
 	src/graphics/sheaves/sheaves.cpp \
 	src/graphics/sheets/sheets.cpp \
@@ -1036,6 +1037,7 @@ SOURCES = \
 	src/play/phoning/phoning.cpp \
 	src/play/photometry/photometry.cpp \
 	src/play/picture/picture.cpp \
+	src/play/plotting/plotting.cpp \
 	src/play/posture/posture.cpp \
 	src/play/pour_looks/pour_looks.cpp \
 	src/play/pouring/pouring.cpp \
@@ -1625,6 +1627,7 @@ SOURCES = \
 	src/tests/placing_tests/placing_tests.cpp \
 	src/tests/plane_tests/plane_tests.cpp \
 	src/tests/playing_tests/playing_tests.cpp \
+	src/tests/plotting_tests/plotting_tests.cpp \
 	src/tests/ply_tests/ply_tests.cpp \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
@@ -2607,6 +2610,7 @@ HEADERS = \
 	src/graphics/scaling/scaling.h \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shadows/shadows.h \
+	src/graphics/shaped/shaped.h \
 	src/graphics/shapes/shapes.h \
 	src/graphics/sheaves/sheaves.h \
 	src/graphics/sheets/sheets.h \
@@ -3154,6 +3158,7 @@ HEADERS = \
 	src/play/phoning/phoning.h \
 	src/play/photometry/photometry.h \
 	src/play/picture/picture.h \
+	src/play/plotting/plotting.h \
 	src/play/posture/posture.h \
 	src/play/pour_looks/pour_looks.h \
 	src/play/pouring/pouring.h \
@@ -3759,6 +3764,7 @@ HEADERS = \
 	src/tests/placing_tests/placing_tests.h \
 	src/tests/plane_tests/plane_tests.h \
 	src/tests/playing_tests/playing_tests.h \
+	src/tests/plotting_tests/plotting_tests.h \
 	src/tests/ply_tests/ply_tests.h \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \

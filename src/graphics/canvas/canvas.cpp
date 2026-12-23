@@ -22,6 +22,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.items.clear ( );
 	view.decals.clear ( );
 	view.ribbons.clear ( );
+	view.shaped.clear ( );
 	view.movers.clear ( );
 	view.moved_over = 0.0;
 	view.lines.clear ( );
@@ -1059,6 +1060,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
 
+		for ( const shaped_mesh& one : paint.scenes [ s ].view.shaped )
+			shaped_take ( paint.meshes, one );
+
 		for ( const mesh_item& item : paint.scenes [ s ].view.items ) {
 
 			if ( !item.file.empty ( ) )
@@ -1088,6 +1092,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	}
 
+	shaped_let_go ( paint.meshes );
 	priming_step ( paint.meshes );
 	materials_gather ( paint.meshes );
 

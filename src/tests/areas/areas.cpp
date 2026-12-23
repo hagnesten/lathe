@@ -299,6 +299,7 @@
 #include "tests/placing_tests/placing_tests.h"
 #include "tests/plane_tests/plane_tests.h"
 #include "tests/playing_tests/playing_tests.h"
+#include "tests/plotting_tests/plotting_tests.h"
 #include "tests/ply_tests/ply_tests.h"
 #include "tests/png_tests/png_tests.h"
 #include "tests/post_tests/post_tests.h"
@@ -811,6 +812,7 @@ void tests::areas_add ( suite& into ) {
 	placing_tests ( into );
 	plane_tests ( into );
 	playing_tests ( into );
+	plotting_tests ( into );
 	ply_tests ( into );
 	png_tests ( into );
 	post_tests ( into );

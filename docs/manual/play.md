@@ -584,6 +584,36 @@ Add a `trail_3d` to anything that moves and it leaves a ribbon along its way tha
 
 A trail is laid in play, each tick, so it does not depend on the frame rate, and its head follows the entity smoothly between ticks. It takes no light and casts no shadow, fog covers it, and it is sorted with other see-through things by its middle. A trail holds 512 corners and drops its oldest beyond that. Moving more than four meters in one tick counts as a jump and starts it anew.
 
+### Meshes from code
+
+Add a `shaped_3d` to an entity and fill its lists from a system to draw triangles your game works out: terrain, a cable, a chart, a cut piece of wall.
+
+```cpp
+void raise ( lathe::query < lathe::shaped_3d&, const ground& > grounds, lathe::commands make ) {
+
+	for ( auto one = grounds.begin ( ); one != grounds.end ( ); ++one ) {
+
+		auto [ shape, of ] = *one;
+		lathe::vector3 points [ 4 ] = { { -1, 0, 1 }, { 1, 0, 1 }, { 1, of.height, -1 }, { -1, of.height, -1 } };
+		uint32_t corners [ 6 ] = { 0, 1, 2, 0, 2, 3 };
+
+		make.fill ( one.id ( ), shape, shape.points, points, 4 );
+		make.fill ( one.id ( ), shape, shape.corners, corners, 6 );
+
+	}
+
+}
+```
+
+| List | Holds |
+| --- | --- |
+| `points` | where each point is, in meters from the entity |
+| `corners` | three points for each triangle, counterclockwise seen from the front; when empty, every three points are a triangle |
+| `normals` | one for each point; when empty they are worked out, across shared points if `smooth` is on |
+| `across` | where each point is on a picture, 0 to 1 |
+
+It takes a `material_3d` like any other mesh, or its own `color`, `metal` and `rough`, casts shadows, and is saved with the scene. `make.read ( shape.points )` gives the values back to code. The lists change at the end of the tick, and the mesh is sent to the graphics card only when something in it changed. Wrong lists are named in the Console. It has no collision of its own.
+
 ### Zones
 
 A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.

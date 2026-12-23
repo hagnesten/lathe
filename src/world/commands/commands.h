@@ -18,6 +18,7 @@ namespace world {
 		ADD,
 		REMOVE,
 		SET,
+		FILL,
 		EMIT
 
 	};
@@ -33,6 +34,7 @@ namespace world {
 		int32_t data_size = 0;
 		int32_t types_from = 0;
 		int32_t types_count = 0;
+		int32_t field_offset = 0;
 		uint32_t system = 0;
 		uint32_t chunk = 0;
 		uint32_t row = 0;
@@ -81,11 +83,15 @@ namespace world {
 
 	void commands_set ( command_list& into, entity which, int32_t type, const void* bytes, int32_t size );
 
+	void commands_fill ( command_list& into, entity which, int32_t type, int32_t field_offset, const void* bytes, int32_t size );
+
 	void commands_emit ( command_list& into, int32_t type, const void* bytes, int32_t size );
 
 	bool commands_fresh ( entity which );
 
 	entity commands_made ( const stock::list < entity >& created, entity which );
+
+	void commands_fill_apply ( world& in, entity target, const command& one, const uint8_t* bytes );
 
 	void commands_apply ( world& in, command_list* const* lists, int32_t count );
 

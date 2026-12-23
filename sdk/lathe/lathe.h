@@ -2042,6 +2042,21 @@ namespace lathe {
 
 	}
 
+	struct shaped_3d {
+
+		vector4 color = { 0.8f, 0.8f, 0.8f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.5f;
+		bool shadows = true;
+		bool smooth = true;
+		bool spare [ 6 ] = { };
+		buffer < vector3 > points;
+		buffer < vector3 > normals;
+		buffer < vector2 > across;
+		buffer < uint32_t > corners;
+
+	};
+
 	struct trail_3d {
 
 		vector4 color = { 1.0f, 1.0f, 1.0f, 0.8f };
@@ -4610,6 +4625,8 @@ namespace lathe {
 		void ( *control_screen ) ( context* at, screen_look* out ) = nullptr;
 		void ( *control_force ) ( context* at, const pad_force* one ) = nullptr;
 		void ( *control_phone ) ( context* at, uint32_t which, phone_look* out ) = nullptr;
+		void ( *fill ) ( context* at, entity which, int32_t type, int32_t field_offset, const void* bytes, int32_t size ) = nullptr;
+		const void* ( *filled ) ( context* at, uint32_t slot, uint32_t generation, int32_t* size ) = nullptr;
 
 	};
 
@@ -5271,6 +5288,32 @@ namespace lathe {
 
 	};
 
+	template < typename type >
+	struct contents {
+
+		const type* values = nullptr;
+		int32_t count = 0;
+
+		const type* begin ( ) const {
+
+			return values;
+
+		}
+
+		const type* end ( ) const {
+
+			return values + count;
+
+		}
+
+		const type& operator [ ] ( int32_t index ) const {
+
+			return values [ index ];
+
+		}
+
+	};
+
 	struct commands {
 
 		context* at = nullptr;
@@ -5400,6 +5443,28 @@ namespace lathe {
 		void turn_on ( entity which ) const {
 
 			at->calls->turn ( at, which, true );
+
+		}
+
+		template < typename type, typename part >
+		void fill ( entity which, const type& of, const buffer < part >& list, const part* values, int32_t count ) const {
+
+			int64_t offset = reinterpret_cast < const char* > ( &list ) - reinterpret_cast < const char* > ( &of );
+
+			at->calls->fill ( at, which, id_of < type > ( ), static_cast < int32_t > ( offset ), values, count * static_cast < int32_t > ( sizeof ( part ) ) );
+
+		}
+
+		template < typename part >
+		contents < part > read ( const buffer < part >& list ) const {
+
+			contents < part > out;
+			int32_t size = 0;
+
+			out.values = static_cast < const part* > ( at->calls->filled ( at, list.slot, list.generation, &size ) );
+			out.count = size / static_cast < int32_t > ( sizeof ( part ) );
+
+			return out;
 
 		}
 

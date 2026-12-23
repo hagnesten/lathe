@@ -36,6 +36,9 @@ namespace tests {
 		stock::list < graphics::streak_mover > movers;
 		stock::list < graphics::decal_item > decals;
 		stock::list < graphics::ribbon_point > ribbons;
+		stock::list < graphics::shaped_mesh > shaped;
+		int32_t shaped_frames = 0;
+		int32_t files = 0;
 		double origin_step = 0.0;
 		double time_step = 0.0;
 		double moved_over = 0.0;

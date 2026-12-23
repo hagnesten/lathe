@@ -211,6 +211,9 @@ namespace graphics {
 		int64_t used = 0;
 		bool held = false;
 		bool spare = false;
+		bool shaped = false;
+		uint64_t version = 0;
+		uint64_t asked = 0;
 
 	};
 
@@ -530,6 +533,8 @@ namespace graphics {
 	int32_t meshes_file ( mesh_drawer& drawer, stock::name path );
 
 	void meshes_follow ( mesh_drawer& drawer );
+
+	void meshes_file_make ( mesh_drawer& drawer, mesh_model_slot& made );
 
 	void meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made );
 

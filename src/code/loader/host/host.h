@@ -281,6 +281,10 @@ namespace code {
 
 	const char* module_asset_path ( lathe::context* at, uint64_t key );
 
+	void module_fill ( lathe::context* at, lathe::entity which, int32_t type, int32_t field_offset, const void* bytes, int32_t size );
+
+	const void* module_filled ( lathe::context* at, uint32_t slot, uint32_t generation, int32_t* size );
+
 	int32_t module_osc_ask ( lathe::context* at, const lathe::osc_request* request );
 
 	void module_sound_look ( lathe::context* at, lathe::sound_facts* facts );

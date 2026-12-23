@@ -1192,32 +1192,36 @@ void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 	if ( made.failed )
 		notes_say ( drawer.said, stock::writer ( ).add ( made.path.get ( ) ).add ( ": " ).add ( made.problem ).take ( ) );
 
-	if ( !made.failed ) {
+	if ( made.failed )
+		return;
 
-		models::coarsening_levels ( made.data );
+	models::coarsening_levels ( made.data );
+	meshes_file_make ( drawer, made );
 
-		gpu::buffer_desc points;
-		gpu::buffer_desc indices;
+}
 
-		points.size = static_cast < int64_t > ( made.data.vertices.count ( ) ) * SOLIDS_POINT_BYTES;
-		points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET;
-		points.name = "model points";
-		indices.size = static_cast < int64_t > ( made.data.indices.count ( ) ) * 4;
-		indices.uses = GPU_BUFFER_INDEX | GPU_BUFFER_COPY_TARGET;
-		indices.name = "model indices";
-		made.points = gpu::buffer_make ( drawer.on, points );
-		made.indices = gpu::buffer_make ( drawer.on, indices );
-		made.parts = made.data.parts;
-		made.nodes = made.data.nodes;
-		made.clips = made.data.clips;
-		made.skins = made.data.skins;
-		meshes_file_flesh ( drawer, made );
-		stock::bytes_copy ( made.low, made.data.low, 12 );
-		stock::bytes_copy ( made.high, made.data.high, 12 );
-		skinning_file_fill ( drawer.skinned, made.skinning, made.data );
-		made.failed = !made.points.value || !made.indices.value || ( !made.data.binds.empty ( ) && !made.data.skins.empty ( ) && !made.skinning.skinned );
+void graphics::meshes_file_make ( mesh_drawer& drawer, mesh_model_slot& made ) {
 
-	}
+	gpu::buffer_desc points;
+	gpu::buffer_desc indices;
+
+	points.size = static_cast < int64_t > ( made.data.vertices.count ( ) ) * SOLIDS_POINT_BYTES;
+	points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET;
+	points.name = "model points";
+	indices.size = static_cast < int64_t > ( made.data.indices.count ( ) ) * 4;
+	indices.uses = GPU_BUFFER_INDEX | GPU_BUFFER_COPY_TARGET;
+	indices.name = "model indices";
+	made.points = gpu::buffer_make ( drawer.on, points );
+	made.indices = gpu::buffer_make ( drawer.on, indices );
+	made.parts = made.data.parts;
+	made.nodes = made.data.nodes;
+	made.clips = made.data.clips;
+	made.skins = made.data.skins;
+	meshes_file_flesh ( drawer, made );
+	stock::bytes_copy ( made.low, made.data.low, 12 );
+	stock::bytes_copy ( made.high, made.data.high, 12 );
+	skinning_file_fill ( drawer.skinned, made.skinning, made.data );
+	made.failed = !made.points.value || !made.indices.value || ( !made.data.binds.empty ( ) && !made.data.skins.empty ( ) && !made.skinning.skinned );
 
 }
 

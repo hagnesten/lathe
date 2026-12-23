@@ -10,6 +10,7 @@
 #include "graphics/shapes/shapes.h"
 #include "graphics/glyphs/glyphs.h"
 #include "graphics/pictures/pictures.h"
+#include "graphics/shaped/shaped.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/post/post.h"
 #include "graphics/behind/behind.h"
@@ -44,6 +45,7 @@ namespace graphics {
 		stock::list < mesh_item > items;
 		stock::list < decal_item > decals;
 		stock::list < ribbon_point > ribbons;
+		stock::list < shaped_mesh > shaped;
 		stock::list < streak_mover > movers;
 		double moved_over = 0.0;
 		stock::list < mesh_line > lines;
