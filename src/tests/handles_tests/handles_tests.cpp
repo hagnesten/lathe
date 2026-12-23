@@ -13,6 +13,7 @@
 #include "os/process/machine/machine.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
+#include "world/leftovers/leftovers.h"
 
 int32_t tests::handles_type ( world::world& in ) {
 
@@ -98,8 +99,14 @@ void tests::handles_are_written_as_paths_and_follow_their_file ( check& report )
 	report.expect ( handles_key ( play, copy, there ) == 0xda338c6702f824beull && stock::equal ( world::assets_path ( play, 0xda338c6702f824beull ), "art/hero.png" ), "a copy into another world holds the same handle and still finds its file" );
 
 	const char* bad = "lathe scene 1\n@9 entity\n@9 test::chest.inside 7\n";
+	uint32_t kept = world::scenes_load ( in, set, "bad", bad, stock::length ( bad ), why );
+	stock::lines_writer again;
 
-	report.expect ( world::scenes_load ( in, set, "bad", bad, stock::length ( bad ), why ) == SCENE_NONE && why.find ( "line 3" ) >= 0, "a number where a file belongs is refused by its line" );
+	if ( !report.expect ( kept != SCENE_NONE && handles_key ( in, world::scenes_find ( in, 9 ), type ) == 0 && world::leftovers_count ( in ) == 1, why.empty ( ) ? "a number where a file belongs is not taken for one" : why.get ( ) ) )
+		return;
+
+	world::scenes_save ( in, kept, again );
+	report.expect ( stock::text ( again.out.get ( ), again.out.size ( ) ).find ( "@9 test::chest.inside 7\n" ) >= 0, again.out.get ( ) );
 
 }
 
