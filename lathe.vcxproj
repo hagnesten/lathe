@@ -235,6 +235,7 @@
     <ClCompile Include="src\code\compile\link\pdb\modules\modules.cpp" />
     <ClCompile Include="src\code\compile\link\pdb\types\types.cpp" />
     <ClCompile Include="src\code\compile\link\system\system.cpp" />
+    <ClCompile Include="src\code\compile\middle\deciding\deciding.cpp" />
     <ClCompile Include="src\code\compile\middle\early_reads\early_reads.cpp" />
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp" />
     <ClCompile Include="src\code\compile\middle\gathering\gathering.cpp" />
@@ -1158,6 +1159,7 @@
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp" />
     <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp" />
+    <ClCompile Include="src\tests\deciding_tests\deciding_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\deduced_tests\deduced_tests.cpp" />
     <ClCompile Include="src\tests\depot_tests\depot_tests.cpp" />
@@ -1999,6 +2001,7 @@
     <ClInclude Include="src\code\compile\link\pdb\modules\modules.h" />
     <ClInclude Include="src\code\compile\link\pdb\types\types.h" />
     <ClInclude Include="src\code\compile\link\system\system.h" />
+    <ClInclude Include="src\code\compile\middle\deciding\deciding.h" />
     <ClInclude Include="src\code\compile\middle\early_reads\early_reads.h" />
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h" />
     <ClInclude Include="src\code\compile\middle\gathering\gathering.h" />
@@ -2963,6 +2966,7 @@
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\curve_tests\curve_tests.h" />
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h" />
+    <ClInclude Include="src\tests\deciding_tests\deciding_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\deduced_tests\deduced_tests.h" />
     <ClInclude Include="src\tests\depot_tests\depot_tests.h" />

@@ -703,6 +703,9 @@
     <Filter Include="src\code\compile\middle">
       <UniqueIdentifier>{869AD2D5-60A4-BC50-ABA2-EC23F2440BAD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\middle\deciding">
+      <UniqueIdentifier>{FFF6C5B5-6ACD-2670-D1C2-43105BCD0927}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle\early_reads">
       <UniqueIdentifier>{AD0824D8-359F-2FFD-16CD-52B3C8AA2157}</UniqueIdentifier>
     </Filter>
@@ -3961,6 +3964,9 @@
     <Filter Include="src\tests\cutting_tests">
       <UniqueIdentifier>{0802C9A9-333E-692F-CA10-BA6DD3EF86A1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\deciding_tests">
+      <UniqueIdentifier>{AF5FCD0D-D13E-6544-B90C-63308FABDCAE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
     </Filter>
@@ -6554,6 +6560,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\system\system.cpp">
       <Filter>src\code\compile\link\system</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\deciding\deciding.cpp">
+      <Filter>src\code\compile\middle\deciding</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\early_reads\early_reads.cpp">
       <Filter>src\code\compile\middle\early_reads</Filter>
@@ -9324,6 +9333,9 @@
     <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp">
       <Filter>src\tests\cutting_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\deciding_tests\deciding_tests.cpp">
+      <Filter>src\tests\deciding_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
     </ClCompile>
@@ -11842,6 +11854,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\system\system.h">
       <Filter>src\code\compile\link\system</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\deciding\deciding.h">
+      <Filter>src\code\compile\middle\deciding</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\early_reads\early_reads.h">
       <Filter>src\code\compile\middle\early_reads</Filter>
@@ -14734,6 +14749,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h">
       <Filter>src\tests\cutting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\deciding_tests\deciding_tests.h">
+      <Filter>src\tests\deciding_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>

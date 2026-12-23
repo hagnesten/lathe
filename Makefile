@@ -241,6 +241,7 @@ SOURCES = \
 	src/code/compile/link/pdb/modules/modules.cpp \
 	src/code/compile/link/pdb/types/types.cpp \
 	src/code/compile/link/system/system.cpp \
+	src/code/compile/middle/deciding/deciding.cpp \
 	src/code/compile/middle/early_reads/early_reads.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
 	src/code/compile/middle/gathering/gathering.cpp \
@@ -1190,6 +1191,7 @@ SOURCES = \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
 	src/tests/cutting_tests/cutting_tests.cpp \
+	src/tests/deciding_tests/deciding_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
 	src/tests/deduced_tests/deduced_tests.cpp \
 	src/tests/depot_tests/depot_tests.cpp \
@@ -2031,6 +2033,7 @@ HEADERS = \
 	src/code/compile/link/pdb/modules/modules.h \
 	src/code/compile/link/pdb/types/types.h \
 	src/code/compile/link/system/system.h \
+	src/code/compile/middle/deciding/deciding.h \
 	src/code/compile/middle/early_reads/early_reads.h \
 	src/code/compile/middle/evaluate/evaluate.h \
 	src/code/compile/middle/gathering/gathering.h \
@@ -3008,6 +3011,7 @@ HEADERS = \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/curve_tests/curve_tests.h \
 	src/tests/cutting_tests/cutting_tests.h \
+	src/tests/deciding_tests/deciding_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
 	src/tests/deduced_tests/deduced_tests.h \
 	src/tests/depot_tests/depot_tests.h \
