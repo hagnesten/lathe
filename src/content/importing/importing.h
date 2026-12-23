@@ -75,6 +75,7 @@ namespace content {
 
 		stock::list < import_result >& out;
 		stock::group < stock::text > taken;
+		stock::group < stock::text > brought;
 
 	};
 
@@ -83,6 +84,8 @@ namespace content {
 	void importing_one ( import_plan& plan, const stock::text& from, const stock::text& folder, int32_t depth );
 
 	void importing_beside ( import_plan& plan, const stock::text& from, const stock::text& to );
+
+	bool importing_same ( const stock::text& one, const stock::text& two );
 
 	void importing_copy ( import_result& one );
 

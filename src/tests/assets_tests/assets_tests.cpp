@@ -563,6 +563,45 @@ void tests::assets_thumbnails_keep_to_a_frame_limit ( check& report ) {
 
 }
 
+void tests::assets_a_model_brings_its_files ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-models", root ) == os::file_error::NONE, "a folder is made for the files" ) )
+		return;
+
+	stock::text art = stock::path_join ( root, "game" );
+	stock::text source = stock::path_join ( root, "source" );
+	stock::text maps = stock::path_join ( source, "maps" );
+	stock::list < stock::text > files;
+	stock::list < content::import_result > done;
+
+	os::folder_create ( art );
+	os::folder_create ( source );
+	os::folder_create ( maps );
+	build_write ( source, "crate.obj", "mtllib crate.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl wood\nf 1 2 3\n" );
+	build_write ( source, "crate.mtl", "newmtl wood\nmap_Kd maps/wood.png\n" );
+	assets_png ( stock::path_join ( maps, "wood.png" ), 8, 8, 90 );
+	files.push ( stock::path_join ( source, "crate.obj" ) );
+	files.push ( stock::path_join ( source, "crate.mtl" ) );
+	report.expect ( content::importing_files ( files, art, done ) == 3 && done.count ( ) == 3, "a model picked together with its material file comes with its picture, each once" );
+	report.expect ( os::file_exists ( stock::path_join ( art, "crate.mtl" ) ) && os::file_exists ( stock::path_join ( art, "maps/wood.png" ) ) && os::file_exists ( stock::path_join ( art, "maps/wood.png.asset" ) ), "where the model looks for them, with an asset file for the picture" );
+	files.pop ( );
+	report.same ( content::importing_files ( files, art, done ), 1, "brought in a second time, files that are the same are not copied again" );
+	assets_png ( stock::path_join ( maps, "wood.png" ), 8, 8, 200 );
+	content::importing_files ( files, art, done );
+	report.expect ( done.count ( ) == 2 && done [ 0 ].fine && !done [ 1 ].fine && done [ 1 ].why.find ( "is not the same file" ) >= 0, "and one that differs from what is there is named" );
+
+	stock::text other = stock::path_join ( root, "other" );
+
+	os::folder_create ( other );
+	files.push ( maps );
+	content::importing_files ( files, other, done );
+	report.expect ( os::file_exists ( stock::path_join ( other, "maps/wood.png" ) ) && os::file_exists ( stock::path_join ( other, "maps 2/wood.png" ) ), "a folder picked with the model still comes whole" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::assets_thumbnails_load_in_the_background ( check& report ) {
 
 	stock::text root;
@@ -996,6 +1035,7 @@ void tests::assets_tests ( suite& into ) {
 	into.add ( "assets_reload_in_place", assets_reload_in_place );
 	into.add ( "assets_thumbnails_come_a_few_a_frame", assets_thumbnails_come_a_few_a_frame );
 	into.add ( "assets_thumbnails_keep_to_a_frame_limit", assets_thumbnails_keep_to_a_frame_limit );
+	into.add ( "assets_a_model_brings_its_files", assets_a_model_brings_its_files );
 	into.add ( "assets_thumbnails_load_in_the_background", assets_thumbnails_load_in_the_background );
 	into.add ( "assets_pictures_make_room", assets_pictures_make_room );
 	into.add ( "assets_changes_rescan_and_reload", assets_changes_rescan_and_reload );

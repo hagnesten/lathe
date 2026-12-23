@@ -42,6 +42,8 @@ namespace tests {
 	void assets_reload_in_place ( check& report );
 	void assets_thumbnails_keep_to_a_frame_limit ( check& report );
 
+	void assets_a_model_brings_its_files ( check& report );
+
 	void assets_thumbnails_load_in_the_background ( check& report );
 
 	void assets_thumbnails_come_a_few_a_frame ( check& report );

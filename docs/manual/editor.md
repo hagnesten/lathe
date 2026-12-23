@@ -227,7 +227,7 @@ Files come into the game in three ways, all through the `content_import` action:
 - Click Import in the Content view's bar, or Game > Import. The system's file dialog picks the files, and they go the same way. Linux has no file dialog yet: drag the files in, or use the action.
 - Run `content_import files="C:/Downloads/rock.png|C:/Downloads/trees" folder=art` from the console, `lathe do` or MCP. The paths are split by `|`.
 
-A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
+A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A model picked by itself brings the files it names that lie in its folder or below, such as its `.bin`, its `.mtl` and its pictures; when a different file has one of those names in the game already, the list says so and the model uses the one that is there. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
 
 Every picture (PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, FBX, OBJ, COLLADA's DAE, 3DS, DXF, STEP, IFC, IGES, STL, PLY, USD), sound (WAV, AIFF, FLAC, MP3, Ogg Vorbis, and MOD, S3M, XM and IT songs), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
 

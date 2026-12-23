@@ -6,8 +6,10 @@
 #include "content/sidecars/sidecars.h"
 #include "jobs/loops/loops.h"
 #include "maps/loading/loading.h"
+#include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -103,7 +105,7 @@ void content::importing_one ( import_plan& plan, const stock::text& from, const 
 
 	}
 
-	if ( sidecars_is ( from ) && os::file_exists ( sidecars_source ( from ) ) )
+	if ( ( sidecars_is ( from ) && os::file_exists ( sidecars_source ( from ) ) ) || ( depth == 0 && plan.brought.has ( importing_folded ( from ) ) ) )
 		return;
 
 	if ( !os::file_is_folder ( folder ) ) {
@@ -121,7 +123,7 @@ void content::importing_one ( import_plan& plan, const stock::text& from, const 
 		made.to = stock::path_normalize ( stock::path_parent ( from ) ) == folder ? from : importing_free_name ( plan, folder, stock::path_name ( from ) );
 		plan.out.push ( made );
 
-		if ( kinds_of ( from ) == asset_kind::MAP && depth == 0 && !( made.to == from ) && !made.to.empty ( ) )
+		if ( ( kinds_of ( from ) == asset_kind::MAP || kinds_of ( from ) == asset_kind::MODEL ) && depth == 0 && !( made.to == from ) && !made.to.empty ( ) )
 			importing_beside ( plan, from, made.to );
 
 		return;
@@ -179,7 +181,10 @@ void content::importing_beside ( import_plan& plan, const stock::text& from, con
 
 	stock::list < stock::text > beside;
 
-	maps::loading_side_files ( from, beside );
+	if ( kinds_of ( from ) == asset_kind::MODEL )
+		models::loading_side_files ( from, beside );
+	else
+		maps::loading_side_files ( from, beside );
 
 	for ( const stock::text& one : beside ) {
 
@@ -192,10 +197,34 @@ void content::importing_beside ( import_plan& plan, const stock::text& from, con
 		made.to = stock::path_join ( stock::path_parent ( to ), one );
 		made.waiting = true;
 
-		if ( os::file_exists ( made.from ) && importing_folders ( stock::path_parent ( made.to ) ) && importing_claim ( plan, made.to ) )
+		if ( !os::file_exists ( made.from ) || !plan.brought.add ( importing_folded ( stock::path_normalize ( made.from ) ) ) || !importing_folders ( stock::path_parent ( made.to ) ) )
+			continue;
+
+		if ( importing_claim ( plan, made.to ) ) {
+
 			plan.out.push ( made );
 
+			continue;
+
+		}
+
+		if ( plan.taken.has ( importing_folded ( made.to ) ) || importing_same ( made.from, made.to ) )
+			continue;
+
+		made.waiting = false;
+		made.why = stock::writer ( ).add ( made.to ).add ( " is there already and is not the same file; " ).add ( stock::path_name ( to ) ).add ( " uses the one that is there" ).take ( );
+		plan.out.push ( made );
+
 	}
+
+}
+
+bool content::importing_same ( const stock::text& one, const stock::text& two ) {
+
+	stock::list < uint8_t > first;
+	stock::list < uint8_t > second;
+
+	return os::file_load ( one, first ) == os::file_error::NONE && os::file_load ( two, second ) == os::file_error::NONE && first.count ( ) == second.count ( ) && stock::bytes_equal ( first.data ( ), second.data ( ), first.count ( ) );
 
 }
 
