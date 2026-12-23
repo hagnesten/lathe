@@ -78,6 +78,10 @@ void gui::nodes_end ( context& ui ) {
 		ui.tip_x = ui.pointer.x;
 		ui.tip_y = tipped->y + tipped->height;
 
+	} else {
+
+		ui.tip_words = tipped->tip;
+
 	}
 
 }
