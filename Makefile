@@ -1904,6 +1904,7 @@ SOURCES = \
 	src/workshop/ruling/ruling.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
+	src/workshop/sensing/sensing.cpp \
 	src/workshop/shaping/shaping.cpp \
 	src/workshop/sharing/orders/orders.cpp \
 	src/workshop/sharing/session/session.cpp \
@@ -1950,6 +1951,7 @@ SOURCES = \
 	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/curve/curve.cpp \
 	src/workshop/views/curving/curving.cpp \
+	src/workshop/views/devices/devices.cpp \
 	src/workshop/views/doll/doll.cpp \
 	src/workshop/views/driving/driving.cpp \
 	src/workshop/views/errors/errors.cpp \
@@ -3972,6 +3974,7 @@ HEADERS = \
 	src/workshop/ruling/ruling.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
+	src/workshop/sensing/sensing.h \
 	src/workshop/shaping/shaping.h \
 	src/workshop/sharing/orders/orders.h \
 	src/workshop/sharing/session/session.h \
@@ -4018,6 +4021,7 @@ HEADERS = \
 	src/workshop/views/cues/cues.h \
 	src/workshop/views/curve/curve.h \
 	src/workshop/views/curving/curving.h \
+	src/workshop/views/devices/devices.h \
 	src/workshop/views/doll/doll.h \
 	src/workshop/views/driving/driving.h \
 	src/workshop/views/errors/errors.h \

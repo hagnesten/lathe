@@ -44,6 +44,7 @@
 #include "workshop/rehearsing/rehearsing.h"
 #include "workshop/grips/grips.h"
 #include "workshop/bindings/bindings.h"
+#include "workshop/sensing/sensing.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/toning/toning.h"
 #include "workshop/cutting/cutting.h"
@@ -481,6 +482,7 @@ namespace workshop {
 		graphing_sheet graphing;
 		mixing_sheet mixing;
 		bindings_sheet bindings;
+		sensing_sheet sensing;
 		turning_state turning;
 		previewing_state previewing;
 		shelving_state shelving;

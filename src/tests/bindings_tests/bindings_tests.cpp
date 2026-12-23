@@ -233,11 +233,58 @@ void tests::the_input_view_shows_what_is_held_while_playing ( check& report ) {
 
 }
 
-void tests::bindings_tests ( suite& into ) {
+void tests::the_input_view_shows_every_device ( check& report ) {
 
+	mixing_bench made;
+	os::pad_report one;
+
+	if ( !bindings_bench_open ( report, made, "lathe actions 1\nplayers 2\naction jump button 0\nbind jump pad south\n" ) )
+		return;
+
+	bindings_show ( made );
+	mixing_click ( made, shell_node ( made.made, gui::node_kind::SELECTABLE, "Devices" ) );
+	report.expect ( made.made.sensing.on && shell_node ( made.made, gui::node_kind::TEXT, "No pad is connected" ) && shell_node ( made.made, gui::node_kind::TEXT, "Press a key or move a stick" ), "the page asks for the devices and says when there is nothing to show" );
+
+	workshop::sensing_sheet& sheet = made.made.sensing;
+	os::event got;
+
+	got.kind = os::event_kind::KEY_DOWN;
+	got.pressed = os::key::W;
+	got.time = 1000000000ll;
+	input::stamps_note ( sheet.seen.changes, got );
+	sheet.seen.keys [ static_cast < int32_t > ( os::key::W ) ] = true;
+	one.seat = 1;
+	one.connected = true;
+	one.family = os::pad_family::DUALSENSE;
+	one.state.battery = 0.5f;
+	os::pad_press ( one.state, os::pad_button::SOUTH, true );
+	input::devices_pad_reported ( one, 1500000000ll, sheet.seen );
+
+	for ( int64_t i = 1; i <= 10; i++ ) {
+
+		os::pad_move ( one.state, os::pad_axis::LEFT_X, static_cast < float > ( i ) * 0.05f );
+		input::devices_pad_reported ( one, 1500000000ll + i * 8000000ll, sheet.seen );
+
+	}
+
+	workshop::sensing_take ( sheet, 2000000000ll );
+	report.expect ( sheet.recent.count ( ) == 3 && sheet.seen.changes.count == 0, "a stick on its way is one change" );
+	bindings_show ( made );
+	report.expect ( shell_node ( made.made, gui::node_kind::TEXT, "Pad 2, DualSense, battery 50%" ) && shell_node ( made.made, gui::node_kind::TEXT, "south" ), "a pad is named with its battery and what it holds" );
+	report.expect ( shell_node ( made.made, gui::node_kind::TEXT, "Pad 2, left_x to 0.50" ) && shell_node ( made.made, gui::node_kind::TEXT, "0.42 s ago" ) && shell_node ( made.made, gui::node_kind::TEXT, "W down" ) && shell_node ( made.made, gui::node_kind::TEXT, "1.00 s ago" ), "the latest changes say what moved and when" );
+	mixing_click ( made, shell_node ( made.made, gui::node_kind::SELECTABLE, "jump" ) );
+	report.expect ( shell_node ( made.made, gui::node_kind::BUTTON, "Add binding" ) != nullptr, "picking an action leaves the page" );
+	workshop::shell_act ( made.made, "input_players count=4" );
+	report.expect ( bindings_file ( made ).starts ( "lathe actions 1\nplayers 4\naction jump" ), bindings_file ( made ).get ( ) );
+	mixing_bench_close ( made );
+
+}
+
+void tests::bindings_tests ( suite& into ) {
 	into.add ( "input_actions_edit_the_file_and_undo", input_actions_edit_the_file_and_undo );
 	into.add ( "input_actions_refuse_what_would_break_it", input_actions_refuse_what_would_break_it );
 	into.add ( "the_input_view_makes_a_file_and_binds_keys", the_input_view_makes_a_file_and_binds_keys );
+	into.add ( "the_input_view_shows_every_device", the_input_view_shows_every_device );
 	into.add ( "the_input_view_shows_what_is_held_while_playing", the_input_view_shows_what_is_held_while_playing );
 
 }

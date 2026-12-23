@@ -1,4 +1,5 @@
 #include "workshop/views/input/input.h"
+#include "workshop/views/devices/devices.h"
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/space/space.h"
 #include "workshop/naming/naming.h"
@@ -59,13 +60,15 @@ void workshop::views_input ( shell& made ) {
 		gui::grow ( ui, body, 1.0f );
 		views_input_list ( made, stock::clamp ( width, INPUT_LIST_LEAST, INPUT_LIST_MOST ), wanted );
 
-		int32_t side = gui::scroller ( ui, stock::writer ( ).add ( "input one " ).add ( sheet.action ).letter ( ' ' ).add ( sheet.context ).take ( ).get ( ), made.look.space_small, made.look.space );
+		int32_t side = gui::scroller ( ui, stock::writer ( ).add ( sheet.devices ? "input devices" : "input one " ).add ( sheet.action ).letter ( ' ' ).add ( sheet.context ).take ( ).get ( ), made.look.space_small, made.look.space );
 
 		ui.nodes [ side ].outlined = true;
 		ui.nodes [ side ].radius = made.look.radius;
 		gui::grow ( ui, side, 1.0f );
 
-		if ( action != ACTIONS_NONE )
+		if ( sheet.devices )
+			views_devices ( made );
+		else if ( action != ACTIONS_NONE )
 			views_input_action ( made, action, wanted );
 		else if ( context > 0 )
 			views_input_context ( made, context, wanted );
@@ -136,6 +139,7 @@ void workshop::views_input_bar ( shell& made, stock::text& wanted ) {
 		sheet.action = views_input_free ( made, kinds [ picked ] );
 		wanted = action_line ( "input_action_add" ).text ( "name", sheet.action ).text ( "kind", kinds [ picked ] ).text ( "context", sheet.file.contexts [ stock::max ( context, 0 ) ] ).take ( );
 		sheet.context = stock::text ( );
+		sheet.devices = false;
 
 	}
 
@@ -145,6 +149,7 @@ void workshop::views_input_bar ( shell& made, stock::text& wanted ) {
 
 		sheet.context = views_input_free ( made, "context" );
 		sheet.action = stock::text ( );
+		sheet.devices = false;
 		wanted = action_line ( "input_context_add" ).text ( "name", sheet.context ).take ( );
 
 	}
@@ -182,6 +187,14 @@ void workshop::views_input_list ( shell& made, float width, stock::text& wanted 
 	gui::size ( ui, list, width, 0.0f );
 	gui::grow ( ui, list, 0.0f );
 
+	int32_t devices = ui.nodes.count ( );
+
+	if ( gui::selectable ( ui, "Devices", sheet.devices ) )
+		sheet.devices = true;
+
+	gui::size ( ui, devices, 0.0f, made.look.control_height );
+	gui::tip ( ui, devices, "What each keyboard, mouse and pad holds right now, and their latest changes" );
+
 	for ( int32_t c = 0; c < sheet.file.contexts.count ( ); c++ ) {
 
 		const stock::text& name = sheet.file.contexts [ c ];
@@ -199,6 +212,7 @@ void workshop::views_input_list ( shell& made, float width, stock::text& wanted 
 
 			sheet.context = name;
 			sheet.action = stock::text ( );
+			sheet.devices = false;
 
 		}
 
@@ -242,6 +256,7 @@ void workshop::views_input_row ( shell& made, int32_t action ) {
 
 		sheet.action = one.name;
 		sheet.context = stock::text ( );
+		sheet.devices = false;
 
 	}
 

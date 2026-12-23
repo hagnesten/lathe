@@ -29,6 +29,7 @@ namespace workshop {
 		input::action_map file;
 		stock::text action;
 		stock::text context;
+		bool devices = false;
 
 	};
 

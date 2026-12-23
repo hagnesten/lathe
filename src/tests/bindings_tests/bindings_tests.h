@@ -21,6 +21,8 @@ namespace tests {
 
 	void the_input_view_shows_what_is_held_while_playing ( check& report );
 
+	void the_input_view_shows_every_device ( check& report );
+
 	void bindings_tests ( suite& into );
 
 }

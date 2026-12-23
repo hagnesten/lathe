@@ -1873,6 +1873,7 @@
     <ClCompile Include="src\workshop\ruling\ruling.cpp" />
     <ClCompile Include="src\workshop\scripting\scripting.cpp" />
     <ClCompile Include="src\workshop\selecting\selecting.cpp" />
+    <ClCompile Include="src\workshop\sensing\sensing.cpp" />
     <ClCompile Include="src\workshop\shaping\shaping.cpp" />
     <ClCompile Include="src\workshop\sharing\orders\orders.cpp" />
     <ClCompile Include="src\workshop\sharing\session\session.cpp" />
@@ -1919,6 +1920,7 @@
     <ClCompile Include="src\workshop\views\cues\cues.cpp" />
     <ClCompile Include="src\workshop\views\curve\curve.cpp" />
     <ClCompile Include="src\workshop\views\curving\curving.cpp" />
+    <ClCompile Include="src\workshop\views\devices\devices.cpp" />
     <ClCompile Include="src\workshop\views\doll\doll.cpp" />
     <ClCompile Include="src\workshop\views\driving\driving.cpp" />
     <ClCompile Include="src\workshop\views\errors\errors.cpp" />
@@ -3929,6 +3931,7 @@
     <ClInclude Include="src\workshop\ruling\ruling.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />
     <ClInclude Include="src\workshop\selecting\selecting.h" />
+    <ClInclude Include="src\workshop\sensing\sensing.h" />
     <ClInclude Include="src\workshop\shaping\shaping.h" />
     <ClInclude Include="src\workshop\sharing\orders\orders.h" />
     <ClInclude Include="src\workshop\sharing\session\session.h" />
@@ -3975,6 +3978,7 @@
     <ClInclude Include="src\workshop\views\cues\cues.h" />
     <ClInclude Include="src\workshop\views\curve\curve.h" />
     <ClInclude Include="src\workshop\views\curving\curving.h" />
+    <ClInclude Include="src\workshop\views\devices\devices.h" />
     <ClInclude Include="src\workshop\views\doll\doll.h" />
     <ClInclude Include="src\workshop\views\driving\driving.h" />
     <ClInclude Include="src\workshop\views\errors\errors.h" />

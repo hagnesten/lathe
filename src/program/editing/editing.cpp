@@ -1930,6 +1930,15 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.captured )
 			input::devices_sample ( shown, read, now, made.held );
 
+		if ( made.sensing.on ) {
+
+			os::pads_reading_start ( pads );
+			input::devices_sample ( shown, read, now, made.sensing.seen );
+			workshop::sensing_take ( made.sensing, now );
+			made.sensing.on = false;
+
+		}
+
 		play::play_state& steered = workshop::shell_steered ( made );
 
 		play::gripping_send ( steered.gripping, pads, made.held, !made.captured || !steered.playing || steered.paused, now );
@@ -2182,6 +2191,9 @@ bool program::editing_event ( workshop::shell& made, const os::window* shown, co
 		play::interface_key ( made.previewing.active ? made.previewing.stage : made.play.stage, got );
 
 	}
+
+	if ( made.sensing.on )
+		input::stamps_note ( made.sensing.seen.changes, got );
 
 	if ( got.kind == os::event_kind::CLOSE_REQUESTED )
 		return workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) );

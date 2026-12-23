@@ -178,6 +178,8 @@ In the editor, `play_hold` holds an action by its name ([editor.md](editor.md)).
 
 The Input view changes the open project's action file; `Create action file` makes one for a project without. The list on the left shows each context with its actions and what is bound to them, and the right side the picked one. A key field waits for a key when it is clicked and takes the next one, Escape included; a click somewhere else keeps the key it had. While the game plays, the list shows which buttons are held and where each axis and stick stands, for the player being steered.
 
+`Devices` at the top of the list shows what reaches the engine, in the editor and while the game plays: the keys and mouse buttons held, and for each connected pad its kind, battery, buttons, sticks and triggers, how it turns and where fingers rest on its touchpad, with the player it belongs to when several share the computer. Below are the latest changes with how long ago each came, a stick on its way as one.
+
 Every change is a step that undoes, and an action by name for scripts and the MCP server: `input_players`, `input_context_add`, `input_context_set`, `input_context_remove`, `input_action_add`, `input_action_set`, `input_action_remove`, `input_bind` and `input_unbind`. A binding is given in the words of the file:
 
 ```

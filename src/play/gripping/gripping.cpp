@@ -115,6 +115,7 @@ void play::gripping_light ( void* given, const lathe::vector3& color, int32_t pa
 		wanted.light [ 2 ] = gripping_share ( color.z );
 
 	}
+
 }
 
 void play::gripping_trigger ( void* given, const lathe::pad_trigger& one ) {
@@ -232,6 +233,7 @@ void play::gripping_send ( gripping_state& of, os::pad_reader& pads, const input
 		os::pads_reading_dress ( pads, i, worn );
 
 	}
+
 	for ( int32_t i = of.shakes.count ( ) - 1; i >= 0; i-- )
 		if ( static_cast < double > ( now - of.shakes [ i ].from ) >= static_cast < double > ( of.shakes [ i ].how.seconds ) * 1.0e9 )
 			of.shakes.remove ( i );

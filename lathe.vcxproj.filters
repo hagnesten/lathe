@@ -6181,6 +6181,9 @@
     <Filter Include="src\workshop\selecting">
       <UniqueIdentifier>{2B6DCD0D-17C9-2D82-03AF-8D9C3D3D08EE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\sensing">
+      <UniqueIdentifier>{A483E7BF-EF03-C6C0-CD86-C6265493B28A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\shaping">
       <UniqueIdentifier>{07670BBA-FD2B-4CB4-7BDB-3B751D59B12D}</UniqueIdentifier>
     </Filter>
@@ -6324,6 +6327,9 @@
     </Filter>
     <Filter Include="src\workshop\views\curving">
       <UniqueIdentifier>{F8CDFCB8-C672-97F4-AFCA-5DECEDA3260A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\devices">
+      <UniqueIdentifier>{B5AA2F10-18F2-0590-68B3-52AA1A7E702F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\doll">
       <UniqueIdentifier>{ABD80CF8-873F-1DC3-C339-FF76618D4769}</UniqueIdentifier>
@@ -12246,6 +12252,9 @@
     <ClCompile Include="src\workshop\selecting\selecting.cpp">
       <Filter>src\workshop\selecting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\sensing\sensing.cpp">
+      <Filter>src\workshop\sensing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\shaping\shaping.cpp">
       <Filter>src\workshop\shaping</Filter>
     </ClCompile>
@@ -12383,6 +12392,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\curving\curving.cpp">
       <Filter>src\workshop\views\curving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\devices\devices.cpp">
+      <Filter>src\workshop\views\devices</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\doll\doll.cpp">
       <Filter>src\workshop\views\doll</Filter>
@@ -18410,6 +18422,9 @@
     <ClInclude Include="src\workshop\selecting\selecting.h">
       <Filter>src\workshop\selecting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\sensing\sensing.h">
+      <Filter>src\workshop\sensing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\shaping\shaping.h">
       <Filter>src\workshop\shaping</Filter>
     </ClInclude>
@@ -18547,6 +18562,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\curving\curving.h">
       <Filter>src\workshop\views\curving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\devices\devices.h">
+      <Filter>src\workshop\views\devices</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\doll\doll.h">
       <Filter>src\workshop\views\doll</Filter>
