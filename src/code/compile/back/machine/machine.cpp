@@ -139,6 +139,37 @@ code::machine_instruction& code::machine_add ( machine_function& into, int32_t b
 
 }
 
+bool code::machine_jumps ( machine_op op ) {
+
+	return op == machine_op::JCC || op == machine_op::JMP;
+
+}
+
+bool code::machine_ends ( machine_op op ) {
+
+	return op == machine_op::JMP || op == machine_op::RET || op == machine_op::UD2;
+
+}
+
+void code::machine_successors ( const machine_function& from, int32_t block, stock::list < int32_t >& out ) {
+
+	const stock::list < machine_instruction >& code = from.blocks [ block ].code;
+
+	for ( const machine_instruction& one : code ) {
+
+		if ( machine_jumps ( one.op ) && !out.has ( one.target ) )
+			out.push ( one.target );
+
+		if ( one.unwind >= 0 && !out.has ( one.unwind ) )
+			out.push ( one.unwind );
+
+	}
+
+	if ( ( code.empty ( ) || !machine_ends ( code.back ( ).op ) ) && block + 1 < from.blocks.count ( ) && !out.has ( block + 1 ) )
+		out.push ( block + 1 );
+
+}
+
 bool code::machine_fits_32 ( int64_t value ) {
 
 	return value >= -2147483648ll && value <= 2147483647ll;

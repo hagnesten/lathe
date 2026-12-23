@@ -87,6 +87,7 @@ SOURCES = \
 	src/code/build/projects/projects.cpp \
 	src/code/build/tools/tools.cpp \
 	src/code/build/workspaces/workspaces.cpp \
+	src/code/compile/back/arranging/arranging.cpp \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
 	src/code/compile/back/generate/generate.cpp \
@@ -1139,6 +1140,7 @@ SOURCES = \
 	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bit_tools/bit_tools.cpp \
+	src/tests/block_order_tests/block_order_tests.cpp \
 	src/tests/block_packing_tests/block_packing_tests.cpp \
 	src/tests/blocks_tests/blocks_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
@@ -1863,6 +1865,7 @@ HEADERS = \
 	src/code/build/projects/projects.h \
 	src/code/build/tools/tools.h \
 	src/code/build/workspaces/workspaces.h \
+	src/code/compile/back/arranging/arranging.h \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \
 	src/code/compile/back/generate/generate.h \
@@ -2945,6 +2948,7 @@ HEADERS = \
 	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bit_tools/bit_tools.h \
+	src/tests/block_order_tests/block_order_tests.h \
 	src/tests/block_packing_tests/block_packing_tests.h \
 	src/tests/blocks_tests/blocks_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \

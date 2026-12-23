@@ -8,6 +8,7 @@
 #include "code/compile/back/select/select.h"
 #include "code/compile/back/registers/rounds/rounds.h"
 #include "code/compile/back/landings/landings.h"
+#include "code/compile/back/arranging/arranging.h"
 
 int32_t code::generate_cookie ( ir_module& module ) {
 
@@ -105,6 +106,9 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 		return true;
 
 	}
+
+	if ( optimize )
+		arranging_run ( machine );
 
 	if ( !assemble_function ( machine, cookie_symbol, out.code, why ) )
 		return false;

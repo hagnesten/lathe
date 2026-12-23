@@ -81,6 +81,7 @@
     <ClCompile Include="src\code\build\projects\projects.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
     <ClCompile Include="src\code\build\workspaces\workspaces.cpp" />
+    <ClCompile Include="src\code\compile\back\arranging\arranging.cpp" />
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp" />
     <ClCompile Include="src\code\compile\back\encode\encode.cpp" />
     <ClCompile Include="src\code\compile\back\generate\generate.cpp" />
@@ -1107,6 +1108,7 @@
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bit_tools\bit_tools.cpp" />
+    <ClCompile Include="src\tests\block_order_tests\block_order_tests.cpp" />
     <ClCompile Include="src\tests\block_packing_tests\block_packing_tests.cpp" />
     <ClCompile Include="src\tests\blocks_tests\blocks_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
@@ -1831,6 +1833,7 @@
     <ClInclude Include="src\code\build\projects\projects.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
     <ClInclude Include="src\code\build\workspaces\workspaces.h" />
+    <ClInclude Include="src\code\compile\back\arranging\arranging.h" />
     <ClInclude Include="src\code\compile\back\assemble\assemble.h" />
     <ClInclude Include="src\code\compile\back\encode\encode.h" />
     <ClInclude Include="src\code\compile\back\generate\generate.h" />
@@ -2900,6 +2903,7 @@
     <ClInclude Include="src\tests\billets_tests\billets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bit_tools\bit_tools.h" />
+    <ClInclude Include="src\tests\block_order_tests\block_order_tests.h" />
     <ClInclude Include="src\tests\block_packing_tests\block_packing_tests.h" />
     <ClInclude Include="src\tests\blocks_tests\blocks_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />

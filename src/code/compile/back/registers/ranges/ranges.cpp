@@ -8,27 +8,8 @@ void code::ranges_graph ( register_state& s ) {
 
 	s.graph.successors.resize ( f.blocks.count ( ) );
 
-	for ( int32_t b = 0; b < f.blocks.count ( ); b++ ) {
-
-		stock::list < int32_t >& next = s.graph.successors [ b ];
-		machine_op last = machine_op::NOP;
-
-		for ( const machine_instruction& one : f.blocks [ b ].code ) {
-
-			last = one.op;
-
-			if ( ( one.op == machine_op::JCC || one.op == machine_op::JMP ) && !next.has ( one.target ) )
-				next.push ( one.target );
-
-			if ( one.unwind >= 0 && !next.has ( one.unwind ) )
-				next.push ( one.unwind );
-
-		}
-
-		if ( last != machine_op::JMP && last != machine_op::RET && last != machine_op::UD2 && b + 1 < f.blocks.count ( ) && !next.has ( b + 1 ) )
-			next.push ( b + 1 );
-
-	}
+	for ( int32_t b = 0; b < f.blocks.count ( ); b++ )
+		machine_successors ( f, b, s.graph.successors [ b ] );
 
 	graph_order ( s.graph, 0 );
 	s.heat.fill ( f.blocks.count ( ), 1.0 );

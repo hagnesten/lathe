@@ -254,6 +254,12 @@ namespace code {
 
 	machine_instruction& machine_add ( machine_function& into, int32_t block, machine_op op, uint8_t size, const machine_operand& a, const machine_operand& b );
 
+	bool machine_jumps ( machine_op op );
+
+	bool machine_ends ( machine_op op );
+
+	void machine_successors ( const machine_function& from, int32_t block, stock::list < int32_t >& out );
+
 	bool machine_fits_32 ( int64_t value );
 
 	uint8_t machine_flip ( uint8_t condition );
