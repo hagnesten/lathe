@@ -459,6 +459,8 @@ SOURCES = \
 	src/graphics/behind/behind.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/clouds/clouds.cpp \
+	src/graphics/coarse/coarse.cpp \
+	src/graphics/coats/coats.cpp \
 	src/graphics/creases/creases.cpp \
 	src/graphics/decals/decals.cpp \
 	src/graphics/details/details.cpp \
@@ -480,6 +482,9 @@ SOURCES = \
 	src/graphics/graining/graining.cpp \
 	src/graphics/graph/graph.cpp \
 	src/graphics/hazes/hazes.cpp \
+	src/graphics/holding/holding.cpp \
+	src/graphics/hulls/hulls.cpp \
+	src/graphics/inking/inking.cpp \
 	src/graphics/instances/instances.cpp \
 	src/graphics/lamps/lamps.cpp \
 	src/graphics/lampshades/lampshades.cpp \
@@ -536,8 +541,10 @@ SOURCES = \
 	src/graphics/sprites/sprites.cpp \
 	src/graphics/standing/standing.cpp \
 	src/graphics/steadying/steadying.cpp \
+	src/graphics/stencils/stencils.cpp \
 	src/graphics/streaks/streaks.cpp \
 	src/graphics/surrounds/surrounds.cpp \
+	src/graphics/texels/texels.cpp \
 	src/graphics/turning/turning.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
@@ -638,6 +645,11 @@ SOURCES = \
 	src/image/webp/softening/softening.cpp \
 	src/image/webp/tables/tables.cpp \
 	src/image/webp/transforms/transforms.cpp \
+	src/ink/drawing/drawing.cpp \
+	src/ink/painting/painting.cpp \
+	src/ink/svg/svg.cpp \
+	src/ink/sweeps/sweeps.cpp \
+	src/ink/words/words.cpp \
 	src/input/actions/actions.cpp \
 	src/input/devices/devices.cpp \
 	src/input/fingers/fingers.cpp \
@@ -672,6 +684,7 @@ SOURCES = \
 	src/models/alembic/archive/archive.cpp \
 	src/models/alembic/reading/reading.cpp \
 	src/models/binding/binding.cpp \
+	src/models/boxes/boxes.cpp \
 	src/models/coarsening/coarsening.cpp \
 	src/models/collada/document/document.cpp \
 	src/models/collada/looks/looks.cpp \
@@ -1082,6 +1095,7 @@ SOURCES = \
 	src/play/phoning/phoning.cpp \
 	src/play/photometry/photometry.cpp \
 	src/play/picture/picture.cpp \
+	src/play/pixeling/pixeling.cpp \
 	src/play/plotting/plotting.cpp \
 	src/play/posture/posture.cpp \
 	src/play/pour_looks/pour_looks.cpp \
@@ -1122,6 +1136,7 @@ SOURCES = \
 	src/play/spatial/walls/walls.cpp \
 	src/play/speakers/speakers.cpp \
 	src/play/stances/stances.cpp \
+	src/play/stenciling/stenciling.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/stocking/stocking.cpp \
 	src/play/storing/storing.cpp \
@@ -1141,6 +1156,7 @@ SOURCES = \
 	src/play/timing/timing.cpp \
 	src/play/tones/tones.cpp \
 	src/play/trailing/trailing.cpp \
+	src/play/trimming/trimming.cpp \
 	src/play/tying/tying.cpp \
 	src/play/valuing/valuing.cpp \
 	src/play/vehicle_lines/vehicle_lines.cpp \
@@ -1419,7 +1435,9 @@ SOURCES = \
 	src/tests/closure_tests/closure_tests.cpp \
 	src/tests/cloth_tests/cloth_tests.cpp \
 	src/tests/clouds_tests/clouds_tests.cpp \
+	src/tests/coarse_tests/coarse_tests.cpp \
 	src/tests/coarsening_tests/coarsening_tests.cpp \
+	src/tests/coats_tests/coats_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/coded_tests/coded_tests.cpp \
 	src/tests/collada_tests/collada_tests.cpp \
@@ -1565,10 +1583,13 @@ SOURCES = \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/holding_tests/holding_tests.cpp \
+	src/tests/hulls_tests/hulls_tests.cpp \
 	src/tests/ifc_tests/ifc_tests.cpp \
 	src/tests/iges_tests/iges_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/imports_tests/imports_tests.cpp \
+	src/tests/ink_tests/ink_tests.cpp \
+	src/tests/inking_tests/inking_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/instances_tests/instances_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
@@ -1697,6 +1718,7 @@ SOURCES = \
 	src/tests/picture_tables_tests/picture_tables_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
 	src/tests/pieces_tests/pieces_tests.cpp \
+	src/tests/pixeling_tests/pixeling_tests.cpp \
 	src/tests/placeholding_tests/placeholding_tests.cpp \
 	src/tests/placement_tests/placement_tests.cpp \
 	src/tests/placing_tests/placing_tests.cpp \
@@ -1828,6 +1850,7 @@ SOURCES = \
 	src/tests/stamps_tests/stamps_tests.cpp \
 	src/tests/stances_tests/stances_tests.cpp \
 	src/tests/steadying_tests/steadying_tests.cpp \
+	src/tests/stencil_tests/stencil_tests.cpp \
 	src/tests/step_tests/step_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
 	src/tests/stl_tests/stl_tests.cpp \
@@ -2075,6 +2098,7 @@ SOURCES = \
 	src/workshop/stamps/stamps.cpp \
 	src/workshop/stances/stances.cpp \
 	src/workshop/starter/starter.cpp \
+	src/workshop/stenciling/stenciling.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/surfacing/surfacing.cpp \
 	src/workshop/swatches/swatches.cpp \
@@ -2703,6 +2727,8 @@ HEADERS = \
 	src/graphics/behind/behind.h \
 	src/graphics/canvas/canvas.h \
 	src/graphics/clouds/clouds.h \
+	src/graphics/coarse/coarse.h \
+	src/graphics/coats/coats.h \
 	src/graphics/creases/creases.h \
 	src/graphics/decals/decals.h \
 	src/graphics/details/details.h \
@@ -2724,6 +2750,9 @@ HEADERS = \
 	src/graphics/graining/graining.h \
 	src/graphics/graph/graph.h \
 	src/graphics/hazes/hazes.h \
+	src/graphics/holding/holding.h \
+	src/graphics/hulls/hulls.h \
+	src/graphics/inking/inking.h \
 	src/graphics/instances/instances.h \
 	src/graphics/lamps/lamps.h \
 	src/graphics/lampshades/lampshades.h \
@@ -2780,8 +2809,10 @@ HEADERS = \
 	src/graphics/sprites/sprites.h \
 	src/graphics/standing/standing.h \
 	src/graphics/steadying/steadying.h \
+	src/graphics/stencils/stencils.h \
 	src/graphics/streaks/streaks.h \
 	src/graphics/surrounds/surrounds.h \
+	src/graphics/texels/texels.h \
 	src/graphics/turning/turning.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
@@ -2884,6 +2915,11 @@ HEADERS = \
 	src/image/webp/softening/softening.h \
 	src/image/webp/tables/tables.h \
 	src/image/webp/transforms/transforms.h \
+	src/ink/drawing/drawing.h \
+	src/ink/painting/painting.h \
+	src/ink/svg/svg.h \
+	src/ink/sweeps/sweeps.h \
+	src/ink/words/words.h \
 	src/input/actions/actions.h \
 	src/input/devices/devices.h \
 	src/input/fingers/fingers.h \
@@ -2918,6 +2954,7 @@ HEADERS = \
 	src/models/alembic/archive/archive.h \
 	src/models/alembic/reading/reading.h \
 	src/models/binding/binding.h \
+	src/models/boxes/boxes.h \
 	src/models/coarsening/coarsening.h \
 	src/models/collada/document/document.h \
 	src/models/collada/looks/looks.h \
@@ -3334,6 +3371,7 @@ HEADERS = \
 	src/play/phoning/phoning.h \
 	src/play/photometry/photometry.h \
 	src/play/picture/picture.h \
+	src/play/pixeling/pixeling.h \
 	src/play/plotting/plotting.h \
 	src/play/posture/posture.h \
 	src/play/pour_looks/pour_looks.h \
@@ -3374,6 +3412,7 @@ HEADERS = \
 	src/play/spatial/walls/walls.h \
 	src/play/speakers/speakers.h \
 	src/play/stances/stances.h \
+	src/play/stenciling/stenciling.h \
 	src/play/stepping/stepping.h \
 	src/play/stocking/stocking.h \
 	src/play/storing/storing.h \
@@ -3393,6 +3432,7 @@ HEADERS = \
 	src/play/timing/timing.h \
 	src/play/tones/tones.h \
 	src/play/trailing/trailing.h \
+	src/play/trimming/trimming.h \
 	src/play/tying/tying.h \
 	src/play/valuing/valuing.h \
 	src/play/vehicle_lines/vehicle_lines.h \
@@ -3686,7 +3726,9 @@ HEADERS = \
 	src/tests/closure_tests/closure_tests.h \
 	src/tests/cloth_tests/cloth_tests.h \
 	src/tests/clouds_tests/clouds_tests.h \
+	src/tests/coarse_tests/coarse_tests.h \
 	src/tests/coarsening_tests/coarsening_tests.h \
+	src/tests/coats_tests/coats_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/coded_tests/coded_tests.h \
 	src/tests/collada_tests/collada_tests.h \
@@ -3832,10 +3874,13 @@ HEADERS = \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/holding_tests/holding_tests.h \
+	src/tests/hulls_tests/hulls_tests.h \
 	src/tests/ifc_tests/ifc_tests.h \
 	src/tests/iges_tests/iges_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/imports_tests/imports_tests.h \
+	src/tests/ink_tests/ink_tests.h \
+	src/tests/inking_tests/inking_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/instances_tests/instances_tests.h \
 	src/tests/interface_tests/interface_tests.h \
@@ -3965,6 +4010,7 @@ HEADERS = \
 	src/tests/picture_tables_tests/picture_tables_tests.h \
 	src/tests/picture_tests/picture_tests.h \
 	src/tests/pieces_tests/pieces_tests.h \
+	src/tests/pixeling_tests/pixeling_tests.h \
 	src/tests/placeholding_tests/placeholding_tests.h \
 	src/tests/placement_tests/placement_tests.h \
 	src/tests/placing_tests/placing_tests.h \
@@ -4096,6 +4142,7 @@ HEADERS = \
 	src/tests/stamps_tests/stamps_tests.h \
 	src/tests/stances_tests/stances_tests.h \
 	src/tests/steadying_tests/steadying_tests.h \
+	src/tests/stencil_tests/stencil_tests.h \
 	src/tests/step_tests/step_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
 	src/tests/stl_tests/stl_tests.h \
@@ -4345,6 +4392,7 @@ HEADERS = \
 	src/workshop/stamps/stamps.h \
 	src/workshop/stances/stances.h \
 	src/workshop/starter/starter.h \
+	src/workshop/stenciling/stenciling.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/surfacing/surfacing.h \
 	src/workshop/swatches/swatches.h \

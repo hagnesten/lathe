@@ -98,7 +98,7 @@ void workshop::views_material_missing ( shell& made, stock::text& wanted ) {
 
 	const surfacing_sheet& sheet = made.surfacing;
 	bool open = made.at && made.at->game && !made.at->game->folder.empty ( );
-	int32_t said = gui::label ( made.ui, !open ? "Open a project to make materials for its meshes and models" : sheet.path.empty ( ) ? "A material says how a mesh or model looks: its color, pictures, metal, rough and glow." : sheet.problem.get ( ), open && !sheet.path.empty ( ) ? gui::tone::DANGER : gui::tone::TEXT_DIM );
+	int32_t said = gui::label ( made.ui, !open ? "Open a project to make materials for its meshes, models and 2D pictures" : sheet.path.empty ( ) ? "A material says how a mesh, a model or a 2D picture looks: its color, pictures, metal, rough and glow." : sheet.problem.get ( ), open && !sheet.path.empty ( ) ? gui::tone::DANGER : gui::tone::TEXT_DIM );
 
 	made.ui.nodes [ said ].wraps = true;
 

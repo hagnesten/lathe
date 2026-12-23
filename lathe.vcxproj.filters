@@ -1480,6 +1480,12 @@
     <Filter Include="src\graphics\clouds">
       <UniqueIdentifier>{40F2D917-2305-A9D7-F435-025005C5D2F4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\coarse">
+      <UniqueIdentifier>{0434EB5B-B9E8-BF64-5149-653DC21D1CFC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\coats">
+      <UniqueIdentifier>{774840FA-DA33-565B-6DE5-8D386C387AB4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\creases">
       <UniqueIdentifier>{0043ADAE-6332-BAEB-E710-CA6E5B7C8FDD}</UniqueIdentifier>
     </Filter>
@@ -1488,9 +1494,6 @@
     </Filter>
     <Filter Include="src\graphics\details">
       <UniqueIdentifier>{956DE9F0-9857-E57A-D2E2-9BC4D73F0C4F}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\graphics\coats">
-      <UniqueIdentifier>{774840FA-DA33-565B-6DE5-8D386C387AB4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\encoding">
       <UniqueIdentifier>{4B13880D-6B93-2761-8167-6298C7B66993}</UniqueIdentifier>
@@ -1546,8 +1549,14 @@
     <Filter Include="src\graphics\hazes">
       <UniqueIdentifier>{047DCB7F-939D-E2F3-BA2F-D5D7F6A7F45C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\holding">
+      <UniqueIdentifier>{FA15F119-84C5-ACC3-6DC6-893B1DA69469}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\hulls">
       <UniqueIdentifier>{34645E6E-0D46-115C-485A-7209ACDCD164}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\inking">
+      <UniqueIdentifier>{F4D22381-D000-8A2C-BA9D-70C9944C25B0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
@@ -1717,11 +1726,17 @@
     <Filter Include="src\graphics\steadying">
       <UniqueIdentifier>{CD9E9CB6-111C-0AC0-B3B6-601D19FABC5B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\stencils">
+      <UniqueIdentifier>{E5658595-93C2-73B1-042E-05011A56CAD7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\streaks">
       <UniqueIdentifier>{476FAF2D-D608-A1CA-E10E-90AF558E6AC0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\surrounds">
       <UniqueIdentifier>{6FDCD5FC-4BA3-DD93-F328-68BDED85F997}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\texels">
+      <UniqueIdentifier>{35E51539-5F34-07A2-352E-9F0D55F7DCED}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
@@ -2062,6 +2077,24 @@
     <Filter Include="src\image\webp\transforms">
       <UniqueIdentifier>{5D09DD5F-BD83-038F-8C6B-32CD839AA750}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ink">
+      <UniqueIdentifier>{CAA6EBE0-9773-5391-2F7C-EF95B7E01054}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\drawing">
+      <UniqueIdentifier>{0742F299-9A56-DA71-A8D9-B301023198E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\painting">
+      <UniqueIdentifier>{70ACAEC3-0F8B-2928-56DE-9C7A6703A587}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\svg">
+      <UniqueIdentifier>{8924D8AA-1E03-2A54-F5ED-A767A723903E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\sweeps">
+      <UniqueIdentifier>{8F0F54BC-505F-B145-FA17-3481A6C50469}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\words">
+      <UniqueIdentifier>{B3EDE5DB-60E5-FFF7-6CEC-170ADE8B7081}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\input">
       <UniqueIdentifier>{5878AE34-DF65-6E50-A273-F437FD97BC0F}</UniqueIdentifier>
     </Filter>
@@ -2184,6 +2217,9 @@
     </Filter>
     <Filter Include="src\models\binding">
       <UniqueIdentifier>{F2B2B592-EAFE-711E-64DD-0C3C5F240591}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\boxes">
+      <UniqueIdentifier>{2C473180-CB98-BED3-74A7-E734E710ABFC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\coarsening">
       <UniqueIdentifier>{B178C329-6980-1E76-083D-05D7EA987BA8}</UniqueIdentifier>
@@ -3547,6 +3583,9 @@
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\pixeling">
+      <UniqueIdentifier>{2B9DF9A6-3390-C01F-070D-6B787966CB7B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\plotting">
       <UniqueIdentifier>{651FC423-9624-7CC9-DDF2-54C09FD1C305}</UniqueIdentifier>
     </Filter>
@@ -3670,6 +3709,9 @@
     <Filter Include="src\play\stances">
       <UniqueIdentifier>{F447C361-3D7A-C644-6015-C9FF088E2FD3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\stenciling">
+      <UniqueIdentifier>{FF7D84DA-CB3C-72CD-91EC-9FD98228ECF5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
     </Filter>
@@ -3726,6 +3768,9 @@
     </Filter>
     <Filter Include="src\play\trailing">
       <UniqueIdentifier>{921C2EB3-9AE1-15EB-01D7-5B8277E98978}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\trimming">
+      <UniqueIdentifier>{B6E2CF5D-3421-600E-2743-B644D55A177C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\tying">
       <UniqueIdentifier>{A8A306D1-3A98-5BD4-235B-D31CB08CD669}</UniqueIdentifier>
@@ -4720,6 +4765,9 @@
     <Filter Include="src\tests\clouds_tests">
       <UniqueIdentifier>{062BCD5F-DA17-54F8-9F7C-E5C9C370A64F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\coarse_tests">
+      <UniqueIdentifier>{F9E73AA4-1D8F-53C3-B692-443CF2807784}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\coarsening_tests">
       <UniqueIdentifier>{9CF8179E-DDAC-32FC-C55B-CFDCCD5D4CB8}</UniqueIdentifier>
     </Filter>
@@ -5176,6 +5224,12 @@
     <Filter Include="src\tests\imports_tests">
       <UniqueIdentifier>{67822DE3-5CA8-4638-D8FE-317496E32AFE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ink_tests">
+      <UniqueIdentifier>{146FFDA0-67DD-F8FC-6208-BD0C489590EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\inking_tests">
+      <UniqueIdentifier>{1E2F75AA-A7C3-0C44-9A2D-702CB28DA80F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\inlining_tests">
       <UniqueIdentifier>{50B97634-B8AD-4FA6-AE28-BC47FCD85DD3}</UniqueIdentifier>
     </Filter>
@@ -5565,6 +5619,9 @@
     </Filter>
     <Filter Include="src\tests\pieces_tests">
       <UniqueIdentifier>{614E36DD-B435-CEC8-4880-17695B0DD12A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\pixeling_tests">
+      <UniqueIdentifier>{83796EE4-4323-371B-5122-06FC89FE2C11}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\placeholding_tests">
       <UniqueIdentifier>{EBD3FD0E-4893-381C-CDE9-72550A73843C}</UniqueIdentifier>
@@ -5958,6 +6015,9 @@
     </Filter>
     <Filter Include="src\tests\steadying_tests">
       <UniqueIdentifier>{89A2141A-0612-442A-AC81-A970B8A3A53F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\stencil_tests">
+      <UniqueIdentifier>{56A2AB5E-33A5-99F4-AC6B-64366C658343}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\step_tests">
       <UniqueIdentifier>{3AAED16A-B41F-CECD-62B7-ABFDDE7D2703}</UniqueIdentifier>
@@ -6720,6 +6780,9 @@
     </Filter>
     <Filter Include="src\workshop\starter">
       <UniqueIdentifier>{4D662E34-40E2-C852-F745-439C78E91E3B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\stenciling">
+      <UniqueIdentifier>{C842474A-B62B-6C44-51C0-383A9F01E689}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\suggesting">
       <UniqueIdentifier>{26C2693B-B957-503B-A837-E5588B6CC76A}</UniqueIdentifier>
@@ -8526,6 +8589,12 @@
     <ClCompile Include="src\graphics\clouds\clouds.cpp">
       <Filter>src\graphics\clouds</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\coarse\coarse.cpp">
+      <Filter>src\graphics\coarse</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\coats\coats.cpp">
+      <Filter>src\graphics\coats</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\creases\creases.cpp">
       <Filter>src\graphics\creases</Filter>
     </ClCompile>
@@ -8534,9 +8603,6 @@
     </ClCompile>
     <ClCompile Include="src\graphics\details\details.cpp">
       <Filter>src\graphics\details</Filter>
-    </ClCompile>
-    <ClCompile Include="src\graphics\coats\coats.cpp">
-      <Filter>src\graphics\coats</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\encoding\encoding.cpp">
       <Filter>src\graphics\encoding</Filter>
@@ -8592,8 +8658,14 @@
     <ClCompile Include="src\graphics\hazes\hazes.cpp">
       <Filter>src\graphics\hazes</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\holding\holding.cpp">
+      <Filter>src\graphics\holding</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\hulls\hulls.cpp">
       <Filter>src\graphics\hulls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\inking\inking.cpp">
+      <Filter>src\graphics\inking</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
@@ -8763,11 +8835,17 @@
     <ClCompile Include="src\graphics\steadying\steadying.cpp">
       <Filter>src\graphics\steadying</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\stencils\stencils.cpp">
+      <Filter>src\graphics\stencils</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\streaks\streaks.cpp">
       <Filter>src\graphics\streaks</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\surrounds\surrounds.cpp">
       <Filter>src\graphics\surrounds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\texels\texels.cpp">
+      <Filter>src\graphics\texels</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
@@ -9069,6 +9147,21 @@
     <ClCompile Include="src\image\webp\transforms\transforms.cpp">
       <Filter>src\image\webp\transforms</Filter>
     </ClCompile>
+    <ClCompile Include="src\ink\drawing\drawing.cpp">
+      <Filter>src\ink\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ink\painting\painting.cpp">
+      <Filter>src\ink\painting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ink\svg\svg.cpp">
+      <Filter>src\ink\svg</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ink\sweeps\sweeps.cpp">
+      <Filter>src\ink\sweeps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ink\words\words.cpp">
+      <Filter>src\ink\words</Filter>
+    </ClCompile>
     <ClCompile Include="src\input\actions\actions.cpp">
       <Filter>src\input\actions</Filter>
     </ClCompile>
@@ -9170,6 +9263,9 @@
     </ClCompile>
     <ClCompile Include="src\models\binding\binding.cpp">
       <Filter>src\models\binding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\boxes\boxes.cpp">
+      <Filter>src\models\boxes</Filter>
     </ClCompile>
     <ClCompile Include="src\models\coarsening\coarsening.cpp">
       <Filter>src\models\coarsening</Filter>
@@ -10317,6 +10413,9 @@
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\pixeling\pixeling.cpp">
+      <Filter>src\play\pixeling</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\plotting\plotting.cpp">
       <Filter>src\play\plotting</Filter>
     </ClCompile>
@@ -10437,6 +10536,9 @@
     <ClCompile Include="src\play\stances\stances.cpp">
       <Filter>src\play\stances</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\stenciling\stenciling.cpp">
+      <Filter>src\play\stenciling</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
     </ClCompile>
@@ -10493,6 +10595,9 @@
     </ClCompile>
     <ClCompile Include="src\play\trailing\trailing.cpp">
       <Filter>src\play\trailing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\trimming\trimming.cpp">
+      <Filter>src\play\trimming</Filter>
     </ClCompile>
     <ClCompile Include="src\play\tying\tying.cpp">
       <Filter>src\play\tying</Filter>
@@ -11328,6 +11433,9 @@
     <ClCompile Include="src\tests\clouds_tests\clouds_tests.cpp">
       <Filter>src\tests\clouds_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\coarse_tests\coarse_tests.cpp">
+      <Filter>src\tests\coarse_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\coarsening_tests\coarsening_tests.cpp">
       <Filter>src\tests\coarsening_tests</Filter>
     </ClCompile>
@@ -11784,6 +11892,12 @@
     <ClCompile Include="src\tests\imports_tests\imports_tests.cpp">
       <Filter>src\tests\imports_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ink_tests\ink_tests.cpp">
+      <Filter>src\tests\ink_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\inking_tests\inking_tests.cpp">
+      <Filter>src\tests\inking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp">
       <Filter>src\tests\inlining_tests</Filter>
     </ClCompile>
@@ -12167,6 +12281,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\pieces_tests\pieces_tests.cpp">
       <Filter>src\tests\pieces_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\pixeling_tests\pixeling_tests.cpp">
+      <Filter>src\tests\pixeling_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\placeholding_tests\placeholding_tests.cpp">
       <Filter>src\tests\placeholding_tests</Filter>
@@ -12560,6 +12677,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp">
       <Filter>src\tests\steadying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\stencil_tests\stencil_tests.cpp">
+      <Filter>src\tests\stencil_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\step_tests\step_tests.cpp">
       <Filter>src\tests\step_tests</Filter>
@@ -13301,6 +13421,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\starter\starter.cpp">
       <Filter>src\workshop\starter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\stenciling\stenciling.cpp">
+      <Filter>src\workshop\stenciling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp">
       <Filter>src\workshop\suggesting</Filter>
@@ -15182,6 +15305,12 @@
     <ClInclude Include="src\graphics\clouds\clouds.h">
       <Filter>src\graphics\clouds</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\coarse\coarse.h">
+      <Filter>src\graphics\coarse</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\coats\coats.h">
+      <Filter>src\graphics\coats</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\creases\creases.h">
       <Filter>src\graphics\creases</Filter>
     </ClInclude>
@@ -15190,9 +15319,6 @@
     </ClInclude>
     <ClInclude Include="src\graphics\details\details.h">
       <Filter>src\graphics\details</Filter>
-    </ClInclude>
-    <ClInclude Include="src\graphics\coats\coats.h">
-      <Filter>src\graphics\coats</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\encoding\encoding.h">
       <Filter>src\graphics\encoding</Filter>
@@ -15248,8 +15374,14 @@
     <ClInclude Include="src\graphics\hazes\hazes.h">
       <Filter>src\graphics\hazes</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\holding\holding.h">
+      <Filter>src\graphics\holding</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\hulls\hulls.h">
       <Filter>src\graphics\hulls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\inking\inking.h">
+      <Filter>src\graphics\inking</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
@@ -15419,11 +15551,17 @@
     <ClInclude Include="src\graphics\steadying\steadying.h">
       <Filter>src\graphics\steadying</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\stencils\stencils.h">
+      <Filter>src\graphics\stencils</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\streaks\streaks.h">
       <Filter>src\graphics\streaks</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\surrounds\surrounds.h">
       <Filter>src\graphics\surrounds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\texels\texels.h">
+      <Filter>src\graphics\texels</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>
@@ -15731,6 +15869,21 @@
     <ClInclude Include="src\image\webp\transforms\transforms.h">
       <Filter>src\image\webp\transforms</Filter>
     </ClInclude>
+    <ClInclude Include="src\ink\drawing\drawing.h">
+      <Filter>src\ink\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ink\painting\painting.h">
+      <Filter>src\ink\painting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ink\svg\svg.h">
+      <Filter>src\ink\svg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ink\sweeps\sweeps.h">
+      <Filter>src\ink\sweeps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ink\words\words.h">
+      <Filter>src\ink\words</Filter>
+    </ClInclude>
     <ClInclude Include="src\input\actions\actions.h">
       <Filter>src\input\actions</Filter>
     </ClInclude>
@@ -15832,6 +15985,9 @@
     </ClInclude>
     <ClInclude Include="src\models\binding\binding.h">
       <Filter>src\models\binding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\boxes\boxes.h">
+      <Filter>src\models\boxes</Filter>
     </ClInclude>
     <ClInclude Include="src\models\coarsening\coarsening.h">
       <Filter>src\models\coarsening</Filter>
@@ -17039,6 +17195,9 @@
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\pixeling\pixeling.h">
+      <Filter>src\play\pixeling</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\plotting\plotting.h">
       <Filter>src\play\plotting</Filter>
     </ClInclude>
@@ -17159,6 +17318,9 @@
     <ClInclude Include="src\play\stances\stances.h">
       <Filter>src\play\stances</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\stenciling\stenciling.h">
+      <Filter>src\play\stenciling</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
     </ClInclude>
@@ -17215,6 +17377,9 @@
     </ClInclude>
     <ClInclude Include="src\play\trailing\trailing.h">
       <Filter>src\play\trailing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\trimming\trimming.h">
+      <Filter>src\play\trimming</Filter>
     </ClInclude>
     <ClInclude Include="src\play\tying\tying.h">
       <Filter>src\play\tying</Filter>
@@ -18095,6 +18260,9 @@
     <ClInclude Include="src\tests\clouds_tests\clouds_tests.h">
       <Filter>src\tests\clouds_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\coarse_tests\coarse_tests.h">
+      <Filter>src\tests\coarse_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\coarsening_tests\coarsening_tests.h">
       <Filter>src\tests\coarsening_tests</Filter>
     </ClInclude>
@@ -18551,6 +18719,12 @@
     <ClInclude Include="src\tests\imports_tests\imports_tests.h">
       <Filter>src\tests\imports_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\ink_tests\ink_tests.h">
+      <Filter>src\tests\ink_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\inking_tests\inking_tests.h">
+      <Filter>src\tests\inking_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h">
       <Filter>src\tests\inlining_tests</Filter>
     </ClInclude>
@@ -18937,6 +19111,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\pieces_tests\pieces_tests.h">
       <Filter>src\tests\pieces_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pixeling_tests\pixeling_tests.h">
+      <Filter>src\tests\pixeling_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\placeholding_tests\placeholding_tests.h">
       <Filter>src\tests\placeholding_tests</Filter>
@@ -19330,6 +19507,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\steadying_tests\steadying_tests.h">
       <Filter>src\tests\steadying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stencil_tests\stencil_tests.h">
+      <Filter>src\tests\stencil_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\step_tests\step_tests.h">
       <Filter>src\tests\step_tests</Filter>
@@ -20077,6 +20257,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\starter\starter.h">
       <Filter>src\workshop\starter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\stenciling\stenciling.h">
+      <Filter>src\workshop\stenciling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\suggesting\suggesting.h">
       <Filter>src\workshop\suggesting</Filter>

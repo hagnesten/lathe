@@ -48,7 +48,9 @@
 #include "tests/closure_tests/closure_tests.h"
 #include "tests/cloth_tests/cloth_tests.h"
 #include "tests/clouds_tests/clouds_tests.h"
+#include "tests/coarse_tests/coarse_tests.h"
 #include "tests/coarsening_tests/coarsening_tests.h"
+#include "tests/coats_tests/coats_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/coded_tests/coded_tests.h"
 #include "tests/collada_tests/collada_tests.h"
@@ -195,6 +197,8 @@
 #include "tests/iges_tests/iges_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/imports_tests/imports_tests.h"
+#include "tests/ink_tests/ink_tests.h"
+#include "tests/inking_tests/inking_tests.h"
 #include "tests/inlining_tests/inlining_tests.h"
 #include "tests/instances_tests/instances_tests.h"
 #include "tests/interface_tests/interface_tests.h"
@@ -316,6 +320,7 @@
 #include "tests/picture_kinds_tests/picture_kinds_tests.h"
 #include "tests/picture_tables_tests/picture_tables_tests.h"
 #include "tests/pieces_tests/pieces_tests.h"
+#include "tests/pixeling_tests/pixeling_tests.h"
 #include "tests/placeholding_tests/placeholding_tests.h"
 #include "tests/placement_tests/placement_tests.h"
 #include "tests/placing_tests/placing_tests.h"
@@ -596,7 +601,9 @@ void tests::areas_add ( suite& into ) {
 	closure_tests ( into );
 	cloth_tests ( into );
 	clouds_tests ( into );
+	coarse_tests ( into );
 	coarsening_tests ( into );
+	coats_tests ( into );
 	codec_tests ( into );
 	coded_tests ( into );
 	collada_tests ( into );
@@ -743,6 +750,8 @@ void tests::areas_add ( suite& into ) {
 	iges_tests ( into );
 	image_files_tests ( into );
 	imports_tests ( into );
+	ink_tests ( into );
+	inking_tests ( into );
 	inlining_tests ( into );
 	instances_tests ( into );
 	interface_tests ( into );
@@ -864,6 +873,7 @@ void tests::areas_add ( suite& into ) {
 	picture_kinds_tests ( into );
 	picture_tables_tests ( into );
 	pieces_tests ( into );
+	pixeling_tests ( into );
 	placeholding_tests ( into );
 	placement_tests ( into );
 	placing_tests ( into );
