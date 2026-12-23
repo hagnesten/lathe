@@ -17,6 +17,7 @@
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/views/curve/curve.h"
 #include "workshop/views/contour/contour.h"
+#include "workshop/views/masks/masks.h"
 #include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
@@ -468,6 +469,9 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 	if ( type == in.types.model_3d && field.name == "path" && !made.play.playing )
 		views_outfit ( made, in, one, pending );
 
+	if ( value.style == INSPECTOR_MASK )
+		views_mask_boxes ( made, in, field, value, pending );
+
 	if ( value.style == INSPECTOR_GRADIENT )
 		views_inspector_ramp ( made, value.key.get ( ), cell + field.offset, true, pending );
 
@@ -534,6 +538,18 @@ void workshop::views_inspector_played ( shell& made, const world::world& in, con
 
 	}
 
+	if ( value.style == INSPECTOR_MASK ) {
+
+		stock::list < stock::text > names;
+		int64_t mask = 0;
+
+		views_mask_names ( in, field.boxes, names );
+
+		if ( stock::scan_number ( shown.get ( ), shown.size ( ), mask ).fine )
+			shown = views_mask_brief ( static_cast < uint32_t > ( mask ), names );
+
+	}
+
 	if ( field.color && value.style == INSPECTOR_NUMBERS && value.parts.count ( ) == 4 ) {
 
 		float shade [ 4 ] = { };
@@ -594,6 +610,10 @@ void workshop::views_inspector_edit ( shell& made, const world::world& in, const
 
 		views_inspector_layers ( made, key, field, value.shown, pending );
 		gui::grow ( ui, place, 1.0f );
+
+	} else if ( value.style == INSPECTOR_MASK ) {
+
+		views_mask_drawer ( made, in, field, value );
 
 	} else if ( value.style == INSPECTOR_NAMED ) {
 
@@ -895,6 +915,9 @@ int32_t workshop::views_field_style ( const world::world& in, const world::field
 
 	if ( field.kind == world::field_kind::BOOLEAN && field.count == 1 )
 		return INSPECTOR_CHECK;
+
+	if ( field.boxes > 0 )
+		return INSPECTOR_MASK;
 
 	if ( !field.names.empty ( ) && field.count == 1 )
 		return INSPECTOR_NAMED;

@@ -83,7 +83,7 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, ring_size, .least = 256.0, .most = 4096.0, .tip = "How many texels each shadow picture is across; twice as many are twice as sharp and take four times the memory", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, contact, .least = 0.0, .most = 10.0, .tip = "How far to look for things so near that shadow pictures miss them, in meters; 0 is off" ),
 		ROWS_FIELD ( lathe::light_3d, size, .tip = "The width and height of an area light, times the entity's scale, or of the picture a sun repeats over the ground, in meters", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_AREA ),
-		ROWS_FIELD ( lathe::light_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers it lights, as a mask: 1, 2, 4 and so on, added up; 65535 is all sixteen" ),
+		ROWS_FIELD ( lathe::light_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers it lights; in a file a mask, 1, 2, 4 and so on, added up", .boxes = 16 ),
 		ROWS_FIELD ( lathe::light_3d, spare_2, .spare = true ),
 		ROWS_FIELD ( lathe::light_3d, shade, .asset = TYPES_ASSET_SHADE, .tip = "A picture the light shines through, or the .ies light profile of a real lamp", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_POINT | 1u << lathe::LIGHT_3D_SPOT )
 
@@ -238,7 +238,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::lit_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::lit_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers this mesh, model, sprite or particle effect is on, as a mask: 1, 2, 4 and so on, added up; only lights with one of them light it" )
+		ROWS_FIELD ( lathe::lit_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers this mesh, model, sprite or particle effect is on; only lights with one of them light it", .boxes = 16 )
 
 	};
 
@@ -289,6 +289,28 @@ namespace world {
 		ROWS_FIELD ( lathe::fog_3d, most, .least = 0.0, .most = 1.0, .tip = "How much of a far thing the fog may hide" ),
 		ROWS_FIELD ( lathe::fog_3d, sun, .least = 0.0, .most = 10.0, .tip = "How brightly the fog glows toward the sun" ),
 		ROWS_FIELD ( lathe::fog_3d, focus, .least = 1.0, .most = 1000.0, .tip = "How close to the sun that glow stays; higher is narrower" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::light_layers > [ ] = {
+
+		ROWS_FIELD ( lathe::light_layers, layer_1, .tip = "What light layer 1 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_2, .tip = "What light layer 2 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_3, .tip = "What light layer 3 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_4, .tip = "What light layer 4 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_5, .tip = "What light layer 5 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_6, .tip = "What light layer 6 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_7, .tip = "What light layer 7 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_8, .tip = "What light layer 8 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_9, .tip = "What light layer 9 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_10, .tip = "What light layer 10 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_11, .tip = "What light layer 11 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_12, .tip = "What light layer 12 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_13, .tip = "What light layer 13 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_14, .tip = "What light layer 14 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_15, .tip = "What light layer 15 is called in the inspector" ),
+		ROWS_FIELD ( lathe::light_layers, layer_16, .tip = "What light layer 16 is called in the inspector" )
 
 	};
 

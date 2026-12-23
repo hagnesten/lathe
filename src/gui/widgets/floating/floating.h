@@ -15,6 +15,8 @@ namespace gui {
 
 	void tip ( context& ui, int32_t at, const char* words );
 
+	bool drawer ( context& ui, const char* key, const char* shown, bool open, int32_t index = 0 );
+
 	bool choice ( context& ui, const char* key, const char* shown, const stock::list < stock::text >& options, int32_t& picked, int32_t index = 0 );
 
 	void floating ( context& ui );

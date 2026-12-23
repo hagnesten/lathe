@@ -2037,6 +2037,7 @@
     <ClCompile Include="src\workshop\views\leftovers\leftovers.cpp" />
     <ClCompile Include="src\workshop\views\log\log.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
+    <ClCompile Include="src\workshop\views\masks\masks.cpp" />
     <ClCompile Include="src\workshop\views\material\material.cpp" />
     <ClCompile Include="src\workshop\views\measure\measure.cpp" />
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp" />
@@ -4184,6 +4185,7 @@
     <ClInclude Include="src\workshop\views\leftovers\leftovers.h" />
     <ClInclude Include="src\workshop\views\log\log.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />
+    <ClInclude Include="src\workshop\views\masks\masks.h" />
     <ClInclude Include="src\workshop\views\material\material.h" />
     <ClInclude Include="src\workshop\views\measure\measure.h" />
     <ClInclude Include="src\workshop\views\mixer\mixer.h" />

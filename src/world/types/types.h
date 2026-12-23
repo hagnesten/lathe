@@ -187,6 +187,7 @@ namespace world {
 		stock::text words;
 		const char* tip = "";
 		uint32_t shown_for = 0;
+		int32_t boxes = 0;
 
 	};
 
@@ -280,6 +281,7 @@ namespace world {
 		int32_t liquid_3d = TYPES_NONE;
 		int32_t wind_3d = TYPES_NONE;
 		int32_t fog_3d = TYPES_NONE;
+		int32_t light_layers = TYPES_NONE;
 		int32_t beam_3d = TYPES_NONE;
 		int32_t mist_3d = TYPES_NONE;
 		int32_t decal_3d = TYPES_NONE;

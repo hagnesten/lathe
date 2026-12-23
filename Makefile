@@ -2071,6 +2071,7 @@ SOURCES = \
 	src/workshop/views/leftovers/leftovers.cpp \
 	src/workshop/views/log/log.cpp \
 	src/workshop/views/machine/machine.cpp \
+	src/workshop/views/masks/masks.cpp \
 	src/workshop/views/material/material.cpp \
 	src/workshop/views/measure/measure.cpp \
 	src/workshop/views/mixer/mixer.cpp \
@@ -4233,6 +4234,7 @@ HEADERS = \
 	src/workshop/views/leftovers/leftovers.h \
 	src/workshop/views/log/log.h \
 	src/workshop/views/machine/machine.h \
+	src/workshop/views/masks/masks.h \
 	src/workshop/views/material/material.h \
 	src/workshop/views/measure/measure.h \
 	src/workshop/views/mixer/mixer.h \

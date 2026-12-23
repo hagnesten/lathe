@@ -209,10 +209,75 @@ void tests::dressing_numbers_stand_in_columns ( check& report ) {
 
 }
 
-void tests::dressing_tests ( suite& into ) {
+void tests::dressing_press ( dressing_bench& bench, const char* label ) {
 
+	gui::pointer_state pointer;
+	int32_t row = dressing_row ( bench, label );
+
+	if ( row == NODES_NONE )
+		return;
+
+	const gui::node& box = bench.made.ui.nodes [ bench.made.ui.nodes [ bench.made.ui.nodes [ row ].first ].next ];
+
+	pointer.x = box.x + box.width * 0.5f;
+	pointer.y = box.y + box.height * 0.5f;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		pointer.down = i == 1;
+		workshop::shell_frame ( bench.made, 1920.0f, 1080.0f, pointer );
+
+	}
+
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+}
+
+void tests::dressing_layers_have_boxes ( check& report ) {
+
+	dressing_bench bench;
+	const char* pressed [ 5 ] = { "Layers", "Layer 1", "All", "All", "Actors" };
+	const uint32_t masks [ 5 ] = { 2, 3, 65535, 0, 2 };
+
+	dressing_open ( bench );
+	workshop::journal_set ( bench.scene.doc, bench.entity, "lit_3d.layers", "2" );
+	report.expect ( workshop::journal_set ( bench.scene.doc, workshop::journal_create ( bench.scene.doc ), "light_layers.layer_2", "Actors" ), "the second layer gets a name" );
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+	int32_t row = dressing_row ( bench, "Layers" );
+
+	if ( !report.expect ( row != NODES_NONE && dressing_row ( bench, "Layer 1" ) == NODES_NONE, "the inspector shows the layers in one row" ) )
+		return;
+
+	report.expect ( bench.made.ui.nodes [ bench.made.ui.nodes [ bench.made.ui.nodes [ row ].first ].next ].words == "Actors", "with the name of the one that is ticked" );
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		if ( !report.expect ( dressing_row ( bench, pressed [ i ] ) != NODES_NONE, stock::writer ( ).add ( "there is a row called " ).add ( pressed [ i ] ).get ( ) ) )
+			return;
+
+		dressing_press ( bench, pressed [ i ] );
+
+		const lathe::lit_3d* now = reinterpret_cast < const lathe::lit_3d* > ( world::world_read ( bench.scene.game, workshop::journal_entity ( bench.scene.doc, bench.entity ), bench.scene.game.types.lit_3d ) );
+
+		if ( !report.expect ( now && now->layers == masks [ i ], stock::writer ( ).add ( "after a press on " ).add ( pressed [ i ] ).add ( " the mask is " ).number ( now ? now->layers : 0u ).add ( "; the last action was " ).add ( bench.made.log.empty ( ) ? stock::text ( "none" ) : bench.made.log.back ( ) ).get ( ) ) )
+			return;
+
+	}
+
+	for ( int32_t w = 0; w < 2; w++ ) {
+
+		dressing_frame ( bench, w == 0 ? 1920.0f : 1100.0f, w == 0 ? 1080.0f : 700.0f );
+		dressing_rows_are_even ( report, bench, "Actors", 18 );
+
+	}
+
+}
+
+void tests::dressing_tests ( suite& into ) {
 	into.add ( "dressing_lights_show_only_their_fields", dressing_lights_show_only_their_fields );
 	into.add ( "dressing_camera_effects_line_up", dressing_camera_effects_line_up );
 	into.add ( "dressing_numbers_stand_in_columns", dressing_numbers_stand_in_columns );
+	into.add ( "dressing_layers_have_boxes", dressing_layers_have_boxes );
 
 }

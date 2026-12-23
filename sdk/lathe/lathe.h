@@ -2981,6 +2981,27 @@ namespace lathe {
 
 	};
 
+	struct light_layers {
+
+		text layer_1;
+		text layer_2;
+		text layer_3;
+		text layer_4;
+		text layer_5;
+		text layer_6;
+		text layer_7;
+		text layer_8;
+		text layer_9;
+		text layer_10;
+		text layer_11;
+		text layer_12;
+		text layer_13;
+		text layer_14;
+		text layer_15;
+		text layer_16;
+
+	};
+
 	struct beam_3d {
 
 		float sun = 1.0f;

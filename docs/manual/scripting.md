@@ -49,6 +49,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `decal_3d` | A picture or material laid over the surfaces inside a box: `picture`, `color`, `size`, `metal`, `rough`, `turn`, `soft`, `order`; see [play.md](play.md#decals) |
 | `fog_3d` | Fog over a 3D scene: `color`, `density`, `halves`, `start`, `most`, `sun`, `focus`; see [play.md](play.md#fog) |
 | `beam_3d` | Lights that show in the fog: `sun`, `lamps`, `forward`, `reach`, `steps`; see [play.md](play.md#light-in-fog) |
+| `light_layers` | Names for the sixteen light layers: `layer_1` to `layer_16`; see [play.md](play.md#lamps) |
 | `mist_3d` | Fog in one place: `shape`, `size`, `color`, `density`, `soft`, `uneven`, `puffs`, `drift`; see [play.md](play.md#light-in-fog) |
 | `liquid_3d` | A liquid held by a closed mesh or model: `fill`, `sway`, `pace`, `damping`, `top`; see [materials.md](materials.md#liquids) |
 | `finish_3d` | The paint, wear and stickers of one item: `paint`, `wear`, `seed`, `detail`, `sticker_1` to `sticker_4` and their places; see [materials.md](materials.md#finishes) |

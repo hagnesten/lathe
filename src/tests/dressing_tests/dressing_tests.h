@@ -35,6 +35,10 @@ namespace tests {
 
 	void dressing_numbers_stand_in_columns ( check& report );
 
+	void dressing_press ( dressing_bench& bench, const char* label );
+
+	void dressing_layers_have_boxes ( check& report );
+
 	void dressing_tests ( suite& into );
 
 }

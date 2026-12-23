@@ -13,6 +13,19 @@ void gui::tip ( context& ui, int32_t at, const char* words ) {
 
 }
 
+bool gui::drawer ( context& ui, const char* key, const char* shown, bool open, int32_t index ) {
+
+	int32_t at = nodes_add ( ui, node_kind::CHOICE, key, index );
+
+	ui.nodes [ at ].words = stock::text ( shown );
+	ui.nodes [ at ].padding = ui.look ? ui.look->space : 8.0f;
+	ui.nodes [ at ].want_height = ui.look ? ui.look->control_height : 28.0f;
+	ui.nodes [ at ].selected = open;
+
+	return nodes_press ( ui, at );
+
+}
+
 bool gui::choice ( context& ui, const char* key, const char* shown, const stock::list < stock::text >& options, int32_t& picked, int32_t index ) {
 
 	int32_t at = nodes_add ( ui, node_kind::CHOICE, key, index );

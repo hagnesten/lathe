@@ -40,6 +40,7 @@ namespace world {
 		double most = 0.0;
 		const char* tip = "";
 		uint32_t shown_for = 0;
+		int32_t boxes = 0;
 		bool spare = false;
 
 	};

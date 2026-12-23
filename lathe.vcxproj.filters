@@ -6685,6 +6685,9 @@
     <Filter Include="src\workshop\views\machine">
       <UniqueIdentifier>{97F8D30F-3BA5-9866-9255-7EF4AC314555}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\masks">
+      <UniqueIdentifier>{D65B0D14-A97A-7DBD-49EB-73692940A6B2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\material">
       <UniqueIdentifier>{A09120A6-3DC8-A23B-446B-3E89BC0FD1F3}</UniqueIdentifier>
     </Filter>
@@ -13016,6 +13019,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\machine\machine.cpp">
       <Filter>src\workshop\views\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\masks\masks.cpp">
+      <Filter>src\workshop\views\masks</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\material\material.cpp">
       <Filter>src\workshop\views\material</Filter>
@@ -19453,6 +19459,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\machine\machine.h">
       <Filter>src\workshop\views\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\masks\masks.h">
+      <Filter>src\workshop\views\masks</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\material\material.h">
       <Filter>src\workshop\views\material</Filter>
