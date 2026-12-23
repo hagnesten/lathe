@@ -39,6 +39,10 @@ namespace tests {
 
 	void timing_seed_is_kept_and_reaches_the_game ( check& report );
 
+	int32_t timing_play_joints ( int32_t joints, int32_t authored_joints );
+
+	void timing_posed_joints_are_kept_and_reach_the_game ( check& report );
+
 	void timing_tests ( suite& into );
 
 }

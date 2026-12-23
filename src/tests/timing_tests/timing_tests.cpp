@@ -500,6 +500,46 @@ void tests::timing_seed_is_kept_and_reaches_the_game ( check& report ) {
 
 }
 
+int32_t tests::timing_play_joints ( int32_t joints, int32_t authored_joints ) {
+
+	world::world authored;
+	play::play_state play;
+	stock::list < code::module_entry > none;
+	lathe::pace_budget budget;
+
+	world::world_start ( authored );
+	budget.joints = authored_joints;
+
+	if ( authored_joints != 0 )
+		stock::bytes_copy ( world::resource_add ( authored, authored.types.pace_budget ), &budget, sizeof ( lathe::pace_budget ) );
+
+	play.time.posed_joints = joints;
+
+	if ( !play::play_start ( play, authored, none ) || !world::cells_resource ( *play.in, play.in->types.pace_budget, budget ) )
+		return -1;
+
+	return budget.joints;
+
+}
+
+void tests::timing_posed_joints_are_kept_and_reach_the_game ( check& report ) {
+
+	play::timing set;
+	play::timing back;
+	stock::lines_writer written;
+	stock::lines_document document;
+	stock::text why;
+
+	report.expect ( play::timing_set ( set, stock::text ( "posed_joints" ), stock::text ( "3000" ), why ) && set.posed_joints == 3000, "the most joints posed in a tick is set by name" );
+	play::timing_write ( set, written );
+	report.expect ( stock::lines_read ( written.out.get ( ), written.out.size ( ), document ) && play::timing_read ( document, 0, back, why ) && back.posed_joints == 3000, "and is kept in the file" );
+	report.expect ( !play::timing_set ( set, stock::text ( "posed_joints" ), stock::text ( "-1" ), why ) && !play::timing_set ( set, stock::text ( "posed_joints" ), stock::text ( "4294967297" ), why ) && !play::timing_set ( set, stock::text ( "posed_joints" ), stock::text ( "many" ), why ) && set.posed_joints == 3000, "a negative number, one past the most and a word are refused, and nothing changes" );
+	report.expect ( timing_play_joints ( 0, 0 ) == -1, "a game without a limit gets no resource, so its state hashes as before" );
+	report.expect ( timing_play_joints ( 3000, 0 ) == 3000, "play starts with the project's limit" );
+	report.expect ( timing_play_joints ( 3000, 500 ) == 500, "and a world that brings its own keeps it" );
+
+}
+
 void tests::timing_tests ( suite& into ) {
 
 	into.add ( "timing_settings_read_write_and_refuse", timing_settings_read_write_and_refuse );
@@ -511,5 +551,6 @@ void tests::timing_tests ( suite& into ) {
 	into.add ( "timing_system_rules_are_kept_and_applied", timing_system_rules_are_kept_and_applied );
 	into.add ( "timing_system_set_writes_the_project", timing_system_set_writes_the_project );
 	into.add ( "timing_seed_is_kept_and_reaches_the_game", timing_seed_is_kept_and_reaches_the_game );
+	into.add ( "timing_posed_joints_are_kept_and_reach_the_game", timing_posed_joints_are_kept_and_reach_the_game );
 
 }

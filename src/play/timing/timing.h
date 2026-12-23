@@ -18,6 +18,7 @@
 #define TIMING_EVERY_MOST 1000
 #define TIMING_SEED 1
 #define TIMING_SEED_NEW 0
+#define TIMING_POSED_JOINTS_MOST 1000000
 
 namespace play {
 
@@ -38,6 +39,7 @@ namespace play {
 		bool smooth = true;
 		bool by_sound = false;
 		int64_t seed = TIMING_SEED;
+		int32_t posed_joints = 0;
 		input::moment_rules moments;
 		stock::list < system_rule > rules;
 

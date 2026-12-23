@@ -53,7 +53,7 @@ bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most;
 
 }
 
@@ -99,6 +99,14 @@ bool play::timing_check ( const timing& with, stock::text& why ) {
 
 	}
 
+	if ( with.posed_joints < 0 || with.posed_joints > TIMING_POSED_JOINTS_MOST ) {
+
+		why = stock::text ( stock::writer ( ).add ( "a tick poses up to " ).number ( TIMING_POSED_JOINTS_MOST ).add ( " joints, 0 for no limit" ).get ( ) );
+
+		return false;
+
+	}
+
 	return true;
 
 }
@@ -130,6 +138,14 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 
 		stock::lines_word ( out, "seed" );
 		stock::lines_integer ( out, with.seed );
+
+		if ( with.posed_joints > 0 ) {
+
+			stock::lines_word ( out, "posed_joints" );
+			stock::lines_integer ( out, with.posed_joints );
+
+		}
+
 		stock::lines_end ( out );
 
 	}
@@ -361,9 +377,13 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.seed = value->integer;
 
+		} else if ( stock::lines_word_is ( document, line, at, "posed_joints" ) && whole ) {
+
+			out.posed_joints = static_cast < int32_t > ( stock::clamp ( value->integer, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( TIMING_POSED_JOINTS_MOST + 1 ) ) );
+
 		} else {
 
-			why = stock::text ( "simulation knows rate, catch_up, changes and seed as whole numbers, speed, and smooth, sub_tick and by_sound as 0 or 1" );
+			why = stock::text ( "simulation knows rate, catch_up, changes, seed and posed_joints as whole numbers, speed, and smooth, sub_tick and by_sound as 0 or 1" );
 
 			return false;
 
@@ -377,7 +397,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed";
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints";
 
 }
 
@@ -446,9 +466,13 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 		changed.moments.most = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( 0 ), static_cast < int64_t > ( LATHE_INPUT_EVENTS + 1 ) ) );
 
+	} else if ( field == "posed_joints" ) {
+
+		changed.posed_joints = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( TIMING_POSED_JOINTS_MOST + 1 ) ) );
+
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes and seed" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed and posed_joints" );
 
 		return false;
 

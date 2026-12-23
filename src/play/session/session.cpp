@@ -141,6 +141,18 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	}
 
+	if ( fresh && state.time.posed_joints > 0 && !world::resource_read ( *state.in, state.in->types.pace_budget ) ) {
+
+		lathe::pace_budget budget;
+		uint8_t* cell = world::resource_add ( *state.in, state.in->types.pace_budget );
+
+		budget.joints = state.time.posed_joints;
+
+		if ( cell )
+			stock::bytes_copy ( cell, &budget, sizeof ( lathe::pace_budget ) );
+
+	}
+
 	state.playing = true;
 	state.paused = false;
 	state.ticks = fresh ? 0 : step.number;

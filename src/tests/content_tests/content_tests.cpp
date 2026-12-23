@@ -414,7 +414,7 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 
 	report.expect ( setting, "and settings, which open the Settings view at their page" );
 
-	const char* titles [ ] = { "HDR", "Mixer", "Sub-tick input", "Changes a tick", "Random seed", net::rules_settings [ 0 ].title, net::rules_worded [ 0 ].title };
+	const char* titles [ ] = { "HDR", "Mixer", "Sub-tick input", "Changes a tick", "Random seed", "Posed joints", net::rules_settings [ 0 ].title, net::rules_worded [ 0 ].title };
 
 	for ( const char* title : titles ) {
 

@@ -1431,7 +1431,7 @@ A `pace_3d` on a character lets it be posed less often the farther it is from th
 
 The other fields say how it is doing: `every` is how many ticks it waits now, `since` how many have passed since its last pose. Characters take turns, so a crowd does not pose all at once. A character that is limp, getting up or flinching is posed on every tick, and with no camera in the world so is everyone.
 
-`joints` in the `pace_budget` resource caps the joints posed in a tick, over all characters; it is 0, no limit, until a system sets it. When they would be more, the farthest characters with a `pace_3d` wait twice as long, then the next farthest, and so on around until it fits or all wait as long as they may.
+**Posed joints** on the Project page of the Settings view, or `project_set field=posed_joints value=3000`, caps the joints posed in a tick, over all characters; 0 is no limit. The game starts with it as `joints` in the `pace_budget` resource, which a system can change as it plays. When they would be more, the farthest characters with a `pace_3d` wait twice as long, then the next farthest, and so on around until it fits or all wait as long as they may.
 
 Sixteen characters of 61 joints near a camera with a budget of 366 pose 366 joints a tick instead of 976, the nearest on every second tick and the farthest on every fourth. Hits against a character are tested against its newest pose.
 

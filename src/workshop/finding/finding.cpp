@@ -270,6 +270,7 @@ void workshop::finding_settings ( const char* query, bool project, stock::list <
 		{ "Sub-tick input", "subtick moment inside a tick" },
 		{ "Changes a tick", "sub-tick subtick input most" },
 		{ "Random seed", "repeat same numbers luck" },
+		{ "Posed joints", "animation budget characters crowd most" },
 		{ "Systems", "every off rate per system" }
 	};
 
