@@ -22,6 +22,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/throws/throws.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 bool code::expressions_store ( translation& t, int32_t address, int32_t type, const bit_span& bits, const operand& value, int32_t place ) {
 
@@ -315,6 +316,9 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 		return expressions_bad ( );
 
 	}
+
+	if ( vectors_is ( t, given.type ) )
+		return vectors_unary ( t, mark, given, place );
 
 	operand value = bitfields_promoted ( t, given );
 

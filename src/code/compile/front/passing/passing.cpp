@@ -5,6 +5,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 code::ir_type code::passing_integer ( int64_t size ) {
 
@@ -44,7 +45,7 @@ int64_t code::passing_result_room ( const passed_shape& shape ) {
 
 bool code::passing_by_address ( translation& t, int32_t type ) {
 
-	return types_is_record ( t.types, type ) || lower_type ( t, type ) == ir_type::I128;
+	return types_is_record ( t.types, type ) || lower_type ( t, type ) == ir_type::I128 || ( vectors_is ( t, type ) && t.module.system == os::system_kind::WINDOWS );
 
 }
 
@@ -72,6 +73,15 @@ bool code::passing_classify ( translation& t, int32_t type, int64_t offset, pass
 
 	if ( offset % scopes_align ( t, type ) != 0 )
 		return false;
+
+	if ( one.kind == type_kind::VECTOR ) {
+
+		classes [ 0 ] = classes [ 0 ] > passed_class::FLOATS ? classes [ 0 ] : passed_class::FLOATS;
+		classes [ 1 ] = classes [ 1 ] > passed_class::CARRIED ? classes [ 1 ] : passed_class::CARRIED;
+
+		return true;
+
+	}
 
 	if ( one.kind != type_kind::RECORD ) {
 
@@ -121,6 +131,15 @@ void code::passing_words ( translation& t, int32_t type, passed_shape& out ) {
 
 	out.count = 0;
 
+	if ( classes [ 1 ] == passed_class::CARRIED ) {
+
+		out.words [ out.count++ ] = ir_type::V128;
+		out.kind = passed_kind::WORDS;
+
+		return;
+
+	}
+
 	for ( int32_t i = 0; i * PASSING_WORD < size; i++ ) {
 
 		int64_t left = size - i * PASSING_WORD;
@@ -148,6 +167,9 @@ code::passed_shape code::passing_shape ( translation& t, int32_t type ) {
 	if ( !made.addressed ) {
 
 		made.words [ 0 ] = lower_type ( t, type );
+
+		if ( made.words [ 0 ] == ir_type::V128 )
+			made.size = made.align = PASSING_STACK_ALIGN;
 
 		if ( linux && ( made.words [ 0 ] == ir_type::I8 || made.words [ 0 ] == ir_type::I16 ) )
 			made.widened = types_is_signed ( t.types, type ) ? ir_op::EXTEND_S : ir_op::EXTEND_U;

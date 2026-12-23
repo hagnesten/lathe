@@ -13,6 +13,7 @@ namespace code {
 	enum class passed_class : uint8_t {
 
 		PADDING,
+		CARRIED,
 		FLOATS,
 		INTEGERS
 

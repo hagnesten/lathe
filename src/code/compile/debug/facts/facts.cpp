@@ -206,6 +206,7 @@ void code::facts_describe ( facts_gathering& g, int32_t index ) {
 			break;
 
 		case type_kind::ARRAY:
+		case type_kind::VECTOR:
 			made.kind = fact_kind::ARRAY;
 			made.base = facts_type ( g, one.base );
 			made.length = one.length;

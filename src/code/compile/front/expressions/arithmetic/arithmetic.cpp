@@ -9,6 +9,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 code::operand code::expressions_logical ( translation& t, bool is_and, const operand& left, int32_t least, int32_t place ) {
 
@@ -192,6 +193,9 @@ double code::expressions_fold_real ( ir_op op, double a, double b, bool single )
 
 code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, const operand& given_left, const operand& given_right, int32_t place ) {
 
+	if ( vectors_is ( t, given_left.type ) || vectors_is ( t, given_right.type ) )
+		return vectors_binary ( t, mark, given_left, given_right, false, place );
+
 	operand left = bitfields_promoted ( t, given_left );
 	operand right = bitfields_promoted ( t, given_right );
 	bool left_pointer = types_is_pointer ( t.types, left.type );
@@ -352,6 +356,9 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 }
 
 code::operand code::expressions_compare ( translation& t, uint32_t mark, const operand& given_left, const operand& given_right, int32_t place ) {
+
+	if ( vectors_is ( t, given_left.type ) || vectors_is ( t, given_right.type ) )
+		return vectors_binary ( t, mark, given_left, given_right, true, place );
 
 	operand left = bitfields_promoted ( t, given_left );
 	operand right = bitfields_promoted ( t, given_right );

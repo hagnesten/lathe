@@ -15,6 +15,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/declarations/templated/templated.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 void code::declarations_unit ( translation& t ) {
 
@@ -266,7 +267,7 @@ void code::declarations_one ( translation& t, bool member ) {
 			if ( given.defined_type )
 				linkage_name_type ( t, named.type, named.name );
 
-			t.symbols [ made ].type = declarations_full_type ( t, named );
+			t.symbols [ made ].type = vectors_aligned ( t, declarations_full_type ( t, named ), named.marks.align );
 
 		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
 

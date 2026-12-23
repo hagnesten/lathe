@@ -60,6 +60,8 @@ namespace code {
 
 	void mangle_qualifiers ( uint8_t qualifiers, stock::writer& out );
 
+	void mangle_vector ( translation& t, mangle_state& state, const type_entry& shape, stock::writer& out );
+
 	void mangle_type ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
 
 	void mangle_pointer ( uint8_t qualifiers, stock::writer& out );

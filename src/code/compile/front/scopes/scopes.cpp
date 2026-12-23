@@ -399,6 +399,13 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 
 			break;
 
+		case type_kind::VECTOR:
+
+			scopes_write_type ( t, one.base, out );
+			out.add ( " __attribute__((vector_size(" ).number ( types_builtin_size ( t.types, type ) ).add ( ")))" );
+
+			break;
+
 		case type_kind::FUNCTION:
 
 			scopes_write_type ( t, one.base, out );
@@ -574,6 +581,10 @@ int32_t code::scopes_align ( translation& t, int32_t type ) {
 		case type_kind::MEMBER:
 
 			return member_pointers_calls ( t, type ) || t.module.system == os::system_kind::LINUX ? 8 : 4;
+
+		case type_kind::VECTOR:
+
+			return one.entity > 0 ? one.entity : types_builtin_size ( t.types, type );
 
 		default: {
 

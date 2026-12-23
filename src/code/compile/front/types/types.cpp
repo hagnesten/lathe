@@ -585,6 +585,9 @@ int32_t code::types_rank ( type_kind kind ) {
 
 int32_t code::types_builtin_size ( const type_table& table, int32_t type ) {
 
+	if ( types_kind ( table, type ) == type_kind::VECTOR )
+		return static_cast < int32_t > ( types_at ( table, type ).length ) * types_builtin_size ( table, types_at ( table, type ).base );
+
 	switch ( types_kind ( table, type ) ) {
 
 		case type_kind::BOOL: case type_kind::CHAR: case type_kind::SCHAR: case type_kind::UCHAR: case type_kind::CHAR8: return 1;

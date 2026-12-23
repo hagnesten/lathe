@@ -13,6 +13,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/bases/bases.h"
+#include "code/compile/front/vectors/vectors.h"
 
 code::operand code::convert_constant ( int32_t type, int64_t number ) {
 
@@ -236,7 +237,7 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 		return from;
 
 	made.kind = operand_kind::VALUE;
-	made.type = types_unqualified ( t.types, from.type );
+	made.type = vectors_plain ( t, types_unqualified ( t.types, from.type ) );
 	made.global = -1;
 	made.value = lower_load ( t, from.bits.count > 0 ? bitfields_unit ( from.bits ) : lower_type ( t, from.type ), from.value );
 
@@ -713,6 +714,17 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 	}
 
+	if ( vectors_match ( t, source, target, cast ) ) {
+
+		operand made = from;
+
+		made.type = vectors_plain ( t, target );
+		made.lvalue = false;
+
+		return made;
+
+	}
+
 	if ( to_kind == type_kind::VOID && cast ) {
 
 		operand made;
@@ -1096,6 +1108,9 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 
 	if ( source == target )
 		return CONVERT_EXACT;
+
+	if ( vectors_match ( t, source, target, false ) )
+		return types_at ( t.types, source ).base == target_entry.base ? CONVERT_EXACT : CONVERT_STANDARD;
 
 	type_kind from_kind = types_kind ( t.types, source );
 	type_kind to_kind = target_entry.kind;

@@ -433,6 +433,36 @@ void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, s
 
 }
 
+void code::mangle_vector ( translation& t, mangle_state& state, const type_entry& shape, stock::writer& out ) {
+
+	type_kind lane = types_kind ( t.types, shape.base );
+	stock::writer named;
+
+	if ( lane == type_kind::FLOAT || lane == type_kind::DOUBLE || lane == type_kind::LLONG ) {
+
+		named.add ( lane == type_kind::FLOAT ? "__m128" : lane == type_kind::DOUBLE ? "__m128d" : "__m128i" );
+
+	} else {
+
+		mangle_state inner;
+
+		named.add ( "?$__vector@" );
+		mangle_type ( t, inner, shape.base, named );
+		named.add ( "$0" );
+		mangle_number ( shape.length, named );
+
+	}
+
+	out.letter ( lane == type_kind::DOUBLE ? 'U' : 'T' );
+	mangle_piece ( state, named.get ( ), named.size ( ), out );
+
+	if ( named.get ( ) [ 0 ] == '?' )
+		mangle_piece ( state, "__clang", 7, out );
+
+	out.letter ( '@' );
+
+}
+
 void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
 
 	const type_entry one = types_at ( t.types, type );
@@ -546,6 +576,12 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 			return;
 
+		case type_kind::VECTOR:
+
+			mangle_vector ( t, state, one, out );
+
+			return;
+
 		case type_kind::ARRAY:
 
 			out.letter ( 'Q' );
@@ -649,7 +685,7 @@ void code::mangle_result ( translation& t, mangle_state& state, int32_t type, st
 
 	}
 
-	if ( one.kind == type_kind::RECORD || one.kind == type_kind::ENUM || ( one.qualifiers != 0 && one.kind != type_kind::POINTER ) ) {
+	if ( one.kind == type_kind::RECORD || one.kind == type_kind::ENUM || one.kind == type_kind::VECTOR || ( one.qualifiers != 0 && one.kind != type_kind::POINTER ) ) {
 
 		out.letter ( '?' );
 		mangle_qualifiers ( one.qualifiers, out );

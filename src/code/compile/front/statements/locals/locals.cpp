@@ -19,6 +19,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 void code::statements_name ( translation& t, int32_t index ) {
 
@@ -199,7 +200,7 @@ void code::statements_declaration ( translation& t ) {
 			if ( given.defined_type )
 				linkage_name_type ( t, named.type, named.name );
 
-			t.symbols [ made ].type = declarations_full_type ( t, named );
+			t.symbols [ made ].type = vectors_aligned ( t, declarations_full_type ( t, named ), named.marks.align );
 
 		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
 

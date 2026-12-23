@@ -403,12 +403,30 @@ void code::read_attribute_list ( translation& t, attribute_set& out ) {
 		else if ( given && name == "uuid" && read_peek ( t, 1 ).kind == token_kind::STRING )
 			out.uuid = t.at + 1;
 
+		else if ( given && name == "vector_size" )
+			out.vector = read_vector_size ( t );
+
 		if ( read_mark ( t, "(" ) )
 			read_skip_balanced ( t );
 
 	}
 
 	t.at = close + 1;
+
+}
+
+int32_t code::read_vector_size ( translation& t ) {
+
+	int32_t close = read_close_of ( t, t.at );
+	operand value;
+
+	t.at++;
+
+	bool fine = !t.pattern && expressions_constant ( t, value );
+
+	t.at = close + 1;
+
+	return fine ? static_cast < int32_t > ( value.number ) : 0;
 
 }
 
@@ -453,6 +471,9 @@ void code::read_join ( attribute_set& into, const attribute_set& from ) {
 
 	if ( from.uuid >= 0 )
 		into.uuid = from.uuid;
+
+	if ( from.vector != 0 )
+		into.vector = from.vector;
 
 	if ( !from.section.empty ( ) )
 		into.section = from.section;

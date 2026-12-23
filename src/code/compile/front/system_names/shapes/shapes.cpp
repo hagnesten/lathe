@@ -77,6 +77,13 @@ int32_t code::shape_type ( translation& t, name_tree& tree, int32_t type ) {
 
 			break;
 
+		case type_kind::VECTOR:
+
+			name_letters ( tree, node, stock::writer ( ).add ( "Dv" ).number ( one.length ).letter ( '_' ) );
+			name_child ( tree, node, shape_type ( t, tree, one.base ) );
+
+			break;
+
 		case type_kind::ARRAY:
 
 			name_letters ( tree, node, "A" );

@@ -20,6 +20,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/optimize/optimize.h"
+#include "code/compile/front/vectors/vectors.h"
 
 code::operand code::expressions_sizeof ( translation& t ) {
 
@@ -151,6 +152,11 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::NOT_A_NUMBER: return expressions_not_a_number ( t, called );
 		case supplied_kind::INFINITE: return convert_real ( types_builtin ( supplied_letter ( called.shape [ 0 ] ) ), __builtin_inf ( ) );
 		case supplied_kind::BITS: return expressions_bits ( t, called, place );
+		case supplied_kind::LANES_SHUFFLED:
+		case supplied_kind::LANES_CONVERTED:
+		case supplied_kind::LANES_ROOT:
+			return vectors_supplied ( t, called.kind, place );
+
 		case supplied_kind::SAME_BITS: return expressions_same_bits ( t, place );
 		case supplied_kind::CHECKED: return expressions_checked ( t, called, place );
 		case supplied_kind::REST_START: return expressions_rest_start ( t, place );

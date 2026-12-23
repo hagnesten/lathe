@@ -3,7 +3,7 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define SUPPLIED_COUNT 221
+#define SUPPLIED_COUNT 224
 #define SUPPLIED_STRICT_ORDER 5
 
 namespace code {
@@ -18,6 +18,9 @@ namespace code {
 		STOP,
 		FAST_FAIL,
 		SAME_BITS,
+		LANES_SHUFFLED,
+		LANES_CONVERTED,
+		LANES_ROOT,
 		BITS,
 		CHECKED,
 		FRAME,

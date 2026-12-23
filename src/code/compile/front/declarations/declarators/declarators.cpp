@@ -7,6 +7,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 int32_t code::declarations_member_star ( const translation& t, int32_t from ) {
 
@@ -318,6 +319,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 	read_join ( out.marks, read_attributes ( t ) );
 	declarations_suffixes ( t, out.type, out, 0 );
 	read_join ( out.marks, read_attributes ( t ) );
+	out.type = vectors_of ( t, out.type, out.marks.vector, out.place );
 	t.current = saved;
 	read_leave ( t );
 

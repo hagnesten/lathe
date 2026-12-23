@@ -9,6 +9,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 bool code::declarations_explicit ( translation& t, specifiers& out ) {
 
@@ -325,7 +326,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 	}
 
 	if ( out.type != 0 )
-		out.type = types_qualified ( t.types, out.type, out.qualifiers );
+		out.type = vectors_of ( t, types_qualified ( t.types, out.type, out.qualifiers ), out.marks.vector, out.place );
 
 	return true;
 

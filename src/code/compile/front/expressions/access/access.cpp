@@ -17,6 +17,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 code::operand code::expressions_member ( translation& t, const operand& object, bool arrow, int32_t place ) {
 
@@ -354,6 +355,9 @@ code::operand code::expressions_subscript ( translation& t, const operand& base,
 }
 
 code::operand code::expressions_index ( translation& t, const operand& given, const operand& index, int32_t place ) {
+
+	if ( vectors_is ( t, given.type ) )
+		return vectors_index ( t, given, index, place );
 
 	operand base = convert_value ( t, given );
 	operand offset = convert_value ( t, index );

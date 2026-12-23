@@ -12,6 +12,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/traits/traits.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 bool code::aggregates_braced ( translation& t, const init_place& at, int32_t type, int32_t place ) {
 
@@ -56,7 +57,7 @@ bool code::aggregates_braced ( translation& t, const init_place& at, int32_t typ
 
 	if ( one.kind == type_kind::ARRAY && read_peek ( t ).kind == token_kind::STRING && initialize_is_text ( t, types_unqualified ( t.types, type ), 0 ) )
 		initialize_from ( t, at, type, expressions_assignment ( t ), place );
-	else if ( one.kind == type_kind::ARRAY )
+	else if ( one.kind == type_kind::ARRAY || one.kind == type_kind::VECTOR )
 		fine = aggregates_array ( t, at, type, from, true, place );
 	else if ( one.kind == type_kind::RECORD )
 		fine = aggregates_record ( t, at, one.entity, from, true, place );
@@ -231,6 +232,9 @@ bool code::aggregates_takes ( translation& t, int32_t type, const operand& value
 	if ( one.kind == type_kind::ARRAY )
 		return value.kind == operand_kind::ADDRESS && initialize_is_text ( t, types_unqualified ( t.types, type ), value.type );
 
+	if ( one.kind == type_kind::VECTOR )
+		return convert_standard_rank ( t, value, type ) != CONVERT_NONE;
+
 	if ( one.kind != type_kind::RECORD || initialize_constructors ( t, type ) >= 0 || convert_same_unqualified ( t, value.type, type ) || convert_base_offset ( t, value.type, type, false, offset ) )
 		return true;
 
@@ -252,7 +256,7 @@ bool code::aggregates_element ( translation& t, const init_place& at, int32_t ty
 
 	}
 
-	if ( types_kind ( t.types, type ) == type_kind::ARRAY )
+	if ( types_kind ( t.types, type ) == type_kind::ARRAY || vectors_is ( t, type ) )
 		return aggregates_array ( t, at, type, from, false, place );
 
 	return aggregates_record ( t, at, types_at ( t.types, types_unqualified ( t.types, type ) ).entity, from, false, place );
