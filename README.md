@@ -13,14 +13,14 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 **Runtime**
 - A world of entities stored in 16 KB chunks, queried by systems that the scheduler spreads over a work-stealing job pool. Any system, the engine's included, can run once every few ticks or be turned off per project.
 - A fixed tick at the project's rate (60 a second by default, anything from 1 to 1000) that gives the same bits on Windows and Linux, in Debug and Release, so snapshots, replays and rewind are exact; frames draw between the last two ticks, so motion stays smooth at any rate.
-- Scenes with stable ids, several open at once.
+- Scenes with stable ids, several open at once. Entities have parents, can be turned off with everything below them, and carry tags the project names.
 - Input actions with bindings, chords, holds, taps, dead zones, contexts and rebinding; keyboard, mouse and gamepads. Presses carry the fraction of the tick they happened at.
 - A sound mixer on WASAPI and on the PulseAudio protocol.
 - Films with sound and clear parts, played on sprites, cards in 3D and interface pictures.
 
 **Networking**
 - A UDP transport with a challenged handshake, reliable, sequenced and unreliable channels, fragments and congestion control, and a seeded network simulator.
-- Server-authoritative replication of marked components as deltas against what each client acknowledged, with relevance, priority and network events.
+- Server-authoritative replication of marked components as deltas against what each client acknowledged, with relevance, priority and network events. What is attached to a networked entity goes along with it.
 - Client prediction with replay, interpolation of others, and lag compensation that rewinds to the tick and fraction the shooter saw.
 - `lathe serve` for dedicated servers, and a server with clients played inside the editor, with network stats on the profiler.
 
@@ -28,18 +28,19 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 - Vulkan, with a reference renderer on the processor that draws the same pictures for tests.
 - A frame graph and Lathe's own shader language, compiled to SPIR-V.
 - Physically based solids, models from glTF, GLB, OBJ and FBX, cascaded sun shadows, shadows from point and spot lights, filmic tone mapping, bloom and vignette, and particles with color gradients.
+- Materials in text files, made from others or from pictures of a surface, painted by code or by a graph, with glass, wind, liquids and layers.
 - A 2D canvas: shapes, gradients, text, sprites, flipbooks, tile maps, and 2D lights that cast shadows.
 - Flats: sprites and tile maps standing in a 3D scene as lit paper, with thickness, relief from a height map and shadows both ways.
 
 **Simulation**
-- One deterministic solver for 2D and 3D rigid bodies, colliders, collision events, sleeping and queries.
+- One deterministic solver for 2D and 3D rigid bodies, colliders, collision events, sleeping and queries, with joints, ropes, cloth, soft bodies, liquids, things that break, force zones, vehicles and walkers.
 - Flatten: a 3D scene played as 2D along the camera, its collision made from the scene's outline and made again when the view turns; 3D bodies held to a plane, and 2D bodies that leave their plane for 3D and come back.
 - Navigation meshes baked in tiles, paths over them with areas and links, and agents that walk them.
 - 2D bones with skinned sprites, rigs made from layered Photoshop art, two-bone and CCD reaching, and clips played by an animator.
-- 3D characters posed on the tick by animators with state machines, clips spread over parameters, masked and additive layers and root motion; two-bone, aim and look goals, feet placed on the ground, hit capsules that follow the pose, and ragdolls.
+- 3D characters posed on the tick by animators with state machines, clips spread over parameters, masked and additive layers and root motion; two-bone, aim and look goals, feet placed on the ground, hit capsules that follow the pose, and ragdolls whose muscles keep to the animation.
 
 **Game code**
-- C++ written against `sdk/lathe/lathe.h`, built by clang and lld into modules that Lathe loads with its own loader. Lathe's own C++ compiler is under way ([compiler.md](docs/manual/compiler.md)).
+- C++ written against `sdk/lathe/lathe.h`, built by clang and lld into modules that Lathe loads with its own loader. Lathe's own compiler, `lathe cc`, is under way: it compiles C from C99 to C23 and much of C++, and links for Windows and Linux ([compiler.md](docs/manual/compiler.md)).
 - Saving a file, or pressing Build (Ctrl+Shift+B), rebuilds the module in the background and swaps it in at a tick boundary with the world kept; a tick that goes wrong rolls back.
 - A Visual Studio solution with each build; F5 debugs the game inside the editor.
 - Menus and heads-up displays built every frame from the editor's own widgets, their clicks pressing input actions for the tick.
@@ -48,7 +49,8 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 - Docked tab views and saved workspaces, 2D and 3D scene views with handles, a game view, and a timeline that rewinds play.
 - Entities hidden or locked in the scene views one by one or by layer, and saved states of a scene to compare with line by line or restore in one step.
 - An inspector that edits many entities at once, a Table view, an HDR color picker and a gradient editor.
-- A content browser with labels and saved searches, files dragged into the scene, and importers for Aseprite, Photoshop, Tiled and LDtk.
+- A content browser with labels and saved searches, files dragged into the scene, and importers for Aseprite, Photoshop, Tiled, LDtk, MaterialX, Unity projects and OpenVDB level sets.
+- One scene edited by several people at once, shared from one editor to the others.
 - A code editor with an Error List, Find All References and Git Changes; a profiler; and clips of the editor recorded as animated PNG.
 - Every button, menu entry and shortcut runs an action from one registry, which `lathe do` and the MCP server run too, and every change is an undo step.
 
@@ -113,7 +115,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 
 - [editor.md](docs/manual/editor.md): the editor, its views, actions, undo, shortcuts, recording clips and testing the window.
 - [scripting.md](docs/manual/scripting.md): game code against `sdk/lathe/lathe.h`: components, resources, systems and drawing.
-- [world.md](docs/manual/world.md): entities, components, parents and children, and turning entities off.
+- [world.md](docs/manual/world.md): entities, components, parents and children, turning entities off, and tags.
 - [live.md](docs/manual/live.md): changing game code while the game runs.
 - [build.md](docs/manual/build.md): building game code, Visual Studio, and the tools it needs.
 - [compiler.md](docs/manual/compiler.md): Lathe's own C++ compiler.
@@ -126,9 +128,11 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 - [animation.md](docs/manual/animation.md): 2D bones, skinned sprites, rigs, reaching, clips and the Animation view.
 - [input.md](docs/manual/input.md): input actions, bindings and the action file.
 - [interface.md](docs/manual/interface.md): menus and heads-up displays built from the editor's widgets.
-- [importing.md](docs/manual/importing.md): Aseprite, Photoshop, Tiled and LDtk files.
-- [film.md](docs/manual/film.md): Playing films on sprites, cards and interfaces, and making them.
-- [networking.md](docs/manual/networking.md): addresses, sockets and what is built of the network layer.
+- [sound.md](docs/manual/sound.md): the mixer and the file that says how sounds are mixed.
+- [importing.md](docs/manual/importing.md): import settings, pictures, Aseprite, Photoshop, Tiled, LDtk, MaterialX and Unity projects.
+- [film.md](docs/manual/film.md): playing films on sprites, cards and interfaces, and making them.
+- [networking.md](docs/manual/networking.md): connections, replication, prediction, servers, and hosting and joining from a game.
+- [sharing.md](docs/manual/sharing.md): working on one scene from several editors.
 - [frame-graph.md](docs/manual/frame-graph.md): drawing passes that declare what they read and write, for code built with the engine.
 - [profiler.md](docs/manual/profiler.md): markers, graphics card timings, captures and stats overlays.
 - [mcp.md](docs/manual/mcp.md): every editor action as a tool for AI assistants.
