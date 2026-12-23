@@ -29,9 +29,57 @@ The engine system `lathe_draw_shapes` runs first in the draw phase, so game code
 
 The sorted list of shapes and sprites is kept from frame to frame. A frame looks again only at entities stored together with one that was written to, sorts only those whose depth or id changed, and sends the graphics card only the sprites that look different, so a scene that holds still costs almost nothing however many sprites it has, and a moving camera adds nothing. Neighbors in the drawing order that share a picture and `smooth` are drawn in one call; sprites taking turns between pictures at one depth need one call each, so put them on one sheet or on depths of their own. When a scene has 2D lights and any sprite in it has `normals`, every sprite is sent each frame instead.
 
-The view is centered on the `camera_2d` entity with the smallest stable id, and fits its `height` to the view's height; with no camera, the origin is the middle and ten units fill the height. Game code sees both as `lathe::shape_2d` and `lathe::camera_2d` ([sdk.md](scripting.md)).
+The view is centered on the `camera_2d` entity with the smallest stable id, or the one its [`shot`](#several-cameras) puts first, and fits its `height` to the view's height; with no camera, the origin is the middle and ten units fill the height. Game code sees both as `lathe::shape_2d` and `lathe::camera_2d` ([sdk.md](scripting.md)).
 
 The editor's scene view fills each shape in its color and draws each sprite and tile map under the entity's outline, with a thin line around a map's edge ([workshop.md](editor.md#the-scene-view)). The picture above is `lathe --editor --shot docs/media/shapes.png --size 1920x1080 --reference --view game`.
+
+### Following and rooms
+
+![A ball rolling down through the three floors of a mill into a pile of sacks, the view following it and easing from floor to floor](../media/rooms.png)
+
+A `follow_2d` beside a `camera_2d` moves the camera after another entity on every tick, once the tick's own systems and physics have moved it:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `target` | none | the entity to follow; with none the camera stays |
+| `offset` | 0, 0 | from the target to the point the view centers on, in units |
+| `box` | 0, 0 | the width and height of the box in the middle of the view the target can move in without moving the view |
+| `ahead` | 0 | how many seconds ahead of the target the view looks, along the way the target moves |
+| `settle` | 0.3 | after how many seconds the view has covered 95% of the way to a target that moved, the same at every tick rate; at 0 it keeps up exactly |
+| `leap` | 0 | a target that moves farther than this in one tick, such as through a door, takes the view with it at once; 0 for never |
+
+#### Rooms
+
+A `room_2d` is a box around its entity, `size` times the entity's scale, that holds the view: while the followed target is inside it, the view shows nothing outside it. Where a room is smaller than the view the view is centered on it. When the target enters another room the view moves over in `ease` seconds (0.5) of the new room, slowly at both ends; where rooms overlap the smallest counts, and outside every room the view is free. A target that turns back halfway turns the view back from where it is. Only the picture is held in: the camera's own `position` keeps following, so the same scene fits a wide and a narrow window. The rest of a `follow_2d`'s fields, `passed` to `held`, are the engine's, kept in the world so rewinding and replays show the same view.
+
+The clip is `<samples>/mill`: `lathe --editor --project project/mill.project --view game --record docs/media/rooms.png --record-ticks 480 --record-every 4 --size 1600x900 --reference`, run in that folder. It has no game code.
+
+### Several cameras
+
+With several cameras in a scene, 2D or 3D, a `shot` beside each says which one shows: the one with the highest `rank`, and of equals the one with the smallest stable id. A camera with no `shot` has rank 0. When another camera comes first, because its rank was raised, or the one before it lost its rank or was destroyed, the view blends to it over the new one's `ease` seconds (1); an `ease` of 0 cuts, and so does a change to or from a camera with no `shot`. The place, the turn, the lens, the background and the numbers of a `post_3d` blend, and a 2D `height` by equal steps of zoom; `pixels` and the tone curve are the new camera's at once. Both cameras keep moving during a blend, and a blend that is interrupted starts from what is on screen. A cutscene is a camera of its own with a higher rank for as long as it runs:
+
+```
+[[lathe::system ( tick )]]
+void vault_opens ( lathe::query < const vault&, lathe::shot > cameras ) {
+
+	for ( auto [ door, camera ] : cameras )
+		camera.rank = door.opening ? 10 : -1;
+
+}
+```
+
+A `shake` beside a camera lets it be shaken: `amount`, from 0 to 1, falls by `fade` a second (1.5), and the view moves up to `reach` units (0.5, 0.5, 0) each way and turns up to `turn` radians (0, 3D cameras only) times the square of it, `speed` times a second (12). The camera's `position` does not change. Game code sets `amount`, or sends a `jolt` from a tick system: it adds `strength` to every `shake` within `radius` units of `at`, less the farther away, and to all of them at a `radius` of 0.
+
+```
+[[lathe::system ( tick )]]
+void bomb_lands ( lathe::query < const bomb, const lathe::position > bombs, lathe::emit < lathe::jolt > jolts ) {
+
+	for ( auto [ one, place ] : bombs )
+		if ( one.landed )
+			jolts ( { { static_cast < float > ( place.value.x ), static_cast < float > ( place.value.y ), 0.0f }, 0.8f, 20.0f } );
+
+}
+```
 
 ### Tile maps
 

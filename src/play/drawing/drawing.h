@@ -15,6 +15,7 @@
 #define DRAWING_EYES_MOST 16
 #define DRAWING_PICTURES_MOST 8
 #define DRAWING_PARTICLE_RATE_MOST 1000000.0f
+#define DRAWING_EYE_MIXED 17
 
 namespace play {
 
@@ -44,6 +45,7 @@ namespace play {
 
 		world::entity one;
 		uint64_t key = 0;
+		bool whole = false;
 
 	};
 
@@ -108,7 +110,9 @@ namespace play {
 
 	world::placed_transform drawing_place ( const world::world& in, world::entity one );
 
-	drawing_camera drawing_find_camera ( world::world& in );
+	drawing_camera drawing_find_camera ( world::world& in, float width, float height );
+
+	drawing_camera drawing_camera_read ( const world::world& in, world::entity one, float width, float height );
 
 	float drawing_turn ( const stock::quaternion& rotation );
 
@@ -119,6 +123,8 @@ namespace play {
 	void drawing_meshes ( world::system_context& context );
 
 	bool drawing_find_eye ( world::world& in, drawing_eye& out );
+
+	void drawing_eye_mix ( const drawing_eye& live, const drawing_eye& other, float share, drawing_eye& out );
 
 	int32_t drawing_seats ( world::world& in, drawing_seat* out );
 

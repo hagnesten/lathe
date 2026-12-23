@@ -425,6 +425,11 @@ namespace world {
 		int32_t resting = TYPES_NONE;
 		int32_t stays = TYPES_NONE;
 		int32_t cursor = TYPES_NONE;
+		int32_t follow_2d = TYPES_NONE;
+		int32_t room_2d = TYPES_NONE;
+		int32_t shot = TYPES_NONE;
+		int32_t shake = TYPES_NONE;
+		int32_t jolt = TYPES_NONE;
 
 	};
 

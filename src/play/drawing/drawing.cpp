@@ -34,6 +34,9 @@
 #include "play/rope_looks/rope_looks.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
+#include "play/camerawork/pursuing/pursuing.h"
+#include "play/camerawork/shaking/shaking.h"
+#include "play/camerawork/shots/shots.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/flats/flats.h"
 #include "animation/skins/skins.h"
@@ -46,6 +49,7 @@
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/exponential/exponential.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/matrices/matrices.h"
@@ -101,8 +105,10 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 	lineup_state once;
 	lineup_state& kept = output->lineup ? *static_cast < lineup_state* > ( output->lineup ) : once;
-	drawing_camera camera = drawing_find_camera ( in );
-	drawing_frame frame = drawing_frame_of ( camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+	float width = static_cast < float > ( facts.width );
+	float height = static_cast < float > ( facts.height );
+	drawing_camera camera = drawing_find_camera ( in, width, height );
+	drawing_frame frame = drawing_frame_of ( camera, width, height );
 
 	lineup_update ( kept, in, frame );
 
@@ -494,43 +500,72 @@ world::placed_transform play::drawing_place ( const world::world& in, world::ent
 
 }
 
-play::drawing_camera play::drawing_find_camera ( world::world& in ) {
+play::drawing_camera play::drawing_find_camera ( world::world& in, float width, float height ) {
 
-	drawing_camera found;
+	shot_seen seen = shots_seen ( in, in.types.camera_2d );
+
+	if ( !seen.live.valid ( ) )
+		return drawing_camera ( );
+
+	drawing_camera found = drawing_camera_read ( in, seen.live, width, height );
+
+	if ( seen.gone >= 1.0f )
+		return found;
+
+	const drawing_camera live = found;
+	float tall = stock::log ( live.height );
 	world::query_walk walk;
 	world::query_chunk chunk;
-	uint64_t best = 0;
-	bool any = false;
 
 	while ( world::query_each ( in, in.types.camera_2d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			world::entity one = chunk.ids [ r ];
-			uint64_t key = world::scene_key ( in, one );
+			float share = chunk.ids [ r ] == seen.live ? 0.0f : shots_share ( in, seen, chunk.ids [ r ] );
 
-			if ( any && key >= best )
+			if ( share <= 0.0f )
 				continue;
 
-			world::placed_transform placed = drawing_place ( in, one );
-			float height = DRAWING_HEIGHT;
-			const uint8_t* cell = world::world_read ( in, one, in.types.camera_2d );
+			drawing_camera other = drawing_camera_read ( in, chunk.ids [ r ], width, height );
 
-			stock::bytes_copy ( &height, cell, 4 );
-			stock::bytes_copy ( found.background, cell + 4, 16 );
-			stock::bytes_copy ( &found.pixels, cell + 20, 4 );
-			found.x = placed.position.x;
-			found.y = placed.position.y;
-			found.height = height > 0.0f ? height : DRAWING_HEIGHT;
-			found.sees = framing_sees ( in, one );
-			best = key;
-			any = true;
+			found.x += ( other.x - live.x ) * share;
+			found.y += ( other.y - live.y ) * share;
+			tall += ( stock::log ( other.height ) - stock::log ( live.height ) ) * share;
+
+			for ( int32_t i = 0; i < 4; i++ )
+				found.background [ i ] += ( other.background [ i ] - live.background [ i ] ) * share;
 
 		}
 
 	}
 
+	found.height = stock::exp ( tall );
+
 	return found;
+
+}
+
+play::drawing_camera play::drawing_camera_read ( const world::world& in, world::entity one, float width, float height ) {
+
+	drawing_camera made;
+	world::placed_transform placed = drawing_place ( in, one );
+	const uint8_t* cell = world::world_read ( in, one, in.types.camera_2d );
+	float tall = 0.0f;
+
+	stock::bytes_copy ( &tall, cell, 4 );
+	stock::bytes_copy ( made.background, cell + 4, 16 );
+	stock::bytes_copy ( &made.pixels, cell + 20, 4 );
+	made.height = tall > 0.0f ? tall : DRAWING_HEIGHT;
+	made.sees = framing_sees ( in, one );
+
+	float scale = drawing_frame_of ( made, width, height ).scale;
+
+	pursuing_frame ( in, one, width * 0.5 / scale, height * 0.5 / scale, placed.position.x, placed.position.y );
+	shaking_frame ( in, one, placed.position, placed.rotation );
+	made.x = placed.position.x;
+	made.y = placed.position.y;
+
+	return made;
 
 }
 
@@ -608,7 +643,11 @@ void play::drawing_meshes ( world::system_context& context ) {
 
 		drawing_eye eye;
 
-		drawing_eye_read ( in, seats [ i ], eye );
+		if ( seats [ i ].whole )
+			drawing_find_eye ( in, eye );
+		else
+			drawing_eye_read ( in, seats [ i ], eye );
+
 		quality_eye ( quality, eye );
 
 		float left = stock::round ( stock::saturate ( eye.part [ 0 ] ) * width );
@@ -684,32 +723,18 @@ int32_t play::drawing_seats ( world::world& in, drawing_seat* out ) {
 
 	world::query_walk walk;
 	world::query_chunk chunk;
-	drawing_seat behind;
+	world::entity behind = shots_best ( in, in.types.camera_3d );
 	int32_t count = 1;
-	bool any = false;
+	bool any = shots_whole ( in, behind, in.types.camera_3d );
 
 	while ( world::query_each ( in, in.types.camera_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			drawing_seat one { chunk.ids [ r ], world::scene_key ( in, chunk.ids [ r ] ) };
-			lathe::camera_3d lens;
 
-			if ( world::world_has ( in, one.one, in.types.camera_picture ) )
+			if ( world::world_has ( in, one.one, in.types.camera_picture ) || shots_whole ( in, one.one, in.types.camera_3d ) )
 				continue;
-
-			world::cells_read ( in, one.one, in.types.camera_3d, lens );
-
-			if ( drawing_whole ( lens ) ) {
-
-				if ( !any || one.key < behind.key )
-					behind = one;
-
-				any = true;
-
-				continue;
-
-			}
 
 			if ( count == DRAWING_EYES_MOST && one.key > out [ count - 1 ].key )
 				continue;
@@ -726,7 +751,7 @@ int32_t play::drawing_seats ( world::world& in, drawing_seat* out ) {
 	}
 
 	if ( any )
-		out [ 0 ] = behind;
+		out [ 0 ] = { behind, world::scene_key ( in, behind ), true };
 
 	for ( int32_t i = 1; !any && i < count; i++ )
 		out [ i - 1 ] = out [ i ];
@@ -737,33 +762,67 @@ int32_t play::drawing_seats ( world::world& in, drawing_seat* out ) {
 
 bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 
+	shot_seen seen = shots_seen ( in, in.types.camera_3d );
+
+	if ( !seen.live.valid ( ) )
+		return false;
+
+	drawing_eye_read ( in, { seen.live, world::scene_key ( in, seen.live ) }, out );
+
+	if ( seen.gone >= 1.0f )
+		return true;
+
+	const drawing_eye live = out;
 	world::query_walk walk;
 	world::query_chunk chunk;
-	drawing_seat first;
-	bool any = false;
 
 	while ( world::query_each ( in, in.types.camera_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			drawing_seat one { chunk.ids [ r ], world::scene_key ( in, chunk.ids [ r ] ) };
+			float share = chunk.ids [ r ] == seen.live ? 0.0f : shots_share ( in, seen, chunk.ids [ r ] );
+			drawing_eye other;
 
-			if ( world::world_has ( in, one.one, in.types.camera_picture ) )
+			if ( share <= 0.0f )
 				continue;
 
-			if ( !any || one.key < first.key )
-				first = one;
-
-			any = true;
+			drawing_eye_read ( in, { chunk.ids [ r ], world::scene_key ( in, chunk.ids [ r ] ) }, other );
+			drawing_eye_mix ( live, other, share, out );
 
 		}
 
 	}
 
-	if ( any )
-		drawing_eye_read ( in, first, out );
+	out.turn = stock::normalize ( out.turn );
 
-	return any;
+	return true;
+
+}
+
+void play::drawing_eye_mix ( const drawing_eye& live, const drawing_eye& other, float share, drawing_eye& out ) {
+
+	const float* from [ DRAWING_EYE_MIXED ] = { &live.field_y, &live.near, &live.far, &live.shift [ 0 ], &live.shift [ 1 ], &live.post.exposure, &live.post.bloom, &live.post.bloom_threshold, &live.post.bloom_spread, &live.post.vignette, &live.post.saturation, &live.post.contrast, &live.post.smoothing, &live.post.sharpness, &live.post.lens.bend, &live.post.lens.wide, &live.post.lens.fringe };
+	const float* to [ DRAWING_EYE_MIXED ] = { &other.field_y, &other.near, &other.far, &other.shift [ 0 ], &other.shift [ 1 ], &other.post.exposure, &other.post.bloom, &other.post.bloom_threshold, &other.post.bloom_spread, &other.post.vignette, &other.post.saturation, &other.post.contrast, &other.post.smoothing, &other.post.sharpness, &other.post.lens.bend, &other.post.lens.wide, &other.post.lens.fringe };
+	float* into [ DRAWING_EYE_MIXED ] = { &out.field_y, &out.near, &out.far, &out.shift [ 0 ], &out.shift [ 1 ], &out.post.exposure, &out.post.bloom, &out.post.bloom_threshold, &out.post.bloom_spread, &out.post.vignette, &out.post.saturation, &out.post.contrast, &out.post.smoothing, &out.post.sharpness, &out.post.lens.bend, &out.post.lens.wide, &out.post.lens.fringe };
+	float side = stock::dot ( live.turn, other.turn ) < 0.0f ? -1.0f : 1.0f;
+
+	for ( int32_t i = 0; i < DRAWING_EYE_MIXED; i++ )
+		*into [ i ] += ( *to [ i ] - *from [ i ] ) * share;
+
+	if ( live.post.lens.half_high > 0.0f || other.post.lens.half_high > 0.0f )
+		out.post.lens.half_high = out.flat > 0.0f || out.shift [ 0 ] != 0.0f || out.shift [ 1 ] != 0.0f ? 0.0f : stock::tan ( out.field_y * stock::pi_float / 360.0f );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		out.background [ i ] += ( other.background [ i ] - live.background [ i ] ) * share;
+
+	if ( live.flat > 0.0f && other.flat > 0.0f )
+		out.flat += ( other.flat - live.flat ) * share;
+
+	out.place = out.place + ( other.place - live.place ) * share;
+	out.turn.x += ( other.turn.x * side - live.turn.x ) * share;
+	out.turn.y += ( other.turn.y * side - live.turn.y ) * share;
+	out.turn.z += ( other.turn.z * side - live.turn.z ) * share;
+	out.turn.w += ( other.turn.w * side - live.turn.w ) * share;
 
 }
 
@@ -837,6 +896,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	lathe::resolution_3d resolution;
 
 	world::cells_read ( in, from.one, in.types.camera_3d, lens );
+	shaking_frame ( in, from.one, placed.position, placed.rotation );
 	out.place = placed.position;
 	out.turn = placed.rotation;
 	out.field_y = lens.field_y > 1.0f && lens.field_y < 179.0f ? lens.field_y : 60.0f;

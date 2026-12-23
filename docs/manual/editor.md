@@ -624,6 +624,7 @@ Entity, 2D object (`entity_create_2d kind=... [x= y= picture= parent=@...]`) mak
 | `area_light` | An area `light_2d` two units wide, for windows, signs and lava |
 | `sun` | A sun `light_2d` slanting down to the right, with shadows |
 | `global_light` | A dim global `light_2d`, so the scene is lit evenly before lamps are added |
+| `room` | A `room_2d` sixteen by nine units, behind everything else, which holds the view of a camera whose target is inside it ([play.md](play.md#rooms)) |
 | `camera` | A `camera_2d` ten units high |
 
 A picture is a file in the game's folder, so it needs an open project.

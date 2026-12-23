@@ -118,13 +118,13 @@ void tests::framing_cameras_say_what_they_draw ( check& report ) {
 
 	world::world_add ( game, deep, game.types.camera_3d );
 	world::world_add ( game, flat, game.types.camera_2d );
-	report.expect ( play::drawing_find_eye ( game, eye ) && eye.sees == LATHE_LAYERS_ALL && play::drawing_find_camera ( game ).sees == LATHE_LAYERS_ALL, "a camera without camera_layers draws every layer" );
+	report.expect ( play::drawing_find_eye ( game, eye ) && eye.sees == LATHE_LAYERS_ALL && play::drawing_find_camera ( game, 1280.0f, 720.0f ).sees == LATHE_LAYERS_ALL, "a camera without camera_layers draws every layer" );
 
 	kept.draws = 9;
 	stock::bytes_copy ( world::world_add ( game, deep, game.types.camera_layers ), &kept, sizeof ( kept ) );
 	kept.draws = 6;
 	stock::bytes_copy ( world::world_add ( game, flat, game.types.camera_layers ), &kept, sizeof ( kept ) );
-	report.expect ( play::drawing_find_eye ( game, eye ) && eye.sees == 9 && play::drawing_find_camera ( game ).sees == 6, "with it, each camera has its own" );
+	report.expect ( play::drawing_find_eye ( game, eye ) && eye.sees == 9 && play::drawing_find_camera ( game, 1280.0f, 720.0f ).sees == 6, "with it, each camera has its own" );
 
 }
 

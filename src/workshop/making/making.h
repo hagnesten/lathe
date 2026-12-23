@@ -23,6 +23,7 @@ namespace workshop {
 		const char* title = nullptr;
 		making_field fields [ MAKING_FIELDS ];
 		const char* picture = nullptr;
+		const char* depth = "0";
 
 	};
 

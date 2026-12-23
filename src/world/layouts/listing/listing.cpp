@@ -12,6 +12,7 @@
 #include "world/layouts/network/network.h"
 #include "world/layouts/skeletal/skeletal.h"
 #include "world/layouts/flattening/flattening.h"
+#include "world/layouts/camerawork/camerawork.h"
 
 constinit const world::type_row world::listing_rows [ ] = {
 
@@ -206,7 +207,12 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::resting, resting, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::stays, stays, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::cursor, cursor, .role = type_role::RESOURCE, .clock = type_clock::FRAME ),
-	ROWS_TYPE ( lathe::lay_2d, lay_2d, .role = type_role::EVENT )
+	ROWS_TYPE ( lathe::lay_2d, lay_2d, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::follow_2d, follow_2d ),
+	ROWS_TYPE ( lathe::room_2d, room_2d ),
+	ROWS_TYPE ( lathe::shot, shot ),
+	ROWS_TYPE ( lathe::shake, shake ),
+	ROWS_TYPE ( lathe::jolt, jolt, .role = type_role::EVENT )
 
 };
 

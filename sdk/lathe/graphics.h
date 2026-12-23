@@ -21,6 +21,60 @@ namespace lathe {
 
 	};
 
+	struct follow_2d {
+
+		entity target;
+		vector2 offset;
+		vector2 box;
+		float ahead = 0.0f;
+		float settle = 0.3f;
+		float leap = 0.0f;
+		float passed = 1.0f;
+		vector2 drift;
+		vector2 seen;
+		entity rooms [ LATHE_FOLLOW_ROOMS ];
+		float shares [ LATHE_FOLLOW_ROOMS ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		uint32_t held = 0;
+		uint32_t spare = 0;
+
+	};
+
+	struct room_2d {
+
+		vector2 size = { 1.0f, 1.0f };
+		float ease = 0.5f;
+
+	};
+
+	struct shot {
+
+		int32_t rank = 0;
+		float ease = 1.0f;
+		bool live = false;
+		bool spare [ 3 ] = { };
+		float share = 0.0f;
+		float passed = 0.0f;
+
+	};
+
+	struct shake {
+
+		vector3 reach = { 0.5f, 0.5f, 0.0f };
+		float turn = 0.0f;
+		float speed = 12.0f;
+		float fade = 1.5f;
+		float amount = 0.0f;
+
+	};
+
+	struct jolt {
+
+		vector3 at;
+		float strength = 0.5f;
+		float radius = 0.0f;
+
+	};
+
 	enum mesh_3d_shape : uint32_t {
 
 		MESH_3D_CUBE = 0,

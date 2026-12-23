@@ -15,6 +15,7 @@
 #include "play/bodies/bodies.h"
 #include "play/tiling/tiling.h"
 #include "workshop/views/palette/palette.h"
+#include "workshop/views/reaches/reaches.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/space/space.h"
 #include "workshop/views/bones/bones.h"
@@ -473,6 +474,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 	if ( chosen.valid ( ) ) {
 
 		views_lamps_draw ( made, *in, chosen, paint, x, y, width, height );
+		views_reaches_draw ( made, *in, chosen, paint, x, y, width, height );
 		views_scene_entity ( made, *in, chosen, paint, x, y, width, height, true );
 		views_scene_collider ( made, *in, chosen, paint, x, y, width, height );
 		views_contour_draw ( made, *in, paint, x, y, width, height );

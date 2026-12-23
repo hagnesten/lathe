@@ -224,7 +224,7 @@ void tests::lineup_matches_a_fresh_one ( check& report ) {
 
 	lineup_field ( bench, 600, 2 );
 
-	play::drawing_frame frame = play::drawing_frame_of ( play::drawing_find_camera ( bench.game ), LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT );
+	play::drawing_frame frame = play::drawing_frame_of ( play::drawing_find_camera ( bench.game, LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT ), LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT );
 	int32_t wrong = -1;
 
 	for ( int32_t step = 0; step < 400 && wrong < 0; step++ ) {
@@ -380,7 +380,7 @@ void tests::lineup_blends_what_moved ( check& report ) {
 
 	lineup_field ( bench, 1000, 2 );
 
-	play::drawing_frame frame = play::drawing_frame_of ( play::drawing_find_camera ( bench.game ), LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT );
+	play::drawing_frame frame = play::drawing_frame_of ( play::drawing_find_camera ( bench.game, LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT ), LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT );
 	world::entity mover = bench.sprites [ 0 ];
 
 	lineup_put ( bench.game, mover, bench.game.types.position, &there [ 1 ], 16 );

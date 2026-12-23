@@ -1,0 +1,66 @@
+#pragma once
+
+#include "world/layouts/rows/rows.h"
+
+namespace world {
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::follow_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::follow_2d, target, .tip = "The entity to follow" ),
+		ROWS_FIELD ( lathe::follow_2d, offset, .tip = "From the target to the middle of the view, in units" ),
+		ROWS_FIELD ( lathe::follow_2d, box, .tip = "How much room the target has around the middle before the camera moves, in units; 0, 0 is none" ),
+		ROWS_FIELD ( lathe::follow_2d, ahead, .tip = "How many seconds ahead of a moving target the camera looks" ),
+		ROWS_FIELD ( lathe::follow_2d, settle, .tip = "Seconds until the camera has nearly caught up; 0 stays on the target" ),
+		ROWS_FIELD ( lathe::follow_2d, leap, .tip = "A target that jumps farther than this in one tick is cut to, in units; 0 never cuts" ),
+		ROWS_FIELD ( lathe::follow_2d, passed, .tip = "Kept by the engine: how far the blend into the room is, from 0 to 1" ),
+		ROWS_FIELD ( lathe::follow_2d, drift, .tip = "Kept by the engine: the target's speed, smoothed" ),
+		ROWS_FIELD ( lathe::follow_2d, seen, .tip = "Kept by the engine: where the target was from the camera" ),
+		ROWS_FIELD ( lathe::follow_2d, rooms, .tip = "Kept by the engine: the rooms being blended" ),
+		ROWS_FIELD ( lathe::follow_2d, shares, .tip = "Kept by the engine: how much each of them counts" ),
+		ROWS_FIELD ( lathe::follow_2d, held, .tip = "Kept by the engine: how many of them there are" ),
+		ROWS_FIELD ( lathe::follow_2d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::room_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::room_2d, size, .tip = "Width and height, multiplied by the entity's scale" ),
+		ROWS_FIELD ( lathe::room_2d, ease, .tip = "Seconds the view takes to move into the room; 0 cuts" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::shot > [ ] = {
+
+		ROWS_FIELD ( lathe::shot, rank, .tip = "The camera with the highest rank shows" ),
+		ROWS_FIELD ( lathe::shot, ease, .tip = "Seconds this camera takes to take over; 0 cuts" ),
+		ROWS_FIELD ( lathe::shot, live, .tip = "Kept by the engine: whether this camera is the one that shows" ),
+		ROWS_FIELD ( lathe::shot, spare, .spare = true ),
+		ROWS_FIELD ( lathe::shot, share, .tip = "Kept by the engine: how much it counted when the blend began" ),
+		ROWS_FIELD ( lathe::shot, passed, .tip = "Kept by the engine: how far its blend is, from 0 to 1" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::shake > [ ] = {
+
+		ROWS_FIELD ( lathe::shake, reach, .tip = "The farthest it moves the camera along its own axes, in units" ),
+		ROWS_FIELD ( lathe::shake, turn, .tip = "The farthest it turns the camera, in radians; 2D cameras do not turn" ),
+		ROWS_FIELD ( lathe::shake, speed, .tip = "How many times a second it changes direction" ),
+		ROWS_FIELD ( lathe::shake, fade, .tip = "How much of the amount is lost in a second" ),
+		ROWS_FIELD ( lathe::shake, amount, .least = 0.0, .most = 1.0, .tip = "How hard it shakes now; jolts add to it" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::jolt > [ ] = {
+
+		ROWS_FIELD ( lathe::jolt, at ),
+		ROWS_FIELD ( lathe::jolt, strength ),
+		ROWS_FIELD ( lathe::jolt, radius )
+
+	};
+
+}

@@ -2,6 +2,7 @@
 
 #include "basics.h"
 #include "input.h"
+#include "graphics.h"
 #include "physics.h"
 #include "registry.h"
 #include "engine.h"

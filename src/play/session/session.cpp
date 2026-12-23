@@ -9,6 +9,9 @@
 #include "play/probing/probing.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
+#include "play/camerawork/pursuing/pursuing.h"
+#include "play/camerawork/shaking/shaking.h"
+#include "play/camerawork/shots/shots.h"
 #include "play/laying/laying.h"
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
@@ -48,6 +51,9 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	following_add ( plan );
 	flatten_add ( plan, &types );
 	laying_add ( plan, &types );
+	pursuing_add ( plan, &types );
+	shots_add ( plan, &types );
+	shaking_add ( plan, &types );
 	navigating_add ( plan, &types );
 	output.parts = hitting_parts;
 	output.probe = probing_run;
