@@ -19,6 +19,8 @@ namespace tests {
 
 	void placement_one_member_can_be_packed ( check& report );
 
+	void placement_packed_enums_take_the_smallest_type ( check& report );
+
 	void placement_aligned_variables_start_on_their_boundary ( check& report );
 
 	void placement_marks_are_checked ( check& report );

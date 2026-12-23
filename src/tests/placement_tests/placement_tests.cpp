@@ -155,6 +155,25 @@ void tests::placement_one_member_can_be_packed ( check& report ) {
 
 }
 
+void tests::placement_packed_enums_take_the_smallest_type ( check& report ) {
+
+	const char* letters = R"(
+		enum __attribute__ ( ( packed ) ) one { a = 1, b = 255 };
+		enum two { c = -1, d = 127 } __attribute__ ( ( packed ) );
+		enum three { e = -1, f = 128 } __attribute__ ( ( packed ) );
+		enum __attribute__ ( ( packed ) ) four { g = 0xFFFF };
+		enum __attribute__ ( ( packed ) ) five { h = 0x10000 };
+		struct held { char x; enum one y; enum three z; };
+
+		static_assert ( sizeof ( enum one ) == 1 && sizeof ( enum two ) == 1 && sizeof ( enum three ) == 2 && sizeof ( enum four ) == 2 && sizeof ( enum five ) == 4, "" );
+		static_assert ( sizeof ( struct held ) == 4 && ( enum one ) 300 == 44 && ( enum two ) 255 == -1 && sizeof ( +a ) == 4, "" );
+	)";
+
+	predefined_compiles ( letters, "c++20", os::system_kind::LINUX, true, report );
+	predefined_compiles ( "enum __attribute__ ( ( packed ) ) one { a = 1 };\nstatic_assert ( sizeof ( one ) == 4 );\n", "c++20", os::system_kind::WINDOWS, true, report );
+
+}
+
 void tests::placement_aligned_variables_start_on_their_boundary ( check& report ) {
 
 	language_runs ( R"(
@@ -276,6 +295,7 @@ void tests::placement_tests ( suite& into ) {
 	into.add ( "placement_pack_limits_fields", placement_pack_limits_fields );
 	into.add ( "placement_typedefs_carry_a_width_and_an_alignment", placement_typedefs_carry_a_width_and_an_alignment );
 	into.add ( "placement_one_member_can_be_packed", placement_one_member_can_be_packed );
+	into.add ( "placement_packed_enums_take_the_smallest_type", placement_packed_enums_take_the_smallest_type );
 	into.add ( "placement_aligned_variables_start_on_their_boundary", placement_aligned_variables_start_on_their_boundary );
 	into.add ( "placement_marks_are_checked", placement_marks_are_checked );
 	into.add ( "placement_sections_and_directives_reach_the_object", placement_sections_and_directives_reach_the_object );

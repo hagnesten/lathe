@@ -17,7 +17,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 	bool scoped = read_take ( t, KEYWORD_CLASS ) || read_take ( t, KEYWORD_STRUCT );
 
-	int32_t tags = read_skip_attributes ( t ).tags;
+	attribute_set marks = read_skip_attributes ( t );
 	int32_t name = -1;
 	int32_t known = -1;
 
@@ -127,7 +127,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 		made.fixed = fixed;
 		made.underlying = underlying;
 		made.place = place;
-		made.tags = tags;
+		made.tags = marks.tags;
 		made.type = types_enum ( t.types, index );
 		made.ordinal = linkage_ordinal ( t, home, place );
 
@@ -243,8 +243,15 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	read_expect ( t, "}" );
 	t.enums [ index ].complete = true;
 
+	attribute_set behind = read_attributes ( t );
+
+	read_join ( given.marks, behind );
+
 	if ( grows )
 		declarations_enum_range ( t, index, lowest, highest );
+
+	if ( grows && t.module.system == os::system_kind::LINUX && ( ( marks.flags | behind.flags ) & READ_PACKED ) )
+		declarations_enum_packed ( t, index, lowest, highest );
 
 	for ( int32_t member : listed ) {
 
@@ -264,6 +271,27 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	}
 
 	return t.enums [ index ].type;
+
+}
+
+void code::declarations_enum_packed ( translation& t, int32_t index, int64_t lowest, uint64_t highest ) {
+
+	const type_kind kinds [ 2 ] [ 2 ] = { { type_kind::UCHAR, type_kind::USHORT }, { type_kind::SCHAR, type_kind::SHORT } };
+	int32_t is_signed = lowest < 0;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		int64_t values = 1ll << ( 8 << i );
+		int64_t below = is_signed ? values / 2 : 0;
+
+		if ( lowest < -below || highest >= static_cast < uint64_t > ( values - below ) )
+			continue;
+
+		t.enums [ index ].underlying = types_builtin ( kinds [ is_signed ] [ i ] );
+
+		return;
+
+	}
 
 }
 

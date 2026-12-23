@@ -9,4 +9,6 @@ namespace code {
 
 	void declarations_enum_range ( translation& t, int32_t index, int64_t lowest, uint64_t highest );
 
+	void declarations_enum_packed ( translation& t, int32_t index, int64_t lowest, uint64_t highest );
+
 }
