@@ -28,6 +28,7 @@ void workshop::measuring_register ( action_registry& registry ) {
 			.shape = gui::glyph::RULER,
 			.description = "Tells the distance between two points, and how far apart they are along each axis.",
 			.keywords = "distance length ruler units",
+			.needs = ACTION_NEEDS_DOCUMENT,
 			.journaled = false,
 			.run = measuring_between,
 			.arguments = {

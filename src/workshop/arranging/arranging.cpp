@@ -388,7 +388,10 @@ bool workshop::arranging_tool ( action_context& at, handle_tool tool, action_res
 	const char* names [ 4 ] = { "using the move tool", "using the turn tool", "using the size tool", "using the sides tool" };
 
 	at.handles->tool = tool;
-	at.measure->held = false;
+
+	if ( at.measure )
+		at.measure->held = false;
+
 	out.message = stock::text ( names [ static_cast < int32_t > ( tool ) ] );
 
 	return true;
