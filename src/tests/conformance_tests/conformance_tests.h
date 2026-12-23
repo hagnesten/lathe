@@ -47,6 +47,8 @@ namespace tests {
 
 	void stmt_conditions_declare_and_start ( check& report );
 
+	void stmt_values_are_told_from_declarations ( check& report );
+
 	void over_postfix_increment_takes_an_int ( check& report );
 
 	void class_ctor_builds_objects ( check& report );

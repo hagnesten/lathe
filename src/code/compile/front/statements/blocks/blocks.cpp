@@ -249,6 +249,33 @@ void code::statements_one ( translation& t ) {
 
 }
 
+bool code::statements_wrapped_name ( const translation& t, int32_t open ) {
+
+	const char* after [ 7 ] = { "(", "[", "=", "{", ";", ",", ":" };
+	int32_t at = open + 1;
+
+	while ( piece_mark ( t.tokens [ at ], "*" ) || piece_mark ( t.tokens [ at ], "&" ) || piece_mark ( t.tokens [ at ], "&&" ) || ( t.tokens [ at ].kind == token_kind::NAME && ( t.tokens [ at ].name == KEYWORD_CONST || t.tokens [ at ].name == KEYWORD_VOLATILE ) ) )
+		at++;
+
+	if ( at == open + 1 )
+		return false;
+
+	if ( t.tokens [ at ].kind == token_kind::NAME )
+		at++;
+
+	if ( !piece_mark ( t.tokens [ at ], ")" ) && !piece_mark ( t.tokens [ at ], "[" ) && !piece_mark ( t.tokens [ at ], "(" ) )
+		return false;
+
+	const piece& next = t.tokens [ read_close_of ( t, open ) + 1 ];
+
+	for ( const char* mark : after )
+		if ( piece_mark ( next, mark ) )
+			return true;
+
+	return false;
+
+}
+
 bool code::statements_starts_declaration ( translation& t ) {
 
 	const piece& one = read_peek ( t );
@@ -277,7 +304,7 @@ bool code::statements_starts_declaration ( translation& t ) {
 	bool declaration = next.kind == token_kind::NAME || piece_mark ( next, "*" ) || piece_mark ( next, "&" ) || piece_mark ( next, "&&" );
 
 	if ( piece_mark ( next, "(" ) )
-		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_VECTORCALL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0;
+		declaration = statements_wrapped_name ( t, t.at ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_VECTORCALL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0;
 
 	t.at = start;
 

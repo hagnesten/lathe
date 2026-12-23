@@ -286,6 +286,28 @@ void tests::stmt_for_conditions_end_every_time ( check& report ) {
 
 }
 
+void tests::stmt_values_are_told_from_declarations ( check& report ) {
+
+	const char* letters =
+		"struct at { int* place; }; struct reader { int v; reader ( int a, int b = 0 ) : v ( a + b ) { } int get ( ) { return v; } explicit operator bool ( ) const { return v > 5; } };\n"
+		"int run ( int x ) {\n"
+		"	at one = { &x }; int* p = &x; int held = 0;\n"
+		"	if ( reader ( *one.place, 1 ).get ( ) == x + 1 ) held += 1;\n"
+		"	if ( reader ( *p ).get ( ) == x ) held += 2;\n"
+		"	if ( reader ( *p ) ) held += 4;\n"
+		"	reader ( *p, 2 ).get ( );\n"
+		"	reader ( *q ) = nullptr; reader made ( 7 ); reader ( &r ) = made;\n"
+		"	return held * 100 + r.v + ( q == nullptr );\n"
+		"}\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) )
+		report.same ( reinterpret_cast < int32_t ( * ) ( int32_t ) > ( back_function ( program, "run(int)" ) ) ( 9 ), 708, "[stmt.ambig] a type before ( * ) starts a declaration only when a declarator follows" );
+
+	back_release ( program );
+
+}
+
 void tests::stmt_conditions_declare_and_start ( check& report ) {
 
 	const char* letters =
@@ -2015,6 +2037,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "lex_wide_and_unicode_strings_hold_their_units", lex_wide_and_unicode_strings_hold_their_units );
 	into.add ( "stmt_for_conditions_end_every_time", stmt_for_conditions_end_every_time );
 	into.add ( "stmt_conditions_declare_and_start", stmt_conditions_declare_and_start );
+	into.add ( "stmt_values_are_told_from_declarations", stmt_values_are_told_from_declarations );
 	into.add ( "over_postfix_increment_takes_an_int", over_postfix_increment_takes_an_int );
 	into.add ( "class_ctor_builds_objects", class_ctor_builds_objects );
 	into.add ( "class_dtor_runs_in_reverse_order", class_dtor_runs_in_reverse_order );

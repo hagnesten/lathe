@@ -8,6 +8,8 @@ namespace code {
 
 	void statements_one ( translation& t );
 
+	bool statements_wrapped_name ( const translation& t, int32_t open );
+
 	bool statements_starts_declaration ( translation& t );
 
 }
