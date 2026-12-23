@@ -139,9 +139,67 @@ bool code::splitting_cover ( splitting_slot& slot, int64_t start, int64_t end, i
 
 }
 
+bool code::splitting_edge ( splitting_slot& slot, int64_t at ) {
+
+	for ( int64_t edge : slot.edges )
+		if ( edge == at )
+			return false;
+
+	slot.edges.push ( at );
+
+	return true;
+
+}
+
+void code::splitting_reach ( splitting_state& s, int32_t address, int64_t size ) {
+
+	int32_t slot = splitting_find ( s, address );
+
+	if ( slot < 0 )
+		return;
+
+	s.slots [ slot ].copied = true;
+	splitting_edge ( s.slots [ slot ], s.offset [ address ] );
+	splitting_edge ( s.slots [ slot ], s.offset [ address ] + size );
+
+}
+
+bool code::splitting_loosen ( splitting_state& s, int32_t address, int64_t size ) {
+
+	int32_t slot = splitting_find ( s, address );
+	bool changed = false;
+
+	if ( slot < 0 )
+		return false;
+
+	int64_t start = s.offset [ address ];
+	int64_t end = start + size;
+
+	for ( int32_t i = 0; i < s.slots [ slot ].pieces.count ( ); i++ ) {
+
+		const splitting_piece one = s.slots [ slot ].pieces [ i ];
+
+		if ( ( one.start < start && one.end > start ) || ( one.start < end && one.end > end ) )
+			changed = splitting_cover ( s.slots [ slot ], one.start, one.end, ir_type::NONE ) || changed;
+
+	}
+
+	return changed;
+
+}
+
 bool code::splitting_mirror ( splitting_state& s, int32_t from, int64_t from_offset, int32_t to, int64_t to_offset, int64_t size ) {
 
 	bool changed = false;
+
+	for ( int32_t i = 0; i < s.slots [ from ].edges.count ( ); i++ ) {
+
+		int64_t edge = s.slots [ from ].edges [ i ];
+
+		if ( edge > from_offset && edge < from_offset + size )
+			changed = splitting_edge ( s.slots [ to ], edge - from_offset + to_offset ) || changed;
+
+	}
 
 	for ( int32_t i = 0; i < s.slots [ from ].pieces.count ( ); i++ ) {
 
@@ -173,11 +231,19 @@ void code::splitting_spread ( splitting_state& s ) {
 
 		changed = false;
 
-		for ( int32_t at : s.copies ) {
+		for ( int32_t at : s.blocks ) {
 
 			const ir_instruction& one = s.into->values [ at ];
+
+			changed = splitting_loosen ( s, one.a, one.number ) || changed;
+
+			if ( one.op != ir_op::COPY_MEMORY )
+				continue;
+
 			int32_t to = splitting_find ( s, one.a );
 			int32_t from = splitting_find ( s, one.b );
+
+			changed = splitting_loosen ( s, one.b, one.number ) || changed;
 
 			if ( to < 0 || from < 0 )
 				continue;
@@ -208,6 +274,10 @@ void code::splitting_fill ( splitting_slot& slot, int64_t size ) {
 				next = stock::min ( next, one.start );
 
 		}
+
+		for ( int64_t edge : slot.edges )
+			if ( edge > at )
+				next = stock::min ( next, edge );
 
 		if ( past >= 0 ) {
 
@@ -357,24 +427,21 @@ bool code::splitting_run ( ir_function& into ) {
 		for ( int32_t at : block.code ) {
 
 			const ir_instruction& one = into.values [ at ];
-			int32_t slot = one.op == ir_op::LOAD || one.op == ir_op::STORE || one.op == ir_op::COPY_MEMORY || one.op == ir_op::ZERO_MEMORY ? splitting_find ( s, one.a ) : -1;
-			ir_type type = one.op == ir_op::LOAD ? one.type : one.op == ir_op::STORE ? into.values [ one.b ].type : ir_type::NONE;
+			if ( one.op == ir_op::COPY_MEMORY || one.op == ir_op::ZERO_MEMORY ) {
 
-			if ( one.op == ir_op::COPY_MEMORY ) {
+				s.blocks.push ( at );
+				splitting_reach ( s, one.a, one.number );
 
-				int32_t from = splitting_find ( s, one.b );
+				if ( one.op == ir_op::COPY_MEMORY )
+					splitting_reach ( s, one.b, one.number );
 
-				s.copies.push ( at );
+			} else if ( ( one.op == ir_op::LOAD || one.op == ir_op::STORE ) && splitting_find ( s, one.a ) >= 0 ) {
 
-				if ( from >= 0 )
-					s.slots [ from ].copied = true;
+				ir_type type = one.op == ir_op::LOAD ? one.type : into.values [ one.b ].type;
+
+				splitting_cover ( s.slots [ splitting_find ( s, one.a ) ], s.offset [ one.a ], s.offset [ one.a ] + ir_size ( type ), type == ir_type::B ? ir_type::NONE : type );
 
 			}
-
-			if ( slot >= 0 && type == ir_type::NONE )
-				s.slots [ slot ].copied = true;
-			else if ( slot >= 0 )
-				splitting_cover ( s.slots [ slot ], s.offset [ one.a ], s.offset [ one.a ] + ir_size ( type ), type == ir_type::B ? ir_type::NONE : type );
 
 		}
 

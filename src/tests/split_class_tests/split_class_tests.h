@@ -11,6 +11,8 @@ namespace tests {
 
 	void split_classes_keep_their_meaning ( check& report );
 
+	void split_classes_are_cleared_and_copied_in_part ( check& report );
+
 	void split_class_tests ( suite& into );
 
 }

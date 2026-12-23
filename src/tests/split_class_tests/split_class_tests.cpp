@@ -97,9 +97,49 @@ void tests::split_classes_keep_their_meaning ( check& report ) {
 
 }
 
+void tests::split_classes_are_cleared_and_copied_in_part ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		struct request { short kind; int data; int bytes; int after; };
+		struct wide { long long first; long long second; };
+		struct pair { int one; int two; };
+		inline void* operator new ( unsigned long long, void* at ) { return at; }
+		extern "C" int last ( int a ) { request one = { }; one.data = a; return one.data; }
+		extern "C" int first ( int a ) { request one = { }; one.kind = 3; one.after = a; request two = one; return two.kind + two.data + two.bytes + two.after; }
+		extern "C" long long upper ( long long a ) { wide one = { a, a }; new ( reinterpret_cast < char* > ( &one ) + 4 ) pair ( ); return one.first * 3 + one.second; }
+		extern "C" long long inner ( const pair* from ) { wide one = { -1, -1 }; *reinterpret_cast < pair* > ( reinterpret_cast < char* > ( &one ) + 4 ) = *from; return one.first + one.second; }
+		extern "C" void outer ( pair* to, long long a ) { wide one = { a, a + 1 }; *to = *reinterpret_cast < pair* > ( reinterpret_cast < char* > ( &one ) + 4 ); }
+	)", program, report ) ) {
+
+		int32_t ( *last ) ( int32_t ) = reinterpret_cast < int32_t ( * ) ( int32_t ) > ( back_function ( program, "last" ) );
+		int32_t ( *first ) ( int32_t ) = reinterpret_cast < int32_t ( * ) ( int32_t ) > ( back_function ( program, "first" ) );
+		int64_t ( *upper ) ( int64_t ) = reinterpret_cast < int64_t ( * ) ( int64_t ) > ( back_function ( program, "upper" ) );
+		int64_t ( *inner ) ( const int32_t* ) = reinterpret_cast < int64_t ( * ) ( const int32_t* ) > ( back_function ( program, "inner" ) );
+		void ( *outer ) ( int32_t*, int64_t ) = reinterpret_cast < void ( * ) ( int32_t*, int64_t ) > ( back_function ( program, "outer" ) );
+		const int32_t from [ 2 ] = { 5, 6 };
+		int32_t to [ 3 ] = { 0, 0, 77 };
+
+		outer ( to, 0x0000000900000001ll );
+		report.same ( split_class_slots ( program, "last" ), 0, "a class whose fields are cleared one by one needs no memory, whichever of them are read" );
+		report.same ( last ( 41 ), 41, "clearing the fields nothing reads stays inside the class" );
+		report.same ( split_class_slots ( program, "first" ), 0, "nor does its copy" );
+		report.same ( first ( 20 ), 23, "3 + 0 + 0 + 20" );
+		report.same ( upper ( 0x1111111122222222ll ), 0x1111111166666666ll, "zeros over the upper half of one field and the lower half of the next leave 3 * 22222222 + 1111111100000000" );
+		report.same ( inner ( from ), ( ( 5ll << 32 ) + 0xFFFFFFFFll ) + ( ( -1ll << 32 ) + 6 ), "8 bytes copied across two fields change half of each" );
+		report.expect ( to [ 0 ] == 9 && to [ 1 ] == 2 && to [ 2 ] == 77, "and copied out they are the upper half of one and the lower half of the next" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::split_class_tests ( suite& into ) {
 
 	into.add ( "small_classes_stay_out_of_memory", small_classes_stay_out_of_memory );
 	into.add ( "split_classes_keep_their_meaning", split_classes_keep_their_meaning );
+	into.add ( "split_classes_are_cleared_and_copied_in_part", split_classes_are_cleared_and_copied_in_part );
 
 }
