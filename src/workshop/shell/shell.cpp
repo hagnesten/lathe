@@ -1,6 +1,7 @@
 #include "workshop/shell/shell.h"
 #include "workshop/viewing/viewing.h"
 #include "animation/reaching/reaching.h"
+#include "workshop/views/items/items.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "tools/profiler/marks/marks.h"
 #include "workshop/views/scene/scene.h"
@@ -342,6 +343,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	made.tree_drop.seen = false;
 	made.viewer_drop.seen = false;
 
+	made.items_building.clear ( );
+	views_items_drag ( made );
 	shell_drag ( made );
 	shell_bar ( made );
 
@@ -362,11 +365,13 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	views_leaving ( made );
 	shell_drop_marks ( made );
 	shell_row_marks ( made );
+	views_items_marks ( made );
 	shell_carry ( made );
 	gui::floating ( ui );
 	gui::nodes_end ( ui );
 	shell_places ( made );
 	shell_rows ( made );
+	views_items_places ( made );
 	ui.keys = gui::keyboard_state ( );
 	shell_text_cursor ( made );
 

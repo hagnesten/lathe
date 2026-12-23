@@ -256,6 +256,26 @@ A scene file starts with a line for each file it uses, holding the id beside the
 
 The picture above is `lathe --editor --project <samples>/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view, or picks a file.
 
+### Lists
+
+A `lathe::buffer` field of a component is a list, and the Inspector shows its items. Its row says how many there are; a click on the name opens it. Each item has the control its kind has anywhere else: a number to type or drag, a box to check, a vector, an entity or a file to pick.
+
+- The plus on the list's row puts a copy of the last item at the end, or a fresh one in an empty list.
+- The cross beside an item removes it, and those below move up.
+- Items are numbered from 0, as in code. An item is moved by dragging its number. A line shows where it will land, and Escape lets go of it.
+- More than a hundred items come in pages of a hundred.
+- With several entities selected, the items all of them have are shown, and adding, removing and moving happens on every one.
+
+Every change is one undoable step, and all of it works on the running game too. A list of `uint8_t` or `uint16_t` is taken for packed data, such as the cells of a tile map: it shows its size and is written in hex.
+
+| Action | Does |
+| --- | --- |
+| `list_add field=type.field [place=n] [values=...] [id=@id]` | Puts an item in, at the end without `place` |
+| `list_remove field=type.field from=n [id=@id]` | Takes one out |
+| `list_move field=type.field from=n place=n [id=@id]` | Moves one to another place |
+| `field_set id=@id field=type.field.n values=...` | Sets one item, counted from 0 |
+
+In a scene file a list is one line with the values of its items in a row, `@4 game::route.steps 3 -1 70000`. Deleting an entity empties the items that named it, and a placed pattern's items name the entities of its own copy.
 ### Values without code
 
 ![The Inspector on a tree whose Harvest component is no longer in the code: its amount, ripeness and season stand under Values without code](../media/values-without-code.png)
@@ -1089,7 +1109,7 @@ The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `entity_
 | Several values | A list, which must hold exactly that many |
 | Link to an entity | The entity's id without the `@`, or `null` |
 | Text | Text |
-| Buffer | Text in hex |
+| List | A JSON list with any number of items; a buffer of `uint8_t` or `uint16_t` is text in hex |
 
 A field that is left out keeps its value, and a field renamed with `was` is still found by its old name. A name the component does not have, a number that does not fit, a fraction for a whole number or an id nobody has refuses the whole fill, and the answer says where: `game::spot.where.y: a number is expected`. Nothing is changed then, not even the fields that were fine. An entity's parent is changed with `entity_move`, not with a fill.
 

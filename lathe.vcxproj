@@ -1359,6 +1359,7 @@
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
     <ClCompile Include="src\tests\intros_tests\intros_tests.cpp" />
+    <ClCompile Include="src\tests\items_tests\items_tests.cpp" />
     <ClCompile Include="src\tests\jellies_tests\jellies_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\joint_tests\joint_tests.cpp" />
@@ -1731,6 +1732,7 @@
     <ClCompile Include="src\workshop\imports\imports.cpp" />
     <ClCompile Include="src\workshop\interfacing\interfacing.cpp" />
     <ClCompile Include="src\workshop\introducing\introducing.cpp" />
+    <ClCompile Include="src\workshop\items\items.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\keeping\keeping.cpp" />
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp" />
@@ -1852,6 +1854,7 @@
     <ClCompile Include="src\workshop\views\importing\importing.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workshop\views\interface\interface.cpp" />
+    <ClCompile Include="src\workshop\views\items\items.cpp" />
     <ClCompile Include="src\workshop\views\joints\joints.cpp" />
     <ClCompile Include="src\workshop\views\lamps\lamps.cpp" />
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
@@ -3320,6 +3323,7 @@
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />
     <ClInclude Include="src\tests\intros_tests\intros_tests.h" />
+    <ClInclude Include="src\tests\items_tests\items_tests.h" />
     <ClInclude Include="src\tests\jellies_tests\jellies_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\joint_tests\joint_tests.h" />
@@ -3694,6 +3698,7 @@
     <ClInclude Include="src\workshop\imports\imports.h" />
     <ClInclude Include="src\workshop\interfacing\interfacing.h" />
     <ClInclude Include="src\workshop\introducing\introducing.h" />
+    <ClInclude Include="src\workshop\items\items.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\keeping\keeping.h" />
     <ClInclude Include="src\workshop\keyframes\keyframes.h" />
@@ -3816,6 +3821,7 @@
     <ClInclude Include="src\workshop\views\importing\importing.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
     <ClInclude Include="src\workshop\views\interface\interface.h" />
+    <ClInclude Include="src\workshop\views\items\items.h" />
     <ClInclude Include="src\workshop\views\joints\joints.h" />
     <ClInclude Include="src\workshop\views\lamps\lamps.h" />
     <ClInclude Include="src\workshop\views\layers\layers.h" />

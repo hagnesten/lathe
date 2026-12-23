@@ -1391,6 +1391,7 @@ SOURCES = \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
 	src/tests/intros_tests/intros_tests.cpp \
+	src/tests/items_tests/items_tests.cpp \
 	src/tests/jellies_tests/jellies_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
 	src/tests/joint_tests/joint_tests.cpp \
@@ -1763,6 +1764,7 @@ SOURCES = \
 	src/workshop/imports/imports.cpp \
 	src/workshop/interfacing/interfacing.cpp \
 	src/workshop/introducing/introducing.cpp \
+	src/workshop/items/items.cpp \
 	src/workshop/journal/journal.cpp \
 	src/workshop/keeping/keeping.cpp \
 	src/workshop/keyframes/keyframes.cpp \
@@ -1884,6 +1886,7 @@ SOURCES = \
 	src/workshop/views/importing/importing.cpp \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/interface/interface.cpp \
+	src/workshop/views/items/items.cpp \
 	src/workshop/views/joints/joints.cpp \
 	src/workshop/views/lamps/lamps.cpp \
 	src/workshop/views/layers/layers.cpp \
@@ -3365,6 +3368,7 @@ HEADERS = \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/interface_tests/interface_tests.h \
 	src/tests/intros_tests/intros_tests.h \
+	src/tests/items_tests/items_tests.h \
 	src/tests/jellies_tests/jellies_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
 	src/tests/joint_tests/joint_tests.h \
@@ -3739,6 +3743,7 @@ HEADERS = \
 	src/workshop/imports/imports.h \
 	src/workshop/interfacing/interfacing.h \
 	src/workshop/introducing/introducing.h \
+	src/workshop/items/items.h \
 	src/workshop/journal/journal.h \
 	src/workshop/keeping/keeping.h \
 	src/workshop/keyframes/keyframes.h \
@@ -3861,6 +3866,7 @@ HEADERS = \
 	src/workshop/views/importing/importing.h \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/interface/interface.h \
+	src/workshop/views/items/items.h \
 	src/workshop/views/joints/joints.h \
 	src/workshop/views/lamps/lamps.h \
 	src/workshop/views/layers/layers.h \

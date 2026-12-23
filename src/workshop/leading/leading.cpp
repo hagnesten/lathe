@@ -11,8 +11,8 @@ void workshop::leading_register ( action_registry& registry ) {
 		{
 			.name = "entity_follow",
 			.title = "Follow from here",
-			.menu = "Entity/Follow from here",
 			.description = "Makes entities follow another one from where they are now, or takes their present place as the one to keep when they follow something already.",
+			.menu = "Entity/Follow from here",
 			.keywords = "follow constraint attach aim look at track copy parent offset",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = leading_follow,

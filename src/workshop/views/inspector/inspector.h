@@ -64,6 +64,8 @@ namespace workshop {
 
 	void views_inspector_field ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_keying& keying, stock::text& pending );
 
+	bool views_inspector_live ( const shell& made, const world::world& in, int32_t type );
+
 	void views_inspector_read ( const shell& made, const world::world& in, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_value& out );
 
 	void views_inspector_played ( shell& made, const world::world& in, const world::field_record& field, const uint8_t* cell, const inspector_value& value );

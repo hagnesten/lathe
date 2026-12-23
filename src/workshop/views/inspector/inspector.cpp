@@ -1,4 +1,5 @@
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/views/items/items.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/importing/importing.h"
 #include "workshop/views/leftovers/leftovers.h"
@@ -391,6 +392,14 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	}
 
+	if ( world::field_lists ( field ) ) {
+
+		views_items ( made, in, one, type, field, cell, keying, pending );
+
+		return;
+
+	}
+
 	if ( views_field_slotted ( field ) ) {
 
 		for ( int32_t i = 0; i < field.count; i++ )
@@ -413,11 +422,20 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 	gui::tip ( ui, name, field.tip );
 
 	inspector_value value;
-	bool live = !made.play.playing || ( !made.play.watch.on && !made.network.running && type != in.types.parent );
+	bool live = views_inspector_live ( made, in, type );
+	int32_t slot = 0;
+	bool item = world::types_listed ( in.types, type, field.name, slot ) != nullptr;
+
+	if ( item ) {
+
+		ui.nodes [ name ].words = stock::writer ( ).number ( slot ).take ( );
+		ui.nodes [ name ].inset = ( PAINT_ARROW + made.look.space_small ) * 2.0f;
+
+	}
 
 	views_inspector_read ( made, in, type, field, cell, value );
 
-	if ( views_inspector_revert ( made, views_field_reverted ( value.key ).get ( ), pending ) ) {
+	if ( !item && views_inspector_revert ( made, views_field_reverted ( value.key ).get ( ), pending ) ) {
 
 		ui.nodes [ name ].want_width = INSPECTOR_NAME_WIDTH - SHELL_TOOL_SIDE - made.look.space;
 		ui.nodes [ name ].ink = gui::tone::TEXT;
@@ -435,6 +453,7 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 		views_inspector_edit ( made, in, field, cell, value, pending );
 
 	views_inspector_key ( made, in, one, keying, value.key.get ( ), type != in.types.parent && value.style != INSPECTOR_GRADIENT, pending );
+	views_items_tools ( made, in, type, field, row, name, pending );
 	gui::end ( ui );
 
 	if ( !live )
@@ -454,6 +473,12 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	if ( !value.typed.empty ( ) )
 		pending = value.typed;
+
+}
+
+bool workshop::views_inspector_live ( const shell& made, const world::world& in, int32_t type ) {
+
+	return !made.play.playing || ( !made.play.watch.on && !made.network.running && type != in.types.parent );
 
 }
 
@@ -1278,7 +1303,7 @@ bool workshop::views_inspector_mixed ( const shell& made, const world::world& in
 	for ( uint64_t id : made.chosen ) {
 
 		world::entity one = world::scenes_find ( in, id );
-		const uint8_t* cell = one.valid ( ) ? world::world_read ( in, one, type ) : nullptr;
+		const uint8_t* cell = views_items_base ( in, one, type, field.name );
 
 		if ( !cell || id == made.selected )
 			continue;
@@ -1305,7 +1330,7 @@ stock::text workshop::views_field_text ( const world::world& in, const world::fi
 
 	stock::lines_writer out;
 
-	world::scene_write_field ( in, field, at, out );
+	world::scene_write_held ( in, field, at, out );
 
 	stock::text written ( out.out.get ( ), out.out.size ( ) );
 

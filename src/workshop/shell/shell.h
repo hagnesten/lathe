@@ -138,6 +138,34 @@ namespace workshop {
 
 	};
 
+	struct item_drag {
+
+		stock::text key;
+		int32_t from = -1;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+		bool moving = false;
+
+	};
+
+	struct item_place {
+
+		stock::text key;
+		int32_t slot = 0;
+		int32_t node = 0;
+		dock_box box;
+		float top = 0.0f;
+		float bottom = 0.0f;
+
+	};
+
+	struct list_page {
+
+		stock::text key;
+		int32_t first = 0;
+
+	};
+
 	struct file_carry {
 
 		stock::text path;
@@ -483,6 +511,11 @@ namespace workshop {
 		ramp_editing ramping;
 		curve_editing bending;
 		stock::list < stock::text > folded_sections;
+		stock::list < stock::text > opened_lists;
+		stock::list < list_page > list_pages;
+		stock::list < item_place > items;
+		stock::list < item_place > items_building;
+		item_drag item_dragging;
 		hierarchy_view hierarchy;
 		context_menu context;
 		file_carry carrying;
