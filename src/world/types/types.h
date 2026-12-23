@@ -354,6 +354,7 @@ namespace world {
 		int32_t vehicle_wheel = TYPES_NONE;
 		int32_t cloth_3d = TYPES_NONE;
 		int32_t soft_body_3d = TYPES_NONE;
+		int32_t hair_3d = TYPES_NONE;
 		int32_t soft_pin_3d = TYPES_NONE;
 		int32_t drops_3d = TYPES_NONE;
 		int32_t liquid_spout_3d = TYPES_NONE;

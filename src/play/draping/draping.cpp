@@ -1,5 +1,9 @@
 #include "play/draping/draping.h"
+#include "animation/skeletal/shelf/shelf.h"
+#include "animation/skeletal/hitboxes/hitboxes.h"
+#include "animation/skeletal/skeletons/skeletons.h"
 #include "play/bodies/bodies.h"
+#include "play/characters/characters.h"
 #include "play/drawing/drawing.h"
 #include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
@@ -11,6 +15,7 @@
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 
 void play::draping_run ( world::world& in, shared_space& of, float step, jobs::pool* workers ) {
@@ -47,7 +52,8 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 		if ( !forming_find_cloth ( what.model, what.want, cloth ) )
 			continue;
 
-		bool body = what.want.kind != soft_kind::CLOTH;
+		bool hair = what.want.kind == soft_kind::HAIR;
+		bool body = what.want.kind != soft_kind::CLOTH && !hair;
 		drape& made = now.emplace ( );
 		drape_work& job = work.emplace ( );
 
@@ -76,12 +82,21 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 
 		job.strength = what.strength;
 		job.rule = what.rule;
+		job.rule.from = made.head.key ? physics::pose { made.head.position, made.head.rotation } : at;
+		job.rule.to = at;
+
+		if ( hair && what.rule.collide )
+			draping_guards ( in, within, one, at, what.want.hair.length, job.rule.guards );
+
 		job.rule.frame = enclosing_find ( of, within );
 		job.rule.time = static_cast < double > ( world::schedule_tick_number ( in ) ) * static_cast < double > ( step );
 		draping_hold ( cloth, what, at, one, pins, made, job.pins );
 
-		if ( !made.head.key && !body )
+		if ( !made.head.key && !body && !hair )
 			physics::softness_ruffle ( *cloth.form.get ( ), made.state );
+
+		if ( !made.head.key && hair )
+			draping_settle ( of.space, *cloth.form.get ( ), job.rule, job.pins, made.state );
 
 		uint64_t set = draping_set ( what.mark, job.rule, of, made.state );
 
@@ -104,6 +119,9 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 
 		if ( !work [ i ].taken && work [ i ].strength > 0.0f && physics::tearing_run ( *work [ i ].form.get ( ), work [ i ].strength, now [ i ].state, now [ i ].rips ) )
 			now [ i ].state.quiet = 0.0f;
+
+		if ( !work [ i ].taken && work [ i ].form.get ( )->hair.points > 0 )
+			draping_ride ( work [ i ].rule.from, work [ i ].rule.to, now [ i ].state );
 
 		if ( !work [ i ].form.get ( )->cells.empty ( ) )
 			work [ i ].fit = physics::squeezing_fit ( *work [ i ].form.get ( ), now [ i ].state, now [ i ].head.rotation );
@@ -128,18 +146,45 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 
 }
 
+void play::draping_settle ( const physics::space& in, const physics::soft_form& form, physics::soft_rule rule, const stock::list < physics::soft_pin >& pins, physics::soft_state& of ) {
+
+	rule.rate = DRAPING_SETTLE_RATE;
+	rule.damping = stock::max ( rule.damping, DRAPING_SETTLE_DAMPING );
+
+	for ( int32_t i = 0; i < DRAPING_SETTLE_STEPS; i++ ) {
+
+		physics::soft_run run;
+
+		physics::softness_solve ( in, form, rule, { }, pins, of, DRAPING_SETTLE_STEP, run );
+
+	}
+
+	for ( stock::vector3& velocity : of.velocities )
+		velocity = { };
+
+	of.before = of.points;
+	of.quiet = 0.0f;
+
+}
+
 void play::draping_gather ( const world::world& in, stock::list < world::entity >& out ) {
 
 	stock::list < world::entity > bodies;
+	stock::list < world::entity > hairs;
 
 	moving_gather ( in, in.types.cloth_3d, out );
 	moving_gather ( in, in.types.soft_body_3d, bodies );
+	moving_gather ( in, in.types.hair_3d, hairs );
 
 	for ( world::entity one : bodies )
 		if ( !world::world_has ( in, one, in.types.cloth_3d ) )
 			out.push ( one );
 
-	if ( !bodies.empty ( ) )
+	for ( world::entity one : hairs )
+		if ( !world::world_has ( in, one, in.types.cloth_3d ) && !world::world_has ( in, one, in.types.soft_body_3d ) )
+			out.push ( one );
+
+	if ( !bodies.empty ( ) || !hairs.empty ( ) )
 		stock::sort_stable ( out, [ ] ( world::entity a, world::entity b ) {
 
 			return bodies_key ( a ) < bodies_key ( b );
@@ -150,7 +195,7 @@ void play::draping_gather ( const world::world& in, stock::list < world::entity 
 
 bool play::draping_soft ( const world::world& in, world::entity one ) {
 
-	return world::world_has ( in, one, in.types.cloth_3d ) || world::world_has ( in, one, in.types.soft_body_3d );
+	return world::world_has ( in, one, in.types.cloth_3d ) || world::world_has ( in, one, in.types.soft_body_3d ) || world::world_has ( in, one, in.types.hair_3d );
 
 }
 
@@ -174,12 +219,19 @@ void play::draping_look_up ( const world::world& in, world::entity one, drape_so
 		stock::bytes_copy ( &what, world::world_read ( in, one, in.types.cloth_3d ), sizeof ( what ) );
 		draping_cloth ( in, what, out );
 
-	} else {
+	} else if ( world::world_has ( in, one, in.types.soft_body_3d ) ) {
 
 		lathe::soft_body_3d what;
 
 		stock::bytes_copy ( &what, world::world_read ( in, one, in.types.soft_body_3d ), sizeof ( what ) );
 		draping_body ( in, what, out );
+
+	} else {
+
+		lathe::hair_3d what;
+
+		world::cells_read ( in, one, in.types.hair_3d, what );
+		draping_hair ( in, what, out );
 
 	}
 
@@ -242,9 +294,139 @@ void play::draping_body ( const world::world& in, const lathe::soft_body_3d& fro
 
 }
 
+void play::draping_hair ( const world::world& in, const lathe::hair_3d& from, drape_soft& out ) {
+
+	physics::hair_rule& hair = out.want.hair;
+
+	out.want.kind = soft_kind::HAIR;
+	out.want.size = { from.size.x, from.size.y, from.size.z };
+	hair.strands = stock::clamp ( from.strands, 3, GROWING_STRANDS_MOST );
+	hair.locks = stock::clamp ( from.locks, 1, GROWING_LOCKS_MOST );
+	hair.points = stock::clamp ( from.points, GROWING_POINTS_LEAST, GROWING_POINTS_MOST );
+	hair.seed = from.seed;
+	hair.cover = stock::clamp ( from.cover, 0.0f, 1.0f );
+	hair.length = stock::max ( from.length, DRAPING_SMALLEST );
+	hair.uneven = stock::clamp ( from.uneven, 0.0f, 1.0f );
+	hair.lie = stock::clamp ( from.lie, 0.0f, 1.0f );
+	hair.comb = { from.comb.x, from.comb.y, from.comb.z };
+	hair.weight = stock::max ( from.weight, DRAPING_SMALLEST ) * 0.001f;
+	hair.bend = stock::max ( from.bend, 0.0f ) * 0.000001f;
+	hair.hold = stock::max ( from.hold, 0.0f );
+	hair.width = stock::max ( from.width, 0.0f );
+	out.model = world::cells_text ( in, from.model );
+	out.picture = world::cells_text ( in, from.picture );
+	out.color = { from.color.x, from.color.y, from.color.z, from.color.w };
+	out.rough = from.rough;
+	out.rule.damping = stock::max ( from.damping, 0.0f );
+	out.rule.air = stock::max ( from.air, 0.0f );
+	out.rule.thickness = stock::max ( from.thickness, DRAPING_SMALLEST );
+	out.rule.friction = stock::max ( from.friction, 0.0f );
+	out.rule.rate = from.rate;
+	out.rule.layer = from.layer;
+	out.rule.collide = from.collide;
+	out.mark = stock::hash_bytes ( &from, sizeof ( from ) );
+
+}
+
+world::entity play::draping_character ( const world::world& in, world::entity one, int32_t& joint ) {
+
+	lathe::hair_3d what;
+	world::entity above = one;
+
+	joint = -1;
+
+	if ( !world::cells_read ( in, one, in.types.hair_3d, what ) || !world::cells_text ( in, what.joint ) [ 0 ] )
+		return world::entity ( );
+
+	while ( above.valid ( ) && !world::world_has ( in, above, in.types.skeleton_3d ) )
+		above = world::hierarchy_parent ( in, above );
+
+	const animation::shelf_model* model = above.valid ( ) ? characters_model ( in, above ) : nullptr;
+
+	if ( model && !model->failed )
+		joint = animation::skeletons_find ( model->bones, world::cells_text ( in, what.joint ) );
+
+	return joint < 0 ? world::entity ( ) : above;
+
+}
+
+bool play::draping_joint ( const world::world& in, world::entity within, world::entity one, world::placed_transform& out ) {
+
+	int32_t joint = -1;
+	world::entity above = draping_character ( in, one, joint );
+	animation::pose posed;
+	stock::list < stock::transform > places;
+	world::placed_transform held;
+
+	if ( !above.valid ( ) )
+		return false;
+
+	const animation::skeleton& bones = characters_model ( in, above )->bones;
+
+	if ( !characters_pose_shown ( in, above, posed ) )
+		animation::skeletons_rest ( bones, posed );
+
+	animation::skeletons_places ( bones, posed, places );
+	held.position = stock::precise ( places [ joint ].position );
+	held.rotation = places [ joint ].rotation;
+	held.scale = places [ joint ].scale;
+	out = world::transforms_combine ( world::transforms_combine ( enclosing_seen ( in, within, above ), held ), world::transforms_local ( in, one ) );
+
+	return true;
+
+}
+
+void play::draping_guards ( const world::world& in, world::entity within, world::entity one, const physics::pose& head, float reach, stock::list < physics::soft_guard >& out ) {
+
+	int32_t joint = -1;
+	world::entity above = draping_character ( in, one, joint );
+	stock::list < animation::bone_capsule > bones;
+	stock::list < animation::hit_capsule > capsules;
+	animation::pose posed;
+
+	if ( !above.valid ( ) )
+		return;
+
+	const animation::shelf_model& model = *characters_model ( in, above );
+	world::placed_transform placed = enclosing_seen ( in, within, above );
+	stock::transform body;
+
+	body.position = stock::rough ( placed.position );
+	body.rotation = stock::normalize ( placed.rotation );
+	body.scale = placed.scale;
+	characters_pose_read ( in, above, model.bones, posed );
+	animation::hitboxes_bones ( model, bones );
+	animation::hitboxes_place ( model, bones, posed, body, capsules );
+
+	for ( const animation::hit_capsule& bone : capsules ) {
+
+		physics::soft_guard made = { physics::pose_point_back ( head, bone.a ), physics::pose_point_back ( head, bone.b ), bone.radius };
+		stock::vector3 along = made.b - made.a;
+		float part = stock::clamp ( -stock::dot ( made.a, along ) / stock::max ( stock::length_squared ( along ), DRAPING_SMALLEST * DRAPING_SMALLEST ), 0.0f, 1.0f );
+
+		if ( bone.joint != joint && stock::length ( made.a + along * part ) < reach * 2.0f + made.radius )
+			out.push ( made );
+
+	}
+
+}
+
+void play::draping_ride ( const physics::pose& from, const physics::pose& to, physics::soft_state& of ) {
+
+	physics::pose back = { from.position - of.from, from.rotation };
+	physics::pose into = { to.position - of.from, to.rotation };
+
+	for ( stock::vector3& point : of.before )
+		point = physics::pose_point ( into, physics::pose_point_back ( back, point ) );
+
+}
+
 physics::pose play::draping_place ( const world::world& in, world::entity within, world::entity one ) {
 
-	world::placed_transform placed = enclosing_seen ( in, within, one );
+	world::placed_transform placed;
+
+	if ( !draping_joint ( in, within, one, placed ) )
+		placed = enclosing_seen ( in, within, one );
 
 	return { stock::rough ( placed.position ), stock::normalize ( placed.rotation ) };
 
@@ -356,6 +538,10 @@ void play::draping_hold ( const forming_cloth& cloth, const drape_soft& what, co
 	}
 
 	of.holds = stock::move ( kept );
+
+	for ( int32_t i = 0; i < cloth.form.get ( )->hair.holds.count ( ); i++ )
+		if ( !taken [ i ] && i % cloth.form.get ( )->hair.points < 2 )
+			out.push ( { i, physics::pose_point ( at, rest [ i ] ) } );
 
 	for ( int32_t i = 0; i < draping_edges ( what, cloth ); i++ )
 		if ( !taken [ i ] && draping_edge ( what, i ) )
@@ -529,16 +715,21 @@ bool play::draping_shown ( const world::world& in, world::entity one, const stoc
 
 	} );
 
+	physics::pose place = draping_place ( in, enclosing_of ( in, one ), one );
+
 	if ( at < all.count ( ) && draping_same ( key, all [ at ], cloth ) ) {
+
+		physics::pose held = { all [ at ].head.position - all [ at ].state.from, all [ at ].head.rotation };
 
 		for ( int32_t i = 0; i < all [ at ].head.count; i++ )
 			points.push ( stock::lerp ( all [ at ].state.before [ i ], all [ at ].state.points [ i ], blend ) + all [ at ].state.from );
 
+		for ( int32_t i = 0; i < points.count ( ) && what.want.kind == soft_kind::HAIR; i++ )
+			points [ i ] = physics::pose_point ( place, physics::pose_point_back ( held, points [ i ] - all [ at ].state.from ) );
+
 		return true;
 
 	}
-
-	physics::pose place = draping_place ( in, enclosing_of ( in, one ), one );
 
 	for ( stock::vector3 point : cloth.form.get ( )->rest )
 		points.push ( physics::pose_point ( place, point ) );

@@ -112,6 +112,8 @@ namespace play {
 
 	bool characters_still ( const world::world& in, world::entity one );
 
+	bool characters_pose_shown ( const world::world& in, world::entity one, animation::pose& out );
+
 	void characters_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item );
 
 	template < typename body > void characters_spread ( stock::list < character_work >& works, const body& run ) {

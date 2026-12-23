@@ -26,6 +26,8 @@ namespace physics {
 
 	void blowing_pull ( const space& in, const soft_form& form, const soft_rule& rule, const zone& from, const soft_state& of, float step, soft_run& run );
 
-	stock::vector3 blowing_middle ( const soft_face& face, const stock::list < stock::vector3 >& points );
+	int32_t blowing_parts ( const soft_form& form );
+
+	stock::vector3 blowing_middle ( const soft_form& form, int32_t part, const stock::list < stock::vector3 >& points );
 
 }

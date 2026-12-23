@@ -498,6 +498,38 @@ namespace lathe {
 
 	};
 
+	struct hair_3d {
+
+		text joint;
+		text model;
+		text picture;
+		vector4 color = { 0.2f, 0.11f, 0.06f, 1.0f };
+		float rough = 0.5f;
+		vector3 size = { 1.0f, 1.0f, 1.0f };
+		float cover = 0.55f;
+		int32_t strands = 200;
+		int32_t locks = 2000;
+		int32_t points = 10;
+		int32_t seed = 1;
+		float length = 0.3f;
+		float uneven = 0.2f;
+		float lie = 0.8f;
+		vector3 comb = { 0.0f, -1.0f, -0.4f };
+		float width = 0.004f;
+		float weight = 1.0f;
+		float bend = 0.2f;
+		float hold = 0.02f;
+		float damping = 0.5f;
+		float air = 1.2f;
+		float thickness = 0.004f;
+		float friction = 0.3f;
+		float rate = 480.0f;
+		uint32_t layer = 0;
+		bool collide = true;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct soft_pin_3d {
 
 		entity held;

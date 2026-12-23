@@ -12,12 +12,21 @@
 #define SOFTNESS_TINY 1.0e-9f
 #define SOFTNESS_PRESS_ROOM 0.01f
 #define SOFTNESS_FACES 6.0f
+#define SOFTNESS_ROUND 1.2f
 #define SOFTNESS_FAR 8.0f
 #define SOFTNESS_STILL 0.0001f
 #define SOFTNESS_UNEVEN 0.005f
 #define SOFTNESS_TURN 2.3999632f
 
 namespace physics {
+
+	struct soft_guard {
+
+		stock::vector3 a;
+		stock::vector3 b;
+		float radius = 0.0f;
+
+	};
 
 	struct soft_rule {
 
@@ -32,6 +41,9 @@ namespace physics {
 		bool collide = true;
 		bool folds = false;
 		int32_t frame = 0;
+		pose from;
+		pose to;
+		stock::list < soft_guard > guards;
 
 	};
 
@@ -111,6 +123,17 @@ namespace physics {
 
 	};
 
+	struct bend_step {
+
+		stock::wide_vector3 at;
+		stock::wide_float light = { };
+		stock::wide_float held = { };
+		stock::wide_float near = { };
+		stock::wide_float far = { };
+		stock::wide_vector3 pull;
+
+	};
+
 	struct soft_run {
 
 		stock::list < soft_point > points;
@@ -123,6 +146,7 @@ namespace physics {
 		stock::list < press_spot > spots;
 		stock::list < fold_spot > folds;
 		stock::list < chain_step > chain;
+		stock::list < bend_step > bends;
 		int32_t slices = 1;
 		float slice = 0.0f;
 		bool gusty = false;
@@ -152,11 +176,21 @@ namespace physics {
 
 	void softness_blow ( const soft_form& form, soft_state& of, const soft_run& run );
 
+	void softness_blow_hair ( const soft_form& form, soft_state& of, const soft_run& run );
+
+	void softness_hold ( const soft_form& form, const soft_rule& rule, stock::vector3 from, soft_run& run, int32_t slice );
+
+	void softness_guard ( const soft_form& form, const soft_rule& rule, stock::vector3 from, soft_run& run, int32_t slice );
+
+	pose softness_ride ( const soft_rule& rule, stock::vector3 from, const soft_run& run, int32_t slice );
+
 	void softness_move ( const soft_rule& rule, stock::vector3 gravity, const stock::list < soft_pin >& pins, soft_state& of, soft_run& run, int32_t slice );
 
 	void softness_carry ( stock::vector3 gravity, soft_run& run );
 
 	void softness_links ( const soft_form& form, soft_run& run );
+
+	void softness_bends ( const soft_form& form, soft_run& run );
 
 	void softness_folds ( const stock::list < fold_lanes >& rows, soft_run& run );
 

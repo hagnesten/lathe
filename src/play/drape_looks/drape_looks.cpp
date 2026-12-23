@@ -4,6 +4,7 @@
 #include "play/bodies/bodies.h"
 #include "play/draping/draping.h"
 #include "play/enclosing/enclosing.h"
+#include "play/hair_looks/hair_looks.h"
 #include "play/moving/moving.h"
 #include "physics/soft/weaving/weaving.h"
 #include "world/cells/cells.h"
@@ -33,10 +34,16 @@ void play::drape_looks_gather ( const world::world& in, const stock::vector3d& o
 			continue;
 
 		world::entity within = enclosing_of ( in, one );
-		stock::vector3 from = draping_place ( in, within, one ).position;
+		physics::pose place = draping_place ( in, within, one );
+		stock::vector3 from = place.position;
 
 		draping_look_up ( in, one, what );
-		drape_looks_sheet ( *cloth.form.get ( ), points, from, sheet );
+
+		if ( cloth.form.get ( )->hair.points > 0 )
+			hair_looks_sheet ( *cloth.form.get ( ), points, from, place.rotation, sheet );
+		else
+			drape_looks_sheet ( *cloth.form.get ( ), points, from, sheet );
+
 		item.sheet = stock::shared < graphics::mesh_sheet > ( stock::move ( sheet ), stock::memory_tag::RENDER );
 		item.picture = stock::name ( what.picture );
 		item.metal = what.metal;
@@ -157,6 +164,9 @@ bool play::drape_looks_lines ( const world::world& in, world::entity one, stock:
 	for ( int32_t i = 0; i < draping_edges ( what, cloth ); i++ )
 		if ( draping_edge ( what, i ) )
 			bodies_ring ( { }, { }, DRAPE_LOOKS_MARK, 2, stock::precise ( points [ i ] ), out );
+
+	if ( cloth.form.get ( )->hair.points > 0 )
+		hair_looks_lines ( *cloth.form.get ( ), points, out );
 
 	enclosing_lines ( in, enclosing_of ( in, one ), first, out );
 

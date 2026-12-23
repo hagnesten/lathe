@@ -106,6 +106,25 @@ namespace physics {
 
 	};
 
+	struct soft_lock {
+
+		int32_t strands [ 3 ] = { };
+		float shares [ 3 ] = { };
+		stock::vector3 aside;
+
+	};
+
+	struct soft_hair {
+
+		int32_t points = 0;
+		float width = 0.0f;
+		stock::vector3 ball;
+		stock::list < float > holds;
+		stock::list < fold_lanes > bends;
+		stock::list < soft_lock > locks;
+
+	};
+
 	struct soft_form {
 
 		stock::list < stock::vector3 > rest;
@@ -119,6 +138,7 @@ namespace physics {
 		stock::list < cell_lanes > cell_rows;
 		stock::list < soft_spot > touches;
 		soft_look look;
+		soft_hair hair;
 
 	};
 

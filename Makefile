@@ -1008,6 +1008,7 @@ SOURCES = \
 	src/physics/soft/filling/filling.cpp \
 	src/physics/soft/folding/folding.cpp \
 	src/physics/soft/forms/forms.cpp \
+	src/physics/soft/growing/growing.cpp \
 	src/physics/soft/pressing/pressing.cpp \
 	src/physics/soft/softness/softness.cpp \
 	src/physics/soft/squeezing/squeezing.cpp \
@@ -1066,6 +1067,7 @@ SOURCES = \
 	src/play/glowing/glowing.cpp \
 	src/play/graining/graining.cpp \
 	src/play/gripping/gripping.cpp \
+	src/play/hair_looks/hair_looks.cpp \
 	src/play/handling/handling.cpp \
 	src/play/hazing/hazing.cpp \
 	src/play/hearing/hearing.cpp \
@@ -1573,6 +1575,7 @@ SOURCES = \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/guide_tests/guide_tests.cpp \
 	src/tests/hailing_tests/hailing_tests.cpp \
+	src/tests/hairs_tests/hairs_tests.cpp \
 	src/tests/halting_tests/halting_tests.cpp \
 	src/tests/handles_tests/handles_tests.cpp \
 	src/tests/handling_tests/handling_tests.cpp \
@@ -2025,6 +2028,7 @@ SOURCES = \
 	src/workshop/gridding/gridding.cpp \
 	src/workshop/grips/grips.cpp \
 	src/workshop/guessing/guessing.cpp \
+	src/workshop/hairs/hairs.cpp \
 	src/workshop/handling/handling.cpp \
 	src/workshop/hiding/hiding.cpp \
 	src/workshop/history/history.cpp \
@@ -3298,6 +3302,7 @@ HEADERS = \
 	src/physics/soft/filling/filling.h \
 	src/physics/soft/folding/folding.h \
 	src/physics/soft/forms/forms.h \
+	src/physics/soft/growing/growing.h \
 	src/physics/soft/pressing/pressing.h \
 	src/physics/soft/softness/softness.h \
 	src/physics/soft/squeezing/squeezing.h \
@@ -3356,6 +3361,7 @@ HEADERS = \
 	src/play/glowing/glowing.h \
 	src/play/graining/graining.h \
 	src/play/gripping/gripping.h \
+	src/play/hair_looks/hair_looks.h \
 	src/play/handling/handling.h \
 	src/play/hazing/hazing.h \
 	src/play/hearing/hearing.h \
@@ -3879,6 +3885,7 @@ HEADERS = \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/guide_tests/guide_tests.h \
 	src/tests/hailing_tests/hailing_tests.h \
+	src/tests/hairs_tests/hairs_tests.h \
 	src/tests/halting_tests/halting_tests.h \
 	src/tests/handles_tests/handles_tests.h \
 	src/tests/handling_tests/handling_tests.h \
@@ -4333,6 +4340,7 @@ HEADERS = \
 	src/workshop/gridding/gridding.h \
 	src/workshop/grips/grips.h \
 	src/workshop/guessing/guessing.h \
+	src/workshop/hairs/hairs.h \
 	src/workshop/handling/handling.h \
 	src/workshop/hiding/hiding.h \
 	src/workshop/history/history.h \

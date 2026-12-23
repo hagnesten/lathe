@@ -604,35 +604,45 @@ bool play::characters_still ( const world::world& in, world::entity one ) {
 
 }
 
-void play::characters_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item ) {
+bool play::characters_pose_shown ( const world::world& in, world::entity one, animation::pose& out ) {
 
 	const uint8_t* cell = in.types.skeleton_3d >= 0 ? world::world_read ( in, one, in.types.skeleton_3d ) : nullptr;
 	world::store_handle handle;
 	world::store_handle earlier;
 	uint32_t joints = 0;
 	uint32_t weights = 0;
-	animation::pose posed;
 	animation::pose before;
 
 	if ( !cell )
-		return;
+		return false;
 
 	stock::bytes_copy ( &handle, cell, 8 );
 	stock::bytes_copy ( &earlier, cell + 8, 8 );
 	stock::bytes_copy ( &joints, cell + TYPES_SKELETON_3D_JOINTS, 4 );
 	stock::bytes_copy ( &weights, cell + TYPES_SKELETON_3D_JOINTS + 4, 4 );
 
-	if ( joints == 0 || !animation::skeletons_pose_read ( world::store_bytes ( in.data, handle ), world::store_size ( in.data, handle ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), posed ) )
-		return;
+	if ( joints == 0 || !animation::skeletons_pose_read ( world::store_bytes ( in.data, handle ), world::store_size ( in.data, handle ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), out ) )
+		return false;
 
 	float blend = pacing_blend ( in, one, in.smooth && !characters_still ( in, one ) ? stock::clamp ( in.smooth->blend, 0.0f, 1.0f ) : 1.0f );
 
 	if ( blend < 1.0f && animation::skeletons_pose_read ( world::store_bytes ( in.data, earlier ), world::store_size ( in.data, earlier ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), before ) ) {
 
-		animation::poses_blend ( before, posed, blend, nullptr );
-		posed = stock::move ( before );
+		animation::poses_blend ( before, out, blend, nullptr );
+		out = stock::move ( before );
 
 	}
+
+	return true;
+
+}
+
+void play::characters_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item ) {
+
+	animation::pose posed;
+
+	if ( !characters_pose_shown ( in, one, posed ) )
+		return;
 
 	item.pose = stock::move ( posed.locals );
 	item.weights = stock::move ( posed.weights );

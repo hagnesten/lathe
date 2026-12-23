@@ -782,6 +782,39 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::hair_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::hair_3d, joint, .tip = "The joint of the character above it that carries the hair; empty follows the entity" ),
+		ROWS_FIELD ( lathe::hair_3d, model, .asset = TYPES_ASSET_MODEL, .tip = "The surface it grows on; empty grows it on a ball of the size below" ),
+		ROWS_FIELD ( lathe::hair_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "Its color from root to tip, down the picture; each lock takes its own column" ),
+		ROWS_FIELD ( lathe::hair_3d, color, .color = true ),
+		ROWS_FIELD ( lathe::hair_3d, rough, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::hair_3d, size, .least = 0.001, .tip = "The full size of the ball it grows on, in meters" ),
+		ROWS_FIELD ( lathe::hair_3d, cover, .least = 0.0, .most = 1.0, .tip = "How far down from the top of the surface it grows: 0.5 the upper half, 1 all of it" ),
+		ROWS_FIELD ( lathe::hair_3d, strands, .least = 3.0, .most = 1024.0, .tip = "The strands that are simulated" ),
+		ROWS_FIELD ( lathe::hair_3d, locks, .least = 1.0, .most = 16384.0, .tip = "The locks that are drawn, each between the three strands nearest to it" ),
+		ROWS_FIELD ( lathe::hair_3d, points, .least = 4.0, .most = 32.0, .tip = "Points along a strand; more bend finer and cost more" ),
+		ROWS_FIELD ( lathe::hair_3d, seed, .tip = "Another number places the strands another way" ),
+		ROWS_FIELD ( lathe::hair_3d, length, .least = 0.001, .tip = "Meters" ),
+		ROWS_FIELD ( lathe::hair_3d, uneven, .least = 0.0, .most = 1.0, .tip = "How much shorter the shortest strand is" ),
+		ROWS_FIELD ( lathe::hair_3d, lie, .least = 0.0, .most = 1.0, .tip = "How flat it lies: 0 stands straight out, 1 follows the comb" ),
+		ROWS_FIELD ( lathe::hair_3d, comb, .tip = "The way it is combed, in the entity's own axes" ),
+		ROWS_FIELD ( lathe::hair_3d, width, .least = 0.0, .tip = "How thick a lock is at its root, in meters; wind and drag push more on a wider one" ),
+		ROWS_FIELD ( lathe::hair_3d, weight, .least = 0.001, .tip = "Grams a meter of strand" ),
+		ROWS_FIELD ( lathe::hair_3d, bend, .least = 0.0, .tip = "How hard it is to bend, in newton square millimeters: 0 silk, 0.2 long hair, 5 bristles" ),
+		ROWS_FIELD ( lathe::hair_3d, hold, .least = 0.0, .tip = "How hard it is pulled back to the shape it was combed into, in newtons a meter, most at the root" ),
+		ROWS_FIELD ( lathe::hair_3d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
+		ROWS_FIELD ( lathe::hair_3d, air, .least = 0.0, .tip = "The density of the air that slows it and blows on it; 0 for none, 1.2 for outdoor air" ),
+		ROWS_FIELD ( lathe::hair_3d, thickness, .least = 0.001, .tip = "How far it stays from colliders, in meters" ),
+		ROWS_FIELD ( lathe::hair_3d, friction, .least = 0.0, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::hair_3d, rate, .least = 30.0, .most = 3840.0, .tip = "How many times a second it is solved; more is stiffer and costs more" ),
+		ROWS_FIELD ( lathe::hair_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::hair_3d, collide, .tip = "Rests on colliders, such as one on the head" ),
+		ROWS_FIELD ( lathe::hair_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::soft_pin_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::soft_pin_3d, held, .tip = "The cloth or soft body it holds; none for the nearest one above it" ),

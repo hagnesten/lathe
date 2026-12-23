@@ -975,6 +975,7 @@
     <ClCompile Include="src\physics\soft\filling\filling.cpp" />
     <ClCompile Include="src\physics\soft\folding\folding.cpp" />
     <ClCompile Include="src\physics\soft\forms\forms.cpp" />
+    <ClCompile Include="src\physics\soft\growing\growing.cpp" />
     <ClCompile Include="src\physics\soft\pressing\pressing.cpp" />
     <ClCompile Include="src\physics\soft\softness\softness.cpp" />
     <ClCompile Include="src\physics\soft\squeezing\squeezing.cpp" />
@@ -1033,6 +1034,7 @@
     <ClCompile Include="src\play\glowing\glowing.cpp" />
     <ClCompile Include="src\play\graining\graining.cpp" />
     <ClCompile Include="src\play\gripping\gripping.cpp" />
+    <ClCompile Include="src\play\hair_looks\hair_looks.cpp" />
     <ClCompile Include="src\play\handling\handling.cpp" />
     <ClCompile Include="src\play\hazing\hazing.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
@@ -1540,6 +1542,7 @@
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp" />
     <ClCompile Include="src\tests\hailing_tests\hailing_tests.cpp" />
+    <ClCompile Include="src\tests\hairs_tests\hairs_tests.cpp" />
     <ClCompile Include="src\tests\halting_tests\halting_tests.cpp" />
     <ClCompile Include="src\tests\handles_tests\handles_tests.cpp" />
     <ClCompile Include="src\tests\handling_tests\handling_tests.cpp" />
@@ -1992,6 +1995,7 @@
     <ClCompile Include="src\workshop\gridding\gridding.cpp" />
     <ClCompile Include="src\workshop\grips\grips.cpp" />
     <ClCompile Include="src\workshop\guessing\guessing.cpp" />
+    <ClCompile Include="src\workshop\hairs\hairs.cpp" />
     <ClCompile Include="src\workshop\handling\handling.cpp" />
     <ClCompile Include="src\workshop\hiding\hiding.cpp" />
     <ClCompile Include="src\workshop\history\history.cpp" />
@@ -3251,6 +3255,7 @@
     <ClInclude Include="src\physics\soft\filling\filling.h" />
     <ClInclude Include="src\physics\soft\folding\folding.h" />
     <ClInclude Include="src\physics\soft\forms\forms.h" />
+    <ClInclude Include="src\physics\soft\growing\growing.h" />
     <ClInclude Include="src\physics\soft\pressing\pressing.h" />
     <ClInclude Include="src\physics\soft\softness\softness.h" />
     <ClInclude Include="src\physics\soft\squeezing\squeezing.h" />
@@ -3309,6 +3314,7 @@
     <ClInclude Include="src\play\glowing\glowing.h" />
     <ClInclude Include="src\play\graining\graining.h" />
     <ClInclude Include="src\play\gripping\gripping.h" />
+    <ClInclude Include="src\play\hair_looks\hair_looks.h" />
     <ClInclude Include="src\play\handling\handling.h" />
     <ClInclude Include="src\play\hazing\hazing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
@@ -3832,6 +3838,7 @@
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
     <ClInclude Include="src\tests\guide_tests\guide_tests.h" />
     <ClInclude Include="src\tests\hailing_tests\hailing_tests.h" />
+    <ClInclude Include="src\tests\hairs_tests\hairs_tests.h" />
     <ClInclude Include="src\tests\halting_tests\halting_tests.h" />
     <ClInclude Include="src\tests\handles_tests\handles_tests.h" />
     <ClInclude Include="src\tests\handling_tests\handling_tests.h" />
@@ -4286,6 +4293,7 @@
     <ClInclude Include="src\workshop\gridding\gridding.h" />
     <ClInclude Include="src\workshop\grips\grips.h" />
     <ClInclude Include="src\workshop\guessing\guessing.h" />
+    <ClInclude Include="src\workshop\hairs\hairs.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />
     <ClInclude Include="src\workshop\hiding\hiding.h" />
     <ClInclude Include="src\workshop\history\history.h" />

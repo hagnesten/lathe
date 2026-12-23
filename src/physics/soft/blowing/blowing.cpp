@@ -11,7 +11,7 @@ void physics::blowing_gather ( const space& in, const soft_form& form, const sof
 	run.airs.clear ( );
 	run.pulls.clear ( );
 
-	run.airs.fill ( form.faces.count ( ), { { }, rule.air } );
+	run.airs.fill ( blowing_parts ( form ), { { }, rule.air } );
 
 	for ( const zone& one : zones ) {
 
@@ -82,9 +82,9 @@ void physics::blowing_sink ( const space& in, const soft_form& form, const zone&
 	stock::vector3 flow = pose_vector ( from.place, from.flow );
 	stock::vector3 gravity = space_pull ( in, from.frame, of.from, 1.0f );
 
-	for ( int32_t i = 0; i < form.faces.count ( ); i++ ) {
+	for ( int32_t i = 0; i < blowing_parts ( form ); i++ ) {
 
-		stock::vector3 at = blowing_middle ( form.faces [ i ], of.points );
+		stock::vector3 at = blowing_middle ( form, i, of.points );
 
 		if ( stock::dot ( line.up, at ) < line.height && blowing_inside ( in, from, at ) )
 			run.airs [ i ] = { flow, from.density };
@@ -120,9 +120,9 @@ void physics::blowing_pull ( const space& in, const soft_form& form, const soft_
 	float held = from.drag / ( 1.0f + from.drag * step );
 	float mass = 0.0f;
 
-	for ( int32_t i = 0; i < form.faces.count ( ) && stock::length ( flow ) > 0.0f; i++ ) {
+	for ( int32_t i = 0; i < blowing_parts ( form ) && stock::length ( flow ) > 0.0f; i++ ) {
 
-		stock::vector3 at = blowing_middle ( form.faces [ i ], of.points );
+		stock::vector3 at = blowing_middle ( form, i, of.points );
 
 		if ( blowing_inside ( in, from, at ) )
 			run.airs [ i ].wind = run.airs [ i ].wind + blowing_wind ( from, flow, at, rule.time );
@@ -141,7 +141,18 @@ void physics::blowing_pull ( const space& in, const soft_form& form, const soft_
 
 }
 
-stock::vector3 physics::blowing_middle ( const soft_face& face, const stock::list < stock::vector3 >& points ) {
+int32_t physics::blowing_parts ( const soft_form& form ) {
+
+	return form.hair.points > 0 ? form.links.count ( ) : form.faces.count ( );
+
+}
+
+stock::vector3 physics::blowing_middle ( const soft_form& form, int32_t part, const stock::list < stock::vector3 >& points ) {
+
+	if ( form.hair.points > 0 )
+		return ( points [ form.links [ part ].points [ 0 ] ] + points [ form.links [ part ].points [ 1 ] ] ) * 0.5f;
+
+	const soft_face& face = form.faces [ part ];
 
 	return ( points [ face.points [ 0 ] ] + points [ face.points [ 1 ] ] + points [ face.points [ 2 ] ] ) / 3.0f;
 

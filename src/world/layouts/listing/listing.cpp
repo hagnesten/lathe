@@ -97,6 +97,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::vehicle_wheel, vehicle_wheel ),
 	ROWS_TYPE ( lathe::cloth_3d, cloth_3d ),
 	ROWS_TYPE ( lathe::soft_body_3d, soft_body_3d ),
+	ROWS_TYPE ( lathe::hair_3d, hair_3d ),
 	ROWS_TYPE ( lathe::soft_pin_3d, soft_pin_3d ),
 	ROWS_TYPE ( lathe::drops_3d, drops_3d ),
 	ROWS_TYPE ( lathe::liquid_spout_3d, liquid_spout_3d ),

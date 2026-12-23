@@ -250,6 +250,8 @@ bool play::forming_find_cloth ( const char* path, const forming_weave& want, for
 
 		if ( want.kind == soft_kind::CLOTH )
 			forming_weave_cloth ( from, out );
+		else if ( want.kind == soft_kind::HAIR )
+			forming_grow_hair ( from, out );
 		else
 			forming_fill_body ( from, out );
 
@@ -530,6 +532,33 @@ void play::forming_fill_body ( const forming_model* from, forming_cloth& made ) 
 	if ( physics::filling_body ( surface, want.inside, form, made.problem ) )
 		made.shape = stock::hash_bytes ( form.rest.data ( ), static_cast < int64_t > ( form.rest.count ( ) ) * sizeof ( stock::vector3 ) );
 
+	made.form = stock::shared < physics::soft_form > ( stock::move ( form ), stock::memory_tag::ASSETS );
+
+}
+
+void play::forming_grow_hair ( const forming_model* from, forming_cloth& made ) {
+
+	physics::soft_form form;
+	physics::fill_surface scalp;
+	const forming_weave& want = made.want;
+
+	if ( from ) {
+
+		for ( stock::vector3 point : from->points )
+			scalp.points.push ( point * want.scale );
+
+		scalp.corners = from->corners;
+
+	} else {
+
+		physics::filling_ball ( want.size * want.scale, FORMING_SCALP, scalp );
+
+	}
+
+	if ( physics::growing_hair ( scalp, want.hair, form, made.problem ) && !from )
+		form.hair.ball = want.size * want.scale * 0.5f;
+
+	made.shape = stock::hash_bytes ( form.rest.data ( ), static_cast < int64_t > ( form.rest.count ( ) ) * sizeof ( stock::vector3 ) );
 	made.form = stock::shared < physics::soft_form > ( stock::move ( form ), stock::memory_tag::ASSETS );
 
 }

@@ -10,6 +10,7 @@
 #include "physics/soft/softness/softness.h"
 #include "physics/soft/tearing/tearing.h"
 #include "play/forming/forming.h"
+#include "world/links/transforms/transforms.h"
 #include "play/sharing/sharing.h"
 #include "sdk/lathe/lathe.h"
 
@@ -24,6 +25,10 @@
 #define DRAPING_NUDGE 0.001f
 #define DRAPING_TURNED 0.99999f
 #define DRAPING_SKIN 0.005f
+#define DRAPING_SETTLE_STEPS 20
+#define DRAPING_SETTLE_STEP 0.1f
+#define DRAPING_SETTLE_RATE 120.0f
+#define DRAPING_SETTLE_DAMPING 6.0f
 
 namespace play {
 
@@ -112,6 +117,16 @@ namespace play {
 
 	void draping_body ( const world::world& in, const lathe::soft_body_3d& from, drape_soft& out );
 
+	void draping_hair ( const world::world& in, const lathe::hair_3d& from, drape_soft& out );
+
+	world::entity draping_character ( const world::world& in, world::entity one, int32_t& joint );
+
+	bool draping_joint ( const world::world& in, world::entity within, world::entity one, world::placed_transform& out );
+
+	void draping_guards ( const world::world& in, world::entity within, world::entity one, const physics::pose& head, float reach, stock::list < physics::soft_guard >& out );
+
+	void draping_ride ( const physics::pose& from, const physics::pose& to, physics::soft_state& of );
+
 	physics::pose draping_place ( const world::world& in, world::entity within, world::entity one );
 
 	uint64_t draping_set ( uint64_t mark, const physics::soft_rule& rule, const shared_space& of, const physics::soft_state& state );
@@ -121,6 +136,8 @@ namespace play {
 	int32_t draping_edges ( const drape_soft& what, const forming_cloth& cloth );
 
 	bool draping_edge ( const drape_soft& what, int32_t point );
+
+	void draping_settle ( const physics::space& in, const physics::soft_form& form, physics::soft_rule rule, const stock::list < physics::soft_pin >& pins, physics::soft_state& of );
 
 	void draping_hold ( const forming_cloth& cloth, const drape_soft& what, const physics::pose& at, world::entity one, const stock::list < drape_pin >& pins, drape& of, stock::list < physics::soft_pin >& out );
 

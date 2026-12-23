@@ -11,12 +11,14 @@
 #include "physics/geometry/splits/splits.h"
 #include "physics/breaking/shards/shards.h"
 #include "physics/soft/filling/filling.h"
+#include "physics/soft/growing/growing.h"
 #include "graphics/sheets/sheets.h"
 #include "physics/soft/weaving/weaving.h"
 
 #define FORMING_FORMS_MOST 256
 #define FORMING_POOLS_MOST 16
 #define FORMING_ROUND_SIDES 24
+#define FORMING_SCALP 16
 
 namespace play {
 
@@ -79,7 +81,8 @@ namespace play {
 		CLOTH = 0,
 		BALL = 1,
 		BOX = 2,
-		MODEL = 3
+		MODEL = 3,
+		HAIR = 4
 
 	};
 
@@ -92,6 +95,7 @@ namespace play {
 		stock::vector3 scale;
 		physics::fabric how;
 		physics::jelly inside;
+		physics::hair_rule hair;
 
 		bool operator== ( const forming_weave& other ) const = default;
 
@@ -208,6 +212,8 @@ namespace play {
 	void forming_keep_cloth ( const forming_cloth& made );
 
 	void forming_fill_body ( const forming_model* from, forming_cloth& made );
+
+	void forming_grow_hair ( const forming_model* from, forming_cloth& made );
 
 	void forming_weave_cloth ( const forming_model* from, forming_cloth& made );
 

@@ -3307,6 +3307,9 @@
     <Filter Include="src\physics\soft\forms">
       <UniqueIdentifier>{40B3B019-A515-8747-82E6-ECA1E92564C6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\soft\growing">
+      <UniqueIdentifier>{21F7C4D9-7F87-2502-E83C-AAF5E49F7C2C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\soft\pressing">
       <UniqueIdentifier>{7562886A-EF7A-964F-AA49-AC6C45613F76}</UniqueIdentifier>
     </Filter>
@@ -3495,6 +3498,9 @@
     </Filter>
     <Filter Include="src\play\gripping">
       <UniqueIdentifier>{158C75EA-01D0-0383-847A-AAE24459C986}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\hair_looks">
+      <UniqueIdentifier>{5A2FE2F0-3B77-8C68-7C46-247A36253191}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\handling">
       <UniqueIdentifier>{00FA0FDD-1094-7E64-79BB-8D589972D218}</UniqueIdentifier>
@@ -5182,6 +5188,9 @@
     <Filter Include="src\tests\hailing_tests">
       <UniqueIdentifier>{F1BF94C5-7F54-BC8A-07A2-08FB07296641}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\hairs_tests">
+      <UniqueIdentifier>{F112BA36-BD88-2ACE-DF3F-BE0968644FBA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\halting_tests">
       <UniqueIdentifier>{B2AEAD6F-09FA-5A1D-D610-C14667D42749}</UniqueIdentifier>
     </Filter>
@@ -6558,6 +6567,9 @@
     </Filter>
     <Filter Include="src\workshop\guessing">
       <UniqueIdentifier>{EAF8CC87-B192-A916-BD35-D1D9382FDE6D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\hairs">
+      <UniqueIdentifier>{5ED027CD-5E2D-A928-F175-584814DD75DA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\handling">
       <UniqueIdentifier>{1BEE0929-57EC-260E-AA8C-B67FA77A5510}</UniqueIdentifier>
@@ -10197,6 +10209,9 @@
     <ClCompile Include="src\physics\soft\forms\forms.cpp">
       <Filter>src\physics\soft\forms</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\soft\growing\growing.cpp">
+      <Filter>src\physics\soft\growing</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\soft\pressing\pressing.cpp">
       <Filter>src\physics\soft\pressing</Filter>
     </ClCompile>
@@ -10370,6 +10385,9 @@
     </ClCompile>
     <ClCompile Include="src\play\gripping\gripping.cpp">
       <Filter>src\play\gripping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\hair_looks\hair_looks.cpp">
+      <Filter>src\play\hair_looks</Filter>
     </ClCompile>
     <ClCompile Include="src\play\handling\handling.cpp">
       <Filter>src\play\handling</Filter>
@@ -11892,6 +11910,9 @@
     <ClCompile Include="src\tests\hailing_tests\hailing_tests.cpp">
       <Filter>src\tests\hailing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\hairs_tests\hairs_tests.cpp">
+      <Filter>src\tests\hairs_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\halting_tests\halting_tests.cpp">
       <Filter>src\tests\halting_tests</Filter>
     </ClCompile>
@@ -13247,6 +13268,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\guessing\guessing.cpp">
       <Filter>src\workshop\guessing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\hairs\hairs.cpp">
+      <Filter>src\workshop\hairs</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\handling\handling.cpp">
       <Filter>src\workshop\handling</Filter>
@@ -17021,6 +17045,9 @@
     <ClInclude Include="src\physics\soft\forms\forms.h">
       <Filter>src\physics\soft\forms</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\soft\growing\growing.h">
+      <Filter>src\physics\soft\growing</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\soft\pressing\pressing.h">
       <Filter>src\physics\soft\pressing</Filter>
     </ClInclude>
@@ -17194,6 +17221,9 @@
     </ClInclude>
     <ClInclude Include="src\play\gripping\gripping.h">
       <Filter>src\play\gripping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\hair_looks\hair_looks.h">
+      <Filter>src\play\hair_looks</Filter>
     </ClInclude>
     <ClInclude Include="src\play\handling\handling.h">
       <Filter>src\play\handling</Filter>
@@ -18764,6 +18794,9 @@
     <ClInclude Include="src\tests\hailing_tests\hailing_tests.h">
       <Filter>src\tests\hailing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\hairs_tests\hairs_tests.h">
+      <Filter>src\tests\hairs_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\halting_tests\halting_tests.h">
       <Filter>src\tests\halting_tests</Filter>
     </ClInclude>
@@ -20125,6 +20158,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\guessing\guessing.h">
       <Filter>src\workshop\guessing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\hairs\hairs.h">
+      <Filter>src\workshop\hairs</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\handling\handling.h">
       <Filter>src\workshop\handling</Filter>

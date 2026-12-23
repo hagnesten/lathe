@@ -276,6 +276,36 @@ A `soft_body_3d` turns its entity into something that gives way: jelly, foam, ru
 
 Soft bodies and cloths pass through each other, and rays and sweeps do not meet them. Each meets rigid bodies at the points of its surface.
 
+## Hair
+
+![Five heads side by side in the wind: long loose hair, a fringe, bristles, a mane and short fur; one shows its simulated strands as lines](../media/hair.png)
+
+A `hair_3d` grows strands on a ball or a model and simulates them: they hang, bend, blow, keep their length and lie on what they touch. New hair already hangs at rest when the first tick is drawn. Only some strands are simulated; each lock that is drawn lies between the three nearest to it. **Entity > Hair** (`hair_add`) makes a ball with hair. With `id=@...` it grows hair on the ball or model an entity shows, or on the head of a character, whose joint then carries it.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `joint` | none | the joint of the character above it that carries the hair; empty follows the entity |
+| `model` | none | the surface it grows on; empty grows it on a ball |
+| `size` | 1 1 1 | the full size of that ball in meters |
+| `cover` | 0.55 | how far down from the top it grows: 0.5 the upper half, 1 all of it |
+| `picture`, `color`, `rough` | none, brown, 0.5 | how it looks; the picture runs from root to tip and each lock takes its own column |
+| `strands` | 200 | strands that are simulated, up to 1024 |
+| `locks` | 2000 | locks that are drawn, up to 16384 |
+| `points` | 10 | points along a strand, 4 to 32; more bend finer and cost more |
+| `seed` | 1 | another number places the strands another way |
+| `length`, `uneven` | 0.3, 0.2 | meters, and how much shorter the shortest strand is |
+| `comb`, `lie` | 0 -1 -0.4, 0.8 | the way it is combed, and how flat: 0 stands straight out, 1 follows the comb |
+| `width` | 0.004 | how thick a lock is at its root; wind pushes more on a wider one |
+| `weight` | 1 | grams a meter of strand |
+| `bend` | 0.2 | how hard it is to bend, in newton square millimeters: 0 for silk, 5 for bristles |
+| `hold` | 0.02 | how hard it is pulled back to how it was combed, in newtons a meter, most at the root |
+| `damping`, `air` | 0.5, 1.2 | the share of its speed it loses each second, and the density of the air around it |
+| `thickness`, `friction` | 0.004, 0.3 | how far it stays from colliders, and how it rubs on them |
+| `rate` | 480 | how many times a second it is solved |
+| `layer`, `collide` | 0, on | what it touches |
+
+[Force zones](#force-zones) blow and pull it. Hair a character carries stays outside the character's body without colliders. Moving its entity in one step, as a respawn does, takes the hair along as it hangs. Strands pass through each other, and rays and sweeps do not meet them.
+
 ## Liquids
 
 ![The game view paused: a crate and a ball float in a walled pool, a spout pours honey into a basin and a tap fills another](../media/pouring.png)
