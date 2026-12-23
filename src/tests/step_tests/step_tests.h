@@ -1,12 +1,15 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "models/forms/facing/facing.h"
 #include "models/forms/space/space.h"
+#include "models/forms/surfaces/surfaces.h"
 #include "models/model/model.h"
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
 
 #define STEP_ROUNDS 1500
+#define STEP_PLATES 400
 
 namespace tests {
 
@@ -50,6 +53,22 @@ namespace tests {
 	void step_reads_solids ( check& report );
 
 	void step_reads_round_faces_of_every_kind ( check& report );
+
+	int32_t step_edged_drum ( step_maker& into, bool cove );
+
+	int32_t step_ball_part ( step_maker& into, double at, bool upper );
+
+	void step_face_area ( const models::form_surface& surface, stock::list < models::form_ring >& rings, int32_t led, double& ahead, double& behind );
+
+	void step_ring_add ( stock::list < models::form_ring >& rings, const models::form_surface& surface, const models::form_spot* spots, int32_t count );
+
+	void step_builds_the_side_its_edges_run_around ( check& report );
+
+	void step_cuts_holes_that_stand_in_a_row ( check& report );
+
+	void step_joins_edges_past_steps_and_tips ( check& report );
+
+	void step_leaves_out_what_a_file_hides ( check& report );
 
 	void step_reads_splines ( check& report );
 

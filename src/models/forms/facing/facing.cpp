@@ -2,12 +2,14 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 
-bool models::form_face ( const form_surface& surface, stock::list < form_ring >& rings, bool turned, double reach, form_mesh& out ) {
+bool models::form_face ( const form_surface& surface, stock::list < form_ring >& rings, bool turned, int32_t led, double reach, form_mesh& out ) {
 
 	form_facing state;
+	form_surface ball;
 	form_touch touch;
 
 	state.surface = &surface;
+	state.led = led;
 	state.reach = surface.kind == form_surface_kind::PLANE || surface.kind == form_surface_kind::DRAWN ? reach : stock::max ( reach, ( surface.kind == form_surface_kind::SPLINE || surface.kind == form_surface_kind::SPUN ? surface.size : surface.wide ) * FORM_ROUND_SHARE );
 
 	for ( form_ring& one : rings )
@@ -18,6 +20,9 @@ bool models::form_face ( const form_surface& surface, stock::list < form_ring >&
 		if ( !form_ring_spread ( state, one ) )
 			return form_face_flat ( rings, out );
 
+	if ( surface.kind == form_surface_kind::SPHERE && led != 0 )
+		form_ball_turn ( state, rings, ball );
+
 	if ( state.rings.empty ( ) ) {
 
 		if ( !form_rings_whole ( state ) )
@@ -27,7 +32,7 @@ bool models::form_face ( const form_surface& surface, stock::list < form_ring >&
 
 		form_spot middle = state.rings [ 0 ].spots [ 0 ];
 
-		form_surface_at ( surface, middle, touch );
+		form_surface_at ( *state.surface, middle, touch );
 		state.scales [ 0 ] = stock::max ( form_length ( touch.along ), 1.0e-9 );
 		state.scales [ 1 ] = stock::max ( form_length ( touch.across ), 1.0e-9 );
 
@@ -40,6 +45,8 @@ bool models::form_face ( const form_surface& surface, stock::list < form_ring >&
 		return form_face_flat ( rings, out );
 
 	form_ears ( state );
+	form_edges_measure ( state );
+	form_bends ( state );
 
 	if ( surface.kind != form_surface_kind::PLANE && !form_refine ( state ) )
 		return false;
@@ -204,6 +211,8 @@ bool models::form_ring_spread ( form_facing& state, form_ring& ring ) {
 		start++;
 
 	int32_t count = points.count ( );
+	int32_t leap = -1;
+	int32_t across = 0;
 
 	ring.points.clear ( );
 	ring.spots.clear ( );
@@ -231,6 +240,8 @@ bool models::form_ring_spread ( form_facing& state, form_ring& ring ) {
 			( way == 0 ? after.u : after.v ) = end;
 			ring.points.push ( points [ at ] );
 			ring.spots.push ( near );
+			leap = ring.spots.count ( );
+			across = 1 - way;
 			ring.points.push ( points [ at ] );
 			ring.spots.push ( after );
 			near = after;
@@ -254,6 +265,15 @@ bool models::form_ring_spread ( form_facing& state, form_ring& ring ) {
 
 		ring.turned [ 0 ] = surface.turns [ 0 ] > 0.0 ? stock::floor ( ( spot.u - ring.spots [ 0 ].u ) / surface.turns [ 0 ] + 0.5 ) : 0.0;
 		ring.turned [ 1 ] = surface.turns [ 1 ] > 0.0 ? stock::floor ( ( spot.v - ring.spots [ 0 ].v ) / surface.turns [ 1 ] + 0.5 ) : 0.0;
+
+	}
+
+	if ( leap >= 0 && ring.turned [ across ] != 0.0 ) {
+
+		for ( int32_t i = leap; i < ring.spots.count ( ); i++ )
+			( across == 0 ? ring.spots [ i ].u : ring.spots [ i ].v ) -= ring.turned [ across ] * surface.turns [ across ];
+
+		ring.turned [ across ] = 0.0;
 
 	}
 
@@ -374,6 +394,152 @@ bool models::form_rings_whole ( form_facing& state ) {
 
 }
 
+bool models::form_ring_through ( const form_facing& state, const form_ring& ring ) {
+
+	bool low = false;
+	bool high = false;
+
+	for ( const form_spot& spot : ring.spots ) {
+
+		low = low || spot.v == state.surface->lows [ 1 ];
+		high = high || spot.v == state.surface->highs [ 1 ];
+
+	}
+
+	return low && high;
+
+}
+
+void models::form_ball_turn ( form_facing& state, const stock::list < form_ring >& given, form_surface& ball ) {
+
+	form_point up;
+	bool wrong = false;
+	bool around = false;
+	double most = 0.0;
+	double area = 0.0;
+
+	for ( const form_ring& ring : state.rings ) {
+
+		double own = form_ring_area ( ring.spots );
+
+		wrong = wrong || form_ring_through ( state, ring );
+		around = around || ring.turned [ 0 ] != 0.0;
+
+		if ( stock::abs ( own ) > stock::abs ( area ) )
+			area = own;
+
+	}
+
+	if ( !wrong && ( around || area * state.led > 0.0 ) )
+		return;
+
+	for ( const form_ring& ring : given ) {
+
+		form_point sum;
+
+		for ( int32_t i = 0; i < ring.points.count ( ); i++ )
+			sum = form_add ( sum, form_cross ( form_add ( ring.points [ i ], ring.points [ 0 ], -1.0 ), form_add ( ring.points [ ( i + 1 ) % ring.points.count ( ) ], ring.points [ 0 ], -1.0 ) ) );
+
+		if ( form_length ( sum ) > most ) {
+
+			most = form_length ( sum );
+			up = form_scaled ( sum, state.led );
+
+		}
+
+	}
+
+	if ( most <= state.reach * state.reach )
+		return;
+
+	stock::list < form_ring > before = state.rings;
+	const form_surface* old = state.surface;
+	bool fine = true;
+
+	ball = *old;
+	ball.frame = form_axes ( old->frame.origin, up, form_side_of ( form_unit ( up ) ) );
+	state.surface = &ball;
+	state.rings.clear ( );
+
+	for ( const form_ring& ring : given )
+		if ( ring.points.count ( ) >= 3 ) {
+
+			state.rings.push ( ring );
+			fine = form_ring_spread ( state, state.rings [ state.rings.count ( ) - 1 ] ) && fine;
+
+		}
+
+	around = false;
+
+	for ( const form_ring& ring : state.rings )
+		around = around || ring.turned [ 0 ] != 0.0;
+
+	if ( fine && around )
+		return;
+
+	state.surface = old;
+	state.rings = stock::move ( before );
+
+}
+
+bool models::form_seam_crosses ( const form_ring& ring, int32_t side, double turn, const form_spot& a, const form_spot& b ) {
+
+	int32_t count = ring.spots.count ( );
+	double near = stock::max ( stock::abs ( a.u - b.u ), stock::abs ( a.v - b.v ) ) * 1.0e-9;
+	form_spot wrapped = ring.spots [ 0 ];
+
+	( side == 0 ? wrapped.u : wrapped.v ) = form_near_turn ( side == 0 ? wrapped.u : wrapped.v, side == 0 ? ring.spots [ count - 1 ].u : ring.spots [ count - 1 ].v, turn );
+
+	for ( int32_t i = 0; i < count; i++ )
+		for ( int32_t k = -2; k <= 2; k++ ) {
+
+			form_spot c = ring.spots [ i ];
+			form_spot d = i + 1 < count ? ring.spots [ i + 1 ] : wrapped;
+			bool met = false;
+
+			( side == 0 ? c.u : c.v ) += k * turn;
+			( side == 0 ? d.u : d.v ) += k * turn;
+
+			const form_spot* ends [ 2 ] = { &a, &b };
+			const form_spot* others [ 2 ] = { &c, &d };
+
+			for ( const form_spot* end : ends )
+				for ( const form_spot* other : others )
+					met = met || ( stock::abs ( end->u - other->u ) <= near && stock::abs ( end->v - other->v ) <= near );
+
+			if ( !met && ( form_cross_spots ( a, b, c ) > 0.0 ) != ( form_cross_spots ( a, b, d ) > 0.0 ) && ( form_cross_spots ( c, d, a ) > 0.0 ) != ( form_cross_spots ( c, d, b ) > 0.0 ) )
+				return true;
+
+		}
+
+	return false;
+
+}
+
+void models::form_band_pick ( const form_facing& state, int32_t side, const form_ring& first, bool raised, form_ring& second ) {
+
+	int32_t other = 1 - side;
+	double turn = state.surface->turns [ other ];
+	double from = 0.0;
+	double to = 0.0;
+
+	for ( const form_spot& spot : first.spots )
+		from += ( other == 0 ? spot.u : spot.v ) / first.spots.count ( );
+
+	for ( const form_spot& spot : second.spots )
+		to += ( other == 0 ? spot.u : spot.v ) / second.spots.count ( );
+
+	double apart = ( to - from ) / turn;
+
+	apart -= stock::floor ( apart );
+
+	if ( apart < 1.0e-6 || apart > 1.0 - 1.0e-6 )
+		return;
+
+	form_ring_shift ( second, other, from + ( raised ? apart : apart - 1.0 ) * turn - to );
+
+}
+
 bool models::form_rings_join ( form_facing& state, int32_t side ) {
 
 	const form_surface& surface = *state.surface;
@@ -401,6 +567,7 @@ bool models::form_rings_join ( form_facing& state, int32_t side ) {
 	int32_t other = 1 - side;
 	bool pole = turning.count ( ) == 1;
 	double end = 0.0;
+	bool raised = ( ( first.turned [ side ] > 0.0 ) == ( side == 0 ) ) == ( state.led > 0 );
 
 	if ( first.turned [ side ] < 0.0 && !pole )
 		form_ring_turn_back ( first );
@@ -409,7 +576,7 @@ bool models::form_rings_join ( form_facing& state, int32_t side ) {
 
 		bool low = surface.pinched [ other * 2 ];
 		bool high = surface.pinched [ other * 2 + 1 ];
-		bool ahead = ( first.turned [ side ] > 0.0 ) == ( side == 0 );
+		bool ahead = ( ( first.turned [ side ] > 0.0 ) == ( side == 0 ) ) == ( state.led >= 0 );
 
 		if ( low && high )
 			low = !ahead;
@@ -421,6 +588,9 @@ bool models::form_rings_join ( form_facing& state, int32_t side ) {
 	} else {
 
 		second = state.rings [ turning [ 1 ] ];
+
+		if ( state.led != 0 && surface.turns [ other ] > 0.0 && second.turned [ side ] == -state.rings [ turning [ 0 ] ].turned [ side ] )
+			form_band_pick ( state, side, first, raised, second );
 
 		if ( second.turned [ side ] > 0.0 )
 			form_ring_turn_back ( second );
@@ -489,7 +659,7 @@ bool models::form_rings_join ( form_facing& state, int32_t side ) {
 
 		}
 
-		bool crossed = false;
+		bool crossed = form_seam_crosses ( lead, side, turn, finish, across ) || ( !pole && form_seam_crosses ( back, side, turn, finish, across ) );
 
 		for ( int32_t i = 0; i < state.rings.count ( ) && !crossed; i++ )
 			for ( int32_t k = -2; k <= 2 && !crossed && state.rings [ i ].turned [ side ] == 0.0; k++ ) {
@@ -644,6 +814,91 @@ bool models::form_rings_place ( form_facing& state ) {
 
 }
 
+void models::form_edges_measure ( form_facing& state ) {
+
+	double worst = state.reach;
+
+	if ( state.surface->kind == form_surface_kind::PLANE )
+		return;
+
+	for ( const form_ring& ring : state.rings )
+		for ( int32_t i = 0; i + 1 < ring.spots.count ( ); i++ ) {
+
+			form_touch touch;
+
+			form_surface_at ( *state.surface, { ( ring.spots [ i ].u + ring.spots [ i + 1 ].u ) * 0.5, ( ring.spots [ i ].v + ring.spots [ i + 1 ].v ) * 0.5 }, touch );
+			worst = stock::max ( worst, form_strayed ( touch, form_scaled ( form_add ( ring.points [ i ], ring.points [ i + 1 ] ), 0.5 ) ) );
+
+		}
+
+	state.reach = stock::min ( worst, state.reach * FORM_COARSE_MOST );
+
+}
+
+void models::form_bends ( form_facing& state ) {
+
+	const form_surface& surface = *state.surface;
+	form_spot low = { 1.0e300, 1.0e300 };
+	form_spot high = { -1.0e300, -1.0e300 };
+	double bends [ 2 ] = { 0.0, 0.0 };
+	double lengths [ 2 ] = { 0.0, 0.0 };
+
+	if ( surface.kind == form_surface_kind::PLANE || state.rings.empty ( ) )
+		return;
+
+	for ( const form_spot& spot : state.rings [ 0 ].spots ) {
+
+		low = { stock::min ( low.u, spot.u ), stock::min ( low.v, spot.v ) };
+		high = { stock::max ( high.u, spot.u ), stock::max ( high.v, spot.v ) };
+
+	}
+
+	double steps [ 2 ] = { ( high.u - low.u ) / FORM_BEND_LOOKS, ( high.v - low.v ) / FORM_BEND_LOOKS };
+
+	if ( !( steps [ 0 ] > 0.0 ) || !( steps [ 1 ] > 0.0 ) )
+		return;
+
+	for ( int32_t i = 0; i < FORM_BEND_LOOKS * FORM_BEND_LOOKS; i++ ) {
+
+		form_spot at = { low.u + steps [ 0 ] * ( i % FORM_BEND_LOOKS + 0.5 ), low.v + steps [ 1 ] * ( i / FORM_BEND_LOOKS + 0.5 ) };
+		form_touch touch;
+
+		form_surface_at ( surface, at, touch );
+		lengths [ 0 ] = stock::max ( lengths [ 0 ], form_length ( touch.along ) );
+		lengths [ 1 ] = stock::max ( lengths [ 1 ], form_length ( touch.across ) );
+
+		for ( int32_t side = 0; side < 2; side++ ) {
+
+			double step = stock::min ( steps [ side ] * 0.5, 0.05 * ( surface.turns [ side ] > 0.0 ? surface.turns [ side ] : 1.0e300 ) );
+			form_touch ends [ 2 ];
+
+			form_surface_at ( surface, { at.u - ( side == 0 ? step : 0.0 ), at.v - ( side == 1 ? step : 0.0 ) }, ends [ 0 ] );
+			form_surface_at ( surface, { at.u + ( side == 0 ? step : 0.0 ), at.v + ( side == 1 ? step : 0.0 ) }, ends [ 1 ] );
+			bends [ side ] = stock::max ( bends [ side ], form_strayed ( touch, form_scaled ( form_add ( ends [ 0 ].point, ends [ 1 ].point ), 0.5 ) ) * 2.0 / ( step * step ) );
+
+		}
+
+	}
+
+	double wanted [ 2 ] = { stock::sqrt ( bends [ 0 ] / ( state.reach * 8.0 ) ), stock::sqrt ( bends [ 1 ] / ( state.reach * 8.0 ) ) };
+
+	if ( !( wanted [ 0 ] < 1.0e30 ) || !( wanted [ 1 ] < 1.0e30 ) || !( lengths [ 0 ] > 1.0e-9 ) || !( lengths [ 1 ] > 1.0e-9 ) || wanted [ 0 ] + wanted [ 1 ] <= 0.0 )
+		return;
+
+	state.scales [ 0 ] = stock::max ( wanted [ 0 ], wanted [ 1 ] * lengths [ 0 ] / ( lengths [ 1 ] * FORM_THIN_MOST ) );
+	state.scales [ 1 ] = stock::max ( wanted [ 1 ], wanted [ 0 ] * lengths [ 1 ] / ( lengths [ 0 ] * FORM_THIN_MOST ) );
+
+}
+
+double models::form_strayed ( const form_touch& touch, const form_point& flat ) {
+
+	form_point off = form_add ( flat, touch.point, -1.0 );
+	double facing = form_length ( touch.normal );
+
+	return facing > 0.0 ? stock::abs ( form_dot ( off, touch.normal ) ) / facing : form_length ( off );
+
+}
+
 int32_t models::form_corner_add ( form_facing& state, const form_spot& at, const form_point* point ) {
 
 	form_touch touch;
@@ -728,6 +983,7 @@ bool models::form_rings_bridge ( form_facing& state ) {
 		form_spot met = { from.u + nearest, from.v };
 		form_spot end = corners [ ring [ best ] ].at;
 		double flattest = 1.0e300;
+		double closest = 1.0e300;
 		int32_t picked = best;
 
 		for ( int32_t i = 0; i < ring.count ( ); i++ ) {
@@ -737,7 +993,7 @@ bool models::form_rings_bridge ( form_facing& state ) {
 			double b = form_cross_spots ( met, end, at );
 			double c = form_cross_spots ( end, from, at );
 
-			if ( at.u < from.u || !( ( a >= 0.0 && b >= 0.0 && c >= 0.0 ) || ( a <= 0.0 && b <= 0.0 && c <= 0.0 ) ) )
+			if ( at.u < from.u || at.u > stock::max ( met.u, end.u ) || !( ( a >= 0.0 && b >= 0.0 && c >= 0.0 ) || ( a <= 0.0 && b <= 0.0 && c <= 0.0 ) ) )
 				continue;
 
 			const form_spot& before = corners [ ring [ ( i + ring.count ( ) - 1 ) % ring.count ( ) ] ].at;
@@ -747,9 +1003,10 @@ bool models::form_rings_bridge ( form_facing& state ) {
 			double wide = stock::max ( at.u - from.u, 1.0e-300 );
 			double slope = stock::abs ( at.v - from.v ) / wide;
 
-			if ( sees && slope < flattest ) {
+			if ( sees && ( slope < flattest || ( slope == flattest && wide < closest ) ) ) {
 
 				flattest = slope;
+				closest = wide;
 				picked = i;
 
 			}
@@ -895,12 +1152,12 @@ bool models::form_round_holds ( const form_facing& state, int32_t a, int32_t b, 
 
 }
 
-void models::form_flips ( form_facing& state ) {
+void models::form_flips ( form_facing& state, int32_t passes ) {
 
 	stock::list < int32_t >& triangles = state.made.triangles;
 	const stock::list < form_corner >& corners = state.made.corners;
 
-	for ( int32_t pass = 0; pass < FORM_FACE_FLIPS; pass++ ) {
+	for ( int32_t pass = 0; pass < passes; pass++ ) {
 
 		stock::table < uint64_t, form_side > sides;
 		stock::list < bool > touched;
@@ -956,7 +1213,7 @@ bool models::form_refine ( form_facing& state ) {
 
 	const form_surface& surface = *state.surface;
 
-	form_flips ( state );
+	form_flips ( state, stock::clamp ( FORM_FLIP_WORK / stock::max ( state.made.triangles.count ( ), 1 ), FORM_FACE_FLIPS, FORM_FLIP_PASSES ) );
 
 	for ( int32_t pass = 0; pass < FORM_FACE_PASSES; pass++ ) {
 
@@ -987,7 +1244,7 @@ bool models::form_refine ( form_facing& state ) {
 					form_surface_at ( surface, half, touch );
 					side->middle = -2;
 
-					if ( form_apart ( touch.point, form_scaled ( form_add ( state.made.corners [ a ].point, state.made.corners [ b ].point ), 0.5 ) ) > state.reach ) {
+					if ( form_strayed ( touch, form_scaled ( form_add ( state.made.corners [ a ].point, state.made.corners [ b ].point ), 0.5 ) ) > state.reach ) {
 
 						side->middle = form_corner_add ( state, half, nullptr );
 						split++;
@@ -1009,7 +1266,7 @@ bool models::form_refine ( form_facing& state ) {
 
 				form_surface_at ( surface, center, touch );
 
-				if ( form_apart ( touch.point, flat ) > state.reach * 1.5 && first + split < FORM_FACE_POINTS_MOST ) {
+				if ( form_strayed ( touch, flat ) > state.reach * 1.5 && first + split < FORM_FACE_POINTS_MOST ) {
 
 					int32_t middle = form_corner_add ( state, center, nullptr );
 
@@ -1075,7 +1332,7 @@ bool models::form_refine ( form_facing& state ) {
 			break;
 
 		state.made.triangles = stock::move ( made );
-		form_flips ( state );
+		form_flips ( state, FORM_FACE_FLIPS );
 
 	}
 

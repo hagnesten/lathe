@@ -3,6 +3,8 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
+const char* const models::step_bodies [ STEP_BODIES_COUNT ] = { "MANIFOLD_SOLID_BREP", "BREP_WITH_VOIDS", "FACETED_BREP", "SHELL_BASED_SURFACE_MODEL", "TESSELLATED_SOLID", "TESSELLATED_SHELL" };
+
 bool models::step_load ( const stock::text& path, model& out, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;
@@ -32,6 +34,7 @@ bool models::step_read ( const uint8_t* bytes, int64_t size, model& out, stock::
 
 	step_units ( in );
 	step_looks ( in );
+	step_hiding ( in );
 	step_products ( in );
 
 	for ( int32_t i = 0; i < in.file.parts.count ( ); i++ ) {
@@ -41,7 +44,7 @@ bool models::step_read ( const uint8_t* bytes, int64_t size, model& out, stock::
 
 		int32_t shape = records_link_at ( in.file, i, 1 );
 
-		if ( shape != RECORDS_NONE && !in.used.has ( shape ) ) {
+		if ( shape != RECORDS_NONE && step_product ( in, i ) != RECORDS_NONE && !in.used.has ( shape ) ) {
 
 			in.used.set ( shape, true );
 			tops.push ( shape );
@@ -62,9 +65,7 @@ bool models::step_read ( const uint8_t* bytes, int64_t size, model& out, stock::
 	if ( in.faces == 0 && in.missed == 0 )
 		for ( int32_t i = 0; i < in.file.parts.count ( ); i++ ) {
 
-			const char* kinds [ 6 ] = { "MANIFOLD_SOLID_BREP", "BREP_WITH_VOIDS", "FACETED_BREP", "SHELL_BASED_SURFACE_MODEL", "TESSELLATED_SOLID", "TESSELLATED_SHELL" };
-
-			for ( const char* kind : kinds )
+			for ( const char* kind : step_bodies )
 				if ( records_is ( in.file, i, kind ) ) {
 
 					form_piece piece;
@@ -744,7 +745,7 @@ bool models::step_face ( step_scene& in, int32_t face, int32_t look, bool turned
 	if ( fine && flat )
 		fine = form_face_flat ( rings, mesh );
 	else if ( fine )
-		fine = step_surface ( in, records_link_at ( file, face, 2 ), 0, surface ) ? form_face ( surface, rings, turned == !records_chosen ( file, records_value ( file, face, 3 ), "F" ), in.reach, mesh ) : form_face_flat ( rings, mesh );
+		fine = step_surface ( in, records_link_at ( file, face, 2 ), 0, surface ) ? form_face ( surface, rings, turned == !records_chosen ( file, records_value ( file, face, 3 ), "F" ), records_chosen ( file, records_value ( file, face, 3 ), "F" ) ? -1 : 1, in.reach, mesh ) : form_face_flat ( rings, mesh );
 
 	if ( !fine ) {
 
@@ -1003,6 +1004,62 @@ bool models::step_solid ( step_scene& in, int32_t item, int32_t look, form_shape
 
 }
 
+void models::step_hide ( step_scene& in, int32_t part, int32_t depth ) {
+
+	const record_file& file = in.file;
+
+	if ( part == RECORDS_NONE || depth >= STEP_DEPTH_MOST || in.hidden.has ( part ) )
+		return;
+
+	in.hidden.set ( part, true );
+
+	if ( records_is ( file, part, "STYLED_ITEM" ) || records_is ( file, part, "OVER_RIDING_STYLED_ITEM" ) ) {
+
+		step_hide ( in, records_link_at ( file, part, 2 ), depth + 1 );
+
+		return;
+
+	}
+
+	if ( !records_is ( file, part, "PRESENTATION_LAYER_ASSIGNMENT" ) )
+		return;
+
+	for ( int32_t at = records_inside ( file, records_value ( file, part, 2 ) ); at != RECORDS_NONE; at = file.values [ at ].next )
+		if ( !records_is ( file, records_link ( file, at ), "PRESENTATION_LAYER_ASSIGNMENT" ) )
+			step_hide ( in, records_link ( file, at ), depth + 1 );
+
+}
+
+void models::step_hiding ( step_scene& in ) {
+
+	const record_file& file = in.file;
+	bool shown = false;
+
+	for ( int32_t i = 0; i < file.parts.count ( ); i++ )
+		if ( records_is ( file, i, "INVISIBILITY" ) )
+			for ( int32_t at = records_inside ( file, records_value ( file, i, 0 ) ); at != RECORDS_NONE; at = file.values [ at ].next )
+				step_hide ( in, records_link ( file, at ), 0 );
+
+	if ( in.hidden.empty ( ) )
+		return;
+
+	for ( int32_t i = 0; i < file.parts.count ( ) && !shown; i++ )
+		for ( const char* kind : step_bodies )
+			shown = shown || ( records_is ( file, i, kind ) && !in.hidden.has ( i ) );
+
+	if ( !shown )
+		in.hidden.clear ( );
+
+}
+
+int32_t models::step_product ( const step_scene& in, int32_t relation ) {
+
+	int32_t made = records_link_at ( in.file, records_link_at ( in.file, relation, 0 ), 2 );
+
+	return records_is ( in.file, made, "PRODUCT_DEFINITION" ) || records_is ( in.file, made, "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS" ) ? made : RECORDS_NONE;
+
+}
+
 void models::step_products ( step_scene& in ) {
 
 	const record_file& file = in.file;
@@ -1012,8 +1069,7 @@ void models::step_products ( step_scene& in ) {
 
 		if ( records_is ( file, i, "SHAPE_DEFINITION_REPRESENTATION" ) ) {
 
-			int32_t about = records_link_at ( file, i, 0 );
-			int32_t made = records_link_at ( file, about, 2 );
+			int32_t made = step_product ( in, i );
 			int32_t shape = records_link_at ( file, i, 1 );
 			int32_t product = records_link_at ( file, records_link_at ( file, made, 2 ), 2 );
 
@@ -1157,7 +1213,7 @@ bool models::step_items ( step_scene& in, int32_t shape, int32_t piece, const fo
 
 			int32_t item = records_link ( file, at );
 
-			if ( item == RECORDS_NONE )
+			if ( item == RECORDS_NONE || in.hidden.has ( item ) )
 				continue;
 
 			if ( records_is ( file, item, "MAPPED_ITEM" ) ) {

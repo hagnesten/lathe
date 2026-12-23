@@ -8,6 +8,7 @@
 #include "models/records/records.h"
 #include "models/model/model.h"
 
+#define STEP_BODIES_COUNT 6
 #define STEP_DEPTH_MOST 32
 #define STEP_STYLE_LOOKS 4096
 #define STEP_KNOTS_MOST 1048576
@@ -41,6 +42,7 @@ namespace models {
 		stock::table < int32_t, stock::list < int32_t > > beside;
 		stock::table < int32_t, stock::text > names;
 		stock::table < int32_t, bool > used;
+		stock::table < int32_t, bool > hidden;
 		double degree = 1.0;
 		double reach = 0.0;
 		int64_t missed = 0;
@@ -94,6 +96,14 @@ namespace models {
 	void step_reach ( step_scene& in, int32_t part );
 
 	int32_t step_look ( const step_scene& in, int32_t part, int32_t fallback );
+
+	extern const char* const step_bodies [ STEP_BODIES_COUNT ];
+
+	void step_hide ( step_scene& in, int32_t part, int32_t depth );
+
+	void step_hiding ( step_scene& in );
+
+	int32_t step_product ( const step_scene& in, int32_t relation );
 
 	void step_products ( step_scene& in );
 

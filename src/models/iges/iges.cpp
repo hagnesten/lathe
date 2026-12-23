@@ -1164,7 +1164,7 @@ bool models::iges_face ( iges_scene& in, int32_t entity, int32_t look, bool turn
 
 	}
 
-	fine = fine && form_face ( surface, rings, turned, in.reach, mesh );
+	fine = fine && form_face ( surface, rings, turned, type == 510 ? 1 : 0, in.reach, mesh );
 
 	if ( !fine ) {
 
