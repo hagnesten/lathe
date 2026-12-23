@@ -890,9 +890,9 @@ void tests::class_defaulted_copies_do_not_move ( check& report ) {
 			int moves = 0;
 			part ( ) = default;
 			part ( const part& o ) : copies ( o.copies + 1 ), moves ( o.moves ) { }
-			part ( part&& o ) : copies ( o.copies ), moves ( o.moves + 1 ) { }
+			part ( part&& o ) : copies ( o.copies ), moves ( o.moves + 1 ) { o.copies = -1; }
 			part& operator = ( const part& o ) { copies = o.copies + 1; moves = o.moves; return *this; }
-			part& operator = ( part&& o ) { copies = o.copies; moves = o.moves + 1; return *this; }
+			part& operator = ( part&& o ) { copies = o.copies; moves = o.moves + 1; o.copies = -1; return *this; }
 			bool is ( int c, int m ) const { return copies == c && moves == m; }
 		};
 		struct only { part p; only ( ) = default; only ( const only& ) = default; only& operator = ( const only& ) = default; };
@@ -916,8 +916,16 @@ void tests::class_defaulted_copies_do_not_move ( check& report ) {
 			if ( !b.p.is ( 1, 0 ) || !d.p.is ( 1, 0 ) || !f.p.is ( 1, 0 ) )
 				return 1;
 
+			if ( !a.p.is ( 0, 0 ) || !c.p.is ( 0, 0 ) || !e.p.is ( 0, 0 ) || !g.p.is ( -1, 0 ) || !i.p.is ( -1, 0 ) )
+				return 5;
+
 			if ( !h.p.is ( 0, 1 ) || !j.p.is ( 0, 1 ) || !l.p.is ( 0, 1 ) || !l.t [ 1 ].p.is ( 0, 1 ) )
 				return 2;
+
+			g.p.copies = 0;
+			i.p.copies = 0;
+			k.p.copies = 0;
+			k.t [ 1 ].p.copies = 0;
 
 			b = moved ( a );
 			d = moved ( c );
@@ -925,7 +933,7 @@ void tests::class_defaulted_copies_do_not_move ( check& report ) {
 			j = moved ( i );
 			l = moved ( k );
 
-			if ( !b.p.is ( 1, 0 ) || !d.p.is ( 1, 0 ) )
+			if ( !b.p.is ( 1, 0 ) || !d.p.is ( 1, 0 ) || !a.p.is ( 0, 0 ) || !c.p.is ( 0, 0 ) )
 				return 3;
 
 			return h.p.is ( 0, 1 ) && j.p.is ( 0, 1 ) && l.p.is ( 0, 1 ) && l.t [ 1 ].p.is ( 0, 1 ) ? 0 : 4;

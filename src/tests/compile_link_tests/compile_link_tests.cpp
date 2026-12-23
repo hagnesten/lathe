@@ -605,6 +605,103 @@ bool tests::link_compile_with_clang ( const code::toolset& tools, const stock::t
 	return report.expect ( clang.start ( settings ) && clang.wait ( SUITE_PATIENCE ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) );
 
 }
+bool tests::link_compile_with_cl ( const stock::text& compiler, const stock::text& root, const char* letters, stock::text& object_path, check& report ) {
+
+	const char* const arguments [ 6 ] = { "/nologo", "/c", "/O2", "/std:c++20", "/GR-", "/GS-" };
+	stock::text source_path = stock::path_join ( root, "cl.cpp" );
+	os::process running;
+	os::spawn_settings settings;
+
+	object_path = stock::path_join ( root, "cl.obj" );
+	os::file_replace ( source_path, letters, stock::length ( letters ) );
+	settings.program = compiler;
+
+	for ( const char* one : arguments )
+		settings.arguments.push ( stock::text ( one ) );
+
+	settings.arguments.push ( stock::text ( stock::writer ( ).add ( "/Fo" ).add ( object_path ).get ( ) ) );
+	settings.arguments.push ( source_path );
+
+	return report.expect ( running.start ( settings ) && running.wait ( 120000000000ll ) && running.exit_code ( ) == 0, "cl compiles its half" );
+
+}
+
+void tests::link_deletes_through_a_second_base_across_compilers ( check& report ) {
+
+	if ( !link_windows ( report ) )
+		return;
+
+	const char* shared =
+		"extern int gone;\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size );\n"
+		"void operator delete ( void* at ) noexcept;\n"
+		"void operator delete ( void* at, decltype ( sizeof ( 0 ) ) size ) noexcept;\n"
+		"struct left { int l = 1; virtual int last ( ) { return 5; } };\n"
+		"struct right { int r = 2; virtual ~right ( ) { gone += 10 * r; } };\n"
+		"struct both : left, right { int b = 3; ~both ( ) { gone += b + l; } };\n"
+		"right* make_one ( );\nright* make_two ( );\nvoid drop_one ( right* at );\nvoid drop_two ( right* at );\n";
+	const char* const halves [ 2 ] = {
+		"right* make_one ( ) { return new both; }\nvoid drop_one ( right* at ) { delete at; }\n",
+		"int gone = 0;\nint freed = 0;\nalignas ( 16 ) char heap [ 64 ];\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size ) { return heap; }\n"
+		"void operator delete ( void* at ) noexcept { freed += at == heap ? 1 : 50; }\n"
+		"void operator delete ( void* at, decltype ( sizeof ( 0 ) ) size ) noexcept { freed += at == heap && size == sizeof ( both ) ? 1 : 50; }\n"
+		"right* make_two ( ) { return new both; }\nvoid drop_two ( right* at ) { delete at; }\n"
+		"int main ( ) { drop_two ( make_one ( ) ); drop_one ( make_two ( ) ); drop_one ( make_one ( ) ); drop_two ( make_two ( ) ); return gone + freed; }\n"
+	};
+	code::toolset tools;
+	stock::text root;
+	stock::text studio;
+	bool has_clang = code::tools_find ( code::tool_places_here ( nullptr ), tools );
+	bool has_cl = code::system_windows_tools ( studio );
+	stock::text cl = stock::path_join ( studio, "bin/Hostx64/x64/cl.exe" );
+
+	has_cl = has_cl && os::file_exists ( cl );
+
+	if ( !has_clang && !has_cl ) {
+
+		report.skip ( "neither clang nor cl is installed" );
+
+		return;
+
+	}
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-link", root ) == os::file_error::NONE, "a temporary folder" ) )
+		return;
+
+	for ( int32_t way = 0; way < 8; way++ ) {
+
+		int32_t theirs = way & 1;
+		int32_t first = ( way >> 1 ) & 1;
+		bool by_cl = way >= 4;
+
+		if ( by_cl ? !has_cl : !has_clang )
+			continue;
+		stock::writer letters [ 2 ];
+		stock::list < code::coff_object > objects;
+		stock::list < uint8_t > bytes;
+		stock::text object_path;
+		stock::writer why;
+		code::coff_object made [ 2 ];
+
+		for ( int32_t i = 0; i < 2; i++ )
+			letters [ i ].add ( shared ).add ( halves [ i ] );
+
+		bool fine = link_compile ( letters [ 1 - theirs ].get ( ), "ours.cpp", made [ 1 - theirs ], report ) && ( by_cl ? link_compile_with_cl ( cl, root, letters [ theirs ].get ( ), object_path, report ) : link_compile_with_clang ( tools, root, letters [ theirs ].get ( ), object_path, report ) );
+
+		if ( !fine || !report.expect ( os::file_load ( object_path, bytes ) == os::file_error::NONE, "the other compiler's object is there" ) || !report.expect ( code::coff_read ( bytes.data ( ), bytes.count ( ), "theirs.obj", made [ theirs ], why ), why.get ( ) ) )
+			break;
+
+		objects.push ( made [ first ] );
+		objects.push ( made [ 1 - first ] );
+		link_runs ( report, objects, "deletes.exe", 100, "every object is destroyed once, derived first, and its own start is freed, whichever object comes first" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::link_reads_clang_objects_and_lld_reads_ours ( check& report ) {
 
 	if ( !link_windows ( report ) )
@@ -1097,6 +1194,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_lets_files_share_one_copy", link_lets_files_share_one_copy );
 	into.add ( "link_imports_from_system_libraries", link_imports_from_system_libraries );
 	into.add ( "link_reads_clang_objects_and_lld_reads_ours", link_reads_clang_objects_and_lld_reads_ours );
+	into.add ( "link_deletes_through_a_second_base_across_compilers", link_deletes_through_a_second_base_across_compilers );
 	into.add ( "link_joins_clang_cpp_by_msvc_names", link_joins_clang_cpp_by_msvc_names );
 	into.add ( "link_reads_clang_rtti", link_reads_clang_rtti );
 	into.add ( "link_shares_member_pointers_with_clang", link_shares_member_pointers_with_clang );

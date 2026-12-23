@@ -37,7 +37,11 @@ namespace tests {
 
 	bool link_compile_with_clang ( const code::toolset& tools, const stock::text& root, const char* letters, stock::text& object_path, check& report, os::system_kind system = os::system_kind::WINDOWS );
 
+	bool link_compile_with_cl ( const stock::text& compiler, const stock::text& root, const char* letters, stock::text& object_path, check& report );
+
 	void link_reads_clang_objects_and_lld_reads_ours ( check& report );
+
+	void link_deletes_through_a_second_base_across_compilers ( check& report );
 
 	void link_joins_clang_cpp_by_msvc_names ( check& report );
 
