@@ -3262,6 +3262,9 @@
     <Filter Include="src\physics\dynamics\lanes">
       <UniqueIdentifier>{24EDBD87-1C2E-6F29-CE60-7E2C618FC43E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\nearing">
+      <UniqueIdentifier>{3CA630F9-F859-BC9D-DF39-BB771719EE41}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\pieces">
       <UniqueIdentifier>{1FDCBCD1-208E-A8F9-E2C6-87C3B9611874}</UniqueIdentifier>
     </Filter>
@@ -10254,6 +10257,9 @@
     <ClCompile Include="src\physics\dynamics\lanes\lanes.cpp">
       <Filter>src\physics\dynamics\lanes</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\nearing\nearing.cpp">
+      <Filter>src\physics\dynamics\nearing</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\pieces\pieces.cpp">
       <Filter>src\physics\dynamics\pieces</Filter>
     </ClCompile>
@@ -17161,6 +17167,9 @@
     </ClInclude>
     <ClInclude Include="src\physics\dynamics\lanes\lanes.h">
       <Filter>src\physics\dynamics\lanes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\nearing\nearing.h">
+      <Filter>src\physics\dynamics\nearing</Filter>
     </ClInclude>
     <ClInclude Include="src\physics\dynamics\pieces\pieces.h">
       <Filter>src\physics\dynamics\pieces</Filter>

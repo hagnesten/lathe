@@ -744,6 +744,149 @@ void tests::solver_sensors_see_what_already_sleeps ( check& report ) {
 
 }
 
+bool tests::solver_pairs_are_whole ( physics::space& in ) {
+
+	int32_t wanted = 0;
+
+	physics::space_prepare ( in );
+	physics::touching_find_pairs ( in, nullptr );
+
+	for ( int32_t a = 0; a < in.bodies.count ( ); a++ )
+		for ( int32_t b = a + 1; b < in.bodies.count ( ); b++ )
+			if ( ( physics::touching_looks ( in.bodies [ a ] ) || physics::touching_looks ( in.bodies [ b ] ) ) && in.bodies [ a ].alive && in.bodies [ b ].alive && physics::bounds_overlap ( in.bodies [ a ].box, in.bodies [ b ].box ) && physics::touching_allowed ( in, a, b ) )
+				wanted++;
+
+	for ( int32_t p = 0; p < in.room.pairs.count ( ); p++ ) {
+
+		const physics::body_pair& pair = in.room.pairs [ p ];
+
+		if ( !physics::bounds_overlap ( in.bodies [ pair.a ].box, in.bodies [ pair.b ].box ) || ( p > 0 && in.room.pairs [ p - 1 ].a == pair.a && in.room.pairs [ p - 1 ].b == pair.b ) )
+			return false;
+
+	}
+
+	return in.room.pairs.count ( ) == wanted;
+
+}
+
+void tests::solver_pairs_are_whole_whatever_changes ( check& report ) {
+
+	physics::space world;
+	physics::space_settings settings;
+	stock::random_state dice = stock::random_seeded ( 47 );
+	stock::list < int32_t > there;
+	int32_t wrong = 0;
+	int32_t most = 0;
+
+	physics::space_start ( world, settings );
+	solver_ground ( world );
+
+	for ( int32_t tick = 0; tick < 400; tick++ ) {
+
+		int32_t changes = tick < 80 ? 2 : static_cast < int32_t > ( stock::random_below ( dice, 3 ) );
+
+		for ( int32_t c = 0; c < changes; c++ ) {
+
+			uint32_t what = tick < 80 ? 0 : stock::random_below ( dice, 5 );
+			int32_t slot = there.empty ( ) ? 0 : static_cast < int32_t > ( stock::random_below ( dice, static_cast < uint32_t > ( there.count ( ) ) ) );
+			physics::body_definition made;
+
+			made.kind = static_cast < physics::body_kind > ( stock::random_below ( dice, 3 ) );
+			made.has_shape = !stock::random_chance ( dice, 0.1f );
+			made.position = { stock::random_between ( dice, -4.0f, 4.0f ), stock::random_between ( dice, 0.5f, 5.0f ), stock::random_between ( dice, -4.0f, 4.0f ) };
+			made.collider = physics_box ( 0.5f, 0.5f, 0.5f );
+
+			if ( what == 0 || there.empty ( ) ) {
+
+				there.push ( physics::space_add_body ( world, made ) );
+
+			} else if ( what == 1 ) {
+
+				physics::space_remove_body ( world, there [ slot ] );
+				there.remove_fast ( slot );
+
+			} else if ( what == 2 ) {
+
+				physics::space_set_body ( world, there [ slot ], made );
+
+			} else {
+
+				physics::space_set_pose ( world, there [ slot ], physics_at ( made.position.x, made.position.y, made.position.z ) );
+
+			}
+
+		}
+
+		if ( tick == 200 ) {
+
+			physics::space kept = world;
+
+			world = kept;
+
+		}
+
+		wrong += solver_pairs_are_whole ( world ) ? 0 : 1;
+		most = stock::max ( most, world.room.pairs.count ( ) );
+		physics::space_step ( world, SOLVER_STEP );
+
+	}
+
+	report.expect ( most > 100, "bodies in a heap come, go, turn into other kinds and move" );
+	report.same ( wrong, 0, "in each of 400 ticks the pairs looked at are the ones found by trying every two bodies" );
+
+}
+
+void tests::solver_kept_pairs_change_no_bits ( check& report ) {
+
+	physics::space straight;
+	physics::space searched;
+	physics::space loaded;
+	stock::list < uint8_t > saved;
+	int32_t apart = 0;
+
+	solver_crowd ( straight );
+	solver_crowd ( searched );
+	solver_crowd ( loaded );
+
+	for ( int32_t tick = 0; tick < 120; tick++ ) {
+
+		searched.room.near_known = false;
+		physics::space_step ( straight, SOLVER_STEP );
+		physics::space_step ( searched, SOLVER_STEP );
+		apart += physics::space_hash ( straight ) == physics::space_hash ( searched ) ? 0 : 1;
+
+	}
+
+	physics::space halfway = straight;
+
+	for ( int32_t i = 0; i < straight.bodies.count ( ); i++ ) {
+
+		physics::body& to = loaded.bodies [ i ];
+		int32_t proxy = to.proxy;
+
+		to = straight.bodies [ i ];
+		to.proxy = proxy;
+		physics::space_place_box ( loaded, i );
+
+	}
+
+	loaded.joints = straight.joints;
+	loaded.steps = straight.steps;
+	physics::space_save_contacts ( straight, saved );
+	physics::space_load_contacts ( loaded, saved.data ( ), saved.count ( ) );
+	solver_run ( straight, 120 );
+	solver_run ( loaded, 120 );
+
+	uint64_t hash = physics::space_hash ( straight );
+
+	report.same ( apart, 0, "in each of 120 ticks a crowd does the same to the bit whether near bodies are kept or searched for anew" );
+	report.expect ( physics::space_hash ( loaded ) == hash, "loaded halfway into a space that never ran, it ends in the bits it ends in when it runs through" );
+	straight = halfway;
+	solver_run ( straight, 120 );
+	report.expect ( physics::space_hash ( straight ) == hash, "and so it does when it is taken back halfway and run again" );
+
+}
+
 void tests::solver_sleepers_give_way_the_tick_they_are_struck ( check& report ) {
 
 	for ( int32_t i = 0; i < 8; i++ ) {
@@ -1350,6 +1493,8 @@ void tests::solver_tests ( suite& into ) {
 	into.add ( "solver_islands_wake_when_touched", solver_islands_wake_when_touched );
 	into.add ( "solver_rests_until_something_changes", solver_rests_until_something_changes );
 	into.add ( "solver_sensors_see_what_already_sleeps", solver_sensors_see_what_already_sleeps );
+	into.add ( "solver_pairs_are_whole_whatever_changes", solver_pairs_are_whole_whatever_changes );
+	into.add ( "solver_kept_pairs_change_no_bits", solver_kept_pairs_change_no_bits );
 	into.add ( "solver_sleepers_give_way_the_tick_they_are_struck", solver_sleepers_give_way_the_tick_they_are_struck );
 	into.add ( "solver_events_report_begin_and_end", solver_events_report_begin_and_end );
 	into.add ( "solver_layers_filter_collisions", solver_layers_filter_collisions );

@@ -996,6 +996,7 @@ SOURCES = \
 	src/physics/dynamics/gears/gears.cpp \
 	src/physics/dynamics/joints/joints.cpp \
 	src/physics/dynamics/lanes/lanes.cpp \
+	src/physics/dynamics/nearing/nearing.cpp \
 	src/physics/dynamics/pieces/pieces.cpp \
 	src/physics/dynamics/queries/queries.cpp \
 	src/physics/dynamics/solving/solving.cpp \
@@ -3314,6 +3315,7 @@ HEADERS = \
 	src/physics/dynamics/gears/gears.h \
 	src/physics/dynamics/joints/joints.h \
 	src/physics/dynamics/lanes/lanes.h \
+	src/physics/dynamics/nearing/nearing.h \
 	src/physics/dynamics/pieces/pieces.h \
 	src/physics/dynamics/queries/queries.h \
 	src/physics/dynamics/room/room.h \

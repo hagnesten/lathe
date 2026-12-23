@@ -1,4 +1,5 @@
 #include "physics/dynamics/space/space.h"
+#include "physics/dynamics/nearing/nearing.h"
 #include "physics/dynamics/touching/touching.h"
 #include "physics/dynamics/pieces/pieces.h"
 #include "physics/dynamics/surfaces/surfaces.h"
@@ -114,6 +115,7 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 	int32_t extras = one.extras;
 	int32_t frame = one.frame;
 	uint64_t key = one.key;
+	bool still = one.alive ? one.kind == body_kind::STATIC : made.kind == body_kind::STATIC;
 	pose place;
 
 	if ( proxy != TREE_ABSENT && frame != made.frame ) {
@@ -144,6 +146,7 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 	pieces_weigh ( in, one, made.mass );
 	place.position = made.position;
 	place.rotation = made.rotation;
+	in.room.near_known = in.room.near_known && still == ( one.kind == body_kind::STATIC );
 	bodies_place ( one, place );
 
 	if ( made.kind != body_kind::STATIC ) {
@@ -193,6 +196,8 @@ bool physics::space_remove_body ( space& from, int32_t index ) {
 	if ( one->proxy != TREE_ABSENT )
 		tree_remove ( space_tree ( from, one->frame ), one->proxy );
 
+	from.room.near_known = from.room.near_known && one->kind != body_kind::STATIC;
+	nearing_stray ( from, index );
 	pieces_drop ( from, *one );
 	*one = body ( );
 	from.free_bodies.push ( index );
@@ -384,16 +389,19 @@ void physics::space_place_box ( space& in, int32_t index ) {
 
 	if ( one.has_shape && one.proxy != TREE_ABSENT ) {
 
-		tree_move ( space_tree ( in, one.frame ), one.proxy, one.box, in.settings.margin );
+		if ( tree_move ( space_tree ( in, one.frame ), one.proxy, one.box, in.settings.margin ) )
+			nearing_stray ( in, index );
 
 	} else if ( one.has_shape ) {
 
 		one.proxy = tree_insert ( space_tree ( in, one.frame ), bounds_grow ( one.box, in.settings.margin ), index );
+		nearing_stray ( in, index );
 
 	} else if ( one.proxy != TREE_ABSENT ) {
 
 		tree_remove ( space_tree ( in, one.frame ), one.proxy );
 		one.proxy = TREE_ABSENT;
+		nearing_stray ( in, index );
 
 	}
 

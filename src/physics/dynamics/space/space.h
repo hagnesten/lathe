@@ -116,6 +116,7 @@ namespace physics {
 		stock::list < uint64_t > parted;
 		uint64_t next_key = 1;
 		stock::list < int32_t > placed;
+		stock::list < int32_t > strayed;
 		int64_t steps = 0;
 		stock::list < int32_t > order;
 		stock::list < int32_t > ranks;

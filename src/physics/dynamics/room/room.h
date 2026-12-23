@@ -54,6 +54,13 @@ namespace physics {
 
 	};
 
+	struct near_pair {
+
+		int32_t a = -1;
+		int32_t b = -1;
+
+	};
+
 	struct touch_plan {
 
 		int32_t pair = -1;
@@ -74,6 +81,7 @@ namespace physics {
 		stock::list < int32_t > faces;
 		stock::list < int64_t > parts;
 		stock::list < body_pair > pairs;
+		stock::list < near_pair > near;
 		collide_room clip;
 
 	};
@@ -93,6 +101,8 @@ namespace physics {
 		stock::list < body_pair > pairs;
 		stock::list < body_pair > spare;
 		stock::list < body_pair > watched;
+		stock::list < stock::list < int32_t > > near;
+		bool near_known = false;
 		stock::list < int32_t > counts;
 		stock::list < touch_plan > plan;
 		stock::list < contact > fresh;
@@ -121,6 +131,8 @@ namespace physics {
 		}
 
 		step_room& operator = ( const step_room& ) {
+
+			near_known = false;
 
 			return *this;
 

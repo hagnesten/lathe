@@ -963,6 +963,7 @@
     <ClCompile Include="src\physics\dynamics\gears\gears.cpp" />
     <ClCompile Include="src\physics\dynamics\joints\joints.cpp" />
     <ClCompile Include="src\physics\dynamics\lanes\lanes.cpp" />
+    <ClCompile Include="src\physics\dynamics\nearing\nearing.cpp" />
     <ClCompile Include="src\physics\dynamics\pieces\pieces.cpp" />
     <ClCompile Include="src\physics\dynamics\queries\queries.cpp" />
     <ClCompile Include="src\physics\dynamics\solving\solving.cpp" />
@@ -3267,6 +3268,7 @@
     <ClInclude Include="src\physics\dynamics\gears\gears.h" />
     <ClInclude Include="src\physics\dynamics\joints\joints.h" />
     <ClInclude Include="src\physics\dynamics\lanes\lanes.h" />
+    <ClInclude Include="src\physics\dynamics\nearing\nearing.h" />
     <ClInclude Include="src\physics\dynamics\pieces\pieces.h" />
     <ClInclude Include="src\physics\dynamics\queries\queries.h" />
     <ClInclude Include="src\physics\dynamics\room\room.h" />

@@ -46,6 +46,12 @@ namespace tests {
 
 	void solver_sensors_see_what_already_sleeps ( check& report );
 
+	bool solver_pairs_are_whole ( physics::space& in );
+
+	void solver_pairs_are_whole_whatever_changes ( check& report );
+
+	void solver_kept_pairs_change_no_bits ( check& report );
+
 	void solver_sleepers_give_way_the_tick_they_are_struck ( check& report );
 
 	void solver_events_report_begin_and_end ( check& report );

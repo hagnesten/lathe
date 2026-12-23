@@ -1,5 +1,6 @@
 #include "physics/dynamics/touching/touching.h"
 #include "physics/collision/meshing/meshing.h"
+#include "physics/dynamics/nearing/nearing.h"
 #include "physics/dynamics/pieces/pieces.h"
 #include "physics/dynamics/surfaces/surfaces.h"
 #include "stock/containers/sorting/sorting.h"
@@ -53,6 +54,7 @@ void physics::touching_find_pairs ( space& in, jobs::pool* workers ) {
 	for ( step_hand& hand : in.room.hands )
 		hand.pairs.clear ( );
 
+	nearing_follow ( in, workers );
 	jobs::gang_clear ( in.room.gang );
 	jobs::gang_add ( in.room.gang, in.bodies.count ( ), TOUCHING_BODIES );
 	jobs::gang_run ( in.room.gang, workers, [ & ] ( int32_t, int32_t block, int32_t who ) {
@@ -78,15 +80,12 @@ void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand
 	if ( !touching_looks ( one ) )
 		return;
 
-	hand.found.clear ( );
-	tree_query ( space_tree ( in, one.frame ), one.box, hand.found );
-
-	for ( int32_t j : hand.found ) {
+	for ( int32_t j : in.room.near [ index ] ) {
 
 		const body& other = in.bodies [ j ];
 		bool first = in.ranks [ index ] < in.ranks [ j ];
 
-		if ( j == index || !bounds_overlap ( one.box, other.box ) || ( !first && touching_looks ( other ) ) || !touching_allowed ( in, index, j ) )
+		if ( !bounds_overlap ( one.box, other.box ) || ( !first && touching_looks ( other ) ) || !touching_allowed ( in, index, j ) )
 			continue;
 
 		touching_add ( in, first ? body_pair { index, j } : body_pair { j, index }, hand );
