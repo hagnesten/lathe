@@ -50,7 +50,7 @@ int32_t gui::controls_make ( stage& on, const lathe::ui_item& item, const char* 
 	input::remap_slot slot = controls_slot ( on, action, pad, item.index );
 
 	clicked = button ( on.ui, stock::writer ( ).add ( action ).add ( pad ? "/pad" : "/keys" ).get ( ), item.index );
-	on.ui.nodes.back ( ).words = controls_shown ( on, slot );
+	on.ui.nodes.back ( ).words = controls_shown ( on, slot, item.words );
 	on.ui.nodes.back ( ).want_width = stage_length ( on, CONTROLS_WIDTH );
 
 	bool here = slot.action != ACTIONS_NONE && controls_here ( slot, on.desk->waiting );
@@ -97,7 +97,7 @@ bool gui::controls_here ( const input::remap_slot& a, const input::remap_slot& b
 
 }
 
-stock::text gui::controls_shown ( stage& on, const input::remap_slot& slot ) {
+stock::text gui::controls_shown ( stage& on, const input::remap_slot& slot, const char* asked ) {
 
 	input::binding held;
 
@@ -107,7 +107,7 @@ stock::text gui::controls_shown ( stage& on, const input::remap_slot& slot ) {
 	if ( controls_here ( slot, on.desk->waiting ) ) {
 
 		if ( input::remapping_asks ( *on.desk ) )
-			return stock::text ( controls_say ( on, "controls.swap_with", "Swap with {0}?", controls_name ( on, on.desk->taken.action ).get ( ) ) );
+			return stock::text ( asked ? asked : controls_say ( on, "controls.swap_with", "Swap with {0}?", controls_name ( on, on.desk->taken.action ).get ( ) ) );
 
 		return stock::text ( slot.pad ? controls_say ( on, "controls.press_button", "Press a button" ) : controls_say ( on, "controls.press_key", "Press a key" ) );
 
@@ -222,6 +222,7 @@ void gui::controls_cell ( stage& on, const input::remap_slot& slot ) {
 	made.kind = lathe::ui_kind::CONTROL;
 	made.key = on.desk->map->actions [ slot.action ].name.get ( );
 	made.value = slot.pad ? 1.0f : 0.0f;
+	made.words = controls_say ( on, "controls.swap_question", "Swap?" );
 
 	while ( made.index < slots.count ( ) - 1 && !controls_here ( slots [ made.index ], slot ) )
 		made.index++;

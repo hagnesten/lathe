@@ -42,11 +42,19 @@ bool input::remapping_busy ( const remap_desk& desk ) {
 
 }
 
+bool input::remapping_keeps ( const remap_desk& desk, const device_frame& now ) {
+
+	return remapping_busy ( desk ) || now.changes.window_start <= desk.kept;
+
+}
+
 void input::remapping_listen ( remap_desk& desk, const device_frame& now ) {
 
 	int64_t newest = desk.since;
 
 	desk.heard = remapping_waits ( desk );
+
+	bool keeps = desk.heard || desk.holding;
 
 	if ( desk.holding && !actions_down ( desk.caught, now ) )
 		desk.holding = false;
@@ -72,6 +80,9 @@ void input::remapping_listen ( remap_desk& desk, const device_frame& now ) {
 
 	}
 
+	if ( keeps && newest > desk.since )
+		desk.kept = newest;
+
 	desk.since = newest;
 
 }
@@ -90,8 +101,14 @@ void input::remapping_offer ( remap_desk& desk, const binding& pressed ) {
 
 	}
 
-	if ( !remapping_fits ( *desk.map, desk.waiting, pressed ) )
+	if ( !remapping_fits ( *desk.map, desk.waiting, pressed ) ) {
+
+		if ( pressed.source == bind_source::MOUSE )
+			remapping_cancel ( desk );
+
 		return;
+
+	}
 
 	desk.taken = remapping_holder ( *desk.map, desk.waiting, pressed );
 

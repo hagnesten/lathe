@@ -44,6 +44,8 @@ namespace tests {
 
 	void the_controls_list_binds_by_mouse_and_keys ( check& report );
 
+	void a_key_pressed_for_a_binding_stays_out_of_the_game ( check& report );
+
 	void remapping_tests ( suite& into );
 
 }

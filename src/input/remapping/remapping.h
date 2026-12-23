@@ -4,6 +4,7 @@
 #include "input/maps/maps.h"
 
 #define REMAPPING_PUSHED 0.5f
+#define REMAPPING_NEVER -1ll
 
 namespace input {
 
@@ -34,6 +35,7 @@ namespace input {
 		binding caught;
 		os::pad_family family = os::pad_family::GENERIC;
 		int64_t since = 0;
+		int64_t kept = REMAPPING_NEVER;
 		bool heard = false;
 		bool holding = false;
 		bool changed = false;
@@ -51,6 +53,8 @@ namespace input {
 	bool remapping_asks ( const remap_desk& desk );
 
 	bool remapping_busy ( const remap_desk& desk );
+
+	bool remapping_keeps ( const remap_desk& desk, const device_frame& now );
 
 	void remapping_listen ( remap_desk& desk, const device_frame& now );
 

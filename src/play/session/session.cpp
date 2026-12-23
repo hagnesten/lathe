@@ -335,7 +335,7 @@ void play::play_controls_read ( play_state& state, const input::device_frame* no
 	input::device_frame idle;
 
 	play_apply_presses ( state );
-	play_player_read ( state, 0, now && !input::remapping_busy ( state.desk ) ? *now : idle, step, given );
+	play_player_read ( state, 0, now && !input::remapping_keeps ( state.desk, *now ) ? *now : idle, step, given );
 	play_holds_end ( state );
 
 }
@@ -344,7 +344,7 @@ void play::play_seats_read ( play_state& state, const input::device_frame* now, 
 
 	input::device_frame idle;
 	input::device_frame own;
-	const input::device_frame& held = now && !input::remapping_busy ( state.desk ) ? *now : idle;
+	const input::device_frame& held = now && !input::remapping_keeps ( state.desk, *now ) ? *now : idle;
 
 	state.everyone = lathe::local_inputs ( );
 	play_apply_presses ( state );

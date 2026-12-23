@@ -22,7 +22,7 @@ namespace gui {
 
 	bool controls_here ( const input::remap_slot& a, const input::remap_slot& b );
 
-	stock::text controls_shown ( stage& on, const input::remap_slot& slot );
+	stock::text controls_shown ( stage& on, const input::remap_slot& slot, const char* asked );
 
 	stock::text controls_name ( stage& on, int32_t action );
 

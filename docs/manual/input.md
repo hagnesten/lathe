@@ -258,7 +258,7 @@ The file is written anew on each change, so comments in it are not kept. It is r
 
 A player changes the controls in the game itself. `screen.controls ( )` ([interface.md](interface.md#widgets)) adds a list of every action with its key or mouse button and its pad button side by side, and `screen.control ( "dash" )` adds one of them to a screen of your own.
 
-A click on a control makes it wait for a press, and the next key, button or stick that fits takes its place, even one that was down and up again between two frames. Until the press has been let go, the game and its menus get no input, so a new fire key does not fire. Escape stops the waiting, and so does a button of the other device: a pad button while a key is awaited, a key or mouse button while the pad is.
+A click on a control makes it wait for a press, and the next key, button or stick that fits takes its place, even one that was down and up again between two frames. Until the press has been let go, the game and its menus get no input, so a new fire key does not fire. Escape stops the waiting, and so does a button of the other device: a pad button while a key is awaited, a key or mouse button while the pad is. A mouse click stops it too where only a key fits, as for a direction of a stick. What is pressed for the list does not reach the game.
 
 A control that another action of the same context already uses is not taken away. The list names the action that has it and offers Swap, which trades the two, and Cancel. Keys and mouse buttons on one side and the pad on the other are changed apart from each other. A stick is changed as a whole and keeps its dead zone, curve and direction; mouse movement and the turning of a pad are not in the list.
 

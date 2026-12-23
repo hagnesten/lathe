@@ -5,8 +5,10 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "play/interface/interface.h"
+#include "play/session/session.h"
 #include "stock/numbers/random/random.h"
 #include "stock/strings/paths/paths.h"
+#include "world/resources/resources.h"
 
 bool tests::remapping_bench::open ( check& report ) {
 
@@ -100,8 +102,7 @@ void tests::a_pressed_control_takes_the_place_of_another ( check& report ) {
 
 	bench.wait ( "move", false, 0 );
 	bench.tap ( input::change_kind::MOUSE, 1 );
-	report.expect ( input::remapping_waits ( bench.desk ) && bench.bound ( "move", false, 0 ) == "A", "but not a direction, which goes on waiting for a key" );
-	bench.key ( "J" );
+	report.expect ( !input::remapping_waits ( bench.desk ) && bench.bound ( "move", false, 0 ) == "A", "but not a direction, where it stops the waiting" );
 
 	bench.wait ( "look", true, 0 );
 	bench.tap ( input::change_kind::PAD_BUTTON, static_cast < int32_t > ( os::pad_button::NORTH ) );
@@ -330,7 +331,7 @@ void tests::the_controls_list_binds_by_mouse_and_keys ( check& report ) {
 	remapping_frame ( shown, -1.0f, -1.0f, false );
 	bench.rest ( );
 	remapping_frame ( shown, -1.0f, -1.0f, false );
-	report.expect ( interface_find ( shown.on, gui::node_kind::BUTTON, "Swap with Use?" ) && interface_find ( shown.on, gui::node_kind::TEXT, "E is already used by Use" ), "a key in use says what uses it" );
+	report.expect ( interface_find ( shown.on, gui::node_kind::BUTTON, "Swap?" ) && interface_find ( shown.on, gui::node_kind::TEXT, "E is already used by Use" ), "a key in use says what uses it" );
 	remapping_click ( shown, "Swap" );
 	report.expect ( bench.bound ( "dash", false, 0 ) == "E" && bench.bound ( "use", false, 0 ) == "Space" && !input::remapping_asks ( bench.desk ), "and Swap trades them" );
 
@@ -345,6 +346,11 @@ void tests::the_controls_list_binds_by_mouse_and_keys ( check& report ) {
 	report.expect ( !input::remapping_asks ( bench.desk ) && shown.on.screens.count ( ) == 1 && bench.bound ( "dash", false, 0 ) == "E", "Escape at the question cancels it without closing the screen" );
 	shown.on.screens.clear ( );
 
+	remapping_click ( shown, "A" );
+	bench.tap ( input::change_kind::MOUSE, 0 );
+	report.expect ( !input::remapping_waits ( bench.desk ) && bench.bound ( "move", false, 0 ) == "A", "a click beside the list stops the waiting for a key of a direction, which takes no mouse button" );
+	bench.rest ( );
+
 	remapping_click ( shown, "E" );
 	gui::stage_begin ( shown.on, &shown.font, 1u, 1280.0f, 720.0f );
 	gui::stage_end ( shown.on );
@@ -357,6 +363,69 @@ void tests::the_controls_list_binds_by_mouse_and_keys ( check& report ) {
 
 }
 
+void tests::a_key_pressed_for_a_binding_stays_out_of_the_game ( check& report ) {
+
+	const char* text = "lathe actions 1\naction jump button 0\naction use button 1\nbind jump key \"Space\"\nbind use key \"E\"\n";
+	const int64_t tick = 10000000;
+	world::world authored;
+	stock::list < code::module_entry > none;
+	stock::list < input::remap_slot > slots;
+	play::play_state played;
+	input::device_frame held;
+	stock::text why;
+
+	world::world_start ( authored );
+
+	if ( !report.expect ( play::play_controls ( played, text, stock::length ( text ), why ) && play::play_start ( played, authored, none ), why.get ( ) ) )
+		return;
+
+	auto turn = [ & ] ( bool down, int64_t at ) {
+
+		input::device_change one;
+
+		one.kind = input::change_kind::KEY;
+		one.code = static_cast < int32_t > ( os::key::E );
+		one.down = down;
+		one.time = at;
+		input::stamps_add ( held.changes, one );
+		input::devices_apply ( held, one, true );
+		input::remapping_listen ( played.desk, held );
+
+	};
+
+	auto used = [ & ] ( int64_t from ) {
+
+		input::stamps_window ( held.changes, from, tick );
+		play::play_tick ( played, &held );
+		input::stamps_prune ( held.changes, from + tick );
+
+		return ( reinterpret_cast < const lathe::input* > ( world::resource_read ( *played.in, played.in->types.input ) )->pressed & 2u ) != 0;
+
+	};
+
+	input::remapping_slots ( played.controls.actions [ 0 ], 0, false, slots );
+	input::remapping_wait ( played.desk, slots [ 0 ] );
+	turn ( true, 2 * tick + 3000000 );
+	turn ( false, 2 * tick + 4000000 );
+	input::remapping_listen ( played.desk, held );
+	report.expect ( input::remapping_asks ( played.desk ), "E is in use, so the list asks" );
+	report.expect ( !used ( 2 * tick ), "the tick that covers the press leaves it to the list, though it runs a picture later" );
+	turn ( true, 3 * tick + 3000000 );
+	turn ( false, 3 * tick + 4000000 );
+	report.expect ( used ( 3 * tick ), "and the next press is the game's again" );
+
+	input::remapping_cancel ( played.desk );
+	input::remapping_wait ( played.desk, slots [ 0 ] );
+	turn ( true, 4 * tick + 3000000 );
+	report.expect ( !used ( 4 * tick ), "a key that stays down is the list's" );
+	turn ( false, 5 * tick + 6000000 );
+	input::remapping_listen ( played.desk, held );
+	report.expect ( !used ( 5 * tick ), "up to the tick that covers its release" );
+	report.expect ( !used ( 6 * tick ), "and is not taken for a press after that" );
+	play::play_stop ( played );
+
+}
+
 void tests::remapping_tests ( suite& into ) {
 
 	into.add ( "a_pressed_control_takes_the_place_of_another", a_pressed_control_takes_the_place_of_another );
@@ -364,6 +433,7 @@ void tests::remapping_tests ( suite& into ) {
 	into.add ( "escape_and_the_other_device_stop_the_waiting", escape_and_the_other_device_stop_the_waiting );
 	into.add ( "changed_controls_are_kept_as_differences", changed_controls_are_kept_as_differences );
 	into.add ( "damaged_controls_files_change_nothing", damaged_controls_files_change_nothing );
+	into.add ( "a_key_pressed_for_a_binding_stays_out_of_the_game", a_key_pressed_for_a_binding_stays_out_of_the_game );
 	into.add ( "the_controls_list_binds_by_mouse_and_keys", the_controls_list_binds_by_mouse_and_keys );
 
 }
