@@ -282,6 +282,7 @@
     <ClCompile Include="src\content\guests\bringing\bringing.cpp" />
     <ClCompile Include="src\content\guests\casting\casting.cpp" />
     <ClCompile Include="src\content\guests\census\census.cpp" />
+    <ClCompile Include="src\content\guests\crates\crates.cpp" />
     <ClCompile Include="src\content\guests\sheets\sheets.cpp" />
     <ClCompile Include="src\content\guests\turning\turning.cpp" />
     <ClCompile Include="src\content\holding\holding.cpp" />
@@ -2171,6 +2172,7 @@
     <ClInclude Include="src\content\guests\bringing\bringing.h" />
     <ClInclude Include="src\content\guests\casting\casting.h" />
     <ClInclude Include="src\content\guests\census\census.h" />
+    <ClInclude Include="src\content\guests\crates\crates.h" />
     <ClInclude Include="src\content\guests\sheets\sheets.h" />
     <ClInclude Include="src\content\guests\turning\turning.h" />
     <ClInclude Include="src\content\holding\holding.h" />

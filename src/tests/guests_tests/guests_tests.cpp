@@ -4,6 +4,7 @@
 #include "models/glb/glb.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "stock/codecs/deflate/deflate.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/random/random.h"
@@ -484,6 +485,186 @@ void tests::guests_survive_damage ( check& report ) {
 
 }
 
+void tests::guests_crate_file ( stock::list < uint8_t >& to, const char* key, const char* name, const uint8_t* bytes, int32_t size ) {
+
+	const char* digits = "01234567";
+	stock::text path = stock::writer ( ).add ( "./" ).add ( key ).letter ( '/' ).add ( name ).take ( );
+	uint8_t block [ CRATES_BLOCK ];
+	uint32_t sum = 0;
+
+	stock::bytes_fill ( block, 0, CRATES_BLOCK );
+	stock::bytes_copy ( block, path.get ( ), path.size ( ) );
+	stock::bytes_copy ( block + 257, "ustar", 5 );
+	stock::bytes_fill ( block + 148, ' ', 8 );
+	block [ 156 ] = '0';
+
+	for ( int32_t i = 0; i < 11; i++ )
+		block [ 124 + i ] = static_cast < uint8_t > ( digits [ ( static_cast < int64_t > ( size ) >> ( 3 * ( 10 - i ) ) ) & 7 ] );
+
+	for ( uint8_t one : block )
+		sum += one;
+
+	for ( int32_t i = 0; i < 6; i++ )
+		block [ 148 + i ] = static_cast < uint8_t > ( digits [ ( sum >> ( 3 * ( 5 - i ) ) ) & 7 ] );
+
+	block [ 154 ] = 0;
+	to.add ( block, CRATES_BLOCK );
+	to.add ( bytes, size );
+
+	while ( to.count ( ) % CRATES_BLOCK != 0 )
+		to.push ( 0 );
+
+}
+
+void tests::guests_crate ( const guests_bench& bench, stock::list < uint8_t >& out ) {
+
+	content::guest_census census;
+	stock::text why;
+
+	out.clear ( );
+	content::census_take ( bench.project, census, why );
+
+	for ( const content::guest_file& one : census.files ) {
+
+		stock::text key = stock::writer ( ).hex ( one.id.high, 16 ).hex ( one.id.low, 16 ).take ( );
+		stock::text place = stock::writer ( ).add ( "Assets/" ).add ( one.relative ).add ( "\n00" ).take ( );
+		stock::text mark = guests_read ( stock::writer ( ).add ( one.path ).add ( ".meta" ).take ( ) );
+		stock::text whole = guests_read ( one.path );
+
+		guests_crate_file ( out, key.get ( ), "asset.meta", reinterpret_cast < const uint8_t* > ( mark.get ( ) ), mark.size ( ) );
+		guests_crate_file ( out, key.get ( ), "asset", reinterpret_cast < const uint8_t* > ( whole.get ( ) ), whole.size ( ) );
+		guests_crate_file ( out, key.get ( ), "pathname", reinterpret_cast < const uint8_t* > ( place.get ( ) ), place.size ( ) );
+
+	}
+
+	for ( int32_t i = 0; i < CRATES_BLOCK * 2; i++ )
+		out.push ( 0 );
+
+}
+
+bool tests::guests_crate_save ( const guests_bench& bench, const char* name, const stock::list < uint8_t >& whole ) {
+
+	stock::list < uint8_t > packed;
+
+	return stock::deflate_gzip ( whole.data ( ), whole.count ( ), packed ) && os::file_save ( stock::path_join ( bench.root, name ), packed ) == os::file_error::NONE;
+
+}
+
+void tests::guests_packages_are_opened ( check& report ) {
+
+	guests_bench bench;
+	content::import_site site;
+	stock::list < uint8_t > whole;
+	stock::list < stock::text > files;
+	stock::list < content::import_result > done;
+	world::world game;
+
+	if ( !guests_make ( bench, report ) )
+		return;
+
+	guests_crate ( bench, whole );
+
+	if ( !report.expect ( guests_crate_save ( bench, "Harbor Pack.unitypackage", whole ), "a package is written" ) )
+		return;
+
+	site.root = bench.game;
+	files.push ( stock::path_join ( bench.root, "Harbor Pack.unitypackage" ) );
+
+	int32_t first = content::importing_files ( files, bench.game, done, nullptr, &site );
+
+	report.expect ( first == 5 && done [ 0 ].from == files [ 0 ], stock::writer ( ).number ( first ).add ( " files came: " ).add ( done [ 0 ].why ).take ( ).get ( ) );
+
+	if ( guests_open ( stock::path_join ( bench.game, "Harbor Pack/Scenes/Quay.scene" ), game, report ) )
+		report.expect ( guests_named ( game, "Near lantern" ).valid ( ) && guests_named ( game, "High flame" ).valid ( ), "its scene has what the prefabs of the package hold" );
+
+	report.expect ( guests_read ( stock::path_join ( bench.game, "Harbor Pack/" BRINGING_LIST ) ).find ( "Code/Spinner.cs, used 1 time" ) > 0, "and its scripts are listed" );
+
+	int32_t again = content::importing_files ( files, bench.game, done, nullptr, &site );
+
+	report.expect ( again == 0 && parcels_left ( done, content::import_left::SAME ) == done.count ( ), "a second time everything is there already" );
+
+}
+
+void tests::guests_packages_keep_to_their_folder ( check& report ) {
+
+	const char* places [ 6 ] = { "Assets/../../out.png", "Assets/a//b.png", "Assets/C:/out.png", "Assets/con.png", "Assets/a\\..\\..\\out.png", "Assets/a/./b.png" };
+	const uint8_t held [ 4 ] = { 1, 2, 3, 4 };
+	guests_bench bench;
+	content::import_site site;
+	stock::list < content::import_result > done;
+	stock::list < stock::text > files;
+
+	if ( !guests_make ( bench, report ) )
+		return;
+
+	site.root = bench.game;
+	files.push ( stock::path_join ( bench.root, "bad.unitypackage" ) );
+
+	for ( const char* one : places ) {
+
+		stock::list < uint8_t > whole;
+
+		guests_crate_file ( whole, "a0000000000000000000000000000001", "asset", held, 4 );
+		guests_crate_file ( whole, "a0000000000000000000000000000001", "pathname", reinterpret_cast < const uint8_t* > ( one ), stock::length ( one ) );
+		guests_crate_save ( bench, "bad.unitypackage", whole );
+		report.expect ( content::importing_files ( files, bench.game, done, nullptr, &site ) == 0 && done.count ( ) == 1 && done [ 0 ].why.starts ( "bad.unitypackage cannot be imported: it holds a file with a name that cannot be used: Assets/" ), done.empty ( ) ? one : done [ 0 ].why.get ( ) );
+
+	}
+
+	report.expect ( !os::file_exists ( stock::path_join ( bench.root, "out.png" ) ) && !os::file_exists ( stock::path_join ( bench.game, "bad" ) ), "and nothing is written" );
+	build_write ( bench.root, "bad.unitypackage", "no package at all" );
+	content::importing_files ( files, bench.game, done, nullptr, &site );
+	report.expect ( done.count ( ) == 1 && done [ 0 ].why == "bad.unitypackage cannot be imported: it is damaged", done [ 0 ].why.get ( ) );
+
+}
+
+void tests::guests_packages_survive_damage ( check& report ) {
+
+	guests_bench bench;
+	stock::random_state dice = stock::random_seeded ( 0xC4A7Eull );
+	stock::list < uint8_t > whole;
+	stock::text why;
+	int32_t refused = 0;
+	int32_t opened = 0;
+	bool fine = true;
+
+	if ( !guests_make ( bench, report ) )
+		return;
+
+	guests_crate ( bench, whole );
+
+	for ( int32_t round = 0; round < GUESTS_TESTS_DAMAGED; round++ ) {
+
+		stock::list < uint8_t > bytes = whole;
+		stock::list < content::crate_item > items;
+
+		for ( uint32_t k = 0, count = stock::random_below ( dice, 6 ); k < count; k++ ) {
+
+			int32_t block = static_cast < int32_t > ( stock::random_below ( dice, static_cast < uint32_t > ( bytes.count ( ) / CRATES_BLOCK ) ) ) * CRATES_BLOCK;
+
+			bytes [ block + static_cast < int32_t > ( stock::random_below ( dice, k % 2 == 0 ? 160 : CRATES_BLOCK ) ) ] = static_cast < uint8_t > ( stock::random_next ( dice ) );
+
+		}
+
+		if ( round % 3 == 0 )
+			bytes.cut ( static_cast < int32_t > ( stock::random_below ( dice, static_cast < uint32_t > ( bytes.count ( ) ) ) ) );
+
+		bool read = content::crates_read ( bytes.data ( ), bytes.count ( ), items, why );
+		const uint8_t* last = bytes.data ( ) + bytes.count ( );
+
+		for ( const content::crate_item& one : items )
+			fine = fine && ( !one.bytes || ( one.bytes >= bytes.data ( ) && one.bytes + one.size <= last ) ) && ( !one.mark || ( one.mark >= bytes.data ( ) && one.mark + one.mark_size <= last ) );
+
+		refused += read ? 0 : 1;
+		opened += read ? 1 : 0;
+		fine = fine && ( read || !why.empty ( ) );
+
+	}
+
+	report.expect ( fine && refused > 100 && opened > 100, stock::writer ( ).add ( "damaged packages are refused with a reason or read inside their bytes: " ).number ( refused ).add ( " refused, " ).number ( opened ).add ( " read" ).take ( ).get ( ) );
+
+}
+
 void tests::guests_tests ( suite& into ) {
 
 	into.add ( "guests_text_is_read", guests_text_is_read );
@@ -494,5 +675,8 @@ void tests::guests_tests ( suite& into ) {
 	into.add ( "guests_scripts_are_listed", guests_scripts_are_listed );
 	into.add ( "guests_come_twice_without_harm", guests_come_twice_without_harm );
 	into.add ( "guests_survive_damage", guests_survive_damage );
+	into.add ( "guests_packages_are_opened", guests_packages_are_opened );
+	into.add ( "guests_packages_keep_to_their_folder", guests_packages_keep_to_their_folder );
+	into.add ( "guests_packages_survive_damage", guests_packages_survive_damage );
 
 }

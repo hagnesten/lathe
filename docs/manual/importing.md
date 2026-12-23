@@ -404,6 +404,8 @@ Importing it again works as it does for a Unity project: what is still the same 
 
 A Unity project comes over whole: drop its folder on the editor, or run `content_import files="C:/work/Harbor"`. Lathe knows it by its `Assets` folder and `ProjectSettings/ProjectVersion.txt`, and only reads it. Everything lands in a folder with the project's name, laid out as `Assets` was.
 
+A `.unitypackage`, as Unity exports one, comes over the same way, into a folder with the package's name. It is unpacked in the system's folder for temporary files, which is emptied again when the import ends. One that holds more than 1 GB, or a file whose name would lead outside its folder, is refused with the reason. Packages are tested only with ones our own tests write; none that Unity exported was available to check against.
+
 | In Unity | In Lathe |
 | --- | --- |
 | Scenes, `.unity` | `.scene` files with the same names, parents and order |

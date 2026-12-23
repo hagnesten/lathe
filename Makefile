@@ -288,6 +288,7 @@ SOURCES = \
 	src/content/guests/bringing/bringing.cpp \
 	src/content/guests/casting/casting.cpp \
 	src/content/guests/census/census.cpp \
+	src/content/guests/crates/crates.cpp \
 	src/content/guests/sheets/sheets.cpp \
 	src/content/guests/turning/turning.cpp \
 	src/content/holding/holding.cpp \
@@ -2203,6 +2204,7 @@ HEADERS = \
 	src/content/guests/bringing/bringing.h \
 	src/content/guests/casting/casting.h \
 	src/content/guests/census/census.h \
+	src/content/guests/crates/crates.h \
 	src/content/guests/sheets/sheets.h \
 	src/content/guests/turning/turning.h \
 	src/content/holding/holding.h \

@@ -5,6 +5,7 @@
 #include "workshop/parcels/parcels.h"
 #include "workshop/querying/querying.h"
 #include "content/guests/bringing/bringing.h"
+#include "content/guests/crates/crates.h"
 #include "content/sheens/sheens.h"
 #include "content/importing/importing.h"
 #include "content/database/database.h"
@@ -19,7 +20,7 @@ void workshop::imports_register ( action_registry& registry ) {
 		{
 			.name = "content_import",
 			.title = "Import files",
-			.description = "Copies files and folders into the game's content and gives every picture, model, sound and font a .asset file beside it with its permanent id and import settings. A name already taken gets a number. A .parcel another project exported brings its files to the places they had there. A Unity project's folder brings its scenes, prefabs and assets, and a list of the scripts to write again. A MaterialX file brings its materials with their graphs and pictures.",
+			.description = "Copies files and folders into the game's content and gives every picture, model, sound and font a .asset file beside it with its permanent id and import settings. A name already taken gets a number. A .parcel another project exported brings its files to the places they had there. A Unity project's folder or a .unitypackage brings its scenes, prefabs and assets, and a list of the scripts to write again. A MaterialX file brings its materials with their graphs and pictures.",
 			.menu = "Game/Import files",
 			.keywords = "import add bring copy assets files drag drop",
 			.needs = ACTION_NEEDS_PROJECT,
@@ -28,7 +29,7 @@ void workshop::imports_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "files", .tip = "The files or folders to bring in, in full, split by |", .required = true },
 				{ .name = "folder", .tip = "A folder inside the game's folder, named from it (art/heroes) or in full; the folder the Content view shows when left out, else the game's folder" },
-				{ .name = "clash", .kind = argument_kind::CHOICE, .tip = "What to do when a .parcel, a Unity project or a MaterialX file holds a file that differs from the game's own at the same place: stop and bring nothing, keep the game's, or take the other and put the game's in .lathe/replaced", .fallback = "stop", .choices = "stop keep take" },
+				{ .name = "clash", .kind = argument_kind::CHOICE, .tip = "What to do when a .parcel, a Unity project, a .unitypackage or a MaterialX file holds a file that differs from the game's own at the same place: stop and bring nothing, keep the game's, or take the other and put the game's in .lathe/replaced", .fallback = "stop", .choices = "stop keep take" },
 				{ .name = "code", .kind = argument_kind::TRUTH, .tip = "Brings the code and programs a .parcel holds too; the editor builds and runs the game's code, so say yes only to a parcel you trust", .fallback = "false" }
 			}
 		},
@@ -181,7 +182,7 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 		packed += one.packed ? 1 : 0;
 
 		if ( one.packed && project.empty ( ) && !content::parcels_is ( one.from ) )
-			project = stock::path_join ( folder, models::mtlx_is ( one.from ) ? stock::path_stem ( one.from ) : stock::path_name ( one.from ) );
+			project = stock::path_join ( folder, models::mtlx_is ( one.from ) || content::crates_is ( one.from ) ? stock::path_stem ( one.from ) : stock::path_name ( one.from ) );
 
 		sheen = sheen || ( one.packed && models::mtlx_is ( one.from ) );
 		noted = noted || ( one.packed && one.fine && stock::path_name ( one.to ) == SHEENS_NOTES );
