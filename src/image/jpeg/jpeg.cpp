@@ -1,5 +1,6 @@
 #include "image/jpeg/jpeg.h"
 #include "image/arrange/arrange.h"
+#include "image/transfer/transfer.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/memory/bytes/bytes.h"
@@ -120,6 +121,11 @@ image::status image::jpeg_segments ( jpeg_reader& reader ) {
 
 			if ( inside >= 14 && stock::bytes_equal ( segment, "Exif\0", 6 ) )
 				reader.turned = jpeg_turned ( segment + 6, inside - 6 );
+
+		} else if ( marker == 0xE2 ) {
+
+			if ( reader.profile_parts >= 0 )
+				inks_gather ( segment, inside, reader.profile, reader.profile_parts );
 
 		} else if ( marker == 0xEE ) {
 
@@ -906,7 +912,12 @@ image::status image::jpeg_colors ( jpeg_reader& reader, picture& into ) {
 	bool luma = reader.part_count == 4 ? reader.adobe == 2 : reader.adobe >= 0 ? reader.adobe != 0 : reader.jfif || !named_rgb;
 	stock::list < uint8_t > lines [ JPEG_PARTS_MOST ];
 
+	inks_profile inks;
+
 	into.srgb = true;
+
+	if ( reader.part_count == 4 )
+		inks_open ( reader.profile.data ( ), reader.profile.count ( ), inks );
 
 	for ( int32_t i = 0; i < reader.part_count; i++ )
 		lines [ i ].resize ( reader.width );
@@ -945,14 +956,55 @@ image::status image::jpeg_colors ( jpeg_reader& reader, picture& into ) {
 			int32_t flip = reader.part_count == 4 && reader.adobe < 0 ? 255 : 0;
 			int32_t black = reader.part_count == 4 ? lines [ 3 ] [ x ] ^ flip : 255;
 
+			if ( inks.ready ) {
+
+				for ( int32_t c = 0; c < 3; c++ )
+					lines [ c ] [ x ] = static_cast < uint8_t > ( 255 - ( made [ c ] ^ flip ) );
+
+				lines [ 3 ] [ x ] = static_cast < uint8_t > ( 255 - black );
+
+				continue;
+
+			}
+
 			for ( int32_t c = 0; c < 3; c++ )
 				row [ x * 3 + c ] = static_cast < uint8_t > ( ( ( made [ c ] ^ flip ) * black + 127 ) / 255 );
 
 		}
 
+		const uint8_t* held [ INKS_COUNT ] = { lines [ 0 ].data ( ), lines [ 1 ].data ( ), lines [ 2 ].data ( ), lines [ 3 ].data ( ) };
+
+		if ( inks.ready )
+			jpeg_colors_inked ( inks, held, reader.width, row );
+
 	}
 
 	return jpeg_turn ( reader.turned, into ) ? status::OK : status::NO_MEMORY;
+
+}
+
+void image::jpeg_colors_inked ( const inks_profile& profile, const uint8_t* const* lines, int32_t width, uint8_t* row ) {
+
+	for ( int32_t x = 0; x < width; x++ ) {
+
+		float inks [ INKS_COUNT ] = { };
+		float linear [ 3 ] = { };
+		bool same = x > 0;
+
+		for ( int32_t i = 0; i < INKS_COUNT; i++ ) {
+
+			inks [ i ] = static_cast < float > ( lines [ i ] [ x ] ) / 255.0f;
+			same = same && lines [ i ] [ x ] == lines [ i ] [ x - 1 ];
+
+		}
+
+		if ( !same )
+			inks_linear ( profile, inks, linear );
+
+		for ( int32_t c = 0; c < 3; c++ )
+			row [ x * 3 + c ] = same ? row [ x * 3 + c - 3 ] : srgb8_from_linear ( linear [ c ] );
+
+	}
 
 }
 

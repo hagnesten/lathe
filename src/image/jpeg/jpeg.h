@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "image/inks/inks.h"
 #include "image/picture/picture.h"
 
 #define JPEG_PARTS_MOST 4
@@ -78,6 +79,8 @@ namespace image {
 		int32_t restart = 0;
 		int32_t adobe = -1;
 		int32_t turned = 1;
+		int32_t profile_parts = 0;
+		stock::list < uint8_t > profile;
 		bool jfif = false;
 		bool framed = false;
 		bool scanned = false;
@@ -129,6 +132,8 @@ namespace image {
 	void jpeg_spread ( const jpeg_reader& reader, const jpeg_part& part, int32_t y, uint8_t* out );
 
 	status jpeg_colors ( jpeg_reader& reader, picture& into );
+
+	void jpeg_colors_inked ( const inks_profile& profile, const uint8_t* const* lines, int32_t width, uint8_t* row );
 
 	bool jpeg_turn ( int32_t turned, picture& into );
 

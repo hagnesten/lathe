@@ -2,6 +2,8 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "image/fax/fax.h"
+#include "image/inks/inks.h"
 #include "image/picture/picture.h"
 
 #define TIFF_TAGS_MOST 4096
@@ -25,6 +27,7 @@
 #define TIFF_UNSIGNED 1
 #define TIFF_SIGNED 2
 #define TIFF_FLOAT 3
+#define TIFF_PROFILE 34675
 #define TIFF_ALPHA_TIMES 1
 
 namespace image {
@@ -64,6 +67,8 @@ namespace image {
 		tiff_entry sizes;
 		tiff_entry colors;
 		tiff_entry tables;
+		tiff_entry profile;
+		inks_profile inks;
 
 		uint64_t number ( const uint8_t* at, int32_t bytes ) const;
 

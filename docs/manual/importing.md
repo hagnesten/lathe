@@ -168,7 +168,7 @@ Under File checks in the project's settings each is off, says so, or stops a shi
 
 ## JPEG
 
-`.jpg` and `.jpeg` files are read in baseline and progressive form, in gray, YCbCr, RGB and four inks (CMYK and YCCK, turned into RGB without a color profile), with any chroma sampling and with restart markers. Chroma stored at a lower resolution is blended between its samples. A picture turned by the camera's orientation tag loads the way up it was taken.
+`.jpg` and `.jpeg` files are read in baseline and progressive form, in gray, YCbCr, RGB and four inks (CMYK and YCCK), with any chroma sampling and with restart markers. Chroma stored at a lower resolution is blended between its samples. A picture turned by the camera's orientation tag loads the way up it was taken.
 
 Arithmetic-coded, lossless and 12-bit files are refused, and so is a file that ends early, so a file still being saved does not replace the picture on screen.
 
@@ -221,7 +221,7 @@ These are read anywhere a picture is.
 | PCX (`.pcx`) | 1 to 8 bits with a palette, and 24 and 32-bit color |
 | PICT (`.pict`, `.pct`, `.pic`) | The pictures inside the drawing, in 1 to 8, 16 and 32 bits. Lines, shapes and text are not drawn, and a file that holds only those is refused |
 
-CMYK colors are turned to RGB without an ink profile, so they are close but not exact.
+Four-ink pictures, JPEG and TIFF, take their colors from the ICC profile in the file, for paper that looks white on screen. Without a profile the inks are mixed plainly, so the colors are close but not exact. Profiles of RGB pictures are not used: their numbers are taken as sRGB.
 
 ## DDS and KTX2
 

@@ -1,6 +1,7 @@
 #include "image/tiff/tiff.h"
 #include "image/jpeg/jpeg.h"
 #include "image/runs/runs.h"
+#include "image/transfer/transfer.h"
 #include "stock/codecs/inflate/inflate.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
@@ -159,6 +160,10 @@ void image::tiff_tag ( tiff_page& page, int32_t tag, const tiff_entry& entry ) {
 			page.tables = entry;
 			break;
 
+		case TIFF_PROFILE:
+			page.profile = entry;
+			break;
+
 		case 530:
 			page.spread_x = first;
 			page.spread_y = page.value ( entry, 1 );
@@ -292,6 +297,9 @@ image::status image::tiff_read ( const uint8_t* bytes, int64_t size, picture& in
 
 	if ( fine != status::OK )
 		return fine;
+
+	if ( page.look == TIFF_CMYK && tiff_type_bytes ( page.profile.type ) == 1 )
+		inks_open ( page.profile.at, page.profile.count, page.inks );
 
 	bool gray = page.look <= TIFF_BLACK_ZERO;
 	int64_t plain = gray || page.look == TIFF_PALETTE ? 1 : page.look == TIFF_CMYK ? 4 : 3;
@@ -683,6 +691,13 @@ void image::tiff_colors ( const tiff_page& page, const float* samples, float* ou
 
 		for ( int32_t k = 0; k < 3; k++ )
 			out [ k ] = static_cast < float > ( page.value ( page.colors, ( static_cast < int64_t > ( k ) << page.bits ) + static_cast < int64_t > ( samples [ 0 ] ) ) / 257 ) / 255.0f;
+
+	} else if ( page.look == TIFF_CMYK && page.inks.ready ) {
+
+		inks_linear ( page.inks, samples, out );
+
+		for ( int32_t k = 0; page.kind != TIFF_FLOAT && k < 3; k++ )
+			out [ k ] = static_cast < float > ( linear_to_srgb ( static_cast < double > ( out [ k ] ) ) );
 
 	} else if ( page.look == TIFF_CMYK ) {
 
