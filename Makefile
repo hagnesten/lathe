@@ -1546,6 +1546,7 @@ SOURCES = \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
 	src/tests/pieces_tests/pieces_tests.cpp \
+	src/tests/placeholding_tests/placeholding_tests.cpp \
 	src/tests/placement_tests/placement_tests.cpp \
 	src/tests/placing_tests/placing_tests.cpp \
 	src/tests/plane_tests/plane_tests.cpp \
@@ -1846,6 +1847,7 @@ SOURCES = \
 	src/workshop/parting/parting.cpp \
 	src/workshop/patterning/patterning.cpp \
 	src/workshop/picking/picking.cpp \
+	src/workshop/placeholding/placeholding.cpp \
 	src/workshop/placing/placing.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/presetting/presetting.cpp \
@@ -3568,6 +3570,7 @@ HEADERS = \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_tests/picture_tests.h \
 	src/tests/pieces_tests/pieces_tests.h \
+	src/tests/placeholding_tests/placeholding_tests.h \
 	src/tests/placement_tests/placement_tests.h \
 	src/tests/placing_tests/placing_tests.h \
 	src/tests/plane_tests/plane_tests.h \
@@ -3870,6 +3873,7 @@ HEADERS = \
 	src/workshop/parting/parting.h \
 	src/workshop/patterning/patterning.h \
 	src/workshop/picking/picking.h \
+	src/workshop/placeholding/placeholding.h \
 	src/workshop/placing/placing.h \
 	src/workshop/playing/playing.h \
 	src/workshop/presetting/presetting.h \

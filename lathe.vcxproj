@@ -1514,6 +1514,7 @@
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\pieces_tests\pieces_tests.cpp" />
+    <ClCompile Include="src\tests\placeholding_tests\placeholding_tests.cpp" />
     <ClCompile Include="src\tests\placement_tests\placement_tests.cpp" />
     <ClCompile Include="src\tests\placing_tests\placing_tests.cpp" />
     <ClCompile Include="src\tests\plane_tests\plane_tests.cpp" />
@@ -1814,6 +1815,7 @@
     <ClCompile Include="src\workshop\parting\parting.cpp" />
     <ClCompile Include="src\workshop\patterning\patterning.cpp" />
     <ClCompile Include="src\workshop\picking\picking.cpp" />
+    <ClCompile Include="src\workshop\placeholding\placeholding.cpp" />
     <ClCompile Include="src\workshop\placing\placing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\presetting\presetting.cpp" />
@@ -3523,6 +3525,7 @@
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\pieces_tests\pieces_tests.h" />
+    <ClInclude Include="src\tests\placeholding_tests\placeholding_tests.h" />
     <ClInclude Include="src\tests\placement_tests\placement_tests.h" />
     <ClInclude Include="src\tests\placing_tests\placing_tests.h" />
     <ClInclude Include="src\tests\plane_tests\plane_tests.h" />
@@ -3825,6 +3828,7 @@
     <ClInclude Include="src\workshop\parting\parting.h" />
     <ClInclude Include="src\workshop\patterning\patterning.h" />
     <ClInclude Include="src\workshop\picking\picking.h" />
+    <ClInclude Include="src\workshop\placeholding\placeholding.h" />
     <ClInclude Include="src\workshop\placing\placing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\presetting\presetting.h" />

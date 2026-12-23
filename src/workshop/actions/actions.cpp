@@ -39,6 +39,7 @@
 #include "workshop/equipping/equipping.h"
 #include "workshop/makers/makers.h"
 #include "workshop/making/making.h"
+#include "workshop/placeholding/placeholding.h"
 #include "workshop/flattening/flattening.h"
 #include "workshop/editors/editors.h"
 #include "workshop/building/building.h"
@@ -955,6 +956,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	vaults_register ( registry );
 	filming_register ( registry );
 	making_register ( registry );
+	placeholding_register ( registry );
 	equipping_register ( registry );
 	flattening_register ( registry );
 	editors_register ( registry );

@@ -5086,6 +5086,9 @@
     <Filter Include="src\tests\pieces_tests">
       <UniqueIdentifier>{614E36DD-B435-CEC8-4880-17695B0DD12A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\placeholding_tests">
+      <UniqueIdentifier>{EBD3FD0E-4893-381C-CDE9-72550A73843C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\placement_tests">
       <UniqueIdentifier>{7691E680-997B-4293-9B9D-873EB7B89843}</UniqueIdentifier>
     </Filter>
@@ -6003,6 +6006,9 @@
     </Filter>
     <Filter Include="src\workshop\picking">
       <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\placeholding">
+      <UniqueIdentifier>{8D4FC81C-1B94-C2B0-C0C0-869BE59DF6FF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\placing">
       <UniqueIdentifier>{2C583D90-1F7F-3EFE-F753-FE870F4C0D68}</UniqueIdentifier>
@@ -11040,6 +11046,9 @@
     <ClCompile Include="src\tests\pieces_tests\pieces_tests.cpp">
       <Filter>src\tests\pieces_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\placeholding_tests\placeholding_tests.cpp">
+      <Filter>src\tests\placeholding_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\placement_tests\placement_tests.cpp">
       <Filter>src\tests\placement_tests</Filter>
     </ClCompile>
@@ -11939,6 +11948,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\picking\picking.cpp">
       <Filter>src\workshop\picking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\placeholding\placeholding.cpp">
+      <Filter>src\workshop\placeholding</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\placing\placing.cpp">
       <Filter>src\workshop\placing</Filter>
@@ -17063,6 +17075,9 @@
     <ClInclude Include="src\tests\pieces_tests\pieces_tests.h">
       <Filter>src\tests\pieces_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\placeholding_tests\placeholding_tests.h">
+      <Filter>src\tests\placeholding_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\placement_tests\placement_tests.h">
       <Filter>src\tests\placement_tests</Filter>
     </ClInclude>
@@ -17968,6 +17983,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\picking\picking.h">
       <Filter>src\workshop\picking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\placeholding\placeholding.h">
+      <Filter>src\workshop\placeholding</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\placing\placing.h">
       <Filter>src\workshop\placing</Filter>
