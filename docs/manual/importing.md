@@ -101,7 +101,7 @@ It runs until it is closed (Ctrl+C) and drops the files nobody asked for the lon
 
 The same file with the same settings always makes the same bytes, and the same files the same pack.
 
-The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes. `import_activity` gives the same list.
+The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes. A CAD file (STEP, IGES or IFC) is listed there too when it holds open sheets, faces that could not be built or cuts that could not be made, with how many of each: a sheet has no volume of its own, so a volume worked out from the model can differ from the one in the CAD program. `import_activity` gives the same list.
 
 The picture above is `lathe --editor --project Meadow.project --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 

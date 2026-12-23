@@ -49,6 +49,7 @@ namespace models {
 		double reach = 0.0;
 		int64_t faces = 0;
 		int64_t missed = 0;
+		int64_t sheets = 0;
 		stock::text why;
 
 	};

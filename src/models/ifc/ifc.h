@@ -39,6 +39,7 @@ namespace models {
 		double degree = 1.0;
 		int64_t faces = 0;
 		int64_t missed = 0;
+		int64_t sheets = 0;
 		int64_t uncut = 0;
 		stock::text why;
 

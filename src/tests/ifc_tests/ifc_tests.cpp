@@ -60,7 +60,7 @@ void tests::ifc_reads_a_house ( check& report ) {
 	report.close ( step_volume ( made ), 4.0 * 0.2 * 2.5 - 1.0 * 0.2 * 1.2, 1.0e-4, "a wall with a window cut out of it, in cubic meters" );
 	report.expect ( stock::abs ( made.low [ 1 ] - 3.0f ) < 1.0e-5f && stock::abs ( made.high [ 1 ] - 5.5f ) < 1.0e-5f && stock::abs ( made.high [ 0 ] - 4.0f ) < 1.0e-5f, "standing on its floor, 3 m up" );
 	report.expect ( made.nodes.count ( ) == 5 && made.nodes [ 0 ].name == "House" && made.nodes [ 3 ].name == "First floor" && made.nodes [ 4 ].name == "North wall" && made.nodes [ 4 ].parent == 3, stock::writer ( ).number ( made.nodes.count ( ) ).add ( " nodes: project, site, building, floor and wall" ).get ( ) );
-	report.expect ( step_closed ( made ), "with no gaps around the window" );
+	report.expect ( step_closed ( made ) && made.remark.empty ( ), "with no gaps around the window" );
 	report.expect ( made.parts.count ( ) == 1 && stock::abs ( made.parts [ 0 ].color [ 0 ] - 0.8f ) < 0.003f && stock::abs ( made.parts [ 0 ].color [ 2 ] - 0.2f ) < 0.003f, "in the color of the material of its first layer" );
 
 }
@@ -114,6 +114,16 @@ void tests::ifc_reads_triangles_and_copies ( check& report ) {
 	report.close ( ifc_volume_of ( report, "#114", lines.get ( ) ), 1.0 / 6.0, 1.0e-6, "the same shape as polygons" );
 	lines.add ( "#130=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(1.,0.,0.),(0.,1.,0.),(0.,0.,1.),(0.5,0.,0.)));\n#131=IFCTRIANGULATEDFACESET(#130,$,.T.,((1,3,5),(5,3,2),(1,5,2),(1,2,4),(2,3,4),(1,4,3)),$);\n" );
 	report.close ( ifc_volume_of ( report, "#131", lines.get ( ) ), 1.0 / 6.0, 1.0e-6, "and with a triangle of no area where two edges meet a longer one" );
+	lines.add ( "#140=IFCTRIANGULATEDFACESET(#100,$,.T.,((1,3,2),(1,2,4)),$);\n#141=IFCTRIANGULATEDFACESET(#100,$,.T.,((2,3,4),(1,4,3)),$);\n" );
+	lines.add ( "#150=IFCCARTESIANPOINT((1.,0.,0.));\n#151=IFCCARTESIANPOINT((0.,1.,0.));\n#152=IFCCARTESIANPOINT((0.,0.,1.));\n#153=IFCCARTESIANPOINT((0.5,0.,0.));\n#154=IFCPOLYLOOP((#6,#151,#153));\n#155=IFCPOLYLOOP((#153,#151,#150));\n#156=IFCPOLYLOOP((#6,#153,#150));\n#157=IFCPOLYLOOP((#6,#150,#152));\n#158=IFCPOLYLOOP((#150,#151,#152));\n#159=IFCPOLYLOOP((#6,#152,#151));\n" );
+
+	for ( int32_t i = 0; i < 6; i++ )
+		lines.add ( "#" ).number ( 160 + i ).add ( "=IFCFACEOUTERBOUND(#" ).number ( 154 + i ).add ( ",.T.);\n#" ).number ( 170 + i ).add ( "=IFCFACE((#" ).number ( 160 + i ).add ( "));\n" );
+
+	lines.add ( "#180=IFCCLOSEDSHELL((#170,#171,#172,#173,#174,#175));\n#181=IFCFACETEDBREP(#180);\n" );
+	report.expect ( ifc_opens ( report, ifc_file ( "$", ifc_part ( "#181", lines.get ( ) ).get ( ) ), made ) && step_closed ( made ) && made.remark.empty ( ), "a face with no area is not missed" );
+	report.expect ( ifc_opens ( report, ifc_file ( "$", ifc_part ( "#140,#141", lines.get ( ) ).get ( ) ), made ) && made.remark.empty ( ), "two halves that close each other are no open sheets" );
+	report.expect ( ifc_opens ( report, ifc_file ( "$", ifc_part ( "#140", lines.get ( ) ).get ( ) ), made ) && made.remark == "1 open sheet, which has no volume of its own", "but one half alone is" );
 
 }
 

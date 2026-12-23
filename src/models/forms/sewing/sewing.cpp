@@ -1,39 +1,19 @@
 #include "models/forms/sewing/sewing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 
 bool models::form_sew ( form_mesh& mesh ) {
 
 	form_seams in;
 	form_mesh made;
-	form_point low = { 1.0e300, 1.0e300, 1.0e300 };
-	form_point high = { -1.0e300, -1.0e300, -1.0e300 };
-
-	for ( const form_corner& one : mesh.corners ) {
-
-		if ( !form_finite ( one.point ) )
-			return false;
-
-		low = { stock::min ( low.x, one.point.x ), stock::min ( low.y, one.point.y ), stock::min ( low.z, one.point.z ) };
-		high = { stock::max ( high.x, one.point.x ), stock::max ( high.y, one.point.y ), stock::max ( high.z, one.point.z ) };
-
-	}
-
-	if ( mesh.corners.empty ( ) || form_apart ( low, high ) <= 0.0 )
-		return false;
-
-	in.close = form_apart ( low, high ) * FORM_SEW_CLOSE;
+	stock::list < form_point > points;
 
 	for ( const form_corner& one : mesh.corners )
-		in.corners.push ( form_seam_spot ( in, form_add ( one.point, low, -1.0 ) ) );
+		points.push ( one.point );
 
-	form_seam_count ( in, mesh );
-
-	if ( in.loose.empty ( ) || static_cast < int64_t > ( in.loose.count ( ) ) * in.loose.count ( ) > FORM_SEW_WORK )
+	if ( !form_seams_open ( in, points, mesh.triangles ) || in.loose.empty ( ) || static_cast < int64_t > ( in.loose.count ( ) ) * in.loose.count ( ) > FORM_SEW_WORK )
 		return false;
-
-	for ( form_point& one : in.spots )
-		one = form_add ( one, low );
 
 	for ( int32_t i = 0; i + 2 < mesh.triangles.count ( ); i += 3 ) {
 
@@ -59,6 +39,101 @@ bool models::form_sew ( form_mesh& mesh ) {
 	mesh = stock::move ( made );
 
 	return true;
+
+}
+
+bool models::form_seams_open ( form_seams& in, const stock::list < form_point >& points, const stock::list < int32_t >& triangles ) {
+
+	form_point low = { 1.0e300, 1.0e300, 1.0e300 };
+	form_point high = { -1.0e300, -1.0e300, -1.0e300 };
+
+	for ( const form_point& one : points ) {
+
+		if ( !form_finite ( one ) )
+			return false;
+
+		low = { stock::min ( low.x, one.x ), stock::min ( low.y, one.y ), stock::min ( low.z, one.z ) };
+		high = { stock::max ( high.x, one.x ), stock::max ( high.y, one.y ), stock::max ( high.z, one.z ) };
+
+	}
+
+	if ( points.empty ( ) || form_apart ( low, high ) <= 0.0 )
+		return false;
+
+	in.close = form_apart ( low, high ) * in.share;
+
+	for ( const form_point& one : points )
+		in.corners.push ( form_seam_spot ( in, form_add ( one, low, -1.0 ) ) );
+
+	form_seam_count ( in, triangles );
+
+	for ( form_point& one : in.spots )
+		one = form_add ( one, low );
+
+	return true;
+
+}
+
+int32_t models::form_seam_root ( stock::list < int32_t >& roots, int32_t spot ) {
+
+	while ( roots [ spot ] != spot ) {
+
+		roots [ spot ] = roots [ roots [ spot ] ];
+		spot = roots [ spot ];
+
+	}
+
+	return spot;
+
+}
+
+int32_t models::form_sheets ( const form_shape& shape, int32_t first_point, int32_t first_triangle ) {
+
+	form_seams in;
+	stock::list < form_point > points;
+	stock::list < int32_t > triangles;
+	stock::list < int32_t > roots;
+	stock::table < int32_t, bool > open;
+
+	for ( int32_t i = first_point; i < shape.points.count ( ); i++ )
+		points.push ( shape.points [ i ] );
+
+	for ( int32_t i = first_triangle; i < shape.triangles.count ( ); i++ )
+		triangles.push ( shape.triangles [ i ] - first_point );
+
+	in.thin = true;
+	in.share = FORM_SHEET_CLOSE;
+
+	if ( !form_seams_open ( in, points, triangles ) )
+		return 0;
+
+	for ( int32_t i = 0; i < in.spots.count ( ); i++ )
+		roots.push ( i );
+
+	for ( int32_t i = 0; i < triangles.count ( ); i++ )
+		roots [ form_seam_root ( roots, in.corners [ triangles [ i ] ] ) ] = form_seam_root ( roots, in.corners [ triangles [ i / 3 * 3 ] ] );
+
+	for ( int32_t spot : in.loose )
+		open.set ( form_seam_root ( roots, spot ), true );
+
+	return open.count ( );
+
+}
+
+stock::text models::form_told ( int64_t sheets, int64_t missed, int64_t uncut ) {
+
+	stock::writer out;
+
+	if ( sheets > 0 )
+		out.number ( sheets ).add ( sheets == 1 ? " open sheet, which has no volume of its own" : " open sheets, which have no volume of their own" );
+
+	if ( missed > 0 )
+		out.add ( out.empty ( ) ? "" : ", " ).number ( missed ).add ( missed == 1 ? " face left out because it could not be built" : " faces left out because they could not be built" );
+
+	if ( uncut > 0 )
+		out.add ( out.empty ( ) ? "" : ", " ).number ( uncut ).add ( uncut == 1 ? " cut left undone" : " cuts left undone" );
+
+	return out.take ( );
 
 }
 
@@ -104,26 +179,32 @@ uint64_t models::form_seam_edge ( int32_t from, int32_t to ) {
 
 }
 
+bool models::form_seam_flat ( const int32_t* spots ) {
+
+	return spots [ 0 ] == spots [ 1 ] || spots [ 1 ] == spots [ 2 ] || spots [ 2 ] == spots [ 0 ];
+
+}
+
 bool models::form_seam_thin ( const form_seams& in, const int32_t* spots ) {
 
 	form_point a = form_add ( in.spots [ spots [ 1 ] ], in.spots [ spots [ 0 ] ], -1.0 );
 	form_point b = form_add ( in.spots [ spots [ 2 ] ], in.spots [ spots [ 0 ] ], -1.0 );
 	double longest = stock::max ( stock::max ( form_length ( a ), form_length ( b ) ), form_apart ( in.spots [ spots [ 1 ] ], in.spots [ spots [ 2 ] ] ) );
 
-	return spots [ 0 ] == spots [ 1 ] || spots [ 1 ] == spots [ 2 ] || spots [ 2 ] == spots [ 0 ] || form_length ( form_cross ( a, b ) ) <= longest * in.close;
+	return form_seam_flat ( spots ) || form_length ( form_cross ( a, b ) ) <= longest * in.close;
 
 }
 
-void models::form_seam_count ( form_seams& in, const form_mesh& mesh ) {
+void models::form_seam_count ( form_seams& in, const stock::list < int32_t >& triangles ) {
 
 	stock::table < int32_t, bool > seen;
 
 	for ( int32_t round = 0; round < 2; round++ )
-		for ( int32_t i = 0; i + 2 < mesh.triangles.count ( ); i += 3 ) {
+		for ( int32_t i = 0; i + 2 < triangles.count ( ); i += 3 ) {
 
-			int32_t spots [ 3 ] = { in.corners [ mesh.triangles [ i ] ], in.corners [ mesh.triangles [ i + 1 ] ], in.corners [ mesh.triangles [ i + 2 ] ] };
+			int32_t spots [ 3 ] = { in.corners [ triangles [ i ] ], in.corners [ triangles [ i + 1 ] ], in.corners [ triangles [ i + 2 ] ] };
 
-			if ( form_seam_thin ( in, spots ) )
+			if ( in.thin ? form_seam_flat ( spots ) : form_seam_thin ( in, spots ) )
 				continue;
 
 			for ( int32_t k = 0; k < 3; k++ ) {

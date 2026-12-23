@@ -1,6 +1,11 @@
 #include "tests/step_tests/step_tests.h"
 #include "models/records/records.h"
 #include "models/step/step.h"
+#include "stock/strings/paths/paths.h"
+#include "os/files/folders/folders.h"
+#include "models/loading/loading.h"
+#include "content/cooking/serving/serving.h"
+#include "tests/build_tests/build_tests.h"
 #include "stock/containers/table/table.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -51,12 +56,18 @@ int32_t tests::step_straight ( step_maker& into, int32_t first, int32_t last, co
 
 }
 
-int32_t tests::step_circle ( step_maker& into, int32_t vertex, const models::form_point& middle, const models::form_point& up, double wide ) {
+int32_t tests::step_arc ( step_maker& into, int32_t first, int32_t last, const models::form_point& middle, const models::form_point& up, double wide ) {
 
 	int32_t axes = step_axes ( into, middle, up, { 1.0, 0.0, 0.0 } );
 	int32_t circle = step_line ( into, stock::writer ( ).add ( "CIRCLE('',#" ).number ( axes ).add ( "," ).fixed ( wide, 9 ).add ( ")" ).get ( ) );
 
-	return step_line ( into, stock::writer ( ).add ( "EDGE_CURVE('',#" ).number ( vertex ).add ( ",#" ).number ( vertex ).add ( ",#" ).number ( circle ).add ( ",.T.)" ).get ( ) );
+	return step_line ( into, stock::writer ( ).add ( "EDGE_CURVE('',#" ).number ( first ).add ( ",#" ).number ( last ).add ( ",#" ).number ( circle ).add ( ",.T.)" ).get ( ) );
+
+}
+
+int32_t tests::step_circle ( step_maker& into, int32_t vertex, const models::form_point& middle, const models::form_point& up, double wide ) {
+
+	return step_arc ( into, vertex, vertex, middle, up, wide );
 
 }
 
@@ -102,88 +113,166 @@ int32_t tests::step_solid_of ( step_maker& into, const int32_t* faces, int32_t c
 
 }
 
-int32_t tests::step_box ( step_maker& into, double x, double y, double z, double hole ) {
+int32_t tests::step_plate ( step_maker& into, const stock::list < models::form_spot >& outline, double z, const step_drill* drills, int32_t count ) {
 
-	models::form_point spots [ 8 ];
-	int32_t corners [ 8 ] = { };
-	int32_t rims [ 2 ] [ 4 ] = { };
-	int32_t posts [ 4 ] = { };
-	int32_t rounds [ 2 ] = { };
-	int32_t faces [ 7 ] = { };
-	int32_t seam = 0;
+	int32_t sides = outline.count ( );
+	stock::list < models::form_point > spots;
+	stock::list < int32_t > corners;
+	stock::list < int32_t > rims;
+	stock::list < int32_t > posts;
+	stock::list < int32_t > rounds;
+	stock::list < int32_t > backs;
+	stock::list < int32_t > seams;
+	stock::list < int32_t > faces;
 
-	for ( int32_t i = 0; i < 8; i++ ) {
+	for ( int32_t i = 0; i < sides * 2; i++ ) {
 
-		int32_t k = i & 3;
-
-		spots [ i ] = { k == 1 || k == 2 ? x : 0.0, k >= 2 ? y : 0.0, i >= 4 ? z : 0.0 };
-		corners [ i ] = step_vertex ( into, spots [ i ] );
-
-	}
-
-	for ( int32_t k = 0; k < 4; k++ ) {
-
-		for ( int32_t level = 0; level < 2; level++ )
-			rims [ level ] [ k ] = step_straight ( into, corners [ level * 4 + k ], corners [ level * 4 + ( k + 1 ) % 4 ], spots [ level * 4 + k ], spots [ level * 4 + ( k + 1 ) % 4 ] );
-
-		posts [ k ] = step_straight ( into, corners [ k ], corners [ k + 4 ], spots [ k ], spots [ k + 4 ] );
+		spots.push ( { outline [ i % sides ].u, outline [ i % sides ].v, i < sides ? 0.0 : z } );
+		corners.push ( step_vertex ( into, spots [ i ] ) );
 
 	}
 
-	if ( hole > 0.0 ) {
+	for ( int32_t i = 0; i < sides * 2; i++ ) {
 
-		models::form_point ends [ 2 ] = { { x * 0.5 + hole, y * 0.5, 0.0 }, { x * 0.5 + hole, y * 0.5, z } };
+		int32_t next = i / sides * sides + ( i + 1 ) % sides;
+
+		rims.push ( step_straight ( into, corners [ i ], corners [ next ], spots [ i ], spots [ next ] ) );
+
+	}
+
+	for ( int32_t i = 0; i < sides; i++ )
+		posts.push ( step_straight ( into, corners [ i ], corners [ i + sides ], spots [ i ], spots [ i + sides ] ) );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		models::form_point ends [ 2 ] = { { drills [ i ].x + drills [ i ].wide, drills [ i ].y, 0.0 }, { drills [ i ].x + drills [ i ].wide, drills [ i ].y, z } };
+		models::form_point fars [ 2 ] = { { drills [ i ].x - drills [ i ].wide, drills [ i ].y, 0.0 }, { drills [ i ].x - drills [ i ].wide, drills [ i ].y, z } };
 		int32_t marks [ 2 ] = { step_vertex ( into, ends [ 0 ] ), step_vertex ( into, ends [ 1 ] ) };
+		int32_t others [ 2 ] = { step_vertex ( into, fars [ 0 ] ), step_vertex ( into, fars [ 1 ] ) };
 
 		for ( int32_t level = 0; level < 2; level++ )
-			rounds [ level ] = step_circle ( into, marks [ level ], { x * 0.5, y * 0.5, level ? z : 0.0 }, { 0.0, 0.0, 1.0 }, hole );
+			rounds.push ( step_arc ( into, marks [ level ], drills [ i ].halves ? others [ level ] : marks [ level ], { drills [ i ].x, drills [ i ].y, level ? z : 0.0 }, { 0.0, 0.0, 1.0 }, drills [ i ].wide ) );
 
-		seam = step_straight ( into, marks [ 0 ], marks [ 1 ], ends [ 0 ], ends [ 1 ] );
+		for ( int32_t level = 0; level < 2; level++ )
+			backs.push ( drills [ i ].halves ? step_arc ( into, others [ level ], marks [ level ], { drills [ i ].x, drills [ i ].y, level ? z : 0.0 }, { 0.0, 0.0, 1.0 }, drills [ i ].wide ) : 0 );
+
+		seams.push ( step_straight ( into, marks [ 0 ], marks [ 1 ], ends [ 0 ], ends [ 1 ] ) );
+		seams.push ( drills [ i ].halves ? step_straight ( into, others [ 0 ], others [ 1 ], fars [ 0 ], fars [ 1 ] ) : 0 );
 
 	}
 
 	for ( int32_t level = 0; level < 2; level++ ) {
 
-		int32_t outer [ 4 ] = { };
-		int32_t inner [ 1 ] = { level ? -rounds [ 1 ] : rounds [ 0 ] };
-		int32_t loops [ 2 ] = { };
+		stock::list < int32_t > outer;
+		stock::list < int32_t > loops;
 
-		for ( int32_t k = 0; k < 4; k++ )
-			outer [ k ] = level ? rims [ 1 ] [ k ] : -rims [ 0 ] [ 3 - k ];
+		for ( int32_t i = 0; i < sides; i++ )
+			outer.push ( level ? rims [ sides + i ] : -rims [ sides - 1 - i ] );
 
-		loops [ 0 ] = step_loop ( into, outer, 4 );
+		loops.push ( step_loop ( into, outer.data ( ), sides ) );
 
-		if ( hole > 0.0 )
-			loops [ 1 ] = step_loop ( into, inner, 1 );
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			int32_t inner [ 2 ] = { level ? -rounds [ i * 2 + 1 ] : rounds [ i * 2 ], level ? -backs [ i * 2 + 1 ] : backs [ i * 2 ] };
+
+			if ( level && drills [ i ].halves )
+				stock::swap ( inner [ 0 ], inner [ 1 ] );
+
+			loops.push ( step_loop ( into, inner, drills [ i ].halves ? 2 : 1 ) );
+
+		}
 
 		int32_t axes = step_axes ( into, { 0.0, 0.0, level ? z : 0.0 }, { 0.0, 0.0, 1.0 }, { 1.0, 0.0, 0.0 } );
 
-		faces [ level ] = step_facing ( into, loops, hole > 0.0 ? 2 : 1, step_line ( into, stock::writer ( ).add ( "PLANE('',#" ).number ( axes ).add ( ")" ).get ( ) ), level == 1 );
+		faces.push ( step_facing ( into, loops.data ( ), loops.count ( ), step_line ( into, stock::writer ( ).add ( "PLANE('',#" ).number ( axes ).add ( ")" ).get ( ) ), level == 1 ) );
 
 	}
 
-	for ( int32_t k = 0; k < 4; k++ ) {
+	for ( int32_t k = 0; k < sides; k++ ) {
 
-		int32_t around [ 4 ] = { rims [ 0 ] [ k ], posts [ ( k + 1 ) % 4 ], -rims [ 1 ] [ k ], -posts [ k ] };
+		int32_t around [ 4 ] = { rims [ k ], posts [ ( k + 1 ) % sides ], -rims [ sides + k ], -posts [ k ] };
 		int32_t loop = step_loop ( into, around, 4 );
-		models::form_point way = models::form_unit ( models::form_add ( spots [ ( k + 1 ) % 4 ], spots [ k ], -1.0 ) );
+		models::form_point way = models::form_unit ( models::form_add ( spots [ ( k + 1 ) % sides ], spots [ k ], -1.0 ) );
 		int32_t axes = step_axes ( into, spots [ k ], models::form_cross ( way, { 0.0, 0.0, 1.0 } ), way );
 
-		faces [ 2 + k ] = step_facing ( into, &loop, 1, step_line ( into, stock::writer ( ).add ( "PLANE('',#" ).number ( axes ).add ( ")" ).get ( ) ), true );
+		faces.push ( step_facing ( into, &loop, 1, step_line ( into, stock::writer ( ).add ( "PLANE('',#" ).number ( axes ).add ( ")" ).get ( ) ), true ) );
 
 	}
 
-	if ( hole > 0.0 ) {
+	for ( int32_t i = 0; i < count; i++ ) {
 
-		int32_t around [ 4 ] = { rounds [ 0 ], seam, -rounds [ 1 ], -seam };
-		int32_t loop = step_loop ( into, around, 4 );
-		int32_t axes = step_axes ( into, { x * 0.5, y * 0.5, 0.0 }, { 0.0, 0.0, 1.0 }, { 0.0, 1.0, 0.0 } );
+		int32_t axes = step_axes ( into, { drills [ i ].x, drills [ i ].y, 0.0 }, { 0.0, 0.0, 1.0 }, { 0.0, 1.0, 0.0 } );
 
-		faces [ 6 ] = step_facing ( into, &loop, 1, step_line ( into, stock::writer ( ).add ( "CYLINDRICAL_SURFACE('',#" ).number ( axes ).add ( "," ).fixed ( hole, 9 ).add ( ")" ).get ( ) ), false );
+		int32_t drum = step_line ( into, stock::writer ( ).add ( "CYLINDRICAL_SURFACE('',#" ).number ( axes ).add ( "," ).fixed ( drills [ i ].wide, 9 ).add ( ")" ).get ( ) );
+
+		for ( int32_t half = 0; half < ( drills [ i ].halves ? 2 : 1 ); half++ ) {
+
+			const stock::list < int32_t >& arcs = half ? backs : rounds;
+			int32_t around [ 4 ] = { arcs [ i * 2 ], seams [ i * 2 + ( drills [ i ].halves && half == 0 ? 1 : 0 ) ], -arcs [ i * 2 + 1 ], -seams [ i * 2 + half ] };
+			int32_t loop = step_loop ( into, around, 4 );
+
+			faces.push ( step_facing ( into, &loop, 1, drum, false ) );
+
+		}
 
 	}
 
-	return step_solid_of ( into, faces, hole > 0.0 ? 7 : 6 );
+	return step_solid_of ( into, faces.data ( ), faces.count ( ) );
+
+}
+
+int32_t tests::step_box ( step_maker& into, double x, double y, double z, double hole ) {
+
+	step_drill drill = { x * 0.5, y * 0.5, hole };
+	stock::list < models::form_spot > outline;
+
+	outline.push ( { 0.0, 0.0 } );
+	outline.push ( { x, 0.0 } );
+	outline.push ( { x, y } );
+	outline.push ( { 0.0, y } );
+
+	return step_plate ( into, outline, z, &drill, hole > 0.0 ? 1 : 0 );
+
+}
+
+int32_t tests::step_wedge ( step_maker& into, double wide, double from, double sweep, int32_t start, bool pointed ) {
+
+	double open = from * 3.14159265358979 / 180.0;
+	double turn = ( from + sweep ) * 3.14159265358979 / 180.0;
+	models::form_point spots [ 4 ] = { { 0.0, 0.0, 0.0 }, { wide * stock::cos ( open ), wide * stock::sin ( open ), 0.0 }, { wide * stock::cos ( turn ), wide * stock::sin ( turn ), 0.0 }, { 0.0, 0.0, wide } };
+	int32_t marks [ 4 ] = { };
+
+	for ( int32_t i = 0; i < 4; i++ )
+		marks [ i ] = step_vertex ( into, spots [ i ] );
+
+	int32_t arc = step_arc ( into, marks [ 1 ], marks [ 2 ], spots [ 0 ], { 0.0, 0.0, 1.0 }, wide );
+	int32_t first = step_straight ( into, marks [ 0 ], marks [ 1 ], spots [ 0 ], spots [ 1 ] );
+	int32_t last = step_straight ( into, marks [ 0 ], marks [ 2 ], spots [ 0 ], spots [ 2 ] );
+	int32_t ahead = step_straight ( into, marks [ 1 ], marks [ 3 ], spots [ 1 ], spots [ 3 ] );
+	int32_t behind = step_straight ( into, marks [ 2 ], marks [ 3 ], spots [ 2 ], spots [ 3 ] );
+	int32_t post = step_straight ( into, marks [ 0 ], marks [ 3 ], spots [ 0 ], spots [ 3 ] );
+	int32_t round [ 3 ] = { arc, behind, -ahead };
+	int32_t turned [ 3 ] = { round [ start % 3 ], round [ ( start + 1 ) % 3 ], round [ ( start + 2 ) % 3 ] };
+	int32_t under [ 3 ] = { last, -arc, -first };
+	int32_t sides [ 2 ] [ 3 ] = { { first, ahead, -post }, { post, -behind, -last } };
+	int32_t loops [ 4 ] = { step_loop ( into, turned, 3 ), step_loop ( into, under, 3 ), step_loop ( into, sides [ 0 ], 3 ), step_loop ( into, sides [ 1 ], 3 ) };
+	int32_t axes [ 4 ] = { step_axes ( into, spots [ pointed ? 3 : 0 ], { 0.0, 0.0, pointed ? -1.0 : 1.0 }, { 0.8, -0.6, 0.0 } ), step_axes ( into, spots [ 0 ], { 0.0, 0.0, -1.0 }, { 1.0, 0.0, 0.0 } ), step_axes ( into, spots [ 0 ], { stock::sin ( open ), -stock::cos ( open ), 0.0 }, { 0.0, 0.0, 1.0 } ), step_axes ( into, spots [ 0 ], { -stock::sin ( turn ), stock::cos ( turn ), 0.0 }, { 0.0, 0.0, 1.0 } ) };
+	int32_t faces [ 4 ] = { };
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		stock::writer surface;
+
+		surface.add ( i ? "PLANE('',#" : "CONICAL_SURFACE('',#" ).number ( axes [ i ] );
+
+		if ( i == 0 )
+			surface.add ( pointed ? ",0.,45." : stock::writer ( ).add ( "," ).fixed ( wide, 9 ).add ( ",-45." ).get ( ) );
+
+		faces [ i ] = step_facing ( into, loops + i, 1, step_line ( into, surface.add ( ")" ).get ( ) ), true );
+
+	}
+
+	return step_solid_of ( into, faces, 4 );
 
 }
 
@@ -252,6 +341,30 @@ double tests::step_volume ( const models::model& made ) {
 		}
 
 		sum += models::form_dot ( at [ 0 ], models::form_cross ( at [ 1 ], at [ 2 ] ) ) / 6.0;
+
+	}
+
+	return sum;
+
+}
+
+double tests::step_area ( const models::model& made ) {
+
+	double sum = 0.0;
+
+	for ( int32_t i = 0; i + 2 < made.indices.count ( ); i += 3 ) {
+
+		models::form_point at [ 3 ];
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			const float* from = made.vertices [ static_cast < int32_t > ( made.indices [ i + k ] ) ].position;
+
+			at [ k ] = { from [ 0 ], from [ 1 ], from [ 2 ] };
+
+		}
+
+		sum += models::form_length ( models::form_cross ( models::form_add ( at [ 1 ], at [ 0 ], -1.0 ), models::form_add ( at [ 2 ], at [ 0 ], -1.0 ) ) ) * 0.5;
 
 	}
 
@@ -508,7 +621,7 @@ void tests::step_cuts_holes_that_stand_in_a_row ( check& report ) {
 				continue;
 
 			for ( int32_t j = 0; j < count; j++ )
-				hole [ j ] = { 10.0 + i % 5 * 20.0 + wide * stock::cos ( j * turn * 2.0 / count ), 10.0 + i / 5 * 20.0 + wide * stock::sin ( j * turn * 2.0 / count ) + stock::random_range ( dice, -3, 3 ) * 1.0e-14 };
+				hole [ j ] = { 10.0 + i % 5 * 20.0 + wide * stock::cos ( j * turn * 2.0 / count ), 10.0 + i / 5 * 20.0 + ( j * 2 % count == 0 && round % 2 == 0 ? 0.0 : wide * stock::sin ( j * turn * 2.0 / count ) + stock::random_range ( dice, -3, 3 ) * 1.0e-14 ) };
 
 			left -= count * 0.5 * wide * wide * stock::sin ( turn * 2.0 / count );
 			step_ring_add ( rings, plane, hole, count );
@@ -580,6 +693,108 @@ void tests::step_joins_edges_past_steps_and_tips ( check& report ) {
 	report.expect ( wrong == 0, stock::writer ( ).number ( wrong ).add ( " parts of a cone up to its tip do not keep their area" ).get ( ) );
 
 }
+void tests::step_drills_rows_of_holes ( check& report ) {
+
+	const double turn = 3.14159265358979;
+	stock::random_state dice = stock::random_seeded ( 60817 );
+	int32_t wrong = 0;
+	int32_t folded = 0;
+	int32_t open = 0;
+
+	for ( int32_t round = 0; round < STEP_TRAYS; round++ ) {
+
+		step_maker into;
+		models::model made;
+		stock::list < step_drill > drills;
+		stock::list < models::form_spot > outline;
+		int32_t across = stock::random_range ( dice, 2, 7 );
+		int32_t rows = stock::random_range ( dice, 1, 3 );
+		double wall = rows * 10.0;
+		double left = across * 10.0 * wall;
+		double walls = ( across * 20.0 + rows * 20.0 ) * 5.0;
+		bool halves = round % 4 < 2;
+
+		outline.push ( { 0.0, 0.0 } );
+		outline.push ( { across * 10.0, 0.0 } );
+		outline.push ( { across * 10.0, wall } );
+
+		for ( int32_t i = across - 1; i >= 0; i-- ) {
+
+			outline.push ( { i * 10.0 + 9.0, wall } );
+			outline.push ( { i * 10.0 + 8.5, wall + 5.0 } );
+			outline.push ( { i * 10.0 + 1.5, wall + 5.0 } );
+			outline.push ( { i * 10.0 + 1.0, wall } );
+			left += 37.5;
+			walls += ( stock::sqrt ( 25.25 ) * 2.0 - 1.0 ) * 5.0;
+
+		}
+
+		outline.push ( { 0.0, wall } );
+
+		for ( int32_t i = 0; i < across * ( rows + 1 ); i++ ) {
+
+			double wide = stock::random_range ( dice, 1, 3 );
+			bool top = i >= across * rows;
+
+			if ( i / across + 1 == rows || ( !top && stock::random_range ( dice, 0, 3 ) == 0 ) )
+				continue;
+
+			drills.push ( { 5.0 + i % across * 10.0, top ? wall : 5.0 + i / across * 10.0, wide, halves } );
+			left -= turn * wide * wide;
+			walls += turn * 2.0 * wide * 5.0;
+
+		}
+
+		if ( !step_opens ( report, step_file ( into, step_plate ( into, outline, 5.0, drills.data ( ), drills.count ( ) ), "" ), made ) )
+			continue;
+
+		wrong += stock::abs ( step_volume ( made ) / ( left * 5.0e-9 ) - 1.0 ) > 0.01 ? 1 : 0;
+		folded += stock::abs ( step_area ( made ) / ( ( left * 2.0 + walls ) * 1.0e-6 ) - 1.0 ) > 0.01 ? 1 : 0;
+		open += step_closed ( made ) ? 0 : 1;
+
+	}
+
+	report.expect ( wrong == 0, stock::writer ( ).number ( wrong ).add ( " drilled plates have the wrong volume" ).get ( ) );
+	report.expect ( folded == 0, stock::writer ( ).number ( folded ).add ( " drilled plates lie over themselves" ).get ( ) );
+	report.expect ( open == 0, stock::writer ( ).number ( open ).add ( " drilled plates have gaps" ).get ( ) );
+
+}
+
+void tests::step_cuts_a_slice_out_of_a_cone ( check& report ) {
+
+	for ( int32_t i = 0; i < 132; i++ ) {
+
+		step_maker into;
+		models::model made;
+		double sweep = 30.0 + i / 3 % 11 * 30.0;
+		double from = i / 66 * 151.38;
+
+		if ( !step_opens ( report, step_file ( into, step_wedge ( into, 20.0, from, sweep, i % 3, i / 33 % 2 == 1 ), "" ), made ) )
+			continue;
+
+		stock::text words = stock::writer ( ).number ( static_cast < int32_t > ( sweep ) ).add ( " degrees of a cone, its edges read from number " ).number ( i % 3 + 1 ).take ( );
+
+		report.close ( step_volume ( made ) / ( sweep / 360.0 * 3.14159265358979 * 8.0e-6 / 3.0 ), 1.0, 0.01, words.get ( ) );
+		report.close ( step_area ( made ) / ( ( sweep / 360.0 * 3.14159265358979 * ( 1.0 + stock::sqrt ( 2.0 ) ) + 1.0 ) * 4.0e-4 ), 1.0, 0.004, words.get ( ) );
+		report.expect ( step_closed ( made ), words.get ( ) );
+
+	}
+
+}
+
+stock::text tests::step_mark ( step_maker& into, int32_t solid ) {
+
+	int32_t corners [ 3 ] = { step_vertex ( into, { 1.0, 1.0, 40.0 } ), step_vertex ( into, { 5.0, 1.0, 40.0 } ), step_vertex ( into, { 1.0, 5.0, 40.0 } ) };
+	int32_t edges [ 3 ] = { step_straight ( into, corners [ 0 ], corners [ 1 ], { 1.0, 1.0, 40.0 }, { 5.0, 1.0, 40.0 } ), step_straight ( into, corners [ 1 ], corners [ 2 ], { 5.0, 1.0, 40.0 }, { 1.0, 5.0, 40.0 } ), step_straight ( into, corners [ 2 ], corners [ 0 ], { 1.0, 5.0, 40.0 }, { 1.0, 1.0, 40.0 } ) };
+	int32_t loop = step_loop ( into, edges, 3 );
+	int32_t face = step_facing ( into, &loop, 1, step_line ( into, stock::writer ( ).add ( "PLANE('',#" ).number ( step_axes ( into, { 0.0, 0.0, 40.0 }, { 0.0, 0.0, 1.0 }, { 1.0, 0.0, 0.0 } ) ).add ( ")" ).get ( ) ), true );
+	int32_t shell = step_line ( into, stock::writer ( ).add ( "OPEN_SHELL('',(#" ).number ( face ).add ( "))" ).get ( ) );
+	int32_t sheet = step_line ( into, stock::writer ( ).add ( "SHELL_BASED_SURFACE_MODEL('Mark',(#" ).number ( shell ).add ( "))" ).get ( ) );
+
+	return stock::writer ( ).add ( "#90020=MANIFOLD_SURFACE_SHAPE_REPRESENTATION('',(#" ).number ( sheet ).add ( "),#90006);\n#90021=SHAPE_REPRESENTATION_RELATIONSHIP('','',#90016,#90020);\n#90022=STYLED_ITEM('',(),#" ).number ( sheet ).add ( ");\n" ).add ( "#90023=PRESENTATION_LAYER_ASSIGNMENT('marks','',(#" ).number ( sheet ).add ( "));\n#90024=STYLED_ITEM('',(),#" ).number ( solid ).add ( ");\n" ).take ( );
+
+}
+
 void tests::step_leaves_out_what_a_file_hides ( check& report ) {
 
 	for ( int32_t i = 0; i < 4; i++ ) {
@@ -588,15 +803,8 @@ void tests::step_leaves_out_what_a_file_hides ( check& report ) {
 		models::model made;
 		stock::writer more;
 		int32_t solid = step_box ( into, 10.0, 20.0, 30.0, 0.0 );
-		int32_t corners [ 3 ] = { step_vertex ( into, { 1.0, 1.0, 40.0 } ), step_vertex ( into, { 5.0, 1.0, 40.0 } ), step_vertex ( into, { 1.0, 5.0, 40.0 } ) };
-		int32_t edges [ 3 ] = { step_straight ( into, corners [ 0 ], corners [ 1 ], { 1.0, 1.0, 40.0 }, { 5.0, 1.0, 40.0 } ), step_straight ( into, corners [ 1 ], corners [ 2 ], { 5.0, 1.0, 40.0 }, { 1.0, 5.0, 40.0 } ), step_straight ( into, corners [ 2 ], corners [ 0 ], { 1.0, 5.0, 40.0 }, { 1.0, 1.0, 40.0 } ) };
-		int32_t loop = step_loop ( into, edges, 3 );
-		int32_t face = step_facing ( into, &loop, 1, step_line ( into, stock::writer ( ).add ( "PLANE('',#" ).number ( step_axes ( into, { 0.0, 0.0, 40.0 }, { 0.0, 0.0, 1.0 }, { 1.0, 0.0, 0.0 } ) ).add ( ")" ).get ( ) ), true );
-		int32_t shell = step_line ( into, stock::writer ( ).add ( "OPEN_SHELL('',(#" ).number ( face ).add ( "))" ).get ( ) );
-		int32_t sheet = step_line ( into, stock::writer ( ).add ( "SHELL_BASED_SURFACE_MODEL('Mark',(#" ).number ( shell ).add ( "))" ).get ( ) );
 
-		more.add ( "#90020=MANIFOLD_SURFACE_SHAPE_REPRESENTATION('',(#" ).number ( sheet ).add ( "),#90006);\n#90021=SHAPE_REPRESENTATION_RELATIONSHIP('','',#90016,#90020);\n#90022=STYLED_ITEM('',(),#" ).number ( sheet ).add ( ");\n" );
-		more.add ( "#90023=PRESENTATION_LAYER_ASSIGNMENT('marks','',(#" ).number ( sheet ).add ( "));\n#90024=STYLED_ITEM('',(),#" ).number ( solid ).add ( ");\n" );
+		more.add ( step_mark ( into, solid ) );
 		more.add ( "#90030=SHAPE_ASPECT('','',#90015,.F.);\n#90031=PROPERTY_DEFINITION('','',#90030);\n#90032=SHAPE_REPRESENTATION('view',(#" ).number ( solid ).add ( "),#90006);\n#90033=SHAPE_DEFINITION_REPRESENTATION(#90031,#90032);\n" );
 
 		if ( i > 0 )
@@ -609,8 +817,42 @@ void tests::step_leaves_out_what_a_file_hides ( check& report ) {
 
 		report.expect ( made.indices.count ( ) == ( sheets ? 39 : 36 ), sheets ? "a mark that is not hidden comes in, and so does all of a file that hides everything" : "a hidden mark stays out, and a view of the solid does not bring it in twice" );
 		report.expect ( step_closed ( made ) == !sheets, "only the solid has no gap" );
+		report.expect ( sheets ? made.remark == "1 open sheet, which has no volume of its own" : made.remark.empty ( ), made.remark.get ( ) );
 
 	}
+
+}
+
+void tests::step_lists_open_sheets_with_the_imports ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+	step_maker into;
+	models::model made;
+	content::serving_hold served;
+	stock::list < content::noted_file > noted;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-step", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	int32_t solid = step_box ( into, 10.0, 20.0, 30.0, 0.0 );
+	stock::text more = step_mark ( into, solid );
+
+	build_write ( root, "plain.step", step_file ( into, solid, "" ).get ( ) );
+	build_write ( root, "marked.step", step_file ( into, solid, more.get ( ) ).get ( ) );
+	served.open ( root );
+	content::noting_clear ( );
+	report.expect ( models::model_load ( stock::path_join ( root, "plain.step" ), made, why ), why.get ( ) );
+	report.expect ( models::model_load ( stock::path_join ( root, "marked.step" ), made, why ), why.get ( ) );
+	content::noting_since ( 0, noted );
+	report.same ( noted.count ( ), 1, "a solid alone needs no words" );
+
+	if ( noted.count ( ) == 1 )
+		report.expect ( content::noting_line ( noted [ 0 ], stock::text ( "marked.step" ) ).ends ( ", 1 open sheet, which has no volume of its own" ), content::noting_line ( noted [ 0 ], stock::text ( "marked.step" ) ).get ( ) );
+
+	served.close ( );
+	content::noting_clear ( );
+	os::folder_remove_tree ( root );
 
 }
 
@@ -829,7 +1071,10 @@ void tests::step_tests ( suite& into ) {
 	into.add ( "step_builds_the_side_its_edges_run_around", step_builds_the_side_its_edges_run_around );
 	into.add ( "step_cuts_holes_that_stand_in_a_row", step_cuts_holes_that_stand_in_a_row );
 	into.add ( "step_joins_edges_past_steps_and_tips", step_joins_edges_past_steps_and_tips );
+	into.add ( "step_drills_rows_of_holes", step_drills_rows_of_holes );
+	into.add ( "step_cuts_a_slice_out_of_a_cone", step_cuts_a_slice_out_of_a_cone );
 	into.add ( "step_leaves_out_what_a_file_hides", step_leaves_out_what_a_file_hides );
+	into.add ( "step_lists_open_sheets_with_the_imports", step_lists_open_sheets_with_the_imports );
 	into.add ( "step_reads_splines", step_reads_splines );
 	into.add ( "step_places_assemblies", step_places_assemblies );
 	into.add ( "step_reads_tessellated_shapes", step_reads_tessellated_shapes );

@@ -1,4 +1,5 @@
 #include "models/iges/iges.h"
+#include "models/forms/sewing/sewing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
@@ -99,8 +100,16 @@ bool models::iges_read ( const uint8_t* bytes, int64_t size, model& out, stock::
 
 	}
 
-	if ( form_build ( in.weave, out, why ) )
+	for ( const form_shape& one : in.weave.shapes )
+		in.sheets += form_sheets ( one, 0, 0 );
+
+	if ( form_build ( in.weave, out, why ) ) {
+
+		out.remark = form_told ( in.sheets, in.missed, 0 );
+
 		return gather_finish ( out, why );
+
+	}
 
 	out = model ( );
 

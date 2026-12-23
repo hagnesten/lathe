@@ -175,6 +175,7 @@ namespace models {
 		stock::list < model_lamp > lamps;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		stock::text remark;
 
 	};
 

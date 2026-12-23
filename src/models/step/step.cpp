@@ -1,4 +1,5 @@
 #include "models/step/step.h"
+#include "models/forms/sewing/sewing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -83,6 +84,7 @@ bool models::step_read ( const uint8_t* bytes, int64_t size, model& out, stock::
 
 					}
 
+					in.sheets += form_sheets ( shape, 0, 0 );
 					in.weave.shapes.push ( stock::move ( shape ) );
 					in.weave.pieces.push ( piece );
 
@@ -106,8 +108,13 @@ bool models::step_read ( const uint8_t* bytes, int64_t size, model& out, stock::
 
 	}
 
-	if ( form_build ( in.weave, out, why ) )
+	if ( form_build ( in.weave, out, why ) ) {
+
+		out.remark = form_told ( in.sheets, in.missed, 0 );
+
 		return gather_finish ( out, why );
+
+	}
 
 	out = model ( );
 
@@ -1250,6 +1257,9 @@ bool models::step_items ( step_scene& in, int32_t shape, int32_t piece, const fo
 			if ( known )
 				continue;
 
+			int32_t first_point = made.points.count ( );
+			int32_t first_triangle = made.triangles.count ( );
+
 			step_reach ( in, item );
 
 			if ( !step_solid ( in, item, look, made ) ) {
@@ -1259,6 +1269,8 @@ bool models::step_items ( step_scene& in, int32_t shape, int32_t piece, const fo
 				return false;
 
 			}
+
+			in.sheets += form_sheets ( made, first_point, first_triangle );
 
 		}
 

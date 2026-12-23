@@ -53,14 +53,20 @@ bool models::model_load ( const stock::text& path, model& out, stock::text& why 
 	if ( !loading_parse ( path, out, why ) )
 		return false;
 
-	if ( content::serving_settled ( path, settled ) ) {
+	bool fitted = content::serving_settled ( path, settled );
+	stock::text root;
+
+	if ( fitted )
+		fitting_apply ( out, fitting_of ( settled ) );
+
+	if ( fitted || ( !out.remark.empty ( ) && content::serving_root ( stock::path_normalize ( path ), root ) ) ) {
 
 		content::noted_file note;
 
-		fitting_apply ( out, fitting_of ( settled ) );
 		note.path = path;
 		note.kind = content::asset_kind::MODEL;
 		note.took = os::clock_now ( ) - started;
+		note.words = out.remark;
 		os::file_size ( path, note.from );
 		content::noting_add ( note );
 

@@ -10,6 +10,7 @@
 #define FORM_FACE_PASSES 12
 #define FORM_FACE_FLIPS 6
 #define FORM_FLIP_PASSES 512
+#define FORM_THIN_SHARE 1.0e-6
 #define FORM_FLIP_WORK 4000000
 #define FORM_RING_MOST 65536
 #define FORM_SEAM_STEPS 64
@@ -66,6 +67,8 @@ namespace models {
 	bool form_face ( const form_surface& surface, stock::list < form_ring >& rings, bool turned, int32_t led, double reach, form_mesh& out );
 
 	bool form_face_flat ( const stock::list < form_ring >& rings, form_mesh& out );
+
+	bool form_rings_thin ( const stock::list < form_ring >& rings );
 
 	double form_cross_spots ( const form_spot& a, const form_spot& b, const form_spot& c );
 

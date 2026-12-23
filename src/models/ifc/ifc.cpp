@@ -62,8 +62,13 @@ bool models::ifc_read ( const uint8_t* bytes, int64_t size, model& out, stock::t
 
 	}
 
-	if ( form_build ( in.weave, out, why ) )
+	if ( form_build ( in.weave, out, why ) ) {
+
+		out.remark = form_told ( in.sheets, in.missed, in.uncut );
+
 		return gather_finish ( out, why );
+
+	}
 
 	out = model ( );
 
@@ -1311,7 +1316,7 @@ bool models::ifc_shell ( ifc_scene& in, int32_t part, form_mesh& out ) {
 			ifc_mesh_add ( out, made );
 			any = true;
 
-		} else {
+		} else if ( !form_rings_thin ( rings ) ) {
 
 			in.missed++;
 
@@ -1895,6 +1900,8 @@ bool models::ifc_product ( ifc_scene& in, int32_t product, int32_t parent, int32
 			in.faces += one.mesh.triangles.count ( ) / 3;
 
 		}
+
+		in.sheets += form_sheets ( shape, 0, 0 );
 
 		if ( !shape.triangles.empty ( ) ) {
 

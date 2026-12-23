@@ -117,6 +117,29 @@ bool models::form_face_flat ( const stock::list < form_ring >& rings, form_mesh&
 
 }
 
+bool models::form_rings_thin ( const stock::list < form_ring >& rings ) {
+
+	for ( const form_ring& ring : rings ) {
+
+		form_point sum;
+		double longest = 0.0;
+
+		for ( int32_t i = 0; i < ring.points.count ( ); i++ ) {
+
+			sum = form_add ( sum, form_cross ( form_add ( ring.points [ i ], ring.points [ 0 ], -1.0 ), form_add ( ring.points [ ( i + 1 ) % ring.points.count ( ) ], ring.points [ 0 ], -1.0 ) ) );
+			longest = stock::max ( longest, form_apart ( ring.points [ i ], ring.points [ 0 ] ) );
+
+		}
+
+		if ( form_length ( sum ) > longest * longest * FORM_THIN_SHARE )
+			return false;
+
+	}
+
+	return true;
+
+}
+
 double models::form_cross_spots ( const form_spot& a, const form_spot& b, const form_spot& c ) {
 
 	return ( b.u - a.u ) * ( c.v - a.v ) - ( b.v - a.v ) * ( c.u - a.u );
