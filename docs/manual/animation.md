@@ -396,6 +396,10 @@ An outfit dresses one body in other models, changes its shape and colors it, and
 | `tints` | a color that materials on the body and the pieces are multiplied by. `materials` names them; without it, the one with the tint's own name |
 | `usual` | what is worn, how far a shape goes or which color it has where a character does not say otherwise |
 
+![Four characters from one outfit: shirts and jackets, trousers and shorts, a cap, bare feet, and other builds and skin](../media/outfit.png)
+
+The picture is `lathe --editor --project Walker.project --scene dressed.scene --view game --play-ticks 2 --shot outfit.png --size 1920x1080`.
+
 A name belongs to one slot, shape or tint only. What a character wears that is not usual is part of its model's path, `art/hero.outfit?Hat=Hood&Belly=0.400`, so it is saved, copied, undone and rewound with the scene, and characters that wear the same share one model.
 
 A piece is a model made over the same body: its joints are found on the body by their names, and joints of its own, a feather on a cap, are added below the ones they hang from. A piece without a skin goes with the joint it is placed under.
@@ -403,6 +407,10 @@ A piece is a model made over the same body: its joints are found on the body by 
 Everything solid is drawn with one picture, and one call where it is all single-sided; see-through materials keep their own. A picture that repeats over its surface is laid down as often as the surface repeats it, up to four times each way; one that repeats more keeps a picture of its own.
 
 **Component › Outfit** makes one around the selected character's model. The inspector then lists the slots, shapes and tints below the model's path; what is picked changes this character alone, and **Keep as usual** writes it to the file for all. **Edit** shows what the file offers: **Add...** picks a model for a slot, and the fields below name new slots, shapes and tints.
+
+![A dressed character in the scene view, with its slots, shapes and tints below its model's path in the inspector](../media/outfit-inspector.png)
+
+The picture is `lathe --editor --project Walker.project --scene fitting.scene --select Ben --act view_frame --act "animation_preview_3d id=@5 clip=Stand time=0.5" --shot outfit-inspector.png --size 1920x1080`.
 
 | Action | What it does |
 | --- | --- |
@@ -1432,6 +1440,10 @@ A `pace_3d` on a character lets it be posed less often the farther it is from th
 The other fields say how it is doing: `every` is how many ticks it waits now, `since` how many have passed since its last pose. Characters take turns, so a crowd does not pose all at once. A character that is limp, getting up or flinching is posed on every tick, and with no camera in the world so is everyone.
 
 **Posed joints** on the Project page of the Settings view, or `project_set field=posed_joints value=3000`, caps the joints posed in a tick, over all characters; 0 is no limit. The game starts with it as `joints` in the `pace_budget` resource, which a system can change as it plays. When they would be more, the farthest characters with a `pace_3d` wait twice as long, then the next farthest, and so on around until it fits or all wait as long as they may.
+
+![A street of 126 walkers a second into play; the selected one, 56 m from the camera, is posed on every eighth tick](../media/street.png)
+
+The picture is `lathe --editor --project Walker.project --scene street.scene --view game --play-ticks 60 --select "Walker 120" --shot street.png --size 1920x1080`.
 
 Sixteen characters of 61 joints near a camera with a budget of 366 pose 366 joints a tick instead of 976, the nearest on every second tick and the farthest on every fourth. Hits against a character are tested against its newest pose.
 
