@@ -7,6 +7,9 @@
 #include "physics/dynamics/bodies/bodies.h"
 #include "physics/dynamics/contacts/contacts.h"
 
+#define LANES_STUCK 0.0001f
+#define LANES_ALONG 0.01f
+
 namespace physics {
 
 	struct lane_motion {
@@ -84,6 +87,8 @@ namespace physics {
 	};
 
 	void lanes_prepare ( const stock::list < contact >& contacts, const stock::list < body >& bodies, const stock::list < motion >& motions, const lane_softness& soft, contact_lanes& one );
+
+	void lanes_directions ( const contact& of, const body& a, const body& b, stock::vector3* out );
 
 	void lanes_body ( const motion& from, const contact_lanes& one, int32_t lane, lane_body& out, stock::wide_vector3* inertia );
 

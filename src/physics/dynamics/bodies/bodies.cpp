@@ -120,6 +120,26 @@ void physics::bodies_pull ( const body& one, stock::vector3 pull, float step, mo
 
 }
 
+stock::vector3 physics::bodies_stuck ( const body& a, const body& b ) {
+
+	uint32_t locks = ( a.inverse_mass > 0.0f ? a.locks : BODIES_LOCK_ALL ) & ( b.inverse_mass > 0.0f ? b.locks : BODIES_LOCK_ALL );
+
+	if ( stock::length_squared ( a.plane ) > 0.0f )
+		return a.plane;
+
+	if ( stock::length_squared ( b.plane ) > 0.0f )
+		return b.plane;
+
+	if ( locks & BODIES_LOCK_Z )
+		return { 0.0f, 0.0f, 1.0f };
+
+	if ( locks & BODIES_LOCK_Y )
+		return { 0.0f, 1.0f, 0.0f };
+
+	return { ( locks & BODIES_LOCK_X ) ? 1.0f : 0.0f, 0.0f, 0.0f };
+
+}
+
 stock::vector3 physics::bodies_held ( const motion& one, stock::vector3 change ) {
 
 	if ( !( stock::length_squared ( one.plane ) > 0.0f ) )

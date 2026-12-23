@@ -30,6 +30,8 @@ namespace tests {
 
 	void solver_friction_holds_and_slides_by_coulomb ( check& report );
 
+	void solver_friction_is_whole_on_bodies_held_to_a_plane ( check& report );
+
 	void solver_ball_and_distance_joints_keep_their_length ( check& report );
 
 	void solver_hinges_stop_at_limits_and_turn_with_motors ( check& report );

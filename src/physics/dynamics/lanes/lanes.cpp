@@ -15,9 +15,9 @@ void physics::lanes_prepare ( const stock::list < contact >& contacts, const sto
 		const contact& from = contacts [ one.contacts [ lane ] ];
 		const body& a = bodies [ from.a ];
 		const body& b = bodies [ from.b ];
-		stock::vector3 directions [ 3 ] = { from.found.normal };
+		stock::vector3 directions [ 3 ];
 
-		frames_tangents ( directions [ 0 ], directions [ 1 ], directions [ 2 ] );
+		lanes_directions ( from, a, b, directions );
 
 		for ( int32_t d = 0; d < 3; d++ )
 			stock::wide_set ( one.directions [ d ], lane, directions [ d ] );
@@ -84,19 +84,41 @@ void physics::lanes_prepare ( const stock::list < contact >& contacts, const sto
 		whole_turn_a = whole_turn_a + stock::cross ( point.a.anchor, one.directions [ 0 ] ) * part;
 		whole_turn_b = whole_turn_b + stock::cross ( point.b.anchor, one.directions [ 0 ] ) * part;
 
-		for ( int32_t d = 0; d < 3; d++ ) {
+		stock::wide_float held [ 3 ];
 
-			stock::wide_float held = stock::dot ( one.directions [ d ], one.a.push [ d ] + one.b.push [ d ] ) + stock::dot ( stock::cross ( point.a.anchor, one.directions [ d ] ), point.a.spin [ d ] ) + stock::dot ( stock::cross ( point.b.anchor, one.directions [ d ] ), point.b.spin [ d ] );
+		for ( int32_t d = 0; d < 3; d++ )
+			held [ d ] = stock::dot ( one.directions [ d ], one.a.push [ d ] + one.b.push [ d ] ) + stock::dot ( stock::cross ( point.a.anchor, one.directions [ d ] ), point.a.spin [ d ] ) + stock::dot ( stock::cross ( point.b.anchor, one.directions [ d ] ), point.b.spin [ d ] );
 
-			point.masses [ d ] = stock::wide_pick ( used & ( held > none ), whole / held, none );
+		stock::wide_float least = stock::wide_max ( stock::wide_max ( held [ 0 ], held [ 1 ] ), held [ 2 ] ) * stock::wide_all ( LANES_STUCK );
 
-		}
+		for ( int32_t d = 0; d < 3; d++ )
+			point.masses [ d ] = stock::wide_pick ( used & ( held [ d ] > least ), whole / held [ d ], none );
 
 	}
 
 	stock::wide_float held = stock::dot ( one.directions [ 0 ], one.a.push [ 0 ] + one.b.push [ 0 ] ) + stock::dot ( whole_turn_a, one.whole_spin_a ) + stock::dot ( whole_turn_b, one.whole_spin_b );
 
 	one.whole_mass = stock::wide_pick ( held > none, whole / held, none );
+
+}
+
+void physics::lanes_directions ( const contact& of, const body& a, const body& b, stock::vector3* out ) {
+
+	stock::vector3 across = stock::cross ( bodies_stuck ( a, b ), of.found.normal );
+	float size = stock::length ( across );
+
+	out [ 0 ] = of.found.normal;
+
+	if ( size < LANES_ALONG ) {
+
+		frames_tangents ( out [ 0 ], out [ 1 ], out [ 2 ] );
+
+		return;
+
+	}
+
+	out [ 1 ] = across / size;
+	out [ 2 ] = stock::cross ( out [ 0 ], out [ 1 ] );
 
 }
 

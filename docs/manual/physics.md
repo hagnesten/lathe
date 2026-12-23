@@ -22,7 +22,7 @@ Two built-in components make an entity take part, each editable in the inspector
 | | `size` | 1 1 1 | a box's full size in meters |
 | | `radius`, `height` | 0.5, 1 | a sphere's, capsule's, cylinder's or cone's radius, and the full height of a capsule (caps included), cylinder or cone, along the entity's y |
 | | `center` | 0 0 0 | where the shape sits from the entity's origin |
-| | `friction`, `bounce` | 0.6, 0 | two colliders rub with the square root of the product of their frictions and bounce with the larger bounce |
+| | `friction`, `bounce` | 0.6, 0 | two colliders rub with the square root of the product of their frictions and bounce with the larger bounce. Bodies in 2D, and 3D bodies held to a plane, get all of that friction. They used to slide as on ice, so older scenes with them end in other states than they did |
 | | `layer` | 0 | 0 to 31, filtered by the settings below |
 | | `sensor` | off | a sensor reports what enters and leaves it and pushes nothing |
 | | `part` | off | the collider belongs to the body of an entity above it in the hierarchy, as below |

@@ -1,4 +1,5 @@
 #include "physics/dynamics/surfaces/surfaces.h"
+#include "physics/dynamics/lanes/lanes.h"
 #include "physics/dynamics/pieces/pieces.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -71,12 +72,12 @@ void physics::surfaces_lanes ( const space& in, contact_lanes& one ) {
 	for ( int32_t lane = 0; lane < WIDE_LANES && one.contacts [ lane ] >= 0; lane++ ) {
 
 		const contact& touch = in.contacts [ one.contacts [ lane ] ];
-		stock::vector3 directions [ 3 ] = { touch.found.normal };
+		stock::vector3 directions [ 3 ];
 
 		if ( !touch.driven )
 			continue;
 
-		frames_tangents ( directions [ 0 ], directions [ 1 ], directions [ 2 ] );
+		lanes_directions ( touch, in.bodies [ touch.a ], in.bodies [ touch.b ], directions );
 
 		for ( int32_t k = 0; k < touch.found.count; k++ ) {
 

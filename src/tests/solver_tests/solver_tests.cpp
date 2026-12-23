@@ -309,6 +309,52 @@ void tests::solver_friction_holds_and_slides_by_coulomb ( check& report ) {
 
 }
 
+void tests::solver_friction_is_whole_on_bodies_held_to_a_plane ( check& report ) {
+
+	const stock::vector3 axis = { 0.0f, 0.0f, 1.0f };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		bool first = i % 2 == 1;
+		bool sideways = i / 2 == 1;
+		float slope = i / 2 == 2 ? stock::pi_float * 0.25f : 0.0f;
+		stock::vector3 up = { -stock::sin ( slope ), stock::cos ( slope ), 0.0f };
+		stock::vector3 along = sideways ? axis : stock::vector3 { -stock::cos ( slope ), -stock::sin ( slope ), 0.0f };
+		physics::space world;
+		physics::shape ramp = physics_box ( 20.0f, 0.5f, 20.0f );
+		physics::body_definition crate;
+		int32_t one = 0;
+
+		physics::space_start ( world, physics::space_settings ( ) );
+		ramp.friction = 0.5f;
+		crate.collider = physics_box ( 0.5f, 0.5f, 0.5f );
+		crate.collider.friction = 0.5f;
+		crate.position = up;
+		crate.rotation = stock::axis_angle ( axis, slope + 0.00002f );
+		crate.velocity = along * ( slope > 0.0f ? 0.0f : 3.0f );
+		crate.locks = sideways ? BODIES_LOCK_X : BODIES_PLANE;
+
+		if ( first )
+			one = physics::space_add_body ( world, crate );
+
+		solver_add ( world, ramp, physics_turned ( 0.0f, 0.0f, 0.0f, axis, slope ), physics::body_kind::STATIC );
+
+		if ( !first )
+			one = physics::space_add_body ( world, crate );
+
+		solver_run ( world, 60 );
+
+		float moved = stock::dot ( world.bodies [ one ].place.position - up, along );
+		float wanted = slope > 0.0f ? 1.734f : 0.917f;
+		stock::writer line;
+
+		line.add ( slope > 0.0f ? "let go on a 45 degree slope" : "sent off at 3 m/s on level ground" ).add ( sideways ? ", held from moving sideways" : ", held to a plane" ).add ( first ? " and made before the ground" : "" ).add ( ", a box with friction 0.5 moves " ).fixed ( wanted, 3 ).add ( " m in a second, got " ).fixed ( moved, 3 );
+		report.expect ( physics_near ( moved, wanted, 0.04f ), line.get ( ) );
+
+	}
+
+}
+
 void tests::solver_ball_and_distance_joints_keep_their_length ( check& report ) {
 
 	const physics::joint_kind kinds [ 2 ] = { physics::joint_kind::BALL, physics::joint_kind::DISTANCE };
@@ -1184,6 +1230,7 @@ void tests::solver_tests ( suite& into ) {
 	into.add ( "solver_a_tall_stack_does_not_lean", solver_a_tall_stack_does_not_lean );
 	into.add ( "solver_bounces_follow_restitution", solver_bounces_follow_restitution );
 	into.add ( "solver_friction_holds_and_slides_by_coulomb", solver_friction_holds_and_slides_by_coulomb );
+	into.add ( "solver_friction_is_whole_on_bodies_held_to_a_plane", solver_friction_is_whole_on_bodies_held_to_a_plane );
 	into.add ( "solver_ball_and_distance_joints_keep_their_length", solver_ball_and_distance_joints_keep_their_length );
 	into.add ( "solver_hinges_stop_at_limits_and_turn_with_motors", solver_hinges_stop_at_limits_and_turn_with_motors );
 	into.add ( "solver_sliders_and_fixed_joints_hold", solver_sliders_and_fixed_joints_hold );

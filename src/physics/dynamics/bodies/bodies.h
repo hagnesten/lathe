@@ -12,6 +12,7 @@
 #define BODIES_LOCK_X 0x01u
 #define BODIES_LOCK_Y 0x02u
 #define BODIES_LOCK_Z 0x04u
+#define BODIES_LOCK_ALL ( BODIES_LOCK_X | BODIES_LOCK_Y | BODIES_LOCK_Z )
 #define BODIES_TURN_X 0x08u
 #define BODIES_TURN_Y 0x10u
 #define BODIES_TURN_Z 0x20u
@@ -124,6 +125,8 @@ namespace physics {
 	stock::vector3 bodies_angular_free ( uint32_t locks );
 
 	stock::vector3 bodies_point_velocity ( const motion& one, stock::vector3 offset );
+
+	stock::vector3 bodies_stuck ( const body& a, const body& b );
 
 	stock::vector3 bodies_held ( const motion& one, stock::vector3 change );
 

@@ -4,7 +4,7 @@
 #include "tests/bodies_tests/bodies_tests.h"
 #include "sdk/lathe/lathe.h"
 
-#define OUTLINING_SCENE_HASH 0x7A7D471DB1DC2E07ull
+#define OUTLINING_SCENE_HASH 0x31CA9A81AB7CDD62ull
 
 namespace tests {
 
