@@ -5,6 +5,7 @@
 #include "play/cels/playing/playing.h"
 #include "workshop/actions/actions.h"
 #include "workshop/project/project.h"
+#include "workshop/shell/shell.h"
 
 namespace tests {
 
@@ -44,6 +45,10 @@ namespace tests {
 	void cels_carry_what_is_pegged ( check& report );
 
 	void cels_actions_edit_the_file ( check& report );
+
+	void cels_type_point ( check& report, workshop::shell& made, const char* now, const char* wanted );
+
+	void cels_view_picks_points_by_name ( check& report );
 
 	void cels_shapes_follow_the_frame ( check& report );
 

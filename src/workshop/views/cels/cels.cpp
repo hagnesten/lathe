@@ -329,10 +329,17 @@ void workshop::views_cels_points ( shell& made, const cels_shown& shown, stock::
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 
-	if ( views_cels_named ( made, "cels point name", "Point", made.cels.point.get ( ), 0.0f, shown.narrow, typed ) && !typed.empty ( ) && !( typed == CELS_VIEW_PIVOT ) ) {
+	if ( views_cels_named ( made, "cels point name", "Point", made.cels.point.get ( ), 0.0f, shown.narrow, typed ) && !typed.empty ( ) ) {
+
+		bool placed = typed == CELS_VIEW_PIVOT;
+
+		for ( int32_t i = 0; frame < shown.sheet->frames.count ( ) && i < shown.sheet->frames [ frame ].points.count ( ); i++ )
+			placed = placed || shown.sheet->frames [ frame ].points [ i ].name == typed;
 
 		made.cels.point = typed;
-		wanted = views_cels_line ( made, "cels_point" ).number ( "frame", frame ).text ( "name", typed ).text ( "x", stock::text ( "0.5" ) ).text ( "y", stock::text ( "0.5" ) ).take ( );
+
+		if ( !placed )
+			wanted = views_cels_line ( made, "cels_point" ).number ( "frame", frame ).text ( "name", typed ).text ( "x", stock::text ( "0.5" ) ).text ( "y", stock::text ( "0.5" ) ).take ( );
 
 	}
 

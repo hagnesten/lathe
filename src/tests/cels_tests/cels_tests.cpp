@@ -1,9 +1,11 @@
 #include "tests/cels_tests/cels_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
+#include "tests/shell_tests/shell_tests.h"
 #include "tests/silhouette_tests/silhouette_tests.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "code/reflect/model/model.h"
 #include "content/kinds/kinds.h"
+#include "fonts/builtin/pixel/pixel.h"
 #include "image/png/png.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -331,6 +333,63 @@ void tests::cels_actions_edit_the_file ( check& report ) {
 
 }
 
+void tests::cels_view_picks_points_by_name ( check& report ) {
+
+	cels_bench bench;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	if ( !cels_bench_start ( report, bench, "lathe cels 1\nsheet 4 2\nframe 0 point \"hand\" 0.8 0.4 20.0\nclip \"walk\" rate 10 loop\nsteps 0 3\n" ) )
+		return;
+
+	stock::text first = cels_file ( bench );
+
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, bench.registry, bench.at, &font, true );
+	made.selected = bench.id;
+	made.chosen.push ( bench.id );
+	workshop::shell_act ( made, "view_show view=cels" );
+	workshop::shell_act ( made, "cels_use clip=walk" );
+	made.cels.still = true;
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	cels_type_point ( report, made, "pivot", "hand" );
+	report.expect ( made.cels.point == "hand" && cels_file ( bench ) == first, "typing the name of a point that is there picks it and leaves it where it is" );
+	cels_type_point ( report, made, "hand", "pivot" );
+	report.expect ( made.cels.point == "pivot" && cels_file ( bench ) == first, "and the pivot is picked the same way" );
+	cels_type_point ( report, made, "pivot", "foot" );
+	report.expect ( made.cels.point == "foot" && cels_file ( bench ).find ( "frame 0 point \"foot\" 0.5 0.5" ) >= 0 && cels_file ( bench ).find ( "frame 0 point \"hand\" 0.8 0.4 20.0" ) >= 0, "a new name puts a point in the middle of the cell" );
+	report.expect ( made.status == "placed foot on cell 0", made.status.get ( ) );
+
+}
+
+void tests::cels_type_point ( check& report, workshop::shell& made, const char* now, const char* wanted ) {
+
+	gui::node field;
+
+	if ( !shell_take ( report, shell_field ( made, now ), now, field ) )
+		return;
+
+	shell_frame_at ( made, &field, false );
+	shell_frame_at ( made, &field, true );
+	shell_frame_at ( made, &field, false );
+
+	for ( int32_t i = 0; i < stock::length ( now ); i++ ) {
+
+		made.ui.keys.backspace = true;
+		shell_frame_at ( made, &field, false );
+
+	}
+
+	made.ui.keys.typed = stock::text ( wanted );
+	shell_frame_at ( made, &field, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &field, false );
+	shell_frame_at ( made, nullptr, false );
+
+}
+
 void tests::cels_shapes_follow_the_frame ( check& report ) {
 
 	const char* lines [ 4 ] = { "####....", "####....", "########", "########" };
@@ -452,6 +511,7 @@ void tests::cels_tests ( suite& into ) {
 	into.add ( "cels_show_cells_looks_and_pivots", cels_show_cells_looks_and_pivots );
 	into.add ( "cels_carry_what_is_pegged", cels_carry_what_is_pegged );
 	into.add ( "cels_actions_edit_the_file", cels_actions_edit_the_file );
+	into.add ( "cels_view_picks_points_by_name", cels_view_picks_points_by_name );
 	into.add ( "cels_shapes_follow_the_frame", cels_shapes_follow_the_frame );
 	into.add ( "cels_aseprite_tags_become_clips", cels_aseprite_tags_become_clips );
 	into.add ( "cels_types_match_the_sdk", cels_types_match_the_sdk );

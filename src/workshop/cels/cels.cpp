@@ -755,7 +755,12 @@ bool workshop::cels_point ( action_context& at, const action_values& given, acti
 	if ( !known )
 		on.points.push ( made );
 
-	return cels_store ( at, edit, "Place cel point", out );
+	if ( !cels_store ( at, edit, "Place cel point", out ) )
+		return false;
+
+	out.message = stock::writer ( ).add ( "placed " ).add ( made.name ).add ( " on cell " ).number ( static_cast < int32_t > ( frame ) ).take ( );
+
+	return true;
 
 }
 
@@ -783,7 +788,12 @@ bool workshop::cels_pivot ( action_context& at, const action_values& given, acti
 	cels_number ( given, "x", on.pivot.x );
 	cels_number ( given, "y", on.pivot.y );
 
-	return cels_store ( at, edit, "Place cel pivot", out );
+	if ( !cels_store ( at, edit, "Place cel pivot", out ) )
+		return false;
+
+	out.message = stock::writer ( ).add ( "placed the pivot on cell " ).number ( static_cast < int32_t > ( frame ) ).take ( );
+
+	return true;
 
 }
 
