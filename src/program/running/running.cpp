@@ -21,6 +21,7 @@
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
 #include "play/handling/handling.h"
+#include "play/looking/looking.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -253,6 +254,12 @@ program::running_turn::running_turn ( ship::player_state& of, bool every ) : sta
 
 }
 
+bool program::running_looks ( const running_turn& of ) {
+
+	return of.grasped && play::looking_held ( match::online_shown ( of.state.online ) );
+
+}
+
 void program::running_event ( running_turn& of, const os::event& got ) {
 
 	if ( got.kind == os::event_kind::FOCUS_GAINED || got.kind == os::event_kind::FOCUS_LOST )
@@ -262,7 +269,9 @@ void program::running_event ( running_turn& of, const os::event& got ) {
 
 	shown.handling.fingers.unit = got.from ? got.from->scale : of.unit;
 
-	if ( !of.scripted && play::handling_event ( shown, got, true, of.held ) )
+	bool turning = got.kind == os::event_kind::MOUSE_DOWN && running_looks ( of );
+
+	if ( !of.scripted && !turning && play::handling_event ( shown, got, true, of.held ) )
 		return;
 
 	if ( !of.scripted )
@@ -360,6 +369,10 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 	ship::player_state& state = of.state;
 	play::play_state& drawing = match::online_shown ( state.online );
 	double time = static_cast < double > ( now - of.began ) / 1e9;
+	bool inside = drawing.stage.pointer.inside;
+
+	if ( running_looks ( of ) )
+		play::looking_blind ( drawing.stage.pointer );
 
 	drawing.stage.traced = false;
 	drawing.stage.pointer.time = time;
@@ -370,6 +383,7 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 	ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), time );
 	match::online_view_end ( state.online, ahead );
 	play::interface_settle ( drawing.stage );
+	drawing.stage.pointer.inside = inside;
 
 }
 
@@ -440,6 +454,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 	int64_t drawn = 0;
 	stock::text controls;
 
+	turn.grasped = frames <= 0 && !script;
+
 	if ( script ) {
 
 		turn.scripted = true;
@@ -465,6 +481,11 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 		while ( os::event_next ( got ) ) {
 
 			running_event ( turn, got );
+
+			if ( got.kind == os::event_kind::FOCUS_LOST )
+				turn.grasped = false;
+			else if ( got.kind == os::event_kind::MOUSE_DOWN )
+				turn.grasped = !script;
 
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
@@ -532,6 +553,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 		play::play_state& steered = match::online_shown ( state.online );
 
 		play::gripping_send ( steered.gripping, pads, turn.held, turn.away || steered.paused, now );
+		os::window_capture_mouse ( shown, running_looks ( turn ) );
 
 		int64_t drawing_from = os::clock_now ( );
 

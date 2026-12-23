@@ -11,6 +11,7 @@
 #include "play/interface/interface.h"
 #include "play/readying/readying.h"
 #include "play/answering/answering.h"
+#include "play/looking/looking.h"
 #include "input/stamps/stamps.h"
 #include "world/world/world.h"
 #include "stock/math/scalar/scalar.h"
@@ -276,6 +277,10 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 	stage.pointer.x = ( seen.x - fit [ 0 ] ) / scale;
 	stage.pointer.y = ( seen.y - fit [ 1 ] ) / scale;
 	stage.pointer.inside = reached && gui::input_hits ( seen, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] ) && made.ui.popup_id == 0 && !gui::nodes_over_block ( made.ui );
+
+	if ( playing && steered && shell_looks ( made ) )
+		play::looking_blind ( stage.pointer );
+
 	playing_dress ( stage, made.at ? made.at->game : nullptr );
 
 	for ( int32_t i = 0; i < 4 && steered; i++ )

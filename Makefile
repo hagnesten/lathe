@@ -997,6 +997,7 @@ SOURCES = \
 	src/play/latency/latency.cpp \
 	src/play/lineup/lineup.cpp \
 	src/play/logging/logging.cpp \
+	src/play/looking/looking.cpp \
 	src/play/meeting/meeting.cpp \
 	src/play/microphone/microphone.cpp \
 	src/play/morphs/morphs.cpp \
@@ -1353,6 +1354,7 @@ SOURCES = \
 	src/tests/cooking_tests/cooking_tests.cpp \
 	src/tests/coroutine_tests/coroutine_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
+	src/tests/cursor_tests/cursor_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
 	src/tests/cutting_tests/cutting_tests.cpp \
 	src/tests/deciding_tests/deciding_tests.cpp \
@@ -3061,6 +3063,7 @@ HEADERS = \
 	src/play/latency/latency.h \
 	src/play/lineup/lineup.h \
 	src/play/logging/logging.h \
+	src/play/looking/looking.h \
 	src/play/meeting/meeting.h \
 	src/play/microphone/microphone.h \
 	src/play/morphs/morphs.h \
@@ -3432,6 +3435,7 @@ HEADERS = \
 	src/tests/cooking_tests/cooking_tests.h \
 	src/tests/coroutine_tests/coroutine_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
+	src/tests/cursor_tests/cursor_tests.h \
 	src/tests/curve_tests/curve_tests.h \
 	src/tests/cutting_tests/cutting_tests.h \
 	src/tests/deciding_tests/deciding_tests.h \

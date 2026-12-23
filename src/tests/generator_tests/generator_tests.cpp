@@ -179,6 +179,7 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::online party ) { }", "the only one that can host" ), "hosting from a tick system, which prediction runs again" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::controls held ) { }", "is not in the frame phase, the only one that reads this player's own controls" ), "reading this player's controls from a tick system" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( const lathe::view& seen ) { }", "cannot see frame state" ), "the view read on the tick" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::cursor& told ) { }", "cannot see frame state" ), "the cursor set on the tick" );
 
 	code::model made;
 	code::problems problems;

@@ -1,4 +1,5 @@
 #include "world/snapshots/snapshots.h"
+#include "world/resources/resources.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
@@ -96,12 +97,7 @@ bool world::snapshot_restore ( world& into, const snapshot& from ) {
 		if ( slot.alive && slot.table >= 0 && slot.table < where.count ( ) )
 			slot.table = where [ slot.table ];
 
-	into.resources = from.resources;
-	into.resource_index.clear ( );
-
-	for ( int32_t i = 0; i < into.resources.count ( ); i++ )
-		into.resource_index.set ( into.resources [ i ].type, i );
-
+	resources_replace ( into, from.resources );
 	into.events = from.events;
 	into.event_index.clear ( );
 

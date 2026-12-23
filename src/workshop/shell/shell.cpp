@@ -1,5 +1,6 @@
 #include "workshop/shell/shell.h"
 #include "workshop/viewing/viewing.h"
+#include "play/looking/looking.h"
 #include "animation/reaching/reaching.h"
 #include "workshop/views/items/items.h"
 #include "workshop/views/hierarchy/hierarchy.h"
@@ -2578,6 +2579,12 @@ bool workshop::shell_hears ( shell& made ) {
 
 }
 
+bool workshop::shell_looks ( shell& made ) {
+
+	return made.captured && !made.previewing.active && play::looking_held ( shell_steered ( made ) );
+
+}
+
 void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 
 	for ( int32_t i = 0; i < ticks && made.play.playing; i++ ) {
@@ -2675,7 +2682,7 @@ void workshop::shell_capture ( shell& made, bool on ) {
 	}
 
 	if ( wanted )
-		made.status = stock::text ( "Keys go to the game; Esc gives them back" );
+		made.status = stock::text ( shell_looks ( made ) ? "Keys and the mouse go to the game; Esc gives them back" : "Keys go to the game; Esc gives them back" );
 	else if ( made.play.playing )
 		made.status = stock::text ( "Keys are the editor's again" );
 

@@ -109,6 +109,38 @@ held.force ( { .push = 0.4f, .center = 0.6f, .drag = 0.2f } );
 
 `push` turns the wheel to the right, or to the left below 0, and goes from -1 to 1. `center` is a spring that pulls it back to the middle, stronger the further it is turned, and `drag` slows it down; both go from 0 to 1. A car usually takes `push` from its front tires each frame. The wheel is free while the game is paused or another window is in front, and half a second after the game stops answering. On Windows the game takes the wheel's motors for itself at the first force, and on Linux it needs write access to the device.
 
+## Looking around
+
+A game whose action file binds mouse motion looks around with the mouse and needs nothing else:
+
+```
+action look stick look
+bind look motion scale 0.002
+```
+
+While such an action is on, the mouse is held: the pointer is hidden and stays where it is, and the game hears how far the mouse itself moves, however far that is and without the system's pointer speed. Turning its context off, or opening a screen of the interface that blocks it, gives the pointer back, so a menu can be clicked.
+
+`lathe::cursor` changes that. Its `mode` is `CURSOR_AUTO` as above, `CURSOR_SHOWN` to show the pointer whatever is bound, or `CURSOR_HELD` to hold the mouse all the same. A system that runs with the picture sets it, from whatever the game knows:
+
+```cpp
+[[lathe::system ( frame )]]
+void pointer ( const shop& open, lathe::cursor& told ) {
+
+	told.mode = open.shown ? lathe::CURSOR_SHOWN : lathe::CURSOR_AUTO;
+
+}
+```
+
+The cursor belongs to the player at this computer. It is not in the world's hash, never goes over the network, and saves and replays leave it out; going back to an earlier tick keeps it. Systems that run with the tick cannot see it, because every computer must come to the same world.
+
+- A shipped game holds the mouse while its window has the keyboard. Switching to another window lets go, and a click in the game takes it again. That click also reaches the game.
+- In the editor the mouse is held only while the Game view has the keys; see [Playing](editor.md#playing).
+- While it is held, the game's own buttons are neither hovered nor clicked. The clicks go to the actions.
+- With several players on one computer, the one with the keyboard decides.
+- In a page the browser holds the mouse once Lock the mouse is pressed there.
+
+On Windows the movement is raw input. On Linux it comes from XInput 2.1 under X11, and from `zwp_relative_pointer_manager_v1` and `zwp_pointer_constraints_v1` under Wayland. Where the display server has neither, the pointer stays free and one line in the output says so. A pen tablet or a virtual machine tells places instead of movement, which are turned into movement across the screen.
+
 ## Touch, pens and on-screen controls
 
 A frame system draws sticks and buttons for thumbs with the rest of the interface and names the action each one works:

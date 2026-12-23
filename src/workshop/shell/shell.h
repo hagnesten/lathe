@@ -803,6 +803,8 @@ namespace workshop {
 
 	bool shell_hears ( shell& made );
 
+	bool shell_looks ( shell& made );
+
 	void shell_play_ticks ( shell& made, int32_t ticks );
 
 	void shell_marks_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );

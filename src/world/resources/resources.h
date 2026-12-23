@@ -15,4 +15,6 @@ namespace world {
 
 	uint8_t* resource_write ( world& in, int32_t type );
 
+	void resources_replace ( world& into, const stock::list < world_resource >& from );
+
 }

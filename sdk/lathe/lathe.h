@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 100u
+#define LATHE_SDK_VERSION 101u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_AXES 4
@@ -433,6 +433,20 @@ namespace lathe {
 		float blend = 0.0f;
 		uint32_t spare = 0;
 		double time = 0.0;
+
+	};
+
+	enum cursor_mode : uint32_t {
+
+		CURSOR_AUTO = 0,
+		CURSOR_SHOWN = 1,
+		CURSOR_HELD = 2
+
+	};
+
+	struct cursor {
+
+		uint32_t mode = CURSOR_AUTO;
 
 	};
 

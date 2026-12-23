@@ -447,6 +447,9 @@ void program::paging_take ( running_turn& turn, const os::event& got ) {
 	bool button = got.kind == os::event_kind::MOUSE_DOWN || got.kind == os::event_kind::MOUSE_UP;
 	bool down = got.kind == os::event_kind::KEY_DOWN || got.kind == os::event_kind::MOUSE_DOWN;
 
+	if ( got.kind == os::event_kind::MOUSE_MOTION || got.kind == os::event_kind::MOUSE_MOVED )
+		turn.grasped = got.kind == os::event_kind::MOUSE_MOTION;
+
 	if ( key || button ) {
 
 		bool& held = key ? turn.held.keys [ static_cast < int32_t > ( got.pressed ) ] : turn.held.mouse [ static_cast < int32_t > ( got.button ) ];

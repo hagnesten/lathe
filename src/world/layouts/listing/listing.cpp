@@ -177,7 +177,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::camera_layers, camera_layers ),
 	ROWS_TYPE ( lathe::switched_off, switched_off, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::resting, resting, .role = type_role::TAG ),
-	ROWS_TYPE ( lathe::stays, stays, .role = type_role::TAG )
+	ROWS_TYPE ( lathe::stays, stays, .role = type_role::TAG ),
+	ROWS_TYPE ( lathe::cursor, cursor, .role = type_role::RESOURCE, .clock = type_clock::FRAME )
 
 };
 

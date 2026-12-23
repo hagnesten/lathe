@@ -199,7 +199,7 @@ void tests::feeding_turns_the_aim_of_a_game_with_the_mouse ( check& report ) {
 	report.expect ( x == 70 && y == 80, "a turn leaves the pointer where it was" );
 	report.expect ( os::event_next ( got ) && got.fed && program::feeding_input ( got ) && input::stamps_note ( held.changes, got ), "and reaches the game's input as the mouse's own movement" );
 	input::stamps_window ( held.changes, got.time - tick / 2, tick );
-	input::actions_sample ( map, player, held );
+	input::actions_sample ( map, player, held, got.time + tick / 2 );
 	input::moments_fill ( map, player, held, { true, LATHE_INPUT_EVENTS, input::actions_rules ( map ) }, 0.01, out );
 	report.close ( out.aim.x, 0.3f, 0.0001f, "30 steps to the right turn 0.3 to the right" );
 	report.close ( out.aim.y, 0.2f, 0.0001f, "and 20 up look up by 0.2" );

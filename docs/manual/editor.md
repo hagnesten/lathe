@@ -818,6 +818,8 @@ Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) 
 
 With `--actions file`, Play also reads the game's action file ([input.md](input.md)). A click in the game view while playing gives it the keyboard and gamepads, and an accent frame around the view shows it has them; each tick the actions are sampled from the devices and written to the play world's `input` resource before the input phase runs, as in the game itself. Esc, a click outside the view, or Stop gives the keys back to the editor, and everything held is let go.
 
+A game that [looks around with the mouse](input.md#looking-around) holds the mouse as well while it has the keys: the pointer is hidden and stays where the click was. Esc or Stop gives it back there, and so does switching to another window. When the game shows its pointer, for a menu, the keys stay with the game. With several players in the Game view, the mouse follows the one that is steered.
+
 ### Changing values while it plays
 
 While the game plays, the inspector's fields stay fields: drag a number, type into it, tick a box, or pick a color, a choice or a layer, and the running game has the new value from its next tick on, paused or not. The scene keeps its own value, so Stop brings it back; [pin the component](#keeping-changes-made-in-play) to keep the new one instead. Each edit runs `play_set`, which sets the field on every selected entity, or on one named with `id`:

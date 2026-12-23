@@ -60,3 +60,22 @@ uint8_t* world::resource_write ( world& in, int32_t type ) {
 	return found->bytes.data ( );
 
 }
+
+void world::resources_replace ( world& into, const stock::list < world_resource >& from ) {
+
+	stock::list < world_resource > made;
+
+	if ( const world_resource* own = resource_find ( into, into.types.cursor ) )
+		made.push ( *own );
+
+	for ( const world_resource& one : from )
+		if ( one.type != into.types.cursor )
+			made.push ( one );
+
+	into.resources = stock::move ( made );
+	into.resource_index.clear ( );
+
+	for ( int32_t i = 0; i < into.resources.count ( ); i++ )
+		into.resource_index.set ( into.resources [ i ].type, i );
+
+}

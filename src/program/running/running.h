@@ -24,6 +24,7 @@ namespace program {
 		net::route_state shared = net::route_state::OFF;
 		input::device_frame held;
 		bool scripted = false;
+		bool grasped = false;
 		float unit = 1.0f;
 		input::scripted_presses script;
 
@@ -46,6 +47,8 @@ namespace program {
 	bool running_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	bool running_shot ( ship::player_state& state, const char* path, bool reference, stock::writer& out );
+
+	bool running_looks ( const running_turn& of );
 
 	void running_event ( running_turn& of, const os::event& got );
 

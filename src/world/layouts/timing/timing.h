@@ -53,6 +53,16 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr const char* rows_words < lathe::cursor_mode > [ ] = { "auto", "shown", "held" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::cursor > [ ] = {
+
+		ROWS_FIELD ( lathe::cursor, mode, .names = rows_names < lathe::cursor_mode > ( ), .tip = "Whether the mouse turns the view or moves the pointer. auto holds it while an action that mouse motion turns is on" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::flow > [ ] = {
 
 		ROWS_FIELD ( lathe::flow, speed, .tip = "How fast the game runs against the clock, on top of the project's own speed. A tick keeps its length, there are only more or fewer of them a second" ),

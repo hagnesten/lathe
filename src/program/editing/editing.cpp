@@ -1945,6 +1945,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		play::play_state& steered = workshop::shell_steered ( made );
 
 		play::gripping_send ( steered.gripping, pads, made.held, !made.captured || !steered.playing || steered.paused, now );
+		os::window_capture_mouse ( shown, frames <= 0 && feed.empty ( ) && workshop::shell_looks ( made ) );
 
 		play::delays_read ( made.presses, made.held.changes, now );
 
@@ -2195,7 +2196,7 @@ bool program::editing_handled ( workshop::shell& made, const os::event& got ) {
 	float y = contact ? got.touch.y : static_cast < float > ( got.y );
 	bool inside = x >= fit [ 0 ] && y >= fit [ 1 ] && x < fit [ 0 ] + fit [ 2 ] && y < fit [ 1 ] + fit [ 3 ];
 
-	if ( starts && ( !inside || made.ui.popup_id != 0 ) )
+	if ( starts && ( !inside || made.ui.popup_id != 0 || ( !contact && workshop::shell_looks ( made ) ) ) )
 		return false;
 
 	seen.touch.x = ( x - fit [ 0 ] ) / made.game_scale;
@@ -2226,6 +2227,9 @@ bool program::editing_event ( workshop::shell& made, const os::window* shown, co
 
 	if ( got.kind == os::event_kind::CLOSE_REQUESTED )
 		return workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) );
+
+	if ( got.kind == os::event_kind::FOCUS_LOST && workshop::shell_looks ( made ) )
+		workshop::shell_capture ( made, false );
 
 	if ( got.kind == os::event_kind::APPEARANCE_CHANGED ) {
 

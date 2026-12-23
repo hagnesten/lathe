@@ -815,6 +815,8 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	if ( seen )
 		stock::bytes_copy ( seen, &facts, sizeof ( lathe::view ) );
 
+	world::resource_add ( in, in.types.cursor );
+
 	screen.paint = &paint;
 	code::screen_output ( screen, host.output );
 

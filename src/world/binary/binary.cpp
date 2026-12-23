@@ -3,6 +3,7 @@
 #include "world/events/events.h"
 #include "world/keyed/keyed.h"
 #include "world/older/older.h"
+#include "world/resources/resources.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
@@ -235,9 +236,12 @@ void world::binary_write_state ( const world& from, stock::list < uint8_t >& out
 		binary_put_u32 ( out, index );
 
 	binary_part_end ( out, parts, BINARY_PART_STORE_FREE );
-	binary_put_u32 ( out, static_cast < uint32_t > ( from.resources.count ( ) ) );
+	binary_put_u32 ( out, static_cast < uint32_t > ( from.resources.count ( ) - ( resource_find ( from, from.types.cursor ) ? 1 : 0 ) ) );
 
 	for ( const world_resource& resource : from.resources ) {
+
+		if ( resource.type == from.types.cursor )
+			continue;
 
 		binary_put_u32 ( out, static_cast < uint32_t > ( resource.type ) );
 		binary_put_u32 ( out, static_cast < uint32_t > ( resource.bytes.count ( ) ) );
@@ -380,8 +384,7 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 
 		into.entities = entity_table ( );
 		into.data = store ( );
-		into.resources.clear ( );
-		into.resource_index.clear ( );
+		resources_replace ( into, stock::list < world_resource > ( ) );
 		into.events.clear ( );
 		into.event_index.clear ( );
 		why = stock::text ( what );
@@ -404,8 +407,7 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 
 	into.entities = entity_table ( );
 	into.data = store ( );
-	into.resources.clear ( );
-	into.resource_index.clear ( );
+	resources_replace ( into, stock::list < world_resource > ( ) );
 	into.events.clear ( );
 	into.event_index.clear ( );
 	into.tick = binary_take_u64 ( reader );
@@ -622,7 +624,7 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 
 		reader.at += length;
 
-		if ( from.current == TYPES_NONE )
+		if ( from.current == TYPES_NONE || from.current == into.types.cursor )
 			continue;
 
 		world_resource made;

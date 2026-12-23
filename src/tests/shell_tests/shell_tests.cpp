@@ -367,6 +367,15 @@ void tests::shell_plays_with_the_keyboard ( check& report ) {
 	report.expect ( !made.captured && shell_move_x ( made ) == 0.0f, "giving the keys back lets go of everything held" );
 
 	shell_click ( made, gui::node_kind::VIEWPORT, nullptr );
+	report.expect ( made.captured && !workshop::shell_looks ( made ), "a game that no mouse turns leaves the pointer free" );
+
+	lathe::cursor told;
+
+	told.mode = lathe::CURSOR_HELD;
+	stock::bytes_copy ( world::resource_add ( *made.play.in, made.play.in->types.cursor ), &told, sizeof ( lathe::cursor ) );
+	report.expect ( workshop::shell_looks ( made ), "one that asks for the mouse gets it with the keys" );
+	workshop::shell_capture ( made, false );
+	report.expect ( !workshop::shell_looks ( made ), "and Escape gives the mouse back with the keys" );
 	shell_click ( made, gui::node_kind::BUTTON, "Stop" );
 	report.expect ( !made.play.playing && !made.captured, "stopping gives the keys back too" );
 
