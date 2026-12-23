@@ -27,6 +27,12 @@ bool content::sidecars_is ( const stock::text& path ) {
 
 }
 
+bool content::sidecars_unfinished ( const stock::text& name ) {
+
+	return name.starts ( SIDECARS_TEMPORARY ) && name.ends ( SIDECARS_TEMPORARY_ENDING );
+
+}
+
 stock::text content::sidecars_source ( const stock::text& path ) {
 
 	return sidecars_is ( path ) ? path.part ( 0, path.size ( ) - stock::length ( SIDECARS_ENDING ) ) : stock::text ( );
@@ -215,7 +221,7 @@ bool content::sidecars_save ( const stock::text& source, const sidecar& from, st
 bool content::sidecars_start ( const stock::text& source, sidecar& side, stock::text& why ) {
 
 	stock::text path = sidecars_path ( source );
-	stock::text beside = stock::path_join ( stock::path_parent ( path ), stock::writer ( ).add ( SIDECARS_TEMPORARY ).add ( ids_text ( side.id ) ).add ( ".tmp" ).take ( ) );
+	stock::text beside = stock::path_join ( stock::path_parent ( path ), stock::writer ( ).add ( SIDECARS_TEMPORARY ).add ( ids_text ( side.id ) ).add ( SIDECARS_TEMPORARY_ENDING ).take ( ) );
 	stock::text written = sidecars_text ( side );
 	os::file_error put = os::file_save ( beside, written.get ( ), written.size ( ) );
 

@@ -27,7 +27,7 @@ bool workshop::listing_read ( const stock::text& folder, stock::list < listing_e
 
 		for ( const os::folder_entry& one : found ) {
 
-			if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.folder != ( pass == 0 ) || ( !one.folder && ( content::sidecars_is ( one.name ) || content::ruling_is ( one.name ) ) ) )
+			if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.folder != ( pass == 0 ) || ( !one.folder && ( content::sidecars_is ( one.name ) || content::sidecars_unfinished ( one.name ) || content::ruling_is ( one.name ) ) ) )
 				continue;
 
 			listing_entry made;

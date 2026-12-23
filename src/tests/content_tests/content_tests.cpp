@@ -32,6 +32,7 @@ bool tests::content_bench ( stock::text& root, stock::text& project_file ) {
 	build_write ( stock::path_join ( game, "module" ), "rules.h", "#pragma once\n" );
 	build_write ( stock::path_join ( game, "art" ), "hero.png", "not really a picture" );
 	build_write ( game, ".hidden", "kept out" );
+	build_write ( game, "~lathe-1f-2.tmp", "half written" );
 	project_file = stock::path_join ( stock::path_join ( game, "project" ), "bench.lathe" );
 
 	return true;
@@ -50,7 +51,7 @@ void tests::content_lists_folders_first_with_kinds ( check& report ) {
 	stock::text game = stock::path_join ( root, "Bench" );
 	stock::list < workshop::listing_entry > found;
 
-	report.expect ( workshop::listing_read ( game, found, why ) && found.count ( ) == 4 && found [ 0 ].name == "art" && found [ 3 ].name == "sounds" && found [ 0 ].kind == workshop::listing_kind::FOLDER, "folders come first, by name, and names starting with a dot are left out" );
+	report.expect ( workshop::listing_read ( game, found, why ) && found.count ( ) == 4 && found [ 0 ].name == "art" && found [ 3 ].name == "sounds" && found [ 0 ].kind == workshop::listing_kind::FOLDER, "folders come first, by name, and names starting with a dot and files being written are left out" );
 	report.expect ( workshop::listing_read ( stock::path_join ( game, "project" ), found, why ) && found.count ( ) == 2 && found [ 0 ].kind == workshop::listing_kind::PROJECT && found [ 1 ].kind == workshop::listing_kind::SCENE && found [ 1 ].size == 14, "files carry their kind and size" );
 	report.expect ( workshop::listing_kind_of ( stock::text ( "rules.h" ), false ) == workshop::listing_kind::CODE && workshop::listing_kind_of ( stock::text ( "hero.png" ), false ) == workshop::listing_kind::PICTURE && workshop::listing_kind_of ( stock::text ( "SKY.HDR" ), false ) == workshop::listing_kind::PICTURE && workshop::listing_kind_of ( stock::text ( "run.replay" ), false ) == workshop::listing_kind::REPLAY && workshop::listing_kind_of ( stock::text ( "notes.txt" ), false ) == workshop::listing_kind::OTHER, "a file's kind comes from its ending" );
 	report.expect ( workshop::views_content_open_line ( stock::text ( "tapes/last run.replay" ) ) == "play_watch path=\"tapes/last run.replay\"", "opening a recording watches that recording" );

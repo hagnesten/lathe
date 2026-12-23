@@ -10,6 +10,7 @@
 #define SIDECARS_HEADER "lathe asset 1"
 #define SIDECARS_BYTES_MOST 65536
 #define SIDECARS_TEMPORARY "~lathe-"
+#define SIDECARS_TEMPORARY_ENDING ".tmp"
 #define SIDECARS_NOTES_MOST 32
 #define SIDECARS_NOTE_NAME_MOST 64
 #define SIDECARS_NOTE_MOST 512
@@ -40,6 +41,8 @@ namespace content {
 	bool sidecars_sum ( const stock::text& sum );
 
 	bool sidecars_is ( const stock::text& path );
+
+	bool sidecars_unfinished ( const stock::text& name );
 
 	stock::text sidecars_source ( const stock::text& path );
 
