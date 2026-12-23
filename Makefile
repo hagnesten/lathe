@@ -1383,6 +1383,7 @@ SOURCES = \
 	src/tests/build_tests/build_tests.cpp \
 	src/tests/building_tests/building_tests.cpp \
 	src/tests/bumps_tests/bumps_tests.cpp \
+	src/tests/bumpy_tests/bumpy_tests.cpp \
 	src/tests/c_language_tests/c_language_tests.cpp \
 	src/tests/calling_tests/calling_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
@@ -3575,6 +3576,7 @@ HEADERS = \
 	src/tests/build_tests/build_tests.h \
 	src/tests/building_tests/building_tests.h \
 	src/tests/bumps_tests/bumps_tests.h \
+	src/tests/bumpy_tests/bumpy_tests.h \
 	src/tests/c_language_tests/c_language_tests.h \
 	src/tests/calling_tests/calling_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \

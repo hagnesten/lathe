@@ -4591,6 +4591,9 @@
     <Filter Include="src\tests\bumps_tests">
       <UniqueIdentifier>{571FE085-E71A-E722-2F44-C922716E7169}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\bumpy_tests">
+      <UniqueIdentifier>{72790580-04BF-B300-1501-8F2AF4367A21}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\c_language_tests">
       <UniqueIdentifier>{1F6CF007-8494-4C96-3750-DA8E5737B7C0}</UniqueIdentifier>
     </Filter>
@@ -11051,6 +11054,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\bumps_tests\bumps_tests.cpp">
       <Filter>src\tests\bumps_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\bumpy_tests\bumpy_tests.cpp">
+      <Filter>src\tests\bumpy_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\c_language_tests\c_language_tests.cpp">
       <Filter>src\tests\c_language_tests</Filter>
@@ -17578,6 +17584,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\bumps_tests\bumps_tests.h">
       <Filter>src\tests\bumps_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\bumpy_tests\bumpy_tests.h">
+      <Filter>src\tests\bumpy_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\c_language_tests\c_language_tests.h">
       <Filter>src\tests\c_language_tests</Filter>

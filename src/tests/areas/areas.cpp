@@ -32,6 +32,7 @@
 #include "tests/build_tests/build_tests.h"
 #include "tests/building_tests/building_tests.h"
 #include "tests/bumps_tests/bumps_tests.h"
+#include "tests/bumpy_tests/bumpy_tests.h"
 #include "tests/c_language_tests/c_language_tests.h"
 #include "tests/calling_tests/calling_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
@@ -563,6 +564,7 @@ void tests::areas_add ( suite& into ) {
 	build_tests ( into );
 	building_tests ( into );
 	bumps_tests ( into );
+	bumpy_tests ( into );
 	c_language_tests ( into );
 	calling_tests ( into );
 	canvas_tests ( into );

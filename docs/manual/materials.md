@@ -27,7 +27,7 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `rough` | 0.5 | 0 for a mirror finish, 1 for chalk |
 | `finish` | none | a picture whose green multiplies `rough` and whose blue multiplies `metal` |
 | `bumps` | none | a normal map, with green pointing up |
-| `bump_scale` | 1 | how deep the bumps look, -16 to 16; below 0 turns them inside out |
+| `bump_scale` | 1 | how deep the bumps look, -16 to 16; below 0 turns them inside out. Far away, where a pixel holds many bumps, the surface turns rougher by as much as they scattered its shine |
 | `glow` | 0 0 0 1 | the color of the light the surface gives off on its own |
 | `glow_strength` | 1 | multiplies the glow, 0 to 10,000; above 1 it can bloom |
 | `glow_picture` | none | where it glows, and in what color |
