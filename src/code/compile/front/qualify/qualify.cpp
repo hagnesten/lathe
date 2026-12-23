@@ -553,6 +553,8 @@ bool code::qualify_type ( translation& t, int32_t& type ) {
 	}
 
 	type = found.type;
+	t.alias_type = type;
+	t.alias_align = found.symbol >= 0 ? t.symbols [ found.symbol ].align : 0;
 	permission_type ( t, found );
 
 	return true;

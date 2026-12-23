@@ -129,6 +129,21 @@ void code::declarations_learn ( translation& t, int32_t variable_index, bool con
 
 }
 
+void code::declarations_alias_align ( translation& t, int32_t symbol, const specifiers& given, const declarator& named ) {
+
+	int32_t type = t.symbols [ symbol ].type;
+	int32_t align = stock::max ( given.marks.align, named.marks.align );
+
+	if ( types_kind ( t.types, type ) == type_kind::VECTOR || types_is_dependent ( t.types, type ) )
+		return;
+
+	if ( align == 0 && given.alias_align > 0 )
+		align = scopes_align_as ( t, type, given.type, given.alias_align );
+
+	t.symbols [ symbol ].align = align;
+
+}
+
 void code::declarations_mark ( translation& t, int32_t symbol, const specifiers& given, const declarator& named ) {
 
 	attribute_set marks = given.marks;
@@ -136,6 +151,9 @@ void code::declarations_mark ( translation& t, int32_t symbol, const specifiers&
 	read_join ( marks, named.marks );
 
 	ir_symbol& data = t.module.symbols [ symbol ];
+
+	if ( given.alias_align > 0 )
+		data.align = scopes_align_as ( t, named.type, given.type, given.alias_align );
 
 	data.align = read_asked_align ( t, data.align, marks );
 	data.section = marks.section;

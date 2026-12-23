@@ -417,6 +417,8 @@ void code::read_attribute_list ( translation& t, attribute_set& out ) {
 		else if ( given && name == "vector_size" )
 			out.vector = read_vector_size ( t );
 
+		else if ( given && name == "mode" )
+			out.mode = read_peek ( t, 1 ).name;
 		else if ( name == "abi_tag" )
 			out.tags = read_tags ( t );
 
@@ -474,11 +476,13 @@ int32_t code::read_alignment ( translation& t, bool takes_type ) {
 
 	if ( !t.pattern ) {
 
+		t.alias_align = 0;
+
 		int32_t type = takes_type ? declarations_try_type ( t ) : 0;
 		operand value;
 
 		if ( type != 0 )
-			found = scopes_align ( t, type );
+			found = scopes_align_as ( t, type, t.alias_type, t.alias_align );
 		else if ( expressions_constant ( t, value ) )
 			found = value.number;
 
@@ -510,6 +514,9 @@ void code::read_join ( attribute_set& into, const attribute_set& from ) {
 
 	if ( from.vector != 0 )
 		into.vector = from.vector;
+
+	if ( from.mode >= 0 )
+		into.mode = from.mode;
 
 	if ( from.tags >= 0 )
 		into.tags = from.tags;

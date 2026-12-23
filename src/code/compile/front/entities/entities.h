@@ -126,6 +126,7 @@ namespace code {
 		int32_t first = 0;
 		int32_t count = 0;
 		int32_t friend_of = -1;
+		int32_t align = 0;
 		uint8_t access = ENTITIES_PUBLIC;
 
 	};
@@ -210,6 +211,7 @@ namespace code {
 		int64_t offset = 0;
 		int32_t record = -1;
 		int32_t required = 1;
+		int32_t align = 0;
 		int32_t init_first = -1;
 		int32_t init_end = -1;
 		int32_t place = 0;

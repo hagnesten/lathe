@@ -2,6 +2,7 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/modes/modes.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/plain_c/counted/counted.h"
 #include "code/compile/front/plain_c/rules/rules.h"
@@ -324,6 +325,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 	declarations_suffixes ( t, out.type, out, 0 );
 	declarations_label ( t, out );
 	read_join ( out.marks, read_attributes ( t ) );
+	out.type = modes_of ( t, out.type, out.marks.mode, out.place );
 	out.type = vectors_of ( t, out.type, out.marks.vector, out.place );
 	t.current = saved;
 	read_leave ( t );

@@ -15,6 +15,10 @@ namespace tests {
 
 	void placement_pack_limits_fields ( check& report );
 
+	void placement_typedefs_carry_a_width_and_an_alignment ( check& report );
+
+	void placement_one_member_can_be_packed ( check& report );
+
 	void placement_aligned_variables_start_on_their_boundary ( check& report );
 
 	void placement_marks_are_checked ( check& report );

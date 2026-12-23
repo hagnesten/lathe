@@ -33,6 +33,7 @@ namespace code {
 		int32_t place = -1;
 		int32_t uuid = -1;
 		int32_t vector = 0;
+		int32_t mode = -1;
 		int32_t tags = -1;
 		stock::text section;
 

@@ -7,6 +7,7 @@
 #include "code/compile/front/declarations/enums/enums.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/type_of/type_of.h"
+#include "code/compile/front/modes/modes.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/templates/templates.h"
@@ -296,6 +297,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 			if ( qualify_type ( t, type ) ) {
 
 				out.type = type;
+				out.alias_align = t.alias_align;
 				named = true;
 
 				continue;
@@ -366,6 +368,9 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 	if ( is_complex )
 		out.type = complex_type ( t, out.type, out.place );
+
+	if ( out.type != 0 )
+		out.type = modes_of ( t, out.type, out.marks.mode, out.place );
 
 	if ( out.type != 0 )
 		out.type = vectors_of ( t, types_qualified ( t.types, out.type, out.qualifiers ), out.marks.vector, out.place );

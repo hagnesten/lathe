@@ -9,7 +9,10 @@ namespace code {
 
 		int32_t type = 0;
 		uint8_t qualifiers = 0;
+		int32_t alias_align = 0;
+
 		attribute_set marks;
+
 		bool is_typedef = false;
 		bool is_inline = false;
 		bool is_constexpr = false;

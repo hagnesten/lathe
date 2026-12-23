@@ -367,7 +367,7 @@ void code::placing_field ( translation& t, placing_state& state, int32_t field_i
 
 	}
 
-	int32_t align = scopes_placed_align ( t.records [ state.record ], scopes_align ( t, one.type ), one.required );
+	int32_t align = scopes_placed_align ( t.records [ state.record ], scopes_field_align ( t, one ), one.required );
 	bool overlaps = one.overlaps && shape.kind == type_kind::RECORD;
 	bool empty = overlaps && scopes_empty ( t, shape.entity );
 	int64_t data = is_union ? 0 : placing_up ( state.bits, 8 ) / 8;
@@ -405,7 +405,7 @@ void code::placing_bits ( translation& t, placing_state& state, int32_t field_in
 
 	const field one = t.fields [ field_index ];
 	int64_t whole = scopes_size ( t, one.type ) * 8;
-	int32_t align = scopes_placed_align ( t.records [ state.record ], scopes_align ( t, one.type ), one.required );
+	int32_t align = scopes_placed_align ( t.records [ state.record ], scopes_field_align ( t, one ), one.required );
 	int32_t width = one.bits.count;
 	int64_t at = t.records [ state.record ].is_union ? 0 : state.bits;
 

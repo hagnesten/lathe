@@ -861,6 +861,24 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
 }
 
+int32_t code::scopes_align_as ( translation& t, int32_t type, int32_t alias, int32_t align ) {
+
+	int32_t wanted = types_unqualified ( t.types, alias );
+	int32_t element = types_unqualified ( t.types, type );
+
+	while ( align > 0 && element != wanted && types_kind ( t.types, element ) == type_kind::ARRAY )
+		element = types_unqualified ( t.types, types_at ( t.types, element ).base );
+
+	return align > 0 && element == wanted ? align : scopes_align ( t, type );
+
+}
+
+int32_t code::scopes_field_align ( translation& t, const field& one ) {
+
+	return one.align > 0 ? one.align : scopes_align ( t, one.type );
+
+}
+
 int32_t code::scopes_placed_align ( record& holder, int32_t natural, int32_t required ) {
 
 	holder.required = stock::max ( holder.required, required );
@@ -961,7 +979,7 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 
 		}
 
-		int32_t field_align = scopes_placed_align ( t.records [ record_index ], scopes_align ( t, type ), required );
+		int32_t field_align = scopes_placed_align ( t.records [ record_index ], scopes_field_align ( t, field ( t.fields [ index ] ) ), required );
 
 		if ( field_size < 0 ) {
 

@@ -183,6 +183,7 @@ SOURCES = \
 	src/code/compile/front/lower/lower.cpp \
 	src/code/compile/front/mangle/mangle.cpp \
 	src/code/compile/front/member_pointers/member_pointers.cpp \
+	src/code/compile/front/modes/modes.cpp \
 	src/code/compile/front/names/names.cpp \
 	src/code/compile/front/narrowing/narrowing.cpp \
 	src/code/compile/front/ordering/ordering.cpp \
@@ -2161,6 +2162,7 @@ HEADERS = \
 	src/code/compile/front/lower/lower.h \
 	src/code/compile/front/mangle/mangle.h \
 	src/code/compile/front/member_pointers/member_pointers.h \
+	src/code/compile/front/modes/modes.h \
 	src/code/compile/front/names/names.h \
 	src/code/compile/front/narrowing/narrowing.h \
 	src/code/compile/front/ordering/ordering.h \

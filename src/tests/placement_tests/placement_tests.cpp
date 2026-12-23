@@ -2,6 +2,7 @@
 #include "tests/compile_link_tests/compile_link_tests.h"
 #include "tests/conformance_tests/conformance_tests.h"
 #include "tests/language_tests/language_tests.h"
+#include "tests/predefined_tests/predefined_tests.h"
 
 void tests::placement_alignment_moves_and_pads_fields ( check& report ) {
 
@@ -80,6 +81,77 @@ void tests::placement_pack_limits_fields ( check& report ) {
 			return bytes [ 1 ] == 4 && bytes [ 4 ] == 1 && here.c == 2.5 && made.f ( ) == 3 ? 0 : 1;
 		}
 	)code", "packed and #pragma pack, pushed, named, changed and popped, in all three spellings", report );
+
+}
+
+void tests::placement_typedefs_carry_a_width_and_an_alignment ( check& report ) {
+
+	const os::system_kind systems [ 2 ] = { os::system_kind::WINDOWS, os::system_kind::LINUX };
+	const char* letters = R"(
+		typedef int byte_wide __attribute__ ( ( mode ( QI ) ) );
+		typedef unsigned byte_plain __attribute__ ( ( __mode__ ( __QI__ ) ) );
+		typedef int half __attribute__ ( ( mode ( HI ) ) );
+		typedef unsigned whole __attribute__ ( ( mode ( DI ) ) );
+		typedef int register_wide __attribute__ ( ( mode ( word ) ) );
+		typedef int twice __attribute__ ( ( mode ( TI ) ) );
+		typedef float fine __attribute__ ( ( mode ( DF ) ) );
+		int direct __attribute__ ( ( mode ( HI ) ) );
+
+		static_assert ( sizeof ( byte_wide ) == 1 && sizeof ( half ) == 2 && sizeof ( whole ) == 8 && sizeof ( register_wide ) == 8 && sizeof ( twice ) == 16 && sizeof ( fine ) == 8 && sizeof direct == 2, "" );
+		static_assert ( ( byte_wide ) 255 == -1 && ( byte_plain ) -1 == 255 && ( whole ) -1 > 0, "" );
+
+		typedef int loose __attribute__ ( ( aligned ( 2 ) ) );
+		typedef int tight __attribute__ ( ( aligned ( 32 ) ) );
+		typedef double low __attribute__ ( ( aligned ( 4 ) ) );
+		typedef loose chained;
+		struct one { char c; loose v; };
+		struct two { char c; tight v; };
+		struct three { char c; chained v; };
+		struct four { char c; low v [ 3 ]; };
+		struct five { char c; loose* v; };
+
+		static_assert ( _Alignof ( loose ) == 2 && _Alignof ( tight ) == 32 && _Alignof ( chained ) == 2 && _Alignof ( low ) == 4 && _Alignof ( loose* ) == 8, "" );
+		static_assert ( sizeof ( struct two ) == 64 && _Alignof ( struct two ) == 32 && sizeof ( struct four ) == 28 && sizeof ( struct five ) == 16, "" );
+
+		#ifdef _WIN32
+		static_assert ( sizeof ( struct one ) == 8 && _Alignof ( struct one ) == 4 && sizeof ( struct three ) == 8, "" );
+		#else
+		static_assert ( sizeof ( struct one ) == 6 && _Alignof ( struct one ) == 2 && sizeof ( struct three ) == 6, "" );
+		#endif
+	)";
+
+	for ( os::system_kind system : systems )
+		predefined_compiles ( letters, "c++20", system, true, report );
+
+	conform_refused ( "typedef float odd __attribute__ ( ( mode ( QI ) ) );\n", "the mode QI does not go with this type", 1, 15, report );
+
+}
+
+void tests::placement_one_member_can_be_packed ( check& report ) {
+
+	const os::system_kind systems [ 2 ] = { os::system_kind::WINDOWS, os::system_kind::LINUX };
+	const char* letters = R"(
+		struct alignas ( 8 ) strict { int x; };
+		typedef int loose __attribute__ ( ( aligned ( 2 ) ) );
+		struct one { char c; int v __attribute__ ( ( packed ) ); };
+		struct two { char c; double v [ 2 ] __attribute__ ( ( packed ) ); char d; };
+		struct three { char c; int v __attribute__ ( ( packed, aligned ( 2 ) ) ); };
+		struct four { char c; int v : 20 __attribute__ ( ( packed ) ); int w : 9 __attribute__ ( ( packed ) ); };
+		struct five { char c; strict v __attribute__ ( ( packed ) ); };
+		struct six { char c; loose v __attribute__ ( ( packed ) ); };
+
+		static_assert ( sizeof ( one ) == 5 && alignof ( one ) == 1 && __builtin_offsetof ( one, v ) == 1 );
+		static_assert ( sizeof ( two ) == 18 && alignof ( two ) == 1 && sizeof ( three ) == 6 && alignof ( three ) == 2 && sizeof ( four ) == 5 );
+
+		#ifdef _WIN32
+		static_assert ( sizeof ( five ) == 16 && alignof ( five ) == 8 && sizeof ( six ) == 6 );
+		#else
+		static_assert ( sizeof ( five ) == 9 && alignof ( five ) == 1 && sizeof ( six ) == 5 );
+		#endif
+	)";
+
+	for ( os::system_kind system : systems )
+		predefined_compiles ( letters, "c++20", system, true, report );
 
 }
 
@@ -202,6 +274,8 @@ void tests::placement_tests ( suite& into ) {
 
 	into.add ( "placement_alignment_moves_and_pads_fields", placement_alignment_moves_and_pads_fields );
 	into.add ( "placement_pack_limits_fields", placement_pack_limits_fields );
+	into.add ( "placement_typedefs_carry_a_width_and_an_alignment", placement_typedefs_carry_a_width_and_an_alignment );
+	into.add ( "placement_one_member_can_be_packed", placement_one_member_can_be_packed );
 	into.add ( "placement_aligned_variables_start_on_their_boundary", placement_aligned_variables_start_on_their_boundary );
 	into.add ( "placement_marks_are_checked", placement_marks_are_checked );
 	into.add ( "placement_sections_and_directives_reach_the_object", placement_sections_and_directives_reach_the_object );

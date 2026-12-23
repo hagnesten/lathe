@@ -53,6 +53,10 @@ namespace code {
 
 	bool scopes_complete ( translation& t, int32_t type, int32_t place );
 
+	int32_t scopes_align_as ( translation& t, int32_t type, int32_t alias, int32_t align );
+
+	int32_t scopes_field_align ( translation& t, const field& one );
+
 	int32_t scopes_placed_align ( record& holder, int32_t natural, int32_t required );
 
 	bool scopes_holds_offsets ( const translation& t, int32_t record_index );

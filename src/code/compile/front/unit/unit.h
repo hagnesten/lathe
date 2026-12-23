@@ -489,6 +489,8 @@ namespace code {
 		int32_t assumed_types = 0;
 		int32_t called_at = -1;
 		int32_t part_of = -1;
+		int32_t alias_type = 0;
+		int32_t alias_align = 0;
 		int32_t withholds_in = -1;
 		int32_t refused_at = -1;
 		stock::list < withheld_use > withheld;

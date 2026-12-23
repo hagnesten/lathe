@@ -14,6 +14,8 @@ namespace code {
 
 	void declarations_learn ( translation& t, int32_t variable_index, bool constant );
 
+	void declarations_alias_align ( translation& t, int32_t symbol, const specifiers& given, const declarator& named );
+
 	void declarations_mark ( translation& t, int32_t symbol, const specifiers& given, const declarator& named );
 
 	void declarations_global ( translation& t, const specifiers& given, declarator& named );

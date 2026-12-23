@@ -76,7 +76,15 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 
 	read_join ( marks, named.marks );
 
-	int32_t required = marks.align > 0 ? read_asked_align ( t, scopes_align ( t, named.type ), marks ) : 1;
+	if ( is_bits )
+		read_join ( marks, read_attributes ( t ) );
+
+	bool packed = ( marks.flags & READ_PACKED ) != 0;
+	bool aliased = given.alias_align > 0;
+	bool raised = aliased && t.module.system == os::system_kind::WINDOWS && types_unqualified ( t.types, named.type ) == types_unqualified ( t.types, given.type );
+	int32_t kept = scopes_align_as ( t, named.type, given.type, given.alias_align );
+	int32_t natural = packed ? 1 : kept;
+	int32_t required = stock::max ( marks.align > 0 ? read_asked_align ( t, natural, marks ) : 1, raised ? kept : 1 );
 	int32_t index = t.fields.count ( );
 	field& made = t.fields.emplace ( );
 
@@ -84,6 +92,7 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 	made.type = named.type;
 	made.record = record_index;
 	made.required = required;
+	made.align = packed || ( aliased && !raised ) ? natural : 0;
 	made.place = named.place;
 	made.access = t.records [ record_index ].access;
 	made.is_mutable = given.is_mutable;

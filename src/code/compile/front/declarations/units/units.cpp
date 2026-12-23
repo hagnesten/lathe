@@ -285,6 +285,7 @@ void code::declarations_one ( translation& t, bool member ) {
 				linkage_name_type ( t, named.type, named.name );
 
 			t.symbols [ made ].type = vectors_aligned ( t, declarations_full_type ( t, named ), named.marks.align );
+			declarations_alias_align ( t, made, given, named );
 
 		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
 

@@ -203,6 +203,7 @@ void code::statements_declaration ( translation& t ) {
 				linkage_name_type ( t, named.type, named.name );
 
 			t.symbols [ made ].type = vectors_aligned ( t, declarations_full_type ( t, named ), named.marks.align );
+			declarations_alias_align ( t, made, given, named );
 
 		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
 
@@ -236,8 +237,8 @@ void code::statements_declaration ( translation& t ) {
 
 			read_join ( marks, named.marks );
 
-			if ( marks.align > 0 )
-				lower_align_slot ( t, t.variables [ made ].address, read_asked_align ( t, scopes_align ( t, t.variables [ made ].type ), marks ) );
+			if ( marks.align > 0 || given.alias_align > 0 )
+				lower_align_slot ( t, t.variables [ made ].address, read_asked_align ( t, scopes_align_as ( t, t.variables [ made ].type, given.type, given.alias_align ), marks ) );
 
 		}
 

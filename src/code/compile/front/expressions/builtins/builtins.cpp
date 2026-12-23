@@ -69,7 +69,7 @@ code::operand code::expressions_sizeof ( translation& t ) {
 		int32_t start = t.at;
 
 		t.at++;
-
+		t.alias_align = 0;
 		type = declarations_try_type ( t );
 
 		if ( type == 0 || !read_take_mark ( t, ")" ) ) {
@@ -80,6 +80,8 @@ code::operand code::expressions_sizeof ( translation& t ) {
 		}
 
 	}
+
+	int32_t aliased = type != 0 ? t.alias_align : 0;
 
 	if ( type == 0 ) {
 
@@ -121,7 +123,7 @@ code::operand code::expressions_sizeof ( translation& t ) {
 
 	}
 
-	int64_t size = align ? scopes_align ( t, type ) : c_step ( t, type );
+	int64_t size = align ? scopes_align_as ( t, type, t.alias_type, aliased ) : c_step ( t, type );
 
 	if ( size < 0 ) {
 
