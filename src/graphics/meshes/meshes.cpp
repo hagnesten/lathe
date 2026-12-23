@@ -417,6 +417,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tdiscard;\n"
 	"\tif ( ( cut > 0 || min ( from.finish.w, mesh_material.surface.w ) < 0 ) && mesh_material.glass.w == 0 )\n"
 	"\t\tbase.a = from.color.a * mesh_material.color.a;\n"
+	"\tif ( mesh_lamps [ 34u ].x < -1.5 )\n"
+	"\t\treturn float4 ( floor ( from.lit.x / 262144.0 ), 0.0, 0.0, 1.0 );\n"
 	"\tfloat3 turned_across = ddx ( n );\n"
 	"\tfloat3 turned_down = ddy ( n );\n"
 	"\tfloat turning = dot ( turned_across, turned_across ) + dot ( turned_down, turned_down );\n"
@@ -634,7 +636,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tif ( mesh_lamps [ 112u ].w > 0.5 && made.soft_spread > 0.0 && mesh_material.glass.w == 0.0 )\n"
 	"\t\tcolor = max ( color + base.rgb * ( 1.0 - metal ) * made.soft / max ( max ( made.soft.r, max ( made.soft.g, made.soft.b ) ), 0.0001 ) * load ( mesh_spread, int2 ( from.position.xy ), 0 ).rgb, float3 ( 0.0 ) );\n"
 	"\tcolor += glow;\n"
-	"\treturn float4 ( fog_over ( color, from.world, mesh_material.glass.w > 1.5 || lit >= 131072u ), base.a );\n"
+	"\treturn float4 ( fog_over ( color, from.world, mesh_material.glass.w > 1.5 || ( lit & 131072u ) != 0u ), base.a );\n"
 	"}\n"
 	"\n"
 	"pixel mesh_shown mesh_pixel ( mesh_to_pixel from ) {\n"
@@ -2177,7 +2179,7 @@ float graphics::meshes_layers ( uint32_t mask ) {
 
 float graphics::meshes_lit ( const mesh_item& item ) {
 
-	return meshes_layers ( item.layers ) + ( item.material.empty ( ) && item.blend == MESH_BLEND_ADD ? MESH_ITEM_ADDS : 0.0f );
+	return meshes_layers ( item.layers ) + ( item.material.empty ( ) && item.blend == MESH_BLEND_ADD ? MESH_ITEM_ADDS : 0.0f ) + static_cast < float > ( item.mark ) * MESH_ITEM_MARK;
 
 }
 
@@ -2645,7 +2647,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 	float head [ MESH_LIGHT_HEAD_BYTES / 4 ] = { };
 
-	lamps_sort ( view_projection, eye, drawer.surfacing ? drawer.no_lamps : light.lamps, drawer.grid );
+	lamps_sort ( view_projection, eye, drawer.surfacing || drawer.marking ? drawer.no_lamps : light.lamps, drawer.grid );
 
 	int32_t lamps = drawer.grid.ends.count ( );
 	int64_t cells_at = MESH_LAMPS_AT * 16 + static_cast < int64_t > ( lamps ) * MESH_LAMP_BYTES;
@@ -2703,6 +2705,8 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_SURFACE );
 	else if ( drawer.spreading )
 		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_SOFT );
+	else if ( drawer.marking )
+		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_MARKS );
 
 	if ( drawer.nearby )
 		creases_head ( *drawer.nearby, view_projection, eye, light.sun_contact, head + MESH_LIGHT_NEARBY * 4 );
@@ -2763,7 +2767,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	drawer.airy = light.air.on;
 
-	bool solids = drawer.surfacing || drawer.spreading;
+	bool solids = drawer.surfacing || drawer.spreading || drawer.marking;
 
 	if ( light.sky && !solids && !meshes_sky_draw ( drawer, list, view_projection, eye, pixels_high, light ) )
 		return false;

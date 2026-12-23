@@ -482,6 +482,7 @@ SOURCES = \
 	src/graphics/lighting/lighting.cpp \
 	src/graphics/liquids/liquids.cpp \
 	src/graphics/lobes/lobes.cpp \
+	src/graphics/marking/marking.cpp \
 	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/mirrors/mirrors.cpp \
@@ -1042,6 +1043,7 @@ SOURCES = \
 	src/play/lineup/lineup.cpp \
 	src/play/logging/logging.cpp \
 	src/play/looking/looking.cpp \
+	src/play/marking/marking.cpp \
 	src/play/meeting/meeting.cpp \
 	src/play/microphone/microphone.cpp \
 	src/play/morphs/morphs.cpp \
@@ -2634,6 +2636,7 @@ HEADERS = \
 	src/graphics/lighting/lighting.h \
 	src/graphics/liquids/liquids.h \
 	src/graphics/lobes/lobes.h \
+	src/graphics/marking/marking.h \
 	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/mirrors/mirrors.h \
@@ -3202,6 +3205,7 @@ HEADERS = \
 	src/play/lineup/lineup.h \
 	src/play/logging/logging.h \
 	src/play/looking/looking.h \
+	src/play/marking/marking.h \
 	src/play/meeting/meeting.h \
 	src/play/microphone/microphone.h \
 	src/play/morphs/morphs.h \

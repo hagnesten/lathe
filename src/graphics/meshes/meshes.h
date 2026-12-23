@@ -69,6 +69,7 @@
 #define MESH_LIGHT_NEARBY 38
 #define MESH_LIGHT_MIRROR 40
 #define MESH_LIGHT_FOG 45
+#define MESH_OUTPUT_MARKS -2
 #define MESH_OUTPUT_SOFT -1
 #define MESH_OUTPUT_LIT 0
 #define MESH_OUTPUT_ALBEDO 1
@@ -102,6 +103,8 @@
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
 #define MESH_ITEM_ADDS 131072.0f
+#define MESH_ITEM_MARK 262144.0f
+#define MESH_MARKS_MOST 63
 #define MESH_LAMP_POINT 0
 #define MESH_LAMP_SPOT 1
 #define MESH_LAMP_PANEL 2
@@ -172,6 +175,7 @@ namespace graphics {
 		stock::list < stock::name > materials;
 		bool others = false;
 		uint32_t layers = 1;
+		uint32_t mark = 0;
 		int32_t order = 0;
 		bool liquid = false;
 		float fill = 0.0f;
@@ -386,6 +390,7 @@ namespace graphics {
 		int64_t haze_at = 0;
 		bool surfacing = false;
 		bool spreading = false;
+		bool marking = false;
 		gpu::texture spread;
 		int32_t spread_binding = 0;
 		int32_t deep_binding = 0;

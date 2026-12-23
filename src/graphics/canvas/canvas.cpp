@@ -957,6 +957,7 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	scene_request& request = paint.scenes [ paint.scene_count++ ];
 
 	request.view = view;
+	request.view.first_marked = marking_last ( request.view.items );
 	request.target = target;
 	request.size [ 0 ] = width * scale;
 	request.size [ 1 ] = height * scale;
@@ -1147,7 +1148,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		paint.scenes [ s ].view.deep_filters = filters_ready ( paint.meshes, paint.post, paint.filters, paint.scenes [ s ].view.filters );
+		paint.scenes [ s ].view.deep_filters = filters_ready ( paint.meshes, paint.post, paint.filters, paint.scenes [ s ].view.filters, paint.scenes [ s ].view.mark_filters );
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.bloom_shape );
 		lampshades_gather ( paint.meshes, paint.scenes [ s ].view.light );
@@ -1205,7 +1206,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( !mirrored && target.mirror.light.mips > 0 )
 			mirrors_drop ( paint.behind, target.mirror );
 
-		fine = fine && canvas_scene_movers ( paint, list, request.view, seen, target );
+		fine = fine && canvas_scene_marks ( paint, list, request.view, target, seen ) && canvas_scene_movers ( paint, list, request.view, seen, target );
 
 		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ ) {
 
@@ -1378,6 +1379,33 @@ bool graphics::canvas_scene_spread ( canvas& paint, gpu::commands list, const sc
 
 }
 
+bool graphics::canvas_scene_marks ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
+
+	int32_t count = view.items.count ( ) - view.first_marked;
+
+	if ( !view.mark_filters || count == 0 ) {
+
+		if ( target.marks.width > 0 )
+			marking_drop ( paint.on, target.marks );
+
+		return true;
+
+	}
+
+	if ( ( target.marks.width == 0 && !marking_make ( paint.on, target.width, target.height, target.marks ) ) || !meshes_samples ( paint.meshes, 1 ) || !marking_begin ( list, paint.on, target.marks ) )
+		return false;
+
+	paint.meshes.marking = true;
+
+	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), view.light, nullptr, view.items.data ( ) + view.first_marked, count );
+
+	paint.meshes.marking = false;
+	gpu::pass_end ( list );
+
+	return fine;
+
+}
+
 bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, const mesh_light& light, bool over ) {
 
 	const stock::list < mesh_item >& items = over ? view.over_items : view.items;
@@ -1527,6 +1555,7 @@ bool graphics::canvas_scene_filter ( canvas& paint, gpu::commands list, const sc
 
 	run.items = &view.filters;
 	run.surfaces = view.deep_filters ? &target.creases : nullptr;
+	run.marks = target.marks.width > 0 ? &target.marks : nullptr;
 	run.view_projection = view_projection;
 	run.eye = view.eye;
 	run.time = view.time;
@@ -1908,6 +1937,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	mixing_drop ( paint.mixing, target.mixing );
 	creases_drop ( paint.creases, target.creases );
 	spreading_drop ( paint.on, target.spread );
+	marking_drop ( paint.on, target.marks );
 	focusing_drop ( paint.post, target.focus );
 	glows_drop ( paint.post, target.glow );
 	post_chain_drop ( paint.post, target.softer );

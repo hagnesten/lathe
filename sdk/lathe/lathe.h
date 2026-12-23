@@ -550,6 +550,13 @@ namespace lathe {
 
 	};
 
+	struct mark_3d {
+
+		uint32_t number = 1;
+		uint32_t spare = 0;
+
+	};
+
 	struct order_3d {
 
 		int32_t order = 0;

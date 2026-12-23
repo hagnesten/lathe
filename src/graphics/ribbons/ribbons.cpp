@@ -26,7 +26,7 @@ constinit const char* const graphics::ribbons_source =
 	"\n"
 	"pixel mesh_shown ribbon_pixel ( mesh_to_pixel from ) {\n"
 	"\tfloat4 made = sample ( mesh_picture, mesh_picture_filter, from.uv ) * from.color;\n"
-	"\treturn mixing_shown ( float4 ( fog_over ( made.rgb, from.world, uint ( from.lit.x ) >= 131072u ), made.a ), from.world - mesh_camera.eye.xyz );\n"
+	"\treturn mixing_shown ( float4 ( fog_over ( made.rgb, from.world, ( uint ( from.lit.x ) & 131072u ) != 0u ), made.a ), from.world - mesh_camera.eye.xyz );\n"
 	"}\n";
 
 bool graphics::ribbons_begin ( mesh_drawer& drawer ) {

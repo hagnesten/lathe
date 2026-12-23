@@ -16,6 +16,7 @@
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
 #include "play/finishing/finishing.h"
+#include "play/marking/marking.h"
 #include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
 #include "play/animating/animating.h"
@@ -970,6 +971,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drape_looks_gather ( in, eye.place, eye.sees, out.items );
 	pour_looks_gather ( in, eye.place, eye.sees, out.items );
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
+	marking_gather ( in, eye.place, eye.sees, out.items );
 	decals_gather ( in, eye.place, eye.sees, out.decals );
 	filtering_gather ( in, eye, out.filters );
 	flaring_gather ( in, eye, out.flares, out.flare );
@@ -994,6 +996,7 @@ void play::drawing_item_place ( world::world& in, world::entity one, const stock
 
 	drawing_mover_place ( drawing_place ( in, one ), origin, item.model );
 	item.layers = drawing_layers ( in, one );
+	item.mark = marking_number ( in, one );
 	item.order = drawing_order ( in, one );
 
 }
@@ -1029,6 +1032,7 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 			item.picture = stock::name ( world::cells_text ( in, sprite.picture ) );
 			item.cutout = stock::clamp ( sprite.cutout, 0.0f, 1.0f );
 			item.layers = drawing_layers ( in, one );
+			item.mark = marking_number ( in, one );
 			item.order = drawing_order ( in, one );
 
 			world::placed_transform placed = drawing_place ( in, one );

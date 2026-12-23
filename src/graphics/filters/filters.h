@@ -8,6 +8,7 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/resources/resources.h"
 #include "graphics/creases/creases.h"
+#include "graphics/marking/marking.h"
 #include "graphics/paints/paints.h"
 #include "graphics/post/post.h"
 
@@ -39,6 +40,7 @@ namespace graphics {
 		gpu::pipeline over_light;
 		gpu::pipeline over_picture;
 		bool deep = false;
+		bool marks = false;
 
 	};
 
@@ -53,6 +55,7 @@ namespace graphics {
 
 		const stock::list < filter_item >* items = nullptr;
 		const crease_picture* surfaces = nullptr;
+		const mark_picture* marks = nullptr;
 		const float* view_projection = nullptr;
 		const float* eye = nullptr;
 		double time = 0.0;
@@ -73,7 +76,7 @@ namespace graphics {
 
 	int32_t filters_reload ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, const stock::text& path );
 
-	bool filters_ready ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::list < filter_item >& items );
+	bool filters_ready ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::list < filter_item >& items, bool& marks );
 
 	int32_t filters_count ( const stock::list < filter_item >& items, bool light );
 

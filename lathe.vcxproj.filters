@@ -1549,6 +1549,9 @@
     <Filter Include="src\graphics\lobes">
       <UniqueIdentifier>{57FF63E0-BA55-9169-65CD-A046F19CD14D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\marking">
+      <UniqueIdentifier>{B5E3640B-ECC7-BCE3-3BF0-8C85F127D797}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\materials">
       <UniqueIdentifier>{D56108E9-FB94-099D-76C0-B55EE6A16F28}</UniqueIdentifier>
     </Filter>
@@ -3411,6 +3414,9 @@
     </Filter>
     <Filter Include="src\play\looking">
       <UniqueIdentifier>{71F00540-4D49-3D3E-3F33-D87689FEB5C5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\marking">
+      <UniqueIdentifier>{4E0452F1-67C6-B13D-A839-C76DC5B7ABD2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\meeting">
       <UniqueIdentifier>{C91AD03E-2F2F-8FCA-A05A-4E32EE12DB43}</UniqueIdentifier>
@@ -8382,6 +8388,9 @@
     <ClCompile Include="src\graphics\lobes\lobes.cpp">
       <Filter>src\graphics\lobes</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\marking\marking.cpp">
+      <Filter>src\graphics\marking</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\materials\materials.cpp">
       <Filter>src\graphics\materials</Filter>
     </ClCompile>
@@ -9977,6 +9986,9 @@
     </ClCompile>
     <ClCompile Include="src\play\looking\looking.cpp">
       <Filter>src\play\looking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\marking\marking.cpp">
+      <Filter>src\play\marking</Filter>
     </ClCompile>
     <ClCompile Include="src\play\meeting\meeting.cpp">
       <Filter>src\play\meeting</Filter>
@@ -14750,6 +14762,9 @@
     <ClInclude Include="src\graphics\lobes\lobes.h">
       <Filter>src\graphics\lobes</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\marking\marking.h">
+      <Filter>src\graphics\marking</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\materials\materials.h">
       <Filter>src\graphics\materials</Filter>
     </ClInclude>
@@ -16408,6 +16423,9 @@
     </ClInclude>
     <ClInclude Include="src\play\looking\looking.h">
       <Filter>src\play\looking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\marking\marking.h">
+      <Filter>src\play\marking</Filter>
     </ClInclude>
     <ClInclude Include="src\play\meeting\meeting.h">
       <Filter>src\play\meeting</Filter>

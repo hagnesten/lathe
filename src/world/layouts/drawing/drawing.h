@@ -170,6 +170,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::mark_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::mark_3d, number, .least = 0.0, .most = 63.0, .tip = "The number a camera's filter finds where this mesh, model or sprite is, even behind other things; 0 is none" ),
+		ROWS_FIELD ( lathe::mark_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::order_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::order_3d, order, .least = -1000.0, .most = 1000.0, .tip = "See-through things with a higher number are drawn over those with a lower one, however far they are" ),

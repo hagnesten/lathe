@@ -21,6 +21,7 @@
 #include "graphics/hazes/hazes.h"
 #include "graphics/creases/creases.h"
 #include "graphics/spreading/spreading.h"
+#include "graphics/marking/marking.h"
 #include "graphics/focusing/focusing.h"
 #include "graphics/resolving/resolving.h"
 #include "graphics/exposure/exposure.h"
@@ -56,6 +57,8 @@ namespace graphics {
 		stock::list < streak_mover > movers;
 		stock::list < filter_item > filters;
 		bool deep_filters = false;
+		bool mark_filters = false;
+		int32_t first_marked = 0;
 		stock::list < flare_item > flares;
 		flare_screen flare;
 		haze_scene haze;
@@ -107,6 +110,7 @@ namespace graphics {
 		mixing_picture mixing;
 		crease_picture creases;
 		spread_picture spread;
+		mark_picture marks;
 		focus_picture focus;
 		filter_picture filtered;
 		flare_picture flared;
@@ -344,6 +348,8 @@ namespace graphics {
 	bool canvas_scene_creases ( const scene_view& view );
 
 	bool canvas_scene_nearby ( const scene_view& view );
+
+	bool canvas_scene_marks ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 
 	bool canvas_scene_spread ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 

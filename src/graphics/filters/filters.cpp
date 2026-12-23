@@ -22,11 +22,25 @@ constinit const char* const graphics::filters_shader_head =
 	"\treturn sample_level ( post_dirt, post_filter, uv, 0.0 );\n"
 	"}\n"
 	"\n"
-	"float distance_at ( float2 uv ) {\n"
-	"\tint2 last = int2 ( post_knobs.d.xy ) - 1;\n"
-	"\tfloat depth = load ( post_glow, clamp ( int2 ( uv * post_knobs.d.xy ), int2 ( 0, 0 ), last ), 0 ).r;\n"
+	"int2 filter_pixel_at ( float2 uv ) {\n"
+	"\treturn clamp ( int2 ( uv * post_knobs.d.xy ), int2 ( 0, 0 ), int2 ( post_knobs.d.xy ) - 1 );\n"
+	"}\n"
+	"\n"
+	"float filter_away ( float depth ) {\n"
 	"\tfloat4 by = post_knobs.c;\n"
 	"\treturn min ( ( by.x * depth + by.y ) / max ( by.z * depth + by.w, 0.000001 ), 1000000.0 );\n"
+	"}\n"
+	"\n"
+	"float distance_at ( float2 uv ) {\n"
+	"\treturn filter_away ( load ( post_glow, filter_pixel_at ( uv ), 0 ).r );\n"
+	"}\n"
+	"\n"
+	"uint mark_at ( float2 uv ) {\n"
+	"\treturn post_knobs.d.z > 0.5 ? uint ( load ( post_eye, filter_pixel_at ( uv ), 0 ).r + 0.5 ) : 0u;\n"
+	"}\n"
+	"\n"
+	"float mark_distance_at ( float2 uv ) {\n"
+	"\treturn post_knobs.d.z > 0.5 ? filter_away ( load ( post_around, filter_pixel_at ( uv ), 0 ).r ) : 1000000.0;\n"
 	"}\n"
 	"\n";
 
@@ -119,9 +133,14 @@ void graphics::filters_fill ( post_drawer& post, filter_slot& into, paint_progra
 	into.over_light = over_light;
 	into.over_picture = over_picture;
 	into.deep = false;
+	into.marks = false;
 
-	for ( const shade::resource& one : read.made.reflect.resources )
+	for ( const shade::resource& one : read.made.reflect.resources ) {
+
 		into.deep = into.deep || ( one.used && one.name == "post_glow" );
+		into.marks = into.marks || ( one.used && ( one.name == "post_eye" || one.name == "post_around" ) );
+
+	}
 
 	into.program = stock::move ( read );
 
@@ -177,9 +196,11 @@ int32_t graphics::filters_reload ( mesh_drawer& meshes, post_drawer& post, stock
 
 }
 
-bool graphics::filters_ready ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::list < filter_item >& items ) {
+bool graphics::filters_ready ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::list < filter_item >& items, bool& marks ) {
 
 	bool deep = false;
+
+	marks = false;
 
 	for ( int32_t i = 0; i < items.count ( ); ) {
 
@@ -194,6 +215,7 @@ bool graphics::filters_ready ( mesh_drawer& meshes, post_drawer& post, stock::li
 		}
 
 		deep = deep || slot.deep;
+		marks = marks || slot.marks;
 		meshes_picture_file ( meshes, items [ i ].picture, false );
 		i++;
 
@@ -226,11 +248,12 @@ bool graphics::filters_draw ( const mesh_drawer& meshes, post_drawer& post, cons
 	knobs [ 1 ] = static_cast < float > ( run.height );
 	knobs [ 2 ] = static_cast < float > ( run.time );
 
-	if ( run.surfaces ) {
+	if ( run.surfaces || run.marks ) {
 
 		creases_lens ( run.view_projection, run.eye, lens );
-		knobs [ 12 ] = static_cast < float > ( run.surfaces->width );
-		knobs [ 13 ] = static_cast < float > ( run.surfaces->height );
+		knobs [ 12 ] = static_cast < float > ( run.surfaces ? run.surfaces->width : run.marks->width );
+		knobs [ 13 ] = static_cast < float > ( run.surfaces ? run.surfaces->height : run.marks->height );
+		knobs [ 14 ] = run.marks ? 1.0f : 0.0f;
 
 		for ( int32_t i = 0; i < 4; i++ )
 			knobs [ 8 + i ] = lens.deep_by [ i ];
@@ -244,7 +267,7 @@ bool graphics::filters_draw ( const mesh_drawer& meshes, post_drawer& post, cons
 
 		const filter_slot& slot = slots [ filters_find ( slots, one.file ) ];
 		gpu::texture into = --left == 0 && last.value ? last : filters_between ( post.on, run.width, run.height, light, kept [ out.value == kept [ 0 ].value ? 1 : 0 ] );
-		const gpu::texture pictures [ POST_PICTURES ] = { out, run.surfaces ? run.surfaces->deep : gpu::texture ( ), { }, { }, { }, { }, meshes_picture_found ( meshes, one.picture, false ) };
+		const gpu::texture pictures [ POST_PICTURES ] = { out, run.surfaces ? run.surfaces->deep : gpu::texture ( ), run.marks ? run.marks->numbers : gpu::texture ( ), run.marks ? run.marks->deep : gpu::texture ( ), { }, { }, meshes_picture_found ( meshes, one.picture, false ) };
 
 		knobs [ 3 ] = one.share;
 

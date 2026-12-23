@@ -4,6 +4,8 @@
 #include "os/files/folders/folders.h"
 #include "play/drawing/drawing.h"
 #include "play/filtering/filtering.h"
+#include "play/marking/marking.h"
+#include "play/solids/solids.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -138,6 +140,78 @@ void tests::filters_know_how_far_things_are ( check& report ) {
 
 }
 
+void tests::filters_know_what_is_marked ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && filters_begin ( report, one ) && report.expect ( materials_write ( one, "marks.shade", "float3 filter ( float3 color, filter_place at ) {\n\tif ( mark_at ( at.uv ) != 5u )\n\t\treturn float3 ( 0.0 );\n\tbool hidden = mark_distance_at ( at.uv ) > distance_at ( at.uv ) + 0.1;\n\treturn hidden ? float3 ( 1.0, 0.0, 0.0 ) : float3 ( 0.0, 1.0, 0.0 );\n}\n" ), "a filter that reads marks is written" ) ) {
+
+		one.items.push ( materials_pane ( "gray.material", 1.0f, -1.0f ) );
+		one.items.push ( materials_pane ( "gray.material", 1.0f, 0.0f ) );
+		one.items [ 0 ].mark = 5;
+		one.items [ 1 ].model [ 12 ] = -0.5f;
+		filters_add ( one, "marks.shade", false, 1.0f );
+
+		if ( materials_draw ( report, on, one, pixels ) ) {
+
+			int32_t wrong = 0;
+
+			for ( int32_t x = 0; x < MATERIALS_TEST_SIZE; x++ ) {
+
+				bool marked = x >= 20 && x < 44;
+
+				wrong += materials_near ( pixels, x, marked && x < 32 ? 255 : 0, marked && x >= 32 ? 255 : 0, 0, 1 ) ? 0 : 1;
+
+			}
+
+			report.same ( wrong, 0, "a marked pane is found over 24 columns, 12 of them behind another pane" );
+
+		}
+
+		one.items [ 0 ].mark = 0;
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			report.expect ( materials_near ( pixels, 40, 0, 0, 0, 0 ), "with nothing marked the filter finds nothing" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::filters_marks_come_from_the_components ( check& report ) {
+
+	world::world game;
+	lathe::mark_3d mark;
+	lathe::mesh_3d mesh;
+	graphics::solid_batch kept;
+	stock::list < graphics::mesh_item > found;
+
+	world::world_start ( game );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		world::entity one = world::world_create ( game );
+
+		mark.number = 99;
+		stock::bytes_copy ( world::world_add ( game, one, game.types.mesh_3d ), &mesh, sizeof ( mesh ) );
+
+		if ( i == 1 )
+			stock::bytes_copy ( world::world_add ( game, one, game.types.mark_3d ), &mark, sizeof ( mark ) );
+
+	}
+
+	play::solids_gather ( game, kept );
+	play::marking_gather ( game, { }, 2, found );
+	report.expect ( found.empty ( ), "a camera that leaves out its layer does not draw a marked mesh" );
+	play::marking_gather ( game, { }, LATHE_LAYERS_ALL, found );
+	report.expect ( graphics::batches_count ( kept ) == 1 && found.count ( ) == 1 && found [ 0 ].mark == MESH_MARKS_MOST, "a marked mesh is drawn on its own, once, with a number held to 63" );
+
+}
+
 void tests::filters_say_what_is_wrong ( check& report ) {
 
 	materials_case one;
@@ -223,7 +297,7 @@ void tests::filters_match_on_the_graphics_card ( check& report ) {
 	materials_case one;
 	stock::list < uint8_t > pixels [ 2 ];
 	gpu::device on = reference_device_open ( report );
-	bool drawn = gpu::device_valid ( on ) && filters_begin ( report, one );
+	bool drawn = gpu::device_valid ( on ) && filters_begin ( report, one ) && report.expect ( materials_write ( one, "marked.shade", "float3 filter ( float3 color, filter_place at ) {\n\treturn color * ( 0.5 + 0.1 * float ( mark_at ( at.uv ) ) ) * saturate ( mark_distance_at ( at.uv ) / 5.0 );\n}\n" ), "and one that reads marks" );
 
 	if ( drawn ) {
 
@@ -231,6 +305,8 @@ void tests::filters_match_on_the_graphics_card ( check& report ) {
 		filters_add ( one, "own.shade", true, 1.0f );
 		filters_add ( one, "far.shade", false, 0.5f );
 		filters_add ( one, "invert.shade", false, 1.0f );
+		filters_add ( one, "marked.shade", false, 1.0f );
+		one.items [ 0 ].mark = 3;
 		drawn = materials_draw ( report, on, one, pixels [ 0 ] );
 
 	}
@@ -247,7 +323,7 @@ void tests::filters_match_on_the_graphics_card ( check& report ) {
 		for ( int32_t i = 0; drawn && i < pixels [ 0 ].count ( ); i++ )
 			off += stock::abs ( pixels [ 0 ] [ i ] - pixels [ 1 ] [ i ] ) > 2 ? 1 : 0;
 
-		report.expect ( drawn && off <= pixels [ 0 ].count ( ) / 200, stock::writer ( ).add ( "three filters over a pane are within 2 of 255 of the processor's in all but " ).number ( off ).add ( " of 16384 values" ).get ( ) );
+		report.expect ( drawn && off <= pixels [ 0 ].count ( ) / 200, stock::writer ( ).add ( "four filters over a pane are within 2 of 255 of the processor's in all but " ).number ( off ).add ( " of 16384 values" ).get ( ) );
 
 	}
 
@@ -260,6 +336,8 @@ void tests::filters_tests ( suite& into ) {
 	into.add ( "filters_change_the_picture", filters_change_the_picture );
 	into.add ( "filters_change_the_light", filters_change_the_light );
 	into.add ( "filters_know_how_far_things_are", filters_know_how_far_things_are );
+	into.add ( "filters_know_what_is_marked", filters_know_what_is_marked );
+	into.add ( "filters_marks_come_from_the_components", filters_marks_come_from_the_components );
 	into.add ( "filters_say_what_is_wrong", filters_say_what_is_wrong );
 	into.add ( "filters_come_from_the_components", filters_come_from_the_components );
 	into.add ( "filters_match_on_the_graphics_card", filters_match_on_the_graphics_card );

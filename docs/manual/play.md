@@ -736,7 +736,23 @@ Name the file in the `file` of a `filter_3d`. On a camera's entity it changes wh
 | `at.own` | the four numbers of the component |
 | `color_at ( uv )` | the color anywhere in the picture |
 | `distance_at ( uv )` | how many meters in front of the camera the solid surface there is; sky is as far as the camera sees, or farther |
+| `mark_at ( uv )` | the number of the nearest thing there with a `mark_3d`, seen or hidden; 0 when there is none |
+| `mark_distance_at ( uv )` | how far away that thing is |
 | `picture_at ( uv )` | the component's picture, as its file holds it |
+
+A `mark_3d` with a `number` from 1 to 63 on a mesh, model or sprite lets a filter find it, even behind a wall. This one shows hidden enemies marked 1 in red and draws a line around things marked 2:
+
+```
+float3 filter ( float3 color, filter_place at ) {
+	if ( mark_at ( at.uv ) == 1u && mark_distance_at ( at.uv ) > distance_at ( at.uv ) + 0.1 )
+		return lerp ( color, float3 ( 1.0, 0.1, 0.1 ), 0.6 );
+	float2 step = 2.0 / at.size;
+	bool near = mark_at ( at.uv + float2 ( step.x, 0.0 ) ) == 2u || mark_at ( at.uv - float2 ( step.x, 0.0 ) ) == 2u || mark_at ( at.uv + float2 ( 0.0, step.y ) ) == 2u || mark_at ( at.uv - float2 ( 0.0, step.y ) ) == 2u;
+	return near && mark_at ( at.uv ) != 2u ? float3 ( 1.0, 0.8, 0.2 ) : color;
+}
+```
+
+Marked things are drawn once more when a filter reads marks, and not otherwise. See-through ones and particles are not found, and a mark belongs to its entity alone, not to its children.
 
 A saved file is used at once, and a mistake is named in the Console while the last working code goes on. A filter reads no other pictures and has no other values. Using `distance_at` draws the solid things of the view once more. The Scene view shows no filters.
 
