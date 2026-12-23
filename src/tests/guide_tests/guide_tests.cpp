@@ -213,6 +213,55 @@ void tests::class_arguments_are_deduced_through_aliases ( check& report ) {
 
 }
 
+void tests::class_arguments_come_from_bases ( check& report ) {
+
+	language_runs ( R"(
+		template < class... types > struct joined : types... { using types::operator ( )...; };
+		template < class type > struct base { type value; };
+		template < class type, class last > struct held : base < type > { last end; };
+		constexpr int power ( int n ) { int made = 1; while ( n-- > 0 ) made *= 10; return made; }
+		template < int count > struct sized { };
+		template < class type > struct clock {
+			static constexpr int digits = [ ] { return 2; } ( );
+			using steps = sized < power ( digits ) >;
+			type value;
+			clock ( ) : value ( 1 ) { }
+			explicit clock ( type given ) : value ( given ) { }
+		};
+		int failed ( ) {
+			joined calls { [ ] ( int a ) { return a + 1; }, [ ] ( const char* text ) { return text [ 0 ] - 'a'; } };
+			if ( calls ( 4 ) != 5 || calls ( "c" ) != 2 ) return 1;
+			held two { base < long long > { 7 }, 'x' };
+			if ( two.value != 7 || two.end != 'x' || sizeof ( two ) != 16 ) return 2;
+			clock now ( 3.5 );
+			return sizeof ( now ) == 8 && now.value == 3.5 ? 0 : 3;
+		}
+	)", "[over.match.class.deduct] arguments from the bases of an aggregate, packs of them included, and past an alias that needs a value of the class", report );
+
+}
+
+void tests::constraints_wait_until_the_arguments_fit ( check& report ) {
+
+	language_runs ( R"(
+		template < class type > struct size_of_list;
+		template < class... types > struct list { };
+		template < class... types > struct size_of_list < list < types... > > { static constexpr int value = sizeof... ( types ); };
+		template < class type > constexpr int size_of_list_v = size_of_list < type >::value;
+		template < int count > struct span {
+			int made = 0;
+			template < class type, int... places > requires ( size_of_list_v < type > == count ) constexpr span ( int*, const type&, list < char [ places ]... >* ) : made ( 1 ) { }
+			template < class... types > constexpr span ( int*, types... ) : made ( 2 ) { }
+		};
+		int failed ( ) {
+			int value = 0;
+			span < 2 > one ( &value, 3, 4 );
+			span < 1 > two ( &value, 3 );
+			return one.made == 2 && two.made == 2 ? 0 : 1;
+		}
+	)", "[over.match.viable] a constraint is looked at only when the call has as many arguments as the function needs", report );
+
+}
+
 void tests::guide_tests ( suite& into ) {
 
 	into.add ( "constructor_templates_deduce_and_forward", constructor_templates_deduce_and_forward );
@@ -223,5 +272,7 @@ void tests::guide_tests ( suite& into ) {
 	into.add ( "noexcept_asks_what_an_expression_calls", noexcept_asks_what_an_expression_calls );
 	into.add ( "parameters_are_seen_after_their_list", parameters_are_seen_after_their_list );
 	into.add ( "class_arguments_are_deduced_through_aliases", class_arguments_are_deduced_through_aliases );
+	into.add ( "class_arguments_come_from_bases", class_arguments_come_from_bases );
+	into.add ( "constraints_wait_until_the_arguments_fit", constraints_wait_until_the_arguments_fit );
 
 }

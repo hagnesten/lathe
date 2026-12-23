@@ -458,23 +458,24 @@ int32_t code::overloads_from_template ( translation& t, int32_t template_index, 
 bool code::overloads_viable ( translation& t, int32_t function_index, const operand* object, const operand* arguments, int32_t count, stock::list < argument_fit >& fits ) {
 
 	const function& one = t.functions [ function_index ];
+	uint32_t flags = one.flags;
 	const type_entry type = types_at ( t.types, one.type );
 
-	if ( ( t.converting && ( one.flags & FUNCTION_EXPLICIT ) ) || ( count > type.count && !type.variadic ) )
-		return false;
-
-	if ( !concepts_function_holds ( t, function_index ) )
+	if ( ( t.converting && ( flags & FUNCTION_EXPLICIT ) ) || ( count > type.count && !type.variadic ) )
 		return false;
 
 	for ( int32_t i = count; i < type.count; i++ )
 		if ( i >= one.defaults_first.count ( ) || one.defaults_first [ i ] < 0 )
 			return false;
 
+	if ( !concepts_function_holds ( t, function_index ) )
+		return false;
+
 	if ( object ) {
 
 		argument_fit made;
 
-		if ( calls_is_member ( t, function_index ) && ( one.flags & FUNCTION_CONSTRUCTOR ) == 0 ) {
+		if ( calls_is_member ( t, function_index ) && ( flags & FUNCTION_CONSTRUCTOR ) == 0 ) {
 
 			made = overloads_object_fit ( t, *object, function_index );
 

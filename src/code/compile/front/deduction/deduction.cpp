@@ -713,7 +713,7 @@ bool code::deduction_argument ( translation& t, int32_t pattern, const operand& 
 
 }
 
-bool code::deduction_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type, int32_t& pack_position ) {
+bool code::deduction_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type, int32_t& pack_position, int32_t* needed ) {
 
 	replay_state before;
 	specifiers given;
@@ -729,6 +729,11 @@ bool code::deduction_function_pattern ( translation& t, int32_t template_index, 
 
 	type = named.type;
 	pack_position = named.deduced_pack;
+
+	for ( int32_t i = 0; needed && i < named.parameter_types.count ( ); i++ )
+		if ( i != pack_position && ( i >= named.defaults_first.count ( ) || named.defaults_first [ i ] < 0 ) )
+			*needed = i + 1;
+
 	templates_restore ( t, before );
 
 	return fine && types_kind ( t.types, type ) == type_kind::FUNCTION;
@@ -815,6 +820,32 @@ bool code::deduction_defaults ( translation& t, int32_t template_index, stock::l
 
 }
 
+bool code::deduction_spread ( translation& t, int32_t pattern, const operand* arguments, int32_t count, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	deduced_packs gathered;
+
+	deduction_packs ( t, pattern, gathered.packs );
+
+	if ( gathered.packs.empty ( ) )
+		return true;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		stock::list < template_argument > local = bound;
+		stock::list < uint8_t > local_known = known;
+
+		for ( int32_t pack : gathered.packs )
+			local_known [ pack ] = 0;
+
+		if ( !deduction_argument ( t, pattern, arguments [ i ], local, local_known ) || !deduction_element ( gathered, local, local_known, bound, known ) )
+			return false;
+
+	}
+
+	return deduction_gather ( t, gathered, bound, known );
+
+}
+
 bool code::deduction_match ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
 
 	stock::list < template_parameter > parameters = t.templates [ template_index ].parameters;
@@ -875,8 +906,9 @@ bool code::deduction_match ( translation& t, int32_t template_index, const templ
 
 		int32_t type = 0;
 		int32_t pack_position = -1;
+		int32_t needed = 0;
 
-		if ( !deduction_function_pattern ( t, template_index, bound.data ( ), known.data ( ), type, pack_position ) )
+		if ( !deduction_function_pattern ( t, template_index, bound.data ( ), known.data ( ), type, pack_position, &needed ) || count < needed )
 			return false;
 
 		const type_entry function_type = types_at ( t.types, type );
@@ -894,34 +926,8 @@ bool code::deduction_match ( translation& t, int32_t template_index, const templ
 
 		}
 
-		if ( pack_position >= 0 && pack_position < function_type.count ) {
-
-			int32_t pattern = t.types.lists [ function_type.first + pack_position ];
-			deduced_packs gathered;
-
-			deduction_packs ( t, pattern, gathered.packs );
-
-			if ( !gathered.packs.empty ( ) ) {
-
-				for ( int32_t j = pack_position; j < count; j++ ) {
-
-					stock::list < template_argument > local = bound;
-					stock::list < uint8_t > local_known = known;
-
-					for ( int32_t pack : gathered.packs )
-						local_known [ pack ] = 0;
-
-					if ( !deduction_argument ( t, pattern, arguments [ j ], local, local_known ) || !deduction_element ( gathered, local, local_known, bound, known ) )
-						return false;
-
-				}
-
-				if ( !deduction_gather ( t, gathered, bound, known ) )
-					return false;
-
-			}
-
-		}
+		if ( pack_position >= 0 && pack_position < function_type.count && !deduction_spread ( t, t.types.lists [ function_type.first + pack_position ], arguments + pack_position, count - pack_position, bound, known ) )
+			return false;
 
 	}
 

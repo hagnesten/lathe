@@ -134,6 +134,7 @@ void code::guides_aliases ( translation& t, int32_t class_template ) {
 
 	const template_entry holder = t.templates [ class_template ];
 	int32_t start = t.at;
+	int32_t failures = t.quiet_failures;
 
 	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
 
@@ -148,9 +149,11 @@ void code::guides_aliases ( translation& t, int32_t class_template ) {
 
 			int32_t type = declarations_type_id ( t );
 
-			if ( type != 0 )
-				t.symbols [ scopes_declare ( t, t.current, name, symbol_kind::TYPE ) ].type = type;
+			if ( type == 0 || t.quiet_failures > failures )
+				type = types_dependent ( t.types );
 
+			t.symbols [ scopes_declare ( t, t.current, name, symbol_kind::TYPE ) ].type = type;
+			t.quiet_failures = failures;
 			t.at = end;
 
 		}
@@ -330,6 +333,45 @@ int32_t code::guides_built ( translation& t, int32_t template_index, const guide
 
 }
 
+bool code::guides_bases ( translation& t, int32_t first, const stock::list < operand >& arguments, int32_t& next, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	for ( t.at = first; next < arguments.count ( ); next++ ) {
+
+		int32_t type = 0;
+
+		while ( read_is ( t, KEYWORD_PUBLIC ) || read_is ( t, KEYWORD_PROTECTED ) || read_is ( t, KEYWORD_PRIVATE ) || read_is ( t, KEYWORD_VIRTUAL ) )
+			t.at++;
+
+		if ( !qualify_type ( t, type ) )
+			return false;
+
+		if ( read_take_mark ( t, "..." ) ) {
+
+			int32_t from = next;
+
+			next = arguments.count ( );
+
+			return deduction_spread ( t, type, arguments.data ( ) + from, next - from, bound, known );
+
+		}
+
+		if ( !deduction_argument ( t, type, arguments [ next ], bound, known ) )
+			return false;
+
+		if ( !read_take_mark ( t, "," ) ) {
+
+			next++;
+
+			return true;
+
+		}
+
+	}
+
+	return true;
+
+}
+
 int32_t code::guides_fields ( translation& t, const guides_wanted& wanted, const stock::list < operand >& arguments, int32_t place ) {
 
 	int32_t class_template = wanted.class_template;
@@ -346,6 +388,9 @@ int32_t code::guides_fields ( translation& t, const guides_wanted& wanted, const
 	t.current = templates_bind_placeholders ( t, class_template, nullptr, nullptr );
 	t.pattern = true;
 	t.lenient = true;
+
+	if ( holder.bases_first >= 0 )
+		fine = guides_bases ( t, holder.bases_first, arguments, next, bound, known );
 
 	for ( t.at = holder.first + 1; fine && next < arguments.count ( ) && t.at < holder.end - 1; ) {
 

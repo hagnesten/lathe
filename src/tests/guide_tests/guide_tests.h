@@ -20,6 +20,10 @@ namespace tests {
 
 	void class_arguments_are_deduced_through_aliases ( check& report );
 
+	void class_arguments_come_from_bases ( check& report );
+
+	void constraints_wait_until_the_arguments_fit ( check& report );
+
 	void guide_tests ( suite& into );
 
 }
