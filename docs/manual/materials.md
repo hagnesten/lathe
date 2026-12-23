@@ -37,6 +37,7 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `offset` | 0 0 | slides the pictures; 1 is a whole picture |
 | `edges` | `repeat` | `clamp` holds the pictures' last pixels past their edges, so a cut-out blade of grass has no line across its top |
 | `packing` | `fine` | how its pictures are [packed](#packed-pictures): `fine`, `small` or `plain` |
+| `flat_picture` | `own` | which picture a 2D entity with one of its own shows: `own`, or the `material`'s; see [below](#materials-in-2d) |
 | `cutout` | 0 | parts less opaque than this are cut away, from the surface and from its shadow |
 | `blend` | `solid` | `solid` whatever the opacity of its picture, `see_through` by its opacity, or `add`, which adds its light to what is behind |
 | `sides` | `front` | which sides of a `see_through` or `add` surface show, `front` or `both`; a solid surface shows both |
@@ -438,7 +439,7 @@ surface paint ( surface made, surface_place at ) {
 
 `surface_picture` reads the entity's own picture at another place, and in 3D the material's. In 2D `at.world` is the place in the scene, with the entity's depth as its third number, and `at.own` holds the four numbers of `material_2d.own`. A sprite on a sheet has its frame in the picture's own coordinates, so a place moved far enough shows the frame beside it.
 
-There is no light from all around in 2D, so `metal`, `rough`, bumps, coats and layers change nothing by themselves; 2D lights fall on the result as on any sprite. `cutout` cuts holes, `blend add` adds light, and anything else blends by its opacity. A sprite keeps its own picture, and a plain shape shows the material's `picture`, with `tiling` and `offset`. Each run of neighbors with one material and the same `own` is one draw call, and drawing it asks for a call apart from the plain sprites around it.
+There is no light from all around in 2D, so `metal`, `rough`, bumps, coats and layers change nothing by themselves; 2D lights fall on the result as on any sprite. `cutout` cuts holes, `blend add` adds light, and anything else blends by its opacity. A plain shape shows the material's `picture`, with `tiling` and `offset`. A sprite, tile map or ribbon keeps its own picture unless the material says `flat_picture material`: then a sprite shows the material's in full where its frame would be, a tile map shows it in each cell and a ribbon runs it along the outline. Each run of neighbors with one material and the same `own` is one draw call, and drawing it asks for a call apart from the plain sprites around it.
 
 **Use on selected** in the Material view and `material_use` give a 2D entity a `material_2d`.
 

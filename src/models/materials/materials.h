@@ -15,7 +15,7 @@
 #define MATERIAL_WORN 7
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 46
+#define MATERIAL_FIELDS 47
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -39,6 +39,13 @@ namespace models {
 
 		REPEAT,
 		CLAMP
+
+	};
+
+	enum class material_flat : int32_t {
+
+		OWN,
+		MATERIAL
 
 	};
 
@@ -115,6 +122,7 @@ namespace models {
 		material_sides sides = material_sides::FRONT;
 		material_edges edges = material_edges::REPEAT;
 		material_packing packing = material_packing::FINE;
+		material_flat flat_picture = material_flat::OWN;
 		stock::text pictures [ MATERIAL_PICTURES ];
 		stock::text layers [ MATERIAL_LAYERS ];
 		float layer_edge = 0.0f;

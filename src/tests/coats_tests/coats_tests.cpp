@@ -373,6 +373,46 @@ void tests::coats_draw_in_a_coarse_view ( check& report ) {
 
 }
 
+void tests::coats_material_chooses_the_picture ( check& report ) {
+
+	lineup_bench bench;
+
+	if ( !lineup_start ( report, bench ) )
+		return;
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) ) {
+
+		stock::list < uint8_t > pixels;
+		stock::list < uint8_t > coins;
+		stock::list < uint8_t > leaves;
+		world::entity one = lineup_sprite ( bench, 0.0, 0.0, 0.0, "leaf.png" );
+		const float size [ 2 ] = { 4.0f, 4.0f };
+
+		lineup_put ( bench.game, one, bench.game.types.scale_2d, size, 8 );
+		report.expect ( coats_draw ( bench, on, leaves ), "a leaf draws" );
+		coats_write ( bench, "own.material", "lathe material 1\npicture \"coin.png\"\n" );
+		coats_write ( bench, "coin.material", "lathe material 1\npicture \"coin.png\"\nflat_picture material\n" );
+		coats_wear ( bench, one, "own.material", { } );
+		report.expect ( coats_draw ( bench, on, pixels ), "and draws with a material that has a picture" );
+		report.same ( coats_differ ( leaves, pixels, 2 ), 0, "its own wins" );
+		coats_wear ( bench, one, "coin.material", { } );
+		report.expect ( coats_draw ( bench, on, pixels ), "unless the material says so" );
+
+		world::world_destroy ( bench.game, one );
+		one = lineup_sprite ( bench, 0.0, 0.0, 0.0, "coin.png" );
+		lineup_put ( bench.game, one, bench.game.types.scale_2d, size, 8 );
+		report.expect ( coats_draw ( bench, on, coins ), "a coin draws" );
+		report.same ( coats_differ ( coins, pixels, 2 ), 0, "then it looks like a sprite with that picture" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( bench.root );
+
+}
+
 void tests::coats_add_light ( check& report ) {
 
 	lineup_bench bench;
@@ -414,6 +454,7 @@ void tests::coats_tests ( suite& into ) {
 	into.add ( "coats_mistake_keeps_the_last_code", coats_mistake_keeps_the_last_code );
 	into.add ( "coats_are_cut_by_stencils", coats_are_cut_by_stencils );
 	into.add ( "coats_draw_in_a_coarse_view", coats_draw_in_a_coarse_view );
+	into.add ( "coats_material_chooses_the_picture", coats_material_chooses_the_picture );
 	into.add ( "coats_add_light", coats_add_light );
 
 }

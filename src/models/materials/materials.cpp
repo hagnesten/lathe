@@ -52,7 +52,8 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "vary_size", material_kind::NUMBER, __builtin_offsetof ( material, vary_size ), 1, 0.0f, 0.9f, "How much the seed may grow or shrink the picture; 0.5 is by half" },
 	{ "vary_turn", material_kind::NUMBER, __builtin_offsetof ( material, vary_turn ), 1, 0.0f, 180.0f, "How many degrees the seed may turn the picture either way" },
 	{ "vary_place", material_kind::NUMBER, __builtin_offsetof ( material, vary_place ), 1, 0.0f, 1.0f, "How far the seed may slide the picture; 1 is anywhere" },
-	{ "shading", material_kind::SHADING, 0, 1, 0.0f, 0.0f, "A .shade file whose respond function says how it answers each light; empty is the engine's own" }
+	{ "shading", material_kind::SHADING, 0, 1, 0.0f, 0.0f, "A .shade file whose respond function says how it answers each light; empty is the engine's own" },
+	{ "flat_picture", material_kind::CHOICE, __builtin_offsetof ( material, flat_picture ), 1, 0.0f, 0.0f, "The picture a 2D entity that has one of its own shows: its own, or this material's", { "own", "material" } }
 
 };
 

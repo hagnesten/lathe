@@ -46,6 +46,8 @@ namespace tests {
 
 	void coats_draw_in_a_coarse_view ( check& report );
 
+	void coats_material_chooses_the_picture ( check& report );
+
 	void coats_add_light ( check& report );
 
 	void coats_tests ( suite& into );

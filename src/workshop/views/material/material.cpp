@@ -35,7 +35,8 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Glass", { "glass", "bend", "thick" }, 3 },
 	{ "Wind", { "sway", "flutter" }, 2 },
 	{ "Layers", { "layer1", "layer2", "layer3", "layers", "layer_edge" }, 5 },
-	{ "Painted on items", { "cover", "worn", "worn_edge", "vary_size", "vary_turn", "vary_place" }, 6 }
+	{ "Painted on items", { "cover", "worn", "worn_edge", "vary_size", "vary_turn", "vary_place" }, 6 },
+	{ "In 2D", { "flat_picture" }, 1 }
 };
 
 void workshop::views_material ( shell& made ) {

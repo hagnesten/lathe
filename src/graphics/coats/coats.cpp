@@ -73,7 +73,8 @@ constinit const char* const graphics::coats_source =
 	"\n"
 	"pixel float4 coat_pixel ( coat_to_pixel from ) {\n"
 	"\tbool plain = mesh_coat.rest.z > 0.5;\n"
-	"\tfloat2 uv = plain ? coat_shape ( from.uv ) : from.uv;\n"
+	"\tbool edged = plain && mesh_coat.rest.z < 2.5;\n"
+	"\tfloat2 uv = edged ? coat_shape ( from.uv ) : from.uv;\n"
 	"\tsurface_place at;\n"
 	"\tsurface made;\n"
 	"\tat.world = float3 ( mesh_coat.place.z + from.position.x * mesh_coat.place.x, mesh_coat.place.w - from.position.y * mesh_coat.place.y, mesh_coat.rest.y );\n"
@@ -106,7 +107,7 @@ constinit const char* const graphics::coats_source =
 	"\tfloat share = saturate ( made.color.a );\n"
 	"\tif ( mesh_material.surface.w > 0.0 )\n"
 	"\t\tshare = share < mesh_material.surface.w ? 0.0 : worn.a;\n"
-	"\tif ( plain )\n"
+	"\tif ( edged )\n"
 	"\t\tshare = share * coat_edge ( uv );\n"
 	"\tshare = share * stencil_share ( from.position.xy, mesh_coat.cut );\n"
 	"\tfloat3 shown = coat_shown ( made.color.rgb + made.glow );\n"
@@ -118,16 +119,16 @@ bool graphics::coats_begin ( coat_shelf& shelf, gpu::device on ) {
 	shelf = coat_shelf ( );
 	shelf.on = on;
 
-	gpu::sampler* made [ 4 ] = { &shelf.crisp, &shelf.smooth, &shelf.repeat, &shelf.clamp };
+	gpu::sampler* made [ 5 ] = { &shelf.crisp, &shelf.smooth, &shelf.repeat, &shelf.clamp, &shelf.crisp_repeat };
 
-	for ( int32_t i = 0; i < 4; i++ ) {
+	for ( int32_t i = 0; i < 5; i++ ) {
 
 		gpu::sampler_desc desc;
 
-		desc.larger = i == 0 ? gpu::filter::NEAREST : gpu::filter::LINEAR;
+		desc.larger = i == 0 || i == 4 ? gpu::filter::NEAREST : gpu::filter::LINEAR;
 		desc.smaller = desc.larger;
 		desc.between_mips = desc.larger;
-		desc.u = i == 2 ? gpu::address::REPEAT : gpu::address::CLAMP;
+		desc.u = i == 2 || i == 4 ? gpu::address::REPEAT : gpu::address::CLAMP;
 		desc.v = desc.u;
 		desc.name = "coats";
 		*made [ i ] = gpu::sampler_make ( on, desc );
@@ -143,7 +144,7 @@ bool graphics::coats_begin ( coat_shelf& shelf, gpu::device on ) {
 
 void graphics::coats_end ( coat_shelf& shelf ) {
 
-	const gpu::sampler made [ 4 ] = { shelf.crisp, shelf.smooth, shelf.repeat, shelf.clamp };
+	const gpu::sampler made [ 5 ] = { shelf.crisp, shelf.smooth, shelf.repeat, shelf.clamp, shelf.crisp_repeat };
 
 	for ( coat_look& one : shelf.looks ) {
 
@@ -530,6 +531,7 @@ int32_t graphics::coats_use ( coat_shelf& shelf, const coat_wish& wish, const fl
 	made.place [ 1 ] = unit;
 	made.place [ 2 ] = wish.across [ 0 ] - transform [ 4 ] * unit;
 	made.place [ 3 ] = wish.across [ 1 ] + transform [ 5 ] * unit;
+	made.form = look.look.flat_picture == models::material_flat::MATERIAL && !look.look.pictures [ 0 ].empty ( ) ? coat_form::WHOLE : coat_form::PICTURE;
 	made.time = wish.time;
 	made.depth = wish.depth;
 	stock::bytes_copy ( made.own, wish.own, sizeof ( made.own ) );
@@ -793,7 +795,7 @@ bool graphics::coats_sprites ( coat_shelf& shelf, sprite_drawer& drawer, gpu::co
 		if ( !fine || low >= high )
 			continue;
 
-		gpu::bind_set set = coats_set ( shelf, shelf.looks [ use.look ], batch.page, use.form != coat_form::PICTURE ? shelf.repeat : crisp ? shelf.crisp : shelf.smooth );
+		gpu::bind_set set = coats_set ( shelf, shelf.looks [ use.look ], batch.page, use.form != coat_form::PICTURE ? ( crisp ? shelf.crisp_repeat : shelf.repeat ) : crisp ? shelf.crisp : shelf.smooth );
 
 		fine = set.value && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, high - low, 0, low );
 		drawer.draws++;
@@ -809,7 +811,11 @@ bool graphics::coats_fan ( coat_shelf& shelf, fan_drawer& drawer, gpu::commands 
 	if ( count <= 0 )
 		return true;
 
-	if ( !coats_start ( shelf, list, drawer.gate.plain, camera, use, cut, layer ) )
+	coat_use plain = use;
+
+	plain.form = coat_form::PICTURE;
+
+	if ( !coats_start ( shelf, list, drawer.gate.plain, camera, plain, cut, layer ) )
 		return false;
 
 	gpu::bind_set set = coats_set ( shelf, shelf.looks [ use.look ], page, crisp ? shelf.crisp : shelf.smooth );

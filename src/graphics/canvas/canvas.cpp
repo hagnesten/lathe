@@ -391,7 +391,12 @@ void graphics::canvas_sprite_placed ( canvas& paint, const sprite& one, bool cri
 
 bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp, const char* normals ) {
 
-	int32_t at = pictures_full ( paint.pictures, paint.on, path, paint.content_root );
+	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+	const stock::text* worn = canvas_coat_picture ( paint );
+	int32_t at = pictures_full ( paint.pictures, paint.on, worn ? *worn : path, paint.content_root );
+
+	if ( worn )
+		window = whole;
 
 	if ( at < 0 || size [ 0 ] <= 0.0f || size [ 1 ] <= 0.0f )
 		return false;
@@ -752,7 +757,8 @@ bool graphics::canvas_game_mesh ( canvas& paint, const stock::text& path, const 
 	if ( !points || !corners || count < 3 )
 		return false;
 
-	int32_t at = canvas_skins_start ( paint ) ? pictures_full ( paint.pictures, paint.on, path, paint.content_root ) : -1;
+	const stock::text* worn = canvas_coat_picture ( paint );
+	int32_t at = canvas_skins_start ( paint ) ? pictures_full ( paint.pictures, paint.on, worn ? *worn : path, paint.content_root ) : -1;
 
 	if ( at < 0 )
 		return false;
@@ -2472,6 +2478,15 @@ void graphics::canvas_coat ( canvas& paint, const coat_wish* wish ) {
 
 }
 
+const stock::text* graphics::canvas_coat_picture ( const canvas& paint ) {
+
+	if ( paint.coat < 0 || paint.coats.uses [ paint.coat ].form == coat_form::PICTURE )
+		return nullptr;
+
+	return &paint.coats.looks [ paint.coats.uses [ paint.coat ].look ].look.pictures [ 0 ];
+
+}
+
 bool graphics::canvas_coat_shape ( canvas& paint, const shape& placed ) {
 
 	if ( ( placed.kind != shape_kind::BOX && placed.kind != shape_kind::ELLIPSE ) || placed.outline > 0.0f || placed.radius > 0.0f )
@@ -2505,8 +2520,10 @@ bool graphics::canvas_coat_shape ( canvas& paint, const shape& placed ) {
 	for ( int32_t c = 0; c < 4; c++ )
 		one.tint [ c ] = placed.color [ c ];
 
-	paint.coat = paint.coats.uses.count ( );
-	paint.coats.uses.push ( use );
+	if ( !stock::bytes_equal ( &paint.coats.uses.back ( ), &use, sizeof ( use ) ) )
+		paint.coats.uses.push ( use );
+
+	paint.coat = paint.coats.uses.count ( ) - 1;
 
 	int32_t first = paint.sprites.requests.count ( );
 

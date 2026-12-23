@@ -26,7 +26,8 @@ namespace graphics {
 
 		PICTURE,
 		BOX,
-		ROUND
+		ROUND,
+		WHOLE
 
 	};
 
@@ -135,6 +136,7 @@ namespace graphics {
 		gpu::sampler crisp;
 		gpu::sampler smooth;
 		gpu::sampler repeat;
+		gpu::sampler crisp_repeat;
 		gpu::sampler clamp;
 		stock::list < coat_look > looks;
 		stock::list < coat_code > codes;

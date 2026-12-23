@@ -463,6 +463,8 @@ namespace graphics {
 
 	void canvas_coat ( canvas& paint, const coat_wish* wish );
 
+	const stock::text* canvas_coat_picture ( const canvas& paint );
+
 	bool canvas_coat_shape ( canvas& paint, const shape& placed );
 
 	bool canvas_stencil_open ( canvas& paint );
