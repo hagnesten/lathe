@@ -545,6 +545,9 @@ SOURCES = \
 	src/graphics/standing/standing.cpp \
 	src/graphics/steadying/steadying.cpp \
 	src/graphics/stencils/stencils.cpp \
+	src/graphics/stills/paths/paths.cpp \
+	src/graphics/stills/rays/rays.cpp \
+	src/graphics/stills/scenes/scenes.cpp \
 	src/graphics/streaks/streaks.cpp \
 	src/graphics/surrounds/surrounds.cpp \
 	src/graphics/texels/texels.cpp \
@@ -1870,6 +1873,7 @@ SOURCES = \
 	src/tests/stencil_tests/stencil_tests.cpp \
 	src/tests/step_tests/step_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
+	src/tests/stills_tests/stills_tests.cpp \
 	src/tests/stl_tests/stl_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/stopping_tests/stopping_tests.cpp \
@@ -2839,6 +2843,9 @@ HEADERS = \
 	src/graphics/standing/standing.h \
 	src/graphics/steadying/steadying.h \
 	src/graphics/stencils/stencils.h \
+	src/graphics/stills/paths/paths.h \
+	src/graphics/stills/rays/rays.h \
+	src/graphics/stills/scenes/scenes.h \
 	src/graphics/streaks/streaks.h \
 	src/graphics/surrounds/surrounds.h \
 	src/graphics/texels/texels.h \
@@ -4189,6 +4196,7 @@ HEADERS = \
 	src/tests/stencil_tests/stencil_tests.h \
 	src/tests/step_tests/step_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
+	src/tests/stills_tests/stills_tests.h \
 	src/tests/stl_tests/stl_tests.h \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/stopping_tests/stopping_tests.h \

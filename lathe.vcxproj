@@ -540,6 +540,9 @@
     <ClCompile Include="src\graphics\standing\standing.cpp" />
     <ClCompile Include="src\graphics\steadying\steadying.cpp" />
     <ClCompile Include="src\graphics\stencils\stencils.cpp" />
+    <ClCompile Include="src\graphics\stills\paths\paths.cpp" />
+    <ClCompile Include="src\graphics\stills\rays\rays.cpp" />
+    <ClCompile Include="src\graphics\stills\scenes\scenes.cpp" />
     <ClCompile Include="src\graphics\streaks\streaks.cpp" />
     <ClCompile Include="src\graphics\surrounds\surrounds.cpp" />
     <ClCompile Include="src\graphics\texels\texels.cpp" />
@@ -1837,6 +1840,7 @@
     <ClCompile Include="src\tests\stencil_tests\stencil_tests.cpp" />
     <ClCompile Include="src\tests\step_tests\step_tests.cpp" />
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp" />
+    <ClCompile Include="src\tests\stills_tests\stills_tests.cpp" />
     <ClCompile Include="src\tests\stl_tests\stl_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\stopping_tests\stopping_tests.cpp" />
@@ -2806,6 +2810,9 @@
     <ClInclude Include="src\graphics\standing\standing.h" />
     <ClInclude Include="src\graphics\steadying\steadying.h" />
     <ClInclude Include="src\graphics\stencils\stencils.h" />
+    <ClInclude Include="src\graphics\stills\paths\paths.h" />
+    <ClInclude Include="src\graphics\stills\rays\rays.h" />
+    <ClInclude Include="src\graphics\stills\scenes\scenes.h" />
     <ClInclude Include="src\graphics\streaks\streaks.h" />
     <ClInclude Include="src\graphics\surrounds\surrounds.h" />
     <ClInclude Include="src\graphics\texels\texels.h" />
@@ -4142,6 +4149,7 @@
     <ClInclude Include="src\tests\stencil_tests\stencil_tests.h" />
     <ClInclude Include="src\tests\step_tests\step_tests.h" />
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h" />
+    <ClInclude Include="src\tests\stills_tests\stills_tests.h" />
     <ClInclude Include="src\tests\stl_tests\stl_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\stopping_tests\stopping_tests.h" />

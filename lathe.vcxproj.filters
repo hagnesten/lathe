@@ -1738,6 +1738,18 @@
     <Filter Include="src\graphics\stencils">
       <UniqueIdentifier>{E5658595-93C2-73B1-042E-05011A56CAD7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\stills">
+      <UniqueIdentifier>{C4C83003-C246-FA6D-EFCA-41BACB523714}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\stills\paths">
+      <UniqueIdentifier>{67A133F8-0F63-987B-6C91-BF11253738A8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\stills\rays">
+      <UniqueIdentifier>{3A9C8939-E5EF-922D-39B9-E9DCEAEA1CC5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\stills\scenes">
+      <UniqueIdentifier>{E94B1231-AAF0-1B79-66C5-25AF12D7B7D1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\streaks">
       <UniqueIdentifier>{476FAF2D-D608-A1CA-E10E-90AF558E6AC0}</UniqueIdentifier>
     </Filter>
@@ -6079,6 +6091,9 @@
     <Filter Include="src\tests\stepping_tests">
       <UniqueIdentifier>{5A61654B-20B5-298B-6B49-E1450185DD62}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\stills_tests">
+      <UniqueIdentifier>{B007BF7E-31DB-CFEB-668F-CF6F1BB5B2A7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stl_tests">
       <UniqueIdentifier>{1C402D5A-118C-8E6C-62EA-E8B65BEA2976}</UniqueIdentifier>
     </Filter>
@@ -8927,6 +8942,15 @@
     </ClCompile>
     <ClCompile Include="src\graphics\stencils\stencils.cpp">
       <Filter>src\graphics\stencils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\stills\paths\paths.cpp">
+      <Filter>src\graphics\stills\paths</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\stills\rays\rays.cpp">
+      <Filter>src\graphics\stills\rays</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\stills\scenes\scenes.cpp">
+      <Filter>src\graphics\stills\scenes</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\streaks\streaks.cpp">
       <Filter>src\graphics\streaks</Filter>
@@ -12819,6 +12843,9 @@
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
       <Filter>src\tests\stepping_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\stills_tests\stills_tests.cpp">
+      <Filter>src\tests\stills_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stl_tests\stl_tests.cpp">
       <Filter>src\tests\stl_tests</Filter>
     </ClCompile>
@@ -15721,6 +15748,15 @@
     </ClInclude>
     <ClInclude Include="src\graphics\stencils\stencils.h">
       <Filter>src\graphics\stencils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\stills\paths\paths.h">
+      <Filter>src\graphics\stills\paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\stills\rays\rays.h">
+      <Filter>src\graphics\stills\rays</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\stills\scenes\scenes.h">
+      <Filter>src\graphics\stills\scenes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\streaks\streaks.h">
       <Filter>src\graphics\streaks</Filter>
@@ -19729,6 +19765,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h">
       <Filter>src\tests\stepping_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stills_tests\stills_tests.h">
+      <Filter>src\tests\stills_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stl_tests\stl_tests.h">
       <Filter>src\tests\stl_tests</Filter>
