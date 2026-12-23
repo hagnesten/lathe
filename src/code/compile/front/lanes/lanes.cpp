@@ -1,4 +1,5 @@
 #include "code/compile/front/lanes/lanes.h"
+#include "code/compile/back/machine/machine.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lower/lower.h"
@@ -304,6 +305,26 @@ constinit const code::lanes_function code::lanes_functions [ LANES_COUNT ] = {
 	{ "_mm_cvtsi128_si64", lanes_way::MADE, IR_LANES_66 | IR_LANES_STORED | 0x7E },
 	{ "_mm_move_epi64", lanes_way::MADE, LANES_WIDEN_DOUBLE },
 	{ "_mm_setl_epi64", lanes_way::MADE, LANES_WIDEN_DOUBLE },
+	{ "_mm_fmadd_ss", lanes_way::FUSED, 0xA9, LANES_FUSED_SINGLE },
+	{ "_mm_fmadd_ps", lanes_way::FUSED, 0xA8, LANES_FUSED_SINGLE },
+	{ "_mm_fmadd_sd", lanes_way::FUSED, 0xA9, LANES_FUSED_DOUBLE },
+	{ "_mm_fmadd_pd", lanes_way::FUSED, 0xA8, LANES_FUSED_DOUBLE },
+	{ "_mm_fmsub_ss", lanes_way::FUSED, 0xAB, LANES_FUSED_SINGLE },
+	{ "_mm_fmsub_ps", lanes_way::FUSED, 0xAA, LANES_FUSED_SINGLE },
+	{ "_mm_fmsub_sd", lanes_way::FUSED, 0xAB, LANES_FUSED_DOUBLE },
+	{ "_mm_fmsub_pd", lanes_way::FUSED, 0xAA, LANES_FUSED_DOUBLE },
+	{ "_mm_fnmadd_ss", lanes_way::FUSED, 0xAD, LANES_FUSED_SINGLE },
+	{ "_mm_fnmadd_ps", lanes_way::FUSED, 0xAC, LANES_FUSED_SINGLE },
+	{ "_mm_fnmadd_sd", lanes_way::FUSED, 0xAD, LANES_FUSED_DOUBLE },
+	{ "_mm_fnmadd_pd", lanes_way::FUSED, 0xAC, LANES_FUSED_DOUBLE },
+	{ "_mm_fnmsub_ss", lanes_way::FUSED, 0xAF, LANES_FUSED_SINGLE },
+	{ "_mm_fnmsub_ps", lanes_way::FUSED, 0xAE, LANES_FUSED_SINGLE },
+	{ "_mm_fnmsub_sd", lanes_way::FUSED, 0xAF, LANES_FUSED_DOUBLE },
+	{ "_mm_fnmsub_pd", lanes_way::FUSED, 0xAE, LANES_FUSED_DOUBLE },
+	{ "_mm_fmaddsub_ps", lanes_way::FUSED, 0xA6, LANES_FUSED_SINGLE },
+	{ "_mm_fmaddsub_pd", lanes_way::FUSED, 0xA6, LANES_FUSED_DOUBLE },
+	{ "_mm_fmsubadd_ps", lanes_way::FUSED, 0xA7, LANES_FUSED_SINGLE },
+	{ "_mm_fmsubadd_pd", lanes_way::FUSED, 0xA7, LANES_FUSED_DOUBLE },
 	{ "_mm_sfence", lanes_way::FENCED },
 	{ "_mm_lfence", lanes_way::FENCED },
 	{ "_mm_prefetch", lanes_way::SKIPPED }
@@ -421,6 +442,28 @@ int32_t code::lanes_shift ( translation& t, const lanes_function& called, int32_
 
 }
 
+int32_t code::lanes_fuse ( translation& t, const lanes_function& called, const stock::list < int32_t >& given ) {
+
+	const int32_t bytes [ 8 ] = { 0xC4, 0xE2, called.byte, called.form, 0xC2, 0x0F, 0x11, 0x00 };
+	int32_t slot = lower_slot ( t, 16, 16 );
+	stock::list < int32_t > values = given;
+	ir_listing listing;
+
+	for ( int32_t one : bytes )
+		listing.bytes.push ( static_cast < uint8_t > ( one ) );
+
+	for ( int32_t i = 0; i < given.count ( ); i++ )
+		listing.inputs.push ( MACHINE_XMM0 + i );
+
+	listing.inputs.push ( MACHINE_RAX );
+	listing.clobbers = 1u << MACHINE_XMM0;
+	values.push ( slot );
+	ir_list ( *lower_function ( t ), stock::move ( listing ), values );
+
+	return lower_load ( t, ir_type::V128, slot );
+
+}
+
 int32_t code::lanes_value ( translation& t, const lanes_function& called, ir_type result, const stock::list < int32_t >& given, int32_t place ) {
 
 	int32_t a = given.empty ( ) ? -1 : given [ 0 ];
@@ -461,6 +504,7 @@ int32_t code::lanes_value ( translation& t, const lanes_function& called, ir_typ
 		case lanes_way::LOADED: return lanes_again ( t, called.form, byte, lower_load ( t, ir_type::V128, a ) );
 		case lanes_way::LOADED_LOW: return lanes_again ( t, called.form, byte, lanes_widen ( t, called.part, lower_load ( t, called.part, a ) ) );
 		case lanes_way::SHIFTED: return lanes_shift ( t, called, a, b, place );
+		case lanes_way::FUSED: return lanes_fuse ( t, called, given );
 
 		case lanes_way::SWAPPED_LOW: {
 

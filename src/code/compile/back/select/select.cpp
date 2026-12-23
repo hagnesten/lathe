@@ -484,7 +484,9 @@ void code::select_listing ( select_state& s, const ir_instruction& one ) {
 
 	for ( int32_t i = 0; i < inputs; i++ ) {
 
-		select_emit ( s, machine_op::COPY, 8, machine_register ( listing.inputs [ i ], 8 ), machine_register ( given [ i ], 8 ) );
+		uint8_t width = listing.inputs [ i ] >= MACHINE_XMM0 ? 16 : 8;
+
+		select_emit ( s, machine_op::COPY, width, machine_register ( listing.inputs [ i ], width ), machine_register ( given [ i ], width ) );
 		reads |= 1u << listing.inputs [ i ];
 
 	}

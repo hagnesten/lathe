@@ -196,6 +196,53 @@ void tests::lanes_refuse_bytes_that_are_not_constant ( check& report ) {
 
 }
 
+void tests::lanes_multiply_and_add_with_one_rounding ( check& report ) {
+
+	const char* letters =
+		LANES_FLOATS
+		"extern \"C\" { __m128 _mm_setr_ps ( float, float, float, float ); __m128 _mm_fmadd_ps ( __m128, __m128, __m128 ); __m128 _mm_fmsub_ps ( __m128, __m128, __m128 ); __m128 _mm_fnmadd_ps ( __m128, __m128, __m128 ); __m128 _mm_fnmsub_ps ( __m128, __m128, __m128 );\n"
+		"__m128 _mm_fmaddsub_ps ( __m128, __m128, __m128 ); __m128 _mm_fmsubadd_ps ( __m128, __m128, __m128 ); __m128 _mm_fmsub_ss ( __m128, __m128, __m128 ); }\n"
+		"int fused ( ) { unsigned int a = 1, b, c = 0, d; asm ( \"cpuid\" : \"+a\" ( a ), \"=b\" ( b ), \"+c\" ( c ), \"=d\" ( d ) ); return c >> 12 & 1; }\n"
+		"float lane ( int which, int k ) {\n\t__m128 a = _mm_setr_ps ( 1 + 0x1p-12f, 2, 3, 4 ), b = _mm_setr_ps ( 1 + 0x1p-12f, 5, 6, 7 ), c = _mm_setr_ps ( 1, 10, 100, 1000 );\n"
+		"\t__m128 all [ 7 ] = { _mm_fmadd_ps ( a, b, c ), _mm_fmsub_ps ( a, b, c ), _mm_fnmadd_ps ( a, b, c ), _mm_fnmsub_ps ( a, b, c ), _mm_fmaddsub_ps ( a, b, c ), _mm_fmsubadd_ps ( a, b, c ), _mm_fmsub_ss ( a, b, c ) };\n\treturn all [ which ].m128_f32 [ k ];\n}\n";
+	const float left = 0x1p-11f + 0x1p-24f;
+	const float right [ 7 ] [ 4 ] = {
+		{ 2.0f + 0x1p-11f, 20.0f, 118.0f, 1028.0f },
+		{ left, 0.0f, -82.0f, -972.0f },
+		{ -left, 0.0f, 82.0f, 972.0f },
+		{ -2.0f - 0x1p-11f, -20.0f, -118.0f, -1028.0f },
+		{ left, 20.0f, -82.0f, 1028.0f },
+		{ 2.0f + 0x1p-11f, 0.0f, 118.0f, -972.0f },
+		{ left, 2.0f, 3.0f, 4.0f }
+	};
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using none_int = int32_t ( * ) ( );
+		using two_int = float ( * ) ( int32_t, int32_t );
+
+		if ( reinterpret_cast < none_int > ( back_function ( program, "fused()" ) ) ( ) == 0 ) {
+
+			report.skip ( "this processor has no FMA instructions" );
+
+		} else {
+
+			int32_t wrong = 0;
+
+			for ( int32_t i = 0; i < 28; i++ )
+				wrong += reinterpret_cast < two_int > ( back_function ( program, "lane(int,int)" ) ) ( i / 4, i % 4 ) != right [ i / 4 ] [ i % 4 ];
+
+			report.same ( wrong, 0, "the last bit of the product is still there after 1 is taken away, and addsub takes away in the even lanes" );
+
+		}
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::lanes_tests ( suite& into ) {
 
 	into.add ( "lanes_do_arithmetic_on_four_numbers", lanes_do_arithmetic_on_four_numbers );
@@ -204,5 +251,6 @@ void tests::lanes_tests ( suite& into ) {
 	into.add ( "lanes_shift_by_constants_and_counts", lanes_shift_by_constants_and_counts );
 	into.add ( "lanes_pass_through_calls_and_loops", lanes_pass_through_calls_and_loops );
 	into.add ( "lanes_refuse_bytes_that_are_not_constant", lanes_refuse_bytes_that_are_not_constant );
+	into.add ( "lanes_multiply_and_add_with_one_rounding", lanes_multiply_and_add_with_one_rounding );
 
 }

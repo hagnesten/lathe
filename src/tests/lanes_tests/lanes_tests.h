@@ -16,6 +16,8 @@ namespace tests {
 
 	void lanes_refuse_bytes_that_are_not_constant ( check& report );
 
+	void lanes_multiply_and_add_with_one_rounding ( check& report );
+
 	void lanes_tests ( suite& into );
 
 }
