@@ -30,7 +30,7 @@ const play::tilework_file* play::tilework_find ( const char* path ) {
 	made->full = full;
 
 	if ( content::mounting_load ( full, bytes ) != os::file_error::NONE )
-		made->problem = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( full ).get ( ) );
+		made->problem = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
 	else if ( !tilework_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made->rules, made->problem ) )
 		made->rules = tilework_rules ( );
 

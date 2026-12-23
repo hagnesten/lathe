@@ -106,7 +106,7 @@ const play::graining_kit* play::graining_kit_find ( const char* path ) {
 	if ( !named )
 		bytes.add ( reinterpret_cast < const uint8_t* > ( sim::kinds_starter ), stock::length ( sim::kinds_starter ) );
 	else if ( content::mounting_load ( full, bytes ) != os::file_error::NONE )
-		made->problem = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( full ).get ( ) );
+		made->problem = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
 
 	if ( made->problem.empty ( ) )
 		sim::kinds_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made->kit, made->problem );

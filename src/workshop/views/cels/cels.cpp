@@ -26,7 +26,10 @@ void workshop::views_cels ( shell& made ) {
 	stock::text wanted;
 	int32_t box = gui::panel ( ui, "cels", gui::tone::PANEL, made.look.space_small, made.look.space );
 
+	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ box ].id );
+
 	gui::grow ( ui, box, 1.0f );
+	shown.narrow = last && last->width < CELS_VIEW_NARROW;
 
 	if ( !views_cels_read ( made, shown ) ) {
 
@@ -165,7 +168,7 @@ void workshop::views_cels_clips ( shell& made, const cels_shown& shown, stock::t
 	int32_t side = gui::column ( ui, "cels clips", made.look.space_small );
 	stock::text typed;
 
-	gui::size ( ui, side, CELS_VIEW_LIST, 0.0f );
+	gui::size ( ui, side, shown.narrow ? CELS_VIEW_LIST_NARROW : CELS_VIEW_LIST, 0.0f );
 	gui::label ( ui, "Clips", gui::tone::TEXT_DIM );
 
 	int32_t list = gui::scroller ( ui, "cels clip rows" );
@@ -235,14 +238,14 @@ void workshop::views_cels_clip ( shell& made, const cels_shown& shown, stock::te
 
 	}
 
-	if ( views_cels_named ( made, "cels clip name", "Clip", clip.name.get ( ), CELS_VIEW_NAME, typed ) && !typed.empty ( ) && !( typed == clip.name ) ) {
+	if ( views_cels_named ( made, "cels clip name", "Clip", clip.name.get ( ), CELS_VIEW_NAME, shown.narrow, typed ) && !typed.empty ( ) && !( typed == clip.name ) ) {
 
 		wanted = views_cels_line ( made, "cels_clip" ).text ( "name", clip.name ).text ( "rename", typed ).take ( );
 		made.cels.clip = typed;
 
 	}
 
-	if ( views_cels_number ( made, "cels clip rate", "Rate", static_cast < double > ( clip.rate ), 0.1, rate ) )
+	if ( views_cels_number ( made, "cels clip rate", "Rate", static_cast < double > ( clip.rate ), 0.1, shown.narrow, rate ) )
 		wanted = views_cels_line ( made, "cels_clip" ).text ( "name", clip.name ).real ( "rate", rate ).take ( );
 
 	for ( int32_t i = 0; i < 3; i++ )
@@ -253,10 +256,14 @@ void workshop::views_cels_clip ( shell& made, const cels_shown& shown, stock::te
 	if ( gui::choice ( ui, "cels clip way", ways [ static_cast < int32_t > ( clip.way ) ].get ( ), ways, picked ) && picked >= 0 && picked != static_cast < int32_t > ( clip.way ) )
 		wanted = views_cels_line ( made, "cels_clip" ).text ( "name", clip.name ).text ( "way", stock::text ( play::cel_way_word ( static_cast < play::cel_way > ( picked ) ) ) ).take ( );
 
-	gui::size ( ui, way, CELS_VIEW_NAME, 0.0f );
-	gui::space ( ui, "cels clip rest", 1.0f );
+	gui::size ( ui, way, shown.narrow ? CELS_VIEW_WAY_NARROW : CELS_VIEW_NAME, made.look.control_height );
 
-	if ( shell_button ( made, "Start with it", "cels_use" ) )
+	if ( !shown.narrow )
+		gui::space ( ui, "cels clip rest", 1.0f );
+
+	bool start = shown.narrow ? shell_icon_tool ( made, "Start with it", "cels_use", gui::glyph::PIN, gui::tone::NONE ) : shell_button ( made, "Start with it", "cels_use" );
+
+	if ( start )
 		wanted = views_cels_line ( made, "cels_use" ).text ( "clip", clip.name ).take ( );
 
 	if ( shell_icon_tool ( made, "Remove the clip", "cels_remove", gui::glyph::REMOVE, gui::tone::NONE ) )
@@ -288,13 +295,14 @@ void workshop::views_cels_step ( shell& made, const cels_shown& shown, stock::te
 
 	}
 
-	if ( views_cels_number ( made, "cels step hold", "Hold", static_cast < double > ( step.hold ), 0.05, hold ) )
+	if ( views_cels_number ( made, "cels step hold", "Hold", static_cast < double > ( step.hold ), 0.05, shown.narrow, hold ) )
 		wanted = views_cels_line ( made, "cels_step" ).text ( "clip", clip.name ).number ( "step", at ).real ( "hold", hold ).take ( );
 
-	if ( views_cels_named ( made, "cels step event", "Event", step.event.get ( ), CELS_VIEW_NAME, typed ) && !( typed == step.event ) )
+	if ( views_cels_named ( made, "cels step event", "Event", step.event.get ( ), CELS_VIEW_NAME, shown.narrow, typed ) && !( typed == step.event ) )
 		wanted = views_cels_line ( made, "cels_step" ).text ( "clip", clip.name ).number ( "step", at ).text ( "event", typed ).take ( );
 
-	gui::space ( ui, "cels step rest", 1.0f );
+	if ( !shown.narrow )
+		gui::space ( ui, "cels step rest", 1.0f );
 
 	if ( shell_icon_tool ( made, "Take the step out", "cels_clip", gui::glyph::REMOVE, gui::tone::NONE, clip.steps.count ( ) > 1 ) && views_cels_frames ( clip, at, -1, frames ) )
 		wanted = views_cels_line ( made, "cels_clip" ).text ( "name", clip.name ).text ( "frames", frames ).take ( );
@@ -321,7 +329,7 @@ void workshop::views_cels_points ( shell& made, const cels_shown& shown, stock::
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 
-	if ( views_cels_named ( made, "cels point name", "Point", made.cels.point.get ( ), 0.0f, typed ) && !typed.empty ( ) && !( typed == CELS_VIEW_PIVOT ) ) {
+	if ( views_cels_named ( made, "cels point name", "Point", made.cels.point.get ( ), 0.0f, shown.narrow, typed ) && !typed.empty ( ) && !( typed == CELS_VIEW_PIVOT ) ) {
 
 		made.cels.point = typed;
 		wanted = views_cels_line ( made, "cels_point" ).number ( "frame", frame ).text ( "name", typed ).text ( "x", stock::text ( "0.5" ) ).text ( "y", stock::text ( "0.5" ) ).take ( );
@@ -495,35 +503,47 @@ workshop::action_line workshop::views_cels_line ( const shell& made, const char*
 
 }
 
-bool workshop::views_cels_named ( shell& made, const char* key, const char* name, const char* value, float width, stock::text& typed ) {
+bool workshop::views_cels_named ( shell& made, const char* key, const char* name, const char* value, float width, bool narrow, stock::text& typed ) {
 
 	gui::context& ui = made.ui;
 
-	gui::label ( ui, name, gui::tone::TEXT_DIM );
+	if ( !narrow )
+		gui::label ( ui, name, gui::tone::TEXT_DIM );
 
 	int32_t field = ui.nodes.count ( );
 	bool kept = gui::field_kept ( gui::text_field ( ui, key, value, typed ) );
 
-	if ( width > 0.0f )
-		gui::size ( ui, field, width, 0.0f );
+	if ( width > 0.0f && !narrow )
+		gui::size ( ui, field, width, made.look.control_height );
 	else
 		gui::grow ( ui, field, 1.0f );
+
+	if ( narrow ) {
+
+		gui::field_hint ( ui, field, name );
+		gui::tip ( ui, field, name );
+
+	}
 
 	return kept;
 
 }
 
-bool workshop::views_cels_number ( shell& made, const char* key, const char* name, double value, double step, double& typed ) {
+bool workshop::views_cels_number ( shell& made, const char* key, const char* name, double value, double step, bool narrow, double& typed ) {
 
 	gui::context& ui = made.ui;
 	double shown = stock::round ( value * 1000.0 ) / 1000.0;
 
-	gui::label ( ui, name, gui::tone::TEXT_DIM );
+	if ( !narrow )
+		gui::label ( ui, name, gui::tone::TEXT_DIM );
 
 	int32_t field = ui.nodes.count ( );
 	int32_t done = gui::number ( ui, key, stock::writer ( ).real ( shown ).get ( ), shown, step, typed );
 
-	gui::size ( ui, field, CELS_VIEW_NUMBER, 0.0f );
+	gui::size ( ui, field, narrow ? CELS_VIEW_NUMBER_NARROW : CELS_VIEW_NUMBER, made.look.control_height );
+
+	if ( narrow )
+		gui::tip ( ui, field, name );
 
 	if ( ui.nodes [ field ].hovered && !ui.nodes [ field ].focused )
 		made.cursor = SHELL_CURSOR_ACROSS;

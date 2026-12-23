@@ -14,8 +14,12 @@
 #define CELS_VIEW_GRIP 8.0f
 #define CELS_VIEW_MARK 5.0f
 #define CELS_VIEW_NUMBER 72.0f
+#define CELS_VIEW_NUMBER_NARROW 52.0f
+#define CELS_VIEW_WAY_NARROW 88.0f
 #define CELS_VIEW_NAME 128.0f
 #define CELS_VIEW_LIST 168.0f
+#define CELS_VIEW_LIST_NARROW 96.0f
+#define CELS_VIEW_NARROW 640.0f
 #define CELS_VIEW_LABEL 48.0f
 #define CELS_VIEW_LEAST 160.0f
 #define CELS_VIEW_PIVOT "pivot"
@@ -39,6 +43,7 @@ namespace workshop {
 		stock::text problem;
 		const play::cel_sheet* sheet = nullptr;
 		int32_t clip = -1;
+		bool narrow = false;
 
 	};
 
@@ -66,9 +71,9 @@ namespace workshop {
 
 	action_line views_cels_line ( const shell& made, const char* action );
 
-	bool views_cels_named ( shell& made, const char* key, const char* name, const char* value, float width, stock::text& typed );
+	bool views_cels_named ( shell& made, const char* key, const char* name, const char* value, float width, bool narrow, stock::text& typed );
 
-	bool views_cels_number ( shell& made, const char* key, const char* name, double value, double step, double& typed );
+	bool views_cels_number ( shell& made, const char* key, const char* name, double value, double step, bool narrow, double& typed );
 
 	cels_box views_cels_place ( const shell& made, int32_t node );
 

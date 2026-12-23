@@ -28,7 +28,7 @@ const play::cel_file* play::cel_find ( const char* path ) {
 	made->full = full;
 
 	if ( content::mounting_load ( full, bytes ) != os::file_error::NONE )
-		made->problem = stock::writer ( ).add ( "cannot read " ).add ( full ).take ( );
+		made->problem = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 	else if ( !cel_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made->made, made->problem ) )
 		made->made = cel_sheet ( );
 
