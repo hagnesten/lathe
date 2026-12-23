@@ -774,6 +774,8 @@ void tests::solids_game_effects ( world::world& in, world::entity eye, world::en
 	lathe::motion_3d motion;
 	lathe::fog_3d fog;
 	lathe::decal_3d mark;
+	lathe::surround_3d room;
+	lathe::cloud_3d clouds;
 	lathe::mesh_3d shine;
 	lathe::position place;
 	lathe::rotation turn;
@@ -781,6 +783,12 @@ void tests::solids_game_effects ( world::world& in, world::entity eye, world::en
 	world::entity laid = world::world_create ( in );
 
 	creases.reach = 0.4f * more;
+	creases.bounce = 0.3f * more;
+	room.size = { 6.0f + more, 5.0f, 9.0f };
+	room.light = 0.3f * more;
+	clouds.cover = 0.25f * more;
+	clouds.steps = 8;
+	clouds.shadow = 0.0f;
 	mirror.strength = 0.3f * more;
 	focus.distance = 2.0f * more;
 	focus.blur = 4.0f;
@@ -796,10 +804,12 @@ void tests::solids_game_effects ( world::world& in, world::entity eye, world::en
 	world::cells_put ( in, eye, in.types.focus_3d, focus );
 	world::cells_put ( in, eye, in.types.motion_3d, motion );
 	world::cells_put ( in, floor, in.types.fog_3d, fog );
+	world::cells_put ( in, floor, in.types.cloud_3d, clouds );
 	world::cells_put ( in, floor, in.types.mesh_3d, shine );
 	world::cells_put ( in, laid, in.types.position, place );
 	world::cells_put ( in, laid, in.types.rotation, turn );
 	world::cells_put ( in, laid, in.types.decal_3d, mark );
+	world::cells_put ( in, laid, in.types.surround_3d, room );
 
 }
 
@@ -940,7 +950,7 @@ void tests::solids_games_compare ( check& report, gpu::device on, bool effects, 
 
 		}
 
-		report.expect ( fine && apart == 0 && changes > alone.count ( ) / 4, stock::writer ( ).add ( where ).add ( ", game " ).number ( i + 1 ).add ( " of three on one canvas looks as it does alone, with its own lights, shadows, exposure, smoothing, wind, shared color and liquid" ).add ( effects ? ", and with creases, mirrors, focus, motion, fog and a decal in two of them: " : ": " ).number ( apart ).add ( " values differ, the worst by " ).number ( worst ).add ( "; " ).number ( changes ).add ( " differ from the game beside it" ).take ( ).get ( ) );
+		report.expect ( fine && apart == 0 && changes > alone.count ( ) / 4, stock::writer ( ).add ( where ).add ( ", game " ).number ( i + 1 ).add ( " of three on one canvas looks as it does alone, with its own lights, shadows, exposure, smoothing, wind, shared color and liquid" ).add ( effects ? ", and with creases that throw light, mirrors, a room, focus, motion, fog, clouds and a decal in two of them: " : ": " ).number ( apart ).add ( " values differ, the worst by " ).number ( worst ).add ( "; " ).number ( changes ).add ( " differ from the game beside it" ).take ( ).get ( ) );
 
 	}
 
