@@ -362,20 +362,45 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				field.kind = model_kind::BUFFER;
 
-			} else {
+				if ( kind.arguments.count ( ) != 1 )
+					continue;
 
-				int32_t found_enum = -1;
+				const type_ref& item = unit.types [ kind.arguments [ 0 ] ];
+				int32_t listed = model_find_text ( enums, item.name, one.space );
 
-				for ( int32_t e = 0; e < enums.count ( ); e++ ) {
+				if ( item.is_pointer || item.is_reference || item.name == "lathe::text" || item.name == "lathe::buffer" ) {
 
-					stock::writer qualified;
+					fail ( one.file, member.line, member.column, member.name.get ( ), " is a list of ", item.is_pointer || item.is_reference ? "pointers or references; a list holds plain data" : "stored text or lists; a list holds plain data" );
 
-					qualified.add ( one.space ).add ( "::" ).add ( kind.name );
-
-					if ( enums [ e ] == kind.name || enums [ e ] == qualified.get ( ) )
-						found_enum = e;
+					continue;
 
 				}
+
+				if ( item.name == "lathe::entity" ) {
+
+					field.item = model_kind::ENTITY;
+
+				} else if ( item.name == "lathe::asset" ) {
+
+					field.item = model_kind::ASSET;
+
+				} else if ( listed >= 0 ) {
+
+					field.item = enum_kinds [ listed ];
+					field.choices = enum_choices [ listed ];
+
+				} else if ( !model_scalar ( item.name, field.item ) ) {
+
+					field.item_record = model_find_type ( out, item.name, one.space );
+
+					if ( field.item_record != MODEL_NONE )
+						field.item = model_kind::RECORD;
+
+				}
+
+			} else {
+
+				int32_t found_enum = model_find_text ( enums, kind.name, one.space );
 
 				if ( found_enum >= 0 ) {
 
@@ -1257,6 +1282,20 @@ int32_t code::model_find_type ( const model& in, const stock::text& name, const 
 	}
 
 	return MODEL_NONE;
+
+}
+
+int32_t code::model_find_text ( const stock::list < stock::text >& in, const stock::text& name, const stock::text& space ) {
+
+	stock::writer qualified;
+
+	qualified.add ( space ).add ( "::" ).add ( name );
+
+	for ( int32_t i = in.count ( ) - 1; i >= 0; i-- )
+		if ( in [ i ] == name || in [ i ] == qualified.get ( ) )
+			return i;
+
+	return -1;
 
 }
 

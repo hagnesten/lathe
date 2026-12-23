@@ -201,6 +201,31 @@ void world::scene_write_field ( const world& in, const field_record& field, cons
 
 }
 
+void world::scene_write_held ( const world& in, const field_record& field, const uint8_t* at, stock::lines_writer& out ) {
+
+	if ( !field_lists ( field ) ) {
+
+		scene_write_field ( in, field, at, out );
+
+		return;
+
+	}
+
+	store_handle handle;
+	field_record item;
+
+	stock::bytes_copy ( &handle, at, 8 );
+	item.kind = field.item;
+	item.record = field.item_record;
+
+	int32_t size = field_item_size ( in.types, field );
+	int32_t count = size > 0 ? store_size ( in.data, handle ) / size : 0;
+
+	for ( int32_t i = 0; i < count; i++ )
+		scene_write_field ( in, item, store_bytes ( in.data, handle ) + i * size, out );
+
+}
+
 void world::scene_write_value ( const world& in, field_kind kind, const uint8_t* one, stock::lines_writer& out ) {
 
 	switch ( kind ) {
@@ -359,8 +384,8 @@ void world::scene_mark ( const world& in, int32_t type, bool nested, stock::list
 	marked [ type ] |= mark;
 
 	for ( const field_record& field : in.types.types [ type ].fields )
-		if ( field.kind == field_kind::RECORD )
-			scene_mark ( in, field.record, true, marked );
+		if ( field.kind == field_kind::RECORD || field.item == field_kind::RECORD )
+			scene_mark ( in, field.kind == field_kind::RECORD ? field.record : field.item_record, true, marked );
 
 }
 
@@ -485,7 +510,7 @@ void world::scene_write_component ( const world& in, entity one, int32_t type, s
 		path.add ( record->name ).letter ( '.' ).add ( field.name );
 		stock::lines_reference ( out, key );
 		stock::lines_word ( out, path.get ( ) );
-		scene_write_field ( in, field, cell + field.offset, out );
+		scene_write_held ( in, field, cell + field.offset, out );
 		stock::lines_end ( out );
 
 	}
@@ -608,6 +633,15 @@ bool world::scene_join ( scene_reader& reader, stock::text& why ) {
 		}
 
 		uint8_t* cell = world_write ( *reader.into, link.holder, link.type );
+
+		if ( cell && link.listed != SCENE_UNLISTED ) {
+
+			store_handle handle;
+
+			stock::bytes_copy ( &handle, cell + link.listed, 8 );
+			cell = link.offset + 8 <= store_size ( reader.into->data, handle ) ? store_bytes ( reader.into->data, handle ) : nullptr;
+
+		}
 
 		if ( cell )
 			stock::bytes_copy ( cell + link.offset, target, 8 );
@@ -749,12 +783,15 @@ bool world::scene_read_component ( scene_reader& reader, entity holder, const st
 	field_record part;
 	const field_record* field = types_field ( into.types, type, field_name, part );
 
-	if ( ( !field || !cell ) && !reader.loose )
+	int32_t slot = 0;
+	const field_record* listed = field ? nullptr : types_listed ( into.types, type, field_name, slot );
+
+	if ( ( ( !field && !listed ) || !cell ) && !reader.loose )
 		return scene_fail ( reader, "a field that the type does not have" );
 
 	reader.token = 2;
 
-	bool read = field && cell && scene_read_field ( reader, *field, holder, type, field->offset, cell + field->offset );
+	bool read = listed && cell ? scene_read_item ( reader, *listed, holder, type, slot, cell + listed->offset ) : field && cell && ( field_lists ( *field ) ? scene_read_items ( reader, *field, holder, type, cell + field->offset ) : scene_read_field ( reader, *field, holder, type, field->offset, cell + field->offset ) );
 
 	if ( !read && !reader.loose )
 		return false;
@@ -938,7 +975,7 @@ bool world::scene_read_field ( scene_reader& reader, const field_record& field, 
 		if ( !token )
 			return reader.loose || scene_fail ( reader, "a field is missing values" );
 
-		if ( !scene_read_value ( reader, field.kind, *token, scene_link { holder, type, base + i * step, token->reference }, at + i * step ) )
+		if ( !scene_read_value ( reader, field.kind, *token, scene_link { holder, type, base + i * step, token->reference, reader.listed }, at + i * step ) )
 			return false;
 
 	}
@@ -1017,6 +1054,124 @@ bool world::scene_read_held ( scene_reader& reader, field_kind kind, const stock
 	}
 
 	stock::bytes_copy ( one, &handle, 8 );
+
+	return true;
+
+}
+
+bool world::scene_read_items ( scene_reader& reader, const field_record& field, entity holder, int32_t type, uint8_t* at ) {
+
+	int32_t tokens = stock::lines_tokens ( *reader.document, reader.line );
+	const stock::lines_token* first = reader.token + 1 == tokens ? stock::lines_token_at ( *reader.document, reader.line, reader.token ) : nullptr;
+
+	if ( first && first->kind == stock::lines_kind::TEXT && field.item != field_kind::ASSET )
+		return scene_read_field ( reader, field, holder, type, field.offset, at );
+
+	const type_record* nested = types_at ( reader.into->types, field.item_record );
+	int32_t size = field_item_size ( reader.into->types, field );
+	int32_t links = reader.links.count ( );
+	stock::list < uint8_t > bytes;
+	store_handle handle;
+	field_record item;
+	bool fine = size > 0;
+
+	item.kind = field.item;
+	item.record = field.item_record;
+	reader.listed = field.offset;
+
+	while ( fine && reader.token < tokens ) {
+
+		int32_t from = bytes.count ( );
+		int32_t token = reader.token;
+
+		bytes.resize ( from + size );
+
+		if ( nested )
+			stock::bytes_copy ( bytes.data ( ) + from, nested->defaults.data ( ), size );
+
+		fine = scene_read_field ( reader, item, holder, type, from, bytes.data ( ) + from ) && reader.token > token;
+
+	}
+
+	reader.listed = SCENE_UNLISTED;
+
+	if ( !fine ) {
+
+		while ( reader.links.count ( ) > links )
+			reader.links.pop ( );
+
+		return false;
+
+	}
+
+	stock::bytes_copy ( &handle, at, 8 );
+	store_put ( reader.into->data, handle, bytes.data ( ), bytes.count ( ) );
+	stock::bytes_copy ( at, &handle, 8 );
+
+	return true;
+
+}
+
+bool world::scene_read_item ( scene_reader& reader, const field_record& field, entity holder, int32_t type, int32_t slot, const uint8_t* at ) {
+
+	store& data = reader.into->data;
+	int32_t size = field_item_size ( reader.into->types, field );
+	field_record item = field_items ( reader.into->types, field, size );
+	stock::list < uint8_t > bytes;
+	store_handle handle;
+
+	stock::bytes_copy ( &handle, at, 8 );
+
+	if ( size <= 0 || slot >= store_size ( data, handle ) / size )
+		return scene_fail ( reader, "the list has no item with that number" );
+
+	bytes.resize ( size );
+	stock::bytes_copy ( bytes.data ( ), store_bytes ( data, handle ) + slot * size, size );
+	reader.listed = field.offset;
+
+	int32_t links = reader.links.count ( );
+	bool fine = scene_read_field ( reader, item, holder, type, slot * size, bytes.data ( ) );
+
+	reader.listed = SCENE_UNLISTED;
+
+	if ( fine ) {
+
+		stock::bytes_copy ( store_bytes ( data, handle ) + slot * size, bytes.data ( ), size );
+
+		return true;
+
+	}
+
+	while ( reader.links.count ( ) > links )
+		reader.links.pop ( );
+
+	return false;
+
+}
+
+bool world::scene_write_named ( const world& in, entity one, int32_t type, const stock::text& name, stock::lines_writer& out ) {
+
+	const uint8_t* cell = world_read ( in, one, type );
+	field_record part;
+	int32_t slot = 0;
+	const field_record* field = types_field ( in.types, type, name, part );
+	const field_record* listed = field ? nullptr : types_listed ( in.types, type, name, slot );
+
+	if ( cell && field )
+		scene_write_held ( in, *field, cell + field->offset, out );
+
+	if ( !cell || !listed )
+		return cell && field;
+
+	store_handle handle;
+	int32_t size = field_item_size ( in.types, *listed );
+
+	stock::bytes_copy ( &handle, cell + listed->offset, 8 );
+
+	if ( size <= 0 || slot >= store_size ( in.data, handle ) / size )
+		return false;
+
+	scene_write_field ( in, field_items ( in.types, *listed, size ), store_bytes ( in.data, handle ) + slot * size, out );
 
 	return true;
 

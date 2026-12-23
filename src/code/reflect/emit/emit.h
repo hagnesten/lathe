@@ -9,6 +9,8 @@ namespace code {
 
 	void emit_module ( const model& of, stock::writer& out );
 
+	bool emit_waits ( const model& of, int32_t record, const stock::list < uint8_t >& placed );
+
 	void emit_order ( const model& of, stock::list < int32_t >& out );
 
 	void emit_runtime ( stock::writer& out );

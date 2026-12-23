@@ -119,7 +119,7 @@ namespace workshop {
 
 	void journal_unlink ( document& doc, world::entity target, stock::list < journal_op >& out );
 
-	bool journal_links ( const world::world& in, const world::type_record& record, const uint8_t* cell, world::entity target, stock::list < int32_t >& out, int32_t base );
+	bool journal_links ( world::world& in, const world::type_record& record, const uint8_t* cell, world::entity target, uint8_t* into );
 
 	bool journal_fail ( document& doc, const char* what );
 

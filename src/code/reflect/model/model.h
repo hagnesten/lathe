@@ -101,6 +101,8 @@ namespace code {
 		model_kind kind = model_kind::INT32;
 		int32_t count = 1;
 		int32_t record = MODEL_NONE;
+		model_kind item = model_kind::BUFFER;
+		int32_t item_record = MODEL_NONE;
 		stock::text was;
 		uint8_t replicate = 0;
 		stock::text step;
@@ -235,6 +237,8 @@ namespace code {
 	int32_t model_told_type ( model& in, int32_t of, model_told told, const stock::text& system );
 
 	int32_t model_find_type ( const model& in, const stock::text& name, const stock::text& space );
+
+	int32_t model_find_text ( const stock::list < stock::text >& in, const stock::text& name, const stock::text& space );
 
 	bool model_scalar ( const stock::text& name, model_kind& kind );
 

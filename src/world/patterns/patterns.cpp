@@ -1181,6 +1181,15 @@ void world::patterns_copy ( const world& from, const uint8_t* source, world& to,
 					if ( size > 0 )
 						stock::bytes_copy ( store_bytes ( to.data, now ), store_bytes ( from.data, was ), size );
 
+					if ( field_lists ( field ) && size > 0 ) {
+
+						type_record listed;
+
+						listed.fields.push ( field_items ( from.types, field, size ) );
+						patterns_copy ( from, store_bytes ( from.data, was ), to, store_bytes ( to.data, now ), listed, links );
+
+					}
+
 					stock::bytes_copy ( b, &now, 8 );
 
 					break;
@@ -1279,7 +1288,10 @@ bool world::patterns_same ( const world& from, const uint8_t* source, const worl
 
 				int32_t size = store_size ( from.data, x );
 
-				if ( size != store_size ( to.data, y ) || ( size > 0 && !stock::bytes_equal ( store_bytes ( from.data, x ), store_bytes ( to.data, y ), size ) ) )
+				if ( size != store_size ( to.data, y ) )
+					return false;
+
+				if ( size > 0 && field_lists ( field ) ? !patterns_same ( from, store_bytes ( from.data, x ), to, store_bytes ( to.data, y ), field_items ( from.types, field, size ), links ) : size > 0 && !stock::bytes_equal ( store_bytes ( from.data, x ), store_bytes ( to.data, y ), size ) )
 					return false;
 
 				break;

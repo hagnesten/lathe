@@ -171,6 +171,8 @@ namespace world {
 		int32_t offset = 0;
 		int32_t count = 1;
 		int32_t record = TYPES_NONE;
+		field_kind item = field_kind::BUFFER;
+		int32_t item_record = TYPES_NONE;
 		stock::text was;
 		stock::list < stock::text > names;
 		bool color = false;
@@ -420,6 +422,8 @@ namespace world {
 
 	const field_record* types_field ( const type_registry& registry, int32_t type, const stock::text& name, field_record& part );
 
+	const field_record* types_listed ( const type_registry& registry, int32_t type, const stock::text& name, int32_t& slot );
+
 	field_record types_part ( const type_registry& registry, const field_record& field, int32_t at );
 
 	void types_builtin ( type_registry& registry );
@@ -427,6 +431,11 @@ namespace world {
 	void types_add_row ( type_registry& registry, const type_row& row );
 
 	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
+
+	bool field_lists ( const field_record& field );
+	field_record field_items ( const type_registry& registry, const field_record& field, int32_t bytes );
+
+	int32_t field_item_size ( const type_registry& registry, const field_record& field );
 
 	field_record field_make ( const char* name, field_kind kind, int32_t offset, int32_t count = 1, int32_t record = TYPES_NONE );
 

@@ -3627,6 +3627,8 @@ namespace lathe {
 		uint8_t replicate = 0;
 		float step = 0.0f;
 		const char* choices = "";
+		field_kind item = field_kind::BUFFER;
+		int32_t item_record = -1;
 
 	};
 

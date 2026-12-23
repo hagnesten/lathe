@@ -5,6 +5,7 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/parsing/parsing.h"
 
 int32_t world::field_size ( field_kind kind ) {
 
@@ -291,6 +292,12 @@ uint64_t world::types_layout_hash ( const type_registry& registry, const type_re
 		if ( nested )
 			facts.letter ( ':' ).hex ( nested->layout_hash, 16 );
 
+		if ( field.kind == field_kind::BUFFER && field.item != field_kind::BUFFER )
+			facts.letter ( '*' ).add ( field_kind_name ( field.item ) );
+
+		if ( const type_record* item = field.kind == field_kind::BUFFER ? types_at ( registry, field.item_record ) : nullptr )
+			facts.letter ( ':' ).hex ( item->layout_hash, 16 );
+
 		facts.letter ( ';' );
 
 	}
@@ -377,6 +384,29 @@ const world::field_record* world::types_field ( const type_registry& registry, i
 
 }
 
+const world::field_record* world::types_listed ( const type_registry& registry, int32_t type, const stock::text& name, int32_t& slot ) {
+
+	const type_record* record = types_at ( registry, type );
+	int32_t dot = name.find ( "." );
+	const field_record* found = record && dot > 0 ? types_field ( *record, name.part ( 0, dot ).get ( ) ) : nullptr;
+	int64_t at = -1;
+
+	if ( !found || !field_lists ( *found ) )
+		return nullptr;
+
+	for ( int32_t i = dot + 1; i < name.size ( ); i++ )
+		if ( name [ i ] < '0' || name [ i ] > '9' )
+			return nullptr;
+
+	if ( !stock::scan_number ( name.get ( ) + dot + 1, name.size ( ) - dot - 1, at ).fine || at > LATHE_INT32_MOST )
+		return nullptr;
+
+	slot = static_cast < int32_t > ( at );
+
+	return found;
+
+}
+
 world::field_record world::types_part ( const type_registry& registry, const field_record& field, int32_t at ) {
 
 	field_record part = field;
@@ -419,6 +449,8 @@ void world::types_add_row ( type_registry& registry, const type_row& row ) {
 
 		field_record made = field_make ( field.name, field.shape.kind, field.offset, field.shape.count, field.shape.record ? registry.*field.shape.record : TYPES_NONE );
 
+		made.item = field.shape.item;
+		made.item_record = field.shape.item_record ? registry.*field.shape.item_record : TYPES_NONE;
 		made.color = field.options.color;
 		made.asset = field.options.asset;
 		made.layers = field.options.layers;
@@ -446,6 +478,33 @@ void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, fl
 
 	for ( int32_t i = 0; i < 4; i++ )
 		bytes [ offset + i ] = from [ i ];
+
+}
+
+bool world::field_lists ( const field_record& field ) {
+
+	return field.kind == field_kind::BUFFER && field.count == 1 && field.item != field_kind::BUFFER && field.item != field_kind::UINT8 && field.item != field_kind::UINT16;
+
+}
+
+int32_t world::field_item_size ( const type_registry& registry, const field_record& field ) {
+
+	const type_record* nested = field.item == field_kind::RECORD ? types_at ( registry, field.item_record ) : nullptr;
+
+	return field.kind != field_kind::BUFFER || field.item == field_kind::BUFFER ? 0 : nested ? nested->size : field_size ( field.item );
+
+}
+
+world::field_record world::field_items ( const type_registry& registry, const field_record& field, int32_t bytes ) {
+
+	field_record made;
+	int32_t size = field_lists ( field ) ? field_item_size ( registry, field ) : 0;
+
+	made.kind = field.item;
+	made.record = field.item_record;
+	made.count = size > 0 ? bytes / size : 0;
+
+	return made;
 
 }
 

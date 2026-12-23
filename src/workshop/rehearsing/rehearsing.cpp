@@ -130,6 +130,19 @@ void workshop::rehearsing_links ( const world::world& in, const world::type_reco
 
 		const world::type_record* nested = field.kind == world::field_kind::RECORD ? world::types_at ( in.types, field.record ) : nullptr;
 
+		if ( world::field_lists ( field ) ) {
+
+			world::store_handle handle;
+			world::type_record listed;
+
+			stock::bytes_copy ( &handle, cell + field.offset, sizeof ( handle ) );
+			listed.fields.push ( world::field_items ( in.types, field, world::store_size ( in.data, handle ) ) );
+			rehearsing_links ( in, listed, world::store_bytes ( in.data, handle ), family, out );
+
+			continue;
+
+		}
+
 		if ( !nested && field.kind != world::field_kind::ENTITY )
 			continue;
 

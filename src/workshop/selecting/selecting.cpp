@@ -132,8 +132,10 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 	int64_t part = -1;
 	int32_t dot = whole.find ( "." );
 	int32_t type = dot > 0 ? journal_type ( *at.doc, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
+	stock::text name = whole.part ( dot + 1, whole.size ( ) - dot - 1 );
 	world::field_record slot;
-	const world::field_record* found = world::types_field ( in.types, type, whole.part ( dot + 1, whole.size ( ) - dot - 1 ), slot );
+	int32_t item = 0;
+	bool found = world::types_field ( in.types, type, name, slot ) || world::types_listed ( in.types, type, name, item );
 	stock::text said;
 	int32_t set = 0;
 
@@ -157,13 +159,10 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 
 		if ( part >= 0 ) {
 
-			const uint8_t* cell = world::world_read ( in, one, type );
 			stock::lines_writer written;
 
-			if ( !cell )
+			if ( !world::scene_write_named ( in, one, type, name, written ) )
 				continue;
-
-			world::scene_write_field ( in, *found, cell + found->offset, written );
 
 			stock::text now ( written.out.get ( ), written.out.size ( ) );
 

@@ -13,6 +13,7 @@
 #define SCENE_ORDER_MOST 1000000000
 #define SCENE_NONE 0u
 #define SCENE_TOKENS_MOST 0x7fffffff
+#define SCENE_UNLISTED -1
 #define SCENE_MARK_HELD 1
 #define SCENE_MARK_NESTED 2
 
@@ -24,6 +25,7 @@ namespace world {
 		int32_t type = TYPES_NONE;
 		int32_t offset = 0;
 		uint64_t target = 0;
+		int32_t listed = SCENE_UNLISTED;
 
 	};
 
@@ -43,6 +45,7 @@ namespace world {
 		int32_t line = 0;
 		int32_t token = 0;
 		int32_t stop = SCENE_TOKENS_MOST;
+		int32_t listed = SCENE_UNLISTED;
 		stock::table < stock::text, older_shape > shapes;
 		stock::list < older_lines > olds;
 		stock::text problem;
@@ -95,6 +98,8 @@ namespace world {
 	void scene_write_values ( const world& in, const type_record& record, const uint8_t* cell, stock::lines_writer& out );
 
 	void scene_write_field ( const world& in, const field_record& field, const uint8_t* at, stock::lines_writer& out );
+
+	void scene_write_held ( const world& in, const field_record& field, const uint8_t* at, stock::lines_writer& out );
 
 	void scene_write_value ( const world& in, field_kind kind, const uint8_t* one, stock::lines_writer& out );
 
@@ -149,6 +154,12 @@ namespace world {
 	bool scene_read_value ( scene_reader& reader, field_kind kind, const stock::lines_token& token, const scene_link& link, uint8_t* one );
 
 	bool scene_read_held ( scene_reader& reader, field_kind kind, const stock::lines_token& token, uint8_t* one );
+
+	bool scene_read_items ( scene_reader& reader, const field_record& field, entity holder, int32_t type, uint8_t* at );
+
+	bool scene_read_item ( scene_reader& reader, const field_record& field, entity holder, int32_t type, int32_t slot, const uint8_t* at );
+
+	bool scene_write_named ( const world& in, entity one, int32_t type, const stock::text& name, stock::lines_writer& out );
 
 	const stock::lines_token* scene_next ( scene_reader& reader );
 

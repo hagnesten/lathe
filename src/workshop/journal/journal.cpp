@@ -795,9 +795,8 @@ void workshop::journal_unlink ( document& doc, world::entity target, stock::list
 
 			world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 			const uint8_t* cell = one.valid ( ) && one != target && world::scene_of ( in, one ) == doc.scene ? world::world_read ( in, one, type ) : nullptr;
-			stock::list < int32_t > found;
 
-			if ( !cell || !journal_links ( in, record, cell, target, found, 0 ) )
+			if ( !cell || !journal_links ( in, record, cell, target, nullptr ) )
 				continue;
 
 			journal_op op;
@@ -808,8 +807,7 @@ void workshop::journal_unlink ( document& doc, world::entity target, stock::list
 
 			uint8_t* changed = world::world_write ( in, one, type );
 
-			for ( int32_t offset : found )
-				stock::bytes_zero ( changed + offset, sizeof ( world::entity ) );
+			journal_links ( in, record, changed, target, changed );
 
 			op.after = journal_capture ( in, one, type );
 			out.push ( stock::move ( op ) );
@@ -820,24 +818,42 @@ void workshop::journal_unlink ( document& doc, world::entity target, stock::list
 
 }
 
-bool workshop::journal_links ( const world::world& in, const world::type_record& record, const uint8_t* cell, world::entity target, stock::list < int32_t >& out, int32_t base ) {
+bool workshop::journal_links ( world::world& in, const world::type_record& record, const uint8_t* cell, world::entity target, uint8_t* into ) {
+
+	bool found = false;
 
 	for ( const world::field_record& field : record.fields ) {
 
 		const world::type_record* nested = field.kind == world::field_kind::RECORD ? world::types_at ( in.types, field.record ) : nullptr;
 		int32_t width = nested ? nested->size : static_cast < int32_t > ( sizeof ( world::entity ) );
 
+		if ( world::field_lists ( field ) ) {
+
+			world::store_handle handle;
+			world::type_record listed;
+
+			stock::bytes_copy ( &handle, cell + field.offset, sizeof ( handle ) );
+			listed.fields.push ( world::field_items ( in.types, field, world::store_size ( in.data, handle ) ) );
+
+			uint8_t* items = world::store_bytes ( in.data, handle );
+
+			found = journal_links ( in, listed, items, target, into ? items : nullptr ) || found;
+
+			continue;
+
+		}
+
 		if ( !nested && field.kind != world::field_kind::ENTITY )
 			continue;
 
 		for ( int32_t i = 0; i < field.count; i++ ) {
 
-			int32_t offset = base + field.offset + i * width;
+			int32_t offset = field.offset + i * width;
 			world::entity link;
 
 			if ( nested ) {
 
-				journal_links ( in, *nested, cell, target, out, offset );
+				found = journal_links ( in, *nested, cell + offset, target, into ? into + offset : nullptr ) || found;
 
 				continue;
 
@@ -845,17 +861,21 @@ bool workshop::journal_links ( const world::world& in, const world::type_record&
 
 			stock::bytes_copy ( &link, cell + offset, sizeof ( link ) );
 
-			if ( link == target )
-				out.push ( offset );
+			if ( !( link == target ) )
+				continue;
+
+			found = true;
+
+			if ( into )
+				stock::bytes_zero ( into + offset, sizeof ( link ) );
 
 		}
 
 	}
 
-	return !out.empty ( );
+	return found;
 
 }
-
 bool workshop::journal_fail ( document& doc, const char* what ) {
 
 	doc.problem = stock::text ( what ? what : "" );

@@ -16,6 +16,8 @@ namespace world {
 		field_kind kind = field_kind::RECORD;
 		type_slot record = nullptr;
 		int32_t count = 1;
+		field_kind item = field_kind::BUFFER;
+		type_slot item_record = nullptr;
 
 	};
 
@@ -116,9 +118,6 @@ namespace world {
 	template < >
 	inline constexpr row_shape rows_shape < lathe::text > = { field_kind::TEXT };
 
-	template < typename type >
-	inline constexpr row_shape rows_shape < lathe::buffer < type > > = { field_kind::BUFFER };
-
 	template < >
 	inline constexpr row_shape rows_shape < lathe::vector2 > = { field_kind::RECORD, &type_registry::vector2 };
 
@@ -149,8 +148,11 @@ namespace world {
 	template < >
 	inline constexpr row_shape rows_shape < lathe::walker_order > = { field_kind::RECORD, &type_registry::walker_order };
 
+	template < typename type >
+	inline constexpr row_shape rows_shape < lathe::buffer < type > > = { field_kind::BUFFER, nullptr, 1, rows_shape < type >.record || rows_shape < type >.kind != field_kind::RECORD ? rows_shape < type >.kind : field_kind::BUFFER, rows_shape < type >.record };
+
 	template < typename type, int32_t count >
-	inline constexpr row_shape rows_shape < type [ count ] > = { rows_shape < type >.kind, rows_shape < type >.record, count };
+	inline constexpr row_shape rows_shape < type [ count ] > = { rows_shape < type >.kind, rows_shape < type >.record, count, rows_shape < type >.item, rows_shape < type >.item_record };
 
 	template < typename type >
 	extern const field_row rows_fields [ ];

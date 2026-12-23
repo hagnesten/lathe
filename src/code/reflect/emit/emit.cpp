@@ -133,6 +133,12 @@ void code::emit_runtime ( stock::writer& out ) {
 
 }
 
+bool code::emit_waits ( const model& of, int32_t record, const stock::list < uint8_t >& placed ) {
+
+	return record >= 0 && !of.types [ record ].builtin && !placed [ record ];
+
+}
+
 void code::emit_order ( const model& of, stock::list < int32_t >& out ) {
 
 	stock::list < uint8_t > placed;
@@ -150,7 +156,7 @@ void code::emit_order ( const model& of, stock::list < int32_t >& out ) {
 			bool ready = of.types [ i ].of == MODEL_NONE || of.types [ of.types [ i ].of ].builtin || placed [ of.types [ i ].of ];
 
 			for ( const model_field& field : of.types [ i ].fields )
-				if ( field.kind == model_kind::RECORD && field.record >= 0 && !of.types [ field.record ].builtin && !placed [ field.record ] )
+				if ( emit_waits ( of, field.record, placed ) || emit_waits ( of, field.item_record, placed ) )
 					ready = false;
 
 			if ( !ready )
@@ -190,6 +196,12 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 
 		if ( field.record >= 0 )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].record = lathe_type_" ).number ( field.record ).add ( ";\n" );
+
+		if ( field.item != model_kind::BUFFER )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].item = " ).add ( emit_kind_name ( field.item ) ).add ( ";\n" );
+
+		if ( field.item_record >= 0 )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].item_record = lathe_type_" ).number ( field.item_record ).add ( ";\n" );
 
 		if ( !field.was.empty ( ) )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].was = \"" ).add ( field.was ).add ( "\";\n" );

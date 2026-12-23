@@ -104,6 +104,23 @@ void world::record_write_one ( const world& in, const field_record& field, const
 
 			stock::bytes_copy ( &handle, one, 8 );
 
+			if ( field_lists ( field ) ) {
+
+				field_record items = field_items ( in.types, field, store_size ( in.data, handle ) );
+				int32_t size = field_item_size ( in.types, field );
+				const uint8_t* bytes = store_bytes ( in.data, handle );
+
+				stock::json_begin_list ( out );
+
+				for ( int32_t i = 0; i < items.count; i++ )
+					record_write_one ( in, items, bytes + i * size, out );
+
+				stock::json_end ( out );
+
+				break;
+
+			}
+
 			stock::text hex = stock::hex_write ( store_bytes ( in.data, handle ), store_size ( in.data, handle ) );
 
 			stock::json_write_text ( out, hex.get ( ), hex.size ( ) );
@@ -254,6 +271,9 @@ bool world::record_read_field ( record_reader& reader, const field_record& field
 	const type_record* nested = field.kind == field_kind::RECORD ? types_at ( reader.into->types, field.record ) : nullptr;
 	int32_t step = nested ? nested->size : field_size ( field.kind );
 
+	if ( field_lists ( field ) )
+		return record_read_items ( reader, field, at, node );
+
 	if ( field.count == 1 )
 		return record_read_one ( reader, field, at, node );
 
@@ -281,6 +301,52 @@ bool world::record_read_field ( record_reader& reader, const field_record& field
 	}
 
 	return true;
+
+}
+
+bool world::record_read_items ( record_reader& reader, const field_record& field, uint8_t* at, int32_t node ) {
+
+	const stock::json_document& document = *reader.document;
+	const stock::json_node* holder = stock::json_at ( document, node );
+	int32_t size = field_item_size ( reader.into->types, field );
+
+	if ( !holder || holder->kind != stock::json_kind::LIST )
+		return record_fail ( reader, "a list is expected" );
+
+	if ( size <= 0 )
+		return record_fail ( reader, "its type is not known" );
+
+	field_record items = field_items ( reader.into->types, field, 0 );
+	stock::list < uint8_t > bytes;
+	int32_t child = holder->first;
+
+	if ( holder->count > LATHE_INT32_MOST / size )
+		return record_fail ( reader, "there is no room to keep it" );
+
+	bytes.resize ( holder->count * size );
+	items.count = 1;
+
+	for ( int32_t i = 0; i < holder->count; i++ ) {
+
+		if ( !record_read_one ( reader, items, bytes.data ( ) + i * size, child ) )
+			return record_within ( reader, nullptr, i );
+
+		child = document.nodes [ child ].next;
+
+	}
+
+	if ( !reader.placing )
+		return true;
+
+	store_handle handle;
+
+	stock::bytes_copy ( &handle, at, 8 );
+
+	bool stored = store_put ( reader.into->data, handle, bytes.data ( ), bytes.count ( ) );
+
+	stock::bytes_copy ( at, &handle, 8 );
+
+	return stored || record_fail ( reader, "there is no room to keep it" );
 
 }
 

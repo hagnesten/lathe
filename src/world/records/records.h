@@ -38,6 +38,7 @@ namespace world {
 
 	bool record_read_field ( record_reader& reader, const field_record& field, uint8_t* at, int32_t node );
 
+	bool record_read_items ( record_reader& reader, const field_record& field, uint8_t* at, int32_t node );
 	bool record_read_one ( record_reader& reader, const field_record& field, uint8_t* one, int32_t node );
 
 	bool record_read_whole ( record_reader& reader, const field_record& field, int32_t node, uint64_t& out );

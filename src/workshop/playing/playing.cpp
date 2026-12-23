@@ -727,8 +727,10 @@ bool workshop::playing_set ( action_context& at, const action_values& given, act
 	int64_t part = -1;
 	int32_t dot = whole.find ( "." );
 	int32_t type = dot > 0 ? world::types_find ( in.types, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
+	stock::text name = whole.part ( dot + 1, whole.size ( ) - dot - 1 );
 	world::field_record slot;
-	const world::field_record* found = type == TYPES_NONE ? nullptr : world::types_field ( in.types, type, whole.part ( dot + 1, whole.size ( ) - dot - 1 ), slot );
+	int32_t item = 0;
+	bool found = type != TYPES_NONE && ( world::types_field ( in.types, type, name, slot ) || world::types_listed ( in.types, type, name, item ) );
 
 	stock::scan_number ( given.get ( "part" ), stock::length ( given.get ( "part" ) ), part );
 
@@ -757,13 +759,9 @@ bool workshop::playing_set ( action_context& at, const action_values& given, act
 
 		stock::text line = values;
 		world::entity one = world::scenes_find ( in, id );
-		const uint8_t* cell = part >= 0 && one.valid ( ) ? world::world_read ( in, one, type ) : nullptr;
+		stock::lines_writer written;
 
-		if ( cell ) {
-
-			stock::lines_writer written;
-
-			world::scene_write_field ( in, *found, cell + found->offset, written );
+		if ( part >= 0 && one.valid ( ) && world::scene_write_named ( in, one, type, name, written ) ) {
 
 			stock::text now ( written.out.get ( ), written.out.size ( ) );
 
