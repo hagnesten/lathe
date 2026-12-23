@@ -136,6 +136,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn ( diffuse + mirror * 3.14159265 ) * nl;\n"
 	"}\n"
 	"\n"
+	"float mesh_finer ( ) {\n"
+	"\treturn mesh_lamps [ 16u ].x;\n"
+	"}\n"
+	"\n"
 	"uint2 mesh_lamp_cell ( float3 world ) {\n"
 	"\tfloat4 ahead = mesh_lamps [ 36u ];\n"
 	"\tfloat4 grid = mesh_lamps [ 37u ];\n"
@@ -304,7 +308,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tsurface_place at;\n"
 	"\tsurface made;\n"
 	"\tfloat2 uv = from.uv * mesh_material.tiling.xy + mesh_material.tiling.zw;\n"
-	"\tfloat4 worn = sample ( mesh_finish, mesh_picture_filter, uv );\n"
+	"\tfloat4 worn = sample_bias ( mesh_finish, mesh_picture_filter, uv, mesh_finer ( ) );\n"
 	"\tfloat bump_scale = from.finish.z * mesh_material.surface.z;\n"
 	"\tfloat3 n = normalize ( from.normal );\n"
 	"\tat.world = from.world + float3 ( mesh_lamps [ 24u ].w, mesh_lamps [ 25u ].w, mesh_lamps [ 26u ].w );\n"
@@ -315,12 +319,12 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tat.time = mesh_lamps [ 27u ].w;\n"
 	"\tat.own = from.own;\n"
 	"\tat.below = liquid_below ( from );\n"
-	"\tmade.color = from.color * mesh_material.color * sample ( mesh_picture, mesh_picture_filter, uv );\n"
-	"\tmade.bump = ( sample ( mesh_bumps, mesh_picture_filter, uv ).xyz * 2.0 - 1.0 ) * float3 ( bump_scale, bump_scale, 1.0 );\n"
+	"\tmade.color = from.color * mesh_material.color * sample_bias ( mesh_picture, mesh_picture_filter, uv, mesh_finer ( ) );\n"
+	"\tmade.bump = ( sample_bias ( mesh_bumps, mesh_picture_filter, uv, mesh_finer ( ) ).xyz * 2.0 - 1.0 ) * float3 ( bump_scale, bump_scale, 1.0 );\n"
 	"\tmade.metal = from.finish.x * mesh_material.surface.x * worn.b;\n"
 	"\tmade.rough = from.finish.y * mesh_material.surface.y * worn.g;\n"
-	"\tmade.glow = ( from.glow.rgb + mesh_material.glow.rgb ) * sample ( mesh_glow, mesh_picture_filter, uv ).rgb;\n"
-	"\tmade.shade = lerp ( 1.0, sample ( mesh_shade, mesh_picture_filter, uv ).r, from.glow.w + mesh_material.glow.w );\n"
+	"\tmade.glow = ( from.glow.rgb + mesh_material.glow.rgb ) * sample_bias ( mesh_glow, mesh_picture_filter, uv, mesh_finer ( ) ).rgb;\n"
+	"\tmade.shade = lerp ( 1.0, sample_bias ( mesh_shade, mesh_picture_filter, uv, mesh_finer ( ) ).r, from.glow.w + mesh_material.glow.w );\n"
 	"\tmade.coat = mesh_material.coat.x;\n"
 	"\tmade.coat_rough = mesh_material.coat.y;\n"
 	"\tmade.stretch = mesh_material.coat.z;\n"
@@ -394,7 +398,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat slant = facing < 0 ? min ( dot ( smooth, toward ), -0.1 ) : max ( dot ( smooth, toward ), 0.1 );\n"
 	"\tfloat unshaded = 1.0;\n"
 	"\tfloat4 setup = mesh_lamps [ 16u ];\n"
-	"\tif ( setup.x > 0.5 && lobes_lit ( made, facing ) > 0 ) {\n"
+	"\tif ( setup.y > 0.5 && lobes_lit ( made, facing ) > 0 ) {\n"
 	"\t\tuint rings = uint ( setup.y );\n"
 	"\t\tfloat left = 1.0;\n"
 	"\t\tunshaded = 0.0;\n"
@@ -607,7 +611,6 @@ void graphics::meshes_light_head ( const mesh_light& light, float* out ) {
 
 	}
 
-	out [ MESH_LIGHT_SETUP * 4 ] = 1.0f;
 	out [ MESH_LIGHT_SETUP * 4 + 1 ] = static_cast < float > ( light.rings );
 	out [ MESH_LIGHT_SETUP * 4 + 2 ] = 1.0f / stock::max ( light.ring_blend, 0.0001f );
 
@@ -2610,6 +2613,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 2 ] = drawer.grid.touched.empty ( ) ? 0.0f : drawer.grid.flat ? 2.0f : 1.0f;
 	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 3 ] = drawer.grid.start;
 	head [ MESH_LIGHT_BEHIND * 4 + 3 ] = drawer.behind ? static_cast < float > ( drawer.behind->pass.height ) : 0.0f;
+	head [ MESH_LIGHT_SETUP * 4 ] = drawer.finer;
 	shade = lampshades_sun ( drawer, light, head );
 
 	if ( drawer.surfacing )

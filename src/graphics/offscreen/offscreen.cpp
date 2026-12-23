@@ -1,6 +1,7 @@
 #include "graphics/offscreen/offscreen.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
+#include "stock/math/scalar/scalar.h"
 
 bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, const float* clear, offscreen_fill fill, void* given, stock::list < uint8_t >& pixels, stock::text& why, int32_t frames ) {
 
@@ -36,8 +37,9 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 	gpu::texture target = gpu::texture_make ( on, target_desc );
 	gpu::buffer back = gpu::buffer_make ( on, back_desc );
 	bool fine = target.value && back.value;
+	int32_t most = stock::max ( frames, 1 );
 
-	for ( int32_t f = 0; fine && f < frames; f++ ) {
+	for ( int32_t f = 0; fine && f < most; f++ ) {
 
 		canvas_begin ( paint, width, height );
 		gpu::frame_begin ( on );
@@ -66,7 +68,10 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 
 		gpu::frame_end ( on );
 
-		if ( f < frames - 1 )
+		if ( frames == OFFSCREEN_SETTLED )
+			most = offscreen_frames ( paint );
+
+		if ( f < most - 1 )
 			continue;
 
 		pixels.resize ( width * height * 4 );
@@ -82,5 +87,16 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 	gpu::buffer_destroy ( on, back );
 
 	return fine;
+
+}
+
+int32_t graphics::offscreen_frames ( const canvas& paint ) {
+
+	int32_t most = 1;
+
+	for ( const steady_eye& eye : paint.steadied )
+		most = stock::max ( most, eye.places * OFFSCREEN_ROUNDS );
+
+	return most;
 
 }

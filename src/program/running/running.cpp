@@ -229,7 +229,7 @@ bool program::running_shot ( ship::player_state& state, const char* path, bool r
 	options.backend = reference ? gpu::backend_kind::REFERENCE : gpu::backend_kind::VULKAN;
 
 	gpu::device on = gpu::device_open ( options, why );
-	bool drawn = gpu::device_valid ( on ) && graphics::offscreen_draw ( on, state.game.width, state.game.height, clear, running_fill, &state, pixels, why );
+	bool drawn = gpu::device_valid ( on ) && graphics::offscreen_draw ( on, state.game.width, state.game.height, clear, running_fill, &state, pixels, why, OFFSCREEN_SETTLED );
 
 	if ( gpu::device_valid ( on ) )
 		gpu::device_close ( on );

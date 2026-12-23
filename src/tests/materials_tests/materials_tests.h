@@ -17,6 +17,7 @@ namespace tests {
 		graphics::mesh_light light;
 		stock::vector3 eye = { 0.0f, 0.0f, 3.0f };
 		const char* later = nullptr;
+		int32_t later_from = 1;
 		int32_t frame = 0;
 		stock::list < models::material_shared > shared;
 		graphics::wind_state wind;

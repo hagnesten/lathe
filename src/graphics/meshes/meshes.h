@@ -475,6 +475,7 @@ namespace graphics {
 		int32_t draws = 0;
 		int64_t triangles = 0;
 		detail_settings detail;
+		float finer = 0.0f;
 		detail_view details;
 		notes said;
 		stock::text problem;

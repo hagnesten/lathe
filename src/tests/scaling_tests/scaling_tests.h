@@ -29,6 +29,18 @@ namespace tests {
 
 	void scaling_enlarges_along_edges ( check& report );
 
+	void scaling_tilt ( graphics::mesh_item& pane, float turn );
+
+	double scaling_apart ( const stock::list < uint8_t >& a, const stock::list < uint8_t >& b );
+
+	void scaling_fills_in_over_frames ( check& report );
+
+	void scaling_forgets_what_changed ( check& report );
+
+	void scaling_keeps_fine_stripes ( check& report );
+
+	void scaling_blurs_a_gathered_picture ( check& report );
+
 	void scaling_comes_from_the_component ( check& report );
 
 	void scaling_matches_on_the_graphics_card ( check& report );

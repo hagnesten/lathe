@@ -67,6 +67,8 @@ namespace graphics {
 		gpu::bind_set set;
 		int32_t width = 0;
 		int32_t height = 0;
+		int32_t blur_width = 0;
+		int32_t blur_height = 0;
 		int32_t tile = 0;
 		uint64_t camera = 0;
 		double origin [ 3 ] = { };
@@ -96,7 +98,7 @@ namespace graphics {
 
 	bool streaks_make ( streak_drawer& drawer, int32_t width, int32_t height, const crease_picture& surfaces, streak_picture& out );
 
-	bool streaks_blur_make ( post_drawer& drawer, streak_picture& out );
+	bool streaks_blur_make ( post_drawer& drawer, int32_t width, int32_t height, streak_picture& out );
 
 	void streaks_blur_drop ( gpu::device on, streak_picture& which );
 

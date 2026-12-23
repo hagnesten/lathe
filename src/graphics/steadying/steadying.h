@@ -4,7 +4,8 @@
 #include "graphics/post/post.h"
 
 #define STEADYING_STEPS 8
-#define STEADYING_LONGEST 32
+#define STEADYING_ROUNDS 4
+#define STEADYING_NEAR 4.6f
 
 namespace graphics {
 
@@ -20,6 +21,7 @@ namespace graphics {
 		int32_t now = 0;
 		int32_t gathered = 0;
 		int32_t step = 0;
+		int32_t places = 0;
 		double time = 0.0;
 		double origin [ 3 ] = { };
 		float view_projection [ 16 ] = { };
@@ -45,7 +47,11 @@ namespace graphics {
 
 	void steadying_place ( int32_t step, float& x, float& y );
 
-	void steadying_shift ( const steady_eye& eye, const float* view_projection, float* out );
+	int32_t steadying_steps ( const steady_eye& eye, int32_t width );
+
+	float steadying_share ( float larger );
+
+	void steadying_shift ( const steady_eye& eye, int32_t width, int32_t height, const float* view_projection, float* out );
 
 	void steadying_back ( const float* now, const double* now_origin, const float* before, const double* before_origin, float* out );
 

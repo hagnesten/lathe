@@ -68,6 +68,17 @@ namespace graphics {
 
 	};
 
+	struct scene_size {
+
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t lit_width = 0;
+		int32_t lit_height = 0;
+		int32_t shown_width = 0;
+		int32_t shown_height = 0;
+
+	};
+
 	struct scene_target {
 
 		gpu::texture color;
@@ -87,6 +98,8 @@ namespace graphics {
 		grading_rows grading;
 		int32_t width = 0;
 		int32_t height = 0;
+		int32_t lit_width = 0;
+		int32_t lit_height = 0;
 		int32_t shown_width = 0;
 		int32_t shown_height = 0;
 		int64_t used = 0;
@@ -275,7 +288,7 @@ namespace graphics {
 
 	bool canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height );
 
-	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples = 1, int32_t shown_width = 0, int32_t shown_height = 0 );
+	int32_t canvas_target ( canvas& paint, const scene_size& size, int32_t samples = 1 );
 
 	void canvas_target_drop ( canvas& paint, const scene_target& target );
 

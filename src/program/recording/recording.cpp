@@ -48,7 +48,7 @@ int32_t program::recording_run ( workshop::shell& made, const recording_plan& pl
 		workshop::shell_frame ( made, wide, high, away );
 		workshop::shell_frame ( made, wide, high, away );
 		picture.made = &made;
-		fine = graphics::offscreen_draw ( on, plan.width, plan.height, clear, editing_fill, &picture, pixels, why ) && image::apng_add ( writer, pixels.data ( ) );
+		fine = graphics::offscreen_draw ( on, plan.width, plan.height, clear, editing_fill, &picture, pixels, why, OFFSCREEN_SETTLED ) && image::apng_add ( writer, pixels.data ( ) );
 
 		if ( !fine && why.empty ( ) )
 			why = stock::text ( "a frame could not be added" );

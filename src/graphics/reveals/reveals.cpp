@@ -19,7 +19,7 @@ constinit const char* const graphics::reveals_source =
 	"\n"
 	"uint reveal_ring ( float3 world ) {\n"
 	"\tfloat4 setup = mesh_lamps [ 16u ];\n"
-	"\tif ( setup.x < 0.5 )\n"
+	"\tif ( setup.y < 0.5 )\n"
 	"\t\treturn 0u;\n"
 	"\tfor ( uint c = 0u; c < uint ( setup.y ); c++ ) {\n"
 	"\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ c * 4u ], mesh_lamps [ c * 4u + 1u ], mesh_lamps [ c * 4u + 2u ], mesh_lamps [ c * 4u + 3u ] );\n"

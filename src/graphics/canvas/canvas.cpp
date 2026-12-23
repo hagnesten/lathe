@@ -893,16 +893,24 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 		return false;
 
 	float share = canvas_sized ( paint, view ) * static_cast < float > ( across );
-	int32_t pixels_wide = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_wide ) * share ) ), 1 );
-	int32_t pixels_high = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_high ) * share ) ), 1 );
+	scene_size size;
+
+	size.width = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_wide ) * share ) ), 1 );
+	size.height = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_high ) * share ) ), 1 );
 	bool small = share < 1.0f;
+	bool gathered = small && view.post.anti_aliasing == POST_TEMPORAL;
+
+	size.lit_width = gathered ? shown_wide : size.width;
+	size.lit_height = gathered ? shown_high : size.height;
+	size.shown_width = small && !gathered ? shown_wide : 0;
+	size.shown_height = small && !gathered ? shown_high : 0;
 
 	paint.smallest = stock::min ( paint.smallest, share );
 
 	if ( !canvas_scenes_start ( paint, samples ) )
 		return false;
 
-	int32_t target = canvas_target ( paint, pixels_wide, pixels_high, samples, small ? shown_wide : 0, small ? shown_high : 0 );
+	int32_t target = canvas_target ( paint, size, samples );
 
 	if ( target < 0 )
 		return false;
@@ -914,13 +922,13 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 	request.view = view;
 	request.target = target;
-	canvas_sprite ( paint, small ? paint.targets [ target ].shown : paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
+	canvas_sprite ( paint, size.shown_width > 0 ? paint.targets [ target ].shown : paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
 
 	return true;
 
 }
 
-int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples, int32_t shown_width, int32_t shown_height ) {
+int32_t graphics::canvas_target ( canvas& paint, const scene_size& size, int32_t samples ) {
 
 	int32_t oldest = -1;
 
@@ -934,7 +942,7 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, 
 		if ( oldest < 0 || one.used < paint.targets [ oldest ].used )
 			oldest = i;
 
-		if ( one.width != width || one.height != height || one.samples != samples || one.shown_width != shown_width || one.shown_height != shown_height )
+		if ( one.width != size.width || one.height != size.height || one.samples != samples || one.lit_width != size.lit_width || one.lit_height != size.lit_height || one.shown_width != size.shown_width || one.shown_height != size.shown_height )
 			continue;
 
 		one.taken = true;
@@ -954,16 +962,18 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, 
 	gpu::texture_desc depth;
 	scene_target made;
 
-	color.width = width;
-	color.height = height;
+	color.width = size.lit_width;
+	color.height = size.lit_height;
 	color.pixels = gpu::format::RGBA8_UNORM;
 	color.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
 	color.name = "scene color";
 	light = color;
+	light.width = size.width;
+	light.height = size.height;
 	light.pixels = gpu::format::RGBA16_FLOAT;
 	light.name = "scene light";
-	depth.width = width;
-	depth.height = height;
+	depth.width = size.width;
+	depth.height = size.height;
 	depth.pixels = gpu::format::D32_FLOAT;
 	depth.samples = samples;
 	depth.uses = GPU_TEXTURE_DEPTH_TARGET | GPU_TEXTURE_SAMPLED;
@@ -972,17 +982,19 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, 
 	made.light = gpu::texture_make ( paint.on, light );
 	made.depth = gpu::texture_make ( paint.on, depth );
 	made.samples = samples;
-	made.width = width;
-	made.height = height;
-	made.shown_width = shown_width;
-	made.shown_height = shown_height;
+	made.width = size.width;
+	made.height = size.height;
+	made.lit_width = size.lit_width;
+	made.lit_height = size.lit_height;
+	made.shown_width = size.shown_width;
+	made.shown_height = size.shown_height;
 	made.used = paint.frame;
 	made.taken = true;
 
-	if ( shown_width > 0 ) {
+	if ( size.shown_width > 0 ) {
 
-		color.width = shown_width;
-		color.height = shown_height;
+		color.width = size.shown_width;
+		color.height = size.shown_height;
 		color.name = "scene shown";
 		made.shown = gpu::texture_make ( paint.on, color );
 
@@ -997,7 +1009,7 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, 
 
 	}
 
-	if ( !made.color.value || ( shown_width > 0 && !made.shown.value ) || !made.light.value || !made.depth.value || ( samples > 1 && !made.drawn_set.value ) ) {
+	if ( !made.color.value || ( size.shown_width > 0 && !made.shown.value ) || !made.light.value || !made.depth.value || ( samples > 1 && !made.drawn_set.value ) ) {
 
 		canvas_target_drop ( paint, made );
 
@@ -1095,17 +1107,18 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		paint.meshes.shared = request.view.shared;
 		paint.meshes.wind = request.view.wind;
 		paint.meshes.detail = request.view.detail;
+		paint.meshes.finer = stock::log2 ( static_cast < float > ( target.width ) / static_cast < float > ( target.lit_width ) );
 
 		fine = materials_upload ( paint.meshes, list ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
 
 		if ( !fine )
 			break;
 
-		steady_eye* steady = request.view.post.anti_aliasing == POST_TEMPORAL ? canvas_steady ( paint, request.view.camera, target.width, target.height ) : nullptr;
+		steady_eye* steady = request.view.post.anti_aliasing == POST_TEMPORAL ? canvas_steady ( paint, request.view.camera, target.lit_width, target.lit_height ) : nullptr;
 		float shifted [ 16 ];
 
 		if ( steady )
-			steadying_shift ( *steady, request.view.view_projection, shifted );
+			steadying_shift ( *steady, target.width, target.height, request.view.view_projection, shifted );
 
 		const float* seen = steady ? shifted : request.view.view_projection;
 
@@ -1144,7 +1157,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		if ( fine && request.view.post.focus.scale > 0.0f && target.creases.width > 0 ) {
 
-			fine = ( target.focus.width > 0 || focusing_make ( paint.post, target.width, target.height, target.focus ) ) && focusing_draw ( paint.post, list, lit, target.creases, seen, request.view.eye, request.view.post.focus, target.focus );
+			fine = ( target.focus.width > 0 || focusing_make ( paint.post, target.lit_width, target.lit_height, target.focus ) ) && focusing_draw ( paint.post, list, lit, target.creases, seen, request.view.eye, request.view.post.focus, target.focus );
 			lit = target.focus.light;
 
 		} else if ( target.focus.width > 0 ) {
@@ -1156,7 +1169,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		fine = fine && canvas_scene_moved ( paint, list, request.view, lit, target ) && canvas_scene_finish ( paint, list, request.view, lit, target );
 
 		if ( fine && ( !request.view.over_items.empty ( ) || !request.view.over_lines.empty ( ) ) )
-			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.view_projection, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
+			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.view_projection, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.lit_width, target.lit_height );
 
 		if ( fine && target.shown.value )
 			fine = enlarging_draw ( paint.post, list, target.color, target.shown, request.view.scaling.sharp );
@@ -1225,7 +1238,7 @@ bool graphics::canvas_scene_surfaces ( canvas& paint, gpu::commands list, const 
 
 	paint.meshes.surfacing = true;
 
-	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
+	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
 
 	paint.meshes.surfacing = false;
 	gpu::pass_end ( list );
@@ -1274,7 +1287,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.mirror.settings = view.post.mirror;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
 
-	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
+	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
 
 	paint.meshes.behind = nullptr;
 	paint.meshes.nearby = nullptr;
@@ -1308,7 +1321,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	if ( view.post.eye.shadows > 0.0f || view.post.eye.highlights > 0.0f ) {
 
-		if ( !exposure_spread ( paint.post, list, light, target.width, target.height, target.around ) )
+		if ( !exposure_spread ( paint.post, list, light, target.lit_width, target.lit_height, target.around ) )
 			return false;
 
 		from.around = target.around.pictures [ 0 ];
@@ -1321,7 +1334,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	if ( view.post.bloom > 0.0f ) {
 
-		if ( !post_bloom ( paint.post, list, light, from.eye, target.width, target.height, target.chain, view.post ) )
+		if ( !post_bloom ( paint.post, list, light, from.eye, target.lit_width, target.lit_height, target.chain, view.post ) )
 			return false;
 
 		from.glow = target.chain.levels [ 0 ];
@@ -1345,7 +1358,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	}
 
-	return post_finish ( paint.post, list, from, target.color, target.width, target.height, view.time, view.post );
+	return post_finish ( paint.post, list, from, target.color, target.lit_width, target.lit_height, view.time, view.post );
 
 }
 
@@ -1458,7 +1471,8 @@ bool graphics::canvas_lights ( canvas& paint, const flat_lighting& lighting, flo
 
 	int32_t flat = pictures_made ( paint.pictures, paint.on, stock::text ( LIGHTING_FLAT_KEY ), 1, lighting_flat );
 	int32_t white = pictures_made ( paint.pictures, paint.on, stock::text ( LIGHTING_WHITE_KEY ), 1, lighting_white );
-	int32_t target = flat >= 0 && white >= 0 ? canvas_target ( paint, wide, high ) : -1;
+	const scene_size size = { wide, high, wide, high };
+	int32_t target = flat >= 0 && white >= 0 ? canvas_target ( paint, size ) : -1;
 
 	if ( target < 0 ) {
 

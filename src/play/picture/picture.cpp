@@ -51,7 +51,7 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 	if ( !gpu::device_valid ( on ) )
 		return false;
 
-	bool drawn = graphics::offscreen_draw ( on, width, height, clear, picture_fill, &job, pixels, why );
+	bool drawn = graphics::offscreen_draw ( on, width, height, clear, picture_fill, &job, pixels, why, OFFSCREEN_SETTLED );
 
 	gpu::device_close ( on );
 

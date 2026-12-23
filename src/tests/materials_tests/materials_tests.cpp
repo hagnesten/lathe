@@ -98,7 +98,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 	paint.content_root = one.root;
 
-	if ( one.frame > 0 && one.later && ( !materials_write ( one, "one.material", one.later ) || graphics::canvas_reload ( paint, stock::path_join ( one.root, "one.material" ) ) != 1 ) )
+	if ( one.frame >= one.later_from && one.later && ( !materials_write ( one, "one.material", one.later ) || graphics::canvas_reload ( paint, stock::path_join ( one.root, "one.material" ) ) != 1 ) )
 		return false;
 
 	view.time = one.frame * one.time_step;

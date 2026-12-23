@@ -2,6 +2,7 @@
 #include "tests/focusing_tests/focusing_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "graphics/offscreen/offscreen.h"
 #include "os/files/folders/folders.h"
 #include "play/drawing/drawing.h"
 #include "stock/math/scalar/scalar.h"
@@ -102,6 +103,15 @@ void tests::scaling_draws_fewer_pixels ( check& report ) {
 
 }
 
+void tests::scaling_tilt ( graphics::mesh_item& pane, float turn ) {
+
+	pane.model [ 0 ] = stock::cos ( turn );
+	pane.model [ 1 ] = stock::sin ( turn );
+	pane.model [ 4 ] = -pane.model [ 1 ];
+	pane.model [ 5 ] = pane.model [ 0 ];
+
+}
+
 void tests::scaling_enlarges_along_edges ( check& report ) {
 
 	materials_case one;
@@ -110,19 +120,12 @@ void tests::scaling_enlarges_along_edges ( check& report ) {
 	stock::list < uint8_t > grown;
 	gpu::device on = reference_device_open ( report );
 	const int32_t size = 128;
-	const float turn = 0.35f;
 
 	if ( gpu::device_valid ( on ) && focusing_begin ( report, one ) ) {
 
-		stock::matrix4 place = stock::translation ( { 0.0f, 0.0f, 0.0f } ) * stock::scaling ( { 1.0f, 1.0f, 0.01f } );
-		float* m = one.items [ 0 ].model;
-
-		stock::bytes_copy ( m, &place, 64 );
-		m [ 0 ] = stock::cos ( turn );
-		m [ 1 ] = stock::sin ( turn );
-		m [ 4 ] = -m [ 1 ];
-		m [ 5 ] = m [ 0 ];
+		scaling_tilt ( one.items [ 0 ], 0.35f );
 		one.size = size;
+
 
 		bool fine = materials_draw ( report, on, one, whole );
 
@@ -174,6 +177,179 @@ void tests::scaling_enlarges_along_edges ( check& report ) {
 
 }
 
+double tests::scaling_apart ( const stock::list < uint8_t >& a, const stock::list < uint8_t >& b ) {
+
+	double sum = 0.0;
+
+	for ( int32_t i = 0; i < a.count ( ) && i < b.count ( ); i += 4 )
+		sum += static_cast < double > ( stock::abs ( a [ i ] - b [ i ] ) ) / 127.0;
+
+	return sum;
+
+}
+
+void tests::scaling_fills_in_over_frames ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > whole;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	const int32_t frames = 12;
+	const float step = 0.043f;
+
+	if ( gpu::device_valid ( on ) && focusing_begin ( report, one ) ) {
+
+		double off [ 4 ] = { };
+
+		scaling_tilt ( one.items [ 0 ], 0.35f );
+		one.time_step = 1.0 / 60.0;
+		one.anti_aliasing = POST_SAMPLES_8;
+
+		bool fine = materials_draw ( report, on, one, whole );
+
+		one.scaling.scale = 0.5f;
+		one.scaling.sharp = 0.0f;
+		fine = fine && materials_draw ( report, on, one, pixels );
+		off [ 0 ] = scaling_apart ( pixels, whole );
+		one.anti_aliasing = POST_TEMPORAL;
+		fine = fine && materials_draw ( report, on, one, pixels, OFFSCREEN_SETTLED );
+		off [ 1 ] = scaling_apart ( pixels, whole );
+		one.items [ 0 ].model [ 12 ] = -step * static_cast < float > ( frames - 1 );
+		one.slide = step;
+		one.moved_over = 1.0 / 60.0;
+		fine = fine && materials_draw ( report, on, one, pixels, frames );
+		off [ 2 ] = scaling_apart ( pixels, whole );
+		one.slide = 0.0f;
+		one.moved_over = 0.0;
+		one.items [ 0 ].model [ 12 ] = 0.0f;
+		fine = fine && materials_draw ( report, on, one, pixels );
+		off [ 3 ] = scaling_apart ( pixels, whole );
+		report.expect ( fine && off [ 1 ] < off [ 0 ] * 0.4, stock::writer ( ).add ( "a tilted pane drawn at half the size is " ).fixed ( off [ 1 ], 1 ).add ( " pixels off the whole picture once its frames are gathered, " ).fixed ( off [ 0 ], 1 ).add ( " when each is enlarged alone" ).get ( ) );
+		report.expect ( off [ 2 ] < off [ 3 ] * 0.7, stock::writer ( ).add ( "and " ).fixed ( off [ 2 ], 1 ).add ( " while it slides 1.4 pixels a frame, where one frame alone is " ).fixed ( off [ 3 ], 1 ).add ( " off" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::scaling_forgets_what_changed ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && materials_begin ( report, one ) && report.expect ( materials_write ( one, "one.material", "lathe material 1\ncolor 0.5 0.5 0.5 1\n" ), "a gray material is written" ) ) {
+
+		one.items.push ( materials_pane ( "one.material", 1.0f, 0.0f ) );
+		one.anti_aliasing = POST_TEMPORAL;
+		one.scaling.scale = 0.5f;
+		one.later = "lathe material 1\ncolor 0.1 0.1 0.1 1\n";
+		one.later_from = 24;
+
+		if ( materials_draw ( report, on, one, pixels, one.later_from + 1 ) )
+			report.expect ( stock::abs ( pixels [ ( 32 * MATERIALS_TEST_SIZE + 32 ) * 4 ] - 26 ) <= 2, "a still pane that turns dark is dark in the next frame, whatever was gathered before" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::scaling_keeps_fine_stripes ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	const uint8_t dark [ 4 ] = { 0, 0, 0, 255 };
+	const uint8_t light [ 4 ] = { 255, 255, 255, 255 };
+
+	if ( gpu::device_valid ( on ) && materials_begin ( report, one ) && report.expect ( materials_picture ( one, "stripes.tga", "aabb", dark, light ) && materials_write ( one, "stripes.material", "lathe material 1\npicture \"stripes.tga\"\ntiling 8 1\n" ), "stripes two pixels wide are written" ) ) {
+
+		const int32_t ways [ 3 ] = { POST_SAMPLES_4, POST_SAMPLES_4, POST_TEMPORAL };
+		int32_t apart [ 3 ] = { };
+
+		one.items.push ( materials_pane ( "stripes.material", 1.0f, 0.0f ) );
+
+		for ( int32_t way = 0; way < 3; way++ ) {
+
+			apart [ way ] = 255;
+			one.anti_aliasing = ways [ way ];
+			one.scaling.scale = way > 0 ? 0.5f : 1.0f;
+
+			for ( int32_t moved = 0; moved < 2; moved++ ) {
+
+				int32_t least = 255;
+				int32_t most = 0;
+
+				one.items [ 0 ].model [ 12 ] = static_cast < float > ( moved ) / 32.0f;
+
+				if ( !materials_draw ( report, on, one, pixels, way == 2 ? 48 : 1 ) )
+					break;
+
+				for ( int32_t x = 24; x < 40; x++ ) {
+
+					least = stock::min < int32_t > ( least, pixels [ ( 32 * MATERIALS_TEST_SIZE + x ) * 4 ] );
+					most = stock::max < int32_t > ( most, pixels [ ( 32 * MATERIALS_TEST_SIZE + x ) * 4 ] );
+
+				}
+
+				apart [ way ] = stock::min ( apart [ way ], most - least );
+
+			}
+
+		}
+
+		report.expect ( apart [ 2 ] > apart [ 0 ] / 2 && apart [ 2 ] > apart [ 1 ], stock::writer ( ).add ( "stripes as fine as half the size can hold, or a pixel aside from that, stand " ).number ( apart [ 2 ] ).add ( " of 255 apart once gathered, " ).number ( apart [ 1 ] ).add ( " enlarged from one frame and " ).number ( apart [ 0 ] ).add ( " at the whole size" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::scaling_blurs_a_gathered_picture ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > whole;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && focusing_begin ( report, one ) ) {
+
+		one.items [ 0 ].material = stock::name ( "red.material" );
+		focusing_place ( one.items [ 0 ], 0.0f, -3.0f, 1.0f, 1.0f );
+		one.focus.scale = 0.28125f;
+		one.anti_aliasing = POST_TEMPORAL;
+
+		bool fine = materials_draw ( report, on, one, whole, 24 );
+
+		one.scaling.scale = 0.5f;
+		fine = fine && materials_draw ( report, on, one, pixels, 48 );
+
+		double off = scaling_apart ( pixels, whole );
+		double lit = 0.0;
+		int32_t worst = 0;
+
+		for ( int32_t i = 0; fine && i < whole.count ( ); i += 4 ) {
+
+			worst = stock::max ( worst, stock::abs ( whole [ i ] - pixels [ i ] ) );
+			lit += static_cast < double > ( whole [ i ] ) / 127.0;
+
+		}
+
+		report.expect ( fine && lit > 50.0 && off < lit * 0.05 && worst < 40, stock::writer ( ).add ( "a pane out of focus is blurred as wide at half the size: " ).fixed ( off, 1 ).add ( " of " ).fixed ( lit, 1 ).add ( " pixels of light apart, " ).number ( worst ).add ( " of 255 at most" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::scaling_comes_from_the_component ( check& report ) {
 
 	world::world game;
@@ -202,7 +378,8 @@ void tests::scaling_matches_on_the_graphics_card ( check& report ) {
 
 	gpu_session session;
 	materials_case one;
-	stock::list < uint8_t > pixels [ 2 ];
+	stock::list < uint8_t > pixels [ 2 ] [ 2 ];
+	const int32_t ways [ 2 ] = { one.anti_aliasing, POST_TEMPORAL };
 	gpu::device on = reference_device_open ( report );
 	bool drawn = gpu::device_valid ( on ) && focusing_begin ( report, one );
 
@@ -211,7 +388,13 @@ void tests::scaling_matches_on_the_graphics_card ( check& report ) {
 		one.items.push ( materials_pane ( "red.material", 0.5f, 0.02f ) );
 		one.scaling.scale = 0.6f;
 		one.scaling.sharp = 0.5f;
-		drawn = materials_draw ( report, on, one, pixels [ 0 ] );
+
+		for ( int32_t way = 0; drawn && way < 2; way++ ) {
+
+			one.anti_aliasing = ways [ way ];
+			drawn = materials_draw ( report, on, one, pixels [ way ] [ 0 ], OFFSCREEN_SETTLED );
+
+		}
 
 	}
 
@@ -219,17 +402,24 @@ void tests::scaling_matches_on_the_graphics_card ( check& report ) {
 
 	if ( drawn && gpu_begin ( "scaling_matches_on_the_graphics_card", report, session ) ) {
 
-		int32_t off = 0;
+		for ( int32_t way = 0; drawn && way < 2; way++ ) {
 
-		drawn = materials_draw ( report, session.device, one, pixels [ 1 ] );
+			int32_t off = 0;
 
-		for ( int32_t i = 0; drawn && i < pixels [ 0 ].count ( ); i++ )
-			off += stock::abs ( pixels [ 0 ] [ i ] - pixels [ 1 ] [ i ] ) > 3 ? 1 : 0;
+			one.anti_aliasing = ways [ way ];
+			drawn = materials_draw ( report, session.device, one, pixels [ way ] [ 1 ], OFFSCREEN_SETTLED );
 
-		report.expect ( drawn && off <= pixels [ 0 ].count ( ) / 200, stock::writer ( ).add ( "an enlarged picture is within 3 of 255 of the processor's in all but " ).number ( off ).add ( " of 16384 values" ).get ( ) );
+			for ( int32_t i = 0; drawn && i < pixels [ way ] [ 0 ].count ( ); i++ )
+				off += stock::abs ( pixels [ way ] [ 0 ] [ i ] - pixels [ way ] [ 1 ] [ i ] ) > 3 ? 1 : 0;
+
+			report.expect ( drawn && off <= pixels [ way ] [ 0 ].count ( ) / 200, stock::writer ( ).add ( way > 0 ? "a gathered" : "an enlarged" ).add ( " picture is within 3 of 255 of the processor's in all but " ).number ( off ).add ( " of 16384 values" ).get ( ) );
+
+		}
+
+		one.anti_aliasing = ways [ 0 ];
 		one.scaling.scale = 1.0f;
 		one.scaling.rate = 1000000.0f;
-		materials_draw ( report, session.device, one, pixels [ 1 ], 8 );
+		materials_draw ( report, session.device, one, pixels [ 0 ] [ 1 ], 8 );
 		gpu_end ( session );
 		report.expect ( one.drawn_wide == 32, stock::writer ( ).add ( "the card's own time brings the size down: " ).number ( one.drawn_wide ).get ( ) );
 
@@ -245,6 +435,10 @@ void tests::scaling_tests ( suite& into ) {
 	into.add ( "scaling_ignores_one_slow_frame", scaling_ignores_one_slow_frame );
 	into.add ( "scaling_draws_fewer_pixels", scaling_draws_fewer_pixels );
 	into.add ( "scaling_enlarges_along_edges", scaling_enlarges_along_edges );
+	into.add ( "scaling_fills_in_over_frames", scaling_fills_in_over_frames );
+	into.add ( "scaling_forgets_what_changed", scaling_forgets_what_changed );
+	into.add ( "scaling_keeps_fine_stripes", scaling_keeps_fine_stripes );
+	into.add ( "scaling_blurs_a_gathered_picture", scaling_blurs_a_gathered_picture );
 	into.add ( "scaling_comes_from_the_component", scaling_comes_from_the_component );
 	into.add ( "scaling_matches_on_the_graphics_card", scaling_matches_on_the_graphics_card );
 

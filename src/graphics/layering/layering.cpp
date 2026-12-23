@@ -44,7 +44,7 @@ void graphics::layering_source ( stock::writer& out ) {
 		"}\n"
 		"\n"
 		"surface layers_add ( surface made, float2 uv, float4 tint ) {\n"
-		"\tfloat3 shown = saturate ( ( sample ( mesh_over_mask, mesh_picture_filter, uv ).rgb - 0.5 ) * mesh_over.edge.x + 0.5 );\n"
+		"\tfloat3 shown = saturate ( ( sample_bias ( mesh_over_mask, mesh_picture_filter, uv, mesh_finer ( ) ).rgb - 0.5 ) * mesh_over.edge.x + 0.5 );\n"
 		"\tfloat2 at;\n"
 		"\tfloat4 worn;\n"
 		"\tsurface above;\n"
@@ -55,12 +55,12 @@ void graphics::layering_source ( stock::writer& out ) {
 		int32_t first = l * 9;
 
 		out.add ( "\tat = uv * mesh_over.layer [ " ).number ( first + 3 ).add ( " ].xy + mesh_over.layer [ " ).number ( first + 3 ).add ( " ].zw;\n" );
-		out.add ( "\tworn = sample ( mesh_over" ).number ( l + 1 ).add ( "_finish, mesh_picture_filter, at );\n" );
-		out.add ( "\tabove.color = tint * mesh_over.layer [ " ).number ( first ).add ( " ] * sample ( mesh_over" ).number ( l + 1 ).add ( "_picture, mesh_picture_filter, at );\n" );
-		out.add ( "\tabove.bump = ( sample ( mesh_over" ).number ( l + 1 ).add ( "_bumps, mesh_picture_filter, at ).xyz * 2.0 - 1.0 ) * float3 ( mesh_over.layer [ " ).number ( first + 1 ).add ( " ].zz, 1.0 );\n" );
+		out.add ( "\tworn = sample_bias ( mesh_over" ).number ( l + 1 ).add ( "_finish, mesh_picture_filter, at, mesh_finer ( ) );\n" );
+		out.add ( "\tabove.color = tint * mesh_over.layer [ " ).number ( first ).add ( " ] * sample_bias ( mesh_over" ).number ( l + 1 ).add ( "_picture, mesh_picture_filter, at, mesh_finer ( ) );\n" );
+		out.add ( "\tabove.bump = ( sample_bias ( mesh_over" ).number ( l + 1 ).add ( "_bumps, mesh_picture_filter, at, mesh_finer ( ) ).xyz * 2.0 - 1.0 ) * float3 ( mesh_over.layer [ " ).number ( first + 1 ).add ( " ].zz, 1.0 );\n" );
 		out.add ( "\tabove.metal = mesh_over.layer [ " ).number ( first + 1 ).add ( " ].x * worn.b;\n\tabove.rough = mesh_over.layer [ " ).number ( first + 1 ).add ( " ].y * worn.g;\n" );
-		out.add ( "\tabove.glow = mesh_over.layer [ " ).number ( first + 2 ).add ( " ].rgb * sample ( mesh_over" ).number ( l + 1 ).add ( "_glow, mesh_picture_filter, at ).rgb;\n" );
-		out.add ( "\tabove.shade = lerp ( 1.0, sample ( mesh_over" ).number ( l + 1 ).add ( "_shade, mesh_picture_filter, at ).r, mesh_over.layer [ " ).number ( first + 2 ).add ( " ].w );\n" );
+		out.add ( "\tabove.glow = mesh_over.layer [ " ).number ( first + 2 ).add ( " ].rgb * sample_bias ( mesh_over" ).number ( l + 1 ).add ( "_glow, mesh_picture_filter, at, mesh_finer ( ) ).rgb;\n" );
+		out.add ( "\tabove.shade = lerp ( 1.0, sample_bias ( mesh_over" ).number ( l + 1 ).add ( "_shade, mesh_picture_filter, at, mesh_finer ( ) ).r, mesh_over.layer [ " ).number ( first + 2 ).add ( " ].w );\n" );
 		out.add ( "\tabove.coat = mesh_over.layer [ " ).number ( first + 4 ).add ( " ].x;\n\tabove.coat_rough = mesh_over.layer [ " ).number ( first + 4 ).add ( " ].y;\n" );
 		out.add ( "\tabove.stretch = mesh_over.layer [ " ).number ( first + 4 ).add ( " ].z;\n\tabove.stretch_turn = mesh_over.layer [ " ).number ( first + 4 ).add ( " ].w;\n" );
 		out.add ( "\tabove.cloth = mesh_over.layer [ " ).number ( first + 5 ).add ( " ].rgb;\n\tabove.cloth_rough = mesh_over.layer [ " ).number ( first + 5 ).add ( " ].w;\n" );

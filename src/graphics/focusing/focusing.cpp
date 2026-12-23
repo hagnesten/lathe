@@ -8,7 +8,7 @@ constinit const char* const graphics::focusing_shader_source =
 	"\n"
 	"\n"
 	"float focusing_radius ( int2 at ) {\n"
-	"\tfloat depth = load ( post_glow, at, 0 ).r;\n"
+	"\tfloat depth = load ( post_glow, int2 ( ( float2 ( at ) + 0.5 ) * post_knobs.d.yz ), 0 ).r;\n"
 	"\tfloat4 by = post_knobs.b;\n"
 	"\tfloat apart = post_knobs.c.y - ( by.z * depth + by.w ) / ( by.x * depth + by.y );\n"
 	"\treturn clamp ( post_knobs.c.x * apart, -post_knobs.c.z, post_knobs.c.z );\n"
@@ -270,6 +270,8 @@ bool graphics::focusing_draw ( post_drawer& drawer, gpu::commands list, gpu::tex
 	knobs [ 10 ] = settings.most * high;
 	knobs [ 11 ] = static_cast < float > ( into.tile );
 	knobs [ 12 ] = static_cast < float > ( settings.blades );
+	knobs [ 13 ] = static_cast < float > ( surfaces.width ) / static_cast < float > ( into.width );
+	knobs [ 14 ] = static_cast < float > ( surfaces.height ) / high;
 
 	const gpu::texture seen [ POST_PICTURES ] = { light, surfaces.deep };
 	const gpu::texture halved [ POST_PICTURES ] = { into.halves };

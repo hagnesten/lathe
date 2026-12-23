@@ -101,9 +101,9 @@ constinit const char* const graphics::streaks_shader_source =
 	"\n"
 	"\n"
 	"pixel float4 streaks_whole ( post_to_pixel from ) {\n"
-	"\tint2 at = int2 ( from.position.xy );\n"
+	"\tint2 at = int2 ( from.position.xy * post_knobs.e.zw );\n"
 	"\tfloat depth = load ( post_source, at, 0 ).r;\n"
-	"\tfloat2 moved = load ( post_glow, at, 0 ).xy;\n"
+	"\tfloat2 moved = load ( post_glow, at, 0 ).xy / post_knobs.e.zw;\n"
 	"\tfloat4 spot = float4 ( from.uv.x * 2.0 - 1.0, 1.0 - from.uv.y * 2.0, max ( depth, 0.00000001 ), 1.0 );\n"
 	"\tfloat4 before = post_knobs.a * spot.x + post_knobs.b * spot.y + post_knobs.c * spot.z + post_knobs.d;\n"
 	"\tif ( post_knobs.f.x > 0.0 && before.w > 0.0 )\n"
@@ -296,21 +296,23 @@ bool graphics::streaks_make ( streak_drawer& drawer, int32_t width, int32_t heig
 
 }
 
-bool graphics::streaks_blur_make ( post_drawer& drawer, streak_picture& out ) {
+bool graphics::streaks_blur_make ( post_drawer& drawer, int32_t width, int32_t height, streak_picture& out ) {
 
 	gpu::texture* all [ 4 ] = { &out.whole, &out.tiles, &out.around, &out.light };
 	const char* names [ 4 ] = { "whole motion", "motion tiles", "motion around", "moved light" };
 	bool fine = true;
 
-	out.tile = ( out.height + STREAKS_TILES_HIGH - 1 ) / STREAKS_TILES_HIGH;
+	out.blur_width = width;
+	out.blur_height = height;
+	out.tile = ( height + STREAKS_TILES_HIGH - 1 ) / STREAKS_TILES_HIGH;
 
 	for ( int32_t i = 0; i < 4; i++ ) {
 
 		gpu::texture_desc desc;
 		bool small = i == 1 || i == 2;
 
-		desc.width = small ? ( out.width + out.tile - 1 ) / out.tile : out.width;
-		desc.height = small ? ( out.height + out.tile - 1 ) / out.tile : out.height;
+		desc.width = small ? ( width + out.tile - 1 ) / out.tile : width;
+		desc.height = small ? ( height + out.tile - 1 ) / out.tile : height;
 		desc.pixels = drawer.light;
 		desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
 		desc.name = names [ i ];
@@ -458,18 +460,25 @@ bool graphics::streaks_draw ( post_drawer& drawer, gpu::commands list, gpu::text
 	tools::mark_scope marked ( "motion", tools::mark_group::PASS );
 	float knobs [ POST_KNOBS ] = { };
 
-	if ( !into.whole.value && !streaks_blur_make ( drawer, into ) )
+	const gpu::texture_desc* lit = gpu::texture_about ( drawer.on, light );
+
+	if ( into.whole.value && ( into.blur_width != lit->width || into.blur_height != lit->height ) )
+		streaks_blur_drop ( drawer.on, into );
+
+	if ( !into.whole.value && !streaks_blur_make ( drawer, lit->width, lit->height, into ) )
 		return false;
 
-	int32_t across = ( into.width + into.tile - 1 ) / into.tile;
-	int32_t down = ( into.height + into.tile - 1 ) / into.tile;
+	int32_t across = ( into.blur_width + into.tile - 1 ) / into.tile;
+	int32_t down = ( into.blur_height + into.tile - 1 ) / into.tile;
 	crease_lens lens;
 
 	creases_lens ( now.view_projection, now.eye, lens );
 	knobs [ 20 ] = streaks_back ( into, now, settings.shutter, knobs ) * settings.camera;
-	knobs [ 16 ] = static_cast < float > ( into.width );
-	knobs [ 17 ] = static_cast < float > ( into.height );
-	knobs [ 21 ] = settings.most * static_cast < float > ( into.height );
+	knobs [ 16 ] = static_cast < float > ( into.blur_width );
+	knobs [ 17 ] = static_cast < float > ( into.blur_height );
+	knobs [ 18 ] = static_cast < float > ( into.width ) / knobs [ 16 ];
+	knobs [ 19 ] = static_cast < float > ( into.height ) / knobs [ 17 ];
+	knobs [ 21 ] = settings.most * static_cast < float > ( into.blur_height );
 	knobs [ 22 ] = static_cast < float > ( into.tile );
 	knobs [ 23 ] = static_cast < float > ( settings.steps );
 
@@ -487,9 +496,9 @@ bool graphics::streaks_draw ( post_drawer& drawer, gpu::commands list, gpu::text
 	stock::bytes_copy ( into.origin, now.origin, 24 );
 	stock::bytes_copy ( into.view_projection, now.view_projection, 64 );
 
-	return post_pass ( drawer, list, drawer.streak_pipelines [ 0 ], into.whole, into.width, into.height, false, parts, knobs, "whole motion" )
+	return post_pass ( drawer, list, drawer.streak_pipelines [ 0 ], into.whole, into.blur_width, into.blur_height, false, parts, knobs, "whole motion" )
 		&& post_pass ( drawer, list, drawer.streak_pipelines [ 1 ], into.tiles, across, down, false, whole, knobs, "motion tiles" )
 		&& post_pass ( drawer, list, drawer.streak_pipelines [ 2 ], into.around, across, down, false, tiled, knobs, "motion around" )
-		&& post_pass ( drawer, list, drawer.streak_pipelines [ 3 ], into.light, into.width, into.height, false, mixed, knobs, "moved light" );
+		&& post_pass ( drawer, list, drawer.streak_pipelines [ 3 ], into.light, into.blur_width, into.blur_height, false, mixed, knobs, "moved light" );
 
 }

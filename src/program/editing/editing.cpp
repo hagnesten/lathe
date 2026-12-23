@@ -1583,7 +1583,7 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	if ( gpu::device_valid ( on ) ) {
 
-		drawn = graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why );
+		drawn = graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why, OFFSCREEN_SETTLED );
 		gpu::device_close ( on );
 
 	}
