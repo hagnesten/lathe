@@ -35,6 +35,7 @@ namespace tests {
 		int32_t levels = 0;
 		stock::list < graphics::streak_mover > movers;
 		stock::list < graphics::decal_item > decals;
+		stock::list < graphics::ribbon_point > ribbons;
 		double origin_step = 0.0;
 		double time_step = 0.0;
 		double moved_over = 0.0;

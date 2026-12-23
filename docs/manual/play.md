@@ -567,6 +567,23 @@ Enlarging follows the edges in the picture, so they stay smooth lines instead of
 
 ![A row of fine railings before white beach huts three times: drawn whole, at half size with bars broken and blurred, and at half size filled in over frames with every bar back](../media/resolution.png)
 
+### Trails
+
+Add a `trail_3d` to anything that moves and it leaves a ribbon along its way that always faces the camera: the streak of a tracer, a blade or a tire, the wake of a boat, the tail of a comet.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `color`, `end_color` | white, white and clear | the color where it is laid and the one it fades to |
+| `width`, `end_width` | 0.2, 0 | meters across at each end |
+| `seconds` | 1 | how long each part of it stays |
+| `step` | 0.1 | meters the entity moves between two corners; smaller follows tight turns better |
+| `bright` | 1 | times its colors; above 1 it blooms |
+| `on` | true | whether it is being laid; turned off, what is there stays its seconds |
+| `add` | false | whether it adds its light to what is behind it, as fire and sparks do |
+| `picture` | empty | a picture along it, its left side where it is laid |
+
+A trail is laid in play, each tick, so it does not depend on the frame rate, and its head follows the entity smoothly between ticks. It takes no light and casts no shadow, fog covers it, and it is sorted with other see-through things by its middle. A trail holds 512 corners and drops its oldest beyond that. Moving more than four meters in one tick counts as a jump and starts it anew.
+
 ### Zones
 
 A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.

@@ -463,6 +463,7 @@
 #include "tests/toning_tests/toning_tests.h"
 #include "tests/tracing_tests/tracing_tests.h"
 #include "tests/tracked_tests/tracked_tests.h"
+#include "tests/trailing_tests/trailing_tests.h"
 #include "tests/trait_tests/trait_tests.h"
 #include "tests/transport_tests/transport_tests.h"
 #include "tests/trial_tests/trial_tests.h"
@@ -974,6 +975,7 @@ void tests::areas_add ( suite& into ) {
 	toning_tests ( into );
 	tracing_tests ( into );
 	tracked_tests ( into );
+	trailing_tests ( into );
 	trait_tests ( into );
 	transport_tests ( into );
 	trial_tests ( into );

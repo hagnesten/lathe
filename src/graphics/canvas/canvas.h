@@ -43,6 +43,7 @@ namespace graphics {
 		const solid_batch* standing = nullptr;
 		stock::list < mesh_item > items;
 		stock::list < decal_item > decals;
+		stock::list < ribbon_point > ribbons;
 		stock::list < streak_mover > movers;
 		double moved_over = 0.0;
 		stock::list < mesh_line > lines;

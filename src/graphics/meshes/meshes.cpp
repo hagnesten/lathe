@@ -2162,13 +2162,19 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 }
 
+void graphics::meshes_source ( stock::writer& into ) {
+
+	into.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
+
+}
+
 bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 
 	shade::result vertex_code;
 	shade::result pixel_code;
 	stock::writer source;
 
-	source.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
+	meshes_source ( source );
 
 	if ( !shaders_compile ( source.get ( ), "mesh_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "mesh_pixel", pixel_code, drawer.problem ) )
 		return false;
@@ -2432,6 +2438,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::texture_destroy ( drawer.on, drawer.sky_rough );
 	air_end ( drawer.air );
 	nights_end ( drawer.nights );
+	ribbons_end ( drawer );
 	gpu::texture_destroy ( drawer.on, drawer.response );
 	gpu::sampler_destroy ( drawer.on, drawer.sky_filter );
 
@@ -2870,6 +2877,16 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 		while ( until < drawer.blended.count ( ) && drawer.levels [ until ] == drawer.levels [ from ] && first.file.empty ( ) && meshes_draw_alike ( first, *drawer.leveled [ until ] ) && materials_sides ( drawer, *drawer.leveled [ until ] ) == sides )
 			until++;
 
+		if ( first.ribbon_count > 0 ) {
+
+			drawer.painting = -1;
+			fine = ribbons_draw ( drawer, list, constants, lamps, first );
+			from = until;
+
+			continue;
+
+		}
+
 		sampled_pipeline& plain = blend == MESH_BLEND_ADD ? drawer.shine [ sides ] : drawer.glass [ sides ];
 		gpu::bind_set look = filed ? gpu::bind_set ( ) : meshes_item_set ( drawer, first, false );
 		const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( first.shape ) ];
@@ -2916,6 +2933,6 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 
 bool graphics::meshes_draw_alike ( const mesh_item& a, const mesh_item& b ) {
 
-	return !a.liquid && !b.liquid && !a.sheet.get ( ) && !b.sheet.get ( ) && a.blend == b.blend && a.shape == b.shape && a.round == b.round && a.picture == b.picture && a.material == b.material && b.file.empty ( );
+	return a.ribbon_count == 0 && b.ribbon_count == 0 && !a.liquid && !b.liquid && !a.sheet.get ( ) && !b.sheet.get ( ) && a.blend == b.blend && a.shape == b.shape && a.round == b.round && a.picture == b.picture && a.material == b.material && b.file.empty ( );
 
 }

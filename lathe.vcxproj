@@ -486,6 +486,7 @@
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
     <ClCompile Include="src\graphics\resolving\resolving.cpp" />
     <ClCompile Include="src\graphics\reveals\reveals.cpp" />
+    <ClCompile Include="src\graphics\ribbons\ribbons.cpp" />
     <ClCompile Include="src\graphics\sampling\sampling.cpp" />
     <ClCompile Include="src\graphics\scaling\scaling.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
@@ -1053,6 +1054,7 @@
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\play\timing\timing.cpp" />
     <ClCompile Include="src\play\tones\tones.cpp" />
+    <ClCompile Include="src\play\trailing\trailing.cpp" />
     <ClCompile Include="src\play\tying\tying.cpp" />
     <ClCompile Include="src\play\vehicle_lines\vehicle_lines.cpp" />
     <ClCompile Include="src\play\vehicles\vehicles.cpp" />
@@ -1758,6 +1760,7 @@
     <ClCompile Include="src\tests\toning_tests\toning_tests.cpp" />
     <ClCompile Include="src\tests\tracing_tests\tracing_tests.cpp" />
     <ClCompile Include="src\tests\tracked_tests\tracked_tests.cpp" />
+    <ClCompile Include="src\tests\trailing_tests\trailing_tests.cpp" />
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp" />
     <ClCompile Include="src\tests\transport_tests\transport_tests.cpp" />
     <ClCompile Include="src\tests\trial_tests\trial_tests.cpp" />
@@ -2565,6 +2568,7 @@
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
     <ClInclude Include="src\graphics\resolving\resolving.h" />
     <ClInclude Include="src\graphics\reveals\reveals.h" />
+    <ClInclude Include="src\graphics\ribbons\ribbons.h" />
     <ClInclude Include="src\graphics\sampling\sampling.h" />
     <ClInclude Include="src\graphics\scaling\scaling.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
@@ -3153,6 +3157,7 @@
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\play\timing\timing.h" />
     <ClInclude Include="src\play\tones\tones.h" />
+    <ClInclude Include="src\play\trailing\trailing.h" />
     <ClInclude Include="src\play\tying\tying.h" />
     <ClInclude Include="src\play\vehicle_lines\vehicle_lines.h" />
     <ClInclude Include="src\play\vehicles\vehicles.h" />
@@ -3874,6 +3879,7 @@
     <ClInclude Include="src\tests\toning_tests\toning_tests.h" />
     <ClInclude Include="src\tests\tracing_tests\tracing_tests.h" />
     <ClInclude Include="src\tests\tracked_tests\tracked_tests.h" />
+    <ClInclude Include="src\tests\trailing_tests\trailing_tests.h" />
     <ClInclude Include="src\tests\trait_tests\trait_tests.h" />
     <ClInclude Include="src\tests\transport_tests\transport_tests.h" />
     <ClInclude Include="src\tests\trial_tests\trial_tests.h" />

@@ -1576,6 +1576,9 @@
     <Filter Include="src\graphics\reveals">
       <UniqueIdentifier>{30C37F13-C30C-CD57-704A-39C00FBBB345}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\ribbons">
+      <UniqueIdentifier>{B8AEDFD8-5D12-21BB-EC49-D5AEDBA8E050}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\sampling">
       <UniqueIdentifier>{DF9B5939-581E-1BA6-EE50-BFE18F1E9D7F}</UniqueIdentifier>
     </Filter>
@@ -3546,6 +3549,9 @@
     </Filter>
     <Filter Include="src\play\tones">
       <UniqueIdentifier>{CA1851D9-DE2D-BD37-3B38-E29F9A0FDA2F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\trailing">
+      <UniqueIdentifier>{921C2EB3-9AE1-15EB-01D7-5B8277E98978}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\tying">
       <UniqueIdentifier>{A8A306D1-3A98-5BD4-235B-D31CB08CD669}</UniqueIdentifier>
@@ -5820,6 +5826,9 @@
     </Filter>
     <Filter Include="src\tests\tracked_tests">
       <UniqueIdentifier>{A9B8DCB8-C0CA-E36B-5AC8-0539ADF829C9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\trailing_tests">
+      <UniqueIdentifier>{1D373D7D-358D-6949-345E-A503B9D0AABD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\trait_tests">
       <UniqueIdentifier>{39126717-8460-1C30-F718-F79ABA91ADDB}</UniqueIdentifier>
@@ -8274,6 +8283,9 @@
     <ClCompile Include="src\graphics\reveals\reveals.cpp">
       <Filter>src\graphics\reveals</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\ribbons\ribbons.cpp">
+      <Filter>src\graphics\ribbons</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\sampling\sampling.cpp">
       <Filter>src\graphics\sampling</Filter>
     </ClCompile>
@@ -9974,6 +9986,9 @@
     </ClCompile>
     <ClCompile Include="src\play\tones\tones.cpp">
       <Filter>src\play\tones</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\trailing\trailing.cpp">
+      <Filter>src\play\trailing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\tying\tying.cpp">
       <Filter>src\play\tying</Filter>
@@ -12089,6 +12104,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tracked_tests\tracked_tests.cpp">
       <Filter>src\tests\tracked_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\trailing_tests\trailing_tests.cpp">
+      <Filter>src\tests\trailing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp">
       <Filter>src\tests\trait_tests</Filter>
@@ -14507,6 +14525,9 @@
     <ClInclude Include="src\graphics\reveals\reveals.h">
       <Filter>src\graphics\reveals</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\ribbons\ribbons.h">
+      <Filter>src\graphics\ribbons</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\sampling\sampling.h">
       <Filter>src\graphics\sampling</Filter>
     </ClInclude>
@@ -16270,6 +16291,9 @@
     </ClInclude>
     <ClInclude Include="src\play\tones\tones.h">
       <Filter>src\play\tones</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\trailing\trailing.h">
+      <Filter>src\play\trailing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\tying\tying.h">
       <Filter>src\play\tying</Filter>
@@ -18433,6 +18457,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tracked_tests\tracked_tests.h">
       <Filter>src\tests\tracked_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\trailing_tests\trailing_tests.h">
+      <Filter>src\tests\trailing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\trait_tests\trait_tests.h">
       <Filter>src\tests\trait_tests</Filter>

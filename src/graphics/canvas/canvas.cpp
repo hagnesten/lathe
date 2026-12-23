@@ -21,6 +21,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.standing = nullptr;
 	view.items.clear ( );
 	view.decals.clear ( );
+	view.ribbons.clear ( );
 	view.movers.clear ( );
 	view.moved_over = 0.0;
 	view.lines.clear ( );
@@ -1284,6 +1285,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.behind = over ? nullptr : &behind;
 	paint.meshes.nearby = over || target.creases.width == 0 ? nullptr : &target.creases;
 	paint.meshes.decals = over ? nullptr : &view.decals;
+	paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
 	paint.meshes.mirror.settings = view.post.mirror;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
 
@@ -1292,6 +1294,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.behind = nullptr;
 	paint.meshes.nearby = nullptr;
 	paint.meshes.decals = nullptr;
+	paint.meshes.ribbons.points = nullptr;
 	paint.meshes.mirror.before = nullptr;
 	gpu::pass_end ( list );
 

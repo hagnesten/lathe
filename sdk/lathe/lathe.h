@@ -2042,6 +2042,23 @@ namespace lathe {
 
 	}
 
+	struct trail_3d {
+
+		vector4 color = { 1.0f, 1.0f, 1.0f, 0.8f };
+		vector4 end_color = { 1.0f, 1.0f, 1.0f, 0.0f };
+		float width = 0.2f;
+		float end_width = 0.0f;
+		float seconds = 1.0f;
+		float step = 0.1f;
+		float bright = 1.0f;
+		bool on = true;
+		bool add = false;
+		bool spare [ 2 ] = { };
+		text picture;
+		buffer < uint8_t > state;
+
+	};
+
 	struct tile_map_2d {
 
 		text picture;

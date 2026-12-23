@@ -114,6 +114,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.items = one.items;
 	view.movers = one.movers;
 	view.decals = one.decals;
+	view.ribbons = one.ribbons;
 	view.moved_over = one.moved_over;
 
 	if ( one.moved_over > 0.0 ) {

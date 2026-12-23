@@ -9,6 +9,7 @@
 #include "gpu/device/device.h"
 #include "graphics/air/painting/painting.h"
 #include "graphics/nights/nights.h"
+#include "graphics/ribbons/ribbons.h"
 #include "graphics/notes/notes.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
@@ -166,6 +167,8 @@ namespace graphics {
 		int32_t sheet_first = 0;
 		int32_t sheet_count = 0;
 		int32_t part = 0;
+		int32_t ribbon_first = 0;
+		int32_t ribbon_count = 0;
 
 	};
 
@@ -417,6 +420,7 @@ namespace graphics {
 		gpu::texture sky_rough;
 		air_painter air;
 		night_painter nights;
+		ribbon_drawer ribbons;
 		bool airy = false;
 		gpu::texture response;
 		int32_t sky_wide = 0;
@@ -488,6 +492,8 @@ namespace graphics {
 		stock::text problem;
 
 	};
+
+	void meshes_source ( stock::writer& into );
 
 	bool meshes_program_begin ( mesh_drawer& drawer );
 

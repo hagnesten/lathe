@@ -492,6 +492,7 @@ SOURCES = \
 	src/graphics/reliefs/reliefs.cpp \
 	src/graphics/resolving/resolving.cpp \
 	src/graphics/reveals/reveals.cpp \
+	src/graphics/ribbons/ribbons.cpp \
 	src/graphics/sampling/sampling.cpp \
 	src/graphics/scaling/scaling.cpp \
 	src/graphics/shaders/shaders.cpp \
@@ -1087,6 +1088,7 @@ SOURCES = \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
 	src/play/tones/tones.cpp \
+	src/play/trailing/trailing.cpp \
 	src/play/tying/tying.cpp \
 	src/play/vehicle_lines/vehicle_lines.cpp \
 	src/play/vehicles/vehicles.cpp \
@@ -1792,6 +1794,7 @@ SOURCES = \
 	src/tests/toning_tests/toning_tests.cpp \
 	src/tests/tracing_tests/tracing_tests.cpp \
 	src/tests/tracked_tests/tracked_tests.cpp \
+	src/tests/trailing_tests/trailing_tests.cpp \
 	src/tests/trait_tests/trait_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
@@ -2599,6 +2602,7 @@ HEADERS = \
 	src/graphics/reliefs/reliefs.h \
 	src/graphics/resolving/resolving.h \
 	src/graphics/reveals/reveals.h \
+	src/graphics/ribbons/ribbons.h \
 	src/graphics/sampling/sampling.h \
 	src/graphics/scaling/scaling.h \
 	src/graphics/shaders/shaders.h \
@@ -3202,6 +3206,7 @@ HEADERS = \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
 	src/play/tones/tones.h \
+	src/play/trailing/trailing.h \
 	src/play/tying/tying.h \
 	src/play/vehicle_lines/vehicle_lines.h \
 	src/play/vehicles/vehicles.h \
@@ -3923,6 +3928,7 @@ HEADERS = \
 	src/tests/toning_tests/toning_tests.h \
 	src/tests/tracing_tests/tracing_tests.h \
 	src/tests/tracked_tests/tracked_tests.h \
+	src/tests/trailing_tests/trailing_tests.h \
 	src/tests/trait_tests/trait_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \

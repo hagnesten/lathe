@@ -394,6 +394,24 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::trail_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::trail_3d, color, .color = true, .tip = "The color where it is laid" ),
+		ROWS_FIELD ( lathe::trail_3d, end_color, .color = true, .tip = "The color it fades to over its seconds" ),
+		ROWS_FIELD ( lathe::trail_3d, width, .least = 0.0, .tip = "Meters across where it is laid" ),
+		ROWS_FIELD ( lathe::trail_3d, end_width, .least = 0.0, .tip = "Meters across at its end" ),
+		ROWS_FIELD ( lathe::trail_3d, seconds, .least = 0.0, .tip = "How long each part of it stays" ),
+		ROWS_FIELD ( lathe::trail_3d, step, .least = 0.01, .tip = "Meters the entity moves between two of its corners" ),
+		ROWS_FIELD ( lathe::trail_3d, bright, .least = 0.0, .tip = "Times its colors; above 1 it blooms" ),
+		ROWS_FIELD ( lathe::trail_3d, on, .tip = "Whether it is being laid; what is laid already stays its seconds" ),
+		ROWS_FIELD ( lathe::trail_3d, add, .tip = "Whether it adds its light to what is behind it, as fire does" ),
+		ROWS_FIELD ( lathe::trail_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::trail_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A picture along it, its left side where it is laid" ),
+		ROWS_FIELD ( lathe::trail_3d, state )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::sky_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::sky_3d, top, .color = true, .tip = "The color straight up" ),
