@@ -18,6 +18,48 @@ void tests::library_code_same ( const char* letters, const library_code_call ( &
 
 }
 
+void tests::classes_inside_templates_are_made_when_used ( check& report ) {
+
+	const char* letters = R"(
+		namespace later {
+			struct absent;
+			template < typename type > struct box {
+				struct holds { type value; };
+				struct pair { int a = 3; int b = 4; int sum ( ) const { return a + b; } friend int total ( const pair& one ) { return one.a * one.b; } static int kept; enum { third = 5 }; };
+				struct deep { struct deeper { static constexpr int value = 6; }; pair both; };
+				struct outside { int read ( ); };
+				struct whole;
+				holds* none = nullptr;
+				int size ( ) { return sizeof ( holds ); }
+			};
+			template < typename type > int box < type >::outside::read ( ) { return 7; }
+			template < typename type > struct box < type >::whole { int value = 8; };
+			template < typename type > int box < type >::pair::kept = 9;
+			template < > struct box < char >::pair { int sum ( ) { return 10; } };
+			template struct box < short >;
+		}
+		int named ( int k ) { later::box < later::absent > one; return ( one.none == nullptr ) + k; }
+		int sized ( int k ) { later::box < int > one; return one.size ( ) + k; }
+		int joined ( int k ) { later::box < int >::pair one; return one.sum ( ) * 100 + total ( one ) + k; }
+		int deep ( int k ) { later::box < int >::deep one; return one.both.a * 10 + later::box < int >::deep::deeper::value + k; }
+		int outside ( int k ) { return later::box < int >::outside ( ).read ( ) * 10 + later::box < int >::whole ( ).value + k; }
+		int kept ( int k ) { return later::box < int >::pair::kept * 10 + later::box < long >::pair::third + k; }
+		int own ( int k ) { return later::box < char >::pair ( ).sum ( ) + k; }
+	)";
+	const library_code_call calls [ LIBRARY_CODE_MOST_CALLS ] = {
+		{ "named(int)", 1, "a class inside a template that nobody uses may hold an unfinished type" },
+		{ "sized(int)", 4, "sizeof makes the class" },
+		{ "joined(int)", 712, "a value makes it: 3 + 4, and a friend found through it: 3 * 4" },
+		{ "deep(int)", 36, "a class two levels down is made on its own" },
+		{ "outside(int)", 78, "functions and whole classes written outside belong to it" },
+		{ "kept(int)", 95, "so do its variables, and its enumerators are there" },
+		{ "own(int)", 10, "one inner class can be written anew for one argument" }
+	};
+
+	library_code_same ( letters, calls, report );
+
+}
+
 void tests::references_and_deduced_names_take_parentheses_and_braces ( check& report ) {
 
 	const char* letters = R"(
@@ -55,6 +97,7 @@ void tests::references_and_deduced_names_take_parentheses_and_braces ( check& re
 
 void tests::library_code_tests ( suite& into ) {
 
+	into.add ( "classes_inside_templates_are_made_when_used", classes_inside_templates_are_made_when_used );
 	into.add ( "references_and_deduced_names_take_parentheses_and_braces", references_and_deduced_names_take_parentheses_and_braces );
 
 }

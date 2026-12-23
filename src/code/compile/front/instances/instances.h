@@ -13,6 +13,8 @@ namespace code {
 
 	void instances_finish ( translation& t, int32_t type );
 
+	void instances_nested ( translation& t, int32_t record_index );
+
 	void instances_complete ( translation& t, int32_t record_index );
 
 	int32_t instances_alias ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place );

@@ -161,6 +161,9 @@ code::outside_owner code::outside_find ( translation& t, const stock::list < tem
 			owner.pattern_first = open + 1;
 			owner.pattern_end = after - 1;
 
+			if ( piece_mark ( t.tokens [ after + 2 ], "::" ) )
+				owner.nested = t.tokens [ after + 1 ].name;
+
 			return owner;
 
 		}
@@ -273,6 +276,7 @@ bool code::outside_member ( translation& t, const stock::list < template_paramet
 	made.primary = owner.template_index;
 	made.pattern_first = owner.pattern_first;
 	made.pattern_end = owner.pattern_end;
+	made.nested = owner.nested;
 	made.first = first;
 	made.place = at;
 	made.needs = needs;
@@ -286,7 +290,8 @@ bool code::outside_member ( translation& t, const stock::list < template_paramet
 	t.templates [ target ].outsides.push ( index );
 
 	for ( int32_t i = 0; i < t.templates [ target ].records.count ( ); i++ )
-		outside_apply ( t, index, t.templates [ target ].records [ i ] );
+		if ( !outside_waits ( t, index, t.templates [ target ].records [ i ] ) )
+			outside_apply ( t, index, t.templates [ target ].records [ i ] );
 
 	return true;
 
@@ -309,6 +314,26 @@ int32_t code::outside_partial ( translation& t, int32_t primary, int32_t index )
 	}
 
 	return -1;
+
+}
+
+bool code::outside_waits ( const translation& t, int32_t outside_index, int32_t record_index ) {
+
+	int32_t name = t.templates [ outside_index ].nested;
+	int32_t found = name >= 0 ? scopes_find_here ( t, t.records [ record_index ].members, name ) : -1;
+
+	return found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_is_record ( t.types, t.symbols [ found ].type ) && t.records [ types_at ( t.types, t.symbols [ found ].type ).entity ].pending;
+
+}
+
+void code::outside_nested ( translation& t, int32_t record_index ) {
+
+	int32_t holder = scopes_record_of ( t, t.records [ record_index ].scope );
+	int32_t source = holder >= 0 ? t.records [ holder ].source : -1;
+
+	for ( int32_t i = 0; source >= 0 && i < t.templates [ source ].outsides.count ( ); i++ )
+		if ( t.templates [ t.templates [ source ].outsides [ i ] ].nested == t.records [ record_index ].name )
+			outside_apply ( t, t.templates [ source ].outsides [ i ], holder );
 
 }
 

@@ -321,12 +321,15 @@ namespace code {
 		int32_t required = 1;
 		int32_t pack = 0;
 		int32_t marks_first = -1;
+		int32_t whole_first = -1;
 		int32_t uuid = -1;
 		bool lanes = false;
 		int32_t template_index = -1;
 		int32_t arguments_first = 0;
 		int32_t arguments_count = 0;
+		int32_t source = -1;
 		bool pending = false;
+		bool specialized = false;
 		int32_t call_operator = -1;
 		int32_t call_template = -1;
 		stock::list < capture > captures;
@@ -448,6 +451,7 @@ namespace code {
 	struct template_entry {
 
 		bool is_function = false;
+		int32_t nested = -1;
 		bool is_alias = false;
 		bool is_variable = false;
 		bool is_concept = false;

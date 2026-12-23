@@ -158,6 +158,7 @@ void code::templated_specialized_class ( translation& t ) {
 
 	class_head head;
 	stock::list < template_argument > raw;
+	int32_t first = t.at;
 	int32_t primary = templated_class_head ( t, head ) ? templated_named_class ( t, head.scope, head.name ) : -1;
 	int32_t outside = t.current;
 
@@ -165,6 +166,15 @@ void code::templated_specialized_class ( translation& t ) {
 
 		read_problem ( t, head.place, "expected a class template and its arguments" );
 		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( read_mark ( t, "::", read_angle_close ( t, t.at ) + 1 - t.at ) ) {
+
+		t.at = first;
+		declarations_one ( t, false );
 
 		return;
 
@@ -608,6 +618,16 @@ void code::templated_instantiate_class ( translation& t, int32_t record_index ) 
 	for ( int32_t i = 0; i < variables; i++ )
 		if ( t.variables [ i ].scope == t.records [ record_index ].members )
 			templated_keep_variable ( t, i );
+
+	for ( int32_t i = 0; i < t.records.count ( ); i++ ) {
+
+		if ( t.records [ i ].scope != t.records [ record_index ].members || t.records [ i ].template_index >= 0 || t.records [ i ].is_lambda )
+			continue;
+
+		instances_finish ( t, t.records [ i ].type );
+		templated_instantiate_class ( t, i );
+
+	}
 
 }
 

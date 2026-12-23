@@ -119,9 +119,55 @@ void code::instances_finish ( translation& t, int32_t type ) {
 
 }
 
+void code::instances_nested ( translation& t, int32_t record_index ) {
+
+	replay_state before;
+	quiet_state heard;
+	specifiers given;
+	int32_t emit = t.emit;
+	int32_t instantiating = t.instantiating;
+
+	if ( !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return;
+
+	}
+
+	templates_save ( t, before );
+	t.records [ record_index ].pending = false;
+	t.pattern = false;
+	t.discard = false;
+	t.current = t.records [ record_index ].members;
+	t.instantiating = -1;
+	trail_enter ( t, record_index, -1, before.at );
+	read_aloud ( t, heard );
+	t.emit = -1;
+	t.at = t.records [ record_index ].whole_first;
+	declarations_record_whole ( t, given, record_index, t.records [ record_index ].marks_first );
+	outside_nested ( t, record_index );
+	read_quiet_again ( t, heard );
+	trail_leave ( t );
+	t.emit = emit;
+	t.instantiating = instantiating;
+	templates_restore ( t, before );
+	read_leave ( t );
+
+}
+
 void code::instances_complete ( translation& t, int32_t record_index ) {
 
 	int32_t template_index = t.records [ record_index ].template_index;
+
+	if ( template_index < 0 ) {
+
+		instances_nested ( t, record_index );
+
+		return;
+
+	}
+
 	int32_t count = t.records [ record_index ].arguments_count;
 	int32_t members = t.records [ record_index ].members;
 	stock::list < template_argument > arguments;
@@ -172,9 +218,11 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 	t.at = t.templates [ source ].first;
 	declarations_record_body ( t, record_index );
 	t.templates [ source ].records.push ( record_index );
+	t.records [ record_index ].source = source;
 
 	for ( int32_t i = 0; i < t.templates [ source ].outsides.count ( ); i++ )
-		outside_apply ( t, t.templates [ source ].outsides [ i ], record_index );
+		if ( !outside_waits ( t, t.templates [ source ].outsides [ i ], record_index ) )
+			outside_apply ( t, t.templates [ source ].outsides [ i ], record_index );
 
 	read_quiet_again ( t, heard );
 	trail_leave ( t );

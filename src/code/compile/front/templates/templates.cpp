@@ -1318,6 +1318,9 @@ int32_t code::templates_specialize_record ( translation& t, int32_t template_ind
 
 	int32_t used = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
 
+	if ( used >= 0 && t.records [ used ].specialized && read_mark ( t, ";" ) )
+		return used;
+
 	if ( used >= 0 && ( t.records [ used ].complete || t.records [ used ].defining ) ) {
 
 		read_problem ( t, place, "this specialization comes after the same arguments were already used" );
@@ -1329,6 +1332,7 @@ int32_t code::templates_specialize_record ( translation& t, int32_t template_ind
 	if ( used >= 0 ) {
 
 		t.records [ used ].pending = false;
+		t.records [ used ].specialized = true;
 		t.records [ used ].place = place;
 		t.scopes [ t.records [ used ].members ].parent = t.current;
 
@@ -1345,6 +1349,7 @@ int32_t code::templates_specialize_record ( translation& t, int32_t template_ind
 	made.arguments_first = types_store_arguments ( t.types, arguments.data ( ), arguments.count ( ) );
 	made.arguments_count = arguments.count ( );
 	made.internal = linkage_internal_arguments ( t, arguments.data ( ), arguments.count ( ) );
+	made.specialized = true;
 	made.place = place;
 	made.type = types_record ( t.types, index );
 

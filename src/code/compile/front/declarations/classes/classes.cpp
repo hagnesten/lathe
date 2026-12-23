@@ -161,7 +161,39 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 	if ( marks.tags >= 0 )
 		t.records [ index ].tags = marks.tags;
 
-	return defining ? declarations_record_whole ( t, given, index, marks_first ) : t.records [ index ].type;
+	if ( !defining )
+		return t.records [ index ].type;
+
+	if ( name >= 0 && !t.pattern && t.scopes [ holder ].kind == scope_kind::RECORD && !t.records [ t.scopes [ holder ].entity ].specialized && scopes_templated ( t, t.scopes [ holder ].entity ) ) {
+
+		given.defined_type = true;
+		declarations_record_later ( t, index, marks_first );
+
+		return t.records [ index ].type;
+
+	}
+
+	return declarations_record_whole ( t, given, index, marks_first );
+
+}
+
+void code::declarations_record_later ( translation& t, int32_t record_index, int32_t marks_first ) {
+
+	t.records [ record_index ].marks_first = marks_first;
+	t.records [ record_index ].whole_first = t.at;
+	t.records [ record_index ].pending = true;
+
+	while ( !read_end ( t ) && !read_mark ( t, "{" ) ) {
+
+		if ( read_mark ( t, "(" ) )
+			read_skip_balanced ( t );
+		else
+			t.at++;
+
+	}
+
+	read_skip_body ( t );
+	read_skip_attributes ( t );
 
 }
 
@@ -190,6 +222,7 @@ int32_t code::declarations_record_outside ( translation& t, specifiers& given, i
 
 	int32_t members = t.records [ record_index ].members;
 	int32_t outside = t.current;
+	t.records [ record_index ].pending = false;
 	t.scopes [ members ].parent = declarations_inside ( t, t.records [ record_index ].scope );
 	t.current = members;
 	int32_t made = declarations_record_whole ( t, given, record_index, marks_first );

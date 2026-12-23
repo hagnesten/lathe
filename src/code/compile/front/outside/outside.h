@@ -9,6 +9,7 @@ namespace code {
 		int32_t template_index = -1;
 		int32_t pattern_first = -1;
 		int32_t pattern_end = -1;
+		int32_t nested = -1;
 
 	};
 
@@ -31,6 +32,10 @@ namespace code {
 	bool outside_specialization ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs );
 
 	int32_t outside_partial ( translation& t, int32_t primary, int32_t index );
+
+	bool outside_waits ( const translation& t, int32_t outside_index, int32_t record_index );
+
+	void outside_nested ( translation& t, int32_t record_index );
 
 	void outside_apply ( translation& t, int32_t outside_index, int32_t record_index );
 

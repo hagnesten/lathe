@@ -16,6 +16,8 @@ namespace tests {
 
 	void library_code_same ( const char* letters, const library_code_call ( & calls ) [ LIBRARY_CODE_MOST_CALLS ], check& report );
 
+	void classes_inside_templates_are_made_when_used ( check& report );
+
 	void references_and_deduced_names_take_parentheses_and_braces ( check& report );
 
 	void library_code_tests ( suite& into );
