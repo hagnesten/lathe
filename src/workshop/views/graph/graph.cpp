@@ -1,4 +1,5 @@
 #include "workshop/views/graph/graph.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/naming/naming.h"
 #include "workshop/views/material/material.h"
 #include "workshop/views/picker/picker.h"
@@ -161,7 +162,7 @@ stock::text workshop::views_graph_free ( const shell& made ) {
 
 		stock::text path = tried.add ( WIRES_ENDING ).take ( );
 
-		if ( !os::file_exists ( project_path ( *made.at->game, path ) ) )
+		if ( !os::file_exists ( browsing_place ( *made.at->game, path ) ) )
 			return path;
 
 	}

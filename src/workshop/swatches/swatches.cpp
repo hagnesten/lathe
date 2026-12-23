@@ -1,4 +1,5 @@
 #include "workshop/swatches/swatches.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/docking/docking.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/surfacing/surfacing.h"
@@ -32,7 +33,7 @@ void workshop::swatches_register ( action_registry& registry ) {
 
 bool workshop::swatches_find ( const project& game, const stock::text& path, stock::list < models::swatch_set >& out, stock::text& why ) {
 
-	stock::text whole = project_path ( game, path );
+	stock::text whole = browsing_place ( game, path );
 	bool folder = os::file_is_folder ( whole );
 	stock::text within = folder ? path : stock::path_parent ( path );
 	stock::list < os::folder_entry > found;
@@ -97,9 +98,9 @@ bool workshop::swatches_write ( const project& game, const models::swatch_set& f
 
 	bool wired = !look.graph.nodes.empty ( );
 
-	if ( os::file_exists ( project_path ( game, made ) ) || ( wired && os::file_exists ( project_path ( game, graph ) ) ) ) {
+	if ( os::file_exists ( browsing_place ( game, made ) ) || ( wired && os::file_exists ( browsing_place ( game, graph ) ) ) ) {
 
-		why = stock::writer ( ).add ( "there is already a " ).add ( os::file_exists ( project_path ( game, made ) ) ? made : graph ).take ( );
+		why = stock::writer ( ).add ( "there is already a " ).add ( os::file_exists ( browsing_place ( game, made ) ) ? made : graph ).take ( );
 
 		return false;
 
@@ -108,9 +109,9 @@ bool workshop::swatches_write ( const project& game, const models::swatch_set& f
 	if ( wired )
 		look.made.code = graph;
 
-	os::folder_ready ( stock::path_parent ( project_path ( game, made ) ) );
+	os::folder_ready ( stock::path_parent ( browsing_place ( game, made ) ) );
 
-	return ( !wired || mixing_write ( project_path ( game, graph ), models::wires_text ( look.graph ), why ) ) && mixing_write ( project_path ( game, made ), models::material_text ( look.made ), why );
+	return ( !wired || mixing_write ( browsing_place ( game, graph ), models::wires_text ( look.graph ), why ) ) && mixing_write ( browsing_place ( game, made ), models::material_text ( look.made ), why );
 
 }
 

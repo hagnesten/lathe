@@ -17,6 +17,8 @@ namespace tests {
 
 	void surfacing_starters_are_whole ( check& report );
 
+	void surfacing_starts_from_the_folder_of_the_game ( check& report );
+
 	void surfacing_actions_refuse_what_would_break_it ( check& report );
 
 	void surfacing_view_drags_types_and_clears ( check& report );

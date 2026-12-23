@@ -84,7 +84,7 @@ void tests::swatches_make_materials_as_an_action ( check& report ) {
 	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
 		return;
 
-	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench/project" ) );
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
 	shell_bench bench;
 	workshop::shell& made = bench.made;
 	const char* files [ ] = { "stone/wall_color.png", "stone/wall_normal.png", "stone/wall_rough.png", "stone/gate_color.png", "stone/plain.png" };
@@ -92,6 +92,7 @@ void tests::swatches_make_materials_as_an_action ( check& report ) {
 	for ( const char* one : files )
 		build_write ( game, one, "picture" );
 
+	build_write ( root, "loose_color.png", "picture" );
 	shell_bench_start ( bench );
 	bench.at.game = &opened;
 	shell_bench_open ( bench );
@@ -105,7 +106,7 @@ void tests::swatches_make_materials_as_an_action ( check& report ) {
 	os::file_remove ( stock::path_join ( game, "stone/gate.material" ) );
 	workshop::shell_act ( made, workshop::action_line ( "material_gather" ).text ( "path", stock::path_join ( game, "stone/gate_color.png" ) ).take ( ).get ( ) );
 	report.expect ( !made.status_wrong && made.log.back ( ).find ( "made stone/gate.material" ) >= 0, made.log.back ( ).get ( ) );
-	workshop::shell_act ( made, workshop::action_line ( "material_gather" ).text ( "path", stock::path_join ( root, "Bench/art/hero.png" ) ).take ( ).get ( ) );
+	workshop::shell_act ( made, workshop::action_line ( "material_gather" ).text ( "path", stock::path_join ( root, "loose_color.png" ) ).take ( ).get ( ) );
 	report.expect ( made.status_wrong && made.log.back ( ).find ( "outside the game's folder" ) >= 0, made.log.back ( ).get ( ) );
 	workshop::shell_act ( made, "material_gather path=stone/plain.png" );
 	report.expect ( made.status_wrong && made.log.back ( ).find ( "named as one surface" ) >= 0, made.log.back ( ).get ( ) );

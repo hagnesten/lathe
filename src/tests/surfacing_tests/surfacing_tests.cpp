@@ -123,6 +123,33 @@ void tests::surfacing_starters_are_whole ( check& report ) {
 
 }
 
+void tests::surfacing_starts_from_the_folder_of_the_game ( check& report ) {
+
+	mixing_bench made;
+	stock::text why;
+
+	if ( !surfacing_bench ( report, made, "stone.material" ) )
+		return;
+
+	build_write ( made.root, "project/inner.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nwindow 1280 720\n" );
+
+	if ( report.expect ( workshop::project_open ( stock::path_join ( made.root, "project/inner.project" ), made.game, why ), why.get ( ) ) ) {
+
+		workshop::surfacing_look ( made.made.surfacing, &made.game );
+		report.expect ( made.made.surfacing.problem.empty ( ) && made.made.surfacing.laid.rough == 0.75f, stock::writer ( ).add ( "a project file in a project folder reads the materials beside that folder " ).add ( made.made.surfacing.problem ).take ( ).get ( ) );
+		workshop::shell_act ( made.made, "material_new path=art/damp.material from=wet.material" );
+		report.expect ( surfacing_file ( made, "art/damp.material" ) == "lathe material 1\nfrom \"wet.material\"\n", made.made.status.get ( ) );
+		workshop::shell_act ( made.made, stock::writer ( ).add ( "material_open path=\"" ).add ( stock::path_join ( made.root, "wet.material" ) ).add ( "\"" ).take ( ).get ( ) );
+		report.expect ( made.made.surfacing.path == "wet.material", made.made.surfacing.path.get ( ) );
+		workshop::shell_act ( made.made, "graph_new path=art/bark.wires" );
+		report.expect ( surfacing_file ( made, "art/bark.wires" ).starts ( "lathe wires 1" ), made.made.status.get ( ) );
+
+	}
+
+	mixing_bench_close ( made );
+
+}
+
 void tests::surfacing_actions_refuse_what_would_break_it ( check& report ) {
 
 	mixing_bench made;
@@ -367,6 +394,7 @@ void tests::surfacing_tests ( suite& into ) {
 
 	into.add ( "surfacing_actions_edit_the_file_and_undo", surfacing_actions_edit_the_file_and_undo );
 	into.add ( "surfacing_starters_are_whole", surfacing_starters_are_whole );
+	into.add ( "surfacing_starts_from_the_folder_of_the_game", surfacing_starts_from_the_folder_of_the_game );
 	into.add ( "surfacing_actions_refuse_what_would_break_it", surfacing_actions_refuse_what_would_break_it );
 	into.add ( "surfacing_view_drags_types_and_clears", surfacing_view_drags_types_and_clears );
 	into.add ( "surfacing_view_measures_up", surfacing_view_measures_up );

@@ -1,4 +1,5 @@
 #include "workshop/graphing/graphing.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/docking/docking.h"
 #include "workshop/journal/journal.h"
 #include "workshop/mixing/mixing.h"
@@ -101,7 +102,7 @@ bool workshop::graphing_open ( const action_context& at, const action_values& gi
 	stock::list < uint8_t > bytes;
 
 	out.path = stock::text ( given.get ( "path" ) );
-	out.file = project_path ( *at.game, out.path );
+	out.file = browsing_place ( *at.game, out.path );
 
 	if ( !models::wires_is ( out.path ) ) {
 
@@ -157,7 +158,7 @@ bool workshop::graphing_ports_of ( const action_context& at, const models::wire_
 
 	graphics::paint_program read;
 
-	read.root = at.game->folder;
+	read.root = browsing_root ( *at.game );
 	out.id = of.id;
 
 	if ( models::weaving_sockets ( of, graphics::paints_part, &read, out.inputs, out.outputs ) )
@@ -209,7 +210,7 @@ bool workshop::graphing_setting ( const models::wire_kind& kind, const stock::te
 bool workshop::graphing_new ( action_context& at, const action_values& given, action_result& out ) {
 
 	stock::text path ( given.get ( "path" ) );
-	stock::text file = project_path ( *at.game, path );
+	stock::text file = browsing_place ( *at.game, path );
 
 	if ( !models::wires_is ( path ) || os::file_exists ( file ) ) {
 
@@ -246,7 +247,7 @@ bool workshop::graphing_show ( action_context& at, const action_values& given, a
 
 	}
 
-	if ( stock::path_is_absolute ( path ) && stock::path_relative_to ( stock::path_normalize ( path ), stock::path_normalize ( at.game->folder ), within ) )
+	if ( stock::path_is_absolute ( path ) && stock::path_relative_to ( stock::path_normalize ( path ), browsing_root ( *at.game ), within ) )
 		path = within;
 
 	if ( at.graphing )
@@ -545,7 +546,7 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 		return;
 
 	stock::list < uint8_t > bytes;
-	stock::text file = project_path ( *game, sheet.path );
+	stock::text file = browsing_place ( *game, sheet.path );
 
 	sheet.shown = sheet.path;
 	sheet.files.clear ( );
@@ -565,7 +566,7 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 
 		graphics::paint_program read;
 
-		read.root = game->folder;
+		read.root = browsing_root ( *game );
 		sheet.ports.emplace ( ).id = one.id;
 		models::weaving_sockets ( one, graphics::paints_part, &read, sheet.ports.back ( ).inputs, sheet.ports.back ( ).outputs );
 		sheet.whole = sheet.whole || models::kinds_ends ( one.kind.get ( ) );
@@ -574,9 +575,9 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 	}
 
 	if ( sheet.problem.empty ( ) && sheet.filter )
-		graphics::filters_compile ( game->folder, sheet.path, sheet.paint );
+		graphics::filters_compile ( browsing_root ( *game ), sheet.path, sheet.paint );
 	else if ( sheet.problem.empty ( ) && sheet.whole )
-		graphics::paints_compile ( game->folder, graphics::paint_ask { sheet.path }, graphics::paint_use::MESH, sheet.paint );
+		graphics::paints_compile ( browsing_root ( *game ), graphics::paint_ask { sheet.path }, graphics::paint_use::MESH, sheet.paint );
 
 	sheet.cost = graphing_cost ( sheet.paint.made.words );
 

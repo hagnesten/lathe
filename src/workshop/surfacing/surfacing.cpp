@@ -1,4 +1,5 @@
 #include "workshop/surfacing/surfacing.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/docking/docking.h"
 #include "workshop/journal/journal.h"
 #include "workshop/mixing/mixing.h"
@@ -122,7 +123,7 @@ stock::text workshop::surfacing_within ( const project& game, const char* given 
 	stock::text path ( given );
 	stock::text within;
 
-	return stock::path_is_absolute ( path ) && stock::path_holds ( stock::path_normalize ( game.folder ), stock::path_normalize ( path ) ) && stock::path_relative_to ( stock::path_normalize ( path ), stock::path_normalize ( game.folder ), within ) ? within : path;
+	return stock::path_is_absolute ( path ) && stock::path_holds ( browsing_root ( game ), stock::path_normalize ( path ) ) && stock::path_relative_to ( stock::path_normalize ( path ), browsing_root ( game ), within ) ? within : path;
 
 }
 
@@ -131,7 +132,7 @@ bool workshop::surfacing_open ( const action_context& at, const action_values& g
 	stock::list < uint8_t > bytes;
 
 	out.path = stock::text ( given.get ( "path" ) );
-	out.file = project_path ( *at.game, out.path );
+	out.file = browsing_place ( *at.game, out.path );
 
 	if ( !surfacing_named ( out.path, why ) )
 		return false;
@@ -168,7 +169,7 @@ bool workshop::surfacing_store ( action_context& at, const surfacing_edit& edit,
 bool workshop::surfacing_new ( action_context& at, const action_values& given, action_result& out ) {
 
 	stock::text path ( given.get ( "path" ) );
-	stock::text file = project_path ( *at.game, path );
+	stock::text file = browsing_place ( *at.game, path );
 	stock::list < stock::text > files;
 	models::material made;
 	models::material parent;
@@ -185,7 +186,7 @@ bool workshop::surfacing_new ( action_context& at, const action_values& given, a
 
 	}
 
-	if ( !surfacing_named ( path, out.message ) || ( !made.from.empty ( ) && !models::material_load ( at.game->folder, made.from, parent, files, out.message ) ) )
+	if ( !surfacing_named ( path, out.message ) || ( !made.from.empty ( ) && !models::material_load ( browsing_root ( *at.game ), made.from, parent, files, out.message ) ) )
 		return false;
 
 	if ( os::file_exists ( file ) ) {
@@ -198,7 +199,7 @@ bool workshop::surfacing_new ( action_context& at, const action_values& given, a
 
 	os::folder_create ( stock::path_parent ( file ) );
 
-	if ( !( blank ? blanks_write ( *blank, at.game->folder, path, out.message ) : mixing_write ( file, models::material_text ( made ), out.message ) ) || !surfacing_show ( at, given, out ) )
+	if ( !( blank ? blanks_write ( *blank, browsing_root ( *at.game ), path, out.message ) : mixing_write ( file, models::material_text ( made ), out.message ) ) || !surfacing_show ( at, given, out ) )
 		return false;
 
 	out.message = stock::writer ( ).add ( "made " ).add ( path ).take ( );
@@ -256,7 +257,7 @@ bool workshop::surfacing_code ( action_context& at, const action_values& given, 
 
 	edit.made.code = stock::text ( given.get ( "value" ) );
 
-	if ( !edit.made.code.empty ( ) && !os::file_exists ( project_path ( *at.game, edit.made.code ) ) ) {
+	if ( !edit.made.code.empty ( ) && !os::file_exists ( browsing_place ( *at.game, edit.made.code ) ) ) {
 
 		out.message = stock::writer ( ).add ( "there is no code at " ).add ( edit.made.code ).take ( );
 
@@ -344,7 +345,7 @@ bool workshop::surfacing_from ( action_context& at, const action_values& given, 
 
 	edit.made.from = stock::text ( given.get ( "from" ) );
 
-	if ( !edit.made.from.empty ( ) && !models::material_load ( at.game->folder, edit.made.from, parent, files, out.message ) )
+	if ( !edit.made.from.empty ( ) && !models::material_load ( browsing_root ( *at.game ), edit.made.from, parent, files, out.message ) )
 		return false;
 
 	if ( files.find ( stock::path_normalize ( edit.file ) ) >= 0 ) {
@@ -435,12 +436,12 @@ void workshop::surfacing_look ( surfacing_sheet& sheet, const project* game ) {
 	sheet.problem = stock::text ( );
 	sheet.paint = graphics::paint_program ( );
 
-	if ( models::material_load ( game->folder, sheet.path, sheet.laid, sheet.files, sheet.problem ) && os::file_load ( sheet.files [ 0 ], bytes ) == os::file_error::NONE )
+	if ( models::material_load ( browsing_root ( *game ), sheet.path, sheet.laid, sheet.files, sheet.problem ) && os::file_load ( sheet.files [ 0 ], bytes ) == os::file_error::NONE )
 		models::material_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.own, sheet.problem );
 
 	if ( sheet.problem.empty ( ) && ( !sheet.laid.code.empty ( ) || !sheet.laid.shading.empty ( ) ) ) {
 
-		graphics::paints_compile ( game->folder, graphics::paints_ask ( sheet.laid ), graphics::paint_use::MESH, sheet.paint );
+		graphics::paints_compile ( browsing_root ( *game ), graphics::paints_ask ( sheet.laid ), graphics::paint_use::MESH, sheet.paint );
 
 		for ( const stock::text& file : sheet.paint.files )
 			sheet.files.push ( file );

@@ -597,14 +597,14 @@ stock::text workshop::views_material_free ( const shell& made ) {
 
 stock::text workshop::views_material_free_at ( const shell& made, const stock::text& stem ) {
 
-	if ( !os::file_exists ( project_path ( *made.at->game, stock::writer ( ).add ( stem ).add ( MATERIAL_ENDING ).take ( ) ) ) )
+	if ( !os::file_exists ( browsing_place ( *made.at->game, stock::writer ( ).add ( stem ).add ( MATERIAL_ENDING ).take ( ) ) ) )
 		return stock::writer ( ).add ( stem ).add ( MATERIAL_ENDING ).take ( );
 
 	for ( int32_t i = 2; ; i++ ) {
 
 		stock::text tried = stock::writer ( ).add ( stem ).letter ( ' ' ).number ( i ).add ( MATERIAL_ENDING ).take ( );
 
-		if ( !os::file_exists ( project_path ( *made.at->game, tried ) ) )
+		if ( !os::file_exists ( browsing_place ( *made.at->game, tried ) ) )
 			return tried;
 
 	}
