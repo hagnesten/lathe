@@ -13,6 +13,9 @@
 #define TIFF_CODE_CLEAR 256
 #define TIFF_CODE_END 257
 #define TIFF_PLAIN 1
+#define TIFF_FAX_ROWS 2
+#define TIFF_FAX_LINES 3
+#define TIFF_FAX_SHEET 4
 #define TIFF_LZW 5
 #define TIFF_JPEG 7
 #define TIFF_ZLIB 8
@@ -50,6 +53,8 @@ namespace image {
 		int64_t down = 0;
 		int64_t bits = 1;
 		int64_t packing = TIFF_PLAIN;
+		int64_t mixed = 0;
+		bool turned_bits = false;
 		int64_t look = TIFF_BLACK_ZERO;
 		int64_t turned = 1;
 		int64_t samples = 1;
@@ -80,6 +85,8 @@ namespace image {
 
 		int64_t chunk_bytes ( int64_t rows ) const;
 
+		bool faxed ( ) const;
+
 	};
 
 	bool tiff_is ( const uint8_t* bytes, int64_t size );
@@ -95,6 +102,8 @@ namespace image {
 	status tiff_check ( const tiff_page& page );
 
 	bool tiff_unpack ( const tiff_page& page, const uint8_t* from, int64_t size, int64_t wanted, stock::list < uint8_t >& out );
+
+	bool tiff_unpack_fax ( const tiff_page& page, const uint8_t* from, int64_t size, int64_t wanted, stock::list < uint8_t >& out );
 
 	bool tiff_unpack_codes ( const uint8_t* from, int64_t size, int64_t wanted, stock::list < uint8_t >& out );
 

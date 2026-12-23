@@ -73,6 +73,12 @@ int64_t image::tiff_page::chunk_bytes ( int64_t rows ) const {
 
 }
 
+bool image::tiff_page::faxed ( ) const {
+
+	return packing == TIFF_FAX_ROWS || packing == TIFF_FAX_LINES || packing == TIFF_FAX_SHEET;
+
+}
+
 void image::tiff_tag ( tiff_page& page, int32_t tag, const tiff_entry& entry ) {
 
 	int64_t first = page.value ( entry, 0 );
@@ -103,6 +109,10 @@ void image::tiff_tag ( tiff_page& page, int32_t tag, const tiff_entry& entry ) {
 			page.look = first;
 			break;
 
+		case 266:
+			page.turned_bits = first == 2;
+			break;
+
 		case 273:
 		case 324:
 			page.places = entry;
@@ -128,6 +138,10 @@ void image::tiff_tag ( tiff_page& page, int32_t tag, const tiff_entry& entry ) {
 
 		case 284:
 			page.apart = first == 2;
+			break;
+
+		case 292:
+			page.mixed = first & 1;
 			break;
 
 		case 317:
@@ -252,7 +266,7 @@ image::status image::tiff_check ( const tiff_page& page ) {
 	if ( page.across > PICTURE_MOST_SIDE || page.down > PICTURE_MOST_SIDE || !size_allowed ( static_cast < int32_t > ( page.across ), static_cast < int32_t > ( page.down ) ) || page.chunk_wide > PICTURE_MOST_SIDE || page.chunk_high > PICTURE_MOST_SIDE )
 		return status::TOO_LARGE;
 
-	if ( page.packing != TIFF_PLAIN && page.packing != TIFF_LZW && page.packing != TIFF_JPEG && page.packing != TIFF_ZLIB && page.packing != TIFF_RUNS )
+	if ( page.packing != TIFF_PLAIN && page.packing != TIFF_LZW && page.packing != TIFF_JPEG && page.packing != TIFF_ZLIB && page.packing != TIFF_RUNS && !page.faxed ( ) )
 		return status::UNSUPPORTED;
 
 	if ( !page.even || page.samples > TIFF_SAMPLES_MOST || page.kind < TIFF_UNSIGNED || page.kind > TIFF_FLOAT || ( page.kind == TIFF_FLOAT ? !real : !whole ) )
@@ -268,6 +282,9 @@ image::status image::tiff_check ( const tiff_page& page ) {
 		return status::UNSUPPORTED;
 
 	if ( page.packing == TIFF_JPEG && ( page.bits != 8 || page.apart || page.look == TIFF_WHITE_ZERO || page.look == TIFF_PALETTE || page.look == TIFF_CMYK || ( page.samples != 1 && page.samples != 3 ) ) )
+		return status::UNSUPPORTED;
+
+	if ( page.faxed ( ) && ( page.bits != 1 || ( page.samples != 1 && !page.apart ) || page.guess != 1 ) )
 		return status::UNSUPPORTED;
 
 	if ( page.guess < 1 || page.guess > 3 || ( page.guess == 3 && page.kind != TIFF_FLOAT ) || ( page.guess == 2 && page.bits < 8 ) )
@@ -450,6 +467,9 @@ bool image::tiff_unpack ( const tiff_page& page, const uint8_t* from, int64_t si
 	if ( page.packing == TIFF_LZW )
 		return tiff_unpack_codes ( from, size, wanted, out );
 
+	if ( page.faxed ( ) )
+		return tiff_unpack_fax ( page, from, size, wanted, out );
+
 	if ( page.packing == TIFF_RUNS )
 		return runs_unpack ( from, size, wanted, out, used );
 
@@ -467,6 +487,14 @@ bool image::tiff_unpack ( const tiff_page& page, const uint8_t* from, int64_t si
 	out.add ( from, static_cast < int32_t > ( wanted ) );
 
 	return true;
+
+}
+
+bool image::tiff_unpack_fax ( const tiff_page& page, const uint8_t* from, int64_t size, int64_t wanted, stock::list < uint8_t >& out ) {
+
+	fax_form form = page.packing == TIFF_FAX_SHEET ? fax_form::SHEET : page.packing == TIFF_FAX_ROWS ? fax_form::ROWS : page.mixed != 0 ? fax_form::LINES_MIXED : fax_form::LINES;
+
+	return fax_unpack ( from, size, static_cast < int32_t > ( page.chunk_wide ), wanted / page.row_bytes ( ), form, page.turned_bits, out );
 
 }
 

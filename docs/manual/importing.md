@@ -216,7 +216,7 @@ These are read anywhere a picture is.
 
 | | Read |
 | --- | --- |
-| TIFF (`.tif`, `.tiff`) | 1 to 32 bits a sample, and 16, 24, 32 and 64-bit floats; gray, RGB, palette, CMYK and YCbCr, with alpha; strips or tiles, channels together or apart; LZW, Deflate, PackBits and JPEG packing; either byte order, and BigTIFF. The first page is used |
+| TIFF (`.tif`, `.tiff`) | 1 to 32 bits a sample, and 16, 24, 32 and 64-bit floats; gray, RGB, palette, CMYK and YCbCr, with alpha; strips or tiles, channels together or apart; LZW, Deflate, PackBits, JPEG and fax packing (modified Huffman, Group 3 and Group 4); either byte order, and BigTIFF. The first page is used |
 | IFF (`.iff`, `.ilbm`, `.lbm`) | Amiga and Deluxe Paint pictures of 1 to 8, 24 and 32 planes, half-bright and hold-and-modify, with a mask or a clear color |
 | PCX (`.pcx`) | 1 to 8 bits with a palette, and 24 and 32-bit color |
 | PICT (`.pict`, `.pct`, `.pic`) | The pictures inside the drawing, in 1 to 8, 16 and 32 bits. Lines, shapes and text are not drawn, and a file that holds only those is refused |
