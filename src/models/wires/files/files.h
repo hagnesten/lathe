@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/formats/lines/lines.h"
 
 #define WIRES_ENDING ".wires"
 #define WIRES_BYTES_MOST 262144
@@ -61,6 +62,12 @@ namespace models {
 	bool wires_reaches ( const wire_graph& in, uint64_t from, uint64_t to );
 
 	void wires_remove ( wire_graph& in, uint64_t id );
+
+	bool wires_node_read ( const stock::lines_document& read, int32_t line, wire_graph& out, stock::text& why );
+
+	bool wires_part_read ( const stock::lines_document& read, int32_t line, wire_part& out );
+
+	bool wires_line_read ( const stock::lines_document& read, int32_t line, wire_graph& out, stock::text& why );
 
 	bool wires_parse ( const char* letters, int32_t size, wire_graph& out, stock::text& why );
 

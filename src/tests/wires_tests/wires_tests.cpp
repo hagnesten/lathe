@@ -27,9 +27,10 @@ bool tests::wires_begin ( check& report, materials_case& one ) {
 void tests::wires_files_read_and_write_the_same ( check& report ) {
 
 	const char* whole = "lathe wires 1\n@1 surface 600.0 0.0\n@1 color from @2 mixed\n@1 rough 0.25\n@2 mix 300.0 40.0\n@2 a 0.1 0.2 0.3\n@2 b from @3\n@3 color 0.0 80.0\n@3 name \"moss\"\n@3 value 0.2 0.4 0.1 1.0\n";
-	const char* broken [ 5 ] [ 2 ] = {
+	const char* broken [ 6 ] [ 2 ] = {
 		{ "lathe material 1\n", "it does not start" },
-		{ "lathe wires 1\n@1 nothing 0 0\n", "line 2" },
+		{ "lathe wires 2\n@1 surface 0 0\n", "it does not start with lathe wires 1" },
+		{ "lathe wires 1\n@1 nothing 0 0\n", "line 2: there is no node called nothing" },
 		{ "lathe wires 1\n@1 surface 0 0\n@1 color 1 2 3 4 5\n", "line 3" },
 		{ "lathe wires 1\n@1 surface 0 0\n@1 color from 2\n", "line 3" },
 		{ "lathe wires 1\n@1 surface 0\n", "line 2" }
@@ -46,6 +47,16 @@ void tests::wires_files_read_and_write_the_same ( check& report ) {
 
 	for ( const auto& one : broken )
 		report.expect ( !models::wires_parse ( one [ 0 ], stock::length ( one [ 0 ] ), read, why ) && why.starts ( one [ 1 ] ), why.get ( ) );
+
+	stock::writer many;
+
+	many.add ( "lathe wires 1\n" );
+
+	for ( int32_t i = 1; i <= WIRES_NODES_MOST + 1; i++ )
+		many.letter ( '@' ).number ( i ).add ( " color 0 0\n" );
+
+	report.expect ( !models::wires_parse ( many.get ( ), many.size ( ), read, why ) && read.nodes.count ( ) == WIRES_NODES_MOST, "one node more than a graph holds is refused" );
+	report.same ( why, "line 514: a graph has at most 512 nodes", "and the reason names the limit" );
 
 }
 

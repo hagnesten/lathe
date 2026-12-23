@@ -1,7 +1,6 @@
 #include "models/wires/files/files.h"
 #include "models/wires/kinds/kinds.h"
 #include "stock/essentials/basics/basics.h"
-#include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
 
 bool models::wires_is ( const stock::text& path ) {
@@ -126,6 +125,111 @@ void models::wires_remove ( wire_graph& in, uint64_t id ) {
 
 }
 
+bool models::wires_node_read ( const stock::lines_document& read, int32_t line, wire_graph& out, stock::text& why ) {
+
+	const stock::lines_token* id = stock::lines_token_at ( read, line, 0 );
+	const stock::lines_token* name = stock::lines_token_at ( read, line, 1 );
+	const stock::lines_token* across = stock::lines_token_at ( read, line, 2 );
+	const stock::lines_token* down = stock::lines_token_at ( read, line, 3 );
+	wire_node made;
+
+	if ( stock::lines_tokens ( read, line ) != 4 || across->kind != stock::lines_kind::NUMBER || down->kind != stock::lines_kind::NUMBER )
+		return false;
+
+	made.id = id->reference;
+	made.kind.set ( stock::lines_letters ( read, name ), name->text_size );
+	made.place [ 0 ] = static_cast < float > ( across->number );
+	made.place [ 1 ] = static_cast < float > ( down->number );
+
+	if ( !kinds_find ( made.kind.get ( ) ) )
+		why = stock::writer ( ).add ( "there is no node called " ).add ( made.kind ).take ( );
+	else if ( out.nodes.count ( ) >= WIRES_NODES_MOST )
+		why = stock::writer ( ).add ( "a graph has at most " ).number ( WIRES_NODES_MOST ).add ( " nodes" ).take ( );
+	else
+		out.nodes.push ( stock::move ( made ) );
+
+	return why.empty ( );
+
+}
+
+bool models::wires_part_read ( const stock::lines_document& read, int32_t line, wire_part& out ) {
+
+	const stock::lines_token* name = stock::lines_token_at ( read, line, 1 );
+	const stock::lines_token* first = stock::lines_token_at ( read, line, 2 );
+	int32_t count = stock::lines_tokens ( read, line );
+
+	out.name.set ( stock::lines_letters ( read, name ), name->text_size );
+
+	if ( stock::lines_word_is ( read, line, 2, "from" ) ) {
+
+		const stock::lines_token* source = stock::lines_token_at ( read, line, 3 );
+		const stock::lines_token* output = stock::lines_token_at ( read, line, 4 );
+
+		if ( !source || source->kind != stock::lines_kind::REFERENCE || count > 5 || ( output && output->kind != stock::lines_kind::WORD ) )
+			return false;
+
+		out.value = wire_value::LINK;
+		out.from = source->reference;
+
+		if ( output )
+			out.words.set ( stock::lines_letters ( read, output ), output->text_size );
+
+		return true;
+
+	}
+
+	if ( first->kind == stock::lines_kind::TEXT ) {
+
+		out.value = wire_value::WORDS;
+		out.words.set ( stock::lines_letters ( read, first ), first->text_size );
+
+		return count == 3;
+
+	}
+
+	out.count = count - 2;
+
+	if ( out.count > 4 )
+		return false;
+
+	for ( int32_t i = 0; i < out.count; i++ ) {
+
+		const stock::lines_token* number = stock::lines_token_at ( read, line, 2 + i );
+
+		if ( number->kind != stock::lines_kind::NUMBER )
+			return false;
+
+		out.numbers [ i ] = static_cast < float > ( number->number );
+
+	}
+
+	return true;
+
+}
+
+bool models::wires_line_read ( const stock::lines_document& read, int32_t line, wire_graph& out, stock::text& why ) {
+
+	const stock::lines_token* id = stock::lines_token_at ( read, line, 0 );
+	const stock::lines_token* name = stock::lines_token_at ( read, line, 1 );
+	wire_part part;
+
+	if ( id->kind != stock::lines_kind::REFERENCE || !name || name->kind != stock::lines_kind::WORD || stock::lines_tokens ( read, line ) < 3 )
+		return false;
+
+	wire_node* node = wires_find ( out, id->reference );
+
+	if ( !node )
+		return wires_node_read ( read, line, out, why );
+
+	if ( !wires_part_read ( read, line, part ) )
+		return false;
+
+	wires_put ( *node, part );
+
+	return true;
+
+}
+
 bool models::wires_parse ( const char* letters, int32_t size, wire_graph& out, stock::text& why ) {
 
 	stock::lines_document read;
@@ -140,7 +244,9 @@ bool models::wires_parse ( const char* letters, int32_t size, wire_graph& out, s
 
 	}
 
-	if ( stock::lines_count ( read ) < 1 || !stock::lines_word_is ( read, 0, 0, "lathe" ) || !stock::lines_word_is ( read, 0, 1, "wires" ) ) {
+	const stock::lines_token* version = stock::lines_token_at ( read, 0, 2 );
+
+	if ( !stock::lines_word_is ( read, 0, 0, "lathe" ) || !stock::lines_word_is ( read, 0, 1, "wires" ) || !version || version->integer != 1 ) {
 
 		why = stock::text ( "it does not start with lathe wires 1" );
 
@@ -150,91 +256,23 @@ bool models::wires_parse ( const char* letters, int32_t size, wire_graph& out, s
 
 	for ( int32_t line = 1; line < stock::lines_count ( read ); line++ ) {
 
-		const stock::lines_token* id = stock::lines_token_at ( read, line, 0 );
-		const stock::lines_token* name = stock::lines_token_at ( read, line, 1 );
-		const stock::lines_token* first = stock::lines_token_at ( read, line, 2 );
-		int32_t count = stock::lines_tokens ( read, line );
-		wire_node* node = id->kind == stock::lines_kind::REFERENCE ? wires_find ( out, id->reference ) : nullptr;
-		stock::text word = name && name->kind == stock::lines_kind::WORD ? stock::text ( stock::lines_letters ( read, name ), name->text_size ) : stock::text ( );
-		bool fine = id->kind == stock::lines_kind::REFERENCE && !word.empty ( ) && first;
+		stock::text wrong;
 
-		if ( fine && !node ) {
+		if ( wires_line_read ( read, line, out, wrong ) )
+			continue;
 
-			const stock::lines_token* down = stock::lines_token_at ( read, line, 3 );
+		if ( wrong.empty ( ) )
+			wrong = stock::text ( "expected @id kind x y for a node, or @id part with one to four numbers, a text in quotes, or from @id output" );
 
-			fine = count == 4 && first->kind == stock::lines_kind::NUMBER && down->kind == stock::lines_kind::NUMBER && kinds_find ( word.get ( ) ) && out.nodes.count ( ) < WIRES_NODES_MOST;
+		why = stock::writer ( ).add ( "line " ).number ( read.lines [ line ].number ).add ( ": " ).add ( wrong ).take ( );
 
-			if ( fine ) {
-
-				wire_node made;
-
-				made.id = id->reference;
-				made.kind = word;
-				made.place [ 0 ] = static_cast < float > ( first->number );
-				made.place [ 1 ] = static_cast < float > ( down->number );
-				out.nodes.push ( stock::move ( made ) );
-
-			}
-
-		} else if ( fine ) {
-
-			wire_part made;
-
-			made.name = word;
-
-			if ( stock::lines_word_is ( read, line, 2, "from" ) ) {
-
-				const stock::lines_token* source = stock::lines_token_at ( read, line, 3 );
-				const stock::lines_token* output = stock::lines_token_at ( read, line, 4 );
-
-				fine = source && source->kind == stock::lines_kind::REFERENCE && count <= 5 && ( !output || output->kind == stock::lines_kind::WORD );
-				made.value = wire_value::LINK;
-				made.from = fine ? source->reference : 0;
-
-				if ( fine && output )
-					made.words.set ( stock::lines_letters ( read, output ), output->text_size );
-
-			} else if ( first->kind == stock::lines_kind::TEXT ) {
-
-				fine = count == 3;
-				made.value = wire_value::WORDS;
-				made.words.set ( stock::lines_letters ( read, first ), first->text_size );
-
-			} else {
-
-				made.count = count - 2;
-				fine = made.count <= 4;
-
-				for ( int32_t i = 0; fine && i < made.count; i++ ) {
-
-					const stock::lines_token* number = stock::lines_token_at ( read, line, 2 + i );
-
-					fine = number->kind == stock::lines_kind::NUMBER;
-					made.numbers [ i ] = static_cast < float > ( number->number );
-
-				}
-
-			}
-
-			if ( fine )
-				wires_put ( *node, made );
-
-		}
-
-		if ( !fine ) {
-
-			why = stock::writer ( ).add ( "line " ).number ( read.lines [ line ].number ).add ( ": expected @id kind x y for a node, or @id part with one to four numbers, a text in quotes, or from @id output" ).take ( );
-
-			return false;
-
-		}
+		return false;
 
 	}
 
 	return true;
 
 }
-
 stock::text models::wires_text ( const wire_graph& from ) {
 
 	stock::lines_writer out;
