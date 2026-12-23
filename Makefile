@@ -494,9 +494,11 @@ SOURCES = \
 	src/graphics/turning/turning.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
+	src/gui/game/controls/controls.cpp \
 	src/gui/game/focus/focus.cpp \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
+	src/gui/game/touches/touches.cpp \
 	src/gui/input/input.cpp \
 	src/gui/languages/plurals/plurals.cpp \
 	src/gui/languages/strings/strings.cpp \
@@ -590,9 +592,13 @@ SOURCES = \
 	src/image/webp/transforms/transforms.cpp \
 	src/input/actions/actions.cpp \
 	src/input/devices/devices.cpp \
+	src/input/fingers/fingers.cpp \
 	src/input/maps/maps.cpp \
 	src/input/moments/moments.cpp \
 	src/input/pressing/pressing.cpp \
+	src/input/remapping/remapping.cpp \
+	src/input/scripted/scripted.cpp \
+	src/input/seating/seating.cpp \
 	src/input/stamps/stamps.cpp \
 	src/jobs/crew/crew.cpp \
 	src/jobs/gang/gang.cpp \
@@ -793,8 +799,11 @@ SOURCES = \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
 	src/os/devices/pads/evdev/evdev.cpp \
 	src/os/devices/pads/generic/generic.cpp \
+	src/os/devices/pads/hid_pad/hid_pad.cpp \
 	src/os/devices/pads/pad_hub/pad_hub.cpp \
 	src/os/devices/pads/pad_layout/pad_layout.cpp \
+	src/os/devices/pads/pad_reader/pad_reader.cpp \
+	src/os/devices/pads/pad_rest/pad_rest.cpp \
 	src/os/devices/pads/pad_state/pad_state.cpp \
 	src/os/devices/pads/sony/sony.cpp \
 	src/os/devices/pads/switch_pro/switch_pro.cpp \
@@ -818,9 +827,11 @@ SOURCES = \
 	src/os/linux/sound/sound.cpp \
 	src/os/linux/wayland/wayland.cpp \
 	src/os/linux/wayland_clipboard/wayland_clipboard.cpp \
+	src/os/linux/wayland_contacts/wayland_contacts.cpp \
 	src/os/linux/wayland_drop/wayland_drop.cpp \
 	src/os/linux/wayland_icon/wayland_icon.cpp \
 	src/os/linux/wayland_null/wayland_null.cpp \
+	src/os/linux/wayland_null_contacts/wayland_null_contacts.cpp \
 	src/os/linux/wayland_null_drag/wayland_null_drag.cpp \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.cpp \
 	src/os/linux/wayland_null_primary/wayland_null_primary.cpp \
@@ -880,6 +891,7 @@ SOURCES = \
 	src/os/window/monitor_hdr/monitor_hdr.cpp \
 	src/os/window/monitors/monitors.cpp \
 	src/os/window/private_desk/private_desk.cpp \
+	src/os/window/touching/touching.cpp \
 	src/os/window/window/window.cpp \
 	src/os/window/window_events/window_events.cpp \
 	src/os/window/window_feed/window_feed.cpp \
@@ -971,7 +983,10 @@ SOURCES = \
 	src/play/following/following.cpp \
 	src/play/forming/forming.cpp \
 	src/play/framing/framing.cpp \
+	src/play/fuzzing/fuzzing.cpp \
 	src/play/gesturing/gesturing.cpp \
+	src/play/gripping/gripping.cpp \
+	src/play/handling/handling.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/heights/heights.cpp \
 	src/play/hitting/hitting.cpp \
@@ -995,6 +1010,7 @@ SOURCES = \
 	src/play/pacing/pacing.cpp \
 	src/play/passing/passing.cpp \
 	src/play/perusing/perusing.cpp \
+	src/play/phoning/phoning.cpp \
 	src/play/photometry/photometry.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
@@ -1104,6 +1120,7 @@ SOURCES = \
 	src/shade/syntax/syntax.cpp \
 	src/shade/types/types.cpp \
 	src/ship/bundle/bundle.cpp \
+	src/ship/controls/controls.cpp \
 	src/ship/fetching/fetching.cpp \
 	src/ship/history/history.cpp \
 	src/ship/manifest/manifest.cpp \
@@ -1289,6 +1306,7 @@ SOURCES = \
 	src/tests/basis_tests/basis_tests.cpp \
 	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
+	src/tests/bindings_tests/bindings_tests.cpp \
 	src/tests/bit_tools/bit_tools.cpp \
 	src/tests/block_order_tests/block_order_tests.cpp \
 	src/tests/block_packing_tests/block_packing_tests.cpp \
@@ -1385,6 +1403,7 @@ SOURCES = \
 	src/tests/filming_tests/filming_tests.cpp \
 	src/tests/films_tests/films_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
+	src/tests/fingers_tests/fingers_tests.cpp \
 	src/tests/finishes_tests/finishes_tests.cpp \
 	src/tests/fits_tests/fits_tests.cpp \
 	src/tests/fitting_tests/fitting_tests.cpp \
@@ -1403,6 +1422,7 @@ SOURCES = \
 	src/tests/forming_tests/forming_tests.cpp \
 	src/tests/framing_tests/framing_tests.cpp \
 	src/tests/function_name_tests/function_name_tests.cpp \
+	src/tests/fuzzing_tests/fuzzing_tests.cpp \
 	src/tests/gathering_tests/gathering_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/gestures_tests/gestures_tests.cpp \
@@ -1420,6 +1440,7 @@ SOURCES = \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/graphing_tests/graphing_tests.cpp \
 	src/tests/grids_tests/grids_tests.cpp \
+	src/tests/gripping_tests/gripping_tests.cpp \
 	src/tests/grips_tests/grips_tests.cpp \
 	src/tests/guards_tests/guards_tests.cpp \
 	src/tests/guessing_tests/guessing_tests.cpp \
@@ -1435,6 +1456,7 @@ SOURCES = \
 	src/tests/heads_tests/heads_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
 	src/tests/heights_tests/heights_tests.cpp \
+	src/tests/hid_pad_tests/hid_pad_tests.cpp \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/holding_tests/holding_tests.cpp \
@@ -1442,6 +1464,7 @@ SOURCES = \
 	src/tests/iges_tests/iges_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
+	src/tests/instances_tests/instances_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
 	src/tests/intros_tests/intros_tests.cpp \
 	src/tests/items_tests/items_tests.cpp \
@@ -1604,6 +1627,7 @@ SOURCES = \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/rehearsing_tests/rehearsing_tests.cpp \
 	src/tests/relay_tests/relay_tests.cpp \
+	src/tests/remapping_tests/remapping_tests.cpp \
 	src/tests/remarks_tests/remarks_tests.cpp \
 	src/tests/repeating_tests/repeating_tests.cpp \
 	src/tests/repeats_tests/repeats_tests.cpp \
@@ -1621,7 +1645,9 @@ SOURCES = \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
 	src/tests/score_tests/score_tests.cpp \
+	src/tests/scripted_tests/scripted_tests.cpp \
 	src/tests/scripting_tests/scripting_tests.cpp \
+	src/tests/seating_tests/seating_tests.cpp \
 	src/tests/second_program/second_program.cpp \
 	src/tests/secure_tests/secure_tests.cpp \
 	src/tests/serving_tests/serving_tests.cpp \
@@ -1740,6 +1766,7 @@ SOURCES = \
 	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vaults_tests/vaults_tests.cpp \
 	src/tests/vector_code_tests/vector_code_tests.cpp \
+	src/tests/vector_tests/vector_tests.cpp \
 	src/tests/vehicles_tests/vehicles_tests.cpp \
 	src/tests/volumes_tests/volumes_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
@@ -1755,6 +1782,7 @@ SOURCES = \
 	src/tests/webp_tests/webp_tests.cpp \
 	src/tests/webp_tools/webp_tools.cpp \
 	src/tests/weighing_tests/weighing_tests.cpp \
+	src/tests/wheels_tests/wheels_tests.cpp \
 	src/tests/whole_build_tests/whole_build_tests.cpp \
 	src/tests/wide_tests/wide_tests.cpp \
 	src/tests/wind_tests/wind_tests.cpp \
@@ -1787,6 +1815,7 @@ SOURCES = \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/assisting/assisting.cpp \
 	src/workshop/bending/bending.cpp \
+	src/workshop/bindings/bindings.cpp \
 	src/workshop/bodies/bodies.cpp \
 	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
@@ -1893,6 +1922,7 @@ SOURCES = \
 	src/workshop/ruling/ruling.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
+	src/workshop/sensing/sensing.cpp \
 	src/workshop/shaping/shaping.cpp \
 	src/workshop/sharing/orders/orders.cpp \
 	src/workshop/sharing/session/session.cpp \
@@ -1941,6 +1971,7 @@ SOURCES = \
 	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/curve/curve.cpp \
 	src/workshop/views/curving/curving.cpp \
+	src/workshop/views/devices/devices.cpp \
 	src/workshop/views/doll/doll.cpp \
 	src/workshop/views/driving/driving.cpp \
 	src/workshop/views/errors/errors.cpp \
@@ -1960,6 +1991,7 @@ SOURCES = \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/importing/importing.cpp \
 	src/workshop/views/inking/inking.cpp \
+	src/workshop/views/input/input.cpp \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/interface/interface.cpp \
 	src/workshop/views/items/items.cpp \
@@ -2054,6 +2086,8 @@ SOURCES = \
 
 HEADERS = \
 	sdk/lathe/lathe.h \
+	sdk/lathe/rotations.h \
+	sdk/lathe/vectors.h \
 	src/animation/affine/affine.h \
 	src/animation/bones/bones.h \
 	src/animation/channels/channels.h \
@@ -2527,9 +2561,11 @@ HEADERS = \
 	src/graphics/turning/turning.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
+	src/gui/game/controls/controls.h \
 	src/gui/game/focus/focus.h \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
+	src/gui/game/touches/touches.h \
 	src/gui/input/input.h \
 	src/gui/languages/plurals/plurals.h \
 	src/gui/languages/strings/strings.h \
@@ -2625,9 +2661,13 @@ HEADERS = \
 	src/image/webp/transforms/transforms.h \
 	src/input/actions/actions.h \
 	src/input/devices/devices.h \
+	src/input/fingers/fingers.h \
 	src/input/maps/maps.h \
 	src/input/moments/moments.h \
 	src/input/pressing/pressing.h \
+	src/input/remapping/remapping.h \
+	src/input/scripted/scripted.h \
+	src/input/seating/seating.h \
 	src/input/stamps/stamps.h \
 	src/jobs/crew/crew.h \
 	src/jobs/gang/gang.h \
@@ -2829,8 +2869,11 @@ HEADERS = \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
 	src/os/devices/pads/evdev/evdev.h \
 	src/os/devices/pads/generic/generic.h \
+	src/os/devices/pads/hid_pad/hid_pad.h \
 	src/os/devices/pads/pad_hub/pad_hub.h \
 	src/os/devices/pads/pad_layout/pad_layout.h \
+	src/os/devices/pads/pad_reader/pad_reader.h \
+	src/os/devices/pads/pad_rest/pad_rest.h \
 	src/os/devices/pads/pad_state/pad_state.h \
 	src/os/devices/pads/sony/sony.h \
 	src/os/devices/pads/switch_pro/switch_pro.h \
@@ -2857,9 +2900,11 @@ HEADERS = \
 	src/os/linux/threads/threads.h \
 	src/os/linux/wayland/wayland.h \
 	src/os/linux/wayland_clipboard/wayland_clipboard.h \
+	src/os/linux/wayland_contacts/wayland_contacts.h \
 	src/os/linux/wayland_drop/wayland_drop.h \
 	src/os/linux/wayland_icon/wayland_icon.h \
 	src/os/linux/wayland_null/wayland_null.h \
+	src/os/linux/wayland_null_contacts/wayland_null_contacts.h \
 	src/os/linux/wayland_null_drag/wayland_null_drag.h \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.h \
 	src/os/linux/wayland_null_primary/wayland_null_primary.h \
@@ -2920,6 +2965,7 @@ HEADERS = \
 	src/os/window/monitor_hdr/monitor_hdr.h \
 	src/os/window/monitors/monitors.h \
 	src/os/window/private_desk/private_desk.h \
+	src/os/window/touching/touching.h \
 	src/os/window/window/window.h \
 	src/os/window/window_events/window_events.h \
 	src/os/window/window_feed/window_feed.h \
@@ -3012,7 +3058,10 @@ HEADERS = \
 	src/play/following/following.h \
 	src/play/forming/forming.h \
 	src/play/framing/framing.h \
+	src/play/fuzzing/fuzzing.h \
 	src/play/gesturing/gesturing.h \
+	src/play/gripping/gripping.h \
+	src/play/handling/handling.h \
 	src/play/hearing/hearing.h \
 	src/play/heights/heights.h \
 	src/play/hitting/hitting.h \
@@ -3036,6 +3085,7 @@ HEADERS = \
 	src/play/pacing/pacing.h \
 	src/play/passing/passing.h \
 	src/play/perusing/perusing.h \
+	src/play/phoning/phoning.h \
 	src/play/photometry/photometry.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
@@ -3147,6 +3197,7 @@ HEADERS = \
 	src/shade/syntax/syntax.h \
 	src/shade/types/types.h \
 	src/ship/bundle/bundle.h \
+	src/ship/controls/controls.h \
 	src/ship/fetching/fetching.h \
 	src/ship/history/history.h \
 	src/ship/manifest/manifest.h \
@@ -3345,6 +3396,7 @@ HEADERS = \
 	src/tests/basis_tests/basis_tests.h \
 	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
+	src/tests/bindings_tests/bindings_tests.h \
 	src/tests/bit_tools/bit_tools.h \
 	src/tests/block_order_tests/block_order_tests.h \
 	src/tests/block_packing_tests/block_packing_tests.h \
@@ -3441,6 +3493,7 @@ HEADERS = \
 	src/tests/filming_tests/filming_tests.h \
 	src/tests/films_tests/films_tests.h \
 	src/tests/finding_tests/finding_tests.h \
+	src/tests/fingers_tests/fingers_tests.h \
 	src/tests/finishes_tests/finishes_tests.h \
 	src/tests/fits_tests/fits_tests.h \
 	src/tests/fitting_tests/fitting_tests.h \
@@ -3459,6 +3512,7 @@ HEADERS = \
 	src/tests/forming_tests/forming_tests.h \
 	src/tests/framing_tests/framing_tests.h \
 	src/tests/function_name_tests/function_name_tests.h \
+	src/tests/fuzzing_tests/fuzzing_tests.h \
 	src/tests/gathering_tests/gathering_tests.h \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/gestures_tests/gestures_tests.h \
@@ -3476,6 +3530,7 @@ HEADERS = \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/graphing_tests/graphing_tests.h \
 	src/tests/grids_tests/grids_tests.h \
+	src/tests/gripping_tests/gripping_tests.h \
 	src/tests/grips_tests/grips_tests.h \
 	src/tests/guards_tests/guards_tests.h \
 	src/tests/guessing_tests/guessing_tests.h \
@@ -3491,6 +3546,7 @@ HEADERS = \
 	src/tests/heads_tests/heads_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
 	src/tests/heights_tests/heights_tests.h \
+	src/tests/hid_pad_tests/hid_pad_tests.h \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/holding_tests/holding_tests.h \
@@ -3498,6 +3554,7 @@ HEADERS = \
 	src/tests/iges_tests/iges_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
+	src/tests/instances_tests/instances_tests.h \
 	src/tests/interface_tests/interface_tests.h \
 	src/tests/intros_tests/intros_tests.h \
 	src/tests/items_tests/items_tests.h \
@@ -3661,6 +3718,7 @@ HEADERS = \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/rehearsing_tests/rehearsing_tests.h \
 	src/tests/relay_tests/relay_tests.h \
+	src/tests/remapping_tests/remapping_tests.h \
 	src/tests/remarks_tests/remarks_tests.h \
 	src/tests/repeating_tests/repeating_tests.h \
 	src/tests/repeats_tests/repeats_tests.h \
@@ -3678,7 +3736,9 @@ HEADERS = \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
 	src/tests/score_tests/score_tests.h \
+	src/tests/scripted_tests/scripted_tests.h \
 	src/tests/scripting_tests/scripting_tests.h \
+	src/tests/seating_tests/seating_tests.h \
 	src/tests/second_program/second_program.h \
 	src/tests/secure_tests/secure_tests.h \
 	src/tests/serving_tests/serving_tests.h \
@@ -3797,6 +3857,7 @@ HEADERS = \
 	src/tests/variants_tests/variants_tests.h \
 	src/tests/vaults_tests/vaults_tests.h \
 	src/tests/vector_code_tests/vector_code_tests.h \
+	src/tests/vector_tests/vector_tests.h \
 	src/tests/vehicles_tests/vehicles_tests.h \
 	src/tests/volumes_tests/volumes_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
@@ -3812,6 +3873,7 @@ HEADERS = \
 	src/tests/webp_tests/webp_tests.h \
 	src/tests/webp_tools/webp_tools.h \
 	src/tests/weighing_tests/weighing_tests.h \
+	src/tests/wheels_tests/wheels_tests.h \
 	src/tests/whole_build_tests/whole_build_tests.h \
 	src/tests/wide_tests/wide_tests.h \
 	src/tests/wind_tests/wind_tests.h \
@@ -3844,6 +3906,7 @@ HEADERS = \
 	src/workshop/arranging/arranging.h \
 	src/workshop/assisting/assisting.h \
 	src/workshop/bending/bending.h \
+	src/workshop/bindings/bindings.h \
 	src/workshop/bodies/bodies.h \
 	src/workshop/bookmarking/bookmarking.h \
 	src/workshop/browsing/browsing.h \
@@ -3952,6 +4015,7 @@ HEADERS = \
 	src/workshop/ruling/ruling.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
+	src/workshop/sensing/sensing.h \
 	src/workshop/shaping/shaping.h \
 	src/workshop/sharing/orders/orders.h \
 	src/workshop/sharing/session/session.h \
@@ -4000,6 +4064,7 @@ HEADERS = \
 	src/workshop/views/cues/cues.h \
 	src/workshop/views/curve/curve.h \
 	src/workshop/views/curving/curving.h \
+	src/workshop/views/devices/devices.h \
 	src/workshop/views/doll/doll.h \
 	src/workshop/views/driving/driving.h \
 	src/workshop/views/errors/errors.h \
@@ -4019,6 +4084,7 @@ HEADERS = \
 	src/workshop/views/history/history.h \
 	src/workshop/views/importing/importing.h \
 	src/workshop/views/inking/inking.h \
+	src/workshop/views/input/input.h \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/interface/interface.h \
 	src/workshop/views/items/items.h \

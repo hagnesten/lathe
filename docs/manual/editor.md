@@ -37,7 +37,7 @@ On Linux the editor's text and code fonts come from the system's fonts, chosen b
 | Scene view | The scene in 2D on a grid, every entity where it stands ([below](#the-scene-view)) |
 | Game view | Kept to the game's window shape (the project's `window`, or 16 by 9) and centered, with black around it: the engine's shapes ([play.md](play.md#shapes-and-cameras)), then the shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view. The bar above it holds Aspect, Stats and Frame rate ([below](#the-game-view)) |
 | Status bar | The last action's answer, a warning mark when it was refused; while playing the tick, otherwise the scene's steps and whether it is saved; a build of the game's code running in the background, and git work such as Pushing or Fetching; and the zoom when it is not 100 percent |
-| Inspector | The selected entity's icon, name and id with a button that destroys it, and below them, scrolling when they do not fit, each of its components as a section: a header with its name in title case (`shape_2d` shows as Shape 2D, and `game::player` from the game's code as Player, with the full name as its tip) that folds the section away or opens it when clicked, and a button that removes the component; then every field, leaving out those that do nothing for the kind chosen (a sun has no `cone`), its name on the left, its value on the right by its type: a box to check for true and false; a number for each part of a number or a vector of numbers (x, y, z and w), with a swatch before the four parts of a color ([color picking](#picking-colors)): every built-in color field (shapes, sprites, tile maps, lights, camera backgrounds, meshes, the sky's three colors and the start and end of particles) and a game's `vector4` field named `color` or ending in `_color`; a gradient as a bar of keys ([editing gradients](#editing-gradients)); a curve as a graph ([editing curves](#editing-curves)); a list of links, texts, files or vectors as one numbered row each, links and files with a pick button; other values in a field, written as in scene files. A list's parts can also be set alone, counted from nought: `field_set id=@5 field=follow.targets.1 values=@8`. A number can be typed after a click, and is set exactly as typed, or worked out from what is typed (`src/stock/numbers/reckoning`): sums with `+ - * / % ^` and brackets, `pi`, `tau` and `e`, the functions `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sqrt`, `abs`, `floor`, `ceil`, `round`, `exp`, `ln`, `log`, `log2`, `deg`, `rad`, `min`, `max`, `pow`, `mod`, `clamp` and `lerp`, and `+=`, `-=`, `*=` and `/=` to change the number already there; a mistake leaves the number as it was. It can also be dragged left and right, a hundredth a pixel (one for whole numbers) and kept to thousandths, the pointer showing a resize arrow over it; the whole drag is one step, its value showing in the scene as it moves, and the console logs it once. Where the engine only uses a field within limits, such as a sound's pitch from 0.05 to 8, a number typed or dragged past a limit stops at it. Resting the pointer on a built-in field's name says what the field does. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. The remove button on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; the destroy button runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
+| Inspector | The selected entity's icon, name and id with a button that destroys it, and below them, scrolling when they do not fit, each of its components as a section: a header with its name in title case (`shape_2d` shows as Shape 2D, and `game::player` from the game's code as Player, with the full name as its tip) that folds the section away or opens it when clicked, and a button that removes the component; then every field, leaving out those that do nothing for the kind chosen (a sun has no `cone`), its name on the left, its value on the right by its type: a box to check for true and false; a number for each part of a number or a vector of numbers (x, y, z and w), with a swatch before the four parts of a color ([color picking](#picking-colors)): every built-in color field (shapes, sprites, tile maps, lights, camera backgrounds, meshes, the sky's three colors and the start and end of particles) and a game's `vector4` field named `color` or ending in `_color`; a gradient as a bar of keys ([editing gradients](#editing-gradients)); a curve as a graph ([editing curves](#editing-curves)); a list of links, texts, files or vectors as one numbered row each, links and files with a pick button; other values in a field, written as in scene files. A list's parts can also be set alone, counted from nought: `field_set id=@5 field=follow.targets.1 values=@8`. A number can be typed after a click, and is set exactly as typed, or worked out from what is typed (`src/stock/numbers/reckoning`): sums with `+ - * / % ^` and brackets, `pi`, `tau` and `e`, the functions `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sqrt`, `abs`, `floor`, `ceil`, `round`, `exp`, `ln`, `log`, `log2`, `deg`, `rad`, `min`, `max`, `pow`, `mod`, `clamp` and `lerp`, and `+=`, `-=`, `*=` and `/=` to change the number already there; a mistake leaves the number as it was. It can also be dragged left and right, a hundredth a pixel (one for whole numbers) and kept to thousandths, the pointer showing a resize arrow over it; the whole drag is one step, its value showing in the scene as it moves, and the console logs it once. Where the engine only uses a field within limits, such as a sound's pitch from 0.05 to 8, a number typed or dragged past a limit stops at it. Resting the pointer on a built-in field's name says what the field does. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. The remove button on a component's header runs `component_remove`; a click on Add component lists every component the entity does not have yet, with its icon and whether it is for 2D, 3D or the game's own; typing narrows the list, the arrow keys move in it, and Enter or a click runs `component_add`; the destroy button runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
 | Status bar | The last action's message, after a check mark, or after a warning sign when the action was refused; then, each after a thin rule with its icon, the number of steps and whether the scene is saved (the tick while playing), and the interface's zoom when it is not 100% |
 | Tips | Resting the pointer on a tool or a menu entry for 0.6 seconds shows its action's description, with its shortcut |
 
@@ -129,6 +129,8 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a state machine, a rig, a rove file or a turned sheet | Opens it in its own view |
 | Double click a text file | Opens `.txt`, `.md`, `.mtl`, `.cube`, `.strings`, `.style`, `.actions` and the other files kept as text in the code editor |
 | Double click a project | Opens that project, as File > Open Project does |
+| Right click a file, a folder or empty space | Opens a menu to open, make a file or folder, rename, duplicate, delete and restore; the tree has it too |
+| Press F2, Ctrl+D or Delete with the pointer over the view | Renames, duplicates or deletes the picked file |
 | Click a folder in the path above | Goes back up to it; the last part of the path is the folder shown |
 | Click a folder in the tree | Shows it; a click on its arrow folds its subfolders away or opens them |
 | Type in Search | Searches every folder of the game ([below](#searching-labels-and-saved-searches)) |
@@ -139,6 +141,12 @@ The view reads its folder and the tree again every 60 frames, so files made outs
 | --- | --- |
 | `content_list [folder=path]` | Lists a folder inside the game's folder, the game's folder when left out: one line for each entry with its kind, its size in bytes and its name, separated by tabs. Needs an open project |
 | `content_show folder=path` | Shows a folder inside the game's folder in the Content view. Needs the editor's window |
+| `content_new path=module/rules/rules.h` | Makes a new file and the folders it needs. A scene and a header start with what they need, any other file starts empty |
+| `content_folder path=sounds` | Makes a new folder |
+| `content_rename path=art/hero.png name=knight.png` | Renames a file or folder. Files that name it, the open scene included, use the new name |
+| `content_duplicate path=art/hero.png` | Copies a file beside itself under a free name |
+| `content_delete path=art/hero.png` | Takes a file or folder out of the game and keeps it in `.lathe/deleted`. The open scene and the project file cannot be deleted |
+| `content_restore` | Brings back what was deleted last |
 | `content_look path=art/hero.png` | Shows a picture, a film or a font of the game in the File Viewer |
 | `content_compare [path=art/hero_sketch.png] [by=slider] [stop=true]` | Shows a second picture or film in the File Viewer, beside the first or behind a slider |
 | `content_watch [playing=true] [time=2.5] [loop=true]` | Plays or pauses the film the File Viewer shows, or moves to a time in it |
@@ -374,6 +382,9 @@ The views (`src/workshop/docking`) are arranged as a tree: each split holds two 
 | --- | --- |
 | Click a tab | Shows its view. The shown tab of the group last clicked carries the accent along its top |
 | Drag a tab | Takes its view out of its group; while it is dragged the view's name follows the pointer and the place it would go is marked in a see-through accent. Over another group's tabs or middle it joins them as a tab; near one of its four edges it splits that group, the view taking that side at 320 pixels. A group left empty goes away with its split. Letting go runs `view_move`, so the console shows it |
+| Click the cross on the shown tab, or middle click any tab | Closes its view |
+| Right click a tab | A menu that closes it, closes the group's other tabs, or opens a view beside it |
+| Click the plus after the tabs | Lists every view with its icon, the open ones marked. Picking one shows it, in this group when it was closed. Window > Show view lists them too |
 | Drag the gap between two groups | Sizes them, with the pointer shown as a resize arrow over the gap |
 
 Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the workspaces can be run from the console or an agent. They need the editor's window, and none is an undo step.
@@ -446,12 +457,15 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 | Click an entity | Selects it, as in the hierarchy: anywhere on its box, turned as it is, and at least 12 pixels across, the one drawn on top where boxes overlap. A click on nothing clears the selection |
 | Shift and click an entity | Adds it to the selection, or takes it out when it is already in ([selecting many](#selecting-many)) |
 | Drag on nothing | Draws a box; letting go selects every entity whose middle is in it. With Shift or Ctrl held the box adds to the selection |
-| Drag an entity | Moves it with the pointer, keeping where it was grabbed; the whole drag is one undoable step, "Move entity", that sets `position.value` (adding the component if it has none). A click that does not move is not a step. Dragging one of several selected moves them all by the same amount, one "Move entities" step |
+| Drag an entity | Moves it with the pointer, keeping where it was grabbed; the whole drag is one undoable step, "Move entity", that sets `position_2d.value` when the entity has one and `position.value` when it does not (adding the component if it has neither). A click that does not move is not a step. Dragging one of several selected moves them all by the same amount, one "Move entities" step |
+| Drag an arrow | The selected entity has a red arrow across and a green one up: dragging one moves the entity along it alone |
 | Drag the turn handle | The selected entity has a round handle above it: dragging it turns the entity to face the pointer, one "Turn entity" step setting `rotation_2d.angle` |
-| Drag a corner handle | Sizes the selected entity about its middle so the corner follows the pointer, one "Size entity" step setting `scale.value` |
+| Drag a corner handle | Sizes the selected entity about its middle so the corner follows the pointer, one "Size entity" step setting `scale_2d.value` or `scale.value`. An entity too small on screen has no corner handles until the view is zoomed in |
 | Hold Ctrl while dragging | Snaps: a move to the grid's step, a turn to 15 degrees, a size to quarter units |
 | Wheel | Zooms by a fifth per notch about the point under the pointer, from 4 to 1,024 pixels a unit |
 | Drag with the right or middle button | Pans |
+
+What the pointer would grab is outlined, and the cursor shows what a drag would do: move, size along a corner, or turn.
 
 While the game plays, the view shows the play world and nothing can be moved. The picture above is `lathe --editor --shot docs/media/scene-view.png --size 1920x1080 --reference`. Sprites and tile maps are drawn with their pictures, and a click anywhere on a map's tiles picks it. Bones are drawn as kites from joint to tip and skinned sprites as their bent meshes; dragging a bone's body turns it ([animation.md](animation.md#in-the-editor)).
 
@@ -796,13 +810,19 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Editor | Check code while typing ([above](#the-error-list-and-output)) | `code_checking checking=off` |
 | Editor | Code editor: automatic, Visual Studio or VS Code ([above](#code-in-visual-studio)) | `code_editor_use editor=vscode` |
 | Editor | Programs that models, pictures and sounds are edited in ([importing.md](importing.md#editing-a-file-in-another-program)) | `program_set kind=models path=C:/tools/Kiln.exe` |
+| Code | Size of the code's text, 8 to 32 pixels | `code_text_size size=15` |
+| Code | Set of colors: Lathe, Harbor, Ember or Quiet, each for the dark and the light theme | `code_colors_use set=harbor` |
+| Code | Color of each kind of word, for the theme in use | `code_color kind=comment color=#677182 theme=dark` |
+| Code | Back to Lathe's colors and size | `code_colors_reset` |
 | Project | Name, scene, code folder, controls (action file), mixer, shared cache ([importing.md](importing.md#the-cache)), window width and height, players, compiler | `project_set field=width value=1920` |
 | Project | Pictures: how carefully they are [packed](materials.md#packed-pictures) | `project_set field=pictures value=best` |
 | Project | File checks ([importing.md](importing.md#checks)) | `project_set field=check_missing value=stop` |
 | Project | Vault for large files ([importing.md](importing.md#large-files-outside-version-control)) | `project_set field=vault value=../vault` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 
-The Editor page is kept in `appearance.lines` and `programs.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.lathe` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene, code folder or way to pack pictures is used the next time the project opens.
+The Code page shows a sample of code in the colors as they are. A click on a swatch opens the [color picker](#picking-colors), a color can also be typed as `#RRGGBB`, and one that was changed has a button that brings the set's own back. Picking a set drops the colors that were changed. The dark and the light theme keep their colors apart.
+
+The Editor and Code pages are kept in `appearance.lines` and `programs.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.lathe` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene, code folder or way to pack pictures is used the next time the project opens.
 
 ### Saving before closing
 
@@ -876,7 +896,7 @@ Game code can be written in the Code view, in Visual Studio or in Visual Studio 
 
 The Code view edits the game's code in Lathe itself. Double click a `.cpp` or `.h` in the Content view, in its folders or in its tiles, or click a problem in the Code view, and the file opens in a tab, at the problem's line. Each open file has a tab with its mark and a dot while it has changes that are not saved. The file in front fills its tab with the editor's color, so the tab joins the text under it; the others stay flat with dimmer names, and the close button shows on the front tab and on the tab under the pointer, with its room kept on the rest so tabs never shift. Closing a file with changes asks whether to save them first ([Saving before closing](#saving-before-closing)). Several `code_edit` calls in a row, from MCP or `--act`, open every file, the last in front. Over the text the pointer is the text cursor, as it is over every text field in the editor. Saving runs the same build as saving from another editor, so a game that is playing takes the change at once. Problems from the last build are underlined where they are, and their message shows under the pointer.
 
-The editor colors each name by what it stands for, with one set of colors for the dark theme and one for the light (`src/workshop/coloring`). It reads the whole file, not one line at a time:
+The editor colors each name by what it stands for, with one set of colors for the dark theme and one for the light (`src/workshop/coloring`), which can be changed under [Settings](#settings) with the size of the text. It reads the whole file, not one line at a time:
 
 | Colored as | What |
 | --- | --- |
@@ -906,10 +926,17 @@ New lines are indented by the brackets around the caret rather than by the line 
 | Tab, Shift+Tab | Indent; on a selection, indent or outdent every line |
 | Ctrl+F, F3, Shift+F3 | Find, next, back |
 | Ctrl+Space | Ask Caliper for names here |
+| F12, or Ctrl and click | Go to Definition: the body of the function, the struct or enum, or the line that declares the field, variable or macro |
+| Ctrl+F12 | Go to Declaration, in the header when there is one |
 | Shift+F12 | Find All References to the name under the caret ([below](#find-all-references)) |
+| Alt+Left | Go back to where the last jump began |
+| Alt+O | Switch between a header and its source |
+| Ctrl and the wheel | Larger or smaller code text |
 | Arrows, Home, End, Page Up, Page Down | Move; Ctrl moves by words or to the ends of the file, Shift selects |
 | Double click | Select a word |
 | Esc | Close Caliper or find, then give the keys back to the editor's shortcuts |
+
+A right click in the text opens a menu with these, each beside its keys (`src/workshop/views/coding`). A click inside a selection keeps it. Definitions are looked for in the open files as they stand, the game's code folder and the SDK's header (`src/workshop/declaring`); a local is found in its own function first.
 
 | Action | Does |
 | --- | --- |
