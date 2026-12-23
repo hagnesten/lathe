@@ -48,6 +48,8 @@ namespace code {
 	int32_t declarations_member_star ( const translation& t, int32_t from );
 	uint8_t declarations_pointer_qualifiers ( translation& t, int64_t& shortened );
 	uint8_t declarations_function_qualifiers ( translation& t, const declarator& named );
+	int64_t declarations_throws_when ( translation& t, const declarator& named );
+
 	int32_t declarations_full_type ( translation& t, const declarator& named );
 	void declarations_check_compound ( translation& t, type_kind made, int32_t of, int32_t place );
 	bool declarations_declarator ( translation& t, int32_t base, declarator& out, bool abstract );

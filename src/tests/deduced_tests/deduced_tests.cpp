@@ -1,4 +1,5 @@
 #include "tests/deduced_tests/deduced_tests.h"
+#include "tests/compile_link_tests/compile_link_tests.h"
 #include "tests/conformance_tests/conformance_tests.h"
 
 void tests::decltype_keeps_the_type_and_the_value_category ( check& report ) {
@@ -307,6 +308,40 @@ void tests::bindings_refuse_the_wrong_count ( check& report ) {
 
 }
 
+void tests::noexcept_of_a_function_type_is_deduced ( check& report ) {
+
+	const char* shared =
+		"template < class R, bool N > constexpr bool quiet ( R ( * ) ( ) noexcept ( N ) ) { return N; }\n"
+		"struct s { int a ( int ) noexcept; int b ( int ) const; };\n"
+		"template < class T > struct shape;\n"
+		"template < class R, class C, class... A, bool N > struct shape < R ( C::* ) ( A... ) noexcept ( N ) > { static const int v = 1 + N; };\n"
+		"template < class R, class C, class... A, bool N > struct shape < R ( C::* ) ( A... ) const noexcept ( N ) > { static const int v = 3 + N; };\n"
+		"template < class R, class... A, bool N > struct shape < R ( A... ) noexcept ( N ) > { static const int v = 5 + N; };\n"
+		"void f ( ) noexcept;\nvoid g ( );\n"
+		"static_assert ( quiet ( f ) && !quiet ( g ) );\n"
+		"static_assert ( shape < decltype ( &s::a ) >::v == 2 && shape < decltype ( &s::b ) >::v == 3 );\n"
+		"static_assert ( shape < void ( ) noexcept >::v == 6 && shape < int ( int, int ) >::v == 5 );\n"
+		"template < class T, bool N > void out ( void ( * ) ( T ) noexcept ( N ), T ( * ) ( ) noexcept ) { }\n"
+		"void h ( int ) noexcept { }\nint i ( ) noexcept { return 1; }\nvoid* use ( ) { out ( h, i ); return reinterpret_cast < void* > ( &out < int, true > ); }\n";
+	const char* const names [ 2 ] = { "??$out@H$00@@YAXP6AXH@_EP6AHX_E@Z", "_Z3outIiLb1EEvPDOT0_EFvT_EPDoFS0_vE" };
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		code::coff_object made;
+		bool named = false;
+
+		if ( !link_compile ( shared, "asks.cpp", made, report, i == 0 ? os::system_kind::WINDOWS : os::system_kind::LINUX ) )
+			continue;
+
+		for ( const code::coff_symbol& one : made.symbols )
+			named = named || one.name == names [ i ];
+
+		report.expect ( named, "[temp.deduct.type] a bool parameter takes whether the function throws, and the name says so as clang's does" );
+
+	}
+
+}
+
 void tests::deduced_tests ( suite& into ) {
 
 	into.add ( "decltype_keeps_the_type_and_the_value_category", decltype_keeps_the_type_and_the_value_category );
@@ -319,5 +354,6 @@ void tests::deduced_tests ( suite& into ) {
 	into.add ( "bindings_copy_or_refer_to_the_whole", bindings_copy_or_refer_to_the_whole );
 	into.add ( "dependent_names_reach_member_templates", dependent_names_reach_member_templates );
 	into.add ( "bindings_refuse_the_wrong_count", bindings_refuse_the_wrong_count );
+	into.add ( "noexcept_of_a_function_type_is_deduced", noexcept_of_a_function_type_is_deduced );
 
 }

@@ -24,6 +24,8 @@ namespace tests {
 
 	void bindings_refuse_the_wrong_count ( check& report );
 
+	void noexcept_of_a_function_type_is_deduced ( check& report );
+
 	void deduced_tests ( suite& into );
 
 }

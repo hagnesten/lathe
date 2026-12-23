@@ -98,9 +98,33 @@ uint8_t code::declarations_function_qualifiers ( translation& t, const declarato
 
 }
 
+int64_t code::declarations_throws_when ( translation& t, const declarator& named ) {
+
+	if ( named.noexcept_first < 0 || !t.pattern )
+		return 0;
+
+	int32_t after = t.at;
+	int32_t close = read_close_of ( t, named.noexcept_first );
+
+	t.at = named.noexcept_first + 1;
+
+	int64_t made = templates_dependent ( t, t.at, close ) ? templates_length ( t, close ) : 0;
+
+	t.at = after;
+
+	return made;
+
+}
+
 int32_t code::declarations_full_type ( translation& t, const declarator& named ) {
 
-	return types_kind ( t.types, named.type ) == type_kind::FUNCTION && named.parameters_first >= 0 ? types_function_as ( t.types, named.type, declarations_function_qualifiers ( t, named ) ) : named.type;
+	if ( types_kind ( t.types, named.type ) != type_kind::FUNCTION || named.parameters_first < 0 )
+		return named.type;
+
+	int32_t type = types_function_as ( t.types, named.type, declarations_function_qualifiers ( t, named ) );
+	int64_t asks = declarations_throws_when ( t, named );
+
+	return asks != 0 ? types_function_asking ( t.types, type, asks ) : type;
 
 }
 
@@ -540,6 +564,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 	stock::list < int32_t > parameters;
 	bool variadic = false;
 	uint8_t qualifiers = 0;
+	int64_t asks = 0;
 
 	for ( ;; ) {
 		if ( read_mark ( t, "[" ) && !read_mark ( t, "[", 1 ) ) {
@@ -611,6 +636,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 			declarations_after_parameters ( t, holder );
 			qualifiers = record ? 0 : declarations_function_qualifiers ( t, holder );
+			asks = record ? 0 : declarations_throws_when ( t, holder );
 			function = true;
 
 			if ( read_take_mark ( t, "->" ) ) {
@@ -661,6 +687,9 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 			qualifiers |= TYPES_VECTOR_CALL;
 
 		type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), variadic, qualifiers );
+
+		if ( asks != 0 )
+			type = types_function_asking ( t.types, type, asks );
 
 	}
 

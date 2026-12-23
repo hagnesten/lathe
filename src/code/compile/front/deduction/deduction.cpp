@@ -93,8 +93,23 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 
 		case type_kind::FUNCTION: {
 
-			if ( a.kind != type_kind::FUNCTION || a.variadic != p.variadic || a.qualifiers != p.qualifiers )
+			uint8_t ignored = p.length != 0 ? TYPES_NOEXCEPT : 0;
+
+			if ( a.kind != type_kind::FUNCTION || a.variadic != p.variadic || ( a.qualifiers & ~ignored ) != ( p.qualifiers & ~ignored ) )
 				return false;
+
+			if ( p.length <= TYPES_LENGTH_PARAM ) {
+
+				template_argument holds;
+
+				holds.kind = a.length <= TYPES_LENGTH_PARAM ? argument_kind::VALUE_PARAM : argument_kind::VALUE;
+				holds.type = types_builtin ( type_kind::BOOL );
+				holds.value = a.length <= TYPES_LENGTH_PARAM ? TYPES_LENGTH_PARAM - a.length : ( a.qualifiers & TYPES_NOEXCEPT ) != 0;
+
+				if ( !deduction_settle_one ( static_cast < int32_t > ( TYPES_LENGTH_PARAM - p.length ), holds, bound, known ) )
+					return false;
+
+			}
 
 			if ( !deduction_type ( t, p.base, a.base, bound, known ) )
 				return false;
@@ -691,7 +706,7 @@ bool code::deduction_argument ( translation& t, int32_t pattern, const operand& 
 
 	const type_entry wanted = types_at ( t.types, pattern );
 
-	if ( ( wanted.kind == type_kind::POINTER || wanted.kind == type_kind::MEMBER ) && types_kind ( t.types, wanted.base ) == type_kind::FUNCTION && types_throwing ( t.types, pattern ) == pattern )
+	if ( ( wanted.kind == type_kind::POINTER || wanted.kind == type_kind::MEMBER ) && types_kind ( t.types, wanted.base ) == type_kind::FUNCTION && types_at ( t.types, wanted.base ).length == 0 && types_throwing ( t.types, pattern ) == pattern )
 		actual = types_throwing ( t.types, actual );
 
 	return deduction_class ( t, pattern, converts ? deduction_widened ( t, pattern, actual ) : actual, bound, known );
@@ -958,7 +973,7 @@ bool code::deduction_reaches ( const translation& t, int32_t type ) {
 	if ( !one.dependent || one.kind == type_kind::DEPENDENT )
 		return false;
 
-	if ( one.kind == type_kind::PARAM || ( ( one.kind == type_kind::ARRAY || one.kind == type_kind::SIZED ) && one.length <= TYPES_LENGTH_PARAM ) )
+	if ( one.kind == type_kind::PARAM || ( ( one.kind == type_kind::ARRAY || one.kind == type_kind::SIZED || one.kind == type_kind::FUNCTION ) && one.length <= TYPES_LENGTH_PARAM ) )
 		return true;
 
 	if ( one.kind == type_kind::TEMPLATE_ID ) {

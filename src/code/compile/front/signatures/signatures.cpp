@@ -115,6 +115,14 @@ void code::signatures_type ( const translation& t, int32_t type, int32_t pattern
 			signatures_parameters ( t, type, pattern, -1, inner );
 			signatures_qualifiers ( one.qualifiers, inner );
 
+			if ( one.length <= TYPES_LENGTH_PARAM ) {
+
+				inner.add ( " noexcept (" );
+				signatures_parameter ( t, pattern, TYPES_LENGTH_PARAM - one.length, inner );
+				inner.letter ( ')' );
+
+			}
+
 			return signatures_type ( t, one.base, pattern, inner, out );
 
 		default:

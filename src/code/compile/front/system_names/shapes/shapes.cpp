@@ -216,6 +216,8 @@ void code::shape_function ( translation& t, name_tree& tree, int32_t node, int32
 
 	if ( one.qualifiers & TYPES_NOEXCEPT )
 		name_letters ( tree, node, "Do" );
+	else if ( one.length <= TYPES_LENGTH_PARAM )
+		name_letters ( tree, node, stock::writer ( ).add ( "DO" ).add ( shape_parameter ( TYPES_LENGTH_PARAM - one.length ) ).letter ( 'E' ).get ( ) );
 
 	name_letters ( tree, node, "F" );
 	name_child ( tree, node, shape_type ( t, tree, one.base ) );

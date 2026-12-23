@@ -149,6 +149,8 @@ namespace code {
 	int32_t types_member ( type_table& table, int32_t holder, int32_t base );
 	int32_t types_function ( type_table& table, int32_t result, const int32_t* parameters, int32_t count, bool variadic, uint8_t qualifiers = 0 );
 	int32_t types_function_as ( type_table& table, int32_t function, uint8_t qualifiers );
+
+	int32_t types_function_asking ( type_table& table, int32_t function, int64_t asks );
 	int32_t types_throwing ( type_table& table, int32_t type );
 
 	int32_t types_qualified ( type_table& table, int32_t base, uint8_t qualifiers );

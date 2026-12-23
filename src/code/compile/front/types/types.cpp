@@ -141,7 +141,7 @@ int32_t code::types_intern ( type_table& table, const type_entry& shape, const i
 	type_entry made = shape;
 
 	made.hash = hash;
-	made.dependent = ( ( shape.kind == type_kind::ARRAY || shape.kind == type_kind::SIZED ) && shape.length <= TYPES_LENGTH_DEPENDENT && shape.length > TYPES_LENGTH_COUNTED ) || shape.kind == type_kind::PARAM || shape.kind == type_kind::TEMPLATE_ID || shape.kind == type_kind::DEPENDENT || shape.kind == type_kind::AUTO;
+	made.dependent = ( ( shape.kind == type_kind::ARRAY || shape.kind == type_kind::SIZED || shape.kind == type_kind::FUNCTION ) && shape.length <= TYPES_LENGTH_DEPENDENT && shape.length > TYPES_LENGTH_COUNTED ) || shape.kind == type_kind::PARAM || shape.kind == type_kind::TEMPLATE_ID || shape.kind == type_kind::DEPENDENT || shape.kind == type_kind::AUTO;
 
 	if ( shape.base > 0 && shape.base < table.types.count ( ) && table.types [ shape.base ].dependent )
 		made.dependent = true;
@@ -311,6 +311,18 @@ int32_t code::types_function_as ( type_table& table, int32_t function, uint8_t q
 	parameters.add ( table.lists.data ( ) + shape.first, shape.count );
 
 	return types_function ( table, shape.base, parameters.data ( ), shape.count, shape.variadic, qualifiers );
+
+}
+
+int32_t code::types_function_asking ( type_table& table, int32_t function, int64_t asks ) {
+
+	type_entry shape = table.types [ function ];
+	stock::list < int32_t > parameters;
+
+	parameters.add ( table.lists.data ( ) + shape.first, shape.count );
+	shape.length = asks;
+
+	return types_intern ( table, shape, parameters.data ( ), nullptr );
 
 }
 
