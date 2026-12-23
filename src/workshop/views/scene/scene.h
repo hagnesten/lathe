@@ -18,6 +18,15 @@
 #define SCENE_SIZE 2
 #define SCENE_HANDLE 6.0f
 #define SCENE_HANDLE_REACH 28.0f
+#define SCENE_TURN_LEAST 66.0f
+#define SCENE_CORNERS_LEAST 24.0f
+#define SCENE_ARROW 44.0f
+#define SCENE_ARROW_HEAD 10.0f
+#define SCENE_ARROW_FROM 9.0f
+#define SCENE_ARROW_REACH 6.0f
+#define SCENE_AXIS_BOTH 0
+#define SCENE_AXIS_X 1
+#define SCENE_AXIS_Y 2
 #define SCENE_TURN_SNAP 15.0
 #define SCENE_SIZE_SNAP 0.25
 #define SCENE_SIZE_LEAST 0.05
@@ -59,7 +68,7 @@ namespace workshop {
 
 	void views_scene_map_bounds ( const shell& made, const world::world& in, world::entity one, const world::placed_transform& placed, graphics::canvas& paint, float x, float y, float width, float height, const float* color );
 
-	bool views_scene_hit ( const shell& made, const play::drawing_item& item, float x, float y, float width, float height, float px, float py );
+	bool views_scene_hit ( const shell& made, const world::world& in, const play::drawing_item& item, float x, float y, float width, float height, float px, float py );
 
 	bool views_scene_local ( const world::world& in, world::entity one, double& x, double& y, double& z );
 
@@ -78,6 +87,20 @@ namespace workshop {
 	void views_scene_words ( const shell& made, graphics::canvas& paint, const char* words, float x, float y, const float* color );
 
 	double views_scene_step ( double scale );
+
+	bool views_scene_pictured ( const world::world& in, world::entity one );
+
+	void views_scene_extent ( const world::world& in, world::entity one, float* half, float* middle );
+
+	bool views_scene_spot_write ( shell& made, const world::world& in, world::entity one, double lx, double ly, double lz );
+
+	void views_scene_lift ( shell& made, const world::world& in, world::entity one, int32_t axis, double wx, double wy );
+
+	int32_t views_scene_arrow ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py );
+
+	void views_scene_arrows ( const shell& made, graphics::canvas& paint, float sx, float sy );
+
+	void views_scene_hover ( shell& made, const world::world& in, float x, float y, float width, float height, float px, float py );
 
 	void views_scene_handles ( const shell& made, const world::world& in, world::entity one, float x, float y, float width, float height, float* corners, float& turn_x, float& turn_y );
 

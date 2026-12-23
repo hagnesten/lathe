@@ -2042,8 +2042,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			if ( made.cursor != cursor ) {
 
+				const os::cursor_shape shapes [ 8 ] = { os::cursor_shape::ARROW, os::cursor_shape::RESIZE_HORIZONTAL, os::cursor_shape::RESIZE_VERTICAL, os::cursor_shape::TEXT, os::cursor_shape::RESIZE_ALL, os::cursor_shape::HAND, os::cursor_shape::RESIZE_DIAGONAL_DOWN, os::cursor_shape::RESIZE_DIAGONAL_UP };
+
 				cursor = made.cursor;
-				os::window_set_cursor ( shown, cursor == SHELL_CURSOR_ACROSS ? os::cursor_shape::RESIZE_HORIZONTAL : cursor == SHELL_CURSOR_DOWN ? os::cursor_shape::RESIZE_VERTICAL : cursor == SHELL_CURSOR_TEXT ? os::cursor_shape::TEXT : os::cursor_shape::ARROW );
+				os::window_set_cursor ( shown, shapes [ cursor ] );
 
 			}
 

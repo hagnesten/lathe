@@ -85,6 +85,10 @@
 #define SHELL_CURSOR_ACROSS 1
 #define SHELL_CURSOR_DOWN 2
 #define SHELL_CURSOR_TEXT 3
+#define SHELL_CURSOR_MOVE 4
+#define SHELL_CURSOR_HAND 5
+#define SHELL_CURSOR_SLANT_DOWN 6
+#define SHELL_CURSOR_SLANT_UP 7
 #define SHELL_CARRY_START 5.0f
 #define SHELL_CARRY_OFFSET 14.0f
 #define SHELL_CARRY_REACH 10.0
@@ -226,6 +230,8 @@ namespace workshop {
 
 	struct scene_drag {
 
+		int32_t axis = 0;
+		int32_t cursor = 0;
 		uint64_t id = 0;
 		double grab_x = 0.0;
 		double grab_y = 0.0;
@@ -282,6 +288,7 @@ namespace workshop {
 		bool chosen = false;
 		scene_band band;
 		scene_drag drag;
+		uint64_t hover = 0;
 		contour_drag contour;
 		space_drag lifting;
 		handle_drag handling;

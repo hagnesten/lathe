@@ -216,13 +216,26 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 	bool started = ui.pointer.down && !ui.was_down;
 
+	views_scene_hover ( made, *in, x, y, width, height, px, py );
+
 	int32_t handle = started && over && made.scene.drag.id == 0 ? views_scene_grab ( made, *in, x, y, width, height, px, py ) : -1;
 
-	if ( handle >= 0 ) {
+	int32_t axis = started && over && handle < 0 && made.scene.drag.id == 0 ? views_scene_arrow ( made, *in, x, y, width, height, px, py ) : SCENE_AXIS_BOTH;
+
+	if ( axis != SCENE_AXIS_BOTH ) {
+
+		double wx = 0.0;
+		double wy = 0.0;
+
+		views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
+		views_scene_lift ( made, *in, world::scenes_find ( *in, made.selected ), axis, wx, wy );
+
+	} else if ( handle >= 0 ) {
 
 		made.scene.drag = scene_drag ( );
 		made.scene.drag.id = made.selected;
 		made.scene.drag.mode = handle;
+		made.scene.drag.cursor = made.cursor;
 		made.scene.drag.from_x = px;
 		made.scene.drag.from_y = py;
 
@@ -260,37 +273,10 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 			double wx = 0.0;
 			double wy = 0.0;
-			double ex = 0.0;
-			double ey = 0.0;
 
-			if ( !made.play.playing && views_scene_place ( *in, one, ex, ey ) ) {
+			views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
+			views_scene_lift ( made, *in, one, SCENE_AXIS_BOTH, wx, wy );
 
-				views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
-				made.scene.drag = scene_drag ( );
-				made.scene.drag.id = picked;
-				made.scene.drag.grab_x = ex - wx;
-				made.scene.drag.grab_y = ey - wy;
-				made.scene.drag.from_x = px;
-				made.scene.drag.from_y = py;
-				made.scene.drag.from_wx = wx;
-				made.scene.drag.from_wy = wy;
-
-				for ( uint64_t other : made.chosen ) {
-
-					world::entity each = world::scenes_find ( *in, other );
-					double ox = 0.0;
-					double oy = 0.0;
-
-					if ( other == picked || !each.valid ( ) || selecting_under ( *in, each, made.chosen ) || !views_scene_place ( *in, each, ox, oy ) )
-						continue;
-
-					made.scene.drag.others.push ( other );
-					made.scene.drag.starts.push ( ox );
-					made.scene.drag.starts.push ( oy );
-
-				}
-
-			}
 
 		}
 
@@ -322,6 +308,11 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 		views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
 
+		if ( made.scene.drag.axis == SCENE_AXIS_X )
+			wy = made.scene.drag.from_wy;
+		else if ( made.scene.drag.axis == SCENE_AXIS_Y )
+			wx = made.scene.drag.from_wx;
+
 		if ( ( made.scene.drag.moved || far ) && one.valid ( ) && made.scene.drag.mode != SCENE_MOVE ) {
 
 			views_scene_drag ( made, *in, one, wx, wy, ui.pointer.control );
@@ -345,10 +336,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 			}
 
-			stock::writer value;
-
-			value.fixed ( nx, 3 ).letter ( ' ' ).fixed ( ny, 3 ).letter ( ' ' ).fixed ( lz, 3 );
-			journal_set ( *made.doc, made.scene.drag.id, "position.value", value.get ( ) );
+			views_scene_spot_write ( made, *in, one, nx, ny, lz );
 
 			for ( int32_t k = 0; k < made.scene.drag.others.count ( ); k++ ) {
 
@@ -367,10 +355,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 				ox = ui.pointer.control ? views_scene_snap ( ox, views_scene_step ( made.scene.camera.scale ) ) : stock::round ( ox * 1000.0 ) / 1000.0;
 				oy = ui.pointer.control ? views_scene_snap ( oy, views_scene_step ( made.scene.camera.scale ) ) : stock::round ( oy * 1000.0 ) / 1000.0;
 
-				stock::writer more;
-
-				more.fixed ( ox, 3 ).letter ( ' ' ).fixed ( oy, 3 ).letter ( ' ' ).fixed ( oz, 3 );
-				journal_set ( *made.doc, made.scene.drag.others [ k ], "position.value", more.get ( ) );
+				views_scene_spot_write ( made, *in, other, ox, oy, oz );
 
 			}
 
@@ -751,8 +736,17 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	views_scene_to_screen ( made.scene.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
 
 	const float* color = gui::style_color ( made.look, chosen ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
-	float across = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.x ) * 0.5f;
-	float up = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.y ) * 0.5f;
+	float half [ 2 ];
+	float middle [ 2 ];
+
+	views_scene_extent ( in, one, half, middle );
+
+	float size_x = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.x );
+	float size_y = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.y );
+	float across = size_x * half [ 0 ];
+	float up = size_y * half [ 1 ];
+	bool pictured = views_scene_pictured ( in, one );
+	bool pointed = !over && made.scene.hover && world::scene_key ( in, one ) == made.scene.hover;
 	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;
 
 	if ( look && !over ) {
@@ -786,18 +780,21 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 
 	for ( int32_t c = 0; c < 4; c++ ) {
 
-		float cx = corners [ c ] [ 0 ] * across;
-		float cy = corners [ c ] [ 1 ] * up;
+		float cx = corners [ c ] [ 0 ] * across + middle [ 0 ] * size_x;
+		float cy = corners [ c ] [ 1 ] * up + middle [ 1 ] * size_y;
 
 		points [ c ] [ 0 ] = sx + cx * turn_cos - cy * turn_sin;
 		points [ c ] [ 1 ] = sy - ( cx * turn_sin + cy * turn_cos );
 
 	}
 
-	for ( int32_t c = 0; c < 4; c++ )
+	if ( pointed )
+		color = gui::style_color ( made.look, gui::tone::ACCENT );
+
+	for ( int32_t c = 0; c < 4 && ( chosen || pointed || !pictured ); c++ )
 		graphics::canvas_line ( paint, points [ c ] [ 0 ], points [ c ] [ 1 ], points [ ( c + 1 ) % 4 ] [ 0 ], points [ ( c + 1 ) % 4 ] [ 1 ], chosen ? 2.0f : 1.0f, color );
 
-	if ( chosen || !look )
+	if ( !look && !pictured )
 		graphics::canvas_rectangle ( paint, stock::round ( sx - SCENE_MARK * 0.5f ), stock::round ( sy - SCENE_MARK * 0.5f ), SCENE_MARK, SCENE_MARK, color );
 
 	if ( chosen && !made.play.playing && world::scene_key ( in, one ) == made.selected ) {
@@ -810,8 +807,10 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 		graphics::canvas_line ( paint, ( handles [ 4 ] + handles [ 6 ] ) * 0.5f, ( handles [ 5 ] + handles [ 7 ] ) * 0.5f, turn_x, turn_y, 1.0f, color );
 		graphics::canvas_circle ( paint, turn_x, turn_y, SCENE_HANDLE * 0.75f, color );
 
-		for ( int32_t c = 0; c < 4; c++ )
+		for ( int32_t c = 0; c < 4 && stock::max ( across, up ) * 2.0f >= SCENE_CORNERS_LEAST; c++ )
 			graphics::canvas_rectangle ( paint, stock::round ( handles [ c * 2 ] - SCENE_HANDLE * 0.5f ), stock::round ( handles [ c * 2 + 1 ] - SCENE_HANDLE * 0.5f ), SCENE_HANDLE, SCENE_HANDLE, color );
+
+		views_scene_arrows ( made, paint, sx, sy );
 
 	}
 
@@ -837,6 +836,9 @@ bool workshop::views_scene_local ( const world::world& in, world::entity one, do
 
 	if ( world::world_has ( in, one, in.types.position ) )
 		stock::bytes_copy ( value, world::world_read ( in, one, in.types.position ), 24 );
+
+	if ( world::world_has ( in, one, in.types.position_2d ) )
+		stock::bytes_copy ( value, world::world_read ( in, one, in.types.position_2d ), 16 );
 
 	x = value [ 0 ];
 	y = value [ 1 ];
@@ -915,7 +917,7 @@ uint64_t workshop::views_scene_pick ( const shell& made, const world::world& in,
 		if ( special == 1 )
 			return items [ i ].key;
 
-		if ( special < 0 && ( views_scene_hit ( made, items [ i ], x, y, width, height, px, py ) || views_scene_map_hit ( made, in, items [ i ], x, y, width, height, px, py ) ) )
+		if ( special < 0 && ( views_scene_hit ( made, in, items [ i ], x, y, width, height, px, py ) || views_scene_map_hit ( made, in, items [ i ], x, y, width, height, px, py ) ) )
 			return items [ i ].key;
 
 	}
@@ -941,7 +943,7 @@ bool workshop::views_scene_map_hit ( const shell& made, const world::world& in, 
 
 }
 
-bool workshop::views_scene_hit ( const shell& made, const play::drawing_item& item, float x, float y, float width, float height, float px, float py ) {
+bool workshop::views_scene_hit ( const shell& made, const world::world& in, const play::drawing_item& item, float x, float y, float width, float height, float px, float py ) {
 
 	float sx = 0.0f;
 	float sy = 0.0f;
@@ -953,10 +955,184 @@ bool workshop::views_scene_hit ( const shell& made, const play::drawing_item& it
 	float dy = sy - py;
 	float along = dx * stock::cos ( angle ) + dy * stock::sin ( angle );
 	float across = dy * stock::cos ( angle ) - dx * stock::sin ( angle );
-	float half_x = stock::max ( SCENE_PICK * 0.5f, static_cast < float > ( made.scene.camera.scale ) * stock::abs ( item.placed.scale.x ) * 0.5f );
-	float half_y = stock::max ( SCENE_PICK * 0.5f, static_cast < float > ( made.scene.camera.scale ) * stock::abs ( item.placed.scale.y ) * 0.5f );
+	float half [ 2 ];
+	float middle [ 2 ];
 
-	return stock::abs ( along ) <= half_x && stock::abs ( across ) <= half_y;
+	views_scene_extent ( in, item.one, half, middle );
+
+	float size_x = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( item.placed.scale.x );
+	float size_y = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( item.placed.scale.y );
+
+	return stock::abs ( along - middle [ 0 ] * size_x ) <= stock::max ( SCENE_PICK * 0.5f, size_x * half [ 0 ] ) && stock::abs ( across - middle [ 1 ] * size_y ) <= stock::max ( SCENE_PICK * 0.5f, size_y * half [ 1 ] );
+
+}
+
+bool workshop::views_scene_pictured ( const world::world& in, world::entity one ) {
+
+	play::tiling_map map;
+
+	return ( in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d ) ) || play::tiling_read ( in, one, map );
+
+}
+
+void workshop::views_scene_extent ( const world::world& in, world::entity one, float* half, float* middle ) {
+
+	const uint8_t* cell = in.types.sprite_2d >= 0 ? world::world_read ( in, one, in.types.sprite_2d ) : nullptr;
+
+	half [ 0 ] = 0.5f;
+	half [ 1 ] = 0.5f;
+	middle [ 0 ] = 0.0f;
+	middle [ 1 ] = 0.0f;
+
+	if ( !cell || ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) ) )
+		return;
+
+	lathe::sprite_2d look;
+
+	stock::bytes_copy ( &look, cell, sizeof ( look ) );
+	half [ 0 ] = stock::max ( 0.01f, stock::abs ( look.size.x ) * 0.5f );
+	half [ 1 ] = stock::max ( 0.01f, stock::abs ( look.size.y ) * 0.5f );
+	middle [ 0 ] = ( 0.5f - look.pivot.x ) * half [ 0 ] * 2.0f;
+	middle [ 1 ] = ( 0.5f - look.pivot.y ) * half [ 1 ] * 2.0f;
+
+}
+
+bool workshop::views_scene_spot_write ( shell& made, const world::world& in, world::entity one, double lx, double ly, double lz ) {
+
+	bool flat = world::world_has ( in, one, in.types.position_2d );
+	stock::writer value;
+
+	value.fixed ( lx, 3 ).letter ( ' ' ).fixed ( ly, 3 );
+
+	if ( !flat )
+		value.letter ( ' ' ).fixed ( lz, 3 );
+
+	return journal_set ( *made.doc, world::scene_key ( in, one ), flat ? "position_2d.value" : "position.value", value.get ( ) );
+
+}
+
+void workshop::views_scene_lift ( shell& made, const world::world& in, world::entity one, int32_t axis, double wx, double wy ) {
+
+	double ex = 0.0;
+	double ey = 0.0;
+	uint64_t id = world::scene_key ( in, one );
+
+	if ( made.play.playing || !views_scene_place ( in, one, ex, ey ) )
+		return;
+
+	made.scene.drag = scene_drag ( );
+	made.scene.drag.id = id;
+	made.scene.drag.axis = axis;
+	made.scene.drag.grab_x = ex - wx;
+	made.scene.drag.grab_y = ey - wy;
+	made.scene.drag.from_x = made.ui.pointer.x;
+	made.scene.drag.from_y = made.ui.pointer.y;
+	made.scene.drag.from_wx = wx;
+	made.scene.drag.from_wy = wy;
+	made.scene.drag.cursor = axis == SCENE_AXIS_X ? SHELL_CURSOR_ACROSS : axis == SCENE_AXIS_Y ? SHELL_CURSOR_DOWN : SHELL_CURSOR_MOVE;
+
+	for ( uint64_t other : made.chosen ) {
+
+		world::entity each = world::scenes_find ( in, other );
+		double ox = 0.0;
+		double oy = 0.0;
+
+		if ( other == id || !each.valid ( ) || selecting_under ( in, each, made.chosen ) || !views_scene_place ( in, each, ox, oy ) )
+			continue;
+
+		made.scene.drag.others.push ( other );
+		made.scene.drag.starts.push ( ox );
+		made.scene.drag.starts.push ( oy );
+
+	}
+
+}
+
+int32_t workshop::views_scene_arrow ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py ) {
+
+	world::entity one = made.selected && !made.play.playing ? world::scenes_find ( in, made.selected ) : world::entity ( );
+	double wx = 0.0;
+	double wy = 0.0;
+	float sx = 0.0f;
+	float sy = 0.0f;
+
+	if ( !one.valid ( ) || animation::bones_is ( in, one ) || animation::skins_is ( in, one ) || !views_scene_place ( in, one, wx, wy ) )
+		return SCENE_AXIS_BOTH;
+
+	views_scene_to_screen ( made.scene.camera, x, y, width, height, wx, wy, sx, sy );
+
+	float end = SCENE_ARROW + SCENE_ARROW_HEAD;
+
+	if ( px - sx >= SCENE_ARROW_FROM && px - sx <= end && stock::abs ( py - sy ) <= SCENE_ARROW_REACH )
+		return SCENE_AXIS_X;
+
+	if ( sy - py >= SCENE_ARROW_FROM && sy - py <= end && stock::abs ( px - sx ) <= SCENE_ARROW_REACH )
+		return SCENE_AXIS_Y;
+
+	return SCENE_AXIS_BOTH;
+
+}
+
+void workshop::views_scene_arrows ( const shell& made, graphics::canvas& paint, float sx, float sy ) {
+
+	const float colors [ 2 ] [ 4 ] = { { 0.90f, 0.33f, 0.36f, 1.0f }, { 0.42f, 0.76f, 0.38f, 1.0f } };
+	int32_t held = made.scene.drag.id ? made.scene.drag.axis : SCENE_AXIS_BOTH;
+	float half = SCENE_ARROW_HEAD * 0.5f;
+
+	for ( int32_t step = 0; step < static_cast < int32_t > ( SCENE_ARROW_HEAD ); step++ ) {
+
+		float along = SCENE_ARROW + static_cast < float > ( step );
+		float wide = half * ( 1.0f - static_cast < float > ( step ) / SCENE_ARROW_HEAD );
+
+		graphics::canvas_line ( paint, sx + along, sy - wide, sx + along, sy + wide, 1.5f, colors [ 0 ] );
+		graphics::canvas_line ( paint, sx - wide, sy - along, sx + wide, sy - along, 1.5f, colors [ 1 ] );
+
+	}
+
+	graphics::canvas_line ( paint, sx + SCENE_ARROW_FROM * 0.5f, sy, sx + SCENE_ARROW, sy, held == SCENE_AXIS_X ? 3.0f : 2.0f, colors [ 0 ] );
+	graphics::canvas_line ( paint, sx, sy - SCENE_ARROW_FROM * 0.5f, sx, sy - SCENE_ARROW, held == SCENE_AXIS_Y ? 3.0f : 2.0f, colors [ 1 ] );
+
+}
+
+void workshop::views_scene_hover ( shell& made, const world::world& in, float x, float y, float width, float height, float px, float py ) {
+
+	made.scene.hover = 0;
+
+	if ( made.scene.panning )
+		made.cursor = SHELL_CURSOR_HAND;
+	else if ( made.scene.drag.id )
+		made.cursor = made.scene.drag.cursor;
+
+	if ( !made.scene.over || made.scene.panning || made.scene.drag.id || made.scene.band.active || made.play.playing )
+		return;
+
+	int32_t handle = views_scene_grab ( made, in, x, y, width, height, px, py );
+	int32_t axis = handle < 0 ? views_scene_arrow ( made, in, x, y, width, height, px, py ) : SCENE_AXIS_BOTH;
+
+	if ( handle == SCENE_SIZE ) {
+
+		double wx = 0.0;
+		double wy = 0.0;
+		float sx = 0.0f;
+		float sy = 0.0f;
+
+		views_scene_place ( in, world::scenes_find ( in, made.selected ), wx, wy );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, wx, wy, sx, sy );
+		made.cursor = ( px > sx ) == ( py > sy ) ? SHELL_CURSOR_SLANT_DOWN : SHELL_CURSOR_SLANT_UP;
+
+	} else if ( handle >= 0 ) {
+
+		made.cursor = SHELL_CURSOR_HAND;
+
+	} else if ( axis != SCENE_AXIS_BOTH ) {
+
+		made.cursor = axis == SCENE_AXIS_X ? SHELL_CURSOR_ACROSS : SHELL_CURSOR_DOWN;
+
+	} else if ( ( made.scene.hover = views_scene_pick ( made, in, x, y, width, height, px, py ) ) ) {
+
+		made.cursor = SHELL_CURSOR_MOVE;
+
+	}
 
 }
 
@@ -980,8 +1156,15 @@ void workshop::views_scene_handles ( const shell& made, const world::world& in, 
 	float angle = play::drawing_turn ( placed.rotation );
 	float sx = 0.0f;
 	float sy = 0.0f;
-	float across = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.x ) * 0.5f;
-	float up = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.y ) * 0.5f;
+	float half [ 2 ];
+	float middle [ 2 ];
+
+	views_scene_extent ( in, one, half, middle );
+
+	float size_x = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.x );
+	float size_y = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.y );
+	float across = size_x * half [ 0 ];
+	float up = size_y * half [ 1 ];
 	float turn_cos = stock::cos ( angle );
 	float turn_sin = stock::sin ( angle );
 	const float signs [ 4 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
@@ -990,16 +1173,18 @@ void workshop::views_scene_handles ( const shell& made, const world::world& in, 
 
 	for ( int32_t c = 0; c < 4; c++ ) {
 
-		float cx = signs [ c ] [ 0 ] * across;
-		float cy = signs [ c ] [ 1 ] * up;
+		float cx = signs [ c ] [ 0 ] * across + middle [ 0 ] * size_x;
+		float cy = signs [ c ] [ 1 ] * up + middle [ 1 ] * size_y;
 
 		corners [ c * 2 ] = sx + cx * turn_cos - cy * turn_sin;
 		corners [ c * 2 + 1 ] = sy - ( cx * turn_sin + cy * turn_cos );
 
 	}
 
-	turn_x = sx - turn_sin * ( up + SCENE_HANDLE_REACH );
-	turn_y = sy - turn_cos * ( up + SCENE_HANDLE_REACH );
+	float reach = stock::max ( up + middle [ 1 ] * size_y + SCENE_HANDLE_REACH, SCENE_TURN_LEAST );
+
+	turn_x = sx - turn_sin * reach;
+	turn_y = sy - turn_cos * reach;
 
 }
 
@@ -1025,6 +1210,9 @@ int32_t workshop::views_scene_grab ( const shell& made, const world::world& in, 
 
 	if ( stock::abs ( px - turn_x ) <= reach && stock::abs ( py - turn_y ) <= reach )
 		return SCENE_TURN;
+
+	if ( stock::max ( stock::abs ( corners [ 0 ] - corners [ 4 ] ), stock::abs ( corners [ 1 ] - corners [ 5 ] ) ) < SCENE_CORNERS_LEAST )
+		return -1;
 
 	for ( int32_t c = 0; c < 4; c++ )
 		if ( stock::abs ( px - corners [ c * 2 ] ) <= reach && stock::abs ( py - corners [ c * 2 + 1 ] ) <= reach )
@@ -1079,8 +1267,16 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 		double dy = wy - placed.position.y;
 		double lx = dx * stock::cos ( angle ) - dy * stock::sin ( angle );
 		double ly = dx * stock::sin ( angle ) + dy * stock::cos ( angle );
-		double size_x = stock::max ( SCENE_SIZE_LEAST, 2.0 * stock::abs ( lx ) ) / stock::max ( 1.0e-6, stock::abs ( static_cast < double > ( parent.scale.x ) ) );
-		double size_y = stock::max ( SCENE_SIZE_LEAST, 2.0 * stock::abs ( ly ) ) / stock::max ( 1.0e-6, stock::abs ( static_cast < double > ( parent.scale.y ) ) );
+		float half [ 2 ];
+		float middle [ 2 ];
+
+		views_scene_extent ( in, one, half, middle );
+
+		double reach_x = stock::max ( 0.01, static_cast < double > ( half [ 0 ] + ( lx >= 0.0 ? middle [ 0 ] : -middle [ 0 ] ) ) );
+		double reach_y = stock::max ( 0.01, static_cast < double > ( half [ 1 ] + ( ly >= 0.0 ? middle [ 1 ] : -middle [ 1 ] ) ) );
+		bool flat = world::world_has ( in, one, in.types.scale_2d ) || ( world::world_has ( in, one, in.types.position_2d ) && !world::world_has ( in, one, in.types.scale ) );
+		double size_x = stock::max ( SCENE_SIZE_LEAST, stock::abs ( lx ) / reach_x ) / stock::max ( 1.0e-6, stock::abs ( static_cast < double > ( parent.scale.x ) ) );
+		double size_y = stock::max ( SCENE_SIZE_LEAST, stock::abs ( ly ) / reach_y ) / stock::max ( 1.0e-6, stock::abs ( static_cast < double > ( parent.scale.y ) ) );
 		float depth [ 3 ] = { 1.0f, 1.0f, 1.0f };
 
 		if ( snap ) {
@@ -1093,8 +1289,12 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 		if ( world::world_has ( in, one, in.types.scale ) )
 			stock::bytes_copy ( depth, world::world_read ( in, one, in.types.scale ), 12 );
 
-		value.fixed ( size_x, 3 ).letter ( ' ' ).fixed ( size_y, 3 ).letter ( ' ' ).fixed ( static_cast < double > ( depth [ 2 ] ), 3 );
-		field = "scale.value";
+		value.fixed ( size_x, 3 ).letter ( ' ' ).fixed ( size_y, 3 );
+
+		if ( !flat )
+			value.letter ( ' ' ).fixed ( static_cast < double > ( depth [ 2 ] ), 3 );
+
+		field = flat ? "scale_2d.value" : "scale.value";
 
 	}
 
