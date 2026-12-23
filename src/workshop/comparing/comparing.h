@@ -4,6 +4,8 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 
+#define COMPARING_NAME "name.value "
+
 namespace workshop {
 
 	struct compared_part {
@@ -43,6 +45,16 @@ namespace workshop {
 	};
 
 	void comparing_split ( const char* letters, int32_t size, stock::list < compared_entity >& out );
+
+	void comparing_line ( const char* letters, int32_t size, int32_t& last, stock::list < compared_entity >& out );
+
+	int32_t comparing_entity_for ( stock::list < compared_entity >& in, uint64_t id );
+
+	int32_t comparing_part_for ( compared_entity& one, const stock::text& type );
+
+	void comparing_append ( stock::text& lines, const stock::text& line );
+
+	void comparing_name ( const stock::text& value, stock::text& out );
 
 	int32_t comparing_find ( const stock::list < compared_entity >& in, uint64_t id );
 

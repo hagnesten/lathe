@@ -19,103 +19,116 @@ void workshop::comparing_split ( const char* letters, int32_t size, stock::list 
 			end++;
 
 		int32_t stop = end > start && letters [ end - 1 ] == '\r' ? end - 1 : end;
-		int32_t at = start + 1;
-		uint64_t id = 0;
 
-		if ( stop > start && letters [ start ] == '@' ) {
-
-			while ( at < stop && letters [ at ] >= '0' && letters [ at ] <= '9' )
-				id = id * 10u + static_cast < uint64_t > ( letters [ at++ ] - '0' );
-
-			while ( at < stop && letters [ at ] == ' ' )
-				at++;
-
-		}
-
-		if ( id != 0 && at < stop ) {
-
-			int32_t type_end = at;
-
-			while ( type_end < stop && letters [ type_end ] != '.' && letters [ type_end ] != ' ' )
-				type_end++;
-
-			stock::text type ( letters + at, type_end - at );
-			stock::text line ( letters + start, stop - start );
-
-			if ( last < 0 || out [ last ].id != id ) {
-
-				last = comparing_find ( out, id );
-
-				if ( last < 0 ) {
-
-					compared_entity made;
-
-					made.id = id;
-					out.push ( stock::move ( made ) );
-					last = out.count ( ) - 1;
-
-				}
-
-			}
-
-			compared_entity& one = out [ last ];
-
-			one.whole = stock::writer ( ).add ( one.whole ).add ( line ).letter ( '\n' ).take ( );
-
-			if ( type == "entity" ) {
-
-				if ( type_end + 1 < stop )
-					stock::scan_number ( letters + type_end + 1, stop - type_end - 1, one.order );
-
-			} else {
-
-				int32_t part = comparing_part ( one, type.get ( ) );
-
-				if ( part < 0 ) {
-
-					compared_part made;
-
-					made.type = type;
-					one.parts.push ( stock::move ( made ) );
-					part = one.parts.count ( ) - 1;
-
-				}
-
-				one.parts [ part ].lines = stock::writer ( ).add ( one.parts [ part ].lines ).add ( line ).letter ( '\n' ).take ( );
-
-				const char* named = "name.value ";
-				int32_t value = at;
-				int32_t matched = 0;
-
-				while ( named [ matched ] && value + matched < stop && letters [ value + matched ] == named [ matched ] )
-					matched++;
-
-				if ( !named [ matched ] ) {
-
-					int32_t from = value + matched;
-					int32_t to = stop;
-
-					if ( to - from >= 2 && letters [ from ] == '"' && letters [ to - 1 ] == '"' ) {
-
-						from++;
-						to--;
-
-					}
-
-					one.name = stock::text ( letters + from, to - from );
-
-				}
-
-			}
-
-		}
-
+		comparing_line ( letters + start, stop - start, last, out );
 		start = end + 1;
 
 	}
 
 }
 
+void workshop::comparing_line ( const char* letters, int32_t size, int32_t& last, stock::list < compared_entity >& out ) {
+
+	int32_t at = 1;
+	uint64_t id = 0;
+
+	if ( size == 0 || letters [ 0 ] != '@' )
+		return;
+
+	while ( at < size && letters [ at ] >= '0' && letters [ at ] <= '9' )
+		id = id * 10u + static_cast < uint64_t > ( letters [ at++ ] - '0' );
+
+	while ( at < size && letters [ at ] == ' ' )
+		at++;
+
+	if ( id == 0 || at >= size )
+		return;
+
+	int32_t type_end = at;
+
+	while ( type_end < size && letters [ type_end ] != '.' && letters [ type_end ] != ' ' )
+		type_end++;
+
+	stock::text type ( letters + at, type_end - at );
+	stock::text line ( letters, size );
+
+	if ( last < 0 || out [ last ].id != id )
+		last = comparing_entity_for ( out, id );
+
+	compared_entity& one = out [ last ];
+
+	comparing_append ( one.whole, line );
+
+	if ( type == "entity" ) {
+
+		if ( type_end + 1 < size )
+			stock::scan_number ( letters + type_end + 1, size - type_end - 1, one.order );
+
+		return;
+
+	}
+
+	comparing_append ( one.parts [ comparing_part_for ( one, type ) ].lines, line );
+	comparing_name ( line.part ( at, size - at ), one.name );
+
+}
+
+int32_t workshop::comparing_entity_for ( stock::list < compared_entity >& in, uint64_t id ) {
+
+	int32_t found = comparing_find ( in, id );
+
+	if ( found >= 0 )
+		return found;
+
+	compared_entity made;
+
+	made.id = id;
+	in.push ( stock::move ( made ) );
+
+	return in.count ( ) - 1;
+
+}
+
+int32_t workshop::comparing_part_for ( compared_entity& one, const stock::text& type ) {
+
+	int32_t found = comparing_part ( one, type.get ( ) );
+
+	if ( found >= 0 )
+		return found;
+
+	compared_part made;
+
+	made.type = type;
+	one.parts.push ( stock::move ( made ) );
+
+	return one.parts.count ( ) - 1;
+
+}
+
+void workshop::comparing_append ( stock::text& lines, const stock::text& line ) {
+
+	lines = stock::writer ( ).add ( lines ).add ( line ).letter ( '\n' ).take ( );
+
+}
+
+void workshop::comparing_name ( const stock::text& value, stock::text& out ) {
+
+	if ( !value.starts ( COMPARING_NAME ) )
+		return;
+
+	int32_t from = stock::length ( COMPARING_NAME );
+	int32_t to = value.size ( );
+
+	if ( to - from >= 2 && value [ from ] == '"' && value [ to - 1 ] == '"' ) {
+
+		from++;
+		to--;
+
+	}
+
+	out = value.part ( from, to - from );
+
+}
 int32_t workshop::comparing_find ( const stock::list < compared_entity >& in, uint64_t id ) {
 
 	for ( int32_t i = 0; i < in.count ( ); i++ )
