@@ -4,6 +4,7 @@
 #include "workshop/figures/figures.h"
 #include "workshop/views/space/space.h"
 #include "play/characters/characters.h"
+#include "play/posture/posture.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
 #include "world/cells/cells.h"
@@ -376,6 +377,83 @@ void tests::swaying_joints_are_added_under_a_character ( check& report ) {
 
 }
 
+void tests::goals_and_feet_are_added_to_a_character ( check& report ) {
+
+	figures_bench made;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	world::world& game = made.bench.game;
+	stock::text who = stock::writer ( ).add ( " id=@" ).natural ( made.hero ).take ( );
+
+	figures_act ( made, stock::writer ( ).add ( "character_create" ).add ( who ).get ( ) );
+
+	const char* kinds [ 5 ] = { "two_bone", "aim", "look", "body", "hold" };
+	stock::text before = journal_text ( made.bench );
+	workshop::action_result lost = figures_act ( made, stock::writer ( ).add ( "ik_create_3d" ).add ( who ).add ( " joint=Tail" ).get ( ) );
+	const animation::shelf_model* model = play::characters_model ( game, world::scenes_find ( game, made.hero ) );
+	animation::pose stood;
+	animation::pose posed;
+
+	report.expect ( !lost.fine && lost.message == "the model has no joint named Tail" && journal_text ( made.bench ) == before, "a goal for a joint the model does not have is refused and nothing is added" );
+
+	if ( !report.expect ( model != nullptr, "the character has a model" ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	stood = model->rest;
+	play::characters_pose_write ( game, world::scenes_find ( game, made.hero ), stood );
+	before = journal_text ( made.bench );
+
+	for ( uint32_t k = 0; k < 5; k++ ) {
+
+		workshop::action_result added = figures_act ( made, stock::writer ( ).add ( "ik_create_3d" ).add ( who ).add ( " kind=" ).add ( kinds [ k ] ).get ( ) );
+		world::entity holder = world::scenes_find ( game, workshop::actions_id ( added.value.get ( ) ) );
+		lathe::ik_3d goal;
+
+		if ( !report.expect ( added.fine && holder.valid ( ) && world::cells_read ( game, holder, game.types.ik_3d, goal ), added.message.get ( ) ) )
+			continue;
+
+		world::entity target = { goal.target.index, goal.target.generation };
+
+		report.expect ( goal.kind == k && stock::text ( world::cells_text ( game, goal.joint ) ) == ( k == lathe::IK_3D_LOOK ? "Head" : "Hand R" ) && world::hierarchy_parent ( game, holder ) == world::scenes_find ( game, made.hero ), kinds [ k ] );
+		report.expect ( target.valid ( ) == ( k != lathe::IK_3D_HOLD ), "all but hold get a target" );
+		play::characters_pose_write ( game, world::scenes_find ( game, made.hero ), stood );
+		play::posture_tick ( game );
+		figures_pose ( made, posed );
+		report.expect ( figures_pose_gap ( stood, posed ) < 0.001f, "which leaves the character standing as it stood" );
+		play::characters_pose_write ( game, world::scenes_find ( game, made.hero ), stood );
+		report.expect ( figures_act ( made, "edit_undo" ).fine && journal_text ( made.bench ) == before, "and one undo takes both away" );
+
+	}
+
+	workshop::action_result kept = figures_act ( made, stock::writer ( ).add ( "ik_create_3d kind=body joint=\"Hand L\" target=@" ).natural ( made.hero ).add ( who ).get ( ) );
+
+	report.expect ( kept.fine && figures_act ( made, "edit_undo" ).fine && journal_text ( made.bench ) == before, "a given target is used instead" );
+	lost = figures_act ( made, stock::writer ( ).add ( "feet_create_3d" ).add ( who ).add ( " left=Tail" ).get ( ) );
+	report.expect ( !lost.fine && lost.message == "the model has no joint named Tail" && journal_text ( made.bench ) == before, "a foot the model does not have is refused" );
+
+	workshop::action_result stands = figures_act ( made, stock::writer ( ).add ( "feet_create_3d" ).add ( who ).get ( ) );
+	lathe::feet_3d feet;
+
+	if ( report.expect ( stands.fine && world::cells_read ( game, world::scenes_find ( game, made.hero ), game.types.feet_3d, feet ), stands.message.get ( ) ) )
+		report.expect ( stock::text ( world::cells_text ( game, feet.left ) ) == "Foot L" && stock::text ( world::cells_text ( game, feet.right ) ) == "Foot R", "feet_create_3d finds the feet of the body" );
+
+	report.expect ( figures_act ( made, "edit_undo" ).fine && journal_text ( made.bench ) == before, "in one step" );
+	figures_bench_close ( made );
+
+}
+
 void tests::figures_tests ( suite& into ) {
 
 	into.add ( "character_actions_animate_preview_and_undo", character_actions_animate_preview_and_undo );
@@ -383,5 +461,6 @@ void tests::figures_tests ( suite& into ) {
 	into.add ( "selected_characters_draw_their_skeleton", selected_characters_draw_their_skeleton );
 	into.add ( "characters_are_picked_and_framed_by_their_body", characters_are_picked_and_framed_by_their_body );
 	into.add ( "swaying_joints_are_added_under_a_character", swaying_joints_are_added_under_a_character );
+	into.add ( "goals_and_feet_are_added_to_a_character", goals_and_feet_are_added_to_a_character );
 
 }

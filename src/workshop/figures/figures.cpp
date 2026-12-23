@@ -1,9 +1,11 @@
 #include "workshop/figures/figures.h"
 #include "workshop/journal/journal.h"
 #include "workshop/rigging/rigging.h"
+#include "workshop/filling/filling.h"
 #include "workshop/resting/resting.h"
 #include "play/characters/characters.h"
 #include "play/striding/striding.h"
+#include "animation/skeletal/anatomy/anatomy.h"
 #include "animation/skeletal/animators/animators.h"
 #include "animation/skeletal/spaces/spaces.h"
 #include "animation/skeletal/poses/poses.h"
@@ -120,6 +122,35 @@ void workshop::figures_register ( action_registry& registry ) {
 				{ .name = "source", .tip = "The joint it is tied to, of this character or of the target; empty takes the target itself" },
 				{ .name = "target", .kind = argument_kind::ENTITY, .tip = "The entity it is tied to, as @id; left out, the source is this character's own joint" },
 				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What the tie does", .fallback = "follow", .choices = "follow point twist" }
+			}
+		},
+		{
+			.name = "ik_create_3d",
+			.title = "Reach with a joint",
+			.description = "Adds an entity under a character with an ik_3d, so a joint reaches for a target, points at it or stays where the clips have it. Without a target it makes one where the joint is now, or ahead of it for aim and look, so nothing moves until the target does. It is one step.",
+			.menu = "Component/Reaching joint",
+			.keywords = "ik inverse kinematics goal reach hand grip aim gun look head target limb arm leg joint character",
+			.needs = editing,
+			.run = figures_ik_create,
+			.arguments = {
+				character,
+				{ .name = "joint", .tip = "The joint that reaches, such as a hand; empty takes the body's right hand, or its head for look" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What the joint does", .fallback = "two_bone", .choices = "two_bone aim look body hold" },
+				{ .name = "target", .kind = argument_kind::ENTITY, .tip = "The entity reached for, as @id; left out, one is made" }
+			}
+		},
+		{
+			.name = "feet_create_3d",
+			.title = "Feet on the ground",
+			.description = "Gives a character a feet_3d, so its feet stand on the ground under them whatever its clips do. It is one step.",
+			.menu = "Component/Feet on the ground",
+			.keywords = "feet foot placement ground slope stairs steps ik inverse kinematics legs character",
+			.needs = editing,
+			.run = figures_feet_create,
+			.arguments = {
+				character,
+				{ .name = "left", .tip = "The left foot's joint; empty takes the body's" },
+				{ .name = "right", .tip = "The right foot's joint; empty takes the body's" }
 			}
 		},
 		{
@@ -705,6 +736,168 @@ bool workshop::figures_tie_create ( action_context& at, const action_values& giv
 		out.message = at.doc->problem;
 
 	return fine;
+
+}
+
+stock::text workshop::figures_part ( const animation::shelf_model& model, const char* typed, int32_t part ) {
+
+	int32_t joint = typed && typed [ 0 ] ? -1 : model.body.parts [ part ];
+
+	if ( joint >= 0 )
+		return model.bones.joints [ joint ].name;
+
+	return stock::text ( typed ? typed : "" );
+
+}
+
+bool workshop::figures_ik_create ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* kinds [ ] = { "two_bone", "aim", "look", "body", "hold" };
+	const char* kind = given.get ( "kind" );
+	const char* target = given.get ( "target" );
+	uint64_t to = target ? actions_id ( target ) : 0;
+	uint64_t character = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, character );
+	uint32_t wanted = lathe::IK_3D_TWO_BONE;
+
+	for ( uint32_t k = 0; kind && k <= lathe::IK_3D_HOLD; k++ )
+		if ( stock::text ( kind ) == kinds [ k ] )
+			wanted = k;
+
+	if ( to && !journal_entity ( *at.doc, to ).valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with the target's id in the document" );
+
+		return false;
+
+	}
+
+	if ( !one.valid ( ) || !world::world_has ( *at.doc->in, one, at.doc->in->types.skeleton_3d ) ) {
+
+		out.message = stock::text ( "no animated character has that id; character_create makes one" );
+
+		return false;
+
+	}
+
+	const animation::shelf_model* model = figures_model ( *at.doc->in, one, out );
+
+	if ( !model )
+		return false;
+
+	bool looks = wanted == lathe::IK_3D_LOOK;
+	stock::text joint = figures_part ( *model, given.get ( "joint" ), looks ? ANATOMY_HEAD : animation::anatomy_part ( 1, ANATOMY_HAND ) );
+	int32_t found = animation::skeletons_find ( model->bones, joint.get ( ) );
+
+	if ( found < 0 ) {
+
+		out.message = joint.empty ( ) ? stock::text ( "name the joint; the model has no hand or head that Lathe knows" ) : stock::writer ( ).add ( "the model has no joint named " ).add ( joint ).take ( );
+
+		return false;
+
+	}
+
+	action_values named;
+
+	named.names.push ( stock::text ( "id" ) );
+	named.values.push ( stock::text ( given.get ( "id" ) ) );
+	named.names.push ( stock::text ( "joint" ) );
+	named.values.push ( joint );
+
+	uint64_t made = figures_hold ( at, named, "ik_3d", "Reach", out );
+
+	if ( !made )
+		return false;
+
+	bool fine = journal_set ( *at.doc, made, "ik_3d.kind", stock::writer ( ).natural ( wanted ).get ( ) );
+
+	if ( fine && !to && wanted != lathe::IK_3D_HOLD ) {
+
+		float ahead = looks || wanted == lathe::IK_3D_AIM ? FIGURES_AHEAD : 0.0f;
+		stock::vector3d place = figures_joint_place ( *at.doc->in, one, *model, found, ahead );
+
+		to = journal_create ( *at.doc );
+		fine = to && entity_filler ( *at.doc, to ).text ( "name.value", stock::writer ( ).add ( joint ).add ( " target" ).take ( ) ).place ( "position.value", place.x, place.y, place.z ).fine;
+
+	}
+
+	if ( fine && to )
+		fine = journal_set ( *at.doc, made, "ik_3d.target", stock::writer ( ).letter ( '@' ).natural ( to ).get ( ) );
+
+	if ( !fine )
+		out.message = at.doc->problem;
+
+	return fine;
+
+}
+
+stock::vector3d workshop::figures_joint_place ( const world::world& in, world::entity one, const animation::shelf_model& model, int32_t joint, float ahead ) {
+
+	animation::pose posed;
+	stock::list < stock::transform > places;
+
+	if ( !play::characters_pose_read ( in, one, model.bones, posed ) )
+		posed = model.rest;
+
+	animation::skeletons_places ( model.bones, posed, places );
+
+	world::placed_transform body = world::transforms_world ( in, one );
+	stock::vector3 local = places [ joint ].position;
+	stock::vector3 forward = stock::rotate ( stock::normalize ( places [ joint ].rotation ), { 0.0f, 0.0f, ahead } );
+	stock::vector3 turned = stock::rotate ( stock::normalize ( body.rotation ), stock::vector3 { local.x * body.scale.x, local.y * body.scale.y, local.z * body.scale.z } + forward );
+
+	return { body.position.x + static_cast < double > ( turned.x ), body.position.y + static_cast < double > ( turned.y ), body.position.z + static_cast < double > ( turned.z ) };
+
+}
+
+bool workshop::figures_feet_create ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* sides [ 2 ] = { "left", "right" };
+	world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	stock::text feet [ 2 ];
+
+	if ( !one.valid ( ) || !world::world_has ( in, one, in.types.skeleton_3d ) ) {
+
+		out.message = stock::text ( "no animated character has that id; character_create makes one" );
+
+		return false;
+
+	}
+
+	const animation::shelf_model* model = figures_model ( in, one, out );
+
+	if ( !model )
+		return false;
+
+	for ( int32_t s = 0; s < 2; s++ ) {
+
+		feet [ s ] = figures_part ( *model, given.get ( sides [ s ] ), animation::anatomy_part ( s, ANATOMY_FOOT ) );
+
+		if ( animation::skeletons_find ( model->bones, feet [ s ].get ( ) ) < 0 ) {
+
+			out.message = feet [ s ].empty ( ) ? stock::writer ( ).add ( "found no " ).add ( sides [ s ] ).add ( " foot; name its joint in " ).add ( sides [ s ] ).take ( ) : stock::writer ( ).add ( "the model has no joint named " ).add ( feet [ s ] ).take ( );
+
+			return false;
+
+		}
+
+	}
+
+	bool fine = world::world_has ( in, one, in.types.feet_3d ) || journal_add ( *at.doc, id, "feet_3d" );
+
+	if ( !fine || !journal_set ( *at.doc, id, "feet_3d.left", actions_quoted ( feet [ 0 ] ).get ( ) ) || !journal_set ( *at.doc, id, "feet_3d.right", actions_quoted ( feet [ 1 ] ).get ( ) ) ) {
+
+		out.message = at.doc->problem;
+
+		return false;
+
+	}
+
+	out.message = stock::writer ( ).add ( feet [ 0 ] ).add ( " and " ).add ( feet [ 1 ] ).add ( " stand on the ground" ).take ( );
+
+	return true;
 
 }
 

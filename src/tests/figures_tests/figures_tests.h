@@ -39,6 +39,8 @@ namespace tests {
 
 	void swaying_joints_are_added_under_a_character ( check& report );
 
+	void goals_and_feet_are_added_to_a_character ( check& report );
+
 	void figures_tests ( suite& into );
 
 }

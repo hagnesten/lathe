@@ -927,7 +927,7 @@ On an entity with a [`walker`](physics.md#walkers) the travel goes to the walker
 
 ## Reaching, aiming and looking in 3D
 
-An `ik_3d` on an entity under a character (its child in the hierarchy) bends the character's pose after the animators have posed it, on the same tick, so hands stay on a weapon and a gun points where the player aims whatever the clips do.
+An `ik_3d` on an entity under a character (its child in the hierarchy) bends the character's pose after the animators have posed it, on the same tick, so hands stay on a weapon and a gun points where the player aims whatever the clips do. **Component › Reaching joint**, or `ik_create_3d id=@N joint= kind= target=@M`, adds one for the right hand, or the head for `look`, where no joint is named. Without a target it makes one where the joint is, or a meter ahead of it for `aim` and `look`, so the pose changes only once the target moves.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -964,7 +964,7 @@ The picture is `lathe --editor --project Walker.project --scene reach.scene --se
 
 ## Feet on the ground
 
-A `feet_3d` on a character stands its feet on the ground under them each tick, after the goals above:
+A `feet_3d` on a character stands its feet on the ground under them each tick, after the goals above. **Component › Feet on the ground**, or `feet_create_3d id=@N`, adds it with the feet of the model's [body](#bodies-and-borrowed-clips):
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -1454,6 +1454,8 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `flesh_make id=@N poses= shapes=` | Works out how the character's skin bulges and creases at its joints and writes it beside the model as a [`.flesh` file](#flesh). One step |
 | `flesh_remove id=@N` | Deletes that file. One step |
 | `flesh_read id=@N` | Gives each joint's points, shapes, farthest move and the error left, as JSON |
+| `ik_create_3d id=@N joint= kind= target=@M` | Adds an entity under the character with an `ik_3d` for the joint, `two_bone`, `aim`, `look`, `body` or `hold`, and a target when none is given. One step |
+| `feet_create_3d id=@N left= right=` | Gives the character a `feet_3d` on the named feet or its body's. One step |
 | `legs_create id=@N feet=` | Gives the character a `legs_3d`, so its legs walk without clips, on the named feet or the ones it finds. One step |
 | `tie_create id=@N joint= source= target=@M kind=` | Adds an entity under the character with a `tie_3d` for the joint, `follow`, `point` or `twist`. One step |
 | `sway_create id=@N joint=` | Adds an entity under the character with a `sway_3d` for the joint. One step |

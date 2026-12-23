@@ -12,6 +12,7 @@
 #include "animation/skeletal/skeletons/skeletons.h"
 
 #define FIGURES_FLESH 0.1f
+#define FIGURES_AHEAD 1.0f
 
 namespace workshop {
 
@@ -34,6 +35,14 @@ namespace workshop {
 	bool figures_sway_create ( action_context& at, const action_values& given, action_result& out );
 
 	bool figures_legs_create ( action_context& at, const action_values& given, action_result& out );
+
+	stock::text figures_part ( const animation::shelf_model& model, const char* typed, int32_t part );
+
+	bool figures_ik_create ( action_context& at, const action_values& given, action_result& out );
+
+	stock::vector3d figures_joint_place ( const world::world& in, world::entity one, const animation::shelf_model& model, int32_t joint, float ahead );
+
+	bool figures_feet_create ( action_context& at, const action_values& given, action_result& out );
 
 	bool figures_ragdoll_create ( action_context& at, const action_values& given, action_result& out );
 
