@@ -185,7 +185,7 @@ bool program::doing_tables ( doing_state& state, const stock::text& only ) {
 
 stock::text program::doing_table_said ( const play::enroll_note& one ) {
 
-	return stock::writer ( ).add ( one.path ).add ( one.failed ? ", " : ": " ).add ( one.words ).add ( one.failed ? "; the rows from before stay" : "" ).take ( );
+	return stock::writer ( ).add ( one.path ).add ( one.words.starts ( "line " ) ? ", " : ": " ).add ( one.words ).add ( one.failed ? "; the rows from before stay" : "" ).take ( );
 
 }
 

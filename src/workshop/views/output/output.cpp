@@ -51,6 +51,7 @@ void workshop::views_output ( shell& made ) {
 	int32_t counts = gui::label ( ui, views_output_counts ( made ).get ( ), gui::tone::TEXT_DIM );
 
 	ui.nodes [ counts ].cut_end = true;
+	gui::tip ( ui, counts, views_output_counts ( made ).get ( ) );
 	ui.nodes [ counts ].want_width = 1.0f;
 	gui::grow ( ui, counts, 1.0f );
 
@@ -104,6 +105,7 @@ void workshop::views_output ( shell& made ) {
 		int32_t number = 0;
 
 		ui.nodes [ at ].cut_end = true;
+		gui::tip ( ui, at, lines [ i ].get ( ) );
 		ui.nodes [ at ].inset = made.look.space_small;
 
 		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && made.output_source == OUTPUT_SOURCE_IMPORTS && i < made.output_files.count ( ) )
@@ -157,7 +159,7 @@ stock::text workshop::views_output_counts ( const shell& made ) {
 	stock::writer out;
 
 	if ( made.output_source == OUTPUT_SOURCE_IMPORTS )
-		out.number ( made.output_counts [ 0 ] ).add ( " made, " ).number ( made.output_counts [ 1 ] ).add ( " from the cache, " ).number ( made.output_counts [ 2 ] ).add ( " shared, " ).number ( made.output_counts [ 3 ] ).add ( " failed" );
+		out.number ( made.output_counts [ 3 ] ).add ( " failed, " ).number ( made.output_counts [ 0 ] ).add ( " made, " ).number ( made.output_counts [ 1 ] ).add ( " from the cache, " ).number ( made.output_counts [ 2 ] ).add ( " shared" );
 	else if ( made.output_source == OUTPUT_SOURCE_CHECKS && made.checks.busy )
 		out.add ( "Checking..." );
 	else if ( made.output_source == OUTPUT_SOURCE_CHECKS && !made.output_checks.empty ( ) )

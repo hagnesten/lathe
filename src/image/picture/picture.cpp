@@ -5,7 +5,7 @@
 
 const char* image::status_name ( status which ) {
 
-	const char* names [ static_cast < int32_t > ( status::COUNT ) ] = { "ok", "not this format", "truncated", "bad header", "bad data", "bad checksum", "unsupported", "too large", "no memory", "bad picture" };
+	const char* names [ static_cast < int32_t > ( status::COUNT ) ] = { "ok", "it is not in this format", "the file ends too early", "its first part is damaged", "its data is damaged", "its checksum does not match", "it is of a kind Lathe does not read", "it is too large", "there is no memory left for it", "it holds no picture" };
 
 	return names [ static_cast < int32_t > ( which ) ];
 
