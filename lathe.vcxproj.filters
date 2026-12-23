@@ -934,6 +934,9 @@
     <Filter Include="src\content\settings\ruling">
       <UniqueIdentifier>{D6630CF8-ECC1-F98F-7B0D-FAC62CC4CDDD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\sheens">
+      <UniqueIdentifier>{8D366ED4-6EE7-3C61-004C-34560B223EF3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\sidecars">
       <UniqueIdentifier>{83BFA34A-B90D-5AF1-6680-FC131EA3F0A9}</UniqueIdentifier>
     </Filter>
@@ -1857,6 +1860,36 @@
     </Filter>
     <Filter Include="src\models\model">
       <UniqueIdentifier>{27225538-D1CE-A45E-8B3B-AF0D90E7A256}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx">
+      <UniqueIdentifier>{AD17C116-8810-AD2C-662E-98EAD8126D4C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\arithmetic">
+      <UniqueIdentifier>{31EFEF16-61AC-721F-4435-25FBD318FCF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\blends">
+      <UniqueIdentifier>{5E5D42DE-897F-AC3C-49C1-889AB7F54328}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\colors">
+      <UniqueIdentifier>{1AE73CB8-B104-A239-02BE-7638157C672A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\documents">
+      <UniqueIdentifier>{E9D63CA5-103A-5EB1-0EFE-E6BA9905DB71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\networks">
+      <UniqueIdentifier>{2C7D533E-5899-C62E-35FC-516D3AF2032D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\patterns">
+      <UniqueIdentifier>{E47AA103-052D-1206-F278-22E2563D30DD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\picturing">
+      <UniqueIdentifier>{DBAC12EA-42D8-3513-5684-D5846CB16063}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\steps">
+      <UniqueIdentifier>{85783D87-1440-EB05-0BEA-693864D5A028}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\mtlx\surfaces">
+      <UniqueIdentifier>{153B0F0F-CDC2-51B3-5407-085B10575321}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\obj">
       <UniqueIdentifier>{E751D699-BE05-3942-1A18-8678C7A80A12}</UniqueIdentifier>
@@ -4504,6 +4537,9 @@
     <Filter Include="src\tests\mp3_tools">
       <UniqueIdentifier>{A16E733D-477A-A88E-4C6D-E1A41E34DF7C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\mtlx_tests">
+      <UniqueIdentifier>{73C9E023-7F07-5ED7-ABD2-09A03DBDCD13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\names_tests">
       <UniqueIdentifier>{A82BD25B-A200-B8EE-4A11-77375D6F0DC1}</UniqueIdentifier>
     </Filter>
@@ -6837,6 +6873,9 @@
     <ClCompile Include="src\content\settings\ruling\ruling.cpp">
       <Filter>src\content\settings\ruling</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\sheens\sheens.cpp">
+      <Filter>src\content\sheens</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
       <Filter>src\content\sidecars</Filter>
     </ClCompile>
@@ -7637,6 +7676,33 @@
     </ClCompile>
     <ClCompile Include="src\models\model\model.cpp">
       <Filter>src\models\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\arithmetic\arithmetic.cpp">
+      <Filter>src\models\mtlx\arithmetic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\blends\blends.cpp">
+      <Filter>src\models\mtlx\blends</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\colors\colors.cpp">
+      <Filter>src\models\mtlx\colors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\documents\documents.cpp">
+      <Filter>src\models\mtlx\documents</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\networks\networks.cpp">
+      <Filter>src\models\mtlx\networks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\patterns\patterns.cpp">
+      <Filter>src\models\mtlx\patterns</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\picturing\picturing.cpp">
+      <Filter>src\models\mtlx\picturing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\steps\steps.cpp">
+      <Filter>src\models\mtlx\steps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\mtlx\surfaces\surfaces.cpp">
+      <Filter>src\models\mtlx\surfaces</Filter>
     </ClCompile>
     <ClCompile Include="src\models\obj\obj.cpp">
       <Filter>src\models\obj</Filter>
@@ -9936,6 +10002,9 @@
     <ClCompile Include="src\tests\mp3_tools\mp3_tools.cpp">
       <Filter>src\tests\mp3_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\mtlx_tests\mtlx_tests.cpp">
+      <Filter>src\tests\mtlx_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\names_tests\names_tests.cpp">
       <Filter>src\tests\names_tests</Filter>
     </ClCompile>
@@ -12200,6 +12269,9 @@
     <ClInclude Include="src\content\settings\ruling\ruling.h">
       <Filter>src\content\settings\ruling</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\sheens\sheens.h">
+      <Filter>src\content\sheens</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\sidecars\sidecars.h">
       <Filter>src\content\sidecars</Filter>
     </ClInclude>
@@ -13021,6 +13093,33 @@
     </ClInclude>
     <ClInclude Include="src\models\model\model.h">
       <Filter>src\models\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\arithmetic\arithmetic.h">
+      <Filter>src\models\mtlx\arithmetic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\blends\blends.h">
+      <Filter>src\models\mtlx\blends</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\colors\colors.h">
+      <Filter>src\models\mtlx\colors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\documents\documents.h">
+      <Filter>src\models\mtlx\documents</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\networks\networks.h">
+      <Filter>src\models\mtlx\networks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\patterns\patterns.h">
+      <Filter>src\models\mtlx\patterns</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\picturing\picturing.h">
+      <Filter>src\models\mtlx\picturing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\steps\steps.h">
+      <Filter>src\models\mtlx\steps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\mtlx\surfaces\surfaces.h">
+      <Filter>src\models\mtlx\surfaces</Filter>
     </ClInclude>
     <ClInclude Include="src\models\obj\obj.h">
       <Filter>src\models\obj</Filter>
@@ -15424,6 +15523,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\mp3_tools\mp3_tools.h">
       <Filter>src\tests\mp3_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\mtlx_tests\mtlx_tests.h">
+      <Filter>src\tests\mtlx_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\names_tests\names_tests.h">
       <Filter>src\tests\names_tests</Filter>

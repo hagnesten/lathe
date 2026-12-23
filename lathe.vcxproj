@@ -302,6 +302,7 @@
     <ClCompile Include="src\content\settings\defaults\defaults.cpp" />
     <ClCompile Include="src\content\settings\known\known.cpp" />
     <ClCompile Include="src\content\settings\ruling\ruling.cpp" />
+    <ClCompile Include="src\content\sheens\sheens.cpp" />
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
     <ClCompile Include="src\content\teaching\teaching.cpp" />
     <ClCompile Include="src\content\turned\turned.cpp" />
@@ -569,6 +570,15 @@
     <ClCompile Include="src\models\loading\loading.cpp" />
     <ClCompile Include="src\models\materials\materials.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
+    <ClCompile Include="src\models\mtlx\arithmetic\arithmetic.cpp" />
+    <ClCompile Include="src\models\mtlx\blends\blends.cpp" />
+    <ClCompile Include="src\models\mtlx\colors\colors.cpp" />
+    <ClCompile Include="src\models\mtlx\documents\documents.cpp" />
+    <ClCompile Include="src\models\mtlx\networks\networks.cpp" />
+    <ClCompile Include="src\models\mtlx\patterns\patterns.cpp" />
+    <ClCompile Include="src\models\mtlx\picturing\picturing.cpp" />
+    <ClCompile Include="src\models\mtlx\steps\steps.cpp" />
+    <ClCompile Include="src\models\mtlx\surfaces\surfaces.cpp" />
     <ClCompile Include="src\models\obj\obj.cpp" />
     <ClCompile Include="src\models\outfits\joining\joining.cpp" />
     <ClCompile Include="src\models\outfits\listing\listing.cpp" />
@@ -1335,6 +1345,7 @@
     <ClCompile Include="src\tests\motions_tests\motions_tests.cpp" />
     <ClCompile Include="src\tests\moving_tests\moving_tests.cpp" />
     <ClCompile Include="src\tests\mp3_tools\mp3_tools.cpp" />
+    <ClCompile Include="src\tests\mtlx_tests\mtlx_tests.cpp" />
     <ClCompile Include="src\tests\names_tests\names_tests.cpp" />
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp" />
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
@@ -2091,6 +2102,7 @@
     <ClInclude Include="src\content\settings\defaults\defaults.h" />
     <ClInclude Include="src\content\settings\known\known.h" />
     <ClInclude Include="src\content\settings\ruling\ruling.h" />
+    <ClInclude Include="src\content\sheens\sheens.h" />
     <ClInclude Include="src\content\sidecars\sidecars.h" />
     <ClInclude Include="src\content\teaching\teaching.h" />
     <ClInclude Include="src\content\turned\turned.h" />
@@ -2365,6 +2377,15 @@
     <ClInclude Include="src\models\loading\loading.h" />
     <ClInclude Include="src\models\materials\materials.h" />
     <ClInclude Include="src\models\model\model.h" />
+    <ClInclude Include="src\models\mtlx\arithmetic\arithmetic.h" />
+    <ClInclude Include="src\models\mtlx\blends\blends.h" />
+    <ClInclude Include="src\models\mtlx\colors\colors.h" />
+    <ClInclude Include="src\models\mtlx\documents\documents.h" />
+    <ClInclude Include="src\models\mtlx\networks\networks.h" />
+    <ClInclude Include="src\models\mtlx\patterns\patterns.h" />
+    <ClInclude Include="src\models\mtlx\picturing\picturing.h" />
+    <ClInclude Include="src\models\mtlx\steps\steps.h" />
+    <ClInclude Include="src\models\mtlx\surfaces\surfaces.h" />
     <ClInclude Include="src\models\obj\obj.h" />
     <ClInclude Include="src\models\outfits\joining\joining.h" />
     <ClInclude Include="src\models\outfits\listing\listing.h" />
@@ -3166,6 +3187,7 @@
     <ClInclude Include="src\tests\motions_tests\motions_tests.h" />
     <ClInclude Include="src\tests\moving_tests\moving_tests.h" />
     <ClInclude Include="src\tests\mp3_tools\mp3_tools.h" />
+    <ClInclude Include="src\tests\mtlx_tests\mtlx_tests.h" />
     <ClInclude Include="src\tests\names_tests\names_tests.h" />
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />

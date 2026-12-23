@@ -308,6 +308,7 @@ SOURCES = \
 	src/content/settings/defaults/defaults.cpp \
 	src/content/settings/known/known.cpp \
 	src/content/settings/ruling/ruling.cpp \
+	src/content/sheens/sheens.cpp \
 	src/content/sidecars/sidecars.cpp \
 	src/content/teaching/teaching.cpp \
 	src/content/turned/turned.cpp \
@@ -575,6 +576,15 @@ SOURCES = \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
+	src/models/mtlx/arithmetic/arithmetic.cpp \
+	src/models/mtlx/blends/blends.cpp \
+	src/models/mtlx/colors/colors.cpp \
+	src/models/mtlx/documents/documents.cpp \
+	src/models/mtlx/networks/networks.cpp \
+	src/models/mtlx/patterns/patterns.cpp \
+	src/models/mtlx/picturing/picturing.cpp \
+	src/models/mtlx/steps/steps.cpp \
+	src/models/mtlx/surfaces/surfaces.cpp \
 	src/models/obj/obj.cpp \
 	src/models/outfits/joining/joining.cpp \
 	src/models/outfits/listing/listing.cpp \
@@ -1367,6 +1377,7 @@ SOURCES = \
 	src/tests/motions_tests/motions_tests.cpp \
 	src/tests/moving_tests/moving_tests.cpp \
 	src/tests/mp3_tools/mp3_tools.cpp \
+	src/tests/mtlx_tests/mtlx_tests.cpp \
 	src/tests/names_tests/names_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
@@ -2123,6 +2134,7 @@ HEADERS = \
 	src/content/settings/defaults/defaults.h \
 	src/content/settings/known/known.h \
 	src/content/settings/ruling/ruling.h \
+	src/content/sheens/sheens.h \
 	src/content/sidecars/sidecars.h \
 	src/content/teaching/teaching.h \
 	src/content/turned/turned.h \
@@ -2397,6 +2409,15 @@ HEADERS = \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
 	src/models/model/model.h \
+	src/models/mtlx/arithmetic/arithmetic.h \
+	src/models/mtlx/blends/blends.h \
+	src/models/mtlx/colors/colors.h \
+	src/models/mtlx/documents/documents.h \
+	src/models/mtlx/networks/networks.h \
+	src/models/mtlx/patterns/patterns.h \
+	src/models/mtlx/picturing/picturing.h \
+	src/models/mtlx/steps/steps.h \
+	src/models/mtlx/surfaces/surfaces.h \
 	src/models/obj/obj.h \
 	src/models/outfits/joining/joining.h \
 	src/models/outfits/listing/listing.h \
@@ -3211,6 +3232,7 @@ HEADERS = \
 	src/tests/motions_tests/motions_tests.h \
 	src/tests/moving_tests/moving_tests.h \
 	src/tests/mp3_tools/mp3_tools.h \
+	src/tests/mtlx_tests/mtlx_tests.h \
 	src/tests/names_tests/names_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \

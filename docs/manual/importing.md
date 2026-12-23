@@ -378,6 +378,26 @@ Tiles from a collection-of-images tileset, tiles whose tileset picture lies outs
 
 Importing a map file on its own brings the files it names with it when they lie in its folder or below: external tilesets, tileset pictures, image layer pictures and LDtk level files, each with its asset file. When a map names a file that is not where it says, Lathe looks for a file of that name beside the map, so files dragged in together are found. Shipping copies the tileset pictures the tile maps show; a map file that a component of the game names, for game code that reads maps itself, ships with the files beside it.
 
+## MaterialX
+
+A MaterialX document, `.mtlx`, becomes materials: drop it on the editor or import it as any other file. A folder with the document's name gets a `.material` for each material in it, a [graph](materials.md#material-graphs) beside those that need one, and the pictures they use in `pictures`. The document itself stays where it was. When a whole folder is imported, the materials use the pictures that came with it.
+
+Surfaces of these kinds are read: `standard_surface`, `open_pbr_surface`, `gltf_pbr`, `UsdPreviewSurface` and `surface_unlit`. Numbers and colors, and pictures used just as they are, become the material's own fields. Everything else becomes nodes: tiled, turned and shifted pictures, math, blending, hue and saturation, ramps, checks, choices, and nodes the document or the files it includes make out of others. What can be worked out ahead is, so a chain of constants leaves no nodes behind.
+
+| In MaterialX | In Lathe |
+| --- | --- |
+| Color spaces | Turned into linear Rec. 709: sRGB, gamma 1.8 and 2.2, ACEScg, Rec. 2020 and Display P3 |
+| `transmission` | `glass`, tinted by the color of what passes through. It cannot differ from place to place |
+| `subsurface` | `soft`, or `through` on a surface marked thin-walled |
+| `sheen` and `fuzz` | `cloth` |
+| `emission_luminance` in nits | `glow`, with 1,000 nits as 1 |
+| `opacity` | `see_through` when it is one number, `cutout` when a picture says it; `gltf_pbr` and `UsdPreviewSurface` say themselves which |
+| Noise | Lathe's own noise in the same size and strength, so its spots lie elsewhere |
+
+`notes.txt` in the new folder lists what could not be kept, material by material: nodes a graph has no match for, pictures that are missing, a second set of picture places, and points in the space of the object, which are read in the scene's. Layered surfaces keep the lowest one, of pictures cut into tiles (`<UDIM>`) only the first is used, and a surface put together from single light-scattering parts is left out. Shapes, looks and assignments are not read. A document can only bring pictures along, never other files.
+
+Importing it again works as it does for a Unity project: what is still the same is left alone, and what differs needs `clash=keep` or `clash=take`.
+
 ## Unity projects
 
 A Unity project comes over whole: drop its folder on the editor, or run `content_import files="C:/work/Harbor"`. Lathe knows it by its `Assets` folder and `ProjectSettings/ProjectVersion.txt`, and only reads it. Everything lands in a folder with the project's name, laid out as `Assets` was.

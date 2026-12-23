@@ -1,6 +1,7 @@
 #include "content/importing/importing.h"
 #include "content/guests/bringing/bringing.h"
 #include "content/parcels/parcels.h"
+#include "content/sheens/sheens.h"
 #include "content/sidecars/sidecars.h"
 #include "jobs/loops/loops.h"
 #include "maps/loading/loading.h"
@@ -15,6 +16,7 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 	import_plan plan = { out };
 	stock::list < stock::text > parcels;
 	stock::list < stock::text > guests;
+	stock::list < stock::text > sheens;
 	jobs::pool on;
 	int32_t fine = 0;
 
@@ -29,6 +31,8 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 			parcels.push ( stock::path_normalize ( one ) );
 		else if ( site && census_is ( one ) )
 			guests.push ( stock::path_normalize ( one ) );
+		else if ( site && sheens_is ( one ) )
+			sheens.push ( stock::path_normalize ( one ) );
 		else
 			importing_one ( plan, stock::path_normalize ( one ), into, 0 );
 
@@ -55,6 +59,13 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 
 	} );
 	on.stop ( );
+
+	for ( int32_t i = 0, copied = out.count ( ); site && i < copied; i++ )
+		if ( out [ i ].fine && !out [ i ].folder && sheens_is ( out [ i ].from ) )
+			sheens_bring ( stock::text ( out [ i ].from ), stock::path_parent ( out [ i ].to ), *site, out, seen );
+
+	for ( const stock::text& one : sheens )
+		sheens_bring ( one, into, *site, out, seen );
 
 	for ( const stock::text& one : parcels )
 		parcels_bring ( one, *site, out, seen );
