@@ -56,12 +56,72 @@ int32_t code::inlining_weigh ( const ir_function& from ) {
 
 }
 
+void code::inlining_save ( ir_function& from ) {
+
+	stock::list < int32_t > source;
+
+	auto source_of = [ & ] ( int32_t value ) { return value >= 0 ? source [ value ] : -1; };
+	auto is_constant = [ & ] ( int32_t value ) { return value < 0 || from.values [ value ].op == ir_op::CONSTANT; };
+
+	source.fill ( from.values.count ( ), -1 );
+	from.savings.fill ( from.parameters.count ( ), 1 );
+
+	for ( int32_t v = 0; v < from.values.count ( ); v++ )
+		if ( from.values [ v ].op == ir_op::PARAMETER )
+			source [ v ] = static_cast < int32_t > ( from.values [ v ].number );
+
+	for ( const ir_block& block : from.blocks ) {
+
+		for ( int32_t at : block.code ) {
+
+			const ir_instruction& one = from.values [ at ];
+			int32_t left = source_of ( one.a );
+			int32_t right = source_of ( one.b );
+
+			if ( one.op == ir_op::LOAD || one.op == ir_op::STORE || one.op == ir_op::BRANCH ) {
+
+				if ( left >= 0 )
+					from.savings [ left ]++;
+
+			} else if ( one.op >= ir_op::ADD && one.op <= ir_op::FLOAT_NARROW && left != right ) {
+
+				if ( left >= 0 ? is_constant ( one.b ) : is_constant ( one.a ) ) {
+
+					source [ at ] = left >= 0 ? left : right;
+					from.savings [ source [ at ] ]++;
+
+				}
+
+			}
+
+		}
+
+	}
+
+}
+
+int32_t code::inlining_saving ( const ir_function& from, const ir_function& into, const ir_instruction& call ) {
+
+	int32_t saved = INLINING_CALL_WEIGHT;
+
+	for ( int32_t i = 0; i < call.count; i++ ) {
+
+		ir_op op = into.values [ into.operands [ call.first + i ] ].op;
+
+		saved += op == ir_op::SLOT || op == ir_op::CONSTANT ? from.savings [ i ] : 1;
+
+	}
+
+	return saved;
+
+}
+
 bool code::inlining_fits ( const ir_module& module, const ir_function& into, int32_t call ) {
 
 	const ir_instruction& one = into.values [ call ];
 	const ir_function& from = module.functions [ module.symbols [ static_cast < int32_t > ( one.number ) ].function ];
 
-	if ( from.stage != ir_stage::READY || from.weight == INLINING_NEVER || from.weight > INLINING_MOST_WEIGHT || into.values.count ( ) > INLINING_MOST_VALUES )
+	if ( from.stage != ir_stage::READY || from.weight == INLINING_NEVER || into.values.count ( ) > INLINING_MOST_VALUES )
 		return false;
 
 	if ( one.count != from.parameters.count ( ) || ( one.type != ir_type::NONE && one.type != from.result ) || ( one.flags & IR_WIDE ) != ( from.returning & IR_WIDE ) )
@@ -71,7 +131,7 @@ bool code::inlining_fits ( const ir_module& module, const ir_function& into, int
 		if ( into.values [ into.operands [ one.first + i ] ].type != from.parameters [ i ] )
 			return false;
 
-	return true;
+	return from.weight - inlining_saving ( from, into, one ) <= INLINING_MOST_WEIGHT;
 
 }
 
@@ -496,6 +556,7 @@ void code::inlining_prepare ( ir_module& module, int32_t index, int32_t depth ) 
 	inlining_join ( made );
 
 	made.weight = inlining_weigh ( made );
+	inlining_save ( made );
 	made.stage = ir_stage::READY;
 
 }

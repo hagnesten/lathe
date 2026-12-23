@@ -15,6 +15,8 @@ namespace tests {
 
 	void inlined_functions_keep_their_meaning ( check& report );
 
+	void calls_that_fold_away_count_for_less ( check& report );
+
 	void inlined_code_keeps_its_own_lines ( check& report );
 
 	void inlining_tests ( suite& into );

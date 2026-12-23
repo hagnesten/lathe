@@ -29,6 +29,10 @@ namespace code {
 
 	int32_t inlining_weigh ( const ir_function& from );
 
+	void inlining_save ( ir_function& from );
+
+	int32_t inlining_saving ( const ir_function& from, const ir_function& into, const ir_instruction& call );
+
 	bool inlining_fits ( const ir_module& module, const ir_function& into, int32_t call );
 
 	void inlining_splice ( ir_function& into, const ir_function& from, int32_t call );

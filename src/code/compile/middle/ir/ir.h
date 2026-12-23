@@ -258,6 +258,7 @@ namespace code {
 		stock::list < ir_catch > catches;
 		stock::list < ir_pad > pads;
 		stock::list < ir_guard > guards;
+		stock::list < int32_t > savings;
 		ir_type result = ir_type::NONE;
 		uint16_t returning = 0;
 		int32_t symbol = -1;

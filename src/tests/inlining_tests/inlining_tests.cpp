@@ -138,6 +138,38 @@ void tests::inlined_functions_keep_their_meaning ( check& report ) {
 
 }
 
+void tests::calls_that_fold_away_count_for_less ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		struct triple { float x, y, z; };
+		struct row { triple along [ 3 ], first [ 3 ], second [ 3 ]; };
+		static float dot ( triple a, triple b ) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+		static triple less ( triple a, triple b ) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
+		static float rate ( const row& one, int at, triple a, triple b, triple c, triple d ) { return dot ( one.along [ at ], less ( c, a ) ) + dot ( one.second [ at ], d ) - dot ( one.first [ at ], b ); }
+		extern "C" float together ( const row& one, const triple* from ) {
+			triple a = from [ 0 ], b = from [ 1 ], c = from [ 2 ], d = from [ 3 ];
+			return rate ( one, 0, a, b, c, d ) * 100 + rate ( one, 2, a, b, c, d );
+		}
+	)", program, report ) ) {
+
+		float ( *together ) ( const float*, const float* ) = reinterpret_cast < float ( * ) ( const float*, const float* ) > ( back_function ( program, "together" ) );
+		const float from [ 12 ] = { 1, 1, 1, 1, 0, 0, 2, 3, 4, 0, 0, 1 };
+		float rows [ 27 ];
+
+		for ( int32_t i = 0; i < 27; i++ )
+			rows [ i ] = static_cast < float > ( i % 9 );
+
+		report.expect ( together ( rows, from ) == 1046.0f, "8 + 2 - 0 makes 10 and 44 + 8 - 6 makes 46" );
+		report.same ( inlining_calls ( program, "together" ), 0, "the locals passed by address and the constant row leave nothing of the call" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::inlined_code_keeps_its_own_lines ( check& report ) {
 
 	const char* letters = "int seen;\nstatic void note ( int a ) {\n\tseen = a;\n}\nextern \"C\" void twice ( int a ) {\n\tnote ( a );\n\tseen++;\n}\n";
@@ -169,6 +201,7 @@ void tests::inlining_tests ( suite& into ) {
 	into.add ( "small_functions_take_the_place_of_their_calls", small_functions_take_the_place_of_their_calls );
 	into.add ( "functions_that_must_stay_are_called", functions_that_must_stay_are_called );
 	into.add ( "inlined_functions_keep_their_meaning", inlined_functions_keep_their_meaning );
+	into.add ( "calls_that_fold_away_count_for_less", calls_that_fold_away_count_for_less );
 	into.add ( "inlined_code_keeps_its_own_lines", inlined_code_keeps_its_own_lines );
 
 }
