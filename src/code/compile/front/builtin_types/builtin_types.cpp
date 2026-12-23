@@ -1,14 +1,23 @@
 #include "code/compile/front/builtin_types/builtin_types.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/instances/instances.h"
+#include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
+bool code::builtin_types_changes ( const translation& t ) {
+
+	int32_t name = read_peek ( t ).name;
+
+	return name >= KEYWORD_REMOVE_CONST && name <= KEYWORD_DECAY && read_mark ( t, "(", 1 );
+
+}
+
 bool code::builtin_types_named ( const translation& t ) {
 
-	return read_is ( t, KEYWORD_UNDERLYING_TYPE ) || read_is ( t, KEYWORD_MAKE_SEQUENCE ) || read_is ( t, KEYWORD_PACK_ELEMENT );
+	return read_is ( t, KEYWORD_UNDERLYING_TYPE ) || read_is ( t, KEYWORD_MAKE_SEQUENCE ) || read_is ( t, KEYWORD_PACK_ELEMENT ) || read_is ( t, KEYWORD_TYPEOF ) || builtin_types_changes ( t );
 
 }
 
@@ -20,6 +29,12 @@ int32_t code::builtin_types_read ( translation& t ) {
 
 	if ( read_take ( t, KEYWORD_UNDERLYING_TYPE ) )
 		return builtin_types_underlying ( t );
+
+	if ( read_take ( t, KEYWORD_TYPEOF ) )
+		return builtin_types_typeof ( t );
+
+	if ( builtin_types_changes ( t ) )
+		return builtin_types_changed ( t );
 
 	t.at++;
 
@@ -38,6 +53,104 @@ int32_t code::builtin_types_read ( translation& t ) {
 		return types_dependent ( t.types );
 
 	return element ? builtin_types_element ( t, given, place ) : builtin_types_sequence ( t, given, place );
+
+}
+
+int32_t code::builtin_types_typeof ( translation& t ) {
+
+	if ( !read_mark ( t, "(" ) ) {
+
+		read_expect ( t, "(" );
+
+		return 0;
+
+	}
+
+	int32_t open = t.at++;
+	int32_t type = declarations_try_type ( t );
+
+	if ( type != 0 && read_take_mark ( t, ")" ) )
+		return types_referred ( t.types, type );
+
+	t.at = open;
+
+	return types_referred ( t.types, qualify_decltype ( t ) );
+
+}
+
+int32_t code::builtin_types_changed ( translation& t ) {
+
+	int32_t name = read_peek ( t ).name;
+
+	t.at += 2;
+
+	int32_t type = declarations_type_id ( t );
+
+	if ( type == 0 || !read_expect ( t, ")" ) )
+		return 0;
+
+	if ( types_is_dependent ( t.types, type ) )
+		return types_dependent ( t.types );
+
+	const type_entry one = types_at ( t.types, type );
+	int32_t plain = types_unqualified ( t.types, type );
+	uint8_t held = types_qualifiers ( t.types, type );
+	int32_t innermost = type;
+
+	while ( types_kind ( t.types, innermost ) == type_kind::ARRAY )
+		innermost = types_at ( t.types, innermost ).base;
+
+	switch ( name ) {
+
+		case KEYWORD_REMOVE_CONST: return types_qualified ( t.types, plain, static_cast < uint8_t > ( held & ~TYPES_CONST ) );
+		case KEYWORD_REMOVE_VOLATILE: return types_qualified ( t.types, plain, static_cast < uint8_t > ( held & ~TYPES_VOLATILE ) );
+		case KEYWORD_REMOVE_CV: return plain;
+		case KEYWORD_REMOVE_REFERENCE: return types_referred ( t.types, type );
+		case KEYWORD_REMOVE_CVREF: return types_unqualified ( t.types, types_referred ( t.types, type ) );
+		case KEYWORD_REMOVE_POINTER: return one.kind == type_kind::POINTER ? one.base : type;
+		case KEYWORD_REMOVE_EXTENT: return one.kind == type_kind::ARRAY ? one.base : type;
+		case KEYWORD_REMOVE_ALL_EXTENTS: return innermost;
+		case KEYWORD_ADD_POINTER: return builtin_types_plain_function ( t, type ) ? types_pointer ( t.types, types_referred ( t.types, type ) ) : type;
+		case KEYWORD_DECAY: return builtin_types_decayed ( t, types_referred ( t.types, type ) );
+		default: return builtin_types_referring ( t, type, name == KEYWORD_ADD_RVALUE_REFERENCE );
+
+	}
+
+}
+
+int32_t code::builtin_types_decayed ( translation& t, int32_t type ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return types_pointer ( t.types, one.base );
+
+	if ( one.kind == type_kind::FUNCTION )
+		return builtin_types_plain_function ( t, type ) ? types_pointer ( t.types, type ) : type;
+
+	return types_unqualified ( t.types, type );
+
+}
+
+int32_t code::builtin_types_referring ( translation& t, int32_t type, bool rvalue ) {
+
+	type_kind kind = types_kind ( t.types, type );
+
+	if ( kind == type_kind::VOID || kind == type_kind::REFERENCE || !builtin_types_plain_function ( t, type ) )
+		return type;
+
+	if ( !rvalue )
+		return types_reference ( t.types, types_referred ( t.types, type ) );
+
+	return kind == type_kind::RVALUE ? type : types_rvalue ( t.types, type );
+
+}
+
+bool code::builtin_types_plain_function ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	return one.kind != type_kind::FUNCTION || ( one.qualifiers & ( TYPES_CONST | TYPES_VOLATILE | TYPES_ON_LVALUE | TYPES_ON_TEMPORARY ) ) == 0;
 
 }
 

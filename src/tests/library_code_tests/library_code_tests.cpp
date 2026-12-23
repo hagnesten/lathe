@@ -95,6 +95,31 @@ void tests::references_and_deduced_names_take_parentheses_and_braces ( check& re
 
 }
 
+void tests::built_in_type_changes_follow_the_standard_ones ( check& report ) {
+
+	const char* letters = R"(
+		template < typename one, typename other > constexpr bool same = false;
+		template < typename one > constexpr bool same < one, one > = true;
+		int number = 7;
+		int& named = number;
+		static_assert ( same < __remove_const ( const int ), int > && same < __remove_volatile ( volatile int ), int > && same < __remove_cv ( const volatile int ), int > );
+		static_assert ( same < __remove_reference_t ( int&& ), int > && same < __remove_cvref ( const int& ), int > && same < __remove_pointer ( int* const ), int > );
+		static_assert ( same < __remove_extent ( int [ 2 ] [ 3 ] ), int [ 3 ] > && same < __remove_all_extents ( int [ 2 ] [ 3 ] ), int > );
+		static_assert ( same < __add_pointer ( int& ), int* > && same < __add_lvalue_reference ( int&& ), int& > && same < __add_rvalue_reference ( int& ), int& > && same < __add_lvalue_reference ( void ), void > );
+		static_assert ( same < __decay ( const int [ 4 ] ), const int* > && same < __decay ( int ( int ) ), int ( * ) ( int ) > && same < __decay ( const int& ), int > );
+		static_assert ( same < __typeof__ ( number + 1L ), long > && same < __typeof ( char ), char > );
+		template < typename type > struct plain { using made = __remove_cvref ( type ); };
+		static_assert ( same < plain < const char& >::made, char > );
+		int kept ( int k ) { __typeof__ ( named ) one = named; one++; return number * 10 + one + k; }
+	)";
+	const library_code_call calls [ LIBRARY_CODE_MOST_CALLS ] = {
+		{ "kept(int)", 78, "__typeof__ drops the reference, so the first number stays" }
+	};
+
+	library_code_same ( letters, calls, report );
+
+}
+
 void tests::templates_of_a_real_library_are_understood ( check& report ) {
 
 	const char* letters = R"(
@@ -131,6 +156,7 @@ void tests::library_code_tests ( suite& into ) {
 
 	into.add ( "classes_inside_templates_are_made_when_used", classes_inside_templates_are_made_when_used );
 	into.add ( "references_and_deduced_names_take_parentheses_and_braces", references_and_deduced_names_take_parentheses_and_braces );
+	into.add ( "built_in_type_changes_follow_the_standard_ones", built_in_type_changes_follow_the_standard_ones );
 	into.add ( "templates_of_a_real_library_are_understood", templates_of_a_real_library_are_understood );
 
 }

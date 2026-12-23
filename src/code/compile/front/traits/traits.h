@@ -3,7 +3,7 @@
 #include "code/compile/front/possible/possible.h"
 #include "code/compile/front/unit/unit.h"
 
-#define TRAITS_COUNT 58
+#define TRAITS_COUNT 61
 
 namespace code {
 
@@ -89,6 +89,8 @@ namespace code {
 	bool traits_degree ( const possible_answer& found, trait_degree degree );
 
 	bool traits_class ( translation& t, trait_kind kind, int32_t type, int32_t place );
+
+	bool traits_virtual_destructor ( translation& t, int32_t record_index );
 
 	bool traits_copyable ( translation& t, int32_t type, int32_t place );
 

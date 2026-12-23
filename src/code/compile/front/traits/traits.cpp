@@ -24,6 +24,9 @@ constinit const code::trait code::traits_known [ TRAITS_COUNT ] = {
 	{ "__is_destructible", trait_kind::DESTRUCTIBLE },
 	{ "__is_nothrow_destructible", trait_kind::DESTRUCTIBLE, trait_degree::NOTHROW },
 	{ "__is_trivially_destructible", trait_kind::DESTRUCTIBLE, trait_degree::TRIVIAL },
+	{ "__has_trivial_destructor", trait_kind::DESTRUCTIBLE, trait_degree::TRIVIAL },
+	{ "__has_trivial_constructor", trait_kind::CONSTRUCTIBLE, trait_degree::TRIVIAL },
+	{ "__has_nothrow_constructor", trait_kind::CONSTRUCTIBLE, trait_degree::NOTHROW },
 	{ "__is_convertible", trait_kind::CONVERTIBLE },
 	{ "__is_convertible_to", trait_kind::CONVERTIBLE },
 	{ "__is_nothrow_convertible", trait_kind::CONVERTIBLE, trait_degree::NOTHROW },
@@ -240,14 +243,7 @@ bool code::traits_class ( translation& t, trait_kind kind, int32_t type, int32_t
 		case trait_kind::LITERAL: return traits_literal ( t, type );
 		case trait_kind::UNIQUE_BYTES: return traits_unique_bytes ( t, type );
 
-		case trait_kind::VIRTUAL_DESTRUCTOR: {
-
-			int32_t destructor = is_record ? cleanup_destructor ( t, one.entity ) : -1;
-
-			return destructor >= 0 && ( t.functions [ destructor ].flags & FUNCTION_VIRTUAL ) != 0;
-
-		}
-
+		case trait_kind::VIRTUAL_DESTRUCTOR: return is_record && traits_virtual_destructor ( t, one.entity );
 		case trait_kind::COPYABLE: return traits_copyable ( t, type, place );
 
 		default: {
@@ -259,6 +255,21 @@ bool code::traits_class ( translation& t, trait_kind kind, int32_t type, int32_t
 		}
 
 	}
+
+}
+
+bool code::traits_virtual_destructor ( translation& t, int32_t record_index ) {
+
+	int32_t destructor = cleanup_destructor ( t, record_index );
+
+	if ( destructor >= 0 && ( t.functions [ destructor ].flags & FUNCTION_VIRTUAL ) )
+		return true;
+
+	for ( int32_t base : t.records [ record_index ].bases )
+		if ( traits_virtual_destructor ( t, base ) )
+			return true;
+
+	return false;
 
 }
 
@@ -524,7 +535,7 @@ bool code::traits_literal ( translation& t, int32_t type ) {
 	bool built = made.is_lambda || !made.user_constructor;
 	possible_answer destroyed = possible_destroy ( t, type );
 
-	if ( !made.vbases.empty ( ) || !destroyed.holds || ( !destroyed.trivial && ( destructor < 0 || ( t.functions [ destructor ].flags & ( FUNCTION_CONSTEXPR | FUNCTION_DEFAULTED ) ) == 0 ) ) )
+	if ( !made.vbases.empty ( ) || !destroyed.holds || ( !destroyed.trivial && destructor >= 0 && ( t.functions [ destructor ].flags & ( FUNCTION_CONSTEXPR | FUNCTION_DEFAULTED ) ) == 0 ) )
 		return false;
 
 	for ( int32_t walk = initialize_constructors ( t, type ); walk >= 0; walk = t.symbols [ walk ].next ) {

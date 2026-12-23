@@ -20,6 +20,8 @@ namespace tests {
 
 	void references_and_deduced_names_take_parentheses_and_braces ( check& report );
 
+	void built_in_type_changes_follow_the_standard_ones ( check& report );
+
 	void templates_of_a_real_library_are_understood ( check& report );
 
 	void library_code_tests ( suite& into );
