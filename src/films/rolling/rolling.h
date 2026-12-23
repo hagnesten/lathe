@@ -93,6 +93,8 @@ namespace films {
 
 	void rolling_run ( void* given );
 
+	void rolling_feed ( roll& state );
+
 	int32_t rolling_ahead ( const roll& state, int32_t which );
 
 	int32_t rolling_next ( roll& state, int32_t& into );

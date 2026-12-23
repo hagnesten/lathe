@@ -4,7 +4,7 @@ A film is a file of moving pictures, with sound or without. A `film` component p
 
 ## Playing one
 
-Drop a film from the Content view on the scene, or double click it. `entity_create_film path=art/intro.film [space=2d|3d] [x= y= z=] [parent=@...]` does the same. The entity gets a `film` that plays the file and a sprite, or a card in 3D, whose picture is the same file.
+Drop a film from the Content view on the scene. A double click only shows it in the File Viewer. `entity_create_film path=art/intro.film [space=2d|3d] [x= y= z=] [parent=@...]` does the same. The entity gets a `film` that plays the file and a sprite, or a card in 3D, whose picture is the same file.
 
 | Field | What it does |
 | --- | --- |

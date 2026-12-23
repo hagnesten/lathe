@@ -1,4 +1,5 @@
 #include "tests/looking_tests/looking_tests.h"
+#include "content/cooking/noting/noting.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/content_tests/content_tests.h"
 #include "tests/journal_tests/journal_tests.h"
@@ -121,8 +122,7 @@ void tests::looking_plays_a_film ( check& report ) {
 	workshop::shell_act ( made, "content_watch loop=true" );
 	workshop::shell_act ( made, "content_watch" );
 	report.expect ( made.looking.reel.time == 0.0 && made.looking.reel.playing && made.looking.reel.loop, "from where it starts again" );
-	workshop::shell_act ( made, "view_show view=console" );
-	workshop::shell_act ( made, "view_show view=content" );
+	workshop::shell_act ( made, "view_show view=scene" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -132,6 +132,7 @@ void tests::looking_plays_a_film ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( made.looking.problem.starts ( "The film cannot play: " ), made.looking.problem.get ( ) );
+	content::noting_clear ( );
 	os::folder_remove_tree ( root );
 
 }

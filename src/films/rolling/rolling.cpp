@@ -22,7 +22,7 @@ bool films::rolling_start ( roll& state, const stock::text& path, double rate, s
 	settings.name = "film";
 	state.stopping = false;
 
-	if ( state.on.start ( stock::clamp ( jobs::pool_default_size ( ) - 2, 1, ROLLING_WORKERS_MOST ) ) && state.worker.start ( rolling_run, &state, settings ) )
+	if ( state.worker.start ( rolling_run, &state, settings ) )
 		return true;
 
 	why = stock::text ( "no thread could be started to read it" );
@@ -50,7 +50,6 @@ void films::rolling_stop ( roll& state ) {
 
 	}
 
-	state.on.stop ( );
 	reader_close ( state.from );
 	state.held = -1;
 	state.wanted = 0;
@@ -108,6 +107,15 @@ int32_t films::rolling_next ( roll& state, int32_t& into ) {
 void films::rolling_run ( void* given ) {
 
 	roll& state = *static_cast < roll* > ( given );
+
+	if ( state.on.start ( stock::clamp ( jobs::pool_default_size ( ) - 2, 1, ROLLING_WORKERS_MOST ) ) || state.on.start ( 1 ) )
+		rolling_feed ( state );
+
+	state.on.stop ( );
+
+}
+
+void films::rolling_feed ( roll& state ) {
 
 	for ( ; ; ) {
 
