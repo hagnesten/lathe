@@ -3,6 +3,7 @@
 #include "tests/suite/suite.h"
 #include "tests/animator_tests/animator_tests.h"
 #include "world/world/world.h"
+#include "world/links/smoothing/smoothing.h"
 
 namespace tests {
 
@@ -13,6 +14,14 @@ namespace tests {
 	bool paces_open ( check& report, animator_stage& stage );
 
 	void paces_tick ( animator_stage& stage );
+
+	extern const char* const paces_wired_machine;
+
+	void paces_tick_whole ( animator_stage& stage, world::smoothing& smooth );
+
+	float paces_swept ( animator_stage& stage, world::smoothing& smooth, world::entity one );
+
+	void poses_hold_still_in_a_pause ( check& report );
 
 	void paces_slow_down_with_distance ( check& report );
 

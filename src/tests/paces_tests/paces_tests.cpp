@@ -13,6 +13,12 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
+constinit const char* const tests::paces_wired_machine =
+	"{ \"layers\": [ { \"name\": \"Base\", \"states\": [ { \"name\": \"Walk\", \"clip\": \"Walk\" } ] } ], \"result\": \"Upper\", \"poses\": [ "
+	"{ \"name\": \"Base\", \"kind\": \"layer\", \"layer\": \"Base\" }, "
+	"{ \"name\": \"Hold\", \"kind\": \"clip\", \"clip\": \"Aim\" }, "
+	"{ \"name\": \"Upper\", \"kind\": \"blend\", \"inputs\": { \"from\": \"Base\", \"to\": \"Hold\" }, \"amount\": 0.5, \"mask\": [ \"Spine\" ] } ] }";
+
 world::entity tests::paces_add ( animator_stage& stage, double away ) {
 
 	world::entity made = world::world_create ( stage.game );
@@ -66,6 +72,95 @@ void tests::paces_tick ( animator_stage& stage ) {
 	number++;
 	stock::bytes_copy ( tick + 8, &number, 8 );
 	animator_ticks ( stage, 1 );
+
+}
+
+void tests::paces_tick_whole ( animator_stage& stage, world::smoothing& smooth ) {
+
+	lathe::tick clock;
+	uint8_t* cell = world::resource_write ( stage.game, stage.game.types.tick );
+
+	stock::bytes_copy ( &clock, cell, sizeof ( clock ) );
+	clock.number++;
+	stock::bytes_copy ( cell, &clock, sizeof ( clock ) );
+	world::smoothing_capture ( smooth, stage.game );
+	world::schedule_tick ( stage.plan, stage.game, nullptr );
+	stage.game.smooth = &smooth;
+
+}
+
+float tests::paces_swept ( animator_stage& stage, world::smoothing& smooth, world::entity one ) {
+
+	graphics::mesh_item early;
+	graphics::mesh_item late;
+	float most = 0.0f;
+
+	smooth.blend = 0.1f;
+	play::characters_drawn ( stage.game, one, early );
+	smooth.blend = 0.9f;
+	play::characters_drawn ( stage.game, one, late );
+
+	for ( int32_t j = 0; j < early.pose.count ( ) && j < late.pose.count ( ); j++ )
+		most = stock::max ( most, animator_turn_gap ( early.pose [ j ].rotation, late.pose [ j ].rotation ) );
+
+	return most;
+
+}
+
+void tests::poses_hold_still_in_a_pause ( check& report ) {
+
+	const char* machines [ 2 ] = { nullptr, paces_wired_machine };
+
+	for ( const char* machine : machines ) {
+
+		animator_stage stage;
+		world::smoothing smooth;
+		lathe::flow told;
+
+		if ( !animator_stage_open ( report, stage, machine, machine ? nullptr : "Walk" ) ) {
+
+			animator_stage_close ( stage );
+
+			return;
+
+		}
+
+		paces_camera ( stage );
+
+		world::entity far = paces_add ( stage, 100.0 );
+		float moving = 1.0f;
+		float still = 0.0f;
+
+		for ( int32_t t = 0; t < 20; t++ )
+			paces_tick_whole ( stage, smooth );
+
+		moving = stock::min ( paces_swept ( stage, smooth, stage.hero ), paces_swept ( stage, smooth, far ) );
+		told.paused = 1;
+		stock::bytes_copy ( world::resource_add ( stage.game, stage.game.types.flow ), &told, sizeof ( lathe::flow ) );
+
+		graphics::mesh_item left;
+		graphics::mesh_item now;
+
+		stage.game.smooth = nullptr;
+		play::characters_drawn ( stage.game, stage.hero, left );
+
+		for ( int32_t t = 0; t < 10; t++ ) {
+
+			paces_tick_whole ( stage, smooth );
+			still = stock::max ( still, stock::max ( paces_swept ( stage, smooth, stage.hero ), paces_swept ( stage, smooth, far ) ) );
+
+		}
+
+		play::characters_drawn ( stage.game, stage.hero, now );
+		report.expect ( moving > 0.0f && still == 0.0f, machine ? "so does one whose poses are wired" : "while the game is paused a character is drawn in one pose from tick to tick, posed on every tick or not" );
+		report.expect ( left.pose.count ( ) > 0 && left.pose.count ( ) == now.pose.count ( ) && stock::bytes_equal ( left.pose.data ( ), now.pose.data ( ), static_cast < int64_t > ( left.pose.count ( ) ) * sizeof ( stock::transform ) ), "the one it had come to" );
+		told.paused = 0;
+		stock::bytes_copy ( world::resource_add ( stage.game, stage.game.types.flow ), &told, sizeof ( lathe::flow ) );
+		paces_tick_whole ( stage, smooth );
+		report.expect ( paces_swept ( stage, smooth, stage.hero ) > 0.0f, "and it goes on from there" );
+		animator_stage_close ( stage );
+
+	}
 
 }
 
@@ -330,6 +425,7 @@ void tests::paces_do_not_hold_up_a_pose_asked_for ( check& report ) {
 
 void tests::paces_tests ( suite& into ) {
 
+	into.add ( "poses_hold_still_in_a_pause", poses_hold_still_in_a_pause );
 	into.add ( "paces_slow_down_with_distance", paces_slow_down_with_distance );
 	into.add ( "paces_keep_to_a_budget_of_joints", paces_keep_to_a_budget_of_joints );
 	into.add ( "paces_draw_smoothly_between_poses", paces_draw_smoothly_between_poses );

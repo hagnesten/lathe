@@ -495,6 +495,29 @@ void play::characters_move ( world::world& in, world::entity one, stock::vector3
 
 }
 
+bool play::characters_still ( const world::world& in, world::entity one ) {
+
+	const world::entity_slot* slot = world::entities_slot ( in.entities, one );
+
+	if ( !slot || !in.smooth || in.smooth->edition != in.edition )
+		return false;
+
+	const world::table& rows = in.tables [ slot->table ];
+	const int32_t types [ 2 ] = { in.types.skeleton_3d, in.types.pace_3d };
+
+	for ( int32_t type : types ) {
+
+		int32_t column = world::table_column_of ( rows, type );
+
+		if ( column != TABLE_NO_COLUMN && rows.chunks [ slot->chunk ].written [ column ] >= in.smooth->tick )
+			return false;
+
+	}
+
+	return true;
+
+}
+
 void play::characters_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item ) {
 
 	const uint8_t* cell = in.types.skeleton_3d >= 0 ? world::world_read ( in, one, in.types.skeleton_3d ) : nullptr;
@@ -516,7 +539,7 @@ void play::characters_drawn ( const world::world& in, world::entity one, graphic
 	if ( joints == 0 || !animation::skeletons_pose_read ( world::store_bytes ( in.data, handle ), world::store_size ( in.data, handle ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), posed ) )
 		return;
 
-	float blend = pacing_blend ( in, one, in.smooth ? stock::clamp ( in.smooth->blend, 0.0f, 1.0f ) : 1.0f );
+	float blend = pacing_blend ( in, one, in.smooth && !characters_still ( in, one ) ? stock::clamp ( in.smooth->blend, 0.0f, 1.0f ) : 1.0f );
 
 	if ( blend < 1.0f && animation::skeletons_pose_read ( world::store_bytes ( in.data, earlier ), world::store_size ( in.data, earlier ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), before ) ) {
 

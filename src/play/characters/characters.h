@@ -87,6 +87,8 @@ namespace play {
 
 	void characters_heard ( world::world& in, world::entity one, const stock::list < animation::animator_heard >& heard );
 
+	bool characters_still ( const world::world& in, world::entity one );
+
 	void characters_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item );
 
 	template < typename body > void characters_spread ( stock::list < character_work >& works, const body& run ) {
