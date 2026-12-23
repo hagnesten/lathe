@@ -43,6 +43,12 @@ namespace code {
 
 	void screen_sheaf ( void* given, const graphics::sprite_sheaf& from, const float* affine, const graphics::sheaf_run* runs, int32_t count );
 
+	bool screen_stencil_open ( void* given );
+
+	int32_t screen_stencil_close ( void* given );
+
+	void screen_cut ( void* given, int32_t stencil, bool outside, float edge );
+
 	void screen_lights ( void* given, const graphics::flat_lighting& lighting, float width, float height );
 
 	void screen_mesh ( void* given, const module_mesh& one );

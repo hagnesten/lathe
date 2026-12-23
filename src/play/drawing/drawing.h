@@ -119,6 +119,10 @@ namespace play {
 
 	void drawing_flat_view ( world::world& in, const code::module_output& output, const drawing_camera& camera, float width, float height, lineup_state& kept );
 
+	void drawing_stencils ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept );
+
+	void drawing_flat_item ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept, int32_t i );
+
 	void drawing_pictures ( const world::world& in, const code::module_output& output, const lineup_state& kept, const drawing_frame& frame, int32_t first, int32_t count );
 
 	bool drawing_lit_2d ( world::world& in );

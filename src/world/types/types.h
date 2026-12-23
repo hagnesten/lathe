@@ -443,6 +443,8 @@ namespace world {
 		int32_t pour_2d = TYPES_NONE;
 		int32_t order_2d = TYPES_NONE;
 		int32_t stretch_2d = TYPES_NONE;
+		int32_t stencil_2d = TYPES_NONE;
+		int32_t cut_2d = TYPES_NONE;
 
 	};
 

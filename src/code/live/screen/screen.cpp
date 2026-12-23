@@ -15,6 +15,9 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.scene = screen_scene;
 	out.picture = screen_picture;
 	out.sheaf = screen_sheaf;
+	out.stencil_open = screen_stencil_open;
+	out.stencil_close = screen_stencil_close;
+	out.cut = screen_cut;
 	out.lights = screen_lights;
 	out.mesh = screen_mesh;
 	out.stage = screen.stage;
@@ -84,6 +87,31 @@ void code::screen_sheaf ( void* given, const graphics::sprite_sheaf& from, const
 
 	if ( screen.paint )
 		graphics::canvas_sheaf ( *screen.paint, from, affine, runs, count );
+
+}
+
+bool code::screen_stencil_open ( void* given ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	return screen.paint && graphics::canvas_stencil_open ( *screen.paint );
+
+}
+
+int32_t code::screen_stencil_close ( void* given ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	return screen.paint ? graphics::canvas_stencil_close ( *screen.paint ) : STENCIL_NONE;
+
+}
+
+void code::screen_cut ( void* given, int32_t stencil, bool outside, float edge ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_cut_by ( *screen.paint, stencil, outside, edge );
 
 }
 

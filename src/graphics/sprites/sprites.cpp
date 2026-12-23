@@ -10,6 +10,7 @@
 #include "stock/memory/bytes/bytes.h"
 
 constinit const char* const graphics::sprite_shader_source =
+	STENCIL_PLAIN
 	"struct sprite_instance {\n"
 	"\tfloat2 center;\n"
 	"\tfloat2 size;\n"
@@ -21,6 +22,7 @@ constinit const char* const graphics::sprite_shader_source =
 	"\n"
 	"[draw] uniform sprite_camera {\n"
 	"\tfloat4x4 view;\n"
+	"\tfloat4 cut;\n"
 	"}\n"
 	"\n"
 	"[material] texture2d sprite_page;\n"
@@ -46,11 +48,13 @@ constinit const char* const graphics::sprite_shader_source =
 	"}\n"
 	"\n"
 	"pixel float4 sprite_pixel ( sprite_to_pixel from ) {\n"
-	"\treturn sample ( sprite_page, sprite_filter, from.uv ) * from.tint;\n"
+	"\tfloat4 seen = sample ( sprite_page, sprite_filter, from.uv ) * from.tint;\n"
+	"\treturn float4 ( seen.rgb, seen.a * stencil_share ( from.position.xy, sprite_camera.cut ) );\n"
 	"}\n"
 	"\n"
 	"pixel float4 sprite_coverage_pixel ( sprite_to_pixel from ) {\n"
-	"\treturn float4 ( from.tint.rgb, from.tint.a * sample ( sprite_page, sprite_filter, from.uv ).r );\n"
+	"\tfloat seen = from.tint.a * sample ( sprite_page, sprite_filter, from.uv ).r;\n"
+	"\treturn float4 ( from.tint.rgb, seen * stencil_share ( from.position.xy, sprite_camera.cut ) );\n"
 	"}";
 
 bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth, bool coverage, const gpu::blend_desc* blend, const char* source, const char* vertex_entry, const char* pixel_entry ) {
@@ -100,7 +104,7 @@ bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::forma
 	for ( int32_t i = 0; i < 3; i++ )
 		desc.layouts [ i ] = drawer.layouts [ i ];
 
-	desc.draw_data_size = 64;
+	desc.draw_data_size = SPRITE_DRAW_DATA;
 	desc.streams [ 0 ].stride = SPRITE_INSTANCE_BYTES;
 	desc.streams [ 0 ].per_instance = true;
 	desc.stream_count = 1;
@@ -117,6 +121,7 @@ bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::forma
 	desc.color_count = 1;
 	desc.name = "sprites";
 	drawer.pipeline = gpu::pipeline_make ( on, desc );
+	stencils_note ( drawer.gate, desc, code, vertex_name, pixel_name );
 
 	if ( !drawer.pipeline.value ) {
 
@@ -135,6 +140,7 @@ void graphics::sprites_end ( sprite_drawer& drawer ) {
 	for ( const sprite_page_set& each : drawer.pages )
 		gpu::bind_set_destroy ( drawer.on, each.set );
 
+	stencils_end ( drawer.gate, drawer.on );
 	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.pixel );
@@ -345,12 +351,26 @@ bool graphics::sprites_draw ( sprite_drawer& drawer, gpu::commands list, const f
 
 }
 
-bool graphics::sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count ) {
+bool graphics::sprites_set ( sprite_drawer& drawer, gpu::commands list, const float* camera, const stencil_cut* cut ) {
+
+	float constants [ SPRITE_DRAW_DATA / 4 ] = { };
+	bool through = cut && stencils_use ( drawer.gate, drawer.on, list, *cut, drawer.problem );
+
+	stock::bytes_copy ( constants, camera, 64 );
+
+	if ( through )
+		stock::bytes_copy ( constants + 16, cut->knobs, sizeof ( cut->knobs ) );
+
+	return ( through || gpu::pipeline_set ( list, drawer.pipeline ) ) && gpu::draw_data ( list, constants, SPRITE_DRAW_DATA );
+
+}
+
+bool graphics::sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count, const stencil_cut* cut ) {
 
 	if ( count <= 0 )
 		return true;
 
-	bool fine = gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, drawer.offset );
+	bool fine = sprites_set ( drawer, list, camera, cut ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, drawer.offset );
 
 	for ( const sprite_batch& batch : drawer.batches ) {
 
@@ -371,13 +391,13 @@ bool graphics::sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, co
 
 }
 
-bool graphics::sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count ) {
+bool graphics::sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count, const stencil_cut* cut ) {
 
 	gpu::bind_set set = sprites_page_set ( drawer, page );
 
 	drawer.draws++;
 
-	return set.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, instances, 0 ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, count, 0, first );
+	return set.value && sprites_set ( drawer, list, camera, cut ) && gpu::vertices_set ( list, 0, instances, 0 ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, count, 0, first );
 
 }
 

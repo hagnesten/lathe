@@ -8,7 +8,9 @@
 #include "gpu/device/device.h"
 #include "jobs/pool/pool.h"
 #include "graphics/instances/instances.h"
+#include "graphics/stencils/stencils.h"
 
+#define SPRITE_DRAW_DATA 80
 #define SPRITE_INSTANCE_BYTES 32
 #define SPRITE_FILL_GRAIN 16384
 
@@ -74,6 +76,7 @@ namespace graphics {
 		gpu::shader pixel;
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline pipeline;
+		stencil_gate gate;
 		gpu::sampler filter;
 		int32_t page_binding = 0;
 		int32_t filter_binding = 0;
@@ -119,9 +122,11 @@ namespace graphics {
 
 	bool sprites_prepare ( sprite_drawer& drawer );
 
-	bool sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count );
+	bool sprites_set ( sprite_drawer& drawer, gpu::commands list, const float* camera, const stencil_cut* cut );
 
-	bool sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count );
+	bool sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count, const stencil_cut* cut = nullptr );
+
+	bool sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count, const stencil_cut* cut = nullptr );
 
 	void sprites_camera_pixels ( int32_t width, int32_t height, bool y_down, float* camera );
 

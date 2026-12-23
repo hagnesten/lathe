@@ -39,6 +39,7 @@
 #include "graphics/fans/fans.h"
 #include "graphics/readying/readying.h"
 #include "graphics/flooding/flooding.h"
+#include "graphics/stencils/stencils.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -194,6 +195,23 @@ namespace graphics {
 		int32_t first = 0;
 		int32_t count = 0;
 		int32_t clip [ 4 ] = { 0, 0, 0, 0 };
+		int32_t cut = STENCIL_NONE;
+
+	};
+
+	struct canvas_stencil {
+
+		int32_t first = 0;
+		int32_t count = 0;
+		int32_t page = STENCIL_NONE;
+
+	};
+
+	struct canvas_cut {
+
+		int32_t stencil = STENCIL_NONE;
+		bool outside = false;
+		float edge = 0.0f;
 
 	};
 
@@ -234,7 +252,16 @@ namespace graphics {
 		bool skins_tried = false;
 		bool skins_ready = false;
 		stock::list < sprite > normal_pending;
+		stock::list < int32_t > normal_pending_cuts;
+		stock::list < int32_t > normal_cuts;
 		bool normal_any = false;
+		stock::list < stencil_page > stencil_pages;
+		stock::list < canvas_stencil > stencils;
+		stock::list < canvas_item > stencil_items;
+		stock::list < canvas_cut > cuts;
+		int32_t cut = STENCIL_NONE;
+		bool stenciling = false;
+		bool prepared = false;
 		stock::list < canvas_run > runs;
 		sheaf_shelf sheaves;
 		stock::list < canvas_sheaf_draw > sheaf_draws;
@@ -332,6 +359,8 @@ namespace graphics {
 
 	bool canvas_skins_start ( canvas& paint );
 
+	bool canvas_stencils_start ( canvas& paint );
+
 	bool canvas_scenes_start ( canvas& paint, int32_t samples );
 
 	int32_t canvas_scene_probed ( canvas& paint );
@@ -407,6 +436,20 @@ namespace graphics {
 	void canvas_transform_push ( canvas& paint, const float* affine );
 
 	void canvas_transform_pop ( canvas& paint );
+
+	bool canvas_stencil_open ( canvas& paint );
+
+	int32_t canvas_stencil_close ( canvas& paint );
+
+	void canvas_cut_by ( canvas& paint, int32_t stencil, bool outside, float edge );
+
+	const stencil_cut* canvas_cut_read ( const canvas& paint, int32_t cut, const float* shift, stencil_cut& out );
+
+	bool canvas_stencils_render ( canvas& paint, gpu::commands list );
+
+	bool canvas_prepare ( canvas& paint );
+
+	bool canvas_items_draw ( canvas& paint, gpu::commands list, const stock::list < canvas_item >& items, int32_t first, int32_t count );
 
 	bool canvas_upload ( canvas& paint, gpu::commands list );
 

@@ -111,11 +111,11 @@ int32_t play::depths_compare_marks ( const depths_mark& a, const depths_mark& b 
 
 }
 
-bool play::depths_touched ( const world::world& in, uint64_t since ) {
+bool play::depths_touched ( const world::world& in, int32_t type, uint64_t since ) {
 
 	for ( const world::table& rows : in.tables ) {
 
-		int32_t column = world::table_column_of ( rows, in.types.order_2d );
+		int32_t column = world::table_column_of ( rows, type );
 
 		if ( column == TABLE_NO_COLUMN )
 			continue;

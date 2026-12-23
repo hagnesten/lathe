@@ -33,6 +33,6 @@ namespace play {
 
 	int32_t depths_compare_marks ( const depths_mark& a, const depths_mark& b );
 
-	bool depths_touched ( const world::world& in, uint64_t since );
+	bool depths_touched ( const world::world& in, int32_t type, uint64_t since );
 
 }

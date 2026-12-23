@@ -8,9 +8,10 @@
 #include "world/world/world.h"
 #include "graphics/sheaves/sheaves.h"
 #include "play/drawing/drawing.h"
+#include "play/stenciling/stenciling.h"
 
 #define LINEUP_KINDS 5
-#define LINEUP_ALSO 3
+#define LINEUP_ALSO 5
 #define LINEUP_TILES 1
 #define LINEUP_SPRITE 2
 #define LINEUP_GRAINS 3
@@ -32,7 +33,10 @@ namespace play {
 		bool bent = false;
 		bool stretched = false;
 		bool normals = false;
+		bool stencil = false;
+		bool seen = false;
 		bool gone = false;
+		stenciling_by cut;
 
 	};
 
@@ -79,6 +83,8 @@ namespace play {
 		lineup_way way = lineup_way::SHAPES;
 		int32_t first = 0;
 		int32_t count = 0;
+		int32_t stencil = -1;
+		bool outside = false;
 
 	};
 
@@ -100,6 +106,9 @@ namespace play {
 		stock::list < lineup_fresh > fresh;
 		stock::list < lineup_fresh > tail;
 		stock::list < lineup_span > spans;
+		stock::list < world::entity > stencils;
+		stock::list < int32_t > stencil_items;
+		stock::list < int32_t > stencil_places;
 		stock::list < graphics::sheaf_run > runs;
 		stock::table < stock::text, int32_t > names;
 		drawing_frame frame;
@@ -153,6 +162,10 @@ namespace play {
 	void lineup_merge ( lineup_state& state );
 
 	void lineup_dirty ( lineup_state& state, int32_t low, int32_t high );
+
+	lineup_way lineup_way_of ( const lineup_item& item );
+
+	void lineup_stencils ( lineup_state& state );
 
 	void lineup_spans ( lineup_state& state );
 

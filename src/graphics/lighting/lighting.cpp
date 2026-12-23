@@ -1,8 +1,10 @@
 #include "graphics/lighting/lighting.h"
+#include "graphics/stencils/stencils.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 
 constinit const char* const graphics::lighting_normal_source =
+	STENCIL_PLAIN
 	"struct sprite_instance {\n"
 	"\tfloat2 center;\n"
 	"\tfloat2 size;\n"
@@ -14,6 +16,7 @@ constinit const char* const graphics::lighting_normal_source =
 	"\n"
 	"[draw] uniform sprite_camera {\n"
 	"\tfloat4x4 view;\n"
+	"\tfloat4 cut;\n"
 	"}\n"
 	"\n"
 	"[material] texture2d sprite_page;\n"
@@ -40,7 +43,7 @@ constinit const char* const graphics::lighting_normal_source =
 	"\n"
 	"pixel float4 normal_pixel ( normal_to_pixel from ) {\n"
 	"\tfloat4 seen = sample ( sprite_page, sprite_filter, from.uv );\n"
-	"\tif ( seen.a < 0.5 )\n"
+	"\tif ( seen.a * stencil_share ( from.position.xy, sprite_camera.cut ) < 0.5 )\n"
 	"\t\tdiscard;\n"
 	"\tuint flags = uint ( from.tint.b * 255.0 + 0.5 );\n"
 	"\tif ( ( flags & 1u ) == 0u )\n"

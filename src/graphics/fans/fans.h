@@ -7,7 +7,9 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
+#include "graphics/stencils/stencils.h"
 
+#define FAN_DRAW_DATA 80
 #define FAN_VERTEX_BYTES 20
 
 namespace graphics {
@@ -36,6 +38,7 @@ namespace graphics {
 		gpu::shader pixel;
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline pipeline;
+		stencil_gate gate;
 		gpu::sampler filter;
 		int32_t page_binding = 0;
 		int32_t filter_binding = 0;
@@ -61,6 +64,6 @@ namespace graphics {
 
 	bool fans_prepare ( fan_drawer& drawer );
 
-	bool fans_draw_span ( fan_drawer& drawer, gpu::commands list, const float* camera, gpu::texture page, int32_t first, int32_t count );
+	bool fans_draw_span ( fan_drawer& drawer, gpu::commands list, const float* camera, gpu::texture page, int32_t first, int32_t count, const stencil_cut* cut = nullptr );
 
 }

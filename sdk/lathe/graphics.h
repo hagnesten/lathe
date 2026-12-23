@@ -621,6 +621,22 @@ namespace lathe {
 
 	};
 
+	struct stencil_2d {
+
+		float edge = 0.0f;
+		bool shown = false;
+		bool spare [ 3 ] = { };
+
+	};
+
+	struct cut_2d {
+
+		entity by;
+		bool outside = false;
+		bool spare [ 7 ] = { };
+
+	};
+
 	enum grid_2d_kind : uint32_t {
 
 		GRID_2D_SQUARE = 0,

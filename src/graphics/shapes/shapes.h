@@ -7,9 +7,10 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
+#include "graphics/stencils/stencils.h"
 
 #define SHAPE_INSTANCE_BYTES 56
-#define SHAPE_DRAW_DATA 80
+#define SHAPE_DRAW_DATA 96
 
 namespace graphics {
 
@@ -83,6 +84,7 @@ namespace graphics {
 		gpu::shader pixel;
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline pipeline;
+		stencil_gate gate;
 		instance_memory instances;
 		int64_t offset = 0;
 		stock::list < shape > requests;
@@ -116,6 +118,6 @@ namespace graphics {
 
 	bool shapes_prepare ( shape_drawer& drawer );
 
-	bool shapes_draw_span ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height, int32_t first, int32_t count );
+	bool shapes_draw_span ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height, int32_t first, int32_t count, const stencil_cut* cut = nullptr );
 
 }

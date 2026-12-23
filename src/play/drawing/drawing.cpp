@@ -169,7 +169,12 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 	lineup_follows ( kept.frame, frame, affine );
 
+	drawing_stencils ( in, output, frame, kept );
+
 	for ( const lineup_span& span : kept.spans ) {
+
+		if ( output.cut )
+			output.cut ( output.given, span.stencil >= 0 ? kept.stencil_places [ span.stencil ] : -1, span.outside, span.stencil >= 0 ? stenciling_edge ( in, kept.stencils [ span.stencil ] ) : 0.0f );
 
 		if ( span.way == lineup_way::SPRITES && sheaves ) {
 
@@ -188,83 +193,13 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 		}
 
-		for ( int32_t i = span.first; i < span.first + span.count; i++ ) {
-
-			const drawing_item& item = kept.items [ i ].drawn;
-			code::module_mesh bent;
-
-			switch ( span.way ) {
-
-				case lineup_way::SHAPES:
-
-					if ( output.shape )
-						output.shape ( output.given, drawing_shape ( in, item, frame ) );
-
-					break;
-
-				case lineup_way::TILES:
-
-					kept.cells.clear ( );
-					tiling_pictures ( in, item.one, item.placed, frame, kept.cells );
-
-					for ( int32_t c = 0; output.picture && c < kept.cells.count ( ); c++ )
-						output.picture ( output.given, kept.cells [ c ] );
-
-					break;
-
-				case lineup_way::STRETCHED:
-
-					kept.cells.clear ( );
-					stretching_pictures ( in, item, frame, kept.cells );
-
-					for ( int32_t c = 0; output.picture && c < kept.cells.count ( ); c++ )
-						output.picture ( output.given, kept.cells [ c ] );
-
-					break;
-
-				case lineup_way::RIBBONS: {
-
-					ribbon_mesh fill;
-					ribbon_mesh edge;
-
-					if ( !output.mesh || !ribbons_meshes ( in, item, frame, fill, edge ) )
-						break;
-
-					if ( fill.shown.count >= 3 )
-						output.mesh ( output.given, fill.shown );
-
-					if ( edge.shown.count >= 3 )
-						output.mesh ( output.given, edge.shown );
-
-					break;
-
-				}
-
-				case lineup_way::GRAINS: {
-
-					code::module_picture field;
-
-					if ( output.picture && graining_picture ( in, item.one, item.placed, frame, field ) )
-						output.picture ( output.given, field );
-
-					break;
-
-				}
-
-				default:
-
-					if ( output.mesh && drawing_skin ( in, item.one, frame, kept.bent_points, kept.bent_corners, bent ) )
-						output.mesh ( output.given, bent );
-					else
-						drawing_pictures ( in, output, kept, frame, i, 1 );
-
-					break;
-
-			}
-
-		}
+		for ( int32_t i = span.first; i < span.first + span.count; i++ )
+			drawing_flat_item ( in, output, frame, kept, i );
 
 	}
+
+	if ( output.cut )
+		output.cut ( output.given, -1, false, 0.0f );
 
 	stock::list < lathe::shape > ropes;
 	graphics::flat_lighting lighting;
@@ -276,6 +211,106 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 	if ( output.lights && drawing_lights_2d ( in, frame, kept, lighting ) )
 		output.lights ( output.given, lighting, width, height );
+
+}
+
+void play::drawing_stencils ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept ) {
+
+	kept.stencil_places.clear ( );
+
+	for ( world::entity one : kept.stencils ) {
+
+		int32_t place = -1;
+
+		if ( output.stencil_open && output.stencil_close && output.stencil_open ( output.given ) ) {
+
+			for ( int32_t i : kept.stencil_items )
+				if ( kept.items [ i ].drawn.one == one )
+					drawing_flat_item ( in, output, frame, kept, i );
+
+			place = output.stencil_close ( output.given );
+
+		}
+
+		kept.stencil_places.push ( place );
+
+	}
+
+}
+
+void play::drawing_flat_item ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept, int32_t i ) {
+
+	const drawing_item& item = kept.items [ i ].drawn;
+	code::module_mesh bent;
+
+	switch ( lineup_way_of ( kept.items [ i ] ) ) {
+
+		case lineup_way::SHAPES:
+
+			if ( output.shape )
+				output.shape ( output.given, drawing_shape ( in, item, frame ) );
+
+			break;
+
+		case lineup_way::TILES:
+
+			kept.cells.clear ( );
+			tiling_pictures ( in, item.one, item.placed, frame, kept.cells );
+
+			for ( int32_t c = 0; output.picture && c < kept.cells.count ( ); c++ )
+				output.picture ( output.given, kept.cells [ c ] );
+
+			break;
+
+		case lineup_way::STRETCHED:
+
+			kept.cells.clear ( );
+			stretching_pictures ( in, item, frame, kept.cells );
+
+			for ( int32_t c = 0; output.picture && c < kept.cells.count ( ); c++ )
+				output.picture ( output.given, kept.cells [ c ] );
+
+			break;
+
+		case lineup_way::RIBBONS: {
+
+			ribbon_mesh fill;
+			ribbon_mesh edge;
+
+			if ( !output.mesh || !ribbons_meshes ( in, item, frame, fill, edge ) )
+				break;
+
+			if ( fill.shown.count >= 3 )
+				output.mesh ( output.given, fill.shown );
+
+			if ( edge.shown.count >= 3 )
+				output.mesh ( output.given, edge.shown );
+
+			break;
+
+		}
+
+		case lineup_way::GRAINS: {
+
+			code::module_picture field;
+
+			if ( output.picture && graining_picture ( in, item.one, item.placed, frame, field ) )
+				output.picture ( output.given, field );
+
+			break;
+
+		}
+
+		default:
+
+			if ( output.mesh && drawing_skin ( in, item.one, frame, kept.bent_points, kept.bent_corners, bent ) )
+				output.mesh ( output.given, bent );
+			else
+				drawing_pictures ( in, output, kept, frame, i, 1 );
+
+			break;
+
+	}
 
 }
 

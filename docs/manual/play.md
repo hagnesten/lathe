@@ -132,6 +132,23 @@ An `order_2d` changes where an entity, and everything under it, draws among the 
 
 So the order is by layer, then by depth, then along the axis, then by stable id. A yard of trees and people needs one `order_2d` with `axis` 0 1 on the entity that holds them all, and `together` on each figure made of several sprites. "Draw one layer nearer" and "Draw one layer farther" in the Entity menu (`entity_front`, `entity_behind`) move the selection a layer. A click in the 2D scene view picks what draws on top by the same order, and a [flood light](#flood-light) sees it too. Ropes draw over all of it.
 
+### Stencils
+
+A `cut_2d` draws its entity, and everything under it, only inside or only outside what another entity draws: a portrait in a round frame, a bar that fills a bottle, a wall with a hole where the player stands behind it. The other entity carries a `stencil_2d`, and may be a shape, a sprite with its frames, a tile map, grains or a `ribbon_2d`, moving and turning as it likes.
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `cut_2d.by` | none | the entity with the `stencil_2d` |
+| `cut_2d.outside` | off | shows what lies outside the stencil instead of inside it |
+| `stencil_2d.edge` | 0 | 0 cuts as softly as the stencil's own alpha; above 0, what is at least this opaque counts as whole and the rest as nothing |
+| `stencil_2d.shown` | off | the stencil is also drawn itself, where its depth puts it |
+
+`entity_cut by=@id [ids="@1 @2"] [outside=true]` cuts the selected entities, and makes the other a stencil if it is none yet. A `cut_2d` on a child takes the place of the one on its parent. A stencil that is gone or turned off cuts nothing, and one stencil can cut any number of entities.
+
+Sixteen stencils cut in one view; past those, the rest cut nothing. A stencil is not cut by another, a `flat_3d` is not cut, and a hidden part still casts its 2D shadow and still lights through its `glow_2d`. The 2D scene view of the editor draws everything whole, so that each can be picked; the Game view shows the cut.
+
+### How it is drawn
+
 The sorted list of shapes and sprites is kept from frame to frame. A frame looks again only at entities stored together with one that was written to, sorts only those whose depth or id changed, and sends the graphics card only the sprites that look different, so a scene that holds still costs almost nothing however many sprites it has, and a moving camera adds nothing. Neighbors in the drawing order that share a picture and `smooth` are drawn in one call; sprites taking turns between pictures at one depth need one call each, so put them on one sheet or on depths of their own. When a scene has 2D lights and any sprite in it has `normals`, every sprite is sent each frame instead.
 
 The view is centered on the `camera_2d` entity with the smallest stable id, or the one its [`shot`](#several-cameras) puts first, and fits its `height` to the view's height; with no camera, the origin is the middle and ten units fill the height. Game code sees both as `lathe::shape_2d` and `lathe::camera_2d` ([sdk.md](scripting.md)).

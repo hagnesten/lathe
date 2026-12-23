@@ -27,6 +27,7 @@ namespace graphics {
 		bool trails = false;
 		bool lights = false;
 		bool skins = false;
+		bool stencils = false;
 
 	};
 

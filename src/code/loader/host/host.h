@@ -100,6 +100,9 @@ namespace code {
 		void* lineup = nullptr;
 		void* films = nullptr;
 		void ( *sheaf ) ( void* given, const graphics::sprite_sheaf& from, const float* affine, const graphics::sheaf_run* runs, int32_t count ) = nullptr;
+		bool ( *stencil_open ) ( void* given ) = nullptr;
+		int32_t ( *stencil_close ) ( void* given ) = nullptr;
+		void ( *cut ) ( void* given, int32_t stencil, bool outside, float edge ) = nullptr;
 		void* listener = nullptr;
 		void ( *sound ) ( void* listener, const char* name, float volume, float pitch ) = nullptr;
 		int32_t ( *probe ) ( world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) = nullptr;

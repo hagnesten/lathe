@@ -223,7 +223,9 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::grains_2d, grains_2d, .clock = type_clock::TICK ),
 	ROWS_TYPE ( lathe::pour_2d, pour_2d, .role = type_role::EVENT, .clock = type_clock::TICK ),
 	ROWS_TYPE ( lathe::order_2d, order_2d ),
-	ROWS_TYPE ( lathe::stretch_2d, stretch_2d )
+	ROWS_TYPE ( lathe::stretch_2d, stretch_2d ),
+	ROWS_TYPE ( lathe::stencil_2d, stencil_2d ),
+	ROWS_TYPE ( lathe::cut_2d, cut_2d )
 
 };
 

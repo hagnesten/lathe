@@ -165,9 +165,9 @@ bool graphics::glyphs_prepare ( glyph_drawer& drawer ) {
 
 }
 
-bool graphics::glyphs_draw_span ( glyph_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count ) {
+bool graphics::glyphs_draw_span ( glyph_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count, const stencil_cut* cut ) {
 
-	return sprites_draw_span ( drawer.sprites, list, camera, first, count );
+	return sprites_draw_span ( drawer.sprites, list, camera, first, count, cut );
 
 }
 

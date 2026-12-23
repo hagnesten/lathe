@@ -9,6 +9,7 @@
 #include "stock/memory/bytes/bytes.h"
 
 constinit const char* const graphics::shape_shader_source =
+	STENCIL_PLAIN
 	"struct shape_instance {\n"
 	"\tfloat2 center;\n"
 	"\tfloat2 half_size;\n"
@@ -23,7 +24,8 @@ constinit const char* const graphics::shape_shader_source =
 	"\n"
 	"[draw] uniform shape_camera {\n"
 	"\tfloat4x4 view;\n"
-	"\tfloat2 pixel_size;\n"
+	"\tfloat4 pixel_size;\n"
+	"\tfloat4 cut;\n"
 	"}\n"
 	"\n"
 	"struct shape_to_pixel {\n"
@@ -94,7 +96,7 @@ constinit const char* const graphics::shape_shader_source =
 	"\t\tfloat t = saturate ( length ( from.local - from.gradient.xy ) / max ( from.gradient.z, 0.00001 ) );\n"
 	"\t\tcolor = lerp ( from.color, from.second, t );\n"
 	"\t}\n"
-	"\treturn float4 ( color.rgb, color.a * coverage );\n"
+	"\treturn float4 ( color.rgb, color.a * coverage * stencil_share ( from.position.xy, shape_camera.cut ) );\n"
 	"}";
 
 bool graphics::shapes_begin ( shape_drawer& drawer, gpu::device on, gpu::format target ) {
@@ -145,6 +147,7 @@ bool graphics::shapes_begin ( shape_drawer& drawer, gpu::device on, gpu::format 
 	desc.color_count = 1;
 	desc.name = "shapes";
 	drawer.pipeline = gpu::pipeline_make ( on, desc );
+	stencils_note ( drawer.gate, desc, shape_shader_source, "shape_vertex", "shape_pixel" );
 
 	if ( !drawer.pipeline.value ) {
 
@@ -160,6 +163,7 @@ bool graphics::shapes_begin ( shape_drawer& drawer, gpu::device on, gpu::format 
 
 void graphics::shapes_end ( shape_drawer& drawer ) {
 
+	stencils_end ( drawer.gate, drawer.on );
 	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.pixel );
@@ -317,7 +321,7 @@ bool graphics::shapes_prepare ( shape_drawer& drawer ) {
 
 }
 
-bool graphics::shapes_draw_span ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height, int32_t first, int32_t count ) {
+bool graphics::shapes_draw_span ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height, int32_t first, int32_t count, const stencil_cut* cut ) {
 
 	if ( count <= 0 )
 		return true;
@@ -331,7 +335,12 @@ bool graphics::shapes_draw_span ( shape_drawer& drawer, gpu::commands list, cons
 	constants [ 17 ] = pixel_height;
 	drawer.draws++;
 
-	return gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, SHAPE_DRAW_DATA ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, drawer.offset ) && gpu::draw ( list, 4, count, 0, first );
+	bool through = cut && stencils_use ( drawer.gate, drawer.on, list, *cut, drawer.problem );
+
+	if ( through )
+		stock::bytes_copy ( constants + 20, cut->knobs, sizeof ( cut->knobs ) );
+
+	return ( through || gpu::pipeline_set ( list, drawer.pipeline ) ) && gpu::draw_data ( list, constants, SHAPE_DRAW_DATA ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, drawer.offset ) && gpu::draw ( list, 4, count, 0, first );
 
 }
 

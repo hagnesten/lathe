@@ -5,6 +5,7 @@
 #include "stock/memory/bytes/bytes.h"
 
 constinit const char* const graphics::fan_shader_source =
+	STENCIL_PLAIN
 	"struct fan_point {\n"
 	"\tfloat2 at;\n"
 	"\tfloat2 uv;\n"
@@ -13,6 +14,7 @@ constinit const char* const graphics::fan_shader_source =
 	"\n"
 	"[draw] uniform fan_camera {\n"
 	"\tfloat4x4 view;\n"
+	"\tfloat4 cut;\n"
 	"}\n"
 	"\n"
 	"[material] texture2d fan_page;\n"
@@ -33,7 +35,8 @@ constinit const char* const graphics::fan_shader_source =
 	"}\n"
 	"\n"
 	"pixel float4 fan_pixel ( fan_to_pixel from ) {\n"
-	"\treturn sample ( fan_page, fan_filter, from.uv ) * from.tint;\n"
+	"\tfloat4 seen = sample ( fan_page, fan_filter, from.uv ) * from.tint;\n"
+	"\treturn float4 ( seen.rgb, seen.a * stencil_share ( from.position.xy, fan_camera.cut ) );\n"
 	"}";
 
 bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format target, const gpu::blend_desc& blend, bool smooth ) {
@@ -79,7 +82,7 @@ bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format targ
 	for ( int32_t i = 0; i < 3; i++ )
 		desc.layouts [ i ] = drawer.layouts [ i ];
 
-	desc.draw_data_size = 64;
+	desc.draw_data_size = FAN_DRAW_DATA;
 	desc.streams [ 0 ].stride = FAN_VERTEX_BYTES;
 	desc.streams [ 0 ].per_instance = false;
 	desc.stream_count = 1;
@@ -94,6 +97,7 @@ bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format targ
 	desc.color_count = 1;
 	desc.name = "fans";
 	drawer.pipeline = gpu::pipeline_make ( on, desc );
+	stencils_note ( drawer.gate, desc, fan_shader_source, "fan_vertex", "fan_pixel" );
 
 	if ( !drawer.pipeline.value ) {
 
@@ -112,6 +116,7 @@ void graphics::fans_end ( fan_drawer& drawer ) {
 	for ( const fan_page_set& each : drawer.pages )
 		gpu::bind_set_destroy ( drawer.on, each.set );
 
+	stencils_end ( drawer.gate, drawer.on );
 	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.pixel );
@@ -215,13 +220,20 @@ bool graphics::fans_prepare ( fan_drawer& drawer ) {
 
 }
 
-bool graphics::fans_draw_span ( fan_drawer& drawer, gpu::commands list, const float* camera, gpu::texture page, int32_t first, int32_t count ) {
+bool graphics::fans_draw_span ( fan_drawer& drawer, gpu::commands list, const float* camera, gpu::texture page, int32_t first, int32_t count, const stencil_cut* cut ) {
 
 	if ( count <= 0 )
 		return true;
 
+	float constants [ FAN_DRAW_DATA / 4 ] = { };
 	gpu::bind_set set = fans_page_set ( drawer, page );
+	bool through = cut && stencils_use ( drawer.gate, drawer.on, list, *cut, drawer.problem );
 
-	return set.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, drawer.memory.buffer, drawer.offset ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, count, 1, first, 0 );
+	stock::bytes_copy ( constants, camera, 64 );
+
+	if ( through )
+		stock::bytes_copy ( constants + 16, cut->knobs, sizeof ( cut->knobs ) );
+
+	return set.value && ( through || gpu::pipeline_set ( list, drawer.pipeline ) ) && gpu::draw_data ( list, constants, FAN_DRAW_DATA ) && gpu::vertices_set ( list, 0, drawer.memory.buffer, drawer.offset ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, count, 1, first, 0 );
 
 }

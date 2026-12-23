@@ -124,6 +124,7 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 	out.trails = out.trails || readying_holds ( in, in.types.trail_3d );
 	out.lights = out.lights || readying_holds ( in, in.types.light_2d );
 	out.skins = out.skins || readying_holds ( in, in.types.skin_2d );
+	out.stencils = out.stencils || readying_holds ( in, in.types.cut_2d );
 
 }
 
@@ -156,6 +157,7 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 			out.filters.push ( file );
 
 	}
+	out.stencils = out.stencils || words.find ( " cut_2d" ) >= 0;
 
 }
 

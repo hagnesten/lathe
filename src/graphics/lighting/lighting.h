@@ -89,6 +89,7 @@ namespace graphics {
 		int32_t span_count = 0;
 		int32_t normal_first = 0;
 		int32_t normal_count = 0;
+		float corner [ 2 ] = { 0.0f, 0.0f };
 		int32_t solid_first = 0;
 		int32_t solid_count = 0;
 		flat_flood flood;

@@ -78,6 +78,24 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::stencil_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::stencil_2d, edge, .least = 0.0, .most = 1.0, .tip = "0 cuts as softly as the drawing's own alpha; above 0, what is at least this opaque counts as whole and the rest as nothing" ),
+		ROWS_FIELD ( lathe::stencil_2d, shown, .tip = "Whether the drawing is seen itself besides cutting others" ),
+		ROWS_FIELD ( lathe::stencil_2d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::cut_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::cut_2d, by, .tip = "The entity with a stencil_2d whose drawing cuts this one and all under it" ),
+		ROWS_FIELD ( lathe::cut_2d, outside, .tip = "Shows what lies outside the stencil instead of inside it" ),
+		ROWS_FIELD ( lathe::cut_2d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::ribbon_2d > [ ] = {
 
 		ROWS_FIELD ( lathe::ribbon_2d, edge, .asset = TYPES_ASSET_PICTURE, .tip = "The picture laid along the entity's outline_2d, its top on the outside" ),
