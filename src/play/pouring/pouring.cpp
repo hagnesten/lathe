@@ -23,7 +23,7 @@ void play::pouring_run ( world::world& in, shared_space& of, float step, jobs::p
 	int64_t tick = world::schedule_tick_number ( in );
 	int32_t next = 0;
 
-	moving_gather ( in, in.types.liquid_3d, found );
+	moving_gather ( in, in.types.drops_3d, found );
 	pouring_read ( in, before );
 	pouring_spouts ( in, spouts );
 
@@ -99,12 +99,12 @@ void play::pouring_run ( world::world& in, shared_space& of, float step, jobs::p
 
 bool play::pouring_look_up ( const world::world& in, world::entity one, pour_liquid& out ) {
 
-	const uint8_t* bytes = in.types.liquid_3d >= 0 ? world::world_read ( in, one, in.types.liquid_3d ) : nullptr;
+	const uint8_t* bytes = in.types.drops_3d >= 0 ? world::world_read ( in, one, in.types.drops_3d ) : nullptr;
 
 	if ( !bytes )
 		return false;
 
-	lathe::liquid_3d& what = out.what;
+	lathe::drops_3d& what = out.what;
 	world::entity within = enclosing_of ( in, one );
 
 	stock::bytes_copy ( &what, bytes, sizeof ( what ) );
@@ -212,7 +212,7 @@ void play::pouring_spouts ( const world::world& in, stock::list < pour_spout >& 
 		stock::bytes_copy ( &made.liquid, &made.what.liquid, 8 );
 
 		if ( !made.liquid.valid ( ) )
-			for ( made.liquid = one; made.liquid.valid ( ) && !world::world_has ( in, made.liquid, in.types.liquid_3d ); )
+			for ( made.liquid = one; made.liquid.valid ( ) && !world::world_has ( in, made.liquid, in.types.drops_3d ); )
 				made.liquid = world::hierarchy_parent ( in, made.liquid );
 
 		made.place = draping_place ( in, enclosing_of ( in, made.liquid ), one );

@@ -53,6 +53,7 @@
 #include "tests/conversion_tests/conversion_tests.h"
 #include "tests/convolver_tests/convolver_tests.h"
 #include "tests/cooking_tests/cooking_tests.h"
+#include "tests/coroutine_tests/coroutine_tests.h"
 #include "tests/crowd_tests/crowd_tests.h"
 #include "tests/curve_tests/curve_tests.h"
 #include "tests/cutting_tests/cutting_tests.h"
@@ -124,6 +125,7 @@
 #include "tests/hiding_tests/hiding_tests.h"
 #include "tests/history_tests/history_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
+#include "tests/inlining_tests/inlining_tests.h"
 #include "tests/interface_tests/interface_tests.h"
 #include "tests/jellies_tests/jellies_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
@@ -138,6 +140,7 @@
 #include "tests/keysyms_tests/keysyms_tests.h"
 #include "tests/lamps_tests/lamps_tests.h"
 #include "tests/lampshades_tests/lampshades_tests.h"
+#include "tests/landing_tests/landing_tests.h"
 #include "tests/language_tests/language_tests.h"
 #include "tests/latency_tests/latency_tests.h"
 #include "tests/layering_tests/layering_tests.h"
@@ -250,6 +253,7 @@
 #include "tests/rehearsing_tests/rehearsing_tests.h"
 #include "tests/relay_tests/relay_tests.h"
 #include "tests/repeating_tests/repeating_tests.h"
+#include "tests/repeats_tests/repeats_tests.h"
 #include "tests/replays_tests/replays_tests.h"
 #include "tests/replication_tests/replication_tests.h"
 #include "tests/retarget_tests/retarget_tests.h"
@@ -304,6 +308,7 @@
 #include "tests/specializing_tests/specializing_tests.h"
 #include "tests/spectrum_tests/spectrum_tests.h"
 #include "tests/speech_tests/speech_tests.h"
+#include "tests/split_class_tests/split_class_tests.h"
 #include "tests/splits_tests/splits_tests.h"
 #include "tests/splitting_tests/splitting_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
@@ -323,6 +328,8 @@
 #include "tests/surfacing_tests/surfacing_tests.h"
 #include "tests/surround_tests/surround_tests.h"
 #include "tests/swaying_tests/swaying_tests.h"
+#include "tests/system_layout_tests/system_layout_tests.h"
+#include "tests/system_names_tests/system_names_tests.h"
 #include "tests/tabbing_tests/tabbing_tests.h"
 #include "tests/tables_text_tests/tables_text_tests.h"
 #include "tests/takes_tests/takes_tests.h"
@@ -433,6 +440,7 @@ void tests::areas_add ( suite& into ) {
 	conversion_tests ( into );
 	convolver_tests ( into );
 	cooking_tests ( into );
+	coroutine_tests ( into );
 	crowd_tests ( into );
 	curve_tests ( into );
 	cutting_tests ( into );
@@ -504,6 +512,7 @@ void tests::areas_add ( suite& into ) {
 	hiding_tests ( into );
 	history_tests ( into );
 	image_files_tests ( into );
+	inlining_tests ( into );
 	interface_tests ( into );
 	jellies_tests ( into );
 	jobs_tests ( into );
@@ -518,6 +527,7 @@ void tests::areas_add ( suite& into ) {
 	keysyms_tests ( into );
 	lamps_tests ( into );
 	lampshades_tests ( into );
+	landing_tests ( into );
 	language_tests ( into );
 	latency_tests ( into );
 	layering_tests ( into );
@@ -630,6 +640,7 @@ void tests::areas_add ( suite& into ) {
 	rehearsing_tests ( into );
 	relay_tests ( into );
 	repeating_tests ( into );
+	repeats_tests ( into );
 	replays_tests ( into );
 	replication_tests ( into );
 	retarget_tests ( into );
@@ -684,6 +695,7 @@ void tests::areas_add ( suite& into ) {
 	specializing_tests ( into );
 	spectrum_tests ( into );
 	speech_tests ( into );
+	split_class_tests ( into );
 	splits_tests ( into );
 	splitting_tests ( into );
 	sprites_tests ( into );
@@ -703,6 +715,8 @@ void tests::areas_add ( suite& into ) {
 	surfacing_tests ( into );
 	surround_tests ( into );
 	swaying_tests ( into );
+	system_layout_tests ( into );
+	system_names_tests ( into );
 	tabbing_tests ( into );
 	tables_text_tests ( into );
 	takes_tests ( into );

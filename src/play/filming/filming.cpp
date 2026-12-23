@@ -40,7 +40,7 @@ void play::filming_add ( const world::world& in, world::entity one, filming& to 
 
 	lathe::rigid_body_3d rigid;
 	bool moves = world::cells_read ( in, one, in.types.rigid_body_3d, rigid ) && rigid.kind != lathe::BODY_STATIC;
-	bool liquid = world::world_has ( in, one, in.types.liquid_3d );
+	bool liquid = world::world_has ( in, one, in.types.drops_3d );
 
 	if ( !( enclosing_of ( in, one ) == to.within ) )
 		return;

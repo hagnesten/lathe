@@ -165,7 +165,7 @@ void tests::enclosing_ropes_cloth_and_liquids_move_with_their_ship ( check& repo
 		lathe::enclosure what;
 		lathe::rope_3d rope;
 		lathe::cloth_3d cloth;
-		lathe::liquid_3d liquid;
+		lathe::drops_3d liquid;
 
 		what.gravity_from = lathe::ENCLOSURE_OWN;
 		bodies_bench_start ( bench );
@@ -187,7 +187,7 @@ void tests::enclosing_ropes_cloth_and_liquids_move_with_their_ship ( check& repo
 		world::world_remove ( bench.game, sheet, bench.game.types.collider_3d );
 		world::world_remove ( bench.game, pool, bench.game.types.collider_3d );
 		world::cells_put ( bench.game, sheet, bench.game.types.cloth_3d, cloth );
-		world::cells_put ( bench.game, pool, bench.game.types.liquid_3d, liquid );
+		world::cells_put ( bench.game, pool, bench.game.types.drops_3d, liquid );
 
 	}
 

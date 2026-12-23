@@ -16,7 +16,7 @@ void play::pour_looks_gather ( const world::world& in, const stock::vector3d& or
 	stock::list < world::entity > found;
 	stock::list < pour > all;
 
-	moving_gather ( in, in.types.liquid_3d, found );
+	moving_gather ( in, in.types.drops_3d, found );
 
 	if ( !found.empty ( ) )
 		pouring_read ( in, all );

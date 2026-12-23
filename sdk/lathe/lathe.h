@@ -1252,7 +1252,7 @@ namespace lathe {
 
 	};
 
-	struct liquid_3d {
+	struct drops_3d {
 
 		vector3 size = { 1.0f, 1.0f, 1.0f };
 		float spacing = 0.1f;

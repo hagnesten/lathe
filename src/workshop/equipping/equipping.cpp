@@ -911,7 +911,7 @@ bool workshop::equipping_liquid ( action_context& at, const action_values& given
 	if ( id && !one.valid ( ) )
 		return refuse ( "there is no entity with that id in the document" );
 
-	if ( id && pool == world::world_has ( in, one, in.types.liquid_3d ) )
+	if ( id && pool == world::world_has ( in, one, in.types.drops_3d ) )
 		return refuse ( pool ? "the entity is already liquid" : "the entity is no liquid" );
 
 	if ( id && pool ) {
@@ -932,7 +932,7 @@ bool workshop::equipping_liquid ( action_context& at, const action_values& given
 			if ( world::world_has ( in, one, types [ i ] ) )
 				fine = fine && journal_remove ( *at.doc, id, parts [ i ] );
 
-		set ( "liquid_3d.color", stock::writer ( ).real ( shown.color.x ).letter ( ' ' ).real ( shown.color.y ).letter ( ' ' ).real ( shown.color.z ).letter ( ' ' ).real ( shown.color.w ).get ( ) );
+		set ( "drops_3d.color", stock::writer ( ).real ( shown.color.x ).letter ( ' ' ).real ( shown.color.y ).letter ( ' ' ).real ( shown.color.z ).letter ( ' ' ).real ( shown.color.w ).get ( ) );
 
 	} else {
 
@@ -943,9 +943,9 @@ bool workshop::equipping_liquid ( action_context& at, const action_values& given
 		set ( "position.value", pool ? "0 1 0" : spout ? "0 3 0" : "0 0.5 0" );
 
 		if ( pool )
-			set ( "liquid_3d.size", "1 1 1" );
+			set ( "drops_3d.size", "1 1 1" );
 		else if ( spout && !under )
-			set ( "liquid_3d.size", "0 0 0" );
+			set ( "drops_3d.size", "0 0 0" );
 
 		if ( under )
 			set ( spout ? "liquid_spout_3d.liquid" : "liquid_meter_3d.liquid", liquid.get ( ) );

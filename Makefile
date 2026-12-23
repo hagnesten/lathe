@@ -91,6 +91,7 @@ SOURCES = \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
 	src/code/compile/back/generate/generate.cpp \
+	src/code/compile/back/landings/landings.cpp \
 	src/code/compile/back/listing/listing.cpp \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
@@ -98,6 +99,7 @@ SOURCES = \
 	src/code/compile/debug/codeview/codeview.cpp \
 	src/code/compile/debug/dwarf/dwarf.cpp \
 	src/code/compile/debug/facts/facts.cpp \
+	src/code/compile/debug/frames/frames.cpp \
 	src/code/compile/front/abbreviated/abbreviated.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/bases/bases.cpp \
@@ -113,6 +115,10 @@ SOURCES = \
 	src/code/compile/front/constraints/constraints.cpp \
 	src/code/compile/front/conversions/conversions.cpp \
 	src/code/compile/front/convert/convert.cpp \
+	src/code/compile/front/coroutines/finding/finding.cpp \
+	src/code/compile/front/coroutines/running/running.cpp \
+	src/code/compile/front/coroutines/starting/starting.cpp \
+	src/code/compile/front/coroutines/waiting/waiting.cpp \
 	src/code/compile/front/declarations/callables/callables.cpp \
 	src/code/compile/front/declarations/classes/classes.cpp \
 	src/code/compile/front/declarations/declarators/declarators.cpp \
@@ -184,6 +190,19 @@ SOURCES = \
 	src/code/compile/front/statics/statics.cpp \
 	src/code/compile/front/suffixes/suffixes.cpp \
 	src/code/compile/front/supplied/supplied.cpp \
+	src/code/compile/front/system_layout/images/images.cpp \
+	src/code/compile/front/system_layout/overriding/overriding.cpp \
+	src/code/compile/front/system_layout/placing/placing.cpp \
+	src/code/compile/front/system_layout/shared/shared.cpp \
+	src/code/compile/front/system_layout/structors/structors.cpp \
+	src/code/compile/front/system_layout/tables/tables.cpp \
+	src/code/compile/front/system_layout/thunks/thunks.cpp \
+	src/code/compile/front/system_names/entities/entities.cpp \
+	src/code/compile/front/system_names/linked/linked.cpp \
+	src/code/compile/front/system_names/ranks/ranks.cpp \
+	src/code/compile/front/system_names/shapes/shapes.cpp \
+	src/code/compile/front/system_names/tree/tree.cpp \
+	src/code/compile/front/system_rtti/system_rtti.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/throws/throws.cpp \
 	src/code/compile/front/trail/trail.cpp \
@@ -210,12 +229,17 @@ SOURCES = \
 	src/code/compile/link/pdb/types/types.cpp \
 	src/code/compile/link/system/system.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
+	src/code/compile/middle/inlining/inlining.cpp \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/library/library.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
+	src/code/compile/middle/repeats/repeats.cpp \
 	src/code/compile/middle/sequence/sequence.cpp \
+	src/code/compile/middle/splitting/splitting.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
+	src/code/compile/middle/suspend/suspend.cpp \
 	src/code/compile/middle/wide/wide.cpp \
+	src/code/compile/runtime/runtime.cpp \
 	src/code/compile/start/start.cpp \
 	src/code/compile/units/units.cpp \
 	src/code/live/checks/checks.cpp \
@@ -1053,6 +1077,7 @@ SOURCES = \
 	src/tests/conversion_tests/conversion_tests.cpp \
 	src/tests/convolver_tests/convolver_tests.cpp \
 	src/tests/cooking_tests/cooking_tests.cpp \
+	src/tests/coroutine_tests/coroutine_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
 	src/tests/cutting_tests/cutting_tests.cpp \
@@ -1128,6 +1153,7 @@ SOURCES = \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
+	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
 	src/tests/jellies_tests/jellies_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
@@ -1143,6 +1169,7 @@ SOURCES = \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/lamps_tests/lamps_tests.cpp \
 	src/tests/lampshades_tests/lampshades_tests.cpp \
+	src/tests/landing_tests/landing_tests.cpp \
 	src/tests/language_tests/language_tests.cpp \
 	src/tests/latency_tests/latency_tests.cpp \
 	src/tests/layering_tests/layering_tests.cpp \
@@ -1261,6 +1288,7 @@ SOURCES = \
 	src/tests/rehearsing_tests/rehearsing_tests.cpp \
 	src/tests/relay_tests/relay_tests.cpp \
 	src/tests/repeating_tests/repeating_tests.cpp \
+	src/tests/repeats_tests/repeats_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
@@ -1319,6 +1347,7 @@ SOURCES = \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/spectrum_tests/spectrum_tests.cpp \
 	src/tests/speech_tests/speech_tests.cpp \
+	src/tests/split_class_tests/split_class_tests.cpp \
 	src/tests/splits_tests/splits_tests.cpp \
 	src/tests/splitting_tests/splitting_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
@@ -1339,6 +1368,8 @@ SOURCES = \
 	src/tests/surfacing_tests/surfacing_tests.cpp \
 	src/tests/surround_tests/surround_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
+	src/tests/system_layout_tests/system_layout_tests.cpp \
+	src/tests/system_names_tests/system_names_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/takes_tests/takes_tests.cpp \
@@ -1685,6 +1716,7 @@ HEADERS = \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \
 	src/code/compile/back/generate/generate.h \
+	src/code/compile/back/landings/landings.h \
 	src/code/compile/back/listing/listing.h \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
@@ -1692,6 +1724,7 @@ HEADERS = \
 	src/code/compile/debug/codeview/codeview.h \
 	src/code/compile/debug/dwarf/dwarf.h \
 	src/code/compile/debug/facts/facts.h \
+	src/code/compile/debug/frames/frames.h \
 	src/code/compile/front/abbreviated/abbreviated.h \
 	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/bases/bases.h \
@@ -1707,6 +1740,10 @@ HEADERS = \
 	src/code/compile/front/constraints/constraints.h \
 	src/code/compile/front/conversions/conversions.h \
 	src/code/compile/front/convert/convert.h \
+	src/code/compile/front/coroutines/finding/finding.h \
+	src/code/compile/front/coroutines/running/running.h \
+	src/code/compile/front/coroutines/starting/starting.h \
+	src/code/compile/front/coroutines/waiting/waiting.h \
 	src/code/compile/front/declarations/callables/callables.h \
 	src/code/compile/front/declarations/classes/classes.h \
 	src/code/compile/front/declarations/declarators/declarators.h \
@@ -1779,6 +1816,19 @@ HEADERS = \
 	src/code/compile/front/statics/statics.h \
 	src/code/compile/front/suffixes/suffixes.h \
 	src/code/compile/front/supplied/supplied.h \
+	src/code/compile/front/system_layout/images/images.h \
+	src/code/compile/front/system_layout/overriding/overriding.h \
+	src/code/compile/front/system_layout/placing/placing.h \
+	src/code/compile/front/system_layout/shared/shared.h \
+	src/code/compile/front/system_layout/structors/structors.h \
+	src/code/compile/front/system_layout/tables/tables.h \
+	src/code/compile/front/system_layout/thunks/thunks.h \
+	src/code/compile/front/system_names/entities/entities.h \
+	src/code/compile/front/system_names/linked/linked.h \
+	src/code/compile/front/system_names/ranks/ranks.h \
+	src/code/compile/front/system_names/shapes/shapes.h \
+	src/code/compile/front/system_names/tree/tree.h \
+	src/code/compile/front/system_rtti/system_rtti.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/throws/throws.h \
 	src/code/compile/front/trail/trail.h \
@@ -1806,12 +1856,17 @@ HEADERS = \
 	src/code/compile/link/pdb/types/types.h \
 	src/code/compile/link/system/system.h \
 	src/code/compile/middle/evaluate/evaluate.h \
+	src/code/compile/middle/inlining/inlining.h \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/library/library.h \
 	src/code/compile/middle/optimize/optimize.h \
+	src/code/compile/middle/repeats/repeats.h \
 	src/code/compile/middle/sequence/sequence.h \
+	src/code/compile/middle/splitting/splitting.h \
 	src/code/compile/middle/ssa/ssa.h \
+	src/code/compile/middle/suspend/suspend.h \
 	src/code/compile/middle/wide/wide.h \
+	src/code/compile/runtime/runtime.h \
 	src/code/compile/start/start.h \
 	src/code/compile/units/units.h \
 	src/code/live/checks/checks.h \
@@ -2677,6 +2732,7 @@ HEADERS = \
 	src/tests/conversion_tests/conversion_tests.h \
 	src/tests/convolver_tests/convolver_tests.h \
 	src/tests/cooking_tests/cooking_tests.h \
+	src/tests/coroutine_tests/coroutine_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/curve_tests/curve_tests.h \
 	src/tests/cutting_tests/cutting_tests.h \
@@ -2752,6 +2808,7 @@ HEADERS = \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
+	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/interface_tests/interface_tests.h \
 	src/tests/jellies_tests/jellies_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
@@ -2767,6 +2824,7 @@ HEADERS = \
 	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/lamps_tests/lamps_tests.h \
 	src/tests/lampshades_tests/lampshades_tests.h \
+	src/tests/landing_tests/landing_tests.h \
 	src/tests/language_tests/language_tests.h \
 	src/tests/latency_tests/latency_tests.h \
 	src/tests/layering_tests/layering_tests.h \
@@ -2886,6 +2944,7 @@ HEADERS = \
 	src/tests/rehearsing_tests/rehearsing_tests.h \
 	src/tests/relay_tests/relay_tests.h \
 	src/tests/repeating_tests/repeating_tests.h \
+	src/tests/repeats_tests/repeats_tests.h \
 	src/tests/replays_tests/replays_tests.h \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \
@@ -2944,6 +3003,7 @@ HEADERS = \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/spectrum_tests/spectrum_tests.h \
 	src/tests/speech_tests/speech_tests.h \
+	src/tests/split_class_tests/split_class_tests.h \
 	src/tests/splits_tests/splits_tests.h \
 	src/tests/splitting_tests/splitting_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
@@ -2964,6 +3024,8 @@ HEADERS = \
 	src/tests/surfacing_tests/surfacing_tests.h \
 	src/tests/surround_tests/surround_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \
+	src/tests/system_layout_tests/system_layout_tests.h \
+	src/tests/system_names_tests/system_names_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/takes_tests/takes_tests.h \

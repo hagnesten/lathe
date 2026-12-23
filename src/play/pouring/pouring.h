@@ -41,7 +41,7 @@ namespace play {
 
 	struct pour_liquid {
 
-		lathe::liquid_3d what;
+		lathe::drops_3d what;
 		physics::flow_rule rule;
 		physics::pose place;
 		stock::vector3 size;

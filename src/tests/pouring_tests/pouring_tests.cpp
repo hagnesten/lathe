@@ -13,12 +13,12 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
-world::entity tests::pouring_add ( world::world& game, stock::vector3d at, const lathe::liquid_3d& how ) {
+world::entity tests::pouring_add ( world::world& game, stock::vector3d at, const lathe::drops_3d& how ) {
 
 	world::entity one = world::world_create ( game );
 
 	surfaces_give ( game, one, game.types.position, &at, sizeof ( at ) );
-	surfaces_give ( game, one, game.types.liquid_3d, &how, sizeof ( how ) );
+	surfaces_give ( game, one, game.types.drops_3d, &how, sizeof ( how ) );
 
 	return one;
 
@@ -93,7 +93,7 @@ void tests::pouring_fills_its_box ( check& report ) {
 
 	draping_bench bench;
 	world::world& game = bench.bodies.game;
-	lathe::liquid_3d how;
+	lathe::drops_3d how;
 
 	bodies_bench_start ( bench.bodies );
 	pouring_tank ( game, 100.0, 0.5f );
@@ -108,9 +108,9 @@ void tests::pouring_fills_its_box ( check& report ) {
 	report.close ( static_cast < double > ( pouring_liters ( game, whole ) ), 400.0, 0.01, "a meter around the tank reads what was poured" );
 	report.close ( static_cast < double > ( pouring_liters ( game, low ) ), 200.0, 25.0, "and one around its lower half reads half" );
 	how.most = 150;
-	surfaces_give ( game, water, game.types.liquid_3d, &how, sizeof ( how ) );
+	surfaces_give ( game, water, game.types.drops_3d, &how, sizeof ( how ) );
 	how.size = { 0.5f, 0.4f, 1.0f };
-	surfaces_give ( game, water, game.types.liquid_3d, &how, sizeof ( how ) );
+	surfaces_give ( game, water, game.types.drops_3d, &how, sizeof ( how ) );
 	bodies_run ( bench.bodies, 1 );
 	report.same ( pouring_count ( game, water ), 150, "another size fills it anew, with no more drops than allowed" );
 
@@ -120,7 +120,7 @@ void tests::pouring_runs_from_a_spout ( check& report ) {
 
 	draping_bench bench;
 	world::world& game = bench.bodies.game;
-	lathe::liquid_3d how;
+	lathe::drops_3d how;
 
 	bodies_bench_start ( bench.bodies );
 	pouring_tank ( game, 0.0, 0.4f );
@@ -142,7 +142,7 @@ void tests::pouring_keeps_a_stream_together ( check& report ) {
 
 	draping_bench bench;
 	world::world& game = bench.bodies.game;
-	lathe::liquid_3d how;
+	lathe::drops_3d how;
 	stock::list < play::pour > all;
 	float widest = 0.0f;
 	float lowest = 0.0f;
@@ -169,7 +169,7 @@ void tests::pouring_drains_and_dries ( check& report ) {
 
 	draping_bench bench;
 	world::world& game = bench.bodies.game;
-	lathe::liquid_3d how;
+	lathe::drops_3d how;
 
 	bodies_bench_start ( bench.bodies );
 	pouring_tank ( game, 0.0, 0.5f );
@@ -183,7 +183,7 @@ void tests::pouring_drains_and_dries ( check& report ) {
 	report.close ( static_cast < double > ( pouring_count ( game, water ) ), 180.0, 12.0, "a drain takes 60 liters a second" );
 	bodies_run ( bench.bodies, 600 );
 	report.expect ( pouring_count ( game, water ) < 110, stock::writer ( ).add ( "until the last layer lies out of its reach, " ).number ( pouring_count ( game, water ) ).add ( " drops" ).get ( ) );
-	world::cells_edit < lathe::liquid_3d > ( game, water, game.types.liquid_3d )->keep = 1.0f;
+	world::cells_edit < lathe::drops_3d > ( game, water, game.types.drops_3d )->keep = 1.0f;
 	bodies_run ( bench.bodies, 62 );
 	report.same ( pouring_count ( game, water ), 0, "and what is left dries up" );
 
@@ -193,7 +193,7 @@ void tests::pouring_lifts_bodies_and_sleeps ( check& report ) {
 
 	draping_bench bench;
 	world::world& game = bench.bodies.game;
-	lathe::liquid_3d how;
+	lathe::drops_3d how;
 	stock::list < play::pour > all;
 
 	bodies_bench_start ( bench.bodies );
@@ -219,7 +219,7 @@ void tests::pouring_gives_the_same_bits_however_it_runs ( check& report ) {
 
 	draping_bench bench;
 	world::world& game = bench.bodies.game;
-	lathe::liquid_3d how;
+	lathe::drops_3d how;
 	jobs::pool workers;
 	world::snapshot halfway;
 
@@ -261,7 +261,7 @@ void tests::pouring_is_drawn_and_outlined ( check& report ) {
 
 	draping_bench bench;
 	world::world& game = bench.bodies.game;
-	lathe::liquid_3d how;
+	lathe::drops_3d how;
 	stock::list < graphics::mesh_item > items;
 	stock::list < stock::vector3d > lines;
 	physics::bounds box;
@@ -316,7 +316,7 @@ void tests::pouring_is_made_by_an_action ( check& report ) {
 
 	world::entity one = world::scenes_find ( bench.game, workshop::actions_id ( pool.value.get ( ) ) );
 
-	report.expect ( bench.doc.at == steps + 1 && world::world_has ( bench.game, one, bench.game.types.liquid_3d ), "a pool is one step" );
+	report.expect ( bench.doc.at == steps + 1 && world::world_has ( bench.game, one, bench.game.types.drops_3d ), "a pool is one step" );
 
 	workshop::action_result spout = workshop::actions_command ( registry, at, stock::writer ( ).add ( "liquid_add kind=spout id=" ).add ( pool.value ).get ( ) );
 

@@ -781,25 +781,25 @@ namespace world {
 	};
 
 	template < >
-	inline constexpr field_row rows_fields < lathe::liquid_3d > [ ] = {
+	inline constexpr field_row rows_fields < lathe::drops_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::liquid_3d, size, .least = 0.0, .tip = "The box around its entity it fills when it appears, in meters; 0 for none, when only spouts pour it" ),
-		ROWS_FIELD ( lathe::liquid_3d, spacing, .least = 0.01, .tip = "How far its drops lie apart, in meters; half as far shows finer and takes eight times as many" ),
-		ROWS_FIELD ( lathe::liquid_3d, most, .least = 0.0, .most = 65536.0, .tip = "The most drops there are at once; a full liquid fills and pours no more" ),
-		ROWS_FIELD ( lathe::liquid_3d, keep, .least = 0.0, .tip = "Seconds until a drop dries up; 0 keeps them" ),
-		ROWS_FIELD ( lathe::liquid_3d, color, .color = true, .tip = "The last number is how much it hides what is behind it" ),
-		ROWS_FIELD ( lathe::liquid_3d, metal, .least = 0.0, .most = 1.0 ),
-		ROWS_FIELD ( lathe::liquid_3d, rough, .least = 0.0, .most = 1.0 ),
-		ROWS_FIELD ( lathe::liquid_3d, density, .least = 0.001, .tip = "Kilograms a cubic meter: 1000 water, 900 oil, 1400 honey; what is lighter floats" ),
-		ROWS_FIELD ( lathe::liquid_3d, thick, .least = 0.0, .tip = "How fast drops side by side take on one speed, per second: 1 water, 20 oil, 200 honey" ),
-		ROWS_FIELD ( lathe::liquid_3d, cling, .least = 0.0, .tip = "How hard drops pull each other together, in meters a second squared; draws small amounts into beads" ),
-		ROWS_FIELD ( lathe::liquid_3d, friction, .least = 0.0, .tip = "Two colliders rub with the square root of the product of their frictions" ),
-		ROWS_FIELD ( lathe::liquid_3d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
-		ROWS_FIELD ( lathe::liquid_3d, gravity_scale ),
-		ROWS_FIELD ( lathe::liquid_3d, rate, .least = 60.0, .most = 1920.0, .tip = "How many times a second it is solved; more holds deep liquid firmer and costs more" ),
-		ROWS_FIELD ( lathe::liquid_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
-		ROWS_FIELD ( lathe::liquid_3d, collide, .tip = "Rests on and pushes other bodies" ),
-		ROWS_FIELD ( lathe::liquid_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::drops_3d, size, .least = 0.0, .tip = "The box around its entity it fills when it appears, in meters; 0 for none, when only spouts pour it" ),
+		ROWS_FIELD ( lathe::drops_3d, spacing, .least = 0.01, .tip = "How far its drops lie apart, in meters; half as far shows finer and takes eight times as many" ),
+		ROWS_FIELD ( lathe::drops_3d, most, .least = 0.0, .most = 65536.0, .tip = "The most drops there are at once; a full liquid fills and pours no more" ),
+		ROWS_FIELD ( lathe::drops_3d, keep, .least = 0.0, .tip = "Seconds until a drop dries up; 0 keeps them" ),
+		ROWS_FIELD ( lathe::drops_3d, color, .color = true, .tip = "The last number is how much it hides what is behind it" ),
+		ROWS_FIELD ( lathe::drops_3d, metal, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::drops_3d, rough, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::drops_3d, density, .least = 0.001, .tip = "Kilograms a cubic meter: 1000 water, 900 oil, 1400 honey; what is lighter floats" ),
+		ROWS_FIELD ( lathe::drops_3d, thick, .least = 0.0, .tip = "How fast drops side by side take on one speed, per second: 1 water, 20 oil, 200 honey" ),
+		ROWS_FIELD ( lathe::drops_3d, cling, .least = 0.0, .tip = "How hard drops pull each other together, in meters a second squared; draws small amounts into beads" ),
+		ROWS_FIELD ( lathe::drops_3d, friction, .least = 0.0, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::drops_3d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
+		ROWS_FIELD ( lathe::drops_3d, gravity_scale ),
+		ROWS_FIELD ( lathe::drops_3d, rate, .least = 60.0, .most = 1920.0, .tip = "How many times a second it is solved; more holds deep liquid firmer and costs more" ),
+		ROWS_FIELD ( lathe::drops_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::drops_3d, collide, .tip = "Rests on and pushes other bodies" ),
+		ROWS_FIELD ( lathe::drops_3d, spare, .spare = true )
 
 	};
 

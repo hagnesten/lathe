@@ -263,7 +263,7 @@ Soft bodies and cloths pass through each other, and rays and sweeps do not meet 
 
 ![The game view paused: a crate and a ball float in a walled pool, a spout pours honey into a basin and a tap fills another](../media/pouring.png)
 
-A `liquid_3d` is a liquid made of drops: water, oil, honey. It pours, splashes, fills what holds it, runs out through gaps, and carries and pushes other bodies: things lighter than it float at their true depth. **Entity > Liquid** (`liquid_add kind=pool`) makes a pool a meter wide; with `id=@...` it turns the box an entity shows into liquid.
+A `drops_3d` is a liquid made of drops: water, oil, honey. It pours, splashes, fills what holds it, runs out through gaps, and carries and pushes other bodies: things lighter than it float at their true depth. **Entity > Liquid** (`liquid_add kind=pool`) makes a pool a meter wide; with `id=@...` it turns the box an entity shows into liquid.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -283,7 +283,7 @@ A `liquid_3d` is a liquid made of drops: water, oil, honey. It pours, splashes, 
 
 A drop is a liter at a `spacing` of 0.1, and an eighth of one at 0.05: half the spacing shows finer, but takes eight times as many drops. Gaps narrower than a drop let nothing through. A liquid that lies still sleeps until something in it moves.
 
-A `liquid_spout_3d` (`liquid_add kind=spout id=@...`) pours a `liquid_3d`: the one it names, or its own, or the nearest one above it. It pours downward as its entity is turned, so a spout on a tilted entity makes a jet.
+A `liquid_spout_3d` (`liquid_add kind=spout id=@...`) pours a `drops_3d`: the one it names, or its own, or the nearest one above it. It pours downward as its entity is turned, so a spout on a tilted entity makes a jet.
 
 | Field | Default | Meaning |
 | --- | --- | --- |

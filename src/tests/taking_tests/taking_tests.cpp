@@ -49,7 +49,7 @@ void tests::taking_scene ( taking_stage& made, stock::vector3d at ) {
 	world::world& game = made.bodies.game;
 	lathe::breakable_3d how;
 	lathe::cloth_3d cloth;
-	lathe::liquid_3d liquid;
+	lathe::drops_3d liquid;
 
 	surfaces_slab ( game, at.x, at.y - 0.5, at.z, 60.0f, 1.0f, 60.0f );
 	made.group = world::world_create ( game );

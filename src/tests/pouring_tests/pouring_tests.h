@@ -10,7 +10,7 @@
 
 namespace tests {
 
-	world::entity pouring_add ( world::world& game, stock::vector3d at, const lathe::liquid_3d& how );
+	world::entity pouring_add ( world::world& game, stock::vector3d at, const lathe::drops_3d& how );
 
 	world::entity pouring_spout ( world::world& game, stock::vector3d at, world::entity liquid, float flow );
 
