@@ -208,6 +208,8 @@ bool play::play_controls ( play_state& state, const char* text, int32_t size, st
 
 	state.controls = stock::move ( read );
 	state.controlled = true;
+	input::remapping_start ( state.desk, state.controls );
+	state.stage.desk = &state.desk;
 	input::actions_start ( state.controls, state.player );
 	input::actions_start ( state.controls, state.steering );
 
@@ -215,8 +217,24 @@ bool play::play_controls ( play_state& state, const char* text, int32_t size, st
 
 }
 
+void play::play_controls_share ( const play_state& from, play_state& to ) {
+
+	to.controls = from.controls;
+	to.controlled = from.controlled;
+
+	if ( !from.controlled )
+		return;
+
+	input::remapping_start ( to.desk, to.controls );
+	to.desk.shipped = from.desk.shipped;
+	to.stage.desk = &to.desk;
+
+}
+
 void play::play_controls_drop ( play_state& state ) {
 
+	state.stage.desk = nullptr;
+	state.desk = input::remap_desk ( );
 	state.controls = input::action_map ( );
 	state.player = input::action_player ( );
 	state.steering = input::action_player ( );
@@ -296,7 +314,7 @@ void play::play_controls_read ( play_state& state, const input::device_frame* no
 
 	input::device_frame idle;
 	input::device_state ended;
-	const input::device_frame& held = now ? *now : idle;
+	const input::device_frame& held = now && !input::remapping_busy ( state.desk ) ? *now : idle;
 
 	input::moments_state ( held, held.changes.window_start + held.changes.window_length, ended );
 	input::actions_context ( state.controls, state.player, state.stage.styled.steer.blocks.get ( ), state.stage.screens.empty ( ) );

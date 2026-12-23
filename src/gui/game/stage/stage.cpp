@@ -1,4 +1,5 @@
 #include "gui/game/stage/stage.h"
+#include "gui/game/controls/controls.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -81,6 +82,7 @@ void gui::stage_use_sheet ( stage& on, sheet& from ) {
 
 void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float width, float height ) {
 
+	controls_begin ( on );
 	stage_navigate ( on );
 	on.top_at = NODES_NONE;
 	on.said.clear ( );
@@ -123,6 +125,7 @@ void gui::stage_end ( stage& on ) {
 	if ( !on.building )
 		return;
 
+	controls_end ( on );
 	nodes_end ( on.ui );
 	on.building = false;
 	on.disabled = false;
@@ -154,6 +157,9 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 	if ( item.kind == lathe::ui_kind::END )
 		return stage_close ( on );
+
+	if ( item.kind == lathe::ui_kind::CONTROLS )
+		return controls_list ( on, item );
 
 	bool live = stage_live ( on );
 
@@ -195,6 +201,9 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 	}
 
 	const node& one = ui.nodes [ at ];
+
+	if ( clicked && item.kind == lathe::ui_kind::CONTROL )
+		controls_click ( on, item, key );
 
 	out.clicked = clicked;
 	out.hovered = one.hovered;
@@ -314,6 +323,10 @@ int32_t gui::stage_make ( stage& on, const lathe::ui_item& item, const char* key
 		at = progress ( ui, key, item.value, item.index );
 		ui.nodes [ at ].want_width = stage_length ( on, PROGRESS_WIDTH );
 
+	} else if ( item.kind == lathe::ui_kind::CONTROL ) {
+
+		at = controls_make ( on, item, key, clicked, out );
+
 	}
 
 	return at;
@@ -374,10 +387,10 @@ void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, i
 
 const char* gui::stage_kind_class ( lathe::ui_kind kind ) {
 
-	const char* names [ 15 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen" };
+	const char* names [ 16 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button" };
 	int32_t at = static_cast < int32_t > ( kind );
 
-	return at >= 0 && at < 15 ? names [ at ] : nullptr;
+	return at >= 0 && at < 16 ? names [ at ] : nullptr;
 
 }
 
@@ -719,7 +732,7 @@ bool gui::stage_live ( const stage& on ) {
 
 bool gui::stage_steers ( lathe::ui_kind kind ) {
 
-	return kind == lathe::ui_kind::BUTTON || kind == lathe::ui_kind::CHECK || kind == lathe::ui_kind::SLIDER || kind == lathe::ui_kind::FIELD;
+	return kind == lathe::ui_kind::BUTTON || kind == lathe::ui_kind::CHECK || kind == lathe::ui_kind::SLIDER || kind == lathe::ui_kind::FIELD || kind == lathe::ui_kind::CONTROL;
 
 }
 
@@ -728,7 +741,7 @@ void gui::stage_steered ( stage& on, const lathe::ui_item& item, int32_t at, boo
 	context& ui = on.ui;
 	const stage_steer& steer = on.steer;
 
-	if ( item.kind == lathe::ui_kind::BUTTON && steer.confirm ) {
+	if ( ( item.kind == lathe::ui_kind::BUTTON || item.kind == lathe::ui_kind::CONTROL ) && steer.confirm ) {
 
 		clicked = true;
 
@@ -805,6 +818,10 @@ int32_t gui::stage_stack ( stage& on, lathe::ui_verb verb, const char* name ) {
 	} else if ( verb == lathe::ui_verb::BACK ) {
 
 		return on.backed ? 1 : 0;
+
+	} else if ( verb == lathe::ui_verb::RESET ) {
+
+		controls_reset ( on, name );
 
 	}
 

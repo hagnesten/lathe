@@ -432,8 +432,7 @@ bool match::online_connect ( online& of, int64_t now ) {
 
 	own.remembering = false;
 	own.aloud = of.alone->aloud;
-	own.controls = of.alone->controls;
-	own.controlled = of.alone->controlled;
+	play::play_controls_share ( *of.alone, own );
 
 	if ( of.dress )
 		of.dress ( of.given, own );

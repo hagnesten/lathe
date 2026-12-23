@@ -464,6 +464,14 @@ bool input::maps_key ( map_reader& reader, int32_t& out ) {
 	if ( !token || token->kind != stock::lines_kind::TEXT )
 		return maps_fail ( reader, "a key is named in quotes, as \"Space\"" );
 
+	if ( stock::equal ( stock::lines_letters ( *reader.document, token ), MAPS_NO_KEY ) ) {
+
+		out = static_cast < int32_t > ( os::key::NONE );
+
+		return true;
+
+	}
+
 	os::key found = devices_key_named ( stock::lines_letters ( *reader.document, token ) );
 
 	if ( found == os::key::NONE ) {
@@ -488,6 +496,14 @@ bool input::maps_pad_button ( map_reader& reader, int32_t& out ) {
 
 	if ( !maps_word ( reader, name ) )
 		return false;
+
+	if ( name == MAPS_NO_BUTTON ) {
+
+		out = static_cast < int32_t > ( os::pad_button::NONE );
+
+		return true;
+
+	}
 
 	os::pad_button found = os::pad_button_named ( name.get ( ) );
 

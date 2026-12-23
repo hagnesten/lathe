@@ -6,6 +6,8 @@
 #include "input/actions/actions.h"
 
 #define MAPS_VERSION 1
+#define MAPS_NO_KEY "None"
+#define MAPS_NO_BUTTON "none"
 
 namespace input {
 

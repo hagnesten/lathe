@@ -1,4 +1,5 @@
 #include "program/running/running.h"
+#include "ship/controls/controls.h"
 #include "program/commands/commands.h"
 #include "program/capture/capture.h"
 #include "program/dedicated/dedicated.h"
@@ -374,8 +375,16 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 	running_turn turn ( state, frames > 0 );
 	int64_t drawn = 0;
 
-	if ( frames <= 0 )
+	stock::text controls;
+
+	if ( frames <= 0 ) {
+
 		os::pads_reading_start ( pads );
+
+		if ( !program.empty ( ) && ship::controls_path ( stock::text ( stock::path_stem ( program ) ).get ( ), controls ) && !ship::controls_load ( state.play, controls, why ) )
+			dedicated_fail ( "the controls", why );
+
+	}
 
 	while ( !quit ) {
 
@@ -455,6 +464,10 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 
 			graphics::canvas_begin ( paint, width, height );
 			running_picture ( turn, paint, width, height, now );
+
+			if ( !ship::controls_keep ( state, controls ) )
+				dedicated_fail ( "the controls", stock::text ( "cannot be saved" ) );
+
 			graphics::canvas_upload ( paint, list );
 			pass.colors [ 0 ].target = gpu::texture_view ( on, image );
 			pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;

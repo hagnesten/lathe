@@ -53,6 +53,14 @@ bind save key "S" chord key "Left Control"
 
 Reading refuses, with the line, an unknown key, pad button or axis, a bit outside 0 to 31, a dead zone outside 0 to 1, an action named twice, a binding before its action and a context not named yet. A map written and read again writes the same text.
 
-## Rebinding
+## Changing the controls
 
-`input::actions_capture ( before, now, binding )` catches the first key, mouse button or pad button that went down between two frames, or a pad axis pushed past half, with its direction. `input::actions_rebind ( map, action, index, binding )` puts it in place of a binding or after the last one, and the map saves with the new key. A ready-made rebinding screen comes with the interface.
+A player changes the controls in the game itself. `screen.controls ( )` ([interface.md](interface.md#widgets)) adds a list of every action with its key or mouse button and its pad button side by side, and `screen.control ( "dash" )` adds one of them to a screen of your own.
+
+A click on a control makes it wait for a press, and the next key, button or stick that fits takes its place, even one that was down and up again between two frames. Until the press has been let go, the game and its menus get no input, so a new fire key does not fire. Escape stops the waiting, and so does a button of the other device: a pad button while a key is awaited, a key or mouse button while the pad is.
+
+A control that another action of the same context already uses is not taken away. The list names the action that has it and offers Swap, which trades the two, and Cancel. Keys and mouse buttons on one side and the pad on the other are changed apart from each other. A stick is changed as a whole and keeps its dead zone, curve and direction; mouse movement is not in the list.
+
+A shipped game saves what the player changed as `controls.actions` in its settings folder and reads it when it starts. The file holds only the actions that differ, in the format above, so an update of the game can change everything the player left alone. In it `"None"` stands for no key and `none` for no pad button. A file that does not read is reported and the game's own controls stay. In the editor the changes last until the project is closed.
+
+`input::remap_desk` (`src/input/remapping`) is what the widgets work on: `remapping_wait` picks the control, `remapping_listen` looks through a frame's changes for the press, `remapping_swap`, `remapping_cancel` and `remapping_reset` answer, and `remapping_changes` and `remapping_read` write and read the differences.

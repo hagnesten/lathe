@@ -10,6 +10,7 @@
 #include "gui/skins/skins.h"
 #include "gui/game/sheet/sheet.h"
 #include "gui/languages/strings/strings.h"
+#include "input/remapping/remapping.h"
 #include "sdk/lathe/lathe.h"
 
 #define STAGE_PRESSES_MOST 32
@@ -103,6 +104,8 @@ namespace gui {
 		bool traced = true;
 		stock::list < stage_trace > traces;
 		stock::list < int32_t > trace_open;
+		input::remap_desk* desk = nullptr;
+		bool catching = false;
 
 	};
 

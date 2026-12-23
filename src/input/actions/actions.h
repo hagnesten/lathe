@@ -157,8 +157,4 @@ namespace input {
 
 	float actions_shape ( float value, float dead, float curve );
 
-	bool actions_capture ( const device_state& before, const device_state& now, binding& out );
-
-	bool actions_rebind ( action_map& map, const char* name, int32_t index, const binding& made );
-
 }

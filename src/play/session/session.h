@@ -16,6 +16,7 @@
 #include "gui/game/stage/stage.h"
 #include "jobs/pool/pool.h"
 #include "input/actions/actions.h"
+#include "input/remapping/remapping.h"
 #include "input/devices/devices.h"
 #include "play/asking/asking.h"
 #include "play/storing/storing.h"
@@ -85,6 +86,7 @@ namespace play {
 		int64_t lost_changes = 0;
 		stock::text problem;
 		input::action_map controls;
+		input::remap_desk desk;
 		input::action_player player;
 		input::action_player steering;
 		bool controlled = false;
@@ -129,6 +131,8 @@ namespace play {
 	bool play_open ( play_state& state, const uint8_t* bytes, int32_t size, const stock::list < code::module_entry >& modules, bool fresh );
 
 	bool play_controls ( play_state& state, const char* text, int32_t size, stock::text& why );
+
+	void play_controls_share ( const play_state& from, play_state& to );
 
 	void play_controls_drop ( play_state& state );
 

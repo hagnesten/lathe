@@ -24,8 +24,6 @@ namespace tests {
 
 	void actions_fill_the_input_resource ( check& report );
 
-	void actions_capture_for_rebinding ( check& report );
-
 	void actions_tests ( suite& into );
 
 }

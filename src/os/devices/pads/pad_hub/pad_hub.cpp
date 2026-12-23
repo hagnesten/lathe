@@ -178,6 +178,7 @@ void os::pads_report ( pad_hub& hub, const pad_seat& seat, int64_t time ) {
 	made.time = time;
 	made.seat = static_cast < int32_t > ( &seat - hub.seats );
 	made.connected = seat.connected;
+	made.family = seat.info.family;
 	made.state = seat.now;
 	hub.reports.push ( made );
 

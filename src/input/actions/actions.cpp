@@ -356,7 +356,7 @@ float input::actions_pad_axis ( const device_state& now, int32_t pad, int32_t ax
 
 bool input::actions_pad_button ( const device_state& now, int32_t pad, int32_t button ) {
 
-	for ( int32_t i = 0; i < DEVICES_PADS; i++ )
+	for ( int32_t i = 0; i < DEVICES_PADS && button >= 0; i++ )
 		if ( now.connected [ i ] && ( pad == ACTIONS_ANY_PAD || pad == i ) && os::pad_held ( now.pads [ i ], static_cast < os::pad_button > ( button ) ) )
 			return true;
 
@@ -398,94 +398,5 @@ float input::actions_shape ( float value, float dead, float curve ) {
 		scaled = stock::pow ( scaled, curve );
 
 	return value < 0.0f ? -scaled : scaled;
-
-}
-
-bool input::actions_capture ( const device_state& before, const device_state& now, binding& out ) {
-
-	for ( int32_t i = 1; i < DEVICES_KEYS; i++ ) {
-
-		if ( now.keys [ i ] && !before.keys [ i ] ) {
-
-			out = binding ( );
-			out.source = bind_source::KEY;
-			out.codes [ 0 ] = i;
-
-			return true;
-
-		}
-
-	}
-
-	for ( int32_t i = 0; i < DEVICES_MOUSE; i++ ) {
-
-		if ( now.mouse [ i ] && !before.mouse [ i ] ) {
-
-			out = binding ( );
-			out.source = bind_source::MOUSE;
-			out.codes [ 0 ] = i;
-
-			return true;
-
-		}
-
-	}
-
-	for ( int32_t p = 0; p < DEVICES_PADS; p++ ) {
-
-		if ( !now.connected [ p ] )
-			continue;
-
-		uint64_t fresh = now.pads [ p ].buttons & ~( before.connected [ p ] ? before.pads [ p ].buttons : 0ull );
-
-		for ( int32_t b = 0; b < static_cast < int32_t > ( os::pad_button::COUNT ) && fresh; b++ ) {
-
-			if ( !( fresh & ( 1ull << b ) ) )
-				continue;
-
-			out = binding ( );
-			out.source = bind_source::PAD_BUTTON;
-			out.codes [ 0 ] = b;
-
-			return true;
-
-		}
-
-		for ( int32_t a = 0; a < static_cast < int32_t > ( os::pad_axis::COUNT ); a++ ) {
-
-			float was = before.connected [ p ] ? before.pads [ p ].axes [ a ] : 0.0f;
-			float is = now.pads [ p ].axes [ a ];
-
-			if ( stock::abs ( is ) < 0.5f || stock::abs ( was ) >= 0.5f )
-				continue;
-
-			out = binding ( );
-			out.source = bind_source::PAD_AXIS;
-			out.codes [ 0 ] = a;
-			out.scale = is < 0.0f ? -1.0f : 1.0f;
-
-			return true;
-
-		}
-
-	}
-
-	return false;
-
-}
-
-bool input::actions_rebind ( action_map& map, const char* name, int32_t index, const binding& made ) {
-
-	int32_t found = actions_find ( map, name );
-
-	if ( found < 0 || index < 0 || index > map.actions [ found ].bindings.count ( ) )
-		return false;
-
-	if ( index == map.actions [ found ].bindings.count ( ) )
-		map.actions [ found ].bindings.push ( made );
-	else
-		map.actions [ found ].bindings [ index ] = made;
-
-	return true;
 
 }

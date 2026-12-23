@@ -308,47 +308,6 @@ void tests::actions_fill_the_input_resource ( check& report ) {
 
 }
 
-void tests::actions_capture_for_rebinding ( check& report ) {
-
-	input::action_map map;
-	input::device_frame before;
-	input::device_frame now;
-	input::binding caught;
-
-	if ( !report.expect ( actions_load ( map ), "the sample map reads" ) )
-		return;
-
-	report.expect ( !input::actions_capture ( before, now, caught ), "nothing new, nothing caught" );
-
-	actions_press ( now, "K", true );
-	report.expect ( input::actions_capture ( before, now, caught ) && caught.source == input::bind_source::KEY && caught.codes [ 0 ] == static_cast < int32_t > ( input::devices_key_named ( "K" ) ), "a key that went down is caught" );
-
-	before = now;
-	now.connected [ 1 ] = true;
-	os::pad_press ( now.pads [ 1 ], os::pad_button::NORTH, true );
-	report.expect ( input::actions_capture ( before, now, caught ) && caught.source == input::bind_source::PAD_BUTTON && caught.codes [ 0 ] == static_cast < int32_t > ( os::pad_button::NORTH ), "a pad button that went down is caught" );
-
-	before = now;
-	now.pads [ 1 ].axes [ static_cast < int32_t > ( os::pad_axis::LEFT_Y ) ] = -0.9f;
-	report.expect ( input::actions_capture ( before, now, caught ) && caught.source == input::bind_source::PAD_AXIS && caught.scale == -1.0f, "an axis pushed past half is caught with its direction" );
-
-	actions_press ( now, "K", true );
-	before = input::device_frame ( );
-	before.connected [ 1 ] = true;
-	before.pads [ 1 ] = now.pads [ 1 ];
-	actions_press ( before, "K", true );
-	now = before;
-	actions_press ( now, "L", true );
-	report.expect ( input::actions_capture ( before, now, caught ) && input::actions_rebind ( map, "dash", 0, caught ), "a caught key rebinds an action" );
-
-	stock::lines_writer written;
-
-	input::maps_write ( map, written );
-	report.expect ( stock::text ( written.out.get ( ) ).find ( "bind dash key \"L\"" ) >= 0 && stock::text ( written.out.get ( ) ).find ( "bind dash key \"Space\"" ) < 0, "and the map saves with the new key" );
-	report.expect ( !input::actions_rebind ( map, "nothing", 0, caught ) && !input::actions_rebind ( map, "dash", 9, caught ), "rebinding a missing action or place is refused" );
-
-}
-
 void tests::actions_tests ( suite& into ) {
 
 	into.add ( "actions_read_and_write_back", actions_read_and_write_back );
@@ -357,6 +316,5 @@ void tests::actions_tests ( suite& into ) {
 	into.add ( "actions_press_hold_and_tap", actions_press_hold_and_tap );
 	into.add ( "actions_follow_chords_and_contexts", actions_follow_chords_and_contexts );
 	into.add ( "actions_fill_the_input_resource", actions_fill_the_input_resource );
-	into.add ( "actions_capture_for_rebinding", actions_capture_for_rebinding );
 
 }

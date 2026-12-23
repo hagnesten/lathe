@@ -320,6 +320,7 @@
 #include "tests/registry_tests/registry_tests.h"
 #include "tests/rehearsing_tests/rehearsing_tests.h"
 #include "tests/relay_tests/relay_tests.h"
+#include "tests/remapping_tests/remapping_tests.h"
 #include "tests/remarks_tests/remarks_tests.h"
 #include "tests/repeating_tests/repeating_tests.h"
 #include "tests/repeats_tests/repeats_tests.h"
@@ -805,6 +806,7 @@ void tests::areas_add ( suite& into ) {
 	registry_tests ( into );
 	rehearsing_tests ( into );
 	relay_tests ( into );
+	remapping_tests ( into );
 	remarks_tests ( into );
 	repeating_tests ( into );
 	repeats_tests ( into );

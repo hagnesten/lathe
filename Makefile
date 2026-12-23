@@ -494,6 +494,7 @@ SOURCES = \
 	src/graphics/turning/turning.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
+	src/gui/game/controls/controls.cpp \
 	src/gui/game/focus/focus.cpp \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
@@ -593,6 +594,7 @@ SOURCES = \
 	src/input/maps/maps.cpp \
 	src/input/moments/moments.cpp \
 	src/input/pressing/pressing.cpp \
+	src/input/remapping/remapping.cpp \
 	src/input/stamps/stamps.cpp \
 	src/jobs/crew/crew.cpp \
 	src/jobs/gang/gang.cpp \
@@ -1101,6 +1103,7 @@ SOURCES = \
 	src/shade/syntax/syntax.cpp \
 	src/shade/types/types.cpp \
 	src/ship/bundle/bundle.cpp \
+	src/ship/controls/controls.cpp \
 	src/ship/fetching/fetching.cpp \
 	src/ship/history/history.cpp \
 	src/ship/manifest/manifest.cpp \
@@ -1600,6 +1603,7 @@ SOURCES = \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/rehearsing_tests/rehearsing_tests.cpp \
 	src/tests/relay_tests/relay_tests.cpp \
+	src/tests/remapping_tests/remapping_tests.cpp \
 	src/tests/remarks_tests/remarks_tests.cpp \
 	src/tests/repeating_tests/repeating_tests.cpp \
 	src/tests/repeats_tests/repeats_tests.cpp \
@@ -2518,6 +2522,7 @@ HEADERS = \
 	src/graphics/turning/turning.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
+	src/gui/game/controls/controls.h \
 	src/gui/game/focus/focus.h \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
@@ -2619,6 +2624,7 @@ HEADERS = \
 	src/input/maps/maps.h \
 	src/input/moments/moments.h \
 	src/input/pressing/pressing.h \
+	src/input/remapping/remapping.h \
 	src/input/stamps/stamps.h \
 	src/jobs/crew/crew.h \
 	src/jobs/gang/gang.h \
@@ -3135,6 +3141,7 @@ HEADERS = \
 	src/shade/syntax/syntax.h \
 	src/shade/types/types.h \
 	src/ship/bundle/bundle.h \
+	src/ship/controls/controls.h \
 	src/ship/fetching/fetching.h \
 	src/ship/history/history.h \
 	src/ship/manifest/manifest.h \
@@ -3648,6 +3655,7 @@ HEADERS = \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/rehearsing_tests/rehearsing_tests.h \
 	src/tests/relay_tests/relay_tests.h \
+	src/tests/remapping_tests/remapping_tests.h \
 	src/tests/remarks_tests/remarks_tests.h \
 	src/tests/repeating_tests/repeating_tests.h \
 	src/tests/repeats_tests/repeats_tests.h \

@@ -30,6 +30,7 @@ void input::devices_pad_reported ( const os::pad_report& one, int64_t time, devi
 	devices_pad ( out.pads [ one.seat ], one.state, one.seat, time, out.changes );
 	out.pads [ one.seat ] = one.state;
 	out.connected [ one.seat ] = one.connected;
+	out.families [ one.seat ] = one.family;
 
 }
 

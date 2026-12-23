@@ -154,12 +154,8 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 			guest->own.remembering = false;
 
-			if ( setup.first ) {
-
-				guest->own.controls = setup.first->controls;
-				guest->own.controlled = setup.first->controlled;
-
-			}
+			if ( setup.first )
+				play::play_controls_share ( *setup.first, guest->own );
 
 		}
 

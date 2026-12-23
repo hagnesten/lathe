@@ -1585,6 +1585,9 @@
     <Filter Include="src\gui\game">
       <UniqueIdentifier>{B4B17427-05CE-20FB-A2F5-B4630F2F6330}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\controls">
+      <UniqueIdentifier>{08E73E7B-8735-65E8-137E-6EBF32F9ADD7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\game\focus">
       <UniqueIdentifier>{1615DE9A-7407-4070-9B80-F7A571C682E1}</UniqueIdentifier>
     </Filter>
@@ -1917,6 +1920,9 @@
     </Filter>
     <Filter Include="src\input\pressing">
       <UniqueIdentifier>{DC23EA26-8DD1-6216-D41F-A67442F4C15E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\input\remapping">
+      <UniqueIdentifier>{335F3CE0-90F0-346F-E9EF-F447243EDF36}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\input\stamps">
       <UniqueIdentifier>{9A85DE06-3365-157F-00DC-C6815D1938D0}</UniqueIdentifier>
@@ -3613,6 +3619,9 @@
     <Filter Include="src\ship\bundle">
       <UniqueIdentifier>{419E8D89-C284-9BC3-17BE-00DD82BD6AC5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ship\controls">
+      <UniqueIdentifier>{4905EB87-2ACF-06D8-53D7-90D07A685D9B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ship\fetching">
       <UniqueIdentifier>{BEE56CD4-A649-405E-68BA-37E84CECB11B}</UniqueIdentifier>
     </Filter>
@@ -5247,6 +5256,9 @@
     </Filter>
     <Filter Include="src\tests\relay_tests">
       <UniqueIdentifier>{32C1D4ED-2FE7-1118-19C8-C5803696787C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\remapping_tests">
+      <UniqueIdentifier>{3FE5A1CD-4880-3583-0B88-90D3EEE8C667}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\remarks_tests">
       <UniqueIdentifier>{B276E0D9-39B1-2561-F05D-0DDC363C96AB}</UniqueIdentifier>
@@ -8034,6 +8046,9 @@
     <ClCompile Include="src\gui\audit\audit.cpp">
       <Filter>src\gui\audit</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\controls\controls.cpp">
+      <Filter>src\gui\game\controls</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\game\focus\focus.cpp">
       <Filter>src\gui\game\focus</Filter>
     </ClCompile>
@@ -8330,6 +8345,9 @@
     </ClCompile>
     <ClCompile Include="src\input\pressing\pressing.cpp">
       <Filter>src\input\pressing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input\remapping\remapping.cpp">
+      <Filter>src\input\remapping</Filter>
     </ClCompile>
     <ClCompile Include="src\input\stamps\stamps.cpp">
       <Filter>src\input\stamps</Filter>
@@ -9776,6 +9794,9 @@
     </ClCompile>
     <ClCompile Include="src\ship\bundle\bundle.cpp">
       <Filter>src\ship\bundle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ship\controls\controls.cpp">
+      <Filter>src\ship\controls</Filter>
     </ClCompile>
     <ClCompile Include="src\ship\fetching\fetching.cpp">
       <Filter>src\ship\fetching</Filter>
@@ -11273,6 +11294,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\relay_tests\relay_tests.cpp">
       <Filter>src\tests\relay_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\remapping_tests\remapping_tests.cpp">
+      <Filter>src\tests\remapping_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\remarks_tests\remarks_tests.cpp">
       <Filter>src\tests\remarks_tests</Filter>
@@ -14024,6 +14048,9 @@
     <ClInclude Include="src\gui\audit\audit.h">
       <Filter>src\gui\audit</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\game\controls\controls.h">
+      <Filter>src\gui\game\controls</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\game\focus\focus.h">
       <Filter>src\gui\game\focus</Filter>
     </ClInclude>
@@ -14326,6 +14353,9 @@
     </ClInclude>
     <ClInclude Include="src\input\pressing\pressing.h">
       <Filter>src\input\pressing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\remapping\remapping.h">
+      <Filter>src\input\remapping</Filter>
     </ClInclude>
     <ClInclude Include="src\input\stamps\stamps.h">
       <Filter>src\input\stamps</Filter>
@@ -15835,6 +15865,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\bundle\bundle.h">
       <Filter>src\ship\bundle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\controls\controls.h">
+      <Filter>src\ship\controls</Filter>
     </ClInclude>
     <ClInclude Include="src\ship\fetching\fetching.h">
       <Filter>src\ship\fetching</Filter>
@@ -17374,6 +17407,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\relay_tests\relay_tests.h">
       <Filter>src\tests\relay_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\remapping_tests\remapping_tests.h">
+      <Filter>src\tests\remapping_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\remarks_tests\remarks_tests.h">
       <Filter>src\tests\remarks_tests</Filter>

@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 87u
+#define LATHE_SDK_VERSION 100u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -3417,7 +3417,9 @@ namespace lathe {
 		FIELD,
 		PICTURE,
 		PROGRESS,
-		SCREEN
+		SCREEN,
+		CONTROL,
+		CONTROLS
 
 	};
 
@@ -3427,7 +3429,8 @@ namespace lathe {
 		POP,
 		TOP,
 		BACK,
-		DEPTH
+		DEPTH,
+		RESET
 
 	};
 
@@ -7032,6 +7035,32 @@ namespace lathe {
 			made.index = index;
 			made.value = amount;
 			add ( made );
+
+		}
+
+		bool control ( const char* action, bool pad = false, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::CONTROL;
+			made.key = action;
+			made.index = index;
+			made.value = pad ? 1.0f : 0.0f;
+
+			return add ( made, &got ) && got.value != 0.0f;
+
+		}
+
+		void controls ( const char* key = "controls" ) const {
+
+			open ( ui_kind::CONTROLS, key );
+
+		}
+
+		void controls_reset ( const char* action = nullptr ) const {
+
+			stack ( ui_verb::RESET, action );
 
 		}
 

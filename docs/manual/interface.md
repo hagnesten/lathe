@@ -47,6 +47,9 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 | `field ( key, text, size )` | A one-line text field over the game's own `char` buffer | `true` when Enter or a click elsewhere commits it; the text is cut to `size` without splitting a letter |
 | `picture ( path, width, height )` | A picture from the game's folder | |
 | `progress ( key, amount )` | A bar filled from 0 to 1 | |
+| `control ( action, pad, index )` | A button that shows a control of an action and, clicked, takes the next one pressed ([input.md](input.md#changing-the-controls)). `pad` picks the pad's; `index` counts them: 0 to 3 are left, right, up and down of a stick made of four keys | `true` while it waits for a press or an answer |
+| `controls ( )` | A list of every action's controls, keys and pad side by side, with a button that resets them all; put it in a `scroller` when it may not fit | |
+| `controls_reset ( action )` | Brings back the game's own controls for one action, or for all without a name | |
 
 `label`, `button` and `check` take an optional `index` and `key` after their words. A node's id is its key (its words when no key is given), its index and its parent's id, so two buttons with the same words in one row need different indexes, and a label whose words change every frame (a score) keeps no state anyway.
 
@@ -150,7 +153,7 @@ The editor and a shipped game look at the sheet's file and its font files four t
 
 ## Focus, keyboard and gamepad
 
-Buttons, checks, sliders and fields take focus, so a whole interface works without a mouse:
+Buttons, checks, sliders, fields and controls take focus, so a whole interface works without a mouse:
 
 | Input | Does |
 | --- | --- |
@@ -255,7 +258,7 @@ if ( screen.button ( screen.say ( "menu.resume" ), 0, "resume" ) )
 	screen.press ( "resume" );
 ```
 
-`say ( key, ... )` takes up to three arguments: whole numbers, fractions or words. `plural ( key, count, ... )` picks the form by the count, which is also `{0}`, with the language's own rule: English and German say one for 1, French one for 0 and 1, Russian and Ukrainian one, few and many by the last digits, Polish, Czech and Slovak their own, Arabic all six, and Japanese, Chinese, Korean, Thai and Vietnamese never change. The text returned stays good until the frame ends. Give a widget whose words come from a table a key of its own, as above, so it keeps its id, and with it its focus and state, when the language changes.
+`say ( key, ... )` takes up to three arguments: whole numbers, fractions or words. `plural ( key, count, ... )` picks the form by the count, which is also `{0}`, with the language's own rule: English and German say one for 1, French one for 0 and 1, Russian and Ukrainian one, few and many by the last digits, Polish, Czech and Slovak their own, Arabic all six, and Japanese, Chinese, Korean, Thai and Vietnamese never change. The text returned stays good until the frame ends. The controls list takes its words from `controls.keyboard`, `controls.controller`, `controls.reset`, `controls.press_key`, `controls.press_button`, `controls.unset`, `controls.taken` (`{0}` is the control, `{1}` the action), `controls.swap_with`, `controls.swap`, `controls.cancel`, the sides `controls.left`, `right`, `up`, `down`, `less` and `more`, and each action's name from `controls.` and the name, all in English when no table has them. Give a widget whose words come from a table a key of its own, as above, so it keeps its id, and with it its focus and state, when the language changes.
 
 A key the current language lacks falls back to the project's language, and one no table has says itself; both are listed once each in the stage's `languages.missing`. `language ( "fr" )` switches the language from game code and returns the one in use (`language ( )` only returns it), and the `game_language language=fr` action switches it from the editor, the console or MCP. Tables are read when the game starts; a table that does not read is left out and its problem, with its line, is kept in the stage's `strings_problem`. Shipping copies the tables to `strings` beside the game.
 

@@ -27,6 +27,7 @@ namespace os {
 		int64_t time = 0;
 		int32_t seat = 0;
 		bool connected = false;
+		pad_family family = pad_family::GENERIC;
 		pad_state state;
 
 	};

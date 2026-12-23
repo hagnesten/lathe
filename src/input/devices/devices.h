@@ -24,6 +24,7 @@ namespace input {
 
 	struct device_frame : device_state {
 
+		os::pad_family families [ DEVICES_PADS ] = { };
 		change_log changes;
 
 	};
