@@ -113,7 +113,7 @@ void tests::tilework_files_say_what_is_wrong ( check& report ) {
 	const char* wrong [ 11 ] [ 2 ] = {
 		{ "", "it is empty" },
 		{ "lathe grains 1\n", "it does not start with lathe tiles 1" },
-		{ "lathe tiles 1\nrule 3\n", "line 2: a line starts with tile, run, blend, fit or join" },
+		{ "lathe tiles 1\nrule 3\n", "line 2: a line starts with tile, run, blend, fit, join or stamp" },
 		{ "lathe tiles 1\ntile 0 open\n", "line 2: a tile is a whole number from 1" },
 		{ "lathe tiles 1\ntile 3 shape 0 0 1 0\n", "line 2: a tile is open, or has a shape of 3 to 8 corners, each an x and a y from 0 to 1" },
 		{ "lathe tiles 1\ntile 3 shape 0 0 1 0 0.2 0.2 0 1\n", "line 2: a shape's corners go around it once, bending the same way at each" },

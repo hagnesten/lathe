@@ -2,6 +2,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/tiles/tiles.h"
+#include "workshop/stamps/stamps.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -36,10 +37,14 @@ workshop::palette_layout workshop::views_palette_layout ( const shell& made, con
 	made_layout.count = cells;
 	made_layout.across = stock::min ( static_cast < int32_t > ( map.columns ), PALETTE_ACROSS_MOST );
 
-	int32_t down = ( cells + made_layout.across - 1 ) / made_layout.across;
+	const play::tilework_rules* rules = play::tiling_rules ( map );
+
+	made_layout.stamps = rules ? stock::min ( rules->stamps.count ( ), PALETTE_STAMPS_MOST ) : 0;
+
+	int32_t down = views_palette_rows ( cells, made_layout.across ) + views_palette_rows ( made_layout.stamps, made_layout.across );
 
 	made_layout.width = PALETTE_PADDING * 2.0f + static_cast < float > ( made_layout.across ) * PALETTE_SWATCH + static_cast < float > ( made_layout.across - 1 ) * PALETTE_GAP;
-	made_layout.height = PALETTE_PADDING * 2.0f + static_cast < float > ( down ) * PALETTE_SWATCH + static_cast < float > ( down - 1 ) * PALETTE_GAP;
+	made_layout.height = PALETTE_PADDING * 2.0f + static_cast < float > ( down ) * PALETTE_SWATCH + static_cast < float > ( down - 1 ) * PALETTE_GAP + ( made_layout.stamps > 0 ? PALETTE_SPLIT : 0.0f );
 	made_layout.x = x + made.look.space;
 	made_layout.y = y + height - made.look.space - made_layout.height;
 	made_layout.shown = made_layout.width + made.look.space * 2.0f <= width && made_layout.height + made.look.space * 2.0f <= height;
@@ -48,16 +53,25 @@ workshop::palette_layout workshop::views_palette_layout ( const shell& made, con
 
 }
 
+int32_t workshop::views_palette_rows ( int32_t cells, int32_t across ) {
+
+	return ( cells + across - 1 ) / across;
+
+}
+
 void workshop::views_palette_swatch ( const palette_layout& layout, int32_t index, float& sx, float& sy ) {
 
+	bool stamp = index >= layout.count;
+
+	index = stamp ? index - layout.count + views_palette_rows ( layout.count, layout.across ) * layout.across : index;
 	sx = layout.x + PALETTE_PADDING + static_cast < float > ( index % layout.across ) * ( PALETTE_SWATCH + PALETTE_GAP );
-	sy = layout.y + PALETTE_PADDING + static_cast < float > ( index / layout.across ) * ( PALETTE_SWATCH + PALETTE_GAP );
+	sy = layout.y + PALETTE_PADDING + static_cast < float > ( index / layout.across ) * ( PALETTE_SWATCH + PALETTE_GAP ) + ( stamp ? PALETTE_SPLIT : 0.0f );
 
 }
 
 int32_t workshop::views_palette_hit ( const palette_layout& layout, float px, float py ) {
 
-	for ( int32_t i = 0; layout.shown && i < layout.count; i++ ) {
+	for ( int32_t i = 0; layout.shown && i < layout.count + layout.stamps; i++ ) {
 
 		float sx = 0.0f;
 		float sy = 0.0f;
@@ -115,7 +129,7 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 	bool in_view = px >= x && py >= y && px < x + width && py < y + height;
 
 	if ( made.scene.brush.tool != BRUSHES_NONE && in_view && !on_palette && views_palette_cell ( made, in, one, x, y, width, height, px, py, cx, cy ) )
-		views_palette_outline ( made, map, placed, cx, cy, paint, x, y, width, height, gui::style_color ( made.look, made.scene.brush.tool == BRUSHES_ERASE ? gui::tone::TEXT : gui::tone::ACCENT ) );
+		views_palette_hover ( made, map, placed, cx, cy, paint, x, y, width, height );
 
 	views_palette_warn ( made, map, layout, paint, x, y, width, height );
 
@@ -143,7 +157,11 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 		center [ 1 ] = sy + PALETTE_SWATCH * 0.5f;
 		graphics::canvas_game_picture ( paint, path, center, size, 0.0f, window, white, false, false, true );
 
-		bool picked = made.scene.brush.tool != BRUSHES_ERASE && made.scene.brush.tile == index + 1;
+		int32_t from = made.scene.brush.sheet_from;
+		int32_t to = views_palette_end ( map, layout, from, hovered );
+		bool dragged = from >= 0 && i % layout.across >= stock::min ( from % layout.across, to % layout.across ) && i % layout.across <= stock::max ( from % layout.across, to % layout.across ) && i / layout.across >= stock::min ( from / layout.across, to / layout.across ) && i / layout.across <= stock::max ( from / layout.across, to / layout.across );
+		const play::tilework_stamp& held = made.scene.brush.stamp;
+		bool picked = from >= 0 ? dragged : made.scene.brush.tool != BRUSHES_ERASE && ( held.cells.empty ( ) ? made.scene.brush.tile == index + 1 : held.name.empty ( ) && held.cells.find ( index + 1 ) >= 0 );
 
 		if ( picked )
 			graphics::canvas_frame ( paint, sx - 1.0f, sy - 1.0f, PALETTE_SWATCH + 2.0f, PALETTE_SWATCH + 2.0f, 2.0f, 2.0f, gui::style_color ( made.look, gui::tone::ACCENT ) );
@@ -151,6 +169,137 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 			graphics::canvas_frame ( paint, sx, sy, PALETTE_SWATCH, PALETTE_SWATCH, 0.0f, 1.0f, gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
 
 	}
+
+	for ( int32_t i = 0; i < layout.stamps; i++ ) {
+
+		const play::tilework_stamp& stamp = play::tiling_rules ( map )->stamps [ i ];
+		float sx = 0.0f;
+		float sy = 0.0f;
+
+		views_palette_swatch ( layout, layout.count + i, sx, sy );
+
+		if ( i == 0 )
+			graphics::canvas_rectangle ( paint, layout.x + PALETTE_PADDING, stock::round ( sy - PALETTE_GAP - PALETTE_SPLIT * 0.5f ), layout.width - PALETTE_PADDING * 2.0f, 1.0f, gui::style_color ( made.look, gui::tone::BORDER ) );
+
+		views_palette_stamp ( map, stamp, paint, sx, sy );
+
+		if ( made.scene.brush.tool != BRUSHES_ERASE && !made.scene.brush.stamp.cells.empty ( ) && made.scene.brush.stamp.name == stamp.name )
+			graphics::canvas_frame ( paint, sx - 1.0f, sy - 1.0f, PALETTE_SWATCH + 2.0f, PALETTE_SWATCH + 2.0f, 2.0f, 2.0f, gui::style_color ( made.look, gui::tone::ACCENT ) );
+		else if ( layout.count + i == hovered )
+			graphics::canvas_frame ( paint, sx, sy, PALETTE_SWATCH, PALETTE_SWATCH, 0.0f, 1.0f, gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
+
+	}
+
+}
+
+void workshop::views_palette_stamp ( const play::tiling_map& map, const play::tilework_stamp& stamp, graphics::canvas& paint, float x, float y ) {
+
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	stock::text path ( map.picture );
+	float side = PALETTE_SWATCH / static_cast < float > ( stock::max ( stamp.width, stamp.height ) );
+	float left = x + ( PALETTE_SWATCH - side * static_cast < float > ( stamp.width ) ) * 0.5f;
+	float top = y + ( PALETTE_SWATCH - side * static_cast < float > ( stamp.height ) ) * 0.5f;
+	const float size [ 2 ] = { side, side };
+
+	for ( int32_t i = 0; i < stamp.cells.count ( ); i++ ) {
+
+		if ( stamp.cells [ i ] == 0 || stamp.cells [ i ] > map.columns * map.rows )
+			continue;
+
+		uint32_t index = stamp.cells [ i ] - 1;
+		const float center [ 2 ] = { left + ( static_cast < float > ( i % stamp.width ) + 0.5f ) * side, top + ( static_cast < float > ( stamp.height - 1 - i / stamp.width ) + 0.5f ) * side };
+		const float window [ 4 ] = { static_cast < float > ( index % map.columns ) / static_cast < float > ( map.columns ), static_cast < float > ( index / map.columns ) / static_cast < float > ( map.rows ), 1.0f / static_cast < float > ( map.columns ), 1.0f / static_cast < float > ( map.rows ) };
+
+		graphics::canvas_game_picture ( paint, path, center, size, 0.0f, window, white, false, false, true );
+
+	}
+
+}
+
+void workshop::views_palette_region ( const shell& made, const play::tiling_map& map, const world::placed_transform& placed, int32_t from_x, int32_t from_y, int32_t across, int32_t down, graphics::canvas& paint, float x, float y, float width, float height, const float* color ) {
+
+	if ( !play::tiling_hex ( map ) ) {
+
+		views_palette_outline ( made, map, placed, from_x, from_y, across, down, paint, x, y, width, height, color );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < across * down; i++ )
+		views_palette_outline ( made, map, placed, from_x + i % across, from_y + i / across, 1, 1, paint, x, y, width, height, color );
+
+}
+
+void workshop::views_palette_hover ( const shell& made, const play::tiling_map& map, const world::placed_transform& placed, int32_t cx, int32_t cy, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	const tile_brush& brush = made.scene.brush;
+	const float* color = gui::style_color ( made.look, brush.tool == BRUSHES_ERASE ? gui::tone::TEXT : gui::tone::ACCENT );
+	int32_t left = cx;
+	int32_t bottom = cy;
+
+	if ( brush.tool == BRUSHES_TAKE && brush.stroking ) {
+
+		left = stock::min ( cx, brush.from_x );
+		bottom = stock::min ( cy, brush.from_y );
+		views_palette_region ( made, map, placed, left, bottom, stock::min ( stock::abs ( cx - brush.from_x ) + 1, TILEWORK_STAMP_SIDE ), stock::min ( stock::abs ( cy - brush.from_y ) + 1, TILEWORK_STAMP_SIDE ), paint, x, y, width, height, color );
+
+		return;
+
+	}
+
+	if ( brush.tool != BRUSHES_PAINT || brush.stamp.cells.empty ( ) || brush.scatter ) {
+
+		views_palette_outline ( made, map, placed, cx, cy, 1, 1, paint, x, y, width, height, color );
+
+		return;
+
+	}
+
+	if ( brush.stroking ) {
+
+		left = stamps_block ( cx, brush.from_x, brush.stamp.width );
+		bottom = stamps_block ( cy, brush.from_y, brush.stamp.height );
+
+	} else {
+
+		stamps_corner ( map, brush.stamp, left, bottom );
+
+	}
+
+	views_palette_region ( made, map, placed, left, bottom, brush.stamp.width, brush.stamp.height, paint, x, y, width, height, color );
+
+}
+
+int32_t workshop::views_palette_end ( const play::tiling_map& map, const palette_layout& layout, int32_t from, int32_t hovered ) {
+
+	int32_t columns = static_cast < int32_t > ( map.columns );
+
+	if ( hovered < 0 || hovered >= layout.count )
+		return from;
+
+	if ( columns == layout.across )
+		return hovered;
+
+	int32_t first = stock::max ( from / layout.across * layout.across, from / columns * columns );
+	int32_t last = stock::min ( first / layout.across * layout.across + layout.across, from / columns * columns + columns ) - 1;
+
+	return stock::clamp ( from / layout.across * layout.across + hovered % layout.across, first, last );
+
+}
+
+void workshop::views_palette_choose ( shell& made, const palette_layout& layout, int32_t from, int32_t to ) {
+
+	int32_t left = stock::min ( from % layout.across, to % layout.across );
+	int32_t top = stock::min ( from / layout.across, to / layout.across );
+	int32_t across = stock::abs ( from % layout.across - to % layout.across ) + 1;
+	int32_t down = stock::abs ( from / layout.across - to / layout.across ) + 1;
+	int32_t first = top * layout.across + left + 1;
+
+	if ( across * down == 1 )
+		shell_act ( made, action_line ( "tiles_pick" ).number ( "tile", first ) );
+	else
+		shell_act ( made, action_line ( "tiles_pick" ).entity ( "id", made.selected ).number ( "tile", first ).number ( "across", across ).number ( "down", down ) );
 
 }
 
@@ -195,15 +344,15 @@ void workshop::views_palette_warn ( const shell& made, const play::tiling_map& m
 
 }
 
-void workshop::views_palette_outline ( const shell& made, const play::tiling_map& map, const world::placed_transform& placed, int32_t cx, int32_t cy, graphics::canvas& paint, float x, float y, float width, float height, const float* color ) {
+void workshop::views_palette_outline ( const shell& made, const play::tiling_map& map, const world::placed_transform& placed, int32_t cx, int32_t cy, int32_t across, int32_t down, graphics::canvas& paint, float x, float y, float width, float height, const float* color ) {
 
 	stock::vector2 corners [ TILEWORK_CORNERS_MOST ];
 	float points [ TILEWORK_CORNERS_MOST ] [ 2 ] = { };
-	int32_t count = play::tiling_outline ( map, 1, 1, corners );
+	int32_t count = play::tiling_outline ( map, across, down, corners );
 	double lx = 0.0;
 	double ly = 0.0;
 
-	play::tiling_middle ( map, cx, cy, lx, ly );
+	play::tiling_middle ( map, cx + ( across - 1 ) * 0.5, cy + ( down - 1 ) * 0.5, lx, ly );
 
 	for ( int32_t c = 0; c < count; c++ ) {
 
@@ -245,9 +394,9 @@ bool workshop::views_palette_input ( shell& made, float x, float y, float width,
 
 			if ( views_palette_cell ( made, in, held, x, y, width, height, ui.pointer.x, ui.pointer.y, cx, cy ) && ( cx != brush.last_x || cy != brush.last_y ) ) {
 
-				uint32_t value = brush.tool == BRUSHES_ERASE ? 0u : brush.tile;
+				if ( brush.tool != BRUSHES_TAKE )
+					brush.painted += tiles_line ( in, held, brush.last_x, brush.last_y, cx, cy, stamps_source ( brush ) );
 
-				brush.painted += brush.last_x >= 0 ? tiles_line ( in, held, brush.last_x, brush.last_y, cx, cy, value ) : ( play::tiling_set ( in, held, cx, cy, value ) ? 1 : 0 );
 				brush.last_x = cx;
 				brush.last_y = cy;
 
@@ -278,14 +427,27 @@ bool workshop::views_palette_input ( shell& made, float x, float y, float width,
 
 	if ( over && views_palette_inside ( layout, ui.pointer.x, ui.pointer.y ) ) {
 
-		int32_t index = started ? views_palette_hit ( layout, ui.pointer.x, ui.pointer.y ) : -1;
+		int32_t index = views_palette_hit ( layout, ui.pointer.x, ui.pointer.y );
 
-		if ( index >= 0 )
-			shell_act ( made, action_line ( "tiles_pick" ).number ( "tile", index + 1 ) );
+		if ( started && index >= layout.count )
+			shell_act ( made, action_line ( "stamp_use" ).entity ( "id", made.selected ).text ( "name", play::tiling_rules ( map )->stamps [ index - layout.count ].name ) );
+		else if ( started )
+			brush.sheet_from = index;
+
+		if ( !ui.pointer.down && brush.sheet_from >= 0 )
+			views_palette_choose ( made, layout, brush.sheet_from, views_palette_end ( map, layout, brush.sheet_from, index ) );
+
+		if ( !ui.pointer.down )
+			brush.sheet_from = -1;
 
 		return true;
 
 	}
+
+	if ( !ui.pointer.down )
+		brush.sheet_from = -1;
+	else if ( brush.sheet_from >= 0 )
+		return true;
 
 	int32_t cx = 0;
 	int32_t cy = 0;
@@ -297,17 +459,24 @@ bool workshop::views_palette_input ( shell& made, float x, float y, float width,
 	brush.before = journal_capture ( in, one, in.types.tile_map_2d );
 	brush.stroking = true;
 	brush.painted = 0;
+	brush.from_x = cx;
+	brush.from_y = cy;
+
+	if ( brush.tool != BRUSHES_TAKE && !brush.stamp.cells.empty ( ) )
+		stamps_corner ( map, brush.stamp, brush.from_x, brush.from_y );
 
 	if ( brush.tool == BRUSHES_FILL ) {
 
-		brush.painted = tiles_flood ( in, one, cx, cy, brush.tile );
+		brush.painted = tiles_flood ( in, one, cx, cy, stamps_source ( brush ) );
 		views_palette_finish ( made, in );
 
 		return true;
 
 	}
 
-	brush.painted = play::tiling_set ( in, one, cx, cy, brush.tool == BRUSHES_ERASE ? 0u : brush.tile ) ? 1 : 0;
+	if ( brush.tool != BRUSHES_TAKE )
+		brush.painted = stamps_dab ( in, one, cx, cy, stamps_source ( brush ) );
+
 	brush.last_x = cx;
 	brush.last_y = cy;
 
@@ -319,6 +488,20 @@ void workshop::views_palette_finish ( shell& made, world::world& in ) {
 
 	tile_brush& brush = made.scene.brush;
 	world::entity held = world::scenes_find ( in, brush.id );
+
+	if ( brush.tool == BRUSHES_TAKE && brush.stroking ) {
+
+		int32_t across = stock::min ( stock::abs ( brush.last_x - brush.from_x ) + 1, TILEWORK_STAMP_SIDE );
+		int32_t down = stock::min ( stock::abs ( brush.last_y - brush.from_y ) + 1, TILEWORK_STAMP_SIDE );
+
+		shell_act ( made, action_line ( "tiles_take" ).entity ( "id", brush.id ).number ( "x", stock::min ( brush.last_x, brush.from_x ) ).number ( "y", stock::min ( brush.last_y, brush.from_y ) ).number ( "width", across ).number ( "height", down ) );
+		brush.stroking = false;
+		brush.last_x = -1;
+		brush.last_y = -1;
+
+		return;
+
+	}
 
 	brush.stroking = false;
 	brush.last_x = -1;
@@ -347,9 +530,9 @@ void workshop::views_palette_tools ( shell& made ) {
 	if ( !in || !views_palette_map ( made, *in ).valid ( ) )
 		return;
 
-	const char* actions [ 3 ] = { "tiles_brush", "tiles_eraser", "tiles_bucket" };
-	const char* titles [ 3 ] = { "Brush", "Eraser", "Fill" };
-	const gui::glyph shapes [ 3 ] = { gui::glyph::BRUSH, gui::glyph::ERASER, gui::glyph::BUCKET };
+	const char* actions [ 4 ] = { "tiles_brush", "tiles_eraser", "tiles_bucket", "tiles_taker" };
+	const char* titles [ 4 ] = { "Brush", "Eraser", "Fill", "Take" };
+	const gui::glyph shapes [ 4 ] = { gui::glyph::BRUSH, gui::glyph::ERASER, gui::glyph::BUCKET, gui::glyph::TAKE };
 	int32_t room = gui::row ( ui, "tiles rule", 0.0f );
 
 	ui.nodes [ room ].padding = 3.0f;
@@ -362,8 +545,11 @@ void workshop::views_palette_tools ( shell& made ) {
 	gui::end ( ui );
 	gui::end ( ui );
 
-	for ( int32_t i = 0; i < 3; i++ )
+	for ( int32_t i = 0; i < 4; i++ )
 		if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], made.scene.brush.tool == i + 1 ) )
 			shell_act ( made, actions [ i ] );
+
+	if ( !made.scene.brush.stamp.cells.empty ( ) && views_space_tool_button ( made, "Scatter", "tiles_scatter", gui::glyph::SCATTER, made.scene.brush.scatter ) )
+		shell_act ( made, "tiles_scatter" );
 
 }

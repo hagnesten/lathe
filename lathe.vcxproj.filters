@@ -5950,6 +5950,9 @@
     <Filter Include="src\tests\squeezing_tests">
       <UniqueIdentifier>{505EFF13-A4C8-43B9-003F-839B56FB3721}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\stamps_tests">
+      <UniqueIdentifier>{9C0AC94E-24C0-CD3B-6A98-C66365BD49C4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stances_tests">
       <UniqueIdentifier>{13DD07D0-FA74-1EC8-3A52-F79CD0639CE4}</UniqueIdentifier>
     </Filter>
@@ -6708,6 +6711,9 @@
     </Filter>
     <Filter Include="src\workshop\splitting">
       <UniqueIdentifier>{426EC5F4-683B-8893-9DBF-EF325128CD3B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\stamps">
+      <UniqueIdentifier>{F923D70A-973A-F595-1483-5CE5D26E40E1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\stances">
       <UniqueIdentifier>{53DA2B5E-B416-F3E0-9AC1-F6041CA81CBC}</UniqueIdentifier>
@@ -12546,6 +12552,9 @@
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp">
       <Filter>src\tests\squeezing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\stamps_tests\stamps_tests.cpp">
+      <Filter>src\tests\stamps_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stances_tests\stances_tests.cpp">
       <Filter>src\tests\stances_tests</Filter>
     </ClCompile>
@@ -13283,6 +13292,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\splitting\splitting.cpp">
       <Filter>src\workshop\splitting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\stamps\stamps.cpp">
+      <Filter>src\workshop\stamps</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\stances\stances.cpp">
       <Filter>src\workshop\stances</Filter>
@@ -19310,6 +19322,9 @@
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h">
       <Filter>src\tests\squeezing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\stamps_tests\stamps_tests.h">
+      <Filter>src\tests\stamps_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\stances_tests\stances_tests.h">
       <Filter>src\tests\stances_tests</Filter>
     </ClInclude>
@@ -20053,6 +20068,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\splitting\splitting.h">
       <Filter>src\workshop\splitting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\stamps\stamps.h">
+      <Filter>src\workshop\stamps</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\stances\stances.h">
       <Filter>src\workshop\stances</Filter>

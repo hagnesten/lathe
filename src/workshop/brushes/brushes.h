@@ -2,11 +2,13 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "play/tilework/tilework.h"
 
 #define BRUSHES_NONE 0
 #define BRUSHES_PAINT 1
 #define BRUSHES_ERASE 2
 #define BRUSHES_FILL 3
+#define BRUSHES_TAKE 4
 #define BRUSHES_WEIGHTS_ADD 0
 #define BRUSHES_WEIGHTS_REMOVE 1
 #define BRUSHES_WEIGHTS_SMOOTH 2
@@ -34,6 +36,11 @@ namespace workshop {
 
 		int32_t tool = BRUSHES_NONE;
 		uint32_t tile = 1;
+		play::tilework_stamp stamp;
+		bool scatter = false;
+		int32_t from_x = 0;
+		int32_t from_y = 0;
+		int32_t sheet_from = -1;
 		bool stroking = false;
 		uint64_t id = 0;
 		stock::text before;

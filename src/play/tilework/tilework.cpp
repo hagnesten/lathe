@@ -138,7 +138,10 @@ const char* play::tilework_line ( const stock::lines_document& read, int32_t lin
 	if ( stock::lines_word_is ( read, line, 0, "join" ) )
 		return tilework_join_line ( read, line, out );
 
-	return "a line starts with tile, run, blend, fit or join";
+	if ( stock::lines_word_is ( read, line, 0, "stamp" ) )
+		return tilework_stamp_line ( read, line, out );
+
+	return "a line starts with tile, run, blend, fit, join or stamp";
 
 }
 
@@ -292,6 +295,74 @@ const char* play::tilework_join_line ( const stock::lines_document& read, int32_
 
 }
 
+const char* play::tilework_stamp_line ( const stock::lines_document& read, int32_t line, tilework_rules& out ) {
+
+	const char* form = "a stamp is its name, how many cells across and down, maybe odd, then its tiles row by row from the top, 0 for none";
+	int64_t width = 0;
+	int64_t height = 0;
+	tilework_stamp made;
+
+	if ( !stock::lines_words ( read, line, 1, made.name ) || made.name.empty ( ) || !stock::lines_whole ( read, line, 2, 1, TILEWORK_STAMP_SIDE, width ) || !stock::lines_whole ( read, line, 3, 1, TILEWORK_STAMP_SIDE, height ) )
+		return form;
+
+	if ( tilework_stamp_find ( out, made.name.get ( ) ) )
+		return "two stamps have the same name";
+
+	made.width = static_cast < int32_t > ( width );
+	made.height = static_cast < int32_t > ( height );
+	made.odd = stock::lines_word_is ( read, line, 4, "odd" );
+	made.cells.fill ( made.width * made.height, 0u );
+
+	int32_t first = made.odd ? 5 : 4;
+
+	if ( stock::lines_tokens ( read, line ) != first + made.cells.count ( ) )
+		return form;
+
+	for ( int32_t i = 0; i < made.cells.count ( ); i++ ) {
+
+		int64_t tile = 0;
+
+		if ( !stock::lines_whole ( read, line, first + i, 0, TILEWORK_TILE_MOST, tile ) )
+			return form;
+
+		made.cells [ ( made.height - 1 - i / made.width ) * made.width + i % made.width ] = static_cast < uint32_t > ( tile );
+
+	}
+
+	out.stamps.push ( stock::move ( made ) );
+
+	return nullptr;
+
+}
+
+const play::tilework_stamp* play::tilework_stamp_find ( const tilework_rules& rules, const char* name ) {
+
+	for ( const tilework_stamp& one : rules.stamps )
+		if ( one.name == name )
+			return &one;
+
+	return nullptr;
+
+}
+
+void play::tilework_stamp_write ( const tilework_stamp& stamp, stock::lines_writer& out ) {
+
+	stock::lines_word ( out, "stamp" );
+	stock::lines_text ( out, stamp.name.get ( ) );
+	stock::lines_integer ( out, stamp.width );
+	stock::lines_integer ( out, stamp.height );
+
+	if ( stamp.odd )
+		stock::lines_word ( out, "odd" );
+
+	for ( int32_t row = stamp.height - 1; row >= 0; row-- )
+		for ( int32_t column = 0; column < stamp.width; column++ )
+			stock::lines_integer ( out, stamp.cells [ row * stamp.width + column ] );
+
+	stock::lines_end ( out );
+
+}
+
 bool play::tilework_convex ( tilework_form& form ) {
 
 	float area = 0.0f;
@@ -430,6 +501,9 @@ void play::tilework_write ( const tilework_rules& rules, stock::lines_writer& ou
 			stock::lines_end ( out );
 
 	}
+
+	for ( const tilework_stamp& stamp : rules.stamps )
+		tilework_stamp_write ( stamp, out );
 
 }
 

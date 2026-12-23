@@ -13,6 +13,7 @@
 #define TILEWORK_ACROSS_MOST 3
 #define TILEWORK_CORNERS_MOST 8
 #define TILEWORK_RATE_MOST 1000.0
+#define TILEWORK_STAMP_SIDE 64
 
 namespace play {
 
@@ -63,6 +64,16 @@ namespace play {
 
 	};
 
+	struct tilework_stamp {
+
+		stock::text name;
+		int32_t width = 0;
+		int32_t height = 0;
+		bool odd = false;
+		stock::list < uint32_t > cells;
+
+	};
+
 	struct tilework_rules {
 
 		stock::list < tilework_run > runs;
@@ -70,6 +81,7 @@ namespace play {
 		stock::list < tilework_blend > blends;
 		stock::list < tilework_fit > fits;
 		stock::list < tilework_tile > tiles;
+		stock::list < tilework_stamp > stamps;
 
 	};
 
@@ -119,6 +131,12 @@ namespace play {
 	const char* tilework_fit_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
 
 	const char* tilework_join_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
+
+	const char* tilework_stamp_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
+
+	const tilework_stamp* tilework_stamp_find ( const tilework_rules& rules, const char* name );
+
+	void tilework_stamp_write ( const tilework_stamp& stamp, stock::lines_writer& out );
 
 	bool tilework_convex ( tilework_form& form );
 

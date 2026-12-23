@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "workshop/actions/actions.h"
+#include "workshop/stamps/stamps.h"
 #include "world/world/world.h"
 
 #define TILES_FILL_MOST 1048576
@@ -31,8 +32,8 @@ namespace workshop {
 
 	bool tiles_tool_set ( action_context& at, int32_t tool, action_result& out );
 
-	int32_t tiles_flood ( world::world& in, world::entity one, int32_t x, int32_t y, uint32_t value );
+	int32_t tiles_flood ( world::world& in, world::entity one, int32_t x, int32_t y, const tile_source& source );
 
-	int32_t tiles_line ( world::world& in, world::entity one, int32_t from_x, int32_t from_y, int32_t to_x, int32_t to_y, uint32_t value );
+	int32_t tiles_line ( world::world& in, world::entity one, int32_t from_x, int32_t from_y, int32_t to_x, int32_t to_y, const tile_source& source );
 
 }

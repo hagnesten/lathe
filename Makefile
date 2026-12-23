@@ -1825,6 +1825,7 @@ SOURCES = \
 	src/tests/spreading_tests/spreading_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/squeezing_tests/squeezing_tests.cpp \
+	src/tests/stamps_tests/stamps_tests.cpp \
 	src/tests/stances_tests/stances_tests.cpp \
 	src/tests/steadying_tests/steadying_tests.cpp \
 	src/tests/step_tests/step_tests.cpp \
@@ -2071,6 +2072,7 @@ SOURCES = \
 	src/workshop/shooting/shooting.cpp \
 	src/workshop/skeletons/skeletons.cpp \
 	src/workshop/splitting/splitting.cpp \
+	src/workshop/stamps/stamps.cpp \
 	src/workshop/stances/stances.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
@@ -4091,6 +4093,7 @@ HEADERS = \
 	src/tests/spreading_tests/spreading_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/squeezing_tests/squeezing_tests.h \
+	src/tests/stamps_tests/stamps_tests.h \
 	src/tests/stances_tests/stances_tests.h \
 	src/tests/steadying_tests/steadying_tests.h \
 	src/tests/step_tests/step_tests.h \
@@ -4339,6 +4342,7 @@ HEADERS = \
 	src/workshop/shooting/shooting.h \
 	src/workshop/skeletons/skeletons.h \
 	src/workshop/splitting/splitting.h \
+	src/workshop/stamps/stamps.h \
 	src/workshop/stances/stances.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \

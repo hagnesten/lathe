@@ -639,13 +639,20 @@ Entity, Placeholder sprite (`entity_create_placeholder kind=... [x= y= pixels= p
 
 ![Painting Ledge's ground: the brush held in the bar, the brick tile picked in the palette, the map's collision boxes in green](../media/tiles.png)
 
-When the selected entity has a `tile_map_2d` ([play.md](play.md#tile-maps)), the bar at the view's top left gains three tools, and a palette of the map's sheet, up to eight tiles across, sits in the bottom left corner. A click on a tile in the palette picks it and takes up the brush. Each tool is an action, so its key, the finder and MCP clients reach it the same way:
+When the selected entity has a `tile_map_2d` ([play.md](play.md#tile-maps)), the bar at the view's top left gains four tools, and a palette of the map's sheet, up to eight tiles across, sits in the bottom left corner. A click on a tile in the palette picks it and takes up the brush; a drag over several takes that part of the sheet as a stamp. Each tool is an action, so its key, the finder and MCP clients reach it the same way:
 
 | Tool | Key | Does |
 | --- | --- | --- |
 | Brush, `tiles_brush` | B | A drag lays the picked tile in every cell the pointer passes, joining the cells between two frames so a fast drag leaves no gaps |
 | Eraser, `tiles_eraser` | D | A drag empties the cells it passes |
 | Fill, `tiles_bucket` | G | A click lays the picked tile over every cell joined side by side to the one clicked that holds the same tile, empty cells included |
+| Take, `tiles_taker` | I | A drag over cells of the map takes them into the brush as a stamp |
+
+#### Stamps
+
+A stamp is up to 64 by 64 tiles laid as one. While the brush holds one, the outline shows where it will lie, a click lays it, a drag repeats it side by side from where the drag began, and the fill lays it as a pattern. Its empty cells leave what is under them. The Scatter button (`tiles_scatter`), shown while a stamp is held, lays one of its tiles in each cell by chance instead, always the same one in the same cell. On hexagons a stamp keeps to rows, or columns, of the kind it was taken from, so its cells stay beside the same neighbors. Turned and flipped tiles are taken as the plain tile. Picking a single tile puts the stamp down.
+
+`stamp_keep id=@... name=hut` writes the stamp in the brush into the map's [rules file](play.md#tile-rules). The palette shows kept stamps under the sheet, the first 32 of them, and a click takes one up. `stamp_use` does the same by name, `stamp_place id=@... name=hut x= y=` lays one without the view as a single step, and `stamp_drop` takes one out of the file. `tiles_take id=@... x= y= width= height=` and `tiles_pick tile= across= down= id=@...` fill the brush without a drag. Changes to the rules file are not undone by Undo.
 
 The cell under the pointer is outlined while a tool is held. Each drag or fill is one undoable step, "Paint tiles", "Erase tiles" or "Fill tiles", that records the map before and after. Choosing a tool again puts it down; so does the move tool (W). While a tool is held over a tile map, clicks paint instead of picking or moving entities. `tiles_pick tile=N` picks a tile by number. The same edits without the view are `tiles_paint id=@... x= y= tile= [width= height=]`, which lays one tile over a rectangle (tile 0 erases), and `tiles_fill id=@... x= y= tile=`. `tiles_rules id=@... path=ground.tiles` starts a [rules file](play.md#tile-maps) for the map, in which tiles can blend with their neighbors, move and get collision shapes; a mistake in that file is shown above the palette with its line. `--act "<action and its arguments>"` runs an action before a shot, as in `--act "tiles_pick tile=3"`; given more than once, the actions run in order.
 

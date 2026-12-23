@@ -440,6 +440,7 @@
 #include "tests/spreading_tests/spreading_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/squeezing_tests/squeezing_tests.h"
+#include "tests/stamps_tests/stamps_tests.h"
 #include "tests/stances_tests/stances_tests.h"
 #include "tests/steadying_tests/steadying_tests.h"
 #include "tests/stencil_tests/stencil_tests.h"
@@ -987,6 +988,7 @@ void tests::areas_add ( suite& into ) {
 	spreading_tests ( into );
 	sprites_tests ( into );
 	squeezing_tests ( into );
+	stamps_tests ( into );
 	stances_tests ( into );
 	steadying_tests ( into );
 	stencil_tests ( into );

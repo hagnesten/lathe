@@ -263,6 +263,7 @@ The brush, the fill, the palette and `solid` work on every grid. A solid cell th
 | `run 9 12 rate 6` | Wherever tile 9 is painted, tiles 9 to 12 are shown in turn, 6 a second, on the game's clock |
 | `tile 3 open` | Tile 3 does not collide on a `solid` map |
 | `tile 4 shape 0 0 1 0 1 1` | Tile 4 collides as this shape: 3 to 8 corners in order around it, bending one way, each an x and a y from 0, 0 at the bottom left of the cell to 1, 1 at the top right. It turns and flips with the tile |
+| `stamp "hut" 3 2 1 2 3 5 0 7` | A stamp for the [editor's brush](editor.md#stamps): its name, how many cells across and down, then its tiles row by row from the top, 0 for an empty cell. `odd` before the tiles marks one taken from an odd row or column of a hexagon map |
 
 Painting any tile of a blend lays the one that fits, and the cells around it change to match. A hexagon has two neighbors above, two beside and two below in `hex_rows`, so its fits read `"11" "11" "11"`; in `hex_columns` it has three above, counting the upper left and right, none beside and three below, `"111" "" "111"`. A file with a mistake is not used, and the palette says which line is wrong and why.
 

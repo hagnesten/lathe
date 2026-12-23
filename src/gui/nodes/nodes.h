@@ -125,7 +125,9 @@ namespace gui {
 		MAGNET,
 		SIDES,
 		DROPPER,
-		WHEELS
+		WHEELS,
+		TAKE,
+		SCATTER
 
 	};
 

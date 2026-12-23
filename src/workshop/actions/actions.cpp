@@ -66,6 +66,7 @@
 #include "workshop/revealing/revealing.h"
 #include "workshop/interfacing/interfacing.h"
 #include "workshop/display/display.h"
+#include "workshop/stamps/stamps.h"
 #include "workshop/tiles/tiles.h"
 #include "workshop/grains/grains.h"
 #include "workshop/sheets/sheets.h"
@@ -997,6 +998,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	whitening_register ( registry );
 	display_register ( registry );
 	tiles_register ( registry );
+	stamps_register ( registry );
 	grains_register ( registry );
 	sheets_register ( registry );
 	layers_register ( registry );

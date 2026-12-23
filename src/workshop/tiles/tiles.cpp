@@ -61,7 +61,12 @@ void workshop::tiles_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = tiles_pick,
-			.arguments = { { .name = "tile", .kind = argument_kind::WHOLE, .tip = "The tile to paint with, from 1", .required = true, .least = 1.0, .most = 65535.0 } }
+			.arguments = {
+				{ .name = "tile", .kind = argument_kind::WHOLE, .tip = "The tile to paint with, from 1", .required = true, .least = 1.0, .most = 65535.0 },
+				{ .name = "across", .kind = argument_kind::WHOLE, .tip = "How many tiles of the sheet to take side by side as a stamp", .fallback = "1", .least = 1.0, .most = TILEWORK_STAMP_SIDE },
+				{ .name = "down", .kind = argument_kind::WHOLE, .tip = "How many of the sheet's rows to take, downward from the tile", .fallback = "1", .least = 1.0, .most = TILEWORK_STAMP_SIDE },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity whose sheet it is, needed for more than one tile" }
+			}
 		},
 		{
 			.name = "tiles_brush",
@@ -214,7 +219,7 @@ bool workshop::tiles_fill ( action_context& at, const action_values& given, acti
 	}
 
 	stock::text before = journal_capture ( *at.doc->in, one, at.doc->in->types.tile_map_2d );
-	int32_t count = tiles_flood ( *at.doc->in, one, static_cast < int32_t > ( x ), static_cast < int32_t > ( y ), static_cast < uint32_t > ( tile ) );
+	int32_t count = tiles_flood ( *at.doc->in, one, static_cast < int32_t > ( x ), static_cast < int32_t > ( y ), { static_cast < uint32_t > ( tile ) } );
 
 	journal_record ( *at.doc, id, at.doc->in->types.tile_map_2d, before, "Fill tiles" );
 	out.message = stock::writer ( ).add ( "filled " ).number ( count ).add ( count == 1 ? " cell" : " cells" ).take ( );
@@ -241,11 +246,42 @@ bool workshop::tiles_rules ( action_context& at, const action_values& given, act
 bool workshop::tiles_pick ( action_context& at, const action_values& given, action_result& out ) {
 
 	int64_t tile = 0;
+	int64_t across = 1;
+	int64_t down = 1;
+	uint64_t id = 0;
+	play::tiling_map map;
+	play::tilework_stamp made;
 
 	tiles_whole ( given, "tile", 1, tile );
-	at.brush->tile = static_cast < uint32_t > ( tile );
+	tiles_whole ( given, "across", 1, across );
+	tiles_whole ( given, "down", 1, down );
 
-	if ( at.brush->tool == BRUSHES_ERASE || at.brush->tool == BRUSHES_NONE )
+	if ( across > 1 || down > 1 ) {
+
+		world::entity one = at.doc ? tiles_map ( at, given, out, id ) : world::entity ( );
+
+		if ( !one.valid ( ) || !play::tiling_read ( *at.doc->in, one, map ) )
+			return false;
+
+		if ( !stamps_sheet ( map, static_cast < uint32_t > ( tile ), static_cast < int32_t > ( across ), static_cast < int32_t > ( down ), made ) ) {
+
+			out.message = stock::writer ( ).add ( "the tiles must be on the sheet, " ).number ( map.columns ).add ( " across and " ).number ( map.rows ).add ( " down" ).take ( );
+
+			return false;
+
+		}
+
+		stamps_hold ( *at.brush, made );
+		out.message = stock::writer ( ).add ( "painting with " ).number ( across ).add ( " by " ).number ( down ).add ( " tiles" ).take ( );
+
+		return true;
+
+	}
+
+	at.brush->tile = static_cast < uint32_t > ( tile );
+	at.brush->stamp = play::tilework_stamp ( );
+
+	if ( at.brush->tool != BRUSHES_FILL )
 		at.brush->tool = BRUSHES_PAINT;
 
 	out.message = stock::writer ( ).add ( "painting with tile " ).number ( tile ).take ( );
@@ -274,7 +310,7 @@ bool workshop::tiles_tool_fill ( action_context& at, const action_values& given,
 
 bool workshop::tiles_tool_set ( action_context& at, int32_t tool, action_result& out ) {
 
-	const char* names [ 4 ] = { "", "the tile brush", "the tile eraser", "the tile fill" };
+	const char* names [ 5 ] = { "", "the tile brush", "the tile eraser", "the tile fill", "the take tool" };
 
 	at.brush->tool = at.brush->tool == tool ? BRUSHES_NONE : tool;
 	out.message = stock::text ( at.brush->tool == BRUSHES_NONE ? "back to selecting and moving" : stock::writer ( ).add ( "holding " ).add ( names [ tool ] ).get ( ) );
@@ -283,7 +319,7 @@ bool workshop::tiles_tool_set ( action_context& at, int32_t tool, action_result&
 
 }
 
-int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, int32_t y, uint32_t value ) {
+int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, int32_t y, const tile_source& source ) {
 
 	play::tiling_map map;
 
@@ -293,7 +329,7 @@ int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, 
 	const play::tilework_rules* rules = play::tiling_rules ( map );
 	uint32_t target = play::tiling_at ( map, x, y );
 	int32_t blend = rules ? play::tilework_of ( *rules, target ).blend : TILEWORK_NONE;
-	bool laid = rules && blend != TILEWORK_NONE && play::tilework_of ( *rules, value ).blend == blend;
+	bool laid = rules && blend != TILEWORK_NONE && !source.stamp && play::tilework_of ( *rules, source.tile ).blend == blend;
 	stock::list < int32_t > waiting;
 	stock::list < uint8_t > seen;
 	int32_t wide = static_cast < int32_t > ( map.width );
@@ -304,7 +340,7 @@ int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, 
 	int32_t high_x = x;
 	int32_t high_y = y;
 
-	if ( target == value || laid || x < 0 || y < 0 || x >= wide || y >= high )
+	if ( ( !source.stamp && target == source.tile ) || laid || x < 0 || y < 0 || x >= wide || y >= high )
 		return 0;
 
 	seen.fill ( wide * high, 0 );
@@ -318,8 +354,12 @@ int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, 
 		int32_t cy = at / wide;
 
 		waiting.pop ( );
-		play::tiling_set ( in, one, cx, cy, value );
-		count++;
+
+		uint32_t value = stamps_value ( source, cx, cy );
+
+		if ( value || !source.stamp )
+			count += play::tiling_set ( in, one, cx, cy, value ) ? 1 : 0;
+
 		low_x = stock::min ( low_x, cx );
 		low_y = stock::min ( low_y, cy );
 		high_x = stock::max ( high_x, cx );
@@ -355,7 +395,7 @@ int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, 
 
 }
 
-int32_t workshop::tiles_line ( world::world& in, world::entity one, int32_t from_x, int32_t from_y, int32_t to_x, int32_t to_y, uint32_t value ) {
+int32_t workshop::tiles_line ( world::world& in, world::entity one, int32_t from_x, int32_t from_y, int32_t to_x, int32_t to_y, const tile_source& source ) {
 
 	int32_t steps = stock::max ( stock::abs ( to_x - from_x ), stock::abs ( to_y - from_y ) );
 	int32_t count = 0;
@@ -366,12 +406,9 @@ int32_t workshop::tiles_line ( world::world& in, world::entity one, int32_t from
 		int32_t x = static_cast < int32_t > ( stock::round ( from_x + ( to_x - from_x ) * share ) );
 		int32_t y = static_cast < int32_t > ( stock::round ( from_y + ( to_y - from_y ) * share ) );
 
-		if ( play::tiling_set ( in, one, x, y, value ) )
-			count++;
+		count += stamps_dab ( in, one, x, y, source );
 
 	}
-
-	play::tiling_refit ( in, one, stock::min ( from_x, to_x ), stock::min ( from_y, to_y ), stock::max ( from_x, to_x ) + 1, stock::max ( from_y, to_y ) + 1 );
 
 	return count;
 

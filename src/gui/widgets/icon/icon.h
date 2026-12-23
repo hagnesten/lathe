@@ -6,7 +6,7 @@
 #define ICON_LINE 1.5f
 #define ICON_SIZE 16.0f
 #define ICON_GAP 6.0f
-#define ICON_GLYPHS 82
+#define ICON_GLYPHS 84
 #define ICON_ROWS 50
 
 namespace gui {
