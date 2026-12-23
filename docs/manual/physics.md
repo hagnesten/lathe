@@ -38,6 +38,12 @@ Each tick the engine system `lathe_physics` places every body by its entity's wo
 
 Kinematic bodies move by their `velocity` and `angular_velocity`, not by setting `position`, so the bodies they carry get the motion too. A sleeping body wakes when something awake touches it, when its velocity is set, when something it rested on moves or goes away, when something is put into it, or when it is moved itself. A body placed `asleep` that touches nothing yet waits where it is until something reaches it.
 
+### What colliders are made of
+
+![The scene view paused 72 ticks into a run: of three crates let go at the top of a ramp, the one on ice is well down it, the one on wood has just begun to slide and the one on rubber has not moved; a rubber ball has bounced up again beside a clay ball that lies still](../media/collider-surfaces.png)
+
+`friction` and `bounce` decide how a collider slides and bounces, and `surface` names what it is made of so that game code can tell. The three lanes above are 20 degrees steep and have a friction of 0.02, 0.15 and 1; with the crates' 0.6 that makes 0.11, 0.3 and 0.77. A crate slides where that number is below the slope's 0.36, the tangent of its angle. The rubber ball has a `bounce` of 0.85, the clay ball none. The name alone changes nothing about the motion.
+
 ### Bodies of several colliders
 
 ![The scene view paused 35 ticks into a fall: a hammer has landed on a table and is outlined in green, handle and head, beside a rolling dumbbell](../media/parts.png)
