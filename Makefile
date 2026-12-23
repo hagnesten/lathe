@@ -97,6 +97,7 @@ SOURCES = \
 	src/code/compile/back/listing/listing.cpp \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/registers/accesses/accesses.cpp \
+	src/code/compile/back/registers/copies/copies.cpp \
 	src/code/compile/back/registers/joining/joining.cpp \
 	src/code/compile/back/registers/pieces/pieces.cpp \
 	src/code/compile/back/registers/placing/placing.cpp \
@@ -1884,6 +1885,7 @@ HEADERS = \
 	src/code/compile/back/listing/listing.h \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/registers/accesses/accesses.h \
+	src/code/compile/back/registers/copies/copies.h \
 	src/code/compile/back/registers/joining/joining.h \
 	src/code/compile/back/registers/pieces/pieces.h \
 	src/code/compile/back/registers/placing/placing.h \

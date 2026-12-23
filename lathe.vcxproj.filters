@@ -226,6 +226,9 @@
     <Filter Include="src\code\compile\back\registers\accesses">
       <UniqueIdentifier>{89488C69-9D42-B3F4-B576-37583AD80698}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\registers\copies">
+      <UniqueIdentifier>{BD573B6C-13EC-06DB-3D0A-3BB46F0ECA92}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\registers\joining">
       <UniqueIdentifier>{C2062F6F-6B7D-8865-F51F-594EE3FAD4D5}</UniqueIdentifier>
     </Filter>
@@ -6120,6 +6123,9 @@
     <ClCompile Include="src\code\compile\back\registers\accesses\accesses.cpp">
       <Filter>src\code\compile\back\registers\accesses</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\copies\copies.cpp">
+      <Filter>src\code\compile\back\registers\copies</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\registers\joining\joining.cpp">
       <Filter>src\code\compile\back\registers\joining</Filter>
     </ClCompile>
@@ -11398,6 +11404,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\registers\accesses\accesses.h">
       <Filter>src\code\compile\back\registers\accesses</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\copies\copies.h">
+      <Filter>src\code\compile\back\registers\copies</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\registers\joining\joining.h">
       <Filter>src\code\compile\back\registers\joining</Filter>

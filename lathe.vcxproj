@@ -91,6 +91,7 @@
     <ClCompile Include="src\code\compile\back\listing\listing.cpp" />
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
     <ClCompile Include="src\code\compile\back\registers\accesses\accesses.cpp" />
+    <ClCompile Include="src\code\compile\back\registers\copies\copies.cpp" />
     <ClCompile Include="src\code\compile\back\registers\joining\joining.cpp" />
     <ClCompile Include="src\code\compile\back\registers\pieces\pieces.cpp" />
     <ClCompile Include="src\code\compile\back\registers\placing\placing.cpp" />
@@ -1852,6 +1853,7 @@
     <ClInclude Include="src\code\compile\back\listing\listing.h" />
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
     <ClInclude Include="src\code\compile\back\registers\accesses\accesses.h" />
+    <ClInclude Include="src\code\compile\back\registers\copies\copies.h" />
     <ClInclude Include="src\code\compile\back\registers\joining\joining.h" />
     <ClInclude Include="src\code\compile\back\registers\pieces\pieces.h" />
     <ClInclude Include="src\code\compile\back\registers\placing\placing.h" />

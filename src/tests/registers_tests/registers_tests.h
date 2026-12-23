@@ -18,6 +18,8 @@ namespace tests {
 
 	void brief_settling_leaves_no_value_behind ( check& report );
 
+	void copies_give_way_to_their_source ( check& report );
+
 	void registers_tests ( suite& into );
 
 }

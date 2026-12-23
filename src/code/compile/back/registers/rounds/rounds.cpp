@@ -1,4 +1,5 @@
 #include "code/compile/back/registers/rounds/rounds.h"
+#include "code/compile/back/registers/copies/copies.h"
 #include "code/compile/back/registers/joining/joining.h"
 #include "code/compile/back/registers/pieces/pieces.h"
 #include "code/compile/back/registers/placing/placing.h"
@@ -6,6 +7,9 @@
 bool code::rounds_run ( machine_function& into, bool brief, stock::writer& why ) {
 
 	register_state s;
+
+	if ( !brief )
+		copies_run ( into );
 
 	s.into = &into;
 	s.brief = brief;

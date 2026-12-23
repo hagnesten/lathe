@@ -1,4 +1,5 @@
 #include "tests/registers_tests/registers_tests.h"
+#include "code/compile/back/registers/copies/copies.h"
 #include "code/compile/back/registers/rounds/rounds.h"
 #include "code/compile/back/select/select.h"
 #include "tests/repeats_tests/repeats_tests.h"
@@ -183,11 +184,41 @@ void tests::brief_settling_leaves_no_value_behind ( check& report ) {
 
 }
 
+void tests::copies_give_way_to_their_source ( check& report ) {
+
+	code::machine_function made;
+	const int32_t source = code::machine_new_register ( made, MACHINE_GENERAL );
+	const int32_t sum = code::machine_new_register ( made, MACHINE_GENERAL );
+	const int32_t early = code::machine_new_register ( made, MACHINE_GENERAL );
+	const int32_t late = code::machine_new_register ( made, MACHINE_GENERAL );
+
+	auto add = [ & ] ( code::machine_op op, int32_t to, int32_t from ) { code::machine_add ( made, 0, op, 4, code::machine_register ( to, 4 ), code::machine_register ( from, 4 ) ); };
+
+	made.blocks.emplace ( );
+	add ( code::machine_op::COPY, early, source );
+	add ( code::machine_op::COPY, late, source );
+	add ( code::machine_op::ADD, sum, early );
+	add ( code::machine_op::ADD, source, sum );
+	add ( code::machine_op::ADD, sum, late );
+	code::copies_run ( made );
+
+	const stock::list < code::machine_instruction >& code = made.blocks [ 0 ].code;
+
+	if ( !report.same ( code.count ( ), 4, "one of the two copies is gone" ) )
+		return;
+
+	report.expect ( code [ 0 ].op == code::machine_op::COPY && code [ 0 ].a.reg == late, "the one read after its source changed is kept" );
+	report.same ( code [ 1 ].b.reg, source, "the other one's reader reads the source" );
+	report.same ( code [ 3 ].b.reg, late, "and the late reader still reads the copy" );
+
+}
+
 void tests::registers_tests ( suite& into ) {
 
 	into.add ( "values_outside_a_loop_leave_it_alone", values_outside_a_loop_leave_it_alone );
 	into.add ( "results_of_a_loop_are_stored_behind_it", results_of_a_loop_are_stored_behind_it );
 	into.add ( "crowded_loops_keep_every_value", crowded_loops_keep_every_value );
 	into.add ( "brief_settling_leaves_no_value_behind", brief_settling_leaves_no_value_behind );
+	into.add ( "copies_give_way_to_their_source", copies_give_way_to_their_source );
 
 }
