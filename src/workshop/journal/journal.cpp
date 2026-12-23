@@ -6,6 +6,7 @@
 #include "world/patterns/patterns.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/keyed/keyed.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -837,7 +838,12 @@ bool workshop::journal_links ( world::world& in, const world::type_record& recor
 
 			uint8_t* items = world::store_bytes ( in.data, handle );
 
-			found = journal_links ( in, listed, items, target, into ? items : nullptr ) || found;
+			bool named = journal_links ( in, listed, items, target, into ? items : nullptr );
+
+			if ( named && into && field.keyed )
+				world::keyed_settle ( in, field, handle, false );
+
+			found = named || found;
 
 			continue;
 

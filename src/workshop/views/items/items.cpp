@@ -44,9 +44,134 @@ void workshop::views_items ( shell& made, const world::world& in, world::entity 
 		item.name = stock::writer ( ).add ( field.name ).letter ( '.' ).number ( i ).take ( );
 		item.offset = i * size;
 		item.tip = field.tip;
-		views_inspector_field ( made, in, one, type, item, items, keying, pending );
+		views_items_one ( made, in, one, type, item, items, field.keyed, keying, pending );
 
 	}
+
+}
+
+bool workshop::views_items_wide ( const world::world& in, const world::field_record& field, const uint8_t* items ) {
+
+	stock::list < stock::text > parts;
+	bool whole = false;
+	int32_t style = views_field_style ( in, field, views_field_text ( in, field, items + field.offset ), parts, whole );
+
+	return style == INSPECTOR_GRADIENT || style == INSPECTOR_CURVE || ( style == INSPECTOR_TEXT && field.kind == world::field_kind::RECORD );
+
+}
+
+world::field_record workshop::views_items_member ( const world::field_record& item, const world::field_record& member ) {
+
+	world::field_record made = member;
+
+	made.name = stock::writer ( ).add ( item.name ).letter ( '.' ).add ( member.name ).take ( );
+	made.offset = item.offset + member.offset;
+
+	return made;
+
+}
+
+void workshop::views_items_members ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& item, const uint8_t* items, inspector_keying& keying, stock::text& pending ) {
+
+	const world::type_record* record = world::types_at ( in.types, item.record );
+
+	if ( !record || item.record == in.types.gradient || item.record == in.types.curve ) {
+
+		views_inspector_field ( made, in, one, type, item, items, keying, pending );
+
+		return;
+
+	}
+
+	for ( const world::field_record& member : record->fields )
+		views_inspector_field ( made, in, one, type, views_items_member ( item, member ), items, keying, pending );
+
+}
+
+void workshop::views_items_one ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& item, const uint8_t* items, bool keyed, inspector_keying& keying, stock::text& pending ) {
+
+	const world::type_record* entry = keyed ? world::types_at ( in.types, item.record ) : nullptr;
+	bool wide = views_items_wide ( in, item, items );
+	bool live = views_inspector_live ( made, in, type );
+	gui::context& ui = made.ui;
+
+	if ( !entry && ( !wide || item.record == in.types.gradient || item.record == in.types.curve ) ) {
+
+		views_inspector_field ( made, in, one, type, item, items, keying, pending );
+
+		return;
+
+	}
+
+	world::field_record key = entry ? views_items_member ( item, entry->fields [ 0 ] ) : item;
+	world::field_record held = entry ? views_items_member ( item, entry->fields.back ( ) ) : item;
+	float inset = ( PAINT_ARROW + made.look.space_small ) * 2.0f;
+
+	wide = views_items_wide ( in, held, items );
+
+	int32_t row = gui::row ( ui, item.name.get ( ), made.look.space );
+
+	gui::size ( ui, row, 0.0f, made.look.control_height );
+	gui::align ( ui, row, gui::node_align::CENTER );
+
+	int32_t name = gui::row ( ui, "key", 0.0f );
+
+	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, made.look.control_height );
+	gui::align ( ui, name, gui::node_align::CENTER );
+	gui::size ( ui, gui::column ( ui, "inset" ), inset, 0.0f );
+	gui::end ( ui );
+
+	if ( entry ) {
+
+		inspector_value value;
+
+		views_inspector_read ( made, in, type, key, items, value );
+
+		if ( live )
+			views_inspector_edit ( made, in, key, items, value, pending );
+		else
+			views_inspector_played ( made, in, key, items, value );
+
+		if ( !value.typed.empty ( ) )
+			pending = value.typed;
+
+	} else {
+
+		int32_t slot = 0;
+
+		world::types_listed ( in.types, type, item.name, slot );
+		gui::label ( ui, stock::writer ( ).number ( slot ).get ( ), gui::tone::TEXT_DIM );
+
+	}
+
+	gui::end ( ui );
+
+	inspector_value value;
+
+	if ( wide ) {
+
+		gui::space ( ui, "rest", 1.0f );
+
+	} else {
+
+		views_inspector_read ( made, in, type, held, items, value );
+
+		if ( live )
+			views_inspector_edit ( made, in, held, items, value, pending );
+		else
+			views_inspector_played ( made, in, held, items, value );
+
+	}
+
+	views_inspector_key ( made, in, one, keying, item.name.get ( ), false, pending );
+	views_items_tools ( made, in, type, item, row, name, pending );
+	gui::end ( ui );
+
+	if ( !value.typed.empty ( ) )
+		pending = value.typed;
+
+	if ( wide )
+		views_items_members ( made, in, one, type, held, items, keying, pending );
 
 }
 
@@ -167,13 +292,24 @@ void workshop::views_items_tools ( shell& made, const world::world& in, int32_t 
 	if ( !listed || !views_inspector_live ( made, in, type ) )
 		return;
 
+	if ( field.name.find_last ( '.' ) != field.name.find ( "." ) ) {
+
+		gui::size ( ui, gui::column ( ui, "no tool" ), SHELL_TOOL_SIDE, 0.0f );
+		gui::end ( ui );
+
+		return;
+
+	}
+
 	stock::text key = stock::writer ( ).add ( in.types.types [ type ].name ).letter ( '.' ).add ( listed->name ).take ( );
 	item_place place;
 
 	place.key = key;
 	place.slot = slot;
 	place.node = row;
-	made.items_building.push ( stock::move ( place ) );
+
+	if ( !listed->keyed )
+		made.items_building.push ( stock::move ( place ) );
 
 	if ( shell_icon_tool ( made, "Remove item", "list_remove", gui::glyph::CLOSE, gui::tone::TEXT_DIM ) ) {
 
@@ -186,7 +322,7 @@ void workshop::views_items_tools ( shell& made, const world::world& in, int32_t 
 
 	}
 
-	if ( !ui.pointer.down || ui.was_down || !ui.nodes [ name ].hovered )
+	if ( listed->keyed || !ui.pointer.down || ui.was_down || !ui.nodes [ name ].hovered )
 		return;
 
 	made.item_dragging = item_drag ( );

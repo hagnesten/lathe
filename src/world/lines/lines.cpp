@@ -551,7 +551,10 @@ void world::scene_write_keys ( const world& in, uint64_t key, const type_record&
 	int32_t count = size > 0 ? store_size ( in.data, handle ) / size : 0;
 
 	for ( int32_t i = 0; i < count; i++ )
-		order.push ( i );
+		if ( keyed_names ( in, field, bytes + i * size ) )
+			order.push ( i );
+
+	count = order.count ( );
 
 	if ( entry && !entry->fields.empty ( ) && entry->fields [ 0 ].kind == field_kind::ENTITY )
 		stock::sort_stable ( order, [ & ] ( int32_t a, int32_t b ) {
@@ -724,11 +727,29 @@ void world::scene_store_maps ( scene_reader& reader ) {
 		uint8_t* cell = world_write ( *reader.into, one.holder, one.type );
 		store_handle handle;
 
-		if ( !cell )
+		if ( !cell || one.placed )
 			continue;
 
 		stock::bytes_copy ( &handle, cell + one.offset, 8 );
 		store_put ( reader.into->data, handle, one.bytes.data ( ), one.bytes.count ( ) );
+		stock::bytes_copy ( cell + one.offset, &handle, 8 );
+
+	}
+
+}
+
+void world::scene_restore_maps ( scene_reader& reader ) {
+
+	for ( const scene_map& one : reader.maps ) {
+
+		uint8_t* cell = world_write ( *reader.into, one.holder, one.type );
+		store_handle handle;
+
+		if ( !cell )
+			continue;
+
+		stock::bytes_copy ( &handle, cell + one.offset, 8 );
+		store_put ( reader.into->data, handle, one.before.data ( ), one.before.count ( ) );
 		stock::bytes_copy ( cell + one.offset, &handle, 8 );
 
 	}
@@ -748,6 +769,18 @@ world::scene_map& world::scene_mapped ( scene_reader& reader, entity holder, int
 	made.type = type;
 	made.offset = offset;
 	made.line = reader.line;
+
+	if ( const uint8_t* cell = world_read ( *reader.into, holder, type ) ) {
+
+		store_handle handle;
+
+		stock::bytes_copy ( &handle, cell + offset, 8 );
+
+		if ( store_size ( reader.into->data, handle ) > 0 )
+			made.before.add ( store_bytes ( reader.into->data, handle ), store_size ( reader.into->data, handle ) );
+
+	}
+
 	reader.mapped.set ( key, reader.maps.count ( ) );
 	reader.maps.push ( stock::move ( made ) );
 
@@ -772,10 +805,11 @@ bool world::scene_settle ( scene_reader& reader, stock::text& why ) {
 
 			stock::bytes_copy ( &handle, cell + field.offset, 8 );
 
-			if ( keyed_sort ( reader.into->types, field, store_bytes ( reader.into->data, handle ), store_size ( reader.into->data, handle ) ) )
+			if ( keyed_settle ( *reader.into, field, handle, true ) )
 				continue;
 
 			why = stock::writer ( ).add ( "line " ).number ( one.line + 1 ).add ( ": the map " ).add ( record->name ).letter ( '.' ).add ( field.name ).add ( " of @" ).natural ( scene_key ( *reader.into, one.holder ) ).add ( " has a key twice" ).take ( );
+			scene_restore_maps ( reader );
 
 			return false;
 
@@ -919,14 +953,15 @@ bool world::scene_read_component ( scene_reader& reader, entity holder, const st
 	const field_record* field = types_field ( into.types, type, field_name, part );
 
 	int32_t slot = 0;
-	const field_record* listed = field ? nullptr : types_listed ( into.types, type, field_name, slot );
+	field_record item;
+	const field_record* listed = field ? nullptr : types_listed ( into.types, type, field_name, slot, item );
 
 	if ( ( ( !field && !listed ) || !cell ) && !reader.loose )
 		return scene_fail ( reader, "a field that the type does not have" );
 
 	reader.token = 2;
 
-	bool read = listed && cell ? scene_read_item ( reader, *listed, holder, type, slot, cell + listed->offset ) : field && cell && ( field_lists ( *field ) ? scene_read_items ( reader, *field, holder, type, cell + field->offset ) : scene_read_field ( reader, *field, holder, type, field->offset, cell + field->offset ) );
+	bool read = listed && cell ? scene_read_item ( reader, *listed, item, holder, type, slot, cell + listed->offset ) : field && cell && ( field_lists ( *field ) ? scene_read_items ( reader, *field, holder, type, cell + field->offset ) : scene_read_field ( reader, *field, holder, type, field->offset, cell + field->offset ) );
 
 	if ( !read && !reader.loose )
 		return false;
@@ -1261,31 +1296,40 @@ bool world::scene_read_items ( scene_reader& reader, const field_record& field, 
 
 }
 
-bool world::scene_read_item ( scene_reader& reader, const field_record& field, entity holder, int32_t type, int32_t slot, const uint8_t* at ) {
+bool world::scene_read_item ( scene_reader& reader, const field_record& field, const field_record& item, entity holder, int32_t type, int32_t slot, const uint8_t* at ) {
 
 	store& data = reader.into->data;
-	int32_t size = field_item_size ( reader.into->types, field );
-	field_record item = field_items ( reader.into->types, field, size );
+	int32_t each = field_item_size ( reader.into->types, field );
+	int32_t size = field_bytes ( reader.into->types, item );
 	stock::list < uint8_t > bytes;
 	store_handle handle;
 
 	stock::bytes_copy ( &handle, at, 8 );
 
-	if ( size <= 0 || slot >= store_size ( data, handle ) / size )
+	if ( each <= 0 || size <= 0 || slot >= store_size ( data, handle ) / each )
 		return scene_fail ( reader, "the list has no item with that number" );
 
 	bytes.resize ( size );
-	stock::bytes_copy ( bytes.data ( ), store_bytes ( data, handle ) + slot * size, size );
+	stock::bytes_copy ( bytes.data ( ), store_bytes ( data, handle ) + item.offset, size );
 	reader.listed = field.offset;
 
 	int32_t links = reader.links.count ( );
-	bool fine = scene_read_field ( reader, item, holder, type, slot * size, bytes.data ( ) );
+	bool fine = scene_read_field ( reader, item, holder, type, item.offset, bytes.data ( ) );
 
 	reader.listed = SCENE_UNLISTED;
 
+	if ( fine && field.keyed ) {
+
+		scene_map& mapped = scene_mapped ( reader, holder, type, field.offset );
+
+		mapped.line = reader.line;
+		mapped.placed = mapped.bytes.empty ( );
+
+	}
+
 	if ( fine ) {
 
-		stock::bytes_copy ( store_bytes ( data, handle ) + slot * size, bytes.data ( ), size );
+		stock::bytes_copy ( store_bytes ( data, handle ) + item.offset, bytes.data ( ), size );
 
 		return true;
 
@@ -1304,7 +1348,8 @@ bool world::scene_write_named ( const world& in, entity one, int32_t type, const
 	field_record part;
 	int32_t slot = 0;
 	const field_record* field = types_field ( in.types, type, name, part );
-	const field_record* listed = field ? nullptr : types_listed ( in.types, type, name, slot );
+	field_record item;
+	const field_record* listed = field ? nullptr : types_listed ( in.types, type, name, slot, item );
 
 	if ( cell && field )
 		scene_write_held ( in, *field, cell + field->offset, out );
@@ -1320,7 +1365,7 @@ bool world::scene_write_named ( const world& in, entity one, int32_t type, const
 	if ( size <= 0 || slot >= store_size ( in.data, handle ) / size )
 		return false;
 
-	scene_write_field ( in, field_items ( in.types, *listed, size ), store_bytes ( in.data, handle ) + slot * size, out );
+	scene_write_field ( in, item, store_bytes ( in.data, handle ) + item.offset, out );
 
 	return true;
 

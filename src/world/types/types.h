@@ -425,6 +425,8 @@ namespace world {
 
 	const field_record* types_listed ( const type_registry& registry, int32_t type, const stock::text& name, int32_t& slot );
 
+	const field_record* types_listed ( const type_registry& registry, int32_t type, const stock::text& name, int32_t& slot, field_record& item );
+
 	field_record types_part ( const type_registry& registry, const field_record& field, int32_t at );
 
 	void types_builtin ( type_registry& registry );

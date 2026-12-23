@@ -2,6 +2,7 @@
 #include "workshop/journal/journal.h"
 #include "workshop/resting/resting.h"
 #include "play/altering/altering.h"
+#include "world/keyed/keyed.h"
 #include "world/lines/lines.h"
 #include "world/scenes/scenes.h"
 #include "world/store/store.h"
@@ -18,7 +19,7 @@ void workshop::items_register ( action_registry& registry ) {
 			.name = "list_add",
 			.title = "Add list item",
 			.shape = gui::glyph::ADD,
-			.description = "Puts a new item into a list of a component, in the running game while it plays. Without values it is a copy of the item before it, or a fresh one in an empty list. One item is set with field_set and the list's name with the item's number, counted from 0, as in game::route.steps.2.",
+			.description = "Puts a new item into a list of a component, in the running game while it plays. Without values it is a copy of the item before it, or a fresh one in an empty list. In a map it is an entry with the first key that is free. One item is set with field_set and the list's name with the item's number, counted from 0, as in game::route.steps.2.",
 			.menu = "Component/Add list item",
 			.keywords = "array element insert append buffer new",
 			.needs = ACTION_NEEDS_DOCUMENT,
@@ -49,7 +50,7 @@ void workshop::items_register ( action_registry& registry ) {
 			.name = "list_move",
 			.title = "Move list item",
 			.shape = gui::glyph::LIST,
-			.description = "Moves one item of a list of a component to another place in it, in the running game while it plays.",
+			.description = "Moves one item of a list of a component to another place in it, in the running game while it plays. A map orders its entries by their keys, so they cannot be moved.",
 			.menu = "Component/Move list item",
 			.keywords = "array element reorder sort order up down buffer",
 			.needs = ACTION_NEEDS_DOCUMENT,
@@ -111,6 +112,57 @@ stock::text workshop::items_fresh ( const world::world& in, const world::field_r
 	world::scene_write_field ( in, world::field_items ( in.types, field, size ), bytes.data ( ), written );
 
 	return stock::text ( written.out.get ( ), written.out.size ( ) );
+
+}
+
+bool workshop::items_fresh_key ( const world::world& in, world::entity one, int32_t type, const world::field_record& field, stock::text& out, stock::text& why ) {
+
+	const uint8_t* cell = world::world_read ( in, one, type );
+	const world::type_record* entry = world::types_at ( in.types, field.item_record );
+	stock::list < uint8_t > bytes;
+	stock::lines_writer written;
+	world::store_handle handle;
+
+	if ( !cell || !entry || entry->fields.empty ( ) )
+		return false;
+
+	const world::field_record& key = entry->fields [ 0 ];
+	bool counted = key.kind != world::field_kind::ENTITY && key.kind != world::field_kind::ASSET;
+	int64_t tries = counted && !key.names.empty ( ) ? key.names.count ( ) : 1;
+
+	stock::bytes_copy ( &handle, cell + field.offset, sizeof ( handle ) );
+	bytes.add ( entry->defaults.data ( ), entry->size );
+
+	const uint8_t* items = world::store_bytes ( in.data, handle );
+	int32_t size = world::store_size ( in.data, handle );
+
+	if ( counted && key.names.empty ( ) )
+		tries = size / entry->size + 1;
+
+	for ( int64_t i = 0; i < tries; i++ ) {
+
+		bool known = false;
+
+		stock::bytes_zero ( bytes.data ( ) + key.offset, world::field_size ( key.kind ) );
+
+		if ( counted )
+			stock::bytes_copy ( bytes.data ( ) + key.offset, &i, world::field_size ( key.kind ) );
+
+		world::keyed_place ( in.types, field, items, size, bytes.data ( ) + key.offset, known );
+
+		if ( known )
+			continue;
+
+		world::scene_write_field ( in, world::field_items ( in.types, field, entry->size ), bytes.data ( ), written );
+		out = stock::text ( written.out.get ( ), written.out.size ( ) );
+
+		return true;
+
+	}
+
+	why = counted ? stock::text ( "every key has an entry already" ) : stock::text ( "an entry without a key is there already; give it one first" );
+
+	return false;
 
 }
 
@@ -217,7 +269,23 @@ bool workshop::items_change ( action_context& at, const action_values& given, ac
 		if ( !one.valid ( ) || !items_read ( in, one, type, *field, rows ) )
 			continue;
 
-		if ( !items_edit ( in, *field, given, rows, out.message ) )
+		if ( field->keyed && items_given ( given, "place" ) ) {
+
+			out.message = stock::text ( "a map keeps its entries in the order of their keys" );
+
+			return false;
+
+		}
+
+		stock::text entry;
+		bool adds = field->keyed && !items_given ( given, "from" ) && !items_given ( given, "values" );
+
+		if ( adds && !items_fresh_key ( in, one, type, *field, entry, out.message ) )
+			return false;
+
+		if ( adds )
+			rows.push ( stock::move ( entry ) );
+		else if ( !items_edit ( in, *field, given, rows, out.message ) )
 			return false;
 
 		for ( int32_t i = 0; i < rows.count ( ); i++ )

@@ -69,6 +69,56 @@ bool world::keyed_sort ( const type_registry& registry, const field_record& fiel
 
 }
 
+bool world::keyed_names ( const world& in, const field_record& field, const uint8_t* entry ) {
+
+	const type_record* record = types_at ( in.types, field.item_record );
+	entity key;
+
+	if ( !record || record->fields.empty ( ) || record->fields [ 0 ].kind != field_kind::ENTITY )
+		return true;
+
+	stock::bytes_copy ( &key, entry, 8 );
+
+	return !key.valid ( ) || entities_alive ( in.entities, key );
+
+}
+
+bool world::keyed_settle ( world& in, const field_record& field, store_handle handle, bool nobody ) {
+
+	uint8_t* bytes = store_bytes ( in.data, handle );
+	int32_t size = store_size ( in.data, handle );
+	int32_t step = field_item_size ( in.types, field );
+	int32_t kept = 0;
+	const type_record* entry = types_at ( in.types, field.item_record );
+	bool linked = entry && !entry->fields.empty ( ) && entry->fields [ 0 ].kind == field_kind::ENTITY;
+
+	if ( step <= 0 || size < step )
+		return true;
+
+	for ( int32_t from = 0; from + step <= size; from += step ) {
+
+		entity key;
+
+		if ( linked )
+			stock::bytes_copy ( &key, bytes + from, 8 );
+
+		if ( !keyed_names ( in, field, bytes + from ) || ( linked && !nobody && !key.valid ( ) ) )
+			continue;
+
+		if ( kept != from )
+			stock::bytes_copy ( bytes + kept, bytes + from, step );
+
+		kept += step;
+
+	}
+
+	if ( kept != size )
+		store_resize ( in.data, handle, kept );
+
+	return keyed_sort ( in.types, field, store_bytes ( in.data, handle ), kept );
+
+}
+
 int32_t world::keyed_place ( const type_registry& registry, const field_record& field, const uint8_t* bytes, int32_t size, const uint8_t* key, bool& known ) {
 
 	const type_record* entry = types_at ( registry, field.item_record );

@@ -4,6 +4,7 @@
 #include "world/assets/assets.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/keyed/keyed.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/allocator/allocator.h"
@@ -1188,6 +1189,9 @@ void world::patterns_copy ( const world& from, const uint8_t* source, world& to,
 						listed.fields.push ( field_items ( from.types, field, size ) );
 						patterns_copy ( from, store_bytes ( from.data, was ), to, store_bytes ( to.data, now ), listed, links );
 
+						if ( field.keyed )
+							keyed_settle ( to, field, now, false );
+
 					}
 
 					stock::bytes_copy ( b, &now, 8 );
@@ -1207,6 +1211,59 @@ void world::patterns_copy ( const world& from, const uint8_t* source, world& to,
 		}
 
 	}
+
+}
+
+bool world::patterns_same_map ( const world& from, store_handle source, const world& to, store_handle target, const field_record& field, const stock::table < uint64_t, entity >& links ) {
+
+	const type_record* entry = types_at ( from.types, field.item_record );
+	int32_t step = field_item_size ( from.types, field );
+	int32_t size = store_size ( from.data, source );
+	int32_t found = store_size ( to.data, target );
+	int32_t met = 0;
+
+	if ( !entry || step <= 0 )
+		return size == found;
+
+	const uint8_t* a = store_bytes ( from.data, source );
+	const uint8_t* b = store_bytes ( to.data, target );
+
+	for ( int32_t at = 0; at + step <= size; at += step ) {
+
+		uint8_t key [ 8 ] = { };
+		bool known = false;
+
+		stock::bytes_copy ( key, a + at, field_size ( entry->fields [ 0 ].kind ) );
+
+		if ( entry->fields [ 0 ].kind == field_kind::ENTITY ) {
+
+			entity link;
+
+			stock::bytes_copy ( &link, key, 8 );
+
+			const entity* mapped = entities_alive ( from.entities, link ) ? links.find ( patterns_entity_key ( link ) ) : nullptr;
+
+			if ( !mapped )
+				continue;
+
+			stock::bytes_copy ( key, mapped, 8 );
+
+		}
+
+		int32_t place = keyed_place ( to.types, field, b, found, key, known );
+
+		if ( !known )
+			return false;
+
+		for ( int32_t i = 1; i < entry->fields.count ( ); i++ )
+			if ( !patterns_same ( from, a + at + entry->fields [ i ].offset, to, b + place * step + entry->fields [ i ].offset, entry->fields [ i ], links ) )
+				return false;
+
+		met += step;
+
+	}
+
+	return met == found;
 
 }
 
@@ -1287,6 +1344,15 @@ bool world::patterns_same ( const world& from, const uint8_t* source, const worl
 				stock::bytes_copy ( &y, b, 8 );
 
 				int32_t size = store_size ( from.data, x );
+
+				if ( field.keyed ) {
+
+					if ( !patterns_same_map ( from, x, to, y, field, links ) )
+						return false;
+
+					break;
+
+				}
 
 				if ( size != store_size ( to.data, y ) )
 					return false;

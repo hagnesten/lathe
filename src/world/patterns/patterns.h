@@ -116,6 +116,8 @@ namespace world {
 
 	void patterns_copy ( const world& from, const uint8_t* source, world& to, uint8_t* target, const type_record& record, const stock::table < uint64_t, entity >& links );
 
+	bool patterns_same_map ( const world& from, store_handle source, const world& to, store_handle target, const field_record& field, const stock::table < uint64_t, entity >& links );
+
 	bool patterns_same ( const world& from, const uint8_t* source, const world& to, const uint8_t* target, const field_record& field, const stock::table < uint64_t, entity >& links );
 
 	void patterns_links ( const world& from, const world& to, uint64_t pattern, uint64_t instance, stock::table < uint64_t, entity >& out );

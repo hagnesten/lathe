@@ -1,6 +1,7 @@
 #include "world/records/records.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
+#include "world/keyed/keyed.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -113,7 +114,8 @@ void world::record_write_one ( const world& in, const field_record& field, const
 				stock::json_begin_list ( out );
 
 				for ( int32_t i = 0; i < items.count; i++ )
-					record_write_one ( in, items, bytes + i * size, out );
+					if ( !field.keyed || keyed_names ( in, field, bytes + i * size ) )
+						record_write_one ( in, items, bytes + i * size, out );
 
 				stock::json_end ( out );
 
@@ -334,6 +336,9 @@ bool world::record_read_items ( record_reader& reader, const field_record& field
 		child = document.nodes [ child ].next;
 
 	}
+
+	if ( !keyed_sort ( reader.into->types, field, bytes.data ( ), bytes.count ( ) ) )
+		return record_fail ( reader, "it has a key twice" );
 
 	if ( !reader.placing )
 		return true;

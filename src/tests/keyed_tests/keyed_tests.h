@@ -26,6 +26,16 @@ namespace tests {
 
 	void keyed_maps_with_wrong_keys_are_refused ( check& report );
 
+	int32_t keyed_entry ( world::world& in, const char* name, world::field_kind key, world::field_kind value, int32_t record );
+
+	void keyed_type ( world::world& in );
+
+	stock::text keyed_line ( const char* line, uint64_t one );
+
+	void keyed_entries_change_by_actions ( check& report );
+
+	void keyed_entries_are_edited_in_the_inspector ( check& report );
+
 	void keyed_tests ( suite& into );
 
 }

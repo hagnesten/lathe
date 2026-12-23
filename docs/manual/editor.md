@@ -268,6 +268,10 @@ A `lathe::buffer` field of a component is a list, and the Inspector shows its it
 
 Every change is one undoable step, and all of it works on the running game too. A list of `uint8_t` or `uint16_t` is taken for packed data, such as the cells of a tile map: it shows its size and is written in hex.
 
+A list of structs with several fields shows them by name below each item. The path of one goes on after the item's number, `game::route.stops.2.wait`.
+
+A `lathe::map` field looks the same, with each entry's key in place of the number and its value beside it. The entries stay in the order of their keys, so typing another key moves the entry, and there is nothing to drag. A key that another entry has is refused. The plus brings the first key that is free; an entry keyed by an entity starts without one. An entry's two sides are `game::stall.prices.0.key` and `game::stall.prices.0.value`.
+
 | Action | Does |
 | --- | --- |
 | `list_add field=type.field [place=n] [values=...] [id=@id]` | Puts an item in, at the end without `place` |

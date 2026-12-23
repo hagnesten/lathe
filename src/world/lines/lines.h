@@ -35,7 +35,9 @@ namespace world {
 		int32_t type = TYPES_NONE;
 		int32_t offset = 0;
 		int32_t line = 0;
+		bool placed = false;
 		stock::list < uint8_t > bytes;
+		stock::list < uint8_t > before;
 
 	};
 
@@ -155,6 +157,8 @@ namespace world {
 
 	void scene_store_maps ( scene_reader& reader );
 
+	void scene_restore_maps ( scene_reader& reader );
+
 	bool scene_settle ( scene_reader& reader, stock::text& why );
 
 	scene_map& scene_mapped ( scene_reader& reader, entity holder, int32_t type, int32_t offset );
@@ -177,7 +181,7 @@ namespace world {
 
 	bool scene_read_items ( scene_reader& reader, const field_record& field, entity holder, int32_t type, uint8_t* at );
 
-	bool scene_read_item ( scene_reader& reader, const field_record& field, entity holder, int32_t type, int32_t slot, const uint8_t* at );
+	bool scene_read_item ( scene_reader& reader, const field_record& field, const field_record& item, entity holder, int32_t type, int32_t slot, const uint8_t* at );
 
 	bool scene_write_named ( const world& in, entity one, int32_t type, const stock::text& name, stock::lines_writer& out );
 

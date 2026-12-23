@@ -154,6 +154,48 @@ void walk ( lathe::query < const lathe::position&, patrol& > guards, lathe::kept
 
 The Inspector [edits a list item by item](editor.md#lists), and a scene writes it as one readable line. Keep an index rather than a pointer from one tick to the next, since the items may move when the list changes.
 
+### Maps
+
+A `lathe::map < key, value >` field looks things up by a key: a price by item, a score by player. Each key is there once, and the entries are always in the order of their keys, so a walk through a map gives the same order on every machine.
+
+```cpp
+enum class goods { BREAD, ROPE, LAMP };
+
+struct [[lathe::component]] stall {
+
+	lathe::map < goods, int32_t > prices;
+	lathe::map < lathe::entity, int32_t > owed;
+
+};
+
+[[lathe::system ( tick )]]
+void sell ( lathe::query < stall& > stalls, lathe::events < purchase > bought, lathe::kept kept ) {
+
+	for ( const purchase& one : bought )
+		for ( auto [ here ] : stalls ) {
+
+			const int32_t* price = kept.find ( here.prices, one.what );
+			const int32_t* before = kept.find ( here.owed, one.who );
+
+			if ( price )
+				kept.set ( here.owed, one.who, ( before ? *before : 0 ) + *price );
+
+		}
+
+}
+```
+
+| Call | What it does |
+| --- | --- |
+| `find ( map, key )` | The value, or null when the key is not there |
+| `has ( map, key )` | Whether it is there |
+| `set ( map, key, value )` | Adds the entry, or replaces its value |
+| `remove ( map, key )`, `clear ( map )` | Takes one entry out, or all of them |
+| `items ( map )`, `count ( map )` | The entries in order, each with a `key` and a `value` |
+
+A key is a whole number, an enum, an entity or a file. A value is anything a list can hold. Text cannot be a key; use an enum, or the number of a row in a [data table](#data-tables). What `find` returned is good until the map changes. An entry whose entity is gone can no longer be found, and is not saved.
+
+A scene writes each entry as its own line, key first, `@4 game::stall.prices 1 12`. Two people who add different entries can merge their scenes; when both added the same key, the scene names the line instead of picking one.
 ## Loading files ahead
 
 A picture, model or sound is read from disk the first time something shows or plays it. To have it there beforehand, load it by its handle:

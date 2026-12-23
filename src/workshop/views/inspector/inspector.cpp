@@ -428,8 +428,11 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	if ( item ) {
 
-		ui.nodes [ name ].words = stock::writer ( ).number ( slot ).take ( );
-		ui.nodes [ name ].inset = ( PAINT_ARROW + made.look.space_small ) * 2.0f;
+		int32_t last = field.name.find_last ( '.' );
+		bool member = last != field.name.find ( "." );
+
+		ui.nodes [ name ].words = member ? naming_label ( field.name.part ( last + 1, field.name.size ( ) - last - 1 ).get ( ) ) : stock::writer ( ).number ( slot ).take ( );
+		ui.nodes [ name ].inset = ( PAINT_ARROW + made.look.space_small ) * ( member ? 3.0f : 2.0f );
 
 	}
 

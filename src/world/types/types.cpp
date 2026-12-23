@@ -384,7 +384,7 @@ const world::field_record* world::types_field ( const type_registry& registry, i
 
 }
 
-const world::field_record* world::types_listed ( const type_registry& registry, int32_t type, const stock::text& name, int32_t& slot ) {
+const world::field_record* world::types_listed ( const type_registry& registry, int32_t type, const stock::text& name, int32_t& slot, field_record& item ) {
 
 	const type_record* record = types_at ( registry, type );
 	int32_t dot = name.find ( "." );
@@ -394,16 +394,53 @@ const world::field_record* world::types_listed ( const type_registry& registry, 
 	if ( !found || !field_lists ( *found ) )
 		return nullptr;
 
-	for ( int32_t i = dot + 1; i < name.size ( ); i++ )
-		if ( name [ i ] < '0' || name [ i ] > '9' )
-			return nullptr;
+	int32_t stop = dot + 1;
 
-	if ( !stock::scan_number ( name.get ( ) + dot + 1, name.size ( ) - dot - 1, at ).fine || at > LATHE_INT32_MOST )
+	while ( stop < name.size ( ) && name [ stop ] >= '0' && name [ stop ] <= '9' )
+		stop++;
+
+	int32_t size = field_item_size ( registry, *found );
+
+	if ( ( stop < name.size ( ) && name [ stop ] != '.' ) || size <= 0 || !stock::scan_number ( name.get ( ) + dot + 1, stop - dot - 1, at ).fine || at > LATHE_INT32_MOST / size )
 		return nullptr;
 
 	slot = static_cast < int32_t > ( at );
+	item = field_items ( registry, *found, size );
+
+	int32_t base = slot * size;
+
+	while ( stop < name.size ( ) ) {
+
+		int32_t from = stop + 1;
+		const type_record* nested = item.kind == field_kind::RECORD && item.count == 1 ? types_at ( registry, item.record ) : nullptr;
+
+		stop = from;
+
+		while ( stop < name.size ( ) && name [ stop ] != '.' )
+			stop++;
+
+		const field_record* member = nested ? types_field ( *nested, name.part ( from, stop - from ).get ( ) ) : nullptr;
+
+		if ( !member )
+			return nullptr;
+
+		base += member->offset;
+		item = *member;
+
+	}
+
+	item.name = name;
+	item.offset = base;
 
 	return found;
+
+}
+
+const world::field_record* world::types_listed ( const type_registry& registry, int32_t type, const stock::text& name, int32_t& slot ) {
+
+	field_record item;
+
+	return types_listed ( registry, type, name, slot, item );
 
 }
 

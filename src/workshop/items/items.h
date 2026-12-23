@@ -13,6 +13,8 @@ namespace workshop {
 
 	stock::text items_fresh ( const world::world& in, const world::field_record& field );
 
+	bool items_fresh_key ( const world::world& in, world::entity one, int32_t type, const world::field_record& field, stock::text& out, stock::text& why );
+
 	bool items_given ( const action_values& given, const char* name );
 
 	bool items_place ( const action_values& given, const char* name, int32_t most, int32_t& place, stock::text& why );
