@@ -100,7 +100,7 @@ bool content::links_scan ( asset_links& links, const stock::text& root ) {
 
 content::link_role content::links_role ( const stock::text& path ) {
 
-	const char* parts [ ] = { "mtl", "bin", "body", "motions" };
+	const char* parts [ ] = { "mtl", "bin", "body", "motions", "flesh" };
 	const char* data [ ] = { "scene", "project", "game", "pattern", "mixer", "turned", "strings", "actions", "steps", "shade", "lines", "json", "xml" };
 	const char* code [ ] = { "cpp", "h", "hpp", "c" };
 	stock::text ending = stock::path_extension ( path );
@@ -361,7 +361,7 @@ void content::links_use ( asset_links& links, int32_t user, int32_t used ) {
 
 void content::links_join ( asset_links& links ) {
 
-	const char* beside [ ] = { ".body", ".motions" };
+	const char* beside [ ] = { ".body", ".motions", ".flesh" };
 
 	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
 

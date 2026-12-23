@@ -121,6 +121,7 @@ void tests::needs_reach_what_animates_a_character ( check& report ) {
 	build_write ( bench.game, "project/bench.scene", "lathe scene 1\n@1 model_3d.path \"models/hero.glb\"\n@1 animator_3d.machine \"models/hero.machine\"\n@1 rig_3d.rig \"models/hero.rig\"\n@1 rove_3d.rove \"models/hero.rove\"\n@1 ragdoll_3d.description \"models/hero.ragdoll\"\n" );
 	build_write ( bench.game, "models/hero.glb", "bytes" );
 	build_write ( bench.game, "models/hero.body", "{ \"borrow\": [ \"models/lender.glb\" ] }" );
+	build_write ( bench.game, "models/hero.flesh", "bytes" );
 	build_write ( bench.game, "models/lender.glb", "bytes" );
 	build_write ( bench.game, "models/lender.motions", "{ }" );
 	build_write ( bench.game, "models/hero.machine", "{ \"from\": \"models/base.machine\" }" );
@@ -131,7 +132,7 @@ void tests::needs_reach_what_animates_a_character ( check& report ) {
 	build_write ( bench.game, "models/spare.rig", "{ }" );
 	content::links_scan ( links, bench.game );
 
-	const char* reached [ ] = { "models/hero.glb", "models/hero.body", "models/lender.glb", "models/lender.motions", "models/hero.machine", "models/base.machine", "models/hero.rig", "models/hero.rove", "models/hero.ragdoll" };
+	const char* reached [ ] = { "models/hero.glb", "models/hero.body", "models/hero.flesh", "models/lender.glb", "models/lender.motions", "models/hero.machine", "models/base.machine", "models/hero.rig", "models/hero.rove", "models/hero.ragdoll" };
 
 	for ( const char* one : reached ) {
 

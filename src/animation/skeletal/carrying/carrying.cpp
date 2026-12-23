@@ -21,12 +21,13 @@ void animation::carrying_files ( const stock::text& root, const stock::text& pat
 void animation::carrying_model ( const stock::text& root, const stock::text& path, stock::list < stock::text >& out ) {
 
 	stock::text body = shelf_beside ( path, ".body" );
-	stock::text motions = shelf_beside ( path, ".motions" );
+	const stock::text beside [ 2 ] = { shelf_beside ( path, ".motions" ), models::flesh_path ( path ) };
 	stock::list < stock::text > borrowed;
 	stock::list < uint8_t > bytes;
 
-	if ( os::file_exists ( stock::path_join ( root, motions ) ) )
-		carrying_add ( motions, out );
+	for ( const stock::text& one : beside )
+		if ( os::file_exists ( stock::path_join ( root, one ) ) )
+			carrying_add ( one, out );
 
 	if ( os::file_load ( stock::path_join ( root, body ), bytes ) != os::file_error::NONE )
 		return;

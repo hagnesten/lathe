@@ -225,7 +225,7 @@ The picture above is `lathe --editor --project <samples>/glean/project/glean.pro
 
 ### What uses what
 
-The scan also reads the names of files out of scenes, patterns, code, models, materials, maps and state machines, so the editor knows which file uses which. A model also uses the `.body` and `.motions` files beside it, and through them the models it borrows clips from. The inspector shows it for the file picked in the Content view: the files that use it, the files it uses, and names it holds that lead to no file. A click on one goes to it.
+The scan also reads the names of files out of scenes, patterns, code, models, materials, maps and state machines, so the editor knows which file uses which. A model also uses the `.body`, `.motions` and `.flesh` files beside it, and through them the models it borrows clips from. The inspector shows it for the file picked in the Content view: the files that use it, the files it uses, and names it holds that lead to no file. A click on one goes to it.
 
 ![A mushroom picture picked in the Content view; the inspector lists the two scenes and the code file that use it](../media/what-uses-what.png)
 

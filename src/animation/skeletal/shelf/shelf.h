@@ -7,6 +7,7 @@
 #include "stock/threading/atomic/atomic.h"
 #include "stock/math/vectors/vectors.h"
 #include "models/model/model.h"
+#include "models/flesh/flesh.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/anatomy/anatomy.h"
 #include "animation/skeletal/touching/touching.h"
@@ -73,6 +74,10 @@ namespace animation {
 		stock::text motions_full;
 		uint64_t motions_stamp = 0;
 		stock::text motions_problem;
+		models::flesh flesh;
+		stock::text flesh_full;
+		uint64_t flesh_stamp = 0;
+		stock::text flesh_problem;
 
 	};
 
@@ -145,6 +150,8 @@ namespace animation {
 	bool shelf_body ( const stock::text& full, const skeleton& bones, anatomy& out, uint64_t& stamp, stock::text& why );
 
 	bool shelf_motions ( const stock::text& full, motion_set& out, uint64_t& stamp, stock::text& why );
+
+	bool shelf_flesh ( const models::model& from, shelf_model& made );
 
 	bool shelf_face_fit ( const anatomy& body, const skeleton& from, int32_t head, const stock::list < models::model_clip >& clips, const skeleton& to, face_plan& out, shelf_face& face, stock::text& why );
 

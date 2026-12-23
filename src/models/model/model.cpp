@@ -305,26 +305,30 @@ void models::model_sample ( const model_channel& channel, float time, float* out
 
 }
 
-void models::model_pose ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::matrix4 >& deltas ) {
+int32_t models::model_morph_vertex ( const model_morph& morph, int32_t point ) {
 
-	stock::list < stock::transform > locals;
+	return morph.points.empty ( ) ? morph.first_vertex + point : morph.points [ point ];
 
-	deltas.clear ( );
+}
+
+void models::model_locals ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::transform >& out ) {
+
+	out.clear ( );
 
 	for ( const model_node& one : nodes )
-		locals.push ( one.rest );
+		out.push ( one.rest );
 
 	for ( int32_t c = 0; clip && c < clip->channels.count ( ); c++ ) {
 
 		const model_channel& channel = clip->channels [ c ];
 		float value [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-		if ( channel.node < 0 || channel.node >= locals.count ( ) || channel.path == MODEL_WEIGHTS )
+		if ( channel.node < 0 || channel.node >= out.count ( ) || channel.path == MODEL_WEIGHTS )
 			continue;
 
 		model_sample ( channel, time, value );
 
-		stock::transform& local = locals [ channel.node ];
+		stock::transform& local = out [ channel.node ];
 
 		if ( channel.path == MODEL_MOVE )
 			local.position = { value [ 0 ], value [ 1 ], value [ 2 ] };
@@ -335,6 +339,13 @@ void models::model_pose ( const stock::list < model_node >& nodes, const model_c
 
 	}
 
+}
+
+void models::model_pose ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::matrix4 >& deltas ) {
+
+	stock::list < stock::transform > locals;
+
+	model_locals ( nodes, clip, time, locals );
 	model_deltas ( nodes, locals, deltas );
 
 }

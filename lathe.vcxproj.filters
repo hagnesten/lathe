@@ -28,6 +28,21 @@
     <Filter Include="src\animation\fields">
       <UniqueIdentifier>{9E6B8ADA-18BC-5B69-0237-379DA3B750F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\flesh">
+      <UniqueIdentifier>{944B54F7-0101-91D5-4ECE-C4876D3E0747}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\flesh\growing">
+      <UniqueIdentifier>{962CC93D-73D0-AFC8-DD73-703606663219}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\flesh\learning">
+      <UniqueIdentifier>{B9E0E6F7-69C7-AF8E-3634-C112E8065364}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\flesh\settling">
+      <UniqueIdentifier>{67249568-C76D-CB34-A814-2C6B456E80E7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\flesh\shapes">
+      <UniqueIdentifier>{CA88F05E-4845-8057-ECEA-3D9DC285FC71}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\posing">
       <UniqueIdentifier>{555D1628-EF90-A8FF-9BF8-3BA5CA339CE5}</UniqueIdentifier>
     </Filter>
@@ -1392,6 +1407,9 @@
     </Filter>
     <Filter Include="src\models\fbx\skins">
       <UniqueIdentifier>{0A844195-F0FA-1F67-5F73-11A2B4D76DD4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\flesh">
+      <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\gltf">
       <UniqueIdentifier>{1BD5D5DE-0F6A-677C-897F-4A26F28D5DB2}</UniqueIdentifier>
@@ -3211,6 +3229,9 @@
     <Filter Include="src\tests\flatten_tests">
       <UniqueIdentifier>{7712B3E6-C9CE-98FF-57C9-1186A228A495}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\flesh_tests">
+      <UniqueIdentifier>{86B6B07E-C2A3-C585-01A7-54F1C2973C9A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\flow_tests">
       <UniqueIdentifier>{B3533B4D-EC07-6731-98C2-72156687649E}</UniqueIdentifier>
     </Filter>
@@ -4099,6 +4120,9 @@
     <Filter Include="src\workshop\flattening">
       <UniqueIdentifier>{EAB0D5B2-F6B6-B50B-7016-D130E7E278E9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\fleshing">
+      <UniqueIdentifier>{F08181AE-FB98-CEC6-2B80-064D9C2A42A8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\gathering">
       <UniqueIdentifier>{BB2CF858-FC52-5A53-B255-49B33E25BDBC}</UniqueIdentifier>
     </Filter>
@@ -4697,6 +4721,18 @@
     </ClCompile>
     <ClCompile Include="src\animation\fields\fields.cpp">
       <Filter>src\animation\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\flesh\growing\growing.cpp">
+      <Filter>src\animation\flesh\growing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\flesh\learning\learning.cpp">
+      <Filter>src\animation\flesh\learning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\flesh\settling\settling.cpp">
+      <Filter>src\animation\flesh\settling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\flesh\shapes\shapes.cpp">
+      <Filter>src\animation\flesh\shapes</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\posing\posing.cpp">
       <Filter>src\animation\posing</Filter>
@@ -5882,6 +5918,9 @@
     </ClCompile>
     <ClCompile Include="src\models\fbx\skins\skins.cpp">
       <Filter>src\models\fbx\skins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\flesh\flesh.cpp">
+      <Filter>src\models\flesh</Filter>
     </ClCompile>
     <ClCompile Include="src\models\gltf\gltf.cpp">
       <Filter>src\models\gltf</Filter>
@@ -7395,6 +7434,9 @@
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp">
       <Filter>src\tests\flatten_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\flesh_tests\flesh_tests.cpp">
+      <Filter>src\tests\flesh_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp">
       <Filter>src\tests\flow_tests</Filter>
     </ClCompile>
@@ -8265,6 +8307,9 @@
     <ClCompile Include="src\workshop\flattening\flattening.cpp">
       <Filter>src\workshop\flattening</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\fleshing\fleshing.cpp">
+      <Filter>src\workshop\fleshing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\gathering\gathering.cpp">
       <Filter>src\workshop\gathering</Filter>
     </ClCompile>
@@ -8803,6 +8848,18 @@
     </ClInclude>
     <ClInclude Include="src\animation\fields\fields.h">
       <Filter>src\animation\fields</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\flesh\growing\growing.h">
+      <Filter>src\animation\flesh\growing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\flesh\learning\learning.h">
+      <Filter>src\animation\flesh\learning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\flesh\settling\settling.h">
+      <Filter>src\animation\flesh\settling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\flesh\shapes\shapes.h">
+      <Filter>src\animation\flesh\shapes</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\posing\posing.h">
       <Filter>src\animation\posing</Filter>
@@ -10015,6 +10072,9 @@
     </ClInclude>
     <ClInclude Include="src\models\fbx\skins\skins.h">
       <Filter>src\models\fbx\skins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\flesh\flesh.h">
+      <Filter>src\models\flesh</Filter>
     </ClInclude>
     <ClInclude Include="src\models\gltf\gltf.h">
       <Filter>src\models\gltf</Filter>
@@ -11621,6 +11681,9 @@
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h">
       <Filter>src\tests\flatten_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\flesh_tests\flesh_tests.h">
+      <Filter>src\tests\flesh_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\flow_tests\flow_tests.h">
       <Filter>src\tests\flow_tests</Filter>
     </ClInclude>
@@ -12496,6 +12559,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\flattening\flattening.h">
       <Filter>src\workshop\flattening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\fleshing\fleshing.h">
+      <Filter>src\workshop\fleshing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\gathering\gathering.h">
       <Filter>src\workshop\gathering</Filter>

@@ -25,4 +25,6 @@ namespace workshop {
 
 	void views_body_borrowed ( shell& made, uint64_t id, const animation::shelf_model& model, stock::text& wanted );
 
+	void views_body_flesh ( shell& made, uint64_t id, const animation::shelf_model& model, stock::text& wanted );
+
 }

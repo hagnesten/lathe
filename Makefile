@@ -38,6 +38,10 @@ SOURCES = \
 	src/animation/channels/channels.cpp \
 	src/animation/clips/clips.cpp \
 	src/animation/fields/fields.cpp \
+	src/animation/flesh/growing/growing.cpp \
+	src/animation/flesh/learning/learning.cpp \
+	src/animation/flesh/settling/settling.cpp \
+	src/animation/flesh/shapes/shapes.cpp \
 	src/animation/posing/posing.cpp \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
@@ -433,6 +437,7 @@ SOURCES = \
 	src/models/fbx/objects/objects.cpp \
 	src/models/fbx/reading/reading.cpp \
 	src/models/fbx/skins/skins.cpp \
+	src/models/flesh/flesh.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/loading/loading.cpp \
 	src/models/model/model.cpp \
@@ -963,6 +968,7 @@ SOURCES = \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
+	src/tests/flesh_tests/flesh_tests.cpp \
 	src/tests/flow_tests/flow_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
@@ -1253,6 +1259,7 @@ SOURCES = \
 	src/workshop/finding/finding.cpp \
 	src/workshop/fits/fits.cpp \
 	src/workshop/flattening/flattening.cpp \
+	src/workshop/fleshing/fleshing.cpp \
 	src/workshop/gathering/gathering.cpp \
 	src/workshop/gestures/gestures.cpp \
 	src/workshop/grips/grips.cpp \
@@ -1434,6 +1441,10 @@ HEADERS = \
 	src/animation/channels/channels.h \
 	src/animation/clips/clips.h \
 	src/animation/fields/fields.h \
+	src/animation/flesh/growing/growing.h \
+	src/animation/flesh/learning/learning.h \
+	src/animation/flesh/settling/settling.h \
+	src/animation/flesh/shapes/shapes.h \
 	src/animation/posing/posing.h \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
@@ -1838,6 +1849,7 @@ HEADERS = \
 	src/models/fbx/objects/objects.h \
 	src/models/fbx/reading/reading.h \
 	src/models/fbx/skins/skins.h \
+	src/models/flesh/flesh.h \
 	src/models/gltf/gltf.h \
 	src/models/loading/loading.h \
 	src/models/model/model.h \
@@ -2386,6 +2398,7 @@ HEADERS = \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
+	src/tests/flesh_tests/flesh_tests.h \
 	src/tests/flow_tests/flow_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
@@ -2678,6 +2691,7 @@ HEADERS = \
 	src/workshop/finding/finding.h \
 	src/workshop/fits/fits.h \
 	src/workshop/flattening/flattening.h \
+	src/workshop/fleshing/fleshing.h \
 	src/workshop/gathering/gathering.h \
 	src/workshop/gestures/gestures.h \
 	src/workshop/grips/grips.h \

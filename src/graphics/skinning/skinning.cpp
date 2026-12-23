@@ -624,7 +624,7 @@ void graphics::skinning_morph ( const models::model_morph& morph, float weight, 
 
 	for ( int32_t v = 0; v < morph.count; v++ ) {
 
-		float* at = points + static_cast < int64_t > ( morph.first_vertex + v ) * SKINNING_POINT_FLOATS;
+		float* at = points + static_cast < int64_t > ( models::model_morph_vertex ( morph, v ) ) * SKINNING_POINT_FLOATS;
 
 		for ( int32_t a = 0; a < 3; a++ ) {
 
@@ -653,7 +653,7 @@ void graphics::skinning_normals ( const stock::list < models::model_morph >& mor
 
 		for ( int32_t v = 0; v < morph.count; v++ ) {
 
-			float* at = points + static_cast < int64_t > ( morph.first_vertex + v ) * SKINNING_POINT_FLOATS + 3;
+			float* at = points + static_cast < int64_t > ( models::model_morph_vertex ( morph, v ) ) * SKINNING_POINT_FLOATS + 3;
 			float length = stock::sqrt ( at [ 0 ] * at [ 0 ] + at [ 1 ] * at [ 1 ] + at [ 2 ] * at [ 2 ] );
 
 			if ( length < SKINNING_FLAT )

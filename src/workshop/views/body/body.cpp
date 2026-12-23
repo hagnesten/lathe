@@ -1,5 +1,6 @@
 #include "workshop/views/body/body.h"
 #include "workshop/calling/calling.h"
+#include "workshop/fleshing/fleshing.h"
 #include "workshop/views/faces/faces.h"
 #include "workshop/views/fits/fits.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -227,5 +228,42 @@ void workshop::views_body_borrowed ( shell& made, uint64_t id, const animation::
 
 	if ( !model.body_problem.empty ( ) )
 		views_body_note ( made, model.body_problem, gui::tone::WARNING );
+
+	views_body_flesh ( made, id, model, wanted );
+
+}
+
+void workshop::views_body_flesh ( shell& made, uint64_t id, const animation::shelf_model& model, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	bool has = model.flesh_stamp != 0;
+
+	if ( model.skins.empty ( ) )
+		return;
+
+	gui::label ( ui, "Flesh", gui::tone::TEXT_DIM );
+
+	int32_t said = gui::label ( ui, model.flesh.regions.empty ( ) ? "Skin follows joints only" : fleshing_counts ( model.flesh ).get ( ) );
+
+	gui::tip ( ui, said, "How the skin bulges and creases at each joint, learned from bending it" );
+
+	if ( !model.flesh.regions.empty ( ) )
+		gui::label ( ui, fleshing_kept ( model.flesh ).get ( ) );
+
+	gui::row ( ui, "body flesh", made.look.space_small );
+
+	int32_t button = ui.nodes.count ( );
+
+	if ( gui::button ( ui, has ? "Make again" : "Make flesh" ) )
+		wanted = action_line ( "flesh_make" ).entity ( "id", id ).take ( );
+
+	gui::tip ( ui, button, "Bend every joint many ways, let the skin settle and learn its shapes" );
+
+	if ( has && gui::button ( ui, "Remove" ) )
+		wanted = action_line ( "flesh_remove" ).entity ( "id", id ).take ( );
+
+	gui::end ( ui );
+	if ( !model.flesh_problem.empty ( ) )
+		views_body_note ( made, model.flesh_problem, gui::tone::WARNING );
 
 }

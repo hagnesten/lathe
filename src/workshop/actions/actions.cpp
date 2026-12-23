@@ -54,6 +54,7 @@
 #include "workshop/bodies/bodies.h"
 #include "workshop/faces/faces.h"
 #include "workshop/fits/fits.h"
+#include "workshop/fleshing/fleshing.h"
 #include "workshop/figures/figures.h"
 #include "world/records/records.h"
 #include "workshop/machining/machining.h"
@@ -941,6 +942,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	bodies_register ( registry );
 	faces_register ( registry );
 	fits_register ( registry );
+	fleshing_register ( registry );
 	motioning_register ( registry );
 	machining_register ( registry );
 	choices_register ( registry );

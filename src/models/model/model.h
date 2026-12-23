@@ -54,6 +54,7 @@ namespace models {
 		int32_t first_vertex = 0;
 		int32_t count = 0;
 		bool bound = false;
+		stock::list < int32_t > points;
 		stock::list < float > positions;
 		stock::list < float > normals;
 
@@ -156,6 +157,10 @@ namespace models {
 	int32_t model_channel_parts ( const model_channel& channel );
 
 	void model_sample ( const model_channel& channel, float time, float* out );
+
+	int32_t model_morph_vertex ( const model_morph& morph, int32_t point );
+
+	void model_locals ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::transform >& out );
 
 	void model_pose ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::matrix4 >& deltas );
 

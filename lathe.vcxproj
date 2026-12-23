@@ -32,6 +32,10 @@
     <ClCompile Include="src\animation\channels\channels.cpp" />
     <ClCompile Include="src\animation\clips\clips.cpp" />
     <ClCompile Include="src\animation\fields\fields.cpp" />
+    <ClCompile Include="src\animation\flesh\growing\growing.cpp" />
+    <ClCompile Include="src\animation\flesh\learning\learning.cpp" />
+    <ClCompile Include="src\animation\flesh\settling\settling.cpp" />
+    <ClCompile Include="src\animation\flesh\shapes\shapes.cpp" />
     <ClCompile Include="src\animation\posing\posing.cpp" />
     <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
@@ -427,6 +431,7 @@
     <ClCompile Include="src\models\fbx\objects\objects.cpp" />
     <ClCompile Include="src\models\fbx\reading\reading.cpp" />
     <ClCompile Include="src\models\fbx\skins\skins.cpp" />
+    <ClCompile Include="src\models\flesh\flesh.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
     <ClCompile Include="src\models\loading\loading.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
@@ -931,6 +936,7 @@
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp" />
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp" />
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
+    <ClCompile Include="src\tests\flesh_tests\flesh_tests.cpp" />
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
@@ -1221,6 +1227,7 @@
     <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\fits\fits.cpp" />
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
+    <ClCompile Include="src\workshop\fleshing\fleshing.cpp" />
     <ClCompile Include="src\workshop\gathering\gathering.cpp" />
     <ClCompile Include="src\workshop\gestures\gestures.cpp" />
     <ClCompile Include="src\workshop\grips\grips.cpp" />
@@ -1402,6 +1409,10 @@
     <ClInclude Include="src\animation\channels\channels.h" />
     <ClInclude Include="src\animation\clips\clips.h" />
     <ClInclude Include="src\animation\fields\fields.h" />
+    <ClInclude Include="src\animation\flesh\growing\growing.h" />
+    <ClInclude Include="src\animation\flesh\learning\learning.h" />
+    <ClInclude Include="src\animation\flesh\settling\settling.h" />
+    <ClInclude Include="src\animation\flesh\shapes\shapes.h" />
     <ClInclude Include="src\animation\posing\posing.h" />
     <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
@@ -1806,6 +1817,7 @@
     <ClInclude Include="src\models\fbx\objects\objects.h" />
     <ClInclude Include="src\models\fbx\reading\reading.h" />
     <ClInclude Include="src\models\fbx\skins\skins.h" />
+    <ClInclude Include="src\models\flesh\flesh.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
     <ClInclude Include="src\models\loading\loading.h" />
     <ClInclude Include="src\models\model\model.h" />
@@ -2341,6 +2353,7 @@
     <ClInclude Include="src\tests\flac_tools\flac_tools.h" />
     <ClInclude Include="src\tests\flats_tests\flats_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
+    <ClInclude Include="src\tests\flesh_tests\flesh_tests.h" />
     <ClInclude Include="src\tests\flow_tests\flow_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
@@ -2633,6 +2646,7 @@
     <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\fits\fits.h" />
     <ClInclude Include="src\workshop\flattening\flattening.h" />
+    <ClInclude Include="src\workshop\fleshing\fleshing.h" />
     <ClInclude Include="src\workshop\gathering\gathering.h" />
     <ClInclude Include="src\workshop\gestures\gestures.h" />
     <ClInclude Include="src\workshop\grips\grips.h" />

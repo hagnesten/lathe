@@ -2021,6 +2021,9 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		if ( stock::path_name ( path ) == DEFAULTS_FILE )
 			made.defaults_changed.push ( stock::path_parent ( path ) );
 
+		if ( path.ends ( FLESH_ENDING ) && changed.add ( path ) )
+			reload.push ( path );
+
 		if ( animation::shelf_refresh ( path.get ( ) ) )
 			shell_say ( made, stock::text ( stock::writer ( ).add ( "reloaded " ).add ( stock::path_name ( path ) ).get ( ) ).get ( ) );
 

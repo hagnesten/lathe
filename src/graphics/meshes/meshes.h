@@ -15,6 +15,7 @@
 #include "graphics/skinning/skinning.h"
 #include "graphics/reliefs/reliefs.h"
 #include "models/model/model.h"
+#include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
 
 #define MESH_INSTANCE_BYTES 112
@@ -133,6 +134,8 @@ namespace graphics {
 		stock::list < models::model_clip > clips;
 		stock::list < models::model_skin > skins;
 		stock::list < int32_t > weight_firsts;
+		models::flesh flesh;
+		stock::list < int32_t > flesh_joints;
 		skin_file skinning;
 		models::model data;
 		bool failed = false;
@@ -346,6 +349,8 @@ namespace graphics {
 	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures );
 
 	gpu::texture meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback );
+
+	void meshes_file_flesh ( mesh_drawer& drawer, mesh_model_slot& made );
 
 	void meshes_file_pose ( const mesh_model_slot& file, const mesh_item& item, stock::list < stock::matrix4 >& deltas );
 

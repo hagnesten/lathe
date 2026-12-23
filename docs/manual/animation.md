@@ -343,8 +343,30 @@ In the inspector a Morph 3D lists the model's targets by name, one a row: drag o
 
 ![One head three times: as modeled, smiling, and with its cheeks puffed and brows raised, the smiling one's targets listed in the inspector](../media/morphs.png)
 
-## 3D clips
+## Flesh
 
+Skin that only follows its joints loses volume where they bend: elbows flatten, a twisted forearm thins like a wrung cloth, and the inside of a knee passes through itself. Flesh corrects that. `flesh_make id=@N`, or Make flesh in the Body page, bends every joint of the model many ways, lets the skin around it settle to its own lengths and volume with its two halves pressed together instead of crossing, and finds the few shapes that make up most of what the settling did. A small network for each joint then learns how much of each shape a bend needs.
+
+What it learned is kept in a `.flesh` file beside the model, `art/hero.flesh` for `art/hero.glb`, and every character with that model is drawn with it, in the editor and the game, whatever poses it: clips, state machines, rigs, ragdolls. A joint at rest corrects nothing, so the model looks as it was modeled. Only what is drawn changes; hits, ragdolls and joints do not.
+
+![The same body in the same pose: on the left bent by its joints alone, on the right with flesh, its elbow and knee keeping their thickness](../media/flesh.png)
+
+The picture is `lathe --editor --project Walker.project --scene bend.scene --view game --play-ticks 3 --shot flesh.png --size 1920x1080`.
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `poses` | 256 | how many ways each joint is bent, 16 to 512; three in four are near what the model's clips do with the joint, when they move it |
+| `shapes` | 8 | the most shapes a joint may have, 1 to 12 |
+
+- Every fourth pose is held back from the learning. The share of the error left in those is told by `flesh_read` for each joint, and the Body page shows how much of the settling is kept on average.
+- A joint bent farther than any pose it learned from is corrected as at the widest it knows. Give the model a clip that bends its joints as far as the game will, such as a deep squat, before making flesh.
+- Joints that hardly move their skin, like those of a robot, get nothing, and a model where none does is refused.
+- The same model gives the same file on every machine and any number of cores.
+- The file belongs to the model's points and weights. When the model is exported again with others, the flesh is left out and the Body page says to make it again.
+- A character with flesh has the points around its bent joints corrected on the processor for every pose drawn, as with morph targets. Leave it out for crowds.
+- `flesh_remove id=@N` deletes the file. Making and removing are each one step, and undo brings the file back to the last byte.
+
+## 3D clips
 A glTF file's `animations` and an FBX file's animation stacks (takes) are the model's clips, each with its name and length. A clip is a list of channels; each moves one node's translation, rotation or scale, or one mesh node's morph weights, with keys of one kind:
 
 | Keys | Between two keys |
@@ -1340,6 +1362,9 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `character_value_set id=@N name= value=` | Starts a parameter of the character's machine at a value of its own, or at the machine's again without `value`. One step |
 | `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
 | `morph_set id=@N name= value=` | Sets a morph target's weight over the clips, or hands it back to them without `value`. One step |
+| `flesh_make id=@N poses= shapes=` | Works out how the character's skin bulges and creases at its joints and writes it beside the model as a [`.flesh` file](#flesh). One step |
+| `flesh_remove id=@N` | Deletes that file. One step |
+| `flesh_read id=@N` | Gives each joint's points, shapes, farthest move and the error left, as JSON |
 | `legs_create id=@N feet=` | Gives the character a `legs_3d`, so its legs walk without clips, on the named feet or the ones it finds. One step |
 | `tie_create id=@N joint= source= target=@M kind=` | Adds an entity under the character with a `tie_3d` for the joint, `follow`, `point` or `twist`. One step |
 | `sway_create id=@N joint=` | Adds an entity under the character with a `sway_3d` for the joint. One step |

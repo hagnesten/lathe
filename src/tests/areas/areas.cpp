@@ -80,6 +80,7 @@
 #include "tests/fits_tests/fits_tests.h"
 #include "tests/flats_tests/flats_tests.h"
 #include "tests/flatten_tests/flatten_tests.h"
+#include "tests/flesh_tests/flesh_tests.h"
 #include "tests/flow_tests/flow_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/font_finding_tests/font_finding_tests.h"
@@ -406,6 +407,7 @@ void tests::areas_add ( suite& into ) {
 	fits_tests ( into );
 	flats_tests ( into );
 	flatten_tests ( into );
+	flesh_tests ( into );
 	flow_tests ( into );
 	font_file_tests ( into );
 	font_finding_tests ( into );

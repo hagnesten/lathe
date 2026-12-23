@@ -150,6 +150,40 @@ bool animation::shelf_motions ( const stock::text& full, motion_set& out, uint64
 
 }
 
+bool animation::shelf_flesh ( const models::model& from, shelf_model& made ) {
+
+	stock::list < uint8_t > bytes;
+
+	made.flesh_full = models::flesh_path ( made.full );
+
+	if ( content::mounting_load ( made.flesh_full, bytes ) != os::file_error::NONE )
+		return true;
+
+	made.flesh_stamp = machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	if ( !models::flesh_load ( bytes.data ( ), bytes.count ( ), from, made.flesh, made.flesh_problem ) ) {
+
+		made.flesh = models::flesh ( );
+
+		return false;
+
+	}
+
+	for ( models::flesh_region& region : made.flesh.regions ) {
+
+		for ( models::flesh_shape& shape : region.shapes ) {
+
+			shape.moves = stock::list < int16_t > ( );
+			shape.turns = stock::list < int16_t > ( );
+
+		}
+
+	}
+
+	return true;
+
+}
+
 bool animation::shelf_face_fit ( const anatomy& body, const skeleton& from, int32_t head, const stock::list < models::model_clip >& clips, const skeleton& to, face_plan& out, shelf_face& face, stock::text& why ) {
 
 	int32_t own = faces_find ( body.faces, face.map.path.get ( ) );
@@ -296,6 +330,7 @@ bool animation::shelf_model_load ( shelf_model& made ) {
 	made.motions_full = shelf_beside ( made.full, ".motions" );
 	shelf_body ( made.full, made.bones, made.body, made.body_stamp, made.body_problem );
 	shelf_motions ( made.full, made.motions, made.motions_stamp, made.motions_problem );
+	shelf_flesh ( data, made );
 	touching_shape ( data, made.bones, made.body, stock::quaternion ( ), made.shape );
 	shelf_clips_borrow ( made );
 	made.clips_own = made.clips.count ( );
@@ -595,7 +630,7 @@ void animation::shelf_forget ( const char* path ) {
 
 	auto rests_on = [ & ] ( const shelf_model& one ) {
 
-		bool found = named ( one ) || one.body_full == full || one.motions_full == full;
+		bool found = named ( one ) || one.body_full == full || one.motions_full == full || one.flesh_full == full;
 
 		for ( const stock::text& borrowed : one.body.borrowed )
 			found = found || shelf_full ( borrowed.get ( ) ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".motions" ) == full;
@@ -665,6 +700,13 @@ bool animation::shelf_refresh ( const char* path ) {
 			if ( one->motions_full == full ) {
 
 				stamp = one->motions_stamp;
+				kept = true;
+
+			}
+
+			if ( one->flesh_full == full ) {
+
+				stamp = one->flesh_stamp;
 				kept = true;
 
 			}

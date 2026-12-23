@@ -623,11 +623,31 @@ void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 		made.nodes = made.data.nodes;
 		made.clips = made.data.clips;
 		made.skins = made.data.skins;
-		models::model_weight_firsts ( made.nodes, made.weight_firsts );
+		meshes_file_flesh ( drawer, made );
 		skinning_file_fill ( drawer.skinned, made.skinning, made.data );
 		made.failed = !made.points.value || !made.indices.value || ( !made.data.binds.empty ( ) && !made.data.skins.empty ( ) && !made.skinning.skinned );
 
 	}
+
+}
+
+void graphics::meshes_file_flesh ( mesh_drawer& drawer, mesh_model_slot& made ) {
+
+	int32_t total = models::model_weight_firsts ( made.nodes, made.weight_firsts );
+	stock::list < uint8_t > bytes;
+	models::flesh flesh;
+	stock::text why;
+
+	if ( made.data.binds.empty ( ) || content::mounting_load ( models::flesh_path ( meshes_path ( drawer, stock::text ( made.path.get ( ) ) ) ), bytes ) != os::file_error::NONE )
+		return;
+
+	if ( !models::flesh_load ( bytes.data ( ), bytes.count ( ), made.data, flesh, why ) )
+		return;
+
+	models::flesh_joints ( flesh, made.nodes, made.flesh_joints );
+	models::flesh_morphs ( flesh, made.nodes.count ( ), made.data.morphs );
+	made.weight_firsts.push ( total );
+	made.flesh = stock::move ( flesh );
 
 }
 
@@ -638,7 +658,9 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 
 	for ( mesh_model_slot& one : drawer.files ) {
 
-		if ( !( stock::path_normalize ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) ) == wanted ) )
+		stock::text full = stock::path_normalize ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
+
+		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) )
 			continue;
 
 		if ( one.points.value )
@@ -992,20 +1014,26 @@ void graphics::meshes_file_weights ( const mesh_model_slot& file, const mesh_ite
 	float time = 0.0f;
 	int32_t total = 0;
 
+	const models::model_clip* clip = meshes_file_clip ( file, item, time );
+
 	for ( const models::model_node& one : file.nodes )
 		total += one.weights.count ( );
 
-	if ( !item.weights.empty ( ) && item.weights.count ( ) == total ) {
-
+	if ( !item.weights.empty ( ) && item.weights.count ( ) == total )
 		out = item.weights;
+	else
+		models::model_weights ( file.nodes, clip, time, out );
 
+	if ( file.flesh.regions.empty ( ) )
 		return;
 
-	}
+	stock::list < stock::transform > locals;
+	bool posed = item.pose.count ( ) == file.nodes.count ( );
 
-	const models::model_clip* clip = meshes_file_clip ( file, item, time );
+	if ( !posed )
+		models::model_locals ( file.nodes, clip, time, locals );
 
-	models::model_weights ( file.nodes, clip, time, out );
+	models::flesh_weights ( file.flesh, file.flesh_joints, file.nodes, posed ? item.pose : locals, out );
 
 }
 

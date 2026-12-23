@@ -32,7 +32,7 @@ bool tests::carrying_packed ( const ship::ship_result& in, const char* path ) {
 
 void tests::ship_takes_all_that_animates_a_character ( check& report ) {
 
-	const char* wanted [ ] = { "hero.glb", "hero.body", "lender.glb", "lender.motions", "hero.machine", "base.machine", "hero.ragdoll", "hero.rig", "hero.rove", "hero.stances" };
+	const char* wanted [ ] = { "hero.glb", "hero.body", "hero.flesh", "lender.glb", "lender.motions", "hero.machine", "base.machine", "hero.ragdoll", "hero.rig", "hero.rove", "hero.stances" };
 	const char* scene = "lathe scene 1\n@1 entity\n@1 model_3d.path \"hero.glb\"\n@1 animator_3d.machine \"hero.machine\"\n@1 ragdoll_3d.description \"hero.ragdoll\"\n@1 rig_3d.rig \"hero.rig\"\n@1 rove_3d.rove \"hero.rove\"\n@1 stances_3d.stances \"hero.stances\"\n";
 	figures_bench made;
 	animation::motion_set motions;
@@ -60,6 +60,7 @@ void tests::ship_takes_all_that_animates_a_character ( check& report ) {
 	os::file_copy ( stock::path_join ( made.root, "hero.glb" ), stock::path_join ( made.root, "lender.glb" ) );
 	carrying_write ( made.root, "lender.motions", words.get ( ) );
 	carrying_write ( made.root, "hero.body", "{ \"borrow\": [ \"lender.glb\" ] }" );
+	carrying_write ( made.root, "hero.flesh", "flesh" );
 	carrying_write ( made.root, "base.machine", "{ \"layers\": [ { \"name\": \"Base\", \"states\": [ { \"name\": \"Idle\", \"clip\": \"Idle\" } ] } ] }" );
 	carrying_write ( made.root, "hero.machine", "{ \"from\": \"base.machine\", \"clips\": [ { \"clip\": \"Idle\", \"to\": \"Wave\" } ] }" );
 	carrying_write ( made.root, "hero.rig", "{ \"nodes\": [ ] }" );
