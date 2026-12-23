@@ -1052,6 +1052,7 @@ The same definition is every door:
 | --- | --- |
 | Command | `actions_command ( registry, context, "field_set id=@5 field=health.amount values=4" )`. Values with spaces are quoted, with `\"` and `\\` inside |
 | Command line | `lathe do level.scene field_set id=@5 field=position.value "values=1 2 3"` opens the scene file (or starts it), runs the action and saves the file if it changed. `--module <folder>` builds and loads a module first so its components can be used |
+| Open editor | `lathe do --open play_start` runs the action in the editor that is open ([below](#commands-to-the-open-editor)) |
 | MCP tool | `lathe_<name>`, with a JSON schema made from the arguments: types, descriptions, choices as enums, entity patterns, the required list. `lathe tools` prints them all |
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
 | Menu and shortcut | Carried by the definition for the shell |
@@ -1081,6 +1082,20 @@ A field that is left out keeps its value, and a field renamed with `was` is stil
 
 Engine code uses the same reader and writer for any reflected type, resources and events included: `record_write` and `record_read` in `src/world/records`.
 
+### Commands to the open editor
+
+```
+lathe do --open entity_create
+lathe do --open view_show view=game
+lathe do --open play_start --project games/Yard/project/Yard.project
+```
+
+`lathe do --open` hands the action to an editor that is already open on this computer, which runs it as if it were typed in its Console: the change is an undo step there, made by "command line", the new entity is selected, and the Console shows the line and its answer. The command prints the answer and returns 0, or `refused:` with the reason and 1. An action that needs a window or a running game works too, so a script can start the game, step it and stop it.
+
+With several editors open, `--project` says which one is meant; without it the command lists the projects that are open and runs nothing. If one project is open twice, the editor opened last gets it. An action that asks for a file by dialog still asks in the editor.
+
+Each editor listens on a port of its own that only this computer can reach, and writes the port and a new key to a file in your Lathe settings folder, which only your account can read. A program without the key is disconnected before its command is read. The file goes away with the editor.
+
 ### Scripts of actions
 
 A script is a text file, named with the ending `.steps`, with one action on each line. `script_run path=tools/crates.steps` runs it, from the console, `lathe do`, MCP, a shortcut or another script; Game, Run script picks the file. A path is taken from the project's folder when a project is open.
@@ -1104,7 +1119,7 @@ entity_rename id=$lid name="Lid"
 
 ## Play tools
 
-The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/workshop/playing`), so an MCP client can do everything the buttons do and more. None of them is a step of the scene. They need a place to play, which the editor and `lathe --mcp` have and `lathe do` does not.
+The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/workshop/playing`), so an MCP client can do everything the buttons do and more. None of them is a step of the scene. They need a place to play, which the editor and `lathe --mcp` have and `lathe do` on a scene file does not; `lathe do --open` plays in the open editor.
 
 | Action | Does |
 | --- | --- |

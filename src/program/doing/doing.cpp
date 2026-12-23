@@ -444,7 +444,7 @@ stock::text program::doing_line ( const stock::list < stock::text >& arguments, 
 
 	for ( int32_t i = first; i < arguments.count ( ); i++ ) {
 
-		if ( arguments [ i ] == "--module" ) {
+		if ( arguments [ i ] == "--module" || arguments [ i ] == "--project" ) {
 
 			i++;
 

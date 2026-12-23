@@ -2001,7 +2001,7 @@ void workshop::shell_patterns ( shell& made ) {
 
 }
 
-void workshop::shell_act ( shell& made, const char* line ) {
+workshop::action_result workshop::shell_act ( shell& made, const char* line ) {
 
 	choosing_settle ( made );
 
@@ -2028,6 +2028,8 @@ void workshop::shell_act ( shell& made, const char* line ) {
 
 	if ( made.selected && made.doc && !journal_entity ( *made.doc, made.selected ).valid ( ) )
 		made.selected = 0;
+
+	return done;
 
 }
 

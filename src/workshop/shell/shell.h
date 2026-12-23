@@ -712,7 +712,7 @@ namespace workshop {
 
 	void shell_patterns ( shell& made );
 
-	void shell_act ( shell& made, const char* line );
+	action_result shell_act ( shell& made, const char* line );
 
 	void shell_act ( shell& made, const action_line& line );
 

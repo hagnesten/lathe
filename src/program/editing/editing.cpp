@@ -2,6 +2,8 @@
 #include "program/commands/commands.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "program/capture/capture.h"
+#include "program/hailing/hailing.h"
+#include "code/build/driver/driver.h"
 #include "program/preferring/preferring.h"
 #include "program/recording/recording.h"
 #include "gui/paint/paint.h"
@@ -1715,6 +1717,15 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	hdr.range = -1;
 
 	bool quit = !editing_hdr_surface ( on, screen, surface_wanted, made, shown, hdr, paint );
+	bool blind = quit;
+
+	if ( blind ) {
+
+		stock::text said ( "lathe: the graphics driver cannot draw in a window on this display\n" );
+
+		os::console_error ( said.get ( ), said.size ( ) );
+
+	}
 	os::pad_hub pads;
 	bool pads_on = frames <= 0 && made.play.controlled && os::pads_start ( pads );
 	graphics::pack_crew packs;
@@ -1728,6 +1739,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	os::folder_watch assets_watch;
 	stock::text assets_root;
+	hail_door door;
+	stock::text hails;
+
+	if ( frames <= 0 && hailing_folder ( hails ) && !hailing_open ( door, hails, editing_project_path ( state ), why ) )
+		workshop::shell_say ( made, why.get ( ) );
+
 	int64_t drawn = 0;
 	int64_t save_after = 0;
 	stock::text save_failed;
@@ -1886,6 +1903,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( !made.hub_choice.empty ( ) && editing_open_choice ( state, made ) ) {
 
 			editing_recent ( state, made, made.hub_recent, true );
+			hailing_project ( door, editing_project_path ( state ) );
 
 			if ( watching )
 				code::watch_stop ( watch );
@@ -1935,6 +1953,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
+		hailing_poll ( door, now, editing_hailed, &made );
 		editing_advance ( made, now, feeding_elapsed ( !feed.empty ( ), play::timing_interval ( made.play.time ), now, previous ), frames > 0, waiting );
 		previous = now;
 
@@ -1976,14 +1995,16 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			pointer.twice = false;
 			pointer.middle = false;
 			editing_settle ( pointer, hands.buttons );
+
 			if ( made.window_closing && made.leaving.saving && !editing_keep_scene ( state, made ) ) {
 
-			made.window_closing = false;
-			workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) );
+				made.window_closing = false;
+				workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) );
 
-		}
+			}
 
-		editing_chrome ( made, shown, quit );
+			editing_chrome ( made, shown, quit );
+
 			if ( made.dark != framed_dark ) {
 
 				framed_dark = made.dark;
@@ -2119,7 +2140,28 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	gpu::device_close ( on );
 	content::holding_stop ( );
 
-	return 0;
+	return blind ? 1 : 0;
+
+}
+
+stock::text program::editing_project_path ( const doing_state& state ) {
+
+	return state.opened.file.empty ( ) ? stock::text ( ) : code::build_absolute ( state.opened.file );
+
+}
+
+workshop::action_result program::editing_hailed ( void* given, const stock::text& line ) {
+
+	workshop::shell& made = *static_cast < workshop::shell* > ( given );
+	stock::text actor = made.at->actor;
+
+	made.at->actor = stock::text ( "command line" );
+
+	workshop::action_result done = workshop::shell_act ( made, line.get ( ) );
+
+	made.at->actor = actor;
+
+	return done;
 
 }
 

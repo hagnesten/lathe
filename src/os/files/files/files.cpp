@@ -464,6 +464,12 @@ os::file_error os::file_replace ( const stock::text& path, const void* data, int
 
 }
 
+os::file_error os::file_save_private ( const stock::text& path, const void* data, int64_t size ) {
+
+	return file_save ( path, data, size );
+
+}
+
 os::file_error os::file_make_runnable ( const stock::text& path ) {
 
 	return file_exists ( path ) ? file_error::NONE : file_error::NOT_FOUND;
@@ -839,6 +845,28 @@ os::file_error os::file_replace ( const stock::text& path, const void* data, int
 	}
 
 	return file_error::EXISTS;
+
+}
+
+os::file_error os::file_save_private ( const stock::text& path, const void* data, int64_t size ) {
+
+	file_error bad = linux_path ( path );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	linux_call ( LINUX_CALL_UNLINKAT, LINUX_AT_HERE, path.get ( ), 0 );
+
+	int64_t made = linux_call ( LINUX_CALL_OPENAT, LINUX_AT_HERE, path.get ( ), LINUX_O_RDWR | LINUX_O_CREAT | LINUX_O_EXCL | LINUX_O_CLOEXEC, LINUX_PRIVATE_MODE );
+
+	if ( linux_failed ( made ) )
+		return linux_file_error ( made );
+
+	file into;
+
+	into.handle = linux_handle ( static_cast < int32_t > ( made ) );
+
+	return into.write ( data, size );
 
 }
 

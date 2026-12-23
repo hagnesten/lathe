@@ -102,6 +102,10 @@ namespace program {
 
 	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height );
 
+	stock::text editing_project_path ( const doing_state& state );
+
+	workshop::action_result editing_hailed ( void* given, const stock::text& line );
+
 	bool editing_event ( workshop::shell& made, const os::window* shown, const os::event& got, editing_hands& hands, editing_hdr& hdr );
 
 	void editing_key ( workshop::shell& made, const os::window* shown, const os::event& got );
