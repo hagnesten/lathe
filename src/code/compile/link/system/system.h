@@ -14,6 +14,8 @@ namespace code {
 
 	void system_include_folders ( stock::list < stock::text >& out );
 
+	void system_linux_include_folders ( bool in_c, stock::list < stock::text >& out );
+
 	void system_library_folders ( stock::list < stock::text >& out );
 
 	bool system_newest_version ( const stock::text& folder, stock::text& out );

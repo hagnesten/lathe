@@ -160,6 +160,40 @@ void code::system_include_folders ( stock::list < stock::text >& out ) {
 
 }
 
+void code::system_linux_include_folders ( bool in_c, stock::list < stock::text >& out ) {
+
+	const stock::text shared ( "/usr/include/c++" );
+	const stock::text places [ 2 ] = { stock::text ( "/usr/lib/gcc/x86_64-linux-gnu" ), stock::text ( "/usr/lib/clang" ) };
+	stock::text version;
+	bool own = false;
+
+	if ( !in_c && system_newest_version ( shared, version ) ) {
+
+		stock::text whole = stock::path_join ( shared, version );
+
+		system_add_folder ( whole, out );
+		system_add_folder ( stock::path_join ( stock::text ( "/usr/include/x86_64-linux-gnu/c++" ), version ), out );
+		system_add_folder ( stock::path_join ( whole, "backward" ), out );
+
+	}
+
+	for ( int32_t i = 0; i < 2 && !own; i++ ) {
+
+		int32_t before = out.count ( );
+
+		if ( system_newest_version ( places [ i ], version ) )
+			system_add_folder ( stock::path_join ( stock::path_join ( places [ i ], version ), "include" ), out );
+
+		own = out.count ( ) > before;
+
+	}
+
+	system_add_folder ( stock::text ( "/usr/local/include" ), out );
+	system_add_folder ( stock::text ( "/usr/include/x86_64-linux-gnu" ), out );
+	system_add_folder ( stock::text ( "/usr/include" ), out );
+
+}
+
 void code::system_library_folders ( stock::list < stock::text >& out ) {
 
 	stock::text root;

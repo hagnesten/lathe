@@ -16,6 +16,8 @@ namespace tests {
 
 	void compile_command_keeps_objects_apart ( check& report );
 
+	void compile_command_finds_the_headers_of_the_system ( check& report );
+
 	void compile_command_refuses_wrong_options ( check& report );
 
 	void compile_command_tests ( suite& into );

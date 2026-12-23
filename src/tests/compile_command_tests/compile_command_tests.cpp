@@ -1,8 +1,10 @@
 #include "tests/compile_command_tests/compile_command_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "code/compile/command/command.h"
+#include "code/compile/link/system/system.h"
 #include "os/files/files/files.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 
 void tests::compile_command_reads_options_from_a_file ( check& report ) {
 
@@ -163,6 +165,50 @@ void tests::compile_command_tells_errors_in_the_order_of_the_files ( check& repo
 
 }
 
+void tests::compile_command_finds_the_headers_of_the_system ( check& report ) {
+
+	const char* const names [ 2 ] = { "one.c", "one.cpp" };
+	const char* const letters [ 2 ] = { "#include <stdio.h>\n#include <float.h>\nint used ( void ) { return EOF + ( FLT_RADIX == 2 ); }\n", "#include <vector>\n#include <cstddef>\nstd::size_t used ( const std::vector < int >& list ) { return list.size ( ); }\n" };
+	stock::list < stock::text > folders;
+	stock::text folder;
+	bool there = false;
+
+	if ( os::system_now ( ) == os::system_kind::WINDOWS )
+		code::system_include_folders ( folders );
+	else
+		code::system_linux_include_folders ( false, folders );
+
+	for ( const stock::text& one : folders )
+		there = there || os::file_exists ( stock::path_join ( one, "vector" ) );
+
+	if ( !there ) {
+
+		report.skip ( "this needs the headers of a C++ library" );
+
+		return;
+
+	}
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		code::command_options options;
+		stock::writer printed;
+
+		options.sources.push ( files_in ( folder, names [ i ] ) );
+		options.compile_only = true;
+		options.output = files_in ( folder, "one.obj" );
+		os::file_save ( options.sources [ 0 ], letters [ i ], stock::length ( letters [ i ] ) );
+		report.same ( code::command_run ( options, printed ), 0, printed.empty ( ) ? names [ i ] : printed.get ( ) );
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
 void tests::compile_command_keeps_objects_apart ( check& report ) {
 
 	stock::list < stock::text > given;
@@ -218,6 +264,7 @@ void tests::compile_command_tests ( suite& into ) {
 	into.add ( "compile_command_makes_the_same_program_with_any_number_of_jobs", compile_command_makes_the_same_program_with_any_number_of_jobs );
 	into.add ( "compile_command_tells_errors_in_the_order_of_the_files", compile_command_tells_errors_in_the_order_of_the_files );
 	into.add ( "compile_command_keeps_objects_apart", compile_command_keeps_objects_apart );
+	into.add ( "compile_command_finds_the_headers_of_the_system", compile_command_finds_the_headers_of_the_system );
 	into.add ( "compile_command_refuses_wrong_options", compile_command_refuses_wrong_options );
 
 }

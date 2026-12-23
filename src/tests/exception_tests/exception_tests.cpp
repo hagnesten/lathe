@@ -151,6 +151,7 @@ bool tests::exceptions_link ( const code::toolset& tools, const stock::text& obj
 
 	settings.arguments.push ( object );
 	settings.arguments.push ( stock::text ( "-lstdc++" ) );
+	settings.arguments.push ( stock::text ( "-lm" ) );
 	settings.arguments.push ( stock::text ( "-o" ) );
 	settings.arguments.push ( program );
 

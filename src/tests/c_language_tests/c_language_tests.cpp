@@ -473,7 +473,7 @@ void tests::c_23_headers_are_there_everywhere ( check& report ) {
 			if ( stdc_leading_zeros ( bits ) != 2 || stdc_trailing_zeros ( bits ) != 2 || stdc_count_ones ( bits ) != 3 || stdc_count_zeros ( bits ) != 5 || stdc_leading_ones ( ~0ull << 60 ) != 4 || stdc_trailing_ones ( 7u ) != 3 ) return 3;
 			if ( stdc_first_leading_one ( bits ) != 3 || stdc_first_trailing_one ( bits ) != 3 || stdc_first_leading_zero ( 1ull << 63 ) != 2 || stdc_first_trailing_zero ( ( unsigned short ) 65535 ) != 0 ) return 4;
 			if ( stdc_has_single_bit ( bits ) || stdc_bit_width ( bits ) != 6 || stdc_bit_floor ( bits ) != 32 || stdc_bit_ceil ( bits ) != 64 || stdc_bit_ceil ( 0u ) != 1 || stdc_bit_floor ( 0u ) != 0 ) return 5;
-			if ( BOOL_WIDTH != 1 || LLONG_WIDTH != 64 || BITINT_MAXWIDTH < 64 || SIZE_WIDTH != 64 || INT16_WIDTH != 16 || FLT_NORM_MAX != FLT_MAX ) return 6;
+			if ( BOOL_WIDTH != 1 || SCHAR_WIDTH != 8 || LLONG_WIDTH != 64 || BITINT_MAXWIDTH < 64 || SIZE_WIDTH != 64 || INT16_WIDTH != 16 || FLT_NORM_MAX != FLT_MAX ) return 6;
 			return sum ( 80, 3 ) == 83 ? 83 : ( unreachable ( ), 7 );
 		}
 	)", LANGUAGE_C_23, 83, report );

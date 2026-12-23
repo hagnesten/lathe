@@ -419,11 +419,14 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	settings.system = options.system;
 	settings.folders = options.folders;
 
+	bool in_c = command_written_in_c ( options, source );
+
 	if ( options.system == os::system_kind::WINDOWS )
 		system_include_folders ( settings.folders );
+	else if ( os::system_now ( ) == os::system_kind::LINUX )
+		system_linux_include_folders ( in_c, settings.folders );
 
 	settings.defines = options.defines;
-	bool in_c = command_written_in_c ( options, source );
 
 	settings.language = in_c ? options.c_language : options.language;
 	settings.strict = in_c ? options.c_strict : options.strict;
