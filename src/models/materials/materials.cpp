@@ -514,7 +514,7 @@ bool models::material_layers_load ( const stock::text& root, material& out, stoc
 
 bool models::material_inherit ( const stock::text& root, const stock::text& path, material& out, stock::list < stock::text >& chain, stock::text& why ) {
 
-	stock::text file = stock::path_normalize ( stock::path_is_absolute ( path ) || root.empty ( ) ? path : stock::path_join ( root, path ) );
+	stock::text file = stock::path_under ( root, path );
 	stock::list < uint8_t > bytes;
 	material parent;
 
@@ -528,13 +528,8 @@ bool models::material_inherit ( const stock::text& root, const stock::text& path
 
 	chain.push ( file );
 
-	if ( content::mounting_load ( file, bytes ) != os::file_error::NONE || bytes.count ( ) > MATERIAL_BYTES_MOST ) {
-
-		why = stock::text ( stock::writer ( ).add ( "the material " ).add ( path ).add ( " cannot be read" ).get ( ) );
-
+	if ( !content::mounting_fetch ( file, "a material", MATERIAL_BYTES_MOST, bytes, why, path.get ( ) ) )
 		return false;
-
-	}
 
 	if ( !material_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why ) ) {
 

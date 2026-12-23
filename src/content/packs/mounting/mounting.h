@@ -46,6 +46,6 @@ namespace content {
 
 	bool mounting_holds ( const stock::text& path );
 
-	bool mounting_fetch ( const stock::text& path, const char* kind, int64_t most, stock::list < uint8_t >& out, stock::text& why );
+	bool mounting_fetch ( const stock::text& path, const char* kind, int64_t most, stock::list < uint8_t >& out, stock::text& why, const char* named = nullptr );
 
 }

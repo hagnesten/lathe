@@ -18,6 +18,8 @@ namespace stock {
 
 	text path_normalize ( const text& path );
 
+	text path_under ( const text& folder, const text& named );
+
 	bool path_is_absolute ( const text& path );
 
 	bool path_relative_to ( const text& path, const text& base, text& out );

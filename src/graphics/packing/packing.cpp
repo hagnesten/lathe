@@ -4,6 +4,7 @@
 #include "graphics/paints/paints.h"
 #include "models/loading/loading.h"
 #include "content/packs/mounting/mounting.h"
+#include "image/decoding/decoding.h"
 #include "stock/strings/paths/paths.h"
 
 void graphics::packing_add ( pack_crew& crew, const stock::list < uint8_t >& bytes, bool shown, models::material_packing how, stock::list < stock::text >& keys ) {
@@ -24,8 +25,9 @@ void graphics::packing_add ( pack_crew& crew, const stock::list < uint8_t >& byt
 void graphics::packing_picture ( pack_crew& crew, const stock::text& root, const stock::text& path, bool shown, models::material_packing how, stock::list < stock::text >& keys ) {
 
 	stock::list < uint8_t > bytes;
+	stock::text why;
 
-	if ( !path.empty ( ) && content::mounting_load ( stock::path_join ( root, path ), bytes ) == os::file_error::NONE )
+	if ( !path.empty ( ) && content::mounting_fetch ( stock::path_join ( root, path ), "a picture", DECODING_FILE_MOST, bytes, why ) )
 		packing_add ( crew, bytes, shown, how, keys );
 
 }

@@ -302,3 +302,9 @@ bool stock::path_holds ( const text& folder, const text& path ) {
 	return checked.size ( ) > base.size ( ) && checked.starts ( base.get ( ) ) && ( base.ends ( "/" ) || checked [ base.size ( ) ] == '/' );
 
 }
+
+stock::text stock::path_under ( const text& folder, const text& named ) {
+
+	return path_normalize ( folder.empty ( ) || path_is_absolute ( named ) ? named : path_join ( folder, named ) );
+
+}

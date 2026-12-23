@@ -8,6 +8,7 @@
 #include "ship/bundle/bundle.h"
 #include "ship/player/player.h"
 #include "models/materials/materials.h"
+#include "models/wires/files/files.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "play/drawing/drawing.h"
@@ -230,7 +231,7 @@ void tests::materials_take_what_they_leave_out_from_another ( check& report ) {
 	files.clear ( );
 	report.expect ( !models::material_load ( one.root, "ring.material", made, files, why ) && why == "ring.material is made from itself", "a ring of materials is refused by name" );
 	files.clear ( );
-	report.expect ( !models::material_load ( one.root, "lost.material", made, files, why ) && why == "the material nowhere.material cannot be read", "and a missing one is named" );
+	report.expect ( !models::material_load ( one.root, "lost.material", made, files, why ) && why == "cannot read nowhere.material", "and a missing one is named" );
 	os::folder_remove_tree ( one.root );
 
 }
@@ -1001,6 +1002,55 @@ void tests::materials_say_what_is_wrong_with_code ( check& report ) {
 
 }
 
+void tests::materials_say_when_a_file_is_too_large ( check& report ) {
+
+	const char* names [ 3 ] = { "large.material", "large.shade", "large.wires" };
+	const char* starts [ 3 ] = { "lathe material 1\n", "surface paint ( surface made, surface_place at ) {\n\treturn made;\n}\n", "lathe wires 1\n@1 surface 0 0\n" };
+	const char* says [ 3 ] = { "large.material is 128 KB; a material is at most 64 KB", "large.shade: large.shade is 512 KB; shader code is at most 256 KB", "large.wires: large.wires is 512 KB; a graph is at most 256 KB" };
+	const int32_t sizes [ 3 ] = { MATERIAL_BYTES_MOST * 2, PAINTS_CODE_BYTES_MOST * 2, WIRES_BYTES_MOST * 2 };
+	materials_case one;
+
+	if ( materials_begin ( report, one ) ) {
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			stock::writer words;
+			stock::text said;
+
+			words.add ( starts [ i ] );
+
+			while ( words.size ( ) < sizes [ i ] )
+				words.letter ( '\n' );
+
+			if ( !report.expect ( materials_write ( one, names [ i ], words.get ( ) ), "a file twice as large as may be is written" ) )
+				break;
+
+			if ( i == 0 ) {
+
+				models::material read;
+				stock::list < stock::text > files;
+
+				models::material_load ( one.root, names [ i ], read, files, said );
+
+			} else {
+
+				graphics::paint_program made;
+
+				graphics::paints_compile ( one.root, names [ i ], false, graphics::paint_use::MESH, made );
+				said = made.problem;
+
+			}
+
+			report.same ( said, says [ i ], "the reason names its size and the limit" );
+
+		}
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::materials_leave_nothing_open ( check& report ) {
 
 	materials_case one;
@@ -1049,6 +1099,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_face_right_on_squashed_shapes", materials_face_right_on_squashed_shapes );
 	into.add ( "materials_ship_with_what_they_name", materials_ship_with_what_they_name );
 	into.add ( "materials_say_what_is_wrong_with_code", materials_say_what_is_wrong_with_code );
+	into.add ( "materials_say_when_a_file_is_too_large", materials_say_when_a_file_is_too_large );
 	into.add ( "materials_leave_nothing_open", materials_leave_nothing_open );
 
 }

@@ -8,6 +8,7 @@
 
 #define GRADING_ROWS 9
 #define GRADING_WHITE 6500.0f
+#define GRADING_TABLE_BYTES_MOST 67108864ll
 
 namespace graphics {
 

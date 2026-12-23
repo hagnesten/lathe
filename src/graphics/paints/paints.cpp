@@ -77,8 +77,10 @@ bool graphics::paints_read ( void* context, const char* name, const char* from, 
 
 bool graphics::paints_file_read ( paint_program& into, const stock::text& path, stock::text& source ) {
 
-	stock::text file = stock::path_normalize ( stock::path_is_absolute ( path ) || into.root.empty ( ) ? path : stock::path_join ( into.root, path ) );
+	stock::text file = stock::path_under ( into.root, path );
 	stock::list < uint8_t > bytes;
+	bool wires = models::wires_is ( path );
+	stock::text why;
 
 	if ( into.files.find ( file ) < 0 ) {
 
@@ -87,8 +89,14 @@ bool graphics::paints_file_read ( paint_program& into, const stock::text& path, 
 
 	}
 
-	if ( content::mounting_load ( file, bytes ) != os::file_error::NONE || bytes.count ( ) > PAINTS_CODE_BYTES_MOST )
+	if ( !content::mounting_fetch ( file, wires ? "a graph" : "shader code", wires ? WIRES_BYTES_MOST : PAINTS_CODE_BYTES_MOST, bytes, why, path.get ( ) ) ) {
+
+		if ( content::mounting_exists ( file ) )
+			into.woven_problem = why;
+
 		return false;
+
+	}
 
 	source.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
@@ -116,7 +124,9 @@ bool graphics::paints_weave ( paint_program& into, stock::text& source ) {
 
 	}
 
-	into.woven_problem = stock::move ( made.problem );
+	if ( into.woven_problem.empty ( ) )
+		into.woven_problem = stock::move ( made.problem );
+
 	into.woven_at = made.at;
 
 	return false;

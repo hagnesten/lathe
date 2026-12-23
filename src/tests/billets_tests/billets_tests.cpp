@@ -199,6 +199,8 @@ void tests::billets_mounted_stand_in_for_files ( check& report ) {
 	os::folder_remove_tree ( bench.game );
 	report.expect ( !content::mounting_exists ( place ), "the loose files are gone" );
 	report.expect ( content::mounting_add ( bench.game, base_file, why ) && content::mounting_size ( place, size ) == os::file_error::NONE && size == 200000, "the pack answers for them" );
+	report.expect ( !content::mounting_fetch ( place, "a file", 199999, read, why, "again.txt" ) && read.empty ( ) && why.starts ( "again.txt is " ), why.get ( ) );
+	report.expect ( content::mounting_fetch ( place, "a file", 200000, read, why, "again.txt" ) && read.count ( ) == 200000, "a file is read up to the limit and refused past it, before anything of it is read" );
 	report.expect ( content::mounting_add ( bench.game, patch_file, why ) && content::mounting_load ( place, read ) == os::file_error::NONE && read.count ( ) == 100, "a pack mounted later wins" );
 	report.expect ( !content::mounting_exists ( stock::path_join ( bench.game, "words.txt" ) ) && content::mounting_exists ( stock::path_join ( bench.game, "art/noise.bin" ) ), "what it took out is gone and the rest still reads from below" );
 	report.expect ( !content::mounting_exists ( stock::path_join ( bench.root, "Gamer/words.txt" ) ), "a folder beside it is not answered for" );

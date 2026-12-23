@@ -166,7 +166,7 @@ void tests::surfacing_view_drags_types_and_clears ( check& report ) {
 	made.made.surfacing.path = stock::text ( "gone.material" );
 	mixing_pointer ( made, 0.0f, 0.0f, false );
 	mixing_pointer ( made, 0.0f, 0.0f, false );
-	report.expect ( made.made.surfacing.problem == "the material gone.material cannot be read" && !surfacing_row ( made, "Rough" ), "a file that is not there says so in place of its rows" );
+	report.expect ( made.made.surfacing.problem == "cannot read gone.material" && !surfacing_row ( made, "Rough" ), "a file that is not there says so in place of its rows" );
 	mixing_bench_close ( made );
 
 }

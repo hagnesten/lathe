@@ -233,7 +233,7 @@ bool content::mounting_holds ( const stock::text& path ) {
 
 }
 
-bool content::mounting_fetch ( const stock::text& path, const char* kind, int64_t most, stock::list < uint8_t >& out, stock::text& why ) {
+bool content::mounting_fetch ( const stock::text& path, const char* kind, int64_t most, stock::list < uint8_t >& out, stock::text& why, const char* named ) {
 
 	int64_t size = 0;
 
@@ -241,7 +241,7 @@ bool content::mounting_fetch ( const stock::text& path, const char* kind, int64_
 
 	if ( mounting_size ( path, size ) == os::file_error::NONE && size > most ) {
 
-		why = stock::writer ( ).add ( path ).add ( " is " ).bytes ( size ).add ( "; " ).add ( kind ).add ( " is at most " ).bytes ( most ).take ( );
+		why = stock::writer ( ).add ( named ? named : path.get ( ) ).add ( " is " ).bytes ( size ).add ( "; " ).add ( kind ).add ( " is at most " ).bytes ( most ).take ( );
 
 		return false;
 
@@ -250,7 +250,7 @@ bool content::mounting_fetch ( const stock::text& path, const char* kind, int64_
 	if ( mounting_load ( path, out ) == os::file_error::NONE )
 		return true;
 
-	why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+	why = stock::writer ( ).add ( "cannot read " ).add ( named ? named : path.get ( ) ).take ( );
 
 	return false;
 

@@ -3,6 +3,7 @@
 #include "workshop/journal/journal.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/rigging/rigging.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/formats/lines/lines.h"
@@ -108,13 +109,16 @@ bool workshop::graphing_open ( const action_context& at, const action_values& gi
 
 	}
 
-	if ( os::file_load ( out.file, bytes ) != os::file_error::NONE ) {
+	if ( !os::file_exists ( out.file ) ) {
 
 		why = stock::writer ( ).add ( "there is no graph at " ).add ( out.path ).add ( "; graph_new makes one" ).take ( );
 
 		return false;
 
 	}
+
+	if ( !content::mounting_fetch ( out.file, "a graph", WIRES_BYTES_MOST, bytes, why, out.path.get ( ) ) )
+		return false;
 
 	out.before.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
@@ -517,9 +521,7 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 	sheet.whole = false;
 	sheet.cost = 0;
 
-	if ( os::file_load ( file, bytes ) != os::file_error::NONE )
-		sheet.problem = stock::writer ( ).add ( "the graph " ).add ( sheet.path ).add ( " cannot be read" ).take ( );
-	else if ( !models::wires_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.graph, sheet.problem ) )
+	if ( content::mounting_fetch ( file, "a graph", WIRES_BYTES_MOST, bytes, sheet.problem, sheet.path.get ( ) ) && !models::wires_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.graph, sheet.problem ) )
 		sheet.graph = models::wire_graph ( );
 
 	for ( const models::wire_node& one : sheet.graph.nodes ) {

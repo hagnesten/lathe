@@ -125,13 +125,8 @@ void graphics::grading_table_load ( post_drawer& drawer, gpu::commands list, con
 	stock::list < uint8_t > bytes;
 	image::cube_table read;
 
-	if ( content::mounting_load ( file, bytes ) != os::file_error::NONE ) {
-
-		table.problem = stock::text ( stock::writer ( ).add ( "the color table " ).add ( table.path.get ( ) ).add ( " cannot be read" ).get ( ) );
-
+	if ( !content::mounting_fetch ( file, "a color table", GRADING_TABLE_BYTES_MOST, bytes, table.problem, table.path.get ( ) ) )
 		return;
-
-	}
 
 	if ( !image::cube_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), read ) ) {
 
