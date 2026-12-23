@@ -16,6 +16,7 @@
 #include "graphics/behind/behind.h"
 #include "graphics/mixing/mixing.h"
 #include "graphics/filters/filters.h"
+#include "graphics/flares/flares.h"
 #include "graphics/creases/creases.h"
 #include "graphics/focusing/focusing.h"
 #include "graphics/resolving/resolving.h"
@@ -51,6 +52,8 @@ namespace graphics {
 		stock::list < streak_mover > movers;
 		stock::list < filter_item > filters;
 		bool deep_filters = false;
+		stock::list < flare_item > flares;
+		flare_screen flare;
 		double moved_over = 0.0;
 		stock::list < mesh_line > lines;
 		mesh_light over_light;
@@ -98,6 +101,7 @@ namespace graphics {
 		crease_picture creases;
 		focus_picture focus;
 		filter_picture filtered;
+		flare_picture flared;
 		streak_picture motion;
 		mirror_picture mirror;
 		gpu::bind_set drawn_set;
@@ -181,6 +185,7 @@ namespace graphics {
 		streak_drawer streaks;
 		post_drawer post;
 		stock::list < filter_slot > filters;
+		flare_drawer flares;
 		gpu::format format = gpu::format::RGBA8_UNORM;
 		beam_drawer beams;
 		sprite_drawer normal_sprites;
@@ -224,6 +229,8 @@ namespace graphics {
 	};
 
 	void canvas_scene_clear ( scene_view& view );
+
+	bool canvas_scene_flares ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, gpu::texture& light, scene_target& target );
 
 	bool canvas_scene_filter ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, bool light, gpu::texture from, scene_target& target, gpu::texture& out );
 

@@ -459,6 +459,7 @@
     <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\filters\filters.cpp" />
     <ClCompile Include="src\graphics\finishes\finishes.cpp" />
+    <ClCompile Include="src\graphics\flares\flares.cpp" />
     <ClCompile Include="src\graphics\focusing\focusing.cpp" />
     <ClCompile Include="src\graphics\fogs\fogs.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
@@ -975,6 +976,7 @@
     <ClCompile Include="src\play\filming\filming.cpp" />
     <ClCompile Include="src\play\filtering\filtering.cpp" />
     <ClCompile Include="src\play\finishing\finishing.cpp" />
+    <ClCompile Include="src\play\flaring\flaring.cpp" />
     <ClCompile Include="src\play\flattening\flats\flats.cpp" />
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp" />
     <ClCompile Include="src\play\flattening\handover\handover.cpp" />
@@ -1420,6 +1422,7 @@
     <ClCompile Include="src\tests\fitting_tests\fitting_tests.cpp" />
     <ClCompile Include="src\tests\fixtures_tests\fixtures_tests.cpp" />
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp" />
+    <ClCompile Include="src\tests\flares_tests\flares_tests.cpp" />
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp" />
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
     <ClCompile Include="src\tests\flaws_tests\flaws_tests.cpp" />
@@ -2561,6 +2564,7 @@
     <ClInclude Include="src\graphics\fans\fans.h" />
     <ClInclude Include="src\graphics\filters\filters.h" />
     <ClInclude Include="src\graphics\finishes\finishes.h" />
+    <ClInclude Include="src\graphics\flares\flares.h" />
     <ClInclude Include="src\graphics\focusing\focusing.h" />
     <ClInclude Include="src\graphics\fogs\fogs.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
@@ -3098,6 +3102,7 @@
     <ClInclude Include="src\play\filming\filming.h" />
     <ClInclude Include="src\play\filtering\filtering.h" />
     <ClInclude Include="src\play\finishing\finishing.h" />
+    <ClInclude Include="src\play\flaring\flaring.h" />
     <ClInclude Include="src\play\flattening\flats\flats.h" />
     <ClInclude Include="src\play\flattening\flatten\flatten.h" />
     <ClInclude Include="src\play\flattening\handover\handover.h" />
@@ -3558,6 +3563,7 @@
     <ClInclude Include="src\tests\fitting_tests\fitting_tests.h" />
     <ClInclude Include="src\tests\fixtures_tests\fixtures_tests.h" />
     <ClInclude Include="src\tests\flac_tools\flac_tools.h" />
+    <ClInclude Include="src\tests\flares_tests\flares_tests.h" />
     <ClInclude Include="src\tests\flats_tests\flats_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
     <ClInclude Include="src\tests\flaws_tests\flaws_tests.h" />

@@ -284,6 +284,7 @@ namespace world {
 		int32_t lit_3d = TYPES_NONE;
 		int32_t order_3d = TYPES_NONE;
 		int32_t filter_3d = TYPES_NONE;
+		int32_t flare_3d = TYPES_NONE;
 		int32_t finish_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;
 		int32_t atmosphere_3d = TYPES_NONE;

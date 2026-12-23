@@ -521,6 +521,22 @@ namespace lathe {
 
 	};
 
+	struct flare_3d {
+
+		float strength = 1.0f;
+		float size = 1.0f;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		uint32_t ghosts = 5;
+		float spread = 1.0f;
+		float halo = 0.2f;
+		float streak = 0.4f;
+		float turn = 0.0f;
+		float fringe = 0.5f;
+		float near = 0.3f;
+		float threshold = 1.0f;
+
+	};
+
 	struct order_3d {
 
 		int32_t order = 0;

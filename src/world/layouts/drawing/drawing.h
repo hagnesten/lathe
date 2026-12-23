@@ -144,6 +144,23 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::flare_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::flare_3d, strength, .least = 0.0, .tip = "How bright the whole flare is" ),
+		ROWS_FIELD ( lathe::flare_3d, size, .least = 0.0, .most = 8.0, .tip = "How large its parts are; only beside a light" ),
+		ROWS_FIELD ( lathe::flare_3d, color, .color = true, .tip = "Multiplies its colors" ),
+		ROWS_FIELD ( lathe::flare_3d, ghosts, .most = 8.0, .tip = "How many discs lie along the line through the middle of the picture" ),
+		ROWS_FIELD ( lathe::flare_3d, spread, .least = 0.0, .most = 4.0, .tip = "How far apart the discs lie" ),
+		ROWS_FIELD ( lathe::flare_3d, halo, .least = 0.0, .tip = "How bright its ring is" ),
+		ROWS_FIELD ( lathe::flare_3d, streak, .least = 0.0, .tip = "How bright the line through the light is; only beside a light" ),
+		ROWS_FIELD ( lathe::flare_3d, turn, .tip = "Degrees the line is turned; only beside a light" ),
+		ROWS_FIELD ( lathe::flare_3d, fringe, .least = 0.0, .most = 2.0, .tip = "How far red and blue part in the discs and the ring" ),
+		ROWS_FIELD ( lathe::flare_3d, near, .least = 0.0, .tip = "Meters around the light in which nothing hides it, such as its own globe; only beside a light" ),
+		ROWS_FIELD ( lathe::flare_3d, threshold, .least = 0.0, .tip = "How bright a part of the picture must be to flare, white being 1; only on a camera" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::order_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::order_3d, order, .least = -1000.0, .most = 1000.0, .tip = "See-through things with a higher number are drawn over those with a lower one, however far they are" ),

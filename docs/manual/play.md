@@ -517,6 +517,26 @@ Add a `lens_3d` to the camera's entity to give its picture the faults and the re
 
 The view always stays filled: corners stay corners with `wide`, and `bend` brings the middle nearer instead of leaving a dark edge. The lens works on the finished 3D picture, so the interface, 2D drawing and the editor's handles are not bent, and a ray sent through a pixel follows the straight view. An orthographic view has no `wide`.
 
+### Lens flares
+
+A `flare_3d` beside a `light_3d` draws what that light does inside a lens: a glow, a streak, a ring and a row of discs through the middle of the picture. Solid things in front of the light hide it bit by bit as they cross it. On a camera's entity it makes discs and a ring of everything bright in the picture instead, a window or a glowing sign as well as a lamp. The two may be used together.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `strength` | 1 | how bright the whole flare is |
+| `size` | 1 | how large its parts are, beside a light |
+| `color` | white | multiplies its colors; a light's flare also has the light's hue |
+| `ghosts` | 5 | how many discs, up to 8 |
+| `spread` | 1 | how far apart the discs lie |
+| `halo` | 0.2 | how bright the ring is |
+| `streak` | 0.4 | how bright the line through a light is |
+| `turn` | 0 | degrees that line is turned |
+| `fringe` | 0.5 | how far red and blue part in the discs and the ring |
+| `near` | 0.3 | meters around a light in which nothing hides it, such as its own globe |
+| `threshold` | 1 | how bright a part of the picture must be to flare on a camera, white being 1 |
+
+A spot or area light flares only toward what it shines on. A light's flare does not grow with its `intensity`; set `strength`. See-through things do not hide a light, flat cameras show no flares, and up to 32 lights may flare at once. The Scene view shows none.
+
 ### Focus
 
 ![A cup in focus on a counter, with a cup close by, a teapot and candles soft around it and far street lights spread into discs](../media/focus.png)

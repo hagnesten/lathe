@@ -8,6 +8,7 @@
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
 #include "play/filtering/filtering.h"
+#include "play/flaring/flaring.h"
 #include "graphics/focusing/focusing.h"
 #include "play/photometry/photometry.h"
 #include "world/cells/cells.h"
@@ -945,6 +946,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
 	decals_gather ( in, eye.place, eye.sees, out.decals );
 	filtering_gather ( in, eye, out.filters );
+	flaring_gather ( in, eye, out.flares, out.flare );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );
 

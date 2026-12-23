@@ -25,6 +25,8 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.shaped.clear ( );
 	view.movers.clear ( );
 	view.filters.clear ( );
+	view.flares.clear ( );
+	view.flare = flare_screen ( );
 	view.moved_over = 0.0;
 	view.lines.clear ( );
 	view.over_items.clear ( );
@@ -94,6 +96,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 		streaks_end ( paint.streaks );
 
 	filters_end ( paint.post, paint.filters );
+
+	if ( gpu::device_valid ( paint.flares.on ) )
+		flares_end ( paint.flares );
 
 	if ( gpu::device_valid ( paint.post.on ) )
 		post_end ( paint.post );
@@ -522,10 +527,12 @@ bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 			paint.problem = paint.streaks.problem;
 		else if ( !post_begin ( paint.post, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::RGBA8_UNORM ) )
 			paint.problem = paint.post.problem;
+		else if ( !flares_begin ( paint.flares, paint.post ) )
+			paint.problem = paint.flares.problem;
 
 	}
 
-	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.mixing.pixels [ 1 ].value && paint.creases.smooth_pipeline.value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value;
+	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.mixing.pixels [ 1 ].value && paint.creases.smooth_pipeline.value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value && paint.flares.add.value;
 
 }
 
@@ -1190,7 +1197,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		fine = fine && canvas_scene_moved ( paint, list, request.view, lit, target ) && canvas_scene_filter ( paint, list, request.view, seen, true, lit, target, lit );
+		fine = fine && canvas_scene_moved ( paint, list, request.view, lit, target ) && canvas_scene_flares ( paint, list, request.view, seen, lit, target ) && canvas_scene_filter ( paint, list, request.view, seen, true, lit, target, lit );
 
 		gpu::texture picture = target.color;
 
@@ -1253,7 +1260,7 @@ bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
 
-	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters;
+	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters || !view.flares.empty ( );
 
 }
 
@@ -1339,6 +1346,36 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 		return fine;
 
 	return resolving_draw ( paint.resolving, list, target.drawn_set, target.light, target.width, target.height, target.samples, over ? 0.0f : stock::exp2 ( view.post.exposure ) );
+
+}
+
+bool graphics::canvas_scene_flares ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, gpu::texture& light, scene_target& target ) {
+
+	flare_run run;
+
+	if ( view.flares.empty ( ) && !view.flare.on ) {
+
+		if ( target.flared.light.value )
+			flares_drop ( paint.post, target.flared );
+
+		return true;
+
+	}
+
+	run.items = &view.flares;
+	run.screen = view.flare;
+	run.surfaces = view.flares.empty ( ) ? nullptr : &target.creases;
+	run.view_projection = view_projection;
+	run.eye = view.eye;
+	run.width = target.lit_width;
+	run.height = target.lit_height;
+
+	if ( ( !target.flared.light.value && !flares_make ( paint.on, run.width, run.height, target.flared ) ) || !flares_draw ( paint.flares, paint.post, list, run, light, target.flared ) )
+		return false;
+
+	light = target.flared.light;
+
+	return true;
 
 }
 
@@ -1732,6 +1769,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	mixing_drop ( paint.mixing, target.mixing );
 	creases_drop ( paint.creases, target.creases );
 	focusing_drop ( paint.post, target.focus );
+	flares_drop ( paint.post, target.flared );
 	filters_drop ( paint.on, target.filtered.light );
 	filters_drop ( paint.on, target.filtered.shown );
 	streaks_drop ( paint.on, target.motion );

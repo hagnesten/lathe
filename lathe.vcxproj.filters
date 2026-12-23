@@ -1498,6 +1498,9 @@
     <Filter Include="src\graphics\finishes">
       <UniqueIdentifier>{08124BAA-752F-FFFB-2DA4-DCE04249EA7B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\flares">
+      <UniqueIdentifier>{B8B936B0-9840-561F-F27E-D017912DD7DE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\focusing">
       <UniqueIdentifier>{E72F8F7D-ADF5-C71F-B2A9-F315DFCF3C39}</UniqueIdentifier>
     </Filter>
@@ -3310,6 +3313,9 @@
     <Filter Include="src\play\finishing">
       <UniqueIdentifier>{B76DD2C7-4FC8-2950-D335-FB66DD0AA893}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\flaring">
+      <UniqueIdentifier>{2B3105A7-DB97-0BCA-4CF5-B8791B67AA86}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\flattening">
       <UniqueIdentifier>{40AF328A-5625-9618-CCD2-FE34AFC85B9E}</UniqueIdentifier>
     </Filter>
@@ -4803,6 +4809,9 @@
     </Filter>
     <Filter Include="src\tests\flac_tools">
       <UniqueIdentifier>{FC3C6C4E-01C6-5D63-68BA-2DD6548B3E58}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\flares_tests">
+      <UniqueIdentifier>{E625B66D-3EEC-4F7A-4512-67887BBA2CFE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\flats_tests">
       <UniqueIdentifier>{51644085-1A67-DA89-C18D-52EF02C9EA23}</UniqueIdentifier>
@@ -8265,6 +8274,9 @@
     <ClCompile Include="src\graphics\finishes\finishes.cpp">
       <Filter>src\graphics\finishes</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\flares\flares.cpp">
+      <Filter>src\graphics\flares</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\focusing\focusing.cpp">
       <Filter>src\graphics\focusing</Filter>
     </ClCompile>
@@ -9813,6 +9825,9 @@
     <ClCompile Include="src\play\finishing\finishing.cpp">
       <Filter>src\play\finishing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\flaring\flaring.cpp">
+      <Filter>src\play\flaring</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\flattening\flats\flats.cpp">
       <Filter>src\play\flattening\flats</Filter>
     </ClCompile>
@@ -11147,6 +11162,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp">
       <Filter>src\tests\flac_tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\flares_tests\flares_tests.cpp">
+      <Filter>src\tests\flares_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp">
       <Filter>src\tests\flats_tests</Filter>
@@ -14567,6 +14585,9 @@
     <ClInclude Include="src\graphics\finishes\finishes.h">
       <Filter>src\graphics\finishes</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\flares\flares.h">
+      <Filter>src\graphics\flares</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\focusing\focusing.h">
       <Filter>src\graphics\focusing</Filter>
     </ClInclude>
@@ -16178,6 +16199,9 @@
     <ClInclude Include="src\play\finishing\finishing.h">
       <Filter>src\play\finishing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\flaring\flaring.h">
+      <Filter>src\play\flaring</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\flattening\flats\flats.h">
       <Filter>src\play\flattening\flats</Filter>
     </ClInclude>
@@ -17557,6 +17581,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\flac_tools\flac_tools.h">
       <Filter>src\tests\flac_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\flares_tests\flares_tests.h">
+      <Filter>src\tests\flares_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\flats_tests\flats_tests.h">
       <Filter>src\tests\flats_tests</Filter>

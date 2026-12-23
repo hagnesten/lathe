@@ -465,6 +465,7 @@ SOURCES = \
 	src/graphics/fans/fans.cpp \
 	src/graphics/filters/filters.cpp \
 	src/graphics/finishes/finishes.cpp \
+	src/graphics/flares/flares.cpp \
 	src/graphics/focusing/focusing.cpp \
 	src/graphics/fogs/fogs.cpp \
 	src/graphics/glyphs/glyphs.cpp \
@@ -1009,6 +1010,7 @@ SOURCES = \
 	src/play/filming/filming.cpp \
 	src/play/filtering/filtering.cpp \
 	src/play/finishing/finishing.cpp \
+	src/play/flaring/flaring.cpp \
 	src/play/flattening/flats/flats.cpp \
 	src/play/flattening/flatten/flatten.cpp \
 	src/play/flattening/handover/handover.cpp \
@@ -1454,6 +1456,7 @@ SOURCES = \
 	src/tests/fitting_tests/fitting_tests.cpp \
 	src/tests/fixtures_tests/fixtures_tests.cpp \
 	src/tests/flac_tools/flac_tools.cpp \
+	src/tests/flares_tests/flares_tests.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/flaws_tests/flaws_tests.cpp \
@@ -2595,6 +2598,7 @@ HEADERS = \
 	src/graphics/fans/fans.h \
 	src/graphics/filters/filters.h \
 	src/graphics/finishes/finishes.h \
+	src/graphics/flares/flares.h \
 	src/graphics/focusing/focusing.h \
 	src/graphics/fogs/fogs.h \
 	src/graphics/glyphs/glyphs.h \
@@ -3147,6 +3151,7 @@ HEADERS = \
 	src/play/filming/filming.h \
 	src/play/filtering/filtering.h \
 	src/play/finishing/finishing.h \
+	src/play/flaring/flaring.h \
 	src/play/flattening/flats/flats.h \
 	src/play/flattening/flatten/flatten.h \
 	src/play/flattening/handover/handover.h \
@@ -3607,6 +3612,7 @@ HEADERS = \
 	src/tests/fitting_tests/fitting_tests.h \
 	src/tests/fixtures_tests/fixtures_tests.h \
 	src/tests/flac_tools/flac_tools.h \
+	src/tests/flares_tests/flares_tests.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/flaws_tests/flaws_tests.h \
