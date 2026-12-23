@@ -1091,7 +1091,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	materials_gather ( paint.meshes );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ )
-		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )
+		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.air.on && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )
 			if ( !skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture ) )
 				notes_say ( paint.meshes.said, paint.meshes.sky_problem );
 
@@ -1109,7 +1109,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		paint.meshes.detail = request.view.detail;
 		paint.meshes.finer = stock::log2 ( static_cast < float > ( target.width ) / static_cast < float > ( target.lit_width ) );
 
-		fine = materials_upload ( paint.meshes, list ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
+		fine = materials_upload ( paint.meshes, list ) && skies_air ( paint.meshes, list, light ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
 
 		if ( !fine )
 			break;

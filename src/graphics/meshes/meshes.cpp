@@ -2094,7 +2094,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 5 ].slot = drawer.sky_filter_binding;
 	items [ 5 ].filter = drawer.sky_filter;
 	items [ 6 ].slot = drawer.sky_rough_binding;
-	items [ 6 ].picture = gpu::texture_view ( drawer.on, drawer.sky_rough.value ? drawer.sky_rough : drawer.white );
+	items [ 6 ].picture = gpu::texture_view ( drawer.on, drawer.airy ? drawer.air.rough : drawer.sky_rough.value ? drawer.sky_rough : drawer.white );
 	items [ 7 ].slot = drawer.response_binding;
 	items [ 7 ].picture = gpu::texture_view ( drawer.on, drawer.response );
 	items [ 8 ].slot = drawer.behind_binding;
@@ -2430,6 +2430,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::bind_set_destroy ( drawer.on, drawer.panorama_set );
 	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
 	gpu::texture_destroy ( drawer.on, drawer.sky_rough );
+	air_end ( drawer.air );
 	gpu::texture_destroy ( drawer.on, drawer.response );
 	gpu::sampler_destroy ( drawer.on, drawer.sky_filter );
 
@@ -2554,7 +2555,13 @@ bool graphics::meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const 
 
 	skies_data ( light, view_projection, eye, sky );
 
-	if ( skies_ready ( drawer, light ) ) {
+	if ( light.air.on ) {
+
+		const float toward [ 3 ] = { sky [ 12 ], sky [ 13 ], sky [ 14 ] };
+
+		air_knobs ( light.air, toward, sky );
+
+	} else if ( skies_ready ( drawer, light ) ) {
 
 		float turn = light.sky_turn * stock::pi_float / 180.0f;
 
@@ -2592,15 +2599,16 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 	if ( skies_ready ( drawer, light ) ) {
 
+		const float* lit = light.air.on ? drawer.air.lit : drawer.sky_sh;
 		float turn = light.sky_turn * stock::pi_float / 180.0f;
 
 		for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
 			for ( int32_t c = 0; c < 3; c++ )
-				head [ ( MESH_LIGHT_SH + k ) * 4 + c ] = drawer.sky_sh [ k * 3 + c ] * light.sky_intensity;
+				head [ ( MESH_LIGHT_SH + k ) * 4 + c ] = lit [ k * 3 + c ] * light.sky_intensity;
 
 		head [ MESH_LIGHT_PANORAMA * 4 ] = stock::cos ( turn );
 		head [ MESH_LIGHT_PANORAMA * 4 + 1 ] = stock::sin ( turn );
-		head [ MESH_LIGHT_PANORAMA * 4 + 2 ] = static_cast < float > ( drawer.sky_wide ) / stock::pi_float;
+		head [ MESH_LIGHT_PANORAMA * 4 + 2 ] = static_cast < float > ( light.air.on ? AIR_PANORAMA_WIDE : drawer.sky_wide ) / stock::pi_float;
 		head [ MESH_LIGHT_PANORAMA * 4 + 3 ] = light.sky_intensity;
 
 	}
@@ -2667,6 +2675,8 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 }
 
 bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	drawer.airy = light.air.on;
 
 	if ( light.sky && !drawer.surfacing && !meshes_sky_draw ( drawer, list, view_projection, eye, light ) )
 		return false;

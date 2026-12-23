@@ -4,6 +4,8 @@
 
 namespace graphics {
 
+	extern const char* const skies_head_source;
+
 	extern const char* const skies_source;
 
 	bool skies_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
@@ -11,6 +13,8 @@ namespace graphics {
 	void skies_data ( const mesh_light& light, const float* view_projection, const float* eye, float* out );
 
 	bool skies_ready ( const mesh_drawer& drawer, const mesh_light& light );
+
+	bool skies_air ( mesh_drawer& drawer, gpu::commands list, const mesh_light& light );
 
 	gpu::texture skies_texture ( const mesh_drawer& drawer );
 

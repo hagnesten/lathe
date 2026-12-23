@@ -361,6 +361,22 @@ The sky is drawn first in each 3D view, from each pixel's direction: from the ho
 
 How strongly a surface reflects, by angle and roughness, comes from a table worked out once, and light that bounces more than once inside a rough surface is kept rather than lost: a white ball in an even sky of the same brightness cannot be told from the sky behind it, metal or not. Without a `sky_3d` a soft gray sky lights the scene as before. Both the scene view and the Game view show the sky.
 
+### Atmosphere
+
+Add an `atmosphere_3d` to the entity that has the `sky_3d`, or choose Entity, 3D object, open air, and the sky is worked out from the air the sunlight comes through instead of three colors: blue by day, red around a low sun, dark once it has set. Turn the sun light and the sky, the light it casts and what shiny things mirror all follow.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `blue` | 1 | how much clear air there is; less is a thin, dark sky, more a pale one with redder sunsets |
+| `haze` | 1 | how much dust and moisture hangs in the lowest air; more whitens the horizon and widens the glow around the sun |
+| `ozone` | 1 | how much ozone there is, which keeps the sky overhead blue at dusk |
+| `height` | 0 | meters above the sea of the world's zero height; the camera's own height is added |
+| `tint` | true | whether the sun light on things is dimmed and reddened by the air as well |
+
+Of the `sky_3d`, `intensity` multiplies the whole sky, `ground` is the color of the land beyond the horizon, `sun_size` (0.53 is the real sun's) and `light` work as before, and `top`, `horizon`, `turn`, `nits` and `picture` are not used. For a sky as strong as the real one beside its sun, set `light` to 1.
+
+The numbers are Earth's: air that thins by e every 8 kilometers and haze every 1.2, a band of ozone around 25 kilometers up, 100 kilometers of air in all over a round planet. Each pixel of the sky adds up the light sent its way at 32 places along its view, both straight from the sun and after bouncing on through the air. How much sunlight reaches each place, and how much light bounces around there, come from a table made when `blue`, `haze`, `ozone` or `ground` changes. The sky's light and the copies that shiny things mirror are made again only when the sun has moved by 0.03 of a degree or the air has changed. The air colors the sky, not the space between the camera and the things in view; add a `fog_3d` for that.
+
 ### Fog
 
 ![A wooded valley at sunrise filled with fog, thick around a church below and thinning up the hills, glowing around the sun](../media/fog.png)

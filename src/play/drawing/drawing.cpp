@@ -1,5 +1,6 @@
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
+#include "play/airing/airing.h"
 #include "play/quality/quality.h"
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
@@ -1275,7 +1276,9 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 	out.origin [ 0 ] = origin.x;
 	out.origin [ 1 ] = origin.y;
 	out.origin [ 2 ] = origin.z;
-	drawing_sky_read ( in, shown, out );
+
+	world::entity sky = drawing_sky_read ( in, shown, out );
+
 	drawing_fog_read ( in, out.fog );
 
 	if ( in.types.light_3d < 0 )
@@ -1364,6 +1367,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 	for ( int32_t i = 0; i < 3 && !any && !out.lamps.empty ( ); i++ )
 		out.sun_color [ i ] = 0.0f;
 
+	airing_apply ( in, sky, out );
 	drawing_lamps_order ( out.lamps );
 
 }
@@ -1561,12 +1565,14 @@ void play::drawing_fog_read ( world::world& in, graphics::fog_state& out ) {
 	}
 
 }
-void play::drawing_sky_read ( world::world& in, float shown, graphics::mesh_light& out ) {
+world::entity play::drawing_sky_read ( world::world& in, float shown, graphics::mesh_light& out ) {
+
+	world::entity found;
 
 	out.sky = false;
 
 	if ( in.types.sky_3d < 0 )
-		return;
+		return found;
 
 	world::query_walk walk;
 	world::query_chunk chunk;
@@ -1597,10 +1603,13 @@ void play::drawing_sky_read ( world::world& in, float shown, graphics::mesh_ligh
 			out.sky_picture = stock::name ( world::cells_text ( in, sky.picture ) );
 			out.sky = true;
 			best = key;
+			found = one;
 
 		}
 
 	}
+
+	return found;
 
 }
 

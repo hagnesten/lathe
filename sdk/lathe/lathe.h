@@ -650,6 +650,17 @@ namespace lathe {
 
 	};
 
+	struct atmosphere_3d {
+
+		float blue = 1.0f;
+		float haze = 1.0f;
+		float ozone = 1.0f;
+		float height = 0.0f;
+		bool tint = true;
+		bool spare [ 7 ] = { };
+
+	};
+
 	struct sky_3d {
 
 		vector4 top = { 0.22f, 0.4f, 0.75f, 1.0f };

@@ -50,6 +50,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::animation_3d, animation_3d ),
 	ROWS_TYPE ( lathe::post_3d, post_3d ),
 	ROWS_TYPE ( lathe::sky_3d, sky_3d ),
+	ROWS_TYPE ( lathe::atmosphere_3d, atmosphere_3d ),
 	ROWS_TYPE ( lathe::sprite_3d, sprite_3d ),
 	ROWS_TYPE ( lathe::sound_3d, sound_3d ),
 	ROWS_TYPE ( lathe::particles_3d, particles_3d ),

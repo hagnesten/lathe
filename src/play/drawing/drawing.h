@@ -186,7 +186,7 @@ namespace play {
 
 	void drawing_fog_read ( world::world& in, graphics::fog_state& out );
 
-	void drawing_sky_read ( world::world& in, float shown, graphics::mesh_light& out );
+	world::entity drawing_sky_read ( world::world& in, float shown, graphics::mesh_light& out );
 
 	void drawing_light ( world::world& in, const stock::vector3d& origin, const lathe::photo_3d& photo, graphics::mesh_light& out );
 

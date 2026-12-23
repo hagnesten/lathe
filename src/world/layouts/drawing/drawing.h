@@ -364,6 +364,18 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::atmosphere_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::atmosphere_3d, blue, .least = 0.0, .most = 10.0, .tip = "How much clear air there is to scatter blue light; 1 is Earth's" ),
+		ROWS_FIELD ( lathe::atmosphere_3d, haze, .least = 0.0, .most = 100.0, .tip = "How much dust and moisture hangs low in the air; 1 is a clear day" ),
+		ROWS_FIELD ( lathe::atmosphere_3d, ozone, .least = 0.0, .most = 10.0, .tip = "How much ozone keeps the sky blue at dusk; 1 is Earth's" ),
+		ROWS_FIELD ( lathe::atmosphere_3d, height, .tip = "Meters above the sea at which the world's zero height lies" ),
+		ROWS_FIELD ( lathe::atmosphere_3d, tint, .tip = "Whether the sun light is dimmed and reddened by the air it comes through" ),
+		ROWS_FIELD ( lathe::atmosphere_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::sky_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::sky_3d, top, .color = true, .tip = "The color straight up" ),

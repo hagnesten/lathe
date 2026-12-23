@@ -7,6 +7,7 @@
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
+#include "graphics/air/painting/painting.h"
 #include "graphics/notes/notes.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
@@ -304,6 +305,7 @@ namespace graphics {
 		float sky_turn = 0.0f;
 		float sky_intensity = 1.0f;
 		stock::name sky_picture;
+		air_look air;
 		stock::list < mesh_lamp > lamps;
 		fog_state fog;
 		int32_t output = MESH_OUTPUT_LIT;
@@ -411,6 +413,8 @@ namespace graphics {
 		stock::name sky_path;
 		gpu::texture sky_picture;
 		gpu::texture sky_rough;
+		air_painter air;
+		bool airy = false;
 		gpu::texture response;
 		int32_t sky_wide = 0;
 		float sky_sh [ MESH_SH_TERMS * 3 ] = { };

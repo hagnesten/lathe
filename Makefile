@@ -443,6 +443,8 @@ SOURCES = \
 	src/gpu/vulkan/surfaces/surfaces.cpp \
 	src/gpu/vulkan/table/table.cpp \
 	src/gpu/vulkan/timing/timing.cpp \
+	src/graphics/air/painting/painting.cpp \
+	src/graphics/air/scattering/scattering.cpp \
 	src/graphics/batches/batches.cpp \
 	src/graphics/beams/beams.cpp \
 	src/graphics/behind/behind.cpp \
@@ -967,6 +969,7 @@ SOURCES = \
 	src/physics/vehicles/driving/driving.cpp \
 	src/physics/vehicles/engines/engines.cpp \
 	src/physics/vehicles/tires/tires.cpp \
+	src/play/airing/airing.cpp \
 	src/play/altering/altering.cpp \
 	src/play/animating/animating.cpp \
 	src/play/answering/answering.cpp \
@@ -1309,6 +1312,7 @@ SOURCES = \
 	src/tests/actions_tests/actions_tests.cpp \
 	src/tests/adopting_tests/adopting_tests.cpp \
 	src/tests/ahead_tests/ahead_tests.cpp \
+	src/tests/airs_tests/airs_tests.cpp \
 	src/tests/alembic_tests/alembic_tests.cpp \
 	src/tests/analysis_tests/analysis_tests.cpp \
 	src/tests/animator_tests/animator_tests.cpp \
@@ -2543,6 +2547,8 @@ HEADERS = \
 	src/gpu/vulkan/timing/timing.h \
 	src/gpu/vulkan/vulkan_device/vulkan_device.h \
 	src/gpu/vulkan_api/vulkan_api.h \
+	src/graphics/air/painting/painting.h \
+	src/graphics/air/scattering/scattering.h \
 	src/graphics/batches/batches.h \
 	src/graphics/beams/beams.h \
 	src/graphics/behind/behind.h \
@@ -3075,6 +3081,7 @@ HEADERS = \
 	src/physics/vehicles/driving/driving.h \
 	src/physics/vehicles/engines/engines.h \
 	src/physics/vehicles/tires/tires.h \
+	src/play/airing/airing.h \
 	src/play/altering/altering.h \
 	src/play/animating/animating.h \
 	src/play/answering/answering.h \
@@ -3432,6 +3439,7 @@ HEADERS = \
 	src/tests/actions_tests/actions_tests.h \
 	src/tests/adopting_tests/adopting_tests.h \
 	src/tests/ahead_tests/ahead_tests.h \
+	src/tests/airs_tests/airs_tests.h \
 	src/tests/alembic_tests/alembic_tests.h \
 	src/tests/analysis_tests/analysis_tests.h \
 	src/tests/animator_tests/animator_tests.h \

@@ -1426,6 +1426,15 @@
     <Filter Include="src\graphics">
       <UniqueIdentifier>{2766B97C-6672-4550-36A4-93D8C7D9A300}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\air">
+      <UniqueIdentifier>{C14293D1-2892-2B03-4A3A-71099F2B48F8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\air\painting">
+      <UniqueIdentifier>{8B6BBD0A-FE4D-A105-D106-FF1879CEFDD4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\air\scattering">
+      <UniqueIdentifier>{54B8ECB8-70D4-81C3-D211-7F2CBFD756B8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\batches">
       <UniqueIdentifier>{A813B45A-E37B-7449-3171-42363109B84B}</UniqueIdentifier>
     </Filter>
@@ -3178,6 +3187,9 @@
     <Filter Include="src\play">
       <UniqueIdentifier>{578EE5C5-3542-F676-7648-BD8BA759AAA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\airing">
+      <UniqueIdentifier>{FBA9B06C-3917-17AD-5826-98DA1F4804C9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\altering">
       <UniqueIdentifier>{C603A5B2-9FAD-F03F-DD0F-4ECEFE4F4A3F}</UniqueIdentifier>
     </Filter>
@@ -4362,6 +4374,9 @@
     </Filter>
     <Filter Include="src\tests\ahead_tests">
       <UniqueIdentifier>{72905D06-F6CB-C703-A8DD-FCBFD5C2BAAF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\airs_tests">
+      <UniqueIdentifier>{D91F7835-7AE0-19C8-AF9E-B93872A85DE1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\alembic_tests">
       <UniqueIdentifier>{83765197-6C47-DA04-455E-61849454C6E1}</UniqueIdentifier>
@@ -8103,6 +8118,12 @@
     <ClCompile Include="src\gpu\vulkan\timing\timing.cpp">
       <Filter>src\gpu\vulkan\timing</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\air\painting\painting.cpp">
+      <Filter>src\graphics\air\painting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\air\scattering\scattering.cpp">
+      <Filter>src\graphics\air\scattering</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\batches\batches.cpp">
       <Filter>src\graphics\batches</Filter>
     </ClCompile>
@@ -9591,6 +9612,9 @@
     <ClCompile Include="src\physics\vehicles\tires\tires.cpp">
       <Filter>src\physics\vehicles\tires</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\airing\airing.cpp">
+      <Filter>src\play\airing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\altering\altering.cpp">
       <Filter>src\play\altering</Filter>
     </ClCompile>
@@ -10616,6 +10640,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ahead_tests\ahead_tests.cpp">
       <Filter>src\tests\ahead_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\airs_tests\airs_tests.cpp">
+      <Filter>src\tests\airs_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\alembic_tests\alembic_tests.cpp">
       <Filter>src\tests\alembic_tests</Filter>
@@ -14315,6 +14342,12 @@
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h">
       <Filter>src\gpu\vulkan_api</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\air\painting\painting.h">
+      <Filter>src\graphics\air\painting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\air\scattering\scattering.h">
+      <Filter>src\graphics\air\scattering</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\batches\batches.h">
       <Filter>src\graphics\batches</Filter>
     </ClInclude>
@@ -15866,6 +15899,9 @@
     <ClInclude Include="src\physics\vehicles\tires\tires.h">
       <Filter>src\physics\vehicles\tires</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\airing\airing.h">
+      <Filter>src\play\airing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\altering\altering.h">
       <Filter>src\play\altering</Filter>
     </ClInclude>
@@ -16936,6 +16972,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ahead_tests\ahead_tests.h">
       <Filter>src\tests\ahead_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\airs_tests\airs_tests.h">
+      <Filter>src\tests\airs_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\alembic_tests\alembic_tests.h">
       <Filter>src\tests\alembic_tests</Filter>

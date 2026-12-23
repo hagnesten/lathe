@@ -437,6 +437,8 @@
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\gpu\vulkan\timing\timing.cpp" />
+    <ClCompile Include="src\graphics\air\painting\painting.cpp" />
+    <ClCompile Include="src\graphics\air\scattering\scattering.cpp" />
     <ClCompile Include="src\graphics\batches\batches.cpp" />
     <ClCompile Include="src\graphics\beams\beams.cpp" />
     <ClCompile Include="src\graphics\behind\behind.cpp" />
@@ -933,6 +935,7 @@
     <ClCompile Include="src\physics\vehicles\driving\driving.cpp" />
     <ClCompile Include="src\physics\vehicles\engines\engines.cpp" />
     <ClCompile Include="src\physics\vehicles\tires\tires.cpp" />
+    <ClCompile Include="src\play\airing\airing.cpp" />
     <ClCompile Include="src\play\altering\altering.cpp" />
     <ClCompile Include="src\play\animating\animating.cpp" />
     <ClCompile Include="src\play\answering\answering.cpp" />
@@ -1275,6 +1278,7 @@
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp" />
     <ClCompile Include="src\tests\adopting_tests\adopting_tests.cpp" />
     <ClCompile Include="src\tests\ahead_tests\ahead_tests.cpp" />
+    <ClCompile Include="src\tests\airs_tests\airs_tests.cpp" />
     <ClCompile Include="src\tests\alembic_tests\alembic_tests.cpp" />
     <ClCompile Include="src\tests\analysis_tests\analysis_tests.cpp" />
     <ClCompile Include="src\tests\animator_tests\animator_tests.cpp" />
@@ -2509,6 +2513,8 @@
     <ClInclude Include="src\gpu\vulkan\timing\timing.h" />
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
+    <ClInclude Include="src\graphics\air\painting\painting.h" />
+    <ClInclude Include="src\graphics\air\scattering\scattering.h" />
     <ClInclude Include="src\graphics\batches\batches.h" />
     <ClInclude Include="src\graphics\beams\beams.h" />
     <ClInclude Include="src\graphics\behind\behind.h" />
@@ -3026,6 +3032,7 @@
     <ClInclude Include="src\physics\vehicles\driving\driving.h" />
     <ClInclude Include="src\physics\vehicles\engines\engines.h" />
     <ClInclude Include="src\physics\vehicles\tires\tires.h" />
+    <ClInclude Include="src\play\airing\airing.h" />
     <ClInclude Include="src\play\altering\altering.h" />
     <ClInclude Include="src\play\animating\animating.h" />
     <ClInclude Include="src\play\answering\answering.h" />
@@ -3383,6 +3390,7 @@
     <ClInclude Include="src\tests\actions_tests\actions_tests.h" />
     <ClInclude Include="src\tests\adopting_tests\adopting_tests.h" />
     <ClInclude Include="src\tests\ahead_tests\ahead_tests.h" />
+    <ClInclude Include="src\tests\airs_tests\airs_tests.h" />
     <ClInclude Include="src\tests\alembic_tests\alembic_tests.h" />
     <ClInclude Include="src\tests\analysis_tests\analysis_tests.h" />
     <ClInclude Include="src\tests\animator_tests\animator_tests.h" />

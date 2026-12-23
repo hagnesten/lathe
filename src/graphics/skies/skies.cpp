@@ -17,7 +17,7 @@
 #include "image/convert/convert.h"
 #include "image/resize/resize.h"
 
-constinit const char* const graphics::skies_source =
+constinit const char* const graphics::skies_head_source =
 	"[pass] texture2d sky_panorama;\n"
 	"[pass] sampler sky_panorama_filter;\n"
 	"\n"
@@ -44,18 +44,25 @@ constinit const char* const graphics::skies_source =
 	"\tout.at = at;\n"
 	"\treturn out;\n"
 	"}\n"
-	"\n"
+	"\n";
+
+constinit const char* const graphics::skies_source =
 	"pixel float4 sky_pixel ( sky_to_pixel from ) {\n"
 	"\tfloat3 look = normalize ( sky_camera.across.xyz * from.at.x + sky_camera.upward.xyz * from.at.y + sky_camera.ahead.xyz );\n"
+	"\tfloat facing = dot ( look, sky_camera.sun.xyz );\n"
+	"\tfloat edge = sky_camera.sun.w;\n"
+	"\tfloat disc = smoothstep ( edge - ( 1.0 - edge ) * 0.15, edge, facing ) * sky_camera.sun_color.w;\n"
+	"\tif ( sky_camera.top.w > 0 ) {\n"
+	"\t\tfloat4 light = air_light ( look );\n"
+	"\t\treturn float4 ( light.rgb + sky_camera.sun_color.rgb * ( disc * light.a ), 1 );\n"
+	"\t}\n"
 	"\tfloat3 c = look.y >= 0 ? lerp ( sky_camera.horizon.rgb, sky_camera.top.rgb, sqrt ( look.y ) ) : lerp ( sky_camera.horizon.rgb, sky_camera.ground.rgb, sqrt ( -look.y ) );\n"
 	"\tif ( sky_camera.ahead.w > 0 ) {\n"
 	"\t\tfloat3 p = float3 ( look.x * sky_camera.across.w - look.z * sky_camera.upward.w, look.y, look.x * sky_camera.upward.w + look.z * sky_camera.across.w );\n"
 	"\t\tfloat2 at = float2 ( atan2 ( p.x, -p.z ) * 0.15915494 + 0.5, acos ( clamp ( p.y, -1.0, 1.0 ) ) * 0.31830989 );\n"
 	"\t\tc = sample_level ( sky_panorama, sky_panorama_filter, at, 0 ).rgb * sky_camera.ahead.w;\n"
 	"\t}\n"
-	"\tfloat facing = dot ( look, sky_camera.sun.xyz );\n"
-	"\tfloat edge = sky_camera.sun.w;\n"
-	"\tc += sky_camera.sun_color.rgb * ( smoothstep ( edge - ( 1.0 - edge ) * 0.15, edge, facing ) * sky_camera.sun_color.w + pow ( max ( facing, 0.0 ), 800.0 ) * 0.5 );\n"
+	"\tc += sky_camera.sun_color.rgb * ( disc + pow ( max ( facing, 0.0 ), 800.0 ) * 0.5 );\n"
 	"\treturn float4 ( c, 1 );\n"
 	"}";
 
@@ -63,8 +70,11 @@ bool graphics::skies_begin ( mesh_drawer& drawer, gpu::device on, gpu::format co
 
 	shade::result vertex_code;
 	shade::result pixel_code;
+	stock::writer source;
 
-	if ( !shaders_compile ( skies_source, "sky_vertex", vertex_code, drawer.problem ) || !shaders_compile ( skies_source, "sky_pixel", pixel_code, drawer.problem ) )
+	source.add ( skies_head_source ).add ( air_source ).add ( skies_source );
+
+	if ( !shaders_compile ( source.get ( ), "sky_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "sky_pixel", pixel_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
@@ -170,19 +180,39 @@ void graphics::skies_data ( const mesh_light& light, const float* view_projectio
 
 bool graphics::skies_ready ( const mesh_drawer& drawer, const mesh_light& light ) {
 
-	return light.sky && !light.sky_picture.empty ( ) && light.sky_picture == drawer.sky_path && drawer.sky_picture.value != 0;
+	return light.air.on ? drawer.air.shown.on : light.sky && !light.sky_picture.empty ( ) && light.sky_picture == drawer.sky_path && drawer.sky_picture.value != 0;
+
+}
+
+bool graphics::skies_air ( mesh_drawer& drawer, gpu::commands list, const mesh_light& light ) {
+
+	if ( !light.air.on )
+		return true;
+
+	stock::vector3 toward = stock::normalize ( stock::vector3 { -light.sun [ 0 ], -light.sun [ 1 ], -light.sun [ 2 ] } );
+
+	if ( !drawer.air.on.value && !air_begin ( drawer.air, drawer.on ) ) {
+
+		drawer.problem = drawer.air.problem;
+		air_end ( drawer.air );
+
+		return false;
+
+	}
+
+	return air_paint ( drawer.air, list, light.air, &toward.x );
 
 }
 
 gpu::texture graphics::skies_texture ( const mesh_drawer& drawer ) {
 
-	return drawer.sky_picture.value ? drawer.sky_picture : drawer.white;
+	return drawer.airy ? drawer.air.panorama : drawer.sky_picture.value ? drawer.sky_picture : drawer.white;
 
 }
 
 gpu::bind_set graphics::skies_set ( mesh_drawer& drawer ) {
 
-	gpu::texture picture = skies_texture ( drawer );
+	gpu::texture picture = drawer.airy ? drawer.air.atlas : skies_texture ( drawer );
 
 	if ( drawer.panorama_set.value && drawer.panorama_texture == picture.value )
 		return drawer.panorama_set;
