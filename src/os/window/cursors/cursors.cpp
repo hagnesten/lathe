@@ -2,6 +2,7 @@
 #include "os/window/window/window.h"
 #include "os/windows/window/window.h"
 #include "os/linux/window/window.h"
+#include "os/linux/x11_raw/x11_raw.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
@@ -301,8 +302,8 @@ void os::window_apply_cursor ( window* on ) {
 	if ( !on || !linux_windows_now.link )
 		return;
 
-	cursor_shape shape = on->input.shape == cursor_shape::CUSTOM || on->input.shape == cursor_shape::HIDDEN ? cursor_shape::ARROW : on->input.shape;
-	uint32_t chosen = x11_cursor ( *linux_windows_now.link, static_cast < int32_t > ( shape ) );
+	cursor_shape shape = on->input.shape == cursor_shape::CUSTOM ? cursor_shape::ARROW : on->input.shape;
+	uint32_t chosen = shape == cursor_shape::HIDDEN ? x11_blank_cursor ( *linux_windows_now.link ) : x11_cursor ( *linux_windows_now.link, static_cast < int32_t > ( shape ) );
 
 	x11_begin ( *linux_windows_now.link, X11_CHANGE_ATTRIBUTES, 0, 4 );
 	x11_put32 ( linux_windows_now.link->out, linux_window_id ( on ) );

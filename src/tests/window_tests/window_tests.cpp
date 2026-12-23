@@ -4,6 +4,8 @@
 #include "os/process/machine/machine.h"
 #include "os/window/window_null/window_null.h"
 #include "os/window/window_input/window_input.h"
+#include "os/linux/x11_raw/x11_raw.h"
+#include "stock/math/scalar/scalar.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/containers/list/list.h"
@@ -727,6 +729,196 @@ void tests::wayland_fingers_and_pens_touch ( check& report ) {
 
 }
 
+void tests::wayland_holds_the_pointer_and_tells_how_far_it_moves ( check& report ) {
+
+	stock::text folder;
+
+	if ( !window_null_able ( report, folder ) )
+		return;
+
+	os::window* opened = window_null_open ( "Lathe looking", true );
+
+	if ( report.expect ( opened != nullptr, "a window opens on the null compositor" ) ) {
+
+		stock::list < os::event > got;
+		stock::list < stock::text > texts;
+
+		auto turned = [ & ] ( float x, float y, float& across, float& down ) {
+
+			across = 0.0f;
+			down = 0.0f;
+			os::window_null_turn ( opened, x, y );
+			os::window_null_turn ( opened, x, y );
+			window_null_events ( got, texts );
+
+			for ( const os::event& one : got ) {
+
+				across += one.kind == os::event_kind::MOUSE_MOTION ? one.delta_x : 0.0f;
+				down += one.kind == os::event_kind::MOUSE_MOTION ? one.delta_y : 0.0f;
+
+			}
+
+			return os::window_null_locked ( opened );
+
+		};
+
+		float x = 0.0f;
+		float y = 0.0f;
+
+		os::window_null_point ( opened, 30, 40 );
+		os::window_capture_mouse ( opened, true );
+		report.expect ( !turned ( 2.5f, -1.0f, x, y ) && x == 0.0f, "a window without the keyboard does not hold the pointer" );
+		os::window_null_key ( opened, os::key::W, true );
+		window_null_events ( got, texts );
+		report.expect ( turned ( 2.5f, -1.0f, x, y ), "with the keyboard it does" );
+		report.expect ( x == 5.0f && y == -2.0f, "and hears how far the mouse itself moved, half steps kept for the next" );
+		os::window_null_point ( opened, 90, 90 );
+		window_null_events ( got, texts );
+		report.expect ( opened->input.mouse_x == 30 && opened->input.mouse_y == 40, "while the pointer stays where it was" );
+		os::window_note_focus ( opened, false );
+		report.expect ( !turned ( 2.5f, -1.0f, x, y ) && x == 0.0f, "losing the keyboard lets go" );
+		os::window_note_focus ( opened, true );
+		report.expect ( turned ( 1.0f, 1.0f, x, y ) && x == 2.0f, "getting it back holds again" );
+		os::window_capture_mouse ( opened, false );
+		report.expect ( !turned ( 1.0f, 1.0f, x, y ) && x == 0.0f, "until the window no longer asks" );
+		os::window_close ( opened );
+
+	}
+
+	os::window_null_hide ( WINDOW_NULL_NO_CONSTRAINTS );
+	opened = window_null_open ( "Lathe looking", true );
+
+	if ( report.expect ( opened != nullptr, "a window opens where the pointer cannot be locked" ) ) {
+
+		stock::list < os::event > got;
+		stock::list < stock::text > texts;
+
+		os::window_null_key ( opened, os::key::W, true );
+		window_null_events ( got, texts );
+		os::window_capture_mouse ( opened, true );
+		report.expect ( os::window_null_settle ( ) && !os::window_null_locked ( opened ) && !opened->input.capture_applied, "there the pointer stays free and in sight" );
+		os::window_close ( opened );
+
+	}
+
+	window_null_done ( report, folder );
+
+}
+
+void tests::x11_tells_how_far_the_mouse_moves ( check& report ) {
+
+#if defined ( __linux__ )
+
+	os::x11_link link;
+	stock::list < uint8_t > devices;
+	stock::list < uint8_t > packet;
+	uint8_t event [ X11_EVENT_SIZE ] = { };
+	double travel [ 2 ] = { };
+
+	link.raw.major = 131;
+	link.raw.spot = 1;
+	link.screen.width = 1920;
+	link.screen.height = 1080;
+
+	auto number = [ ] ( stock::list < uint8_t >& out, double value ) {
+
+		int32_t whole = static_cast < int32_t > ( stock::floor ( static_cast < float > ( value ) ) );
+
+		os::x11_put32 ( out, static_cast < uint32_t > ( whole ) );
+		os::x11_put32 ( out, static_cast < uint32_t > ( ( value - whole ) * 4294967296.0 ) );
+
+	};
+
+	auto moved = [ & ] ( uint32_t source, double x, double y ) {
+
+		packet.clear ( );
+		os::x11_put8 ( packet, X11_GENERIC_EVENT );
+		os::x11_put8 ( packet, link.raw.major );
+		os::x11_put16 ( packet, 0 );
+		os::x11_put32 ( packet, 13 );
+		os::x11_put16 ( packet, X11_RAW_MOTION );
+		os::x11_put16 ( packet, 2 );
+		os::x11_put32 ( packet, 5000 );
+		os::x11_put32 ( packet, 0 );
+		os::x11_put16 ( packet, source );
+		os::x11_put16 ( packet, 1 );
+		os::x11_put32 ( packet, 0 );
+		os::x11_put32 ( packet, 0 );
+		os::x11_put32 ( packet, 0xBu );
+
+		const double values [ 6 ] = { x * 4.0, y * 4.0, 1.0, x, y, 1.0 };
+
+		for ( double value : values )
+			number ( packet, value );
+
+		bool read = os::x11_raw_pack ( link, packet.data ( ), packet.count ( ), event );
+
+		stock::bytes_copy ( travel, event + 16, sizeof ( travel ) );
+
+		return read;
+
+	};
+
+	report.expect ( moved ( 9, 2.5, -3.0 ) && travel [ 0 ] == 2.5 && travel [ 1 ] == -3.0 && os::x11_read32 ( event + 12 ) == 5000, "a mouse tells its own steps before the server speeds them up, and when" );
+
+	bool cut = false;
+
+	for ( int32_t size = 32; size < packet.count ( ); size++ )
+		cut = cut || os::x11_raw_pack ( link, packet.data ( ), size, event );
+
+	report.expect ( !cut, "an event cut short anywhere is dropped" );
+	os::x11_put32 ( devices, 1 );
+	os::x11_put32 ( devices, 0 );
+	os::x11_put16 ( devices, 1 );
+
+	while ( devices.count ( ) < 32 )
+		os::x11_put8 ( devices, 0 );
+
+	os::x11_put16 ( devices, 7 );
+	os::x11_put16 ( devices, 3 );
+	os::x11_put16 ( devices, 2 );
+	os::x11_put16 ( devices, 3 );
+	os::x11_put16 ( devices, 5 );
+	os::x11_put16 ( devices, 1 );
+	os::x11_put_bytes ( devices, "table\0\0\0", 8 );
+	os::x11_put16 ( devices, 1 );
+	os::x11_put16 ( devices, 2 );
+	os::x11_put32 ( devices, 0 );
+
+	for ( uint32_t axis = 0; axis < 2; axis++ ) {
+
+		os::x11_put16 ( devices, X11_RAW_VALUATOR );
+		os::x11_put16 ( devices, X11_RAW_VALUATOR_SIZE / 4 );
+		os::x11_put16 ( devices, 7 );
+		os::x11_put16 ( devices, axis );
+		os::x11_put32 ( devices, 0 );
+		number ( devices, 0.0 );
+		number ( devices, 100.0 );
+		number ( devices, 0.0 );
+		os::x11_put32 ( devices, 1 );
+		os::x11_put32 ( devices, X11_RAW_ABSOLUTE );
+
+	}
+
+	for ( int32_t size = 0; size < devices.count ( ); size++ )
+		os::x11_raw_axes_read ( devices.data ( ), size, link.raw.axes );
+
+	report.same ( link.raw.axes.count ( ), 1, "a list of devices cut short gives only what is whole" );
+	os::x11_raw_axes_read ( devices.data ( ), devices.count ( ), link.raw.axes );
+	report.same ( link.raw.axes.count ( ), 2, "a tablet or a virtual machine's pointer has two axes that tell a place" );
+	report.expect ( moved ( 7, 10.0, 10.0 ) && travel [ 0 ] == 0.0 && travel [ 1 ] == 0.0, "its first place turns nothing" );
+	moved ( 7, 20.0, 15.0 );
+	report.close ( travel [ 0 ], 192.0, 1e-6, "then a tenth of its width is a tenth of the screen's 1920" );
+	report.close ( travel [ 1 ], 54.0, 1e-6, "and a twentieth of its height is 54 of 1080" );
+
+#else
+
+	report.skip ( "X events reach only the Linux window layer" );
+
+#endif
+
+}
+
 void tests::wayland_pointer_moves_presses_and_scrolls ( check& report ) {
 
 	stock::text folder;
@@ -867,6 +1059,8 @@ void tests::window_tests ( suite& into ) {
 	into.add ( "wayland_keyboard_types_through_the_compositor_keymap", wayland_keyboard_types_through_the_compositor_keymap );
 	into.add ( "wayland_pointer_moves_presses_and_scrolls", wayland_pointer_moves_presses_and_scrolls );
 	into.add ( "wayland_fingers_and_pens_touch", wayland_fingers_and_pens_touch );
+	into.add ( "wayland_holds_the_pointer_and_tells_how_far_it_moves", wayland_holds_the_pointer_and_tells_how_far_it_moves );
+	into.add ( "x11_tells_how_far_the_mouse_moves", x11_tells_how_far_the_mouse_moves );
 	into.add ( "window_tests_hold_on_wayland_too", window_tests_hold_on_wayland_too );
 	into.add ( "windows_open_every_time_the_last_one_closed", windows_open_every_time_the_last_one_closed );
 

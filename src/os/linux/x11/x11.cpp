@@ -1,4 +1,5 @@
 #include "os/linux/x11/x11.h"
+#include "os/linux/x11_raw/x11_raw.h"
 #include "os/window/keysyms/keysyms.h"
 #include "os/time/clock/clock.h"
 #include "os/process/environment/environment.h"
@@ -840,8 +841,12 @@ void os::x11_sort ( x11_link& link ) {
 
 		if ( ( packet [ 0 ] & 0x7Fu ) == X11_GENERIC_EVENT || stray ) {
 
+			uint8_t moved [ X11_EVENT_SIZE ];
+
 			if ( packet [ 0 ] == X11_ERROR )
 				x11_note_error ( link, packet );
+			else if ( ( packet [ 0 ] & 0x7Fu ) == X11_GENERIC_EVENT && x11_raw_pack ( link, packet, size, moved ) )
+				link.events.add ( moved, X11_EVENT_SIZE );
 
 			link.in_at += static_cast < int32_t > ( size );
 

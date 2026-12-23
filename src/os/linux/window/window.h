@@ -46,6 +46,7 @@ namespace os {
 		stock::list < monitor >* monitors = nullptr;
 		bool monitors_known = false;
 		bool monitors_changed = false;
+		bool hold_refused = false;
 
 	};
 
@@ -66,6 +67,10 @@ namespace os {
 	void linux_window_hints ( x11_link& link, window* on, int32_t x, int32_t y, int32_t width, int32_t height, bool focus );
 
 	void linux_window_event ( x11_link& link, const uint8_t* event );
+
+	bool linux_window_hold ( window* on );
+
+	void linux_window_free ( );
 
 	void linux_window_key ( x11_link& link, window* on, const uint8_t* event, bool show, bool type );
 

@@ -24,6 +24,8 @@
 #define X11_GET_SELECTION_OWNER 23
 #define X11_CONVERT_SELECTION 24
 #define X11_SEND_EVENT 25
+#define X11_GRAB_POINTER 26
+#define X11_UNGRAB_POINTER 27
 #define X11_TRANSLATE_COORDINATES 40
 #define X11_OPEN_FONT 45
 #define X11_CLOSE_FONT 46
@@ -31,9 +33,11 @@
 #define X11_FREE_GC 60
 #define X11_CREATE_PIXMAP 53
 #define X11_FREE_PIXMAP 54
+#define X11_FILL_RECTANGLES 70
 #define X11_PUT_IMAGE 72
 #define X11_GET_IMAGE 73
 #define X11_QUERY_EXTENSION 98
+#define X11_CREATE_CURSOR 93
 #define X11_CREATE_GLYPH_CURSOR 94
 #define X11_FREE_CURSOR 95
 #define X11_GET_INPUT_FOCUS 43
@@ -153,6 +157,27 @@ namespace os {
 
 	};
 
+	struct x11_axis {
+
+		uint32_t source = 0;
+		int32_t number = 0;
+		double least = 0.0;
+		double most = 0.0;
+		double last = 0.0;
+		bool known = false;
+
+	};
+
+	struct x11_raw {
+
+		uint8_t major = 0;
+		bool probed = false;
+		uint32_t blank = 0;
+		uint32_t spot = 0;
+		stock::list < x11_axis > axes;
+
+	};
+
 	struct x11_link {
 
 		int32_t socket = -1;
@@ -209,6 +234,7 @@ namespace os {
 		uint8_t fixes_major = 0;
 		uint8_t fixes_event = 0;
 		bool fixes_probed = false;
+		x11_raw raw;
 		uint32_t net_workarea = 0;
 		uint32_t net_desktop = 0;
 		uint32_t xdnd_aware = 0;

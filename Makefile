@@ -835,14 +835,17 @@ SOURCES = \
 	src/os/linux/wayland_null_drag/wayland_null_drag.cpp \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.cpp \
 	src/os/linux/wayland_null_primary/wayland_null_primary.cpp \
+	src/os/linux/wayland_null_relative/wayland_null_relative.cpp \
 	src/os/linux/wayland_outputs/wayland_outputs.cpp \
 	src/os/linux/wayland_primary/wayland_primary.cpp \
+	src/os/linux/wayland_relative/wayland_relative.cpp \
 	src/os/linux/wayland_scale/wayland_scale.cpp \
 	src/os/linux/wayland_text/wayland_text.cpp \
 	src/os/linux/x11/x11.cpp \
 	src/os/linux/x11_charsets/x11_charsets.cpp \
 	src/os/linux/x11_drop/x11_drop.cpp \
 	src/os/linux/x11_randr/x11_randr.cpp \
+	src/os/linux/x11_raw/x11_raw.cpp \
 	src/os/linux/x11_selection/x11_selection.cpp \
 	src/os/linux/x11_text/x11_text.cpp \
 	src/os/linux/x11_xim/x11_xim.cpp \
@@ -2894,8 +2897,10 @@ HEADERS = \
 	src/os/linux/wayland_null_drag/wayland_null_drag.h \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.h \
 	src/os/linux/wayland_null_primary/wayland_null_primary.h \
+	src/os/linux/wayland_null_relative/wayland_null_relative.h \
 	src/os/linux/wayland_outputs/wayland_outputs.h \
 	src/os/linux/wayland_primary/wayland_primary.h \
+	src/os/linux/wayland_relative/wayland_relative.h \
 	src/os/linux/wayland_scale/wayland_scale.h \
 	src/os/linux/wayland_text/wayland_text.h \
 	src/os/linux/window/window.h \
@@ -2903,6 +2908,7 @@ HEADERS = \
 	src/os/linux/x11_charsets/x11_charsets.h \
 	src/os/linux/x11_drop/x11_drop.h \
 	src/os/linux/x11_randr/x11_randr.h \
+	src/os/linux/x11_raw/x11_raw.h \
 	src/os/linux/x11_selection/x11_selection.h \
 	src/os/linux/x11_text/x11_text.h \
 	src/os/linux/x11_xim/x11_xim.h \

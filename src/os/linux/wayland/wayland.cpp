@@ -6,6 +6,7 @@
 #include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/linux/wayland_text/wayland_text.h"
 #include "os/linux/wayland_contacts/wayland_contacts.h"
+#include "os/linux/wayland_relative/wayland_relative.h"
 #include "os/linux/window/window.h"
 #include "os/window/keysyms/keysyms.h"
 #include "os/window/keys/keys.h"
@@ -134,6 +135,7 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	wayland_primary_start ( link );
 	wayland_text_start ( link );
 	wayland_contacts_start ( link );
+	wayland_relative_start ( link );
 
 	if ( link.compositor == 0 || link.shm == 0 || link.wm == 0 ) {
 
@@ -714,6 +716,15 @@ void os::wayland_event ( wayland_link& link, uint32_t object, uint32_t opcode, c
 	if ( kind == wayland_kind::POINTER ) {
 
 		wayland_pointer_event ( link, opcode, body, size );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::RELATIVE ) {
+
+		if ( object == link.hold.relative )
+			wayland_relative_event ( link, opcode, body, size );
 
 		return;
 
@@ -1605,7 +1616,7 @@ void os::wayland_apply_cursor ( wayland_link& link, window* on ) {
 	if ( !view || link.pointer == 0 || link.pointer_focus != view->surface )
 		return;
 
-	cursor_shape shape = on->input.shape == cursor_shape::CUSTOM ? cursor_shape::ARROW : on->input.shape;
+	cursor_shape shape = on->input.capture_applied ? cursor_shape::HIDDEN : on->input.shape == cursor_shape::CUSTOM ? cursor_shape::ARROW : on->input.shape;
 	int32_t at = 0;
 
 	if ( shape == cursor_shape::HIDDEN ) {

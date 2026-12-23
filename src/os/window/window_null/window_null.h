@@ -14,6 +14,8 @@
 #define WINDOW_NULL_NO_FRACTIONS 0x80u
 #define WINDOW_NULL_NO_ICONS 0x100u
 #define WINDOW_NULL_NO_XDG_OUTPUTS 0x400u
+#define WINDOW_NULL_NO_RELATIVES 0x2000u
+#define WINDOW_NULL_NO_CONSTRAINTS 0x4000u
 #define WINDOW_NULL_DRAG_MOVE 18
 #define WINDOW_NULL_DROP 19
 #define WINDOW_NULL_DRAG_LEAVE 20
@@ -64,6 +66,10 @@ namespace os {
 	bool window_null_point ( const window* on, int32_t x, int32_t y );
 
 	bool window_null_button ( const window* on, mouse_button which, bool down );
+
+	bool window_null_turn ( const window* on, float x, float y );
+
+	bool window_null_locked ( const window* on );
 
 	bool window_null_wheel ( const window* on, int32_t steps );
 

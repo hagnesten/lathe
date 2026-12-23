@@ -7,6 +7,8 @@
 #include "os/window/compose/compose.h"
 #include "os/window/touching/touching.h"
 
+#define WINDOW_DRIFT_MOST 1000000.0
+
 namespace os {
 
 	struct window;
@@ -32,6 +34,8 @@ namespace os {
 		float wheel_y = 0.0f;
 		int32_t motion_x = 0;
 		int32_t motion_y = 0;
+		double drift_x = 0.0;
+		double drift_y = 0.0;
 		int32_t raw_x = 0;
 		int32_t raw_y = 0;
 		bool raw_absolute = false;
@@ -39,6 +43,8 @@ namespace os {
 		uint32_t high_surrogate = 0;
 		bool capture_wanted = false;
 		bool capture_applied = false;
+		int32_t held_x = 0;
+		int32_t held_y = 0;
 		bool text_enabled = true;
 		bool composing = false;
 		compose_state compose;
@@ -85,6 +91,8 @@ namespace os {
 	void window_note_wheel ( window* on, float steps_x, float steps_y, int32_t x, int32_t y );
 
 	void window_note_motion ( window* on, int32_t delta_x, int32_t delta_y );
+
+	void window_note_drift ( window* on, double x, double y );
 
 	void window_note_raw ( window* on, intptr_t raw );
 

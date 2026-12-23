@@ -8,6 +8,7 @@
 #include "os/window/keysyms/keysyms.h"
 #include "os/window/compose_file/compose_file.h"
 #include "os/time/clock/clock.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/containers/list/list.h"
 
@@ -46,7 +47,7 @@ bool os::mouse_down ( const window* on, mouse_button which ) {
 
 void os::window_capture_mouse ( window* on, bool capture ) {
 
-	if ( !on )
+	if ( !on || on->input.capture_wanted == capture )
 		return;
 
 	on->input.capture_wanted = capture;
@@ -203,6 +204,20 @@ void os::window_note_motion ( window* on, int32_t delta_x, int32_t delta_y ) {
 	made.delta_x = static_cast < float > ( delta_x );
 	made.delta_y = static_cast < float > ( delta_y );
 	event_push ( made );
+
+}
+
+void os::window_note_drift ( window* on, double x, double y ) {
+
+	on->input.drift_x = stock::clamp ( on->input.drift_x + x, -WINDOW_DRIFT_MOST, WINDOW_DRIFT_MOST );
+	on->input.drift_y = stock::clamp ( on->input.drift_y + y, -WINDOW_DRIFT_MOST, WINDOW_DRIFT_MOST );
+
+	int32_t whole_x = static_cast < int32_t > ( on->input.drift_x );
+	int32_t whole_y = static_cast < int32_t > ( on->input.drift_y );
+
+	on->input.drift_x -= whole_x;
+	on->input.drift_y -= whole_y;
+	window_note_motion ( on, whole_x, whole_y );
 
 }
 
@@ -768,25 +783,33 @@ void os::window_apply_capture ( window* on ) {
 
 	bool should = on->input.capture_wanted && on->focused && !on->minimized;
 
+	win32_point at = { };
+
+	if ( should == on->input.capture_applied )
+		return;
+
+	on->input.capture_applied = should;
+
 	if ( should ) {
 
-		win32_rect area = { on->x, on->y, on->x + on->width, on->y + on->height };
+		GetCursorPos ( &at );
+		on->input.held_x = at.x;
+		on->input.held_y = at.y;
 
-		ClipCursor ( &area );
-		on->input.capture_applied = true;
+		if ( at.x < on->x || at.y < on->y || at.x >= on->x + on->width || at.y >= on->y + on->height )
+			at = { on->x + on->width / 2, on->y + on->height / 2 };
+
+		win32_rect spot = { at.x, at.y, at.x + 1, at.y + 1 };
+
+		ClipCursor ( &spot );
 		window_apply_cursor ( on );
 
 		return;
 
 	}
 
-	if ( !on->input.capture_applied )
-		return;
-
 	ClipCursor ( nullptr );
-	on->input.capture_applied = false;
-
-	win32_point at = { };
+	SetCursorPos ( on->input.held_x, on->input.held_y );
 
 	if ( GetCursorPos ( &at ) && WindowFromPoint ( at ) == on->handle )
 		window_apply_cursor ( on );
@@ -987,7 +1010,19 @@ void os::window_note_files ( window* on, void* drop ) {
 
 void os::window_apply_capture ( window* on ) {
 
-	on->input.capture_applied = on->input.capture_wanted && on->focused && !on->minimized;
+	bool should = on->input.capture_wanted && on->focused && !on->minimized;
+
+	if ( should == on->input.capture_applied )
+		return;
+
+	if ( should && !linux_window_hold ( on ) )
+		return;
+
+	if ( !should )
+		linux_window_free ( );
+
+	on->input.capture_applied = should;
+	window_apply_cursor ( on );
 
 }
 
@@ -1004,6 +1039,7 @@ void os::window_input_frame ( window* on ) {
 	on->input.wheel_y = 0.0f;
 	on->input.motion_x = 0;
 	on->input.motion_y = 0;
+	window_apply_capture ( on );
 
 }
 

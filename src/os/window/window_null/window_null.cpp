@@ -51,6 +51,18 @@ bool os::window_null_button ( const window* on, mouse_button which, bool down ) 
 
 }
 
+bool os::window_null_turn ( const window* on, float x, float y ) {
+
+	return false;
+
+}
+
+bool os::window_null_locked ( const window* on ) {
+
+	return false;
+
+}
+
 bool os::window_null_wheel ( const window* on, int32_t steps ) {
 
 	return false;
@@ -461,6 +473,34 @@ bool os::window_null_button ( const window* on, mouse_button which, bool down ) 
 	order.second = down ? 1 : 0;
 
 	return order.surface != 0 && order.first != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_turn ( const window* on, float x, float y ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_TURN;
+	order.surface = window_null_surface ( on );
+	order.first = static_cast < int32_t > ( x * WINDOW_NULL_FIXED );
+	order.second = static_cast < int32_t > ( y * WINDOW_NULL_FIXED );
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_locked ( const window* on ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+	uint32_t id = window_null_surface ( on );
+
+	if ( !server || id == 0 )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+	const wayland_null_client* client = wayland_null_owner ( *server, id );
+
+	return client && client->relative != 0 && client->locked == id;
 
 }
 

@@ -3,6 +3,7 @@
 #include "os/linux/wayland_null_primary/wayland_null_primary.h"
 #include "os/linux/wayland_null_drag/wayland_null_drag.h"
 #include "os/linux/wayland_null_contacts/wayland_null_contacts.h"
+#include "os/linux/wayland_null_relative/wayland_null_relative.h"
 #include "os/linux/wayland_contacts/wayland_contacts.h"
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
 #include "os/process/environment/environment.h"
@@ -379,6 +380,14 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 	}
 
+	if ( kind >= wayland_kind::RELATIVES ) {
+
+		wayland_null_relative_request ( client, kind, opcode, body, size );
+
+		return;
+
+	}
+
 	if ( ( kind == wayland_kind::SEAT && opcode == 2 ) || kind == wayland_kind::TABLETS ) {
 
 		wayland_null_contacts_request ( client, kind, wayland_get ( body, size, at ) );
@@ -405,8 +414,8 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 	if ( kind == wayland_kind::DISPLAY && opcode == 1 ) {
 
 		uint32_t registry = wayland_get ( body, size, at );
-		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1", "zwp_text_input_manager_v3", "zxdg_output_manager_v1", "zwp_primary_selection_device_manager_v1", "zwp_tablet_manager_v2" };
-		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 4u, 3u, 1u, 1u, 1u, 1u, 3u, 1u, 1u };
+		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1", "zwp_text_input_manager_v3", "zxdg_output_manager_v1", "zwp_primary_selection_device_manager_v1", "zwp_tablet_manager_v2", "zwp_relative_pointer_manager_v1", "zwp_pointer_constraints_v1" };
+		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 4u, 3u, 1u, 1u, 1u, 1u, 3u, 1u, 1u, 1u, 1u };
 
 		wayland_null_object ( client, registry, wayland_kind::REGISTRY );
 		client.registry = registry;
@@ -653,7 +662,7 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 void os::wayland_null_bind ( wayland_null_server& server, wayland_null_client& client, uint32_t name, uint32_t version, uint32_t id ) {
 
-	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS, wayland_kind::TEXT_MANAGER, wayland_kind::XDG_OUTPUTS, wayland_kind::PRIMARY_MANAGER, wayland_kind::TABLETS };
+	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS, wayland_kind::TEXT_MANAGER, wayland_kind::XDG_OUTPUTS, wayland_kind::PRIMARY_MANAGER, wayland_kind::TABLETS, wayland_kind::RELATIVES, wayland_kind::CONSTRAINTS };
 
 	if ( name == WAYLAND_NULL_OUTPUT_GLOBAL || name >= WAYLAND_NULL_OUTPUT_FIRST ) {
 
@@ -1389,6 +1398,14 @@ void os::wayland_null_order_run ( wayland_null_server& server, const wayland_nul
 
 	}
 
+	if ( order.kind == WAYLAND_NULL_TURN ) {
+
+		wayland_null_relative_order ( *client, order, time );
+
+		return;
+
+	}
+
 	if ( order.kind == WAYLAND_NULL_CLOSE ) {
 
 		if ( surface->toplevel != 0 ) {
@@ -1453,6 +1470,9 @@ void os::wayland_null_order_run ( wayland_null_server& server, const wayland_nul
 	if ( order.kind == WAYLAND_NULL_POINT ) {
 
 		bool entering = client->pointer_focus != order.surface;
+
+		if ( !entering && client->locked == order.surface )
+			return;
 
 		client->pointer_focus = order.surface;
 		started = wayland_null_begin ( *client, client->pointer, entering ? 0u : 2u );

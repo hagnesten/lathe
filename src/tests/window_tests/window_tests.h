@@ -52,6 +52,10 @@ namespace tests {
 
 	void wayland_fingers_and_pens_touch ( check& report );
 
+	void wayland_holds_the_pointer_and_tells_how_far_it_moves ( check& report );
+
+	void x11_tells_how_far_the_mouse_moves ( check& report );
+
 	void window_tests_hold_on_wayland_too ( check& report );
 
 	void windows_open_every_time_the_last_one_closed ( check& report );

@@ -10,12 +10,17 @@
 #include "os/linux/x11_selection/x11_selection.h"
 #include "os/linux/x11_randr/x11_randr.h"
 #include "os/linux/x11_drop/x11_drop.h"
+#include "os/linux/x11_raw/x11_raw.h"
+#include "os/linux/wayland_relative/wayland_relative.h"
 #include "os/linux/wayland_scale/wayland_scale.h"
 #include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/window/keys/keys.h"
 #include "os/window/keysyms/keysyms.h"
 #include "os/window/compose_file/compose_file.h"
 #include "os/time/clock/clock.h"
+#include "os/process/console/console.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
@@ -1574,6 +1579,8 @@ void os::window_close ( window* closing ) {
 		return;
 
 	system->open.remove ( at );
+	closing->input.capture_wanted = false;
+	window_apply_capture ( closing );
 
 	if ( linux_windows_now.wayland )
 		wayland_window_close ( *linux_windows_now.wayland, closing );
@@ -2293,6 +2300,41 @@ void os::linux_window_key ( x11_link& link, window* on, const uint8_t* event, bo
 
 }
 
+bool os::linux_window_hold ( window* on ) {
+
+	const window_input& input = on->input;
+	wayland_link* wayland = linux_windows_now.wayland;
+	x11_link* link = linux_windows_now.link;
+	int32_t x = input.mouse_inside ? stock::clamp ( input.mouse_x, 0, on->width - 1 ) : on->width / 2;
+	int32_t y = input.mouse_inside ? stock::clamp ( input.mouse_y, 0, on->height - 1 ) : on->height / 2;
+
+	if ( !wayland && !link )
+		return false;
+
+	if ( wayland ? wayland_relative_hold ( *wayland, on ) : x11_raw_hold ( *link, linux_window_id ( on ), x, y ) )
+		return true;
+
+	if ( linux_windows_now.hold_refused || ( wayland ? wayland_relative_known ( *wayland ) : x11_raw_start ( *link ) ) )
+		return false;
+
+	stock::text said = stock::writer ( ).add ( "The mouse cannot turn the view: " ).add ( wayland ? "the compositor offers no zwp_relative_pointer_manager_v1 or no zwp_pointer_constraints_v1" : "the X server has no XInput 2.1" ).letter ( '\n' ).take ( );
+
+	linux_windows_now.hold_refused = true;
+	console_write ( said.get ( ), said.size ( ) );
+
+	return false;
+
+}
+
+void os::linux_window_free ( ) {
+
+	if ( linux_windows_now.wayland )
+		wayland_relative_free ( *linux_windows_now.wayland );
+	else if ( linux_windows_now.link )
+		x11_raw_free ( *linux_windows_now.link );
+
+}
+
 void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 
 	uint8_t code = event [ 0 ] & 0x7Fu;
@@ -2302,6 +2344,21 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 
 		if ( event [ 4 ] == X11_MAPPING_KEYBOARD )
 			x11_keymap ( link );
+
+		return;
+
+	}
+
+	if ( code == X11_GENERIC_EVENT ) {
+
+		event_moment heard ( event_time ( events_now.clock, x11_read32 ( event + 12 ), clock_now ( ) ) );
+		double travel [ 2 ] = { };
+
+		stock::bytes_copy ( travel, event + 16, sizeof ( travel ) );
+
+		for ( window* each : windows_now.system->open )
+			if ( each->input.capture_applied )
+				window_note_drift ( each, travel [ 0 ], travel [ 1 ] );
 
 		return;
 

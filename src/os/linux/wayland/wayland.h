@@ -90,7 +90,11 @@ namespace os {
 		PRIMARY_OFFER,
 		TOUCH,
 		TABLETS,
-		TABLET_SEAT
+		TABLET_SEAT,
+		RELATIVES,
+		RELATIVE,
+		CONSTRAINTS,
+		LOCKED
 
 	};
 
@@ -214,6 +218,16 @@ namespace os {
 
 	};
 
+	struct wayland_hold {
+
+		uint32_t relatives = 0;
+		uint32_t constraints = 0;
+		uint32_t relative = 0;
+		uint32_t locked = 0;
+		uint32_t surface = 0;
+
+	};
+
 	struct wayland_link {
 
 		int32_t socket = -1;
@@ -278,6 +292,7 @@ namespace os {
 		uint32_t tablets = 0;
 		stock::list < wayland_finger > fingers;
 		stock::list < wayland_tool > tools;
+		wayland_hold hold;
 		stock::list < wayland_view* > views;
 		stock::text problem;
 
