@@ -466,6 +466,7 @@
     <ClCompile Include="src\graphics\grading\grading.cpp" />
     <ClCompile Include="src\graphics\graining\graining.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
+    <ClCompile Include="src\graphics\hazes\hazes.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\lamps\lamps.cpp" />
     <ClCompile Include="src\graphics\lampshades\lampshades.cpp" />
@@ -988,6 +989,7 @@
     <ClCompile Include="src\play\gesturing\gesturing.cpp" />
     <ClCompile Include="src\play\gripping\gripping.cpp" />
     <ClCompile Include="src\play\handling\handling.cpp" />
+    <ClCompile Include="src\play\hazing\hazing.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\heavens\heavens.cpp" />
     <ClCompile Include="src\play\heights\heights.cpp" />
@@ -1468,6 +1470,7 @@
     <ClCompile Include="src\tests\halting_tests\halting_tests.cpp" />
     <ClCompile Include="src\tests\handles_tests\handles_tests.cpp" />
     <ClCompile Include="src\tests\handling_tests\handling_tests.cpp" />
+    <ClCompile Include="src\tests\hazes_tests\hazes_tests.cpp" />
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp" />
     <ClCompile Include="src\tests\header_form_tests\header_form_tests.cpp" />
     <ClCompile Include="src\tests\heads_tests\heads_tests.cpp" />
@@ -2571,6 +2574,7 @@
     <ClInclude Include="src\graphics\grading\grading.h" />
     <ClInclude Include="src\graphics\graining\graining.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
+    <ClInclude Include="src\graphics\hazes\hazes.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\lamps\lamps.h" />
     <ClInclude Include="src\graphics\lampshades\lampshades.h" />
@@ -3114,6 +3118,7 @@
     <ClInclude Include="src\play\gesturing\gesturing.h" />
     <ClInclude Include="src\play\gripping\gripping.h" />
     <ClInclude Include="src\play\handling\handling.h" />
+    <ClInclude Include="src\play\hazing\hazing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\heavens\heavens.h" />
     <ClInclude Include="src\play\heights\heights.h" />
@@ -3609,6 +3614,7 @@
     <ClInclude Include="src\tests\halting_tests\halting_tests.h" />
     <ClInclude Include="src\tests\handles_tests\handles_tests.h" />
     <ClInclude Include="src\tests\handling_tests\handling_tests.h" />
+    <ClInclude Include="src\tests\hazes_tests\hazes_tests.h" />
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h" />
     <ClInclude Include="src\tests\header_form_tests\header_form_tests.h" />
     <ClInclude Include="src\tests\heads_tests\heads_tests.h" />

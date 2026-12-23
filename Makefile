@@ -472,6 +472,7 @@ SOURCES = \
 	src/graphics/grading/grading.cpp \
 	src/graphics/graining/graining.cpp \
 	src/graphics/graph/graph.cpp \
+	src/graphics/hazes/hazes.cpp \
 	src/graphics/instances/instances.cpp \
 	src/graphics/lamps/lamps.cpp \
 	src/graphics/lampshades/lampshades.cpp \
@@ -1022,6 +1023,7 @@ SOURCES = \
 	src/play/gesturing/gesturing.cpp \
 	src/play/gripping/gripping.cpp \
 	src/play/handling/handling.cpp \
+	src/play/hazing/hazing.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/heavens/heavens.cpp \
 	src/play/heights/heights.cpp \
@@ -1502,6 +1504,7 @@ SOURCES = \
 	src/tests/halting_tests/halting_tests.cpp \
 	src/tests/handles_tests/handles_tests.cpp \
 	src/tests/handling_tests/handling_tests.cpp \
+	src/tests/hazes_tests/hazes_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/header_form_tests/header_form_tests.cpp \
 	src/tests/heads_tests/heads_tests.cpp \
@@ -2605,6 +2608,7 @@ HEADERS = \
 	src/graphics/grading/grading.h \
 	src/graphics/graining/graining.h \
 	src/graphics/graph/graph.h \
+	src/graphics/hazes/hazes.h \
 	src/graphics/instances/instances.h \
 	src/graphics/lamps/lamps.h \
 	src/graphics/lampshades/lampshades.h \
@@ -3163,6 +3167,7 @@ HEADERS = \
 	src/play/gesturing/gesturing.h \
 	src/play/gripping/gripping.h \
 	src/play/handling/handling.h \
+	src/play/hazing/hazing.h \
 	src/play/hearing/hearing.h \
 	src/play/heavens/heavens.h \
 	src/play/heights/heights.h \
@@ -3658,6 +3663,7 @@ HEADERS = \
 	src/tests/halting_tests/halting_tests.h \
 	src/tests/handles_tests/handles_tests.h \
 	src/tests/handling_tests/handling_tests.h \
+	src/tests/hazes_tests/hazes_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/header_form_tests/header_form_tests.h \
 	src/tests/heads_tests/heads_tests.h \

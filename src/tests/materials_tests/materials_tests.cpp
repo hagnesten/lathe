@@ -117,6 +117,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.filters = one.filters;
 	view.flares = one.flares;
 	view.flare = one.flare;
+	view.haze = one.haze;
 	view.ribbons = one.ribbons;
 
 	if ( one.shaped_frames == 0 || one.frame <= one.shaped_frames )

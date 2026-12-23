@@ -423,7 +423,34 @@ Add a `fog_3d` to an entity, or choose Entity, 3D object, fog, and far things fa
 | `sun` | 0 | how brightly it glows toward the sun, in the sun light's color |
 | `focus` | 8 | how close to the sun that glow stays; higher is narrower |
 
-The thickness is added up along the whole way from the camera to each point, so a valley fills while the hills above stay clear. The sky and the background are covered the same way: fully at the horizon, and less the higher you look when `halves` is above 0. See-through materials, sprites in the scene and particles are covered at their own distance, and light that is added is only dimmed. Lamps do not light the fog.
+The thickness is added up along the whole way from the camera to each point, so a valley fills while the hills above stay clear. The sky and the background are covered the same way: fully at the horizon, and less the higher you look when `halves` is above 0. See-through materials, sprites in the scene and particles are covered at their own distance, and light that is added is only dimmed. Lights show in the fog with a `beam_3d`.
+
+### Light in fog
+
+Add a `beam_3d` to any entity, usually the fog's, and the sun and the lamps light the fog they shine through: shafts under a roof, a cone under a street lamp, a glow around a lantern. What casts a shadow cuts it out of the light. With several, the one with the smallest stable id is used.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `sun` | 1 | how brightly the sun shows; 1 is what the fog's `density` gives |
+| `lamps` | 1 | the same for point, spot and area lights |
+| `forward` | 0.4 | how much of the light goes on the way it came, from -0.9 to 0.9: above 0 fog is brightest when you look toward the light, 0 is the same all around |
+| `reach` | 80 | meters from the camera within which light shows |
+| `steps` | 32 | in how many steps each line of sight is looked through, 4 to 128; more is smoother and slower |
+
+A `mist_3d` is fog in one place: steam over a grate, a cloud of dust, a bank over a pond. Choose Entity, 3D object, mist. It fills a box or a ball that its entity places, turns and scales, and is lit by the sky, the sun and the lamps, with or without a `beam_3d` or a `fog_3d`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `shape` | box | `box` or `ball` |
+| `size` | 4 2 4 | width, height and depth in meters |
+| `color` | white | what light becomes in it |
+| `density` | 0.3 | how thick it is: a view of 1 / `density` meters loses 63% of what is behind it |
+| `soft` | 0.5 | meters inside its edge over which it thickens |
+| `uneven` | 0.5 | how far it breaks into puffs; 0 is even |
+| `puffs` | 1.5 | meters from one puff to the next |
+| `drift` | 0.2 | meters a second the puffs move through it |
+
+Mist shows within `reach` too, 80 meters without a `beam_3d`, and up to 64 are drawn. Both are worked out at half the picture's size and laid over it along the edges of solid things. See-through things are covered as if they were as far as the solid thing behind them. Flat cameras show neither.
 
 ### Colors and light
 

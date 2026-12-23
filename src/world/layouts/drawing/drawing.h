@@ -32,6 +32,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::zone_3d_shape > [ ] = { "box", "ball", "everywhere" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::mist_3d_shape > [ ] = { "box", "ball" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::sprite_3d_facing > [ ] = { "flat", "camera", "upright" };
 
 	template < >
@@ -286,6 +289,33 @@ namespace world {
 		ROWS_FIELD ( lathe::fog_3d, most, .least = 0.0, .most = 1.0, .tip = "How much of a far thing the fog may hide" ),
 		ROWS_FIELD ( lathe::fog_3d, sun, .least = 0.0, .most = 10.0, .tip = "How brightly the fog glows toward the sun" ),
 		ROWS_FIELD ( lathe::fog_3d, focus, .least = 1.0, .most = 1000.0, .tip = "How close to the sun that glow stays; higher is narrower" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::beam_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::beam_3d, sun, .least = 0.0, .most = 10.0, .tip = "How brightly the sun shows in the fog" ),
+		ROWS_FIELD ( lathe::beam_3d, lamps, .least = 0.0, .most = 10.0, .tip = "How brightly the other lights show in it" ),
+		ROWS_FIELD ( lathe::beam_3d, forward, .least = -0.9, .most = 0.9, .tip = "How much of the light goes on the way it came: above 0 fog is brightest toward a light, 0 is the same all around" ),
+		ROWS_FIELD ( lathe::beam_3d, reach, .least = 1.0, .most = 1000.0, .tip = "Meters from the camera within which the light shows" ),
+		ROWS_FIELD ( lathe::beam_3d, steps, .least = 4.0, .most = 128.0, .tip = "In how many steps the way is looked through; more is smoother and slower" ),
+		ROWS_FIELD ( lathe::beam_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::mist_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::mist_3d, shape, .names = rows_names < lathe::mist_3d_shape > ( ), .tip = "What the mist fills" ),
+		ROWS_FIELD ( lathe::mist_3d, size, .least = 0.0, .tip = "Width, height and depth in meters" ),
+		ROWS_FIELD ( lathe::mist_3d, color, .color = true, .tip = "What light becomes in it" ),
+		ROWS_FIELD ( lathe::mist_3d, density, .least = 0.0, .most = 100.0, .tip = "How much of the view a meter of it takes" ),
+		ROWS_FIELD ( lathe::mist_3d, soft, .least = 0.0, .tip = "Meters inside its edge over which it thickens" ),
+		ROWS_FIELD ( lathe::mist_3d, uneven, .least = 0.0, .most = 1.0, .tip = "How far it breaks into puffs; 0 is even" ),
+		ROWS_FIELD ( lathe::mist_3d, puffs, .least = 0.05, .most = 1000.0, .tip = "Meters from one puff to the next" ),
+		ROWS_FIELD ( lathe::mist_3d, drift, .tip = "Meters a second the puffs move through it" ),
+		ROWS_FIELD ( lathe::mist_3d, spare, .spare = true )
 
 	};
 

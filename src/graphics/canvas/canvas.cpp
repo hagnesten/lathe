@@ -100,6 +100,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.flares.on ) )
 		flares_end ( paint.flares );
 
+	if ( gpu::device_valid ( paint.hazes.on ) )
+		hazes_end ( paint.hazes );
+
 	if ( gpu::device_valid ( paint.post.on ) )
 		post_end ( paint.post );
 
@@ -529,10 +532,12 @@ bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 			paint.problem = paint.post.problem;
 		else if ( !flares_begin ( paint.flares, paint.post ) )
 			paint.problem = paint.flares.problem;
+		else if ( !hazes_begin ( paint.hazes, paint.meshes, paint.post.light ) )
+			paint.problem = paint.hazes.problem;
 
 	}
 
-	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.mixing.pixels [ 1 ].value && paint.creases.smooth_pipeline.value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value && paint.flares.add.value;
+	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.mixing.pixels [ 1 ].value && paint.creases.smooth_pipeline.value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value && paint.flares.add.value && paint.hazes.lay_pipeline.value;
 
 }
 
@@ -1168,6 +1173,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ )
 			fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
 
+		fine = fine && canvas_scene_haze ( paint, list, request.view, seen, target );
+
 		if ( fine && steady ) {
 
 			steady_frame gathered;
@@ -1260,7 +1267,7 @@ bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
 
-	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters || !view.flares.empty ( );
+	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters || !view.flares.empty ( ) || hazes_wanted ( view );
 
 }
 
@@ -1346,6 +1353,30 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 		return fine;
 
 	return resolving_draw ( paint.resolving, list, target.drawn_set, target.light, target.width, target.height, target.samples, over ? 0.0f : stock::exp2 ( view.post.exposure ) );
+
+}
+
+bool graphics::canvas_scene_haze ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target ) {
+
+	if ( !hazes_wanted ( view ) ) {
+
+		if ( target.hazed.light.value )
+			hazes_drop ( paint.on, target.hazed );
+
+		return true;
+
+	}
+
+	if ( !target.hazed.light.value && !hazes_make ( paint.on, target.width, target.height, target.hazed ) )
+		return false;
+
+	paint.meshes.nearby = &target.creases;
+
+	bool fine = hazes_draw ( paint.hazes, paint.meshes, list, view, view_projection, target.light, target.width, target.height, target.hazed );
+
+	paint.meshes.nearby = nullptr;
+
+	return fine;
 
 }
 
@@ -1770,6 +1801,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	creases_drop ( paint.creases, target.creases );
 	focusing_drop ( paint.post, target.focus );
 	flares_drop ( paint.post, target.flared );
+	hazes_drop ( paint.on, target.hazed );
 	filters_drop ( paint.on, target.filtered.light );
 	filters_drop ( paint.on, target.filtered.shown );
 	streaks_drop ( paint.on, target.motion );

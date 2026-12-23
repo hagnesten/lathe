@@ -2528,9 +2528,18 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	int32_t lamps = drawer.grid.ends.count ( );
 	int64_t cells_at = MESH_LAMPS_AT * 16 + static_cast < int64_t > ( lamps ) * MESH_LAMP_BYTES;
 
+	int64_t bytes = cells_at + lamps_bytes ( drawer.grid );
+
 	drawer.lamp_size = MESH_LIGHT_BYTES_LEAST;
 
-	while ( drawer.lamp_size < cells_at + lamps_bytes ( drawer.grid ) )
+	if ( drawer.haze ) {
+
+		drawer.haze_at = ( bytes + 15 ) / 16 * 16;
+		bytes = drawer.haze_at + hazes_bytes ( *drawer.haze );
+
+	}
+
+	while ( drawer.lamp_size < bytes )
 		drawer.lamp_size *= 2;
 
 	uint8_t* into = instances_take ( drawer.on, drawer.lamp_memory, drawer.lamp_size, offset );
@@ -2591,6 +2600,9 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	}
 
 	lamps_write ( drawer.grid, reinterpret_cast < float* > ( into + cells_at ) );
+
+	if ( drawer.haze )
+		hazes_write ( *drawer.haze, reinterpret_cast < float* > ( into + drawer.haze_at ) );
 
 	return true;
 

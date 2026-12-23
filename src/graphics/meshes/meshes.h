@@ -14,6 +14,7 @@
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
 #include "graphics/decals/decals.h"
+#include "graphics/hazes/hazes.h"
 #include "graphics/details/details.h"
 #include "graphics/mirrors/mirrors.h"
 #include "graphics/mixing/mixing.h"
@@ -367,6 +368,8 @@ namespace graphics {
 		behind_scene* behind = nullptr;
 		int32_t behind_binding = 0;
 		const crease_picture* nearby = nullptr;
+		const haze_scene* haze = nullptr;
+		int64_t haze_at = 0;
 		bool surfacing = false;
 		int32_t deep_binding = 0;
 		int32_t open_binding = 0;

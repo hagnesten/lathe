@@ -38,6 +38,7 @@ namespace tests {
 		stock::list < graphics::streak_mover > movers;
 		stock::list < graphics::decal_item > decals;
 		stock::list < graphics::filter_item > filters;
+		graphics::haze_scene haze;
 		stock::list < graphics::flare_item > flares;
 		graphics::flare_screen flare;
 		stock::list < graphics::ribbon_point > ribbons;

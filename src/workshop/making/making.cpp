@@ -138,6 +138,7 @@ workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
 		{ "sprite", "\"Sprite\"", { { "position.value", "0 0 0" }, { "sprite_3d.facing", "2" }, { "sprite_3d.color", "0.82 0.82 0.84 1" } } },
 		{ "wind", "\"Wind\"", { { "position.value", "0 2 0" }, { "wind_3d.strength", "1" } } },
 		{ "fog", "\"Fog\"", { { "position.value", "0 0 0" }, { "fog_3d.density", "0.02" } } },
+		{ "mist", "\"Mist\"", { { "position.value", "0 1 0" }, { "mist_3d.density", "0.3" } } },
 		{ "decal", "\"Decal\"", { { "position.value", "0 0 0" }, { "rotation.value", "-0.7071068 0 0 0.7071068" }, { "decal_3d.color", "0.25 0.26 0.28 1" } } },
 		{ "day", "\"Day and night\"", { { "position.value", "0 6 0" }, { "light_3d.kind", "sun" }, { "day_3d.hour", "9" } } },
 		{ "open_air", "\"Open air\"", { { "sky_3d.light", "1" }, { "sky_3d.sun_size", "0.53" }, { "atmosphere_3d.haze", "1" } } },

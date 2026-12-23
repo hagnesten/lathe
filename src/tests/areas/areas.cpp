@@ -168,6 +168,7 @@
 #include "tests/halting_tests/halting_tests.h"
 #include "tests/handles_tests/handles_tests.h"
 #include "tests/handling_tests/handling_tests.h"
+#include "tests/hazes_tests/hazes_tests.h"
 #include "tests/hdr_tests/hdr_tests.h"
 #include "tests/header_form_tests/header_form_tests.h"
 #include "tests/heads_tests/heads_tests.h"
@@ -688,6 +689,7 @@ void tests::areas_add ( suite& into ) {
 	halting_tests ( into );
 	handles_tests ( into );
 	handling_tests ( into );
+	hazes_tests ( into );
 	hdr_tests ( into );
 	header_form_tests ( into );
 	heads_tests ( into );

@@ -2981,6 +2981,38 @@ namespace lathe {
 
 	};
 
+	struct beam_3d {
+
+		float sun = 1.0f;
+		float lamps = 1.0f;
+		float forward = 0.4f;
+		float reach = 80.0f;
+		uint32_t steps = 32;
+		uint32_t spare = 0;
+
+	};
+
+	enum mist_3d_shape : uint32_t {
+
+		MIST_3D_BOX = 0,
+		MIST_3D_BALL = 1
+
+	};
+
+	struct mist_3d {
+
+		uint32_t shape = MIST_3D_BOX;
+		vector3 size = { 4.0f, 2.0f, 4.0f };
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float density = 0.3f;
+		float soft = 0.5f;
+		float uneven = 0.5f;
+		float puffs = 1.5f;
+		float drift = 0.2f;
+		uint32_t spare = 0;
+
+	};
+
 	struct finish_3d {
 
 		text paint;

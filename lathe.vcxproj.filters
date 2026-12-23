@@ -1519,6 +1519,9 @@
     <Filter Include="src\graphics\graph">
       <UniqueIdentifier>{DC5F9D49-85B8-53BD-5205-4DAC6FCB6182}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\hazes">
+      <UniqueIdentifier>{047DCB7F-939D-E2F3-BA2F-D5D7F6A7F45C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
     </Filter>
@@ -3352,6 +3355,9 @@
     <Filter Include="src\play\handling">
       <UniqueIdentifier>{00FA0FDD-1094-7E64-79BB-8D589972D218}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\hazing">
+      <UniqueIdentifier>{4FEEF3AC-BBF1-B15E-80D6-A5A39EC7D3D5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\hearing">
       <UniqueIdentifier>{033B5809-93E2-5470-7E70-C8E6F55077E8}</UniqueIdentifier>
     </Filter>
@@ -4947,6 +4953,9 @@
     </Filter>
     <Filter Include="src\tests\handling_tests">
       <UniqueIdentifier>{A57E23D3-70A7-A9BA-FE02-0DFDF0EC60D2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\hazes_tests">
+      <UniqueIdentifier>{C64609BD-D52C-56B4-1ADA-F692B73C2C1B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\hdr_tests">
       <UniqueIdentifier>{1383B436-DE78-DB29-78E1-7FB89ABF70B6}</UniqueIdentifier>
@@ -8295,6 +8304,9 @@
     <ClCompile Include="src\graphics\graph\graph.cpp">
       <Filter>src\graphics\graph</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\hazes\hazes.cpp">
+      <Filter>src\graphics\hazes</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
     </ClCompile>
@@ -9861,6 +9873,9 @@
     <ClCompile Include="src\play\handling\handling.cpp">
       <Filter>src\play\handling</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\hazing\hazing.cpp">
+      <Filter>src\play\hazing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\hearing\hearing.cpp">
       <Filter>src\play\hearing</Filter>
     </ClCompile>
@@ -11300,6 +11315,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\handling_tests\handling_tests.cpp">
       <Filter>src\tests\handling_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\hazes_tests\hazes_tests.cpp">
+      <Filter>src\tests\hazes_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
       <Filter>src\tests\hdr_tests</Filter>
@@ -14606,6 +14624,9 @@
     <ClInclude Include="src\graphics\graph\graph.h">
       <Filter>src\graphics\graph</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\hazes\hazes.h">
+      <Filter>src\graphics\hazes</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
     </ClInclude>
@@ -16235,6 +16256,9 @@
     <ClInclude Include="src\play\handling\handling.h">
       <Filter>src\play\handling</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\hazing\hazing.h">
+      <Filter>src\play\hazing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\hearing\hearing.h">
       <Filter>src\play\hearing</Filter>
     </ClInclude>
@@ -17719,6 +17743,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\handling_tests\handling_tests.h">
       <Filter>src\tests\handling_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\hazes_tests\hazes_tests.h">
+      <Filter>src\tests\hazes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h">
       <Filter>src\tests\hdr_tests</Filter>
