@@ -335,7 +335,7 @@ void tests::content_import_action_brings_files_into_the_game ( check& report ) {
 	stock::text line = stock::text ( stock::writer ( ).add ( "content_import folder=sounds files=\"" ).add ( files [ 0 ] ).letter ( IMPORTS_SPLIT ).add ( files [ 1 ] ).letter ( '"' ).get ( ) );
 	workshop::action_result done = workshop::actions_command ( registry, at, line.get ( ) );
 
-	report.expect ( done.fine && done.message.starts ( "imported 2 files into " ) && done.message.ends ( stock::path_join ( game, "sounds" ).get ( ) ), done.message.get ( ) );
+	report.expect ( done.fine && done.message == "imported 2 files into sounds", done.message.get ( ) );
 	report.expect ( done.value.starts ( stock::path_join ( game, "sounds/coin.png" ).get ( ) ) && done.value.find ( "\tpicture\t" ) > 0 && done.value.find ( "\tsound\t" ) > 0, done.value.get ( ) );
 
 	at.content = &shown;

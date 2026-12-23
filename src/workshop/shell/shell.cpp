@@ -2371,7 +2371,7 @@ void workshop::shell_brought ( shell& made ) {
 		action_result done;
 		stock::writer said;
 
-		done.fine = imports_report ( run.brought, run.order.folder, done );
+		done.fine = imports_report ( run.brought, run.order.folder, made.at && made.at->game ? browsing_root ( *made.at->game ) : stock::text ( ), done );
 		said.add ( "content_import" ).add ( done.fine ? ": " : ": refused, " ).add ( done.message );
 		shell_say ( made, done.message.get ( ) );
 		made.status_wrong = !done.fine;

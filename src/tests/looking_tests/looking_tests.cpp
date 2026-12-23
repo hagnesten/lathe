@@ -132,6 +132,8 @@ void tests::looking_plays_a_film ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( made.looking.problem.starts ( "The film cannot play: " ), made.looking.problem.get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "The film cannot play: " ), "the view says so in place of the picture" );
 	content::noting_clear ( );
 	os::folder_remove_tree ( root );
 

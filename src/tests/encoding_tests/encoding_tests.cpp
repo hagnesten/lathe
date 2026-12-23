@@ -426,7 +426,7 @@ void tests::encoding_settings_choose_how_a_sound_is_kept ( check& report ) {
 		settled [ 1 ].rule = content::known_find ( content::asset_kind::SOUND, "quality" );
 		settled [ 1 ].value = stock::text ( keep [ 1 ] );
 
-		if ( !report.expect ( settled [ 0 ].rule && settled [ 1 ].rule && content::sounds_cook ( file.data ( ), file.count ( ), settled, content::sound_cut ( ), out ), "it is made" ) )
+		if ( !report.expect ( settled [ 0 ].rule && settled [ 1 ].rule && content::sounds_cook ( file.data ( ), file.count ( ), settled, content::sound_cut ( ), out, why ), "it is made" ) )
 			return;
 
 		report.expect ( out.count ( ) < before && sound::reading_clip ( out.data ( ), out.count ( ), made, why ) && made.frames == 48000 && made.channels == 2, stock::writer ( ).add ( keep [ 0 ] ).add ( " at " ).add ( keep [ 1 ] ).add ( " takes less than the one before and reads back: " ).number ( out.count ( ) ).add ( " bytes " ).add ( why ).take ( ).get ( ) );

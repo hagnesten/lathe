@@ -55,7 +55,7 @@ void content::letters_typed ( const stock::text& typed, stock::list < fonts::tri
 
 }
 
-bool content::letters_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out ) {
+bool content::letters_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out, stock::text& why ) {
 
 	stock::list < fonts::trimming_span > wanted;
 	bool whole = false;
@@ -73,8 +73,16 @@ bool content::letters_cook ( const uint8_t* bytes, int64_t size, const stock::li
 
 	}
 
-	if ( !whole )
-		return fonts::trimming_write ( fonts::view { bytes, size }, wanted, out );
+	if ( !whole ) {
+
+		if ( fonts::trimming_write ( fonts::view { bytes, size }, wanted, out ) )
+			return true;
+
+		why = stock::text ( "these letters cannot be cut out of the font" );
+
+		return false;
+
+	}
 
 	out.clear ( );
 	out.add ( bytes, static_cast < int32_t > ( size ) );

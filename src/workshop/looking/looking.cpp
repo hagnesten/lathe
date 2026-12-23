@@ -103,8 +103,8 @@ stock::text workshop::looking_facts ( const looking_sheet& sheet ) {
 
 	stock::writer words;
 
-	if ( !sheet.problem.empty ( ) )
-		return sheet.problem;
+	if ( sheet.size < 0 )
+		return sheet.path;
 
 	if ( sheet.font.open )
 		words.add ( fonts::face_family ( sheet.font.face ) ).letter ( ' ' ).add ( fonts::face_style ( sheet.font.face ) ).add ( ", " ).number ( sheet.font.face.glyph_count ).add ( " glyphs, " );

@@ -444,6 +444,12 @@ void tests::cooking_activity_is_told ( check& report ) {
 	int32_t notes = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
 
 	report.same ( notes, 0, said.get ( ) );
+	os::file_load ( stock::path_join ( bench.game, "art/hero.png" ), bytes );
+	bytes.resize ( bytes.count ( ) / 2 );
+	os::file_replace ( stock::path_join ( bench.game, "art/hero.png" ), bytes );
+	cooking_picture ( bench, "art/hero.png", picture );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.output_counts [ 3 ] == 1 && made.output_imports.back ( ).starts ( "art/hero.png: failed in " ) && made.output_imports.back ( ).find ( ", the picture cannot be read: " ) > 0, made.output_imports.back ( ).get ( ) );
 	shell_click ( made, gui::node_kind::BUTTON, "Clear all" );
 	report.expect ( made.output_imports.empty ( ) && made.output_counts [ 0 ] == 0, "and Clear all empties the list" );
 

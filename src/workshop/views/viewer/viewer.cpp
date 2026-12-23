@@ -23,12 +23,21 @@ void workshop::views_viewer ( shell& made ) {
 	made.looking.seen = true;
 	views_viewer_bar ( made );
 
+	if ( !made.looking.problem.empty ( ) ) {
+
+		gui::paragraph ( ui, shell_sentence ( made.looking.problem ).get ( ), gui::tone::DANGER );
+		gui::end ( ui );
+
+		return;
+
+	}
+
 	int32_t picture = gui::viewport ( ui, "viewer picture", views_viewer_draw, &made );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ picture ].id );
 
 	gui::grow ( ui, picture, 1.0f );
 
-	if ( made.looking.film && made.looking.problem.empty ( ) )
+	if ( made.looking.film )
 		views_viewer_transport ( made );
 
 	gui::end ( ui );
@@ -101,7 +110,7 @@ void workshop::views_viewer_bar ( shell& made ) {
 
 	}
 
-	int32_t said = gui::label ( ui, looking_facts ( sheet ).get ( ), sheet.problem.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::DANGER );
+	int32_t said = gui::label ( ui, looking_facts ( sheet ).get ( ), gui::tone::TEXT_DIM );
 
 	views_mixer_fill ( ui, said );
 	ui.nodes [ said ].cut_end = true;
@@ -133,7 +142,7 @@ void workshop::views_viewer_draw ( void* given, graphics::canvas& paint, float x
 
 	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( made.look, gui::tone::BACKGROUND ) );
 
-	if ( made.looking.path.empty ( ) || !made.looking.problem.empty ( ) || width <= 0.0f || height <= 0.0f )
+	if ( made.looking.path.empty ( ) || width <= 0.0f || height <= 0.0f )
 		return;
 
 	graphics::canvas_clip_push ( paint, x, y, width, height );

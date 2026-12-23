@@ -10,15 +10,21 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
 
-bool content::sounds_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, const sound_cut& cut, stock::list < uint8_t >& out ) {
+bool content::sounds_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, const sound_cut& cut, stock::list < uint8_t >& out, stock::text& why ) {
 
 	sound::clip made;
-	stock::text why;
 	stock::text keep ( "exact" );
 	stock::text quality ( "middle" );
 
-	if ( !sound::reading_clip ( bytes, size, made, why ) || made.frames == 0 || static_cast < int64_t > ( made.frames ) * made.channels > SOUNDS_SAMPLES_MOST )
+	if ( !sound::reading_clip ( bytes, size, made, why ) )
 		return false;
+
+	why = stock::text ( made.frames == 0 ? "the sound is empty" : "the sound is too long for its settings" );
+
+	if ( made.frames == 0 || static_cast < int64_t > ( made.frames ) * made.channels > SOUNDS_SAMPLES_MOST )
+		return false;
+
+	why = stock::text ( "the sound cannot be made with these settings" );
 
 	if ( !sounds_cut ( made, cut ) )
 		return false;
@@ -53,7 +59,12 @@ bool content::sounds_cook ( const uint8_t* bytes, int64_t size, const stock::lis
 
 	sounds_turn ( made, cut.gain );
 
-	return sounds_keep ( made, keep, quality, out );
+	if ( !sounds_keep ( made, keep, quality, out ) )
+		return false;
+
+	why = stock::text ( );
+
+	return true;
 
 }
 

@@ -65,7 +65,7 @@ namespace content {
 
 	bool serving_answered ( courier_said said );
 
-	bool serving_make ( const stock::list < uint8_t >& from, asset_kind kind, const stock::list < settled_setting >& settled, const sound_cut& cut, stock::list < uint8_t >& out );
+	bool serving_make ( const stock::list < uint8_t >& from, asset_kind kind, const stock::list < settled_setting >& settled, const sound_cut& cut, stock::list < uint8_t >& out, stock::text& why );
 
 	bool serving_cooks ( asset_kind kind );
 

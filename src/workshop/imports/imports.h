@@ -24,6 +24,6 @@ namespace workshop {
 
 	int32_t imports_follow ( const content::asset_database& base, world::world& in );
 
-	bool imports_report ( const stock::list < content::import_result >& done, const stock::text& folder, action_result& out );
+	bool imports_report ( const stock::list < content::import_result >& done, const stock::text& folder, const stock::text& root, action_result& out );
 
 }

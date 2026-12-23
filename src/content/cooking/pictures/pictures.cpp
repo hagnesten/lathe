@@ -15,13 +15,14 @@ bool content::pictures_fit ( const uint8_t* bytes, int64_t size ) {
 
 }
 
-bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out ) {
+bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out, stock::text& why ) {
 
 	image::picture made;
-	stock::text why;
 
 	if ( !image::decoding_plain ( bytes, size, made, why ) )
 		return false;
+
+	why = stock::text ( "the picture is too large for its settings" );
 
 	for ( const settled_setting& one : settled ) {
 
@@ -42,6 +43,7 @@ bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::l
 	if ( made.bytes ( ) > COOKED_BYTES_MOST )
 		return false;
 
+	why = stock::text ( );
 	image::pressed_write ( made, out );
 
 	return true;

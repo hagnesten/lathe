@@ -148,12 +148,12 @@ bool content::serving_there ( const served_root& found ) {
 
 }
 
-bool content::serving_make ( const stock::list < uint8_t >& from, asset_kind kind, const stock::list < settled_setting >& settled, const sound_cut& cut, stock::list < uint8_t >& out ) {
+bool content::serving_make ( const stock::list < uint8_t >& from, asset_kind kind, const stock::list < settled_setting >& settled, const sound_cut& cut, stock::list < uint8_t >& out, stock::text& why ) {
 
 	if ( kind == asset_kind::FONT )
-		return letters_cook ( from.data ( ), from.count ( ), settled, out );
+		return letters_cook ( from.data ( ), from.count ( ), settled, out, why );
 
-	return kind == asset_kind::PICTURE ? pictures_cook ( from.data ( ), from.count ( ), settled, out ) : sounds_cook ( from.data ( ), from.count ( ), settled, cut, out );
+	return kind == asset_kind::PICTURE ? pictures_cook ( from.data ( ), from.count ( ), settled, out, why ) : sounds_cook ( from.data ( ), from.count ( ), settled, cut, out, why );
 
 }
 
@@ -331,7 +331,7 @@ os::file_error content::serving_load ( const stock::text& path, stock::list < ui
 	note.from = out.count ( );
 
 	if ( !serving_kept ( found, key, made, note ) )
-		note.how = serving_make ( out, kind, settled, cut, made ) ? noted_how::MADE : noted_how::FAILED;
+		note.how = serving_make ( out, kind, settled, cut, made, note.words ) ? noted_how::MADE : noted_how::FAILED;
 
 	note.to = made.count ( );
 	note.took = os::clock_now ( ) - started;

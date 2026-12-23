@@ -69,6 +69,8 @@ Files are named from the game's folder and split by `|`.
 
 ### Rules by name
 
+![The Inspector on the page of a folder: its settings, and below them six rules, each a file name with what to do](../media/import-rules.png)
+
 The page of a folder ends with its rules. A rule is a file name, with `*` for any letters and `?` for one, and what to do with files called that:
 
 | Rule | Does |
@@ -101,7 +103,7 @@ It runs until it is closed (Ctrl+C) and drops the files nobody asked for the lon
 
 The same file with the same settings always makes the same bytes, and the same files the same pack.
 
-The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes. A CAD file (STEP, IGES or IFC) is listed there too when it holds open sheets, faces that could not be built or cuts that could not be made, with how many of each: a sheet has no volume of its own, so a volume worked out from the model can differ from the one in the CAD program. `import_activity` gives the same list.
+The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes, or that it failed, with the reason. A CAD file (STEP, IGES or IFC) is listed there too when it holds open sheets, faces that could not be built or cuts that could not be made, with how many of each: a sheet has no volume of its own, so a volume worked out from the model can differ from the one in the CAD program. `import_activity` gives the same list.
 
 The picture above is `lathe --editor --project Meadow.project --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 

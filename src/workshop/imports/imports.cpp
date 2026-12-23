@@ -3,6 +3,7 @@
 #include "workshop/labeling/labeling.h"
 #include "workshop/listing/listing.h"
 #include "workshop/parcels/parcels.h"
+#include "workshop/querying/querying.h"
 #include "content/guests/bringing/bringing.h"
 #include "content/sheens/sheens.h"
 #include "content/importing/importing.h"
@@ -133,7 +134,7 @@ bool workshop::imports_files ( action_context& at, const action_values& given, a
 	if ( !labeling_brought ( at.game->folder, site.root, done, out.message ) )
 		return false;
 
-	return imports_report ( done, folder, out );
+	return imports_report ( done, folder, site.root, out );
 
 }
 
@@ -157,7 +158,7 @@ int32_t workshop::imports_follow ( const content::asset_database& base, world::w
 
 }
 
-bool workshop::imports_report ( const stock::list < content::import_result >& done, const stock::text& folder, action_result& out ) {
+bool workshop::imports_report ( const stock::list < content::import_result >& done, const stock::text& folder, const stock::text& root, action_result& out ) {
 
 	int32_t fine = 0;
 	int32_t tried = 0;
@@ -225,12 +226,14 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 
 	}
 
+	stock::text shown = querying_relative ( root, !project.empty ( ) ? project : folder );
+
 	said.add ( "imported " ).number ( fine );
 
 	if ( fine != tried )
 		said.add ( " of " ).number ( tried );
 
-	said.add ( tried == 1 ? " file into " : " files into " ).add ( !project.empty ( ) ? project : packed == done.count ( ) && packed > 0 ? stock::text ( "the places they had" ) : folder );
+	said.add ( tried == 1 ? " file into " : " files into " ).add ( project.empty ( ) && packed == done.count ( ) && packed > 0 ? stock::text ( "the places they had" ) : root == shown ? stock::text ( "the game's folder" ) : shown );
 
 	if ( noted && sheen )
 		said.add ( "; " SHEENS_NOTES " there says what differs from the original" );

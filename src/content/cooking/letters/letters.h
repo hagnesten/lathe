@@ -24,6 +24,6 @@ namespace content {
 
 	void letters_typed ( const stock::text& typed, stock::list < fonts::trimming_span >& out );
 
-	bool letters_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out );
+	bool letters_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out, stock::text& why );
 
 }
