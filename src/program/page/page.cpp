@@ -46,7 +46,7 @@ const lock = document.getElementById("lock");
 const ask = document.getElementById("ask");
 const type = document.getElementById("type");
 const paint = game.getContext("2d");
-const line = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/play");
+let line = null;
 let playing = false;
 let shown = 0;
 let film = null;
@@ -54,8 +54,6 @@ let whole = false;
 let last = 0;
 let speaker = null;
 let next = 0;
-
-line.binaryType = "arraybuffer";
 
 function say(words) {
 	if (line.readyState === WebSocket.OPEN)
@@ -67,22 +65,35 @@ function act(words) {
 		say(words);
 }
 
-line.onopen = async () => {
+function reach() {
+	line = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/play");
+	line.binaryType = "arraybuffer";
+	line.onopen = greet;
+	line.onclose = leave;
+	line.onmessage = take;
+}
+
+async function greet() {
 	say("open " + location.hash.slice(1));
 	if (await films())
 		say("film");
-};
+}
 
-line.onclose = () => {
+function leave(why) {
 	playing = false;
 	lock.hidden = true;
 	want([]);
 	write([]);
 	note.hidden = false;
-	note.textContent = shown > 0 ? "The connection has ended" : "The game did not let this page in";
-};
+	if (shown > 0)
+		note.textContent = "The connection has ended";
+	else if (why.code === 1002)
+		note.textContent = "The game did not let this page in";
+	else
+		setTimeout(reach, 1000);
+}
 
-line.onmessage = (got) => {
+function take(got) {
 	if (typeof got.data === "string") {
 		const words = got.data.split(" ");
 		if (words[0] === "want")
@@ -102,7 +113,7 @@ line.onmessage = (got) => {
 		follow(bytes.getUint32(1), bytes.getUint8(5) === 1, new Uint8Array(got.data, 6));
 	else
 		hear(bytes.getUint8(1), bytes.getUint32(2), new Int16Array(got.data, 6));
-};
+}
 
 const kind = { codec: "vp8", optimizeForLatency: true, colorSpace: { primaries: "bt709", transfer: "iec61966-2-1", matrix: "smpte170m", fullRange: false } };
 
@@ -396,6 +407,7 @@ lock.onclick = () => {
 };
 
 document.addEventListener("pointerlockchange", () => lock.hidden = !playing || document.pointerLockElement === game);
+reach();
 </script>
 </body>
 </html>

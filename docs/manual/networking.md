@@ -652,6 +652,7 @@ It opens no window and plays no sound itself. It draws each picture at the proje
 
 - The letters after the `#` are a key made anew at every start. Nobody plays or watches without it, and the browser does not put it in its requests.
 - The page that has been open longest plays, and up to seven more watch. When it leaves, its keys are let go and the next one plays.
+- A page that cannot reach the game, or finds eight there already, tries again every second. With a wrong key it says so and stops.
 - Pictures go out as VP8 video, which sends only what changed. A browser offers its video decoder to pages from this computer and over HTTPS; a page without one gets every picture whole, as a JPEG. The two can watch side by side.
 - While little changes the video gets finer picture by picture, so a scene at rest turns sharp even at a low quality.
 - A page that misses a picture of the video, or opens later, waits for the next whole one, which comes at most once a second and only when a page needs it.

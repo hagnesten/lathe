@@ -31,6 +31,8 @@ namespace tests {
 
 	bool page_enter ( net::visit_desk& of, page_guest& guest );
 
+	bool page_upgrade ( net::visit_desk& of, page_guest& guest, int64_t now );
+
 	stock::text page_answer ( net::visit_desk& of, const stock::text& asked );
 
 	void a_page_is_served_and_its_key_opens_the_game ( check& report );

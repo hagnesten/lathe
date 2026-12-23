@@ -77,13 +77,19 @@ void tests::page_hear ( net::visit_desk& of, page_guest& guest, int32_t least, i
 
 bool tests::page_enter ( net::visit_desk& of, page_guest& guest ) {
 
+	return page_call ( of, guest ) && page_upgrade ( of, guest, 0 );
+
+}
+
+bool tests::page_upgrade ( net::visit_desk& of, page_guest& guest, int64_t now ) {
+
 	stock::text asked ( "GET /play HTTP/1.1\r\nHost: here\r\nUpgrade: websocket\r\nsec-websocket-key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n" );
 	stock::text wanted ( "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r\n\r\n" );
 
-	if ( !page_call ( of, guest ) || !page_say ( guest, asked.get ( ), asked.size ( ) ) )
+	if ( !page_say ( guest, asked.get ( ), asked.size ( ) ) )
 		return false;
 
-	page_hear ( of, guest, wanted.size ( ), 0 );
+	page_hear ( of, guest, wanted.size ( ), now );
 
 	bool fine = guest.got.count ( ) == wanted.size ( ) && stock::bytes_equal ( guest.got.data ( ), wanted.get ( ), wanted.size ( ) );
 
@@ -180,6 +186,19 @@ void tests::a_page_turns_away_whoever_breaks_its_rules ( check& report ) {
 	report.expect ( desk.visits.count ( ) == 1, "it has five seconds" );
 	page_hear ( desk, silent, 0x7FFFFFFF, VISITS_PATIENCE * 3 );
 	report.expect ( silent.ended && desk.visits.empty ( ), "and no more" );
+
+	page_guest spare;
+
+	report.expect ( page_call ( desk, spare ), "a browser opens a connection before it has a use for it" );
+
+	for ( int32_t i = 0; i < PAGING_TEST_TURNS && desk.visits.empty ( ); i++ )
+		net::visits_update ( desk, 0 );
+
+	report.expect ( page_upgrade ( desk, spare, VISITS_PATIENCE - 1 ), "asks for the game with it just before its five seconds are over" );
+	net::visits_update ( desk, VISITS_PATIENCE * 2 - 2 );
+	report.expect ( desk.visits.count ( ) == 1, "and has five more to send the key" );
+	page_hear ( desk, spare, 0x7FFFFFFF, VISITS_PATIENCE * 2 - 1 );
+	report.expect ( spare.ended && desk.visits.empty ( ), "and no more either" );
 
 	for ( page_guest& one : crowd )
 		page_call ( desk, one );

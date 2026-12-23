@@ -99,8 +99,13 @@ void net::visits_update ( visit_desk& of, int64_t now ) {
 
 bool net::visits_turn ( const visit_desk& of, visit& one, int64_t now ) {
 
+	bool calling = one.step == visit_step::HEAD;
+
 	visits_read ( of, one );
 	visits_flush ( one );
+
+	if ( calling && one.step == visit_step::KNOCKING )
+		one.since = now;
 
 	if ( one.link.state != os::tcp_state::OPEN || one.sending.count ( ) > VISITS_WAITING_MOST )
 		return false;
