@@ -4,6 +4,7 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "content/kinds/kinds.h"
 #include "models/outfits/joining/joining.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "stock/strings/paths/paths.h"
 
@@ -25,6 +26,7 @@ void animation::carrying_model ( const stock::text& root, const stock::text& pat
 	const stock::text beside [ 2 ] = { shelf_beside ( path, ".motions" ), models::flesh_path ( path ) };
 	stock::list < stock::text > borrowed;
 	stock::list < uint8_t > bytes;
+	stock::text why;
 
 	if ( models::outfits_is ( path ) )
 		carrying_outfit ( root, path, out );
@@ -33,10 +35,14 @@ void animation::carrying_model ( const stock::text& root, const stock::text& pat
 		if ( os::file_exists ( stock::path_join ( root, one ) ) )
 			carrying_add ( one, out );
 
-	if ( os::file_load ( stock::path_join ( root, body ), bytes ) != os::file_error::NONE )
+	if ( !os::file_exists ( stock::path_join ( root, body ) ) )
 		return;
 
 	carrying_add ( body, out );
+
+	if ( !content::mounting_fetch ( stock::path_join ( root, body ), "a body file", ANATOMY_FILE_MOST, bytes, why ) )
+		return;
+
 	anatomy_borrows ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), borrowed );
 
 	for ( const stock::text& one : borrowed )
@@ -68,7 +74,7 @@ void animation::carrying_machine ( const stock::text& root, const stock::text& p
 	stock::text why;
 	machine made;
 
-	if ( os::file_load ( stock::path_join ( root, path ), bytes ) != os::file_error::NONE || !machines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made, why ) )
+	if ( !content::mounting_fetch ( stock::path_join ( root, path ), "a state machine", MACHINES_FILE_MOST, bytes, why ) || !machines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made, why ) )
 		return;
 
 	carrying_add ( made.from, out );

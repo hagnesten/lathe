@@ -30,13 +30,8 @@ bool models::outfits_file ( const stock::text& path, outfit& out, stock::text& w
 
 	stock::list < uint8_t > bytes;
 
-	if ( content::mounting_load ( path, bytes ) != os::file_error::NONE ) {
-
-		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
-
+	if ( !content::mounting_fetch ( path, "an outfit", OUTFIT_FILE_MOST, bytes, why ) )
 		return false;
-
-	}
 
 	return outfits_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why );
 

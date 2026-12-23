@@ -7,6 +7,7 @@
 #include "animation/skeletal/gestures/gestures.h"
 #include "play/characters/characters.h"
 #include "world/lines/lines.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
@@ -377,13 +378,16 @@ bool workshop::machining_load ( const char* path, machine_edit& out, stock::text
 
 	out.path = stock::text ( path );
 
-	if ( os::file_load ( animation::shelf_full ( path ), bytes ) != os::file_error::NONE ) {
+	if ( !os::file_exists ( animation::shelf_full ( path ) ) ) {
 
 		why = stock::text ( stock::writer ( ).add ( "there is no state machine at " ).add ( path ).add ( "; machine_create makes one" ).get ( ) );
 
 		return false;
 
 	}
+
+	if ( !content::mounting_fetch ( animation::shelf_full ( path ), "a state machine", MACHINES_FILE_MOST, bytes, why ) )
+		return false;
 
 	out.before.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 

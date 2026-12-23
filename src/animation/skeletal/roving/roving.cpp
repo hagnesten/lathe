@@ -697,10 +697,9 @@ const animation::shelf_roving* animation::shelf_roving_find ( const shelf_model*
 	made->full = shelf_full ( path );
 	made->model = model;
 
-	if ( content::mounting_load ( made->full, bytes ) != os::file_error::NONE ) {
+	if ( !content::mounting_fetch ( made->full, "a rove file", ROVING_FILE_MOST, bytes, made->problem ) ) {
 
 		made->failed = true;
-		made->problem = stock::writer ( ).add ( "cannot read " ).add ( made->full ).take ( );
 
 	} else {
 

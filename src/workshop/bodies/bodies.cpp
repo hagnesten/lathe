@@ -1,6 +1,7 @@
 #include "workshop/bodies/bodies.h"
 #include "workshop/figures/figures.h"
 #include "workshop/keyframes/keyframes.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "stock/formats/json/json.h"
 #include "stock/strings/writer/writer.h"
@@ -111,7 +112,10 @@ bool workshop::bodies_open ( action_context& at, const action_values& given, bod
 	out.body = out.model->body;
 	out.path = animation::shelf_beside ( out.model->path, ".body" );
 
-	if ( os::file_load ( animation::shelf_full ( out.path.get ( ) ), bytes ) == os::file_error::NONE )
+	if ( os::file_exists ( animation::shelf_full ( out.path.get ( ) ) ) && !content::mounting_fetch ( animation::shelf_full ( out.path.get ( ) ), "a body file", ANATOMY_FILE_MOST, bytes, result.message ) )
+		return false;
+
+	if ( !bytes.empty ( ) )
 		out.before.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 	return true;

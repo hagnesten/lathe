@@ -1,6 +1,8 @@
 #include "tests/carrying_tests/carrying_tests.h"
 #include "tests/figure_tools/figure_tools.h"
 #include "tests/figures_tests/figures_tests.h"
+#include "animation/skeletal/anatomy/anatomy.h"
+#include "animation/skeletal/machines/machines.h"
 #include "animation/skeletal/motions/motions.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
 #include "animation/skeletal/roving/roving.h"
@@ -9,6 +11,7 @@
 #include "animation/skeletal/wiring/wiring.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/packs/writing/writing.h"
+#include "models/outfits/listing/listing.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -111,8 +114,71 @@ void tests::ship_takes_all_that_animates_a_character ( check& report ) {
 
 }
 
+stock::text tests::carrying_grow ( const stock::text& root, const char* path, int64_t most ) {
+
+	os::file made;
+
+	if ( made.open ( stock::path_join ( root, path ), os::file_mode::WRITE ) != os::file_error::NONE || made.truncate ( most + 1048576 ) != os::file_error::NONE )
+		return stock::text ( );
+
+	made.close ( );
+
+	return stock::writer ( ).add ( path ).add ( " is " ).bytes ( most + 1048576 ).add ( "; " ).take ( );
+
+}
+
+void tests::files_of_a_character_say_when_they_are_too_large ( check& report ) {
+
+	figures_bench made;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	stock::text wear = stock::writer ( ).add ( "outfit_wear name=Hat value=Cap id=@" ).natural ( made.hero ).take ( );
+	stock::text machine = carrying_grow ( made.root, "large.machine", MACHINES_FILE_MOST );
+	stock::text ragdoll = carrying_grow ( made.root, "large.ragdoll", RAGDOLLS_FILE_MOST );
+	stock::text rig = carrying_grow ( made.root, "large.rig", WIRING_FILE_MOST );
+	stock::text rove = carrying_grow ( made.root, "large.rove", ROVING_FILE_MOST );
+	stock::text stances = carrying_grow ( made.root, "large.stances", STANCES_FILE_MOST );
+	stock::text outfit = carrying_grow ( made.root, "large.outfit", OUTFIT_FILE_MOST );
+	stock::text body = carrying_grow ( made.root, "hero.body", ANATOMY_FILE_MOST );
+
+	animation::shelf_forget ( "hero.glb" );
+
+	const animation::shelf_model* model = animation::shelf_model_find ( "hero.glb" );
+	const animation::shelf_machine* no_machine = animation::shelf_machine_find ( "large.machine" );
+	const animation::shelf_ragdoll* no_ragdoll = model ? animation::shelf_ragdoll_find ( *model, "large.ragdoll" ) : nullptr;
+	const animation::shelf_wiring* no_rig = animation::shelf_wiring_find ( model, "large.rig" );
+	const animation::shelf_roving* no_rove = animation::shelf_roving_find ( model, "large.rove" );
+	const animation::shelf_stances* no_stances = animation::shelf_stances_find ( model, "large.stances" );
+	const animation::shelf_model* no_outfit = animation::shelf_model_find ( "large.outfit" );
+
+	report.expect ( no_machine && no_machine->failed && no_machine->problem.find ( machine.get ( ) ) >= 0 && no_machine->problem.find ( "a state machine is at most 4.0 MB" ) >= 0, no_machine ? no_machine->problem.get ( ) : "a state machine" );
+	report.expect ( no_ragdoll && no_ragdoll->failed && no_ragdoll->problem.find ( ragdoll.get ( ) ) >= 0, no_ragdoll ? no_ragdoll->problem.get ( ) : "a ragdoll" );
+	report.expect ( no_rig && no_rig->failed && no_rig->problem.find ( rig.get ( ) ) >= 0, no_rig ? no_rig->problem.get ( ) : "a rig" );
+	report.expect ( no_rove && no_rove->failed && no_rove->problem.find ( rove.get ( ) ) >= 0, no_rove ? no_rove->problem.get ( ) : "a rove file" );
+	report.expect ( no_stances && no_stances->failed && no_stances->problem.find ( stances.get ( ) ) >= 0, no_stances ? no_stances->problem.get ( ) : "stances" );
+	report.expect ( no_outfit && no_outfit->failed && no_outfit->problem.find ( outfit.get ( ) ) >= 0, no_outfit ? no_outfit->problem.get ( ) : "an outfit" );
+	report.expect ( model && !model->failed && model->body_problem.find ( body.get ( ) ) >= 0, model ? model->body_problem.get ( ) : "a body" );
+	workshop::journal_set ( made.bench.doc, made.hero, "model_3d.path", "\"large.outfit\"" );
+
+	workshop::action_result edited = figures_act ( made, "machine_state_add name=Idle clip=Idle path=large.machine" );
+	workshop::action_result dressed = figures_act ( made, wear.get ( ) );
+
+	report.expect ( !edited.fine && edited.message.find ( machine.get ( ) ) >= 0, edited.message.get ( ) );
+	report.expect ( !dressed.fine && dressed.message.find ( outfit.get ( ) ) >= 0, dressed.message.get ( ) );
+	figures_bench_close ( made );
+
+}
+
 void tests::carrying_tests ( suite& into ) {
 
+	into.add ( "files_of_a_character_say_when_they_are_too_large", files_of_a_character_say_when_they_are_too_large );
 	into.add ( "ship_takes_all_that_animates_a_character", ship_takes_all_that_animates_a_character );
 
 }

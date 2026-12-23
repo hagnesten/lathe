@@ -3,6 +3,7 @@
 #include "content/following/following.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
 
 constinit content::mounted_folders content::mounting_now;
 
@@ -216,5 +217,28 @@ bool content::mounting_holds ( const stock::text& path ) {
 	const billet* from = nullptr;
 
 	return mounting_find ( path, from ) != nullptr;
+
+}
+
+bool content::mounting_fetch ( const stock::text& path, const char* kind, int64_t most, stock::list < uint8_t >& out, stock::text& why ) {
+
+	int64_t size = 0;
+
+	out.clear ( );
+
+	if ( mounting_size ( path, size ) == os::file_error::NONE && size > most ) {
+
+		why = stock::writer ( ).add ( path ).add ( " is " ).bytes ( size ).add ( "; " ).add ( kind ).add ( " is at most " ).bytes ( most ).take ( );
+
+		return false;
+
+	}
+
+	if ( mounting_load ( path, out ) == os::file_error::NONE )
+		return true;
+
+	why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+
+	return false;
 
 }

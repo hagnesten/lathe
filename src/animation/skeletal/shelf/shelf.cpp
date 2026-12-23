@@ -117,8 +117,11 @@ bool animation::shelf_body ( const stock::text& full, const skeleton& bones, ana
 
 	anatomy_make ( bones, out );
 
-	if ( content::mounting_load ( shelf_beside ( full, ".body" ), bytes ) != os::file_error::NONE )
+	if ( !content::mounting_exists ( shelf_beside ( full, ".body" ) ) )
 		return true;
+
+	if ( !content::mounting_fetch ( shelf_beside ( full, ".body" ), "a body file", ANATOMY_FILE_MOST, bytes, why ) )
+		return false;
 
 	const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
 
@@ -507,18 +510,13 @@ bool animation::shelf_machine_read ( const char* path, int32_t depth, machine& o
 
 	source.full = shelf_full ( path );
 
-	bool found = content::mounting_load ( source.full, bytes ) == os::file_error::NONE;
+	bool found = content::mounting_fetch ( source.full, "a state machine", MACHINES_FILE_MOST, bytes, why );
 
 	source.stamp = found ? machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) : 0;
 	sources.push ( source );
 
-	if ( !found ) {
-
-		why = stock::writer ( ).add ( "cannot read " ).add ( source.full ).take ( );
-
+	if ( !found )
 		return false;
-
-	}
 
 	if ( !machines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why ) ) {
 
@@ -611,10 +609,9 @@ const animation::shelf_ragdoll* animation::shelf_ragdoll_find ( const shelf_mode
 	made->full = shelf_full ( path );
 	made->model = &model;
 
-	if ( content::mounting_load ( made->full, bytes ) != os::file_error::NONE ) {
+	if ( !content::mounting_fetch ( made->full, "a ragdoll file", RAGDOLLS_FILE_MOST, bytes, made->problem ) ) {
 
 		made->failed = true;
-		made->problem = stock::writer ( ).add ( "cannot read " ).add ( made->full ).take ( );
 
 	} else {
 
@@ -797,7 +794,9 @@ bool animation::shelf_refresh ( const char* path ) {
 
 	}
 
-	if ( content::mounting_load ( full, bytes ) == os::file_error::NONE && machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) == stamp )
+	stock::text why;
+
+	if ( content::mounting_fetch ( full, "a file beside a model", SHELF_FILE_MOST, bytes, why ) && machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) == stamp )
 		return false;
 
 	shelf_forget ( path );

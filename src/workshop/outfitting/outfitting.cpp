@@ -8,6 +8,7 @@
 #include "workshop/rigging/rigging.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "models/loading/loading.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -147,13 +148,8 @@ bool workshop::outfitting_read_file ( const stock::text& worn_path, outfit_edit&
 	out.worn_path = worn_path;
 	out.path = models::outfits_bare ( worn_path );
 
-	if ( os::file_load ( animation::shelf_full ( out.path.get ( ) ), bytes ) != os::file_error::NONE ) {
-
-		why = stock::writer ( ).add ( "cannot read " ).add ( out.path ).take ( );
-
+	if ( !content::mounting_fetch ( animation::shelf_full ( out.path.get ( ) ), "an outfit", OUTFIT_FILE_MOST, bytes, why ) )
 		return false;
-
-	}
 
 	out.before.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
