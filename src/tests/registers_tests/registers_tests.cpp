@@ -75,6 +75,42 @@ void tests::values_outside_a_loop_leave_it_alone ( check& report ) {
 
 }
 
+void tests::results_of_a_loop_are_stored_behind_it ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		extern "C" float twice ( const float* a, int count ) {
+			float v0 = a [ 0 ], v1 = a [ 1 ], v2 = a [ 2 ], v3 = a [ 3 ], v4 = a [ 4 ], v5 = a [ 5 ], v6 = a [ 6 ], v7 = a [ 7 ], v8 = a [ 8 ], v9 = a [ 9 ], v10 = a [ 10 ], v11 = a [ 11 ], v12 = a [ 12 ];
+			float sum = 0, total = 0;
+			for ( int i = 0; i < count; i++ )
+				sum += a [ i ];
+			for ( int j = 0; j < count; j++ ) for ( int i = 0; i < count; i++ ) {
+				float by = a [ i ];
+				total += v0 * by; total += v1 * by; total += v2 * by; total += v3 * by; total += v4 * by; total += v5 * by; total += v6 * by; total += v7 * by; total += v8 * by; total += v9 * by; total += v10 * by; total += v11 * by; total += v12 * by;
+			}
+			return sum * 1000 + total;
+		}
+	)", program, report ) ) {
+
+		float ( *twice ) ( const float*, int32_t ) = reinterpret_cast < float ( * ) ( const float*, int32_t ) > ( back_function ( program, "twice" ) );
+		float reals [ 13 ];
+		code::machine_function made;
+
+		for ( int32_t i = 0; i < 13; i++ )
+			reals [ i ] = static_cast < float > ( i + 1 );
+
+		report.expect ( twice ( reals, 2 ) == 3546.0f, "1 and 2 from the first loop, and two times three times the 91 of 1 to 13 from the others" );
+		report.expect ( registers_settled ( program, "twice", false, made ), "every value finds a place" );
+		report.expect ( registers_slots_used ( made, false ) > 0, "the sum waits in memory" );
+		report.same ( registers_slots_used ( made, true ), 0, "but no loop writes it there" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::crowded_loops_keep_every_value ( check& report ) {
 
 	back_program program;
@@ -150,6 +186,7 @@ void tests::brief_settling_leaves_no_value_behind ( check& report ) {
 void tests::registers_tests ( suite& into ) {
 
 	into.add ( "values_outside_a_loop_leave_it_alone", values_outside_a_loop_leave_it_alone );
+	into.add ( "results_of_a_loop_are_stored_behind_it", results_of_a_loop_are_stored_behind_it );
 	into.add ( "crowded_loops_keep_every_value", crowded_loops_keep_every_value );
 	into.add ( "brief_settling_leaves_no_value_behind", brief_settling_leaves_no_value_behind );
 

@@ -12,6 +12,8 @@ namespace tests {
 
 	void values_outside_a_loop_leave_it_alone ( check& report );
 
+	void results_of_a_loop_are_stored_behind_it ( check& report );
+
 	void crowded_loops_keep_every_value ( check& report );
 
 	void brief_settling_leaves_no_value_behind ( check& report );

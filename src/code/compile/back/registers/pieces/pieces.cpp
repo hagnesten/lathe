@@ -19,6 +19,7 @@ void code::pieces_run ( register_state& s, bool by_use ) {
 	for ( const register_plan& plan : p.plans ) {
 
 		pieces_enter ( s, plan );
+		pieces_leave ( s, p, plan );
 		s.crossing [ plan.value ] = -1;
 
 	}
@@ -391,6 +392,7 @@ void code::pieces_touch_loop ( register_state& s, register_split& p, register_pl
 		for ( int32_t next : p.exits [ plan.inner ] )
 			made.stores = made.stores || ranges_live ( s, s.entering, next, plan.value );
 
+		made.leaves = made.stores && pieces_can_leave ( s, p, plan.inner );
 		made.value = pieces_new ( s, plan, register_part::LOOP, plan.inner, made.stores );
 		plan.loops.push ( made );
 
@@ -398,7 +400,9 @@ void code::pieces_touch_loop ( register_state& s, register_split& p, register_pl
 
 	accesses_rename ( one, plan.value + MACHINE_FIRST_VIRTUAL, plan.loops [ found ].value );
 
-	if ( writes && plan.loops [ found ].stores && !overwritten )
+	plan.loops [ found ].writes = plan.loops [ found ].writes || writes;
+
+	if ( writes && plan.loops [ found ].stores && !plan.loops [ found ].leaves && !overwritten )
 		p.after.push ( pieces_store ( s, plan, plan.loops [ found ].value, one.place ) );
 
 }
@@ -644,6 +648,39 @@ void code::pieces_enter ( register_state& s, const register_plan& plan ) {
 				at++;
 
 			code.insert ( at, pieces_load ( s, plan, piece.value, at > 0 ? code [ at - 1 ].place : -1 ) );
+
+		}
+
+	}
+
+}
+
+bool code::pieces_can_leave ( const register_state& s, const register_split& p, int32_t loop ) {
+
+	for ( int32_t next : p.exits [ loop ] )
+		for ( int32_t before : s.graph.predecessors [ next ] )
+			if ( !graph_holds ( s.loops, loop, before ) )
+				return false;
+
+	return true;
+
+}
+
+void code::pieces_leave ( register_state& s, const register_split& p, const register_plan& plan ) {
+
+	for ( const register_piece& piece : plan.loops ) {
+
+		const stock::list < int32_t >& exits = p.exits [ piece.loop ];
+
+		if ( !piece.leaves || !piece.writes )
+			continue;
+
+		for ( int32_t i = 0; i < exits.count ( ); i++ ) {
+
+			stock::list < machine_instruction >& code = s.into->blocks [ exits [ i ] ].code;
+
+			if ( exits.find ( exits [ i ] ) == i && ( plan.traits.kept || ranges_live ( s, s.entering, exits [ i ], plan.value ) ) )
+				code.insert ( 0, pieces_store ( s, plan, piece.value, code [ 0 ].place ) );
 
 		}
 

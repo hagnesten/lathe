@@ -11,6 +11,8 @@ namespace code {
 		int32_t loop = -1;
 		int32_t value = -1;
 		bool stores = false;
+		bool leaves = false;
+		bool writes = false;
 
 	};
 
@@ -102,5 +104,9 @@ namespace code {
 	machine_instruction pieces_store ( const register_state& s, const register_plan& plan, int32_t from, int32_t place );
 
 	void pieces_enter ( register_state& s, const register_plan& plan );
+
+	bool pieces_can_leave ( const register_state& s, const register_split& p, int32_t loop );
+
+	void pieces_leave ( register_state& s, const register_split& p, const register_plan& plan );
 
 }
