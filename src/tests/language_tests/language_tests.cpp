@@ -1140,6 +1140,38 @@ void tests::escapes_take_their_digits_in_braces ( check& report ) {
 
 }
 
+void tests::ranges_take_an_init_statement ( check& report ) {
+
+	language_runs ( R"(
+		struct three { int d [ 3 ]; int* begin ( ) { return d; } int* end ( ) { return d + 3; } };
+		struct two { int d [ 2 ]; int* begin ( ) { return d; } int* end ( ) { return d + 2; } };
+		struct one { int d [ 1 ]; int* begin ( ) { return d; } int* end ( ) { return d + 1; } };
+		struct ends { int* gone; ~ends ( ) { ++*gone; } };
+
+		int failed ( ) {
+
+			int sum = 0;
+			int gone = 0;
+
+			for ( int k = 10; int v : three { { 1, 2, 3 } } )
+				sum += v * k++;
+
+			for ( ends last { &gone }; int v : two { { 4, 5 } } )
+				sum += gone == 0 ? v : 1000;
+
+			for ( sum++; int v : one { { 6 } } )
+				sum += v;
+
+			for ( int i = 0; i < 2 ? true : false; i++ )
+				sum += 100;
+
+			return sum == 10 + 22 + 36 + 9 + 7 + 200 && gone == 1 ? 0 : 1;
+
+		}
+	)", "[stmt.ranged] the statement runs once before the range, and its names live until the loop ends", report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1182,5 +1214,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "enums_may_be_defined_later", enums_may_be_defined_later );
 	into.add ( "spellings_of_other_compilers_mean_the_same", spellings_of_other_compilers_mean_the_same );
 	into.add ( "escapes_take_their_digits_in_braces", escapes_take_their_digits_in_braces );
+	into.add ( "ranges_take_an_init_statement", ranges_take_an_init_statement );
 
 }

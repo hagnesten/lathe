@@ -164,8 +164,9 @@ void code::statements_for ( translation& t ) {
 	int32_t open = t.at;
 	int32_t close = read_close_of ( t, open );
 	int32_t colon = -1;
+	int32_t start = open + 1;
 
-	for ( int32_t at = open + 1; at < close; at++ ) {
+	for ( int32_t at = start; at < close; at++ ) {
 
 		const piece& one = t.tokens [ at ];
 
@@ -173,6 +174,13 @@ void code::statements_for ( translation& t ) {
 
 			at = read_close_of ( t, at );
 
+			continue;
+
+		}
+
+		if ( piece_mark ( one, ";" ) && start == open + 1 ) {
+
+			start = at + 1;
 			continue;
 
 		}
@@ -194,19 +202,9 @@ void code::statements_for ( translation& t ) {
 
 	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
 
-	if ( colon >= 0 ) {
-
-		statements_range_for ( t, open + 1, colon, close );
-		cleanup_leave_scope ( t, t.current, true, t.at );
-		t.current = saved;
-
-		return;
-
-	}
-
 	t.at = open + 1;
 
-	if ( !read_take_mark ( t, ";" ) ) {
+	if ( ( colon < 0 || start > t.at ) && !read_take_mark ( t, ";" ) ) {
 
 		if ( statements_starts_declaration ( t ) )
 			statements_declaration ( t );
@@ -216,6 +214,16 @@ void code::statements_for ( translation& t ) {
 			read_expect ( t, ";" );
 
 		}
+
+	}
+
+	if ( colon >= 0 ) {
+
+		statements_range_for ( t, start, colon, close );
+		cleanup_leave_scope ( t, t.current, true, t.at );
+		t.current = saved;
+
+		return;
 
 	}
 
@@ -236,7 +244,7 @@ void code::statements_for ( translation& t ) {
 		lower_at ( t, place );
 
 		int32_t mark = cleanup_mark ( t );
-		operand condition = statements_condition_value ( t, false );
+		operand condition = statements_condition_value ( t, false, true );
 		int32_t value = -1;
 
 		known = -1;

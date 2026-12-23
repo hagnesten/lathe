@@ -86,6 +86,8 @@ namespace tests {
 
 	void escapes_take_their_digits_in_braces ( check& report );
 
+	void ranges_take_an_init_statement ( check& report );
+
 	void language_tests ( suite& into );
 
 }
