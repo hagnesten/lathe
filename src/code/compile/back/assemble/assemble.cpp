@@ -58,6 +58,9 @@ void code::assemble_layout ( machine_function& from, int32_t cookie_symbol, asse
 
 	}
 
+	if ( offset == 0 && !from.calls )
+		return;
+
 	int64_t pushes = 8 * frame.push_count;
 
 	frame.size = ( offset + pushes + 8 + 15 ) / 16 * 16 - pushes - 8;

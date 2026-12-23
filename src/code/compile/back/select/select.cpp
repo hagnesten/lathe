@@ -1942,7 +1942,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 		if ( one.op == ir_op::OUTGOING && one.extra > out.outgoing )
 			out.outgoing = one.extra;
 
-		if ( one.op != ir_op::SLOT )
+		if ( one.op != ir_op::SLOT || ( s.uses [ v ] == 0 && v != from.exception_slot ) )
 			continue;
 
 		machine_slot& slot = out.slots.emplace ( );
