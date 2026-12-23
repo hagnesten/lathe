@@ -703,6 +703,7 @@ void tests::solver_sensors_see_what_already_sleeps ( check& report ) {
 	solver_run ( world, 180 );
 	report.expect ( world.bodies [ box ].sleeping, "a box on the ground sleeps" );
 	watch.sensor = true;
+	watch.layer = 1;
 
 	physics::body_definition placed;
 
@@ -726,6 +727,14 @@ void tests::solver_sensors_see_what_already_sleeps ( check& report ) {
 	}
 
 	report.same ( more, 0, "and once only, also when every body is looked at anew" );
+	world.settings.layers [ 1 ] = 0xFFFFFFFEu;
+	physics::space_place_all ( world );
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( world.events.count ( ) == 1 && world.events [ 0 ].sensor && !world.events [ 0 ].begin, "set on layers that do not touch, it reports the end" );
+	world.settings.layers [ 1 ] = 0xFFFFFFFFu;
+	physics::space_place_all ( world );
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( world.events.count ( ) == 1 && world.events [ 0 ].sensor && world.events [ 0 ].begin, "and set back, that they touch again" );
 	placed.position.x = 6.0f;
 	physics::space_set_body ( world, gate, placed );
 	physics::space_step ( world, SOLVER_STEP );

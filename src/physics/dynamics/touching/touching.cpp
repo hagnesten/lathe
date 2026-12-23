@@ -306,7 +306,7 @@ void physics::touching_collide ( space& in, jobs::pool* workers ) {
 		const body& a = in.bodies [ before->a ];
 		const body& b = in.bodies [ before->b ];
 
-		if ( a.key == before->key_a && b.key == before->key_b && a.has_shape && b.has_shape && !touching_looks ( a ) && !touching_looks ( b ) )
+		if ( a.key == before->key_a && b.key == before->key_b && a.has_shape && b.has_shape && !touching_looks ( a ) && !touching_looks ( b ) && ( !before->sensor || touching_allowed ( in, before->a, before->b ) ) )
 			room.fresh [ used++ ] = *before;
 		else if ( before->touching && before->part == SPACE_NONE )
 			touching_end ( in, *before );
