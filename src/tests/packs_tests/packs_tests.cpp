@@ -288,6 +288,7 @@ void tests::packs_crew_makes_the_same_files ( check& report ) {
 	}
 
 	report.expect ( graphics::packs_step ( one.crew, stock::text ( "broken" ) ) == graphics::pack_step::FAILED && !os::file_exists ( graphics::packs_path ( one.crew.folder, stock::text ( "broken" ) ) ), "a file that is no picture fails and leaves nothing" );
+	report.expect ( one.crew.jobs.empty ( ), "what is finished takes no memory" );
 	report.expect ( os::file_exists ( stock::path_join ( one.crew.folder, ".gitignore" ) ), "Git leaves the packed files out" );
 	one.crew.care = graphics::pack_care::BEST;
 

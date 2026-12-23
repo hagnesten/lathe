@@ -215,6 +215,7 @@ void graphics::packs_stop ( pack_crew& crew ) {
 		stock::destroy ( job );
 
 	crew.jobs.clear ( );
+	crew.ended = stock::lookup ( );
 	crew.count = 0;
 	crew.left = 0;
 
@@ -229,6 +230,9 @@ bool graphics::packs_find ( const pack_crew& crew, const stock::text& key, packe
 void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks ) {
 
 	os::lock_hold held ( crew.guard );
+
+	if ( stock::lookup_find ( crew.ended, stock::hash_bytes ( key.get ( ), key.size ( ) ) ) >= 0 )
+		return;
 
 	for ( const pack_job* job : crew.jobs )
 		if ( job->key == key )
@@ -255,7 +259,9 @@ graphics::pack_step graphics::packs_step ( pack_crew& crew, const stock::text& k
 		if ( job->key == key )
 			return job->step;
 
-	return pack_step::FAILED;
+	int32_t ended = stock::lookup_find ( crew.ended, stock::hash_bytes ( key.get ( ), key.size ( ) ) );
+
+	return ended < 0 ? pack_step::FAILED : static_cast < pack_step > ( ended );
 
 }
 
@@ -310,22 +316,28 @@ graphics::pack_job* graphics::packs_take ( pack_crew& crew, pack_band& band ) {
 
 }
 
+void graphics::packs_leave ( pack_crew& crew, pack_job& job, pack_step step ) {
+
+	stock::lookup_set ( crew.ended, stock::hash_bytes ( job.key.get ( ), job.key.size ( ) ), static_cast < int32_t > ( step ) );
+	crew.jobs.remove ( crew.jobs.find ( &job ) );
+	stock::destroy ( &job );
+	crew.left--;
+	crew.finished.add ( 1 );
+	crew.rest.wake_all ( );
+
+}
+
 void graphics::packs_begin ( pack_crew& crew, pack_job& job ) {
 
 	image::picture plain;
 	bool fine = packs_open ( job.source, job.shown, plain ) && packs_levels ( plain, job.levels ) && packs_ready ( job.levels, packs_kind ( plain, job.how, job.blocks ), crew.care, job.made );
 
 	crew.guard.take ( );
-	job.step = fine ? pack_step::PACKING : pack_step::FAILED;
+	job.step = pack_step::PACKING;
 	job.source.clear ( );
 
-	if ( !fine ) {
-
-		crew.left--;
-		crew.finished.add ( 1 );
-		crew.rest.wake_all ( );
-
-	}
+	if ( !fine )
+		packs_leave ( crew, job, pack_step::FAILED );
 
 	crew.work.wake_all ( );
 	crew.guard.give ( );
@@ -337,12 +349,7 @@ void graphics::packs_end ( pack_crew& crew, pack_job& job ) {
 	bool saved = packs_save ( crew.folder, job.key, job.made );
 
 	crew.guard.take ( );
-	job.step = saved ? pack_step::DONE : pack_step::FAILED;
-	job.levels.clear ( );
-	job.made = packed_picture ( );
-	crew.left--;
-	crew.finished.add ( 1 );
-	crew.rest.wake_all ( );
+	packs_leave ( crew, job, saved ? pack_step::DONE : pack_step::FAILED );
 	crew.guard.give ( );
 
 }

@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/containers/lookup/lookup.h"
 #include "stock/strings/text/text.h"
 #include "stock/threading/atomic/atomic.h"
 #include "gpu/device/device.h"
@@ -110,6 +111,7 @@ namespace graphics {
 		os::signal work;
 		os::signal rest;
 		stock::list < pack_job* > jobs;
+		stock::lookup ended;
 		int32_t left = 0;
 		bool stopping = false;
 		stock::atomic < int32_t > finished;
@@ -155,6 +157,8 @@ namespace graphics {
 	void packs_wait ( pack_crew& crew );
 
 	pack_job* packs_take ( pack_crew& crew, pack_band& band );
+
+	void packs_leave ( pack_crew& crew, pack_job& job, pack_step step );
 
 	void packs_begin ( pack_crew& crew, pack_job& job );
 
