@@ -369,7 +369,7 @@ void tests::parts_are_fetched_while_a_game_runs ( check& report ) {
 
 	}
 
-	report.expect ( came.count ( ) == 1 && came [ 0 ] == "art/hero.png" && bench.asked.load ( ) == 1 && content::mounting_exists ( stock::path_join ( folder, "art/hero.png" ) ), why.empty ( ) ? "its own code asks for the part, and the files are there" : why.get ( ) );
+	report.expect ( came.count ( ) == 2 && came [ 0 ] == "art/hero.png" && came [ 1 ] == "art/post.pattern" && bench.asked.load ( ) == 1 && content::mounting_exists ( stock::path_join ( folder, "art/hero.png" ) ), why.empty ( ) ? "its own code asks for the part, and the files are there" : why.get ( ) );
 	ship::player_close ( played );
 	report.expect ( ship::player_open ( played, made.game, why ) && content::mounting_exists ( stock::path_join ( folder, "art/hero.png" ) ), "the next start has it from the first tick" );
 	ship::player_close ( played );
