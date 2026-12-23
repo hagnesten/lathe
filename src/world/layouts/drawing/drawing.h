@@ -474,7 +474,9 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::crease_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::crease_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much corners and creases darken in the light of the sky; 1 is what they really lose, 0 is off" ),
-		ROWS_FIELD ( lathe::crease_3d, reach, .least = 0.01, .most = 100.0, .tip = "How far away things still take light from a point, in meters" )
+		ROWS_FIELD ( lathe::crease_3d, reach, .least = 0.01, .most = 100.0, .tip = "How far away things still take light from a point, or throw it there, in meters" ),
+		ROWS_FIELD ( lathe::crease_3d, bounce, .least = 0.0, .most = 4.0, .tip = "How much light lit and glowing things throw on what is near them; 1 is what they really throw, 0 is off" ),
+		ROWS_FIELD ( lathe::crease_3d, spare, .spare = true )
 
 	};
 

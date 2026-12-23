@@ -37,6 +37,8 @@ namespace graphics {
 
 	};
 
+	void mirrors_back ( const mirror_picture& before, const double* origin, float* out );
+
 	void mirrors_head ( const mirror_view& view, const double* origin, float* out );
 
 	bool mirrors_keep ( behind_drawer& drawer, gpu::commands list, gpu::texture light, int32_t width, int32_t height, const float* view_projection, const double* origin, uint64_t camera, mirror_picture& out );

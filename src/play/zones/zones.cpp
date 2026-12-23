@@ -170,6 +170,7 @@ void play::zones_post ( graphics::post_settings& from, const graphics::post_sett
 	zones_amount ( from.focus.scale, to.focus.scale, &from.focus.distance, &to.focus.distance, 1, share );
 	zones_amount ( from.motion.shutter, to.motion.shutter, &from.motion.camera, &to.motion.camera, 1, share );
 	zones_amount ( from.crease.strength, to.crease.strength, &from.crease.reach, &to.crease.reach, 1, share );
+	zones_numbers ( &from.crease.bounce, &to.crease.bounce, 1, share );
 	zones_amount ( from.mirror.strength, to.mirror.strength, &from.mirror.reach, &to.mirror.reach, 1, share );
 
 	if ( later ) {

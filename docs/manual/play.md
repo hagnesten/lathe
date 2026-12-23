@@ -799,8 +799,11 @@ Sky light comes from all around, so it hardly reaches into a corner, under a led
 | --- | --- | --- |
 | `strength` | 1 | how much creases darken: 1 is the share of the sky they really lose, more exaggerates it, 0 is off; up to 4 |
 | `reach` | 0.5 | how far away things still take light from a point, in meters, 0.01 to 100. They take all they can up to half of it, less beyond, and nothing past it |
+| `bounce` | 0 | how much light lit and glowing things throw on what is near them: 1 is what they really throw, 0 is off; up to 4 |
 
 Only the light of the sky darkens, never that of a lamp or the sun, which have shadows of their own.
+
+`bounce` puts light back where a crease loses the sky's: a sunlit red wall tints the floor beside it, and a glowing sign lights the wall it hangs on. Give it a `reach` of 2 to 4 meters. It takes the light from the camera's last picture, so it follows a change over a few frames, and each thing passes on what it got. A side that the camera does not see throws nothing. `strength 0` keeps the bounced light without the darkening.
 
 Shadow pictures miss what is smaller than their texels, so a pebble or a foot can seem to float. `contact` of a `light_3d` closes that gap: from each point the light would reach, it looks toward the light for that many meters, 0 to 10, and shades the point if something stands in the way. 0, the default, is off; 0.1 to 0.3 suits things seen up close. A thing is taken to be half of `contact` thick.
 

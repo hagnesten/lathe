@@ -341,6 +341,8 @@ namespace graphics {
 
 	bool canvas_scene_moved ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture& light, scene_target& target );
 
+	bool canvas_scene_creases ( const scene_view& view );
+
 	bool canvas_scene_nearby ( const scene_view& view );
 
 	bool canvas_scene_spread ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );

@@ -86,7 +86,7 @@ void play::quality_eye ( const lathe::quality_3d& limits, drawing_eye& eye ) {
 	eye.detail.error *= stock::clamp ( limits.detail, 1.0f, 64.0f );
 
 	if ( !limits.creases )
-		eye.post.crease.strength = 0.0f;
+		eye.post.crease.strength = eye.post.crease.bounce = 0.0f;
 
 	if ( !limits.mirrors )
 		eye.post.mirror.strength = 0.0f;

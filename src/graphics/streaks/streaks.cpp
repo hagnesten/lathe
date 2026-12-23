@@ -417,8 +417,8 @@ bool graphics::streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes,
 	}
 
 	creases_lens ( view_projection, eye, lens );
-	lens.reach = eye [ 0 ];
-	lens.strength = eye [ 1 ];
+	lens.middle [ 2 ] = eye [ 0 ];
+	lens.middle [ 3 ] = eye [ 1 ];
 	lens.size [ 0 ] = static_cast < float > ( into.width );
 	lens.size [ 1 ] = static_cast < float > ( into.height );
 	lens.size [ 2 ] = eye [ 2 ];

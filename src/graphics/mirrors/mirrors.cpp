@@ -87,23 +87,27 @@ constinit const char* const graphics::mirrors_source =
 	"}\n"
 	"\n";
 
-void graphics::mirrors_head ( const mirror_view& view, const double* origin, float* out ) {
+void graphics::mirrors_back ( const mirror_picture& before, const double* origin, float* out ) {
 
-	const mirror_picture& before = *view.before;
 	stock::matrix4 last;
 
 	stock::bytes_copy ( &last, before.view_projection, 64 );
 
 	stock::matrix4 back = last * stock::translation ( { static_cast < float > ( origin [ 0 ] - before.origin [ 0 ] ), static_cast < float > ( origin [ 1 ] - before.origin [ 1 ] ), static_cast < float > ( origin [ 2 ] - before.origin [ 2 ] ) } );
 
+	stock::bytes_copy ( out, &back, 64 );
+
+}
+
+void graphics::mirrors_head ( const mirror_view& view, const double* origin, float* out ) {
+
 	out [ 0 ] = view.settings.strength;
 	out [ 1 ] = view.settings.reach;
 	out [ 2 ] = view.settings.thick;
 	out [ 3 ] = view.settings.rough;
-	stock::bytes_copy ( out + 4, &back, 64 );
+	mirrors_back ( *view.before, origin, out + 4 );
 
 }
-
 bool graphics::mirrors_keep ( behind_drawer& drawer, gpu::commands list, gpu::texture light, int32_t width, int32_t height, const float* view_projection, const double* origin, uint64_t camera, mirror_picture& out ) {
 
 	tools::mark_scope marked ( "mirrored light", tools::mark_group::PASS );

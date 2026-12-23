@@ -6,6 +6,7 @@
 #include "gpu/drawing/drawing.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/resources/resources.h"
+#include "graphics/mirrors/mirrors.h"
 #include "graphics/post/post.h"
 
 namespace graphics {
@@ -18,10 +19,19 @@ namespace graphics {
 		float up [ 4 ] = { };
 		float ahead [ 4 ] = { };
 		float deep_by [ 4 ] = { };
-		float middle [ 2 ] = { };
-		float reach = 0.0f;
-		float strength = 0.0f;
+		float middle [ 4 ] = { };
 		float size [ 4 ] = { };
+
+	};
+
+	struct crease_knobs {
+
+		float right [ 4 ] = { };
+		float up [ 4 ] = { };
+		float deep_by [ 4 ] = { };
+		float view [ 4 ] = { };
+		float size [ 4 ] = { };
+		float before [ 3 ] [ 4 ] = { };
 
 	};
 
@@ -29,14 +39,19 @@ namespace graphics {
 
 		gpu::device on;
 		gpu::shader vertex;
-		gpu::shader trace;
+		gpu::shader trace [ 2 ];
 		gpu::shader smooth;
+		gpu::shader spread;
 		gpu::bind_layout layouts [ 4 ];
-		gpu::pipeline trace_pipeline;
-		gpu::pipeline smooth_pipeline;
+		gpu::pipeline trace_pipelines [ 2 ];
+		gpu::pipeline smooth_pipelines [ 2 ];
+		gpu::pipeline spread_pipeline;
+		gpu::sampler filter;
 		int32_t deep_binding = 0;
 		int32_t facing_binding = 0;
 		int32_t rough_binding = 0;
+		int32_t before_binding = 0;
+		int32_t filter_binding = 0;
 		stock::text problem;
 
 	};
@@ -46,11 +61,15 @@ namespace graphics {
 		gpu::texture facing;
 		gpu::texture deep;
 		gpu::texture rough;
+		gpu::texture even;
 		gpu::texture open;
 		gpu::bind_set trace_set;
 		gpu::bind_set smooth_set;
+		gpu::bind_set spread_set;
 		int32_t width = 0;
 		int32_t height = 0;
+		gpu::texture before;
+		bool lit = false;
 		bool traced = false;
 
 	};
@@ -59,7 +78,9 @@ namespace graphics {
 
 	void creases_end ( crease_drawer& drawer );
 
-	bool creases_make ( crease_drawer& drawer, int32_t width, int32_t height, crease_picture& out );
+	bool creases_make ( crease_drawer& drawer, int32_t width, int32_t height, bool lit, crease_picture& out );
+
+	bool creases_sets ( crease_drawer& drawer, gpu::texture before, crease_picture& of );
 
 	void creases_drop ( crease_drawer& drawer, crease_picture& which );
 
@@ -69,8 +90,8 @@ namespace graphics {
 
 	bool creases_surface ( gpu::commands list, crease_drawer& drawer, const crease_picture& into );
 
-	bool creases_pass ( gpu::commands list, crease_drawer& drawer, const crease_picture& of, const crease_lens& lens, bool smoothing );
+	bool creases_pass ( gpu::commands list, crease_drawer& drawer, const crease_picture& of, const crease_knobs& knobs, gpu::texture into, gpu::pipeline with, gpu::bind_set from, const char* name );
 
-	bool creases_draw ( gpu::commands list, crease_drawer& drawer, crease_picture& of, const float* view_projection, const float* eye, const crease_settings& settings );
+	bool creases_draw ( gpu::commands list, crease_drawer& drawer, crease_picture& of, const float* view_projection, const float* eye, const crease_settings& settings, const mirror_picture* before, const double* origin );
 
 }

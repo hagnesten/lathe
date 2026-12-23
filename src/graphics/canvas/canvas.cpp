@@ -541,7 +541,7 @@ bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 
 	}
 
-	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.mixing.pixels [ 1 ].value && paint.creases.smooth_pipeline.value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value && paint.flares.add.value && paint.hazes.lay_pipeline.value;
+	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.mixing.pixels [ 1 ].value && paint.creases.smooth_pipelines [ 1 ].value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value && paint.flares.add.value && paint.hazes.lay_pipeline.value;
 
 }
 
@@ -1199,15 +1199,24 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		else if ( target.creases.width > 0 )
 			creases_drop ( paint.creases, target.creases );
 
-		bool mirrored = request.view.post.mirror.strength > 0.0f;
+		const crease_settings& crease = request.view.post.crease;
+		bool mirrored = request.view.post.mirror.strength > 0.0f || crease.bounce > 0.0f;
 
 		if ( !mirrored && target.mirror.light.mips > 0 )
 			mirrors_drop ( paint.behind, target.mirror );
 
-		fine = fine && canvas_scene_spread ( paint, list, request.view, target, seen ) && canvas_scene_movers ( paint, list, request.view, seen, target );
+		fine = fine && canvas_scene_movers ( paint, list, request.view, seen, target );
 
-		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ )
-			fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
+		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ ) {
+
+			const mirror_picture* before = target.mirror.known && target.mirror.camera == request.view.camera ? &target.mirror : nullptr;
+
+			if ( canvas_scene_creases ( request.view ) )
+				fine = creases_draw ( list, paint.creases, target.creases, seen, request.view.eye, crease, before, light.origin );
+
+			fine = fine && canvas_scene_spread ( paint, list, request.view, target, seen ) && meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
+
+		}
 
 		fine = fine && canvas_scene_haze ( paint, list, request.view, seen, target ) && canvas_scene_soften ( paint, list, request.view, seen, target );
 
@@ -1299,9 +1308,15 @@ bool graphics::canvas_scene_moved ( canvas& paint, gpu::commands list, const sce
 
 }
 
+bool graphics::canvas_scene_creases ( const scene_view& view ) {
+
+	return view.light.output == MESH_OUTPUT_LIT && ( view.post.crease.strength > 0.0f || view.post.crease.bounce > 0.0f );
+
+}
+
 bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 
-	bool wanted = view.post.crease.strength > 0.0f || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || ( view.post.anti_aliasing == POST_TEMPORAL && view.moved_over > 0.0 ) || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
+	bool wanted = canvas_scene_creases ( view ) || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || ( view.post.anti_aliasing == POST_TEMPORAL && view.moved_over > 0.0 ) || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
 
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
@@ -1315,9 +1330,14 @@ bool graphics::canvas_scene_surfaces ( canvas& paint, gpu::commands list, const 
 	tools::mark_scope marked ( "surfaces", tools::mark_group::PASS );
 	crease_picture& into = target.creases;
 
+	bool lit = view.post.crease.bounce > 0.0f;
+
 	into.traced = false;
 
-	if ( ( into.width == 0 && !creases_make ( paint.creases, target.width, target.height, into ) ) || !meshes_samples ( paint.meshes, 1 ) || !creases_surface ( list, paint.creases, into ) )
+	if ( into.width > 0 && into.lit != lit )
+		creases_drop ( paint.creases, into );
+
+	if ( ( into.width == 0 && !creases_make ( paint.creases, target.width, target.height, lit, into ) ) || !meshes_samples ( paint.meshes, 1 ) || !creases_surface ( list, paint.creases, into ) )
 		return false;
 
 	paint.meshes.surfacing = true;
@@ -1327,7 +1347,7 @@ bool graphics::canvas_scene_surfaces ( canvas& paint, gpu::commands list, const 
 	paint.meshes.surfacing = false;
 	gpu::pass_end ( list );
 
-	return fine && ( view.post.crease.strength <= 0.0f || creases_draw ( list, paint.creases, into, view_projection, view.eye, view.post.crease ) );
+	return fine;
 
 }
 

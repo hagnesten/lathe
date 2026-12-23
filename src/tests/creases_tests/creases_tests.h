@@ -28,6 +28,14 @@ namespace tests {
 
 	void creases_contacts_shade_what_is_near ( check& report );
 
+	void creases_throw_light_begin ( check& report, materials_case& one );
+
+	void creases_throw_light_on_what_is_near ( check& report );
+
+	void creases_throw_light_evenly ( check& report );
+
+	void creases_throw_light_the_same_on_the_graphics_card ( check& report );
+
 	void creases_come_from_the_components ( check& report );
 
 	void creases_match_on_the_graphics_card ( check& report );

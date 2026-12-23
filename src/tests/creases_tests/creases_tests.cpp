@@ -6,6 +6,7 @@
 #include "os/files/folders/folders.h"
 #include "os/process/console/console.h"
 #include "play/drawing/drawing.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
@@ -293,6 +294,149 @@ void tests::creases_contacts_shade_what_is_near ( check& report ) {
 
 }
 
+void tests::creases_throw_light_begin ( check& report, materials_case& one ) {
+
+	if ( !creases_begin ( report, one ) || !report.expect ( materials_write ( one, "sign.material", "lathe material 1\ncolor 0 0 0 1\nrough 1.0\nglow 1 0 0 1\n" ), "a material that glows red is written" ) )
+		return;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		one.light.ambient [ c ] = 0.0f;
+
+	one.eye = { 1.5f, 0.0f, 1.5f };
+	one.items.push ( creases_box ( -1.0f, 0.0f, 0.5f ) );
+	one.items [ 1 ].material = stock::name ( "sign.material" );
+	one.crease.reach = 8.0f;
+	one.crease.bounce = 1.0f;
+
+}
+
+void tests::creases_throw_light_on_what_is_near ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	const int32_t places [ 4 ] = { 36, 40, 46, 52 };
+
+	creases_throw_light_begin ( report, one );
+
+	if ( gpu::device_valid ( on ) && one.items.count ( ) == 2 ) {
+
+		one.items [ 1 ].model [ 5 ] = 1.2f;
+
+		if ( !materials_draw ( report, on, one, pixels ) )
+			return;
+
+		for ( int32_t x : places ) {
+
+			float seen = ( static_cast < float > ( x ) + 0.5f - 32.0f ) / 32.0f;
+			float away = 3.0f * seen / ( 3.0f + seen );
+			float slant = stock::sqrt ( away * away + 0.25f );
+			float expected = ( stock::atan ( 0.6f / away ) - away / slant * stock::atan ( 0.6f / slant ) ) / static_cast < float > ( stock::pi );
+			float shown = creases_light ( pixels, x );
+			int32_t green = pixels [ ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + x ) * 4 + 1 ];
+			stock::writer words;
+
+			words.add ( "a glowing wall 1.2 m long and 0.5 m tall throws " ).fixed ( shown, 3 ).add ( " of its red on the ground " ).fixed ( away, 3 ).add ( " m away, where it fills " ).fixed ( expected, 3 ).add ( " of what the ground sees, and " ).number ( green ).add ( " of green" );
+			creases_say ( report, stock::abs ( shown - expected ) < 0.04f && green == 0, words );
+
+		}
+
+		one.crease.bounce = 0.0f;
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			report.same ( pixels [ ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + 40 ) * 4 ], 0, "and nothing without bounce" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::creases_throw_light_evenly ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	stock::matrix4 place = stock::translation ( { -0.6f, 0.0f, 0.25f } ) * stock::scaling ( { 0.1f, 0.3f, 0.5f } );
+
+	creases_throw_light_begin ( report, one );
+	one.size = 256;
+
+	if ( gpu::device_valid ( on ) && one.items.count ( ) == 2 && report.expect ( materials_write ( one, "sign.material", "lathe material 1\ncolor 0 0 0 1\nrough 1.0\nglow 1 1 1 1\nglow_strength 8\n" ), "a small bright sign is written" ) ) {
+
+		stock::bytes_copy ( one.items [ 1 ].model, &place, 64 );
+
+		if ( materials_draw ( report, on, one, pixels ) ) {
+
+			const int32_t steps [ 4 ] [ 2 ] = { { -6, 0 }, { 6, 0 }, { 0, -6 }, { 0, 6 } };
+			float whole = 0.0f;
+			float off = 0.0f;
+
+			for ( int32_t y = 108; y < 148; y++ ) {
+
+				for ( int32_t x = 100; x < 160; x++ ) {
+
+					float seen = gpu::format_srgb_decode ( static_cast < float > ( pixels [ ( y * 256 + x ) * 4 ] ) / 255.0f );
+					float around = 0.0f;
+
+					for ( int32_t i = 0; i < 4; i++ )
+						around += gpu::format_srgb_decode ( static_cast < float > ( pixels [ ( ( y + steps [ i ] [ 1 ] ) * 256 + x + steps [ i ] [ 0 ] ) * 4 ] ) / 255.0f ) * 0.25f;
+
+					whole += seen;
+					off += stock::abs ( seen - around );
+
+				}
+
+			}
+
+			stock::writer words;
+
+			words.add ( "on open ground beside a small bright sign the light differs by " ).fixed ( off / stock::max ( whole, 0.0001f ) * 100.0f, 2 ).add ( " percent from the light around it, at " ).fixed ( whole / 2400.0f, 3 ).add ( " of white" );
+			creases_say ( report, whole > 120.0f && off < whole * 0.02f, words );
+
+		}
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::creases_throw_light_the_same_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+	materials_case one;
+	stock::list < uint8_t > pixels [ 2 ];
+
+	creases_throw_light_begin ( report, one );
+	one.crease.strength = 1.0f;
+	one.light.ambient [ 2 ] = 0.4f;
+
+	gpu::device on = reference_device_open ( report );
+	bool drawn = gpu::device_valid ( on ) && one.items.count ( ) == 2 && materials_draw ( report, on, one, pixels [ 0 ], 3 );
+
+	gpu::device_close ( on );
+
+	if ( drawn && gpu_begin ( "creases_throw_light_the_same_on_the_graphics_card", report, session ) ) {
+
+		int32_t off = 0;
+
+		drawn = materials_draw ( report, session.device, one, pixels [ 1 ], 3 );
+		gpu_end ( session );
+
+		for ( int32_t i = 0; drawn && i < pixels [ 0 ].count ( ); i++ )
+			off += stock::abs ( pixels [ 0 ] [ i ] - pixels [ 1 ] [ i ] ) > 3 ? 1 : 0;
+
+		report.expect ( drawn && off <= pixels [ 0 ].count ( ) / 200, stock::writer ( ).add ( "thrown light is within 3 of 255 of the processor's in all but " ).number ( off ).add ( " of " ).number ( pixels [ 0 ].count ( ) ).add ( " values" ).get ( ) );
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::creases_come_from_the_components ( check& report ) {
 
 	world::world game;
@@ -313,8 +457,9 @@ void tests::creases_come_from_the_components ( check& report ) {
 
 	creases.strength = 9.0f;
 	creases.reach = 1.5f;
+	creases.bounce = -1.0f;
 	stock::bytes_copy ( world::world_add ( game, camera, game.types.crease_3d ), &creases, sizeof ( creases ) );
-	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.crease.strength == 4.0f && eye.post.crease.reach == 1.5f, "one with it takes its reach, and a strength held to 4" );
+	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.crease.strength == 4.0f && eye.post.crease.reach == 1.5f && eye.post.crease.bounce == 0.0f, "one with it takes its reach, a strength held to 4 and a bounce no less than 0" );
 
 	for ( uint32_t kind = lathe::LIGHT_3D_SUN; kind <= lathe::LIGHT_3D_POINT; kind++ ) {
 
@@ -381,7 +526,10 @@ void tests::creases_tests ( suite& into ) {
 	into.add ( "creases_leave_no_specks_at_edges", creases_leave_no_specks_at_edges );
 	into.add ( "creases_darken_as_a_wall_hides_the_sky", creases_darken_as_a_wall_hides_the_sky );
 	into.add ( "creases_contacts_shade_what_is_near", creases_contacts_shade_what_is_near );
+	into.add ( "creases_throw_light_on_what_is_near", creases_throw_light_on_what_is_near );
 	into.add ( "creases_come_from_the_components", creases_come_from_the_components );
+	into.add ( "creases_throw_light_evenly", creases_throw_light_evenly );
+	into.add ( "creases_throw_light_the_same_on_the_graphics_card", creases_throw_light_the_same_on_the_graphics_card );
 	into.add ( "creases_match_on_the_graphics_card", creases_match_on_the_graphics_card );
 
 }
