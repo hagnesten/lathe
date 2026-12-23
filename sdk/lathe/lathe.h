@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 103u
+#define LATHE_SDK_VERSION 104u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -23,6 +23,7 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_WALKER_ORDERS 16
 #define LATHE_OUTLINE_POINTS 32
 #define LATHE_FOLLOW_TARGETS 4
+#define LATHE_LAYERS_ALL 0xffffffffu
 #define LATHE_IMPORT_WORD_MOST 260
 
 namespace lathe {
@@ -2684,6 +2685,18 @@ namespace lathe {
 	struct lit_3d {
 
 		uint32_t layers = 1;
+
+	};
+
+	struct view_layer {
+
+		uint32_t layer = 0;
+
+	};
+
+	struct camera_layers {
+
+		uint32_t draws = LATHE_LAYERS_ALL;
 
 	};
 

@@ -1,4 +1,5 @@
 #include "play/pour_looks/pour_looks.h"
+#include "play/framing/framing.h"
 #include "gpu/formats/formats.h"
 #include "play/bodies/bodies.h"
 #include "play/draping/draping.h"
@@ -11,7 +12,7 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::pour_looks_gather ( const world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+void play::pour_looks_gather ( const world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	stock::list < world::entity > found;
 	stock::list < pour > all;
@@ -28,7 +29,7 @@ void play::pour_looks_gather ( const world::world& in, const stock::vector3d& or
 		graphics::mesh_item item;
 		pour_liquid how;
 
-		if ( !world::world_shown ( in, one ) || !pouring_shown ( in, one, all, points, from ) || points.empty ( ) )
+		if ( !framing_shown ( in, one, sees ) || !pouring_shown ( in, one, all, points, from ) || points.empty ( ) )
 			continue;
 
 		pouring_look_up ( in, one, how );

@@ -36,6 +36,6 @@ namespace play {
 
 	void sloshing_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item );
 
-	void sloshing_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
+	void sloshing_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
 }

@@ -934,6 +934,7 @@
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp" />
     <ClCompile Include="src\play\following\following.cpp" />
     <ClCompile Include="src\play\forming\forming.cpp" />
+    <ClCompile Include="src\play\framing\framing.cpp" />
     <ClCompile Include="src\play\gesturing\gesturing.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\heights\heights.cpp" />
@@ -1358,6 +1359,7 @@
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
     <ClCompile Include="src\tests\forming_tests\forming_tests.cpp" />
+    <ClCompile Include="src\tests\framing_tests\framing_tests.cpp" />
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp" />
     <ClCompile Include="src\tests\gathering_tests\gathering_tests.cpp" />
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
@@ -2925,6 +2927,7 @@
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h" />
     <ClInclude Include="src\play\following\following.h" />
     <ClInclude Include="src\play\forming\forming.h" />
+    <ClInclude Include="src\play\framing\framing.h" />
     <ClInclude Include="src\play\gesturing\gesturing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\heights\heights.h" />
@@ -3364,6 +3367,7 @@
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
     <ClInclude Include="src\tests\forming_tests\forming_tests.h" />
+    <ClInclude Include="src\tests\framing_tests\framing_tests.h" />
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h" />
     <ClInclude Include="src\tests\gathering_tests\gathering_tests.h" />
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />

@@ -158,6 +158,10 @@ void graphics::batches_pick ( const solid_batch& from, const double* origin, con
 		for ( int32_t r = 0; r < spots.count ( ); r++ ) {
 
 			const solid_spot& spot = spots [ r ];
+
+			if ( ( ( cut.sees >> spot.layer ) & 1u ) == 0 )
+				continue;
+
 			float x = static_cast < float > ( spot.place [ 0 ] - origin [ 0 ] );
 			float y = static_cast < float > ( spot.place [ 1 ] - origin [ 1 ] );
 			float z = static_cast < float > ( spot.place [ 2 ] - origin [ 2 ] );

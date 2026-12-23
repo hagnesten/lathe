@@ -321,7 +321,7 @@ void workshop::views_settings_physics ( shell& made, stock::text& wanted ) {
 
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
 
-	gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Colliders on two layers touch where their box is checked. Kept in the project; used at once while playing." ), most ).get ( ), gui::tone::TEXT_DIM );
+	gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Colliders on two layers touch where their box is checked. Cameras choose what they draw by the same names. Kept in the project; used at once while playing." ), most ).get ( ), gui::tone::TEXT_DIM );
 
 	int32_t head = gui::row ( ui, "layer numbers", made.look.space_small );
 

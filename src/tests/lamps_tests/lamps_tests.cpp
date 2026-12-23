@@ -434,8 +434,8 @@ void tests::lamps_take_layers_from_components ( check& report ) {
 				reinterpret_cast < lathe::lit_3d* > ( world::world_add ( game, one, game.types.lit_3d ) )->layers = mask;
 
 		play::solids_gather ( game, kept );
-		play::drawing_sprites_gather ( game, { }, { 0.0f, 0.0f, -1.0f }, items );
-		play::drawing_files_gather ( game, { }, items );
+		play::drawing_sprites_gather ( game, { }, { 0.0f, 0.0f, -1.0f }, LATHE_LAYERS_ALL, items );
+		play::drawing_files_gather ( game, { }, LATHE_LAYERS_ALL, items );
 
 		bool fine = kept.used == 1 && items.count ( ) == 2 && items [ 0 ].layers == wanted && items [ 1 ].layers == wanted;
 

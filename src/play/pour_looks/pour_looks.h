@@ -9,7 +9,7 @@
 
 namespace play {
 
-	void pour_looks_gather ( const world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
+	void pour_looks_gather ( const world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
 	bool pour_looks_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 

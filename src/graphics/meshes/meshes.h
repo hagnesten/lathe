@@ -262,6 +262,7 @@ namespace graphics {
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
 		bool sun_shadows = false;
 		uint32_t sun_layers = MESH_LAYERS_ALL;
+		uint32_t sees = BATCH_LAYERS_ALL;
 		stock::name sun_shade;
 		float sun_across [ 3 ] = { 1.0f, 0.0f, 0.0f };
 		float sun_tile [ 2 ] = { 1.0f, 1.0f };

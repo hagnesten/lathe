@@ -202,7 +202,7 @@ void tests::space_makes_3d_objects ( check& report ) {
 	stock::list < graphics::mesh_item > items;
 
 	play::drawing_light ( bench.game, origin, { }, lit );
-	play::drawing_sprites_gather ( bench.game, origin, { 0.0f, 0.0f, -1.0f }, items );
+	play::drawing_sprites_gather ( bench.game, origin, { 0.0f, 0.0f, -1.0f }, LATHE_LAYERS_ALL, items );
 	report.expect ( sky.valid ( ) && world::world_has ( bench.game, sky, bench.game.types.sky_3d ) && lit.sky, "a sky is made and lights the scene" );
 	report.expect ( sprite.valid ( ) && items.count ( ) == 1 && items [ 0 ].shape == graphics::solid::CARD && items [ 0 ].picture.empty ( ), "and a sprite card, plain until it is given a picture" );
 

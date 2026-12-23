@@ -37,7 +37,7 @@ void play::finishing_drawn ( const world::world& in, world::entity one, graphics
 
 }
 
-void play::finishing_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+void play::finishing_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	world::query_walk walk;
 	world::query_chunk chunk;
@@ -48,7 +48,7 @@ void play::finishing_gather ( world::world& in, const stock::vector3d& origin, s
 
 			graphics::mesh_item item;
 
-			if ( !world::world_has ( in, chunk.ids [ r ], in.types.liquid_3d ) && drawing_solid_read ( in, chunk.ids [ r ], origin, item ) )
+			if ( !world::world_has ( in, chunk.ids [ r ], in.types.liquid_3d ) && drawing_solid_read ( in, chunk.ids [ r ], origin, sees, item ) )
 				out.push ( item );
 
 		}

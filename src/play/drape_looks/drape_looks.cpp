@@ -1,4 +1,5 @@
 #include "play/drape_looks/drape_looks.h"
+#include "play/framing/framing.h"
 #include "gpu/formats/formats.h"
 #include "play/bodies/bodies.h"
 #include "play/draping/draping.h"
@@ -10,7 +11,7 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::drape_looks_gather ( const world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+void play::drape_looks_gather ( const world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	stock::list < world::entity > found;
 	stock::list < drape > all;
@@ -28,7 +29,7 @@ void play::drape_looks_gather ( const world::world& in, const stock::vector3d& o
 		graphics::mesh_item item;
 		graphics::mesh_sheet sheet;
 
-		if ( !world::world_shown ( in, one ) || !draping_shown ( in, one, all, cloth, points ) )
+		if ( !framing_shown ( in, one, sees ) || !draping_shown ( in, one, all, cloth, points ) )
 			continue;
 
 		world::entity within = enclosing_of ( in, one );

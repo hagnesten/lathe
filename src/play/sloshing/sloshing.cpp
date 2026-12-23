@@ -131,7 +131,7 @@ void play::sloshing_drawn ( const world::world& in, world::entity one, graphics:
 
 }
 
-void play::sloshing_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+void play::sloshing_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	world::query_walk walk;
 	world::query_chunk chunk;
@@ -142,7 +142,7 @@ void play::sloshing_gather ( world::world& in, const stock::vector3d& origin, st
 
 			graphics::mesh_item item;
 
-			if ( !drawing_solid_read ( in, chunk.ids [ r ], origin, item ) )
+			if ( !drawing_solid_read ( in, chunk.ids [ r ], origin, sees, item ) )
 				continue;
 
 			sloshing_drawn ( in, chunk.ids [ r ], item );

@@ -271,7 +271,7 @@ void tests::pouring_is_drawn_and_outlined ( check& report ) {
 	world::entity water = pouring_add ( game, { 50.0, 0.5, 0.0 }, how );
 	world::entity tap = pouring_spout ( game, { 0.0, 3.0, 0.0 }, water, 10.0f );
 
-	play::pour_looks_gather ( game, { 49.0, 0.5, 0.0 }, items );
+	play::pour_looks_gather ( game, { 49.0, 0.5, 0.0 }, LATHE_LAYERS_ALL, items );
 
 	if ( !report.expect ( items.count ( ) == 1 && items [ 0 ].sheet.get ( ), "a liquid is one thing to draw, before the game runs too" ) )
 		return;
@@ -289,7 +289,7 @@ void tests::pouring_is_drawn_and_outlined ( check& report ) {
 	report.close ( static_cast < double > ( items [ 0 ].model [ 12 ] + ( least + most ) * 0.5f ), 1.0, 0.01, "a meter to the right of the eye" );
 	report.close ( static_cast < double > ( most - least ), 1.0, 0.02, "and as wide as its box" );
 	report.expect ( items [ 0 ].blend == MESH_BLEND_ALPHA, "you see through it" );
-	play::pour_looks_gather ( game, { 49.0, 0.5, 0.0 }, items );
+	play::pour_looks_gather ( game, { 49.0, 0.5, 0.0 }, LATHE_LAYERS_ALL, items );
 	report.expect ( items.count ( ) == 2 && items [ 1 ].sheet.get ( ) == items [ 0 ].sheet.get ( ), "one that lies still is made once" );
 	report.expect ( play::pour_looks_lines ( game, water, lines ) && lines.count ( ) == 24, "a chosen liquid draws the box it fills" );
 	report.expect ( play::pour_looks_lines ( game, tap, lines ) && lines.count ( ) == 2 * BODIES_RING_STEPS + 10, "a spout its opening and an arrow" );

@@ -2464,6 +2464,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		kept.pipelines = &drawer.kept_pipelines;
 		kept.origin = light.origin;
 		kept.eye = eye;
+		kept.sees = light.sees;
 		kept.reach = wind_reach_most ( drawer, *standing );
 		kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( drawer.samples ) );
 		fine = standing_draw ( drawer.standing, list, kept, constants );

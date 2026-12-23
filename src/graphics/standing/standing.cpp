@@ -385,6 +385,8 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 
 	uint64_t key = stock::hash_bytes ( matrix, 64, stock::hash_bytes ( view.origin, 24, stock::hash_bytes ( view.eye, 12, view.batch->change + stock::float_bits ( view.pixels_high ) + ( static_cast < uint64_t > ( stock::float_bits ( view.reach ) ) << 32 ) ) ) );
 
+	key = stock::hash_bytes ( &view.sees, 4, key );
+
 	if ( !view.shadow && key == store.seen_key )
 		return store.seen;
 
@@ -393,6 +395,7 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 
 	batches_cut ( matrix, view.eye, view.pixels_high, cut );
 	cut.reach = view.reach;
+	cut.sees = view.sees;
 	batches_pick ( *view.batch, view.origin, cut, into );
 	state.picked++;
 

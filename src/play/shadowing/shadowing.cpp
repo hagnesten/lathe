@@ -1,5 +1,6 @@
 #include "play/shadowing/shadowing.h"
 #include "play/bodies/bodies.h"
+#include "play/framing/framing.h"
 #include "play/outlining/outlining.h"
 #include "play/tiling/tiling.h"
 #include "world/queries/queries.h"
@@ -18,11 +19,15 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 
 	while ( world::query_each ( in, in.types.tile_map_2d, maps, chunk ) )
 		for ( int32_t r = 0; r < chunk.count; r++ )
-			shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
+			if ( framing_shown ( in, chunk.ids [ r ], frame.sees ) )
+				shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
 
 	while ( world::query_each ( in, in.types.collider_2d, colliders, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count && counts.count ( ) < SHADOWING_CASTERS_MOST; r++ ) {
+
+			if ( !framing_shown ( in, chunk.ids [ r ], frame.sees ) )
+				continue;
 
 			world::placed_transform placed = drawing_place ( in, chunk.ids [ r ] );
 			stock::vector2 corners [ SHADOWING_ROUND_SIDES ];

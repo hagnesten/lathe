@@ -290,7 +290,7 @@ void tests::jellies_are_drawn_with_sharp_edges ( check& report ) {
 
 	world::entity block = jellies_add ( game, { 0.0, 5.0, 0.0 }, how );
 
-	play::drape_looks_gather ( game, { }, items );
+	play::drape_looks_gather ( game, { }, LATHE_LAYERS_ALL, items );
 
 	if ( !report.expect ( items.count ( ) == 1 && items [ 0 ].sheet.get ( ), "a soft body is one thing to draw" ) )
 		return;

@@ -14,7 +14,7 @@
 
 namespace play {
 
-	void drape_looks_gather ( const world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
+	void drape_looks_gather ( const world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
 	void drape_looks_sheet ( const physics::soft_form& form, const stock::list < stock::vector3 >& points, stock::vector3 from, graphics::mesh_sheet& out );
 

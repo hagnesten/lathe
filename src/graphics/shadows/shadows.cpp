@@ -276,7 +276,7 @@ uint64_t graphics::shadows_matrix ( const mesh_light& light, int32_t ring, float
 
 uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
-	uint64_t key = stock::hash_of ( standing ? standing->change + ( standing->materials.count ( ) > 1 ? drawer.loads : 0 ) : 0 );
+	uint64_t key = stock::hash_of ( standing ? standing->change + ( standing->materials.count ( ) > 1 ? drawer.loads : 0 ) + ~light.sees : 0 );
 	bool any = false;
 
 	for ( int32_t i = 0; i < count; i++ ) {
@@ -327,7 +327,7 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 
 		tile.key = stock::hash_bytes ( &casters, 8, shadows_matrix ( light, c, light.shadow_matrices [ c ] ) ^ moving );
 
-		if ( !shadows_tile ( drawer, list, tile, light.shadow_matrices [ c ], nullptr, light.origin, standing, items, count, drawer.ring_keys [ c ] ) )
+		if ( !shadows_tile ( drawer, list, tile, light.shadow_matrices [ c ], nullptr, light.origin, light.sees, standing, items, count, drawer.ring_keys [ c ] ) )
 			return false;
 
 	}
@@ -338,7 +338,7 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 
 }
 
-bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const shadow_tile& tile, const float* matrix, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count, uint64_t& held ) {
+bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const shadow_tile& tile, const float* matrix, const float* eye, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count, uint64_t& held ) {
 
 	if ( held == tile.key )
 		return true;
@@ -360,7 +360,7 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 	if ( !gpu::pass_begin ( list, pass ) )
 		return false;
 
-	bool fine = shadows_casters ( drawer, list, matrix, eye, static_cast < float > ( tile.size ), origin, standing, items, count );
+	bool fine = shadows_casters ( drawer, list, matrix, eye, static_cast < float > ( tile.size ), origin, sees, standing, items, count );
 
 	gpu::pass_end ( list );
 	drawer.shadow_draws++;
@@ -372,7 +372,7 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 
 }
 
-bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	float data [ MESH_SHADOW_DRAW_DATA / 4 ] = { };
 	gpu::bind_set plain = meshes_plain_set ( drawer, true );
@@ -395,6 +395,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 		kept.materials = &drawer.kept_looks;
 		kept.pipelines = &drawer.kept_pipelines;
 		kept.origin = origin;
+		kept.sees = sees;
 		kept.eye = data + 16;
 		kept.reach = wind_reach_most ( drawer, *standing );
 		kept.pixels_high = pixels_high;
@@ -537,7 +538,7 @@ bool graphics::shadows_lamp_pass ( mesh_drawer& drawer, gpu::commands list, mesh
 			tile.top = ( at / MESH_LAMP_TILES_ACROSS ) * MESH_LAMP_TILE_SIZE;
 			tile.key = stock::hash_bytes ( &casters, 8, shadows_lamp_key ( light, lamp, t ) );
 
-			if ( !shadows_tile ( drawer, list, tile, light.lamp_matrices [ at ], eye, light.origin, standing, items, count, drawer.lamp_keys [ at ] ) )
+			if ( !shadows_tile ( drawer, list, tile, light.lamp_matrices [ at ], eye, light.origin, light.sees, standing, items, count, drawer.lamp_keys [ at ] ) )
 				return false;
 
 		}

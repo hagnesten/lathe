@@ -1,4 +1,5 @@
 #include "play/solids/solids.h"
+#include "play/framing/framing.h"
 #include "play/drawing/drawing.h"
 #include "world/cells/cells.h"
 #include "world/links/smoothing/smoothing.h"
@@ -35,6 +36,7 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 		bool flat = world::table_column_of ( rows, in.types.position_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.rotation_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.scale_2d ) != TABLE_NO_COLUMN;
 		int32_t material = world::table_column_of ( rows, in.types.material_3d );
 		int32_t lit = world::table_column_of ( rows, in.types.lit_3d );
+		int32_t layered = world::table_column_of ( rows, in.types.view_layer );
 		uint32_t stamp = place.edits [ world::table_column_of ( rows, in.types.mesh_3d ) ];
 		bool recent = false;
 
@@ -43,6 +45,9 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 
 		if ( lit != TABLE_NO_COLUMN )
 			stamp += place.edits [ lit ];
+
+		if ( layered != TABLE_NO_COLUMN )
+			stamp += place.edits [ layered ];
 
 		if ( child ) {
 
@@ -180,6 +185,7 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 		spot.place [ 2 ] = placed.position.z;
 		spot.radius = stock::length ( placed.scale ) * 0.5f;
 		spot.shape = drawing_shape ( meshes [ r ].shape );
+		spot.layer = static_cast < uint8_t > ( framing_layer ( in, chunk.ids [ r ] ) );
 
 		for ( int32_t c = 0; c < 3; c++ ) {
 

@@ -1,4 +1,5 @@
 #include "play/drawing/drawing.h"
+#include "play/framing/framing.h"
 #include "play/photometry/photometry.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
@@ -319,6 +320,7 @@ play::drawing_frame play::drawing_frame_of ( const drawing_camera& camera, float
 	made.scale = camera.height > 0.0f ? height / camera.height : 1.0f;
 	made.width = width;
 	made.height = height;
+	made.sees = camera.sees;
 
 	if ( camera.pixels > 0.0f && camera.height > 0.0f ) {
 
@@ -502,6 +504,7 @@ play::drawing_camera play::drawing_find_camera ( world::world& in ) {
 			found.x = placed.position.x;
 			found.y = placed.position.y;
 			found.height = height > 0.0f ? height : DRAWING_HEIGHT;
+			found.sees = framing_sees ( in, one );
 			best = key;
 			any = true;
 
@@ -732,6 +735,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 		out.post.lens.half_high = 0.0f;
 
 	out.camera = from.key + 1;
+	out.sees = framing_sees ( in, from.one );
 
 }
 
@@ -839,19 +843,20 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	out.post = eye.post;
 	out.camera = eye.camera;
 	drawing_light ( in, eye.place, eye.photo, out.light );
+	out.light.sees = eye.sees;
 	drawing_shared_gather ( in, out.shared );
 	drawing_wind_read ( in, out.wind );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
 	out.standing = &standing;
-	drawing_files_gather ( in, eye.place, out.items );
-	sloshing_gather ( in, eye.place, out.items );
-	finishing_gather ( in, eye.place, out.items );
-	rope_looks_gather ( in, eye.place, out.items );
-	drape_looks_gather ( in, eye.place, out.items );
-	pour_looks_gather ( in, eye.place, out.items );
-	break_looks_gather ( in, eye.place, out.items );
-	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
-	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, out.items );
+	drawing_files_gather ( in, eye.place, eye.sees, out.items );
+	sloshing_gather ( in, eye.place, eye.sees, out.items );
+	finishing_gather ( in, eye.place, eye.sees, out.items );
+	rope_looks_gather ( in, eye.place, eye.sees, out.items );
+	drape_looks_gather ( in, eye.place, eye.sees, out.items );
+	pour_looks_gather ( in, eye.place, eye.sees, out.items );
+	break_looks_gather ( in, eye.place, eye.sees, out.items );
+	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
+	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );
 
 }
 
@@ -871,9 +876,9 @@ void play::drawing_item_place ( world::world& in, world::entity one, const stock
 
 }
 
-void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, stock::list < graphics::mesh_item >& out ) {
+void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
-	flats_gather ( in, origin, out );
+	flats_gather ( in, origin, sees, out );
 
 	if ( in.types.sprite_3d < 0 )
 		return;
@@ -887,7 +892,7 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 
 			world::entity one = chunk.ids [ r ];
 
-			if ( !world::world_shown ( in, one ) )
+			if ( !framing_shown ( in, one, sees ) )
 				continue;
 
 			lathe::sprite_3d sprite;
@@ -932,7 +937,7 @@ double play::drawing_seconds ( world::world& in, double fallback ) {
 
 }
 
-void play::drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, stock::list < graphics::mesh_item >& out ) {
+void play::drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	if ( in.types.particles_3d < 0 )
 		return;
@@ -951,7 +956,7 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 
 			world::cells_read ( in, one, in.types.particles_3d, particles );
 
-			if ( !particles.playing || !world::world_shown ( in, one ) )
+			if ( !particles.playing || !framing_shown ( in, one, sees ) )
 				continue;
 
 			stock::bytes_copy ( made.start, &particles.start, 16 );
@@ -1085,7 +1090,7 @@ void play::drawing_sprite_place ( const world::placed_transform& placed, const s
 
 }
 
-void play::drawing_files_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+void play::drawing_files_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	if ( in.types.model_3d < 0 )
 		return;
@@ -1105,7 +1110,7 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			world::cells_read ( in, one, in.types.model_3d, model );
 			item.file = stock::name ( world::cells_text ( in, model.path ) );
 
-			if ( item.file.empty ( ) || !world::world_shown ( in, one ) )
+			if ( item.file.empty ( ) || !framing_shown ( in, one, sees ) )
 				continue;
 
 			if ( world::cells_read ( in, one, in.types.mesh_3d, mesh ) )
@@ -1158,11 +1163,11 @@ bool play::drawing_material ( const world::world& in, world::entity one, graphic
 
 }
 
-bool play::drawing_solid_read ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& out ) {
+bool play::drawing_solid_read ( world::world& in, world::entity one, const stock::vector3d& origin, uint32_t sees, graphics::mesh_item& out ) {
 
 	lathe::mesh_3d mesh;
 
-	if ( world::world_has ( in, one, in.types.model_3d ) || !world::cells_read ( in, one, in.types.mesh_3d, mesh ) || !world::world_shown ( in, one ) )
+	if ( world::world_has ( in, one, in.types.model_3d ) || !world::cells_read ( in, one, in.types.mesh_3d, mesh ) || !framing_shown ( in, one, sees ) )
 		return false;
 
 	out.shape = drawing_shape ( mesh.shape );

@@ -1,4 +1,5 @@
 #include "play/lineup/lineup.h"
+#include "play/framing/framing.h"
 #include "animation/skins/skins.h"
 #include "world/links/smoothing/smoothing.h"
 #include "world/links/transforms/transforms.h"
@@ -26,7 +27,7 @@ void play::lineup_clear ( lineup_state& state ) {
 void play::lineup_update ( lineup_state& state, world::world& in, const drawing_frame& frame ) {
 
 	float affine [ 6 ] = { };
-	bool anew = state.edition != in.edition || in.shown;
+	bool anew = state.edition != in.edition || in.shown || state.frame.sees != frame.sees || ( frame.sees != LATHE_LAYERS_ALL && framing_moved ( in, state.tick ) );
 
 	if ( anew )
 		lineup_clear ( state );
@@ -157,7 +158,7 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 
 		for ( int32_t r = 0; r < count; r++ )
 			for ( int32_t k = 0; k < LINEUP_KINDS; k++ )
-				if ( mine.shows [ k ] != TABLE_NO_COLUMN && world::world_shown ( in, ids [ r ] ) )
+				if ( mine.shows [ k ] != TABLE_NO_COLUMN && framing_shown ( in, ids [ r ], state.frame.sees ) )
 					lineup_row ( state, in, k, ids [ r ], index, c, r );
 
 	}

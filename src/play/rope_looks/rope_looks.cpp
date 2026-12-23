@@ -1,4 +1,5 @@
 #include "play/rope_looks/rope_looks.h"
+#include "play/framing/framing.h"
 #include "play/roping/roping.h"
 #include "play/strands/strands.h"
 #include "gpu/formats/formats.h"
@@ -7,7 +8,7 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::rope_looks_gather ( const world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+void play::rope_looks_gather ( const world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	stock::list < world::entity > ropes;
 	stock::list < strand > all;
@@ -22,7 +23,7 @@ void play::rope_looks_gather ( const world::world& in, const stock::vector3d& or
 		lathe::rope_3d what;
 		graphics::mesh_item item;
 
-		if ( !world::world_shown ( in, one ) )
+		if ( !framing_shown ( in, one, sees ) )
 			continue;
 
 		stock::bytes_copy ( &what, world::world_read ( in, one, in.types.rope_3d ), sizeof ( what ) );
@@ -86,7 +87,7 @@ void play::rope_looks_flat ( const world::world& in, const drawing_frame& view, 
 		lathe::rope_2d what;
 		lathe::shape made;
 
-		if ( !world::world_shown ( in, one ) )
+		if ( !framing_shown ( in, one, view.sees ) )
 			continue;
 
 		stock::bytes_copy ( &what, world::world_read ( in, one, in.types.rope_2d ), sizeof ( what ) );

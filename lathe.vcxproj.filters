@@ -3184,6 +3184,9 @@
     <Filter Include="src\play\forming">
       <UniqueIdentifier>{C704E527-8FC2-F803-FBAE-6690DCB7B608}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\framing">
+      <UniqueIdentifier>{1D5D8381-CDFF-6597-A0AD-4C5DC3F0660C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\gesturing">
       <UniqueIdentifier>{5CA5F31B-9113-F028-86B5-589F01AB1303}</UniqueIdentifier>
     </Filter>
@@ -4611,6 +4614,9 @@
     </Filter>
     <Filter Include="src\tests\forming_tests">
       <UniqueIdentifier>{B807A7E8-279E-84B7-9988-BA4B17D56FA2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\framing_tests">
+      <UniqueIdentifier>{9626516C-2E9C-BBCC-FA06-AA830FB87710}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\function_name_tests">
       <UniqueIdentifier>{39341AF6-C359-0E31-F907-20CA97E52B9E}</UniqueIdentifier>
@@ -9294,6 +9300,9 @@
     <ClCompile Include="src\play\forming\forming.cpp">
       <Filter>src\play\forming</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\framing\framing.cpp">
+      <Filter>src\play\framing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\gesturing\gesturing.cpp">
       <Filter>src\play\gesturing</Filter>
     </ClCompile>
@@ -10565,6 +10574,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\forming_tests\forming_tests.cpp">
       <Filter>src\tests\forming_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\framing_tests\framing_tests.cpp">
+      <Filter>src\tests\framing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp">
       <Filter>src\tests\function_name_tests</Filter>
@@ -15263,6 +15275,9 @@
     <ClInclude Include="src\play\forming\forming.h">
       <Filter>src\play\forming</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\framing\framing.h">
+      <Filter>src\play\framing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\gesturing\gesturing.h">
       <Filter>src\play\gesturing</Filter>
     </ClInclude>
@@ -16579,6 +16594,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\forming_tests\forming_tests.h">
       <Filter>src\tests\forming_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\framing_tests\framing_tests.h">
+      <Filter>src\tests\framing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h">
       <Filter>src\tests\function_name_tests</Filter>

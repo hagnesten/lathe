@@ -101,6 +101,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `family`, `family_facts`, `placed` | A parameter of any system: the `parent`, `children` and `top` of an entity, and `where` it is in the world; see [world.md](world.md#parents-and-children) |
 | `tags` | A parameter of any system: `has ( entity, name )`, `first ( name )`, `count ( name )`, and `all ( name )` to walk every entity with a tag of the project; see [world.md](world.md#tags) |
 | `follow` | Keeps an entity beside, turned like or facing up to four others; see [world.md](world.md#following-other-entities) |
+| `view_layer`, `camera_layers` | The layer an entity is drawn on (`layer`), and the layers a camera draws (`draws`, one bit each, `LATHE_LAYERS_ALL` for all of them); see [play.md](play.md#what-each-camera-draws) |
 | `switched_off`, `resting` | The tags of an entity that is off, and of everything off with it; see [world.md](world.md#turning-entities-off) |
 | `events < type >`, `emit < type >` | Reading last phase's events, and sending one |
 | `resource < type > ( context, write )` | A world resource |

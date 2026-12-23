@@ -9,6 +9,7 @@
 #define BATCH_PLANES 6
 #define BATCH_MATERIALS_MOST 1024
 #define BATCH_ERROR_PIXELS 0.25f
+#define BATCH_LAYERS_ALL 0xffffffffu
 
 namespace graphics {
 
@@ -20,6 +21,7 @@ namespace graphics {
 		float radius = 0.0f;
 		solid shape = solid::CUBE;
 		int16_t material = 0;
+		uint8_t layer = 0;
 
 	};
 
@@ -66,6 +68,7 @@ namespace graphics {
 		float slack_far = 0.0f;
 		float reach = 0.0f;
 		float flatness [ SOLIDS_LEVELS ] = { };
+		uint32_t sees = BATCH_LAYERS_ALL;
 
 	};
 

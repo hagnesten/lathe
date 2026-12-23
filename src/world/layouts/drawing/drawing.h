@@ -184,6 +184,20 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::view_layer > [ ] = {
+
+		ROWS_FIELD ( lathe::view_layer, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The layer it is drawn on, 0 to 31; a camera whose camera_layers leaves the layer out does not draw it or its shadow" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::camera_layers > [ ] = {
+
+		ROWS_FIELD ( lathe::camera_layers, draws, .layers = field_layers::MANY, .tip = "The layers this camera draws; anything without a view_layer is on layer 0" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::wind_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::wind_3d, strength, .least = 0.0, .most = 10.0, .tip = "Multiplies how far materials with sway lean; it blows where the entity faces" ),

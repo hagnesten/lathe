@@ -86,6 +86,7 @@ namespace graphics {
 		const float* eye = nullptr;
 		float pixels_high = 0.0f;
 		float reach = 0.0f;
+		uint32_t sees = BATCH_LAYERS_ALL;
 		bool shadow = false;
 
 	};

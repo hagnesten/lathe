@@ -966,6 +966,7 @@ SOURCES = \
 	src/play/flattening/silhouettes/silhouettes.cpp \
 	src/play/following/following.cpp \
 	src/play/forming/forming.cpp \
+	src/play/framing/framing.cpp \
 	src/play/gesturing/gesturing.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/heights/heights.cpp \
@@ -1390,6 +1391,7 @@ SOURCES = \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/forming_tests/forming_tests.cpp \
+	src/tests/framing_tests/framing_tests.cpp \
 	src/tests/function_name_tests/function_name_tests.cpp \
 	src/tests/gathering_tests/gathering_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
@@ -2970,6 +2972,7 @@ HEADERS = \
 	src/play/flattening/silhouettes/silhouettes.h \
 	src/play/following/following.h \
 	src/play/forming/forming.h \
+	src/play/framing/framing.h \
 	src/play/gesturing/gesturing.h \
 	src/play/hearing/hearing.h \
 	src/play/heights/heights.h \
@@ -3409,6 +3412,7 @@ HEADERS = \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/forming_tests/forming_tests.h \
+	src/tests/framing_tests/framing_tests.h \
 	src/tests/function_name_tests/function_name_tests.h \
 	src/tests/gathering_tests/gathering_tests.h \
 	src/tests/generator_tests/generator_tests.h \

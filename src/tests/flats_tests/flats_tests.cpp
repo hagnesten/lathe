@@ -243,7 +243,7 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 
 	world::entity map = flats_map ( game, 2.0, 0.0, -1.0, "sheet.png", 3, 0.0f );
 
-	play::flats_gather ( game, origin, items );
+	play::flats_gather ( game, origin, LATHE_LAYERS_ALL, items );
 
 	bool laid = items.count ( ) == 3;
 
@@ -270,7 +270,7 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 	stock::bytes_copy ( flat, &thick, 4 );
 	stock::bytes_copy ( flat + 4, &layers, 4 );
 	items.clear ( );
-	play::flats_gather ( game, origin, items );
+	play::flats_gather ( game, origin, LATHE_LAYERS_ALL, items );
 
 	stock::matrix4 back;
 	stock::matrix4 face;
@@ -288,7 +288,7 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 	world::store_text_set ( game.data, named, "height.png" );
 	stock::bytes_copy ( world::world_write ( game, map, game.types.flat_3d ) + 8, &named, 8 );
 	items.clear ( );
-	play::flats_gather ( game, origin, items );
+	play::flats_gather ( game, origin, LATHE_LAYERS_ALL, items );
 	report.expect ( items [ 2 ].picture == "sheet.png#flat=0,4,2,2,4,height.png" && items [ 0 ].picture == "sheet.png#flat=0,4,2,0,1", "with a height map each slice above the back one keeps only what is raised that high" );
 
 	world::entity sprite = world::world_create ( game );
@@ -304,7 +304,7 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 	stock::bytes_copy ( world::world_add ( game, sprite, game.types.flat_3d ), &card, sizeof ( card ) );
 	world::world_remove ( game, map, game.types.flat_3d );
 	items.clear ( );
-	play::flats_gather ( game, origin, items );
+	play::flats_gather ( game, origin, LATHE_LAYERS_ALL, items );
 
 	stock::matrix4 model;
 

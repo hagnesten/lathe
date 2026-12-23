@@ -1,4 +1,5 @@
 #include "play/break_looks/break_looks.h"
+#include "play/framing/framing.h"
 #include "gpu/formats/formats.h"
 #include "play/drawing/drawing.h"
 #include "play/enclosing/enclosing.h"
@@ -9,7 +10,7 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::break_looks_gather ( const world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+void play::break_looks_gather ( const world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	stock::list < world::entity > all;
 
@@ -25,7 +26,7 @@ void play::break_looks_gather ( const world::world& in, const stock::vector3d& o
 		stock::transform shaped;
 		graphics::mesh_item item;
 
-		if ( !world::world_shown ( in, one ) || !breaking_look_up ( in, one, placed.scale, what ) || !breaking_cut ( what ) )
+		if ( !framing_shown ( in, one, sees ) || !breaking_look_up ( in, one, placed.scale, what ) || !breaking_cut ( what ) )
 			continue;
 
 		float size = 1.0f;

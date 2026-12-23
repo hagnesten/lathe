@@ -311,7 +311,7 @@ void tests::liquids_are_drawn_from_the_world ( check& report ) {
 	world::cells_write ( game, one, game.types.position, place );
 	play::sloshing_tick ( game, 1.0f / 64.0f );
 	play::solids_gather ( game, kept );
-	play::sloshing_gather ( game, { }, items );
+	play::sloshing_gather ( game, { }, LATHE_LAYERS_ALL, items );
 
 	if ( report.expect ( graphics::batches_count ( kept ) == 1 && items.count ( ) == 1, "a mesh that holds liquid is drawn once, apart from the kept solids" ) )
 		report.expect ( items [ 0 ].liquid && items [ 0 ].fill == 0.7f && items [ 0 ].lean [ 0 ] > 0.02f && items [ 0 ].lean [ 1 ] == 0.0f && items [ 0 ].top [ 3 ] == 0.5f && items [ 0 ].material == stock::name ( "wine.material" ), "with its level, its lean after a push, its top and its material" );
@@ -323,7 +323,7 @@ void tests::liquids_are_drawn_from_the_world ( check& report ) {
 
 	play::sloshing_tick ( game, 1.0f / 64.0f );
 	items.clear ( );
-	play::sloshing_gather ( game, { }, items );
+	play::sloshing_gather ( game, { }, LATHE_LAYERS_ALL, items );
 	report.expect ( items [ 0 ].lean [ 0 ] == 0.0f && liquids_edits ( game ) == edits, "left alone it comes to rest, and is written no more" );
 
 }

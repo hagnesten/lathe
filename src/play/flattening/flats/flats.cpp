@@ -1,4 +1,5 @@
 #include "play/flattening/flats/flats.h"
+#include "play/framing/framing.h"
 #include "play/drawing/drawing.h"
 #include "play/tiling/tiling.h"
 #include "graphics/slices/slices.h"
@@ -53,7 +54,7 @@ void play::flats_depth ( const world::world& in, world::entity one, const world:
 
 }
 
-void play::flats_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+void play::flats_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	if ( in.types.flat_3d < 0 )
 		return;
@@ -69,7 +70,7 @@ void play::flats_gather ( world::world& in, const stock::vector3d& origin, stock
 			lathe::flat_3d flat;
 			stock::text relief;
 
-			if ( !world::world_shown ( in, one ) || !flats_read ( in, one, flat, relief ) )
+			if ( !framing_shown ( in, one, sees ) || !flats_read ( in, one, flat, relief ) )
 				continue;
 
 			world::placed_transform placed = drawing_place ( in, one );

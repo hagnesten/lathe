@@ -11,7 +11,7 @@
 
 namespace play {
 
-	void break_looks_gather ( const world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
+	void break_looks_gather ( const world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
 	void break_looks_thing ( const world::world& in, const break_thing& what, graphics::mesh_item item, stock::list < graphics::mesh_item >& out );
 

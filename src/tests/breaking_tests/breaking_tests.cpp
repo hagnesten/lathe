@@ -495,7 +495,7 @@ void tests::breaking_draws_every_piece_once ( check& report ) {
 	report.expect ( !wall.valid ( ), "a whole wall is drawn as what it is" );
 	breaking_ball ( game, { 0.0, 1.8, 1.5 }, 20.0f, { 0.0f, 0.0f, -20.0f } );
 	bodies_run ( bench.bodies, 20 );
-	play::break_looks_gather ( game, { }, items );
+	play::break_looks_gather ( game, { }, LATHE_LAYERS_ALL, items );
 
 	if ( !report.expect ( !items.empty ( ) && items [ 0 ].sheet.get ( ), "a broken one by its pieces" ) )
 		return;

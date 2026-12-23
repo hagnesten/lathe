@@ -32,6 +32,7 @@ namespace play {
 		float shift [ 2 ] = { };
 		float part [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
 		uint64_t camera = 0;
+		uint32_t sees = LATHE_LAYERS_ALL;
 
 	};
 
@@ -64,6 +65,7 @@ namespace play {
 		float height = DRAWING_HEIGHT;
 		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		float pixels = 0.0f;
+		uint32_t sees = LATHE_LAYERS_ALL;
 
 	};
 
@@ -87,6 +89,7 @@ namespace play {
 		float width = 0.0f;
 		float height = 0.0f;
 		bool snap = false;
+		uint32_t sees = LATHE_LAYERS_ALL;
 
 	};
 
@@ -124,15 +127,15 @@ namespace play {
 
 	void drawing_item_place ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& item );
 
-	void drawing_files_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
+	void drawing_files_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
-	void drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, stock::list < graphics::mesh_item >& out );
+	void drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
 	void drawing_sprite_place ( const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item );
 
 	double drawing_seconds ( world::world& in, double fallback );
 
-	void drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, stock::list < graphics::mesh_item >& out );
+	void drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
 	void drawing_emitter_spawn ( const drawing_emitter& made, const stock::vector3d& origin, const stock::vector3& forward, double now, stock::list < graphics::mesh_item >& out );
 
@@ -140,7 +143,7 @@ namespace play {
 
 	bool drawing_material ( const world::world& in, world::entity one, graphics::mesh_item& item );
 
-	bool drawing_solid_read ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& out );
+	bool drawing_solid_read ( world::world& in, world::entity one, const stock::vector3d& origin, uint32_t sees, graphics::mesh_item& out );
 
 	void drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item );
 
