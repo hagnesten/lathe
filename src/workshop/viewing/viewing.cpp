@@ -13,6 +13,7 @@
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/interface/interface.h"
 #include "workshop/views/layers/layers.h"
+#include "workshop/views/log/log.h"
 #include "workshop/views/machine/machine.h"
 #include "workshop/views/material/material.h"
 #include "workshop/views/mixer/mixer.h"
@@ -70,7 +71,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::RIG, "rig", "Rig", gui::glyph::CURVE, view_home::MIDDLE, views_wiring },
 	{ dock_view::ROVE, "rove", "Rove", gui::glyph::MOVE, view_home::MIDDLE, views_roving },
 	{ dock_view::MATERIAL, "material", "Material", gui::glyph::BUCKET, view_home::MIDDLE, views_material },
-	{ dock_view::GRAPH, "graph", "Material Graph", gui::glyph::SHADER, view_home::MIDDLE, views_graph }
+	{ dock_view::GRAPH, "graph", "Material Graph", gui::glyph::SHADER, view_home::MIDDLE, views_graph },
+	{ dock_view::LOG, "log", "Log", gui::glyph::SPEECH, view_home::BELOW, views_log }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

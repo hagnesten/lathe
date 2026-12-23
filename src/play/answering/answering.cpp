@@ -43,7 +43,9 @@ void play::answering_run ( play_state& state ) {
 	tools::mark_scope running ( "ahead", tools::mark_group::TICK );
 
 	hearing_begin ( state.hearing, state.ticks + 1, hearing_moment::AHEAD );
+	state.telling.quiet = true;
 	world::ahead_run ( state.ahead, state.plan, *state.in );
+	state.telling.quiet = false;
 	state.hearing.moment = hearing_moment::FRAME;
 	world::smoothing_exact ( state.smooth, state.ahead.moved );
 	state.lineup.edition = 0;

@@ -18,6 +18,7 @@ namespace tests {
 		lathe::online_request asked;
 		stock::text right;
 		stock::text marked;
+		stock::text reported;
 		float last_size = 0.0f;
 		float pitch = 0.0f;
 		stock::text words;
@@ -38,6 +39,8 @@ namespace tests {
 	void driver_record_online ( void* given, const lathe::online_request& one );
 
 	void driver_record_mark ( void* given, const char* name, float before, float after );
+
+	void driver_record_report ( void* given, const code::module_report& one );
 
 	bool driver_record_seat ( void* given, const lathe::seat_request& one );
 

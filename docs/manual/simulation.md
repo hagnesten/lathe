@@ -71,6 +71,34 @@ void pause_game ( const lathe::input& given, lathe::flow& game ) {
 
 The test `timing_games_pause_and_slow_themselves` covers it.
 
+## Writing to the log
+
+A system that takes a `lathe::report` can say what it does. It works in every phase and does not keep the system from running beside others:
+
+```cpp
+[[lathe::system ( tick )]]
+void collect ( lathe::query < const lathe::position&, const coin& > coins, purse& held, lathe::report log );
+
+void game::collect ( lathe::query < const lathe::position&, const coin& > coins, purse& held, lathe::report log ) {
+
+	log.note ( "picked up {} of {}", held.count, held.all );
+
+	if ( held.count > held.all )
+		log.fault ( "more coins than the level has" );
+
+}
+```
+
+There are four levels: `detail`, `note`, `warning` and `fault`. Each `{}` takes the next value: a number, a truth value, words, a text field, a vector or an entity, which is written by its name when it has one. A value with no `{}` follows the words, and `{{` and `}}` write a brace.
+
+Every line keeps its tick and the system that wrote it. Lines of one tick stand in the order of the systems, so the log reads the same on one core as on sixteen. A tick is told the first time it runs: going back and forward again, a prediction the server corrects and a press answered before its tick do not repeat its lines. Playing on from an earlier tick lets go of the lines after it. The log holds the newest 20,000 lines.
+
+The [Log view](editor.md#the-log) shows them. `lathe serve` prints notes, warnings and errors as they come, and with `--log file` a server and a shipped game write every line to a file, as one JSON record a line when the name ends in `.jsonl`:
+
+```
+{"tick":499,"level":"error","system":"game::doors","words":"no key for door 3"}
+```
+
 ## Drawing between ticks
 
 Frames rarely line up with ticks: at 20 ticks a second on a 144 Hz screen, seven frames show each tick. With `smooth` on, which is the default, the engine keeps where every entity with a `position` was at the start of the newest tick, and each frame draws it part of the way from there to where it is now, by how far the clock has got toward the next tick. Motion looks as smooth as the screen allows at any tick rate, at the cost of showing the world up to one tick late.

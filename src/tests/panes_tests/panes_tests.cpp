@@ -232,6 +232,95 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 
 }
 
+void tests::log_view_filters_and_reads ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	play::telling_line one;
+
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
+	workshop::shell_show ( made, workshop::dock_view::LOG );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Nothing yet" ) != nullptr, "an empty log says how to write to it" );
+
+	for ( int32_t i = 0; i < 500; i++ ) {
+
+		one.serial = ++made.play.telling.serial;
+		one.tick = i + 1;
+		one.level = i == 499 ? lathe::report_level::FAULT : i % 2 == 0 ? lathe::report_level::NOTE : lathe::report_level::DETAIL;
+		one.system = stock::text ( i == 499 ? "game::doors" : "game::coins" );
+		one.words = stock::writer ( ).add ( i == 499 ? "no key for door " : "coin " ).number ( i ).take ( );
+		made.play.telling.lines.push ( one );
+
+	}
+
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::BUTTON, "1 Error" ) && shell_node ( made, gui::node_kind::BUTTON, "0 Warnings" ) && shell_node ( made, gui::node_kind::BUTTON, "250 Notes" ) && shell_node ( made, gui::node_kind::BUTTON, "249 Details" ), "the bar counts each level" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "no key for door 499" ) && !shell_node ( made, gui::node_kind::TEXT, "coin 100" ), "the newest lines are in sight, and rows out of sight are not made" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "1 Error" );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.logbook.hidden [ 3 ] && !shell_node ( made, gui::node_kind::TEXT, "no key for door 499" ), "a level's button hides its lines" );
+	shell_click ( made, gui::node_kind::BUTTON, "1 Error" );
+	made.logbook.search = stock::text ( "DOORS" );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "no key for door 499" ) && !shell_node ( made, gui::node_kind::TEXT, "coin 498" ), "searching finds a system's lines too" );
+	made.logbook.search = stock::text ( "nothing like it" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No line matches" ) != nullptr, "and says when none match" );
+	made.logbook.search = stock::text ( );
+
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::BUTTON, "1 Error" );
+
+	report.expect ( found != nullptr, "the count of errors is back" );
+
+	if ( found ) {
+
+		gui::node target = *found;
+
+		shell_frame_at ( made, &target, false );
+		shell_frame_at ( made, &target, true );
+		one.serial = ++made.play.telling.serial;
+		one.level = lathe::report_level::FAULT;
+		one.tick = 501;
+		one.words = stock::text ( "no key for door 500" );
+		made.play.telling.lines.push ( one );
+		shell_frame_at ( made, &target, true );
+		shell_frame_at ( made, &target, false );
+		report.expect ( made.logbook.hidden [ 3 ], "a click counts when a line comes in during it" );
+		made.logbook.hidden [ 3 ] = false;
+		made.play.telling.lines.pop ( );
+
+	}
+
+	stock::writer said;
+
+	report.same ( shell_audit_notes ( made, 1920.0f, 1080.0f, said ), 0, said.get ( ) );
+	report.same ( shell_audit_notes ( made, 1100.0f, 700.0f, said ), 0, said.get ( ) );
+	report.expect ( shell_node ( made, gui::node_kind::BUTTON, "250" ) && !shell_node ( made, gui::node_kind::TEXT, "System" ), "a narrow view keeps the counts and leaves the system to the tip" );
+
+	const gui::node* line = shell_node ( made, gui::node_kind::TEXT, "no key for door 499" );
+	const gui::node* clear = shell_node ( made, gui::node_kind::BUTTON, "Clear the log" );
+
+	report.expect ( line && line->tip == "game::doors: no key for door 499" && line->width >= 200.0f, "the newest line stays in sight when the view shrinks, with room for its message" );
+	report.expect ( clear && clear->x + clear->width <= clear->clip_right, "and every button in sight" );
+
+	workshop::action_result read = workshop::actions_command ( *made.registry, *made.at, "play_log level=note last=2" );
+
+	report.expect ( read.fine && read.message == "tick 499, game::coins, note: coin 498\ntick 500, game::doors, error: no key for door 499", read.message.get ( ) );
+	report.expect ( !workshop::actions_command ( *made.registry, *made.at, "play_log side=\"player 9\"" ).fine, "and refuses a player who is not there" );
+	workshop::shell_act ( made, "play_log_clear" );
+	report.expect ( made.play.telling.lines.empty ( ), "clearing empties it" );
+
+}
+
 void tests::output_view_writes_builds_and_opens_lines ( check& report ) {
 
 	shell_bench bench;
@@ -565,6 +654,7 @@ void tests::panes_tests ( suite& into ) {
 	into.add ( "versioning_reads_status_and_diffs", versioning_reads_status_and_diffs );
 	into.add ( "versioning_runs_git_in_a_repository", versioning_runs_git_in_a_repository );
 	into.add ( "errors_view_filters_and_opens", errors_view_filters_and_opens );
+	into.add ( "log_view_filters_and_reads", log_view_filters_and_reads );
 	into.add ( "output_view_writes_builds_and_opens_lines", output_view_writes_builds_and_opens_lines );
 	into.add ( "references_action_and_view_find_uses", references_action_and_view_find_uses );
 	into.add ( "code_view_draws_suggestions_and_hints", code_view_draws_suggestions_and_hints );

@@ -11,6 +11,7 @@
 #include "code/live/screen/screen.h"
 #include "fonts/file/face/face.h"
 #include "play/session/session.h"
+#include "play/logging/logging.h"
 #include "match/online/online.h"
 #include "match/feeding/feeding.h"
 #include "play/delays/delays.h"
@@ -37,6 +38,7 @@ namespace ship {
 		stock::text trouble;
 		play::delay_watch presses;
 		match::match_feed feed;
+		play::log_file log;
 
 		player_state ( ) = default;
 

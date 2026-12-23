@@ -746,6 +746,17 @@ The Error List has a row for each problem: its mark, the message, the file and t
 
 The Output view shows the output from Build or from Lathe, picked above it. Build has one block per build: when it started, each problem as `file(line,column): level: message`, and how it ended, with the time and the counts. A double click on a problem's line opens it. Lathe is everything the editor said, as in the Console. Clear all empties the one shown; Build keeps its newest 4000 lines.
 
+### The Log
+
+![The Log tab under a game stopped at tick 240: details, a note and the error where the kite's line broke](../media/log.png)
+
+The Log view (`src/workshop/views/log`) lists what the game's code [wrote to its log](simulation.md#writing-to-the-log): the level, the tick, the system and the message. The buttons above it count the errors, warnings, notes and details and hide or show them, and the search field keeps the lines whose message or system holds the words. The list follows the newest line until it is scrolled up. In a narrow view the buttons show only their counts, and the pointer over a message tells its system. In a networked game the server and every player have a log each, picked on the right. The log stays when the game stops, until it is played again.
+
+| Action | Does |
+| --- | --- |
+| `play_log level=warning search=door last=20` | Returns the newest lines of the log, oldest first; `side="player 1"` reads a player's in a networked game |
+| `play_log_clear` | Empties the log |
+
 ### Find All References
 
 ![References for speed, grouped by file](../media/references.png)

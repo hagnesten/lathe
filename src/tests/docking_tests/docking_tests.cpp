@@ -16,7 +16,7 @@ int32_t tests::docking_group_of ( const workshop::dock_layout& layout, workshop:
 
 void tests::docking_moves_views_between_groups ( check& report ) {
 
-	const workshop::dock_view below [ ] = { workshop::dock_view::CONTENT, workshop::dock_view::CONSOLE, workshop::dock_view::ANIMATION, workshop::dock_view::ERRORS, workshop::dock_view::OUTPUT };
+	const workshop::dock_view below [ ] = { workshop::dock_view::CONTENT, workshop::dock_view::CONSOLE, workshop::dock_view::LOG, workshop::dock_view::ANIMATION, workshop::dock_view::ERRORS, workshop::dock_view::OUTPUT };
 	const workshop::dock_view closed [ ] = { workshop::dock_view::SHORTCUTS, workshop::dock_view::SETTINGS, workshop::dock_view::HISTORY, workshop::dock_view::REFERENCES, workshop::dock_view::CHANGES, workshop::dock_view::TABLE, workshop::dock_view::PROFILER, workshop::dock_view::LAYERS, workshop::dock_view::STATES, workshop::dock_view::MACHINE, workshop::dock_view::PRESETS, workshop::dock_view::TUTORIAL, workshop::dock_view::TURNED, workshop::dock_view::INTERFACE, workshop::dock_view::MIXER, workshop::dock_view::NETWORK, workshop::dock_view::SHARING, workshop::dock_view::ASSISTANT, workshop::dock_view::TONE, workshop::dock_view::WAVE, workshop::dock_view::RIG, workshop::dock_view::ROVE, workshop::dock_view::MATERIAL, workshop::dock_view::GRAPH };
 	workshop::dock_layout layout;
 	stock::text why;
@@ -41,7 +41,7 @@ void tests::docking_moves_views_between_groups ( check& report ) {
 
 	report.expect ( workshop::dock_move ( layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ), side, workshop::dock_side::MIDDLE, why ), why.get ( ) );
 	report.expect ( docking_group_of ( layout, workshop::dock_view::CONSOLE ) == side && workshop::dock_shown ( layout, side ) == static_cast < int32_t > ( workshop::dock_view::CONSOLE ), "a view dropped in the middle of a group becomes its last tab and is shown" );
-	report.expect ( layout.parts [ bottom ].views.count ( ) == 4 && workshop::dock_shown ( layout, bottom ) == static_cast < int32_t > ( workshop::dock_view::CONTENT ), "and leaves its old group" );
+	report.expect ( layout.parts [ bottom ].views.count ( ) == 5 && workshop::dock_shown ( layout, bottom ) == static_cast < int32_t > ( workshop::dock_view::CONTENT ), "and leaves its old group" );
 
 	workshop::dock_show ( layout, static_cast < int32_t > ( workshop::dock_view::HIERARCHY ) );
 	report.expect ( workshop::dock_is_shown ( layout, static_cast < int32_t > ( workshop::dock_view::HIERARCHY ) ) && !workshop::dock_is_shown ( layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ), "showing a view picks its tab" );
@@ -162,7 +162,7 @@ void tests::docking_writes_and_reads_workspaces ( check& report ) {
 
 	stock::text written ( out.out.get ( ), out.out.size ( ) );
 
-	report.expect ( written == "lathe workspace 1\nname \"Code\"\nsplit across first 240\ngroup 0 hierarchy\nsplit across second 360\nsplit stacked second 300\ngroup 0 code scene game\ngroup 0 errors output console ship content\ngroup 0 inspector changes\n", written.get ( ) );
+	report.expect ( written == "lathe workspace 1\nname \"Code\"\nsplit across first 240\ngroup 0 hierarchy\nsplit across second 360\nsplit stacked second 300\ngroup 0 code scene game\ngroup 0 errors output console log ship content\ngroup 0 inspector changes\n", written.get ( ) );
 	report.expect ( workshop::dock_read ( written.get ( ), written.size ( ), back, why ), why.get ( ) );
 	report.expect ( workshop::dock_same ( layout, back ), "a workspace reads back the same" );
 

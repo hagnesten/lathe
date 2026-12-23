@@ -69,6 +69,7 @@ namespace code {
 		SEATS,
 		WEB,
 		REPLAY,
+		REPORT,
 		ASSETS,
 		RAYS,
 		RANDOM,

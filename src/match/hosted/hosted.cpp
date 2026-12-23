@@ -65,12 +65,14 @@ bool match::hosted_tick ( hosted& of, int64_t now ) {
 	play::hearing_begin ( of.play.hearing, of.server.tick + 1, play::hearing_moment::TICK );
 	play::hearing_pass ( of.play.hearing, of.server.step );
 
-	if ( net::server_side_tick ( of.server, now ) )
-		return true;
+	bool fine = net::server_side_tick ( of.server, now );
 
-	of.play.problem = of.server.problem;
+	play::telling_ran ( of.play.telling, *of.play.in );
 
-	return false;
+	if ( !fine )
+		of.play.problem = of.server.problem;
+
+	return fine;
 
 }
 

@@ -53,9 +53,15 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		out.add ( "the game cannot start: " ).add ( why ).letter ( '\n' );
 
+	} else if ( const char* log = option_value ( arguments, "--log" ); log && !state->game.server && !option_given ( arguments, "--serve" ) && !play::logging_open ( state->log, stock::text ( log ), why ) ) {
+
+		out.add ( why ).letter ( '\n' );
+
 	} else if ( check > 0 || shot ) {
 
 		bool fine = ship::player_ticks ( *state, check, nullptr );
+
+		play::logging_put ( state->log, state->play.telling );
 
 		if ( fine )
 			out.add ( state->game.name ).add ( ": tick " ).number ( state->play.ticks ).add ( ", world hash " ).hex ( ship::player_hash ( *state ), 16 ).letter ( '\n' );
@@ -234,6 +240,8 @@ bool program::running_step ( running_turn& of, int64_t now ) {
 
 	if ( world::world* shown_world = match::online_shown ( state.online ).in )
 		match::feeding_update ( state.feed, *shown_world, now );
+
+	play::logging_put ( state.log, match::online_shown ( state.online ).telling );
 
 	if ( state.online.served )
 		dedicated_code ( state.online.served->server.link.wire.through, of.shared );

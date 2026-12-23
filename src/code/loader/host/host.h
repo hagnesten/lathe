@@ -67,6 +67,18 @@ namespace code {
 
 	};
 
+	struct module_report {
+
+		lathe::report_level level = lathe::report_level::NOTE;
+		const char* words = nullptr;
+		const lathe::report_value* given = nullptr;
+		int32_t count = 0;
+		const char* system = nullptr;
+		const world::system_context* from = nullptr;
+		int32_t block = 0;
+
+	};
+
 	struct module_output {
 
 		void* given = nullptr;
@@ -108,6 +120,8 @@ namespace code {
 		bool ( *web_ask ) ( void* desk, lathe::web_act act, int32_t& number, const lathe::web_request* request, lathe::web_answer* out ) = nullptr;
 		void* recorder = nullptr;
 		void ( *mark ) ( void* recorder, const char* name, float before, float after ) = nullptr;
+		void* teller = nullptr;
+		void ( *report ) ( void* teller, const module_report& one ) = nullptr;
 		int32_t ( *microphone_ask ) ( void* listener, const lathe::microphone_request& one, lathe::microphone_facts* facts ) = nullptr;
 		int32_t ( *osc_ask ) ( void* listener, const lathe::osc_request& one ) = nullptr;
 		void ( *sound_look ) ( void* listener, lathe::sound_facts& facts ) = nullptr;
@@ -240,6 +254,8 @@ namespace code {
 	bool module_seat_ask ( lathe::context* at, const lathe::seat_request* request );
 
 	void module_replay_mark ( lathe::context* at, const char* name, float before, float after );
+
+	void module_report_say ( lathe::context* at, lathe::report_level level, const char* words, const lathe::report_value* given, int32_t count );
 
 	int32_t module_microphone_ask ( lathe::context* at, const lathe::microphone_request* request, lathe::microphone_facts* facts );
 

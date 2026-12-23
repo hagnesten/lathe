@@ -103,6 +103,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	match::match_game game;
 
 	networking_end ( of );
+	of.told.clear ( );
 	world::binary_write ( authored, game.world );
 	game.authored = &authored;
 	game.modules = modules;
@@ -298,7 +299,22 @@ bool workshop::networking_again ( network_play& of, const world::world& authored
 
 }
 
+void workshop::networking_keep_logs ( network_play& of ) {
+
+	if ( !of.running )
+		return;
+
+	of.told.clear ( );
+	of.told.push ( { stock::text ( "Server" ), of.served->play.telling.lines } );
+
+	for ( int32_t i = 0; i < of.guests.count ( ); i++ )
+		of.told.push ( { stock::writer ( ).add ( "Player " ).number ( i + 1 ).take ( ), of.guests [ i ]->play->telling.lines } );
+
+}
+
 void workshop::networking_end ( network_play& of ) {
+
+	networking_keep_logs ( of );
 
 	for ( match::joined* guest : of.guests ) {
 

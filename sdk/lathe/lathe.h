@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 16u
+#define LATHE_SDK_VERSION 19u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -2432,6 +2432,101 @@ namespace lathe {
 
 	};
 
+	enum class report_level : uint8_t {
+
+		DETAIL,
+		NOTE,
+		WARNING,
+		FAULT
+
+	};
+
+	enum class report_kind : uint8_t {
+
+		NOTHING,
+		SWITCH,
+		WHOLE,
+		NATURAL,
+		SINGLE,
+		NUMBER,
+		WORDS,
+		TEXT,
+		ENTITY,
+		PLACE
+
+	};
+
+	struct report_value {
+
+		report_kind kind = report_kind::NOTHING;
+		int32_t count = 0;
+		int64_t whole = 0;
+		double number = 0.0;
+		const char* words = nullptr;
+		text kept;
+		entity which;
+		double place [ 3 ] = { 0.0, 0.0, 0.0 };
+
+		report_value ( ) = default;
+
+		report_value ( bool value ) : kind ( report_kind::SWITCH ), whole ( value ? 1 : 0 ) {
+
+		}
+
+		report_value ( int32_t value ) : kind ( report_kind::WHOLE ), whole ( value ) {
+
+		}
+
+		report_value ( uint32_t value ) : kind ( report_kind::WHOLE ), whole ( value ) {
+
+		}
+
+		report_value ( int64_t value ) : kind ( report_kind::WHOLE ), whole ( value ) {
+
+		}
+
+		report_value ( uint64_t value ) : kind ( report_kind::NATURAL ), whole ( static_cast < int64_t > ( value ) ) {
+
+		}
+
+		report_value ( float value ) : kind ( report_kind::SINGLE ), number ( static_cast < double > ( value ) ) {
+
+		}
+
+		report_value ( double value ) : kind ( report_kind::NUMBER ), number ( value ) {
+
+		}
+
+		report_value ( const char* value ) : kind ( report_kind::WORDS ), words ( value ) {
+
+		}
+
+		report_value ( const text& value ) : kind ( report_kind::TEXT ), kept ( value ) {
+
+		}
+
+		report_value ( entity value ) : kind ( report_kind::ENTITY ), which ( value ) {
+
+		}
+
+		report_value ( const vector2& value ) : kind ( report_kind::PLACE ), count ( 2 ), place { static_cast < double > ( value.x ), static_cast < double > ( value.y ), 0.0 } {
+
+		}
+
+		report_value ( const vector3& value ) : kind ( report_kind::PLACE ), count ( 3 ), place { static_cast < double > ( value.x ), static_cast < double > ( value.y ), static_cast < double > ( value.z ) } {
+
+		}
+
+		report_value ( const vector2d& value ) : kind ( report_kind::PLACE ), count ( 2 ), place { value.x, value.y, 0.0 } {
+
+		}
+
+		report_value ( const vector3d& value ) : kind ( report_kind::PLACE ), count ( 3 ), place { value.x, value.y, value.z } {
+
+		}
+
+	};
+
 	struct ui_result {
 
 		bool clicked = false;
@@ -2608,6 +2703,7 @@ namespace lathe {
 		void ( *bus_look ) ( context* at, const char* bus, bus_facts* facts ) = nullptr;
 		int32_t ( *block_add ) ( registry* into, const block_info* info ) = nullptr;
 		int32_t ( *osc_ask ) ( context* at, const osc_request* request ) = nullptr;
+		void ( *report_say ) ( context* at, report_level level, const char* words, const report_value* given, int32_t count ) = nullptr;
 
 	};
 
@@ -3842,6 +3938,50 @@ namespace lathe {
 
 			if ( at->calls->replay_mark )
 				at->calls->replay_mark ( at, name, before, after );
+
+		}
+
+	};
+
+	struct report {
+
+		context* at = nullptr;
+
+		template < typename... kinds >
+		void say ( report_level level, const char* words, const kinds&... given ) const {
+
+			const report_value values [ sizeof... ( kinds ) + 1 ] = { report_value ( given )..., report_value ( ) };
+
+			if ( at->calls->report_say )
+				at->calls->report_say ( at, level, words, values, static_cast < int32_t > ( sizeof... ( kinds ) ) );
+
+		}
+
+		template < typename... kinds >
+		void detail ( const char* words, const kinds&... given ) const {
+
+			say ( report_level::DETAIL, words, given... );
+
+		}
+
+		template < typename... kinds >
+		void note ( const char* words, const kinds&... given ) const {
+
+			say ( report_level::NOTE, words, given... );
+
+		}
+
+		template < typename... kinds >
+		void warning ( const char* words, const kinds&... given ) const {
+
+			say ( report_level::WARNING, words, given... );
+
+		}
+
+		template < typename... kinds >
+		void fault ( const char* words, const kinds&... given ) const {
+
+			say ( report_level::FAULT, words, given... );
 
 		}
 

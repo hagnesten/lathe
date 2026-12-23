@@ -65,6 +65,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.web_ask = module_web_ask;
 	host.calls.seat_ask = module_seat_ask;
 	host.calls.replay_mark = module_replay_mark;
+	host.calls.report_say = module_report_say;
 	host.calls.asset_find = module_asset_find;
 	host.calls.asset_path = module_asset_path;
 	host.calls.microphone_ask = module_microphone_ask;
@@ -739,6 +740,27 @@ void code::module_replay_mark ( lathe::context* at, const char* name, float befo
 
 	if ( out && out->mark && name )
 		out->mark ( out->recorder, name, before, after );
+
+}
+
+void code::module_report_say ( lathe::context* at, lathe::report_level level, const char* words, const lathe::report_value* given, int32_t count ) {
+
+	module_output* out = module_output_of ( at );
+	module_report one;
+
+	if ( !out || !out->report || !words )
+		return;
+
+	const module_bridge* bridge = module_bridge_of ( at );
+
+	one.level = level;
+	one.words = words;
+	one.given = given;
+	one.count = count;
+	one.system = bridge->owner->name.get ( );
+	one.from = bridge->system;
+	one.block = stock::max ( bridge->block, 0 );
+	out->report ( out->teller, one );
 
 }
 

@@ -19,6 +19,7 @@
 #include "play/asking/asking.h"
 #include "play/hearing/hearing.h"
 #include "play/lineup/lineup.h"
+#include "play/telling/telling.h"
 #include "play/timing/timing.h"
 
 #define PLAY_MARK_EVERY 30
@@ -80,6 +81,7 @@ namespace play {
 		play_watch watch;
 		hearing_state hearing;
 		asking_state asking;
+		telling_state telling;
 		bool aloud = false;
 		timing time;
 		world::smoothing smooth;

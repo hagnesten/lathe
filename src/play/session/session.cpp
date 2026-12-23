@@ -91,6 +91,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.web_ask = asking_hear;
 	state.host.output.recorder = &state;
 	state.host.output.mark = recording_mark;
+	state.host.output.teller = &state.telling;
+	state.host.output.report = telling_hear;
 	timing_apply ( state.time, state.plan );
 
 	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {
@@ -129,6 +131,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.playing = true;
 	state.paused = false;
 	state.ticks = fresh ? 0 : step.number;
+	telling_clear ( state.telling );
+	state.telling.told = state.ticks;
 	state.lost_changes = 0;
 	state.problem = stock::text ( );
 	state.past = play_past ( );
@@ -278,6 +282,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 	}
 
 	state.ticks++;
+	telling_ran ( state.telling, *state.in );
 
 	return true;
 
@@ -331,6 +336,7 @@ void play::play_forget_after ( play_state& state, int64_t tick ) {
 		past.marks.pop ( );
 
 	past.last = tick;
+	telling_forget_after ( state.telling, tick );
 
 }
 

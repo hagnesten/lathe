@@ -638,6 +638,7 @@
     <ClCompile Include="src\play\interface\interface.cpp" />
     <ClCompile Include="src\play\latency\latency.cpp" />
     <ClCompile Include="src\play\lineup\lineup.cpp" />
+    <ClCompile Include="src\play\logging\logging.cpp" />
     <ClCompile Include="src\play\microphone\microphone.cpp" />
     <ClCompile Include="src\play\morphs\morphs.cpp" />
     <ClCompile Include="src\play\music\music.cpp" />
@@ -673,6 +674,7 @@
     <ClCompile Include="src\play\striding\striding.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\taping\taping.cpp" />
+    <ClCompile Include="src\play\telling\telling.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\play\timing\timing.cpp" />
     <ClCompile Include="src\play\tones\tones.cpp" />
@@ -1205,6 +1207,7 @@
     <ClCompile Include="src\tests\talking_tests\talking_tests.cpp" />
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp" />
+    <ClCompile Include="src\tests\telling_tests\telling_tests.cpp" />
     <ClCompile Include="src\tests\template_value_tests\template_value_tests.cpp" />
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
@@ -1310,6 +1313,7 @@
     <ClCompile Include="src\workshop\levels\levels.cpp" />
     <ClCompile Include="src\workshop\linking\linking.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
+    <ClCompile Include="src\workshop\logbook\logbook.cpp" />
     <ClCompile Include="src\workshop\machining\machining.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
@@ -1401,6 +1405,7 @@
     <ClCompile Include="src\workshop\views\joints\joints.cpp" />
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
+    <ClCompile Include="src\workshop\views\log\log.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
     <ClCompile Include="src\workshop\views\material\material.cpp" />
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp" />
@@ -2107,6 +2112,7 @@
     <ClInclude Include="src\play\interface\interface.h" />
     <ClInclude Include="src\play\latency\latency.h" />
     <ClInclude Include="src\play\lineup\lineup.h" />
+    <ClInclude Include="src\play\logging\logging.h" />
     <ClInclude Include="src\play\microphone\microphone.h" />
     <ClInclude Include="src\play\morphs\morphs.h" />
     <ClInclude Include="src\play\music\music.h" />
@@ -2142,6 +2148,7 @@
     <ClInclude Include="src\play\striding\striding.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\taping\taping.h" />
+    <ClInclude Include="src\play\telling\telling.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\play\timing\timing.h" />
     <ClInclude Include="src\play\tones\tones.h" />
@@ -2688,6 +2695,7 @@
     <ClInclude Include="src\tests\talking_tests\talking_tests.h" />
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h" />
+    <ClInclude Include="src\tests\telling_tests\telling_tests.h" />
     <ClInclude Include="src\tests\template_value_tests\template_value_tests.h" />
     <ClInclude Include="src\tests\templating_tests\templating_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
@@ -2794,6 +2802,7 @@
     <ClInclude Include="src\workshop\levels\levels.h" />
     <ClInclude Include="src\workshop\linking\linking.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
+    <ClInclude Include="src\workshop\logbook\logbook.h" />
     <ClInclude Include="src\workshop\machining\machining.h" />
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
@@ -2886,6 +2895,7 @@
     <ClInclude Include="src\workshop\views\joints\joints.h" />
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
+    <ClInclude Include="src\workshop\views\log\log.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />
     <ClInclude Include="src\workshop\views\material\material.h" />
     <ClInclude Include="src\workshop\views\mixer\mixer.h" />

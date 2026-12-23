@@ -539,6 +539,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					if ( !model_tick_phase ( made.when ) )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " does not run on the tick, where a recording is marked", nullptr );
 
+				} else if ( kind.name == "lathe::report" ) {
+
+					given.kind = parameter_kind::REPORT;
+
 				} else if ( kind.name == "lathe::assets" ) {
 
 					given.kind = parameter_kind::ASSETS;

@@ -670,6 +670,7 @@ SOURCES = \
 	src/play/interface/interface.cpp \
 	src/play/latency/latency.cpp \
 	src/play/lineup/lineup.cpp \
+	src/play/logging/logging.cpp \
 	src/play/microphone/microphone.cpp \
 	src/play/morphs/morphs.cpp \
 	src/play/music/music.cpp \
@@ -705,6 +706,7 @@ SOURCES = \
 	src/play/striding/striding.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/taping/taping.cpp \
+	src/play/telling/telling.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
 	src/play/tones/tones.cpp \
@@ -1237,6 +1239,7 @@ SOURCES = \
 	src/tests/talking_tests/talking_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
 	src/tests/tcp_tests/tcp_tests.cpp \
+	src/tests/telling_tests/telling_tests.cpp \
 	src/tests/template_value_tests/template_value_tests.cpp \
 	src/tests/templating_tests/templating_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
@@ -1342,6 +1345,7 @@ SOURCES = \
 	src/workshop/levels/levels.cpp \
 	src/workshop/linking/linking.cpp \
 	src/workshop/listing/listing.cpp \
+	src/workshop/logbook/logbook.cpp \
 	src/workshop/machining/machining.cpp \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
@@ -1433,6 +1437,7 @@ SOURCES = \
 	src/workshop/views/joints/joints.cpp \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
+	src/workshop/views/log/log.cpp \
 	src/workshop/views/machine/machine.cpp \
 	src/workshop/views/material/material.cpp \
 	src/workshop/views/mixer/mixer.cpp \
@@ -2152,6 +2157,7 @@ HEADERS = \
 	src/play/interface/interface.h \
 	src/play/latency/latency.h \
 	src/play/lineup/lineup.h \
+	src/play/logging/logging.h \
 	src/play/microphone/microphone.h \
 	src/play/morphs/morphs.h \
 	src/play/music/music.h \
@@ -2187,6 +2193,7 @@ HEADERS = \
 	src/play/striding/striding.h \
 	src/play/swaying/swaying.h \
 	src/play/taping/taping.h \
+	src/play/telling/telling.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
 	src/play/tones/tones.h \
@@ -2733,6 +2740,7 @@ HEADERS = \
 	src/tests/talking_tests/talking_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
 	src/tests/tcp_tests/tcp_tests.h \
+	src/tests/telling_tests/telling_tests.h \
 	src/tests/template_value_tests/template_value_tests.h \
 	src/tests/templating_tests/templating_tests.h \
 	src/tests/text_tests/text_tests.h \
@@ -2839,6 +2847,7 @@ HEADERS = \
 	src/workshop/levels/levels.h \
 	src/workshop/linking/linking.h \
 	src/workshop/listing/listing.h \
+	src/workshop/logbook/logbook.h \
 	src/workshop/machining/machining.h \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
@@ -2931,6 +2940,7 @@ HEADERS = \
 	src/workshop/views/joints/joints.h \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
+	src/workshop/views/log/log.h \
 	src/workshop/views/machine/machine.h \
 	src/workshop/views/material/material.h \
 	src/workshop/views/mixer/mixer.h \

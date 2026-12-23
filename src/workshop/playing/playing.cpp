@@ -418,6 +418,9 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 
 	} else {
 
+		if ( at.network )
+			at.network->told.clear ( );
+
 		started = play::play_start ( *at.play, *at.doc->in, *at.modules );
 		out.message = at.play->problem;
 

@@ -301,6 +301,7 @@
 #include "tests/talking_tests/talking_tests.h"
 #include "tests/targeting_tests/targeting_tests.h"
 #include "tests/tcp_tests/tcp_tests.h"
+#include "tests/telling_tests/telling_tests.h"
 #include "tests/template_value_tests/template_value_tests.h"
 #include "tests/templating_tests/templating_tests.h"
 #include "tests/text_tests/text_tests.h"
@@ -646,6 +647,7 @@ void tests::areas_add ( suite& into ) {
 	talking_tests ( into );
 	targeting_tests ( into );
 	tcp_tests ( into );
+	telling_tests ( into );
 	template_value_tests ( into );
 	templating_tests ( into );
 	text_tests ( into );

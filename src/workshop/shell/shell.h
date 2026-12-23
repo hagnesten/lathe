@@ -350,6 +350,15 @@ namespace workshop {
 
 	};
 
+	struct log_view {
+
+		stock::text search;
+		bool hidden [ TELLING_LEVELS ] = { false, false, false, false };
+		int32_t side = 0;
+		int64_t picked = 0;
+
+	};
+
 	struct references_view {
 
 		stock::text name;
@@ -431,6 +440,7 @@ namespace workshop {
 		stock::text settings_browse;
 		int32_t history_seen = -1;
 		errors_view errors;
+		log_view logbook;
 		stock::list < stock::text > output_build;
 		references_view references;
 		code_view code;

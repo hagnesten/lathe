@@ -2188,6 +2188,9 @@
     <Filter Include="src\play\lineup">
       <UniqueIdentifier>{AE941E2D-1161-DE04-2024-1F28BA4BA2B9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\logging">
+      <UniqueIdentifier>{C86C08B8-DE21-71C6-63A7-660DA7CC9E2B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\microphone">
       <UniqueIdentifier>{B5647333-ABA7-C224-4D37-1BBF7FE1260B}</UniqueIdentifier>
     </Filter>
@@ -2295,6 +2298,9 @@
     </Filter>
     <Filter Include="src\play\taping">
       <UniqueIdentifier>{DA5F01A5-5CC3-D2D5-31A8-273C864E0EF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\telling">
+      <UniqueIdentifier>{9FFACAA4-21D7-24A0-7A89-BEFF905764C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\tiling">
       <UniqueIdentifier>{CA252460-8294-4A1A-386D-F901C2CF2797}</UniqueIdentifier>
@@ -4045,6 +4051,9 @@
     <Filter Include="src\tests\tcp_tests">
       <UniqueIdentifier>{9E258E19-2819-B2C9-716E-1A32319F3680}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\telling_tests">
+      <UniqueIdentifier>{D56AE94B-FFB1-3232-803B-DEAFD85494C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\template_value_tests">
       <UniqueIdentifier>{B3F7F5B4-1AF9-B6E6-D320-2A797AB160A4}</UniqueIdentifier>
     </Filter>
@@ -4375,6 +4384,9 @@
     <Filter Include="src\workshop\listing">
       <UniqueIdentifier>{19CC15F5-FFB3-9862-12FA-550EAFA2B87C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\logbook">
+      <UniqueIdentifier>{5A5AC71E-A20F-F404-D053-43A171568EE2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\machining">
       <UniqueIdentifier>{04C311C5-9FB2-0167-66C9-150CA674A6D1}</UniqueIdentifier>
     </Filter>
@@ -4656,6 +4668,9 @@
     </Filter>
     <Filter Include="src\workshop\views\leaving">
       <UniqueIdentifier>{9FD30289-5347-3DEF-EDAA-71DAB21E4043}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\log">
+      <UniqueIdentifier>{629846FD-C4AF-9797-267C-755512E0332F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\machine">
       <UniqueIdentifier>{97F8D30F-3BA5-9866-9255-7EF4AC314555}</UniqueIdentifier>
@@ -6741,6 +6756,9 @@
     <ClCompile Include="src\play\lineup\lineup.cpp">
       <Filter>src\play\lineup</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\logging\logging.cpp">
+      <Filter>src\play\logging</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\microphone\microphone.cpp">
       <Filter>src\play\microphone</Filter>
     </ClCompile>
@@ -6845,6 +6863,9 @@
     </ClCompile>
     <ClCompile Include="src\play\taping\taping.cpp">
       <Filter>src\play\taping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\telling\telling.cpp">
+      <Filter>src\play\telling</Filter>
     </ClCompile>
     <ClCompile Include="src\play\tiling\tiling.cpp">
       <Filter>src\play\tiling</Filter>
@@ -8442,6 +8463,9 @@
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp">
       <Filter>src\tests\tcp_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\telling_tests\telling_tests.cpp">
+      <Filter>src\tests\telling_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\template_value_tests\template_value_tests.cpp">
       <Filter>src\tests\template_value_tests</Filter>
     </ClCompile>
@@ -8757,6 +8781,9 @@
     <ClCompile Include="src\workshop\listing\listing.cpp">
       <Filter>src\workshop\listing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\logbook\logbook.cpp">
+      <Filter>src\workshop\logbook</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\machining\machining.cpp">
       <Filter>src\workshop\machining</Filter>
     </ClCompile>
@@ -9029,6 +9056,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp">
       <Filter>src\workshop\views\leaving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\log\log.cpp">
+      <Filter>src\workshop\views\log</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\machine\machine.cpp">
       <Filter>src\workshop\views\machine</Filter>
@@ -11144,6 +11174,9 @@
     <ClInclude Include="src\play\lineup\lineup.h">
       <Filter>src\play\lineup</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\logging\logging.h">
+      <Filter>src\play\logging</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\microphone\microphone.h">
       <Filter>src\play\microphone</Filter>
     </ClInclude>
@@ -11248,6 +11281,9 @@
     </ClInclude>
     <ClInclude Include="src\play\taping\taping.h">
       <Filter>src\play\taping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\telling\telling.h">
+      <Filter>src\play\telling</Filter>
     </ClInclude>
     <ClInclude Include="src\play\tiling\tiling.h">
       <Filter>src\play\tiling</Filter>
@@ -12887,6 +12923,9 @@
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h">
       <Filter>src\tests\tcp_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\telling_tests\telling_tests.h">
+      <Filter>src\tests\telling_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\template_value_tests\template_value_tests.h">
       <Filter>src\tests\template_value_tests</Filter>
     </ClInclude>
@@ -13205,6 +13244,9 @@
     <ClInclude Include="src\workshop\listing\listing.h">
       <Filter>src\workshop\listing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\logbook\logbook.h">
+      <Filter>src\workshop\logbook</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\machining\machining.h">
       <Filter>src\workshop\machining</Filter>
     </ClInclude>
@@ -13480,6 +13522,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\leaving\leaving.h">
       <Filter>src\workshop\views\leaving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\log\log.h">
+      <Filter>src\workshop\views\log</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\machine\machine.h">
       <Filter>src\workshop\views\machine</Filter>

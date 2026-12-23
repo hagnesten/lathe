@@ -23,6 +23,8 @@ namespace tests {
 
 	void errors_view_filters_and_opens ( check& report );
 
+	void log_view_filters_and_reads ( check& report );
+
 	void output_view_writes_builds_and_opens_lines ( check& report );
 
 	void references_action_and_view_find_uses ( check& report );

@@ -54,3 +54,51 @@ float gui::scroller_hidden ( const node& one ) {
 	return stock::max ( 0.0f, one.content - room + one.padding * 2.0f );
 
 }
+
+int32_t gui::scroller_rows_begin ( context& ui, int32_t at, int32_t count, float height, int32_t& last ) {
+
+	const node* before = nodes_before ( ui, ui.nodes [ at ].id );
+	float room = before && before->height > 0.0f ? before->height : height * SCROLLER_ROWS_FIRST;
+	float hidden = stock::max ( 0.0f, static_cast < float > ( count ) * height - room );
+	float from = stock::clamp ( ui.nodes [ at ].scroll, 0.0f, hidden );
+	int32_t first = stock::clamp ( static_cast < int32_t > ( from / height ) - 1, 0, count );
+
+	last = stock::min ( count, first + static_cast < int32_t > ( room / height ) + 4 );
+
+	if ( first > 0 ) {
+
+		int32_t above = row ( ui, "rows above" );
+
+		size ( ui, above, 0.0f, static_cast < float > ( first ) * height );
+		end ( ui );
+
+	}
+
+	return first;
+
+}
+
+void gui::scroller_rows_end ( context& ui, int32_t count, float height, int32_t last ) {
+
+	if ( last >= count )
+		return;
+
+	int32_t below = row ( ui, "rows below" );
+
+	size ( ui, below, 0.0f, static_cast < float > ( count - last ) * height );
+	end ( ui );
+
+}
+
+void gui::scroller_reveal ( context& ui, int32_t at, int32_t row, float height ) {
+
+	const node* before = nodes_before ( ui, ui.nodes [ at ].id );
+	float room = before ? before->height : 0.0f;
+	float top = static_cast < float > ( row ) * height;
+
+	if ( top < ui.nodes [ at ].scroll )
+		ui.nodes [ at ].scroll = top;
+	else if ( top + height > ui.nodes [ at ].scroll + room )
+		ui.nodes [ at ].scroll = top + height - room;
+
+}

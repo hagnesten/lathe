@@ -5,6 +5,7 @@
 
 #define SCROLLER_STEP 48.0f
 #define SCROLLER_BAR 3.0f
+#define SCROLLER_ROWS_FIRST 40.0f
 
 namespace gui {
 
@@ -15,5 +16,11 @@ namespace gui {
 	void scroller_turn ( context& ui, int32_t at, float notches );
 
 	float scroller_hidden ( const node& one );
+
+	int32_t scroller_rows_begin ( context& ui, int32_t at, int32_t count, float height, int32_t& last );
+
+	void scroller_rows_end ( context& ui, int32_t count, float height, int32_t last );
+
+	void scroller_reveal ( context& ui, int32_t at, int32_t row, float height );
 
 }

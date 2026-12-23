@@ -7,6 +7,7 @@
 #include "match/hosted/hosted.h"
 #include "match/feeding/feeding.h"
 #include "play/taping/taping.h"
+#include "play/logging/logging.h"
 
 #define DEDICATED_REPORT_EVERY 10000000000ll
 #define DEDICATED_BEHIND_MOST 1000000000ll
@@ -31,7 +32,9 @@ namespace program {
 
 	void dedicated_note ( play::game_tape& into, match::hosted& of );
 
-	int32_t dedicated_loop ( match::hosted& of, match::match_feed& feed, play::game_tape& tape, int32_t most );
+	int32_t dedicated_loop ( match::hosted& of, match::match_feed& feed, play::game_tape& tape, play::log_file& log, int32_t most );
+
+	void dedicated_tell ( play::telling_state& from, play::log_file& log, int64_t& told );
 
 	void dedicated_fail ( const char* what, const stock::text& why );
 

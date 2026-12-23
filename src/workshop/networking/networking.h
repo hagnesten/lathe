@@ -34,6 +34,13 @@ namespace workshop {
 
 	inline constexpr const char* networking_pages [ ] = { "shots", "guesses", "events", "hidden", "connections" };
 
+	struct network_log {
+
+		stock::text name;
+		stock::list < play::telling_line > lines;
+
+	};
+
 	struct network_play {
 
 		bool running = false;
@@ -53,6 +60,7 @@ namespace workshop {
 		int32_t guess_player = 0;
 		world::world_replay tape;
 		bool recording = false;
+		stock::list < network_log > told;
 
 		network_play ( ) = default;
 
@@ -87,6 +95,8 @@ namespace workshop {
 	bool networking_again ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, stock::text& why );
 
 	void networking_end ( network_play& of );
+
+	void networking_keep_logs ( network_play& of );
 
 	int32_t networking_player ( const network_play& of, int32_t slot );
 

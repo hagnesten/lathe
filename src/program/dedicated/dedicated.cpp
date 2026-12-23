@@ -160,6 +160,8 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 	if ( match::hosted_open ( *made, game, net::sim_settings ( ), &at, nullptr, why ) ) {
 
 		play::game_tape tape;
+		play::log_file log;
+		const char* logged = option_value ( arguments, "--log" );
 		const char* listed = option_value ( arguments, "--list" );
 		const char* matches = option_value ( arguments, "--matches" );
 		bool shared = ( !listed && !matches && !option_given ( arguments, "--share" ) ) || match::hosted_share ( *made, game.rules, stock::text ( ), os::clock_now ( ), why );
@@ -171,7 +173,12 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 		if ( !shared )
 			dedicated_fail ( "the game was not shared", why );
 
-		if ( shared && dedicated_tape ( tape, *made, game, option_value ( arguments, "--record" ) ) ) {
+		bool kept = !logged || play::logging_open ( log, stock::text ( logged ), why );
+
+		if ( !kept )
+			dedicated_fail ( "the server did not start", why );
+
+		if ( shared && kept && dedicated_tape ( tape, *made, game, option_value ( arguments, "--record" ) ) ) {
 
 			stock::writer said;
 
@@ -186,7 +193,7 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 				said.add ( "lathe: its key is " ).add ( stock::hex_write ( made->server.link.open_key, PACKETS_KEY_BYTES ) ).add ( ", which players put behind a # after the address\n" );
 
 			os::console_write ( said.get ( ), said.size ( ) );
-			code = dedicated_loop ( *made, feed, tape, option_number ( arguments, "--ticks", 0 ) );
+			code = dedicated_loop ( *made, feed, tape, log, option_number ( arguments, "--ticks", 0 ) );
 
 		}
 
@@ -338,12 +345,13 @@ void program::dedicated_note ( play::game_tape& into, match::hosted& of ) {
 
 }
 
-int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, play::game_tape& tape, int32_t most ) {
+int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, play::game_tape& tape, play::log_file& log, int32_t most ) {
 
 	net::server_side& server = of.server;
 	int64_t step = static_cast < int64_t > ( server.step * 1.0e9 );
 	int64_t next = os::clock_now ( );
 	int64_t reported = next;
+	int64_t told = 0;
 	int32_t done = 0;
 	bool fine = true;
 	net::route_state shared = net::route_state::OFF;
@@ -356,6 +364,7 @@ int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, pl
 		fine = match::hosted_timed_tick ( of, os::clock_now ( ) );
 		match::feeding_update ( feed, *of.play.in, os::clock_now ( ) );
 		dedicated_note ( tape, of );
+		dedicated_tell ( of.play.telling, log, told );
 		dedicated_code ( server.link.wire.through, shared );
 		done++;
 		next += step;
@@ -399,6 +408,17 @@ int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, pl
 	os::console_write ( ended.get ( ), ended.size ( ) );
 
 	return fine ? 0 : 1;
+
+}
+
+void program::dedicated_tell ( play::telling_state& from, play::log_file& log, int64_t& told ) {
+
+	stock::writer said;
+
+	play::logging_since ( from, told, lathe::report_level::NOTE, false, said );
+	told = from.serial;
+	os::console_write ( said.get ( ), said.size ( ) );
+	play::logging_put ( log, from );
 
 }
 
