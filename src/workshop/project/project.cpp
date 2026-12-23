@@ -1,4 +1,5 @@
 #include "workshop/project/project.h"
+#include "world/tags/tags.h"
 #include "content/depot/speaking/speaking.h"
 #include "content/fetching/web/web.h"
 #include "ship/manifest/manifest.h"
@@ -102,6 +103,7 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	content::parts_write ( made.parts, out );
 	content::intros_write ( made.intros, out );
+	world::tags_write ( made.tags, out );
 	play::timing_write ( made.time, out );
 	play::meeting_write ( made.layers, out );
 	net::rules_write ( made.online, out );
@@ -206,6 +208,9 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 	if ( stock::lines_word_is ( document, line, 0, INTROS_WORD ) )
 		return content::intros_read ( document, line, out.intros, why );
 
+	if ( stock::lines_word_is ( document, line, 0, TAGS_WORD ) )
+		return world::tags_read ( document, line, out.tags, why );
+
 	for ( const project_text& one : project_texts )
 		if ( stock::lines_word_is ( document, line, 0, one.field ) )
 			fine = ship::manifest_text ( document, line, out.*one.value ) && ( !one.fits || one.fits ( out.*one.value ) );
@@ -237,7 +242,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 		fine = project_check_read ( document, line, out.checks );
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, or simulation or network settings" ).take ( );
 
 	return fine;
 

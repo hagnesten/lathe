@@ -1,4 +1,5 @@
 #include "code/loader/host/host.h"
+#include "world/tags/tags.h"
 #include "code/loader/making/making.h"
 #include "content/links/links.h"
 #include "content/teaching/teaching.h"
@@ -43,6 +44,9 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.attach = module_attach;
 	host.calls.family_look = module_family_look;
 	host.calls.family_place = module_family_place;
+	host.calls.tag_find = module_tag_find;
+	host.calls.tag_has = module_tag_has;
+	host.calls.tag_next = module_tag_next;
 	host.calls.destroy = module_destroy;
 	host.calls.add = module_add;
 	host.calls.remove = module_remove;
@@ -586,6 +590,59 @@ void code::module_family_place ( lathe::context* at, lathe::entity which, lathe:
 	stock::bytes_copy ( &out->position, &found.position, sizeof ( out->position ) );
 	stock::bytes_copy ( &out->rotation, &found.rotation, sizeof ( out->rotation ) );
 	stock::bytes_copy ( &out->scale, &found.scale, sizeof ( out->scale ) );
+
+}
+
+int32_t code::module_tag_find ( lathe::context* at, const char* name ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge || !name )
+		return TYPES_NONE;
+
+	int32_t found = world::tags_find ( bridge->system->in->types, stock::text ( name ) );
+
+	if ( found == TYPES_NONE ) {
+
+		const lathe::report_value given ( name );
+
+		module_report_say ( at, lathe::report_level::FAULT, "there is no tag {}: neither the project nor its scenes name it", &given, 1 );
+
+	}
+
+	return found;
+
+}
+
+bool code::module_tag_has ( lathe::context* at, lathe::entity which, int32_t tag ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	return bridge && world::world_has ( *bridge->system->in, module_entity ( which ), tag );
+
+}
+
+bool code::module_tag_next ( lathe::context* at, int32_t tag, int32_t* walk, lathe::chunk_view* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	world::query_walk place;
+	world::query_chunk chunk;
+
+	if ( !bridge || !walk || !out )
+		return false;
+
+	place.table_at = walk [ 0 ];
+	place.chunk_at = walk [ 1 ];
+
+	bool found = world::query_each ( *bridge->system->in, tag, place, chunk );
+
+	walk [ 0 ] = place.table_at;
+	walk [ 1 ] = place.chunk_at;
+	*out = lathe::chunk_view ( );
+	out->count = chunk.count;
+	out->ids = reinterpret_cast < const lathe::entity* > ( chunk.ids );
+
+	return found;
 
 }
 

@@ -104,6 +104,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.rules = asked.rules;
 	game.server = asked.server;
 	game.layers = asked.layers;
+	game.tags = asked.tags;
 
 	if ( !asked.server ) {
 

@@ -666,7 +666,11 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					}
 
-				} else if ( kind.name == "lathe::random" ) {
+				} else if ( kind.name == "lathe::tags" ) {
+
+				given.kind = parameter_kind::TAGS;
+
+			} else if ( kind.name == "lathe::random" ) {
 
 					const char* touched [ 3 ] = { "lathe::random_settings", "lathe::tick", "lathe::net_entity" };
 

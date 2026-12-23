@@ -45,6 +45,7 @@ namespace ship {
 		play::meeting_rules layers;
 		stock::list < content::game_part > parts;
 		stock::list < content::intro_film > intros;
+		stock::list < stock::text > tags;
 		stock::text host;
 		stock::list < manifest_pack > packs;
 

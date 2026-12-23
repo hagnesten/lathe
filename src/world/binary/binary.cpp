@@ -1,4 +1,5 @@
 #include "world/binary/binary.h"
+#include "world/tags/tags.h"
 #include "world/events/events.h"
 #include "world/older/older.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -250,7 +251,7 @@ void world::binary_write_state ( const world& from, stock::list < uint8_t >& out
 
 }
 
-bool world::binary_read_types ( binary_reader& reader, uint32_t version, const world& into, stock::list < binary_type >& types ) {
+bool world::binary_read_types ( binary_reader& reader, uint32_t version, world& into, stock::list < binary_type >& types ) {
 
 	uint32_t count = binary_take_u32 ( reader );
 
@@ -315,6 +316,10 @@ bool world::binary_read_types ( binary_reader& reader, uint32_t version, const w
 		}
 
 		int32_t current = types_known ( into.types, made.name.get ( ) );
+
+		if ( current == TYPES_NONE && made.role == type_role::TAG && reader.fine )
+			current = tags_learn ( into.types, made.name );
+
 		const type_record* record = types_at ( into.types, current );
 
 		made.current = record && record->role == made.role ? current : TYPES_NONE;

@@ -97,7 +97,7 @@ namespace world {
 
 	bool binary_read ( world& into, const uint8_t* bytes, int64_t size, stock::text& why );
 
-	bool binary_read_types ( binary_reader& reader, uint32_t version, const world& into, stock::list < binary_type >& types );
+	bool binary_read_types ( binary_reader& reader, uint32_t version, world& into, stock::list < binary_type >& types );
 
 	double binary_number ( const uint8_t* at, field_kind kind );
 

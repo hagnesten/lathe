@@ -1598,6 +1598,7 @@
     <ClCompile Include="src\tests\system_names_tests\system_names_tests.cpp" />
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
+    <ClCompile Include="src\tests\tags_tests\tags_tests.cpp" />
     <ClCompile Include="src\tests\tailing_tests\tailing_tests.cpp" />
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp" />
     <ClCompile Include="src\tests\taking_tests\taking_tests.cpp" />
@@ -1798,6 +1799,7 @@
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp" />
     <ClCompile Include="src\workshop\swatches\swatches.cpp" />
     <ClCompile Include="src\workshop\switching\switching.cpp" />
+    <ClCompile Include="src\workshop\tagging\tagging.cpp" />
     <ClCompile Include="src\workshop\takes\takes.cpp" />
     <ClCompile Include="src\workshop\targeting\targeting.cpp" />
     <ClCompile Include="src\workshop\templating\templating.cpp" />
@@ -1926,6 +1928,7 @@
     <ClCompile Include="src\world\store\store.cpp" />
     <ClCompile Include="src\world\streams\streams.cpp" />
     <ClCompile Include="src\world\tables\tables.cpp" />
+    <ClCompile Include="src\world\tags\tags.cpp" />
     <ClCompile Include="src\world\types\types.cpp" />
     <ClCompile Include="src\world\world\world.cpp" />
   </ItemGroup>
@@ -3551,6 +3554,7 @@
     <ClInclude Include="src\tests\system_names_tests\system_names_tests.h" />
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
+    <ClInclude Include="src\tests\tags_tests\tags_tests.h" />
     <ClInclude Include="src\tests\tailing_tests\tailing_tests.h" />
     <ClInclude Include="src\tests\takes_tests\takes_tests.h" />
     <ClInclude Include="src\tests\taking_tests\taking_tests.h" />
@@ -3753,6 +3757,7 @@
     <ClInclude Include="src\workshop\surfacing\surfacing.h" />
     <ClInclude Include="src\workshop\swatches\swatches.h" />
     <ClInclude Include="src\workshop\switching\switching.h" />
+    <ClInclude Include="src\workshop\tagging\tagging.h" />
     <ClInclude Include="src\workshop\takes\takes.h" />
     <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\templating\templating.h" />
@@ -3897,6 +3902,7 @@
     <ClInclude Include="src\world\store\store.h" />
     <ClInclude Include="src\world\streams\streams.h" />
     <ClInclude Include="src\world\tables\tables.h" />
+    <ClInclude Include="src\world\tags\tags.h" />
     <ClInclude Include="src\world\types\types.h" />
     <ClInclude Include="src\world\world\world.h" />
   </ItemGroup>

@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 101u
+#define LATHE_SDK_VERSION 102u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -4066,6 +4066,9 @@ namespace lathe {
 		void ( *attach ) ( context* at, entity child, entity parent, bool stay ) = nullptr;
 		void ( *family_look ) ( context* at, entity which, family_facts* facts ) = nullptr;
 		void ( *family_place ) ( context* at, entity which, placed* out ) = nullptr;
+		int32_t ( *tag_find ) ( context* at, const char* name ) = nullptr;
+		bool ( *tag_has ) ( context* at, entity which, int32_t tag ) = nullptr;
+		bool ( *tag_next ) ( context* at, int32_t tag, int32_t* walk, chunk_view* out ) = nullptr;
 
 	};
 
@@ -4584,6 +4587,24 @@ namespace lathe {
 
 		}
 
+		void tag ( entity which, const char* name ) const {
+
+			int32_t found = at->calls->tag_find ( at, name );
+
+			if ( found >= 0 )
+				at->calls->add ( at, which, found, nullptr, 0 );
+
+		}
+
+		void untag ( entity which, const char* name ) const {
+
+			int32_t found = at->calls->tag_find ( at, name );
+
+			if ( found >= 0 )
+				at->calls->remove ( at, which, found );
+
+		}
+
 		void turn_off ( entity which ) const {
 
 			at->calls->turn ( at, which, false );
@@ -4810,6 +4831,113 @@ namespace lathe {
 		const char* text ( ) const {
 
 			return bytes ? reinterpret_cast < const char* > ( bytes ) : "";
+
+		}
+
+	};
+
+	struct tagged {
+
+		context* at = nullptr;
+		int32_t tag = -1;
+
+		struct iterator {
+
+			context* at = nullptr;
+			int32_t tag = -1;
+			int32_t walk [ 2 ] = { };
+			chunk_view view;
+			int32_t place = 0;
+			bool done = true;
+
+			void fetch ( ) {
+
+				place = 0;
+				done = tag < 0 || !at->calls->tag_next ( at, tag, walk, &view );
+
+			}
+
+			entity operator * ( ) const {
+
+				return view.ids [ place ];
+
+			}
+
+			iterator& operator ++ ( ) {
+
+				if ( ++place >= view.count )
+					fetch ( );
+
+				return *this;
+
+			}
+
+			bool operator != ( const iterator& other ) const {
+
+				return done != other.done;
+
+			}
+
+		};
+
+		iterator begin ( ) const {
+
+			iterator first;
+
+			first.at = at;
+			first.tag = tag;
+			first.fetch ( );
+
+			return first;
+
+		}
+
+		iterator end ( ) const {
+
+			return iterator ( );
+
+		}
+
+	};
+
+	struct tags {
+
+		context* at = nullptr;
+
+		bool has ( entity which, const char* name ) const {
+
+			int32_t found = at->calls->tag_find ( at, name );
+
+			return found >= 0 && at->calls->tag_has ( at, which, found );
+
+		}
+
+		tagged all ( const char* name ) const {
+
+			return tagged { at, at->calls->tag_find ( at, name ) };
+
+		}
+
+		entity first ( const char* name ) const {
+
+			for ( entity one : all ( name ) )
+				return one;
+
+			return entity ( );
+
+		}
+
+		int32_t count ( const char* name ) const {
+
+			int32_t total = 0;
+			int32_t found = at->calls->tag_find ( at, name );
+			int32_t walk [ 2 ] = { };
+			chunk_view view;
+
+			while ( found >= 0 && at->calls->tag_next ( at, found, walk, &view ) )
+				total += view.count;
+
+			return total;
 
 		}
 

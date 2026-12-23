@@ -1,6 +1,11 @@
 #include "workshop/views/layers/layers.h"
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/views/inspector/inspector.h"
 #include "workshop/layering/layering.h"
+#include "workshop/project/project.h"
+#include "workshop/tagging/tagging.h"
+#include "world/tags/tags.h"
+#include "gui/widgets/field/field.h"
 #include "workshop/naming/naming.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -18,8 +23,20 @@ void workshop::views_layers ( shell& made ) {
 
 	gui::grow ( ui, box, 1.0f );
 
-	if ( shown )
-		layering_tags ( *shown, tags );
+	const project* game = made.at ? made.at->game : nullptr;
+	bool listed = game && !game->file.empty ( );
+
+	if ( shown && made.doc ) {
+
+		stock::list < int32_t > all;
+
+		layering_tags ( *shown, all );
+
+		for ( int32_t type : all )
+			if ( tagging_shown ( game, *shown, made.doc->scene, type ) )
+				tags.push ( type );
+
+	}
 
 	if ( !shown || !made.doc ) {
 
@@ -30,13 +47,16 @@ void workshop::views_layers ( shell& made ) {
 
 	}
 
+	if ( listed && !made.play.playing )
+		views_layers_adding ( made );
+
 	if ( tags.empty ( ) ) {
 
 		const gui::node* last = gui::nodes_before ( ui, ui.nodes [ box ].id );
 		float most = last && last->width > 0.0f ? last->width - made.look.space_small * 2.0f : LAYERS_TEXT_MOST;
 
-		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "No layers yet. A layer is a tag in the game's code, a component with no fields: struct [[lathe::tag]] scenery { };" ), most ).get ( ), gui::tone::TEXT_DIM );
-		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Add it to entities in the inspector, then hide, lock or select them here." ), most ).get ( ), gui::tone::TEXT_DIM );
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "No layers yet. A layer is a tag: one named here, or in the game's code a component with no fields, struct [[lathe::tag]] scenery { };" ), most ).get ( ), gui::tone::TEXT_DIM );
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Give it to the selected entities with the mark at the end of its row, then hide, lock or select them here." ), most ).get ( ), gui::tone::TEXT_DIM );
 		gui::end ( ui );
 
 		return;
@@ -52,6 +72,20 @@ void workshop::views_layers ( shell& made ) {
 
 	gui::end ( ui );
 	gui::end ( ui );
+
+}
+
+void workshop::views_layers_adding ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	stock::text typed;
+	int32_t place = ui.nodes.count ( );
+	bool adding = gui::text_field ( ui, "new tag", "", typed ) == gui::field_end::ENTERED;
+
+	gui::field_hint ( ui, place, "New tag" );
+
+	if ( adding && !typed.empty ( ) )
+		shell_act ( made, action_line ( "tag_make" ).text ( "name", typed ) );
 
 }
 
@@ -88,6 +122,17 @@ void workshop::views_layers_row ( shell& made, const world::world& in, int32_t t
 	int32_t count = layering_count ( in, made.doc->scene, type );
 
 	gui::label ( ui, stock::writer ( ).number ( count ).add ( count == 1 ? " entity" : " entities" ).take ( ).get ( ), gui::tone::TEXT_DIM );
-	gui::end ( ui );
+
+	if ( !made.play.playing ) {
+
+		const project* game = made.at ? made.at->game : nullptr;
+		bool own = world::tags_own ( name );
+		stock::text plain = own ? name.part ( stock::length ( TAGS_SPACE ), name.size ( ) - stock::length ( TAGS_SPACE ) ) : name;
+		bool every = !made.chosen.empty ( ) && views_inspector_shared ( made, in, type );
+
+		views_hierarchy_mark ( made, "tag", !made.chosen.empty ( ), every ? "Take the tag from the selection" : "Tag the selection", "entity_tag", action_line ( "entity_tag" ).text ( "name", name ), every ? gui::glyph::CHECK : gui::glyph::CIRCLE, every );
+		views_hierarchy_mark ( made, "drop", own && count == 0 && game && game->tags.has ( plain ), "Remove from the project", "tag_drop", action_line ( "tag_drop" ).text ( "name", plain ), gui::glyph::REMOVE, false );
+
+	}	gui::end ( ui );
 
 }

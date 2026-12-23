@@ -1630,6 +1630,7 @@ SOURCES = \
 	src/tests/system_names_tests/system_names_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
+	src/tests/tags_tests/tags_tests.cpp \
 	src/tests/tailing_tests/tailing_tests.cpp \
 	src/tests/takes_tests/takes_tests.cpp \
 	src/tests/taking_tests/taking_tests.cpp \
@@ -1830,6 +1831,7 @@ SOURCES = \
 	src/workshop/surfacing/surfacing.cpp \
 	src/workshop/swatches/swatches.cpp \
 	src/workshop/switching/switching.cpp \
+	src/workshop/tagging/tagging.cpp \
 	src/workshop/takes/takes.cpp \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
@@ -1958,6 +1960,7 @@ SOURCES = \
 	src/world/store/store.cpp \
 	src/world/streams/streams.cpp \
 	src/world/tables/tables.cpp \
+	src/world/tags/tags.cpp \
 	src/world/types/types.cpp \
 	src/world/world/world.cpp
 
@@ -3596,6 +3599,7 @@ HEADERS = \
 	src/tests/system_names_tests/system_names_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
+	src/tests/tags_tests/tags_tests.h \
 	src/tests/tailing_tests/tailing_tests.h \
 	src/tests/takes_tests/takes_tests.h \
 	src/tests/taking_tests/taking_tests.h \
@@ -3798,6 +3802,7 @@ HEADERS = \
 	src/workshop/surfacing/surfacing.h \
 	src/workshop/swatches/swatches.h \
 	src/workshop/switching/switching.h \
+	src/workshop/tagging/tagging.h \
 	src/workshop/takes/takes.h \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
@@ -3942,6 +3947,7 @@ HEADERS = \
 	src/world/store/store.h \
 	src/world/streams/streams.h \
 	src/world/tables/tables.h \
+	src/world/tags/tags.h \
 	src/world/types/types.h \
 	src/world/world/world.h
 

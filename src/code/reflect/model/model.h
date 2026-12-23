@@ -78,6 +78,7 @@ namespace code {
 		ROWS,
 		RAYS,
 		FAMILY,
+		TAGS,
 		RANDOM,
 		UI
 

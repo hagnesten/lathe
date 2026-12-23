@@ -9,6 +9,8 @@ namespace workshop {
 
 	void views_layers ( shell& made );
 
+	void views_layers_adding ( shell& made );
+
 	void views_layers_row ( shell& made, const world::world& in, int32_t type );
 
 }

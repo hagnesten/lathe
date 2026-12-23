@@ -1,4 +1,5 @@
 #include "ship/manifest/manifest.h"
+#include "world/tags/tags.h"
 #include "content/fetching/downloads/downloads.h"
 #include "stock/strings/writer/writer.h"
 
@@ -64,6 +65,7 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	stock::lines_end ( out );
 	content::parts_write ( game.parts, out );
 	content::intros_write ( game.intros, out );
+	world::tags_write ( game.tags, out );
 
 	if ( !game.host.empty ( ) ) {
 
@@ -186,7 +188,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			}
 
-		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "layer" ) || stock::lines_word_is ( document, line, 0, PARTS_WORD ) || stock::lines_word_is ( document, line, 0, INTROS_WORD ) || net::rules_line ( document, line ) ) {
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "layer" ) || stock::lines_word_is ( document, line, 0, PARTS_WORD ) || stock::lines_word_is ( document, line, 0, INTROS_WORD ) || stock::lines_word_is ( document, line, 0, TAGS_WORD ) || net::rules_line ( document, line ) ) {
 
 			stock::text problem;
 			bool read = false;
@@ -201,6 +203,8 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 				read = content::parts_read ( document, line, out.parts, problem );
 			else if ( stock::lines_word_is ( document, line, 0, INTROS_WORD ) )
 				read = content::intros_read ( document, line, out.intros, problem );
+			else if ( stock::lines_word_is ( document, line, 0, TAGS_WORD ) )
+				read = world::tags_read ( document, line, out.tags, problem );
 			else
 				read = play::timing_read ( document, line, out.time, problem );
 
@@ -225,7 +229,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 		if ( !fine ) {
 
-			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, a part with a name and a folder, host with a web address, a pack with its part, number, size and sum, a physics layer, simulation or network settings, or server alone" );
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, a part with a name and a folder, a tag with a name, host with a web address, a pack with its part, number, size and sum, a physics layer, simulation or network settings, or server alone" );
 			why = stock::text ( said.get ( ), said.size ( ) );
 
 			return false;

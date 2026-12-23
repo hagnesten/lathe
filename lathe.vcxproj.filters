@@ -5329,6 +5329,9 @@
     <Filter Include="src\tests\tables_text_tests">
       <UniqueIdentifier>{50EF2D41-DD0C-324B-5FA2-C550ECFC0911}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\tags_tests">
+      <UniqueIdentifier>{154254E0-0780-5E81-3D36-A85D6B284C48}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\tailing_tests">
       <UniqueIdentifier>{0162EDBD-869D-9701-ECF5-6B6BDB400F0A}</UniqueIdentifier>
     </Filter>
@@ -5950,6 +5953,9 @@
     <Filter Include="src\workshop\switching">
       <UniqueIdentifier>{F7CC59BB-D753-0E82-1469-CF41D4B0BE37}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\tagging">
+      <UniqueIdentifier>{375B6205-513C-5095-7A37-BA9FA0BDFC6D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\takes">
       <UniqueIdentifier>{F61624EE-A114-2FF2-1D5D-77F3600212D4}</UniqueIdentifier>
     </Filter>
@@ -6393,6 +6399,9 @@
     </Filter>
     <Filter Include="src\world\tables">
       <UniqueIdentifier>{F4F775DE-380B-6A39-556C-7AA5250A1079}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\tags">
+      <UniqueIdentifier>{7FFAB573-49E0-AB51-8514-36A2F2377BD8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\types">
       <UniqueIdentifier>{A5E3F5BD-5E6F-8774-18D5-1C20506B6F90}</UniqueIdentifier>
@@ -11115,6 +11124,9 @@
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp">
       <Filter>src\tests\tables_text_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\tags_tests\tags_tests.cpp">
+      <Filter>src\tests\tags_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\tailing_tests\tailing_tests.cpp">
       <Filter>src\tests\tailing_tests</Filter>
     </ClCompile>
@@ -11715,6 +11727,9 @@
     <ClCompile Include="src\workshop\switching\switching.cpp">
       <Filter>src\workshop\switching</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\tagging\tagging.cpp">
+      <Filter>src\workshop\tagging</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\takes\takes.cpp">
       <Filter>src\workshop\takes</Filter>
     </ClCompile>
@@ -12098,6 +12113,9 @@
     </ClCompile>
     <ClCompile Include="src\world\tables\tables.cpp">
       <Filter>src\world\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\tags\tags.cpp">
+      <Filter>src\world\tags</Filter>
     </ClCompile>
     <ClCompile Include="src\world\types\types.cpp">
       <Filter>src\world\types</Filter>
@@ -16970,6 +16988,9 @@
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h">
       <Filter>src\tests\tables_text_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\tags_tests\tags_tests.h">
+      <Filter>src\tests\tags_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\tailing_tests\tailing_tests.h">
       <Filter>src\tests\tailing_tests</Filter>
     </ClInclude>
@@ -17576,6 +17597,9 @@
     <ClInclude Include="src\workshop\switching\switching.h">
       <Filter>src\workshop\switching</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\tagging\tagging.h">
+      <Filter>src\workshop\tagging</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\takes\takes.h">
       <Filter>src\workshop\takes</Filter>
     </ClInclude>
@@ -18007,6 +18031,9 @@
     </ClInclude>
     <ClInclude Include="src\world\tables\tables.h">
       <Filter>src\world\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\tags\tags.h">
+      <Filter>src\world\tags</Filter>
     </ClInclude>
     <ClInclude Include="src\world\types\types.h">
       <Filter>src\world\types</Filter>

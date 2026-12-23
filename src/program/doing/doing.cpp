@@ -1,4 +1,5 @@
 #include "program/doing/doing.h"
+#include "world/tags/tags.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "workshop/browsing/browsing.h"
 #include "program/commands/commands.h"
@@ -102,6 +103,8 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 		}
 
 	}
+
+	world::tags_add_all ( state.game->types, state.opened.tags );
 
 	if ( !state.plan.built )
 		world::schedule_build ( state.plan );

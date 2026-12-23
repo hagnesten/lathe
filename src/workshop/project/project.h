@@ -45,6 +45,7 @@ namespace workshop {
 		content::check_levels checks;
 		stock::list < content::game_part > parts;
 		stock::list < content::intro_film > intros;
+		stock::list < stock::text > tags;
 
 	};
 

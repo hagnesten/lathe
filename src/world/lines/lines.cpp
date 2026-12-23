@@ -1,4 +1,5 @@
 #include "world/lines/lines.h"
+#include "world/tags/tags.h"
 #include "world/cells/cells.h"
 #include "world/layouts/own/own.h"
 #include "world/assets/assets.h"
@@ -718,6 +719,9 @@ bool world::scene_read_component ( scene_reader& reader, entity holder, const st
 	stock::text type_name = dot >= 0 ? path.part ( 0, dot ) : path;
 	stock::text field_name = dot >= 0 ? path.part ( dot + 1, path.size ( ) - dot - 1 ) : stock::text ( );
 	int32_t type = types_known ( into.types, type_name.get ( ) );
+
+	if ( type == TYPES_NONE )
+		type = tags_learn ( into.types, path );
 
 	reader.loose = !reader.strict && ( type == TYPES_NONE || type >= into.types.builtin );
 

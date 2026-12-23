@@ -1,4 +1,5 @@
 #include "ship/player/player.h"
+#include "world/tags/tags.h"
 #include "ship/fetching/fetching.h"
 #include "ship/meter/meter.h"
 #include "animation/skeletal/shelf/shelf.h"
@@ -66,6 +67,8 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	if ( !code::module_register ( state.authored_host, state.module.entry, why ) )
 		return false;
+
+	world::tags_add_all ( state.authored->types, state.game.tags );
 
 	stock::list < content::billet_entry > packed;
 	stock::list < uint8_t > fresh;

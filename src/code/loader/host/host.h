@@ -221,6 +221,12 @@ namespace code {
 
 	void module_family_place ( lathe::context* at, lathe::entity which, lathe::placed* out );
 
+	int32_t module_tag_find ( lathe::context* at, const char* name );
+
+	bool module_tag_has ( lathe::context* at, lathe::entity which, int32_t tag );
+
+	bool module_tag_next ( lathe::context* at, int32_t tag, int32_t* walk, lathe::chunk_view* out );
+
 	void module_turn ( lathe::context* at, lathe::entity which, bool on );
 
 	lathe::entity module_place ( lathe::context* at, const char* pattern, const lathe::pattern_spot* where );
