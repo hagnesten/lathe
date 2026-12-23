@@ -612,6 +612,7 @@
     <ClCompile Include="src\play\navigating\navigating.cpp" />
     <ClCompile Include="src\play\overhearing\overhearing.cpp" />
     <ClCompile Include="src\play\pacing\pacing.cpp" />
+    <ClCompile Include="src\play\passing\passing.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
@@ -2016,6 +2017,7 @@
     <ClInclude Include="src\play\navigating\navigating.h" />
     <ClInclude Include="src\play\overhearing\overhearing.h" />
     <ClInclude Include="src\play\pacing\pacing.h" />
+    <ClInclude Include="src\play\passing\passing.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />

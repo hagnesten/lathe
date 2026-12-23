@@ -1,9 +1,12 @@
 #include "tests/shared_pose_tests/shared_pose_tests.h"
 #include "tests/figure_tools/figure_tools.h"
+#include "tests/gestures_tests/gestures_tests.h"
 #include "tests/limbs_tests/limbs_tests.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/hitting/hitting.h"
+#include "net/replication/figures/figures.h"
+#include "world/cells/cells.h"
 #include "world/snapshots/snapshots.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/smoothing/smoothing.h"
@@ -221,6 +224,198 @@ void tests::clip_fades_come_from_sent_state_alone ( check& report ) {
 
 }
 
+bool tests::shared_pose_swing_open ( check& report, animator_stage& stage ) {
+
+	stock::text file = gestures_machine (
+		"{ \"name\": \"Swing\", \"sections\": [ { \"name\": \"Raise\", \"clip\": \"Walk\", \"to\": 0.3, \"next\": \"Hold\" }, { \"name\": \"Hold\", \"clip\": \"Aim\", \"to\": 0.2, \"next\": \"Hold\" }, { \"name\": \"Lower\", \"clip\": \"Run\" } ] }, "
+		"{ \"name\": \"Wave\", \"mask\": [ \"Spine\" ], \"blend\": 0.2, \"sections\": [ { \"name\": \"All\", \"clip\": \"Strafe Left\" } ] }" );
+
+	if ( animator_stage_open ( report, stage, file.get ( ), nullptr ) )
+		return true;
+
+	animator_stage_close ( stage );
+
+	return false;
+
+}
+
+void tests::shared_pose_swing ( animator_stage& stage, int32_t tick ) {
+
+	lathe::gesture_3d run;
+
+	if ( tick == 10 )
+		gestures_begin ( stage, "Swing", "" );
+
+	if ( tick == 90 )
+		gestures_begin ( stage, "Wave", "" );
+
+	if ( tick == 60 || tick == 120 ) {
+
+		world::cells_read ( stage.game, stage.hero, stage.game.types.gesture_3d, run );
+
+		if ( tick == 60 )
+			run.then ( "Lower" );
+		else
+			run.stop ( );
+
+		world::cells_write ( stage.game, stage.hero, stage.game.types.gesture_3d, run );
+
+	}
+
+	animator_ticks ( stage, 1 );
+
+}
+
+void tests::gestures_come_from_sent_state_alone ( check& report ) {
+
+	animator_stage stage;
+	world::world other;
+	world::snapshot start;
+	stock::list < uint8_t > sent;
+	stock::list < uint8_t > worked;
+	int32_t apart = 0;
+	int32_t refused = 0;
+	int32_t moved = 0;
+	int32_t idle = 0;
+	int32_t most = 0;
+
+	if ( !shared_pose_swing_open ( report, stage ) )
+		return;
+
+	animator_ticks ( stage, 1 );
+	world::world_start ( other );
+	world::snapshot_take ( stage.game, start );
+	world::snapshot_restore ( other, start );
+
+	for ( int32_t tick = 0; tick < SHARED_POSE_SWING_TICKS; tick++ ) {
+
+		stock::pack_writer state;
+
+		shared_pose_swing ( stage, tick );
+		refused += !play::characters_state_write ( stage.game, stage.hero, state );
+		state.finish ( );
+
+		stock::pack_reader reader ( state.bytes.data ( ), state.byte_count ( ) );
+
+		refused += !play::characters_state_read ( other, stage.hero, reader );
+		play::animating_repose ( other );
+		shared_pose_bytes ( stage.game, stage.hero, sent );
+		shared_pose_bytes ( other, stage.hero, worked );
+		apart += worked.count ( ) != sent.count ( ) || !stock::bytes_equal ( worked.data ( ), sent.data ( ), sent.count ( ) );
+		play::characters_repose ( other );
+		shared_pose_bytes ( other, stage.hero, worked );
+		moved += !stock::bytes_equal ( worked.data ( ), sent.data ( ), sent.count ( ) );
+		idle = tick == 5 ? state.byte_count ( ) : idle;
+		most = stock::max ( most, state.byte_count ( ) );
+
+	}
+
+	stock::writer said;
+
+	said.add ( "through a gesture that holds, is let go, gives way to another and is stopped, a second world that is only sent the state has the same pose to the bit: " ).number ( apart ).add ( " ticks differ" );
+	report.expect ( apart == 0 && refused == 0, said.get ( ) );
+	report.expect ( moved > 80, "while the gestures show in it" );
+	said.clear ( );
+	said.add ( "a character without one takes " ).number ( idle ).add ( " bytes and one between two at most " ).number ( most );
+	report.expect ( most <= SHARED_POSE_STATE_MOST && idle < most, said.get ( ) );
+	animator_stage_close ( stage );
+
+}
+
+void tests::gestures_are_sent_when_they_change ( check& report ) {
+
+	animator_stage stage;
+	net::figure_run kept;
+	net::figure_run far;
+	net::figure sent;
+	int32_t times = 0;
+	int32_t wrong = 0;
+
+	if ( !shared_pose_swing_open ( report, stage ) )
+		return;
+
+	for ( int32_t tick = 0; tick < SHARED_POSE_SWING_TICKS; tick++ ) {
+
+		int64_t before = sent.tick;
+		play::character_work now;
+		play::character_work there;
+
+		shared_pose_swing ( stage, tick );
+		net::figures_capture ( stage.game, stage.hero, tick, ANIMATOR_TEST_STEP, kept, sent );
+		times += sent.tick != before;
+		play::characters_work_read ( stage.game, stage.hero, now );
+		wrong += !net::figures_at ( stage.game, stage.hero, sent, static_cast < double > ( tick ), ANIMATOR_TEST_STEP, far, there ) || !net::figures_close ( now, there );
+
+	}
+
+	stock::writer said;
+
+	said.add ( "two gestures over " ).number ( SHARED_POSE_SWING_TICKS ).add ( " ticks are sent " ).number ( times ).add ( " times, and the other side is right on every tick: " ).number ( wrong ).add ( " wrong" );
+	report.expect ( times <= 8 && wrong == 0, said.get ( ) );
+	animator_stage_close ( stage );
+
+}
+
+void tests::damaged_gestures_are_refused ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !shared_pose_swing_open ( report, stage ) )
+		return;
+
+	for ( int32_t tick = 0; tick < 94; tick++ )
+		shared_pose_swing ( stage, tick );
+
+	stock::pack_writer state;
+	uint64_t before = world::snapshot_hash ( stage.game );
+	world::snapshot start;
+	int32_t taken = 0;
+	int32_t wild = 0;
+
+	play::characters_state_write ( stage.game, stage.hero, state );
+	state.finish ( );
+	world::snapshot_take ( stage.game, start );
+	report.expect ( gestures_run ( stage ).left_gesture != 0, "one gesture is giving way to another" );
+
+	for ( int32_t size = 0; size < state.byte_count ( ); size++ ) {
+
+		stock::pack_reader reader ( state.bytes.data ( ), size );
+
+		taken += play::characters_state_read ( stage.game, stage.hero, reader );
+
+	}
+
+	report.expect ( taken == 0 && world::snapshot_hash ( stage.game ) == before, "its state cut short at any byte is refused and changes nothing" );
+
+	for ( int32_t bit = 0; bit < state.byte_count ( ) * 8; bit++ ) {
+
+		stock::list < uint8_t > wrong = state.bytes;
+
+		wrong [ bit / 8 ] = static_cast < uint8_t > ( wrong [ bit / 8 ] ^ ( 1 << ( bit % 8 ) ) );
+
+		stock::pack_reader reader ( wrong.data ( ), wrong.count ( ) );
+
+		if ( !play::characters_state_read ( stage.game, stage.hero, reader ) ) {
+
+			wild += world::snapshot_hash ( stage.game ) != before;
+
+			continue;
+
+		}
+
+		lathe::gesture_3d run = gestures_run ( stage );
+
+		wild += !stock::is_finite ( run.speed ) || !( run.weight >= 0.0f && run.weight <= 1.0f ) || !( run.time >= 0.0f && run.time <= 2.0f ) || !( run.left_time >= 0.0f && run.left_time <= 2.0f ) || !( run.faded >= 0.0f );
+		animator_ticks ( stage, 3 );
+		world::snapshot_restore ( stage.game, start );
+
+	}
+
+	report.expect ( wild == 0, "and with any one bit turned over it is refused, or is a state a gesture can be in" );
+	animator_stage_close ( stage );
+
+}
+
 void tests::damaged_states_are_refused ( check& report ) {
 
 	animator_stage stage;
@@ -310,6 +505,9 @@ void tests::shared_pose_tests ( suite& into ) {
 
 	into.add ( "poses_come_from_sent_state_alone", poses_come_from_sent_state_alone );
 	into.add ( "clip_fades_come_from_sent_state_alone", clip_fades_come_from_sent_state_alone );
+	into.add ( "gestures_come_from_sent_state_alone", gestures_come_from_sent_state_alone );
+	into.add ( "gestures_are_sent_when_they_change", gestures_are_sent_when_they_change );
+	into.add ( "damaged_gestures_are_refused", damaged_gestures_are_refused );
 	into.add ( "damaged_states_are_refused", damaged_states_are_refused );
 	into.add ( "ragdoll_poses_are_worked_out_again_from_their_state", ragdoll_poses_are_worked_out_again_from_their_state );
 

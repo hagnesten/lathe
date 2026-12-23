@@ -1,4 +1,5 @@
 #include "net/replication/figures/figures.h"
+#include "play/passing/passing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -82,7 +83,7 @@ void net::figures_advance ( figure_run& of, int64_t to, double step ) {
 		of.at = to - FIGURES_TICKS_MOST;
 
 	for ( ; of.at < to; of.at++ )
-		play::characters_work_step ( of.work, static_cast < float > ( step ) );
+		play::characters_work_run ( of.work, static_cast < float > ( step ) );
 
 }
 
@@ -97,7 +98,7 @@ bool net::figures_at ( const world::world& in, world::entity one, const figure& 
 	out = kept.work;
 
 	if ( when > static_cast < double > ( kept.at ) )
-		play::characters_work_step ( out, static_cast < float > ( ( when - static_cast < double > ( kept.at ) ) * step ) );
+		play::characters_work_run ( out, static_cast < float > ( ( when - static_cast < double > ( kept.at ) ) * step ) );
 
 	return true;
 
@@ -134,7 +135,7 @@ bool net::figures_close ( const play::character_work& a, const play::character_w
 		float apart = stock::abs ( one.phase - other.phase );
 		float fading = stock::abs ( one.previous_phase - other.previous_phase );
 
-		if ( one.state != other.state || one.previous != other.previous || stock::min ( apart, 1.0f - apart ) > FIGURES_PHASE_CLOSE )
+		if ( one.state != other.state || one.choice != other.choice || one.previous != other.previous || stock::min ( apart, 1.0f - apart ) > FIGURES_PHASE_CLOSE )
 			return false;
 
 		if ( one.previous >= 0 && ( stock::min ( fading, 1.0f - fading ) > FIGURES_PHASE_CLOSE || one.blend != other.blend || !figures_near ( one.faded, other.faded, FIGURES_FADE_CLOSE ) ) )
@@ -142,7 +143,7 @@ bool net::figures_close ( const play::character_work& a, const play::character_w
 
 	}
 
-	return true;
+	return play::passing_close ( a.gesture, b.gesture, FIGURES_FADE_CLOSE, FIGURES_FADE_CLOSE );
 
 }
 

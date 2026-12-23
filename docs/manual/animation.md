@@ -1322,11 +1322,15 @@ A pose never depends on the poses before it. A tick first moves an animator's st
 
 | Function | Does |
 | --- | --- |
-| `characters_state_write ( world, entity, writer )` (`src/play/characters`) | Packs an animator's state: for a machine, each layer's state, the clip it chose and its place in it, any fade under way, and the parameters that are not at the value the file gives them; for a plain animator its clips by number, times and fade |
+| `characters_state_write ( world, entity, writer )` (`src/play/characters`) | Packs an animator's state: for a machine, each layer's state, the clip it chose and its place in it, any fade under way, and the parameters that are not at the value the file gives them; for a plain animator its clips by number, times and fade; and the gesture being played, its section, time and weight, what comes next and the gesture it is taking over from |
 | `characters_state_read ( world, entity, reader )` | Puts a packed state on the same character in another world. One cut short, naming a state or clip that is not there, or holding a number out of range is refused, and the character is left as it was |
 | `animating_repose ( world )` (`src/play/animating`) | Works out every 3D character's pose from the state in the world without moving time on |
 
 A machine of two layers and three parameters, in the middle of a fade, packs into 32 bytes; the pose of its 61 joints takes 2,440. Both sides need the same model, the same machine file and the entity's transform, and the entities that goals point at and feet stand on. A machine that missed updates is right again with the next one it gets. Hit capsules are read from the tick's pose and never from the smoothed one a frame draws, so every machine tests a shot against the same shape.
+
+A character without a gesture spends one bit saying so. In an online game a gesture is sent when it starts, changes course or ends, and each machine moves it on by itself in between. A gesture the game's code asks for on the server shows on every player's machine.
+
+Joints that sway are not sent. Each machine swings its own, so hair and tails may hang a little differently from one screen to the next.
 
 A ragdoll's pose is worked out again from its bodies in the same way, but the bodies themselves come from physics and are not in the packed state: a character that must fall the same on every machine is simulated on each, or its `ragdoll_3d` is sent.
 

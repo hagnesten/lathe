@@ -325,7 +325,7 @@ if ( rays.cast_parts_seen_by ( shooter, eye, aim, 100.0f, found, part.from ) )
 
 ### Characters over the network
 
-The server does not send poses. It sends what a character's animator is doing (its states, how far through them it is, its parameters) with the tick that was true at, and the client runs the same animator on from there. A state is sent again when the server's animator does something the client's copy would not, such as taking a transition or getting a new parameter, and once a second in any case. A character that walks steadily costs one state a second. The tests `a_steady_walk_is_sent_once_a_second` and `a_shot_hits_the_part_the_shooter_saw` cover it, the second with a runner's legs at 100 ms each way.
+The server does not send poses. It sends what a character's animator is doing (its states, how far through them it is, its parameters, the gesture it plays) with the tick that was true at, and the client runs the same animator on from there. A state is sent again when the server's animator does something the client's copy would not, such as taking a transition or getting a new parameter, and once a second in any case. A character that walks steadily costs one state a second. The tests `a_steady_walk_is_sent_once_a_second` and `a_shot_hits_the_part_the_shooter_saw` cover it, the second with a runner's legs at 100 ms each way.
 
 The client draws the others' characters, and casts against their parts, at the moment it draws their positions. Its own character's animator is predicted and corrected with the rest of its entity. A state larger than 256 bytes is not sent, and that character animates on its own on each computer.
 

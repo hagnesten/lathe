@@ -365,6 +365,7 @@ bool workshop::rehearsing_follow ( rehearsal& kept, const world::world& from, ui
 		return true;
 
 	after.run = before.run;
+	after.gesture = before.gesture;
 	after.input.time = before.input.time;
 	stock::bytes_copy ( after.input.keys, before.input.keys, sizeof ( after.input.keys ) );
 	stock::bytes_copy ( after.input.values, before.input.values, sizeof ( after.input.values ) );

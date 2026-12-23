@@ -143,6 +143,14 @@ void play::animating_pose ( world::world& in, const character_work& one ) {
 
 	characters_pose_room ( in, one.one, one.model->bones.joints.count ( ), one.model->bones.weight_count );
 	characters_work_pose ( in, one, scratch, posed );
+
+	if ( one.made && one.gesture.now_gesture != 0 ) {
+
+		gesturing_pose ( *one.model, *one.made, one.gesture, scratch, posed );
+		characters_pose_write ( in, one.one, posed );
+
+	}
+
 	shaping_tick ( in, one.one );
 	striding_tick ( in, 0.0f, one.one );
 	posture_tick ( in, one.one );

@@ -644,6 +644,7 @@ SOURCES = \
 	src/play/navigating/navigating.cpp \
 	src/play/overhearing/overhearing.cpp \
 	src/play/pacing/pacing.cpp \
+	src/play/passing/passing.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
 	src/play/ragdolling/ragdolling.cpp \
@@ -2061,6 +2062,7 @@ HEADERS = \
 	src/play/navigating/navigating.h \
 	src/play/overhearing/overhearing.h \
 	src/play/pacing/pacing.h \
+	src/play/passing/passing.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
 	src/play/ragdolling/ragdolling.h \

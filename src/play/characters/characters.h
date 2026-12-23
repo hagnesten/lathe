@@ -6,6 +6,7 @@
 #include "stock/codecs/packing/packing.h"
 #include "jobs/pool/pool.h"
 #include "jobs/loops/loops.h"
+#include "sdk/lathe/lathe.h"
 #include "world/world/world.h"
 #include "graphics/meshes/meshes.h"
 #include "animation/skeletal/skeletons/skeletons.h"
@@ -31,6 +32,7 @@ namespace play {
 		const animation::machine* made = nullptr;
 		animation::animator_input input;
 		animation::animator_run run;
+		lathe::gesture_3d gesture = { .start = false };
 		animation::animator_output out;
 
 	};
@@ -58,6 +60,10 @@ namespace play {
 	void characters_work_keep ( world::world& in, const character_work& one );
 
 	void characters_work_step ( character_work& one, float step );
+
+	void characters_work_run ( character_work& one, float step );
+
+	void characters_work_gesture ( world::world& in, const character_work& one );
 
 	bool characters_work_write ( const character_work& one, stock::pack_writer& out );
 

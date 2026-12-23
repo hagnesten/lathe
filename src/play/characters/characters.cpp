@@ -1,5 +1,6 @@
 #include "play/characters/characters.h"
 #include "play/pacing/pacing.h"
+#include "play/passing/passing.h"
 #include "animation/skeletal/poses/poses.h"
 #include "animation/skeletal/sending/sending.h"
 #include "world/links/smoothing/smoothing.h"
@@ -216,6 +217,7 @@ bool play::characters_work_read ( const world::world& in, world::entity one, cha
 		out.made = &found->made;
 		stock::bytes_copy ( &run, cell + TYPES_ANIMATOR_3D_STATE, 8 );
 		animation::animators_run_read ( world::store_bytes ( in.data, run ), world::store_size ( in.data, run ), out.run );
+		world::cells_read ( in, one, in.types.gesture_3d, out.gesture );
 
 	}
 
@@ -249,6 +251,7 @@ void play::characters_work_state ( world::world& in, const character_work& one )
 	}
 
 	characters_input_write ( in, one.one, one.input );
+	characters_work_gesture ( in, one );
 
 }
 
@@ -261,14 +264,43 @@ void play::characters_work_step ( character_work& one, float step ) {
 
 }
 
+void play::characters_work_run ( character_work& one, float step ) {
+
+	characters_work_step ( one, step );
+
+	if ( one.made )
+		passing_step ( *one.model, *one.made, step, one.gesture );
+
+}
+
+void play::characters_work_gesture ( world::world& in, const character_work& one ) {
+
+	lathe::gesture_3d now;
+	bool kept = world::cells_read ( in, one.one, in.types.gesture_3d, now );
+
+	if ( !one.made || in.types.gesture_3d < 0 || ( kept ? stock::bytes_equal ( &now, &one.gesture, sizeof ( now ) ) : !passing_going ( one.gesture ) ) )
+		return;
+
+	if ( kept )
+		world::cells_write ( in, one.one, in.types.gesture_3d, one.gesture );
+	else
+		world::cells_put ( in, one.one, in.types.gesture_3d, one.gesture );
+
+}
+
 bool play::characters_work_write ( const character_work& one, stock::pack_writer& out ) {
 
 	if ( !one.made )
 		animation::sending_plain_write ( *one.model, one.input, out );
-	else if ( animation::animators_fits ( *one.made, one.run ) )
-		animation::sending_machine_write ( *one.made, one.input, one.run, out );
-	else
+
+	if ( !one.made )
+		return true;
+
+	if ( !animation::animators_fits ( *one.made, one.run ) )
 		return false;
+
+	animation::sending_machine_write ( *one.made, one.input, one.run, out );
+	passing_write ( *one.made, one.gesture, out );
 
 	return true;
 
@@ -276,7 +308,10 @@ bool play::characters_work_write ( const character_work& one, stock::pack_writer
 
 bool play::characters_work_take ( character_work& one, stock::pack_reader& from ) {
 
-	return one.made ? animation::sending_machine_read ( *one.made, from, one.input, one.run ) : animation::sending_plain_read ( *one.model, from, one.input );
+	if ( !one.made )
+		return animation::sending_plain_read ( *one.model, from, one.input );
+
+	return animation::sending_machine_read ( *one.made, from, one.input, one.run ) && passing_read ( *one.model, *one.made, from, one.gesture );
 
 }
 
