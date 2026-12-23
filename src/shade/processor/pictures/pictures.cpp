@@ -126,6 +126,25 @@ void shade::processor_cube_face ( const float* direction, int32_t& face, float& 
 
 }
 
+void shade::processor_cube_beside ( int32_t size, int32_t& face, int32_t& x, int32_t& y ) {
+
+	float direction [ 3 ] = { };
+	int32_t axes [ 3 ] = { };
+	float signs [ 3 ] = { };
+	float u = 0.0f;
+	float v = 0.0f;
+	float major = 0.0f;
+
+	direction [ face / 2 ] = face % 2 ? -1.0f : 1.0f;
+	processor_cube_face ( direction, face, u, v, major, axes, signs );
+	direction [ axes [ 0 ] ] = signs [ 0 ] * ( ( 2.0f * x + 1.0f ) / size - 1.0f );
+	direction [ axes [ 1 ] ] = signs [ 1 ] * ( ( 2.0f * y + 1.0f ) / size - 1.0f );
+	processor_cube_face ( direction, face, u, v, major, axes, signs );
+	x = stock::min ( static_cast < int32_t > ( u * size ), size - 1 );
+	y = stock::min ( static_cast < int32_t > ( v * size ), size - 1 );
+
+}
+
 float shade::processor_level_of ( const processor_sample_request& asked ) {
 
 	const processor_picture& picture = *asked.picture;
@@ -226,6 +245,17 @@ void shade::processor_filtered ( const processor_sample_request& asked, int32_t 
 		bool border_x = false;
 		bool border_y = false;
 		bool border_z = false;
+		int32_t from = layer;
+
+		if ( cube && linear && ( i < 0 || i >= width || j < 0 || j >= width ) ) {
+
+			int32_t beside = face;
+
+			processor_cube_beside ( width, beside, i, j );
+			from += beside - face;
+
+		}
+
 		int32_t x = processor_wrap ( i + asked.offset [ 0 ], width, modes [ 0 ], border_x );
 		int32_t y = processor_wrap ( j + asked.offset [ 1 ], height, modes [ 1 ], border_y );
 		int32_t z = volume ? processor_wrap ( k + asked.offset [ 2 ], depth, modes [ 2 ], border_z ) : 0;
@@ -239,7 +269,7 @@ void shade::processor_filtered ( const processor_sample_request& asked, int32_t 
 
 		} else {
 
-			processor_texel ( picture, x, y, z, layer, level, texel );
+			processor_texel ( picture, x, y, z, from, level, texel );
 
 			for ( int32_t c = 0; c < 4; c++ )
 				value [ c ] = processor_real ( texel [ c ] );
@@ -277,10 +307,31 @@ void shade::processor_filtered ( const processor_sample_request& asked, int32_t 
 	float b = asked.dimension == 0 ? 0.0f : sv - stock::floor ( sv );
 	float g = volume ? sw - stock::floor ( sw ) : 0.0f;
 
-	for ( int32_t dk = 0; dk < ( volume ? 2 : 1 ); dk++ )
-		for ( int32_t dj = 0; dj < 2; dj++ )
-			for ( int32_t di = 0; di < 2; di++ )
-				add ( i0 + di, j0 + dj, k0 + dk, ( di ? a : 1.0f - a ) * ( dj ? b : 1.0f - b ) * ( volume ? ( dk ? g : 1.0f - g ) : 1.0f ) );
+	for ( int32_t dk = 0; dk < ( volume ? 2 : 1 ); dk++ ) {
+
+		for ( int32_t t = 0; t < 4; t++ ) {
+
+			int32_t i = i0 + t % 2;
+			int32_t j = j0 + t / 2;
+			int32_t inner_i = stock::min ( stock::max ( i, 0 ), width - 1 );
+			int32_t inner_j = stock::min ( stock::max ( j, 0 ), height - 1 );
+			float weight = ( t % 2 ? a : 1.0f - a ) * ( t / 2 ? b : 1.0f - b ) * ( volume ? ( dk ? g : 1.0f - g ) : 1.0f );
+
+			if ( cube && i != inner_i && j != inner_j ) {
+
+				add ( inner_i, inner_j, 0, weight / 3.0f );
+				add ( i, inner_j, 0, weight / 3.0f );
+				add ( inner_i, j, 0, weight / 3.0f );
+
+			} else {
+
+				add ( i, j, k0 + dk, weight );
+
+			}
+
+		}
+
+	}
 
 }
 

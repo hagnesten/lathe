@@ -1586,6 +1586,7 @@
     <ClCompile Include="src\tests\photometry_tests\photometry_tests.cpp" />
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp" />
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
+    <ClCompile Include="src\tests\picture_kinds_tests\picture_kinds_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\pieces_tests\pieces_tests.cpp" />
     <ClCompile Include="src\tests\placeholding_tests\placeholding_tests.cpp" />
@@ -3708,6 +3709,7 @@
     <ClInclude Include="src\tests\photometry_tests\photometry_tests.h" />
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />
+    <ClInclude Include="src\tests\picture_kinds_tests\picture_kinds_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\pieces_tests\pieces_tests.h" />
     <ClInclude Include="src\tests\placeholding_tests\placeholding_tests.h" />

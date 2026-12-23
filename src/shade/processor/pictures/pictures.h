@@ -35,6 +35,8 @@ namespace shade {
 
 	void processor_cube_face ( const float* direction, int32_t& face, float& u, float& v, float& major, int32_t* axes, float* signs );
 
+	void processor_cube_beside ( int32_t size, int32_t& face, int32_t& x, int32_t& y );
+
 	float processor_level_of ( const processor_sample_request& asked );
 
 	void processor_filtered ( const processor_sample_request& asked, int32_t level, const float* place, int32_t face, bool linear, float* out );

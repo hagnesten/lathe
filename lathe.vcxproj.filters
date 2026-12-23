@@ -5305,6 +5305,9 @@
     <Filter Include="src\tests\picking_tests">
       <UniqueIdentifier>{12641FCC-644B-328F-EDE9-D69BE48CF4E7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\picture_kinds_tests">
+      <UniqueIdentifier>{AA84AEFC-A9FF-7633-E4C4-6F6C64A01ED7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
     </Filter>
@@ -11591,6 +11594,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp">
       <Filter>src\tests\picking_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\picture_kinds_tests\picture_kinds_tests.cpp">
+      <Filter>src\tests\picture_kinds_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
@@ -17953,6 +17959,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\picking_tests\picking_tests.h">
       <Filter>src\tests\picking_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\picture_kinds_tests\picture_kinds_tests.h">
+      <Filter>src\tests\picture_kinds_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
