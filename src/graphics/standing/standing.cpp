@@ -169,7 +169,6 @@ bool graphics::standing_begin ( standing_state& state, gpu::device on, gpu::shad
 	desc.draw_data_size = STANDING_MESH_DRAW_DATA;
 	standing_streams ( desc );
 	desc.colors [ 0 ] = color;
-	desc.blends [ 0 ] = gpu::blend_alpha ( );
 	desc.depth = depth;
 	desc.name = "kept meshes";
 	state.mesh.desc = desc;

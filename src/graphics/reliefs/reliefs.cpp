@@ -321,7 +321,6 @@ bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 	desc.attribute_count = 15;
 	reliefs_streams ( desc );
 	desc.colors [ 0 ] = kept.color;
-	desc.blends [ 0 ] = gpu::blend_alpha ( );
 	desc.depth = kept.depth;
 	desc.name = "relief cards";
 	kept.card.desc = desc;

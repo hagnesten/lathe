@@ -1666,6 +1666,9 @@
     <Filter Include="src\graphics\solids">
       <UniqueIdentifier>{EB26CAED-0D23-3834-6DB0-23E91A91F1E0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\spreading">
+      <UniqueIdentifier>{DF52A8A6-97F8-BD2D-0E77-0A9C0483D6F7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\sprites">
       <UniqueIdentifier>{4EE5F5E9-D294-03E6-88DA-E4F32BAD5EF2}</UniqueIdentifier>
     </Filter>
@@ -5770,6 +5773,9 @@
     <Filter Include="src\tests\splitting_tests">
       <UniqueIdentifier>{A6C46134-08CB-1D97-8AB0-30067A50DF4E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\spreading_tests">
+      <UniqueIdentifier>{C471ACD2-F038-3BE0-D3E1-4103C6F0AE38}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sprites_tests">
       <UniqueIdentifier>{2471F326-A05D-ADE1-14A9-1C912C75986E}</UniqueIdentifier>
     </Filter>
@@ -8492,6 +8498,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\solids\solids.cpp">
       <Filter>src\graphics\solids</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\spreading\spreading.cpp">
+      <Filter>src\graphics\spreading</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\sprites\sprites.cpp">
       <Filter>src\graphics\sprites</Filter>
@@ -12168,6 +12177,9 @@
     <ClCompile Include="src\tests\splitting_tests\splitting_tests.cpp">
       <Filter>src\tests\splitting_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\spreading_tests\spreading_tests.cpp">
+      <Filter>src\tests\spreading_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp">
       <Filter>src\tests\sprites_tests</Filter>
     </ClCompile>
@@ -14854,6 +14866,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\solids\solids.h">
       <Filter>src\graphics\solids</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\spreading\spreading.h">
+      <Filter>src\graphics\spreading</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\sprites\sprites.h">
       <Filter>src\graphics\sprites</Filter>
@@ -18640,6 +18655,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\splitting_tests\splitting_tests.h">
       <Filter>src\tests\splitting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\spreading_tests\spreading_tests.h">
+      <Filter>src\tests\spreading_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h">
       <Filter>src\tests\sprites_tests</Filter>

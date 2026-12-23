@@ -15,7 +15,7 @@
 #define MATERIAL_WORN 7
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 45
+#define MATERIAL_FIELDS 46
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -103,6 +103,7 @@ namespace models {
 		float through [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		float soft [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		float soft_depth = 0.01f;
+		float soft_spread = 0.0f;
 		float stretch = 0.0f;
 		float stretch_turn = 0.0f;
 		float glass = 0.0f;
@@ -151,6 +152,8 @@ namespace models {
 	bool material_names_file ( material_kind kind );
 
 	bool material_special ( const material& of );
+
+	bool material_spreads ( const material& of );
 
 	bool material_glass ( const material& of );
 

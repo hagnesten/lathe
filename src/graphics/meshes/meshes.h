@@ -69,6 +69,7 @@
 #define MESH_LIGHT_NEARBY 38
 #define MESH_LIGHT_MIRROR 40
 #define MESH_LIGHT_FOG 45
+#define MESH_OUTPUT_SOFT -1
 #define MESH_OUTPUT_LIT 0
 #define MESH_OUTPUT_ALBEDO 1
 #define MESH_OUTPUT_NORMAL 2
@@ -335,6 +336,7 @@ namespace graphics {
 		uint32_t behind = 0;
 		uint32_t deep = 0;
 		uint32_t before = 0;
+		uint32_t spread = 0;
 		gpu::bind_set set;
 
 	};
@@ -383,6 +385,9 @@ namespace graphics {
 		const haze_scene* haze = nullptr;
 		int64_t haze_at = 0;
 		bool surfacing = false;
+		bool spreading = false;
+		gpu::texture spread;
+		int32_t spread_binding = 0;
 		int32_t deep_binding = 0;
 		int32_t open_binding = 0;
 		mirror_view mirror;

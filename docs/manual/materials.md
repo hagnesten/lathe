@@ -47,6 +47,7 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `through` | 0 0 0 1 | how much light passes through a thin sheet, for each color |
 | `soft` | 0 0 0 1 | how far light spreads under the surface, for each color |
 | `soft_depth` | 0.01 | how many meters of the body light passes before about a third is left |
+| `soft_spread` | 0 | how many meters light spreads sideways under the surface; 0 not at all |
 | `stretch` | 0 | draws highlights out along the surface, below 0 across it, -1 to 1 |
 | `stretch_turn` | 0 | turns that direction; 1 is a full turn |
 | `glass` | 0 | how much light passes, bent, through glass, water or ice; `color` and `picture` tint it |
@@ -90,6 +91,8 @@ A few fields change how light meets the surface. Each works with the sun, every 
 | eyes | `coat 1` over a picture of the iris |
 
 With `soft`, a sun or lamp that casts shadows also reaches into the body: what is left at a point falls with the thickness between it and the light, as the shadow map saw it.
+
+`soft_spread` softens the edges of light and shadow on the body and the light in its small bumps, while its picture stays sharp: about 0.003 for skin, 0.01 for marble or wax. The strongest color of `soft` spreads whole and the others by their share of it, so the edge of a shadow on skin turns red. Light spreads between the parts of soft things that the camera sees and that are near each other in the scene, never to what lies behind. A view with such a material draws its solid things once more; see-through materials and ones with their own `shading` do not spread light, and code may set `soft_spread` only when the file's own is above 0.
 
 ## Glass
 
@@ -231,7 +234,7 @@ surface paint ( surface made, surface_place at ) {
 | `bump` | the direction the surface faces, as in a normal map: toward the picture's right, toward its top, and straight out of it |
 | `glow` | light the surface gives off |
 | `shade` | how open it is to light from all around, 0 to 1 |
-| `coat`, `coat_rough`, `cloth`, `cloth_rough`, `through`, `soft`, `soft_depth`, `stretch`, `stretch_turn` | as the fields |
+| `coat`, `coat_rough`, `cloth`, `cloth_rough`, `through`, `soft`, `soft_depth`, `soft_spread`, `stretch`, `stretch_turn` | as the fields |
 
 | `surface_place` | Meaning |
 | --- | --- |

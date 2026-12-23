@@ -7,6 +7,7 @@
 #include "graphics/graining/graining.h"
 #include "graphics/lens/lens.h"
 #include "graphics/softening/softening.h"
+#include "graphics/spreading/spreading.h"
 #include "graphics/streaks/streaks.h"
 #include "graphics/steadying/steadying.h"
 #include "graphics/shaders/shaders.h"
@@ -334,7 +335,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	shade::result settle_code;
 	shade::result spread_code;
 	shade::result steady_code;
-	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( graining_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).add ( focusing_shader_source ).add ( glows_shader_source ).add ( fogs_share_source ).add ( softening_shader_source ).add ( streaks_shader_source ).add ( enlarging_shader_source ).get ( ) );
+	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( graining_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).add ( focusing_shader_source ).add ( glows_shader_source ).add ( fogs_share_source ).add ( softening_shader_source ).add ( spreading_shader_source ).add ( streaks_shader_source ).add ( enlarging_shader_source ).get ( ) );
 	const char* names [ 9 ] = { "post_vertex", "post_down", "post_up", "post_finish", "post_over", "exposure_meter", "exposure_settle", "exposure_spread", "steadying_mix" };
 	shade::result* codes [ 9 ] = { &vertex_code, &down_code, &up_code, &finish_code, &over_code, &meter_code, &settle_code, &spread_code, &steady_code };
 
@@ -395,7 +396,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 
 	}
 
-	return focusing_begin ( drawer, source.get ( ) ) && glows_begin ( drawer, source.get ( ) ) && softening_begin ( drawer, source.get ( ) ) && streaks_post_begin ( drawer, source.get ( ) ) && enlarging_begin ( drawer, source.get ( ), picture );
+	return focusing_begin ( drawer, source.get ( ) ) && glows_begin ( drawer, source.get ( ) ) && softening_begin ( drawer, source.get ( ) ) && spreading_begin ( drawer, source.get ( ) ) && streaks_post_begin ( drawer, source.get ( ) ) && enlarging_begin ( drawer, source.get ( ), picture );
 
 }
 
@@ -427,6 +428,7 @@ void graphics::post_end ( post_drawer& drawer ) {
 	focusing_end ( drawer );
 	glows_end ( drawer );
 	softening_end ( drawer );
+	spreading_end ( drawer );
 	streaks_post_end ( drawer );
 	enlarging_end ( drawer );
 

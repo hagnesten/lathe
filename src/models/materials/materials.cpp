@@ -31,6 +31,7 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "through", material_kind::COLOR, __builtin_offsetof ( material, through ), 4, 0.0f, 1.0f, "How much light passes through a thin sheet such as a leaf, paper or a curtain" },
 	{ "soft", material_kind::COLOR, __builtin_offsetof ( material, soft ), 4, 0.0f, 1.0f, "How far light spreads around under the surface of skin, wax or marble, for each color" },
 	{ "soft_depth", material_kind::NUMBER, __builtin_offsetof ( material, soft_depth ), 1, 0.0f, 10.0f, "How many meters of the body light passes before little is left" },
+	{ "soft_spread", material_kind::NUMBER, __builtin_offsetof ( material, soft_spread ), 1, 0.0f, 1.0f, "How many meters light spreads sideways under the surface, softening the edges of light and shadow in the color of soft" },
 	{ "stretch", material_kind::NUMBER, __builtin_offsetof ( material, stretch ), 1, -1.0f, 1.0f, "Draws highlights out along the surface for brushed metal or hair, below 0 across it" },
 	{ "stretch_turn", material_kind::NUMBER, __builtin_offsetof ( material, stretch_turn ), 1, -1.0f, 1.0f, "Turns that direction; 1 is a full turn" },
 	{ "layer1", material_kind::LAYER, 0, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is red" },
@@ -76,6 +77,19 @@ bool models::material_special ( const material& of ) {
 			return true;
 
 	return of.coat > 0.0f || of.glass > 0.0f || of.stretch != 0.0f || of.cloth [ 0 ] + of.cloth [ 1 ] + of.cloth [ 2 ] + of.through [ 0 ] + of.through [ 1 ] + of.through [ 2 ] + of.soft [ 0 ] + of.soft [ 1 ] + of.soft [ 2 ] > 0.0f;
+
+}
+
+bool models::material_spreads ( const material& of ) {
+
+	if ( !material_solid ( of ) || !of.shading.empty ( ) )
+		return false;
+
+	for ( const material& layer : of.over )
+		if ( material_spreads ( layer ) )
+			return true;
+
+	return of.soft_spread > 0.0f || material_link_find ( of, stock::text ( "soft_spread" ) );
 
 }
 

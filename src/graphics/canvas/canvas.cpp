@@ -1204,7 +1204,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( !mirrored && target.mirror.light.mips > 0 )
 			mirrors_drop ( paint.behind, target.mirror );
 
-		fine = fine && canvas_scene_movers ( paint, list, request.view, seen, target );
+		fine = fine && canvas_scene_spread ( paint, list, request.view, target, seen ) && canvas_scene_movers ( paint, list, request.view, seen, target );
 
 		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ )
 			fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
@@ -1331,6 +1331,33 @@ bool graphics::canvas_scene_surfaces ( canvas& paint, gpu::commands list, const 
 
 }
 
+bool graphics::canvas_scene_spread ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
+
+	if ( !spreading_wanted ( paint.meshes, view ) ) {
+
+		if ( target.spread.width > 0 )
+			spreading_drop ( paint.on, target.spread );
+
+		return true;
+
+	}
+
+	if ( ( target.spread.width == 0 && !spreading_make ( paint.on, target.width, target.height, target.spread ) ) || !meshes_samples ( paint.meshes, 1 ) || !spreading_surface ( list, paint.on, target.spread ) )
+		return false;
+
+	paint.meshes.spreading = true;
+	paint.meshes.nearby = target.creases.width > 0 ? &target.creases : nullptr;
+
+	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
+
+	paint.meshes.spreading = false;
+	paint.meshes.nearby = nullptr;
+	gpu::pass_end ( list );
+
+	return fine && spreading_draw ( paint.post, list, target.spread, view_projection, view.eye );
+
+}
+
 bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, const mesh_light& light, bool over ) {
 
 	const stock::list < mesh_item >& items = over ? view.over_items : view.items;
@@ -1373,6 +1400,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.mixing.by = mixed ? &paint.mixing : nullptr;
 	paint.meshes.mixing.into = &target.mixing;
 	paint.meshes.nearby = over || target.creases.width == 0 ? nullptr : &target.creases;
+	paint.meshes.spread = over ? gpu::texture ( ) : target.spread.change;
 	paint.meshes.decals = over ? nullptr : &view.decals;
 	paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
 	paint.meshes.mirror.settings = view.post.mirror;
@@ -1383,6 +1411,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.behind = nullptr;
 	paint.meshes.mixing = mixing_scene ( );
 	paint.meshes.nearby = nullptr;
+	paint.meshes.spread = gpu::texture ( );
 	paint.meshes.decals = nullptr;
 	paint.meshes.ribbons.points = nullptr;
 	paint.meshes.mirror.before = nullptr;
@@ -1858,6 +1887,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	behind_drop ( paint.behind, target.behind );
 	mixing_drop ( paint.mixing, target.mixing );
 	creases_drop ( paint.creases, target.creases );
+	spreading_drop ( paint.on, target.spread );
 	focusing_drop ( paint.post, target.focus );
 	glows_drop ( paint.post, target.glow );
 	post_chain_drop ( paint.post, target.softer );

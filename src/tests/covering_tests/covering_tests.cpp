@@ -94,6 +94,8 @@ constinit const tests::covering_row tests::covering_rows [ COVERING_ROWS ] = {
 	{ "softening_down", "fogs_soften_the_same_on_the_graphics_card" },
 	{ "softening_up", "fogs_soften_the_same_on_the_graphics_card" },
 	{ "softening_lay", "fogs_soften_the_same_on_the_graphics_card" },
+	{ "spreading_across", "spreading_matches_on_the_graphics_card" },
+	{ "spreading_down", "spreading_matches_on_the_graphics_card" },
 	{ "sprite_vertex", "sprites_match_vulkan" },
 	{ "sprite_pixel", "sprites_match_vulkan" },
 	{ "sprite_coverage_pixel", "glyphs_match_vulkan" },

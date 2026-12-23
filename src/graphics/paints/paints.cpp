@@ -32,6 +32,7 @@ constinit const char* const graphics::paints_surface_source =
 	"\tfloat3 through;\n"
 	"\tfloat3 soft;\n"
 	"\tfloat soft_depth;\n"
+	"\tfloat soft_spread;\n"
 	"\tfloat stretch;\n"
 	"\tfloat stretch_turn;\n"
 	"\tfloat glass;\n"

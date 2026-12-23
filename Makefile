@@ -521,6 +521,7 @@ SOURCES = \
 	src/graphics/softening/softening.cpp \
 	src/graphics/softness/softness.cpp \
 	src/graphics/solids/solids.cpp \
+	src/graphics/spreading/spreading.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/graphics/standing/standing.cpp \
 	src/graphics/steadying/steadying.cpp \
@@ -1774,6 +1775,7 @@ SOURCES = \
 	src/tests/split_class_tests/split_class_tests.cpp \
 	src/tests/splits_tests/splits_tests.cpp \
 	src/tests/splitting_tests/splitting_tests.cpp \
+	src/tests/spreading_tests/spreading_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/squeezing_tests/squeezing_tests.cpp \
 	src/tests/stances_tests/stances_tests.cpp \
@@ -2671,6 +2673,7 @@ HEADERS = \
 	src/graphics/softening/softening.h \
 	src/graphics/softness/softness.h \
 	src/graphics/solids/solids.h \
+	src/graphics/spreading/spreading.h \
 	src/graphics/sprites/sprites.h \
 	src/graphics/standing/standing.h \
 	src/graphics/steadying/steadying.h \
@@ -3948,6 +3951,7 @@ HEADERS = \
 	src/tests/split_class_tests/split_class_tests.h \
 	src/tests/splits_tests/splits_tests.h \
 	src/tests/splitting_tests/splitting_tests.h \
+	src/tests/spreading_tests/spreading_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/squeezing_tests/squeezing_tests.h \
 	src/tests/stances_tests/stances_tests.h \

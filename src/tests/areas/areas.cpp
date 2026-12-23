@@ -421,6 +421,7 @@
 #include "tests/split_class_tests/split_class_tests.h"
 #include "tests/splits_tests/splits_tests.h"
 #include "tests/splitting_tests/splitting_tests.h"
+#include "tests/spreading_tests/spreading_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/squeezing_tests/squeezing_tests.h"
 #include "tests/stances_tests/stances_tests.h"
@@ -947,6 +948,7 @@ void tests::areas_add ( suite& into ) {
 	split_class_tests ( into );
 	splits_tests ( into );
 	splitting_tests ( into );
+	spreading_tests ( into );
 	sprites_tests ( into );
 	squeezing_tests ( into );
 	stances_tests ( into );

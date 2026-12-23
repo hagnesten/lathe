@@ -35,6 +35,7 @@ void graphics::layering_source ( stock::writer& out ) {
 		"\tmade.through = lerp ( below.through, above.through, amount );\n"
 		"\tmade.soft = lerp ( below.soft, above.soft, amount );\n"
 		"\tmade.soft_depth = lerp ( below.soft_depth, above.soft_depth, amount );\n"
+		"\tmade.soft_spread = lerp ( below.soft_spread, above.soft_spread, amount );\n"
 		"\tmade.stretch = lerp ( below.stretch, above.stretch, amount );\n"
 		"\tmade.stretch_turn = lerp ( below.stretch_turn, above.stretch_turn, amount );\n"
 		"\tmade.glass = lerp ( below.glass, above.glass, amount );\n"
@@ -64,7 +65,7 @@ void graphics::layering_source ( stock::writer& out ) {
 		out.add ( "\tabove.coat = mesh_over.layer [ " ).number ( first + 4 ).add ( " ].x;\n\tabove.coat_rough = mesh_over.layer [ " ).number ( first + 4 ).add ( " ].y;\n" );
 		out.add ( "\tabove.stretch = mesh_over.layer [ " ).number ( first + 4 ).add ( " ].z;\n\tabove.stretch_turn = mesh_over.layer [ " ).number ( first + 4 ).add ( " ].w;\n" );
 		out.add ( "\tabove.cloth = mesh_over.layer [ " ).number ( first + 5 ).add ( " ].rgb;\n\tabove.cloth_rough = mesh_over.layer [ " ).number ( first + 5 ).add ( " ].w;\n" );
-		out.add ( "\tabove.through = mesh_over.layer [ " ).number ( first + 6 ).add ( " ].rgb;\n" );
+		out.add ( "\tabove.through = mesh_over.layer [ " ).number ( first + 6 ).add ( " ].rgb;\n\tabove.soft_spread = mesh_over.layer [ " ).number ( first + 6 ).add ( " ].w;\n" );
 		out.add ( "\tabove.soft = mesh_over.layer [ " ).number ( first + 7 ).add ( " ].rgb;\n\tabove.soft_depth = mesh_over.layer [ " ).number ( first + 7 ).add ( " ].w;\n" );
 		out.add ( "\tabove.glass = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].x;\n\tabove.bend = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].y;\n\tabove.thick = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].z;\n" );
 		out.add ( "\tmade = layers_blend ( made, above, shown." ).add ( l == 0 ? "r" : l == 1 ? "g" : "b" ).add ( " * mesh_over.edge." ).add ( l == 0 ? "y" : l == 1 ? "z" : "w" ).add ( " );\n" );

@@ -221,7 +221,6 @@ bool graphics::skinning_begin ( skin_state& state, gpu::device on, gpu::shader p
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;
-	desc.blends [ 0 ] = gpu::blend_alpha ( );
 	desc.color_count = 1;
 	desc.depth = depth;
 	desc.depth_test = true;

@@ -84,6 +84,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_open;\n"
 	"[pass] texture2d mesh_before;\n"
 	"[pass] texture2d mesh_facing;\n"
+	"[pass] texture2d mesh_spread;\n"
 	"[material] texture2d mesh_picture;\n"
 	"[material] texture2d mesh_bumps;\n"
 	"[material] texture2d mesh_finish;\n"
@@ -396,6 +397,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tmade.cloth = mesh_material.cloth.rgb;\n"
 	"\tmade.cloth_rough = mesh_material.cloth.w;\n"
 	"\tmade.through = mesh_material.through.rgb;\n"
+	"\tmade.soft_spread = mesh_material.through.w;\n"
 	"\tmade.soft = mesh_material.soft.rgb;\n"
 	"\tmade.soft_depth = mesh_material.soft.w;\n"
 	"\tmade.glass = mesh_material.glass.x;\n"
@@ -438,6 +440,16 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tn = normalize ( t * made.bump.x + b * made.bump.y + n * made.bump.z );\n"
 	"\t}\n"
 	"\tfloat4 output = mesh_lamps [ 34u ];\n"
+	"\tbool spreading = output.x < -0.5;\n"
+	"\tif ( spreading ) {\n"
+	"\t\tif ( made.soft_spread <= 0.0 )\n"
+	"\t\t\treturn float4 ( 0.0 );\n"
+	"\t\tbase.rgb = float3 ( 1.0 );\n"
+	"\t\tmade.metal = 0.0;\n"
+	"\t\tmade.glass = 0.0;\n"
+	"\t\tmade.coat = 0.0;\n"
+	"\t\tmade.cloth = float3 ( 0.0 );\n"
+	"\t}\n"
 	"\tif ( output.x > 5.5 )\n"
 	"\t\treturn float4 ( reveal ( output.x, made, n, seen, from.world, level ), base.a );\n"
 	"\tif ( output.x > 4.5 ) {\n"
@@ -512,11 +524,16 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat2 strength = mesh_answer ( max ( dot ( n, seen ), 0.0 ), rough * 32.0 ).rg;\n"
 	"\tfloat3 again = float3 ( 1.0 ) + f0 * ( 1.0 / max ( strength.x + strength.y, 0.0001 ) - 1.0 );\n"
 	"\tfloat3 sheen = ( f0 * strength.x + float3 ( strength.y ) ) * again;\n"
+	"\tfloat3 shiny = sheen;\n"
+	"\tif ( spreading ) {\n"
+	"\t\tagain = float3 ( 0.0 );\n"
+	"\t\tshiny = float3 ( 0.0 );\n"
+	"\t}\n"
 	"\tfloat open = nearby.w > 0.5 ? mesh_opened ( from.position ) : 1.0;\n"
 	"\tmade.shade *= open;\n"
 	"\tfloat3 bounce = lobes_bounce ( made, n, t, seen, rough );\n"
 	"\tfloat4 met = mirrors_seen ( lifted, bounce, rough, pixel_deep );\n"
-	"\tfloat3 sky = mesh_around_lit ( from.world, n ) * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + sheen * lerp ( mesh_around_seen ( from.world, bounce, rough ), met.rgb / max ( open, 0.05 ), met.a );\n"
+	"\tfloat3 sky = mesh_around_lit ( from.world, n ) * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + shiny * lerp ( mesh_around_seen ( from.world, bounce, rough ), met.rgb / max ( open, 0.05 ), met.a );\n"
 	"\tif ( passes > 0.0 )\n"
 	"\t\tsky += lobes_behind ( made, from.world, n, seen, clamp ( made.rough, 0.04, 1.0 ) ) * tint * ( float3 ( 1.0 ) - sheen ) * passes;\n"
 	"\tfloat3 color = lobes_sky ( made, from.world, sky, n, smooth, seen, base.rgb ) * made.shade;\n"
@@ -601,7 +618,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\t\tmatte = mesh_lampshade_panel ( slot, panel_place ( panel_way ( n, seen, even, sums.matte ), to_lamp, wide, high ), panel_away ( n, seen, even, to_lamp, wide, high ) );\n"
 	"\t\t\t\tshine = mesh_lampshade_panel ( slot, panel_place ( panel_way ( n, seen, lobe, sums.shine ), to_lamp, wide, high ), panel_away ( n, seen, lobe, to_lamp, wide, high ) );\n"
 	"\t\t\t}\n"
-	"\t\t\tfloat3 usual = base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * share.x * matte + sheen * share.y * shine;\n"
+	"\t\t\tfloat3 usual = base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * share.x * matte + shiny * share.y * shine;\n"
 	"\t\t\tcolor += lobes_panel ( made, at, usual, n, smooth, seen, base.rgb, to_lamp, wide, high, curved, matte, tint.rgb * fade, reached );\n"
 	"\t\t} else {\n"
 	"\t\t\tfloat3 shining = tint.rgb * fade;\n"
@@ -610,6 +627,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tcolor += lobes_shade ( made, at, n, smooth, t, seen, l, base.rgb, metal, rough, again, shining, reached );\n"
 	"\t\t}\n"
 	"\t}\n"
+	"\tif ( spreading )\n"
+	"\t\treturn float4 ( color, made.soft_spread );\n"
+	"\tif ( mesh_lamps [ 112u ].w > 0.5 && made.soft_spread > 0.0 && mesh_material.glass.w == 0.0 )\n"
+	"\t\tcolor = max ( color + base.rgb * ( 1.0 - metal ) * made.soft / max ( max ( made.soft.r, max ( made.soft.g, made.soft.b ) ), 0.0001 ) * load ( mesh_spread, int2 ( from.position.xy ), 0 ).rgb, float3 ( 0.0 ) );\n"
 	"\tcolor += glow;\n"
 	"\treturn float4 ( fog_over ( color, from.world, mesh_material.glass.w > 1.5 || lit >= 131072u ), base.a );\n"
 	"}\n"
@@ -2079,7 +2100,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	gpu::texture before = drawer.mirror.before ? drawer.mirror.before->light.picture : drawer.white;
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value )
+		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value )
 			return one.set;
 
 	bool stale = false;
@@ -2090,7 +2111,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST )
 		meshes_lamp_sets_drop ( drawer );
 
-	gpu::bind_item items [ 16 ];
+	gpu::bind_item items [ 17 ];
 	mesh_lamp_set made;
 
 	items [ 0 ].slot = drawer.lamp_binding;
@@ -2127,6 +2148,8 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 14 ].picture = gpu::texture_view ( drawer.on, drawer.nearby ? drawer.nearby->facing : drawer.white );
 	items [ 15 ].slot = drawer.surrounds_binding;
 	items [ 15 ].picture = gpu::texture_view ( drawer.on, drawer.surrounds.pictures.value ? drawer.surrounds.pictures : drawer.no_surrounds );
+	items [ 16 ].slot = drawer.spread_binding;
+	items [ 16 ].picture = gpu::texture_view ( drawer.on, drawer.spread.value ? drawer.spread : drawer.white );
 	made.buffer = buffer;
 	made.offset = offset;
 	made.size = drawer.lamp_size;
@@ -2134,7 +2157,8 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	made.behind = behind.value;
 	made.deep = deep.value;
 	made.before = before.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 16 );
+	made.spread = drawer.spread.value;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 17 );
 
 	if ( made.set.value )
 		drawer.lamp_sets.push ( made );
@@ -2226,6 +2250,7 @@ bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 	drawer.open_binding = shaders_binding ( pixel_code.reflect, "mesh_open" );
 	drawer.before_binding = shaders_binding ( pixel_code.reflect, "mesh_before" );
 	drawer.facing_binding = shaders_binding ( pixel_code.reflect, "mesh_facing" );
+	drawer.spread_binding = shaders_binding ( pixel_code.reflect, "mesh_spread" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -2265,7 +2290,6 @@ void graphics::meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu:
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;
-	desc.blends [ 0 ] = gpu::blend_alpha ( );
 	desc.color_count = 1;
 	desc.depth = depth;
 	desc.depth_test = true;
@@ -2675,6 +2699,8 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 	if ( drawer.surfacing )
 		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_SURFACE );
+	else if ( drawer.spreading )
+		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_SOFT );
 
 	if ( drawer.nearby )
 		creases_head ( *drawer.nearby, view_projection, eye, light.sun_contact, head + MESH_LIGHT_NEARBY * 4 );
@@ -2686,7 +2712,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	stock::bytes_copy ( into, head, MESH_LIGHT_HEAD_BYTES );
 	stock::bytes_copy ( into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
 
-	const float more [ 4 ] = { light.sun_wide, static_cast < float > ( light.rooms.count ( ) ), static_cast < float > ( rooms_at / 16 ), 0.0f };
+	const float more [ 4 ] = { light.sun_wide, static_cast < float > ( light.rooms.count ( ) ), static_cast < float > ( rooms_at / 16 ), drawer.spread.value ? 1.0f : 0.0f };
 
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 
@@ -2735,10 +2761,12 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	drawer.airy = light.air.on;
 
-	if ( light.sky && !drawer.surfacing && !meshes_sky_draw ( drawer, list, view_projection, eye, pixels_high, light ) )
+	bool solids = drawer.surfacing || drawer.spreading;
+
+	if ( light.sky && !solids && !meshes_sky_draw ( drawer, list, view_projection, eye, pixels_high, light ) )
 		return false;
 
-	if ( light.fog.density > 0.0f && light.output == MESH_OUTPUT_LIT && !drawer.surfacing && !fogs_draw_sky ( drawer, list, light, view_projection, eye ) )
+	if ( light.fog.density > 0.0f && light.output == MESH_OUTPUT_LIT && !solids && !fogs_draw_sky ( drawer, list, light, view_projection, eye ) )
 		return false;
 
 	if ( count <= 0 && !standing )
@@ -2774,7 +2802,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	drawer.painting = -1;
 	fine = fine && meshes_draw_solids ( drawer, list, items, count, false );
 
-	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && sheets_draw ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && ( !drawer.decals || drawer.decals->empty ( ) || decals_draw ( drawer, list, constants, lamp_set, *drawer.decals ) ) && ( drawer.surfacing || meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count ) );
+	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && sheets_draw ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && ( !drawer.decals || drawer.decals->empty ( ) || decals_draw ( drawer, list, constants, lamp_set, *drawer.decals ) ) && ( solids || meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count ) );
 
 }
 

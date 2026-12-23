@@ -144,9 +144,14 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 	if ( ( wish.reliefs && !reliefs_ready ( drawer ) ) || ( wish.trails && !ribbons_ready ( drawer ) ) )
 		return false;
 
+	stock::list < int32_t > wanted = wish.samples;
 	int32_t before = drawer.samples;
 
-	for ( int32_t samples : wish.samples ) {
+	for ( const models::material& look : looks )
+		if ( models::material_spreads ( look ) && wanted.find ( 1 ) < 0 )
+			wanted.push ( 1 );
+
+	for ( int32_t samples : wanted ) {
 
 		if ( !meshes_samples ( drawer, sampling_fit ( drawer.on, samples ) ) )
 			return false;

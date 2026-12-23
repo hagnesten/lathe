@@ -515,6 +515,7 @@
     <ClCompile Include="src\graphics\softening\softening.cpp" />
     <ClCompile Include="src\graphics\softness\softness.cpp" />
     <ClCompile Include="src\graphics\solids\solids.cpp" />
+    <ClCompile Include="src\graphics\spreading\spreading.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\graphics\standing\standing.cpp" />
     <ClCompile Include="src\graphics\steadying\steadying.cpp" />
@@ -1740,6 +1741,7 @@
     <ClCompile Include="src\tests\split_class_tests\split_class_tests.cpp" />
     <ClCompile Include="src\tests\splits_tests\splits_tests.cpp" />
     <ClCompile Include="src\tests\splitting_tests\splitting_tests.cpp" />
+    <ClCompile Include="src\tests\spreading_tests\spreading_tests.cpp" />
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp" />
     <ClCompile Include="src\tests\stances_tests\stances_tests.cpp" />
@@ -2637,6 +2639,7 @@
     <ClInclude Include="src\graphics\softening\softening.h" />
     <ClInclude Include="src\graphics\softness\softness.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
+    <ClInclude Include="src\graphics\spreading\spreading.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\graphics\standing\standing.h" />
     <ClInclude Include="src\graphics\steadying\steadying.h" />
@@ -3899,6 +3902,7 @@
     <ClInclude Include="src\tests\split_class_tests\split_class_tests.h" />
     <ClInclude Include="src\tests\splits_tests\splits_tests.h" />
     <ClInclude Include="src\tests\splitting_tests\splitting_tests.h" />
+    <ClInclude Include="src\tests\spreading_tests\spreading_tests.h" />
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h" />
     <ClInclude Include="src\tests\stances_tests\stances_tests.h" />

@@ -24,6 +24,7 @@ void graphics::materials_values ( const models::material& look, material_values&
 	out.coat [ 3 ] = look.stretch_turn;
 	out.cloth [ 3 ] = look.cloth_rough;
 	out.soft [ 3 ] = look.soft_depth;
+	out.through [ 3 ] = look.shading.empty ( ) ? look.soft_spread : 0.0f;
 	out.glass [ 0 ] = look.glass;
 	out.glass [ 1 ] = look.bend;
 	out.glass [ 2 ] = look.thick;
