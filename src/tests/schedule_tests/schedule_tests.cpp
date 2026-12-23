@@ -2,6 +2,7 @@
 #include "tests/world_tests/world_tests.h"
 #include "world/commands/commands.h"
 #include "world/events/events.h"
+#include "world/ordering/ordering.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/numbers/random/random.h"
 #include "stock/memory/bytes/bytes.h"
@@ -278,11 +279,64 @@ void tests::schedule_on_jobs_matches_one_by_one ( check& report ) {
 
 }
 
+void tests::schedule_says_what_each_system_waits_for ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+
+	world::world_start ( game );
+
+	int32_t place = game.types.position;
+	int32_t turn = game.types.rotation;
+	const char* names [ 5 ] = { "move", "spin", "look", "alone", "last" };
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		world::system_record one = schedule_test_system ( names [ i ], world::phase::TICK, 0, schedule_nothing, nullptr );
+
+		if ( i == 0 || i == 4 )
+			one.writes.push ( place );
+
+		if ( i == 1 )
+			one.writes.push ( turn );
+
+		if ( i == 2 )
+			one.reads.push ( place );
+
+		if ( i == 1 )
+			one.after.push ( stock::text ( "move" ) );
+
+		world::schedule_add ( plan, one );
+
+	}
+
+	stock::list < world::order_row > rows;
+
+	world::ordering_read ( plan, game, world::phase::TICK, rows );
+	report.expect ( rows.empty ( ), "an order that is not built yet has no rows" );
+
+	if ( !report.expect ( world::schedule_build ( plan ), plan.problem.get ( ) ) )
+		return;
+
+	world::ordering_read ( plan, game, world::phase::TICK, rows );
+
+	if ( !report.same ( rows.count ( ), 5, "each system of the phase has a row" ) )
+		return;
+
+	report.expect ( rows [ 0 ].step == 0 && rows [ 0 ].waits.empty ( ), "the first waits for nothing" );
+	report.expect ( rows [ 1 ].step == 0 && rows [ 1 ].waits.count ( ) == 1 && rows [ 1 ].waits [ 0 ].why == world::wait_reason::NAMED, "one named to come after it that shares nothing still runs beside it" );
+	report.expect ( rows [ 2 ].step == 1 && rows [ 2 ].waits.count ( ) == 1 && rows [ 2 ].waits [ 0 ].why == world::wait_reason::WRITTEN && rows [ 2 ].waits [ 0 ].types.count ( ) == 1 && rows [ 2 ].waits [ 0 ].types [ 0 ] == place, "one that reads what it writes waits, and says for which component" );
+	report.expect ( rows [ 3 ].step == 2 && rows [ 3 ].waits.count ( ) == 3 && rows [ 3 ].waits [ 0 ].why == world::wait_reason::ALONE, "one that says nothing of what it uses runs alone, after all of them" );
+	report.expect ( rows [ 4 ].step == 3 && rows [ 4 ].waits.count ( ) == 3 && rows [ 4 ].waits [ 1 ].on == rows [ 2 ].system && rows [ 4 ].waits [ 1 ].why == world::wait_reason::READ, "and one that writes what another reads waits for the reader" );
+
+}
+
 void tests::schedule_tests ( suite& into ) {
 
 	into.add ( "schedule_orders_by_constraints_then_module_then_declaration", schedule_orders_by_constraints_then_module_then_declaration );
 	into.add ( "schedule_refuses_bad_constraints", schedule_refuses_bad_constraints );
 	into.add ( "schedule_applies_commands_between_phases", schedule_applies_commands_between_phases );
+	into.add ( "schedule_says_what_each_system_waits_for", schedule_says_what_each_system_waits_for );
 	into.add ( "schedule_on_jobs_matches_one_by_one", schedule_on_jobs_matches_one_by_one );
 
 }

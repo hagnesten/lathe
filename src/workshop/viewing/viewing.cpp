@@ -18,6 +18,7 @@
 #include "workshop/views/material/material.h"
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/network/network.h"
+#include "workshop/views/order/order.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/physics/physics.h"
 #include "workshop/views/presets/presets.h"
@@ -76,7 +77,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::GRAPH, "graph", "Material Graph", gui::glyph::SHADER, view_home::MIDDLE, views_graph },
 	{ dock_view::LOG, "log", "Log", gui::glyph::SPEECH, view_home::BELOW, views_log },
 	{ dock_view::PHYSICS, "physics", "Physics", gui::glyph::SPHERE, view_home::BELOW, views_physics },
-	{ dock_view::VIEWER, "viewer", "File Viewer", gui::glyph::EYE, view_home::MIDDLE, views_viewer }
+	{ dock_view::VIEWER, "viewer", "File Viewer", gui::glyph::EYE, view_home::MIDDLE, views_viewer },
+	{ dock_view::ORDER, "order", "System Order", gui::glyph::LIST, view_home::BELOW, views_order }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

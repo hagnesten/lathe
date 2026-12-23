@@ -71,6 +71,10 @@ void burn_out ( lathe::query < lathe::entity, torch& > torches, const lathe::tic
 
 A query still names at least one component or tag, which says what entities it goes through.
 
+## Seeing the order
+
+View > System Order (`view_show view=order`) lists every system by phase, in the order they run, the engine's own with the game's. Systems on the same step share nothing and can run at the same time on different cores. Beside each stands what it waits for; click it to see why, such as "writes what this uses: position". A system that names no component or resource runs alone, so everything after it waits, and naming what it uses is the way to let others run beside it. A system named in `before` or `after` that shares nothing keeps its place in the order without anyone waiting.
+
 ## When a component comes or goes
 
 A system that names `lathe::gained < type >` or `lathe::lost < type >` is told which entities got a component or tag, or no longer have it:

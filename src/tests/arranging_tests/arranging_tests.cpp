@@ -27,7 +27,7 @@ void tests::arranging_moves_shows_and_closes_views ( check& report ) {
 
 	workshop::action_result closed = workshop::actions_command ( registry, at, "view_close view=console" );
 
-	report.expect ( closed.fine && docking_group_of ( layout, workshop::dock_view::CONSOLE ) == DOCK_NONE && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 27, "view_close closes it" );
+	report.expect ( closed.fine && docking_group_of ( layout, workshop::dock_view::CONSOLE ) == DOCK_NONE && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 28, "view_close closes it" );
 
 	workshop::action_result nowhere = workshop::actions_command ( registry, at, "view_move view=scene to=console" );
 

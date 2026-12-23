@@ -63,6 +63,7 @@
 #include "workshop/tuning/tuning.h"
 #include "os/files/watching/watching.h"
 #include "os/window/monitor_hdr/monitor_hdr.h"
+#include "world/ordering/ordering.h"
 
 #define SHELL_BAR_HEIGHT 36.0f
 #define SHELL_MENU_HEIGHT 28.0f
@@ -411,6 +412,18 @@ namespace workshop {
 
 	};
 
+	struct order_sheet {
+
+		world::schedule known;
+		stock::list < world::order_row > rows [ SCHEDULE_PHASES ];
+		stock::list < stock::text > types;
+		stock::text search;
+		stock::text picked;
+		int64_t read = 0;
+		bool played = false;
+
+	};
+
 	struct shell_project {
 
 		document* doc = nullptr;
@@ -565,6 +578,7 @@ namespace workshop {
 		stock::list < stock::text > log;
 		int32_t log_seen = 0;
 		bool errors_hidden [ SHELL_PROBLEM_LEVELS ] = { false, false, false };
+		order_sheet order;
 		stock::list < stock::text > output_imports;
 		stock::list < stock::text > output_files;
 		int64_t output_noted = 0;

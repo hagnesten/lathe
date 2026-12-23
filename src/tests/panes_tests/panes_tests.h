@@ -34,6 +34,8 @@ namespace tests {
 
 	void changes_view_stages_and_commits ( check& report );
 
+	void order_view_says_why_systems_wait ( check& report );
+
 	void panes_tests ( suite& into );
 
 }

@@ -688,6 +688,12 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 			named.module = one.module;
 			named.ahead = one.ahead;
 			named.always = one.always;
+			named.ordered = one.ordered;
+			named.declared = one.declared;
+			named.reads = one.reads;
+			named.writes = one.writes;
+			named.before = one.before;
+			named.after = one.after;
 			out.systems.push ( named );
 
 		}

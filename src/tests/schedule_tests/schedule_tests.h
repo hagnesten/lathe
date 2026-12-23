@@ -47,6 +47,8 @@ namespace tests {
 
 	void schedule_applies_commands_between_phases ( check& report );
 
+	void schedule_says_what_each_system_waits_for ( check& report );
+
 	void schedule_on_jobs_matches_one_by_one ( check& report );
 
 	void schedule_tests ( suite& into );

@@ -14,6 +14,7 @@
 #include "os/time/clock/clock.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "workshop/views/order/order.h"
 
 void tests::panes_settle ( workshop::shell& made ) {
 
@@ -676,8 +677,55 @@ void tests::code_view_draws_suggestions_and_hints ( check& report ) {
 	gpu::device_close ( on );
 
 }
+void tests::order_view_says_why_systems_wait ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+	workshop::journal_create ( bench.doc );
+	shell_bench_open ( bench );
+	workshop::shell_show ( made, workshop::dock_view::ORDER );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.order.known.built && made.order.rows [ static_cast < int32_t > ( world::phase::TICK ) ].count ( ) > 2, "before play the view already orders the engine's systems" );
+
+	const world::order_row* waits = nullptr;
+
+	for ( const world::order_row& one : made.order.rows [ static_cast < int32_t > ( world::phase::TICK ) ] )
+		if ( !waits && !one.waits.empty ( ) )
+			waits = &one;
+
+	if ( !report.expect ( waits, "one of them waits for another" ) )
+		return;
+
+	stock::text name = made.order.known.systems [ waits->system ].name;
+	stock::text why = workshop::views_order_reason ( made.order, waits->waits [ 0 ] );
+
+	made.order.search = name;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, name.get ( ) ) && !shell_node ( made, gui::node_kind::TEXT, why.get ( ) ), "a search leaves its row, closed" );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::TEXT, name.get ( ) );
+
+	if ( !found )
+		return;
+
+	float x = found->x + found->width * 0.5f;
+	float y = found->y + found->height * 0.5f;
+
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, true );
+	shell_frame_point ( made, x, y, false );
+	report.expect ( made.order.picked == name && shell_node ( made, gui::node_kind::TEXT, why.get ( ) ), why.get ( ) );
+
+}
+
 void tests::panes_tests ( suite& into ) {
 
+	into.add ( "order_view_says_why_systems_wait", order_view_says_why_systems_wait );
 	into.add ( "referencing_finds_names_outside_comments_and_text", referencing_finds_names_outside_comments_and_text );
 	into.add ( "versioning_reads_status_and_diffs", versioning_reads_status_and_diffs );
 	into.add ( "versioning_runs_git_in_a_repository", versioning_runs_git_in_a_repository );
