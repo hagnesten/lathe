@@ -257,6 +257,73 @@ void tests::c_values_convert_as_c_says ( check& report ) {
 
 }
 
+void tests::c_atomic_values_change_in_one_step ( check& report ) {
+
+	c_language_runs ( R"(
+		_Atomic int count = 3;
+		_Atomic ( float ) ratio = 1.5f;
+		static int cells [ 4 ];
+		static int* _Atomic at = cells;
+		static _Atomic _Bool yes;
+		static _Atomic unsigned char tiny = 250;
+		struct both { short a, b; };
+		static _Atomic struct both two;
+		int failed ( void ) {
+			int before = count++;
+			int after = ++count;
+			if ( before != 3 || after != 5 || ( count += 4 ) != 9 || ( count *= 3 ) != 27 || ( count -= 20 ) != 7 || ( count /= 2 ) != 3 ) return 1;
+			count <<= 3; count ^= 5; count |= 64; count &= ~1;
+			if ( count != 92 ) return 2;
+			ratio += 2; ratio *= 1.5; ratio--;
+			if ( ratio != 4.25f || ( ratio = 7.25 ) != 7.25f ) return 3;
+			at += 2; at--; *at = 9;
+			if ( at != cells + 1 || cells [ 1 ] != 9 ) return 4;
+			tiny += 10; yes = 5;
+			if ( tiny != 4 || yes != 1 || ( yes ^= 1 ) != 0 ) return 5;
+			struct both given = { 4, 5 };
+			two = given;
+			struct both read = two;
+			if ( read.a != 4 || read.b != 5 ) return 6;
+			_Atomic long long big;
+			long long want = 6;
+			__c11_atomic_init ( &big, 5 );
+			if ( __c11_atomic_compare_exchange_strong ( &big, &want, 8, 5, 5 ) || want != 5 || !__c11_atomic_compare_exchange_weak ( &big, &want, 8, 4, 0 ) || big != 8 ) return 7;
+			if ( __c11_atomic_exchange ( &ratio, 2.5f, 5 ) != 7.25f || __c11_atomic_load ( &ratio, 0 ) != 2.5f || __c11_atomic_fetch_add ( &big, 2, 5 ) != 8 || big != 10 ) return 8;
+			return _Generic ( count, int: 0, default: 9 );
+		}
+	)", LANGUAGE_C_17, "[6.5.17.3] each change of an _Atomic value reads and writes it in one step and gives the new value", report );
+
+	back_program program;
+	code::problems problems;
+	code::unit_settings settings;
+	const char* letters = "_Atomic int a; int add ( int k ) { return a += k; } int set ( int k ) { return a = k; } int get ( void ) { return a; }";
+
+	settings.language = LANGUAGE_C_17;
+	program.unit = stock::create < code::translation > ( );
+
+	if ( report.expect ( code::translate_text ( "test.c", letters, stock::length ( letters ), settings, *program.unit, problems ), "the functions compile" ) ) {
+
+		int32_t changes = 0;
+		int32_t swaps = 0;
+
+		for ( const code::ir_function& function : program.unit->module.functions )
+			for ( const code::ir_instruction& one : function.values ) {
+
+				changes += one.op == code::ir_op::ATOMIC_CAS;
+				swaps += one.op == code::ir_op::ATOMIC_SWAP;
+
+			}
+
+		report.same ( changes, 1, "a change is one compare and exchange" );
+		report.same ( swaps, 1, "an assignment is one exchange" );
+
+	}
+
+	stock::destroy ( program.unit );
+	c_language_refuses ( "struct wide { int a [ 4 ]; };\n_Atomic struct wide a;\nvoid f ( struct wide b ) { a = b; }\n", "an _Atomic value has 1, 2, 4 or 8 bytes, not 16", 3, 30, report );
+
+}
+
 void tests::c_23_has_its_own_words ( check& report ) {
 
 	c_language_runs ( R"(
@@ -324,6 +391,7 @@ void tests::c_language_tests ( suite& into ) {
 	into.add ( "c_arrays_take_lengths_at_run_time", c_arrays_take_lengths_at_run_time );
 	into.add ( "c_statements_give_values_and_jump_by_address", c_statements_give_values_and_jump_by_address );
 	into.add ( "c_values_convert_as_c_says", c_values_convert_as_c_says );
+	into.add ( "c_atomic_values_change_in_one_step", c_atomic_values_change_in_one_step );
 	into.add ( "c_23_has_its_own_words", c_23_has_its_own_words );
 	into.add ( "c_mistakes_are_refused", c_mistakes_are_refused );
 

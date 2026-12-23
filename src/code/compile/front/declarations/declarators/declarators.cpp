@@ -51,6 +51,8 @@ uint8_t code::declarations_pointer_qualifiers ( translation& t, int64_t& shorten
 			qualifiers |= TYPES_CONST;
 		else if ( read_take ( t, KEYWORD_VOLATILE ) )
 			qualifiers |= TYPES_VOLATILE;
+		else if ( read_take ( t, KEYWORD_ATOMIC ) )
+			qualifiers |= TYPES_ATOMIC;
 		else if ( read_take ( t, KEYWORD_SHORT_POINTER ) )
 			shortened = TYPES_SHORT_SIGNED;
 		else if ( read_take ( t, KEYWORD_UNSIGNED_POINTER ) )

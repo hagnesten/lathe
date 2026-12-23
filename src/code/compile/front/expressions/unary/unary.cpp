@@ -18,6 +18,7 @@
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/plain_c/atomic_values/atomic_values.h"
 #include "code/compile/front/plain_c/compounds/compounds.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/statements/computed/computed.h"
@@ -73,7 +74,7 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 	if ( expressions_is_bad ( left ) || expressions_is_bad ( right ) )
 		return expressions_bad ( );
 
-	if ( types_is_record ( t.types, left.type ) && mark == mark_of ( "=" ) )
+	if ( types_is_record ( t.types, left.type ) && mark == mark_of ( "=" ) && !atomic_values_are ( t, left.type ) )
 		return expressions_assign_record ( t, convert_address ( t, left ), right, place );
 
 	if ( types_is_record ( t.types, left.type ) ) {
@@ -103,6 +104,9 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 
 	}
 
+	if ( mark == mark_of ( "=" ) && atomic_values_are ( t, left.type ) )
+		return atomic_values_assign ( t, left, right, place );
+
 	if ( mark == mark_of ( "=" ) ) {
 
 		expressions_store ( t, left.value, left.type, left.bits, right, place );
@@ -112,6 +116,9 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 	}
 
 	uint32_t base = mark == mark_of ( "<<=" ) ? mark_of ( "<<" ) : mark == mark_of ( ">>=" ) ? mark_of ( ">>" ) : mark & 0xFFu;
+
+	if ( atomic_values_are ( t, left.type ) )
+		return atomic_values_change ( t, base, left, right, false, place );
 
 	operand result = expressions_arithmetic ( t, base, left, right, place );
 
@@ -239,8 +246,12 @@ code::operand code::expressions_increment ( translation& t, const operand& targe
 
 	}
 
-	operand old = convert_value ( t, target );
 	operand one = convert_constant ( types_builtin ( type_kind::INT ), 1 );
+
+	if ( atomic_values_are ( t, target.type ) )
+		return atomic_values_change ( t, up ? mark_of ( "+" ) : mark_of ( "-" ), target, one, post, place );
+
+	operand old = convert_value ( t, target );
 	operand next = expressions_arithmetic ( t, up ? mark_of ( "+" ) : mark_of ( "-" ), old, one, place );
 
 	if ( expressions_is_bad ( next ) )

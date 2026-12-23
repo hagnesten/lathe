@@ -365,12 +365,18 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 	if ( prefix_const )
 		out.add ( "const " );
 
+	if ( ( one.qualifiers & TYPES_ATOMIC ) && one.kind != type_kind::POINTER )
+		out.add ( "_Atomic " );
+
 	switch ( one.kind ) {
 
 		case type_kind::POINTER:
 
 			scopes_write_type ( t, one.base, out );
 			out.letter ( '*' );
+
+			if ( one.qualifiers & TYPES_ATOMIC )
+				out.add ( " _Atomic" );
 
 			if ( one.qualifiers & TYPES_CONST )
 				out.add ( " const" );

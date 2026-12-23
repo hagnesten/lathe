@@ -24,6 +24,8 @@ namespace tests {
 
 	void c_values_convert_as_c_says ( check& report );
 
+	void c_atomic_values_change_in_one_step ( check& report );
+
 	void c_23_has_its_own_words ( check& report );
 
 	void c_mistakes_are_refused ( check& report );

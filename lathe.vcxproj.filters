@@ -529,6 +529,9 @@
     <Filter Include="src\code\compile\front\plain_c">
       <UniqueIdentifier>{AFA67824-159C-4DF1-87A6-E600598612EF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\plain_c\atomic_values">
+      <UniqueIdentifier>{F5729124-7964-D931-31BA-843411963ED1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\plain_c\compounds">
       <UniqueIdentifier>{8B15BF0D-98FA-8869-5705-00041C1041E0}</UniqueIdentifier>
     </Filter>
@@ -6459,6 +6462,9 @@
     <ClCompile Include="src\code\compile\front\permission\permission.cpp">
       <Filter>src\code\compile\front\permission</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\plain_c\atomic_values\atomic_values.cpp">
+      <Filter>src\code\compile\front\plain_c\atomic_values</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\compounds\compounds.cpp">
       <Filter>src\code\compile\front\plain_c\compounds</Filter>
     </ClCompile>
@@ -11800,6 +11806,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\permission\permission.h">
       <Filter>src\code\compile\front\permission</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\plain_c\atomic_values\atomic_values.h">
+      <Filter>src\code\compile\front\plain_c\atomic_values</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\plain_c\compounds\compounds.h">
       <Filter>src\code\compile\front\plain_c\compounds</Filter>

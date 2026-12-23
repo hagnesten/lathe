@@ -254,7 +254,7 @@ bool code::statements_wrapped_name ( const translation& t, int32_t open ) {
 	const char* after [ 7 ] = { "(", "[", "=", "{", ";", ",", ":" };
 	int32_t at = open + 1;
 
-	while ( piece_mark ( t.tokens [ at ], "*" ) || piece_mark ( t.tokens [ at ], "&" ) || piece_mark ( t.tokens [ at ], "&&" ) || ( t.tokens [ at ].kind == token_kind::NAME && ( t.tokens [ at ].name == KEYWORD_CONST || t.tokens [ at ].name == KEYWORD_VOLATILE ) ) )
+	while ( piece_mark ( t.tokens [ at ], "*" ) || piece_mark ( t.tokens [ at ], "&" ) || piece_mark ( t.tokens [ at ], "&&" ) || ( t.tokens [ at ].kind == token_kind::NAME && ( t.tokens [ at ].name == KEYWORD_CONST || t.tokens [ at ].name == KEYWORD_VOLATILE || t.tokens [ at ].name == KEYWORD_ATOMIC ) ) )
 		at++;
 
 	if ( at == open + 1 )

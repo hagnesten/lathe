@@ -2,6 +2,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/plain_c/atomic_values/atomic_values.h"
 #include "code/compile/front/reader/reader.h"
 
 int32_t code::expressions_atomic_load ( translation& t, ir_type width, int32_t address ) {
@@ -86,20 +87,21 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 
 	int32_t type = types_is_pointer ( t.types, target.type ) ? types_unqualified ( t.types, types_at ( t.types, target.type ).base ) : 0;
 	bool changes = called.kind == supplied_kind::ATOMIC_BEFORE || called.kind == supplied_kind::ATOMIC_AFTER;
-	bool fits = changes ? types_is_integer ( t.types, type ) || types_is_pointer ( t.types, type ) : types_is_scalar ( t.types, type ) && !types_is_floating ( t.types, type );
+	bool fits = changes ? types_is_integer ( t.types, type ) || types_is_pointer ( t.types, type ) : types_is_scalar ( t.types, type );
 
 	if ( !fits ) {
 
 		stock::writer message;
 
-		message.add ( called.name ).add ( changes ? " needs a pointer to an integer or to a pointer" : " needs a pointer to an integer, an enum or a pointer" );
+		message.add ( called.name ).add ( changes ? " needs a pointer to an integer or to a pointer" : " needs a pointer to a number, an enum or a pointer" );
 		read_problem ( t, place, message );
 
 		return expressions_bad ( );
 
 	}
 
-	ir_type width = lower_type ( t, type );
+	bool floating = types_is_floating ( t.types, type );
+	ir_type width = floating ? atomic_values_width ( t, type, place ) : lower_type ( t, type );
 	int32_t address = convert_materialize ( t, target );
 	int32_t given = -1;
 	bool strict = called.kind != supplied_kind::ATOMIC_RELEASE;
@@ -135,11 +137,11 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 		if ( expressions_is_bad ( value ) )
 			return value;
 
-		given = convert_materialize ( t, value );
+		given = atomic_values_bits ( t, width, value );
 
 	}
 
-	int32_t orders = called.kind == supplied_kind::ATOMIC_COMPARE ? 3 : called.shape [ 0 ] == 0 ? 1 : 0;
+	int32_t orders = called.kind == supplied_kind::ATOMIC_COMPARE ? ( called.shape [ 0 ] == 0 ? 3 : 2 ) : called.shape [ 0 ] == 0 ? 1 : 0;
 
 	for ( int32_t i = 0; i < orders; i++ )
 		if ( !expressions_atomic_order ( t, strict ) )
@@ -150,6 +152,9 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 		case supplied_kind::ATOMIC_LOAD:
 
 			made.value = expressions_atomic_load ( t, width, address );
+
+			if ( floating )
+				made.value = lower_add ( t, ir_op::BITS, lower_type ( t, type ), made.value );
 
 			return made;
 
@@ -169,6 +174,9 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 		case supplied_kind::ATOMIC_SWAP:
 
 			made.value = lower_add ( t, ir_op::ATOMIC_SWAP, width, address, given );
+
+			if ( floating )
+				made.value = lower_add ( t, ir_op::BITS, lower_type ( t, type ), made.value );
 
 			return made;
 

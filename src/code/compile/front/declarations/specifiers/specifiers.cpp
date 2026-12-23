@@ -84,6 +84,24 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 		if ( word == KEYWORD_CONST ) { out.qualifiers |= TYPES_CONST; t.at++; continue; }
 		if ( word == KEYWORD_VOLATILE ) { out.qualifiers |= TYPES_VOLATILE; t.at++; continue; }
+		if ( word == KEYWORD_ATOMIC ) {
+
+			out.qualifiers |= TYPES_ATOMIC;
+			t.at++;
+
+			if ( !read_take_mark ( t, "(" ) )
+				continue;
+
+			out.type = declarations_type_id ( t );
+			named = true;
+
+			if ( out.type == 0 || !read_expect ( t, ")" ) )
+				return false;
+
+			continue;
+
+		}
+
 		if ( word == KEYWORD_TYPEDEF ) { out.is_typedef = true; t.at++; continue; }
 		if ( word == KEYWORD_INLINE ) { out.is_inline = true; t.at++; continue; }
 		if ( word == KEYWORD_CONSTEXPR || word == KEYWORD_CONSTEVAL ) { out.is_constexpr = true; out.is_consteval = word == KEYWORD_CONSTEVAL; out.is_inline = true; t.at++; continue; }

@@ -248,7 +248,7 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 	made.global = -1;
 	made.value = lower_load ( t, from.bits.count > 0 ? bitfields_unit ( from.bits ) : lower_type ( t, from.type ), from.value );
 
-	if ( types_qualifiers ( t.types, from.type ) & TYPES_VOLATILE )
+	if ( types_qualifiers ( t.types, from.type ) & ( TYPES_VOLATILE | TYPES_ATOMIC ) )
 		lower_volatile ( t, made.value );
 
 	if ( from.bits.count > 0 )
