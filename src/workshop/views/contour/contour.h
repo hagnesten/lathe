@@ -26,6 +26,8 @@ namespace workshop {
 
 	world::entity views_contour_shown ( const shell& made, const world::world& in, lathe::outline_2d& out );
 
+	bool views_contour_used ( const world::world& in, world::entity one );
+
 	stock::vector2 views_contour_center ( const world::world& in, world::entity one );
 
 	void views_contour_to_screen ( const shell& made, const world::world& in, world::entity one, stock::vector2 point, float x, float y, float width, float height, float& sx, float& sy );

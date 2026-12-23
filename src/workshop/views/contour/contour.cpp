@@ -15,6 +15,7 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
+#include "world/cells/cells.h"
 
 void workshop::views_contour_rows ( shell& made, const world::world& in, world::entity one, stock::text& pending ) {
 
@@ -58,8 +59,8 @@ void workshop::views_contour_rows ( shell& made, const world::world& in, world::
 	if ( rigid )
 		stock::bytes_copy ( &kind, rigid, 4 );
 
-	if ( !play::outlining_used ( in, one ) )
-		wrong = "Not used: the collider's shape is not outline";
+	if ( !views_contour_used ( in, one ) )
+		wrong = "Not used: the collider's shape is not outline, and no ribbon_2d draws it";
 	else if ( !play::outlining_points ( in, one, { 1.0f, 1.0f, 1.0f }, used, closed ) )
 		wrong = "Its sides cross or enclose nothing";
 	else if ( !closed && kind == lathe::BODY_DYNAMIC )
@@ -138,7 +139,13 @@ world::entity workshop::views_contour_shown ( const shell& made, const world::wo
 
 	world::entity one = made.selected && made.chosen.count ( ) <= 1 && !made.play.playing ? world::scenes_find ( in, made.selected ) : world::entity ( );
 
-	return one.valid ( ) && play::outlining_used ( in, one ) && contouring_read ( in, one, out ) ? one : world::entity ( );
+	return one.valid ( ) && views_contour_used ( in, one ) && contouring_read ( in, one, out ) ? one : world::entity ( );
+
+}
+
+bool workshop::views_contour_used ( const world::world& in, world::entity one ) {
+
+	return play::outlining_used ( in, one ) || ( in.types.ribbon_2d >= 0 && world::world_has ( in, one, in.types.ribbon_2d ) );
 
 }
 
@@ -146,7 +153,7 @@ stock::vector2 workshop::views_contour_center ( const world::world& in, world::e
 
 	lathe::collider_2d collider;
 
-	stock::bytes_copy ( &collider, world::world_read ( in, one, in.types.collider_2d ), sizeof ( collider ) );
+	world::cells_read ( in, one, in.types.collider_2d, collider );
 
 	return { collider.center.x, collider.center.y };
 
