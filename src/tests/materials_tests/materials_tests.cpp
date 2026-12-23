@@ -141,6 +141,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	one.wind.turns += one.blowing;
 	one.shadow_draws = paint.meshes.shadow_draws;
 	one.triangles = static_cast < int32_t > ( paint.meshes.triangles );
+	one.draws = paint.meshes.draws;
 
 	for ( const graphics::mesh_model_slot& file : paint.meshes.files )
 		for ( const models::model_part& part : file.parts )

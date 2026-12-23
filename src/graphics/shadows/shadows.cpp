@@ -383,6 +383,8 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 	if ( eye )
 		stock::bytes_copy ( data + 16, eye, 16 );
 
+	batches_cut ( matrix, data + 16, pixels_high, drawer.repeats.cut );
+
 	bool fine = plain.value && ( !standing || materials_sets ( drawer, *standing, true ) );
 
 	if ( fine && standing ) {

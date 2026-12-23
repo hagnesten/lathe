@@ -6,8 +6,24 @@
 #define INSTANCES_FIRST_BYTES 65536
 #define INSTANCES_SETTLE_FRAMES 120
 #define INSTANCES_RETIRED 8
+#define MESH_INSTANCE_BYTES 176
 
 namespace graphics {
+
+	struct mesh_instance {
+
+		float model [ 16 ] = { };
+		float color [ 4 ] = { };
+		float surface [ 4 ] = { };
+		float glow [ 4 ] = { };
+		float own [ 4 ] = { };
+		float fill [ 4 ] = { };
+		float top [ 4 ] = { };
+		float lit [ 4 ] = { };
+
+	};
+
+	static_assert ( sizeof ( mesh_instance ) == MESH_INSTANCE_BYTES, "the shaders read eleven float4 of an instance" );
 
 	struct instance_memory {
 

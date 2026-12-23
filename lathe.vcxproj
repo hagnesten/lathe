@@ -484,6 +484,7 @@
     <ClCompile Include="src\graphics\readying\readying.cpp" />
     <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
+    <ClCompile Include="src\graphics\repeats\repeats.cpp" />
     <ClCompile Include="src\graphics\resolving\resolving.cpp" />
     <ClCompile Include="src\graphics\reveals\reveals.cpp" />
     <ClCompile Include="src\graphics\ribbons\ribbons.cpp" />
@@ -2571,6 +2572,7 @@
     <ClInclude Include="src\graphics\readying\readying.h" />
     <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
+    <ClInclude Include="src\graphics\repeats\repeats.h" />
     <ClInclude Include="src\graphics\resolving\resolving.h" />
     <ClInclude Include="src\graphics\reveals\reveals.h" />
     <ClInclude Include="src\graphics\ribbons\ribbons.h" />

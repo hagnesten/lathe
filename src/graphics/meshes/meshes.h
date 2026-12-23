@@ -27,6 +27,7 @@
 #include "graphics/standing/standing.h"
 #include "graphics/skinning/skinning.h"
 #include "graphics/reliefs/reliefs.h"
+#include "graphics/repeats/repeats.h"
 #include "graphics/reveals/reveals.h"
 #include "graphics/materials/materials.h"
 #include "graphics/fogs/fogs.h"
@@ -42,7 +43,6 @@
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
 
-#define MESH_INSTANCE_BYTES 176
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 4096
@@ -171,21 +171,6 @@ namespace graphics {
 		int32_t ribbon_count = 0;
 
 	};
-
-	struct mesh_instance {
-
-		float model [ 16 ] = { };
-		float color [ 4 ] = { };
-		float surface [ 4 ] = { };
-		float glow [ 4 ] = { };
-		float own [ 4 ] = { };
-		float fill [ 4 ] = { };
-		float top [ 4 ] = { };
-		float lit [ 4 ] = { };
-
-	};
-
-	static_assert ( sizeof ( mesh_instance ) == MESH_INSTANCE_BYTES, "the shaders read eleven float4 of an instance" );
 
 	struct mesh_model_slot {
 
@@ -491,6 +476,7 @@ namespace graphics {
 		detail_settings detail;
 		float finer = 0.0f;
 		detail_view details;
+		repeat_state repeats;
 		notes said;
 		stock::text problem;
 

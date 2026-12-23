@@ -37,6 +37,8 @@ namespace tests {
 
 	void coarsening_fades_between_levels ( check& report );
 
+	void coarsening_draws_repeats_at_once ( check& report );
+
 	void coarsening_comes_from_the_component ( check& report );
 
 	void coarsening_matches_on_the_graphics_card ( check& report );

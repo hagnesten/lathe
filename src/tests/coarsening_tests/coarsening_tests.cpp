@@ -517,6 +517,76 @@ void tests::coarsening_fades_between_levels ( check& report ) {
 
 }
 
+void tests::coarsening_draws_repeats_at_once ( check& report ) {
+
+	const int32_t places [ 4 ] = { 16 * MATERIALS_TEST_SIZE + 16, 16 * MATERIALS_TEST_SIZE + 48, 48 * MATERIALS_TEST_SIZE + 16, 48 * MATERIALS_TEST_SIZE + 48 };
+	materials_case one;
+	stock::list < uint8_t > alone [ 4 ];
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	bool drawn = gpu::device_valid ( on ) && materials_begin ( report, one ) && coarsening_write ( one, "ball.obj" );
+	int32_t draws = 0;
+	int32_t triangles = 0;
+	int32_t off = 0;
+
+	for ( int32_t i = 0; drawn && i < 4; i++ ) {
+
+		graphics::mesh_item ball;
+
+		ball.file = stock::name ( "ball.obj" );
+		ball.model [ 12 ] = i % 2 == 0 ? -0.5f : 0.5f;
+		ball.model [ 13 ] = i < 2 ? 0.5f : -0.5f;
+		ball.color [ i % 3 ] = 0.1f;
+		ball.rough = 0.2f * static_cast < float > ( i + 1 );
+		one.items.clear ( );
+		one.items.push ( ball );
+		drawn = materials_draw ( report, on, one, alone [ i ], 2 );
+		draws = one.draws;
+		triangles = one.triangles;
+
+	}
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		graphics::mesh_item ball = one.items [ 0 ];
+
+		ball.model [ 12 ] = i % 2 == 0 ? -0.5f : 0.5f;
+		ball.model [ 13 ] = i < 2 ? 0.5f : -0.5f;
+		ball.color [ 0 ] = i == 0 ? 0.1f : 1.0f;
+		ball.color [ 1 ] = i == 1 ? 0.1f : 1.0f;
+		ball.color [ 2 ] = i == 2 ? 0.1f : 1.0f;
+		ball.rough = 0.2f * static_cast < float > ( i + 1 );
+		one.items.push ( ball );
+
+	}
+
+	if ( drawn && materials_draw ( report, on, one, pixels, 2 ) ) {
+
+		for ( int32_t i = 0; i < 4; i++ )
+			for ( int32_t c = 0; c < 3; c++ )
+				off = stock::max ( off, stock::abs ( pixels [ places [ i ] * 4 + c ] - alone [ i ] [ places [ i ] * 4 + c ] ) );
+
+		report.expect ( one.draws == draws && one.triangles == triangles * 4, stock::writer ( ).add ( "four balls of one model take the " ).number ( draws ).add ( " draws one takes, and " ).number ( one.triangles ).add ( " triangles" ).get ( ) );
+		report.expect ( off <= 1, stock::writer ( ).add ( "each in its own place and color, within " ).number ( off ).add ( " of 255 of itself drawn alone" ).get ( ) );
+
+		for ( int32_t i = 0; i < 40; i++ ) {
+
+			graphics::mesh_item away = one.items [ 0 ];
+
+			away.model [ 12 ] = static_cast < float > ( i % 2 == 0 ? 20 + i : -20 - i );
+			one.items.push ( away );
+
+		}
+
+		drawn = materials_draw ( report, on, one, pixels, 2 );
+		report.expect ( drawn && one.draws == draws && one.triangles == triangles * 4, stock::writer ( ).add ( "and forty more outside the picture are left out, with " ).number ( one.triangles ).add ( " triangles drawn" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
 void tests::coarsening_comes_from_the_component ( check& report ) {
 
 	world::world game;
@@ -586,6 +656,7 @@ void tests::coarsening_tests ( suite& into ) {
 	into.add ( "coarsening_picks_a_level_by_its_error", coarsening_picks_a_level_by_its_error );
 	into.add ( "coarsening_draws_far_models_with_less", coarsening_draws_far_models_with_less );
 	into.add ( "coarsening_fades_between_levels", coarsening_fades_between_levels );
+	into.add ( "coarsening_draws_repeats_at_once", coarsening_draws_repeats_at_once );
 	into.add ( "coarsening_comes_from_the_component", coarsening_comes_from_the_component );
 	into.add ( "coarsening_matches_on_the_graphics_card", coarsening_matches_on_the_graphics_card );
 

@@ -550,6 +550,8 @@ Add a `detail_3d` to a camera to change how it chooses:
 
 Parts of 32 triangles or fewer have no levels, nor do parts whose triangles all have hard edges, and a model that sways in the wind is always drawn whole.
 
+Copies of one model that have the same material and level go to the graphics card in one draw, each with its own place, color and numbers, and a still model outside the picture is left out. A model that plays a clip, or is bent by bones, morphs or the wind, is never left out, since it may reach into the picture from outside its box.
+
 ![A valley of 420 boulders of 32,000 triangles each, drawn whole up close and coarser with distance](../media/detail.png)
 
 ### Resolution

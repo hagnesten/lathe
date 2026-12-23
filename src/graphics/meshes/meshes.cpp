@@ -1432,93 +1432,15 @@ bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& fi
 
 bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only, int32_t blend ) {
 
-	int32_t wanted = 0;
 	int32_t slot = -1;
 
+	drawer.repeats.draws.clear ( );
+
 	for ( int32_t i = 0; i < count; i++ )
-		if ( meshes_file_here ( drawer, items [ i ], casters_only, blend, slot ) )
-			wanted += drawer.files [ slot ].parts.count ( ) * 2;
+		if ( meshes_file_here ( drawer, items [ i ], casters_only, blend, slot ) && !repeats_gather ( drawer, items, i, slot, casters_only ) )
+			return false;
 
-	if ( wanted == 0 )
-		return true;
-
-	int64_t offset = 0;
-	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( wanted ) * MESH_INSTANCE_BYTES, offset );
-	int32_t written = 0;
-	bool fine = into != nullptr && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset );
-
-	for ( int32_t i = 0; fine && i < count; i++ ) {
-
-		if ( !meshes_file_here ( drawer, items [ i ], casters_only, blend, slot ) )
-			continue;
-
-		const mesh_model_slot& file = drawer.files [ slot ];
-		stock::list < stock::matrix4 > deltas;
-		gpu::buffer points = file.points;
-		int64_t points_at = 0;
-
-		meshes_file_pose ( file, items [ i ], deltas );
-
-		if ( !meshes_item_points ( drawer, slot, items [ i ], false, points, points_at ) ) {
-
-			points = file.points;
-			points_at = 0;
-
-		}
-
-		fine = ( casters_only || meshes_paint ( drawer, list, items [ i ] ) ) && gpu::vertices_set ( list, 0, points, points_at ) && gpu::indices_set ( list, file.indices, 0, true );
-
-		for ( int32_t p = 0; fine && p < file.parts.count ( ); p++ ) {
-
-			const models::model_part& part = file.parts [ p ];
-			mesh_part_look look;
-			mesh_instance made = meshes_instance ( items [ i ] );
-
-			if ( ( part.skin >= 0 && file.skinning.skinned ) || !meshes_part_drawn ( items [ i ], part ) )
-				continue;
-
-			if ( part.skin < 0 && part.node >= 0 && part.node < deltas.count ( ) ) {
-
-				stock::matrix4 whole;
-
-				stock::bytes_copy ( &whole, items [ i ].model, 64 );
-				whole = whole * deltas [ part.node ];
-				stock::bytes_copy ( made.model, &whole, 64 );
-
-			}
-
-			fine = meshes_part_look ( drawer, file, part, items [ i ], casters_only, look );
-			stock::bytes_copy ( made.color, look.color, 16 );
-			stock::bytes_copy ( made.surface, look.surface, 16 );
-			stock::bytes_copy ( made.glow, look.glow, 16 );
-			liquids_fill ( items [ i ], file.low, file.high, made );
-
-			float allowed = details_allowed ( drawer.details, made.model, file.low, file.high );
-
-			if ( wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], made ) )
-				allowed = 0.0f;
-
-			detail_pick picks [ 2 ];
-			int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );
-
-			fine = fine && gpu::bind_set_use ( list, 2, look.set );
-
-			for ( int32_t d = 0; fine && d < picked; d++ ) {
-
-				made.lit [ 1 ] = static_cast < float > ( picks [ d ].level * 4 ) + picks [ d ].share;
-				stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
-				fine = gpu::draw_indexed ( list, picks [ d ].index_count, 1, picks [ d ].first_index, 0, written );
-				drawer.triangles += picks [ d ].index_count / 3;
-				written++;
-				drawer.draws++;
-
-			}
-
-		}
-
-	}
-
-	return fine;
+	return repeats_draw ( drawer, list, items, casters_only );
 
 }
 
@@ -2705,6 +2627,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		return true;
 
 	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
+	batches_cut ( view_projection, eye, pixels_high, drawer.repeats.cut );
 
 	float constants [ MESH_DRAW_DATA / 4 ] = { };
 	int64_t lamp_offset = 0;

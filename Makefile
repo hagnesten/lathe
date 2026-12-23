@@ -490,6 +490,7 @@ SOURCES = \
 	src/graphics/readying/readying.cpp \
 	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
+	src/graphics/repeats/repeats.cpp \
 	src/graphics/resolving/resolving.cpp \
 	src/graphics/reveals/reveals.cpp \
 	src/graphics/ribbons/ribbons.cpp \
@@ -2605,6 +2606,7 @@ HEADERS = \
 	src/graphics/readying/readying.h \
 	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \
+	src/graphics/repeats/repeats.h \
 	src/graphics/resolving/resolving.h \
 	src/graphics/reveals/reveals.h \
 	src/graphics/ribbons/ribbons.h \
