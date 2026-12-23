@@ -1320,6 +1320,7 @@
     <ClCompile Include="src\tests\obj_tests\obj_tests.cpp" />
     <ClCompile Include="src\tests\older_pictures_tests\older_pictures_tests.cpp" />
     <ClCompile Include="src\tests\online_tests\online_tests.cpp" />
+    <ClCompile Include="src\tests\operands_tests\operands_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\osc_tests\osc_tests.cpp" />
     <ClCompile Include="src\tests\outfits_tests\outfits_tests.cpp" />
@@ -3118,6 +3119,7 @@
     <ClInclude Include="src\tests\obj_tests\obj_tests.h" />
     <ClInclude Include="src\tests\older_pictures_tests\older_pictures_tests.h" />
     <ClInclude Include="src\tests\online_tests\online_tests.h" />
+    <ClInclude Include="src\tests\operands_tests\operands_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\osc_tests\osc_tests.h" />
     <ClInclude Include="src\tests\outfits_tests\outfits_tests.h" />

@@ -4453,6 +4453,9 @@
     <Filter Include="src\tests\online_tests">
       <UniqueIdentifier>{B72192B3-D5FC-C65C-2E3A-0D3355D712E3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\operands_tests">
+      <UniqueIdentifier>{BFA7D8BE-C327-6400-5738-63664B8EB738}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
     </Filter>
@@ -9785,6 +9788,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\online_tests\online_tests.cpp">
       <Filter>src\tests\online_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\operands_tests\operands_tests.cpp">
+      <Filter>src\tests\operands_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
@@ -15175,6 +15181,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\online_tests\online_tests.h">
       <Filter>src\tests\online_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\operands_tests\operands_tests.h">
+      <Filter>src\tests\operands_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>

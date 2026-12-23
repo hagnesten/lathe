@@ -44,6 +44,10 @@ namespace code {
 	bool select_is_place ( ir_op op );
 
 	void select_arguments ( select_state& s );
+	int32_t select_from_memory ( const ir_function& from, const ir_instruction& one );
+
+	void select_loads ( select_state& s );
+
 
 	void select_rest ( select_state& s, const machine_places& named );
 
@@ -54,6 +58,8 @@ namespace code {
 	machine_operand select_memory ( select_state& s, int32_t address, uint8_t size );
 
 	int32_t select_constant_symbol ( select_state& s, const uint8_t* bytes, int32_t size, int32_t align );
+	machine_operand select_constant ( select_state& s, const ir_instruction& one );
+
 
 	machine_instruction& select_emit ( select_state& s, machine_op op, uint8_t size, const machine_operand& a, const machine_operand& b );
 

@@ -1352,6 +1352,7 @@ SOURCES = \
 	src/tests/obj_tests/obj_tests.cpp \
 	src/tests/older_pictures_tests/older_pictures_tests.cpp \
 	src/tests/online_tests/online_tests.cpp \
+	src/tests/operands_tests/operands_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/osc_tests/osc_tests.cpp \
 	src/tests/outfits_tests/outfits_tests.cpp \
@@ -3163,6 +3164,7 @@ HEADERS = \
 	src/tests/obj_tests/obj_tests.h \
 	src/tests/older_pictures_tests/older_pictures_tests.h \
 	src/tests/online_tests/online_tests.h \
+	src/tests/operands_tests/operands_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/osc_tests/osc_tests.h \
 	src/tests/outfits_tests/outfits_tests.h \

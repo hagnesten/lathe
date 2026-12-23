@@ -1,0 +1,20 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "tests/compile_back_tests/compile_back_tests.h"
+
+namespace tests {
+
+	bool operands_selected ( const back_program& program, const char* name, code::machine_function& made );
+
+	int32_t operands_count ( const back_program& program, const char* name, code::machine_op op );
+
+	int32_t operands_loaded ( const back_program& program, const char* name );
+
+	void values_are_read_where_they_are_used ( check& report );
+
+	void values_are_read_before_they_change ( check& report );
+
+	void operands_tests ( suite& into );
+
+}
