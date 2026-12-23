@@ -11,6 +11,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::light_3d_kind > [ ] = { "sun", "point", "spot", "area" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::light_3d_shape > [ ] = { "rectangle", "disc", "tube", "ball" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::light_3d_unit > [ ] = { "plain", "lumens", "candelas", "lux", "nits" };
 
 	template < >
@@ -84,6 +87,8 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, contact, .least = 0.0, .most = 10.0, .tip = "How far to look for things so near that shadow pictures miss them, in meters; 0 is off" ),
 		ROWS_FIELD ( lathe::light_3d, size, .tip = "The width and height of an area light, times the entity's scale, or of the picture a sun repeats over the ground, in meters", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_AREA ),
 		ROWS_FIELD ( lathe::light_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers it lights; in a file a mask, 1, 2, 4 and so on, added up", .boxes = 16 ),
+		ROWS_FIELD ( lathe::light_3d, shape, .names = rows_names < lathe::light_3d_shape > ( ), .tip = "What glows: a flat rectangle or disc lights what it faces, a tube along X and a ball light all around", .shown_for = 1u << lathe::LIGHT_3D_AREA ),
+		ROWS_FIELD ( lathe::light_3d, wide, .least = 0.0, .most = 90.0, .tip = "How wide the light is, so its shadows soften away from what casts them: meters across a lamp, degrees across the sun, which is really 0.53 wide; 0 keeps them sharp", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_POINT | 1u << lathe::LIGHT_3D_SPOT ),
 		ROWS_FIELD ( lathe::light_3d, spare_2, .spare = true ),
 		ROWS_FIELD ( lathe::light_3d, shade, .asset = TYPES_ASSET_SHADE, .tip = "A picture the light shines through or an area light shows, or the .ies light profile of a real lamp" )
 

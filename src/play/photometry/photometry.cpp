@@ -19,12 +19,15 @@ float play::photometry_strength ( const lathe::light_3d& light, const graphics::
 
 	if ( light.kind == lathe::LIGHT_3D_AREA ) {
 
-		float surface = stock::max ( lamp.half_wide * lamp.half_high * 4.0f, PHOTOMETRY_AREA_LEAST );
+		float high = lamp.form == MESH_LAMP_BALL ? lamp.half_wide : lamp.half_high;
+		bool curved = lamp.form == MESH_LAMP_DISC || lamp.form == MESH_LAMP_BALL;
+		float seen = stock::max ( lamp.half_wide * high * ( curved ? stock::pi_float : 4.0f ), PHOTOMETRY_AREA_LEAST );
+		float surface = seen * ( lamp.form == MESH_LAMP_BALL ? 4.0f : lamp.form == MESH_LAMP_TUBE ? stock::pi_float : 1.0f );
 
 		if ( light.unit == lathe::LIGHT_3D_NITS )
 			return light.intensity * shown;
 
-		return light.intensity * shown / ( light.unit == lathe::LIGHT_3D_LUMENS ? surface * stock::pi_float : surface );
+		return light.intensity * shown / ( light.unit == lathe::LIGHT_3D_LUMENS ? surface * stock::pi_float : seen );
 
 	}
 

@@ -41,6 +41,23 @@ void tests::photometry_follows_the_definitions ( check& report ) {
 	report.expect ( stock::abs ( play::photometry_strength ( light, lamp, 1.0f ) - 1000.0f ) < 0.01f, "as is one of 1,000 candelas straight ahead" );
 	light.unit = lathe::LIGHT_3D_NITS;
 	report.expect ( play::photometry_strength ( light, lamp, 0.5f ) == 500.0f, "and one of 1,000 nits, of which the camera shows its share" );
+	light.unit = lathe::LIGHT_3D_LUMENS;
+
+	const float nits [ 3 ] = { 1273.24f, 318.31f, 318.31f };
+	const char* forms [ 3 ] = { "a disc a meter across", "a tube 1 m long and 1 m thick", "a ball a meter across" };
+
+	lamp.half_wide = 0.5f;
+	lamp.half_high = 0.5f;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		lamp.form = MESH_LAMP_DISC + i;
+		light.intensity = 3141.5927f;
+		report.expect ( stock::abs ( play::photometry_strength ( light, lamp, 1.0f ) - nits [ i ] ) < 0.01f, stock::writer ( ).add ( forms [ i ] ).add ( " of 3,142 lumens is " ).fixed ( nits [ i ], 0 ).add ( " nits bright" ).get ( ) );
+
+	}
+
+	light.intensity = 1000.0f;
 	light.unit = lathe::LIGHT_3D_PLAIN;
 	report.expect ( play::photometry_strength ( light, lamp, 0.5f ) == 1000.0f, "but a plain light does not depend on the camera" );
 

@@ -95,13 +95,18 @@
 #define MESH_LAMP_TILES 16
 #define MESH_LAMP_TILES_ACROSS 4
 #define MESH_LAMP_MATRICES_AT 48
-#define MESH_LAMPS_AT 112
+#define MESH_LIGHT_SOFT 112
+#define MESH_LAMPS_AT 113
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
 #define MESH_ITEM_ADDS 131072.0f
 #define MESH_LAMP_POINT 0
 #define MESH_LAMP_SPOT 1
 #define MESH_LAMP_PANEL 2
+#define MESH_LAMP_FLAT 0
+#define MESH_LAMP_DISC 1
+#define MESH_LAMP_TUBE 2
+#define MESH_LAMP_BALL 3
 #define MESH_LAMP_NEAR 0.05f
 #define MESH_LAMP_FACE_FIELD 1.6929693f
 #define MESH_LAMP_SPOT_SPARE 1.1f
@@ -257,6 +262,8 @@ namespace graphics {
 		float across [ 3 ] = { 1.0f, 0.0f, 0.0f };
 		float half_wide = 0.5f;
 		float half_high = 0.5f;
+		int32_t form = MESH_LAMP_FLAT;
+		float wide = 0.0f;
 		bool shadows = false;
 		int32_t shadow_first = -1;
 		int32_t shadow_tiles = 0;
@@ -279,6 +286,7 @@ namespace graphics {
 		uint32_t sun_layers = MESH_LAYERS_ALL;
 		uint32_t sees = BATCH_LAYERS_ALL;
 		float sun_contact = 0.0f;
+		float sun_wide = 0.0f;
 		stock::name sun_shade;
 		float sun_across [ 3 ] = { 1.0f, 0.0f, 0.0f };
 		float sun_tile [ 2 ] = { 1.0f, 1.0f };

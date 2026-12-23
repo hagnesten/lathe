@@ -511,6 +511,7 @@
     <ClCompile Include="src\graphics\skies\skies.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
     <ClCompile Include="src\graphics\slices\slices.cpp" />
+    <ClCompile Include="src\graphics\softness\softness.cpp" />
     <ClCompile Include="src\graphics\solids\solids.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\graphics\standing\standing.cpp" />
@@ -1715,6 +1716,7 @@
     <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp" />
+    <ClCompile Include="src\tests\softness_tests\softness_tests.cpp" />
     <ClCompile Include="src\tests\solids_tests\solids_tests.cpp" />
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp" />
     <ClCompile Include="src\tests\song_tests\song_tests.cpp" />
@@ -2622,6 +2624,7 @@
     <ClInclude Include="src\graphics\skies\skies.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\slices\slices.h" />
+    <ClInclude Include="src\graphics\softness\softness.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\graphics\standing\standing.h" />
@@ -3863,6 +3866,7 @@
     <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\sockets_tests\sockets_tests.h" />
+    <ClInclude Include="src\tests\softness_tests\softness_tests.h" />
     <ClInclude Include="src\tests\solids_tests\solids_tests.h" />
     <ClInclude Include="src\tests\solver_tests\solver_tests.h" />
     <ClInclude Include="src\tests\song_tests\song_tests.h" />

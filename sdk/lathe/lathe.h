@@ -323,6 +323,15 @@ namespace lathe {
 
 	};
 
+	enum light_3d_shape : uint32_t {
+
+		LIGHT_3D_RECTANGLE = 0,
+		LIGHT_3D_DISC = 1,
+		LIGHT_3D_TUBE = 2,
+		LIGHT_3D_BALL = 3
+
+	};
+
 	enum light_3d_unit : uint32_t {
 
 		LIGHT_3D_PLAIN = 0,
@@ -678,6 +687,8 @@ namespace lathe {
 		float contact = 0.0f;
 		vector2 size = { 1.0f, 1.0f };
 		uint32_t layers = 65535;
+		uint32_t shape = LIGHT_3D_RECTANGLE;
+		float wide = 0.0f;
 		uint32_t spare_2 = 0;
 		text shade;
 

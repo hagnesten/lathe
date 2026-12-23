@@ -2,6 +2,7 @@
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/panels/panels.h"
+#include "graphics/softness/softness.h"
 #include "graphics/layering/layering.h"
 #include "graphics/lobes/lobes.h"
 #include "graphics/priming/priming.h"
@@ -240,7 +241,7 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 	else
 		source.add ( layering_plain_source );
 
-	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_full_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
+	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_full_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
 
 	if ( as == paint_use::DECAL )
 		source.add ( decals_source );

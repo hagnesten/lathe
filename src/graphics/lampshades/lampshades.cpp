@@ -228,7 +228,7 @@ void graphics::lampshades_lamp ( const mesh_drawer& drawer, const mesh_lamp& lam
 
 	if ( lamp.kind == MESH_LAMP_PANEL ) {
 
-		row [ 21 ] = one.profile ? 0.0f : slot;
+		row [ 21 ] = one.profile || lamp.form > MESH_LAMP_DISC ? 0.0f : slot;
 
 		return;
 

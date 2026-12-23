@@ -371,6 +371,25 @@ void workshop::views_space_cone ( const world::placed_transform& placed, float r
 
 }
 
+void workshop::views_space_disc ( const world::placed_transform& placed, const lathe::vector2& size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
+
+	double last [ 3 ] = { };
+
+	for ( int32_t i = 0; i <= SPACE_RING_STEPS; i++ ) {
+
+		float turn = static_cast < float > ( i ) / static_cast < float > ( SPACE_RING_STEPS ) * 2.0f * stock::pi_float;
+		stock::vector3 turned = stock::rotate ( placed.rotation, { size.x * placed.scale.x * 0.5f * stock::cos ( turn ), size.y * placed.scale.y * 0.5f * stock::sin ( turn ), 0.0f } );
+		double next [ 3 ] = { placed.position.x + turned.x, placed.position.y + turned.y, placed.position.z + turned.z };
+
+		if ( i > 0 )
+			views_space_line ( out, eye, last, next, color );
+
+		stock::bytes_copy ( last, next, sizeof ( last ) );
+
+	}
+
+}
+
 void workshop::views_space_panel ( const world::placed_transform& placed, const lathe::vector2& size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
 
 	double corners [ 4 ] [ 3 ] = { };
@@ -449,6 +468,28 @@ void workshop::views_space_camera ( const world::placed_transform& placed, const
 	}
 
 }
+void workshop::views_space_tube ( const world::placed_transform& placed, const lathe::vector2& size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
+
+	world::placed_transform turned = placed;
+
+	views_space_panel ( turned, size, eye, color, out );
+	turned.rotation = placed.rotation * stock::rotation_between ( { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } );
+	views_space_panel ( turned, size, eye, color, out );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		world::placed_transform end = placed;
+		stock::vector3 away = stock::rotate ( placed.rotation, { size.x * placed.scale.x * ( i == 0 ? -0.5f : 0.5f ), 0.0f, 0.0f } );
+
+		end.position = placed.position + stock::vector3d { away.x, away.y, away.z };
+		end.rotation = placed.rotation * stock::rotation_between ( { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } );
+		end.scale.x = placed.scale.y;
+		views_space_disc ( end, { size.y, size.y }, eye, color, out );
+
+	}
+
+}
+
 void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, world::entity chosen, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
 
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
@@ -484,9 +525,19 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 
 				views_space_cone ( placed, picked ? stock::max ( lamp.range, 0.0f ) : SPACE_SUN_ARROW, stock::clamp ( lamp.cone, 1.0f, 179.0f ), eye, color, out );
 
+			} else if ( lamp.kind == lathe::LIGHT_3D_AREA && lamp.shape == lathe::LIGHT_3D_BALL ) {
+
+				views_space_rings ( placed.position, stock::abs ( lamp.size.x * placed.scale.x ) * 0.5f, eye, color, out );
+
+			} else if ( lamp.kind == lathe::LIGHT_3D_AREA && lamp.shape == lathe::LIGHT_3D_TUBE ) {
+
+				views_space_tube ( placed, lamp.size, eye, color, out );
+
 			} else {
 
-				if ( lamp.kind == lathe::LIGHT_3D_AREA )
+				if ( lamp.kind == lathe::LIGHT_3D_AREA && lamp.shape == lathe::LIGHT_3D_DISC )
+					views_space_disc ( placed, lamp.size, eye, color, out );
+				else if ( lamp.kind == lathe::LIGHT_3D_AREA )
 					views_space_panel ( placed, lamp.size, eye, color, out );
 
 				views_space_way ( placed, eye, color, out );

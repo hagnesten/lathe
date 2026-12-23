@@ -32,6 +32,17 @@ float tests::panels_mirror ( stock::vector3 seen, stock::vector3 light, float sp
 
 }
 
+float tests::panels_stretched ( const panels_lobe& lobe, stock::vector3 light ) {
+
+	const float* inverse = lobe.inverse;
+	stock::vector3 turned = { inverse [ 0 ] * light.x + inverse [ 1 ] * light.z, light.y, inverse [ 2 ] * light.x + inverse [ 3 ] * light.z };
+	float square = stock::dot ( turned, turned );
+	float area = stock::abs ( inverse [ 0 ] * inverse [ 3 ] - inverse [ 1 ] * inverse [ 2 ] );
+
+	return stock::max ( turned.z, 0.0f ) * area / ( stock::pi_float * square * square );
+
+}
+
 void tests::panels_target_make ( float facing, float rough, panels_target& out ) {
 
 	float up = stock::max ( facing, 0.01f );
@@ -42,125 +53,84 @@ void tests::panels_target_make ( float facing, float rough, panels_target& out )
 	out.middle = { };
 	out.count = 0;
 
-	for ( int32_t i = 0; i < PANELS_TEST_SAMPLES; i++ ) {
+	for ( int32_t i = 0; i < PANELS_TEST_SAMPLES * 2; i++ ) {
 
-		stock::vector3 half = graphics::reflections_half ( graphics::reflections_spread_point ( i, PANELS_TEST_SAMPLES ), rough );
-		float along = stock::dot ( out.seen, half );
-		stock::vector3 light = half * ( 2.0f * along ) - out.seen;
+		stock::vector2 at = graphics::reflections_spread_point ( i / 2, PANELS_TEST_SAMPLES );
+		stock::vector3 half = graphics::reflections_half ( at, rough );
+		stock::vector3 light = half * ( 2.0f * stock::dot ( out.seen, half ) ) - out.seen;
 
-		if ( along <= 0.0f || light.z <= 0.0f )
+		if ( i % 2 )
+			light = { stock::sqrt ( at.x ) * stock::cos ( at.y * 2.0f * stock::pi_float ), stock::sqrt ( at.x ) * stock::sin ( at.y * 2.0f * stock::pi_float ), stock::sqrt ( 1.0f - at.x ) };
+
+		half = stock::normalize ( light + out.seen );
+
+		if ( light.z <= 0.0f || stock::dot ( out.seen, half ) <= 0.0f )
 			continue;
 
 		float bottom = half.z * half.z * ( out.spread * out.spread - 1.0f ) + 1.0f;
-		float chance = out.spread * out.spread / ( stock::pi_float * bottom * bottom ) * half.z / ( 4.0f * along );
-		float weight = panels_mirror ( out.seen, light, out.spread ) / chance;
+		float chance = out.spread * out.spread / ( stock::pi_float * bottom * bottom ) * half.z / ( 4.0f * stock::dot ( out.seen, half ) ) + light.z / stock::pi_float;
+		panels_ray& ray = out.rays [ out.count++ ];
 
-		out.rays [ out.count++ ] = light;
-		out.middle = out.middle + light * weight;
-		total += weight;
+		ray.light = light;
+		ray.given = panels_mirror ( out.seen, light, out.spread );
+		ray.share = 1.0f / ( chance * static_cast < float > ( PANELS_TEST_SAMPLES ) );
+		out.middle = out.middle + light * ( ray.given * ray.share );
+		total += ray.given * ray.share;
 
 	}
 
-	out.strength = total / static_cast < float > ( PANELS_TEST_SAMPLES );
+	for ( int32_t i = 0; i < out.count; i++ )
+		out.rays [ i ].given /= total;
+
 	out.middle.y = 0.0f;
 	out.middle = out.spread < PANELS_TEST_THIN ? stock::vector3 { -out.seen.x, 0.0f, out.seen.z } : stock::normalize ( out.middle );
 
 }
 
-void tests::panels_inverse ( const panels_target& target, const panels_lobe& lobe, float* out ) {
-
-	float a = target.middle.z * lobe.wide;
-	float b = target.middle.z * lobe.lean + target.middle.x;
-	float c = -target.middle.x * lobe.wide;
-	float d = target.middle.z - target.middle.x * lobe.lean;
-	float scale = lobe.tall / ( a * d - b * c );
-
-	out [ 0 ] = d * scale;
-	out [ 1 ] = -b * scale;
-	out [ 2 ] = -c * scale;
-	out [ 3 ] = a * scale;
-
-}
-
-float tests::panels_stretched ( const float* inverse, stock::vector3 light ) {
-
-	stock::vector3 turned = { inverse [ 0 ] * light.x + inverse [ 1 ] * light.z, light.y, inverse [ 2 ] * light.x + inverse [ 3 ] * light.z };
-	float square = stock::dot ( turned, turned );
-	float area = stock::abs ( inverse [ 0 ] * inverse [ 3 ] - inverse [ 1 ] * inverse [ 2 ] );
-
-	return stock::max ( turned.z, 0.0f ) * area / ( stock::pi_float * square * square );
-
-}
-
 float tests::panels_apart ( const panels_target& target, const panels_lobe& lobe ) {
 
-	float inverse [ 4 ] = { };
 	float sum = 0.0f;
 
-	if ( lobe.wide < 0.0001f || lobe.tall < 0.0001f )
-		return 1000000.0f;
+	for ( int32_t i = 0; i < target.count; i++ ) {
 
-	panels_inverse ( target, lobe, inverse );
+		const panels_ray& ray = target.rays [ i ];
+		float off = stock::sqrt ( ray.given ) - stock::sqrt ( panels_stretched ( lobe, ray.light ) );
 
-	stock::vector3 across = { target.middle.z, 0.0f, -target.middle.x };
-
-	for ( int32_t i = 0; i < PANELS_TEST_SAMPLES + target.count; i++ ) {
-
-		stock::vector3 light;
-
-		if ( i < PANELS_TEST_SAMPLES ) {
-
-			stock::vector2 at = graphics::reflections_spread_point ( i, PANELS_TEST_SAMPLES );
-			float out = stock::sqrt ( at.x );
-			float turn = at.y * 2.0f * stock::pi_float;
-			float rise = stock::sqrt ( 1.0f - at.x );
-
-			light = stock::normalize ( across * ( out * stock::cos ( turn ) * lobe.wide + rise * lobe.lean ) + target.middle * rise + stock::vector3 { 0.0f, out * stock::sin ( turn ) * lobe.tall, 0.0f } );
-
-		} else {
-
-			light = target.rays [ i - PANELS_TEST_SAMPLES ];
-
-		}
-
-		stock::vector3 half = stock::normalize ( light + target.seen );
-		float bottom = half.z * half.z * ( target.spread * target.spread - 1.0f ) + 1.0f;
-		float chance = target.spread * target.spread / ( stock::pi_float * bottom * bottom ) * half.z / ( 4.0f * stock::max ( stock::dot ( target.seen, half ), 0.0001f ) );
-		float wanted = panels_mirror ( target.seen, light, target.spread ) / target.strength;
-		float got = panels_stretched ( inverse, light );
-		float off = stock::abs ( wanted - got );
-
-		if ( chance + got > 0.0f )
-			sum += off * off * off / ( chance + got );
+		sum += off * off * ray.share;
 
 	}
 
-	return sum / static_cast < float > ( PANELS_TEST_SAMPLES );
+	return sum;
 
 }
 
 tests::panels_lobe tests::panels_fit ( const panels_target& target ) {
 
-	panels_lobe from = { target.spread * 2.0f, target.spread * target.seen.z * 2.0f, 0.0f };
+	float wide = target.spread * 2.0f;
 	bool even = target.seen.z > 0.9999f;
+	int32_t free = even ? 1 : 4;
+	panels_lobe corners [ 5 ];
+	float apart [ 5 ] = { };
+
+	corners [ 0 ] = { { target.middle.z * target.seen.z, -target.middle.x * target.seen.z, target.middle.x * wide * target.seen.z, target.middle.z * wide * target.seen.z } };
 
 	if ( target.spread < PANELS_TEST_THIN )
-		return from;
+		return corners [ 0 ];
 
-	stock::vector3 corners [ 4 ] = { };
-	float apart [ 4 ] = { };
+	for ( int32_t i = 0; i <= free; i++ ) {
 
-	for ( int32_t i = 0; i < 4; i++ ) {
+		corners [ i ] = corners [ 0 ];
 
-		corners [ i ] = { from.wide * ( i == 1 ? 1.1f : 1.0f ), from.tall * ( i == 2 ? 1.1f : 1.0f ), from.lean + ( i == 3 ? 0.05f : 0.0f ) };
-		corners [ i ] = even ? stock::vector3 { corners [ i ].x, corners [ i ].x, 0.0f } : corners [ i ];
-		apart [ i ] = panels_apart ( target, { corners [ i ].x, corners [ i ].y, corners [ i ].z } );
+		if ( i > 0 )
+			corners [ i ].inverse [ free - i + ( even ? 3 : 0 ) ] += 0.05f;
+
+		apart [ i ] = panels_apart ( target, corners [ i ] );
 
 	}
 
 	for ( int32_t step = 0; step < PANELS_TEST_STEPS; step++ ) {
 
-		for ( int32_t i = 1; i < 4; i++ )
+		for ( int32_t i = 1; i <= free; i++ )
 			for ( int32_t k = i; k > 0 && apart [ k ] < apart [ k - 1 ]; k-- ) {
 
 				stock::swap ( apart [ k ], apart [ k - 1 ] );
@@ -168,15 +138,26 @@ tests::panels_lobe tests::panels_fit ( const panels_target& target ) {
 
 			}
 
-		stock::vector3 middle = ( corners [ 0 ] + corners [ 1 ] + corners [ 2 ] ) * ( 1.0f / 3.0f );
 		const float tries [ 4 ] = { 1.0f, 2.0f, 0.5f, -0.5f };
-		stock::vector3 best = corners [ 3 ];
-		float least = apart [ 3 ];
+		panels_lobe best = corners [ free ];
+		float least = apart [ free ];
 
 		for ( float reach : tries ) {
 
-			stock::vector3 at = middle + ( middle - corners [ 3 ] ) * reach;
-			float off = panels_apart ( target, { at.x, at.y, at.z } );
+			panels_lobe at;
+
+			for ( int32_t c = 0; c < 4; c++ ) {
+
+				float middle = 0.0f;
+
+				for ( int32_t i = 0; i < free; i++ )
+					middle += corners [ i ].inverse [ c ] / static_cast < float > ( free );
+
+				at.inverse [ c ] = middle + ( middle - corners [ free ].inverse [ c ] ) * reach;
+
+			}
+
+			float off = panels_apart ( target, at );
 
 			if ( off < least ) {
 
@@ -187,28 +168,29 @@ tests::panels_lobe tests::panels_fit ( const panels_target& target ) {
 
 		}
 
-		if ( least < apart [ 3 ] ) {
+		if ( least < apart [ free ] ) {
 
-			corners [ 3 ] = best;
-			apart [ 3 ] = least;
+			corners [ free ] = best;
+			apart [ free ] = least;
 
 			continue;
 
 		}
 
-		for ( int32_t i = 1; i < 4; i++ ) {
+		for ( int32_t i = 1; i <= free; i++ ) {
 
-			corners [ i ] = ( corners [ i ] + corners [ 0 ] ) * 0.5f;
-			apart [ i ] = panels_apart ( target, { corners [ i ].x, corners [ i ].y, corners [ i ].z } );
+			for ( int32_t c = 0; c < 4; c++ )
+				corners [ i ].inverse [ c ] = ( corners [ i ].inverse [ c ] + corners [ 0 ].inverse [ c ] ) * 0.5f;
+
+			apart [ i ] = panels_apart ( target, corners [ i ] );
 
 		}
 
 	}
 
-	return { corners [ 0 ].x, corners [ 0 ].y, corners [ 0 ].z };
+	return corners [ 0 ];
 
 }
-
 bool tests::panels_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
 	const panels_case& one = *static_cast < const panels_case* > ( given );
@@ -228,7 +210,11 @@ bool tests::panels_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 	lamp.range = 1000.0f;
 	lamp.toward [ 2 ] = one.away ? -1.0f : 1.0f;
 	lamp.half_wide = 0.6f;
-	lamp.half_high = 0.5f;
+	lamp.half_high = one.form == MESH_LAMP_TUBE ? PANELS_TEST_TUBE : 0.5f;
+	lamp.form = one.form;
+
+	if ( one.form == MESH_LAMP_BALL )
+		lamp.half_wide = PANELS_TEST_BALL;
 
 	if ( !one.root.empty ( ) ) {
 
@@ -295,19 +281,47 @@ float tests::panels_summed ( const panels_case& one, stock::vector3 at, int32_t 
 
 		float x = ( ( static_cast < float > ( i % PANELS_TEST_POINTS ) + 0.5f ) / PANELS_TEST_POINTS - 0.5f ) * 1.2f;
 		float y = ( static_cast < float > ( i / PANELS_TEST_POINTS ) + 0.5f ) / PANELS_TEST_POINTS - 0.5f + one.height;
-		stock::vector3 way = stock::vector3 { x, y, -1.2f } - at;
+		float turn = ( y - one.height ) * 2.0f * stock::pi_float;
+		stock::vector3 faces = { 0.0f, 0.0f, 1.0f };
+		stock::vector3 from = { x, y, -1.2f };
+		float share = area;
+
+		if ( one.form == MESH_LAMP_TUBE ) {
+
+			faces = { 0.0f, stock::sin ( turn ), stock::cos ( turn ) };
+			from = stock::vector3 { x, one.height, -1.2f } + faces * PANELS_TEST_TUBE;
+			share = area * 2.0f * stock::pi_float * PANELS_TEST_TUBE;
+
+		} else if ( one.form == MESH_LAMP_BALL ) {
+
+			float level = x / 0.6f;
+			float round = stock::sqrt ( 1.0f - level * level );
+
+			faces = { level, stock::sin ( turn ) * round, stock::cos ( turn ) * round };
+			from = stock::vector3 { 0.0f, one.height, -1.2f } + faces * PANELS_TEST_BALL;
+			share = 4.0f * stock::pi_float * PANELS_TEST_BALL * PANELS_TEST_BALL / static_cast < float > ( PANELS_TEST_POINTS * PANELS_TEST_POINTS );
+
+		} else if ( one.form == MESH_LAMP_DISC && x * x / 0.36f + ( y - one.height ) * ( y - one.height ) / 0.25f > 1.0f ) {
+
+			continue;
+
+		}
+
+		stock::vector3 way = from - at;
 		float far = stock::dot ( way, way );
 		stock::vector3 light = stock::vector3 { way.x, way.z, way.y } / stock::sqrt ( far );
 
 		bool shown = one.root.empty ( ) || ( channel == 0 ? x < 0.0f : channel == 1 ? x > 0.0f : y > one.height );
 
-		if ( !shown || light.z <= 0.0f || light.y >= 0.0f )
+		float leaves = -stock::dot ( way, faces ) / stock::sqrt ( far );
+
+		if ( !shown || light.z <= 0.0f || leaves <= 0.0f )
 			continue;
 
 		float edge = 1.0f - stock::dot ( stock::normalize ( light + seen ), seen );
 		float fresnel = f0 + ( 1.0f - f0 ) * edge * edge * edge * edge * edge;
 
-		sum += ( matte * light.z / stock::pi_float + fresnel * again * panels_mirror ( seen, light, spread ) ) * -light.y / far * area;
+		sum += ( matte * light.z / stock::pi_float + fresnel * again * panels_mirror ( seen, light, spread ) ) * leaves / far * share;
 
 	}
 
@@ -324,13 +338,12 @@ void tests::panels_table_fits_the_reflection ( check& report ) {
 
 		float at = static_cast < float > ( cell [ 1 ] ) / static_cast < float > ( PANELS_SIDE - 1 );
 		panels_target target;
-		float inverse [ 4 ] = { };
-
 		panels_target_make ( 1.0f - at * at, static_cast < float > ( cell [ 0 ] ) / static_cast < float > ( PANELS_SIDE - 1 ), target );
-		panels_inverse ( target, panels_fit ( target ), inverse );
+
+		panels_lobe lobe = panels_fit ( target );
 
 		for ( int32_t i = 0; i < 4; i++ )
-			worst = stock::max ( worst, stock::abs ( inverse [ i ] - graphics::panels_lobes [ cell [ 0 ] * PANELS_SIDE + cell [ 1 ] ] [ i ] ) );
+			worst = stock::max ( worst, stock::abs ( lobe.inverse [ i ] - graphics::panels_lobes [ cell [ 0 ] * PANELS_SIDE + cell [ 1 ] ] [ i ] ) );
 
 	}
 
@@ -345,7 +358,7 @@ void tests::panels_off ( const panels_case& one, const stock::list < uint8_t >& 
 
 	int32_t counted = 0;
 
-	for ( int32_t i = 0; i < 3; i++ )
+	for ( int32_t i = 0; i < 6; i++ )
 		out [ i ] = 0.0f;
 
 	for ( int32_t y = 20; y < PANELS_TEST_SIZE; y += 6 ) {
@@ -358,10 +371,20 @@ void tests::panels_off ( const panels_case& one, const stock::list < uint8_t >& 
 				continue;
 
 			float wanted = panels_summed ( one, at, channel );
-			float off = stock::abs ( gpu::format_srgb_decode ( static_cast < float > ( pixels [ ( y * PANELS_TEST_SIZE + x ) * 4 + channel ] ) / 255.0f ) - stock::min ( wanted, 1.0f ) );
+			float got = gpu::format_srgb_decode ( static_cast < float > ( pixels [ ( y * PANELS_TEST_SIZE + x ) * 4 + channel ] ) / 255.0f );
+			float off = stock::abs ( got - stock::min ( wanted, 1.0f ) );
 
 			out [ 0 ] += off;
-			out [ 1 ] = stock::max ( out [ 1 ], off );
+
+			if ( off > out [ 1 ] ) {
+
+				out [ 1 ] = off;
+				out [ 3 ] = got;
+				out [ 4 ] = at.x;
+				out [ 5 ] = at.z;
+
+			}
+
 			out [ 2 ] = stock::max ( out [ 2 ], wanted );
 			counted++;
 
@@ -375,7 +398,8 @@ void tests::panels_off ( const panels_case& one, const stock::list < uint8_t >& 
 
 void tests::panels_shine_as_the_sum_of_their_points ( check& report ) {
 
-	const panels_case cases [ 6 ] = { { 0.0f, 1.0f, 0.8f, 4.0f }, { 0.0f, 0.4f, 0.8f, 4.0f }, { 0.0f, 0.6f, 0.2f, 2.0f }, { 1.0f, 0.3f, 0.8f, 0.8f }, { 1.0f, 0.5f, 0.2f, 0.8f }, { 1.0f, 0.8f, 0.8f, 1.5f } };
+	const char* forms [ 4 ] = { "rectangle", "disc", "tube", "ball" };
+	const panels_case cases [ 12 ] = { { 0.0f, 1.0f, 0.8f, 4.0f }, { 0.0f, 0.4f, 0.8f, 4.0f }, { 0.0f, 0.6f, 0.2f, 2.0f }, { 1.0f, 0.3f, 0.8f, 0.8f }, { 1.0f, 0.5f, 0.2f, 0.8f }, { 1.0f, 0.8f, 0.8f, 1.5f }, { 0.0f, 0.6f, 0.8f, 4.0f, MESH_LAMP_DISC }, { 1.0f, 0.4f, 0.8f, 0.8f, MESH_LAMP_DISC }, { 0.0f, 0.6f, 0.6f, 12.0f, MESH_LAMP_TUBE }, { 1.0f, 0.5f, 0.6f, 3.6f, MESH_LAMP_TUBE }, { 0.0f, 0.6f, 0.6f, 8.0f, MESH_LAMP_BALL }, { 1.0f, 0.4f, 0.6f, 0.8f, MESH_LAMP_BALL } };
 	gpu::device on = reference_device_open ( report );
 
 	if ( !gpu::device_valid ( on ) )
@@ -385,7 +409,7 @@ void tests::panels_shine_as_the_sum_of_their_points ( check& report ) {
 
 		panels_case one = each;
 		stock::list < uint8_t > pixels;
-		float off [ 3 ];
+		float off [ 6 ];
 
 		if ( !panels_draw ( report, on, one, pixels ) )
 			break;
@@ -394,7 +418,7 @@ void tests::panels_shine_as_the_sum_of_their_points ( check& report ) {
 
 		stock::writer said;
 
-		said.add ( "metal " ).fixed ( one.metal, 0 ).add ( ", rough " ).fixed ( one.rough, 1 ).add ( one.height < 0.5f ? ", partly under the floor" : "" ).add ( ": places up to " ).fixed ( off [ 2 ], 2 ).add ( " bright are off by " ).fixed ( off [ 0 ], 4 ).add ( " and at worst " ).fixed ( off [ 1 ], 4 );
+		said.add ( forms [ one.form ] ).add ( ", metal " ).fixed ( one.metal, 0 ).add ( ", rough " ).fixed ( one.rough, 1 ).add ( one.height < 0.5f ? ", partly under the floor" : "" ).add ( ": places up to " ).fixed ( off [ 2 ], 2 ).add ( " bright are off by " ).fixed ( off [ 0 ], 4 ).add ( " and at worst " ).fixed ( off [ 1 ], 4 ).add ( ", where " ).fixed ( off [ 3 ], 3 ).add ( " shows at " ).fixed ( off [ 4 ], 2 ).letter ( ' ' ).fixed ( off [ 5 ], 2 );
 		report.expect ( off [ 2 ] > 0.3f && off [ 0 ] < 0.01f && off [ 1 ] < 0.05f, said.get ( ) );
 
 	}
@@ -449,13 +473,13 @@ void tests::panels_show_pictures ( check& report ) {
 
 		for ( int32_t c = 0; c < 3; c++ ) {
 
-			float off [ 3 ];
+			float off [ 6 ];
 
 			panels_off ( drawn, pixels, c, off );
 
 			stock::writer said;
 
-			said.add ( names [ c ] ).add ( " of a picture on a panel, metal " ).fixed ( drawn.metal, 0 ).add ( ", rough " ).fixed ( drawn.rough, 1 ).add ( ": places up to " ).fixed ( off [ 2 ], 2 ).add ( " bright are off by " ).fixed ( off [ 0 ], 4 ).add ( " and at worst " ).fixed ( off [ 1 ], 4 );
+			said.add ( names [ c ] ).add ( " of a picture on a panel, metal " ).fixed ( drawn.metal, 0 ).add ( ", rough " ).fixed ( drawn.rough, 1 ).add ( ": places up to " ).fixed ( off [ 2 ], 2 ).add ( " bright are off by " ).fixed ( off [ 0 ], 4 ).add ( " and at worst " ).fixed ( off [ 1 ], 4 ).add ( ", where " ).fixed ( off [ 3 ], 3 ).add ( " shows at " ).fixed ( off [ 4 ], 2 ).letter ( ' ' ).fixed ( off [ 5 ], 2 );
 			report.expect ( off [ 2 ] > 0.15f && off [ 0 ] < 0.02f && off [ 1 ] < 0.1f, said.get ( ) );
 
 		}

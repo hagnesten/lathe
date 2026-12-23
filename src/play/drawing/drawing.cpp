@@ -1341,6 +1341,8 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 				stock::bytes_copy ( found.across, &across, 12 );
 				found.half_wide = stock::abs ( light.size.x * placed.scale.x ) * 0.5f;
 				found.half_high = stock::abs ( light.size.y * placed.scale.y ) * 0.5f;
+				found.form = static_cast < int32_t > ( stock::min < uint32_t > ( light.shape, lathe::LIGHT_3D_BALL ) );
+				found.wide = stock::clamp ( light.wide, 0.0f, 90.0f ) * 0.5f;
 				found.toward [ 0 ] = toward.x;
 				found.toward [ 1 ] = toward.y;
 				found.toward [ 2 ] = toward.z;
@@ -1366,6 +1368,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 			out.sun [ 2 ] = toward.z;
 			out.sun_layers = light.layers;
 			out.sun_contact = stock::clamp ( light.contact, 0.0f, 10.0f );
+			out.sun_wide = stock::tan ( stock::clamp ( light.wide, 0.0f, 90.0f ) * 0.5f * stock::pi_float / 180.0f );
 			out.sun_shade = stock::name ( world::cells_text ( in, light.shade ) );
 			stock::bytes_copy ( out.sun_across, &across, 12 );
 			out.sun_tile [ 0 ] = light.size.x;

@@ -4,6 +4,7 @@
 #include "graphics/skies/skies.h"
 #include "graphics/reflections/reflections.h"
 #include "graphics/panels/panels.h"
+#include "graphics/softness/softness.h"
 #include "graphics/layering/layering.h"
 #include "graphics/lobes/lobes.h"
 #include "graphics/slices/slices.h"
@@ -139,6 +140,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\n"
 	"float mesh_finer ( ) {\n"
 	"\treturn mesh_lamps [ 16u ].x;\n"
+	"}\n"
+	"\n"
+	"float mesh_lamp_seen ( float round, float gap ) {\n"
+	"\treturn round / sqrt ( max ( 1.0 - round * round / max ( gap * gap, 0.000001 ), 0.04 ) );\n"
 	"}\n"
 	"\n"
 	"uint2 mesh_lamp_cell ( float3 world ) {\n"
@@ -405,6 +410,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat slant = facing < 0 ? min ( dot ( smooth, toward ), -0.1 ) : max ( dot ( smooth, toward ), 0.1 );\n"
 	"\tfloat unshaded = 1.0;\n"
 	"\tfloat4 setup = mesh_lamps [ 16u ];\n"
+	"\tfloat wide_sun = mesh_lamps [ 112u ].x;\n"
 	"\tif ( setup.y > 0.5 && lobes_lit ( made, facing ) > 0 ) {\n"
 	"\t\tuint rings = uint ( setup.y );\n"
 	"\t\tfloat left = 1.0;\n"
@@ -420,8 +426,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\t\tfloat2 place = tile_uv / knobs.w - float2 ( 0.5 );\n"
 	"\t\t\t\tfloat2 part = place - floor ( place );\n"
 	"\t\t\t\tfloat2 lean = ( caster * float4 ( smooth, 0 ) ).xy * float2 ( -0.5, 0.5 ) * ( knobs.x / knobs.w * knobs.y / slant );\n"
-	"\t\t\t\tfloat open = 0;\n"
-	"\t\t\t\tfor ( int dy = -1; dy <= 2; dy++ ) {\n"
+	"\t\t\t\tfloat open = wide_sun > 0.0 ? 9.0 * soft_sun ( made, corner, place, lean, by_sun.z, knobs, wide_sun, facing ) : 0.0;\n"
+	"\t\t\t\tfor ( int dy = -1; dy <= 2 && wide_sun == 0.0; dy++ ) {\n"
 	"\t\t\t\t\tfor ( int dx = -1; dx <= 2; dx++ ) {\n"
 	"\t\t\t\t\t\tfloat2 away = float2 ( float ( dx ), float ( dy ) ) - part;\n"
 	"\t\t\t\t\t\tfloat nearest = sample_level ( mesh_shadow, mesh_shadow_filter, corner + ( place + away + float2 ( 0.5 ) ) * knobs.w * 0.5, 0 ).r;\n"
@@ -471,7 +477,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 lobe = mesh_answer ( sqrt ( 1.0 - clamp ( dot ( n, seen ), 0.0, 1.0 ) ), 34.0 + rough * 32.0 );\n"
 	"\tuint2 cell = mesh_lamp_cell ( from.world );\n"
 	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
-	"\t\tuint k = 112u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
+	"\t\tuint k = 113u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
 	"\t\tfloat4 place = mesh_lamps [ k ];\n"
 	"\t\tfloat4 tint = mesh_lamps [ k + 1u ];\n"
 	"\t\tfloat4 aim = mesh_lamps [ k + 2u ];\n"
@@ -486,11 +492,26 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat fade = window * window;\n"
 	"\t\tif ( tint.w < 1.5 )\n"
 	"\t\t\tfade = edge.w > 65535.5 ? fade / max ( gap * gap, 0.0001 ) : fade / ( 1.0 + 8.0 * reach * reach );\n"
-	"\t\telse if ( dot ( to_lamp, aim.xyz ) >= 0.0 )\n"
+	"\t\tfloat4 made_of = mesh_lamps [ k + 5u ];\n"
+	"\t\tif ( tint.w > 1.5 && made_of.z < 1.5 && dot ( to_lamp, aim.xyz ) >= 0.0 )\n"
 	"\t\t\tcontinue;\n"
 	"\t\tif ( tint.w > 0.5 && tint.w < 1.5 )\n"
 	"\t\t\tfade = fade * smoothstep ( aim.w, edge.x, dot ( -l, aim.xyz ) );\n"
-	"\t\tif ( edge.z > 0.5 && setup.w > 0.5 && fade > 0 ) {\n"
+	"\t\tfloat4 side = mesh_lamps [ k + 4u ];\n"
+	"\t\tfloat3 wide = side.xyz * side.w;\n"
+	"\t\tfloat3 high = cross ( side.xyz, aim.xyz ) * edge.x;\n"
+	"\t\tif ( tint.w < 1.5 || made_of.z > 2.5 ) {\n"
+	"\t\t\twide = normalize ( cross ( l, abs ( l.y ) < 0.9 ? float3 ( 0.0, 1.0, 0.0 ) : float3 ( 1.0, 0.0, 0.0 ) ) ) * mesh_lamp_seen ( made_of.w, gap );\n"
+	"\t\t\thigh = cross ( l, wide );\n"
+	"\t\t} else if ( made_of.z > 1.5 ) {\n"
+	"\t\t\tfloat3 level = cross ( side.xyz, l );\n"
+	"\t\t\tfloat sine = max ( length ( level ), 0.0001 );\n"
+	"\t\t\thigh = level * ( mesh_lamp_seen ( edge.x, gap * sine ) / sine );\n"
+	"\t\t}\n"
+	"\t\tif ( edge.z > 0.5 && setup.w > 0.5 && fade > 0 && made_of.w > 0.0 ) {\n"
+	"\t\t\tfloat3 probe = from.world + smooth * ( ( gap * 0.008 + 0.01 ) * ( dot ( smooth, l ) < 0 ? -1.0 : 1.0 ) );\n"
+	"\t\t\tfade *= soft_lamp ( made, place.xyz, probe - place.xyz, smooth, wide, high, tint.w > 1.5 && ( made_of.z < 0.5 || ( made_of.z > 1.5 && made_of.z < 2.5 ) ), place.w, edge, dot ( n, l ) );\n"
+	"\t\t} else if ( edge.z > 0.5 && setup.w > 0.5 && fade > 0 ) {\n"
 	"\t\t\tfloat3 probe = from.world + n * ( ( gap * 0.008 + 0.01 ) * ( dot ( n, l ) < 0 ? -1.0 : 1.0 ) );\n"
 	"\t\t\tfloat3 away = probe - place.xyz;\n"
 	"\t\t\tfloat3 size = abs ( away );\n"
@@ -516,16 +537,14 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tfade = fade * open / 9.0;\n"
 	"\t\t}\n"
 	"\t\tif ( fade > 0.0 && dot ( n, l ) > 0.0 )\n"
-	"\t\t\tfade *= mesh_contact ( lifted, l, min ( mesh_lamps [ k + 5u ].x, gap ), pixel_deep );\n"
-	"\t\tfloat4 side = mesh_lamps [ k + 4u ];\n"
+	"\t\t\tfade *= mesh_contact ( lifted, l, min ( made_of.x, gap ), pixel_deep );\n"
 	"\t\tif ( tint.w > 1.5 ) {\n"
-	"\t\t\tfloat3 wide = side.xyz * side.w;\n"
-	"\t\t\tfloat3 high = cross ( side.xyz, aim.xyz ) * edge.x;\n"
-	"\t\t\tpanel_sums sums = panel_both ( n, seen, lobe, to_lamp, wide, high );\n"
+	"\t\t\tbool curved = made_of.z > 0.5 && ( made_of.z < 1.5 || made_of.z > 2.5 );\n"
+	"\t\t\tpanel_sums sums = panel_both ( n, seen, lobe, to_lamp, wide, high, curved );\n"
 	"\t\t\tfloat2 share = abs ( float2 ( sums.matte.z, sums.shine.z ) ) * 0.15915494;\n"
 	"\t\t\tfloat3 usual = base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * share.x + sheen * share.y;\n"
-	"\t\t\tfloat3 shown = lobes_panel ( made, usual, n, smooth, seen, base.rgb, to_lamp, wide, high );\n"
-	"\t\t\tfloat slot = mesh_lamps [ k + 5u ].y;\n"
+	"\t\t\tfloat3 shown = lobes_panel ( made, usual, n, smooth, seen, base.rgb, to_lamp, wide, high, curved );\n"
+	"\t\t\tfloat slot = made_of.y;\n"
 	"\t\t\tif ( slot > 0.0 ) {\n"
 	"\t\t\t\tfloat4 even = float4 ( 1.0, 0.0, 0.0, 1.0 );\n"
 	"\t\t\t\tfloat3 matte = mesh_lampshade_panel ( slot, panel_place ( panel_way ( n, seen, even, sums.matte ), to_lamp, wide, high ), panel_away ( n, seen, even, to_lamp, wide, high ) );\n"
@@ -2103,12 +2122,14 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 	out [ 15 ] = meshes_layers ( lamp.layers ) + ( lamp.real ? MESH_LAMP_REAL : 0.0f );
 	out [ 19 ] = lamp.kind == MESH_LAMP_PANEL ? lamp.half_wide : 0.0f;
 	out [ 20 ] = lamp.contact;
+	out [ 22 ] = static_cast < float > ( lamp.form );
+	out [ 23 ] = lamp.kind != MESH_LAMP_PANEL ? lamp.wide : lamp.form == MESH_LAMP_BALL ? lamp.half_wide : stock::max ( lamp.half_wide, lamp.half_high );
 
 }
 
 void graphics::meshes_source ( stock::writer& into ) {
 
-	into.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
+	into.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
 
 }
 
@@ -2605,6 +2626,10 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	fogs_head ( light, head + MESH_LIGHT_FOG * 4 );
 	stock::bytes_copy ( into, head, MESH_LIGHT_HEAD_BYTES );
 	stock::bytes_copy ( into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
+
+	const float softer [ 4 ] = { light.sun_wide, 0.0f, 0.0f, 0.0f };
+
+	stock::bytes_copy ( into + MESH_LIGHT_SOFT * 16, softer, sizeof ( softer ) );
 
 	for ( int32_t i = 0; i < lamps; i++ ) {
 

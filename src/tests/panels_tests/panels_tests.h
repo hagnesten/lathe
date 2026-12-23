@@ -5,19 +5,27 @@
 #include "stock/math/vectors/vectors.h"
 #include "graphics/canvas/canvas.h"
 
-#define PANELS_TEST_SAMPLES 256
-#define PANELS_TEST_STEPS 120
+#define PANELS_TEST_SAMPLES 512
+#define PANELS_TEST_STEPS 200
 #define PANELS_TEST_THIN 0.01f
 #define PANELS_TEST_SIZE 64
 #define PANELS_TEST_POINTS 160
+#define PANELS_TEST_TUBE 0.06f
+#define PANELS_TEST_BALL 0.3f
 
 namespace tests {
 
 	struct panels_lobe {
 
-		float wide = 1.0f;
-		float tall = 1.0f;
-		float lean = 0.0f;
+		float inverse [ 4 ] = { };
+
+	};
+
+	struct panels_ray {
+
+		stock::vector3 light;
+		float given = 0.0f;
+		float share = 0.0f;
 
 	};
 
@@ -26,8 +34,7 @@ namespace tests {
 		stock::vector3 seen;
 		stock::vector3 middle;
 		float spread = 1.0f;
-		float strength = 1.0f;
-		stock::vector3 rays [ PANELS_TEST_SAMPLES ];
+		panels_ray rays [ PANELS_TEST_SAMPLES * 2 ];
 		int32_t count = 0;
 
 	};
@@ -38,6 +45,7 @@ namespace tests {
 		float rough = 0.5f;
 		float height = 0.8f;
 		float light = 1.0f;
+		int32_t form = MESH_LAMP_FLAT;
 		bool away = false;
 		stock::text root;
 
@@ -47,9 +55,7 @@ namespace tests {
 
 	void panels_target_make ( float facing, float rough, panels_target& out );
 
-	void panels_inverse ( const panels_target& target, const panels_lobe& lobe, float* out );
-
-	float panels_stretched ( const float* inverse, stock::vector3 light );
+	float panels_stretched ( const panels_lobe& lobe, stock::vector3 light );
 
 	float panels_apart ( const panels_target& target, const panels_lobe& lobe );
 

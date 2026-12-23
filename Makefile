@@ -517,6 +517,7 @@ SOURCES = \
 	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
 	src/graphics/slices/slices.cpp \
+	src/graphics/softness/softness.cpp \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/graphics/standing/standing.cpp \
@@ -1749,6 +1750,7 @@ SOURCES = \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
 	src/tests/sockets_tests/sockets_tests.cpp \
+	src/tests/softness_tests/softness_tests.cpp \
 	src/tests/solids_tests/solids_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
 	src/tests/song_tests/song_tests.cpp \
@@ -2656,6 +2658,7 @@ HEADERS = \
 	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
 	src/graphics/slices/slices.h \
+	src/graphics/softness/softness.h \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
 	src/graphics/standing/standing.h \
@@ -3912,6 +3915,7 @@ HEADERS = \
 	src/tests/smoothing_tests/smoothing_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
 	src/tests/sockets_tests/sockets_tests.h \
+	src/tests/softness_tests/softness_tests.h \
 	src/tests/solids_tests/solids_tests.h \
 	src/tests/solver_tests/solver_tests.h \
 	src/tests/song_tests/song_tests.h \
