@@ -17,10 +17,28 @@ namespace net {
 
 	struct client_side;
 
+	struct ahead_wheel {
+
+		world::entity one;
+		lathe::vehicle_wheel wheel;
+		lathe::position place;
+		lathe::rotation turn;
+
+	};
+
+	struct ahead_drive {
+
+		bool on = false;
+		lathe::vehicle car;
+		stock::list < ahead_wheel > wheels;
+
+	};
+
 	struct ahead_state {
 
 		int64_t tick = -1;
 		entity_state state;
+		ahead_drive drive;
 
 	};
 
@@ -60,6 +78,7 @@ namespace net {
 		lathe::walker walker;
 		lathe::rigid_body_3d body;
 		lathe::rigid_body_2d body_2d;
+		ahead_drive drive;
 
 	};
 
@@ -82,6 +101,10 @@ namespace net {
 	void ahead_tell_one ( world::world& in, world::entity one );
 
 	void ahead_hear ( world::world& in, world::entity one );
+
+	void ahead_drive_read ( const world::world& in, world::entity one, ahead_drive& out );
+
+	void ahead_drive_write ( world::world& in, world::entity one, const ahead_drive& from );
 
 	void ahead_motion_read ( const world::world& in, world::entity one, ahead_motion& out );
 

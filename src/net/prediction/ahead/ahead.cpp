@@ -3,6 +3,7 @@
 #include "net/replication/parentage/parentage.h"
 #include "net/sessions/client_side/client_side.h"
 #include "play/moving/moving.h"
+#include "play/vehicles/vehicles.h"
 #include "world/cells/cells.h"
 #include "world/links/transforms/transforms.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
@@ -146,11 +147,54 @@ void net::ahead_hear ( world::world& in, world::entity one ) {
 
 }
 
+void net::ahead_drive_read ( const world::world& in, world::entity one, ahead_drive& out ) {
+
+	stock::list < world::entity > found;
+
+	out.on = world::cells_read ( in, one, in.types.vehicle, out.car );
+	out.wheels.clear ( );
+
+	if ( !out.on )
+		return;
+
+	play::vehicles_wheels ( in, one, found );
+
+	for ( world::entity wheel : found ) {
+
+		ahead_wheel& kept = out.wheels.emplace ( );
+
+		kept.one = wheel;
+		world::cells_read ( in, wheel, in.types.vehicle_wheel, kept.wheel );
+		world::cells_read ( in, wheel, in.types.position, kept.place );
+		world::cells_read ( in, wheel, in.types.rotation, kept.turn );
+
+	}
+
+}
+
+void net::ahead_drive_write ( world::world& in, world::entity one, const ahead_drive& from ) {
+
+	if ( !from.on )
+		return;
+
+	world::cells_write ( in, one, in.types.vehicle, from.car );
+
+	for ( const ahead_wheel& kept : from.wheels ) {
+
+		world::cells_write ( in, kept.one, in.types.vehicle_wheel, kept.wheel );
+		world::cells_write ( in, kept.one, in.types.position, kept.place );
+		world::cells_write ( in, kept.one, in.types.rotation, kept.turn );
+
+	}
+
+}
+
 void net::ahead_motion_read ( const world::world& in, world::entity one, ahead_motion& out ) {
 
 	out.walks = world::cells_read ( in, one, in.types.walker, out.walker );
 	out.solid = world::cells_read ( in, one, in.types.rigid_body_3d, out.body );
 	out.flat = world::cells_read ( in, one, in.types.rigid_body_2d, out.body_2d );
+	ahead_drive_read ( in, one, out.drive );
 
 }
 
@@ -164,6 +208,8 @@ void net::ahead_motion_write ( world::world& in, world::entity one, const ahead_
 
 	if ( from.flat )
 		world::cells_write ( in, one, in.types.rigid_body_2d, from.body_2d );
+
+	ahead_drive_write ( in, one, from.drive );
 
 }
 
@@ -317,6 +363,9 @@ void net::ahead_put ( client_side& of, int64_t tick ) {
 		ahead_state& kept = one.history [ static_cast < int32_t > ( tick % one.history.count ( ) ) ];
 		const entity_state* truth = ahead_truth ( of, one.net );
 
+		if ( kept.tick != tick )
+			ahead_drive_read ( *of.in, one.local, kept.drive );
+
 		if ( truth )
 			kept.state = *truth;
 		else if ( kept.tick != tick )
@@ -343,7 +392,10 @@ void net::ahead_write ( client_side& of, int64_t tick ) {
 
 	for ( const ahead_body* one : held ) {
 
-		state_write ( *of.in, of.replicas.catalog, one->local, one->history [ static_cast < int32_t > ( tick % one->history.count ( ) ) ].state, of.replicas.ids );
+		const ahead_state& kept = one->history [ static_cast < int32_t > ( tick % one->history.count ( ) ) ];
+
+		ahead_drive_write ( *of.in, one->local, kept.drive );
+		state_write ( *of.in, of.replicas.catalog, one->local, kept.state, of.replicas.ids );
 		ahead_hear ( *of.in, one->local );
 
 	}
@@ -362,6 +414,7 @@ void net::ahead_keep ( client_side& of, int64_t tick ) {
 		kept.tick = tick;
 		ahead_tell_one ( *of.in, one.local );
 		state_read ( *of.in, of.replicas.catalog, one.local, of.replicas.ids, kept.state );
+		ahead_drive_read ( *of.in, one.local, kept.drive );
 
 	}
 

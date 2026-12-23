@@ -740,8 +740,8 @@ void net::client_side_put ( client_side& of, const stock::list < predicted_part 
 
 	for ( const predicted_part& one : from ) {
 
-		state_write ( *of.in, of.replicas.catalog, one.local, one.state, of.replicas.ids );
 		ahead_motion_write ( *of.in, one.local, one.motion );
+		state_write ( *of.in, of.replicas.catalog, one.local, one.state, of.replicas.ids );
 
 		if ( told )
 			ahead_hear ( *of.in, one.local );
@@ -779,7 +779,7 @@ void net::client_side_told ( client_side& of, int64_t tick, stock::list < told_p
 			made.now.motion = made.guess ? made.guess->motion : ahead_motion ( );
 			made.now.acts = truth->acting.tick >= 0 && static_cast < double > ( truth->acting.tick ) <= ran && figures_at ( *of.in, one.local, truth->acting, ran, of.step, one.acting, made.now.acting );
 			made.alike = !made.now.acts || ( made.guess && figures_close ( made.now.acting, made.guess->acting ) );
-			made.wrong = !made.guess || !made.alike || !state_close ( of.replicas.catalog, made.guess->state, *truth, of.settings.close );
+			made.wrong = !made.guess || !made.alike || ( !world::world_has ( *of.in, one.local, of.in->types.vehicle_wheel ) && !state_close ( of.replicas.catalog, made.guess->state, *truth, of.settings.close ) );
 			out.push ( stock::move ( made ) );
 
 		} else if ( made.guess ) {

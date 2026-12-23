@@ -34,7 +34,26 @@ namespace tests {
 
 	};
 
+	struct ahead_ride {
+
+		prediction_bench match;
+		world::entity car;
+		world::entity wheels [ 4 ];
+		world::entity seen;
+		world::entity seen_wheels [ 4 ];
+		stock::list < stock::vector3d > places;
+
+		bool open ( check& report );
+
+		void step ( float pedal, float steer );
+
+		double apart ( ) const;
+
+	};
+
 	void ahead_drive ( world::system_context& context );
+
+	void ahead_pedals ( world::system_context& context );
 
 	double ahead_place ( const world::world& in, world::entity one );
 
@@ -49,6 +68,12 @@ namespace tests {
 	void ahead_shots_meet_it_where_the_player_saw_it ( check& report );
 
 	void ahead_a_pushed_stack_falls_alike_for_all ( check& report );
+
+	void ahead_a_driven_car_answers_at_once ( check& report );
+
+	void ahead_a_struck_car_is_put_right_with_its_wheels ( check& report );
+
+	void ahead_the_wheels_of_another_car_roll ( check& report );
 
 	void ahead_is_added_and_outlined ( check& report );
 

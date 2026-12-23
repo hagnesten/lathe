@@ -481,10 +481,10 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::vehicle > [ ] = {
 
 		ROWS_FIELD ( lathe::vehicle, kind, .names = rows_names < lathe::vehicle_kind > ( ), .tip = "What carries it: wheels, tracks that turn by running apart, or air under its wheels" ),
-		ROWS_FIELD ( lathe::vehicle, throttle, .least = -1.0f, .most = 1.0f, .tip = "How far the pedal is down; below 0 backs up" ),
-		ROWS_FIELD ( lathe::vehicle, steer, .least = -1.0f, .most = 1.0f, .tip = "1 steers fully right, -1 fully left" ),
-		ROWS_FIELD ( lathe::vehicle, brake, .least = 0.0f, .most = 1.0f, .tip = "How hard every wheel is braked" ),
-		ROWS_FIELD ( lathe::vehicle, hold, .least = 0.0f, .most = 1.0f, .tip = "How far the hand brake is pulled" ),
+		ROWS_FIELD ( lathe::vehicle, throttle, .replicate = TYPES_REPLICATE_ON, .step = 0.001f, .least = -1.0f, .most = 1.0f, .tip = "How far the pedal is down; below 0 backs up" ),
+		ROWS_FIELD ( lathe::vehicle, steer, .replicate = TYPES_REPLICATE_ON, .step = 0.001f, .least = -1.0f, .most = 1.0f, .tip = "1 steers fully right, -1 fully left" ),
+		ROWS_FIELD ( lathe::vehicle, brake, .replicate = TYPES_REPLICATE_ON, .step = 0.001f, .least = 0.0f, .most = 1.0f, .tip = "How hard every wheel is braked" ),
+		ROWS_FIELD ( lathe::vehicle, hold, .replicate = TYPES_REPLICATE_ON, .step = 0.001f, .least = 0.0f, .most = 1.0f, .tip = "How far the hand brake is pulled" ),
 		ROWS_FIELD ( lathe::vehicle, steer_rate, .tip = "How fast it steers, in full turns of the wheels from straight a second" ),
 		ROWS_FIELD ( lathe::vehicle, steer_ease, .tip = "The speed at which it steers half as far, in meters a second; 0 steers fully at any speed" ),
 		ROWS_FIELD ( lathe::vehicle, torque, .tip = "The engine's greatest torque, in newton meters" ),
@@ -515,10 +515,10 @@ namespace world {
 		ROWS_FIELD ( lathe::vehicle, glide, .tip = "How fast a hover loses speed sideways, per second" ),
 		ROWS_FIELD ( lathe::vehicle, automatic, .tip = "Picks its own gears and brakes with the pedal before it backs up" ),
 		ROWS_FIELD ( lathe::vehicle, spare, .spare = true ),
-		ROWS_FIELD ( lathe::vehicle, gear, .tip = "0 is neutral, -1 reverse; it picks its own while automatic is on" ),
-		ROWS_FIELD ( lathe::vehicle, engine_speed, .tip = "Turns a minute; written every tick" ),
-		ROWS_FIELD ( lathe::vehicle, shifting ),
-		ROWS_FIELD ( lathe::vehicle, steered ),
+		ROWS_FIELD ( lathe::vehicle, gear, .replicate = TYPES_REPLICATE_ON, .tip = "0 is neutral, -1 reverse; it picks its own while automatic is on" ),
+		ROWS_FIELD ( lathe::vehicle, engine_speed, .replicate = TYPES_REPLICATE_ON, .step = 1.0f, .tip = "Turns a minute; written every tick" ),
+		ROWS_FIELD ( lathe::vehicle, shifting, .replicate = TYPES_REPLICATE_ON, .step = 0.001f ),
+		ROWS_FIELD ( lathe::vehicle, steered, .replicate = TYPES_REPLICATE_ON, .step = 0.001f ),
 		ROWS_FIELD ( lathe::vehicle, carried ),
 		ROWS_FIELD ( lathe::vehicle, speed, .tip = "Meters a second forward; written every tick" )
 
