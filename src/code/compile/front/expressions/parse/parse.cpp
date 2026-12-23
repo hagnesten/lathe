@@ -47,15 +47,32 @@ void code::expressions_mark_text ( uint32_t mark, stock::writer& out ) {
 
 }
 
+code::operand code::expressions_comma ( translation& t, const operand& left, const operand& right, int32_t place ) {
+
+	bool nothing = types_kind ( t.types, left.type ) == type_kind::VOID || types_kind ( t.types, right.type ) == type_kind::VOID;
+
+	if ( nothing || expressions_is_bad ( left ) || expressions_is_bad ( right ) || names_find ( t.names, "operator,", 9 ) < 0 )
+		return right;
+
+	operand pair [ 2 ] = { left, right };
+	bool found = false;
+	operand made = expressions_overloaded ( t, mark_of ( "," ), pair, 2, place, found );
+
+	return found ? made : right;
+
+}
+
 code::operand code::expressions_parse ( translation& t ) {
 
 	operand left = expressions_assignment ( t );
 
 	while ( read_mark ( t, "," ) && !t.in_angle ) {
 
+		int32_t place = t.at;
+
 		expressions_unused ( t, left );
 		t.at++;
-		left = expressions_assignment ( t );
+		left = expressions_comma ( t, left, expressions_assignment ( t ), place );
 
 	}
 

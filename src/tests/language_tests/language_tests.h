@@ -108,6 +108,8 @@ namespace tests {
 
 	void packs_expand_inside_packs ( check& report );
 
+	void operators_of_enums_are_found ( check& report );
+
 	void lambdas_outside_functions_are_one_each ( check& report );
 
 	void language_tests ( suite& into );

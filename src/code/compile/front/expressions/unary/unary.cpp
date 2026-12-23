@@ -80,7 +80,7 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 	if ( types_is_record ( t.types, left.type ) && mark == mark_of ( "=" ) && !atomic_values_are ( t, left.type ) )
 		return expressions_assign_record ( t, convert_address ( t, left ), right, place );
 
-	if ( types_is_record ( t.types, left.type ) ) {
+	if ( mark != mark_of ( "=" ) ) {
 
 		operand pair [ 2 ] = { left, right };
 		bool found = false;
@@ -123,7 +123,7 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 	if ( atomic_values_are ( t, left.type ) )
 		return atomic_values_change ( t, base, left, right, false, place );
 
-	operand result = expressions_arithmetic ( t, base, left, right, place );
+	operand result = expressions_arithmetic ( t, base, left, expressions_converted ( t, right, place ), place );
 
 	if ( expressions_is_bad ( result ) )
 		return result;
@@ -222,46 +222,42 @@ code::operand code::expressions_increment ( translation& t, const operand& targe
 
 	}
 
-	if ( types_is_record ( t.types, target.type ) ) {
+	bool record_given = types_is_record ( t.types, target.type );
 
-		if ( post ) {
+	if ( record_given && post ) {
 
-			int32_t record_index = types_at ( t.types, types_unqualified ( t.types, target.type ) ).entity;
-			int32_t name = names_intern ( t.names, up ? "operator++" : "operator--" );
-			int32_t member = scopes_find_here ( t, t.records [ record_index ].members, name );
-			int32_t free = scopes_find ( t, t.current, name );
-			bool postfix = free >= 0;
+		int32_t record_index = types_at ( t.types, types_unqualified ( t.types, target.type ) ).entity;
+		int32_t name = names_intern ( t.names, up ? "operator++" : "operator--" );
+		int32_t member = scopes_find_here ( t, t.records [ record_index ].members, name );
+		int32_t free = scopes_find ( t, t.current, name );
+		bool postfix = free >= 0;
 
-			for ( int32_t walk = member; walk >= 0 && !postfix; walk = t.symbols [ walk ].next )
-				if ( t.symbols [ walk ].name == name && ( t.symbols [ walk ].kind == symbol_kind::TEMPLATE || ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && types_at ( t.types, t.functions [ t.symbols [ walk ].entity ].type ).count == 1 ) ) )
-					postfix = true;
+		for ( int32_t walk = member; walk >= 0 && !postfix; walk = t.symbols [ walk ].next )
+			if ( t.symbols [ walk ].name == name && ( t.symbols [ walk ].kind == symbol_kind::TEMPLATE || ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && types_at ( t.types, t.functions [ t.symbols [ walk ].entity ].type ).count == 1 ) ) )
+				postfix = true;
 
-			if ( member >= 0 && !postfix ) {
+		if ( member >= 0 && !postfix ) {
 
-				read_problem ( t, place, up ? "this class has no postfix ++ operator: x++ calls operator++ ( int ), and the class has only the prefix form; add operator++ ( int ) or write ++x" : "this class has no postfix -- operator: x-- calls operator-- ( int ), and the class has only the prefix form; add operator-- ( int ) or write --x" );
+			read_problem ( t, place, up ? "this class has no postfix ++ operator: x++ calls operator++ ( int ), and the class has only the prefix form; add operator++ ( int ) or write ++x" : "this class has no postfix -- operator: x-- calls operator-- ( int ), and the class has only the prefix form; add operator-- ( int ) or write --x" );
 
-				return expressions_bad ( );
-
-			}
-
-			operand operands [ 2 ] = { target, convert_constant ( types_builtin ( type_kind::INT ), 0 ) };
-			bool found = false;
-			operand made = expressions_overloaded ( t, up ? mark_of ( "++" ) : mark_of ( "--" ), operands, 2, place, found );
-
-			if ( !found )
-				read_problem ( t, place, "this class has no postfix ++ or -- operator, one that takes an int" );
-
-			return made;
+			return expressions_bad ( );
 
 		}
 
-		bool found = false;
-		operand made = expressions_overloaded ( t, up ? mark_of ( "++" ) : mark_of ( "--" ), &target, 1, place, found );
+	}
 
-		if ( !found )
-			read_problem ( t, place, "this class has no ++ or -- operator" );
+	operand operands [ 2 ] = { target, convert_constant ( types_builtin ( type_kind::INT ), 0 ) };
+	bool found = false;
+	operand overloaded = expressions_overloaded ( t, up ? mark_of ( "++" ) : mark_of ( "--" ), operands, post ? 2 : 1, place, found );
 
-		return made;
+	if ( found )
+		return overloaded;
+
+	if ( record_given ) {
+
+		read_problem ( t, place, post ? "this class has no postfix ++ or -- operator, one that takes an int" : "this class has no ++ or -- operator" );
+
+		return expressions_bad ( );
 
 	}
 
@@ -329,13 +325,13 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 	if ( complex_part ( t, given.type ) != 0 && mark != mark_of ( "!" ) )
 		return complex_unary ( t, mark, given, place );
 
+	bool found = false;
+	operand called = expressions_overloaded ( t, mark, &given, 1, place, found );
+
+	if ( found )
+		return called;
+
 	if ( types_is_record ( t.types, given.type ) ) {
-
-		bool found = false;
-		operand made = expressions_overloaded ( t, mark, &given, 1, place, found );
-
-		if ( found )
-			return made;
 
 		if ( mark == mark_of ( "!" ) ) {
 

@@ -191,7 +191,9 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 		for ( int32_t k = 0; k < firsts.count ( ); k++ ) {
 
-			result = expressions_fold_operand ( t, firsts [ k ], ends [ k ], packs, indexes [ k ] );
+			operand one = expressions_fold_operand ( t, firsts [ k ], ends [ k ], packs, indexes [ k ] );
+
+			result = k == 0 ? one : expressions_comma ( t, result, one, dots );
 
 			if ( expressions_is_bad ( result ) )
 				break;

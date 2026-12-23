@@ -1449,6 +1449,41 @@ void tests::packs_expand_inside_packs ( check& report ) {
 
 }
 
+void tests::operators_of_enums_are_found ( check& report ) {
+
+	language_runs ( R"(
+		enum class flag : unsigned { none, one, two, three, four, eight = 8 };
+		constexpr flag operator | ( flag a, flag b ) { return static_cast < flag > ( static_cast < unsigned > ( a ) | static_cast < unsigned > ( b ) ); }
+		constexpr flag& operator |= ( flag& a, flag b ) { return a = a | b; }
+		constexpr flag& operator <<= ( flag& a, int by ) { return a = static_cast < flag > ( static_cast < unsigned > ( a ) << by ); }
+		constexpr flag& operator ++ ( flag& a ) { return a = static_cast < flag > ( static_cast < unsigned > ( a ) + 1 ); }
+		constexpr flag operator ++ ( flag& a, int ) { flag was = a; ++a; return was; }
+		constexpr flag operator ~ ( flag a ) { return static_cast < flag > ( ~static_cast < unsigned > ( a ) & 15u ); }
+		constexpr bool operator ! ( flag a ) { return a == flag::none; }
+		constexpr int operator * ( flag a ) { return static_cast < int > ( a ) * 100; }
+		constexpr int operator - ( flag a ) { return -static_cast < int > ( a ); }
+		constexpr int operator , ( flag a, flag b ) { return static_cast < int > ( a | b ) + 1000; }
+		struct wide { int value; operator int ( ) const { return value; } };
+		struct count { int value; };
+		int& operator += ( int& into, count more ) { return into += more.value; }
+		struct log { int n; };
+		log operator , ( log a, int b ) { return { a.n * 10 + b }; }
+		template < class... all > int folded ( all... given ) { return ( log { 0 }, ... , given ).n; }
+		int failed ( ) {
+			flag f = flag::one;
+			f |= flag::two;
+			f <<= 1;
+			if ( f++ != static_cast < flag > ( 6 ) || ++f != flag::eight || ~f != static_cast < flag > ( 7 ) || !f || *f != 800 || -f != -8 ) return 1;
+			if ( ( flag::one, flag::four ) != 1005 || folded ( 1, 2, 3 ) != 123 ) return 2;
+			int n = 5;
+			n += count { 4 };
+			n += wide { 3 };
+			return n == 12 ? 0 : 3;
+		}
+	)", "[over.match.oper] assigning, stepping, unary and comma operators declared for an enum or for a class on the right", report );
+
+}
+
 void tests::lambdas_outside_functions_are_one_each ( check& report ) {
 
 	language_runs ( R"(
@@ -1542,6 +1577,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "conversion_functions_beside_explicit_constructors", conversion_functions_beside_explicit_constructors );
 	into.add ( "generic_lambdas_reach_members_around_them", generic_lambdas_reach_members_around_them );
 	into.add ( "packs_expand_inside_packs", packs_expand_inside_packs );
+	into.add ( "operators_of_enums_are_found", operators_of_enums_are_found );
 	into.add ( "lambdas_outside_functions_are_one_each", lambdas_outside_functions_are_one_each );
 
 }

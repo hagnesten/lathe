@@ -434,15 +434,17 @@ code::operand code::expressions_settled ( translation& t, const operand& given )
 
 code::operand code::expressions_dereference ( translation& t, const operand& given, int32_t place ) {
 
+	bool found = false;
+	operand called = expressions_overloaded ( t, mark_of ( "*" ), &given, 1, place, found );
+
+	if ( found )
+		return called;
+
 	if ( types_is_record ( t.types, given.type ) ) {
 
-		bool found = false;
-		operand made = expressions_overloaded ( t, mark_of ( "*" ), &given, 1, place, found );
+		read_problem ( t, place, "this class has no * operator" );
 
-		if ( !found )
-			read_problem ( t, place, "this class has no * operator" );
-
-		return made;
+		return expressions_bad ( );
 
 	}
 

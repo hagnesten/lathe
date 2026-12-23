@@ -4,6 +4,8 @@
 
 namespace code {
 
+	operand expressions_comma ( translation& t, const operand& left, const operand& right, int32_t place );
+
 	operand expressions_parse ( translation& t );
 
 	void expressions_unused ( translation& t, const operand& value );
