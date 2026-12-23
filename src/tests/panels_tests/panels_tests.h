@@ -39,6 +39,7 @@ namespace tests {
 		float height = 0.8f;
 		float light = 1.0f;
 		bool away = false;
+		stock::text root;
 
 	};
 
@@ -60,7 +61,13 @@ namespace tests {
 
 	stock::vector3 panels_floor ( int32_t x, int32_t y );
 
-	float panels_summed ( const panels_case& one, stock::vector3 at );
+	float panels_summed ( const panels_case& one, stock::vector3 at, int32_t channel );
+
+	bool panels_picture ( check& report, panels_case& one );
+
+	void panels_off ( const panels_case& one, const stock::list < uint8_t >& pixels, int32_t channel, float* out );
+
+	void panels_show_pictures ( check& report );
 
 	void panels_table_fits_the_reflection ( check& report );
 

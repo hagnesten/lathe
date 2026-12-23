@@ -85,7 +85,7 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, size, .tip = "The width and height of an area light, times the entity's scale, or of the picture a sun repeats over the ground, in meters", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_AREA ),
 		ROWS_FIELD ( lathe::light_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers it lights; in a file a mask, 1, 2, 4 and so on, added up", .boxes = 16 ),
 		ROWS_FIELD ( lathe::light_3d, spare_2, .spare = true ),
-		ROWS_FIELD ( lathe::light_3d, shade, .asset = TYPES_ASSET_SHADE, .tip = "A picture the light shines through, or the .ies light profile of a real lamp", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_POINT | 1u << lathe::LIGHT_3D_SPOT )
+		ROWS_FIELD ( lathe::light_3d, shade, .asset = TYPES_ASSET_SHADE, .tip = "A picture the light shines through or an area light shows, or the .ies light profile of a real lamp" )
 
 	};
 

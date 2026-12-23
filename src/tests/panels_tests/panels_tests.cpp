@@ -1,6 +1,10 @@
 #include "tests/panels_tests/panels_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "image/tga/tga.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "gpu/formats/formats.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/panels/panels.h"
@@ -226,6 +230,14 @@ bool tests::panels_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 	lamp.half_wide = 0.6f;
 	lamp.half_high = 0.5f;
 
+	if ( !one.root.empty ( ) ) {
+
+		paint.content_root = one.root;
+		lamp.shade = stock::name ( "screen.tga" );
+		lamp.across [ 0 ] = -1.0f;
+
+	}
+
 	for ( int32_t c = 0; c < 3; c++ ) {
 
 		view.clear [ c ] = 0.0f;
@@ -267,7 +279,7 @@ stock::vector3 tests::panels_floor ( int32_t x, int32_t y ) {
 
 }
 
-float tests::panels_summed ( const panels_case& one, stock::vector3 at ) {
+float tests::panels_summed ( const panels_case& one, stock::vector3 at, int32_t channel ) {
 
 	stock::vector3 toward = stock::normalize ( stock::vector3 { 0.0f, 1.2f, 2.5f } - at );
 	stock::vector3 seen = { toward.x, toward.z, toward.y };
@@ -287,7 +299,9 @@ float tests::panels_summed ( const panels_case& one, stock::vector3 at ) {
 		float far = stock::dot ( way, way );
 		stock::vector3 light = stock::vector3 { way.x, way.z, way.y } / stock::sqrt ( far );
 
-		if ( light.z <= 0.0f || light.y >= 0.0f )
+		bool shown = one.root.empty ( ) || ( channel == 0 ? x < 0.0f : channel == 1 ? x > 0.0f : y > one.height );
+
+		if ( !shown || light.z <= 0.0f || light.y >= 0.0f )
 			continue;
 
 		float edge = 1.0f - stock::dot ( stock::normalize ( light + seen ), seen );
@@ -327,6 +341,38 @@ void tests::panels_table_fits_the_reflection ( check& report ) {
 
 }
 
+void tests::panels_off ( const panels_case& one, const stock::list < uint8_t >& pixels, int32_t channel, float* out ) {
+
+	int32_t counted = 0;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		out [ i ] = 0.0f;
+
+	for ( int32_t y = 20; y < PANELS_TEST_SIZE; y += 6 ) {
+
+		for ( int32_t x = 5; x < PANELS_TEST_SIZE; x += 9 ) {
+
+			stock::vector3 at = panels_floor ( x, y );
+
+			if ( at.z < -1.1f )
+				continue;
+
+			float wanted = panels_summed ( one, at, channel );
+			float off = stock::abs ( gpu::format_srgb_decode ( static_cast < float > ( pixels [ ( y * PANELS_TEST_SIZE + x ) * 4 + channel ] ) / 255.0f ) - stock::min ( wanted, 1.0f ) );
+
+			out [ 0 ] += off;
+			out [ 1 ] = stock::max ( out [ 1 ], off );
+			out [ 2 ] = stock::max ( out [ 2 ], wanted );
+			counted++;
+
+		}
+
+	}
+
+	out [ 0 ] /= static_cast < float > ( stock::max ( counted, 1 ) );
+
+}
+
 void tests::panels_shine_as_the_sum_of_their_points ( check& report ) {
 
 	const panels_case cases [ 6 ] = { { 0.0f, 1.0f, 0.8f, 4.0f }, { 0.0f, 0.4f, 0.8f, 4.0f }, { 0.0f, 0.6f, 0.2f, 2.0f }, { 1.0f, 0.3f, 0.8f, 0.8f }, { 1.0f, 0.5f, 0.2f, 0.8f }, { 1.0f, 0.8f, 0.8f, 1.5f } };
@@ -339,39 +385,17 @@ void tests::panels_shine_as_the_sum_of_their_points ( check& report ) {
 
 		panels_case one = each;
 		stock::list < uint8_t > pixels;
-		float worst = 0.0f;
-		float brightest = 0.0f;
-		float total = 0.0f;
-		int32_t counted = 0;
+		float off [ 3 ];
 
 		if ( !panels_draw ( report, on, one, pixels ) )
 			break;
 
-		for ( int32_t y = 20; y < PANELS_TEST_SIZE; y += 6 ) {
-
-			for ( int32_t x = 5; x < PANELS_TEST_SIZE; x += 9 ) {
-
-				stock::vector3 at = panels_floor ( x, y );
-
-				if ( at.z < -1.1f )
-					continue;
-
-				float wanted = panels_summed ( one, at );
-				float off = stock::abs ( gpu::format_srgb_decode ( static_cast < float > ( pixels [ ( y * PANELS_TEST_SIZE + x ) * 4 ] ) / 255.0f ) - stock::min ( wanted, 1.0f ) );
-
-				worst = stock::max ( worst, off );
-				brightest = stock::max ( brightest, wanted );
-				total += off;
-				counted++;
-
-			}
-
-		}
+		panels_off ( one, pixels, 0, off );
 
 		stock::writer said;
 
-		said.add ( "metal " ).fixed ( static_cast < double > ( one.metal ), 0 ).add ( ", rough " ).fixed ( static_cast < double > ( one.rough ), 1 ).add ( one.height < 0.5f ? ", partly under the floor" : "" ).add ( ": " ).number ( counted ).add ( " places up to " ).fixed ( static_cast < double > ( brightest ), 2 ).add ( " bright are off by " ).fixed ( static_cast < double > ( total ) / counted, 4 ).add ( " and at worst " ).fixed ( static_cast < double > ( worst ), 4 );
-		report.expect ( brightest > 0.3f && total / static_cast < float > ( counted ) < 0.01f && worst < 0.05f, said.get ( ) );
+		said.add ( "metal " ).fixed ( one.metal, 0 ).add ( ", rough " ).fixed ( one.rough, 1 ).add ( one.height < 0.5f ? ", partly under the floor" : "" ).add ( ": places up to " ).fixed ( off [ 2 ], 2 ).add ( " bright are off by " ).fixed ( off [ 0 ], 4 ).add ( " and at worst " ).fixed ( off [ 1 ], 4 );
+		report.expect ( off [ 2 ] > 0.3f && off [ 0 ] < 0.01f && off [ 1 ] < 0.05f, said.get ( ) );
 
 	}
 
@@ -379,6 +403,69 @@ void tests::panels_shine_as_the_sum_of_their_points ( check& report ) {
 
 }
 
+bool tests::panels_picture ( check& report, panels_case& one ) {
+
+	image::picture made;
+	stock::list < uint8_t > file;
+
+	made.create ( 64, 64, image::layout::RGBA8 );
+
+	for ( int32_t y = 0; y < 64; y++ ) {
+
+		for ( int32_t x = 0; x < 64; x++ ) {
+
+			const uint8_t color [ 4 ] = { static_cast < uint8_t > ( x < 32 ? 255 : 0 ), static_cast < uint8_t > ( x < 32 ? 0 : 255 ), static_cast < uint8_t > ( y < 32 ? 255 : 0 ), 255 };
+
+			stock::bytes_copy ( made.row ( y ) + x * 4, color, 4 );
+
+		}
+
+	}
+
+	return report.expect ( os::folder_temp_make ( "lathe-panels", one.root ) == os::file_error::NONE && image::tga_write ( made, file ) && os::file_replace ( stock::path_join ( one.root, "screen.tga" ), file.data ( ), file.count ( ) ) == os::file_error::NONE, "a picture is written that is red on the left, green on the right and blue in its upper half" );
+
+}
+
+void tests::panels_show_pictures ( check& report ) {
+
+	const panels_case cases [ 4 ] = { { 0.0f, 1.0f, 0.8f, 4.0f }, { 1.0f, 0.3f, 0.8f, 0.8f }, { 1.0f, 0.6f, 0.55f, 1.0f }, { 0.0f, 0.4f, 0.2f, 2.0f } };
+	const char* names [ 3 ] = { "red", "green", "blue" };
+	panels_case drawn;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !panels_picture ( report, drawn ) )
+		return;
+
+	for ( const panels_case& each : cases ) {
+
+		stock::text root = drawn.root;
+		stock::list < uint8_t > pixels;
+
+		drawn = each;
+		drawn.root = root;
+
+		if ( !panels_draw ( report, on, drawn, pixels ) )
+			break;
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+
+			float off [ 3 ];
+
+			panels_off ( drawn, pixels, c, off );
+
+			stock::writer said;
+
+			said.add ( names [ c ] ).add ( " of a picture on a panel, metal " ).fixed ( drawn.metal, 0 ).add ( ", rough " ).fixed ( drawn.rough, 1 ).add ( ": places up to " ).fixed ( off [ 2 ], 2 ).add ( " bright are off by " ).fixed ( off [ 0 ], 4 ).add ( " and at worst " ).fixed ( off [ 1 ], 4 );
+			report.expect ( off [ 2 ] > 0.15f && off [ 0 ] < 0.02f && off [ 1 ] < 0.1f, said.get ( ) );
+
+		}
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( drawn.root );
+
+}
 void tests::panels_light_only_what_they_face ( check& report ) {
 
 	gpu::device on = reference_device_open ( report );
@@ -411,36 +498,43 @@ void tests::panels_light_only_what_they_face ( check& report ) {
 void tests::panels_match_on_the_graphics_card ( check& report ) {
 
 	gpu_session session;
-	panels_case one = { 0.5f, 0.35f, 0.3f, 2.0f };
-	stock::list < uint8_t > plain;
-	stock::list < uint8_t > pixels;
-	int32_t worst = 0;
-	int32_t lit = 0;
+	panels_case cases [ 2 ] = { { 0.5f, 0.35f, 0.3f, 2.0f }, { 0.5f, 0.5f, 0.6f, 2.0f } };
+	stock::list < uint8_t > plain [ 2 ];
+	stock::list < uint8_t > pixels [ 2 ];
 	gpu::device on = reference_device_open ( report );
-	bool drawn = gpu::device_valid ( on ) && panels_draw ( report, on, one, plain );
+	bool drawn = gpu::device_valid ( on ) && panels_picture ( report, cases [ 1 ] ) && panels_draw ( report, on, cases [ 0 ], plain [ 0 ] ) && panels_draw ( report, on, cases [ 1 ], plain [ 1 ] );
 
 	gpu::device_close ( on );
 
-	if ( !drawn || !gpu_begin ( "panels_match_on_the_graphics_card", report, session ) )
+	if ( !drawn || !gpu_begin ( "panels_match_on_the_graphics_card", report, session ) ) {
+
+		os::folder_remove_tree ( cases [ 1 ].root );
+
 		return;
-
-	drawn = panels_draw ( report, session.device, one, pixels );
-	gpu_end ( session );
-
-	for ( int32_t i = 0; drawn && i < plain.count ( ); i += 4 ) {
-
-		worst = stock::max ( worst, stock::abs ( static_cast < int32_t > ( plain [ i ] ) - static_cast < int32_t > ( pixels [ i ] ) ) );
-		lit += plain [ i ] > 20 ? 1 : 0;
 
 	}
 
-	stock::writer said;
+	drawn = panels_draw ( report, session.device, cases [ 0 ], pixels [ 0 ] ) && panels_draw ( report, session.device, cases [ 1 ], pixels [ 1 ] );
+	gpu_end ( session );
+	os::folder_remove_tree ( cases [ 1 ].root );
 
-	said.add ( "the graphics card lights the floor the same, at worst " ).number ( worst ).add ( " of 255 apart over " ).number ( lit ).add ( " lit pixels" );
-	report.expect ( drawn && lit > 1000 && worst <= 2, said.get ( ) );
+	for ( int32_t k = 0; drawn && k < 2; k++ ) {
+
+		int32_t worst = 0;
+		int32_t lit = 0;
+
+		for ( int32_t i = 0; i < plain [ k ].count ( ); i++ ) {
+
+			worst = stock::max ( worst, stock::abs ( static_cast < int32_t > ( plain [ k ] [ i ] ) - static_cast < int32_t > ( pixels [ k ] [ i ] ) ) );
+			lit += i % 4 == 0 && plain [ k ] [ i ] > 20 ? 1 : 0;
+
+		}
+
+		report.expect ( lit > 800 && worst <= 2, stock::writer ( ).add ( k == 0 ? "the graphics card lights the floor the same" : "and under a panel that shows a picture" ).add ( ", at worst " ).number ( worst ).add ( " of 255 apart over " ).number ( lit ).add ( " lit pixels" ).get ( ) );
+
+	}
 
 }
-
 void tests::panels_come_from_area_lights ( check& report ) {
 
 	world::world game;
@@ -476,6 +570,7 @@ void tests::panels_tests ( suite& into ) {
 
 	into.add ( "panels_table_fits_the_reflection", panels_table_fits_the_reflection );
 	into.add ( "panels_shine_as_the_sum_of_their_points", panels_shine_as_the_sum_of_their_points );
+	into.add ( "panels_show_pictures", panels_show_pictures );
 	into.add ( "panels_light_only_what_they_face", panels_light_only_what_they_face );
 	into.add ( "panels_match_on_the_graphics_card", panels_match_on_the_graphics_card );
 	into.add ( "panels_come_from_area_lights", panels_come_from_area_lights );

@@ -220,11 +220,19 @@ void graphics::lampshades_lamp ( const mesh_drawer& drawer, const mesh_lamp& lam
 
 	int32_t at = lampshades_find ( drawer, lamp.shade );
 
-	if ( at < 0 || lamp.kind == MESH_LAMP_PANEL )
+	if ( at < 0 )
 		return;
 
 	const lampshade& one = drawer.lampshades [ at ];
 	float slot = static_cast < float > ( at + 1 );
+
+	if ( lamp.kind == MESH_LAMP_PANEL ) {
+
+		row [ 21 ] = one.profile ? 0.0f : slot;
+
+		return;
+
+	}
 
 	row [ 19 ] = one.profile || lamp.kind == MESH_LAMP_POINT ? -slot : slot;
 

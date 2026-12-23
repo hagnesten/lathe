@@ -115,7 +115,7 @@ void tests::dressing_lights_show_only_their_fields ( check& report ) {
 
 	dressing_bench bench;
 	const char* kinds [ 4 ] = { "0", "1", "2", "3" };
-	const int32_t rows [ 4 ] = { 15, 10, 12, 10 };
+	const int32_t rows [ 4 ] = { 15, 10, 12, 11 };
 
 	dressing_open ( bench );
 
@@ -135,7 +135,7 @@ void tests::dressing_lights_show_only_their_fields ( check& report ) {
 		report.expect ( ( dressing_row ( bench, "Shadow Reach" ) != NODES_NONE ) == ( k == 0 ), "the shadow rings show for a sun and not for the lamps" );
 		report.expect ( ( dressing_row ( bench, "Cone" ) != NODES_NONE ) == ( k == 2 ), "a cone shows for a spot light alone" );
 		report.expect ( ( dressing_row ( bench, "Size" ) != NODES_NONE ) == ( k == 0 || k == 3 ), "a size shows for the picture of a sun and for an area light" );
-		report.expect ( ( dressing_row ( bench, "Shade" ) != NODES_NONE ) == ( k != 3 ), "and every light but an area light can shine through a picture" );
+		report.expect ( dressing_row ( bench, "Shade" ) != NODES_NONE, "and every light takes a picture" );
 
 	}
 
