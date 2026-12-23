@@ -599,6 +599,7 @@ namespace workshop {
 		toning_sheet toning;
 		cutting_sheet cutting;
 		looking_sheet looking;
+		looking_cinema cinema;
 		trying_state trying;
 		content::intake intake;
 		content::check_run checks;

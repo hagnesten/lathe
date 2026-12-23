@@ -20,12 +20,17 @@ void workshop::views_viewer ( shell& made ) {
 
 	gui::grow ( ui, box, 1.0f );
 	looking_look ( made.looking, made.at ? made.at->game : nullptr );
+	made.looking.seen = true;
 	views_viewer_bar ( made );
 
 	int32_t picture = gui::viewport ( ui, "viewer picture", views_viewer_draw, &made );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ picture ].id );
 
 	gui::grow ( ui, picture, 1.0f );
+
+	if ( made.looking.film && made.looking.problem.empty ( ) )
+		views_viewer_transport ( made );
+
 	gui::end ( ui );
 
 	if ( !before || made.looking.path.empty ( ) )
@@ -48,7 +53,7 @@ void workshop::views_viewer_bar ( shell& made ) {
 
 	if ( sheet.path.empty ( ) ) {
 
-		gui::label ( ui, "Double-click a picture or a font in the Content view", gui::tone::TEXT_DIM );
+		gui::label ( ui, "Double-click a picture, a film or a font in the Content view", gui::tone::TEXT_DIM );
 		gui::end ( ui );
 
 		return;
@@ -78,7 +83,7 @@ void workshop::views_viewer_bar ( shell& made ) {
 
 		}
 
-		gui::tip ( ui, ui.nodes.count ( ) - 1, "Show all of the picture; the wheel zooms and dragging moves it" );
+		gui::tip ( ui, ui.nodes.count ( ) - 1, "Show all of it; the wheel zooms and dragging moves it" );
 
 		if ( views_space_mode_button ( made, "1:1", sheet.zoom == 1.0f ) ) {
 
@@ -135,6 +140,8 @@ void workshop::views_viewer_draw ( void* given, graphics::canvas& paint, float x
 
 	if ( made.looking.letters )
 		views_viewer_letters ( made, paint, room );
+	else if ( made.looking.film )
+		views_viewer_film ( made, paint, room );
 	else
 		views_viewer_picture ( made, paint, room );
 
@@ -202,6 +209,94 @@ void workshop::views_viewer_picture ( shell& made, graphics::canvas& paint, cons
 
 	views_viewer_squares ( made, paint, box, room );
 	graphics::canvas_game_picture ( paint, sheet.path, center, size, 0.0f, whole, tints [ stock::clamp ( sheet.channel, 0, LOOKING_CHANNELS - 1 ) ], false, false, box.zoom >= 1.0f );
+
+}
+
+void workshop::views_viewer_film ( shell& made, graphics::canvas& paint, const float* room ) {
+
+	looking_sheet& sheet = made.looking;
+	looking_cinema& cinema = made.cinema;
+	const float tints [ LOOKING_CHANNELS ] [ 4 ] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
+	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+
+	if ( cinema.full.empty ( ) || sheet.width <= 0 )
+		return;
+
+	play::screening_show_begin ( cinema.films, paint );
+	play::screening_show_one ( cinema.films, sheet.path, stock::text ( LOOKING_SCREEN ), sheet.reel, paint );
+	play::screening_show_end ( cinema.films );
+
+	viewer_box box = views_viewer_box ( sheet, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] );
+	const float center [ 2 ] = { box.x + box.width * 0.5f, box.y + box.height * 0.5f };
+	const float size [ 2 ] = { box.width, box.height };
+
+	views_viewer_squares ( made, paint, box, room );
+
+	if ( !cinema.films.screens.empty ( ) && cinema.films.screens.back ( ).sent )
+		graphics::canvas_game_picture ( paint, stock::text ( LOOKING_SCREEN ), center, size, 0.0f, whole, tints [ stock::clamp ( sheet.channel, 0, LOOKING_CHANNELS - 1 ) ], false, false, box.zoom >= 1.0f );
+
+}
+
+void workshop::views_viewer_transport ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	looking_sheet& sheet = made.looking;
+	int32_t row = gui::row ( ui, "viewer film", made.look.space );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, row, 0.0f, made.look.control_height );
+
+	if ( views_space_tool_button ( made, sheet.reel.playing ? "Pause" : "Play", "content_watch", sheet.reel.playing ? gui::glyph::PAUSE : gui::glyph::PLAY, false ) )
+		shell_act ( made, action_line ( "content_watch" ).truth ( "playing", !sheet.reel.playing ).take ( ).get ( ) );
+
+	if ( views_space_mode_button ( made, "Loop", sheet.reel.loop ) )
+		shell_act ( made, action_line ( "content_watch" ).truth ( "loop", !sheet.reel.loop ).take ( ).get ( ) );
+
+	gui::tip ( ui, ui.nodes.count ( ) - 1, "Start again at the end" );
+
+	int32_t track = gui::viewport ( ui, "viewer time", views_viewer_transport_draw, &made );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ track ].id );
+
+	gui::grow ( ui, track, 1.0f );
+	gui::size ( ui, track, 0.0f, made.look.control_height );
+
+	stock::text said = stock::writer ( ).fixed ( sheet.reel.time, 2 ).add ( " / " ).fixed ( sheet.reel.length, 2 ).add ( " s" ).take ( );
+	int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
+
+	gui::size ( ui, words, VIEWER_TIME, 0.0f );
+	gui::end ( ui );
+
+	if ( !ui.pointer.down )
+		sheet.dragged = false;
+
+	if ( !before || before->width <= VIEWER_KNOB )
+		return;
+
+	if ( ui.pointer.down && !ui.was_down && gui::input_hits ( ui.pointer, before->x, before->y, before->width, before->height ) && !gui::nodes_over_block ( ui ) )
+		sheet.dragged = true;
+
+	if ( !sheet.dragged )
+		return;
+
+	double along = static_cast < double > ( ui.pointer.x - before->x - VIEWER_KNOB * 0.5f ) / static_cast < double > ( before->width - VIEWER_KNOB );
+
+	sheet.reel.time = stock::clamp ( along, 0.0, 1.0 ) * sheet.reel.length;
+	sheet.reel.ended = false;
+
+}
+
+void workshop::views_viewer_transport_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	const shell& made = *static_cast < const shell* > ( given );
+	const lathe::film& reel = made.looking.reel;
+	float along = reel.length > 0.0 ? static_cast < float > ( stock::clamp ( reel.time / reel.length, 0.0, 1.0 ) ) : 0.0f;
+	float left = x + VIEWER_KNOB * 0.5f;
+	float room = stock::max ( width - VIEWER_KNOB, 0.0f );
+	float top = stock::round ( y + ( height - VIEWER_TRACK ) * 0.5f );
+
+	graphics::canvas_rounded ( paint, left, top, room, VIEWER_TRACK, VIEWER_TRACK * 0.5f, gui::style_color ( made.look, gui::tone::CONTROL ) );
+	graphics::canvas_rounded ( paint, left, top, room * along, VIEWER_TRACK, VIEWER_TRACK * 0.5f, gui::style_color ( made.look, gui::tone::ACCENT ) );
+	graphics::canvas_circle ( paint, left + room * along, y + height * 0.5f, VIEWER_KNOB * 0.5f, gui::style_color ( made.look, gui::tone::TEXT ) );
 
 }
 

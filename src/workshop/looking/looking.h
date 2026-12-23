@@ -3,12 +3,17 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "gui/game/stage/stage.h"
+#include "play/screening/screening.h"
+#include "play/hearing/hearing.h"
+#include "sdk/lathe/lathe.h"
 #include "workshop/actions/actions.h"
 
 #define LOOKING_FACES 8192u
 #define LOOKING_CHANNELS 4
 #define LOOKING_ZOOM_LEAST 0.02f
 #define LOOKING_ZOOM_MOST 64.0f
+#define LOOKING_SCREEN ".file viewer"
+#define LOOKING_LATE 0.25
 #define LOOKING_SAMPLE "The quick brown fox jumps over the lazy dog 0123456789"
 
 namespace workshop {
@@ -31,6 +36,20 @@ namespace workshop {
 		float grab [ 2 ] = { 0.0f, 0.0f };
 		bool letters = false;
 		bool grabbed = false;
+		bool film = false;
+		bool dragged = false;
+		bool seen = false;
+		lathe::film reel;
+
+	};
+
+	struct looking_cinema {
+
+		play::screening_state films;
+		play::hearing_state hearing;
+		stock::text full;
+		int64_t stamp = -1;
+		int64_t ticked = 0;
 
 	};
 
@@ -43,6 +62,12 @@ namespace workshop {
 	void looking_look ( looking_sheet& sheet, const project* game );
 
 	stock::text looking_facts ( const looking_sheet& sheet );
+
+	void looking_dark ( looking_cinema& cinema );
+
+	void looking_follow ( looking_sheet& sheet, looking_cinema& cinema, const stock::text& root, bool aloud, bool game );
+
+	bool looking_watch ( action_context& at, const action_values& given, action_result& out );
 
 	bool looking_show ( action_context& at, const action_values& given, action_result& out );
 

@@ -4,7 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 
-#define LISTING_KINDS 16
+#define LISTING_KINDS 17
 
 namespace workshop {
 

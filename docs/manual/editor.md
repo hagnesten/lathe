@@ -125,7 +125,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a film | Makes a screen that plays it through `entity_create_film` ([film.md](film.md)) |
 | Double click a Photoshop file | Makes a character with a sprite for each visible layer through `entity_create_layers` ([importing.md](importing.md#characters-from-layered-art)) |
 | Double click a Tiled map or an LDtk project | Lays its layers, objects and levels out as entities through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)) |
-| Double click another picture or a font | Shows it in the File Viewer, through `content_look` ([below](#the-file-viewer)) |
+| Double click another picture, a film or a font | Shows it in the File Viewer, through `content_look` ([below](#the-file-viewer)) |
 | Double click a state machine, a rig, a rove file or a turned sheet | Opens it in its own view |
 | Double click a text file | Opens `.txt`, `.md`, `.mtl`, `.cube`, `.strings`, `.style`, `.actions` and the other files kept as text in the code editor |
 | Double click a project | Opens that project, as File > Open Project does |
@@ -139,14 +139,15 @@ The view reads its folder and the tree again every 60 frames, so files made outs
 | --- | --- |
 | `content_list [folder=path]` | Lists a folder inside the game's folder, the game's folder when left out: one line for each entry with its kind, its size in bytes and its name, separated by tabs. Needs an open project |
 | `content_show folder=path` | Shows a folder inside the game's folder in the Content view. Needs the editor's window |
-| `content_look path=art/hero.png` | Shows a picture or a font of the game in the File Viewer |
+| `content_look path=art/hero.png` | Shows a picture, a film or a font of the game in the File Viewer |
+| `content_watch [playing=true] [time=2.5] [loop=true]` | Plays or pauses the film the File Viewer shows, or moves to a time in it |
 | `scene_open path=file.scene` | Saves the open scene and opens another in its place. It works in the editor and over `lathe --mcp`, refuses the scene already open, a file it cannot read and anything not ending in `.scene`, and leaves the open scene as it was when the new one does not load. Shipping ships whichever scene is open |
 
 A folder is named from the game's folder (`folder=module/rules`) or in full. Either way it must stay inside the game's folder: `..` may step back up within it but not out of it.
 
 ### The File Viewer
 
-The File Viewer (`src/workshop/views/viewer`) shows one picture or font. A picture lies on a checkerboard where it is clear. The wheel zooms about the pointer and dragging moves the picture; **Fit** shows all of it and **1:1** puts one of its pixels on one of the screen. **Red**, **Green** and **Blue** show one channel alone. A font is shown as a line of text in eight sizes from 12 to 112 pixels, with a field for other words. The line at the top has the size in pixels or the font's name and glyphs, then the size of the file and its place. A file that changes is read again by itself.
+The File Viewer (`src/workshop/views/viewer`) shows one picture, film or font. A picture lies on a checkerboard where it is clear. The wheel zooms about the pointer and dragging moves the picture; **Fit** shows all of it and **1:1** puts one of its pixels on one of the screen. **Red**, **Green** and **Blue** show one channel alone. A film shows its first picture until **Play** is pressed, and has a bar of time to drag, **Loop** and its sound; it pauses while another view is in front of it or the game plays. A font is shown as a line of text in eight sizes from 12 to 112 pixels, with a field for other words. The line at the top has the size in pixels, a film's length, or the font's name and glyphs, then the size of the file and its place. A file that changes is read again by itself.
 
 ### Searching, labels and saved searches
 

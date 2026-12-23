@@ -223,6 +223,9 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	mixing_listen ( made.mixing, made.play );
 	trying_follow ( made.trying, made.play.playing );
 
+	if ( made.at && made.at->game )
+		looking_follow ( made.looking, made.cinema, browsing_root ( *made.at->game ), made.play.aloud, made.play.playing );
+
 	if ( made.doc && made.doc->in && !made.play.playing ) {
 
 		animation::reaching_solve_all ( *made.doc->in );
@@ -382,6 +385,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.toning.path = stock::text ( );
 	made.cutting.path = stock::text ( );
 	looking_clear ( made.looking );
+	looking_dark ( made.cinema );
 	play::hearing_stop ( made.trying.hearing );
 	shell_capture ( made, false );
 	content::intake_drop ( made.intake );

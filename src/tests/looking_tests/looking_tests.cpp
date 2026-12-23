@@ -6,6 +6,7 @@
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/time/clock/clock.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -58,12 +59,79 @@ void tests::looking_shows_pictures_and_fonts ( check& report ) {
 	report.expect ( made.looking.problem == "The file is missing", made.looking.problem.get ( ) );
 
 	workshop::shell_act ( made, "content_look path=\"art/read me.txt\"" );
-	report.expect ( made.status_wrong && made.log.back ( ).find ( "is neither a picture nor a font" ) > 0, made.log.back ( ).get ( ) );
+	report.expect ( made.status_wrong && made.log.back ( ).find ( "is not a picture, a film or a font" ) > 0, made.log.back ( ).get ( ) );
 	workshop::shell_act ( made, "content_look path=art/gone.png" );
 	report.expect ( made.status_wrong && made.log.back ( ).find ( "there is no file art/gone.png" ) > 0, made.log.back ( ).get ( ) );
 
 	workshop::shell_act ( made, "view_show view=content" );
 	report.expect ( content_open_tile ( made, "read me." ) && !made.status_wrong && made.log.back ( ).starts ( "code_edit" ), made.log.back ( ).get ( ) );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::looking_plays_a_film ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+	stock::writer film;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	film.add ( "YUV4MPEG2 W16 H8 F10:1 Ip A1:1 C420\n" );
+
+	for ( int32_t i = 0; i < 20; i++ )
+		film.add ( "FRAME\n" ).repeat ( static_cast < char > ( 'a' + i ), 16 * 8 * 3 / 2 );
+
+	build_write ( game, "art/intro.y4m", film.get ( ) );
+	shell_bench_start ( bench );
+	bench.at.game = &opened;
+	shell_bench_open ( bench );
+	workshop::shell_act ( made, "content_watch" );
+	report.expect ( made.status_wrong && made.log.back ( ).find ( "the File Viewer shows no film" ) >= 0, made.log.back ( ).get ( ) );
+	workshop::shell_act ( made, "view_show view=content" );
+	workshop::shell_act ( made, workshop::action_line ( "content_show" ).text ( "folder", stock::path_join ( game, "art" ) ).take ( ).get ( ) );
+	report.expect ( content_open_tile ( made, "intro." ) && made.looking.path == "art/intro.y4m", made.log.back ( ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.looking.film && made.looking.reel.length == 2.0 && !made.looking.reel.playing && workshop::looking_facts ( made.looking ).starts ( "16 x 8, 2.00 s" ), workshop::looking_facts ( made.looking ).get ( ) );
+
+	workshop::shell_act ( made, "content_watch time=1.5" );
+	report.expect ( made.looking.reel.time == 1.5 && !made.looking.reel.playing, "a time moves it and leaves it paused" );
+	workshop::shell_act ( made, "content_watch playing=true" );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		os::clock_rest ( 10000000 );
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	}
+
+	report.expect ( made.looking.reel.time > 1.5 && made.looking.reel.playing, "it plays from there" );
+	made.looking.reel.time = 1.999;
+	os::clock_rest ( 10000000 );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.looking.reel.time == 2.0 && !made.looking.reel.playing && made.looking.reel.ended, "and stops at its end" );
+	workshop::shell_act ( made, "content_watch loop=true" );
+	workshop::shell_act ( made, "content_watch" );
+	report.expect ( made.looking.reel.time == 0.0 && made.looking.reel.playing && made.looking.reel.loop, "from where it starts again" );
+	workshop::shell_act ( made, "view_show view=console" );
+	workshop::shell_act ( made, "view_show view=content" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !made.looking.reel.playing, "another view in front of it pauses it" );
+	workshop::shell_act ( made, "content_look path=art/intro.y4m" );
+	build_write ( game, "art/intro.y4m", "no longer a film" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.looking.problem.starts ( "The film cannot play: " ), made.looking.problem.get ( ) );
 	os::folder_remove_tree ( root );
 
 }
@@ -117,6 +185,7 @@ void tests::looking_moves_a_picture_under_the_pointer ( check& report ) {
 void tests::looking_tests ( suite& into ) {
 
 	into.add ( "looking_shows_pictures_and_fonts", looking_shows_pictures_and_fonts );
+	into.add ( "looking_plays_a_film", looking_plays_a_film );
 	into.add ( "looking_moves_a_picture_under_the_pointer", looking_moves_a_picture_under_the_pointer );
 
 }

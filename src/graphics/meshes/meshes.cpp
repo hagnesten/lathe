@@ -751,7 +751,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		}
 
-		if ( one.failed || ( one.uploaded && one.made == one.how ) )
+		if ( one.failed || ( one.uploaded && ( one.live_version != 0 || one.made == one.how ) ) )
 			continue;
 
 		tools::mark_scope loading ( one.path.get ( ), tools::mark_group::LOAD );
@@ -809,18 +809,9 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		}
 
-		if ( !content::mounting_fits ( full, DECODING_FILE_MOST, "a picture", one.problem ) ) {
-
-			one.failed = true;
-
-			continue;
-
-		}
-
 		if ( content::kinds_of ( full ) == content::asset_kind::FILM ) {
 
 			picture_load poster;
-			image::picture plain;
 
 			if ( films::reader_poster ( full, poster.width, poster.height, poster.pixels ) && plain.create ( poster.width, poster.height, image::layout::RGBA8 ) && plain.bytes ( ) == poster.pixels.count ( ) ) {
 
@@ -832,6 +823,14 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 			one.uploaded = one.texture.value != 0;
 			one.failed = !one.uploaded;
+			continue;
+
+		}
+
+		if ( !content::mounting_fits ( full, DECODING_FILE_MOST, "a picture", one.problem ) ) {
+
+			one.failed = true;
+
 			continue;
 
 		}
