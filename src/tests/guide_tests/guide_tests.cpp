@@ -158,6 +158,61 @@ void tests::parameters_are_seen_after_their_list ( check& report ) {
 
 }
 
+void tests::class_arguments_are_deduced_through_aliases ( check& report ) {
+
+	language_runs ( R"(
+		template < class T > struct plain { };
+		template < class T > struct pooled { int id = 0; };
+		template < class T, class A = plain < T > > struct row {
+			T first;
+			int size;
+			row ( T a, int n ) : first ( a ), size ( n ) { }
+			row ( T a, int n, A from ) : first ( a ), size ( n ) { }
+		};
+		template < class T, class U > struct two { T a; U b; };
+		template < class T, class U > struct tagged { T held; tagged ( T a ) : held ( a ) { } };
+		template < class... T > struct many { many ( T... ) { } };
+		template < class T > struct span { T* at; template < class I > span ( I from, I to ) : at ( from ) { } };
+		template < class I > span ( I*, I* ) -> span < I >;
+
+		namespace pool { template < class T > using row = ::row < T, pooled < T > >; }
+		template < class T > using same = two < T, T >;
+		template < class T > using marked = tagged < T, char >;
+		template < class A, class... T > using lead = many < A, T... >;
+		template < class T > using view = span < T >;
+
+		int failed ( ) {
+
+			pool::row a ( 1.5, 2 );
+			pool::row b ( a );
+			pool::row c { a };
+			pool::row d ( 'x', 2, pooled < char > ( ) );
+			same e { 1, 2 };
+			marked f = 3;
+			lead g ( 1, 2.0, 'a' );
+			int numbers [ 2 ] = { 7, 8 };
+			view h ( numbers + 1, numbers + 2 );
+
+			static_assert ( __is_same ( decltype ( a ), row < double, pooled < double > > ) );
+			static_assert ( __is_same ( decltype ( b ), decltype ( a ) ) && __is_same ( decltype ( c ), decltype ( a ) ) );
+			static_assert ( __is_same ( decltype ( d ), row < char, pooled < char > > ) );
+			static_assert ( __is_same ( decltype ( e ), two < int, int > ) );
+			static_assert ( __is_same ( decltype ( f ), tagged < int, char > ) );
+			static_assert ( __is_same ( decltype ( g ), many < int, double, char > ) );
+			static_assert ( __is_same ( decltype ( h ), span < int > ) );
+
+			auto made = marked ( 2.5 );
+			static_assert ( __is_same ( decltype ( new marked ( 4 ) ), tagged < int, char >* ) );
+
+			return made.held == 2.5 && *h.at == 8 && c.first == 1.5 && c.size == 2 ? 0 : 1;
+
+		}
+	)", "[over.match.class.deduct] the alias decides the arguments its values do not", report );
+	conform_refused ( "template < class T > struct box { box ( T ) { } };\ntemplate < class T > using none = T;\nnone x ( 3 );\n", "none needs its template arguments here, as it does not stand for a class template", 3, 6, report );
+	conform_refused ( "template < class T > struct box { box ( T, int ) { } };\ntemplate < class T > using mine = box < T >;\nmine x ( 3 );\n", "the template arguments of mine cannot be worked out from these values: (int)", 3, 6, report );
+
+}
+
 void tests::guide_tests ( suite& into ) {
 
 	into.add ( "constructor_templates_deduce_and_forward", constructor_templates_deduce_and_forward );
@@ -167,5 +222,6 @@ void tests::guide_tests ( suite& into ) {
 	into.add ( "class_arguments_need_values", class_arguments_need_values );
 	into.add ( "noexcept_asks_what_an_expression_calls", noexcept_asks_what_an_expression_calls );
 	into.add ( "parameters_are_seen_after_their_list", parameters_are_seen_after_their_list );
+	into.add ( "class_arguments_are_deduced_through_aliases", class_arguments_are_deduced_through_aliases );
 
 }

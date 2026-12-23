@@ -297,7 +297,7 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 		case symbol_kind::FUNCTION:
 		case symbol_kind::TEMPLATE: {
 
-			if ( found.kind == symbol_kind::TEMPLATE && !found.has_arguments && qualify_names_class ( t, t.symbols [ found.symbol ].entity ) ) {
+			if ( found.kind == symbol_kind::TEMPLATE && !found.has_arguments && qualify_deduces ( t, t.symbols [ found.symbol ].entity ) ) {
 
 				made.kind = operand_kind::TYPE;
 				made.type = types_auto ( t.types, t.symbols [ found.symbol ].entity );

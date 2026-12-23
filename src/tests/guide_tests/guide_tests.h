@@ -18,6 +18,8 @@ namespace tests {
 
 	void parameters_are_seen_after_their_list ( check& report );
 
+	void class_arguments_are_deduced_through_aliases ( check& report );
+
 	void guide_tests ( suite& into );
 
 }

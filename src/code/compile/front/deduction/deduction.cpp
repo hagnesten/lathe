@@ -800,10 +800,9 @@ bool code::deduction_defaults ( translation& t, int32_t template_index, stock::l
 
 }
 
-bool code::deduction_bind ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, stock::list < template_argument >& bound ) {
+bool code::deduction_match ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
 
 	stock::list < template_parameter > parameters = t.templates [ template_index ].parameters;
-	stock::list < uint8_t > known;
 	int32_t wanted = parameters.count ( );
 	int32_t used = 0;
 
@@ -911,7 +910,15 @@ bool code::deduction_bind ( translation& t, int32_t template_index, const templa
 
 	}
 
-	return deduction_defaults ( t, template_index, bound, known );
+	return true;
+
+}
+
+bool code::deduction_bind ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, stock::list < template_argument >& bound ) {
+
+	stock::list < uint8_t > known;
+
+	return deduction_match ( t, template_index, explicit_arguments, explicit_count, arguments, count, bound, known ) && deduction_defaults ( t, template_index, bound, known );
 
 }
 

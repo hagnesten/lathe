@@ -13,6 +13,14 @@ namespace code {
 
 	};
 
+	struct guides_wanted {
+
+		int32_t class_template = -1;
+		int32_t alias = -1;
+		stock::list < template_argument > pattern;
+
+	};
+
 	int32_t guides_named ( const translation& t );
 
 	bool guides_from_constructor ( const translation& t, int32_t class_template, int32_t at );
@@ -29,11 +37,21 @@ namespace code {
 
 	void guides_scan ( translation& t, int32_t class_template );
 
-	int32_t guides_built ( translation& t, int32_t template_index, int32_t class_template, const stock::list < operand >& arguments, int32_t place );
+	void guides_arguments ( const translation& t, int32_t type, int32_t& class_template, stock::list < template_argument >& out );
 
-	int32_t guides_fields ( translation& t, int32_t class_template, const stock::list < operand >& arguments, int32_t place );
+	int32_t guides_aliased ( translation& t, int32_t alias, stock::list < template_argument >& pattern );
+
+	int32_t guides_through ( translation& t, int32_t alias, const stock::list < template_argument >& pattern, const stock::list < template_argument >& bound, const stock::list < uint8_t >& known, int32_t place );
+
+	int32_t guides_whole ( translation& t, const guides_wanted& wanted, stock::list < template_argument >& bound, stock::list < uint8_t >& known, int32_t place );
+
+	int32_t guides_built ( translation& t, int32_t template_index, const guides_wanted& wanted, const stock::list < operand >& arguments, int32_t place );
+
+	int32_t guides_fields ( translation& t, const guides_wanted& wanted, const stock::list < operand >& arguments, int32_t place );
 
 	bool guides_copies ( translation& t, int32_t class_template, const stock::list < operand >& arguments );
+
+	int32_t guides_result ( translation& t, const guides_wanted& wanted, int32_t type, int32_t place );
 
 	int32_t guides_choose ( translation& t, int32_t type, const stock::list < operand >& arguments, guides_form form, int32_t place );
 

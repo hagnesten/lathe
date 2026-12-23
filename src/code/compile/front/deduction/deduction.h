@@ -50,6 +50,8 @@ namespace code {
 
 	bool deduction_defaults ( translation& t, int32_t template_index, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
+	bool deduction_match ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
+
 	bool deduction_bind ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, stock::list < template_argument >& bound );
 
 	int32_t deduction_function ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, int32_t place );

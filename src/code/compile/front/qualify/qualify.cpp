@@ -496,6 +496,14 @@ bool code::qualify_names_class ( const translation& t, int32_t template_index ) 
 
 }
 
+bool code::qualify_deduces ( const translation& t, int32_t template_index ) {
+
+	const template_entry& one = t.templates [ template_index ];
+
+	return qualify_names_class ( t, template_index ) || ( one.is_alias && one.parameter < 0 );
+
+}
+
 bool code::qualify_type ( translation& t, int32_t& type ) {
 
 	if ( builtin_types_named ( t ) ) {
@@ -536,7 +544,7 @@ bool code::qualify_type ( translation& t, int32_t& type ) {
 
 	}
 
-	if ( fine && found.kind == symbol_kind::TEMPLATE && !found.has_arguments && !t.in_angle && qualify_names_class ( t, t.symbols [ found.symbol ].entity ) ) {
+	if ( fine && found.kind == symbol_kind::TEMPLATE && !found.has_arguments && !t.in_angle && qualify_deduces ( t, t.symbols [ found.symbol ].entity ) ) {
 
 		type = types_auto ( t.types, t.symbols [ found.symbol ].entity );
 

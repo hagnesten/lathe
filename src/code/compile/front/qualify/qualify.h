@@ -33,6 +33,8 @@ namespace code {
 
 	bool qualify_names_class ( const translation& t, int32_t template_index );
 
+	bool qualify_deduces ( const translation& t, int32_t template_index );
+
 	bool qualify_type ( translation& t, int32_t& type );
 
 	bool qualify_starts_type ( translation& t );

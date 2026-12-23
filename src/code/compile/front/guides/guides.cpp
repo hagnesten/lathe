@@ -241,19 +241,98 @@ void code::guides_scan ( translation& t, int32_t class_template ) {
 
 }
 
-int32_t code::guides_built ( translation& t, int32_t template_index, int32_t class_template, const stock::list < operand >& arguments, int32_t place ) {
+void code::guides_arguments ( const translation& t, int32_t type, int32_t& class_template, stock::list < template_argument >& out ) {
 
-	stock::list < template_argument > bound;
+	const type_entry& held = types_at ( t.types, type );
+	int32_t first = held.first;
+	int32_t count = held.count;
 
-	if ( !deduction_bind ( t, template_index, nullptr, 0, arguments.data ( ), arguments.count ( ), bound ) )
-		return 0;
+	class_template = held.kind == type_kind::TEMPLATE_ID ? held.entity : -1;
 
-	return instances_class ( t, class_template, bound.data ( ), t.templates [ class_template ].parameters.count ( ), place );
+	if ( held.kind == type_kind::RECORD ) {
+
+		class_template = t.records [ held.entity ].template_index;
+		first = t.records [ held.entity ].arguments_first;
+		count = t.records [ held.entity ].arguments_count;
+
+	}
+
+	if ( class_template >= 0 )
+		out.add ( t.types.arguments.data ( ) + first, count );
 
 }
 
-int32_t code::guides_fields ( translation& t, int32_t class_template, const stock::list < operand >& arguments, int32_t place ) {
+int32_t code::guides_aliased ( translation& t, int32_t alias, stock::list < template_argument >& pattern ) {
 
+	replay_state before;
+	int32_t class_template = -1;
+
+	templates_save ( t, before );
+	t.current = templates_bind_placeholders ( t, alias, nullptr, nullptr );
+	t.at = t.templates [ alias ].first;
+	t.pattern = true;
+
+	int32_t type = declarations_type_id ( t );
+
+	templates_restore ( t, before );
+	guides_arguments ( t, type, class_template, pattern );
+
+	return class_template;
+
+}
+
+int32_t code::guides_through ( translation& t, int32_t alias, const stock::list < template_argument >& pattern, const stock::list < template_argument >& bound, const stock::list < uint8_t >& known, int32_t place ) {
+
+	stock::list < template_argument > own;
+	stock::list < uint8_t > own_known;
+
+	own.resize ( t.templates [ alias ].parameters.count ( ) );
+	own_known.fill ( own.count ( ), 0 );
+
+	for ( int32_t i = 0; i < pattern.count ( ) && i < bound.count ( ); i++ ) {
+
+		stock::list < template_argument > next = own;
+		stock::list < uint8_t > next_known = own_known;
+
+		if ( known [ i ] == 0 || !deduction_arguments ( t, &pattern [ i ], 1, &bound [ i ], 1, next, next_known ) )
+			continue;
+
+		own = next;
+		own_known = next_known;
+
+	}
+
+	return deduction_defaults ( t, alias, own, own_known ) ? instances_alias ( t, alias, own.data ( ), own.count ( ), place ) : 0;
+
+}
+
+int32_t code::guides_whole ( translation& t, const guides_wanted& wanted, stock::list < template_argument >& bound, stock::list < uint8_t >& known, int32_t place ) {
+
+	if ( wanted.alias >= 0 )
+		return guides_through ( t, wanted.alias, wanted.pattern, bound, known, place );
+
+	return deduction_defaults ( t, wanted.class_template, bound, known ) ? instances_class ( t, wanted.class_template, bound.data ( ), bound.count ( ), place ) : 0;
+
+}
+
+int32_t code::guides_built ( translation& t, int32_t template_index, const guides_wanted& wanted, const stock::list < operand >& arguments, int32_t place ) {
+
+	stock::list < template_argument > bound;
+	stock::list < uint8_t > known;
+
+	if ( !deduction_match ( t, template_index, nullptr, 0, arguments.data ( ), arguments.count ( ), bound, known ) )
+		return 0;
+
+	if ( wanted.alias >= 0 )
+		return guides_through ( t, wanted.alias, wanted.pattern, bound, known, place );
+
+	return deduction_defaults ( t, template_index, bound, known ) ? instances_class ( t, wanted.class_template, bound.data ( ), t.templates [ wanted.class_template ].parameters.count ( ), place ) : 0;
+
+}
+
+int32_t code::guides_fields ( translation& t, const guides_wanted& wanted, const stock::list < operand >& arguments, int32_t place ) {
+
+	int32_t class_template = wanted.class_template;
 	const template_entry holder = t.templates [ class_template ];
 	stock::list < template_argument > bound;
 	stock::list < uint8_t > known;
@@ -297,10 +376,7 @@ int32_t code::guides_fields ( translation& t, int32_t class_template, const stoc
 	t.lenient = false;
 	templates_restore ( t, before );
 
-	if ( !fine || next < arguments.count ( ) || !deduction_defaults ( t, class_template, bound, known ) )
-		return 0;
-
-	return instances_class ( t, class_template, bound.data ( ), bound.count ( ), place );
+	return fine && next == arguments.count ( ) ? guides_whole ( t, wanted, bound, known, place ) : 0;
 
 }
 
@@ -310,9 +386,26 @@ bool code::guides_copies ( translation& t, int32_t class_template, const stock::
 
 }
 
+int32_t code::guides_result ( translation& t, const guides_wanted& wanted, int32_t type, int32_t place ) {
+
+	stock::list < template_argument > bound;
+	stock::list < uint8_t > known;
+	int32_t class_template = -1;
+
+	if ( wanted.alias < 0 )
+		return type;
+
+	guides_arguments ( t, type, class_template, bound );
+	known.fill ( bound.count ( ), 1 );
+
+	return class_template == wanted.class_template ? guides_through ( t, wanted.alias, wanted.pattern, bound, known, place ) : 0;
+
+}
+
 int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < operand >& arguments, guides_form form, int32_t place ) {
 
-	int32_t class_template = guides_class ( t, type );
+	guides_wanted wanted;
+	int32_t named = guides_class ( t, type );
 	uint8_t qualifiers = types_qualifiers ( t.types, type );
 	int32_t failures = t.quiet_failures;
 	operand callee;
@@ -324,8 +417,33 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 		if ( expressions_is_bad ( one ) )
 			return 0;
 
-	if ( guides_copies ( t, class_template, arguments ) )
-		return types_qualified ( t.types, types_unqualified ( t.types, arguments [ 0 ].type ), qualifiers );
+	wanted.class_template = named;
+
+	if ( t.templates [ named ].is_alias ) {
+
+		wanted.alias = named;
+		wanted.class_template = guides_aliased ( t, named, wanted.pattern );
+
+		if ( wanted.class_template < 0 ) {
+
+			read_problem ( t, place, stock::writer ( ).add ( names_letters ( t.names, t.templates [ named ].name ) ).add ( " needs its template arguments here, as it does not stand for a class template" ) );
+
+			return 0;
+
+		}
+
+	}
+
+	int32_t class_template = wanted.class_template;
+
+	if ( guides_copies ( t, class_template, arguments ) ) {
+
+		int32_t same = types_unqualified ( t.types, arguments [ 0 ].type );
+
+		if ( guides_result ( t, wanted, same, place ) == same )
+			return types_qualified ( t.types, same, qualifiers );
+
+	}
 
 	guides_scan ( t, class_template );
 
@@ -344,14 +462,19 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 		if ( made.function < 0 || ( form == guides_form::LIST && lists_taken ( t, made.function ) == 0 ) || !overloads_viable ( t, made.function, nullptr, arguments.data ( ), arguments.count ( ), made.fits ) )
 			continue;
 
-		results.push ( types_at ( t.types, t.functions [ made.function ].type ).base );
+		int32_t whole = guides_result ( t, wanted, types_at ( t.types, t.functions [ made.function ].type ).base, place );
+
+		if ( whole == 0 )
+			continue;
+
+		results.push ( whole );
 		found.candidates.push ( stock::move ( made ) );
 
 	}
 
 	for ( int32_t one : built ) {
 
-		int32_t whole = guides_built ( t, one, class_template, arguments, place );
+		int32_t whole = guides_built ( t, one, wanted, arguments, place );
 
 		if ( whole == 0 || wholes.find ( whole ) >= 0 )
 			continue;
@@ -383,7 +506,9 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 	int32_t result = made >= 0 ? results [ made ] : 0;
 
 	if ( result == 0 && built.empty ( ) && form == guides_form::BRACED )
-		result = guides_fields ( t, class_template, arguments, place );
+		result = guides_fields ( t, wanted, arguments, place );
+
+
 
 	t.quiet--;
 	t.quiet_failures = failures;
@@ -396,7 +521,7 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 
 	stock::writer message;
 
-	message.add ( "the template arguments of " ).add ( names_letters ( t.names, t.templates [ class_template ].name ) ).add ( " cannot be worked out from these values: (" );
+	message.add ( "the template arguments of " ).add ( names_letters ( t.names, t.templates [ named ].name ) ).add ( " cannot be worked out from these values: (" );
 	overloads_write_arguments ( t, arguments.data ( ), arguments.count ( ), message );
 	message.letter ( ')' );
 	read_problem ( t, place, message );
@@ -409,6 +534,12 @@ int32_t code::guides_ahead ( translation& t, int32_t type, int32_t place ) {
 
 	if ( guides_class ( t, type ) < 0 )
 		return type;
+
+	stock::list < template_argument > pattern;
+	int32_t class_template = guides_class ( t, type );
+
+	if ( t.templates [ class_template ].is_alias )
+		class_template = guides_aliased ( t, class_template, pattern );
 
 	int32_t start = t.at;
 	bool discard = t.discard;
@@ -438,7 +569,7 @@ int32_t code::guides_ahead ( translation& t, int32_t type, int32_t place ) {
 	t.previewing = previewing;
 	t.at = start;
 
-	int32_t listed = braced && !guides_copies ( t, guides_class ( t, type ), arguments ) ? guides_choose ( t, type, whole, guides_form::LIST, place ) : 0;
+	int32_t listed = braced && !guides_copies ( t, class_template, arguments ) ? guides_choose ( t, type, whole, guides_form::LIST, place ) : 0;
 
 	return listed != 0 ? listed : guides_choose ( t, type, arguments, braced ? guides_form::BRACED : guides_form::VALUES, place );
 
