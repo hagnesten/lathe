@@ -94,8 +94,13 @@ void jobs::pool::stop ( ) {
 
 	os::thread_block& block = os::thread_block_now ( );
 
-	if ( block.worker == &workers [ 0 ] )
-		block.worker = workers [ 0 ].before;
+	void** link = &block.worker;
+
+	while ( *link && *link != &workers [ 0 ] )
+		link = &static_cast < worker* > ( *link )->before;
+
+	if ( *link )
+		*link = workers [ 0 ].before;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 

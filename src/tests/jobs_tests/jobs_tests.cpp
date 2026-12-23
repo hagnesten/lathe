@@ -412,6 +412,18 @@ void tests::jobs_pool_runs_every_job_once_at_any_size ( check& report ) {
 	plain.stop ( );
 	report.expect ( !plain.running ( ), "stopping twice is harmless" );
 
+	jobs::pool first;
+	jobs::pool second;
+	jobs::pool third;
+
+	report.expect ( first.start ( 2 ) && second.start ( 2 ) && third.start ( 2 ) && jobs::pool_here ( ) == &third, "the last pool started is the one a thread works in" );
+	first.stop ( );
+	report.expect ( jobs::pool_here ( ) == &third, "stopping an earlier one leaves it there" );
+	third.stop ( );
+	report.expect ( jobs::pool_here ( ) == &second, "and it goes back past the one that stopped" );
+	second.stop ( );
+	report.expect ( jobs::pool_here ( ) == nullptr, "to none" );
+
 }
 
 void tests::jobs_start_jobs_and_wait_inside_jobs ( check& report ) {
