@@ -103,6 +103,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.flares.on ) )
 		flares_end ( paint.flares );
 
+	if ( gpu::device_valid ( paint.clouds.on ) )
+		clouds_end ( paint.clouds );
+
 	if ( gpu::device_valid ( paint.hazes.on ) )
 		hazes_end ( paint.hazes );
 
@@ -559,6 +562,15 @@ bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
 
 	for ( const stock::text& file : wish.filters )
 		filters_file ( paint.meshes, paint.post, paint.filters, stock::name ( file.get ( ) ) );
+
+	if ( wish.clouds ) {
+
+		fine = canvas_clouds_start ( paint ) && fine;
+
+		for ( int32_t samples : wish.samples )
+			fine = fine && sampling_take ( paint.on, paint.clouds.lay_pipeline, sampling_fit ( paint.on, samples ) ).value;
+
+	}
 
 	if ( wish.surrounds && !paint.meshes.surrounds.seen.value )
 		fine = surrounds_begin ( paint.meshes.surrounds, paint.on ) && fine;
@@ -1210,6 +1222,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		fine = fine && canvas_scene_marks ( paint, list, request.view, target, seen ) && canvas_scene_movers ( paint, list, request.view, seen, target );
 
+		fine = fine && canvas_scene_clouds ( paint, list, request.view, seen, target );
+
 		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ ) {
 
 			const mirror_picture* before = target.mirror.known && target.mirror.camera == request.view.camera ? &target.mirror : nullptr;
@@ -1221,7 +1235,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		fine = fine && canvas_scene_haze ( paint, list, request.view, seen, target ) && canvas_scene_soften ( paint, list, request.view, seen, target );
+		fine = fine && canvas_scene_veil ( paint, list, request.view, seen, target ) && canvas_scene_haze ( paint, list, request.view, seen, target ) && canvas_scene_soften ( paint, list, request.view, seen, target );
 
 		if ( fine && s == probed )
 			fine = probing_copy ( paint.on, list, target.light, target.width, target.height, ( paint.probe.x - request.place [ 0 ] ) / request.size [ 0 ], ( paint.probe.y - request.place [ 1 ] ) / request.size [ 1 ], paint.probe );
@@ -1324,7 +1338,7 @@ bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
 
-	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters || !view.flares.empty ( ) || hazes_wanted ( view ) || fogs_soften ( view.light, view.view_projection );
+	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters || !view.flares.empty ( ) || hazes_wanted ( view ) || ( view.clouds.over && clouds_wanted ( view ) ) || fogs_soften ( view.light, view.view_projection );
 
 }
 
@@ -1452,6 +1466,8 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.nearby = over || target.creases.width == 0 ? nullptr : &target.creases;
 	paint.meshes.spread = over ? gpu::texture ( ) : target.spread.change;
 	paint.meshes.decals = over ? nullptr : &view.decals;
+	paint.meshes.clouds = &paint.clouds;
+	paint.meshes.clouded = over || target.clouded.width == 0 ? nullptr : &target.clouded;
 	paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
 	paint.meshes.mirror.settings = view.post.mirror;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
@@ -1463,6 +1479,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.nearby = nullptr;
 	paint.meshes.spread = gpu::texture ( );
 	paint.meshes.decals = nullptr;
+	paint.meshes.clouded = nullptr;
 	paint.meshes.ribbons.points = nullptr;
 	paint.meshes.mirror.before = nullptr;
 	gpu::pass_end ( list );
@@ -1471,6 +1488,59 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 		return fine;
 
 	return resolving_draw ( paint.resolving, list, target.drawn_set, target.light, target.width, target.height, target.samples, over ? 0.0f : stock::exp2 ( view.post.exposure ) );
+
+}
+
+bool graphics::canvas_clouds_start ( canvas& paint ) {
+
+	if ( !gpu::device_valid ( paint.clouds.on ) && !clouds_begin ( paint.clouds, paint.meshes ) )
+		paint.problem = paint.clouds.problem;
+
+	return paint.clouds.problem.empty ( );
+
+}
+
+bool graphics::canvas_scene_clouds ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target ) {
+
+	if ( !clouds_wanted ( view ) ) {
+
+		if ( target.clouded.width > 0 )
+			clouds_drop ( paint.on, target.clouded );
+
+		return true;
+
+	}
+
+	if ( !canvas_clouds_start ( paint ) || ( target.clouded.width == 0 && !clouds_make ( paint.clouds, target.width, target.height, target.clouded ) ) )
+		return false;
+
+	paint.meshes.nearby = view.clouds.over ? &target.creases : nullptr;
+
+	bool fine = clouds_draw ( paint.clouds, paint.meshes, list, view, view_projection, target.width, target.height, target.clouded );
+
+	paint.meshes.nearby = nullptr;
+
+	return fine;
+
+}
+
+bool graphics::canvas_scene_veil ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target ) {
+
+	if ( !clouds_wanted ( view ) || !view.clouds.over )
+		return true;
+
+	float constants [ MESH_DRAW_DATA / 4 ];
+	int64_t offset = 0;
+
+	paint.meshes.nearby = &target.creases;
+	meshes_constants ( view_projection, view.eye, view.light, constants );
+
+	bool fine = meshes_lamps_write ( paint.meshes, view_projection, view.eye, view.light, offset, constants [ 31 ] );
+	gpu::bind_set lit = fine ? meshes_lamp_set ( paint.meshes, offset, target.clouded.before ) : gpu::bind_set ( );
+
+	paint.meshes.nearby = nullptr;
+
+	return lit.value && hazes_pass ( paint.hazes, list, paint.hazes.lay_pipeline, lit, constants, target.light, target.width, target.height, "clouds over solid things" );
 
 }
 
@@ -1945,6 +2015,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	post_chain_drop ( paint.post, target.softer );
 	flares_drop ( paint.post, target.flared );
 	hazes_drop ( paint.on, target.hazed );
+	clouds_drop ( paint.on, target.clouded );
 	filters_drop ( paint.on, target.filtered.light );
 	filters_drop ( paint.on, target.filtered.shown );
 	streaks_drop ( paint.on, target.motion );

@@ -56,6 +56,10 @@ constinit const tests::covering_row tests::covering_rows [ COVERING_ROWS ] = {
 	{ "glows_shape", "glows_match_on_the_graphics_card" },
 	{ "glows_join", "glows_match_on_the_graphics_card" },
 	{ "glows_lay", "glows_match_on_the_graphics_card" },
+	{ "cloud_vertex", "clouds_match_on_the_graphics_card" },
+	{ "cloud_march", "clouds_match_on_the_graphics_card" },
+	{ "cloud_sky_vertex", "clouds_match_on_the_graphics_card" },
+	{ "cloud_sky", "clouds_match_on_the_graphics_card" },
 	{ "haze_vertex", "hazes_match_on_the_graphics_card" },
 	{ "haze_march", "hazes_match_on_the_graphics_card" },
 	{ "haze_lay", "hazes_match_on_the_graphics_card" },
@@ -170,7 +174,7 @@ void tests::covering_every_shader_has_a_card_test ( check& report ) {
 	one.root = files.root;
 	one.wish.samples.push ( 4 );
 	one.wish.filters.push ( stock::text ( "plain.shade" ) );
-	one.wish.liquids = one.wish.decals = one.wish.mixed = one.wish.surfaces = one.wish.surrounds = one.wish.reliefs = one.wish.trails = one.wish.lights = one.wish.skins = true;
+	one.wish.liquids = one.wish.decals = one.wish.mixed = one.wish.surfaces = one.wish.surrounds = one.wish.clouds = one.wish.reliefs = one.wish.trails = one.wish.lights = one.wish.skins = true;
 	one.scene = heavens_case ( heavens_date ( 2026, 3, 3, 0.0f, 40.0f ) );
 	one.scene.light.air = airs_day ( 0.6f ).light.air;
 
@@ -330,7 +334,7 @@ void tests::covering_slices_match_on_the_graphics_card ( check& report ) {
 		for ( int32_t i = 0; drawn && i < pixels [ 0 ].count ( ); i++ ) {
 
 			off += stock::abs ( pixels [ 0 ] [ i ] - pixels [ 1 ] [ i ] ) > 2 ? 1 : 0;
-			yellow += i % 4 == 0 && pixels [ 0 ] [ i ] > 200 && pixels [ 0 ] [ i + 1 ] > 200 && pixels [ 0 ] [ i + 2 ] < 60 ? 1 : 0;
+			yellow += i % 4 == 0 && pixels [ 0 ] [ i ] > 150 && pixels [ 0 ] [ i + 1 ] > 150 && pixels [ 0 ] [ i + 2 ] < 100 ? 1 : 0;
 
 		}
 

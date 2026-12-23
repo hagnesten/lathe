@@ -455,6 +455,7 @@ SOURCES = \
 	src/graphics/beams/beams.cpp \
 	src/graphics/behind/behind.cpp \
 	src/graphics/canvas/canvas.cpp \
+	src/graphics/clouds/clouds.cpp \
 	src/graphics/creases/creases.cpp \
 	src/graphics/decals/decals.cpp \
 	src/graphics/details/details.cpp \
@@ -501,6 +502,7 @@ SOURCES = \
 	src/graphics/post/post.cpp \
 	src/graphics/priming/priming.cpp \
 	src/graphics/probing/probing.cpp \
+	src/graphics/puffs/puffs.cpp \
 	src/graphics/readying/readying.cpp \
 	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
@@ -1004,6 +1006,7 @@ SOURCES = \
 	src/play/break_looks/break_looks.cpp \
 	src/play/breaking/breaking.cpp \
 	src/play/characters/characters.cpp \
+	src/play/clouding/clouding.cpp \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
 	src/play/crossing/crossing.cpp \
@@ -1389,6 +1392,7 @@ SOURCES = \
 	src/tests/clips_tests/clips_tests.cpp \
 	src/tests/closure_tests/closure_tests.cpp \
 	src/tests/cloth_tests/cloth_tests.cpp \
+	src/tests/clouds_tests/clouds_tests.cpp \
 	src/tests/coarsening_tests/coarsening_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/coded_tests/coded_tests.cpp \
@@ -2615,6 +2619,7 @@ HEADERS = \
 	src/graphics/beams/beams.h \
 	src/graphics/behind/behind.h \
 	src/graphics/canvas/canvas.h \
+	src/graphics/clouds/clouds.h \
 	src/graphics/creases/creases.h \
 	src/graphics/decals/decals.h \
 	src/graphics/details/details.h \
@@ -2661,6 +2666,7 @@ HEADERS = \
 	src/graphics/post/post.h \
 	src/graphics/priming/priming.h \
 	src/graphics/probing/probing.h \
+	src/graphics/puffs/puffs.h \
 	src/graphics/readying/readying.h \
 	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \
@@ -3172,6 +3178,7 @@ HEADERS = \
 	src/play/break_looks/break_looks.h \
 	src/play/breaking/breaking.h \
 	src/play/characters/characters.h \
+	src/play/clouding/clouding.h \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \
 	src/play/crossing/crossing.h \
@@ -3572,6 +3579,7 @@ HEADERS = \
 	src/tests/clips_tests/clips_tests.h \
 	src/tests/closure_tests/closure_tests.h \
 	src/tests/cloth_tests/cloth_tests.h \
+	src/tests/clouds_tests/clouds_tests.h \
 	src/tests/coarsening_tests/coarsening_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/coded_tests/coded_tests.h \

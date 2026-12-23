@@ -449,6 +449,7 @@
     <ClCompile Include="src\graphics\beams\beams.cpp" />
     <ClCompile Include="src\graphics\behind\behind.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
+    <ClCompile Include="src\graphics\clouds\clouds.cpp" />
     <ClCompile Include="src\graphics\creases\creases.cpp" />
     <ClCompile Include="src\graphics\decals\decals.cpp" />
     <ClCompile Include="src\graphics\details\details.cpp" />
@@ -495,6 +496,7 @@
     <ClCompile Include="src\graphics\post\post.cpp" />
     <ClCompile Include="src\graphics\priming\priming.cpp" />
     <ClCompile Include="src\graphics\probing\probing.cpp" />
+    <ClCompile Include="src\graphics\puffs\puffs.cpp" />
     <ClCompile Include="src\graphics\readying\readying.cpp" />
     <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
@@ -970,6 +972,7 @@
     <ClCompile Include="src\play\break_looks\break_looks.cpp" />
     <ClCompile Include="src\play\breaking\breaking.cpp" />
     <ClCompile Include="src\play\characters\characters.cpp" />
+    <ClCompile Include="src\play\clouding\clouding.cpp" />
     <ClCompile Include="src\play\conductor\conductor.cpp" />
     <ClCompile Include="src\play\control\control.cpp" />
     <ClCompile Include="src\play\crossing\crossing.cpp" />
@@ -1355,6 +1358,7 @@
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
     <ClCompile Include="src\tests\closure_tests\closure_tests.cpp" />
     <ClCompile Include="src\tests\cloth_tests\cloth_tests.cpp" />
+    <ClCompile Include="src\tests\clouds_tests\clouds_tests.cpp" />
     <ClCompile Include="src\tests\coarsening_tests\coarsening_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\coded_tests\coded_tests.cpp" />
@@ -2581,6 +2585,7 @@
     <ClInclude Include="src\graphics\beams\beams.h" />
     <ClInclude Include="src\graphics\behind\behind.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
+    <ClInclude Include="src\graphics\clouds\clouds.h" />
     <ClInclude Include="src\graphics\creases\creases.h" />
     <ClInclude Include="src\graphics\decals\decals.h" />
     <ClInclude Include="src\graphics\details\details.h" />
@@ -2627,6 +2632,7 @@
     <ClInclude Include="src\graphics\post\post.h" />
     <ClInclude Include="src\graphics\priming\priming.h" />
     <ClInclude Include="src\graphics\probing\probing.h" />
+    <ClInclude Include="src\graphics\puffs\puffs.h" />
     <ClInclude Include="src\graphics\readying\readying.h" />
     <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
@@ -3123,6 +3129,7 @@
     <ClInclude Include="src\play\break_looks\break_looks.h" />
     <ClInclude Include="src\play\breaking\breaking.h" />
     <ClInclude Include="src\play\characters\characters.h" />
+    <ClInclude Include="src\play\clouding\clouding.h" />
     <ClInclude Include="src\play\conductor\conductor.h" />
     <ClInclude Include="src\play\control\control.h" />
     <ClInclude Include="src\play\crossing\crossing.h" />
@@ -3523,6 +3530,7 @@
     <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
     <ClInclude Include="src\tests\closure_tests\closure_tests.h" />
     <ClInclude Include="src\tests\cloth_tests\cloth_tests.h" />
+    <ClInclude Include="src\tests\clouds_tests\clouds_tests.h" />
     <ClInclude Include="src\tests\coarsening_tests\coarsening_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\coded_tests\coded_tests.h" />

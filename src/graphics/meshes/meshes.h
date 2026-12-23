@@ -14,7 +14,7 @@
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
 #include "graphics/decals/decals.h"
-#include "graphics/hazes/hazes.h"
+#include "graphics/clouds/clouds.h"
 #include "graphics/details/details.h"
 #include "graphics/mirrors/mirrors.h"
 #include "graphics/mixing/mixing.h"
@@ -386,8 +386,11 @@ namespace graphics {
 		behind_scene* behind = nullptr;
 		int32_t behind_binding = 0;
 		const crease_picture* nearby = nullptr;
-		const haze_scene* haze = nullptr;
-		int64_t haze_at = 0;
+		int64_t extra_bytes = 0;
+		int64_t extra_at = 0;
+		float* extra = nullptr;
+		cloud_drawer* clouds = nullptr;
+		const cloud_picture* clouded = nullptr;
 		bool surfacing = false;
 		bool spreading = false;
 		bool marking = false;
@@ -549,6 +552,8 @@ namespace graphics {
 	bool meshes_fill ( mesh_drawer& drawer, gpu::commands list );
 
 	bool meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light );
+
+	void meshes_constants ( const float* view_projection, const float* eye, const mesh_light& light, float* out );
 
 	bool meshes_lamps_write ( mesh_drawer& drawer, const float* view_projection, const float* eye, const mesh_light& light, int64_t& offset, float& shade );
 

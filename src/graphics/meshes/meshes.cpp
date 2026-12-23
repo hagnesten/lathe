@@ -2641,6 +2641,24 @@ bool graphics::meshes_sky_draw ( mesh_drawer& drawer, gpu::commands list, const 
 
 }
 
+void graphics::meshes_constants ( const float* view_projection, const float* eye, const mesh_light& light, float* out ) {
+
+	stock::bytes_copy ( out, view_projection, 64 );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		out [ 16 + i ] = light.sun [ i ];
+		out [ 20 + i ] = light.sun_color [ i ];
+		out [ 24 + i ] = light.ambient [ i ];
+		out [ 28 + i ] = eye [ i ];
+
+	}
+
+	for ( int32_t i = 19; i < 32; i += 4 )
+		out [ i ] = 0.0f;
+
+}
+
 bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_projection, const float* eye, const mesh_light& light, int64_t& offset, float& shade ) {
 
 	float head [ MESH_LIGHT_HEAD_BYTES / 4 ] = { };
@@ -2657,12 +2675,8 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 	drawer.lamp_size = MESH_LIGHT_BYTES_LEAST;
 
-	if ( drawer.haze ) {
-
-		drawer.haze_at = ( bytes + 15 ) / 16 * 16;
-		bytes = drawer.haze_at + hazes_bytes ( *drawer.haze );
-
-	}
+	drawer.extra_at = ( bytes + 15 ) / 16 * 16;
+	bytes = drawer.extra_at + drawer.extra_bytes;
 
 	while ( drawer.lamp_size < bytes )
 		drawer.lamp_size *= 2;
@@ -2738,8 +2752,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	stock::bytes_copy ( into + tiles_at, light.lamp_tiles.data ( ), tile_bytes );
 	surrounds_write ( drawer, light, reinterpret_cast < float* > ( into + rooms_at ) );
 
-	if ( drawer.haze )
-		hazes_write ( *drawer.haze, reinterpret_cast < float* > ( into + drawer.haze_at ) );
+	drawer.extra = reinterpret_cast < float* > ( into + drawer.extra_at );
 
 	return true;
 
@@ -2778,29 +2791,22 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	if ( light.fog.density > 0.0f && light.output == MESH_OUTPUT_LIT && !solids && !fogs_draw_sky ( drawer, list, light, view_projection, eye ) )
 		return false;
 
+	if ( drawer.clouded && !solids && !clouds_draw_sky ( *drawer.clouds, list, *drawer.clouded, drawer.samples ) )
+		return false;
+
 	if ( count <= 0 && !standing )
 		return true;
 
 	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
 	batches_cut ( view_projection, eye, pixels_high, drawer.repeats.cut );
 
-	float constants [ MESH_DRAW_DATA / 4 ] = { };
+	float constants [ MESH_DRAW_DATA / 4 ];
 	int64_t lamp_offset = 0;
+
+	meshes_constants ( view_projection, eye, light, constants );
 
 	if ( !meshes_lamps_write ( drawer, view_projection, eye, light, lamp_offset, constants [ 31 ] ) )
 		return false;
-
-	for ( int32_t i = 0; i < 16; i++ )
-		constants [ i ] = view_projection [ i ];
-
-	for ( int32_t i = 0; i < 3; i++ ) {
-
-		constants [ 16 + i ] = light.sun [ i ];
-		constants [ 20 + i ] = light.sun_color [ i ];
-		constants [ 24 + i ] = light.ambient [ i ];
-		constants [ 28 + i ] = eye [ i ];
-
-	}
 
 	gpu::bind_set lamp_set = meshes_lamp_set ( drawer, lamp_offset, gpu::texture ( ) );
 	gpu::bind_set plain = meshes_plain_set ( drawer, false );

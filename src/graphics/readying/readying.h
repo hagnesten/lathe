@@ -22,6 +22,7 @@ namespace graphics {
 		bool mixed = false;
 		bool surfaces = false;
 		bool surrounds = false;
+		bool clouds = false;
 		bool reliefs = false;
 		bool trails = false;
 		bool lights = false;

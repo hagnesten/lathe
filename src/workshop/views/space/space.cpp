@@ -75,7 +75,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	const int32_t kinds [ 17 ] = { in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
+	const int32_t kinds [ 18 ] = { in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
 
 	for ( int32_t kind : kinds )
 		if ( world::world_has ( in, one, kind ) )
@@ -553,7 +553,7 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 
 		}
 
-		if ( in.types.fog_3d >= 0 && world::world_has ( in, one, in.types.fog_3d ) )
+		if ( ( in.types.fog_3d >= 0 && world::world_has ( in, one, in.types.fog_3d ) ) || ( in.types.cloud_3d >= 0 && world::world_has ( in, one, in.types.cloud_3d ) ) )
 			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
 
 		lathe::mist_3d mist;

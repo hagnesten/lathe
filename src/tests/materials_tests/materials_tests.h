@@ -39,6 +39,7 @@ namespace tests {
 		stock::list < graphics::decal_item > decals;
 		stock::list < graphics::filter_item > filters;
 		graphics::haze_scene haze;
+		graphics::cloud_layer clouds;
 		stock::list < graphics::surround_item > surrounds;
 		bool running = false;
 		int64_t surrounds_drawn = 0;

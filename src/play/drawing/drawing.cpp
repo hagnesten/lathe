@@ -11,6 +11,7 @@
 #include "play/filtering/filtering.h"
 #include "play/flaring/flaring.h"
 #include "play/hazing/hazing.h"
+#include "play/clouding/clouding.h"
 #include "play/surrounding/surrounding.h"
 #include "graphics/focusing/focusing.h"
 #include "play/photometry/photometry.h"
@@ -977,6 +978,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	filtering_gather ( in, eye, out.filters );
 	flaring_gather ( in, eye, out.flares, out.flare );
 	hazing_gather ( in, eye, static_cast < double > ( out.light.time ), out.haze );
+	clouding_gather ( in, eye, static_cast < double > ( out.light.time ), out.clouds );
 	surrounding_gather ( in, eye, out.surrounds );
 	drawing_apart ( game, out );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );

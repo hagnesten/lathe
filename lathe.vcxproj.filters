@@ -1468,6 +1468,9 @@
     <Filter Include="src\graphics\canvas">
       <UniqueIdentifier>{FE159A6C-7DA2-06E3-1C56-A574AE51095C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\clouds">
+      <UniqueIdentifier>{40F2D917-2305-A9D7-F435-025005C5D2F4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\creases">
       <UniqueIdentifier>{0043ADAE-6332-BAEB-E710-CA6E5B7C8FDD}</UniqueIdentifier>
     </Filter>
@@ -1605,6 +1608,9 @@
     </Filter>
     <Filter Include="src\graphics\probing">
       <UniqueIdentifier>{9815C7F5-D1CC-7D4C-C19C-4469ED4E3EC8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\puffs">
+      <UniqueIdentifier>{C44F9199-251D-8CCF-B152-92D8E3D6940B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\readying">
       <UniqueIdentifier>{3A8C38FB-94E5-7BE2-BA3D-0A4C7DFA3770}</UniqueIdentifier>
@@ -3295,6 +3301,9 @@
     <Filter Include="src\play\characters">
       <UniqueIdentifier>{A44A5C61-BC78-D60C-2B81-A6501BA229C3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\clouding">
+      <UniqueIdentifier>{56A1B262-A2E1-D34B-31B8-ED629E79895B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\conductor">
       <UniqueIdentifier>{58866A93-84BD-1DB0-BAB9-82B2B55F9C04}</UniqueIdentifier>
     </Filter>
@@ -4608,6 +4617,9 @@
     </Filter>
     <Filter Include="src\tests\cloth_tests">
       <UniqueIdentifier>{6E93A0AF-C4F4-E7E8-7860-ADE8A0B94900}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\clouds_tests">
+      <UniqueIdentifier>{062BCD5F-DA17-54F8-9F7C-E5C9C370A64F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\coarsening_tests">
       <UniqueIdentifier>{9CF8179E-DDAC-32FC-C55B-CFDCCD5D4CB8}</UniqueIdentifier>
@@ -8325,6 +8337,9 @@
     <ClCompile Include="src\graphics\canvas\canvas.cpp">
       <Filter>src\graphics\canvas</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\clouds\clouds.cpp">
+      <Filter>src\graphics\clouds</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\creases\creases.cpp">
       <Filter>src\graphics\creases</Filter>
     </ClCompile>
@@ -8462,6 +8477,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\probing\probing.cpp">
       <Filter>src\graphics\probing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\puffs\puffs.cpp">
+      <Filter>src\graphics\puffs</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\readying\readying.cpp">
       <Filter>src\graphics\readying</Filter>
@@ -9888,6 +9906,9 @@
     <ClCompile Include="src\play\characters\characters.cpp">
       <Filter>src\play\characters</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\clouding\clouding.cpp">
+      <Filter>src\play\clouding</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\conductor\conductor.cpp">
       <Filter>src\play\conductor</Filter>
     </ClCompile>
@@ -11042,6 +11063,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\cloth_tests\cloth_tests.cpp">
       <Filter>src\tests\cloth_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\clouds_tests\clouds_tests.cpp">
+      <Filter>src\tests\clouds_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\coarsening_tests\coarsening_tests.cpp">
       <Filter>src\tests\coarsening_tests</Filter>
@@ -14717,6 +14741,9 @@
     <ClInclude Include="src\graphics\canvas\canvas.h">
       <Filter>src\graphics\canvas</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\clouds\clouds.h">
+      <Filter>src\graphics\clouds</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\creases\creases.h">
       <Filter>src\graphics\creases</Filter>
     </ClInclude>
@@ -14854,6 +14881,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\probing\probing.h">
       <Filter>src\graphics\probing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\puffs\puffs.h">
+      <Filter>src\graphics\puffs</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\readying\readying.h">
       <Filter>src\graphics\readying</Filter>
@@ -16343,6 +16373,9 @@
     <ClInclude Include="src\play\characters\characters.h">
       <Filter>src\play\characters</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\clouding\clouding.h">
+      <Filter>src\play\clouding</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\conductor\conductor.h">
       <Filter>src\play\conductor</Filter>
     </ClInclude>
@@ -17542,6 +17575,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\cloth_tests\cloth_tests.h">
       <Filter>src\tests\cloth_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\clouds_tests\clouds_tests.h">
+      <Filter>src\tests\clouds_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\coarsening_tests\coarsening_tests.h">
       <Filter>src\tests\coarsening_tests</Filter>

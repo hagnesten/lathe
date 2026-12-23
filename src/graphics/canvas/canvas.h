@@ -19,6 +19,7 @@
 #include "graphics/filters/filters.h"
 #include "graphics/flares/flares.h"
 #include "graphics/hazes/hazes.h"
+#include "graphics/clouds/clouds.h"
 #include "graphics/creases/creases.h"
 #include "graphics/spreading/spreading.h"
 #include "graphics/marking/marking.h"
@@ -62,6 +63,7 @@ namespace graphics {
 		stock::list < flare_item > flares;
 		flare_screen flare;
 		haze_scene haze;
+		cloud_layer clouds;
 		double moved_over = 0.0;
 		bool running = false;
 		stock::list < surround_item > surrounds;
@@ -115,6 +117,7 @@ namespace graphics {
 		filter_picture filtered;
 		flare_picture flared;
 		haze_picture hazed;
+		cloud_picture clouded;
 		streak_picture motion;
 		mirror_picture mirror;
 		gpu::bind_set drawn_set;
@@ -204,6 +207,7 @@ namespace graphics {
 		stock::list < filter_slot > filters;
 		flare_drawer flares;
 		haze_drawer hazes;
+		cloud_drawer clouds;
 		light_probe probe;
 		gpu::format format = gpu::format::RGBA8_UNORM;
 		beam_drawer beams;
@@ -250,6 +254,12 @@ namespace graphics {
 	void canvas_scene_clear ( scene_view& view );
 
 	bool canvas_scene_soften ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
+
+	bool canvas_clouds_start ( canvas& paint );
+
+	bool canvas_scene_clouds ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
+
+	bool canvas_scene_veil ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 
 	bool canvas_scene_haze ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 

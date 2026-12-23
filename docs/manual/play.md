@@ -409,6 +409,27 @@ Add a `day_3d` to the entity with the sun light, or choose Entity, 3D object, da
 
 The hour follows the play clock, so it stops with it, and the same tick always has the same sky. The scene view shows the hour play starts at. The sun is right to about a hundredth of a degree and the moon to about a third, from the short series astronomers publish for both. The moon shows the phase the sun gives it, and pales by day. When the sun is 11.5 degrees under the horizon the scene's one sun light, with its shadows, becomes the moon's, from nothing up to `moonlight` at 15 degrees, less when the moon is not full. The stars come out from 5 degrees under and are all there at 13. They are scattered at random, as many of each brightness as in the real sky, but do not form its constellations.
 
+### Clouds
+
+Add a `cloud_3d` to any entity, or choose Entity, 3D object, clouds, and clouds with depth fill a layer of the sky. The sun lights them through one another and the sky lights them from around, so they have bright edges toward the sun, gray bottoms and red undersides at dusk. They need no picture. With several, the one with the smallest stable id is used.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `color` | white | what light becomes in them |
+| `cover` | 0.5 | how much of the sky they fill: 0 is clear, 1 is overcast |
+| `uneven` | 0.5 | how far `cover` differs from place to place, which leaves banks and gaps; it does nothing at 0 and 1 |
+| `density` | 0.03 | how thick they are: a view of 1 / `density` meters loses 63% of what is behind it |
+| `ragged` | 0.5 | how torn their edges are |
+| `height` | 1500 | meters above the world's zero height at which they begin |
+| `thick` | 1000 | meters from their flat bottoms to the highest tops |
+| `size` | 2000 | meters from one large cloud to the next |
+| `reach` | 80000 | meters from the camera by which they have faded into the sky |
+| `wind` | 8 0 | meters a second they move toward +X and +Z |
+| `steps` | 64 | in how many steps each line of sight is looked through, 8 to 256; more is smoother and slower |
+| `over` | true | whether they also hide solid things inside and behind them, which draws the solid things once more; off is faster when nothing comes near them |
+
+The layer bends with a round Earth, so clouds sink to the horizon. The camera may fly through it and above it. Light that bounces on inside a cloud is estimated, not traced. The clouds follow the play clock, the same tick always has the same sky, and a `fog_3d` covers them at their distance. They are worked out at half the picture's size. See-through things count as being where the solid thing behind them is. Clouds cast no shadow on the ground, and the sky that shiny things mirror and that lights the scene stays the clear one. Flat cameras show none.
+
 ### Fog
 
 ![A wooded valley at sunrise filled with fog, thick around a church below and thinning up the hills, glowing around the sun](../media/fog.png)

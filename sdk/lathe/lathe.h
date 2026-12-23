@@ -3052,6 +3052,24 @@ namespace lathe {
 
 	};
 
+	struct cloud_3d {
+
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float cover = 0.5f;
+		float uneven = 0.5f;
+		float density = 0.03f;
+		float ragged = 0.5f;
+		float height = 1500.0f;
+		float thick = 1000.0f;
+		float size = 2000.0f;
+		float reach = 80000.0f;
+		vector2 wind = { 8.0f, 0.0f };
+		uint32_t steps = 64;
+		bool over = true;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct beam_3d {
 
 		float sun = 1.0f;

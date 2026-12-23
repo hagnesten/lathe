@@ -417,34 +417,33 @@ bool graphics::hazes_pass ( haze_drawer& drawer, gpu::commands list, gpu::pipeli
 bool graphics::hazes_draw ( haze_drawer& drawer, mesh_drawer& meshes, gpu::commands list, const scene_view& view, const float* view_projection, gpu::texture light, int32_t width, int32_t height, haze_picture& into ) {
 
 	tools::mark_scope marked ( "light in fog", tools::mark_group::PASS );
-	float constants [ MESH_DRAW_DATA / 4 ] = { };
+	float constants [ MESH_DRAW_DATA / 4 ];
 	int64_t offset = 0;
 
-	meshes.haze = &view.haze;
+	meshes_constants ( view_projection, view.eye, view.light, constants );
+	meshes.extra_bytes = hazes_bytes ( view.haze );
 
 	bool fine = meshes_lamps_write ( meshes, view_projection, view.eye, view.light, offset, constants [ 31 ] );
 
-	stock::bytes_copy ( constants, view_projection, 64 );
+	meshes.extra_bytes = 0;
 
-	for ( int32_t i = 0; i < 3; i++ ) {
+	if ( !fine )
+		return false;
 
-		constants [ 16 + i ] = view.light.sun [ i ];
-		constants [ 20 + i ] = view.light.sun_color [ i ] * view.haze.sun;
-		constants [ 24 + i ] = view.light.ambient [ i ];
-		constants [ 28 + i ] = view.eye [ i ];
+	hazes_write ( view.haze, meshes.extra );
 
-	}
+	for ( int32_t i = 0; i < 3; i++ )
+		constants [ 20 + i ] *= view.haze.sun;
 
 	constants [ 19 ] = view.haze.on ? 1.0f : 0.0f;
 	constants [ 23 ] = static_cast < float > ( view.haze.mists.count ( ) );
-	constants [ 27 ] = static_cast < float > ( meshes.haze_at / 16 );
+	constants [ 27 ] = static_cast < float > ( meshes.extra_at / 16 );
 
-	gpu::bind_set lit = fine ? meshes_lamp_set ( meshes, offset, gpu::texture ( ) ) : gpu::bind_set ( );
+	gpu::bind_set lit = meshes_lamp_set ( meshes, offset, gpu::texture ( ) );
 
 	fine = lit.value && hazes_pass ( drawer, list, drawer.march_pipeline, lit, constants, into.light, into.width, into.height, "light in fog" );
 	lit = fine ? meshes_lamp_set ( meshes, offset, into.light ) : gpu::bind_set ( );
 	fine = lit.value && hazes_pass ( drawer, list, drawer.lay_pipeline, lit, constants, light, width, height, "fog over light" );
-	meshes.haze = nullptr;
 
 	return fine;
 

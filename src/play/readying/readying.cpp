@@ -93,7 +93,7 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 	}
 
-	bool nearby = !out.filters.empty ( ) || readying_holds ( in, in.types.flare_3d ) || readying_holds ( in, in.types.beam_3d ) || readying_holds ( in, in.types.mist_3d ) || readying_holds ( in, in.types.crease_3d ) || readying_holds ( in, in.types.focus_3d ) || readying_holds ( in, in.types.motion_3d ) || readying_holds ( in, in.types.mirror_3d ) || readying_holds ( in, in.types.decal_3d );
+	bool nearby = !out.filters.empty ( ) || readying_holds ( in, in.types.flare_3d ) || readying_holds ( in, in.types.beam_3d ) || readying_holds ( in, in.types.mist_3d ) || readying_holds ( in, in.types.cloud_3d ) || readying_holds ( in, in.types.crease_3d ) || readying_holds ( in, in.types.focus_3d ) || readying_holds ( in, in.types.motion_3d ) || readying_holds ( in, in.types.mirror_3d ) || readying_holds ( in, in.types.decal_3d );
 
 	walk = world::query_walk ( );
 
@@ -113,6 +113,7 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 	out.surfaces = out.surfaces || nearby;
 
 	out.surrounds = out.surrounds || readying_holds ( in, in.types.surround_3d );
+	out.clouds = out.clouds || readying_holds ( in, in.types.cloud_3d );
 
 	if ( ( out.surfaces || out.surrounds ) && !out.samples.empty ( ) && out.samples.find ( 1 ) < 0 )
 		out.samples.push ( 1 );
@@ -136,8 +137,9 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 	stock::text words ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 	out.liquids = out.liquids || words.find ( " liquid_3d" ) >= 0;
-	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " filter_3d" ) >= 0 || words.find ( " flare_3d" ) >= 0 || words.find ( " beam_3d" ) >= 0 || words.find ( " mist_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0;
+	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " filter_3d" ) >= 0 || words.find ( " flare_3d" ) >= 0 || words.find ( " beam_3d" ) >= 0 || words.find ( " mist_3d" ) >= 0 || words.find ( " cloud_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0;
 	out.surrounds = out.surrounds || words.find ( " surround_3d" ) >= 0;
+	out.clouds = out.clouds || words.find ( " cloud_3d" ) >= 0;
 	out.decals = out.decals || words.find ( " decal_3d" ) >= 0;
 	out.reliefs = out.reliefs || words.find ( " sprite_3d" ) >= 0;
 	out.trails = out.trails || words.find ( " trail_3d" ) >= 0;

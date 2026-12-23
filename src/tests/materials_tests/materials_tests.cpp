@@ -118,6 +118,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.flares = one.flares;
 	view.flare = one.flare;
 	view.haze = one.haze;
+	view.clouds = one.clouds;
 	view.surrounds = one.surrounds;
 	view.running = one.running;
 	one.surrounds_drawn = paint.meshes.surrounds.drawn;

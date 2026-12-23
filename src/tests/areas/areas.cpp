@@ -44,6 +44,7 @@
 #include "tests/clips_tests/clips_tests.h"
 #include "tests/closure_tests/closure_tests.h"
 #include "tests/cloth_tests/cloth_tests.h"
+#include "tests/clouds_tests/clouds_tests.h"
 #include "tests/coarsening_tests/coarsening_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/coded_tests/coded_tests.h"
@@ -573,6 +574,7 @@ void tests::areas_add ( suite& into ) {
 	clips_tests ( into );
 	closure_tests ( into );
 	cloth_tests ( into );
+	clouds_tests ( into );
 	coarsening_tests ( into );
 	codec_tests ( into );
 	coded_tests ( into );
