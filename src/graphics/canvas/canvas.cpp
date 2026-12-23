@@ -1493,7 +1493,7 @@ bool graphics::canvas_lights ( canvas& paint, const flat_lighting& lighting, flo
 		layer.ambient [ c ] = lighting.ambient [ c ] * LIGHTING_HELD;
 
 	layer.target = target;
-	layer.surface = paint.normal_any || lighting.caster_count > 0 ? canvas_target ( paint, wide, high ) : -1;
+	layer.surface = paint.normal_any || lighting.caster_count > 0 ? canvas_target ( paint, size ) : -1;
 	layer.solid_first = paint.solids.vertices.count ( );
 	paint.beams.points.clear ( );
 	paint.beams.outlines.clear ( );

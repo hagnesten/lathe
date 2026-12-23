@@ -549,6 +549,29 @@ namespace lathe {
 
 	};
 
+	enum quality_3d_level : uint32_t {
+
+		QUALITY_3D_LOW = 0,
+		QUALITY_3D_MEDIUM = 1,
+		QUALITY_3D_HIGH = 2,
+		QUALITY_3D_OWN = 3
+
+	};
+
+	struct quality_3d {
+
+		uint32_t level = QUALITY_3D_HIGH;
+		float scale = 1.0f;
+		uint32_t samples = POST_3D_SUPERSAMPLE;
+		float shadows = 1.0f;
+		float detail = 1.0f;
+		bool creases = true;
+		bool mirrors = true;
+		bool focus = true;
+		bool motion = true;
+
+	};
+
 	struct resolution_3d {
 
 		float scale = 1.0f;

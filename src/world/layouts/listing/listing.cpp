@@ -170,6 +170,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::motion_3d, motion_3d ),
 	ROWS_TYPE ( lathe::detail_3d, detail_3d ),
 	ROWS_TYPE ( lathe::resolution_3d, resolution_3d ),
+	ROWS_TYPE ( lathe::quality_3d, quality_3d ),
 	ROWS_TYPE ( lathe::mirror_3d, mirror_3d ),
 	ROWS_TYPE ( lathe::material_3d, material_3d ),
 	ROWS_TYPE ( lathe::shared_value, shared_value ),

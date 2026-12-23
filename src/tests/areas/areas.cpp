@@ -318,6 +318,7 @@
 #include "tests/project_tests/project_tests.h"
 #include "tests/property_tests/property_tests.h"
 #include "tests/psd_tests/psd_tests.h"
+#include "tests/quality_tests/quality_tests.h"
 #include "tests/querying_tests/querying_tests.h"
 #include "tests/ragdoll_tests/ragdoll_tests.h"
 #include "tests/random_program_tests/random_program_tests.h"
@@ -825,6 +826,7 @@ void tests::areas_add ( suite& into ) {
 	project_tests ( into );
 	property_tests ( into );
 	psd_tests ( into );
+	quality_tests ( into );
 	querying_tests ( into );
 	ragdoll_tests ( into );
 	random_program_tests ( into );

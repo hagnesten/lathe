@@ -531,6 +531,19 @@ A camera draws as many pixels as its picture has. Add a `resolution_3d` to its e
 
 Enlarging follows the edges in the picture, so they stay smooth lines instead of steps. With `anti_aliasing` set to `temporal` the missing pixels are gathered over the last frames instead, which brings back lines and pictures too fine for the size drawn, and the size may change without starting afresh; `sharp` then does nothing. Only 3D is drawn smaller: 2D and the interface keep every pixel. `rate` looks at the time of the graphics card alone, so a game held up by its code keeps its picture; a card that cannot measure its time stays at `scale`. The Scene view always draws every pixel, and Stats in the Game view shows the share in use when it is below 1.
 
+### Quality levels
+
+One entity with a `quality_3d` sets how much every camera of the scene spends, so a player with a slower machine can turn a game down without the scene being changed. `level` picks what is drawn, and code may change it at any time, such as from an options menu:
+
+| `level` | 3D size | Most samples | Sun shadows | Far models | Left out |
+| --- | --- | --- | --- | --- | --- |
+| `low` | 0.7 | 2 | half size | 4 times coarser | creases, mirrors, focus and motion blur |
+| `medium` | 0.85 | 4 | whole | 2 times coarser | mirrors |
+| `high` | 1 | as asked | whole | as asked | nothing |
+| `own` | `scale` | `samples` | `shadows` | `detail` | what is off among `creases`, `mirrors`, `focus` and `motion` |
+
+A level only takes away: each camera keeps its own settings, and the size multiplies the `scale` of its [`resolution_3d`](#resolution). `temporal` stays as it is at every level, for it costs a single sample. What every level needs is compiled before the first frame, so changing it in play does not hold the game up beyond making pictures of the new sizes. The Scene view shows everything at any level.
+
 ### Lamps
 
 ![A ring, a capsule and a ball on plinths between a blue and an orange area light, whose shapes shine in the floor and the ball](../media/area-lights.png)

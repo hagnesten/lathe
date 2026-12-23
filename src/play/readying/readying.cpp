@@ -1,4 +1,5 @@
 #include "play/readying/readying.h"
+#include "play/quality/quality.h"
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
@@ -43,6 +44,8 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 	world::query_walk walk;
 	world::query_chunk chunk;
+	bool tiers = readying_holds ( in, in.types.quality_3d );
+	int32_t levels = tiers ? lathe::QUALITY_3D_OWN : 0;
 
 	while ( world::query_each ( in, in.types.camera_3d, walk, chunk ) ) {
 
@@ -52,10 +55,19 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 			world::cells_read ( in, chunk.ids [ r ], in.types.post_3d, post );
 
-			int32_t samples = graphics::sampling_of ( static_cast < int32_t > ( post.anti_aliasing ) );
+			for ( int32_t level = 0; level <= levels; level++ ) {
 
-			if ( out.samples.find ( samples ) < 0 )
-				out.samples.push ( samples );
+				lathe::quality_3d limits = quality_find ( in );
+
+				if ( tiers )
+					limits.level = static_cast < uint32_t > ( level );
+
+				int32_t samples = graphics::sampling_of ( quality_samples ( quality_of ( limits ), static_cast < int32_t > ( post.anti_aliasing ) ) );
+
+				if ( out.samples.find ( samples ) < 0 )
+					out.samples.push ( samples );
+
+			}
 
 		}
 

@@ -1001,6 +1001,7 @@
     <ClCompile Include="src\play\pouring\pouring.cpp" />
     <ClCompile Include="src\play\prelude\prelude.cpp" />
     <ClCompile Include="src\play\probing\probing.cpp" />
+    <ClCompile Include="src\play\quality\quality.cpp" />
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
     <ClCompile Include="src\play\reach_lines\reach_lines.cpp" />
     <ClCompile Include="src\play\readout\readout.cpp" />
@@ -1601,6 +1602,7 @@
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
     <ClCompile Include="src\tests\property_tests\property_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
+    <ClCompile Include="src\tests\quality_tests\quality_tests.cpp" />
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp" />
     <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp" />
     <ClCompile Include="src\tests\random_program_tests\random_program_tests.cpp" />
@@ -3090,6 +3092,7 @@
     <ClInclude Include="src\play\pouring\pouring.h" />
     <ClInclude Include="src\play\prelude\prelude.h" />
     <ClInclude Include="src\play\probing\probing.h" />
+    <ClInclude Include="src\play\quality\quality.h" />
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />
     <ClInclude Include="src\play\reach_lines\reach_lines.h" />
     <ClInclude Include="src\play\readout\readout.h" />
@@ -3706,6 +3709,7 @@
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
     <ClInclude Include="src\tests\property_tests\property_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
+    <ClInclude Include="src\tests\quality_tests\quality_tests.h" />
     <ClInclude Include="src\tests\querying_tests\querying_tests.h" />
     <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h" />
     <ClInclude Include="src\tests\random_program_tests\random_program_tests.h" />

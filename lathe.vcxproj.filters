@@ -3385,6 +3385,9 @@
     <Filter Include="src\play\probing">
       <UniqueIdentifier>{A21064EB-6BA2-F093-6C5A-3C3B13359351}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\quality">
+      <UniqueIdentifier>{BCA02253-DD3F-1579-A310-373561BA00A8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\ragdolling">
       <UniqueIdentifier>{9BB9A5CC-285B-1484-D3E3-13A2EBDBAB5E}</UniqueIdentifier>
     </Filter>
@@ -5346,6 +5349,9 @@
     </Filter>
     <Filter Include="src\tests\psd_tests">
       <UniqueIdentifier>{76012678-45D7-E9B0-FF20-221280807B64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\quality_tests">
+      <UniqueIdentifier>{3B7DCCC3-53CC-049E-8554-9CF07762111D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\querying_tests">
       <UniqueIdentifier>{26873FD5-1B93-E54A-504E-BD7D39633A33}</UniqueIdentifier>
@@ -9783,6 +9789,9 @@
     <ClCompile Include="src\play\probing\probing.cpp">
       <Filter>src\play\probing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\quality\quality.cpp">
+      <Filter>src\play\quality</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp">
       <Filter>src\play\ragdolling</Filter>
     </ClCompile>
@@ -11582,6 +11591,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp">
       <Filter>src\tests\psd_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\quality_tests\quality_tests.cpp">
+      <Filter>src\tests\quality_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp">
       <Filter>src\tests\querying_tests</Filter>
@@ -16046,6 +16058,9 @@
     <ClInclude Include="src\play\probing\probing.h">
       <Filter>src\play\probing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\quality\quality.h">
+      <Filter>src\play\quality</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\ragdolling\ragdolling.h">
       <Filter>src\play\ragdolling</Filter>
     </ClInclude>
@@ -17893,6 +17908,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\psd_tests\psd_tests.h">
       <Filter>src\tests\psd_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\quality_tests\quality_tests.h">
+      <Filter>src\tests\quality_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\querying_tests\querying_tests.h">
       <Filter>src\tests\querying_tests</Filter>

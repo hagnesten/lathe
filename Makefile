@@ -1035,6 +1035,7 @@ SOURCES = \
 	src/play/pouring/pouring.cpp \
 	src/play/prelude/prelude.cpp \
 	src/play/probing/probing.cpp \
+	src/play/quality/quality.cpp \
 	src/play/ragdolling/ragdolling.cpp \
 	src/play/reach_lines/reach_lines.cpp \
 	src/play/readout/readout.cpp \
@@ -1635,6 +1636,7 @@ SOURCES = \
 	src/tests/project_tests/project_tests.cpp \
 	src/tests/property_tests/property_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
+	src/tests/quality_tests/quality_tests.cpp \
 	src/tests/querying_tests/querying_tests.cpp \
 	src/tests/ragdoll_tests/ragdoll_tests.cpp \
 	src/tests/random_program_tests/random_program_tests.cpp \
@@ -3139,6 +3141,7 @@ HEADERS = \
 	src/play/pouring/pouring.h \
 	src/play/prelude/prelude.h \
 	src/play/probing/probing.h \
+	src/play/quality/quality.h \
 	src/play/ragdolling/ragdolling.h \
 	src/play/reach_lines/reach_lines.h \
 	src/play/readout/readout.h \
@@ -3755,6 +3758,7 @@ HEADERS = \
 	src/tests/project_tests/project_tests.h \
 	src/tests/property_tests/property_tests.h \
 	src/tests/psd_tests/psd_tests.h \
+	src/tests/quality_tests/quality_tests.h \
 	src/tests/querying_tests/querying_tests.h \
 	src/tests/ragdoll_tests/ragdoll_tests.h \
 	src/tests/random_program_tests/random_program_tests.h \

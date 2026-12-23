@@ -1,5 +1,6 @@
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
+#include "play/quality/quality.h"
 #include "play/decals/decals.h"
 #include "graphics/focusing/focusing.h"
 #include "play/photometry/photometry.h"
@@ -574,6 +575,7 @@ void play::drawing_meshes ( world::system_context& context ) {
 	float width = static_cast < float > ( facts.width );
 	float height = static_cast < float > ( facts.height );
 	int32_t count = drawing_seats ( in, seats );
+	lathe::quality_3d quality = quality_find ( in );
 	bool gathered = false;
 
 	if ( kept.number == 0 )
@@ -587,6 +589,7 @@ void play::drawing_meshes ( world::system_context& context ) {
 		drawing_eye eye;
 
 		drawing_eye_read ( in, seats [ i ], eye );
+		quality_eye ( quality, eye );
 
 		float left = stock::round ( stock::saturate ( eye.part [ 0 ] ) * width );
 		float top = stock::round ( stock::saturate ( eye.part [ 1 ] ) * height );
@@ -603,6 +606,7 @@ void play::drawing_meshes ( world::system_context& context ) {
 
 		gathered = true;
 		drawing_view_fill ( in, eye, wide / high, kept.standing, view );
+		quality_light ( quality, view.light );
 		view.time = facts.time;
 		view.camera = stock::hash_bytes ( &eye.camera, sizeof ( eye.camera ), kept.number );
 		output->scene ( output->given, view, left, top, wide, high );

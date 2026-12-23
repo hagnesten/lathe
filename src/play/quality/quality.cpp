@@ -1,0 +1,109 @@
+#include "play/quality/quality.h"
+#include "stock/math/scalar/scalar.h"
+#include "world/cells/cells.h"
+#include "world/queries/queries.h"
+#include "world/lines/lines.h"
+
+lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
+
+	lathe::quality_3d made;
+
+	switch ( from.level ) {
+
+		case lathe::QUALITY_3D_LOW:
+
+			made.scale = 0.7f;
+			made.samples = lathe::POST_3D_SAMPLES_2;
+			made.shadows = 0.5f;
+			made.detail = 4.0f;
+			made.creases = false;
+			made.mirrors = false;
+			made.focus = false;
+			made.motion = false;
+
+			break;
+
+		case lathe::QUALITY_3D_MEDIUM:
+
+			made.scale = 0.85f;
+			made.samples = lathe::POST_3D_SAMPLES_4;
+			made.detail = 2.0f;
+			made.mirrors = false;
+
+			break;
+
+		case lathe::QUALITY_3D_OWN: made = from; break;
+
+		default: break;
+
+	}
+
+	made.level = from.level;
+
+	return made;
+
+}
+
+lathe::quality_3d play::quality_find ( world::world& in ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	lathe::quality_3d found;
+	uint64_t best = ~0ull;
+
+	while ( world::query_each ( in, in.types.quality_3d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			uint64_t key = world::scene_key ( in, chunk.ids [ r ] );
+
+			if ( key >= best )
+				continue;
+
+			world::cells_read ( in, chunk.ids [ r ], in.types.quality_3d, found );
+			best = key;
+
+		}
+
+	}
+
+	return quality_of ( found );
+
+}
+
+int32_t play::quality_samples ( const lathe::quality_3d& limits, int32_t anti_aliasing ) {
+
+	int32_t most = static_cast < int32_t > ( stock::min < uint32_t > ( limits.samples, lathe::POST_3D_SUPERSAMPLE ) );
+
+	return anti_aliasing == POST_TEMPORAL ? anti_aliasing : stock::min ( anti_aliasing, most );
+
+}
+
+void play::quality_eye ( const lathe::quality_3d& limits, drawing_eye& eye ) {
+
+	eye.scaling.scale = stock::max ( eye.scaling.scale * stock::clamp ( limits.scale, SCALING_LEAST, 1.0f ), SCALING_LEAST );
+	eye.post.anti_aliasing = quality_samples ( limits, eye.post.anti_aliasing );
+	eye.detail.error *= stock::clamp ( limits.detail, 1.0f, 64.0f );
+
+	if ( !limits.creases )
+		eye.post.crease.strength = 0.0f;
+
+	if ( !limits.mirrors )
+		eye.post.mirror.strength = 0.0f;
+
+	if ( !limits.focus )
+		eye.post.focus.scale = 0.0f;
+
+	if ( !limits.motion )
+		eye.post.motion.shutter = 0.0f;
+
+}
+
+void play::quality_light ( const lathe::quality_3d& limits, graphics::mesh_light& light ) {
+
+	int32_t size = static_cast < int32_t > ( static_cast < float > ( light.ring_size ) * stock::clamp ( limits.shadows, 0.0f, 1.0f ) );
+
+	light.sun_shadows = light.sun_shadows && size > 0;
+	light.ring_size = stock::min ( stock::max ( size, QUALITY_RING_LEAST ), light.ring_size );
+
+}

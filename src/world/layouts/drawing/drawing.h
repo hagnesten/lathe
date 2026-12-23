@@ -20,6 +20,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::post_3d_anti_aliasing > [ ] = { "aliased", "samples_2", "samples_4", "samples_8", "supersample", "temporal" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::quality_3d_level > [ ] = { "low", "medium", "high", "own" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::sprite_3d_facing > [ ] = { "flat", "camera", "upright" };
 
 	template < >
@@ -291,6 +294,21 @@ namespace world {
 
 		ROWS_FIELD ( lathe::detail_3d, error, .least = 0.0, .most = 64.0, .tip = "Pixels the surface of a far model may be off before a finer level of it is drawn; 0 always draws every triangle" ),
 		ROWS_FIELD ( lathe::detail_3d, fade, .least = 0.0, .most = 1.0, .tip = "How long one level fades into the next, as a share of the distance; 0 switches at once" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::quality_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::quality_3d, level, .names = rows_names < lathe::quality_3d_level > ( ), .tip = "How much every camera spends; high draws all that is asked for, and own follows the fields below" ),
+		ROWS_FIELD ( lathe::quality_3d, scale, .least = 0.25, .most = 1.0, .tip = "Own: multiplies the size each camera draws 3D at" ),
+		ROWS_FIELD ( lathe::quality_3d, samples, .names = rows_names < lathe::post_3d_anti_aliasing > ( ), .tip = "Own: the most samples a pixel takes; temporal is left as it is" ),
+		ROWS_FIELD ( lathe::quality_3d, shadows, .least = 0.0, .most = 1.0, .tip = "Own: share of the size of the sun's shadow pictures; 0 draws none" ),
+		ROWS_FIELD ( lathe::quality_3d, detail, .least = 1.0, .most = 64.0, .tip = "Own: how many times further off the surface of a far model may be" ),
+		ROWS_FIELD ( lathe::quality_3d, creases, .tip = "Own: whether cameras darken creases" ),
+		ROWS_FIELD ( lathe::quality_3d, mirrors, .tip = "Own: whether surfaces mirror what the camera sees" ),
+		ROWS_FIELD ( lathe::quality_3d, focus, .tip = "Own: whether what is out of focus blurs" ),
+		ROWS_FIELD ( lathe::quality_3d, motion, .tip = "Own: whether what moves blurs" )
 
 	};
 
