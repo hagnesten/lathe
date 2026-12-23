@@ -273,15 +273,21 @@ bool code::constants_value ( translation& t, int32_t start, bool atom, operand& 
 
 	operand value = convert_value ( t, atom ? expressions_binary ( t, CONSTANTS_ATOM_LEVEL ) : expressions_conditional ( t ) );
 
-	made.size = scopes_size ( t, value.type );
-	lower_store ( t, trial.address, convert_materialize ( t, value ) );
+	bool scalar = types_is_scalar ( t.types, value.type );
+
+	if ( scalar ) {
+
+		made.size = scopes_size ( t, value.type );
+		lower_store ( t, trial.address, convert_materialize ( t, value ) );
+
+	}
 
 	bool closed = constants_close ( t, trial, -1, made );
 
 	if ( expressions_is_bad ( value ) )
 		out = value;
 
-	if ( !closed || expressions_is_bad ( value ) )
+	if ( !closed || !scalar || expressions_is_bad ( value ) )
 		return false;
 
 	int64_t bits [ 2 ] = { 0, 0 };

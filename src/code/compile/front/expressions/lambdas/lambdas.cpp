@@ -422,7 +422,10 @@ code::operand code::expressions_lambda ( translation& t ) {
 	t.current = outside;
 	lambdas_complete ( t, record_index );
 
-	if ( t.previewing && t.quiet_failures == failures ) {
+	if ( t.quiet > 0 && t.quiet_failures != failures )
+		return expressions_bad ( );
+
+	if ( ( t.previewing || owner >= 0 ) && t.quiet_failures == failures ) {
 
 		previewed_lambda& seen = t.previewed.emplace ( );
 

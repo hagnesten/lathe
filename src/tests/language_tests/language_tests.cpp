@@ -1399,6 +1399,35 @@ void tests::conversion_functions_beside_explicit_constructors ( check& report ) 
 
 }
 
+void tests::generic_lambdas_reach_members_around_them ( check& report ) {
+
+	language_runs ( R"(
+		template < int... at > struct places { };
+		struct pair {
+			int a = 0, b = 4;
+			template < int at > constexpr const int& get ( ) const { if constexpr ( at == 0 ) return a; else return b; }
+			constexpr bool has ( int wanted ) const {
+				const bool found = [ & ] < int... at > ( places < at... > ) { return ( ( get < at > ( ) == wanted ) || ... || false ); } ( places < 0, 1 > { } );
+				return found;
+			}
+		};
+		template < class type > struct around {
+			type one;
+			constexpr int count ( ) const {
+				const bool some = [ & ] < int... at > ( places < at... > ) { return ( ( one.template get < at > ( ) == 4 ) || ... || false ); } ( places < 0, 1 > { } );
+				const auto next = [ & ] < int... at > ( places < at... > ) { return ( ( some ? at + 1 : 0 ) + ... ); };
+				return next ( places < 0, 1 > { } );
+			}
+		};
+		int failed ( ) {
+			pair one;
+			around < pair > two { };
+			return one.has ( 4 ) && !one.has ( 9 ) && two.count ( ) == 3 ? 0 : 1;
+		}
+	)", "[expr.prim.lambda.capture] a generic lambda captures this for a member template, and a const bool set by one is no constant", report );
+
+}
+
 void tests::packs_expand_inside_packs ( check& report ) {
 
 	language_runs ( R"(
@@ -1511,6 +1540,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "constant_pointers_are_known_while_compiling", constant_pointers_are_known_while_compiling );
 	into.add ( "default_values_start_from_zero", default_values_start_from_zero );
 	into.add ( "conversion_functions_beside_explicit_constructors", conversion_functions_beside_explicit_constructors );
+	into.add ( "generic_lambdas_reach_members_around_them", generic_lambdas_reach_members_around_them );
 	into.add ( "packs_expand_inside_packs", packs_expand_inside_packs );
 	into.add ( "lambdas_outside_functions_are_one_each", lambdas_outside_functions_are_one_each );
 

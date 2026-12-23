@@ -23,6 +23,8 @@ namespace code {
 
 	int32_t captures_this_type ( const translation& t, int32_t emission_index );
 
+	bool captures_uses_object ( const translation& t, int32_t found );
+
 	void captures_ahead ( translation& t, int32_t record_index, int32_t first, int32_t end, int32_t capture_default, const declarator& named );
 
 	void captures_store ( translation& t, const capture& given, int32_t address, int32_t place );

@@ -237,6 +237,29 @@ int32_t code::captures_this_type ( const translation& t, int32_t emission_index 
 
 }
 
+bool code::captures_uses_object ( const translation& t, int32_t found ) {
+
+	const symbol first = t.symbols [ found ];
+
+	if ( t.scopes [ first.scope ].kind != scope_kind::RECORD )
+		return false;
+
+	for ( int32_t walk = found; walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( one.scope != first.scope || one.name != first.name )
+			continue;
+
+		if ( one.kind == symbol_kind::FIELD || ( one.kind == symbol_kind::FUNCTION && ( t.functions [ one.entity ].flags & FUNCTION_STATIC ) == 0 ) || ( one.kind == symbol_kind::TEMPLATE && t.templates [ one.entity ].is_function ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 void code::captures_ahead ( translation& t, int32_t record_index, int32_t first, int32_t end, int32_t capture_default, const declarator& named ) {
 
 	bool needs_this = false;
@@ -259,7 +282,7 @@ void code::captures_ahead ( translation& t, int32_t record_index, int32_t first,
 		const symbol seen = t.symbols [ found ];
 		bool pack = seen.kind == symbol_kind::PARAMETER_PACK;
 
-		needs_this = needs_this || ( ( seen.kind == symbol_kind::FIELD || seen.kind == symbol_kind::FUNCTION ) && t.scopes [ seen.scope ].kind == scope_kind::RECORD );
+		needs_this = needs_this || captures_uses_object ( t, found );
 
 		if ( !pack && seen.kind != symbol_kind::VARIABLE )
 			continue;
@@ -284,6 +307,8 @@ void code::captures_ahead ( translation& t, int32_t record_index, int32_t first,
 
 	if ( needs_this && captures_this_type ( t, t.emit ) != 0 )
 		captures_object ( t, record_index, t.emit, false, first );
+	else if ( needs_this && t.quiet > 0 && t.emit >= 0 && t.emissions [ t.emit ].trial )
+		read_problem ( t, first, "this is not a constant" );
 
 }
 
