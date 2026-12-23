@@ -6,6 +6,7 @@
 #include "animation/skeletal/variants/variants.h"
 #include "animation/skeletal/wiring/wiring.h"
 #include "models/loading/loading.h"
+#include "models/outfits/joining/joining.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/math/scalar/scalar.h"
@@ -104,7 +105,9 @@ stock::text animation::shelf_full ( const char* path ) {
 
 stock::text animation::shelf_beside ( const stock::text& path, const char* ending ) {
 
-	return stock::path_join ( stock::path_parent ( path ), stock::writer ( ).add ( stock::path_stem ( path ) ).add ( ending ).take ( ) );
+	stock::text bare = models::outfits_bare ( path );
+
+	return stock::path_join ( stock::path_parent ( bare ), stock::writer ( ).add ( stock::path_stem ( bare ) ).add ( ending ).take ( ) );
 
 }
 
@@ -323,6 +326,9 @@ bool animation::shelf_model_load ( shelf_model& made ) {
 
 	models::model data;
 	stock::list < stock::transform > places;
+
+	if ( models::outfits_is ( made.full ) && models::outfits_file ( models::outfits_bare ( made.full ), made.outfit, made.outfit_problem ) )
+		models::outfits_worn ( made.outfit, models::outfits_words ( made.full ), made.worn, made.outfit_problem );
 
 	if ( !models::model_load ( made.full, data, made.problem ) )
 		return false;
@@ -638,7 +644,7 @@ void animation::shelf_forget ( const char* path ) {
 
 	auto rests_on = [ & ] ( const shelf_model& one ) {
 
-		bool found = named ( one ) || one.body_full == full || one.motions_full == full || one.flesh_full == full;
+		bool found = named ( one ) || models::outfits_rests_on ( one.full, full ) || one.body_full == full || one.motions_full == full || one.flesh_full == full;
 
 		for ( const stock::text& borrowed : one.body.borrowed )
 			found = found || shelf_full ( borrowed.get ( ) ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".body" ) == full || shelf_beside ( shelf_full ( borrowed.get ( ) ), ".motions" ) == full;
@@ -662,6 +668,24 @@ void animation::shelf_forget ( const char* path ) {
 		return found;
 
 	} );
+
+}
+
+void animation::shelf_spare ( const stock::list < stock::text >& worn ) {
+
+	stock::spin_hold held ( shelf_now.guard );
+
+	if ( !shelf_now.open || shelf_now.open->models.count ( ) < SHELF_MODELS_FULL )
+		return;
+
+	shelf& kept = *shelf_now.open;
+	auto idle = [ & ] ( const shelf_model& one ) { return models::outfits_is ( one.path ) && !worn.has ( one.path ); };
+
+	shelf_remove ( kept.ragdolls, [ & ] ( const shelf_ragdoll& one ) { return idle ( *one.model ); } );
+	shelf_remove ( kept.wirings, [ & ] ( const shelf_wiring& one ) { return one.model && idle ( *one.model ); } );
+	shelf_remove ( kept.rovings, [ & ] ( const shelf_roving& one ) { return idle ( *one.model ); } );
+	shelf_remove ( kept.stances, [ & ] ( const shelf_stances& one ) { return one.model && idle ( *one.model ); } );
+	shelf_remove ( kept.models, idle );
 
 }
 

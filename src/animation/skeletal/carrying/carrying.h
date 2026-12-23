@@ -10,6 +10,8 @@ namespace animation {
 
 	void carrying_model ( const stock::text& root, const stock::text& path, stock::list < stock::text >& out );
 
+	void carrying_outfit ( const stock::text& root, const stock::text& path, stock::list < stock::text >& out );
+
 	void carrying_machine ( const stock::text& root, const stock::text& path, stock::list < stock::text >& out );
 
 	void carrying_add ( const stock::text& path, stock::list < stock::text >& out );

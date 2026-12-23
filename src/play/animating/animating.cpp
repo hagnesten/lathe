@@ -9,6 +9,7 @@
 #include "play/tying/tying.h"
 #include "play/sloshing/sloshing.h"
 #include "play/swaying/swaying.h"
+#include "play/wearing/wearing.h"
 #include "play/ragdolling/ragdolling.h"
 #include "play/stepping/stepping.h"
 #include "animation/reaching/reaching.h"
@@ -109,6 +110,7 @@ void play::animating_tick ( world::system_context& context ) {
 	animating_clips ( in, step );
 	animation::posing_tick ( in, static_cast < float > ( step ) );
 	animation::reaching_solve_all ( in );
+	wearing_tick ( in );
 	pacing_tick ( in );
 	roving_tick ( in, static_cast < float > ( step ) );
 	characters_tick ( in, static_cast < float > ( step ) );

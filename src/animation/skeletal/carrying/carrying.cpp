@@ -3,6 +3,7 @@
 #include "animation/skeletal/machines/machines.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "content/kinds/kinds.h"
+#include "models/outfits/joining/joining.h"
 #include "os/files/files/files.h"
 #include "stock/strings/paths/paths.h"
 
@@ -11,7 +12,7 @@ void animation::carrying_files ( const stock::text& root, const stock::text& pat
 	content::asset_kind kind = content::kinds_of ( path );
 
 	if ( kind == content::asset_kind::MODEL )
-		carrying_model ( root, path, out );
+		carrying_model ( root, models::outfits_bare ( path ), out );
 
 	if ( kind == content::asset_kind::MACHINE )
 		carrying_machine ( root, path, out );
@@ -25,6 +26,9 @@ void animation::carrying_model ( const stock::text& root, const stock::text& pat
 	stock::list < stock::text > borrowed;
 	stock::list < uint8_t > bytes;
 
+	if ( models::outfits_is ( path ) )
+		carrying_outfit ( root, path, out );
+
 	for ( const stock::text& one : beside )
 		if ( os::file_exists ( stock::path_join ( root, one ) ) )
 			carrying_add ( one, out );
@@ -37,6 +41,24 @@ void animation::carrying_model ( const stock::text& root, const stock::text& pat
 
 	for ( const stock::text& one : borrowed )
 		carrying_add ( one, out );
+
+}
+
+void animation::carrying_outfit ( const stock::text& root, const stock::text& path, stock::list < stock::text >& out ) {
+
+	stock::text folder = stock::path_parent ( path );
+	models::outfit of;
+	stock::text why;
+
+	if ( !models::outfits_file ( stock::path_join ( root, path ), of, why ) )
+		return;
+
+	carrying_add ( stock::path_join ( folder, of.body ), out );
+
+	for ( const models::outfit_slot& slot : of.slots )
+		for ( const models::outfit_choice& choice : slot.choices )
+			if ( !choice.model.empty ( ) )
+				carrying_add ( stock::path_join ( folder, choice.model ), out );
 
 }
 

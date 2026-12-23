@@ -8,6 +8,8 @@
 #include "stock/math/vectors/vectors.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
+#include "models/outfits/listing/listing.h"
+#include "models/outfits/wearing/wearing.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/anatomy/anatomy.h"
 #include "animation/skeletal/touching/touching.h"
@@ -18,6 +20,7 @@
 #include "animation/skeletal/motions/motions.h"
 
 #define SHELF_MODELS_MOST 256
+#define SHELF_MODELS_FULL 192
 #define SHELF_MACHINES_MOST 256
 #define SHELF_RAGDOLLS_MOST 256
 #define SHELF_WIRINGS_MOST 256
@@ -78,6 +81,9 @@ namespace animation {
 		stock::text flesh_full;
 		uint64_t flesh_stamp = 0;
 		stock::text flesh_problem;
+		models::outfit outfit;
+		models::outfit_worn worn;
+		stock::text outfit_problem;
 
 	};
 
@@ -206,6 +212,8 @@ namespace animation {
 	}
 
 	void shelf_forget ( const char* path );
+
+	void shelf_spare ( const stock::list < stock::text >& worn );
 
 	bool shelf_refresh ( const char* path );
 

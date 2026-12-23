@@ -20,6 +20,7 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/paths/paths.h"
 #include "models/loading/loading.h"
+#include "models/outfits/joining/joining.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/strings/writer/writer.h"
 #include "gpu/device/device.h"
@@ -784,20 +785,40 @@ gpu::bind_set graphics::meshes_item_set ( mesh_drawer& drawer, const mesh_item& 
 
 int32_t graphics::meshes_file ( mesh_drawer& drawer, stock::name path ) {
 
-	for ( int32_t i = 0; i < drawer.files.count ( ); i++ )
-		if ( drawer.files [ i ].path == path )
-			return drawer.files [ i ].failed ? -1 : i;
+	for ( int32_t i = 0; i < drawer.files.count ( ); i++ ) {
 
-	if ( path.empty ( ) || drawer.files.count ( ) >= MESH_FILES_MOST )
+		if ( !( drawer.files [ i ].path == path ) )
+			continue;
+
+		drawer.files [ i ].used = drawer.turn;
+
+		return drawer.files [ i ].failed ? -1 : i;
+
+	}
+
+	int32_t at = drawer.files.count ( ) < MESH_FILES_MOST ? drawer.files.count ( ) : meshes_file_spare ( drawer );
+
+	if ( path.empty ( ) || at < 0 )
 		return -1;
 
 	mesh_model_slot made;
 
 	made.path = path;
+	made.used = drawer.turn;
 	meshes_file_fill ( drawer, made );
-	drawer.files.push ( stock::move ( made ) );
 
-	return drawer.files.back ( ).failed ? -1 : drawer.files.count ( ) - 1;
+	if ( at < drawer.files.count ( ) ) {
+
+		meshes_file_drop ( drawer, drawer.files [ at ] );
+		drawer.files [ at ] = stock::move ( made );
+
+	} else {
+
+		drawer.files.push ( stock::move ( made ) );
+
+	}
+
+	return drawer.files [ at ].failed ? -1 : at;
 
 }
 
@@ -852,6 +873,33 @@ void graphics::meshes_file_flesh ( mesh_drawer& drawer, mesh_model_slot& made ) 
 
 }
 
+void graphics::meshes_file_drop ( mesh_drawer& drawer, mesh_model_slot& one ) {
+
+	if ( one.points.value )
+		gpu::buffer_destroy ( drawer.on, one.points );
+
+	if ( one.indices.value )
+		gpu::buffer_destroy ( drawer.on, one.indices );
+
+	skinning_file_drop ( drawer.skinned, one.skinning );
+
+	for ( gpu::texture& picture : one.pictures )
+		meshes_picture_drop ( drawer, picture );
+
+}
+
+int32_t graphics::meshes_file_spare ( const mesh_drawer& drawer ) {
+
+	int32_t found = -1;
+
+	for ( int32_t i = 0; i < drawer.files.count ( ); i++ )
+		if ( drawer.files [ i ].used < drawer.turn && models::outfits_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) && ( found < 0 || drawer.files [ i ].used < drawer.files [ found ].used ) )
+			found = i;
+
+	return found;
+
+}
+
 int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path ) {
 
 	stock::text wanted = stock::path_normalize ( path );
@@ -861,19 +909,10 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 
 		stock::text full = stock::path_normalize ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
 
-		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) )
+		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) && !models::outfits_rests_on ( full, wanted ) )
 			continue;
 
-		if ( one.points.value )
-			gpu::buffer_destroy ( drawer.on, one.points );
-
-		if ( one.indices.value )
-			gpu::buffer_destroy ( drawer.on, one.indices );
-
-		skinning_file_drop ( drawer.skinned, one.skinning );
-
-		for ( gpu::texture& picture : one.pictures )
-			meshes_picture_drop ( drawer, picture );
+		meshes_file_drop ( drawer, one );
 
 		mesh_model_slot fresh;
 

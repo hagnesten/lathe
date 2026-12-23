@@ -891,6 +891,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	paint.meshes.packs = paint.packs;
 	paint.meshes.shared.clear ( );
 	paint.meshes.wind = wind_state ( );
+	paint.meshes.turn++;
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
 

@@ -258,7 +258,7 @@ void tests::content_double_click_names_the_file ( check& report ) {
 
 	const content_opening openings [ ] = {
 		{ "scene", "scene_open path=" }, { "cpp", "code_edit file=" }, { "h", "code_edit file=" }, { "shade", "code_edit file=" }, { "steps", "code_edit file=" }, { "replay", "play_watch path=" },
-		{ "gltf", "entity_create_model path=" }, { "glb", "entity_create_model path=" }, { "obj", "entity_create_model path=" }, { "fbx", "entity_create_model path=" },
+		{ "gltf", "entity_create_model path=" }, { "glb", "entity_create_model path=" }, { "obj", "entity_create_model path=" }, { "fbx", "entity_create_model path=" }, { "outfit", "entity_create_model path=" },
 		{ "dae", "entity_create_model path=" }, { "3ds", "entity_create_model path=" }, { "dxf", "entity_create_model path=" }, { "stl", "entity_create_model path=" }, { "ply", "entity_create_model path=" },
 		{ "usd", "entity_create_model path=" }, { "usda", "entity_create_model path=" }, { "usdc", "entity_create_model path=" }, { "usdz", "entity_create_model path=" }, { "abc", "entity_create_model path=" },
 		{ "gif", "entity_create_sheet path=" }, { "json", "entity_create_sheet path=" }, { "ase", "entity_create_sheet path=" }, { "aseprite", "entity_create_sheet path=" }, { "psd", "entity_create_layers path=" }, { "psb", "entity_create_layers path=" },
@@ -293,7 +293,7 @@ void tests::content_double_click_names_the_file ( check& report ) {
 	for ( const content::kind_ending& one : content::kinds_endings )
 		opening += !workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( one.ending ).take ( ) ).empty ( );
 
-	report.same ( opening, 39, "no other picture, model, sound, font, map, motion or material file opens with one" );
+	report.same ( opening, 40, "no other picture, model, outfit, sound, font, map, motion or material file opens with one" );
 
 	for ( const char* ending : closed )
 		report.expect ( workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( ending ).take ( ) ).empty ( ), stock::writer ( ).add ( "a ." ).add ( ending ).add ( " file is only picked" ).take ( ).get ( ) );

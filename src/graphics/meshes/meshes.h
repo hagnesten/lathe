@@ -370,6 +370,7 @@ namespace graphics {
 		uint64_t lamp_keys [ MESH_LAMP_TILES ] = { };
 		int32_t shadow_draws = 0;
 		uint64_t loads = 0;
+		int64_t turn = 0;
 		gpu::buffer points;
 		gpu::buffer indices;
 		bool filled = false;
@@ -443,6 +444,10 @@ namespace graphics {
 	int32_t meshes_file ( mesh_drawer& drawer, stock::name path );
 
 	void meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made );
+
+	void meshes_file_drop ( mesh_drawer& drawer, mesh_model_slot& one );
+
+	int32_t meshes_file_spare ( const mesh_drawer& drawer );
 
 	int32_t meshes_reload ( mesh_drawer& drawer, const stock::text& path );
 

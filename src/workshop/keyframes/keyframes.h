@@ -168,6 +168,8 @@ namespace workshop {
 		doll_sheet doll;
 		int32_t body_part = 0;
 		bool body_browse = false;
+		bool outfit_open = false;
+		stock::text outfit_browse;
 		face_sheet face;
 		stock::text fit;
 

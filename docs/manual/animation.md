@@ -368,6 +368,63 @@ The picture is `lathe --editor --project Walker.project --scene bend.scene --vie
 - A character with flesh has the points around its bent joints corrected on the processor for every pose drawn, as with morph targets. Leave it out for crowds.
 - `flesh_remove id=@N` deletes the file. Making and removing are each one step, and undo brings the file back to the last byte.
 
+## Outfits
+
+An outfit dresses one body in other models, changes its shape and colors it, and draws the result as one model with one picture. A character's model is then an `.outfit` file instead of a `.glb`; its clips, state machine, ragdoll and everything else on this page go on working, since the skeleton is the body's.
+
+```json
+{
+	"body": "hero.glb",
+	"page": 2048,
+	"slots": [
+		{ "name": "Hat", "usual": "Cap", "choices": [
+			{ "name": "Cap", "model": "hats/cap.glb", "hides": [ "Hair" ] },
+			{ "name": "Hood", "model": "hats/hood.glb", "hides": [ "Hair", "Ears" ] }
+		] }
+	],
+	"shapes": [ { "name": "Belly", "usual": 0, "low": 0, "high": 1 } ],
+	"tints": [ { "name": "Skin", "materials": [ "Skin", "Lips" ], "usual": "c08a5e" } ]
+}
+```
+
+| Part | Meaning |
+| --- | --- |
+| `body` | the model all else is worn over; its path, like those of the pieces, starts at the outfit's folder |
+| `page` | the widest the shared picture gets, in pixels, 64 to 4096 and doubling; 2048 if not given |
+| `slots` | places something is worn, one choice at a time or none. `hides` names the materials not drawn while a choice is worn, so skin does not show through a sleeve; a choice without a `model` only hides |
+| `shapes` | morph targets set for good, on the body and on every piece that has targets of the same name. `morphs` names them; without it, the one with the shape's own name |
+| `tints` | a color that materials on the body and the pieces are multiplied by. `materials` names them; without it, the one with the tint's own name |
+| `usual` | what is worn, how far a shape goes or which color it has where a character does not say otherwise |
+
+A name belongs to one slot, shape or tint only. What a character wears that is not usual is part of its model's path, `art/hero.outfit?Hat=Hood&Belly=0.400`, so it is saved, copied, undone and rewound with the scene, and characters that wear the same share one model.
+
+A piece is a model made over the same body: its joints are found on the body by their names, and joints of its own, a feather on a cap, are added below the ones they hang from. A piece without a skin goes with the joint it is placed under.
+
+Everything solid is drawn with one picture, and one call where it is all single-sided; see-through materials keep their own. A picture that repeats over its surface is laid down as often as the surface repeats it, up to four times each way; one that repeats more keeps a picture of its own.
+
+**Component › Outfit** makes one around the selected character's model. The inspector then lists the slots, shapes and tints below the model's path; what is picked changes this character alone, and **Keep as usual** writes it to the file for all. **Edit** shows what the file offers: **Add...** picks a model for a slot, and the fields below name new slots, shapes and tints.
+
+| Action | What it does |
+| --- | --- |
+| `outfit_new id=@N` | Makes an outfit beside the character's model and gives it to the character |
+| `outfit_wear id=@N name= value=` | Changes what is in a slot, how far a shape goes or a tint's color, for this character; an empty `value` leaves a slot bare |
+| `outfit_usual id=@N` | Makes what it wears the outfit's usual |
+| `outfit_piece id=@N slot= choice= model= hides=` | Adds a choice to a slot or changes it |
+| `outfit_shape id=@N name= morphs= usual= low= high=` | Adds a shape or changes it |
+| `outfit_tint id=@N name= materials= usual=` | Adds a tint or changes it |
+| `outfit_remove id=@N name= choice=` | Takes out a slot, a shape, a tint or one choice |
+| `outfit_read id=@N` | Gives the outfit and what is worn as JSON |
+
+Each is one step to undo. A game changes clothes with a `wear_3d` on the character:
+
+```cpp
+wear.wear ( "Hat", "Hood" );
+wear.shape ( "Belly", 0.4f );
+wear.tint ( "Skin", 0x8d5a3cu );
+```
+
+It holds 32 names, and what is not named stays as the scene has it. In a networked game the server sets it on an entity with a `net_entity`, and every player sees it worn. A new look is put together from its files when it is first drawn, which takes longer than a frame for large models; change clothes behind a menu or a fade.
+
 ## 3D clips
 A glTF file's `animations` and an FBX file's animation stacks (takes) are the model's clips, each with its name and length. A clip is a list of channels; each moves one node's translation, rotation or scale, or one mesh node's morph weights, with keys of one kind:
 

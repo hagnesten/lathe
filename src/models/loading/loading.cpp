@@ -14,6 +14,8 @@
 #include "models/usd/reading/reading.h"
 #include "content/cooking/serving/serving.h"
 #include "content/packs/mounting/mounting.h"
+#include "models/outfits/joining/joining.h"
+#include "models/outfits/wearing/wearing.h"
 #include "tools/profiler/marks/marks.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
@@ -24,7 +26,7 @@ bool models::loading_known ( const stock::text& path ) {
 
 	stock::text ending = stock::path_extension ( path );
 
-	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || stock::equal_folded ( ending.get ( ), "abc" ) || usd_is ( ending );
+	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || stock::equal_folded ( ending.get ( ), "abc" ) || usd_is ( ending ) || outfits_is ( path );
 
 }
 
@@ -67,6 +69,9 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 
 	stock::text ending = stock::path_extension ( path );
 
+	if ( outfits_is ( path ) )
+		return outfits_load ( path, out, why );
+
 	if ( stock::equal_folded ( ending.get ( ), "obj" ) )
 		return obj_load ( path, out, why );
 
@@ -98,7 +103,7 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 		return gltf_load ( path, out, why );
 
 	out = model ( );
-	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .stl, .ply, .abc, .usd, .usda, .usdc and .usdz files, not " ).add ( stock::path_name ( path ) ).take ( );
+	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .stl, .ply, .abc, .usd, .usda, .usdc, .usdz and .outfit files, not " ).add ( stock::path_name ( path ) ).take ( );
 
 	return false;
 
@@ -125,5 +130,8 @@ void models::loading_side_files ( const stock::text& path, stock::list < stock::
 
 	if ( usd_is ( stock::path_extension ( path ) ) )
 		usd_side_files ( path, out );
+
+	if ( outfits_is ( path ) )
+		outfits_side_files ( path, out );
 
 }

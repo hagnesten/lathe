@@ -1774,6 +1774,21 @@
     <Filter Include="src\models\obj">
       <UniqueIdentifier>{E751D699-BE05-3942-1A18-8678C7A80A12}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\outfits">
+      <UniqueIdentifier>{58B2A7B5-8840-47DA-1518-708A9C415C1B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\outfits\joining">
+      <UniqueIdentifier>{1902CDDF-C0E4-0394-B15D-C3653FA35F16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\outfits\listing">
+      <UniqueIdentifier>{ED78BE67-3D84-C49E-E11A-E94F7DE7DB29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\outfits\paging">
+      <UniqueIdentifier>{9B3D5A56-50E1-2714-79F9-9361C7A51571}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\outfits\wearing">
+      <UniqueIdentifier>{B8CD718E-3D5F-502B-76D4-C59E50056456}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\painting">
       <UniqueIdentifier>{7A6CC3B6-C78A-336B-9953-E4BB20E6996D}</UniqueIdentifier>
     </Filter>
@@ -2898,6 +2913,9 @@
     </Filter>
     <Filter Include="src\play\watching">
       <UniqueIdentifier>{D6C06E55-141B-33FE-1B44-B4AB9384E3F8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\wearing">
+      <UniqueIdentifier>{A80807AF-43C4-97BB-80F9-2D09C55158F9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\wiring">
       <UniqueIdentifier>{76F087C3-0B6A-90C7-213A-A6497F834D31}</UniqueIdentifier>
@@ -4384,6 +4402,9 @@
     <Filter Include="src\tests\osc_tests">
       <UniqueIdentifier>{9E8DA2BC-FE52-4596-573D-5D43F4091F19}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\outfits_tests">
+      <UniqueIdentifier>{748294F2-9FC4-FE2C-70DE-EC4691CDF5B3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\outlining_tests">
       <UniqueIdentifier>{0C99A795-929B-B941-C09D-19973292ACC4}</UniqueIdentifier>
     </Filter>
@@ -5266,6 +5287,9 @@
     <Filter Include="src\workshop\ordering">
       <UniqueIdentifier>{5FFCCA37-80AD-46DB-EF19-5D20DCA9719F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\outfitting">
+      <UniqueIdentifier>{17DC8E9B-6734-1714-7F13-4B6C8F7B703C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\overlaying">
       <UniqueIdentifier>{24D803C2-B73C-C249-3EB8-011382FF4030}</UniqueIdentifier>
     </Filter>
@@ -5562,6 +5586,9 @@
     </Filter>
     <Filter Include="src\workshop\views\new_scene">
       <UniqueIdentifier>{46D666F4-3508-2867-4829-4A71AB8F3A4E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\outfit">
+      <UniqueIdentifier>{5B4A63F4-99F9-55AC-BED8-943CDD8AC4A4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\output">
       <UniqueIdentifier>{393E4736-8602-2057-CEAB-FACBF53EDBF8}</UniqueIdentifier>
@@ -7356,6 +7383,18 @@
     <ClCompile Include="src\models\obj\obj.cpp">
       <Filter>src\models\obj</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\outfits\joining\joining.cpp">
+      <Filter>src\models\outfits\joining</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\outfits\listing\listing.cpp">
+      <Filter>src\models\outfits\listing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\outfits\paging\paging.cpp">
+      <Filter>src\models\outfits\paging</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\outfits\wearing\wearing.cpp">
+      <Filter>src\models\outfits\wearing</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\painting\painting.cpp">
       <Filter>src\models\painting</Filter>
     </ClCompile>
@@ -8294,6 +8333,9 @@
     </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
       <Filter>src\play\watching</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\wearing\wearing.cpp">
+      <Filter>src\play\wearing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\wiring\wiring.cpp">
       <Filter>src\play\wiring</Filter>
@@ -9621,6 +9663,9 @@
     <ClCompile Include="src\tests\osc_tests\osc_tests.cpp">
       <Filter>src\tests\osc_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\outfits_tests\outfits_tests.cpp">
+      <Filter>src\tests\outfits_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\outlining_tests\outlining_tests.cpp">
       <Filter>src\tests\outlining_tests</Filter>
     </ClCompile>
@@ -10485,6 +10530,9 @@
     <ClCompile Include="src\workshop\ordering\ordering.cpp">
       <Filter>src\workshop\ordering</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\outfitting\outfitting.cpp">
+      <Filter>src\workshop\outfitting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\overlaying\overlaying.cpp">
       <Filter>src\workshop\overlaying</Filter>
     </ClCompile>
@@ -10775,6 +10823,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp">
       <Filter>src\workshop\views\new_scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\outfit\outfit.cpp">
+      <Filter>src\workshop\views\outfit</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\output\output.cpp">
       <Filter>src\workshop\views\output</Filter>
@@ -12545,6 +12596,18 @@
     <ClInclude Include="src\models\obj\obj.h">
       <Filter>src\models\obj</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\outfits\joining\joining.h">
+      <Filter>src\models\outfits\joining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\outfits\listing\listing.h">
+      <Filter>src\models\outfits\listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\outfits\paging\paging.h">
+      <Filter>src\models\outfits\paging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\outfits\wearing\wearing.h">
+      <Filter>src\models\outfits\wearing</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\painting\painting.h">
       <Filter>src\models\painting</Filter>
     </ClInclude>
@@ -13540,6 +13603,9 @@
     </ClInclude>
     <ClInclude Include="src\play\watching\watching.h">
       <Filter>src\play\watching</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\wearing\wearing.h">
+      <Filter>src\play\wearing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\wiring\wiring.h">
       <Filter>src\play\wiring</Filter>
@@ -14915,6 +14981,9 @@
     <ClInclude Include="src\tests\osc_tests\osc_tests.h">
       <Filter>src\tests\osc_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\outfits_tests\outfits_tests.h">
+      <Filter>src\tests\outfits_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\outlining_tests\outlining_tests.h">
       <Filter>src\tests\outlining_tests</Filter>
     </ClInclude>
@@ -15785,6 +15854,9 @@
     <ClInclude Include="src\workshop\ordering\ordering.h">
       <Filter>src\workshop\ordering</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\outfitting\outfitting.h">
+      <Filter>src\workshop\outfitting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\overlaying\overlaying.h">
       <Filter>src\workshop\overlaying</Filter>
     </ClInclude>
@@ -16075,6 +16147,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h">
       <Filter>src\workshop\views\new_scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\outfit\outfit.h">
+      <Filter>src\workshop\views\outfit</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\output\output.h">
       <Filter>src\workshop\views\output</Filter>

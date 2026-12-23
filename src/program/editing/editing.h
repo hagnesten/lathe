@@ -26,7 +26,7 @@
 #define EDITING_ZOOM_MOST 200
 #define EDITING_SHOT_SETTLE 20000000000ll
 #define EDITING_SHOT_REST 2000000
-#define EDITING_MODELS "*.gltf;*.glb;*.fbx;*.obj;*.dae;*.3ds;*.dxf;*.stl;*.ply;*.abc;*.usd;*.usda;*.usdc;*.usdz"
+#define EDITING_MODELS "*.gltf;*.glb;*.fbx;*.obj;*.dae;*.3ds;*.dxf;*.stl;*.ply;*.abc;*.usd;*.usda;*.usdc;*.usdz;*.outfit"
 #define EDITING_SOUNDS "*.wav;*.aiff;*.aif;*.flac;*.mp3;*.ogg;*.tone"
 
 namespace program {
@@ -150,6 +150,8 @@ namespace program {
 	void editing_ship_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_body_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
+	void editing_outfit_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_mixer_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 

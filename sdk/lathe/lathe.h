@@ -2452,6 +2452,60 @@ namespace lathe {
 
 	};
 
+	struct wear_3d {
+
+		uint32_t keys [ 32 ] = { };
+		uint32_t values [ 32 ] = { };
+
+		int32_t find ( uint32_t key ) const {
+
+			for ( int32_t i = 0; key != 0 && i < 32; i++ )
+				if ( keys [ i ] == key )
+					return i;
+
+			return -1;
+
+		}
+
+		bool put ( const char* name, uint32_t value ) {
+
+			uint32_t key = event_key ( name );
+			int32_t at = find ( key );
+
+			for ( int32_t i = 0; at < 0 && i < 32; i++ )
+				if ( keys [ i ] == 0 )
+					at = i;
+
+			if ( at < 0 )
+				return false;
+
+			keys [ at ] = key;
+			values [ at ] = value;
+
+			return true;
+
+		}
+
+		bool wear ( const char* slot, const char* choice ) {
+
+			return put ( slot, choice && choice [ 0 ] ? event_key ( choice ) : 0 );
+
+		}
+
+		bool shape ( const char* name, float value ) {
+
+			return put ( name, __builtin_bit_cast ( uint32_t, value ) );
+
+		}
+
+		bool tint ( const char* name, uint32_t color ) {
+
+			return put ( name, color );
+
+		}
+
+	};
+
 	struct rove_3d {
 
 		text rove;

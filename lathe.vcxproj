@@ -544,6 +544,10 @@
     <ClCompile Include="src\models\materials\materials.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
     <ClCompile Include="src\models\obj\obj.cpp" />
+    <ClCompile Include="src\models\outfits\joining\joining.cpp" />
+    <ClCompile Include="src\models\outfits\listing\listing.cpp" />
+    <ClCompile Include="src\models\outfits\paging\paging.cpp" />
+    <ClCompile Include="src\models\outfits\wearing\wearing.cpp" />
     <ClCompile Include="src\models\painting\painting.cpp" />
     <ClCompile Include="src\models\ply\layout\layout.cpp" />
     <ClCompile Include="src\models\ply\reading\reading.cpp" />
@@ -857,6 +861,7 @@
     <ClCompile Include="src\play\vehicle_lines\vehicle_lines.cpp" />
     <ClCompile Include="src\play\vehicles\vehicles.cpp" />
     <ClCompile Include="src\play\watching\watching.cpp" />
+    <ClCompile Include="src\play\wearing\wearing.cpp" />
     <ClCompile Include="src\play\wiring\wiring.cpp" />
     <ClCompile Include="src\play\zone_lines\zone_lines.cpp" />
     <ClCompile Include="src\play\zoning\zoning.cpp" />
@@ -1299,6 +1304,7 @@
     <ClCompile Include="src\tests\online_tests\online_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\osc_tests\osc_tests.cpp" />
+    <ClCompile Include="src\tests\outfits_tests\outfits_tests.cpp" />
     <ClCompile Include="src\tests\outlining_tests\outlining_tests.cpp" />
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp" />
     <ClCompile Include="src\tests\paces_tests\paces_tests.cpp" />
@@ -1587,6 +1593,7 @@
     <ClCompile Include="src\workshop\networking\networking.cpp" />
     <ClCompile Include="src\workshop\opening\opening.cpp" />
     <ClCompile Include="src\workshop\ordering\ordering.cpp" />
+    <ClCompile Include="src\workshop\outfitting\outfitting.cpp" />
     <ClCompile Include="src\workshop\overlaying\overlaying.cpp" />
     <ClCompile Include="src\workshop\pacing\pacing.cpp" />
     <ClCompile Include="src\workshop\parcels\parcels.cpp" />
@@ -1684,6 +1691,7 @@
     <ClCompile Include="src\workshop\views\motion\motion.cpp" />
     <ClCompile Include="src\workshop\views\network\network.cpp" />
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp" />
+    <ClCompile Include="src\workshop\views\outfit\outfit.cpp" />
     <ClCompile Include="src\workshop\views\output\output.cpp" />
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
     <ClCompile Include="src\workshop\views\parameters\parameters.cpp" />
@@ -2275,6 +2283,10 @@
     <ClInclude Include="src\models\materials\materials.h" />
     <ClInclude Include="src\models\model\model.h" />
     <ClInclude Include="src\models\obj\obj.h" />
+    <ClInclude Include="src\models\outfits\joining\joining.h" />
+    <ClInclude Include="src\models\outfits\listing\listing.h" />
+    <ClInclude Include="src\models\outfits\paging\paging.h" />
+    <ClInclude Include="src\models\outfits\wearing\wearing.h" />
     <ClInclude Include="src\models\painting\painting.h" />
     <ClInclude Include="src\models\ply\layout\layout.h" />
     <ClInclude Include="src\models\ply\reading\reading.h" />
@@ -2607,6 +2619,7 @@
     <ClInclude Include="src\play\vehicle_lines\vehicle_lines.h" />
     <ClInclude Include="src\play\vehicles\vehicles.h" />
     <ClInclude Include="src\play\watching\watching.h" />
+    <ClInclude Include="src\play\wearing\wearing.h" />
     <ClInclude Include="src\play\wiring\wiring.h" />
     <ClInclude Include="src\play\zone_lines\zone_lines.h" />
     <ClInclude Include="src\play\zoning\zoning.h" />
@@ -3065,6 +3078,7 @@
     <ClInclude Include="src\tests\online_tests\online_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\osc_tests\osc_tests.h" />
+    <ClInclude Include="src\tests\outfits_tests\outfits_tests.h" />
     <ClInclude Include="src\tests\outlining_tests\outlining_tests.h" />
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h" />
     <ClInclude Include="src\tests\paces_tests\paces_tests.h" />
@@ -3355,6 +3369,7 @@
     <ClInclude Include="src\workshop\opening\opening.h" />
     <ClInclude Include="src\workshop\orbits\orbits.h" />
     <ClInclude Include="src\workshop\ordering\ordering.h" />
+    <ClInclude Include="src\workshop\outfitting\outfitting.h" />
     <ClInclude Include="src\workshop\overlaying\overlaying.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />
     <ClInclude Include="src\workshop\parcels\parcels.h" />
@@ -3452,6 +3467,7 @@
     <ClInclude Include="src\workshop\views\motion\motion.h" />
     <ClInclude Include="src\workshop\views\network\network.h" />
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h" />
+    <ClInclude Include="src\workshop\views\outfit\outfit.h" />
     <ClInclude Include="src\workshop\views\output\output.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\parameters\parameters.h" />

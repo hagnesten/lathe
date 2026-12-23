@@ -550,6 +550,10 @@ SOURCES = \
 	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
 	src/models/obj/obj.cpp \
+	src/models/outfits/joining/joining.cpp \
+	src/models/outfits/listing/listing.cpp \
+	src/models/outfits/paging/paging.cpp \
+	src/models/outfits/wearing/wearing.cpp \
 	src/models/painting/painting.cpp \
 	src/models/ply/layout/layout.cpp \
 	src/models/ply/reading/reading.cpp \
@@ -889,6 +893,7 @@ SOURCES = \
 	src/play/vehicle_lines/vehicle_lines.cpp \
 	src/play/vehicles/vehicles.cpp \
 	src/play/watching/watching.cpp \
+	src/play/wearing/wearing.cpp \
 	src/play/wiring/wiring.cpp \
 	src/play/zone_lines/zone_lines.cpp \
 	src/play/zoning/zoning.cpp \
@@ -1331,6 +1336,7 @@ SOURCES = \
 	src/tests/online_tests/online_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/osc_tests/osc_tests.cpp \
+	src/tests/outfits_tests/outfits_tests.cpp \
 	src/tests/outlining_tests/outlining_tests.cpp \
 	src/tests/outputs_tests/outputs_tests.cpp \
 	src/tests/paces_tests/paces_tests.cpp \
@@ -1619,6 +1625,7 @@ SOURCES = \
 	src/workshop/networking/networking.cpp \
 	src/workshop/opening/opening.cpp \
 	src/workshop/ordering/ordering.cpp \
+	src/workshop/outfitting/outfitting.cpp \
 	src/workshop/overlaying/overlaying.cpp \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/parcels/parcels.cpp \
@@ -1716,6 +1723,7 @@ SOURCES = \
 	src/workshop/views/motion/motion.cpp \
 	src/workshop/views/network/network.cpp \
 	src/workshop/views/new_scene/new_scene.cpp \
+	src/workshop/views/outfit/outfit.cpp \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/parameters/parameters.cpp \
@@ -2307,6 +2315,10 @@ HEADERS = \
 	src/models/materials/materials.h \
 	src/models/model/model.h \
 	src/models/obj/obj.h \
+	src/models/outfits/joining/joining.h \
+	src/models/outfits/listing/listing.h \
+	src/models/outfits/paging/paging.h \
+	src/models/outfits/wearing/wearing.h \
 	src/models/painting/painting.h \
 	src/models/ply/layout/layout.h \
 	src/models/ply/reading/reading.h \
@@ -2652,6 +2664,7 @@ HEADERS = \
 	src/play/vehicle_lines/vehicle_lines.h \
 	src/play/vehicles/vehicles.h \
 	src/play/watching/watching.h \
+	src/play/wearing/wearing.h \
 	src/play/wiring/wiring.h \
 	src/play/zone_lines/zone_lines.h \
 	src/play/zoning/zoning.h \
@@ -3110,6 +3123,7 @@ HEADERS = \
 	src/tests/online_tests/online_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/osc_tests/osc_tests.h \
+	src/tests/outfits_tests/outfits_tests.h \
 	src/tests/outlining_tests/outlining_tests.h \
 	src/tests/outputs_tests/outputs_tests.h \
 	src/tests/paces_tests/paces_tests.h \
@@ -3400,6 +3414,7 @@ HEADERS = \
 	src/workshop/opening/opening.h \
 	src/workshop/orbits/orbits.h \
 	src/workshop/ordering/ordering.h \
+	src/workshop/outfitting/outfitting.h \
 	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \
 	src/workshop/parcels/parcels.h \
@@ -3497,6 +3512,7 @@ HEADERS = \
 	src/workshop/views/motion/motion.h \
 	src/workshop/views/network/network.h \
 	src/workshop/views/new_scene/new_scene.h \
+	src/workshop/views/outfit/outfit.h \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/parameters/parameters.h \

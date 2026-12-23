@@ -215,6 +215,7 @@
 #include "tests/online_tests/online_tests.h"
 #include "tests/os_tests/os_tests.h"
 #include "tests/osc_tests/osc_tests.h"
+#include "tests/outfits_tests/outfits_tests.h"
 #include "tests/outlining_tests/outlining_tests.h"
 #include "tests/outputs_tests/outputs_tests.h"
 #include "tests/paces_tests/paces_tests.h"
@@ -634,6 +635,7 @@ void tests::areas_add ( suite& into ) {
 	online_tests ( into );
 	os_tests ( into );
 	osc_tests ( into );
+	outfits_tests ( into );
 	outlining_tests ( into );
 	outputs_tests ( into );
 	paces_tests ( into );

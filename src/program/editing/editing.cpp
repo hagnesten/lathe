@@ -648,6 +648,18 @@ void program::editing_body_browse ( const doing_state& state, workshop::shell& m
 
 }
 
+void program::editing_outfit_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text slot = made.animation.outfit_browse;
+	stock::text relative;
+
+	made.animation.outfit_browse = stock::text ( );
+
+	if ( editing_pick_inside ( state, made, shown, "Pick a model to wear", "Models", EDITING_MODELS, relative ) )
+		workshop::shell_act ( made, workshop::action_line ( "outfit_piece" ).entity ( "id", made.selected ).text ( "slot", slot ).text ( "model", relative ) );
+
+}
+
 void program::editing_mixer_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text line = made.mixing.browse;
@@ -1750,6 +1762,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( made.animation.body_browse && feed.empty ( ) )
 			editing_body_browse ( state, made, shown );
+
+		if ( !made.animation.outfit_browse.empty ( ) && feed.empty ( ) )
+			editing_outfit_browse ( state, made, shown );
 
 		if ( made.project_asked ) {
 

@@ -1,4 +1,5 @@
 #include "models/flesh/flesh.h"
+#include "models/outfits/wearing/wearing.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -320,7 +321,9 @@ bool models::flesh_read_region ( stock::pack_reader& from, int32_t vertices, fle
 
 stock::text models::flesh_path ( const stock::text& model ) {
 
-	return stock::path_join ( stock::path_parent ( model ), stock::writer ( ).add ( stock::path_stem ( model ) ).add ( FLESH_ENDING ).take ( ) );
+	stock::text bare = outfits_bare ( model );
+
+	return stock::path_join ( stock::path_parent ( bare ), stock::writer ( ).add ( stock::path_stem ( bare ) ).add ( FLESH_ENDING ).take ( ) );
 
 }
 

@@ -4,6 +4,7 @@
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/morphs/morphs.h"
+#include "workshop/views/outfit/outfit.h"
 #include "workshop/views/controls/controls.h"
 #include "workshop/views/stances/stances.h"
 #include "workshop/views/gestures/gestures.h"
@@ -249,6 +250,9 @@ bool workshop::views_inspector_own_rows ( shell& made, const world::world& in, w
 	bool rigged = type == in.types.rig_3d;
 	bool stances = type == in.types.stances_3d;
 
+	if ( type == in.types.wear_3d )
+		return true;
+
 	if ( !morphs && !rigged && !stances && type != in.types.animator_3d )
 		return false;
 
@@ -323,6 +327,9 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	if ( value.style == INSPECTOR_NUMBERS && field.color && value.parts.count ( ) == 4 && made.picking.open && made.picking.key == views_inspector_picking ( made, value.key.get ( ) ) )
 		views_inspector_picker ( made, value.key.get ( ), value.parts, pending );
+
+	if ( type == in.types.model_3d && field.name == "path" )
+		views_outfit ( made, in, one, pending );
 
 	if ( value.style == INSPECTOR_GRADIENT )
 		views_inspector_ramp ( made, value.key.get ( ), cell + field.offset, true, pending );
