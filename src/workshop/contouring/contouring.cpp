@@ -276,6 +276,20 @@ bool workshop::contouring_point ( action_context& at, const action_values& given
 
 }
 
+bool workshop::contouring_load ( const stock::text& root, const char* picture, image::picture& out ) {
+
+	stock::list < uint8_t > bytes;
+	image::picture read;
+	stock::text file;
+	stock::text part;
+	stock::text why;
+
+	image::decoding_split ( stock::text ( picture ), file, part );
+
+	return !file.empty ( ) && os::file_load ( stock::path_join ( root, file ), bytes ) == os::file_error::NONE && image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why ) && image::convert ( read, image::layout::RGBA8, out );
+
+}
+
 bool workshop::contouring_trace ( action_context& at, const action_values& given, action_result& out ) {
 
 	uint64_t id = 0;
@@ -285,15 +299,10 @@ bool workshop::contouring_trace ( action_context& at, const action_values& given
 	lathe::collider_2d collider;
 	lathe::outline_2d outline;
 	world::store_handle handle;
-	image::picture read;
 	image::picture plain;
 	image::silhouette_window window;
-	stock::list < uint8_t > bytes;
 	stock::list < stock::vector2 > traced;
 	stock::list < stock::vector2 > fitted;
-	stock::text file;
-	stock::text part;
-	stock::text why;
 
 	auto refuse = [ & ] ( const char* reason ) {
 
@@ -311,9 +320,8 @@ bool workshop::contouring_trace ( action_context& at, const action_values& given
 
 	stock::bytes_copy ( &sprite, world::world_read ( in, one, in.types.sprite_2d ), sizeof ( sprite ) );
 	stock::bytes_copy ( &handle, &sprite.picture, sizeof ( handle ) );
-	image::decoding_split ( stock::text ( world::store_text ( in.data, handle ) ), file, part );
 
-	if ( file.empty ( ) || os::file_load ( stock::path_join ( browsing_root ( *at.game ), file ), bytes ) != os::file_error::NONE || !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why ) || !image::convert ( read, image::layout::RGBA8, plain ) )
+	if ( !contouring_load ( browsing_root ( *at.game ), world::store_text ( in.data, handle ), plain ) )
 		return refuse ( "the sprite's picture cannot be read" );
 
 	int32_t columns = static_cast < int32_t > ( stock::clamp < uint32_t > ( sprite.columns, 1u, TYPES_SPRITE_SHEET_MOST ) );

@@ -58,6 +58,10 @@ namespace workshop {
 
 	bool cels_pivot ( action_context& at, const action_values& given, action_result& out );
 
+	bool cels_trace ( action_context& at, const action_values& given, action_result& out );
+
+	bool cels_trace_frame ( play::cel_sheet& into, int32_t frame, const image::picture& from, float tolerance );
+
 	bool cels_remove ( action_context& at, const action_values& given, action_result& out );
 
 	bool cels_use ( action_context& at, const action_values& given, action_result& out );

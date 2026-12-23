@@ -67,6 +67,7 @@ steps 8 12
 | `frame` n `pivot` x y | the point of that cell on the entity's place; 0 0 is its bottom left, 1 1 its top right. A frame without one leaves the pivot as it is |
 | `frame` n `point` name x y, maybe degrees | a named point on that cell |
 | `clip` name `rate` n, then `loop`, `once` or `swing` | a clip: over and over, once, or there and back |
+| `frame` n `shape` x y for each corner | 3 to 32 corners of what the cell collides as |
 | `step` n, maybe `hold` n and `event` name | the next step shows cell n, stays `hold` times as long as a plain one, and sends the event as it starts |
 | `steps` first last | a run of plain steps |
 
@@ -81,6 +82,8 @@ A script calls `play ( "hit" )` to start a clip over, `keep ( "walk" )` to start
 
 `lathe_animate` moves the clip on with the tick and sets the sprite's `frame`, `columns`, `rows`, and its `picture`, `normals`, `size` and `pivot` where the file says them. A `flat_3d` shows only sheets split evenly.
 
+With a `collider_2d` whose shape is outline and an `outline_2d` ([physics.md](physics.md#outlines)), the outline takes the shape of each frame that has one, flips included, so what is hit follows the picture. `cels_trace` draws the shapes from the picture itself.
+
 A child of the sprite with a `peg_2d` stays on the point it names, frame by frame: a sword in a hand. With `turns` on and a `rotation_2d` it turns as the point does, and with `mirrors` on its own sprite is mirrored when the parent's is flipped; keep the child's `pivot` halfway up for that. On a frame without the point it stays where it was.
 
 In the inspector Clip and Look are chosen from the file's own. These actions change the file, each as one step that undo takes back:
@@ -92,6 +95,7 @@ In the inspector Clip and Look are chosen from the file's own. These actions cha
 | `cels_step id=@id clip=walk step=4 [hold=2] [event=foot]` | changes one step |
 | `cels_look id=@id name=armor picture=file [normals=file]` | makes or changes a look |
 | `cels_point id=@id frame=4 name=hand x=0.75 y=0.5 [turn=30]`, `cels_pivot id=@id frame=4 x=0.5 y=0` | places a point or the pivot on a frame |
+| `cels_trace id=@id [frames=0-7] [tolerance=1.5]` | gives frames a shape along the edge of what is at least half opaque |
 | `cels_remove id=@id part=clip name=walk` | takes out a clip, a look, or a point from every frame |
 | `cels_use id=@id [clip=walk] [look=armor]` | chooses what it starts with and shows it |
 | `cels_list id=@id` | lists the clips, looks and points |

@@ -1,11 +1,14 @@
 #include "tests/cels_tests/cels_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
+#include "tests/silhouette_tests/silhouette_tests.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "code/reflect/model/model.h"
 #include "content/kinds/kinds.h"
+#include "image/png/png.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "play/drawing/drawing.h"
+#include "play/outlining/outlining.h"
 #include "workshop/cels/cels.h"
 #include "workshop/filling/filling.h"
 #include "workshop/targeting/targeting.h"
@@ -327,6 +330,55 @@ void tests::cels_actions_edit_the_file ( check& report ) {
 
 }
 
+void tests::cels_shapes_follow_the_frame ( check& report ) {
+
+	const char* lines [ 4 ] = { "####....", "####....", "########", "########" };
+	cels_bench bench;
+	image::picture drawn;
+	stock::list < uint8_t > bytes;
+	lathe::outline_2d held;
+
+	if ( !cels_bench_start ( report, bench, "lathe cels 1\nsheet 2 1\nclip \"walk\" rate 10 loop\nsteps 0 1\n" ) )
+		return;
+
+	silhouette_picture ( lines, 8, 4, drawn );
+	image::png_write ( drawn, bytes );
+	os::file_save ( stock::path_join ( bench.root, "hero.png" ), bytes );
+	workshop::journal_set ( bench.doc, bench.id, "collider_2d.shape", "3" );
+	workshop::journal_set ( bench.doc, bench.id, "outline_2d.closed", "true" );
+	workshop::journal_set ( bench.doc, bench.id, "sprite_2d.size", "2 4" );
+	report.expect ( cels_act ( bench, "cels_trace tolerance=0" ), "both frames are traced" );
+	cels_run ( bench, 0.05f, nullptr );
+	world::cells_read ( bench.game, bench.one, bench.game.types.outline_2d, held );
+
+	auto tall = [ & ] {
+
+		float low = held.points [ 0 ].y;
+		float high = low;
+
+		for ( uint32_t i = 1; i < held.count; i++ ) {
+
+			low = stock::min ( low, held.points [ i ].y );
+			high = stock::max ( high, held.points [ i ].y );
+
+		}
+
+		return high - low;
+
+	};
+
+	report.expect ( held.count == 4 && drawing_near ( tall ( ), 4.0f ), "the outline is the full first frame" );
+	cels_run ( bench, 0.1f, nullptr );
+	world::cells_read ( bench.game, bench.one, bench.game.types.outline_2d, held );
+	report.expect ( held.count == 4 && drawing_near ( tall ( ), 2.0f ) && held.closed, "then the lower half, as the second frame shows" );
+
+	uint64_t before = play::outlining_hash ( bench.game, bench.one );
+
+	cels_run ( bench, 0.01f, nullptr );
+	report.expect ( before != 0 && play::outlining_hash ( bench.game, bench.one ) == before, "and nothing changes while the frame stays" );
+
+}
+
 void tests::cels_aseprite_tags_become_clips ( check& report ) {
 
 	image::aseprite_file file;
@@ -399,6 +451,7 @@ void tests::cels_tests ( suite& into ) {
 	into.add ( "cels_show_cells_looks_and_pivots", cels_show_cells_looks_and_pivots );
 	into.add ( "cels_carry_what_is_pegged", cels_carry_what_is_pegged );
 	into.add ( "cels_actions_edit_the_file", cels_actions_edit_the_file );
+	into.add ( "cels_shapes_follow_the_frame", cels_shapes_follow_the_frame );
 	into.add ( "cels_aseprite_tags_become_clips", cels_aseprite_tags_become_clips );
 	into.add ( "cels_types_match_the_sdk", cels_types_match_the_sdk );
 

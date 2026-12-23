@@ -161,6 +161,8 @@ bool play::cel_show ( world::world& in, world::entity one ) {
 	before = shown;
 	cel_dress ( in, file->made, cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) ), cel_look_of ( file->made, held.look, world::cells_text ( in, held.wears ) ), held.time, shown );
 
+	cel_outline ( in, one, file->made, shown );
+
 	if ( stock::bytes_equal ( &before, &shown, sizeof ( shown ) ) )
 		return true;
 
@@ -194,6 +196,35 @@ void play::cel_dress ( world::world& in, const cel_sheet& from, const cel_clip* 
 		shown.pivot = { pivot.x, pivot.y };
 
 	}
+
+}
+
+void play::cel_outline ( world::world& in, world::entity one, const cel_sheet& from, const lathe::sprite_2d& shown ) {
+
+	lathe::outline_2d outline;
+	lathe::outline_2d before;
+	lathe::collider_2d collider;
+
+	if ( shown.frame >= static_cast < uint32_t > ( from.frames.count ( ) ) || from.frames [ static_cast < int32_t > ( shown.frame ) ].shape.empty ( ) || !world::cells_read ( in, one, in.types.outline_2d, before ) )
+		return;
+
+	const stock::list < stock::vector2 >& shape = from.frames [ static_cast < int32_t > ( shown.frame ) ].shape;
+
+	world::cells_read ( in, one, in.types.collider_2d, collider );
+	stock::bytes_zero ( outline.points, sizeof ( outline.points ) );
+	outline.count = static_cast < uint32_t > ( stock::min ( shape.count ( ), LATHE_OUTLINE_POINTS ) );
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( outline.count ); i++ ) {
+
+		float across = shown.flip_x ? 1.0f - shape [ i ].x : shape [ i ].x;
+		float up = shown.flip_y ? 1.0f - shape [ i ].y : shape [ i ].y;
+
+		outline.points [ i ] = { ( across - shown.pivot.x ) * stock::abs ( shown.size.x ) - collider.center.x, ( up - shown.pivot.y ) * stock::abs ( shown.size.y ) - collider.center.y };
+
+	}
+
+	if ( !stock::bytes_equal ( &outline, &before, sizeof ( outline ) ) )
+		world::cells_write ( in, one, in.types.outline_2d, outline );
 
 }
 

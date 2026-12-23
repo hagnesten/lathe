@@ -31,6 +31,8 @@ namespace play {
 
 	void cel_dress ( world::world& in, const cel_sheet& from, const cel_clip* clip, const cel_look* look, float time, lathe::sprite_2d& shown );
 
+	void cel_outline ( world::world& in, world::entity one, const cel_sheet& from, const lathe::sprite_2d& shown );
+
 	void cel_text_set ( world::world& in, lathe::text& into, const stock::text& letters );
 
 	bool cel_window ( const world::world& in, world::entity one, float* window );

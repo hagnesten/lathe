@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/strings/text/text.h"
+#include "image/picture/picture.h"
 #include "workshop/actions/actions.h"
 #include "sdk/lathe/lathe.h"
 
@@ -30,6 +31,8 @@ namespace workshop {
 	bool contouring_add ( action_context& at, const action_values& given, action_result& out );
 
 	bool contouring_point ( action_context& at, const action_values& given, action_result& out );
+
+	bool contouring_load ( const stock::text& root, const char* picture, image::picture& out );
 
 	bool contouring_trace ( action_context& at, const action_values& given, action_result& out );
 

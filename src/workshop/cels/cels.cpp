@@ -1,9 +1,11 @@
 #include "workshop/cels/cels.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/contouring/contouring.h"
 #include "workshop/filling/filling.h"
 #include "workshop/journal/journal.h"
 #include "workshop/making/making.h"
 #include "workshop/sheets/sheets.h"
+#include "image/silhouette/silhouette.h"
 #include "os/files/files/files.h"
 #include "play/cels/playing/playing.h"
 #include "stock/math/scalar/scalar.h"
@@ -103,6 +105,19 @@ void workshop::cels_register ( action_registry& registry ) {
 				frame,
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "From 0 at the cell's left to 1 at its right", .required = true, .least = -8.0, .most = 8.0 },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "From 0 at the cell's bottom to 1 at its top", .required = true, .least = -8.0, .most = 8.0 }
+			}
+		},
+		{
+			.name = "cels_trace",
+			.title = "Trace cel shapes",
+			.description = "Gives frames of a cel sheet a shape along the edge of what is at least half opaque in them. An outline_2d on the entity then takes the shape of the frame shown, so what it collides with follows the picture. Frames with nothing in them are passed over. It is one step.",
+			.keywords = "sprite collision shape outline polygon physics frame trace",
+			.needs = edits,
+			.run = cels_trace,
+			.arguments = {
+				id,
+				{ .name = "frames", .tip = "The cells to trace, such as 0-7; every cell when left out" },
+				{ .name = "tolerance", .kind = argument_kind::NUMBER, .tip = "How many pixels a shape may stray", .fallback = "1.5", .least = 0.0, .most = 64.0 }
 			}
 		},
 		{
@@ -756,6 +771,106 @@ bool workshop::cels_pivot ( action_context& at, const action_values& given, acti
 	cels_number ( given, "y", on.pivot.y );
 
 	return cels_store ( at, edit, "Place cel pivot", out );
+
+}
+
+bool workshop::cels_trace ( action_context& at, const action_values& given, action_result& out ) {
+
+	cels_edit edit;
+	lathe::sprite_2d shown;
+	image::picture plain;
+	stock::list < play::cel_step > wanted;
+	const char* frames = given.get ( "frames" );
+	float tolerance = 1.5f;
+	int32_t traced = 0;
+
+	if ( !cels_open ( at, given, edit, out ) )
+		return false;
+
+	int32_t count = play::cel_frame_count ( edit.made );
+
+	cels_number ( given, "tolerance", tolerance );
+
+	if ( frames && frames [ 0 ] && !cels_frames ( frames, count, wanted, wanted ) ) {
+
+		out.message = stock::writer ( ).add ( "frames are cells of the sheet, 0 to " ).number ( count - 1 ).add ( ", such as 0-7" ).take ( );
+
+		return false;
+
+	}
+
+	for ( int32_t i = 0; i < count && ( !frames || !frames [ 0 ] ); i++ ) {
+
+		play::cel_step made;
+
+		made.frame = i;
+		wanted.push ( made );
+
+	}
+
+	if ( !world::cells_read ( *at.doc->in, edit.one, at.doc->in->types.sprite_2d, shown ) || !contouring_load ( browsing_root ( *at.game ), world::cells_text ( *at.doc->in, shown.picture ), plain ) ) {
+
+		out.message = stock::text ( "the sprite's picture cannot be read" );
+
+		return false;
+
+	}
+
+	for ( const play::cel_step& one : wanted )
+		traced += cels_trace_frame ( edit.made, one.frame, plain, tolerance ) ? 1 : 0;
+
+	if ( traced == 0 ) {
+
+		out.message = stock::text ( "nothing in those frames is at least half opaque" );
+
+		return false;
+
+	}
+
+	if ( !cels_store ( at, edit, "Trace cel shapes", out ) )
+		return false;
+
+	out.message = stock::writer ( ).add ( "traced " ).number ( traced ).add ( traced == 1 ? " frame" : " frames" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::cels_trace_frame ( play::cel_sheet& into, int32_t frame, const image::picture& from, float tolerance ) {
+
+	image::silhouette_window window;
+	stock::list < stock::vector2 > edge;
+	stock::list < stock::vector2 > fitted;
+
+	if ( into.cells.empty ( ) ) {
+
+		window.width = from.width / into.columns;
+		window.height = from.height / into.rows;
+		window.x = frame % into.columns * window.width;
+		window.y = frame / into.columns * window.height;
+
+	} else {
+
+		const play::cel_cell& cell = into.cells [ frame ];
+
+		window = { cell.x, cell.y, cell.width, cell.height };
+
+	}
+
+	if ( window.width < 1 || window.height < 1 || window.x + window.width > from.width || window.y + window.height > from.height )
+		return false;
+
+	if ( !image::silhouette_trace ( from, window, edge ) || !contouring_fit ( edge, tolerance, static_cast < float > ( stock::max ( window.width, window.height ) ), fitted ) )
+		return false;
+
+	play::cel_frame& on = play::cel_frame_at ( into, frame );
+
+	on.shape.clear ( );
+
+	for ( stock::vector2 point : fitted )
+		on.shape.push ( { point.x / static_cast < float > ( window.width ), 1.0f - point.y / static_cast < float > ( window.height ) } );
+
+	return true;
 
 }
 

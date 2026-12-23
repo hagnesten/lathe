@@ -45,6 +45,8 @@ namespace tests {
 
 	void cels_actions_edit_the_file ( check& report );
 
+	void cels_shapes_follow_the_frame ( check& report );
+
 	void cels_aseprite_tags_become_clips ( check& report );
 
 	void cels_types_match_the_sdk ( check& report );
