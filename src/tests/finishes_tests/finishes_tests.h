@@ -36,6 +36,8 @@ namespace tests {
 
 	void finishes_are_painted_once_and_kept_in_a_budget ( check& report );
 
+	void finishes_leave_nothing_when_half_made ( check& report );
+
 	void finishes_follow_their_files ( check& report );
 
 	void finishes_come_from_entities ( check& report );

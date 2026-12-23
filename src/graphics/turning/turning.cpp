@@ -420,6 +420,7 @@ bool graphics::turning_draw ( gpu::device on, const turning_request& asked, cons
 	if ( !meshes_begin ( drawer, on, gpu::format::RGBA16_FLOAT, gpu::format::D32_FLOAT ) ) {
 
 		why = drawer.problem;
+		meshes_end ( drawer );
 
 		return false;
 

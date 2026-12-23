@@ -241,7 +241,7 @@ void graphics::finishes_fill ( mesh_drawer& drawer, material_slot& made ) {
 
 void graphics::finishes_drop ( mesh_drawer& drawer, finish_look& look ) {
 
-	if ( look.color.value ) {
+	if ( look.bytes > 0 ) {
 
 		finishes_forget ( drawer, look.color );
 		finishes_forget ( drawer, look.surface );

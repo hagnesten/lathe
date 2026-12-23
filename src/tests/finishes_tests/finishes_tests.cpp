@@ -389,13 +389,37 @@ void tests::finishes_match_on_the_graphics_card ( check& report ) {
 
 }
 
-void tests::finishes_tests ( suite& into ) {
+void tests::finishes_leave_nothing_when_half_made ( check& report ) {
 
+	graphics::mesh_drawer drawer;
+	graphics::material_slot one;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) ) {
+
+		int32_t before = gpu::objects_alive ( on );
+
+		drawer.on = on;
+		report.expect ( graphics::finishes_make ( drawer, one, 64 ) && gpu::objects_alive ( on ) == before + 2, "a finish is two pictures" );
+		gpu::texture_destroy ( on, one.finish.color );
+		one.finish.color = gpu::texture ( );
+		graphics::finishes_drop ( drawer, one.finish );
+		report.same ( gpu::objects_alive ( on ), before, "one whose color could not be made gives its surface back" );
+		report.expect ( drawer.finishing.bytes == 0, "and takes nothing from the budget" );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
+void tests::finishes_tests ( suite& into ) {
 	into.add ( "finishes_names_hold_what_they_are_made_of", finishes_names_hold_what_they_are_made_of );
 	into.add ( "finishes_cover_and_wear_off", finishes_cover_and_wear_off );
 	into.add ( "finishes_differ_by_seed", finishes_differ_by_seed );
 	into.add ( "finishes_carry_stickers", finishes_carry_stickers );
 	into.add ( "finishes_are_painted_once_and_kept_in_a_budget", finishes_are_painted_once_and_kept_in_a_budget );
+	into.add ( "finishes_leave_nothing_when_half_made", finishes_leave_nothing_when_half_made );
 	into.add ( "finishes_follow_their_files", finishes_follow_their_files );
 	into.add ( "finishes_come_from_entities", finishes_come_from_entities );
 	into.add ( "finishes_match_on_the_graphics_card", finishes_match_on_the_graphics_card );
