@@ -932,6 +932,7 @@
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp" />
     <ClCompile Include="src\play\flattening\handover\handover.cpp" />
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp" />
+    <ClCompile Include="src\play\following\following.cpp" />
     <ClCompile Include="src\play\forming\forming.cpp" />
     <ClCompile Include="src\play\gesturing\gesturing.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
@@ -1353,6 +1354,7 @@
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp" />
     <ClCompile Include="src\tests\flowing_tests\flowing_tests.cpp" />
     <ClCompile Include="src\tests\flying_tests\flying_tests.cpp" />
+    <ClCompile Include="src\tests\following_tests\following_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
     <ClCompile Include="src\tests\forming_tests\forming_tests.cpp" />
@@ -1785,6 +1787,7 @@
     <ClCompile Include="src\workshop\latching\latching.cpp" />
     <ClCompile Include="src\workshop\layering\layering.cpp" />
     <ClCompile Include="src\workshop\layers\layers.cpp" />
+    <ClCompile Include="src\workshop\leading\leading.cpp" />
     <ClCompile Include="src\workshop\levels\levels.cpp" />
     <ClCompile Include="src\workshop\linking\linking.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
@@ -2920,6 +2923,7 @@
     <ClInclude Include="src\play\flattening\flatten\flatten.h" />
     <ClInclude Include="src\play\flattening\handover\handover.h" />
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h" />
+    <ClInclude Include="src\play\following\following.h" />
     <ClInclude Include="src\play\forming\forming.h" />
     <ClInclude Include="src\play\gesturing\gesturing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
@@ -3356,6 +3360,7 @@
     <ClInclude Include="src\tests\flow_tests\flow_tests.h" />
     <ClInclude Include="src\tests\flowing_tests\flowing_tests.h" />
     <ClInclude Include="src\tests\flying_tests\flying_tests.h" />
+    <ClInclude Include="src\tests\following_tests\following_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
     <ClInclude Include="src\tests\forming_tests\forming_tests.h" />
@@ -3790,6 +3795,7 @@
     <ClInclude Include="src\workshop\latching\latching.h" />
     <ClInclude Include="src\workshop\layering\layering.h" />
     <ClInclude Include="src\workshop\layers\layers.h" />
+    <ClInclude Include="src\workshop\leading\leading.h" />
     <ClInclude Include="src\workshop\levels\levels.h" />
     <ClInclude Include="src\workshop\linking\linking.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />

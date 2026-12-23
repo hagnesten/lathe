@@ -11,6 +11,7 @@
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "play/hitting/hitting.h"
+#include "play/following/following.h"
 #include "play/moving/moving.h"
 #include "play/probing/probing.h"
 #include "play/flattening/flatten/flatten.h"
@@ -48,6 +49,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	play::handover_add ( state.plan, &state.game->types );
 	play::bodies_add ( state.plan, &state.game->types );
 	play::moving_add ( state.plan, &state.game->types );
+	play::following_add ( state.plan );
 	play::flatten_add ( state.plan, &state.game->types );
 	play::navigating_add ( state.plan, &state.game->types );
 	state.live->host.output.parts = play::hitting_parts;

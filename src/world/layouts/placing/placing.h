@@ -87,6 +87,34 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr const char* rows_words < lathe::follow_turn > [ ] = { "keep", "copy", "face" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::follow > [ ] = {
+
+		ROWS_FIELD ( lathe::follow, targets, .tip = "What this follows; with more than one it goes between them by their weights" ),
+		ROWS_FIELD ( lathe::follow, weights, .least = 0.0, .tip = "How much each target counts beside the others" ),
+		ROWS_FIELD ( lathe::follow, amount, .least = 0.0, .most = 1.0, .tip = "1 follows all the way, 0 stays at rest, and between is a mix of both" ),
+		ROWS_FIELD ( lathe::follow, turn, .names = rows_names < lathe::follow_turn > ( ), .tip = "Keep its own turn, copy the targets' turn, or face them" ),
+		ROWS_FIELD ( lathe::follow, place, .tip = "Follow where the targets are" ),
+		ROWS_FIELD ( lathe::follow, size, .tip = "Follow how large the targets are" ),
+		ROWS_FIELD ( lathe::follow, carried, .tip = "The offset turns with the target, as if this were attached to it" ),
+		ROWS_FIELD ( lathe::follow, along_x, .tip = "Follow along the world's x axis" ),
+		ROWS_FIELD ( lathe::follow, along_y, .tip = "Follow along the world's y axis" ),
+		ROWS_FIELD ( lathe::follow, along_z, .tip = "Follow along the world's z axis" ),
+		ROWS_FIELD ( lathe::follow, spare, .spare = true ),
+		ROWS_FIELD ( lathe::follow, offsets, .tip = "How far from each target it stays" ),
+		ROWS_FIELD ( lathe::follow, twists, .tip = "How it is turned from each target; the first is also added when it faces them" ),
+		ROWS_FIELD ( lathe::follow, sizing, .tip = "Its size as a share of the targets'" ),
+		ROWS_FIELD ( lathe::follow, front, .tip = "The side of its own that faces the targets" ),
+		ROWS_FIELD ( lathe::follow, up, .tip = "Which way its top points while it faces them" ),
+		ROWS_FIELD ( lathe::follow, rest_place, .tip = "Where it is under its parent when the amount is 0" ),
+		ROWS_FIELD ( lathe::follow, rest_turn, .tip = "How it is turned when the amount is 0" ),
+		ROWS_FIELD ( lathe::follow, rest_size, .tip = "How large it is when the amount is 0" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < own_scene_entry > [ ] = {
 
 		ROWS_FIELD ( own_scene_entry, id ),

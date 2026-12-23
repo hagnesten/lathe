@@ -44,6 +44,7 @@
 #include "workshop/building/building.h"
 #include "workshop/hiding/hiding.h"
 #include "workshop/switching/switching.h"
+#include "workshop/leading/leading.h"
 #include "workshop/tagging/tagging.h"
 #include "workshop/measuring/measuring.h"
 #include "workshop/layering/layering.h"
@@ -961,6 +962,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	hiding_register ( registry );
 	switching_register ( registry );
 	tagging_register ( registry );
+	leading_register ( registry );
 	measuring_register ( registry );
 	layering_register ( registry );
 	shelving_register ( registry );

@@ -120,6 +120,7 @@
 #include "tests/flow_tests/flow_tests.h"
 #include "tests/flowing_tests/flowing_tests.h"
 #include "tests/flying_tests/flying_tests.h"
+#include "tests/following_tests/following_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/font_finding_tests/font_finding_tests.h"
 #include "tests/forming_tests/forming_tests.h"
@@ -592,6 +593,7 @@ void tests::areas_add ( suite& into ) {
 	flow_tests ( into );
 	flowing_tests ( into );
 	flying_tests ( into );
+	following_tests ( into );
 	font_file_tests ( into );
 	font_finding_tests ( into );
 	forming_tests ( into );

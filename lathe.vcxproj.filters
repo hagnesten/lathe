@@ -3178,6 +3178,9 @@
     <Filter Include="src\play\flattening\silhouettes">
       <UniqueIdentifier>{8FF3A743-3B56-D166-8234-43E4BE458F3B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\following">
+      <UniqueIdentifier>{910C2068-E325-0B25-C92A-EFFDA5CB0CA5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\forming">
       <UniqueIdentifier>{C704E527-8FC2-F803-FBAE-6690DCB7B608}</UniqueIdentifier>
     </Filter>
@@ -4597,6 +4600,9 @@
     <Filter Include="src\tests\flying_tests">
       <UniqueIdentifier>{EC8CEF26-A0D3-B011-A4C1-89F91501E47F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\following_tests">
+      <UniqueIdentifier>{B5721A93-A411-25D7-CD62-6EE0A393AC0B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\font_file_tests">
       <UniqueIdentifier>{6DAC3A44-579A-189F-EBA1-F3981178B72E}</UniqueIdentifier>
     </Filter>
@@ -5913,6 +5919,9 @@
     </Filter>
     <Filter Include="src\workshop\layers">
       <UniqueIdentifier>{05247820-57F5-3553-A6AA-1079483A973D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\leading">
+      <UniqueIdentifier>{096D66AC-4746-DDC0-0DE5-33E4C6C2C814}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\levels">
       <UniqueIdentifier>{9C5C59AE-D91A-A272-A1BE-77A14C2ABEC0}</UniqueIdentifier>
@@ -9279,6 +9288,9 @@
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp">
       <Filter>src\play\flattening\silhouettes</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\following\following.cpp">
+      <Filter>src\play\following</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\forming\forming.cpp">
       <Filter>src\play\forming</Filter>
     </ClCompile>
@@ -10541,6 +10553,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\flying_tests\flying_tests.cpp">
       <Filter>src\tests\flying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\following_tests\following_tests.cpp">
+      <Filter>src\tests\following_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
       <Filter>src\tests\font_file_tests</Filter>
@@ -11837,6 +11852,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\layers\layers.cpp">
       <Filter>src\workshop\layers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\leading\leading.cpp">
+      <Filter>src\workshop\leading</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\levels\levels.cpp">
       <Filter>src\workshop\levels</Filter>
@@ -15239,6 +15257,9 @@
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h">
       <Filter>src\play\flattening\silhouettes</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\following\following.h">
+      <Filter>src\play\following</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\forming\forming.h">
       <Filter>src\play\forming</Filter>
     </ClInclude>
@@ -16547,6 +16568,9 @@
     <ClInclude Include="src\tests\flying_tests\flying_tests.h">
       <Filter>src\tests\flying_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\following_tests\following_tests.h">
+      <Filter>src\tests\following_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h">
       <Filter>src\tests\font_file_tests</Filter>
     </ClInclude>
@@ -17848,6 +17872,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\layers\layers.h">
       <Filter>src\workshop\layers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\leading\leading.h">
+      <Filter>src\workshop\leading</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\levels\levels.h">
       <Filter>src\workshop\levels</Filter>

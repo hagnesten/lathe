@@ -22,6 +22,7 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_OSC_WORDS_MOST 256
 #define LATHE_WALKER_ORDERS 16
 #define LATHE_OUTLINE_POINTS 32
+#define LATHE_FOLLOW_TARGETS 4
 #define LATHE_IMPORT_WORD_MOST 260
 
 namespace lathe {
@@ -207,6 +208,38 @@ namespace lathe {
 	struct position_2d {
 
 		vector2d value;
+
+	};
+
+	enum follow_turn : uint32_t {
+
+		FOLLOW_KEEP,
+		FOLLOW_COPY,
+		FOLLOW_FACE
+
+	};
+
+	struct follow {
+
+		entity targets [ LATHE_FOLLOW_TARGETS ];
+		float weights [ LATHE_FOLLOW_TARGETS ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float amount = 1.0f;
+		uint32_t turn = FOLLOW_KEEP;
+		bool place = true;
+		bool size = false;
+		bool carried = true;
+		bool along_x = true;
+		bool along_y = true;
+		bool along_z = true;
+		bool spare [ 6 ] = { };
+		vector3 offsets [ LATHE_FOLLOW_TARGETS ];
+		quaternion twists [ LATHE_FOLLOW_TARGETS ];
+		vector3 sizing = { 1.0f, 1.0f, 1.0f };
+		vector3 front = { 0.0f, 0.0f, -1.0f };
+		vector3 up = { 0.0f, 1.0f, 0.0f };
+		vector3 rest_place;
+		quaternion rest_turn;
+		vector3 rest_size = { 1.0f, 1.0f, 1.0f };
 
 	};
 

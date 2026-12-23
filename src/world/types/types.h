@@ -377,6 +377,7 @@ namespace world {
 		int32_t depth_3d = TYPES_NONE;
 		int32_t flow = TYPES_NONE;
 		int32_t random_settings = TYPES_NONE;
+		int32_t follow = TYPES_NONE;
 		int32_t switched_off = TYPES_NONE;
 		int32_t resting = TYPES_NONE;
 

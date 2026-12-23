@@ -964,6 +964,7 @@ SOURCES = \
 	src/play/flattening/flatten/flatten.cpp \
 	src/play/flattening/handover/handover.cpp \
 	src/play/flattening/silhouettes/silhouettes.cpp \
+	src/play/following/following.cpp \
 	src/play/forming/forming.cpp \
 	src/play/gesturing/gesturing.cpp \
 	src/play/hearing/hearing.cpp \
@@ -1385,6 +1386,7 @@ SOURCES = \
 	src/tests/flow_tests/flow_tests.cpp \
 	src/tests/flowing_tests/flowing_tests.cpp \
 	src/tests/flying_tests/flying_tests.cpp \
+	src/tests/following_tests/following_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/forming_tests/forming_tests.cpp \
@@ -1817,6 +1819,7 @@ SOURCES = \
 	src/workshop/latching/latching.cpp \
 	src/workshop/layering/layering.cpp \
 	src/workshop/layers/layers.cpp \
+	src/workshop/leading/leading.cpp \
 	src/workshop/levels/levels.cpp \
 	src/workshop/linking/linking.cpp \
 	src/workshop/listing/listing.cpp \
@@ -2965,6 +2968,7 @@ HEADERS = \
 	src/play/flattening/flatten/flatten.h \
 	src/play/flattening/handover/handover.h \
 	src/play/flattening/silhouettes/silhouettes.h \
+	src/play/following/following.h \
 	src/play/forming/forming.h \
 	src/play/gesturing/gesturing.h \
 	src/play/hearing/hearing.h \
@@ -3401,6 +3405,7 @@ HEADERS = \
 	src/tests/flow_tests/flow_tests.h \
 	src/tests/flowing_tests/flowing_tests.h \
 	src/tests/flying_tests/flying_tests.h \
+	src/tests/following_tests/following_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/forming_tests/forming_tests.h \
@@ -3835,6 +3840,7 @@ HEADERS = \
 	src/workshop/latching/latching.h \
 	src/workshop/layering/layering.h \
 	src/workshop/layers/layers.h \
+	src/workshop/leading/leading.h \
 	src/workshop/levels/levels.h \
 	src/workshop/linking/linking.h \
 	src/workshop/listing/listing.h \

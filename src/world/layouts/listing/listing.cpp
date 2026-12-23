@@ -169,6 +169,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::lit_3d, lit_3d ),
 	ROWS_TYPE ( lathe::finish_3d, finish_3d ),
 	ROWS_TYPE ( lathe::film, film ),
+	ROWS_TYPE ( lathe::follow, follow ),
 	ROWS_TYPE ( lathe::switched_off, switched_off, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::resting, resting, .role = type_role::TAG )
 
