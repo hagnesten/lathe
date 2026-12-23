@@ -1,6 +1,7 @@
 #include "workshop/playing/playing.h"
 #include "play/altering/altering.h"
 #include "play/stocking/stocking.h"
+#include "workshop/bindings/bindings.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/making/making.h"
@@ -457,6 +458,9 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 
 	if ( at.game )
 		playing_stock ( *at.doc, browsing_root ( *at.game ) );
+
+	if ( !bindings_play ( at.game, *at.play, out.message ) )
+		return false;
 
 	if ( online ) {
 

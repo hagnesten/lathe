@@ -3,6 +3,26 @@
 bool gui::keys_field ( context& ui, const char* key, const char* shown, stock::text& out, int32_t index ) {
 
 	int32_t at = nodes_add ( ui, node_kind::FIELD, key, index );
+
+	if ( ui.focus == ui.nodes [ at ].id && ui.keys.chord == KEYS_CANCEL ) {
+
+		ui.focus = 0;
+		ui.keys.chord = stock::text ( );
+
+	}
+
+	return keys_listen ( ui, at, ui.keys.chord, KEYS_WAITING, shown, out );
+
+}
+
+bool gui::key_field ( context& ui, const char* key, const char* shown, stock::text& out, int32_t index ) {
+
+	return keys_listen ( ui, nodes_add ( ui, node_kind::FIELD, key, index ), ui.keys.pressed, KEYS_WAITING_ONE, shown, out );
+
+}
+
+bool gui::keys_listen ( context& ui, int32_t at, const stock::text& got, const char* waiting, const char* shown, stock::text& out ) {
+
 	node& one = ui.nodes [ at ];
 	bool started = ui.pointer.down && !ui.was_down;
 	bool pressed = false;
@@ -12,13 +32,13 @@ bool gui::keys_field ( context& ui, const char* key, const char* shown, stock::t
 
 	if ( ui.focus == one.id ) {
 
-		if ( ( started && !one.hovered ) || ui.keys.chord == KEYS_CANCEL ) {
+		if ( started && !one.hovered ) {
 
 			ui.focus = 0;
 
-		} else if ( !ui.keys.chord.empty ( ) ) {
+		} else if ( !got.empty ( ) ) {
 
-			out = ui.keys.chord;
+			out = got;
 			ui.focus = 0;
 			pressed = true;
 
@@ -32,7 +52,7 @@ bool gui::keys_field ( context& ui, const char* key, const char* shown, stock::t
 	}
 
 	one.focused = ui.focus == one.id;
-	one.words = stock::text ( one.focused ? KEYS_WAITING : shown ? shown : "" );
+	one.words = stock::text ( one.focused ? waiting : shown ? shown : "" );
 	one.ink = one.focused ? tone::ACCENT : tone::TEXT;
 	one.caret = -1;
 

@@ -94,6 +94,7 @@
 #include "workshop/driving/driving.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/looking/looking.h"
+#include "workshop/bindings/bindings.h"
 #include "workshop/toning/toning.h"
 #include "workshop/cutting/cutting.h"
 #include "workshop/trying/trying.h"
@@ -1011,6 +1012,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	gestures_register ( registry );
 	scripting_register ( registry );
 	mixing_register ( registry );
+	bindings_register ( registry );
 	toning_register ( registry );
 	looking_register ( registry );
 	cutting_register ( registry );

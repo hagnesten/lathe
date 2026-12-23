@@ -20,6 +20,7 @@ namespace gui {
 		bool home = false;
 		bool end = false;
 		bool tab = false;
+		stock::text pressed;
 		stock::text chord;
 		stock::list < stock::text > chords;
 

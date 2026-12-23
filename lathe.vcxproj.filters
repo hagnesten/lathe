@@ -4309,6 +4309,9 @@
     <Filter Include="src\tests\binary_tests">
       <UniqueIdentifier>{E454E0F5-C58F-4670-27DF-832D29BEC406}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\bindings_tests">
+      <UniqueIdentifier>{B5D53D7F-348C-BEB9-B902-1EB768FDC2DD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\bit_tools">
       <UniqueIdentifier>{017B6AFE-194B-DF61-1E48-8A54B793F819}</UniqueIdentifier>
     </Filter>
@@ -5824,6 +5827,9 @@
     <Filter Include="src\workshop\bending">
       <UniqueIdentifier>{61027041-E789-4D78-C3B3-D860BAE18657}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\bindings">
+      <UniqueIdentifier>{D38CCB40-824F-34DB-DBA7-2BDCC1814731}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\bodies">
       <UniqueIdentifier>{50A09475-4F0E-93E0-763B-97BC671B096A}</UniqueIdentifier>
     </Filter>
@@ -6333,6 +6339,9 @@
     </Filter>
     <Filter Include="src\workshop\views\importing">
       <UniqueIdentifier>{50EB008F-2BB2-E62B-F693-4709050D4724}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\input">
+      <UniqueIdentifier>{F818DD0B-8492-2BB8-727B-25B0648D3522}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\inspector">
       <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
@@ -10353,6 +10362,9 @@
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp">
       <Filter>src\tests\binary_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\bindings_tests\bindings_tests.cpp">
+      <Filter>src\tests\bindings_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\bit_tools\bit_tools.cpp">
       <Filter>src\tests\bit_tools</Filter>
     </ClCompile>
@@ -11850,6 +11862,9 @@
     <ClCompile Include="src\workshop\bending\bending.cpp">
       <Filter>src\workshop\bending</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\bindings\bindings.cpp">
+      <Filter>src\workshop\bindings</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\bodies\bodies.cpp">
       <Filter>src\workshop\bodies</Filter>
     </ClCompile>
@@ -12347,6 +12362,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\importing\importing.cpp">
       <Filter>src\workshop\views\importing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\input\input.cpp">
+      <Filter>src\workshop\views\input</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
       <Filter>src\workshop\views\inspector</Filter>
@@ -16463,6 +16481,9 @@
     <ClInclude Include="src\tests\binary_tests\binary_tests.h">
       <Filter>src\tests\binary_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\bindings_tests\bindings_tests.h">
+      <Filter>src\tests\bindings_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\bit_tools\bit_tools.h">
       <Filter>src\tests\bit_tools</Filter>
     </ClInclude>
@@ -17963,6 +17984,9 @@
     <ClInclude Include="src\workshop\bending\bending.h">
       <Filter>src\workshop\bending</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\bindings\bindings.h">
+      <Filter>src\workshop\bindings</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\bodies\bodies.h">
       <Filter>src\workshop\bodies</Filter>
     </ClInclude>
@@ -18466,6 +18490,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\importing\importing.h">
       <Filter>src\workshop\views\importing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\input\input.h">
+      <Filter>src\workshop\views\input</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\inspector\inspector.h">
       <Filter>src\workshop\views\inspector</Filter>

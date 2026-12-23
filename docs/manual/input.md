@@ -53,6 +53,18 @@ bind save key "S" chord key "Left Control"
 
 Reading refuses, with the line, an unknown key, pad button or axis, a bit outside 0 to 31, a dead zone outside 0 to 1, an action named twice, a binding before its action and a context not named yet. A map written and read again writes the same text.
 
+## The Input view
+
+The Input view changes the open project's action file; `Create action file` makes one for a project without. The list on the left shows each context with its actions and what is bound to them, and the right side the picked one. A key field waits for a key when it is clicked and takes the next one, Escape included; a click somewhere else keeps the key it had. While the game plays, the list shows which buttons are held and where each axis and stick stands, for the player being steered.
+
+Every change is a step that undoes, and an action by name for scripts and the MCP server: `input_context_add`, `input_context_set`, `input_context_remove`, `input_action_add`, `input_action_set`, `input_action_remove`, `input_bind` and `input_unbind`. A binding is given in the words of the file:
+
+```
+input_bind action=dash to="pad south"
+```
+
+The file is written anew on each change, so comments in it are not kept. It is read when the game starts, and a file that does not read stops Play and names the line. It is not changed while the game plays.
+
 ## Changing the controls
 
 A player changes the controls in the game itself. `screen.controls ( )` ([interface.md](interface.md#widgets)) adds a list of every action with its key or mouse button and its pad button side by side, and `screen.control ( "dash" )` adds one of them to a screen of your own.
@@ -61,6 +73,6 @@ A click on a control makes it wait for a press, and the next key, button or stic
 
 A control that another action of the same context already uses is not taken away. The list names the action that has it and offers Swap, which trades the two, and Cancel. Keys and mouse buttons on one side and the pad on the other are changed apart from each other. A stick is changed as a whole and keeps its dead zone, curve and direction; mouse movement is not in the list.
 
-A shipped game saves what the player changed as `controls.actions` in its settings folder and reads it when it starts. The file holds only the actions that differ, in the format above, so an update of the game can change everything the player left alone. In it `"None"` stands for no key and `none` for no pad button. A file that does not read is reported and the game's own controls stay. In the editor the changes last until the project is closed.
+A shipped game saves what the player changed as `controls.actions` in its settings folder and reads it when it starts. The file holds only the actions that differ, in the format above, so an update of the game can change everything the player left alone. In it `"None"` stands for no key and `none` for no pad button. A file that does not read is reported and the game's own controls stay. In the editor the changes last until the game is played again.
 
 `input::remap_desk` (`src/input/remapping`) is what the widgets work on: `remapping_wait` picks the control, `remapping_listen` looks through a frame's changes for the press, `remapping_swap`, `remapping_cancel` and `remapping_reset` answer, and `remapping_changes` and `remapping_read` write and read the differences.

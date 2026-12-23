@@ -1289,6 +1289,7 @@ SOURCES = \
 	src/tests/basis_tests/basis_tests.cpp \
 	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
+	src/tests/bindings_tests/bindings_tests.cpp \
 	src/tests/bit_tools/bit_tools.cpp \
 	src/tests/block_order_tests/block_order_tests.cpp \
 	src/tests/block_packing_tests/block_packing_tests.cpp \
@@ -1788,6 +1789,7 @@ SOURCES = \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/assisting/assisting.cpp \
 	src/workshop/bending/bending.cpp \
+	src/workshop/bindings/bindings.cpp \
 	src/workshop/bodies/bodies.cpp \
 	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
@@ -1954,6 +1956,7 @@ SOURCES = \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/importing/importing.cpp \
+	src/workshop/views/input/input.cpp \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/interface/interface.cpp \
 	src/workshop/views/items/items.cpp \
@@ -3340,6 +3343,7 @@ HEADERS = \
 	src/tests/basis_tests/basis_tests.h \
 	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
+	src/tests/bindings_tests/bindings_tests.h \
 	src/tests/bit_tools/bit_tools.h \
 	src/tests/block_order_tests/block_order_tests.h \
 	src/tests/block_packing_tests/block_packing_tests.h \
@@ -3840,6 +3844,7 @@ HEADERS = \
 	src/workshop/arranging/arranging.h \
 	src/workshop/assisting/assisting.h \
 	src/workshop/bending/bending.h \
+	src/workshop/bindings/bindings.h \
 	src/workshop/bodies/bodies.h \
 	src/workshop/bookmarking/bookmarking.h \
 	src/workshop/browsing/browsing.h \
@@ -4008,6 +4013,7 @@ HEADERS = \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \
 	src/workshop/views/importing/importing.h \
+	src/workshop/views/input/input.h \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/interface/interface.h \
 	src/workshop/views/items/items.h \

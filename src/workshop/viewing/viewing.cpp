@@ -31,6 +31,7 @@
 #include "workshop/views/ship/ship.h"
 #include "workshop/views/shortcuts/shortcuts.h"
 #include "workshop/views/states/states.h"
+#include "workshop/views/input/input.h"
 #include "workshop/views/table/table.h"
 #include "workshop/views/tone/tone.h"
 #include "workshop/views/turned/turned.h"
@@ -78,7 +79,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::LOG, "log", "Log", gui::glyph::SPEECH, view_home::BELOW, views_log },
 	{ dock_view::PHYSICS, "physics", "Physics", gui::glyph::SPHERE, view_home::BELOW, views_physics },
 	{ dock_view::VIEWER, "viewer", "File Viewer", gui::glyph::EYE, view_home::MIDDLE, views_viewer },
-	{ dock_view::ORDER, "order", "System Order", gui::glyph::LIST, view_home::BELOW, views_order }
+	{ dock_view::ORDER, "order", "System Order", gui::glyph::LIST, view_home::BELOW, views_order },
+	{ dock_view::INPUT, "input", "Input", gui::glyph::KEYS, view_home::MIDDLE, views_input }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

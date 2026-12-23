@@ -2273,6 +2273,7 @@ void program::editing_key ( workshop::shell& made, const os::window* shown, cons
 	keys.home = keys.home || got.pressed == os::key::HOME;
 	keys.end = keys.end || got.pressed == os::key::END;
 	keys.tab = keys.tab || got.pressed == os::key::TAB;
+	keys.pressed = stock::text ( os::key_name ( got.pressed ) );
 
 	if ( got.pressed >= os::key::CONTROL_LEFT && got.pressed <= os::key::META_RIGHT )
 		return;

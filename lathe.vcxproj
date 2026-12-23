@@ -1257,6 +1257,7 @@
     <ClCompile Include="src\tests\basis_tests\basis_tests.cpp" />
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
+    <ClCompile Include="src\tests\bindings_tests\bindings_tests.cpp" />
     <ClCompile Include="src\tests\bit_tools\bit_tools.cpp" />
     <ClCompile Include="src\tests\block_order_tests\block_order_tests.cpp" />
     <ClCompile Include="src\tests\block_packing_tests\block_packing_tests.cpp" />
@@ -1756,6 +1757,7 @@
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
     <ClCompile Include="src\workshop\assisting\assisting.cpp" />
     <ClCompile Include="src\workshop\bending\bending.cpp" />
+    <ClCompile Include="src\workshop\bindings\bindings.cpp" />
     <ClCompile Include="src\workshop\bodies\bodies.cpp" />
     <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
@@ -1922,6 +1924,7 @@
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\history\history.cpp" />
     <ClCompile Include="src\workshop\views\importing\importing.cpp" />
+    <ClCompile Include="src\workshop\views\input\input.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workshop\views\interface\interface.cpp" />
     <ClCompile Include="src\workshop\views\items\items.cpp" />
@@ -3295,6 +3298,7 @@
     <ClInclude Include="src\tests\basis_tests\basis_tests.h" />
     <ClInclude Include="src\tests\billets_tests\billets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
+    <ClInclude Include="src\tests\bindings_tests\bindings_tests.h" />
     <ClInclude Include="src\tests\bit_tools\bit_tools.h" />
     <ClInclude Include="src\tests\block_order_tests\block_order_tests.h" />
     <ClInclude Include="src\tests\block_packing_tests\block_packing_tests.h" />
@@ -3795,6 +3799,7 @@
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\assisting\assisting.h" />
     <ClInclude Include="src\workshop\bending\bending.h" />
+    <ClInclude Include="src\workshop\bindings\bindings.h" />
     <ClInclude Include="src\workshop\bodies\bodies.h" />
     <ClInclude Include="src\workshop\bookmarking\bookmarking.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
@@ -3963,6 +3968,7 @@
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\history\history.h" />
     <ClInclude Include="src\workshop\views\importing\importing.h" />
+    <ClInclude Include="src\workshop\views\input\input.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
     <ClInclude Include="src\workshop\views\interface\interface.h" />
     <ClInclude Include="src\workshop\views\items\items.h" />
