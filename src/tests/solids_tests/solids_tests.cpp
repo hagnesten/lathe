@@ -1,4 +1,5 @@
 #include "tests/solids_tests/solids_tests.h"
+#include "tests/gpu_tests/gpu_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "play/solids/solids.h"
 #include "graphics/batches/batches.h"
@@ -9,9 +10,12 @@
 #include "gpu/formats/formats.h"
 #include "gpu/frames/frames.h"
 #include "gpu/timing/timing.h"
+#include "world/cells/cells.h"
 #include "world/store/store.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/smoothing/smoothing.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
@@ -19,6 +23,8 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/math/quaternions/quaternions.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::solids_place ( world::world& in, world::entity one, double x, double y, double z ) {
@@ -642,8 +648,313 @@ void tests::solids_still_frames_make_no_memory ( check& report ) {
 
 }
 
-void tests::solids_tests ( suite& into ) {
+world::entity tests::solids_corner_world ( world::world& in, const float* color, double across, bool halves ) {
 
+	lathe::position place;
+	lathe::scale size;
+	lathe::mesh_3d look;
+	lathe::camera_3d lens;
+
+	world::world_start ( in );
+
+	world::entity wall = world::world_create ( in );
+	world::entity body = world::world_create ( in );
+
+	place.value = { 2.0, 0.0, -4.0 };
+	size.value = { 4.0f, 4.0f, 0.2f };
+	look.color = { 0.5f, 0.5f, 0.5f, 1.0f };
+	look.rough = 1.0f;
+	world::cells_put ( in, wall, in.types.position, place );
+	world::cells_put ( in, wall, in.types.scale, size );
+	world::cells_put ( in, wall, in.types.mesh_3d, look );
+	place.value = { across, 0.0, -6.0 };
+	size.value = { 1.0f, 1.8f, 0.8f };
+	stock::bytes_copy ( &look.color, color, 16 );
+	world::cells_put ( in, body, in.types.position, place );
+	world::cells_put ( in, body, in.types.scale, size );
+	world::cells_put ( in, body, in.types.mesh_3d, look );
+	place.value = { 0.0, 0.0, 0.0 };
+	lens.field_y = 30.0f;
+	lens.background = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	world::entity eye;
+
+	for ( int32_t i = 0; i < ( halves ? 2 : 1 ); i++ ) {
+
+		eye = world::world_create ( in );
+
+		if ( halves )
+			lens.view = { i * 0.5f, 0.0f, 0.5f, 1.0f };
+
+		world::cells_put ( in, eye, in.types.position, place );
+		world::cells_put ( in, eye, in.types.camera_3d, lens );
+
+	}
+
+	return eye;
+
+}
+
+bool tests::solids_corners_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	solids_corners& all = *static_cast < solids_corners* > ( given );
+
+	paint.content_root = all.root;
+	all.time += 0.25;
+
+	for ( int32_t i = 0; i < all.plays.count ( ); i++ )
+		play::play_draw ( *all.plays [ i ]->in, all.plays [ i ]->plan, all.plays [ i ]->host, all.screen, paint, static_cast < float > ( i * SOLIDS_TEST_SIZE ), 0.0f, all.wide, SOLIDS_TEST_SIZE, all.time, nullptr );
+
+	return true;
+
+}
+
+void tests::solids_corners_draw ( check& report, gpu::device on, const char* where ) {
+
+	const float colors [ 3 ] [ 4 ] = { { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
+	const int32_t counts [ 4 ] = { 1, 2, 4, 6 };
+	stock::list < code::module_entry > modules;
+
+	for ( int32_t c = 0; c < 5; c++ ) {
+
+		bool halves = c == 4;
+		int32_t worlds = halves ? 1 : counts [ c ];
+		int32_t views = halves ? 2 : worlds;
+		solids_corners all;
+		stock::list < uint8_t > pixels;
+		stock::text why;
+		stock::writer wrong;
+		bool fine = true;
+
+		all.wide = static_cast < float > ( halves ? SOLIDS_TEST_SIZE * 2 : SOLIDS_TEST_SIZE );
+
+		for ( int32_t i = 0; i < worlds; i++ ) {
+
+			world::world authored;
+
+			solids_corner_world ( authored, colors [ i % 3 ], i > 0 && i == worlds - 1 ? 2.0 : 0.0, halves );
+			all.plays.push ( stock::create < play::play_state > ( stock::memory_tag::TESTS ) );
+			fine = fine && play::play_start ( *all.plays.back ( ), authored, modules );
+
+		}
+
+		fine = fine && graphics::offscreen_draw ( on, views * SOLIDS_TEST_SIZE, SOLIDS_TEST_SIZE, nullptr, solids_corners_fill, &all, pixels, why, 2 );
+
+		for ( int32_t i = 0; fine && i < views; i++ ) {
+
+			bool hidden = !halves && i > 0 && i == worlds - 1;
+			const uint8_t* beside = pixels.data ( ) + ( SOLIDS_TEST_SIZE / 2 * views * SOLIDS_TEST_SIZE + i * SOLIDS_TEST_SIZE + SOLIDS_TEST_SIZE / 2 - 5 ) * 4;
+			const uint8_t* wall = beside + 10 * 4;
+			int32_t own = halves ? 0 : i % 3;
+			bool seen = beside [ own ] > 60 && beside [ ( own + 1 ) % 3 ] * 2 < beside [ own ] && beside [ ( own + 2 ) % 3 ] * 2 < beside [ own ];
+			bool empty = beside [ 0 ] == 0 && beside [ 1 ] == 0 && beside [ 2 ] == 0;
+
+			if ( ( hidden ? empty : seen ) && wall [ 0 ] > 40 && wall [ 0 ] == wall [ 1 ] )
+				continue;
+
+			wrong.add ( ", but view " ).number ( i + 1 ).add ( " shows " ).number ( beside [ 0 ] ).letter ( ' ' ).number ( beside [ 1 ] ).letter ( ' ' ).number ( beside [ 2 ] ).add ( " beside the wall and " ).number ( wall [ 0 ] ).add ( " on it" );
+
+		}
+
+		for ( play::play_state* one : all.plays )
+			stock::destroy ( one );
+
+		report.expect ( fine && wrong.empty ( ), stock::writer ( ).add ( where ).add ( ", " ).number ( views ).add ( halves ? " cameras of one world" : views == 1 ? " world" : " worlds on one canvas" ).add ( ": each view shows its own body past the wall's edge, or none when the wall hides it" ).add ( wrong.get ( ) ).add ( why.empty ( ) ? "" : ": " ).add ( why ).take ( ).get ( ) );
+
+	}
+
+}
+
+bool tests::solids_game_start ( play::play_state& into, int32_t which ) {
+
+	const float colors [ 3 ] [ 4 ] = { { 1.0f, 0.3f, 0.3f, 1.0f }, { 0.3f, 1.0f, 0.3f, 1.0f }, { 0.4f, 0.4f, 1.0f, 1.0f } };
+	const float bright [ 3 ] = { 0.05f, 0.6f, 4.0f };
+	const int32_t kinds [ 2 ] = { lathe::LIGHT_3D_SUN, lathe::LIGHT_3D_POINT };
+	stock::list < code::module_entry > modules;
+	world::world in;
+	world::store_handle words [ 2 ];
+	lathe::position place;
+	lathe::rotation turn;
+	lathe::scale size;
+	lathe::mesh_3d shape;
+	lathe::material_3d wears;
+	lathe::shared_value tint;
+	lathe::liquid_3d liquid;
+	lathe::post_3d post;
+	lathe::wind_3d wind;
+	world::entity eye = solids_corner_world ( in, colors [ which ], which * 0.3 - 0.3, false );
+	world::entity floor = world::world_create ( in );
+	world::entity flag = world::world_create ( in );
+	world::entity bottle = world::world_create ( in );
+	world::entity around = world::world_create ( in );
+	stock::quaternion down = stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, -0.6f - 0.3f * static_cast < float > ( which ) );
+
+	post.anti_aliasing = lathe::POST_3D_TEMPORAL;
+	world::cells_put ( in, eye, in.types.post_3d, post );
+	world::cells_put ( in, eye, in.types.exposure_3d, lathe::exposure_3d ( ) );
+	place.value = { 0.0, -1.2, -5.0 };
+	size.value = { 8.0f, 0.2f, 8.0f };
+	world::cells_put ( in, floor, in.types.position, place );
+	world::cells_put ( in, floor, in.types.scale, size );
+	world::cells_put ( in, floor, in.types.mesh_3d, shape );
+	place.value = { -0.8, 0.0, -5.0 };
+	world::store_text_set ( in.data, words [ 0 ], "flag.material" );
+	stock::bytes_copy ( &wears.file, &words [ 0 ], sizeof ( wears.file ) );
+	world::cells_put ( in, flag, in.types.position, place );
+	world::cells_put ( in, flag, in.types.mesh_3d, shape );
+	world::cells_put ( in, flag, in.types.material_3d, wears );
+	place.value = { 0.6, -0.6, -3.4 };
+	size.value = { 0.6f, 0.6f, 0.6f };
+	liquid.fill = 0.3f + 0.2f * static_cast < float > ( which );
+	world::cells_put ( in, bottle, in.types.position, place );
+	world::cells_put ( in, bottle, in.types.scale, size );
+	world::cells_put ( in, bottle, in.types.mesh_3d, shape );
+	world::cells_put ( in, bottle, in.types.liquid_3d, liquid );
+	world::store_text_set ( in.data, words [ 1 ], "tint" );
+	stock::bytes_copy ( &tint.name, &words [ 1 ], sizeof ( tint.name ) );
+	stock::bytes_copy ( &tint.value, colors [ ( which + 1 ) % 3 ], 16 );
+	wind.strength = static_cast < float > ( which );
+	world::cells_put ( in, around, in.types.shared_value, tint );
+	world::cells_put ( in, around, in.types.wind_3d, wind );
+	place.value = { which - 1.0, 1.5, -3.0 };
+	stock::bytes_copy ( &turn.value, &down, 16 );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		lathe::light_3d light;
+		world::entity lamp = world::world_create ( in );
+
+		light.kind = kinds [ i ];
+		light.intensity = bright [ which ] * ( i > 0 ? 3.0f : 1.0f );
+		light.ring_size = MESH_RING_SIZE_LEAST;
+		stock::bytes_copy ( &light.color, colors [ which ], 16 );
+		world::cells_put ( in, lamp, in.types.position, place );
+		world::cells_put ( in, lamp, in.types.rotation, turn );
+		world::cells_put ( in, lamp, in.types.light_3d, light );
+
+	}
+
+	return play::play_start ( into, in, modules );
+
+}
+
+bool tests::solids_games_draw ( gpu::device on, const stock::text& root, int32_t first, int32_t count, stock::list < uint8_t >& pixels, stock::text& why ) {
+
+	solids_corners all;
+	bool fine = true;
+
+	all.root = root;
+	all.wide = SOLIDS_TEST_SIZE;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		all.plays.push ( stock::create < play::play_state > ( stock::memory_tag::TESTS ) );
+		fine = fine && solids_game_start ( *all.plays.back ( ), first + i );
+
+	}
+
+	fine = fine && graphics::offscreen_draw ( on, count * SOLIDS_TEST_SIZE, SOLIDS_TEST_SIZE, nullptr, solids_corners_fill, &all, pixels, why, SOLIDS_TEST_FRAMES );
+
+	for ( play::play_state* one : all.plays )
+		stock::destroy ( one );
+
+	return fine;
+
+}
+
+void tests::solids_games_compare ( check& report, gpu::device on, const char* where ) {
+
+	const char* flag = "lathe material 1\ncolor 1 1 1 1 shared tint\nsway 0.4\n";
+	stock::list < uint8_t > together;
+	stock::text root;
+	stock::text why;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-games", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	os::file_replace ( stock::path_join ( root, "flag.material" ), reinterpret_cast < const uint8_t* > ( flag ), stock::length ( flag ) );
+
+	bool fine = solids_games_draw ( on, root, 0, 3, together, why );
+
+	for ( int32_t i = 0; fine && i < 3; i++ ) {
+
+		stock::list < uint8_t > alone;
+		int32_t apart = 0;
+		int32_t worst = 0;
+		int32_t changes = 0;
+
+		fine = solids_games_draw ( on, root, i, 1, alone, why );
+
+		for ( int32_t p = 0; fine && p < alone.count ( ); p++ ) {
+
+			int32_t row = p / ( SOLIDS_TEST_SIZE * 4 );
+			int32_t across = p % ( SOLIDS_TEST_SIZE * 4 );
+			int32_t at = ( row * 3 + i ) * SOLIDS_TEST_SIZE * 4 + across;
+			int32_t other = ( row * 3 + ( i + 1 ) % 3 ) * SOLIDS_TEST_SIZE * 4 + across;
+			int32_t off = stock::abs ( static_cast < int32_t > ( alone [ p ] ) - static_cast < int32_t > ( together [ at ] ) );
+
+			apart += off > 1 ? 1 : 0;
+			worst = stock::max ( worst, off );
+			changes += stock::abs ( static_cast < int32_t > ( together [ other ] ) - static_cast < int32_t > ( together [ at ] ) ) > 8 ? 1 : 0;
+
+		}
+
+		report.expect ( fine && apart == 0 && changes > alone.count ( ) / 4, stock::writer ( ).add ( where ).add ( ", game " ).number ( i + 1 ).add ( " of three on one canvas looks as it does alone, with its own lights, shadows, exposure, smoothing, wind, shared color and liquid: " ).number ( apart ).add ( " values differ, the worst by " ).number ( worst ).add ( "; " ).number ( changes ).add ( " differ from the game beside it" ).take ( ).get ( ) );
+
+	}
+
+	report.expect ( fine, why.empty ( ) ? "the games are drawn" : why.get ( ) );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::solids_show_past_a_corner_in_every_view ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) )
+		solids_corners_draw ( report, on, "on the processor" );
+
+	gpu::device_close ( on );
+
+}
+
+void tests::solids_show_past_a_corner_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+
+	if ( !gpu_begin ( "solids_show_past_a_corner_on_the_graphics_card", report, session ) )
+		return;
+
+	solids_corners_draw ( report, session.device, "on the graphics card" );
+	gpu_end ( session );
+
+}
+
+void tests::solids_games_look_as_they_do_alone ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) )
+		solids_games_compare ( report, on, "on the processor" );
+
+	gpu::device_close ( on );
+
+}
+
+void tests::solids_games_look_as_they_do_alone_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+
+	if ( !gpu_begin ( "solids_games_look_as_they_do_alone_on_the_graphics_card", report, session ) )
+		return;
+
+	solids_games_compare ( report, session.device, "on the graphics card" );
+	gpu_end ( session );
+
+}
+
+void tests::solids_tests ( suite& into ) {
 	into.add ( "solids_gather_only_what_changed", solids_gather_only_what_changed );
 	into.add ( "solids_follow_parents_and_blending", solids_follow_parents_and_blending );
 	into.add ( "solids_cuts_never_lose_what_shows", solids_cuts_never_lose_what_shows );
@@ -654,5 +965,9 @@ void tests::solids_tests ( suite& into ) {
 	into.add ( "solids_shadows_redraw_only_what_changed", solids_shadows_redraw_only_what_changed );
 	into.add ( "solids_rings_hold_still_while_the_eye_moves", solids_rings_hold_still_while_the_eye_moves );
 	into.add ( "solids_still_frames_make_no_memory", solids_still_frames_make_no_memory );
+	into.add ( "solids_show_past_a_corner_in_every_view", solids_show_past_a_corner_in_every_view );
+	into.add ( "solids_show_past_a_corner_on_the_graphics_card", solids_show_past_a_corner_on_the_graphics_card );
+	into.add ( "solids_games_look_as_they_do_alone", solids_games_look_as_they_do_alone );
+	into.add ( "solids_games_look_as_they_do_alone_on_the_graphics_card", solids_games_look_as_they_do_alone_on_the_graphics_card );
 
 }

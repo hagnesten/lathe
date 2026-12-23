@@ -108,6 +108,7 @@ namespace play {
 		meeting_rules layers;
 		world::smoothing smooth;
 		lineup_state lineup;
+		graphics::scene_keep kept;
 		world::ahead_state ahead;
 		gui::stage stage;
 		jobs::pool* crew = nullptr;

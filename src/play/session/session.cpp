@@ -87,6 +87,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	screening_add ( state.plan, &state.films );
 	state.host.output.lineup = &state.lineup;
 	state.host.output.films = &state.films;
+	state.host.output.kept = &state.kept;
 	state.host.output.listener = &state.hearing;
 	state.host.output.sound = hearing_output_play;
 	state.host.output.sound_ask = hearing_output_ask;

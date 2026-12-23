@@ -946,17 +946,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	paint.meshes.content_root = paint.content_root;
 	paint.meshes.packs = paint.packs;
-	paint.meshes.shared.clear ( );
-	paint.meshes.wind = wind_state ( );
 	meshes_follow ( paint.meshes );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
-
-		for ( const models::material_shared& one : paint.scenes [ s ].view.shared )
-			paint.meshes.shared.push ( one );
-
-		if ( paint.meshes.wind.strength <= 0.0f )
-			paint.meshes.wind = paint.scenes [ s ].view.wind;
 
 		for ( const mesh_item& item : paint.scenes [ s ].view.items ) {
 
@@ -985,7 +977,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )
 			skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture );
 
-	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && finishes_bake ( paint.meshes, list ) && materials_upload ( paint.meshes, list );
+	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
 	for ( int32_t s = 0; fine && s < paint.scene_count; s++ ) {
 
@@ -994,8 +986,10 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		mesh_light& light = request.view.light;
 
 		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
+		paint.meshes.shared = request.view.shared;
+		paint.meshes.wind = request.view.wind;
 
-		fine = ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
+		fine = materials_upload ( paint.meshes, list ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
 
 		if ( !fine )
 			break;

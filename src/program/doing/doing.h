@@ -10,6 +10,7 @@
 #include "code/live/session/session.h"
 #include "play/enrolling/enrolling.h"
 #include "play/screening/screening.h"
+#include "graphics/canvas/canvas.h"
 #include "play/lineup/lineup.h"
 #include "workshop/actions/actions.h"
 #include "content/cooking/serving/serving.h"
@@ -26,6 +27,7 @@ namespace program {
 		code::live_session* live = nullptr;
 		play::lineup_state lineup;
 		play::screening_state films;
+		graphics::scene_keep kept;
 		world::scene_set set;
 		workshop::document doc;
 		workshop::action_registry registry;

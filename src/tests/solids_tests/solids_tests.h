@@ -3,12 +3,25 @@
 #include "tests/suite/suite.h"
 #include "world/world/world.h"
 #include "graphics/canvas/canvas.h"
+#include "code/live/screen/screen.h"
+#include "play/session/session.h"
 
 #define SOLIDS_TEST_SIZE 64
 #define SOLIDS_TEST_SMALL 16
 #define SOLIDS_TEST_COUNT 1000
+#define SOLIDS_TEST_FRAMES 4
 
 namespace tests {
+
+	struct solids_corners {
+
+		stock::list < play::play_state* > plays;
+		code::live_screen screen;
+		stock::text root;
+		double time = 0.0;
+		float wide = 0.0f;
+
+	};
 
 	void solids_field ( world::world& in, stock::list < world::entity >& made );
 
@@ -43,6 +56,26 @@ namespace tests {
 	bool solids_frame ( graphics::canvas& paint, gpu::device on, gpu::texture target, const graphics::scene_view& view, int64_t& made );
 
 	void solids_still_frames_make_no_memory ( check& report );
+
+	world::entity solids_corner_world ( world::world& in, const float* color, double across, bool halves );
+
+	bool solids_corners_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void solids_corners_draw ( check& report, gpu::device on, const char* where );
+
+	void solids_show_past_a_corner_in_every_view ( check& report );
+
+	void solids_show_past_a_corner_on_the_graphics_card ( check& report );
+
+	bool solids_game_start ( play::play_state& into, int32_t which );
+
+	bool solids_games_draw ( gpu::device on, const stock::text& root, int32_t first, int32_t count, stock::list < uint8_t >& pixels, stock::text& why );
+
+	void solids_games_compare ( check& report, gpu::device on, const char* where );
+
+	void solids_games_look_as_they_do_alone ( check& report );
+
+	void solids_games_look_as_they_do_alone_on_the_graphics_card ( check& report );
 
 	void solids_tests ( suite& into );
 

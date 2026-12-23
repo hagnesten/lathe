@@ -392,6 +392,7 @@ void tests::drawing_places_meshes_for_a_camera ( check& report ) {
 	world::world game;
 	world::schedule plan;
 	code::module_output output;
+	graphics::scene_keep kept;
 	drawing_seen seen;
 	lathe::view facts;
 	lathe::mesh_3d cube;
@@ -402,6 +403,7 @@ void tests::drawing_places_meshes_for_a_camera ( check& report ) {
 	output.given = &seen;
 	output.shape = drawing_record;
 	output.scene = drawing_scene_record;
+	output.kept = &kept;
 	play::drawing_add ( plan, &output );
 	world::schedule_build ( plan );
 	facts.width = 200;

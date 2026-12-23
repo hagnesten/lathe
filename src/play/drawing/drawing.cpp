@@ -26,6 +26,7 @@
 #include "world/queries/queries.h"
 #include "world/store/store.h"
 #include "world/lines/lines.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
@@ -556,7 +557,7 @@ void play::drawing_meshes ( world::system_context& context ) {
 	const code::module_output* output = static_cast < const code::module_output* > ( context.record->given );
 	const uint8_t* seen = world::resource_read ( in, in.types.view );
 
-	if ( !output || !output->scene || !seen || in.types.mesh_3d < 0 )
+	if ( !output || !output->scene || !output->kept || !seen || in.types.mesh_3d < 0 )
 		return;
 
 	lathe::view facts;
@@ -567,12 +568,14 @@ void play::drawing_meshes ( world::system_context& context ) {
 	if ( facts.width <= 0 || facts.height <= 0 )
 		return;
 
-	graphics::scene_keep passing;
-	graphics::scene_keep& kept = output->kept ? *output->kept : passing;
+	graphics::scene_keep& kept = *output->kept;
 	float width = static_cast < float > ( facts.width );
 	float height = static_cast < float > ( facts.height );
 	int32_t count = drawing_seats ( in, seats );
 	bool gathered = false;
+
+	if ( kept.number == 0 )
+		kept.number = graphics::batches_change ( );
 
 	while ( kept.others.count ( ) < count - 1 )
 		kept.others.push ( graphics::scene_view ( ) );
@@ -599,6 +602,7 @@ void play::drawing_meshes ( world::system_context& context ) {
 		gathered = true;
 		drawing_view_fill ( in, eye, wide / high, kept.standing, view );
 		view.time = facts.time;
+		view.camera = stock::hash_bytes ( &eye.camera, sizeof ( eye.camera ), kept.number );
 		output->scene ( output->given, view, left, top, wide, high );
 
 	}

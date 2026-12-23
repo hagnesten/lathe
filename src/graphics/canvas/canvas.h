@@ -51,6 +51,7 @@ namespace graphics {
 
 	struct scene_keep {
 
+		uint64_t number = 0;
 		solid_batch standing;
 		scene_view view;
 		stock::list < scene_view > others;
