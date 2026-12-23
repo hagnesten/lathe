@@ -467,7 +467,7 @@ With several selected, the inspector edits them all. Its title says how many; it
 
 ![The campfire scene with the tent hidden and the crate locked: a closed eye on the Tent row, a lock on the Crate row, and no tent in the 3D scene view](../media/hiding.png)
 
-An entity can be hidden from the scene views or locked against picking (`src/workshop/hiding`). Neither changes the scene or the game: a hidden entity still plays, and nothing about either is a step to undo. Hiding a parent hides its children, and locking a parent locks them. A hidden entity is neither drawn nor picked in the 2D and 3D scene views; a locked one is drawn but clicks and drawn boxes pass through it, so what stands behind it can be picked. Both stay selectable from the hierarchy.
+An entity can be hidden from the scene views or locked against picking (`src/workshop/hiding`). To take one out of the game as well, [turn it off](world.md#turning-entities-off). Neither changes the scene or the game: a hidden entity still plays, and nothing about either is a step to undo. Hiding a parent hides its children, and locking a parent locks them. A hidden entity is neither drawn nor picked in the 2D and 3D scene views; a locked one is drawn but clicks and drawn boxes pass through it, so what stands behind it can be picked. Both stay selectable from the hierarchy.
 
 Each hierarchy row has an eye and a lock at its right end, shown while the pointer is over the row and always on a row that is hidden or locked, drawn in the accent tone when on. A click on either toggles it for that entity.
 

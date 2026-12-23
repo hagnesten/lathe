@@ -113,6 +113,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 
 - [editor.md](docs/manual/editor.md): the editor, its views, actions, undo, shortcuts, recording clips and testing the window.
 - [scripting.md](docs/manual/scripting.md): game code against `sdk/lathe/lathe.h`: components, resources, systems and drawing.
+- [world.md](docs/manual/world.md): entities, components, parents and children, and turning entities off.
 - [live.md](docs/manual/live.md): changing game code while the game runs.
 - [build.md](docs/manual/build.md): building game code, Visual Studio, and the tools it needs.
 - [compiler.md](docs/manual/compiler.md): Lathe's own C++ compiler.
