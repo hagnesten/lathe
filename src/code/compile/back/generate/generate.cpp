@@ -1,4 +1,5 @@
 #include "code/compile/back/generate/generate.h"
+#include "code/compile/middle/gathering/gathering.h"
 #include "code/compile/middle/inlining/inlining.h"
 #include "code/compile/middle/ssa/ssa.h"
 #include "code/compile/middle/wide/wide.h"
@@ -93,8 +94,12 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	if ( again )
 		whole = from;
 
-	if ( optimize )
+	if ( optimize ) {
+
+		gathering_run ( from );
 		pairing_run ( from );
+
+	}
 
 	if ( !ssa_check ( from, why ) )
 		return false;

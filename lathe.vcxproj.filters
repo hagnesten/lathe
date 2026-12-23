@@ -706,6 +706,9 @@
     <Filter Include="src\code\compile\middle\evaluate">
       <UniqueIdentifier>{AB879820-F4CE-39F8-0B4D-1D5F02B875D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\middle\gathering">
+      <UniqueIdentifier>{1568866D-103C-AA31-83B6-7EDEC2FA3972}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle\graph">
       <UniqueIdentifier>{E0F16A71-0E08-AF52-AC9E-0B8509CA3E15}</UniqueIdentifier>
     </Filter>
@@ -4123,6 +4126,9 @@
     <Filter Include="src\tests\function_name_tests">
       <UniqueIdentifier>{39341AF6-C359-0E31-F907-20CA97E52B9E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\gathering_tests">
+      <UniqueIdentifier>{9DD5C335-32CA-F739-8EB7-3DD0AF21CC7F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\generator_tests">
       <UniqueIdentifier>{F5F9285E-3DBF-17E1-DF92-DBED25BD93E5}</UniqueIdentifier>
     </Filter>
@@ -6548,6 +6554,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp">
       <Filter>src\code\compile\middle\evaluate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\gathering\gathering.cpp">
+      <Filter>src\code\compile\middle\gathering</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\graph\graph.cpp">
       <Filter>src\code\compile\middle\graph</Filter>
@@ -9477,6 +9486,9 @@
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp">
       <Filter>src\tests\function_name_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\gathering_tests\gathering_tests.cpp">
+      <Filter>src\tests\gathering_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp">
       <Filter>src\tests\generator_tests</Filter>
     </ClCompile>
@@ -11827,6 +11839,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h">
       <Filter>src\code\compile\middle\evaluate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\gathering\gathering.h">
+      <Filter>src\code\compile\middle\gathering</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\graph\graph.h">
       <Filter>src\code\compile\middle\graph</Filter>
@@ -14878,6 +14893,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h">
       <Filter>src\tests\function_name_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\gathering_tests\gathering_tests.h">
+      <Filter>src\tests\gathering_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\generator_tests\generator_tests.h">
       <Filter>src\tests\generator_tests</Filter>

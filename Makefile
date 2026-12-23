@@ -242,6 +242,7 @@ SOURCES = \
 	src/code/compile/link/system/system.cpp \
 	src/code/compile/middle/early_reads/early_reads.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
+	src/code/compile/middle/gathering/gathering.cpp \
 	src/code/compile/middle/graph/graph.cpp \
 	src/code/compile/middle/inlining/inlining.cpp \
 	src/code/compile/middle/ir/ir.cpp \
@@ -1244,6 +1245,7 @@ SOURCES = \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/forming_tests/forming_tests.cpp \
 	src/tests/function_name_tests/function_name_tests.cpp \
+	src/tests/gathering_tests/gathering_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/gestures_tests/gestures_tests.cpp \
 	src/tests/gif_tests/gif_tests.cpp \
@@ -2029,6 +2031,7 @@ HEADERS = \
 	src/code/compile/link/system/system.h \
 	src/code/compile/middle/early_reads/early_reads.h \
 	src/code/compile/middle/evaluate/evaluate.h \
+	src/code/compile/middle/gathering/gathering.h \
 	src/code/compile/middle/graph/graph.h \
 	src/code/compile/middle/inlining/inlining.h \
 	src/code/compile/middle/ir/ir.h \
@@ -3059,6 +3062,7 @@ HEADERS = \
 	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/forming_tests/forming_tests.h \
 	src/tests/function_name_tests/function_name_tests.h \
+	src/tests/gathering_tests/gathering_tests.h \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/gestures_tests/gestures_tests.h \
 	src/tests/gif_tests/gif_tests.h \

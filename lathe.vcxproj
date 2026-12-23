@@ -236,6 +236,7 @@
     <ClCompile Include="src\code\compile\link\system\system.cpp" />
     <ClCompile Include="src\code\compile\middle\early_reads\early_reads.cpp" />
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp" />
+    <ClCompile Include="src\code\compile\middle\gathering\gathering.cpp" />
     <ClCompile Include="src\code\compile\middle\graph\graph.cpp" />
     <ClCompile Include="src\code\compile\middle\inlining\inlining.cpp" />
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp" />
@@ -1212,6 +1213,7 @@
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
     <ClCompile Include="src\tests\forming_tests\forming_tests.cpp" />
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp" />
+    <ClCompile Include="src\tests\gathering_tests\gathering_tests.cpp" />
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
     <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp" />
     <ClCompile Include="src\tests\gif_tests\gif_tests.cpp" />
@@ -1997,6 +1999,7 @@
     <ClInclude Include="src\code\compile\link\system\system.h" />
     <ClInclude Include="src\code\compile\middle\early_reads\early_reads.h" />
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h" />
+    <ClInclude Include="src\code\compile\middle\gathering\gathering.h" />
     <ClInclude Include="src\code\compile\middle\graph\graph.h" />
     <ClInclude Include="src\code\compile\middle\inlining\inlining.h" />
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
@@ -3014,6 +3017,7 @@
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
     <ClInclude Include="src\tests\forming_tests\forming_tests.h" />
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h" />
+    <ClInclude Include="src\tests\gathering_tests\gathering_tests.h" />
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
     <ClInclude Include="src\tests\gestures_tests\gestures_tests.h" />
     <ClInclude Include="src\tests\gif_tests\gif_tests.h" />

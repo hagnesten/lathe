@@ -114,6 +114,7 @@
 #include "tests/font_finding_tests/font_finding_tests.h"
 #include "tests/forming_tests/forming_tests.h"
 #include "tests/function_name_tests/function_name_tests.h"
+#include "tests/gathering_tests/gathering_tests.h"
 #include "tests/generator_tests/generator_tests.h"
 #include "tests/gestures_tests/gestures_tests.h"
 #include "tests/gif_tests/gif_tests.h"
@@ -546,6 +547,7 @@ void tests::areas_add ( suite& into ) {
 	font_finding_tests ( into );
 	forming_tests ( into );
 	function_name_tests ( into );
+	gathering_tests ( into );
 	generator_tests ( into );
 	gestures_tests ( into );
 	gif_tests ( into );
