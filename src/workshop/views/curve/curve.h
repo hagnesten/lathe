@@ -19,10 +19,13 @@ namespace workshop {
 		float width = 0.0f;
 		float height = 0.0f;
 		float top = 1.0f;
+		float bottom = 0.0f;
 
 		float across ( float at ) const;
 
 		float down ( float level ) const;
+
+		float level ( float down ) const;
 
 	};
 

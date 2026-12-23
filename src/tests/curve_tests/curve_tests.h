@@ -9,6 +9,10 @@ namespace tests {
 
 	void curve_passes_its_keys_smoothly ( check& report );
 
+	void curve_is_read_by_game_code ( check& report );
+
+	void curve_reaches_below_zero ( check& report );
+
 	bool curve_look ( journal_bench& bench, uint64_t id, world::curve& out );
 
 	const gui::node* curve_graph ( const workshop::shell& made );

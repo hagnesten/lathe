@@ -21,7 +21,13 @@ float workshop::curve_box::across ( float at ) const {
 
 float workshop::curve_box::down ( float level ) const {
 
-	return y + ( 1.0f - stock::saturate ( level / top ) ) * height;
+	return y + ( 1.0f - stock::saturate ( ( level - bottom ) / ( top - bottom ) ) ) * height;
+
+}
+
+float workshop::curve_box::level ( float down ) const {
+
+	return bottom + stock::saturate ( 1.0f - ( down - y ) / height ) * ( top - bottom );
 
 }
 
@@ -34,6 +40,7 @@ workshop::curve_box workshop::views_curve_box ( const world::curve& from, float 
 	made.width = stock::max ( width - CURVE_INSET * 2.0f, 1.0f );
 	made.height = stock::max ( height - CURVE_INSET * 2.0f, 1.0f );
 	made.top = bending_top ( from );
+	made.bottom = bending_bottom ( from );
 
 	return made;
 
@@ -43,6 +50,9 @@ void workshop::views_curve_draw ( void* given, graphics::canvas& paint, float x,
 
 	const curve_seen& seen = *static_cast < const curve_seen* > ( given );
 	curve_box box = views_curve_box ( seen.shown, x, y, width, height );
+
+	box.top = seen.top;
+	box.bottom = seen.bottom;
 
 	graphics::canvas_rounded ( paint, x, y, width, height, 4.0f, seen.back );
 
@@ -54,6 +64,9 @@ void workshop::views_curve_draw ( void* given, graphics::canvas& paint, float x,
 		graphics::canvas_rectangle ( paint, box.x, stock::round ( box.y + share * box.height ), box.width, 1.0f, seen.grid );
 
 	}
+
+	if ( box.bottom < 0.0f )
+		graphics::canvas_rectangle ( paint, box.x, stock::round ( box.down ( 0.0f ) ), box.width, 1.0f, seen.edge );
 
 	float last = box.down ( world::curve_sample ( seen.shown, 0.0f ) );
 
@@ -91,6 +104,8 @@ int32_t workshop::views_curve_shown ( shell& made, const world::curve& shown, in
 
 	seen.shown = shown;
 	seen.selected = selected;
+	seen.top = selected >= 0 && state.dragging >= 0 ? state.top : bending_top ( shown );
+	seen.bottom = selected >= 0 && state.dragging >= 0 ? state.bottom : bending_bottom ( shown );
 	stock::bytes_copy ( seen.edge, gui::style_color ( made.look, gui::tone::BORDER ), 16 );
 	stock::bytes_copy ( seen.back, gui::style_color ( made.look, gui::tone::BACKGROUND ), 16 );
 	stock::bytes_copy ( seen.grid, gui::style_color ( made.look, gui::tone::RAISED ), 16 );
@@ -141,11 +156,19 @@ int32_t workshop::views_curve_graph ( shell& made, const char* key, world::curve
 		return PICKER_NONE;
 
 	curve_box box = views_curve_box ( edited, before->x, before->y, before->width, before->height );
+
+	if ( mine && state.dragging >= 0 ) {
+
+		box.top = state.top;
+		box.bottom = state.bottom;
+
+	}
+
 	float x = ui.pointer.x;
 	float y = ui.pointer.y;
 	bool inside = x >= before->x && x < before->x + before->width && y >= before->y && y < before->y + before->height;
 	float at = bending_round ( stock::saturate ( ( x - box.x ) / box.width ) );
-	float level = bending_round ( stock::saturate ( 1.0f - ( y - box.y ) / box.height ) * box.top );
+	float level = bending_round ( box.level ( y ) );
 	int32_t count = world::curve_count ( edited );
 
 	if ( ui.pointer.down && !ui.was_down && inside ) {
@@ -169,6 +192,8 @@ int32_t workshop::views_curve_graph ( shell& made, const char* key, world::curve
 
 			state.selected = near;
 			state.dragging = near;
+			state.top = box.top;
+			state.bottom = box.bottom;
 
 			return PICKER_NONE;
 

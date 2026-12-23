@@ -94,7 +94,7 @@ Under the bar, the picked key's row shows which key it is, its swatch, which ope
 
 ![A sound's levels drawn as a curve in the Inspector, with the picked key's row under it](../media/curve.png)
 
-A curve field (`src/workshop/views/curve`), such as a sound's `levels`, is a graph of the curve through its keys, the picked key filled in the accent tone. It runs from 0 to 1 across, and from 0 up to 1 or its highest key. The curve passes each key and never swings past two neighbors, so keys that fall make a curve that falls.
+A curve field (`src/workshop/views/curve`), such as a sound's `levels`, is a graph of the curve through its keys, the picked key filled in the accent tone. It runs from 0 to 1 across, and from 0, or its lowest key when that is below, up to 1 or its highest key; a line marks zero when keys go below it. The heights stay as they are while a key is dragged. The curve passes each key and never swings past two neighbors, so keys that fall make a curve that falls.
 
 | Do this | To |
 | --- | --- |

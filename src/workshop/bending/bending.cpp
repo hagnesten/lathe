@@ -73,6 +73,17 @@ float workshop::bending_top ( const world::curve& from ) {
 
 }
 
+float workshop::bending_bottom ( const world::curve& from ) {
+
+	float bottom = 0.0f;
+
+	for ( int32_t i = 0; i < world::curve_count ( from ); i++ )
+		bottom = stock::min ( bottom, from.level [ i ] );
+
+	return bottom;
+
+}
+
 float workshop::bending_round ( float value ) {
 
 	return static_cast < float > ( stock::round ( static_cast < double > ( value ) * 1000.0 ) / 1000.0 );

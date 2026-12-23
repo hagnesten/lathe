@@ -3,6 +3,7 @@
 #include "workshop/bending/bending.h"
 #include "workshop/views/curve/curve.h"
 #include "fonts/builtin/pixel/pixel.h"
+#include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
 
 void tests::curve_passes_its_keys_smoothly ( check& report ) {
@@ -53,6 +54,39 @@ void tests::curve_passes_its_keys_smoothly ( check& report ) {
 	world::curve_write ( one, bytes );
 	world::curve_read ( bytes, back );
 	report.expect ( back.keys == 4 && back.at [ 2 ] == 0.6f && back.level [ 3 ] == 3.0f, "a curve is kept whole in a component" );
+
+}
+
+void tests::curve_is_read_by_game_code ( check& report ) {
+
+	lathe::curve falling;
+
+	report.close ( lathe::curve_level ( falling, 0.5f ), 1.0, 0.0, "a curve without keys reads as 1" );
+	falling.keys = 3;
+	falling.at [ 0 ] = 1.0f;
+	falling.at [ 1 ] = 0.0f;
+	falling.at [ 2 ] = 0.5f;
+	falling.level [ 0 ] = -1.0f;
+	falling.level [ 1 ] = 1.0f;
+	report.close ( lathe::curve_level ( falling, 0.25f ), 0.5, 1e-6, "keys in any order make the same line" );
+	report.close ( lathe::curve_level ( falling, 0.75f ), -0.5, 1e-6, "which goes on below zero" );
+	report.close ( lathe::curve_level ( falling, 7.0f ), -1.0, 0.0, "past the last key it holds that key's level" );
+	falling.keys = 40;
+	report.close ( lathe::curve_level ( falling, 1.0f ), -1.0, 0.0, "a count above eight reads eight keys" );
+
+	lathe::gradient burning;
+	lathe::vector4 color = lathe::gradient_color ( burning, 0.5f );
+
+	report.expect ( color.x == 1.0f && color.y == 1.0f && color.z == 1.0f && color.w == 1.0f, "a gradient without keys reads as white" );
+	burning.keys = 2;
+	burning.at [ 0 ] = 0.25f;
+	burning.at [ 1 ] = 0.75f;
+	burning.colors [ 0 ] = { 1.0f, 0.5f, 0.0f, 1.0f };
+	burning.colors [ 1 ] = { 0.0f, 0.5f, 1.0f, 0.0f };
+	color = lathe::gradient_color ( burning, 0.375f );
+	report.expect ( color.x == 0.75f && color.y == 0.5f && color.z == 0.25f && color.w == 0.75f, "a quarter of the way between two keys it is a quarter of the way between their colors" );
+	color = lathe::gradient_color ( burning, 0.0f );
+	report.expect ( color.x == 1.0f && color.z == 0.0f, "before the first key it holds that key's color" );
 
 }
 
@@ -149,9 +183,61 @@ void tests::curve_is_edited_in_the_inspector ( check& report ) {
 
 }
 
+void tests::curve_reaches_below_zero ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, one, "sound_3d" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	workshop::shell_act ( made, workshop::action_line ( "field_set" ).entity ( "id", one ).text ( "field", "sound_3d.levels" ).text ( "values", "3 0.0 0.5 1.0 0.0 0.0 0.0 0.0 0.0 2.0 -2.0 1.0 0.0 0.0 0.0 0.0 0.0" ).take ( ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	world::curve seen;
+	const gui::node* graph = curve_graph ( made );
+
+	if ( !report.expect ( graph && curve_look ( bench, one, seen ) && seen.keys == 3 && seen.level [ 1 ] == -2.0f, "a sound's levels go below zero" ) )
+		return;
+
+	workshop::curve_box box = workshop::views_curve_box ( seen, graph->x, graph->y, graph->width, graph->height );
+
+	report.expect ( box.down ( 2.0f ) == box.y && box.down ( -2.0f ) == box.y + box.height && box.down ( 0.0f ) == box.y + box.height * 0.5f, "the graph runs from the lowest key to the highest, with zero between them" );
+
+	float across = box.across ( 0.5f );
+
+	shell_frame_point ( made, across, box.down ( -2.0f ), false );
+	shell_frame_point ( made, across, box.down ( -2.0f ), true );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		shell_frame_point ( made, across, box.down ( 1.0f ), true );
+
+	curve_look ( bench, one, seen );
+	report.expect ( stock::abs ( seen.level [ 1 ] - 1.0f ) < 0.03f, "the lowest key stays under the pointer while it is dragged up" );
+	shell_frame_point ( made, across, box.down ( 1.0f ), false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	curve_look ( bench, one, seen );
+	report.expect ( stock::abs ( seen.level [ 1 ] - 1.0f ) < 0.03f && workshop::bending_bottom ( seen ) == 0.0f, "and is there when the button is let go, the graph starting at zero again" );
+
+}
+
 void tests::curve_tests ( suite& into ) {
 
 	into.add ( "curve_passes_its_keys_smoothly", curve_passes_its_keys_smoothly );
+	into.add ( "curve_is_read_by_game_code", curve_is_read_by_game_code );
+	into.add ( "curve_reaches_below_zero", curve_reaches_below_zero );
 	into.add ( "curve_is_edited_in_the_inspector", curve_is_edited_in_the_inspector );
 
 }

@@ -19,10 +19,6 @@ namespace world {
 
 	int32_t curve_count ( const curve& from );
 
-	void curve_order ( const curve& from, int32_t* order );
-
-	float curve_slope ( float before, float after, float width_before, float width_after );
-
 	float curve_sample ( const curve& from, float at );
 
 }
