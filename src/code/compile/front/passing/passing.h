@@ -52,6 +52,8 @@ namespace code {
 
 	passed_shape passing_shape ( translation& t, int32_t type );
 
+	bool passing_lanes ( const translation& t, int32_t type );
+
 	bool passing_in_memory ( translation& t, int32_t result, bool member );
 
 	ir_type passing_result ( translation& t, int32_t result, bool member );

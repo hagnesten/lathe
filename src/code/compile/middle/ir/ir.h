@@ -25,6 +25,17 @@
 #define IR_CATCH_REFERENCE 0x08
 #define IR_CATCH_ANY 0x40
 #define IR_CATCH_ENDS 0x100
+#define IR_LANES_OPCODE 0xFF
+#define IR_LANES_66 0x100
+#define IR_LANES_F3 0x200
+#define IR_LANES_F2 0x300
+#define IR_LANES_BOTH 0x400
+#define IR_LANES_BYTE 0x800
+#define IR_LANES_STORED 0x1000
+#define IR_LANES_WIDE 0x2000
+#define IR_LANES_GROUP 0x4000
+#define IR_LANES_GROUP_AT 16
+#define IR_LANES_BYTE_AT 32
 
 namespace code {
 
@@ -38,7 +49,8 @@ namespace code {
 		I64,
 		F32,
 		F64,
-		I128
+		I128,
+		V128
 
 	};
 
@@ -128,6 +140,7 @@ namespace code {
 		LISTING,
 		EVALUATING,
 		SET_STACK,
+		LANES,
 		COUNT
 
 	};

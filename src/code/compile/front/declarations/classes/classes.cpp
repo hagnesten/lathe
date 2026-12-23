@@ -150,6 +150,8 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	t.records [ index ].is_final = is_final || t.records [ index ].is_final;
 
+	t.records [ index ].lanes = ( marks.flags & READ_LANES ) != 0 || t.records [ index ].lanes;
+
 	if ( marks.uuid >= 0 )
 		t.records [ index ].uuid = marks.uuid;
 

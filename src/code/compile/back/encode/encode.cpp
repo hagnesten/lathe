@@ -311,6 +311,25 @@ bool code::encode_sse ( encode_output& out, uint8_t prefix, uint8_t opcode, bool
 
 }
 
+bool code::encode_lanes ( encode_output& out, const machine_instruction& one ) {
+
+	const uint8_t prefixes [ 4 ] = { 0, 0x66, 0xF3, 0xF2 };
+	int32_t form = one.target;
+	uint8_t opcode [ 2 ] = { 0x0F, static_cast < uint8_t > ( form & IR_LANES_OPCODE ) };
+	bool swapped = ( form & ( IR_LANES_STORED | IR_LANES_GROUP ) ) != 0;
+	int32_t field = form & IR_LANES_GROUP ? form >> IR_LANES_GROUP_AT : encode_number ( form & IR_LANES_STORED ? one.b.reg : one.a.reg );
+	bool byte = ( form & IR_LANES_BYTE ) != 0;
+
+	if ( !encode_form ( out, prefixes [ ( form >> 8 ) & 3 ], ( form & IR_LANES_WIDE ) != 0, opcode, 2, field, swapped ? one.a : one.b, false, byte ? 1 : 0 ) )
+		return false;
+
+	if ( byte )
+		encode_byte ( out, one.condition );
+
+	return true;
+
+}
+
 bool code::encode_one ( encode_output& out, const machine_instruction& one, bool short_jump ) {
 
 	const machine_operand& a = one.a;
@@ -657,6 +676,15 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 				return encode_sse ( out, 0, 0x29, false, b, a );
 
 			return encode_sse ( out, 0, 0x28, false, a, b );
+
+		case machine_op::MOVUPS:
+
+			if ( a.kind == machine_kind::MEMORY )
+				return encode_sse ( out, 0, 0x11, false, b, a );
+
+			return encode_sse ( out, 0, 0x10, false, a, b );
+
+		case machine_op::LANES: return encode_lanes ( out, one );
 
 		case machine_op::ADDSS: return encode_sse ( out, 0xF3, 0x58, false, a, b );
 		case machine_op::MULSS: return encode_sse ( out, 0xF3, 0x59, false, a, b );

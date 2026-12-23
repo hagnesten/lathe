@@ -180,12 +180,13 @@ void code::pieces_slots ( register_state& s, register_split& p ) {
 		if ( plan.remade || plan.traits.slot >= 0 )
 			continue;
 
+		int32_t size = pieces_size ( s, plan );
 		int32_t chosen = 0;
 		int32_t made = f.slots.count ( ) - first;
 
 		for ( ; chosen < made; chosen++ ) {
 
-			bool clear = true;
+			bool clear = f.slots [ first + chosen ].size == size;
 
 			for ( int32_t at = s.first_span [ plan.value ]; at >= 0 && clear; at = s.spans [ at ].next )
 				clear = !ranges_marked ( &held [ chosen * s.stretch ], s.spans [ at ].start, s.spans [ at ].end );
@@ -197,8 +198,8 @@ void code::pieces_slots ( register_state& s, register_split& p ) {
 
 		if ( chosen == made ) {
 
-			f.slots.emplace ( ).size = 8;
-			f.slots.back ( ).align = 8;
+			f.slots.emplace ( ).size = size;
+			f.slots.back ( ).align = size;
 			held.resize ( held.count ( ) + s.stretch );
 
 		}
@@ -219,7 +220,7 @@ bool code::pieces_is_own ( const register_plan& plan, const machine_instruction&
 	if ( plan.remade )
 		return pieces_writes ( one, reg );
 
-	if ( plan.traits.part == register_part::WHOLE || ( one.op != machine_op::MOV && one.op != machine_op::MOVSD ) )
+	if ( plan.traits.part == register_part::WHOLE || ( one.op != machine_op::MOV && one.op != machine_op::MOVSD && one.op != machine_op::MOVUPS ) )
 		return false;
 
 	bool loads = one.a.kind == machine_kind::REGISTER;
@@ -438,7 +439,7 @@ int32_t code::pieces_new ( register_state& s, const register_plan& plan, registe
 	s.traits.push ( made );
 	s.crossing.push ( -1 );
 
-	return machine_new_register ( *s.into, s.into->classes [ plan.value ] != 0 );
+	return machine_new_register ( *s.into, s.into->classes [ plan.value ] );
 
 }
 
@@ -560,10 +561,23 @@ bool code::pieces_fold_maker ( const register_plan& plan, machine_instruction& o
 
 }
 
+uint8_t code::pieces_size ( const register_state& s, const register_plan& plan ) {
+
+	return s.into->classes [ plan.value ] == MACHINE_LANES ? 16 : 8;
+
+}
+
+code::machine_op code::pieces_move ( const register_state& s, const register_plan& plan ) {
+
+	uint8_t kind = s.into->classes [ plan.value ];
+
+	return kind == MACHINE_LANES ? machine_op::MOVUPS : kind == MACHINE_SCALAR ? machine_op::MOVSD : machine_op::MOV;
+
+}
+
 code::machine_instruction code::pieces_load ( const register_state& s, const register_plan& plan, int32_t to, int32_t place ) {
 
 	machine_instruction made;
-	bool is_float = s.into->classes [ plan.value ] != 0;
 
 	if ( plan.remade ) {
 
@@ -584,9 +598,9 @@ code::machine_instruction code::pieces_load ( const register_state& s, const reg
 
 	} else {
 
-		made.op = is_float ? machine_op::MOVSD : machine_op::MOV;
-		made.a = machine_register ( to, 8 );
-		made.b = machine_slot_memory ( plan.traits.slot, 0, 8 );
+		made.op = pieces_move ( s, plan );
+		made.a = machine_register ( to, pieces_size ( s, plan ) );
+		made.b = machine_slot_memory ( plan.traits.slot, 0, made.a.size );
 
 	}
 
@@ -600,9 +614,9 @@ code::machine_instruction code::pieces_store ( const register_state& s, const re
 
 	machine_instruction made;
 
-	made.op = s.into->classes [ plan.value ] != 0 ? machine_op::MOVSD : machine_op::MOV;
-	made.a = machine_slot_memory ( plan.traits.slot, 0, 8 );
-	made.b = machine_register ( from, 8 );
+	made.op = pieces_move ( s, plan );
+	made.a = machine_slot_memory ( plan.traits.slot, 0, pieces_size ( s, plan ) );
+	made.b = machine_register ( from, made.a.size );
 	made.place = place;
 
 	return made;

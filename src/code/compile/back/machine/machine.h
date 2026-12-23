@@ -44,9 +44,12 @@
 #define MACHINE_CC_GE 13
 #define MACHINE_CC_LE 14
 #define MACHINE_CC_G 15
-#define MACHINE_OP_COUNT 73
+#define MACHINE_OP_COUNT 75
 #define MACHINE_NOT_INCOMING -1
 #define MACHINE_THREAD_BLOCKS 0x58
+#define MACHINE_GENERAL 0
+#define MACHINE_SCALAR 1
+#define MACHINE_LANES 2
 
 namespace code {
 
@@ -133,7 +136,9 @@ namespace code {
 		IMUL_WIDE,
 		BSR,
 		BSF,
-		BSWAP
+		BSWAP,
+		MOVUPS,
+		LANES
 
 	};
 
@@ -243,7 +248,7 @@ namespace code {
 
 	bool machine_is_virtual ( int32_t reg );
 
-	int32_t machine_new_register ( machine_function& into, bool is_float );
+	int32_t machine_new_register ( machine_function& into, uint8_t kind );
 
 	machine_instruction& machine_add ( machine_function& into, int32_t block, machine_op op, uint8_t size, const machine_operand& a, const machine_operand& b );
 

@@ -312,7 +312,8 @@ constinit const code::attribute_name code::read_attribute_names [ READ_ATTRIBUTE
 	{ "packed", READ_PACKED },
 	{ "used", READ_USED },
 	{ "allocator", READ_ALLOCATOR },
-	{ "no_unique_address", READ_OVERLAPS }
+	{ "no_unique_address", READ_OVERLAPS },
+	{ "intrin_type", READ_LANES }
 
 };
 

@@ -18,6 +18,7 @@ int32_t code::ir_size ( ir_type type ) {
 		case ir_type::I32: return 4;
 		case ir_type::I64: return 8;
 		case ir_type::I128: return 16;
+		case ir_type::V128: return 16;
 		case ir_type::F32: return 4;
 		case ir_type::F64: return 8;
 		default: return 0;
@@ -28,7 +29,7 @@ int32_t code::ir_size ( ir_type type ) {
 
 const char* code::ir_type_name ( ir_type type ) {
 
-	const char* names [ 9 ] = { "none", "b", "i8", "i16", "i32", "i64", "f32", "f64", "i128" };
+	const char* names [ 10 ] = { "none", "b", "i8", "i16", "i32", "i64", "f32", "f64", "i128", "v128" };
 
 	return names [ static_cast < int32_t > ( type ) ];
 
@@ -36,7 +37,7 @@ const char* code::ir_type_name ( ir_type type ) {
 
 const char* code::ir_op_name ( ir_op op ) {
 
-	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address", "incoming", "outgoing", "listing", "evaluating", "set_stack" };
+	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address", "incoming", "outgoing", "listing", "evaluating", "set_stack", "lanes" };
 	int32_t index = static_cast < int32_t > ( op );
 
 	return index >= 0 && index < static_cast < int32_t > ( ir_op::COUNT ) ? names [ index ] : "?";

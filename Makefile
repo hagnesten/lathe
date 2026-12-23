@@ -165,6 +165,7 @@ SOURCES = \
 	src/code/compile/front/immediate/immediate.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/instances/instances.cpp \
+	src/code/compile/front/lanes/lanes.cpp \
 	src/code/compile/front/linkage/linkage.cpp \
 	src/code/compile/front/lists/lists.cpp \
 	src/code/compile/front/literals/literals.cpp \
@@ -1277,6 +1278,7 @@ SOURCES = \
 	src/tests/lamps_tests/lamps_tests.cpp \
 	src/tests/lampshades_tests/lampshades_tests.cpp \
 	src/tests/landing_tests/landing_tests.cpp \
+	src/tests/lanes_tests/lanes_tests.cpp \
 	src/tests/language_tests/language_tests.cpp \
 	src/tests/latency_tests/latency_tests.cpp \
 	src/tests/layering_tests/layering_tests.cpp \
@@ -1934,6 +1936,7 @@ HEADERS = \
 	src/code/compile/front/immediate/immediate.h \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/instances/instances.h \
+	src/code/compile/front/lanes/lanes.h \
 	src/code/compile/front/linkage/linkage.h \
 	src/code/compile/front/lists/lists.h \
 	src/code/compile/front/literals/literals.h \
@@ -3075,6 +3078,7 @@ HEADERS = \
 	src/tests/lamps_tests/lamps_tests.h \
 	src/tests/lampshades_tests/lampshades_tests.h \
 	src/tests/landing_tests/landing_tests.h \
+	src/tests/lanes_tests/lanes_tests.h \
 	src/tests/language_tests/language_tests.h \
 	src/tests/latency_tests/latency_tests.h \
 	src/tests/layering_tests/layering_tests.h \

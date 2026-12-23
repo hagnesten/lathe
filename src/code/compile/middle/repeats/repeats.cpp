@@ -6,7 +6,7 @@ bool code::repeats_is_pure ( const ir_instruction& one ) {
 	bool changes = one.op >= ir_op::EXTEND_S && one.op <= ir_op::SELECT;
 	bool counts = one.op >= ir_op::MUL_HIGH_S && one.op <= ir_op::REVERSE_BITS;
 
-	return one.type != ir_type::B && ( plain || changes || counts );
+	return one.type != ir_type::B && ( plain || changes || counts || one.op == ir_op::LANES );
 
 }
 

@@ -12,6 +12,7 @@ uint8_t code::select_size ( ir_type type ) {
 		case ir_type::I16: return 2;
 		case ir_type::I32: return 4;
 		case ir_type::F32: return 4;
+		case ir_type::V128: return 16;
 		default: return 8;
 
 	}
@@ -20,7 +21,19 @@ uint8_t code::select_size ( ir_type type ) {
 
 bool code::select_float ( ir_type type ) {
 
-	return type == ir_type::F32 || type == ir_type::F64;
+	return type == ir_type::F32 || type == ir_type::F64 || type == ir_type::V128;
+
+}
+
+uint8_t code::select_kind ( ir_type type ) {
+
+	return type == ir_type::V128 ? MACHINE_LANES : select_float ( type ) ? MACHINE_SCALAR : MACHINE_GENERAL;
+
+}
+
+code::machine_op code::select_move ( ir_type type ) {
+
+	return type == ir_type::V128 ? machine_op::MOVUPS : type == ir_type::F32 ? machine_op::MOVSS : machine_op::MOVSD;
 
 }
 
@@ -52,7 +65,7 @@ code::machine_instruction& code::select_emit ( select_state& s, machine_op op, u
 int32_t code::select_vreg ( select_state& s, int32_t value ) {
 
 	if ( s.vreg [ value ] < 0 )
-		s.vreg [ value ] = machine_new_register ( *s.into, select_float ( s.from->values [ value ].type ) );
+		s.vreg [ value ] = machine_new_register ( *s.into, select_kind ( s.from->values [ value ].type ) );
 
 	return s.vreg [ value ];
 
@@ -91,7 +104,7 @@ int32_t code::select_register ( select_state& s, int32_t value ) {
 
 	if ( one.op == ir_op::CONSTANT ) {
 
-		int32_t made = machine_new_register ( *s.into, select_float ( one.type ) );
+		int32_t made = machine_new_register ( *s.into, select_kind ( one.type ) );
 
 		if ( select_float ( one.type ) ) {
 
@@ -567,6 +580,35 @@ void code::select_bits ( select_state& s, int32_t value ) {
 
 }
 
+void code::select_lanes ( select_state& s, int32_t value ) {
+
+	const ir_instruction& one = s.from->values [ value ];
+	int32_t form = static_cast < int32_t > ( one.number );
+	bool both = ( form & IR_LANES_BOTH ) != 0;
+	int32_t source = both ? one.b : one.a;
+	int32_t made = select_vreg ( s, value );
+	uint8_t size = select_size ( one.type );
+	machine_operand given;
+
+	if ( source >= 0 )
+		given = machine_register ( select_register ( s, source ), select_size ( s.from->values [ source ].type ) );
+
+	if ( both || form == 0 )
+		select_emit ( s, machine_op::COPY, 16, machine_register ( made, 16 ), machine_register ( select_register ( s, one.a ), 16 ) );
+
+	if ( form == 0 )
+		return;
+
+	if ( one.type == ir_type::I64 || ( source >= 0 && s.from->values [ source ].type == ir_type::I64 ) )
+		form |= IR_LANES_WIDE;
+
+	machine_instruction& packed = select_emit ( s, machine_op::LANES, size, machine_register ( made, size ), given );
+
+	packed.target = form;
+	packed.condition = static_cast < uint8_t > ( one.number >> IR_LANES_BYTE_AT );
+
+}
+
 void code::select_copy_memory ( select_state& s, const ir_instruction& one ) {
 
 	int64_t size = one.number;
@@ -758,10 +800,8 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 			int32_t made = select_vreg ( s, value );
 			machine_operand from = select_memory ( s, one.a, size );
 
-			if ( one.type == ir_type::F32 )
-				select_emit ( s, machine_op::MOVSS, 4, machine_register ( made, 4 ), from );
-			else if ( one.type == ir_type::F64 )
-				select_emit ( s, machine_op::MOVSD, 8, machine_register ( made, 8 ), from );
+			if ( select_float ( one.type ) )
+				select_emit ( s, select_move ( one.type ), size, machine_register ( made, size ), from );
 			else if ( size < 4 )
 				select_emit ( s, machine_op::MOVZX, 4, machine_register ( made, 4 ), from );
 			else
@@ -777,7 +817,7 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 			uint8_t stored_size = select_size ( stored.type );
 			machine_operand to = select_memory ( s, one.a, stored_size );
 
-			if ( stored.op == ir_op::CONSTANT ) {
+			if ( stored.op == ir_op::CONSTANT && stored_size <= 8 ) {
 
 				int64_t bits = stored_size == 8 ? stored.number : static_cast < int64_t > ( static_cast < int32_t > ( stored.number ) );
 
@@ -793,12 +833,7 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 			int32_t source = select_register ( s, one.b );
 
-			if ( stored.type == ir_type::F32 )
-				select_emit ( s, machine_op::MOVSS, 4, to, machine_register ( source, 4 ) );
-			else if ( stored.type == ir_type::F64 )
-				select_emit ( s, machine_op::MOVSD, 8, to, machine_register ( source, 8 ) );
-			else
-				select_emit ( s, machine_op::MOV, stored_size, to, machine_register ( source, stored_size ) );
+			select_emit ( s, select_float ( stored.type ) ? select_move ( stored.type ) : machine_op::MOV, stored_size, to, machine_register ( source, stored_size ) );
 
 			return;
 
@@ -966,6 +1001,12 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 			return;
 
 		}
+
+		case ir_op::LANES:
+
+			select_lanes ( s, value );
+
+			return;
 
 		case ir_op::FNEG: {
 
@@ -1448,7 +1489,7 @@ void code::select_phis ( select_state& s ) {
 		for ( int32_t phi : phis ) {
 
 			bool is_float = select_float ( from.values [ phi ].type );
-			int32_t temporary = machine_new_register ( *s.into, is_float );
+			int32_t temporary = machine_new_register ( *s.into, select_kind ( from.values [ phi ].type ) );
 			int32_t result = select_vreg ( s, phi );
 
 			s.phi_temp [ phi ] = temporary;

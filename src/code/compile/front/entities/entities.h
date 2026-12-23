@@ -308,6 +308,7 @@ namespace code {
 		int32_t pack = 0;
 		int32_t marks_first = -1;
 		int32_t uuid = -1;
+		bool lanes = false;
 		int32_t template_index = -1;
 		int32_t arguments_first = 0;
 		int32_t arguments_count = 0;

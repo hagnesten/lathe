@@ -159,6 +159,7 @@
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp" />
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
     <ClCompile Include="src\code\compile\front\instances\instances.cpp" />
+    <ClCompile Include="src\code\compile\front\lanes\lanes.cpp" />
     <ClCompile Include="src\code\compile\front\linkage\linkage.cpp" />
     <ClCompile Include="src\code\compile\front\lists\lists.cpp" />
     <ClCompile Include="src\code\compile\front\literals\literals.cpp" />
@@ -1245,6 +1246,7 @@
     <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp" />
     <ClCompile Include="src\tests\lampshades_tests\lampshades_tests.cpp" />
     <ClCompile Include="src\tests\landing_tests\landing_tests.cpp" />
+    <ClCompile Include="src\tests\lanes_tests\lanes_tests.cpp" />
     <ClCompile Include="src\tests\language_tests\language_tests.cpp" />
     <ClCompile Include="src\tests\latency_tests\latency_tests.cpp" />
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp" />
@@ -1902,6 +1904,7 @@
     <ClInclude Include="src\code\compile\front\immediate\immediate.h" />
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
     <ClInclude Include="src\code\compile\front\instances\instances.h" />
+    <ClInclude Include="src\code\compile\front\lanes\lanes.h" />
     <ClInclude Include="src\code\compile\front\linkage\linkage.h" />
     <ClInclude Include="src\code\compile\front\lists\lists.h" />
     <ClInclude Include="src\code\compile\front\literals\literals.h" />
@@ -3030,6 +3033,7 @@
     <ClInclude Include="src\tests\lamps_tests\lamps_tests.h" />
     <ClInclude Include="src\tests\lampshades_tests\lampshades_tests.h" />
     <ClInclude Include="src\tests\landing_tests\landing_tests.h" />
+    <ClInclude Include="src\tests\lanes_tests\lanes_tests.h" />
     <ClInclude Include="src\tests\language_tests\language_tests.h" />
     <ClInclude Include="src\tests\latency_tests\latency_tests.h" />
     <ClInclude Include="src\tests\layering_tests\layering_tests.h" />

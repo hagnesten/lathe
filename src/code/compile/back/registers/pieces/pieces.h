@@ -93,6 +93,10 @@ namespace code {
 
 	bool pieces_fold_maker ( const register_plan& plan, machine_instruction& one );
 
+	uint8_t pieces_size ( const register_state& s, const register_plan& plan );
+
+	machine_op pieces_move ( const register_state& s, const register_plan& plan );
+
 	machine_instruction pieces_load ( const register_state& s, const register_plan& plan, int32_t to, int32_t place );
 
 	machine_instruction pieces_store ( const register_state& s, const register_plan& plan, int32_t from, int32_t place );

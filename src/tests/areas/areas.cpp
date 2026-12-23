@@ -155,6 +155,7 @@
 #include "tests/lamps_tests/lamps_tests.h"
 #include "tests/lampshades_tests/lampshades_tests.h"
 #include "tests/landing_tests/landing_tests.h"
+#include "tests/lanes_tests/lanes_tests.h"
 #include "tests/language_tests/language_tests.h"
 #include "tests/latency_tests/latency_tests.h"
 #include "tests/layering_tests/layering_tests.h"
@@ -579,6 +580,7 @@ void tests::areas_add ( suite& into ) {
 	lamps_tests ( into );
 	lampshades_tests ( into );
 	landing_tests ( into );
+	lanes_tests ( into );
 	language_tests ( into );
 	latency_tests ( into );
 	layering_tests ( into );

@@ -5,6 +5,7 @@
 #include "code/compile/front/exceptions/thrown/thrown.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/lanes/lanes.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/passing/passing.h"
@@ -760,6 +761,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 		hidden = flag >= 0 ? flag : lower_constant ( t, ir_type::I32, part ? 0 : 1 );
 
 	}
+
+	if ( const lanes_function* packed = lanes_named ( t, function_index ) )
+		return lanes_call ( t, *packed, type, arguments, place );
 
 	int32_t symbol = t.discard ? -1 : calls_symbol ( t, called, place );
 

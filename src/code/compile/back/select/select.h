@@ -31,6 +31,10 @@ namespace code {
 
 	bool select_float ( ir_type type );
 
+	uint8_t select_kind ( ir_type type );
+
+	machine_op select_move ( ir_type type );
+
 	int32_t select_vreg ( select_state& s, int32_t value );
 
 	int32_t select_register ( select_state& s, int32_t value );
@@ -66,6 +70,8 @@ namespace code {
 	void select_listing ( select_state& s, const ir_instruction& one );
 
 	int32_t select_masked ( select_state& s, int32_t from, int32_t mask, int32_t shift, uint8_t width );
+
+	void select_lanes ( select_state& s, int32_t value );
 
 	void select_copy_memory ( select_state& s, const ir_instruction& one );
 

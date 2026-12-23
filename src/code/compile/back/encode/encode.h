@@ -73,6 +73,8 @@ namespace code {
 
 	bool encode_sse ( encode_output& out, uint8_t prefix, uint8_t opcode, bool wide, const machine_operand& reg, const machine_operand& rm );
 
+	bool encode_lanes ( encode_output& out, const machine_instruction& one );
+
 	bool encode_one ( encode_output& out, const machine_instruction& one, bool short_jump );
 
 }

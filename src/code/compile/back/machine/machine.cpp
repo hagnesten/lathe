@@ -117,9 +117,9 @@ bool code::machine_is_virtual ( int32_t reg ) {
 
 }
 
-int32_t code::machine_new_register ( machine_function& into, bool is_float ) {
+int32_t code::machine_new_register ( machine_function& into, uint8_t kind ) {
 
-	into.classes.push ( is_float ? 1 : 0 );
+	into.classes.push ( kind );
 
 	return MACHINE_FIRST_VIRTUAL + into.classes.count ( ) - 1;
 
@@ -171,7 +171,7 @@ uint8_t code::machine_negate ( uint8_t condition ) {
 
 const char* code::machine_op_name ( machine_op op ) {
 
-	const char* names [ MACHINE_OP_COUNT ] = { "nop", "mov", "movzx", "movsx", "lea", "add", "sub", "and", "or", "xor", "cmp", "test", "imul", "imul3", "neg", "not", "shl", "shr", "sar", "extend_ax", "idiv", "div", "setcc", "cmov", "jcc", "jmp", "call", "ret", "push", "pop", "movss", "movsd", "movaps", "addss", "subss", "mulss", "divss", "sqrtss", "addsd", "subsd", "mulsd", "divsd", "sqrtsd", "ucomiss", "ucomisd", "cvtsi2ss", "cvtsi2sd", "cvttss2si", "cvttsd2si", "cvtss2sd", "cvtsd2ss", "xorps", "andps", "movd", "ud2", "copy", "rep_movsb", "rep_stosb", "probe", "raw", "cmpxchg", "xadd", "xchg", "pause", "mfence", "gs_load", "fs_load", "add_secrel", "mul_wide", "imul_wide", "bsr", "bsf", "bswap" };
+	const char* names [ MACHINE_OP_COUNT ] = { "nop", "mov", "movzx", "movsx", "lea", "add", "sub", "and", "or", "xor", "cmp", "test", "imul", "imul3", "neg", "not", "shl", "shr", "sar", "extend_ax", "idiv", "div", "setcc", "cmov", "jcc", "jmp", "call", "ret", "push", "pop", "movss", "movsd", "movaps", "addss", "subss", "mulss", "divss", "sqrtss", "addsd", "subsd", "mulsd", "divsd", "sqrtsd", "ucomiss", "ucomisd", "cvtsi2ss", "cvtsi2sd", "cvttss2si", "cvttsd2si", "cvtss2sd", "cvtsd2ss", "xorps", "andps", "movd", "ud2", "copy", "rep_movsb", "rep_stosb", "probe", "raw", "cmpxchg", "xadd", "xchg", "pause", "mfence", "gs_load", "fs_load", "add_secrel", "mul_wide", "imul_wide", "bsr", "bsf", "bswap", "movups", "lanes" };
 	int32_t index = static_cast < int32_t > ( op );
 
 	return index >= 0 && index < MACHINE_OP_COUNT ? names [ index ] : "?";

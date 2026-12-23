@@ -122,13 +122,13 @@ bool code::splitting_cover ( splitting_slot& slot, int64_t start, int64_t end, i
 
 		slot.mixed = slot.mixed || one.type != type;
 
-		if ( one.start <= start && one.end >= end && ( one.type == ir_type::NONE || ( one.start == start && one.end == end && type != ir_type::NONE ) ) )
+		if ( one.start <= start && one.end >= end && ( one.type == ir_type::NONE || ( one.start == start && one.end == end && type != ir_type::NONE && ( one.type == type || end - start <= 8 ) ) ) )
 			return false;
 
 		same = one.start == start && one.end == end;
 		made.start = stock::min ( made.start, one.start );
 		made.end = stock::max ( made.end, one.end );
-		made.type = same ? made.type : ir_type::NONE;
+		made.type = same && end - start <= 8 ? made.type : ir_type::NONE;
 
 	}
 

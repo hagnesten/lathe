@@ -68,6 +68,7 @@ void code::accesses_of ( const machine_instruction& one, register_accesses& out 
 		case machine_op::MOVSS:
 		case machine_op::MOVSD:
 		case machine_op::MOVAPS:
+		case machine_op::MOVUPS:
 		case machine_op::CVTSI2SS:
 		case machine_op::CVTSI2SD:
 		case machine_op::CVTTSS2SI:
@@ -124,6 +125,13 @@ void code::accesses_of ( const machine_instruction& one, register_accesses& out 
 
 			source ( one.b );
 			target ( one.a, true );
+
+			break;
+
+		case machine_op::LANES:
+
+			source ( one.b );
+			target ( one.a, ( one.target & IR_LANES_BOTH ) != 0 );
 
 			break;
 

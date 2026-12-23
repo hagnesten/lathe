@@ -188,6 +188,12 @@ code::passed_shape code::passing_shape ( translation& t, int32_t type ) {
 
 }
 
+bool code::passing_lanes ( const translation& t, int32_t type ) {
+
+	return t.module.system == os::system_kind::WINDOWS && types_is_record ( t.types, type ) && t.records [ types_at ( t.types, type ).entity ].lanes;
+
+}
+
 bool code::passing_in_memory ( translation& t, int32_t result, bool member ) {
 
 	instances_finish ( t, result );
@@ -203,7 +209,7 @@ bool code::passing_in_memory ( translation& t, int32_t result, bool member ) {
 	if ( types_is_member ( t.types, result ) )
 		return lower_type ( t, result ) == ir_type::I128;
 
-	return types_is_record ( t.types, result ) && ( member || !scopes_trivial_return ( t, result ) );
+	return types_is_record ( t.types, result ) && !passing_lanes ( t, result ) && ( member || !scopes_trivial_return ( t, result ) );
 
 }
 
@@ -217,6 +223,9 @@ code::ir_type code::passing_result ( translation& t, int32_t result, bool member
 
 	if ( !types_is_record ( t.types, result ) )
 		return lower_type ( t, result );
+
+	if ( passing_lanes ( t, result ) )
+		return ir_type::V128;
 
 	passed_shape shape = passing_shape ( t, result );
 
@@ -250,6 +259,9 @@ code::passed_shape code::passing_flag ( ) {
 
 int32_t code::passing_returned ( translation& t, int32_t result, int32_t address ) {
 
+	if ( passing_lanes ( t, result ) )
+		return lower_load ( t, ir_type::V128, address );
+
 	passed_shape shape = passing_shape ( t, result );
 
 	if ( shape.kind != passed_kind::WORDS )
@@ -260,6 +272,16 @@ int32_t code::passing_returned ( translation& t, int32_t result, int32_t address
 }
 
 int32_t code::passing_keep ( translation& t, int32_t result, int32_t called ) {
+
+	if ( passing_lanes ( t, result ) ) {
+
+		int32_t kept = lower_slot ( t, 16, 16 );
+
+		lower_store ( t, kept, called );
+
+		return kept;
+
+	}
 
 	passed_shape shape = passing_shape ( t, result );
 	int32_t slot = lower_slot ( t, passing_result_room ( shape ), scopes_align ( t, result ) );
