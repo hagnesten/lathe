@@ -4,111 +4,6 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 
-const char* code::expand_predefined ( ) {
-
-	return
-		"#define __STDC_HOSTED__ 0\n"
-		"#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n"
-		"#define __LATHE_CC__ 1\n"
-		"#define __x86_64__ 1\n"
-		"#define __x86_64 1\n"
-		"#define __amd64__ 1\n"
-		"#define __amd64 1\n"
-		"#define __cpp_impl_coroutine 201902L\n"
-		"#define __SSE__ 1\n"
-		"#define __SSE2__ 1\n"
-		"#define __CHAR_BIT__ 8\n"
-		"#define __SIZEOF_SHORT__ 2\n"
-		"#define __SIZEOF_INT__ 4\n"
-		"#define __SIZEOF_LONG_LONG__ 8\n"
-		"#define __SIZEOF_INT128__ 16\n"
-		"#define __SIZEOF_POINTER__ 8\n"
-		"#define __SIZEOF_SIZE_T__ 8\n"
-		"#define __SIZEOF_FLOAT__ 4\n"
-		"#define __SIZEOF_DOUBLE__ 8\n"
-		"#define __INT8_TYPE__ signed char\n"
-		"#define __INT16_TYPE__ short\n"
-		"#define __INT32_TYPE__ int\n"
-		"#define __UINT8_TYPE__ unsigned char\n"
-		"#define __UINT16_TYPE__ unsigned short\n"
-		"#define __UINT32_TYPE__ unsigned int\n"
-		"#define __SCHAR_MAX__ 127\n"
-		"#define __SHRT_MAX__ 32767\n"
-		"#define __INT_MAX__ 2147483647\n"
-		"#define __LONG_LONG_MAX__ 9223372036854775807LL\n"
-		"#define __ORDER_LITTLE_ENDIAN__ 1234\n"
-		"#define __ORDER_BIG_ENDIAN__ 4321\n"
-		"#define __BYTE_ORDER__ __ORDER_LITTLE_ENDIAN__\n"
-		"#define __ATOMIC_RELAXED 0\n"
-		"#define __ATOMIC_CONSUME 1\n"
-		"#define __ATOMIC_ACQUIRE 2\n"
-		"#define __ATOMIC_RELEASE 3\n"
-		"#define __ATOMIC_ACQ_REL 4\n"
-		"#define __ATOMIC_SEQ_CST 5\n"
-		"#define __FLT_EVAL_METHOD__ 0\n"
-		"#define __asm__ asm\n"
-		"#define __asm asm\n"
-		"#define __volatile__ volatile\n"
-		"#define __inline__ inline\n"
-		"#define __inline inline\n";
-
-}
-
-const char* code::expand_predefined_on ( os::system_kind system ) {
-
-	if ( system == os::system_kind::LINUX )
-		return
-			"#define __linux__ 1\n"
-			"#define __linux 1\n"
-			"#define __gnu_linux__ 1\n"
-			"#define __unix__ 1\n"
-			"#define __unix 1\n"
-			"#define __ELF__ 1\n"
-			"#define __LP64__ 1\n"
-			"#define _LP64 1\n"
-			"#define __SIZEOF_LONG__ 8\n"
-			"#define __SIZEOF_WCHAR_T__ 4\n"
-			"#define __INT64_TYPE__ long\n"
-			"#define __UINT64_TYPE__ unsigned long\n"
-			"#define __SIZE_TYPE__ unsigned long\n"
-			"#define __PTRDIFF_TYPE__ long\n"
-			"#define __INTPTR_TYPE__ long\n"
-			"#define __UINTPTR_TYPE__ unsigned long\n"
-			"#define __WCHAR_TYPE__ int\n"
-			"#define __SIZEOF_LONG_DOUBLE__ 8\n"
-			"#define __LDBL_MANT_DIG__ 53\n"
-			"#define __LDBL_DIG__ 15\n"
-			"#define __LDBL_MAX_EXP__ 1024\n"
-			"#define __LDBL_MIN_EXP__ (-1021)\n"
-			"#define __LONG_MAX__ 9223372036854775807L\n";
-
-	return
-		"#define _WIN32 1\n"
-		"#define _WIN64 1\n"
-		"#define _M_X64 100\n"
-		"#define _M_AMD64 100\n"
-		"#define _CPPRTTI 1\n"
-		"#define _MSC_VER 1944\n"
-		"#define _MSC_FULL_VER 194435207\n"
-		"#define _MSC_BUILD 0\n"
-		"#define _MSC_EXTENSIONS 1\n"
-		"#define _INTEGRAL_MAX_BITS 64\n"
-		"#define _NATIVE_WCHAR_T_DEFINED 1\n"
-		"#define _WCHAR_T_DEFINED 1\n"
-		"#define _MT 1\n"
-		"#define __SIZEOF_LONG__ 4\n"
-		"#define __SIZEOF_WCHAR_T__ 2\n"
-		"#define __INT64_TYPE__ long long\n"
-		"#define __UINT64_TYPE__ unsigned long long\n"
-		"#define __SIZE_TYPE__ unsigned long long\n"
-		"#define __PTRDIFF_TYPE__ long long\n"
-		"#define __INTPTR_TYPE__ long long\n"
-		"#define __UINTPTR_TYPE__ unsigned long long\n"
-		"#define __WCHAR_TYPE__ unsigned short\n"
-		"#define __LONG_MAX__ 2147483647L\n";
-
-}
-
 void code::expand_begin ( const expand_settings& settings, name_table& names, expander& into, problems& report ) {
 
 	into.names = &names;
@@ -117,7 +12,7 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 	into.digests = settings.digests;
 
 	if ( names.entries.empty ( ) )
-		names_start ( names );
+		names_start ( names, settings.system );
 
 	for ( const stock::text& folder : settings.folders )
 		into.folders.push ( gather_forward_slashes ( stock::path_normalize ( folder ) ) );
@@ -138,7 +33,7 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 		stock::writer text;
 
-		text.add ( "#define __cplusplus " ).add ( settings.language ).letter ( '\n' ).add ( expand_predefined ( ) ).add ( expand_predefined_on ( settings.system ) );
+		predefined_write ( settings.language, settings.system, settings.hosted, text );
 		expand_run_text ( into, EXPAND_BUILT_IN, text.get ( ), text.size ( ), false );
 
 	}
@@ -528,7 +423,7 @@ void code::expand_conditional ( expander& into, const piece& name, stock::list <
 		if ( is_if )
 			taking = expand_condition ( into, name, line, 1 );
 		else if ( line.count ( ) >= 2 && line [ 1 ].kind == token_kind::NAME )
-			taking = ( expand_find ( into, line [ 1 ].name ) >= 0 ) == is_ifdef;
+			taking = expand_defined ( into, line [ 1 ].name ) == is_ifdef;
 		else
 			expand_problem ( into, name, "#ifdef and #ifndef need a macro name" );
 
@@ -591,7 +486,7 @@ void code::expand_conditional ( expander& into, const piece& name, stock::list <
 	if ( is_elif )
 		taking = expand_condition ( into, name, line, 1 );
 	else if ( line.count ( ) >= 2 && line [ 1 ].kind == token_kind::NAME )
-		taking = ( expand_find ( into, line [ 1 ].name ) >= 0 ) == piece_is ( name, "elifdef" );
+		taking = expand_defined ( into, line [ 1 ].name ) == piece_is ( name, "elifdef" );
 	else
 		expand_problem ( into, name, "#elifdef and #elifndef need a macro name" );
 
@@ -1173,9 +1068,7 @@ bool code::expand_find_include ( expander& into, const stock::text& asked, bool 
 
 }
 
-bool code::expand_condition ( expander& into, const piece& at, stock::list < piece >& line, int32_t first ) {
-
-	stock::list < piece > ready;
+bool code::expand_tests ( expander& into, const stock::list < piece >& line, int32_t first, stock::list < piece >& ready ) {
 
 	for ( int32_t i = first; i < line.count ( ); i++ ) {
 
@@ -1202,7 +1095,7 @@ bool code::expand_condition ( expander& into, const piece& at, stock::list < pie
 
 			}
 
-			bool value = expand_find ( into, line [ named ].name ) >= 0;
+			bool value = expand_defined ( into, line [ named ].name );
 
 			if ( paren && ( named + 1 >= line.count ( ) || !piece_mark ( line [ named + 1 ], ")" ) ) ) {
 
@@ -1298,9 +1191,23 @@ bool code::expand_condition ( expander& into, const piece& at, stock::list < pie
 
 	}
 
+	return true;
+
+}
+
+bool code::expand_condition ( expander& into, const piece& at, stock::list < piece >& line, int32_t first ) {
+
+	stock::list < piece > ready;
+	stock::list < piece > spread;
 	stock::list < piece > expanded;
 
-	expand_isolated ( into, ready.data ( ), ready.count ( ), expanded );
+	if ( !expand_tests ( into, line, first, ready ) )
+		return false;
+
+	expand_isolated ( into, ready.data ( ), ready.count ( ), spread );
+
+	if ( !expand_tests ( into, spread, 0, expanded ) )
+		return false;
 
 	if ( expanded.empty ( ) ) {
 
@@ -1352,6 +1259,12 @@ bool code::expand_condition ( expander& into, const piece& at, stock::list < pie
 	expand_problem ( into, where, message );
 
 	return false;
+
+}
+
+bool code::expand_defined ( const expander& into, int32_t name ) {
+
+	return expand_find ( into, name ) >= 0 || ( name >= KEYWORD_HAS_INCLUDE && name <= KEYWORD_HAS_FEATURE );
 
 }
 

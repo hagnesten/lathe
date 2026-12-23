@@ -1,4 +1,5 @@
 #include "code/compile/front/names/names.h"
+#include "stock/strings/writer/writer.h"
 #include "code/compile/front/supplied/supplied.h"
 #include "code/compile/front/traits/traits.h"
 #include "stock/memory/bytes/bytes.h"
@@ -30,7 +31,17 @@ constinit const code::name_spelling code::names_spellings [ NAMES_SPELLINGS ] = 
 
 };
 
-void code::names_start ( name_table& table ) {
+void code::names_start_keyword ( name_table& table, const char* letters, int32_t meaning, os::system_kind system ) {
+
+	stock::writer kept;
+	bool windows_only = meaning >= KEYWORD_UUIDOF && meaning <= KEYWORD_LEAVE;
+
+	kept.add ( windows_only && system != os::system_kind::WINDOWS ? " " : "" ).add ( letters );
+	names_intern ( table, kept.get ( ), kept.size ( ) );
+
+}
+
+void code::names_start ( name_table& table, os::system_kind system ) {
 
 	table.slots.clear ( );
 	table.entries.clear ( );
@@ -40,7 +51,7 @@ void code::names_start ( name_table& table ) {
 	table.entries.reserve ( NAMES_FIRST_SLOTS / 2 );
 
 	for ( int32_t i = 0; i < KEYWORD_COUNT; i++ )
-		names_intern ( table, names_keywords [ i ] );
+		names_start_keyword ( table, names_keywords [ i ], i, system );
 
 	for ( const supplied_function& one : supplied_functions )
 		names_intern ( table, one.name );
@@ -49,7 +60,7 @@ void code::names_start ( name_table& table ) {
 		names_intern ( table, one.name );
 
 	for ( const name_spelling& one : names_spellings )
-		names_intern ( table, one.letters );
+		names_start_keyword ( table, one.letters, one.meaning, system );
 
 }
 

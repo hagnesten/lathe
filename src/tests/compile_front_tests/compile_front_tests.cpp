@@ -59,7 +59,7 @@ void tests::names_intern_once_and_keep_keywords_first ( check& report ) {
 
 	code::name_table names;
 
-	code::names_start ( names );
+	code::names_start ( names, os::system_kind::WINDOWS );
 	report.same ( code::names_find ( names, "static", 6 ), code::KEYWORD_STATIC, "keywords take the first ids in order" );
 	report.same ( code::names_find ( names, "_Pragma", 7 ), code::KEYWORD_PRAGMA_OPERATOR, "including the last one" );
 

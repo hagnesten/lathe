@@ -104,6 +104,7 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `-o file` | The output. Without it an executable or DLL is named after the first input (with no ending for Linux), and `-c` writes `<stem>.obj`, or `<stem>.o` for Linux, in the current folder |
 | `-c` | Compile only; one object per source. `-o` then names the object and needs a single source |
 | `-std=c++20`, `c++23`, `c++26` | The version of the language headers are told (`__cplusplus`), C++20 without it. The compiler takes everything it knows in every version |
+| `-ffreestanding` | The program has no standard library around it: `__STDC_HOSTED__` is 0 instead of 1 |
 | `-O0` to `-O3` | `-O0`, the default, keeps every call and only runs SSA, folding, the identities and dead code. `-O1` to `-O3` are the same today: they also put small functions in place of their calls, keep the fields of small classes in registers and do repeated work once |
 | `-g` | Write debug information, in the objects and in the program: source lines, functions, variables and types. With `-O0` every variable stays in memory for as long as its block runs, so a debugger always finds it; from `-O1` on the code is the same as without `-g`, and a variable kept in a register is shown as optimized out |
 | `-fexceptions` | Take `throw` and `try`, and clean up when an exception passes; `-fno-exceptions` is the default. A Windows program gets the C runtime by itself, a Linux one libstdc++: link the objects with `clang`, `gcc` or `ld.lld`, as `lathe cc` does not link shared libraries yet |
@@ -260,7 +261,7 @@ Macro expansion follows the standard's rescanning rules: a macro is turned off w
 
 ### Predefined macros
 
-`__cplusplus` is `202002L` and `__STDCPP_DEFAULT_NEW_ALIGNMENT__` is 16. `__LATHE_CC__`, `_WIN32`, `_WIN64`, `_M_X64`, `_M_AMD64`, `__x86_64__`, `__SSE__` and `__SSE2__` are 1 or the usual values, and the `__INT8_TYPE__` to `__UINTPTR_TYPE__`, `__SIZEOF_*__`, `__*_MAX__` and byte-order macros match Windows on x86-64 (`long` is 4 bytes). For Windows the macros its headers and the C++ library ask for are defined too: `_MSC_VER` is 1944, `_MSC_FULL_VER` 194435207, `_MSC_EXTENSIONS` and `_MT` 1, `_INTEGRAL_MAX_BITS` 64, `_NATIVE_WCHAR_T_DEFINED` and `_WCHAR_T_DEFINED` 1. `__clang__` is not defined. Command-line defines are `NAME` (as 1) or `NAME=value`.
+`__cplusplus` is `202002L` and `__STDCPP_DEFAULT_NEW_ALIGNMENT__` is 16. `__LATHE_CC__`, `_WIN32`, `_WIN64`, `_M_X64`, `_M_AMD64`, `__x86_64__`, `__SSE__` and `__SSE2__` are 1 or the usual values, and the `__INT8_TYPE__` to `__UINTPTR_TYPE__`, `__SIZEOF_*__`, `__*_MAX__` and byte-order macros match Windows on x86-64 (`long` is 4 bytes). For Windows the macros its headers and the C++ library ask for are defined too: `_MSC_VER` is 1944, `_MSC_FULL_VER` 194435207, `_MSC_EXTENSIONS` and `_MT` 1, `_INTEGRAL_MAX_BITS` 64, `_NATIVE_WCHAR_T_DEFINED` and `_WCHAR_T_DEFINED` 1. `__clang__` is not defined. For Linux `__GNUC__` is 4 and `__GNUC_MINOR__` 2, as clang says, and `_GNU_SOURCE` is defined, as libstdc++ needs. The limits, widths and `__FLT_*__`, `__DBL_*__` and `__LDBL_*__` macros are there on both systems (`long double` is a `double`), and the `__cpp_*` macros of the features the compiler has, those of C++23 and C++26 only with that `-std`. Command-line defines are `NAME` (as 1) or `NAME=value`.
 
 ### Limits
 

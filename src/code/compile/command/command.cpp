@@ -295,6 +295,10 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 			out.exceptions = one == "-fexceptions";
 
+		} else if ( one == "-ffreestanding" ) {
+
+			out.hosted = false;
+
 		} else if ( one == "--dll" ) {
 
 			out.dll = true;
@@ -389,6 +393,7 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	settings.optimize = options.level > 0;
 	settings.debug = options.debug;
 	settings.exceptions = options.exceptions;
+	settings.hosted = options.hosted;
 
 	if ( options.debug )
 		os::folder_current ( settings.folder );

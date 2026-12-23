@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/memory/arena/arena.h"
+#include "os/process/machine/machine.h"
 
 #define NAMES_FIRST_SLOTS 1024
 #define NAMES_MOST 16777216
@@ -161,7 +162,9 @@ namespace code {
 
 	extern const name_spelling names_spellings [ NAMES_SPELLINGS ];
 
-	void names_start ( name_table& table );
+	void names_start ( name_table& table, os::system_kind system );
+
+	void names_start_keyword ( name_table& table, const char* letters, int32_t meaning, os::system_kind system );
 
 	bool names_supplied ( int32_t name );
 

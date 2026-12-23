@@ -254,6 +254,7 @@
 #include "tests/png_tests/png_tests.h"
 #include "tests/post_tests/post_tests.h"
 #include "tests/pouring_tests/pouring_tests.h"
+#include "tests/predefined_tests/predefined_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/presetting_tests/presetting_tests.h"
 #include "tests/pressing_tests/pressing_tests.h"
@@ -690,6 +691,7 @@ void tests::areas_add ( suite& into ) {
 	png_tests ( into );
 	post_tests ( into );
 	pouring_tests ( into );
+	predefined_tests ( into );
 	prediction_tests ( into );
 	presetting_tests ( into );
 	pressing_tests ( into );

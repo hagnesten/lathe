@@ -368,6 +368,7 @@ namespace code {
 		bool debug = false;
 		bool starts_globals = false;
 		bool exceptions = false;
+		bool hosted = true;
 
 	};
 

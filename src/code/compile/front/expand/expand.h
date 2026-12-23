@@ -11,6 +11,7 @@
 #include "code/reflect/source/source.h"
 #include "code/reflect/constants/constants.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/predefined/predefined.h"
 #include "os/process/machine/machine.h"
 #include "os/files/files/files.h"
 
@@ -23,9 +24,6 @@
 #define EXPAND_MOST_PARAMETERS 256
 #define EXPAND_MOST_FILE_BYTES 268435456
 #define EXPAND_MOST_EMBED_BYTES 524288ll
-#define LANGUAGE_CPP_20 "202002L"
-#define LANGUAGE_CPP_23 "202302L"
-#define LANGUAGE_CPP_26 "202400L"
 #define EXPAND_BUILT_IN "<built-in>"
 #define EXPAND_COMMAND_LINE "<command line>"
 #define EXPAND_OPENING "<support>"
@@ -121,6 +119,7 @@ namespace code {
 		stock::list < const char* > openings;
 		os::system_kind system = os::system_kind::WINDOWS;
 		bool predefined = true;
+		bool hosted = true;
 		bool digests = false;
 
 	};
@@ -154,10 +153,6 @@ namespace code {
 		bool digests = false;
 
 	};
-
-	const char* expand_predefined ( );
-
-	const char* expand_predefined_on ( os::system_kind system );
 
 	void expand_begin ( const expand_settings& settings, name_table& names, expander& into, problems& report );
 
@@ -213,7 +208,11 @@ namespace code {
 
 	bool expand_find_include ( expander& into, const stock::text& asked, bool angled, bool next, stock::text& found, int32_t& found_in );
 
+	bool expand_tests ( expander& into, const stock::list < piece >& line, int32_t first, stock::list < piece >& ready );
+
 	bool expand_condition ( expander& into, const piece& at, stock::list < piece >& line, int32_t first );
+
+	bool expand_defined ( const expander& into, int32_t name );
 
 	int32_t expand_find ( const expander& into, int32_t name );
 

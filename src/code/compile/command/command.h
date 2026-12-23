@@ -36,6 +36,7 @@ namespace code {
 		bool compile_only = false;
 		bool debug = false;
 		bool exceptions = false;
+		bool hosted = true;
 		bool dll = false;
 		bool ir = false;
 		bool windows = false;

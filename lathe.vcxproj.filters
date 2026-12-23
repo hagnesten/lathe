@@ -517,6 +517,9 @@
     <Filter Include="src\code\compile\front\possible">
       <UniqueIdentifier>{B705958F-94CD-E03E-BC25-F188CE09F5ED}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\predefined">
+      <UniqueIdentifier>{91728F4C-A6F9-50A7-45BF-1AB3B29A0868}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\qualify">
       <UniqueIdentifier>{C7DADEE3-08B4-E9BA-2AE1-2AD80E61505C}</UniqueIdentifier>
     </Filter>
@@ -4582,6 +4585,9 @@
     <Filter Include="src\tests\pouring_tests">
       <UniqueIdentifier>{71B8AA0A-C722-6F1B-176B-34E56EFD12B1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\predefined_tests">
+      <UniqueIdentifier>{5E67387C-8F6A-D011-D940-8337450AE146}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\prediction_tests">
       <UniqueIdentifier>{0B8A186C-A676-6C81-60D2-6D74F6023B65}</UniqueIdentifier>
     </Filter>
@@ -6404,6 +6410,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\possible\possible.cpp">
       <Filter>src\code\compile\front\possible</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\predefined\predefined.cpp">
+      <Filter>src\code\compile\front\predefined</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp">
       <Filter>src\code\compile\front\qualify</Filter>
@@ -9954,6 +9963,9 @@
     <ClCompile Include="src\tests\pouring_tests\pouring_tests.cpp">
       <Filter>src\tests\pouring_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\predefined_tests\predefined_tests.cpp">
+      <Filter>src\tests\predefined_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\prediction_tests\prediction_tests.cpp">
       <Filter>src\tests\prediction_tests</Filter>
     </ClCompile>
@@ -11704,6 +11716,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\possible\possible.h">
       <Filter>src\code\compile\front\possible</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\predefined\predefined.h">
+      <Filter>src\code\compile\front\predefined</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\qualify\qualify.h">
       <Filter>src\code\compile\front\qualify</Filter>
@@ -15382,6 +15397,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\pouring_tests\pouring_tests.h">
       <Filter>src\tests\pouring_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\predefined_tests\predefined_tests.h">
+      <Filter>src\tests\predefined_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\prediction_tests\prediction_tests.h">
       <Filter>src\tests\prediction_tests</Filter>

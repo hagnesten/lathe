@@ -186,6 +186,7 @@ SOURCES = \
 	src/code/compile/front/passing/passing.cpp \
 	src/code/compile/front/permission/permission.cpp \
 	src/code/compile/front/possible/possible.cpp \
+	src/code/compile/front/predefined/predefined.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
 	src/code/compile/front/rtti/rtti.cpp \
@@ -1395,6 +1396,7 @@ SOURCES = \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/pouring_tests/pouring_tests.cpp \
+	src/tests/predefined_tests/predefined_tests.cpp \
 	src/tests/prediction_tests/prediction_tests.cpp \
 	src/tests/presetting_tests/presetting_tests.cpp \
 	src/tests/pressing_tests/pressing_tests.cpp \
@@ -1980,6 +1982,7 @@ HEADERS = \
 	src/code/compile/front/passing/passing.h \
 	src/code/compile/front/permission/permission.h \
 	src/code/compile/front/possible/possible.h \
+	src/code/compile/front/predefined/predefined.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \
 	src/code/compile/front/rtti/rtti.h \
@@ -3219,6 +3222,7 @@ HEADERS = \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
 	src/tests/pouring_tests/pouring_tests.h \
+	src/tests/predefined_tests/predefined_tests.h \
 	src/tests/prediction_tests/prediction_tests.h \
 	src/tests/presetting_tests/presetting_tests.h \
 	src/tests/pressing_tests/pressing_tests.h \

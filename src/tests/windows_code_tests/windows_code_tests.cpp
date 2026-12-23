@@ -11,6 +11,14 @@
 
 void tests::windows_uuids_become_shared_constants ( check& report ) {
 
+	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+
+		report.skip ( "__uuidof is a word only in code for Windows" );
+
+		return;
+
+	}
+
 	const char* letters =
 		"struct _GUID { unsigned int a; unsigned short b, c; unsigned char d [ 8 ]; };\n"
 		"struct __declspec ( uuid ( \"12345678-9abc-DEF0-1122-334455667788\" ) ) first { int v; };\n"
@@ -112,6 +120,14 @@ void tests::windows_arrays_without_a_size_end_a_class ( check& report ) {
 }
 
 void tests::windows_names_decide_what_is_compiled ( check& report ) {
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+
+		report.skip ( "__if_exists is a word only in code for Windows" );
+
+		return;
+
+	}
 
 	const char* letters =
 		"struct known { int v; };\n"

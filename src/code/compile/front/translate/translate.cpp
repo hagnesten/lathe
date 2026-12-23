@@ -27,6 +27,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	out.defines = settings.defines;
 	out.language = settings.language;
 	out.system = settings.system;
+	out.hosted = settings.hosted;
 	out.predefined = true;
 
 	if ( settings.system == os::system_kind::WINDOWS )
