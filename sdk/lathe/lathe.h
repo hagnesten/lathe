@@ -1887,6 +1887,48 @@ namespace lathe {
 
 	};
 
+	template < typename kind, typename held >
+	struct map_entry {
+
+		kind key { };
+		held value { };
+
+	};
+
+	template < typename type >
+	struct map_given {
+
+		using plain = type;
+
+	};
+
+	template < typename kind, typename held >
+	struct map {
+
+		uint32_t slot = 0;
+		uint32_t generation = 0;
+
+	};
+
+	template < typename kind >
+	bool map_before ( const kind& a, const kind& b ) {
+
+		return a < b;
+
+	}
+
+	inline bool map_before ( const entity& a, const entity& b ) {
+
+		return a.index != b.index ? a.index < b.index : a.generation < b.generation;
+
+	}
+
+	inline bool map_before ( const asset& a, const asset& b ) {
+
+		return a.key < b.key;
+
+	}
+
 	struct tile_map_2d {
 
 		text picture;
@@ -3629,6 +3671,7 @@ namespace lathe {
 		const char* choices = "";
 		field_kind item = field_kind::BUFFER;
 		int32_t item_record = -1;
+		bool keyed = false;
 
 	};
 
@@ -5235,6 +5278,119 @@ namespace lathe {
 
 		template < typename type >
 		void clear ( buffer < type >& which ) const {
+
+			at->calls->kept_room ( at, &which, 0 );
+
+		}
+
+		template < typename kind, typename held >
+		kept_items < const map_entry < kind, held > > items ( const map < kind, held >& which ) const {
+
+			int32_t size = 0;
+			const void* bytes = at->calls->kept_look ( at, &which, &size );
+
+			return kept_items < const map_entry < kind, held > > { static_cast < const map_entry < kind, held >* > ( bytes ), bytes ? size / static_cast < int32_t > ( sizeof ( map_entry < kind, held > ) ) : 0 };
+
+		}
+
+		template < typename kind, typename held >
+		int32_t count ( const map < kind, held >& which ) const {
+
+			return items ( which ).size;
+
+		}
+
+		template < typename kind, typename held >
+		int32_t place ( const map < kind, held >& which, const typename map_given < kind >::plain& key ) const {
+
+			kept_items < const map_entry < kind, held > > all = items ( which );
+			int32_t from = 0;
+			int32_t to = all.size;
+
+			while ( from < to ) {
+
+				int32_t middle = from + ( to - from ) / 2;
+
+				if ( map_before ( all [ middle ].key, key ) )
+					from = middle + 1;
+				else
+					to = middle;
+
+			}
+
+			return from;
+
+		}
+
+		template < typename kind, typename held >
+		const held* find ( const map < kind, held >& which, const typename map_given < kind >::plain& key ) const {
+
+			kept_items < const map_entry < kind, held > > all = items ( which );
+			int32_t index = place ( which, key );
+
+			return index < all.size && !map_before ( key, all [ index ].key ) ? &all [ index ].value : nullptr;
+
+		}
+
+		template < typename kind, typename held >
+		bool has ( const map < kind, held >& which, const typename map_given < kind >::plain& key ) const {
+
+			return find ( which, key ) != nullptr;
+
+		}
+
+		template < typename kind, typename held >
+		bool set ( map < kind, held >& which, const typename map_given < kind >::plain& key, const typename map_given < held >::plain& value ) const {
+
+			int32_t size = static_cast < int32_t > ( sizeof ( map_entry < kind, held > ) );
+			int32_t had = count ( which );
+			int32_t index = place ( which, key );
+			bool known = has ( which, key );
+			map_entry < kind, held > made;
+
+			made.key = key;
+			made.value = value;
+
+			map_entry < kind, held >* all = had < 0x7fffffff / size ? static_cast < map_entry < kind, held >* > ( at->calls->kept_room ( at, &which, ( had + ( known ? 0 : 1 ) ) * size ) ) : nullptr;
+
+			if ( !all )
+				return false;
+
+			for ( int32_t i = had; !known && i > index; i-- )
+				all [ i ] = all [ i - 1 ];
+
+			all [ index ] = made;
+
+			return true;
+
+		}
+
+		template < typename kind, typename held >
+		bool remove ( map < kind, held >& which, const typename map_given < kind >::plain& key ) const {
+
+			int32_t size = static_cast < int32_t > ( sizeof ( map_entry < kind, held > ) );
+			int32_t had = count ( which );
+			int32_t index = place ( which, key );
+
+			if ( !has ( which, key ) )
+				return false;
+
+			map_entry < kind, held >* all = static_cast < map_entry < kind, held >* > ( at->calls->kept_room ( at, &which, had * size ) );
+
+			if ( !all )
+				return false;
+
+			for ( int32_t i = index; i + 1 < had; i++ )
+				all [ i ] = all [ i + 1 ];
+
+			at->calls->kept_room ( at, &which, ( had - 1 ) * size );
+
+			return true;
+
+		}
+
+		template < typename kind, typename held >
+		void clear ( map < kind, held >& which ) const {
 
 			at->calls->kept_room ( at, &which, 0 );
 

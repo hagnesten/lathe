@@ -173,6 +173,7 @@ namespace world {
 		int32_t record = TYPES_NONE;
 		field_kind item = field_kind::BUFFER;
 		int32_t item_record = TYPES_NONE;
+		bool keyed = false;
 		stock::text was;
 		stock::list < stock::text > names;
 		bool color = false;

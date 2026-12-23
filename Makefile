@@ -1403,6 +1403,7 @@ SOURCES = \
 	src/tests/json_tests/json_tests.cpp \
 	src/tests/keeping_tests/keeping_tests.cpp \
 	src/tests/kept_tests/kept_tests.cpp \
+	src/tests/keyed_tests/keyed_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/lamps_tests/lamps_tests.cpp \
@@ -1946,6 +1947,7 @@ SOURCES = \
 	src/world/curves/curves.cpp \
 	src/world/entities/entities.cpp \
 	src/world/events/events.cpp \
+	src/world/keyed/keyed.cpp \
 	src/world/layouts/listing/listing.cpp \
 	src/world/leftovers/leftovers.cpp \
 	src/world/lines/lines.cpp \
@@ -3380,6 +3382,7 @@ HEADERS = \
 	src/tests/json_tests/json_tests.h \
 	src/tests/keeping_tests/keeping_tests.h \
 	src/tests/kept_tests/kept_tests.h \
+	src/tests/keyed_tests/keyed_tests.h \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/lamps_tests/lamps_tests.h \
@@ -3927,6 +3930,7 @@ HEADERS = \
 	src/world/curves/curves.h \
 	src/world/entities/entities.h \
 	src/world/events/events.h \
+	src/world/keyed/keyed.h \
 	src/world/layouts/animation_2d/animation_2d.h \
 	src/world/layouts/drawing/drawing.h \
 	src/world/layouts/drawing_2d/drawing_2d.h \

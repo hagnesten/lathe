@@ -103,6 +103,7 @@ namespace code {
 		int32_t record = MODEL_NONE;
 		model_kind item = model_kind::BUFFER;
 		int32_t item_record = MODEL_NONE;
+		bool keyed = false;
 		stock::text was;
 		uint8_t replicate = 0;
 		stock::text step;
@@ -235,6 +236,12 @@ namespace code {
 	void model_builtins ( model& into );
 
 	bool model_has_whole ( const model_type& type, const char* name );
+
+	bool model_plain ( const model& in, const stock::text& name, const stock::text& space, model_field& out, stock::text& words );
+
+	bool model_keys ( model_kind kind );
+
+	int32_t model_entry_type ( model& in, const model_field* sides, const stock::text* words );
 
 	int32_t model_told_type ( model& in, int32_t of, model_told told, const stock::text& system );
 

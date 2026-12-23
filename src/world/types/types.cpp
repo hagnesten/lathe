@@ -293,7 +293,7 @@ uint64_t world::types_layout_hash ( const type_registry& registry, const type_re
 			facts.letter ( ':' ).hex ( nested->layout_hash, 16 );
 
 		if ( field.kind == field_kind::BUFFER && field.item != field_kind::BUFFER )
-			facts.letter ( '*' ).add ( field_kind_name ( field.item ) );
+			facts.letter ( field.keyed ? '%' : '*' ).add ( field_kind_name ( field.item ) );
 
 		if ( const type_record* item = field.kind == field_kind::BUFFER ? types_at ( registry, field.item_record ) : nullptr )
 			facts.letter ( ':' ).hex ( item->layout_hash, 16 );

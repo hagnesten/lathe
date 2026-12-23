@@ -368,7 +368,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 				const type_ref& item = unit.types [ kind.arguments [ 0 ] ];
 				int32_t listed = model_find_text ( enums, item.name, one.space );
 
-				if ( item.is_pointer || item.is_reference || item.name == "lathe::text" || item.name == "lathe::buffer" ) {
+				if ( item.is_pointer || item.is_reference || item.name == "lathe::text" || item.name == "lathe::buffer" || item.name == "lathe::map" ) {
 
 					fail ( one.file, member.line, member.column, member.name.get ( ), " is a list of ", item.is_pointer || item.is_reference ? "pointers or references; a list holds plain data" : "stored text or lists; a list holds plain data" );
 
@@ -404,6 +404,45 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					field.item = model_kind::RECORD;
 
 				}
+
+			} else if ( kind.name == "lathe::map" && kind.arguments.count ( ) == 2 ) {
+
+				model_field sides [ 2 ];
+				stock::text words [ 2 ];
+				bool known = true;
+
+				for ( int32_t side = 0; side < 2 && known; side++ ) {
+
+					const type_ref& given = unit.types [ kind.arguments [ side ] ];
+					int32_t listed = model_find_text ( enums, given.name, one.space );
+
+					sides [ side ].name = stock::text ( side == 0 ? "key" : "value" );
+					known = !given.is_pointer && !given.is_reference && model_plain ( out, given.name, one.space, sides [ side ], words [ side ] );
+
+					if ( !known && listed >= 0 && !given.is_pointer && !given.is_reference ) {
+
+						sides [ side ].kind = enum_kinds [ listed ];
+						sides [ side ].choices = enum_choices [ listed ];
+						words [ side ] = stock::writer ( ).add ( "::" ).add ( enums [ listed ] ).take ( );
+						known = true;
+
+					}
+
+					if ( !known )
+						fail ( one.file, member.line, member.column, member.name.get ( ), side == 0 ? " is a map with a key the generator cannot use: " : " is a map to a type the generator does not know; a struct in a map is marked [[lathe::value]]: ", given.name.get ( ) );
+
+				}
+
+				if ( known && !model_keys ( sides [ 0 ].kind ) )
+					fail ( one.file, member.line, member.column, member.name.get ( ), " is a map whose key is not a whole number, an enum, a lathe::entity or a lathe::asset", nullptr );
+
+				if ( !known || !model_keys ( sides [ 0 ].kind ) )
+					continue;
+
+				field.kind = model_kind::BUFFER;
+				field.item = model_kind::RECORD;
+				field.keyed = true;
+				field.item_record = model_entry_type ( out, sides, words );
 
 			} else {
 
@@ -465,7 +504,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 			for ( const declared_member& member : one.members )
 				for ( const model_field& field : out.types [ index ].fields )
 					if ( field.name == member.name && field.item == model_kind::RECORD && model_holds_stored ( out, field.item_record ) )
-						fail ( one.file, member.line, member.column, member.name.get ( ), " is a list of items that keep text or lists of their own; a list holds plain data", nullptr );
+						fail ( one.file, member.line, member.column, member.name.get ( ), field.keyed ? " is a map to values that keep text or lists of their own; a map holds plain data" : " is a list of items that keep text or lists of their own; a list holds plain data", nullptr );
 
 		}
 
@@ -1243,6 +1282,81 @@ void code::model_builtins ( model& into ) {
 		into.types.push ( stock::move ( made ) );
 
 	}
+
+}
+
+bool code::model_plain ( const model& in, const stock::text& name, const stock::text& space, model_field& out, stock::text& words ) {
+
+	words = name;
+
+	if ( model_scalar ( name, out.kind ) )
+		return true;
+
+	if ( name == "lathe::entity" || name == "lathe::asset" ) {
+
+		out.kind = name == "lathe::entity" ? model_kind::ENTITY : model_kind::ASSET;
+
+		return true;
+
+	}
+
+	int32_t record = model_find_type ( in, name, space );
+
+	if ( record == MODEL_NONE || in.types [ record ].role == model_role::TAG )
+		return false;
+
+	out.kind = model_kind::RECORD;
+	out.record = record;
+	words = stock::writer ( ).add ( "::" ).add ( in.types [ record ].name ).take ( );
+
+	return true;
+
+}
+
+bool code::model_keys ( model_kind kind ) {
+
+	switch ( kind ) {
+
+		case model_kind::INT8:
+		case model_kind::INT16:
+		case model_kind::INT32:
+		case model_kind::INT64:
+		case model_kind::UINT8:
+		case model_kind::UINT16:
+		case model_kind::UINT32:
+		case model_kind::UINT64:
+		case model_kind::ENUM:
+		case model_kind::ENTITY:
+		case model_kind::ASSET: return true;
+		default: return false;
+
+	}
+
+}
+
+int32_t code::model_entry_type ( model& in, const model_field* sides, const stock::text* words ) {
+
+	stock::text name = stock::writer ( ).add ( "lathe::map_entry < " ).add ( words [ 0 ] ).add ( ", " ).add ( words [ 1 ] ).add ( " >" ).take ( );
+	model_type made;
+
+	for ( int32_t i = 0; i < in.types.count ( ); i++ )
+		if ( in.types [ i ].name == name )
+			return i;
+
+	made.name = name;
+
+	stock::text said [ 2 ];
+
+	for ( int32_t i = 0; i < 2; i++ )
+		said [ i ] = words [ i ].find ( "::" ) == 0 ? words [ i ].part ( 2, words [ i ].size ( ) - 2 ) : words [ i ];
+
+	made.register_name = stock::writer ( ).add ( said [ 0 ] ).add ( " to " ).add ( said [ 1 ] ).take ( );
+	made.role = model_role::VALUE;
+	made.fields.push ( sides [ 0 ] );
+	made.fields.push ( sides [ 1 ] );
+	in.types.push ( stock::move ( made ) );
+
+	return in.types.count ( ) - 1;
 
 }
 

@@ -1371,6 +1371,7 @@
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\keeping_tests\keeping_tests.cpp" />
     <ClCompile Include="src\tests\kept_tests\kept_tests.cpp" />
+    <ClCompile Include="src\tests\keyed_tests\keyed_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
     <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp" />
@@ -1914,6 +1915,7 @@
     <ClCompile Include="src\world\curves\curves.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
     <ClCompile Include="src\world\events\events.cpp" />
+    <ClCompile Include="src\world\keyed\keyed.cpp" />
     <ClCompile Include="src\world\layouts\listing\listing.cpp" />
     <ClCompile Include="src\world\leftovers\leftovers.cpp" />
     <ClCompile Include="src\world\lines\lines.cpp" />
@@ -3335,6 +3337,7 @@
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\keeping_tests\keeping_tests.h" />
     <ClInclude Include="src\tests\kept_tests\kept_tests.h" />
+    <ClInclude Include="src\tests\keyed_tests\keyed_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
     <ClInclude Include="src\tests\lamps_tests\lamps_tests.h" />
@@ -3882,6 +3885,7 @@
     <ClInclude Include="src\world\curves\curves.h" />
     <ClInclude Include="src\world\entities\entities.h" />
     <ClInclude Include="src\world\events\events.h" />
+    <ClInclude Include="src\world\keyed\keyed.h" />
     <ClInclude Include="src\world\layouts\animation_2d\animation_2d.h" />
     <ClInclude Include="src\world\layouts\drawing\drawing.h" />
     <ClInclude Include="src\world\layouts\drawing_2d\drawing_2d.h" />

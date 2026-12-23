@@ -203,6 +203,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 		if ( field.item_record >= 0 )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].item_record = lathe_type_" ).number ( field.item_record ).add ( ";\n" );
 
+		if ( field.keyed )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].keyed = true;\n" );
+
 		if ( !field.was.empty ( ) )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].was = \"" ).add ( field.was ).add ( "\";\n" );
 

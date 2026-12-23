@@ -4642,6 +4642,9 @@
     <Filter Include="src\tests\kept_tests">
       <UniqueIdentifier>{F843F1A3-F806-1AF1-2A86-112938887F07}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\keyed_tests">
+      <UniqueIdentifier>{31E9E1C4-823D-B9B3-449F-EF3F736112F7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\keying_tests">
       <UniqueIdentifier>{1C62C678-D70B-DF17-3C4B-285A948036F4}</UniqueIdentifier>
     </Filter>
@@ -6306,6 +6309,9 @@
     </Filter>
     <Filter Include="src\world\events">
       <UniqueIdentifier>{FD388760-2769-9C59-57B9-0B6F611918B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\keyed">
+      <UniqueIdentifier>{D926F64E-E048-B3A6-73B5-75778EDDFBCA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\layouts">
       <UniqueIdentifier>{DE38CF71-A7AA-DE3A-F8ED-827DE958C5B9}</UniqueIdentifier>
@@ -10470,6 +10476,9 @@
     <ClCompile Include="src\tests\kept_tests\kept_tests.cpp">
       <Filter>src\tests\kept_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\keyed_tests\keyed_tests.cpp">
+      <Filter>src\tests\keyed_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp">
       <Filter>src\tests\keying_tests</Filter>
     </ClCompile>
@@ -12098,6 +12107,9 @@
     </ClCompile>
     <ClCompile Include="src\world\events\events.cpp">
       <Filter>src\world\events</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\keyed\keyed.cpp">
+      <Filter>src\world\keyed</Filter>
     </ClCompile>
     <ClCompile Include="src\world\layouts\listing\listing.cpp">
       <Filter>src\world\layouts\listing</Filter>
@@ -16358,6 +16370,9 @@
     <ClInclude Include="src\tests\kept_tests\kept_tests.h">
       <Filter>src\tests\kept_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\keyed_tests\keyed_tests.h">
+      <Filter>src\tests\keyed_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\keying_tests\keying_tests.h">
       <Filter>src\tests\keying_tests</Filter>
     </ClInclude>
@@ -17998,6 +18013,9 @@
     </ClInclude>
     <ClInclude Include="src\world\events\events.h">
       <Filter>src\world\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\keyed\keyed.h">
+      <Filter>src\world\keyed</Filter>
     </ClInclude>
     <ClInclude Include="src\world\layouts\animation_2d\animation_2d.h">
       <Filter>src\world\layouts\animation_2d</Filter>

@@ -4,6 +4,7 @@
 #include "world/layouts/own/own.h"
 #include "world/assets/assets.h"
 #include "world/binary/binary.h"
+#include "world/keyed/keyed.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/containers/sorting/sorting.h"
@@ -383,9 +384,17 @@ void world::scene_mark ( const world& in, int32_t type, bool nested, stock::list
 
 	marked [ type ] |= mark;
 
-	for ( const field_record& field : in.types.types [ type ].fields )
-		if ( field.kind == field_kind::RECORD || field.item == field_kind::RECORD )
+	for ( const field_record& field : in.types.types [ type ].fields ) {
+
+		const type_record* entry = field.keyed ? types_at ( in.types, field.item_record ) : nullptr;
+
+		if ( entry && entry->fields.back ( ).kind == field_kind::RECORD )
+			scene_mark ( in, entry->fields.back ( ).record, true, marked );
+
+		if ( !field.keyed && ( field.kind == field_kind::RECORD || field.item == field_kind::RECORD ) )
 			scene_mark ( in, field.kind == field_kind::RECORD ? field.record : field.item_record, true, marked );
+
+	}
 
 }
 
@@ -505,12 +514,66 @@ void world::scene_write_component ( const world& in, entity one, int32_t type, s
 
 	for ( const field_record& field : record->fields ) {
 
+		if ( field.keyed ) {
+
+			scene_write_keys ( in, key, *record, field, cell + field.offset, out );
+
+			continue;
+
+		}
+
 		stock::writer path;
 
 		path.add ( record->name ).letter ( '.' ).add ( field.name );
 		stock::lines_reference ( out, key );
 		stock::lines_word ( out, path.get ( ) );
 		scene_write_held ( in, field, cell + field.offset, out );
+		stock::lines_end ( out );
+
+	}
+
+}
+
+void world::scene_write_keys ( const world& in, uint64_t key, const type_record& record, const field_record& field, const uint8_t* at, stock::lines_writer& out ) {
+
+	stock::text path = stock::writer ( ).add ( record.name ).letter ( '.' ).add ( field.name ).take ( );
+	const type_record* entry = types_at ( in.types, field.item_record );
+	stock::list < int32_t > order;
+	store_handle handle;
+	field_record item;
+
+	stock::bytes_copy ( &handle, at, 8 );
+	item.kind = field.item;
+	item.record = field.item_record;
+
+	const uint8_t* bytes = store_bytes ( in.data, handle );
+	int32_t size = field_item_size ( in.types, field );
+	int32_t count = size > 0 ? store_size ( in.data, handle ) / size : 0;
+
+	for ( int32_t i = 0; i < count; i++ )
+		order.push ( i );
+
+	if ( entry && !entry->fields.empty ( ) && entry->fields [ 0 ].kind == field_kind::ENTITY )
+		stock::sort_stable ( order, [ & ] ( int32_t a, int32_t b ) {
+
+			entity one;
+			entity other;
+
+			stock::bytes_copy ( &one, bytes + a * size, 8 );
+			stock::bytes_copy ( &other, bytes + b * size, 8 );
+
+			return scene_key ( in, one ) < scene_key ( in, other );
+
+		} );
+
+	for ( int32_t i = 0; i < stock::max ( count, 1 ); i++ ) {
+
+		stock::lines_reference ( out, key );
+		stock::lines_word ( out, path.get ( ) );
+
+		if ( i < count )
+			scene_write_field ( in, item, bytes + order [ i ] * size, out );
+
 		stock::lines_end ( out );
 
 	}
@@ -617,6 +680,8 @@ bool world::scene_join ( scene_reader& reader, stock::text& why ) {
 
 	bool alone = reader.scene == SCENE_NONE;
 
+	scene_store_maps ( reader );
+
 	for ( const scene_link& link : reader.links ) {
 
 		const entity* target = reader.ids.find ( link.target );
@@ -645,6 +710,76 @@ bool world::scene_join ( scene_reader& reader, stock::text& why ) {
 
 		if ( cell )
 			stock::bytes_copy ( cell + link.offset, target, 8 );
+
+	}
+
+	return scene_settle ( reader, why );
+
+}
+
+void world::scene_store_maps ( scene_reader& reader ) {
+
+	for ( scene_map& one : reader.maps ) {
+
+		uint8_t* cell = world_write ( *reader.into, one.holder, one.type );
+		store_handle handle;
+
+		if ( !cell )
+			continue;
+
+		stock::bytes_copy ( &handle, cell + one.offset, 8 );
+		store_put ( reader.into->data, handle, one.bytes.data ( ), one.bytes.count ( ) );
+		stock::bytes_copy ( cell + one.offset, &handle, 8 );
+
+	}
+
+}
+
+world::scene_map& world::scene_mapped ( scene_reader& reader, entity holder, int32_t type, int32_t offset ) {
+
+	uint64_t key = static_cast < uint64_t > ( holder.index ) << 32 | static_cast < uint64_t > ( static_cast < uint16_t > ( type ) ) << 16 | static_cast < uint16_t > ( offset );
+
+	if ( const int32_t* index = reader.mapped.find ( key ) )
+		return reader.maps [ *index ];
+
+	scene_map made;
+
+	made.holder = holder;
+	made.type = type;
+	made.offset = offset;
+	made.line = reader.line;
+	reader.mapped.set ( key, reader.maps.count ( ) );
+	reader.maps.push ( stock::move ( made ) );
+
+	return reader.maps.back ( );
+
+}
+
+bool world::scene_settle ( scene_reader& reader, stock::text& why ) {
+
+	for ( const scene_map& one : reader.maps ) {
+
+		const type_record* record = types_at ( reader.into->types, one.type );
+		uint8_t* cell = world_write ( *reader.into, one.holder, one.type );
+
+		for ( int32_t i = 0; record && cell && i < record->fields.count ( ); i++ ) {
+
+			const field_record& field = record->fields [ i ];
+			store_handle handle;
+
+			if ( !field.keyed || field.offset != one.offset )
+				continue;
+
+			stock::bytes_copy ( &handle, cell + field.offset, 8 );
+
+			if ( keyed_sort ( reader.into->types, field, store_bytes ( reader.into->data, handle ), store_size ( reader.into->data, handle ) ) )
+				continue;
+
+			why = stock::writer ( ).add ( "line " ).number ( one.line + 1 ).add ( ": the map " ).add ( record->name ).letter ( '.' ).add ( field.name ).add ( " of @" ).natural ( scene_key ( *reader.into, one.holder ) ).add ( " has a key twice" ).take ( );
+
+			return false;
+
+		}
 
 	}
 
@@ -1064,7 +1199,7 @@ bool world::scene_read_items ( scene_reader& reader, const field_record& field, 
 	int32_t tokens = stock::lines_tokens ( *reader.document, reader.line );
 	const stock::lines_token* first = reader.token + 1 == tokens ? stock::lines_token_at ( *reader.document, reader.line, reader.token ) : nullptr;
 
-	if ( first && first->kind == stock::lines_kind::TEXT && field.item != field_kind::ASSET )
+	if ( first && first->kind == stock::lines_kind::TEXT && field.item != field_kind::ASSET && !field.keyed )
 		return scene_read_field ( reader, field, holder, type, field.offset, at );
 
 	const type_record* nested = types_at ( reader.into->types, field.item_record );
@@ -1079,6 +1214,9 @@ bool world::scene_read_items ( scene_reader& reader, const field_record& field, 
 	item.record = field.item_record;
 	reader.listed = field.offset;
 
+	int32_t base = field.keyed ? scene_mapped ( reader, holder, type, field.offset ).bytes.count ( ) : 0;
+
+
 	while ( fine && reader.token < tokens ) {
 
 		int32_t from = bytes.count ( );
@@ -1089,7 +1227,7 @@ bool world::scene_read_items ( scene_reader& reader, const field_record& field, 
 		if ( nested )
 			stock::bytes_copy ( bytes.data ( ) + from, nested->defaults.data ( ), size );
 
-		fine = scene_read_field ( reader, item, holder, type, from, bytes.data ( ) + from ) && reader.token > token;
+		fine = scene_read_field ( reader, item, holder, type, base + from, bytes.data ( ) + from ) && reader.token > token;
 
 	}
 
@@ -1101,6 +1239,17 @@ bool world::scene_read_items ( scene_reader& reader, const field_record& field, 
 			reader.links.pop ( );
 
 		return false;
+
+	}
+
+	if ( field.keyed ) {
+
+		scene_map& mapped = scene_mapped ( reader, holder, type, field.offset );
+
+		mapped.line = reader.line;
+		mapped.bytes.add ( bytes.data ( ), bytes.count ( ) );
+
+		return true;
 
 	}
 

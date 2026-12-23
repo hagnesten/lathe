@@ -197,6 +197,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 		made.step = field.step;
 		made.item = static_cast < world::field_kind > ( field.item );
 		made.item_record = field.item_record;
+		made.keyed = field.keyed;
 		module_choices ( field.choices, made.names );
 		made.color = made.kind == world::field_kind::RECORD && made.record == host->in->types.vector4 && world::field_names_color ( field.name );
 		made.asset = made.kind == world::field_kind::TEXT || made.kind == world::field_kind::ASSET ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;

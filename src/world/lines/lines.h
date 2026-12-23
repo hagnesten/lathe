@@ -29,6 +29,16 @@ namespace world {
 
 	};
 
+	struct scene_map {
+
+		entity holder;
+		int32_t type = TYPES_NONE;
+		int32_t offset = 0;
+		int32_t line = 0;
+		stock::list < uint8_t > bytes;
+
+	};
+
 	struct scene_reader {
 
 		const stock::lines_document* document = nullptr;
@@ -42,6 +52,8 @@ namespace world {
 		stock::list < entity > touched;
 		stock::list < entity > unlisted;
 		stock::list < scene_link > links;
+		stock::list < scene_map > maps;
+		stock::table < uint64_t, int32_t > mapped;
 		int32_t line = 0;
 		int32_t token = 0;
 		int32_t stop = SCENE_TOKENS_MOST;
@@ -140,6 +152,14 @@ namespace world {
 	void scene_unlist ( scene_reader& reader, entity holder );
 
 	bool scene_join ( scene_reader& reader, stock::text& why );
+
+	void scene_store_maps ( scene_reader& reader );
+
+	bool scene_settle ( scene_reader& reader, stock::text& why );
+
+	scene_map& scene_mapped ( scene_reader& reader, entity holder, int32_t type, int32_t offset );
+
+	void scene_write_keys ( const world& in, uint64_t key, const type_record& record, const field_record& field, const uint8_t* at, stock::lines_writer& out );
 
 	bool scene_loop_free ( const world& in, const stock::list < entity >& children, stock::text& why );
 
