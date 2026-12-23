@@ -95,6 +95,7 @@ namespace play {
 		bool sprite = false;
 		bool tiles = false;
 		bool grains = false;
+		bool ribbon = false;
 
 	};
 

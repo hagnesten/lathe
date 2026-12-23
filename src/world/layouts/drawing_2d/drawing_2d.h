@@ -78,6 +78,22 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::ribbon_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::ribbon_2d, edge, .asset = TYPES_ASSET_PICTURE, .tip = "The picture laid along the entity's outline_2d, its top on the outside" ),
+		ROWS_FIELD ( lathe::ribbon_2d, fill, .asset = TYPES_ASSET_PICTURE, .tip = "The picture repeated inside a closed outline" ),
+		ROWS_FIELD ( lathe::ribbon_2d, color, .color = true ),
+		ROWS_FIELD ( lathe::ribbon_2d, width, .tip = "How thick the edge is, in units" ),
+		ROWS_FIELD ( lathe::ribbon_2d, length, .tip = "How far along the outline the edge's picture reaches before it starts over, in units" ),
+		ROWS_FIELD ( lathe::ribbon_2d, outside, .least = 0.0, .most = 1.0, .tip = "How much of the edge lies outside the outline: 0 none, 1 all" ),
+		ROWS_FIELD ( lathe::ribbon_2d, tile, .tip = "The size of one repeat of the fill, in units" ),
+		ROWS_FIELD ( lathe::ribbon_2d, fits, .tip = "Whether an open edge's repeats are stretched a little to end with a whole one; a closed one's always are" ),
+		ROWS_FIELD ( lathe::ribbon_2d, smooth ),
+		ROWS_FIELD ( lathe::ribbon_2d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::flipbook > [ ] = {
 
 		ROWS_FIELD ( lathe::flipbook, first ),

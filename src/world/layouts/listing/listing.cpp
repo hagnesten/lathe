@@ -88,6 +88,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::rope_2d, rope_2d ),
 	ROWS_TYPE ( lathe::outline_2d, outline_2d ),
 	ROWS_TYPE ( lathe::heights_3d, heights_3d ),
+	ROWS_TYPE ( lathe::ribbon_2d, ribbon_2d ),
 	ROWS_TYPE ( lathe::conveyor_3d, conveyor_3d ),
 	ROWS_TYPE ( lathe::conveyor_2d, conveyor_2d ),
 	ROWS_TYPE ( lathe::one_way_3d, one_way_3d ),

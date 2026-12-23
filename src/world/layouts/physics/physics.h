@@ -134,6 +134,7 @@ namespace world {
 		ROWS_FIELD ( lathe::outline_2d, points, .tip = "The corners, in the entity's frame" ),
 		ROWS_FIELD ( lathe::outline_2d, count, .least = 2.0, .most = 32.0, .tip = "How many of the points are used" ),
 		ROWS_FIELD ( lathe::outline_2d, closed, .tip = "Joins the last point to the first and fills the inside; off for a line of ground, which holds what is on its left as it is drawn" ),
+		ROWS_FIELD ( lathe::outline_2d, round, .tip = "Bends the sides into a smooth curve through the points" ),
 		ROWS_FIELD ( lathe::outline_2d, spare, .spare = true )
 
 	};

@@ -32,6 +32,8 @@ namespace workshop {
 
 	bool contouring_point ( action_context& at, const action_values& given, action_result& out );
 
+	bool contouring_ribbon ( action_context& at, const action_values& given, action_result& out );
+
 	bool contouring_load ( const stock::text& root, const char* picture, image::picture& out );
 
 	bool contouring_trace ( action_context& at, const action_values& given, action_result& out );

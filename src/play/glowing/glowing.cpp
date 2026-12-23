@@ -46,7 +46,7 @@ bool play::glowing_flood ( world::world& in, const drawing_frame& frame, graphic
 
 void play::glowing_gather ( world::world& in, const drawing_frame& frame, lineup_state& kept ) {
 
-	const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d, in.types.grains_2d };
+	const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d, in.types.grains_2d, in.types.ribbon_2d };
 	world::query_walk walk;
 	world::query_chunk chunk;
 
@@ -61,7 +61,7 @@ void play::glowing_gather ( world::world& in, const drawing_frame& frame, lineup
 
 			made.drawn = drawing_item_of ( in, chunk.ids [ r ] );
 
-			for ( int32_t k = 0; k < LINEUP_KINDS; k++ ) {
+			for ( int32_t k = 0; k < LINEUP_RIBBON; k++ ) {
 
 				if ( !world::world_has ( in, made.drawn.one, kinds [ k ] ) )
 					continue;

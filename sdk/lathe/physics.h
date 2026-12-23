@@ -128,7 +128,23 @@ namespace lathe {
 		vector2 points [ LATHE_OUTLINE_POINTS ] = { { -0.5f, -0.5f }, { 0.5f, -0.5f }, { 0.5f, 0.5f }, { -0.5f, 0.5f } };
 		uint32_t count = 4;
 		bool closed = true;
-		bool spare [ 3 ] = { };
+		bool round = false;
+		bool spare [ 2 ] = { };
+
+	};
+
+	struct ribbon_2d {
+
+		text edge;
+		text fill;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float width = 0.5f;
+		float length = 1.0f;
+		float outside = 0.5f;
+		float tile = 1.0f;
+		bool fits = false;
+		bool smooth = false;
+		bool spare [ 6 ] = { };
 
 	};
 

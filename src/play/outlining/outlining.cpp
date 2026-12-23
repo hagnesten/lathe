@@ -2,6 +2,7 @@
 #include "play/attaching/attaching.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "world/cells/cells.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -47,11 +48,14 @@ bool play::outlining_points ( const world::world& in, world::entity one, stock::
 		return false;
 
 	stock::bytes_copy ( &outline, cell, sizeof ( outline ) );
-	stock::bytes_copy ( &collider, world::world_read ( in, one, in.types.collider_2d ), sizeof ( collider ) );
+	world::cells_read ( in, one, in.types.collider_2d, collider );
 	closed = outline.closed;
 
 	for ( uint32_t i = 0; i < stock::min ( outline.count, static_cast < uint32_t > ( LATHE_OUTLINE_POINTS ) ); i++ )
 		out.push ( { ( outline.points [ i ].x + collider.center.x ) * scale.x, ( outline.points [ i ].y + collider.center.y ) * scale.y } );
+
+	if ( outline.round )
+		outlining_round ( out, closed );
 
 	physics::outlines_clean ( out, closed );
 
@@ -59,6 +63,38 @@ bool play::outlining_points ( const world::world& in, world::entity one, stock::
 		physics::outlines_reverse ( out );
 
 	return closed ? out.count ( ) >= 3 && !physics::outlines_cross ( out ) : out.count ( ) >= 2;
+
+}
+
+void play::outlining_round ( stock::list < stock::vector2 >& points, bool closed ) {
+
+	stock::list < stock::vector2 > made;
+	int32_t count = points.count ( );
+
+	if ( count < 3 )
+		return;
+
+	for ( int32_t i = 0; i < ( closed ? count : count - 1 ); i++ ) {
+
+		stock::vector2 from = points [ i ];
+		stock::vector2 to = points [ ( i + 1 ) % count ];
+		stock::vector2 before = closed || i > 0 ? points [ ( i + count - 1 ) % count ] : from * 2.0f - to;
+		stock::vector2 after = closed || i + 2 < count ? points [ ( i + 2 ) % count ] : to * 2.0f - from;
+
+		for ( int32_t k = 0; k < OUTLINING_ROUND; k++ ) {
+
+			float t = static_cast < float > ( k ) / static_cast < float > ( OUTLINING_ROUND );
+
+			made.push ( ( from * 2.0f + ( to - before ) * t + ( before * 2.0f - from * 5.0f + to * 4.0f - after ) * ( t * t ) + ( from * 3.0f - before - to * 3.0f + after ) * ( t * t * t ) ) * 0.5f );
+
+		}
+
+	}
+
+	if ( !closed )
+		made.push ( points [ count - 1 ] );
+
+	points = made;
 
 }
 

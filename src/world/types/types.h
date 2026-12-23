@@ -342,6 +342,7 @@ namespace world {
 		int32_t rope_2d = TYPES_NONE;
 		int32_t outline_2d = TYPES_NONE;
 		int32_t heights_3d = TYPES_NONE;
+		int32_t ribbon_2d = TYPES_NONE;
 		int32_t conveyor_3d = TYPES_NONE;
 		int32_t conveyor_2d = TYPES_NONE;
 		int32_t one_way_3d = TYPES_NONE;

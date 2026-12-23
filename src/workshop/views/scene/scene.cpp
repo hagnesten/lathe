@@ -13,6 +13,7 @@
 #include "workshop/selecting/selecting.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/ribbons/ribbons.h"
 #include "play/stretching/stretching.h"
 #include "play/tiling/tiling.h"
 #include "workshop/views/palette/palette.h"
@@ -594,6 +595,21 @@ void workshop::views_scene_pictures ( const shell& made, const world::world& in,
 			graphics::canvas_game_picture ( paint, stock::text ( picture.path ), picture.center, picture.size, picture.angle, picture.window, picture.color, picture.flip_x, picture.flip_y, picture.crisp, picture.normals );
 
 	}
+
+	play::ribbon_mesh fill;
+	play::ribbon_mesh edge;
+	play::drawing_item laid;
+
+	laid.one = one;
+	laid.placed = placed;
+
+	play::ribbons_meshes ( in, laid, frame, fill, edge );
+
+	const play::ribbon_mesh* meshes [ 2 ] = { &fill, &edge };
+
+	for ( const play::ribbon_mesh* mesh : meshes )
+		if ( mesh->shown.count >= 3 )
+			graphics::canvas_game_mesh ( paint, stock::text ( mesh->shown.path ), mesh->shown.points, mesh->shown.corners, mesh->shown.count, mesh->shown.color, mesh->shown.crisp );
 
 	code::module_picture field;
 

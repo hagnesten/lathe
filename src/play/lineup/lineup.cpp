@@ -111,7 +111,7 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 	if ( !mine.known ) {
 
 		const int32_t also [ LINEUP_ALSO ] = { in.types.scene_entry, in.types.order_2d, in.types.stretch_2d };
-		const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d, in.types.grains_2d };
+		const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d, in.types.grains_2d, in.types.ribbon_2d };
 		bool flat = world::table_column_of ( rows, in.types.flat_3d ) != TABLE_NO_COLUMN;
 
 		mine.known = true;
@@ -219,6 +219,7 @@ void play::lineup_row ( lineup_state& state, const world::world& in, int32_t kin
 	item.drawn.tiles = kind == LINEUP_TILES;
 	item.drawn.sprite = kind == LINEUP_SPRITE;
 	item.drawn.grains = kind == LINEUP_GRAINS;
+	item.drawn.ribbon = kind == LINEUP_RIBBON;
 	item.table = table;
 	item.chunk = chunk;
 	item.row = row;
@@ -408,7 +409,7 @@ void play::lineup_spans ( lineup_state& state ) {
 	for ( int32_t i = 0; i < state.items.count ( ); i++ ) {
 
 		const lineup_item& item = state.items [ i ];
-		lineup_way way = item.drawn.tiles ? lineup_way::TILES : item.drawn.grains ? lineup_way::GRAINS : !item.drawn.sprite ? lineup_way::SHAPES : item.bent ? lineup_way::BENT : item.stretched ? lineup_way::STRETCHED : lineup_way::SPRITES;
+		lineup_way way = item.drawn.tiles ? lineup_way::TILES : item.drawn.grains ? lineup_way::GRAINS : item.drawn.ribbon ? lineup_way::RIBBONS : !item.drawn.sprite ? lineup_way::SHAPES : item.bent ? lineup_way::BENT : item.stretched ? lineup_way::STRETCHED : lineup_way::SPRITES;
 
 		if ( item.drawn.sprite && item.name == LINEUP_NAMELESS )
 			continue;

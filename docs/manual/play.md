@@ -102,7 +102,25 @@ In the inspector Clip and Look are chosen from the file's own. These actions cha
 | `cels_use id=@id [clip=walk] [look=armor]` | chooses what it starts with and shows it |
 | `cels_list id=@id` | lists the clips, looks and points |
 
+### Pictures along an outline
+
+A `ribbon_2d` beside an `outline_2d` ([physics.md](physics.md#outlines)) draws the outline with pictures, for hills, platforms, walls and pipes of any shape. One picture is laid along the sides and bent round the corners, and another repeats inside a closed outline. Both follow the points as they are dragged, and the outline needs no `collider_2d` to be drawn.
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `edge` | none | the picture along the sides, its top on the outside; for an open outline, on the left of the direction it is drawn in |
+| `fill` | none | the picture repeated inside a closed outline |
+| `color` | white | multiplies both |
+| `width`, `length` | 0.5, 1 | how thick the edge is, and how far one repeat of its picture reaches, in units |
+| `outside` | 0.5 | how much of the edge lies outside the outline: 0 none, 1 all |
+| `tile` | 1 | the size of one repeat of the fill, in units |
+| `fits` | off | stretches the repeats of an open edge a little so that it ends with a whole one; those of a closed one always are |
+| `smooth` | off | blends between pixels instead of keeping them crisp |
+
+`outline_ribbon id=@id edge=grass.png fill=dirt.png [width=0.5] [length=1] [tile=1]` adds one. With `round` on in the `outline_2d`, the sides bend into a smooth curve through the points, and what collides follows the same curve. A `ribbon_2d` takes its place in the [draw order](#draw-order) by the entity's depth, over a sprite on the same entity. A `glow_2d` does not light from it.
+
 ### Draw order
+
 An `order_2d` changes where an entity, and everything under it, draws among the shapes, sprites, tile maps and grains of a scene:
 
 | Field | Default | What it does |

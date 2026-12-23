@@ -746,6 +746,7 @@ In the file each named layer is a line: `layer 3 "bullets" apart 3 5` is layer 3
 | `points` | a unit square | up to 32 corners, in the entity's frame, in either direction |
 | `count` | 4 | how many are used |
 | `closed` | on | joins the last to the first and fills the inside; off for a line of ground |
+| `round` | off | bends the sides into a smooth curve through the points |
 
 A closed outline can have hollows: a cup holds what falls into it. A moving one is split into convex pieces that act as one body. Its sides must not cross; one whose sides do has no collider.
 
@@ -757,6 +758,7 @@ An open outline is ground of any length: a hill, a cave floor, the wall of a lev
 | Shape it | drag its points in the 2D scene view; drag the middle of a side to add one, Alt+click a point to remove it, hold Ctrl to snap to a quarter unit |
 | Edit one point | the rows in the inspector, or `outline_point id=@... index=2 x=1 y=0.5`, with `edit=insert` or `edit=remove` |
 | Fit it to a sprite | Entity, Trace sprite outline (`outline_trace id=@...`) |
+| Draw it with pictures | `outline_ribbon id=@... edge=grass.png fill=dirt.png` ([play.md](play.md#pictures-along-an-outline)) |
 
 Tracing follows the edge of the sprite's frame where the picture is at least half opaque, around its largest piece and over its holes. `tolerance` is how many pixels the outline may stray, 1.5 at first; it grows until 32 points are enough.
 

@@ -1,4 +1,5 @@
 #include "workshop/contouring/contouring.h"
+#include "workshop/filling/filling.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/journal/journal.h"
 #include "workshop/rigging/rigging.h"
@@ -54,6 +55,22 @@ void workshop::contouring_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the sprite_2d, as @id", .required = true },
 				{ .name = "tolerance", .kind = argument_kind::NUMBER, .tip = "How far the outline may stray from the picture's edge, in pixels; it grows until 32 points are enough", .fallback = CONTOURING_TOLERANCE, .least = 0.0, .most = 1000.0 }
+			}
+		},
+		{
+			.name = "outline_ribbon",
+			.title = "Dress outline",
+			.description = "Draws a 2D outline with pictures: one laid along its sides, one repeated inside a closed one. Terrain, platforms and pipes keep their pictures as the points are dragged. It is one step.",
+			.keywords = "terrain spline curve platform ground grass strip texture fill shape draw 2D",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = contouring_ribbon,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the outline_2d, as @id", .required = true },
+				{ .name = "edge", .tip = "The picture along the sides, its top on the outside" },
+				{ .name = "fill", .tip = "The picture inside a closed outline" },
+				{ .name = "width", .kind = argument_kind::NUMBER, .tip = "How thick the edge is, in units", .least = 0.0 },
+				{ .name = "length", .kind = argument_kind::NUMBER, .tip = "How long one repeat of the edge is, in units", .least = 0.01 },
+				{ .name = "tile", .kind = argument_kind::NUMBER, .tip = "How large one repeat of the fill is, in units", .least = 0.01 }
 			}
 		}
 	};
@@ -273,6 +290,50 @@ bool workshop::contouring_point ( action_context& at, const action_values& given
 	out.message = stock::text ( stock::writer ( ).add ( inserts ? "added point " : removes ? "removed point " : "moved point " ).number ( which ).get ( ) );
 
 	return true;
+
+}
+
+bool workshop::contouring_ribbon ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = 0;
+	world::entity one = rigging_entity ( at, given, "id", id, out );
+	const char* edge = given.get ( "edge" );
+	const char* fill = given.get ( "fill" );
+	lathe::outline_2d outline;
+
+	if ( !one.valid ( ) )
+		return false;
+
+	if ( !contouring_read ( *at.doc->in, one, outline ) ) {
+
+		out.message = stock::text ( "the entity has no 2D outline; outline_add makes one" );
+
+		return false;
+
+	}
+
+	if ( ( !edge || !edge [ 0 ] ) && ( !fill || !fill [ 0 ] ) ) {
+
+		out.message = stock::text ( "name a picture for the edge, the fill or both" );
+
+		return false;
+
+	}
+
+	entity_filler made ( *at.doc, id );
+
+	made.text ( "ribbon_2d.edge", stock::text ( edge ? edge : "" ) ).text ( "ribbon_2d.fill", stock::text ( fill ? fill : "" ) );
+
+	const char* fields [ 3 ] = { "width", "length", "tile" };
+
+	for ( const char* field : fields )
+		if ( given.get ( field ) )
+			made.real ( stock::writer ( ).add ( "ribbon_2d." ).add ( field ).get ( ), rigging_number ( given, field, 1.0 ) );
+
+	if ( !made.fine )
+		out.message = at.doc->problem;
+
+	return made.fine;
 
 }
 

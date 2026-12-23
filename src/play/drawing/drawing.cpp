@@ -35,6 +35,7 @@
 #include "play/drape_looks/drape_looks.h"
 #include "play/pour_looks/pour_looks.h"
 #include "play/rope_looks/rope_looks.h"
+#include "play/ribbons/ribbons.h"
 #include "play/stretching/stretching.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
@@ -220,6 +221,24 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 					break;
 
+				case lineup_way::RIBBONS: {
+
+					ribbon_mesh fill;
+					ribbon_mesh edge;
+
+					if ( !output.mesh || !ribbons_meshes ( in, item, frame, fill, edge ) )
+						break;
+
+					if ( fill.shown.count >= 3 )
+						output.mesh ( output.given, fill.shown );
+
+					if ( edge.shown.count >= 3 )
+						output.mesh ( output.given, edge.shown );
+
+					break;
+
+				}
+
 				case lineup_way::GRAINS: {
 
 					code::module_picture field;
@@ -392,7 +411,7 @@ graphics::flat_light play::drawing_light_2d ( const world::world& in, world::ent
 
 int32_t play::drawing_rank ( const drawing_item& item ) {
 
-	return item.tiles ? LINEUP_TILES : item.sprite ? LINEUP_SPRITE : item.grains ? LINEUP_GRAINS : 0;
+	return item.tiles ? LINEUP_TILES : item.sprite ? LINEUP_SPRITE : item.grains ? LINEUP_GRAINS : item.ribbon ? LINEUP_RIBBON : 0;
 
 }
 
