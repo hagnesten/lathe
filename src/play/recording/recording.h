@@ -29,6 +29,8 @@ namespace play {
 
 	bool recording_save ( const world::world_replay& tape, const stock::text& path, stock::text& why );
 
+	bool recording_open ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules, play_state& out, stock::text& why );
+
 	world::replay_check recording_check ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules );
 
 	bool recording_load ( const stock::text& path, world::world_replay& out, stock::text& why );

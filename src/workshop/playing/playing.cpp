@@ -9,6 +9,7 @@
 #include "workshop/project/project.h"
 #include "workshop/selecting/selecting.h"
 #include "world/lines/lines.h"
+#include "play/fuzzing/fuzzing.h"
 #include "play/interface/interface.h"
 #include "play/picture/picture.h"
 #include "play/recording/recording.h"
@@ -192,6 +193,23 @@ void workshop::playing_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = playing_replay,
 			.arguments = { { .name = "path", .tip = "A replay file written by play_record_save or a server, from the game's folder or in full", .required = true } }
+		},
+		{
+			.name = "play_fuzz",
+			.title = "Fuzz recording",
+			.shape = gui::glyph::REPLAY,
+			.description = "Plays a recording over and over with its input changed at random, apart from the game being played, and looks for a run that stops the game, leaves a value that is no number or comes out differently when it is played again. The run that fails is saved as a recording.",
+			.menu = "Play/Fuzz recording",
+			.keywords = "random test input monkey crash determinism",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = playing_fuzz,
+			.arguments = {
+				{ .name = "path", .tip = "A recording of the game, from the game's folder or in full", .required = true },
+				{ .name = "runs", .kind = argument_kind::WHOLE, .tip = "How many changed runs to play after the recording itself", .fallback = "50", .least = 0.0, .most = FUZZING_RUNS_MOST },
+				{ .name = "seed", .kind = argument_kind::WHOLE, .tip = "The same seed changes the input the same way", .fallback = "1", .least = 0.0, .most = 4294967295.0 },
+				{ .name = "out", .tip = "Without a project, the file a failing run is written to" }
+			}
 		},
 		{
 			.name = "play_watch",
@@ -407,6 +425,65 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 	out.value = stock::text ( stock::writer ( ).number ( checked.ticks ).get ( ) );
 
 	return true;
+
+}
+
+bool workshop::playing_fuzz ( action_context& at, const action_values& given, action_result& out ) {
+
+	world::world_replay tape;
+	play::fuzz_wish wish;
+	play::fuzz_found found;
+	stock::text path = at.game ? playing_next_name ( browsing_root ( *at.game ), PLAYING_RECORDINGS, ".replay" ) : playing_tape_path ( at, given.get ( "out" ) );
+
+	if ( path.empty ( ) ) {
+
+		out.message = stock::text ( "without a project, out has to name the file a failing run is written to" );
+
+		return false;
+
+	}
+
+	if ( !play::recording_load ( playing_tape_path ( at, given.get ( "path" ) ), tape, out.message ) )
+		return false;
+
+	wish.from = &tape;
+	wish.authored = at.doc ? at.doc->in : nullptr;
+	wish.modules = at.modules;
+	wish.time = at.game ? at.game->time : play::timing ( );
+	wish.seed = static_cast < uint64_t > ( playing_whole ( given.get ( "seed" ) ) );
+	wish.runs = static_cast < int32_t > ( playing_whole ( given.get ( "runs" ) ) );
+	wish.buttons = play::fuzzing_buttons ( tape );
+	wish.trace = at.game ? stock::path_join ( stock::path_join ( browsing_root ( *at.game ), PLAYING_RECORDINGS ), PLAYING_FUZZ_TRACE ) : stock::text ( );
+
+	for ( const input::action& one : at.play->controls.actions )
+		if ( one.target == input::action_target::BUTTON )
+			wish.buttons |= 1u << one.bit;
+
+	play::fuzzing_search ( wish, found );
+
+	if ( found.fine ) {
+
+		out.message = stock::writer ( ).number ( found.runs ).add ( found.runs == 1 ? " changed run" : " changed runs" ).add ( " of " ).number ( world::replay_ticks ( tape ) ).add ( " ticks held, each played twice" ).take ( );
+
+		return true;
+
+	}
+
+	stock::text why;
+	stock::writer said;
+
+	said.add ( "run " ).number ( found.runs ).add ( ": " ).add ( found.problem );
+
+	if ( play::recording_save ( found.tape, path, why ) ) {
+
+		said.add ( "; saved as " ).add ( path );
+		out.value = path;
+
+	}
+
+	out.message = said.take ( );
+
+	return false;
 
 }
 

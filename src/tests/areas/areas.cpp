@@ -18,8 +18,8 @@
 #include "tests/basis_tests/basis_tests.h"
 #include "tests/billets_tests/billets_tests.h"
 #include "tests/binary_tests/binary_tests.h"
-#include "tests/block_order_tests/block_order_tests.h"
 #include "tests/bindings_tests/bindings_tests.h"
+#include "tests/block_order_tests/block_order_tests.h"
 #include "tests/block_packing_tests/block_packing_tests.h"
 #include "tests/blocks_tests/blocks_tests.h"
 #include "tests/bodies_tests/bodies_tests.h"
@@ -127,6 +127,7 @@
 #include "tests/forming_tests/forming_tests.h"
 #include "tests/framing_tests/framing_tests.h"
 #include "tests/function_name_tests/function_name_tests.h"
+#include "tests/fuzzing_tests/fuzzing_tests.h"
 #include "tests/gathering_tests/gathering_tests.h"
 #include "tests/generator_tests/generator_tests.h"
 #include "tests/gestures_tests/gestures_tests.h"
@@ -508,8 +509,8 @@ void tests::areas_add ( suite& into ) {
 	basis_tests ( into );
 	billets_tests ( into );
 	binary_tests ( into );
-	block_order_tests ( into );
 	bindings_tests ( into );
+	block_order_tests ( into );
 	block_packing_tests ( into );
 	blocks_tests ( into );
 	bodies_tests ( into );
@@ -617,6 +618,7 @@ void tests::areas_add ( suite& into ) {
 	forming_tests ( into );
 	framing_tests ( into );
 	function_name_tests ( into );
+	fuzzing_tests ( into );
 	gathering_tests ( into );
 	generator_tests ( into );
 	gestures_tests ( into );

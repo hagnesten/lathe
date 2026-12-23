@@ -974,6 +974,7 @@ SOURCES = \
 	src/play/following/following.cpp \
 	src/play/forming/forming.cpp \
 	src/play/framing/framing.cpp \
+	src/play/fuzzing/fuzzing.cpp \
 	src/play/gesturing/gesturing.cpp \
 	src/play/gripping/gripping.cpp \
 	src/play/hearing/hearing.cpp \
@@ -1407,6 +1408,7 @@ SOURCES = \
 	src/tests/forming_tests/forming_tests.cpp \
 	src/tests/framing_tests/framing_tests.cpp \
 	src/tests/function_name_tests/function_name_tests.cpp \
+	src/tests/fuzzing_tests/fuzzing_tests.cpp \
 	src/tests/gathering_tests/gathering_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/gestures_tests/gestures_tests.cpp \
@@ -3020,6 +3022,7 @@ HEADERS = \
 	src/play/following/following.h \
 	src/play/forming/forming.h \
 	src/play/framing/framing.h \
+	src/play/fuzzing/fuzzing.h \
 	src/play/gesturing/gesturing.h \
 	src/play/gripping/gripping.h \
 	src/play/hearing/hearing.h \
@@ -3468,6 +3471,7 @@ HEADERS = \
 	src/tests/forming_tests/forming_tests.h \
 	src/tests/framing_tests/framing_tests.h \
 	src/tests/function_name_tests/function_name_tests.h \
+	src/tests/fuzzing_tests/fuzzing_tests.h \
 	src/tests/gathering_tests/gathering_tests.h \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/gestures_tests/gestures_tests.h \

@@ -174,45 +174,54 @@ bool play::recording_save ( const world::world_replay& tape, const stock::text& 
 
 }
 
-world::replay_check play::recording_check ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules ) {
+bool play::recording_open ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules, play_state& out, stock::text& why ) {
 
-	world::replay_check result;
-	play_state probe;
-
-	probe.remembering = false;
-	probe.time = time;
-	probe.asking.closed = true;
+	out.remembering = false;
+	out.time = time;
+	out.asking.closed = true;
 
 	if ( tape.hashes.empty ( ) ) {
 
-		result.problem = stock::text ( "the recording is of a networked game, which holds what each side saw and no inputs to check; watch it with play_watch" );
+		why = stock::text ( "the recording is of a networked game, which holds what each side saw and no inputs to check; watch it with play_watch" );
 
-		return result;
+		return false;
 
 	}
 
 	if ( tape.input_size != static_cast < int32_t > ( sizeof ( lathe::input ) ) || tape.inputs.count ( ) != tape.input_size * tape.hashes.count ( ) ) {
 
-		result.problem = stock::text ( "the replay's inputs do not match its ticks" );
+		why = stock::text ( "the replay's inputs do not match its ticks" );
 
-		return result;
+		return false;
 
 	}
 
-	if ( !play_open ( probe, tape.start.data ( ), tape.start.count ( ), modules, false ) ) {
+	if ( !play_open ( out, tape.start.data ( ), tape.start.count ( ), modules, false ) ) {
 
-		result.problem = stock::text ( stock::writer ( ).add ( "the replay's world does not open with this game's code: " ).add ( probe.problem ).get ( ) );
+		why = stock::text ( stock::writer ( ).add ( "the replay's world does not open with this game's code: " ).add ( out.problem ).get ( ) );
 
-		return result;
+		return false;
 
 	}
 
 	if ( authored ) {
 
-		world::assets_share ( *authored, *probe.in );
-		world::patterns_share ( *authored, *probe.in );
+		world::assets_share ( *authored, *out.in );
+		world::patterns_share ( *authored, *out.in );
 
 	}
+
+	return true;
+
+}
+
+world::replay_check play::recording_check ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules ) {
+
+	world::replay_check result;
+	play_state probe;
+
+	if ( !recording_open ( tape, authored, time, modules, probe, result.problem ) )
+		return result;
 
 	for ( int32_t t = 0; t < tape.hashes.count ( ); t++ ) {
 

@@ -943,6 +943,7 @@
     <ClCompile Include="src\play\following\following.cpp" />
     <ClCompile Include="src\play\forming\forming.cpp" />
     <ClCompile Include="src\play\framing\framing.cpp" />
+    <ClCompile Include="src\play\fuzzing\fuzzing.cpp" />
     <ClCompile Include="src\play\gesturing\gesturing.cpp" />
     <ClCompile Include="src\play\gripping\gripping.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
@@ -1376,6 +1377,7 @@
     <ClCompile Include="src\tests\forming_tests\forming_tests.cpp" />
     <ClCompile Include="src\tests\framing_tests\framing_tests.cpp" />
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp" />
+    <ClCompile Include="src\tests\fuzzing_tests\fuzzing_tests.cpp" />
     <ClCompile Include="src\tests\gathering_tests\gathering_tests.cpp" />
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
     <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp" />
@@ -2977,6 +2979,7 @@
     <ClInclude Include="src\play\following\following.h" />
     <ClInclude Include="src\play\forming\forming.h" />
     <ClInclude Include="src\play\framing\framing.h" />
+    <ClInclude Include="src\play\fuzzing\fuzzing.h" />
     <ClInclude Include="src\play\gesturing\gesturing.h" />
     <ClInclude Include="src\play\gripping\gripping.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
@@ -3425,6 +3428,7 @@
     <ClInclude Include="src\tests\forming_tests\forming_tests.h" />
     <ClInclude Include="src\tests\framing_tests\framing_tests.h" />
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h" />
+    <ClInclude Include="src\tests\fuzzing_tests\fuzzing_tests.h" />
     <ClInclude Include="src\tests\gathering_tests\gathering_tests.h" />
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
     <ClInclude Include="src\tests\gestures_tests\gestures_tests.h" />

@@ -7,6 +7,7 @@
 #define PLAYING_PICTURES "pictures"
 #define PLAYING_RECORDINGS "recordings"
 #define PLAYING_STEPS_MOST 36000
+#define PLAYING_FUZZ_TRACE "fuzz.replay"
 
 namespace workshop {
 
@@ -57,6 +58,8 @@ namespace workshop {
 	bool playing_watch_marks ( action_context& at, const action_values& given, action_result& out );
 
 	bool playing_replay ( action_context& at, const action_values& given, action_result& out );
+
+	bool playing_fuzz ( action_context& at, const action_values& given, action_result& out );
 
 	int64_t playing_whole ( const char* given );
 
