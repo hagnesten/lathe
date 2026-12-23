@@ -790,9 +790,22 @@ Because scenes save as they change, a crash can only lose code that was typed an
 
 ## Playing
 
-Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at the project's tick rate, 60 ticks a second unless Settings says otherwise ([simulation.md](simulation.md#tick-rate)). The hierarchy and inspector then show the play world, read only, and the status bar counts its ticks. Read only, the inspector still shows colors with their swatches, gradients as bars and choices by name. Editing actions refuse while the game plays. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play.
+Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at the project's tick rate, 60 ticks a second unless Settings says otherwise ([simulation.md](simulation.md#tick-rate)). The hierarchy and inspector then show the play world, and the status bar counts its ticks. The inspector's fields [change the running game](#changing-values-while-it-plays); actions that edit the scene refuse until it stops. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play.
 
 With `--actions file`, Play also reads the game's action file ([input.md](input.md)). A click in the game view while playing gives it the keyboard and gamepads, and an accent frame around the view shows it has them; each tick the actions are sampled from the devices and written to the play world's `input` resource before the input phase runs, as in the game itself. Esc, a click outside the view, or Stop gives the keys back to the editor, and everything held is let go.
+
+### Changing values while it plays
+
+While the game plays, the inspector's fields stay fields: drag a number, type into it, tick a box, or pick a color, a choice or a layer, and the running game has the new value from its next tick on, paused or not. The scene keeps its own value, so Stop brings it back; [pin the component](#keeping-changes-made-in-play) to keep the new one instead. Each edit runs `play_set`, which sets the field on every selected entity, or on one named with `id`:
+
+```
+play_set id=@12 field=light_3d.strength values=2.5
+play_set field=position.value part=1 values=4
+```
+
+A change belongs to the tick it was made at. [Going back](#rewind) before it shows the value from before, and going forward again makes the change again at the same tick, so the world there is the same, hash for hash. Playing on from an earlier tick drops the changes that came after it. A recording under way ends at the change, since a replay runs the inputs alone again and would not make it.
+
+An entity's parent and its components stay as the game has them, and a file's field takes a typed path but has no pick button. While a recording is being watched, or with several players, every field is only shown: colors with their swatches, gradients as bars and choices by name.
 
 ### Keeping changes made in play
 
@@ -1128,6 +1141,7 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 | `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
 | `play_rewind tick=N` | Takes the game back to tick N, or forward again within what it has played, and pauses there; returns the world's hash |
 | `play_picture [out=file.png] [width=1280] [height=720]` | Draws the game as it is, the engine's shapes and the game's own drawing, with the reference renderer: no window and no GPU needed. Without `out` it is saved as the next number in the game's `pictures` folder. An MCP client gets the picture in the answer, and a file only when it names one |
+| `play_set field=type.field values=... id=@id part=n` | Sets a field in the running game, on the selection when `id` is left out; `part` sets one number of it. See [Changing values while it plays](#changing-values-while-it-plays) |
 | `play_read id=@id` | Returns the entity from the play world, every saved component written as in scene files |
 | `play_status` | Stopped, or the tick, paused or not, the entity count, the ticks rewind can reach and the world hash |
 | `play_pause [paused=false]` | Pauses, or lets it go on |

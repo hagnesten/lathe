@@ -42,10 +42,20 @@ namespace play {
 
 	};
 
+	struct play_change {
+
+		int64_t tick = 0;
+		uint64_t id = 0;
+		stock::text path;
+		stock::text values;
+
+	};
+
 	struct play_past {
 
 		stock::list < world::snapshot > marks;
 		stock::list < lathe::input > inputs;
+		stock::list < play_change > changes;
 		int64_t first = 0;
 		int64_t last = 0;
 

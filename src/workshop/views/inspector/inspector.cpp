@@ -413,6 +413,7 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 	gui::tip ( ui, name, field.tip );
 
 	inspector_value value;
+	bool live = !made.play.playing || ( !made.play.watch.on && !made.network.running && type != in.types.parent );
 
 	views_inspector_read ( made, in, type, field, cell, value );
 
@@ -428,7 +429,7 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	if ( field.kind == world::field_kind::BUFFER )
 		gui::grow ( ui, gui::label ( ui, views_field_buffer ( in, field, cell + field.offset ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
-	else if ( made.play.playing )
+	else if ( !live )
 		views_inspector_played ( made, in, field, cell, value );
 	else
 		views_inspector_edit ( made, in, field, cell, value, pending );
@@ -436,13 +437,13 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 	views_inspector_key ( made, in, one, keying, value.key.get ( ), type != in.types.parent && value.style != INSPECTOR_GRADIENT, pending );
 	gui::end ( ui );
 
-	if ( made.play.playing )
+	if ( !live )
 		return;
 
 	if ( value.style == INSPECTOR_NUMBERS && field.color && value.parts.count ( ) == 4 && made.picking.open && made.picking.key == views_inspector_picking ( made, value.key.get ( ) ) )
 		views_inspector_picker ( made, value.key.get ( ), value.parts, pending );
 
-	if ( type == in.types.model_3d && field.name == "path" )
+	if ( type == in.types.model_3d && field.name == "path" && !made.play.playing )
 		views_outfit ( made, in, one, pending );
 
 	if ( value.style == INSPECTOR_GRADIENT )
@@ -644,6 +645,9 @@ void workshop::views_inspector_words ( shell& made, const world::world& in, cons
 		ui.nodes [ place ].words = views_field_plain ( in, field, value.shown );
 
 	if ( !entity && ( field.count != 1 || ( field.kind != world::field_kind::ASSET && ( field.kind != world::field_kind::TEXT || field.asset == TYPES_ASSET_NONE ) ) ) )
+		return;
+
+	if ( made.play.playing )
 		return;
 
 	int32_t pick = ui.nodes.count ( );
@@ -1066,32 +1070,11 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 			else
 				one.real ( changed );
 
-			line = action_line ( "selection_field_set" ).text ( "field", key ).number ( "part", i ).text ( "values", one.get ( ) ).take ( );
+			line = action_line ( made.play.playing ? "play_set" : "selection_field_set" ).text ( "field", key ).number ( "part", i ).text ( "values", one.get ( ) ).take ( );
 
 		}
 
-		if ( done == NUMBER_DRAGGING ) {
-
-			if ( !made.scrubbing && made.doc ) {
-
-				workshop::journal_begin ( *made.doc, "Set field", made.at ? made.at->actor.get ( ) : "" );
-				made.scrubbing = true;
-
-			}
-
-			actions_command ( *made.registry, *made.at, line.get ( ) );
-
-		} else if ( made.scrubbing && made.doc ) {
-
-			shell_act ( made, line.get ( ) );
-			workshop::journal_end ( *made.doc );
-			made.scrubbing = false;
-
-		} else {
-
-			pending = line;
-
-		}
+		views_inspector_apply ( made, line, done == NUMBER_DRAGGING ? PICKER_DRAGGING : PICKER_DONE, pending );
 
 	}
 
@@ -1158,7 +1141,9 @@ void workshop::views_inspector_apply ( shell& made, const stock::text& line, int
 
 		if ( !made.scrubbing && made.doc ) {
 
-			workshop::journal_begin ( *made.doc, "Set field", made.at ? made.at->actor.get ( ) : "" );
+			if ( !made.play.playing )
+				workshop::journal_begin ( *made.doc, "Set field", made.at ? made.at->actor.get ( ) : "" );
+
 			made.scrubbing = true;
 
 		}
@@ -1253,6 +1238,12 @@ stock::text workshop::views_inspector_type ( const world::world& in, const stock
 }
 
 stock::text workshop::views_field_line ( const shell& made, const char* key, const stock::text& values ) {
+
+	if ( made.play.playing && made.chosen.count ( ) > 1 )
+		return action_line ( "play_set" ).text ( "field", key ).text ( "values", values ).take ( );
+
+	if ( made.play.playing )
+		return action_line ( "play_set" ).entity ( "id", made.selected ).text ( "field", key ).text ( "values", values ).take ( );
 
 	if ( made.chosen.count ( ) > 1 )
 		return action_line ( "selection_field_set" ).text ( "field", key ).text ( "values", values ).take ( );

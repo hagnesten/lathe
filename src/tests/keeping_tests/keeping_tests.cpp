@@ -77,8 +77,82 @@ void tests::keeping_keeps_components_from_play ( check& report ) {
 
 }
 
+void tests::keeping_inspector_edits_the_running_game ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "position.value", "11 22 33" );
+	shell_bench_open ( bench );
+	made.selected = one;
+	made.at->selection.push ( one );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Play" );
+	shell_click ( made, gui::node_kind::BUTTON, "Pause" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	stock::text before = journal_text ( bench );
+	int32_t steps = bench.doc.steps.count ( );
+	const gui::node* found = shell_field ( made, "11.0" );
+
+	if ( !report.expect ( made.play.paused && made.play.in && found, "while the game plays the inspector's numbers are fields" ) )
+		return;
+
+	float x = found->x + found->width * 0.5f;
+	float y = found->y + found->height * 0.5f;
+
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, true );
+	shell_frame_point ( made, x + 10.0f, y, true );
+	shell_frame_point ( made, x + 30.0f, y, true );
+
+	double dragged = shell_x ( *made.play.in, one );
+
+	shell_frame_point ( made, x + 30.0f, y, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( dragged > 11.0 && shell_x ( *made.play.in, one ) == dragged && !made.scrubbing, "dragging a number moves the entity in the running game" );
+	report.expect ( made.play.past.changes.count ( ) == 1, "a whole drag in one tick is one change" );
+
+	found = shell_field ( made, "22.0" );
+
+	if ( !report.expect ( found, "the other numbers stay fields" ) )
+		return;
+
+	x = found->x + found->width * 0.5f;
+	y = found->y + found->height * 0.5f;
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, true );
+	shell_frame_point ( made, x, y, false );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		made.ui.keys.backspace = true;
+		shell_frame_point ( made, x, y, false );
+
+	}
+
+	made.ui.keys.typed = stock::text ( "44" );
+	shell_frame_point ( made, x, y, false );
+	made.ui.keys.enter = true;
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_y ( *made.play.in, one ) == 44.0, made.status.get ( ) );
+	report.expect ( journal_text ( bench ) == before.get ( ) && bench.doc.steps.count ( ) == steps, "while the scene and its steps stay as they were" );
+	shell_click ( made, gui::node_kind::BUTTON, "Stop" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_field ( made, "22.0" ) && journal_text ( bench ) == before.get ( ), "and stopping shows the scene's own values again" );
+
+}
+
 void tests::keeping_tests ( suite& into ) {
 
 	into.add ( "keeping_keeps_components_from_play", keeping_keeps_components_from_play );
+	into.add ( "keeping_inspector_edits_the_running_game", keeping_inspector_edits_the_running_game );
 
 }

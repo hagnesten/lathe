@@ -258,6 +258,71 @@ void tests::playing_rewinds_and_plays_on ( check& report ) {
 
 }
 
+void tests::playing_sets_values_and_replays_them ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	world::schedule authoring_plan;
+	code::module_host authoring;
+	play::play_state play;
+	stock::list < code::module_entry > modules;
+	stock::text why;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.play = &play;
+	at.modules = &modules;
+	code::module_host_start ( authoring, bench.game, authoring_plan );
+	code::module_register ( authoring, module_entry, why );
+	modules.push ( module_entry );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, one, "position" );
+	workshop::journal_add ( bench.doc, one, "module_mover" );
+	at.selection.push ( one );
+
+	stock::text before = journal_text ( bench );
+	stock::text place ( stock::writer ( ).add ( "play_set id=@" ).natural ( one ).add ( " field=position.value values=\"100 5 0\"" ).get ( ) );
+
+	report.expect ( !workshop::actions_command ( registry, at, place.get ( ) ).fine, "with nothing playing there is nothing to set" );
+	workshop::actions_command ( registry, at, "play_start paused=true" );
+	workshop::actions_command ( registry, at, "play_record" );
+	workshop::actions_command ( registry, at, "play_step ticks=40" );
+
+	workshop::action_result set = workshop::actions_command ( registry, at, place.get ( ) );
+
+	report.expect ( set.fine && set.message == "set position.value at tick 40" && playing_x ( play, one ) == 100.0 && !play.recording, set.message.get ( ) );
+	report.expect ( workshop::actions_command ( registry, at, "play_set field=position.value part=1 values=8" ).fine && playing_x ( play, one ) == 100.0, "without an id the selection is set, and a part leaves the other numbers alone" );
+	report.expect ( workshop::actions_command ( registry, at, "play_set field=position.value part=1 values=9" ).fine && play.past.changes.count ( ) == 1 && play.past.changes.back ( ).values.find ( "9" ) >= 0, "setting the same field again in one tick keeps only the last value" );
+
+	workshop::action_result later = workshop::actions_command ( registry, at, "play_step ticks=50" );
+	workshop::action_result back = workshop::actions_command ( registry, at, "play_rewind tick=20" );
+
+	report.expect ( back.fine && playing_x ( play, one ) < 2.0, "before the change the value is as it was" );
+	report.expect ( workshop::actions_command ( registry, at, "play_rewind tick=40" ).fine && playing_x ( play, one ) == 100.0, "at its tick the change is there again" );
+	report.expect ( workshop::actions_command ( registry, at, "play_rewind tick=90" ).value == later.value, "and playing past it makes the same world, hash for hash" );
+	workshop::actions_command ( registry, at, "play_rewind tick=65" );
+	report.expect ( workshop::actions_command ( registry, at, "play_rewind tick=90" ).value == later.value, "a mark taken after the change does not make it twice" );
+
+	workshop::actions_command ( registry, at, "play_rewind tick=20" );
+	workshop::actions_command ( registry, at, "play_step ticks=70" );
+	report.expect ( play.past.changes.empty ( ) && playing_x ( play, one ) < 10.0, "playing on from before a change drops it" );
+
+	workshop::action_result unread = workshop::actions_command ( registry, at, "play_set field=position.value values=near" );
+	double kept = playing_x ( play, one );
+
+	report.expect ( !unread.fine && !unread.message.empty ( ) && !unread.message.starts ( "line " ) && kept > 1.0 && kept < 10.0 && play.past.changes.empty ( ), unread.message.get ( ) );
+	report.expect ( workshop::actions_command ( registry, at, "play_set field=scale.value values=\"2 2 2\"" ).message == "that entity has no scale", "a component the entity lacks is not added" );
+	report.expect ( workshop::actions_command ( registry, at, "play_set field=position.nothing values=1" ).message == "there is no field position.nothing", "a field that does not exist is named" );
+	workshop::actions_command ( registry, at, "play_stop" );
+	report.expect ( journal_text ( bench ) == before.get ( ), "the scene keeps its own values" );
+	code::module_host_stop ( authoring );
+
+}
+
 void tests::playing_swaps_code_and_plays_on ( check& report ) {
 
 	journal_bench bench;
@@ -470,6 +535,7 @@ void tests::playing_tests ( suite& into ) {
 	into.add ( "playing_holds_actions_like_a_player", playing_holds_actions_like_a_player );
 	into.add ( "playing_answers_over_mcp", playing_answers_over_mcp );
 	into.add ( "playing_rewinds_and_plays_on", playing_rewinds_and_plays_on );
+	into.add ( "playing_sets_values_and_replays_them", playing_sets_values_and_replays_them );
 	into.add ( "playing_swaps_code_and_plays_on", playing_swaps_code_and_plays_on );
 	into.add ( "playing_takes_pictures", playing_takes_pictures );
 	into.add ( "playing_records_and_checks_replays", playing_records_and_checks_replays );

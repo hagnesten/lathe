@@ -768,9 +768,17 @@ void tests::inspector_rows_are_one_height_and_brief_in_play ( check& report ) {
 	rows = inspector_rows ( shell, least, most );
 	report.expect ( rows > 20 && least == shell.look.control_height && most == least, stock::writer ( ).add ( "and so are " ).number ( rows ).add ( " in play: " ).real ( least ).add ( " to " ).real ( most ).get ( ) );
 
+	const gui::node* number = shell_field ( shell, "-1.1804185886867344" );
+
+	report.expect ( number && number->numeric && number->tip == "-1.1804185886867344", "in play a position is still a field to change, with every digit in its tip" );
+	shell.play.watch.on = true;
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+
 	const gui::node* place = shell_node ( shell, gui::node_kind::TEXT, "-1.18 0.0 1.991" );
 
-	report.expect ( place && place->tip.find ( "-1.1804185886867344" ) >= 0, "a playing position shows three decimals and has every digit in its tip" );
+	report.expect ( place && place->tip.find ( "-1.1804185886867344" ) >= 0, "in a recording it is only words, with three decimals, and has every digit in its tip" );
+	shell.play.watch.on = false;
 	shell.play.playing = false;
 	shell.play.in = nullptr;
 	workshop::shell_act ( shell, "component_show type=gesture_3d" );

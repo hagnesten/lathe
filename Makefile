@@ -825,6 +825,7 @@ SOURCES = \
 	src/physics/vehicles/driving/driving.cpp \
 	src/physics/vehicles/engines/engines.cpp \
 	src/physics/vehicles/tires/tires.cpp \
+	src/play/altering/altering.cpp \
 	src/play/animating/animating.cpp \
 	src/play/answering/answering.cpp \
 	src/play/arriving/arriving.cpp \
@@ -2676,6 +2677,7 @@ HEADERS = \
 	src/physics/vehicles/driving/driving.h \
 	src/physics/vehicles/engines/engines.h \
 	src/physics/vehicles/tires/tires.h \
+	src/play/altering/altering.h \
 	src/play/animating/animating.h \
 	src/play/answering/answering.h \
 	src/play/arriving/arriving.h \

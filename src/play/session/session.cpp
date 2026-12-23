@@ -1,4 +1,5 @@
 #include "play/session/session.h"
+#include "play/altering/altering.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "play/control/control.h"
@@ -378,6 +379,7 @@ void play::play_remember ( play_state& state, const lathe::input& used ) {
 	past.marks = stock::move ( marks );
 	past.inputs = stock::move ( inputs );
 	past.first += static_cast < int64_t > ( dropped ) * PLAY_MARK_EVERY;
+	altering_forget ( past, past.first, past.last );
 
 }
 
@@ -394,6 +396,7 @@ void play::play_forget_after ( play_state& state, int64_t tick ) {
 		past.marks.pop ( );
 
 	past.last = tick;
+	altering_forget ( past, past.first, tick );
 	telling_forget_after ( state.telling, tick );
 
 }
@@ -435,6 +438,9 @@ bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
 	state.holds.clear ( );
 	recording_cut ( state, tick );
 
+	if ( !altering_again ( state, why ) )
+		return false;
+
 	while ( state.ticks < tick ) {
 
 		if ( !play_run_tick ( state, &past.inputs [ static_cast < int32_t > ( state.ticks - past.first ) ] ) ) {
@@ -444,6 +450,9 @@ bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
 			return false;
 
 		}
+
+		if ( !altering_again ( state, why ) )
+			return false;
 
 	}
 

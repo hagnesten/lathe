@@ -793,6 +793,7 @@
     <ClCompile Include="src\physics\vehicles\driving\driving.cpp" />
     <ClCompile Include="src\physics\vehicles\engines\engines.cpp" />
     <ClCompile Include="src\physics\vehicles\tires\tires.cpp" />
+    <ClCompile Include="src\play\altering\altering.cpp" />
     <ClCompile Include="src\play\animating\animating.cpp" />
     <ClCompile Include="src\play\answering\answering.cpp" />
     <ClCompile Include="src\play\arriving\arriving.cpp" />
@@ -2631,6 +2632,7 @@
     <ClInclude Include="src\physics\vehicles\driving\driving.h" />
     <ClInclude Include="src\physics\vehicles\engines\engines.h" />
     <ClInclude Include="src\physics\vehicles\tires\tires.h" />
+    <ClInclude Include="src\play\altering\altering.h" />
     <ClInclude Include="src\play\animating\animating.h" />
     <ClInclude Include="src\play\answering\answering.h" />
     <ClInclude Include="src\play\arriving\arriving.h" />

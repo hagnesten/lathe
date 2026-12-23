@@ -242,7 +242,7 @@ void tests::gradient_shows_while_playing ( check& report ) {
 	report.expect ( made.play.playing, "the game plays" );
 	report.expect ( gradient_bar ( made ) != nullptr, "while it plays, the color over life still shows as a gradient bar, not as numbers" );
 	report.expect ( swatches >= 2, "and the start and end colors show their swatches beside their numbers" );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Add" ) != nullptr, "a named choice shows its name, not its number" );
+	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "Add" ) != nullptr, "a named choice shows its name, not its number" );
 
 	workshop::shell_play ( made, false );
 

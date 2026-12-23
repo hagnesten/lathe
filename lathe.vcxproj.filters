@@ -2713,6 +2713,9 @@
     <Filter Include="src\play">
       <UniqueIdentifier>{578EE5C5-3542-F676-7648-BD8BA759AAA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\altering">
+      <UniqueIdentifier>{C603A5B2-9FAD-F03F-DD0F-4ECEFE4F4A3F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\animating">
       <UniqueIdentifier>{F3988872-6C26-CDA2-4F7F-FD27D4C490FA}</UniqueIdentifier>
     </Filter>
@@ -8379,6 +8382,9 @@
     <ClCompile Include="src\physics\vehicles\tires\tires.cpp">
       <Filter>src\physics\vehicles\tires</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\altering\altering.cpp">
+      <Filter>src\play\altering</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\animating\animating.cpp">
       <Filter>src\play\animating</Filter>
     </ClCompile>
@@ -13888,6 +13894,9 @@
     </ClInclude>
     <ClInclude Include="src\physics\vehicles\tires\tires.h">
       <Filter>src\physics\vehicles\tires</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\altering\altering.h">
+      <Filter>src\play\altering</Filter>
     </ClInclude>
     <ClInclude Include="src\play\animating\animating.h">
       <Filter>src\play\animating</Filter>

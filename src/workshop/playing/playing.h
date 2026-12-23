@@ -34,6 +34,8 @@ namespace workshop {
 
 	bool playing_read ( action_context& at, const action_values& given, action_result& out );
 
+	bool playing_set ( action_context& at, const action_values& given, action_result& out );
+
 	bool playing_status ( action_context& at, const action_values& given, action_result& out );
 
 	bool playing_record ( action_context& at, const action_values& given, action_result& out );

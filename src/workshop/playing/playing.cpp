@@ -1,9 +1,11 @@
 #include "workshop/playing/playing.h"
+#include "play/altering/altering.h"
 #include "play/stocking/stocking.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/networking/networking.h"
 #include "workshop/project/project.h"
+#include "workshop/selecting/selecting.h"
 #include "world/lines/lines.h"
 #include "play/interface/interface.h"
 #include "play/picture/picture.h"
@@ -127,6 +129,22 @@ void workshop::playing_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = playing_read,
 			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity, as @id", .required = true } }
+		},
+		{
+			.name = "play_set",
+			.title = "Set while playing",
+			.description = "Sets a field of an entity in the running game, or of every selected entity when no id is given. The scene keeps its own value unless play_keep keeps the component. Going back past the change and forward again makes it again; a recording under way ends at it.",
+			.menu = "Play/Set while playing",
+			.keywords = "change tweak edit value live runtime field",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = playing_set,
+			.arguments = {
+				{ .name = "field", .tip = "The field, as type.field", .required = true },
+				{ .name = "values", .tip = "The values, written as in scene files", .required = true },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity, as @id; the selection when left out" },
+				{ .name = "part", .kind = argument_kind::WHOLE, .tip = "Sets only this number of the field, counted from 0", .fallback = "-1", .least = -1.0 }
+			}
 		},
 		{
 			.name = "play_status",
@@ -684,6 +702,89 @@ bool workshop::playing_read ( action_context& at, const action_values& given, ac
 	world::scene_write_entity ( *at.play->in, one, written );
 	out.message = stock::text ( stock::writer ( ).add ( "read at tick " ).number ( at.play->ticks ).get ( ) );
 	out.value = stock::text ( written.out.get ( ), written.out.size ( ) );
+
+	return true;
+
+}
+
+bool workshop::playing_set ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( at.network && at.network->running ) {
+
+		out.message = stock::text ( "with several players each world follows the server, so values cannot be set by hand" );
+
+		return false;
+
+	}
+
+	if ( !play::altering_open ( *at.play, out.message ) )
+		return false;
+
+	const world::world& in = *at.play->in;
+	stock::text whole ( given.get ( "field" ) );
+	stock::text values ( given.get ( "values" ) );
+	stock::list < uint64_t > ids;
+	int64_t part = -1;
+	int32_t dot = whole.find ( "." );
+	int32_t type = dot > 0 ? world::types_find ( in.types, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
+	world::field_record slot;
+	const world::field_record* found = type == TYPES_NONE ? nullptr : world::types_field ( in.types, type, whole.part ( dot + 1, whole.size ( ) - dot - 1 ), slot );
+
+	stock::scan_number ( given.get ( "part" ), stock::length ( given.get ( "part" ) ), part );
+
+	if ( !found ) {
+
+		out.message = stock::writer ( ).add ( "there is no field " ).add ( whole ).take ( );
+
+		return false;
+
+	}
+
+	if ( given.get ( "id" ) [ 0 ] )
+		ids.push ( actions_id ( given.get ( "id" ) ) );
+	else
+		ids = at.selection;
+
+	if ( ids.empty ( ) ) {
+
+		out.message = stock::text ( "select entities first, or name one with id" );
+
+		return false;
+
+	}
+
+	for ( uint64_t id : ids ) {
+
+		stock::text line = values;
+		world::entity one = world::scenes_find ( in, id );
+		const uint8_t* cell = part >= 0 && one.valid ( ) ? world::world_read ( in, one, type ) : nullptr;
+
+		if ( cell ) {
+
+			stock::lines_writer written;
+
+			world::scene_write_field ( in, *found, cell + found->offset, written );
+
+			stock::text now ( written.out.get ( ), written.out.size ( ) );
+
+			line = selecting_part ( now.starts ( " " ) ? now.part ( 1, now.size ( ) - 1 ) : now, static_cast < int32_t > ( part ), values );
+
+			if ( line.empty ( ) ) {
+
+				out.message = stock::writer ( ).add ( whole ).add ( " has no part " ).number ( part ).take ( );
+
+				return false;
+
+			}
+
+		}
+
+		if ( !play::altering_set ( *at.play, id, whole.get ( ), line.get ( ), out.message ) )
+			return false;
+
+	}
+
+	out.message = stock::writer ( ).add ( "set " ).add ( whole ).add ( " at tick " ).number ( at.play->ticks ).take ( );
 
 	return true;
 
