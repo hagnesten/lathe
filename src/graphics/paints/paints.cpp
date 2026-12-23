@@ -292,22 +292,22 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 	if ( shade::compile ( asked, out.made ) )
 		return paints_learn ( out );
 
-	const shade::error& first = out.made.errors [ 0 ];
-
-	if ( !out.woven_problem.empty ( ) ) {
-
-		out.problem = stock::writer ( ).add ( paints_named ( ask ) ).add ( ": " ).add ( out.woven_problem ).take ( );
-
-		return false;
-
-	}
-
-	if ( first.file == asked.file )
-		out.problem = stock::writer ( ).add ( paints_named ( ask ) ).add ( ": " ).add ( first.message ).take ( );
-	else
-		out.problem = stock::writer ( ).add ( first.file ).add ( ", line " ).number ( first.line ).add ( ": " ).add ( first.message ).take ( );
+	paints_say ( out, paints_named ( ask ), asked.file );
 
 	return false;
+
+}
+
+void graphics::paints_say ( paint_program& out, const stock::text& named, const stock::text& built_in ) {
+
+	const shade::error& first = out.made.errors [ 0 ];
+
+	if ( !out.woven_problem.empty ( ) )
+		out.problem = stock::writer ( ).add ( named ).add ( ": " ).add ( out.woven_problem ).take ( );
+	else if ( first.file == built_in )
+		out.problem = stock::writer ( ).add ( named ).add ( ": " ).add ( first.message ).take ( );
+	else
+		out.problem = stock::writer ( ).add ( first.file ).add ( ", line " ).number ( first.line ).add ( ": " ).add ( first.message ).take ( );
 
 }
 

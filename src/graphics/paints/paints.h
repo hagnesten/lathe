@@ -101,6 +101,8 @@ namespace graphics {
 
 	bool paints_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source );
 
+	void paints_say ( paint_program& out, const stock::text& named, const stock::text& built_in );
+
 	bool paints_file_read ( paint_program& into, const stock::text& path, stock::text& source );
 
 	bool paints_part ( void* given, const stock::text& path, stock::text& source );

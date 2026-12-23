@@ -534,6 +534,18 @@ namespace lathe {
 
 	};
 
+	struct live_picture {
+
+		text name;
+		text file;
+		vector4 own;
+		int32_t width = 256;
+		int32_t height = 256;
+		float rate = 60.0f;
+		uint32_t spare = 0;
+
+	};
+
 	struct flare_3d {
 
 		float strength = 1.0f;

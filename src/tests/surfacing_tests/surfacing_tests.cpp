@@ -327,7 +327,7 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	mixing_bench made;
 	ship::ship_request asked;
 	ship::ship_result result;
-	const char* wanted [ 13 ] = { "wet.material", "stone.material", "grain.png", "grain.shade", "parts.shade", "worn.png", "camo.material", "mask.png", "star.png", "dim.shade", "more.shade", "haze.wires", "half.wires" };
+	const char* wanted [ 15 ] = { "wet.material", "stone.material", "grain.png", "grain.shade", "parts.shade", "worn.png", "camo.material", "mask.png", "star.png", "dim.shade", "more.shade", "haze.wires", "half.wires", "pond.shade", "rings.shade" };
 	stock::text why;
 
 	if ( !surfacing_bench ( report, made, "" ) )
@@ -338,9 +338,11 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	build_write ( made.root, "parts.shade", "float half_of ( float given ) { return given * 0.5; }\n" );
 	build_write ( made.root, "worn.png", "a picture" );
 	build_write ( made.root, "grain.png", "a picture" );
-	build_write ( made.root, "camo.material", "lathe material 1\ncover \"mask.png\"\n" );
+	build_write ( made.root, "camo.material", "lathe material 1\npicture \"live:pond\"\ncover \"mask.png\"\n" );
 	build_write ( made.root, "mask.png", "a picture" );
 	build_write ( made.root, "star.png", "a picture" );
+	build_write ( made.root, "pond.shade", "import \"rings.shade\";\nfloat4 live ( float4 before, live_place at ) { return before + ringed ( ); }\n" );
+	build_write ( made.root, "rings.shade", "float ringed ( ) { return 0.1; }\n" );
 	build_write ( made.root, "dim.shade", "import \"more.shade\";\nfloat3 filter ( float3 color, filter_place at ) { return color * dimmed ( ); }\n" );
 	build_write ( made.root, "more.shade", "float dimmed ( ) { return 0.5; }\n" );
 	build_write ( made.root, "haze.wires", "lathe wires 1\n@1 filter 0 0\n@1 color from @2\n@2 part 0 0\n@2 file \"half.wires\"\n" );
@@ -349,7 +351,7 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	asked.out = stock::path_join ( made.folder, "out" );
 	asked.name = stock::text ( "Wet" );
 
-	bool shipped = os::folder_ready ( asked.out ) && ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"wet.material\"\n@1 finish_3d.paint \"camo.material\"\n@1 finish_3d.sticker_2 \"star.png\"\n@1 filter_3d.file \"dim.shade\"\n@2 entity\n@2 filter_3d.file \"haze.wires\"\n" ), result ) && ship::ship_pack ( asked, result ) && ship::player_mount ( asked.out, asked.name, why );
+	bool shipped = os::folder_ready ( asked.out ) && ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"wet.material\"\n@1 finish_3d.paint \"camo.material\"\n@1 finish_3d.sticker_2 \"star.png\"\n@1 filter_3d.file \"dim.shade\"\n@2 entity\n@2 filter_3d.file \"haze.wires\"\n@2 live_picture.file \"pond.shade\"\n" ), result ) && ship::ship_pack ( asked, result ) && ship::player_mount ( asked.out, asked.name, why );
 
 	report.expect ( shipped, result.problem.empty ( ) ? why.get ( ) : result.problem.get ( ) );
 

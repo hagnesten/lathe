@@ -276,6 +276,39 @@ float3 respond ( surface made, surface_place at, light_ray ray ) {
 
 `made` is the surface after its pictures, layers and code, and `at` its place, as for [code](#painted-by-code). The function also runs on the side turned away and in shadow, so a drawn shadow can keep a color; it runs for each light, so that color adds up too. It has values and pictures of its own like other code, set with `set`. Light from the sky, mirrors, glow and fog stay the engine's; a high `rough` keeps the sky's reflection out of a drawn look. A material can have both `code` or a graph and `shading`, and materials made from it inherit both.
 
+## Live pictures
+
+A `live_picture` on any entity keeps a picture that a compute shader of the game makes anew from what it was a step before: ripples on a pond, spreading fire, snow filling with tracks, a pattern that grows. Any picture field or code picture of a material shows it as `live:` and its name, such as `picture "live:pond"`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `name` | empty | what materials call it |
+| `file` | empty | the `.shade` file with its `live` function |
+| `own` | 0 0 0 0 | four numbers the code reads |
+| `width`, `height` | 256 | its size in pixels, 8 to 4096; a new size starts it over |
+| `rate` | 60 | steps a second; 0 makes it once and keeps it |
+
+The function runs on the graphics card for every pixel at each step and returns what the pixel holds next:
+
+```
+float4 live ( float4 before, live_place at ) {
+	float around = before_at ( at.cell + int2 ( 1, 0 ) ).r + before_at ( at.cell - int2 ( 1, 0 ) ).r + before_at ( at.cell + int2 ( 0, 1 ) ).r + before_at ( at.cell - int2 ( 0, 1 ) ).r;
+	float height = ( around * 0.5 - before.g ) * 0.99;
+	float drop = length ( float2 ( at.cell ) - at.own.xy ) < at.own.z ? 1.0 : 0.0;
+	return float4 ( height + drop, before.r, 0.0, 1.0 );
+}
+```
+
+| `live_place` | Meaning |
+| --- | --- |
+| `cell`, `size` | which pixel this is, and how many there are |
+| `uv` | the same place from 0 to 1 |
+| `time`, `step` | seconds since the first step, and seconds from one step to the next |
+| `count` | how many steps came before; at 0 everything before is 0 |
+| `own` | the component's four numbers |
+
+`before_at ( cell )` reads what any pixel was, and goes on at the other side past an edge. The four channels hold numbers of any size and sign, and those shown as a color are light, so 0.25 is a quarter of white. The steps follow the game's clock: a slow frame makes up to 8 of them, and what is further behind is skipped. Up to 16 live pictures work at once, each only while a view shows its scene. They live on the graphics card alone, so the game's own code cannot read them and a saved game does not hold them. A mistake in the code is told in the Console, and the last code that worked goes on.
+
 ## Material graphs
 
 ![The Material Graph view with a mossy stone: noise and cells mixed into its color, roughness and bumps](../media/material-graph.png)

@@ -349,6 +349,19 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::live_picture > [ ] = {
+
+		ROWS_FIELD ( lathe::live_picture, name, .tip = "What materials call it: a picture field holding live:NAME shows it" ),
+		ROWS_FIELD ( lathe::live_picture, file, .asset = TYPES_ASSET_CODE, .tip = "The .shade file whose live function makes the next picture out of the last" ),
+		ROWS_FIELD ( lathe::live_picture, own, .tip = "Four numbers the code reads as at.own" ),
+		ROWS_FIELD ( lathe::live_picture, width, .least = 8.0, .most = 4096.0, .tip = "How many pixels it is wide; a new size starts it over" ),
+		ROWS_FIELD ( lathe::live_picture, height, .least = 8.0, .most = 4096.0, .tip = "How many pixels it is high" ),
+		ROWS_FIELD ( lathe::live_picture, rate, .least = 0.0, .most = 1000.0, .tip = "Steps a second; at 0 it is made once and kept" ),
+		ROWS_FIELD ( lathe::live_picture, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::cloud_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::cloud_3d, color, .color = true, .tip = "What light becomes in the clouds" ),

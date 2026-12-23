@@ -57,6 +57,7 @@ namespace graphics {
 		stock::list < shaped_mesh > shaped;
 		stock::list < streak_mover > movers;
 		stock::list < filter_item > filters;
+		stock::list < living_item > living;
 		bool deep_filters = false;
 		bool mark_filters = false;
 		int32_t first_marked = 0;

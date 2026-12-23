@@ -9,6 +9,7 @@
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
 #include "play/filtering/filtering.h"
+#include "play/livening/livening.h"
 #include "play/flaring/flaring.h"
 #include "play/hazing/hazing.h"
 #include "play/clouding/clouding.h"
@@ -976,6 +977,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	singling_gather ( in, eye.place, eye.sees, out.items );
 	decals_gather ( in, eye.place, eye.sees, out.decals );
 	filtering_gather ( in, eye, out.filters );
+	livening_gather ( in, out.living );
 	flaring_gather ( in, eye, out.flares, out.flare );
 	hazing_gather ( in, eye, static_cast < double > ( out.light.time ), out.haze );
 	clouding_gather ( in, eye, static_cast < double > ( out.light.time ), out.clouds );

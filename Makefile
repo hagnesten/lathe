@@ -483,6 +483,7 @@ SOURCES = \
 	src/graphics/lens/lens.cpp \
 	src/graphics/lighting/lighting.cpp \
 	src/graphics/liquids/liquids.cpp \
+	src/graphics/living/living.cpp \
 	src/graphics/lobes/lobes.cpp \
 	src/graphics/marking/marking.cpp \
 	src/graphics/materials/materials.cpp \
@@ -1047,6 +1048,7 @@ SOURCES = \
 	src/play/keeping/keeping.cpp \
 	src/play/latency/latency.cpp \
 	src/play/lineup/lineup.cpp \
+	src/play/livening/livening.cpp \
 	src/play/logging/logging.cpp \
 	src/play/looking/looking.cpp \
 	src/play/marking/marking.cpp \
@@ -1585,6 +1587,7 @@ SOURCES = \
 	src/tests/liquids_tests/liquids_tests.cpp \
 	src/tests/list_tests/list_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
+	src/tests/living_tests/living_tests.cpp \
 	src/tests/lobes_tests/lobes_tests.cpp \
 	src/tests/looking_tests/looking_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
@@ -2649,6 +2652,7 @@ HEADERS = \
 	src/graphics/lens/lens.h \
 	src/graphics/lighting/lighting.h \
 	src/graphics/liquids/liquids.h \
+	src/graphics/living/living.h \
 	src/graphics/lobes/lobes.h \
 	src/graphics/marking/marking.h \
 	src/graphics/materials/materials.h \
@@ -3221,6 +3225,7 @@ HEADERS = \
 	src/play/keeping/keeping.h \
 	src/play/latency/latency.h \
 	src/play/lineup/lineup.h \
+	src/play/livening/livening.h \
 	src/play/logging/logging.h \
 	src/play/looking/looking.h \
 	src/play/marking/marking.h \
@@ -3774,6 +3779,7 @@ HEADERS = \
 	src/tests/liquids_tests/liquids_tests.h \
 	src/tests/list_tests/list_tests.h \
 	src/tests/live_tests/live_tests.h \
+	src/tests/living_tests/living_tests.h \
 	src/tests/lobes_tests/lobes_tests.h \
 	src/tests/looking_tests/looking_tests.h \
 	src/tests/machining_tests/machining_tests.h \

@@ -1552,6 +1552,9 @@
     <Filter Include="src\graphics\liquids">
       <UniqueIdentifier>{6BDA7957-3552-6FED-3AE4-4CE678F9DB60}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\living">
+      <UniqueIdentifier>{00EAB430-BC04-22F3-255E-69D91A1CABA0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\lobes">
       <UniqueIdentifier>{57FF63E0-BA55-9169-65CD-A046F19CD14D}</UniqueIdentifier>
     </Filter>
@@ -3427,6 +3430,9 @@
     <Filter Include="src\play\lineup">
       <UniqueIdentifier>{AE941E2D-1161-DE04-2024-1F28BA4BA2B9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\livening">
+      <UniqueIdentifier>{5D7ED2C0-C204-907E-6651-D1F1C7682D6D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\logging">
       <UniqueIdentifier>{C86C08B8-DE21-71C6-63A7-660DA7CC9E2B}</UniqueIdentifier>
     </Filter>
@@ -5196,6 +5202,9 @@
     </Filter>
     <Filter Include="src\tests\live_tests">
       <UniqueIdentifier>{5061EC58-FD60-6077-80FF-DC22ECF21152}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\living_tests">
+      <UniqueIdentifier>{0C504C75-3FCA-2CBB-012C-60FA1EFA9223}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\lobes_tests">
       <UniqueIdentifier>{CB583E05-5099-820E-FF3F-3BE5DBFBA1CF}</UniqueIdentifier>
@@ -8427,6 +8436,9 @@
     <ClCompile Include="src\graphics\liquids\liquids.cpp">
       <Filter>src\graphics\liquids</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\living\living.cpp">
+      <Filter>src\graphics\living</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\lobes\lobes.cpp">
       <Filter>src\graphics\lobes</Filter>
     </ClCompile>
@@ -10034,6 +10046,9 @@
     </ClCompile>
     <ClCompile Include="src\play\lineup\lineup.cpp">
       <Filter>src\play\lineup</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\livening\livening.cpp">
+      <Filter>src\play\livening</Filter>
     </ClCompile>
     <ClCompile Include="src\play\logging\logging.cpp">
       <Filter>src\play\logging</Filter>
@@ -11648,6 +11663,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\live_tests\live_tests.cpp">
       <Filter>src\tests\live_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\living_tests\living_tests.cpp">
+      <Filter>src\tests\living_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\lobes_tests\lobes_tests.cpp">
       <Filter>src\tests\lobes_tests</Filter>
@@ -14837,6 +14855,9 @@
     <ClInclude Include="src\graphics\liquids\liquids.h">
       <Filter>src\graphics\liquids</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\living\living.h">
+      <Filter>src\graphics\living</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\lobes\lobes.h">
       <Filter>src\graphics\lobes</Filter>
     </ClInclude>
@@ -16508,6 +16529,9 @@
     <ClInclude Include="src\play\lineup\lineup.h">
       <Filter>src\play\lineup</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\livening\livening.h">
+      <Filter>src\play\livening</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\logging\logging.h">
       <Filter>src\play\logging</Filter>
     </ClInclude>
@@ -18166,6 +18190,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\live_tests\live_tests.h">
       <Filter>src\tests\live_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\living_tests\living_tests.h">
+      <Filter>src\tests\living_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\lobes_tests\lobes_tests.h">
       <Filter>src\tests\lobes_tests</Filter>

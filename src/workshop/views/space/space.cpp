@@ -32,6 +32,7 @@
 #include "workshop/revealing/revealing.h"
 #include "play/trailing/trailing.h"
 #include "play/plotting/plotting.h"
+#include "play/livening/livening.h"
 #include "play/heavens/heavens.h"
 #include "play/decals/decals.h"
 #include "play/drawing/drawing.h"
@@ -760,6 +761,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::pour_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::break_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::decals_gather ( open, origin, LATHE_LAYERS_ALL, view.decals );
+		play::livening_gather ( open, view.living );
 		play::drawing_sprites_gather ( open, origin, ahead, LATHE_LAYERS_ALL, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, LATHE_LAYERS_ALL, view.items );
 		open.shown = nullptr;

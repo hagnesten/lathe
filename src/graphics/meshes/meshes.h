@@ -21,6 +21,7 @@
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
+#include "graphics/living/living.h"
 #include "graphics/pieces/pieces.h"
 #include "graphics/sights/sights.h"
 #include "graphics/sampling/sampling.h"
@@ -477,6 +478,7 @@ namespace graphics {
 		int32_t shadow_draws = 0;
 		uint64_t loads = 0;
 		int64_t turn = 0;
+		living_state living;
 		gpu::buffer points;
 		gpu::buffer indices;
 		bool filled = false;

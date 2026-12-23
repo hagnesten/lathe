@@ -91,14 +91,7 @@ bool graphics::filters_compile ( const stock::text& root, const stock::text& cod
 
 	if ( !shade::compile ( asked, out.made ) ) {
 
-		const shade::error& first = out.made.errors [ 0 ];
-
-		if ( !out.woven_problem.empty ( ) )
-			out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( out.woven_problem ).take ( );
-		else if ( first.file == asked.file )
-			out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( first.message ).take ( );
-		else
-			out.problem = stock::writer ( ).add ( first.file ).add ( ", line " ).number ( first.line ).add ( ": " ).add ( first.message ).take ( );
+		paints_say ( out, code, asked.file );
 
 		return false;
 

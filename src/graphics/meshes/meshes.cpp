@@ -827,7 +827,7 @@ int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, b
 
 	}
 
-	if ( path.empty ( ) )
+	if ( path.empty ( ) || living_live ( path ) )
 		return -1;
 
 	if ( drawer.picture_files.count ( ) >= MESH_PICTURE_FILES_MOST ) {
@@ -952,6 +952,9 @@ bool graphics::meshes_live_upload ( mesh_drawer& drawer, gpu::commands list, mes
 }
 
 gpu::texture graphics::meshes_picture_found ( const mesh_drawer& drawer, stock::name path, bool shown ) {
+
+	if ( living_live ( path ) )
+		return living_found ( drawer, stock::text ( path.get ( ) ) );
 
 	for ( const mesh_picture_slot& one : drawer.picture_files )
 		if ( one.path == path && one.shown == shown )
@@ -1404,7 +1407,7 @@ int32_t graphics::meshes_file_spare ( const mesh_drawer& drawer ) {
 int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path ) {
 
 	stock::text wanted = stock::path_normalize ( path );
-	int32_t done = materials_reload ( drawer, wanted ) + lampshades_reload ( drawer, wanted );
+	int32_t done = materials_reload ( drawer, wanted ) + lampshades_reload ( drawer, wanted ) + living_reload ( drawer, wanted );
 
 	for ( mesh_model_slot& one : drawer.files ) {
 
@@ -2488,6 +2491,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	liquids_end ( drawer );
 	decals_end ( drawer );
 	paints_end ( drawer );
+	living_end ( drawer );
 	sampling_drop ( drawer.on, drawer.opaque );
 
 	for ( int32_t i = 0; i < 2; i++ ) {

@@ -27,6 +27,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.movers.clear ( );
 	view.filters.clear ( );
 	view.flares.clear ( );
+	view.living.clear ( );
 	view.flare = flare_screen ( );
 	view.moved_over = 0.0;
 	view.running = false;
@@ -1167,6 +1168,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.bloom_shape );
 		lampshades_gather ( paint.meshes, paint.scenes [ s ].view.light );
 
+		for ( const living_item& one : paint.scenes [ s ].view.living )
+			living_take ( paint.meshes, one, static_cast < double > ( paint.scenes [ s ].view.light.time ) );
+
 		if ( paint.scenes [ s ].view.standing )
 			for ( stock::name path : paint.scenes [ s ].view.standing->materials )
 				materials_file ( paint.meshes, path );
@@ -1182,7 +1186,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			if ( !skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture ) )
 				notes_say ( paint.meshes.said, paint.meshes.sky_problem );
 
-	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
+	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
 	for ( int32_t s = 0; fine && s < paint.scene_count; s++ ) {
 
