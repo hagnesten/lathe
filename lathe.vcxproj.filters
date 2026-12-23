@@ -1741,6 +1741,12 @@
     <Filter Include="src\graphics\stills">
       <UniqueIdentifier>{C4C83003-C246-FA6D-EFCA-41BACB523714}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\stills\developing">
+      <UniqueIdentifier>{91B2A84A-EC06-002A-E243-D22C4B73DC44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\stills\looks">
+      <UniqueIdentifier>{30C41B78-73B3-CEF5-8428-1001B75448AA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\stills\paths">
       <UniqueIdentifier>{67A133F8-0F63-987B-6C91-BF11253738A8}</UniqueIdentifier>
     </Filter>
@@ -8943,6 +8949,12 @@
     <ClCompile Include="src\graphics\stencils\stencils.cpp">
       <Filter>src\graphics\stencils</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\stills\developing\developing.cpp">
+      <Filter>src\graphics\stills\developing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\stills\looks\looks.cpp">
+      <Filter>src\graphics\stills\looks</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\stills\paths\paths.cpp">
       <Filter>src\graphics\stills\paths</Filter>
     </ClCompile>
@@ -15748,6 +15760,12 @@
     </ClInclude>
     <ClInclude Include="src\graphics\stencils\stencils.h">
       <Filter>src\graphics\stencils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\stills\developing\developing.h">
+      <Filter>src\graphics\stills\developing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\stills\looks\looks.h">
+      <Filter>src\graphics\stills\looks</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\stills\paths\paths.h">
       <Filter>src\graphics\stills\paths</Filter>

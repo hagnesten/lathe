@@ -545,6 +545,8 @@ SOURCES = \
 	src/graphics/standing/standing.cpp \
 	src/graphics/steadying/steadying.cpp \
 	src/graphics/stencils/stencils.cpp \
+	src/graphics/stills/developing/developing.cpp \
+	src/graphics/stills/looks/looks.cpp \
 	src/graphics/stills/paths/paths.cpp \
 	src/graphics/stills/rays/rays.cpp \
 	src/graphics/stills/scenes/scenes.cpp \
@@ -2843,6 +2845,8 @@ HEADERS = \
 	src/graphics/standing/standing.h \
 	src/graphics/steadying/steadying.h \
 	src/graphics/stencils/stencils.h \
+	src/graphics/stills/developing/developing.h \
+	src/graphics/stills/looks/looks.h \
 	src/graphics/stills/paths/paths.h \
 	src/graphics/stills/rays/rays.h \
 	src/graphics/stills/scenes/scenes.h \

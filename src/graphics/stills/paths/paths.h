@@ -27,12 +27,14 @@ namespace graphics {
 	struct path_place {
 
 		stock::vector3 at;
+		stock::vector3 behind;
 		stock::vector3 faces;
 		stock::vector3 normal;
 		stock::vector3 seen;
 		still_surface surface;
 		stock::vector3 again;
 		float mirrors = 0.5f;
+		bool inside = false;
 
 	};
 
@@ -70,6 +72,7 @@ namespace graphics {
 		stock::vector3 from;
 		stock::vector3 way;
 		ray_hit& hit;
+		stock::random_state& random;
 
 		bool operator ( ) ( int32_t triangle );
 
@@ -82,6 +85,7 @@ namespace graphics {
 		stock::vector3 way;
 		uint32_t casters = 0;
 		ray_hit& hit;
+		stock::random_state& random;
 
 		bool operator ( ) ( int32_t triangle );
 
@@ -99,7 +103,7 @@ namespace graphics {
 
 	stock::vector3 paths_sun_disc ( const mesh_light& light, stock::vector3 way );
 
-	bool paths_open ( const still_scene& scene, const path_place& place, const path_light& light );
+	bool paths_open ( const still_scene& scene, const path_place& place, const path_light& light, stock::random_state& random );
 
 	float paths_lamp_fade ( const mesh_lamp& lamp, stock::vector3 toward, float away );
 
@@ -107,11 +111,15 @@ namespace graphics {
 
 	stock::vector3 paths_direct ( const still_scene& scene, const path_place& place, stock::random_state& random );
 
+	stock::vector3 paths_bumped ( const still_scene& scene, const ray_triangle& one, const ray_hit& hit, stock::vector2 uv, stock::vector3 smooth );
+
+	bool paths_through ( const path_place& place, stock::random_state& random, path_step& out );
+
 	stock::vector3 paths_half ( stock::vector3 seen, float rough, stock::random_state& random );
 
 	bool paths_turn ( const path_place& place, stock::random_state& random, path_step& out );
 
-	bool paths_meet ( const still_scene& scene, const stock::vector2* strengths, stock::vector3 from, stock::vector3 way, path_place& out );
+	bool paths_meet ( const still_scene& scene, const stock::vector2* strengths, stock::vector3 from, stock::vector3 way, stock::random_state& random, path_place& out );
 
 	stock::vector3 paths_follow ( const path_rows& of, stock::vector3 from, stock::vector3 way, stock::random_state& random );
 

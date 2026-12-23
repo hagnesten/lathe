@@ -5,7 +5,7 @@
 #include "image/png/png.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool play::play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why ) {
+bool play::play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why, graphics::still_order* still ) {
 
 	if ( !state.playing || !state.in ) {
 
@@ -45,6 +45,7 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 	job.screen.stage = &state.stage;
 	job.width = static_cast < float > ( width );
 	job.height = static_cast < float > ( height );
+	job.still = still;
 
 	gpu::device on = gpu::device_open ( options, why );
 
@@ -52,6 +53,9 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 		return false;
 
 	bool drawn = graphics::offscreen_draw ( on, width, height, clear, picture_fill, &job, pixels, why, OFFSCREEN_SETTLED );
+
+	if ( still )
+		graphics::developing_end ( *still, on );
 
 	gpu::device_close ( on );
 
@@ -68,6 +72,7 @@ bool play::picture_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 		paint.content_root = state.hearing.root;
 
 	paint.pictures.patient = true;
+	paint.still = job.still;
 
 	if ( prelude_running ( state.prelude ) )
 		prelude_draw ( state.prelude, paint, 0.0f, 0.0f, job.width, job.height );

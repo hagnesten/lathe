@@ -540,6 +540,8 @@
     <ClCompile Include="src\graphics\standing\standing.cpp" />
     <ClCompile Include="src\graphics\steadying\steadying.cpp" />
     <ClCompile Include="src\graphics\stencils\stencils.cpp" />
+    <ClCompile Include="src\graphics\stills\developing\developing.cpp" />
+    <ClCompile Include="src\graphics\stills\looks\looks.cpp" />
     <ClCompile Include="src\graphics\stills\paths\paths.cpp" />
     <ClCompile Include="src\graphics\stills\rays\rays.cpp" />
     <ClCompile Include="src\graphics\stills\scenes\scenes.cpp" />
@@ -2810,6 +2812,8 @@
     <ClInclude Include="src\graphics\standing\standing.h" />
     <ClInclude Include="src\graphics\steadying\steadying.h" />
     <ClInclude Include="src\graphics\stencils\stencils.h" />
+    <ClInclude Include="src\graphics\stills\developing\developing.h" />
+    <ClInclude Include="src\graphics\stills\looks\looks.h" />
     <ClInclude Include="src\graphics\stills\paths\paths.h" />
     <ClInclude Include="src\graphics\stills\rays\rays.h" />
     <ClInclude Include="src\graphics\stills\scenes\scenes.h" />

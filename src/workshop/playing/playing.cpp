@@ -120,7 +120,9 @@ void workshop::playing_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "out", .tip = "The PNG file to write; without it the editor writes the next number in the game's pictures folder" },
 				{ .name = "width", .kind = argument_kind::WHOLE, .tip = "The picture's width in pixels", .fallback = "1280", .least = PICTURE_LEAST, .most = PICTURE_MOST },
-				{ .name = "height", .kind = argument_kind::WHOLE, .tip = "The picture's height in pixels", .fallback = "720", .least = PICTURE_LEAST, .most = PICTURE_MOST }
+				{ .name = "height", .kind = argument_kind::WHOLE, .tip = "The picture's height in pixels", .fallback = "720", .least = PICTURE_LEAST, .most = PICTURE_MOST },
+				{ .name = "samples", .kind = argument_kind::WHOLE, .tip = "How many paths of light to follow for each pixel; 0 draws the frame as the game does", .fallback = "0", .least = 0.0, .most = STILLS_SAMPLES_MOST },
+				{ .name = "bounces", .kind = argument_kind::WHOLE, .tip = "How many surfaces a path may go on from, when samples is above 0", .fallback = "8", .least = 0.0, .most = STILLS_BOUNCES_MOST }
 			}
 		},
 		{
@@ -747,9 +749,14 @@ bool workshop::playing_picture ( action_context& at, const action_values& given,
 	stock::list < uint8_t > pixels;
 	stock::text why;
 
+	graphics::still_order still;
+
+	still.samples = static_cast < int32_t > ( playing_whole ( given.get ( "samples" ) ) );
+	still.bounces = static_cast < int32_t > ( playing_whole ( given.get ( "bounces" ) ) );
+	still.crew = at.play->crew;
 	playing_dress ( at.play->stage, at.game );
 
-	if ( !play::play_picture ( *at.play, width, height, pixels, why ) ) {
+	if ( !play::play_picture ( *at.play, width, height, pixels, why, still.samples > 0 ? &still : nullptr ) ) {
 
 		out.message = why;
 
@@ -779,7 +786,7 @@ bool workshop::playing_picture ( action_context& at, const action_values& given,
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "drew tick " ).number ( at.play->ticks ).add ( ", " ).number ( width ).letter ( 'x' ).number ( height ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "drew tick " ).number ( at.play->ticks ).add ( ", " ).number ( width ).letter ( 'x' ).number ( height ).add ( still.problems.empty ( ) ? "" : "; " ).add ( still.problems.empty ( ) ? "" : still.problems [ 0 ].get ( ) ).get ( ) );
 	out.value = path;
 
 	return true;

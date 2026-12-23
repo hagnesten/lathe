@@ -2,6 +2,9 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/panels_tests/panels_tests.h"
 #include "gpu/formats/formats.h"
+#include "image/tga/tga.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/stills/rays/rays.h"
 #include "stock/math/matrices/matrices.h"
@@ -9,6 +12,7 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/random/random.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::stills_look ( graphics::scene_view& view, stock::vector3 eye, stock::vector3 at ) {
@@ -47,20 +51,27 @@ graphics::mesh_item& tests::stills_add ( graphics::scene_view& view, graphics::s
 
 bool tests::stills_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
-	return graphics::canvas_scene ( paint, static_cast < stills_case* > ( given )->view, 0.0f, 0.0f, STILLS_TEST_SIZE, STILLS_TEST_SIZE );
+	stills_case& one = *static_cast < stills_case* > ( given );
+
+	paint.content_root = one.root;
+	paint.still = one.still;
+
+	return graphics::canvas_scene ( paint, one.view, 0.0f, 0.0f, STILLS_TEST_SIZE, STILLS_TEST_SIZE );
 
 }
 
-bool tests::stills_trace ( check& report, const graphics::scene_view& view, int32_t samples, int32_t bounces, image::picture& out ) {
+bool tests::stills_trace ( check& report, const stills_case& one, int32_t samples, int32_t bounces, image::picture& out ) {
 
 	graphics::still_scene scene;
 	graphics::path_settings how;
 	jobs::pool workers;
+	const graphics::scene_view& view = one.view;
 
 	how.width = STILLS_TEST_SIZE;
 	how.height = STILLS_TEST_SIZE;
 	how.samples = samples;
 	how.bounces = bounces;
+	scene.root = one.root;
 	graphics::scenes_begin ( scene, view.light, view.view_projection );
 	scene.clear = { view.clear [ 0 ], view.clear [ 1 ], view.clear [ 2 ] };
 
@@ -71,7 +82,7 @@ bool tests::stills_trace ( check& report, const graphics::scene_view& view, int3
 
 	workers.stop ( );
 
-	return report.expect ( fine, "a still is worked out" );
+	return report.expect ( fine && scene.problems.empty ( ), scene.problems.empty ( ) ? "a still is worked out" : scene.problems [ 0 ].get ( ) );
 
 }
 
@@ -114,6 +125,8 @@ void tests::stills_rays_find_the_nearest_triangle ( check& report ) {
 
 	}
 
+	scene.surfaces.push ( graphics::still_surface ( ) );
+	scene.uvs.fill ( scene.points.count ( ), stock::vector2 ( ) );
 	graphics::rays_build ( scene.points, scene.triangles, scene.tree );
 
 	for ( int32_t i = 0; i < STILLS_TEST_RAYS; i++ ) {
@@ -122,7 +135,7 @@ void tests::stills_rays_find_the_nearest_triangle ( check& report ) {
 		stock::vector3 way = stock::normalize ( stock::vector3 { stock::random_between ( random, -1.0f, 1.0f ), i % 4 == 0 ? 0.0f : stock::random_between ( random, -1.0f, 1.0f ), stock::random_between ( random, 0.01f, 1.0f ) } );
 		graphics::ray_hit hit;
 		graphics::ray_hit plain;
-		graphics::path_nearest nearest { scene, from, way, hit };
+		graphics::path_nearest nearest { scene, from, way, hit, random };
 
 		graphics::rays_walk ( scene.tree, from, way, hit.away, nearest );
 
@@ -146,27 +159,20 @@ void tests::stills_mirrors_lose_no_light ( check& report ) {
 
 	for ( float rough : roughs ) {
 
-		graphics::scene_view view;
+		stills_case one;
+		graphics::scene_view& view = one.view;
 		image::picture made;
 		stock::writer said;
 
 		stills_look ( view, { 0.0f, 0.0f, 3.0f }, { } );
-		view.light.sky = true;
-
-		for ( int32_t c = 0; c < 3; c++ ) {
-
-			view.light.sky_top [ c ] = 1.0f;
-			view.light.sky_horizon [ c ] = 1.0f;
-			view.light.sky_ground [ c ] = 1.0f;
-
-		}
+		stills_even_sky ( view );
 
 		graphics::mesh_item& ball = stills_add ( view, graphics::solid::SPHERE, { }, { 2.0f, 2.0f, 2.0f }, { 1.0f, 1.0f, 1.0f } );
 
 		ball.metal = 1.0f;
 		ball.rough = rough;
 
-		if ( !stills_trace ( report, view, 512, 8, made ) )
+		if ( !stills_trace ( report, one, 512, 8, made ) )
 			return;
 
 		float seen = stills_middle ( made, 32, 32, 6 ).x;
@@ -179,15 +185,72 @@ void tests::stills_mirrors_lose_no_light ( check& report ) {
 
 }
 
-void tests::stills_match_the_drawn_picture ( check& report ) {
+void tests::stills_even_sky ( graphics::scene_view& view ) {
 
-	stills_case one;
-	image::picture made;
+	view.light.sky = true;
+	view.light.sky_light = 1.0f;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		view.light.sky_top [ c ] = 1.0f;
+		view.light.sky_horizon [ c ] = 1.0f;
+		view.light.sky_ground [ c ] = 1.0f;
+
+	}
+
+}
+
+void tests::stills_compare ( check& report, stills_case& one, const char* what ) {
+
+	graphics::still_order still;
+	jobs::pool workers;
 	stock::list < uint8_t > pixels;
+	stock::list < uint8_t > traced;
 	stock::text why;
+	stock::writer said;
 	gpu::device on = reference_device_open ( report );
 	int32_t far = 0;
 	int32_t worst = 0;
+	int32_t lit = 0;
+	bool drawn = graphics::offscreen_draw ( on, STILLS_TEST_SIZE, STILLS_TEST_SIZE, nullptr, stills_fill, &one, pixels, why );
+
+	still.samples = 256;
+	still.bounces = 0;
+	still.crew = &workers;
+	one.still = &still;
+	drawn = drawn && workers.start ( ) && graphics::offscreen_draw ( on, STILLS_TEST_SIZE, STILLS_TEST_SIZE, nullptr, stills_fill, &one, traced, why, 2 );
+	one.still = nullptr;
+	workers.stop ( );
+	report.expect ( still.problems.empty ( ), still.problems.empty ( ) ? "nothing is missing" : still.problems [ 0 ].get ( ) );
+	report.same ( still.shots.count ( ), 1, "two frames of one view are traced once" );
+	graphics::developing_end ( still, on );
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == STILLS_TEST_SIZE * STILLS_TEST_SIZE * 4 && traced.count ( ) == pixels.count ( ), why.empty ( ) ? "the scene is drawn and traced" : why.get ( ) ) )
+		return;
+
+	for ( int32_t i = 0; i < STILLS_TEST_SIZE * STILLS_TEST_SIZE; i++ ) {
+
+		int32_t off = 0;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			off = stock::max ( off, stock::abs ( static_cast < int32_t > ( traced [ i * 4 + c ] ) - static_cast < int32_t > ( pixels [ i * 4 + c ] ) ) );
+
+		lit += pixels [ i * 4 + 1 ] > 40 ? 1 : 0;
+		far += off > 3 ? 1 : 0;
+		worst = stock::max ( worst, off );
+
+	}
+
+	said.add ( what ).add ( ": " ).number ( far ).add ( " pixels are more than 3 of 255 apart, the worst " ).number ( worst );
+	report.expect ( lit > STILLS_TEST_SIZE * STILLS_TEST_SIZE / 4, "much of the picture is lit" );
+	report.expect ( far < STILLS_TEST_SIZE * STILLS_TEST_SIZE / 25, said.get ( ) );
+
+}
+
+void tests::stills_match_the_drawn_picture ( check& report ) {
+
+	stills_case one;
 
 	stills_look ( one.view, { 0.0f, 2.0f, 4.0f }, { 0.0f, 0.5f, 0.0f } );
 	stills_add ( one.view, graphics::solid::PLANE, { }, { 40.0f, 1.0f, 40.0f }, { 0.4f, 0.5f, 0.3f } );
@@ -202,39 +265,118 @@ void tests::stills_match_the_drawn_picture ( check& report ) {
 	lamp.position [ 1 ] = 2.0f;
 	lamp.position [ 2 ] = 1.5f;
 	lamp.color [ 1 ] = 0.5f;
-
-	bool drawn = graphics::offscreen_draw ( on, STILLS_TEST_SIZE, STILLS_TEST_SIZE, nullptr, stills_fill, &one, pixels, why );
-
-	gpu::device_close ( on );
-
-	if ( !report.expect ( drawn && pixels.count ( ) == STILLS_TEST_SIZE * STILLS_TEST_SIZE * 4, "the scene is drawn" ) || !stills_trace ( report, one.view, 256, 0, made ) )
-		return;
-
-	for ( int32_t i = 0; i < STILLS_TEST_SIZE * STILLS_TEST_SIZE; i++ ) {
-
-		float color [ 4 ];
-		int32_t off = 0;
-
-		made.read ( i % STILLS_TEST_SIZE, i / STILLS_TEST_SIZE, color );
-
-		for ( int32_t c = 0; c < 3; c++ )
-			off = stock::max ( off, stock::abs ( static_cast < int32_t > ( gpu::format_srgb_encode ( stock::clamp ( color [ c ], 0.0f, 1.0f ) ) * 255.0f + 0.5f ) - pixels [ i * 4 + c ] ) );
-
-		far += off > 3 ? 1 : 0;
-		worst = stock::max ( worst, off );
-
-	}
-
-	stock::writer said;
-
-	said.add ( "a still with no bounces is the drawn picture, but for edges: " );
-	said.number ( far );
-	said.add ( " pixels are more than 3 of 255 apart, the worst " );
-	said.number ( worst );
-	report.expect ( far < STILLS_TEST_SIZE * STILLS_TEST_SIZE / 25, said.get ( ) );
+	stills_compare ( report, one, "a still with no bounces is the drawn picture, but for edges" );
 
 }
 
+bool tests::stills_picture ( const stills_case& one, const char* name, const uint8_t* first, const uint8_t* second ) {
+
+	image::picture made;
+	stock::list < uint8_t > file;
+
+	made.create ( 8, 8, image::layout::RGBA8 );
+
+	for ( int32_t i = 0; i < 64; i++ )
+		stock::bytes_copy ( made.row ( i / 8 ) + i % 8 * 4, ( i / 8 / 2 + i % 8 / 2 ) % 2 == 0 ? first : second, 4 );
+
+	return image::tga_write ( made, file ) && os::file_replace ( stock::path_join ( one.root, name ), file.data ( ), file.count ( ) ) == os::file_error::NONE;
+
+}
+
+void tests::stills_materials_match_the_drawn_picture ( check& report ) {
+
+	stills_case one;
+	const char* words = "lathe material 1\ncolor 0.9 1 0.8 1\nrough 0.8\npicture \"color.tga\"\nbumps \"bumps.tga\"\nfinish \"finish.tga\"\ntiling 1.5 1.5\ncutout 0.5\nsides both\n";
+	const uint8_t colors [ 2 ] [ 4 ] = { { 230, 120, 40, 255 }, { 60, 200, 90, 90 } };
+	const uint8_t bumps [ 2 ] [ 4 ] = { { 170, 128, 245, 255 }, { 128, 90, 240, 255 } };
+	const uint8_t finish [ 2 ] [ 4 ] = { { 255, 255, 0, 255 }, { 255, 120, 200, 255 } };
+	bool written = os::folder_temp_make ( "lathe-stills", one.root ) == os::file_error::NONE && stills_picture ( one, "color.tga", colors [ 0 ], colors [ 1 ] ) && stills_picture ( one, "bumps.tga", bumps [ 0 ], bumps [ 1 ] ) && stills_picture ( one, "finish.tga", finish [ 0 ], finish [ 1 ] ) && os::file_replace ( stock::path_join ( one.root, "one.material" ), words, stock::length ( words ) ) == os::file_error::NONE;
+
+	if ( report.expect ( written, "a material with pictures is written" ) ) {
+
+		stills_look ( one.view, { 0.5f, 0.6f, 2.0f }, { } );
+		stills_add ( one.view, graphics::solid::PLANE, { 0.0f, -1.0f, 0.0f }, { 40.0f, 1.0f, 40.0f }, { 0.4f, 0.5f, 0.3f } );
+		stills_add ( one.view, graphics::solid::CUBE, { }, { 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f } ).material = stock::name ( "one.material" );
+		one.view.items [ 1 ].metal = 1.0f;
+		one.view.items [ 1 ].rough = 1.0f;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			one.view.light.sun_color [ c ] = 1.0f;
+
+		stills_compare ( report, one, "pictures, bumps, finish and cut-outs of a material show as they are drawn" );
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::stills_glass_loses_no_light ( check& report ) {
+
+	stills_case one;
+	image::picture made;
+	stock::writer said;
+	const char* words = "lathe material 1\ncolor 1 1 1 1\nrough 0\nglass 1\nbend 1.5\n";
+
+	if ( report.expect ( os::folder_temp_make ( "lathe-stills", one.root ) == os::file_error::NONE && os::file_replace ( stock::path_join ( one.root, "glass.material" ), words, stock::length ( words ) ) == os::file_error::NONE, "a glass is written" ) ) {
+
+		stills_look ( one.view, { 0.0f, 0.0f, 3.0f }, { } );
+		stills_even_sky ( one.view );
+		stills_add ( one.view, graphics::solid::SPHERE, { }, { 2.0f, 2.0f, 2.0f }, { 1.0f, 1.0f, 1.0f } ).material = stock::name ( "glass.material" );
+
+		if ( stills_trace ( report, one, 128, 16, made ) ) {
+
+			float seen = stills_middle ( made, 32, 32, 10 ).x;
+
+			said.add ( "a clear ball in an even white sky cannot be told from it: " ).fixed ( static_cast < double > ( seen ), 4 );
+			report.expect ( stock::abs ( seen - 1.0f ) < 0.02f, said.get ( ) );
+
+		}
+
+		one.view.light.sky_top [ 0 ] = 0.0f;
+		one.view.light.sky_horizon [ 0 ] = 0.0f;
+
+		if ( stills_trace ( report, one, 128, 16, made ) ) {
+
+			float above = stills_middle ( made, 32, 18, 2 ).x;
+			float below = stills_middle ( made, 32, 46, 2 ).x;
+
+			said.clear ( );
+			said.add ( "and shows what is behind it upside down: " ).fixed ( static_cast < double > ( above ), 3 ).add ( " of the ground's red above and " ).fixed ( static_cast < double > ( below ), 3 ).add ( " below" );
+			report.expect ( above > 0.3f && below < 0.1f, said.get ( ) );
+
+		}
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::stills_see_through_things ( check& report ) {
+
+	stills_case one;
+	image::picture made;
+	stock::writer said;
+
+	stills_look ( one.view, { 0.0f, 0.0f, 3.0f }, { } );
+	one.view.clear [ 0 ] = 1.0f;
+
+	graphics::mesh_item& pane = stills_add ( one.view, graphics::solid::CARD, { }, { 2.0f, 2.0f, 2.0f }, { 0.0f, 0.0f, 0.0f } );
+
+	pane.color [ 3 ] = 0.25f;
+	pane.blend = MESH_BLEND_ALPHA;
+	pane.glow [ 1 ] = 1.0f;
+
+	if ( !stills_trace ( report, one, 1024, 0, made ) )
+		return;
+
+	stock::vector3 seen = stills_middle ( made, 32, 32, 4 );
+
+	said.add ( "a pane a quarter there shows a quarter of its glow and three of what is behind it: " ).fixed ( static_cast < double > ( seen.y ), 3 ).add ( " and " ).fixed ( static_cast < double > ( seen.x ), 3 );
+	report.expect ( stock::abs ( seen.y - 0.25f ) < 0.01f && stock::abs ( seen.x - 0.75f ) < 0.01f, said.get ( ) );
+
+}
 void tests::stills_area_lights_add_up ( check& report ) {
 
 	const int32_t forms [ ] = { MESH_LAMP_FLAT, MESH_LAMP_DISC, MESH_LAMP_TUBE, MESH_LAMP_BALL };
@@ -242,7 +384,8 @@ void tests::stills_area_lights_add_up ( check& report ) {
 	for ( int32_t form : forms ) {
 
 		panels_case one;
-		graphics::scene_view view;
+		stills_case lit;
+		graphics::scene_view& view = lit.view;
 		image::picture made;
 		float total = 0.0f;
 		float most = 0.0f;
@@ -267,7 +410,7 @@ void tests::stills_area_lights_add_up ( check& report ) {
 		for ( int32_t c = 0; c < 3; c++ )
 			lamp.color [ c ] = one.light;
 
-		if ( !stills_trace ( report, view, 1024, 0, made ) )
+		if ( !stills_trace ( report, lit, 1024, 0, made ) )
 			return;
 
 		for ( int32_t y = 26; y < 62; y += 6 ) {
@@ -306,7 +449,8 @@ void tests::stills_area_lights_add_up ( check& report ) {
 
 void tests::stills_throw_light_between_surfaces ( check& report ) {
 
-	graphics::scene_view view;
+	stills_case one;
+	graphics::scene_view& view = one.view;
 	image::picture without;
 	image::picture with;
 
@@ -321,7 +465,7 @@ void tests::stills_throw_light_between_surfaces ( check& report ) {
 	for ( int32_t c = 0; c < 3; c++ )
 		view.light.sun_color [ c ] = 1.0f;
 
-	if ( !stills_trace ( report, view, 64, 0, without ) || !stills_trace ( report, view, 1024, 1, with ) )
+	if ( !stills_trace ( report, one, 64, 0, without ) || !stills_trace ( report, one, 1024, 1, with ) )
 		return;
 
 	stock::vector3 dark = stills_middle ( without, 32, 32, 3 );
@@ -339,7 +483,8 @@ void tests::stills_throw_light_between_surfaces ( check& report ) {
 
 void tests::stills_repeat_exactly ( check& report ) {
 
-	graphics::scene_view view;
+	stills_case one;
+	graphics::scene_view& view = one.view;
 	image::picture first;
 	image::picture second;
 
@@ -347,7 +492,7 @@ void tests::stills_repeat_exactly ( check& report ) {
 	stills_add ( view, graphics::solid::TORUS, { }, { 2.0f, 2.0f, 2.0f }, { 0.5f, 0.6f, 0.7f } );
 	view.light.ambient [ 0 ] = 1.0f;
 
-	if ( stills_trace ( report, view, 8, 4, first ) && stills_trace ( report, view, 8, 4, second ) )
+	if ( stills_trace ( report, one, 8, 4, first ) && stills_trace ( report, one, 8, 4, second ) )
 		report.expect ( first.same ( second ), "the same still comes out the same however the work was shared out" );
 
 }
@@ -357,6 +502,9 @@ void tests::stills_tests ( suite& into ) {
 	into.add ( "stills_rays_find_the_nearest_triangle", stills_rays_find_the_nearest_triangle );
 	into.add ( "stills_mirrors_lose_no_light", stills_mirrors_lose_no_light );
 	into.add ( "stills_match_the_drawn_picture", stills_match_the_drawn_picture );
+	into.add ( "stills_materials_match_the_drawn_picture", stills_materials_match_the_drawn_picture );
+	into.add ( "stills_glass_loses_no_light", stills_glass_loses_no_light );
+	into.add ( "stills_see_through_things", stills_see_through_things );
 	into.add ( "stills_area_lights_add_up", stills_area_lights_add_up );
 	into.add ( "stills_throw_light_between_surfaces", stills_throw_light_between_surfaces );
 	into.add ( "stills_repeat_exactly", stills_repeat_exactly );

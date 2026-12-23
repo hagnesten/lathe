@@ -30,6 +30,7 @@
 #include "graphics/exposure/exposure.h"
 #include "graphics/glows/glows.h"
 #include "graphics/streaks/streaks.h"
+#include "graphics/stills/developing/developing.h"
 #include "graphics/steadying/steadying.h"
 #include "graphics/scaling/scaling.h"
 #include "graphics/enlarging/enlarging.h"
@@ -304,6 +305,7 @@ namespace graphics {
 		stock::text content_root;
 		pack_crew* packs = nullptr;
 		prime_crew* priming = nullptr;
+		still_order* still = nullptr;
 
 	};
 

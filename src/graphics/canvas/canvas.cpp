@@ -1584,7 +1584,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		const float* seen = steady ? shifted : request.view.view_projection;
 
-		bool lensed = lensing_wanted ( request.view.post.focus );
+		bool lensed = !paint.still && lensing_wanted ( request.view.post.focus );
 
 		if ( !lensed && target.lensed.value ) {
 
@@ -1619,6 +1619,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		}
 
 		gpu::texture lit = steady ? steady->pictures [ steady->now ] : lensed ? target.lensed : target.light;
+
+		if ( fine && paint.still )
+			fine = developing_take ( *paint.still, paint.on, list, request.view, paint.content_root, target.width, target.height, lit );
 
 		if ( fine && !lensed && request.view.post.focus.scale > 0.0f && target.creases.width > 0 ) {
 

@@ -1102,6 +1102,21 @@ A `camera_picture` beside a `camera_3d` draws what that camera sees into a pictu
 
 The camera has its own look: everything that goes on a camera's entity works on it, and the picture holds what comes out at the end. The pictures are drawn before the cameras of the screen, so a monitor is never a frame late, except that a camera sees its own screen as it was the frame before. Each draws the scene once more, so keep them small, or give one a [`resolution_3d`](#resolution) where it costs too much. Up to 8 work at once, and the Scene view shows them too.
 
+### Stills
+
+`play_picture` with `samples` works out the light of the 3D scene by following it from surface to surface, instead of drawing it the way the game does:
+
+```
+play_picture out=hall.png width=1920 height=1080 samples=256 bounces=8
+```
+
+Light then reaches every corner it would in the real room, colored walls tint what stands beside them, metal and glass show everything around them, and shadows are as soft as their lamps are large. The camera, its exposure, bloom, focus and grading are the game's own, and what the game draws in 2D goes on top.
+
+- `samples` is how many paths are followed for each pixel. Grain halves with four times as many: 16 shows whether the light is right, 256 to 1024 make a finished picture.
+- `bounces` is how many surfaces a path may go on from. 0 gives direct light only, 2 to 4 are enough outdoors, a white room or stacked glass needs 8 or more.
+
+The editor waits until the picture is finished, so try a small one first. A still shows meshes, models in their pose, sprites, and materials with their pictures, bumps, cut-outs and glass. It leaves out particles that add light, liquids, decals, trails, fog and clouds, and a material made by code, a graph or layers shows its plain color and numbers.
+
 ### Zones
 A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `hues_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.
 

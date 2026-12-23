@@ -19,10 +19,11 @@ namespace play {
 		code::live_screen screen;
 		float width = 0.0f;
 		float height = 0.0f;
+		graphics::still_order* still = nullptr;
 
 	};
 
-	bool play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why );
+	bool play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why, graphics::still_order* still = nullptr );
 
 	bool picture_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 

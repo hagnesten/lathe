@@ -1,43 +1,33 @@
 #pragma once
 
-#include "graphics/batches/batches.h"
-#include "graphics/meshes/meshes.h"
-#include "graphics/solids/solids.h"
-#include "graphics/stills/rays/rays.h"
-#include "stock/containers/list/list.h"
-#include "stock/math/matrices/matrices.h"
-#include "stock/math/vectors/vectors.h"
+#include "graphics/stills/looks/looks.h"
 
 namespace graphics {
 
-	struct still_surface {
+	struct still_vertex {
 
-		stock::vector3 color = { 1.0f, 1.0f, 1.0f };
-		stock::vector3 glow;
-		float metal = 0.0f;
-		float rough = 0.5f;
-		uint32_t layers = 1;
-		bool casts = true;
-
-	};
-
-	struct still_scene {
-
-		stock::list < stock::vector3 > points;
-		stock::list < stock::vector3 > normals;
-		stock::list < ray_triangle > triangles;
-		stock::list < still_surface > surfaces;
-		ray_tree tree;
-		solid_set solids;
-		mesh_light light;
-		stock::matrix4 lens;
-		stock::vector3 clear;
+		stock::vector3 position;
+		stock::vector3 normal;
+		stock::vector2 uv;
+		stock::vector4 tangent;
 
 	};
 
 	void scenes_begin ( still_scene& scene, const mesh_light& light, const float* view_projection );
 
+	void scenes_vertex ( still_scene& scene, const stock::matrix4& place, const stock::matrix3& facing, const still_vertex& from );
+
 	void scenes_solid ( still_scene& scene, solid shape, const stock::matrix4& place, const still_surface& surface );
+
+	const still_model& scenes_model ( still_scene& scene, stock::name path );
+
+	void scenes_pose ( const models::model& data, const mesh_item& item, stock::list < stock::matrix4 >& deltas );
+
+	int32_t scenes_image ( still_scene& scene, const still_model& model, int32_t image );
+
+	bool scenes_part_look ( still_scene& scene, const still_model& model, const models::model_part& part, const mesh_item& item, still_surface& surface );
+
+	void scenes_file ( still_scene& scene, const mesh_item& item, const still_surface& surface );
 
 	void scenes_item ( still_scene& scene, const mesh_item& item );
 

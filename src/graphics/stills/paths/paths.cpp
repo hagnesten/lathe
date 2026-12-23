@@ -74,8 +74,20 @@ stock::vector3 graphics::paths_sun_disc ( const mesh_light& light, stock::vector
 
 bool graphics::path_nearest::operator ( ) ( int32_t triangle ) {
 
-	if ( rays_touch ( scene.points, scene.triangles [ triangle ], from, way, hit ) )
+	const ray_triangle& one = scene.triangles [ triangle ];
+	ray_hit tried = hit;
+
+	if ( !rays_touch ( scene.points, one, from, way, tried ) )
+		return false;
+
+	float open = looks_open ( scene, one, tried );
+
+	if ( open >= 1.0f || stock::random_unit ( random ) < open ) {
+
+		hit = tried;
 		hit.triangle = triangle;
+
+	}
 
 	return false;
 
@@ -83,19 +95,26 @@ bool graphics::path_nearest::operator ( ) ( int32_t triangle ) {
 
 bool graphics::path_blocked::operator ( ) ( int32_t triangle ) {
 
-	const still_surface& surface = scene.surfaces [ scene.triangles [ triangle ].surface ];
+	const ray_triangle& one = scene.triangles [ triangle ];
+	const still_surface& surface = scene.surfaces [ one.surface ];
+	ray_hit tried = hit;
 
-	if ( surface.casts && ( surface.layers & casters ) != 0 && rays_touch ( scene.points, scene.triangles [ triangle ], from, way, hit ) )
+	if ( !surface.casts || ( surface.layers & casters ) == 0 || !rays_touch ( scene.points, one, from, way, tried ) )
+		return false;
+
+	float open = looks_open ( scene, one, tried ) * ( 1.0f - surface.glass );
+
+	if ( open >= 1.0f || stock::random_unit ( random ) < open )
 		hit.triangle = triangle;
 
 	return hit.triangle >= 0;
 
 }
 
-bool graphics::paths_open ( const still_scene& scene, const path_place& place, const path_light& light ) {
+bool graphics::paths_open ( const still_scene& scene, const path_place& place, const path_light& light, stock::random_state& random ) {
 
 	ray_hit hit;
-	path_blocked blocked { scene, place.at, light.toward, light.casters, hit };
+	path_blocked blocked { scene, place.at, light.toward, light.casters, hit, random };
 
 	if ( light.casters == 0 )
 		return true;
@@ -217,7 +236,7 @@ stock::vector3 graphics::paths_direct ( const still_scene& scene, const path_pla
 
 		stock::vector3 lit = paths_shade ( place, sun.toward ) * sun.color;
 
-		if ( paths_most ( lit ) > 0.0f && paths_open ( scene, place, sun ) )
+		if ( paths_most ( lit ) > 0.0f && paths_open ( scene, place, sun, random ) )
 			sum = lit;
 
 	}
@@ -250,7 +269,60 @@ stock::vector3 graphics::paths_direct ( const still_scene& scene, const path_pla
 
 	stock::vector3 lit = paths_shade ( place, one.toward ) * one.color;
 
-	return paths_most ( lit ) > 0.0f && paths_open ( scene, place, one ) ? sum + lit * ( total / share ) : sum;
+	return paths_most ( lit ) > 0.0f && paths_open ( scene, place, one, random ) ? sum + lit * ( total / share ) : sum;
+
+}
+
+stock::vector3 graphics::paths_bumped ( const still_scene& scene, const ray_triangle& one, const ray_hit& hit, stock::vector2 uv, stock::vector3 smooth ) {
+
+	const still_surface& surface = scene.surfaces [ one.surface ];
+	stock::vector4 read = looks_sample ( scene, surface, STILL_PICTURE_BUMPS, uv );
+	stock::vector4 along = scene.tangents [ one.corners [ 0 ] ] * ( 1.0f - hit.u - hit.v ) + scene.tangents [ one.corners [ 1 ] ] * hit.u + scene.tangents [ one.corners [ 2 ] ] * hit.v;
+	stock::vector3 across = stock::narrow ( along ) - smooth * stock::dot ( smooth, stock::narrow ( along ) );
+
+	if ( surface.pictures [ STILL_PICTURE_BUMPS ] < 0 || stock::dot ( across, across ) < 0.000001f )
+		return smooth;
+
+	across = stock::normalize ( across );
+
+	stock::vector3 up = stock::cross ( smooth, across ) * ( along.w < 0.0f ? -1.0f : 1.0f );
+
+	return stock::normalize ( across * ( ( read.x * 2.0f - 1.0f ) * surface.bump_scale ) + up * ( ( read.y * 2.0f - 1.0f ) * surface.bump_scale ) + smooth * ( read.z * 2.0f - 1.0f ) );
+
+}
+
+bool graphics::paths_through ( const path_place& place, stock::random_state& random, path_step& out ) {
+
+	stock::vector3 x;
+	stock::vector3 y;
+
+	paths_across ( place.normal, x, y );
+
+	stock::vector3 seen = { stock::dot ( place.seen, x ), stock::dot ( place.seen, y ), stock::max ( stock::dot ( place.seen, place.normal ), 0.0001f ) };
+	stock::vector3 facing = paths_half ( seen, place.surface.rough, random );
+	stock::vector3 half = x * facing.x + y * facing.y + place.normal * facing.z;
+	float along = stock::dot ( place.seen, half );
+	float ratio = place.inside ? place.surface.bend : 1.0f / stock::max ( place.surface.bend, 1.0f );
+	float left = 1.0f - ratio * ratio * ( 1.0f - along * along );
+	float deep = stock::sqrt ( stock::max ( left, 0.0f ) );
+	float edge = 1.0f - ( place.inside ? deep : along );
+	float mirrored = left <= 0.0f ? 1.0f : 0.04f + 0.96f * edge * edge * edge * edge * edge;
+
+	out.mirrored = true;
+	out.share = { 1.0f, 1.0f, 1.0f };
+
+	if ( stock::random_unit ( random ) < mirrored ) {
+
+		out.way = stock::normalize ( half * ( 2.0f * along ) - place.seen );
+
+		return stock::dot ( out.way, place.faces ) > 0.0f;
+
+	}
+
+	out.way = stock::normalize ( half * ( ratio * along - deep ) - place.seen * ratio );
+	out.share = place.inside ? out.share : place.surface.color;
+
+	return stock::dot ( out.way, place.faces ) < 0.0f;
 
 }
 
@@ -312,10 +384,10 @@ bool graphics::paths_turn ( const path_place& place, stock::random_state& random
 
 }
 
-bool graphics::paths_meet ( const still_scene& scene, const stock::vector2* strengths, stock::vector3 from, stock::vector3 way, path_place& out ) {
+bool graphics::paths_meet ( const still_scene& scene, const stock::vector2* strengths, stock::vector3 from, stock::vector3 way, stock::random_state& random, path_place& out ) {
 
 	ray_hit hit;
-	path_nearest nearest { scene, from, way, hit };
+	path_nearest nearest { scene, from, way, hit, random };
 
 	rays_walk ( scene.tree, from, way, hit.away, nearest );
 
@@ -325,21 +397,34 @@ bool graphics::paths_meet ( const still_scene& scene, const stock::vector2* stre
 	const ray_triangle& one = scene.triangles [ hit.triangle ];
 	stock::vector3 corner = scene.points [ one.corners [ 0 ] ];
 	stock::vector3 at = from + way * hit.away;
+	stock::vector2 uv = looks_uv ( scene, one, hit );
 
 	out.surface = scene.surfaces [ one.surface ];
+	looks_read ( scene, uv, out.surface );
 	out.surface.metal = stock::clamp ( out.surface.metal, 0.0f, 1.0f );
 	out.surface.rough = stock::clamp ( out.surface.rough, PATHS_LEAST_ROUGH, 1.0f );
 	out.seen = -way;
 	out.faces = stock::normalize ( stock::cross ( scene.points [ one.corners [ 1 ] ] - corner, scene.points [ one.corners [ 2 ] ] - corner ) );
 	out.normal = stock::normalize ( scene.normals [ one.corners [ 0 ] ] * ( 1.0f - hit.u - hit.v ) + scene.normals [ one.corners [ 1 ] ] * hit.u + scene.normals [ one.corners [ 2 ] ] * hit.v );
 
-	if ( stock::dot ( out.faces, way ) > 0.0f )
+	if ( stock::dot ( out.faces, out.normal ) < 0.0f )
 		out.faces = -out.faces;
 
-	if ( stock::dot ( out.normal, out.faces ) < 0.0f )
+	out.inside = stock::dot ( out.faces, way ) > 0.0f;
+
+	if ( out.inside ) {
+
+		out.faces = -out.faces;
 		out.normal = -out.normal;
 
-	out.at = at + out.faces * ( PATHS_NUDGE * ( 1.0f + stock::max ( stock::abs ( at.x ), stock::max ( stock::abs ( at.y ), stock::abs ( at.z ) ) ) ) );
+	}
+
+	out.normal = paths_bumped ( scene, one, hit, uv, out.normal );
+
+	stock::vector3 nudge = out.faces * ( PATHS_NUDGE * ( 1.0f + stock::max ( stock::abs ( at.x ), stock::max ( stock::abs ( at.y ), stock::abs ( at.z ) ) ) ) );
+
+	out.at = at + nudge;
+	out.behind = at - nudge;
 
 	float across = stock::clamp ( stock::dot ( out.normal, out.seen ), 0.0f, 1.0f ) * ( PATHS_ACROSS - 1 );
 	float down = out.surface.rough * ( PATHS_ACROSS - 1 );
@@ -373,7 +458,7 @@ stock::vector3 graphics::paths_follow ( const path_rows& of, stock::vector3 from
 
 		path_place place;
 
-		if ( !paths_meet ( scene, of.strengths, from, way, place ) ) {
+		if ( !paths_meet ( scene, of.strengths, from, way, random, place ) ) {
 
 			if ( bounce > 0 )
 				return sum + share * paths_sky ( scene.light, way, !step.mirrored );
@@ -382,9 +467,14 @@ stock::vector3 graphics::paths_follow ( const path_rows& of, stock::vector3 from
 
 		}
 
-		sum = sum + share * ( place.surface.glow + paths_direct ( scene, place, random ) );
+		sum = sum + share * place.surface.glow;
 
-		if ( !paths_turn ( place, random, step ) )
+		bool passes = place.surface.glass > 0.0f && stock::random_unit ( random ) < place.surface.glass;
+
+		if ( !passes )
+			sum = sum + share * paths_direct ( scene, place, random );
+
+		if ( !( passes ? paths_through ( place, random, step ) : paths_turn ( place, random, step ) ) )
 			return sum;
 
 		share = share * step.share;
@@ -400,7 +490,7 @@ stock::vector3 graphics::paths_follow ( const path_rows& of, stock::vector3 from
 
 		}
 
-		from = place.at;
+		from = stock::dot ( step.way, place.faces ) > 0.0f ? place.at : place.behind;
 		way = step.way;
 
 	}

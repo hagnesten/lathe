@@ -15,7 +15,9 @@ namespace tests {
 
 	struct stills_case {
 
+		stock::text root;
 		graphics::scene_view view;
+		graphics::still_order* still = nullptr;
 
 	};
 
@@ -25,7 +27,13 @@ namespace tests {
 
 	bool stills_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
-	bool stills_trace ( check& report, const graphics::scene_view& view, int32_t samples, int32_t bounces, image::picture& out );
+	bool stills_trace ( check& report, const stills_case& one, int32_t samples, int32_t bounces, image::picture& out );
+
+	void stills_compare ( check& report, stills_case& one, const char* what );
+
+	void stills_even_sky ( graphics::scene_view& view );
+
+	bool stills_picture ( const stills_case& one, const char* name, const uint8_t* first, const uint8_t* second );
 
 	stock::vector3 stills_middle ( const image::picture& from, int32_t x, int32_t y, int32_t around );
 
@@ -34,6 +42,12 @@ namespace tests {
 	void stills_mirrors_lose_no_light ( check& report );
 
 	void stills_match_the_drawn_picture ( check& report );
+
+	void stills_materials_match_the_drawn_picture ( check& report );
+
+	void stills_glass_loses_no_light ( check& report );
+
+	void stills_see_through_things ( check& report );
 
 	void stills_area_lights_add_up ( check& report );
 
