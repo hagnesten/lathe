@@ -43,6 +43,14 @@ namespace models {
 
 	};
 
+	struct wire_words {
+
+		stock::text result;
+		stock::list < stock::text > names;
+		stock::list < stock::text > values;
+
+	};
+
 	struct wire_thread {
 
 		wire_graph graph;
@@ -104,6 +112,12 @@ namespace models {
 	bool weaving_part ( wire_loom& loom, wire_thread& thread, const wire_node& of, const stock::text& output, stock::text& out, int32_t& width );
 
 	bool weaving_given ( wire_loom& loom, wire_thread& thread, const wire_node& of, stock::text& out, int32_t& width );
+
+	bool weaving_inputs ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, wire_step& out, wire_words& words );
+
+	bool weaving_setting ( wire_loom& loom, wire_thread& thread, const wire_node& of, wire_setting setting, wire_step& out, wire_words& words );
+
+	void weaving_write ( wire_loom& loom, const wire_kind& kind, int32_t width, const wire_words& words );
 
 	bool weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, wire_step& out );
 

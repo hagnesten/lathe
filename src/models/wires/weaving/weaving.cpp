@@ -360,12 +360,96 @@ void models::weaving_fill ( const char* form, const stock::text& type, const sto
 	}
 
 }
-bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, wire_step& out ) {
+bool models::weaving_inputs ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, wire_step& out, wire_words& words ) {
 
-	stock::list < stock::text > names;
-	stock::list < stock::text > values;
 	stock::list < int32_t > widths;
 	int32_t inputs = kinds_inputs ( kind );
+
+	for ( int32_t i = 0; i < inputs; i++ ) {
+
+		stock::text value;
+		int32_t width = 1;
+
+		if ( !weaving_input ( loom, thread, of, kind.inputs [ i ], value, width ) )
+			return false;
+
+		words.names.push ( stock::text ( kind.inputs [ i ].name ) );
+		words.values.push ( stock::move ( value ) );
+		widths.push ( width );
+
+		if ( kind.inputs [ i ].width == WIRE_ANY )
+			out.width = stock::max ( out.width, width );
+
+	}
+
+	for ( int32_t i = 0; i < inputs; i++ ) {
+
+		int32_t want = kind.inputs [ i ].width == WIRE_ANY ? out.width : kind.inputs [ i ].width;
+		stock::text name = stock::writer ( ).add ( words.result ).letter ( '_' ).add ( words.names [ i ] ).take ( );
+
+		loom.body.letter ( '\t' ).add ( weaving_type ( want ) ).letter ( ' ' ).add ( name ).add ( " = " );
+		weaving_convert ( words.values [ i ], widths [ i ], want, loom.body );
+		loom.body.add ( ";\n" );
+		words.values [ i ] = name;
+
+	}
+
+	return true;
+
+}
+
+bool models::weaving_setting ( wire_loom& loom, wire_thread& thread, const wire_node& of, wire_setting setting, wire_step& out, wire_words& words ) {
+
+	bool pictured = setting == wire_setting::PICTURE || setting == wire_setting::DATA;
+	stock::text own;
+
+	if ( !pictured && setting != wire_setting::NUMBER && setting != wire_setting::NUMBERS && setting != wire_setting::COLOR )
+		return true;
+
+	if ( pictured ? !weaving_picture ( loom, thread, of, setting, own ) : !weaving_value ( loom, thread, of, setting, own, out.width ) )
+		return false;
+
+	words.names.push ( stock::text ( pictured ? "picture" : "value" ) );
+	words.values.push ( own );
+
+	return true;
+
+}
+
+void models::weaving_write ( wire_loom& loom, const wire_kind& kind, int32_t width, const wire_words& words ) {
+
+	stock::text type = weaving_type ( width );
+
+	if ( kind.needs ) {
+
+		stock::text need ( stock::text ( kind.needs ) == "noise" ? wire_noise_source : wire_cells_source );
+
+		if ( loom.needs.find ( need ) < 0 )
+			loom.needs.push ( need );
+
+	}
+
+	if ( kind.body ) {
+
+		loom.body.letter ( '\t' );
+		weaving_fill ( kind.body, type, words.result, words.names, words.values, loom.body );
+		loom.body.letter ( '\n' );
+
+	}
+
+	for ( int32_t i = 0; i < kinds_outputs ( kind ); i++ ) {
+
+		const wire_output& one = kind.outputs [ i ];
+
+		loom.body.letter ( '\t' ).add ( weaving_type ( one.width == WIRE_ANY ? width : one.width ) ).letter ( ' ' ).add ( words.result ).add ( "_out_" ).add ( one.name ).add ( " = " );
+		weaving_fill ( one.form, type, words.result, words.names, words.values, loom.body );
+		loom.body.add ( ";\n" );
+
+	}
+
+}
+
+bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, wire_step& out ) {
 
 	for ( const wire_step& one : thread.steps ) {
 
@@ -384,95 +468,18 @@ bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_nod
 		return weaving_fail ( loom, thread, of.id, "the graph is too big", stock::text ( ) );
 
 	int32_t place = thread.steps.count ( );
+	wire_words words;
 
 	out.node = of.id;
 	out.width = 1;
 	thread.steps.push ( out );
+	words.result = stock::writer ( ).add ( "w" ).number ( number ).take ( );
 
-	for ( int32_t i = 0; i < inputs; i++ ) {
+	if ( !weaving_inputs ( loom, thread, of, kind, out, words ) || !weaving_setting ( loom, thread, of, kind.setting, out, words ) )
+		return false;
 
-		stock::text value;
-		int32_t width = 1;
-
-		if ( !weaving_input ( loom, thread, of, kind.inputs [ i ], value, width ) )
-			return false;
-
-		names.push ( stock::text ( kind.inputs [ i ].name ) );
-		values.push ( stock::move ( value ) );
-		widths.push ( width );
-
-		if ( kind.inputs [ i ].width == WIRE_ANY )
-			out.width = stock::max ( out.width, width );
-
-	}
-
+	weaving_write ( loom, kind, out.width, words );
 	out.number = number;
-
-	stock::text result = stock::writer ( ).add ( "w" ).number ( out.number ).take ( );
-
-	for ( int32_t i = 0; i < inputs; i++ ) {
-
-		int32_t want = kind.inputs [ i ].width == WIRE_ANY ? out.width : kind.inputs [ i ].width;
-		stock::text name = stock::writer ( ).add ( result ).letter ( '_' ).add ( names [ i ] ).take ( );
-
-		loom.body.letter ( '\t' ).add ( weaving_type ( want ) ).letter ( ' ' ).add ( name ).add ( " = " );
-		weaving_convert ( values [ i ], widths [ i ], want, loom.body );
-		loom.body.add ( ";\n" );
-		values [ i ] = name;
-
-	}
-
-	stock::text own;
-	int32_t width = 1;
-
-	if ( kind.setting == wire_setting::NUMBER || kind.setting == wire_setting::NUMBERS || kind.setting == wire_setting::COLOR ) {
-
-		if ( !weaving_value ( loom, thread, of, kind.setting, own, width ) )
-			return false;
-
-		out.width = width;
-		names.push ( stock::text ( "value" ) );
-		values.push ( own );
-
-	} else if ( kind.setting == wire_setting::PICTURE || kind.setting == wire_setting::DATA ) {
-
-		if ( !weaving_picture ( loom, thread, of, kind.setting, own ) )
-			return false;
-
-		names.push ( stock::text ( "picture" ) );
-		values.push ( own );
-
-	}
-
-	if ( kind.needs ) {
-
-		stock::text need ( stock::text ( kind.needs ) == "noise" ? wire_noise_source : wire_cells_source );
-
-		if ( loom.needs.find ( need ) < 0 )
-			loom.needs.push ( need );
-
-	}
-
-	stock::text type = weaving_type ( out.width );
-
-	if ( kind.body ) {
-
-		loom.body.letter ( '\t' );
-		weaving_fill ( kind.body, type, result, names, values, loom.body );
-		loom.body.letter ( '\n' );
-
-	}
-
-	for ( int32_t i = 0; i < kinds_outputs ( kind ); i++ ) {
-
-		const wire_output& one = kind.outputs [ i ];
-
-		loom.body.letter ( '\t' ).add ( weaving_type ( one.width == WIRE_ANY ? out.width : one.width ) ).letter ( ' ' ).add ( result ).add ( "_out_" ).add ( one.name ).add ( " = " );
-		weaving_fill ( one.form, type, result, names, values, loom.body );
-		loom.body.add ( ";\n" );
-
-	}
-
 	thread.steps [ place ] = out;
 
 	return true;
