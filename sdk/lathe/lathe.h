@@ -502,6 +502,25 @@ namespace lathe {
 
 	};
 
+	enum filter_3d_stage : uint32_t {
+
+		FILTER_3D_PICTURE,
+		FILTER_3D_LIGHT
+
+	};
+
+	struct filter_3d {
+
+		text file;
+		text picture;
+		vector4 own;
+		float share = 1.0f;
+		int32_t order = 0;
+		uint32_t stage = FILTER_3D_PICTURE;
+		uint32_t spare = 0;
+
+	};
+
 	struct order_3d {
 
 		int32_t order = 0;

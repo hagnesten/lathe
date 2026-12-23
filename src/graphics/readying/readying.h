@@ -16,6 +16,7 @@ namespace graphics {
 
 		stock::list < stock::text > materials;
 		stock::list < int32_t > samples;
+		stock::list < stock::text > filters;
 		bool liquids = false;
 		bool decals = false;
 		bool mixed = false;

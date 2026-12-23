@@ -24,6 +24,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.ribbons.clear ( );
 	view.shaped.clear ( );
 	view.movers.clear ( );
+	view.filters.clear ( );
 	view.moved_over = 0.0;
 	view.lines.clear ( );
 	view.over_items.clear ( );
@@ -91,6 +92,8 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	if ( gpu::device_valid ( paint.streaks.on ) )
 		streaks_end ( paint.streaks );
+
+	filters_end ( paint.post, paint.filters );
 
 	if ( gpu::device_valid ( paint.post.on ) )
 		post_end ( paint.post );
@@ -538,6 +541,9 @@ bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
 	for ( int32_t samples : wish.samples )
 		fine = fine && ( !wish.mixed || mixing_ready ( paint.mixing, sampling_fit ( paint.on, samples ) ) );
 
+	for ( const stock::text& file : wish.filters )
+		filters_file ( paint.meshes, paint.post, paint.filters, stock::name ( file.get ( ) ) );
+
 	return readying_make ( paint.meshes, wish ) && fine;
 
 }
@@ -667,6 +673,7 @@ int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 		paint.meshes.content_root = paint.content_root;
 		paint.meshes.said = notes ( );
 		done += meshes_reload ( paint.meshes, path );
+		done += filters_reload ( paint.meshes, paint.post, paint.filters, path );
 
 	}
 
@@ -1093,6 +1100,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
+		paint.scenes [ s ].view.deep_filters = filters_ready ( paint.meshes, paint.post, paint.filters, paint.scenes [ s ].view.filters );
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
 		lampshades_gather ( paint.meshes, paint.scenes [ s ].view.light );
 
@@ -1182,7 +1190,14 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		fine = fine && canvas_scene_moved ( paint, list, request.view, lit, target ) && canvas_scene_finish ( paint, list, request.view, lit, target );
+		fine = fine && canvas_scene_moved ( paint, list, request.view, lit, target ) && canvas_scene_filter ( paint, list, request.view, seen, true, lit, target, lit );
+
+		gpu::texture picture = target.color;
+
+		if ( fine && filters_count ( request.view.filters, false ) > 0 )
+			picture = filters_between ( paint.on, target.lit_width, target.lit_height, false, target.filtered.shown [ 0 ] );
+
+		fine = fine && canvas_scene_finish ( paint, list, request.view, lit, target, picture ) && canvas_scene_filter ( paint, list, request.view, seen, false, picture, target, picture );
 
 		if ( fine && ( !request.view.over_items.empty ( ) || !request.view.over_lines.empty ( ) ) )
 			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.view_projection, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.lit_width, target.lit_height );
@@ -1238,7 +1253,7 @@ bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
 
-	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( );
+	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters;
 
 }
 
@@ -1327,7 +1342,34 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 
 }
 
-bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture light, scene_target& target ) {
+bool graphics::canvas_scene_filter ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, bool light, gpu::texture from, scene_target& target, gpu::texture& out ) {
+
+	gpu::texture* kept = light ? target.filtered.light : target.filtered.shown;
+	filter_run run;
+
+	out = from;
+
+	if ( filters_count ( view.filters, light ) == 0 ) {
+
+		filters_drop ( paint.on, kept );
+
+		return true;
+
+	}
+
+	run.items = &view.filters;
+	run.surfaces = view.deep_filters ? &target.creases : nullptr;
+	run.view_projection = view_projection;
+	run.eye = view.eye;
+	run.time = view.time;
+	run.width = target.lit_width;
+	run.height = target.lit_height;
+
+	return filters_draw ( paint.meshes, paint.post, paint.filters, list, run, light, from, light ? gpu::texture ( ) : target.color, kept, out );
+
+}
+
+bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture light, scene_target& target, gpu::texture into ) {
 
 	post_light from;
 
@@ -1383,7 +1425,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	}
 
-	return post_finish ( paint.post, list, from, target.color, target.lit_width, target.lit_height, view.time, view.post );
+	return post_finish ( paint.post, list, from, into, target.lit_width, target.lit_height, view.time, view.post );
 
 }
 
@@ -1690,6 +1732,8 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	mixing_drop ( paint.mixing, target.mixing );
 	creases_drop ( paint.creases, target.creases );
 	focusing_drop ( paint.post, target.focus );
+	filters_drop ( paint.on, target.filtered.light );
+	filters_drop ( paint.on, target.filtered.shown );
 	streaks_drop ( paint.on, target.motion );
 	mirrors_drop ( paint.behind, target.mirror );
 	exposure_around_drop ( paint.post, target.around );

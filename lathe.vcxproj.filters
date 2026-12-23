@@ -1471,6 +1471,9 @@
     <Filter Include="src\graphics\fans">
       <UniqueIdentifier>{CF6F7298-BCC6-605E-8C66-756CA1BF6F82}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\filters">
+      <UniqueIdentifier>{AB5E12A7-23E3-5EC8-C14C-E9778C557578}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\finishes">
       <UniqueIdentifier>{08124BAA-752F-FFFB-2DA4-DCE04249EA7B}</UniqueIdentifier>
     </Filter>
@@ -3280,6 +3283,9 @@
     <Filter Include="src\play\filming">
       <UniqueIdentifier>{B5C3F03E-DCCB-C5D9-5F36-37B0DC8C9E1B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\filtering">
+      <UniqueIdentifier>{2B8164B4-DB4D-2A45-B065-08F68F76107E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\finishing">
       <UniqueIdentifier>{B76DD2C7-4FC8-2950-D335-FB66DD0AA893}</UniqueIdentifier>
     </Filter>
@@ -4746,6 +4752,9 @@
     </Filter>
     <Filter Include="src\tests\films_tests">
       <UniqueIdentifier>{B8BFCE5B-9D7F-A415-8D95-F78412C4C3BC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\filters_tests">
+      <UniqueIdentifier>{C174672F-BF8D-6562-BA7A-0E58773F2428}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\finding_tests">
       <UniqueIdentifier>{11F2630A-08E7-3D90-A352-DB38895742DC}</UniqueIdentifier>
@@ -8202,6 +8211,9 @@
     <ClCompile Include="src\graphics\fans\fans.cpp">
       <Filter>src\graphics\fans</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\filters\filters.cpp">
+      <Filter>src\graphics\filters</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\finishes\finishes.cpp">
       <Filter>src\graphics\finishes</Filter>
     </ClCompile>
@@ -9747,6 +9759,9 @@
     <ClCompile Include="src\play\filming\filming.cpp">
       <Filter>src\play\filming</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\filtering\filtering.cpp">
+      <Filter>src\play\filtering</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\finishing\finishing.cpp">
       <Filter>src\play\finishing</Filter>
     </ClCompile>
@@ -11054,6 +11069,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\films_tests\films_tests.cpp">
       <Filter>src\tests\films_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\filters_tests\filters_tests.cpp">
+      <Filter>src\tests\filters_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
       <Filter>src\tests\finding_tests</Filter>
@@ -14468,6 +14486,9 @@
     <ClInclude Include="src\graphics\fans\fans.h">
       <Filter>src\graphics\fans</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\filters\filters.h">
+      <Filter>src\graphics\filters</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\finishes\finishes.h">
       <Filter>src\graphics\finishes</Filter>
     </ClInclude>
@@ -16076,6 +16097,9 @@
     <ClInclude Include="src\play\filming\filming.h">
       <Filter>src\play\filming</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\filtering\filtering.h">
+      <Filter>src\play\filtering</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\finishing\finishing.h">
       <Filter>src\play\finishing</Filter>
     </ClInclude>
@@ -17428,6 +17452,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\films_tests\films_tests.h">
       <Filter>src\tests\films_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\filters_tests\filters_tests.h">
+      <Filter>src\tests\filters_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\finding_tests\finding_tests.h">
       <Filter>src\tests\finding_tests</Filter>

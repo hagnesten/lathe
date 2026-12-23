@@ -9,6 +9,7 @@
 #include "world/world/world.h"
 
 #define READYING_SCENE ".scene"
+#define READYING_FILTER " filter_3d.file \""
 
 namespace play {
 

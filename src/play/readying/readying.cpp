@@ -74,7 +74,26 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 	}
 
-	bool nearby = readying_holds ( in, in.types.crease_3d ) || readying_holds ( in, in.types.focus_3d ) || readying_holds ( in, in.types.motion_3d ) || readying_holds ( in, in.types.mirror_3d ) || readying_holds ( in, in.types.decal_3d );
+	walk = world::query_walk ( );
+
+	while ( world::query_each ( in, in.types.filter_3d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::filter_3d filter;
+
+			world::cells_read ( in, chunk.ids [ r ], in.types.filter_3d, filter );
+
+			stock::text file ( world::cells_text ( in, filter.file ) );
+
+			if ( !file.empty ( ) && out.filters.find ( file ) < 0 )
+				out.filters.push ( file );
+
+		}
+
+	}
+
+	bool nearby = !out.filters.empty ( ) || readying_holds ( in, in.types.crease_3d ) || readying_holds ( in, in.types.focus_3d ) || readying_holds ( in, in.types.motion_3d ) || readying_holds ( in, in.types.mirror_3d ) || readying_holds ( in, in.types.decal_3d );
 
 	walk = world::query_walk ( );
 
@@ -119,6 +138,17 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 	out.reliefs = out.reliefs || words.find ( " sprite_3d" ) >= 0;
 	out.lights = out.lights || words.find ( " light_2d" ) >= 0;
 	out.skins = out.skins || words.find ( " skin_2d" ) >= 0;
+	out.mixed = out.mixed || words.find ( " post_3d.see_through 1" ) >= 0;
+
+	for ( int32_t at = words.find ( READYING_FILTER ); at >= 0; at = words.find ( READYING_FILTER, at + 1 ) ) {
+
+		int32_t from = words.find ( "\"", at ) + 1;
+		stock::text file = words.part ( from, words.find ( "\"", from ) - from );
+
+		if ( !file.empty ( ) && out.filters.find ( file ) < 0 )
+			out.filters.push ( file );
+
+	}
 
 }
 

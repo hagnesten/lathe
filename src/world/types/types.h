@@ -24,8 +24,9 @@
 #define TYPES_ASSET_TABLE 15
 #define TYPES_ASSET_DATA 16
 #define TYPES_ASSET_FILM 20
-#define TYPES_ASSET_KINDS 21
-#define TYPES_ASSET_SHADE 21
+#define TYPES_ASSET_CODE 22
+#define TYPES_ASSET_KINDS 23
+#define TYPES_ASSET_SHADE 23
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_VERSION_MOST 1000000000
@@ -282,6 +283,7 @@ namespace world {
 		int32_t decal_3d = TYPES_NONE;
 		int32_t lit_3d = TYPES_NONE;
 		int32_t order_3d = TYPES_NONE;
+		int32_t filter_3d = TYPES_NONE;
 		int32_t finish_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;
 		int32_t atmosphere_3d = TYPES_NONE;

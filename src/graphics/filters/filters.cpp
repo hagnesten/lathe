@@ -1,0 +1,306 @@
+#include "graphics/filters/filters.h"
+#include "graphics/meshes/meshes.h"
+#include "graphics/notes/notes.h"
+#include "graphics/shaders/shaders.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+#include "tools/profiler/marks/marks.h"
+
+constinit const char* const graphics::filters_shader_head =
+	"struct filter_place {\n"
+	"\tfloat2 uv;\n"
+	"\tfloat2 size;\n"
+	"\tfloat time;\n"
+	"\tfloat4 own;\n"
+	"}\n"
+	"\n"
+	"float3 color_at ( float2 uv ) {\n"
+	"\treturn sample_level ( post_source, post_filter, uv, 0.0 ).rgb;\n"
+	"}\n"
+	"\n"
+	"float4 picture_at ( float2 uv ) {\n"
+	"\treturn sample_level ( post_dirt, post_filter, uv, 0.0 );\n"
+	"}\n"
+	"\n"
+	"float distance_at ( float2 uv ) {\n"
+	"\tint2 last = int2 ( post_knobs.d.xy ) - 1;\n"
+	"\tfloat depth = load ( post_glow, clamp ( int2 ( uv * post_knobs.d.xy ), int2 ( 0, 0 ), last ), 0 ).r;\n"
+	"\tfloat4 by = post_knobs.c;\n"
+	"\treturn min ( ( by.x * depth + by.y ) / max ( by.z * depth + by.w, 0.000001 ), 1000000.0 );\n"
+	"}\n"
+	"\n";
+
+constinit const char* const graphics::filters_shader_source =
+	"pixel float4 filter_pixel ( post_to_pixel from ) {\n"
+	"\tfloat4 under = load ( post_source, int2 ( from.position.xy ), 0 );\n"
+	"\tfilter_place at;\n"
+	"\tat.uv = from.uv;\n"
+	"\tat.size = post_knobs.a.xy;\n"
+	"\tat.time = post_knobs.a.z;\n"
+	"\tat.own = post_knobs.b;\n"
+	"\treturn float4 ( lerp ( under.rgb, filter ( under.rgb, at ), post_knobs.a.w ), under.a );\n"
+	"}";
+
+bool graphics::filters_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source ) {
+
+	path = stock::text ( name );
+
+	if ( path != FILTERS_BUILT_IN )
+		return paints_file_read ( *static_cast < paint_program* > ( context ), path, source );
+
+	source = stock::writer ( ).add ( post_shader_head ).add ( filters_shader_head ).take ( );
+
+	return true;
+
+}
+
+bool graphics::filters_compile ( const stock::text& root, const stock::text& code, paint_program& out ) {
+
+	shade::request asked;
+	stock::text source = stock::writer ( ).add ( "import \"" FILTERS_BUILT_IN "\";\nimport \"" ).add ( code ).add ( "\";\n" ).add ( filters_shader_source ).take ( );
+
+	out = paint_program ( );
+	out.root = root;
+	out.code = code;
+	asked.file = "built-in.shade";
+	asked.source = source.get ( );
+	asked.entry = "filter_pixel";
+	asked.reader = filters_read;
+	asked.reader_context = &out;
+
+	if ( !shade::compile ( asked, out.made ) ) {
+
+		const shade::error& first = out.made.errors [ 0 ];
+
+		if ( first.file == asked.file )
+			out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( first.message ).take ( );
+		else
+			out.problem = stock::writer ( ).add ( first.file ).add ( ", line " ).number ( first.line ).add ( ": " ).add ( first.message ).take ( );
+
+		return false;
+
+	}
+
+	for ( const shade::resource& one : out.made.reflect.resources )
+		if ( !one.name.starts ( "post_" ) )
+			out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( one.name ).add ( " cannot be bound: a filter has its four own numbers and one picture" ).take ( );
+
+	return out.problem.empty ( );
+
+}
+
+void graphics::filters_fill ( post_drawer& post, filter_slot& into, paint_program& read ) {
+
+	gpu::shader pixel = read.problem.empty ( ) ? shaders_make ( post.on, read.made ) : gpu::shader ( );
+	gpu::pipeline over_light = pixel.value ? post_pipeline ( post, pixel, post.light, gpu::blend_desc ( ), "filter over light" ) : gpu::pipeline ( );
+	gpu::pipeline over_picture = pixel.value ? post_pipeline ( post, pixel, gpu::format::RGBA8_UNORM, gpu::blend_desc ( ), "filter over the picture" ) : gpu::pipeline ( );
+
+	if ( !over_light.value || !over_picture.value ) {
+
+		if ( read.problem.empty ( ) )
+			read.problem = stock::writer ( ).add ( read.code ).add ( ": the graphics card refused it" ).take ( );
+
+		gpu::pipeline_destroy ( post.on, over_light );
+		gpu::pipeline_destroy ( post.on, over_picture );
+		gpu::shader_destroy ( post.on, pixel );
+		into.program.files = read.files;
+		into.program.names = read.names;
+		into.program.code = read.code;
+		into.program.problem = read.problem;
+
+		return;
+
+	}
+
+	gpu::pipeline_destroy ( post.on, into.over_light );
+	gpu::pipeline_destroy ( post.on, into.over_picture );
+	gpu::shader_destroy ( post.on, into.pixel );
+	into.pixel = pixel;
+	into.over_light = over_light;
+	into.over_picture = over_picture;
+	into.deep = false;
+
+	for ( const shade::resource& one : read.made.reflect.resources )
+		into.deep = into.deep || ( one.used && one.name == "post_glow" );
+
+	into.program = stock::move ( read );
+
+}
+
+int32_t graphics::filters_find ( const stock::list < filter_slot >& slots, stock::name file ) {
+
+	for ( int32_t i = 0; i < slots.count ( ); i++ )
+		if ( slots [ i ].program.code == file.get ( ) )
+			return i;
+
+	return -1;
+
+}
+
+int32_t graphics::filters_file ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::name file ) {
+
+	int32_t at = filters_find ( slots, file );
+
+	if ( at >= 0 )
+		return at;
+
+	paint_program read;
+
+	filters_compile ( meshes.content_root, stock::text ( file.get ( ) ), read );
+	slots.push ( filter_slot ( ) );
+	filters_fill ( post, slots.back ( ), read );
+	notes_say ( meshes.said, slots.back ( ).program.problem );
+
+	return slots.count ( ) - 1;
+
+}
+
+int32_t graphics::filters_reload ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, const stock::text& path ) {
+
+	int32_t done = 0;
+
+	for ( filter_slot& one : slots ) {
+
+		if ( one.program.files.find ( path ) < 0 )
+			continue;
+
+		paint_program read;
+
+		filters_compile ( meshes.content_root, one.program.code, read );
+		filters_fill ( post, one, read );
+		notes_say ( meshes.said, one.program.problem );
+		done++;
+
+	}
+
+	return done;
+
+}
+
+bool graphics::filters_ready ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::list < filter_item >& items ) {
+
+	bool deep = false;
+
+	for ( int32_t i = 0; i < items.count ( ); ) {
+
+		const filter_slot& slot = slots [ filters_file ( meshes, post, slots, items [ i ].file ) ];
+
+		if ( !slot.over_light.value ) {
+
+			items.remove ( i );
+
+			continue;
+
+		}
+
+		deep = deep || slot.deep;
+		meshes_picture_file ( meshes, items [ i ].picture, false );
+		i++;
+
+	}
+
+	return deep;
+
+}
+
+int32_t graphics::filters_count ( const stock::list < filter_item >& items, bool light ) {
+
+	int32_t count = 0;
+
+	for ( const filter_item& one : items )
+		count += one.light == light ? 1 : 0;
+
+	return count;
+
+}
+
+bool graphics::filters_draw ( const mesh_drawer& meshes, post_drawer& post, const stock::list < filter_slot >& slots, gpu::commands list, const filter_run& run, bool light, gpu::texture from, gpu::texture last, gpu::texture* kept, gpu::texture& out ) {
+
+	tools::mark_scope marked ( "filters", tools::mark_group::PASS );
+	int32_t left = filters_count ( *run.items, light );
+	float knobs [ POST_KNOBS ] = { };
+	crease_lens lens;
+
+	out = from;
+	knobs [ 0 ] = static_cast < float > ( run.width );
+	knobs [ 1 ] = static_cast < float > ( run.height );
+	knobs [ 2 ] = static_cast < float > ( run.time );
+
+	if ( run.surfaces ) {
+
+		creases_lens ( run.view_projection, run.eye, lens );
+		knobs [ 12 ] = static_cast < float > ( run.surfaces->width );
+		knobs [ 13 ] = static_cast < float > ( run.surfaces->height );
+
+		for ( int32_t i = 0; i < 4; i++ )
+			knobs [ 8 + i ] = lens.deep_by [ i ];
+
+	}
+
+	for ( const filter_item& one : *run.items ) {
+
+		if ( one.light != light )
+			continue;
+
+		const filter_slot& slot = slots [ filters_find ( slots, one.file ) ];
+		gpu::texture into = --left == 0 && last.value ? last : filters_between ( post.on, run.width, run.height, light, kept [ out.value == kept [ 0 ].value ? 1 : 0 ] );
+		const gpu::texture pictures [ POST_PICTURES ] = { out, run.surfaces ? run.surfaces->deep : gpu::texture ( ), { }, { }, { }, { }, meshes_picture_found ( meshes, one.picture, false ) };
+
+		knobs [ 3 ] = one.share;
+
+		for ( int32_t i = 0; i < 4; i++ )
+			knobs [ 4 + i ] = one.own [ i ];
+
+		if ( !into.value || !post_pass ( post, list, light ? slot.over_light : slot.over_picture, into, run.width, run.height, false, pictures, knobs, "filter" ) )
+			return false;
+
+		out = into;
+
+	}
+
+	return true;
+
+}
+
+gpu::texture graphics::filters_between ( gpu::device on, int32_t width, int32_t height, bool light, gpu::texture& kept ) {
+
+	if ( kept.value )
+		return kept;
+
+	gpu::texture_desc desc;
+
+	desc.width = width;
+	desc.height = height;
+	desc.pixels = light ? gpu::format::RGBA16_FLOAT : gpu::format::RGBA8_UNORM;
+	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COLOR_TARGET;
+	desc.name = "between filters";
+	kept = gpu::texture_make ( on, desc );
+
+	return kept;
+
+}
+
+void graphics::filters_drop ( gpu::device on, gpu::texture* kept ) {
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		gpu::texture_destroy ( on, kept [ i ] );
+		kept [ i ] = gpu::texture ( );
+
+	}
+
+}
+
+void graphics::filters_end ( post_drawer& post, stock::list < filter_slot >& slots ) {
+
+	for ( const filter_slot& one : slots ) {
+
+		gpu::pipeline_destroy ( post.on, one.over_light );
+		gpu::pipeline_destroy ( post.on, one.over_picture );
+		gpu::shader_destroy ( post.on, one.pixel );
+
+	}
+
+	slots.clear ( );
+
+}

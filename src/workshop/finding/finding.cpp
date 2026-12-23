@@ -169,6 +169,9 @@ void workshop::finding_search_for ( const world::world* in, uint32_t scene, cons
 
 		int32_t kind = static_cast < int32_t > ( content::kinds_of ( file ) );
 
+		if ( target.asset == TYPES_ASSET_CODE && file.ends ( ".shade" ) )
+			kind = TYPES_ASSET_CODE;
+
 		bool takes = target.asset == TYPES_ASSET_NONE || kind == target.asset || ( target.asset == TYPES_ASSET_SHADE && ( kind == TYPES_ASSET_PICTURE || kind == TYPES_ASSET_PROFILE ) );
 
 		if ( kind == TYPES_ASSET_NONE || !takes || !stock::contains_folded ( file.get ( ), typed ) )

@@ -621,8 +621,41 @@ void raise ( lathe::query < lathe::shaped_3d&, const ground& > grounds, lathe::c
 
 It takes a `material_3d` like any other mesh, or its own `color`, `metal` and `rough`, casts shadows, and is saved with the scene. `make.read ( shape.points )` gives the values back to code. The lists change at the end of the tick, and the mesh is sent to the graphics card only when something in it changed. Wrong lists are named in the Console. It has no collision of its own.
 
-### Zones
+### Your own filters
 
+A filter is a `.shade` file with one function that changes the finished picture: a scan-line screen, an outline by distance, a flash when the player is hit. It gets the color of a pixel and says what it becomes:
+
+```
+float3 filter ( float3 color, filter_place at ) {
+	float line = 0.75 + 0.25 * sin ( at.uv.y * at.size.y * 1.6 );
+	return color * lerp ( 1.0, line, at.own.x );
+}
+```
+
+Name the file in the `file` of a `filter_3d`. On a camera's entity it changes what that camera sees; on any other entity, what every 3D camera sees; and beside a `zone_3d` it comes in and out with the zone. Up to 8 filters may reach one camera.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `file` | empty | the `.shade` file |
+| `picture` | empty | a picture the code may read |
+| `own` | 0 0 0 0 | four numbers the code reads as `at.own`; scripts and animations may change them |
+| `share` | 1 | how much of the filtered picture is shown over the one before it |
+| `order` | 0 | filters with a lower number come first |
+| `stage` | `picture` | `picture` changes what is shown, each color from 0 to 1; `light` changes the light of the scene, before glow, exposure and tone, where white may be far above 1 |
+
+| In the code | Is |
+| --- | --- |
+| `at.uv` | where the pixel is, 0 to 1 from the top left corner |
+| `at.size` | how many pixels wide and high the picture is |
+| `at.time` | seconds the game has run |
+| `at.own` | the four numbers of the component |
+| `color_at ( uv )` | the color anywhere in the picture |
+| `distance_at ( uv )` | how many meters in front of the camera the solid surface there is; sky is as far as the camera sees, or farther |
+| `picture_at ( uv )` | the component's picture, as its file holds it |
+
+A saved file is used at once, and a mistake is named in the Console while the last working code goes on. A filter reads no other pictures and has no other values. Using `distance_at` draws the solid things of the view once more. The Scene view shows no filters.
+
+### Zones
 A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.
 
 | Field | Default | Meaning |

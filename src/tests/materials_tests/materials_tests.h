@@ -37,6 +37,7 @@ namespace tests {
 		int32_t levels = 0;
 		stock::list < graphics::streak_mover > movers;
 		stock::list < graphics::decal_item > decals;
+		stock::list < graphics::filter_item > filters;
 		stock::list < graphics::ribbon_point > ribbons;
 		stock::list < graphics::shaped_mesh > shaped;
 		int32_t shaped_frames = 0;

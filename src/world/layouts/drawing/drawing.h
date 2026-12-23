@@ -17,6 +17,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::post_3d_tone > [ ] = { "none", "neutral", "filmic", "true_hue" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::filter_3d_stage > [ ] = { "picture", "light" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::post_3d_see_through > [ ] = { "sorted", "mixed" };
 
 	template < >
@@ -124,6 +127,19 @@ namespace world {
 		ROWS_FIELD ( lathe::post_3d, grain_size, .least = 0.1, .most = 100.0, .tip = "How wide its specks are, in pixels of a picture 1080 high" ),
 		ROWS_FIELD ( lathe::post_3d, see_through, .names = rows_names < lathe::post_3d_see_through > ( ), .tip = "Sorted draws see-through things one by one, farthest first; mixed weighs them at each pixel, so crossing ones never jump" ),
 		ROWS_FIELD ( lathe::post_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::filter_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::filter_3d, file, .asset = TYPES_ASSET_CODE, .tip = "The .shade file whose filter function changes the picture" ),
+		ROWS_FIELD ( lathe::filter_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A picture the code may read with picture_at" ),
+		ROWS_FIELD ( lathe::filter_3d, own, .tip = "Four numbers the code reads as at.own" ),
+		ROWS_FIELD ( lathe::filter_3d, share, .least = 0.0, .most = 1.0, .tip = "How much of the filtered picture is shown over the one before it" ),
+		ROWS_FIELD ( lathe::filter_3d, order, .tip = "Filters with a lower number come first" ),
+		ROWS_FIELD ( lathe::filter_3d, stage, .names = rows_names < lathe::filter_3d_stage > ( ), .tip = "Picture changes what is shown; light changes the scene's light, before glow, exposure and tone" ),
+		ROWS_FIELD ( lathe::filter_3d, spare, .spare = true )
 
 	};
 

@@ -457,6 +457,7 @@ SOURCES = \
 	src/graphics/exposure/exposure.cpp \
 	src/graphics/facings/facings.cpp \
 	src/graphics/fans/fans.cpp \
+	src/graphics/filters/filters.cpp \
 	src/graphics/finishes/finishes.cpp \
 	src/graphics/focusing/focusing.cpp \
 	src/graphics/fogs/fogs.cpp \
@@ -1000,6 +1001,7 @@ SOURCES = \
 	src/play/enclosure_lines/enclosure_lines.cpp \
 	src/play/enrolling/enrolling.cpp \
 	src/play/filming/filming.cpp \
+	src/play/filtering/filtering.cpp \
 	src/play/finishing/finishing.cpp \
 	src/play/flattening/flats/flats.cpp \
 	src/play/flattening/flatten/flatten.cpp \
@@ -1436,6 +1438,7 @@ SOURCES = \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/filming_tests/filming_tests.cpp \
 	src/tests/films_tests/films_tests.cpp \
+	src/tests/filters_tests/filters_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
 	src/tests/fingers_tests/fingers_tests.cpp \
 	src/tests/finishes_tests/finishes_tests.cpp \
@@ -2575,6 +2578,7 @@ HEADERS = \
 	src/graphics/exposure/exposure.h \
 	src/graphics/facings/facings.h \
 	src/graphics/fans/fans.h \
+	src/graphics/filters/filters.h \
 	src/graphics/finishes/finishes.h \
 	src/graphics/focusing/focusing.h \
 	src/graphics/fogs/fogs.h \
@@ -3126,6 +3130,7 @@ HEADERS = \
 	src/play/enclosure_lines/enclosure_lines.h \
 	src/play/enrolling/enrolling.h \
 	src/play/filming/filming.h \
+	src/play/filtering/filtering.h \
 	src/play/finishing/finishing.h \
 	src/play/flattening/flats/flats.h \
 	src/play/flattening/flatten/flatten.h \
@@ -3577,6 +3582,7 @@ HEADERS = \
 	src/tests/files_tests/files_tests.h \
 	src/tests/filming_tests/filming_tests.h \
 	src/tests/films_tests/films_tests.h \
+	src/tests/filters_tests/filters_tests.h \
 	src/tests/finding_tests/finding_tests.h \
 	src/tests/fingers_tests/fingers_tests.h \
 	src/tests/finishes_tests/finishes_tests.h \

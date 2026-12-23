@@ -451,6 +451,7 @@
     <ClCompile Include="src\graphics\exposure\exposure.cpp" />
     <ClCompile Include="src\graphics\facings\facings.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
+    <ClCompile Include="src\graphics\filters\filters.cpp" />
     <ClCompile Include="src\graphics\finishes\finishes.cpp" />
     <ClCompile Include="src\graphics\focusing\focusing.cpp" />
     <ClCompile Include="src\graphics\fogs\fogs.cpp" />
@@ -966,6 +967,7 @@
     <ClCompile Include="src\play\enclosure_lines\enclosure_lines.cpp" />
     <ClCompile Include="src\play\enrolling\enrolling.cpp" />
     <ClCompile Include="src\play\filming\filming.cpp" />
+    <ClCompile Include="src\play\filtering\filtering.cpp" />
     <ClCompile Include="src\play\finishing\finishing.cpp" />
     <ClCompile Include="src\play\flattening\flats\flats.cpp" />
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp" />
@@ -1402,6 +1404,7 @@
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\filming_tests\filming_tests.cpp" />
     <ClCompile Include="src\tests\films_tests\films_tests.cpp" />
+    <ClCompile Include="src\tests\filters_tests\filters_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
     <ClCompile Include="src\tests\fingers_tests\fingers_tests.cpp" />
     <ClCompile Include="src\tests\finishes_tests\finishes_tests.cpp" />
@@ -2541,6 +2544,7 @@
     <ClInclude Include="src\graphics\exposure\exposure.h" />
     <ClInclude Include="src\graphics\facings\facings.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
+    <ClInclude Include="src\graphics\filters\filters.h" />
     <ClInclude Include="src\graphics\finishes\finishes.h" />
     <ClInclude Include="src\graphics\focusing\focusing.h" />
     <ClInclude Include="src\graphics\fogs\fogs.h" />
@@ -3077,6 +3081,7 @@
     <ClInclude Include="src\play\enclosure_lines\enclosure_lines.h" />
     <ClInclude Include="src\play\enrolling\enrolling.h" />
     <ClInclude Include="src\play\filming\filming.h" />
+    <ClInclude Include="src\play\filtering\filtering.h" />
     <ClInclude Include="src\play\finishing\finishing.h" />
     <ClInclude Include="src\play\flattening\flats\flats.h" />
     <ClInclude Include="src\play\flattening\flatten\flatten.h" />
@@ -3528,6 +3533,7 @@
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\filming_tests\filming_tests.h" />
     <ClInclude Include="src\tests\films_tests\films_tests.h" />
+    <ClInclude Include="src\tests\filters_tests\filters_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
     <ClInclude Include="src\tests\fingers_tests\fingers_tests.h" />
     <ClInclude Include="src\tests\finishes_tests\finishes_tests.h" />
