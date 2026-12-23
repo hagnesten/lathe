@@ -406,6 +406,9 @@ void code::read_attribute_list ( translation& t, attribute_set& out ) {
 		else if ( given && name == "vector_size" )
 			out.vector = read_vector_size ( t );
 
+		else if ( name == "abi_tag" )
+			out.tags = read_tags ( t );
+
 		if ( read_mark ( t, "(" ) )
 			read_skip_balanced ( t );
 
@@ -427,6 +430,28 @@ int32_t code::read_vector_size ( translation& t ) {
 	t.at = close + 1;
 
 	return fine ? static_cast < int32_t > ( value.number ) : 0;
+
+}
+
+int32_t code::read_tags ( translation& t ) {
+
+	stock::list < int32_t > made;
+
+	for ( int32_t at = t.at; t.tokens [ at ].kind == token_kind::STRING || piece_mark ( t.tokens [ at ], "(" ) || piece_mark ( t.tokens [ at ], "," ); at++ ) {
+
+		stock::text letters;
+
+		if ( t.tokens [ at ].kind != token_kind::STRING )
+			continue;
+
+		string_value ( t.tokens [ at ].letters, t.tokens [ at ].size, letters );
+		made.push ( names_intern ( t.names, letters.get ( ), letters.size ( ) ) );
+
+	}
+
+	t.tag_lists.push ( made );
+
+	return t.tag_lists.count ( ) - 1;
 
 }
 
@@ -474,6 +499,9 @@ void code::read_join ( attribute_set& into, const attribute_set& from ) {
 
 	if ( from.vector != 0 )
 		into.vector = from.vector;
+
+	if ( from.tags >= 0 )
+		into.tags = from.tags;
 
 	if ( !from.section.empty ( ) )
 		into.section = from.section;

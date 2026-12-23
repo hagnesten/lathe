@@ -8,6 +8,7 @@ namespace code {
 
 	struct class_head {
 
+		int32_t tags = -1;
 		bool is_class = false;
 		bool is_union = false;
 		int32_t marks_first = -1;

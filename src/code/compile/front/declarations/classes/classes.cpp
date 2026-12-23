@@ -148,12 +148,18 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	}
 
+	if ( defining )
+		t.records [ index ].is_class = is_class;
+
 	t.records [ index ].is_final = is_final || t.records [ index ].is_final;
 
 	t.records [ index ].lanes = ( marks.flags & READ_LANES ) != 0 || t.records [ index ].lanes;
 
 	if ( marks.uuid >= 0 )
 		t.records [ index ].uuid = marks.uuid;
+
+	if ( marks.tags >= 0 )
+		t.records [ index ].tags = marks.tags;
 
 	return defining ? declarations_record_whole ( t, given, index, marks_first ) : t.records [ index ].type;
 

@@ -139,6 +139,7 @@ namespace code {
 		stock::list < int32_t > used;
 		bool inline_namespace = false;
 		bool internal = false;
+		int32_t tags = -1;
 
 	};
 
@@ -172,6 +173,7 @@ namespace code {
 		int64_t number = 0;
 		double real = 0.0;
 		bit_span bits;
+		int32_t tags = -1;
 
 	};
 
@@ -330,6 +332,7 @@ namespace code {
 		stock::list < capture > captures;
 		int32_t place = 0;
 		int32_t ordinal = 0;
+		int32_t tags = -1;
 
 	};
 
@@ -340,12 +343,14 @@ namespace code {
 		int32_t members = -1;
 		int32_t type = 0;
 		int32_t underlying = 0;
+		int32_t promoted = 0;
 		stock::list < int32_t > values;
 		bool scoped = false;
 		bool fixed = false;
 		bool complete = false;
 		int32_t place = 0;
 		int32_t ordinal = 0;
+		int32_t tags = -1;
 
 	};
 
@@ -402,6 +407,7 @@ namespace code {
 		int32_t part = -1;
 		int32_t this_table = -1;
 		stock::text section;
+		stock::text label;
 		int32_t asked_by = -1;
 		int32_t asked_at = 0;
 		bool settled = false;
@@ -410,6 +416,7 @@ namespace code {
 		bool requested = false;
 		bool emitted = false;
 		bool finished = false;
+		int32_t tags = -1;
 
 	};
 
@@ -477,6 +484,7 @@ namespace code {
 		uint32_t object_flags = 0;
 		bool has_body = false;
 		bool checks = false;
+		int32_t tags = -1;
 
 	};
 

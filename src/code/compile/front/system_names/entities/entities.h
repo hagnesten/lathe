@@ -25,6 +25,16 @@ namespace code {
 
 	};
 
+	bool entity_tag_before ( const char* one, const char* other );
+
+	void entity_tags ( const translation& t, name_tree& tree, int32_t node, int32_t tags, const stock::list < int32_t >& more );
+
+	stock::list < int32_t > entity_type_tags ( translation& t, const name_tree& named, int32_t type );
+
+	stock::list < int32_t > entity_function_tags ( translation& t, int32_t function_index, structor_form form );
+
+	stock::list < int32_t > entity_variable_tags ( translation& t, int32_t variable_index );
+
 	void entity_inside ( translation& t, name_tree& tree, int32_t node, int32_t scope );
 
 	int32_t entity_scope ( translation& t, name_tree& tree, int32_t scope );
@@ -33,7 +43,7 @@ namespace code {
 
 	void entity_lambda ( translation& t, name_tree& tree, int32_t node, int32_t record_index );
 
-	void entity_type ( translation& t, name_tree& tree, int32_t node, int32_t scope, const ranked& one );
+	void entity_type ( translation& t, name_tree& tree, int32_t node, int32_t scope, const ranked& one, int32_t tags );
 
 	void entity_enum ( translation& t, name_tree& tree, int32_t node, int32_t enum_index );
 

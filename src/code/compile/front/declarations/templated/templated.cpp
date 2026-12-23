@@ -117,7 +117,7 @@ bool code::templated_class_head ( translation& t, class_head& out ) {
 	out.is_union = read_is ( t, KEYWORD_UNION );
 	t.at++;
 	out.marks_first = t.at;
-	read_skip_attributes ( t );
+	out.tags = read_skip_attributes ( t ).tags;
 	out.scope = t.current;
 	out.place = t.at;
 
@@ -323,6 +323,7 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 		made.is_class = head.is_class;
 		made.is_union = head.is_union;
 		made.place = head.place;
+		made.tags = head.tags;
 		made.record = scopes_record_of ( t, t.current );
 
 		int32_t declared = scopes_declare ( t, t.current, head.name, symbol_kind::TEMPLATE );
@@ -374,6 +375,7 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 		read_problem ( t, head.place, "this class template is defined twice" );
 
 	made.first = t.at;
+	made.is_class = head.is_class;
 	made.is_final = is_final;
 	made.bases_first = bases_first;
 	made.marks_first = head.marks_first;

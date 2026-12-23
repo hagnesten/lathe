@@ -452,6 +452,7 @@ namespace code {
 		bool soft = false;
 		int32_t user_conversions = 0;
 		stock::list < int32_t > asked_types;
+		stock::list < stock::list < int32_t > > tag_lists;
 		stock::list < int32_t > placeholder_templates;
 		int32_t split_at = -1;
 		int32_t bare_name_at = -1;

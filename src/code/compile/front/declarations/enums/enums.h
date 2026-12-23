@@ -7,4 +7,6 @@ namespace code {
 
 	int32_t declarations_enum ( translation& t, specifiers& given );
 
+	void declarations_enum_range ( translation& t, int32_t index, int64_t lowest, uint64_t highest );
+
 }

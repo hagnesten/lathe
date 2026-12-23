@@ -120,7 +120,7 @@ int32_t code::convert_promote ( translation& t, int32_t type ) {
 			if ( one.entity < 0 )
 				return types_builtin ( type_kind::INT );
 
-			return convert_promote ( t, t.enums [ one.entity ].underlying );
+			return t.enums [ one.entity ].promoted != 0 ? t.enums [ one.entity ].promoted : convert_promote ( t, t.enums [ one.entity ].underlying );
 
 		}
 

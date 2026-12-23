@@ -318,6 +318,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 	out.type = type;
 	read_join ( out.marks, read_attributes ( t ) );
 	declarations_suffixes ( t, out.type, out, 0 );
+	declarations_label ( t, out );
 	read_join ( out.marks, read_attributes ( t ) );
 	out.type = vectors_of ( t, out.type, out.marks.vector, out.place );
 	t.current = saved;
@@ -436,11 +437,37 @@ void code::declarations_needs ( translation& t, declarator& out ) {
 
 }
 
+bool code::declarations_label ( translation& t, declarator& out ) {
+
+	if ( !read_is ( t, KEYWORD_ASM ) || !read_mark ( t, "(", 1 ) || read_peek ( t, 2 ).kind != token_kind::STRING )
+		return false;
+
+	stock::writer label;
+
+	for ( t.at += 2; read_peek ( t ).kind == token_kind::STRING; t.at++ ) {
+
+		stock::text part;
+
+		string_value ( read_peek ( t ).letters, read_peek ( t ).size, part );
+		label.add ( part );
+
+	}
+
+	out.label = stock::text ( label.get ( ), label.size ( ) );
+	read_expect ( t, ")" );
+
+	return true;
+
+}
+
 void code::declarations_after_parameters ( translation& t, declarator& out ) {
 
 	for ( ;; ) {
 
 		read_skip_attributes ( t );
+
+		if ( declarations_label ( t, out ) )
+			continue;
 
 		if ( read_take ( t, KEYWORD_CONST ) ) {
 

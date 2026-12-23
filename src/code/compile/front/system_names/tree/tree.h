@@ -35,6 +35,9 @@ namespace code {
 		stock::list < stock::text > seen;
 		stock::lookup types;
 		stock::lookup scopes;
+		stock::list < int32_t > tags;
+		int32_t bare_function = -1;
+		int32_t bare_variable = -1;
 		bool expanding = false;
 
 	};

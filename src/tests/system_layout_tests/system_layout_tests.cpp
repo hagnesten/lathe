@@ -308,6 +308,22 @@ void tests::system_layout_mixes_with_clang ( check& report ) {
 
 }
 
+void tests::system_layout_sizes_enums_by_their_values ( check& report ) {
+
+	const char* letters = R"(
+		enum plain { left, right = 2 }; enum below { minus = -1, none }; enum large { big = 0x80000000u, more }; enum wide { far = 1ll << 40 }; enum both { low = -5, high = 0x90000000ll };
+		static_assert ( __is_same ( __underlying_type ( plain ), unsigned ) && __is_same ( __underlying_type ( below ), int ) && __is_same ( __underlying_type ( large ), unsigned ) );
+		static_assert ( __is_same ( __underlying_type ( wide ), unsigned long ) && __is_same ( __underlying_type ( both ), long ) && sizeof ( wide ) == 8 && sizeof ( both ) == 8 );
+		static_assert ( __is_same ( decltype ( left + 0 ), int ) && __is_same ( decltype ( -right ), int ) && __is_same ( decltype ( big + 0 ), unsigned ) && __is_same ( decltype ( far + 0 ), unsigned long ) );
+		static_assert ( more == 0x80000001u && far > 5 && low < 0 );
+		struct packed { plain one : 2; below two : 2; }; constexpr packed made { right, minus }; static_assert ( made.one == right && made.two == minus );
+	)";
+
+	report.expect ( system_layout_problem ( letters ) == "no problems", system_layout_problem ( letters ).get ( ) );
+	report.expect ( system_layout_problem ( "enum class one { a }; int b = -one::a;" ) != "no problems", "an enum class has no minus" );
+
+}
+
 void tests::system_layout_tests ( suite& into ) {
 
 	into.add ( "system_layout_places_members_and_bases", system_layout_places_members_and_bases );
@@ -315,5 +331,6 @@ void tests::system_layout_tests ( suite& into ) {
 	into.add ( "system_layout_keeps_tables_with_the_key_function", system_layout_keeps_tables_with_the_key_function );
 	into.add ( "system_layout_refuses_two_last_overriders", system_layout_refuses_two_last_overriders );
 	into.add ( "system_layout_mixes_with_clang", system_layout_mixes_with_clang );
+	into.add ( "system_layout_sizes_enums_by_their_values", system_layout_sizes_enums_by_their_values );
 
 }

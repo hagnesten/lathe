@@ -1048,6 +1048,14 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 
 	const function& one = t.functions [ function_index ];
 
+	if ( !one.label.empty ( ) ) {
+
+		out.add ( one.label );
+
+		return;
+
+	}
+
 	if ( mangle_plain ( t, function_index ) ) {
 
 		out.add ( names_letters ( t.names, one.name ) );

@@ -7,6 +7,90 @@
 #include "code/compile/front/system_names/shapes/shapes.h"
 #include "code/compile/front/types/types.h"
 
+bool code::entity_tag_before ( const char* one, const char* other ) {
+
+	int32_t at = 0;
+
+	while ( one [ at ] != 0 && one [ at ] == other [ at ] )
+		at++;
+
+	return static_cast < uint8_t > ( one [ at ] ) < static_cast < uint8_t > ( other [ at ] );
+
+}
+
+void code::entity_tags ( const translation& t, name_tree& tree, int32_t node, int32_t tags, const stock::list < int32_t >& more ) {
+
+	stock::list < int32_t > sorted = more;
+
+	if ( tags >= 0 )
+		sorted.add ( t.tag_lists [ tags ].data ( ), t.tag_lists [ tags ].count ( ) );
+
+	tree.tags.add ( sorted.data ( ), sorted.count ( ) );
+
+	while ( !sorted.empty ( ) ) {
+
+		int32_t first = 0;
+
+		for ( int32_t i = 1; i < sorted.count ( ); i++ )
+			if ( entity_tag_before ( names_letters ( t.names, sorted [ i ] ), names_letters ( t.names, sorted [ first ] ) ) )
+				first = i;
+
+		int32_t name = sorted [ first ];
+
+		name_letters ( tree, node, "B" );
+		name_source ( tree, node, names_letters ( t.names, name ) );
+
+		while ( sorted.find ( name ) >= 0 )
+			sorted.remove ( sorted.find ( name ) );
+
+	}
+
+}
+
+stock::list < int32_t > code::entity_type_tags ( translation& t, const name_tree& named, int32_t type ) {
+
+	name_tree tree;
+	stock::list < int32_t > missing;
+
+	shape_type ( t, tree, type );
+
+	for ( int32_t tag : tree.tags )
+		if ( named.tags.find ( tag ) < 0 )
+			missing.push ( tag );
+
+	return missing;
+
+}
+
+stock::list < int32_t > code::entity_function_tags ( translation& t, int32_t function_index, structor_form form ) {
+
+	name_tree tree;
+	int32_t result = types_at ( t.types, t.functions [ function_index ].type ).base;
+
+	if ( t.tag_lists.empty ( ) || ( t.functions [ function_index ].flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR | FUNCTION_CONVERSION ) ) != 0 )
+		return { };
+
+	tree.bare_function = function_index;
+	entity_function ( t, tree, function_index, form );
+
+	return entity_type_tags ( t, tree, result );
+
+}
+
+stock::list < int32_t > code::entity_variable_tags ( translation& t, int32_t variable_index ) {
+
+	name_tree tree;
+
+	if ( t.tag_lists.empty ( ) )
+		return { };
+
+	tree.bare_variable = variable_index;
+	entity_variable ( t, tree, variable_index );
+
+	return entity_type_tags ( t, tree, t.variables [ variable_index ].type );
+
+}
+
 void code::entity_inside ( translation& t, name_tree& tree, int32_t node, int32_t scope ) {
 
 	int32_t walk = scope;
@@ -49,6 +133,9 @@ int32_t code::entity_scope ( translation& t, name_tree& tree, int32_t scope ) {
 	const char* letters = names_letters ( t.names, one.name );
 	int32_t node = name_add ( tree, true );
 
+	if ( one.tags >= 0 )
+		tree.tags.add ( t.tag_lists [ one.tags ].data ( ), t.tag_lists [ one.tags ].count ( ) );
+
 	stock::lookup_set ( tree.scopes, static_cast < uint64_t > ( scope ), node );
 
 	if ( one.parent == ENTITIES_GLOBAL_SCOPE && stock::equal ( letters, "std" ) ) {
@@ -85,7 +172,7 @@ int32_t code::entity_record ( translation& t, name_tree& tree, int32_t record_in
 	else if ( one.is_lambda )
 		entity_lambda ( t, tree, node, record_index );
 	else
-		entity_type ( t, tree, node, one.scope, rank_of ( t, one.scope, one.name, one.place, record_index ) );
+		entity_type ( t, tree, node, one.scope, rank_of ( t, one.scope, one.name, one.place, record_index ), one.tags );
 
 	return node;
 
@@ -108,7 +195,7 @@ void code::entity_lambda ( translation& t, name_tree& tree, int32_t node, int32_
 
 }
 
-void code::entity_type ( translation& t, name_tree& tree, int32_t node, int32_t scope, const ranked& one ) {
+void code::entity_type ( translation& t, name_tree& tree, int32_t node, int32_t scope, const ranked& one, int32_t tags ) {
 
 	int32_t rank = one.function >= 0 || one.name < 0 ? rank_type ( t, one ) : 0;
 
@@ -117,6 +204,7 @@ void code::entity_type ( translation& t, name_tree& tree, int32_t node, int32_t 
 	if ( one.name >= 0 ) {
 
 		name_source ( tree, node, names_letters ( t.names, one.name ) );
+		entity_tags ( t, tree, node, tags, { } );
 		tree.nodes [ node ].tail = rank_tail ( rank );
 
 		return;
@@ -138,7 +226,7 @@ void code::entity_enum ( translation& t, name_tree& tree, int32_t node, int32_t 
 
 	const enumeration one = t.enums [ enum_index ];
 
-	entity_type ( t, tree, node, one.scope, rank_of ( t, one.scope, one.name, one.place, enum_index ) );
+	entity_type ( t, tree, node, one.scope, rank_of ( t, one.scope, one.name, one.place, enum_index ), one.tags );
 
 }
 
@@ -147,6 +235,7 @@ int32_t code::entity_template ( translation& t, name_tree& tree, int32_t templat
 	const template_entry& one = t.templates [ template_index ];
 	int32_t parameter = one.parameter;
 	int32_t name = one.name;
+	int32_t tags = one.tags;
 	int32_t node = name_add ( tree, true );
 
 	if ( parameter >= 0 ) {
@@ -159,6 +248,7 @@ int32_t code::entity_template ( translation& t, name_tree& tree, int32_t templat
 
 	entity_inside ( t, tree, node, scopes_template_home ( t, template_index ) );
 	name_source ( tree, node, names_letters ( t.names, name ) );
+	entity_tags ( t, tree, node, tags, { } );
 
 	return node;
 
@@ -239,6 +329,8 @@ void code::entity_function_letters ( translation& t, name_tree& tree, int32_t no
 		name_source ( tree, node, names_letters ( t.names, one.name ) );
 
 	}
+
+	entity_tags ( t, tree, node, one.tags, tree.bare_function == function_index ? stock::list < int32_t > ( ) : entity_function_tags ( t, function_index, form ) );
 
 }
 
@@ -410,6 +502,7 @@ int32_t code::entity_variable ( translation& t, name_tree& tree, int32_t variabl
 
 	entity_inside ( t, tree, node, one.scope );
 	name_source ( tree, node, names_letters ( t.names, one.name ) );
+	entity_tags ( t, tree, node, one.tags, tree.bare_variable == variable_index ? stock::list < int32_t > ( ) : entity_variable_tags ( t, variable_index ) );
 
 	if ( tree.nodes [ node ].holder >= 0 )
 		tree.nodes [ node ].tail = rank_tail ( rank_variable ( t, variable_index ) );

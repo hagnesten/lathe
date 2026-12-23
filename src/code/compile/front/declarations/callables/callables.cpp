@@ -272,6 +272,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( existing < 0 )
 		t.functions.emplace ( );
 
+	if ( !named.label.empty ( ) )
+		t.functions [ index ].label = named.label;
+
 	if ( fresh ) {
 
 		function& made = t.functions [ index ];
@@ -357,6 +360,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	if ( given.marks.flags & READ_NO_INLINE )
 		t.functions [ index ].apart = true;
+
+	if ( given.marks.tags >= 0 )
+		t.functions [ index ].tags = given.marks.tags;
 
 	if ( instantiating )
 		t.instantiated = index;

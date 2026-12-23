@@ -103,7 +103,11 @@ void code::declarations_namespace ( translation& t ) {
 
 		t.current = inner;
 		is_inline = false;
-		read_skip_attributes ( t );
+
+		int32_t tags = read_skip_attributes ( t ).tags;
+
+		if ( tags >= 0 )
+			t.scopes [ inner ].tags = tags;
 
 		if ( !read_take_mark ( t, "::" ) )
 			break;

@@ -15,10 +15,10 @@ void code::linked_function ( translation& t, int32_t function_index, structor_fo
 
 void code::linked_variable ( translation& t, int32_t variable_index, const char* prefix, stock::writer& out ) {
 
-	const variable& one = t.variables [ variable_index ];
+	const variable one = t.variables [ variable_index ];
 	name_tree tree;
 
-	if ( one.extern_c || ( one.scope == ENTITIES_GLOBAL_SCOPE && one.instance == 0 ) ) {
+	if ( one.extern_c || ( one.scope == ENTITIES_GLOBAL_SCOPE && one.instance == 0 && one.tags < 0 && entity_variable_tags ( t, variable_index ).empty ( ) ) ) {
 
 		out.add ( names_letters ( t.names, one.name ) );
 

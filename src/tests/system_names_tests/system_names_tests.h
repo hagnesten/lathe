@@ -17,6 +17,8 @@ namespace tests {
 
 	void objects_leave_out_what_nothing_uses ( check& report );
 
+	void system_names_carry_tags_and_labels ( check& report );
+
 	void system_names_tests ( suite& into );
 
 }

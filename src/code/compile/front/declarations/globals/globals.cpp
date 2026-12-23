@@ -230,6 +230,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		made.storage = storage_kind::GLOBAL;
 		made.scope = scope;
 		made.place = named.place;
+		made.tags = given.marks.tags;
 		made.extern_c = given.is_extern_c;
 		made.imported = ( ( given.marks.flags & READ_IMPORT ) != 0 || ( scopes_record_of ( t, scope ) >= 0 && t.records [ scopes_record_of ( t, scope ) ].imported ) ) && !defining;
 		made.access = given.is_member && scopes_record_of ( t, scope ) >= 0 ? t.records [ scopes_record_of ( t, scope ) ].access : ENTITIES_PUBLIC;
@@ -237,7 +238,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		stock::writer spelled;
 		stock::writer shown;
 
-		if ( given.is_extern_c ) {
+		if ( given.is_extern_c && named.label.empty ( ) ) {
 
 			spelled.add ( names_letters ( t.names, named.name ) );
 			shown.add ( names_letters ( t.names, named.name ) );
@@ -256,7 +257,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 			if ( internal )
 				shown.add ( "@" ).number ( t.strings++ );
 
-			if ( internal )
+			if ( !named.label.empty ( ) )
+				spelled.add ( named.label );
+			else if ( internal )
 				spelled.add ( shown.get ( ), shown.size ( ) );
 			else if ( t.module.system == os::system_kind::LINUX )
 				linked_variable ( t, index, "_Z", spelled );

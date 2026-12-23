@@ -16,8 +16,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 	bool scoped = read_take ( t, KEYWORD_CLASS ) || read_take ( t, KEYWORD_STRUCT );
 
-	read_skip_attributes ( t );
-
+	int32_t tags = read_skip_attributes ( t ).tags;
 	int32_t name = -1;
 	int32_t known = -1;
 
@@ -116,6 +115,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 		made.fixed = fixed;
 		made.underlying = underlying;
 		made.place = place;
+		made.tags = tags;
 		made.type = types_enum ( t.types, index );
 		made.ordinal = linkage_ordinal ( t, t.current, place );
 
@@ -154,6 +154,9 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	given.defined_type = true;
 
 	int64_t next = 0;
+	int64_t lowest = 0;
+	uint64_t highest = 0;
+	bool grows = !fixed && !scoped && t.module.system == os::system_kind::LINUX;
 	stock::list < int32_t > listed;
 
 	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
@@ -169,6 +172,8 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 		}
 
+		bool negative = next < 0 && lowest < 0;
+
 		read_skip_attributes ( t );
 
 		if ( read_take_mark ( t, "=" ) ) {
@@ -182,12 +187,19 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 			if ( expressions_constant ( t, value ) )
 				next = value.number;
 
+			negative = next < 0 && types_is_signed ( t.types, value.type );
+
 			t.current = current;
 			t.in_angle = angle;
 
 		}
 
-		int64_t wrapped = convert_wrap ( t, next, underlying );
+		int64_t wrapped = grows ? next : convert_wrap ( t, next, underlying );
+
+		if ( negative )
+			lowest = stock::min ( lowest, next );
+		else
+			highest = stock::max ( highest, static_cast < uint64_t > ( next ) );
 
 		if ( fixed && wrapped != next && !( !types_is_signed ( t.types, underlying ) && types_builtin_size ( t.types, underlying ) == 8 ) )
 			read_problem ( t, named_place, "this value does not fit the enum's base type" );
@@ -222,6 +234,24 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	read_expect ( t, "}" );
 	t.enums [ index ].complete = true;
 
+	if ( grows )
+		declarations_enum_range ( t, index, lowest, highest );
+
 	return t.enums [ index ].type;
+
+}
+
+void code::declarations_enum_range ( translation& t, int32_t index, int64_t lowest, uint64_t highest ) {
+
+	type_kind kind = type_kind::ULONG;
+	bool narrow = static_cast < int32_t > ( lowest ) == lowest && highest <= 0x7FFFFFFF;
+
+	if ( lowest < 0 )
+		kind = narrow ? type_kind::INT : type_kind::LONG;
+	else if ( highest <= 0xFFFFFFFF )
+		kind = type_kind::UINT;
+
+	t.enums [ index ].underlying = types_builtin ( kind );
+	t.enums [ index ].promoted = types_builtin ( narrow ? type_kind::INT : kind );
 
 }

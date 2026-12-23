@@ -41,6 +41,7 @@ namespace code {
 		stock::list < template_argument > arguments;
 		int32_t structured = -1;
 		attribute_set marks;
+		stock::text label;
 
 	};
 
@@ -70,6 +71,8 @@ namespace code {
 	void declarations_show_packs ( translation& t, int32_t scope, const stock::list < parameter_pack >& packs, int32_t first );
 
 	void declarations_needs ( translation& t, declarator& out );
+
+	bool declarations_label ( translation& t, declarator& out );
 
 	void declarations_after_parameters ( translation& t, declarator& out );
 

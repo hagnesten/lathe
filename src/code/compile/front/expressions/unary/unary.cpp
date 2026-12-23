@@ -347,7 +347,7 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 
 	}
 
-	if ( !types_is_arithmetic ( t.types, value.type ) && !( types_kind ( t.types, value.type ) == type_kind::ENUM && mark != mark_of ( "-" ) ) ) {
+	if ( !types_is_arithmetic ( t.types, value.type ) && !( types_kind ( t.types, value.type ) == type_kind::ENUM && !t.enums [ types_at ( t.types, value.type ).entity ].scoped ) ) {
 
 		read_problem ( t, place, "this operator needs a number" );
 

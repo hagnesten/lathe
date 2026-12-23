@@ -203,11 +203,35 @@ void tests::objects_leave_out_what_nothing_uses ( check& report ) {
 
 }
 
+void tests::system_names_carry_tags_and_labels ( check& report ) {
+
+	const char* letters = R"(
+		inline namespace v __attribute__ ( ( __abi_tag__ ( "new" ) ) ) { struct s { }; int in ( ) { return 1; } }
+		struct __attribute__ ( ( abi_tag ( "b", "a" ) ) ) t { int m ( ) { return 1; } t c ( ) { return { }; } struct i { }; operator s ( ) { return { }; } static s k; };
+		s one ( ) { return { }; } s two ( s ) { return { }; } t three ( ) { return { }; } t* four ( int ) { return 0; } t five ( t ) { return { }; }
+		__attribute__ ( ( abi_tag ( "z" ) ) ) int six ( ) { return 0; } __attribute__ ( ( abi_tag ( "z" ) ) ) s seven ( ) { return { }; }
+		s global; namespace n { s inner; t* p; int plain; } s t::k;
+		template < class T > struct __attribute__ ( ( abi_tag ( "q" ) ) ) box { T v; box f ( ) { return *this; } s g ( ) { return { }; } }; template struct box < int >; template struct box < s >;
+		box < int > eight ( ) { return { }; } box < int > nine ( box < s > ) { return { }; }
+		template < class T > T ten ( ) { return { }; } template < class T > s eleven ( T ) { return { }; } void use ( ) { ten < s > ( ); eleven ( 1 ); }
+		t operator + ( int, s ) { return { }; }
+		inline s twelve ( ) { static int count; count++; return { }; } void more ( ) { twelve ( ); } t::i thirteen ( ) { return { }; } s ( *fourteen ( ) ) ( t ) { return 0; }
+		int renamed ( int ) __asm__ ( "other_name" ); extern int value __asm ( "other_value" ); int use_both ( ) { return renamed ( value ); }
+		void sized ( unsigned long ) { }
+	)";
+
+	system_names_compare ( letters, "_Z3oneB3newv _Z3sixB1zv _Z3tenIN1v1sEET_v _Z3twoN1v1sE _Z4five1tB1aB1b _Z4fourB1aB1bi _Z4nine3boxB1qIN1v1sEE _Z5eightB1qv _Z5sevenB3newB1zv _Z5sizedm _Z5threeB1aB1bv _Z6elevenIiEN1v1sET_ "
+		"_Z6globalB3new _Z6twelveB3newv _Z8fourteenB1aB1bB3newv _Z8thirteenB1aB1bv _ZN1n1pB1aB1bE _ZN1n5innerB3newE _ZN1n5plainE _ZN1tB1aB1b1kB3newE _ZN1v2inEv _ZN3boxB1qIiE1fEv _ZN3boxB1qIiE1gB3newEv "
+		"_ZN3boxB1qIN1v1sEE1fEv _ZN3boxB1qIN1v1sEE1gEv _ZplB1aB1biN1v1sE _ZZ6twelveB3newvE5count other_name other_value", report );
+
+}
+
 void tests::system_names_tests ( suite& into ) {
 
 	into.add ( "system_names_of_types_and_members", system_names_of_types_and_members );
 	into.add ( "system_names_of_templates_and_literals", system_names_of_templates_and_literals );
 	into.add ( "system_names_keep_constraints_apart", system_names_keep_constraints_apart );
+	into.add ( "system_names_carry_tags_and_labels", system_names_carry_tags_and_labels );
 	into.add ( "objects_leave_out_what_nothing_uses", objects_leave_out_what_nothing_uses );
 
 }

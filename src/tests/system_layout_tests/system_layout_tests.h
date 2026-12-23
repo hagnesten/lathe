@@ -19,6 +19,8 @@ namespace tests {
 
 	void system_layout_mixes_with_clang ( check& report );
 
+	void system_layout_sizes_enums_by_their_values ( check& report );
+
 	void system_layout_tests ( suite& into );
 
 }

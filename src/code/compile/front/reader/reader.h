@@ -33,6 +33,7 @@ namespace code {
 		int32_t place = -1;
 		int32_t uuid = -1;
 		int32_t vector = 0;
+		int32_t tags = -1;
 		stock::text section;
 
 	};
@@ -90,6 +91,8 @@ namespace code {
 	void read_attribute_list ( translation& t, attribute_set& out );
 
 	int32_t read_vector_size ( translation& t );
+
+	int32_t read_tags ( translation& t );
 
 	int32_t read_alignment ( translation& t, bool takes_type );
 
