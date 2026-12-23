@@ -38,6 +38,7 @@ namespace world {
 
 		int32_t type = TYPES_NONE;
 		int32_t size = 0;
+		bool told = false;
 		stock::list < uint8_t > next;
 		stock::list < uint8_t > now;
 
@@ -78,6 +79,7 @@ namespace world {
 		stock::table < int32_t, int32_t > resource_index;
 		stock::list < event_queue > events;
 		stock::table < int32_t, int32_t > event_index;
+		bool telling = false;
 		store data;
 		stock::list < look > looks;
 		uint64_t tick = 1;

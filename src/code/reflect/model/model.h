@@ -48,6 +48,14 @@ namespace code {
 
 	};
 
+	enum class model_told : uint8_t {
+
+		NOTHING,
+		GAINED,
+		LOST
+
+	};
+
 	enum class model_phase : uint8_t {
 
 		INPUT,
@@ -116,6 +124,8 @@ namespace code {
 		stock::text upgrade;
 		stock::text upgrade_name;
 		stock::text upgrade_space;
+		model_told told = model_told::NOTHING;
+		int32_t of = MODEL_NONE;
 		stock::list < model_field > fields;
 
 	};
@@ -218,6 +228,8 @@ namespace code {
 	void model_builtins ( model& into );
 
 	bool model_has_whole ( const model_type& type, const char* name );
+
+	int32_t model_told_type ( model& in, int32_t of, model_told told, const stock::text& system );
 
 	int32_t model_find_type ( const model& in, const stock::text& name, const stock::text& space );
 

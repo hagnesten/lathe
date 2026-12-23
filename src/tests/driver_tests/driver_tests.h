@@ -26,6 +26,18 @@ namespace tests {
 
 	};
 
+	struct driver_tally {
+
+		int32_t came = 0;
+		int32_t went = 0;
+		float last = 0.0f;
+		int32_t lit = 0;
+		int32_t out = 0;
+		int32_t slow = 0;
+		int32_t living = 0;
+
+	};
+
 	void driver_record_shape ( void* given, const lathe::shape& one );
 
 	void driver_record_line ( void* given, float x0, float y0, float x1, float y1, float width, const float* color );
@@ -67,6 +79,10 @@ namespace tests {
 	void driver_reads_clang_and_lld_diagnostics ( check& report );
 
 	void driver_builds_loads_and_runs_a_module ( check& report );
+
+	void driver_tells_what_components_came_and_went ( check& report );
+
+	void driver_step ( world::world& game, world::schedule& plan, int64_t number );
 
 	void driver_builds_only_what_changed ( check& report );
 

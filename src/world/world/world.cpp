@@ -1,6 +1,7 @@
 #include "world/world/world.h"
 #include "world/rosters/rosters.h"
 #include "world/patterns/patterns.h"
+#include "world/events/events.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/containers/sorting/sorting.h"
@@ -28,6 +29,7 @@ void world::world_start ( world& into ) {
 	into.types = type_registry ( );
 	into.entities = entity_table ( );
 	into.tick = 1;
+	into.telling = false;
 	world_replaced ( into );
 	types_builtin ( into.types );
 	stamps_reset ( into.stamps );
@@ -188,6 +190,9 @@ world::entity world::world_create_with ( world& into, const int32_t* types, int3
 	slot->chunk = chunk;
 	slot->row = row;
 
+	for ( int32_t i = 0; i < unique; i++ )
+		events_gained ( into, made, sorted [ i ] );
+
 	if ( world_has ( into, made, into.types.switched_off ) )
 		hierarchy_rest ( into, made );
 
@@ -204,9 +209,16 @@ bool world::world_destroy ( world& from, entity which ) {
 
 	table& rows = from.tables [ slot->table ];
 
-	for ( int32_t c = 0; c < rows.columns.count ( ); c++ )
-		if ( rows.columns [ c ].size > 0 )
-			world_release_handles ( from, rows.columns [ c ].type, table_cell ( rows, slot->chunk, slot->row, c ) );
+	for ( int32_t c = 0; c < rows.columns.count ( ); c++ ) {
+
+		uint8_t* cell = rows.columns [ c ].size > 0 ? table_cell ( rows, slot->chunk, slot->row, c ) : nullptr;
+
+		if ( cell )
+			world_release_handles ( from, rows.columns [ c ].type, cell );
+
+		events_lost ( from, which, rows.columns [ c ].type, cell );
+
+	}
 
 	world_touch_chunk ( from, rows, slot->chunk );
 
@@ -311,6 +323,8 @@ uint8_t* world::world_add ( world& in, entity which, int32_t type ) {
 		if ( target < 0 || !world_move ( in, which, target ) )
 			return nullptr;
 
+		events_gained ( in, which, type );
+
 		if ( type == in.types.switched_off )
 			hierarchy_rest ( in, which );
 
@@ -333,8 +347,12 @@ bool world::world_remove ( world& in, entity which, int32_t type ) {
 	if ( column == TABLE_NO_COLUMN )
 		return false;
 
-	if ( now.columns [ column ].size > 0 )
-		world_release_handles ( in, type, table_cell ( now, slot->chunk, slot->row, column ) );
+	uint8_t* cell = now.columns [ column ].size > 0 ? table_cell ( now, slot->chunk, slot->row, column ) : nullptr;
+
+	if ( cell )
+		world_release_handles ( in, type, cell );
+
+	events_lost ( in, which, type, cell );
 
 	int32_t wanted [ WORLD_TYPES_MOST ] = { };
 	int32_t used = 0;

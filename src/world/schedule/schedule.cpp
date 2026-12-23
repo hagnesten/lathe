@@ -182,6 +182,9 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 	if ( which == phase::INPUT || which == phase::BEFORE_TICK )
 		of.held = schedule_paused ( in );
 
+	if ( which != phase::FRAME && which != phase::DRAW )
+		in.telling = true;
+
 	if ( marked )
 		tools::marks_begin ( phase_name ( which ), tools::mark_group::PHASE );
 
@@ -214,6 +217,10 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 	int64_t now = schedule_tick_number ( in );
 
 	stamps_fit ( in.stamps, in.types.types.count ( ) );
+
+	for ( int32_t s : order )
+		if ( of.systems [ s ].off || schedule_runs_now ( of.systems [ s ], now, of.held ) )
+			events_turn ( in, of.systems [ s ].reads, !of.systems [ s ].off );
 
 	for ( int32_t s : order )
 		if ( !schedule_alone ( of.systems [ s ] ) && schedule_runs_now ( of.systems [ s ], now, of.held ) )

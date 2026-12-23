@@ -226,6 +226,8 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 			kept.version = record.version;
 			kept.upgrade = record.upgrade;
 
+			module_told ( host->in->types, *info, known );
+
 			return known;
 
 		}
@@ -248,8 +250,24 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 	}
 
 	world::rosters_link ( *host->in, id );
+	module_told ( host->in->types, *info, id );
 
 	return id;
+
+}
+
+void code::module_told ( world::type_registry& types, const lathe::type_info& info, int32_t id ) {
+
+	if ( info.told == lathe::type_told::NOTHING || info.of < 0 || info.of >= types.types.count ( ) )
+		return;
+
+	world::type_record& of = types.types [ info.of ];
+	stock::list < int32_t >& queues = info.told == lathe::type_told::LOST ? of.lost : of.gained;
+
+	types.types [ id ].told = true;
+
+	if ( !queues.has ( id ) )
+		queues.push ( id );
 
 }
 

@@ -9,7 +9,9 @@
 #include "stock/formats/xml/xml.h"
 #include "code/loader/load/load.h"
 #include "code/loader/host/host.h"
+#include "world/cells/cells.h"
 #include "world/resources/resources.h"
+#include "world/snapshots/snapshots.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/machine/machine.h"
@@ -313,6 +315,157 @@ void tests::driver_builds_loads_and_runs_a_module ( check& report ) {
 
 	code::load_release ( loaded );
 	report.expect ( os::folder_remove_tree ( root ) == os::file_error::NONE, "the library is let go and the test folder removed" );
+
+}
+
+void tests::driver_tells_what_components_came_and_went ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "driver_tells_what_components_came_and_went", tools, sdk, root ) )
+		return;
+
+	const char* header =
+		"#pragma once\n"
+		"#include \"lathe.h\"\n"
+		"namespace game {\n"
+		"struct [[lathe::component]] health { float now = 100; int32_t team = 0; };\n"
+		"struct [[lathe::tag]] burning { };\n"
+		"struct [[lathe::resource]] tally { int32_t came = 0; int32_t went = 0; float last = 0; int32_t lit = 0; int32_t out = 0; int32_t slow = 0; int32_t living = 0; };\n"
+		"}\n";
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void step ( lathe::query < lathe::entity, health& > all, const lathe::tick& now, lathe::commands make ) {\n"
+		"\tif ( now.number == 1 )\n"
+		"\t\tfor ( int32_t i = 0; i < 4; i++ )\n"
+		"\t\t\tmake.create < health > ( );\n"
+		"\tfor ( auto [ who, one ] : all ) {\n"
+		"\t\tone.now -= 10;\n"
+		"\t\tif ( now.number == 2 )\n"
+		"\t\t\tmake.add ( who, burning { } );\n"
+		"\t\tif ( now.number == 3 )\n"
+		"\t\t\tmake.remove < burning > ( who );\n"
+		"\t\tif ( now.number == 4 )\n"
+		"\t\t\tmake.destroy ( who );\n"
+		"\t}\n"
+		"}\n"
+		"[[lathe::system ( tick )]]\n"
+		"void count ( lathe::gained < health > fresh, lathe::lost < health > gone, lathe::gained < burning > lit, lathe::lost < burning > out, lathe::query < const health& > all, tally& total ) {\n"
+		"\ttotal.living = 0;\n"
+		"\tfor ( auto [ one ] : all )\n"
+		"\t\ttotal.living++;\n"
+		"\tfor ( const auto& one : fresh )\n"
+		"\t\ttotal.came += one.who.valid ( ) ? 1 : 0;\n"
+		"\tfor ( const auto& one : gone ) {\n"
+		"\t\ttotal.went++;\n"
+		"\t\ttotal.last = one.was.now;\n"
+		"\t}\n"
+		"\tfor ( const auto& one : lit )\n"
+		"\t\ttotal.lit++;\n"
+		"\tfor ( const auto& one : out )\n"
+		"\t\ttotal.out++;\n"
+		"}\n"
+		"[[lathe::system ( before_tick )]]\n"
+		"void slow ( lathe::gained < health > fresh, tally& total ) {\n"
+		"\tfor ( const auto& one : fresh )\n"
+		"\t\ttotal.slow++;\n"
+		"}\n"
+		"}\n";
+	code::loaded_module loaded;
+	code::build_request asked;
+	code::build_result made;
+	stock::text why;
+
+	build_write ( root, "game/game.h", header );
+	build_write ( root, "game/game.cpp", code );
+	asked.name = stock::text ( "game" );
+	asked.sources.push ( stock::path_join ( root, "game/game.h" ) );
+	asked.sources.push ( stock::path_join ( root, "game/game.cpp" ) );
+	asked.folder = stock::path_join ( root, "out" );
+	asked.sdk = sdk;
+
+	bool built = code::build_module ( tools, asked, made );
+	stock::writer said;
+
+	code::problems_write ( made.report, said );
+
+	if ( report.expect ( built && code::load_module ( made.library, 1, loaded, why ), built ? why.get ( ) : said.get ( ) ) ) {
+
+		world::world game;
+		world::schedule plan;
+		code::module_host host;
+
+		world::world_start ( game );
+		code::module_host_start ( host, game, plan );
+
+		if ( report.expect ( code::module_register ( host, loaded.entry, why ) && world::schedule_build ( plan ), why.get ( ) ) ) {
+
+			int32_t health = world::types_find ( game.types, "game::health" );
+			int32_t slow = world::schedule_find ( plan, "slow" );
+			world::snapshot kept;
+			driver_tally seen;
+
+			plan.systems [ slow ].every = 4;
+			world::world_create_with ( game, &health, 1 );
+			world::world_destroy ( game, world::world_create_with ( game, &health, 1 ) );
+
+			for ( int64_t t = 1; t <= 6; t++ ) {
+
+				driver_step ( game, plan, t );
+				world::cells_resource ( game, world::types_find ( game.types, "game::tally" ), seen );
+
+				if ( t == 1 )
+					report.expect ( seen.came == 0 && seen.went == 0 && seen.living == 1, "what was there before the first tick is not told" );
+
+				if ( t == 2 )
+					report.expect ( seen.came == 4 && seen.living == 5 && seen.lit == 0, "the entities made in one tick are told in the next, once each" );
+
+				if ( t == 3 ) {
+
+					report.expect ( seen.came == 4 && seen.lit == 5 && seen.out == 0, "and so is a tag that was added, while nothing is told twice" );
+					world::snapshot_take ( game, kept );
+
+				}
+
+				if ( t == 4 )
+					report.expect ( seen.out == 5 && seen.went == 0 && seen.slow == 4, "a system that runs every fourth tick is told of all that came since it last ran" );
+
+			}
+
+			report.expect ( seen.went == 5 && seen.last == 70.0f && seen.living == 0 && seen.came == 4 && seen.slow == 4, stock::writer ( ).add ( "a component that went is told with the values it had: " ).number ( seen.went ).add ( " went, the last with " ).real ( seen.last ).get ( ) );
+
+			uint64_t hash = world::snapshot_hash ( game );
+
+			world::snapshot_restore ( game, kept );
+
+			for ( int64_t t = 4; t <= 6; t++ )
+				driver_step ( game, plan, t );
+
+			report.expect ( world::snapshot_hash ( game ) == hash, "going back and running the same ticks tells the same again" );
+
+		}
+
+		code::module_host_stop ( host );
+
+	}
+
+	code::load_release ( loaded );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::driver_step ( world::world& game, world::schedule& plan, int64_t number ) {
+
+	lathe::tick step;
+
+	step.step = 0.5;
+	step.number = number;
+	stock::bytes_copy ( world::resource_add ( game, game.types.tick ), &step, sizeof ( lathe::tick ) );
+	world::schedule_tick ( plan, game, nullptr );
 
 }
 
@@ -763,6 +916,7 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_reads_dependency_files", driver_reads_dependency_files );
 	into.add ( "driver_reads_clang_and_lld_diagnostics", driver_reads_clang_and_lld_diagnostics );
 	into.add ( "driver_builds_loads_and_runs_a_module", driver_builds_loads_and_runs_a_module );
+	into.add ( "driver_tells_what_components_came_and_went", driver_tells_what_components_came_and_went );
 	into.add ( "driver_builds_only_what_changed", driver_builds_only_what_changed );
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
 	into.add ( "driver_checks_code_not_saved", driver_checks_code_not_saved );

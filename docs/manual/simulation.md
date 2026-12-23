@@ -71,6 +71,32 @@ void burn_out ( lathe::query < lathe::entity, torch& > torches, const lathe::tic
 
 A query still names at least one component or tag, which says what entities it goes through.
 
+## When a component comes or goes
+
+A system that names `lathe::gained < type >` or `lathe::lost < type >` is told which entities got a component or tag, or no longer have it:
+
+```cpp
+[[lathe::system ( tick )]]
+void mourn ( lathe::lost < health > gone, lathe::sounds out, score& total ) {
+
+	for ( const auto& one : gone ) {
+
+		total.fallen += one.was.team == RED ? 1 : 0;
+		out.play ( "sounds/fall.wav" );
+
+	}
+
+}
+```
+
+`one.who` is the entity. `lost` also has `one.was`, the component with the values it had last; texts and buffers in it are empty. It does not matter how the change came about: a command, a pattern placed, an entity made or destroyed with everything under it, or a server's snapshot arriving at a client.
+
+- Each system has a list of its own, holding everything since the system last ran. So nothing is told twice or missed, not even in a system that [runs every few ticks](#systems-at-their-own-rate).
+- What a tick system does with `commands` happens after its phase, so another system of the same phase is told in the next tick.
+- An entity can be gone again by the time it is told of. Look it up in a query before changing it.
+- What the scene holds when the game starts is not told, only what comes later. A `start` flag in a resource, or a tag you add once an entity is set up, covers both.
+- The lists are part of the world, so rewinding, replays and saved games tell the same again. Only systems of the tick phases can ask, since a frame has no fixed place among the ticks. While a system is turned off its list stays empty.
+
 ## Pausing and slowing the game
 
 A game changes its own speed through the `flow` resource. `speed` multiplies the project's: 0.25 is slow motion, 2 is twice as fast. A tick keeps its length, there are only fewer or more of them a second, so slow motion plays the same game and a replay of it gives the same world.

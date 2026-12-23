@@ -19,7 +19,8 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 	out.letter ( '\n' );
 
 	for ( int32_t i = 0; i < of.types.count ( ); i++ )
-		out.add ( "template < >\nint32_t lathe::id_of < ::" ).add ( of.types [ i ].name ).add ( " > ( ) {\n\n\treturn lathe_type_" ).number ( i ).add ( ";\n\n}\n\n" );
+		if ( of.types [ i ].told == model_told::NOTHING )
+			out.add ( "template < >\nint32_t lathe::id_of < ::" ).add ( of.types [ i ].name ).add ( " > ( ) {\n\n\treturn lathe_type_" ).number ( i ).add ( ";\n\n}\n\n" );
 
 	for ( int32_t s = 0; s < of.systems.count ( ); s++ ) {
 
@@ -146,7 +147,7 @@ void code::emit_order ( const model& of, stock::list < int32_t >& out ) {
 			if ( placed [ i ] || of.types [ i ].builtin )
 				continue;
 
-			bool ready = true;
+			bool ready = of.types [ i ].of == MODEL_NONE || of.types [ of.types [ i ].of ].builtin || placed [ of.types [ i ].of ];
 
 			for ( const model_field& field : of.types [ i ].fields )
 				if ( field.kind == model_kind::RECORD && field.record >= 0 && !of.types [ field.record ].builtin && !placed [ field.record ] )
@@ -237,6 +238,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 
 	if ( !one.upgrade.empty ( ) )
 		out.add ( "\t\tinfo.upgrade = lathe_upgrade_" ).number ( index ).add ( ";\n" );
+
+	if ( one.told != model_told::NOTHING )
+		out.add ( "\t\tinfo.told = lathe::type_told::" ).add ( one.told == model_told::LOST ? "LOST" : "GAINED" ).add ( ";\n\t\tinfo.of = lathe_type_" ).number ( one.of ).add ( ";\n" );
 
 	if ( !one.fields.empty ( ) )
 		out.add ( "\t\tinfo.fields = fields;\n\t\tinfo.field_count = " ).number ( one.fields.count ( ) ).add ( ";\n" );
@@ -481,6 +485,8 @@ void code::emit_glue ( const model& of, int32_t index, stock::writer& out ) {
 
 		if ( given.kind == parameter_kind::QUERY )
 			out.add ( "\tpart_" ).number ( p ).add ( ".index = " ).number ( query++ ).add ( ";\n" );
+		else if ( given.kind == parameter_kind::EVENTS && of.types [ given.type ].told != model_told::NOTHING )
+			out.add ( "\tpart_" ).number ( p ).add ( ".queue = lathe_type_" ).number ( given.type ).add ( ";\n" );
 
 	}
 

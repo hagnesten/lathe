@@ -104,6 +104,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `view_layer`, `camera_layers` | The layer an entity is drawn on (`layer`), and the layers a camera draws (`draws`, one bit each, `LATHE_LAYERS_ALL` for all of them); see [play.md](play.md#what-each-camera-draws) |
 | `switched_off`, `resting` | The tags of an entity that is off, and of everything off with it; see [world.md](world.md#turning-entities-off) |
 | `events < type >`, `emit < type >` | Reading last phase's events, and sending one |
+| `gained < component >`, `lost < component >` | The entities that gained or lost a component or tag since the system last ran; see [simulation.md](simulation.md#when-a-component-comes-or-goes) |
 | `resource < type > ( context, write )` | A world resource |
 | `type_info`, `field_info`, `system_info`, `query_info`, `registry`, `engine` | Registration, and the table of engine calls |
 

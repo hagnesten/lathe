@@ -275,6 +275,8 @@ namespace code {
 
 	const uint8_t* module_asset_read ( lathe::context* at, uint64_t key, int64_t* size );
 
+	void module_told ( world::type_registry& types, const lathe::type_info& info, int32_t id );
+
 	void module_choices ( const char* words, stock::list < stock::text >& out );
 
 	void module_labels ( world::type_record& record );

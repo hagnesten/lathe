@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 104u
+#define LATHE_SDK_VERSION 105u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -66,6 +66,14 @@ namespace lathe {
 
 		TICK,
 		FRAME
+
+	};
+
+	enum class type_told : uint8_t {
+
+		NOTHING,
+		GAINED,
+		LOST
 
 	};
 
@@ -3673,6 +3681,8 @@ namespace lathe {
 		const char* was = nullptr;
 		int32_t version = 1;
 		void ( *upgrade ) ( const older& from, void* now ) = nullptr;
+		type_told told = type_told::NOTHING;
+		int32_t of = -1;
 
 	};
 
@@ -4684,6 +4694,71 @@ namespace lathe {
 
 			int32_t count = 0;
 			const type* first = static_cast < const type* > ( at->calls->events ( at, id_of < type > ( ), &count ) );
+
+			return first ? first + count : first;
+
+		}
+
+	};
+
+	template < typename type >
+	struct gained_event {
+
+		entity who;
+
+	};
+
+	template < typename type >
+	struct lost_event {
+
+		entity who;
+		type was;
+
+	};
+
+	template < typename type >
+	struct gained {
+
+		context* at = nullptr;
+		int32_t queue = -1;
+
+		const gained_event < type >* begin ( ) const {
+
+			int32_t count = 0;
+
+			return static_cast < const gained_event < type >* > ( at->calls->events ( at, queue, &count ) );
+
+		}
+
+		const gained_event < type >* end ( ) const {
+
+			int32_t count = 0;
+			const gained_event < type >* first = static_cast < const gained_event < type >* > ( at->calls->events ( at, queue, &count ) );
+
+			return first ? first + count : first;
+
+		}
+
+	};
+
+	template < typename type >
+	struct lost {
+
+		context* at = nullptr;
+		int32_t queue = -1;
+
+		const lost_event < type >* begin ( ) const {
+
+			int32_t count = 0;
+
+			return static_cast < const lost_event < type >* > ( at->calls->events ( at, queue, &count ) );
+
+		}
+
+		const lost_event < type >* end ( ) const {
+
+			int32_t count = 0;
+			const lost_event < type >* first = static_cast < const lost_event < type >* > ( at->calls->events ( at, queue, &count ) );
 
 			return first ? first + count : first;
 

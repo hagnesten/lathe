@@ -215,6 +215,9 @@ namespace world {
 		stock::text was;
 		int32_t version = 1;
 		void ( *upgrade ) ( const lathe::older& from, void* now ) = nullptr;
+		bool told = false;
+		stock::list < int32_t > gained;
+		stock::list < int32_t > lost;
 
 	};
 

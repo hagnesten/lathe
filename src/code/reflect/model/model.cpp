@@ -668,9 +668,9 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				} else if ( kind.name == "lathe::tags" ) {
 
-				given.kind = parameter_kind::TAGS;
+					given.kind = parameter_kind::TAGS;
 
-			} else if ( kind.name == "lathe::random" ) {
+				} else if ( kind.name == "lathe::random" ) {
 
 					const char* touched [ 3 ] = { "lathe::random_settings", "lathe::tick", "lathe::net_entity" };
 
@@ -700,6 +700,27 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					if ( given.type == MODEL_NONE || out.types [ given.type ].role != model_role::EVENT )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " reads or sends something that is not an event: ", source.unit->types [ kind.arguments [ 0 ] ].name.get ( ) );
+
+				} else if ( ( kind.name == "lathe::gained" || kind.name == "lathe::lost" ) && kind.arguments.count ( ) == 1 ) {
+
+					int32_t type = model_find_type ( out, source.unit->types [ kind.arguments [ 0 ] ].name, one.space );
+
+					if ( type == MODEL_NONE || ( out.types [ type ].role != model_role::COMPONENT && out.types [ type ].role != model_role::TAG ) ) {
+
+						fail ( one.file, one.line, one.column, made.name.get ( ), " waits for something that is not a component: ", source.unit->types [ kind.arguments [ 0 ] ].name.get ( ) );
+
+						continue;
+
+					}
+
+					if ( !model_tick_phase ( made.when ) )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " does not run on the tick, where components come and go: ", out.types [ type ].name.get ( ) );
+
+					if ( out.types [ type ].frame )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " runs on the tick and cannot see frame state: ", out.types [ type ].name.get ( ) );
+
+					given.kind = parameter_kind::EVENTS;
+					given.type = model_told_type ( out, type, kind.name == "lathe::gained" ? model_told::GAINED : model_told::LOST, made.name );
 
 				} else {
 
@@ -1138,6 +1159,43 @@ void code::model_builtins ( model& into ) {
 		into.types.push ( stock::move ( made ) );
 
 	}
+
+}
+
+int32_t code::model_told_type ( model& in, int32_t of, model_told told, const stock::text& system ) {
+
+	bool lost = told == model_told::LOST;
+	stock::text name = stock::writer ( ).add ( lost ? "lost " : "gained " ).add ( in.types [ of ].register_name ).add ( " for " ).add ( system ).take ( );
+	model_type made;
+	model_field who;
+
+	for ( int32_t i = 0; i < in.types.count ( ); i++ )
+		if ( in.types [ i ].register_name == name )
+			return i;
+
+	made.name = stock::writer ( ).add ( lost ? "lathe::lost_event < ::" : "lathe::gained_event < ::" ).add ( in.types [ of ].name ).add ( " >" ).take ( );
+	made.register_name = name;
+	made.role = model_role::EVENT;
+	made.told = told;
+	made.of = of;
+	who.name = stock::text ( "who" );
+	who.kind = model_kind::ENTITY;
+	made.fields.push ( stock::move ( who ) );
+
+	if ( lost && in.types [ of ].role != model_role::TAG ) {
+
+		model_field was;
+
+		was.name = stock::text ( "was" );
+		was.kind = model_kind::RECORD;
+		was.record = of;
+		made.fields.push ( stock::move ( was ) );
+
+	}
+
+	in.types.push ( stock::move ( made ) );
+
+	return in.types.count ( ) - 1;
 
 }
 

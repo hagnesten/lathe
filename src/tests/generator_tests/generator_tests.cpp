@@ -165,6 +165,8 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( plain, "namespace a { [[lathe::system ( tick )]] void f ( ) { } } namespace b { [[lathe::system ( tick )]] void f ( ) { } }", "two systems are named f" ), "two systems with one name" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( game::score s ) { }", "does not know: game::score" ), "a resource taken by value" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::events < game::score > e ) { }", "not an event" ), "events of something that is not an event" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::gained < game::hit > e ) { }", "waits for something that is not a component" ), "waiting for an event as if it were a component" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( frame )]] void f ( lathe::lost < lathe::position > e ) { }", "does not run on the tick" ), "waiting for a component outside the tick" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < game::score& > q ) { }", "not a component" ), "a query of a resource" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < lathe::entity&, lathe::position& > q ) { }", "without the &" ), "a query that would change which entity a row belongs to" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < lathe::entity > q ) { }", "without saying which" ), "a query of entities alone" );

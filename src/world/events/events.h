@@ -9,8 +9,14 @@ namespace world {
 
 	bool events_post ( world& in, int32_t type, const void* bytes, int32_t size );
 
+	void events_gained ( world& in, entity who, int32_t type );
+
+	void events_lost ( world& in, entity who, int32_t type, const uint8_t* was );
+
 	const uint8_t* events_read ( const world& in, int32_t type, int32_t& count );
 
 	void events_advance ( world& in );
+
+	void events_turn ( world& in, const stock::list < int32_t >& types, bool on );
 
 }
