@@ -203,8 +203,12 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 
 		if ( one.selected )
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::ACCENT ) );
-		else
+		else {
+
 			paint_back ( look, one, tone::CONTROL, paint );
+			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::TEXT_DIM ) );
+
+		}
 
 		if ( one.selected ) {
 
