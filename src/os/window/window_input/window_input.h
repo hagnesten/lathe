@@ -5,6 +5,7 @@
 #include "os/window/cursors/cursors.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/compose/compose.h"
+#include "os/window/touching/touching.h"
 
 namespace os {
 
@@ -43,6 +44,7 @@ namespace os {
 		compose_state compose;
 		cursor_shape shape = cursor_shape::ARROW;
 		cursor* custom = nullptr;
+		touching touch;
 
 	};
 

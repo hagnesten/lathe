@@ -825,9 +825,11 @@ SOURCES = \
 	src/os/linux/sound/sound.cpp \
 	src/os/linux/wayland/wayland.cpp \
 	src/os/linux/wayland_clipboard/wayland_clipboard.cpp \
+	src/os/linux/wayland_contacts/wayland_contacts.cpp \
 	src/os/linux/wayland_drop/wayland_drop.cpp \
 	src/os/linux/wayland_icon/wayland_icon.cpp \
 	src/os/linux/wayland_null/wayland_null.cpp \
+	src/os/linux/wayland_null_contacts/wayland_null_contacts.cpp \
 	src/os/linux/wayland_null_drag/wayland_null_drag.cpp \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.cpp \
 	src/os/linux/wayland_null_primary/wayland_null_primary.cpp \
@@ -884,6 +886,7 @@ SOURCES = \
 	src/os/window/monitor_hdr/monitor_hdr.cpp \
 	src/os/window/monitors/monitors.cpp \
 	src/os/window/private_desk/private_desk.cpp \
+	src/os/window/touching/touching.cpp \
 	src/os/window/window/window.cpp \
 	src/os/window/window_events/window_events.cpp \
 	src/os/window/window_feed/window_feed.cpp \
@@ -2875,9 +2878,11 @@ HEADERS = \
 	src/os/linux/threads/threads.h \
 	src/os/linux/wayland/wayland.h \
 	src/os/linux/wayland_clipboard/wayland_clipboard.h \
+	src/os/linux/wayland_contacts/wayland_contacts.h \
 	src/os/linux/wayland_drop/wayland_drop.h \
 	src/os/linux/wayland_icon/wayland_icon.h \
 	src/os/linux/wayland_null/wayland_null.h \
+	src/os/linux/wayland_null_contacts/wayland_null_contacts.h \
 	src/os/linux/wayland_null_drag/wayland_null_drag.h \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.h \
 	src/os/linux/wayland_null_primary/wayland_null_primary.h \
@@ -2935,6 +2940,7 @@ HEADERS = \
 	src/os/window/monitor_hdr/monitor_hdr.h \
 	src/os/window/monitors/monitors.h \
 	src/os/window/private_desk/private_desk.h \
+	src/os/window/touching/touching.h \
 	src/os/window/window/window.h \
 	src/os/window/window_events/window_events.h \
 	src/os/window/window_feed/window_feed.h \

@@ -87,7 +87,10 @@ namespace os {
 		PRIMARY_MANAGER,
 		PRIMARY_DEVICE,
 		PRIMARY_SOURCE,
-		PRIMARY_OFFER
+		PRIMARY_OFFER,
+		TOUCH,
+		TABLETS,
+		TABLET_SEAT
 
 	};
 
@@ -189,6 +192,28 @@ namespace os {
 
 	};
 
+	struct wayland_finger {
+
+		uint32_t id = 0;
+		uint32_t surface = 0;
+		float x = 0.0f;
+		float y = 0.0f;
+
+	};
+
+	struct wayland_tool {
+
+		uint32_t id = 0;
+		uint32_t type = 0;
+		uint32_t surface = 0;
+		bool pressed = false;
+		bool lands = false;
+		bool lifts = false;
+		bool away = false;
+		contact now;
+
+	};
+
 	struct wayland_link {
 
 		int32_t socket = -1;
@@ -249,6 +274,10 @@ namespace os {
 		uint32_t pointer_serial = 0;
 		int32_t pointer_x = 0;
 		int32_t pointer_y = 0;
+		uint32_t touch = 0;
+		uint32_t tablets = 0;
+		stock::list < wayland_finger > fingers;
+		stock::list < wayland_tool > tools;
 		stock::list < wayland_view* > views;
 		stock::text problem;
 

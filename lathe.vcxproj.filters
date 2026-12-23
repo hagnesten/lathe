@@ -2845,6 +2845,9 @@
     <Filter Include="src\os\window\private_desk">
       <UniqueIdentifier>{02599336-493E-2D89-BE98-3D2B08B0BF82}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\touching">
+      <UniqueIdentifier>{1BDE667B-B11F-361F-2AE3-D3525B5A0C44}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\window">
       <UniqueIdentifier>{35489392-8405-AC47-5C35-CD87F4736115}</UniqueIdentifier>
     </Filter>
@@ -2901,6 +2904,9 @@
     </Filter>
     <Filter Include="src\os\windows\pads">
       <UniqueIdentifier>{CAC7F59E-C39A-514C-5960-53523A7FB23D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\pointers">
+      <UniqueIdentifier>{9B05F433-45F8-C16C-EF04-FDD516475B6D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\present">
       <UniqueIdentifier>{19909BDD-760B-7591-6D6F-0CBC05F0D8F6}</UniqueIdentifier>
@@ -9186,6 +9192,9 @@
     <ClCompile Include="src\os\window\private_desk\private_desk.cpp">
       <Filter>src\os\window\private_desk</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\touching\touching.cpp">
+      <Filter>src\os\window\touching</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\window\window.cpp">
       <Filter>src\os\window\window</Filter>
     </ClCompile>
@@ -9212,6 +9221,9 @@
     </ClCompile>
     <ClCompile Include="src\os\windows\pads\pads.cpp">
       <Filter>src\os\windows\pads</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\windows\pointers\pointers.cpp">
+      <Filter>src\os\windows\pointers</Filter>
     </ClCompile>
     <ClCompile Include="src\physics\breaking\shards\shards.cpp">
       <Filter>src\physics\breaking\shards</Filter>
@@ -15248,6 +15260,9 @@
     <ClInclude Include="src\os\window\private_desk\private_desk.h">
       <Filter>src\os\window\private_desk</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\touching\touching.h">
+      <Filter>src\os\window\touching</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\window\window.h">
       <Filter>src\os\window\window</Filter>
     </ClInclude>
@@ -15301,6 +15316,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\pads\pads.h">
       <Filter>src\os\windows\pads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\pointers\pointers.h">
+      <Filter>src\os\windows\pointers</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\present\present.h">
       <Filter>src\os\windows\present</Filter>

@@ -2,6 +2,7 @@
 #include "os/windows/window/window.h"
 #include "os/windows/frame/frame.h"
 #include "os/windows/present/present.h"
+#include "os/windows/pointers/pointers.h"
 #include "os/windows/clipboard/clipboard.h"
 #include "os/window/clipboard/clipboard.h"
 #include "os/linux/window/window.h"
@@ -347,6 +348,7 @@ os::window* os::window_open ( const window_options& options ) {
 
 	system->open.push ( made );
 	DragAcceptFiles ( handle, 1 );
+	win32_pointer_ready ( handle );
 
 	if ( made->own_frame ) {
 

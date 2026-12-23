@@ -2,6 +2,7 @@
 #include "os/window/window/window.h"
 #include "os/windows/window/window.h"
 #include "os/linux/window/window.h"
+#include "os/windows/pointers/pointers.h"
 #include "os/linux/wayland_text/wayland_text.h"
 #include "os/linux/x11_xim/x11_xim.h"
 #include "os/window/keysyms/keysyms.h"
@@ -233,6 +234,7 @@ void os::window_release_input ( window* on ) {
 		if ( on->input.buttons & ( 1u << i ) )
 			window_note_button ( on, static_cast < mouse_button > ( i ), false, on->input.mouse_x, on->input.mouse_y );
 
+	window_cancel_contacts ( on );
 	on->input.high_surrogate = 0;
 	compose_reset ( on->input.compose );
 
@@ -517,6 +519,13 @@ bool os::window_input_message ( window* on, uint32_t message, uintptr_t wparam, 
 		case WIN32_WM_SYSCOMMAND:
 
 			return ( wparam & 0xFFF0u ) == WIN32_SC_KEYMENU && lparam == 0;
+
+		case WIN32_WM_POINTERUPDATE:
+		case WIN32_WM_POINTERDOWN:
+		case WIN32_WM_POINTERUP:
+		case WIN32_WM_POINTERCAPTURECHANGED:
+
+			return win32_pointer_message ( on, message, static_cast < uint32_t > ( wparam & 0xFFFFu ) );
 
 		default:
 

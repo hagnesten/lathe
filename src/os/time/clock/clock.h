@@ -25,4 +25,10 @@ namespace os {
 
 	void clock_rest_until ( int64_t deadline );
 
+#if defined ( _WIN32 )
+
+	int64_t clock_from_count ( int64_t count );
+
+#endif
+
 }

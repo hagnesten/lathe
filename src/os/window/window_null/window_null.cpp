@@ -57,6 +57,12 @@ bool os::window_null_wheel ( const window* on, int32_t steps ) {
 
 }
 
+bool os::window_null_contact ( const window* on, event_kind step, const contact& what ) {
+
+	return false;
+
+}
+
 bool os::window_null_picture ( const window* on, stock::list < uint32_t >& pixels, int32_t& width, int32_t& height ) {
 
 	pixels.clear ( );
@@ -465,6 +471,23 @@ bool os::window_null_wheel ( const window* on, int32_t steps ) {
 	order.kind = WAYLAND_NULL_WHEEL;
 	order.surface = window_null_surface ( on );
 	order.first = -steps * WINDOW_NULL_WHEEL_STEP;
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_contact ( const window* on, event_kind step, const contact& what ) {
+
+	bool finger = what.tool == contact_tool::FINGER;
+	wayland_null_order order;
+
+	order.kind = finger ? WAYLAND_NULL_FINGER : WAYLAND_NULL_STYLUS;
+	order.surface = window_null_surface ( on );
+	order.first = static_cast < int32_t > ( step );
+	order.second = finger ? static_cast < int32_t > ( what.id ) : static_cast < int32_t > ( what.pressure * WINDOW_NULL_PRESSURE );
+	order.third = static_cast < int32_t > ( what.x * WINDOW_NULL_FIXED );
+	order.fourth = static_cast < int32_t > ( what.y * WINDOW_NULL_FIXED );
+	order.fifth = static_cast < int32_t > ( what.tilt_x * WINDOW_NULL_FIXED );
 
 	return order.surface != 0 && wayland_null_push ( order );
 

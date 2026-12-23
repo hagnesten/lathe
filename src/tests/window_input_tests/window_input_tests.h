@@ -29,6 +29,14 @@ namespace tests {
 
 	void mouse_messages_become_mouse_events ( check& report );
 
+	void a_finger_and_a_pen_touch_and_lead_the_mouse ( check& report );
+
+#if defined ( _WIN32 )
+
+	void windows_pointers_are_read_as_fingers_and_pens ( check& report );
+
+#endif
+
 	void losing_focus_releases_held_keys ( check& report );
 
 	void cursors_are_made_from_pixels_and_chosen_per_window ( check& report );

@@ -87,9 +87,17 @@ int64_t os::clock_zone_offset ( const uint8_t* bytes, int64_t size, int64_t seco
 int64_t os::clock_now ( ) {
 
 	int64_t count = 0;
-	int64_t rate = 1;
 
 	QueryPerformanceCounter ( &count );
+
+	return clock_from_count ( count );
+
+}
+
+int64_t os::clock_from_count ( int64_t count ) {
+
+	int64_t rate = 1;
+
 	QueryPerformanceFrequency ( &rate );
 
 	return ( count / rate ) * 1000000000ll + ( count % rate ) * 1000000000ll / rate;

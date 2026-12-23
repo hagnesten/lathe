@@ -28,7 +28,7 @@
 #define WAYLAND_NULL_SELECT 7
 #define WAYLAND_NULL_PASTE 8
 #define WAYLAND_NULL_SCALE 9
-#define WAYLAND_NULL_GLOBALS 12
+#define WAYLAND_NULL_GLOBALS 13
 #define WAYLAND_NULL_OUTPUT_GLOBAL 5u
 #define WAYLAND_NULL_OUTPUT_FIRST 100u
 #define WAYLAND_NULL_VIEWPORTER 0x40u
@@ -48,6 +48,9 @@
 #define WAYLAND_NULL_DRAG_MOVE 18
 #define WAYLAND_NULL_DRAG_DROP 19
 #define WAYLAND_NULL_DRAG_LEAVE 20
+#define WAYLAND_NULL_FINGER 21
+#define WAYLAND_NULL_STYLUS 22
+#define WAYLAND_NULL_TOOL 0xFF800000u
 
 namespace os {
 
@@ -151,6 +154,8 @@ namespace os {
 		stock::list < wayland_null_surface > surfaces;
 		uint32_t pointer = 0;
 		uint32_t keyboard = 0;
+		uint32_t touch = 0;
+		uint32_t tool = 0;
 		uint32_t keyboard_focus = 0;
 		uint32_t pointer_focus = 0;
 		uint32_t serial = 1;

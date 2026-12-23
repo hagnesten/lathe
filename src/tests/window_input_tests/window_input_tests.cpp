@@ -1,6 +1,8 @@
 #include "tests/window_input_tests/window_input_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "os/window/window_feed/window_feed.h"
+#include "os/window/touching/touching.h"
+#include "os/windows/pointers/pointers.h"
 #include "os/window/keys/keys.h"
 #include "os/process/machine/machine.h"
 #include "os/window/clipboard/clipboard.h"
@@ -290,6 +292,108 @@ void tests::mouse_messages_become_mouse_events ( check& report ) {
 
 }
 
+void tests::a_finger_and_a_pen_touch_and_lead_the_mouse ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+	stock::list < os::event > got;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	os::contact first;
+	os::contact second;
+
+	first.id = 7;
+	first.x = 10.5f;
+	first.y = 20.0f;
+	second.id = 9;
+	second.x = 90.0f;
+	window_input_collect ( opened, got );
+	os::window_note_contact ( opened, os::event_kind::CONTACT_MOVED, first );
+	window_input_collect ( opened, got );
+	report.same ( got.count ( ), 0, "a finger that never came down does nothing" );
+	os::window_note_contact ( opened, os::event_kind::CONTACT_DOWN, first );
+	os::window_note_contact ( opened, os::event_kind::CONTACT_DOWN, first );
+	os::window_note_contact ( opened, os::event_kind::CONTACT_DOWN, second );
+	window_input_collect ( opened, got );
+
+	const os::event* down = window_input_find ( got, os::event_kind::CONTACT_DOWN );
+	const os::event* press = window_input_find ( got, os::event_kind::MOUSE_DOWN );
+
+	report.same ( window_input_count ( got, os::event_kind::CONTACT_DOWN ), 2, "two fingers are told apart, and a second down of the same one is dropped" );
+	report.expect ( down && down->touch.id == 7 && down->touch.down && down->touch.x == 10.5f, "with the place to a part of a pixel" );
+	report.expect ( window_input_count ( got, os::event_kind::MOUSE_DOWN ) == 1 && press && press->touched && press->x == 10 && press->y == 20, "only the first presses as a mouse would, and says it is a touch" );
+	report.expect ( !os::mouse_down ( opened, os::mouse_button::LEFT ), "the mouse button itself is not held" );
+	first.x = 15.0f;
+	os::window_note_contact ( opened, os::event_kind::CONTACT_MOVED, second );
+	os::window_note_contact ( opened, os::event_kind::CONTACT_MOVED, first );
+	os::window_note_contact ( opened, os::event_kind::CONTACT_UP, first );
+	os::window_note_contact ( opened, os::event_kind::CONTACT_MOVED, second );
+	window_input_collect ( opened, got );
+	report.same ( window_input_count ( got, os::event_kind::MOUSE_MOVED ), 2, "the mouse follows the first finger and not the one that stays" );
+	report.expect ( window_input_count ( got, os::event_kind::MOUSE_UP ) == 1 && window_input_count ( got, os::event_kind::MOUSE_LEFT ) == 1, "and leaves when it lifts" );
+	os::window_release_input ( opened );
+	window_input_collect ( opened, got );
+	report.expect ( window_input_count ( got, os::event_kind::CONTACT_CANCELED ) == 1 && got [ 0 ].touch.id == 9, "losing the window cancels the finger still down" );
+
+	os::contact pen;
+
+	pen.id = 40;
+	pen.tool = os::contact_tool::PEN;
+	pen.x = 60.0f;
+	pen.y = 30.0f;
+	os::window_note_contact ( opened, os::event_kind::CONTACT_MOVED, pen );
+	window_input_collect ( opened, got );
+	down = window_input_find ( got, os::event_kind::CONTACT_MOVED );
+	report.expect ( down && !down->touch.down && window_input_count ( got, os::event_kind::MOUSE_MOVED ) == 1, "a pen above the screen moves the mouse without touching" );
+	pen.barrel = true;
+	pen.pressure = 0.25f;
+	os::window_note_contact ( opened, os::event_kind::CONTACT_DOWN, pen );
+	pen.barrel = false;
+	os::window_note_contact ( opened, os::event_kind::CONTACT_UP, pen );
+	window_input_collect ( opened, got );
+	press = window_input_find ( got, os::event_kind::MOUSE_DOWN );
+
+	const os::event* release = window_input_find ( got, os::event_kind::MOUSE_UP );
+
+	report.expect ( press && press->button == os::mouse_button::RIGHT && release && release->button == os::mouse_button::RIGHT, "with its button held it presses the right one, and lets go of the one it pressed" );
+	report.same ( window_input_count ( got, os::event_kind::MOUSE_LEFT ), 0, "a pen that lifts is still over the window" );
+	os::window_close ( opened );
+
+}
+
+#if defined ( _WIN32 )
+
+void tests::windows_pointers_are_read_as_fingers_and_pens ( check& report ) {
+
+	os::win32_pointer_touch finger = { };
+	os::win32_pointer_pen pen = { };
+
+	report.expect ( os::win32_pointer_finger ( finger ).pressure == 1.0f, "a screen that measures no pressure reads as fully pressed" );
+	finger.mask = WIN32_TOUCH_HAS_PRESSURE;
+	finger.pressure = 512;
+	report.expect ( os::win32_pointer_finger ( finger ).pressure == 0.5f, "512 of 1024 is half" );
+	pen.mask = WIN32_PEN_HAS_PRESSURE;
+	pen.pressure = 256;
+	pen.tilt_x = -30;
+	pen.tilt_y = 45;
+	pen.rotation = 90;
+	pen.flags = WIN32_PEN_BARREL;
+
+	os::contact read = os::win32_pointer_stylus ( pen );
+
+	report.expect ( read.tool == os::contact_tool::PEN && read.barrel && read.pressure == 0.25f, "a pen's button and pressure" );
+	report.expect ( read.tilt_x == -30.0f && read.tilt_y == 45.0f && read.twist == 90.0f, "and how it leans and turns, in degrees" );
+	pen.flags = WIN32_PEN_INVERTED;
+	report.expect ( os::win32_pointer_stylus ( pen ).tool == os::contact_tool::ERASER, "turned around it erases" );
+
+}
+
+#endif
+
 void tests::losing_focus_releases_held_keys ( check& report ) {
 
 	if ( !window_able ( report ) )
@@ -513,7 +617,14 @@ void tests::window_input_tests ( suite& into ) {
 	into.add ( "typed_characters_carry_their_letters", typed_characters_carry_their_letters );
 	into.add ( "clipboard_text_turns_line_ends_both_ways", clipboard_text_turns_line_ends_both_ways );
 	into.add ( "mouse_messages_become_mouse_events", mouse_messages_become_mouse_events );
+	into.add ( "a_finger_and_a_pen_touch_and_lead_the_mouse", a_finger_and_a_pen_touch_and_lead_the_mouse );
 	into.add ( "losing_focus_releases_held_keys", losing_focus_releases_held_keys );
 	into.add ( "cursors_are_made_from_pixels_and_chosen_per_window", cursors_are_made_from_pixels_and_chosen_per_window );
+
+#if defined ( _WIN32 )
+
+	into.add ( "windows_pointers_are_read_as_fingers_and_pens", windows_pointers_are_read_as_fingers_and_pens );
+
+#endif
 
 }

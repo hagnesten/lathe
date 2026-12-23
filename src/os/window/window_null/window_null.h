@@ -8,6 +8,8 @@
 #include "os/window/window_events/window_events.h"
 
 #define WINDOW_NULL_WHEEL_STEP 2560
+#define WINDOW_NULL_PRESSURE 65535.0f
+#define WINDOW_NULL_FIXED 256.0f
 #define WINDOW_NULL_NO_VIEWPORTER 0x40u
 #define WINDOW_NULL_NO_FRACTIONS 0x80u
 #define WINDOW_NULL_NO_ICONS 0x100u
@@ -64,6 +66,8 @@ namespace os {
 	bool window_null_button ( const window* on, mouse_button which, bool down );
 
 	bool window_null_wheel ( const window* on, int32_t steps );
+
+	bool window_null_contact ( const window* on, event_kind step, const contact& what );
 
 	bool window_null_picture ( const window* on, stock::list < uint32_t >& pixels, int32_t& width, int32_t& height );
 

@@ -48,6 +48,10 @@ namespace os {
 		FILES_DROPPED,
 		APPEARANCE_CHANGED,
 		CLIPBOARD_CHANGED,
+		CONTACT_DOWN,
+		CONTACT_MOVED,
+		CONTACT_UP,
+		CONTACT_CANCELED,
 		COUNT
 
 	};
@@ -63,8 +67,30 @@ namespace os {
 
 	};
 
-	struct event {
+	enum class contact_tool : uint8_t {
 
+		FINGER,
+		PEN,
+		ERASER
+
+	};
+
+	struct contact {
+
+		uint32_t id = 0;
+		contact_tool tool = contact_tool::FINGER;
+		bool down = false;
+		bool barrel = false;
+		float x = 0.0f;
+		float y = 0.0f;
+		float pressure = 0.0f;
+		float tilt_x = 0.0f;
+		float tilt_y = 0.0f;
+		float twist = 0.0f;
+
+	};
+
+	struct event {
 		event_kind kind = event_kind::NONE;
 		window* from = nullptr;
 		int64_t time = 0;
@@ -85,6 +111,8 @@ namespace os {
 		int32_t count = 0;
 		int32_t caret = 0;
 		bool fed = false;
+		bool touched = false;
+		contact touch;
 
 	};
 

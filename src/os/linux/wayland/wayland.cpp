@@ -5,6 +5,7 @@
 #include "os/linux/wayland_outputs/wayland_outputs.h"
 #include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/linux/wayland_text/wayland_text.h"
+#include "os/linux/wayland_contacts/wayland_contacts.h"
 #include "os/linux/window/window.h"
 #include "os/window/keysyms/keysyms.h"
 #include "os/window/keys/keys.h"
@@ -132,6 +133,7 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	wayland_clipboard_start ( link );
 	wayland_primary_start ( link );
 	wayland_text_start ( link );
+	wayland_contacts_start ( link );
 
 	if ( link.compositor == 0 || link.shm == 0 || link.wm == 0 ) {
 
@@ -612,6 +614,9 @@ void os::wayland_event ( wayland_link& link, uint32_t object, uint32_t opcode, c
 	wayland_kind kind = wayland_kind_of ( link, object );
 	int32_t at = 0;
 
+	if ( wayland_contacts_event ( link, kind, object, opcode, body, size ) )
+		return;
+
 	if ( kind == wayland_kind::DISPLAY ) {
 
 		if ( opcode == 0 ) {
@@ -853,6 +858,7 @@ void os::wayland_seat_event ( wayland_link& link, uint32_t opcode, const uint8_t
 
 	}
 
+	wayland_contacts_seat ( link );
 	wayland_flush ( link );
 
 }
@@ -1281,6 +1287,7 @@ void os::wayland_window_close ( wayland_link& link, window* closing ) {
 	if ( !view )
 		return;
 
+	wayland_contacts_leave ( link, view->surface );
 	wayland_window_hide ( link, closing );
 
 	for ( wayland_buffer& buffer : view->buffers )

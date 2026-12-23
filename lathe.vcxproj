@@ -851,6 +851,7 @@
     <ClCompile Include="src\os\window\monitor_hdr\monitor_hdr.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
     <ClCompile Include="src\os\window\private_desk\private_desk.cpp" />
+    <ClCompile Include="src\os\window\touching\touching.cpp" />
     <ClCompile Include="src\os\window\window\window.cpp" />
     <ClCompile Include="src\os\window\window_events\window_events.cpp" />
     <ClCompile Include="src\os\window\window_feed\window_feed.cpp" />
@@ -860,6 +861,7 @@
     <ClCompile Include="src\os\window\window_xim_peer\window_xim_peer.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
     <ClCompile Include="src\os\windows\pads\pads.cpp" />
+    <ClCompile Include="src\os\windows\pointers\pointers.cpp" />
     <ClCompile Include="src\physics\breaking\shards\shards.cpp" />
     <ClCompile Include="src\physics\collision\boxes\boxes.cpp" />
     <ClCompile Include="src\physics\collision\casting\casting.cpp" />
@@ -2873,6 +2875,7 @@
     <ClInclude Include="src\os\window\monitor_hdr\monitor_hdr.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
     <ClInclude Include="src\os\window\private_desk\private_desk.h" />
+    <ClInclude Include="src\os\window\touching\touching.h" />
     <ClInclude Include="src\os\window\window\window.h" />
     <ClInclude Include="src\os\window\window_events\window_events.h" />
     <ClInclude Include="src\os\window\window_feed\window_feed.h" />
@@ -2891,6 +2894,7 @@
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
     <ClInclude Include="src\os\windows\machine\machine.h" />
     <ClInclude Include="src\os\windows\pads\pads.h" />
+    <ClInclude Include="src\os\windows\pointers\pointers.h" />
     <ClInclude Include="src\os\windows\present\present.h" />
     <ClInclude Include="src\os\windows\runnable\runnable.h" />
     <ClInclude Include="src\os\windows\sockets\sockets.h" />

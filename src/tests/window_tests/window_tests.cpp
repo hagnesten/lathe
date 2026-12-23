@@ -666,6 +666,67 @@ void tests::wayland_keyboard_types_through_the_compositor_keymap ( check& report
 
 }
 
+void tests::wayland_fingers_and_pens_touch ( check& report ) {
+
+	stock::text folder;
+
+	if ( !window_null_able ( report, folder ) )
+		return;
+
+	os::window* opened = window_null_open ( "Lathe touch", true );
+
+	if ( report.expect ( opened != nullptr, "a window opens on the null compositor" ) ) {
+
+		stock::list < os::event > got;
+		stock::list < os::event > touched;
+		stock::list < stock::text > texts;
+		os::contact finger;
+		os::contact pen;
+
+		finger.id = 3;
+		finger.x = 10.5f;
+		finger.y = 20.0f;
+		os::window_null_contact ( opened, os::event_kind::CONTACT_DOWN, finger );
+		finger.x = 40.25f;
+		os::window_null_contact ( opened, os::event_kind::CONTACT_MOVED, finger );
+		os::window_null_contact ( opened, os::event_kind::CONTACT_UP, finger );
+		os::window_null_contact ( opened, os::event_kind::CONTACT_DOWN, finger );
+		os::window_null_contact ( opened, os::event_kind::CONTACT_CANCELED, finger );
+		pen.tool = os::contact_tool::PEN;
+		pen.x = 70.0f;
+		pen.y = 50.0f;
+		pen.pressure = 0.5f;
+		pen.tilt_x = 30.0f;
+		os::window_null_contact ( opened, os::event_kind::CONTACT_DOWN, pen );
+		pen.pressure = 1.0f;
+		os::window_null_contact ( opened, os::event_kind::CONTACT_MOVED, pen );
+		os::window_null_contact ( opened, os::event_kind::CONTACT_UP, pen );
+		window_null_events ( got, texts );
+
+		for ( const os::event& one : got )
+			if ( one.kind >= os::event_kind::CONTACT_DOWN && one.kind <= os::event_kind::CONTACT_CANCELED )
+				touched.push ( one );
+
+		if ( report.same ( touched.count ( ), 8, "a finger's five steps and a pen's three arrive" ) ) {
+
+			report.expect ( touched [ 0 ].kind == os::event_kind::CONTACT_DOWN && touched [ 0 ].touch.id == 3 && touched [ 0 ].touch.x == 10.5f && touched [ 0 ].touch.y == 20.0f, "the finger lands to a part of a pixel" );
+			report.expect ( touched [ 1 ].kind == os::event_kind::CONTACT_MOVED && touched [ 1 ].touch.x == 40.25f && touched [ 2 ].kind == os::event_kind::CONTACT_UP && touched [ 2 ].touch.x == 40.25f, "it moves, and lifts where it was last" );
+			report.expect ( touched [ 4 ].kind == os::event_kind::CONTACT_CANCELED && touched [ 4 ].touch.id == 3, "the compositor can take it back" );
+			report.expect ( touched [ 5 ].kind == os::event_kind::CONTACT_DOWN && touched [ 5 ].touch.tool == os::contact_tool::PEN && touched [ 5 ].touch.x == 70.0f, "the pen lands" );
+			report.close ( touched [ 5 ].touch.pressure, 0.5, 0.0001, "with half its pressure" );
+			report.expect ( touched [ 5 ].touch.tilt_x == 30.0f && touched [ 5 ].touch.tilt_y == -30.0f, "and leans as far as it is held" );
+			report.expect ( touched [ 6 ].touch.pressure == 1.0f && touched [ 6 ].touch.down && touched [ 7 ].kind == os::event_kind::CONTACT_UP && touched [ 7 ].touch.pressure == 0.0f, "it presses harder and lifts" );
+
+		}
+
+		os::window_close ( opened );
+
+	}
+
+	window_null_done ( report, folder );
+
+}
+
 void tests::wayland_pointer_moves_presses_and_scrolls ( check& report ) {
 
 	stock::text folder;
@@ -805,6 +866,7 @@ void tests::window_tests ( suite& into ) {
 	into.add ( "wayland_window_shows_frames_and_follows_the_compositor", wayland_window_shows_frames_and_follows_the_compositor );
 	into.add ( "wayland_keyboard_types_through_the_compositor_keymap", wayland_keyboard_types_through_the_compositor_keymap );
 	into.add ( "wayland_pointer_moves_presses_and_scrolls", wayland_pointer_moves_presses_and_scrolls );
+	into.add ( "wayland_fingers_and_pens_touch", wayland_fingers_and_pens_touch );
 	into.add ( "window_tests_hold_on_wayland_too", window_tests_hold_on_wayland_too );
 	into.add ( "windows_open_every_time_the_last_one_closed", windows_open_every_time_the_last_one_closed );
 
