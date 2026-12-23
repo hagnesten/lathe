@@ -32,6 +32,7 @@
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
 #include "gui/widgets/viewport/viewport.h"
+#include "world/cells/cells.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "fonts/text/layout/layout.h"
@@ -842,7 +843,7 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 		float turn_y = 0.0f;
 
 		views_scene_handles ( made, in, one, x, y, width, height, handles, turn_x, turn_y );
-		graphics::canvas_line ( paint, ( handles [ 4 ] + handles [ 6 ] ) * 0.5f, ( handles [ 5 ] + handles [ 7 ] ) * 0.5f, turn_x, turn_y, 1.0f, color );
+		graphics::canvas_line ( paint, turn_x + turn_sin * SCENE_HANDLE_REACH, turn_y + turn_cos * SCENE_HANDLE_REACH, turn_x, turn_y, 1.0f, color );
 		graphics::canvas_circle ( paint, turn_x, turn_y, SCENE_HANDLE * 0.75f, color );
 
 		for ( int32_t c = 0; c < 4 && stock::max ( across, up ) * 2.0f >= SCENE_CORNERS_LEAST; c++ )
@@ -1015,7 +1016,36 @@ bool workshop::views_scene_pictured ( const world::world& in, world::entity one 
 
 	play::tiling_map map;
 
-	return ( in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d ) ) || play::tiling_read ( in, one, map );
+	return ( in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d ) ) || ( in.types.ribbon_2d >= 0 && world::world_has ( in, one, in.types.ribbon_2d ) ) || play::tiling_read ( in, one, map );
+
+}
+
+bool workshop::views_scene_ribboned ( const world::world& in, world::entity one, float* half, float* middle ) {
+
+	lathe::outline_2d outline;
+
+	if ( in.types.ribbon_2d < 0 || !world::world_has ( in, one, in.types.ribbon_2d ) || !world::cells_read ( in, one, in.types.outline_2d, outline ) || !outline.count )
+		return false;
+
+	world::placed_transform placed = play::drawing_place ( in, one );
+	lathe::vector2 least = outline.points [ 0 ];
+	lathe::vector2 most = outline.points [ 0 ];
+
+	for ( uint32_t i = 1; i < stock::min < uint32_t > ( outline.count, LATHE_OUTLINE_POINTS ); i++ ) {
+
+		least.x = stock::min ( least.x, outline.points [ i ].x );
+		least.y = stock::min ( least.y, outline.points [ i ].y );
+		most.x = stock::max ( most.x, outline.points [ i ].x );
+		most.y = stock::max ( most.y, outline.points [ i ].y );
+
+	}
+
+	half [ 0 ] = ( most.x - least.x ) * 0.5f;
+	half [ 1 ] = ( most.y - least.y ) * 0.5f;
+	middle [ 0 ] = ( least.x + most.x ) * ( placed.scale.x < 0.0f ? -0.5f : 0.5f );
+	middle [ 1 ] = ( least.y + most.y ) * ( placed.scale.y < 0.0f ? -0.5f : 0.5f );
+
+	return true;
 
 }
 
@@ -1028,7 +1058,7 @@ void workshop::views_scene_extent ( const world::world& in, world::entity one, f
 	middle [ 0 ] = 0.0f;
 	middle [ 1 ] = 0.0f;
 
-	if ( !cell || ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) ) )
+	if ( views_scene_ribboned ( in, one, half, middle ) || !cell || ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) ) )
 		return;
 
 	lathe::sprite_2d look;

@@ -257,10 +257,74 @@ void tests::shell_scene_view_turns_and_sizes ( check& report ) {
 
 }
 
+void tests::shell_scene_view_boxes_what_is_drawn ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+	uint64_t hill = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "position.value", "0 0 0" );
+	workshop::journal_set ( bench.doc, one, "sprite_2d.size", "4 2" );
+	workshop::journal_set ( bench.doc, one, "sprite_2d.pivot", "0 0.5" );
+	workshop::journal_set ( bench.doc, hill, "position.value", "0 -4 0" );
+	workshop::journal_set ( bench.doc, hill, "outline_2d.count", "4" );
+	workshop::journal_set ( bench.doc, hill, "scale.value", "6 1 1" );
+	workshop::journal_set ( bench.doc, hill, "ribbon_2d.width", "0.5" );
+	shell_bench_open ( bench );
+	made.selected = one;
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	if ( !report.expect ( found != nullptr, "the scene view is there" ) )
+		return;
+
+	gui::node view = *found;
+	const double places [ 5 ] [ 2 ] = { { 3.8, 0.9 }, { 0.2, -0.9 }, { -0.4, 0.0 }, { 2.8, -4.3 }, { 2.8, -5.0 } };
+	const uint64_t wanted [ 5 ] = { one, one, 0, hill, 0 };
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		float sx = 0.0f;
+		float sy = 0.0f;
+
+		workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, places [ i ] [ 0 ], places [ i ] [ 1 ], sx, sy );
+		report.same ( static_cast < int64_t > ( workshop::views_scene_pick ( made, bench.game, view.x, view.y, view.width, view.height, sx, sy ) ), static_cast < int64_t > ( wanted [ i ] ), "a click picks what is drawn there, by its size and pivot" );
+
+	}
+
+	world::entity it = world::scenes_find ( bench.game, one );
+	float corners [ 8 ];
+	float turn_x = 0.0f;
+	float turn_y = 0.0f;
+	float cx = 0.0f;
+	float cy = 0.0f;
+	float unit = static_cast < float > ( made.scene.camera.scale );
+	float size [ 3 ] = { };
+
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, cx, cy );
+	workshop::views_scene_handles ( made, bench.game, it, view.x, view.y, view.width, view.height, corners, turn_x, turn_y );
+	report.expect ( stock::abs ( corners [ 0 ] - cx ) < 0.01f && stock::abs ( corners [ 4 ] - cx - 4.0f * unit ) < 0.01f && stock::abs ( corners [ 5 ] - cy + unit ) < 0.01f && turn_x == cx, "the handles stand on the picture's corners, and the turn handle over its pivot" );
+	shell_pointer_held ( made, corners [ 4 ], corners [ 5 ], false, false );
+	shell_pointer_held ( made, corners [ 4 ], corners [ 5 ], true, false );
+	shell_pointer_held ( made, cx + 6.0f * unit, cy - 2.0f * unit, true, false );
+	shell_pointer_held ( made, cx + 6.0f * unit, cy - 2.0f * unit, false, false );
+	it = world::scenes_find ( bench.game, one );
+	stock::bytes_copy ( size, world::world_read ( bench.game, it, bench.game.types.scale ), 12 );
+	report.expect ( size [ 0 ] > 1.49f && size [ 0 ] < 1.51f && size [ 1 ] > 1.99f && size [ 1 ] < 2.01f, "a dragged corner follows the pointer" );
+
+}
+
 void tests::shell_scene_tests ( suite& into ) {
 
 	into.add ( "shell_scene_view_selects_and_moves", shell_scene_view_selects_and_moves );
 	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
+	into.add ( "shell_scene_view_boxes_what_is_drawn", shell_scene_view_boxes_what_is_drawn );
 	into.add ( "shell_scene_view_picks_what_it_draws", shell_scene_view_picks_what_it_draws );
 	into.add ( "shell_scene_view_grid_ends_far_out", shell_scene_view_grid_ends_far_out );
 

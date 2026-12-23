@@ -92,6 +92,8 @@ namespace workshop {
 
 	bool views_scene_pictured ( const world::world& in, world::entity one );
 
+	bool views_scene_ribboned ( const world::world& in, world::entity one, float* half, float* middle );
+
 	void views_scene_extent ( const world::world& in, world::entity one, float* half, float* middle );
 
 	bool views_scene_spot_write ( shell& made, const world::world& in, world::entity one, double lx, double ly, double lz );
