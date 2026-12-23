@@ -1017,6 +1017,7 @@ SOURCES = \
 	src/play/crossing/crossing.cpp \
 	src/play/decals/decals.cpp \
 	src/play/delays/delays.cpp \
+	src/play/depths/depths.cpp \
 	src/play/doll_lines/doll_lines.cpp \
 	src/play/drape_looks/drape_looks.cpp \
 	src/play/draping/draping.cpp \
@@ -1436,6 +1437,7 @@ SOURCES = \
 	src/tests/deduced_tests/deduced_tests.cpp \
 	src/tests/depot_tests/depot_tests.cpp \
 	src/tests/depth_tests/depth_tests.cpp \
+	src/tests/depths_tests/depths_tests.cpp \
 	src/tests/desk_tests/desk_tests.cpp \
 	src/tests/distant_tests/distant_tests.cpp \
 	src/tests/dividing_tests/dividing_tests.cpp \
@@ -1958,6 +1960,7 @@ SOURCES = \
 	src/workshop/fits/fits.cpp \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/fleshing/fleshing.cpp \
+	src/workshop/fronting/fronting.cpp \
 	src/workshop/gathering/gathering.cpp \
 	src/workshop/gauging/gauging.cpp \
 	src/workshop/gestures/gestures.cpp \
@@ -3236,6 +3239,7 @@ HEADERS = \
 	src/play/crossing/crossing.h \
 	src/play/decals/decals.h \
 	src/play/delays/delays.h \
+	src/play/depths/depths.h \
 	src/play/doll_lines/doll_lines.h \
 	src/play/drape_looks/drape_looks.h \
 	src/play/draping/draping.h \
@@ -3670,6 +3674,7 @@ HEADERS = \
 	src/tests/deduced_tests/deduced_tests.h \
 	src/tests/depot_tests/depot_tests.h \
 	src/tests/depth_tests/depth_tests.h \
+	src/tests/depths_tests/depths_tests.h \
 	src/tests/desk_tests/desk_tests.h \
 	src/tests/distant_tests/distant_tests.h \
 	src/tests/dividing_tests/dividing_tests.h \
@@ -4194,6 +4199,7 @@ HEADERS = \
 	src/workshop/fits/fits.h \
 	src/workshop/flattening/flattening.h \
 	src/workshop/fleshing/fleshing.h \
+	src/workshop/fronting/fronting.h \
 	src/workshop/gathering/gathering.h \
 	src/workshop/gauging/gauging.h \
 	src/workshop/gestures/gestures.h \

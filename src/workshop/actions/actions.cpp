@@ -42,6 +42,7 @@
 #include "workshop/making/making.h"
 #include "workshop/placeholding/placeholding.h"
 #include "workshop/splitting/splitting.h"
+#include "workshop/fronting/fronting.h"
 #include "workshop/flattening/flattening.h"
 #include "workshop/editors/editors.h"
 #include "workshop/inking/inking.h"
@@ -968,6 +969,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	placeholding_register ( registry );
 	equipping_register ( registry );
 	splitting_register ( registry );
+	fronting_register ( registry );
 	flattening_register ( registry );
 	editors_register ( registry );
 	inking_register ( registry );

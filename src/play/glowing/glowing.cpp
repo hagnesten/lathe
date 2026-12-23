@@ -58,9 +58,7 @@ void play::glowing_gather ( world::world& in, const drawing_frame& frame, lineup
 
 			lineup_item made;
 
-			made.drawn.one = chunk.ids [ r ];
-			made.drawn.placed = drawing_place ( in, made.drawn.one );
-			made.drawn.key = world::scene_key ( in, made.drawn.one );
+			made.drawn = drawing_item_of ( in, chunk.ids [ r ] );
 
 			for ( int32_t k = 0; k < LINEUP_KINDS; k++ ) {
 

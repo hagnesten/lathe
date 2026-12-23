@@ -3337,6 +3337,9 @@
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\depths">
+      <UniqueIdentifier>{C0A009FB-E49F-CC2C-5D0F-DD3BA2DFBDDE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\doll_lines">
       <UniqueIdentifier>{7FC16B4E-F467-324B-7178-B2B360B25171}</UniqueIdentifier>
     </Filter>
@@ -4752,6 +4755,9 @@
     </Filter>
     <Filter Include="src\tests\depth_tests">
       <UniqueIdentifier>{538F3EA7-71B4-B53B-E12E-B4C7FD37EE95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\depths_tests">
+      <UniqueIdentifier>{3379C23B-E528-214A-CF23-4D4288B21FFF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\desk_tests">
       <UniqueIdentifier>{79D7C578-5CF9-DF4B-2698-9AF6A4F95B79}</UniqueIdentifier>
@@ -6339,6 +6345,9 @@
     </Filter>
     <Filter Include="src\workshop\fleshing">
       <UniqueIdentifier>{F08181AE-FB98-CEC6-2B80-064D9C2A42A8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\fronting">
+      <UniqueIdentifier>{360577C7-4316-B4A1-E300-BC03AE2015B1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\gathering">
       <UniqueIdentifier>{BB2CF858-FC52-5A53-B255-49B33E25BDBC}</UniqueIdentifier>
@@ -9990,6 +9999,9 @@
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\depths\depths.cpp">
+      <Filter>src\play\depths</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\doll_lines\doll_lines.cpp">
       <Filter>src\play\doll_lines</Filter>
     </ClCompile>
@@ -11246,6 +11258,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp">
       <Filter>src\tests\depth_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\depths_tests\depths_tests.cpp">
+      <Filter>src\tests\depths_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp">
       <Filter>src\tests\desk_tests</Filter>
@@ -12812,6 +12827,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\fleshing\fleshing.cpp">
       <Filter>src\workshop\fleshing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\fronting\fronting.cpp">
+      <Filter>src\workshop\fronting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\gathering\gathering.cpp">
       <Filter>src\workshop\gathering</Filter>
@@ -16601,6 +16619,9 @@
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\depths\depths.h">
+      <Filter>src\play\depths</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\doll_lines\doll_lines.h">
       <Filter>src\play\doll_lines</Filter>
     </ClInclude>
@@ -17902,6 +17923,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\depth_tests\depth_tests.h">
       <Filter>src\tests\depth_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\depths_tests\depths_tests.h">
+      <Filter>src\tests\depths_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\desk_tests\desk_tests.h">
       <Filter>src\tests\desk_tests</Filter>
@@ -19474,6 +19498,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\fleshing\fleshing.h">
       <Filter>src\workshop\fleshing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\fronting\fronting.h">
+      <Filter>src\workshop\fronting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\gathering\gathering.h">
       <Filter>src\workshop\gathering</Filter>

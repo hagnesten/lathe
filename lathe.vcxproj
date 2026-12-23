@@ -984,6 +984,7 @@
     <ClCompile Include="src\play\crossing\crossing.cpp" />
     <ClCompile Include="src\play\decals\decals.cpp" />
     <ClCompile Include="src\play\delays\delays.cpp" />
+    <ClCompile Include="src\play\depths\depths.cpp" />
     <ClCompile Include="src\play\doll_lines\doll_lines.cpp" />
     <ClCompile Include="src\play\drape_looks\drape_looks.cpp" />
     <ClCompile Include="src\play\draping\draping.cpp" />
@@ -1403,6 +1404,7 @@
     <ClCompile Include="src\tests\deduced_tests\deduced_tests.cpp" />
     <ClCompile Include="src\tests\depot_tests\depot_tests.cpp" />
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp" />
+    <ClCompile Include="src\tests\depths_tests\depths_tests.cpp" />
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp" />
     <ClCompile Include="src\tests\distant_tests\distant_tests.cpp" />
     <ClCompile Include="src\tests\dividing_tests\dividing_tests.cpp" />
@@ -1925,6 +1927,7 @@
     <ClCompile Include="src\workshop\fits\fits.cpp" />
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
     <ClCompile Include="src\workshop\fleshing\fleshing.cpp" />
+    <ClCompile Include="src\workshop\fronting\fronting.cpp" />
     <ClCompile Include="src\workshop\gathering\gathering.cpp" />
     <ClCompile Include="src\workshop\gauging\gauging.cpp" />
     <ClCompile Include="src\workshop\gestures\gestures.cpp" />
@@ -3189,6 +3192,7 @@
     <ClInclude Include="src\play\crossing\crossing.h" />
     <ClInclude Include="src\play\decals\decals.h" />
     <ClInclude Include="src\play\delays\delays.h" />
+    <ClInclude Include="src\play\depths\depths.h" />
     <ClInclude Include="src\play\doll_lines\doll_lines.h" />
     <ClInclude Include="src\play\drape_looks\drape_looks.h" />
     <ClInclude Include="src\play\draping\draping.h" />
@@ -3623,6 +3627,7 @@
     <ClInclude Include="src\tests\deduced_tests\deduced_tests.h" />
     <ClInclude Include="src\tests\depot_tests\depot_tests.h" />
     <ClInclude Include="src\tests\depth_tests\depth_tests.h" />
+    <ClInclude Include="src\tests\depths_tests\depths_tests.h" />
     <ClInclude Include="src\tests\desk_tests\desk_tests.h" />
     <ClInclude Include="src\tests\distant_tests\distant_tests.h" />
     <ClInclude Include="src\tests\dividing_tests\dividing_tests.h" />
@@ -4147,6 +4152,7 @@
     <ClInclude Include="src\workshop\fits\fits.h" />
     <ClInclude Include="src\workshop\flattening\flattening.h" />
     <ClInclude Include="src\workshop\fleshing\fleshing.h" />
+    <ClInclude Include="src\workshop\fronting\fronting.h" />
     <ClInclude Include="src\workshop\gathering\gathering.h" />
     <ClInclude Include="src\workshop\gauging\gauging.h" />
     <ClInclude Include="src\workshop\gestures\gestures.h" />

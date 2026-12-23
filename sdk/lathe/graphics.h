@@ -593,6 +593,16 @@ namespace lathe {
 
 	};
 
+	struct order_2d {
+
+		int32_t layer = 0;
+		vector2 axis;
+		vector2 foot;
+		bool together = false;
+		bool spare [ 3 ] = { };
+
+	};
+
 	enum grid_2d_kind : uint32_t {
 
 		GRID_2D_SQUARE = 0,

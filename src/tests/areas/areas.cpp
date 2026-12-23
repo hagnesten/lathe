@@ -80,6 +80,7 @@
 #include "tests/deduced_tests/deduced_tests.h"
 #include "tests/depot_tests/depot_tests.h"
 #include "tests/depth_tests/depth_tests.h"
+#include "tests/depths_tests/depths_tests.h"
 #include "tests/desk_tests/desk_tests.h"
 #include "tests/distant_tests/distant_tests.h"
 #include "tests/dividing_tests/dividing_tests.h"
@@ -616,6 +617,7 @@ void tests::areas_add ( suite& into ) {
 	deduced_tests ( into );
 	depot_tests ( into );
 	depth_tests ( into );
+	depths_tests ( into );
 	desk_tests ( into );
 	distant_tests ( into );
 	dividing_tests ( into );

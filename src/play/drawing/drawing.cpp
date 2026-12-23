@@ -618,6 +618,19 @@ play::drawing_camera play::drawing_camera_read ( const world::world& in, world::
 
 }
 
+play::drawing_item play::drawing_item_of ( const world::world& in, world::entity one ) {
+
+	drawing_item made;
+
+	made.one = one;
+	made.placed = drawing_place ( in, one );
+	made.key = world::scene_key ( in, one );
+	made.depth = depths_of ( in, one, made.placed, made.key );
+
+	return made;
+
+}
+
 float play::drawing_turn ( const stock::quaternion& rotation ) {
 
 	return 2.0f * stock::atan2 ( rotation.z, rotation.w );

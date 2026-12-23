@@ -63,7 +63,7 @@ void play::lineup_update ( lineup_state& state, world::world& in, const drawing_
 
 	if ( held ) {
 
-		held_moved = held_moved || world::transforms_any_touched ( in, since );
+		held_moved = held_moved || world::transforms_any_touched ( in, since ) || depths_touched ( in, since );
 		state.held_blending = in.smooth && ( in.smooth->edition != in.edition || world::transforms_any_touched ( in, in.smooth->tick ) );
 
 	}
@@ -116,6 +116,7 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 		mine.known = true;
 		mine.held = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
 		mine.entry = world::table_column_of ( rows, in.types.scene_entry );
+		mine.order = world::table_column_of ( rows, in.types.order_2d );
 
 		for ( int32_t k = 0; k < LINEUP_KINDS; k++ ) {
 
@@ -149,7 +150,7 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 
 		auto touched = [ & ] ( uint64_t since ) {
 
-			bool found = world::transforms_touched ( in, rows, place, since ) || ( mine.entry != TABLE_NO_COLUMN && place.written [ mine.entry ] >= since );
+			bool found = world::transforms_touched ( in, rows, place, since ) || ( mine.entry != TABLE_NO_COLUMN && place.written [ mine.entry ] >= since ) || ( mine.order != TABLE_NO_COLUMN && place.written [ mine.order ] >= since );
 
 			for ( int32_t k = 0; k < LINEUP_KINDS; k++ )
 				found = found || ( mine.shows [ k ] != TABLE_NO_COLUMN && place.written [ mine.shows [ k ] ] >= since );
@@ -209,9 +210,7 @@ void play::lineup_row ( lineup_state& state, const world::world& in, int32_t kin
 	lineup_fresh made;
 	lineup_item& item = made.item;
 
-	item.drawn.one = one;
-	item.drawn.placed = drawing_place ( in, one );
-	item.drawn.key = world::scene_key ( in, one );
+	item.drawn = drawing_item_of ( in, one );
 	item.drawn.tiles = kind == LINEUP_TILES;
 	item.drawn.sprite = kind == LINEUP_SPRITE;
 	item.drawn.grains = kind == LINEUP_GRAINS;
@@ -234,7 +233,7 @@ void play::lineup_row ( lineup_state& state, const world::world& in, int32_t kin
 
 	lineup_item& old = state.items [ at ];
 
-	if ( old.drawn.placed.position.z != item.drawn.placed.position.z || old.drawn.key != item.drawn.key ) {
+	if ( depths_compare ( old.drawn.depth, item.drawn.depth ) != 0 ) {
 
 		old.gone = true;
 		state.first_gone = stock::min ( state.first_gone, at );
@@ -314,16 +313,9 @@ int32_t play::lineup_name ( lineup_state& state, const char* path, int32_t guess
 
 bool play::lineup_before ( const lineup_item& a, const lineup_item& b ) {
 
-	if ( a.drawn.placed.position.z != b.drawn.placed.position.z )
-		return a.drawn.placed.position.z < b.drawn.placed.position.z;
+	int32_t way = depths_compare ( a.drawn.depth, b.drawn.depth );
 
-	if ( a.drawn.key != b.drawn.key )
-		return a.drawn.key < b.drawn.key;
-
-	if ( a.drawn.one.index != b.drawn.one.index )
-		return a.drawn.one.index < b.drawn.one.index;
-
-	return drawing_rank ( a.drawn ) < drawing_rank ( b.drawn );
+	return way != 0 ? way < 0 : drawing_rank ( a.drawn ) < drawing_rank ( b.drawn );
 
 }
 

@@ -27,6 +27,19 @@ The engine draws scene entities itself, so a scene made in the editor shows in t
 
 The engine system `lathe_draw_shapes` runs first in the draw phase, so game code draws over it. It places every entity with a `shape_2d` or a `sprite_2d` by its world transform: its position, `rotation_2d` and `scale` combined with its parents', so a child turns and grows with its parent. The size is the scale in units, one by default. Shapes and sprites are drawn together from the deepest `position` z to the nearest, and by stable id where the depth is the same, the shape first when one entity has both. Sprite pictures are read at their full size once and kept; a sheet's cells are cut from it by `frame`. To animate a sprite, add a `flipbook` beside it: `first` and `count` name the run of cells, `rate` how many a second, `loop` whether it starts over (on) or holds its last cell, `playing` whether `time` moves on. The built-in tick system `lathe_animate` adds the tick's step to `time` and sets the sprite's `frame` to `first` plus `time` times `rate`, wrapped by `count`, so animation stays in step with the simulation and replays the same. A sprite with a `skin_2d` is drawn as a mesh bent by bones instead ([animation.md](animation.md#skins)).
 
+### Draw order
+
+An `order_2d` changes where an entity, and everything under it, draws among the shapes, sprites, tile maps and grains of a scene:
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `layer` | 0 | higher layers draw over lower ones, whatever their depth; a child's layer adds to its parents' |
+| `axis` | 0 0 | among things as deep, what lies farther this way draws behind: 0 1 puts what stands lower on the screen in front, as in a game seen from above; the nearest parent that sets one gives it to all under it |
+| `foot` | 0 0 | the point the axis goes by, from the entity's place: for a tall tree whose place is its middle, the bottom of its trunk |
+| `together` | off | draws the entity and all under it as one, with nothing else in between; layers and depths inside order only the group |
+
+So the order is by layer, then by depth, then along the axis, then by stable id. A yard of trees and people needs one `order_2d` with `axis` 0 1 on the entity that holds them all, and `together` on each figure made of several sprites. "Draw one layer nearer" and "Draw one layer farther" in the Entity menu (`entity_front`, `entity_behind`) move the selection a layer. A click in the 2D scene view picks what draws on top by the same order, and a [flood light](#flood-light) sees it too. Ropes draw over all of it.
+
 The sorted list of shapes and sprites is kept from frame to frame. A frame looks again only at entities stored together with one that was written to, sorts only those whose depth or id changed, and sends the graphics card only the sprites that look different, so a scene that holds still costs almost nothing however many sprites it has, and a moving camera adds nothing. Neighbors in the drawing order that share a picture and `smooth` are drawn in one call; sprites taking turns between pictures at one depth need one call each, so put them on one sheet or on depths of their own. When a scene has 2D lights and any sprite in it has `normals`, every sprite is sent each frame instead.
 
 The view is centered on the `camera_2d` entity with the smallest stable id, or the one its [`shot`](#several-cameras) puts first, and fits its `height` to the view's height; with no camera, the origin is the middle and ten units fill the height. Game code sees both as `lathe::shape_2d` and `lathe::camera_2d` ([sdk.md](scripting.md)).

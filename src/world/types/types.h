@@ -435,6 +435,7 @@ namespace world {
 		int32_t flood_2d = TYPES_NONE;
 		int32_t grains_2d = TYPES_NONE;
 		int32_t pour_2d = TYPES_NONE;
+		int32_t order_2d = TYPES_NONE;
 
 	};
 

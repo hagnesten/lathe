@@ -53,6 +53,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::order_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::order_2d, layer, .tip = "Higher layers draw over lower ones, whatever their depth; it adds to the layers of the parents" ),
+		ROWS_FIELD ( lathe::order_2d, axis, .tip = "What lies farther this way draws behind, among things as deep: 0, 1 puts what stands lower in front; 0, 0 is off" ),
+		ROWS_FIELD ( lathe::order_2d, foot, .tip = "The point the axis goes by, from the entity's place, such as the feet of a figure" ),
+		ROWS_FIELD ( lathe::order_2d, together, .tip = "Draws this entity and all under it as one, with nothing else in between" ),
+		ROWS_FIELD ( lathe::order_2d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::flipbook > [ ] = {
 
 		ROWS_FIELD ( lathe::flipbook, first ),

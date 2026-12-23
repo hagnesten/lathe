@@ -665,21 +665,13 @@ void workshop::views_scene_order ( const shell& made, const world::world& in, st
 		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || hiding_hidden ( made.hiding, in, one ) )
 			continue;
 
-		play::drawing_item item;
-
-		item.one = one;
-		item.placed = play::drawing_place ( in, one );
-		item.key = world::scene_key ( in, one );
-		out.push ( item );
+		out.push ( play::drawing_item_of ( in, one ) );
 
 	}
 
 	stock::sort_stable ( out, [ ] ( const play::drawing_item& a, const play::drawing_item& b ) {
 
-		if ( a.placed.position.z != b.placed.position.z )
-			return a.placed.position.z < b.placed.position.z;
-
-		return a.key < b.key;
+		return play::depths_compare ( a.depth, b.depth ) < 0;
 
 	} );
 

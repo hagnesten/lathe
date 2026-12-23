@@ -55,6 +55,7 @@ namespace play {
 		bool held = false;
 		int32_t shows [ LINEUP_KINDS ] = { };
 		int32_t entry = TABLE_NO_COLUMN;
+		int32_t order = TABLE_NO_COLUMN;
 		stock::list < lineup_chunk > chunks;
 
 	};

@@ -8,6 +8,7 @@
 #include "world/ramps/ramps.h"
 #include "code/loader/host/host.h"
 #include "graphics/canvas/canvas.h"
+#include "play/depths/depths.h"
 
 #define DRAWING_SYSTEM "lathe_draw_shapes"
 #define DRAWING_MESHES_SYSTEM "lathe_draw_meshes"
@@ -90,6 +91,7 @@ namespace play {
 		world::entity one;
 		world::placed_transform placed;
 		uint64_t key = 0;
+		depths_place depth;
 		bool sprite = false;
 		bool tiles = false;
 		bool grains = false;
@@ -125,6 +127,8 @@ namespace play {
 	drawing_camera drawing_find_camera ( world::world& in, float width, float height );
 
 	drawing_camera drawing_camera_read ( const world::world& in, world::entity one, float width, float height );
+
+	drawing_item drawing_item_of ( const world::world& in, world::entity one );
 
 	float drawing_turn ( const stock::quaternion& rotation );
 
