@@ -3,6 +3,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
@@ -148,6 +149,35 @@ void workshop::arranging_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = arranging_tool_size
+		},
+		{
+			.name = "tool_axes",
+			.title = "Own axes",
+			.shape = gui::glyph::BOX,
+			.description = "Lines the move and turn handles of the 3D scene view up with the world, or with the selected entity's own turn. Left out, axes changes to the other one. The size handles always follow the entity's own axes.",
+			.menu = "Edit/Own axes",
+			.shortcut = "X",
+			.keywords = "local world space orientation handle gizmo",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_tool_axes,
+			.arguments = { { .name = "axes", .kind = argument_kind::CHOICE, .tip = "The other one when left out", .choices = "world own" } }
+		},
+		{
+			.name = "tool_snap",
+			.title = "Snapping",
+			.shape = gui::glyph::RULER,
+			.description = "Sets the steps the handles of the 3D scene view snap to, and whether they snap without Ctrl held. When they always snap, Ctrl drags freely instead. What is left out stays as it is.",
+			.keywords = "grid increment step angle handle gizmo",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_tool_snap,
+			.arguments = {
+				{ .name = "always", .kind = argument_kind::TRUTH, .tip = "true snaps without Ctrl held" },
+				{ .name = "move", .kind = argument_kind::NUMBER, .tip = "Units a move snaps to", .least = ARRANGING_STEP_LEAST, .most = ARRANGING_STEP_MOST },
+				{ .name = "turn", .kind = argument_kind::NUMBER, .tip = "Degrees a turn snaps to", .least = ARRANGING_STEP_LEAST, .most = 180.0 },
+				{ .name = "size", .kind = argument_kind::NUMBER, .tip = "The step a size snaps to, where 1 is the size it was made at", .least = ARRANGING_STEP_LEAST, .most = ARRANGING_STEP_MOST }
+			}
 		},
 		{
 			.name = "view_frame",
@@ -340,6 +370,41 @@ bool workshop::arranging_tool ( action_context& at, handle_tool tool, action_res
 
 	at.handles->tool = tool;
 	out.message = stock::text ( names [ static_cast < int32_t > ( tool ) ] );
+
+	return true;
+
+}
+
+bool workshop::arranging_tool_axes ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text axes = stock::text ( given.get ( "axes" ) );
+
+	at.handles->own = axes.empty ( ) ? !at.handles->own : axes == "own";
+	out.message = stock::text ( at.handles->own ? "the handles follow the entity's own axes" : "the handles follow the world's axes" );
+
+	return true;
+
+}
+
+bool workshop::arranging_tool_snap ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* names [ 3 ] = { "move", "turn", "size" };
+	double* steps [ 3 ] = { &at.handles->move_step, &at.handles->turn_step, &at.handles->size_step };
+	stock::text always = stock::text ( given.get ( "always" ) );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		stock::text typed = stock::text ( given.get ( names [ i ] ) );
+
+		if ( !typed.empty ( ) )
+			stock::scan_real ( typed.get ( ), typed.size ( ), *steps [ i ] );
+
+	}
+
+	if ( !always.empty ( ) )
+		at.handles->snap = always == "true";
+
+	out.message = stock::writer ( ).add ( at.handles->snap ? "snapping always, moves by " : "snapping with Ctrl, moves by " ).real ( *steps [ 0 ] ).add ( ", turns by " ).real ( *steps [ 1 ] ).add ( " degrees and sizes by " ).real ( *steps [ 2 ] ).take ( );
 
 	return true;
 

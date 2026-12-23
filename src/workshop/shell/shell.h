@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
+#include "workshop/latching/latching.h"
 #include "workshop/calling/calling.h"
 #include "workshop/hiding/hiding.h"
 #include "workshop/shelving/shelving.h"
@@ -253,6 +254,8 @@ namespace workshop {
 		space_drag lifting;
 		handle_drag handling;
 		handle_part hot = handle_part::NONE;
+		bool cornering = false;
+		double corner [ 3 ] = { 0.0, 0.0, 0.0 };
 		grip_drag gripping;
 		int32_t grip_hot = -1;
 		bool panning = false;
@@ -527,6 +530,7 @@ namespace workshop {
 		graphics::scene_keep space_kept;
 		rehearsal rehearsals [ REHEARSALS ];
 		handle_choice handles;
+		latch_shelf latches;
 		dock_layout layout;
 		dock_drag dragging;
 		stock::list < dock_place > places;

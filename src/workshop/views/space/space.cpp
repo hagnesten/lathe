@@ -14,6 +14,7 @@
 #include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
 #include "play/take_lines/take_lines.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/grips/grips.h"
@@ -638,7 +639,18 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 				}
 
-				handling_draw ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, placed, made.scene.handling.id ? made.scene.handling.part : made.scene.hot, view.over_items, view.over_lines );
+				if ( made.scene.cornering || ( made.scene.handling.id && made.scene.handling.latched ) ) {
+
+					handle_view seen = views_space_view ( made.scene.orbit, x, y, width, height );
+					const double* corner = made.scene.cornering ? made.scene.corner : made.scene.handling.latch;
+					float mark [ 4 ] = { };
+
+					handling_color ( handle_part::ALL, handle_part::ALL, 1.0f, mark );
+					handling_block ( eye, corner, stock::quaternion ( ), handling_arm ( seen, corner ) * SPACE_CORNER, mark, graphics::solid::CUBE, view.over_items );
+
+				}
+
+				handling_draw ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, placed, made.scene.handling.id ? made.scene.handling.part : made.scene.hot, view.over_items, view.over_lines );
 
 			}
 
@@ -651,6 +663,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	if ( in )
 		views_grips_draw ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), paint );
+
+	if ( made.scene.handling.id && made.scene.handling.moved )
+		views_scene_tag ( made, paint, views_space_amount ( made.scene.handling ).get ( ), made.ui.pointer.x + SPACE_TAG_GAP, made.ui.pointer.y - SPACE_TAG_GAP, x + width );
 
 	if ( made.profiling.overlay_scene )
 		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );
@@ -730,7 +745,25 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 	bool solid = false;
 
 	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) && !views_doll_scene ( made, *in, fitting ) )
-		made.scene.hot = handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, play::drawing_place ( *in, chosen ), px, py );
+		made.scene.hot = handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, play::drawing_place ( *in, chosen ), px, py );
+
+	made.scene.cornering = false;
+	views_space_latches ( made );
+
+	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && made.handles.tool == handle_tool::MOVE && views_space_key ( ui.pointer, 'V' ) && !views_doll_scene ( made, *in, fitting ) ) {
+
+		latch_spot spot;
+		float reach = LATCHING_GRAB;
+
+		if ( latching_corner ( made.latches, *in, chosen, views_space_view ( made.scene.orbit, x, y, width, height ), px, py, reach, spot ) ) {
+
+			made.scene.hot = handle_part::ALL;
+			made.scene.cornering = true;
+			stock::bytes_copy ( made.scene.corner, spot.at, sizeof ( spot.at ) );
+
+		}
+
+	}
 
 	if ( !views_grips_move ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), over ) )
 		views_space_move ( made, *in, x, y, width, height );
@@ -804,7 +837,7 @@ void workshop::views_space_fly ( shell& made, const gui::pointer_state& pointer 
 	stock::vector3 way;
 	auto held = [ & ] ( char letter ) {
 
-		return ( ( pointer.letters >> ( letter - 'A' ) ) & 1u ) != 0;
+		return views_space_key ( pointer, letter );
 
 	};
 
@@ -903,7 +936,16 @@ bool workshop::views_space_grab ( shell& made, const world::world& in, const han
 	drag.turned = placed.rotation;
 	drag.from_x = px;
 	drag.from_y = py;
+	drag.hand_x = px;
+	drag.hand_y = py;
+	drag.seen_x = px;
+	drag.seen_y = py;
+	drag.frame = handling_frame ( drag.tool, made.handles.own, placed );
+	drag.cornered = made.scene.cornering;
 	drag.last_angle = handling_angle ( view, drag.center, px, py );
+
+	if ( drag.cornered )
+		drag.corner = { static_cast < float > ( made.scene.corner [ 0 ] - drag.center [ 0 ] ), static_cast < float > ( made.scene.corner [ 1 ] - drag.center [ 1 ] ), static_cast < float > ( made.scene.corner [ 2 ] - drag.center [ 2 ] ) };
 
 	if ( above.valid ( ) ) {
 
@@ -914,7 +956,7 @@ bool workshop::views_space_grab ( shell& made, const world::world& in, const han
 
 	}
 
-	if ( drag.tool == handle_tool::MOVE && !handling_point ( view, drag.part, drag.center, px, py, drag.grabbed ) )
+	if ( drag.tool == handle_tool::MOVE && !handling_point ( view, drag.part, drag.frame, drag.center, px, py, drag.grabbed ) )
 		return false;
 
 	made.scene.handling = drag;
@@ -923,14 +965,109 @@ bool workshop::views_space_grab ( shell& made, const world::world& in, const han
 
 }
 
-void workshop::views_space_steer ( shell& made, const handle_view& view, float px, float py, bool snap ) {
+bool workshop::views_space_key ( const gui::pointer_state& pointer, char letter ) {
+
+	return ( ( pointer.letters >> ( letter - 'A' ) ) & 1u ) != 0;
+
+}
+
+stock::text workshop::views_space_amount ( const handle_drag& drag ) {
+
+	const char* names [ 3 ] = { "X ", "Y ", "Z " };
+	stock::writer made;
+	bool first = true;
+
+	if ( drag.tool == handle_tool::TURN ) {
+
+		int32_t index = stock::max ( handling_index ( drag.part ), 0 );
+
+		return made.add ( names [ index ] ).fixed ( drag.amount [ index ], 1 ).add ( " degrees" ).take ( );
+
+	}
+
+	for ( int32_t a = 0; a < 3; a++ ) {
+
+		if ( !handling_along ( drag.part, a ) )
+			continue;
+
+		made.add ( first ? "" : "  " ).add ( names [ a ] ).fixed ( drag.amount [ a ], 3 );
+		first = false;
+
+	}
+
+	return made.take ( );
+
+}
+
+void workshop::views_space_latches ( shell& made ) {
+
+	latching_root ( made.latches, made.at && made.at->game ? browsing_root ( *made.at->game ) : stock::text ( ) );
+
+}
+
+bool workshop::views_space_latch ( shell& made, const world::world& in, const handle_view& view, float px, float py, stock::vector3& shift ) {
+
+	handle_drag& drag = made.scene.handling;
+	const gui::pointer_state& pointer = made.ui.pointer;
+	world::entity one = world::scenes_find ( in, drag.id );
+	latch_spot spot;
+
+	if ( views_space_key ( pointer, 'V' ) ) {
+
+		if ( !drag.cornered ) {
+
+			world::placed_transform placed = play::drawing_place ( in, one );
+			float reach = LATCHING_FAR;
+
+			if ( !latching_corner ( made.latches, in, one, view, px, py, reach, spot ) )
+				return false;
+
+			drag.corner = { static_cast < float > ( spot.at [ 0 ] - placed.position.x ), static_cast < float > ( spot.at [ 1 ] - placed.position.y ), static_cast < float > ( spot.at [ 2 ] - placed.position.z ) };
+			drag.cornered = true;
+
+		}
+
+		if ( !latching_corner_near ( made.latches, in, made.doc->scene, one, view, px, py, spot ) )
+			return false;
+
+		shift = stock::vector3 { static_cast < float > ( spot.at [ 0 ] - drag.center [ 0 ] ), static_cast < float > ( spot.at [ 1 ] - drag.center [ 1 ] ), static_cast < float > ( spot.at [ 2 ] - drag.center [ 2 ] ) } - drag.corner;
+		shift = handling_held ( drag.part, drag.frame, shift );
+
+	} else {
+
+		double from [ 3 ] = { };
+		stock::vector3 toward;
+
+		handling_ray ( view, px, py, from, toward );
+
+		if ( !pointer.control || !pointer.shift || drag.part != handle_part::ALL || !latching_surface ( made.latches, in, made.doc->scene, one, from, toward, spot ) )
+			return false;
+
+		handling_offset ( spot.at, spot.normal, latching_foot ( made.latches, in, one, spot.normal ), from );
+		shift = { static_cast < float > ( from [ 0 ] - drag.center [ 0 ] ), static_cast < float > ( from [ 1 ] - drag.center [ 1 ] ), static_cast < float > ( from [ 2 ] - drag.center [ 2 ] ) };
+
+	}
+
+	stock::bytes_copy ( drag.latch, spot.at, sizeof ( spot.at ) );
+
+	return true;
+
+}
+
+void workshop::views_space_steer ( shell& made, const world::world& in, const handle_view& view, float px, float py, bool snap ) {
 
 	handle_drag& drag = made.scene.handling;
 	bool far = stock::abs ( px - drag.from_x ) + stock::abs ( py - drag.from_y ) >= SPACE_DRAG_START;
+	bool slow = made.ui.pointer.shift && !made.ui.pointer.control;
 	int32_t index = handling_index ( drag.part );
 	stock::writer value;
 	const char* field = "position.value";
 	const char* title = "Move entity";
+
+	drag.hand_x += ( px - drag.seen_x ) * ( slow ? HANDLING_SLOW : 1.0f );
+	drag.hand_y += ( py - drag.seen_y ) * ( slow ? HANDLING_SLOW : 1.0f );
+	drag.seen_x = px;
+	drag.seen_y = py;
 
 	if ( !far && !drag.moved )
 		return;
@@ -938,33 +1075,54 @@ void workshop::views_space_steer ( shell& made, const handle_view& view, float p
 	if ( drag.tool == handle_tool::MOVE ) {
 
 		double now [ 3 ] = { };
+		stock::vector3 shift;
 
-		if ( !handling_point ( view, drag.part, drag.center, px, py, now ) )
-			return;
+		drag.latched = views_space_latch ( made, in, view, px, py, shift );
 
-		stock::vector3 shift = { static_cast < float > ( now [ 0 ] - drag.grabbed [ 0 ] ), static_cast < float > ( now [ 1 ] - drag.grabbed [ 1 ] ), static_cast < float > ( now [ 2 ] - drag.grabbed [ 2 ] ) };
+		if ( !drag.latched ) {
+
+			if ( !handling_point ( view, drag.part, drag.frame, drag.center, drag.hand_x, drag.hand_y, now ) )
+				return;
+
+			shift = { static_cast < float > ( now [ 0 ] - drag.grabbed [ 0 ] ), static_cast < float > ( now [ 1 ] - drag.grabbed [ 1 ] ), static_cast < float > ( now [ 2 ] - drag.grabbed [ 2 ] ) };
+
+			if ( snap ) {
+
+				stock::vector3 stepped;
+
+				for ( int32_t a = 0; a < 3; a++ ) {
+
+					stock::vector3 axis = handling_axis ( a, drag.frame );
+					double start = made.handles.own ? 0.0 : drag.center [ a ];
+
+					if ( handling_along ( drag.part, a ) )
+						stepped = stepped + axis * static_cast < float > ( views_scene_snap ( start + static_cast < double > ( stock::dot ( shift, axis ) ), made.handles.move_step ) - start );
+
+				}
+
+				shift = stepped;
+
+			}
+
+		}
+
 		stock::vector3 inner = stock::rotate ( stock::conjugate ( drag.parent_turn ), shift );
 		const float sizes [ 3 ] = { drag.parent_scale.x, drag.parent_scale.y, drag.parent_scale.z };
 		const float moves [ 3 ] = { inner.x, inner.y, inner.z };
 		const double starts [ 3 ] = { drag.local.position.x, drag.local.position.y, drag.local.position.z };
-		double placed [ 3 ] = { };
 
 		for ( int32_t a = 0; a < 3; a++ ) {
 
-			bool along = drag.part == handle_part::ALL || ( index >= 0 && ( drag.part == handle_part::X || drag.part == handle_part::Y || drag.part == handle_part::Z ? a == index : a != index ) );
-
-			placed [ a ] = starts [ a ] + static_cast < double > ( sizes [ a ] != 0.0f ? moves [ a ] / sizes [ a ] : moves [ a ] );
-			placed [ a ] = snap && along ? views_scene_snap ( placed [ a ], HANDLING_MOVE_SNAP ) : stock::round ( placed [ a ] * 1000.0 ) / 1000.0;
-			value.fixed ( placed [ a ], 3 );
+			drag.amount [ a ] = stock::dot ( shift, handling_axis ( a, drag.frame ) );
+			value.fixed ( starts [ a ] + static_cast < double > ( sizes [ a ] != 0.0f ? moves [ a ] / sizes [ a ] : moves [ a ] ), 3 );
 
 			if ( a < 2 )
 				value.letter ( ' ' );
 
 		}
-
 	} else if ( drag.tool == handle_tool::TURN ) {
 
-		float angle = handling_angle ( view, drag.center, px, py );
+		float angle = handling_angle ( view, drag.center, drag.hand_x, drag.hand_y );
 		float step = angle - drag.last_angle;
 
 		if ( step > stock::pi_float )
@@ -975,11 +1133,13 @@ void workshop::views_space_steer ( shell& made, const handle_view& view, float p
 		drag.swept += step;
 		drag.last_angle = angle;
 
-		stock::vector3 axis = handling_axis ( index, stock::quaternion ( ) );
+		stock::vector3 axis = handling_axis ( index, drag.frame );
 		float total = -drag.swept * handling_side ( view, drag.center, axis );
 
 		if ( snap )
-			total = static_cast < float > ( views_scene_snap ( static_cast < double > ( total ), static_cast < double > ( HANDLING_TURN_SNAP * stock::radians_per_degree_float ) ) );
+			total = static_cast < float > ( views_scene_snap ( static_cast < double > ( total ), made.handles.turn_step * static_cast < double > ( stock::radians_per_degree_float ) ) );
+
+		drag.amount [ index ] = total / stock::radians_per_degree_float;
 
 		stock::quaternion turned = stock::normalize ( stock::axis_angle ( axis, total ) * drag.turned );
 		stock::quaternion inner = stock::normalize ( stock::conjugate ( drag.parent_turn ) * turned );
@@ -990,7 +1150,7 @@ void workshop::views_space_steer ( shell& made, const handle_view& view, float p
 
 	} else {
 
-		float factor = 1.0f + ( ( px - drag.from_x ) - ( py - drag.from_y ) ) / HANDLING_ARM;
+		float factor = 1.0f + ( ( drag.hand_x - drag.from_x ) - ( drag.hand_y - drag.from_y ) ) / HANDLING_ARM;
 
 		if ( drag.part != handle_part::ALL ) {
 
@@ -1010,7 +1170,7 @@ void workshop::views_space_steer ( shell& made, const handle_view& view, float p
 			if ( span < 1.0f )
 				return;
 
-			factor = 1.0f + ( ( px - drag.from_x ) * ( tx - cx ) + ( py - drag.from_y ) * ( ty - cy ) ) / ( span * span );
+			factor = 1.0f + ( ( drag.hand_x - drag.from_x ) * ( tx - cx ) + ( drag.hand_y - drag.from_y ) * ( ty - cy ) ) / ( span * span );
 
 		}
 
@@ -1023,11 +1183,12 @@ void workshop::views_space_steer ( shell& made, const handle_view& view, float p
 				float sign = sizes [ a ] < 0.0f ? -1.0f : 1.0f;
 				float size = stock::abs ( sizes [ a ] ) * factor;
 
-				size = snap ? static_cast < float > ( views_scene_snap ( static_cast < double > ( size ), static_cast < double > ( HANDLING_SIZE_SNAP ) ) ) : size;
-				sizes [ a ] = sign * stock::max ( size, snap ? HANDLING_SIZE_SNAP : HANDLING_SIZE_LEAST );
+				size = snap ? static_cast < float > ( views_scene_snap ( static_cast < double > ( size ), made.handles.size_step ) ) : size;
+				sizes [ a ] = sign * stock::max ( size, snap ? static_cast < float > ( made.handles.size_step ) : HANDLING_SIZE_LEAST );
 
 			}
 
+			drag.amount [ a ] = sizes [ a ];
 			value.fixed ( sizes [ a ], 3 );
 
 			if ( a < 2 )
@@ -1103,7 +1264,7 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 		started = false;
 
 	if ( made.scene.handling.id && ui.pointer.down && !made.play.playing )
-		views_space_steer ( made, seen, px, py, ui.pointer.control );
+		views_space_steer ( made, in, seen, px, py, ui.pointer.control != made.handles.snap );
 
 	if ( made.scene.handling.id && !ui.pointer.down ) {
 
@@ -1249,6 +1410,12 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		for ( int32_t i = 0; i < 3; i++ )
 			if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], made.handles.tool == static_cast < handle_tool > ( i ) ) )
 				shell_act ( made, actions [ i ] );
+
+		if ( views_space_tool_button ( made, "Own axes", "tool_axes", gui::glyph::BOX, made.handles.own ) )
+			shell_act ( made, "tool_axes" );
+
+		if ( views_space_tool_button ( made, "Snap", "tool_snap", gui::glyph::RULER, made.handles.snap ) )
+			shell_act ( made, made.handles.snap ? "tool_snap always=false" : "tool_snap always=true" );
 
 	} else {
 

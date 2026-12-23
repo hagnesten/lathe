@@ -83,9 +83,32 @@ int32_t workshop::handling_index ( handle_part part ) {
 
 }
 
-stock::quaternion workshop::handling_frame ( handle_tool tool, const world::placed_transform& placed ) {
+stock::quaternion workshop::handling_frame ( handle_tool tool, bool own, const world::placed_transform& placed ) {
 
-	return tool == handle_tool::SIZE ? placed.rotation : stock::quaternion ( );
+	return own || tool == handle_tool::SIZE ? placed.rotation : stock::quaternion ( );
+
+}
+
+bool workshop::handling_along ( handle_part part, int32_t axis ) {
+
+	if ( part == handle_part::ALL )
+		return true;
+
+	bool single = part == handle_part::X || part == handle_part::Y || part == handle_part::Z;
+
+	return part != handle_part::NONE && ( handling_index ( part ) == axis ) == single;
+
+}
+
+stock::vector3 workshop::handling_held ( handle_part part, const stock::quaternion& frame, stock::vector3 shift ) {
+
+	stock::vector3 made;
+
+	for ( int32_t a = 0; a < 3; a++ )
+		if ( handling_along ( part, a ) )
+			made = made + handling_axis ( a, frame ) * stock::dot ( shift, handling_axis ( a, frame ) );
+
+	return made;
 
 }
 
@@ -105,11 +128,11 @@ float workshop::handling_side ( const handle_view& view, const double* center, s
 
 }
 
-workshop::handle_part workshop::handling_hit ( const handle_view& view, handle_tool tool, const world::placed_transform& placed, float px, float py ) {
+workshop::handle_part workshop::handling_hit ( const handle_view& view, handle_tool tool, bool own, const world::placed_transform& placed, float px, float py ) {
 
 	double center [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
 	float arm = handling_arm ( view, center );
-	stock::quaternion turn = handling_frame ( tool, placed );
+	stock::quaternion turn = handling_frame ( tool, own, placed );
 	handle_part best = handle_part::NONE;
 	float nearest = HANDLING_REACH;
 	float cx = 0.0f;
@@ -129,7 +152,7 @@ workshop::handle_part workshop::handling_hit ( const handle_view& view, handle_t
 
 			stock::list < float > points;
 
-			handling_ring ( view, center, a, arm, nullptr, nullptr, &points );
+			handling_ring ( view, turn, center, a, arm, nullptr, nullptr, &points );
 
 			for ( int32_t i = 0; i + 3 < points.count ( ); i += 4 ) {
 
@@ -228,7 +251,7 @@ bool workshop::handling_inside ( const float* xs, const float* ys, float px, flo
 
 }
 
-bool workshop::handling_point ( const handle_view& view, handle_part part, const double* center, float px, float py, double* out ) {
+bool workshop::handling_point ( const handle_view& view, handle_part part, const stock::quaternion& frame, const double* center, float px, float py, double* out ) {
 
 	double from [ 3 ] = { };
 	stock::vector3 toward;
@@ -240,7 +263,7 @@ bool workshop::handling_point ( const handle_view& view, handle_part part, const
 
 	if ( part == handle_part::X || part == handle_part::Y || part == handle_part::Z ) {
 
-		stock::vector3 axis = handling_axis ( index, stock::quaternion ( ) );
+		stock::vector3 axis = handling_axis ( index, frame );
 		float both = stock::dot ( axis, toward );
 		float flat = 1.0f - both * both;
 
@@ -255,7 +278,7 @@ bool workshop::handling_point ( const handle_view& view, handle_part part, const
 
 	}
 
-	stock::vector3 normal = part == handle_part::ALL ? view.forward : handling_axis ( index, stock::quaternion ( ) );
+	stock::vector3 normal = part == handle_part::ALL ? view.forward : handling_axis ( index, frame );
 	float facing = stock::dot ( normal, toward );
 
 	if ( stock::abs ( facing ) < 1.0e-4f )
@@ -298,11 +321,11 @@ void workshop::handling_color ( handle_part part, handle_part hot, float alpha, 
 
 }
 
-void workshop::handling_draw ( const handle_view& view, handle_tool tool, const world::placed_transform& placed, handle_part hot, stock::list < graphics::mesh_item >& items, stock::list < graphics::mesh_line >& lines ) {
+void workshop::handling_draw ( const handle_view& view, handle_tool tool, bool own, const world::placed_transform& placed, handle_part hot, stock::list < graphics::mesh_item >& items, stock::list < graphics::mesh_line >& lines ) {
 
 	double center [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
 	float arm = handling_arm ( view, center );
-	stock::quaternion turn = handling_frame ( tool, placed );
+	stock::quaternion turn = handling_frame ( tool, own, placed );
 	float color [ 4 ] = { };
 
 	if ( tool == handle_tool::TURN ) {
@@ -312,7 +335,7 @@ void workshop::handling_draw ( const handle_view& view, handle_tool tool, const 
 		for ( int32_t a = 0; a < 3; a++ ) {
 
 			handling_color ( static_cast < handle_part > ( static_cast < int32_t > ( handle_part::X ) + a ), hot, 1.0f, color );
-			handling_ring ( view, center, a, arm, color, &items, nullptr );
+			handling_ring ( view, turn, center, a, arm, color, &items, nullptr );
 
 		}
 
@@ -409,10 +432,10 @@ void workshop::handling_block ( const double* eye, const double* at, const stock
 
 }
 
-void workshop::handling_ring ( const handle_view& view, const double* center, int32_t index, float arm, const float* color, stock::list < graphics::mesh_item >* items, stock::list < float >* screen ) {
+void workshop::handling_ring ( const handle_view& view, const stock::quaternion& frame, const double* center, int32_t index, float arm, const float* color, stock::list < graphics::mesh_item >* items, stock::list < float >* screen ) {
 
-	stock::vector3 one = handling_axis ( index + 1, stock::quaternion ( ) );
-	stock::vector3 two = handling_axis ( index + 2, stock::quaternion ( ) );
+	stock::vector3 one = handling_axis ( index + 1, frame );
+	stock::vector3 two = handling_axis ( index + 2, frame );
 	stock::vector3 toward = stock::normalize ( stock::vector3 { static_cast < float > ( view.eye [ 0 ] - center [ 0 ] ), static_cast < float > ( view.eye [ 1 ] - center [ 1 ] ), static_cast < float > ( view.eye [ 2 ] - center [ 2 ] ) } );
 	stock::vector3 last;
 	double before [ 3 ] = { };

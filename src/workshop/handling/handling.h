@@ -18,9 +18,10 @@
 #define HANDLING_SQUARE_AT 0.22f
 #define HANDLING_GAP 0.14f
 #define HANDLING_RING_STEPS 72
-#define HANDLING_TURN_SNAP 15.0f
+#define HANDLING_TURN_SNAP 15.0
 #define HANDLING_MOVE_SNAP 0.5
-#define HANDLING_SIZE_SNAP 0.25f
+#define HANDLING_SIZE_SNAP 0.25
+#define HANDLING_SLOW 0.1f
 #define HANDLING_SIZE_LEAST 0.001f
 #define HANDLING_NEAREST 0.05f
 #define HANDLING_FLAT 1.0e-6f
@@ -67,6 +68,11 @@ namespace workshop {
 
 		handle_tool tool = handle_tool::MOVE;
 		bool frame = false;
+		bool own = false;
+		bool snap = false;
+		double move_step = HANDLING_MOVE_SNAP;
+		double turn_step = HANDLING_TURN_SNAP;
+		double size_step = HANDLING_SIZE_SNAP;
 
 	};
 
@@ -80,11 +86,21 @@ namespace workshop {
 		world::placed_transform local;
 		stock::quaternion turned;
 		stock::quaternion parent_turn;
+		stock::quaternion frame;
 		stock::vector3 parent_scale = { 1.0f, 1.0f, 1.0f };
 		float last_angle = 0.0f;
 		float swept = 0.0f;
 		float from_x = 0.0f;
 		float from_y = 0.0f;
+		float hand_x = 0.0f;
+		float hand_y = 0.0f;
+		float seen_x = 0.0f;
+		float seen_y = 0.0f;
+		stock::vector3 corner;
+		bool cornered = false;
+		bool latched = false;
+		double latch [ 3 ] = { 0.0, 0.0, 0.0 };
+		float amount [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		bool moved = false;
 
 	};
@@ -101,27 +117,31 @@ namespace workshop {
 
 	int32_t handling_index ( handle_part part );
 
-	stock::quaternion handling_frame ( handle_tool tool, const world::placed_transform& placed );
+	stock::quaternion handling_frame ( handle_tool tool, bool own, const world::placed_transform& placed );
+
+	bool handling_along ( handle_part part, int32_t axis );
+
+	stock::vector3 handling_held ( handle_part part, const stock::quaternion& frame, stock::vector3 shift );
 
 	void handling_offset ( const double* center, stock::vector3 way, float amount, double* out );
 
 	float handling_side ( const handle_view& view, const double* center, stock::vector3 axis );
 
-	handle_part handling_hit ( const handle_view& view, handle_tool tool, const world::placed_transform& placed, float px, float py );
+	handle_part handling_hit ( const handle_view& view, handle_tool tool, bool own, const world::placed_transform& placed, float px, float py );
 
 	bool handling_inside ( const float* xs, const float* ys, float px, float py );
 
-	bool handling_point ( const handle_view& view, handle_part part, const double* center, float px, float py, double* out );
+	bool handling_point ( const handle_view& view, handle_part part, const stock::quaternion& frame, const double* center, float px, float py, double* out );
 
 	float handling_angle ( const handle_view& view, const double* center, float px, float py );
 
-	void handling_draw ( const handle_view& view, handle_tool tool, const world::placed_transform& placed, handle_part hot, stock::list < graphics::mesh_item >& items, stock::list < graphics::mesh_line >& lines );
+	void handling_draw ( const handle_view& view, handle_tool tool, bool own, const world::placed_transform& placed, handle_part hot, stock::list < graphics::mesh_item >& items, stock::list < graphics::mesh_line >& lines );
 
 	void handling_rod ( const double* eye, const double* from, const double* to, float width, const float* color, graphics::solid shape, stock::list < graphics::mesh_item >& out );
 
 	void handling_block ( const double* eye, const double* at, const stock::quaternion& turn, float size, const float* color, graphics::solid shape, stock::list < graphics::mesh_item >& out );
 
-	void handling_ring ( const handle_view& view, const double* center, int32_t index, float arm, const float* color, stock::list < graphics::mesh_item >* items, stock::list < float >* screen );
+	void handling_ring ( const handle_view& view, const stock::quaternion& frame, const double* center, int32_t index, float arm, const float* color, stock::list < graphics::mesh_item >* items, stock::list < float >* screen );
 
 	void handling_rim ( const handle_view& view, const double* center, float arm, stock::list < graphics::mesh_line >& lines );
 

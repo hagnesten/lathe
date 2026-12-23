@@ -29,6 +29,8 @@
 #define SPACE_FLY_FAST 4.0f
 #define SPACE_FOCUS_REACH 2.5f
 #define SPACE_TOOL_SIDE 28.0f
+#define SPACE_TAG_GAP 18.0f
+#define SPACE_CORNER 0.09f
 #define SPACE_RING_STEPS 48
 #define SPACE_LAMP_MARK 0.35f
 
@@ -96,7 +98,15 @@ namespace workshop {
 
 	bool views_space_grab ( shell& made, const world::world& in, const handle_view& view, float px, float py );
 
-	void views_space_steer ( shell& made, const handle_view& view, float px, float py, bool snap );
+	void views_space_steer ( shell& made, const world::world& in, const handle_view& view, float px, float py, bool snap );
+
+	bool views_space_key ( const gui::pointer_state& pointer, char letter );
+
+	stock::text views_space_amount ( const handle_drag& drag );
+
+	void views_space_latches ( shell& made );
+
+	bool views_space_latch ( shell& made, const world::world& in, const handle_view& view, float px, float py, stock::vector3& shift );
 
 	void views_space_finish ( shell& made, const world::world& in, uint64_t id, const char* field, const char* word );
 

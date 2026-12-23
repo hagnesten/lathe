@@ -15,6 +15,8 @@
 #define ARRANGING_THEME_SYSTEM 0
 #define ARRANGING_THEME_DARK 1
 #define ARRANGING_THEME_LIGHT 2
+#define ARRANGING_STEP_LEAST 0.001
+#define ARRANGING_STEP_MOST 1000.0
 
 namespace workshop {
 
@@ -45,6 +47,10 @@ namespace workshop {
 	bool arranging_tool_size ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_tool ( action_context& at, handle_tool tool, action_result& out );
+
+	bool arranging_tool_axes ( action_context& at, const action_values& given, action_result& out );
+
+	bool arranging_tool_snap ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_frame ( action_context& at, const action_values& given, action_result& out );
 

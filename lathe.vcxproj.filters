@@ -5443,6 +5443,9 @@
     <Filter Include="src\workshop\labeling">
       <UniqueIdentifier>{F8D78A2E-85E7-A0E4-D49C-65FB76C770E6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\latching">
+      <UniqueIdentifier>{FD2902E7-88A8-BB9F-8E6F-080B1F04A8C8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\layering">
       <UniqueIdentifier>{8A83035F-72ED-E35B-AA89-F18BC4CA77F5}</UniqueIdentifier>
     </Filter>
@@ -10907,6 +10910,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\labeling\labeling.cpp">
       <Filter>src\workshop\labeling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\latching\latching.cpp">
+      <Filter>src\workshop\latching</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\layering\layering.cpp">
       <Filter>src\workshop\layering</Filter>
@@ -16447,6 +16453,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\labeling\labeling.h">
       <Filter>src\workshop\labeling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\latching\latching.h">
+      <Filter>src\workshop\latching</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\layering\layering.h">
       <Filter>src\workshop\layering</Filter>

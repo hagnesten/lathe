@@ -1674,6 +1674,7 @@ SOURCES = \
 	src/workshop/keyframes/keyframes.cpp \
 	src/workshop/keying/keying.cpp \
 	src/workshop/labeling/labeling.cpp \
+	src/workshop/latching/latching.cpp \
 	src/workshop/layering/layering.cpp \
 	src/workshop/layers/layers.cpp \
 	src/workshop/levels/levels.cpp \
@@ -3535,6 +3536,7 @@ HEADERS = \
 	src/workshop/keyframes/keyframes.h \
 	src/workshop/keying/keying.h \
 	src/workshop/labeling/labeling.h \
+	src/workshop/latching/latching.h \
 	src/workshop/layering/layering.h \
 	src/workshop/layers/layers.h \
 	src/workshop/levels/levels.h \

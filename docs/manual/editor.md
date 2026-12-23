@@ -563,13 +563,24 @@ The 2D and 3D buttons at the top left of the scene view switch it between the fl
 
 ![The move handles on the room sample's crate: red, green and blue arrows, the plane squares between them and the middle box](../media/handles.png)
 
-The selected entity carries handles, drawn over everything at the same size on screen whatever its distance, the part under the pointer in yellow. The buttons beside 2D and 3D, W, E and R, or Edit and Move tool, Turn tool and Size tool (`tool_move`, `tool_turn`, `tool_size`) pick them:
+The selected entity carries handles, drawn over everything at the same size on screen whatever its distance, the part under the pointer in yellow. The buttons beside 2D and 3D, W, E and R, or Edit and Move tool, Turn tool and Size tool (`tool_move`, `tool_turn`, `tool_size`) pick them. The move and turn handles line up with the world; X, the Own axes button or Edit and Own axes (`tool_axes axes=own`) lines them up with the entity's own turn instead, and again goes back:
 
 | Tool | Parts |
 | --- | --- |
-| Move | An arrow for each world axis (X red, Y green, Z blue) moves the entity along it, a square between two arrows, on the side facing the eye, moves it across those two, and the middle box moves it across the view. Ctrl snaps the moved coordinates to half units |
-| Turn | A ring about each world axis, drawn on the half facing the eye inside a gray rim, turns the entity about that axis as the pointer goes around its middle. Ctrl snaps to 15 degrees |
+| Move | An arrow for each axis (X red, Y green, Z blue) moves the entity along it, a square between two arrows, on the side facing the eye, moves it across those two, and the middle box moves it across the view. Ctrl snaps the place in the world to half units, or the distance moved when the handles follow the entity's own axes |
+| Turn | A ring about each axis, drawn on the half facing the eye inside a gray rim, turns the entity about that axis as the pointer goes around its middle. Ctrl snaps to 15 degrees |
 | Size | A knob on each of the entity's own axes sizes it along that axis as the pointer moves along the knob's line, and the middle box sizes it evenly, growing as the pointer moves up and right. Ctrl snaps to quarter units |
+
+A tag beside the pointer shows how far the drag has gone: units for a move, degrees for a turn, the new size for a size. Keys change how it goes, and can be pressed or let go halfway:
+
+| Hold | Does |
+| --- | --- |
+| Ctrl | Snaps to the steps. The Snap button keeps snapping on, and Ctrl then drags freely |
+| Shift | Moves, turns or sizes a tenth as far, for fine work |
+| V | Picks up the entity by the corner of its mesh nearest the pointer, marked in yellow, and sets that corner on the nearest corner of another mesh within 24 pixels. Held before the press, it takes the corner under the pointer without going for the handles. On an arrow or a square, only that direction lines up |
+| Ctrl and Shift, on the middle box | Rests the entity on the surface under the pointer, touching it with the lowest part of its mesh |
+
+`tool_snap move=0.25 turn=5 size=0.1` sets the steps, and `always=true` is the Snap button. Corners and surfaces come from the mesh itself (`src/workshop/latching`): the solids' own and a model file's as it is stored, before any animation bends it.
 
 Each drag is one undoable step, "Move entity", "Turn entity" or "Size entity", setting `position.value`, `rotation.value` or `scale.value`, which it adds when the entity has none. A child's values are kept in its parent's space.
 
