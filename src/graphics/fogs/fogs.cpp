@@ -71,6 +71,14 @@ constinit const char* const graphics::fogs_sky_source =
 	"\treturn float4 ( fog_color ( look, fog_camera.sun.xyz, fog_camera.tint.rgb, fog_camera.glow ), fog_share ( look.y, 1000000.0, fog_camera.sun.w, fog_camera.knobs, fog_camera.tint.w ) );\n"
 	"}\n";
 
+bool graphics::fogs_soften ( const mesh_light& light, const float* view_projection ) {
+
+	bool flat = view_projection [ 3 ] == 0.0f && view_projection [ 7 ] == 0.0f && view_projection [ 11 ] == 0.0f;
+
+	return !flat && light.output == MESH_OUTPUT_LIT && light.fog.density > 0.0f && light.fog.haze > 0.0f;
+
+}
+
 bool graphics::fogs_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth ) {
 
 	shade::result vertex_code;

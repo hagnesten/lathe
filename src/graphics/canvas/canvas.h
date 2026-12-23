@@ -114,6 +114,7 @@ namespace graphics {
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;
 		post_chain chain;
+		post_chain softer;
 		glow_picture glow;
 		exposure_around around;
 		grading_rows grading;
@@ -241,6 +242,8 @@ namespace graphics {
 	};
 
 	void canvas_scene_clear ( scene_view& view );
+
+	bool canvas_scene_soften ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 
 	bool canvas_scene_haze ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 

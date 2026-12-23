@@ -1620,6 +1620,8 @@ void play::drawing_fog_read ( world::world& in, graphics::fog_state& out ) {
 			out.most = stock::clamp ( fog.most, 0.0f, 1.0f );
 			out.sun = stock::clamp ( fog.sun, 0.0f, 10.0f );
 			out.focus = stock::clamp ( fog.focus, 1.0f, 1000.0f );
+			out.haze = stock::clamp ( fog.haze, 0.0f, 1.0f );
+			out.haze_spread = stock::clamp ( fog.haze_spread, 0.05f, 0.95f );
 			best = key;
 
 		}

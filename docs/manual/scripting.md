@@ -48,7 +48,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |
 | `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`; see [materials.md](materials.md#wind) |
 | `decal_3d` | A picture or material laid over the surfaces inside a box: `picture`, `color`, `size`, `metal`, `rough`, `turn`, `soft`, `order`; see [play.md](play.md#decals) |
-| `fog_3d` | Fog over a 3D scene: `color`, `density`, `halves`, `start`, `most`, `sun`, `focus`; see [play.md](play.md#fog) |
+| `fog_3d` | Fog over a 3D scene: `color`, `density`, `halves`, `start`, `most`, `sun`, `focus`, `haze`, `haze_spread`; see [play.md](play.md#fog) |
 | `beam_3d` | Lights that show in the fog: `sun`, `lamps`, `forward`, `reach`, `steps`; see [play.md](play.md#light-in-fog) |
 | `light_layers` | Names for the sixteen light layers: `layer_1` to `layer_16`; see [play.md](play.md#lamps) |
 | `mist_3d` | Fog in one place: `shape`, `size`, `color`, `density`, `soft`, `uneven`, `puffs`, `drift`; see [play.md](play.md#light-in-fog) |

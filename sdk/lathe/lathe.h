@@ -3004,6 +3004,8 @@ namespace lathe {
 		float most = 1.0f;
 		float sun = 0.0f;
 		float focus = 8.0f;
+		float haze = 0.0f;
+		float haze_spread = 0.5f;
 
 	};
 

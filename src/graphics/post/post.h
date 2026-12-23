@@ -29,6 +29,7 @@
 #define POST_FOCUS_PASSES 6
 #define POST_STREAK_PASSES 4
 #define POST_GLOW_PASSES 5
+#define POST_SOFTENING_PASSES 4
 #define POST_GLOW_MOST 64.0f
 #define POST_NEUTRAL_START 0.76f
 #define POST_NEUTRAL_FADE 0.15f
@@ -195,6 +196,8 @@ namespace graphics {
 		gpu::pipeline focus_pipelines [ POST_FOCUS_PASSES ];
 		gpu::shader glow_shaders [ POST_GLOW_PASSES ];
 		gpu::pipeline glow_pipelines [ POST_GLOW_PASSES ];
+		gpu::shader softening_shaders [ POST_SOFTENING_PASSES ];
+		gpu::pipeline softening_pipelines [ POST_SOFTENING_PASSES ];
 		gpu::shader streak_shaders [ POST_STREAK_PASSES ];
 		gpu::pipeline streak_pipelines [ POST_STREAK_PASSES ];
 		gpu::sampler filter;

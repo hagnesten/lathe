@@ -19,6 +19,8 @@ namespace tests {
 
 	void fogs_say ( check& report, const char* what, int32_t seen, int32_t expected );
 
+	bool fogs_lamp ( check& report, materials_case& one );
+
 	void fogs_thicken_with_distance ( check& report );
 
 	void fogs_thin_with_height ( check& report );
@@ -30,6 +32,12 @@ namespace tests {
 	void fogs_come_from_the_component ( check& report );
 
 	void fogs_match_on_the_graphics_card ( check& report );
+
+	void fogs_soften_lights_inside_them ( check& report );
+
+	void fogs_keep_an_even_view_even ( check& report );
+
+	void fogs_soften_the_same_on_the_graphics_card ( check& report );
 
 	void fogs_tests ( suite& into );
 

@@ -424,8 +424,12 @@ Add a `fog_3d` to an entity, or choose Entity, 3D object, fog, and far things fa
 | `most` | 1 | how much of a far thing it may hide |
 | `sun` | 0 | how brightly it glows toward the sun, in the sun light's color |
 | `focus` | 8 | how close to the sun that glow stays; higher is narrower |
+| `haze` | 0 | how much lights and far shapes go soft inside it, 0 to 1 |
+| `haze_spread` | 0.5 | where that softness goes: near 0 tight around things, near 1 far |
 
 The thickness is added up along the whole way from the camera to each point, so a valley fills while the hills above stay clear. The sky and the background are covered the same way: fully at the horizon, and less the higher you look when `halves` is above 0. See-through materials, sprites in the scene and particles are covered at their own distance, and light that is added is only dimmed. Lights show in the fog with a `beam_3d`.
+
+With `haze` above 0 the fog scatters what is seen through it: a street lamp far down the road gets a wide glow and a far roof loses its edge, by as much as the fog hides it, while things in front of the fog stay sharp and give none of their light away. How deep a pixel is comes from the solid things in it, so a particle or a pane in front of far fog softens with what is behind it. Flat cameras fade without softening.
 
 ### Light in fog
 

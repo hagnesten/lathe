@@ -309,7 +309,9 @@ namespace world {
 		ROWS_FIELD ( lathe::fog_3d, start, .least = 0.0, .tip = "Meters from the camera that stay clear" ),
 		ROWS_FIELD ( lathe::fog_3d, most, .least = 0.0, .most = 1.0, .tip = "How much of a far thing the fog may hide" ),
 		ROWS_FIELD ( lathe::fog_3d, sun, .least = 0.0, .most = 10.0, .tip = "How brightly the fog glows toward the sun" ),
-		ROWS_FIELD ( lathe::fog_3d, focus, .least = 1.0, .most = 1000.0, .tip = "How close to the sun that glow stays; higher is narrower" )
+		ROWS_FIELD ( lathe::fog_3d, focus, .least = 1.0, .most = 1000.0, .tip = "How close to the sun that glow stays; higher is narrower" ),
+		ROWS_FIELD ( lathe::fog_3d, haze, .least = 0.0, .most = 1.0, .tip = "How much lights and far shapes go soft inside it, not only pale; 0 keeps them sharp" ),
+		ROWS_FIELD ( lathe::fog_3d, haze_spread, .least = 0.05, .most = 0.95, .tip = "Where that softness goes: near 0 tight, near 1 far" )
 
 	};
 

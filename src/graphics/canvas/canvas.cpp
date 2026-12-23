@@ -3,6 +3,7 @@
 #include "gpu/timing/timing.h"
 #include "graphics/shadows/shadows.h"
 #include "graphics/skies/skies.h"
+#include "graphics/softening/softening.h"
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
@@ -1208,7 +1209,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ )
 			fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
 
-		fine = fine && canvas_scene_haze ( paint, list, request.view, seen, target );
+		fine = fine && canvas_scene_haze ( paint, list, request.view, seen, target ) && canvas_scene_soften ( paint, list, request.view, seen, target );
 
 		if ( fine && s == probed )
 			fine = probing_copy ( paint.on, list, target.light, target.width, target.height, ( paint.probe.x - request.place [ 0 ] ) / request.size [ 0 ], ( paint.probe.y - request.place [ 1 ] ) / request.size [ 1 ], paint.probe );
@@ -1305,7 +1306,7 @@ bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
 
-	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters || !view.flares.empty ( ) || hazes_wanted ( view );
+	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters || !view.flares.empty ( ) || hazes_wanted ( view ) || fogs_soften ( view.light, view.view_projection );
 
 }
 
@@ -1415,6 +1416,18 @@ bool graphics::canvas_scene_haze ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.nearby = nullptr;
 
 	return fine;
+
+}
+
+bool graphics::canvas_scene_soften ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target ) {
+
+	if ( fogs_soften ( view.light, view.view_projection ) )
+		return softening_draw ( paint.post, list, view.light, view_projection, view.eye, target.creases, target.light, target.width, target.height, target.softer );
+
+	if ( target.softer.count > 0 )
+		post_chain_drop ( paint.post, target.softer );
+
+	return true;
 
 }
 
@@ -1847,6 +1860,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	creases_drop ( paint.creases, target.creases );
 	focusing_drop ( paint.post, target.focus );
 	glows_drop ( paint.post, target.glow );
+	post_chain_drop ( paint.post, target.softer );
 	flares_drop ( paint.post, target.flared );
 	hazes_drop ( paint.on, target.hazed );
 	filters_drop ( paint.on, target.filtered.light );

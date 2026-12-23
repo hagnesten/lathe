@@ -29,8 +29,12 @@ namespace graphics {
 		float color [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float sun = 0.0f;
 		float focus = 8.0f;
+		float haze = 0.0f;
+		float haze_spread = 0.5f;
 
 	};
+
+	bool fogs_soften ( const mesh_light& light, const float* view_projection );
 
 	bool fogs_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
 
