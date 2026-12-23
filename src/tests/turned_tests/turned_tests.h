@@ -44,6 +44,8 @@ namespace tests {
 
 	void turned_changes_mark_the_sheet_stale ( check& report );
 
+	void turned_side_files_mark_the_sheet_stale ( check& report );
+
 	void turned_use_sets_up_a_sprite_and_flipbook ( check& report );
 
 	void turned_view_turns_and_shows_the_sheet ( check& report );

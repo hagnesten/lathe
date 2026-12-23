@@ -28,27 +28,75 @@ bool models::gltf_load ( const stock::text& path, model& out, stock::text& why )
 
 }
 
+void models::gltf_side_files ( const stock::text& path, stock::list < stock::text >& out ) {
+
+	const char* groups [ 2 ] = { "buffers", "images" };
+	stock::list < uint8_t > bytes;
+	const uint8_t* binary = nullptr;
+	int64_t binary_size = 0;
+	int64_t size = 0;
+	gltf_file file;
+	stock::text why;
+
+	out.clear ( );
+
+	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size <= 0 || size > GLTF_FILE_MOST || content::mounting_load ( path, bytes ) != os::file_error::NONE )
+		return;
+
+	if ( !gltf_document ( bytes.data ( ), bytes.count ( ), file, binary, binary_size, why ) )
+		return;
+
+	for ( const char* group : groups ) {
+
+		int32_t held = stock::json_member ( file.json, 0, group );
+
+		for ( int32_t i = 0; stock::json_item ( file.json, held, i ) >= 0; i++ ) {
+
+			const char* uri = stock::json_text_of ( file.json, stock::json_member ( file.json, stock::json_item ( file.json, held, i ), "uri" ) );
+			stock::text named;
+
+			if ( !uri || stock::text ( uri ).starts ( "data:" ) || !gltf_uri_file ( uri, named, why ) )
+				continue;
+
+			named = stock::path_normalize ( named );
+
+			if ( !out.has ( named ) )
+				out.push ( named );
+
+		}
+
+	}
+
+}
+
+bool models::gltf_document ( const uint8_t* bytes, int64_t size, gltf_file& file, const uint8_t*& binary, int64_t& binary_size, stock::text& why ) {
+
+	const char* json = reinterpret_cast < const char* > ( bytes );
+	int32_t json_size = static_cast < int32_t > ( size );
+
+	if ( size >= 4 && bytes [ 0 ] == 'g' && bytes [ 1 ] == 'l' && bytes [ 2 ] == 'T' && bytes [ 3 ] == 'F' && !gltf_split ( bytes, size, json, json_size, binary, binary_size, why ) )
+		return false;
+
+	if ( stock::json_read ( json, json_size, file.json ) && stock::json_kind_of ( file.json, 0 ) == stock::json_kind::OBJECT )
+		return true;
+
+	why = stock::writer ( ).add ( "the glTF JSON cannot be read: " ).add ( file.json.problem ).take ( );
+
+	return false;
+
+}
+
 bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& folder, model& out, stock::text& why ) {
 
 	gltf_file file;
-	const char* json = reinterpret_cast < const char* > ( bytes );
-	int32_t json_size = static_cast < int32_t > ( size );
 	const uint8_t* binary = nullptr;
 	int64_t binary_size = 0;
 
 	out = model ( );
 	file.folder = folder;
 
-	if ( size >= 4 && bytes [ 0 ] == 'g' && bytes [ 1 ] == 'l' && bytes [ 2 ] == 'T' && bytes [ 3 ] == 'F' && !gltf_split ( bytes, size, json, json_size, binary, binary_size, why ) )
+	if ( !gltf_document ( bytes, size, file, binary, binary_size, why ) )
 		return false;
-
-	if ( !stock::json_read ( json, json_size, file.json ) || stock::json_kind_of ( file.json, 0 ) != stock::json_kind::OBJECT ) {
-
-		why = stock::writer ( ).add ( "the glTF JSON cannot be read: " ).add ( file.json.problem ).take ( );
-
-		return false;
-
-	}
 
 	int32_t asset = stock::json_member ( file.json, 0, "asset" );
 	const char* version = stock::json_text_of ( file.json, stock::json_member ( file.json, asset, "version" ) );
@@ -336,6 +384,31 @@ bool models::gltf_uri_bytes ( const gltf_file& file, const char* uri, stock::lis
 
 	}
 
+	stock::text relative;
+
+	if ( !gltf_uri_file ( uri, relative, why ) )
+		return false;
+
+	stock::text path = stock::path_join ( file.folder, relative );
+
+	if ( !content::mounting_fits ( path, GLTF_FILE_MOST, "a buffer file", why ) )
+		return false;
+
+	if ( content::mounting_load ( path, out ) != os::file_error::NONE ) {
+
+		why = stock::writer ( ).add ( "cannot read the buffer file " ).add ( path ).take ( );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool models::gltf_uri_file ( const char* uri, stock::text& relative, stock::text& why ) {
+
+	stock::text named ( uri );
 	stock::writer plain;
 
 	for ( int32_t i = 0; i < named.size ( ); i++ ) {
@@ -357,24 +430,11 @@ bool models::gltf_uri_bytes ( const gltf_file& file, const char* uri, stock::lis
 
 	}
 
-	stock::text relative ( plain.get ( ), plain.size ( ) );
+	relative = stock::text ( plain.get ( ), plain.size ( ) );
 
 	if ( relative.find ( ".." ) >= 0 || relative.find ( ":" ) >= 0 || relative.starts ( "/" ) || relative.starts ( "\\" ) ) {
 
 		why = stock::writer ( ).add ( "the buffer file " ).add ( relative ).add ( " is outside the glTF's folder" ).take ( );
-
-		return false;
-
-	}
-
-	stock::text path = stock::path_join ( file.folder, relative );
-
-	if ( !content::mounting_fits ( path, GLTF_FILE_MOST, "a buffer file", why ) )
-		return false;
-
-	if ( content::mounting_load ( path, out ) != os::file_error::NONE ) {
-
-		why = stock::writer ( ).add ( "cannot read the buffer file " ).add ( path ).take ( );
 
 		return false;
 

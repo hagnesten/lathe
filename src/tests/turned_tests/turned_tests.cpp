@@ -1,6 +1,7 @@
 #include "tests/turned_tests/turned_tests.h"
 #include "tests/figure_tools/figure_tools.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/build_tests/build_tests.h"
 #include "tests/content_tests/content_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
@@ -12,6 +13,7 @@
 #include "image/palette/palette.h"
 #include "image/png/png.h"
 #include "models/gltf/gltf.h"
+#include "models/loading/loading.h"
 #include "world/scenes/scenes.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -467,6 +469,51 @@ void tests::turned_changes_mark_the_sheet_stale ( check& report ) {
 
 }
 
+void tests::turned_side_files_mark_the_sheet_stale ( check& report ) {
+
+	const char* gltf = "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"uri\": \"shape%20data.bin\", \"byteLength\": 4 }, { \"uri\": \"data:application/octet-stream;base64,AAAA\" } ], \"images\": [ { \"uri\": \"skins/paint.png\" }, { \"uri\": \"../outside.png\" } ] }";
+	const char* sides [ 5 ] [ 2 ] = { { "crate.gltf", "shape data.bin" }, { "crate.gltf", "skins/paint.png" }, { "crate.obj", "crate.mtl" }, { "crate.obj", "skins/paint.png" }, { "crate.tree?level=2", "crate.tree" } };
+	stock::list < stock::text > found;
+	stock::text root;
+	stock::text why;
+
+	if ( !report.expect ( os::folder_temp_make ( "turned_sides", root ) == os::file_error::NONE, "a folder for the test" ) )
+		return;
+
+	stock::text models = stock::path_join ( root, "art/models" );
+
+	os::folder_create ( stock::path_join ( models, "skins" ) );
+	build_write ( models, "crate.gltf", gltf );
+	build_write ( models, "crate.obj", "mtllib crate.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl wood\nf 1 2 3\n" );
+	build_write ( models, "crate.mtl", "newmtl wood\nmap_Kd skins/paint.png\n" );
+	build_write ( models, "crate.tree", "seed 1\n" );
+	build_write ( models, "shape data.bin", "one" );
+	build_write ( models, "skins/paint.png", "one" );
+
+	models::loading_side_files ( stock::path_join ( models, "crate.gltf" ), found );
+	report.expect ( found.count ( ) == 2 && found [ 0 ] == "shape data.bin" && found [ 1 ] == "skins/paint.png", "a glTF lists its buffer and picture by their real names, and nothing outside its folder" );
+
+	for ( const auto& one : sides ) {
+
+		content::turned_sheet sheet;
+		stock::text side = stock::path_join ( models, one [ 1 ] );
+		stock::list < uint8_t > before;
+		const uint8_t other [ 5 ] = { 'o', 't', 'h', 'e', 'r' };
+
+		sheet.model = stock::path_join ( "art/models", one [ 0 ] );
+		sheet.columns = 1;
+		sheet.settings = content::turned_settings_hash ( sheet );
+		sheet.source = content::turned_source_hash ( root, sheet );
+		report.expect ( content::turned_source_hash ( root, sheet ) == sheet.source, "the same files give the same mark" );
+		os::file_load ( side, before );
+		os::file_replace ( side, other, sizeof ( other ) );
+		report.expect ( content::turned_stale ( root, "art/crate.turned", sheet, why ) && why.find ( "model" ) >= 0, stock::writer ( ).add ( "a change to " ).add ( one [ 1 ] ).add ( " alone marks the sprites of " ).add ( one [ 0 ] ).add ( " out of date" ).take ( ).get ( ) );
+		os::file_replace ( side, before.data ( ), before.count ( ) );
+
+	}
+
+}
+
 void tests::turned_use_sets_up_a_sprite_and_flipbook ( check& report ) {
 
 	stock::text root;
@@ -623,6 +670,7 @@ void tests::turned_tests ( suite& into ) {
 	into.add ( "turned_cube_gives_fixed_pixels_on_the_reference", turned_cube_gives_fixed_pixels_on_the_reference );
 	into.add ( "turned_palette_is_honored_exactly", turned_palette_is_honored_exactly );
 	into.add ( "turned_changes_mark_the_sheet_stale", turned_changes_mark_the_sheet_stale );
+	into.add ( "turned_side_files_mark_the_sheet_stale", turned_side_files_mark_the_sheet_stale );
 	into.add ( "turned_use_sets_up_a_sprite_and_flipbook", turned_use_sets_up_a_sprite_and_flipbook );
 	into.add ( "turned_view_turns_and_shows_the_sheet", turned_view_turns_and_shows_the_sheet );
 

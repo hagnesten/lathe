@@ -1,5 +1,6 @@
 #include "content/turned/turned.h"
 #include "models/loading/loading.h"
+#include "models/outfits/wearing/wearing.h"
 #include "os/files/files/files.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -339,14 +340,15 @@ bool content::turned_palette_file ( const turned_sheet& from ) {
 
 uint64_t content::turned_source_hash ( const stock::text& root, const turned_sheet& from ) {
 
-	stock::text full = stock::path_join ( root, from.model );
+	stock::text full = stock::path_join ( root, models::outfits_bare ( from.model ) );
+	stock::text folder = stock::path_parent ( full );
 	stock::list < stock::text > sides;
 	uint64_t hash = turned_file_hash ( full, 0 );
 
 	models::loading_side_files ( full, sides );
 
 	for ( const stock::text& side : sides )
-		hash = turned_file_hash ( side, hash );
+		hash = turned_file_hash ( stock::path_join ( folder, side ), hash );
 
 	if ( turned_palette_file ( from ) )
 		hash = turned_file_hash ( root.empty ( ) ? from.palette : stock::path_join ( root, from.palette ), hash );

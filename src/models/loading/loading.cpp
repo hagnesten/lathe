@@ -181,6 +181,9 @@ void models::loading_side_files ( const stock::text& path, stock::list < stock::
 
 	out.clear ( );
 
+	if ( stock::equal_folded ( stock::path_extension ( path ).get ( ), "gltf" ) || stock::equal_folded ( stock::path_extension ( path ).get ( ), "glb" ) )
+		gltf_side_files ( path, out );
+
 	if ( stock::equal_folded ( stock::path_extension ( path ).get ( ), "obj" ) )
 		obj_side_files ( path, out );
 

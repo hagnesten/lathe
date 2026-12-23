@@ -60,6 +60,10 @@ namespace models {
 
 	bool gltf_load ( const stock::text& path, model& out, stock::text& why );
 
+	void gltf_side_files ( const stock::text& path, stock::list < stock::text >& out );
+
+	bool gltf_document ( const uint8_t* bytes, int64_t size, gltf_file& file, const uint8_t*& binary, int64_t& binary_size, stock::text& why );
+
 	bool gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& folder, model& out, stock::text& why );
 
 	bool gltf_split ( const uint8_t* bytes, int64_t size, const char*& json, int32_t& json_size, const uint8_t*& binary, int64_t& binary_size, stock::text& why );
@@ -67,6 +71,8 @@ namespace models {
 	bool gltf_buffers ( gltf_file& file, const uint8_t* binary, int64_t binary_size, stock::text& why );
 
 	bool gltf_uri_bytes ( const gltf_file& file, const char* uri, stock::list < uint8_t >& out, stock::text& why );
+
+	bool gltf_uri_file ( const char* uri, stock::text& relative, stock::text& why );
 
 	int32_t gltf_component_size ( int32_t component );
 
