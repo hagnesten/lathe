@@ -1355,6 +1355,7 @@
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp" />
     <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp" />
+    <ClCompile Include="src\tests\random_program_tests\random_program_tests.cpp" />
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
     <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
@@ -3137,6 +3138,7 @@
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
     <ClInclude Include="src\tests\querying_tests\querying_tests.h" />
     <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h" />
+    <ClInclude Include="src\tests\random_program_tests\random_program_tests.h" />
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
     <ClInclude Include="src\tests\reaching_tests\reaching_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />

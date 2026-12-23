@@ -1387,6 +1387,7 @@ SOURCES = \
 	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/querying_tests/querying_tests.cpp \
 	src/tests/ragdoll_tests/ragdoll_tests.cpp \
+	src/tests/random_program_tests/random_program_tests.cpp \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
@@ -3182,6 +3183,7 @@ HEADERS = \
 	src/tests/psd_tests/psd_tests.h \
 	src/tests/querying_tests/querying_tests.h \
 	src/tests/ragdoll_tests/ragdoll_tests.h \
+	src/tests/random_program_tests/random_program_tests.h \
 	src/tests/raster_tests/raster_tests.h \
 	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \

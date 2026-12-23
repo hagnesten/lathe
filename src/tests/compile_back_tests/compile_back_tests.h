@@ -54,7 +54,7 @@ namespace tests {
 
 	code::machine_operand back_symbol_immediate ( int32_t symbol );
 
-	bool back_build ( const char* letters, back_program& out, check& report );
+	bool back_build ( const char* letters, back_program& out, check& report, bool optimize = true );
 
 	void back_release ( back_program& program );
 

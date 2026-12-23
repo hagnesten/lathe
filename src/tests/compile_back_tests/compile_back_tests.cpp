@@ -195,13 +195,14 @@ void tests::encode_refuses_impossible_operands ( check& report ) {
 
 }
 
-bool tests::back_build ( const char* letters, back_program& out, check& report ) {
+bool tests::back_build ( const char* letters, back_program& out, check& report, bool optimize ) {
 
 	code::problems problems;
 	code::unit_settings settings;
 	stock::writer why;
 
 	settings.system = os::system_now ( );
+	settings.optimize = optimize;
 	out.unit = stock::create < code::translation > ( );
 
 	stock::writer whole;

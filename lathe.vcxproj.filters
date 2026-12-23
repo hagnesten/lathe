@@ -4558,6 +4558,9 @@
     <Filter Include="src\tests\ragdoll_tests">
       <UniqueIdentifier>{43C31AA0-ED0D-C887-6F7D-F482B930960B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\random_program_tests">
+      <UniqueIdentifier>{0B5C21D4-4B11-41AF-AE60-FDD76357085D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\raster_tests">
       <UniqueIdentifier>{81A15C37-EB0B-8679-799E-71155244A2AD}</UniqueIdentifier>
     </Filter>
@@ -9842,6 +9845,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp">
       <Filter>src\tests\ragdoll_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\random_program_tests\random_program_tests.cpp">
+      <Filter>src\tests\random_program_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp">
       <Filter>src\tests\raster_tests</Filter>
@@ -15184,6 +15190,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h">
       <Filter>src\tests\ragdoll_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\random_program_tests\random_program_tests.h">
+      <Filter>src\tests\random_program_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\raster_tests\raster_tests.h">
       <Filter>src\tests\raster_tests</Filter>
