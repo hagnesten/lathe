@@ -269,6 +269,7 @@
 #include "tests/mixing_tests/mixing_tests.h"
 #include "tests/models_tests/models_tests.h"
 #include "tests/modules_tests/modules_tests.h"
+#include "tests/molding_tests/molding_tests.h"
 #include "tests/monitors_tests/monitors_tests.h"
 #include "tests/morphs_tests/morphs_tests.h"
 #include "tests/motion_tests/motion_tests.h"
@@ -822,6 +823,7 @@ void tests::areas_add ( suite& into ) {
 	mixing_tests ( into );
 	models_tests ( into );
 	modules_tests ( into );
+	molding_tests ( into );
 	monitors_tests ( into );
 	morphs_tests ( into );
 	motion_tests ( into );

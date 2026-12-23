@@ -226,7 +226,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::stretch_2d, stretch_2d ),
 	ROWS_TYPE ( lathe::stencil_2d, stencil_2d ),
 	ROWS_TYPE ( lathe::cut_2d, cut_2d ),
-	ROWS_TYPE ( lathe::material_2d, material_2d )
+	ROWS_TYPE ( lathe::material_2d, material_2d ),
+	ROWS_TYPE ( lathe::morph_2d, morph_2d )
 
 };
 

@@ -18,6 +18,9 @@ namespace workshop {
 		const char* reset = "";
 		stock::text field;
 		bool keyed = false;
+		stock::text brush;
+		bool brushing = false;
+		stock::text drop;
 
 	};
 

@@ -1,4 +1,5 @@
 #include "animation/skins/skins.h"
+#include "animation/molds/molds.h"
 #include "animation/bones/bones.h"
 #include "world/cells/cells.h"
 #include "world/links/transforms/transforms.h"
@@ -11,6 +12,21 @@
 bool animation::skins_is ( const world::world& in, world::entity one ) {
 
 	return in.types.skin_2d >= 0 && world::world_has ( in, one, in.types.skin_2d );
+
+}
+
+bool animation::skins_held ( const world::world& in, world::entity one ) {
+
+	lathe::skin_2d kept;
+
+	if ( !skins_is ( in, one ) || !world::cells_read ( in, one, in.types.skin_2d, kept ) )
+		return false;
+
+	for ( int32_t s = 0; s < SKINS_BONES; s++ )
+		if ( world::cells_link ( in, kept.bones [ s ] ).valid ( ) )
+			return true;
+
+	return false;
 
 }
 
@@ -246,6 +262,8 @@ bool animation::skins_mesh ( const world::world& in, world::entity one, skin_mes
 	affine_2d places [ SKINS_BONES ];
 	int32_t first = -1;
 	int32_t count = skins_vertex_count ( data.columns, data.rows );
+	stock::list < float > moves;
+	bool shaped = molds_sum ( in, one, data.columns, data.rows, moves );
 
 	skins_sprite ( in, one, size, pivot );
 	out.columns = data.columns;
@@ -276,6 +294,13 @@ bool animation::skins_mesh ( const world::world& in, world::entity one, skin_mes
 		skins_local ( size, pivot, data.columns, data.rows, i, x, y, u, v );
 		out.corners.push ( u );
 		out.corners.push ( v );
+
+		if ( shaped ) {
+
+			x += moves [ i * 2 ] * size [ 0 ];
+			y += moves [ i * 2 + 1 ] * size [ 1 ];
+
+		}
 
 		for ( int32_t k = 0; k < SKINS_INFLUENCES && first >= 0; k++ ) {
 
@@ -316,6 +341,50 @@ bool animation::skins_mesh ( const world::world& in, world::entity one, skin_mes
 	skins_triangles ( data.columns, data.rows, out.triangles );
 
 	return true;
+
+}
+
+animation::affine_2d animation::skins_lean ( const world::world& in, world::entity one, const skin_data& data, int32_t index ) {
+
+	affine_2d made;
+	float total = 0.0f;
+	int32_t first = 0;
+
+	while ( first < SKINS_BONES && !data.bones [ first ].valid ( ) )
+		first++;
+
+	for ( float& part : made.m )
+		part = 0.0f;
+
+	for ( int32_t k = 0; k < SKINS_INFLUENCES && data.bound; k++ ) {
+
+		int32_t slot = data.weighted ? data.vertices [ index ].slots [ k ] : k == 0 ? first : SKINS_NO_SLOT;
+		float weight = data.weighted ? static_cast < float > ( data.vertices [ index ].weights [ k ] ) / static_cast < float > ( SKINS_WHOLE ) : k == 0 ? 1.0f : 0.0f;
+
+		if ( slot >= SKINS_BONES || !( weight > 0.0f ) || !data.bones [ slot ].valid ( ) )
+			continue;
+
+		affine_2d bind;
+
+		for ( int32_t m = 0; m < 4; m++ )
+			bind.m [ m ] = data.binds [ slot ].m [ m ];
+
+		affine_2d moved = affine_then ( bones_place ( in, data.bones [ slot ] ), bind );
+
+		for ( int32_t m = 0; m < 4; m++ )
+			made.m [ m ] += moved.m [ m ] * weight;
+
+		total += weight;
+
+	}
+
+	if ( !( total > 0.0f ) )
+		return affine_placed ( world::transforms_world ( in, one ) );
+
+	for ( float& part : made.m )
+		part /= total;
+
+	return made;
 
 }
 

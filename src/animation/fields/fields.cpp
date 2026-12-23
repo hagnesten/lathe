@@ -72,7 +72,7 @@ bool animation::fields_find ( const world::type_registry& types, const char* pat
 	if ( fields_inside ( types, out.type, path, at, out ) )
 		return true;
 
-	if ( ( out.type != types.morph_3d && out.type != types.rig_3d && out.type != types.stances_3d ) || !path [ at ] )
+	if ( ( out.type != types.morph_3d && out.type != types.morph_2d && out.type != types.rig_3d && out.type != types.stances_3d ) || !path [ at ] )
 		return false;
 
 	for ( const world::field_record& field : record->fields ) {

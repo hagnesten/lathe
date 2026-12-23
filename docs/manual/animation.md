@@ -276,6 +276,26 @@ The picture above is a new project (`lathe new`) with `art/knight.psd`, a ten-la
 
 A character that already has bones is refused, and so is an entity with no sprites under it.
 
+## Sprite shapes
+
+A `morph_2d` beside a `sprite_2d` holds up to 64 named shapes of the sprite's own points: where each point goes when that shape shows whole. Every shape has a weight, 0 for not at all, and they add up, so a face can smile and wink at once. No bones are needed; a sprite that has them bends its shapes along with them. The points are the grid of the sprite's `skin_2d`, which `morph_add` gives it, 8 by 8 cells unless told otherwise. When the grid changes the shapes are fitted to the new one.
+
+In the inspector a Morph 2D lists the sprite's shapes, one a row: drag or type the weight, set it back to 0, take the brush up for that shape, or remove it. The plus above them adds one. While the brush is held the points are drawn as dots, from blue where the shape leaves them to red where it moves them most, and a drag in the 2D scene view pulls the points under the ring along, most at its middle. The number in the bar is the ring's radius in units; it starts at one and a half of the sprite's cells. Smooth evens them with their neighbors and Reset brings them back to rest. A shape at 0 is set to 1 when the brush is taken up for it, so the change can be seen. A drag is one step.
+
+![A jelly pulled into a smile: the points of its shape in the scene view, red where they moved most, with the brush's ring over its mouth and its two shapes listed in the inspector](../media/sprite-shapes.png)
+
+A clip keys a weight by the shape's name: the channel is `morph_2d.Smile`, as `morph_3d.Smile` is for a model, and the diamond in the shape's row sets a key. Game code sets it with `set ( "Smile", 0.8f )` on the component, which takes the same calls as a [morph_3d](#morph-targets). `amount` scales all the shapes together.
+
+| Action | Does |
+| --- | --- |
+| `morph_add [id=@sprite] [name] [columns=8] [rows=8]` | Adds a shape that rests, with the components it needs. One step |
+| `morph_set id=@sprite name= value=` | Sets a shape's weight; 0 without `value`. One step |
+| `morph_rename id=@sprite name= to=` | Renames a shape and keeps its weight. Keys for the old name no longer move it. One step |
+| `morph_drop id=@sprite name=` | Removes a shape and its weight. One step |
+| `morph_brush [mode=pull\|smooth\|reset] [name] [radius] [strength]` | Takes the brush up for a shape of the selected sprite, or puts it down. Needs the editor's window |
+| `morph_pull id=@sprite name= x= y= [across=0] [up=0] [radius=0.5] [strength=1] [mode=pull]` | Uses the brush once at a place in the world, for scripts and agents. One step |
+
+`shapes` is one buffer, little-endian: the grid's columns and rows as 32-bit counts, then for each line of `names` two 32-bit floats a point, bottom row first, how far the shape moves it across and up as a part of the sprite's size. A buffer of any other length moves nothing, and the inspector says why.
 ## Painting weights
 
 Pick a skinned sprite and choose Add weight, Remove weight or Smooth weights in the scene view's bar, or run `weights_brush`. While the brush is held the skin's points are drawn as dots colored by how much they lean on the picked bone, from blue for none through yellow to red for all of it, the picked bone is drawn thick in the accent tone, and a ring shows the brush's reach under the pointer. The list beside the buttons picks the bone, through `weights_pick`.

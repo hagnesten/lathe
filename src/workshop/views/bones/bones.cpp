@@ -21,7 +21,7 @@ bool workshop::views_bones_art ( const shell& made, const world::world& in, worl
 
 bool workshop::views_bones_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, bool over ) {
 
-	bool skinned = animation::skins_is ( in, one ) && in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d );
+	bool skinned = ( animation::skins_held ( in, one ) || ( made.scene.molds.held && animation::skins_is ( in, one ) ) ) && in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d );
 	bool bone = animation::bones_is ( in, one );
 
 	if ( !skinned && !bone )

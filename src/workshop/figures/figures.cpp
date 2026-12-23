@@ -1,5 +1,6 @@
 #include "workshop/figures/figures.h"
 #include "workshop/journal/journal.h"
+#include "workshop/molding/molding.h"
 #include "workshop/rigging/rigging.h"
 #include "workshop/filling/filling.h"
 #include "workshop/resting/resting.h"
@@ -58,13 +59,13 @@ void workshop::figures_register ( action_registry& registry ) {
 		{
 			.name = "morph_set",
 			.title = "Set morph target",
-			.description = "Sets the weight of one of a model's morph targets over whatever its clips do, adding a morph_3d when the entity has none, or without a value leaves the target to the clips again. It is one step.",
-			.keywords = "morph target shape weight face smile blink model",
+			.description = "Sets the weight of one of a model's morph targets over whatever its clips do, adding a morph_3d when the entity has none, or without a value leaves the target to the clips again. On a sprite with shapes of its own it sets how much one of them shows, 0 without a value. It is one step.",
+			.keywords = "morph target shape weight face smile blink model sprite",
 			.needs = editing,
 			.run = figures_morph_set,
 			.arguments = {
-				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the model_3d, as @id", .required = true },
-				{ .name = "name", .tip = "The morph target", .required = true },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the model_3d, or the sprite with shapes, as @id", .required = true },
+				{ .name = "name", .tip = "The morph target or shape", .required = true },
 				{ .name = "value", .kind = argument_kind::NUMBER, .tip = "Its weight, 1 for the whole shape; the clips' own when left out" }
 			}
 		},
@@ -480,6 +481,9 @@ bool workshop::figures_morph_set ( action_context& at, const action_values& give
 	bool own = typed && typed [ 0 ];
 	const animation::shelf_model* model = one.valid ( ) ? play::characters_model ( *at.doc->in, one ) : nullptr;
 	lathe::morph_3d kept;
+
+	if ( one.valid ( ) && !model && animation::molds_is ( *at.doc->in, one ) )
+		return molding_set ( at, given, out );
 
 	if ( !model || model->failed ) {
 

@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "animation/molds/molds.h"
 #include "play/tilework/tilework.h"
 
 #define BRUSHES_NONE 0
@@ -15,6 +16,11 @@
 #define BRUSHES_WEIGHTS_RADIUS 0.5f
 #define BRUSHES_WEIGHTS_STRENGTH 0.1f
 #define BRUSHES_GRAINS_MOST 256
+#define BRUSHES_MOLD_PULL 0
+#define BRUSHES_MOLD_SMOOTH 1
+#define BRUSHES_MOLD_RESET 2
+#define BRUSHES_MOLD_RADIUS 0.5f
+#define BRUSHES_MOLD_STRENGTH 0.1f
 
 namespace workshop {
 
@@ -29,6 +35,23 @@ namespace workshop {
 		uint64_t id = 0;
 		stock::text before;
 		int32_t dabs = 0;
+
+	};
+
+	struct mold_brush {
+
+		bool held = false;
+		int32_t mode = BRUSHES_MOLD_PULL;
+		stock::text shape;
+		float radius = BRUSHES_MOLD_RADIUS;
+		uint64_t sized = 0;
+		float strength = BRUSHES_MOLD_STRENGTH;
+		bool stroking = false;
+		uint64_t id = 0;
+		stock::text before;
+		animation::mold_grab grab;
+		double last_x = 0.0;
+		double last_y = 0.0;
 
 	};
 

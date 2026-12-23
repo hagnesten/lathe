@@ -29,6 +29,18 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::morph_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::morph_2d, shapes ),
+		ROWS_FIELD ( lathe::morph_2d, names ),
+		ROWS_FIELD ( lathe::morph_2d, amount, .least = 0.0, .most = 1.0, .tip = "How much of all the shapes is used" ),
+		ROWS_FIELD ( lathe::morph_2d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::morph_2d, keys ),
+		ROWS_FIELD ( lathe::morph_2d, values )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::ik_2d > [ ] = {
 
 		ROWS_FIELD ( lathe::ik_2d, target, .tip = "The entity whose place the tip reaches for" ),

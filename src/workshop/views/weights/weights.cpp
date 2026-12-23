@@ -202,7 +202,7 @@ void workshop::views_weights_tools ( shell& made ) {
 	animation::skin_data data;
 	stock::text why;
 
-	if ( !skin.valid ( ) || !animation::skins_is ( *in, skin ) || !animation::skins_read ( *in, skin, data, why ) )
+	if ( !skin.valid ( ) || !animation::skins_held ( *in, skin ) || !animation::skins_read ( *in, skin, data, why ) )
 		return;
 
 	int32_t room = gui::row ( ui, "weights rule", 0.0f );

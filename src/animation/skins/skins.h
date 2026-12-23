@@ -55,6 +55,8 @@ namespace animation {
 
 	bool skins_is ( const world::world& in, world::entity one );
 
+	bool skins_held ( const world::world& in, world::entity one );
+
 	bool skins_read ( const world::world& in, world::entity one, skin_data& out, stock::text& why );
 
 	int32_t skins_vertex_count ( uint32_t columns, uint32_t rows );
@@ -64,6 +66,8 @@ namespace animation {
 	void skins_sprite ( const world::world& in, world::entity one, float* size, float* pivot );
 
 	bool skins_mesh ( const world::world& in, world::entity one, skin_mesh& out );
+
+	affine_2d skins_lean ( const world::world& in, world::entity one, const skin_data& data, int32_t index );
 
 	void skins_triangles ( uint32_t columns, uint32_t rows, stock::list < int32_t >& out );
 

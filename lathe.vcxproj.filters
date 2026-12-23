@@ -43,6 +43,9 @@
     <Filter Include="src\animation\flesh\shapes">
       <UniqueIdentifier>{CA88F05E-4845-8057-ECEA-3D9DC285FC71}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\molds">
+      <UniqueIdentifier>{6D978F36-BC77-DC71-0DE2-6426CC2AA4AA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\posing">
       <UniqueIdentifier>{555D1628-EF90-A8FF-9BF8-3BA5CA339CE5}</UniqueIdentifier>
     </Filter>
@@ -5464,6 +5467,9 @@
     <Filter Include="src\tests\modules_tests">
       <UniqueIdentifier>{EAE9C9DD-773E-5174-FD22-0D8CC22A9AB8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\molding_tests">
+      <UniqueIdentifier>{0E77ACC1-1CE4-4A2C-E332-3B52EEF8065C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\monitors_tests">
       <UniqueIdentifier>{56D0A413-DDAA-B640-DC23-2C3216B720E1}</UniqueIdentifier>
     </Filter>
@@ -6622,6 +6628,9 @@
     <Filter Include="src\workshop\mixing">
       <UniqueIdentifier>{528F007F-2412-8929-6FEC-0BE0CBE835D0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\molding">
+      <UniqueIdentifier>{9BDC5B25-E9EC-313E-C064-E9244694C57E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\motioning">
       <UniqueIdentifier>{2AC0164B-2B8B-B90A-B66E-961644C922E5}</UniqueIdentifier>
     </Filter>
@@ -7003,6 +7012,9 @@
     <Filter Include="src\workshop\views\mixer">
       <UniqueIdentifier>{A5782B3C-F9CC-EF03-497C-DA4156722F51}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\molding">
+      <UniqueIdentifier>{BE6F06BB-CE3C-D205-CC14-9DB16355870D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\morphs">
       <UniqueIdentifier>{1F8897C0-9B60-290D-FE4C-D0DB8ACFC13F}</UniqueIdentifier>
     </Filter>
@@ -7337,6 +7349,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\flesh\shapes\shapes.cpp">
       <Filter>src\animation\flesh\shapes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\molds\molds.cpp">
+      <Filter>src\animation\molds</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\posing\posing.cpp">
       <Filter>src\animation\posing</Filter>
@@ -12126,6 +12141,9 @@
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp">
       <Filter>src\tests\modules_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\molding_tests\molding_tests.cpp">
+      <Filter>src\tests\molding_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp">
       <Filter>src\tests\monitors_tests</Filter>
     </ClCompile>
@@ -13269,6 +13287,9 @@
     <ClCompile Include="src\workshop\mixing\mixing.cpp">
       <Filter>src\workshop\mixing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\molding\molding.cpp">
+      <Filter>src\workshop\molding</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\motioning\motioning.cpp">
       <Filter>src\workshop\motioning</Filter>
     </ClCompile>
@@ -13640,6 +13661,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp">
       <Filter>src\workshop\views\mixer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\molding\molding.cpp">
+      <Filter>src\workshop\views\molding</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\morphs\morphs.cpp">
       <Filter>src\workshop\views\morphs</Filter>
@@ -14017,6 +14041,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\flesh\shapes\shapes.h">
       <Filter>src\animation\flesh\shapes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\molds\molds.h">
+      <Filter>src\animation\molds</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\posing\posing.h">
       <Filter>src\animation\posing</Filter>
@@ -18956,6 +18983,9 @@
     <ClInclude Include="src\tests\modules_tests\modules_tests.h">
       <Filter>src\tests\modules_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\molding_tests\molding_tests.h">
+      <Filter>src\tests\molding_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\monitors_tests\monitors_tests.h">
       <Filter>src\tests\monitors_tests</Filter>
     </ClInclude>
@@ -20102,6 +20132,9 @@
     <ClInclude Include="src\workshop\mixing\mixing.h">
       <Filter>src\workshop\mixing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\molding\molding.h">
+      <Filter>src\workshop\molding</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\motioning\motioning.h">
       <Filter>src\workshop\motioning</Filter>
     </ClInclude>
@@ -20476,6 +20509,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\mixer\mixer.h">
       <Filter>src\workshop\views\mixer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\molding\molding.h">
+      <Filter>src\workshop\views\molding</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\morphs\morphs.h">
       <Filter>src\workshop\views\morphs</Filter>

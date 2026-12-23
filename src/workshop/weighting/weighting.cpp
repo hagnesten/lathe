@@ -168,6 +168,9 @@ bool workshop::weighting_brush ( action_context& at, const action_values& given,
 	if ( at.weights->held && at.brush )
 		at.brush->tool = BRUSHES_NONE;
 
+	if ( at.weights->held && at.molds )
+		at.molds->held = false;
+
 	out.message = stock::text ( at.weights->held ? stock::writer ( ).add ( "holding the weight brush to " ).add ( weighting_mode_name ( mode ) ).get ( ) : "back to selecting and moving" );
 
 	return true;
@@ -202,6 +205,9 @@ bool workshop::weighting_pick ( action_context& at, const action_values& given, 
 
 	if ( at.brush )
 		at.brush->tool = BRUSHES_NONE;
+
+	if ( at.molds )
+		at.molds->held = false;
 
 	out.message = stock::writer ( ).add ( "painting weights for " ).add ( naming_title ( *at.doc->in, bone ) ).take ( );
 

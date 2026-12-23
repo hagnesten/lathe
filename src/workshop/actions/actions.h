@@ -150,6 +150,7 @@ namespace workshop {
 		handle_choice* handles = nullptr;
 		tile_brush* brush = nullptr;
 		weight_brush* weights = nullptr;
+		mold_brush* molds = nullptr;
 		grain_brush* grains = nullptr;
 		animation_state* animation = nullptr;
 		profiling_state* profiling = nullptr;

@@ -122,6 +122,12 @@ void workshop::views_parameters_row ( shell& made, const value_row& shown, stock
 	if ( !shown.field.empty ( ) )
 		views_inspector_key_tool ( made, shown.field.get ( ), shown.keyed, pending );
 
+	if ( !shown.brush.empty ( ) && shell_icon_tool ( made, shown.brushing ? "Put the brush down" : "Pull its points", "morph_brush", gui::glyph::BRUSH, shown.brushing ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) )
+		pending = shown.brush;
+
+	if ( !shown.drop.empty ( ) && shell_icon_tool ( made, "Remove this shape", "morph_drop", gui::glyph::REMOVE, gui::tone::TEXT_DIM ) )
+		pending = shown.drop;
+
 	gui::end ( ui );
 
 }

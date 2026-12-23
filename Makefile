@@ -42,6 +42,7 @@ SOURCES = \
 	src/animation/flesh/learning/learning.cpp \
 	src/animation/flesh/settling/settling.cpp \
 	src/animation/flesh/shapes/shapes.cpp \
+	src/animation/molds/molds.cpp \
 	src/animation/posing/posing.cpp \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
@@ -1666,6 +1667,7 @@ SOURCES = \
 	src/tests/mixing_tests/mixing_tests.cpp \
 	src/tests/models_tests/models_tests.cpp \
 	src/tests/modules_tests/modules_tests.cpp \
+	src/tests/molding_tests/molding_tests.cpp \
 	src/tests/monitors_tests/monitors_tests.cpp \
 	src/tests/morphs_tests/morphs_tests.cpp \
 	src/tests/motion_tests/motion_tests.cpp \
@@ -2047,6 +2049,7 @@ SOURCES = \
 	src/workshop/measuring/measuring.cpp \
 	src/workshop/merging/merging.cpp \
 	src/workshop/mixing/mixing.cpp \
+	src/workshop/molding/molding.cpp \
 	src/workshop/motioning/motioning.cpp \
 	src/workshop/naming/naming.cpp \
 	src/workshop/networking/networking.cpp \
@@ -2171,6 +2174,7 @@ SOURCES = \
 	src/workshop/views/material/material.cpp \
 	src/workshop/views/measure/measure.cpp \
 	src/workshop/views/mixer/mixer.cpp \
+	src/workshop/views/molding/molding.cpp \
 	src/workshop/views/morphs/morphs.cpp \
 	src/workshop/views/motion/motion.cpp \
 	src/workshop/views/network/network.cpp \
@@ -2298,6 +2302,7 @@ HEADERS = \
 	src/animation/flesh/learning/learning.h \
 	src/animation/flesh/settling/settling.h \
 	src/animation/flesh/shapes/shapes.h \
+	src/animation/molds/molds.h \
 	src/animation/posing/posing.h \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
@@ -3958,6 +3963,7 @@ HEADERS = \
 	src/tests/mixing_tests/mixing_tests.h \
 	src/tests/models_tests/models_tests.h \
 	src/tests/modules_tests/modules_tests.h \
+	src/tests/molding_tests/molding_tests.h \
 	src/tests/monitors_tests/monitors_tests.h \
 	src/tests/morphs_tests/morphs_tests.h \
 	src/tests/motion_tests/motion_tests.h \
@@ -4340,6 +4346,7 @@ HEADERS = \
 	src/workshop/measuring/measuring.h \
 	src/workshop/merging/merging.h \
 	src/workshop/mixing/mixing.h \
+	src/workshop/molding/molding.h \
 	src/workshop/motioning/motioning.h \
 	src/workshop/naming/naming.h \
 	src/workshop/networking/networking.h \
@@ -4465,6 +4472,7 @@ HEADERS = \
 	src/workshop/views/material/material.h \
 	src/workshop/views/measure/measure.h \
 	src/workshop/views/mixer/mixer.h \
+	src/workshop/views/molding/molding.h \
 	src/workshop/views/morphs/morphs.h \
 	src/workshop/views/motion/motion.h \
 	src/workshop/views/network/network.h \

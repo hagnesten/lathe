@@ -26,6 +26,7 @@
 #include "workshop/views/space/space.h"
 #include "workshop/views/bones/bones.h"
 #include "workshop/views/lamps/lamps.h"
+#include "workshop/views/molding/molding.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/views/contour/contour.h"
 #include "workshop/keyframes/keyframes.h"
@@ -215,6 +216,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		return;
 
 	if ( made.scene.drag.id == 0 && views_weights_input ( made, x, y, width, height ) )
+		return;
+
+	if ( made.scene.drag.id == 0 && views_molding_input ( made, x, y, width, height ) )
 		return;
 
 	if ( made.scene.drag.id == 0 && views_palette_input ( made, x, y, width, height ) )
@@ -523,6 +527,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 	views_palette_draw ( made, *in, paint, x, y, width, height );
 	views_pouring_draw ( made, *in, paint, x, y, width, height );
 	views_weights_draw ( made, *in, paint, x, y, width, height );
+	views_molding_draw ( made, *in, paint, x, y, width, height );
 	views_measure_draw ( made, paint, x, y, width, height );
 
 	if ( made.profiling.overlay_scene )
@@ -1360,7 +1365,7 @@ int32_t workshop::views_scene_grab ( const shell& made, const world::world& in, 
 	if ( animation::bones_is ( in, one ) )
 		return views_bones_turning ( made, in, one, x, y, width, height, px, py ) ? SCENE_TURN : -1;
 
-	if ( animation::skins_is ( in, one ) )
+	if ( animation::skins_held ( in, one ) || ( made.scene.molds.held && animation::skins_is ( in, one ) ) )
 		return -1;
 
 	float corners [ 8 ];

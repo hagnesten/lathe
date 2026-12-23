@@ -129,6 +129,8 @@ namespace workshop {
 
 	stock::text views_field_plain ( const world::world& in, const world::field_record& field, const stock::text& shown );
 
+	stock::text views_field_links ( const stock::text& shown );
+
 	stock::text views_field_typed ( const world::field_record& field, const stock::text& typed );
 
 	stock::text views_field_line ( const shell& made, const char* key, const stock::text& values );

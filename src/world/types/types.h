@@ -446,6 +446,7 @@ namespace world {
 		int32_t stencil_2d = TYPES_NONE;
 		int32_t cut_2d = TYPES_NONE;
 		int32_t material_2d = TYPES_NONE;
+		int32_t morph_2d = TYPES_NONE;
 
 	};
 

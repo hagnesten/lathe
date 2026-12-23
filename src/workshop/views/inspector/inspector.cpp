@@ -6,6 +6,7 @@
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/wheels/wheels.h"
 #include "workshop/views/gradient/gradient.h"
+#include "workshop/views/molding/molding.h"
 #include "workshop/views/morphs/morphs.h"
 #include "workshop/views/outfit/outfit.h"
 #include "workshop/views/controls/controls.h"
@@ -363,6 +364,15 @@ bool workshop::views_inspector_own_rows ( shell& made, const world::world& in, w
 	if ( type == in.types.wear_3d )
 		return true;
 
+	if ( type == in.types.morph_2d ) {
+
+		if ( field.name == "keys" )
+			views_molding_rows ( made, in, one, keying, pending );
+
+		return field.name != "amount";
+
+	}
+
 	if ( !morphs && !rigged && !stances && type != in.types.animator_3d )
 		return false;
 
@@ -598,6 +608,9 @@ void workshop::views_inspector_played ( shell& made, const world::world& in, con
 
 	shown = value.style == INSPECTOR_LAYERS ? views_inspector_layers_shown ( made.play.layers, field, shown ) : views_field_plain ( in, field, shown );
 
+	if ( shown.empty ( ) && field.kind == world::field_kind::ENTITY )
+		shown = stock::text ( "None" );
+
 	stock::text brief = value.style == INSPECTOR_NUMBERS && !value.whole ? views_inspector_brief ( value.parts ) : shown;
 	int32_t words = gui::label ( ui, brief.get ( ) );
 
@@ -714,6 +727,9 @@ void workshop::views_inspector_words ( shell& made, const world::world& in, cons
 	bool kept = gui::field_kept ( gui::text_field ( ui, value.key.get ( ), plain.get ( ), edited ) );
 
 	gui::grow ( ui, place, 1.0f );
+
+	if ( field.kind == world::field_kind::ENTITY && field.count > 1 )
+		gui::field_hint ( ui, place, "None" );
 
 	if ( kept && !( edited == plain ) )
 		value.typed = views_field_line ( made, value.key.get ( ), views_field_typed ( field, edited ) );
@@ -1290,6 +1306,9 @@ void workshop::views_inspector_toggle_picker ( shell& made, const stock::text& p
 
 stock::text workshop::views_field_plain ( const world::world& in, const world::field_record& field, const stock::text& shown ) {
 
+	if ( field.kind == world::field_kind::ENTITY && field.count > 1 )
+		return views_field_links ( shown );
+
 	if ( field.count != 1 )
 		return shown;
 
@@ -1315,7 +1334,35 @@ stock::text workshop::views_field_plain ( const world::world& in, const world::f
 
 }
 
+stock::text workshop::views_field_links ( const stock::text& shown ) {
+
+	stock::text held = shown;
+
+	while ( held.ends ( " none" ) )
+		held = held.part ( 0, held.size ( ) - 5 );
+
+	return held == "none" ? stock::text ( ) : held;
+
+}
+
 stock::text workshop::views_field_typed ( const world::field_record& field, const stock::text& typed ) {
+
+	if ( field.kind == world::field_kind::ENTITY && field.count > 1 ) {
+
+		stock::writer whole;
+		int32_t links = 0;
+
+		whole.add ( typed );
+
+		for ( int32_t i = 0; i < typed.size ( ); i++ )
+			links += typed [ i ] != ' ' && ( i == 0 || typed [ i - 1 ] == ' ' ) ? 1 : 0;
+
+		for ( ; links < field.count; links++ )
+			whole.add ( " none" );
+
+		return whole.take ( );
+
+	}
 
 	if ( ( field.kind != world::field_kind::TEXT && field.kind != world::field_kind::ASSET ) || field.count != 1 || typed.starts ( "\"" ) )
 		return typed;

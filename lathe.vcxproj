@@ -37,6 +37,7 @@
     <ClCompile Include="src\animation\flesh\learning\learning.cpp" />
     <ClCompile Include="src\animation\flesh\settling\settling.cpp" />
     <ClCompile Include="src\animation\flesh\shapes\shapes.cpp" />
+    <ClCompile Include="src\animation\molds\molds.cpp" />
     <ClCompile Include="src\animation\posing\posing.cpp" />
     <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
@@ -1633,6 +1634,7 @@
     <ClCompile Include="src\tests\mixing_tests\mixing_tests.cpp" />
     <ClCompile Include="src\tests\models_tests\models_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
+    <ClCompile Include="src\tests\molding_tests\molding_tests.cpp" />
     <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp" />
     <ClCompile Include="src\tests\morphs_tests\morphs_tests.cpp" />
     <ClCompile Include="src\tests\motion_tests\motion_tests.cpp" />
@@ -2014,6 +2016,7 @@
     <ClCompile Include="src\workshop\measuring\measuring.cpp" />
     <ClCompile Include="src\workshop\merging\merging.cpp" />
     <ClCompile Include="src\workshop\mixing\mixing.cpp" />
+    <ClCompile Include="src\workshop\molding\molding.cpp" />
     <ClCompile Include="src\workshop\motioning\motioning.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
     <ClCompile Include="src\workshop\networking\networking.cpp" />
@@ -2138,6 +2141,7 @@
     <ClCompile Include="src\workshop\views\material\material.cpp" />
     <ClCompile Include="src\workshop\views\measure\measure.cpp" />
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp" />
+    <ClCompile Include="src\workshop\views\molding\molding.cpp" />
     <ClCompile Include="src\workshop\views\morphs\morphs.cpp" />
     <ClCompile Include="src\workshop\views\motion\motion.cpp" />
     <ClCompile Include="src\workshop\views\network\network.cpp" />
@@ -2265,6 +2269,7 @@
     <ClInclude Include="src\animation\flesh\learning\learning.h" />
     <ClInclude Include="src\animation\flesh\settling\settling.h" />
     <ClInclude Include="src\animation\flesh\shapes\shapes.h" />
+    <ClInclude Include="src\animation\molds\molds.h" />
     <ClInclude Include="src\animation\posing\posing.h" />
     <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
@@ -3911,6 +3916,7 @@
     <ClInclude Include="src\tests\mixing_tests\mixing_tests.h" />
     <ClInclude Include="src\tests\models_tests\models_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
+    <ClInclude Include="src\tests\molding_tests\molding_tests.h" />
     <ClInclude Include="src\tests\monitors_tests\monitors_tests.h" />
     <ClInclude Include="src\tests\morphs_tests\morphs_tests.h" />
     <ClInclude Include="src\tests\motion_tests\motion_tests.h" />
@@ -4293,6 +4299,7 @@
     <ClInclude Include="src\workshop\measuring\measuring.h" />
     <ClInclude Include="src\workshop\merging\merging.h" />
     <ClInclude Include="src\workshop\mixing\mixing.h" />
+    <ClInclude Include="src\workshop\molding\molding.h" />
     <ClInclude Include="src\workshop\motioning\motioning.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\networking\networking.h" />
@@ -4418,6 +4425,7 @@
     <ClInclude Include="src\workshop\views\material\material.h" />
     <ClInclude Include="src\workshop\views\measure\measure.h" />
     <ClInclude Include="src\workshop\views\mixer\mixer.h" />
+    <ClInclude Include="src\workshop\views\molding\molding.h" />
     <ClInclude Include="src\workshop\views\morphs\morphs.h" />
     <ClInclude Include="src\workshop\views\motion\motion.h" />
     <ClInclude Include="src\workshop\views\network\network.h" />
