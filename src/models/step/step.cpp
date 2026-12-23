@@ -1160,6 +1160,10 @@ bool models::step_place ( step_scene& in, int32_t shape, const stock::text& name
 	}
 
 	piece.name = called ? *called : name;
+
+	if ( piece.name.empty ( ) )
+		piece.name = stock::writer ( ).add ( "Part " ).number ( index + 1 ).take ( );
+
 	piece.parent = parent;
 	piece.frame = frame;
 	in.weave.pieces.push ( piece );

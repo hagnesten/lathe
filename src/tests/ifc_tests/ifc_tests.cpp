@@ -109,6 +109,44 @@ void tests::ifc_reads_triangles_and_copies ( check& report ) {
 
 }
 
+void tests::ifc_colors_single_triangles ( check& report ) {
+
+	const char* names [ 3 ] = { "#101", "#114", "#120" };
+	int32_t wanted [ 3 ] = { 3, 3, 1 };
+	stock::writer lines;
+
+	lines.add ( "#100=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(1.,0.,0.),(0.,1.,0.),(0.,0.,1.)));\n#101=IFCTRIANGULATEDFACESET(#100,$,.T.,((1,3,2),(1,2,4),(2,3,4),(1,4,3)),$);\n" );
+	lines.add ( "#110=IFCINDEXEDPOLYGONALFACE((1,3,2));\n#111=IFCINDEXEDPOLYGONALFACE((1,2,4));\n#112=IFCINDEXEDPOLYGONALFACE((2,3,4));\n#113=IFCINDEXEDPOLYGONALFACE((1,4,3));\n#114=IFCPOLYGONALFACESET(#100,.T.,(#110,#111,#112,#113),$);\n" );
+	lines.add ( "#115=IFCCOLOURRGBLIST(((1.,0.,0.),(0.,1.,0.)));\n#116=IFCINDEXEDCOLOURMAP(#101,0.5,#115,(1,2,1));\n#117=IFCINDEXEDCOLOURMAP(#114,$,#115,(2,1,1,9));\n#120=IFCTRIANGULATEDFACESET(#100,$,.T.,((1,3,2),(1,2,4),(2,3,4),(1,4,3)),$);\n" );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		models::model made;
+		int32_t red = 0;
+		int32_t whole = 0;
+
+		if ( !ifc_opens ( report, ifc_file ( "$", ifc_part ( names [ i ], lines.get ( ) ).get ( ) ), made ) )
+			continue;
+
+		report.expect ( made.parts.count ( ) == wanted [ i ], "each color of a triangle set is a part of its own" );
+
+		for ( const models::model_part& part : made.parts ) {
+
+			const float* color = part.color;
+
+			whole += part.index_count;
+
+			if ( color [ 0 ] == 1.0f && color [ 1 ] == 0.0f )
+				red += color [ 3 ] == ( i == 0 ? stock::round ( 127.5f ) / 255.0f : 1.0f ) ? part.index_count : 0;
+
+		}
+
+		report.expect ( whole == 12 && red == ( i < 2 ? 6 : 0 ), "two of the four triangles are red, and none is lost" );
+
+	}
+
+}
+
 void tests::ifc_refuses_files_with_nothing_to_show ( check& report ) {
 
 	models::model made;
@@ -162,6 +200,7 @@ void tests::ifc_tests ( suite& into ) {
 	into.add ( "ifc_reads_solids_of_every_kind", ifc_reads_solids_of_every_kind );
 	into.add ( "ifc_cuts_solids", ifc_cuts_solids );
 	into.add ( "ifc_reads_triangles_and_copies", ifc_reads_triangles_and_copies );
+	into.add ( "ifc_colors_single_triangles", ifc_colors_single_triangles );
 	into.add ( "ifc_refuses_files_with_nothing_to_show", ifc_refuses_files_with_nothing_to_show );
 	into.add ( "ifc_survives_damage", ifc_survives_damage );
 

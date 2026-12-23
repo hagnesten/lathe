@@ -184,6 +184,10 @@ void models::ifc_looks ( ifc_scene& in ) {
 
 	}
 
+	for ( int32_t i = 0; i < file.parts.count ( ); i++ )
+		if ( records_is ( file, i, "IFCINDEXEDCOLOURMAP" ) && records_link_at ( file, i, 0 ) != RECORDS_NONE )
+			in.maps.set ( records_link_at ( file, i, 0 ), i );
+
 	for ( int32_t i = 0; i < file.parts.count ( ); i++ ) {
 
 		if ( !records_is ( file, i, "IFCMATERIALDEFINITIONREPRESENTATION" ) )
@@ -266,6 +270,86 @@ void models::ifc_links ( ifc_scene& in ) {
 			ifc_link ( in.inside, records_link_at ( file, i, parts ? 4 : 5 ), records_link ( file, at ) );
 
 	}
+
+}
+
+void models::ifc_colored ( ifc_scene& in, int32_t part, ifc_solid& solid ) {
+
+	const record_file& file = in.file;
+	const int32_t* map = in.maps.find ( part );
+	stock::list < int32_t > looks;
+	stock::list < int32_t > picks;
+
+	if ( !map || solid.faces.count ( ) * 3 != solid.mesh.triangles.count ( ) )
+		return;
+
+	for ( int32_t row = records_inside ( file, records_value ( file, records_link_at ( file, *map, 2 ), 0 ) ); row != RECORDS_NONE && looks.count ( ) < IFC_COLORS_MOST; row = file.values [ row ].next ) {
+
+		float color [ 4 ] = { 0.7f, 0.7f, 0.7f, static_cast < float > ( stock::clamp ( records_real_at ( file, *map, 1, 1.0 ), 0.0, 1.0 ) ) };
+		int32_t at = records_inside ( file, row );
+
+		for ( int32_t k = 0; k < 3 && at != RECORDS_NONE; k++, at = file.values [ at ].next )
+			color [ k ] = static_cast < float > ( stock::clamp ( records_real ( file, at, 0.7 ), 0.0, 1.0 ) );
+
+		for ( float& one : color )
+			one = static_cast < float > ( stock::round ( one * 255.0f ) ) / 255.0f;
+
+		looks.push ( form_look ( in.weave, stock::text ( ), color ) );
+
+	}
+
+	for ( int32_t at = records_inside ( file, records_value ( file, *map, 3 ) ); at != RECORDS_NONE; at = file.values [ at ].next )
+		picks.push ( static_cast < int32_t > ( stock::clamp ( records_real ( file, at, 0.0 ), 0.0, 2.0e9 ) ) );
+
+	for ( int32_t face : solid.faces ) {
+
+		int32_t pick = face < picks.count ( ) ? picks [ face ] : 0;
+
+		solid.looks.push ( pick >= 1 && pick <= looks.count ( ) ? looks [ pick - 1 ] : solid.look );
+
+	}
+
+}
+
+bool models::ifc_solid_add ( ifc_scene& in, form_shape& shape, const ifc_solid& solid ) {
+
+	stock::table < int32_t, int32_t > places;
+	stock::list < ifc_solid > parts;
+
+	if ( solid.looks.count ( ) * 3 != solid.mesh.triangles.count ( ) )
+		return form_shape_add ( in.weave, shape, solid.mesh, solid.look );
+
+	for ( int32_t i = 0; i < solid.looks.count ( ); i++ ) {
+
+		const int32_t* place = places.find ( solid.looks [ i ] );
+
+		if ( !place ) {
+
+			ifc_solid fresh;
+
+			fresh.look = solid.looks [ i ];
+			places.set ( fresh.look, parts.count ( ) );
+			parts.push ( stock::move ( fresh ) );
+			place = places.find ( solid.looks [ i ] );
+
+		}
+
+		form_mesh& mesh = parts [ *place ].mesh;
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			mesh.triangles.push ( mesh.corners.count ( ) );
+			mesh.corners.push ( solid.mesh.corners [ solid.mesh.triangles [ i * 3 + k ] ] );
+
+		}
+
+	}
+
+	for ( const ifc_solid& one : parts )
+		if ( !form_shape_add ( in.weave, shape, one.mesh, one.look ) )
+			return false;
+
+	return true;
 
 }
 
@@ -1241,13 +1325,14 @@ bool models::ifc_shell ( ifc_scene& in, int32_t part, form_mesh& out ) {
 
 }
 
-bool models::ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out ) {
+bool models::ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out, stock::list < int32_t >& faces ) {
 
 	const record_file& file = in.file;
 	int32_t held = records_link_at ( file, part, 0 );
 	stock::list < form_point > points;
 	stock::list < form_point > normals;
 	stock::list < int32_t > picks;
+	int32_t index = -1;
 
 	for ( int32_t k = 0; k < 2; k++ )
 		for ( int32_t row = records_inside ( file, k ? records_value ( file, part, 1 ) : records_value ( file, held, 0 ) ); row != RECORDS_NONE; row = file.values [ row ].next ) {
@@ -1269,6 +1354,8 @@ bool models::ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out )
 		int32_t many = 0;
 		bool fine = true;
 		bool faced = normals.count ( ) == points.count ( );
+
+		index++;
 
 		for ( int32_t at = records_inside ( file, row ); at != RECORDS_NONE && many < 3; at = file.values [ at ].next, many++ ) {
 
@@ -1310,18 +1397,21 @@ bool models::ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out )
 
 		}
 
+		faces.push ( index );
+
 	}
 
 	return !out.triangles.empty ( );
 
 }
 
-bool models::ifc_polygons ( const ifc_scene& in, int32_t part, form_mesh& out ) {
+bool models::ifc_polygons ( const ifc_scene& in, int32_t part, form_mesh& out, stock::list < int32_t >& faces ) {
 
 	const record_file& file = in.file;
 	int32_t held = records_link_at ( file, part, 0 );
 	stock::list < form_point > points;
 	stock::list < int32_t > picks;
+	int32_t number = 0;
 
 	for ( int32_t row = records_inside ( file, records_value ( file, held, 0 ) ); row != RECORDS_NONE; row = file.values [ row ].next ) {
 
@@ -1367,6 +1457,11 @@ bool models::ifc_polygons ( const ifc_scene& in, int32_t part, form_mesh& out ) 
 
 		if ( form_face_flat ( rings, made ) )
 			ifc_mesh_add ( out, made );
+
+		while ( faces.count ( ) < out.triangles.count ( ) / 3 )
+			faces.push ( number );
+
+		number++;
 
 		if ( out.corners.count ( ) > FORM_CORNERS_MOST )
 			return false;
@@ -1479,6 +1574,8 @@ bool models::ifc_boolean ( ifc_scene& in, int32_t part, int32_t look, int32_t de
 
 			if ( !takes || one.mesh.triangles.count ( ) / 3 > IFC_CARVED_MOST || !ifc_half ( in, second, one.mesh ) )
 				in.uncut++;
+			else
+				one.looks.clear ( );
 
 			out.push ( stock::move ( one ) );
 
@@ -1502,8 +1599,12 @@ bool models::ifc_boolean ( ifc_scene& in, int32_t part, int32_t look, int32_t de
 
 			if ( ( one.mesh.triangles.count ( ) + other.mesh.triangles.count ( ) ) / 3 > IFC_CARVED_MOST || !carve ( one.mesh, other.mesh, shares, made ) )
 				in.uncut++;
-			else
+			else {
+
 				one.mesh = stock::move ( made );
+				one.looks.clear ( );
+
+			}
 
 		}
 
@@ -1579,11 +1680,11 @@ bool models::ifc_item ( ifc_scene& in, int32_t part, int32_t look, int32_t depth
 
 	} else if ( records_is ( file, part, "IFCTRIANGULATEDFACESET" ) ) {
 
-		fine = ifc_triangles ( in, part, made.mesh );
+		fine = ifc_triangles ( in, part, made.mesh, made.faces );
 
 	} else if ( records_is ( file, part, "IFCPOLYGONALFACESET" ) ) {
 
-		fine = ifc_polygons ( in, part, made.mesh );
+		fine = ifc_polygons ( in, part, made.mesh, made.faces );
 
 	} else if ( records_is ( file, part, "IFCBLOCK" ) ) {
 
@@ -1628,6 +1729,7 @@ bool models::ifc_item ( ifc_scene& in, int32_t part, int32_t look, int32_t depth
 
 	}
 
+	ifc_colored ( in, part, made );
 	out.push ( stock::move ( made ) );
 
 	return true;
@@ -1749,8 +1851,12 @@ bool models::ifc_product ( ifc_scene& in, int32_t product, int32_t parent, int32
 
 					if ( ( one.mesh.triangles.count ( ) + hole.mesh.triangles.count ( ) ) / 3 > IFC_CARVED_MOST || !carve ( one.mesh, hole.mesh, false, made ) )
 						in.uncut++;
-					else
+					else {
+
 						one.mesh = stock::move ( made );
+						one.looks.clear ( );
+
+					}
 
 				}
 
@@ -1763,7 +1869,7 @@ bool models::ifc_product ( ifc_scene& in, int32_t product, int32_t parent, int32
 			if ( one.mesh.triangles.empty ( ) )
 				continue;
 
-			if ( !form_shape_add ( in.weave, shape, one.mesh, one.look ) ) {
+			if ( !ifc_solid_add ( in, shape, one ) ) {
 
 				in.why = stock::text ( "it holds more faces than Lathe takes" );
 

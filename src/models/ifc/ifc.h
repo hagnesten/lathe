@@ -9,6 +9,7 @@
 #include "models/records/records.h"
 #include "models/model/model.h"
 
+#define IFC_COLORS_MOST 65536
 #define IFC_DEPTH_MOST 64
 #define IFC_ROUND_STEPS 32
 #define IFC_CARVED_MOST 20000
@@ -19,6 +20,8 @@ namespace models {
 	struct ifc_solid {
 
 		form_mesh mesh;
+		stock::list < int32_t > faces;
+		stock::list < int32_t > looks;
 		int32_t look = FORM_NO_LOOK;
 
 	};
@@ -29,6 +32,7 @@ namespace models {
 		form_weave weave;
 		stock::table < int32_t, int32_t > looks;
 		stock::table < int32_t, int32_t > coats;
+		stock::table < int32_t, int32_t > maps;
 		stock::table < int32_t, stock::list < int32_t > > openings;
 		stock::table < int32_t, stock::list < int32_t > > inside;
 		stock::table < int32_t, bool > placed;
@@ -51,6 +55,10 @@ namespace models {
 	bool ifc_color ( const ifc_scene& in, int32_t value, int32_t depth, float* out );
 
 	void ifc_looks ( ifc_scene& in );
+
+	void ifc_colored ( ifc_scene& in, int32_t part, ifc_solid& solid );
+
+	bool ifc_solid_add ( ifc_scene& in, form_shape& shape, const ifc_solid& solid );
 
 	void ifc_links ( ifc_scene& in );
 
@@ -100,9 +108,9 @@ namespace models {
 
 	bool ifc_shell ( ifc_scene& in, int32_t part, form_mesh& out );
 
-	bool ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out );
+	bool ifc_triangles ( const ifc_scene& in, int32_t part, form_mesh& out, stock::list < int32_t >& faces );
 
-	bool ifc_polygons ( const ifc_scene& in, int32_t part, form_mesh& out );
+	bool ifc_polygons ( const ifc_scene& in, int32_t part, form_mesh& out, stock::list < int32_t >& faces );
 
 	bool ifc_item ( ifc_scene& in, int32_t part, int32_t look, int32_t depth, stock::list < ifc_solid >& out );
 

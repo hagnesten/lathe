@@ -24,6 +24,8 @@ namespace tests {
 
 	void ifc_reads_triangles_and_copies ( check& report );
 
+	void ifc_colors_single_triangles ( check& report );
+
 	void ifc_refuses_files_with_nothing_to_show ( check& report );
 
 	void ifc_survives_damage ( check& report );
