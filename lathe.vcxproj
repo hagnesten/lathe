@@ -241,6 +241,7 @@
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp" />
     <ClCompile Include="src\code\compile\middle\library\library.cpp" />
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp" />
+    <ClCompile Include="src\code\compile\middle\pairing\pairing.cpp" />
     <ClCompile Include="src\code\compile\middle\pinning\pinning.cpp" />
     <ClCompile Include="src\code\compile\middle\repeats\repeats.cpp" />
     <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp" />
@@ -1334,6 +1335,7 @@
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
     <ClCompile Include="src\tests\paging_tests\paging_tests.cpp" />
+    <ClCompile Include="src\tests\pairing_tests\pairing_tests.cpp" />
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp" />
     <ClCompile Include="src\tests\panes_tests\panes_tests.cpp" />
     <ClCompile Include="src\tests\parcels_tests\parcels_tests.cpp" />
@@ -2000,6 +2002,7 @@
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
     <ClInclude Include="src\code\compile\middle\library\library.h" />
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
+    <ClInclude Include="src\code\compile\middle\pairing\pairing.h" />
     <ClInclude Include="src\code\compile\middle\pinning\pinning.h" />
     <ClInclude Include="src\code\compile\middle\repeats\repeats.h" />
     <ClInclude Include="src\code\compile\middle\sequence\sequence.h" />
@@ -3135,6 +3138,7 @@
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
     <ClInclude Include="src\tests\paging_tests\paging_tests.h" />
+    <ClInclude Include="src\tests\pairing_tests\pairing_tests.h" />
     <ClInclude Include="src\tests\panels_tests\panels_tests.h" />
     <ClInclude Include="src\tests\panes_tests\panes_tests.h" />
     <ClInclude Include="src\tests\parcels_tests\parcels_tests.h" />

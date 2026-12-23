@@ -1932,7 +1932,6 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 	ssa_uses ( from, s.uses );
 	out.rules = machine_rules_of ( module.system );
 	out.parameters = from.parameters.count ( );
-	out.listings = from.listings.data ( );
 	out.place = from.start;
 
 	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {

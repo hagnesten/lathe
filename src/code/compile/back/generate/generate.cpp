@@ -3,6 +3,7 @@
 #include "code/compile/middle/ssa/ssa.h"
 #include "code/compile/middle/wide/wide.h"
 #include "code/compile/middle/optimize/optimize.h"
+#include "code/compile/middle/pairing/pairing.h"
 #include "code/compile/middle/pinning/pinning.h"
 #include "code/compile/back/guards/guards.h"
 #include "code/compile/back/select/select.h"
@@ -85,13 +86,27 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	generate_align_slots ( from );
 	optimize_function ( from );
 
+	ir_function whole;
+
+	bool again = optimize && inlining_may_fit ( from );
+
+	if ( again )
+		whole = from;
+
+	if ( optimize )
+		pairing_run ( from );
+
 	if ( !ssa_check ( from, why ) )
 		return false;
 
 	if ( !select_function ( module, function_index, machine, why ) )
 		return false;
 
+	if ( again )
+		from = stock::move ( whole );
+
 	machine.guarded = from.guarded && cookie_symbol >= 0;
+	machine.listings = from.listings.data ( );
 	machine.saves_all = !from.guards.empty ( );
 
 	if ( !rounds_run ( machine, !optimize, why ) )

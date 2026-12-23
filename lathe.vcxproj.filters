@@ -721,6 +721,9 @@
     <Filter Include="src\code\compile\middle\optimize">
       <UniqueIdentifier>{8405F63E-5CED-F76D-5646-AB331169C587}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\middle\pairing">
+      <UniqueIdentifier>{9CD93E51-E543-101B-3AC4-CBA19C4EAAA4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle\pinning">
       <UniqueIdentifier>{6CFF921E-54CB-61FD-1A76-DBF9F8E713FA}</UniqueIdentifier>
     </Filter>
@@ -4495,6 +4498,9 @@
     <Filter Include="src\tests\paging_tests">
       <UniqueIdentifier>{B10F90B9-2780-B5C9-28E8-CAEBD8714D37}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\pairing_tests">
+      <UniqueIdentifier>{4E4A7279-5685-EDDB-78E1-1448A9E77CCC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\panels_tests">
       <UniqueIdentifier>{D9489526-5639-0810-6F6F-E74C1CBDB8D5}</UniqueIdentifier>
     </Filter>
@@ -6557,6 +6563,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\pairing\pairing.cpp">
+      <Filter>src\code\compile\middle\pairing</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\pinning\pinning.cpp">
       <Filter>src\code\compile\middle\pinning</Filter>
@@ -9837,6 +9846,9 @@
     <ClCompile Include="src\tests\paging_tests\paging_tests.cpp">
       <Filter>src\tests\paging_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\pairing_tests\pairing_tests.cpp">
+      <Filter>src\tests\pairing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp">
       <Filter>src\tests\panels_tests</Filter>
     </ClCompile>
@@ -11830,6 +11842,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\pairing\pairing.h">
+      <Filter>src\code\compile\middle\pairing</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\pinning\pinning.h">
       <Filter>src\code\compile\middle\pinning</Filter>
@@ -15235,6 +15250,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\paging_tests\paging_tests.h">
       <Filter>src\tests\paging_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pairing_tests\pairing_tests.h">
+      <Filter>src\tests\pairing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\panels_tests\panels_tests.h">
       <Filter>src\tests\panels_tests</Filter>

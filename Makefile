@@ -247,6 +247,7 @@ SOURCES = \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/library/library.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
+	src/code/compile/middle/pairing/pairing.cpp \
 	src/code/compile/middle/pinning/pinning.cpp \
 	src/code/compile/middle/repeats/repeats.cpp \
 	src/code/compile/middle/sequence/sequence.cpp \
@@ -1366,6 +1367,7 @@ SOURCES = \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
 	src/tests/pads_tests/pads_tests.cpp \
 	src/tests/paging_tests/paging_tests.cpp \
+	src/tests/pairing_tests/pairing_tests.cpp \
 	src/tests/panels_tests/panels_tests.cpp \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/parcels_tests/parcels_tests.cpp \
@@ -2032,6 +2034,7 @@ HEADERS = \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/library/library.h \
 	src/code/compile/middle/optimize/optimize.h \
+	src/code/compile/middle/pairing/pairing.h \
 	src/code/compile/middle/pinning/pinning.h \
 	src/code/compile/middle/repeats/repeats.h \
 	src/code/compile/middle/sequence/sequence.h \
@@ -3180,6 +3183,7 @@ HEADERS = \
 	src/tests/pad_hub_tests/pad_hub_tests.h \
 	src/tests/pads_tests/pads_tests.h \
 	src/tests/paging_tests/paging_tests.h \
+	src/tests/pairing_tests/pairing_tests.h \
 	src/tests/panels_tests/panels_tests.h \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/parcels_tests/parcels_tests.h \

@@ -117,6 +117,17 @@ int32_t code::inlining_saving ( const ir_function& from, const ir_function& into
 
 }
 
+bool code::inlining_may_fit ( const ir_function& from ) {
+
+	int32_t saved = INLINING_CALL_WEIGHT;
+
+	for ( int32_t one : from.savings )
+		saved += one;
+
+	return from.weight != INLINING_NEVER && from.weight - saved <= INLINING_MOST_WEIGHT;
+
+}
+
 bool code::inlining_fits ( const ir_module& module, const ir_function& into, int32_t call ) {
 
 	const ir_instruction& one = into.values [ call ];
