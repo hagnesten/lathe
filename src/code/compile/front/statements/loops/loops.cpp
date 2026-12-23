@@ -212,7 +212,7 @@ void code::statements_for ( translation& t ) {
 			statements_declaration ( t );
 		else {
 
-			expressions_unused ( t, expressions_parse ( t ) );
+			statements_expression ( t );
 			read_expect ( t, ";" );
 
 		}
@@ -273,7 +273,7 @@ void code::statements_for ( translation& t ) {
 	lower_at ( t, step_first );
 
 	if ( t.at < close )
-		expressions_unused ( t, expressions_parse ( t ) );
+		statements_expression ( t );
 
 	if ( t.at != close )
 		read_problem ( t, t.at, "expected ) after the step of for" );
@@ -301,6 +301,7 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 
 	t.at = colon + 1;
 
+	int32_t mark = cleanup_mark ( t );
 	operand range = read_mark ( t, "{" ) ? lists_operand ( t, lists_of ( t, t.at ), true, place ) : expressions_parse ( t );
 
 	if ( t.at != close )
@@ -329,6 +330,11 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 	int32_t begin_variable = -1;
 	int32_t end_variable = -1;
 	bool pointers = false;
+
+	if ( range.fresh )
+		cleanup_keep ( t, range.value, types_unqualified ( t.types, range.type ) );
+
+	cleanup_extend ( t, mark );
 
 	if ( shape.kind == type_kind::ARRAY ) {
 

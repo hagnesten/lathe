@@ -308,6 +308,27 @@ void code::cleanup_keep ( translation& t, int32_t address, int32_t type ) {
 
 }
 
+void code::cleanup_extend ( translation& t, int32_t mark ) {
+
+	if ( t.emit < 0 )
+		return;
+
+	stock::list < cleanup_entry >& waiting = t.emissions [ t.emit ].temporaries;
+
+	for ( int32_t i = mark; i < waiting.count ( ); i++ ) {
+
+		cleanup_entry& made = t.emissions [ t.emit ].cleanups.emplace ( );
+
+		made = waiting [ i ];
+		made.scope = t.current;
+		made.shared = t.emissions [ t.emit ].shared;
+
+	}
+
+	waiting.cut ( stock::min ( mark, waiting.count ( ) ) );
+
+}
+
 bool code::cleanup_release ( translation& t, int32_t address ) {
 
 	if ( t.emit < 0 || address < 0 )

@@ -175,6 +175,50 @@ void tests::temporaries_are_built_and_destroyed_once ( check& report ) {
 
 }
 
+void tests::temporaries_end_with_their_full_expression ( check& report ) {
+
+	language_runs ( R"(
+		int live = 0; int most = 0; int sum = 0;
+		struct item {
+			int value = 1;
+			item ( ) { live++; most = live > most ? live : most; }
+			item ( const item& other ) : value ( other.value ) { live++; most = live > most ? live : most; }
+			~item ( ) { live--; }
+			int read ( ) const { return value; }
+		};
+		struct three { item held; int at [ 3 ] = { 1, 2, 3 }; const int* begin ( ) const { return at; } const int* end ( ) const { return at + 3; } three copy ( ) const { return *this; } };
+		three numbers ( ) { return { }; }
+		item give ( ) { return { }; }
+		bool ended ( ) { bool fine = live == 0 && most == 1; live = 0; most = 0; return fine; }
+		void leaves ( ) { for ( int one : numbers ( ) ) if ( one == 2 ) return; }
+		struct whole { int a = give ( ).value; int b; whole ( ) : b ( give ( ).value ) { } whole ( int x ) : b ( give ( ).value + x + give ( ).read ( ) * 0 ) { } whole ( int x, int y ) : whole ( x + y + give ( ).value ) { } };
+		struct over : item { int c; over ( ) : item ( give ( ) ), c ( give ( ).value ) { } };
+		int failed ( ) {
+			for ( int one : numbers ( ) ) { sum += one * 10 + live; if ( one == 2 ) break; }
+			if ( sum != 32 || !ended ( ) ) return 1;
+			leaves ( );
+			if ( !ended ( ) ) return 2;
+			for ( int one : numbers ( ).copy ( ) ) sum += one;
+			if ( sum != 38 || live != 0 ) return 3;
+			most = 0;
+			int i = 0;
+			for ( give ( ).read ( ); i < give ( ).value * 3; give ( ).read ( ), i++ ) sum += live;
+			if ( sum != 38 || i != 3 || live != 0 ) return 4;
+			most = 0;
+			switch ( give ( ).value ) { case 1: sum += live + 1; }
+			switch ( int one = give ( ).value; one + give ( ).value ) { case 2: sum += live + 1; }
+			if ( sum != 40 || !ended ( ) ) return 5;
+			whole plain;
+			if ( plain.a + plain.b != 2 || !ended ( ) ) return 6;
+			whole handed ( 2, 3 );
+			if ( handed.b != 7 || live != 0 ) return 7;
+			{ over one; if ( one.c != 1 || live != 1 ) return 8; }
+			return live == 0 ? 0 : 9;
+		}
+	)", "[class.temporary] the temporaries of a range live as long as the loop, all others until their expression ends", report );
+
+}
+
 void tests::returned_locals_are_built_in_place ( check& report ) {
 
 	language_runs ( R"(
@@ -924,6 +968,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "atomics_and_built_in_functions_give_known_values", atomics_and_built_in_functions_give_known_values );
 	into.add ( "references_live_in_fields_and_globals", references_live_in_fields_and_globals );
 	into.add ( "temporaries_are_built_and_destroyed_once", temporaries_are_built_and_destroyed_once );
+	into.add ( "temporaries_end_with_their_full_expression", temporaries_end_with_their_full_expression );
 	into.add ( "returned_locals_are_built_in_place", returned_locals_are_built_in_place );
 	into.add ( "variadic_functions_read_their_arguments", variadic_functions_read_their_arguments );
 	into.add ( "globals_are_filled_by_constexpr_functions", globals_are_filled_by_constexpr_functions );

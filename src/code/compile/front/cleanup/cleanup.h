@@ -36,6 +36,8 @@ namespace code {
 
 	void cleanup_temporary ( translation& t, int32_t address, int32_t type );
 
+	void cleanup_extend ( translation& t, int32_t mark );
+
 	bool cleanup_release ( translation& t, int32_t address );
 
 	void cleanup_keep ( translation& t, int32_t address, int32_t type );

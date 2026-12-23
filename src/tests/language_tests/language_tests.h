@@ -14,6 +14,8 @@ namespace tests {
 
 	void temporaries_are_built_and_destroyed_once ( check& report );
 
+	void temporaries_end_with_their_full_expression ( check& report );
+
 	void returned_locals_are_built_in_place ( check& report );
 
 	void variadic_functions_read_their_arguments ( check& report );

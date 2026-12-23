@@ -52,6 +52,7 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 		int32_t build = lower_block ( t );
 		int32_t after = lower_block ( t );
+		int32_t waiting = cleanup_mark ( t );
 		stock::list < cleanup_entry > held;
 
 		for ( int32_t i = 0; i < owner.vbases.count ( ) && t.exceptions; i++ ) {
@@ -72,6 +73,7 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 			shared_tables before = shared_enter ( t, one.record, owner.vbases [ i ], at.address, owner.vbase_offsets [ i ] );
 
 			construction_base ( t, initialize_at ( at, owner.vbase_offsets [ i ] ), owner.vbases [ i ], given, one.place );
+			cleanup_flush ( t, waiting, one.place );
 
 			if ( t.exceptions ) {
 
@@ -89,6 +91,8 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 	}
 
+	int32_t mark = cleanup_mark ( t );
+
 	for ( int32_t b = 0; b < owner.bases.count ( ); b++ ) {
 
 		if ( owner.base_virtual [ b ] )
@@ -98,6 +102,7 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 		construction_base ( t, initialize_at ( at, owner.base_offsets [ b ] ), owner.bases [ b ], given, one.place );
 		initialize_hold ( t, initialize_at ( at, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type, true );
+		cleanup_flush ( t, mark, one.place );
 		shared_leave ( t, before );
 
 	}
@@ -108,11 +113,13 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 		construction_field ( t, at, one.record, index, given, one.place );
 
-		if ( owner.is_union && given.empty ( ) && t.fields [ index ].init_first >= 0 )
-			break;
-
 		if ( !owner.is_union )
 			initialize_hold ( t, initialize_field ( at, t.fields [ index ] ), t.fields [ index ].type, false );
+
+		cleanup_flush ( t, mark, one.place );
+
+		if ( owner.is_union && given.empty ( ) && t.fields [ index ].init_first >= 0 )
+			break;
 
 	}
 
@@ -232,6 +239,7 @@ bool code::construction_hands_off ( translation& t, int32_t record_index, const 
 			continue;
 
 		stock::list < operand > arguments;
+		int32_t mark = cleanup_mark ( t );
 
 		if ( given.count ( ) != 1 )
 			read_problem ( t, one.place, "a constructor that hands its work to another constructor may not initialize anything else" );
@@ -242,6 +250,8 @@ bool code::construction_hands_off ( translation& t, int32_t record_index, const 
 			initialize_construct ( t, t.emissions [ t.emit ].this_value, t.records [ record_index ].type, arguments, false, one.place );
 
 		}
+
+		cleanup_flush ( t, mark, one.place );
 
 		return true;
 

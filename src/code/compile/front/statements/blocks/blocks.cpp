@@ -230,15 +230,8 @@ void code::statements_one ( translation& t ) {
 
 	} else {
 
-		int32_t mark = cleanup_mark ( t );
-		operand value = expressions_parse ( t );
-
-		expressions_unused ( t, value );
-
-		if ( expressions_is_bad ( value ) || !read_expect ( t, ";" ) )
+		if ( !statements_expression ( t ) || !read_expect ( t, ";" ) )
 			read_skip_statement ( t );
-
-		cleanup_flush ( t, mark, place );
 
 	}
 
@@ -273,6 +266,19 @@ bool code::statements_wrapped_name ( const translation& t, int32_t open ) {
 			return true;
 
 	return false;
+
+}
+
+bool code::statements_expression ( translation& t ) {
+
+	int32_t place = t.at;
+	int32_t mark = cleanup_mark ( t );
+	operand value = expressions_parse ( t );
+
+	expressions_unused ( t, value );
+	cleanup_flush ( t, mark, place );
+
+	return !expressions_is_bad ( value );
 
 }
 

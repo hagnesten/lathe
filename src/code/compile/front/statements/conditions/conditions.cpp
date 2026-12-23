@@ -285,8 +285,10 @@ void code::statements_switch ( translation& t ) {
 	}
 
 	int32_t saved = t.current;
+	int32_t mark = cleanup_mark ( t );
 	operand given = convert_value ( t, statements_condition_value ( t, true ) );
 
+	cleanup_flush ( t, mark, place );
 	read_expect ( t, ")" );
 
 	if ( expressions_is_bad ( given ) || !( types_is_integer ( t.types, given.type ) || types_kind ( t.types, given.type ) == type_kind::ENUM ) ) {
