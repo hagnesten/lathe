@@ -32,6 +32,15 @@ constinit const char* const graphics::resolving_shader_source =
 	"\t\ttotal += share;\n"
 	"\t}\n"
 	"\treturn sum / total;\n"
+	"}\n"
+	"\n"
+	"pixel float4 resolving_first_pixel ( resolving_to_pixel from ) {\n"
+	"\tint2 at = int2 ( from.position.xy );\n"
+	"\tfloat found = 0.0;\n"
+	"\tfor ( int i = 0; i < int ( resolving_knobs.a.x ); i++ )\n"
+	"\t\tif ( found <= 0.0 )\n"
+	"\t\t\tfound = load ( resolving_light, at, i ).r;\n"
+	"\treturn float4 ( found );\n"
 	"}";
 
 bool graphics::resolving_begin ( resolving_drawer& drawer, gpu::device on, gpu::format light ) {
@@ -41,8 +50,9 @@ bool graphics::resolving_begin ( resolving_drawer& drawer, gpu::device on, gpu::
 
 	shade::result vertex_code;
 	shade::result pixel_code;
+	shade::result first_code;
 
-	if ( !shaders_compile ( resolving_shader_source, "resolving_vertex", vertex_code, drawer.problem ) || !shaders_compile ( resolving_shader_source, "resolving_pixel", pixel_code, drawer.problem ) )
+	if ( !shaders_compile ( resolving_shader_source, "resolving_vertex", vertex_code, drawer.problem ) || !shaders_compile ( resolving_shader_source, "resolving_pixel", pixel_code, drawer.problem ) || !shaders_compile ( resolving_shader_source, "resolving_first_pixel", first_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
@@ -50,9 +60,10 @@ bool graphics::resolving_begin ( resolving_drawer& drawer, gpu::device on, gpu::
 
 	drawer.vertex = shaders_make ( on, vertex_code );
 	drawer.pixel = shaders_make ( on, pixel_code );
+	drawer.first_pixel = shaders_make ( on, first_code );
 	drawer.binding = shaders_binding ( pixel_code.reflect, "resolving_light" );
 
-	if ( !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.pixel.value ) {
+	if ( !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.pixel.value || !drawer.first_pixel.value ) {
 
 		drawer.problem = stock::text ( "the resolving shaders or layouts could not be made" );
 
@@ -74,19 +85,27 @@ bool graphics::resolving_begin ( resolving_drawer& drawer, gpu::device on, gpu::
 	desc.color_count = 1;
 	desc.name = "resolving";
 	drawer.pipeline = gpu::pipeline_make ( on, desc );
+	desc.pixel = drawer.first_pixel;
+	desc.colors [ 0 ] = gpu::format::R16_FLOAT;
+	desc.name = "resolving first";
+	drawer.first = gpu::pipeline_make ( on, desc );
 
-	if ( !drawer.pipeline.value )
-		drawer.problem = stock::text ( "the resolving pipeline could not be made" );
+	if ( drawer.pipeline.value && drawer.first.value )
+		return true;
 
-	return drawer.pipeline.value != 0;
+	drawer.problem = stock::text ( "the resolving pipelines could not be made" );
+
+	return false;
 
 }
 
 void graphics::resolving_end ( resolving_drawer& drawer ) {
 
 	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.first );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.pixel );
+	gpu::shader_destroy ( drawer.on, drawer.first_pixel );
 
 	for ( gpu::bind_layout one : drawer.layouts )
 		gpu::bind_layout_destroy ( drawer.on, one );
@@ -108,6 +127,18 @@ gpu::bind_set graphics::resolving_set ( resolving_drawer& drawer, gpu::texture s
 
 bool graphics::resolving_draw ( resolving_drawer& drawer, gpu::commands list, gpu::bind_set from, gpu::texture into, int32_t width, int32_t height, int32_t samples, float gain ) {
 
+	return resolving_run ( drawer, list, drawer.pipeline, from, into, width, height, samples, gain );
+
+}
+
+bool graphics::resolving_first ( resolving_drawer& drawer, gpu::commands list, gpu::bind_set from, gpu::texture into, int32_t width, int32_t height, int32_t samples ) {
+
+	return resolving_run ( drawer, list, drawer.first, from, into, width, height, samples, 0.0f );
+
+}
+
+bool graphics::resolving_run ( resolving_drawer& drawer, gpu::commands list, gpu::pipeline by, gpu::bind_set from, gpu::texture into, int32_t width, int32_t height, int32_t samples, float gain ) {
+
 	tools::mark_scope marked ( "resolve", tools::mark_group::PASS );
 	const float knobs [ RESOLVING_KNOB_BYTES / 4 ] = { static_cast < float > ( samples ), gain };
 	gpu::pass_desc pass;
@@ -124,7 +155,7 @@ bool graphics::resolving_draw ( resolving_drawer& drawer, gpu::commands list, gp
 	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( width ), static_cast < float > ( height ) );
 	gpu::scissor_set ( list, 0, 0, width, height );
 
-	bool fine = gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, knobs, RESOLVING_KNOB_BYTES ) && gpu::bind_set_use ( list, 2, from ) && gpu::draw ( list, 3 );
+	bool fine = gpu::pipeline_set ( list, by ) && gpu::draw_data ( list, knobs, RESOLVING_KNOB_BYTES ) && gpu::bind_set_use ( list, 2, from ) && gpu::draw ( list, 3 );
 
 	gpu::pass_end ( list );
 

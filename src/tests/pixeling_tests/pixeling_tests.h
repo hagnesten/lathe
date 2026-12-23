@@ -29,6 +29,18 @@ namespace tests {
 
 	void pixeling_sorts_each_pixel_among_meshes ( check& report );
 
+	void pixeling_pane ( flats_scene& scene, double x, double y, double z, float size, int32_t blend, float strength );
+
+	bool pixeling_inked ( const uint8_t* pixel, const uint8_t* inks );
+
+	void pixeling_palettes_hold_behind_glass_and_glow ( check& report );
+
+	void pixeling_matches_on_the_graphics_card ( check& report );
+
+	void pixeling_lamp_at_the_edge_lights_as_on_a_mesh ( check& report );
+
+	void pixeling_palettes_are_read_again_and_from_a_pack ( check& report );
+
 	void pixeling_tests ( suite& into );
 
 }

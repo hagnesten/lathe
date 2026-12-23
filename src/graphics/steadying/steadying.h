@@ -33,6 +33,7 @@ namespace graphics {
 		gpu::texture light;
 		gpu::texture depth;
 		gpu::texture own;
+		gpu::texture marks;
 		const float* view_projection = nullptr;
 		const double* origin = nullptr;
 		double time = 0.0;

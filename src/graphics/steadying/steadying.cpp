@@ -53,7 +53,7 @@ constinit const char* const graphics::steadying_shader_source =
 	"\tint2 last = int2 ( post_knobs.g.xy ) - 1;\n"
 	"\tint2 at = clamp ( int2 ( floor ( spot_at + post_knobs.g.zw ) ), int2 ( 0, 0 ), last );\n"
 	"\tfloat4 own = load ( post_source, at, 0 );\n"
-	"\tif ( own.a > 1.5 )\n"
+	"\tif ( post_knobs.h.w > 0.5 && load ( post_marks, at, 0 ).r > 0.5 )\n"
 	"\t\treturn own;\n"
 	"\tfloat3 now = steadying_pressed ( own.rgb );\n"
 	"\tfloat3 sum = float3 ( 0.0 );\n"
@@ -244,7 +244,7 @@ bool graphics::steadying_mix ( post_drawer& drawer, gpu::commands list, const st
 
 	tools::mark_scope marked ( "steady", tools::mark_group::PASS );
 	int32_t next = 1 - eye.now;
-	const gpu::texture seen [ POST_PICTURES ] = { from.light, eye.pictures [ eye.now ], from.depth, from.own };
+	gpu::texture seen [ POST_PICTURES ] = { from.light, eye.pictures [ eye.now ], from.depth, from.own };
 	const gpu::texture_desc* drawn = gpu::texture_about ( drawer.on, from.light );
 	int32_t steps = steadying_steps ( eye, drawn->width );
 	bool grown = eye.width != drawn->width || eye.height != drawn->height;
@@ -253,6 +253,9 @@ bool graphics::steadying_mix ( post_drawer& drawer, gpu::commands list, const st
 	float y = 0.0f;
 	float knobs [ POST_KNOBS ] = { };
 	double step = from.time - eye.time;
+
+	seen [ POST_MARKS ] = from.marks;
+	knobs [ POST_KNOBS - 1 ] = from.marks.value ? 1.0f : 0.0f;
 
 	if ( step < 0.0 )
 		eye.gathered = 0;

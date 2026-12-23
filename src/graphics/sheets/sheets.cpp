@@ -107,7 +107,7 @@ bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 
 	auto drawn = [ & ] ( const mesh_item& one ) {
 
-		return one.sheet.get ( ) && !one.sheet.get ( )->corners.empty ( ) && materials_blend ( drawer, one ) == MESH_BLEND_OPAQUE && ( !casters_only || one.casts );
+		return one.sheet.get ( ) && !one.sheet.get ( )->corners.empty ( ) && !meshes_carded ( drawer, one, casters_only ) && materials_blend ( drawer, one ) == MESH_BLEND_OPAQUE && ( !casters_only || one.casts );
 
 	};
 

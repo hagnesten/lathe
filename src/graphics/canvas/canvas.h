@@ -13,6 +13,7 @@
 #include "graphics/shaped/shaped.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/texels/texels.h"
+#include "graphics/holding/holding.h"
 #include "graphics/post/post.h"
 #include "graphics/probing/probing.h"
 #include "graphics/behind/behind.h"
@@ -127,6 +128,7 @@ namespace graphics {
 		cloud_picture clouded;
 		streak_picture motion;
 		mirror_picture mirror;
+		held_marks held;
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;
 		post_chain chain;
@@ -263,6 +265,8 @@ namespace graphics {
 	};
 
 	void canvas_scene_clear ( scene_view& view );
+
+	bool canvas_scene_held ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target );
 
 	bool canvas_scene_soften ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 

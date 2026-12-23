@@ -2,11 +2,11 @@
 #include "graphics/meshes/meshes.h"
 #include "stock/essentials/basics/basics.h"
 
-int32_t graphics::marking_last ( stock::list < mesh_item >& items, int32_t count ) {
+int32_t graphics::marking_last ( stock::list < mesh_item >& items ) {
 
-	int32_t first = count;
+	int32_t first = items.count ( );
 
-	for ( int32_t i = count - 1; i >= 0; i-- ) {
+	for ( int32_t i = items.count ( ) - 1; i >= 0; i-- ) {
 
 		if ( items [ i ].mark == 0 )
 			continue;

@@ -1,6 +1,7 @@
 #include "tests/pixeling_tests/pixeling_tests.h"
 #include "tests/depth_tests/depth_tests.h"
 #include "tests/figure_tools/figure_tools.h"
+#include "tests/gpu_tests/gpu_tests.h"
 #include "tests/skinning_tests/skinning_tests.h"
 #include "play/drawing/drawing.h"
 #include "play/pixeling/pixeling.h"
@@ -8,9 +9,13 @@
 #include "models/boxes/boxes.h"
 #include "models/gltf/gltf.h"
 #include "world/store/store.h"
+#include "content/packs/mounting/mounting.h"
+#include "content/packs/writing/writing.h"
+#include "image/palette/palette.h"
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 bool tests::pixeling_scene ( check& report, flats_scene& scene ) {
@@ -378,6 +383,243 @@ void tests::pixeling_sorts_each_pixel_among_meshes ( check& report ) {
 
 }
 
+void tests::pixeling_pane ( flats_scene& scene, double x, double y, double z, float size, int32_t blend, float strength ) {
+
+	graphics::mesh_item pane;
+
+	pane.shape = graphics::solid::CARD;
+	pane.model [ 0 ] = size;
+	pane.model [ 5 ] = size;
+	pane.model [ 12 ] = static_cast < float > ( x - scene.eye.x );
+	pane.model [ 13 ] = static_cast < float > ( y - scene.eye.y );
+	pane.model [ 14 ] = static_cast < float > ( z - scene.eye.z );
+	pane.color [ 3 ] = strength;
+	pane.picture = stock::name ( "white.png" );
+	pane.blend = blend;
+	pane.casts = false;
+	scene.kept.view.items.push ( stock::move ( pane ) );
+
+}
+
+bool tests::pixeling_inked ( const uint8_t* pixel, const uint8_t* inks ) {
+
+	for ( int32_t c = 0; c < 4; c++ )
+		if ( stock::bytes_equal ( pixel, inks + c * 4, 3 ) )
+			return true;
+
+	return false;
+
+}
+
+void tests::pixeling_palettes_hold_behind_glass_and_glow ( check& report ) {
+
+	const uint8_t inks [ 16 ] = { 40, 20, 40, 255, 120, 30, 50, 255, 220, 70, 60, 255, 250, 200, 120, 255 };
+	const uint8_t sands [ 16 ] = { 61, 43, 17, 255, 131, 97, 41, 255, 199, 157, 83, 255, 243, 227, 181, 255 };
+	const uint8_t seas [ 16 ] = { 11, 23, 59, 255, 29, 73, 127, 255, 67, 151, 193, 255, 173, 233, 239, 255 };
+	const uint8_t white [ 4 ] = { 255, 255, 255, 255 };
+	const float green [ 3 ] = { 0.1f, 0.8f, 0.2f };
+	const int32_t ways [ 3 ] = { POST_ALIASED, POST_SAMPLES_4, POST_TEMPORAL };
+	const char* names [ 3 ] = { "with one sample", "with four samples", "steadied over frames" };
+
+	for ( int32_t w = 0; w < 3; w++ ) {
+
+		flats_scene scene;
+		stock::list < uint8_t > bare;
+		stock::list < uint8_t > pixels;
+
+		if ( !pixeling_scene ( report, scene ) )
+			return;
+
+		flats_picture ( scene.root, "ink.png", 4, 1, inks );
+		flats_picture ( scene.root, "sand.png", 4, 1, sands );
+		flats_picture ( scene.root, "sea.png", 4, 1, seas );
+		flats_picture ( scene.root, "white.png", 1, 1, white );
+		pixeling_solid ( scene.game, -2.5, 3.5, 0.0, 0.8f, lathe::MESH_3D_SPHERE, "ink.png", { } );
+		pixeling_solid ( scene.game, -1.0, 1.0, 0.0, 2.6f, lathe::MESH_3D_SPHERE, "sand.png", { } );
+		pixeling_solid ( scene.game, 1.0, 1.0, -0.4, 2.6f, lathe::MESH_3D_SPHERE, "sea.png", { } );
+		flats_solid ( scene.game, 1.6, 0.3, 1.5, 1.2f, lathe::MESH_3D_SPHERE, green );
+
+		if ( !flats_view ( report, scene ) )
+			return;
+
+		scene.kept.view.post.anti_aliasing = ways [ w ];
+
+		bool drawn = flats_shoot ( report, scene, bare );
+
+		pixeling_pane ( scene, 1.0, 1.7, 2.5, 1.0f, MESH_BLEND_ALPHA, 0.5f );
+		pixeling_pane ( scene, 0.0, 1.0, 2.6, 0.8f, MESH_BLEND_ADD, 0.6f );
+
+		if ( drawn && flats_shoot ( report, scene, pixels ) ) {
+
+			int32_t astray = 0;
+			int32_t loose = 0;
+			int32_t inside = 0;
+			int32_t changed = 0;
+
+			for ( int32_t i = 0; i < FLATS_TEST_SIZE * FLATS_TEST_SIZE; i++ ) {
+
+				float x = ( static_cast < float > ( i % FLATS_TEST_SIZE ) + 0.5f ) * 6.0f / FLATS_TEST_SIZE - 3.0f;
+				float y = 4.0f - ( static_cast < float > ( i / FLATS_TEST_SIZE ) + 0.5f ) * 6.0f / FLATS_TEST_SIZE;
+				float left = stock::sqrt ( ( x + 1.0f ) * ( x + 1.0f ) + ( y - 1.0f ) * ( y - 1.0f ) );
+				float right = stock::sqrt ( ( x - 1.0f ) * ( x - 1.0f ) + ( y - 1.0f ) * ( y - 1.0f ) );
+				float cover = stock::sqrt ( ( x - 1.6f ) * ( x - 1.6f ) + ( y - 0.3f ) * ( y - 0.3f ) );
+				const uint8_t* at = pixels.data ( ) + i * 4;
+
+				if ( y < 2.8f && pixeling_inked ( at, inks ) )
+					astray++;
+
+				if ( cover < 0.75f || stock::min ( left, right ) > 0.95f )
+					continue;
+
+				bool sand = pixeling_inked ( at, sands );
+				bool sea = pixeling_inked ( at, seas );
+
+				inside++;
+
+				if ( !( left < 0.95f && right > 1.65f ? sand : right < 0.95f && left > 1.65f ? sea : sand || sea ) )
+					loose++;
+
+				if ( !stock::bytes_equal ( at, bare.data ( ) + i * 4, 3 ) )
+					changed++;
+
+			}
+
+			report.expect ( inside > 1000 && loose == 0 && astray == 0, stock::writer ( ).add ( names [ w ] ).add ( ", behind half-clear glass, a glow and a plain ball's edge " ).number ( inside ).add ( " pixels of two balls keep their own palettes, " ).number ( loose ).add ( " do not, and " ).number ( astray ).add ( " take the first ball's" ).get ( ) );
+			report.expect ( changed > 60, stock::writer ( ).add ( "and the glass and the glow still show, " ).number ( changed ).add ( " pixels took another color of their palette" ).get ( ) );
+
+		}
+
+		os::folder_remove_tree ( scene.root );
+
+	}
+
+}
+
+void tests::pixeling_matches_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+	flats_scene scene;
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > card;
+	int32_t off = 0;
+
+	if ( !pixeling_scene ( report, scene ) )
+		return;
+
+	pixeling_solid ( scene.game, -0.9, 1.0, 0.0, 2.4f, lathe::MESH_3D_SPHERE, "", { 0.1f, 0.1f, 0.3f, 1.0f } );
+	pixeling_solid ( scene.game, 1.1, 1.4, -0.4, 1.8f, lathe::MESH_3D_CUBE, "", { } );
+
+	bool viewed = flats_view ( report, scene );
+
+	scene.kept.view.post.anti_aliasing = POST_SAMPLES_4;
+
+	if ( viewed && flats_shoot ( report, scene, plain ) && gpu_begin ( "pixeling_matches_on_the_graphics_card", report, session ) ) {
+
+		bool drawn = flats_shoot_on ( report, session.device, scene, card );
+
+		gpu_end ( session );
+
+		for ( int32_t i = 0; drawn && i < plain.count ( ); i++ )
+			off += stock::abs ( plain [ i ] - card [ i ] ) > 2 ? 1 : 0;
+
+		report.expect ( drawn && off <= plain.count ( ) / 100, stock::writer ( ).add ( "meshes drawn as pixels with four samples are the same on the graphics card within 2 of 255 in all but " ).number ( off ).add ( " of " ).number ( plain.count ( ) ).add ( " values" ).get ( ) );
+
+	}
+
+	os::folder_remove_tree ( scene.root );
+
+}
+
+void tests::pixeling_lamp_at_the_edge_lights_as_on_a_mesh ( check& report ) {
+
+	const float gray [ 3 ] = { 0.7f, 0.7f, 0.7f };
+	const char* views [ 2 ] = { "in perspective", "straight on" };
+
+	for ( int32_t v = 0; v < 2; v++ ) {
+
+		flats_scene scene;
+		stock::list < uint8_t > pixels [ 2 ];
+		int64_t sums [ 2 ] = { };
+		lathe::light_3d lamp;
+		lathe::pixel_3d look;
+
+		if ( !( v == 0 ? depth_scene ( report, scene, { 0.0, 1.0, 7.0 }, { 0.0f, 0.0f, -1.0f }, { 0.0f, 0.0f, 1.0f } ) : pixeling_scene ( report, scene ) ) )
+			return;
+
+		world::entity ball = flats_solid ( scene.game, 2.0, 1.0, 0.0, 1.6f, lathe::MESH_3D_SPHERE, gray );
+		world::entity lit = world::world_create ( scene.game );
+		const double at [ 3 ] = { 3.6, 1.0, 1.6 };
+
+		lamp.kind = lathe::LIGHT_3D_POINT;
+		lamp.intensity = 6.0f;
+		lamp.range = 5.0f;
+		lamp.shadows = false;
+		look.pixels = 24.0f;
+		stock::bytes_copy ( world::world_add ( scene.game, lit, scene.game.types.position ), at, 24 );
+		stock::bytes_copy ( world::world_add ( scene.game, lit, scene.game.types.light_3d ), &lamp, sizeof ( lamp ) );
+
+		bool drawn = flats_draw ( report, scene, pixels [ 0 ] );
+
+		stock::bytes_copy ( world::world_add ( scene.game, ball, scene.game.types.pixel_3d ), &look, sizeof ( look ) );
+		drawn = drawn && flats_draw ( report, scene, pixels [ 1 ] );
+
+		for ( int32_t k = 0; drawn && k < 2; k++ )
+			for ( int32_t step = 0; step < 49; step++ )
+				sums [ k ] += flats_at ( scene, pixels [ k ], 1.55 + 0.15 * ( step % 7 ), 0.55 + 0.15 * ( step / 7 ), 0.5 ) [ 1 ];
+
+		if ( drawn )
+			report.expect ( sums [ 0 ] > 49 * 40 && stock::abs ( sums [ 1 ] - sums [ 0 ] ) * 20 < sums [ 0 ], stock::writer ( ).add ( views [ v ] ).add ( " a lamp past the view's edge lights a pixel mesh as it does a plain one, " ).number ( sums [ 1 ] / 49 ).add ( " and " ).number ( sums [ 0 ] / 49 ).add ( " of 255" ).get ( ) );
+
+		os::folder_remove_tree ( scene.root );
+
+	}
+
+}
+
+void tests::pixeling_palettes_are_read_again_and_from_a_pack ( check& report ) {
+
+	const uint8_t inks [ 16 ] = { 40, 20, 40, 255, 120, 30, 50, 255, 220, 70, 60, 255, 250, 200, 120, 255 };
+	graphics::texel_state state;
+	stock::text root;
+	stock::text why;
+	stock::list < uint32_t > colors;
+	stock::list < content::billet_source > files;
+	content::billet_source packed;
+	content::billet_report wrote;
+
+	if ( !flats_folder ( report, root ) )
+		return;
+
+	stock::text file = stock::path_join ( root, "ink.png" );
+	stock::text shipped = stock::path_join ( root, "shipped" );
+	stock::text pack = stock::path_join ( root, "game.billet" );
+
+	state.palette_pixels.fill ( PALETTE_COLORS_MOST * TEXELS_PALETTES * 4, 0 );
+
+	int32_t row = graphics::texels_palette_row ( state, root, stock::text ( "ink.png" ) );
+
+	if ( !report.expect ( row == 0 && state.palettes [ 0 ].count == 0 && state.palettes [ 0 ].problem.find ( "ink.png" ) >= 0, "a palette that is not there is named in what went wrong" ) )
+		return;
+
+	flats_picture ( root, "ink.png", 4, 1, inks );
+	report.expect ( graphics::texels_reload ( state, stock::path_join ( root, "other.png" ) ) == 0 && state.palettes [ 0 ].count == 0, "another file that changes reads no palette again" );
+	report.expect ( graphics::texels_reload ( state, file ) == 1 && state.palettes [ 0 ].count == 4 && state.palettes [ 0 ].problem.empty ( ), "its own file does, and its four colors are there" );
+
+	packed.path = stock::text ( "ink.png" );
+	packed.file = file;
+	files.push ( packed );
+
+	if ( report.expect ( content::billet_write ( pack, files, nullptr, wrote, why ) && content::mounting_add ( shipped, pack, why ), why.empty ( ) ? "the palette is packed" : why.get ( ) ) ) {
+
+		report.expect ( graphics::texels_palette ( shipped, stock::text ( "ink.png" ), colors, why ) && colors.count ( ) == 4, why.empty ( ) ? "a palette that is only in a shipped game's pack is read" : why.get ( ) );
+		content::mounting_drop ( shipped );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::pixeling_tests ( suite& into ) {
 
 	into.add ( "pixeling_type_matches_the_sdk", pixeling_type_matches_the_sdk );
@@ -387,5 +629,9 @@ void tests::pixeling_tests ( suite& into ) {
 	into.add ( "pixeling_moves_by_whole_pixels", pixeling_moves_by_whole_pixels );
 	into.add ( "pixeling_outline_is_one_pixel_round", pixeling_outline_is_one_pixel_round );
 	into.add ( "pixeling_sorts_each_pixel_among_meshes", pixeling_sorts_each_pixel_among_meshes );
+	into.add ( "pixeling_palettes_hold_behind_glass_and_glow", pixeling_palettes_hold_behind_glass_and_glow );
+	into.add ( "pixeling_matches_on_the_graphics_card", pixeling_matches_on_the_graphics_card );
+	into.add ( "pixeling_lamp_at_the_edge_lights_as_on_a_mesh", pixeling_lamp_at_the_edge_lights_as_on_a_mesh );
+	into.add ( "pixeling_palettes_are_read_again_and_from_a_pack", pixeling_palettes_are_read_again_and_from_a_pack );
 
 }

@@ -90,6 +90,7 @@ constinit const tests::covering_row tests::covering_rows [ COVERING_ROWS ] = {
 	{ "post_over", "lens_matches_on_the_graphics_card" },
 	{ "resolving_vertex", "post_samples_match_on_the_graphics_card" },
 	{ "resolving_pixel", "post_samples_match_on_the_graphics_card" },
+	{ "resolving_first_pixel", "pixeling_matches_on_the_graphics_card" },
 	{ "ribbon_vertex", "trailing_matches_on_the_graphics_card" },
 	{ "ribbon_pixel", "trailing_matches_on_the_graphics_card" },
 	{ "shape_vertex", "shapes_match_vulkan" },

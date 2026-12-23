@@ -36,6 +36,12 @@ namespace tests {
 
 	bool flats_build ( check& report, flats_scene& scene, float thickness );
 
+	bool flats_view ( check& report, flats_scene& scene );
+
+	bool flats_shoot_on ( check& report, gpu::device on, flats_scene& scene, stock::list < uint8_t >& pixels );
+
+	bool flats_shoot ( check& report, flats_scene& scene, stock::list < uint8_t >& pixels );
+
 	const uint8_t* flats_at ( const flats_scene& scene, const stock::list < uint8_t >& pixels, double x, double y, double z );
 
 	void flats_type_matches_the_sdk ( check& report );

@@ -4,7 +4,7 @@
 #include "gpu/drawing/drawing.h"
 #include "image/palette/palette.h"
 #include "image/decoding/decoding.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
@@ -100,8 +100,9 @@ constinit const char* const graphics::texel_source =
 	"\t\tleast = -0.95 * deep;\n"
 	"\t}\n"
 	"\tfloat4 placed = lens * float4 ( from.world + along * max ( lerp ( from.reach.y, from.reach.x, depth ), least ), 1 );\n"
-	"\tout.color = float4 ( color, from.palette.x );\n"
-	"\tout.depth = clamp ( placed.z / placed.w, 0.0, 1.0 );\n"
+	"\tbool marks = texel_camera.eye.w > 0.5;\n"
+	"\tout.color = marks ? float4 ( from.palette.x ) : float4 ( color, 1 );\n"
+	"\tout.depth = clamp ( placed.z / placed.w * ( marks ? 1.00001 : 1.0 ), 0.0, 1.0 );\n"
 	"\treturn out;\n"
 	"}";
 
@@ -140,6 +141,10 @@ bool graphics::texels_begin ( texel_state& state, gpu::device on ) {
 	desc.depth = gpu::format::D32_FLOAT;
 	desc.name = "texels";
 	state.cards.desc = desc;
+	desc.colors [ 0 ] = gpu::format::R16_FLOAT;
+	desc.depth_write = false;
+	desc.name = "texel marks";
+	state.marks.desc = desc;
 	sheet.width = TEXELS_SHEET;
 	sheet.height = TEXELS_SHEET;
 	sheet.pixels = gpu::format::RGBA16_FLOAT;
@@ -168,7 +173,7 @@ bool graphics::texels_begin ( texel_state& state, gpu::device on ) {
 	}
 
 	state.pictures = gpu::bind_set_make ( on, state.layouts [ 2 ], items, TEXELS_PICTURES );
-	state.ready = sampling_take ( on, state.cards, 1 ).value && state.palette_rows.value && state.pictures.value;
+	state.ready = sampling_take ( on, state.cards, 1 ).value && sampling_take ( on, state.marks, 1 ).value && state.palette_rows.value && state.pictures.value;
 
 	if ( state.ready )
 		return true;
@@ -184,6 +189,7 @@ void graphics::texels_end ( texel_state& state, gpu::device on ) {
 
 	gpu::bind_set_destroy ( on, state.pictures );
 	sampling_drop ( on, state.cards );
+	sampling_drop ( on, state.marks );
 	gpu::shader_destroy ( on, state.vertex );
 	gpu::shader_destroy ( on, state.pixel );
 	gpu::texture_destroy ( on, state.color );
@@ -197,17 +203,22 @@ void graphics::texels_end ( texel_state& state, gpu::device on ) {
 
 }
 
+stock::text graphics::texels_palette_file ( const stock::text& root, const stock::text& palette ) {
+
+	return stock::path_is_absolute ( palette ) || root.empty ( ) ? palette : stock::path_join ( root, palette );
+
+}
+
 bool graphics::texels_palette ( const stock::text& root, const stock::text& palette, stock::list < uint32_t >& out, stock::text& why ) {
 
-	stock::text file = stock::path_is_absolute ( palette ) || root.empty ( ) ? palette : stock::path_join ( root, palette );
 	stock::list < uint8_t > bytes;
 	image::picture made;
 
 	out.clear ( );
 
-	if ( os::file_load ( file, bytes ) != os::file_error::NONE || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, made, why ) ) {
+	if ( !content::mounting_fetch ( texels_palette_file ( root, palette ), "a palette picture", DECODING_FILE_MOST, bytes, why ) || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, made, why ) ) {
 
-		why = stock::writer ( ).add ( "the palette picture " ).add ( palette ).add ( " cannot be read" ).take ( );
+		why = stock::writer ( ).add ( "the palette picture " ).add ( palette ).add ( " cannot be read: " ).add ( why ).take ( );
 
 		return false;
 
@@ -216,7 +227,7 @@ bool graphics::texels_palette ( const stock::text& root, const stock::text& pale
 	if ( image::palette_gather ( made, out ) )
 		return true;
 
-	why = stock::writer ( ).add ( "the palette picture has no opaque pixels or more than " ).number ( PALETTE_COLORS_MOST ).add ( " colors" ).take ( );
+	why = stock::writer ( ).add ( "the palette picture " ).add ( palette ).add ( " has no opaque pixels or more than " ).number ( PALETTE_COLORS_MOST ).add ( " colors" ).take ( );
 	out.clear ( );
 
 	return false;
@@ -230,11 +241,13 @@ int32_t graphics::texels_palette_row ( texel_state& state, const stock::text& ro
 	if ( palette.empty ( ) )
 		return -1;
 
+	stock::text file = texels_palette_file ( root, palette );
+
 	for ( int32_t i = 0; i < state.palettes.count ( ); i++ ) {
 
 		texel_palette& kept = state.palettes [ i ];
 
-		if ( kept.name == palette ) {
+		if ( kept.file == file ) {
 
 			kept.used = state.clock;
 
@@ -257,10 +270,22 @@ int32_t graphics::texels_palette_row ( texel_state& state, const stock::text& ro
 	if ( row < 0 )
 		return -1;
 
-	stock::list < uint32_t > colors;
-	stock::text why;
+	state.palettes [ row ].file = stock::move ( file );
+	state.palettes [ row ].used = state.clock;
+	texels_palette_fill ( state, row );
 
-	texels_palette ( root, palette, colors, why );
+	return row;
+
+}
+
+void graphics::texels_palette_fill ( texel_state& state, int32_t row ) {
+
+	texel_palette& kept = state.palettes [ row ];
+	stock::list < uint32_t > colors;
+
+	kept.problem = stock::text ( );
+	texels_palette ( stock::text ( ), kept.file, colors, kept.problem );
+	kept.count = colors.count ( );
 
 	for ( int32_t c = 0; c < PALETTE_COLORS_MOST; c++ ) {
 
@@ -274,10 +299,26 @@ int32_t graphics::texels_palette_row ( texel_state& state, const stock::text& ro
 
 	}
 
-	state.palettes [ row ] = texel_palette { palette, colors.count ( ), state.clock };
 	state.palettes_changed = true;
 
-	return row;
+}
+
+int32_t graphics::texels_reload ( texel_state& state, const stock::text& path ) {
+
+	stock::text wanted = stock::path_normalize ( path );
+	int32_t done = 0;
+
+	for ( int32_t i = 0; i < state.palettes.count ( ); i++ ) {
+
+		if ( !( stock::path_normalize ( state.palettes [ i ].file ) == wanted ) )
+			continue;
+
+		texels_palette_fill ( state, i );
+		done++;
+
+	}
+
+	return done;
 
 }
 
@@ -389,7 +430,7 @@ bool graphics::texels_shown ( const float* view_projection, const texel_view& se
 
 }
 
-void graphics::texels_cells ( texel_state& state, const mesh_drawer& drawer, const float* view_projection, const mesh_item* items, const texel_look* looks, int32_t count ) {
+void graphics::texels_cells ( texel_state& state, const mesh_drawer& drawer, const float* view_projection, const stock::list < mesh_item >& items, const stock::list < texel_look >& looks ) {
 
 	texel_view seen = texels_view ( view_projection );
 	int32_t x = 0;
@@ -399,11 +440,14 @@ void graphics::texels_cells ( texel_state& state, const mesh_drawer& drawer, con
 	state.cells.clear ( );
 	state.plain.clear ( );
 
-	for ( int32_t i = 0; i < count; i++ ) {
+	for ( int32_t i = 0; i < items.count ( ); i++ ) {
+
+		if ( items [ i ].look < 0 )
+			continue;
 
 		texel_reach reach;
 		texel_cell cell;
-		float pixels = looks [ i ].pixels;
+		float pixels = looks [ items [ i ].look ].pixels;
 
 		if ( !texels_reach ( drawer, seen, items [ i ], reach ) || !texels_shown ( view_projection, seen, items [ i ], reach ) )
 			continue;
@@ -414,6 +458,7 @@ void graphics::texels_cells ( texel_state& state, const mesh_drawer& drawer, con
 		if ( !( wide > 4.0f && high > 4.0f && wide <= TEXELS_SHEET && high <= TEXELS_SHEET ) ) {
 
 			state.plain.push ( items [ i ] );
+			state.plain [ state.plain.count ( ) - 1 ].look = -1;
 
 			continue;
 
@@ -438,12 +483,13 @@ void graphics::texels_cells ( texel_state& state, const mesh_drawer& drawer, con
 		if ( y + cell.height > TEXELS_SHEET ) {
 
 			state.plain.push ( items [ i ] );
+			state.plain [ state.plain.count ( ) - 1 ].look = -1;
 
 			continue;
 
 		}
 
-		cell.palette = texels_palette_row ( state, drawer.content_root, looks [ i ].palette );
+		cell.palette = texels_palette_row ( state, drawer.content_root, looks [ items [ i ].look ].palette );
 		cell.x = x;
 		cell.y = y;
 		x += cell.width;
@@ -466,24 +512,29 @@ void graphics::texels_matrix ( const texel_view& seen, const mesh_item& item, fl
 
 }
 
-void graphics::texels_snap ( const float* view_projection, const double* origin, mesh_item* items, const texel_look* looks, int32_t count ) {
+void graphics::texels_snap ( const float* view_projection, const double* origin, stock::list < mesh_item >& items, const stock::list < texel_look >& looks ) {
+
+	if ( looks.empty ( ) )
+		return;
 
 	texel_view seen = texels_view ( view_projection );
 	const stock::vector3 axes [ 2 ] = { seen.right, seen.up };
 
-	for ( int32_t i = 0; i < count; i++ ) {
+	for ( mesh_item& one : items ) {
 
-		if ( !( looks [ i ].pixels > 0.0f ) )
+		float pixels = one.look >= 0 ? looks [ one.look ].pixels : 0.0f;
+
+		if ( !( pixels > 0.0f ) )
 			continue;
 
-		float* place = items [ i ].model + 12;
+		float* place = one.model + 12;
 		stock::vector3 moved = { place [ 0 ], place [ 1 ], place [ 2 ] };
 
 		for ( const stock::vector3& axis : axes ) {
 
-			double at = ( ( origin [ 0 ] + place [ 0 ] ) * axis.x + ( origin [ 1 ] + place [ 1 ] ) * axis.y + ( origin [ 2 ] + place [ 2 ] ) * axis.z ) * looks [ i ].pixels;
+			double at = ( ( origin [ 0 ] + place [ 0 ] ) * axis.x + ( origin [ 1 ] + place [ 1 ] ) * axis.y + ( origin [ 2 ] + place [ 2 ] ) * axis.z ) * pixels;
 
-			moved = moved + axis * static_cast < float > ( ( stock::round ( at ) - at ) / looks [ i ].pixels );
+			moved = moved + axis * static_cast < float > ( ( stock::round ( at ) - at ) / pixels );
 
 		}
 
@@ -493,7 +544,7 @@ void graphics::texels_snap ( const float* view_projection, const double* origin,
 
 }
 
-bool graphics::texels_pass ( texel_state& state, mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const mesh_item* items, const texel_look* looks, int32_t count ) {
+bool graphics::texels_pass ( texel_state& state, mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const stock::list < mesh_item >& items, const stock::list < texel_look >& looks ) {
 
 	tools::mark_scope marked ( "texels", tools::mark_group::PASS );
 
@@ -501,7 +552,7 @@ bool graphics::texels_pass ( texel_state& state, mesh_drawer& drawer, gpu::comma
 		return false;
 
 	state.clock++;
-	texels_cells ( state, drawer, view_projection, items, looks, count );
+	texels_cells ( state, drawer, view_projection, items, looks );
 
 	if ( state.cells.empty ( ) )
 		return true;
@@ -527,17 +578,19 @@ bool graphics::texels_pass ( texel_state& state, mesh_drawer& drawer, gpu::comma
 
 	for ( const texel_cell& cell : state.cells ) {
 
-		const float* anchor = items [ cell.item ].model + 12;
+		mesh_item one = items [ cell.item ];
+		const float* anchor = one.model + 12;
 		stock::vector3 from = straight ? stock::vector3 { anchor [ 0 ], anchor [ 1 ], anchor [ 2 ] } - seen.forward * TEXELS_EYE_BEHIND : stock::vector3 { eye [ 0 ], eye [ 1 ], eye [ 2 ] };
 		float matrix [ 16 ] = { };
 
 		if ( !fine )
 			break;
 
-		texels_matrix ( seen, items [ cell.item ], looks [ cell.item ].pixels, cell, matrix );
+		texels_matrix ( seen, one, looks [ one.look ].pixels, cell, matrix );
+		one.look = -1;
 		gpu::viewport_set ( list, static_cast < float > ( cell.x ), static_cast < float > ( cell.y ), static_cast < float > ( cell.width ), static_cast < float > ( cell.height ) );
 		gpu::scissor_set ( list, cell.x, cell.y, cell.width, cell.height );
-		fine = meshes_bodies_draw ( drawer, list, matrix, &from.x, static_cast < float > ( cell.height ), light, nullptr, &items [ cell.item ], 1 );
+		fine = meshes_bodies_draw ( drawer, list, matrix, &from.x, static_cast < float > ( cell.height ), light, nullptr, &one, 1 );
 
 	}
 
@@ -547,7 +600,7 @@ bool graphics::texels_pass ( texel_state& state, mesh_drawer& drawer, gpu::comma
 
 }
 
-bool graphics::texels_draw ( texel_state& state, mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_item* items, const texel_look* looks ) {
+bool graphics::texels_draw ( texel_state& state, mesh_drawer& drawer, gpu::commands list, texel_part part, const float* view_projection, const float* eye, const mesh_item* items, const texel_look* looks ) {
 
 	if ( state.cells.empty ( ) )
 		return true;
@@ -564,7 +617,7 @@ bool graphics::texels_draw ( texel_state& state, mesh_drawer& drawer, gpu::comma
 	for ( int32_t k = 0; k < state.cells.count ( ); k++ ) {
 
 		const texel_cell& cell = state.cells [ k ];
-		const texel_look& look = looks [ cell.item ];
+		const texel_look& look = looks [ items [ cell.item ].look ];
 		float step = 1.0f / look.pixels;
 		bool held = cell.palette >= 0 && state.palettes [ cell.palette ].count > 0;
 		stock::vector3 across = seen.right * ( static_cast < float > ( cell.width ) * step );
@@ -578,7 +631,7 @@ bool graphics::texels_draw ( texel_state& state, mesh_drawer& drawer, gpu::comma
 			{ place.x, place.y, place.z, 1.0f },
 			{ look.outline [ 0 ], look.outline [ 1 ], look.outline [ 2 ], look.outline [ 3 ] },
 			{ static_cast < float > ( cell.x ), static_cast < float > ( cell.y ), static_cast < float > ( cell.width ), static_cast < float > ( cell.height ) },
-			{ held ? TEXELS_MARK + 1.0f + static_cast < float > ( cell.palette ) : TEXELS_MARK, 0.0f, 0.0f, 0.0f }
+			{ static_cast < float > ( held ? TEXELS_MARK + 1 + cell.palette : TEXELS_MARK ), 0.0f, 0.0f, 0.0f }
 		};
 
 		stock::bytes_copy ( into + static_cast < int64_t > ( k ) * TEXELS_INSTANCE_BYTES, rows, TEXELS_INSTANCE_BYTES );
@@ -587,8 +640,9 @@ bool graphics::texels_draw ( texel_state& state, mesh_drawer& drawer, gpu::comma
 
 	stock::bytes_copy ( constants, view_projection, 64 );
 	stock::bytes_copy ( constants + 16, eye, 12 );
+	constants [ 19 ] = part == texel_part::MARKS ? 1.0f : 0.0f;
 	drawer.draws++;
 
-	return gpu::pipeline_set ( list, sampling_take ( drawer.on, state.cards, drawer.samples ) ) && gpu::draw_data ( list, constants, TEXELS_DRAW_DATA ) && gpu::bind_set_use ( list, 2, state.pictures ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, card.index_count, state.cells.count ( ), card.first_index );
+	return gpu::pipeline_set ( list, sampling_take ( drawer.on, part == texel_part::MARKS ? state.marks : state.cards, drawer.samples ) ) && gpu::draw_data ( list, constants, TEXELS_DRAW_DATA ) && gpu::bind_set_use ( list, 2, state.pictures ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, card.index_count, state.cells.count ( ), card.first_index );
 
 }

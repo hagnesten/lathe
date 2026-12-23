@@ -19,11 +19,18 @@
 #define TEXELS_NEAR 0.5f
 #define TEXELS_EYE_BEHIND 10000.0f
 #define TEXELS_WIDENING_LEAST 0.000001f
-#define TEXELS_MARK 2.0f
+#define TEXELS_MARK 1
 
 namespace graphics {
 
 	extern const char* const texel_source;
+
+	enum class texel_part : int32_t {
+
+		COLOR,
+		MARKS
+
+	};
 
 	struct texel_look {
 
@@ -65,7 +72,8 @@ namespace graphics {
 
 	struct texel_palette {
 
-		stock::text name;
+		stock::text file;
+		stock::text problem;
 		int32_t count = 0;
 		int64_t used = 0;
 
@@ -79,6 +87,7 @@ namespace graphics {
 		gpu::shader pixel;
 		gpu::bind_layout layouts [ 4 ];
 		sampled_pipeline cards;
+		sampled_pipeline marks;
 		gpu::texture color;
 		gpu::texture depth;
 		gpu::texture palette_rows;
@@ -96,9 +105,15 @@ namespace graphics {
 
 	void texels_end ( texel_state& state, gpu::device on );
 
-	bool texels_palette ( const stock::text& root, const stock::text& palette,stock::list < uint32_t >& out, stock::text& why );
+	stock::text texels_palette_file ( const stock::text& root, const stock::text& palette );
+
+	bool texels_palette ( const stock::text& root, const stock::text& palette, stock::list < uint32_t >& out, stock::text& why );
 
 	int32_t texels_palette_row ( texel_state& state, const stock::text& root, const stock::text& palette );
+
+	void texels_palette_fill ( texel_state& state, int32_t row );
+
+	int32_t texels_reload ( texel_state& state, const stock::text& path );
 
 	texel_view texels_view ( const float* view_projection );
 
@@ -106,14 +121,14 @@ namespace graphics {
 
 	bool texels_shown ( const float* view_projection, const texel_view& seen, const mesh_item& item, const texel_reach& reach );
 
-	void texels_cells ( texel_state& state, const mesh_drawer& drawer, const float* view_projection, const mesh_item* items, const texel_look* looks, int32_t count );
+	void texels_cells ( texel_state& state, const mesh_drawer& drawer, const float* view_projection, const stock::list < mesh_item >& items, const stock::list < texel_look >& looks );
 
 	void texels_matrix ( const texel_view& seen, const mesh_item& item, float pixels, const texel_cell& cell, float* out );
 
-	void texels_snap ( const float* view_projection, const double* origin, mesh_item* items, const texel_look* looks, int32_t count );
+	void texels_snap ( const float* view_projection, const double* origin, stock::list < mesh_item >& items, const stock::list < texel_look >& looks );
 
-	bool texels_pass ( texel_state& state, mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const mesh_item* items, const texel_look* looks, int32_t count );
+	bool texels_pass ( texel_state& state, mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const stock::list < mesh_item >& items, const stock::list < texel_look >& looks );
 
-	bool texels_draw ( texel_state& state, mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_item* items, const texel_look* looks );
+	bool texels_draw ( texel_state& state, mesh_drawer& drawer, gpu::commands list, texel_part part, const float* view_projection, const float* eye, const mesh_item* items, const texel_look* looks );
 
 }

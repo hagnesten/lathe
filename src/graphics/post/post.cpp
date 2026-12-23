@@ -45,6 +45,7 @@ constinit const char* const graphics::post_shader_head =
 	"[material] texture2d post_table;\n"
 	"[material] texture2d post_dirt;\n"
 	"[material] texture2d post_palettes;\n"
+	"[material] texture2d post_marks;\n"
 	"[material] sampler post_filter;\n"
 	"\n"
 	"vertex post_to_pixel post_vertex ( uint corner : vertex_index ) {\n"
@@ -186,13 +187,22 @@ constinit const char* const graphics::post_shader_source =
 	"\treturn best;\n"
 	"}\n"
 	"\n"
+	"int post_mark ( float2 place ) {\n"
+	"\tif ( post_knobs.h.w < 0.5 )\n"
+	"\t\treturn 0;\n"
+	"\tint2 wide = int2 ( size ( post_marks ) );\n"
+	"\tint2 at = clamp ( int2 ( floor ( place * float2 ( wide ) ) ), int2 ( 0, 0 ), wide - int2 ( 1, 1 ) );\n"
+	"\treturn int ( load ( post_marks, at, 0 ).r + 0.5 );\n"
+	"}\n"
+	"\n"
 	"pixel float4 post_finish ( post_to_pixel from ) {\n"
 	"\tfloat2 place = post_knobs.f.w > 0.5 ? lens_place ( from.uv ) : from.uv;\n"
 	"\tfloat4 seen = sample ( post_source, post_filter, place );\n"
 	"\tfloat3 raw = seen.rgb;\n"
 	"\tfloat gain = post_knobs.a.x;\n"
-	"\tbool texel = seen.a > 1.5;\n"
-	"\tbool held = seen.a > 2.5 && abs ( seen.a - floor ( seen.a + 0.5 ) ) < 0.02;\n"
+	"\tint mark = post_mark ( place );\n"
+	"\tbool texel = mark > 0;\n"
+	"\tbool held = mark > 1;\n"
 	"\tif ( post_knobs.d.w > 0.5 )\n"
 	"\t\tgain = gain * exp2 ( load ( post_eye, int2 ( 0, 0 ), 0 ).r );\n"
 	"\tif ( post_knobs.d.z > 0.0 && !texel ) {\n"
@@ -259,9 +269,8 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t\tfloat average = ( 2.0 * ( up + down + left + right ) + up_left + up_right + down_left + down_right ) / 12.0;\n"
 	"\t\t\tfloat part = smoothstep ( 0.0, 1.0, clamp ( abs ( average - m ) / range, 0.0, 1.0 ) );\n"
 	"\t\t\tblend = max ( blend, part * part * 0.75 ) * post_knobs.d.z;\n"
-	"\t\t\tfloat4 beside = sample ( post_source, post_filter, place + across );\n"
-	"\t\t\tfloat3 next = beside.rgb;\n"
-	"\t\t\tif ( beside.a > 1.5 )\n"
+	"\t\t\tfloat3 next = sample ( post_source, post_filter, place + across ).rgb;\n"
+	"\t\t\tif ( post_mark ( place + across ) > 0 )\n"
 	"\t\t\t\tblend = 0.0;\n"
 	"\t\t\tfloat own_share = ( 1.0 - blend ) / ( 1.0 + max ( max ( raw.r, raw.g ), raw.b ) * gain );\n"
 	"\t\t\tfloat next_share = blend / ( 1.0 + max ( max ( next.r, next.g ), next.b ) * gain );\n"
@@ -331,7 +340,7 @@ constinit const char* const graphics::post_shader_source =
 	"\tif ( post_knobs.b.w > 0.5 )\n"
 	"\t\tc = post_tabled ( c );\n"
 	"\tif ( held )\n"
-	"\t\treturn float4 ( post_held ( clamp ( c, float3 ( 0.0 ), float3 ( 1.0 ) ), int ( seen.a + 0.5 ) - 3 ), 1 );\n"
+	"\t\treturn float4 ( post_held ( clamp ( c, float3 ( 0.0 ), float3 ( 1.0 ) ), mark - 2 ), 1 );\n"
 	"\tif ( post_knobs.a.w > 0.0 ) {\n"
 	"\t\tfloat2 off = from.uv - float2 ( 0.5 );\n"
 	"\t\tc = c * ( 1.0 - post_knobs.a.w * smoothstep ( 0.1, 0.5, dot ( off, off ) ) );\n"
@@ -389,6 +398,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	drawer.bindings [ 5 ] = shaders_binding ( finish_code.reflect, "post_table" );
 	drawer.bindings [ 6 ] = shaders_binding ( finish_code.reflect, "post_dirt" );
 	drawer.bindings [ 7 ] = shaders_binding ( finish_code.reflect, "post_palettes" );
+	drawer.bindings [ POST_MARKS ] = shaders_binding ( finish_code.reflect, "post_marks" );
 	drawer.filter_binding = shaders_binding ( finish_code.reflect, "post_filter" );
 	filter.larger = gpu::filter::LINEAR;
 	filter.smaller = gpu::filter::LINEAR;
@@ -724,11 +734,12 @@ bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post
 	knobs [ 13 ] = 1.0f / static_cast < float > ( stock::max ( height, 1 ) );
 
 	knobs [ 1 ] = from.shaped ? stock::max ( settings.bloom, 0.0f ) : knobs [ 1 ];
+	knobs [ POST_KNOBS - 1 ] = from.marks.value ? 1.0f : 0.0f;
 	knobs [ 15 ] = from.eye.value ? 1.0f : 0.0f;
 	knobs [ 19 ] = from.dirt.value ? stock::max ( settings.dirt_strength, 0.0f ) : 0.0f;
 	lens_knobs ( settings.lens, static_cast < float > ( width ) / static_cast < float > ( stock::max ( height, 1 ) ), knobs + 20 );
 
-	const gpu::texture pictures [ POST_PICTURES ] = { from.light, from.glow, from.eye, from.around, from.grading, from.table, from.dirt, from.palettes };
+	const gpu::texture pictures [ POST_PICTURES ] = { from.light, from.glow, from.eye, from.around, from.grading, from.table, from.dirt, from.palettes, from.marks };
 
 	return post_pass ( drawer, list, drawer.finish_pipeline, picture, width, height, false, pictures, knobs, "post finish" );
 

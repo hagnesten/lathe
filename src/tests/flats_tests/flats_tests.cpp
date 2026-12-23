@@ -110,6 +110,12 @@ bool tests::flats_fill ( graphics::canvas& paint, gpu::commands list, void* give
 
 bool tests::flats_draw_on ( check& report, gpu::device on, flats_scene& scene, stock::list < uint8_t >& pixels ) {
 
+	return flats_view ( report, scene ) && flats_shoot_on ( report, on, scene, pixels );
+
+}
+
+bool tests::flats_view ( check& report, flats_scene& scene ) {
+
 	play::drawing_eye eye;
 	stock::text why;
 
@@ -119,6 +125,13 @@ bool tests::flats_draw_on ( check& report, gpu::device on, flats_scene& scene, s
 	scene.eye = eye.place;
 	play::drawing_scene_view ( scene.game, eye, 1.0f, scene.kept );
 
+	return true;
+
+}
+
+bool tests::flats_shoot_on ( check& report, gpu::device on, flats_scene& scene, stock::list < uint8_t >& pixels ) {
+
+	stock::text why;
 	bool drawn = graphics::offscreen_draw ( on, FLATS_TEST_SIZE, FLATS_TEST_SIZE, nullptr, flats_fill, &scene, pixels, why );
 
 	return report.expect ( drawn && pixels.count ( ) == FLATS_TEST_SIZE * FLATS_TEST_SIZE * 4, why.empty ( ) ? "the scene is drawn" : why.get ( ) );
@@ -127,12 +140,18 @@ bool tests::flats_draw_on ( check& report, gpu::device on, flats_scene& scene, s
 
 bool tests::flats_draw ( check& report, flats_scene& scene, stock::list < uint8_t >& pixels ) {
 
+	return flats_view ( report, scene ) && flats_shoot ( report, scene, pixels );
+
+}
+
+bool tests::flats_shoot ( check& report, flats_scene& scene, stock::list < uint8_t >& pixels ) {
+
 	gpu::device on = reference_device_open ( report );
 
 	if ( !gpu::device_valid ( on ) )
 		return false;
 
-	bool drawn = flats_draw_on ( report, on, scene, pixels );
+	bool drawn = flats_shoot_on ( report, on, scene, pixels );
 
 	gpu::device_close ( on );
 

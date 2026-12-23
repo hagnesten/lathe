@@ -795,7 +795,7 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 
 		for ( int32_t i = 0; i < count; i++ ) {
 
-			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || items [ i ].sheet.get ( ) || meshes_apart ( items [ i ] ) || items [ i ].blend != MESH_BLEND_OPAQUE )
+			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || items [ i ].sheet.get ( ) || meshes_apart ( items [ i ] ) || meshes_carded ( drawer, items [ i ], casters_only ) || items [ i ].blend != MESH_BLEND_OPAQUE )
 				continue;
 
 			mesh_instance made = meshes_instance ( items [ i ] );
@@ -1156,6 +1156,12 @@ bool graphics::meshes_apart ( const mesh_item& item ) {
 
 }
 
+bool graphics::meshes_carded ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only ) {
+
+	return drawer.carding && item.look >= 0 && !casters_only;
+
+}
+
 bool graphics::meshes_paint ( mesh_drawer& drawer, gpu::commands list, const mesh_item& item ) {
 
 	int32_t paint = materials_paint ( drawer, item.material );
@@ -1169,7 +1175,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 	int32_t wanted = 0;
 
 	for ( int32_t i = 0; i < count; i++ )
-		if ( items [ i ].file.empty ( ) && !items [ i ].sheet.get ( ) && meshes_apart ( items [ i ] ) )
+		if ( items [ i ].file.empty ( ) && !items [ i ].sheet.get ( ) && meshes_apart ( items [ i ] ) && !meshes_carded ( drawer, items [ i ], casters_only ) )
 			wanted++;
 
 	if ( wanted == 0 )
@@ -1184,7 +1190,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 		const mesh_item& one = items [ i ];
 
-		if ( !one.file.empty ( ) || one.sheet.get ( ) || !meshes_apart ( one ) || materials_blend ( drawer, one ) != MESH_BLEND_OPAQUE || ( casters_only ? !one.casts || reliefs_deep ( drawer, one ) : reliefs_item ( one ) ) )
+		if ( !one.file.empty ( ) || one.sheet.get ( ) || !meshes_apart ( one ) || meshes_carded ( drawer, one, casters_only ) || materials_blend ( drawer, one ) != MESH_BLEND_OPAQUE || ( casters_only ? !one.casts || reliefs_deep ( drawer, one ) : reliefs_item ( one ) ) )
 			continue;
 
 		gpu::bind_set look = meshes_item_set ( drawer, one, casters_only );
@@ -1543,7 +1549,7 @@ bool graphics::meshes_file_here ( const mesh_drawer& drawer, const mesh_item& it
 
 	slot = -1;
 
-	if ( !item.file.empty ( ) && !item.sheet.get ( ) && ( !casters_only || item.casts ) && materials_blend ( drawer, item ) == blend )
+	if ( !item.file.empty ( ) && !item.sheet.get ( ) && !meshes_carded ( drawer, item, casters_only ) && ( !casters_only || item.casts ) && materials_blend ( drawer, item ) == blend )
 		slot = meshes_file_find ( drawer, item.file );
 
 	return slot >= 0;
@@ -2967,7 +2973,7 @@ void graphics::meshes_blended_order ( mesh_drawer& drawer, const float* eye, con
 		const mesh_item& one = i < count ? items [ i ] : drawer.blended_kept [ i - count ];
 		mesh_layer made;
 
-		if ( materials_blend ( drawer, one ) == MESH_BLEND_OPAQUE )
+		if ( meshes_carded ( drawer, one, false ) || materials_blend ( drawer, one ) == MESH_BLEND_OPAQUE )
 			continue;
 
 		float dx = one.model [ 12 ] - eye [ 0 ];

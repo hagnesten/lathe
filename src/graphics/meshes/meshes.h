@@ -192,6 +192,7 @@ namespace graphics {
 		int32_t part = 0;
 		int32_t ribbon_first = 0;
 		int32_t ribbon_count = 0;
+		int32_t look = -1;
 
 	};
 
@@ -469,6 +470,7 @@ namespace graphics {
 		int32_t surrounds_binding = 0;
 		ribbon_drawer ribbons;
 		bool airy = false;
+		bool carding = false;
 		gpu::texture response;
 		int32_t sky_wide = 0;
 		float sky_sh [ MESH_SH_TERMS * 3 ] = { };
@@ -607,6 +609,8 @@ namespace graphics {
 	mesh_instance meshes_instance ( const mesh_item& from );
 
 	bool meshes_apart ( const mesh_item& item );
+
+	bool meshes_carded ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only );
 
 	bool meshes_paint ( mesh_drawer& drawer, gpu::commands list, const mesh_item& item );
 

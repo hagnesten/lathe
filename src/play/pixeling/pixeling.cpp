@@ -28,12 +28,17 @@ void play::pixeling_gather ( world::world& in, const stock::vector3d& origin, ui
 			else
 				drawing_file_read ( in, one, origin, sees, out.items );
 
+			if ( out.items.count ( ) == before )
+				continue;
+
 			look.pixels = wanted.pixels;
 			look.palette = stock::text ( world::cells_text ( in, wanted.palette ) );
 			gpu::format_srgb_light ( &wanted.outline.x, look.outline );
 
 			for ( int32_t i = before; i < out.items.count ( ); i++ )
-				out.looks.push ( look );
+				out.items [ i ].look = out.looks.count ( );
+
+			out.looks.push ( stock::move ( look ) );
 
 		}
 
