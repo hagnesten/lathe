@@ -1565,7 +1565,7 @@ void tests::expr_lambda_generic_calls_deduce ( check& report ) {
 	const char* letters =
 		"template < class F > int apply ( F f, int v ) { return f ( v ) + f ( 1 ); }\n"
 		"struct scaler { int factor = 3; int run ( int k ) { auto g = [ & ] ( auto x ) { return x * factor; }; return g ( k ); } };\n"
-		"int generic ( int k ) { auto twice = [ ] ( auto x ) { return x + x; }; return twice ( k ) * 10 + static_cast < int > ( twice ( 1.5 ) ); }\n"
+		"int generic ( int k ) { auto twice = [ ] [[nodiscard]] ( auto x ) { return x + x; }; return twice ( k ) * 10 + static_cast < int > ( twice ( 1.5 ) ); }\n"
 		"int captured ( int k ) { int base = 100; auto add = [ = ] ( auto x ) { return base + x; }; auto bump = [ & ] ( auto& x ) { x += base; }; int v = 1; bump ( v ); return add ( k ) + v; }\n"
 		"int passed ( int k ) { int offset = k; return apply ( [ & ] ( auto x ) { return x + offset; }, 10 ); }\n"
 		"int two ( int k ) { auto pick = [ ] ( auto a, auto b ) { return a > b ? a : b; }; return pick ( k, 7 ) + static_cast < int > ( pick ( 2.5, 1.0 ) * 2.0 ); }\n"

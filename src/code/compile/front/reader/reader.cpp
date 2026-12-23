@@ -3,6 +3,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/templates/templates.h"
 #include "code/compile/front/trail/trail.h"
 
 const code::piece& code::read_peek ( const translation& t, int32_t ahead ) {
@@ -468,30 +469,57 @@ int32_t code::read_tags ( translation& t ) {
 
 }
 
+int64_t code::read_one_alignment ( translation& t, bool takes_type ) {
+
+	int32_t place = t.at;
+	int64_t found = 0;
+
+	t.alias_align = 0;
+
+	int32_t type = takes_type ? declarations_try_type ( t ) : 0;
+	operand value;
+
+	if ( type != 0 )
+		found = scopes_align_as ( t, type, t.alias_type, t.alias_align );
+	else if ( expressions_constant ( t, value ) )
+		found = value.number;
+
+	if ( found < 0 || found > READ_MOST_ALIGN || ( found & ( found - 1 ) ) != 0 ) {
+
+		read_problem ( t, place, "an alignment must be a power of two, 8192 at most" );
+
+		return 0;
+
+	}
+
+	return found;
+
+}
+
 int32_t code::read_alignment ( translation& t, bool takes_type ) {
 
 	int32_t close = read_close_of ( t, t.at );
 	int32_t place = ++t.at;
 	int64_t found = 0;
+	pack_expansion packs;
 
-	if ( !t.pattern ) {
+	if ( !t.pattern && takes_type && piece_mark ( t.tokens [ close - 1 ], "..." ) ) {
 
-		t.alias_align = 0;
+		if ( !templates_expansion ( t, place, close - 1, close - 1, packs ) )
+			read_problem ( t, place, "... must follow a pattern that names a parameter pack" );
 
-		int32_t type = takes_type ? declarations_try_type ( t ) : 0;
-		operand value;
+		for ( int32_t k = 0; k < packs.length; k++ ) {
 
-		if ( type != 0 )
-			found = scopes_align_as ( t, type, t.alias_type, t.alias_align );
-		else if ( expressions_constant ( t, value ) )
-			found = value.number;
-
-		if ( found < 0 || found > READ_MOST_ALIGN || ( found & ( found - 1 ) ) != 0 ) {
-
-			read_problem ( t, place, "an alignment must be a power of two, 8192 at most" );
-			found = 0;
+			templates_element_begin ( t, packs, k );
+			t.at = place;
+			found = stock::max ( found, read_one_alignment ( t, true ) );
+			templates_element_end ( t, packs );
 
 		}
+
+	} else if ( !t.pattern ) {
+
+		found = read_one_alignment ( t, takes_type );
 
 	}
 

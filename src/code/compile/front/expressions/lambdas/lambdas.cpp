@@ -396,6 +396,9 @@ code::operand code::expressions_lambda ( translation& t ) {
 
 	}
 
+	if ( read_mark ( t, "[" ) )
+		read_skip_attributes ( t );
+
 	if ( read_mark ( t, "(" ) )
 		abbreviated_parameters ( t, t.at, parameters );
 

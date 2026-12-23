@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/loops/loops.h"
+#include "code/compile/front/declarations/spaces/spaces.h"
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -206,7 +207,9 @@ void code::statements_for ( translation& t ) {
 
 	if ( ( colon < 0 || start > t.at ) && !read_take_mark ( t, ";" ) ) {
 
-		if ( statements_starts_declaration ( t ) )
+		if ( read_is ( t, KEYWORD_USING ) )
+			declarations_using ( t );
+		else if ( statements_starts_declaration ( t ) )
 			statements_declaration ( t );
 		else {
 

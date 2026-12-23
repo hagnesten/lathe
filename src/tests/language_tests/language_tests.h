@@ -94,6 +94,8 @@ namespace tests {
 
 	void words_spell_operators ( check& report );
 
+	void alignas_takes_a_pack ( check& report );
+
 	void language_tests ( suite& into );
 
 }

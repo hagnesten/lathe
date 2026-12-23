@@ -97,6 +97,8 @@ namespace code {
 
 	int32_t read_tags ( translation& t );
 
+	int64_t read_one_alignment ( translation& t, bool takes_type );
+
 	int32_t read_alignment ( translation& t, bool takes_type );
 
 	void read_join ( attribute_set& into, const attribute_set& from );

@@ -1162,10 +1162,13 @@ void tests::ranges_take_an_init_statement ( check& report ) {
 			for ( sum++; int v : one { { 6 } } )
 				sum += v;
 
+			for ( using number = long long; number v : one { { 8 } } )
+				sum += v == 8 && sizeof ( v ) == 8 ? 8 : 1000;
+
 			for ( int i = 0; i < 2 ? true : false; i++ )
 				sum += 100;
 
-			return sum == 10 + 22 + 36 + 9 + 7 + 200 && gone == 1 ? 0 : 1;
+			return sum == 10 + 22 + 36 + 9 + 7 + 8 + 200 && gone == 1 ? 0 : 1;
 
 		}
 	)", "[stmt.ranged] the statement runs once before the range, and its names live until the loop ends", report );
@@ -1285,6 +1288,21 @@ void tests::words_spell_operators ( check& report ) {
 
 }
 
+void tests::alignas_takes_a_pack ( check& report ) {
+
+	language_runs ( R"(
+		template < class... T > struct room { alignas ( T... ) alignas ( 2 ) char bytes [ 16 ]; };
+		template < int... N > struct alignas ( N... ) wide { char c; };
+
+		static_assert ( alignof ( room < char, double, int > ) == 8 && alignof ( room < > ) == 2 );
+		static_assert ( alignof ( wide < 4, 16, 8 > ) == 16 && sizeof ( wide < 4 > ) == 4 );
+
+		int failed ( ) { return 0; }
+	)", "[dcl.align] the strictest of the pack counts, and an empty pack asks nothing", report );
+	conform_refused ( "template < int... N > struct alignas ( N... ) wide { char c; };\nwide < 4, 3 > one;\n", "an alignment must be a power of two, 8192 at most", 1, 40, report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1331,5 +1349,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "static_asserts_say_what_an_object_holds", static_asserts_say_what_an_object_holds );
 	into.add ( "conditions_may_bind_names", conditions_may_bind_names );
 	into.add ( "words_spell_operators", words_spell_operators );
+	into.add ( "alignas_takes_a_pack", alignas_takes_a_pack );
 
 }
