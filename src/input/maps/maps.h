@@ -27,6 +27,8 @@ namespace input {
 
 	bool maps_read_binding ( map_reader& reader );
 
+	bool maps_turns ( bind_source source );
+
 	bool maps_read_option ( map_reader& reader, const char* word, binding& bound );
 
 	bool maps_fail ( map_reader& reader, const char* what );

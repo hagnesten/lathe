@@ -1,4 +1,5 @@
 #include "workshop/sensing/sensing.h"
+#include "workshop/naming/naming.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -41,9 +42,7 @@ void workshop::sensing_take ( sensing_sheet& sheet, int64_t now ) {
 
 bool workshop::sensing_same ( const input::device_change& a, const input::device_change& b ) {
 
-	bool flows = a.kind == input::change_kind::MOTION || a.kind == input::change_kind::PAD_AXIS || a.kind == input::change_kind::PAD_TURN;
-
-	return flows && a.kind == b.kind && a.pad == b.pad && a.code == b.code && b.time - a.time < SENSING_RUN;
+	return input::stamps_flows ( a.kind ) && a.kind == b.kind && a.pad == b.pad && a.code == b.code && b.time - a.time < SENSING_RUN;
 
 }
 
@@ -81,9 +80,28 @@ stock::text workshop::sensing_change ( const input::device_change& one ) {
 			said.add ( "turned " ).fixed ( static_cast < double > ( one.dx * 180.0f / LATHE_PI ), 1 ).add ( ", " ).fixed ( static_cast < double > ( one.dy * 180.0f / LATHE_PI ), 1 ).add ( " degrees" );
 			break;
 
+		case input::change_kind::DRAG:
+			said.add ( "finger dragged " ).fixed ( static_cast < double > ( one.dx ), 0 ).add ( ", " ).fixed ( static_cast < double > ( one.dy ), 0 );
+			break;
+
+		case input::change_kind::GESTURE:
+			said.add ( naming_label ( input::devices_gesture_name ( one.code ) ) );
+			break;
+
+		case input::change_kind::GESTURE_AXIS:
+			said.add ( "fingers " ).add ( input::devices_span_name ( one.code ) ).letter ( ' ' ).fixed ( static_cast < double > ( one.after ), 2 );
+			break;
+
+		case input::change_kind::SCREEN_PRESS:
+			said.add ( "on-screen button of action " ).number ( one.code + 1 );
+			break;
+
+		case input::change_kind::SCREEN_AXIS:
+			said.add ( "on-screen stick of action " ).number ( one.code / 2 + 1 ).add ( " to " ).fixed ( static_cast < double > ( one.after ), 2 );
+			break;
 	}
 
-	if ( one.kind == input::change_kind::KEY || one.kind == input::change_kind::MOUSE || one.kind == input::change_kind::PAD_BUTTON )
+	if ( !input::stamps_flows ( one.kind ) )
 		said.add ( one.down ? " down" : " up" );
 
 	return said.take ( );

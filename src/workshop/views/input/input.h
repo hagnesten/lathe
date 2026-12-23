@@ -11,8 +11,9 @@
 #define INPUT_CONTROL_SHARE 0.5f
 #define INPUT_NAMED_BUTTONS static_cast < int32_t > ( os::pad_button::EXTRA )
 #define INPUT_MOUSE_SCALE 0.002f
+#define INPUT_DRAG_SCALE 0.005f
 #define INPUT_STICK_DEAD 0.2f
-#define INPUT_SOURCES 10
+#define INPUT_SOURCES 13
 
 namespace workshop {
 

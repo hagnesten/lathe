@@ -470,6 +470,8 @@ namespace workshop {
 		bookmark_set bookmarks;
 		bool captured = false;
 		input::device_frame held;
+		float game_fit [ 4 ] = { };
+		float game_scale = 1.0f;
 		play::delay_watch presses;
 		scene_view scene;
 		animation_state animation;
@@ -798,6 +800,8 @@ namespace workshop {
 	void shell_play ( shell& made, bool on );
 
 	void shell_players ( shell& made, const project& game );
+
+	bool shell_hears ( shell& made );
 
 	void shell_play_ticks ( shell& made, int32_t ticks );
 

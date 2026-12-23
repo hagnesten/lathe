@@ -1,5 +1,6 @@
 #include "gui/game/stage/stage.h"
 #include "gui/game/controls/controls.h"
+#include "gui/game/touches/touches.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -88,6 +89,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	on.said.clear ( );
 	on.traces.clear ( );
 	on.trace_open.clear ( );
+	on.touchables.clear ( );
 	on.scale = stage_scale ( on.fit, width, height );
 	on.scaled = stage_scaled ( on.look, on.scale );
 	stage_safe ( on.fit, width, height, on.safe_box );
@@ -327,6 +329,10 @@ int32_t gui::stage_make ( stage& on, const lathe::ui_item& item, const char* key
 
 		at = controls_make ( on, item, key, clicked, out );
 
+	} else if ( item.kind == lathe::ui_kind::THUMB_STICK || item.kind == lathe::ui_kind::THUMB_BUTTON ) {
+
+		at = touches_make ( on, item, key, out );
+
 	}
 
 	return at;
@@ -387,10 +393,10 @@ void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, i
 
 const char* gui::stage_kind_class ( lathe::ui_kind kind ) {
 
-	const char* names [ 16 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button" };
+	const char* names [ 19 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button" };
 	int32_t at = static_cast < int32_t > ( kind );
 
-	return at >= 0 && at < 16 ? names [ at ] : nullptr;
+	return at >= 0 && at < 19 ? names [ at ] : nullptr;
 
 }
 

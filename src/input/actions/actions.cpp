@@ -131,7 +131,40 @@ bool input::actions_raw ( const action_map& map, const action_player& player, in
 	x = 0.0f;
 	y = 0.0f;
 
-	return actions_live ( one, player ) && actions_read ( one, now, player.covered [ which ], x, y );
+	if ( !actions_live ( one, player ) )
+		return false;
+
+	bool raw = actions_read ( one, now, player.covered [ which ], x, y );
+
+	return which < DEVICES_SCREEN ? actions_screen ( one.kind, now.touch, which, raw, x, y ) : raw;
+
+}
+
+bool input::actions_screen ( action_kind kind, const touch_state& now, int32_t which, bool raw, float& x, float& y ) {
+
+	bool pressed = now.presses [ which ];
+
+	if ( kind == action_kind::BUTTON )
+		return raw || pressed;
+
+	if ( kind == action_kind::AXIS ) {
+
+		x = pressed ? 1.0f : x;
+
+		return raw || pressed;
+
+	}
+
+	float across = now.sticks [ which * 2 ];
+	float along = now.sticks [ which * 2 + 1 ];
+
+	if ( stock::abs ( across ) + stock::abs ( along ) <= stock::abs ( x ) + stock::abs ( y ) )
+		return raw;
+
+	x = across;
+	y = along;
+
+	return true;
 
 }
 
@@ -189,8 +222,8 @@ bool input::actions_share ( const binding& a, const binding& b ) {
 
 void input::actions_controls ( const binding& bound, bind_source& kind, int32_t& count ) {
 
-	const bind_source kinds [ 10 ] = { bind_source::KEY, bind_source::MOUSE, bind_source::PAD_BUTTON, bind_source::PAD_AXIS, bind_source::KEY, bind_source::KEY, bind_source::PAD_AXIS, bind_source::PAD_BUTTON, bind_source::MOTION, bind_source::PAD_GYRO };
-	const int32_t counts [ 10 ] = { 1, 1, 1, 1, 2, 4, 2, 4, 1, 1 };
+	const bind_source kinds [ 13 ] = { bind_source::KEY, bind_source::MOUSE, bind_source::PAD_BUTTON, bind_source::PAD_AXIS, bind_source::KEY, bind_source::KEY, bind_source::PAD_AXIS, bind_source::PAD_BUTTON, bind_source::MOTION, bind_source::PAD_GYRO, bind_source::DRAG, bind_source::GESTURE, bind_source::FINGERS };
+	const int32_t counts [ 13 ] = { 1, 1, 1, 1, 2, 4, 2, 4, 1, 1, 1, 1, 1 };
 	int32_t at = static_cast < int32_t > ( bound.source );
 
 	kind = kinds [ at ];
@@ -312,6 +345,9 @@ bool input::actions_down ( const binding& bound, const device_state& now ) {
 		case bind_source::PAD_AXIS:
 			return actions_axis ( bound, now ) >= bound.threshold;
 
+		case bind_source::GESTURE:
+			return bound.codes [ 0 ] >= 0 && bound.codes [ 0 ] < DEVICES_GESTURES && now.touch.gestures [ bound.codes [ 0 ] ];
+
 		default:
 			return actions_axis ( bound, now ) != 0.0f;
 
@@ -331,7 +367,11 @@ float input::actions_axis ( const binding& bound, const device_state& now ) {
 
 		case bind_source::MOTION:
 		case bind_source::PAD_GYRO:
+		case bind_source::DRAG:
 			return 0.0f;
+
+		case bind_source::FINGERS:
+			return bound.codes [ 0 ] >= 0 && bound.codes [ 0 ] < DEVICES_SPANS ? now.touch.spans [ bound.codes [ 0 ] ] * bound.scale : 0.0f;
 
 		case bind_source::KEY_SQUARE:
 		case bind_source::PAD_SQUARE:

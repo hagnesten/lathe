@@ -193,9 +193,9 @@ void tests::what_a_page_sends_becomes_input ( check& report ) {
 
 	ship::game_manifest game;
 	os::event got;
-	const char* refused [ ] = { "", " ", "down", "down ", "down KeyAA", "up None", "at 5", "at 5 6 7", "at 5,6", "turn nan 1", "turn 1 inf", "turn 1e30 1", "press", "press 5", "press -1", "release x", "wheel", "text", "text ", "text abcde", "open 1", "sudo 1" };
+	const char* refused [ ] = { "", " ", "down", "down ", "down KeyAA", "up None", "at 5", "at 5 6 7", "at 5,6", "turn nan 1", "turn 1 inf", "turn 1e30 1", "press", "press 5", "press -1", "release x", "wheel", "text", "text ", "text abcde", "open 1", "sudo 1", "touch 1", "touch -1 0 1 0 1 1 1 0 0 0", "touch 65536 0 1 0 1 1 1 0 0 0", "touch 1 3 1 0 1 1 1 0 0 0", "slide 1 0 1 0 nan 1 1 0 0 0" };
 	stock::random_state dice = stock::random_seeded ( 90210 );
-	const char* starts [ 9 ] = { "down ", "up ", "text ", "at ", "turn ", "press ", "release ", "wheel ", "" };
+	const char* starts [ 11 ] = { "down ", "up ", "text ", "at ", "turn ", "press ", "release ", "wheel ", "touch 1 0 1 0 ", "lift 1 1 0 0 ", "" };
 	int32_t wild = 0;
 
 	os::events_begin ( );
@@ -208,6 +208,9 @@ void tests::what_a_page_sends_becomes_input ( check& report ) {
 	got = os::event ( );
 	report.expect ( program::paging_read ( stock::text ( "text \xC3\xA9" ), game, got ) && stock::equal ( os::event_text ( got ), "\xC3\xA9" ), "a letter comes through as it was typed" );
 
+	report.expect ( program::paging_read ( stock::text ( "touch 3 1 1 0 640.5 9000 0.25 -30 95 90" ), game, got ) && got.kind == os::event_kind::CONTACT_DOWN && got.touch.id == 3 && got.touch.tool == os::contact_tool::PEN && got.touch.down && got.touch.x == 640.5f && got.touch.y == 719.0f && got.touch.pressure == 0.25f && got.touch.tilt_x == -30.0f && got.touch.tilt_y == 90.0f && got.touch.twist == 90.0f, "a pen comes with its pressure and lean" );
+	report.expect ( program::paging_read ( stock::text ( "drop 3 0 0 0 1 1 0 0 0 0" ), game, got ) && got.kind == os::event_kind::CONTACT_CANCELED, "and a finger can be taken away" );
+
 	for ( const char* one : refused )
 		report.expect ( !program::paging_read ( stock::text ( one ), game, got ), one );
 
@@ -216,13 +219,13 @@ void tests::what_a_page_sends_becomes_input ( check& report ) {
 		stock::writer made;
 		os::event read;
 
-		made.add ( starts [ stock::random_below ( dice, 9 ) ] );
+		made.add ( starts [ stock::random_below ( dice, 11 ) ] );
 
 		for ( uint32_t left = stock::random_below ( dice, 12 ); left > 0; left-- )
 			made.letter ( static_cast < char > ( stock::random_below ( dice, 256 ) ) );
 
 		if ( program::paging_read ( made.take ( ), game, read ) )
-			wild += read.x < 0 || read.x >= game.width || read.y < 0 || read.y >= game.height || !( stock::abs ( read.delta_x ) <= PAGING_TURN_MOST ) || !( stock::abs ( read.delta_y ) <= PAGING_TURN_MOST ) || read.pressed >= os::key::COUNT || read.button >= os::mouse_button::COUNT ? 1 : 0;
+			wild += read.x < 0 || read.x >= game.width || read.y < 0 || read.y >= game.height || !( read.touch.x >= 0.0f && read.touch.x < static_cast < float > ( game.width ) ) || !( stock::abs ( read.delta_x ) <= PAGING_TURN_MOST ) || !( stock::abs ( read.delta_y ) <= PAGING_TURN_MOST ) || read.pressed >= os::key::COUNT || read.button >= os::mouse_button::COUNT ? 1 : 0;
 
 	}
 

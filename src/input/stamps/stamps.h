@@ -14,7 +14,12 @@ namespace input {
 		MOTION,
 		PAD_BUTTON,
 		PAD_AXIS,
-		PAD_TURN
+		PAD_TURN,
+		DRAG,
+		GESTURE,
+		GESTURE_AXIS,
+		SCREEN_PRESS,
+		SCREEN_AXIS
 
 	};
 
@@ -49,6 +54,8 @@ namespace input {
 	void stamps_make_room ( change_log& log );
 
 	bool stamps_merge ( change_log& log, int32_t at );
+
+	bool stamps_flows ( change_kind kind );
 
 	void stamps_prune ( change_log& log, int64_t before );
 

@@ -46,10 +46,7 @@ int32_t input::seating_device ( const device_change& one ) {
 	if ( !one.down )
 		return SEATING_NOBODY;
 
-	if ( one.kind == change_kind::KEY || one.kind == change_kind::MOUSE )
-		return SEATING_KEYBOARD;
-
-	return one.kind == change_kind::PAD_BUTTON ? one.pad + 1 : SEATING_NOBODY;
+	return one.kind == change_kind::PAD_BUTTON ? one.pad + 1 : SEATING_KEYBOARD;
 
 }
 
@@ -68,6 +65,8 @@ void input::seating_frame ( const device_frame& now, int32_t device, device_fram
 	out = now;
 
 	if ( device != SEATING_KEYBOARD ) {
+
+		out.touch = touch_state ( );
 
 		for ( bool& one : out.keys )
 			one = false;
@@ -90,9 +89,9 @@ void input::seating_frame ( const device_frame& now, int32_t device, device_fram
 	for ( int32_t i = 0; i < now.changes.count; i++ ) {
 
 		const device_change& one = now.changes.changes [ i ];
-		bool keyboard = one.kind == change_kind::KEY || one.kind == change_kind::MOUSE || one.kind == change_kind::MOTION;
+		bool pad = one.kind == change_kind::PAD_BUTTON || one.kind == change_kind::PAD_AXIS || one.kind == change_kind::PAD_TURN;
 
-		if ( device == ( keyboard ? SEATING_KEYBOARD : one.pad + 1 ) )
+		if ( device == ( pad ? one.pad + 1 : SEATING_KEYBOARD ) )
 			out.changes.changes [ kept++ ] = one;
 
 	}

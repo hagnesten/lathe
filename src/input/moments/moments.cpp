@@ -34,7 +34,7 @@ void input::moments_fill ( const action_map& map, action_player& player, const d
 		moments_due ( walk, log.changes [ i ].time + 1 );
 		moments_steer ( walk, fraction );
 
-		if ( log.changes [ i ].kind == change_kind::MOTION || log.changes [ i ].kind == change_kind::PAD_TURN )
+		if ( log.changes [ i ].kind == change_kind::MOTION || log.changes [ i ].kind == change_kind::PAD_TURN || log.changes [ i ].kind == change_kind::DRAG )
 			moments_turn ( walk, log.changes [ i ], log, fraction );
 		else
 			moments_change ( walk, log.changes [ i ], fraction );
@@ -319,7 +319,7 @@ void input::moments_steer ( moment_walk& walk, float fraction ) {
 void input::moments_turn ( moment_walk& walk, const device_change& one, const change_log& log, float fraction ) {
 
 	lathe::vector2& aim = walk.player->aim;
-	bind_source from = one.kind == change_kind::PAD_TURN ? bind_source::PAD_GYRO : bind_source::MOTION;
+	bind_source from = one.kind == change_kind::PAD_TURN ? bind_source::PAD_GYRO : one.kind == change_kind::DRAG ? bind_source::DRAG : bind_source::MOTION;
 
 	for ( int32_t a = 0; a < walk.map->actions.count ( ); a++ ) {
 

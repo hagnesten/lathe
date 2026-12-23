@@ -316,14 +316,32 @@ bool input::maps_read_binding ( map_reader& reader ) {
 
 		bound.source = bind_source::PAD_GYRO;
 
-	} else {
+	} else if ( source == "drag" ) {
 
-		return maps_fail ( reader, "a binding is key, mouse, motion, pad, gyro, axis, pair, keys, stick or buttons" );
+		bound.source = bind_source::DRAG;
+
+	} else if ( source == "gesture" || source == "fingers" ) {
+
+		bool flick = source == "gesture";
+		stock::text named;
+
+		bound.source = flick ? bind_source::GESTURE : bind_source::FINGERS;
+		fine = maps_word ( reader, named );
+		bound.codes [ 0 ] = flick ? devices_gesture_named ( named.get ( ) ) : devices_span_named ( named.get ( ) );
+
+		if ( fine && bound.codes [ 0 ] < 0 )
+			fine = maps_fail ( reader, flick ? "a gesture is tap, double_tap, long_press, swipe_left, swipe_right, swipe_up or swipe_down" : "two fingers spread or twist" );
+
+	} else {
+		return maps_fail ( reader, "a binding is key, mouse, motion, pad, gyro, axis, pair, keys, stick, buttons, drag, gesture or fingers" );
 
 	}
 
-	if ( ( bound.source == bind_source::MOTION || bound.source == bind_source::PAD_GYRO ) && reader.into->actions [ found ].target != action_target::LOOK )
-		return maps_fail ( reader, "motion and gyro turn a stick marked look" );
+	if ( maps_turns ( bound.source ) && reader.into->actions [ found ].target != action_target::LOOK )
+		return maps_fail ( reader, "motion, gyro and drag turn a stick marked look" );
+
+	if ( bound.source == bind_source::GESTURE && reader.into->actions [ found ].kind != action_kind::BUTTON )
+		return maps_fail ( reader, "a gesture presses a button" );
 
 	while ( fine && reader.token < stock::lines_tokens ( *reader.document, reader.line ) ) {
 
@@ -340,6 +358,12 @@ bool input::maps_read_binding ( map_reader& reader ) {
 		reader.into->actions [ found ].bindings.push ( bound );
 
 	return fine;
+
+}
+
+bool input::maps_turns ( bind_source source ) {
+
+	return source == bind_source::MOTION || source == bind_source::PAD_GYRO || source == bind_source::DRAG;
 
 }
 
@@ -753,6 +777,26 @@ void input::maps_write_binding ( const action& one, const binding& bound, stock:
 		case bind_source::PAD_GYRO:
 
 			stock::lines_word ( out, "gyro" );
+
+			break;
+
+		case bind_source::DRAG:
+
+			stock::lines_word ( out, "drag" );
+
+			break;
+
+		case bind_source::GESTURE:
+
+			stock::lines_word ( out, "gesture" );
+			stock::lines_word ( out, devices_gesture_name ( bound.codes [ 0 ] ) );
+
+			break;
+
+		case bind_source::FINGERS:
+
+			stock::lines_word ( out, "fingers" );
+			stock::lines_word ( out, devices_span_name ( bound.codes [ 0 ] ) );
 
 			break;
 

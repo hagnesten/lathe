@@ -109,6 +109,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.control_light = module_control_light;
 	host.calls.control_trigger = module_control_trigger;
 	host.calls.control_seat = module_control_seat;
+	host.calls.control_screen = module_control_screen;
 
 }
 
@@ -1192,6 +1193,15 @@ int32_t code::module_control_seat ( lathe::context* at, int32_t player, bool lea
 	module_output* out = module_output_of ( at );
 
 	return out && out->control_seat ? out->control_seat ( out->desk, player, leave ) : -1;
+
+}
+
+void code::module_control_screen ( lathe::context* at, lathe::screen_look* out ) {
+
+	module_output* output = module_output_of ( at );
+
+	if ( output && output->control_screen && out )
+		output->control_screen ( output->desk, *out );
 
 }
 

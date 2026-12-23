@@ -2572,11 +2572,17 @@ void workshop::shell_play ( shell& made, bool on ) {
 
 }
 
+bool workshop::shell_hears ( shell& made ) {
+
+	return made.captured || !shell_steered ( made ).handling.fingers.down.empty ( );
+
+}
+
 void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 
 	for ( int32_t i = 0; i < ticks && made.play.playing; i++ ) {
 
-		const input::device_frame* held = made.captured ? &made.held : nullptr;
+		const input::device_frame* held = shell_hears ( made ) ? &made.held : nullptr;
 
 		if ( !( made.network.running ? networking_tick ( made.network, held ) : play::play_tick ( made.play, held ) ) ) {
 
@@ -2660,7 +2666,13 @@ void workshop::shell_capture ( shell& made, bool on ) {
 		return;
 
 	made.captured = wanted;
-	made.held = input::device_frame ( );
+
+	if ( !wanted ) {
+
+		play::handling_drop ( shell_steered ( made ), 0, made.held );
+		made.held = input::device_frame ( );
+
+	}
 
 	if ( wanted )
 		made.status = stock::text ( "Keys go to the game; Esc gives them back" );

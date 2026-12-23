@@ -498,6 +498,7 @@ SOURCES = \
 	src/gui/game/focus/focus.cpp \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
+	src/gui/game/touches/touches.cpp \
 	src/gui/input/input.cpp \
 	src/gui/languages/plurals/plurals.cpp \
 	src/gui/languages/strings/strings.cpp \
@@ -591,6 +592,7 @@ SOURCES = \
 	src/image/webp/transforms/transforms.cpp \
 	src/input/actions/actions.cpp \
 	src/input/devices/devices.cpp \
+	src/input/fingers/fingers.cpp \
 	src/input/maps/maps.cpp \
 	src/input/moments/moments.cpp \
 	src/input/pressing/pressing.cpp \
@@ -981,6 +983,7 @@ SOURCES = \
 	src/play/fuzzing/fuzzing.cpp \
 	src/play/gesturing/gesturing.cpp \
 	src/play/gripping/gripping.cpp \
+	src/play/handling/handling.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/heights/heights.cpp \
 	src/play/hitting/hitting.cpp \
@@ -1394,6 +1397,7 @@ SOURCES = \
 	src/tests/filming_tests/filming_tests.cpp \
 	src/tests/films_tests/films_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
+	src/tests/fingers_tests/fingers_tests.cpp \
 	src/tests/finishes_tests/finishes_tests.cpp \
 	src/tests/fits_tests/fits_tests.cpp \
 	src/tests/fitting_tests/fitting_tests.cpp \
@@ -2545,6 +2549,7 @@ HEADERS = \
 	src/gui/game/focus/focus.h \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
+	src/gui/game/touches/touches.h \
 	src/gui/input/input.h \
 	src/gui/languages/plurals/plurals.h \
 	src/gui/languages/strings/strings.h \
@@ -2640,6 +2645,7 @@ HEADERS = \
 	src/image/webp/transforms/transforms.h \
 	src/input/actions/actions.h \
 	src/input/devices/devices.h \
+	src/input/fingers/fingers.h \
 	src/input/maps/maps.h \
 	src/input/moments/moments.h \
 	src/input/pressing/pressing.h \
@@ -3036,6 +3042,7 @@ HEADERS = \
 	src/play/fuzzing/fuzzing.h \
 	src/play/gesturing/gesturing.h \
 	src/play/gripping/gripping.h \
+	src/play/handling/handling.h \
 	src/play/hearing/hearing.h \
 	src/play/heights/heights.h \
 	src/play/hitting/hitting.h \
@@ -3464,6 +3471,7 @@ HEADERS = \
 	src/tests/filming_tests/filming_tests.h \
 	src/tests/films_tests/films_tests.h \
 	src/tests/finding_tests/finding_tests.h \
+	src/tests/fingers_tests/fingers_tests.h \
 	src/tests/finishes_tests/finishes_tests.h \
 	src/tests/fits_tests/fits_tests.h \
 	src/tests/fitting_tests/fitting_tests.h \

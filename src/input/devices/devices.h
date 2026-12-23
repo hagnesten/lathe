@@ -12,7 +12,41 @@
 #define DEVICES_TURN_LONGEST 50000000ll
 #define DEVICES_MOUSE static_cast < int32_t > ( os::mouse_button::COUNT )
 
+#define DEVICES_SCREEN 64
+#define DEVICES_GESTURES static_cast < int32_t > ( input::gesture::COUNT )
+#define DEVICES_SPANS static_cast < int32_t > ( input::gesture_axis::COUNT )
+
 namespace input {
+
+	enum class gesture : uint8_t {
+
+		TAP,
+		DOUBLE_TAP,
+		LONG_PRESS,
+		SWIPE_LEFT,
+		SWIPE_RIGHT,
+		SWIPE_UP,
+		SWIPE_DOWN,
+		COUNT
+
+	};
+
+	enum class gesture_axis : uint8_t {
+
+		SPREAD,
+		TWIST,
+		COUNT
+
+	};
+
+	struct touch_state {
+
+		bool gestures [ DEVICES_GESTURES ] = { };
+		float spans [ DEVICES_SPANS ] = { };
+		bool presses [ DEVICES_SCREEN ] = { };
+		float sticks [ DEVICES_SCREEN * 2 ] = { };
+
+	};
 
 	struct device_state {
 
@@ -20,6 +54,7 @@ namespace input {
 		bool mouse [ DEVICES_MOUSE ] = { };
 		os::pad_state pads [ DEVICES_PADS ];
 		bool connected [ DEVICES_PADS ] = { };
+		touch_state touch;
 
 	};
 
@@ -46,5 +81,13 @@ namespace input {
 	os::mouse_button devices_mouse_named ( const char* name );
 
 	const char* devices_mouse_name ( os::mouse_button which );
+
+	int32_t devices_gesture_named ( const char* name );
+
+	const char* devices_gesture_name ( int32_t which );
+
+	int32_t devices_span_named ( const char* name );
+
+	const char* devices_span_name ( int32_t which );
 
 }

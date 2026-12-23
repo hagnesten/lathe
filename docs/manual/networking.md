@@ -642,7 +642,7 @@ Kite.exe --page
 lathe: play at http://127.0.0.1:8080/#5f0c6b1d2e...
 ```
 
-It opens no window and plays no sound itself. It draws each picture at the project's window size, sends it to the page over a WebSocket, with the sound, and takes the page's keys, mouse and typed text as if they came from its own window. `--join`, `--host` and the other options work with it. In the meter, [a press](#where-a-press-goes) is timed from when it reached this computer until the picture is handed to the connection, so the way to and from the page is not in it.
+It opens no window and plays no sound itself. It draws each picture at the project's window size, sends it to the page over a WebSocket, with the sound, and takes the page's keys, mouse, touches, pen and typed text as if they came from its own window. `--join`, `--host` and the other options work with it. In the meter, [a press](#where-a-press-goes) is timed from when it reached this computer until the picture is handed to the connection, so the way to and from the page is not in it.
 
 | Option | Does |
 | --- | --- |

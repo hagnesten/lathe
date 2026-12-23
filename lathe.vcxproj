@@ -492,6 +492,7 @@
     <ClCompile Include="src\gui\game\focus\focus.cpp" />
     <ClCompile Include="src\gui\game\sheet\sheet.cpp" />
     <ClCompile Include="src\gui\game\stage\stage.cpp" />
+    <ClCompile Include="src\gui\game\touches\touches.cpp" />
     <ClCompile Include="src\gui\input\input.cpp" />
     <ClCompile Include="src\gui\languages\plurals\plurals.cpp" />
     <ClCompile Include="src\gui\languages\strings\strings.cpp" />
@@ -585,6 +586,7 @@
     <ClCompile Include="src\image\webp\transforms\transforms.cpp" />
     <ClCompile Include="src\input\actions\actions.cpp" />
     <ClCompile Include="src\input\devices\devices.cpp" />
+    <ClCompile Include="src\input\fingers\fingers.cpp" />
     <ClCompile Include="src\input\maps\maps.cpp" />
     <ClCompile Include="src\input\moments\moments.cpp" />
     <ClCompile Include="src\input\pressing\pressing.cpp" />
@@ -949,6 +951,7 @@
     <ClCompile Include="src\play\fuzzing\fuzzing.cpp" />
     <ClCompile Include="src\play\gesturing\gesturing.cpp" />
     <ClCompile Include="src\play\gripping\gripping.cpp" />
+    <ClCompile Include="src\play\handling\handling.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\heights\heights.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
@@ -1362,6 +1365,7 @@
     <ClCompile Include="src\tests\filming_tests\filming_tests.cpp" />
     <ClCompile Include="src\tests\films_tests\films_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
+    <ClCompile Include="src\tests\fingers_tests\fingers_tests.cpp" />
     <ClCompile Include="src\tests\finishes_tests\finishes_tests.cpp" />
     <ClCompile Include="src\tests\fits_tests\fits_tests.cpp" />
     <ClCompile Include="src\tests\fitting_tests\fitting_tests.cpp" />
@@ -2513,6 +2517,7 @@
     <ClInclude Include="src\gui\game\focus\focus.h" />
     <ClInclude Include="src\gui\game\sheet\sheet.h" />
     <ClInclude Include="src\gui\game\stage\stage.h" />
+    <ClInclude Include="src\gui\game\touches\touches.h" />
     <ClInclude Include="src\gui\input\input.h" />
     <ClInclude Include="src\gui\languages\plurals\plurals.h" />
     <ClInclude Include="src\gui\languages\strings\strings.h" />
@@ -2608,6 +2613,7 @@
     <ClInclude Include="src\image\webp\transforms\transforms.h" />
     <ClInclude Include="src\input\actions\actions.h" />
     <ClInclude Include="src\input\devices\devices.h" />
+    <ClInclude Include="src\input\fingers\fingers.h" />
     <ClInclude Include="src\input\maps\maps.h" />
     <ClInclude Include="src\input\moments\moments.h" />
     <ClInclude Include="src\input\pressing\pressing.h" />
@@ -2991,6 +2997,7 @@
     <ClInclude Include="src\play\fuzzing\fuzzing.h" />
     <ClInclude Include="src\play\gesturing\gesturing.h" />
     <ClInclude Include="src\play\gripping\gripping.h" />
+    <ClInclude Include="src\play\handling\handling.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\heights\heights.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
@@ -3419,6 +3426,7 @@
     <ClInclude Include="src\tests\filming_tests\filming_tests.h" />
     <ClInclude Include="src\tests\films_tests\films_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
+    <ClInclude Include="src\tests\fingers_tests\fingers_tests.h" />
     <ClInclude Include="src\tests\finishes_tests\finishes_tests.h" />
     <ClInclude Include="src\tests\fits_tests\fits_tests.h" />
     <ClInclude Include="src\tests\fitting_tests\fitting_tests.h" />

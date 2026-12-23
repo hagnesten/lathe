@@ -1597,6 +1597,9 @@
     <Filter Include="src\gui\game\stage">
       <UniqueIdentifier>{78D7F584-D5EE-6141-FBD3-301485DA749C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\touches">
+      <UniqueIdentifier>{FA935AE5-6630-3CA4-71D8-57D3859C66FF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\input">
       <UniqueIdentifier>{134ADDE3-FEB4-5D9C-019C-D40F6C4721BC}</UniqueIdentifier>
     </Filter>
@@ -1911,6 +1914,9 @@
     </Filter>
     <Filter Include="src\input\devices">
       <UniqueIdentifier>{7C85EE30-0F01-7757-1D45-61F68650523F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\input\fingers">
+      <UniqueIdentifier>{6FCFADEE-6991-4E9B-475B-6602896B3874}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\input\maps">
       <UniqueIdentifier>{9A16762B-8836-5F19-2054-B285323ACC15}</UniqueIdentifier>
@@ -3228,6 +3234,9 @@
     </Filter>
     <Filter Include="src\play\gripping">
       <UniqueIdentifier>{158C75EA-01D0-0383-847A-AAE24459C986}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\handling">
+      <UniqueIdentifier>{00FA0FDD-1094-7E64-79BB-8D589972D218}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\hearing">
       <UniqueIdentifier>{033B5809-93E2-5470-7E70-C8E6F55077E8}</UniqueIdentifier>
@@ -4623,6 +4632,9 @@
     </Filter>
     <Filter Include="src\tests\finding_tests">
       <UniqueIdentifier>{11F2630A-08E7-3D90-A352-DB38895742DC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\fingers_tests">
+      <UniqueIdentifier>{B392F5A7-8D42-4028-8564-CF1923CC7C1E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\finishes_tests">
       <UniqueIdentifier>{39393977-A993-0324-D507-648E0B258D5B}</UniqueIdentifier>
@@ -8115,6 +8127,9 @@
     <ClCompile Include="src\gui\game\stage\stage.cpp">
       <Filter>src\gui\game\stage</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\touches\touches.cpp">
+      <Filter>src\gui\game\touches</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\input\input.cpp">
       <Filter>src\gui\input</Filter>
     </ClCompile>
@@ -8393,6 +8408,9 @@
     </ClCompile>
     <ClCompile Include="src\input\devices\devices.cpp">
       <Filter>src\input\devices</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input\fingers\fingers.cpp">
+      <Filter>src\input\fingers</Filter>
     </ClCompile>
     <ClCompile Include="src\input\maps\maps.cpp">
       <Filter>src\input\maps</Filter>
@@ -9485,6 +9503,9 @@
     </ClCompile>
     <ClCompile Include="src\play\gripping\gripping.cpp">
       <Filter>src\play\gripping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\handling\handling.cpp">
+      <Filter>src\play\handling</Filter>
     </ClCompile>
     <ClCompile Include="src\play\hearing\hearing.cpp">
       <Filter>src\play\hearing</Filter>
@@ -10724,6 +10745,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
       <Filter>src\tests\finding_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fingers_tests\fingers_tests.cpp">
+      <Filter>src\tests\fingers_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\finishes_tests\finishes_tests.cpp">
       <Filter>src\tests\finishes_tests</Filter>
@@ -14174,6 +14198,9 @@
     <ClInclude Include="src\gui\game\stage\stage.h">
       <Filter>src\gui\game\stage</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\game\touches\touches.h">
+      <Filter>src\gui\game\touches</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\input\input.h">
       <Filter>src\gui\input</Filter>
     </ClInclude>
@@ -14458,6 +14485,9 @@
     </ClInclude>
     <ClInclude Include="src\input\devices\devices.h">
       <Filter>src\input\devices</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\fingers\fingers.h">
+      <Filter>src\input\fingers</Filter>
     </ClInclude>
     <ClInclude Include="src\input\maps\maps.h">
       <Filter>src\input\maps</Filter>
@@ -15607,6 +15637,9 @@
     </ClInclude>
     <ClInclude Include="src\play\gripping\gripping.h">
       <Filter>src\play\gripping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\handling\handling.h">
+      <Filter>src\play\handling</Filter>
     </ClInclude>
     <ClInclude Include="src\play\hearing\hearing.h">
       <Filter>src\play\hearing</Filter>
@@ -16891,6 +16924,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\finding_tests\finding_tests.h">
       <Filter>src\tests\finding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fingers_tests\fingers_tests.h">
+      <Filter>src\tests\fingers_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\finishes_tests\finishes_tests.h">
       <Filter>src\tests\finishes_tests</Filter>

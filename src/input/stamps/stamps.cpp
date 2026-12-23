@@ -6,6 +6,9 @@ bool input::stamps_note ( change_log& log, const os::event& got ) {
 
 	made.time = got.time;
 
+	if ( got.touched )
+		return false;
+
 	if ( ( got.kind == os::event_kind::KEY_DOWN || got.kind == os::event_kind::KEY_UP ) && !got.repeat ) {
 
 		made.kind = change_kind::KEY;
@@ -81,14 +84,14 @@ bool input::stamps_merge ( change_log& log, int32_t at ) {
 
 	const device_change& one = log.changes [ at ];
 
-	if ( one.kind != change_kind::MOTION && one.kind != change_kind::PAD_AXIS && one.kind != change_kind::PAD_TURN )
+	if ( !stamps_flows ( one.kind ) )
 		return false;
 
 	for ( int32_t i = at + 1; i < log.count; i++ ) {
 
 		device_change& next = log.changes [ i ];
 
-		if ( next.kind == change_kind::KEY || next.kind == change_kind::MOUSE || next.kind == change_kind::PAD_BUTTON )
+		if ( !stamps_flows ( next.kind ) )
 			return false;
 
 		if ( next.kind != one.kind || next.code != one.code || next.pad != one.pad )
@@ -103,6 +106,12 @@ bool input::stamps_merge ( change_log& log, int32_t at ) {
 	}
 
 	return false;
+
+}
+
+bool input::stamps_flows ( change_kind kind ) {
+
+	return kind == change_kind::MOTION || kind == change_kind::PAD_AXIS || kind == change_kind::PAD_TURN || kind == change_kind::DRAG || kind == change_kind::GESTURE_AXIS || kind == change_kind::SCREEN_AXIS;
 
 }
 

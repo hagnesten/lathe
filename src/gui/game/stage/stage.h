@@ -51,8 +51,23 @@ namespace gui {
 
 	};
 
-	struct stage {
+	struct stage_grip {
 
+		uint64_t widget = 0;
+		float x = 0.0f;
+		float y = 0.0f;
+
+	};
+
+	struct stage_touchable {
+
+		int32_t node = NODES_NONE;
+		lathe::ui_kind kind = lathe::ui_kind::THUMB_BUTTON;
+		int32_t action = 0;
+
+	};
+
+	struct stage {
 		context ui;
 		theme look = style_game ( );
 		theme scaled = style_game ( );
@@ -106,6 +121,8 @@ namespace gui {
 		stock::list < int32_t > trace_open;
 		input::remap_desk* desk = nullptr;
 		bool catching = false;
+		stock::list < stage_touchable > touchables;
+		stock::list < stage_grip > grips;
 
 	};
 

@@ -355,7 +355,7 @@ void input::remapping_slots ( const action& one, int32_t action, bool pad, stock
 
 		const binding& held = one.bindings [ made.bound ];
 
-		if ( held.source == bind_source::MOTION || held.source == bind_source::PAD_GYRO || remapping_on_pad ( held ) != pad )
+		if ( held.source >= bind_source::MOTION || remapping_on_pad ( held ) != pad )
 			continue;
 
 		for ( made.part = 0; made.part < remapping_parts ( held ); made.part++ )

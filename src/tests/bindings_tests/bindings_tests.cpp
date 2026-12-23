@@ -133,7 +133,7 @@ void tests::input_actions_refuse_what_would_break_it ( check& report ) {
 		{ "input_action_set action=jump name=walk", "there is already an action named walk" },
 		{ "input_bind action=jump to=\"key \\\"Sideways\\\"\"", "there is no key named \"Sideways\"" },
 		{ "input_bind action=jump to=\"pad south\nbind walk motion\"", "a binding is one line" },
-		{ "input_bind action=walk to=\"motion\"", "motion and gyro turn a stick marked look" },
+		{ "input_bind action=walk to=\"motion\"", "motion, gyro and drag turn a stick marked look" },
 		{ "input_bind action=jump to=\"pad south\" place=1", "jump has 1 bindings, counted from 0" },
 		{ "input_unbind action=walk place=0", "walk has 0 bindings, counted from 0" }
 	};
@@ -215,6 +215,7 @@ void tests::the_input_view_shows_what_is_held_while_playing ( check& report ) {
 	bindings_show ( made );
 	report.expect ( shell_node ( made.made, gui::node_kind::TEXT, "Space" ) != nullptr, "while the game is stopped the list says what is bound" );
 	workshop::shell_act ( made.made, "play_start paused=true" );
+	bindings_show ( made );
 
 	input::device_frame held;
 

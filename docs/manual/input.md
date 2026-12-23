@@ -26,6 +26,9 @@ An action map (`input::action_map`) holds named contexts and actions. Each actio
 | `buttons dpad_left dpad_right dpad_up dpad_down` | Four pad buttons as a stick |
 | `motion scale 0.002` | Mouse movement that turns the aim, on the stick marked look; `scale` is radians for each count, and `flip_y` looks up when the mouse is pulled back |
 | `gyro scale 2` | Turning and tilting the pad itself turns the aim, on the stick marked look, `scale` times as far as the pad turns; `flip_y` looks up when the pad tilts down. With `chord pad left_trigger` it aims only while that trigger is down |
+| `drag scale 0.01` | A finger that slides over the game turns the aim, on the stick marked look; `scale` is radians for each 1/96 inch |
+| `gesture tap` | `tap`, `double_tap`, `long_press`, `swipe_left`, `swipe_right`, `swipe_up` or `swipe_down`, on a button |
+| `fingers spread` | Two fingers, on an axis: `spread` is 1 when they are twice as far apart as they began and -1 at half, `twist` is 1 after a quarter turn clockwise |
 
 Options after a binding: `dead` (a dead zone; round for sticks), `curve` (a power applied past the dead zone), `scale`, `threshold` (where an axis holds a button), `flip_y` (pads count up as positive, screens count down), `pad_number` (one pad seat instead of any) and `chord key "Left Control"` (another key, pad or mouse button that must be held).
 
@@ -97,8 +100,44 @@ held.trigger ( { .right = true, .feel = lathe::TRIGGER_SNAP, .from = 0.2f, .to =
 ```
 
 `TRIGGER_STIFF` resists between `from` and `to`, `TRIGGER_SNAP` resists there and then gives way like a gun's, `TRIGGER_BUZZ` shakes there `rate` times a second and `TRIGGER_LOOSE` lets go. Triggers are loose while the game is paused and after it ends. Both work on Windows.
-## Players on one computer
 
+## Touch, pens and on-screen controls
+
+A frame system draws sticks and buttons for thumbs with the rest of the interface and names the action each one works:
+
+```
+[[lathe::system ( frame )]]
+void game::pads ( lathe::controls held, lathe::ui screen ) {
+
+	if ( !held.screen ( ).touched )
+		return;
+
+	screen.thumb_stick ( "move" );
+	screen.anchor_at ( 0.0f, 1.0f, 40.0f, -40.0f );
+	screen.thumb_button ( "fire", "Fire" );
+	screen.anchor_at ( 1.0f, 1.0f, -40.0f, -40.0f );
+
+}
+```
+
+They need no line in the action file. A thumb may slide off its control and keeps it until it lifts, and every thumb works on its own. A press counts at its moment inside the tick, as a key's does. A finger that holds a `thumb_button` still turns the aim of an action bound to `drag`, so a player can fire and aim with one thumb. The mouse works them too, so without the check for `touched` they can be tried in the editor. Only the first 64 actions of the file can have one.
+
+The first finger that lands beside them also works the buttons, sliders and lists of the interface. What it does there is no gesture and no drag for the game.
+
+| Gesture | Is |
+| --- | --- |
+| `tap` | a finger lifted within 250 ms, no more than 12 units from where it landed |
+| `double_tap` | a second tap within 300 ms and 40 units of the first; both also count as `tap` |
+| `long_press` | a finger that stays for 500 ms, and is held until it lifts |
+| swipes | a finger that goes 48 units within 300 ms |
+
+A unit is 1/96 inch at the scale the system gives the screen. The second finger ends the first one's gesture.
+
+`held.screen ( )` tells what touches the game: `touched` while a finger or pen was used last, up to ten `fingers` with their `number`, `pressure`, the place they are `at` and came `from`, and the `pen`, which is `present` while it is near, with `down`, `button`, `eraser`, `pressure`, how it leans and its `twist` in degrees. Places are pixels of the game's picture.
+
+Touch screens and pens are read on Windows and on Wayland. On X11 they work as the mouse. In a [browser](networking.md#playing-in-a-web-browser) they are read as well.
+
+## Players on one computer
 `players 2` in the action file, up to 4, lets that many people play on one computer. The keyboard with the mouse is one device and each pad is another. A device that nobody plays with joins as the first free player when one of its buttons goes down, and that press counts as the player's first. From then on it moves that player only. A pad that is unplugged keeps its place, and a device that finds no place does nothing.
 
 The game reads all of them from `lathe::local_inputs`, a resource with a `lathe::input` for each player and `joined ( player )`:

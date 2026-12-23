@@ -1930,6 +1930,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.captured )
 			input::devices_sample ( shown, read, now, made.held );
 
+		if ( made.play.playing )
+			play::handling_settle ( workshop::shell_steered ( made ), now, made.held );
+
 		if ( made.sensing.on ) {
 
 			os::pads_reading_start ( pads );
@@ -2181,11 +2184,37 @@ workshop::action_result program::editing_hailed ( void* given, const stock::text
 
 }
 
+bool program::editing_handled ( workshop::shell& made, const os::event& got ) {
+
+	play::play_state& steered = workshop::shell_steered ( made );
+	const float* fit = made.game_fit;
+	os::event seen = got;
+	bool starts = got.kind == os::event_kind::CONTACT_DOWN || got.kind == os::event_kind::MOUSE_DOWN;
+	bool contact = got.kind >= os::event_kind::CONTACT_DOWN && got.kind <= os::event_kind::CONTACT_CANCELED;
+	float x = contact ? got.touch.x : static_cast < float > ( got.x );
+	float y = contact ? got.touch.y : static_cast < float > ( got.y );
+	bool inside = x >= fit [ 0 ] && y >= fit [ 1 ] && x < fit [ 0 ] + fit [ 2 ] && y < fit [ 1 ] + fit [ 3 ];
+
+	if ( starts && ( !inside || made.ui.popup_id != 0 ) )
+		return false;
+
+	seen.touch.x = ( x - fit [ 0 ] ) / made.game_scale;
+	seen.touch.y = ( y - fit [ 1 ] ) / made.game_scale;
+	seen.x = static_cast < int32_t > ( seen.touch.x );
+	seen.y = static_cast < int32_t > ( seen.touch.y );
+	steered.handling.fingers.unit = made.dpi / made.game_scale;
+
+	return play::handling_event ( steered, seen, false, made.held );
+
+}
+
 bool program::editing_event ( workshop::shell& made, const os::window* shown, const os::event& got, editing_hands& hands, editing_hdr& hdr ) {
 
 	gui::pointer_state& pointer = hands.pointer;
 
-	if ( made.captured && made.play.playing ) {
+	bool handled = made.play.playing && !made.previewing.active && editing_handled ( made, got );
+
+	if ( made.captured && made.play.playing && !handled ) {
 
 		input::stamps_note ( made.held.changes, got );
 		play::interface_key ( made.previewing.active ? made.previewing.stage : made.play.stage, got );

@@ -49,6 +49,7 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 | `progress ( key, amount )` | A bar filled from 0 to 1 | |
 | `control ( action, pad, index )` | A button that shows a control of an action and, clicked, takes the next one pressed ([input.md](input.md#changing-the-controls)). `pad` picks the pad's; `index` counts them: 0 to 3 are left, right, up and down of a stick made of four keys | `true` while it waits for a press or an answer |
 | `controls ( )` | A list of every action's controls, keys and pad side by side, with a button that resets them all; put it in a `scroller` when it may not fit | |
+| `thumb_stick ( action, size )`, `thumb_button ( action, words, size )` | A round stick or button for a thumb that works an action, 160 and 88 wide unless told otherwise ([input.md](input.md#touch-pens-and-on-screen-controls)) | `true` while a finger or the mouse holds it |
 | `controls_reset ( action )` | Brings back the game's own controls for one action, or for all without a name | |
 
 `label`, `button` and `check` take an optional `index` and `key` after their words. A node's id is its key (its words when no key is given), its index and its parent's id, so two buttons with the same words in one row need different indexes, and a label whose words change every frame (a score) keeps no state anyway.
@@ -143,7 +144,7 @@ A color is a tone's name or three or four numbers from 0 to 1 (red, green, blue 
 | `radius`, `padding`, `text`, `width`, `height`, `gap` | Sizes, in reference units like everything else |
 | `font name` | A font declared above |
 
-A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture` and `progress`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
+A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture`, `progress`, `thumb_stick` with its `knob` and `thumb_button`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
 
 Hover and press blend in over a few hundredths of a second, as in the editor; focused and disabled replace the colors outright. `enabled ( false )` disables every item added after it until `enabled ( true )`: they draw in their disabled look and take no clicks, and the frame ends with everything enabled again.
 

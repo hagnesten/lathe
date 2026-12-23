@@ -25,6 +25,13 @@
 #define PAGING_TURN_MOST 10000.0f
 #define PAGING_NUMBER_MOST 1.0e6f
 #define PAGING_CODES 127
+#define PAGING_TOUCHES 4
+#define PAGING_TOUCH_NUMBERS 10
+#define PAGING_TOUCH_IDS 65536.0f
+#define PAGING_TILT_MOST 90.0f
+#define PAGING_TWIST_MOST 360.0f
+#define PAGING_UNIT_LEAST 0.1f
+#define PAGING_UNIT_MOST 10.0f
 
 namespace program {
 
@@ -61,6 +68,10 @@ namespace program {
 	void paging_hear ( paging& of, net::visit& from, running_turn& turn );
 
 	bool paging_read ( const stock::text& words, const ship::game_manifest& game, os::event& out );
+
+	bool paging_touch ( const stock::text& words, os::event_kind kind, const ship::game_manifest& game, os::event& out );
+
+	bool paging_unit ( const stock::text& words, float& out );
 
 	os::key paging_key ( const stock::text& code );
 

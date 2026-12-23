@@ -24,6 +24,7 @@ namespace program {
 		net::route_state shared = net::route_state::OFF;
 		input::device_frame held;
 		bool scripted = false;
+		float unit = 1.0f;
 		input::scripted_presses script;
 
 		running_turn ( ship::player_state& of, bool every );

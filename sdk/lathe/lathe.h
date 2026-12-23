@@ -17,6 +17,7 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_INPUT_NO_ACTION 32u
 #define LATHE_INPUT_MARKS 24
 #define LATHE_LOCAL_PLAYERS 4
+#define LATHE_FINGERS 10
 #define LATHE_ONLINE_PORT 27015
 #define LATHE_STRETCH_TURNING 0.004
 #define LATHE_PI 3.14159265f
@@ -3464,7 +3465,9 @@ namespace lathe {
 		PROGRESS,
 		SCREEN,
 		CONTROL,
-		CONTROLS
+		CONTROLS,
+		THUMB_STICK,
+		THUMB_BUTTON
 
 	};
 
@@ -4230,6 +4233,37 @@ namespace lathe {
 
 	};
 
+	struct screen_finger {
+
+		uint32_t number = 0;
+		float pressure = 0.0f;
+		vector2 at;
+		vector2 from;
+
+	};
+
+	struct screen_pen {
+
+		bool present = false;
+		bool down = false;
+		bool button = false;
+		bool eraser = false;
+		float pressure = 0.0f;
+		float twist = 0.0f;
+		vector2 at;
+		vector2 lean;
+
+	};
+
+	struct screen_look {
+
+		bool touched = false;
+		uint32_t count = 0;
+		screen_finger fingers [ LATHE_FINGERS ];
+		screen_pen pen;
+
+	};
+
 	enum trigger_feel : uint32_t {
 
 		TRIGGER_LOOSE,
@@ -4341,6 +4375,7 @@ namespace lathe {
 		void ( *control_light ) ( context* at, const vector3* color, int32_t pad ) = nullptr;
 		void ( *control_trigger ) ( context* at, const pad_trigger* one ) = nullptr;
 		int32_t ( *control_seat ) ( context* at, int32_t player, bool leave ) = nullptr;
+		void ( *control_screen ) ( context* at, screen_look* out ) = nullptr;
 
 	};
 
@@ -6661,6 +6696,17 @@ namespace lathe {
 
 		}
 
+		screen_look screen ( ) const {
+
+			screen_look made;
+
+			if ( at->calls->control_screen )
+				at->calls->control_screen ( at, &made );
+
+			return made;
+
+		}
+
 		void light ( const vector3& color, int32_t pad = -1 ) const {
 
 			if ( at->calls->control_light )
@@ -7455,6 +7501,35 @@ namespace lathe {
 		void controls ( const char* key = "controls" ) const {
 
 			open ( ui_kind::CONTROLS, key );
+
+		}
+
+		bool thumb_stick ( const char* action, float size = 0.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::THUMB_STICK;
+			made.key = action;
+			made.index = index;
+			made.width = size;
+
+			return add ( made, &got ) && got.value != 0.0f;
+
+		}
+
+		bool thumb_button ( const char* action, const char* words, float size = 0.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::THUMB_BUTTON;
+			made.key = action;
+			made.words = words;
+			made.index = index;
+			made.width = size;
+
+			return add ( made, &got ) && got.value != 0.0f;
 
 		}
 

@@ -20,6 +20,7 @@
 #include "gpu/pipelines/pipelines.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
+#include "play/handling/handling.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -253,10 +254,17 @@ void program::running_event ( running_turn& of, const os::event& got ) {
 	if ( got.kind == os::event_kind::FOCUS_GAINED || got.kind == os::event_kind::FOCUS_LOST )
 		of.away = got.kind == os::event_kind::FOCUS_LOST;
 
+	play::play_state& shown = match::online_shown ( of.state.online );
+
+	shown.handling.fingers.unit = got.from ? got.from->scale : of.unit;
+
+	if ( !of.scripted && play::handling_event ( shown, got, true, of.held ) )
+		return;
+
 	if ( !of.scripted )
 		input::stamps_note ( of.held.changes, got );
 
-	play::interface_event ( match::online_shown ( of.state.online ).stage, got );
+	play::interface_event ( shown.stage, got );
 
 }
 
@@ -507,6 +515,9 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 			input::scripted_play ( turn.script, turn.began, now, turn.held );
 		else
 			input::devices_sample ( shown, read, now, turn.held );
+
+		if ( !script )
+			play::handling_settle ( match::online_shown ( state.online ), now, turn.held );
 
 		if ( script && turn.script.quit > 0 && now - turn.began >= turn.script.quit )
 			break;

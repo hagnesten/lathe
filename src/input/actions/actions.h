@@ -46,7 +46,10 @@ namespace input {
 		PAD_STICK,
 		PAD_SQUARE,
 		MOTION,
-		PAD_GYRO
+		PAD_GYRO,
+		DRAG,
+		GESTURE,
+		FINGERS
 
 	};
 
@@ -150,6 +153,8 @@ namespace input {
 	bool actions_raw ( const action_map& map, const action_player& player, int32_t which, const device_state& now, float& x, float& y );
 
 	bool actions_read ( const action& one, const device_state& now, uint32_t covered, float& x, float& y );
+
+	bool actions_screen ( action_kind kind, const touch_state& now, int32_t which, bool raw, float& x, float& y );
 
 	void actions_cover ( const action_map& map, action_player& player );
 

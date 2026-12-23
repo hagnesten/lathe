@@ -23,7 +23,7 @@ stock::text program::page_write ( const stock::text& title ) {
 	out.add ( R"page(</title>
 <style>
 	html, body { margin: 0; height: 100%; background: #16171a; color: #d6d8dc; font: 14px system-ui, sans-serif; overflow: hidden; }
-	canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; outline: none; }
+	canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; outline: none; touch-action: none; }
 	#note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 12px; border-radius: 4px; background: #16171a; }
 	#lock { position: fixed; right: 12px; bottom: 12px; padding: 6px 12px; border: 0; border-radius: 4px; background: #33363c; color: inherit; font: inherit; }
 	[hidden] { display: none !important; }
@@ -156,12 +156,25 @@ function hear(channels, rate, samples) {
 	next += count / rate;
 }
 
-function place(from) {
+function spot(from) {
 	const box = game.getBoundingClientRect();
 	const scale = Math.min(box.width / game.width, box.height / game.height);
 	const x = (from.clientX - box.left - (box.width - game.width * scale) / 2) / scale;
 	const y = (from.clientY - box.top - (box.height - game.height * scale) / 2) / scale;
-	act("at " + Math.round(x) + " " + Math.round(y));
+	return { x, y, unit: 1 / scale };
+}
+
+function place(from) {
+	const at = spot(from);
+	act("at " + Math.round(at.x) + " " + Math.round(at.y));
+}
+
+function touch(how, from) {
+	const at = spot(from);
+	const tool = from.pointerType === "touch" ? 0 : from.buttons & 32 ? 2 : 1;
+	if (how === "touch")
+		act("unit " + at.unit.toFixed(4));
+	act([how, from.pointerId & 0xffff, tool, from.buttons & 33 ? 1 : 0, from.buttons & 2 ? 1 : 0, at.x.toFixed(2), at.y.toFixed(2), from.pressure.toFixed(3), from.tiltX, from.tiltY, from.twist].join(" "));
 }
 
 addEventListener("keydown", (key) => {
@@ -179,6 +192,10 @@ addEventListener("blur", () => act("away"));
 game.addEventListener("contextmenu", (menu) => menu.preventDefault());
 
 game.addEventListener("pointermove", (move) => {
+	if (move.pointerType !== "mouse") {
+		touch("slide", move);
+		return;
+	}
 	if (document.pointerLockElement !== game)
 		place(move);
 	if (move.movementX || move.movementY)
@@ -189,6 +206,20 @@ addEventListener("pointerdown", () => {
 	speaker = speaker || new AudioContext();
 	speaker.resume();
 }, true);
+
+game.addEventListener("pointerdown", (down) => {
+	if (down.pointerType === "mouse")
+		return;
+	down.preventDefault();
+	game.focus();
+	touch("touch", down);
+});
+
+for (const [name, how] of [["pointerup", "lift"], ["pointercancel", "drop"]])
+	game.addEventListener(name, (end) => {
+		if (end.pointerType !== "mouse")
+			touch(how, end);
+	});
 
 game.addEventListener("mousedown", (press) => {
 	press.preventDefault();

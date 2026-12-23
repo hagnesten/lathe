@@ -278,6 +278,11 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 	stage.pointer.inside = reached && gui::input_hits ( seen, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] ) && made.ui.popup_id == 0 && !gui::nodes_over_block ( made.ui );
 	playing_dress ( stage, made.at ? made.at->game : nullptr );
 
+	for ( int32_t i = 0; i < 4 && steered; i++ )
+		made.game_fit [ i ] = reached ? fit [ i ] : 0.0f;
+
+	made.game_scale = steered ? scale : made.game_scale;
+
 	if ( playing && steered && made.captured && play.controlled )
 		play::interface_steer ( stage, play.controls, play.steering, made.held, seen.time );
 
@@ -287,7 +292,7 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 	double time = play::play_shown_time ( play );
 	input::device_frame held;
 
-	if ( steered && made.captured )
+	if ( steered && shell_hears ( made ) )
 		held = made.held;
 	else
 		input::stamps_window ( held.changes, made.held.changes.window_start, made.held.changes.window_length );

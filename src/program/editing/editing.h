@@ -106,6 +106,8 @@ namespace program {
 
 	workshop::action_result editing_hailed ( void* given, const stock::text& line );
 
+	bool editing_handled ( workshop::shell& made, const os::event& got );
+
 	bool editing_event ( workshop::shell& made, const os::window* shown, const os::event& got, editing_hands& hands, editing_hdr& hdr );
 
 	void editing_key ( workshop::shell& made, const os::window* shown, const os::event& got );

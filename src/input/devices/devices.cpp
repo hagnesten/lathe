@@ -103,6 +103,14 @@ void input::devices_apply ( device_state& to, const device_change& one, bool for
 		os::pad_press ( to.pads [ one.pad ], static_cast < os::pad_button > ( one.code ), down );
 	else if ( one.kind == change_kind::PAD_AXIS )
 		os::pad_move ( to.pads [ one.pad ], static_cast < os::pad_axis > ( one.code ), forward ? one.after : one.before );
+	else if ( one.kind == change_kind::GESTURE )
+		to.touch.gestures [ one.code ] = down;
+	else if ( one.kind == change_kind::GESTURE_AXIS )
+		to.touch.spans [ one.code ] = forward ? one.after : one.before;
+	else if ( one.kind == change_kind::SCREEN_PRESS )
+		to.touch.presses [ one.code ] = down;
+	else if ( one.kind == change_kind::SCREEN_AXIS )
+		to.touch.sticks [ one.code ] = forward ? one.after : one.before;
 
 }
 
@@ -136,5 +144,43 @@ const char* input::devices_mouse_name ( os::mouse_button which ) {
 	int32_t at = static_cast < int32_t > ( which );
 
 	return at >= 0 && at < DEVICES_MOUSE ? names [ at ] : "none";
+
+}
+
+int32_t input::devices_gesture_named ( const char* name ) {
+
+	int32_t found = DEVICES_GESTURES - 1;
+
+	while ( found >= 0 && !stock::equal ( devices_gesture_name ( found ), name ) )
+		found--;
+
+	return found;
+
+}
+
+const char* input::devices_gesture_name ( int32_t which ) {
+
+	const char* names [ DEVICES_GESTURES ] = { "tap", "double_tap", "long_press", "swipe_left", "swipe_right", "swipe_up", "swipe_down" };
+
+	return which >= 0 && which < DEVICES_GESTURES ? names [ which ] : "none";
+
+}
+
+int32_t input::devices_span_named ( const char* name ) {
+
+	int32_t found = DEVICES_SPANS - 1;
+
+	while ( found >= 0 && !stock::equal ( devices_span_name ( found ), name ) )
+		found--;
+
+	return found;
+
+}
+
+const char* input::devices_span_name ( int32_t which ) {
+
+	const char* names [ DEVICES_SPANS ] = { "spread", "twist" };
+
+	return which >= 0 && which < DEVICES_SPANS ? names [ which ] : "none";
 
 }

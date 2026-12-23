@@ -28,7 +28,10 @@ constinit const workshop::input_source workshop::input_sources [ INPUT_SOURCES ]
 	{ input::bind_source::PAD_STICK, "Pad stick", false, false, true },
 	{ input::bind_source::PAD_SQUARE, "Four pad buttons", false, false, true },
 	{ input::bind_source::MOTION, "Mouse movement", false, false, true },
-	{ input::bind_source::PAD_GYRO, "Pad tilt", false, false, true }
+	{ input::bind_source::PAD_GYRO, "Pad tilt", false, false, true },
+	{ input::bind_source::DRAG, "Finger drag", false, false, true },
+	{ input::bind_source::GESTURE, "Finger gesture", true, false, false },
+	{ input::bind_source::FINGERS, "Two fingers", false, true, false }
 };
 
 void workshop::views_input ( shell& made ) {
@@ -491,6 +494,7 @@ void workshop::views_input_binding ( shell& made, input::action& one, int32_t pl
 bool workshop::views_input_controls ( shell& made, input::binding& bound ) {
 
 	const char* ways [ 4 ] = { "Left", "Right", "Up", "Down" };
+	stock::list < stock::text > named;
 	bool changed = false;
 
 	switch ( bound.source ) {
@@ -535,8 +539,22 @@ bool workshop::views_input_controls ( shell& made, input::binding& bound ) {
 
 		case input::bind_source::MOTION:
 		case input::bind_source::PAD_GYRO:
+		case input::bind_source::DRAG:
 			return false;
 
+		case input::bind_source::GESTURE:
+
+			for ( int32_t i = 0; i < DEVICES_GESTURES; i++ )
+				named.push ( naming_label ( input::devices_gesture_name ( i ) ) );
+
+			return views_input_choice ( made, "Gesture", named [ stock::clamp ( bound.codes [ 0 ], 0, DEVICES_GESTURES - 1 ) ].get ( ), named, bound.codes [ 0 ] );
+
+		case input::bind_source::FINGERS:
+
+			for ( int32_t i = 0; i < DEVICES_SPANS; i++ )
+				named.push ( naming_label ( input::devices_span_name ( i ) ) );
+
+			return views_input_choice ( made, "Movement", named [ stock::clamp ( bound.codes [ 0 ], 0, DEVICES_SPANS - 1 ) ].get ( ), named, bound.codes [ 0 ] );
 	}
 
 	return false;
@@ -559,8 +577,11 @@ bool workshop::views_input_shaping ( shell& made, const input::action& one, inpu
 	if ( analog && one.kind == input::action_kind::BUTTON )
 		changed = views_input_value ( made, "Pressed at", "How far it moves to count as pressed", bound.threshold, { -1.0f, 1.0f, 0.01 } ) || changed;
 
+	bool fine = bound.source == input::bind_source::MOTION || bound.source == input::bind_source::DRAG;
+	const char* scaled = bound.source == input::bind_source::MOTION ? "Radians the aim turns for each count the mouse moves" : fine ? "Radians the aim turns for each 1/96 of an inch a finger moves" : "What its reading is multiplied by";
+
 	if ( one.kind != input::action_kind::BUTTON )
-		changed = views_input_value ( made, "Scale", bound.source == input::bind_source::MOTION ? "Radians the aim turns for each count the mouse moves" : "What its reading is multiplied by", bound.scale, { -1000.0f, 1000.0f, bound.source == input::bind_source::MOTION ? 0.0001 : 0.01 } ) || changed;
+		changed = views_input_value ( made, "Scale", scaled, bound.scale, { -1000.0f, 1000.0f, fine ? 0.0001 : 0.01 } ) || changed;
 
 	if ( one.kind == input::action_kind::STICK && views_input_check ( made, "Flip up", "Up and down change places", bound.flip_y ) ) {
 
@@ -772,13 +793,16 @@ input::binding workshop::views_input_fresh ( input::bind_source source ) {
 	if ( source == input::bind_source::MOTION )
 		made.scale = INPUT_MOUSE_SCALE;
 
+	if ( source == input::bind_source::DRAG )
+		made.scale = INPUT_DRAG_SCALE;
+
 	return made;
 
 }
 
 bool workshop::views_input_offered ( const input_source& one, const input::action& of ) {
 
-	if ( ( one.source == input::bind_source::MOTION || one.source == input::bind_source::PAD_GYRO ) && of.target != input::action_target::LOOK )
+	if ( input::maps_turns ( one.source ) && of.target != input::action_target::LOOK )
 		return false;
 
 	return of.kind == input::action_kind::BUTTON ? one.button : of.kind == input::action_kind::AXIS ? one.axis : one.stick;

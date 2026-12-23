@@ -204,6 +204,8 @@ void program::paging_hear ( paging& of, net::visit& from, running_turn& turn ) {
 			from.follows = false;
 		else if ( &from == of.player && words == "away" )
 			paging_release ( turn );
+		else if ( &from == of.player && paging_unit ( words, turn.unit ) )
+			continue;
 		else if ( &from == of.player && paging_read ( words, turn.state.game, got ) )
 			paging_take ( turn, got );
 
@@ -219,7 +221,12 @@ bool program::paging_read ( const stock::text& words, const ship::game_manifest&
 	int32_t space = words.find ( " " );
 	stock::text act = words.part ( 0, stock::max ( space, 0 ) );
 	stock::text rest = words.part ( space + 1, words.size ( ) - space - 1 );
+	const char* touches [ PAGING_TOUCHES ] = { "touch", "slide", "lift", "drop" };
 	float numbers [ 2 ] = { };
+
+	for ( int32_t i = 0; i < PAGING_TOUCHES; i++ )
+		if ( act == touches [ i ] )
+			return paging_touch ( rest, static_cast < os::event_kind > ( static_cast < int32_t > ( os::event_kind::CONTACT_DOWN ) + i ), game, out );
 
 	if ( act == "down" || act == "up" ) {
 
@@ -293,6 +300,44 @@ bool program::paging_read ( const stock::text& words, const ship::game_manifest&
 
 }
 
+bool program::paging_touch ( const stock::text& words, os::event_kind kind, const ship::game_manifest& game, os::event& out ) {
+
+	float numbers [ PAGING_TOUCH_NUMBERS ] = { };
+
+	if ( !paging_numbers ( words, numbers, PAGING_TOUCH_NUMBERS ) || numbers [ 0 ] < 0.0f || numbers [ 0 ] >= PAGING_TOUCH_IDS || numbers [ 1 ] < 0.0f || numbers [ 1 ] >= 3.0f )
+		return false;
+
+	out.kind = kind;
+	out.touch.id = static_cast < uint32_t > ( numbers [ 0 ] );
+	out.touch.tool = static_cast < os::contact_tool > ( static_cast < int32_t > ( numbers [ 1 ] ) );
+	out.touch.down = numbers [ 2 ] != 0.0f;
+	out.touch.barrel = numbers [ 3 ] != 0.0f;
+	out.touch.x = stock::clamp ( numbers [ 4 ], 0.0f, static_cast < float > ( game.width - 1 ) );
+	out.touch.y = stock::clamp ( numbers [ 5 ], 0.0f, static_cast < float > ( game.height - 1 ) );
+	out.touch.pressure = stock::clamp ( numbers [ 6 ], 0.0f, 1.0f );
+	out.touch.tilt_x = stock::clamp ( numbers [ 7 ], -PAGING_TILT_MOST, PAGING_TILT_MOST );
+	out.touch.tilt_y = stock::clamp ( numbers [ 8 ], -PAGING_TILT_MOST, PAGING_TILT_MOST );
+	out.touch.twist = stock::clamp ( numbers [ 9 ], 0.0f, PAGING_TWIST_MOST );
+	out.x = static_cast < int32_t > ( out.touch.x );
+	out.y = static_cast < int32_t > ( out.touch.y );
+
+	return true;
+
+}
+
+bool program::paging_unit ( const stock::text& words, float& out ) {
+
+	float unit = 0.0f;
+
+	if ( !words.starts ( "unit " ) || !paging_numbers ( words.part ( 5, words.size ( ) - 5 ), &unit, 1 ) )
+		return false;
+
+	out = stock::clamp ( unit, PAGING_UNIT_LEAST, PAGING_UNIT_MOST );
+
+	return true;
+
+}
+
 os::key program::paging_key ( const stock::text& code ) {
 
 	for ( int32_t i = 1; i < PAGING_CODES; i++ )
@@ -358,6 +403,8 @@ void program::paging_take ( running_turn& turn, const os::event& got ) {
 void program::paging_release ( running_turn& turn ) {
 
 	os::event made = os::event_make ( nullptr, os::event_kind::KEY_UP );
+
+	play::handling_drop ( match::online_shown ( turn.state.online ), made.time, turn.held );
 
 	for ( int32_t i = 1; i < DEVICES_KEYS; i++ ) {
 
