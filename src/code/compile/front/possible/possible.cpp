@@ -272,6 +272,37 @@ code::possible_answer code::possible_default ( translation& t, int32_t type, int
 
 }
 
+code::operand code::possible_source ( translation& t, int32_t record_index, int32_t chosen, const operand& given, bool assigning, int32_t place ) {
+
+	operand source = given;
+	bool copies = false;
+
+	if ( given.lvalue )
+		return source;
+
+	if ( chosen >= 0 ) {
+
+		copies = types_kind ( t.types, t.types.lists [ types_at ( t.types, t.functions [ chosen ].type ).first ] ) != type_kind::RVALUE;
+
+	} else {
+
+		int32_t other = assigning ? initialize_constructors ( t, t.records [ record_index ].type ) : scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) );
+
+		copies = possible_declared ( t, record_index, other ).copies || cleanup_destructor ( t, record_index ) >= 0 || !possible_members ( t, record_index, given, assigning, place ).holds;
+
+	}
+
+	if ( copies ) {
+
+		source.lvalue = true;
+		source.type = types_qualified ( t.types, given.type, types_qualifiers ( t.types, given.type ) | TYPES_CONST );
+
+	}
+
+	return source;
+
+}
+
 code::possible_answer code::possible_copy ( translation& t, int32_t type, const operand& given, bool assigning, int32_t place ) {
 
 	const type_entry one = types_at ( t.types, type );
@@ -298,13 +329,11 @@ code::possible_answer code::possible_copy ( translation& t, int32_t type, const 
 	int32_t candidates = assigning ? assignments : constructors;
 	own_kinds own = possible_declared ( t, one.entity, candidates );
 	own_kinds other = possible_declared ( t, one.entity, assigning ? constructors : assignments );
-	operand source = given;
 	operand object = possible_value ( t, assigning ? type : types_unqualified ( t.types, type ) );
 
 	object.lvalue = true;
 
 	int32_t chosen = possible_resolved ( t, candidates, object, &given, 1, place );
-	bool converting = t.converting;
 	bool from_template = chosen >= 0 && t.functions [ chosen ].template_index >= 0;
 
 	if ( from_template && !own.copies && !own.moves && ( !given.lvalue || types_is_const ( t.types, given.type ) ) )
@@ -313,30 +342,30 @@ code::possible_answer code::possible_copy ( translation& t, int32_t type, const 
 	if ( chosen >= 0 && ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) == 0 )
 		return possible_call ( t, chosen, object, &given, 1, place );
 
-	if ( chosen >= 0 ) {
-
+	if ( chosen >= 0 )
 		made.holds = made.holds && possible_allowed ( t, chosen, type, place );
-
-	} else {
-
-		bool copies = other.copies || cleanup_destructor ( t, one.entity ) >= 0;
-
+	else
 		made.holds = !own.copies && !own.moves && !other.moves && ( !assigning || !types_is_const ( t.types, type ) );
-		source.lvalue = given.lvalue || copies;
 
-		if ( copies && !given.lvalue )
-			source.type = types_qualified ( t.types, given.type, TYPES_CONST );
+	possible_join ( made, possible_members ( t, one.entity, possible_source ( t, one.entity, chosen, given, assigning, place ), assigning, place ) );
 
-	}
+	return made;
 
-	const stock::list < int32_t > bases = t.records [ one.entity ].bases;
-	const stock::list < int32_t > fields = t.records [ one.entity ].fields;
-	uint8_t qualifiers = types_qualifiers ( t.types, source.type );
+}
 
-	made.trivial = t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR && t.records [ one.entity ].vbases.empty ( );
+code::possible_answer code::possible_members ( translation& t, int32_t record_index, const operand& given, bool assigning, int32_t place ) {
+
+	const stock::list < int32_t > bases = t.records [ record_index ].bases;
+	const stock::list < int32_t > fields = t.records [ record_index ].fields;
+	uint8_t qualifiers = types_qualifiers ( t.types, given.type );
+	bool converting = t.converting;
+	operand source = given;
+	possible_answer made;
+
+	made.trivial = t.records [ record_index ].vfptr == ENTITIES_NO_VFPTR && t.records [ record_index ].vbases.empty ( );
 	t.converting = false;
 
-	permission_view inside ( t, one.entity );
+	permission_view inside ( t, record_index );
 
 	for ( int32_t base : bases ) {
 
@@ -354,11 +383,11 @@ code::possible_answer code::possible_copy ( translation& t, int32_t type, const 
 
 		source.type = types_qualified ( t.types, types_referred ( t.types, field_type ), t.fields [ index ].is_mutable ? qualifiers & ~TYPES_CONST : qualifiers );
 		possible_join ( made, possible_copy ( t, field_type, source, assigning, place ) );
-		made.holds = made.holds && ( assigning || possible_destroy ( t, field_type ).holds );
+		made.holds = made.holds && ( assigning || ( possible_destroy ( t, field_type ).holds && ( !given.lvalue || types_kind ( t.types, field_type ) != type_kind::RVALUE ) ) );
 
 	}
 
-	made.holds = made.holds && ( made.trivial || !t.records [ one.entity ].is_union );
+	made.holds = made.holds && ( made.trivial || !t.records [ record_index ].is_union );
 	t.converting = converting;
 
 	return made;
@@ -491,6 +520,25 @@ code::possible_answer code::possible_convert ( translation& t, const operand& gi
 		made.holds = made.holds && possible_destroy ( t, target ).holds && !dynamic_abstract ( t, types_at ( t.types, target ).entity );
 
 	return made;
+
+}
+
+void code::possible_say_unassignable ( translation& t, int32_t type, int32_t place ) {
+
+	int32_t record_index = types_at ( t.types, type ).entity;
+	own_kinds built = possible_declared ( t, record_index, initialize_constructors ( t, t.records [ record_index ].type ) );
+	own_kinds assigned = possible_declared ( t, record_index, scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) );
+	const char* reason = ": one of its bases or members cannot be";
+	stock::writer message;
+
+	if ( assigned.moves && !assigned.copies )
+		reason = " from this: it declares only a move assignment, so it has no copy assignment";
+	else if ( built.moves && !assigned.copies )
+		reason = ": it declares a move constructor, so it has no assignment of its own";
+
+	scopes_write_type ( t, types_unqualified ( t.types, type ), message );
+	message.add ( " cannot be assigned" ).add ( reason );
+	read_problem ( t, place, message );
 
 }
 

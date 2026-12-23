@@ -454,6 +454,7 @@ void code::initialize_copy_as ( translation& t, int32_t to, const operand& from,
 	}
 
 	int32_t record_index = one.entity;
+	int32_t written = -1;
 
 	if ( t.records [ record_index ].user_copy ) {
 
@@ -473,25 +474,20 @@ void code::initialize_copy_as ( translation& t, int32_t to, const operand& from,
 		if ( chosen < 0 )
 			return;
 
-		if ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) {
+		if ( ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) == 0 ) {
 
-			if ( !part )
-				initialize_copy_vbases ( t, to, source, record_index, place );
-
-			initialize_copy_fields ( t, to, source, record_index, place );
-			calls_store_vfptr ( t, to, plain );
-			cleanup_let_go ( t, depth );
+			t.part_next = part;
+			calls_function ( t, chosen, to, plain, arguments, place );
 
 			return;
 
 		}
 
-		t.part_next = part;
-		calls_function ( t, chosen, to, plain, arguments, place );
-
-		return;
+		written = chosen;
 
 	}
+
+	source = possible_source ( t, record_index, written, source, false, place );
 
 	if ( !part )
 		initialize_copy_vbases ( t, to, source, record_index, place );
@@ -694,7 +690,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	}
 
-	initialize_assign_members ( t, target, source, one.entity, place );
+	initialize_assign_members ( t, target, possible_source ( t, one.entity, -1, source, true, place ), one.entity, place );
 
 }
 

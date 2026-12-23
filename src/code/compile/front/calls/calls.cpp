@@ -766,6 +766,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 		if ( !calls_bind ( t, function_index, arguments [ 0 ], source, place ) )
 			return expressions_bad ( );
 
+		source.lvalue = types_kind ( t.types, t.types.lists [ types_at ( t.types, t.functions [ function_index ].type ).first ] ) != type_kind::RVALUE;
 		initialize_assign_members ( t, target, source, owner, place );
 
 		return target;

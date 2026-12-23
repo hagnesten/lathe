@@ -22,6 +22,7 @@
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/plain_c/atomic_values/atomic_values.h"
 #include "code/compile/front/plain_c/compounds/compounds.h"
+#include "code/compile/front/possible/possible.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/statements/computed/computed.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -197,7 +198,13 @@ code::operand code::expressions_assign_record ( translation& t, const operand& l
 
 	}
 
+	int32_t failures = t.errors + t.quiet_failures;
+	bool allowed = t.c_year > 0 || possible_assign ( t, left, source, place ).holds;
+
 	initialize_assign ( t, left, source, left.type, place );
+
+	if ( !allowed && t.errors + t.quiet_failures == failures )
+		possible_say_unassignable ( t, left.type, place );
 
 	return left;
 

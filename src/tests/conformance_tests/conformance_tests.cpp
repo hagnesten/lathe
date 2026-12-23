@@ -882,6 +882,84 @@ void tests::class_overriders_may_return_a_derived_class ( check& report ) {
 
 }
 
+void tests::class_defaulted_copies_do_not_move ( check& report ) {
+
+	language_runs ( R"(
+		struct part {
+			int copies = 0;
+			int moves = 0;
+			part ( ) = default;
+			part ( const part& o ) : copies ( o.copies + 1 ), moves ( o.moves ) { }
+			part ( part&& o ) : copies ( o.copies ), moves ( o.moves + 1 ) { }
+			part& operator = ( const part& o ) { copies = o.copies + 1; moves = o.moves; return *this; }
+			part& operator = ( part&& o ) { copies = o.copies; moves = o.moves + 1; return *this; }
+			bool is ( int c, int m ) const { return copies == c && moves == m; }
+		};
+		struct only { part p; only ( ) = default; only ( const only& ) = default; only& operator = ( const only& ) = default; };
+		struct ends { part p; ends ( ) = default; ~ends ( ) { } };
+		struct sticky { sticky ( ) = default; sticky ( const sticky& ) { } sticky ( sticky&& ) = delete; };
+		struct mixed { part p; sticky s; };
+		struct plain { part p; };
+		struct said { part p; said ( ) = default; said ( said&& ) = default; said& operator = ( said&& ) = default; };
+		struct deep : said { said t [ 2 ]; };
+		template < class T > T&& moved ( T& a ) { return static_cast < T&& > ( a ); }
+
+		int failed ( ) {
+
+			only a, b ( moved ( a ) );
+			ends c, d ( moved ( c ) );
+			mixed e, f ( moved ( e ) );
+			plain g, h ( moved ( g ) );
+			said i, j ( moved ( i ) );
+			deep k, l ( moved ( k ) );
+
+			if ( !b.p.is ( 1, 0 ) || !d.p.is ( 1, 0 ) || !f.p.is ( 1, 0 ) )
+				return 1;
+
+			if ( !h.p.is ( 0, 1 ) || !j.p.is ( 0, 1 ) || !l.p.is ( 0, 1 ) || !l.t [ 1 ].p.is ( 0, 1 ) )
+				return 2;
+
+			b = moved ( a );
+			d = moved ( c );
+			h = moved ( g );
+			j = moved ( i );
+			l = moved ( k );
+
+			if ( !b.p.is ( 1, 0 ) || !d.p.is ( 1, 0 ) )
+				return 3;
+
+			return h.p.is ( 0, 1 ) && j.p.is ( 0, 1 ) && l.p.is ( 0, 1 ) && l.t [ 1 ].p.is ( 0, 1 ) ? 0 : 4;
+
+		}
+	)", "[class.copy.ctor] a defaulted copy copies the members of a value that could be moved, and so does a class whose own move is missing or deleted", report );
+
+}
+
+void tests::class_a_declared_move_takes_the_copies_away ( check& report ) {
+
+	language_runs ( R"(
+		template < class T > concept copied_to = requires ( T& a, const T& b ) { a = b; };
+		template < class T > concept moved_to = requires ( T& a, T&& b ) { a = static_cast < T&& > ( b ); };
+		struct assigns { assigns& operator = ( assigns&& ); };
+		struct builds { builds ( builds&& ); };
+		struct holds { assigns m; };
+		struct below : builds { };
+		struct refers { int&& r; };
+		union either { int a; builds b; };
+
+		static_assert ( !copied_to < assigns > && moved_to < assigns > && !copied_to < holds > && moved_to < holds > );
+		static_assert ( !copied_to < builds > && !moved_to < builds > && !copied_to < below > && !moved_to < below > && !copied_to < either > );
+		static_assert ( !__is_constructible ( assigns, const assigns& ) && !__is_constructible ( refers, const refers& ) && __is_constructible ( refers, refers&& ) );
+
+		int failed ( ) { return 0; }
+	)", "[class.copy.assign] concepts see that a declared move removes the copies", report );
+
+	conform_refused ( "struct a { a& operator = ( a&& ); };\nvoid f ( a& x, a& y ) {\n\tx = y;\n}\n", "a cannot be assigned from this: it declares only a move assignment, so it has no copy assignment", 3, 4, report );
+	conform_refused ( "struct a { a ( a&& ); };\nvoid f ( a& x, a& y ) {\n\tx = y;\n}\n", "a cannot be assigned: it declares a move constructor, so it has no assignment of its own", 3, 4, report );
+	conform_refused ( "struct a { a ( a&& ); };\nstruct b { a m; };\nvoid f ( b& x, b& y ) {\n\tx = y;\n}\n", "b cannot be assigned: one of its bases or members cannot be", 4, 4, report );
+
+}
+
 void tests::class_windows_tables_hold_what_cl_puts_there ( check& report ) {
 
 	const char* letters = R"(
@@ -2183,6 +2261,8 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
 	into.add ( "class_virtual_calls_reach_every_base", class_virtual_calls_reach_every_base );
 	into.add ( "class_overriders_may_return_a_derived_class", class_overriders_may_return_a_derived_class );
+	into.add ( "class_defaulted_copies_do_not_move", class_defaulted_copies_do_not_move );
+	into.add ( "class_a_declared_move_takes_the_copies_away", class_a_declared_move_takes_the_copies_away );
 	into.add ( "class_windows_tables_hold_what_cl_puts_there", class_windows_tables_hold_what_cl_puts_there );
 	into.add ( "expr_new_and_delete_build_and_free_objects", expr_new_and_delete_build_and_free_objects );
 	into.add ( "class_static_members_live_once", class_static_members_live_once );

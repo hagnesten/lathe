@@ -37,6 +37,10 @@ namespace code {
 
 	possible_answer possible_default ( translation& t, int32_t type, int32_t place );
 
+	operand possible_source ( translation& t, int32_t record_index, int32_t chosen, const operand& given, bool assigning, int32_t place );
+
+	possible_answer possible_members ( translation& t, int32_t record_index, const operand& given, bool assigning, int32_t place );
+
 	possible_answer possible_copy ( translation& t, int32_t type, const operand& given, bool assigning, int32_t place );
 
 	possible_answer possible_construct ( translation& t, int32_t type, const operand* arguments, int32_t count, int32_t place );
@@ -44,6 +48,8 @@ namespace code {
 	possible_answer possible_spread ( translation& t, int32_t record_index, const operand* arguments, int32_t count, int32_t place );
 
 	possible_answer possible_convert ( translation& t, const operand& given, int32_t type, int32_t place );
+
+	void possible_say_unassignable ( translation& t, int32_t type, int32_t place );
 
 	possible_answer possible_assign ( translation& t, const operand& to, const operand& from, int32_t place );
 

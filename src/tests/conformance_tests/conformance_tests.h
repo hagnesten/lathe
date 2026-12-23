@@ -77,6 +77,10 @@ namespace tests {
 
 	void class_overriders_may_return_a_derived_class ( check& report );
 
+	void class_defaulted_copies_do_not_move ( check& report );
+
+	void class_a_declared_move_takes_the_copies_away ( check& report );
+
 	void class_windows_tables_hold_what_cl_puts_there ( check& report );
 
 	void expr_new_and_delete_build_and_free_objects ( check& report );
