@@ -327,7 +327,7 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	mixing_bench made;
 	ship::ship_request asked;
 	ship::ship_result result;
-	const char* wanted [ 9 ] = { "wet.material", "stone.material", "grain.png", "grain.shade", "parts.shade", "worn.png", "camo.material", "mask.png", "star.png" };
+	const char* wanted [ 13 ] = { "wet.material", "stone.material", "grain.png", "grain.shade", "parts.shade", "worn.png", "camo.material", "mask.png", "star.png", "dim.shade", "more.shade", "haze.wires", "half.wires" };
 	stock::text why;
 
 	if ( !surfacing_bench ( report, made, "" ) )
@@ -341,11 +341,15 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	build_write ( made.root, "camo.material", "lathe material 1\ncover \"mask.png\"\n" );
 	build_write ( made.root, "mask.png", "a picture" );
 	build_write ( made.root, "star.png", "a picture" );
+	build_write ( made.root, "dim.shade", "import \"more.shade\";\nfloat3 filter ( float3 color, filter_place at ) { return color * dimmed ( ); }\n" );
+	build_write ( made.root, "more.shade", "float dimmed ( ) { return 0.5; }\n" );
+	build_write ( made.root, "haze.wires", "lathe wires 1\n@1 filter 0 0\n@1 color from @2\n@2 part 0 0\n@2 file \"half.wires\"\n" );
+	build_write ( made.root, "half.wires", "lathe wires 1\n@1 output 0 0\n@1 name \"out\"\n@1 value 0.5\n" );
 	asked.content = made.root;
 	asked.out = stock::path_join ( made.folder, "out" );
 	asked.name = stock::text ( "Wet" );
 
-	bool shipped = os::folder_ready ( asked.out ) && ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"wet.material\"\n@1 finish_3d.paint \"camo.material\"\n@1 finish_3d.sticker_2 \"star.png\"\n" ), result ) && ship::ship_pack ( asked, result ) && ship::player_mount ( asked.out, asked.name, why );
+	bool shipped = os::folder_ready ( asked.out ) && ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"wet.material\"\n@1 finish_3d.paint \"camo.material\"\n@1 finish_3d.sticker_2 \"star.png\"\n@1 filter_3d.file \"dim.shade\"\n@2 entity\n@2 filter_3d.file \"haze.wires\"\n" ), result ) && ship::ship_pack ( asked, result ) && ship::player_mount ( asked.out, asked.name, why );
 
 	report.expect ( shipped, result.problem.empty ( ) ? why.get ( ) : result.problem.get ( ) );
 
