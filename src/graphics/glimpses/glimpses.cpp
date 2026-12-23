@@ -8,6 +8,11 @@
 #include "models/loading/loading.h"
 #include "models/materials/materials.h"
 #include "os/files/files/files.h"
+#include "sound/formats/reading/reading.h"
+#include "sound/songs/notes/notes.h"
+#include "sound/sources/sets/sets.h"
+#include "sound/tones/tone/tone.h"
+#include "sound/tracked/module/module.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -18,6 +23,9 @@ bool graphics::glimpses_takes ( const stock::text& path ) {
 
 	content::asset_kind kind = content::kinds_of ( path );
 
+	if ( kind == content::asset_kind::SOUND )
+		return !sound::tone_known ( path ) && !sound::sets_known ( path ) && !sound::notes_known ( path ) && !sound::tracked_known ( path );
+
 	return kind == content::asset_kind::MODEL || kind == content::asset_kind::FONT || models::material_is ( path );
 
 }
@@ -25,12 +33,20 @@ bool graphics::glimpses_takes ( const stock::text& path ) {
 bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::picture& out, stock::text& why ) {
 
 	models::model made;
+	sound::clip heard;
 	stock::list < uint8_t > bytes;
+	content::asset_kind kind = content::kinds_of ( path );
+	bool pressed = kind == content::asset_kind::SOUND && !stock::equal_folded ( stock::path_extension ( path ).get ( ), "wav" );
 
-	if ( !content::mounting_fits ( path, GLIMPSES_FILE_MOST, "a file drawn small", why ) )
+	if ( !content::mounting_fits ( path, pressed ? GLIMPSES_PRESSED_MOST : GLIMPSES_FILE_MOST, "a file drawn small", why ) )
 		return false;
 
-	if ( content::kinds_of ( path ) == content::asset_kind::FONT ) {
+	if ( kind == content::asset_kind::SOUND ) {
+
+		if ( content::mounting_load ( path, bytes, &why ) == os::file_error::NONE && sound::reading_clip ( bytes.data ( ), bytes.count ( ), heard, why ) && glimpses_sound ( heard, side, out ) )
+			return true;
+
+	} else if ( kind == content::asset_kind::FONT ) {
 
 		if ( content::mounting_load ( path, bytes, &why ) == os::file_error::NONE && glimpses_font ( bytes, side, out ) )
 			return true;
@@ -239,6 +255,57 @@ bool graphics::glimpses_font ( const stock::list < uint8_t >& bytes, int32_t sid
 
 }
 
+bool graphics::glimpses_sound ( const sound::clip& from, int32_t side, image::picture& out ) {
+
+	const uint8_t shade [ 3 ] = { GLIMPSES_SOUND_SHADE };
+	int32_t bars = side >= GLIMPSES_BARS ? GLIMPSES_BARS : 0;
+	int32_t step = side / GLIMPSES_BARS;
+	int32_t wide = stock::max ( 1, static_cast < int32_t > ( static_cast < float > ( step ) * GLIMPSES_BAR_SHARE ) );
+	stock::list < float > heights;
+	float most = 0.0f;
+
+	if ( bars <= 0 || from.frames <= 0 || from.channels <= 0 || !out.create ( side, side, image::layout::RGBA8 ) )
+		return false;
+
+	heights.fill ( bars, 0.0f );
+
+	for ( int32_t c = 0; c < from.channels; c++ ) {
+
+		const float* samples = from.plane ( c );
+
+		for ( int32_t i = 0; i < from.frames; i++ ) {
+
+			float& height = heights [ static_cast < int32_t > ( static_cast < int64_t > ( i ) * bars / from.frames ) ];
+
+			if ( stock::is_finite ( samples [ i ] ) )
+				height = stock::max ( height, stock::abs ( samples [ i ] ) );
+
+		}
+
+	}
+
+	for ( float height : heights )
+		most = stock::max ( most, height );
+
+	for ( int32_t i = 0; i < side * side * 4; i++ )
+		out.pixels [ i ] = i % 4 == 3 ? 0 : shade [ i % 4 ];
+
+	int32_t first = ( side - ( bars - 1 ) * step - wide ) / 2;
+
+	for ( int32_t b = 0; b < bars; b++ ) {
+
+		int32_t half = stock::max ( stock::max ( 1, wide / 2 ), most > 0.0f ? static_cast < int32_t > ( heights [ b ] / most * static_cast < float > ( side ) * GLIMPSES_FONT_EDGE * 0.5f ) : 0 );
+
+		for ( int32_t y = stock::max ( side / 2 - half, 0 ); y < stock::min ( side / 2 + half, side ); y++ )
+			for ( int32_t x = 0; x < wide; x++ )
+				out.pixels [ ( y * side + first + b * step + x ) * 4 + 3 ] = 255;
+
+	}
+
+	return true;
+
+}
+
 bool graphics::glimpses_letters ( const fonts::face& font, stock::list < uint32_t >& out ) {
 
 	const uint32_t wanted [ 2 ] = { 'A', 'g' };
@@ -362,6 +429,11 @@ void graphics::glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], 
 	int32_t first_y = static_cast < int32_t > ( stock::clamp ( stock::min ( a.y, stock::min ( b.y, c.y ) ), 0.0f, most ) );
 	int32_t last_x = static_cast < int32_t > ( stock::clamp ( stock::max ( a.x, stock::max ( b.x, c.x ) ), 0.0f, most ) );
 	int32_t last_y = static_cast < int32_t > ( stock::clamp ( stock::max ( a.y, stock::max ( b.y, c.y ) ), 0.0f, most ) );
+
+	into.work += static_cast < int64_t > ( last_x - first_x + 1 ) * ( last_y - first_y + 1 );
+
+	if ( into.work > GLIMPSES_WORK_MOST )
+		return;
 
 	for ( int32_t y = first_y; y <= last_y; y++ ) {
 

@@ -17,6 +17,8 @@ namespace tests {
 
 	void glimpses_draw_a_font ( check& report );
 
+	void glimpses_draw_a_sound ( check& report );
+
 	void glimpses_survive_damage ( check& report );
 
 	void glimpses_tests ( suite& into );

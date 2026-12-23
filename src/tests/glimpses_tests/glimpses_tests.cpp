@@ -8,6 +8,7 @@
 #include "models/materials/materials.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "sound/formats/packing/packing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -163,6 +164,47 @@ void tests::glimpses_draw_a_font ( check& report ) {
 
 }
 
+void tests::glimpses_draw_a_sound ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+	stock::list < uint8_t > bytes;
+	sound::clip heard;
+	image::picture drawn;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-stills", root ) == os::file_error::NONE && heard.make ( 1, 48000, 4800 ), "a folder and a sound are made" ) )
+		return;
+
+	for ( int32_t i = 0; i < 4800; i++ )
+		heard.plane ( 0 ) [ i ] = i < 2400 ? 0.0f : i % 2 == 0 ? 0.25f : -0.25f;
+
+	stock::text path = stock::path_join ( root, "late.wav" );
+
+	sound::packing_wav ( heard, bytes );
+	os::file_replace ( path, bytes.data ( ), bytes.count ( ) );
+	report.expect ( graphics::glimpses_takes ( path ) && graphics::glimpses_make ( path, 64, drawn, why ) && drawn.width == 64, why.get ( ) );
+
+	int32_t quiet = 0;
+	int32_t loud = 0;
+
+	for ( int32_t y = 0; y < drawn.height; y++ )
+		for ( int32_t x = 0; x < drawn.width; x++ )
+			( x < 32 ? quiet : loud ) += glimpses_at ( drawn, x, y ) [ 3 ] == 255 ? 1 : 0;
+
+	report.expect ( quiet > 0 && loud > quiet * 5, "the silent half is a thin line and the loud half fills the tile, however quiet the sound is" );
+	report.expect ( !graphics::glimpses_takes ( stock::text ( "song.mid" ) ) && !graphics::glimpses_takes ( stock::text ( "beep.tone" ) ), "notes and tones keep their icon" );
+
+	heard.plane ( 0 ) [ 10 ] = stock::float_infinity;
+	heard.plane ( 0 ) [ 20 ] = stock::float_nan;
+	report.expect ( graphics::glimpses_sound ( heard, 64, drawn ), "samples that are no numbers are passed over" );
+	bytes.resize ( 30 );
+	os::file_replace ( path, bytes.data ( ), bytes.count ( ) );
+	why = stock::text ( );
+	report.expect ( !graphics::glimpses_make ( path, 64, drawn, why ) && !why.empty ( ), "a sound cut short is refused with its reason" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::glimpses_survive_damage ( check& report ) {
 
 	const float odd [ 6 ] = { 0.0f, stock::float_infinity, -stock::float_infinity, stock::float_most, -stock::float_most, stock::float_nan };
@@ -207,6 +249,7 @@ void tests::glimpses_tests ( suite& into ) {
 	into.add ( "glimpses_draw_colors_and_pictures", glimpses_draw_colors_and_pictures );
 	into.add ( "glimpses_draw_a_material", glimpses_draw_a_material );
 	into.add ( "glimpses_draw_a_font", glimpses_draw_a_font );
+	into.add ( "glimpses_draw_a_sound", glimpses_draw_a_sound );
 	into.add ( "glimpses_survive_damage", glimpses_survive_damage );
 
 }

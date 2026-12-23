@@ -7,14 +7,20 @@
 #include "fonts/raster/coverage/coverage.h"
 #include "image/picture/picture.h"
 #include "models/model/model.h"
+#include "sound/sources/clip/clip.h"
 
 #define GLIMPSES_FILE_MOST 50331648ll
+#define GLIMPSES_PRESSED_MOST 4194304ll
+#define GLIMPSES_WORK_MOST 1000000000ll
 #define GLIMPSES_FINER 2
 #define GLIMPSES_PICTURE_SIDE 256
 #define GLIMPSES_EDGE 0.94f
 #define GLIMPSES_FONT_EDGE 0.8f
 #define GLIMPSES_FONT_EM 64.0f
 #define GLIMPSES_FONT_SHADE 160
+#define GLIMPSES_SOUND_SHADE 232, 120, 158
+#define GLIMPSES_BARS 14
+#define GLIMPSES_BAR_SHARE 0.6f
 #define GLIMPSES_BALL_AROUND 48
 #define GLIMPSES_BALL_DOWN 24
 
@@ -23,6 +29,7 @@ namespace graphics {
 	struct glimpse_sheet {
 
 		int32_t side = 0;
+		int64_t work = 0;
 		stock::list < float > colors;
 		stock::list < float > depths;
 
@@ -55,6 +62,8 @@ namespace graphics {
 	void glimpses_ball ( models::model& out );
 
 	bool glimpses_font ( const stock::list < uint8_t >& bytes, int32_t side, image::picture& out );
+
+	bool glimpses_sound ( const sound::clip& from, int32_t side, image::picture& out );
 
 	bool glimpses_letters ( const fonts::face& font, stock::list < uint32_t >& out );
 
