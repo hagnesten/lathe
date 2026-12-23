@@ -48,6 +48,10 @@ namespace match {
 
 	void feeding_record ( const world::world& in, const world::type_record& record, const uint8_t* cell, stock::json_writer& out );
 
+	void feeding_field ( const world::world& in, const world::field_record& field, const uint8_t* cell, stock::json_writer& out );
+
+	void feeding_list ( const world::world& in, const world::field_record& field, const uint8_t* cell, stock::json_writer& out );
+
 	void feeding_value ( const world::world& in, const world::field_record& field, const uint8_t* cell, stock::json_writer& out );
 
 	void feeding_whole ( const world::field_record& field, const uint8_t* cell, stock::json_writer& out );

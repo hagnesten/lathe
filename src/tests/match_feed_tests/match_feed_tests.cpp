@@ -1,4 +1,5 @@
 #include "tests/match_feed_tests/match_feed_tests.h"
+#include "tests/keyed_tests/keyed_tests.h"
 #include "world/resources/resources.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/bytes/bytes.h"
@@ -178,9 +179,71 @@ void tests::a_match_feed_lives_with_a_program_that_is_not_there ( check& report 
 
 }
 
+void tests::a_match_feed_sends_lists_and_maps ( check& report ) {
+
+	world::world game;
+	world::type_record bag;
+	match::match_feed feed;
+	stock::json_writer said;
+	stock::text why;
+	int32_t held = TYPES_NONE;
+
+	world::world_start ( game );
+	keyed_type ( game );
+	bag.name = stock::text ( "test::bag" );
+	bag.size = 24;
+	bag.align = 8;
+
+	const char* names [ 3 ] = { "scores", "friends", "packed" };
+	const world::field_kind kinds [ 3 ] = { world::field_kind::INT32, world::field_kind::ENTITY, world::field_kind::BUFFER };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		world::field_record field = world::field_make ( names [ i ], world::field_kind::BUFFER, i * 8 );
+
+		field.item = kinds [ i ];
+		bag.fields.push ( stock::move ( field ) );
+
+	}
+
+	if ( !report.expect ( world::types_add ( game.types, stock::move ( bag ), held, why ), why.get ( ) ) )
+		return;
+
+	const int32_t types [ 3 ] = { world::types_find ( game.types, "game::shop" ), held, game.types.net_entity };
+	world::entity owner = world::world_create_with ( game, types, 3 );
+	const uint32_t net = 7;
+	const int32_t scores [ 3 ] = { 4, -5, 6 };
+	const world::entity friends [ 2 ] = { owner, world::entity ( ) };
+	const uint8_t packed [ 2 ] = { 1, 2 };
+	const int32_t offers [ 6 ] = { 3, 20, 0, 8, 70, 0 };
+	const int64_t debt = 9;
+	uint8_t debts [ 16 ];
+
+	stock::bytes_copy ( world::world_write ( game, owner, game.types.net_entity ), &net, 4 );
+	stock::bytes_copy ( debts, &owner, 8 );
+	stock::bytes_copy ( debts + 8, &debt, 8 );
+
+	world::store_handle lists [ 3 ] = { };
+	world::store_handle maps [ 3 ] = { };
+
+	world::store_put ( game.data, lists [ 0 ], scores, sizeof ( scores ) );
+	world::store_put ( game.data, lists [ 1 ], friends, sizeof ( friends ) );
+	world::store_put ( game.data, lists [ 2 ], packed, sizeof ( packed ) );
+	world::store_put ( game.data, maps [ 1 ], offers, sizeof ( offers ) );
+	world::store_put ( game.data, maps [ 2 ], debts, sizeof ( debts ) );
+	stock::bytes_copy ( world::world_write ( game, owner, held ), lists, sizeof ( lists ) );
+	stock::bytes_copy ( world::world_write ( game, owner, types [ 0 ] ), maps, sizeof ( maps ) );
+	feed.names.push ( stock::text ( "test::bag" ) );
+	feed.names.push ( stock::text ( "game::shop" ) );
+	match::feeding_say ( feed, game, said );
+	report.expect ( stock::text ( said.out.get ( ), said.out.size ( ) ) == "{\"test::bag\":[{\"id\":7,\"owner\":-1,\"value\":{\"scores\":[4,-5,6],\"friends\":[7,null]}}],\"game::shop\":[{\"id\":7,\"owner\":-1,\"value\":{\"reach\":[],\"offers\":[{\"key\":3,\"value\":{\"cost\":20,\"off\":0.0}},{\"key\":8,\"value\":{\"cost\":70,\"off\":0.0}}],\"debts\":[{\"key\":7,\"value\":\"9\"}]}}]}", said.out.get ( ) );
+
+}
+
 void tests::match_feed_tests ( suite& into ) {
 
 	into.add ( "a_match_feed_posts_the_chosen_components", a_match_feed_posts_the_chosen_components );
+	into.add ( "a_match_feed_sends_lists_and_maps", a_match_feed_sends_lists_and_maps );
 	into.add ( "a_match_feed_lives_with_a_program_that_is_not_there", a_match_feed_lives_with_a_program_that_is_not_there );
 
 }

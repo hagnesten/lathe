@@ -14,6 +14,8 @@ namespace tests {
 
 	void a_match_feed_posts_the_chosen_components ( check& report );
 
+	void a_match_feed_sends_lists_and_maps ( check& report );
+
 	void a_match_feed_lives_with_a_program_that_is_not_there ( check& report );
 
 	void match_feed_tests ( suite& into );

@@ -629,7 +629,7 @@ The program listens for web requests there. Each is a `POST /` with JSON:
   "breach::round":{"number":4,"time":71.5}}}
 ```
 
-`id` and `owner` are there for entities with a `net_entity`. An enumeration is sent by name, a whole number of 64 bits as text, an entity as its `id` or `null`, and a buffer is left out. A request is sent when something named has changed, at most ten times a second and one at a time; the program should answer it and close. If it is not there, the game tries again each second.
+`id` and `owner` are there for entities with a `net_entity`. An enumeration is sent by name, a whole number of 64 bits as text, an entity as its `id` or `null`, a list as a JSON list, and a map as a list of `{"key":...,"value":...}` in the order of its keys. Packed bytes the engine keeps for itself are left out. A request is sent when something named has changed, at most ten times a second and one at a time; the program should answer it and close. If it is not there, the game tries again each second.
 
 A player's game sends what that player's computer has been told, so hidden enemies are not in it. A watcher is told everything: set `watch_delay` so that a watcher's overlay cannot give a player away.
 

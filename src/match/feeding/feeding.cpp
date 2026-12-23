@@ -227,30 +227,63 @@ void match::feeding_record ( const world::world& in, const world::type_record& r
 
 	for ( const world::field_record& field : record.fields ) {
 
-		const world::type_record* nested = field.kind == world::field_kind::RECORD ? world::types_at ( in.types, field.record ) : nullptr;
-		int32_t step = nested ? nested->size : world::field_size ( field.kind );
-
-		if ( field.kind == world::field_kind::BUFFER )
+		if ( field.kind == world::field_kind::BUFFER && !world::field_lists ( field ) )
 			continue;
 
 		stock::json_key ( out, field.name.get ( ) );
-
-		if ( field.count > 1 )
-			stock::json_begin_list ( out );
-
-		for ( int32_t i = 0; i < field.count; i++ ) {
-
-			if ( nested )
-				feeding_record ( in, *nested, cell + field.offset + i * step, out );
-			else
-				feeding_value ( in, field, cell + field.offset + i * step, out );
-
-		}
-
-		if ( field.count > 1 )
-			stock::json_end ( out );
+		feeding_field ( in, field, cell + field.offset, out );
 
 	}
+
+	stock::json_end ( out );
+
+}
+
+void match::feeding_field ( const world::world& in, const world::field_record& field, const uint8_t* cell, stock::json_writer& out ) {
+
+	if ( field.kind == world::field_kind::BUFFER ) {
+
+		feeding_list ( in, field, cell, out );
+
+		return;
+
+	}
+
+	const world::type_record* nested = field.kind == world::field_kind::RECORD ? world::types_at ( in.types, field.record ) : nullptr;
+	int32_t step = nested ? nested->size : world::field_size ( field.kind );
+
+	if ( field.count > 1 )
+		stock::json_begin_list ( out );
+
+	for ( int32_t i = 0; i < field.count; i++ ) {
+
+		if ( nested )
+			feeding_record ( in, *nested, cell + i * step, out );
+		else
+			feeding_value ( in, field, cell + i * step, out );
+
+	}
+
+	if ( field.count > 1 )
+		stock::json_end ( out );
+
+}
+
+void match::feeding_list ( const world::world& in, const world::field_record& field, const uint8_t* cell, stock::json_writer& out ) {
+
+	int32_t size = world::field_item_size ( in.types, field );
+	world::field_record item = world::field_items ( in.types, field, size );
+	world::store_handle handle;
+
+	item.names = field.names;
+	stock::bytes_copy ( &handle, cell, 8 );
+	stock::json_begin_list ( out );
+
+	const uint8_t* bytes = world::store_bytes ( in.data, handle );
+	int32_t count = bytes && size > 0 ? world::store_size ( in.data, handle ) / size : 0;
+
+	for ( int32_t i = 0; i < count; i++ )
+		feeding_field ( in, item, bytes + i * size, out );
 
 	stock::json_end ( out );
 
