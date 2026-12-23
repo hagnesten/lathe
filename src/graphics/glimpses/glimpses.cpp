@@ -2,6 +2,7 @@
 #include "content/cooking/serving/serving.h"
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
+#include "graphics/dioramas/dioramas.h"
 #include "graphics/packs/packs.h"
 #include "image/resize/resize.h"
 #include "image/transfer/transfer.h"
@@ -26,7 +27,7 @@ bool graphics::glimpses_takes ( const stock::text& path ) {
 	if ( kind == content::asset_kind::SOUND )
 		return !sound::tone_known ( path ) && !sound::sets_known ( path ) && !sound::notes_known ( path ) && !sound::tracked_known ( path );
 
-	return kind == content::asset_kind::MODEL || kind == content::asset_kind::FONT || models::material_is ( path );
+	return kind == content::asset_kind::MODEL || kind == content::asset_kind::FONT || models::material_is ( path ) || dioramas_is ( path );
 
 }
 
@@ -36,6 +37,7 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 	sound::clip heard;
 	stock::list < uint8_t > bytes;
 	content::asset_kind kind = content::kinds_of ( path );
+	bool flat = false;
 	bool pressed = kind == content::asset_kind::SOUND && !stock::equal_folded ( stock::path_extension ( path ).get ( ), "wav" );
 
 	if ( !content::mounting_fits ( path, pressed ? GLIMPSES_PRESSED_MOST : GLIMPSES_FILE_MOST, "a file drawn small", why ) )
@@ -49,6 +51,11 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 	} else if ( kind == content::asset_kind::FONT ) {
 
 		if ( content::mounting_load ( path, bytes, &why ) == os::file_error::NONE && glimpses_font ( bytes, side, out ) )
+			return true;
+
+	} else if ( dioramas_is ( path ) ) {
+
+		if ( dioramas_read ( path, made, flat, why ) && glimpses_model ( made, side, out, flat ) )
 			return true;
 
 	} else if ( models::material_is ( path ) ? glimpses_material ( path, made, why ) : models::model_load ( path, made, why ) ) {
@@ -65,18 +72,19 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 
 }
 
-bool graphics::glimpses_model ( const models::model& of, int32_t side, image::picture& out ) {
+bool graphics::glimpses_model ( const models::model& of, int32_t side, image::picture& out, bool flat ) {
 
 	stock::list < image::picture > shown;
 	stock::list < still_point > points;
 	glimpse_sheet sheet;
 	stock::text why;
 
-	if ( side <= 0 || !models::model_valid ( of, why ) || !glimpses_points ( of, side * GLIMPSES_FINER, points ) )
+	if ( side <= 0 || !models::model_valid ( of, why ) || !glimpses_points ( of, side * GLIMPSES_FINER, points, flat ) )
 		return false;
 
 	glimpses_open ( of, shown );
 	sheet.side = side * GLIMPSES_FINER;
+	sheet.flat = flat;
 	sheet.colors.fill ( sheet.side * sheet.side * 4, 0.0f );
 	sheet.depths.fill ( sheet.side * sheet.side, -stock::float_most );
 
@@ -86,7 +94,7 @@ bool graphics::glimpses_model ( const models::model& of, int32_t side, image::pi
 
 			glimpse_look look;
 
-			if ( ( part.color [ 3 ] < 1.0f ) != ( clear == 1 ) )
+			if ( ( !flat && part.color [ 3 ] < 1.0f ) != ( clear == 1 ) )
 				continue;
 
 			look.part = &part;
@@ -373,9 +381,9 @@ void graphics::glimpses_open ( const models::model& of, stock::list < image::pic
 
 }
 
-bool graphics::glimpses_points ( const models::model& of, int32_t side, stock::list < still_point >& out ) {
+bool graphics::glimpses_points ( const models::model& of, int32_t side, stock::list < still_point >& out, bool flat ) {
 
-	const stock::vector3 toward = stock::normalize ( stock::vector3 { 0.55f, 0.42f, 0.75f } );
+	const stock::vector3 toward = flat ? stock::vector3 { 0.0f, 0.0f, 1.0f } : stock::normalize ( stock::vector3 { 0.55f, 0.42f, 0.75f } );
 	const stock::vector3 right = stock::normalize ( stock::cross ( stock::vector3 { 0.0f, 1.0f, 0.0f }, toward ) );
 	const stock::vector3 up = stock::cross ( toward, right );
 	float low [ 2 ] = { stock::float_most, stock::float_most };
@@ -465,7 +473,20 @@ void graphics::glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], 
 			here.normal = corners [ 0 ]->normal * u + corners [ 1 ]->normal * v + corners [ 2 ]->normal * w;
 			here.uv [ 0 ] = corners [ 0 ]->uv [ 0 ] * u + corners [ 1 ]->uv [ 0 ] * v + corners [ 2 ]->uv [ 0 ] * w;
 			here.uv [ 1 ] = corners [ 0 ]->uv [ 1 ] * u + corners [ 1 ]->uv [ 1 ] * v + corners [ 2 ]->uv [ 1 ] * w;
-			glimpses_pixel ( here, look, into.colors.data ( ) + at * 4, into.depths [ at ] );
+
+			if ( into.flat ) {
+
+				float color [ 4 ];
+
+				glimpses_sample ( look.shown, here.uv, color );
+
+				for ( int32_t k = 0; k < 4; k++ )
+					color [ k ] *= look.part->color [ k ];
+
+				glimpses_flat ( color, stock::clamp ( color [ 3 ], 0.0f, 1.0f ), into.colors.data ( ) + at * 4 );
+
+			} else
+				glimpses_pixel ( here, look, into.colors.data ( ) + at * 4, into.depths [ at ] );
 
 		}
 
@@ -479,6 +500,7 @@ void graphics::glimpses_pixel ( const still_point& at, const glimpse_look& look,
 	const stock::vector3 key = stock::normalize ( stock::vector3 { -0.25f, 0.8f, 0.55f } );
 	float color [ 4 ];
 	float glow [ 4 ];
+	float lit [ 3 ];
 
 	glimpses_sample ( look.shown, at.uv, color );
 	glimpses_sample ( look.glowing, at.uv, glow );
@@ -501,18 +523,22 @@ void graphics::glimpses_pixel ( const still_point& at, const glimpse_look& look,
 	shine *= shine;
 	shine = shine * shine * ( ( 1.0f - stock::clamp ( look.part->rough, 0.0f, 1.0f ) ) * 0.12f + look.part->metal * 0.3f );
 
-	for ( int32_t k = 0; k < 3; k++ ) {
+	for ( int32_t k = 0; k < 3; k++ )
+		lit [ k ] = color [ k ] * look.part->color [ k ] * light + shine + glow [ k ] * look.part->glow [ k ];
 
-		float lit = stock::clamp ( color [ k ] * look.part->color [ k ] * light + shine + glow [ k ] * look.part->glow [ k ], 0.0f, 1.0f );
-
-		under [ k ] = lit * cover + under [ k ] * ( 1.0f - cover );
-
-	}
-
-	under [ 3 ] = cover + under [ 3 ] * ( 1.0f - cover );
+	glimpses_flat ( lit, cover, under );
 
 	if ( cover == 1.0f )
 		depth = at.at.z;
+
+}
+
+void graphics::glimpses_flat ( const float* color, float cover, float* under ) {
+
+	for ( int32_t k = 0; k < 3; k++ )
+		under [ k ] = stock::clamp ( color [ k ], 0.0f, 1.0f ) * cover + under [ k ] * ( 1.0f - cover );
+
+	under [ 3 ] = cover + under [ 3 ] * ( 1.0f - cover );
 
 }
 

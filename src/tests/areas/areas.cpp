@@ -95,6 +95,7 @@
 #include "tests/depth_tests/depth_tests.h"
 #include "tests/depths_tests/depths_tests.h"
 #include "tests/desk_tests/desk_tests.h"
+#include "tests/dioramas_tests/dioramas_tests.h"
 #include "tests/distant_tests/distant_tests.h"
 #include "tests/dividing_tests/dividing_tests.h"
 #include "tests/docking_tests/docking_tests.h"
@@ -692,6 +693,7 @@ void tests::areas_add ( suite& into ) {
 	depth_tests ( into );
 	depths_tests ( into );
 	desk_tests ( into );
+	dioramas_tests ( into );
 	distant_tests ( into );
 	dividing_tests ( into );
 	docking_tests ( into );

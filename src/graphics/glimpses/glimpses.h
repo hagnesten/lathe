@@ -30,6 +30,7 @@ namespace graphics {
 
 		int32_t side = 0;
 		int64_t work = 0;
+		bool flat = false;
 		stock::list < float > colors;
 		stock::list < float > depths;
 
@@ -55,7 +56,7 @@ namespace graphics {
 
 	bool glimpses_make ( const stock::text& path, int32_t side, image::picture& out, stock::text& why );
 
-	bool glimpses_model ( const models::model& of, int32_t side, image::picture& out );
+	bool glimpses_model ( const models::model& of, int32_t side, image::picture& out, bool flat = false );
 
 	bool glimpses_material ( const stock::text& path, models::model& out, stock::text& why );
 
@@ -71,11 +72,13 @@ namespace graphics {
 
 	void glimpses_open ( const models::model& of, stock::list < image::picture >& out );
 
-	bool glimpses_points ( const models::model& of, int32_t side, stock::list < still_point >& out );
+	bool glimpses_points ( const models::model& of, int32_t side, stock::list < still_point >& out, bool flat = false );
 
 	void glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], const glimpse_look& look, glimpse_sheet& into );
 
 	void glimpses_pixel ( const still_point& at, const glimpse_look& look, float* under, float& depth );
+
+	void glimpses_flat ( const float* color, float cover, float* under );
 
 	void glimpses_sample ( const image::picture* from, const float* uv, float* out );
 
