@@ -1,5 +1,6 @@
 #include "play/glowing/glowing.h"
 #include "play/graining/graining.h"
+#include "play/stretching/stretching.h"
 #include "play/tiling/tiling.h"
 #include "world/lines/lines.h"
 #include "world/queries/queries.h"
@@ -110,8 +111,11 @@ void play::glowing_add ( const world::world& in, const drawing_item& item, const
 
 	} else if ( item.sprite ) {
 
-		if ( drawing_picture ( in, item, frame, picture ) )
-			kept.glows.push ( glowing_picture ( picture ) );
+		kept.cells.clear ( );
+		stretching_pictures ( in, item, frame, kept.cells );
+
+		for ( const code::module_picture& cell : kept.cells )
+			kept.glows.push ( glowing_picture ( cell ) );
 
 	} else {
 

@@ -13,6 +13,7 @@
 #include "workshop/selecting/selecting.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/stretching/stretching.h"
 #include "play/tiling/tiling.h"
 #include "workshop/views/palette/palette.h"
 #include "play/graining/graining.h"
@@ -583,12 +584,13 @@ void workshop::views_scene_pictures ( const shell& made, const world::world& in,
 	if ( in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d ) ) {
 
 		play::drawing_item item;
-		code::module_picture picture;
+		stock::list < code::module_picture > pieces;
 
 		item.one = one;
 		item.placed = placed;
+		play::stretching_pictures ( in, item, frame, pieces );
 
-		if ( play::drawing_picture ( in, item, frame, picture ) )
+		for ( const code::module_picture& picture : pieces )
 			graphics::canvas_game_picture ( paint, stock::text ( picture.path ), picture.center, picture.size, picture.angle, picture.window, picture.color, picture.flip_x, picture.flip_y, picture.crisp, picture.normals );
 
 	}

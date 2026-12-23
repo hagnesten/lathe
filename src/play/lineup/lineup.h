@@ -10,6 +10,7 @@
 #include "play/drawing/drawing.h"
 
 #define LINEUP_KINDS 4
+#define LINEUP_ALSO 3
 #define LINEUP_TILES 1
 #define LINEUP_SPRITE 2
 #define LINEUP_GRAINS 3
@@ -28,6 +29,7 @@ namespace play {
 		int32_t name = LINEUP_NAMELESS;
 		bool crisp = false;
 		bool bent = false;
+		bool stretched = false;
 		bool normals = false;
 		bool gone = false;
 
@@ -54,8 +56,7 @@ namespace play {
 		bool any = false;
 		bool held = false;
 		int32_t shows [ LINEUP_KINDS ] = { };
-		int32_t entry = TABLE_NO_COLUMN;
-		int32_t order = TABLE_NO_COLUMN;
+		int32_t also [ LINEUP_ALSO ] = { };
 		stock::list < lineup_chunk > chunks;
 
 	};
@@ -66,6 +67,7 @@ namespace play {
 		TILES,
 		GRAINS,
 		BENT,
+		STRETCHED,
 		SPRITES
 
 	};

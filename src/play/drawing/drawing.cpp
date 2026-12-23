@@ -34,6 +34,7 @@
 #include "play/drape_looks/drape_looks.h"
 #include "play/pour_looks/pour_looks.h"
 #include "play/rope_looks/rope_looks.h"
+#include "play/stretching/stretching.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
 #include "play/camerawork/pursuing/pursuing.h"
@@ -202,6 +203,16 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 					kept.cells.clear ( );
 					tiling_pictures ( in, item.one, item.placed, frame, kept.cells );
+
+					for ( int32_t c = 0; output.picture && c < kept.cells.count ( ); c++ )
+						output.picture ( output.given, kept.cells [ c ] );
+
+					break;
+
+				case lineup_way::STRETCHED:
+
+					kept.cells.clear ( );
+					stretching_pictures ( in, item, frame, kept.cells );
 
 					for ( int32_t c = 0; output.picture && c < kept.cells.count ( ); c++ )
 						output.picture ( output.given, kept.cells [ c ] );

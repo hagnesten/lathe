@@ -593,6 +593,24 @@ namespace lathe {
 
 	};
 
+	enum stretch_2d_fill : uint32_t {
+
+		STRETCH_2D_STRETCH = 0,
+		STRETCH_2D_REPEAT = 1,
+		STRETCH_2D_WHOLE = 2
+
+	};
+
+	struct stretch_2d {
+
+		vector4 cut = { 0.25f, 0.25f, 0.25f, 0.25f };
+		vector2 art = { 1.0f, 1.0f };
+		uint32_t fill = STRETCH_2D_STRETCH;
+		bool hollow = false;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct order_2d {
 
 		int32_t layer = 0;

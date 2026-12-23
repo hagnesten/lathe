@@ -1082,6 +1082,7 @@
     <ClCompile Include="src\play\stocking\stocking.cpp" />
     <ClCompile Include="src\play\storing\storing.cpp" />
     <ClCompile Include="src\play\strands\strands.cpp" />
+    <ClCompile Include="src\play\stretching\stretching.cpp" />
     <ClCompile Include="src\play\striding\striding.cpp" />
     <ClCompile Include="src\play\surface_lines\surface_lines.cpp" />
     <ClCompile Include="src\play\surfacing\surfacing.cpp" />
@@ -1783,6 +1784,7 @@
     <ClCompile Include="src\tests\streaks_tests\streaks_tests.cpp" />
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp" />
     <ClCompile Include="src\tests\streams_tests\streams_tests.cpp" />
+    <ClCompile Include="src\tests\stretching_tests\stretching_tests.cpp" />
     <ClCompile Include="src\tests\strides_tests\strides_tests.cpp" />
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
@@ -3290,6 +3292,7 @@
     <ClInclude Include="src\play\stocking\stocking.h" />
     <ClInclude Include="src\play\storing\storing.h" />
     <ClInclude Include="src\play\strands\strands.h" />
+    <ClInclude Include="src\play\stretching\stretching.h" />
     <ClInclude Include="src\play\striding\striding.h" />
     <ClInclude Include="src\play\surface_lines\surface_lines.h" />
     <ClInclude Include="src\play\surfacing\surfacing.h" />
@@ -4007,6 +4010,7 @@
     <ClInclude Include="src\tests\streaks_tests\streaks_tests.h" />
     <ClInclude Include="src\tests\stream_tests\stream_tests.h" />
     <ClInclude Include="src\tests\streams_tests\streams_tests.h" />
+    <ClInclude Include="src\tests\stretching_tests\stretching_tests.h" />
     <ClInclude Include="src\tests\strides_tests\strides_tests.h" />
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />

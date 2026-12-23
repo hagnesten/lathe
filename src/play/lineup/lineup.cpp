@@ -110,13 +110,15 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 
 	if ( !mine.known ) {
 
+		const int32_t also [ LINEUP_ALSO ] = { in.types.scene_entry, in.types.order_2d, in.types.stretch_2d };
 		const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d, in.types.grains_2d };
 		bool flat = world::table_column_of ( rows, in.types.flat_3d ) != TABLE_NO_COLUMN;
 
 		mine.known = true;
 		mine.held = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
-		mine.entry = world::table_column_of ( rows, in.types.scene_entry );
-		mine.order = world::table_column_of ( rows, in.types.order_2d );
+
+		for ( int32_t k = 0; k < LINEUP_ALSO; k++ )
+			mine.also [ k ] = world::table_column_of ( rows, also [ k ] );
 
 		for ( int32_t k = 0; k < LINEUP_KINDS; k++ ) {
 
@@ -150,7 +152,10 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 
 		auto touched = [ & ] ( uint64_t since ) {
 
-			bool found = world::transforms_touched ( in, rows, place, since ) || ( mine.entry != TABLE_NO_COLUMN && place.written [ mine.entry ] >= since ) || ( mine.order != TABLE_NO_COLUMN && place.written [ mine.order ] >= since );
+			bool found = world::transforms_touched ( in, rows, place, since );
+
+			for ( int32_t column : mine.also )
+				found = found || ( column != TABLE_NO_COLUMN && place.written [ column ] >= since );
 
 			for ( int32_t k = 0; k < LINEUP_KINDS; k++ )
 				found = found || ( mine.shows [ k ] != TABLE_NO_COLUMN && place.written [ mine.shows [ k ] ] >= since );
@@ -244,7 +249,7 @@ void play::lineup_row ( lineup_state& state, const world::world& in, int32_t kin
 
 	}
 
-	state.spans_changed = state.spans_changed || old.name != item.name || old.crisp != item.crisp || old.bent != item.bent || old.normals != item.normals;
+	state.spans_changed = state.spans_changed || old.name != item.name || old.crisp != item.crisp || old.bent != item.bent || old.stretched != item.stretched || old.normals != item.normals;
 
 	if ( !stock::bytes_equal ( &state.shown [ at ], &made.shown, sizeof ( graphics::sprite_instance ) ) )
 		lineup_dirty ( state, at, at + 1 );
@@ -265,6 +270,7 @@ bool play::lineup_picture ( lineup_state& state, const world::world& in, lineup_
 	item.name = lineup_name ( state, picture.path, item.name );
 	item.crisp = picture.crisp;
 	item.bent = animation::skins_is ( in, item.drawn.one );
+	item.stretched = !item.bent && world::world_has ( in, item.drawn.one, in.types.stretch_2d );
 	item.normals = picture.normals != nullptr;
 
 	for ( int32_t i = 0; i < 2; i++ ) {
@@ -402,7 +408,7 @@ void play::lineup_spans ( lineup_state& state ) {
 	for ( int32_t i = 0; i < state.items.count ( ); i++ ) {
 
 		const lineup_item& item = state.items [ i ];
-		lineup_way way = item.drawn.tiles ? lineup_way::TILES : item.drawn.grains ? lineup_way::GRAINS : !item.drawn.sprite ? lineup_way::SHAPES : item.bent ? lineup_way::BENT : lineup_way::SPRITES;
+		lineup_way way = item.drawn.tiles ? lineup_way::TILES : item.drawn.grains ? lineup_way::GRAINS : !item.drawn.sprite ? lineup_way::SHAPES : item.bent ? lineup_way::BENT : item.stretched ? lineup_way::STRETCHED : lineup_way::SPRITES;
 
 		if ( item.drawn.sprite && item.name == LINEUP_NAMELESS )
 			continue;

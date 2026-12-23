@@ -14,6 +14,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::grid_2d_kind > [ ] = { "square", "diamond", "hex_rows", "hex_columns" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::stretch_2d_fill > [ ] = { "stretch", "repeat", "whole" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::object_2d_shape > [ ] = { "rectangle", "ellipse", "point", "polygon", "polyline", "tile", "text" };
 
 	template < >
@@ -49,6 +52,17 @@ namespace world {
 		ROWS_FIELD ( lathe::sprite_2d, smooth ),
 		ROWS_FIELD ( lathe::sprite_2d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::sprite_2d, normals, .asset = TYPES_ASSET_PICTURE, .tip = "A normal map, so 2D lights shape the picture" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::stretch_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::stretch_2d, cut, .least = 0.0, .most = 1.0, .tip = "The shares of the picture that keep their size: left, bottom, right and top" ),
+		ROWS_FIELD ( lathe::stretch_2d, art, .tip = "The size of the whole picture where nothing is stretched, in units" ),
+		ROWS_FIELD ( lathe::stretch_2d, fill, .names = rows_names < lathe::stretch_2d_fill > ( ), .tip = "What fills the length between the kept parts: one piece stretched, pieces repeated and cut off, or whole pieces made to fit" ),
+		ROWS_FIELD ( lathe::stretch_2d, hollow, .tip = "Leaves the middle out, for a frame" ),
+		ROWS_FIELD ( lathe::stretch_2d, spare, .spare = true )
 
 	};
 

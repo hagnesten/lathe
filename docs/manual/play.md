@@ -27,6 +27,19 @@ The engine draws scene entities itself, so a scene made in the editor shows in t
 
 The engine system `lathe_draw_shapes` runs first in the draw phase, so game code draws over it. It places every entity with a `shape_2d` or a `sprite_2d` by its world transform: its position, `rotation_2d` and `scale` combined with its parents', so a child turns and grows with its parent. The size is the scale in units, one by default. Shapes and sprites are drawn together from the deepest `position` z to the nearest, and by stable id where the depth is the same, the shape first when one entity has both. Sprite pictures are read at their full size once and kept; a sheet's cells are cut from it by `frame`. To animate a sprite, add a `flipbook` beside it: `first` and `count` name the run of cells, `rate` how many a second, `loop` whether it starts over (on) or holds its last cell, `playing` whether `time` moves on. The built-in tick system `lathe_animate` adds the tick's step to `time` and sets the sprite's `frame` to `first` plus `time` times `rate`, wrapped by `count`, so animation stays in step with the simulation and replays the same. A sprite with a `skin_2d` is drawn as a mesh bent by bones instead ([animation.md](animation.md#skins)).
 
+### Panels and repeated sprites
+
+A `stretch_2d` beside a `sprite_2d` keeps the edges of its picture their own size while the sprite is stretched, for panels, bars and platforms of any length from one small picture, or repeats the picture instead:
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `cut` | 0.25 0.25 0.25 0.25 | the shares of the picture that keep their size at the left, bottom, right and top |
+| `art` | 1 1 | the size of the whole picture where nothing is stretched, in units; it sets how large the kept parts and the repeats are |
+| `fill` | `stretch` | what fills the length in between: `stretch` one piece, `repeat` it and cut the last one off, or `whole`, as many whole pieces as fit best |
+| `hollow` | off | leaves the middle out, for a frame |
+
+The sprite's `size` is the size of the whole panel. With `cut` 0 0 0 0 and `fill` `repeat` the picture simply repeats, from the top left. A sprite too small for its kept parts shrinks them. Each part cuts from the sprite's own cell of a sheet, so a `flipbook` works, and `flip_x` and `flip_y` turn the whole panel over. Unturned parts meet on whole pixels, so no line shows between them. A direction that would take more than 256 repeats, or repeats less than a pixel long, is stretched. A sprite with a `skin_2d` or a `flat_3d` ignores it.
+
 ### Draw order
 
 An `order_2d` changes where an entity, and everything under it, draws among the shapes, sprites, tile maps and grains of a scene:

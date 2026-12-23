@@ -137,9 +137,16 @@ void tests::layouts_start_inside_their_ranges ( check& report ) {
 				continue;
 
 			bool wide = field.kind == world::field_kind::FLOAT64;
-			bool inside = wide || field.kind == world::field_kind::FLOAT32 || field.kind == world::field_kind::UINT32 || field.kind == world::field_kind::INT32;
+			const world::type_record* nested = field.kind == world::field_kind::RECORD ? world::types_at ( game.types, field.record ) : nullptr;
+			bool real_parts = field.kind == world::field_kind::FLOAT32 || ( nested && nested->fields.count ( ) > 0 );
+			int32_t parts = nested ? nested->size / 4 : 1;
 
-			for ( int32_t i = 0; i < field.count && inside; i++ ) {
+			for ( int32_t i = 0; nested && i < nested->fields.count ( ); i++ )
+				real_parts = real_parts && nested->fields [ i ].kind == world::field_kind::FLOAT32;
+
+			bool inside = wide || real_parts || field.kind == world::field_kind::UINT32 || field.kind == world::field_kind::INT32;
+
+			for ( int32_t i = 0; i < field.count * parts && inside; i++ ) {
 
 				const uint8_t* at = type.defaults.data ( ) + field.offset + i * ( wide ? 8 : 4 );
 				float real = 0.0f;
@@ -150,7 +157,7 @@ void tests::layouts_start_inside_their_ranges ( check& report ) {
 				stock::bytes_copy ( &real, at, 4 );
 				stock::bytes_copy ( &whole, at, 4 );
 
-				double value = wide ? fine : field.kind == world::field_kind::FLOAT32 ? static_cast < double > ( real ) : field.kind == world::field_kind::UINT32 ? static_cast < double > ( whole ) : static_cast < double > ( static_cast < int32_t > ( whole ) );
+				double value = wide ? fine : real_parts ? static_cast < double > ( real ) : field.kind == world::field_kind::UINT32 ? static_cast < double > ( whole ) : static_cast < double > ( static_cast < int32_t > ( whole ) );
 
 				inside = value >= field.least && value <= field.most;
 

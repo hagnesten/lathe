@@ -445,6 +445,7 @@
 #include "tests/streaks_tests/streaks_tests.h"
 #include "tests/stream_tests/stream_tests.h"
 #include "tests/streams_tests/streams_tests.h"
+#include "tests/stretching_tests/stretching_tests.h"
 #include "tests/strides_tests/strides_tests.h"
 #include "tests/subtick_tests/subtick_tests.h"
 #include "tests/supplied_tests/supplied_tests.h"
@@ -982,6 +983,7 @@ void tests::areas_add ( suite& into ) {
 	streaks_tests ( into );
 	stream_tests ( into );
 	streams_tests ( into );
+	stretching_tests ( into );
 	strides_tests ( into );
 	subtick_tests ( into );
 	supplied_tests ( into );

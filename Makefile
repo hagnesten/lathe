@@ -1115,6 +1115,7 @@ SOURCES = \
 	src/play/stocking/stocking.cpp \
 	src/play/storing/storing.cpp \
 	src/play/strands/strands.cpp \
+	src/play/stretching/stretching.cpp \
 	src/play/striding/striding.cpp \
 	src/play/surface_lines/surface_lines.cpp \
 	src/play/surfacing/surfacing.cpp \
@@ -1816,6 +1817,7 @@ SOURCES = \
 	src/tests/streaks_tests/streaks_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/streams_tests/streams_tests.cpp \
+	src/tests/stretching_tests/stretching_tests.cpp \
 	src/tests/strides_tests/strides_tests.cpp \
 	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
@@ -3337,6 +3339,7 @@ HEADERS = \
 	src/play/stocking/stocking.h \
 	src/play/storing/storing.h \
 	src/play/strands/strands.h \
+	src/play/stretching/stretching.h \
 	src/play/striding/striding.h \
 	src/play/surface_lines/surface_lines.h \
 	src/play/surfacing/surfacing.h \
@@ -4054,6 +4057,7 @@ HEADERS = \
 	src/tests/streaks_tests/streaks_tests.h \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/streams_tests/streams_tests.h \
+	src/tests/stretching_tests/stretching_tests.h \
 	src/tests/strides_tests/strides_tests.h \
 	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
