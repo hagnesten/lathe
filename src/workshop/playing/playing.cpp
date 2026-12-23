@@ -91,7 +91,8 @@ void workshop::playing_register ( action_registry& registry ) {
 				{ .name = "action", .tip = "The action's name in the game's action file", .required = true },
 				{ .name = "ticks", .kind = argument_kind::WHOLE, .tip = "How many of the coming ticks to hold it for", .fallback = "1", .least = 1.0, .most = PLAYING_STEPS_MOST },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Across, -1 to 1, for a stick or an axis", .fallback = "1", .least = -1.0, .most = 1.0 },
-				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Up, -1 to 1, for a stick", .fallback = "0", .least = -1.0, .most = 1.0 }
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Up, -1 to 1, for a stick", .fallback = "0", .least = -1.0, .most = 1.0 },
+				{ .name = "player", .kind = argument_kind::WHOLE, .tip = "Which of the players on this computer, who joins if they have not", .fallback = "1", .least = 1.0, .most = LATHE_LOCAL_PLAYERS }
 			}
 		},
 		{
@@ -684,7 +685,7 @@ bool workshop::playing_hold ( action_context& at, const action_values& given, ac
 	stock::text why;
 	int64_t ticks = playing_whole ( given.get ( "ticks" ) );
 
-	if ( !play::play_hold_action ( *at.play, given.get ( "action" ), static_cast < int32_t > ( ticks ), playing_real ( given.get ( "x" ) ), playing_real ( given.get ( "y" ) ), why ) ) {
+	if ( !play::play_hold_action ( *at.play, given.get ( "action" ), static_cast < int32_t > ( ticks ), playing_real ( given.get ( "x" ) ), playing_real ( given.get ( "y" ) ), why, static_cast < int32_t > ( playing_whole ( given.get ( "player" ) ) ) - 1 ) ) {
 
 		out.message = why;
 

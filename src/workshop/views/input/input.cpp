@@ -149,6 +149,19 @@ void workshop::views_input_bar ( shell& made, stock::text& wanted ) {
 
 	}
 
+	stock::list < stock::text > players;
+	int32_t count = -1;
+
+	for ( int32_t i = 1; i <= LATHE_LOCAL_PLAYERS; i++ )
+		players.push ( stock::writer ( ).number ( i ).add ( i == 1 ? " player" : " players" ).take ( ) );
+
+	int32_t shared = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "input players", players [ sheet.file.players - 1 ].get ( ), players, count ) )
+		wanted = action_line ( "input_players" ).number ( "count", count + 1 ).take ( );
+
+	gui::tip ( ui, shared, shell_tip ( made, "input_players" ).get ( ) );
+
 	int32_t words = gui::label ( ui, stock::path_name ( sheet.path ).get ( ), gui::tone::TEXT_DIM );
 
 	views_mixer_fill ( ui, words );

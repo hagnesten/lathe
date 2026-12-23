@@ -16,6 +16,7 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_INPUT_AXES 4
 #define LATHE_INPUT_NO_ACTION 32u
 #define LATHE_INPUT_MARKS 24
+#define LATHE_LOCAL_PLAYERS 4
 #define LATHE_ONLINE_PORT 27015
 #define LATHE_STRETCH_TURNING 0.004
 #define LATHE_PI 3.14159265f
@@ -407,6 +408,20 @@ namespace lathe {
 		uint32_t lost = 0;
 		uint32_t event_count = 0;
 		input_event events [ LATHE_INPUT_EVENTS ];
+
+	};
+
+	struct local_inputs {
+
+		uint32_t present = 0;
+		uint32_t spare = 0;
+		input players [ LATHE_LOCAL_PLAYERS ];
+
+		bool joined ( int32_t player ) const {
+
+			return player >= 0 && player < LATHE_LOCAL_PLAYERS && ( present >> player & 1u ) != 0;
+
+		}
 
 	};
 
@@ -4319,12 +4334,13 @@ namespace lathe {
 		bool ( *save_ask ) ( context* at, save_act act, const char* slot, const char* title, int32_t* number, save_facts* out ) = nullptr;
 
 		void ( *control_context ) ( context* at, const char* name, bool on ) = nullptr;
-		bool ( *control_read ) ( context* at, const char* action, control* out ) = nullptr;
+		bool ( *control_read ) ( context* at, const char* action, int32_t player, control* out ) = nullptr;
 		void ( *control_shake ) ( context* at, const pad_shake* one ) = nullptr;
 		bool ( *control_down ) ( context* at, const char* name, bool mouse ) = nullptr;
 		bool ( *control_pad ) ( context* at, int32_t pad, pad_look* out ) = nullptr;
 		void ( *control_light ) ( context* at, const vector3* color, int32_t pad ) = nullptr;
 		void ( *control_trigger ) ( context* at, const pad_trigger* one ) = nullptr;
+		int32_t ( *control_seat ) ( context* at, int32_t player, bool leave ) = nullptr;
 
 	};
 
@@ -6602,12 +6618,12 @@ namespace lathe {
 
 		}
 
-		control read ( const char* action ) const {
+		control read ( const char* action, int32_t player = 0 ) const {
 
 			control made;
 
 			if ( at->calls->control_read )
-				at->calls->control_read ( at, action, &made );
+				at->calls->control_read ( at, action, player, &made );
 
 			return made;
 
@@ -6656,6 +6672,19 @@ namespace lathe {
 
 			if ( at->calls->control_trigger )
 				at->calls->control_trigger ( at, &one );
+
+		}
+
+		int32_t pad_of ( int32_t player ) const {
+
+			return at->calls->control_seat ? at->calls->control_seat ( at, player, false ) : -1;
+
+		}
+
+		void leave ( int32_t player ) const {
+
+			if ( at->calls->control_seat )
+				at->calls->control_seat ( at, player, true );
 
 		}
 

@@ -26,7 +26,9 @@ bool play::recording_start ( play_state& state, stock::text& why ) {
 
 	}
 
-	if ( !world::replay_begin ( state.tape, *state.in, world::types_find ( state.in->types, "input" ) ) || state.tape.input_size != static_cast < int32_t > ( sizeof ( lathe::input ) ) ) {
+	bool shared = state.controlled && state.controls.players > 1;
+
+	if ( !world::replay_begin ( state.tape, *state.in, shared ? state.in->types.local_inputs : state.in->types.input ) ) {
 
 		state.tape = world::world_replay ( );
 		why = stock::text ( "the play world has no input to record" );
@@ -48,7 +50,7 @@ bool play::recording_start ( play_state& state, stock::text& why ) {
 
 void play::recording_note ( play_state& state, const lathe::input& used ) {
 
-	state.tape.inputs.add ( reinterpret_cast < const uint8_t* > ( &used ), state.tape.input_size );
+	state.tape.inputs.add ( state.shared ? reinterpret_cast < const uint8_t* > ( &state.everyone ) : reinterpret_cast < const uint8_t* > ( &used ), state.tape.input_size );
 	state.tape.hashes.push ( world::snapshot_hash ( *state.in ) );
 	recording_marks ( state.tape, state );
 
@@ -188,7 +190,9 @@ bool play::recording_open ( const world::world_replay& tape, const world::world*
 
 	}
 
-	if ( tape.input_size != static_cast < int32_t > ( sizeof ( lathe::input ) ) || tape.inputs.count ( ) != tape.input_size * tape.hashes.count ( ) ) {
+	out.shared = tape.input_name == "local_inputs";
+
+	if ( tape.input_size != static_cast < int32_t > ( out.shared ? sizeof ( lathe::local_inputs ) : sizeof ( lathe::input ) ) || tape.inputs.count ( ) != tape.input_size * tape.hashes.count ( ) ) {
 
 		why = stock::text ( "the replay's inputs do not match its ticks" );
 
@@ -215,6 +219,17 @@ bool play::recording_open ( const world::world_replay& tape, const world::world*
 
 }
 
+void play::recording_given ( const world::world_replay& tape, int32_t index, play_state& into, lathe::input& given ) {
+
+	const uint8_t* from = tape.inputs.data ( ) + static_cast < int64_t > ( index ) * tape.input_size;
+
+	stock::bytes_copy ( into.shared ? reinterpret_cast < uint8_t* > ( &into.everyone ) : reinterpret_cast < uint8_t* > ( &given ), from, tape.input_size );
+
+	if ( into.shared )
+		given = into.everyone.players [ 0 ];
+
+}
+
 world::replay_check play::recording_check ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules ) {
 
 	world::replay_check result;
@@ -227,7 +242,7 @@ world::replay_check play::recording_check ( const world::world_replay& tape, con
 
 		lathe::input given;
 
-		stock::bytes_copy ( &given, tape.inputs.data ( ) + static_cast < int64_t > ( t ) * tape.input_size, tape.input_size );
+		recording_given ( tape, t, probe, given );
 
 		if ( !play_run_tick ( probe, &given ) ) {
 

@@ -343,6 +343,7 @@
 #include "tests/score_tests/score_tests.h"
 #include "tests/scripted_tests/scripted_tests.h"
 #include "tests/scripting_tests/scripting_tests.h"
+#include "tests/seating_tests/seating_tests.h"
 #include "tests/secure_tests/secure_tests.h"
 #include "tests/serving_tests/serving_tests.h"
 #include "tests/sessions_tests/sessions_tests.h"
@@ -834,6 +835,7 @@ void tests::areas_add ( suite& into ) {
 	score_tests ( into );
 	scripted_tests ( into );
 	scripting_tests ( into );
+	seating_tests ( into );
 	secure_tests ( into );
 	serving_tests ( into );
 	sessions_tests ( into );

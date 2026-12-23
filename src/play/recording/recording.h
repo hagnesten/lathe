@@ -31,6 +31,8 @@ namespace play {
 
 	bool recording_open ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules, play_state& out, stock::text& why );
 
+	void recording_given ( const world::world_replay& tape, int32_t index, play_state& into, lathe::input& given );
+
 	world::replay_check recording_check ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules );
 
 	bool recording_load ( const stock::text& path, world::world_replay& out, stock::text& why );

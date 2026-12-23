@@ -11,15 +11,28 @@ void play::gripping_context ( void* given, const char* name, bool on ) {
 
 	play_state& state = *static_cast < play_state* > ( given );
 
-	if ( state.controlled )
-		input::actions_context ( state.controls, state.player, name, on );
+	for ( int32_t player = 0; player < state.controls.players && state.controlled; player++ )
+		input::actions_context ( state.controls, play_player ( state, player ), name, on );
 
 }
 
-bool play::gripping_read ( void* given, const char* action, lathe::control& out ) {
+int32_t play::gripping_seat ( void* given, int32_t player, bool leave ) {
 
-	const play_state& state = *static_cast < play_state* > ( given );
-	const input::action_value* found = state.controlled ? input::actions_value ( state.controls, state.player, action ) : nullptr;
+	play_state& state = *static_cast < play_state* > ( given );
+	int32_t pad = input::seating_pad ( state.seats, player );
+
+	if ( leave && player >= 0 && player < LATHE_LOCAL_PLAYERS )
+		state.seats.devices [ player ] = SEATING_NOBODY;
+
+	return pad;
+
+}
+
+bool play::gripping_read ( void* given, const char* action, int32_t player, lathe::control& out ) {
+
+	play_state& state = *static_cast < play_state* > ( given );
+	bool known = state.controlled && player >= 0 && player < state.controls.players;
+	const input::action_value* found = known ? input::actions_value ( state.controls, play_player ( state, player ), action ) : nullptr;
 
 	if ( !found )
 		return false;

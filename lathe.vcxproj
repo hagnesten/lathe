@@ -590,6 +590,7 @@
     <ClCompile Include="src\input\pressing\pressing.cpp" />
     <ClCompile Include="src\input\remapping\remapping.cpp" />
     <ClCompile Include="src\input\scripted\scripted.cpp" />
+    <ClCompile Include="src\input\seating\seating.cpp" />
     <ClCompile Include="src\input\stamps\stamps.cpp" />
     <ClCompile Include="src\jobs\crew\crew.cpp" />
     <ClCompile Include="src\jobs\gang\gang.cpp" />
@@ -1601,6 +1602,7 @@
     <ClCompile Include="src\tests\score_tests\score_tests.cpp" />
     <ClCompile Include="src\tests\scripted_tests\scripted_tests.cpp" />
     <ClCompile Include="src\tests\scripting_tests\scripting_tests.cpp" />
+    <ClCompile Include="src\tests\seating_tests\seating_tests.cpp" />
     <ClCompile Include="src\tests\second_program\second_program.cpp" />
     <ClCompile Include="src\tests\secure_tests\secure_tests.cpp" />
     <ClCompile Include="src\tests\serving_tests\serving_tests.cpp" />
@@ -2607,6 +2609,7 @@
     <ClInclude Include="src\input\pressing\pressing.h" />
     <ClInclude Include="src\input\remapping\remapping.h" />
     <ClInclude Include="src\input\scripted\scripted.h" />
+    <ClInclude Include="src\input\seating\seating.h" />
     <ClInclude Include="src\input\stamps\stamps.h" />
     <ClInclude Include="src\jobs\crew\crew.h" />
     <ClInclude Include="src\jobs\gang\gang.h" />
@@ -3653,6 +3656,7 @@
     <ClInclude Include="src\tests\score_tests\score_tests.h" />
     <ClInclude Include="src\tests\scripted_tests\scripted_tests.h" />
     <ClInclude Include="src\tests\scripting_tests\scripting_tests.h" />
+    <ClInclude Include="src\tests\seating_tests\seating_tests.h" />
     <ClInclude Include="src\tests\second_program\second_program.h" />
     <ClInclude Include="src\tests\secure_tests\secure_tests.h" />
     <ClInclude Include="src\tests\serving_tests\serving_tests.h" />

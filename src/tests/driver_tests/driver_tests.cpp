@@ -642,9 +642,9 @@ void tests::driver_record_context ( void* given, const char* name, bool on ) {
 
 }
 
-bool tests::driver_record_control ( void*, const char* action, lathe::control& out ) {
+bool tests::driver_record_control ( void*, const char* action, int32_t player, lathe::control& out ) {
 
-	out.x = stock::equal ( action, "gas" ) ? 0.5f : 0.0f;
+	out.x = stock::equal ( action, "gas" ) && player == 0 ? 0.5f : 0.0f;
 
 	return true;
 

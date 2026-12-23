@@ -36,6 +36,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( placed_transform, world_transform, .clock = type_clock::FRAME, .inner = true ),
 	ROWS_TYPE ( lathe::tick, tick, .role = type_role::RESOURCE ),
 	ROWS_TYPE ( lathe::input, input, .role = type_role::RESOURCE ),
+	ROWS_TYPE ( lathe::local_inputs, local_inputs, .role = type_role::RESOURCE ),
 	ROWS_TYPE ( own_scene_entry, scene_entry, .inner = true ),
 	ROWS_TYPE ( own_pattern_member, pattern_member, .inner = true ),
 	ROWS_TYPE ( lathe::view, view, .role = type_role::RESOURCE, .clock = type_clock::FRAME ),

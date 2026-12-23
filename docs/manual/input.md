@@ -97,6 +97,27 @@ held.trigger ( { .right = true, .feel = lathe::TRIGGER_SNAP, .from = 0.2f, .to =
 ```
 
 `TRIGGER_STIFF` resists between `from` and `to`, `TRIGGER_SNAP` resists there and then gives way like a gun's, `TRIGGER_BUZZ` shakes there `rate` times a second and `TRIGGER_LOOSE` lets go. Triggers are loose while the game is paused and after it ends. Both work on Windows.
+## Players on one computer
+
+`players 2` in the action file, up to 4, lets that many people play on one computer. The keyboard with the mouse is one device and each pad is another. A device that nobody plays with joins as the first free player when one of its buttons goes down, and that press counts as the player's first. From then on it moves that player only. A pad that is unplugged keeps its place, and a device that finds no place does nothing.
+
+The game reads all of them from `lathe::local_inputs`, a resource with a `lathe::input` for each player and `joined ( player )`:
+
+```
+[[lathe::system ( tick )]]
+void game::steer ( const lathe::local_inputs& all, lathe::query < lathe::position&, const racer& > racers ) {
+
+	for ( auto [ at, one ] : racers )
+		if ( all.joined ( one.player ) )
+			at.value.x += all.players [ one.player ].move.x * 0.1f;
+
+}
+```
+
+Players count from 0. `lathe::input` is the first player's. In a frame system `held.read ( "wave", 1 )` reads the second player's action by name, `held.pad_of ( 1 )` is the pad they play on, for `shake` and `pad`, or -1 for the keyboard, and `held.leave ( 1 )` frees their place; whoever presses a button next takes it. A context is turned on and off for all of them.
+
+Recordings, `play_replay`, `play_rewind` and `play_fuzz` carry every player. `play_hold action=jump player=2` holds an action for the second player, who joins with it. In a game with more than one player `pad_number` in a binding is best left out, since each player has one device, and a system marked `ahead` ([simulation.md](simulation.md)) runs with its tick only. An online game takes one player from each computer, with all of its devices.
+
 ## Motions and early presses
 
 A fighting game's moves are a motion of the stick and a button, and a press that comes a moment before it can act should still act. `lathe::input_past` is a component that remembers the last 24 presses and changes of direction with their time inside the tick. Note the input in it every tick, then ask:
@@ -157,7 +178,7 @@ In the editor, `play_hold` holds an action by its name ([editor.md](editor.md)).
 
 The Input view changes the open project's action file; `Create action file` makes one for a project without. The list on the left shows each context with its actions and what is bound to them, and the right side the picked one. A key field waits for a key when it is clicked and takes the next one, Escape included; a click somewhere else keeps the key it had. While the game plays, the list shows which buttons are held and where each axis and stick stands, for the player being steered.
 
-Every change is a step that undoes, and an action by name for scripts and the MCP server: `input_context_add`, `input_context_set`, `input_context_remove`, `input_action_add`, `input_action_set`, `input_action_remove`, `input_bind` and `input_unbind`. A binding is given in the words of the file:
+Every change is a step that undoes, and an action by name for scripts and the MCP server: `input_players`, `input_context_add`, `input_context_set`, `input_context_remove`, `input_action_add`, `input_action_set`, `input_action_remove`, `input_bind` and `input_unbind`. A binding is given in the words of the file:
 
 ```
 input_bind action=dash to="pad south"

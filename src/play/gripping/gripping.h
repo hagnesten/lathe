@@ -42,7 +42,9 @@ namespace play {
 
 	void gripping_context ( void* given, const char* name, bool on );
 
-	bool gripping_read ( void* given, const char* action, lathe::control& out );
+	bool gripping_read ( void* given, const char* action, int32_t player, lathe::control& out );
+
+	int32_t gripping_seat ( void* given, int32_t player, bool leave );
 
 	void gripping_ask ( void* given, const lathe::pad_shake& one );
 

@@ -74,6 +74,13 @@ bool input::maps_read ( const char* letters, int32_t size, action_map& out, stoc
 
 			}
 
+		} else if ( head == "players" ) {
+
+			fine = maps_whole ( reader, out.players );
+
+			if ( fine && ( out.players < 1 || out.players > LATHE_LOCAL_PLAYERS ) )
+				fine = maps_fail ( reader, "1 to 4 players can share a computer" );
+
 		} else if ( head == "action" ) {
 
 			fine = maps_read_action ( reader );
@@ -84,7 +91,7 @@ bool input::maps_read ( const char* letters, int32_t size, action_map& out, stoc
 
 		} else {
 
-			fine = maps_fail ( reader, "a line starts with context, action or bind" );
+			fine = maps_fail ( reader, "a line starts with players, context, action or bind" );
 
 		}
 
@@ -584,6 +591,14 @@ void input::maps_write ( const action_map& map, stock::lines_writer& out ) {
 	stock::lines_word ( out, "actions" );
 	stock::lines_integer ( out, MAPS_VERSION );
 	stock::lines_end ( out );
+
+	if ( map.players > 1 ) {
+
+		stock::lines_word ( out, "players" );
+		stock::lines_integer ( out, map.players );
+		stock::lines_end ( out );
+
+	}
 
 	for ( int32_t c = 1; c < map.contexts.count ( ); c++ ) {
 

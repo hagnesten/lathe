@@ -84,6 +84,7 @@ namespace input {
 
 	struct action_map {
 
+		int32_t players = 1;
 		stock::list < stock::text > contexts;
 		stock::list < bool > above;
 		stock::list < action > actions;

@@ -26,6 +26,17 @@ void workshop::bindings_register ( action_registry& registry ) {
 			.arguments = { { .name = "path", .tip = "Where the action file goes in the project's folder", .fallback = BINDINGS_FILE } }
 		},
 		{
+			.name = "input_players",
+			.title = "Set players",
+			.description = "Sets how many players can share this computer. With more than one, the keyboard with the mouse and each pad belong to the player who joined with them. It is one step.",
+			.keywords = "input local couch split screen party join seats",
+			.needs = edits,
+			.run = bindings_players,
+			.arguments = {
+				{ .name = "count", .kind = argument_kind::WHOLE, .tip = "How many players", .required = true, .least = 1.0, .most = LATHE_LOCAL_PLAYERS }
+			}
+		},
+		{
 			.name = "input_context_add",
 			.title = "Add context",
 			.description = "Adds a context, a group of actions the game turns on and off together, after the ones there are. It is one step.",
@@ -403,6 +414,20 @@ bool workshop::bindings_create ( action_context& at, const action_values& given,
 	out.value = file;
 
 	return true;
+
+}
+
+bool workshop::bindings_players ( action_context& at, const action_values& given, action_result& out ) {
+
+	bindings_edit edit;
+
+	if ( !bindings_open ( at, edit, out.message ) )
+		return false;
+
+	edit.made.players = given.get ( "count" ) [ 0 ] - '0';
+	out.message = stock::writer ( ).number ( edit.made.players ).add ( edit.made.players == 1 ? " player" : " players" ).add ( " on one computer" ).take ( );
+
+	return bindings_store ( at, edit, "Set players", out );
 
 }
 

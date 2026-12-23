@@ -108,6 +108,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.control_pad = module_control_pad;
 	host.calls.control_light = module_control_light;
 	host.calls.control_trigger = module_control_trigger;
+	host.calls.control_seat = module_control_seat;
 
 }
 
@@ -1135,11 +1136,11 @@ void code::module_control_context ( lathe::context* at, const char* name, bool o
 
 }
 
-bool code::module_control_read ( lathe::context* at, const char* action, lathe::control* out ) {
+bool code::module_control_read ( lathe::context* at, const char* action, int32_t player, lathe::control* out ) {
 
 	module_output* output = module_output_of ( at );
 
-	return output && output->control_read && action && out && output->control_read ( output->desk, action, *out );
+	return output && output->control_read && action && out && output->control_read ( output->desk, action, player, *out );
 
 }
 
@@ -1183,6 +1184,14 @@ void code::module_control_trigger ( lathe::context* at, const lathe::pad_trigger
 
 	if ( out && out->control_trigger && one )
 		out->control_trigger ( out->desk, *one );
+
+}
+
+int32_t code::module_control_seat ( lathe::context* at, int32_t player, bool leave ) {
+
+	module_output* out = module_output_of ( at );
+
+	return out && out->control_seat ? out->control_seat ( out->desk, player, leave ) : -1;
 
 }
 

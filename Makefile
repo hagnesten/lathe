@@ -596,6 +596,7 @@ SOURCES = \
 	src/input/pressing/pressing.cpp \
 	src/input/remapping/remapping.cpp \
 	src/input/scripted/scripted.cpp \
+	src/input/seating/seating.cpp \
 	src/input/stamps/stamps.cpp \
 	src/jobs/crew/crew.cpp \
 	src/jobs/gang/gang.cpp \
@@ -1632,6 +1633,7 @@ SOURCES = \
 	src/tests/score_tests/score_tests.cpp \
 	src/tests/scripted_tests/scripted_tests.cpp \
 	src/tests/scripting_tests/scripting_tests.cpp \
+	src/tests/seating_tests/seating_tests.cpp \
 	src/tests/second_program/second_program.cpp \
 	src/tests/secure_tests/secure_tests.cpp \
 	src/tests/serving_tests/serving_tests.cpp \
@@ -2638,6 +2640,7 @@ HEADERS = \
 	src/input/pressing/pressing.h \
 	src/input/remapping/remapping.h \
 	src/input/scripted/scripted.h \
+	src/input/seating/seating.h \
 	src/input/stamps/stamps.h \
 	src/jobs/crew/crew.h \
 	src/jobs/gang/gang.h \
@@ -3696,6 +3699,7 @@ HEADERS = \
 	src/tests/score_tests/score_tests.h \
 	src/tests/scripted_tests/scripted_tests.h \
 	src/tests/scripting_tests/scripting_tests.h \
+	src/tests/seating_tests/seating_tests.h \
 	src/tests/second_program/second_program.h \
 	src/tests/secure_tests/secure_tests.h \
 	src/tests/serving_tests/serving_tests.h \

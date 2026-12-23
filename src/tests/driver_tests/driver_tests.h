@@ -54,7 +54,7 @@ namespace tests {
 
 	void driver_record_context ( void* given, const char* name, bool on );
 
-	bool driver_record_control ( void* given, const char* action, lathe::control& out );
+	bool driver_record_control ( void* given, const char* action, int32_t player, lathe::control& out );
 
 	void driver_record_shake ( void* given, const lathe::pad_shake& one );
 

@@ -8,7 +8,7 @@ bool play::answering_prepare ( play_state& state, const input::device_frame& hel
 
 	int64_t length = held.changes.window_length;
 
-	if ( !state.playing || state.paused || state.watch.on || !state.in || !state.controlled || length <= 0 || !world::ahead_wanted ( state.plan ) )
+	if ( !state.playing || state.paused || state.watch.on || !state.in || !state.controlled || state.controls.players > 1 || length <= 0 || !world::ahead_wanted ( state.plan ) )
 		return false;
 
 	world::ahead_save ( state.ahead, state.plan, *state.in );

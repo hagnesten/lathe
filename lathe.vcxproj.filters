@@ -1927,6 +1927,9 @@
     <Filter Include="src\input\scripted">
       <UniqueIdentifier>{CBC8A5F6-860D-C92A-F07F-F458F1800EA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\input\seating">
+      <UniqueIdentifier>{539D0217-41C0-0CE4-F82A-21461B9BF6AF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\input\stamps">
       <UniqueIdentifier>{9A85DE06-3365-157F-00DC-C6815D1938D0}</UniqueIdentifier>
     </Filter>
@@ -5347,6 +5350,9 @@
     <Filter Include="src\tests\scripting_tests">
       <UniqueIdentifier>{91394645-ED09-EA87-E4A7-0DD8C66664C2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\seating_tests">
+      <UniqueIdentifier>{88A5F97B-CABB-594F-F44E-DCD33B87989B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\second_program">
       <UniqueIdentifier>{DA06BC19-8A22-C6D0-209D-9E9DC60A0EDB}</UniqueIdentifier>
     </Filter>
@@ -8391,6 +8397,9 @@
     <ClCompile Include="src\input\scripted\scripted.cpp">
       <Filter>src\input\scripted</Filter>
     </ClCompile>
+    <ClCompile Include="src\input\seating\seating.cpp">
+      <Filter>src\input\seating</Filter>
+    </ClCompile>
     <ClCompile Include="src\input\stamps\stamps.cpp">
       <Filter>src\input\stamps</Filter>
     </ClCompile>
@@ -11424,6 +11433,9 @@
     <ClCompile Include="src\tests\scripting_tests\scripting_tests.cpp">
       <Filter>src\tests\scripting_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\seating_tests\seating_tests.cpp">
+      <Filter>src\tests\seating_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\second_program\second_program.cpp">
       <Filter>src\tests\second_program</Filter>
     </ClCompile>
@@ -14437,6 +14449,9 @@
     </ClInclude>
     <ClInclude Include="src\input\scripted\scripted.h">
       <Filter>src\input\scripted</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\seating\seating.h">
+      <Filter>src\input\seating</Filter>
     </ClInclude>
     <ClInclude Include="src\input\stamps\stamps.h">
       <Filter>src\input\stamps</Filter>
@@ -17575,6 +17590,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\scripting_tests\scripting_tests.h">
       <Filter>src\tests\scripting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\seating_tests\seating_tests.h">
+      <Filter>src\tests\seating_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\second_program\second_program.h">
       <Filter>src\tests\second_program</Filter>

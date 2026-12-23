@@ -17,6 +17,7 @@
 #include "jobs/pool/pool.h"
 #include "input/actions/actions.h"
 #include "input/remapping/remapping.h"
+#include "input/seating/seating.h"
 #include "input/devices/devices.h"
 #include "play/asking/asking.h"
 #include "play/storing/storing.h"
@@ -38,6 +39,7 @@ namespace play {
 	struct play_hold {
 
 		int32_t action = 0;
+		int32_t player = 0;
 		int64_t until = 0;
 		float x = 1.0f;
 		float y = 0.0f;
@@ -59,6 +61,7 @@ namespace play {
 		stock::list < world::snapshot > marks;
 		stock::list < lathe::input > inputs;
 		stock::list < play_change > changes;
+		stock::list < lathe::local_inputs > shared;
 		int64_t first = 0;
 		int64_t last = 0;
 
@@ -90,6 +93,9 @@ namespace play {
 		input::remap_desk desk;
 		input::action_player player;
 		input::action_player steering;
+		input::seating seats;
+		lathe::local_inputs everyone;
+		bool shared = false;
 		bool controlled = false;
 		stock::list < play_hold > holds;
 		play_past past;
@@ -134,23 +140,33 @@ namespace play {
 
 	bool play_controls ( play_state& state, const char* text, int32_t size, stock::text& why );
 
+	void play_players_start ( play_state& state );
+
 	void play_controls_share ( const play_state& from, play_state& to );
 
 	void play_controls_drop ( play_state& state );
 
 	bool play_tick ( play_state& state, const input::device_frame* now );
 
-	bool play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why );
+	bool play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why, int32_t player = 0 );
 
 	bool play_prelude ( play_state& state, const input::device_frame* now );
 
-	void play_apply_holds ( play_state& state );
+	void play_apply_holds ( play_state& state, input::action_player& of, int32_t player );
+
+	void play_holds_end ( play_state& state );
 
 	void play_apply_presses ( play_state& state );
 
 	void play_input ( play_state& state, const input::device_frame* now, lathe::input& given );
 
 	void play_controls_read ( play_state& state, const input::device_frame* now, double step, lathe::input& given );
+
+	void play_seats_read ( play_state& state, const input::device_frame* now, double step, lathe::input& given );
+
+	void play_player_read ( play_state& state, int32_t player, const input::device_frame& held, double step, lathe::input& given );
+
+	input::action_player& play_player ( play_state& state, int32_t player );
 
 	bool play_run_tick ( play_state& state, const lathe::input* given );
 

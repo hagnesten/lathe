@@ -58,6 +58,8 @@ namespace workshop {
 
 	bool bindings_create ( action_context& at, const action_values& given, action_result& out );
 
+	bool bindings_players ( action_context& at, const action_values& given, action_result& out );
+
 	bool bindings_context_add ( action_context& at, const action_values& given, action_result& out );
 
 	bool bindings_context_set ( action_context& at, const action_values& given, action_result& out );

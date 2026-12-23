@@ -119,6 +119,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.control_pad = gripping_pad;
 	state.host.output.control_light = gripping_light;
 	state.host.output.control_trigger = gripping_trigger;
+	state.host.output.control_seat = gripping_seat;
 	state.host.output.recorder = &state;
 	state.host.output.mark = recording_mark;
 	state.host.output.teller = &state.telling;
@@ -195,12 +196,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	}
 
-	if ( state.controlled ) {
-
-		input::actions_start ( state.controls, state.player );
-		input::actions_start ( state.controls, state.steering );
-
-	}
+	if ( state.controlled )
+		play_players_start ( state );
 
 	return true;
 
@@ -217,10 +214,18 @@ bool play::play_controls ( play_state& state, const char* text, int32_t size, st
 	state.controlled = true;
 	input::remapping_start ( state.desk, state.controls );
 	state.stage.desk = &state.desk;
-	input::actions_start ( state.controls, state.player );
-	input::actions_start ( state.controls, state.steering );
+	play_players_start ( state );
 
 	return true;
+
+}
+
+void play::play_players_start ( play_state& state ) {
+
+	input::actions_start ( state.controls, state.player );
+	input::actions_start ( state.controls, state.steering );
+	input::seating_start ( state.seats, state.controls );
+	state.shared = false;
 
 }
 
@@ -270,6 +275,7 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	lathe::input given;
 
+	state.shared = state.controlled && state.controls.players > 1;
 	play_input ( state, now, given );
 
 	if ( !play_run_tick ( state, &given ) )
@@ -301,7 +307,11 @@ void play::play_input ( play_state& state, const input::device_frame* now, lathe
 
 	const uint8_t* place = world::resource_read ( *state.in, world::types_find ( state.in->types, "input" ) );
 
-	if ( state.controlled ) {
+	if ( state.shared ) {
+
+		play_seats_read ( state, now, timing_step ( state.time ), given );
+
+	} else if ( state.controlled ) {
 
 		play_controls_read ( state, now, timing_step ( state.time ), given );
 
@@ -320,16 +330,61 @@ void play::play_input ( play_state& state, const input::device_frame* now, lathe
 void play::play_controls_read ( play_state& state, const input::device_frame* now, double step, lathe::input& given ) {
 
 	input::device_frame idle;
-	input::device_state ended;
+
+	play_apply_presses ( state );
+	play_player_read ( state, 0, now && !input::remapping_busy ( state.desk ) ? *now : idle, step, given );
+	play_holds_end ( state );
+
+}
+
+void play::play_seats_read ( play_state& state, const input::device_frame* now, double step, lathe::input& given ) {
+
+	input::device_frame idle;
+	input::device_frame own;
 	const input::device_frame& held = now && !input::remapping_busy ( state.desk ) ? *now : idle;
 
-	input::moments_state ( held, held.changes.window_start + held.changes.window_length, ended );
-	state.player.blocked = state.stage.screens.empty ( ) ? ACTIONS_NONE : input::actions_context_find ( state.controls, state.stage.styled.steer.blocks.get ( ) );
-	input::actions_sample ( state.controls, state.player, ended, held.changes.window_start + held.changes.window_length );
+	state.everyone = lathe::local_inputs ( );
 	play_apply_presses ( state );
-	play_apply_holds ( state );
-	input::actions_fill ( state.controls, state.player, given );
-	input::moments_fill ( state.controls, state.player, held, state.time.moments, step, given );
+	input::seating_join ( state.seats, state.controls.players, held.changes );
+
+	for ( const play_hold& one : state.holds )
+		if ( state.seats.devices [ one.player ] == SEATING_NOBODY )
+			state.seats.devices [ one.player ] = SEATING_HELD;
+
+	for ( int32_t player = 0; player < state.controls.players; player++ ) {
+
+		if ( state.seats.devices [ player ] == SEATING_NOBODY )
+			continue;
+
+		input::seating_frame ( held, state.seats.devices [ player ], own );
+		play_player_read ( state, player, own, step, state.everyone.players [ player ] );
+		state.everyone.present |= 1u << player;
+
+	}
+
+	play_holds_end ( state );
+	given = state.everyone.players [ 0 ];
+
+}
+
+void play::play_player_read ( play_state& state, int32_t player, const input::device_frame& held, double step, lathe::input& given ) {
+
+	input::action_player& of = play_player ( state, player );
+	input::device_state ended;
+	int64_t end = held.changes.window_start + held.changes.window_length;
+
+	input::moments_state ( held, end, ended );
+	of.blocked = state.stage.screens.empty ( ) ? ACTIONS_NONE : input::actions_context_find ( state.controls, state.stage.styled.steer.blocks.get ( ) );
+	input::actions_sample ( state.controls, of, ended, end );
+	play_apply_holds ( state, of, player );
+	input::actions_fill ( state.controls, of, given );
+	input::moments_fill ( state.controls, of, held, state.time.moments, step, given );
+
+}
+
+input::action_player& play::play_player ( play_state& state, int32_t player ) {
+
+	return player > 0 && player < LATHE_LOCAL_PLAYERS ? state.seats.others [ player - 1 ] : state.player;
 
 }
 
@@ -352,6 +407,9 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	if ( given && place )
 		stock::bytes_copy ( place, given, sizeof ( lathe::input ) );
+
+	if ( state.shared )
+		stock::bytes_copy ( world::resource_add ( *state.in, state.in->types.local_inputs ), &state.everyone, sizeof ( lathe::local_inputs ) );
 
 	if ( state.time.smooth )
 		world::smoothing_capture ( state.smooth, *state.in );
@@ -395,6 +453,9 @@ void play::play_remember ( play_state& state, const lathe::input& used ) {
 	past.inputs.push ( used );
 	past.last = state.ticks;
 
+	if ( state.shared )
+		past.shared.push ( state.everyone );
+
 	if ( ( state.ticks - past.first ) % PLAY_MARK_EVERY != 0 )
 		return;
 
@@ -407,6 +468,7 @@ void play::play_remember ( play_state& state, const lathe::input& used ) {
 	int32_t dropped = past.marks.count ( ) / 2;
 	stock::list < world::snapshot > marks;
 	stock::list < lathe::input > inputs;
+	stock::list < lathe::local_inputs > shared;
 
 	for ( int32_t i = dropped; i < past.marks.count ( ); i++ )
 		marks.push ( stock::move ( past.marks [ i ] ) );
@@ -414,8 +476,12 @@ void play::play_remember ( play_state& state, const lathe::input& used ) {
 	for ( int32_t i = dropped * PLAY_MARK_EVERY; i < past.inputs.count ( ); i++ )
 		inputs.push ( past.inputs [ i ] );
 
+	for ( int32_t i = dropped * PLAY_MARK_EVERY; i < past.shared.count ( ); i++ )
+		shared.push ( past.shared [ i ] );
+
 	past.marks = stock::move ( marks );
 	past.inputs = stock::move ( inputs );
+	past.shared = stock::move ( shared );
 	past.first += static_cast < int64_t > ( dropped ) * PLAY_MARK_EVERY;
 	altering_forget ( past, past.first, past.last );
 
@@ -429,6 +495,9 @@ void play::play_forget_after ( play_state& state, int64_t tick ) {
 
 	while ( past.inputs.count ( ) > inputs )
 		past.inputs.pop ( );
+
+	while ( past.shared.count ( ) > inputs )
+		past.shared.pop ( );
 
 	while ( past.marks.count ( ) > marks )
 		past.marks.pop ( );
@@ -481,7 +550,12 @@ bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
 
 	while ( state.ticks < tick ) {
 
-		if ( !play_run_tick ( state, &past.inputs [ static_cast < int32_t > ( state.ticks - past.first ) ] ) ) {
+		int32_t next = static_cast < int32_t > ( state.ticks - past.first );
+
+		if ( state.shared )
+			state.everyone = past.shared [ next ];
+
+		if ( !play_run_tick ( state, &past.inputs [ next ] ) ) {
 
 			why = state.problem;
 
@@ -494,14 +568,27 @@ bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
 
 	}
 
-	if ( tick > past.first )
-		state.player.aim = past.inputs [ static_cast < int32_t > ( tick - past.first - 1 ) ].aim;
+	if ( tick == past.first )
+		return true;
+
+	int32_t last = static_cast < int32_t > ( tick - past.first - 1 );
+
+	state.player.aim = past.inputs [ last ].aim;
+
+	for ( int32_t player = 0; player < LATHE_LOCAL_PLAYERS && state.shared; player++ ) {
+
+		play_player ( state, player ).aim = past.shared [ last ].players [ player ].aim;
+
+		if ( !past.shared [ last ].joined ( player ) )
+			state.seats.devices [ player ] = SEATING_NOBODY;
+
+	}
 
 	return true;
 
 }
 
-bool play::play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why ) {
+bool play::play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why, int32_t player ) {
 
 	if ( !state.controlled ) {
 
@@ -521,9 +608,18 @@ bool play::play_hold_action ( play_state& state, const char* name, int32_t ticks
 
 	}
 
+	if ( player < 0 || player >= state.controls.players ) {
+
+		why = stock::text ( stock::writer ( ).add ( "the action file lets " ).number ( state.controls.players ).add ( state.controls.players == 1 ? " player" : " players" ).add ( " play on this computer" ).get ( ) );
+
+		return false;
+
+	}
+
 	play_hold made;
 
 	made.action = found;
+	made.player = player;
 	made.until = state.ticks + ( ticks > 0 ? ticks : 1 );
 	made.x = x;
 	made.y = y;
@@ -545,16 +641,16 @@ void play::play_apply_presses ( play_state& state ) {
 
 }
 
-void play::play_apply_holds ( play_state& state ) {
+void play::play_apply_holds ( play_state& state, input::action_player& of, int32_t player ) {
 
 	for ( int32_t h = 0; h < state.holds.count ( ); h++ ) {
 
 		play_hold& one = state.holds [ h ];
 
-		if ( state.ticks >= one.until || one.action < 0 || one.action >= state.player.values.count ( ) )
+		if ( one.player != player || state.ticks >= one.until || one.action < 0 || one.action >= of.values.count ( ) )
 			continue;
 
-		input::action_value& value = state.player.values [ one.action ];
+		input::action_value& value = of.values [ one.action ];
 
 		value.pressed = value.pressed || !one.started;
 		value.held = true;
@@ -565,6 +661,10 @@ void play::play_apply_holds ( play_state& state ) {
 		one.started = true;
 
 	}
+
+}
+
+void play::play_holds_end ( play_state& state ) {
 
 	stock::list < play_hold > kept;
 

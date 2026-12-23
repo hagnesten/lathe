@@ -33,6 +33,15 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::local_inputs > [ ] = {
+
+		ROWS_FIELD ( lathe::local_inputs, present, .tip = "A bit for each player who has joined on this computer" ),
+		ROWS_FIELD ( lathe::local_inputs, spare, .spare = true ),
+		ROWS_FIELD ( lathe::local_inputs, players )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::view > [ ] = {
 
 		ROWS_FIELD ( lathe::view, width ),

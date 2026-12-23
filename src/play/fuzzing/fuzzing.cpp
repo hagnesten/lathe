@@ -69,7 +69,8 @@ bool play::fuzzing_run ( const fuzz_wish& wish, world::world_replay& tape, stock
 
 		lathe::input given;
 
-		stock::bytes_copy ( &given, tape.inputs.data ( ) + static_cast < int64_t > ( t ) * tape.input_size, tape.input_size );
+		recording_given ( tape, t, probe, given );
+
 		if ( !play_run_tick ( probe, &given ) ) {
 
 			why = stock::writer ( ).add ( "the game stopped on tick " ).number ( t + 1 ).add ( ": " ).add ( probe.problem ).take ( );
@@ -115,14 +116,20 @@ bool play::fuzzing_keep ( const fuzz_wish& wish, world::world_replay& tape, stoc
 
 void play::fuzzing_vary ( const world::world_replay& from, uint32_t buttons, stock::random_state& dice, world::world_replay& out ) {
 
+	int32_t ticks = from.hashes.count ( );
+	bool shared = from.input_size == static_cast < int32_t > ( sizeof ( lathe::local_inputs ) );
+	int32_t player = shared ? stock::random_range ( dice, 0, LATHE_LOCAL_PLAYERS - 1 ) : 0;
+	int64_t place = shared ? __builtin_offsetof ( lathe::local_inputs, players ) + player * static_cast < int64_t > ( sizeof ( lathe::input ) ) : 0;
+	uint32_t changes = 1 + stock::random_below ( dice, FUZZING_CHANGES );
 	stock::list < lathe::input > given;
 	stock::list < bool > changed;
-	int32_t ticks = from.hashes.count ( );
-	uint32_t changes = 1 + stock::random_below ( dice, FUZZING_CHANGES );
 
 	given.fill ( ticks, lathe::input ( ) );
 	changed.fill ( ticks, false );
-	stock::bytes_copy ( given.data ( ), from.inputs.data ( ), from.inputs.count ( ) );
+	out = from;
+
+	for ( int32_t t = 0; t < ticks; t++ )
+		stock::bytes_copy ( &given [ t ], from.inputs.data ( ) + static_cast < int64_t > ( t ) * from.input_size + place, sizeof ( lathe::input ) );
 
 	for ( uint32_t i = 0; i < changes; i++ ) {
 
@@ -137,8 +144,9 @@ void play::fuzzing_vary ( const world::world_replay& from, uint32_t buttons, sto
 	}
 
 	fuzzing_mend ( given, changed );
-	out = from;
-	stock::bytes_copy ( out.inputs.data ( ), given.data ( ), out.inputs.count ( ) );
+
+	for ( int32_t t = 0; t < ticks; t++ )
+		stock::bytes_copy ( out.inputs.data ( ) + static_cast < int64_t > ( t ) * from.input_size + place, &given [ t ], sizeof ( lathe::input ) );
 
 }
 
@@ -193,11 +201,14 @@ uint32_t play::fuzzing_buttons ( const world::world_replay& from ) {
 
 	uint32_t used = 0;
 
-	for ( int64_t at = 0; at + static_cast < int64_t > ( sizeof ( lathe::input ) ) <= from.inputs.count ( ); at += sizeof ( lathe::input ) ) {
+	int64_t first = from.inputs.count ( ) > 0 ? from.input_size % static_cast < int64_t > ( sizeof ( lathe::input ) ) : 0;
+	int64_t players = from.inputs.count ( ) > 0 ? from.input_size / static_cast < int64_t > ( sizeof ( lathe::input ) ) : 0;
+
+	for ( int64_t i = 0; i < from.hashes.count ( ) * players; i++ ) {
 
 		lathe::input one;
 
-		stock::bytes_copy ( &one, from.inputs.data ( ) + at, sizeof ( one ) );
+		stock::bytes_copy ( &one, from.inputs.data ( ) + i / players * from.input_size + first + i % players * static_cast < int64_t > ( sizeof ( one ) ), sizeof ( one ) );
 		used |= one.buttons | one.pressed;
 
 	}

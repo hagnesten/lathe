@@ -249,6 +249,7 @@ namespace world {
 		int32_t world_transform = TYPES_NONE;
 		int32_t tick = TYPES_NONE;
 		int32_t input = TYPES_NONE;
+		int32_t local_inputs = TYPES_NONE;
 		int32_t scene_entry = TYPES_NONE;
 		int32_t pattern_member = TYPES_NONE;
 		int32_t view = TYPES_NONE;

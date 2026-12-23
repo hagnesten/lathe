@@ -112,10 +112,10 @@ void tests::a_game_turns_contexts_off_and_reads_actions_by_name ( check& report 
 	};
 
 	report.same ( pressed ( ), 2, "with every context on, Space brakes and does not jump" );
-	report.expect ( played.host.output.control_read ( &played, "gas", gas ) && gas.x == 1.0f && !played.host.output.control_read ( &played, "wings", gas ), "an action with no button is read by its name, and one that is not there is not" );
+	report.expect ( played.host.output.control_read ( &played, "gas", 0, gas ) && gas.x == 1.0f && !played.host.output.control_read ( &played, "wings", 0, gas ), "an action with no button is read by its name, and one that is not there is not" );
 	played.host.output.control_context ( &played, "car", false );
 	report.same ( pressed ( ), 1, "on foot Space jumps" );
-	report.expect ( played.host.output.control_read ( &played, "gas", gas ) && gas.x == 0.0f, "and the gas reads nothing" );
+	report.expect ( played.host.output.control_read ( &played, "gas", 0, gas ) && gas.x == 0.0f, "and the gas reads nothing" );
 	played.host.output.control_context ( &played, "car", true );
 	report.same ( pressed ( ), 2, "back in the car it brakes again" );
 	play::play_stop ( played );
