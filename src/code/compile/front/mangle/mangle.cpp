@@ -593,6 +593,21 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 			return;
 
+		case type_kind::SIZED: {
+
+			stock::writer named;
+
+			named.add ( types_is_signed ( t.types, type ) ? "?$_BitInt@$0" : "?$_UBitInt@$0" );
+			mangle_number ( one.length, named );
+			out.letter ( 'U' );
+			mangle_piece ( state, named.get ( ), named.size ( ), out );
+			mangle_piece ( state, "__clang", 7, out );
+			out.letter ( '@' );
+
+			return;
+
+		}
+
 		case type_kind::VECTOR:
 
 			mangle_vector ( t, state, one, out );

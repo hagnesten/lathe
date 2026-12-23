@@ -22,6 +22,8 @@ namespace code {
 
 	void shape_qualifiers ( name_tree& tree, int32_t node, uint8_t qualifiers );
 
+	void shape_length ( name_tree& tree, int32_t node, int64_t length );
+
 	stock::text shape_parameter ( int64_t index );
 
 	void shape_function ( translation& t, name_tree& tree, int32_t node, int32_t type );

@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/conversions/conversions.h"
@@ -392,6 +393,9 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 
 	int32_t type = types_is_floating ( t.types, value.type ) ? types_unqualified ( t.types, value.type ) : convert_promote ( t, value.type );
 	operand promoted = convert_arithmetic ( t, value, type );
+
+	if ( sized_is ( t, type ) )
+		return convert_arithmetic ( t, expressions_unary_operation ( t, mark, sized_open ( t, promoted ), place ), type );
 
 	if ( mark == mark_of ( "+" ) )
 		return promoted;

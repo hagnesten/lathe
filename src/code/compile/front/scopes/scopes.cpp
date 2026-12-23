@@ -1,4 +1,5 @@
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/system_layout/placing/placing.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
@@ -421,6 +422,12 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 
 			break;
 
+		case type_kind::SIZED:
+
+			sized_write ( t, type, out );
+
+			break;
+
 		case type_kind::VECTOR:
 
 			scopes_write_type ( t, one.base, out );
@@ -607,6 +614,10 @@ int32_t code::scopes_align ( translation& t, int32_t type ) {
 		case type_kind::VECTOR:
 
 			return one.entity > 0 ? one.entity : types_builtin_size ( t.types, type );
+
+		case type_kind::SIZED:
+
+			return stock::min ( types_builtin_size ( t.types, type ), 8 );
 
 		default: {
 

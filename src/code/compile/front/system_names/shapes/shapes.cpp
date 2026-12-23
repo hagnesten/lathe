@@ -89,6 +89,14 @@ int32_t code::shape_type ( translation& t, name_tree& tree, int32_t type ) {
 
 			break;
 
+		case type_kind::SIZED:
+
+			name_letters ( tree, node, types_is_signed ( t.types, type ) ? "DB" : "DU" );
+			shape_length ( tree, node, one.length );
+			name_letters ( tree, node, "_" );
+
+			break;
+
 		case type_kind::VECTOR:
 
 			name_letters ( tree, node, stock::writer ( ).add ( "Dv" ).number ( one.length ).letter ( '_' ) );
@@ -100,12 +108,7 @@ int32_t code::shape_type ( translation& t, name_tree& tree, int32_t type ) {
 
 			name_letters ( tree, node, "A" );
 
-			if ( one.length >= 0 )
-				name_letters ( tree, node, stock::writer ( ).number ( one.length ) );
-			else if ( one.length <= TYPES_LENGTH_PARAM )
-				name_letters ( tree, node, shape_parameter ( TYPES_LENGTH_PARAM - one.length ).get ( ) );
-			else if ( one.length == TYPES_LENGTH_DEPENDENT )
-				name_letters ( tree, node, SHAPES_VAGUE );
+			shape_length ( tree, node, one.length );
 
 			name_letters ( tree, node, "_" );
 			name_child ( tree, node, shape_type ( t, tree, one.base ) );
@@ -178,6 +181,17 @@ void code::shape_qualifiers ( name_tree& tree, int32_t node, uint8_t qualifiers 
 
 	if ( qualifiers & TYPES_CONST )
 		name_letters ( tree, node, "K" );
+
+}
+
+void code::shape_length ( name_tree& tree, int32_t node, int64_t length ) {
+
+	if ( length >= 0 )
+		name_letters ( tree, node, stock::writer ( ).number ( length ) );
+	else if ( length <= TYPES_LENGTH_PARAM )
+		name_letters ( tree, node, shape_parameter ( TYPES_LENGTH_PARAM - length ).get ( ) );
+	else if ( length == TYPES_LENGTH_DEPENDENT )
+		name_letters ( tree, node, SHAPES_VAGUE );
 
 }
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/expressions/conditional/conditional.h"
 #include "code/compile/front/expressions/packs/packs.h"
@@ -312,6 +313,16 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 	bool shift = mark == mark_of ( "<<" ) || mark == mark_of ( ">>" );
 	int32_t common = shift ? convert_promote ( t, left.type ) : convert_common ( t, left.type, right.type );
+	if ( sized_is ( t, common ) ) {
+
+		operand first = sized_open ( t, convert_arithmetic ( t, left, common ) );
+		operand second = shift ? convert_arithmetic ( t, right, types_builtin ( type_kind::INT ) ) : sized_open ( t, convert_arithmetic ( t, right, common ) );
+		operand worked = expressions_arithmetic ( t, mark, first, second, place );
+
+		return expressions_is_bad ( worked ) ? worked : convert_arithmetic ( t, worked, common );
+
+	}
+
 	bool floating = types_is_floating ( t.types, common );
 	bool is_signed = types_is_signed ( t.types, common );
 	ir_op op = ir_op::NOP;
@@ -425,6 +436,15 @@ code::operand code::expressions_compare ( translation& t, uint32_t mark, const o
 		} else {
 
 			common = convert_common ( t, left.type, right.type );
+
+		}
+
+		if ( sized_is ( t, common ) ) {
+
+			operand first = sized_open ( t, convert_arithmetic ( t, left, common ) );
+			operand second = sized_open ( t, convert_arithmetic ( t, right, common ) );
+
+			return expressions_compare ( t, mark, first, second, place );
 
 		}
 

@@ -56,6 +56,7 @@ namespace code {
 		FUNCTION,
 		RECORD,
 		ENUM,
+		SIZED,
 		VECTOR,
 		PARAM,
 		TEMPLATE_ID,

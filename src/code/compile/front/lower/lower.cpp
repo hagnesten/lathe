@@ -132,6 +132,14 @@ code::ir_type code::lower_type ( const translation& t, int32_t type ) {
 
 			return ir_type::I128;
 
+		case type_kind::SIZED: {
+
+			int32_t size = types_builtin_size ( t.types, type );
+
+			return size == 1 ? ir_type::I8 : size == 2 ? ir_type::I16 : size == 4 ? ir_type::I32 : size == 8 ? ir_type::I64 : ir_type::I128;
+
+		}
+
 		case type_kind::VECTOR:
 
 			return ir_type::V128;

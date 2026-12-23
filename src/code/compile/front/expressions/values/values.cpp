@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/values/values.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
@@ -128,6 +129,7 @@ code::operand code::expressions_plain_number ( translation& t, const piece& one,
 	bool is_unsigned = false;
 	int32_t longs = 0;
 	int32_t width = 0;
+	bool sized = false;
 
 	for ( int32_t i = 0; i < suffix_size && width == 0; i++ ) {
 
@@ -139,12 +141,18 @@ code::operand code::expressions_plain_number ( translation& t, const piece& one,
 			longs++;
 		else if ( letter == 'z' || letter == 'Z' )
 			longs = 2;
+		else if ( letter == 'w' || letter == 'W' )
+			sized = true;
 		else if ( letter == 'i' || letter == 'I' )
 			width = number_suffix_width ( suffix + i + 1, suffix_size - i - 1 );
 
 	}
 
 	uint64_t value = form.value;
+
+	if ( sized )
+		return convert_constant ( sized_literal ( t, value, is_unsigned ), static_cast < int64_t > ( value ) );
+
 	uint64_t most_long = t.types.long_size == 8 ? 0x7FFFFFFFFFFFFFFFull : 0x7FFFFFFFull;
 	bool decimal = form.base == 10;
 	type_kind kind = type_kind::INT;

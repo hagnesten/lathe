@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/checked/checked.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lower/lower.h"
@@ -47,7 +48,9 @@ code::operand code::expressions_checked ( translation& t, const supplied_functio
 
 	bool whole = types_is_integer ( t.types, given [ 0 ].type ) && types_is_integer ( t.types, given [ 1 ].type ) && types_is_integer ( t.types, result ) && !types_is_const ( t.types, result );
 
-	if ( !whole || lower_type ( t, convert_common ( t, convert_common ( t, given [ 0 ].type, given [ 1 ].type ), result ) ) == ir_type::I128 ) {
+	bool sized = sized_is ( t, given [ 0 ].type ) || sized_is ( t, given [ 1 ].type ) || sized_is ( t, result );
+
+	if ( !whole || sized || lower_type ( t, convert_common ( t, convert_common ( t, given [ 0 ].type, given [ 1 ].type ), result ) ) == ir_type::I128 ) {
 
 		stock::writer message;
 

@@ -191,6 +191,7 @@ const char* code::predefined_everywhere ( ) {
 		"#define __INT_WIDTH__ 32\n"
 		"#define __LLONG_WIDTH__ 64\n"
 		"#define __INTMAX_WIDTH__ 64\n"
+		"#define __BITINT_MAXWIDTH__ 128\n"
 		"#define __UINTMAX_WIDTH__ 64\n"
 		"#define __INTPTR_WIDTH__ 64\n"
 		"#define __UINTPTR_WIDTH__ 64\n"

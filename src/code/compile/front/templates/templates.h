@@ -27,6 +27,8 @@ namespace code {
 
 	bool templates_may_name_template ( const translation& t );
 
+	int64_t templates_length ( translation& t, int32_t close );
+
 	bool templates_named_value ( const translation& t, template_argument& out );
 
 	bool templates_names_member ( const translation& t, int32_t at );

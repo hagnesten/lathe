@@ -491,6 +491,17 @@ bool code::templates_may_name_template ( const translation& t ) {
 
 }
 
+int64_t code::templates_length ( translation& t, int32_t close ) {
+
+	template_argument given;
+	bool alone = t.at + 1 == close && templates_named_value ( t, given );
+
+	t.at = close;
+
+	return alone && given.kind == argument_kind::VALUE_PARAM ? TYPES_LENGTH_PARAM - given.value : TYPES_LENGTH_DEPENDENT;
+
+}
+
 bool code::templates_named_value ( const translation& t, template_argument& out ) {
 
 	int32_t found = read_peek ( t ).kind == token_kind::NAME ? scopes_find ( t, t.current, read_peek ( t ).name ) : -1;

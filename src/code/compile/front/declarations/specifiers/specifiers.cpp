@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/builtin_types/builtin_types.h"
@@ -49,6 +50,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 	bool is_unsigned = false;
 	bool saw_int = false;
 	bool is_complex = false;
+	int64_t bits = 0;
 	keyword base = KEYWORD_COUNT;
 	bool named = false;
 	int32_t constraint = 0;
@@ -152,6 +154,17 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( word == KEYWORD_INT64 ) { longs += 2; t.at++; continue; }
 		if ( word == KEYWORD_SIGNED ) { is_signed = true; t.at++; continue; }
 		if ( word == KEYWORD_UNSIGNED ) { is_unsigned = true; t.at++; continue; }
+		if ( word == KEYWORD_BIT_INT && !named && base == KEYWORD_COUNT ) {
+
+			base = KEYWORD_BIT_INT;
+
+			if ( !sized_read ( t, bits ) )
+				return false;
+
+			continue;
+
+		}
+
 		if ( word == KEYWORD_COMPLEX ) { is_complex = true; t.at++; continue; }
 		if ( word == KEYWORD_INT ) { saw_int = true; t.at++; continue; }
 
@@ -335,6 +348,13 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 			shape.kind = type_kind::AUTO;
 			shape.length = constraint;
 			out.type = types_intern ( t.types, shape, nullptr, nullptr );
+
+		} else if ( base == KEYWORD_BIT_INT ) {
+
+			out.type = sized_type ( t, bits, is_unsigned, out.place );
+
+			if ( out.type == 0 )
+				return false;
 
 		} else if ( kind != type_kind::NONE ) {
 

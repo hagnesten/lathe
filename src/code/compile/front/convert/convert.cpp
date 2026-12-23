@@ -1,4 +1,5 @@
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/concepts/concepts.h"
@@ -79,6 +80,15 @@ int64_t code::convert_wrap ( const translation& t, int64_t value, int32_t type )
 	int32_t size = types_builtin_size ( t.types, type );
 	bool is_signed = types_is_signed ( t.types, type );
 
+	if ( kind == type_kind::SIZED && one.length < 64 ) {
+
+		int32_t spare = static_cast < int32_t > ( 64 - one.length );
+		uint64_t raised = static_cast < uint64_t > ( value ) << spare;
+
+		return is_signed ? static_cast < int64_t > ( raised ) >> spare : static_cast < int64_t > ( raised >> spare );
+
+	}
+
 	if ( size == 1 )
 		return is_signed ? static_cast < int64_t > ( static_cast < int8_t > ( value ) ) : static_cast < int64_t > ( static_cast < uint8_t > ( value ) );
 
@@ -152,6 +162,9 @@ int32_t code::convert_common ( translation& t, int32_t a, int32_t b ) {
 
 	if ( left_kind == type_kind::FLOAT || right_kind == type_kind::FLOAT )
 		return types_builtin ( type_kind::FLOAT );
+
+	if ( sized_is ( t, left ) || sized_is ( t, right ) )
+		return sized_common ( t, left, right );
 
 	left = convert_promote ( t, left );
 	right = convert_promote ( t, right );
@@ -256,6 +269,9 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 		made.value = bitfields_read ( t, made.value, made.type, from.bits );
 
 	made.bits = { };
+
+	if ( sized_is ( t, made.type ) )
+		return sized_settled ( t, made );
 
 	return types_is_short_pointer ( t.types, made.type ) ? convert_lengthen ( t, made ) : made;
 
@@ -418,6 +434,12 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 		return convert_condition ( t, from, from.place, value, known ) ? convert_from_condition ( t, value, known ) : operand ( );
 
 	}
+
+	if ( sized_is ( t, from.type ) )
+		return types_unqualified ( t.types, from.type ) == target ? made : convert_arithmetic ( t, sized_open ( t, from ), target );
+
+	if ( sized_is ( t, target ) )
+		return sized_close ( t, from, target );
 
 	made.condition = false;
 

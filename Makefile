@@ -202,6 +202,7 @@ SOURCES = \
 	src/code/compile/front/rtti/rtti.cpp \
 	src/code/compile/front/scopes/scopes.cpp \
 	src/code/compile/front/signatures/signatures.cpp \
+	src/code/compile/front/sized_integers/sized_integers.cpp \
 	src/code/compile/front/statements/assembly/assembly.cpp \
 	src/code/compile/front/statements/bindings/bindings.cpp \
 	src/code/compile/front/statements/blocks/blocks.cpp \
@@ -1487,6 +1488,7 @@ SOURCES = \
 	src/tests/shots_tests/shots_tests.cpp \
 	src/tests/sight_tests/sight_tests.cpp \
 	src/tests/silhouette_tests/silhouette_tests.cpp \
+	src/tests/sized_integers_tests/sized_integers_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/skinning_tests/skinning_tests.cpp \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
@@ -2013,6 +2015,7 @@ HEADERS = \
 	src/code/compile/front/rtti/rtti.h \
 	src/code/compile/front/scopes/scopes.h \
 	src/code/compile/front/signatures/signatures.h \
+	src/code/compile/front/sized_integers/sized_integers.h \
 	src/code/compile/front/statements/assembly/assembly.h \
 	src/code/compile/front/statements/bindings/bindings.h \
 	src/code/compile/front/statements/blocks/blocks.h \
@@ -3328,6 +3331,7 @@ HEADERS = \
 	src/tests/shots_tests/shots_tests.h \
 	src/tests/sight_tests/sight_tests.h \
 	src/tests/silhouette_tests/silhouette_tests.h \
+	src/tests/sized_integers_tests/sized_integers_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/skinning_tests/skinning_tests.h \
 	src/tests/smoothing_tests/smoothing_tests.h \

@@ -141,7 +141,7 @@ int32_t code::types_intern ( type_table& table, const type_entry& shape, const i
 	type_entry made = shape;
 
 	made.hash = hash;
-	made.dependent = ( shape.kind == type_kind::ARRAY && shape.length <= TYPES_LENGTH_DEPENDENT && shape.length > TYPES_LENGTH_COUNTED ) || shape.kind == type_kind::PARAM || shape.kind == type_kind::TEMPLATE_ID || shape.kind == type_kind::DEPENDENT || shape.kind == type_kind::AUTO;
+	made.dependent = ( ( shape.kind == type_kind::ARRAY || shape.kind == type_kind::SIZED ) && shape.length <= TYPES_LENGTH_DEPENDENT && shape.length > TYPES_LENGTH_COUNTED ) || shape.kind == type_kind::PARAM || shape.kind == type_kind::TEMPLATE_ID || shape.kind == type_kind::DEPENDENT || shape.kind == type_kind::AUTO;
 
 	if ( shape.base > 0 && shape.base < table.types.count ( ) && table.types [ shape.base ].dependent )
 		made.dependent = true;
@@ -488,7 +488,7 @@ bool code::types_is_integer ( const type_table& table, int32_t type ) {
 
 	type_kind kind = types_kind ( table, type );
 
-	return kind >= type_kind::BOOL && kind <= type_kind::UINT128;
+	return ( kind >= type_kind::BOOL && kind <= type_kind::UINT128 ) || kind == type_kind::SIZED;
 
 }
 
@@ -496,7 +496,7 @@ bool code::types_is_signed ( const type_table& table, int32_t type ) {
 
 	type_kind kind = types_kind ( table, type );
 
-	return kind == type_kind::CHAR || kind == type_kind::SCHAR || kind == type_kind::SHORT || kind == type_kind::INT || kind == type_kind::LONG || kind == type_kind::LLONG || kind == type_kind::INT128 || kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || ( kind == type_kind::WCHAR && table.wide_size == 4 );
+	return kind == type_kind::CHAR || kind == type_kind::SCHAR || kind == type_kind::SHORT || kind == type_kind::INT || kind == type_kind::LONG || kind == type_kind::LLONG || kind == type_kind::INT128 || kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || ( kind == type_kind::WCHAR && table.wide_size == 4 ) || ( kind == type_kind::SIZED && types_at ( table, type ).count == 0 );
 
 }
 
@@ -598,6 +598,15 @@ int32_t code::types_builtin_size ( const type_table& table, int32_t type ) {
 		case type_kind::LLONG: case type_kind::ULLONG: case type_kind::DOUBLE: case type_kind::LDOUBLE: case type_kind::NULLPTR: case type_kind::REFERENCE: case type_kind::RVALUE: return 8;
 		case type_kind::POINTER: return types_is_short_pointer ( table, type ) ? 4 : 8;
 		case type_kind::INT128: case type_kind::UINT128: return 16;
+
+		case type_kind::SIZED: {
+
+			int64_t bits = types_at ( table, type ).length;
+
+			return bits <= 8 ? 1 : bits <= 16 ? 2 : bits <= 32 ? 4 : bits <= 64 ? 8 : 16;
+
+		}
+
 		default: return 0;
 
 	}

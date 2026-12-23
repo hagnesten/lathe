@@ -551,10 +551,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 			if ( t.pattern && templates_dependent ( t, t.at, close ) ) {
 
-				template_argument given;
-				bool alone = t.at + 1 == close && templates_named_value ( t, given );
-				length = alone && given.kind == argument_kind::VALUE_PARAM ? TYPES_LENGTH_PARAM - given.value : TYPES_LENGTH_DEPENDENT;
-				t.at = close;
+				length = templates_length ( t, close );
 
 			} else if ( ( t.c_year == 0 || !counted_reads ( t, length ) ) && !read_mark ( t, "]" ) ) {
 

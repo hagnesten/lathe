@@ -568,6 +568,9 @@
     <Filter Include="src\code\compile\front\signatures">
       <UniqueIdentifier>{2E736F44-099E-1BBC-CDB9-5CCC67549624}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\sized_integers">
+      <UniqueIdentifier>{449C06A9-9241-C2ED-EDBE-16B35D61146A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\statements">
       <UniqueIdentifier>{3DFBD797-6AA1-0149-1787-90B3DB9CFBD8}</UniqueIdentifier>
     </Filter>
@@ -4861,6 +4864,9 @@
     <Filter Include="src\tests\silhouette_tests">
       <UniqueIdentifier>{BDA3CF95-15B4-E19B-CF89-A292E1669B15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\sized_integers_tests">
+      <UniqueIdentifier>{6D6AF082-62C6-7336-EB59-A9125D687AD9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\skeleton_tests">
       <UniqueIdentifier>{DE2F9A32-AF0A-C075-BEE0-DFBB2ECF6350}</UniqueIdentifier>
     </Filter>
@@ -6506,6 +6512,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\signatures\signatures.cpp">
       <Filter>src\code\compile\front\signatures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\sized_integers\sized_integers.cpp">
+      <Filter>src\code\compile\front\sized_integers</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\assembly\assembly.cpp">
       <Filter>src\code\compile\front\statements\assembly</Filter>
@@ -10284,6 +10293,9 @@
     <ClCompile Include="src\tests\silhouette_tests\silhouette_tests.cpp">
       <Filter>src\tests\silhouette_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\sized_integers_tests\sized_integers_tests.cpp">
+      <Filter>src\tests\sized_integers_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp">
       <Filter>src\tests\skeleton_tests</Filter>
     </ClCompile>
@@ -11857,6 +11869,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\signatures\signatures.h">
       <Filter>src\code\compile\front\signatures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\sized_integers\sized_integers.h">
+      <Filter>src\code\compile\front\sized_integers</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\statements\assembly\assembly.h">
       <Filter>src\code\compile\front\statements\assembly</Filter>
@@ -15763,6 +15778,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\silhouette_tests\silhouette_tests.h">
       <Filter>src\tests\silhouette_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\sized_integers_tests\sized_integers_tests.h">
+      <Filter>src\tests\sized_integers_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h">
       <Filter>src\tests\skeleton_tests</Filter>

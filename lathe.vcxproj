@@ -196,6 +196,7 @@
     <ClCompile Include="src\code\compile\front\rtti\rtti.cpp" />
     <ClCompile Include="src\code\compile\front\scopes\scopes.cpp" />
     <ClCompile Include="src\code\compile\front\signatures\signatures.cpp" />
+    <ClCompile Include="src\code\compile\front\sized_integers\sized_integers.cpp" />
     <ClCompile Include="src\code\compile\front\statements\assembly\assembly.cpp" />
     <ClCompile Include="src\code\compile\front\statements\bindings\bindings.cpp" />
     <ClCompile Include="src\code\compile\front\statements\blocks\blocks.cpp" />
@@ -1455,6 +1456,7 @@
     <ClCompile Include="src\tests\shots_tests\shots_tests.cpp" />
     <ClCompile Include="src\tests\sight_tests\sight_tests.cpp" />
     <ClCompile Include="src\tests\silhouette_tests\silhouette_tests.cpp" />
+    <ClCompile Include="src\tests\sized_integers_tests\sized_integers_tests.cpp" />
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp" />
     <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp" />
     <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp" />
@@ -1981,6 +1983,7 @@
     <ClInclude Include="src\code\compile\front\rtti\rtti.h" />
     <ClInclude Include="src\code\compile\front\scopes\scopes.h" />
     <ClInclude Include="src\code\compile\front\signatures\signatures.h" />
+    <ClInclude Include="src\code\compile\front\sized_integers\sized_integers.h" />
     <ClInclude Include="src\code\compile\front\statements\assembly\assembly.h" />
     <ClInclude Include="src\code\compile\front\statements\bindings\bindings.h" />
     <ClInclude Include="src\code\compile\front\statements\blocks\blocks.h" />
@@ -3283,6 +3286,7 @@
     <ClInclude Include="src\tests\shots_tests\shots_tests.h" />
     <ClInclude Include="src\tests\sight_tests\sight_tests.h" />
     <ClInclude Include="src\tests\silhouette_tests\silhouette_tests.h" />
+    <ClInclude Include="src\tests\sized_integers_tests\sized_integers_tests.h" />
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h" />
     <ClInclude Include="src\tests\skinning_tests\skinning_tests.h" />
     <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h" />

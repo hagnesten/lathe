@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/permission/permission.h"
 #include "code/compile/front/bitfields/bitfields.h"
@@ -511,7 +512,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	made.type = types_unqualified ( t.types, result );
 	made.value = called;
 
-	return made;
+	return sized_is ( t, result ) ? sized_settled ( t, made ) : made;
 
 }
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/passing/passing.h"
+#include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/instances/instances.h"
@@ -228,7 +229,7 @@ bool code::passing_in_memory ( translation& t, int32_t result, bool member ) {
 
 	}
 
-	if ( types_is_member ( t.types, result ) )
+	if ( types_is_member ( t.types, result ) || sized_is ( t, result ) )
 		return lower_type ( t, result ) == ir_type::I128;
 
 	return types_is_record ( t.types, result ) && !passing_lanes ( t, result ) && ( member || !scopes_trivial_return ( t, result ) );

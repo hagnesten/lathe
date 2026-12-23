@@ -87,6 +87,10 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 
 			return deduction_type ( t, p.base, a.base, bound, known );
 
+		case type_kind::SIZED:
+
+			return a.kind == type_kind::SIZED && a.count == p.count && deduction_length ( t.types, p.length, a.length, bound, known );
+
 		case type_kind::FUNCTION: {
 
 			if ( a.kind != type_kind::FUNCTION || a.variadic != p.variadic || a.qualifiers != p.qualifiers )
@@ -947,7 +951,7 @@ bool code::deduction_reaches ( const translation& t, int32_t type ) {
 	if ( !one.dependent || one.kind == type_kind::DEPENDENT )
 		return false;
 
-	if ( one.kind == type_kind::PARAM || ( one.kind == type_kind::ARRAY && one.length <= TYPES_LENGTH_PARAM ) )
+	if ( one.kind == type_kind::PARAM || ( ( one.kind == type_kind::ARRAY || one.kind == type_kind::SIZED ) && one.length <= TYPES_LENGTH_PARAM ) )
 		return true;
 
 	if ( one.kind == type_kind::TEMPLATE_ID ) {

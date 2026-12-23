@@ -1003,6 +1003,11 @@ bool code::number_suffix_valid ( const char* suffix, int32_t size, bool floating
 			seen_long = true;
 			at++;
 
+		} else if ( ( letter == 'w' || letter == 'W' ) && !seen_long && at + 1 < size && suffix [ at + 1 ] == letter - ( 'w' - 'b' ) ) {
+
+			seen_long = true;
+			at += 2;
+
 		} else {
 
 			return false;
