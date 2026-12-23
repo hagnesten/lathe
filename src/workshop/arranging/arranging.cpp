@@ -151,6 +151,18 @@ void workshop::arranging_register ( action_registry& registry ) {
 			.run = arranging_tool_size
 		},
 		{
+			.name = "tool_sides",
+			.title = "Sides tool",
+			.shape = gui::glyph::PLANE,
+			.description = "Shows a knob on each side of the selected entity in the 3D scene view: dragging one moves that side and leaves the opposite one where it is.",
+			.menu = "Edit/Sides tool",
+			.shortcut = "T",
+			.keywords = "box edit face stretch extend resize handle gizmo",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_tool_sides
+		},
+		{
 			.name = "tool_axes",
 			.title = "Own axes",
 			.shape = gui::glyph::BOX,
@@ -364,9 +376,15 @@ bool workshop::arranging_tool_size ( action_context& at, const action_values& gi
 
 }
 
+bool workshop::arranging_tool_sides ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_tool ( at, handle_tool::SIDES, out );
+
+}
+
 bool workshop::arranging_tool ( action_context& at, handle_tool tool, action_result& out ) {
 
-	const char* names [ 3 ] = { "using the move tool", "using the turn tool", "using the size tool" };
+	const char* names [ 4 ] = { "using the move tool", "using the turn tool", "using the size tool", "using the sides tool" };
 
 	at.handles->tool = tool;
 	out.message = stock::text ( names [ static_cast < int32_t > ( tool ) ] );

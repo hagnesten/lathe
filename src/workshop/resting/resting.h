@@ -43,6 +43,6 @@ namespace workshop {
 
 	bool resting_set ( action_context& at, uint64_t id, const char* field, const char* values, stock::text& said );
 
-	bool resting_drag ( action_context& at, uint64_t id, const char* field, stock::text& said );
+	bool resting_drag ( action_context& at, uint64_t id, const char* field, const char* beside, stock::text& said );
 
 }

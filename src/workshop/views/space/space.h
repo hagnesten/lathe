@@ -108,7 +108,15 @@ namespace workshop {
 
 	bool views_space_latch ( shell& made, const world::world& in, const handle_view& view, float px, float py, stock::vector3& shift );
 
-	void views_space_finish ( shell& made, const world::world& in, uint64_t id, const char* field, const char* word );
+	void views_space_finish ( shell& made, const world::world& in, uint64_t id, const char* field, const char* beside, const char* word );
+
+	bool views_space_nudge ( shell& made, const char* chord );
+
+	handle_box views_space_sides ( shell& made, const world::world& in, world::entity one );
+
+	void views_space_shifted ( const handle_drag& drag, stock::vector3 shift, stock::writer& out );
+
+	void views_space_side ( handle_drag& drag, float pulled, double step, stock::vector3& shift, stock::writer& out );
 
 	bool views_space_tool_button ( shell& made, const char* words, const char* action, gui::glyph shape, bool picked );
 

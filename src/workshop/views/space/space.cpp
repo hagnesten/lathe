@@ -650,7 +650,10 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 				}
 
-				handling_draw ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, placed, made.scene.handling.id ? made.scene.handling.part : made.scene.hot, view.over_items, view.over_lines );
+				if ( made.handles.tool == handle_tool::SIDES )
+					handling_sides_draw ( views_space_view ( made.scene.orbit, x, y, width, height ), placed, views_space_sides ( made, *in, chosen ), made.scene.handling.id ? made.scene.handling.part : made.scene.hot, view.over_items );
+				else
+					handling_draw ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, placed, made.scene.handling.id ? made.scene.handling.part : made.scene.hot, view.over_items, view.over_lines );
 
 			}
 
@@ -738,17 +741,18 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 		views_space_fly ( made, ui.pointer );
 
 	made.scene.flew_at = ui.pointer.time;
+	made.scene.over = over;
 	made.scene.hot = handle_part::NONE;
+	views_space_latches ( made );
 
 	world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
 	doll_scene fitting;
 	bool solid = false;
 
 	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) && !views_doll_scene ( made, *in, fitting ) )
-		made.scene.hot = handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, play::drawing_place ( *in, chosen ), px, py );
+		made.scene.hot = made.handles.tool == handle_tool::SIDES ? handling_sides_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), play::drawing_place ( *in, chosen ), views_space_sides ( made, *in, chosen ), px, py ) : handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, play::drawing_place ( *in, chosen ), px, py );
 
 	made.scene.cornering = false;
-	views_space_latches ( made );
 
 	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && made.handles.tool == handle_tool::MOVE && views_space_key ( ui.pointer, 'V' ) && !views_doll_scene ( made, *in, fitting ) ) {
 
@@ -956,7 +960,15 @@ bool workshop::views_space_grab ( shell& made, const world::world& in, const han
 
 	}
 
-	if ( drag.tool == handle_tool::MOVE && !handling_point ( view, drag.part, drag.frame, drag.center, px, py, drag.grabbed ) )
+	if ( drag.tool == handle_tool::SIDES ) {
+
+		drag.box = views_space_sides ( made, in, one );
+		drag.scale = placed.scale;
+		handling_face ( placed, drag.box, drag.part, drag.center );
+
+	}
+
+	if ( ( drag.tool == handle_tool::MOVE || drag.tool == handle_tool::SIDES ) && !handling_point ( view, handling_line ( drag.part ), drag.frame, drag.center, px, py, drag.grabbed ) )
 		return false;
 
 	made.scene.handling = drag;
@@ -1054,6 +1066,130 @@ bool workshop::views_space_latch ( shell& made, const world::world& in, const ha
 
 }
 
+bool workshop::views_space_nudge ( shell& made, const char* chord ) {
+
+	const char* names [ 6 ] = { "Left", "Right", "Down", "Up", "Page Down", "Page Up" };
+	bool fine = stock::starts ( chord, "Shift+" );
+	int32_t key = -1;
+
+	for ( int32_t i = 0; i < 6; i++ )
+		if ( stock::equal ( fine ? chord + 6 : chord, names [ i ] ) )
+			key = i;
+
+	if ( key < 0 || !made.scene.over || made.play.playing || !made.doc || !made.selected || ( !made.scene.space && key > 3 ) )
+		return false;
+
+	world::entity one = world::scenes_find ( *made.doc->in, made.selected );
+
+	if ( !one.valid ( ) )
+		return false;
+
+	stock::vector3 way = { key < 2 ? 1.0f : 0.0f, key >= 2 ? 1.0f : 0.0f, 0.0f };
+
+	if ( made.scene.space ) {
+
+		handle_view seen = views_space_view ( made.scene.orbit, 0.0f, 0.0f, 1.0f, 1.0f );
+		stock::quaternion frame = handling_frame ( handle_tool::MOVE, made.handles.own, play::drawing_place ( *made.doc->in, one ) );
+		stock::vector3 ahead = { seen.forward.x, 0.0f, seen.forward.z };
+		stock::vector3 wanted = key < 2 ? seen.right : key < 4 ? ahead : stock::vector3 { 0.0f, 1.0f, 0.0f };
+		float best = 0.0f;
+
+		for ( int32_t a = 0; a < 3; a++ ) {
+
+			stock::vector3 axis = handling_axis ( a, frame );
+			float along = stock::dot ( axis, wanted );
+
+			if ( stock::abs ( along ) <= stock::abs ( best ) )
+				continue;
+
+			best = along;
+			way = along < 0.0f ? -axis : axis;
+
+		}
+
+	}
+
+	way = way * static_cast < float > ( made.handles.move_step * ( key % 2 == 0 ? -1.0 : 1.0 ) * ( fine ? static_cast < double > ( HANDLING_SLOW ) : 1.0 ) );
+	const char* fields [ 3 ] = { "x", "y", "z" };
+	const float ways [ 3 ] = { way.x, way.y, way.z };
+	action_line line ( "selection_nudge" );
+
+	for ( int32_t a = 0; a < 3; a++ )
+		line.text ( fields [ a ], stock::writer ( ).fixed ( ways [ a ], 4 ).take ( ) );
+
+	shell_act ( made, line );
+
+	return true;
+
+}
+
+workshop::handle_box workshop::views_space_sides ( shell& made, const world::world& in, world::entity one ) {
+
+	const latch_mesh* mesh = latching_mesh ( made.latches, in, one );
+	handle_box box;
+
+	if ( mesh ) {
+
+		box.low = mesh->low;
+		box.high = mesh->high;
+
+	}
+
+	return box;
+
+}
+
+void workshop::views_space_shifted ( const handle_drag& drag, stock::vector3 shift, stock::writer& out ) {
+
+	stock::vector3 inner = stock::rotate ( stock::conjugate ( drag.parent_turn ), shift );
+	const float sizes [ 3 ] = { drag.parent_scale.x, drag.parent_scale.y, drag.parent_scale.z };
+	const float moves [ 3 ] = { inner.x, inner.y, inner.z };
+	const double starts [ 3 ] = { drag.local.position.x, drag.local.position.y, drag.local.position.z };
+
+	for ( int32_t a = 0; a < 3; a++ )
+		out.add ( a > 0 ? " " : "" ).fixed ( starts [ a ] + static_cast < double > ( sizes [ a ] != 0.0f ? moves [ a ] / sizes [ a ] : moves [ a ] ), 3 );
+
+}
+
+void workshop::views_space_side ( handle_drag& drag, float pulled, double step, stock::vector3& shift, stock::writer& out ) {
+
+	const float lows [ 3 ] = { drag.box.low.x, drag.box.low.y, drag.box.low.z };
+	const float highs [ 3 ] = { drag.box.high.x, drag.box.high.y, drag.box.high.z };
+	const float scales [ 3 ] = { drag.scale.x, drag.scale.y, drag.scale.z };
+	float sizes [ 3 ] = { drag.local.scale.x, drag.local.scale.y, drag.local.scale.z };
+	int32_t index = handling_index ( drag.part );
+	bool back = handling_line ( drag.part ) != drag.part;
+	float sign = scales [ index ] < 0.0f ? -1.0f : 1.0f;
+	float span = highs [ index ] - lows [ index ];
+	float width = span * stock::abs ( scales [ index ] );
+
+	shift = { 0.0f, 0.0f, 0.0f };
+
+	if ( width > HANDLING_FLAT ) {
+
+		float wanted = width + ( back ? -pulled : pulled ) * sign;
+
+		if ( step > 0.0 )
+			wanted = stock::max ( static_cast < float > ( views_scene_snap ( static_cast < double > ( wanted ), step ) ), static_cast < float > ( step ) );
+
+		wanted = stock::max ( wanted, HANDLING_SIZE_LEAST );
+
+		float grown = wanted / span * sign;
+		float fixed = back ? highs [ index ] : lows [ index ];
+
+		shift = handling_axis ( index, drag.frame ) * ( fixed * ( scales [ index ] - grown ) );
+		sizes [ index ] *= wanted / width;
+		width = wanted;
+
+	}
+
+	drag.amount [ index ] = width;
+
+	for ( int32_t a = 0; a < 3; a++ )
+		out.add ( a > 0 ? " " : "" ).fixed ( sizes [ a ], 3 );
+
+}
+
 void workshop::views_space_steer ( shell& made, const world::world& in, const handle_view& view, float px, float py, bool snap ) {
 
 	handle_drag& drag = made.scene.handling;
@@ -1061,6 +1197,7 @@ void workshop::views_space_steer ( shell& made, const world::world& in, const ha
 	bool slow = made.ui.pointer.shift && !made.ui.pointer.control;
 	int32_t index = handling_index ( drag.part );
 	stock::writer value;
+	stock::writer sized;
 	const char* field = "position.value";
 	const char* title = "Move entity";
 
@@ -1106,20 +1243,24 @@ void workshop::views_space_steer ( shell& made, const world::world& in, const ha
 
 		}
 
-		stock::vector3 inner = stock::rotate ( stock::conjugate ( drag.parent_turn ), shift );
-		const float sizes [ 3 ] = { drag.parent_scale.x, drag.parent_scale.y, drag.parent_scale.z };
-		const float moves [ 3 ] = { inner.x, inner.y, inner.z };
-		const double starts [ 3 ] = { drag.local.position.x, drag.local.position.y, drag.local.position.z };
-
-		for ( int32_t a = 0; a < 3; a++ ) {
-
+		for ( int32_t a = 0; a < 3; a++ )
 			drag.amount [ a ] = stock::dot ( shift, handling_axis ( a, drag.frame ) );
-			value.fixed ( starts [ a ] + static_cast < double > ( sizes [ a ] != 0.0f ? moves [ a ] / sizes [ a ] : moves [ a ] ), 3 );
 
-			if ( a < 2 )
-				value.letter ( ' ' );
+		views_space_shifted ( drag, shift, value );
 
-		}
+	} else if ( drag.tool == handle_tool::SIDES ) {
+
+		double now [ 3 ] = { };
+
+		if ( !handling_point ( view, handling_line ( drag.part ), drag.frame, drag.center, drag.hand_x, drag.hand_y, now ) )
+			return;
+
+		stock::vector3 axis = handling_axis ( index, drag.frame );
+		stock::vector3 shift = { static_cast < float > ( now [ 0 ] - drag.grabbed [ 0 ] ), static_cast < float > ( now [ 1 ] - drag.grabbed [ 1 ] ), static_cast < float > ( now [ 2 ] - drag.grabbed [ 2 ] ) };
+
+		views_space_side ( drag, stock::dot ( shift, axis ), snap ? made.handles.move_step : 0.0, shift, sized );
+		views_space_shifted ( drag, shift, value );
+		title = "Size entity";
 	} else if ( drag.tool == handle_tool::TURN ) {
 
 		float angle = handling_angle ( view, drag.center, drag.hand_x, drag.hand_y );
@@ -1213,12 +1354,15 @@ void workshop::views_space_steer ( shell& made, const world::world& in, const ha
 
 	journal_set ( *made.doc, drag.id, field, value.get ( ) );
 
+	if ( drag.tool == handle_tool::SIDES )
+		journal_set ( *made.doc, drag.id, "scale.value", sized.get ( ) );
+
 }
 
-void workshop::views_space_finish ( shell& made, const world::world& in, uint64_t id, const char* field, const char* word ) {
+void workshop::views_space_finish ( shell& made, const world::world& in, uint64_t id, const char* field, const char* beside, const char* word ) {
 
 	stock::text said;
-	bool keyed = made.at && resting_drag ( *made.at, id, field, said );
+	bool keyed = made.at && resting_drag ( *made.at, id, field, beside, said );
 	bool hidden = made.at && !keyed && said.empty ( ) && resting_played ( *made.at, id, field );
 	bool ended = journal_end ( *made.doc );
 	world::entity one = world::scenes_find ( in, id );
@@ -1268,12 +1412,12 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 
 	if ( made.scene.handling.id && !ui.pointer.down ) {
 
-		const char* words [ 3 ] = { "moved ", "turned ", "sized " };
-		const char* fields [ 3 ] = { "position.value", "rotation.value", "scale.value" };
+		const char* words [ 4 ] = { "moved ", "turned ", "sized ", "sized " };
+		const char* fields [ 4 ] = { "position.value", "rotation.value", "scale.value", "scale.value" };
 		int32_t tool = static_cast < int32_t > ( made.scene.handling.tool );
 
 		if ( made.scene.handling.moved )
-			views_space_finish ( made, in, made.scene.handling.id, fields [ tool ], words [ tool ] );
+			views_space_finish ( made, in, made.scene.handling.id, fields [ tool ], made.scene.handling.tool == handle_tool::SIDES ? fields [ 0 ] : nullptr, words [ tool ] );
 
 		made.scene.handling = handle_drag ( );
 
@@ -1363,7 +1507,7 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 	if ( made.scene.lifting.id && !ui.pointer.down ) {
 
 		if ( made.scene.lifting.moved )
-			views_space_finish ( made, in, made.scene.lifting.id, "position.value", "moved " );
+			views_space_finish ( made, in, made.scene.lifting.id, "position.value", nullptr, "moved " );
 
 		made.scene.lifting = space_drag ( );
 
@@ -1393,9 +1537,9 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 	if ( made.scene.space ) {
 
 		int32_t room = gui::row ( ui, "tools rule", 0.0f );
-		const char* actions [ 3 ] = { "tool_move", "tool_turn", "tool_size" };
-		const char* titles [ 3 ] = { "Move", "Turn", "Size" };
-		const gui::glyph shapes [ 3 ] = { gui::glyph::MOVE, gui::glyph::TURN, gui::glyph::SIZE };
+		const char* actions [ 4 ] = { "tool_move", "tool_turn", "tool_size", "tool_sides" };
+		const char* titles [ 4 ] = { "Move", "Turn", "Size", "Sides" };
+		const gui::glyph shapes [ 4 ] = { gui::glyph::MOVE, gui::glyph::TURN, gui::glyph::SIZE, gui::glyph::PLANE };
 
 		ui.nodes [ room ].padding = 3.0f;
 
@@ -1407,7 +1551,7 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		gui::end ( ui );
 		gui::end ( ui );
 
-		for ( int32_t i = 0; i < 3; i++ )
+		for ( int32_t i = 0; i < 4; i++ )
 			if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], made.handles.tool == static_cast < handle_tool > ( i ) ) )
 				shell_act ( made, actions [ i ] );
 

@@ -2409,7 +2409,7 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 	if ( !made.registry || !chord || !chord [ 0 ] || made.scene.flying )
 		return false;
 
-	if ( views_joints_shortcut ( made, chord ) || views_picking_shortcut ( made, chord ) )
+	if ( views_joints_shortcut ( made, chord ) || views_picking_shortcut ( made, chord ) || views_space_nudge ( made, chord ) )
 		return true;
 
 	for ( const action_definition& one : made.registry->actions ) {

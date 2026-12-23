@@ -254,6 +254,7 @@ namespace workshop {
 		space_drag lifting;
 		handle_drag handling;
 		handle_part hot = handle_part::NONE;
+		bool over = false;
 		bool cornering = false;
 		double corner [ 3 ] = { 0.0, 0.0, 0.0 };
 		grip_drag gripping;

@@ -32,7 +32,8 @@ namespace workshop {
 
 		MOVE,
 		TURN,
-		SIZE
+		SIZE,
+		SIDES
 
 	};
 
@@ -45,7 +46,17 @@ namespace workshop {
 		YZ,
 		ZX,
 		XY,
-		ALL
+		ALL,
+		X_BACK,
+		Y_BACK,
+		Z_BACK
+
+	};
+
+	struct handle_box {
+
+		stock::vector3 low = { -0.5f, -0.5f, -0.5f };
+		stock::vector3 high = { 0.5f, 0.5f, 0.5f };
 
 	};
 
@@ -101,6 +112,8 @@ namespace workshop {
 		bool latched = false;
 		double latch [ 3 ] = { 0.0, 0.0, 0.0 };
 		float amount [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		handle_box box;
+		stock::vector3 scale = { 1.0f, 1.0f, 1.0f };
 		bool moved = false;
 
 	};
@@ -120,6 +133,14 @@ namespace workshop {
 	stock::quaternion handling_frame ( handle_tool tool, bool own, const world::placed_transform& placed );
 
 	bool handling_along ( handle_part part, int32_t axis );
+
+	handle_part handling_line ( handle_part part );
+
+	void handling_face ( const world::placed_transform& placed, const handle_box& box, handle_part part, double* out );
+
+	handle_part handling_sides_hit ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, float px, float py );
+
+	void handling_sides_draw ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, handle_part hot, stock::list < graphics::mesh_item >& items );
 
 	stock::vector3 handling_held ( handle_part part, const stock::quaternion& frame, stock::vector3 shift );
 

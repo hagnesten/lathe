@@ -530,6 +530,153 @@ void tests::space_handles_rest_on_surfaces ( check& report ) {
 
 }
 
+void tests::space_sides_keep_the_opposite_one ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	uint64_t base = workshop::journal_create ( bench.doc );
+	uint64_t crate = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, base, "position.value", "0.2 0 0.1" );
+	workshop::journal_set ( bench.doc, base, "rotation.value", "0 0.7071068 0 0.7071068" );
+	workshop::journal_set ( bench.doc, base, "scale.value", "2 2 2" );
+	workshop::journal_set ( bench.doc, crate, "mesh_3d.shape", "0" );
+	workshop::journal_set ( bench.doc, crate, "position.value", "0 0.25 0" );
+	workshop::journal_set ( bench.doc, crate, "scale.value", "0.5 0.5 0.5" );
+	workshop::journal_move ( bench.doc, crate, base, 0 );
+	shell_bench_open ( bench );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	if ( !report.expect ( found && made.scene.space, "a scene with a solid opens the scene view in 3D" ) )
+		return;
+
+	gui::node view = *found;
+	world::entity one = world::scenes_find ( bench.game, crate );
+	workshop::handle_box box;
+
+	made.selected = crate;
+	made.scene.orbit.yaw = 0.6f;
+	made.scene.orbit.pitch = 0.45f;
+	made.scene.orbit.distance = 6.0f;
+	report.expect ( workshop::shell_shortcut ( made, "T" ) && made.handles.tool == workshop::handle_tool::SIDES, "T picks the sides tool" );
+
+	auto pull = [ & ] ( workshop::handle_part part, workshop::handle_part other, float far, const char* keys ) {
+
+		workshop::handle_view seen = workshop::views_space_view ( made.scene.orbit, view.x, view.y, view.width, view.height );
+		world::placed_transform before = play::drawing_place ( bench.game, one );
+		double from [ 3 ] = { };
+		double still [ 3 ] = { };
+		double after [ 3 ] = { };
+		double end [ 3 ] = { };
+		float sx = 0.0f;
+		float sy = 0.0f;
+		float ex = 0.0f;
+		float ey = 0.0f;
+		int32_t steps = bench.doc.at;
+
+		workshop::handling_face ( before, box, part, from );
+		workshop::handling_face ( before, box, other, still );
+
+		stock::vector3 out = { static_cast < float > ( from [ 0 ] - still [ 0 ] ), static_cast < float > ( from [ 1 ] - still [ 1 ] ), static_cast < float > ( from [ 2 ] - still [ 2 ] ) };
+		float width = stock::length ( out );
+
+		workshop::handling_offset ( from, stock::normalize ( out ), far, end );
+		workshop::handling_screen ( seen, from, sx, sy );
+		workshop::handling_screen ( seen, end, ex, ey );
+		space_keys_drag ( made, sx, sy, false, "" );
+		report.expect ( made.scene.hot == part, "the pointer over the side's knob picks it out" );
+		space_keys_drag ( made, sx, sy, true, keys );
+		space_keys_drag ( made, ( sx + ex ) * 0.5f, ( sy + ey ) * 0.5f, true, keys );
+		space_keys_drag ( made, ex, ey, true, keys );
+		space_keys_drag ( made, ex, ey, false, "" );
+
+		world::placed_transform placed = play::drawing_place ( bench.game, one );
+
+		workshop::handling_face ( placed, box, other, after );
+		report.expect ( stock::abs ( after [ 0 ] - still [ 0 ] ) + stock::abs ( after [ 1 ] - still [ 1 ] ) + stock::abs ( after [ 2 ] - still [ 2 ] ) < 0.006, "the side across from it stays where it was" );
+		report.expect ( bench.doc.at == steps + 1, "and the drag is one step" );
+		workshop::handling_face ( placed, box, part, after );
+		out = { static_cast < float > ( after [ 0 ] - still [ 0 ] ), static_cast < float > ( after [ 1 ] - still [ 1 ] ), static_cast < float > ( after [ 2 ] - still [ 2 ] ) };
+
+		return stock::length ( out ) - width;
+
+	};
+
+	float grown = pull ( workshop::handle_part::Y, workshop::handle_part::Y_BACK, 0.7f, "" );
+
+	report.expect ( stock::abs ( grown - 0.7f ) < 0.02f, stock::writer ( ).add ( "the top follows the pointer up by 0.7, and went " ).fixed ( grown, 3 ).take ( ).get ( ) );
+	grown = pull ( workshop::handle_part::X_BACK, workshop::handle_part::X, 0.4f, "^" );
+	report.expect ( stock::abs ( grown - 0.5f ) < 0.01f, stock::writer ( ).add ( "with Ctrl its width snaps, from 1 to 1.5, and grew " ).fixed ( grown, 3 ).take ( ).get ( ) );
+	workshop::shell_act ( made, "edit_undo" );
+	workshop::shell_act ( made, "edit_undo" );
+
+	world::placed_transform back = play::drawing_place ( bench.game, one );
+
+	report.expect ( stock::abs ( back.scale.y - 1.0f ) < 0.001f && stock::abs ( back.position.y - 0.5 ) < 0.001, "undo takes back both its place and its size" );
+
+}
+
+void tests::space_arrow_keys_nudge ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	uint64_t crate = workshop::journal_create ( bench.doc );
+	uint64_t child = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, crate, "mesh_3d.shape", "0" );
+	workshop::journal_set ( bench.doc, crate, "position.value", "0 0.5 0" );
+	workshop::journal_set ( bench.doc, child, "position.value", "1 0 0" );
+	workshop::journal_move ( bench.doc, child, crate, 0 );
+	shell_bench_open ( bench );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	if ( !report.expect ( found && made.scene.space, "a scene with a solid opens the scene view in 3D" ) )
+		return;
+
+	gui::node view = *found;
+	int32_t steps = bench.doc.at;
+
+	made.selected = crate;
+	made.scene.orbit.yaw = 0.2f;
+	made.scene.orbit.pitch = 0.45f;
+	shell_frame_point ( made, 2.0f, 2.0f, false );
+	workshop::shell_shortcut ( made, "Right" );
+	report.expect ( space_position ( bench.game, crate ).x == 0.0 && bench.doc.at == steps, "away from the scene view an arrow key moves nothing" );
+	shell_frame_point ( made, view.x + view.width * 0.5f, view.y + view.height * 0.3f, false );
+	workshop::shell_shortcut ( made, "Right" );
+
+	stock::vector3d placed = space_position ( bench.game, crate );
+
+	report.expect ( placed.x == 0.5 && placed.y == 0.5 && placed.z == 0.0 && bench.doc.at == steps + 1, "over it, Right moves the entity one step along the axis that points right" );
+	workshop::shell_shortcut ( made, "Up" );
+	workshop::shell_shortcut ( made, "Page Up" );
+	workshop::shell_shortcut ( made, "Shift+Left" );
+	placed = space_position ( bench.game, crate );
+	report.expect ( stock::abs ( placed.x - 0.45 ) < 1.0e-6 && placed.y == 1.0 && placed.z == -0.5, "Up goes away from the eye, Page Up rises, and Shift goes a tenth of a step" );
+	made.scene.orbit.yaw = 0.2f + stock::pi_float * 0.5f;
+	workshop::shell_shortcut ( made, "Right" );
+	placed = space_position ( bench.game, crate );
+	report.expect ( stock::abs ( placed.z + 1.0 ) < 1.0e-6, "looked at from the side, Right is along another axis" );
+	made.chosen.clear ( );
+	made.chosen.push ( crate );
+	made.chosen.push ( child );
+	workshop::shell_act ( made, "selection_nudge y=1" );
+	report.expect ( space_position ( bench.game, crate ).y == 2.0 && space_position ( bench.game, child ).y == 0.0, "a child chosen with its parent is not moved twice" );
+
+}
+
 void tests::space_handles_move_turn_and_size ( check& report ) {
 
 	shell_bench bench;
@@ -768,6 +915,8 @@ void tests::space_tests ( suite& into ) {
 	into.add ( "space_handles_snap_by_their_steps", space_handles_snap_by_their_steps );
 	into.add ( "space_handles_latch_to_corners", space_handles_latch_to_corners );
 	into.add ( "space_handles_rest_on_surfaces", space_handles_rest_on_surfaces );
+	into.add ( "space_sides_keep_the_opposite_one", space_sides_keep_the_opposite_one );
+	into.add ( "space_arrow_keys_nudge", space_arrow_keys_nudge );
 	into.add ( "space_makes_3d_objects", space_makes_3d_objects );
 	into.add ( "space_opens_code_in_visual_studio", space_opens_code_in_visual_studio );
 	into.add ( "space_view_flies_and_frames", space_view_flies_and_frames );

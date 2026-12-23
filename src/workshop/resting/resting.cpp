@@ -317,22 +317,36 @@ bool workshop::resting_set ( action_context& at, uint64_t id, const char* field,
 
 }
 
-bool workshop::resting_drag ( action_context& at, uint64_t id, const char* field, stock::text& said ) {
+bool workshop::resting_drag ( action_context& at, uint64_t id, const char* field, const char* beside, stock::text& said ) {
 
 	world::entity one = journal_entity ( *at.doc, id );
 	stock::list < part_value > before;
 	stock::list < part_value > after;
+	stock::list < part_value > after_beside;
 
 	if ( !resting_recording ( at, id ) || !at.doc->open || !one.valid ( ) )
 		return false;
 
 	resting_parts ( *at.doc->in, one, field, after );
 
+	if ( beside )
+		resting_parts ( *at.doc->in, one, beside, after_beside );
+
 	for ( int32_t i = at.doc->pending.ops.count ( ) - 1; i >= 0; i-- )
 		journal_apply ( *at.doc, at.doc->pending.ops [ i ], false );
 
 	resting_parts ( *at.doc->in, one, field, before );
 	resting_changed ( before, after );
+
+	if ( beside ) {
+
+		resting_parts ( *at.doc->in, one, beside, before );
+		resting_changed ( before, after_beside );
+
+		for ( const part_value& part : after_beside )
+			after.push ( part );
+
+	}
 
 	stock::list < journal_op > ops = at.doc->pending.ops;
 

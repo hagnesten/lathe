@@ -19,6 +19,8 @@ namespace workshop {
 
 	bool selecting_field ( action_context& at, const action_values& given, action_result& out );
 
+	bool selecting_nudge ( action_context& at, const action_values& given, action_result& out );
+
 	bool selecting_add ( action_context& at, const action_values& given, action_result& out );
 
 	bool selecting_remove ( action_context& at, const action_values& given, action_result& out );

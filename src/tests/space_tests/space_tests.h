@@ -27,6 +27,10 @@ namespace tests {
 
 	void space_handles_rest_on_surfaces ( check& report );
 
+	void space_sides_keep_the_opposite_one ( check& report );
+
+	void space_arrow_keys_nudge ( check& report );
+
 	void space_view_flies_and_frames ( check& report );
 
 	void space_inspector_names_light_kinds ( check& report );

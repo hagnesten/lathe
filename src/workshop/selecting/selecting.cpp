@@ -3,6 +3,8 @@
 #include "workshop/resting/resting.h"
 #include "play/drawing/drawing.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/links/transforms/transforms.h"
+#include "stock/math/quaternions/quaternions.h"
 #include "world/lines/lines.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -53,6 +55,19 @@ void workshop::selecting_register ( action_registry& registry ) {
 				{ .name = "field", .tip = "The field, as type.field", .required = true },
 				{ .name = "values", .tip = "The field's values as in scene files, or the one part's value", .required = true },
 				{ .name = "part", .kind = argument_kind::WHOLE, .tip = "Which part to set, counted from nought; left out, the whole field", .fallback = "-1", .least = -1.0 }
+			}
+		},
+		{
+			.name = "selection_nudge",
+			.title = "Nudge selected",
+			.description = "Moves every selected entity by the same distance in the world, as one step. A child whose parent is selected too moves with it once.",
+			.keywords = "move shift offset arrow keys step",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
+			.run = selecting_nudge,
+			.arguments = {
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Units along the world's X", .fallback = "0" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Units along the world's Y", .fallback = "0" },
+				{ .name = "z", .kind = argument_kind::NUMBER, .tip = "Units along the world's Z", .fallback = "0" }
 			}
 		},
 		{
@@ -176,6 +191,49 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 	}
 
 	out.message = stock::writer ( ).add ( "set " ).add ( whole ).add ( " on " ).number ( set ).add ( set == 1 ? " entity" : " entities" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::selecting_nudge ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	const char* names [ 3 ] = { "x", "y", "z" };
+	double by [ 3 ] = { };
+	stock::text said;
+	int32_t moved = 0;
+
+	for ( int32_t a = 0; a < 3; a++ )
+		stock::scan_real ( given.get ( names [ a ] ), stock::length ( given.get ( names [ a ] ) ), by [ a ] );
+
+	for ( uint64_t id : at.selection ) {
+
+		world::entity one = journal_entity ( *at.doc, id );
+
+		if ( !one.valid ( ) || selecting_under ( in, one, at.selection ) )
+			continue;
+
+		world::entity above = world::hierarchy_parent ( in, one );
+		world::placed_transform parent = above.valid ( ) ? play::drawing_place ( in, above ) : world::placed_transform ( );
+		world::placed_transform local = world::transforms_local ( in, one );
+		stock::vector3 inner = stock::rotate ( stock::conjugate ( parent.rotation ), { static_cast < float > ( by [ 0 ] ), static_cast < float > ( by [ 1 ] ), static_cast < float > ( by [ 2 ] ) } );
+		const double starts [ 3 ] = { local.position.x, local.position.y, local.position.z };
+		const float moves [ 3 ] = { inner.x, inner.y, inner.z };
+		const float sizes [ 3 ] = { parent.scale.x, parent.scale.y, parent.scale.z };
+		stock::writer line;
+
+		for ( int32_t a = 0; a < 3; a++ )
+			line.add ( a > 0 ? " " : "" ).fixed ( starts [ a ] + static_cast < double > ( sizes [ a ] != 0.0f ? moves [ a ] / sizes [ a ] : moves [ a ] ), 3 );
+
+		if ( !resting_set ( at, id, "position.value", line.get ( ), said ) )
+			return false;
+
+		moved++;
+
+	}
+
+	out.message = stock::writer ( ).add ( "moved " ).number ( moved ).add ( moved == 1 ? " entity by " : " entities by " ).real ( by [ 0 ] ).add ( " " ).real ( by [ 1 ] ).add ( " " ).real ( by [ 2 ] ).take ( );
 
 	return true;
 

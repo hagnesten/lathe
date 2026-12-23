@@ -70,6 +70,8 @@ stock::vector3 workshop::handling_axis ( int32_t index, const stock::quaternion&
 
 int32_t workshop::handling_index ( handle_part part ) {
 
+	part = handling_line ( part );
+
 	if ( part == handle_part::X || part == handle_part::YZ )
 		return 0;
 
@@ -85,11 +87,13 @@ int32_t workshop::handling_index ( handle_part part ) {
 
 stock::quaternion workshop::handling_frame ( handle_tool tool, bool own, const world::placed_transform& placed ) {
 
-	return own || tool == handle_tool::SIZE ? placed.rotation : stock::quaternion ( );
+	return own || tool == handle_tool::SIZE || tool == handle_tool::SIDES ? placed.rotation : stock::quaternion ( );
 
 }
 
 bool workshop::handling_along ( handle_part part, int32_t axis ) {
+
+	part = handling_line ( part );
 
 	if ( part == handle_part::ALL )
 		return true;
@@ -97,6 +101,79 @@ bool workshop::handling_along ( handle_part part, int32_t axis ) {
 	bool single = part == handle_part::X || part == handle_part::Y || part == handle_part::Z;
 
 	return part != handle_part::NONE && ( handling_index ( part ) == axis ) == single;
+
+}
+
+workshop::handle_part workshop::handling_line ( handle_part part ) {
+
+	if ( part == handle_part::X_BACK )
+		return handle_part::X;
+
+	if ( part == handle_part::Y_BACK )
+		return handle_part::Y;
+
+	return part == handle_part::Z_BACK ? handle_part::Z : part;
+
+}
+
+void workshop::handling_face ( const world::placed_transform& placed, const handle_box& box, handle_part part, double* out ) {
+
+	const double center [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
+	stock::vector3 middle = ( box.low + box.high ) * 0.5f;
+	stock::vector3 far = handling_line ( part ) == part ? box.high : box.low;
+	int32_t index = handling_index ( part );
+	stock::vector3 local = { index == 0 ? far.x : middle.x, index == 1 ? far.y : middle.y, index == 2 ? far.z : middle.z };
+
+	handling_offset ( center, stock::rotate ( placed.rotation, { local.x * placed.scale.x, local.y * placed.scale.y, local.z * placed.scale.z } ), 1.0f, out );
+
+}
+
+workshop::handle_part workshop::handling_sides_hit ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, float px, float py ) {
+
+	const handle_part parts [ 6 ] = { handle_part::X, handle_part::Y, handle_part::Z, handle_part::X_BACK, handle_part::Y_BACK, handle_part::Z_BACK };
+	handle_part best = handle_part::NONE;
+	float nearest = HANDLING_REACH + 2.0f;
+
+	for ( handle_part part : parts ) {
+
+		double at [ 3 ] = { };
+		float sx = 0.0f;
+		float sy = 0.0f;
+
+		handling_face ( placed, box, part, at );
+
+		if ( !handling_screen ( view, at, sx, sy ) )
+			continue;
+
+		float gap = stock::max ( stock::abs ( sx - px ), stock::abs ( sy - py ) );
+
+		if ( gap < nearest ) {
+
+			nearest = gap;
+			best = part;
+
+		}
+
+	}
+
+	return best;
+
+}
+
+void workshop::handling_sides_draw ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, handle_part hot, stock::list < graphics::mesh_item >& items ) {
+
+	const handle_part parts [ 6 ] = { handle_part::X, handle_part::Y, handle_part::Z, handle_part::X_BACK, handle_part::Y_BACK, handle_part::Z_BACK };
+
+	for ( handle_part part : parts ) {
+
+		double at [ 3 ] = { };
+		float color [ 4 ] = { };
+
+		handling_face ( placed, box, part, at );
+		handling_color ( part, hot, 1.0f, color );
+		handling_block ( view.eye, at, placed.rotation, handling_arm ( view, at ) * HANDLING_KNOB, color, graphics::solid::CUBE, items );
+
+	}
 
 }
 

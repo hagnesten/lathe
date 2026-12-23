@@ -46,6 +46,8 @@ namespace workshop {
 
 	bool arranging_tool_size ( action_context& at, const action_values& given, action_result& out );
 
+	bool arranging_tool_sides ( action_context& at, const action_values& given, action_result& out );
+
 	bool arranging_tool ( action_context& at, handle_tool tool, action_result& out );
 
 	bool arranging_tool_axes ( action_context& at, const action_values& given, action_result& out );
