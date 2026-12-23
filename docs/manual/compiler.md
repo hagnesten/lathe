@@ -253,7 +253,7 @@ A project records the choice on its own line, `compiler lathe`; `lathe ship --pr
 | `#pragma once`, `_Pragma ( "once" )` | The file is read only once per unit |
 | `#pragma pack`, `_Pragma`, `__pragma ( ... )` | `push`, `pop` (by name too) and the values 1, 2, 4, 8 and 16, applied to every class whose body opens after it. The three spellings mean the same |
 | `#pragma comment` | `lib` and `linker` go to the linker through the object. Other kinds and other pragmas are ignored |
-| `#define`, `#undef` | Object and function macros, `...` with `__VA_ARGS__` and `__VA_OPT__`, `#` and `##`. Defining a macro again with another body gives a warning |
+| `#define`, `#undef` | Object and function macros, `...` with `__VA_ARGS__` and `__VA_OPT__`, a named rest (`rest...`), `#` and `##`, and `, ##` before the rest, which leaves the comma out when nothing follows. Defining a macro again with another body gives a warning |
 | `#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifndef`, `#else`, `#endif` | Conditions use 64-bit arithmetic with C++ rules for unsigned values; `defined`, `__has_include`, `__has_include_next`, `__has_builtin`, `__has_attribute` and `__has_cpp_attribute` are understood; names left after expansion count as 0 |
 | `#error`, `#warning` | An error or a warning with the line's text |
 | `#line`, `#ident` | Accepted and ignored |

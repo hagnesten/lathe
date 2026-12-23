@@ -235,6 +235,8 @@ namespace code {
 
 	bool expand_arguments ( expander& into, const piece& name, const expand_macro& macro, stock::list < piece >& tokens, stock::list < int32_t >& starts );
 
+	bool expand_joins_rest ( const expand_macro& macro, const piece* body, int32_t count, int32_t at );
+
 	void expand_substitute ( expander& into, const expand_macro& macro, const piece* body, int32_t count, const stock::list < piece >& tokens, const stock::list < int32_t >& starts, stock::list < piece >& out );
 
 	void expand_argument_range ( const stock::list < piece >& tokens, const stock::list < int32_t >& starts, int32_t slot, int32_t& first, int32_t& end );

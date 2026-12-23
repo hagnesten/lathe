@@ -545,7 +545,10 @@ void code::expand_define ( expander& into, const stock::list < piece >& line ) {
 			if ( piece_mark ( one, "..." ) ) {
 
 				variadic = true;
-				parameters.push ( KEYWORD_VA_ARGS );
+
+				if ( parameters.empty ( ) || piece_mark ( line [ at - 1 ], "," ) )
+					parameters.push ( KEYWORD_VA_ARGS );
+
 				at++;
 
 				if ( at < line.count ( ) && piece_mark ( line [ at ], ")" ) ) {
@@ -1605,12 +1608,8 @@ bool code::expand_arguments ( expander& into, const piece& name, const expand_ma
 
 	}
 
-	if ( macro.variadic && given == macro.parameters - 1 ) {
-
-		starts.push ( tokens.count ( ) );
-		given++;
-
-	}
+	if ( macro.variadic && given == macro.parameters - 1 )
+		return true;
 
 	if ( given != macro.parameters ) {
 
@@ -1634,11 +1633,32 @@ void code::expand_argument_range ( const stock::list < piece >& tokens, const st
 
 }
 
+bool code::expand_joins_rest ( const expand_macro& macro, const piece* body, int32_t count, int32_t at ) {
+
+	return macro.variadic && body [ at ].slot == -2 && at > 0 && at + 1 < count && piece_mark ( body [ at - 1 ], "," ) && body [ at + 1 ].slot == macro.parameters - 1;
+
+}
+
 void code::expand_substitute ( expander& into, const expand_macro& macro, const piece* body, int32_t count, const stock::list < piece >& tokens, const stock::list < int32_t >& starts, stock::list < piece >& out ) {
+
+	bool omitted = starts.count ( ) < macro.parameters || ( macro.parameters == 1 && tokens.empty ( ) );
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		piece one = body [ i ];
+
+		if ( expand_joins_rest ( macro, body, count, i ) ) {
+
+			if ( omitted ) {
+
+				out.pop ( );
+				i++;
+
+			}
+
+			continue;
+
+		}
 
 		if ( piece_mark ( one, "#" ) && i + 1 < count && body [ i + 1 ].slot >= 0 ) {
 
@@ -1725,7 +1745,7 @@ void code::expand_substitute ( expander& into, const expand_macro& macro, const 
 
 		int32_t first = 0;
 		int32_t end = 0;
-		bool pasted = ( i > 0 && body [ i - 1 ].slot == -2 ) || ( i + 1 < count && body [ i + 1 ].slot == -2 );
+		bool pasted = ( i > 0 && body [ i - 1 ].slot == -2 && !expand_joins_rest ( macro, body, count, i - 1 ) ) || ( i + 1 < count && body [ i + 1 ].slot == -2 );
 
 		expand_argument_range ( tokens, starts, one.slot, first, end );
 

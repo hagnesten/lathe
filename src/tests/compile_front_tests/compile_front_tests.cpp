@@ -154,6 +154,12 @@ void tests::expand_spreads_variadic_arguments ( check& report ) {
 
 	front_expand ( "#define V( f, ... ) f ( __VA_ARGS__ )\n#define O( x, ... ) x __VA_OPT__ ( , ) __VA_ARGS__\nV ( g, 1, ( 2, 3 ) ) V ( h ) O ( a ) O ( b, c )", spelled, problems );
 	report.same ( spelled, "g ( 1 , ( 2 , 3 ) ) h ( ) a b , c", "__VA_ARGS__ keeps commas and __VA_OPT__ shows only with arguments" );
+
+	front_expand ( "#define L( f, rest... ) s ( f, ## rest )\n#define A( all... ) m ( all ) #all\n#define B( a, b... ) a [ b ] __VA_OPT__ ( some )\nL ( 1 ) L ( 1, 2, 3 ) A ( ) A ( 1, 2 ) B ( 1 ) B ( 1, 2, 3 )", spelled, problems );
+	report.same ( spelled, "s ( 1 ) s ( 1 , 2 , 3 ) m ( ) \"\" m ( 1 , 2 ) \"1, 2\" 1 [ ] 1 [ 2 , 3 ] some", "a parameter followed by ... takes the rest under its own name" );
+
+	front_expand ( "#define L( f, ... ) s ( f, ## __VA_ARGS__ )\n#define A( ... ) m ( 0, ## __VA_ARGS__ )\n#define two 2\nL ( 1 ) L ( 1, ) L ( 1, two, 3 ) A ( ) A ( two )", spelled, problems );
+	report.same ( spelled, "s ( 1 ) s ( 1 , ) s ( 1 , 2 , 3 ) m ( 0 ) m ( 0 , 2 )", ", ## leaves the comma out when nothing follows the named arguments" );
 	report.same ( problems.errors, 0, "no errors" );
 
 	code::problems counted;
