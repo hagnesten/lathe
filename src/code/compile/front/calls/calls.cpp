@@ -745,6 +745,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTEXPR ) && !member && constants_call ( t, function_index, arguments, place, folded ) )
 		return folded;
 
+	if ( immediate_refused ( t, function_index, arguments, place ) )
+		return expressions_bad ( );
+
 	if ( immediate_applies ( t, function_index, arguments ) )
 		return immediate_call ( t, function_index, object, object_type, arguments, place );
 

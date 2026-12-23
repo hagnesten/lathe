@@ -10,6 +10,65 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 
+bool code::immediate_reads_variable ( const translation& t, int32_t value ) {
+
+	const emission& here = t.emissions [ t.emit ];
+	const ir_function& into = t.module.functions [ here.ir ];
+
+	if ( value < 0 )
+		return false;
+
+	const ir_instruction& one = into.values [ value ];
+
+	if ( one.op == ir_op::SLOT ) {
+
+		for ( const variable& named : t.variables )
+			if ( named.emission == t.emit && named.address == value && named.storage != storage_kind::GLOBAL && !named.known && !named.reference )
+				return true;
+
+		return false;
+
+	}
+
+	bool passes = one.op == ir_op::LOAD || ( one.op >= ir_op::ADD && one.op <= ir_op::BITS );
+
+	return passes && ( immediate_reads_variable ( t, one.a ) || immediate_reads_variable ( t, one.b ) );
+
+}
+
+bool code::immediate_refused ( translation& t, int32_t function_index, const stock::list < operand >& arguments, int32_t place ) {
+
+	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTEVAL ) == 0 || t.discard || t.emit < 0 || t.emissions [ t.emit ].trial || t.compiling_only || !lower_live ( t ) )
+		return false;
+
+	const function& around = t.functions [ t.emissions [ t.emit ].function ];
+
+	if ( ( around.flags & ( FUNCTION_CONSTEVAL | FUNCTION_DEFAULTED ) ) || around.template_index >= 0 || ( around.record >= 0 && ( t.records [ around.record ].is_lambda || t.records [ around.record ].template_index >= 0 ) ) )
+		return false;
+
+	const type_entry shape = types_at ( t.types, t.functions [ function_index ].type );
+
+	for ( int32_t i = 0; i < arguments.count ( ) && i < shape.count; i++ ) {
+
+		const operand& one = arguments [ i ];
+		bool scalar = types_is_arithmetic ( t.types, types_unqualified ( t.types, one.type ) ) && !types_is_reference ( t.types, t.types.lists [ shape.first + i ] );
+
+		if ( !scalar || ( one.kind != operand_kind::VALUE && ( one.kind != operand_kind::ADDRESS || one.global >= 0 ) ) || !immediate_reads_variable ( t, one.value ) )
+			continue;
+
+		stock::writer message;
+
+		message.add ( names_letters ( t.names, t.functions [ function_index ].name ) ).add ( " is consteval, but argument " ).number ( i + 1 ).add ( " is only known at run time" );
+		read_problem ( t, place, message );
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
 bool code::immediate_applies ( const translation& t, int32_t function_index, const stock::list < operand >& arguments ) {
 
 	uint32_t flags = t.functions [ function_index ].flags;

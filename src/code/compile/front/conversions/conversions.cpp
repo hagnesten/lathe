@@ -5,6 +5,8 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/instances/instances.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
 
 int32_t code::conversions_rank ( translation& t, const conversion_search& search, int32_t function_index ) {
 
@@ -78,6 +80,11 @@ void code::conversions_consider ( translation& t, const operand& given, int32_t 
 			search.best = one;
 			search.object = object;
 			search.rank = rank;
+			search.tied = false;
+
+		} else if ( order == 0 && rank == search.rank && conversions_rival ( t, search, one ) ) {
+
+			search.tied = true;
 
 		}
 
@@ -88,13 +95,22 @@ void code::conversions_consider ( translation& t, const operand& given, int32_t 
 
 }
 
-int32_t code::conversions_find ( translation& t, const operand& given, int32_t type, conversion_result wanted, bool allow_explicit ) {
+bool code::conversions_rival ( const translation& t, const conversion_search& search, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+	const function& other = t.functions [ search.best ];
+
+	return search.wanted == conversion_result::VALUE && types_is_arithmetic ( t.types, search.target ) && one.template_index < 0 && other.template_index < 0 && types_at ( t.types, one.type ).base != types_at ( t.types, other.type ).base;
+
+}
+
+code::conversion_search code::conversions_look ( translation& t, const operand& given, int32_t type, conversion_result wanted, bool allow_explicit ) {
 
 	const type_entry source = types_at ( t.types, types_unqualified ( t.types, given.type ) );
 	conversion_search search;
 
 	if ( source.kind != type_kind::RECORD || source.entity < 0 )
-		return CONVERSIONS_NONE;
+		return search;
 
 	search.target = types_referred ( t.types, type );
 	search.wanted = wanted;
@@ -103,7 +119,29 @@ int32_t code::conversions_find ( translation& t, const operand& given, int32_t t
 	instances_finish ( t, given.type );
 	conversions_consider ( t, given, source.entity, search );
 
-	return search.best;
+	return search;
+
+}
+
+int32_t code::conversions_find ( translation& t, const operand& given, int32_t type, conversion_result wanted, bool allow_explicit ) {
+
+	return conversions_look ( t, given, type, wanted, allow_explicit ).best;
+
+}
+
+bool code::conversions_settle ( translation& t, const operand& given, int32_t type, bool allow_explicit, int32_t place ) {
+
+	if ( !conversions_look ( t, given, type, conversion_result::VALUE, allow_explicit ).tied )
+		return true;
+
+	stock::writer message;
+
+	scopes_write_type ( t, types_unqualified ( t.types, given.type ), message );
+	message.add ( " has more than one conversion that leads to " );
+	scopes_write_type ( t, types_unqualified ( t.types, type ), message );
+	read_problem ( t, place, message );
+
+	return false;
 
 }
 

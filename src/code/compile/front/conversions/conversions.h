@@ -23,12 +23,19 @@ namespace code {
 		int32_t best = CONVERSIONS_NONE;
 		argument_fit object;
 		int32_t rank = 0;
+		bool tied = false;
 
 	};
 
 	int32_t conversions_rank ( translation& t, const conversion_search& search, int32_t function_index );
 
 	void conversions_consider ( translation& t, const operand& given, int32_t record_index, conversion_search& search );
+
+	bool conversions_rival ( const translation& t, const conversion_search& search, int32_t function_index );
+
+	conversion_search conversions_look ( translation& t, const operand& given, int32_t type, conversion_result wanted, bool allow_explicit );
+
+	bool conversions_settle ( translation& t, const operand& given, int32_t type, bool allow_explicit, int32_t place );
 
 	int32_t conversions_find ( translation& t, const operand& given, int32_t type, conversion_result wanted, bool allow_explicit );
 

@@ -479,6 +479,7 @@ namespace code {
 		bool dynamic_declared = false;
 		bool soft = false;
 		int32_t user_conversions = 0;
+		bool compiling_only = false;
 		stock::list < int32_t > asked_types;
 		stock::list < stock::list < int32_t > > tag_lists;
 		stock::list < int32_t > placeholder_templates;

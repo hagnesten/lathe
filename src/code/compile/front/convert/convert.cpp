@@ -589,6 +589,9 @@ bool code::convert_condition ( translation& t, const operand& given, int32_t pla
 
 		if ( chosen >= 0 ) {
 
+			if ( !conversions_settle ( t, given, types_builtin ( type_kind::BOOL ), true, place ) )
+				return false;
+
 			operand result = conversions_call ( t, given, chosen, place );
 
 			if ( result.kind == operand_kind::NONE && result.type == 0 )
@@ -961,6 +964,9 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 		int32_t chosen = conversions_find ( t, given, to, conversion_result::VALUE, cast );
 
 		if ( chosen >= 0 ) {
+
+			if ( !conversions_settle ( t, given, to, cast, place ) )
+				return operand ( );
 
 			operand result = conversions_call ( t, given, chosen, place );
 

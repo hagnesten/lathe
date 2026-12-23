@@ -12,6 +12,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/narrowing/narrowing.h"
+#include "code/compile/front/overloads/overloads.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
@@ -24,7 +25,35 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 	const type_entry target = types_at ( t.types, type );
 
+	if ( how == EXPRESSIONS_STATIC && !expressions_static_holds ( t, value, type ) ) {
+
+		stock::writer message;
+
+		message.add ( "static_cast cannot turn " );
+		scopes_write_type ( t, value.type, message );
+		message.add ( " into " );
+		scopes_write_type ( t, type, message );
+		read_problem ( t, place, message );
+
+		return expressions_bad ( );
+
+	}
+
 	if ( target.kind == type_kind::REFERENCE || target.kind == type_kind::RVALUE ) {
+
+		if ( expressions_cast_binds ( t, value, type, how ) ) {
+
+			operand bound;
+
+			bound.kind = operand_kind::ADDRESS;
+			bound.type = target.base;
+			bound.lvalue = target.kind == type_kind::REFERENCE;
+			bound.value = calls_pass ( t, value, type, place );
+			bound.place = place;
+
+			return bound.value < 0 && lower_live ( t ) ? expressions_bad ( ) : bound;
+
+		}
 
 		if ( value.kind != operand_kind::ADDRESS ) {
 
@@ -153,6 +182,59 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 	}
 
 	return convert_to ( t, value, type, place, true );
+
+}
+
+bool code::expressions_static_holds ( translation& t, const operand& value, int32_t type ) {
+
+	const type_entry target = types_at ( t.types, types_unqualified ( t.types, type ) );
+	const type_entry held = types_at ( t.types, types_unqualified ( t.types, value.type ) );
+	int64_t offset = 0;
+
+	if ( types_is_dependent ( t.types, type ) || types_is_dependent ( t.types, value.type ) )
+		return true;
+
+	if ( target.kind == type_kind::REFERENCE || target.kind == type_kind::RVALUE ) {
+
+		bool related = convert_same_unqualified ( t, value.type, target.base ) || convert_base_offset ( t, value.type, target.base, true, offset );
+
+		return !related || ( types_qualifiers ( t.types, value.type ) & ~types_qualifiers ( t.types, target.base ) ) == 0;
+
+	}
+
+	bool points = value.kind == operand_kind::OVERLOADS || held.kind == type_kind::POINTER || held.kind == type_kind::ARRAY || held.kind == type_kind::FUNCTION;
+
+	if ( target.kind == type_kind::ENUM || ( types_is_arithmetic ( t.types, types_unqualified ( t.types, type ) ) && target.kind != type_kind::BOOL ) )
+		return !points && held.kind != type_kind::NULLPTR && held.kind != type_kind::MEMBER;
+
+	if ( value.kind == operand_kind::OVERLOADS || ( target.kind != type_kind::POINTER && target.kind != type_kind::MEMBER ) || held.kind == type_kind::RECORD || convert_standard_rank ( t, value, type ) != CONVERT_NONE )
+		return true;
+
+	if ( target.kind != held.kind || ( types_qualifiers ( t.types, held.base ) & ~types_qualifiers ( t.types, target.base ) ) )
+		return false;
+
+	if ( target.kind == type_kind::MEMBER )
+		return held.base == target.base && convert_base_offset ( t, held.entity, target.entity, false, offset );
+
+	return ( types_kind ( t.types, types_unqualified ( t.types, held.base ) ) == type_kind::VOID && ( types_kind ( t.types, target.base ) != type_kind::FUNCTION || t.module.system == os::system_kind::WINDOWS ) ) || convert_base_offset ( t, held.base, target.base, true, offset ) || convert_virtual_path ( t, types_unqualified ( t.types, target.base ), types_unqualified ( t.types, held.base ) );
+
+}
+
+bool code::expressions_cast_binds ( translation& t, const operand& value, int32_t type, int32_t how ) {
+
+	const type_entry target = types_at ( t.types, type );
+	int64_t offset = 0;
+
+	if ( ( how != EXPRESSIONS_STATIC && how != EXPRESSIONS_STYLE_C ) || value.kind == operand_kind::OVERLOADS || types_is_dependent ( t.types, value.type ) || types_is_dependent ( t.types, type ) )
+		return false;
+
+	if ( target.kind == type_kind::REFERENCE && types_qualifiers ( t.types, target.base ) != TYPES_CONST )
+		return false;
+
+	if ( value.kind == operand_kind::ADDRESS && ( convert_same_unqualified ( t, value.type, target.base ) || convert_base_offset ( t, value.type, target.base, true, offset ) ) )
+		return false;
+
+	return overloads_fit ( t, value, type ).rank != CONVERT_NONE;
 
 }
 

@@ -595,6 +595,118 @@ void tests::crowded_loops_keep_their_values ( check& report ) {
 
 }
 
+void tests::consteval_calls_need_values_known_while_compiling ( check& report ) {
+
+	const char* const wrong [ ] = { "twice ( r )", "twice ( r + 1 )", "twice ( z )", "twice ( 2 * z - 1 )" };
+
+	language_runs ( R"(
+		consteval int twice ( int a ) { return a * 2; }
+		struct pair { int a; int b; };
+		template < class T > constexpr int through ( T a ) { return twice ( a ); }
+		constexpr int maybe ( int a ) { if consteval { return twice ( a ); } else { return a + 1; } }
+		constexpr int other ( int a ) { if ! consteval { return a + 2; } else { return twice ( a ); } }
+		consteval int inner ( int a ) { return twice ( a ) + twice ( a + 1 ); }
+
+		int failed ( ) {
+
+			constexpr int k = 3;
+			const int m = 4;
+			int r = 5;
+
+			if ( twice ( k ) != 6 || twice ( m ) != 8 || twice ( sizeof r ) != 8 || twice ( pair { 1, 2 }.b + 1 ) != 6 || twice ( inner ( 2 ) ) != 20 )
+				return 1;
+
+			return through ( 2 ) == 4 && maybe ( r ) == 6 && other ( r ) == 7 ? 0 : 2;
+
+		}
+	)", "[expr.const] calls with values known while compiling, and those only reached while compiling, stay allowed", report );
+
+	for ( const char* call : wrong ) {
+
+		stock::writer letters;
+
+		letters.add ( "consteval int twice ( int a ) { return a * 2; }\nint f ( int r ) {\n\tint z = 4;\n\treturn " ).add ( call ).add ( ";\n}\n" );
+		conform_refused ( letters.get ( ), "twice is consteval, but argument 1 is only known at run time", 4, 15, report );
+
+	}
+
+}
+
+void tests::static_casts_only_do_what_they_may ( check& report ) {
+
+	const char* const wrong [ ] [ 2 ] = {
+		{ "static_cast < int > ( p )", "int* into int" },
+		{ "static_cast < int* > ( n )", "int into int*" },
+		{ "static_cast < float* > ( p )", "int* into float*" },
+		{ "static_cast < int* > ( c )", "const int* into int*" },
+		{ "static_cast < b* > ( z )", "z* into b*" }
+	};
+
+	language_runs ( R"(
+		struct a { int x = 1; };
+		struct b : a { int y = 2; };
+		enum class color { red, green };
+
+		int failed ( ) {
+
+			b one;
+			a* up = &one;
+			void* any = up;
+			long long wide = 7;
+			int whole = 3;
+			const float& real = static_cast < const float& > ( whole );
+			int&& kept = static_cast < int&& > ( wide );
+
+			if ( static_cast < b* > ( up )->y != 2 || static_cast < a* > ( any )->x != 1 || static_cast < const b* > ( up )->y != 2 )
+				return 1;
+
+			kept = 9;
+
+			if ( real != 3.0f || wide != 7 || kept != 9 || ( const float& ) whole != 3.0f )
+				return 2;
+
+			return static_cast < color > ( 1 ) == color::green && static_cast < bool > ( any ) && static_cast < int* > ( nullptr ) == nullptr && static_cast < int a::* > ( &b::x ) != nullptr ? 0 : 3;
+
+		}
+	)", "[expr.static.cast] a cast goes down to a derived class, back from void*, and to a reference through a value of its own", report );
+
+	for ( const auto& one : wrong ) {
+
+		stock::writer letters;
+
+		letters.add ( "struct a { }; struct b : a { }; struct z { };\nvoid f ( int* p, const int* c, int n, z* z ) {\n\t( void ) " ).add ( one [ 0 ] ).add ( ";\n}\n" );
+		conform_refused ( letters.get ( ), stock::writer ( ).add ( "static_cast cannot turn " ).add ( one [ 1 ] ).get ( ), 3, 11, report );
+
+	}
+
+}
+
+void tests::conversions_that_tie_are_refused ( check& report ) {
+
+	language_runs ( R"(
+		struct base { operator int ( ) const { return 1; } };
+		struct hides : base { operator int ( ) const { return 2; } };
+		struct exact { operator int ( ) const { return 3; } operator double ( ) const { return 4.5; } };
+		struct picks { operator int ( ) { return 5; } operator int ( ) const { return 6; } };
+
+		int failed ( ) {
+
+			hides h;
+			exact e;
+			picks p;
+			const picks q;
+			double d = e;
+			int i = e;
+
+			return static_cast < double > ( h ) == 2 && d == 4.5 && i == 3 && static_cast < double > ( p ) == 5 && static_cast < double > ( q ) == 6 ? 0 : 1;
+
+		}
+	)", "[over.match.best] a better conversion, a hidden one and a const pair do not tie", report );
+
+	conform_refused ( "struct one { operator int ( ) const; operator long ( ) const; };\ndouble f ( one a ) {\n\treturn a;\n}\n", "one has more than one conversion that leads to double", 3, 9, report );
+
+}
+
 void tests::consteval_calls_run_while_compiling ( check& report ) {
 
 	language_runs ( R"(
@@ -1028,6 +1140,9 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "imported_functions_are_called_through_their_slot", imported_functions_are_called_through_their_slot );
 	into.add ( "crowded_loops_keep_their_values", crowded_loops_keep_their_values );
 	into.add ( "consteval_calls_run_while_compiling", consteval_calls_run_while_compiling );
+	into.add ( "consteval_calls_need_values_known_while_compiling", consteval_calls_need_values_known_while_compiling );
+	into.add ( "static_casts_only_do_what_they_may", static_casts_only_do_what_they_may );
+	into.add ( "conversions_that_tie_are_refused", conversions_that_tie_are_refused );
 	into.add ( "constant_evaluation_makes_and_deletes_objects", constant_evaluation_makes_and_deletes_objects );
 	into.add ( "constant_arrays_come_from_variable_templates", constant_arrays_come_from_variable_templates );
 	into.add ( "constant_locals_are_values", constant_locals_are_values );

@@ -203,8 +203,9 @@ void code::statements_if ( translation& t ) {
 	int32_t known = -1;
 	int32_t saved = t.current;
 	bool inverted = !constant && read_take_mark ( t, "!" );
+	bool asks = !constant && read_take ( t, KEYWORD_CONSTEVAL );
 
-	if ( !constant && read_take ( t, KEYWORD_CONSTEVAL ) )
+	if ( asks )
 		value = lower_add ( t, ir_op::EVALUATING, ir_type::B );
 	else if ( inverted )
 		read_problem ( t, t.at, "expected consteval after if !" );
@@ -256,13 +257,19 @@ void code::statements_if ( translation& t ) {
 
 	lower_branch ( t, value, inverted ? no : yes, inverted ? yes : no );
 	lower_enter ( t, yes );
+
+	bool compiling = t.compiling_only;
+
+	t.compiling_only = compiling || ( asks && !inverted );
 	statements_one ( t );
 	lower_jump ( t, done );
 	lower_enter ( t, no );
+	t.compiling_only = compiling || ( asks && inverted );
 
 	if ( read_take ( t, KEYWORD_ELSE ) )
 		statements_one ( t );
 
+	t.compiling_only = compiling;
 	lower_jump ( t, done );
 	lower_enter ( t, done );
 

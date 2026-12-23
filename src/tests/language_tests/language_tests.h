@@ -42,6 +42,12 @@ namespace tests {
 
 	void consteval_calls_run_while_compiling ( check& report );
 
+	void consteval_calls_need_values_known_while_compiling ( check& report );
+
+	void static_casts_only_do_what_they_may ( check& report );
+
+	void conversions_that_tie_are_refused ( check& report );
+
 	void constant_evaluation_makes_and_deletes_objects ( check& report );
 
 	void constant_arrays_come_from_variable_templates ( check& report );
