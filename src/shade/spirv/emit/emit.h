@@ -94,6 +94,7 @@ namespace shade {
 		bool query = false;
 		bool extended = false;
 		bool demotes = false;
+		bool tables = false;
 		stock::list < emit_type > types;
 		stock::list < emit_pointer > pointers;
 		stock::list < emit_shape > shapes;

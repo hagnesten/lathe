@@ -333,6 +333,13 @@ void shade::layout_program ( checker& state, function* entry, const request& fro
 
 		const type* of = each->of;
 
+		if ( of->kind == type_kind::ARRAY ) {
+
+			made.count = of->count;
+			of = of->element;
+
+		}
+
 		switch ( of->kind ) {
 
 			case type_kind::BLOCK:

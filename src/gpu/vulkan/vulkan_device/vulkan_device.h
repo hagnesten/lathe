@@ -103,6 +103,7 @@ namespace gpu {
 		vulkan_descriptor_set set = nullptr;
 		vulkan_descriptor_pool pool = nullptr;
 		stock::list < vulkan_set_picture > pictures;
+		bool own_pool = false;
 
 	};
 

@@ -35,6 +35,7 @@ constinit const gpu::backend_calls gpu::reference_table = {
 	gpu::reference_layout_drop,
 	gpu::reference_set_make,
 	gpu::reference_set_drop,
+	gpu::reference_table_put,
 	gpu::reference_pipeline_make,
 	gpu::reference_pipeline_drop,
 	gpu::reference_pass_begin,

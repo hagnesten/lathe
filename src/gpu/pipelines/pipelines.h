@@ -11,6 +11,7 @@
 #define GPU_STAGE_PIXEL 0x2u
 #define GPU_STAGE_COMPUTE 0x4u
 #define GPU_BIND_ENTRIES_MOST 40
+#define GPU_TABLE_MOST 65536
 #define GPU_VERTEX_STREAMS_MOST 8
 #define GPU_VERTEX_ATTRIBUTES_MOST 16
 #define GPU_WRITE_ALL 0xFu
@@ -271,7 +272,11 @@ namespace gpu {
 
 	void bind_layout_destroy ( device on, bind_layout which );
 
+	bool bind_entry_table ( const bind_entry& entry );
+
 	bind_set bind_set_make ( device on, bind_layout layout, const bind_item* items, int32_t count );
+
+	bool bind_table_put ( device on, bind_set which, int32_t slot, int32_t at, view picture );
 
 	void bind_set_destroy ( device on, bind_set which );
 

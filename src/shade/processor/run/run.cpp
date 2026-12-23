@@ -36,7 +36,7 @@ bool shade::processor_prepare ( processor_run& run, const processor_module& modu
 			} else {
 
 				for ( int32_t p = 0; p < bound.pictures.count ( ); p++ )
-					if ( bound.pictures [ p ].set == each.set && bound.pictures [ p ].binding == each.binding )
+					if ( run.resource_of [ i ] < 0 && bound.pictures [ p ].set == each.set && bound.pictures [ p ].binding == each.binding )
 						run.resource_of [ i ] = p;
 
 			}

@@ -169,6 +169,7 @@ namespace shade {
 		texture_shape shape = texture_shape::NONE;
 		scalar sampled = scalar::NONE;
 		image_format format = image_format::NONE;
+		int32_t count = 1;
 		int32_t size = 0;
 		stock::text element_name;
 		numeric element;

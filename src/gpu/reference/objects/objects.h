@@ -63,10 +63,18 @@ namespace gpu {
 
 	};
 
+	struct reference_shelf {
+
+		int32_t slot = 0;
+		stock::list < reference_view* > views;
+
+	};
+
 	struct reference_set {
 
 		reference_layout* layout = nullptr;
 		stock::list < bind_native > items;
+		stock::list < reference_shelf > tables;
 
 	};
 
@@ -110,6 +118,8 @@ namespace gpu {
 	void reference_layout_drop ( void* native, void* object );
 
 	void* reference_set_make ( void* native, void* layout_object, const bind_native* items, int32_t count );
+
+	void reference_table_put ( void* native, void* set_object, int32_t slot, int32_t at, void* view_object );
 
 	void reference_set_drop ( void* native, void* object );
 

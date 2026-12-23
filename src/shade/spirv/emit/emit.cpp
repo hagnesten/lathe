@@ -386,7 +386,8 @@ shade::emit_place* shade::emit_global ( emitter& out, variable* of ) {
 
 				storage = SPIRV_STORAGE_UNIFORM_CONSTANT;
 				pointee = emit_type_of ( out, holds, EMIT_PLAIN );
-				made.handle = true;
+				made.handle = holds->kind != type_kind::ARRAY;
+				out.tables = out.tables || !made.handle;
 
 				break;
 
@@ -810,6 +811,13 @@ bool shade::emit_spirv ( checker& state, function* entry, reflection& reflect, s
 
 	if ( out.extended )
 		start.op ( SPIRV_OP_CAPABILITY, 49u );
+
+	if ( out.tables ) {
+
+		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_NON_UNIFORM );
+		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_NON_UNIFORM_TEXTURES );
+
+	}
 
 	if ( out.demotes ) {
 

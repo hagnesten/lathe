@@ -1621,6 +1621,7 @@ SOURCES = \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_kinds_tests/picture_kinds_tests.cpp \
+	src/tests/picture_tables_tests/picture_tables_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
 	src/tests/pieces_tests/pieces_tests.cpp \
 	src/tests/placeholding_tests/placeholding_tests.cpp \
@@ -3759,6 +3760,7 @@ HEADERS = \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_kinds_tests/picture_kinds_tests.h \
+	src/tests/picture_tables_tests/picture_tables_tests.h \
 	src/tests/picture_tests/picture_tests.h \
 	src/tests/pieces_tests/pieces_tests.h \
 	src/tests/placeholding_tests/placeholding_tests.h \

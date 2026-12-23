@@ -44,6 +44,7 @@ constinit const gpu::backend_calls gpu::vulkan_table = {
 	gpu::vulkan_layout_drop,
 	gpu::vulkan_set_make,
 	gpu::vulkan_set_drop,
+	gpu::vulkan_table_put,
 	gpu::vulkan_pipeline_make,
 	gpu::vulkan_pipeline_drop,
 	gpu::vulkan_pass_begin,

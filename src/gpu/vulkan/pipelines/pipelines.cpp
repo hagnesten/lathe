@@ -119,6 +119,8 @@ void* gpu::vulkan_layout_make ( void* native, const bind_layout_desc& desc ) {
 	vulkan_calls& calls = state.opened->calls;
 	vulkan_set_layout_binding bindings [ GPU_BIND_ENTRIES_MOST ];
 	vulkan_set_layout_create_info info;
+	vulkan_binding_flags_create_info changing;
+	uint32_t flags [ GPU_BIND_ENTRIES_MOST ] = { };
 	vulkan_set_layout layout = nullptr;
 
 	for ( int32_t i = 0; i < desc.count; i++ ) {
@@ -128,10 +130,22 @@ void* gpu::vulkan_layout_make ( void* native, const bind_layout_desc& desc ) {
 		bindings [ i ].count = static_cast < uint32_t > ( desc.entries [ i ].count );
 		bindings [ i ].stages = vulkan_stage_bits ( desc.entries [ i ].stages );
 
+		if ( bind_entry_table ( desc.entries [ i ] ) )
+			flags [ i ] = VULKAN_BINDING_CHANGED_AFTER_BIND | VULKAN_BINDING_UNUSED_CHANGED_WHILE_PENDING | VULKAN_BINDING_PARTLY_BOUND;
+
 	}
 
 	info.binding_count = static_cast < uint32_t > ( desc.count );
 	info.bindings = bindings;
+
+	if ( vulkan_table_places ( desc ) > 0 ) {
+
+		changing.binding_count = info.binding_count;
+		changing.flags = flags;
+		info.next = &changing;
+		info.flags = VULKAN_LAYOUT_CHANGED_AFTER_BIND;
+
+	}
 
 	if ( calls.create_set_layout ( calls.device, &info, nullptr, &layout ) != VULKAN_SUCCESS )
 		return nullptr;
@@ -159,6 +173,40 @@ void gpu::vulkan_layout_drop ( void* native, void* object ) {
 
 }
 
+int32_t gpu::vulkan_table_places ( const bind_layout_desc& desc ) {
+
+	int32_t places = 0;
+
+	for ( int32_t i = 0; i < desc.count; i++ )
+		places += bind_entry_table ( desc.entries [ i ] ) ? desc.entries [ i ].count : 0;
+
+	return places;
+
+}
+
+gpu::vulkan_descriptor_pool gpu::vulkan_table_pool ( vulkan_device_state& state, int32_t places ) {
+
+	vulkan_descriptor_pool_size sizes [ 5 ];
+	vulkan_descriptor_pool_create_info info;
+	vulkan_descriptor_pool made = nullptr;
+	const uint32_t kinds [ 5 ] = { VULKAN_DESCRIPTOR_SAMPLED_IMAGE, VULKAN_DESCRIPTOR_UNIFORM_BUFFER, VULKAN_DESCRIPTOR_STORAGE_BUFFER, VULKAN_DESCRIPTOR_STORAGE_IMAGE, VULKAN_DESCRIPTOR_SAMPLER };
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		sizes [ i ].descriptor = kinds [ i ];
+		sizes [ i ].count = GPU_BIND_ENTRIES_MOST + ( i == 0 ? static_cast < uint32_t > ( places ) : 0u );
+
+	}
+
+	info.flags = VULKAN_DESCRIPTOR_POOL_CHANGED_AFTER_BIND;
+	info.sets_most = 1;
+	info.size_count = 5;
+	info.sizes = sizes;
+
+	return state.opened->calls.create_descriptor_pool ( state.opened->calls.device, &info, nullptr, &made ) == VULKAN_SUCCESS ? made : nullptr;
+
+}
+
 void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_native* items, int32_t count ) {
 
 	vulkan_device_state& state = *static_cast < vulkan_device_state* > ( native );
@@ -171,7 +219,9 @@ void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_nativ
 	info.set_count = 1;
 	info.layouts = &shape.layout;
 
-	for ( int32_t i = state.pools.count ( ) - 1; i >= 0 && !set; i-- ) {
+	int32_t places = vulkan_table_places ( shape.desc );
+
+	for ( int32_t i = state.pools.count ( ) - 1; i >= 0 && !set && places == 0; i-- ) {
 
 		info.pool = state.pools [ i ];
 
@@ -184,10 +234,16 @@ void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_nativ
 
 	if ( !set ) {
 
-		info.pool = vulkan_pool_add ( state );
+		info.pool = places > 0 ? vulkan_table_pool ( state, places ) : vulkan_pool_add ( state );
 
-		if ( !info.pool || calls.allocate_sets ( calls.device, &info, &set ) != VULKAN_SUCCESS )
+		if ( !info.pool || calls.allocate_sets ( calls.device, &info, &set ) != VULKAN_SUCCESS ) {
+
+			if ( places > 0 )
+				calls.destroy_descriptor_pool ( calls.device, info.pool, nullptr );
+
 			return nullptr;
+
+		}
 
 		pool = info.pool;
 
@@ -236,8 +292,30 @@ void* gpu::vulkan_set_make ( void* native, void* layout_object, const bind_nativ
 	made->set = set;
 	made->pool = pool;
 	made->pictures = stock::move ( pictures );
+	made->own_pool = places > 0;
 
 	return made;
+
+}
+
+void gpu::vulkan_table_put ( void* native, void* set_object, int32_t slot, int32_t at, void* view_object ) {
+
+	vulkan_calls& calls = static_cast < vulkan_device_state* > ( native )->opened->calls;
+	vulkan_descriptor_image_info image;
+	vulkan_write_descriptor_set write;
+
+	if ( !view_object )
+		return;
+
+	image.view = static_cast < vulkan_view_object* > ( view_object )->handle;
+	image.layout = VULKAN_LAYOUT_SHADER_READ;
+	write.set = static_cast < vulkan_set_object* > ( set_object )->set;
+	write.binding = static_cast < uint32_t > ( slot );
+	write.first_element = static_cast < uint32_t > ( at );
+	write.count = 1;
+	write.descriptor = VULKAN_DESCRIPTOR_SAMPLED_IMAGE;
+	write.images = &image;
+	calls.update_sets ( calls.device, 1, &write, 0, nullptr );
 
 }
 
@@ -249,7 +327,11 @@ void gpu::vulkan_set_drop ( void* native, void* object ) {
 	if ( !dropped )
 		return;
 
-	state.opened->calls.free_sets ( state.opened->calls.device, dropped->pool, 1, &dropped->set );
+	if ( dropped->own_pool )
+		state.opened->calls.destroy_descriptor_pool ( state.opened->calls.device, dropped->pool, nullptr );
+	else
+		state.opened->calls.free_sets ( state.opened->calls.device, dropped->pool, 1, &dropped->set );
+
 	stock::destruct ( dropped );
 	stock::release ( dropped );
 

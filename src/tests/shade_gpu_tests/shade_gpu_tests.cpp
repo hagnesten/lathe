@@ -206,6 +206,7 @@ bool tests::shade_gpu_layouts ( gpu::device on, const shade::reflection* const* 
 
 				found = &set.entries [ set.count++ ];
 				found->slot = each.binding;
+				found->count = each.count;
 				found->kind = kinds [ static_cast < int32_t > ( each.kind ) ];
 				found->stages = 0;
 

@@ -51,7 +51,10 @@ gpu::bind_layout gpu::bind_layout_make ( device on, const bind_layout_desc& desc
 
 	for ( int32_t i = 0; i < desc.count; i++ ) {
 
-		if ( desc.entries [ i ].count < 1 || desc.entries [ i ].stages == 0 )
+		if ( desc.entries [ i ].count < 1 || desc.entries [ i ].count > GPU_TABLE_MOST || desc.entries [ i ].stages == 0 )
+			return made;
+
+		if ( bind_entry_table ( desc.entries [ i ] ) && ( desc.entries [ i ].kind != bind_kind::SAMPLED_TEXTURE || !record->feature.bindless ) )
 			return made;
 
 		for ( int32_t j = 0; j < i; j++ )
@@ -87,13 +90,27 @@ void gpu::bind_layout_destroy ( device on, bind_layout which ) {
 
 }
 
+bool gpu::bind_entry_table ( const bind_entry& entry ) {
+
+	return entry.count > 1;
+
+}
+
 gpu::bind_set gpu::bind_set_make ( device on, bind_layout layout, const bind_item* items, int32_t count ) {
 
 	device_record* record = device_find ( on );
 	bind_layout_record* shape = record ? record->layouts.find ( layout.value ) : nullptr;
 	bind_set made;
 
-	if ( !shape || count != shape->desc.count || ( count > 0 && !items ) )
+	if ( !shape || count < 0 || ( count > 0 && !items ) )
+		return made;
+
+	int32_t needed_count = 0;
+
+	for ( int32_t e = 0; e < shape->desc.count; e++ )
+		needed_count += bind_entry_table ( shape->desc.entries [ e ] ) ? 0 : 1;
+
+	if ( count != needed_count )
 		return made;
 
 	stock::list < bind_native > natives;
@@ -107,7 +124,7 @@ gpu::bind_set gpu::bind_set_make ( device on, bind_layout layout, const bind_ite
 			if ( shape->desc.entries [ e ].slot == item.slot )
 				entry = &shape->desc.entries [ e ];
 
-		if ( !entry )
+		if ( !entry || bind_entry_table ( *entry ) )
 			return made;
 
 		bind_native native;
@@ -179,6 +196,34 @@ gpu::bind_set gpu::bind_set_make ( device on, bind_layout layout, const bind_ite
 	made.value = record->sets.add ( kept );
 
 	return made;
+
+}
+
+bool gpu::bind_table_put ( device on, bind_set which, int32_t slot, int32_t at, view picture ) {
+
+	device_record* record = device_find ( on );
+	bind_set_record* set = record ? record->sets.find ( which.value ) : nullptr;
+	bind_layout_record* shape = set ? record->layouts.find ( set->layout.value ) : nullptr;
+	view_record* seen = record ? record->views.find ( picture.value ) : nullptr;
+	texture_record* source = seen ? record->textures.find ( seen->desc.of.value ) : nullptr;
+
+	if ( !shape || ( picture.value != 0 && ( !source || ( source->desc.uses & GPU_TEXTURE_SAMPLED ) == 0 ) ) )
+		return false;
+
+	for ( int32_t e = 0; e < shape->desc.count; e++ ) {
+
+		const bind_entry& entry = shape->desc.entries [ e ];
+
+		if ( entry.slot != slot || !bind_entry_table ( entry ) || at < 0 || at >= entry.count )
+			continue;
+
+		record->calls->table_put ( record->native, set->native, slot, at, seen ? seen->native : nullptr );
+
+		return true;
+
+	}
+
+	return false;
 
 }
 

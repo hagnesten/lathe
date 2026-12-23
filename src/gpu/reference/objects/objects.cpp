@@ -233,7 +233,31 @@ void* gpu::reference_set_make ( void* native, void* layout_object, const bind_na
 	made->layout = static_cast < reference_layout* > ( layout_object );
 	made->items.add ( items, count );
 
+	for ( int32_t e = 0; e < made->layout->desc.count; e++ ) {
+
+		const bind_entry& entry = made->layout->desc.entries [ e ];
+
+		if ( !bind_entry_table ( entry ) )
+			continue;
+
+		reference_shelf& table = made->tables.push ( reference_shelf ( ) );
+
+		table.slot = entry.slot;
+		table.views.fill ( entry.count, nullptr );
+
+	}
+
 	return made;
+
+}
+
+void gpu::reference_table_put ( void* native, void* set_object, int32_t slot, int32_t at, void* view_object ) {
+
+	( void ) native;
+
+	for ( reference_shelf& table : static_cast < reference_set* > ( set_object )->tables )
+		if ( table.slot == slot )
+			table.views [ at ] = static_cast < reference_view* > ( view_object );
 
 }
 

@@ -199,13 +199,47 @@ void gpu::reference_filter_of ( const sampler_desc& desc, shade::processor_filte
 
 }
 
+shade::processor_picture gpu::reference_picture_of ( int32_t set, int32_t slot, reference_picture_access& entry ) {
+
+	shade::processor_picture made;
+
+	made.set = set;
+	made.binding = slot;
+
+	if ( !entry.view )
+		return made;
+
+	const reference_view& view = *entry.view;
+	const texture_desc& texture = view.texture->desc;
+
+	made.width = reference_mip_size ( texture.width, view.desc.first_mip );
+	made.height = reference_mip_size ( texture.height, view.desc.first_mip );
+	made.depth = reference_mip_size ( texture.depth, view.desc.first_mip );
+	made.layers = view.desc.layers * texture.samples;
+	made.mips = view.desc.mips;
+	made.context = &entry;
+	made.read = reference_texel_read;
+	made.write = reference_texel_write;
+
+	return made;
+
+}
+
 void gpu::reference_bindings_fill ( reference_drawing& state, shade::processor_bindings& into, stock::list < reference_picture_access >& access ) {
 
 	int32_t pictures = 0;
 
-	for ( int32_t s = 0; s < 4; s++ )
-		if ( state.sets [ s ] )
-			pictures += state.sets [ s ]->items.count ( );
+	for ( int32_t s = 0; s < 4; s++ ) {
+
+		if ( !state.sets [ s ] )
+			continue;
+
+		pictures += state.sets [ s ]->items.count ( );
+
+		for ( const reference_shelf& table : state.sets [ s ]->tables )
+			pictures += table.views.count ( );
+
+	}
 
 	access.clear ( );
 	access.reserve ( pictures + 1 );
@@ -239,26 +273,15 @@ void gpu::reference_bindings_fill ( reference_drawing& state, shade::processor_b
 
 			} else {
 
-				reference_view* view = static_cast < reference_view* > ( item.view_object );
-				reference_picture_access& entry = access.push ( reference_picture_access { view } );
-				shade::processor_picture made;
-				const texture_desc& texture = view->texture->desc;
-
-				made.set = s;
-				made.binding = item.slot;
-				made.width = reference_mip_size ( texture.width, view->desc.first_mip );
-				made.height = reference_mip_size ( texture.height, view->desc.first_mip );
-				made.depth = reference_mip_size ( texture.depth, view->desc.first_mip );
-				made.layers = view->desc.layers * texture.samples;
-				made.mips = view->desc.mips;
-				made.context = &entry;
-				made.read = reference_texel_read;
-				made.write = reference_texel_write;
-				into.pictures.push ( made );
+				into.pictures.push ( reference_picture_of ( s, item.slot, access.push ( reference_picture_access { static_cast < reference_view* > ( item.view_object ) } ) ) );
 
 			}
 
 		}
+
+		for ( const reference_shelf& table : state.sets [ s ]->tables )
+			for ( reference_view* view : table.views )
+				into.pictures.push ( reference_picture_of ( s, table.slot, access.push ( reference_picture_access { view } ) ) );
 
 	}
 

@@ -238,6 +238,7 @@ void shade::processor_fetch ( processor_run& run, processor_lane& lane, const ui
 
 		out [ 0 ] = static_cast < uint32_t > ( variable );
 		out [ 1 ] = 0;
+		out [ 2 ] = pointer [ 1 ];
 
 		return;
 
@@ -333,6 +334,8 @@ void shade::processor_chain ( processor_run& run, processor_lane& lane, const ui
 
 				if ( plain )
 					out [ 1 ] += static_cast < uint32_t > ( index * processor_type_at ( module, shape.element ).words );
+				else if ( processor_type_at ( module, shape.element ).kind == processor_kind::IMAGE )
+					out [ 1 ] = static_cast < uint32_t > ( index );
 				else
 					out [ 1 ] += static_cast < uint32_t > ( index * shape.stride );
 

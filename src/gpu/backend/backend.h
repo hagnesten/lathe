@@ -90,6 +90,7 @@ namespace gpu {
 		void ( *layout_drop ) ( void* native, void* object ) = nullptr;
 		void* ( *set_make ) ( void* native, void* layout_object, const bind_native* items, int32_t count ) = nullptr;
 		void ( *set_drop ) ( void* native, void* object ) = nullptr;
+		void ( *table_put ) ( void* native, void* set_object, int32_t slot, int32_t at, void* view_object ) = nullptr;
 		void* ( *pipeline_make ) ( void* native, const pipeline_desc& desc, void* const* shaders, void* const* layouts, const char* name ) = nullptr;
 		void ( *pipeline_drop ) ( void* native, void* object ) = nullptr;
 		void ( *pass_begin ) ( void* native, void* list, const pass_native& pass ) = nullptr;

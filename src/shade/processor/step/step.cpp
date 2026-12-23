@@ -228,6 +228,7 @@ void shade::processor_image_step ( processor_run& run, int32_t lane_index, const
 
 		out [ 0 ] = processor_value ( run, lane, operand [ 2 ] ) [ 0 ];
 		out [ 1 ] = code == 86u ? processor_value ( run, lane, operand [ 3 ] ) [ 0 ] : 0u;
+		out [ 2 ] = processor_value ( run, lane, operand [ 2 ] ) [ 2 ];
 		lane.pc++;
 
 		return;
@@ -249,8 +250,21 @@ void shade::processor_image_step ( processor_run& run, int32_t lane_index, const
 
 	}
 
-	const processor_picture& picture = run.bound->pictures [ run.resource_of [ variable ] ];
-	const processor_type& shape = processor_type_at ( module, module.variables [ variable ].type );
+	const processor_type& held = processor_type_at ( module, module.variables [ variable ].type );
+	bool table = held.kind == processor_kind::ARRAY;
+	int32_t place_in = table ? static_cast < int32_t > ( handle [ 2 ] ) : 0;
+
+	if ( table && ( place_in < 0 || place_in >= held.count || !run.bound->pictures [ run.resource_of [ variable ] + place_in ].context ) ) {
+
+		processor_fail ( run, "a shader reads an empty place of a table", static_cast < uint32_t > ( place_in ) );
+		lane.done = true;
+
+		return;
+
+	}
+
+	const processor_picture& picture = run.bound->pictures [ run.resource_of [ variable ] + place_in ];
+	const processor_type& shape = table ? processor_type_at ( module, held.element ) : held;
 	processor_filter fallback;
 	const processor_filter* filter = &fallback;
 

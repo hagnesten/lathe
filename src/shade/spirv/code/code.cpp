@@ -129,6 +129,9 @@ uint32_t shade::emit_pointer_to ( emitter& out, node* of, uint32_t& storage ) {
 			else
 				out.code.op ( SPIRV_OP_ACCESS_CHAIN, emit_pointer_of ( out, storage, pointee ), made, base, at );
 
+			if ( of->of->kind == type_kind::TEXTURE )
+				out.notes.op ( SPIRV_OP_DECORATE, made, SPIRV_DECORATION_NON_UNIFORM );
+
 			return made;
 
 		}
@@ -854,6 +857,10 @@ uint32_t shade::emit_texture_call ( emitter& out, node* made ) {
 	uint32_t image = emit_value ( out, source );
 	uint32_t result_type = emit_type_of ( out, made->of, EMIT_PLAIN );
 	uint32_t result = emit_id ( out );
+	bool from_table = source->kind == node_kind::INDEX;
+
+	if ( from_table )
+		out.notes.op ( SPIRV_OP_DECORATE, image, SPIRV_DECORATION_NON_UNIFORM );
 
 	uint32_t given [ 4 ] = { };
 	uint32_t pair = 0;
@@ -866,6 +873,9 @@ uint32_t shade::emit_texture_call ( emitter& out, node* made ) {
 
 		pair = emit_id ( out );
 		out.code.op ( 86u, emit_sampled_image_type ( out, emit_type_of ( out, source->of, EMIT_PLAIN ) ), pair, image, given [ 0 ] );
+
+		if ( from_table )
+			out.notes.op ( SPIRV_OP_DECORATE, pair, SPIRV_DECORATION_NON_UNIFORM );
 
 	}
 

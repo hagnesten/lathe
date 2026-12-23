@@ -66,6 +66,8 @@ namespace gpu {
 
 	void reference_filter_of ( const sampler_desc& desc, shade::processor_filter& into );
 
+	shade::processor_picture reference_picture_of ( int32_t set, int32_t slot, reference_picture_access& entry );
+
 	void reference_bindings_fill ( reference_drawing& state, shade::processor_bindings& into, stock::list < reference_picture_access >& access );
 
 	void reference_attribute_read ( vertex_format kind, const uint8_t* bytes, int64_t room, uint32_t* out );

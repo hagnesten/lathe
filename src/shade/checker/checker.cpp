@@ -521,10 +521,6 @@ void shade::declare_fields ( checker& state, node* top, type& into ) {
 void shade::declare_resource ( checker& state, node* top ) {
 
 	const type* of = type_from ( state, top->first, nullptr );
-
-	if ( top->second )
-		fail ( *state.report, top->where, "arrays of resources are not supported" );
-
 	if ( of->kind != type_kind::BROKEN && !type_is_opaque ( of ) ) {
 
 		fail ( *state.report, top->where, "a variable outside functions must be a resource; use const for a constant" );
@@ -533,7 +529,28 @@ void shade::declare_resource ( checker& state, node* top ) {
 
 	}
 
-	variable* made = variable_new ( state, top->name, of, variable_kind::RESOURCE, top->where );
+	const type* holds = of;
+
+	if ( top->second && of->kind != type_kind::BROKEN ) {
+
+		int32_t count = array_size ( state, top->second );
+
+		if ( of->kind != type_kind::TEXTURE || top->second->next ) {
+
+			fail ( *state.report, top->where, "a table holds one row of textures, as in texture2d pictures [ 1024 ]" );
+
+			return;
+
+		}
+
+		if ( count <= 0 )
+			return;
+
+		holds = type_array ( state.types, of, count );
+
+	}
+
+	variable* made = variable_new ( state, top->name, holds, variable_kind::RESOURCE, top->where );
 
 	made->declared = top;
 	made->tag = frequency_named ( state, top->label, top->where );

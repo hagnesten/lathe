@@ -21,7 +21,13 @@ namespace gpu {
 
 	void vulkan_layout_drop ( void* native, void* object );
 
+	int32_t vulkan_table_places ( const bind_layout_desc& desc );
+
+	vulkan_descriptor_pool vulkan_table_pool ( vulkan_device_state& state, int32_t places );
+
 	void* vulkan_set_make ( void* native, void* layout_object, const bind_native* items, int32_t count );
+
+	void vulkan_table_put ( void* native, void* set_object, int32_t slot, int32_t at, void* view_object );
 
 	void vulkan_set_drop ( void* native, void* object );
 

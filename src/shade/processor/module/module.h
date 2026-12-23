@@ -5,7 +5,7 @@
 #include "stock/strings/text/text.h"
 
 #define PROCESSOR_POINTER_WORDS 5
-#define PROCESSOR_HANDLE_WORDS 2
+#define PROCESSOR_HANDLE_WORDS 3
 #define PROCESSOR_PARAMETERS_MOST 16
 #define PROCESSOR_COLUMN_OF_ROWS 0x2u
 #define PROCESSOR_ROW_MAJOR 0x1u
