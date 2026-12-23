@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "world/world/world.h"
 #include "workshop/actions/actions.h"
+#include "workshop/drafting/drafting.h"
 #include "workshop/figures/figures.h"
 #include "animation/skeletal/wiring/wiring.h"
 
@@ -37,6 +38,8 @@ namespace workshop {
 		animation::wiring made;
 
 	};
+
+	extern const draft_kind wiring_draft;
 
 	void wiring_register ( action_registry& registry );
 

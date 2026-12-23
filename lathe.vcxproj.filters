@@ -5140,6 +5140,9 @@
     <Filter Include="src\workshop\dolls">
       <UniqueIdentifier>{21728E47-3465-2EBA-CE93-504D550C6077}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\drafting">
+      <UniqueIdentifier>{85CDFEEA-4092-84D5-5C29-1F0B11C0F162}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\driving">
       <UniqueIdentifier>{C76BB225-1455-DB11-66E4-25AE4B7DCA37}</UniqueIdentifier>
     </Filter>
@@ -10385,6 +10388,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\dolls\dolls.cpp">
       <Filter>src\workshop\dolls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\drafting\drafting.cpp">
+      <Filter>src\workshop\drafting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\driving\driving.cpp">
       <Filter>src\workshop\driving</Filter>
@@ -15706,6 +15712,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\dolls\dolls.h">
       <Filter>src\workshop\dolls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\drafting\drafting.h">
+      <Filter>src\workshop\drafting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\driving\driving.h">
       <Filter>src\workshop\driving</Filter>

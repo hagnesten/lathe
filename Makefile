@@ -1577,6 +1577,7 @@ SOURCES = \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
 	src/workshop/dolls/dolls.cpp \
+	src/workshop/drafting/drafting.cpp \
 	src/workshop/driving/driving.cpp \
 	src/workshop/early/early.cpp \
 	src/workshop/echoing/echoing.cpp \
@@ -3365,6 +3366,7 @@ HEADERS = \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
 	src/workshop/dolls/dolls.h \
+	src/workshop/drafting/drafting.h \
 	src/workshop/driving/driving.h \
 	src/workshop/early/early.h \
 	src/workshop/echoing/echoing.h \

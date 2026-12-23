@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "world/world/world.h"
 #include "workshop/actions/actions.h"
+#include "workshop/drafting/drafting.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/stances/stances.h"
 
@@ -16,6 +17,8 @@ namespace workshop {
 		animation::stance_set made;
 
 	};
+
+	extern const draft_kind stances_draft;
 
 	void stances_register ( action_registry& registry );
 

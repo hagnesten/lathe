@@ -1,4 +1,5 @@
 #include "workshop/stances/stances.h"
+#include "workshop/drafting/drafting.h"
 #include "workshop/figures/figures.h"
 #include "workshop/journal/journal.h"
 #include "workshop/machining/machining.h"
@@ -12,10 +13,17 @@
 #include "play/characters/characters.h"
 #include "play/stances/stances.h"
 #include "world/cells/cells.h"
-#include "os/files/files/files.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
+
+constinit const workshop::draft_kind workshop::stances_draft = {
+	.noun = "stances file",
+	.maker = "stances_create",
+	.component = "stances_3d",
+	.field = "stances_3d.stances",
+	.size_most = STANCES_FILE_MOST
+};
 
 void workshop::stances_register ( action_registry& registry ) {
 
@@ -146,31 +154,10 @@ void workshop::stances_register ( action_registry& registry ) {
 
 bool workshop::stances_load ( const char* path, stances_edit& out, stock::text& why ) {
 
-	stock::list < uint8_t > bytes;
-
 	out = stances_edit ( );
-
-	if ( !path [ 0 ] ) {
-
-		why = stock::text ( "the stances file needs a path" );
-
-		return false;
-
-	}
-
 	out.path = stock::text ( path );
 
-	if ( os::file_load ( animation::shelf_full ( path ), bytes ) != os::file_error::NONE ) {
-
-		why = stock::writer ( ).add ( "there is no stances file at " ).add ( path ).add ( "; stances_create makes one" ).take ( );
-
-		return false;
-
-	}
-
-	out.before.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
-
-	return animation::stances_read ( out.before.get ( ), out.before.size ( ), out.made, why );
+	return drafting_load ( stances_draft, path, out.before, why ) && animation::stances_read ( out.before.get ( ), out.before.size ( ), out.made, why );
 
 }
 
@@ -184,12 +171,7 @@ bool workshop::stances_store ( action_context& at, stances_edit& edit, const cha
 	if ( !animation::stances_read ( after.get ( ), after.size ( ), again, out.message ) )
 		return false;
 
-	if ( after == edit.before || journal_file ( *at.doc, edit.path.get ( ), edit.before, after, machining_write, title ) )
-		return true;
-
-	out.message = at.doc->problem;
-
-	return false;
+	return drafting_store ( at, edit.path, edit.before, after, title, out );
 
 }
 
@@ -299,13 +281,8 @@ bool workshop::stances_create ( action_context& at, const action_values& given, 
 	world::entity one;
 	stock::text written;
 
-	if ( !path [ 0 ] || os::file_exists ( animation::shelf_full ( path ) ) ) {
-
-		out.message = path [ 0 ] ? stock::writer ( ).add ( "there is already a file at " ).add ( path ).take ( ) : stock::text ( "the stances file needs a path" );
-
+	if ( !drafting_free ( stances_draft, path, out ) )
 		return false;
-
-	}
 
 	if ( id && !stances_model ( at, given, one, out ) )
 		return false;
@@ -315,13 +292,8 @@ bool workshop::stances_create ( action_context& at, const action_values& given, 
 	if ( !machining_write ( stock::text ( path ), written, out.message ) )
 		return false;
 
-	if ( id && ( ( !world::world_has ( *at.doc->in, one, at.doc->in->types.stances_3d ) && !journal_add ( *at.doc, id, "stances_3d" ) ) || !journal_set ( *at.doc, id, "stances_3d.stances", actions_quoted ( stock::text ( path ) ).get ( ) ) ) ) {
-
-		out.message = at.doc->problem;
-
+	if ( id && !drafting_give ( at, stances_draft, path, id, world::world_has ( *at.doc->in, one, at.doc->in->types.stances_3d ), out ) )
 		return false;
-
-	}
 
 	out.value = stock::text ( path );
 	out.message = stock::writer ( ).add ( "wrote an empty stances file to " ).add ( path ).take ( );

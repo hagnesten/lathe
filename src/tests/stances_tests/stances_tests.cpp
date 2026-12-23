@@ -267,7 +267,13 @@ void tests::stance_actions_edit_the_file_and_undo ( check& report ) {
 	stock::text head = workshop::actions_quoted ( model->bones.joints [ FIGURE_HEAD ].name );
 	animation::pose wanted;
 	animation::pose posed = model->rest;
+	os::file large;
 
+	report.same ( figures_act ( made, "stance_add path=none.stances name=Lost" ).message, "there is no stances file at none.stances; stances_create makes one", "a missing file is said with the action that makes it" );
+	report.expect ( large.open ( animation::shelf_full ( "long.stances" ), os::file_mode::WRITE ) == os::file_error::NONE && large.truncate ( STANCES_FILE_MOST * 2 ) == os::file_error::NONE, "a file of 8 MB with nothing in it is made" );
+	large.close ( );
+	report.same ( figures_act ( made, "stance_add path=long.stances name=Lost" ).message, "long.stances is 8.0 MB; a stances file is at most 4.0 MB", "a file past the limit is refused with its size and the limit" );
+	report.same ( figures_act ( made, "stances_create path=long.stances" ).message, "there is already a file at long.stances", "and one that is there is not written over" );
 	animator_expected ( *model, "Run", 0.15f, wanted );
 	animation::stances_lay ( animation::shelf_stances_find ( model, "hero.stances" )->made.stances [ 0 ], model->bones, 1.0f, posed );
 	report.expect ( figures_pose_gap ( posed, wanted ) < 1.0e-4f, "a stance taken from a clip is the clip's pose at that time" );

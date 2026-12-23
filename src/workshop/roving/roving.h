@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
+#include "workshop/drafting/drafting.h"
 #include "animation/skeletal/roving/roving.h"
 
 #define ROVE_TRIED 1.4f
@@ -28,6 +29,8 @@ namespace workshop {
 		animation::roving made;
 
 	};
+
+	extern const draft_kind roving_draft;
 
 	void roving_register ( action_registry& registry );
 

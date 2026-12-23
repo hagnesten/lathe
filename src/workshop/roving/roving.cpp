@@ -1,12 +1,20 @@
 #include "workshop/roving/roving.h"
 #include "workshop/docking/docking.h"
+#include "workshop/drafting/drafting.h"
 #include "workshop/figures/figures.h"
 #include "workshop/journal/journal.h"
 #include "workshop/machining/machining.h"
 #include "workshop/rigging/rigging.h"
 #include "animation/skeletal/shelf/shelf.h"
-#include "os/files/files/files.h"
 #include "stock/strings/writer/writer.h"
+
+constinit const workshop::draft_kind workshop::roving_draft = {
+	.noun = "rove file",
+	.maker = "rove_create",
+	.component = "rove_3d",
+	.field = "rove_3d.rove",
+	.size_most = ROVING_FILE_MOST
+};
 
 void workshop::roving_register ( action_registry& registry ) {
 
@@ -109,31 +117,10 @@ void workshop::roving_register ( action_registry& registry ) {
 
 bool workshop::roving_load ( const char* path, roving_edit& out, stock::text& why ) {
 
-	stock::list < uint8_t > bytes;
-
 	out = roving_edit ( );
-
-	if ( !path [ 0 ] ) {
-
-		why = stock::text ( "the rove file needs a path" );
-
-		return false;
-
-	}
-
 	out.path = stock::text ( path );
 
-	if ( os::file_load ( animation::shelf_full ( path ), bytes ) != os::file_error::NONE ) {
-
-		why = stock::writer ( ).add ( "there is no rove file at " ).add ( path ).add ( "; rove_create makes one" ).take ( );
-
-		return false;
-
-	}
-
-	out.before.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
-
-	return animation::roving_read ( out.before.get ( ), out.before.size ( ), out.made, why );
+	return drafting_load ( roving_draft, path, out.before, why ) && animation::roving_read ( out.before.get ( ), out.before.size ( ), out.made, why );
 
 }
 
@@ -146,12 +133,7 @@ bool workshop::roving_store ( action_context& at, roving_edit& edit, const char*
 
 	animation::roving_write ( edit.made, after );
 
-	if ( after == edit.before || journal_file ( *at.doc, edit.path.get ( ), edit.before, after, machining_write, title ) )
-		return true;
-
-	out.message = at.doc->problem;
-
-	return false;
+	return drafting_store ( at, edit.path, edit.before, after, title, out );
 
 }
 
@@ -213,13 +195,8 @@ bool workshop::roving_create ( action_context& at, const action_values& given, a
 	animation::roving made;
 	stock::text written;
 
-	if ( !path [ 0 ] || os::file_exists ( animation::shelf_full ( path ) ) ) {
-
-		out.message = path [ 0 ] ? stock::writer ( ).add ( "there is already a file at " ).add ( path ).take ( ) : stock::text ( "the rove file needs a path" );
-
+	if ( !drafting_free ( roving_draft, path, out ) )
 		return false;
-
-	}
 
 	if ( !one.valid ( ) ) {
 
@@ -249,13 +226,8 @@ bool workshop::roving_create ( action_context& at, const action_values& given, a
 	if ( !machining_write ( stock::text ( path ), written, out.message ) )
 		return false;
 
-	if ( ( !world::world_has ( *at.doc->in, one, at.doc->in->types.rove_3d ) && !journal_add ( *at.doc, id, "rove_3d" ) ) || !journal_set ( *at.doc, id, "rove_3d.rove", actions_quoted ( stock::text ( path ) ).get ( ) ) ) {
-
-		out.message = at.doc->problem;
-
+	if ( !drafting_give ( at, roving_draft, path, id, world::world_has ( *at.doc->in, one, at.doc->in->types.rove_3d ), out ) )
 		return false;
-
-	}
 
 	out.value = stock::text ( path );
 	out.message = stock::writer ( ).add ( "listed " ).number ( made.clips.count ( ) ).add ( made.clips.count ( ) == 1 ? " clip in " : " clips in " ).add ( path ).take ( );
