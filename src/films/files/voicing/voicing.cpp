@@ -111,7 +111,7 @@ bool films::voicing_more ( voicing& of ) {
 void films::voicing_seek ( voicing& of, int64_t frame ) {
 
 	const stock::list < track_packet >& packets = of.of->packets;
-	double time = static_cast < double > ( frame ) / of.rate;
+	double time = static_cast < double > ( frame ) / of.rate + static_cast < double > ( of.of->delay ) * 1.0e-9;
 
 	while ( packets.back ( ).time <= time )
 		if ( !voicing_more ( of ) )
@@ -132,7 +132,6 @@ void films::voicing_seek ( voicing& of, int64_t frame ) {
 	}
 
 	of.ready.clear ( );
-	of.skipped = 0;
 
 	if ( of.of->codec == track_codec::VORBIS ) {
 
@@ -155,7 +154,8 @@ bool films::voicing_step ( voicing& of ) {
 			return false;
 
 	const track_packet& one = packets [ of.next++ ];
-	int64_t start = static_cast < int64_t > ( one.time * of.rate + 0.5 );
+	int64_t start = static_cast < int64_t > ( stock::floor ( ( one.time - static_cast < double > ( of.of->delay ) * 1.0e-9 ) * of.rate + 0.5 ) );
+	int64_t early = 0;
 
 	if ( one.size > FILM_PACKETS_MOST || !packets_load ( *of.from, one.at, one.size, of.bytes ) )
 		return true;
@@ -172,8 +172,20 @@ bool films::voicing_step ( voicing& of ) {
 	if ( count <= 0 )
 		return true;
 
-	if ( of.at < 0 )
+	if ( of.at < 0 ) {
+
+		if ( stock::abs ( static_cast < double > ( start ) ) <= VOICING_TICK * of.rate )
+			start = 0;
+
+		early = stock::max < int64_t > ( -start, 0 );
+
+		if ( early >= count )
+			return true;
+
+		start = stock::max < int64_t > ( start, 0 );
 		of.at = start;
+
+	}
 
 	int64_t end = of.at + of.ready.count ( ) / of.channels;
 	int64_t gap = start - end;
@@ -197,6 +209,7 @@ bool films::voicing_step ( voicing& of ) {
 	if ( of.of->codec == track_codec::WHOLE ) {
 
 		voicing_whole ( of );
+		voicing_cut ( of, early );
 
 		return true;
 
@@ -215,6 +228,8 @@ bool films::voicing_step ( voicing& of ) {
 			to [ i * of.channels ] = plane [ i ];
 
 	}
+
+	voicing_cut ( of, early );
 
 	return true;
 
@@ -242,6 +257,17 @@ void films::voicing_whole ( voicing& of ) {
 		of.ready.push ( stock::is_finite ( value ) ? value : 0.0f );
 
 	}
+
+}
+
+void films::voicing_cut ( voicing& of, int64_t frames ) {
+
+	int32_t gone = static_cast < int32_t > ( frames ) * of.channels;
+
+	for ( int32_t i = 0; gone > 0 && i + gone < of.ready.count ( ); i++ )
+		of.ready [ i ] = of.ready [ i + gone ];
+
+	of.ready.resize ( of.ready.count ( ) - gone );
 
 }
 

@@ -11,6 +11,7 @@
 #define VOICING_BYTES_MOST 0xffffff00ll
 #define VOICING_GAP 0.05
 #define VOICING_NEAR 48000
+#define VOICING_TICK 0.001
 #define VOICING_SETUPS 3
 
 namespace films {
@@ -27,7 +28,6 @@ namespace films {
 		int64_t frames = 0;
 		int32_t next = 0;
 		int64_t at = 0;
-		int64_t skipped = 0;
 		stock::list < float > ready;
 		stock::list < uint8_t > bytes;
 		uint8_t head [ VOICING_HEAD ] = { };
@@ -47,6 +47,8 @@ namespace films {
 	bool voicing_step ( voicing& of );
 
 	void voicing_whole ( voicing& of );
+
+	void voicing_cut ( voicing& of, int64_t frames );
 
 	bool voicing_reach ( voicing& of, int64_t frame );
 

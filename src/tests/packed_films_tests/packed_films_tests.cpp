@@ -400,6 +400,9 @@ void tests::coded_webm ( const coded_look& look, const coded_film& film, bool pl
 		coded_whole ( 0x83, 2, two );
 		coded_words ( 0x86, film.codec, two );
 
+		if ( film.delay > 0 )
+			coded_whole ( 0x56AA, static_cast < uint64_t > ( film.delay ) * 1000000000 / PACKED_FILMS_TESTS_RATE, two );
+
 		if ( !film.setup.empty ( ) )
 			coded_part ( 0x63A2, film.setup, two );
 
@@ -452,9 +455,11 @@ void tests::coded_webm ( const coded_look& look, const coded_film& film, bool pl
 
 	for ( int32_t i = 0; i < film.heard.count ( ); i++ ) {
 
+		int64_t moment = film.heard_at [ i ] * 1000000 / PACKED_FILMS_TESTS_RATE;
+
 		coded_big ( 0x1F43B67501ffffffull, 8, out );
 		coded_big ( 0xffffffffull, 4, out );
-		coded_whole ( 0xE7, static_cast < uint64_t > ( film.heard_at [ i ] * 1000000 / PACKED_FILMS_TESTS_RATE ), out );
+		coded_whole ( 0xE7, static_cast < uint64_t > ( film.coarse ? ( moment + 500 ) / 1000 * 1000 : moment ), out );
 		coded_block ( 2, 0, true, true, film.heard [ i ], out );
 
 	}
@@ -1041,6 +1046,67 @@ void tests::coded_films_are_heard ( check& report ) {
 
 }
 
+void tests::coded_films_start_their_sound_on_time ( check& report ) {
+
+	const int32_t delays [ 3 ] = { 128, 312, 2000 };
+	const int32_t skips [ 3 ] = { 0, 312, 2000 };
+	films_bench bench;
+	coded_film film;
+	sound::clip wanted;
+	stock::text why;
+
+	if ( !films_bench_start ( bench, report ) )
+		return;
+
+	coded_stream ( coded_looks [ 0 ], film.pictures );
+
+	bool fine = coded_vorbis_sound ( film, wanted, why );
+
+	if ( !report.expect ( fine, fine ? "a sound is packed" : why.get ( ) ) )
+		return;
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		coded_film late = film;
+		stock::list < uint8_t > bytes;
+		stock::list < float > left;
+		stock::list < float > right;
+		films::reader from;
+		float worst = 0.0f;
+
+		late.delay = delays [ k ];
+		late.coarse = k == 0;
+
+		for ( int32_t i = 1; k == 0 && i < late.heard_at.count ( ); i++ )
+			late.heard_at [ i ] += delays [ k ];
+
+		coded_webm ( coded_looks [ 0 ], late, false, bytes );
+		os::file_save ( stock::path_join ( bench.root, "late.webm" ), bytes );
+		fine = films::reader_open ( from, stock::path_join ( bench.root, "late.webm" ), 0.0, why );
+
+		if ( !report.expect ( fine && from.channels == 2, fine ? from.unheard.get ( ) : why.get ( ) ) )
+			return;
+
+		left.resize ( 6000 );
+		right.resize ( 6000 );
+
+		for ( int32_t turn = 0; turn < 2; turn++ ) {
+
+			float* planes [ 2 ] = { left.data ( ), right.data ( ) };
+
+			fine = fine && films::reader_sound ( from, 20000, planes, 3000 ) == 3000 && films::reader_sound ( from, 0, planes, 6000 ) == 6000;
+
+			for ( int32_t i = 0; i < 6000 && fine; i++ )
+				worst = stock::max ( worst, stock::max ( stock::abs ( left [ i ] - wanted.plane ( 0 ) [ skips [ k ] + i ] ), stock::abs ( right [ i ] - wanted.plane ( 1 ) [ skips [ k ] + i ] ) ) );
+
+		}
+
+		report.expect ( fine && worst < 0.0001f, stock::writer ( ).add ( "a delay of " ).number ( delays [ k ] ).add ( " samples is taken off, off by " ).fixed ( static_cast < double > ( worst ), 6 ).take ( ).get ( ) );
+
+	}
+
+}
+
 void tests::coded_films_name_what_they_cannot_read ( check& report ) {
 
 	const char* const names [ 4 ] = { "aac.webm", "opus.webm", "aac.mp4", "h264.mp4" };
@@ -1186,6 +1252,7 @@ void tests::packed_films_tests ( suite& into ) {
 	into.add ( "coded_films_play_from_every_container", coded_films_play_from_every_container );
 	into.add ( "coded_films_keep_what_is_clear", coded_films_keep_what_is_clear );
 	into.add ( "coded_films_are_heard", coded_films_are_heard );
+	into.add ( "coded_films_start_their_sound_on_time", coded_films_start_their_sound_on_time );
 	into.add ( "coded_films_name_what_they_cannot_read", coded_films_name_what_they_cannot_read );
 	into.add ( "coded_films_survive_damage", coded_films_survive_damage );
 

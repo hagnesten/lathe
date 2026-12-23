@@ -53,6 +53,8 @@ namespace tests {
 		stock::list < uint8_t > setup;
 		const char* codec = "";
 		int32_t channels = 0;
+		int32_t delay = 0;
+		bool coarse = false;
 		double length = 0.0;
 
 	};
@@ -118,6 +120,8 @@ namespace tests {
 	void coded_films_keep_what_is_clear ( check& report );
 
 	void coded_films_are_heard ( check& report );
+
+	void coded_films_start_their_sound_on_time ( check& report );
 
 	void coded_films_name_what_they_cannot_read ( check& report );
 
