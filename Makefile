@@ -652,6 +652,7 @@ SOURCES = \
 	src/image/palette/palette.cpp \
 	src/image/pcx/pcx.cpp \
 	src/image/pict/pict.cpp \
+	src/image/pict_shapes/pict_shapes.cpp \
 	src/image/picture/picture.cpp \
 	src/image/png/png.cpp \
 	src/image/pressed/pressed.cpp \
@@ -3069,6 +3070,7 @@ HEADERS = \
 	src/image/palette/palette.h \
 	src/image/pcx/pcx.h \
 	src/image/pict/pict.h \
+	src/image/pict_shapes/pict_shapes.h \
 	src/image/picture/picture.h \
 	src/image/png/png.h \
 	src/image/pressed/pressed.h \

@@ -1,20 +1,13 @@
 #include "image/pict/pict.h"
+#include "image/convert/convert.h"
+#include "image/jpeg/jpeg.h"
+#include "image/png/png.h"
 #include "image/runs/runs.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
-int32_t image::pict_box::wide ( ) const {
-
-	return right - left;
-
-}
-
-int32_t image::pict_box::high ( ) const {
-
-	return bottom - top;
-
-}
 
 const uint8_t* image::pict_file::take ( int64_t bytes ) {
 
@@ -45,6 +38,14 @@ int64_t image::pict_file::length ( ) {
 	const uint8_t* from = take ( 4 );
 
 	return from ? stock::read_be32 ( from ) : 0;
+
+}
+
+int32_t image::pict_file::small ( ) {
+
+	const uint8_t* from = take ( 1 );
+
+	return from ? static_cast < int8_t > ( *from ) : 0;
 
 }
 
@@ -182,19 +183,11 @@ void image::pict_colors ( pict_file& file, pict_pixels& out ) {
 
 }
 
-image::status image::pict_head ( pict_file& file, int32_t code, pict_pixels& out ) {
-
-	bool shaped = code == 0x91 || code == 0x99 || code == 0x9B;
-
-	out.direct = code >= 0x9A;
-	out.packed = code >= 0x98;
-
-	if ( out.direct )
-		file.take ( 4 );
+bool image::pict_map ( pict_file& file, bool colored, pict_pixels& out ) {
 
 	int32_t line = file.word ( );
-	bool colored = out.direct || ( line & 0x8000 ) != 0;
 
+	colored = colored || ( line & 0x8000 ) != 0;
 	out.line = line & 0x3FFF;
 	out.bounds = file.box ( );
 
@@ -216,7 +209,23 @@ image::status image::pict_head ( pict_file& file, int32_t code, pict_pixels& out
 		for ( int32_t k = 0; k < 3; k++ )
 			out.colors [ k ] = 255;
 
+	return !file.broken;
+
+}
+
+image::status image::pict_head ( pict_file& file, int32_t code, pict_pixels& out ) {
+
+	bool shaped = code == 0x91 || code == 0x99 || code == 0x9B;
+
+	out.direct = code >= 0x9A;
+	out.packed = code >= 0x98;
+
+	if ( out.direct )
+		file.take ( 4 );
+
+	pict_map ( file, out.direct, out );
 	out.from = file.box ( );
+
 	out.to = file.box ( );
 	file.take ( 2 );
 
@@ -382,7 +391,9 @@ image::status image::pict_draw ( pict_file& file, int32_t code ) {
 	if ( fine == status::OK )
 		fine = pict_canvas ( file, pixels );
 
-	if ( fine != status::OK )
+	file.found = file.looking;
+
+	if ( fine != status::OK || file.found )
 		return fine;
 
 	file.drawn += file.work.bytes ( ) / 4;
@@ -403,6 +414,383 @@ image::status image::pict_draw ( pict_file& file, int32_t code ) {
 
 }
 
+image::status image::pict_run ( pict_file& file ) {
+
+	while ( !file.found || !file.looking ) {
+
+		if ( file.second && ( file.at & 1 ) != 0 )
+			file.take ( 1 );
+
+		const uint8_t* byte = file.second ? nullptr : file.take ( 1 );
+		int32_t code = file.second ? file.word ( ) : byte ? *byte : 0;
+		bool pixels = code == 0x90 || code == 0x91 || ( code >= 0x98 && code <= 0x9B );
+		status fine = status::OK;
+
+		if ( file.broken )
+			return status::TRUNCATED;
+
+		if ( code == 0xFF )
+			break;
+
+		if ( pixels )
+			fine = pict_draw ( file, code );
+		else if ( code == PICT_CODED )
+			fine = pict_coded ( file );
+		else if ( pict_shape_is ( code ) )
+			fine = pict_shape_draw ( file, code );
+		else if ( !pict_state ( file, code ) && !pict_skip ( file, code ) )
+			fine = status::UNSUPPORTED;
+
+		if ( file.broken )
+			return status::TRUNCATED;
+
+		if ( fine != status::OK )
+			return fine;
+
+	}
+
+	return status::OK;
+
+}
+
+bool image::pict_state ( pict_file& file, int32_t code ) {
+
+	pict_pen& pen = file.pen;
+
+	if ( code == 0x01 ) {
+
+		int64_t size = file.word ( ) - 2ll;
+		const uint8_t* from = file.take ( size );
+
+		pen.clipped = true;
+		file.broken = file.broken || !pict_region_read ( from, size, pen.clip );
+
+	} else if ( code == 0x02 || code == 0x09 || code == 0x0A ) {
+
+		pict_pattern& pattern = code == 0x02 ? pen.behind : code == 0x09 ? pen.drawn : pen.filled;
+
+		pattern = pict_pattern ( );
+
+		if ( const uint8_t* bits = file.take ( PICT_PATTERN ) )
+			stock::bytes_copy ( pattern.bits, bits, PICT_PATTERN );
+
+	} else if ( code >= 0x12 && code <= 0x14 ) {
+
+		if ( !pict_pattern_read ( file, code == 0x12 ? pen.behind : code == 0x13 ? pen.drawn : pen.filled ) )
+			file.broken = true;
+
+	} else if ( code == 0x07 ) {
+
+		pen.high = static_cast < int16_t > ( file.word ( ) );
+		pen.wide = static_cast < int16_t > ( file.word ( ) );
+
+	} else if ( code == 0x08 ) {
+
+		pen.mode = file.word ( );
+
+	} else if ( code == 0x0B ) {
+
+		pen.oval_high = static_cast < int16_t > ( file.word ( ) );
+		pen.oval_wide = static_cast < int16_t > ( file.word ( ) );
+
+	} else if ( code == 0x0E || code == 0x0F ) {
+
+		pict_color_old ( static_cast < int32_t > ( file.length ( ) & 0xFFFF ), code == 0x0E ? pen.front : pen.back );
+
+	} else if ( code == 0x1A || code == 0x1B ) {
+
+		const uint8_t* color = file.take ( 6 );
+
+		for ( int32_t k = 0; color && k < 3; k++ )
+			( code == 0x1A ? pen.front : pen.back ) [ k ] = color [ k * 2 ];
+
+	} else {
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool image::pict_pattern_read ( pict_file& file, pict_pattern& out ) {
+
+	int32_t kind = file.word ( );
+	const uint8_t* bits = file.take ( PICT_PATTERN );
+
+	out = pict_pattern ( );
+
+	if ( !bits )
+		return false;
+
+	stock::bytes_copy ( out.bits, bits, PICT_PATTERN );
+
+	if ( kind == 0 )
+		return true;
+
+	if ( kind == 2 ) {
+
+		const uint8_t* color = file.take ( 6 );
+
+		out.wide = 1;
+		out.high = 1;
+
+		for ( int32_t k = 0; color && k < 3; k++ )
+			out.colors.push ( color [ k * 2 ] );
+
+		return color != nullptr;
+
+	}
+
+	pict_pixels pixels;
+
+	pixels.packed = true;
+
+	if ( kind != 1 || !pict_map ( file, true, pixels ) || pixels.bounds.wide ( ) <= 0 || pixels.bounds.high ( ) <= 0 || pixels.bounds.wide ( ) > PICT_TILE_MOST || pixels.bounds.high ( ) > PICT_TILE_MOST )
+		return false;
+
+	if ( ( pixels.bits != 1 && pixels.bits != 2 && pixels.bits != 4 && pixels.bits != 8 ) || pixels.line * 8 < pixels.bounds.wide ( ) * pixels.bits )
+		return false;
+
+	out.wide = pixels.bounds.wide ( );
+	out.high = pixels.bounds.high ( );
+
+	for ( int32_t y = 0; y < out.high; y++ ) {
+
+		if ( !pict_row ( file, pixels ) )
+			return false;
+
+		for ( int32_t x = 0; x < out.wide; x++ ) {
+
+			uint8_t color [ 4 ] = { };
+
+			pict_color ( pixels, x, color );
+			out.colors.add ( color, 3 );
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool image::pict_shape_is ( int32_t code ) {
+
+	return ( code >= 0x20 && code <= 0x23 ) || ( code >= 0x30 && code < 0x90 && ( code & 7 ) <= static_cast < int32_t > ( pict_verb::FILL ) );
+
+}
+
+image::status image::pict_shape_draw ( pict_file& file, int32_t code ) {
+
+	bool line = code < 0x30;
+	pict_verb verb = line ? pict_verb::PAINT : static_cast < pict_verb > ( code & 7 );
+
+	if ( line )
+		pict_line ( file, code );
+	else
+		pict_figure ( file, code );
+
+	if ( file.broken || file.looking )
+		return file.broken ? status::TRUNCATED : status::OK;
+
+	pict_pixels whole;
+
+	whole.from = file.frame;
+	whole.to = file.frame;
+
+	status fine = pict_canvas ( file, whole );
+
+	if ( fine != status::OK )
+		return fine;
+
+	file.drawn += pict_paint ( file.work, file.frame, file.pen, line ? file.line : file.last, verb, PICT_MOST_DRAWN - file.drawn );
+
+	return file.drawn > PICT_MOST_DRAWN ? status::TOO_LARGE : status::OK;
+
+}
+
+void image::pict_line ( pict_file& file, int32_t code ) {
+
+	pict_pen& pen = file.pen;
+
+	if ( ( code & 1 ) == 0 ) {
+
+		pen.y = static_cast < int16_t > ( file.word ( ) );
+		pen.x = static_cast < int16_t > ( file.word ( ) );
+
+	}
+
+	file.line.kind = pict_kind::LINE;
+	file.line.box = pict_box { pen.y, pen.x, pen.y, pen.x };
+
+	if ( code < 0x22 ) {
+
+		pen.y = static_cast < int16_t > ( file.word ( ) );
+		pen.x = static_cast < int16_t > ( file.word ( ) );
+
+	} else {
+
+		pen.x = stock::clamp ( pen.x + file.small ( ), -32768, 32767 );
+		pen.y = stock::clamp ( pen.y + file.small ( ), -32768, 32767 );
+
+	}
+
+	file.line.box.bottom = pen.y;
+	file.line.box.right = pen.x;
+
+}
+
+void image::pict_figure ( pict_file& file, int32_t code ) {
+
+	const pict_kind kinds [ 6 ] = { pict_kind::BOX, pict_kind::ROUND, pict_kind::OVAL, pict_kind::ARC, pict_kind::POLYGON, pict_kind::REGION };
+	pict_shape& shape = file.last;
+	bool again = ( code & 8 ) != 0;
+
+	shape.kind = kinds [ ( code >> 4 ) - 3 ];
+	shape.oval_wide = stock::max ( file.pen.oval_wide, 0 );
+	shape.oval_high = stock::max ( file.pen.oval_high, 0 );
+
+	if ( shape.kind == pict_kind::POLYGON || shape.kind == pict_kind::REGION ) {
+
+		if ( again )
+			return;
+
+		int64_t size = file.word ( ) - 2ll;
+		const uint8_t* from = file.take ( size );
+
+		if ( !from )
+			return;
+
+		if ( shape.kind == pict_kind::REGION ) {
+
+			file.broken = !pict_region_read ( from, size, shape.region );
+
+			return;
+
+		}
+
+		shape.points.clear ( );
+		shape.outline = pict_box ( );
+
+		for ( int64_t at = 8; at + 4 <= size; at += 4 ) {
+
+			int32_t y = static_cast < int16_t > ( stock::read_be16 ( from + at ) );
+			int32_t x = static_cast < int16_t > ( stock::read_be16 ( from + at + 2 ) );
+			bool first = shape.points.empty ( );
+
+			shape.outline.top = first ? y : stock::min ( shape.outline.top, y );
+			shape.outline.left = first ? x : stock::min ( shape.outline.left, x );
+			shape.outline.bottom = first ? y : stock::max ( shape.outline.bottom, y );
+			shape.outline.right = first ? x : stock::max ( shape.outline.right, x );
+			shape.points.push ( y );
+			shape.points.push ( x );
+
+		}
+
+		return;
+
+	}
+
+	if ( !again )
+		shape.box = file.box ( );
+
+	if ( shape.kind == pict_kind::ARC ) {
+
+		shape.start = static_cast < int16_t > ( file.word ( ) );
+		shape.turn = static_cast < int16_t > ( file.word ( ) );
+
+	}
+
+}
+
+image::status image::pict_coded ( pict_file& file ) {
+
+	int64_t size = file.length ( );
+	const uint8_t* from = file.take ( size );
+
+	if ( !from )
+		return status::TRUNCATED;
+
+	if ( size < PICT_CODED_HEAD )
+		return status::BAD_HEADER;
+
+	int64_t line = PICT_CODED_HEAD + static_cast < int64_t > ( stock::read_be32 ( from + 64 ) );
+
+	if ( stock::read_be32 ( from + 38 ) != 0 || stock::read_be32 ( from + 6 ) != 0 || stock::read_be32 ( from + 14 ) != 0 )
+		return status::OK;
+
+	if ( line + PICT_CODED_LINE > size || stock::read_be32 ( from + line ) < PICT_CODED_LINE || stock::read_be32 ( from + line ) > size - line )
+		return status::BAD_HEADER;
+
+	int64_t data = line + stock::read_be32 ( from + line );
+	bool jpeg = stock::bytes_equal ( from + line + 4, "jpeg", 4 );
+	picture coded;
+	picture plain;
+
+	if ( !jpeg && !stock::bytes_equal ( from + line + 4, "png ", 4 ) )
+		return status::OK;
+
+	status fine = ( jpeg ? jpeg_read : png_read ) ( from + data, size - data, coded );
+
+	if ( fine == status::OK && !convert ( coded, layout::RGB8, plain ) )
+		fine = status::NO_MEMORY;
+
+	if ( fine != status::OK )
+		return fine;
+
+	pict_pixels pixels;
+	double across = static_cast < int32_t > ( stock::read_be32 ( from + 2 ) ) / 65536.0;
+	double down = static_cast < int32_t > ( stock::read_be32 ( from + 18 ) ) / 65536.0;
+	double left = static_cast < int32_t > ( stock::read_be32 ( from + 26 ) ) / 65536.0;
+	double top = static_cast < int32_t > ( stock::read_be32 ( from + 30 ) ) / 65536.0;
+	const int32_t sides [ 4 ] = { static_cast < int16_t > ( stock::read_be16 ( from + 52 ) ), static_cast < int16_t > ( stock::read_be16 ( from + 54 ) ), static_cast < int16_t > ( stock::read_be16 ( from + 56 ) ), static_cast < int16_t > ( stock::read_be16 ( from + 58 ) ) };
+
+	pixels.direct = true;
+	pixels.bits = 32;
+	pixels.packing = 2;
+	pixels.bounds = pict_box { 0, 0, plain.height, plain.width };
+	pixels.from = pict_box { sides [ 0 ], sides [ 1 ], sides [ 2 ], sides [ 3 ] };
+
+	if ( pixels.from.wide ( ) <= 0 || pixels.from.high ( ) <= 0 )
+		pixels.from = pixels.bounds;
+
+	pixels.to.left = pict_near ( pixels.from.left * across + left );
+	pixels.to.top = pict_near ( pixels.from.top * down + top );
+	pixels.to.right = pict_near ( pixels.from.right * across + left );
+	pixels.to.bottom = pict_near ( pixels.from.bottom * down + top );
+
+	if ( pixels.to.wide ( ) <= 0 || pixels.to.high ( ) <= 0 )
+		return status::BAD_HEADER;
+
+	fine = pict_canvas ( file, pixels );
+	file.found = file.looking;
+	file.drawn += file.work.bytes ( ) / 4;
+
+	if ( fine != status::OK || file.found )
+		return fine;
+
+	if ( file.drawn > PICT_MOST_DRAWN )
+		return status::TOO_LARGE;
+
+	for ( int32_t y = 0; y < plain.height; y++ ) {
+
+		pixels.row.clear ( );
+		pixels.row.add ( plain.row ( y ), plain.width * 3 );
+		pict_put ( file, pixels, y );
+
+	}
+
+	return status::OK;
+
+}
+
+int32_t image::pict_near ( double value ) {
+
+	return static_cast < int32_t > ( stock::floor ( stock::clamp ( value, -PICT_FAR, PICT_FAR ) + 0.5 ) );
+
+}
 image::status image::pict_read ( const uint8_t* bytes, int64_t size, picture& into ) {
 
 	pict_file file;
@@ -425,27 +813,23 @@ image::status image::pict_read ( const uint8_t* bytes, int64_t size, picture& in
 	if ( file.frame.wide ( ) <= 0 || file.frame.high ( ) <= 0 )
 		return status::BAD_HEADER;
 
-	for ( ; ; ) {
+	int64_t start = file.at;
 
-		if ( file.second && ( file.at & 1 ) != 0 )
-			file.take ( 1 );
+	file.looking = true;
 
-		const uint8_t* byte = file.second ? nullptr : file.take ( 1 );
-		int32_t code = file.second ? file.word ( ) : byte ? *byte : 0;
+	status fine = pict_run ( file );
 
-		if ( file.broken )
-			return status::TRUNCATED;
+	if ( fine != status::OK )
+		return fine;
 
-		if ( code == 0xFF )
-			break;
+	file.at = start;
+	file.looking = false;
+	file.last = pict_shape ( );
+	file.pen = pict_pen ( );
+	fine = pict_run ( file );
 
-		bool pixels = code == 0x90 || code == 0x91 || ( code >= 0x98 && code <= 0x9B );
-		status fine = pixels ? pict_draw ( file, code ) : pict_skip ( file, code ) ? status::OK : file.broken ? status::TRUNCATED : status::UNSUPPORTED;
-
-		if ( fine != status::OK )
-			return fine;
-
-	}
+	if ( fine != status::OK )
+		return fine;
 
 	if ( file.work.empty ( ) )
 		return status::UNSUPPORTED;

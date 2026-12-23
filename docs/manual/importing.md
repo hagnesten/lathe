@@ -156,7 +156,7 @@ Pick **Checks** in the Output view and press the check mark beside it to look th
 | Check | Finds | At first |
 | --- | --- | --- |
 | Missing files (`missing`) | A scene, map, model or code that names a file that is not there | Say so |
-| Damaged files (`unreadable`) | A picture, model, sound, font or map that does not open, and why | Say so |
+| Damaged files (`unreadable`) | A picture, model, sound, film, font, map, table or light profile that does not open, and why | Say so |
 | Capital letters (`letters`) | A file named with other capital letters than its own; Windows finds it, Linux does not | Say so |
 | Copies (`copies`) | Two files of one kind that hold the same bytes | Off |
 | Use of parts (`parts`) | A file outside a [part of the game](ship.md#parts) that uses one inside it, which a player may not have | Say so |
@@ -219,7 +219,7 @@ These are read anywhere a picture is.
 | TIFF (`.tif`, `.tiff`) | 1 to 32 bits a sample, and 16, 24, 32 and 64-bit floats; gray, RGB, palette, CMYK and YCbCr, with alpha; strips or tiles, channels together or apart; LZW, Deflate, PackBits, JPEG and fax packing (modified Huffman, Group 3 and Group 4); either byte order, and BigTIFF. The first page is used |
 | IFF (`.iff`, `.ilbm`, `.lbm`) | Amiga and Deluxe Paint pictures of 1 to 8, 24 and 32 planes, half-bright and hold-and-modify, with a mask or a clear color |
 | PCX (`.pcx`) | 1 to 8 bits with a palette, and 24 and 32-bit color |
-| PICT (`.pict`, `.pct`, `.pic`) | The pictures inside the drawing, in 1 to 8, 16 and 32 bits. Lines, shapes and text are not drawn, and a file that holds only those is refused |
+| PICT (`.pict`, `.pct`, `.pic`) | The pictures inside the drawing, in 1 to 8, 16 and 32 bits or packed by QuickTime as JPEG or PNG, and its lines, boxes, ovals, arcs, polygons and regions with their patterns, colors and clip. A drawing without a picture opens at one pixel a point. Text is not drawn |
 
 Four-ink pictures, JPEG and TIFF, take their colors from the ICC profile in the file, for paper that looks white on screen. Without a profile the inks are mixed plainly, so the colors are close but not exact. Profiles of RGB pictures are not used: their numbers are taken as sRGB.
 

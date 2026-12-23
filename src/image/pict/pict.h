@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "image/picture/picture.h"
+#include "image/pict_shapes/pict_shapes.h"
 
 #define PICT_LEAD 512
 #define PICT_HEAD 14
@@ -16,21 +17,14 @@
 #define PICT_THIN 8
 #define PICT_MOST_PIXELS 67108864ll
 #define PICT_MOST_DRAWN 1073741824ll
+#define PICT_CODED 0x8200
+#define PICT_CODED_HEAD 68
+#define PICT_CODED_LINE 86
+#define PICT_FAR 1000000.0
+#define PICT_TILE_MOST 256
 
 namespace image {
 
-	struct pict_box {
-
-		int32_t top = 0;
-		int32_t left = 0;
-		int32_t bottom = 0;
-		int32_t right = 0;
-
-		int32_t wide ( ) const;
-
-		int32_t high ( ) const;
-
-	};
 
 	struct pict_file {
 
@@ -39,8 +33,13 @@ namespace image {
 		int64_t at = 0;
 		bool second = false;
 		bool broken = false;
+		bool looking = false;
+		bool found = false;
 		int64_t drawn = 0;
 		pict_box frame;
+		pict_pen pen;
+		pict_shape line;
+		pict_shape last;
 		picture work;
 
 		const uint8_t* take ( int64_t bytes );
@@ -48,6 +47,8 @@ namespace image {
 		int32_t word ( );
 
 		int64_t length ( );
+
+		int32_t small ( );
 
 		pict_box box ( );
 
@@ -75,6 +76,8 @@ namespace image {
 
 	status pict_read ( const uint8_t* bytes, int64_t size, picture& into );
 
+	status pict_run ( pict_file& file );
+
 	int32_t pict_room ( int32_t code, bool second );
 
 	bool pict_skip ( pict_file& file, int32_t code );
@@ -82,6 +85,8 @@ namespace image {
 	status pict_draw ( pict_file& file, int32_t code );
 
 	status pict_head ( pict_file& file, int32_t code, pict_pixels& out );
+
+	bool pict_map ( pict_file& file, bool colored, pict_pixels& out );
 
 	void pict_colors ( pict_file& file, pict_pixels& out );
 
@@ -92,5 +97,21 @@ namespace image {
 	void pict_color ( const pict_pixels& pixels, int32_t x, uint8_t out [ 4 ] );
 
 	void pict_put ( pict_file& file, const pict_pixels& pixels, int32_t y );
+
+	bool pict_state ( pict_file& file, int32_t code );
+
+	bool pict_pattern_read ( pict_file& file, pict_pattern& out );
+
+	bool pict_shape_is ( int32_t code );
+
+	status pict_shape_draw ( pict_file& file, int32_t code );
+
+	void pict_line ( pict_file& file, int32_t code );
+
+	void pict_figure ( pict_file& file, int32_t code );
+
+	status pict_coded ( pict_file& file );
+
+	int32_t pict_near ( double value );
 
 }

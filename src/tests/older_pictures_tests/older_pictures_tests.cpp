@@ -5,6 +5,7 @@
 #include "image/output/output.h"
 #include "image/pcx/pcx.h"
 #include "image/pict/pict.h"
+#include "image/png/png.h"
 #include "stock/essentials/endian/endian.h"
 
 void tests::pcx_put ( stock::list < uint8_t >& into, int32_t bits, int32_t planes, int32_t width, int32_t height, int32_t line ) {
@@ -288,6 +289,144 @@ void tests::pict_reads_the_pictures_inside ( check& report ) {
 
 }
 
+void tests::pict_put_shape ( stock::list < uint8_t >& into, int32_t code, int32_t top, int32_t left, int32_t bottom, int32_t right ) {
+
+	image::put_be16 ( into, static_cast < uint32_t > ( code ) );
+	pict_put_box ( into, top + 10, left + 20, bottom + 10, right + 20 );
+
+}
+
+bool tests::pict_shows ( const image::picture& made, int32_t from, const char* rows ) {
+
+	bool same = true;
+
+	for ( int32_t i = 0; rows [ i ] != 0; i++ )
+		same = same && made.row ( from + i / 8 ) [ i % 8 * 4 + 1 ] == ( rows [ i ] == '#' ? 0 : rows [ i ] == '+' ? 128 : 255 );
+
+	return same;
+
+}
+
+void tests::pict_put_drawing ( stock::list < uint8_t >& into ) {
+
+	const int32_t corners [ 8 ] = { 34, 20, 34, 28, 42, 20, 34, 20 };
+	const uint32_t region [ 15 ] = { 48, 21, 27, PICT_REGION_END, 50, 23, 25, PICT_REGION_END, 52, 21, 23, 25, 27, PICT_REGION_END, PICT_REGION_END };
+
+	pict_put_head ( into, 8, 48 );
+	pict_put_shape ( into, 0x30, 0, 0, 8, 8 );
+	image::put_be16 ( into, 0x1A );
+	image::put_be16 ( into, 0x8080 );
+	image::put_be16 ( into, 0x8080 );
+	image::put_be16 ( into, 0x8080 );
+	pict_put_shape ( into, 0x31, 2, 2, 4, 6 );
+	image::put_be16 ( into, 0x3B );
+	image::put_be16 ( into, 0x3A );
+	image::put_be16 ( into, 0x0E );
+	image::put_be32 ( into, 33 );
+	image::put_be16 ( into, 0x20 );
+	image::put_be16 ( into, 12 );
+	image::put_be16 ( into, 21 );
+	image::put_be16 ( into, 16 );
+	image::put_be16 ( into, 25 );
+	pict_put_shape ( into, 0x51, 8, 0, 16, 8 );
+	pict_put_shape ( into, 0x61, 16, 0, 24, 8 );
+	image::put_be16 ( into, 0 );
+	image::put_be16 ( into, 90 );
+	image::put_be16 ( into, 0x71 );
+	image::put_be16 ( into, 26 );
+	pict_put_box ( into, 34, 20, 42, 28 );
+
+	for ( int32_t one : corners )
+		image::put_be16 ( into, static_cast < uint32_t > ( one ) );
+
+	image::put_be16 ( into, 0x09 );
+	image::put_be32 ( into, 0xAA55AA55 );
+	image::put_be32 ( into, 0xAA55AA55 );
+	pict_put_shape ( into, 0x31, 32, 0, 34, 8 );
+	image::put_be16 ( into, 0x09 );
+	image::put_be32 ( into, 0xFFFFFFFF );
+	image::put_be32 ( into, 0xFFFFFFFF );
+	image::put_be16 ( into, 0x81 );
+	image::put_be16 ( into, 40 );
+	pict_put_box ( into, 48, 21, 52, 27 );
+
+	for ( uint32_t one : region )
+		image::put_be16 ( into, one );
+	image::put_be16 ( into, 0x01 );
+	image::put_be16 ( into, 10 );
+	pict_put_box ( into, 54, 20, 56, 24 );
+	pict_put_shape ( into, 0x31, 42, 0, 48, 8 );
+	image::put_be16 ( into, 0xFF );
+
+}
+
+void tests::pict_draws_shapes ( check& report ) {
+
+	stock::list < uint8_t > file;
+	image::picture made;
+
+	pict_put_drawing ( file );
+
+	if ( !report.expect ( image::pict_read ( file.data ( ), file.count ( ), made ) == image::status::OK && made.width == 8 && made.height == 48, "a drawing without a picture opens at one pixel a point" ) )
+		return;
+
+	report.expect ( pict_shows ( made, 0, "#########......###.....##.#....##..#...##...#..##....#.#########" ), "a frame, a box turned over and wiped, and a line" );
+	report.expect ( pict_shows ( made, 8, "..####...######.################################.######...####.." ), "an oval" );
+	report.expect ( pict_shows ( made, 16, "....##......###.....####....####................................" ), "a quarter of a pie" );
+	report.expect ( pict_shows ( made, 24, "#######.######..#####...####....###.....##......#..............." ), "a polygon" );
+	report.expect ( pict_shows ( made, 32, "#.#.#.#..#.#.#.#" ), "a pattern" );
+	report.expect ( pict_shows ( made, 38, ".######..######..##..##..##..##." ), "a region with a gap" );
+	report.expect ( pict_shows ( made, 42, "................####....####...................." ), "and nothing outside the clip" );
+
+}
+
+void tests::pict_reads_coded_pictures ( check& report ) {
+
+	stock::list < uint8_t > file;
+	stock::list < uint8_t > coded;
+	image::picture source;
+	image::picture made;
+
+	source.create ( 6, 4, image::layout::RGB8 );
+
+	for ( int32_t i = 0; i < 72; i++ )
+		source.pixels [ i ] = static_cast < uint8_t > ( i * 3 );
+
+	image::png_write ( source, coded );
+	pict_put_head ( file, 3, 2 );
+	image::put_be16 ( file, PICT_CODED );
+	image::put_be32 ( file, static_cast < uint32_t > ( PICT_CODED_HEAD + PICT_CODED_LINE + coded.count ( ) ) );
+	image::put_be16 ( file, 0 );
+	image::put_be32 ( file, 0x8000 );
+	image::put_zeros ( file, 12 );
+	image::put_be32 ( file, 0x8000 );
+	image::put_zeros ( file, 4 );
+	image::put_be32 ( file, 20 << 16 );
+	image::put_be32 ( file, 10 << 16 );
+	image::put_be32 ( file, 0x40000000 );
+	image::put_zeros ( file, 14 );
+	pict_put_box ( file, 0, 0, 4, 6 );
+	image::put_zeros ( file, 8 );
+	image::put_be32 ( file, PICT_CODED_LINE );
+	image::put_bytes ( file, "png ", 4 );
+	image::put_zeros ( file, 78 );
+	file.add ( coded.data ( ), coded.count ( ) );
+
+	if ( ( file.count ( ) - PICT_LEAD ) % 2 != 0 )
+		image::put8 ( file, 0 );
+
+	image::put_be16 ( file, 0xFF );
+
+	bool same = image::pict_read ( file.data ( ), file.count ( ), made ) == image::status::OK && made.width == 6 && made.height == 4;
+
+	for ( int32_t i = 0; same && i < 24; i++ )
+		same = image_files_pixel ( made, i % 6, i / 6, i * 9, i * 9 + 3, i * 9 + 6, 255 );
+
+	report.expect ( same, "a PNG packed by QuickTime, at its own size" );
+	report.expect ( image_files_survive_damage ( file, image::pict_read, 84 ), "and it can be damaged" );
+
+}
+
 void tests::older_pictures_survive_damage ( check& report ) {
 
 	stock::list < uint8_t > file;
@@ -310,6 +449,8 @@ void tests::older_pictures_survive_damage ( check& report ) {
 	report.expect ( image_files_survive_damage ( file, image::iff_read, 82 ), "nor does an IFF file" );
 	pict_put_two_bands ( file );
 	report.expect ( image_files_survive_damage ( file, image::pict_read, 83 ), "nor does a PICT file" );
+	pict_put_drawing ( file );
+	report.expect ( image_files_survive_damage ( file, image::pict_read, 85 ), "nor does a drawing" );
 
 }
 
@@ -318,6 +459,8 @@ void tests::older_pictures_tests ( suite& into ) {
 	into.add ( "pcx_reads_every_depth", pcx_reads_every_depth );
 	into.add ( "iff_reads_planes_and_modes", iff_reads_planes_and_modes );
 	into.add ( "pict_reads_the_pictures_inside", pict_reads_the_pictures_inside );
+	into.add ( "pict_draws_shapes", pict_draws_shapes );
+	into.add ( "pict_reads_coded_pictures", pict_reads_coded_pictures );
 	into.add ( "older_pictures_survive_damage", older_pictures_survive_damage );
 
 }

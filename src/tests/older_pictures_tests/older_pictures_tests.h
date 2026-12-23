@@ -2,6 +2,7 @@
 
 #include "tests/suite/suite.h"
 #include "stock/containers/list/list.h"
+#include "image/picture/picture.h"
 
 namespace tests {
 
@@ -25,7 +26,17 @@ namespace tests {
 
 	void iff_reads_planes_and_modes ( check& report );
 
+	void pict_put_shape ( stock::list < uint8_t >& into, int32_t code, int32_t top, int32_t left, int32_t bottom, int32_t right );
+
+	void pict_put_drawing ( stock::list < uint8_t >& into );
+
+	bool pict_shows ( const image::picture& made, int32_t from, const char* rows );
+
 	void pict_reads_the_pictures_inside ( check& report );
+
+	void pict_draws_shapes ( check& report );
+
+	void pict_reads_coded_pictures ( check& report );
 
 	void older_pictures_survive_damage ( check& report );
 

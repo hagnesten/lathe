@@ -2098,6 +2098,9 @@
     <Filter Include="src\image\pict">
       <UniqueIdentifier>{F6C00754-B003-9341-748F-8ABFFDB6C735}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\pict_shapes">
+      <UniqueIdentifier>{C7184F0E-FFAC-771B-6220-BC8828B3F8EC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\picture">
       <UniqueIdentifier>{F5ED1B1A-130D-D145-2E15-82933300D90D}</UniqueIdentifier>
     </Filter>
@@ -9618,6 +9621,9 @@
     <ClCompile Include="src\image\pict\pict.cpp">
       <Filter>src\image\pict</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\pict_shapes\pict_shapes.cpp">
+      <Filter>src\image\pict_shapes</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\picture\picture.cpp">
       <Filter>src\image\picture</Filter>
     </ClCompile>
@@ -16780,6 +16786,9 @@
     </ClInclude>
     <ClInclude Include="src\image\pict\pict.h">
       <Filter>src\image\pict</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\pict_shapes\pict_shapes.h">
+      <Filter>src\image\pict_shapes</Filter>
     </ClInclude>
     <ClInclude Include="src\image\picture\picture.h">
       <Filter>src\image\picture</Filter>
