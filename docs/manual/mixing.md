@@ -218,7 +218,7 @@ A turned sheet draws a 3D model and its clips into 2D sprite sheets: a picture o
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `model` | | A `.gltf`, `.glb`, `.fbx`, `.obj`, `.dae`, `.3ds`, `.dxf`, `.step`, `.stp`, `.ifc`, `.iges`, `.igs`, `.stl`, `.ply`, `.abc`, `.usd`, `.usda`, `.usdc` or `.usdz` file in the game's folder |
+| `model` | | A `.gltf`, `.glb`, `.fbx`, `.obj`, `.dae`, `.3ds`, `.dxf`, `.step`, `.stp`, `.ifc`, `.iges`, `.igs`, `.stl`, `.ply`, `.abc`, `.vdb`, `.usd`, `.usda`, `.usdc` or `.usdz` file in the game's folder |
 | `clips` | every clip | The model's clips to turn, by name, in this order. A model with no clips is turned at rest |
 | `angles` | 0 | View angles about the up axis, in degrees: 0 looks at the model's front (its +Z side), 90 at its +X side |
 | `pitch` | 0 | How far the view looks down at the model, in degrees, from -89 to 89 |

@@ -677,6 +677,9 @@
     <ClCompile Include="src\models\usd\stage\stage.cpp" />
     <ClCompile Include="src\models\usd\writing\writing.cpp" />
     <ClCompile Include="src\models\usd\written\written.cpp" />
+    <ClCompile Include="src\models\volumes\chunks\chunks.cpp" />
+    <ClCompile Include="src\models\volumes\grids\grids.cpp" />
+    <ClCompile Include="src\models\volumes\surfacing\surfacing.cpp" />
     <ClCompile Include="src\models\wires\files\files.cpp" />
     <ClCompile Include="src\models\wires\kinds\kinds.cpp" />
     <ClCompile Include="src\models\wires\weaving\weaving.cpp" />
@@ -1638,6 +1641,7 @@
     <ClCompile Include="src\tests\vaults_tests\vaults_tests.cpp" />
     <ClCompile Include="src\tests\vector_code_tests\vector_code_tests.cpp" />
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp" />
+    <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\vp8_tests\vp8_tests.cpp" />
@@ -2598,6 +2602,9 @@
     <ClInclude Include="src\models\usd\stage\stage.h" />
     <ClInclude Include="src\models\usd\writing\writing.h" />
     <ClInclude Include="src\models\usd\written\written.h" />
+    <ClInclude Include="src\models\volumes\chunks\chunks.h" />
+    <ClInclude Include="src\models\volumes\grids\grids.h" />
+    <ClInclude Include="src\models\volumes\surfacing\surfacing.h" />
     <ClInclude Include="src\models\wires\files\files.h" />
     <ClInclude Include="src\models\wires\kinds\kinds.h" />
     <ClInclude Include="src\models\wires\weaving\weaving.h" />
@@ -3594,6 +3601,7 @@
     <ClInclude Include="src\tests\vaults_tests\vaults_tests.h" />
     <ClInclude Include="src\tests\vector_code_tests\vector_code_tests.h" />
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h" />
+    <ClInclude Include="src\tests\volumes_tests\volumes_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\vp8_tests\vp8_tests.h" />

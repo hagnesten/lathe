@@ -2227,6 +2227,18 @@
     <Filter Include="src\models\usd\written">
       <UniqueIdentifier>{9E932843-6624-77F3-1698-9A1A72AAA4B3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\volumes">
+      <UniqueIdentifier>{3CB4ADFA-3990-7824-F842-531FBDEEF045}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\volumes\chunks">
+      <UniqueIdentifier>{E72D09B7-4A74-18E3-A288-09502159F6F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\volumes\grids">
+      <UniqueIdentifier>{C327DA13-A67D-6846-A2EC-634F3CD7CE36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\volumes\surfacing">
+      <UniqueIdentifier>{AE01C515-878F-D37F-A668-03D3B45619B7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\wires">
       <UniqueIdentifier>{4C02ADF4-E91F-D99A-8D1A-C37529933466}</UniqueIdentifier>
     </Filter>
@@ -5449,6 +5461,9 @@
     <Filter Include="src\tests\vehicles_tests">
       <UniqueIdentifier>{3EB5871F-EB31-2164-3C2D-29FD1F732E68}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\volumes_tests">
+      <UniqueIdentifier>{347D1A9F-776B-E969-4005-D9C6D98BEE90}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\vorbis_data">
       <UniqueIdentifier>{6EC0CB01-2618-9B38-58CA-40B7F3152964}</UniqueIdentifier>
     </Filter>
@@ -8361,6 +8376,15 @@
     <ClCompile Include="src\models\usd\written\written.cpp">
       <Filter>src\models\usd\written</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\volumes\chunks\chunks.cpp">
+      <Filter>src\models\volumes\chunks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\volumes\grids\grids.cpp">
+      <Filter>src\models\volumes\grids</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\volumes\surfacing\surfacing.cpp">
+      <Filter>src\models\volumes\surfacing</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
       <Filter>src\models\wires\files</Filter>
     </ClCompile>
@@ -11244,6 +11268,9 @@
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp">
       <Filter>src\tests\vehicles_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp">
+      <Filter>src\tests\volumes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp">
       <Filter>src\tests\vorbis_data</Filter>
     </ClCompile>
@@ -14119,6 +14146,15 @@
     </ClInclude>
     <ClInclude Include="src\models\usd\written\written.h">
       <Filter>src\models\usd\written</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\volumes\chunks\chunks.h">
+      <Filter>src\models\volumes\chunks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\volumes\grids\grids.h">
+      <Filter>src\models\volumes\grids</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\volumes\surfacing\surfacing.h">
+      <Filter>src\models\volumes\surfacing</Filter>
     </ClInclude>
     <ClInclude Include="src\models\wires\files\files.h">
       <Filter>src\models\wires\files</Filter>
@@ -17107,6 +17143,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h">
       <Filter>src\tests\vehicles_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\volumes_tests\volumes_tests.h">
+      <Filter>src\tests\volumes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h">
       <Filter>src\tests\vorbis_data</Filter>

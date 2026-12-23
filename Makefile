@@ -683,6 +683,9 @@ SOURCES = \
 	src/models/usd/stage/stage.cpp \
 	src/models/usd/writing/writing.cpp \
 	src/models/usd/written/written.cpp \
+	src/models/volumes/chunks/chunks.cpp \
+	src/models/volumes/grids/grids.cpp \
+	src/models/volumes/surfacing/surfacing.cpp \
 	src/models/wires/files/files.cpp \
 	src/models/wires/kinds/kinds.cpp \
 	src/models/wires/weaving/weaving.cpp \
@@ -1670,6 +1673,7 @@ SOURCES = \
 	src/tests/vaults_tests/vaults_tests.cpp \
 	src/tests/vector_code_tests/vector_code_tests.cpp \
 	src/tests/vehicles_tests/vehicles_tests.cpp \
+	src/tests/volumes_tests/volumes_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/vp8_tests/vp8_tests.cpp \
@@ -2630,6 +2634,9 @@ HEADERS = \
 	src/models/usd/stage/stage.h \
 	src/models/usd/writing/writing.h \
 	src/models/usd/written/written.h \
+	src/models/volumes/chunks/chunks.h \
+	src/models/volumes/grids/grids.h \
+	src/models/volumes/surfacing/surfacing.h \
 	src/models/wires/files/files.h \
 	src/models/wires/kinds/kinds.h \
 	src/models/wires/weaving/weaving.h \
@@ -3639,6 +3646,7 @@ HEADERS = \
 	src/tests/vaults_tests/vaults_tests.h \
 	src/tests/vector_code_tests/vector_code_tests.h \
 	src/tests/vehicles_tests/vehicles_tests.h \
+	src/tests/volumes_tests/volumes_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/vp8_tests/vp8_tests.h \
