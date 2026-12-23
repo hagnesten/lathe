@@ -100,6 +100,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `commands` | Deferred changes: `create < types... > ( )`, `place ( pattern )`, `destroy`, `add`, `remove`, `set`, `attach`, `detach`, `turn_off`, `turn_on`, `tag`, `untag`; see [placing patterns](#placing-patterns-while-the-game-runs) and [world.md](world.md) |
 | `family`, `family_facts`, `placed` | A parameter of any system: the `parent`, `children` and `top` of an entity, and `where` it is in the world; see [world.md](world.md#parents-and-children) |
 | `tags` | A parameter of any system: `has ( entity, name )`, `first ( name )`, `count ( name )`, and `all ( name )` to walk every entity with a tag of the project; see [world.md](world.md#tags) |
+| `follow` | Keeps an entity beside, turned like or facing up to four others; see [world.md](world.md#following-other-entities) |
 | `switched_off`, `resting` | The tags of an entity that is off, and of everything off with it; see [world.md](world.md#turning-entities-off) |
 | `events < type >`, `emit < type >` | Reading last phase's events, and sending one |
 | `resource < type > ( context, write )` | A world resource |

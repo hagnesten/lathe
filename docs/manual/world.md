@@ -88,3 +88,34 @@ void count_foes ( score& board, lathe::tags tags, lathe::commands make ) {
 `all`, `first` and `count` pass over entities that are [off](#turning-entities-off), as queries do; `has` still answers for them. A name that neither the project nor one of its scenes has is reported as a fault with the name in it, so a typing mistake does not just find nothing.
 
 A tag is stored as a component without fields named `tags::enemy`, so it costs no memory for each entity and walking a tag goes only through the chunks that have it. Scenes write it like any component, a shipped game carries the project's list, and a world read from a save or from the network brings the tags it uses. A name has up to 48 characters, and a game up to 1024 tags.
+
+## Following other entities
+
+The component `follow` ties an entity to up to four others without making it their child: a lamp that swings with a crane, a camera that keeps facing the player, a sign halfway between two posts. It works in 3D and in 2D.
+
+**Entity > Follow from here** (`entity_follow target=@5 [turn=same|keep|copy|face] [ids="@1 @2"]`) adds it to the selection and keeps each entity where it is now, measured from the target. Used again without a target, it takes the present place as the new one to keep. A target that itself moves with the entity is refused. The rest is set in the inspector:
+
+| Field | Meaning |
+| --- | --- |
+| `targets`, `weights` | What it follows, and how much each counts; with several it goes between them |
+| `amount` | 1 follows all the way, 0 stays at `rest_place`, `rest_turn` and `rest_size` under its parent, and between is a mix |
+| `place` | Follow where the targets are, on the world axes left on by `along_x`, `along_y` and `along_z` |
+| `turn` | `keep` its own turn, `copy` the targets' turn, or `face` them |
+| `size` | Follow the targets' size, as the share given by `sizing` |
+| `carried` | The offset turns with the target, as it would for a child; off, it stays in the world's directions |
+| `offsets`, `twists` | How far from each target it stays, and how it is turned from it |
+| `front`, `up` | For `face`: which side points at the targets, and which way the top goes. In 2D a `front` with no x or y is the right side |
+
+Followers move at the end of each tick, after the game's systems and physics. What is followed always settles first, through parents and through other followers, so a chain is right within one tick whatever the order it was made in; a ring of followers is cut where it closes. A target that is off or gone counts for nothing, and without any target left the entity stays where it is. Followers move only while the game runs.
+
+A game changes the component like any other:
+
+```cpp
+[[lathe::system ( tick )]]
+void watch_player ( lathe::query < lathe::follow&, const turret& > guns, lathe::tags tags ) {
+
+	for ( auto [ how, gun ] : guns )
+		how.targets [ 0 ] = tags.first ( "player" );
+
+}
+```
