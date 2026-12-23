@@ -11,6 +11,7 @@
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/coroutines/finding/finding.h"
+#include "code/compile/front/throws/throws.h"
 
 bool code::cleanup_needed ( translation& t, int32_t type ) {
 
@@ -285,6 +286,8 @@ void code::cleanup_let_go ( translation& t, int32_t depth ) {
 }
 
 void code::cleanup_temporary ( translation& t, int32_t address, int32_t type ) {
+
+	throws_ended ( t, type );
 
 	if ( t.emit < 0 || address < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
 		return;

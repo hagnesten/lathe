@@ -47,6 +47,8 @@ namespace tests {
 
 	void stmt_ranges_find_begin_and_end_beside_the_class ( check& report );
 
+	void except_spec_follows_members_and_bases ( check& report );
+
 	void stmt_conditions_declare_and_start ( check& report );
 
 	void stmt_values_are_told_from_declarations ( check& report );

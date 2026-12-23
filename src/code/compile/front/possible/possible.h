@@ -33,6 +33,8 @@ namespace code {
 
 	possible_answer possible_destroy ( translation& t, int32_t type );
 
+	bool possible_start_throws ( translation& t, int32_t record_index, int32_t field_index, int32_t place );
+
 	possible_answer possible_default ( translation& t, int32_t type, int32_t place );
 
 	possible_answer possible_copy ( translation& t, int32_t type, const operand& given, bool assigning, int32_t place );

@@ -180,6 +180,31 @@ code::possible_answer code::possible_destroy ( translation& t, int32_t type ) {
 
 }
 
+bool code::possible_start_throws ( translation& t, int32_t record_index, int32_t field_index, int32_t place ) {
+
+	int32_t failures = t.quiet_failures;
+	bool discard = t.discard;
+	bool asked = t.asks_throws;
+	bool found = t.throws;
+
+	t.quiet++;
+	t.discard = true;
+	t.asks_throws = true;
+	t.throws = false;
+	initialize_member ( t, init_place ( ), record_index, field_index, place );
+
+	bool throws = t.throws;
+
+	t.quiet--;
+	t.quiet_failures = failures;
+	t.discard = discard;
+	t.asks_throws = asked;
+	t.throws = found;
+
+	return throws;
+
+}
+
 code::possible_answer code::possible_default ( translation& t, int32_t type, int32_t place ) {
 
 	const type_entry one = types_at ( t.types, type );
@@ -230,6 +255,7 @@ code::possible_answer code::possible_default ( translation& t, int32_t type, int
 		if ( member.init_first >= 0 ) {
 
 			made.trivial = false;
+			made.throws = made.throws || possible_start_throws ( t, one.entity, index, place );
 
 			continue;
 

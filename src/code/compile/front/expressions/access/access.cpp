@@ -19,6 +19,7 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 #include "code/compile/front/vectors/vectors.h"
+#include "code/compile/front/throws/throws.h"
 
 code::operand code::expressions_member ( translation& t, const operand& object, bool arrow, int32_t place ) {
 
@@ -102,6 +103,8 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 
 		int32_t table = -1;
 		int32_t slot = dynamic_destructor_slot ( t, record_index, table );
+
+		throws_ended ( t, record_type );
 
 		if ( slot >= 0 && lower_live ( t ) )
 			dynamic_call_deleting ( t, base.value, record_index, table, slot, 0 );

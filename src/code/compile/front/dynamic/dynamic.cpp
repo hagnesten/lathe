@@ -21,6 +21,7 @@
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/rtti/rtti.h"
+#include "code/compile/front/throws/throws.h"
 
 bool code::dynamic_is_allocation ( translation& t, int32_t name ) {
 
@@ -988,6 +989,7 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 			int32_t count = lower_load ( t, ir_type::I64, lower_offset ( t, address, -DYNAMIC_COOKIE ) );
 			int32_t total = lower_add ( t, ir_op::ADD, ir_type::I64, lower_add ( t, ir_op::MUL, ir_type::I64, count, lower_constant ( t, ir_type::I64, size ) ), lower_constant ( t, ir_type::I64, cookie ) );
 
+			throws_ended ( t, pointee );
 			dynamic_destroy_each ( t, address, pointee, count, place );
 			dynamic_release ( t, record_index, true, global, lower_offset ( t, address, -cookie ), total, align, place );
 
@@ -1004,6 +1006,8 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 
 		if ( slot >= 0 ) {
 
+			throws_ended ( t, pointee );
+
 			int32_t whole = dynamic_call_deleting ( t, address, record_index, table, slot, global ? 0 : DYNAMIC_DELETE_MEMORY );
 
 			if ( global )
@@ -1011,6 +1015,7 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 
 		} else {
 
+			throws_ended ( t, pointee );
 			cleanup_destroy ( t, address, pointee, place );
 			dynamic_release ( t, record_index, false, global, address, lower_constant ( t, ir_type::I64, size ), align, place );
 

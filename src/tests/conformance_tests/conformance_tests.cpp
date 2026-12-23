@@ -315,6 +315,26 @@ void tests::stmt_ranges_find_begin_and_end_beside_the_class ( check& report ) {
 
 }
 
+void tests::except_spec_follows_members_and_bases ( check& report ) {
+
+	const char* letters =
+		"struct loud { ~loud ( ) noexcept ( false ) { } }; struct quiet { ~quiet ( ) { } };\n"
+		"template < class M > struct holds { M one [ 2 ]; }; template < class M > struct from : virtual M { }; template < class M > struct asked { M one; ~asked ( ) = default; }; template < class M > struct ended { M one; ~ended ( ) { } }; struct sure { loud one; ~sure ( ) noexcept { } };\n"
+		"template < class T > T& make ( ) noexcept; template < class T > constexpr bool ends = noexcept ( make < T > ( ).~T ( ) );\n"
+		"static_assert ( ends < quiet > && ends < holds < quiet > > && ends < from < quiet > > && ends < asked < quiet > > && ends < ended < quiet > > && ends < sure > );\n"
+		"static_assert ( !ends < loud > && !ends < holds < loud > > && !ends < from < loud > > && !ends < asked < loud > > && !ends < ended < loud > > );\n"
+		"static_assert ( !noexcept ( holds < loud > ( ) ) && noexcept ( holds < quiet > ( ) ) && noexcept ( sure ( ) ) );\n"
+		"static_assert ( !noexcept ( delete &make < holds < loud > > ( ) ) && noexcept ( delete &make < quiet > ( ) ) );\n"
+		"int give ( ); int sure_give ( ) noexcept; struct started { int n = give ( ); }; struct calm { int n = sure_give ( ); int m { 4 }; };\n"
+		"static_assert ( !__is_nothrow_constructible ( started ) && __is_nothrow_constructible ( calm ) && !noexcept ( started ( ) ) && noexcept ( calm ( ) ) );\n"
+		"extern \"C\" int fine ( ) { return 1; }\n";
+	back_program program;
+
+	report.expect ( back_build ( letters, program, report ), "[except.spec] a destructor may throw when that of a member or base may, and a constructor when an initializer may" );
+	back_release ( program );
+
+}
+
 void tests::stmt_values_are_told_from_declarations ( check& report ) {
 
 	const char* letters =
@@ -2066,6 +2086,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "lex_wide_and_unicode_strings_hold_their_units", lex_wide_and_unicode_strings_hold_their_units );
 	into.add ( "stmt_for_conditions_end_every_time", stmt_for_conditions_end_every_time );
 	into.add ( "stmt_ranges_find_begin_and_end_beside_the_class", stmt_ranges_find_begin_and_end_beside_the_class );
+	into.add ( "except_spec_follows_members_and_bases", except_spec_follows_members_and_bases );
 	into.add ( "stmt_conditions_declare_and_start", stmt_conditions_declare_and_start );
 	into.add ( "stmt_values_are_told_from_declarations", stmt_values_are_told_from_declarations );
 	into.add ( "over_postfix_increment_takes_an_int", over_postfix_increment_takes_an_int );
