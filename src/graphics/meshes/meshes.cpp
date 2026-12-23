@@ -1924,7 +1924,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	bool stale = false;
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		stale = stale || one.buffer != buffer || one.sky != sky.value;
+		stale = stale || ( one.buffer != buffer && one.buffer != drawer.lamp_memory.resting.value ) || one.sky != sky.value;
 
 	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST )
 		meshes_lamp_sets_drop ( drawer );

@@ -4750,6 +4750,9 @@
     <Filter Include="src\tests\inlining_tests">
       <UniqueIdentifier>{50B97634-B8AD-4FA6-AE28-BC47FCD85DD3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\instances_tests">
+      <UniqueIdentifier>{FFFD5F53-BF52-B23D-29D5-353FEEBA017A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\interface_tests">
       <UniqueIdentifier>{26EB61A7-BE29-95D0-1D5D-399509FEEF5E}</UniqueIdentifier>
     </Filter>
@@ -10772,6 +10775,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp">
       <Filter>src\tests\inlining_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\instances_tests\instances_tests.cpp">
+      <Filter>src\tests\instances_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp">
       <Filter>src\tests\interface_tests</Filter>
@@ -16855,6 +16861,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h">
       <Filter>src\tests\inlining_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\instances_tests\instances_tests.h">
+      <Filter>src\tests\instances_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\interface_tests\interface_tests.h">
       <Filter>src\tests\interface_tests</Filter>

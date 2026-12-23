@@ -12,6 +12,8 @@ namespace graphics {
 
 		gpu::buffer buffer;
 		int64_t capacity = 0;
+		gpu::buffer resting;
+		int64_t resting_capacity = 0;
 		int64_t used = 0;
 		uint64_t frame = ~0ull;
 		const char* name = "instances";

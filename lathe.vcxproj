@@ -1404,6 +1404,7 @@
     <ClCompile Include="src\tests\iges_tests\iges_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp" />
+    <ClCompile Include="src\tests\instances_tests\instances_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
     <ClCompile Include="src\tests\intros_tests\intros_tests.cpp" />
     <ClCompile Include="src\tests\items_tests\items_tests.cpp" />
@@ -3433,6 +3434,7 @@
     <ClInclude Include="src\tests\iges_tests\iges_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
+    <ClInclude Include="src\tests\instances_tests\instances_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />
     <ClInclude Include="src\tests\intros_tests\intros_tests.h" />
     <ClInclude Include="src\tests\items_tests\items_tests.h" />

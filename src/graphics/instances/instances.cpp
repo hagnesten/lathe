@@ -1,4 +1,5 @@
 #include "graphics/instances/instances.h"
+#include "gpu/device/device.h"
 #include "gpu/frames/frames.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -8,7 +9,10 @@ uint8_t* graphics::instances_take ( gpu::device on, instance_memory& memory, int
 
 	if ( frame != memory.frame ) {
 
+		static_assert ( GPU_FRAMES_IN_FLIGHT == 2 );
 		instances_release ( on, memory );
+		stock::swap ( memory.buffer, memory.resting );
+		stock::swap ( memory.capacity, memory.resting_capacity );
 		memory.frame = frame;
 		memory.used = 0;
 
@@ -63,6 +67,7 @@ void graphics::instances_drop ( gpu::device on, instance_memory& memory ) {
 
 	instances_release ( on, memory );
 	gpu::buffer_destroy ( on, memory.buffer );
+	gpu::buffer_destroy ( on, memory.resting );
 	memory = instance_memory ( );
 
 }

@@ -164,6 +164,7 @@
 #include "tests/iges_tests/iges_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/inlining_tests/inlining_tests.h"
+#include "tests/instances_tests/instances_tests.h"
 #include "tests/interface_tests/interface_tests.h"
 #include "tests/intros_tests/intros_tests.h"
 #include "tests/items_tests/items_tests.h"
@@ -647,6 +648,7 @@ void tests::areas_add ( suite& into ) {
 	iges_tests ( into );
 	image_files_tests ( into );
 	inlining_tests ( into );
+	instances_tests ( into );
 	interface_tests ( into );
 	intros_tests ( into );
 	items_tests ( into );
