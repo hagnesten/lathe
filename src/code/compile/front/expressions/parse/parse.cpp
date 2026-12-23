@@ -288,6 +288,15 @@ code::operand code::expressions_binary ( translation& t, int32_t least ) {
 
 		if ( mark == mark_of ( "&&" ) || mark == mark_of ( "||" ) ) {
 
+			operand overloaded;
+
+			if ( expressions_logical_overload ( t, mark, left, level + 1, place, overloaded ) ) {
+
+				left = overloaded;
+				continue;
+
+			}
+
 			left = convert_answer ( t, expressions_logical ( t, mark == mark_of ( "&&" ), left, level + 1, place ) );
 
 			continue;
@@ -311,6 +320,42 @@ code::operand code::expressions_binary ( translation& t, int32_t least ) {
 	read_leave ( t );
 
 	return left;
+
+}
+
+bool code::expressions_logical_overload ( translation& t, uint32_t mark, const operand& left, int32_t least, int32_t place, operand& out ) {
+
+	if ( t.c_year > 0 || types_is_dependent ( t.types, left.type ) || names_find ( t.names, mark == mark_of ( "&&" ) ? "operator&&" : "operator||", 10 ) < 0 )
+		return false;
+
+	int32_t start = t.at;
+	int32_t failures = t.quiet_failures;
+	bool discard = t.discard;
+	bool previewing = t.previewing;
+	bool found = false;
+	operand pair [ 2 ] = { left, operand ( ) };
+
+	t.quiet++;
+	t.discard = true;
+	t.previewing = true;
+	pair [ 1 ] = expressions_binary ( t, least );
+
+	if ( !expressions_is_bad ( pair [ 1 ] ) )
+		expressions_overloaded ( t, mark, pair, 2, place, found );
+
+	t.quiet--;
+	t.discard = discard;
+	t.previewing = previewing;
+	t.quiet_failures = failures;
+	t.at = start;
+
+	if ( !found )
+		return false;
+
+	pair [ 1 ] = expressions_binary ( t, least );
+	out = expressions_is_bad ( pair [ 1 ] ) ? pair [ 1 ] : expressions_overloaded ( t, mark, pair, 2, place, found );
+
+	return true;
 
 }
 

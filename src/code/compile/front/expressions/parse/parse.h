@@ -18,6 +18,8 @@ namespace code {
 
 	operand expressions_binary ( translation& t, int32_t least );
 
+	bool expressions_logical_overload ( translation& t, uint32_t mark, const operand& left, int32_t least, int32_t place, operand& out );
+
 	operand expressions_combine ( translation& t, uint32_t mark, const operand& left, const operand& right, int32_t place );
 
 	int32_t expressions_precedence ( const translation& t, uint32_t& mark );

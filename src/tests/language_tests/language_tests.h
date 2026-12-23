@@ -96,6 +96,8 @@ namespace tests {
 
 	void alignas_takes_a_pack ( check& report );
 
+	void overloaded_logical_operators_are_called ( check& report );
+
 	void language_tests ( suite& into );
 
 }

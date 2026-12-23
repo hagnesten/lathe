@@ -1303,6 +1303,35 @@ void tests::alignas_takes_a_pack ( check& report ) {
 
 }
 
+void tests::overloaded_logical_operators_are_called ( check& report ) {
+
+	language_runs ( R"(
+		struct bits { int v; explicit operator bool ( ) const { return v; } bits operator && ( const bits& o ) const { return { v & o.v }; } };
+		struct plain { int v; explicit operator bool ( ) const { return v; } };
+
+		int calls = 0;
+		int operator && ( plain a, int o ) { return a.v + o; }
+		int operator || ( int a, plain o ) { return a * 10 + o.v; }
+		int side ( ) { calls++; return 1; }
+
+		int failed ( ) {
+
+			plain none { 0 };
+			int n = 0;
+
+			if ( ( bits { 6 } && bits { 5 } && bits { 4 } ).v != 4 || ( none && side ( ) ) != 1 || ( side ( ) || plain { 3 } ) != 13 || calls != 2 )
+				return 1;
+
+			if ( ( none && plain { side ( ) } ) || ( n && side ( ) ) || !( 1 || side ( ) ) )
+				return 2;
+
+			return calls == 2 ? 0 : 3;
+
+		}
+	)", "[over.match.oper] an overload evaluates both sides, the operators of the language only what they need", report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1350,5 +1379,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "conditions_may_bind_names", conditions_may_bind_names );
 	into.add ( "words_spell_operators", words_spell_operators );
 	into.add ( "alignas_takes_a_pack", alignas_takes_a_pack );
+	into.add ( "overloaded_logical_operators_are_called", overloaded_logical_operators_are_called );
 
 }
