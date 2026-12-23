@@ -189,6 +189,8 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 
 	if ( chosen >= 0 )
 		t.scopes [ members ].parent = templates_bind ( t, chosen, bound.data ( ), bound.count ( ) );
+	else if ( t.templates [ template_index ].renamed )
+		t.scopes [ members ].parent = templates_bind ( t, template_index, arguments.data ( ), count );
 
 	replay_state before;
 	quiet_state heard;

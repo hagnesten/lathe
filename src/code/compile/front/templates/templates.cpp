@@ -608,10 +608,15 @@ bool code::templates_one_argument ( translation& t, template_argument& out ) {
 	}
 
 	int32_t start = t.at;
+	int32_t assumed = t.assumed_types;
 
 	out.type = declarations_try_type ( t );
 
-	if ( out.type != 0 && templates_argument_ends ( t ) ) {
+	bool converts = out.type != 0 && types_kind ( t.types, out.type ) == type_kind::FUNCTION && t.assumed_types != assumed;
+
+	t.assumed_types = assumed;
+
+	if ( out.type != 0 && !converts && templates_argument_ends ( t ) ) {
 
 		if ( types_kind ( t.types, out.type ) == type_kind::DEPENDENT )
 			out.value = templates_expression_key ( t, first, t.at );
@@ -1271,6 +1276,10 @@ bool code::templates_merge ( translation& t, int32_t index, int32_t target ) {
 		return false;
 
 	int32_t before = t.symbols [ found ].entity;
+	stock::list < template_parameter > parameters = t.templates [ before ].parameters;
+
+	templates_keep_defaults ( t, index, parameters );
+	t.templates [ before ].parameters = parameters;
 
 	if ( t.templates [ index ].home < 0 )
 		t.symbols [ found ].friend_of = -1;

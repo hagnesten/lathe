@@ -35,7 +35,7 @@ int32_t code::outside_name ( const translation& t, int32_t from ) {
 
 		if ( one.kind == token_kind::NAME || piece_mark ( one, "::" ) ) {
 
-			bool follows = one.kind != token_kind::NAME && at > from && ( t.tokens [ at - 1 ].kind == token_kind::NAME || piece_mark ( t.tokens [ at - 1 ], ">" ) );
+			bool follows = one.kind != token_kind::NAME && at > from && ( t.tokens [ at - 1 ].kind == token_kind::NAME || piece_mark ( t.tokens [ at - 1 ], ">" ) || piece_mark ( t.tokens [ at - 1 ], ">>" ) );
 
 			if ( !joined && !follows )
 				name = at;
@@ -371,10 +371,18 @@ void code::outside_apply ( translation& t, int32_t outside_index, int32_t record
 bool code::outside_specialization ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs ) {
 
 	int32_t name_at = outside_name ( t, t.at );
-	int32_t name = name_at >= 0 && t.tokens [ name_at ].kind == token_kind::NAME && piece_mark ( t.tokens [ name_at + 1 ], "<" ) ? t.tokens [ name_at ].name : -1;
+	int32_t name = name_at >= 0 && t.tokens [ name_at ].kind == token_kind::NAME ? t.tokens [ name_at ].name : -1;
 	int32_t found = name >= 0 ? scopes_find ( t, t.current, name ) : -1;
 
-	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TEMPLATE || !t.templates [ t.symbols [ found ].entity ].is_variable )
+	while ( found >= 0 && t.symbols [ found ].kind == symbol_kind::NAMESPACE && piece_mark ( t.tokens [ name_at + 1 ], "::" ) ) {
+
+		name_at += 2;
+		name = t.tokens [ name_at ].name;
+		found = scopes_find_here ( t, t.symbols [ found ].entity, name );
+
+	}
+
+	if ( found < 0 || !piece_mark ( t.tokens [ name_at + 1 ], "<" ) || t.symbols [ found ].kind != symbol_kind::TEMPLATE || !t.templates [ t.symbols [ found ].entity ].is_variable )
 		return false;
 
 	int32_t primary = t.symbols [ found ].entity;

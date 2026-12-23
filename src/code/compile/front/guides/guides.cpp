@@ -33,6 +33,16 @@ int32_t code::guides_named ( const translation& t ) {
 
 }
 
+bool code::guides_from_constructor ( const translation& t, int32_t class_template, int32_t at ) {
+
+	for ( int32_t one : t.templates [ class_template ].built )
+		if ( t.templates [ one ].first == at )
+			return true;
+
+	return false;
+
+}
+
 bool code::guides_declarator ( translation& t, specifiers& given, declarator& named ) {
 
 	int32_t class_template = guides_named ( t );
@@ -50,7 +60,7 @@ bool code::guides_declarator ( translation& t, specifiers& given, declarator& na
 
 	int32_t outside = t.current;
 
-	t.lenient = t.instantiating < 0 && t.pattern && t.templates [ class_template ].scanned;
+	t.lenient = t.instantiating < 0 && t.pattern && guides_from_constructor ( t, class_template, named.place );
 
 	if ( t.lenient )
 		guides_aliases ( t, class_template );
@@ -140,6 +150,19 @@ void code::guides_aliases ( translation& t, int32_t class_template ) {
 
 			if ( type != 0 )
 				t.symbols [ scopes_declare ( t, t.current, name, symbol_kind::TYPE ) ].type = type;
+
+			t.at = end;
+
+		}
+
+		if ( read_is ( t, KEYWORD_TYPEDEF ) ) {
+
+			int32_t end = templates_statement_end ( t, t.at );
+			specifiers given;
+			declarator named;
+
+			if ( declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false ) && named.name >= 0 )
+				t.symbols [ scopes_declare ( t, t.current, named.name, symbol_kind::TYPE ) ].type = named.type;
 
 			t.at = end;
 

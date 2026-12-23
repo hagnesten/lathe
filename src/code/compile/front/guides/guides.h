@@ -15,6 +15,8 @@ namespace code {
 
 	int32_t guides_named ( const translation& t );
 
+	bool guides_from_constructor ( const translation& t, int32_t class_template, int32_t at );
+
 	bool guides_declarator ( translation& t, specifiers& given, declarator& named );
 
 	void guides_declaration ( translation& t );

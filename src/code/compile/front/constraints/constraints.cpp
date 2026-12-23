@@ -83,22 +83,39 @@ bool code::constraints_names_template ( const translation& t, int32_t at ) {
 
 }
 
+int32_t code::constraints_after ( const translation& t, int32_t at ) {
+
+	const piece& one = t.tokens [ at ];
+
+	if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) )
+		return read_close_of ( t, at ) + 1;
+
+	if ( one.kind == token_kind::NAME && piece_mark ( t.tokens [ at + 1 ], "<" ) && constraints_names_template ( t, at ) )
+		return read_angle_close ( t, at + 1 ) + 1;
+
+	return at + 1;
+
+}
+
+bool code::constraints_chooses ( const translation& t, int32_t end ) {
+
+	for ( int32_t at = t.at; at < end; at = constraints_after ( t, at ) )
+		if ( piece_mark ( t.tokens [ at ], "?" ) )
+			return true;
+
+	return false;
+
+}
+
 int32_t code::constraints_atom_end ( const translation& t, int32_t end ) {
 
 	int32_t at = t.at;
 
-	while ( at < end && !piece_mark ( t.tokens [ at ], "&&" ) && !piece_mark ( t.tokens [ at ], "||" ) ) {
+	if ( constraints_chooses ( t, end ) )
+		return end;
 
-		const piece& one = t.tokens [ at ];
-
-		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) )
-			at = read_close_of ( t, at ) + 1;
-		else if ( one.kind == token_kind::NAME && piece_mark ( t.tokens [ at + 1 ], "<" ) && constraints_names_template ( t, at ) )
-			at = read_angle_close ( t, at + 1 ) + 1;
-		else
-			at++;
-
-	}
+	while ( at < end && !piece_mark ( t.tokens [ at ], "&&" ) && !piece_mark ( t.tokens [ at ], "||" ) )
+		at = constraints_after ( t, at );
 
 	return at < end ? at : end;
 

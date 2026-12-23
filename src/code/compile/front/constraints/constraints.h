@@ -21,6 +21,10 @@ namespace code {
 
 	bool constraints_names_template ( const translation& t, int32_t at );
 
+	int32_t constraints_after ( const translation& t, int32_t at );
+
+	bool constraints_chooses ( const translation& t, int32_t end );
+
 	int32_t constraints_atom_end ( const translation& t, int32_t end );
 
 	void constraints_read ( translation& t, int32_t end, constraint_form& out );

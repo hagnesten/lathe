@@ -220,7 +220,7 @@ bool code::concepts_one ( translation& t, int32_t end ) {
 
 	t.quiet++;
 
-	operand value = expressions_binary ( t, CONSTANTS_ATOM_LEVEL );
+	operand value = constraints_chooses ( t, end ) ? expressions_assignment ( t ) : expressions_binary ( t, CONSTANTS_ATOM_LEVEL );
 
 	if ( t.quiet_failures == failures && value.kind != operand_kind::CONSTANT && !expressions_is_bad ( value ) && types_kind ( t.types, types_unqualified ( t.types, value.type ) ) == type_kind::BOOL )
 		constants_value ( t, start, true, value );

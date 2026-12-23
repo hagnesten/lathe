@@ -47,7 +47,10 @@ code::operand code::statements_condition_value ( translation& t, bool init ) {
 
 	bool opened = init && statements_condition_start ( t );
 
-	if ( !statements_starts_declaration ( t ) )
+	const piece& after = t.tokens [ read_mark ( t, "(", 1 ) ? read_close_of ( t, t.at + 1 ) + 1 : t.at ];
+	bool converts = read_mark ( t, "(", 1 ) && !piece_mark ( after, "=" ) && !piece_mark ( after, "{" );
+
+	if ( converts || !statements_starts_declaration ( t ) )
 		return expressions_parse ( t );
 
 	if ( !opened )

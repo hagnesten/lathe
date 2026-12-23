@@ -95,9 +95,42 @@ void tests::references_and_deduced_names_take_parentheses_and_braces ( check& re
 
 }
 
+void tests::templates_of_a_real_library_are_understood ( check& report ) {
+
+	const char* letters = R"(
+		template < typename type > struct item { type value; int twice ( ) const; };
+		template < typename type > struct holder { type value; int twice ( ) const; };
+		template < typename type > int item < type >::twice ( ) const { return value * 2; }
+		template < typename type > struct holder < item < type >> { item < type > value; int twice ( ) const; };
+		template < typename type > int holder < item < type >>::twice ( ) const { return value.twice ( ) * 2; }
+		template < typename type, typename other > int measured ( type one );
+		template < typename type, typename other = long long > int measured ( type one ) { return sizeof ( type ) * 10 + sizeof ( other ); }
+		template < typename type, bool wide > concept fits = requires { requires ( wide ? sizeof ( type ) == 8 : sizeof ( type ) == 4 ); };
+		template < typename type > struct listed { typedef type kept; typedef kept* place; listed ( place one, int count ) : sum ( 0 ) { for ( int i = 0; i < count; i++ ) sum += one [ i ]; } type sum; };
+		template < typename type > struct shown;
+		template < typename other > struct shown { static int read ( ) { return sizeof ( other ); } };
+		int outside ( int k ) { return holder < item < int >> { { 3 } }.twice ( ) + k; }
+		int defaulted ( int k ) { return measured < int > ( 1 ) + k; }
+		int chosen ( int k ) { return fits < int, false > + fits < int, true > * 2 + fits < long long, true > * 4 + k; }
+		int guided ( int k ) { int three [ 3 ] = { 1, 2, 4 }; listed made ( three, 3 ); return made.sum + k; }
+		int renamed ( int k ) { return shown < short >::read ( ) + k; }
+	)";
+	const library_code_call calls [ LIBRARY_CODE_MOST_CALLS ] = {
+		{ "outside(int)", 12, "a member of a class whose name ends in >> is defined outside: 3 * 2 * 2" },
+		{ "defaulted(int)", 48, "a default argument given in a later declaration counts" },
+		{ "chosen(int)", 5, "a constraint can choose with ?:" },
+		{ "guided(int)", 7, "a constructor whose parameter uses a typedef of the class deduces: 1 + 2 + 4" },
+		{ "renamed(int)", 2, "a later declaration can rename the parameter" }
+	};
+
+	library_code_same ( letters, calls, report );
+
+}
+
 void tests::library_code_tests ( suite& into ) {
 
 	into.add ( "classes_inside_templates_are_made_when_used", classes_inside_templates_are_made_when_used );
 	into.add ( "references_and_deduced_names_take_parentheses_and_braces", references_and_deduced_names_take_parentheses_and_braces );
+	into.add ( "templates_of_a_real_library_are_understood", templates_of_a_real_library_are_understood );
 
 }

@@ -535,6 +535,19 @@ int32_t code::read_pack ( const translation& t, int32_t token ) {
 
 }
 
+bool code::read_names_value ( const translation& t, int32_t at ) {
+
+	const piece& one = t.tokens [ at ];
+
+	if ( one.kind != token_kind::NAME || one.name < KEYWORD_FINAL || piece_mark ( t.tokens [ at - 1 ], "::" ) || piece_mark ( t.tokens [ at - 1 ], "." ) || piece_mark ( t.tokens [ at - 1 ], "->" ) )
+		return false;
+
+	int32_t found = scopes_find ( t, t.current, one.name );
+
+	return found >= 0 && ( t.symbols [ found ].kind == symbol_kind::VALUE || t.symbols [ found ].kind == symbol_kind::VARIABLE || t.symbols [ found ].kind == symbol_kind::ENUMERATOR );
+
+}
+
 bool code::read_names_template ( const translation& t, int32_t at ) {
 
 	const piece& one = t.tokens [ at ];
@@ -607,7 +620,7 @@ int32_t code::read_element_end ( const translation& t, int32_t from, bool angle,
 
 		}
 
-		if ( piece_mark ( one, "<" ) && at > from && t.tokens [ at - 1 ].kind == token_kind::NAME ) {
+		if ( piece_mark ( one, "<" ) && at > from && t.tokens [ at - 1 ].kind == token_kind::NAME && !read_names_value ( t, at - 1 ) ) {
 
 			angles++;
 

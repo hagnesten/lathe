@@ -45,7 +45,7 @@ bool code::cleanup_needed ( translation& t, int32_t type ) {
 int32_t code::cleanup_destructor ( translation& t, int32_t record_index ) {
 
 	int32_t name = names_intern ( t.names, DECLARATIONS_DESTRUCTOR );
-	int32_t found = scopes_find_here ( t, t.records [ record_index ].members, name );
+	int32_t found = scopes_visible ( t, scopes_head ( t, t.records [ record_index ].members, name ) );
 
 	for ( int32_t walk = found; walk >= 0; walk = t.symbols [ walk ].next )
 		if ( t.symbols [ walk ].name == name && t.symbols [ walk ].kind == symbol_kind::FUNCTION )

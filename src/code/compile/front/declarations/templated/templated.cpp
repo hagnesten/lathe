@@ -269,6 +269,7 @@ void code::templated_partial ( translation& t, const class_head& head, const sto
 		read_skip_balanced ( t );
 
 	made.end = t.at;
+	read_skip_attributes ( t );
 	read_expect ( t, ";" );
 
 	int32_t earlier = outside_partial ( t, primary, index );
@@ -359,6 +360,11 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 
 	} else {
 
+		const stock::list < template_parameter >& earlier = t.templates [ primary ].parameters;
+
+		for ( int32_t i = 0; i < earlier.count ( ) && i < parameters.count ( ); i++ )
+			t.templates [ primary ].renamed = t.templates [ primary ].renamed || earlier [ i ].name != parameters [ i ].name;
+
 		templates_keep_defaults ( t, primary, parameters );
 		t.templates [ primary ].needs = head.needs;
 		t.templates [ primary ].parameters = parameters;
@@ -392,6 +398,7 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 	read_skip_balanced ( t );
 	made.end = t.at;
 	made.has_body = true;
+	read_skip_attributes ( t );
 	read_expect ( t, ";" );
 
 }

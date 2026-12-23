@@ -371,6 +371,9 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		if ( out.kind == symbol_kind::TYPE && types_is_dependent ( t.types, out.type ) ) {
 
+			if ( start == 0 || t.tokens [ start - 1 ].name != KEYWORD_TYPENAME )
+				t.assumed_types++;
+
 			qualify_skip_dependent ( t );
 			out.type = types_dependent ( t.types );
 
