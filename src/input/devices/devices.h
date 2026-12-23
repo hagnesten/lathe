@@ -4,7 +4,7 @@
 #include "os/window/window/window.h"
 #include "os/window/keys/keys.h"
 #include "os/window/window_events/window_events.h"
-#include "os/devices/pads/pad_hub/pad_hub.h"
+#include "os/devices/pads/pad_reader/pad_reader.h"
 #include "input/stamps/stamps.h"
 
 #define DEVICES_PADS PAD_HUB_SEATS
@@ -28,7 +28,9 @@ namespace input {
 
 	};
 
-	void devices_sample ( const os::window* shown, const os::pad_hub* hub, int64_t now, device_frame& out );
+	void devices_sample ( const os::window* shown, const os::pad_readings& pads, int64_t now, device_frame& out );
+
+	void devices_pad_reported ( const os::pad_report& one, int64_t time, device_frame& out );
 
 	void devices_pad ( const os::pad_state& before, const os::pad_state& after, int32_t pad, int64_t now, change_log& log );
 

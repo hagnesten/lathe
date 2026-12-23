@@ -18,6 +18,7 @@
 #define LINUX_INPUT_GET_RANGE 0x80184540u
 #define LINUX_INPUT_SET_FORCE 0x40304580u
 #define LINUX_INPUT_REMOVE_FORCE 0x40044581u
+#define LINUX_INPUT_SET_CLOCK 0x400445A0u
 #define LINUX_INPUT_NAME_ROOM 256
 #define LINUX_INPUT_READ_EVENTS 64
 #define LINUX_INPUT_NOTICE_ROOM 4096
@@ -34,6 +35,7 @@ namespace os {
 		pad_state pending;
 		bool dropped = false;
 		bool writable = false;
+		bool stamped = false;
 		int16_t effect = -1;
 
 	};

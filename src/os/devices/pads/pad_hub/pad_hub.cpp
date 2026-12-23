@@ -68,6 +68,8 @@ void os::pads_stop ( pad_hub& hub ) {
 
 void os::pads_poll ( pad_hub& hub, int64_t now ) {
 
+	hub.reports.clear ( );
+
 	for ( pad_seat& seat : hub.seats )
 		seat.before = seat.now;
 
@@ -113,6 +115,7 @@ void os::pads_poll_xinput ( pad_hub& hub, int32_t slot, int64_t now ) {
 		if ( seat ) {
 
 			*seat = pad_seat ( );
+			pads_report ( hub, *seat, now );
 			hub.changes++;
 
 		}
@@ -150,6 +153,7 @@ void os::pads_poll_xinput ( pad_hub& hub, int32_t slot, int64_t now ) {
 
 		xinput_read ( report.pad, seat->info.kind, seat->now );
 		seat->packet = report.packet;
+		pads_report ( hub, *seat, now );
 
 	}
 
@@ -164,6 +168,18 @@ void os::pads_poll_xinput ( pad_hub& hub, int32_t slot, int64_t now ) {
 		seat->rumbling = false;
 
 	}
+
+}
+
+void os::pads_report ( pad_hub& hub, const pad_seat& seat, int64_t time ) {
+
+	pad_report made;
+
+	made.time = time;
+	made.seat = static_cast < int32_t > ( &seat - hub.seats );
+	made.connected = seat.connected;
+	made.state = seat.now;
+	hub.reports.push ( made );
 
 }
 

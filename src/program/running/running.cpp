@@ -7,7 +7,7 @@
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
-#include "os/devices/pads/pad_hub/pad_hub.h"
+#include "os/devices/pads/pad_reader/pad_reader.h"
 #include "os/time/clock/clock.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -369,10 +369,13 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 	packs.care = graphics::pack_care::BEST;
 	paint.packs = &packs;
 
-	os::pad_hub pads;
-	bool pads_on = frames <= 0 && os::pads_start ( pads );
+	os::pad_reader pads;
+	os::pad_readings read;
 	running_turn turn ( state, frames > 0 );
 	int64_t drawn = 0;
+
+	if ( frames <= 0 )
+		os::pads_reading_start ( pads );
 
 	while ( !quit ) {
 
@@ -431,10 +434,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 
 		}
 
-		if ( pads_on )
-			os::pads_poll ( pads, now );
-
-		input::devices_sample ( shown, pads_on ? &pads : nullptr, now, turn.held );
+		os::pads_reading_take ( pads, read );
+		input::devices_sample ( shown, read, now, turn.held );
 
 		if ( !running_step ( turn, now ) )
 			break;
@@ -481,7 +482,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 
 	}
 
-	os::pads_stop ( pads );
+	os::pads_reading_stop ( pads );
 	gpu::wait_idle ( on );
 	graphics::canvas_stop ( paint );
 

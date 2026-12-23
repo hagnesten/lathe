@@ -3,7 +3,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/essentials/bits/bits.h"
 
-void input::devices_sample ( const os::window* shown, const os::pad_hub* hub, int64_t now, device_frame& out ) {
+void input::devices_sample ( const os::window* shown, const os::pad_readings& pads, int64_t now, device_frame& out ) {
 
 	for ( int32_t i = 1; i < DEVICES_KEYS; i++ )
 		out.keys [ i ] = shown && os::key_down ( shown, static_cast < os::key > ( i ) );
@@ -11,19 +11,25 @@ void input::devices_sample ( const os::window* shown, const os::pad_hub* hub, in
 	for ( int32_t i = 0; i < DEVICES_MOUSE; i++ )
 		out.mouse [ i ] = shown && os::mouse_down ( shown, static_cast < os::mouse_button > ( i ) );
 
+	for ( const os::pad_report& one : pads.reports )
+		devices_pad_reported ( one, one.time, out );
+
 	for ( int32_t i = 0; i < DEVICES_PADS; i++ ) {
 
-		os::pad_state fresh;
+		os::pad_report ended = pads.latest [ i ];
 
-		out.connected [ i ] = hub && hub->seats [ i ].connected;
-
-		if ( out.connected [ i ] )
-			fresh = hub->seats [ i ].now;
-
-		devices_pad ( out.pads [ i ], fresh, i, now, out.changes );
-		out.pads [ i ] = fresh;
+		ended.seat = i;
+		devices_pad_reported ( ended, now, out );
 
 	}
+
+}
+
+void input::devices_pad_reported ( const os::pad_report& one, int64_t time, device_frame& out ) {
+
+	devices_pad ( out.pads [ one.seat ], one.state, one.seat, time, out.changes );
+	out.pads [ one.seat ] = one.state;
+	out.connected [ one.seat ] = one.connected;
 
 }
 

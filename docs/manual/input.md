@@ -4,7 +4,7 @@
 
 ## Devices
 
-`input::devices_sample ( window, pads, now, frame )` (`src/input/devices`) copies every key, mouse button and connected pad into a `device_frame`, and stamps the pads' changes with the time `now`; the window stamps keys and the mouse itself. Actions read only from frames, so a test builds frames by hand and no input is ever sent to the system.
+`input::devices_sample ( window, pads, now, frame )` (`src/input/devices`) copies every key, mouse button and connected pad into a `device_frame`, with the changes since the last frame and their times. The window stamps keys and the mouse. A thread of its own reads the pads a thousand times a second (`os::pad_reader`), so a button tapped between two frames counts and keeps its moment, however slowly the game draws; on Linux the time is the kernel's own. Actions read only from frames, so a test builds frames by hand and no input is ever sent to the system.
 
 Pads come from XInput on Windows. On Linux every pad the kernel shows as an event device (`/dev/input/event*`) is read: Xbox, PlayStation, Switch and generic pads, wheels and flight sticks. A pad plugged in or pulled out while the game runs is seen at once, since Lathe watches `/dev/input`. Buttons are named by where they sit, so `south` is A on an Xbox pad and cross on a PlayStation pad, and `west` is X and square. Pads that offer force feedback rumble. The player needs read access to the pad's event device, which desktop Linux gives the signed-in user for game controllers; write access as well for rumble.
 

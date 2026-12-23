@@ -1,4 +1,5 @@
 #include "os/linux/pads/pads.h"
+#include "os/time/clock/clock.h"
 #include "os/linux/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/memory/allocator/allocator.h"
@@ -74,6 +75,9 @@ bool os::linux_pad_open ( pad_hub& hub, const stock::text& path ) {
 
 	}
 
+	int32_t clock = LINUX_CLOCK_MONOTONIC;
+
+	device->stamped = !linux_failed ( linux_call ( LINUX_CALL_IOCTL, device->file, LINUX_INPUT_SET_CLOCK, &clock ) );
 	device->source = hub.devices->next_source++;
 	*seat = pad_seat ( );
 	seat->connected = true;
@@ -88,6 +92,7 @@ bool os::linux_pad_open ( pad_hub& hub, const stock::text& path ) {
 	linux_pad_resync ( *device );
 	seat->now = device->pending;
 	seat->before = seat->now;
+	pads_report ( hub, *seat, clock_now ( ) );
 	hub.devices->open.push ( device );
 	hub.changes++;
 
@@ -303,6 +308,7 @@ void os::linux_pad_read ( pad_hub& hub, int32_t at ) {
 			if ( seat ) {
 
 				*seat = pad_seat ( );
+				pads_report ( hub, *seat, clock_now ( ) );
 				hub.changes++;
 
 			}
@@ -340,6 +346,7 @@ void os::linux_pad_read ( pad_hub& hub, int32_t at ) {
 					seat->now = device.pending;
 					seat->now.battery = battery;
 					seat->now.charging = charging;
+					pads_report ( hub, *seat, device.stamped ? event.seconds * 1000000000ll + event.microseconds * 1000ll : clock_now ( ) );
 
 				}
 

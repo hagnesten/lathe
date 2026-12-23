@@ -795,6 +795,7 @@ SOURCES = \
 	src/os/devices/pads/generic/generic.cpp \
 	src/os/devices/pads/pad_hub/pad_hub.cpp \
 	src/os/devices/pads/pad_layout/pad_layout.cpp \
+	src/os/devices/pads/pad_reader/pad_reader.cpp \
 	src/os/devices/pads/pad_state/pad_state.cpp \
 	src/os/devices/pads/sony/sony.cpp \
 	src/os/devices/pads/switch_pro/switch_pro.cpp \
@@ -2821,6 +2822,7 @@ HEADERS = \
 	src/os/devices/pads/generic/generic.h \
 	src/os/devices/pads/pad_hub/pad_hub.h \
 	src/os/devices/pads/pad_layout/pad_layout.h \
+	src/os/devices/pads/pad_reader/pad_reader.h \
 	src/os/devices/pads/pad_state/pad_state.h \
 	src/os/devices/pads/sony/sony.h \
 	src/os/devices/pads/switch_pro/switch_pro.h \

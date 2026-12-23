@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "input/devices/devices.h"
 #include "os/devices/pads/pad_hub/pad_hub.h"
 
 #define PAD_HUB_TEST_SECOND 1000000000ll
@@ -38,6 +39,10 @@ namespace tests {
 	void pads_xinput_describes_kinds_and_batteries ( check& report );
 
 	void pads_hub_follows_plugs_presses_and_rumble ( check& report );
+
+	void pads_presses_between_frames_keep_their_moments ( check& report );
+
+	void pads_that_pour_in_keep_every_press ( check& report );
 
 	void pads_hub_opens_the_system_reader ( check& report );
 

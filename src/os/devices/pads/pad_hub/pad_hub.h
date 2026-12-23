@@ -1,5 +1,6 @@
 #pragma once
 
+#include "stock/containers/list/list.h"
 #include "stock/essentials/integers/integers.h"
 #include "os/devices/pads/pad_state/pad_state.h"
 #include "os/devices/pads/xinput/xinput.h"
@@ -20,6 +21,15 @@ namespace os {
 	typedef uint32_t ( __stdcall *xinput_get_abilities ) ( uint32_t slot, uint32_t flags, xinput_abilities* out );
 
 	typedef uint32_t ( __stdcall *xinput_get_battery ) ( uint32_t slot, uint8_t kind, xinput_battery* out );
+
+	struct pad_report {
+
+		int64_t time = 0;
+		int32_t seat = 0;
+		bool connected = false;
+		pad_state state;
+
+	};
 
 	struct pad_seat {
 
@@ -43,6 +53,7 @@ namespace os {
 		xinput_get_battery get_battery = nullptr;
 		pad_devices* devices = nullptr;
 		pad_seat seats [ PAD_HUB_SEATS ];
+		stock::list < pad_report > reports;
 		int64_t searched [ XINPUT_SLOTS ] = { };
 		bool searched_once [ XINPUT_SLOTS ] = { };
 		int64_t battery_read = 0;
@@ -66,6 +77,8 @@ namespace os {
 	void pads_devices_poll ( pad_hub& hub, int64_t now );
 
 	bool pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float high, int64_t lasting );
+
+	void pads_report ( pad_hub& hub, const pad_seat& seat, int64_t time );
 
 	pad_seat* pads_seat_for ( pad_hub& hub, int32_t source );
 

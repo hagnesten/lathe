@@ -59,16 +59,11 @@ void input::stamps_make_room ( change_log& log ) {
 
 	int32_t taken = 0;
 
-	for ( int32_t i = 0; i + 1 < log.count && taken == 0; i++ )
-		if ( log.changes [ i ].kind == change_kind::MOTION && log.changes [ i + 1 ].kind == change_kind::MOTION )
+	for ( int32_t i = 0; i < log.count && taken == 0; i++ )
+		if ( stamps_merge ( log, i ) )
 			taken = i + 1;
 
-	if ( taken > 0 ) {
-
-		log.changes [ taken ].dx += log.changes [ taken - 1 ].dx;
-		log.changes [ taken ].dy += log.changes [ taken - 1 ].dy;
-
-	} else {
+	if ( taken == 0 ) {
 
 		taken = 1;
 		log.lost++;
@@ -79,6 +74,35 @@ void input::stamps_make_room ( change_log& log ) {
 		log.changes [ i - 1 ] = log.changes [ i ];
 
 	log.count--;
+
+}
+
+bool input::stamps_merge ( change_log& log, int32_t at ) {
+
+	const device_change& one = log.changes [ at ];
+
+	if ( one.kind != change_kind::MOTION && one.kind != change_kind::PAD_AXIS )
+		return false;
+
+	for ( int32_t i = at + 1; i < log.count; i++ ) {
+
+		device_change& next = log.changes [ i ];
+
+		if ( next.kind == change_kind::KEY || next.kind == change_kind::MOUSE || next.kind == change_kind::PAD_BUTTON )
+			return false;
+
+		if ( next.kind != one.kind || next.code != one.code || next.pad != one.pad )
+			continue;
+
+		next.dx += one.dx;
+		next.dy += one.dy;
+		next.before = one.before;
+
+		return true;
+
+	}
+
+	return false;
 
 }
 

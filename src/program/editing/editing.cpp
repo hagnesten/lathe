@@ -29,7 +29,7 @@
 #include "gpu/keeping/keeping.h"
 #include "gpu/pipelines/pipelines.h"
 #include "tools/profiler/marks/marks.h"
-#include "os/devices/pads/pad_hub/pad_hub.h"
+#include "os/devices/pads/pad_reader/pad_reader.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
 #include "play/enrolling/enrolling.h"
@@ -1726,11 +1726,15 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		os::console_error ( said.get ( ), said.size ( ) );
 
 	}
-	os::pad_hub pads;
-	bool pads_on = frames <= 0 && made.play.controlled && os::pads_start ( pads );
+
+	os::pad_reader pads;
+	os::pad_readings read;
 	graphics::pack_crew packs;
 	code::live_watch watch;
 	bool watching = frames <= 0 && editing_watch ( state, watch );
+
+	if ( frames <= 0 && made.play.controlled )
+		os::pads_reading_start ( pads );
 
 	editing_recovery ( state, made );
 
@@ -1914,18 +1918,17 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( frames <= 0 )
 				editing_packs ( made, packs );
 
-			if ( frames <= 0 && !pads_on && made.play.controlled )
-				pads_on = os::pads_start ( pads );
+			if ( frames <= 0 && made.play.controlled )
+				os::pads_reading_start ( pads );
 
 		}
 
 		int64_t now = os::clock_now ( );
 
-		if ( pads_on )
-			os::pads_poll ( pads, now );
+		os::pads_reading_take ( pads, read );
 
 		if ( made.captured )
-			input::devices_sample ( shown, pads_on ? &pads : nullptr, now, made.held );
+			input::devices_sample ( shown, read, now, made.held );
 
 		play::delays_read ( made.presses, made.held.changes, now );
 
@@ -2123,7 +2126,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	state.at.build = nullptr;
 	state.at.build_given = nullptr;
 	code::watch_stop ( watch );
-	os::pads_stop ( pads );
+	os::pads_reading_stop ( pads );
 	gpu::wait_idle ( on );
 	graphics::packs_stop ( packs );
 	graphics::canvas_stop ( paint );

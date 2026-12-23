@@ -200,6 +200,99 @@ void tests::pads_hub_follows_plugs_presses_and_rumble ( check& report ) {
 
 }
 
+void tests::pads_presses_between_frames_keep_their_moments ( check& report ) {
+
+	os::pad_reader reader;
+	os::pad_readings read;
+	input::device_frame frame;
+	os::xinput_report& given = pad_hub_faked.reports [ 1 ];
+
+	pad_hub_fake_attach ( reader.hub );
+	pad_hub_faked.connected [ 1 ] = true;
+	given.pad.left_x = 16384;
+
+	for ( int64_t at = 0; at < 16; at++ ) {
+
+		given.packet = at < 5 ? 1 : at < 8 ? 2 : 3;
+		given.pad.buttons = at >= 5 && at < 8 ? XINPUT_A : 0;
+		os::pads_reading_poll ( reader, PAD_HUB_TEST_SECOND + at * 1000000 );
+
+	}
+
+	os::pads_reading_take ( reader, read );
+	input::devices_sample ( nullptr, read, PAD_HUB_TEST_SECOND + 16000000, frame );
+
+	const input::device_change* down = nullptr;
+	const input::device_change* up = nullptr;
+
+	for ( int32_t i = 0; i < frame.changes.count; i++ ) {
+
+		const input::device_change& one = frame.changes.changes [ i ];
+
+		if ( one.kind == input::change_kind::PAD_BUTTON )
+			( one.down ? down : up ) = &one;
+
+	}
+
+	report.expect ( down && up && down->time == PAD_HUB_TEST_SECOND + 5000000 && up->time == PAD_HUB_TEST_SECOND + 8000000, "a button held for 3 ms between two frames goes down after 5 ms and up after 8" );
+	report.expect ( frame.changes.count == 3 && frame.connected [ 0 ] && !os::pad_held ( frame.pads [ 0 ], os::pad_button::SOUTH ) && stock::abs ( os::pad_value ( frame.pads [ 0 ], os::pad_axis::LEFT_X ) - 0.5f ) < 0.0001f, "beside the stick there is nothing else, and the frame ends with the button up" );
+
+	input::device_frame later;
+
+	os::pads_reading_take ( reader, read );
+	input::devices_sample ( nullptr, read, PAD_HUB_TEST_SECOND + 32000000, later );
+	report.expect ( read.reports.empty ( ) && later.connected [ 0 ] && later.changes.count == 1 && later.changes.changes [ 0 ].time == PAD_HUB_TEST_SECOND + 32000000, "a frame that starts later finds the stick where it is held" );
+
+	pad_hub_faked.connected [ 1 ] = false;
+	os::pads_reading_poll ( reader, PAD_HUB_TEST_SECOND + 40000000 );
+	os::pads_reading_take ( reader, read );
+	input::devices_sample ( nullptr, read, PAD_HUB_TEST_SECOND + 48000000, later );
+	report.expect ( !later.connected [ 0 ] && os::pad_value ( later.pads [ 0 ], os::pad_axis::LEFT_X ) == 0.0f, "and a pad pulled out lets everything go" );
+
+}
+
+void tests::pads_that_pour_in_keep_every_press ( check& report ) {
+
+	input::change_log log;
+	os::pad_state before;
+	os::pad_state after;
+
+	for ( int32_t i = 1; i <= 2000; i++ ) {
+
+		after.axes [ 0 ] = static_cast < float > ( i ) / 2000.0f;
+		after.axes [ 1 ] = -after.axes [ 0 ];
+
+		if ( i % 200 == 0 )
+			after.buttons ^= os::pad_bit ( os::pad_button::SOUTH );
+
+		input::devices_pad ( before, after, 0, i * 1000000ll, log );
+		before = after;
+
+	}
+
+	int32_t presses = 0;
+	float x = 0.0f;
+	bool joined = true;
+
+	for ( int32_t i = 0; i < log.count; i++ ) {
+
+		const input::device_change& one = log.changes [ i ];
+
+		presses += one.kind == input::change_kind::PAD_BUTTON ? 1 : 0;
+
+		if ( one.kind != input::change_kind::PAD_AXIS || one.code != 0 )
+			continue;
+
+		joined = joined && one.before == x;
+		x = one.after;
+
+	}
+
+	report.expect ( presses == 10 && log.lost == 0, "two seconds of a moving stick in one frame lose none of the 10 presses and releases" );
+	report.expect ( joined && x == 1.0f, "and the stick's path has no gap in it" );
+
+}
+
 void tests::pads_hub_opens_the_system_reader ( check& report ) {
 
 	os::pad_hub hub;
@@ -218,6 +311,8 @@ void tests::pad_hub_tests ( suite& into ) {
 	into.add ( "pads_xinput_reads_every_control", pads_xinput_reads_every_control );
 	into.add ( "pads_xinput_describes_kinds_and_batteries", pads_xinput_describes_kinds_and_batteries );
 	into.add ( "pads_hub_follows_plugs_presses_and_rumble", pads_hub_follows_plugs_presses_and_rumble );
+	into.add ( "pads_presses_between_frames_keep_their_moments", pads_presses_between_frames_keep_their_moments );
+	into.add ( "pads_that_pour_in_keep_every_press", pads_that_pour_in_keep_every_press );
 	into.add ( "pads_hub_opens_the_system_reader", pads_hub_opens_the_system_reader );
 
 }

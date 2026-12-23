@@ -1,0 +1,89 @@
+#include "os/devices/pads/pad_reader/pad_reader.h"
+#include "os/time/clock/clock.h"
+#include "stock/essentials/basics/basics.h"
+
+bool os::pads_reading_start ( pad_reader& of ) {
+
+	if ( of.runner.started ( ) )
+		return true;
+
+	if ( !pads_start ( of.hub ) )
+		return false;
+
+	thread_settings how;
+
+	how.name = "pads";
+	how.priority = thread_priority::HIGHEST;
+	of.ending.reset ( );
+
+	return of.runner.start ( pads_reading_run, &of, how );
+
+}
+
+void os::pads_reading_stop ( pad_reader& of ) {
+
+	of.ending.set ( );
+
+	if ( of.runner.started ( ) )
+		of.runner.join ( );
+
+	pads_stop ( of.hub );
+
+}
+
+void os::pads_reading_run ( void* given ) {
+
+	pad_reader& of = *static_cast < pad_reader* > ( given );
+
+	while ( !of.ending.is_set ( ) ) {
+
+		pads_reading_poll ( of, clock_now ( ) );
+
+		if ( pads_connected ( of.hub ) > 0 )
+			clock_rest ( PAD_READER_PAUSE );
+		else
+			of.ending.wait ( PAD_READER_IDLE );
+
+	}
+
+}
+
+void os::pads_reading_poll ( pad_reader& of, int64_t now ) {
+
+	pads_poll ( of.hub, now );
+
+	if ( of.hub.reports.empty ( ) )
+		return;
+
+	lock_hold held ( of.guard );
+
+	for ( const pad_report& one : of.hub.reports ) {
+
+		of.waiting.latest [ one.seat ] = one;
+		of.waiting.reports.push ( one );
+
+	}
+
+	int32_t over = of.waiting.reports.count ( ) - PAD_READER_MOST;
+
+	if ( over <= 0 )
+		return;
+
+	for ( int32_t i = 0; i < PAD_READER_MOST; i++ )
+		of.waiting.reports [ i ] = of.waiting.reports [ i + over ];
+
+	of.waiting.reports.cut ( PAD_READER_MOST );
+
+}
+
+void os::pads_reading_take ( pad_reader& of, pad_readings& out ) {
+
+	lock_hold held ( of.guard );
+
+	out.reports.clear ( );
+	stock::swap ( out.reports, of.waiting.reports );
+
+	for ( int32_t i = 0; i < PAD_HUB_SEATS; i++ )
+		out.latest [ i ] = of.waiting.latest [ i ];
+
+}

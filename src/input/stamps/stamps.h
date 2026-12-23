@@ -47,6 +47,8 @@ namespace input {
 
 	void stamps_make_room ( change_log& log );
 
+	bool stamps_merge ( change_log& log, int32_t at );
+
 	void stamps_prune ( change_log& log, int64_t before );
 
 	void stamps_window ( change_log& log, int64_t start, int64_t length );
