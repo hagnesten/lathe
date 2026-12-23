@@ -28,6 +28,7 @@ namespace workshop {
 		stock::text ruling;
 		stock::text browse;
 		preset_file presets;
+		bool unused = false;
 		stock::list < stock::text > users;
 		stock::list < stock::text > uses;
 		stock::list < stock::text > missing;

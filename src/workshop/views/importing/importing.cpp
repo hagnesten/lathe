@@ -72,6 +72,8 @@ bool workshop::views_importing ( shell& made ) {
 
 	if ( !users.empty ( ) )
 		views_importing_instead ( made, stock::text ( ), wanted );
+	else if ( tuning.unused )
+		gui::tip ( ui, gui::label ( ui, "Nothing uses this file", gui::tone::TEXT_DIM ), "No scene, material or code of the game names it" );
 
 	views_importing_links ( made, "Uses", uses, true );
 	views_importing_links ( made, "Named but missing", tuning.missing, false );

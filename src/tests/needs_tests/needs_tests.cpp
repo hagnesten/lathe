@@ -262,7 +262,14 @@ void tests::needs_show_in_the_inspector_and_the_search ( check& report ) {
 	workshop::views_content_pick ( made, stock::path_join ( bench.game, "models/box.gltf" ), workshop::listing_kind::MODEL );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Used by 1 file" ) && shell_node ( made, gui::node_kind::TEXT, "Uses 2 files" ), "the inspector shows what uses a picked model and what it uses" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Used by 1 file" ) && shell_node ( made, gui::node_kind::TEXT, "Uses 2 files" ) && !shell_node ( made, gui::node_kind::TEXT, "Nothing uses this file" ), "the inspector shows what uses a picked model and what it uses" );
+	workshop::views_content_pick ( made, stock::path_join ( bench.game, "sounds/old.wav" ), workshop::listing_kind::SOUND );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Nothing uses this file" ), "and says when nothing does" );
+	workshop::views_content_pick ( made, stock::path_join ( bench.game, "models/box.gltf" ), workshop::listing_kind::MODEL );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_click ( made, gui::node_kind::SELECTABLE, "project/bench.scene" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

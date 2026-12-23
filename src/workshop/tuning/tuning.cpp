@@ -503,6 +503,7 @@ void workshop::tuning_links ( const action_context& at, tuning_state& state ) {
 
 	if ( !( state.read_for == state.path ) ) {
 
+		state.unused = false;
 		state.users.clear ( );
 		state.uses.clear ( );
 		state.missing.clear ( );
@@ -518,6 +519,7 @@ void workshop::tuning_links ( const action_context& at, tuning_state& state ) {
 	const content::asset_links& links = at.intake->links;
 	int32_t found = content::links_find ( links, state.path );
 
+	state.unused = found >= 0 && content::links_unused ( links.files [ found ] );
 	state.users.clear ( );
 	state.uses.clear ( );
 	state.missing.clear ( );
