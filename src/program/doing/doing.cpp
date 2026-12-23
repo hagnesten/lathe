@@ -5,6 +5,7 @@
 #include "workshop/adopting/adopting.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
+#include "workshop/retaining/retaining.h"
 #include "world/lines/lines.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
@@ -125,6 +126,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	doing_known ( state, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 	workshop::journal_open ( state.doc, file, *state.game, state.set, state.scene );
 	state.at.doc = &state.doc;
+	state.adopted = workshop::retaining_words ( *state.game );
 
 	return true;
 
@@ -252,6 +254,7 @@ bool program::doing_switch ( doing_state& state, const char* file, stock::text& 
 	doing_follow ( state );
 	workshop::journal_open ( state.doc, path.get ( ), *state.game, state.set, state.scene );
 	state.at.doc = &state.doc;
+	state.adopted = workshop::retaining_words ( *state.game );
 
 	return true;
 

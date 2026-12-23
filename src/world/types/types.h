@@ -28,6 +28,7 @@
 #define TYPES_ASSET_SHADE 21
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
+#define TYPES_VERSION_MOST 1000000000
 #define TYPES_LIGHT_SUN 0u
 #define TYPES_LIGHT_POINT 1u
 #define TYPES_LIGHT_SPOT 2u
@@ -105,6 +106,12 @@
 #define TYPES_NET_OFFLINE 0u
 #define TYPES_NET_SERVER 1u
 #define TYPES_NET_CLIENT 2u
+
+namespace lathe {
+
+	struct older;
+
+}
 
 namespace world {
 
@@ -205,6 +212,9 @@ namespace world {
 		bool guessed = false;
 		stock::text needs;
 		stock::text roster;
+		stock::text was;
+		int32_t version = 1;
+		void ( *upgrade ) ( const lathe::older& from, void* now ) = nullptr;
 
 	};
 
@@ -212,6 +222,7 @@ namespace world {
 
 		stock::list < type_record > types;
 		stock::table < stock::text, int32_t > names;
+		int32_t builtin = 0;
 		int32_t vector2 = TYPES_NONE;
 		int32_t vector3 = TYPES_NONE;
 		int32_t vector4 = TYPES_NONE;
@@ -389,6 +400,10 @@ namespace world {
 	uint64_t types_layout_hash ( const type_registry& registry, const type_record& record );
 
 	int32_t types_find ( const type_registry& registry, const char* name );
+
+	int32_t types_known ( const type_registry& registry, const char* name );
+
+	const field_record* types_field ( const type_record& record, const char* name );
 
 	const type_record* types_at ( const type_registry& registry, int32_t id );
 

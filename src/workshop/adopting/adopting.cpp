@@ -144,7 +144,7 @@ void workshop::adopting_note ( document& doc, uint64_t id, const stock::text& ty
 
 stock::text workshop::adopting_now ( const document& doc, const journal_op& op ) {
 
-	return journal_capture ( *doc.in, journal_entity ( doc, op.id ), op.type.empty ( ) ? TYPES_NONE : journal_type ( doc, op.type.get ( ) ) );
+	return journal_words ( doc, op.id, op.type );
 
 }
 

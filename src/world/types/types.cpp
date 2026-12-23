@@ -310,6 +310,32 @@ int32_t world::types_find ( const type_registry& registry, const char* name ) {
 
 }
 
+int32_t world::types_known ( const type_registry& registry, const char* name ) {
+
+	int32_t found = types_find ( registry, name );
+
+	for ( int32_t i = registry.builtin; i < registry.types.count ( ) && found == TYPES_NONE; i++ )
+		if ( !registry.types [ i ].was.empty ( ) && registry.types [ i ].was == name )
+			found = i;
+
+	return found;
+
+}
+
+const world::field_record* world::types_field ( const type_record& record, const char* name ) {
+
+	for ( const field_record& one : record.fields )
+		if ( one.name == name )
+			return &one;
+
+	for ( const field_record& one : record.fields )
+		if ( !one.was.empty ( ) && one.was == name )
+			return &one;
+
+	return nullptr;
+
+}
+
 const world::type_record* world::types_at ( const type_registry& registry, int32_t id ) {
 
 	return id >= 0 && id < registry.types.count ( ) ? &registry.types [ id ] : nullptr;
@@ -320,6 +346,8 @@ void world::types_builtin ( type_registry& registry ) {
 
 	for ( int32_t i = 0; i < listing_count; i++ )
 		types_add_row ( registry, listing_rows [ i ] );
+
+	registry.builtin = registry.types.count ( );
 
 }
 void world::types_add_row ( type_registry& registry, const type_row& row ) {

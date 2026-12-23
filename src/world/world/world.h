@@ -9,6 +9,7 @@
 #include "world/tables/tables.h"
 #include "world/store/store.h"
 #include "world/stamps/stamps.h"
+#include "world/leftovers/leftovers.h"
 
 #define WORLD_TYPES_MOST 256
 
@@ -92,6 +93,7 @@ namespace world {
 		stock::list < int32_t > roster_places;
 		stock::list < pattern_file > pattern_files;
 		pattern_library* patterns = nullptr;
+		leftover_store leftovers;
 
 		world ( ) = default;
 

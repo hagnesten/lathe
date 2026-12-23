@@ -6,8 +6,9 @@
 #include "world/world/world.h"
 
 #define BINARY_MAGIC 0x444C574Cu
-#define BINARY_VERSION 2u
+#define BINARY_VERSION 3u
 #define BINARY_NAME_MOST 1024
+#define BINARY_VALUES_MOST 268435456
 #define BINARY_EVENTS_MOST 268435456
 #define BINARY_PART_ENTITIES 1ull
 #define BINARY_PART_FREE 2ull
@@ -33,11 +34,22 @@ namespace world {
 
 		stock::text name;
 		uint64_t layout_hash = 0;
+		int32_t version = 1;
+		int64_t values = 0;
+		bool older = false;
 		int32_t size = 0;
 		type_role role = type_role::COMPONENT;
 		type_clock clock = type_clock::TICK;
 		stock::list < binary_field > fields;
 		int32_t current = TYPES_NONE;
+
+	};
+
+	struct binary_older {
+
+		const stock::list < binary_type >* types = nullptr;
+		int32_t type = 0;
+		const uint8_t* bytes = nullptr;
 
 	};
 
@@ -85,13 +97,21 @@ namespace world {
 
 	bool binary_read ( world& into, const uint8_t* bytes, int64_t size, stock::text& why );
 
-	bool binary_read_types ( binary_reader& reader, const world& into, stock::list < binary_type >& types );
+	bool binary_read_types ( binary_reader& reader, uint32_t version, const world& into, stock::list < binary_type >& types );
 
 	double binary_number ( const uint8_t* at, field_kind kind );
 
 	void binary_put_number ( uint8_t* at, field_kind kind, double value );
 
 	bool binary_numeric ( field_kind kind );
+
+	double binary_ask ( const void* self, const char* field, int32_t index, bool* has );
+
+	int64_t binary_values ( const stock::list < binary_type >& types, const binary_field& field );
+
+	bool binary_value ( const binary_older& from, const binary_field& field, int64_t index, double& out );
+
+	void binary_carry ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, uint8_t* out );
 
 	void binary_convert ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, int32_t to_type, uint8_t* out );
 

@@ -1,6 +1,7 @@
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/importing/importing.h"
+#include "workshop/views/leftovers/leftovers.h"
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/morphs/morphs.h"
@@ -94,6 +95,9 @@ void workshop::views_inspector ( shell& made ) {
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
 		if ( type != in.types.pattern_member && world::scene_saved ( in, type ) && world::world_has ( in, one, type ) && ( !many || views_inspector_shared ( made, in, type ) ) )
 			views_inspector_section ( made, in, one, type, keying, pending );
+
+	if ( !many )
+		views_leftovers ( made, in, one, pending );
 
 	if ( !made.play.playing )
 		views_inspector_adding ( made, in, pending );

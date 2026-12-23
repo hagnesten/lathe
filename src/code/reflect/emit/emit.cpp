@@ -63,6 +63,25 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 
 	}
 
+	for ( int32_t i = 0; i < of.types.count ( ); i++ ) {
+
+		const model_type& one = of.types [ i ];
+
+		if ( one.upgrade.empty ( ) )
+			continue;
+
+		if ( !one.upgrade_space.empty ( ) )
+			out.add ( "namespace " ).add ( one.upgrade_space ).add ( " {\n\n" );
+
+		out.add ( "void " ).add ( one.upgrade_name ).add ( " ( const lathe::older& from, ::" ).add ( one.name ).add ( "& now );\n\n" );
+
+		if ( !one.upgrade_space.empty ( ) )
+			out.add ( "}\n\n" );
+
+		out.add ( "void lathe_upgrade_" ).number ( i ).add ( " ( const lathe::older& from, void* now ) {\n\n\t" ).add ( one.upgrade ).add ( " ( from, *static_cast < ::" ).add ( one.name ).add ( "* > ( now ) );\n\n}\n\n" );
+
+	}
+
 	for ( int32_t b = 0; b < of.blocks.count ( ); b++ ) {
 
 		const stock::text& name = of.blocks [ b ].name;
@@ -209,6 +228,15 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 
 	if ( !one.rows.empty ( ) )
 		out.add ( "\t\tinfo.rows = \"" ).add ( one.rows ).add ( "\";\n" );
+
+	if ( !one.was.empty ( ) )
+		out.add ( "\t\tinfo.was = \"" ).add ( one.was ).add ( "\";\n" );
+
+	if ( one.version != 1 )
+		out.add ( "\t\tinfo.version = " ).number ( one.version ).add ( ";\n" );
+
+	if ( !one.upgrade.empty ( ) )
+		out.add ( "\t\tinfo.upgrade = lathe_upgrade_" ).number ( index ).add ( ";\n" );
 
 	if ( !one.fields.empty ( ) )
 		out.add ( "\t\tinfo.fields = fields;\n\t\tinfo.field_count = " ).number ( one.fields.count ( ) ).add ( ";\n" );

@@ -1458,6 +1458,7 @@ SOURCES = \
 	src/tests/numbers_tests/numbers_tests.cpp \
 	src/tests/obj_tests/obj_tests.cpp \
 	src/tests/older_pictures_tests/older_pictures_tests.cpp \
+	src/tests/older_tests/older_tests.cpp \
 	src/tests/online_tests/online_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/osc_tests/osc_tests.cpp \
@@ -1790,6 +1791,7 @@ SOURCES = \
 	src/workshop/rehearsing/rehearsing.cpp \
 	src/workshop/remarks/remarks.cpp \
 	src/workshop/resting/resting.cpp \
+	src/workshop/retaining/retaining.cpp \
 	src/workshop/revising/revising.cpp \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/roving/roving.cpp \
@@ -1863,6 +1865,7 @@ SOURCES = \
 	src/workshop/views/joints/joints.cpp \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
+	src/workshop/views/leftovers/leftovers.cpp \
 	src/workshop/views/log/log.cpp \
 	src/workshop/views/machine/machine.cpp \
 	src/workshop/views/material/material.cpp \
@@ -1917,10 +1920,12 @@ SOURCES = \
 	src/world/entities/entities.cpp \
 	src/world/events/events.cpp \
 	src/world/layouts/listing/listing.cpp \
+	src/world/leftovers/leftovers.cpp \
 	src/world/lines/lines.cpp \
 	src/world/links/hierarchy/hierarchy.cpp \
 	src/world/links/smoothing/smoothing.cpp \
 	src/world/links/transforms/transforms.cpp \
+	src/world/older/older.cpp \
 	src/world/patterns/patterns.cpp \
 	src/world/queries/queries.cpp \
 	src/world/ramps/ramps.cpp \
@@ -3402,6 +3407,7 @@ HEADERS = \
 	src/tests/numbers_tests/numbers_tests.h \
 	src/tests/obj_tests/obj_tests.h \
 	src/tests/older_pictures_tests/older_pictures_tests.h \
+	src/tests/older_tests/older_tests.h \
 	src/tests/online_tests/online_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/osc_tests/osc_tests.h \
@@ -3736,6 +3742,7 @@ HEADERS = \
 	src/workshop/rehearsing/rehearsing.h \
 	src/workshop/remarks/remarks.h \
 	src/workshop/resting/resting.h \
+	src/workshop/retaining/retaining.h \
 	src/workshop/revising/revising.h \
 	src/workshop/rigging/rigging.h \
 	src/workshop/roving/roving.h \
@@ -3809,6 +3816,7 @@ HEADERS = \
 	src/workshop/views/joints/joints.h \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
+	src/workshop/views/leftovers/leftovers.h \
 	src/workshop/views/log/log.h \
 	src/workshop/views/machine/machine.h \
 	src/workshop/views/material/material.h \
@@ -3879,10 +3887,12 @@ HEADERS = \
 	src/world/layouts/skeletal/skeletal.h \
 	src/world/layouts/timing/timing.h \
 	src/world/layouts/values/values.h \
+	src/world/leftovers/leftovers.h \
 	src/world/lines/lines.h \
 	src/world/links/hierarchy/hierarchy.h \
 	src/world/links/smoothing/smoothing.h \
 	src/world/links/transforms/transforms.h \
+	src/world/older/older.h \
 	src/world/patterns/patterns.h \
 	src/world/queries/queries.h \
 	src/world/ramps/ramps.h \

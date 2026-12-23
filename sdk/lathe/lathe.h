@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 40u
+#define LATHE_SDK_VERSION 41u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -3513,6 +3513,39 @@ namespace lathe {
 
 	};
 
+	struct older {
+
+		int32_t version = 1;
+		double ( *ask ) ( const void* self, const char* field, int32_t index, bool* has ) = nullptr;
+		const void* self = nullptr;
+
+		bool has ( const char* field, int32_t index = 0 ) const {
+
+			bool found = false;
+
+			ask ( self, field, index, &found );
+
+			return found;
+
+		}
+
+		double number ( const char* field, double otherwise = 0.0, int32_t index = 0 ) const {
+
+			bool found = false;
+			double value = ask ( self, field, index, &found );
+
+			return found ? value : otherwise;
+
+		}
+
+		bool truth ( const char* field, bool otherwise = false, int32_t index = 0 ) const {
+
+			return number ( field, otherwise ? 1.0 : 0.0, index ) != 0.0;
+
+		}
+
+	};
+
 	struct type_info {
 
 		const char* name = "";
@@ -3530,6 +3563,9 @@ namespace lathe {
 		bool guessed = false;
 		const char* needs = nullptr;
 		const char* rows = nullptr;
+		const char* was = nullptr;
+		int32_t version = 1;
+		void ( *upgrade ) ( const older& from, void* now ) = nullptr;
 
 	};
 

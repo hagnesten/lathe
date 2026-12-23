@@ -1,5 +1,6 @@
 #include "world/binary/binary.h"
 #include "world/events/events.h"
+#include "world/older/older.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
@@ -111,6 +112,7 @@ void world::binary_write_types ( const world& from, stock::list < uint8_t >& out
 
 		binary_put_text ( out, record.name );
 		binary_put_u64 ( out, record.layout_hash );
+		binary_put_u32 ( out, static_cast < uint32_t > ( record.version ) );
 		binary_put_u32 ( out, static_cast < uint32_t > ( record.size ) );
 		binary_put ( out, &role, 1 );
 		binary_put ( out, &clock, 1 );
@@ -248,7 +250,7 @@ void world::binary_write_state ( const world& from, stock::list < uint8_t >& out
 
 }
 
-bool world::binary_read_types ( binary_reader& reader, const world& into, stock::list < binary_type >& types ) {
+bool world::binary_read_types ( binary_reader& reader, uint32_t version, const world& into, stock::list < binary_type >& types ) {
 
 	uint32_t count = binary_take_u32 ( reader );
 
@@ -263,6 +265,11 @@ bool world::binary_read_types ( binary_reader& reader, const world& into, stock:
 
 		made.name = binary_take_text ( reader );
 		made.layout_hash = binary_take_u64 ( reader );
+		made.version = version > 2 ? static_cast < int32_t > ( binary_take_u32 ( reader ) ) : 1;
+
+		if ( made.version < 1 )
+			reader.fine = false;
+
 		made.size = static_cast < int32_t > ( binary_take_u32 ( reader ) );
 		binary_take ( reader, &role, 1 );
 		binary_take ( reader, &clock, 1 );
@@ -293,14 +300,25 @@ bool world::binary_read_types ( binary_reader& reader, const world& into, stock:
 			if ( kind > static_cast < uint8_t > ( field_kind::LABEL ) || field.count < 1 || field.offset < 0 || field.offset + bytes > made.size || ( nested && nested_size == 0 ) )
 				reader.fine = false;
 
+			if ( reader.fine ) {
+
+				made.older = made.older || ( nested && types [ field.record ].older );
+				made.values += binary_values ( types, field );
+
+			}
+
+			if ( made.values > BINARY_VALUES_MOST )
+				reader.fine = false;
+
 			made.fields.push ( field );
 
 		}
 
-		int32_t current = types_find ( into.types, made.name.get ( ) );
+		int32_t current = types_known ( into.types, made.name.get ( ) );
 		const type_record* record = types_at ( into.types, current );
 
 		made.current = record && record->role == made.role ? current : TYPES_NONE;
+		made.older = made.older || ( made.current != TYPES_NONE && record->upgrade && made.version < record->version );
 		types.push ( stock::move ( made ) );
 
 	}
@@ -341,7 +359,7 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 	if ( magic != BINARY_MAGIC || version < 1 || version > BINARY_VERSION )
 		return fail ( "not a Lathe world, or another version" );
 
-	if ( !binary_read_types ( reader, into, types ) )
+	if ( !binary_read_types ( reader, version, into, types ) )
 		return fail ( "the type table is damaged" );
 
 	for ( table& rows : into.tables )
@@ -468,16 +486,12 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 
 			table& placed = into.tables [ target ];
 			int32_t column = table_column_of ( placed, from.current );
-			const type_record& record = into.types.types [ from.current ];
 
 			for ( int32_t r = 0; r < static_cast < int32_t > ( rows ); r++ ) {
 
 				uint8_t* cell = table_cell ( placed, chunks [ r ], places [ r ], column );
 
-				if ( from.layout_hash == record.layout_hash && from.size == record.size )
-					stock::bytes_copy ( cell, cells + static_cast < int64_t > ( r ) * from.size, from.size );
-				else
-					binary_convert ( into, types, file_type, cells + static_cast < int64_t > ( r ) * from.size, from.current, cell );
+				binary_carry ( into, types, file_type, cells + static_cast < int64_t > ( r ) * from.size, cell );
 
 			}
 
@@ -581,10 +595,7 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 		made.bytes = record.defaults;
 		made.written = into.tick;
 
-		if ( from.layout_hash == record.layout_hash && from.size == record.size )
-			stock::bytes_copy ( made.bytes.data ( ), old, length );
-		else
-			binary_convert ( into, types, static_cast < int32_t > ( type ), old, from.current, made.bytes.data ( ) );
+		binary_carry ( into, types, static_cast < int32_t > ( type ), old, made.bytes.data ( ) );
 
 		into.resources.push ( stock::move ( made ) );
 		into.resource_index.set ( from.current, into.resources.count ( ) - 1 );
@@ -638,14 +649,8 @@ bool world::binary_read_events ( binary_reader& reader, world& into, const stock
 
 			events.resize ( count * record.size );
 
-			for ( int32_t i = 0; i < count; i++ ) {
-
-				if ( from.layout_hash == record.layout_hash && from.size == record.size )
-					stock::bytes_copy ( events.data ( ) + static_cast < int64_t > ( i ) * record.size, old + static_cast < int64_t > ( i ) * from.size, from.size );
-				else
-					binary_convert ( into, types, static_cast < int32_t > ( type ), old + static_cast < int64_t > ( i ) * from.size, from.current, events.data ( ) + static_cast < int64_t > ( i ) * record.size );
-
-			}
+			for ( int32_t i = 0; i < count; i++ )
+				binary_carry ( into, types, static_cast < int32_t > ( type ), old + static_cast < int64_t > ( i ) * from.size, events.data ( ) + static_cast < int64_t > ( i ) * record.size );
 
 		}
 
@@ -870,6 +875,88 @@ void world::binary_put_number ( uint8_t* at, field_kind kind, double value ) {
 
 }
 
+void world::binary_carry ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, uint8_t* out ) {
+
+	const binary_type& from = file_types [ file_type ];
+	const type_record& to = in.types.types [ from.current ];
+
+	if ( from.layout_hash == to.layout_hash && from.size == to.size && !from.older )
+		stock::bytes_copy ( out, old, from.size );
+	else
+		binary_convert ( in, file_types, file_type, old, from.current, out );
+
+}
+
+double world::binary_ask ( const void* self, const char* field, int32_t index, bool* has ) {
+
+	const binary_older& from = *static_cast < const binary_older* > ( self );
+	double value = 0.0;
+	bool found = false;
+
+	for ( const binary_field& one : ( *from.types ) [ from.type ].fields )
+		if ( one.name == field && index >= 0 && index < binary_values ( *from.types, one ) )
+			found = binary_value ( from, one, index, value );
+
+	if ( has )
+		*has = found;
+
+	return value;
+
+}
+
+int64_t world::binary_values ( const stock::list < binary_type >& types, const binary_field& field ) {
+
+	if ( field.kind == field_kind::LABEL )
+		return 0;
+
+	return field.kind == field_kind::RECORD ? field.count * types [ field.record ].values : field.count;
+
+}
+
+bool world::binary_value ( const binary_older& from, const binary_field& field, int64_t index, double& out ) {
+
+	const binary_field* at = &field;
+	const uint8_t* bytes = from.bytes + field.offset;
+
+	while ( at->kind == field_kind::RECORD ) {
+
+		const binary_type& inner = ( *from.types ) [ at->record ];
+		const binary_field* next = nullptr;
+
+		if ( inner.values == 0 )
+			return false;
+
+		bytes += index / inner.values * inner.size;
+		index %= inner.values;
+
+		for ( int32_t i = 0; !next && i < inner.fields.count ( ); i++ ) {
+
+			int64_t held = binary_values ( *from.types, inner.fields [ i ] );
+
+			if ( index < held )
+				next = &inner.fields [ i ];
+			else
+				index -= held;
+
+		}
+
+		if ( !next )
+			return false;
+
+		bytes += next->offset;
+		at = next;
+
+	}
+
+	if ( !binary_numeric ( at->kind ) )
+		return false;
+
+	out = binary_number ( bytes + index * field_size ( at->kind ), at->kind );
+
+	return true;
+
+}
+
 void world::binary_convert ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, int32_t to_type, uint8_t* out ) {
 
 	const binary_type& from = file_types [ file_type ];
@@ -918,5 +1005,9 @@ void world::binary_convert ( const world& in, const stock::list < binary_type >&
 		}
 
 	}
+
+	binary_older given { &file_types, file_type, old };
+
+	older_mend ( to, from.version, binary_ask, &given, out );
 
 }

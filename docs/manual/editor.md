@@ -251,6 +251,17 @@ A scene file starts with a line for each file it uses, holding the id beside the
 
 The picture above is `lathe --editor --project <samples>/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view, or picks a file.
 
+### Values without code
+
+A scene can hold values that the game's code has no place for: a component was removed or renamed, a field is gone, or the code has not been built yet. The scene opens all the same. Those values are kept, saved with the scene as they were, and go back in place as soon as the code has their component and field again. The console says how many there are when a scene opens and after a build.
+
+The Inspector shows an entity's under Values without code, below its components, grouped by component. The button on the header drops them. A mistake in an engine component's name or field is still an error with its line, since the engine does not lose components.
+
+| Action | Does |
+| --- | --- |
+| `leftovers_list` | Lists them, one a line as in the scene file |
+| `leftovers_drop [id=@id] [type=name]` | Drops those of one entity, or of all without `id`; `type` keeps it to one component. One undoable step |
+
 ### Moving files to another project
 
 A `.parcel` is one file that holds files of a game with every file those need: a model with its buffers, its pictures and its body, a map with its tilesets, a scene with everything in it. Pick a file or a folder in the Content view and click Export in the row below the files, then pick where to save it. In the other project, import the parcel like any file: drop it on the window, click Import, or run `content_import`.

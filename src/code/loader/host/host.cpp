@@ -168,6 +168,9 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 	record.guessed = info->guessed;
 	record.needs = stock::text ( info->needs ? info->needs : "" );
 	record.roster = stock::text ( info->rows ? info->rows : "" );
+	record.was = stock::text ( info->was ? info->was : "" );
+	record.version = info->version;
+	record.upgrade = info->upgrade;
 
 	if ( record.role == world::type_role::TAG )
 		record.size = 0;
@@ -209,6 +212,9 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 			kept.guessed = record.guessed;
 			kept.needs = record.needs;
 			kept.roster = record.roster;
+			kept.was = record.was;
+			kept.version = record.version;
+			kept.upgrade = record.upgrade;
 
 			return known;
 

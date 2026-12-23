@@ -56,6 +56,7 @@ void world::world_release ( world& of ) {
 	of.event_index.clear ( );
 	of.data = store ( );
 	of.roster_places.clear ( );
+	of.leftovers = leftover_store ( );
 
 }
 
@@ -214,6 +215,9 @@ bool world::world_destroy ( world& from, entity which ) {
 		other->row = slot->row;
 
 	}
+
+	if ( !from.leftovers.sets.empty ( ) )
+		from.leftovers.sets.remove ( leftovers_key ( which ) );
 
 	return entities_destroy ( from.entities, which );
 

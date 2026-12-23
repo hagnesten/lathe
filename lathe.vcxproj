@@ -1426,6 +1426,7 @@
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\obj_tests\obj_tests.cpp" />
     <ClCompile Include="src\tests\older_pictures_tests\older_pictures_tests.cpp" />
+    <ClCompile Include="src\tests\older_tests\older_tests.cpp" />
     <ClCompile Include="src\tests\online_tests\online_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\osc_tests\osc_tests.cpp" />
@@ -1758,6 +1759,7 @@
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp" />
     <ClCompile Include="src\workshop\remarks\remarks.cpp" />
     <ClCompile Include="src\workshop\resting\resting.cpp" />
+    <ClCompile Include="src\workshop\retaining\retaining.cpp" />
     <ClCompile Include="src\workshop\revising\revising.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\roving\roving.cpp" />
@@ -1831,6 +1833,7 @@
     <ClCompile Include="src\workshop\views\joints\joints.cpp" />
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
+    <ClCompile Include="src\workshop\views\leftovers\leftovers.cpp" />
     <ClCompile Include="src\workshop\views\log\log.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
     <ClCompile Include="src\workshop\views\material\material.cpp" />
@@ -1885,10 +1888,12 @@
     <ClCompile Include="src\world\entities\entities.cpp" />
     <ClCompile Include="src\world\events\events.cpp" />
     <ClCompile Include="src\world\layouts\listing\listing.cpp" />
+    <ClCompile Include="src\world\leftovers\leftovers.cpp" />
     <ClCompile Include="src\world\lines\lines.cpp" />
     <ClCompile Include="src\world\links\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\world\links\smoothing\smoothing.cpp" />
     <ClCompile Include="src\world\links\transforms\transforms.cpp" />
+    <ClCompile Include="src\world\older\older.cpp" />
     <ClCompile Include="src\world\patterns\patterns.cpp" />
     <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\ramps\ramps.cpp" />
@@ -3357,6 +3362,7 @@
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\obj_tests\obj_tests.h" />
     <ClInclude Include="src\tests\older_pictures_tests\older_pictures_tests.h" />
+    <ClInclude Include="src\tests\older_tests\older_tests.h" />
     <ClInclude Include="src\tests\online_tests\online_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\osc_tests\osc_tests.h" />
@@ -3691,6 +3697,7 @@
     <ClInclude Include="src\workshop\rehearsing\rehearsing.h" />
     <ClInclude Include="src\workshop\remarks\remarks.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />
+    <ClInclude Include="src\workshop\retaining\retaining.h" />
     <ClInclude Include="src\workshop\revising\revising.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\roving\roving.h" />
@@ -3764,6 +3771,7 @@
     <ClInclude Include="src\workshop\views\joints\joints.h" />
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
+    <ClInclude Include="src\workshop\views\leftovers\leftovers.h" />
     <ClInclude Include="src\workshop\views\log\log.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />
     <ClInclude Include="src\workshop\views\material\material.h" />
@@ -3834,10 +3842,12 @@
     <ClInclude Include="src\world\layouts\skeletal\skeletal.h" />
     <ClInclude Include="src\world\layouts\timing\timing.h" />
     <ClInclude Include="src\world\layouts\values\values.h" />
+    <ClInclude Include="src\world\leftovers\leftovers.h" />
     <ClInclude Include="src\world\lines\lines.h" />
     <ClInclude Include="src\world\links\hierarchy\hierarchy.h" />
     <ClInclude Include="src\world\links\smoothing\smoothing.h" />
     <ClInclude Include="src\world\links\transforms\transforms.h" />
+    <ClInclude Include="src\world\older\older.h" />
     <ClInclude Include="src\world\patterns\patterns.h" />
     <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\ramps\ramps.h" />

@@ -26,9 +26,9 @@ stock::text code::model_choices ( const declaration& one ) {
 bool code::model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report ) {
 
 	int32_t errors = report.errors;
-	const char* struct_words [ 7 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row" };
+	const char* struct_words [ 9 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version" };
 	const char* field_words [ 7 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was" };
-	const char* function_words [ 2 ] = { "system", "importer" };
+	const char* function_words [ 3 ] = { "system", "importer", "upgrade" };
 	const char* system_words [ 11 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before", "after", "parallel", "ahead", "always" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
@@ -125,6 +125,22 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 			for ( const declared_attribute& attribute : one.attributes ) {
 
+				if ( attribute.name == "was" || attribute.name == "version" ) {
+
+					stock::text value = attribute.arguments.count ( ) == 1 ? attribute.arguments [ 0 ].name : stock::text ( );
+					double version = 0.0;
+
+					if ( attribute.name == "was" && !value.empty ( ) && value.find ( "\"" ) < 0 && value.find ( "\\" ) < 0 )
+						made.was = value.find ( "::" ) >= 0 || one.space.empty ( ) ? value : stock::writer ( ).add ( one.space ).add ( "::" ).add ( value ).take ( );
+					else if ( attribute.name == "version" && model_number ( value, version ) && version >= 1.0 && version <= MODEL_VERSION_MOST && static_cast < double > ( static_cast < int32_t > ( version ) ) == version )
+						made.version = static_cast < int32_t > ( version );
+					else
+						fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), attribute.name == "was" ? " takes the name the type had before, as in lathe::was ( foe )" : " takes a whole number from 1, as in lathe::version ( 2 )" );
+
+					continue;
+
+				}
+
 				bool known_role = true;
 
 				if ( attribute.name == "component" )
@@ -144,7 +160,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				if ( !known_role ) {
 
-					unknown ( one, attribute, struct_words, 7 );
+					unknown ( one, attribute, struct_words, 9 );
 
 					continue;
 
@@ -420,8 +436,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					system = &attribute;
 				else if ( attribute.name == "importer" )
 					model_read_importer ( one, attribute, *source.unit, out, report );
+				else if ( attribute.name == "upgrade" )
+					model_read_upgrade ( one, attribute, *source.unit, out, report );
 				else
-					unknown ( one, attribute, function_words, 2 );
+					unknown ( one, attribute, function_words, 3 );
 
 			}
 
@@ -877,6 +895,54 @@ void code::model_read_importer ( const declaration& one, const declared_attribut
 				fail ( made.name, stock::writer ( ).add ( " reads ." ).add ( ending ).add ( ", and so does " ).add ( other.name ).get ( ) );
 
 	out.importers.push ( stock::move ( made ) );
+
+}
+
+void code::model_read_upgrade ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report ) {
+
+	bool shaped = one.parameters.count ( ) == 2 && marked.arguments.empty ( );
+	int32_t type = MODEL_NONE;
+
+	auto fail = [ & ] ( const char* what ) {
+
+		report.add ( problem_level::ERROR, one.file.get ( ), marked.line, marked.column, stock::writer ( ).add ( one.name ).add ( what ) );
+
+	};
+
+	for ( int32_t i = 0; shaped && i < 2; i++ ) {
+
+		const type_ref& given = unit.types [ one.parameters [ i ].type ];
+
+		shaped = given.is_reference && given.is_const == ( i == 0 ) && ( i == 1 || given.name == "lathe::older" );
+		type = i == 1 && shaped ? model_find_type ( out, given.name, one.space ) : MODEL_NONE;
+
+	}
+
+	if ( type == MODEL_NONE || out.types [ type ].builtin || out.types [ type ].role == model_role::TAG ) {
+
+		fail ( " is an upgrade, so it takes what was saved and one of the game's own types, as in void mend ( const lathe::older& from, enemy& now )" );
+
+		return;
+
+	}
+
+	model_type& of = out.types [ type ];
+
+	if ( of.version < 2 )
+		fail ( " upgrades a type that has no version yet; mark the type lathe::version ( 2 )" );
+	else if ( !of.upgrade.empty ( ) )
+		fail ( stock::writer ( ).add ( " upgrades " ).add ( of.name ).add ( ", and so does " ).add ( of.upgrade_name ).take ( ).get ( ) );
+
+	stock::writer full;
+
+	full.add ( "::" );
+
+	if ( !one.space.empty ( ) )
+		full.add ( one.space ).add ( "::" );
+
+	of.upgrade = full.add ( one.name ).take ( );
+	of.upgrade_name = one.name;
+	of.upgrade_space = one.space;
 
 }
 

@@ -47,6 +47,7 @@
 #include "workshop/parcels/parcels.h"
 #include "content/parcels/parcels.h"
 #include "workshop/querying/querying.h"
+#include "workshop/retaining/retaining.h"
 #include "workshop/emblem/emblem.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/content/content.h"
@@ -1301,11 +1302,15 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 	code::live_settle ( *state.live, true );
 
 	stock::writer said;
+	stock::text left = workshop::retaining_words ( *state.game );
 
 	said.add ( "built in " ).number ( took / 1000000 ).add ( " ms; the new code runs" );
 
 	if ( playing )
 		said.add ( made.play.playing ? online ? ", and the networked game started again with it" : ", and the game plays on with everything kept" : stock::text ( stock::writer ( ).add ( ", but the game stopped: " ).add ( why ).get ( ) ).get ( ) );
+
+	if ( !left.empty ( ) )
+		said.add ( "; " ).add ( left );
 
 	workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
 	code::watch_done ( watch );

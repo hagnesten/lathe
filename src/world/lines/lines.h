@@ -7,10 +7,14 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/formats/lines/lines.h"
 #include "world/world/world.h"
+#include "world/older/older.h"
 
 #define SCENE_VERSION 1
 #define SCENE_ORDER_MOST 1000000000
 #define SCENE_NONE 0u
+#define SCENE_TOKENS_MOST 0x7fffffff
+#define SCENE_MARK_HELD 1
+#define SCENE_MARK_NESTED 2
 
 namespace world {
 
@@ -29,6 +33,8 @@ namespace world {
 		world* into = nullptr;
 		uint32_t scene = SCENE_NONE;
 		bool existing = false;
+		bool strict = false;
+		bool loose = false;
 		stock::table < uint64_t, entity > ids;
 		stock::table < uint64_t, entity > loaded;
 		stock::list < entity > touched;
@@ -36,6 +42,9 @@ namespace world {
 		stock::list < scene_link > links;
 		int32_t line = 0;
 		int32_t token = 0;
+		int32_t stop = SCENE_TOKENS_MOST;
+		stock::table < stock::text, older_shape > shapes;
+		stock::list < older_lines > olds;
 		stock::text problem;
 
 	};
@@ -81,7 +90,7 @@ namespace world {
 
 	bool scene_apply ( world& into, uint32_t scene, const char* letters, int32_t size, stock::text& why );
 
-	bool scene_read_with ( world& into, const char* letters, int32_t size, uint32_t scene, bool existing, stock::text& why );
+	bool scene_read_with ( world& into, const char* letters, int32_t size, uint32_t scene, bool existing, bool strict, stock::text& why );
 
 	void scene_write_values ( const world& in, const type_record& record, const uint8_t* cell, stock::lines_writer& out );
 
@@ -92,6 +101,26 @@ namespace world {
 	void scene_write_link ( const world& in, const uint8_t* one, stock::lines_writer& out );
 
 	int64_t scene_whole ( field_kind kind, const uint8_t* one );
+
+	bool scene_set_line ( world& into, uint32_t scene, const char* letters, int32_t size, stock::text& why );
+
+	void scene_write_shapes ( const world& in, const stock::list < scene_place >& placed, stock::lines_writer& out );
+
+	void scene_mark ( const world& in, int32_t type, bool nested, stock::list < uint8_t >& marked );
+
+	void scene_write_shape ( const world& in, const type_record& record, bool nested, stock::lines_writer& out );
+
+	int32_t scene_values ( const world& in, const field_record& field );
+
+	const char* scene_misfit ( const stock::lines_token& token, field_kind kind, bool read );
+
+	bool scene_read_shape ( scene_reader& reader );
+
+	bool scene_note ( scene_reader& reader, entity holder, int32_t type, const stock::text& type_name, const stock::text& field_name, int32_t tokens );
+
+	bool scene_read_shaped ( scene_reader& reader, const older_shape& shape, const type_record& record, entity holder, int32_t type, int32_t base, uint8_t* cell );
+
+	bool scene_read_number ( scene_reader& reader, const stock::lines_token& token, field_kind kind, uint8_t* one );
 
 	bool scene_read ( world& into, const char* letters, int32_t size, stock::text& why );
 
@@ -120,8 +149,6 @@ namespace world {
 	bool scene_read_value ( scene_reader& reader, field_kind kind, const stock::lines_token& token, const scene_link& link, uint8_t* one );
 
 	bool scene_read_held ( scene_reader& reader, field_kind kind, const stock::lines_token& token, uint8_t* one );
-
-	bool scene_read_whole ( scene_reader& reader, field_kind kind, const stock::lines_token& token, uint8_t* one );
 
 	const stock::lines_token* scene_next ( scene_reader& reader );
 

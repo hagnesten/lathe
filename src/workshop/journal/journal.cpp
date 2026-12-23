@@ -89,6 +89,9 @@ stock::text workshop::journal_capture ( const world::world& in, world::entity on
 	else
 		world::scene_write_component ( in, one, type, out );
 
+	if ( type != TYPES_NONE )
+		world::leftovers_write ( in, one, in.types.types [ type ].name.get ( ), out );
+
 	return stock::text ( out.out.get ( ), out.out.size ( ) );
 
 }
@@ -226,7 +229,7 @@ bool workshop::journal_set ( document& doc, uint64_t id, const char* path, const
 
 	line.letter ( '@' ).natural ( id ).letter ( ' ' ).add ( whole ).letter ( ' ' ).add ( values ? values : "" ).letter ( '\n' );
 
-	if ( !world::scene_apply ( *doc.in, doc.scene, line.get ( ), line.size ( ), why ) ) {
+	if ( !world::scene_set_line ( *doc.in, doc.scene, line.get ( ), line.size ( ), why ) ) {
 
 		stock::text ignored;
 
@@ -461,6 +464,12 @@ bool workshop::journal_apply ( document& doc, const journal_op& op, bool forward
 	int32_t type = op.type.empty ( ) ? TYPES_NONE : journal_type ( doc, op.type.get ( ) );
 	stock::text why;
 
+	if ( one.valid ( ) && ( text.empty ( ) || type == TYPES_NONE ) )
+		world::leftovers_drop ( in, one, op.type.empty ( ) ? nullptr : op.type.get ( ) );
+
+	if ( !op.type.empty ( ) && type == TYPES_NONE && text.empty ( ) )
+		return true;
+
 	if ( text.empty ( ) ) {
 
 		if ( !one.valid ( ) )
@@ -484,7 +493,7 @@ bool workshop::journal_apply ( document& doc, const journal_op& op, bool forward
 
 	}
 
-	if ( type == TYPES_NONE && one.valid ( ) ) {
+	if ( op.type.empty ( ) && one.valid ( ) ) {
 
 		for ( int32_t each = 0; each < in.types.types.count ( ); each++ ) {
 
@@ -656,10 +665,25 @@ bool workshop::journal_allowed ( const document& doc, const journal_op& op ) {
 
 }
 
+stock::text workshop::journal_words ( const document& doc, uint64_t id, const stock::text& type_name ) {
+
+	world::entity one = journal_entity ( doc, id );
+	int32_t type = type_name.empty ( ) ? TYPES_NONE : journal_type ( doc, type_name.get ( ) );
+	stock::lines_writer out;
+
+	if ( type_name.empty ( ) || type != TYPES_NONE )
+		return journal_capture ( *doc.in, one, type );
+
+	world::leftovers_write ( *doc.in, one, type_name.get ( ), out );
+
+	return out.out.take ( );
+
+}
+
 stock::text workshop::journal_now ( const document& doc, const journal_op& op ) {
 
 	if ( !op.write )
-		return journal_capture ( *doc.in, journal_entity ( doc, op.id ), op.type.empty ( ) ? TYPES_NONE : journal_type ( doc, op.type.get ( ) ) );
+		return journal_words ( doc, op.id, op.type );
 
 	stock::list < uint8_t > bytes;
 

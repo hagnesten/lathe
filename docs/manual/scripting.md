@@ -277,6 +277,52 @@ The name is the file's place in the game's folder. A place, a place and a turn (
 
 Patterns are read when the game starts, and those of a part when the part arrives, so placing one opens no file. A name no pattern has places nothing and is reported in the log with the system that asked. Shipping packs every pattern in the game's folder and the files they name.
 
+## Types that change
+
+A component or resource can change after scenes were saved with it. What needs nothing, and what needs a word in the 
+code:
+
+| Change | What happens to what was saved |
+| --- | --- |
+| A field is added | It takes the value the code gives it |
+| A field becomes another kind of number | The number is converted: rounded for a whole number, held to what the new kind can hold |
+| An array gets shorter or longer | The values that fit are kept, new places take the code's value |
+| A field gets a new name | Write the old one: `[[lathe::was ( speed )]] float pace = 4;` |
+| A type gets a new name | Write the old one: `struct [[lathe::component, lathe::was ( mover )]] walker` |
+| A field or a type is removed | Its values stay in the scene and are kept aside until the code has it again or someone drops them ([editor.md](editor.md#values-without-code)) |
+| A field means something else, or two become one | Give the type a version and write an upgrade |
+
+A type starts at version 1. `lathe::version` says it has moved on, and a function marked `[[lathe::upgrade]]` brings 
+what was saved by an earlier one up to date:
+
+```
+struct [[lathe::component, lathe::version ( 2 )]] weapon {
+
+	float delay = 0.25f;
+
+};
+
+[[lathe::upgrade]]
+void weapon_upgrade ( const lathe::older& from, weapon& now ) {
+
+	if ( from.version < 2 )
+		now.delay = static_cast < float > ( from.number ( "delay_ms", 250 ) / 1000 );
+
+}
+```
+
+The function runs once for each saved value of an earlier version, after the fields that still fit are filled in. 
+`from.version` is the version it was saved with, `from.has ( "name" )` tells whether it had a field, `from.number ( 
+"name", otherwise, place )` reads a number from it and `from.truth ( "name" )` a yes or no. A record is brought 
+up to date by the upgrade of its own type. A type has one upgrade, which has to handle every earlier version. It runs when a scene is 
+opened, when a shipped game reads its scenes and when code is swapped while the game runs. The scene is saved in the new 
+form with its next change, and is not upgraded again.
+
+The scene file holds the version of each type past its first in a line such as `shape game::weapon 2`. A record inside a 
+component also has its fields listed there, `shape game::stats 1 health 1 armor 1`, so that its values find their fields 
+by name after some are added, removed or moved. Leave those lines as they are when editing a scene by hand. A scene 
+without them is read as version 1.
+
 ## Registering a module
 
 A module exports one function, `int32_t lathe_module ( lathe::registry* into )`. It registers its types with `into->calls->type_add` (name, size, alignment, role, clock, fields with offsets taken by `__builtin_offsetof`, and the struct's own default values), finds the engine's types with `type_find`, and adds each system with `system_add`: its name, phase, the function that builds its parameters and calls it, what it reads and writes, its order constraints and its queries. `lathe::id_of < type > ( )` gives a registered type's id; a module defines it for each type it uses. The reflection generator writes all of this from the attributes in game code, and `lathe build` compiles it with the module ([build.md](build.md#building-a-module)).

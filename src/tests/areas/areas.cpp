@@ -225,6 +225,7 @@
 #include "tests/needs_tests/needs_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
 #include "tests/obj_tests/obj_tests.h"
+#include "tests/older_tests/older_tests.h"
 #include "tests/older_pictures_tests/older_pictures_tests.h"
 #include "tests/online_tests/online_tests.h"
 #include "tests/os_tests/os_tests.h"
@@ -672,6 +673,7 @@ void tests::areas_add ( suite& into ) {
 	needs_tests ( into );
 	numbers_tests ( into );
 	obj_tests ( into );
+	older_tests ( into );
 	older_pictures_tests ( into );
 	online_tests ( into );
 	os_tests ( into );

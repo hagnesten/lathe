@@ -30,6 +30,8 @@ namespace code {
 		module_host host;
 		stock::list < live_module* > modules;
 		stock::list < uint8_t > before;
+		stock::text words;
+		world::leftover_store kept;
 		int32_t settling = LIVE_NONE;
 		int32_t swaps = 0;
 		int32_t rollbacks = 0;
@@ -54,6 +56,8 @@ namespace code {
 	bool live_update ( live_session& session, const toolset& tools, int32_t module, build_result& made, bool& swapped );
 
 	bool live_swap ( live_session& session, int32_t module, const stock::text& library );
+
+	void live_forget ( live_session& session );
 
 	bool live_settle ( live_session& session, bool keep );
 

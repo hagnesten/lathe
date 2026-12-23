@@ -10,6 +10,7 @@
 #define MODEL_NONE -1
 #define MODEL_KNOBS_MOST 8
 #define MODEL_CHOICES_MOST 256
+#define MODEL_VERSION_MOST 1000000
 
 namespace code {
 
@@ -108,6 +109,11 @@ namespace code {
 		bool guessed = false;
 		stock::text needs;
 		stock::text rows;
+		stock::text was;
+		int32_t version = 1;
+		stock::text upgrade;
+		stock::text upgrade_name;
+		stock::text upgrade_space;
 		stock::list < model_field > fields;
 
 	};
@@ -202,6 +208,8 @@ namespace code {
 	void model_read_block ( const declaration& one, const declared_unit& unit, bool header, model& out, problems& report );
 
 	void model_read_importer ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
+
+	void model_read_upgrade ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 
 	bool model_holds_links ( const model& in, int32_t type );
 

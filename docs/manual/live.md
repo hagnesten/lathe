@@ -20,7 +20,7 @@ int32_t module = code::live_add ( live, tools, request, made );
 1. The new library is loaded under a fresh name beside the old one.
 2. The world is written to its binary form, which is also the snapshot to roll back to.
 3. The schedule and the world are started again, the engine's systems are added back, and every module registers again, the changed one from its new library.
-4. The world is read back. Types are matched by name; a type whose layout changed is converted field by field: a new field takes its default, a removed field is dropped, a field marked `[[lathe::was ( old_name )]]` takes the old field's value, and numbers convert between kinds. Types the new code no longer declares are dropped with their data.
+4. The world is read back. Types are matched by name; a type whose layout changed is converted field by field: a new field takes its default, a removed field is dropped, a field marked `[[lathe::was ( old_name )]]` takes the old field's value, and numbers convert between kinds. A type that was renamed or has an upgrade is handled as in [scripting.md](scripting.md#types-that-change). What a scene saved for a type or a field that the new code no longer declares is kept aside with the scene ([editor.md](editor.md#values-without-code)) and goes back in place when a later build declares it again.
 5. The schedule is built. Systems ordered in a circle, or anything else that stops registration, refuse the swap: the old code is registered again over the same snapshot and keeps running, and `live.problem` says why.
 
 Entity ids, the tick number, resources and the store come through unchanged.

@@ -105,6 +105,8 @@ namespace workshop {
 
 	bool journal_allowed ( const document& doc, const journal_op& op );
 
+	stock::text journal_words ( const document& doc, uint64_t id, const stock::text& type_name );
+
 	stock::text journal_now ( const document& doc, const journal_op& op );
 
 	bool journal_dirty ( const document& doc );

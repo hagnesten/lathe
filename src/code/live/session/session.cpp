@@ -51,7 +51,7 @@ void code::live_stop ( live_session& session ) {
 	}
 
 	session.modules.clear ( );
-	session.before.clear ( );
+	live_forget ( session );
 	session.settling = LIVE_NONE;
 	session.in = nullptr;
 	session.plan = nullptr;
@@ -95,6 +95,7 @@ int32_t code::live_add ( live_session& session, const toolset& tools, const buil
 	}
 
 	session.modules.push ( one );
+	world::leftovers_settle ( *session.in );
 
 	return session.modules.count ( ) - 1;
 
@@ -160,7 +161,12 @@ bool code::live_swap ( live_session& session, int32_t module, const stock::text&
 
 	stock::list < module_entry > entries;
 
+	stock::lines_writer words;
+
 	world::binary_write ( *session.in, session.before );
+	world::leftovers_gather ( *session.in, words );
+	session.words = words.out.take ( );
+	session.kept = session.in->leftovers;
 	live_entries ( session, module, fresh->entry, entries );
 
 	if ( !live_rebuild ( session, entries, session.before, why ) ) {
@@ -172,7 +178,7 @@ bool code::live_swap ( live_session& session, int32_t module, const stock::text&
 		live_rebuild ( session, entries, session.before, again );
 		said.add ( "the new code was not swapped in: " ).add ( why );
 		session.problem = stock::text ( said.get ( ), said.size ( ) );
-		session.before.clear ( );
+		live_forget ( session );
 		stock::destroy ( fresh );
 
 		return false;
@@ -186,6 +192,14 @@ bool code::live_swap ( live_session& session, int32_t module, const stock::text&
 	session.swaps++;
 
 	return true;
+
+}
+
+void code::live_forget ( live_session& session ) {
+
+	session.before.clear ( );
+	session.words = stock::text ( );
+	session.kept = world::leftover_store ( );
 
 }
 
@@ -203,7 +217,7 @@ bool code::live_settle ( live_session& session, bool keep ) {
 
 		one.previous = nullptr;
 		session.settling = LIVE_NONE;
-		session.before.clear ( );
+		live_forget ( session );
 
 		return true;
 
@@ -225,7 +239,7 @@ bool code::live_settle ( live_session& session, bool keep ) {
 	}
 
 	session.settling = LIVE_NONE;
-	session.before.clear ( );
+	live_forget ( session );
 	session.rollbacks++;
 	session.problem = fine ? stock::text ( "the new code failed its first tick; the world and the old code are back" ) : why;
 
@@ -254,6 +268,10 @@ bool code::live_rebuild ( live_session& session, const stock::list < module_entr
 
 	if ( !world::binary_read ( in, state.data ( ), state.count ( ), why ) )
 		return false;
+
+	in.leftovers = session.kept;
+	world::leftovers_settle ( in );
+	world::leftovers_take ( in, session.words.get ( ), session.words.size ( ) );
 
 	if ( !world::schedule_build ( plan ) ) {
 
