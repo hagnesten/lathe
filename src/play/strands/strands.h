@@ -14,7 +14,7 @@
 #define STRANDS_FREE_LENGTH 2.0f
 #define STRANDS_HALVINGS 40
 #define STRANDS_BEND_SETTLES 0.02f
-#define STRANDS_HEAD_BYTES 200
+#define STRANDS_HEAD_BYTES 216
 #define STRANDS_PIECE_BYTES 216
 
 namespace play {
@@ -46,7 +46,8 @@ namespace play {
 		int32_t count = 0;
 		uint32_t flags = 0;
 		float length = 0.0f;
-		uint32_t spare = 0;
+		uint32_t spare [ 2 ] = { };
+		stock::vector3 block;
 		stock::vector3 ends [ 2 ];
 		physics::joint_memory end_memory;
 
@@ -75,7 +76,7 @@ namespace play {
 
 	struct strand_spot {
 
-		stock::vector3 point;
+		stock::vector3d point;
 		bool start = false;
 
 	};
@@ -84,7 +85,7 @@ namespace play {
 
 	uint64_t strands_hash ( const strand_settings& how );
 
-	stock::vector3 strands_end ( const world::world& in, world::entity within, world::entity one, bool flat, stock::vector3 at );
+	stock::vector3 strands_end ( const world::world& in, world::entity within, world::entity one, bool flat, stock::vector3 block, stock::vector3 at );
 
 	void strands_lay ( stock::vector3 from, stock::vector3 to, float length, int32_t count, strand& out );
 

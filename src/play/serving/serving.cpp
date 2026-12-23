@@ -60,7 +60,7 @@ void play::serving_reach ( world::world& in, shared_space& of, world::entity one
 
 	stock::bytes_copy ( &what, world::world_read ( in, one, in.types.servo_reach ), sizeof ( what ) );
 
-	if ( body == SPACE_NONE || !what.on || !serving_aim ( in, what, enclosing_of ( in, one ), of.flat, goal ) )
+	if ( body == SPACE_NONE || !what.on || !serving_aim ( in, what, enclosing_of ( in, one ), of.space.bodies [ body ].block, of.flat, goal ) )
 		return;
 
 	const physics::pose& from = of.space.bodies [ body ].place;
@@ -88,12 +88,12 @@ void play::serving_reach ( world::world& in, shared_space& of, world::entity one
 
 }
 
-bool play::serving_aim ( const world::world& in, const lathe::servo_reach& what, world::entity within, bool flat, physics::arm_goal& out ) {
+bool play::serving_aim ( const world::world& in, const lathe::servo_reach& what, world::entity within, stock::vector3 block, bool flat, physics::arm_goal& out ) {
 
 	world::entity to;
 
 	stock::bytes_copy ( &to, &what.to, 8 );
-	out.place = { what.goal.x, what.goal.y, what.goal.z };
+	out.place = stock::vector3 { what.goal.x, what.goal.y, what.goal.z } - ( to.valid ( ) ? stock::vector3 ( ) : block );
 
 	if ( to.valid ( ) ) {
 
@@ -103,7 +103,7 @@ bool play::serving_aim ( const world::world& in, const lathe::servo_reach& what,
 		world::placed_transform placed = enclosing_seen ( in, within, to );
 
 		out.facing = stock::normalize ( placed.rotation );
-		out.place = stock::rough ( placed.position ) + stock::rotate ( out.facing, out.place * placed.scale );
+		out.place = stock::relative ( placed.position, stock::precise ( block ) ) + stock::rotate ( out.facing, out.place * placed.scale );
 
 	}
 
@@ -117,6 +117,8 @@ bool play::serving_aim ( const world::world& in, const lathe::servo_reach& what,
 }
 
 void play::serving_arm ( const shared_space& of, int32_t body, physics::arm& out, stock::list < int32_t >& joints ) {
+
+	stock::vector3 block = of.space.bodies [ body ].block;
 
 	for ( int32_t passed = 0; passed < of.joints.count ( ); passed++ ) {
 
@@ -134,7 +136,7 @@ void play::serving_arm ( const shared_space& of, int32_t body, physics::arm& out
 
 			joints.push ( held );
 			link.slides = joint.kind == physics::joint_kind::SLIDER;
-			link.anchor = physics::pose_point ( of.space.bodies [ body ].place, joint.local_anchor_b );
+			link.anchor = physics::pose_point ( physics::bodies_pose ( of.space.bodies [ body ], block ), joint.local_anchor_b );
 			link.axis = stock::rotate ( holder.place.rotation * joint.frame_a, { 0.0f, 0.0f, 1.0f } );
 			link.at = jointing_moved ( of.space, joint );
 			link.at = link.slides ? link.at : stock::radians ( link.at );

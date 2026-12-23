@@ -116,6 +116,7 @@
 #include "tests/exposure_tests/exposure_tests.h"
 #include "tests/exr_tests/exr_tests.h"
 #include "tests/faces_tests/faces_tests.h"
+#include "tests/far_tests/far_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
 #include "tests/fbx_older_tests/fbx_older_tests.h"
 #include "tests/fbx_writing_tests/fbx_writing_tests.h"
@@ -684,6 +685,7 @@ void tests::areas_add ( suite& into ) {
 	exposure_tests ( into );
 	exr_tests ( into );
 	faces_tests ( into );
+	far_tests ( into );
 	fbx_tests ( into );
 	fbx_older_tests ( into );
 	fbx_writing_tests ( into );

@@ -22,6 +22,7 @@ namespace physics {
 		zone_kind kind = zone_kind::PUSH;
 		int32_t body = SPACE_NONE;
 		int32_t frame = 0;
+		stock::vector3 block;
 		pose place;
 		uint32_t layers = 0xFFFFFFFFu;
 		stock::vector3 push;
@@ -54,6 +55,6 @@ namespace physics {
 
 	void zones_push ( const space& in, body& one, const zone& of, const water_line& line, float step );
 
-	sunk zones_sunk ( const space& in, const body& one, const water_line& line );
+	sunk zones_sunk ( const space& in, const body& one, stock::vector3 block, const water_line& line );
 
 }

@@ -46,6 +46,7 @@ namespace physics {
 		stock::vector3 normal;
 		double speed = 0.0;
 		bool rested = false;
+		stock::vector3 block;
 
 	};
 

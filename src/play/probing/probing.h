@@ -50,6 +50,10 @@ namespace play {
 
 	lathe::hit probing_told ( const probing_room& in, const lathe::hit& met );
 
+	physics::pose probing_start ( const lathe::probe& what, stock::vector3& block );
+
+	lathe::vector3 probing_point ( stock::vector3 point, stock::vector3 block );
+
 	int32_t probing_in ( const world::world& in, const probing_sight& sight, const lathe::probe& what, int32_t frame, lathe::hit* hits, lathe::passage* passages, int32_t most );
 
 	int32_t probing_touching ( const world::world& in, const physics::space& space, const stock::list < world::entity >& owners, const lathe::probe& what, const physics::shape& form, const physics::hull* solid, const physics::query_filter& filter, lathe::hit* hits, int32_t most );

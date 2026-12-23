@@ -13,8 +13,8 @@ physics::joint physics::joints_make ( const joint_definition& made, const body& 
 	static_cast < joint_traits& > ( one ) = made;
 	joints_set_axes ( one );
 	one.alive = true;
-	one.local_anchor_a = pose_point_back ( a.place, made.anchor );
-	one.local_anchor_b = pose_point_back ( b.place, anchor_b );
+	one.local_anchor_a = pose_point_back ( bodies_pose ( a, made.block ), made.anchor );
+	one.local_anchor_b = pose_point_back ( bodies_pose ( b, made.block ), anchor_b );
 	one.frame_a = stock::normalize ( stock::conjugate ( a.place.rotation ) * frame );
 	one.frame_b = stock::normalize ( stock::conjugate ( b.place.rotation ) * frame );
 
@@ -33,7 +33,7 @@ void physics::joints_prepare ( joint& one, const body& a, const body& b, softnes
 	one.rotation_b = b.place.rotation;
 	one.anchor_a = stock::rotate ( a.place.rotation, one.local_anchor_a - a.local_center );
 	one.anchor_b = stock::rotate ( b.place.rotation, one.local_anchor_b - b.local_center );
-	one.delta_center = b.center - a.center;
+	one.delta_center = bodies_center ( b, a.block ) - a.center;
 	one.soft = soft;
 	one.spring_soft = frames_soft ( one.hertz, one.damping, step );
 	one.pose_soft = frames_soft ( one.axes.pose_hertz, one.axes.pose_damping, step );

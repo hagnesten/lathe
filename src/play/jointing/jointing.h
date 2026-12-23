@@ -10,6 +10,7 @@
 
 #define JOINTING_GROUND 0xFFFFFFFFFFFFFFFFull
 #define JOINTING_RECORD_BYTES 232
+#define JOINTING_BLOCKS 1023
 
 namespace play {
 
@@ -44,7 +45,15 @@ namespace play {
 
 	bool jointing_find ( const uint8_t* records, int32_t count, uint64_t key, jointing_record& out );
 
-	int32_t jointing_ground ( shared_space& of );
+	uint64_t jointing_ground_key ( stock::vector3 block );
+
+	bool jointing_ground_named ( uint64_t key );
+
+	stock::vector3 jointing_ground_block ( uint64_t key );
+
+	int32_t jointing_ground ( shared_space& of, uint64_t key );
+
+	stock::vector3 jointing_block ( const world::world& in, bool flat, const shared_joint& one, const jointing_record* kept );
 
 	physics::joint jointing_make ( const physics::joint_definition& made, const physics::body& a, const physics::body& b );
 

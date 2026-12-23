@@ -27,14 +27,15 @@ void play::drape_looks_gather ( const world::world& in, const stock::vector3d& o
 		drape_soft what;
 		forming_cloth cloth;
 		stock::list < stock::vector3 > points;
+		stock::vector3 block;
 		graphics::mesh_item item;
 		graphics::mesh_sheet sheet;
 
-		if ( !framing_shown ( in, one, sees ) || !draping_shown ( in, one, all, cloth, points ) )
+		if ( !framing_shown ( in, one, sees ) || !draping_shown ( in, one, all, cloth, points, block ) )
 			continue;
 
 		world::entity within = enclosing_of ( in, one );
-		physics::pose place = draping_place ( in, within, one );
+		physics::pose place = physics::far_near ( draping_place ( in, within, one ), block );
 		stock::vector3 from = place.position;
 
 		draping_look_up ( in, one, what );
@@ -50,7 +51,7 @@ void play::drape_looks_gather ( const world::world& in, const stock::vector3d& o
 		item.rough = what.rough;
 		gpu::format_srgb_light ( &what.color.x, item.color );
 
-		stock::matrix4 model = stock::transform_matrix ( enclosing_drawn ( in, within, from, origin ) );
+		stock::matrix4 model = stock::transform_matrix ( enclosing_drawn ( in, within, physics::frames_whole ( from, block ), origin ) );
 
 		stock::bytes_copy ( item.model, &model, 64 );
 		out.push ( item );
@@ -115,6 +116,7 @@ bool play::drape_looks_lines ( const world::world& in, world::entity one, stock:
 	stock::list < drape > all;
 	stock::list < drape_pin > pins;
 	stock::list < stock::vector3 > points;
+	stock::vector3 block;
 	forming_cloth cloth;
 
 	out.clear ( );
@@ -125,7 +127,7 @@ bool play::drape_looks_lines ( const world::world& in, world::entity one, stock:
 		int32_t first = out.count ( );
 
 		for ( int32_t axis = 0; axis < 3 && ( pin.key == bodies_key ( one ) || pin.cloth == one ); axis++ )
-			bodies_ring ( { { }, pin.place.rotation }, { }, stock::max ( pin.radius, DRAPE_LOOKS_MARK ), axis, stock::precise ( pin.place.position ), out );
+			bodies_ring ( { { }, pin.place.at.rotation }, { }, stock::max ( pin.radius, DRAPE_LOOKS_MARK ), axis, physics::frames_whole ( pin.place.at.position, pin.place.block ), out );
 
 		enclosing_lines ( in, enclosing_of ( in, pin.cloth ), first, out );
 
@@ -138,7 +140,7 @@ bool play::drape_looks_lines ( const world::world& in, world::entity one, stock:
 
 	draping_read ( in, all );
 
-	if ( !draping_shown ( in, one, all, cloth, points ) )
+	if ( !draping_shown ( in, one, all, cloth, points, block ) )
 		return !out.empty ( );
 
 	stock::list < physics::weaving_edge > edges;
@@ -156,17 +158,17 @@ bool play::drape_looks_lines ( const world::world& in, world::entity one, stock:
 		if ( ( open && edge.far [ 1 ] >= 0 ) || out.count ( ) >= DRAPE_LOOKS_LINES_MOST )
 			continue;
 
-		out.push ( stock::precise ( points [ edge.ends [ 0 ] ] ) );
-		out.push ( stock::precise ( points [ edge.ends [ 1 ] ] ) );
+		out.push ( physics::frames_whole ( points [ edge.ends [ 0 ] ], block ) );
+		out.push ( physics::frames_whole ( points [ edge.ends [ 1 ] ], block ) );
 
 	}
 
 	for ( int32_t i = 0; i < draping_edges ( what, cloth ); i++ )
 		if ( draping_edge ( what, i ) )
-			bodies_ring ( { }, { }, DRAPE_LOOKS_MARK, 2, stock::precise ( points [ i ] ), out );
+			bodies_ring ( { }, { }, DRAPE_LOOKS_MARK, 2, physics::frames_whole ( points [ i ], block ), out );
 
 	if ( cloth.form.get ( )->hair.points > 0 )
-		hair_looks_lines ( *cloth.form.get ( ), points, out );
+		hair_looks_lines ( *cloth.form.get ( ), points, block, out );
 
 	enclosing_lines ( in, enclosing_of ( in, one ), first, out );
 
@@ -178,6 +180,7 @@ bool play::drape_looks_box ( const world::world& in, world::entity one, physics:
 
 	stock::list < drape > all;
 	stock::list < stock::vector3 > points;
+	stock::vector3 block;
 	forming_cloth cloth;
 
 	out = physics::bounds ( );
@@ -187,11 +190,11 @@ bool play::drape_looks_box ( const world::world& in, world::entity one, physics:
 
 	draping_read ( in, all );
 
-	if ( !draping_shown ( in, one, all, cloth, points ) )
+	if ( !draping_shown ( in, one, all, cloth, points, block ) )
 		return false;
 
 	for ( stock::vector3 point : points )
-		out = physics::bounds_add ( out, stock::rough ( enclosing_point ( in, enclosing_of ( in, one ), stock::precise ( point ) ) ) );
+		out = physics::bounds_add ( out, stock::rough ( enclosing_point ( in, enclosing_of ( in, one ), physics::frames_whole ( point, block ) ) ) );
 
 	return true;
 

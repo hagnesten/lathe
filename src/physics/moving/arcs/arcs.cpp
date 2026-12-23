@@ -189,7 +189,7 @@ bool physics::arcs_cast ( const space& in, const arc& of, const shape& moving, c
 	path.most = path.most + shape_box.most;
 	out = arc_hit ( );
 	path = bounds_grow ( path, static_cast < float > ( ARCS_SKIN ) * 2.0f );
-	tree_query ( space_tree ( in, filter.frame ), path, found );
+	tree_query ( space_tree ( in, filter.frame ), bounds_shifted ( path, filter.block ), found );
 
 	for ( int32_t index : found ) {
 
@@ -202,7 +202,7 @@ bool physics::arcs_cast ( const space& in, const arc& of, const shape& moving, c
 
 			const shape& form = pieces_at ( in, one, p );
 			const mesh* ground = space_mesh_of ( in, form );
-			pose at = pose_multiply ( one.place, form.offset );
+			pose at = pose_multiply ( bodies_pose ( one, filter.block ), form.offset );
 			shape_points room_target;
 			arc_hit made;
 			bool met = ground ? arcs_cast_mesh ( of, body_proxy, held, path, *ground, at, made ) : arcs_cast_body ( of, body_proxy, held, shapes_proxy ( form, space_hull_of ( in, form ), room_target ), at, nullptr, made );

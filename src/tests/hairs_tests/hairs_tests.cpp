@@ -28,9 +28,9 @@ void tests::hairs_strand_make ( stock::vector3 out, const physics::hair_rule& ho
 	made.space.settings.sleeping = false;
 	made.rule.collide = false;
 	made.rule.damping = 2.0f;
-	physics::softness_start ( made.form, physics::pose ( ), made.state );
-	made.pins.push ( { 0, made.form.rest [ 0 ] } );
-	made.pins.push ( { 1, made.form.rest [ 1 ] } );
+	physics::softness_start ( made.form, physics::pose ( ), { }, made.state );
+	made.pins.push ( { 0, { }, made.form.rest [ 0 ] } );
+	made.pins.push ( { 1, { }, made.form.rest [ 1 ] } );
 
 }
 

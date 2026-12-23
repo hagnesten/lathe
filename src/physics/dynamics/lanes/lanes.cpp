@@ -42,8 +42,8 @@ void physics::lanes_prepare ( const stock::list < contact >& contacts, const sto
 
 			const manifold_point& found = from.found.points [ k ];
 			lane_point& point = one.points [ k ];
-			stock::vector3 anchor_a = found.point - a.center;
-			stock::vector3 anchor_b = found.point - b.center;
+			stock::vector3 anchor_a = found.point - bodies_center ( a, from.block );
+			stock::vector3 anchor_b = found.point - bodies_center ( b, from.block );
 
 			stock::wide_set ( point.a.anchor, lane, anchor_a );
 			stock::wide_set ( point.b.anchor, lane, anchor_b );

@@ -18,7 +18,7 @@ namespace physics {
 
 	stock::vector3 blowing_wind ( const zone& from, stock::vector3 flow, stock::vector3 at, double time );
 
-	float blowing_wave ( stock::vector3 flow, float speed, stock::vector3 at, double time, float length );
+	float blowing_wave ( stock::vector3 flow, float speed, stock::vector3 at, double gone, float length );
 
 	bool blowing_inside ( const space& in, const zone& of, stock::vector3 at );
 

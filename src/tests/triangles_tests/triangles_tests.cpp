@@ -223,7 +223,7 @@ void tests::triangles_slides_never_catch_on_seams ( check& report ) {
 		stock::writer line;
 
 		line.add ( "a " ).add ( names [ kind ] ).add ( " slides 200 m over 6240 joined triangles at 60 m/s and never leaves the plane or slows: " ).fixed ( static_cast < double > ( highest ) * 1000.0, 3 ).add ( " mm, slowest " ).fixed ( static_cast < double > ( slowest ), 4 ).add ( " m/s, turning " ).fixed ( static_cast < double > ( aside ), 5 );
-		report.expect ( highest < 0.006f && slowest > TRIANGLES_SLIDE_SPEED - 0.01f && aside < 0.01f && world.bodies [ one ].place.position.x > 200.0f, line.get ( ) );
+		report.expect ( highest < 0.006f && slowest > TRIANGLES_SLIDE_SPEED - 0.01f && aside < 0.01f && physics::bodies_pose ( world.bodies [ one ], { } ).position.x > 200.0f, line.get ( ) );
 
 	}
 

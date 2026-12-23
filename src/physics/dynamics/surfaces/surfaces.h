@@ -23,7 +23,7 @@ namespace physics {
 
 	bool surfaces_one_way ( const shape& one );
 
-	stock::vector3 surfaces_rate ( const body& one, const shape& form, stock::vector3 point, float step );
+	stock::vector3 surfaces_rate ( const body& one, const shape& form, stock::vector3 arm, float step );
 
 	void surfaces_under ( const pose& place, shape& one );
 

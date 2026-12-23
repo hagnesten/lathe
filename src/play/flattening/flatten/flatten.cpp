@@ -222,7 +222,9 @@ void play::flatten_step ( world::world& in, world::entity level, float step, job
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		before.push ( { space.bodies [ i ].place.position.x, space.bodies [ i ].place.position.y } );
+		stock::vector3 at = physics::bodies_pose ( space.bodies [ i ], { } ).position;
+
+		before.push ( { at.x, at.y } );
 		resting.push ( space.bodies [ i ].sleeping ? 1 : 0 );
 
 	}
@@ -424,6 +426,7 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 		stock::vector2 at = silhouettes_place ( view, placed.position );
 
 		bodies_define ( in, one, placed, in.types.rigid_body_2d, true, made );
+		made.block = { };
 		made.position = { at.x, at.y, 0.0f };
 		made.rotation = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, flatten_roll ( placed.rotation ) );
 		bodies_fit ( in, one, placed.scale, true, space, made );
@@ -522,8 +525,8 @@ bool play::flatten_settle ( world::world& in, const flat_view& view, const flat_
 void play::flatten_write_back ( world::world& in, world::entity one, const physics::body& moved, const flat_view& view, float eased, stock::vector2 before ) {
 
 	world::placed_transform placed = world::transforms_world ( in, one );
-	double across = static_cast < double > ( moved.place.position.x ) - static_cast < double > ( before.x );
-	double rise = static_cast < double > ( moved.place.position.y ) - static_cast < double > ( before.y );
+	double across = static_cast < double > ( moved.place.position.x + moved.block.x ) - static_cast < double > ( before.x );
+	double rise = static_cast < double > ( moved.place.position.y + moved.block.y ) - static_cast < double > ( before.y );
 	stock::quaternion held = moved.place.rotation.w < 0.0f ? stock::quaternion { -moved.place.rotation.x, -moved.place.rotation.y, -moved.place.rotation.z, -moved.place.rotation.w } : moved.place.rotation;
 	float angle = 2.0f * stock::atan2 ( held.z, held.w );
 	stock::vector3d position = { placed.position.x + view.right.x * across + view.up.x * rise, placed.position.y + view.right.y * across + view.up.y * rise, placed.position.z + view.right.z * across + view.up.z * rise };

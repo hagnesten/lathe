@@ -265,19 +265,19 @@ void tests::ropes_drape_over_what_they_meet ( check& report ) {
 	ropes_spots ( bench.game, rope, spots );
 	play::strands_read ( bench.game, false, all );
 
-	float top = -100.0f;
+	double top = -100.0;
 	bool outside = true;
 
 	for ( const play::strand_spot& one : spots ) {
 
 		top = stock::max ( top, one.point.y );
-		outside = outside && ( one.point.y > 1.98f || stock::abs ( one.point.x ) > 0.48f );
+		outside = outside && ( one.point.y > 1.98 || stock::abs ( one.point.x ) > 0.48 );
 
 	}
 
 	report.expect ( outside, "a rope dropped on a wall never enters it" );
 	report.close ( top, 2.03, 0.02, "and lies across its top" );
-	stock::vector3 crossing = ( spots [ 20 ].point + spots [ 21 ].point ) * 0.5f;
+	stock::vector3 crossing = stock::rough ( ( spots [ 20 ].point + spots [ 21 ].point ) * 0.5 );
 
 	what.from = { crossing.x, 5.0f, crossing.z };
 	what.direction = { 0.0f, -1.0f, 0.0f };
@@ -305,12 +305,12 @@ void tests::ropes_come_out_of_the_wall_they_are_tied_in ( check& report ) {
 	play::strands_read ( bench.game, false, all );
 	play::strands_shown ( bench.game, rope, false, all, spots );
 
-	float lowest = 10.0f;
+	double lowest = 10.0;
 
 	for ( const play::strand_spot& spot : spots )
 		lowest = stock::min ( lowest, spot.point.y );
 
-	report.close ( static_cast < double > ( lowest ), 1.0, 0.005, "tied in the middle of a beam it hangs down out of it at its full length" );
+	report.close ( lowest, 1.0, 0.005, "tied in the middle of a beam it hangs down out of it at its full length" );
 	report.close ( static_cast < double > ( ropes_read ( bench.game, rope ).force ), 9.81, 0.1, "and carries only its own weight" );
 
 }
@@ -500,10 +500,24 @@ void tests::ropes_give_the_same_bits_when_rebuilt ( check& report ) {
 
 	auto hash_of = [ & ] ( ) {
 
-		int32_t size = 0;
-		const uint8_t* bytes = play::bodies_saved ( bench.game, BODIES_ROPES_3D, size );
+		stock::list < play::strand > saved;
+		stock::list < uint8_t > bytes;
+		int32_t block = __builtin_offsetof ( play::strand_head, spare ) + 4;
+		int32_t ends = __builtin_offsetof ( play::strand_head, ends );
 
-		return stock::hash_bytes ( bytes, size, bodies_hash ( bench.game ) );
+		play::strands_read ( bench.game, false, saved );
+
+		for ( const play::strand& one : saved ) {
+
+			const uint8_t* head = reinterpret_cast < const uint8_t* > ( &one.head );
+
+			bytes.add ( head, block );
+			bytes.add ( head + ends, STRANDS_HEAD_BYTES - ends );
+			bytes.add ( reinterpret_cast < const uint8_t* > ( one.pieces.data ( ) ), one.pieces.count ( ) * STRANDS_PIECE_BYTES );
+
+		}
+
+		return stock::hash_bytes ( bytes.data ( ), bytes.count ( ), bodies_hash ( bench.game ) );
 
 	};
 

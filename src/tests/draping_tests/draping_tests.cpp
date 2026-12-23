@@ -58,8 +58,13 @@ stock::list < stock::vector3 > tests::draping_points ( const world::world& game,
 	play::forming_cloth cloth;
 	stock::list < stock::vector3 > points;
 
+	stock::vector3 block;
+
 	play::draping_read ( game, all );
-	play::draping_shown ( game, one, all, cloth, points );
+	play::draping_shown ( game, one, all, cloth, points, block );
+
+	for ( stock::vector3& point : points )
+		point = point + block;
 
 	return points;
 

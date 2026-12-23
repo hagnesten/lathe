@@ -119,6 +119,8 @@ namespace play {
 
 	int32_t readout_root ( stock::list < int32_t >& roots, int32_t at );
 
+	probing_room readout_near ( const probing_room& room, stock::vector3 block );
+
 	stock::vector3d readout_there ( const probing_room& room, stock::vector3 point );
 
 	world::entity readout_owner ( const shared_space& of, int32_t body );

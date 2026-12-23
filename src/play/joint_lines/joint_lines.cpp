@@ -131,6 +131,10 @@ bool play::joint_lines_place ( const world::world& in, const shared_joint& of, b
 	int32_t size = 0;
 	const uint8_t* saved = bodies_saved ( in, flat ? BODIES_JOINTS_2D : BODIES_JOINTS_3D, size );
 
+	bool known = jointing_find ( saved, size / JOINTING_RECORD_BYTES, made.key, kept );
+
+	ends [ 0 ].block = jointing_ground_block ( jointing_ground_key ( jointing_block ( in, flat, of, known ? &kept : nullptr ) ) );
+
 	for ( int32_t i = 0; i < 2; i++ ) {
 
 		if ( !which [ i ].valid ( ) )
@@ -138,19 +142,20 @@ bool play::joint_lines_place ( const world::world& in, const shared_joint& of, b
 
 		world::placed_transform placed = enclosing_seen ( in, enclosing_of ( in, of.body ), which [ i ] );
 
-		ends [ i ].place.position = stock::rough ( placed.position );
+		ends [ i ].place.position = physics::frames_split ( placed.position, ends [ i ].block );
 		ends [ i ].place.rotation = stock::normalize ( placed.rotation );
 
 	}
 
-	if ( !jointing_find ( saved, size / JOINTING_RECORD_BYTES, made.key, kept ) || kept.placed != of.placed ) {
+	if ( !known || kept.placed != of.placed ) {
 
 		jointing_place ( in, flat, of.one, of.body, of.to, made );
 		kept.hold = jointing_make ( made, ends [ 0 ], ends [ 1 ] );
 
 	}
 
-	out.first = physics::pose_multiply ( ends [ 0 ].place, { kept.hold.local_anchor_a, kept.hold.frame_a } );
+	out.origin = stock::precise ( ends [ 1 ].block );
+	out.first = physics::pose_multiply ( physics::bodies_pose ( ends [ 0 ], ends [ 1 ].block ), { kept.hold.local_anchor_a, kept.hold.frame_a } );
 	out.second = physics::pose_multiply ( ends [ 1 ].place, { kept.hold.local_anchor_b, kept.hold.frame_b } );
 
 	return true;
@@ -239,7 +244,7 @@ void play::joint_lines_reach ( const world::world& in, world::entity one, bool f
 
 	stock::bytes_copy ( &what, cell, sizeof ( what ) );
 
-	if ( !what.on || !serving_aim ( in, what, enclosing_of ( in, one ), flat, goal ) )
+	if ( !what.on || !serving_aim ( in, what, enclosing_of ( in, one ), { }, flat, goal ) )
 		return;
 
 	world::placed_transform placed = enclosing_place ( in, one );

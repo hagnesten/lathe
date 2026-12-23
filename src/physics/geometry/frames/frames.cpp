@@ -23,6 +23,18 @@ physics::pose physics::pose_inverse ( const pose& a ) {
 
 }
 
+physics::pose physics::far_near ( const far_pose& of, stock::vector3 block ) {
+
+	return pose_shifted ( of.at, of.block - block );
+
+}
+
+physics::pose physics::pose_shifted ( const pose& a, stock::vector3 by ) {
+
+	return { a.position + by, a.rotation };
+
+}
+
 physics::pose physics::pose_between ( const pose& from, const pose& to ) {
 
 	return pose_multiply ( pose_inverse ( from ), to );
@@ -98,6 +110,14 @@ physics::bounds physics::bounds_grow ( const bounds& a, float margin ) {
 
 }
 
+physics::bounds physics::bounds_shifted ( const bounds& a, stock::vector3 by ) {
+
+	bounds made = { a.least + by, a.most + by };
+
+	return bounds_grow ( made, stock::max ( stock::abs ( by.x ), stock::max ( stock::abs ( by.y ), stock::abs ( by.z ) ) ) * FRAMES_ROUNDED );
+
+}
+
 bool physics::bounds_overlap ( const bounds& a, const bounds& b ) {
 
 	return a.least.x <= b.most.x && b.least.x <= a.most.x && a.least.y <= b.most.y && b.least.y <= a.most.y && a.least.z <= b.most.z && b.least.z <= a.most.z;
@@ -151,6 +171,30 @@ bool physics::bounds_ray ( const bounds& a, stock::vector3 from, stock::vector3 
 	}
 
 	return true;
+
+}
+
+stock::vector3 physics::frames_block ( stock::vector3d at ) {
+
+	double x = stock::floor ( at.x / FRAMES_BLOCK + 0.5 ) * FRAMES_BLOCK;
+	double y = stock::floor ( at.y / FRAMES_BLOCK + 0.5 ) * FRAMES_BLOCK;
+	double z = stock::floor ( at.z / FRAMES_BLOCK + 0.5 ) * FRAMES_BLOCK;
+
+	return { static_cast < float > ( x ), static_cast < float > ( y ), static_cast < float > ( z ) };
+
+}
+
+stock::vector3 physics::frames_split ( stock::vector3d at, stock::vector3& block ) {
+
+	block = frames_block ( at );
+
+	return stock::relative ( at, stock::precise ( block ) );
+
+}
+
+stock::vector3d physics::frames_whole ( stock::vector3 at, stock::vector3 block ) {
+
+	return stock::precise ( block ) + stock::precise ( at );
 
 }
 

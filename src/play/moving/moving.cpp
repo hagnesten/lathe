@@ -183,7 +183,7 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 		lathe::walker_event told;
 		world::entity other = moving_entity ( met.key );
-		stock::vector3 point = stock::rough ( enclosing_point ( in, within, stock::precise ( met.point ) ) );
+		stock::vector3 point = stock::rough ( enclosing_point ( in, within, physics::frames_whole ( met.point, met.block ) ) );
 		stock::vector3 normal = enclosing_way ( in, within, met.normal );
 
 		stock::bytes_copy ( &told.walker, &one, 8 );
@@ -235,7 +235,7 @@ void play::moving_waters ( const world::world& in, const shared_space& of, int32
 		physics::water_line line = physics::zones_surface ( of.space, made );
 
 		if ( line.up.y > MOVING_LEVEL )
-			out.push ( { made.body, static_cast < double > ( line.height ), stock::precise ( physics::pose_vector ( made.place, made.flow ) ) } );
+			out.push ( { made.body, static_cast < double > ( line.height ) + static_cast < double > ( stock::dot ( line.up, made.block ) ), stock::precise ( physics::pose_vector ( made.place, made.flow ) ) } );
 
 	}
 
@@ -270,7 +270,7 @@ void play::moving_fly ( world::world& in, world::entity one, double step ) {
 
 		lathe::thrown_event told;
 		world::entity other = moving_entity ( met.key );
-		stock::vector3 point = stock::rough ( enclosing_point ( in, within, stock::precise ( met.point ) ) );
+		stock::vector3 point = stock::rough ( enclosing_point ( in, within, physics::frames_whole ( met.point, met.block ) ) );
 		stock::vector3 normal = enclosing_way ( in, within, met.normal );
 
 		stock::bytes_copy ( &told.thrown, &one, 8 );

@@ -115,7 +115,7 @@ void play::settling_part ( shared_space& of, const shared_part& part ) {
 
 void play::settling_body ( const physics::body& one, uint8_t* position, uint8_t* rotation, uint8_t* rigid ) {
 
-	stock::vector3d place = stock::precise ( one.place.position );
+	stock::vector3d place = physics::frames_whole ( one.place.position, one.block );
 
 	stock::bytes_copy ( position, &place, SETTLING_POSITION );
 	stock::bytes_copy ( rotation, &one.place.rotation, SETTLING_ROTATION );
@@ -130,13 +130,14 @@ bool play::settling_reads_back ( const physics::body& one ) {
 
 	world::placed_transform local;
 
-	local.position = stock::precise ( one.place.position );
+	local.position = physics::frames_whole ( one.place.position, one.block );
 	local.rotation = one.place.rotation;
 
 	world::placed_transform placed = world::transforms_combine ( world::placed_transform ( ), local );
-	stock::vector3 position = stock::rough ( placed.position );
+	stock::vector3 block;
+	stock::vector3 position = physics::frames_split ( placed.position, block );
 	stock::quaternion rotation = stock::normalize ( stock::normalize ( placed.rotation ) );
 
-	return stock::bytes_equal ( &position, &one.place.position, sizeof ( position ) ) && stock::bytes_equal ( &rotation, &one.place.rotation, sizeof ( rotation ) );
+	return stock::bytes_equal ( &block, &one.block, sizeof ( block ) ) && stock::bytes_equal ( &position, &one.place.position, sizeof ( position ) ) && stock::bytes_equal ( &rotation, &one.place.rotation, sizeof ( rotation ) );
 
 }

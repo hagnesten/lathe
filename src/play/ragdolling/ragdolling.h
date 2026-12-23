@@ -33,7 +33,6 @@ namespace play {
 		lathe::ragdoll_3d set;
 		stock::list < int32_t > bodies;
 		stock::list < int32_t > joints;
-		stock::transform body;
 		int32_t frame = 0;
 		uint32_t layer = RAGDOLLS_PARTS_MOST;
 
@@ -41,7 +40,7 @@ namespace play {
 
 	void ragdolling_tick ( world::world& in, float step, jobs::pool* workers );
 
-	stock::transform ragdolling_body ( const world::world& in, world::entity one );
+	stock::transform ragdolling_body ( const world::world& in, world::entity one, stock::vector3 block );
 
 	void ragdolling_hits ( world::world& in, stock::list < ragdolling_push >& out );
 

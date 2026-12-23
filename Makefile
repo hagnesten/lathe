@@ -1535,6 +1535,7 @@ SOURCES = \
 	src/tests/exr_tests/exr_tests.cpp \
 	src/tests/exr_tools/exr_tools.cpp \
 	src/tests/faces_tests/faces_tests.cpp \
+	src/tests/far_tests/far_tests.cpp \
 	src/tests/fbx_older_tests/fbx_older_tests.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
@@ -3883,6 +3884,7 @@ HEADERS = \
 	src/tests/exr_tests/exr_tests.h \
 	src/tests/exr_tools/exr_tools.h \
 	src/tests/faces_tests/faces_tests.h \
+	src/tests/far_tests/far_tests.h \
 	src/tests/fbx_older_tests/fbx_older_tests.h \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \

@@ -37,10 +37,11 @@ int32_t tests::mingling_inside ( const world::world& game, world::entity body, c
 	stock::list < play::drape > all;
 	play::forming_cloth cloth;
 	stock::list < stock::vector3 > held;
+	stock::vector3 block;
 	int32_t inside = 0;
 
 	play::draping_read ( game, all );
-	play::draping_shown ( game, body, all, cloth, held );
+	play::draping_shown ( game, body, all, cloth, held, block );
 
 	const physics::soft_look& look = cloth.form.get ( )->look;
 
@@ -73,10 +74,11 @@ stock::list < stock::vector3 > tests::mingling_shown ( const world::world& game,
 	stock::list < play::drape > all;
 	play::forming_cloth cloth;
 	stock::list < stock::vector3 > held;
+	stock::vector3 block;
 	stock::list < stock::vector3 > shown;
 
 	play::draping_read ( game, all );
-	play::draping_shown ( game, body, all, cloth, held );
+	play::draping_shown ( game, body, all, cloth, held, block );
 
 	for ( const physics::soft_spot& spot : cloth.form.get ( )->look.spots )
 		shown.push ( physics::forms_spot ( spot, held ) );
@@ -287,7 +289,7 @@ void tests::mingling_soft_bodies_bounce_apart ( check& report ) {
 			rules [ i ].damping = 0.0f;
 			rules [ i ].air = 0.0f;
 			rules [ i ].layer = static_cast < uint32_t > ( i );
-			physics::softness_start ( form, { { i ? 0.8f : -0.8f, i ? 0.13f : 0.0f, 0.0f }, { } }, states [ i ] );
+			physics::softness_start ( form, { { i ? 0.8f : -0.8f, i ? 0.13f : 0.0f, 0.0f }, { } }, { }, states [ i ] );
 			states [ i ].velocities.fill ( form.rest.count ( ), { i ? -1.0f : 3.0f, 0.0f, 0.0f } );
 
 		}
@@ -368,10 +370,11 @@ int32_t tests::mingling_sides ( const world::world& game, world::entity sheet, c
 	stock::list < play::drape > all;
 	play::forming_cloth cloth;
 	stock::list < stock::vector3 > held;
+	stock::vector3 block;
 	int32_t through = 0;
 
 	play::draping_read ( game, all );
-	play::draping_shown ( game, sheet, all, cloth, held );
+	play::draping_shown ( game, sheet, all, cloth, held, block );
 
 	for ( int32_t i = 0; i < drops.count ( ); i++ ) {
 

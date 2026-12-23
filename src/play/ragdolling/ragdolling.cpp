@@ -49,20 +49,21 @@ void play::ragdolling_tick ( world::world& in, float step, jobs::pool* workers )
 
 		made.one = one;
 		made.model = model;
-		made.body = ragdolling_body ( in, one );
 		stock::bytes_copy ( &made.layer, cell + 16, 4 );
 		stock::bytes_copy ( &kept, cell + 40, 8 );
 
 		if ( !ragdolling_plan ( in, cell, *model, made.plan ) )
 			continue;
 
+		stock::vector3 block = physics::frames_block ( enclosing_place ( in, one ).position );
+
 		if ( !cell [ 1 ] || !animation::ragdolls_state_read ( world::store_bytes ( in.data, kept ), world::store_size ( in.data, kept ), made.plan.parts.count ( ), made.state ) )
-			animation::ragdolls_start ( *model, made.plan, posed, made.body, made.state );
+			animation::ragdolls_start ( *model, made.plan, posed, ragdolling_body ( in, one, block ), block, made.state );
 
 		world::cells_read ( in, one, in.types.ragdoll_3d, made.set );
 
 		if ( made.set.muscle > 0.0f || made.set.carry > 0.0f )
-			animation::ragdolls_start ( *model, made.plan, posed, made.body, made.wanted );
+			animation::ragdolls_start ( *model, made.plan, posed, ragdolling_body ( in, one, made.state.block ), made.state.block, made.wanted );
 
 		world::world_write ( in, one, in.types.ragdoll_3d ) [ 1 ] = 1;
 		dolls.push ( stock::move ( made ) );
@@ -74,12 +75,12 @@ void play::ragdolling_tick ( world::world& in, float step, jobs::pool* workers )
 
 }
 
-stock::transform play::ragdolling_body ( const world::world& in, world::entity one ) {
+stock::transform play::ragdolling_body ( const world::world& in, world::entity one, stock::vector3 block ) {
 
 	world::placed_transform placed = enclosing_place ( in, one );
 	stock::transform made;
 
-	made.position = stock::rough ( placed.position );
+	made.position = stock::relative ( placed.position, stock::precise ( block ) );
 	made.rotation = stock::normalize ( placed.rotation );
 	made.scale = placed.scale;
 
@@ -253,7 +254,7 @@ bool play::ragdolling_limp_pose ( const world::world& in, world::entity one, con
 	if ( !ragdolling_plan ( in, cell, model, plan ) || !animation::ragdolls_state_read ( world::store_bytes ( in.data, kept ), world::store_size ( in.data, kept ), plan.parts.count ( ), state ) )
 		return false;
 
-	animation::ragdolls_pose ( model, plan, state, ragdolling_body ( in, one ), posed );
+	animation::ragdolls_pose ( model, plan, state, ragdolling_body ( in, one, state.block ), posed );
 
 	return true;
 
@@ -323,7 +324,7 @@ void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll
 			if ( !( push.who == doll.one ) )
 				continue;
 
-			stock::vector3 point = stock::rough ( enclosing_point_back ( in, within, stock::precise ( push.point ) ) );
+			stock::vector3 point = stock::relative ( enclosing_point_back ( in, within, stock::precise ( push.point ) ), stock::precise ( doll.state.block ) );
 			int32_t part = animation::ragdolls_part_near ( doll.plan, doll.state, point );
 
 			if ( part >= 0 && part < doll.bodies.count ( ) )
@@ -342,7 +343,7 @@ void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll
 
 		animation::ragdolls_take ( space, doll.bodies, doll.joints, doll.state );
 		characters_pose_read ( in, doll.one, doll.model->bones, posed );
-		animation::ragdolls_pose ( *doll.model, doll.plan, doll.state, doll.body, posed );
+		animation::ragdolls_pose ( *doll.model, doll.plan, doll.state, ragdolling_body ( in, doll.one, doll.state.block ), posed );
 		characters_pose_write ( in, doll.one, posed );
 		animation::ragdolls_state_write ( doll.state, bytes );
 		characters_buffer_set ( in, doll.one, in.types.ragdoll_3d, 40, bytes );

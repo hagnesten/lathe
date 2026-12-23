@@ -15,9 +15,19 @@ physics::shape physics::flying_shape ( const fly_settings& how ) {
 void physics::flying_step ( const space& in, const fly_settings& how, double from, double step, fly_state& state, stock::list < fly_event >& events ) {
 
 	double time = from;
+	int32_t known = events.count ( );
+	fly_settings here = how;
+
+	here.filter.block = frames_block ( state.place );
+	state.place = state.place - stock::precise ( here.filter.block );
 
 	for ( int32_t piece = 0; piece < FLYING_PIECES && step - time > FLYING_MOMENT && !state.resting; piece++ )
-		time += state.sliding ? flying_slide ( in, how, time, step - time, state, events ) : flying_free ( in, how, time, step - time, state, events );
+		time += state.sliding ? flying_slide ( in, here, time, step - time, state, events ) : flying_free ( in, here, time, step - time, state, events );
+
+	state.place = state.place + stock::precise ( here.filter.block );
+
+	for ( int32_t i = known; i < events.count ( ); i++ )
+		events [ i ].block = here.filter.block;
 
 }
 

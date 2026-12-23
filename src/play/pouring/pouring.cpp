@@ -154,7 +154,7 @@ void play::pouring_fill ( const pour_liquid& what, pour& of ) {
 	int32_t counts [ 3 ] = { };
 
 	of = pour ( );
-	of.state.from = physics::softness_origin ( what.place.position );
+	of.state.from = physics::softness_origin ( what.place.at.position ) + what.place.block;
 
 	for ( int32_t i = 0; i < 3; i++ )
 		counts [ i ] = stock::clamp ( stock::floor_to_int32 ( sizes [ i ] / what.what.spacing + 0.01f ), sizes [ i ] > 0.0f ? 1 : 0, FORMS_POINTS_MOST );
@@ -170,7 +170,7 @@ void play::pouring_fill ( const pour_liquid& what, pour& of ) {
 				if ( of.state.points.count ( ) == what.what.most )
 					return;
 
-				pouring_add ( physics::pose_point ( what.place, at * ( what.what.spacing * 0.5f ) ), { }, 0.0f, of );
+				pouring_add ( what.place, at * ( what.what.spacing * 0.5f ), { }, 0.0f, of );
 
 			}
 
@@ -180,10 +180,12 @@ void play::pouring_fill ( const pour_liquid& what, pour& of ) {
 
 }
 
-void play::pouring_add ( stock::vector3 at, stock::vector3 velocity, float age, pour& to ) {
+void play::pouring_add ( const physics::far_pose& from, stock::vector3 at, stock::vector3 velocity, float age, pour& to ) {
 
-	to.state.points.push ( at - to.state.from );
-	to.state.before.push ( at - to.state.from );
+	stock::vector3 point = physics::pose_point ( physics::far_near ( from, to.state.from ), at );
+
+	to.state.points.push ( point );
+	to.state.before.push ( point );
 	to.state.velocities.push ( velocity );
 	to.ages.push ( age );
 
@@ -246,7 +248,7 @@ void play::pouring_spout ( const pour_liquid& what, const pour_spout& from, int6
 
 	if ( from.what.flow < 0.0f ) {
 
-		stock::vector3 middle = from.place.position - of.state.from;
+		stock::vector3 middle = physics::far_near ( from.place, of.state.from ).position;
 
 		pouring_drop ( of, [ & ] ( int32_t i ) {
 
@@ -265,10 +267,10 @@ void play::pouring_spout ( const pour_liquid& what, const pour_spout& from, int6
 	float wide = stock::max ( from.what.radius, what.what.spacing * 0.5f );
 	int32_t places = stock::clamp ( stock::round_to_int32 ( stock::pi_float * wide * wide / square ), 1, FORMS_POINTS_MOST );
 	float speed = stock::max ( from.what.speed, from.what.flow / ( POURING_LITERS * static_cast < float > ( places ) * square ) );
-	stock::vector3 way = physics::pose_vector ( from.place, { 0.0f, -1.0f, 0.0f } );
+	stock::vector3 way = physics::pose_vector ( from.place.at, { 0.0f, -1.0f, 0.0f } );
 
 	if ( of.state.points.empty ( ) )
-		of.state.from = physics::softness_origin ( from.place.position );
+		of.state.from = physics::softness_origin ( from.place.at.position ) + from.place.block;
 
 	for ( int64_t n = first; n < last && of.state.points.count ( ) < what.what.most; n++ ) {
 
@@ -278,7 +280,7 @@ void play::pouring_spout ( const pour_liquid& what, const pour_spout& from, int6
 		float out = places == 1 ? 0.0f : wide * stock::sqrt ( ( static_cast < float > ( slot ) + 0.5f ) / static_cast < float > ( places ) );
 		stock::vector3 at = { stock::cos ( turn ) * out, -speed * static_cast < float > ( left ), stock::sin ( turn ) * out };
 
-		pouring_add ( physics::pose_point ( from.place, at ), way * speed, 0.0f, of );
+		pouring_add ( from.place, at, way * speed, 0.0f, of );
 
 	}
 
@@ -307,11 +309,11 @@ void play::pouring_measure ( world::world& in, const stock::list < world::entity
 			if ( ( wanted.valid ( ) && liquids [ i ] != wanted ) || !pouring_look_up ( in, liquids [ i ], how ) )
 				continue;
 
-			physics::pose place = draping_place ( in, enclosing_of ( in, liquids [ i ] ), one );
+			physics::far_pose place = draping_place ( in, enclosing_of ( in, liquids [ i ] ), one );
 
 			for ( stock::vector3 point : all [ i ].state.points ) {
 
-				stock::vector3 at = physics::pose_point_back ( place, point + all [ i ].state.from );
+				stock::vector3 at = physics::pose_point_back ( place.at, point + ( all [ i ].state.from - place.block ) );
 
 				inside += stock::abs ( at.x ) * 2.0f <= what.size.x && stock::abs ( at.y ) * 2.0f <= what.size.y && stock::abs ( at.z ) * 2.0f <= what.size.z ? 1 : 0;
 

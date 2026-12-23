@@ -97,7 +97,7 @@ void play::crossing_run ( world::world& in, bool flat ) {
 			int32_t body = sharing_find ( shared.of, move.one );
 
 			if ( body != SPACE_NONE )
-				move.center = stock::precise ( shared.of.space.bodies [ body ].center );
+				move.center = physics::frames_whole ( shared.of.space.bodies [ body ].center, shared.of.space.bodies [ body ].block );
 
 		}
 

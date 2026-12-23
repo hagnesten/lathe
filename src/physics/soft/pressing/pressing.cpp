@@ -31,7 +31,7 @@ void physics::pressing_gather ( const space& in, const soft_form& form, const so
 
 		const body& one = in.bodies [ index ];
 
-		run.bodies.push ( pressing_body ( in, index ) );
+		run.bodies.push ( pressing_body ( in, index, of.from ) );
 
 		for ( int32_t p = 0; p < pieces_count ( in, one ); p++ ) {
 
@@ -43,7 +43,7 @@ void physics::pressing_gather ( const space& in, const soft_form& form, const so
 			piece.solid = space_hull_of ( in, shaped );
 			piece.ground = space_mesh_of ( in, shaped );
 			piece.friction = stock::sqrt ( stock::max ( rule.friction * shaped.friction, 0.0f ) );
-			pressing_pick ( form, rule, of, step, shapes_bounds ( shaped, piece.solid, one.place ), run );
+			pressing_pick ( form, rule, of, step, shapes_bounds ( shaped, piece.solid, run.bodies.back ( ).place ), run );
 
 		}
 
@@ -51,13 +51,13 @@ void physics::pressing_gather ( const space& in, const soft_form& form, const so
 
 }
 
-physics::soft_body physics::pressing_body ( const space& in, int32_t index ) {
+physics::soft_body physics::pressing_body ( const space& in, int32_t index, stock::vector3 block ) {
 
 	const body& one = in.bodies [ index ];
 	soft_body made;
 
 	made.index = index;
-	made.place = one.place;
+	made.place = bodies_pose ( one, block );
 	made.local_center = one.local_center;
 
 	if ( one.kind == body_kind::STATIC || one.sleeping )

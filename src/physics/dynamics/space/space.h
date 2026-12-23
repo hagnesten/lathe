@@ -24,6 +24,7 @@
 #define SPACE_RECORD_BYTES 178
 #define SPACE_RECORD_SENSOR 1
 #define SPACE_RECORD_PART 2
+#define SPACE_RECORD_BLOCK 4
 #define SPACE_JOINT_BYTES 136
 
 namespace physics {
@@ -63,6 +64,7 @@ namespace physics {
 		uint64_t key_b = 0;
 		bool begin = true;
 		bool sensor = false;
+		stock::vector3 block;
 		stock::vector3 point;
 		stock::vector3 normal;
 		float speed = 0.0f;
@@ -156,7 +158,7 @@ namespace physics {
 
 	int32_t space_count ( const space& in );
 
-	void space_set_pose ( space& in, int32_t index, const pose& place );
+	void space_set_pose ( space& in, int32_t index, const pose& place, stock::vector3 block = { } );
 
 	void space_set_velocity ( space& in, int32_t index, stock::vector3 velocity, stock::vector3 angular_velocity );
 

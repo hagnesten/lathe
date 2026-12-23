@@ -6,7 +6,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 
-void physics::softness_start ( const soft_form& form, const pose& at, soft_state& of ) {
+void physics::softness_start ( const soft_form& form, const pose& at, stock::vector3 block, soft_state& of ) {
 
 	of = soft_state ( );
 	of.from = softness_origin ( at.position );
@@ -14,6 +14,7 @@ void physics::softness_start ( const soft_form& form, const pose& at, soft_state
 	for ( stock::vector3 point : form.rest )
 		of.points.push ( pose_point ( { at.position - of.from, at.rotation }, point ) );
 
+	of.from = of.from + block;
 	of.before = of.points;
 	of.velocities.resize ( of.points.count ( ) );
 
@@ -43,10 +44,10 @@ physics::soft_state physics::softness_placed ( const soft_state& of ) {
 
 	soft_state placed = of;
 
-	placed.from = { };
+	placed.from = frames_block ( stock::precise ( of.from ) );
 
 	for ( stock::vector3& point : placed.points )
-		point = point + of.from;
+		point = point + ( of.from - placed.from );
 
 	return placed;
 
@@ -107,7 +108,7 @@ void physics::softness_ready ( const space& in, const soft_form& form, const sof
 	soft_state placed = softness_placed ( of );
 
 	for ( soft_pin& pin : run.pins )
-		pin.to = pin.to - of.from;
+		pin.to = pin.to - ( of.from - pin.block );
 
 	softness_load ( form, of, run.pins, run );
 	blowing_gather ( in, form, rule, zones, placed, step, run );
@@ -116,7 +117,7 @@ void physics::softness_ready ( const space& in, const soft_form& form, const sof
 		pressing_gather ( in, form, rule, placed, step, run );
 
 	for ( soft_body& one : run.bodies )
-		one.place.position = one.place.position - of.from;
+		one.place.position = one.place.position - ( of.from - placed.from );
 
 	if ( rule.folds )
 		folding_gather ( form, rule, of, step, run );
@@ -131,7 +132,7 @@ void physics::softness_slide ( const space& in, const soft_form& form, const sof
 	softness_blow ( form, of, run );
 	softness_blow_hair ( form, of, run );
 	softness_move ( rule, of, run, slice );
-	softness_hold ( form, rule, of.from, run, slice );
+	softness_hold ( form, rule, of.from - rule.block, run, slice );
 	softness_carry ( run );
 	softness_links ( form, run );
 	softness_bends ( form, run );
@@ -139,7 +140,7 @@ void physics::softness_slide ( const space& in, const soft_form& form, const sof
 	squeezing_cells ( form.cell_rows, run );
 	folding_part ( form, rule, run );
 	pressing_part ( in, form, rule, run );
-	softness_guard ( form, rule, of.from, run, slice );
+	softness_guard ( form, rule, of.from - rule.block, run, slice );
 
 }
 
@@ -168,12 +169,14 @@ void physics::softness_finish ( space& in, const soft_run& run, float step ) {
 
 physics::bounds physics::softness_box ( const soft_state& of, float step ) {
 
+	stock::vector3 block = frames_block ( stock::precise ( of.from ) );
+	stock::vector3 from = of.from - block;
 	bounds box;
 
 	for ( int32_t i = 0; i < of.points.count ( ); i++ )
-		box = bounds_add ( bounds_add ( box, of.points [ i ] + of.from ), of.points [ i ] + of.from + of.velocities [ i ] * step );
+		box = bounds_add ( bounds_add ( box, of.points [ i ] + from ), of.points [ i ] + from + of.velocities [ i ] * step );
 
-	return box;
+	return bounds_shifted ( box, block );
 
 }
 
@@ -183,7 +186,7 @@ bool physics::softness_asleep ( const space& in, const soft_state& of, const sto
 		return false;
 
 	for ( const soft_pin& pin : pins )
-		if ( stock::length ( pin.to - of.from - of.points [ pin.point ] ) > SOFTNESS_STILL )
+		if ( stock::length ( pin.to - ( of.from - pin.block ) - of.points [ pin.point ] ) > SOFTNESS_STILL )
 			return false;
 
 	stock::list < int32_t > found;

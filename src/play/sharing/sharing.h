@@ -119,7 +119,7 @@ namespace play {
 		stock::list < physics::zone > zones;
 		stock::list < uint64_t > zone_marks;
 		stock::list < shared_frame > frames;
-		int32_t ground = SPACE_NONE;
+		stock::list < int32_t > grounds;
 		jobs::gang gang;
 		stock::list < shared_form > forms;
 		stock::list < int32_t > free_hulls;

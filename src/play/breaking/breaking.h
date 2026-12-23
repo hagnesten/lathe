@@ -55,6 +55,7 @@ namespace play {
 
 		world::entity whole;
 		world::entity by;
+		stock::vector3 block;
 		int32_t body = SPACE_NONE;
 		int32_t other = SPACE_NONE;
 		int32_t zone = -1;
@@ -135,7 +136,7 @@ namespace play {
 
 	void breaking_move ( const lathe::rigid_body_3d& whole, const break_thing& what, const break_part& part, lathe::rigid_body_3d& out );
 
-	stock::vector3 breaking_into ( const break_thing& what, stock::vector3 point );
+	stock::vector3 breaking_into ( const break_thing& what, stock::vector3d point );
 
 	stock::vector3d breaking_out ( const break_thing& what, stock::vector3 point );
 

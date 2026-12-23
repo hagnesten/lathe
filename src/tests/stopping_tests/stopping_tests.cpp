@@ -52,7 +52,7 @@ void tests::stopping_fast_shapes_never_pass_a_thin_wall ( check& report ) {
 				solver_run ( world, 1 );
 
 				for ( const physics::body& one : world.bodies )
-					held = held && ( one.kind != physics::body_kind::DYNAMIC || one.center.x < 0.0f );
+					held = held && ( one.kind != physics::body_kind::DYNAMIC || physics::bodies_center ( one, { } ).x < 0.0f );
 
 			}
 

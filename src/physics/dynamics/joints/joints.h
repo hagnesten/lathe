@@ -127,6 +127,7 @@ namespace physics {
 
 	struct joint_definition : joint_traits {
 
+		stock::vector3 block;
 		stock::vector3 anchor;
 		stock::vector3 anchor_b;
 		stock::vector3 axis = { 0.0f, 1.0f, 0.0f };

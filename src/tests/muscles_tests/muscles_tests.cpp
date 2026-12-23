@@ -188,7 +188,7 @@ void tests::ragdoll_feet_end_at_the_sole ( check& report ) {
 
 		animation::ragdolls_plan_make ( *stage.model, 70.0f, plan );
 		animation::skeletons_rest ( stage.model->bones, rest );
-		animation::ragdolls_start ( *stage.model, plan, rest, stock::transform ( ), state );
+		animation::ragdolls_start ( *stage.model, plan, rest, stock::transform ( ), { }, state );
 
 		for ( int32_t p = 0; p < plan.parts.count ( ); p++ ) {
 
@@ -302,8 +302,8 @@ void tests::muscles_leave_momentum_as_it_was ( check& report ) {
 	animation::ragdolls_plan_make ( *stage.model, 70.0f, plan );
 	animator_expected ( *stage.model, "Aim", 0.0f, posed );
 	animation::skeletons_rest ( stage.model->bones, rest );
-	animation::ragdolls_start ( *stage.model, plan, rest, stock::transform ( ), state );
-	animation::ragdolls_start ( *stage.model, plan, posed, stock::transform ( ), wanted );
+	animation::ragdolls_start ( *stage.model, plan, rest, stock::transform ( ), { }, state );
+	animation::ragdolls_start ( *stage.model, plan, posed, stock::transform ( ), { }, wanted );
 	animation::ragdolls_build ( space, plan, state, 0, 31, 1, bodies, joints );
 	animation::muscles_drive ( space, plan, wanted, bodies, 0, 1, 1.0f, 0.0f, 1.0f / 60.0f );
 
@@ -317,7 +317,7 @@ void tests::muscles_leave_momentum_as_it_was ( check& report ) {
 		const physics::body& one = *physics::space_body ( space, bodies [ p ] );
 		animation::muscles_side side;
 
-		animation::muscles_weigh ( one, one.center, side );
+		animation::muscles_weigh ( one, { }, side );
 		linear = linear + one.velocity * one.mass;
 		turning = turning + stock::cross ( one.center, one.velocity * one.mass ) + side.inertia * one.angular_velocity;
 		moving += stock::length ( one.velocity ) * one.mass;

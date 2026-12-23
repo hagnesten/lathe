@@ -74,7 +74,7 @@ namespace play {
 
 	void enclosing_put ( world::world& in, world::entity one, world::entity within, stock::vector3d position, stock::quaternion rotation, stock::vector3 scale );
 
-	stock::transform enclosing_drawn ( const world::world& in, world::entity within, stock::vector3 from, const stock::vector3d& origin );
+	stock::transform enclosing_drawn ( const world::world& in, world::entity within, stock::vector3d from, const stock::vector3d& origin );
 
 	void enclosing_feel ( const enclosing_record& from, float felt, physics::space_frame& out );
 

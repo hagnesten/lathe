@@ -21,10 +21,15 @@ physics::shape physics::walking_shape ( const walk_settings& how, bool crouched,
 void physics::walking_step ( space& in, const walk_settings& how, const walk_order* orders, int32_t count, double step, walk_state& state, stock::list < walk_event >& events ) {
 
 	walk_run run = { in, how, state, events };
+	int32_t known = events.count ( );
+	stock::vector3 block = frames_block ( state.place );
+	stock::vector3d far = stock::precise ( block );
 
-	walking_ride ( in, state );
-	walking_clear ( in, how, state );
-	walking_settle ( in, how, state );
+	run.how.filter.block = block;
+	state.place = state.place - far;
+	walking_ride ( in, block, state );
+	walking_clear ( in, run.how, state );
+	walking_settle ( in, run.how, state );
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -34,7 +39,11 @@ void physics::walking_step ( space& in, const walk_settings& how, const walk_ord
 	}
 
 	walking_until ( run, step );
-	walking_hold ( in, state );
+	walking_hold ( in, block, state );
+	state.place = state.place + far;
+
+	for ( int32_t i = known; i < events.count ( ); i++ )
+		events [ i ].block = block;
 
 }
 
@@ -340,14 +349,16 @@ const physics::walk_water* physics::walking_water ( const walk_run& run, stock::
 		const walk_water& one = run.how.waters [ i ];
 		pose at;
 
-		if ( place.y + sunk >= one.level + slack || ( best && one.level <= best->level ) )
+		double level = one.level - static_cast < double > ( filter.block.y );
+
+		if ( place.y + sunk >= level + slack || ( best && one.level <= best->level ) )
 			continue;
 
-		at.position = stock::rough ( stock::vector3d { place.x, stock::min ( place.y + sunk, one.level ) - 2.0 * WALKING_DIP, place.z } );
+		at.position = stock::rough ( stock::vector3d { place.x, stock::min ( place.y + sunk, level ) - 2.0 * WALKING_DIP, place.z } );
 
 		if ( one.body != SPACE_NONE ) {
 
-			if ( !bounds_overlap ( run.in.bodies [ one.body ].box, bounds_around ( at.position ) ) )
+			if ( !bounds_overlap ( bodies_bounds ( run.in.bodies [ one.body ], filter.block ), bounds_around ( at.position ) ) )
 				continue;
 
 			queries_overlap ( run.in, probe, nullptr, at, filter, found );
@@ -400,7 +411,7 @@ void physics::walking_swim ( walk_run& run, double left ) {
 
 	}
 
-	double top = water->level - how.swim_depth * how.height;
+	double top = water->level - static_cast < double > ( how.filter.block.y ) - how.swim_depth * how.height;
 	double size = stock::length ( run.order.wish );
 	double rate = size > 0.0 ? how.swim_quicken : how.swim_slow;
 	stock::vector3d target = run.order.wish * ( how.swim_speed / stock::max ( size, 1.0 ) );
@@ -550,7 +561,7 @@ void physics::walking_jump ( walk_run& run ) {
 
 		const walk_water* water = walking_water ( run, state.place, WALKING_AFLOAT );
 
-		if ( !water || state.place.y < water->level - run.how.swim_depth * run.how.height - WALKING_AFLOAT )
+		if ( !water || state.place.y < water->level - static_cast < double > ( run.how.filter.block.y ) - run.how.swim_depth * run.how.height - WALKING_AFLOAT )
 			return;
 
 		height = run.how.swim_jump_height;
@@ -710,21 +721,21 @@ bool physics::walking_fits ( const space& in, const walk_settings& how, bool cro
 
 }
 
-void physics::walking_ride ( space& in, walk_state& state ) {
+void physics::walking_ride ( space& in, stock::vector3 block, walk_state& state ) {
 
 	const body* under = state.grounded ? space_body ( in, space_find ( in, state.stands_on ) ) : nullptr;
 
 	if ( under && under->kind != body_kind::STATIC )
-		state.place = stock::precise ( pose_point ( under->place, state.stands_at ) );
+		state.place = stock::precise ( pose_point ( bodies_pose ( *under, block ), state.stands_at ) );
 
 }
 
-void physics::walking_hold ( space& in, walk_state& state ) {
+void physics::walking_hold ( space& in, stock::vector3 block, walk_state& state ) {
 
 	const body* under = state.grounded ? space_body ( in, space_find ( in, state.stands_on ) ) : nullptr;
 
 	if ( under )
-		state.stands_at = pose_point_back ( under->place, stock::rough ( state.place ) );
+		state.stands_at = pose_point_back ( bodies_pose ( *under, block ), stock::rough ( state.place ) );
 
 }
 
@@ -753,7 +764,7 @@ stock::vector3d physics::walking_belt ( space& in, const walk_settings& how, con
 	if ( !belt )
 		return { };
 
-	stock::vector3 rate = surfaces_rate ( *under, *belt, stock::rough ( state.place ), static_cast < float > ( time ) );
+	stock::vector3 rate = surfaces_rate ( *under, *belt, stock::rough ( state.place ) - bodies_pose ( *under, how.filter.block ).position, static_cast < float > ( time ) );
 
 	return { rate.x, 0.0, rate.z };
 
@@ -767,7 +778,7 @@ stock::vector3d physics::walking_carried ( space& in, const walk_settings& how, 
 	if ( !under || under->kind == body_kind::STATIC )
 		return belt;
 
-	return belt + stock::precise ( under->velocity + stock::cross ( under->angular_velocity, stock::rough ( state.place ) - under->center ) );
+	return belt + stock::precise ( under->velocity + stock::cross ( under->angular_velocity, stock::rough ( state.place ) - bodies_center ( *under, how.filter.block ) ) );
 
 }
 
@@ -801,7 +812,7 @@ void physics::walking_clear ( const space& in, const walk_settings& how, walk_st
 			const shape& form = pieces_at ( in, one, p );
 			const mesh* ground = space_mesh_of ( in, form );
 			pose place = pose_multiply ( at, thin.offset );
-			pose there = pose_multiply ( one.place, form.offset );
+			pose there = pose_multiply ( bodies_pose ( one, how.filter.block ), form.offset );
 			double gap = static_cast < double > ( ground ? tracing_gap ( thin, nullptr, place, *ground, there, static_cast < float > ( how.radius ), normal, overlap ) : casting_distance ( thin, nullptr, place, form, space_hull_of ( in, form ), there, normal, on_walker, on_body, overlap ) );
 			double deep = how.radius - static_cast < double > ( WALKING_THIN ) - gap;
 

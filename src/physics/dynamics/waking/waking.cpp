@@ -20,7 +20,7 @@ float physics::waking_gap ( space& in, const body& a, const body& b ) {
 
 		manifold found;
 
-		touching_shapes ( in, a, b, part, hand.clip, found );
+		touching_shapes ( in, a, b, touching_block ( a, b ), part, hand.clip, found );
 
 		for ( int32_t k = 0; k < found.count; k++ )
 			gap = stock::min ( gap, found.points [ k ].separation );

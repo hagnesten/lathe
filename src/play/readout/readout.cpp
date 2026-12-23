@@ -45,7 +45,7 @@ void play::readout_take_space ( world::world& in, bool flat, double step, readou
 
 		rows [ i ] = out.bodies.count ( ) - 1;
 		made.one = owner;
-		made.center = readout_there ( rooms [ one.frame ], one.center );
+		made.center = readout_there ( readout_near ( rooms [ one.frame ], one.block ), one.center );
 		made.kind = one.kind;
 		made.flat = flat;
 		made.asleep = one.sleeping;
@@ -97,7 +97,7 @@ void play::readout_take_space ( world::world& in, bool flat, double step, readou
 
 		}
 
-		const probing_room& room = rooms [ space.bodies [ touch.a ].frame ];
+		probing_room room = readout_near ( rooms [ space.bodies [ touch.a ].frame ], touch.block );
 
 		made.point = readout_there ( room, middle );
 		made.normal = stock::rotate ( room.turn, touch.found.normal );
@@ -244,6 +244,16 @@ int32_t play::readout_root ( stock::list < int32_t >& roots, int32_t at ) {
 
 }
 
+play::probing_room play::readout_near ( const probing_room& room, stock::vector3 block ) {
+
+	probing_room made = room;
+
+	made.place = readout_there ( room, block );
+
+	return made;
+
+}
+
 stock::vector3d play::readout_there ( const probing_room& room, stock::vector3 point ) {
 
 	return stock::offset ( room.place, stock::rotate ( room.turn, point ) );
@@ -312,6 +322,7 @@ void play::readout_lines ( world::world& in, bool flat, double step, uint32_t sh
 			continue;
 
 		const probing_room& room = rooms [ one.frame ];
+		probing_room near = readout_near ( room, one.block );
 
 		if ( shown & ( READOUT_SHAPES | READOUT_ISLANDS ) && one.has_shape )
 			readout_shape_lines ( space, one, room, outline );
@@ -324,12 +335,12 @@ void play::readout_lines ( world::world& in, bool flat, double step, uint32_t sh
 		take ( readout_still );
 
 		if ( shown & READOUT_CENTERS && one.kind == physics::body_kind::DYNAMIC )
-			readout_cross ( room, one.center, READOUT_CROSS, flat, outline );
+			readout_cross ( near, one.center, READOUT_CROSS, flat, outline );
 
 		take ( readout_center );
 
 		if ( shown & READOUT_SPEEDS && !one.sleeping )
-			readout_arrow ( room, one.center, one.velocity * READOUT_ARROW, flat, outline );
+			readout_arrow ( near, one.center, one.velocity * READOUT_ARROW, flat, outline );
 
 		take ( readout_speed );
 
@@ -340,7 +351,7 @@ void play::readout_lines ( world::world& in, bool flat, double step, uint32_t sh
 		if ( !( shown & READOUT_CONTACTS ) || !touch.touching )
 			continue;
 
-		const probing_room& room = rooms [ space.bodies [ touch.a ].frame ];
+		probing_room room = readout_near ( rooms [ space.bodies [ touch.a ].frame ], touch.block );
 
 		for ( int32_t p = 0; p < touch.found.count; p++ ) {
 
@@ -362,15 +373,17 @@ void play::readout_lines ( world::world& in, bool flat, double step, uint32_t sh
 
 		const physics::body& a = space.bodies [ link.a ];
 		const physics::body& b = space.bodies [ link.b ];
-		stock::vector3d first = readout_there ( rooms [ a.frame ], physics::pose_point ( a.place, link.local_anchor_a ) );
-		stock::vector3d second = readout_there ( rooms [ b.frame ], physics::pose_point ( b.place, link.local_anchor_b ) );
+		probing_room near_a = readout_near ( rooms [ a.frame ], a.block );
+		probing_room near_b = readout_near ( rooms [ b.frame ], b.block );
+		stock::vector3d first = readout_there ( near_a, physics::pose_point ( a.place, link.local_anchor_a ) );
+		stock::vector3d second = readout_there ( near_b, physics::pose_point ( b.place, link.local_anchor_b ) );
 
-		outline.push ( readout_there ( rooms [ a.frame ], a.center ) );
+		outline.push ( readout_there ( near_a, a.center ) );
 		outline.push ( first );
 		outline.push ( first );
 		outline.push ( second );
 		outline.push ( second );
-		outline.push ( readout_there ( rooms [ b.frame ], b.center ) );
+		outline.push ( readout_there ( near_b, b.center ) );
 		take ( readout_joined );
 
 	}
@@ -380,13 +393,14 @@ void play::readout_lines ( world::world& in, bool flat, double step, uint32_t sh
 void play::readout_shape_lines ( const physics::space& space, const physics::body& one, const probing_room& room, stock::list < stock::vector3d >& out ) {
 
 	int32_t first = out.count ( );
+	probing_room near = readout_near ( room, one.block );
 
 	auto draw = [ & ] ( const physics::shape& form ) {
 
 		const physics::mesh* ground = physics::space_mesh_of ( space, form );
 
 		if ( ground && physics::meshes_count ( *ground ) > READOUT_FACES_MOST )
-			readout_box ( room, one.box, form.flat, out );
+			readout_box ( near, physics::bodies_bounds ( one, one.block ), form.flat, out );
 		else
 			bodies_form_lines ( space, form, one.place, { }, out );
 
@@ -399,7 +413,7 @@ void play::readout_shape_lines ( const physics::space& space, const physics::bod
 			draw ( form );
 
 	for ( int32_t i = first; i < out.count ( ); i++ )
-		out [ i ] = readout_there ( room, stock::relative ( out [ i ], { } ) );
+		out [ i ] = readout_there ( near, stock::relative ( out [ i ], { } ) );
 
 }
 

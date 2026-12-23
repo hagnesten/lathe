@@ -164,6 +164,7 @@ void physics::exact_drive ( space& in, const exact_group& of, int32_t at ) {
 	exact_room& room = in.room.exact;
 	const exact_link& link = room.links [ at ];
 	joint& one = in.joints [ link.joint ];
+	stock::vector3 block = in.bodies [ one.a ].block;
 	const pose& from = in.bodies [ one.a ].place;
 	stock::vector3 anchor = pose_point ( from, one.local_anchor_a );
 	stock::vector3 axis = stock::rotate ( from.rotation * one.frame_a, { 0.0f, 0.0f, 1.0f } );
@@ -196,8 +197,8 @@ void physics::exact_drive ( space& in, const exact_group& of, int32_t at ) {
 
 		const body& each = in.bodies [ in.room.motions [ room.bodies [ of.first_body + b ].motion ].body ];
 		uint8_t side = room.beyond [ b ];
-		stock::vector3 arm = each.center - anchor;
-		stock::vector3 pull = space_pull ( in, each.frame, each.center, each.gravity_scale ) * each.mass;
+		stock::vector3 arm = bodies_center ( each, block ) - anchor;
+		stock::vector3 pull = space_pull ( in, each.frame, bodies_center ( each, { } ), each.gravity_scale ) * each.mass;
 		stock::vector3 inside = stock::rotate ( stock::conjugate ( each.place.rotation ), axis );
 		stock::matrix3 inertia;
 

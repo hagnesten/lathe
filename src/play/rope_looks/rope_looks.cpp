@@ -13,7 +13,6 @@ void play::rope_looks_gather ( const world::world& in, const stock::vector3d& or
 	stock::list < world::entity > ropes;
 	stock::list < strand > all;
 	stock::list < strand_spot > spots;
-	stock::vector3 shift = stock::rough ( origin );
 
 	roping_gather ( in, false, ropes );
 	strands_read ( in, false, all );
@@ -33,7 +32,7 @@ void play::rope_looks_gather ( const world::world& in, const stock::vector3d& or
 
 		for ( int32_t i = 0; i < spots.count ( ); i++ ) {
 
-			stock::vector3 at = spots [ i ].point - shift;
+			stock::vector3 at = stock::relative ( spots [ i ].point, origin );
 
 			item.shape = graphics::solid::SPHERE;
 			rope_looks_piece ( at - stock::vector3 { 0.0f, what.radius, 0.0f }, at + stock::vector3 { 0.0f, what.radius, 0.0f }, what.radius, item );
@@ -43,7 +42,7 @@ void play::rope_looks_gather ( const world::world& in, const stock::vector3d& or
 				continue;
 
 			item.shape = graphics::solid::CYLINDER;
-			rope_looks_piece ( spots [ i - 1 ].point - shift, at, what.radius, item );
+			rope_looks_piece ( stock::relative ( spots [ i - 1 ].point, origin ), at, what.radius, item );
 			out.push ( item );
 
 		}
@@ -76,9 +75,11 @@ void play::rope_looks_flat ( const world::world& in, const drawing_frame& view, 
 	roping_gather ( in, true, ropes );
 	strands_read ( in, true, all );
 
-	auto place = [ & ] ( stock::vector3 point ) {
+	auto place = [ & ] ( stock::vector3d at ) {
 
-		return stock::vector2 { view.left + view.width * 0.5f + ( point.x - static_cast < float > ( view.x ) ) * view.scale, view.top + view.height * 0.5f - ( point.y - static_cast < float > ( view.y ) ) * view.scale };
+		stock::vector3 point = stock::relative ( at, { view.x, view.y, 0.0 } );
+
+		return stock::vector2 { view.left + view.width * 0.5f + point.x * view.scale, view.top + view.height * 0.5f - point.y * view.scale };
 
 	};
 
@@ -145,8 +146,8 @@ bool play::rope_looks_lines ( const world::world& in, world::entity one, bool fl
 		if ( spots [ i ].start )
 			continue;
 
-		out.push ( stock::precise ( spots [ i - 1 ].point ) );
-		out.push ( stock::precise ( spots [ i ].point ) );
+		out.push ( spots [ i - 1 ].point );
+		out.push ( spots [ i ].point );
 
 	}
 

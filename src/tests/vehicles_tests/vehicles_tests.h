@@ -4,7 +4,7 @@
 #include "tests/bodies_tests/bodies_tests.h"
 #include "sdk/lathe/lathe.h"
 
-#define VEHICLES_SCENE_HASH 0x9C7ECE18A2536687ull
+#define VEHICLES_SCENE_HASH 0x82107898C0BC5BC8ull
 
 namespace tests {
 

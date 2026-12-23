@@ -59,6 +59,8 @@ void physics::zones_inside ( const space& in, const zone& of, stock::list < int3
 
 	const body& held = in.bodies [ of.body ];
 
+	filter.block = held.block;
+
 	for ( int32_t p = 0; p < pieces_count ( in, held ); p++ ) {
 
 		const shape& form = pieces_at ( in, held, p );
@@ -142,22 +144,23 @@ stock::vector3 physics::zones_force ( const zone& of, stock::vector3 at, float m
 void physics::zones_push ( const space& in, body& one, const zone& of, const water_line& line, float step ) {
 
 	float grip = 1.0f;
+	stock::vector3 center = bodies_center ( one, of.block );
 	stock::vector3 force;
 
 	if ( of.kind == zone_kind::WATER ) {
 
-		sunk under = zones_sunk ( in, one, line );
+		sunk under = zones_sunk ( in, one, of.block, line );
 
 		if ( !( under.volume > 0.0f ) )
 			return;
 
 		grip = of.density * under.volume / one.mass;
-		force = space_pull ( in, of.frame, one.center, 1.0f ) * ( -of.density * under.volume );
-		one.torque = one.torque + stock::cross ( under.center - one.center, force );
+		force = space_pull ( in, of.frame, bodies_center ( one, { } ), 1.0f ) * ( -of.density * under.volume );
+		one.torque = one.torque + stock::cross ( under.center - center, force );
 
 	} else {
 
-		force = zones_force ( of, one.center, one.mass );
+		force = zones_force ( of, center, one.mass );
 
 	}
 
@@ -169,14 +172,14 @@ void physics::zones_push ( const space& in, body& one, const zone& of, const wat
 
 }
 
-physics::sunk physics::zones_sunk ( const space& in, const body& one, const water_line& line ) {
+physics::sunk physics::zones_sunk ( const space& in, const body& one, stock::vector3 block, const water_line& line ) {
 
 	sunk all;
 
 	for ( int32_t p = 0; p < pieces_count ( in, one ); p++ ) {
 
 		const shape& form = pieces_at ( in, one, p );
-		sunk under = sinking_shape ( form, space_hull_of ( in, form ), one.place, line );
+		sunk under = sinking_shape ( form, space_hull_of ( in, form ), bodies_pose ( one, block ), line );
 
 		all.center = all.center + under.center * under.volume;
 		all.volume += under.volume;

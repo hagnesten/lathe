@@ -19,7 +19,7 @@ namespace play {
 
 	int32_t serving_holder ( const shared_space& of, int32_t body );
 
-	bool serving_aim ( const world::world& in, const lathe::servo_reach& what, world::entity within, bool flat, physics::arm_goal& out );
+	bool serving_aim ( const world::world& in, const lathe::servo_reach& what, world::entity within, stock::vector3 block, bool flat, physics::arm_goal& out );
 
 	void serving_target ( world::world& in, world::entity one, float target );
 

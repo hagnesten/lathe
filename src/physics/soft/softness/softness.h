@@ -41,6 +41,7 @@ namespace physics {
 		bool collide = true;
 		bool folds = false;
 		int32_t frame = 0;
+		stock::vector3 block;
 		pose from;
 		pose to;
 		stock::list < soft_guard > guards;
@@ -50,6 +51,7 @@ namespace physics {
 	struct soft_pin {
 
 		int32_t point = 0;
+		stock::vector3 block;
 		stock::vector3 to;
 
 	};
@@ -157,7 +159,7 @@ namespace physics {
 
 	};
 
-	void softness_start ( const soft_form& form, const pose& at, soft_state& of );
+	void softness_start ( const soft_form& form, const pose& at, stock::vector3 block, soft_state& of );
 
 	stock::vector3 softness_origin ( stock::vector3 near );
 

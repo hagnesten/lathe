@@ -48,11 +48,44 @@ void physics::bodies_weigh ( body& one, mass_facts facts, float given_mass ) {
 
 }
 
-void physics::bodies_place ( body& one, const pose& place ) {
+void physics::bodies_place ( body& one, const pose& place, stock::vector3 block ) {
 
-	one.place = place;
+	stock::vector3 moved = frames_block ( stock::precise ( place.position ) );
+
+	bodies_stand ( one, pose_shifted ( place, -moved ), block + moved );
+
+}
+
+void physics::bodies_stand ( body& one, const pose& place, stock::vector3 block ) {
+
+	one.block = block;
+	one.place.position = place.position;
 	one.place.rotation = stock::normalize ( place.rotation );
 	one.center = pose_point ( one.place, one.local_center );
+
+}
+
+physics::pose physics::bodies_pose ( const body& one, stock::vector3 block ) {
+
+	return pose_shifted ( one.place, one.block - block );
+
+}
+
+stock::vector3 physics::bodies_center ( const body& one, stock::vector3 block ) {
+
+	return one.center + ( one.block - block );
+
+}
+
+physics::bounds physics::bodies_bounds ( const body& one, stock::vector3 block ) {
+
+	return bounds_shifted ( one.box, -block );
+
+}
+
+bool physics::bodies_far ( const body& one ) {
+
+	return stock::length_squared ( one.block ) > 0.0f;
 
 }
 

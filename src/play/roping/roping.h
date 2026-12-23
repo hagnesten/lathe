@@ -26,7 +26,7 @@ namespace play {
 
 	bool roping_cut ( strand& of, float at );
 
-	int32_t roping_holder ( const world::world& in, shared_space& of, world::entity one, int32_t frame );
+	int32_t roping_holder ( const world::world& in, shared_space& of, world::entity one, int32_t frame, stock::vector3 block );
 
 	void roping_join ( const world::world& in, shared_space& of, shared_rope& rope, world::entity one, const strand_settings& how, bool wake );
 

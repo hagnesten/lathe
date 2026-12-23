@@ -171,6 +171,7 @@ void play::roping_place ( const world::world& in, shared_space& of, shared_rope&
 		const strand_piece& piece = state.pieces [ i ];
 
 		made.key = BODIES_TILE_KEY | ( static_cast < uint64_t > ( one.index ) << 32 ) | ROPING_PIECE_KEY | static_cast < uint64_t > ( i );
+		made.block = state.head.block;
 		made.position = piece.position;
 		made.rotation = piece.rotation;
 		made.velocity = piece.velocity;
@@ -213,7 +214,7 @@ void play::roping_take_out ( shared_space& of, shared_rope& rope ) {
 void play::roping_let_go ( shared_space& of, shared_rope& rope ) {
 
 	for ( uint64_t held : rope.state.head.held )
-		if ( held != JOINTING_GROUND )
+		if ( !jointing_ground_named ( held ) )
 			physics::space_wake ( of.space, sharing_find ( of, world::entity { static_cast < uint32_t > ( held >> 32 ), static_cast < uint32_t > ( held ) } ) );
 
 	roping_take_out ( of, rope );
@@ -234,7 +235,7 @@ bool play::roping_cut ( strand& of, float at ) {
 
 }
 
-int32_t play::roping_holder ( const world::world& in, shared_space& of, world::entity one, int32_t frame ) {
+int32_t play::roping_holder ( const world::world& in, shared_space& of, world::entity one, int32_t frame, stock::vector3 block ) {
 
 	for ( world::entity at = one; at.valid ( ); at = world::hierarchy_parent ( in, at ) ) {
 
@@ -245,7 +246,7 @@ int32_t play::roping_holder ( const world::world& in, shared_space& of, world::e
 
 	}
 
-	return jointing_ground ( of );
+	return jointing_ground ( of, jointing_ground_key ( block ) );
 
 }
 
@@ -269,11 +270,11 @@ void play::roping_join ( const world::world& in, shared_space& of, shared_rope& 
 
 		if ( world::entities_alive ( in.entities, ends [ e ] ) && !cut [ e ] ) {
 
-			stock::vector3 point = strands_end ( in, within, ends [ e ], of.flat, at [ e ] );
+			stock::vector3 point = strands_end ( in, within, ends [ e ], of.flat, head.block, at [ e ] );
 
-			holders [ e ] = roping_holder ( in, of, ends [ e ], frame );
+			holders [ e ] = roping_holder ( in, of, ends [ e ], frame, head.block );
 			held = space.bodies [ holders [ e ] ].key;
-			anchors [ e ] = physics::pose_point_back ( space.bodies [ holders [ e ] ].place, point );
+			anchors [ e ] = physics::pose_point_back ( physics::bodies_pose ( space.bodies [ holders [ e ] ], head.block ), point );
 			wake = wake || ( space.bodies [ holders [ e ] ].kind != physics::body_kind::DYNAMIC && !stock::bytes_equal ( &head.ends [ e ], &point, sizeof ( point ) ) );
 			head.ends [ e ] = point;
 
@@ -355,6 +356,7 @@ void play::roping_part ( shared_space& of, const shared_rope& rope, stock::vecto
 	point.kind = physics::shape_kind::SPHERE;
 	point.radius = BODIES_SMALLEST;
 	filter.frame = of.space.bodies [ rope.bodies [ 0 ] ].frame;
+	filter.block = rope.state.head.block;
 	at.position = tie;
 	physics::queries_overlap ( of.space, point, nullptr, at, filter, inside );
 
@@ -368,7 +370,7 @@ void play::roping_part ( shared_space& of, const shared_rope& rope, stock::vecto
 			int32_t piece = rope.bodies [ far ? count - 1 - i : i ];
 
 			of.space.parted.push ( physics::space_pair_key ( solid, piece ) );
-			at.position = of.space.bodies [ piece ].place.position;
+			at.position = physics::bodies_pose ( of.space.bodies [ piece ], filter.block ).position;
 			physics::queries_overlap ( of.space, point, nullptr, at, filter, around );
 
 			if ( !around.has ( solid ) )
@@ -431,15 +433,22 @@ void play::roping_keep ( world::world& in, shared_space& of, shared_rope& rope )
 	}
 
 	bool moved = false;
+	stock::vector3 block = of.space.bodies [ rope.bodies [ 0 ] ].block;
+	stock::vector3 shift = state.head.block - block;
+
+	state.head.block = block;
+
+	for ( stock::vector3& end : state.head.ends )
+		end = end + shift;
 
 	for ( int32_t i = 0; i < state.head.count; i++ ) {
 
 		physics::body& body = of.space.bodies [ rope.bodies [ i ] ];
 		strand_piece& piece = state.pieces [ i ];
 
-		piece.before = piece.position;
+		piece.before = piece.position + shift;
 		piece.turned_before = piece.rotation;
-		piece.position = body.place.position;
+		piece.position = physics::bodies_pose ( body, block ).position;
 		piece.rotation = body.place.rotation;
 		piece.velocity = body.velocity;
 		piece.spin = body.angular_velocity;
@@ -447,7 +456,7 @@ void play::roping_keep ( world::world& in, shared_space& of, shared_rope& rope )
 		piece.flags = ( piece.flags & STRANDS_CUT ) | ( body.sleeping ? STRANDS_ASLEEP : 0u );
 		of.settled [ rope.bodies [ i ] ] = 1;
 		moved = moved || body.motion != BODIES_FIXED;
-		physics::bodies_place ( body, body.place );
+		physics::bodies_stand ( body, { piece.position, piece.rotation }, block );
 		physics::space_measure_box ( of.space, body );
 
 	}

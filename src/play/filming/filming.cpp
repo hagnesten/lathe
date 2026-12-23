@@ -182,8 +182,6 @@ void play::filming_softs ( const world::world& in, filming& of ) {
 	stock::list < drape > drapes;
 	stock::list < pour > pours;
 	stock::quaternion back = stock::conjugate ( of.place.rotation );
-	stock::vector3 place = stock::rough ( of.place.position );
-
 	if ( of.softs.empty ( ) )
 		return;
 
@@ -205,7 +203,7 @@ void play::filming_softs ( const world::world& in, filming& of ) {
 		if ( soft.liquid )
 			pouring_shown ( in, soft.one, pours, points, from );
 		else
-			draping_shown ( in, soft.one, drapes, cloth, points );
+			draping_shown ( in, soft.one, drapes, cloth, points, from );
 
 		for ( const drape& one : drapes )
 			if ( !soft.liquid && one.head.key == bodies_key ( soft.one ) )
@@ -219,8 +217,10 @@ void play::filming_softs ( const world::world& in, filming& of ) {
 		if ( !torn && of.made.ticks % of.every != 0 )
 			continue;
 
+		stock::vector3 shift = stock::relative ( stock::precise ( from ), of.place.position );
+
 		for ( stock::vector3& point : points )
-			point = stock::rotate ( back, point + ( from - place ) );
+			point = stock::rotate ( back, point + shift );
 
 		filming_frame ( points, of.made.ticks, soft );
 

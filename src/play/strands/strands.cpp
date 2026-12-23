@@ -58,10 +58,10 @@ uint64_t play::strands_hash ( const strand_settings& how ) {
 
 }
 
-stock::vector3 play::strands_end ( const world::world& in, world::entity within, world::entity one, bool flat, stock::vector3 at ) {
+stock::vector3 play::strands_end ( const world::world& in, world::entity within, world::entity one, bool flat, stock::vector3 block, stock::vector3 at ) {
 
 	world::placed_transform placed = enclosing_seen ( in, within, one );
-	stock::vector3 made = stock::rough ( placed.position ) + stock::rotate ( stock::normalize ( placed.rotation ), at * placed.scale );
+	stock::vector3 made = stock::relative ( placed.position, stock::precise ( block ) ) + stock::rotate ( stock::normalize ( placed.rotation ), at * placed.scale );
 
 	if ( flat )
 		made.z = 0.0f;
@@ -125,19 +125,21 @@ void play::strands_start ( const world::world& in, world::entity one, bool flat,
 
 	bool held = world::entities_alive ( in.entities, how.to );
 	world::entity within = enclosing_of ( in, one );
-	stock::vector3 from = strands_end ( in, within, one, flat, how.from_at );
+	stock::vector3 block = physics::frames_block ( enclosing_seen ( in, within, one ).position );
+	stock::vector3 from = strands_end ( in, within, one, flat, block, how.from_at );
 	float length = how.length;
 
 	if ( !held && !( length > 0.0f ) )
 		length = STRANDS_FREE_LENGTH;
 
-	stock::vector3 to = held ? strands_end ( in, within, how.to, flat, how.to_at ) : from - stock::vector3 { 0.0f, length, 0.0f };
+	stock::vector3 to = held ? strands_end ( in, within, how.to, flat, block, how.to_at ) : from - stock::vector3 { 0.0f, length, 0.0f };
 
 	if ( !( length > 0.0f ) )
 		length = stock::max ( stock::length ( to - from ), BODIES_SMALLEST );
 
 	strands_lay ( from, to, length, how.pieces, out );
 	out.head.key = bodies_key ( one );
+	out.head.block = block;
 	out.head.ends [ 0 ] = from;
 	out.head.ends [ 1 ] = to;
 
@@ -207,7 +209,7 @@ void play::strands_outside ( const world::world& in, world::entity one, stock::l
 	world::entity within = enclosing_of ( in, one );
 
 	for ( strand_spot& spot : out )
-		spot.point = stock::rough ( enclosing_point ( in, within, stock::precise ( spot.point ) ) );
+		spot.point = enclosing_point ( in, within, spot.point );
 
 }
 
@@ -243,7 +245,7 @@ void play::strands_spots ( const strand& of, float blend, stock::list < strand_s
 		stock::vector3 now = one.position + stock::rotate ( one.rotation, half * side );
 		stock::vector3 before = one.before + stock::rotate ( one.turned_before, half * side );
 
-		return stock::lerp ( before, now, blend );
+		return physics::frames_whole ( stock::lerp ( before, now, blend ), of.head.block );
 
 	};
 

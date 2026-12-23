@@ -13,10 +13,13 @@ void physics::blowing_gather ( const space& in, const soft_form& form, const sof
 
 	run.airs.fill ( blowing_parts ( form ), { { }, rule.air } );
 
-	for ( const zone& one : zones ) {
+	for ( zone one : zones ) {
 
 		if ( one.frame != rule.frame || !( one.layers >> rule.layer & 1u ) || !bounds_overlap ( box, zones_box ( in, one ) ) )
 			continue;
+
+		one.place.position = one.place.position + ( one.block - of.from );
+		one.block = of.from;
 
 		if ( one.kind == zone_kind::WATER )
 			blowing_sink ( in, form, one, of, step, run );
@@ -36,16 +39,17 @@ stock::vector3 physics::blowing_wind ( const zone& from, stock::vector3 flow, st
 
 	stock::vector3 side = stock::any_perpendicular ( flow / speed );
 	stock::vector3 up = stock::cross ( flow / speed, side );
-	float slow = blowing_wave ( flow, speed, at, time, BLOWING_LONG );
-	float fast = blowing_wave ( flow, speed, at + up, time, BLOWING_SHORT );
+	double gone = time * static_cast < double > ( speed ) - static_cast < double > ( stock::dot ( from.block, flow ) / speed + from.block.x + from.block.y + from.block.z );
+	float slow = blowing_wave ( flow, speed, at, gone, BLOWING_LONG );
+	float fast = blowing_wave ( flow, speed, at + up, gone, BLOWING_SHORT );
 
 	return flow + ( flow * slow + ( side * slow + up * fast ) * speed ) * ( from.gust * BLOWING_SHARE );
 
 }
 
-float physics::blowing_wave ( stock::vector3 flow, float speed, stock::vector3 at, double time, float length ) {
+float physics::blowing_wave ( stock::vector3 flow, float speed, stock::vector3 at, double gone, float length ) {
 
-	double passed = stock::fraction ( time * static_cast < double > ( speed ) / static_cast < double > ( length ) );
+	double passed = stock::fraction ( gone / static_cast < double > ( length ) );
 
 	return stock::sin ( ( ( stock::dot ( at, flow ) / speed + at.x + at.y + at.z ) / length - static_cast < float > ( passed ) ) * 2.0f * stock::pi_float );
 
@@ -67,7 +71,7 @@ bool physics::blowing_inside ( const space& in, const zone& of, stock::vector3 a
 		piece.form = &pieces_at ( in, held, p );
 		piece.solid = space_hull_of ( in, *piece.form );
 
-		if ( piece.form->kind != shape_kind::MESH && pressing_feel ( piece, press_spot ( ), pose_point_back ( pose_multiply ( held.place, piece.form->offset ), at ), 0.0f, normal, apart ) )
+		if ( piece.form->kind != shape_kind::MESH && pressing_feel ( piece, press_spot ( ), pose_point_back ( pose_multiply ( bodies_pose ( held, of.block ), piece.form->offset ), at ), 0.0f, normal, apart ) )
 			return true;
 
 	}

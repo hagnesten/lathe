@@ -640,7 +640,8 @@ bool play::taking_soft ( const world::world& in, world::entity one, int32_t rest
 	int32_t splits = torn ? torn->splits : 0;
 	stock::list < stock::vector3 > points;
 	stock::quaternion turn = { of.what.turn.x, of.what.turn.y, of.what.turn.z, of.what.turn.w };
-	stock::vector3 place = stock::rough ( stock::vector3d { of.what.place.x, of.what.place.y, of.what.place.z } );
+	stock::vector3 block;
+	stock::vector3 place = physics::frames_split ( { of.what.place.x, of.what.place.y, of.what.place.z }, block );
 
 	physics::takes_points ( track, tick, points );
 
@@ -648,15 +649,16 @@ bool play::taking_soft ( const world::world& in, world::entity one, int32_t rest
 		return false;
 
 	stock::vector3 from = physics::softness_origin ( place );
+	stock::vector3 whole = from + block;
 
 	for ( stock::vector3& point : points )
 		point = stock::rotate ( turn, point ) + ( place - from );
 
-	bool known = !of.what.jumped && state.points.count ( ) == points.count ( ) && state.from == from;
+	bool known = !of.what.jumped && state.points.count ( ) == points.count ( ) && state.from == whole;
 
 	state.before = known ? state.points : points;
 	state.points = stock::move ( points );
-	state.from = from;
+	state.from = whole;
 	state.quiet = 0.0f;
 	state.velocities.resize ( state.points.count ( ) );
 

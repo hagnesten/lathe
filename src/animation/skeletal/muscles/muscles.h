@@ -43,6 +43,7 @@ namespace animation {
 
 		int32_t part = 0;
 		float left = 0.0f;
+		stock::vector3 block;
 		stock::vector3 joint;
 		stock::vector3 axis;
 		stock::vector3 spin;
@@ -57,6 +58,7 @@ namespace animation {
 		float share = 0.0f;
 		float lift = 0.0f;
 		float turn = 0.0f;
+		stock::vector3 block;
 		stock::vector3 place;
 		stock::quaternion facing;
 		stock::vector3 support;
@@ -86,7 +88,7 @@ namespace animation {
 
 	bool muscles_under ( const ragdoll_plan& plan, int32_t part, int32_t top );
 
-	void muscles_weigh ( const physics::body& one, stock::vector3 joint, muscles_side& into );
+	void muscles_weigh ( const physics::body& one, stock::vector3 arm, muscles_side& into );
 
 	float muscles_turned ( const muscles_side& side );
 

@@ -72,6 +72,7 @@ namespace physics {
 
 		vehicle_kind kind = vehicle_kind::WHEELS;
 		int32_t body = SPACE_NONE;
+		stock::vector3 block;
 		engine drive;
 		gearbox box;
 		bool automatic = true;

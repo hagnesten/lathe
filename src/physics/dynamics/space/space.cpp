@@ -147,7 +147,7 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 	place.position = made.position;
 	place.rotation = made.rotation;
 	in.room.near_known = in.room.near_known && still == ( one.kind == body_kind::STATIC );
-	bodies_place ( one, place );
+	bodies_stand ( one, place, made.block );
 
 	if ( made.kind != body_kind::STATIC ) {
 
@@ -239,14 +239,14 @@ int32_t physics::space_count ( const space& in ) {
 
 }
 
-void physics::space_set_pose ( space& in, int32_t index, const pose& place ) {
+void physics::space_set_pose ( space& in, int32_t index, const pose& place, stock::vector3 block ) {
 
 	body* one = space_body ( in, index );
 
 	if ( !one )
 		return;
 
-	bodies_place ( *one, place );
+	bodies_place ( *one, place, block );
 	space_measure_box ( in, *one );
 	space_place_box ( in, index );
 	space_wake ( in, index );
@@ -380,6 +380,7 @@ physics::joint* physics::space_joint ( space& in, int32_t index ) {
 void physics::space_measure_box ( const space& in, body& one ) {
 
 	one.box = one.has_shape ? bounds_grow ( pieces_bounds ( in, one ), in.settings.speculative ) : bounds_around ( one.place.position );
+	one.box = bounds_shifted ( one.box, one.block );
 
 }
 
@@ -606,8 +607,8 @@ bool physics::space_strikes ( const body& a, const body& b, const contact& touch
 	for ( int32_t k = 0; k < touch.found.count; k++ ) {
 
 		const manifold_point& at = touch.found.points [ k ];
-		stock::vector3 speed_a = a.velocity + stock::cross ( a.angular_velocity, at.point - a.center );
-		stock::vector3 speed_b = b.velocity + stock::cross ( b.angular_velocity, at.point - b.center );
+		stock::vector3 speed_a = a.velocity + stock::cross ( a.angular_velocity, at.point - bodies_center ( a, touch.block ) );
+		stock::vector3 speed_b = b.velocity + stock::cross ( b.angular_velocity, at.point - bodies_center ( b, touch.block ) );
 
 		if ( at.separation + stock::dot ( speed_b - speed_a, touch.found.normal ) * step < 0.0f )
 			return true;
@@ -805,6 +806,9 @@ uint64_t physics::space_hash ( const space& in ) {
 		hash = stock::hash_bytes ( facts, 16, hash );
 		hash = stock::hash_bytes ( values, 56, hash );
 
+		if ( bodies_far ( one ) )
+			hash = stock::hash_bytes ( &one.block, 12, hash );
+
 	}
 
 	for ( const contact& touch : in.contacts ) {
@@ -941,13 +945,16 @@ void physics::space_save_contacts ( const space& in, stock::list < uint8_t >& ou
 		if ( touch.part != SPACE_NONE )
 			out.add ( reinterpret_cast < const uint8_t* > ( &touch.part ), 8 );
 
+		if ( space_contact_flags ( touch ) & SPACE_RECORD_BLOCK )
+			out.add ( reinterpret_cast < const uint8_t* > ( &touch.block ), 12 );
+
 	}
 
 }
 
 uint8_t physics::space_contact_flags ( const contact& touch ) {
 
-	return static_cast < uint8_t > ( ( touch.sensor ? SPACE_RECORD_SENSOR : 0 ) | ( touch.part != SPACE_NONE ? SPACE_RECORD_PART : 0 ) );
+	return static_cast < uint8_t > ( ( touch.sensor ? SPACE_RECORD_SENSOR : 0 ) | ( touch.part != SPACE_NONE ? SPACE_RECORD_PART : 0 ) | ( stock::length_squared ( touch.block ) > 0.0f ? SPACE_RECORD_BLOCK : 0 ) );
 
 }
 
@@ -956,7 +963,7 @@ int32_t physics::space_record_size ( const uint8_t* bytes, int32_t left ) {
 	if ( left < SPACE_RECORD_BYTES )
 		return 0;
 
-	int32_t size = SPACE_RECORD_BYTES + ( ( bytes [ 177 ] & SPACE_RECORD_PART ) ? 8 : 0 );
+	int32_t size = SPACE_RECORD_BYTES + ( ( bytes [ 177 ] & SPACE_RECORD_PART ) ? 8 : 0 ) + ( ( bytes [ 177 ] & SPACE_RECORD_BLOCK ) ? 12 : 0 );
 
 	return left < size ? 0 : size;
 
@@ -975,6 +982,9 @@ physics::contact physics::space_record_contact ( const uint8_t* bytes ) {
 	if ( bytes [ 177 ] & SPACE_RECORD_PART )
 		stock::bytes_copy ( &made.part, bytes + SPACE_RECORD_BYTES, 8 );
 
+	if ( bytes [ 177 ] & SPACE_RECORD_BLOCK )
+		stock::bytes_copy ( &made.block, bytes + SPACE_RECORD_BYTES + ( ( bytes [ 177 ] & SPACE_RECORD_PART ) ? 8 : 0 ), 12 );
+
 	return made;
 
 }
@@ -992,6 +1002,9 @@ bool physics::space_holds_contacts ( const space& in, const uint8_t* bytes, int3
 			return false;
 
 		if ( bytes [ 176 ] != ( touch.touching ? 1 : 0 ) || bytes [ 177 ] != space_contact_flags ( touch ) || ( touch.part != SPACE_NONE && !stock::bytes_equal ( &touch.part, bytes + SPACE_RECORD_BYTES, 8 ) ) )
+			return false;
+
+		if ( ( bytes [ 177 ] & SPACE_RECORD_BLOCK ) && !stock::bytes_equal ( &touch.block, bytes + taken - 12, 12 ) )
 			return false;
 
 		bytes += taken;

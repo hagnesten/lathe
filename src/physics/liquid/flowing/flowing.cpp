@@ -60,7 +60,7 @@ void physics::flowing_ready ( const space& in, const flow_rule& rule, const stoc
 		pressing_gather ( in, run.form, rule.touch, placed, step, soft );
 
 	for ( soft_body& one : soft.bodies )
-		one.place.position = one.place.position - of.from;
+		one.place.position = one.place.position - ( of.from - placed.from );
 
 	soft.gravity = space_pull ( in, rule.touch.frame, of.from, 1.0f );
 	soft.pull = space_pull ( in, rule.touch.frame, of.from, rule.touch.gravity_scale );

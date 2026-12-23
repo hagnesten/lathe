@@ -12,6 +12,7 @@ namespace physics {
 		uint64_t key_a = 0;
 		uint64_t key_b = 0;
 		int64_t part = -1;
+		stock::vector3 block;
 		manifold found;
 		float friction = 0.6f;
 		float restitution = 0.0f;

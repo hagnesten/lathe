@@ -15,10 +15,10 @@ bool physics::surfaces_one_way ( const shape& one ) {
 
 }
 
-stock::vector3 physics::surfaces_rate ( const body& one, const shape& form, stock::vector3 point, float step ) {
+stock::vector3 physics::surfaces_rate ( const body& one, const shape& form, stock::vector3 arm, float step ) {
 
 	stock::vector3 turn = pose_vector ( one.place, form.skin.turn );
-	stock::vector3 rate = pose_vector ( one.place, form.skin.run ) + stock::cross ( turn, point - one.place.position );
+	stock::vector3 rate = pose_vector ( one.place, form.skin.run ) + stock::cross ( turn, arm );
 
 	return rate + stock::cross ( turn, rate ) * ( step * 0.5f );
 
@@ -63,7 +63,7 @@ stock::vector3 physics::surfaces_slip ( const space& in, const contact& touch, s
 	const body& a = in.bodies [ touch.a ];
 	const body& b = in.bodies [ touch.b ];
 
-	return surfaces_rate ( b, pieces_at ( in, b, part.b ), point, in.room.step ) - surfaces_rate ( a, pieces_at ( in, a, part.a ), point, in.room.step );
+	return surfaces_rate ( b, pieces_at ( in, b, part.b ), point - bodies_pose ( b, touch.block ).position, in.room.step ) - surfaces_rate ( a, pieces_at ( in, a, part.a ), point - bodies_pose ( a, touch.block ).position, in.room.step );
 
 }
 
@@ -114,7 +114,7 @@ bool physics::surfaces_pass ( const space& in, const contact& touch, bool held )
 
 		const manifold_point& point = touch.found.points [ deepest ];
 
-		way = b.velocity + stock::cross ( b.angular_velocity, point.point - b.center ) - a.velocity - stock::cross ( a.angular_velocity, point.point - a.center );
+		way = b.velocity + stock::cross ( b.angular_velocity, point.point - bodies_center ( b, touch.block ) ) - a.velocity - stock::cross ( a.angular_velocity, point.point - bodies_center ( a, touch.block ) );
 
 		if ( point.separation - stock::dot ( way, touch.found.normal ) * in.room.step < -SURFACES_DEEP )
 			return true;

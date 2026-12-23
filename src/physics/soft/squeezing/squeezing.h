@@ -22,6 +22,6 @@ namespace physics {
 
 	void squeezing_turn ( const stock::wide_vector3* from, stock::wide_vector3* out );
 
-	pose squeezing_fit ( const soft_form& form, const soft_state& of, stock::quaternion near );
+	far_pose squeezing_fit ( const soft_form& form, const soft_state& of, stock::quaternion near );
 
 }

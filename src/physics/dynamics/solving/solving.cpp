@@ -260,7 +260,7 @@ void physics::solving_do ( space& in, const solve_step& step, const solve_stage&
 				room.motions [ i ].frame = in.bodies [ owner ].frame;
 
 				if ( room.motions [ i ].moves )
-					bodies_pull ( in.bodies [ owner ], space_pull ( in, in.bodies [ owner ].frame, in.bodies [ owner ].center, in.bodies [ owner ].gravity_scale ), step.small, room.motions [ i ] );
+					bodies_pull ( in.bodies [ owner ], space_pull ( in, in.bodies [ owner ].frame, bodies_center ( in.bodies [ owner ], { } ), in.bodies [ owner ].gravity_scale ), step.small, room.motions [ i ] );
 
 				break;
 
@@ -450,7 +450,7 @@ void physics::solving_finish ( space& in, float step, const motion& state ) {
 	one.angular_velocity = state.angular_velocity;
 	place.rotation = stock::normalize ( state.delta_rotation * one.place.rotation );
 	place.position = one.center + state.delta_position - stock::rotate ( place.rotation, one.local_center );
-	bodies_place ( one, place );
+	bodies_place ( one, place, one.block );
 	one.force = { 0.0f, 0.0f, 0.0f };
 	one.torque = { 0.0f, 0.0f, 0.0f };
 	space_measure_box ( in, one );

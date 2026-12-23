@@ -39,7 +39,7 @@ void play::pour_looks_gather ( const world::world& in, const stock::vector3d& or
 		item.blend = how.what.color.w < 1.0f ? MESH_BLEND_ALPHA : MESH_BLEND_OPAQUE;
 		gpu::format_srgb_light ( &how.what.color.x, item.color );
 
-		stock::matrix4 model = stock::transform_matrix ( enclosing_drawn ( in, enclosing_of ( in, one ), from, origin ) );
+		stock::matrix4 model = stock::transform_matrix ( enclosing_drawn ( in, enclosing_of ( in, one ), stock::precise ( from ), origin ) );
 
 		stock::bytes_copy ( item.model, &model, 64 );
 		out.push ( item );
@@ -69,17 +69,17 @@ bool play::pour_looks_lines ( const world::world& in, world::entity one, stock::
 	if ( in.types.liquid_spout_3d >= 0 && world::world_has ( in, one, in.types.liquid_spout_3d ) ) {
 
 		lathe::liquid_spout_3d what;
-		physics::pose at = draping_place ( in, { }, one );
-		stock::vector3d origin = stock::precise ( at.position );
+		physics::far_pose place = draping_place ( in, { }, one );
+		stock::vector3d origin = physics::frames_whole ( place.at.position, place.block );
 
 		stock::bytes_copy ( &what, world::world_read ( in, one, in.types.liquid_spout_3d ), sizeof ( what ) );
-		at.position = { };
+		place.at.position = { };
 
 		for ( int32_t axis = what.flow < 0.0f ? 0 : 1; axis < ( what.flow < 0.0f ? 3 : 2 ); axis++ )
-			bodies_ring ( at, { }, what.radius, axis, origin, out );
+			bodies_ring ( place.at, { }, what.radius, axis, origin, out );
 
 		if ( what.flow > 0.0f )
-			zone_lines_arrow ( at, { }, { 0.0f, -1.0f, 0.0f }, false, origin, out );
+			zone_lines_arrow ( place.at, { }, { 0.0f, -1.0f, 0.0f }, false, origin, out );
 
 	}
 
@@ -91,14 +91,14 @@ void play::pour_looks_cage ( const world::world& in, world::entity one, stock::v
 
 	physics::space scratch;
 	physics::shape form;
-	physics::pose at = draping_place ( in, { }, one );
-	stock::vector3d origin = stock::precise ( at.position );
+	physics::far_pose place = draping_place ( in, { }, one );
+	stock::vector3d origin = physics::frames_whole ( place.at.position, place.block );
 
 	form.half = size * 0.5f;
-	at.position = { };
+	place.at.position = { };
 
 	if ( size.x > 0.0f && size.y > 0.0f && size.z > 0.0f )
-		bodies_form_lines ( scratch, form, at, origin, out );
+		bodies_form_lines ( scratch, form, place.at, origin, out );
 
 }
 
@@ -115,7 +115,7 @@ bool play::pour_looks_box ( const world::world& in, world::entity one, physics::
 		return false;
 
 	for ( stock::vector3 point : points )
-		out = physics::bounds_add ( out, stock::rough ( enclosing_point ( in, enclosing_of ( in, one ), stock::precise ( point + from ) ) ) );
+		out = physics::bounds_add ( out, stock::rough ( enclosing_point ( in, enclosing_of ( in, one ), physics::frames_whole ( point, from ) ) ) );
 
 	return !points.empty ( );
 

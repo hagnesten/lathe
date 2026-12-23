@@ -64,6 +64,7 @@ namespace play {
 		stock::list < drape_hold > holds;
 		physics::soft_rips rips;
 		physics::soft_state state;
+		stock::vector3 block;
 
 	};
 
@@ -71,7 +72,7 @@ namespace play {
 
 		world::entity cloth;
 		uint64_t key = 0;
-		physics::pose place;
+		physics::far_pose place;
 		float radius = 0.0f;
 
 	};
@@ -101,7 +102,7 @@ namespace play {
 		bool taken = false;
 		uint64_t mark = 0;
 		float strength = 0.0f;
-		physics::pose fit;
+		physics::far_pose fit;
 
 	};
 
@@ -137,11 +138,11 @@ namespace play {
 
 	bool draping_joint ( const world::world& in, world::entity within, world::entity one, world::placed_transform& out );
 
-	void draping_guards ( const world::world& in, world::entity within, world::entity one, const physics::pose& head, float reach, stock::list < physics::soft_guard >& out );
+	void draping_guards ( const world::world& in, world::entity within, world::entity one, const physics::far_pose& head, float reach, stock::list < physics::soft_guard >& out );
 
-	void draping_ride ( const physics::pose& from, const physics::pose& to, physics::soft_state& of );
+	void draping_ride ( const physics::soft_rule& rule, physics::soft_state& of );
 
-	physics::pose draping_place ( const world::world& in, world::entity within, world::entity one );
+	physics::far_pose draping_place ( const world::world& in, world::entity within, world::entity one );
 
 	void draping_pins ( const world::world& in, stock::list < drape_pin >& out );
 
@@ -151,20 +152,20 @@ namespace play {
 
 	void draping_settle ( const physics::space& in, const physics::soft_form& form, physics::soft_rule rule, const stock::list < physics::soft_pin >& pins, physics::soft_state& of );
 
-	void draping_hold ( const forming_cloth& cloth, const drape_soft& what, const physics::pose& at, world::entity one, const stock::list < drape_pin >& pins, drape& of, stock::list < physics::soft_pin >& out );
+	void draping_hold ( const forming_cloth& cloth, const drape_soft& what, const physics::far_pose& at, world::entity one, const stock::list < drape_pin >& pins, drape& of, stock::list < physics::soft_pin >& out );
 
 	void draping_catch ( const drape_pin& pin, drape& of );
 
 	bool draping_moved ( const physics::pose& from, const physics::pose& to, bool body, float step );
 
-	void draping_carry ( const physics::pose& to, drape& of );
+	void draping_carry ( const physics::far_pose& to, drape& of );
 
-	void draping_follow ( world::world& in, world::entity one, const physics::pose& to );
+	void draping_follow ( world::world& in, world::entity one, const physics::far_pose& to );
 
 	void draping_read ( const world::world& in, stock::list < drape >& out );
 
 	void draping_save ( world::world& in, const stock::list < drape >& from );
 
-	bool draping_shown ( const world::world& in, world::entity one, const stock::list < drape >& all, forming_cloth& cloth, stock::list < stock::vector3 >& points );
+	bool draping_shown ( const world::world& in, world::entity one, const stock::list < drape >& all, forming_cloth& cloth, stock::list < stock::vector3 >& points, stock::vector3& block );
 
 }

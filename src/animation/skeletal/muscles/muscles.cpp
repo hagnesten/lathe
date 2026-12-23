@@ -52,6 +52,7 @@ void animation::muscles_goals ( const physics::space& space, const ragdoll_plan&
 		stock::vector3 now = child->angular_velocity - parent->angular_velocity;
 
 		made.part = p;
+		made.block = parent->block;
 		made.joint = parent->place.position + stock::rotate ( parent->place.rotation, part.anchor );
 		made.spin = now + ( way - now ) * stock::min ( strength * MUSCLES_FIRM * step, 1.0f );
 
@@ -60,7 +61,7 @@ void animation::muscles_goals ( const physics::space& space, const ragdoll_plan&
 
 		for ( int32_t q = 0; q < count; q++ )
 			if ( const physics::body* one = physics::space_body ( space, bodies [ q ] ) )
-				muscles_weigh ( *one, made.joint, muscles_under ( plan, q, p ) ? made.below : made.above );
+				muscles_weigh ( *one, physics::bodies_center ( *one, made.block ) - made.joint, muscles_under ( plan, q, p ) ? made.below : made.above );
 
 		made.left = strength * MUSCLES_STRONGEST * made.below.load * step;
 		out.push ( made );
@@ -88,18 +89,20 @@ animation::muscles_hold animation::muscles_carried ( physics::space& space, cons
 
 	out.body = bodies [ root ];
 
-	stock::vector3 pull = physics::space_pull ( space, hips->frame, hips->center, 1.0f ) * step;
+	stock::vector3 pull = physics::space_pull ( space, hips->frame, physics::bodies_center ( *hips, { } ), 1.0f ) * step;
 	stock::vector3 up = stock::normalize ( -pull );
-	float over = stock::max ( stock::dot ( hips->place.position - wanted.bodies [ root ].position, up ), 0.0f );
+	stock::vector3 place = wanted.bodies [ root ].position + ( wanted.block - hips->block );
+	float over = stock::max ( stock::dot ( hips->place.position - place, up ), 0.0f );
 	float rising = stock::max ( stock::dot ( hips->velocity, up ), 0.0f );
 
-	out.place = wanted.bodies [ root ].position + up * over;
+	out.block = hips->block;
+	out.place = place + up * over;
 	out.facing = wanted.bodies [ root ].rotation;
 	out.held.fill ( count, 0.0f );
 	out.lift = carry * MUSCLES_LIFT * step;
 	out.turn = carry * MUSCLES_SPIN * step;
 
-	stock::vector3 change = ( ( wanted.bodies [ root ].position - hips->place.position ) * rate - hips->velocity ) * share;
+	stock::vector3 change = ( ( place - hips->place.position ) * rate - hips->velocity ) * share;
 	float down = -stock::dot ( change, up );
 	float least = rising * share + stock::length ( pull ) * MUSCLES_SETTLE;
 
@@ -122,11 +125,11 @@ void animation::muscles_hang ( physics::space& space, const stock::list < int32_
 
 	const physics::body& hips = *physics::space_body ( space, hold.body );
 
-	muscles_weigh ( hips, hips.center, own );
+	muscles_weigh ( hips, { }, own );
 
 	for ( int32_t body : bodies )
 		if ( const physics::body* one = physics::space_body ( space, body ) )
-			muscles_weigh ( *one, hips.center, whole );
+			muscles_weigh ( *one, physics::bodies_center ( *one, hold.block ) - hips.center, whole );
 
 	float times = stock::sqrt ( whole.mass / own.mass );
 	float turns = stock::sqrt ( stock::max ( muscles_turned ( whole ) / muscles_turned ( own ), 1.0f ) );
@@ -135,6 +138,7 @@ void animation::muscles_hang ( physics::space& space, const stock::list < int32_
 
 	fixed.kind = physics::body_kind::STATIC;
 	fixed.frame = frame;
+	fixed.block = hold.block;
 	fixed.position = hold.place;
 	fixed.rotation = hold.facing;
 	fixed.has_shape = false;
@@ -143,6 +147,7 @@ void animation::muscles_hang ( physics::space& space, const stock::list < int32_
 	made.kind = physics::joint_kind::PULL;
 	made.a = physics::space_add_body ( space, fixed );
 	made.b = hold.body;
+	made.block = fixed.block;
 	made.anchor = hold.place;
 	made.key = key;
 
@@ -203,7 +208,7 @@ float animation::muscles_support ( physics::space& space, const ragdoll_plan& pl
 
 		for ( muscles_goal& goal : goals )
 			if ( muscles_under ( plan, p, goal.part ) )
-				goal.left = stock::max ( goal.left - one->mass * stock::length ( one->center - goal.joint ) * weight * held, 0.0f );
+				goal.left = stock::max ( goal.left - one->mass * stock::length ( physics::bodies_center ( *one, goal.block ) - goal.joint ) * weight * held, 0.0f );
 
 	}
 
@@ -235,7 +240,7 @@ void animation::muscles_pull ( physics::space& space, const ragdoll_plan& plan, 
 
 		stock::vector3 spin = muscles_under ( plan, q, goal.part ) ? turn.below : turn.above;
 
-		one->velocity = one->velocity + turn.shift + stock::cross ( spin, one->center - goal.joint );
+		one->velocity = one->velocity + turn.shift + stock::cross ( spin, physics::bodies_center ( *one, goal.block ) - goal.joint );
 		one->angular_velocity = one->angular_velocity + spin;
 
 	}
@@ -256,7 +261,7 @@ void animation::muscles_steady ( physics::space& space, const stock::list < int3
 		if ( !one )
 			continue;
 
-		one->velocity = one->velocity + ( shift + stock::cross ( spin, one->center - middle ) ) * hold.held [ p ];
+		one->velocity = one->velocity + ( shift + stock::cross ( spin, physics::bodies_center ( *one, hold.block ) - middle ) ) * hold.held [ p ];
 		one->angular_velocity = one->angular_velocity + spin * hold.held [ p ];
 
 	}
@@ -304,9 +309,8 @@ bool animation::muscles_under ( const ragdoll_plan& plan, int32_t part, int32_t 
 
 }
 
-void animation::muscles_weigh ( const physics::body& one, stock::vector3 joint, muscles_side& into ) {
+void animation::muscles_weigh ( const physics::body& one, stock::vector3 arm, muscles_side& into ) {
 
-	stock::vector3 arm = one.center - joint;
 	stock::matrix3 inertia;
 
 	if ( !stock::invert ( physics::frames_rotate_inertia ( one.inverse_inertia, one.place.rotation ), inertia ) )

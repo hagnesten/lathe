@@ -12,7 +12,7 @@ void tests::cloth_hang ( cloth_bench& bench, const physics::pose& at, int32_t ro
 		if ( point.y < top && ( row == 0.0f || top - point.y < row ) )
 			row = top - point.y;
 
-	physics::softness_start ( bench.form, at, bench.state );
+	physics::softness_start ( bench.form, at, { }, bench.state );
 	bench.pins.clear ( );
 
 	for ( int32_t i = 0; i < bench.form.rest.count ( ) && below < top; i++ )

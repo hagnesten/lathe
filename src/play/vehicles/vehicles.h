@@ -24,7 +24,7 @@ namespace play {
 
 	void vehicles_write ( world::world& in, world::entity one, const physics::vehicle& from );
 
-	void vehicles_write_wheel ( world::world& in, const shared_space& of, world::entity one, stock::vector3 scale, const physics::vehicle_wheel& from );
+	void vehicles_write_wheel ( world::world& in, const shared_space& of, world::entity one, stock::vector3 scale, stock::vector3 block, const physics::vehicle_wheel& from );
 
 	void vehicles_put ( world::world& in, world::entity one, int32_t type, const void* bytes, int32_t size );
 

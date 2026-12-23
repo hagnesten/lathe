@@ -5074,6 +5074,9 @@
     <Filter Include="src\tests\faces_tests">
       <UniqueIdentifier>{0EDA325F-EC66-3DFE-7236-FA83C0398D76}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\far_tests">
+      <UniqueIdentifier>{EED8DA08-24AC-F5F6-9D50-5CFB2DFBF212}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\fbx_older_tests">
       <UniqueIdentifier>{81BB4469-10F7-EEFE-A876-E39E08554981}</UniqueIdentifier>
     </Filter>
@@ -11906,6 +11909,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\faces_tests\faces_tests.cpp">
       <Filter>src\tests\faces_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\far_tests\far_tests.cpp">
+      <Filter>src\tests\far_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\fbx_older_tests\fbx_older_tests.cpp">
       <Filter>src\tests\fbx_older_tests</Filter>
@@ -18904,6 +18910,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\faces_tests\faces_tests.h">
       <Filter>src\tests\faces_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\far_tests\far_tests.h">
+      <Filter>src\tests\far_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\fbx_older_tests\fbx_older_tests.h">
       <Filter>src\tests\fbx_older_tests</Filter>

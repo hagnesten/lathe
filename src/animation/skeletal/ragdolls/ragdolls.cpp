@@ -332,10 +332,11 @@ stock::transform animation::ragdolls_joint_world ( const ragdoll_part& part, con
 
 }
 
-void animation::ragdolls_start ( const shelf_model& model, const ragdoll_plan& plan, const pose& posed, const stock::transform& body, ragdoll_state& out ) {
+void animation::ragdolls_start ( const shelf_model& model, const ragdoll_plan& plan, const pose& posed, const stock::transform& body, stock::vector3 block, ragdoll_state& out ) {
 
 	stock::list < stock::transform > places;
 
+	out.block = block;
 	out.bodies.clear ( );
 	out.impulses.clear ( );
 	skeletons_places ( model.bones, posed, places );
@@ -368,6 +369,7 @@ void animation::ragdolls_build ( physics::space& space, const ragdoll_plan& plan
 
 		made.kind = physics::body_kind::DYNAMIC;
 		made.frame = frame;
+		made.block = state.block;
 		made.position = now.position;
 		made.rotation = now.rotation;
 		made.velocity = now.velocity;
@@ -405,6 +407,7 @@ void animation::ragdolls_build ( physics::space& space, const ragdoll_plan& plan
 		made.kind = hinge ? physics::joint_kind::PER_AXIS : physics::joint_kind::CONE;
 		made.a = bodies [ part.parent ];
 		made.b = bodies [ p ];
+		made.block = state.block;
 		made.anchor = joint.position;
 		made.axis = stock::rotate ( joint.rotation, hinge ? part.axis : part.b - part.a );
 		made.limit = hinge || part.swing > 0.0f;
@@ -458,6 +461,11 @@ void animation::ragdolls_build ( physics::space& space, const ragdoll_plan& plan
 
 void animation::ragdolls_take ( physics::space& space, const stock::list < int32_t >& bodies, const stock::list < int32_t >& joints, ragdoll_state& state ) {
 
+	const physics::body* first = bodies.empty ( ) ? nullptr : physics::space_body ( space, bodies [ 0 ] );
+
+	if ( first )
+		state.block = first->block;
+
 	for ( int32_t p = 0; p < bodies.count ( ) && p < state.bodies.count ( ); p++ ) {
 
 		const physics::body* one = physics::space_body ( space, bodies [ p ] );
@@ -465,7 +473,7 @@ void animation::ragdolls_take ( physics::space& space, const stock::list < int32
 		if ( !one )
 			continue;
 
-		state.bodies [ p ].position = one->place.position;
+		state.bodies [ p ].position = physics::bodies_pose ( *one, state.block ).position;
 		state.bodies [ p ].rotation = stock::normalize ( one->place.rotation );
 		state.bodies [ p ].velocity = one->velocity;
 		state.bodies [ p ].spin = one->angular_velocity;
@@ -556,12 +564,17 @@ void animation::ragdolls_state_write ( const ragdoll_state& state, stock::list <
 
 	out.add ( reinterpret_cast < const uint8_t* > ( state.impulses.data ( ) ), static_cast < int32_t > ( state.impulses.count ( ) * 4 ) );
 
+	if ( stock::length_squared ( state.block ) > 0.0f )
+		out.add ( reinterpret_cast < const uint8_t* > ( &state.block ), 12 );
+
 }
 
 bool animation::ragdolls_state_read ( const uint8_t* bytes, int32_t size, int32_t parts, ragdoll_state& out ) {
 
 	uint32_t count = 0;
+	int32_t whole = 4 + parts * ( RAGDOLLS_BODY_FLOATS + RAGDOLLS_JOINT_FLOATS ) * 4;
 
+	out.block = { };
 	out.bodies.clear ( );
 	out.impulses.clear ( );
 
@@ -570,8 +583,11 @@ bool animation::ragdolls_state_read ( const uint8_t* bytes, int32_t size, int32_
 
 	stock::bytes_copy ( &count, bytes, 4 );
 
-	if ( static_cast < int32_t > ( count ) != parts || size != 4 + parts * ( RAGDOLLS_BODY_FLOATS + RAGDOLLS_JOINT_FLOATS ) * 4 )
+	if ( static_cast < int32_t > ( count ) != parts || ( size != whole && size != whole + 12 ) )
 		return false;
+
+	if ( size > whole )
+		stock::bytes_copy ( &out.block, bytes + whole, 12 );
 
 	out.bodies.resize ( parts );
 

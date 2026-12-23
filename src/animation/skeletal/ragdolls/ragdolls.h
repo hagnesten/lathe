@@ -75,6 +75,7 @@ namespace animation {
 
 	struct ragdoll_state {
 
+		stock::vector3 block;
 		stock::list < ragdoll_body > bodies;
 		stock::list < float > impulses;
 
@@ -106,7 +107,7 @@ namespace animation {
 
 	stock::transform ragdolls_joint_world ( const ragdoll_part& part, const ragdoll_body& body );
 
-	void ragdolls_start ( const shelf_model& model, const ragdoll_plan& plan, const pose& posed, const stock::transform& body, ragdoll_state& out );
+	void ragdolls_start ( const shelf_model& model, const ragdoll_plan& plan, const pose& posed, const stock::transform& body, stock::vector3 block, ragdoll_state& out );
 
 	void ragdolls_build ( physics::space& space, const ragdoll_plan& plan, const ragdoll_state& state, int32_t frame, uint32_t layer, uint64_t key, stock::list < int32_t >& bodies, stock::list < int32_t >& joints );
 

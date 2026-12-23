@@ -107,6 +107,7 @@ bool play::zoning_read ( const world::world& in, const shared_space& of, world::
 		if ( out.body == SPACE_NONE )
 			return false;
 
+		out.block = of.space.bodies [ out.body ].block;
 		out.place = of.space.bodies [ out.body ].place;
 
 		return true;
@@ -115,11 +116,8 @@ bool play::zoning_read ( const world::world& in, const shared_space& of, world::
 
 	world::placed_transform placed = enclosing_place ( in, one );
 
-	out.place.position = stock::rough ( placed.position );
+	out.place.position = physics::frames_split ( of.flat ? stock::vector3d { placed.position.x, placed.position.y, 0.0 } : placed.position, out.block );
 	out.place.rotation = stock::normalize ( placed.rotation );
-
-	if ( of.flat )
-		out.place.position.z = 0.0f;
 
 	return true;
 
@@ -132,6 +130,9 @@ uint64_t play::zoning_hash ( const world::world& in, const shared_space& of, wor
 	uint64_t hash = stock::hash_bytes ( world::world_read ( in, one, type ), of.flat ? sizeof ( lathe::force_zone_2d ) : sizeof ( lathe::force_zone_3d ) );
 
 	hash = stock::hash_bytes ( &from.place, sizeof ( from.place ), hash );
+
+	if ( stock::length_squared ( from.block ) > 0.0f )
+		hash = stock::hash_bytes ( &from.block, sizeof ( from.block ), hash );
 
 	return stock::hash_bytes ( &box, sizeof ( box ), hash );
 

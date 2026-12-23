@@ -455,12 +455,9 @@ void play::bodies_define ( const world::world& in, world::entity one, const worl
 	out = physics::body_definition ( );
 	out.key = bodies_key ( one );
 	out.kind = physics::body_kind::STATIC;
-	out.position = stock::rough ( placed.position );
+	out.position = physics::frames_split ( flat ? stock::vector3d { placed.position.x, placed.position.y, 0.0 } : placed.position, out.block );
 	out.rotation = stock::normalize ( placed.rotation );
 	out.locks = flat ? BODIES_PLANE : 0u;
-
-	if ( flat )
-		out.position.z = 0.0f;
 
 	if ( !rigid )
 		return;
@@ -680,7 +677,7 @@ void play::bodies_tiles ( world::world& in, shared_space& of ) {
 			tiling_place ( placed, solid.x, solid.y, wx, wy );
 			made.key = BODIES_TILE_KEY | ( static_cast < uint64_t > ( one.index & 0x7FFFFFFFu ) << 32 ) | static_cast < uint64_t > ( static_cast < uint32_t > ( i ) );
 			made.kind = physics::body_kind::STATIC;
-			made.position = stock::rough ( stock::vector3d { wx, wy, 0.0 } );
+			made.position = physics::frames_split ( { wx, wy, 0.0 }, made.block );
 			made.rotation = stock::normalize ( placed.rotation );
 			made.locks = BODIES_PLANE;
 			made.frame = frame;
@@ -942,7 +939,7 @@ void play::bodies_write_back ( world::world& in, world::entity one, const physic
 
 	int32_t body_type = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
 	world::entity above = world::hierarchy_parent ( in, one );
-	stock::vector3d position = stock::precise ( moved.place.position );
+	stock::vector3d position = physics::frames_whole ( moved.place.position, moved.block );
 	stock::quaternion rotation = moved.place.rotation;
 	stock::vector3 normal;
 	bool spin = true;
@@ -1029,7 +1026,7 @@ void play::bodies_post ( world::world& in, const physics::space& from, const sto
 		world::entity a = owners [ seen.a ];
 		world::entity b = owners [ seen.b ];
 		world::entity within = enclosing_of ( in, a );
-		stock::vector3 point = stock::rough ( enclosing_point ( in, within, stock::precise ( seen.point ) ) );
+		stock::vector3 point = stock::rough ( enclosing_point ( in, within, physics::frames_whole ( seen.point, seen.block ) ) );
 		stock::vector3 normal = enclosing_way ( in, within, seen.normal );
 
 		stock::bytes_copy ( record, &a, 8 );

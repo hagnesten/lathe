@@ -17,6 +17,7 @@ namespace physics {
 
 		int32_t body = SPACE_NONE;
 		uint64_t piece = 0;
+		stock::vector3 block;
 		pose place;
 
 	};
@@ -29,6 +30,7 @@ namespace physics {
 		int32_t skip_too = SPACE_NONE;
 		one_way_rule one_way = one_way_rule::SOLID;
 		int32_t frame = 0;
+		stock::vector3 block;
 		const stock::list < moved_body >* moved = nullptr;
 
 	};

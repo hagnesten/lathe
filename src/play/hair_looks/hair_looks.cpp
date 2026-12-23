@@ -86,12 +86,12 @@ void play::hair_looks_lock ( const stock::list < stock::vector3 >& line, float w
 
 }
 
-void play::hair_looks_lines ( const physics::soft_form& form, const stock::list < stock::vector3 >& points, stock::list < stock::vector3d >& out ) {
+void play::hair_looks_lines ( const physics::soft_form& form, const stock::list < stock::vector3 >& points, stock::vector3 block, stock::list < stock::vector3d >& out ) {
 
 	for ( const physics::soft_link& link : form.links ) {
 
-		out.push ( stock::precise ( points [ link.points [ 0 ] ] ) );
-		out.push ( stock::precise ( points [ link.points [ 1 ] ] ) );
+		out.push ( physics::frames_whole ( points [ link.points [ 0 ] ], block ) );
+		out.push ( physics::frames_whole ( points [ link.points [ 1 ] ], block ) );
 
 	}
 

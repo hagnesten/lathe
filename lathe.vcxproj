@@ -1502,6 +1502,7 @@
     <ClCompile Include="src\tests\exr_tests\exr_tests.cpp" />
     <ClCompile Include="src\tests\exr_tools\exr_tools.cpp" />
     <ClCompile Include="src\tests\faces_tests\faces_tests.cpp" />
+    <ClCompile Include="src\tests\far_tests\far_tests.cpp" />
     <ClCompile Include="src\tests\fbx_older_tests\fbx_older_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
@@ -3836,6 +3837,7 @@
     <ClInclude Include="src\tests\exr_tests\exr_tests.h" />
     <ClInclude Include="src\tests\exr_tools\exr_tools.h" />
     <ClInclude Include="src\tests\faces_tests\faces_tests.h" />
+    <ClInclude Include="src\tests\far_tests\far_tests.h" />
     <ClInclude Include="src\tests\fbx_older_tests\fbx_older_tests.h" />
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h" />
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h" />

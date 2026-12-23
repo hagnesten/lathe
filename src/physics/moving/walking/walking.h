@@ -112,6 +112,7 @@ namespace physics {
 		stock::vector3 point;
 		stock::vector3 normal;
 		double speed = 0.0;
+		stock::vector3 block;
 
 	};
 
@@ -186,9 +187,9 @@ namespace physics {
 
 	stock::vector3d walking_belt ( space& in, const walk_settings& how, const walk_state& state, double time );
 
-	void walking_ride ( space& in, walk_state& state );
+	void walking_ride ( space& in, stock::vector3 block, walk_state& state );
 
-	void walking_hold ( space& in, walk_state& state );
+	void walking_hold ( space& in, stock::vector3 block, walk_state& state );
 
 	stock::vector3d walking_carried ( space& in, const walk_settings& how, const walk_state& state );
 

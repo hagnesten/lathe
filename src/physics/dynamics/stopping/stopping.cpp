@@ -51,7 +51,7 @@ void physics::stopping_run ( space& in ) {
 		pose place = one.place;
 
 		place.position = place.position - in.room.motions [ one.motion ].delta_position * ( 1.0f - stop.part );
-		bodies_place ( one, place );
+		bodies_place ( one, place, one.block );
 		space_measure_box ( in, one );
 		space_place_box ( in, stop.body );
 
@@ -117,7 +117,7 @@ bool physics::stopping_meets ( const space& in, const body& one, const shape& fo
 	shape core;
 	pose start = one.place;
 	pose middle;
-	pose at = pose_multiply ( other.place, target.offset );
+	pose at = pose_multiply ( bodies_pose ( other, one.block ), target.offset );
 	ray_hit hit;
 
 	core.kind = shape_kind::SPHERE;

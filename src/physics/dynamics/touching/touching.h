@@ -29,7 +29,9 @@ namespace physics {
 
 	void touching_mix ( const space& in, contact& out );
 
-	void touching_shapes ( const space& in, const body& a, const body& b, int64_t part, collide_room& clip, manifold& out );
+	stock::vector3 touching_block ( const body& a, const body& b );
+
+	void touching_shapes ( const space& in, const body& a, const body& b, stock::vector3 block, int64_t part, collide_room& clip, manifold& out );
 
 	void touching_pair ( const space& in, const touch_plan& plan, collide_room& clip, contact& out );
 

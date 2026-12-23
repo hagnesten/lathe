@@ -85,12 +85,9 @@ void play::probing_moved ( const world::world& in, const shared_space& of, const
 			physics::body stood;
 
 			made.body = body;
-			stood.place = { stock::rough ( placed.position ), stock::normalize ( placed.rotation ) };
-
-			if ( of.flat )
-				stood.place.position.z = 0.0f;
-
-			physics::bodies_place ( stood, stood.place );
+			stood.place = { physics::frames_split ( { placed.position.x, placed.position.y, of.flat ? 0.0 : placed.position.z }, stood.block ), stock::normalize ( placed.rotation ) };
+			physics::bodies_place ( stood, stood.place, stood.block );
+			made.block = stood.block;
 			made.place = stood.place;
 
 		} else if ( holder.valid ( ) && sharing_find ( of, holder ) != SPACE_NONE ) {
@@ -120,7 +117,7 @@ void play::probing_moved_piece ( const world::world& in, const shared_space& of,
 		physics::pose stands = { stock::rough ( now [ i ].place.position ), stock::normalize ( now [ i ].place.rotation ) };
 		physics::pose stood = { stock::rough ( then [ i ].place.position ), stock::normalize ( then [ i ].place.rotation ) };
 
-		out.push ( { sharing_find ( of, holder ), bodies_key ( one ), physics::pose_multiply ( stood, physics::pose_inverse ( stands ) ) } );
+		out.push ( { sharing_find ( of, holder ), bodies_key ( one ), { }, physics::pose_multiply ( stood, physics::pose_inverse ( stands ) ) } );
 
 	}
 
@@ -318,6 +315,25 @@ lathe::hit play::probing_told ( const probing_room& in, const lathe::hit& met ) 
 
 }
 
+physics::pose play::probing_start ( const lathe::probe& what, stock::vector3& block ) {
+
+	physics::pose made;
+
+	made.position = physics::frames_split ( stock::precise ( stock::vector3 { what.from.x, what.from.y, what.flat ? 0.0f : what.from.z } ), block );
+	made.rotation = stock::normalize ( stock::quaternion { what.turn.x, what.turn.y, what.turn.z, what.turn.w } );
+
+	return made;
+
+}
+
+lathe::vector3 play::probing_point ( stock::vector3 point, stock::vector3 block ) {
+
+	point = point + block;
+
+	return { point.x, point.y, point.z };
+
+}
+
 int32_t play::probing_in ( const world::world& in, const probing_sight& sight, const lathe::probe& what, int32_t frame, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
 
 	stock::vector3 toward = { what.direction.x, what.direction.y, what.flat ? 0.0f : what.direction.z };
@@ -328,8 +344,7 @@ int32_t play::probing_in ( const world::world& in, const probing_sight& sight, c
 	bool moves = length > 0.0f && what.distance > 0.0f;
 	stock::vector3 reach = moves ? toward * ( what.distance / length ) : stock::vector3 { };
 
-	at.position = { what.from.x, what.from.y, what.flat ? 0.0f : what.from.z };
-	at.rotation = stock::normalize ( stock::quaternion { what.turn.x, what.turn.y, what.turn.z, what.turn.w } );
+	at = probing_start ( what, filter.block );
 	filter.layers = what.layers;
 	filter.sensors = what.sensors;
 	filter.skip = sight.skip;
@@ -378,7 +393,11 @@ int32_t play::probing_in ( const world::world& in, const probing_sight& sight, c
 	world::entity one = probing_owner ( sight.owners, found.body, found.source );
 
 	stock::bytes_copy ( &hits->what, &one, 8 );
-	hits->point = { found.point.x, found.point.y, what.flat ? 0.0f : found.point.z };
+	hits->point = probing_point ( found.point, filter.block );
+
+	if ( what.flat )
+		hits->point.z = 0.0f;
+
 	hits->normal = { found.normal.x, found.normal.y, what.flat ? 0.0f : found.normal.z };
 	hits->distance = what.kind == lathe::PROBE_NEAREST ? found.fraction : found.fraction * what.distance;
 	hits->surface = probing_surface ( in, one, what.flat );
@@ -390,11 +409,11 @@ int32_t play::probing_in ( const world::world& in, const probing_sight& sight, c
 int32_t play::probing_touching ( const world::world& in, const physics::space& space, const stock::list < world::entity >& owners, const lathe::probe& what, const physics::shape& form, const physics::hull* solid, const physics::query_filter& filter, lathe::hit* hits, int32_t most ) {
 
 	stock::list < int32_t > found;
+	stock::vector3 block;
 	physics::pose at;
 	int32_t count = 0;
 
-	at.position = { what.from.x, what.from.y, what.flat ? 0.0f : what.from.z };
-	at.rotation = stock::normalize ( stock::quaternion { what.turn.x, what.turn.y, what.turn.z, what.turn.w } );
+	at = probing_start ( what, block );
 	physics::queries_overlap ( space, form, solid, at, filter, found );
 
 	for ( int32_t i = 0; i < found.count ( ); i++ ) {
@@ -423,7 +442,8 @@ int32_t play::probing_touching ( const world::world& in, const physics::space& s
 int32_t play::probing_through ( const world::world& in, const physics::space& space, const stock::list < world::entity >& owners, const lathe::probe& what, stock::vector3 reach, const physics::query_filter& filter, lathe::passage* passages, int32_t most ) {
 
 	stock::list < physics::query_passage > found;
-	stock::vector3 from = { what.from.x, what.from.y, what.flat ? 0.0f : what.from.z };
+	stock::vector3 block;
+	stock::vector3 from = probing_start ( what, block ).position;
 	int32_t count = physics::queries_through ( space, from, from + reach, filter, found );
 
 	for ( int32_t i = 0; i < count && i < most; i++ ) {
@@ -434,9 +454,9 @@ int32_t play::probing_through ( const world::world& in, const physics::space& sp
 
 		made = lathe::passage ( );
 		stock::bytes_copy ( &made.what, &owner, 8 );
-		made.enter = { one.enter_point.x, one.enter_point.y, one.enter_point.z };
+		made.enter = probing_point ( one.enter_point, block );
 		made.enter_normal = { one.enter_normal.x, one.enter_normal.y, one.enter_normal.z };
-		made.leave = { one.leave_point.x, one.leave_point.y, one.leave_point.z };
+		made.leave = probing_point ( one.leave_point, block );
 		made.leave_normal = { one.leave_normal.x, one.leave_normal.y, one.leave_normal.z };
 		made.from = one.enter * what.distance;
 		made.to = one.leave * what.distance;

@@ -199,7 +199,7 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 	physics::space_start ( of.space, settings );
 	of.owners.clear ( );
 	of.contacts.clear ( );
-	of.ground = SPACE_NONE;
+	of.grounds.clear ( );
 	of.frames.clear ( );
 	of.ropes.clear ( );
 	of.roped.clear ( );

@@ -51,7 +51,7 @@ void play::vehicles_run ( world::world& in, shared_space& of, float step ) {
 		vehicles_write ( in, one, car );
 
 		for ( int32_t i = 0; i < wheels.count ( ); i++ )
-			vehicles_write_wheel ( in, of, wheels [ i ], scale, car.wheels [ i ] );
+			vehicles_write_wheel ( in, of, wheels [ i ], scale, car.block, car.wheels [ i ] );
 
 	}
 
@@ -179,7 +179,7 @@ void play::vehicles_write ( world::world& in, world::entity one, const physics::
 
 }
 
-void play::vehicles_write_wheel ( world::world& in, const shared_space& of, world::entity one, stock::vector3 scale, const physics::vehicle_wheel& from ) {
+void play::vehicles_write_wheel ( world::world& in, const shared_space& of, world::entity one, stock::vector3 scale, stock::vector3 block, const physics::vehicle_wheel& from ) {
 
 	lathe::vehicle_wheel what;
 	stock::vector3 at = from.home + stock::vector3 { 0.0f, from.lift, 0.0f };
@@ -203,7 +203,7 @@ void play::vehicles_write_wheel ( world::world& in, const shared_space& of, worl
 
 	if ( from.ground.hit ) {
 
-		stock::vector3d point = enclosing_point ( in, enclosing_of ( in, one ), stock::precise ( from.ground.point ) );
+		stock::vector3d point = enclosing_point ( in, enclosing_of ( in, one ), physics::frames_whole ( from.ground.point, block ) );
 		world::entity ground = of.owners [ from.ground.body ];
 
 		stock::bytes_copy ( &what.point, &point, sizeof ( point ) );

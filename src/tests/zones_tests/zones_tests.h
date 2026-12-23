@@ -5,7 +5,7 @@
 #include "tests/solver_tests/solver_tests.h"
 #include "sdk/lathe/lathe.h"
 
-#define ZONES_SCENE_HASH 0xBC465409F1F384FAull
+#define ZONES_SCENE_HASH 0x9786AE1C831E5AAAull
 
 namespace tests {
 

@@ -288,6 +288,7 @@ void play::breaking_hits ( const world::world& in, const shared_space& of, stock
 
 		const int32_t ends [ 2 ] = { first.a, first.b };
 
+		hit.block = first.block;
 		hit.point = middle / whole;
 		breaking_blow ( of, first.a, first.b, stock::normalize ( normal ), hit );
 
@@ -321,7 +322,7 @@ void play::breaking_blow ( const shared_space& of, int32_t a, int32_t b, stock::
 
 		const physics::body& one = of.space.bodies [ ends [ e ] ];
 		const shared_motion& before = of.before [ ends [ e ] ];
-		stock::vector3 turn = stock::cross ( out.point - one.center, normal );
+		stock::vector3 turn = stock::cross ( out.point - physics::bodies_center ( one, out.block ), normal );
 		float along = stock::dot ( before.velocity, normal ) + stock::dot ( before.angular_velocity, turn );
 
 		closing += e == 0 ? along : -along;
@@ -360,6 +361,7 @@ void play::breaking_zone_hits ( const world::world& in, const shared_space& of, 
 			hit.by = zone.body == SPACE_NONE ? world::entity ( ) : of.owners [ zone.body ];
 			hit.body = body;
 			hit.zone = z;
+			hit.block = zone.body == SPACE_NONE ? of.space.bodies [ body ].block : zone.block;
 			hit.point = zone.body == SPACE_NONE ? of.space.bodies [ body ].center : zone.place.position;
 			hit.impulse = zone.smash;
 			out.push ( hit );
@@ -390,7 +392,7 @@ void play::breaking_break ( world::world& in, const shared_space& of, const brea
 
 	if ( !what.broken ) {
 
-		stock::vector3 at = breaking_into ( what, hardest->point );
+		stock::vector3 at = breaking_into ( what, physics::frames_whole ( hardest->point, hardest->block ) );
 
 		what.state.hit = { at.x, at.y, at.z };
 
@@ -453,7 +455,7 @@ void play::breaking_break ( world::world& in, const shared_space& of, const brea
 	told.whole = world::cells_entity ( hits->whole );
 	told.by = world::cells_entity ( hardest->by );
 
-	stock::vector3 point = stock::rough ( enclosing_point ( in, enclosing_of ( in, hits->whole ), stock::precise ( hardest->point ) ) );
+	stock::vector3 point = stock::rough ( enclosing_point ( in, enclosing_of ( in, hits->whole ), physics::frames_whole ( hardest->point, hardest->block ) ) );
 
 	told.point = { point.x, point.y, point.z };
 	told.impulse = hardest->impulse;
@@ -471,7 +473,7 @@ void play::breaking_loosen ( const shared_space& of, const break_thing& what, co
 
 			const physics::zone& zone = of.zones [ hit.zone ];
 			bool inside = zone.body == SPACE_NONE;
-			stock::vector3 center = stock::rough ( breaking_out ( what, pieces [ i ].center ) );
+			stock::vector3 center = stock::relative ( breaking_out ( what, pieces [ i ].center ), stock::precise ( zone.block ) );
 
 			for ( int32_t p = 0; !inside && p < physics::pieces_count ( of.space, of.space.bodies [ zone.body ] ); p++ ) {
 
@@ -498,7 +500,7 @@ void play::breaking_loosen ( const shared_space& of, const break_thing& what, co
 float play::breaking_share ( const break_thing& what, const physics::shard_piece& piece, const break_hit& hit ) {
 
 	const physics::bounds& box = piece.box;
-	stock::vector3 point = breaking_into ( what, hit.point );
+	stock::vector3 point = breaking_into ( what, physics::frames_whole ( hit.point, hit.block ) );
 	stock::vector3 near = { stock::clamp ( point.x, box.least.x, box.most.x ), stock::clamp ( point.y, box.least.y, box.most.y ), stock::clamp ( point.z, box.least.z, box.most.z ) };
 	float reach = stock::max ( what.rule.reach, BODIES_SMALLEST );
 
@@ -862,9 +864,9 @@ void play::breaking_weigh ( world::world& in, world::entity one, float before, f
 
 }
 
-stock::vector3 play::breaking_into ( const break_thing& what, stock::vector3 point ) {
+stock::vector3 play::breaking_into ( const break_thing& what, stock::vector3d point ) {
 
-	return stock::rotate ( stock::conjugate ( what.placed.rotation ), stock::relative ( stock::precise ( point ), what.placed.position ) ) + stock::vector3 { what.state.middle.x, what.state.middle.y, what.state.middle.z };
+	return stock::rotate ( stock::conjugate ( what.placed.rotation ), stock::relative ( point, what.placed.position ) ) + stock::vector3 { what.state.middle.x, what.state.middle.y, what.state.middle.z };
 
 }
 

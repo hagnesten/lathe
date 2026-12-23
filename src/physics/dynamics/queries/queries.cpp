@@ -39,7 +39,7 @@ void physics::queries_add_moved ( const space& in, const query_filter& filter, s
 
 physics::pose physics::queries_pose ( const space& in, int32_t index, const shape& form, const query_filter& filter ) {
 
-	pose body = in.bodies [ index ].place;
+	pose body = bodies_pose ( in.bodies [ index ], filter.block );
 	pose offset = form.offset;
 
 	for ( int32_t i = 0; filter.moved && i < filter.moved->count ( ); i++ ) {
@@ -50,7 +50,7 @@ physics::pose physics::queries_pose ( const space& in, int32_t index, const shap
 			continue;
 
 		if ( one.piece == 0 )
-			body = one.place;
+			body = pose_shifted ( one.place, one.block - filter.block );
 		else if ( one.piece == form.source )
 			offset = pose_multiply ( one.place, form.offset );
 
@@ -107,6 +107,7 @@ bool physics::queries_ray ( const space& in, stock::vector3 from, stock::vector3
 
 	const tree& bodies = space_tree ( in, filter.frame );
 	stock::vector3 way = to - from;
+	stock::vector3 start = from + filter.block;
 	float slack = QUERIES_SLACK * ( 1.0f + 1.0f / stock::max ( stock::length ( way ), QUERIES_SLACK ) );
 	float reach = 1.0f;
 	tree_walk walk;
@@ -114,7 +115,7 @@ bool physics::queries_ray ( const space& in, stock::vector3 from, stock::vector3
 	out = query_hit ( );
 	tree_ray_start ( bodies, walk );
 
-	for ( int32_t index = tree_ray_next ( bodies, from, way, reach, walk ); index != TREE_ABSENT; index = tree_ray_next ( bodies, from, way, reach, walk ) ) {
+	for ( int32_t index = tree_ray_next ( bodies, start, way, reach, walk ); index != TREE_ABSENT; index = tree_ray_next ( bodies, start, way, reach, walk ) ) {
 
 		queries_ray_body ( in, index, from, way, filter, out );
 
@@ -141,7 +142,7 @@ bool physics::queries_cast ( const space& in, const shape& moving, const hull* m
 
 	bounds swept = bounds_join ( shapes_bounds ( moving, moving_hull, start ), shapes_bounds ( moving, moving_hull, end ) );
 
-	tree_query ( space_tree ( in, filter.frame ), swept, found );
+	tree_query ( space_tree ( in, filter.frame ), bounds_shifted ( swept, filter.block ), found );
 	queries_add_moved ( in, filter, found );
 
 	for ( int32_t index : found ) {
@@ -177,7 +178,7 @@ int32_t physics::queries_overlap ( const space& in, const shape& probe, const hu
 	pose placed = pose_multiply ( at, probe.offset );
 
 	out.clear ( );
-	tree_query ( space_tree ( in, filter.frame ), shapes_bounds ( probe, probe_hull, at ), found );
+	tree_query ( space_tree ( in, filter.frame ), bounds_shifted ( shapes_bounds ( probe, probe_hull, at ), filter.block ), found );
 	queries_add_moved ( in, filter, found );
 
 	for ( int32_t index : found ) {
@@ -226,7 +227,7 @@ bool physics::queries_closest ( const space& in, stock::vector3 point, float rea
 	stock::list < int32_t > found;
 
 	out = query_hit ( );
-	tree_query ( space_tree ( in, filter.frame ), bounds_grow ( bounds_around ( point ), reach ), found );
+	tree_query ( space_tree ( in, filter.frame ), bounds_shifted ( bounds_grow ( bounds_around ( point ), reach ), filter.block ), found );
 	queries_add_moved ( in, filter, found );
 
 	for ( int32_t index : found ) {
@@ -347,7 +348,7 @@ int32_t physics::queries_through ( const space& in, stock::vector3 from, stock::
 	stock::vector3 way = to - from;
 
 	out.clear ( );
-	tree_ray ( space_tree ( in, filter.frame ), from, way, 1.0f, found );
+	tree_ray ( space_tree ( in, filter.frame ), from + filter.block, way, 1.0f, found );
 	queries_add_moved ( in, filter, found );
 
 	for ( int32_t index : found ) {

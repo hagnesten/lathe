@@ -44,7 +44,7 @@ namespace play {
 
 		lathe::drops_3d what;
 		physics::flow_rule rule;
-		physics::pose place;
+		physics::far_pose place;
 		stock::vector3 size;
 		uint64_t box = 0;
 		uint64_t mark = 0;
@@ -55,7 +55,7 @@ namespace play {
 
 		world::entity liquid;
 		lathe::liquid_spout_3d what;
-		physics::pose place;
+		physics::far_pose place;
 
 	};
 
@@ -87,7 +87,7 @@ namespace play {
 
 	void pouring_fill ( const pour_liquid& what, pour& of );
 
-	void pouring_add ( stock::vector3 at, stock::vector3 velocity, float age, pour& to );
+	void pouring_add ( const physics::far_pose& from, stock::vector3 at, stock::vector3 velocity, float age, pour& to );
 
 	void pouring_drop ( pour& of, auto&& gone );
 

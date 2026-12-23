@@ -13,7 +13,7 @@ namespace physics {
 
 	void pressing_gather ( const space& in, const soft_form& form, const soft_rule& rule, const soft_state& of, float step, soft_run& run );
 
-	soft_body pressing_body ( const space& in, int32_t index );
+	soft_body pressing_body ( const space& in, int32_t index, stock::vector3 block );
 
 	void pressing_pick ( const soft_form& form, const soft_rule& rule, const soft_state& of, float step, const bounds& box, soft_run& run );
 

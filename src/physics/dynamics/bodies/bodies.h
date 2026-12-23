@@ -32,6 +32,7 @@ namespace physics {
 	struct body_definition {
 
 		body_kind kind = body_kind::DYNAMIC;
+		stock::vector3 block;
 		stock::vector3 position;
 		stock::quaternion rotation;
 		stock::vector3 velocity;
@@ -64,6 +65,7 @@ namespace physics {
 		bool can_sleep = true;
 		bool has_shape = false;
 		uint32_t locks = 0;
+		stock::vector3 block;
 		pose place;
 		stock::vector3 center;
 		stock::vector3 local_center;
@@ -112,7 +114,17 @@ namespace physics {
 
 	void bodies_mass ( body& one, const hull* solid, float given_mass );
 
-	void bodies_place ( body& one, const pose& place );
+	void bodies_place ( body& one, const pose& place, stock::vector3 block );
+
+	void bodies_stand ( body& one, const pose& place, stock::vector3 block );
+
+	pose bodies_pose ( const body& one, stock::vector3 block );
+
+	stock::vector3 bodies_center ( const body& one, stock::vector3 block );
+
+	bounds bodies_bounds ( const body& one, stock::vector3 block );
+
+	bool bodies_far ( const body& one );
 
 	pose bodies_shape_pose ( const body& one );
 

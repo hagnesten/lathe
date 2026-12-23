@@ -123,13 +123,16 @@ void physics::touching_parts_of ( const space& in, const body& a, const body& b,
 
 	}
 
+	pose b_at = bodies_pose ( b, a.block );
+	bounds b_box = bodies_bounds ( b, a.block );
+
 	for ( part.a = 0; part.a < count_a; part.a++ ) {
 
 		const shape& first = pieces_at ( in, a, part.a );
 		const mesh* first_mesh = space_mesh_of ( in, first );
 		bounds box = bounds_grow ( shapes_bounds ( first, space_hull_of ( in, first ), a.place ), in.settings.speculative );
 
-		if ( !bounds_overlap ( box, b.box ) )
+		if ( !bounds_overlap ( box, b_box ) )
 			continue;
 
 		for ( part.b = 0; part.b < count_b; part.b++ ) {
@@ -139,7 +142,7 @@ void physics::touching_parts_of ( const space& in, const body& a, const body& b,
 
 			part.face = SPACE_NONE;
 
-			if ( ( first_mesh && second_mesh ) || !bounds_overlap ( box, shapes_bounds ( second, space_hull_of ( in, second ), b.place ) ) )
+			if ( ( first_mesh && second_mesh ) || !bounds_overlap ( box, shapes_bounds ( second, space_hull_of ( in, second ), b_at ) ) )
 				continue;
 
 			if ( !first_mesh && !second_mesh ) {
@@ -151,11 +154,11 @@ void physics::touching_parts_of ( const space& in, const body& a, const body& b,
 			}
 
 			const shape& solid = first_mesh ? second : first;
-			const body& mover = first_mesh ? b : a;
-			pose ground = first_mesh ? pose_multiply ( a.place, first.offset ) : pose_multiply ( b.place, second.offset );
+			const pose& mover = first_mesh ? b_at : a.place;
+			pose ground = first_mesh ? pose_multiply ( a.place, first.offset ) : pose_multiply ( b_at, second.offset );
 
 			hand.faces.clear ( );
-			meshes_find ( first_mesh ? *first_mesh : *second_mesh, bounds_grow ( shapes_bounds ( solid, space_hull_of ( in, solid ), pose_between ( ground, mover.place ) ), in.settings.speculative ), hand.faces );
+			meshes_find ( first_mesh ? *first_mesh : *second_mesh, bounds_grow ( shapes_bounds ( solid, space_hull_of ( in, solid ), pose_between ( ground, mover ) ), in.settings.speculative ), hand.faces );
 
 			for ( int32_t face : hand.faces ) {
 
@@ -318,13 +321,19 @@ void physics::touching_collide ( space& in, jobs::pool* workers ) {
 
 }
 
-void physics::touching_shapes ( const space& in, const body& a, const body& b, int64_t part, collide_room& clip, manifold& out ) {
+stock::vector3 physics::touching_block ( const body& a, const body& b ) {
+
+	return a.kind == body_kind::STATIC ? b.block : a.block;
+
+}
+
+void physics::touching_shapes ( const space& in, const body& a, const body& b, stock::vector3 block, int64_t part, collide_room& clip, manifold& out ) {
 
 	piece_part of = pieces_unpack ( part );
 	const shape& first = pieces_at ( in, a, of.a );
 	const shape& second = pieces_at ( in, b, of.b );
-	pose first_at = pose_multiply ( a.place, first.offset );
-	pose second_at = pose_multiply ( b.place, second.offset );
+	pose first_at = pose_multiply ( bodies_pose ( a, block ), first.offset );
+	pose second_at = pose_multiply ( bodies_pose ( b, block ), second.offset );
 
 	if ( const mesh* ground = space_mesh_of ( in, first ) ) {
 
@@ -353,10 +362,11 @@ void physics::touching_pair ( const space& in, const touch_plan& plan, collide_r
 	out.b = pair.b;
 	out.key_a = a.key;
 	out.key_b = b.key;
+	out.block = touching_block ( a, b );
 	out.part = pair.part;
 	out.sensor = a.collider.sensor || b.collider.sensor;
 	touching_mix ( in, out );
-	touching_shapes ( in, a, b, pair.part, clip, out.found );
+	touching_shapes ( in, a, b, out.block, pair.part, clip, out.found );
 
 	if ( !out.sensor && surfaces_pass ( in, out, plan.before != SPACE_NONE ) )
 		out.found.count = 0;
@@ -447,6 +457,7 @@ void physics::touching_change ( space& in, const contact& now, const contact* be
 	change.key_b = now.key_b;
 	change.begin = now.touching;
 	change.sensor = now.sensor;
+	change.block = now.block;
 	change.normal = now.found.normal;
 
 	if ( now.found.count > 0 ) {
@@ -454,8 +465,8 @@ void physics::touching_change ( space& in, const contact& now, const contact* be
 		const body& a = in.bodies [ now.a ];
 		const body& b = in.bodies [ now.b ];
 		stock::vector3 at = now.found.points [ 0 ].point;
-		stock::vector3 rate_a = a.velocity + stock::cross ( a.angular_velocity, at - a.center );
-		stock::vector3 rate_b = b.velocity + stock::cross ( b.angular_velocity, at - b.center );
+		stock::vector3 rate_a = a.velocity + stock::cross ( a.angular_velocity, at - bodies_center ( a, now.block ) );
+		stock::vector3 rate_b = b.velocity + stock::cross ( b.angular_velocity, at - bodies_center ( b, now.block ) );
 		stock::vector3 relative = rate_b - rate_a;
 
 		if ( now.driven )
@@ -469,6 +480,7 @@ void physics::touching_change ( space& in, const contact& now, const contact* be
 
 	} else if ( before->found.count > 0 ) {
 
+		change.block = before->block;
 		change.point = before->found.points [ 0 ].point;
 
 	}
@@ -485,6 +497,7 @@ void physics::touching_end ( space& in, const contact& old ) {
 	ended.key_b = old.key_b;
 	ended.begin = false;
 	ended.sensor = old.sensor;
+	ended.block = old.block;
 	ended.normal = old.found.normal;
 	ended.point = old.found.count > 0 ? old.found.points [ 0 ].point : stock::vector3 ( );
 

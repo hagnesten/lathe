@@ -381,11 +381,11 @@ void play::enclosing_put ( world::world& in, world::entity one, world::entity wi
 
 }
 
-stock::transform play::enclosing_drawn ( const world::world& in, world::entity within, stock::vector3 from, const stock::vector3d& origin ) {
+stock::transform play::enclosing_drawn ( const world::world& in, world::entity within, stock::vector3d from, const stock::vector3d& origin ) {
 
 	stock::transform made;
 
-	made.position = stock::relative ( enclosing_point ( in, within, stock::precise ( from ) ), origin );
+	made.position = stock::relative ( enclosing_point ( in, within, from ), origin );
 
 	if ( within.valid ( ) )
 		made.rotation = stock::normalize ( drawing_place ( in, within ).rotation );

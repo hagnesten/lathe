@@ -354,22 +354,72 @@ bool play::jointing_find ( const uint8_t* records, int32_t count, uint64_t key, 
 
 }
 
-int32_t play::jointing_ground ( shared_space& of ) {
+uint64_t play::jointing_ground_key ( stock::vector3 block ) {
 
-	if ( of.ground != SPACE_NONE )
-		return of.ground;
+	const float places [ 3 ] = { block.x, block.y, block.z };
+	uint64_t code = 0;
+
+	for ( float place : places )
+		code = ( code << 10 ) | static_cast < uint64_t > ( stock::clamp ( stock::round_to_int32 ( place / FRAMES_BLOCK ), -( JOINTING_BLOCKS / 2 ), JOINTING_BLOCKS / 2 ) & JOINTING_BLOCKS );
+
+	return JOINTING_GROUND - code;
+
+}
+
+bool play::jointing_ground_named ( uint64_t key ) {
+
+	return key >> 32 == JOINTING_GROUND >> 32;
+
+}
+
+stock::vector3 play::jointing_ground_block ( uint64_t key ) {
+
+	uint64_t code = JOINTING_GROUND - key;
+
+	auto place = [ & ] ( int32_t shift ) {
+
+		int32_t held = static_cast < int32_t > ( code >> shift ) & JOINTING_BLOCKS;
+
+		return static_cast < float > ( held > JOINTING_BLOCKS / 2 ? held - JOINTING_BLOCKS - 1 : held ) * FRAMES_BLOCK;
+
+	};
+
+	return { place ( 20 ), place ( 10 ), place ( 0 ) };
+
+}
+
+int32_t play::jointing_ground ( shared_space& of, uint64_t key ) {
+
+	for ( int32_t at : of.grounds )
+		if ( of.space.bodies [ at ].key == key )
+			return at;
 
 	physics::body_definition made;
 
-	made.key = JOINTING_GROUND;
+	made.key = key;
 	made.kind = physics::body_kind::STATIC;
+	made.block = jointing_ground_block ( key );
 	made.has_shape = false;
-	of.ground = physics::space_add_body ( of.space, made );
+
+	int32_t at = physics::space_add_body ( of.space, made );
+
+	of.grounds.push ( at );
 	of.owners.resize ( of.space.bodies.count ( ) );
 	of.forms.resize ( of.space.bodies.count ( ) );
-	of.owners [ of.ground ] = world::entity ( );
+	of.owners [ at ] = world::entity ( );
 
-	return of.ground;
+	return at;
+
+}
+
+stock::vector3 play::jointing_block ( const world::world& in, bool flat, const shared_joint& one, const jointing_record* kept ) {
+
+	if ( kept && kept->placed == one.placed && jointing_ground_named ( kept->ends [ 0 ] ) )
+		return jointing_ground_block ( kept->ends [ 0 ] );
+
+	stock::vector3d at = enclosing_seen ( in, enclosing_of ( in, one.body ), one.one ).position;
+
+	return physics::frames_block ( { at.x, at.y, flat ? 0.0 : at.z } );
 
 }
 
@@ -378,7 +428,7 @@ physics::joint play::jointing_make ( const physics::joint_definition& made, cons
 	physics::joint link = physics::joints_make ( made, a, b );
 
 	if ( made.kind == physics::joint_kind::PULL )
-		link.local_anchor_b = physics::pose_point_back ( b.place, made.anchor_b );
+		link.local_anchor_b = physics::pose_point_back ( physics::bodies_pose ( b, made.block ), made.anchor_b );
 
 	return link;
 
@@ -390,6 +440,8 @@ void play::jointing_put ( const world::world& in, shared_space& of, shared_joint
 
 	physics::space& space = of.space;
 	physics::joint_definition& made = one.made;
+	jointing_record kept;
+	bool known = jointing_find ( records, count, made.key, kept );
 
 	if ( made.kind == physics::joint_kind::GEAR ) {
 
@@ -418,7 +470,7 @@ void play::jointing_put ( const world::world& in, shared_space& of, shared_joint
 
 		bool grounded = !one.to.valid ( ) || ( one.body.valid ( ) && one.to == enclosing_of ( in, one.body ) );
 
-		made.a = grounded ? jointing_ground ( of ) : sharing_find ( of, one.to );
+		made.a = grounded ? jointing_ground ( of, jointing_ground_key ( jointing_block ( in, of.flat, one, known ? &kept : nullptr ) ) ) : sharing_find ( of, one.to );
 		made.b = sharing_find ( of, one.body );
 
 		if ( !grounded && made.a != SPACE_NONE && made.b != SPACE_NONE && space.bodies [ made.a ].frame != space.bodies [ made.b ].frame )
@@ -431,8 +483,6 @@ void play::jointing_put ( const world::world& in, shared_space& of, shared_joint
 
 	const physics::body& a = space.bodies [ made.a ];
 	const physics::body& b = space.bodies [ made.b ];
-	jointing_record kept;
-	bool known = jointing_find ( records, count, made.key, kept );
 	bool same = known && kept.placed == one.placed && kept.ends [ 0 ] == a.key && kept.ends [ 1 ] == b.key;
 
 	if ( !same )
@@ -479,7 +529,7 @@ void play::jointing_wake_left ( shared_space& of, const uint8_t* records, int32_
 			continue;
 
 		for ( uint64_t end : kept.ends )
-			if ( end != JOINTING_GROUND )
+			if ( !jointing_ground_named ( end ) )
 				physics::space_wake ( of.space, sharing_find ( of, world::entity { static_cast < uint32_t > ( end >> 32 ), static_cast < uint32_t > ( end ) } ) );
 
 	}
@@ -503,15 +553,16 @@ void play::jointing_place ( const world::world& in, bool flat, world::entity one
 
 	};
 
-	auto point_in = [ ] ( const world::placed_transform& placed, stock::vector3 point ) {
+	auto point_in = [ & ] ( const world::placed_transform& placed, stock::vector3 point ) {
 
-		return stock::rough ( placed.position ) + stock::rotate ( placed.rotation, point * placed.scale );
+		return stock::relative ( placed.position, stock::precise ( made.block ) ) + stock::rotate ( placed.rotation, point * placed.scale );
 
 	};
 
 	bool apart = made.kind == physics::joint_kind::DISTANCE || made.kind == physics::joint_kind::SPRING || made.kind == physics::joint_kind::PULL;
 	world::placed_transform placed = place_of ( one );
 
+	made.block = physics::frames_block ( placed.position );
 	made.anchor_b = point_in ( placed, made.anchor_b );
 	made.axis = stock::rotate ( placed.rotation, made.axis );
 	made.side = stock::rotate ( placed.rotation, made.side );
@@ -520,6 +571,8 @@ void play::jointing_place ( const world::world& in, bool flat, world::entity one
 		made.anchor = made.anchor_b;
 	else if ( to.valid ( ) )
 		made.anchor = point_in ( place_of ( to ), made.anchor );
+	else
+		made.anchor = made.anchor - made.block;
 
 }
 
@@ -547,7 +600,7 @@ float play::jointing_moved ( const physics::space& in, const physics::joint& lin
 	const physics::body& b = in.bodies [ link.b ];
 	stock::quaternion frame_a = a.place.rotation * link.frame_a;
 	stock::quaternion frame_b = b.place.rotation * link.frame_b;
-	stock::vector3 apart = physics::pose_point ( b.place, link.local_anchor_b ) - physics::pose_point ( a.place, link.local_anchor_a );
+	stock::vector3 apart = physics::pose_point ( physics::bodies_pose ( b, a.block ), link.local_anchor_b ) - physics::pose_point ( a.place, link.local_anchor_a );
 
 	switch ( link.kind ) {
 

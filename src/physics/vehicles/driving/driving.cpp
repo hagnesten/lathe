@@ -14,7 +14,7 @@ void physics::driving_step ( space& in, vehicle& of, float step ) {
 		return;
 
 	driving_run run;
-	stock::vector3 pull = space_pull ( in, one->frame, one->center, one->gravity_scale );
+	stock::vector3 pull = space_pull ( in, one->frame, bodies_center ( *one, { } ), one->gravity_scale );
 	int32_t count = driving_slices ( step );
 	float slice = step / static_cast < float > ( count );
 
@@ -47,7 +47,7 @@ void physics::driving_step ( space& in, vehicle& of, float step ) {
 		}
 
 		if ( of.balance > 0.0f )
-			driving_balance ( *one, of, space_pull ( in, one->frame, one->center, 1.0f ), run, slice );
+			driving_balance ( *one, of, space_pull ( in, one->frame, bodies_center ( *one, { } ), 1.0f ), run, slice );
 
 		driving_air ( *one, of, run, slice );
 		driving_swing ( run, slice );
@@ -305,8 +305,10 @@ void physics::driving_feel ( const space& in, const body& one, vehicle& of, driv
 
 	query_filter filter;
 
+	of.block = one.block;
 	filter.skip = of.body;
 	filter.frame = one.frame;
+	filter.block = one.block;
 	filter.layers = in.settings.layers [ one.collider.layer ];
 
 	for ( int32_t i = 0; i < of.wheels.count ( ); i++ ) {
@@ -349,7 +351,7 @@ void physics::driving_feel ( const space& in, const body& one, vehicle& of, driv
 		made.arm = wheel.ground.point - one.center;
 
 		if ( const body* under = space_body ( in, wheel.ground.body ) )
-			made.ground_speed = under->velocity + stock::cross ( under->angular_velocity, wheel.ground.point - under->center );
+			made.ground_speed = under->velocity + stock::cross ( under->angular_velocity, wheel.ground.point - bodies_center ( *under, one.block ) );
 
 	}
 

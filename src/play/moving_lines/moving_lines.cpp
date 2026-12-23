@@ -71,7 +71,7 @@ void play::moving_lines_thrown ( world::world& in, world::entity one, stock::lis
 
 		for ( const physics::fly_event& touch : met ) {
 
-			stock::vector3d turned = stock::precise ( touch.point + touch.normal * what.radius );
+			stock::vector3d turned = physics::frames_whole ( touch.point + touch.normal * what.radius, touch.block );
 
 			out.push ( turned );
 			out.push ( turned );
