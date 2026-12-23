@@ -689,6 +689,52 @@ void tests::solver_rests_until_something_changes ( check& report ) {
 
 }
 
+void tests::solver_sensors_see_what_already_sleeps ( check& report ) {
+
+	physics::space world;
+	physics::space_settings settings;
+	physics::shape watch = physics_box ( 1.0f, 1.0f, 1.0f );
+
+	physics::space_start ( world, settings );
+	solver_ground ( world );
+
+	int32_t box = solver_add ( world, physics_box ( 0.5f, 0.5f, 0.5f ), physics_at ( 0.0f, 0.5f, 0.0f ), physics::body_kind::DYNAMIC );
+
+	solver_run ( world, 180 );
+	report.expect ( world.bodies [ box ].sleeping, "a box on the ground sleeps" );
+	watch.sensor = true;
+
+	physics::body_definition placed;
+
+	placed.kind = physics::body_kind::STATIC;
+	placed.position = { 0.0f, 1.0f, 0.0f };
+	placed.collider = watch;
+
+	int32_t gate = physics::space_add_body ( world, placed );
+
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( world.events.count ( ) == 1 && world.events [ 0 ].sensor && world.events [ 0 ].begin, "a sensor put over it reports it at once" );
+
+	int32_t more = 0;
+
+	for ( int32_t tick = 0; tick < 30; tick++ ) {
+
+		physics::space_place_all ( world );
+		physics::space_step ( world, SOLVER_STEP );
+		more += world.events.count ( );
+
+	}
+
+	report.same ( more, 0, "and once only, also when every body is looked at anew" );
+	placed.position.x = 6.0f;
+	physics::space_set_body ( world, gate, placed );
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( world.events.count ( ) == 1 && world.events [ 0 ].sensor && !world.events [ 0 ].begin, "taken away it reports the end" );
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( world.events.empty ( ) && world.quiet && world.bodies [ box ].sleeping, "and the box has slept all along" );
+
+}
+
 void tests::solver_sleepers_give_way_the_tick_they_are_struck ( check& report ) {
 
 	for ( int32_t i = 0; i < 8; i++ ) {
@@ -1294,6 +1340,7 @@ void tests::solver_tests ( suite& into ) {
 	into.add ( "solver_springs_swing_at_their_frequency", solver_springs_swing_at_their_frequency );
 	into.add ( "solver_islands_wake_when_touched", solver_islands_wake_when_touched );
 	into.add ( "solver_rests_until_something_changes", solver_rests_until_something_changes );
+	into.add ( "solver_sensors_see_what_already_sleeps", solver_sensors_see_what_already_sleeps );
 	into.add ( "solver_sleepers_give_way_the_tick_they_are_struck", solver_sleepers_give_way_the_tick_they_are_struck );
 	into.add ( "solver_events_report_begin_and_end", solver_events_report_begin_and_end );
 	into.add ( "solver_layers_filter_collisions", solver_layers_filter_collisions );

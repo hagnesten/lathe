@@ -63,6 +63,10 @@ void physics::touching_find_pairs ( space& in, jobs::pool* workers ) {
 			touching_find_of ( in, i, in.room.hands [ who ] );
 
 	} );
+
+	for ( const body_pair& pair : in.room.watched )
+		touching_add ( in, pair, in.room.hands [ 0 ] );
+
 	touching_sort_pairs ( in );
 
 }
@@ -85,16 +89,20 @@ void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand
 		if ( j == index || !bounds_overlap ( one.box, other.box ) || ( !first && touching_looks ( other ) ) || !touching_allowed ( in, index, j ) )
 			continue;
 
-		body_pair pair = { first ? index : j, first ? j : index };
+		touching_add ( in, first ? body_pair { index, j } : body_pair { j, index }, hand );
 
-		touching_parts_of ( in, in.bodies [ pair.a ], in.bodies [ pair.b ], hand );
+	}
 
-		for ( int64_t part : hand.parts ) {
+}
 
-			pair.part = part;
-			hand.pairs.push ( pair );
+void physics::touching_add ( const space& in, body_pair pair, step_hand& hand ) {
 
-		}
+	touching_parts_of ( in, in.bodies [ pair.a ], in.bodies [ pair.b ], hand );
+
+	for ( int64_t part : hand.parts ) {
+
+		pair.part = part;
+		hand.pairs.push ( pair );
 
 	}
 

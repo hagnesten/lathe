@@ -44,6 +44,8 @@ namespace tests {
 
 	void solver_rests_until_something_changes ( check& report );
 
+	void solver_sensors_see_what_already_sleeps ( check& report );
+
 	void solver_sleepers_give_way_the_tick_they_are_struck ( check& report );
 
 	void solver_events_report_begin_and_end ( check& report );

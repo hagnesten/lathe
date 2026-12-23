@@ -21,6 +21,8 @@ namespace physics {
 
 	void waking_near ( space& in, int32_t index );
 
+	void waking_watch ( space& in, int32_t a, int32_t b );
+
 	void waking_unsettled ( space& in );
 
 }

@@ -92,6 +92,7 @@ namespace physics {
 		step_hand hands [ GANG_MOST ];
 		stock::list < body_pair > pairs;
 		stock::list < body_pair > spare;
+		stock::list < body_pair > watched;
 		stock::list < int32_t > counts;
 		stock::list < touch_plan > plan;
 		stock::list < contact > fresh;

@@ -17,6 +17,8 @@ namespace physics {
 
 	void touching_find_of ( const space& in, int32_t index, step_hand& hand );
 
+	void touching_add ( const space& in, body_pair pair, step_hand& hand );
+
 	void touching_sort_pairs ( space& in );
 
 	void touching_plan ( space& in );

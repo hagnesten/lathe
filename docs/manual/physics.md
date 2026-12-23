@@ -24,7 +24,7 @@ Two built-in components make an entity take part, each editable in the inspector
 | | `center` | 0 0 0 | where the shape sits from the entity's origin |
 | | `friction`, `bounce` | 0.6, 0 | two colliders rub with the square root of the product of their frictions and bounce with the larger bounce. Bodies in 2D, and 3D bodies held to a plane, get all of that friction. They used to slide as on ice, so older scenes with them end in other states than they did |
 | | `layer` | 0 | 0 to 31, filtered by the settings below |
-| | `sensor` | off | a sensor reports what enters and leaves it and pushes nothing |
+| | `sensor` | off | a sensor reports what enters and leaves it, also a body that already slept where it is put, and pushes nothing |
 | | `part` | off | the collider belongs to the body of an entity above it in the hierarchy, as below |
 | | `pieces`, `slack` | 16, 0.02 | for the shape `pieces`: the most pieces, 1 to 64, and how deep a hollow may be filled, as a share of the model's longest side |
 | | `surface` | empty | a name for what it is made of, such as `steel`; queries give it as `lathe::event_key ( "steel" )` |
