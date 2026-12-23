@@ -3,8 +3,10 @@
 #include "tests/solids_tests/solids_tests.h"
 #include "play/framing/framing.h"
 #include "play/lineup/lineup.h"
+#include "play/meeting/meeting.h"
 #include "play/solids/solids.h"
 #include "graphics/batches/batches.h"
+#include "workshop/views/inspector/inspector.h"
 #include "world/resources/resources.h"
 #include "world/schedule/schedule.h"
 #include "world/store/store.h"
@@ -236,11 +238,26 @@ void tests::framing_unseen_things_leave_no_shadow ( check& report ) {
 
 }
 
+void tests::framing_masks_name_what_they_leave_out ( check& report ) {
+
+	play::meeting_rules layers;
+	world::field_record field;
+
+	layers.names [ 2 ] = stock::text ( "roofs" );
+	field.layers = world::field_layers::MANY;
+
+	report.expect ( workshop::views_inspector_layers_shown ( layers, field, stock::text ( "4294967291" ) ) == "All but roofs", "a mask without one layer says which" );
+	report.expect ( workshop::views_inspector_layers_shown ( layers, field, stock::text ( "4" ) ) == "roofs" && workshop::views_inspector_layers_shown ( layers, field, stock::text ( "4294967295" ) ) == "All layers", "with it alone it gives its name, and with all of them says so" );
+	report.expect ( workshop::views_inspector_layers_shown ( layers, field, stock::text ( "7" ) ) == "3 of 32 layers", "and otherwise it counts them" );
+
+}
+
 void tests::framing_tests ( suite& into ) {
 
 	into.add ( "framing_views_gather_only_their_layers", framing_views_gather_only_their_layers );
 	into.add ( "framing_cameras_say_what_they_draw", framing_cameras_say_what_they_draw );
 	into.add ( "framing_flat_cameras_follow_layers_as_they_change", framing_flat_cameras_follow_layers_as_they_change );
 	into.add ( "framing_unseen_things_leave_no_shadow", framing_unseen_things_leave_no_shadow );
+	into.add ( "framing_masks_name_what_they_leave_out", framing_masks_name_what_they_leave_out );
 
 }

@@ -900,11 +900,17 @@ stock::text workshop::views_inspector_layers_shown ( const play::meeting_rules& 
 
 	int32_t count = 0;
 	int32_t last = 0;
+	int32_t without = 0;
 
 	for ( int32_t i = 0; i < SHAPES_LAYERS; i++ ) {
 
-		if ( ( ( value >> i ) & 1u ) == 0 )
+		if ( ( ( value >> i ) & 1u ) == 0 ) {
+
+			without = i;
+
 			continue;
+
+		}
 
 		last = i;
 		count++;
@@ -913,6 +919,9 @@ stock::text workshop::views_inspector_layers_shown ( const play::meeting_rules& 
 
 	if ( count == 1 )
 		return play::meeting_label ( layers, last );
+
+	if ( count == SHAPES_LAYERS - 1 )
+		return stock::writer ( ).add ( "All but " ).add ( play::meeting_label ( layers, without ) ).take ( );
 
 	return count == SHAPES_LAYERS ? stock::text ( "All layers" ) : count == 0 ? stock::text ( "No layers" ) : stock::writer ( ).number ( count ).add ( " of " ).number ( SHAPES_LAYERS ).add ( " layers" ).take ( );
 

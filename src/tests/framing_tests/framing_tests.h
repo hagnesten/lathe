@@ -24,6 +24,8 @@ namespace tests {
 
 	void framing_unseen_things_leave_no_shadow ( check& report );
 
+	void framing_masks_name_what_they_leave_out ( check& report );
+
 	void framing_tests ( suite& into );
 
 }
