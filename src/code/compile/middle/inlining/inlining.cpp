@@ -6,6 +6,22 @@
 #include "code/compile/middle/ssa/ssa.h"
 #include "code/compile/middle/wide/wide.h"
 
+int32_t code::inlining_cost ( const ir_instruction& one ) {
+
+	switch ( one.op ) {
+
+		case ir_op::JUMP:
+		case ir_op::PHI:
+		case ir_op::RETURN: return 0;
+		case ir_op::CALL: return INLINING_CALL_WEIGHT;
+		case ir_op::COPY_MEMORY: return static_cast < int32_t > ( stock::min ( one.number / 16, static_cast < int64_t > ( INLINING_MOST_MOVES ) ) ) * 2 + 1;
+		case ir_op::ZERO_MEMORY: return static_cast < int32_t > ( stock::min ( one.number / 16, static_cast < int64_t > ( INLINING_MOST_MOVES ) ) ) + 1;
+		default: return 1;
+
+	}
+
+}
+
 int32_t code::inlining_weigh ( const ir_function& from ) {
 
 	stock::list < int32_t > uses;
@@ -43,13 +59,8 @@ int32_t code::inlining_weigh ( const ir_function& from ) {
 			if ( next [ i ] == from.entry )
 				return INLINING_NEVER;
 
-		for ( int32_t at : from.blocks [ b ].code ) {
-
-			ir_op op = from.values [ at ].op;
-
-			weight += op == ir_op::CALL ? INLINING_CALL_WEIGHT : op == ir_op::JUMP || op == ir_op::PHI || op == ir_op::RETURN ? 0 : 1;
-
-		}
+		for ( int32_t at : from.blocks [ b ].code )
+			weight += inlining_cost ( from.values [ at ] );
 
 	}
 

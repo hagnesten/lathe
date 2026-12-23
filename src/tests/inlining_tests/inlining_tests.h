@@ -17,6 +17,8 @@ namespace tests {
 
 	void calls_that_fold_away_count_for_less ( check& report );
 
+	void large_copies_count_for_their_size ( check& report );
+
 	void inlined_code_keeps_its_own_lines ( check& report );
 
 	void inlining_tests ( suite& into );

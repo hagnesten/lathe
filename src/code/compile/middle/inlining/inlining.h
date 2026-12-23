@@ -6,6 +6,7 @@
 #define INLINING_CALL_WEIGHT 5
 #define INLINING_MOST_WEIGHT 60
 #define INLINING_MOST_ROOM 512
+#define INLINING_MOST_MOVES 1000
 #define INLINING_MOST_VALUES 20000
 #define INLINING_MOST_DEPTH 100
 
@@ -26,6 +27,8 @@ namespace code {
 	};
 
 	void inlining_prepare ( ir_module& module, int32_t index, int32_t depth );
+
+	int32_t inlining_cost ( const ir_instruction& one );
 
 	int32_t inlining_weigh ( const ir_function& from );
 

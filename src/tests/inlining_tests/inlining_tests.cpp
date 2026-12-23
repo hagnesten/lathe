@@ -1,5 +1,7 @@
 #include "tests/inlining_tests/inlining_tests.h"
+#include "tests/repeats_tests/repeats_tests.h"
 #include "code/compile/front/translate/translate.h"
+#include "code/compile/middle/inlining/inlining.h"
 #include "stock/memory/allocator/allocator.h"
 
 int32_t tests::inlining_calls ( const back_program& program, const char* name ) {
@@ -170,6 +172,45 @@ void tests::calls_that_fold_away_count_for_less ( check& report ) {
 
 }
 
+void tests::large_copies_count_for_their_size ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		struct small { int at [ 16 ]; };
+		struct large { int at [ 192 ]; };
+		static void keep ( small* to, const small* from ) { *to = *from; }
+		static void keep ( large* to, const large* from ) { *to = *from; }
+		extern "C" int near_by ( small* to, const small* from ) { keep ( to, from ); return to->at [ 15 ]; }
+		extern "C" int far_off ( large* to, const large* from ) { keep ( to, from ); return to->at [ 191 ]; }
+	)", program, report ) ) {
+
+		int32_t from [ 192 ] = { };
+		int32_t to [ 192 ] = { };
+
+		from [ 15 ] = 7;
+		from [ 191 ] = 9;
+
+		report.same ( reinterpret_cast < int32_t ( * ) ( int32_t*, const int32_t* ) > ( back_function ( program, "near_by" ) ) ( to, from ), 7, "the last of 16 numbers" );
+		report.same ( reinterpret_cast < int32_t ( * ) ( int32_t*, const int32_t* ) > ( back_function ( program, "far_off" ) ) ( to, from ), 9, "the last of 192" );
+		report.same ( repeats_count ( program, "near_by", code::ir_op::CALL ), 0, "64 bytes take 4 reads and 4 writes" );
+		report.same ( repeats_count ( program, "far_off", code::ir_op::CALL ), 1, "768 bytes take 48 of each, over the limit of 60 even without the call" );
+
+	}
+
+	code::ir_instruction one;
+
+	one.op = code::ir_op::ZERO_MEMORY;
+	one.number = 512;
+	report.same ( code::inlining_cost ( one ), 33, "clearing 512 bytes takes 32 writes" );
+	one.op = code::ir_op::COPY_MEMORY;
+	one.number = 1ll << 40;
+	report.same ( code::inlining_cost ( one ), 2001, "no size overflows the sum" );
+
+	back_release ( program );
+
+}
+
 void tests::inlined_code_keeps_its_own_lines ( check& report ) {
 
 	const char* letters = "int seen;\nstatic void note ( int a ) {\n\tseen = a;\n}\nextern \"C\" void twice ( int a ) {\n\tnote ( a );\n\tseen++;\n}\n";
@@ -202,6 +243,7 @@ void tests::inlining_tests ( suite& into ) {
 	into.add ( "functions_that_must_stay_are_called", functions_that_must_stay_are_called );
 	into.add ( "inlined_functions_keep_their_meaning", inlined_functions_keep_their_meaning );
 	into.add ( "calls_that_fold_away_count_for_less", calls_that_fold_away_count_for_less );
+	into.add ( "large_copies_count_for_their_size", large_copies_count_for_their_size );
 	into.add ( "inlined_code_keeps_its_own_lines", inlined_code_keeps_its_own_lines );
 
 }
