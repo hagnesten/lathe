@@ -2,6 +2,7 @@
 #include "play/breaking/breaking.h"
 #include "play/drawing/drawing.h"
 #include "play/forming/forming.h"
+#include "play/heights/heights.h"
 #include "play/bodies/bodies.h"
 #include "play/strands/strands.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -173,6 +174,21 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity, as @id", .required = true },
 				{ .name = "reach", .kind = argument_kind::NUMBER, .tip = "How near a player has to be, in meters", .fallback = "8", .least = 0.0, .most = 1000.0 }
+			}
+		},
+		{
+			.name = "heights_add",
+			.title = "Add ground from heights",
+			.description = "Makes ground that things stand and roll on from a gray picture: black is low, white is high, and clear parts are holes. It is as deep as the picture's shape asks for. It is solid and is not drawn. It is one step.",
+			.menu = "Entity/Ground from heights",
+			.keywords = "physics terrain landscape heightmap height field hills ground collider",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = equipping_heights,
+			.arguments = {
+				{ .name = "picture", .tip = "The picture's file in the game; none to pick one later in the inspector", .fallback = "none" },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to give it to, as @id; none to make one", .fallback = "none" },
+				{ .name = "width", .kind = argument_kind::NUMBER, .tip = "How wide it is, in meters", .fallback = "100", .least = 0.01, .most = 100000.0 },
+				{ .name = "height", .kind = argument_kind::NUMBER, .tip = "How high white stands above black, in meters", .fallback = "10", .least = 0.0, .most = 100000.0 }
 			}
 		},
 		{
@@ -796,6 +812,66 @@ bool workshop::equipping_ahead ( action_context& at, const action_values& given,
 	fine = fine && journal_set ( *at.doc, id, "net_ahead.reach", stock::writer ( ).real ( rigging_number ( given, "reach", 8.0 ) ).get ( ) );
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( "players within the circles push it at once" );
+
+	return fine;
+
+}
+
+bool workshop::equipping_heights ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const char* picture = stock::equal ( given.get ( "picture" ), "none" ) ? "" : given.get ( "picture" );
+	double width = rigging_number ( given, "width", 100.0 );
+	double height = rigging_number ( given, "height", 10.0 );
+	double depth = width;
+	bool fine = true;
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	auto set = [ & ] ( const char* field, const char* value ) {
+
+		fine = fine && journal_set ( *at.doc, id, field, value );
+
+	};
+
+	if ( id && !one.valid ( ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && !play::heights_still ( in, one ) )
+		return refuse ( "the entity has a dynamic body, and ground does not fall" );
+
+	if ( picture [ 0 ] ) {
+
+		play::forming_form form;
+
+		if ( !play::forming_find_heights ( picture, { 1.0f, 1.0f, 1.0f }, form ) )
+			return refuse ( form.problem.get ( ) );
+
+		depth = width * form.ground.get ( )->field.rows / form.ground.get ( )->field.columns;
+
+	}
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+		set ( "name.value", "\"Ground\"" );
+		set ( "position.value", "0 0 0" );
+
+	}
+
+	set ( "heights_3d.picture", actions_quoted ( picture ).get ( ) );
+	set ( "heights_3d.size", stock::writer ( ).real ( width ).letter ( ' ' ).real ( height ).letter ( ' ' ).real ( depth ).get ( ) );
+	set ( "collider_3d.shape", "8" );
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( picture [ 0 ] ? "it is outlined while it is selected" : "pick its picture in the inspector" );
 
 	return fine;
 

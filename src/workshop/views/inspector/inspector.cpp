@@ -11,6 +11,7 @@
 #include "workshop/views/gestures/gestures.h"
 #include "workshop/views/animation/animation.h"
 #include "workshop/resting/resting.h"
+#include "play/heights/heights.h"
 #include "animation/posing/posing.h"
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/views/curve/curve.h"
@@ -352,6 +353,21 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	if ( !views_field_wanted ( in.types.types [ type ], field, cell ) )
 		return;
+
+	if ( type == in.types.heights_3d && field.name == "picture" ) {
+
+		stock::text wrong = play::heights_wrong ( in, one );
+
+		if ( !wrong.empty ( ) ) {
+
+			int32_t line = gui::label ( ui, wrong.get ( ), gui::tone::DANGER );
+
+			gui::keep_start ( ui, line );
+			ui.nodes [ line ].inset = PAINT_ARROW + made.look.space_small;
+
+		}
+
+	}
 
 	if ( type == in.types.outline_2d && ( field.name == "points" || field.name == "count" ) ) {
 

@@ -9,7 +9,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::body_kind > [ ] = { "dynamic", "kinematic", "static" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::collider_shape > [ ] = { "box", "sphere", "capsule", "cylinder", "cone", "model", "wrap", "pieces" };
+	inline constexpr const char* rows_words < lathe::collider_shape > [ ] = { "box", "sphere", "capsule", "cylinder", "cone", "model", "wrap", "pieces", "heights" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::collider_2d_shape > [ ] = { "box", "circle", "capsule", "outline" };
@@ -98,6 +98,15 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_3d, slack, .least = 0.0, .most = 1.0, .tip = "How deep a hollow may be filled, as a share of the model's longest side" ),
 		ROWS_FIELD ( lathe::collider_3d, surface, .tip = "What it is made of, such as steel; queries give it" ),
 		ROWS_FIELD ( lathe::collider_3d, model, .tip = "The file a model, wrap or pieces shape is made from; empty takes the entity's own" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::heights_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::heights_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "Black is the lowest ground, white the highest; the top of the picture is toward -z, and where it is clear there is a hole" ),
+		ROWS_FIELD ( lathe::heights_3d, size, .tip = "How wide it is, how high white stands above black, and how deep it is, in meters" ),
+		ROWS_FIELD ( lathe::heights_3d, spare, .spare = true )
 
 	};
 

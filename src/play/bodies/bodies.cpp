@@ -9,6 +9,7 @@
 #include "play/roping/roping.h"
 #include "play/sharing/sharing.h"
 #include "play/forming/forming.h"
+#include "play/heights/heights.h"
 #include "play/settling/settling.h"
 #include "play/taking/taking.h"
 #include "play/jointing/jointing.h"
@@ -170,7 +171,7 @@ bool play::bodies_solids ( const world::world& in, world::entity one, stock::vec
 
 	if ( collider.shape < lathe::COLLIDER_MODEL || collider.shape > lathe::COLLIDER_PIECES ) {
 
-		if ( !bodies_shape_3d ( cell, scale, into, made ) )
+		if ( collider.shape == lathe::COLLIDER_HEIGHTS ? !heights_shape ( in, one, scale, into, made, form.problem ) : !bodies_shape_3d ( cell, scale, into, made ) )
 			return false;
 
 		out.push ( made );
@@ -323,6 +324,9 @@ uint64_t play::bodies_model_hash ( const world::world& in, world::entity one ) {
 
 	if ( cell )
 		stock::bytes_copy ( &collider, cell, sizeof ( collider ) );
+
+	if ( cell && collider.shape == lathe::COLLIDER_HEIGHTS )
+		return heights_hash ( in, one );
 
 	if ( collider.shape < lathe::COLLIDER_MODEL || collider.shape > lathe::COLLIDER_PIECES )
 		return 0;
@@ -1024,7 +1028,22 @@ bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock
 void play::bodies_form_lines ( const physics::space& scratch, const physics::shape& form, const physics::pose& body, stock::vector3d origin, stock::list < stock::vector3d >& out ) {
 
 	physics::pose at = physics::pose_multiply ( body, form.offset );
-	if ( const physics::mesh* ground = physics::space_mesh_of ( scratch, form ) ) {
+	const physics::mesh* ground = physics::space_mesh_of ( scratch, form );
+
+	if ( ground && ground->field.columns > 0 ) {
+
+		stock::list < stock::vector3 > lines;
+
+		heights_lines ( *ground, lines );
+
+		for ( int32_t i = 0; i < lines.count ( ); i += 2 )
+			bodies_segment ( at, lines [ i ], lines [ i + 1 ], origin, out );
+
+		return;
+
+	}
+
+	if ( ground ) {
 
 		for ( int32_t f = 0; f < physics::meshes_count ( *ground ); f++ ) {
 

@@ -58,6 +58,8 @@ namespace workshop {
 
 	bool equipping_ahead ( action_context& at, const action_values& given, action_result& out );
 
+	bool equipping_heights ( action_context& at, const action_values& given, action_result& out );
+
 	bool equipping_breakable ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_cloth ( action_context& at, const action_values& given, action_result& out );

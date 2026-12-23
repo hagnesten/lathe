@@ -24,7 +24,8 @@ namespace play {
 
 		GROUND = 0,
 		WRAP = 1,
-		PIECES = 2
+		PIECES = 2,
+		HEIGHTS = 3
 
 	};
 
@@ -47,6 +48,18 @@ namespace play {
 		stock::list < stock::vector2 > pictures;
 		stock::list < int32_t > corners;
 		stock::list < int32_t > looks;
+
+	};
+
+	struct forming_relief {
+
+		stock::text full;
+		stock::text problem;
+		uint64_t hash = 0;
+		int32_t columns = 0;
+		int32_t rows = 0;
+		stock::list < float > heights;
+		stock::list < uint8_t > holes;
 
 	};
 
@@ -127,6 +140,7 @@ namespace play {
 	struct forming_shelf {
 
 		stock::list < forming_model > models;
+		stock::list < forming_relief > reliefs;
 		stock::list < forming_form > forms;
 		stock::list < forming_cloth > cloths;
 		stock::list < forming_shards > shards;
@@ -149,6 +163,16 @@ namespace play {
 	uint64_t forming_hash ( const char* path );
 
 	bool forming_find ( const char* path, stock::vector3 scale, const forming_want& want, forming_form& out );
+
+	uint64_t forming_relief_hash ( const char* path );
+
+	bool forming_find_heights ( const char* path, stock::vector3 size, forming_form& out );
+
+	const forming_relief& forming_relief_of ( const char* path );
+
+	void forming_relief_read ( forming_relief& made );
+
+	void forming_raise ( const forming_relief& from, forming_form& made );
 
 	void forming_take ( const forming_model& from, stock::vector3 scale, const forming_want& want, forming_form& out );
 

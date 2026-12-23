@@ -2,6 +2,9 @@
 #include "physics/liquid/skinning/skinning.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "models/loading/loading.h"
+#include "content/packs/mounting/mounting.h"
+#include "image/decoding/decoding.h"
+#include "physics/geometry/fields/fields.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
@@ -36,6 +39,155 @@ bool play::forming_find ( const char* path, stock::vector3 scale, const forming_
 		forming_take ( model, scale, want, out );
 
 	return out.problem.empty ( );
+
+}
+
+uint64_t play::forming_relief_hash ( const char* path ) {
+
+	stock::spin_hold held ( forming_now.guard );
+
+	return forming_relief_of ( path ).hash;
+
+}
+
+bool play::forming_find_heights ( const char* path, stock::vector3 size, forming_form& out ) {
+
+	stock::spin_hold held ( forming_now.guard );
+	const forming_relief& relief = forming_relief_of ( path );
+	stock::list < forming_form >& forms = forming_now.open->forms;
+
+	out = forming_form ( );
+	out.hash = relief.hash;
+	out.scale = size;
+	out.want.kind = forming_kind::HEIGHTS;
+	out.problem = relief.problem;
+
+	if ( !out.problem.empty ( ) )
+		return false;
+
+	for ( const forming_form& one : forms ) {
+
+		if ( one.hash != out.hash || one.scale != size || one.want != out.want )
+			continue;
+
+		out = one;
+
+		return out.problem.empty ( );
+
+	}
+
+	forming_raise ( relief, out );
+	forming_trim ( forms, [ ] ( const forming_form& one ) {
+
+		return one.ground.holders ( ) > 1;
+
+	} );
+	forms.push ( out );
+
+	return out.problem.empty ( );
+
+}
+
+const play::forming_relief& play::forming_relief_of ( const char* path ) {
+
+	stock::text full = animation::shelf_path ( path );
+
+	if ( !forming_now.open )
+		forming_now.open = stock::create < forming_shelf > ( stock::memory_tag::ASSETS );
+
+	for ( const forming_relief& one : forming_now.open->reliefs )
+		if ( one.full == full )
+			return one;
+
+	forming_relief& made = forming_now.open->reliefs.emplace ( );
+
+	made.full = full;
+	forming_relief_read ( made );
+
+	return made;
+
+}
+
+void play::forming_relief_read ( forming_relief& made ) {
+
+	stock::list < uint8_t > bytes;
+	image::picture read;
+
+	if ( content::mounting_load ( made.full, bytes ) != os::file_error::NONE ) {
+
+		made.problem = "the picture cannot be read";
+
+		return;
+
+	}
+
+	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, made.problem ) )
+		return;
+
+	if ( read.width < 2 || read.height < 2 || read.width > FIELDS_CELLS_MOST + 1 || read.height > FIELDS_CELLS_MOST + 1 ) {
+
+		made.problem = "a picture of heights is 2 to 16385 pixels each way";
+
+		return;
+
+	}
+
+	stock::list < uint8_t > clear;
+	bool holed = false;
+
+	made.columns = read.width - 1;
+	made.rows = read.height - 1;
+	made.heights.reserve ( read.width * read.height );
+	clear.reserve ( read.width * read.height );
+
+	for ( int32_t y = 0; y < read.height; y++ ) {
+
+		for ( int32_t x = 0; x < read.width; x++ ) {
+
+			float seen [ 4 ];
+
+			read.read ( x, y, seen );
+			made.heights.push ( stock::is_finite ( seen [ 0 ] ) ? seen [ 0 ] : 0.0f );
+			clear.push ( seen [ 3 ] < 0.5f ? 1 : 0 );
+			holed = holed || seen [ 3 ] < 0.5f;
+
+		}
+
+	}
+
+	for ( int32_t cell = 0; holed && cell < made.columns * made.rows; cell++ ) {
+
+		int32_t at = cell / made.columns * read.width + cell % made.columns;
+
+		made.holes.push ( clear [ at ] | clear [ at + 1 ] | clear [ at + read.width ] | clear [ at + read.width + 1 ] );
+
+	}
+
+	made.hash = stock::hash_bytes ( &made.columns, 4 );
+	made.hash = stock::hash_bytes ( made.heights.data ( ), static_cast < int64_t > ( made.heights.count ( ) ) * 4, made.hash );
+	made.hash = stock::hash_bytes ( made.holes.data ( ), made.holes.count ( ), made.hash );
+
+}
+
+void play::forming_raise ( const forming_relief& from, forming_form& made ) {
+
+	stock::list < float > heights;
+	physics::field_definition field;
+	physics::mesh ground;
+
+	heights.reserve ( from.heights.count ( ) );
+
+	for ( float height : from.heights )
+		heights.push ( height * made.scale.y );
+
+	field.columns = from.columns;
+	field.rows = from.rows;
+	field.cell = { made.scale.x / static_cast < float > ( from.columns ), made.scale.z / static_cast < float > ( from.rows ) };
+	field.heights = heights.data ( );
+	field.holes = from.holes.empty ( ) ? nullptr : from.holes.data ( );
+
+	if ( physics::fields_build ( field, ground, made.problem ) )
+		made.ground = stock::shared < physics::mesh > ( stock::move ( ground ), stock::memory_tag::ASSETS );
 
 }
 
@@ -410,6 +562,18 @@ void play::forming_forget ( const char* path ) {
 
 	stock::text full = animation::shelf_path ( path );
 	stock::spin_hold held ( forming_now.guard );
+
+	for ( int32_t i = 0; forming_now.open && i < forming_now.open->reliefs.count ( ); i++ ) {
+
+		if ( forming_now.open->reliefs [ i ].full != full )
+			continue;
+
+		forming_now.open->reliefs.remove ( i );
+		forming_now.version.add ( 1 );
+
+		return;
+
+	}
 
 	for ( int32_t i = 0; forming_now.open && i < forming_now.open->models.count ( ); i++ ) {
 

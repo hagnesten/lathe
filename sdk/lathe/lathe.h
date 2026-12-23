@@ -821,7 +821,8 @@ namespace lathe {
 		COLLIDER_CONE = 4,
 		COLLIDER_MODEL = 5,
 		COLLIDER_WRAP = 6,
-		COLLIDER_PIECES = 7
+		COLLIDER_PIECES = 7,
+		COLLIDER_HEIGHTS = 8
 
 	};
 
@@ -875,6 +876,14 @@ namespace lathe {
 		float slack = 0.02f;
 		text surface;
 		text model;
+
+	};
+
+	struct heights_3d {
+
+		text picture;
+		vector3 size = { 100.0f, 10.0f, 100.0f };
+		bool spare [ 4 ] = { };
 
 	};
 

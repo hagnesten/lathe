@@ -18,7 +18,7 @@ Two built-in components make an entity take part, each editable in the inspector
 | | `sleep_time`, `asleep` | 0, off | how long the body has been still; a still body falls asleep and costs nothing until something touches it |
 | | `can_sleep` | on | off keeps the body awake |
 | | `lock_rotation` | off | on keeps the body from turning, as for a character |
-| `collider_3d` | `shape` | box | box, sphere, capsule, cylinder, cone, model, wrap or pieces |
+| `collider_3d` | `shape` | box | box, sphere, capsule, cylinder, cone, model, wrap, pieces or heights |
 | | `size` | 1 1 1 | a box's full size in meters |
 | | `radius`, `height` | 0.5, 1 | a sphere's, capsule's, cylinder's or cone's radius, and the full height of a capsule (caps included), cylinder or cone, along the entity's y |
 | | `center` | 0 0 0 | where the shape sits from the entity's origin |
@@ -57,6 +57,21 @@ The body itself may have a collider or none. Its `layer` and `sensor` are those 
 Things slide across the triangles of a `model` as over one surface. Where two triangles meet flat or in a hollow, a contact takes the normal of the surface and not of the edge between them, so nothing trips on a seam, and a real corner still pushes back like one. This holds within one model; two models laid side by side are still two shapes.
 
 A triangle is solid from one side only: a body behind it passes through, so an open sheet such as a hill needs no thickness but does not hold from below. Mirroring the entity with a negative scale turns the triangles with it. When a model's file is saved again, its colliders follow at the next tick, and a file that cannot be read gives no collider.
+
+### Ground from a picture of heights
+
+![The scene view 150 ticks into a run: balls and crates have rolled down hills made from a gray picture and gathered in the hollows, and the ground is outlined in green as a grid that follows it, open at a hole](../media/heights.png)
+
+`shape = heights` takes ground from a gray picture named by a `heights_3d` on the same entity. **Entity > Ground from heights** (`heights_add picture=land.png width=100 height=10`) adds both.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `picture` | none | black is the lowest ground and white the highest; the top of the picture is toward -z, and where it is clear there is a hole |
+| `size` | 100 10 100 | how wide the ground is, how high white stands above black, and how deep it is, in meters |
+
+Each pixel is a corner of the ground, so a picture 257 pixels wide makes 256 squares, and one 16384 squares wide is the largest. Use a picture with 16 bits a dot, such as a PNG: with 8 bits there are only 256 heights, which shows as steps on high ground. Black lies at the entity's height, and the middle of the picture at its middle. One pixel that is at least half clear opens the squares around it.
+
+The ground is solid from above and is for static and kinematic bodies. It takes less memory than a `model` of the same shape, and things slide over its squares as over one surface. [Navigation](navigation.md) walks on it, and saving the picture again changes it at the next tick. It is not drawn: show it with a model.
 
 ## How it steps
 
