@@ -21,6 +21,10 @@ namespace tests {
 
 	void muscles_hold_a_pose_against_gravity ( check& report );
 
+	void muscles_stand_as_straight_as_the_clip ( check& report );
+
+	void ragdoll_feet_end_at_the_sole ( check& report );
+
 	void carried_ragdolls_walk_with_their_clip ( check& report );
 
 	void hit_ragdolls_give_way_and_come_back ( check& report );

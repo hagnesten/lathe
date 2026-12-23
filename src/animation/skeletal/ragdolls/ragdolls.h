@@ -90,6 +90,12 @@ namespace animation {
 
 	bool ragdolls_plan_make ( const shelf_model& model, float mass, ragdoll_plan& out );
 
+	float ragdolls_sole ( const shelf_model& model );
+
+	bool ragdolls_upright ( const shelf_model& model, int32_t joint, float& low, float& high );
+
+	void ragdolls_stand ( const shelf_model& model, float sole, ragdoll_part& part );
+
 	void ragdolls_plan_finish ( const shelf_model& model, ragdoll_plan& plan );
 
 	bool ragdolls_read ( const char* letters, int32_t size, const shelf_model& model, ragdoll_plan& out, stock::text& why );

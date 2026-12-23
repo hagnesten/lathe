@@ -15,6 +15,8 @@ bool animation::ragdolls_plan_make ( const shelf_model& model, float mass, ragdo
 	out.mass = mass > 0.0f ? mass : 70.0f;
 	hitboxes_bones ( model, bones );
 
+	float sole = ragdolls_sole ( model );
+
 	for ( const bone_capsule& bone : bones ) {
 
 		float length = stock::length ( bone.b - bone.a );
@@ -28,7 +30,8 @@ bool animation::ragdolls_plan_make ( const shelf_model& model, float mass, ragdo
 		made.a = bone.a;
 		made.b = bone.b;
 		made.radius = bone.radius;
-		made.mass = stock::pi_float * bone.radius * bone.radius * ( length + bone.radius * 4.0f / 3.0f );
+		ragdolls_stand ( model, sole, made );
+		made.mass = stock::pi_float * made.radius * made.radius * ( stock::length ( made.b - made.a ) + made.radius * 4.0f / 3.0f );
 		volume += made.mass;
 		out.parts.push ( made );
 
@@ -43,6 +46,85 @@ bool animation::ragdolls_plan_make ( const shelf_model& model, float mass, ragdo
 	ragdolls_plan_finish ( model, out );
 
 	return true;
+
+}
+
+float animation::ragdolls_sole ( const shelf_model& model ) {
+
+	float sole = 0.0f;
+	bool any = false;
+
+	for ( const shelf_bone& sized : model.sizes ) {
+
+		float low = 0.0f;
+		float high = 0.0f;
+
+		if ( !ragdolls_upright ( model, sized.joint, low, high ) )
+			continue;
+
+		sole = any ? stock::min ( sole, low ) : low;
+		any = true;
+
+	}
+
+	return sole;
+
+}
+
+bool animation::ragdolls_upright ( const shelf_model& model, int32_t joint, float& low, float& high ) {
+
+	pose rest;
+	stock::list < stock::transform > places;
+	bool any = false;
+
+	skeletons_rest ( model.bones, rest );
+	skeletons_places ( model.bones, rest, places );
+
+	for ( const shelf_bone& sized : model.sizes ) {
+
+		if ( sized.joint != joint || sized.points <= 0 || joint < 0 || joint >= places.count ( ) )
+			continue;
+
+		for ( int32_t corner = 0; corner < 8; corner++ ) {
+
+			stock::vector3 spot = { corner & 1 ? sized.high.x : sized.low.x, corner & 2 ? sized.high.y : sized.low.y, corner & 4 ? sized.high.z : sized.low.z };
+			float at = stock::transform_point ( places [ joint ], spot ).y;
+
+			low = any ? stock::min ( low, at ) : at;
+			high = any ? stock::max ( high, at ) : at;
+			any = true;
+
+		}
+
+	}
+
+	return any;
+
+}
+
+void animation::ragdolls_stand ( const shelf_model& model, float sole, ragdoll_part& part ) {
+
+	pose rest;
+	stock::list < stock::transform > places;
+	float low = 0.0f;
+	float high = 0.0f;
+
+	skeletons_rest ( model.bones, rest );
+	skeletons_places ( model.bones, rest, places );
+
+	stock::vector3 a = stock::transform_point ( places [ part.joint ], part.a );
+	stock::vector3 b = stock::transform_point ( places [ part.joint ], part.b );
+
+	if ( stock::min ( a.y, b.y ) - part.radius >= sole || !ragdolls_upright ( model, part.joint, low, high ) )
+		return;
+
+	stock::transform back = stock::transform_inverse ( places [ part.joint ] );
+
+	part.radius = stock::clamp ( ( high - low ) * 0.5f, HITBOXES_LEAST_RADIUS, part.radius );
+	a.y = stock::max ( a.y, sole + part.radius );
+	b.y = stock::max ( b.y, sole + part.radius );
+	part.a = stock::transform_point ( back, a );
+	part.b = stock::transform_point ( back, b );
 
 }
 

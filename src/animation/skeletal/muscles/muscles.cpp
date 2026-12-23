@@ -87,15 +87,26 @@ animation::muscles_hold animation::muscles_carried ( physics::space& space, cons
 	float share = stock::min ( carry * MUSCLES_FIRM * step, 1.0f );
 
 	out.body = bodies [ root ];
-	out.place = wanted.bodies [ root ].position;
+
+	stock::vector3 pull = physics::space_pull ( space, hips->frame, hips->center, 1.0f ) * step;
+	stock::vector3 up = stock::normalize ( -pull );
+	float over = stock::max ( stock::dot ( hips->place.position - wanted.bodies [ root ].position, up ), 0.0f );
+	float rising = stock::max ( stock::dot ( hips->velocity, up ), 0.0f );
+
+	out.place = wanted.bodies [ root ].position + up * over;
 	out.facing = wanted.bodies [ root ].rotation;
 	out.held.fill ( count, 0.0f );
 	out.lift = carry * MUSCLES_LIFT * step;
 	out.turn = carry * MUSCLES_SPIN * step;
-	out.velocity = hips->velocity + ( ( wanted.bodies [ root ].position - hips->place.position ) * rate - hips->velocity ) * share;
+
+	stock::vector3 change = ( ( wanted.bodies [ root ].position - hips->place.position ) * rate - hips->velocity ) * share;
+	float down = -stock::dot ( change, up );
+	float least = rising * share + stock::length ( pull ) * MUSCLES_SETTLE;
+
+	out.velocity = hips->velocity + change + up * ( over > 0.0f ? stock::max ( down - least, 0.0f ) : 0.0f );
 	out.spin = hips->angular_velocity + ( muscles_way ( hips->place.rotation, wanted.bodies [ root ].rotation ) * rate - hips->angular_velocity ) * share;
 	out.share = stock::min ( carry * MUSCLES_LIFT / MUSCLES_WEIGHT, 1.0f );
-	out.support = physics::space_pull ( space, hips->frame, hips->center, 1.0f ) * ( -step * out.share );
+	out.support = pull * -out.share;
 
 	return out;
 

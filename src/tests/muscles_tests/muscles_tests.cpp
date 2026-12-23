@@ -11,6 +11,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
+#include "tests/limbs_tests/limbs_tests.h"
 
 bool tests::muscles_stage ( check& report, animator_stage& stage, const char* clip, float muscle, float carry ) {
 
@@ -87,13 +88,14 @@ void tests::muscles_hit ( animator_stage& stage, stock::vector3 point, stock::ve
 
 void tests::muscles_hold_a_pose_against_gravity ( check& report ) {
 
-	const float strengths [ 3 ] = { 0.0f, 0.1f, 1.0f };
-	float gaps [ 3 ] = { };
-	float hips [ 3 ] = { };
-	float raised [ 3 ] = { };
+	const float strengths [ 4 ] = { 0.0f, 0.15f, 0.3f, 1.0f };
+	float gaps [ 4 ] = { };
+	float hips [ 4 ] = { };
+	float raised [ 4 ] = { };
+	float given [ 4 ] = { };
 	float clip = 0.0f;
 
-	for ( int32_t round = 0; round < 3; round++ ) {
+	for ( int32_t round = 0; round < 4; round++ ) {
 
 		animator_stage stage;
 
@@ -110,15 +112,99 @@ void tests::muscles_hold_a_pose_against_gravity ( check& report ) {
 			gaps [ round ] = muscles_gap ( stage, "Aim", 0.0f, FIGURE_ARM_L ) + muscles_gap ( stage, "Aim", 0.0f, FIGURE_ARM_R );
 			hips [ round ] = muscles_hips ( stage );
 
+			stock::list < stock::transform > places;
+
+			animation::skeletons_places ( stage.model->bones, posed, places );
+			muscles_hit ( stage, places [ FIGURE_HAND_L ].position, { 0.0f, -6.0f, 0.0f } );
+
+			stock::vector3 before = places [ FIGURE_HAND_L ].position;
+
+			for ( int32_t tick = 0; tick < 60; tick++ ) {
+
+				animator_ticks ( stage, 1 );
+				animator_pose ( stage, posed );
+				animation::skeletons_places ( stage.model->bones, posed, places );
+				given [ round ] = stock::max ( given [ round ], stock::length ( places [ FIGURE_HAND_L ].position - before ) );
+
+			}
+
 		}
 
 		animator_stage_close ( stage );
 
 	}
 
-	report.expect ( hips [ 0 ] > 0.9f && hips [ 2 ] > 0.9f, stock::writer ( ).add ( "carried, the hips stay up: " ).fixed ( static_cast < double > ( hips [ 0 ] ), 3 ).add ( " m limp, " ).fixed ( static_cast < double > ( hips [ 2 ] ), 3 ).add ( " m with muscles" ).get ( ) );
-	report.expect ( raised [ 0 ] < clip - 0.4f && stock::abs ( raised [ 2 ] - clip ) < 0.03f, stock::writer ( ).add ( "the clip holds the higher hand " ).fixed ( static_cast < double > ( clip ), 3 ).add ( " m over its shoulder, and after ten seconds it is at " ).fixed ( static_cast < double > ( raised [ 0 ] ), 3 ).add ( " m limp, " ).fixed ( static_cast < double > ( raised [ 1 ] ), 3 ).add ( " m with weak muscles and " ).fixed ( static_cast < double > ( raised [ 2 ] ), 3 ).add ( " m with strong ones" ).get ( ) );
-	report.expect ( gaps [ 0 ] > 1.0f && gaps [ 1 ] < gaps [ 0 ] && gaps [ 2 ] < 0.1f, stock::writer ( ).add ( "raised arms hang when limp and are held up by muscles: " ).fixed ( static_cast < double > ( gaps [ 0 ] ), 3 ).add ( ", " ).fixed ( static_cast < double > ( gaps [ 1 ] ), 3 ).add ( " and " ).fixed ( static_cast < double > ( gaps [ 2 ] ), 3 ).add ( " radians off the clip" ).get ( ) );
+	report.expect ( hips [ 0 ] > 0.9f && hips [ 3 ] > 0.9f, stock::writer ( ).add ( "carried, the hips stay up: " ).fixed ( static_cast < double > ( hips [ 0 ] ), 3 ).add ( " m limp, " ).fixed ( static_cast < double > ( hips [ 3 ] ), 3 ).add ( " m with muscles" ).get ( ) );
+	report.expect ( raised [ 0 ] < clip - 0.4f && raised [ 1 ] > raised [ 0 ] + 0.05f && raised [ 2 ] > raised [ 1 ] + 0.05f && stock::abs ( raised [ 2 ] - clip ) < 0.005f && stock::abs ( raised [ 3 ] - clip ) < 0.005f, stock::writer ( ).add ( "the clip holds the higher hand " ).fixed ( static_cast < double > ( clip ), 3 ).add ( " m over its shoulder, and after ten seconds it is at " ).fixed ( static_cast < double > ( raised [ 0 ] ), 3 ).add ( " m limp, " ).fixed ( static_cast < double > ( raised [ 1 ] ), 3 ).add ( " m with muscles of 0.15, " ).fixed ( static_cast < double > ( raised [ 2 ] ), 3 ).add ( " m with 0.3 and " ).fixed ( static_cast < double > ( raised [ 3 ] ), 3 ).add ( " m with 1" ).get ( ) );
+	report.expect ( given [ 2 ] < given [ 1 ] * 0.9f && given [ 3 ] < given [ 2 ] * 0.5f, stock::writer ( ).add ( "pushed down, a hand gives less the stronger its muscles are: " ).fixed ( static_cast < double > ( given [ 1 ] ), 3 ).add ( " m with 0.15, " ).fixed ( static_cast < double > ( given [ 2 ] ), 3 ).add ( " m with 0.3 and " ).fixed ( static_cast < double > ( given [ 3 ] ), 3 ).add ( " m with 1" ).get ( ) );
+	report.expect ( gaps [ 0 ] > 1.0f && gaps [ 3 ] < 0.01f, stock::writer ( ).add ( "raised arms hang when limp and are held up by muscles: " ).fixed ( static_cast < double > ( gaps [ 0 ] ), 3 ).add ( " and " ).fixed ( static_cast < double > ( gaps [ 3 ] ), 3 ).add ( " radians off the clip" ).get ( ) );
+
+}
+
+void tests::muscles_stand_as_straight_as_the_clip ( check& report ) {
+
+	const int32_t joints [ 4 ] = { FIGURE_THIGH_L, FIGURE_THIGH_R, FIGURE_SHIN_L, FIGURE_SHIN_R };
+	const float strengths [ 2 ] = { 1.0f, 0.6f };
+
+	for ( float strength : strengths ) {
+
+		animator_stage stage;
+
+		if ( muscles_stage ( report, stage, "Aim", strength, strength ) ) {
+
+			float worst = 0.0f;
+
+			limbs_box ( stage.game, 0.0f, -0.45f, 0.0f, 20.0f, 1.0f, 20.0f );
+
+			for ( int32_t tick = 0; tick < 600; tick++ ) {
+
+				animator_ticks ( stage, 1 );
+
+				for ( int32_t joint : joints )
+					worst = stock::max ( worst, muscles_gap ( stage, "Aim", 0.0f, joint ) );
+
+			}
+
+			report.expect ( worst < 0.03f, stock::writer ( ).add ( "standing for ten seconds on a floor five centimeters higher than the clip has it, legs held by muscles of " ).fixed ( static_cast < double > ( strength ), 1 ).add ( " are never more than " ).fixed ( static_cast < double > ( worst ), 4 ).add ( " radians off the clip" ).get ( ) );
+
+		}
+
+		animator_stage_close ( stage );
+
+	}
+
+}
+
+void tests::ragdoll_feet_end_at_the_sole ( check& report ) {
+
+	animator_stage stage;
+
+	if ( animator_stage_open ( report, stage, nullptr, "Aim" ) ) {
+
+		animation::ragdoll_plan plan;
+		animation::ragdoll_state state;
+		animation::pose rest;
+		float lowest = 10.0f;
+
+		animation::ragdolls_plan_make ( *stage.model, 70.0f, plan );
+		animation::skeletons_rest ( stage.model->bones, rest );
+		animation::ragdolls_start ( *stage.model, plan, rest, stock::transform ( ), state );
+
+		for ( int32_t p = 0; p < plan.parts.count ( ); p++ ) {
+
+			stock::vector3 reach = stock::rotate ( state.bodies [ p ].rotation, { 0.0f, stock::length ( plan.parts [ p ].b - plan.parts [ p ].a ) * 0.5f, 0.0f } );
+
+			lowest = stock::min ( lowest, state.bodies [ p ].position.y - stock::abs ( reach.y ) - plan.parts [ p ].radius );
+
+		}
+
+		float sole = animation::ragdolls_sole ( *stage.model );
+
+		report.expect ( stock::abs ( lowest - sole ) < 0.005f, stock::writer ( ).add ( "the model's lowest point is at " ).fixed ( static_cast < double > ( sole ), 4 ).add ( " m and its ragdoll's at " ).fixed ( static_cast < double > ( lowest ), 4 ).get ( ) );
+
+	}
+
+	animator_stage_close ( stage );
 
 }
 
@@ -351,6 +437,8 @@ void tests::muscled_ragdolls_give_the_same_bits ( check& report ) {
 void tests::muscles_tests ( suite& into ) {
 
 	into.add ( "muscles_hold_a_pose_against_gravity", muscles_hold_a_pose_against_gravity );
+	into.add ( "muscles_stand_as_straight_as_the_clip", muscles_stand_as_straight_as_the_clip );
+	into.add ( "ragdoll_feet_end_at_the_sole", ragdoll_feet_end_at_the_sole );
 	into.add ( "carried_ragdolls_walk_with_their_clip", carried_ragdolls_walk_with_their_clip );
 	into.add ( "hit_ragdolls_give_way_and_come_back", hit_ragdolls_give_way_and_come_back );
 	into.add ( "muscles_leave_momentum_as_it_was", muscles_leave_momentum_as_it_was );
