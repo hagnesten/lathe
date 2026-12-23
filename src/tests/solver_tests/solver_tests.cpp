@@ -632,6 +632,63 @@ void tests::solver_islands_wake_when_touched ( check& report ) {
 
 }
 
+void tests::solver_rests_until_something_changes ( check& report ) {
+
+	physics::space world;
+	physics::space_settings settings;
+	int32_t boxes [ 4 ] = { };
+	stock::list < uint8_t > before;
+	stock::list < uint8_t > after;
+	int32_t quiet = 0;
+
+	physics::space_start ( world, settings );
+	solver_ground ( world );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		boxes [ i ] = solver_add ( world, physics_box ( 0.5f, 0.5f, 0.5f ), physics_at ( 0.0f, 0.5f + static_cast < float > ( i ), 0.0f ), physics::body_kind::DYNAMIC );
+
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( !world.quiet, "a falling stack is worked on" );
+	solver_run ( world, 180 );
+
+	stock::vector3 top = world.bodies [ boxes [ 3 ] ].place.position;
+	int64_t steps = world.steps;
+
+	physics::space_save_contacts ( world, before );
+
+	for ( int32_t tick = 0; tick < 60; tick++ ) {
+
+		physics::space_step ( world, SOLVER_STEP );
+		quiet += world.quiet ? 1 : 0;
+
+	}
+
+	physics::shape watch = physics_box ( 1.0f, 0.5f, 1.0f );
+
+	physics::space_save_contacts ( world, after );
+	report.same ( quiet, 60, "one that sleeps is left alone every tick" );
+	report.expect ( world.steps == steps + 60 && world.bodies [ boxes [ 3 ] ].place.position == top && before.count ( ) == after.count ( ) && stock::bytes_equal ( before.data ( ), after.data ( ), before.count ( ) ), "and keeps its place and its contacts to the bit" );
+	watch.sensor = true;
+
+	int32_t gate = solver_add ( world, watch, physics_at ( 0.0f, 1.5f, 0.0f ), physics::body_kind::STATIC );
+
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( !world.quiet && world.bodies [ boxes [ 3 ] ].sleeping, "a tick after something is put into the world is worked on, and a sensor wakes nothing" );
+	physics::space_remove_body ( world, gate );
+	physics::space_step ( world, SOLVER_STEP );
+	physics::space_remove_body ( world, boxes [ 0 ] );
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( !world.quiet && !world.bodies [ boxes [ 3 ] ].sleeping, "with the lowest box gone all of it wakes in the next tick" );
+	solver_run ( world, 180 );
+	report.close ( world.bodies [ boxes [ 3 ] ].place.position.y, top.y - 1.0f, 0.02, "and comes down by one box" );
+
+	int32_t lift = solver_add ( world, physics_box ( 1.0f, 0.1f, 1.0f ), physics_at ( 8.0f, 5.0f, 0.0f ), physics::body_kind::KINEMATIC );
+
+	physics::space_step ( world, SOLVER_STEP );
+	report.expect ( !world.quiet && world.bodies [ lift ].alive, "a body that is moved by the game is looked at every tick" );
+
+}
+
 void tests::solver_sleepers_give_way_the_tick_they_are_struck ( check& report ) {
 
 	for ( int32_t i = 0; i < 8; i++ ) {
@@ -1236,6 +1293,7 @@ void tests::solver_tests ( suite& into ) {
 	into.add ( "solver_sliders_and_fixed_joints_hold", solver_sliders_and_fixed_joints_hold );
 	into.add ( "solver_springs_swing_at_their_frequency", solver_springs_swing_at_their_frequency );
 	into.add ( "solver_islands_wake_when_touched", solver_islands_wake_when_touched );
+	into.add ( "solver_rests_until_something_changes", solver_rests_until_something_changes );
 	into.add ( "solver_sleepers_give_way_the_tick_they_are_struck", solver_sleepers_give_way_the_tick_they_are_struck );
 	into.add ( "solver_events_report_begin_and_end", solver_events_report_begin_and_end );
 	into.add ( "solver_layers_filter_collisions", solver_layers_filter_collisions );

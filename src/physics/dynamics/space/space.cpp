@@ -507,6 +507,16 @@ void physics::space_step ( space& in, float step, jobs::pool* workers ) {
 	in.room.step = step;
 	surfaces_wake ( in );
 	space_prepare ( in );
+	in.quiet = in.quiet && space_at_rest ( in );
+
+	if ( in.quiet ) {
+
+		in.steps++;
+
+		return;
+
+	}
+
 	touching_find_pairs ( in, workers );
 	touching_collide ( in, workers );
 	space_islands ( in, step );
@@ -520,7 +530,36 @@ void physics::space_prepare ( space& in ) {
 
 	space_put_in_order ( in );
 	space_find_apart ( in );
+	in.quiet = in.placed.empty ( );
 	waking_moved ( in );
+
+}
+
+bool physics::space_at_rest ( space& in ) {
+
+	if ( in.room.islands.count ( ) != in.bodies.count ( ) )
+		return false;
+
+	for ( body& one : in.bodies ) {
+
+		if ( one.alive && one.kind != body_kind::STATIC && !waking_rests ( one ) )
+			return false;
+
+		one.motion = BODIES_FIXED;
+
+	}
+
+	for ( const contact& touch : in.contacts ) {
+
+		const body& a = in.bodies [ touch.a ];
+		const body& b = in.bodies [ touch.b ];
+
+		if ( a.key != touch.key_a || b.key != touch.key_b || !a.has_shape || !b.has_shape )
+			return false;
+
+	}
+
+	return true;
 
 }
 

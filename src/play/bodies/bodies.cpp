@@ -548,15 +548,25 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 
 	}
 
-	if ( physics::space_count ( space ) > 0 )
-		physics::space_step ( space, step, workers );
+	bool quiet = physics::space_count ( space ) > 0;
 
-	settling_write ( in, shared, workers );
+	if ( quiet ) {
+
+		physics::space_step ( space, step, workers );
+		quiet = space.quiet;
+
+	}
+
+	if ( !quiet )
+		settling_write ( in, shared, workers );
+
 	roping_leave ( in, shared );
 	jointing_leave ( in, shared );
 	physics::space_put_in_order ( space );
 
-	for ( int32_t i : space.order ) {
+	for ( int32_t at = 0; at < space.order.count ( ) && !quiet; at++ ) {
+
+		int32_t i = space.order [ at ];
 
 		if ( shared.settled [ i ] || space.bodies [ i ].motion == BODIES_FIXED )
 			continue;
@@ -566,8 +576,15 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 
 	}
 
-	physics::space_save_contacts ( space, shared.saved );
-	bodies_save ( in, slot, shared.saved );
+	saved = quiet ? bodies_saved ( in, slot, size ) : nullptr;
+
+	if ( !saved || !physics::space_holds_contacts ( space, saved, size ) ) {
+
+		physics::space_save_contacts ( space, shared.saved );
+		bodies_save ( in, slot, shared.saved );
+
+	}
+
 	bodies_post ( in, space, shared.owners, flat );
 
 	stock::swap ( space.contacts, shared.contacts );

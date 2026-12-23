@@ -120,6 +120,7 @@ namespace physics {
 		stock::list < int32_t > order;
 		stock::list < int32_t > ranks;
 		bool ordered = false;
+		bool quiet = false;
 		step_room room;
 
 	};
@@ -187,6 +188,8 @@ namespace physics {
 	void space_step ( space& in, float step, jobs::pool* workers = nullptr );
 
 	bool space_strikes ( const body& a, const body& b, const contact& touch, float step );
+
+	bool space_at_rest ( space& in );
 
 	void space_islands ( space& in, float step );
 
