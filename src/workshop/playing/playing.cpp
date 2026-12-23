@@ -1,4 +1,5 @@
 #include "workshop/playing/playing.h"
+#include "play/stocking/stocking.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/networking/networking.h"
@@ -410,6 +411,9 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 	bool started = false;
 
 	playing_sounds ( at );
+
+	if ( at.game )
+		play::stocking_patterns ( *at.doc->in, browsing_root ( *at.game ) );
 
 	if ( online ) {
 

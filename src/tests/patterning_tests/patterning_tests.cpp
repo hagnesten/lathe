@@ -2,6 +2,8 @@
 #include "tests/content_tests/content_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "play/session/session.h"
+#include "play/stocking/stocking.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -283,6 +285,39 @@ void tests::patterning_catches_up_with_changed_files ( check& report ) {
 
 }
 
+void tests::patterning_reaches_the_playing_game ( check& report ) {
+
+	patterning_bench bench;
+
+	if ( !report.expect ( patterning_start ( bench ), "a game folder is made" ) )
+		return;
+
+	uint64_t crate = workshop::journal_create ( bench.level.doc );
+
+	workshop::journal_set ( bench.level.doc, crate, "mesh_3d.shape", "0" );
+
+	if ( !report.expect ( patterning_do ( bench, "pattern_make", crate, "path=patterns/crate.pattern" ).fine, "a crate becomes a pattern" ) )
+		return;
+
+	stock::text game = stock::path_join ( bench.root, "Bench" );
+	stock::list < code::module_entry > none;
+	world::world in;
+	play::play_state play;
+
+	world::world_start ( in );
+	play::stocking_patterns ( in, game );
+
+	bool started = play::play_start ( play, in, none );
+
+	report.expect ( started && world::patterns_ready ( *play.in, "patterns/crate.pattern" ), started ? "a game that starts to play can place it" : play.problem.get ( ) );
+	play::play_stop ( play );
+	os::file_remove ( stock::path_join ( game, "patterns/crate.pattern" ) );
+	play::stocking_patterns ( in, game );
+	report.expect ( in.pattern_files.empty ( ), "and one whose file is gone cannot be placed the next time" );
+	patterning_end ( bench );
+
+}
+
 void tests::patterning_tests ( suite& into ) {
 
 	into.add ( "patterning_makes_places_and_undoes", patterning_makes_places_and_undoes );
@@ -291,5 +326,6 @@ void tests::patterning_tests ( suite& into ) {
 	into.add ( "patterning_survives_renames_and_refuses_mistakes", patterning_survives_renames_and_refuses_mistakes );
 	into.add ( "patterning_shows_and_reverts_in_the_inspector", patterning_shows_and_reverts_in_the_inspector );
 	into.add ( "patterning_catches_up_with_changed_files", patterning_catches_up_with_changed_files );
+	into.add ( "patterning_reaches_the_playing_game", patterning_reaches_the_playing_game );
 
 }

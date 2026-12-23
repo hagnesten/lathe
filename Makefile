@@ -921,6 +921,7 @@ SOURCES = \
 	src/play/speakers/speakers.cpp \
 	src/play/stances/stances.cpp \
 	src/play/stepping/stepping.cpp \
+	src/play/stocking/stocking.cpp \
 	src/play/strands/strands.cpp \
 	src/play/striding/striding.cpp \
 	src/play/surface_lines/surface_lines.cpp \
@@ -2770,6 +2771,7 @@ HEADERS = \
 	src/play/speakers/speakers.h \
 	src/play/stances/stances.h \
 	src/play/stepping/stepping.h \
+	src/play/stocking/stocking.h \
 	src/play/strands/strands.h \
 	src/play/striding/striding.h \
 	src/play/surface_lines/surface_lines.h \

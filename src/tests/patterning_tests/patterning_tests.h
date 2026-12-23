@@ -38,6 +38,8 @@ namespace tests {
 
 	void patterning_catches_up_with_changed_files ( check& report );
 
+	void patterning_reaches_the_playing_game ( check& report );
+
 	void patterning_tests ( suite& into );
 
 }

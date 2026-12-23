@@ -203,6 +203,154 @@ world::entity world::patterns_place ( world& into, scene_set& set, uint32_t scen
 
 }
 
+void world::patterns_offer ( world& into, const stock::text& name, const stock::text& letters ) {
+
+	pattern_file made;
+
+	made.name = name;
+	made.letters = letters;
+
+	for ( pattern_file& file : into.pattern_files ) {
+
+		if ( !( file.name == name ) )
+			continue;
+
+		file = stock::move ( made );
+
+		return;
+
+	}
+
+	into.pattern_files.push ( stock::move ( made ) );
+
+}
+
+void world::patterns_share ( const world& from, world& into ) {
+
+	into.pattern_files = from.pattern_files;
+	patterns_build ( into );
+
+}
+
+void world::patterns_build ( world& in ) {
+
+	if ( in.patterns )
+		stock::destroy ( in.patterns );
+
+	in.patterns = nullptr;
+
+	if ( in.pattern_files.empty ( ) )
+		return;
+
+	in.patterns = stock::create < pattern_library > ( stock::memory_tag::WORLD );
+	patterns_start ( *in.patterns, in, 1 );
+	assets_share ( in, *in.patterns->store );
+
+	for ( pattern_file& file : in.pattern_files ) {
+
+		file.problem = stock::text ( );
+		patterns_add ( *in.patterns, file.name.get ( ), file.letters.get ( ), file.letters.size ( ), file.problem );
+
+	}
+
+	patterns_gather ( *in.patterns );
+
+}
+
+void world::patterns_gather ( pattern_library& library ) {
+
+	const world& from = *library.store;
+
+	for ( pattern_entry& entry : library.entries )
+		entry.parts.clear ( );
+
+	for ( int32_t index = 0; index < from.entities.slots.count ( ); index++ ) {
+
+		pattern_part part;
+
+		part.source = entities_at ( from.entities, static_cast < uint32_t > ( index ) );
+
+		if ( !part.source.valid ( ) )
+			continue;
+
+		for ( int32_t type = 0; type < from.types.types.count ( ); type++ )
+			if ( patterns_copied ( type, from ) && world_has ( from, part.source, type ) )
+				part.types.push ( type );
+
+		uint32_t scene = scene_of ( from, part.source );
+
+		for ( pattern_entry& entry : library.entries )
+			if ( entry.scene == scene )
+				entry.parts.push ( stock::move ( part ) );
+
+	}
+
+	for ( pattern_entry& entry : library.entries ) {
+
+		stock::sort_stable ( entry.parts, [ & ] ( const pattern_part& a, const pattern_part& b ) {
+
+			return scene_key ( from, a.source ) < scene_key ( from, b.source );
+
+		} );
+
+		entity root = patterns_root ( library, entry );
+
+		for ( int32_t i = 0; i < entry.parts.count ( ); i++ )
+			if ( entry.parts [ i ].source == root )
+				entry.root = i;
+
+	}
+
+}
+
+const world::pattern_entry* world::patterns_ready ( const world& in, const char* name ) {
+
+	const pattern_entry* entry = in.patterns && name ? patterns_entry_key ( *in.patterns, stock::hash_of ( stock::text ( name ) ) ) : nullptr;
+
+	return entry && !entry->parts.empty ( ) ? entry : nullptr;
+
+}
+
+world::entity world::patterns_spawn ( world& into, uint64_t key ) {
+
+	const pattern_entry* entry = into.patterns ? patterns_entry_key ( *into.patterns, key ) : nullptr;
+
+	if ( !entry || entry->parts.empty ( ) )
+		return entity ( );
+
+	const world& from = *into.patterns->store;
+	stock::list < entity > made;
+	stock::table < uint64_t, entity > links;
+
+	for ( const pattern_part& part : entry->parts ) {
+
+		entity fresh = world_create_with ( into, part.types.data ( ), part.types.count ( ) );
+
+		links.set ( patterns_entity_key ( part.source ), fresh );
+		made.push ( fresh );
+
+	}
+
+	for ( int32_t i = 0; i < entry->parts.count ( ); i++ ) {
+
+		for ( int32_t type : entry->parts [ i ].types ) {
+
+			uint8_t* target = world_write ( into, made [ i ], type );
+			const uint8_t* source = world_read ( from, entry->parts [ i ].source, type );
+
+			if ( target && source )
+				patterns_copy ( from, source, into, target, from.types.types [ type ], links );
+
+		}
+
+	}
+
+	patterns_relink ( into, made );
+
+	return made [ entry->root ];
+
+}
+
 bool world::patterns_tag ( const world& in, entity one, pattern_tag& out ) {
 
 	own_pattern_member member;

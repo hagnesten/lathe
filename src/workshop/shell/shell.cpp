@@ -1666,7 +1666,7 @@ void workshop::shell_carry ( shell& made ) {
 	bool over_scene = made.scene_drop.seen && gui::input_hits ( ui.pointer, made.scene_drop.x, made.scene_drop.y, made.scene_drop.width, made.scene_drop.height );
 	bool over_tree = made.tree_drop.seen && gui::input_hits ( ui.pointer, made.tree_drop.x, made.tree_drop.y, made.tree_drop.width, made.tree_drop.height );
 	content::asset_kind kind = content::kinds_of ( carry.path );
-	gui::glyph shape = kind == content::asset_kind::PICTURE ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : carry.path.ends ( PATTERNING_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
+	gui::glyph shape = kind == content::asset_kind::PICTURE ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : carry.path.ends ( PATTERNS_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
 	int32_t ghost = gui::overlay ( ui, "carrying", px + SHELL_CARRY_OFFSET, py + SHELL_CARRY_OFFSET, 0.0f, 0.0f, gui::tone::RAISED );
 
 	ui.nodes [ ghost ].padding = made.look.space_small;

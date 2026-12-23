@@ -202,7 +202,7 @@ bool workshop::patterning_open ( action_context& at, pattern_shelf& out, stock::
 		stock::list < uint8_t > bytes;
 		pattern_source source;
 
-		if ( entry.folder || !entry.name.ends ( PATTERNING_EXTENSION ) || !making_relative ( root, entry.name, source.path ) || os::file_load ( stock::path_join ( root, source.path ), bytes ) != os::file_error::NONE )
+		if ( entry.folder || !entry.name.ends ( PATTERNS_EXTENSION ) || !making_relative ( root, entry.name, source.path ) || os::file_load ( stock::path_join ( root, source.path ), bytes ) != os::file_error::NONE )
 			continue;
 
 		source.file = stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
@@ -481,7 +481,7 @@ bool workshop::patterning_named ( action_context& at, const char* path, stock::t
 
 	stock::text root = browsing_root ( *at.game );
 
-	if ( path && stock::text ( path ).ends ( PATTERNING_EXTENSION ) && making_relative ( root, stock::text ( path ), out ) )
+	if ( path && stock::text ( path ).ends ( PATTERNS_EXTENSION ) && making_relative ( root, stock::text ( path ), out ) )
 		return true;
 
 	why = stock::writer ( ).add ( "a pattern is a .pattern file inside the game's folder, " ).add ( root ).take ( );
@@ -522,7 +522,7 @@ bool workshop::patterning_make ( action_context& at, const action_values& given,
 
 		stock::text name = naming_title ( in, top );
 
-		path = stock::writer ( ).add ( "patterns/" ).add ( name.empty ( ) ? stock::text ( "pattern" ) : name ).add ( PATTERNING_EXTENSION ).take ( );
+		path = stock::writer ( ).add ( "patterns/" ).add ( name.empty ( ) ? stock::text ( "pattern" ) : name ).add ( PATTERNS_EXTENSION ).take ( );
 		wanted = path.get ( );
 
 	}

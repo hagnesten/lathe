@@ -1,5 +1,6 @@
 #include "code/live/session/session.h"
 #include "world/binary/binary.h"
+#include "world/patterns/patterns.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
@@ -261,6 +262,8 @@ bool code::live_rebuild ( live_session& session, const stock::list < module_entr
 		return false;
 
 	}
+
+	world::patterns_build ( in );
 
 	return true;
 

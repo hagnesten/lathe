@@ -2,6 +2,7 @@
 #include "code/loader/making/making.h"
 #include "content/links/links.h"
 #include "content/teaching/teaching.h"
+#include "world/patterns/patterns.h"
 #include "world/assets/assets.h"
 #include "world/rosters/rosters.h"
 #include "world/commands/commands.h"
@@ -35,6 +36,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.chunk_next = module_chunk_next;
 	host.calls.resource = module_resource;
 	host.calls.create = module_create;
+	host.calls.place = module_place;
 	host.calls.destroy = module_destroy;
 	host.calls.add = module_add;
 	host.calls.remove = module_remove;
@@ -511,6 +513,71 @@ lathe::entity code::module_create ( lathe::context* at, const int32_t* types, in
 	module_bridge* bridge = module_bridge_of ( at );
 
 	return bridge ? module_entity ( world::commands_create ( *bridge->system->commands, types, count ) ) : lathe::entity ( );
+
+}
+
+void code::module_stand ( world::command_list& into, const world::type_registry& types, world::entity which, const lathe::pattern_spot& where ) {
+
+	if ( where.stand == lathe::pattern_stand::FLAT ) {
+
+		lathe::position_2d place;
+		lathe::rotation_2d turn;
+
+		place.value = { where.at.x, where.at.y };
+		turn.angle = where.angle;
+		world::commands_add ( into, which, types.position_2d, &place, sizeof ( place ) );
+		world::commands_add ( into, which, types.rotation_2d, &turn, sizeof ( turn ) );
+
+	}
+
+	if ( where.stand == lathe::pattern_stand::AT || where.stand == lathe::pattern_stand::AT_TURNED )
+		world::commands_add ( into, which, types.position, &where.at, sizeof ( where.at ) );
+
+	if ( where.stand == lathe::pattern_stand::AT_TURNED )
+		world::commands_add ( into, which, types.rotation, &where.turned, sizeof ( where.turned ) );
+
+}
+
+lathe::entity code::module_place ( lathe::context* at, const char* pattern, const lathe::pattern_spot* where ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge || !pattern )
+		return lathe::entity ( );
+
+	const world::world& in = *bridge->system->in;
+	const world::pattern_entry* entry = world::patterns_ready ( in, pattern );
+
+	if ( entry ) {
+
+		world::entity made = world::commands_place ( *bridge->system->commands, entry->key );
+
+		if ( where )
+			module_stand ( *bridge->system->commands, in.types, made, *where );
+
+		return module_entity ( made );
+
+	}
+
+	const char* words = "there is no pattern {}";
+	const lathe::report_value name ( pattern );
+	lathe::report_value given [ 2 ] = { name, name };
+	int32_t count = 1;
+
+	for ( const world::pattern_file& file : in.pattern_files ) {
+
+		if ( !( file.name == pattern ) )
+			continue;
+
+		words = "the pattern {} does not read: {}";
+		given [ 1 ] = lathe::report_value ( file.problem.get ( ) );
+		count = 2;
+
+	}
+
+	module_report_say ( at, lathe::report_level::FAULT, words, given, count );
+
+	return lathe::entity ( );
 
 }
 

@@ -1,4 +1,6 @@
 #include "workshop/reels/reels.h"
+#include "workshop/browsing/browsing.h"
+#include "play/stocking/stocking.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -152,6 +154,9 @@ bool workshop::reels_run ( const action_context& at, uint64_t id, double seconds
 	run.time = at.game ? at.game->time : play::timing ( );
 	run.layers = at.game ? at.game->layers : play::meeting_rules ( );
 	run.remembering = false;
+
+	if ( at.game )
+		play::stocking_patterns ( *at.doc->in, browsing_root ( *at.game ) );
 
 	if ( !play::play_start ( run, *at.doc->in, at.modules ? *at.modules : none ) ) {
 

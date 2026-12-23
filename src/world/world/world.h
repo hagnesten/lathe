@@ -57,6 +57,16 @@ namespace world {
 
 	typedef bool ( *entity_shown ) ( const void* given, const world& in, entity one );
 
+	struct pattern_library;
+
+	struct pattern_file {
+
+		stock::text name;
+		stock::text letters;
+		stock::text problem;
+
+	};
+
 	struct world {
 
 		type_registry types;
@@ -80,6 +90,8 @@ namespace world {
 		stock::table < uint64_t, stock::text > asset_paths;
 		stock::list < roster* > rosters;
 		stock::list < int32_t > roster_places;
+		stock::list < pattern_file > pattern_files;
+		pattern_library* patterns = nullptr;
 
 		world ( ) = default;
 

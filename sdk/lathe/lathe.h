@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 23u
+#define LATHE_SDK_VERSION 24u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -3874,6 +3874,24 @@ namespace lathe {
 
 	};
 
+	enum class pattern_stand : uint8_t {
+
+		AS_SAVED,
+		AT,
+		AT_TURNED,
+		FLAT
+
+	};
+
+	struct pattern_spot {
+
+		pattern_stand stand = pattern_stand::AS_SAVED;
+		vector3d at;
+		quaternion turned;
+		float angle = 0.0f;
+
+	};
+
 	struct engine {
 
 		uint32_t version = LATHE_SDK_VERSION;
@@ -3933,6 +3951,7 @@ namespace lathe {
 		int32_t ( *importer_add ) ( registry* into, const importer_info* info ) = nullptr;
 
 		int64_t ( *part_ask ) ( context* at, const char* name, part_verb verb ) = nullptr;
+		entity ( *place ) ( context* at, const char* pattern, const pattern_spot* where ) = nullptr;
 
 	};
 
@@ -4365,6 +4384,50 @@ namespace lathe {
 			const int32_t ids [ sizeof... ( types ) + 1 ] = { id_of < types > ( )..., -1 };
 
 			return at->calls->create ( at, ids, static_cast < int32_t > ( sizeof... ( types ) ) );
+
+		}
+
+		entity place ( const char* pattern ) const {
+
+			const pattern_spot spot;
+
+			return at->calls->place ( at, pattern, &spot );
+
+		}
+
+		entity place ( const char* pattern, vector3d where ) const {
+
+			pattern_spot spot;
+
+			spot.stand = pattern_stand::AT;
+			spot.at = where;
+
+			return at->calls->place ( at, pattern, &spot );
+
+		}
+
+		entity place ( const char* pattern, vector3d where, quaternion turned ) const {
+
+			pattern_spot spot;
+
+			spot.stand = pattern_stand::AT_TURNED;
+			spot.at = where;
+			spot.turned = turned;
+
+			return at->calls->place ( at, pattern, &spot );
+
+		}
+
+		entity place ( const char* pattern, vector2d where, float angle = 0.0f ) const {
+
+			pattern_spot spot;
+
+			spot.stand = pattern_stand::FLAT;
+			spot.at.x = where.x;
+			spot.at.y = where.y;
+			spot.angle = angle;
+
+			return at->calls->place ( at, pattern, &spot );
 
 		}
 

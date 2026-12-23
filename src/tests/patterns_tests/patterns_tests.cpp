@@ -1,5 +1,7 @@
 #include "tests/patterns_tests/patterns_tests.h"
+#include "world/commands/commands.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/snapshots/snapshots.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -291,11 +293,91 @@ void tests::patterns_nest_and_vary ( check& report ) {
 
 }
 
+void tests::patterns_spawn_while_the_world_runs ( check& report ) {
+
+	uint64_t hashes [ 2 ] = { };
+
+	for ( int32_t round = 0; round < 2; round++ ) {
+
+		world::world authored;
+		world::world game;
+
+		scene_test_register ( authored );
+
+		scene_test_types types = scene_test_register ( game );
+
+		world::patterns_offer ( authored, stock::text ( "crate" ), stock::text ( patterns_crate ( 1 ) ) );
+		world::patterns_offer ( authored, stock::text ( "torn" ), stock::text ( "lathe scene 1\n@10 health.amount\n" ) );
+		world::patterns_offer ( authored, stock::text ( "crate" ), stock::text ( patterns_crate ( 2 ) ) );
+		world::patterns_share ( authored, game );
+
+		const world::pattern_entry* crate = world::patterns_ready ( game, "crate" );
+
+		if ( !report.expect ( crate && crate->parts.count ( ) == 3 && !world::patterns_ready ( game, "torn" ) && !world::patterns_ready ( game, "barrel" ), "a running world gets the newest text of each pattern, and only those that read" ) )
+			return;
+
+		report.expect ( game.pattern_files.count ( ) == 2 && !game.pattern_files [ 1 ].problem.empty ( ), "one that does not read keeps the reason" );
+
+		world::command_list first;
+		world::command_list second;
+		uint8_t health [ 12 ] = { };
+		float nine = 9.0f;
+
+		stock::bytes_copy ( health + 4, &nine, 4 );
+		world::commands_at ( first, 1, 0, 0 );
+		world::commands_place ( first, crate->key );
+		world::commands_at ( second, 2, 0, 0 );
+
+		world::entity fresh = world::commands_place ( second, crate->key );
+
+		world::commands_set ( second, fresh, types.base.health, health, 12 );
+		world::commands_place ( second, 77 );
+		world::commands_join ( first, second );
+
+		world::command_list* lists [ 1 ] = { &first };
+
+		world::commands_apply ( game, lists, 1 );
+
+		int32_t roots = 0;
+		int32_t changed = 0;
+		bool whole = true;
+
+		for ( int32_t index = 0; index < game.entities.slots.count ( ); index++ ) {
+
+			world::entity one = world::entities_at ( game.entities, static_cast < uint32_t > ( index ) );
+			const world::entity* children = nullptr;
+
+			if ( !one.valid ( ) || world::hierarchy_parent ( game, one ).valid ( ) )
+				continue;
+
+			world::entity lid = patterns_child ( game, one );
+			world::entity target;
+
+			if ( lid.valid ( ) )
+				stock::bytes_copy ( &target, world::world_read ( game, lid, types.aim ), 8 );
+
+			roots++;
+			changed += patterns_amount ( game, types, one ) == 9.0f;
+			whole = whole && world::hierarchy_children ( game, one, children ) == 2 && target == one && patterns_label ( game, types, lid ) == "lid";
+
+		}
+
+		report.expect ( world::world_count ( game ) == 6 && roots == 2 && whole, "each copy has all its parts, linked among themselves" );
+		report.expect ( changed == 1, "a command after it in the same tick changes only its own copy" );
+		hashes [ round ] = world::snapshot_hash ( game );
+
+	}
+
+	report.expect ( hashes [ 0 ] == hashes [ 1 ] && hashes [ 0 ] != 0, "and the same commands make the same world" );
+
+}
+
 void tests::patterns_tests ( suite& into ) {
 
 	into.add ( "patterns_place_trees", patterns_place_trees );
 	into.add ( "patterns_keep_overrides_through_changes", patterns_keep_overrides_through_changes );
 	into.add ( "patterns_revert_and_apply", patterns_revert_and_apply );
 	into.add ( "patterns_nest_and_vary", patterns_nest_and_vary );
+	into.add ( "patterns_spawn_while_the_world_runs", patterns_spawn_while_the_world_runs );
 
 }

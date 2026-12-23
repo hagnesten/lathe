@@ -14,6 +14,7 @@
 #include "os/time/clock/clock.h"
 #include "code/live/session/session.h"
 #include "world/assets/assets.h"
+#include "world/patterns/patterns.h"
 #include "world/binary/binary.h"
 #include "world/links/smoothing/smoothing.h"
 #include "stock/math/scalar/scalar.h"
@@ -43,6 +44,7 @@ bool play::play_start ( play_state& state, const world::world& authored, const s
 		return false;
 
 	world::assets_share ( authored, *state.in );
+	world::patterns_share ( authored, *state.in );
 
 	return true;
 

@@ -1,5 +1,7 @@
 #include "world/world/world.h"
 #include "world/rosters/rosters.h"
+#include "world/patterns/patterns.h"
+#include "stock/memory/allocator/allocator.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -33,6 +35,11 @@ void world::world_start ( world& into ) {
 }
 
 void world::world_release ( world& of ) {
+
+	if ( of.patterns )
+		stock::destroy ( of.patterns );
+
+	of.patterns = nullptr;
 
 	for ( world_companion& one : of.companions )
 		one.release ( one.state );

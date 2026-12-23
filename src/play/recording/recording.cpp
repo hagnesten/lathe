@@ -1,6 +1,7 @@
 #include "play/recording/recording.h"
 #include "os/files/files/files.h"
 #include "world/assets/assets.h"
+#include "world/patterns/patterns.h"
 #include "world/snapshots/snapshots.h"
 #include "world/resources/resources.h"
 #include "stock/math/scalar/scalar.h"
@@ -206,8 +207,12 @@ world::replay_check play::recording_check ( const world::world_replay& tape, con
 
 	}
 
-	if ( authored )
+	if ( authored ) {
+
 		world::assets_share ( *authored, *probe.in );
+		world::patterns_share ( *authored, *probe.in );
+
+	}
 
 	for ( int32_t t = 0; t < tape.hashes.count ( ); t++ ) {
 

@@ -6,8 +6,6 @@
 #include "world/patterns/patterns.h"
 #include "workshop/actions/actions.h"
 
-#define PATTERNING_EXTENSION ".pattern"
-
 namespace workshop {
 
 	struct pattern_source {

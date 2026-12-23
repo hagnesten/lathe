@@ -4,6 +4,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "world/assets/assets.h"
+#include "world/patterns/patterns.h"
 
 match::joined::~joined ( ) {
 
@@ -36,8 +37,12 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 
 	}
 
-	if ( game.authored )
+	if ( game.authored ) {
+
 		world::assets_share ( *game.authored, *of.play->in );
+		world::patterns_share ( *game.authored, *of.play->in );
+
+	}
 
 	if ( !net::client_side_open ( of.session, *of.play->in, of.play->plan, joining, wish.server, hub, now, why ) ) {
 

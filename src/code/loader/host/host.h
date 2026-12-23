@@ -214,6 +214,10 @@ namespace code {
 
 	lathe::entity module_create ( lathe::context* at, const int32_t* types, int32_t count );
 
+	lathe::entity module_place ( lathe::context* at, const char* pattern, const lathe::pattern_spot* where );
+
+	void module_stand ( world::command_list& into, const world::type_registry& types, world::entity which, const lathe::pattern_spot& where );
+
 	void module_destroy ( lathe::context* at, lathe::entity which );
 
 	void module_add ( lathe::context* at, lathe::entity which, int32_t type, const void* bytes, int32_t size );

@@ -1,5 +1,6 @@
 #include "world/commands/commands.h"
 #include "world/events/events.h"
+#include "world/patterns/patterns.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -47,6 +48,17 @@ world::entity world::commands_create ( command_list& into, const int32_t* types,
 	made.types_from = into.types.count ( );
 	made.types_count = count > 0 && types ? count : 0;
 	into.types.add ( types, made.types_count );
+
+	return fresh;
+
+}
+
+world::entity world::commands_place ( command_list& into, uint64_t pattern ) {
+
+	entity fresh = { into.fresh++, COMMANDS_FRESH };
+	command& made = commands_push ( into, command_kind::PLACE, fresh, TYPES_NONE );
+
+	commands_bytes ( into, made, &pattern, sizeof ( pattern ) );
 
 	return fresh;
 
@@ -154,7 +166,7 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 		entity target = one.target;
 		const uint8_t* bytes = one.data_size > 0 ? list.data.data ( ) + one.data_from : nullptr;
 
-		if ( one.kind != command_kind::CREATE && commands_fresh ( target ) )
+		if ( one.kind != command_kind::CREATE && one.kind != command_kind::PLACE && commands_fresh ( target ) )
 			target = target.index < static_cast < uint32_t > ( created [ at.list ].count ( ) ) ? created [ at.list ] [ static_cast < int32_t > ( target.index ) ] : entity ( );
 
 		switch ( one.kind ) {
@@ -164,6 +176,17 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 				created [ at.list ] [ static_cast < int32_t > ( target.index ) ] = world_create_with ( in, list.types.data ( ) + one.types_from, one.types_count );
 
 				break;
+
+			case command_kind::PLACE: {
+
+				uint64_t pattern = 0;
+
+				stock::bytes_copy ( &pattern, bytes, sizeof ( pattern ) );
+				created [ at.list ] [ static_cast < int32_t > ( target.index ) ] = patterns_spawn ( in, pattern );
+
+				break;
+
+			}
 
 			case command_kind::DESTROY:
 

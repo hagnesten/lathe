@@ -11,6 +11,7 @@ namespace world {
 	enum class command_kind : uint8_t {
 
 		CREATE,
+		PLACE,
 		DESTROY,
 		ADD,
 		REMOVE,
@@ -61,6 +62,8 @@ namespace world {
 	void commands_bytes ( command_list& into, command& made, const void* bytes, int32_t size );
 
 	entity commands_create ( command_list& into, const int32_t* types, int32_t count );
+
+	entity commands_place ( command_list& into, uint64_t pattern );
 
 	void commands_destroy ( command_list& into, entity which );
 

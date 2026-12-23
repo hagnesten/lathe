@@ -26,6 +26,8 @@ namespace tests {
 
 	void patterns_nest_and_vary ( check& report );
 
+	void patterns_spawn_while_the_world_runs ( check& report );
+
 	void patterns_tests ( suite& into );
 
 }

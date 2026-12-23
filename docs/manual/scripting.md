@@ -96,7 +96,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `parts` | A parameter of any system, for a game that [ships in parts](ship.md#parts): `fetch ( name )` gets a part from the web and may be called every frame, `state ( name )` says whether it is `ABSENT`, `COMING`, `READY` or `FAILED`, and `ready ( name )` whether it is there. `share ( name )` goes from 0 to 1, `got ( name )` and `size ( name )` are in bytes. `stop ( name )` stops a download, which keeps what it has, and lets a failed one be tried again. A server and the editor have every part from the start. |
 | `rows < type >` | A parameter of any system: the rows of a data table, read from a file of the game ([below](#data-tables)) |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |
-| `commands` | Deferred changes: `create < types... > ( )`, `destroy`, `add`, `remove`, `set` |
+| `commands` | Deferred changes: `create < types... > ( )`, `place ( pattern )`, `destroy`, `add`, `remove`, `set`; see [placing patterns](#placing-patterns-while-the-game-runs) |
 | `events < type >`, `emit < type >` | Reading last phase's events, and sending one |
 | `resource < type > ( context, write )` | A world resource |
 | `type_info`, `field_info`, `system_info`, `query_info`, `registry`, `engine` | Registration, and the table of engine calls |
@@ -252,6 +252,29 @@ From then on a `.hut` file is a model like any other. Import takes it, the Conte
 One function may read several endings, `importer ( picture, "dots", "dot2" )`. An ending the engine reads itself is refused when the code is built.
 
 Imports run on several threads at once and their results are kept, so an importer works from its file alone: no globals and no other files. Pictures are the exception, named by a mesh and read by the engine. Any change to the module's code imports its files again, since the engine cannot know which change matters. In a large project, give the importer a version, `importer ( model, "hut", version ( 2 ) )`: then its files are imported again only when that number changes.
+
+## Placing patterns while the game runs
+
+`commands::place` puts a copy of a [pattern](editor.md#patterns) into the running world, with everything under it, and gives back its top entity:
+
+```cpp
+[[lathe::system ( tick )]]
+void drop ( lathe::query < const lathe::position&, const crane& > cranes, lathe::commands make ) {
+
+	for ( auto [ at, one ] : cranes ) {
+
+		lathe::entity crate = make.place ( "patterns/crate.pattern", at.value );
+
+		make.add ( crate, falling { one.pull } );
+
+	}
+
+}
+```
+
+The name is the file's place in the game's folder. A place, a place and a turn (`vector3d`, `quaternion`), or a place and an angle in 2D (`vector2d`, `float`) go to the top entity; without one the copy stands where the pattern was saved. The copy is made with the system's other commands, so later commands of the same system can already change the entity, and the same tick makes the same entities in every run, replay and predicted tick. A copy made this way is ordinary entities: it is not tied to its file.
+
+Patterns are read when the game starts, so placing one opens no file. A name no pattern has places nothing and is reported in the log with the system that asked. Shipping packs every pattern in the game's folder and the files they name.
 
 ## Registering a module
 

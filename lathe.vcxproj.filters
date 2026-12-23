@@ -3010,6 +3010,9 @@
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\stocking">
+      <UniqueIdentifier>{B7F3D48F-F4CD-A5E2-BDC5-C8A7CD422E39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\strands">
       <UniqueIdentifier>{E382CD6E-3B30-9DF0-3894-A35984FBBE65}</UniqueIdentifier>
     </Filter>
@@ -8664,6 +8667,9 @@
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\stocking\stocking.cpp">
+      <Filter>src\play\stocking</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\strands\strands.cpp">
       <Filter>src\play\strands</Filter>
     </ClCompile>
@@ -14167,6 +14173,9 @@
     </ClInclude>
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\stocking\stocking.h">
+      <Filter>src\play\stocking</Filter>
     </ClInclude>
     <ClInclude Include="src\play\strands\strands.h">
       <Filter>src\play\strands</Filter>

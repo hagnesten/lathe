@@ -8,14 +8,24 @@
 #include "world/scenes/scenes.h"
 
 #define PATTERNS_NONE -1
+#define PATTERNS_EXTENSION ".pattern"
 
 namespace world {
+
+	struct pattern_part {
+
+		entity source;
+		stock::list < int32_t > types;
+
+	};
 
 	struct pattern_entry {
 
 		stock::text name;
 		uint64_t key = 0;
 		uint32_t scene = 0;
+		stock::list < pattern_part > parts;
+		int32_t root = 0;
 
 	};
 
@@ -59,6 +69,18 @@ namespace world {
 	entity patterns_root ( const pattern_library& library, const pattern_entry& entry );
 
 	entity patterns_place ( world& into, scene_set& set, uint32_t scene, const pattern_library& library, const char* name, stock::text& why );
+
+	void patterns_offer ( world& into, const stock::text& name, const stock::text& letters );
+
+	void patterns_share ( const world& from, world& into );
+
+	void patterns_build ( world& in );
+
+	void patterns_gather ( pattern_library& library );
+
+	const pattern_entry* patterns_ready ( const world& in, const char* name );
+
+	entity patterns_spawn ( world& into, uint64_t key );
 
 	bool patterns_tag ( const world& in, entity one, pattern_tag& out );
 

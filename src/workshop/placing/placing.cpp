@@ -125,7 +125,7 @@ bool workshop::placing_make ( action_context& at, const action_values& given, ac
 	const char* parent = given.get ( "parent" ) ? given.get ( "parent" ) : "none";
 	action_values passed;
 
-	if ( path.ends ( PATTERNING_EXTENSION ) )
+	if ( path.ends ( PATTERNS_EXTENSION ) )
 		return patterning_place ( at, given, out );
 
 	if ( !making_relative ( root, path, relative ) ) {
