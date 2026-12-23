@@ -45,6 +45,7 @@ namespace graphics {
 		float top = 0.0f;
 		float wide = 1.0f;
 		float high = 1.0f;
+		hull_shelf* hulls = nullptr;
 
 	};
 
@@ -78,7 +79,7 @@ namespace graphics {
 
 	bool sheaves_send ( sheaf_shelf& shelf, sheaf_slot& slot, gpu::device on, const sprite_sheaf& from );
 
-	void sheaves_window ( const sheaf_window& window, int32_t first, int32_t count, sprite_instance* into );
+	void sheaves_window ( const sheaf_window& window, const sprite_instance* from, int32_t first, int32_t count, uint8_t* into );
 
 	bool sheaves_upload ( sheaf_shelf& shelf, gpu::commands list );
 

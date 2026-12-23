@@ -32,7 +32,7 @@ int32_t graphics::sheaves_take ( sheaf_shelf& shelf, const sprite_sheaf& from, i
 	}
 
 	sheaf_slot& slot = shelf.slots [ oldest ];
-	bool follows = slot.stamp != 0 && slot.stamp == from.before && static_cast < int64_t > ( from.count ) * SPRITE_INSTANCE_BYTES <= slot.capacity;
+	bool follows = slot.stamp != 0 && slot.stamp == from.before && static_cast < int64_t > ( from.count ) * SPRITE_DRAWN_BYTES <= slot.capacity;
 
 	if ( !follows )
 		slot.pictures.clear ( );
@@ -48,7 +48,7 @@ int32_t graphics::sheaves_take ( sheaf_shelf& shelf, const sprite_sheaf& from, i
 
 bool graphics::sheaves_send ( sheaf_shelf& shelf, sheaf_slot& slot, gpu::device on, const sprite_sheaf& from ) {
 
-	int64_t whole = static_cast < int64_t > ( from.count ) * SPRITE_INSTANCE_BYTES;
+	int64_t whole = static_cast < int64_t > ( from.count ) * SPRITE_DRAWN_BYTES;
 	int32_t first = slot.send_first;
 	int32_t count = slot.send_count;
 
@@ -70,17 +70,27 @@ bool graphics::sheaves_send ( sheaf_shelf& shelf, sheaf_slot& slot, gpu::device 
 
 	}
 
-	slot.waiting = gpu::upload ( on, static_cast < int64_t > ( count ) * SPRITE_INSTANCE_BYTES );
+	slot.waiting = gpu::upload ( on, static_cast < int64_t > ( count ) * SPRITE_DRAWN_BYTES );
 
 	if ( !slot.buffer.value || !slot.waiting.write )
 		return false;
 
-	slot.waiting_at = static_cast < int64_t > ( first ) * SPRITE_INSTANCE_BYTES;
-	slot.waiting_bytes = static_cast < int64_t > ( count ) * SPRITE_INSTANCE_BYTES;
-	stock::bytes_copy ( slot.waiting.write, from.instances + first, slot.waiting_bytes );
+	slot.waiting_at = static_cast < int64_t > ( first ) * SPRITE_DRAWN_BYTES;
+	slot.waiting_bytes = static_cast < int64_t > ( count ) * SPRITE_DRAWN_BYTES;
+
+	const sprite_hull uncut;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		uint8_t* at = slot.waiting.write + static_cast < int64_t > ( i ) * SPRITE_DRAWN_BYTES;
+
+		stock::bytes_copy ( at, from.instances + first + i, SPRITE_INSTANCE_BYTES );
+		stock::bytes_copy ( at + SPRITE_INSTANCE_BYTES, uncut.corners, HULLS_BYTES );
+
+	}
 
 	for ( const sheaf_window& window : slot.windows )
-		sheaves_window ( window, first, count, reinterpret_cast < sprite_instance* > ( slot.waiting.write ) );
+		sheaves_window ( window, from.instances, first, count, slot.waiting.write );
 
 	shelf.sent += count;
 
@@ -88,17 +98,18 @@ bool graphics::sheaves_send ( sheaf_shelf& shelf, sheaf_slot& slot, gpu::device 
 
 }
 
-void graphics::sheaves_window ( const sheaf_window& window, int32_t first, int32_t count, sprite_instance* into ) {
+void graphics::sheaves_window ( const sheaf_window& window, const sprite_instance* from, int32_t first, int32_t count, uint8_t* into ) {
 
 	int32_t begin = stock::max ( window.first, first );
 	int32_t end = stock::min ( window.first + window.count, first + count );
 
-	if ( window.left == 0.0f && window.top == 0.0f && window.wide == 1.0f && window.high == 1.0f )
-		return;
-
 	for ( int32_t i = begin; i < end; i++ ) {
 
-		sprite_instance& one = into [ i - first ];
+		uint8_t* at = into + static_cast < int64_t > ( i - first ) * SPRITE_DRAWN_BYTES;
+		sprite_instance one = from [ i ];
+
+		if ( window.hulls )
+			stock::bytes_copy ( at + SPRITE_INSTANCE_BYTES, hulls_find ( *window.hulls, one.uv_low, one.uv_high ).corners, HULLS_BYTES );
 
 		uint16_t* corners [ 2 ] = { one.uv_low, one.uv_high };
 
@@ -108,6 +119,8 @@ void graphics::sheaves_window ( const sheaf_window& window, int32_t first, int32
 			corner [ 1 ] = static_cast < uint16_t > ( window.top * 65535.0f + static_cast < float > ( corner [ 1 ] ) * window.high + 0.5f );
 
 		}
+
+		stock::bytes_copy ( at, &one, SPRITE_INSTANCE_BYTES );
 
 	}
 

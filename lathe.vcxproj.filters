@@ -1546,6 +1546,9 @@
     <Filter Include="src\graphics\hazes">
       <UniqueIdentifier>{047DCB7F-939D-E2F3-BA2F-D5D7F6A7F45C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\hulls">
+      <UniqueIdentifier>{34645E6E-0D46-115C-485A-7209ACDCD164}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
     </Filter>
@@ -5158,6 +5161,9 @@
     <Filter Include="src\tests\holding_tests">
       <UniqueIdentifier>{881D7E2D-2C0D-AC4D-E36B-0781F77FE180}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\hulls_tests">
+      <UniqueIdentifier>{62226A04-ECCA-08BC-003B-8847BAA165DB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ifc_tests">
       <UniqueIdentifier>{05BABB4D-1B6A-E439-8DDB-3030A22A14DA}</UniqueIdentifier>
     </Filter>
@@ -8580,6 +8586,9 @@
     <ClCompile Include="src\graphics\hazes\hazes.cpp">
       <Filter>src\graphics\hazes</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\hulls\hulls.cpp">
+      <Filter>src\graphics\hulls</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
     </ClCompile>
@@ -11753,6 +11762,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp">
       <Filter>src\tests\holding_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\hulls_tests\hulls_tests.cpp">
+      <Filter>src\tests\hulls_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ifc_tests\ifc_tests.cpp">
       <Filter>src\tests\ifc_tests</Filter>
@@ -15224,6 +15236,9 @@
     <ClInclude Include="src\graphics\hazes\hazes.h">
       <Filter>src\graphics\hazes</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\hulls\hulls.h">
+      <Filter>src\graphics\hulls</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
     </ClInclude>
@@ -18508,6 +18523,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\holding_tests\holding_tests.h">
       <Filter>src\tests\holding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\hulls_tests\hulls_tests.h">
+      <Filter>src\tests\hulls_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ifc_tests\ifc_tests.h">
       <Filter>src\tests\ifc_tests</Filter>

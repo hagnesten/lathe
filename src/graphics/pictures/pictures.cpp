@@ -1,4 +1,5 @@
 #include "graphics/pictures/pictures.h"
+#include "graphics/sprites/sprites.h"
 #include "gpu/frames/frames.h"
 #include "image/decoding/decoding.h"
 #include "image/convert/convert.h"
@@ -185,6 +186,7 @@ int32_t graphics::pictures_live_pieces ( picture_cache& cache, gpu::device on, c
 	slot.width = width;
 	slot.height = height;
 	slot.live = true;
+	slot.hulls = hull_shelf ( );
 
 	if ( slot.spot.page >= 0 )
 		cache.layout++;
@@ -477,6 +479,10 @@ void graphics::pictures_settle ( picture_cache& cache, gpu::device on, picture_s
 
 	pages_give_back ( cache.shared, slot.spot );
 	cache.layout++;
+	slot.hulls = hull_shelf ( );
+
+	if ( !slot.failed && !slot.live )
+		hulls_mark ( slot.hulls, slot.pixels.data ( ), slot.width, slot.height );
 
 	if ( cache.shares && !slot.failed && !slot.live )
 		pages_take ( cache.shared, on, slot.width, slot.height, slot.spot );
@@ -495,6 +501,33 @@ void graphics::pictures_sharing ( picture_cache& cache, bool shares ) {
 		cache.layout++;
 
 	cache.shares = shares;
+
+}
+
+void graphics::pictures_cutting ( picture_cache& cache, bool cuts ) {
+
+	if ( cache.cuts != cuts )
+		cache.layout++;
+
+	cache.cuts = cuts;
+
+}
+
+graphics::sprite_hull graphics::pictures_hull ( picture_slot& slot, const float* window, bool flip_x, bool flip_y ) {
+
+	sprite one;
+	uint16_t low [ 2 ] = { };
+	uint16_t high [ 2 ] = { };
+
+	if ( slot.hulls.seen.empty ( ) )
+		return one.hull;
+
+	stock::bytes_copy ( one.source, window, sizeof ( one.source ) );
+	one.flip_x = flip_x;
+	one.flip_y = flip_y;
+	sprite_ends ( one, 1, 1, true, low, high );
+
+	return hulls_find ( slot.hulls, low, high );
 
 }
 

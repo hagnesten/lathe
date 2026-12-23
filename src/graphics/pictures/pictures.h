@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/containers/table/table.h"
 #include "stock/strings/text/text.h"
+#include "graphics/hulls/hulls.h"
 #include "graphics/pages/pages.h"
 #include "graphics/pieces/pieces.h"
 #include "graphics/sights/sights.h"
@@ -67,6 +68,7 @@ namespace graphics {
 		bool again = false;
 		int32_t cell = -1;
 		page_spot spot;
+		hull_shelf hulls;
 		bool live = false;
 		stock::list < live_piece > pieces;
 		picture_sight sight;
@@ -92,6 +94,7 @@ namespace graphics {
 		page_set shared;
 		int64_t layout = 0;
 		bool shares = true;
+		bool cuts = true;
 		int32_t textures = 0;
 		int32_t uploads = 0;
 		int64_t uploaded = 0;
@@ -155,6 +158,10 @@ namespace graphics {
 	bool pictures_paged ( const picture_cache& cache, const picture_slot& slot );
 
 	void pictures_sharing ( picture_cache& cache, bool shares );
+
+	void pictures_cutting ( picture_cache& cache, bool cuts );
+
+	sprite_hull pictures_hull ( picture_slot& slot, const float* window, bool flip_x, bool flip_y );
 
 	gpu::texture pictures_window ( const picture_cache& cache, const picture_slot& slot, const float* window, bool shared, float* source );
 

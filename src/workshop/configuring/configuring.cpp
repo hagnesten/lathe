@@ -17,7 +17,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	for ( const project_text& one : project_texts )
 		fields.add ( one.field ).letter ( ' ' );
 
-	fields.add ( "width height screen players compiler pictures tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints stencils picture_pages keep feed relay" );
+	fields.add ( "width height screen players compiler pictures tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints stencils picture_pages tight_sprites keep feed relay" );
 
 	for ( const net::rule_setting& one : net::rules_settings )
 		fields.letter ( ' ' ).add ( one.field );
@@ -68,7 +68,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 			.run = configuring_project,
 			.arguments = {
 				{ .name = "field", .kind = argument_kind::CHOICE, .tip = "The project setting to change", .required = true, .choices = fields.get ( ) },
-				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder (for cache a folder anywhere, such as a shared one, or lathe:// and the address of a cache server, for vault a folder or web address that large files are kept in, for host the web address of the folder players get parts from), a whole number of pixels, 1 to 4 for players, clang or lathe, plain, quick, good or best for pictures, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick, by_sound and picture_pages, a whole number or new for seed, the most joints posed a tick or 0 for posed_joints, the most stencils a 2D view draws for stencils, seconds for keep, component names with commas between them for feed, off, say or stop for a check, an address for relay, or a number for the network settings", .required = true }
+				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder (for cache a folder anywhere, such as a shared one, or lathe:// and the address of a cache server, for vault a folder or web address that large files are kept in, for host the web address of the folder players get parts from), a whole number of pixels, 1 to 4 for players, clang or lathe, plain, quick, good or best for pictures, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick, by_sound, picture_pages and tight_sprites, a whole number or new for seed, the most joints posed a tick or 0 for posed_joints, the most stencils a 2D view draws for stencils, seconds for keep, component names with commas between them for feed, off, say or stop for a check, an address for relay, or a number for the network settings", .required = true }
 			}
 		},
 		{

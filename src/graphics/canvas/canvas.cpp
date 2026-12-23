@@ -404,7 +404,9 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 	picture_slot& slot = paint.pictures.slots [ at ];
 	sprite one;
 
-	one.page = pictures_window ( paint.pictures, slot, window, paint.coat == COATS_NONE, one.source );
+	bool plain = paint.coat == COATS_NONE;
+
+	one.page = pictures_window ( paint.pictures, slot, window, plain, one.source );
 	one.position [ 0 ] = center [ 0 ];
 	one.position [ 1 ] = center [ 1 ];
 	one.size [ 0 ] = size [ 0 ];
@@ -412,6 +414,9 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 	one.angle = angle;
 	one.flip_x = flip_x;
 	one.flip_y = flip_y;
+
+	if ( plain && paint.pictures.cuts )
+		one.hull = pictures_hull ( slot, window, flip_x, flip_y );
 
 	for ( int32_t c = 0; c < 4; c++ )
 		one.tint [ c ] = tint [ c ];
@@ -437,18 +442,27 @@ void graphics::canvas_sheaf_windows ( canvas& paint, const sprite_sheaf& from, s
 		int32_t at = slot.pictures [ run.name ];
 		sheaf_window window;
 
-		if ( at < 0 || !pictures_paged ( paint.pictures, paint.pictures.slots [ at ] ) )
+		if ( at < 0 )
 			continue;
 
-		const picture_slot& shown = paint.pictures.slots [ at ];
+		picture_slot& shown = paint.pictures.slots [ at ];
+		bool paged = pictures_paged ( paint.pictures, shown );
 
 		window.first = run.first;
 		window.count = run.count;
-		window.left = static_cast < float > ( shown.spot.x + PAGES_EDGE ) / PAGES_SIDE;
-		window.top = static_cast < float > ( shown.spot.y + PAGES_EDGE ) / PAGES_SIDE;
-		window.wide = static_cast < float > ( shown.width ) / PAGES_SIDE;
-		window.high = static_cast < float > ( shown.height ) / PAGES_SIDE;
-		slot.windows.push ( window );
+		window.hulls = paint.pictures.cuts && !shown.hulls.seen.empty ( ) ? &shown.hulls : nullptr;
+
+		if ( paged ) {
+
+			window.left = static_cast < float > ( shown.spot.x + PAGES_EDGE ) / PAGES_SIDE;
+			window.top = static_cast < float > ( shown.spot.y + PAGES_EDGE ) / PAGES_SIDE;
+			window.wide = static_cast < float > ( shown.width ) / PAGES_SIDE;
+			window.high = static_cast < float > ( shown.height ) / PAGES_SIDE;
+
+		}
+
+		if ( paged || window.hulls )
+			slot.windows.push ( window );
 
 	}
 
@@ -526,6 +540,7 @@ bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const flo
 		made.first = runs [ i ].first;
 		made.count = runs [ i ].count;
 		made.crisp = runs [ i ].crisp;
+		made.cut = paint.pictures.cuts && shown.hulls.cut;
 
 		if ( follows ) {
 
@@ -534,6 +549,7 @@ bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const flo
 			if ( last.page.value == made.page.value && last.crisp == made.crisp && last.first + last.count == made.first ) {
 
 				last.count += made.count;
+				last.cut = last.cut || made.cut;
 
 				continue;
 
@@ -558,6 +574,8 @@ void graphics::canvas_normal_note ( canvas& paint, const sprite& placed, const c
 
 	sprite marked = placed;
 	bool has = false;
+
+	marked.hull = sprite_hull ( );
 
 	if ( normals && normals [ 0 ] ) {
 
@@ -2784,7 +2802,7 @@ bool graphics::canvas_items_draw ( canvas& paint, gpu::commands list, const stoc
 					if ( layer )
 						coarse_camera ( *layer, paint.width, paint.height, one.camera, moved );
 
-					fine = sprites_draw_kept ( one.crisp ? paint.crisp : paint.sprites, list, layer ? moved : one.camera, one.instances, one.page, one.first, one.count, cut );
+					fine = sprites_draw_kept ( one.crisp ? paint.crisp : paint.sprites, list, layer ? moved : one.camera, one.instances, one.page, one.first, one.count, one.cut, cut );
 
 				}
 

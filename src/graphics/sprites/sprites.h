@@ -7,11 +7,15 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "jobs/pool/pool.h"
+#include "graphics/hulls/hulls.h"
 #include "graphics/instances/instances.h"
 #include "graphics/stencils/stencils.h"
 
 #define SPRITE_DRAW_DATA 80
 #define SPRITE_INSTANCE_BYTES 32
+#define SPRITE_DRAWN_BYTES 48
+#define SPRITE_CORNERS 4
+#define SPRITE_CORNERS_CUT 8
 #define SPRITE_FILL_GRAIN 16384
 
 namespace graphics {
@@ -38,6 +42,7 @@ namespace graphics {
 		bool flip_y = false;
 		int32_t layer = 0;
 		float order = 0.0f;
+		sprite_hull hull;
 
 	};
 
@@ -92,6 +97,7 @@ namespace graphics {
 		bool y_down = false;
 		sprite_sorting sorting = sprite_sorting::SUBMISSION;
 		bool keyed_by_order = false;
+		bool cut = false;
 		jobs::pool* workers = nullptr;
 		int32_t draws = 0;
 		stock::text problem;
@@ -110,6 +116,8 @@ namespace graphics {
 
 	uint64_t sprite_sort_key ( const sprite& one, bool by_order );
 
+	void sprite_ends ( const sprite& one, int32_t page_width, int32_t page_height, bool y_down, uint16_t* uv_low, uint16_t* uv_high );
+
 	void sprite_instance_fill ( const sprite& one, int32_t page_width, int32_t page_height, bool y_down, sprite_instance& into );
 
 	gpu::bind_set sprites_page_set ( sprite_drawer& drawer, gpu::texture page );
@@ -126,7 +134,7 @@ namespace graphics {
 
 	bool sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count, const stencil_cut* cut = nullptr );
 
-	bool sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count, const stencil_cut* cut = nullptr );
+	bool sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count, bool cornered, const stencil_cut* cut = nullptr );
 
 	void sprites_camera_pixels ( int32_t width, int32_t height, bool y_down, float* camera );
 

@@ -60,7 +60,7 @@ bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.stencils == plain.stencils && with.picture_pages == plain.picture_pages && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most && with.keep == plain.keep;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.stencils == plain.stencils && with.picture_pages == plain.picture_pages && with.tight_sprites == plain.tight_sprites && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most && with.keep == plain.keep;
 
 }
 
@@ -179,6 +179,13 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 		if ( !with.picture_pages ) {
 
 			stock::lines_word ( out, "picture_pages" );
+			stock::lines_integer ( out, 0 );
+
+		}
+
+		if ( !with.tight_sprites ) {
+
+			stock::lines_word ( out, "tight_sprites" );
 			stock::lines_integer ( out, 0 );
 
 		}
@@ -417,6 +424,10 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.picture_pages = value->integer == 1;
 
+		} else if ( stock::lines_word_is ( document, line, at, "tight_sprites" ) && whole && ( value->integer == 0 || value->integer == 1 ) ) {
+
+			out.tight_sprites = value->integer == 1;
+
 		} else if ( stock::lines_word_is ( document, line, at, "changes" ) && whole ) {
 
 			out.moments.most = static_cast < int32_t > ( value->integer );
@@ -439,7 +450,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 		} else {
 
-			why = stock::text ( "simulation knows rate, catch_up, changes, seed, posed_joints and stencils as whole numbers, speed, smooth, sub_tick, by_sound and picture_pages as 0 or 1, and keep in seconds" );
+			why = stock::text ( "simulation knows rate, catch_up, changes, seed, posed_joints and stencils as whole numbers, speed, smooth, sub_tick, by_sound, picture_pages and tight_sprites as 0 or 1, and keep in seconds" );
 
 			return false;
 
@@ -453,7 +464,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "stencils" || field == "picture_pages" || field == "keep";
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "stencils" || field == "picture_pages" || field == "tight_sprites" || field == "keep";
 
 }
 
@@ -464,7 +475,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 	double real = 0.0;
 	bool counted = stock::scan_number ( value.get ( ), value.size ( ), whole ).fine;
 
-	if ( field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "picture_pages" ) {
+	if ( field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "picture_pages" || field == "tight_sprites" ) {
 
 		if ( !( value == "on" ) && !( value == "off" ) ) {
 
@@ -474,7 +485,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 		}
 
-		( field == "smooth" ? into.smooth : field == "by_sound" ? into.by_sound : field == "picture_pages" ? into.picture_pages : into.moments.on ) = value == "on";
+		( field == "smooth" ? into.smooth : field == "by_sound" ? into.by_sound : field == "picture_pages" ? into.picture_pages : field == "tight_sprites" ? into.tight_sprites : into.moments.on ) = value == "on";
 
 		return true;
 
@@ -532,7 +543,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints, stencils, picture_pages and keep" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints, stencils, picture_pages, tight_sprites and keep" );
 
 		return false;
 

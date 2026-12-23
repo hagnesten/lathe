@@ -209,6 +209,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	state.lineup.stencils_most = state.time.stencils;
 	state.lineup.picture_pages = state.time.picture_pages;
+	state.lineup.tight_sprites = state.time.tight_sprites;
 	state.lineup.told.clear ( );
 	state.playing = true;
 	state.paused = false;
@@ -861,8 +862,12 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	}
 
-	if ( host.output.lineup )
-		graphics::pictures_sharing ( paint.pictures, static_cast < const lineup_shelf* > ( host.output.lineup )->picture_pages );
+	if ( const lineup_shelf* shelf = static_cast < const lineup_shelf* > ( host.output.lineup ) ) {
+
+		graphics::pictures_sharing ( paint.pictures, shelf->picture_pages );
+		graphics::pictures_cutting ( paint.pictures, shelf->tight_sprites );
+
+	}
 
 	if ( host.output.films )
 		screening_show ( *static_cast < screening_state* > ( host.output.films ), in, paint );

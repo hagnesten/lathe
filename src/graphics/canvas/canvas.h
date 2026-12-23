@@ -179,6 +179,7 @@ namespace graphics {
 		int32_t first = 0;
 		int32_t count = 0;
 		bool crisp = false;
+		bool cut = false;
 		float camera [ 16 ] = { };
 
 	};

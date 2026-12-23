@@ -18,6 +18,10 @@ constinit const char* const graphics::sprite_shader_source =
 	"\tfloat2 uv_low;\n"
 	"\tfloat2 uv_high;\n"
 	"\tfloat4 tint;\n"
+	"\tfloat4 hull_top;\n"
+	"\tfloat4 hull_upper;\n"
+	"\tfloat4 hull_lower;\n"
+	"\tfloat4 hull_bottom;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform sprite_camera {\n"
@@ -36,7 +40,8 @@ constinit const char* const graphics::sprite_shader_source =
 	"\n"
 	"vertex sprite_to_pixel sprite_vertex ( sprite_instance from, uint corner_index : vertex_index ) {\n"
 	"\tsprite_to_pixel out;\n"
-	"\tfloat2 corner = float2 ( float ( corner_index & 1u ), float ( ( corner_index >> 1u ) & 1u ) );\n"
+	"\tfloat4 across = corner_index < 2u ? from.hull_top : corner_index < 4u ? from.hull_upper : corner_index < 6u ? from.hull_lower : from.hull_bottom;\n"
+	"\tfloat2 corner = ( corner_index & 1u ) == 0u ? across.xy : across.zw;\n"
 	"\tfloat2 local = ( corner - 0.5 ) * from.size;\n"
 	"\tfloat c = cos ( from.angle );\n"
 	"\tfloat s = sin ( from.angle );\n"
@@ -105,7 +110,7 @@ bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::forma
 		desc.layouts [ i ] = drawer.layouts [ i ];
 
 	desc.draw_data_size = SPRITE_DRAW_DATA;
-	desc.streams [ 0 ].stride = SPRITE_INSTANCE_BYTES;
+	desc.streams [ 0 ].stride = SPRITE_DRAWN_BYTES;
 	desc.streams [ 0 ].per_instance = true;
 	desc.stream_count = 1;
 	desc.attributes [ 0 ] = gpu::vertex_attribute { 0, 0, gpu::vertex_format::FLOAT2, 0 };
@@ -114,7 +119,11 @@ bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::forma
 	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::UNORM16X2, 20 };
 	desc.attributes [ 4 ] = gpu::vertex_attribute { 4, 0, gpu::vertex_format::UNORM16X2, 24 };
 	desc.attributes [ 5 ] = gpu::vertex_attribute { 5, 0, gpu::vertex_format::UNORM8X4, 28 };
-	desc.attribute_count = 6;
+	desc.attributes [ 6 ] = gpu::vertex_attribute { 6, 0, gpu::vertex_format::UNORM8X4, 32 };
+	desc.attributes [ 7 ] = gpu::vertex_attribute { 7, 0, gpu::vertex_format::UNORM8X4, 36 };
+	desc.attributes [ 8 ] = gpu::vertex_attribute { 8, 0, gpu::vertex_format::UNORM8X4, 40 };
+	desc.attributes [ 9 ] = gpu::vertex_attribute { 9, 0, gpu::vertex_format::UNORM8X4, 44 };
+	desc.attribute_count = 10;
 	desc.shape = gpu::topology::TRIANGLE_STRIP;
 	desc.colors [ 0 ] = target;
 	desc.blends [ 0 ] = blend ? *blend : gpu::blend_alpha ( );
@@ -161,6 +170,7 @@ void graphics::sprites_add ( sprite_drawer& drawer, const sprite& one ) {
 	if ( drawer.requests.empty ( ) )
 		drawer.keyed_by_order = by_order;
 
+	drawer.cut = drawer.cut || one.hull.cut;
 	drawer.requests.push ( one );
 	drawer.keys.push ( sprite_sort_key ( one, drawer.keyed_by_order ) );
 	drawer.page_values.push ( one.page.value );
@@ -174,6 +184,7 @@ void graphics::sprites_clear ( sprite_drawer& drawer ) {
 	drawer.page_values.clear ( );
 	drawer.sorted.clear ( );
 	drawer.batches.clear ( );
+	drawer.cut = false;
 
 }
 
@@ -242,7 +253,7 @@ uint64_t graphics::sprite_sort_key ( const sprite& one, bool by_order ) {
 
 }
 
-void graphics::sprite_instance_fill ( const sprite& one, int32_t page_width, int32_t page_height, bool y_down, sprite_instance& into ) {
+void graphics::sprite_ends ( const sprite& one, int32_t page_width, int32_t page_height, bool y_down, uint16_t* uv_low, uint16_t* uv_high ) {
 
 	float source [ 4 ] = { one.source [ 0 ], one.source [ 1 ], one.source [ 2 ], one.source [ 3 ] };
 
@@ -263,8 +274,20 @@ void graphics::sprite_instance_fill ( const sprite& one, int32_t page_width, int
 	float bottom = ( source [ 1 ] + source [ 3 ] ) / height;
 	float low [ 2 ] = { one.flip_x ? right : left, ( y_down != one.flip_y ) ? top : bottom };
 	float high [ 2 ] = { one.flip_x ? left : right, ( y_down != one.flip_y ) ? bottom : top };
-	float offset [ 2 ] = { ( 0.5f - one.pivot [ 0 ] ) * one.size [ 0 ], ( 0.5f - one.pivot [ 1 ] ) * one.size [ 1 ] };
 	auto unorm16 = [ ] ( float value ) { return static_cast < uint16_t > ( stock::min ( stock::max ( value, 0.0f ), 1.0f ) * 65535.0f + 0.5f ); };
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		uv_low [ i ] = unorm16 ( low [ i ] );
+		uv_high [ i ] = unorm16 ( high [ i ] );
+
+	}
+
+}
+
+void graphics::sprite_instance_fill ( const sprite& one, int32_t page_width, int32_t page_height, bool y_down, sprite_instance& into ) {
+
+	float offset [ 2 ] = { ( 0.5f - one.pivot [ 0 ] ) * one.size [ 0 ], ( 0.5f - one.pivot [ 1 ] ) * one.size [ 1 ] };
 
 	if ( one.angle == 0.0f || ( offset [ 0 ] == 0.0f && offset [ 1 ] == 0.0f ) ) {
 
@@ -280,16 +303,11 @@ void graphics::sprite_instance_fill ( const sprite& one, int32_t page_width, int
 		into.center [ 1 ] = one.position [ 1 ] + offset [ 0 ] * s + offset [ 1 ] * c;
 
 	}
+
 	into.size [ 0 ] = one.size [ 0 ];
 	into.size [ 1 ] = one.size [ 1 ];
 	into.angle = one.angle;
-
-	for ( int32_t i = 0; i < 2; i++ ) {
-
-		into.uv_low [ i ] = unorm16 ( low [ i ] );
-		into.uv_high [ i ] = unorm16 ( high [ i ] );
-
-	}
+	sprite_ends ( one, page_width, page_height, y_down, into.uv_low, into.uv_high );
 
 	for ( int32_t i = 0; i < 4; i++ )
 		into.tint [ i ] = static_cast < uint8_t > ( stock::min ( stock::max ( one.tint [ i ], 0.0f ), 1.0f ) * 255.0f + 0.5f );
@@ -340,8 +358,15 @@ void graphics::sprites_fill_range ( sprite_drawer& drawer, const sprite_batch& b
 	const sprite* requests = drawer.requests.data ( );
 	const int32_t* order = drawer.sorted.data ( );
 
-	for ( int32_t i = begin; i < end; i++ )
-		sprite_instance_fill ( requests [ order [ i ] ], batch.width, batch.height, drawer.y_down, *reinterpret_cast < sprite_instance* > ( into + static_cast < int64_t > ( i ) * SPRITE_INSTANCE_BYTES ) );
+	for ( int32_t i = begin; i < end; i++ ) {
+
+		const sprite& one = requests [ order [ i ] ];
+		uint8_t* at = into + static_cast < int64_t > ( i ) * SPRITE_DRAWN_BYTES;
+
+		sprite_instance_fill ( one, batch.width, batch.height, drawer.y_down, *reinterpret_cast < sprite_instance* > ( at ) );
+		stock::bytes_copy ( at + SPRITE_INSTANCE_BYTES, one.hull.corners, HULLS_BYTES );
+
+	}
 
 }
 
@@ -382,7 +407,7 @@ bool graphics::sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, co
 
 		gpu::bind_set set = sprites_page_set ( drawer, batch.page );
 
-		fine = fine && set.value && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, high - low, 0, low );
+		fine = fine && set.value && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, drawer.cut ? SPRITE_CORNERS_CUT : SPRITE_CORNERS, high - low, 0, low );
 		drawer.draws++;
 
 	}
@@ -391,13 +416,13 @@ bool graphics::sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, co
 
 }
 
-bool graphics::sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count, const stencil_cut* cut ) {
+bool graphics::sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count, bool cornered, const stencil_cut* cut ) {
 
 	gpu::bind_set set = sprites_page_set ( drawer, page );
 
 	drawer.draws++;
 
-	return set.value && sprites_set ( drawer, list, camera, cut ) && gpu::vertices_set ( list, 0, instances, 0 ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, count, 0, first );
+	return set.value && sprites_set ( drawer, list, camera, cut ) && gpu::vertices_set ( list, 0, instances, 0 ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, cornered ? SPRITE_CORNERS_CUT : SPRITE_CORNERS, count, 0, first );
 
 }
 
@@ -411,7 +436,7 @@ bool graphics::sprites_prepare ( sprite_drawer& drawer ) {
 		return true;
 
 	int64_t offset = 0;
-	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( count ) * SPRITE_INSTANCE_BYTES, offset );
+	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( count ) * SPRITE_DRAWN_BYTES, offset );
 
 	if ( !into )
 		return false;

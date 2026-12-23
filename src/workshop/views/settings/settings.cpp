@@ -664,6 +664,12 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 		wanted = stock::text ( game.time.picture_pages ? "project_set field=picture_pages value=off" : "project_set field=picture_pages value=on" );
 
 	gui::end ( ui );
+	views_settings_row ( made, "tight sprites row", "Tight sprites", "Leave the clear parts around a sprite undrawn" );
+
+	if ( gui::check ( ui, "tight sprites", game.time.tight_sprites ) )
+		wanted = stock::text ( game.time.tight_sprites ? "project_set field=tight_sprites value=off" : "project_set field=tight_sprites value=on" );
+
+	gui::end ( ui );
 	views_settings_text ( made, "keep row", "Keep assets", "Seconds a dropped asset stays loaded", stock::text ( keep.get ( ) ), "keep", false, wanted );
 	views_settings_intros ( made, game, wanted );
 	gui::label ( ui, "Shared files", gui::tone::TEXT );

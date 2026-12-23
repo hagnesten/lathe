@@ -45,6 +45,7 @@ namespace play {
 		int32_t posed_joints = 0;
 		int32_t stencils = STENCILING_MOST;
 		bool picture_pages = true;
+		bool tight_sprites = true;
 		input::moment_rules moments;
 		double keep = TIMING_KEEP;
 		stock::list < system_rule > rules;

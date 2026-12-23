@@ -146,6 +146,7 @@ namespace play {
 		stock::list < lineup_state > parts;
 		int32_t stencils_most = STENCILING_MOST;
 		bool picture_pages = true;
+		bool tight_sprites = true;
 		stock::list < world::entity > told;
 
 	};
