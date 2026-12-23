@@ -308,6 +308,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	if ( ( given.marks.flags & READ_ANY_COPY ) || ( given.is_inline && !t.module.symbols [ t.variables [ index ].symbol ].local ) )
 		t.module.symbols [ t.variables [ index ].symbol ].shared = true;
 
+	if ( given.marks.flags & ( READ_ANY_COPY | READ_USED ) )
+		t.module.symbols [ t.variables [ index ].symbol ].kept = true;
+
 	if ( !defining )
 		return;
 

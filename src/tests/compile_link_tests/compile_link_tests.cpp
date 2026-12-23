@@ -495,7 +495,7 @@ void tests::link_lets_files_share_one_copy ( check& report ) {
 	stock::list < code::coff_object > objects;
 	int32_t weak = 0;
 
-	first.add ( shared ).add ( "int first ( ) {\n\tshape one;\n\tany++;\n\treturn forced ( 1 );\n}\n" );
+	first.add ( shared ).add ( "int first ( ) {\n\tshape one;\n\tshape* volatile kept = &one;\n\tany++;\n\treturn forced ( 1 );\n}\n" );
 	second.add ( shared ).add ( "int first ( );\nint main ( ) {\n\tshape one;\n\tint before = first ( );\n\treturn before * 10 + forced ( 1 );\n}\n" );
 
 	if ( !link_compile ( first.get ( ), "first.cpp", objects.emplace ( ), report, os::system_now ( ) ) || !link_compile ( second.get ( ), "second.cpp", objects.emplace ( ), report, os::system_now ( ) ) )

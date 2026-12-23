@@ -481,6 +481,7 @@ int32_t code::statics_thread_support ( translation& t ) {
 
 		directory = statics_support_symbol ( t, STATICS_TLS_OWN_USED, ir_symbol_kind::READ_ONLY, nullptr, STATICS_TLS_DIRECTORY_SIZE, 8 );
 		statics_replaceable ( t, STATICS_TLS_USED, directory );
+		t.module.symbols [ directory ].kept = true;
 
 		const int32_t targets [ 4 ] = { start, end, index, callbacks };
 

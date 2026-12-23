@@ -52,6 +52,8 @@ namespace code {
 
 	void templated_instantiate_class ( translation& t, int32_t record_index );
 
+	void templated_keep_variable ( translation& t, int32_t variable_index );
+
 	void templated_instantiate_variable ( translation& t, const declarator& named );
 
 	void templated_instantiation ( translation& t );

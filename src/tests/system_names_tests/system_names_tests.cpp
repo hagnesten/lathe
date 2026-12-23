@@ -174,10 +174,40 @@ void tests::system_names_keep_constraints_apart ( check& report ) {
 
 }
 
+void tests::objects_leave_out_what_nothing_uses ( check& report ) {
+
+	const char* letters = R"(
+		template < class T > struct box { static constexpr int unread = 1; static inline int read = 2; static int whole; };
+		template < class T > int box < T >::whole = 3;
+		template struct box < char >;
+		inline int spare = 4; inline int wanted = 5; static int alone = 6; static int near = 7; const int fixed = 8;
+		__attribute__ ( ( used ) ) static int watched = 9;
+		inline int* aimed = &wanted;
+		box < int > one;
+		int** use ( ) { near++; box < int >::read++; return &aimed; }
+	)";
+	const char* names = "_ZN3boxIcE4readE _ZN3boxIcE5wholeE _ZN3boxIcE6unreadE _ZN3boxIiE4readE wanted aimed one _Z3usev";
+	code::coff_object made;
+	stock::writer extra;
+
+	system_names_compare ( letters, names, report );
+
+	if ( !system_names_compile ( letters, made, report ) )
+		return;
+
+	for ( const code::coff_symbol& one : made.symbols )
+		if ( one.name == "spare" || one.name == "_ZN3boxIiE6unreadE" || one.name == "_ZN3boxIiE5wholeE" || one.name.starts ( "alone" ) || one.name.starts ( "fixed" ) )
+			extra.add ( one.name ).letter ( ' ' );
+
+	report.expect ( extra.empty ( ), extra.get ( ) );
+
+}
+
 void tests::system_names_tests ( suite& into ) {
 
 	into.add ( "system_names_of_types_and_members", system_names_of_types_and_members );
 	into.add ( "system_names_of_templates_and_literals", system_names_of_templates_and_literals );
 	into.add ( "system_names_keep_constraints_apart", system_names_keep_constraints_apart );
+	into.add ( "objects_leave_out_what_nothing_uses", objects_leave_out_what_nothing_uses );
 
 }

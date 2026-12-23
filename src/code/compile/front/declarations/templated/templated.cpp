@@ -605,7 +605,18 @@ void code::templated_instantiate_class ( translation& t, int32_t record_index ) 
 
 	for ( int32_t i = 0; i < variables; i++ )
 		if ( t.variables [ i ].scope == t.records [ record_index ].members )
-			statics_start ( t, i );
+			templated_keep_variable ( t, i );
+
+}
+
+void code::templated_keep_variable ( translation& t, int32_t variable_index ) {
+
+	int32_t symbol = t.variables [ variable_index ].symbol;
+
+	if ( symbol >= 0 )
+		t.module.symbols [ symbol ].kept = true;
+
+	statics_start ( t, variable_index );
 
 }
 
@@ -614,7 +625,7 @@ void code::templated_instantiate_variable ( translation& t, const declarator& na
 	int32_t found = named.scope >= 0 ? scopes_find_here ( t, named.scope, named.name ) : -1;
 
 	if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::VARIABLE )
-		statics_start ( t, t.symbols [ found ].entity );
+		templated_keep_variable ( t, t.symbols [ found ].entity );
 
 }
 

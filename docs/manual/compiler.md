@@ -384,6 +384,10 @@ A function with landing pads gets a language handler in its unwind information (
 
 Every object for Linux carries `.eh_frame`: for each function, how to find its caller's frame and saved registers from any instruction, measured from `rsp`, or from `rbp` in a function that changes its stack. A function with landing pads also has a table in `.gcc_except_table`: every stretch of code with the landing pad an exception leads to there, or none, and for each landing pad the types it takes in order. The unwinder hands a landing pad the exception in `rax` and the number of the type in `rdx`; a short block per landing pad stores both in the slot the rest of the function reads them from. Lathe's own linker leaves these sections out of the programs it makes.
 
+### What an object leaves out
+
+Inline functions, instances of templates and `static` functions and variables that nothing in the unit reaches are not written to the object. `__attribute__ ( ( used ) )`, `__declspec ( selectany )`, a section of its own and explicit instantiation keep them.
+
 ### Stack cookies
 
 A function with an array on its stack stores `__security_cookie` xor `rsp` below its locals in the prologue and checks it in every epilogue; a mismatch ends the process at once with `int 0x29` (fast fail, stack cookie code). `link/memory` gives the cookie a value that changes with the load address.

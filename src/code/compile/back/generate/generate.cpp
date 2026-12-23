@@ -175,6 +175,7 @@ bool code::generate_unit ( ir_module& module, generated_unit& out, stock::writer
 		int32_t function_index = module.symbols [ symbol ].function;
 
 		generate_reach ( module.symbols [ symbol ].fallback, reached, seen );
+		generate_reach ( module.symbols [ symbol ].follows, reached, seen );
 
 		for ( const ir_relocation& moved : module.symbols [ symbol ].relocations )
 			generate_reach ( moved.symbol, reached, seen );
@@ -206,13 +207,17 @@ bool code::generate_unit ( ir_module& module, generated_unit& out, stock::writer
 
 	}
 
+	for ( int32_t s = 0; s < module.symbols.count ( ); s++ )
+		if ( module.symbols [ s ].kind != ir_symbol_kind::FUNCTION && ( s >= seen.count ( ) || !seen [ s ] ) )
+			module.symbols [ s ].defined = false;
+
 	return true;
 
 }
 
 bool code::generate_starts ( const ir_symbol& one ) {
 
-	return one.defined && ( one.kind != ir_symbol_kind::FUNCTION || one.exported || one.kept || !( one.shared || one.local ) );
+	return one.defined && ( one.exported || one.kept || !one.section.empty ( ) || !( one.shared || one.local ) );
 
 }
 

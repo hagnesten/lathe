@@ -15,6 +15,8 @@ namespace tests {
 
 	void system_names_keep_constraints_apart ( check& report );
 
+	void objects_leave_out_what_nothing_uses ( check& report );
+
 	void system_names_tests ( suite& into );
 
 }
