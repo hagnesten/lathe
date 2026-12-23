@@ -218,6 +218,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::material_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::material_2d, file, .asset = TYPES_ASSET_MATERIAL, .tip = "The .material file whose color, glow and code change how the entity is drawn" ),
+		ROWS_FIELD ( lathe::material_2d, own, .tip = "Four numbers of this entity alone, for the code of its material to read" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::glow_2d > [ ] = {
 
 		ROWS_FIELD ( lathe::glow_2d, color, .color = true, .tip = "The light it gives off, times its own colors" ),

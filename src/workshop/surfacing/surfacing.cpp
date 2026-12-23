@@ -84,7 +84,7 @@ void workshop::surfacing_register ( action_registry& registry ) {
 		{
 			.name = "material_use",
 			.title = "Use material",
-			.description = "Puts a material on an entity's mesh or model. It is one step.",
+			.description = "Puts a material on an entity's mesh or model, or on what it draws in 2D. It is one step.",
 			.keywords = "material apply assign mesh model entity",
 			.needs = edits | ACTION_NEEDS_STOPPED,
 			.run = surfacing_use,
@@ -362,6 +362,18 @@ bool workshop::surfacing_from ( action_context& at, const action_values& given, 
 
 }
 
+bool workshop::surfacing_flat ( const world::world& in, world::entity one ) {
+
+	const int32_t drawn [ 6 ] = { in.types.shape_2d, in.types.sprite_2d, in.types.tile_map_2d, in.types.grains_2d, in.types.ribbon_2d, in.types.material_2d };
+
+	for ( int32_t type : drawn )
+		if ( world::world_has ( in, one, type ) )
+			return !world::world_has ( in, one, in.types.flat_3d );
+
+	return false;
+
+}
+
 bool workshop::surfacing_use ( action_context& at, const action_values& given, action_result& out ) {
 
 	surfacing_edit edit;
@@ -369,7 +381,9 @@ bool workshop::surfacing_use ( action_context& at, const action_values& given, a
 	if ( !surfacing_open ( at, given, edit, out.message ) )
 		return false;
 
-	if ( !journal_set ( *at.doc, actions_id ( given.get ( "id" ) ), "material_3d.file", actions_quoted ( edit.path ).get ( ) ) ) {
+	uint64_t id = actions_id ( given.get ( "id" ) );
+
+	if ( !journal_set ( *at.doc, id, surfacing_flat ( *at.doc->in, journal_entity ( *at.doc, id ) ) ? "material_2d.file" : "material_3d.file", actions_quoted ( edit.path ).get ( ) ) ) {
 
 		out.message = at.doc->problem;
 

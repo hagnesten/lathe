@@ -49,6 +49,8 @@ namespace code {
 
 	void screen_cut ( void* given, int32_t stencil, bool outside, float edge );
 
+	void screen_coat ( void* given, const graphics::coat_wish* wish );
+
 	bool screen_coarse_open ( void* given, float x, float y, float step, int32_t across, int32_t down );
 
 	void screen_coarse_close ( void* given );

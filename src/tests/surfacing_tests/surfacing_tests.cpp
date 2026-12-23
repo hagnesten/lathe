@@ -88,6 +88,12 @@ void tests::surfacing_actions_edit_the_file_and_undo ( check& report ) {
 
 	workshop::shell_act ( made.made, stock::writer ( ).add ( "material_use id=@" ).natural ( cube ).add ( " path=wet.material" ).take ( ).get ( ) );
 	report.expect ( !made.made.status_wrong && made.made.status == "it wears wet.material" && journal_text ( made.bench ).find ( "material_3d.file \"wet.material\"" ) >= 0, made.made.status.get ( ) );
+
+	uint64_t flat = workshop::journal_create ( made.bench.doc );
+
+	workshop::journal_set ( made.bench.doc, flat, "shape_2d.color", "1 1 1 1" );
+	workshop::shell_act ( made.made, stock::writer ( ).add ( "material_use id=@" ).natural ( flat ).add ( " path=wet.material" ).take ( ).get ( ) );
+	report.expect ( !made.made.status_wrong && journal_text ( made.bench ).find ( "material_2d.file \"wet.material\"" ) >= 0, "a 2D shape wears it as a 2D material" );
 	mixing_bench_close ( made );
 
 }

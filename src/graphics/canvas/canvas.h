@@ -41,6 +41,7 @@
 #include "graphics/flooding/flooding.h"
 #include "graphics/stencils/stencils.h"
 #include "graphics/coarse/coarse.h"
+#include "graphics/coats/coats.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -198,6 +199,7 @@ namespace graphics {
 		int32_t count = 0;
 		int32_t clip [ 4 ] = { 0, 0, 0, 0 };
 		int32_t cut = STENCIL_NONE;
+		int32_t coat = COATS_NONE;
 
 	};
 
@@ -263,6 +265,9 @@ namespace graphics {
 		stock::list < canvas_cut > cuts;
 		int32_t cut = STENCIL_NONE;
 		bool stenciling = false;
+		coat_shelf coats;
+		int32_t coat = COATS_NONE;
+		bool coats_tried = false;
 		sprite_drawer laid;
 		bool laid_tried = false;
 		bool laid_ready = false;
@@ -453,6 +458,12 @@ namespace graphics {
 	void canvas_transform_push ( canvas& paint, const float* affine );
 
 	void canvas_transform_pop ( canvas& paint );
+
+	bool canvas_coats_start ( canvas& paint );
+
+	void canvas_coat ( canvas& paint, const coat_wish* wish );
+
+	bool canvas_coat_shape ( canvas& paint, const shape& placed );
 
 	bool canvas_stencil_open ( canvas& paint );
 

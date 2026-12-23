@@ -130,6 +130,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( paint.flood_ready )
 		flooding_end ( paint.flood );
 
+	if ( paint.coats_tried )
+		coats_end ( paint.coats );
+
 	if ( paint.skins_ready ) {
 
 		fans_end ( paint.skins );
@@ -175,6 +178,8 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	paint.cuts.clear ( );
 	paint.cut = STENCIL_NONE;
 	paint.stenciling = false;
+	paint.coats.uses.clear ( );
+	paint.coat = COATS_NONE;
 	sprites_clear ( paint.laid );
 	paint.coarse.clear ( );
 	paint.coarse_items.clear ( );
@@ -212,6 +217,7 @@ void graphics::canvas_note ( canvas& paint, canvas_kind kind, int32_t first, int
 	if ( count <= 0 )
 		return;
 
+	int32_t coat = kind == canvas_kind::SPRITE || kind == canvas_kind::CRISP || kind == canvas_kind::MESH ? paint.coat : COATS_NONE;
 	const int32_t* clip = paint.clips [ paint.clip_depth - 1 ];
 	stock::list < canvas_item >& into = paint.stenciling ? paint.stencil_items : paint.coarsing ? paint.coarse_items : paint.items;
 	int32_t start = paint.stenciling ? paint.stencils.back ( ).first : paint.coarsing ? paint.coarse.back ( ).first : 0;
@@ -223,7 +229,7 @@ void graphics::canvas_note ( canvas& paint, canvas_kind kind, int32_t first, int
 		canvas_item& last = into.back ( );
 		bool same_clip = last.clip [ 0 ] == clip [ 0 ] && last.clip [ 1 ] == clip [ 1 ] && last.clip [ 2 ] == clip [ 2 ] && last.clip [ 3 ] == clip [ 3 ];
 
-		if ( last.kind == kind && same_clip && last.cut == paint.cut && last.first + last.count == first ) {
+		if ( last.kind == kind && same_clip && last.cut == paint.cut && last.coat == coat && last.first + last.count == first ) {
 
 			last.count += count;
 
@@ -239,6 +245,7 @@ void graphics::canvas_note ( canvas& paint, canvas_kind kind, int32_t first, int
 	made.first = first;
 	made.count = count;
 	made.cut = paint.cut;
+	made.coat = coat;
 
 	for ( int32_t i = 0; i < 4; i++ )
 		made.clip [ i ] = clip [ i ];
@@ -289,6 +296,9 @@ void graphics::canvas_shape ( canvas& paint, const shape& one ) {
 
 	placed.layer = 0;
 	placed.order = 0.0f;
+
+	if ( paint.coat >= 0 && canvas_coat_shape ( paint, placed ) )
+		return;
 
 	int32_t first = paint.shapes.requests.count ( );
 
@@ -696,6 +706,21 @@ bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
 
 	bool fine = ( !wish.skins || canvas_skins_start ( paint ) ) && ( !wish.lights || canvas_lights_start ( paint ) ) && ( !wish.stencils || canvas_stencils_start ( paint ) ) && ( !wish.coarse || canvas_coarse_start ( paint ) );
 
+	if ( !wish.coats.empty ( ) && canvas_coats_start ( paint ) ) {
+
+		for ( const stock::text& one : wish.coats ) {
+
+			const coat_look& look = paint.coats.looks [ coats_find ( paint.coats, one.get ( ) ) ];
+			bool adding = look.look.blend == models::material_blend::ADD;
+
+			for ( int32_t i = 0; !look.failed && i < ( wish.stencils ? 4 : 2 ); i++ )
+				if ( paint.coats.codes [ look.code ].pixel.value )
+					coats_pipeline ( paint.coats, paint.coats.codes [ look.code ], ( i % 2 == 0 ? paint.sprites : paint.crisp ).gate.plain, i >= 2, adding );
+
+		}
+
+	}
+
 	if ( wish.samples.empty ( ) || !canvas_scenes_start ( paint, sampling_fit ( paint.on, wish.samples [ 0 ] ) ) )
 		return fine && wish.samples.empty ( );
 
@@ -843,6 +868,9 @@ int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 
 	int32_t done = pictures_reload ( paint.pictures, paint.on, path ) + texels_reload ( paint.texels, path );
 
+	if ( paint.coats_tried )
+		done += coats_reload ( paint.coats, path );
+
 	if ( paint.meshes_tried ) {
 
 		paint.meshes.content_root = paint.content_root;
@@ -863,6 +891,9 @@ void graphics::canvas_picture_feed ( canvas& paint, const stock::text& path, int
 }
 
 void graphics::canvas_material ( canvas& paint, stock::name path, const models::material& look ) {
+
+	if ( paint.coats_tried )
+		coats_show ( paint.coats, path.get ( ), look );
 
 	if ( !paint.meshes_tried )
 		return;
@@ -1033,11 +1064,12 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 	bool pictures = pictures_upload ( paint.pictures, paint.on, list );
 	bool sheaves = sheaves_upload ( paint.sheaves, list );
 	bool scenes = canvas_scenes_render ( paint, list );
+	bool coats = !paint.coats_tried || coats_upload ( paint.coats, list );
 	bool stencils = canvas_stencils_render ( paint, list );
 	bool coarse = canvas_coarse_render ( paint, list );
 	bool lights = canvas_lights_render ( paint, list );
 
-	return letters && pictures && sheaves && scenes && stencils && coarse && lights;
+	return letters && pictures && sheaves && scenes && coats && stencils && coarse && lights;
 
 }
 
@@ -2347,6 +2379,8 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		if ( !everything && paint.frame - one.used < STENCIL_IDLE )
 			continue;
 
+		coats_forget ( paint.coats, one.picture );
+
 		for ( stencil_gate* gate : gates )
 			stencils_forget ( *gate, paint.on, one.picture );
 
@@ -2404,6 +2438,83 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		gpu::timing_want ( paint.on, false, why, gpu::timing_asker::SCALING );
 
 	}
+
+}
+
+bool graphics::canvas_coats_start ( canvas& paint ) {
+
+	if ( !paint.coats_tried ) {
+
+		paint.coats_tried = true;
+
+		if ( !coats_begin ( paint.coats, paint.on ) )
+			paint.problem = paint.coats.problem;
+
+	}
+
+	paint.coats.root = paint.content_root;
+
+	return paint.coats.repeat.value != 0;
+
+}
+
+void graphics::canvas_coat ( canvas& paint, const coat_wish* wish ) {
+
+	paint.coat = COATS_NONE;
+
+	if ( !wish || !canvas_coats_start ( paint ) )
+		return;
+
+	paint.coat = coats_use ( paint.coats, *wish, paint.transforms [ paint.transform_depth - 1 ] );
+
+	if ( paint.coat < 0 && !paint.coats.problem.empty ( ) )
+		paint.problem = paint.coats.problem;
+
+}
+
+bool graphics::canvas_coat_shape ( canvas& paint, const shape& placed ) {
+
+	if ( ( placed.kind != shape_kind::BOX && placed.kind != shape_kind::ELLIPSE ) || placed.outline > 0.0f || placed.radius > 0.0f )
+		return false;
+
+	coat_use use = paint.coats.uses [ paint.coat ];
+	const stock::text& own = paint.coats.looks [ use.look ].look.pictures [ 0 ];
+	int32_t at = own.empty ( ) ? -1 : pictures_full ( paint.pictures, paint.on, own, paint.content_root );
+	int32_t before = paint.coat;
+	sprite one;
+
+	if ( at < 0 )
+		at = pictures_made ( paint.pictures, paint.on, stock::text ( LIGHTING_WHITE_KEY ), 1, lighting_white );
+
+	if ( at < 0 )
+		return false;
+
+	const picture_slot& slot = paint.pictures.slots [ at ];
+
+	use.form = placed.kind == shape_kind::ELLIPSE ? coat_form::ROUND : coat_form::BOX;
+	one.page = slot.texture;
+	one.angle = placed.angle;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		one.position [ i ] = placed.center [ i ];
+		one.size [ i ] = placed.size [ i ] + COATS_GROWN;
+
+	}
+
+	for ( int32_t c = 0; c < 4; c++ )
+		one.tint [ c ] = placed.color [ c ];
+
+	paint.coat = paint.coats.uses.count ( );
+	paint.coats.uses.push ( use );
+
+	int32_t first = paint.sprites.requests.count ( );
+
+	sprites_add ( paint.sprites, one );
+	canvas_note ( paint, canvas_kind::SPRITE, first, 1 );
+	paint.coat = before;
+
+	return true;
 
 }
 
@@ -2559,6 +2670,16 @@ bool graphics::canvas_items_draw ( canvas& paint, gpu::commands list, const stoc
 
 		gpu::scissor_set ( list, clip [ 0 ], clip [ 1 ], clip [ 2 ], clip [ 3 ] );
 
+		if ( item.coat >= 0 && ( item.kind == canvas_kind::SPRITE || item.kind == canvas_kind::CRISP ) ) {
+
+			bool crisp = item.kind == canvas_kind::CRISP;
+
+			fine = coats_sprites ( paint.coats, crisp ? paint.crisp : paint.sprites, list, camera, item.first, item.count, crisp, paint.coats.uses [ item.coat ], cut, layer );
+
+			continue;
+
+		}
+
 		switch ( item.kind ) {
 
 			case canvas_kind::SHAPE: fine = shapes_draw_span ( paint.shapes, list, camera, step, step, item.first, item.count, cut ); break;
@@ -2574,7 +2695,9 @@ bool graphics::canvas_items_draw ( canvas& paint, gpu::commands list, const stoc
 
 					const canvas_run& run = paint.runs [ r ];
 
-					fine = fans_draw_span ( run.crisp ? paint.skins_crisp : paint.skins, list, camera, run.page, run.first, run.count, cut );
+					fan_drawer& skin = run.crisp ? paint.skins_crisp : paint.skins;
+
+					fine = item.coat >= 0 ? coats_fan ( paint.coats, skin, list, camera, run.page, run.first, run.count, run.crisp, paint.coats.uses [ item.coat ], cut, layer ) : fans_draw_span ( skin, list, camera, run.page, run.first, run.count, cut );
 
 				}
 

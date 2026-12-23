@@ -62,6 +62,8 @@ namespace workshop {
 
 	bool surfacing_from ( action_context& at, const action_values& given, action_result& out );
 
+	bool surfacing_flat ( const world::world& in, world::entity one );
+
 	bool surfacing_use ( action_context& at, const action_values& given, action_result& out );
 
 	bool surfacing_show ( action_context& at, const action_values& given, action_result& out );

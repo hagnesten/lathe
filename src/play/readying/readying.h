@@ -10,12 +10,15 @@
 
 #define READYING_SCENE ".scene"
 #define READYING_FILTER " filter_3d.file \""
+#define READYING_COAT " material_2d.file \""
 
 namespace play {
 
 	void readying_files ( const stock::text& root, stock::list < stock::text >& out );
 
 	bool readying_holds ( world::world& in, int32_t type );
+
+	void readying_coat ( const stock::text& path, graphics::ready_wish& out );
 
 	void readying_world ( world::world& in, graphics::ready_wish& out );
 

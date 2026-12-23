@@ -7,11 +7,12 @@
 #include "stock/threading/atomic/atomic.h"
 #include "world/world/world.h"
 #include "graphics/sheaves/sheaves.h"
+#include "models/materials/materials.h"
 #include "play/drawing/drawing.h"
 #include "play/stenciling/stenciling.h"
 
 #define LINEUP_KINDS 5
-#define LINEUP_ALSO 5
+#define LINEUP_ALSO 6
 #define LINEUP_TILES 1
 #define LINEUP_SPRITE 2
 #define LINEUP_GRAINS 3
@@ -37,6 +38,9 @@ namespace play {
 		bool seen = false;
 		bool gone = false;
 		stenciling_by cut;
+		bool coated = false;
+		world::store_handle coat;
+		float own [ 4 ] = { };
 
 	};
 
@@ -85,6 +89,7 @@ namespace play {
 		int32_t count = 0;
 		int32_t stencil = -1;
 		bool outside = false;
+		int32_t coated = -1;
 
 	};
 
@@ -119,6 +124,8 @@ namespace play {
 		int32_t first_gone = 0;
 		bool spans_changed = false;
 		bool normals = false;
+		bool coats = false;
+		stock::list < models::material_shared > shared;
 		bool held_blending = false;
 		lineup_work work;
 		stock::list < code::module_picture > cells;
@@ -166,6 +173,10 @@ namespace play {
 	void lineup_dirty ( lineup_state& state, int32_t low, int32_t high );
 
 	lineup_way lineup_way_of ( const lineup_item& item );
+
+	void lineup_coat ( const world::world& in, lineup_item& item );
+
+	bool lineup_coat_same ( const lineup_item& a, const lineup_item& b );
 
 	void lineup_stencils ( lineup_state& state, const world::world& in );
 

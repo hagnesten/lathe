@@ -171,6 +171,11 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 	lineup_follows ( kept.frame, frame, affine );
 
+	kept.shared.clear ( );
+
+	if ( kept.coats )
+		drawing_shared_gather ( in, kept.shared );
+
 	drawing_stencils ( in, output, frame, kept, stencils_most );
 
 	bool coarse = drawing_coarse ( output, frame );
@@ -180,7 +185,9 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 		if ( output.cut )
 			output.cut ( output.given, span.stencil >= 0 ? kept.stencil_places [ span.stencil ] : -1, span.outside, span.stencil >= 0 ? stenciling_edge ( in, kept.stencils [ span.stencil ] ) : 0.0f );
 
-		if ( span.way == lineup_way::SPRITES && sheaves ) {
+		drawing_coat ( in, output, frame, kept, span.coated );
+
+		if ( span.way == lineup_way::SPRITES && sheaves && span.coated < 0 ) {
 
 			output.sheaf ( output.given, lineup_sheaf ( kept ), affine, kept.runs.data ( ) + span.first, span.count );
 
@@ -204,6 +211,8 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 	if ( output.cut )
 		output.cut ( output.given, -1, false, 0.0f );
+
+	drawing_coat ( in, output, frame, kept, -1 );
 
 	stock::list < lathe::shape > ropes;
 	graphics::flat_lighting lighting;
@@ -293,9 +302,15 @@ void play::drawing_stencils ( world::world& in, const code::module_output& outpu
 
 		if ( k < most && output.stencil_open && output.stencil_close && output.stencil_open ( output.given ) ) {
 
-			for ( int32_t i : kept.stencil_items )
-				if ( kept.items [ i ].drawn.one == one )
-					drawing_flat_item ( in, output, frame, kept, i );
+			for ( int32_t i : kept.stencil_items ) {
+
+				if ( !( kept.items [ i ].drawn.one == one ) )
+					continue;
+
+				drawing_coat ( in, output, frame, kept, kept.items [ i ].coated ? i : -1 );
+				drawing_flat_item ( in, output, frame, kept, i );
+
+			}
 
 			place = output.stencil_close ( output.given );
 
@@ -304,6 +319,48 @@ void play::drawing_stencils ( world::world& in, const code::module_output& outpu
 		kept.stencil_places.push ( place );
 
 	}
+
+}
+
+bool play::drawing_coat_of ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, graphics::coat_wish& out ) {
+
+	lathe::material_2d from;
+	world::store_handle file;
+
+	if ( !world::cells_read ( in, one, in.types.material_2d, from ) || !( frame.scale > 0.0f ) )
+		return false;
+
+	stock::bytes_copy ( &file, &from.file, sizeof ( file ) );
+	stock::bytes_copy ( out.own, &from.own, sizeof ( out.own ) );
+	out.path = world::store_text ( in.data, file );
+	out.scale = frame.scale;
+	out.across [ 0 ] = static_cast < float > ( frame.x - static_cast < double > ( ( frame.left + frame.width * 0.5f ) / frame.scale ) );
+	out.across [ 1 ] = static_cast < float > ( frame.y + static_cast < double > ( ( frame.top + frame.height * 0.5f ) / frame.scale ) );
+	out.depth = static_cast < float > ( placed.position.z );
+	out.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
+
+	return out.path && out.path [ 0 ];
+
+}
+
+void play::drawing_coat ( const world::world& in, const code::module_output& output, const drawing_frame& frame, const lineup_state& kept, int32_t i ) {
+
+	if ( !output.coat )
+		return;
+
+	if ( i < 0 ) {
+
+		output.coat ( output.given, nullptr );
+
+		return;
+
+	}
+
+	graphics::coat_wish wish;
+
+	wish.shared = kept.shared.data ( );
+	wish.shared_count = kept.shared.count ( );
+	output.coat ( output.given, drawing_coat_of ( in, kept.items [ i ].drawn.one, kept.items [ i ].drawn.placed, frame, wish ) ? &wish : nullptr );
 
 }
 

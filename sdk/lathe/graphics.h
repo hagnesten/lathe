@@ -640,6 +640,13 @@ namespace lathe {
 
 	};
 
+	struct material_2d {
+
+		text file;
+		vector4 own;
+
+	};
+
 	enum grid_2d_kind : uint32_t {
 
 		GRID_2D_SQUARE = 0,

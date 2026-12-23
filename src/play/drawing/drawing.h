@@ -129,6 +129,10 @@ namespace play {
 
 	void drawing_tell_stencils ( const world::system_context& context, const code::module_output& output, lineup_shelf& shelf );
 
+	bool drawing_coat_of ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, graphics::coat_wish& out );
+
+	void drawing_coat ( const world::world& in, const code::module_output& output, const drawing_frame& frame, const lineup_state& kept, int32_t i );
+
 	void drawing_flat_item ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept, int32_t i );
 
 	void drawing_pictures ( const world::world& in, const code::module_output& output, const lineup_state& kept, const drawing_frame& frame, int32_t first, int32_t count );

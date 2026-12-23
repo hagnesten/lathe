@@ -40,6 +40,13 @@ bool play::readying_holds ( world::world& in, int32_t type ) {
 
 }
 
+void play::readying_coat ( const stock::text& path, graphics::ready_wish& out ) {
+
+	if ( !path.empty ( ) && out.coats.find ( path ) < 0 )
+		out.coats.push ( path );
+
+}
+
 void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 	world::query_walk walk;
@@ -126,6 +133,21 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 	out.skins = out.skins || readying_holds ( in, in.types.skin_2d );
 	out.stencils = out.stencils || readying_holds ( in, in.types.cut_2d );
 
+	for ( world::query_walk worn; world::query_each ( in, in.types.material_2d, worn, chunk ); ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::material_2d coat;
+			world::store_handle file;
+
+			world::cells_read ( in, chunk.ids [ r ], in.types.material_2d, coat );
+			stock::bytes_copy ( &file, &coat.file, sizeof ( file ) );
+			readying_coat ( stock::text ( world::store_text ( in.data, file ) ), out );
+
+		}
+
+	}
+
 	for ( world::query_walk flat; world::query_each ( in, in.types.camera_2d, flat, chunk ); ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
@@ -171,6 +193,18 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 	}
 	out.stencils = out.stencils || words.find ( " cut_2d" ) >= 0;
 	out.coarse = out.coarse || words.find ( " camera_2d.coarse true" ) >= 0;
+
+	stock::text mark ( READYING_COAT );
+
+	for ( int32_t at = words.find ( READYING_COAT ); at >= 0; at = words.find ( READYING_COAT, at + 1 ) ) {
+
+		int32_t first = at + mark.size ( );
+		int32_t end = words.find ( "\"", first );
+
+		if ( end > first )
+			readying_coat ( words.part ( first, end - first ), out );
+
+	}
 
 }
 

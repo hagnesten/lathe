@@ -18,6 +18,7 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.stencil_open = screen_stencil_open;
 	out.stencil_close = screen_stencil_close;
 	out.cut = screen_cut;
+	out.coat = screen_coat;
 	out.coarse_open = screen_coarse_open;
 	out.coarse_close = screen_coarse_close;
 	out.lights = screen_lights;
@@ -114,6 +115,15 @@ void code::screen_cut ( void* given, int32_t stencil, bool outside, float edge )
 
 	if ( screen.paint )
 		graphics::canvas_cut_by ( *screen.paint, stencil, outside, edge );
+
+}
+
+void code::screen_coat ( void* given, const graphics::coat_wish* wish ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_coat ( *screen.paint, wish );
 
 }
 

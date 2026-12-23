@@ -1489,6 +1489,9 @@
     <Filter Include="src\graphics\details">
       <UniqueIdentifier>{956DE9F0-9857-E57A-D2E2-9BC4D73F0C4F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\coats">
+      <UniqueIdentifier>{774840FA-DA33-565B-6DE5-8D386C387AB4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\encoding">
       <UniqueIdentifier>{4B13880D-6B93-2761-8167-6298C7B66993}</UniqueIdentifier>
     </Filter>
@@ -4713,6 +4716,9 @@
     </Filter>
     <Filter Include="src\tests\coarsening_tests">
       <UniqueIdentifier>{9CF8179E-DDAC-32FC-C55B-CFDCCD5D4CB8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\coats_tests">
+      <UniqueIdentifier>{4A97E476-89A7-C8DC-6554-8516B2AD0993}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
@@ -8511,6 +8517,9 @@
     <ClCompile Include="src\graphics\details\details.cpp">
       <Filter>src\graphics\details</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\coats\coats.cpp">
+      <Filter>src\graphics\coats</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\encoding\encoding.cpp">
       <Filter>src\graphics\encoding</Filter>
     </ClCompile>
@@ -11297,6 +11306,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\coarsening_tests\coarsening_tests.cpp">
       <Filter>src\tests\coarsening_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\coats_tests\coats_tests.cpp">
+      <Filter>src\tests\coats_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
@@ -15143,6 +15155,9 @@
     <ClInclude Include="src\graphics\details\details.h">
       <Filter>src\graphics\details</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\coats\coats.h">
+      <Filter>src\graphics\coats</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\encoding\encoding.h">
       <Filter>src\graphics\encoding</Filter>
     </ClInclude>
@@ -18040,6 +18055,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\coarsening_tests\coarsening_tests.h">
       <Filter>src\tests\coarsening_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\coats_tests\coats_tests.h">
+      <Filter>src\tests\coats_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>

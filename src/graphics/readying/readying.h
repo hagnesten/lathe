@@ -15,6 +15,7 @@ namespace graphics {
 	struct ready_wish {
 
 		stock::list < stock::text > materials;
+		stock::list < stock::text > coats;
 		stock::list < int32_t > samples;
 		stock::list < stock::text > filters;
 		bool liquids = false;

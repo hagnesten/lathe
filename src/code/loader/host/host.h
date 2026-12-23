@@ -21,6 +21,8 @@ namespace graphics {
 
 	struct sheaf_run;
 
+	struct coat_wish;
+
 }
 
 #define HOST_BLOCK_ALIGN 16
@@ -103,6 +105,7 @@ namespace code {
 		bool ( *stencil_open ) ( void* given ) = nullptr;
 		int32_t ( *stencil_close ) ( void* given ) = nullptr;
 		void ( *cut ) ( void* given, int32_t stencil, bool outside, float edge ) = nullptr;
+		void ( *coat ) ( void* given, const graphics::coat_wish* wish ) = nullptr;
 		bool ( *coarse_open ) ( void* given, float x, float y, float step, int32_t across, int32_t down ) = nullptr;
 		void ( *coarse_close ) ( void* given ) = nullptr;
 		void* listener = nullptr;

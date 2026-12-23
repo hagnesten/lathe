@@ -646,9 +646,17 @@ void workshop::views_scene_art ( const shell& made, const world::world& in, worl
 
 	world::placed_transform placed = play::drawing_place ( in, one );
 	lathe::shape_2d look;
+	graphics::coat_wish wish;
 
-	if ( views_bones_art ( made, in, one, paint, x, y, width, height ) )
+	graphics::canvas_coat ( paint, play::drawing_coat_of ( in, one, placed, views_scene_view_frame ( made, x, y, width, height ), wish ) ? &wish : nullptr );
+
+	if ( views_bones_art ( made, in, one, paint, x, y, width, height ) ) {
+
+		graphics::canvas_coat ( paint, nullptr );
+
 		return;
+
+	}
 
 	if ( world::cells_read ( in, one, in.types.shape_2d, look ) ) {
 
@@ -665,6 +673,7 @@ void workshop::views_scene_art ( const shell& made, const world::world& in, worl
 	}
 
 	views_scene_pictures ( made, in, one, placed, paint, x, y, width, height );
+	graphics::canvas_coat ( paint, nullptr );
 
 }
 

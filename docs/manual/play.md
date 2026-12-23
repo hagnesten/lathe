@@ -152,6 +152,8 @@ A view draws at most 16 stencils, or as many as `stencils` in the [simulation se
 
 The 2D scene view shows the cut as well, and a click passes through what is cut away. The Stencils cut button at its top, or `scene_cuts shown=off`, shows the art whole instead. A stencil that is not `shown` is there as its outline.
 
+A `material_2d` paints any of these with a material's own code; see [materials.md](materials.md#materials-in-2d).
+
 ### How it is drawn
 
 The sorted list of shapes and sprites is kept from frame to frame. A frame looks again only at entities stored together with one that was written to, sorts only those whose depth or id changed, and sends the graphics card only the sprites that look different, so a scene that holds still costs almost nothing however many sprites it has, and a moving camera adds nothing. Neighbors in the drawing order that share a picture and `smooth` are drawn in one call; sprites taking turns between pictures at one depth need one call each, so put them on one sheet or on depths of their own. When a scene has 2D lights and any sprite in it has `normals`, every sprite is sent each frame instead.

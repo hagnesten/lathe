@@ -1,5 +1,6 @@
 #include "play/lineup/lineup.h"
 #include "play/framing/framing.h"
+#include "world/cells/cells.h"
 #include "animation/skins/skins.h"
 #include "world/links/smoothing/smoothing.h"
 #include "world/links/transforms/transforms.h"
@@ -110,7 +111,7 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 
 	if ( !mine.known ) {
 
-		const int32_t also [ LINEUP_ALSO ] = { in.types.scene_entry, in.types.order_2d, in.types.stretch_2d, in.types.stencil_2d, in.types.cut_2d };
+		const int32_t also [ LINEUP_ALSO ] = { in.types.scene_entry, in.types.order_2d, in.types.stretch_2d, in.types.stencil_2d, in.types.cut_2d, in.types.material_2d };
 		const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d, in.types.grains_2d, in.types.ribbon_2d };
 		bool flat = world::table_column_of ( rows, in.types.flat_3d ) != TABLE_NO_COLUMN;
 
@@ -226,6 +227,7 @@ void play::lineup_row ( lineup_state& state, const world::world& in, int32_t kin
 	item.name = at >= 0 ? state.items [ at ].name : LINEUP_NAMELESS;
 	item.cut = stenciling_of ( in, one );
 	item.stencil = stenciling_read ( in, one, item.seen );
+	lineup_coat ( in, item );
 	state.work.placed++;
 
 	if ( kind == LINEUP_SPRITE && !lineup_picture ( state, in, item, made.shown ) )
@@ -252,7 +254,7 @@ void play::lineup_row ( lineup_state& state, const world::world& in, int32_t kin
 
 	}
 
-	state.spans_changed = state.spans_changed || old.name != item.name || old.crisp != item.crisp || old.bent != item.bent || old.stretched != item.stretched || old.normals != item.normals || old.stencil != item.stencil || old.seen != item.seen || old.cut.outside != item.cut.outside || !( old.cut.stencil == item.cut.stencil );
+	state.spans_changed = state.spans_changed || old.name != item.name || old.crisp != item.crisp || old.bent != item.bent || old.stretched != item.stretched || old.normals != item.normals || old.stencil != item.stencil || old.seen != item.seen || old.cut.outside != item.cut.outside || !( old.cut.stencil == item.cut.stencil ) || !lineup_coat_same ( old, item );
 
 	if ( !stock::bytes_equal ( &state.shown [ at ], &made.shown, sizeof ( graphics::sprite_instance ) ) )
 		lineup_dirty ( state, at, at + 1 );
@@ -420,6 +422,30 @@ play::lineup_way play::lineup_way_of ( const lineup_item& item ) {
 
 }
 
+void play::lineup_coat ( const world::world& in, lineup_item& item ) {
+
+	lathe::material_2d from;
+
+	item.coated = world::cells_read ( in, item.drawn.one, in.types.material_2d, from );
+
+	if ( !item.coated )
+		return;
+
+	stock::bytes_copy ( &item.coat, &from.file, sizeof ( item.coat ) );
+	stock::bytes_copy ( item.own, &from.own, sizeof ( item.own ) );
+
+	const char* path = world::store_text ( in.data, item.coat );
+
+	item.coated = path && path [ 0 ];
+
+}
+
+bool play::lineup_coat_same ( const lineup_item& a, const lineup_item& b ) {
+
+	return a.coated == b.coated && ( !a.coated || ( stock::bytes_equal ( &a.coat, &b.coat, sizeof ( a.coat ) ) && stock::bytes_equal ( a.own, b.own, sizeof ( a.own ) ) && a.drawn.placed.position.z == b.drawn.placed.position.z ) );
+
+}
+
 void play::lineup_stencils ( lineup_state& state, const world::world& in ) {
 
 	stock::list < world::entity > path;
@@ -449,6 +475,7 @@ void play::lineup_spans ( lineup_state& state, const world::world& in ) {
 	state.spans.clear ( );
 	state.runs.clear ( );
 	state.normals = false;
+	state.coats = false;
 	lineup_stencils ( state, in );
 
 	for ( int32_t i = 0; i < state.items.count ( ); i++ ) {
@@ -462,9 +489,10 @@ void play::lineup_spans ( lineup_state& state, const world::world& in ) {
 		int32_t cut = item.cut.stencil.valid ( ) ? state.stencils.find ( item.cut.stencil ) : -1;
 
 		state.normals = state.normals || item.normals;
+		state.coats = state.coats || item.coated;
 
-		if ( state.spans.empty ( ) || state.spans.back ( ).way != way || state.spans.back ( ).stencil != cut || ( cut >= 0 && state.spans.back ( ).outside != item.cut.outside ) || ( way != lineup_way::SPRITES && state.spans.back ( ).first + state.spans.back ( ).count != i ) )
-			state.spans.push ( lineup_span { way, way == lineup_way::SPRITES ? state.runs.count ( ) : i, 0, cut, cut >= 0 && item.cut.outside } );
+		if ( state.spans.empty ( ) || state.spans.back ( ).way != way || state.spans.back ( ).stencil != cut || ( state.spans.back ( ).coated >= 0 ) != item.coated || ( item.coated && !lineup_coat_same ( state.items [ state.spans.back ( ).coated ], item ) ) || ( cut >= 0 && state.spans.back ( ).outside != item.cut.outside ) || ( way != lineup_way::SPRITES && state.spans.back ( ).first + state.spans.back ( ).count != i ) )
+			state.spans.push ( lineup_span { way, way == lineup_way::SPRITES ? state.runs.count ( ) : i, 0, cut, cut >= 0 && item.cut.outside, item.coated ? i : -1 } );
 
 		lineup_span& span = state.spans.back ( );
 

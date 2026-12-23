@@ -422,6 +422,26 @@ A `values_3d` beside the `material_3d` of a mesh or model changes up to four num
 
 Here `name_1` is `glow`, typed in the inspector. A number uses the value's `x`. Fields are held in their range. `coat`, `cloth`, `through`, `soft`, `soft_spread`, `stretch` and `glass` can only be changed where the material has them above 0, and choices, pictures and layers cannot be; a name that does not fit is told of in the Console. Things with the same values are drawn together. An entity with a `finish_3d` keeps its finish and leaves the values out.
 
+## Materials in 2D
+
+Add a `material_2d` to a shape, a sprite, a tile map, grains or a `ribbon_2d` and set its `file`, and the same `.material` files work in 2D: the material's `color` multiplies the entity's, its `glow` is added, and its code or graph paints every pixel. A few lines make water ripple, a hit flash white or a ghost dissolve:
+
+```
+[material] uniform ripple { float strong; }
+
+surface paint ( surface made, surface_place at ) {
+	float2 moved = at.uv + float2 ( sin ( at.world.y * 8.0 + at.time * 3.0 ) * ripple.strong, 0.0 );
+	made.color = surface_picture ( moved );
+	return made;
+}
+```
+
+`surface_picture` reads the entity's own picture at another place, and in 3D the material's. In 2D `at.world` is the place in the scene, with the entity's depth as its third number, and `at.own` holds the four numbers of `material_2d.own`. A sprite on a sheet has its frame in the picture's own coordinates, so a place moved far enough shows the frame beside it.
+
+There is no light from all around in 2D, so `metal`, `rough`, bumps, coats and layers change nothing by themselves; 2D lights fall on the result as on any sprite. `cutout` cuts holes, `blend add` adds light, and anything else blends by its opacity. A sprite keeps its own picture, and a plain shape shows the material's `picture`, with `tiling` and `offset`. Each run of neighbors with one material and the same `own` is one draw call, and drawing it asks for a call apart from the plain sprites around it.
+
+**Use on selected** in the Material view and `material_use` give a 2D entity a `material_2d`.
+
 ## Values shared by the whole scene
 
 A material can follow numbers the scene holds. Add a `shared_value` to any entity, give it a one-word `name` and a `value`, and write that name after the numbers of a field or of a `set` line:
