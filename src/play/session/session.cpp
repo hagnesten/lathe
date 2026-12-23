@@ -300,7 +300,7 @@ void play::play_controls_read ( play_state& state, const input::device_frame* no
 
 	input::moments_state ( held, held.changes.window_start + held.changes.window_length, ended );
 	input::actions_context ( state.controls, state.player, state.stage.styled.steer.blocks.get ( ), state.stage.screens.empty ( ) );
-	input::actions_sample ( state.controls, state.player, ended );
+	input::actions_sample ( state.controls, state.player, ended, held.changes.window_start + held.changes.window_length );
 	play_apply_presses ( state );
 	play_apply_holds ( state );
 	input::actions_fill ( state.controls, state.player, given );
@@ -534,7 +534,6 @@ void play::play_apply_holds ( play_state& state ) {
 		value.pressed = value.pressed || !one.started;
 		value.held = true;
 		value.released = false;
-		value.raw = true;
 		value.forced = true;
 		value.x = one.x;
 		value.y = one.y;

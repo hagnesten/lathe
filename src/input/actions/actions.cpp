@@ -45,7 +45,7 @@ bool input::actions_context ( const action_map& map, action_player& player, cons
 
 }
 
-void input::actions_sample ( const action_map& map, action_player& player, const device_state& now ) {
+void input::actions_sample ( const action_map& map, action_player& player, const device_state& now, int64_t at ) {
 
 	if ( player.values.count ( ) != map.actions.count ( ) )
 		actions_start ( map, player );
@@ -55,38 +55,40 @@ void input::actions_sample ( const action_map& map, action_player& player, const
 		const action& one = map.actions [ a ];
 		action_value& value = player.values [ a ];
 		bool was_held = value.held;
+		bool raw = false;
 		float x = 0.0f;
 		float y = 0.0f;
-		bool raw = actions_live ( one, player ) && actions_read ( one, now, x, y );
-		bool tapped = false;
-
-		if ( raw ) {
-
-			value.down++;
-
-		} else {
-
-			tapped = one.tap > 0 && value.raw && value.down <= one.tap;
-			value.down = 0;
-
-		}
-
-		bool held = false;
-
-		if ( one.tap > 0 )
-			held = tapped;
-		else
-			held = raw && value.down >= stock::max ( 1, one.hold );
-
+		raw = actions_live ( one, player ) && actions_read ( one, now, x, y );
+		value.before = value.timing;
+		actions_time ( one, value.timing, raw, at );
 		value.x = x;
 		value.y = y;
-		value.raw = raw;
-		value.held = held;
-		value.pressed = held && !was_held;
-		value.released = !held && was_held;
+		value.held = value.timing.held;
+		value.pressed = value.held && !was_held;
+		value.released = !value.held && was_held;
 		value.forced = false;
 
 	}
+
+}
+
+void input::actions_time ( const action& one, action_timing& of, bool raw, int64_t at ) {
+
+	if ( raw && !of.raw )
+		of.since = at;
+
+	if ( one.tap > 0 )
+		of.held = !raw && of.raw && at - of.since <= one.tap * ACTIONS_MILLISECOND;
+	else
+		of.held = raw && at - of.since >= one.hold * ACTIONS_MILLISECOND;
+
+	of.raw = raw;
+
+}
+
+int64_t input::actions_due ( const action& one, const action_timing& of ) {
+
+	return of.raw && !of.held && one.tap == 0 ? of.since + one.hold * ACTIONS_MILLISECOND : ACTIONS_NEVER;
 
 }
 

@@ -22,6 +22,8 @@ void input::moments_fill ( const action_map& map, action_player& player, const d
 	walk.player = &player;
 	walk.step = step;
 	walk.turned_at = log.window_start - MOMENTS_QUIET - 1;
+	walk.start = log.window_start;
+	walk.length = log.window_length;
 	moments_state ( now, log.count > 0 ? log.changes [ 0 ].time : end, walk.state );
 	moments_begin ( walk, out );
 
@@ -29,6 +31,7 @@ void input::moments_fill ( const action_map& map, action_player& player, const d
 
 		float fraction = moments_fraction ( log.changes [ i ].time, log.window_start, log.window_length );
 
+		moments_due ( walk, log.changes [ i ].time + 1 );
 		moments_steer ( walk, fraction );
 
 		if ( log.changes [ i ].kind == change_kind::MOTION )
@@ -38,7 +41,9 @@ void input::moments_fill ( const action_map& map, action_player& player, const d
 
 	}
 
+	moments_due ( walk, end );
 	moments_steer ( walk, 1.0f );
+	moments_end ( walk, out );
 
 	out.aim = player.aim;
 	out.lost = static_cast < uint32_t > ( log.lost );
@@ -118,6 +123,7 @@ void input::moments_begin ( moment_walk& walk, lathe::input& out ) {
 	const action_map& map = *walk.map;
 
 	walk.down.fill ( map.actions.count ( ), false );
+	walk.timings.fill ( map.actions.count ( ), action_timing ( ) );
 	walk.move = out.move;
 	walk.path.push ( { 0.0f, walk.player->aim } );
 	out.start_aim = walk.player->aim;
@@ -139,6 +145,23 @@ void input::moments_begin ( moment_walk& walk, lathe::input& out ) {
 			continue;
 
 		bool before = value.released || ( value.held && !value.pressed );
+
+		if ( !steady && moments_timed ( one ) ) {
+
+			action_timing& timing = walk.timings [ a ];
+
+			timing = value.before;
+			out.start_buttons |= timing.held ? 1u << one.bit : 0u;
+
+			if ( timing.held && one.tap > 0 )
+				moments_event ( walk, static_cast < uint32_t > ( one.bit ), false, 0.0f );
+
+			timing.held = timing.held && one.tap == 0;
+			moments_time ( walk, a, raw, walk.start );
+
+			continue;
+
+		}
 
 		walk.down [ a ] = steady ? value.held : raw;
 
@@ -175,7 +198,11 @@ void input::moments_change ( moment_walk& walk, const device_change& one, float 
 		if ( moments_steady ( each, walk.player->values [ a ] ) )
 			continue;
 
-		if ( each.target == action_target::BUTTON && raw != walk.down [ a ] ) {
+		if ( moments_timed ( each ) ) {
+
+			moments_time ( walk, a, raw, stock::max ( one.time, walk.start ) );
+
+		} else if ( each.target == action_target::BUTTON && raw != walk.down [ a ] ) {
 
 			walk.down [ a ] = raw;
 			moments_event ( walk, static_cast < uint32_t > ( each.bit ), raw, fraction );
@@ -188,6 +215,80 @@ void input::moments_change ( moment_walk& walk, const device_change& one, float 
 		}
 
 	}
+
+}
+
+void input::moments_time ( moment_walk& walk, int32_t action, bool raw, int64_t at ) {
+
+	const input::action& one = walk.map->actions [ action ];
+	action_timing& timing = walk.timings [ action ];
+	bool was = timing.held;
+
+	if ( raw == timing.raw )
+		return;
+
+	actions_time ( one, timing, raw, at );
+
+	if ( timing.held != was )
+		moments_event ( walk, static_cast < uint32_t > ( one.bit ), timing.held, moments_fraction ( at, walk.start, walk.length ) );
+
+}
+
+void input::moments_due ( moment_walk& walk, int64_t until ) {
+
+	for ( ;; ) {
+
+		int64_t due = until;
+		int32_t first = ACTIONS_NONE;
+
+		for ( int32_t a = 0; a < walk.map->actions.count ( ); a++ ) {
+
+			int64_t one = actions_due ( walk.map->actions [ a ], walk.timings [ a ] );
+
+			if ( one >= due )
+				continue;
+
+			due = one;
+			first = a;
+
+		}
+
+		if ( first == ACTIONS_NONE )
+			return;
+
+		float fraction = moments_fraction ( due, walk.start, walk.length );
+
+		moments_steer ( walk, fraction );
+		walk.timings [ first ].held = true;
+		moments_event ( walk, static_cast < uint32_t > ( walk.map->actions [ first ].bit ), true, fraction );
+
+	}
+
+}
+
+void input::moments_end ( moment_walk& walk, lathe::input& out ) {
+
+	for ( int32_t a = 0; a < walk.map->actions.count ( ); a++ ) {
+
+		const action& one = walk.map->actions [ a ];
+		action_value& value = walk.player->values [ a ];
+
+		if ( one.target != action_target::BUTTON || !moments_timed ( one ) || moments_steady ( one, value ) )
+			continue;
+
+		value.timing = walk.timings [ a ];
+		value.held = value.timing.held;
+		value.pressed = value.held && !value.before.held;
+		value.released = !value.held && value.before.held;
+		out.buttons = value.held ? out.buttons | 1u << one.bit : out.buttons & ~( 1u << one.bit );
+
+	}
+
+}
+
+bool input::moments_timed ( const action& one ) {
+
+	return one.hold > 0 || one.tap > 0;
 
 }
 
@@ -275,7 +376,7 @@ void input::moments_event ( moment_walk& walk, uint32_t action, bool down, float
 
 bool input::moments_steady ( const action& one, const action_value& value ) {
 
-	return ( one.whole && one.target != action_target::BUTTON ) || one.hold > 0 || one.tap > 0 || value.forced;
+	return ( one.whole && one.target != action_target::BUTTON ) || value.forced;
 
 }
 

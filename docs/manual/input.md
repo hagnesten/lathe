@@ -26,7 +26,7 @@ An action map (`input::action_map`) holds named contexts and actions. Each actio
 
 Options after a binding: `dead` (a dead zone; round for sticks), `curve` (a power applied past the dead zone), `scale`, `threshold` (where an axis holds a button), `flip_y` (pads count up as positive, screens count down), `pad_number` (one pad seat instead of any) and `chord key "Left Control"` (another key, pad or mouse button that must be held).
 
-`input::actions_sample ( map, player, frame )` works out every action for the tick. A button is held while any binding is down, pressed on the tick it starts and released on the tick it ends. An axis adds its bindings and is clamped; a stick takes whichever binding is pushed furthest. Past its dead zone a stick is scaled back to full range, so a small push still reaches small speeds. An action with `hold N` presses after N ticks held; one with `tap N` presses on release if it was held at most N ticks. An action marked `whole` happens at the start of its tick instead of at the moment of the press ([simulation.md](simulation.md#sub-tick-input)). `wait 100` leaves out a press less than 100 ms after the last one that counted. Of the actions marked `alone`, two pressed in the same instant, as one key bound to both does, are both left out. A press that is left out is not held either. In a networked game the server applies both rules again to what it is sent.
+`input::actions_sample ( map, player, frame )` works out every action for the tick. A button is held while any binding is down, pressed on the tick it starts and released on the tick it ends. An axis adds its bindings and is clamped; a stick takes whichever binding is pushed furthest. Past its dead zone a stick is scaled back to full range, so a small push still reaches small speeds. A button with `hold 300` presses 300 ms after its key went down, if it is still down; one with `tap 200` presses when its key is let go, if that was within 200 ms. Both take 1 to 10000 ms and act at their own moment inside the tick, so they feel the same at every tick rate. An action marked `whole` happens at the start of its tick instead of at the moment of the press ([simulation.md](simulation.md#sub-tick-input)). `wait 100` leaves out a press less than 100 ms after the last one that counted. Of the actions marked `alone`, two pressed in the same instant, as one key bound to both does, are both left out. A press that is left out is not held either. In a networked game the server applies both rules again to what it is sent.
 
 Each action belongs to a context, `game` unless named; `actions_context ( map, player, "menu", false )` turns a context off, and its actions read nothing until it is back on.
 
@@ -42,7 +42,7 @@ context menu
 action move stick move
 action dash button 0
 action start button 1 context menu
-action charge button 2 hold 30
+action charge button 2 hold 300
 bind move keys "A" "D" "W" "S"
 bind move stick left_x left_y dead 0.22 flip_y
 bind dash key "Space"

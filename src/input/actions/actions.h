@@ -10,6 +10,9 @@
 #define ACTIONS_NONE -1
 #define ACTIONS_BITS 32
 #define ACTIONS_ANY_PAD -1
+#define ACTIONS_MILLISECOND 1000000ll
+#define ACTIONS_NEVER 0x7FFFFFFFFFFFFFFFll
+#define ACTIONS_LONGEST 10000
 
 namespace input {
 
@@ -83,6 +86,14 @@ namespace input {
 
 	};
 
+	struct action_timing {
+
+		bool raw = false;
+		bool held = false;
+		int64_t since = 0;
+
+	};
+
 	struct action_value {
 
 		float x = 0.0f;
@@ -90,9 +101,9 @@ namespace input {
 		bool held = false;
 		bool pressed = false;
 		bool released = false;
-		bool raw = false;
 		bool forced = false;
-		int32_t down = 0;
+		action_timing timing;
+		action_timing before;
 
 	};
 
@@ -114,7 +125,11 @@ namespace input {
 
 	bool actions_context ( const action_map& map, action_player& player, const char* name, bool on );
 
-	void actions_sample ( const action_map& map, action_player& player, const device_state& now );
+	void actions_sample ( const action_map& map, action_player& player, const device_state& now, int64_t at );
+
+	void actions_time ( const action& one, action_timing& of, bool raw, int64_t at );
+
+	int64_t actions_due ( const action& one, const action_timing& of );
 
 	void actions_fill ( const action_map& map, const action_player& player, lathe::input& out );
 

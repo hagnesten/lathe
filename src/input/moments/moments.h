@@ -37,10 +37,13 @@ namespace input {
 		action_player* player = nullptr;
 		device_state state;
 		stock::list < bool > down;
+		stock::list < action_timing > timings;
 		stock::list < lathe::input_event > events;
 		stock::list < aim_sample > path;
 		lathe::vector2 move;
 		int64_t turned_at = 0;
+		int64_t start = 0;
+		int64_t length = 0;
 		double step = 0.0;
 		float reached = 0.0f;
 
@@ -59,6 +62,14 @@ namespace input {
 	void moments_begin ( moment_walk& walk, lathe::input& out );
 
 	void moments_change ( moment_walk& walk, const device_change& one, float fraction );
+
+	void moments_time ( moment_walk& walk, int32_t action, bool raw, int64_t at );
+
+	void moments_due ( moment_walk& walk, int64_t until );
+
+	void moments_end ( moment_walk& walk, lathe::input& out );
+
+	bool moments_timed ( const action& one );
 
 	void moments_steer ( moment_walk& walk, float fraction );
 

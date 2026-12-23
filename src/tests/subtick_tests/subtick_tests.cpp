@@ -51,7 +51,7 @@ lathe::input tests::subtick_bench::tick ( int64_t length ) {
 
 	input::stamps_window ( frame.changes, now, length );
 	input::moments_state ( frame, now + length, ended );
-	input::actions_sample ( map, player, ended );
+	input::actions_sample ( map, player, ended, now + length );
 	input::actions_fill ( map, player, out );
 	input::moments_fill ( map, player, frame, rules, static_cast < double > ( length ) / 1.0e9, out );
 	now += length;
@@ -137,6 +137,69 @@ void tests::walking_covers_the_same_ground_at_every_tick_rate ( check& report ) 
 
 		report.expect ( stock::abs ( y + 0.0476 ) < 2.0e-6 && stock::abs ( x - 0.0216 ) < 2.0e-6, stock::text ( stock::writer ( ).add ( "at " ).add ( names [ r ] ).add ( " ticks a second, 47.6 ms forward and 21.6 ms right at 1 m/s move " ).fixed ( -y * 1000.0, 3 ).add ( " and " ).fixed ( x * 1000.0, 3 ).add ( " mm" ).get ( ) ).get ( ) );
 		report.expect ( stock::abs ( fired_at + 0.023 ) < 2.0e-6, "and the shot 23 ms into the run leaves from 23 mm along it" );
+
+	}
+
+}
+
+void tests::holds_and_taps_act_at_their_moment_at_every_tick_rate ( check& report ) {
+
+	const int64_t lengths [ 4 ] = { 50000000ll, 15625000ll, 7812500ll, 1000000ll };
+	const char* letters = "lathe actions 1\naction charge button 0 hold 200\naction dodge button 1 tap 120\nbind charge key \"J\"\nbind dodge key \"K\"\n";
+
+	for ( int64_t length : lengths ) {
+
+		subtick_bench bench;
+		stock::text why;
+
+		if ( !report.expect ( input::maps_read ( letters, stock::length ( letters ), bench.map, why ), why.get ( ) ) )
+			return;
+
+		bench.key ( "J", true, 10300000ll );
+		bench.key ( "K", true, 30000000ll );
+		bench.key ( "K", false, 90500000ll );
+		bench.key ( "J", false, 260700000ll );
+		bench.key ( "K", true, 300000000ll );
+		bench.key ( "J", true, 305000000ll );
+		bench.key ( "K", false, 450000000ll );
+		bench.key ( "J", false, 504900000ll );
+		bench.key ( "K", true, 510000000ll );
+		bench.key ( "K", false, 520000000ll );
+		bench.key ( "K", true, 530000000ll );
+		bench.key ( "K", false, 540000000ll );
+
+		const double wanted [ 5 ] = { 90.5, 210.3, 260.7, 520.0, 540.0 };
+		const uint32_t actions [ 5 ] = { 1, 0, 0, 1, 1 };
+		int32_t seen = 0;
+		int32_t ended = 0;
+		bool right = true;
+
+		while ( bench.now < SUBTICK_START + 600000000ll ) {
+
+			double from = static_cast < double > ( bench.now - SUBTICK_START ) / 1.0e6;
+			lathe::input given = bench.tick ( length );
+
+			for ( uint32_t e = 0; e < given.event_count; e++ ) {
+
+				const lathe::input_event& one = given.events [ e ];
+
+				if ( one.action == 1 && one.down == 0 ) {
+
+					ended++;
+
+					continue;
+
+				}
+
+				right = right && seen < 5 && one.action == actions [ seen ] && one.down == ( seen == 2 ? 0u : 1u ) && stock::abs ( from + static_cast < double > ( one.fraction ) * static_cast < double > ( length ) / 1.0e6 - wanted [ seen ] ) < 0.001;
+				seen++;
+
+			}
+
+		}
+
+		report.expect ( right && seen == 5, stock::writer ( ).add ( "in ticks of " ).fixed ( static_cast < double > ( length ) / 1.0e6, 3 ).add ( " ms, a hold of 200 ms presses 200 ms after the key, a tap at its release, and too short a hold or too long a tap not at all" ).get ( ) );
+		report.same ( ended, 3, "and each of the three taps ends once" );
 
 	}
 
@@ -494,6 +557,7 @@ void tests::subtick_tests ( suite& into ) {
 
 	into.add ( "subtick_events_land_in_their_ticks", subtick_events_land_in_their_ticks );
 	into.add ( "walking_covers_the_same_ground_at_every_tick_rate", walking_covers_the_same_ground_at_every_tick_rate );
+	into.add ( "holds_and_taps_act_at_their_moment_at_every_tick_rate", holds_and_taps_act_at_their_moment_at_every_tick_rate );
 	into.add ( "a_press_during_a_flick_keeps_the_exact_aim", a_press_during_a_flick_keeps_the_exact_aim );
 	into.add ( "changes_past_the_limit_are_counted", changes_past_the_limit_are_counted );
 	into.add ( "whole_actions_and_sub_tick_off_start_with_the_tick", whole_actions_and_sub_tick_off_start_with_the_tick );

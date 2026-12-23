@@ -169,15 +169,18 @@ bool input::maps_read_action ( map_reader& reader ) {
 
 		} else if ( option == "hold" || option == "tap" ) {
 
-			int32_t ticks = 0;
+			int32_t milliseconds = 0;
 
-			if ( !maps_whole ( reader, ticks ) )
+			if ( !maps_whole ( reader, milliseconds ) )
 				return false;
 
-			if ( ticks < 0 || ticks > 100000 )
-				return maps_fail ( reader, "ticks are 0 to 100000" );
+			if ( milliseconds < 1 || milliseconds > ACTIONS_LONGEST )
+				return maps_fail ( reader, "a hold or a tap is 1 to 10000 milliseconds" );
 
-			( option == "hold" ? made.hold : made.tap ) = ticks;
+			if ( made.kind != action_kind::BUTTON || made.hold > 0 || made.tap > 0 )
+				return maps_fail ( reader, "only a button takes hold or tap, and only one of them" );
+
+			( option == "hold" ? made.hold : made.tap ) = milliseconds;
 
 		} else if ( option == "whole" ) {
 

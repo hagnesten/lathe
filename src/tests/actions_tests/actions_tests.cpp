@@ -10,8 +10,8 @@ const char* tests::actions_sample_map ( ) {
 		"action look stick look\n"
 		"action dash button 0\n"
 		"action start button 1 context menu\n"
-		"action charge button 2 hold 30\n"
-		"action jump button 3 tap 8\n"
+		"action charge button 2 hold 300\n"
+		"action jump button 3 tap 80\n"
 		"action steer axis\n"
 		"action save button 4\n"
 		"action fire button 5\n"
@@ -69,7 +69,7 @@ void tests::actions_read_and_write_back ( check& report ) {
 
 	report.expect ( move.kind == input::action_kind::STICK && move.target == input::action_target::MOVE && move.bindings.count ( ) == 3 && move.bindings [ 0 ].source == input::bind_source::KEY_SQUARE && move.bindings [ 1 ].dead == 0.2f && move.bindings [ 1 ].flip_y && move.bindings [ 2 ].source == input::bind_source::PAD_SQUARE, "a stick from four keys, a flipped pad stick with its dead zone and four pad buttons" );
 	report.expect ( start.target == input::action_target::BUTTON && start.bit == 1 && start.context == 1, "a button with its bit and context" );
-	report.expect ( map.actions [ 4 ].hold == 30 && map.actions [ 5 ].tap == 8, "holds and taps" );
+	report.expect ( map.actions [ 4 ].hold == 300 && map.actions [ 5 ].tap == 80, "holds and taps" );
 	report.expect ( save.bindings.count ( ) == 1 && save.bindings [ 0 ].chorded && save.bindings [ 0 ].chord == static_cast < int32_t > ( input::devices_key_named ( "Left Control" ) ), "a chord" );
 	report.expect ( map.actions [ 8 ].bindings [ 0 ].source == input::bind_source::MOUSE && map.actions [ 8 ].bindings [ 0 ].pad == 1, "a mouse button and a pad number" );
 
@@ -124,7 +124,7 @@ void tests::actions_sample_sticks_axes_and_buttons ( check& report ) {
 	input::actions_start ( map, player );
 	actions_press ( frame, "D", true );
 	actions_press ( frame, "W", true );
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 
 	const input::action_value* move = input::actions_value ( map, player, "move" );
 	float diagonal = 1.0f / stock::sqrt ( 2.0f );
@@ -134,37 +134,37 @@ void tests::actions_sample_sticks_axes_and_buttons ( check& report ) {
 	frame = input::device_frame ( );
 	frame.connected [ 2 ] = true;
 	frame.pads [ 2 ].axes [ static_cast < int32_t > ( os::pad_axis::LEFT_X ) ] = 0.1f;
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( move->x == 0.0f && move->y == 0.0f, "a stick inside its dead zone reads nothing" );
 
 	frame.pads [ 2 ].axes [ static_cast < int32_t > ( os::pad_axis::LEFT_X ) ] = 0.6f;
 	frame.pads [ 2 ].axes [ static_cast < int32_t > ( os::pad_axis::RIGHT_X ) ] = 0.6f;
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 
 	const input::action_value* look = input::actions_value ( map, player, "look" );
 
 	report.expect ( stock::abs ( move->x - 0.5f ) < 1e-6f && stock::abs ( look->x - 0.25f ) < 1e-6f, "past the dead zone the stick is scaled to full range, then curved" );
 
 	frame.keys [ static_cast < int32_t > ( input::devices_key_named ( "A" ) ) ] = true;
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( move->x == -1.0f, "of keys and pad, the larger push wins" );
 
 	frame = input::device_frame ( );
 	frame.connected [ 0 ] = true;
 	frame.pads [ 0 ].axes [ static_cast < int32_t > ( os::pad_axis::LEFT_Y ) ] = 1.0f;
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( move->y == -1.0f, "flip_y turns the pad's up into the screen's up" );
 
 	frame.pads [ 0 ].axes [ static_cast < int32_t > ( os::pad_axis::LEFT_Y ) ] = 0.0f;
 	os::pad_press ( frame.pads [ 0 ], os::pad_button::DPAD_DOWN, true );
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( move->y == 1.0f && move->x == 0.0f, "four pad buttons make a stick" );
 
 	frame = input::device_frame ( );
 	frame.connected [ 0 ] = true;
 	frame.pads [ 0 ].axes [ static_cast < int32_t > ( os::pad_axis::LEFT_X ) ] = -1.0f;
 	actions_press ( frame, "Right", true );
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 
 	const input::action_value* steer = input::actions_value ( map, player, "steer" );
 
@@ -173,7 +173,7 @@ void tests::actions_sample_sticks_axes_and_buttons ( check& report ) {
 	frame = input::device_frame ( );
 	frame.connected [ 0 ] = true;
 	frame.pads [ 0 ].axes [ static_cast < int32_t > ( os::pad_axis::RIGHT_TRIGGER ) ] = 0.5f;
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( input::actions_value ( map, player, "dash" )->held, "an axis past its threshold holds a button" );
 
 }
@@ -197,7 +197,7 @@ void tests::actions_press_hold_and_tap ( check& report ) {
 	for ( int32_t t = 0; t < 6; t++ ) {
 
 		actions_press ( frame, "Space", t < 3 );
-		input::actions_sample ( map, player, frame );
+		input::actions_sample ( map, player, frame, t * 10000000ll );
 		dash = input::actions_value ( map, player, "dash" );
 		pressed += dash->pressed ? 1 : 0;
 		held += dash->held ? 1 : 0;
@@ -212,14 +212,14 @@ void tests::actions_press_hold_and_tap ( check& report ) {
 	for ( int32_t t = 1; t <= 40; t++ ) {
 
 		actions_press ( frame, "C", true );
-		input::actions_sample ( map, player, frame );
+		input::actions_sample ( map, player, frame, t * 10000000ll );
 
 		if ( input::actions_value ( map, player, "charge" )->pressed )
 			charged_at = t;
 
 	}
 
-	report.same ( charged_at, 30, "a hold of 30 presses on the thirtieth tick" );
+	report.same ( charged_at, 31, "a hold of 300 ms presses 300 ms after the key went down" );
 	actions_press ( frame, "C", false );
 
 	int32_t taps = 0;
@@ -227,7 +227,7 @@ void tests::actions_press_hold_and_tap ( check& report ) {
 	for ( int32_t t = 0; t < 12; t++ ) {
 
 		actions_press ( frame, "J", t < 5 );
-		input::actions_sample ( map, player, frame );
+		input::actions_sample ( map, player, frame, t * 10000000ll );
 		taps += input::actions_value ( map, player, "jump" )->pressed ? 1 : 0;
 
 	}
@@ -238,7 +238,7 @@ void tests::actions_press_hold_and_tap ( check& report ) {
 	for ( int32_t t = 0; t < 30; t++ ) {
 
 		actions_press ( frame, "J", t < 20 );
-		input::actions_sample ( map, player, frame );
+		input::actions_sample ( map, player, frame, t * 10000000ll );
 		taps += input::actions_value ( map, player, "jump" )->pressed ? 1 : 0;
 
 	}
@@ -258,26 +258,26 @@ void tests::actions_follow_chords_and_contexts ( check& report ) {
 
 	input::actions_start ( map, player );
 	actions_press ( frame, "S", true );
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( !input::actions_value ( map, player, "save" )->held, "a chorded key alone does nothing" );
 
 	actions_press ( frame, "Left Control", true );
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( input::actions_value ( map, player, "save" )->pressed, "with its chord it presses" );
 
 	frame = input::device_frame ( );
 	actions_press ( frame, "Enter", true );
 	input::actions_context ( map, player, "menu", false );
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( !input::actions_value ( map, player, "start" )->held, "an action in a context that is off reads nothing" );
 
 	report.expect ( input::actions_context ( map, player, "menu", true ) && !input::actions_context ( map, player, "nowhere", true ), "contexts are switched by name" );
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( input::actions_value ( map, player, "start" )->pressed, "and back on, it presses" );
 
 	frame = input::device_frame ( );
 	frame.mouse [ static_cast < int32_t > ( os::mouse_button::LEFT ) ] = true;
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	report.expect ( input::actions_value ( map, player, "fire" )->held, "mouse buttons hold" );
 
 }
@@ -297,12 +297,12 @@ void tests::actions_fill_the_input_resource ( check& report ) {
 	actions_press ( frame, "Space", true );
 	frame.connected [ 0 ] = true;
 	frame.pads [ 0 ].axes [ static_cast < int32_t > ( os::pad_axis::RIGHT_Y ) ] = 1.0f;
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	input::actions_fill ( map, player, filled );
 	report.expect ( filled.move.x == 1.0f && filled.move.y == 0.0f && filled.look.y == 1.0f, "sticks fill move and look" );
 	report.expect ( filled.buttons == 1u && filled.pressed == 1u, "a button's bit is held and pressed" );
 
-	input::actions_sample ( map, player, frame );
+	input::actions_sample ( map, player, frame, 0 );
 	input::actions_fill ( map, player, filled );
 	report.expect ( filled.buttons == 1u && filled.pressed == 0u, "held on the next tick, but not pressed again" );
 

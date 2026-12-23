@@ -34,6 +34,8 @@ namespace tests {
 
 	void walking_covers_the_same_ground_at_every_tick_rate ( check& report );
 
+	void holds_and_taps_act_at_their_moment_at_every_tick_rate ( check& report );
+
 	void a_press_during_a_flick_keeps_the_exact_aim ( check& report );
 
 	void changes_past_the_limit_are_counted ( check& report );
