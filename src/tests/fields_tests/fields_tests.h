@@ -35,6 +35,10 @@ namespace tests {
 
 	void fields_of_settings_keep_what_was_typed ( check& report );
 
+	bool fields_shows_words ( const fields_bench& bench, const char* words );
+
+	void fields_settings_say_when_systems_run ( check& report );
+
 	void fields_tests ( suite& into );
 
 }

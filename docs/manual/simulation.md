@@ -71,7 +71,7 @@ void pause_game ( const lathe::input& given, lathe::flow& game ) {
 - A `speed` of 0 or less counts as 1; to stop, pause. Together with the project's, the speed stays between 0.01 and 100.
 - In a networked game the server's ticks keep the project's pace, whatever `speed` says.
 
-The test `timing_games_pause_and_slow_themselves` covers it.
+The [Systems list](#systems-at-their-own-rate) says which systems run paused or not. The tests `timing_games_pause_and_slow_themselves` and `fields_settings_say_when_systems_run` cover it.
 
 ## Writing to the log
 
@@ -173,7 +173,7 @@ Before each picture the marked systems run once more, on the input since the las
 - Events it sends and entities it makes or removes wait for the tick.
 - It cannot write a component that holds a buffer; the game code build says which one.
 - In a networked game it runs for the player's own prediction, before the server has heard of the press.
-- The Settings view's project page lists every system and says which ones run before each picture.
+- The [Systems list](#systems-at-their-own-rate) says which ones run before each picture.
 
 ![The Systems list of a project, where duel_walk and duel_look run in the tick phase and before each picture](../media/settings-systems.png)
 
@@ -259,7 +259,7 @@ The tests `systems_draw_from_streams_of_their_own`, `random_streams_come_back_wi
 
 Every system, the engine's and the game's, can run every tick, once every few ticks, or not at all. A strategy game might plan its units' routes every 10 ticks while physics runs every tick; a game that does its own movement can turn the engine's physics off and write its own.
 
-The Project page of the Settings view lists every system the game will run, the engine's (`lathe_handover`, `lathe_physics`, `lathe_flatten`, `lathe_navigation`, `lathe_animate`, `lathe_draw_shapes`, `lathe_draw_meshes`, `lathe_hear`) and the game code's, each with the phase it runs in, how many ticks apart it runs, and whether it is on. The same is one action:
+The Project page of the Settings view lists every system the game will run, the engine's (`lathe_handover`, `lathe_physics`, `lathe_flatten`, `lathe_navigation`, `lathe_animate`, `lathe_draw_shapes`, `lathe_draw_meshes`, `lathe_hear`) and the game code's, each with the phase it runs in, whether it also runs [before each picture](#answering-before-the-tick) or [while the game is paused](#pausing-and-slowing-the-game), how many ticks apart it runs, and whether it is on. The same is one action:
 
 | Do | Action |
 | --- | --- |

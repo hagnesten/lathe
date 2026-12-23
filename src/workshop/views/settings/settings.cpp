@@ -270,7 +270,7 @@ void workshop::views_settings_systems ( shell& made, const project& game, stock:
 		stock::text typed;
 
 		key.add ( "system " ).add ( one.name );
-		note.add ( "Runs in the " ).add ( world::phase_name ( one.when ) ).add ( " phase" ).add ( every > 1 ? stock::text ( stock::writer ( ).add ( ", once in " ).number ( every ).add ( " ticks" ).get ( ) ).get ( ) : "" ).add ( one.ahead ? ", and before each picture" : "" );
+		note.add ( "Runs in the " ).add ( world::phase_name ( one.when ) ).add ( " phase" ).add ( every > 1 ? stock::text ( stock::writer ( ).add ( ", once in " ).number ( every ).add ( " ticks" ).get ( ) ).get ( ) : "" ).add ( one.ahead ? ", and before each picture" : "" ).add ( one.always ? ", paused or not" : "" );
 		shown.number ( every );
 		views_settings_row ( made, key.get ( ), one.name.get ( ), note.get ( ) );
 

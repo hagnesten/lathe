@@ -163,10 +163,60 @@ void tests::fields_of_settings_keep_what_was_typed ( check& report ) {
 
 }
 
+bool tests::fields_shows_words ( const fields_bench& bench, const char* words ) {
+
+	int32_t size = stock::length ( words );
+
+	for ( const gui::node& one : bench.made.ui.nodes ) {
+
+		bool same = one.words.size ( ) == size;
+
+		for ( int32_t i = 0; same && i < size; i++ )
+			same = one.words [ i ] == words [ i ] || ( one.words [ i ] == '\n' && words [ i ] == ' ' );
+
+		if ( same )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+void tests::fields_settings_say_when_systems_run ( check& report ) {
+
+	fields_bench bench;
+	world::schedule plan;
+	world::system_record walk;
+	world::system_record menu;
+	world::system_record grow;
+
+	if ( !fields_start ( bench, report ) )
+		return;
+
+	walk.name = stock::text ( "walk" );
+	walk.ahead = true;
+	menu.name = stock::text ( "menu" );
+	menu.when = world::phase::BEFORE_TICK;
+	menu.always = true;
+	grow.name = stock::text ( "grow" );
+	plan.systems.push ( walk );
+	plan.systems.push ( menu );
+	plan.systems.push ( grow );
+	bench.made.authoring_plan = &plan;
+	fields_show ( bench, "settings_show page=project" );
+	report.expect ( fields_shows_words ( bench, "walk" ) && fields_shows_words ( bench, "menu" ) && fields_shows_words ( bench, "grow" ), "the project page lists the systems of the game before play" );
+	report.expect ( fields_shows_words ( bench, "Runs in the tick phase, and before each picture" ), "it says that one runs ahead of its tick" );
+	report.expect ( fields_shows_words ( bench, stock::writer ( ).add ( "Runs in the " ).add ( world::phase_name ( world::phase::BEFORE_TICK ) ).add ( " phase, paused or not" ).take ( ).get ( ) ), "and that one runs while the game is paused" );
+	report.expect ( fields_shows_words ( bench, "Runs in the tick phase" ), "and nothing more of the others" );
+
+}
+
 void tests::fields_tests ( suite& into ) {
 
 	into.add ( "fields_console_runs_only_on_enter", fields_console_runs_only_on_enter );
 	into.add ( "fields_that_create_act_only_on_enter", fields_that_create_act_only_on_enter );
 	into.add ( "fields_of_settings_keep_what_was_typed", fields_of_settings_keep_what_was_typed );
+	into.add ( "fields_settings_say_when_systems_run", fields_settings_say_when_systems_run );
 
 }

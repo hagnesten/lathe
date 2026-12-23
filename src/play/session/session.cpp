@@ -642,6 +642,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 			named.when = one.when;
 			named.module = one.module;
 			named.ahead = one.ahead;
+			named.always = one.always;
 			out.systems.push ( named );
 
 		}
