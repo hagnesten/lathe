@@ -13,6 +13,7 @@
 #define DRAWING_MESHES_SYSTEM "lathe_draw_meshes"
 #define DRAWING_HEIGHT 10.0f
 #define DRAWING_EYES_MOST 16
+#define DRAWING_PARTICLE_RATE_MOST 1000000.0f
 
 namespace play {
 

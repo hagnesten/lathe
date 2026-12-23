@@ -882,6 +882,19 @@ void tests::meshes_particles_follow_their_formula ( check& report ) {
 	play::drawing_emitter_spawn ( made, origin, { 0.0f, 0.0f, -1.0f }, 0.5, falling );
 	report.expect ( falling.count ( ) == 6 && stock::abs ( falling [ 0 ].model [ 13 ] + 1.25f ) < 0.001f, "gravity pulls a still particle half a second old down 1.25 meters" );
 
+	stock::list < graphics::mesh_item > flood;
+
+	made.numbers [ 2 ] = 1.0e30f;
+	play::drawing_emitter_spawn ( made, origin, { 0.0f, 0.0f, -1.0f }, 0.5, flood );
+	report.same ( flood.count ( ), 500, "a rate past anything that can be drawn fills the emitter and no more" );
+	made.numbers [ 2 ] = stock::float_infinity;
+	play::drawing_emitter_spawn ( made, origin, { 0.0f, 0.0f, -1.0f }, 0.5, flood );
+	report.same ( flood.count ( ), 500, "and one that is not a number of particles gives none" );
+	made.numbers [ 2 ] = 10.0f;
+	made.numbers [ 3 ] = stock::float_infinity;
+	play::drawing_emitter_spawn ( made, origin, { 0.0f, 0.0f, -1.0f }, 0.5, flood );
+	report.same ( flood.count ( ), 506, "particles that live forever are all still there" );
+
 }
 
 bool tests::meshes_blend_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {

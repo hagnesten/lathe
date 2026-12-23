@@ -1032,14 +1032,14 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 
 void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vector3d& origin, const stock::vector3& forward, double now, stock::list < graphics::mesh_item >& out ) {
 
-	float rate = made.numbers [ 2 ];
+	float rate = stock::min ( made.numbers [ 2 ], DRAWING_PARTICLE_RATE_MOST );
 	float life = made.numbers [ 3 ];
 
-	if ( !( rate > 0.0f ) || !( life > 0.0f ) || now < 0.0 )
+	if ( !stock::is_finite ( made.numbers [ 2 ] ) || !( rate > 0.0f ) || !( life > 0.0f ) || now < 0.0 )
 		return;
 
 	int64_t last = static_cast < int64_t > ( stock::floor ( now * static_cast < double > ( rate ) ) );
-	int64_t first = stock::max < int64_t > ( 0, static_cast < int64_t > ( stock::ceil ( ( now - static_cast < double > ( life ) ) * static_cast < double > ( rate ) ) ) );
+	int64_t first = static_cast < int64_t > ( stock::max ( 0.0, stock::ceil ( ( now - static_cast < double > ( life ) ) * static_cast < double > ( rate ) ) ) );
 	int64_t most = stock::clamp < int64_t > ( static_cast < int64_t > ( made.most ), 0, TYPES_PARTICLES_MOST );
 
 	first = stock::max ( first, last - most + 1 );
