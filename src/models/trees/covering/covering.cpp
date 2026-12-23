@@ -90,6 +90,7 @@ bool models::trees_mesh ( const tree_recipe& by, const tree_grown& grown, int32_
 	leaves.rough = by.leaf_rough;
 	leaves.cutout = TREE_CUTOUT;
 	leaves.thin = true;
+	leaves.cards = true;
 
 	if ( out.vertices.count ( ) > MODEL_VERTICES_MOST ) {
 

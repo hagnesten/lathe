@@ -93,6 +93,6 @@ bool models::joining_alike ( const model_part& a, const model_part& b ) {
 		if ( a.glow [ i ] != b.glow [ i ] )
 			return false;
 
-	return a.material == b.material && a.metal == b.metal && a.rough == b.rough && a.image == b.image && a.bumps == b.bumps && a.finish == b.finish && a.bump_scale == b.bump_scale && a.skin == b.skin && a.glow_image == b.glow_image && a.shade_image == b.shade_image && a.shade_strength == b.shade_strength && a.cutout == b.cutout && a.thin == b.thin;
+	return a.material == b.material && a.metal == b.metal && a.rough == b.rough && a.image == b.image && a.bumps == b.bumps && a.finish == b.finish && a.bump_scale == b.bump_scale && a.skin == b.skin && a.glow_image == b.glow_image && a.shade_image == b.shade_image && a.shade_strength == b.shade_strength && a.cutout == b.cutout && a.thin == b.thin && a.cards == b.cards;
 
 }

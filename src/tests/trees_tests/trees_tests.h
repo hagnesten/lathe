@@ -1,15 +1,32 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "gpu/device/device.h"
+#include "graphics/canvas/canvas.h"
 #include "models/model/model.h"
 #include "models/trees/growing/growing.h"
 #include "models/trees/recipes/recipes.h"
+#include "stock/math/vectors/vectors.h"
 
 #define TREES_TESTS_ROUNDS 3000
 #define TREES_TESTS_AGES 40
 #define TREES_TESTS_VARIANTS 24
+#define TREES_CARD_SIZE 96
+#define TREES_CARD_AWAY 10.0f
 
 namespace tests {
+
+	struct trees_card {
+
+		stock::text root;
+		stock::text file;
+		stock::vector3 eye;
+		stock::vector3 middle;
+		stock::vector3 along;
+		stock::vector3 facing;
+		stock::vector3 up;
+
+	};
 
 	models::tree_recipe trees_recipe ( const char* name );
 
@@ -44,6 +61,12 @@ namespace tests {
 	void trees_open_as_models ( check& report );
 
 	void trees_keep_their_cover_from_afar ( check& report );
+
+	bool trees_card_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	int32_t trees_card_seen ( gpu::device on, trees_card& one, const char* file, float degrees, stock::text& why );
+
+	void trees_fade_cards_seen_from_their_edge ( check& report );
 
 	void trees_survive_damage ( check& report );
 

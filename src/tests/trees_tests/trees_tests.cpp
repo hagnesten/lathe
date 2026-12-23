@@ -1,15 +1,22 @@
 #include "tests/trees_tests/trees_tests.h"
 #include "tests/build_tests/build_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "content/kinds/kinds.h"
 #include "models/fitting/fitting.h"
+#include "models/glb/glb.h"
 #include "models/loading/loading.h"
+#include "graphics/meshes/meshes.h"
+#include "graphics/offscreen/offscreen.h"
 #include "graphics/packs/packs.h"
 #include "image/resize/resize.h"
 #include "models/trees/coloring/coloring.h"
 #include "models/trees/covering/covering.h"
+#include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/random/random.h"
 #include "stock/strings/paths/paths.h"
@@ -584,6 +591,135 @@ void tests::trees_keep_their_cover_from_afar ( check& report ) {
 
 }
 
+bool tests::trees_card_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const trees_card& one = *static_cast < const trees_card* > ( given );
+	graphics::scene_view view;
+	graphics::mesh_item leaf;
+	stock::matrix4 look = stock::look_at ( one.eye, one.middle, one.up );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 9.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	paint.content_root = one.root;
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 0 ] = one.eye.x;
+	view.eye [ 1 ] = one.eye.y;
+	view.eye [ 2 ] = one.eye.z;
+	leaf.file = one.file;
+	view.items.push ( leaf );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( TREES_CARD_SIZE ), static_cast < float > ( TREES_CARD_SIZE ) );
+
+}
+
+int32_t tests::trees_card_seen ( gpu::device on, trees_card& one, const char* file, float degrees, stock::text& why ) {
+
+	stock::list < uint8_t > pixels;
+	float angle = degrees * stock::pi_float / 180.0f;
+	int32_t seen = 0;
+
+	one.file = stock::text ( file );
+	one.eye = one.middle + ( one.along * stock::cos ( angle ) + one.facing * stock::sin ( angle ) ) * TREES_CARD_AWAY;
+
+	if ( !graphics::offscreen_draw ( on, TREES_CARD_SIZE, TREES_CARD_SIZE, nullptr, trees_card_fill, &one, pixels, why ) )
+		return -1;
+
+	for ( int32_t i = 0; i + 3 < pixels.count ( ); i += 4 )
+		if ( pixels [ i ] > pixels [ i + 1 ] + 25 && pixels [ i ] > pixels [ i + 2 ] + 25 )
+			seen++;
+
+	return seen;
+
+}
+
+void tests::trees_fade_cards_seen_from_their_edge ( check& report ) {
+
+	trees_card one;
+	models::tree_recipe by;
+	models::model leaf;
+	stock::list < uint8_t > file;
+	stock::list < uint8_t > beside;
+	stock::text why;
+
+	if ( !report.expect ( os::folder_temp_make ( "trees", one.root ) == os::file_error::NONE, "a folder for the tree" ) )
+		return;
+
+	for ( int32_t i = 1; i < TREE_LIMBS; i++ )
+		by.limbs [ i ].count = 0;
+
+	by.height = 0.05f;
+	by.width = 0.002f;
+	by.leaf_count = 1;
+	by.leaf_size = 2.0f;
+	by.leaf_vary = 0.0f;
+	by.leaf_sprig = 1;
+	by.leaf_shape = static_cast < int32_t > ( models::tree_leaf_shape::ROUND );
+
+	for ( int32_t c = 0; c < 3; c++ )
+		by.leaf_color [ c ] = by.leaf_mix [ c ] = c == 0 ? 1.0f : 0.05f;
+
+	build_write ( one.root, "leaf.tree", models::trees_text ( by ).get ( ) );
+
+	bool made = models::model_load ( stock::path_join ( one.root, "leaf.tree" ), leaf, why ) && leaf.parts.count ( ) == 2 && leaf.parts [ 1 ].cards && leaf.parts [ 1 ].index_count == 6 && models::glb_write ( leaf, nullptr, file, beside, why ) && os::file_replace ( stock::path_join ( one.root, "sheet.glb" ), file.data ( ), file.count ( ) ) == os::file_error::NONE;
+
+	if ( !report.expect ( made, why.empty ( ) ? "a tree of one leaf card is made, and the same leaf as a plain model" : why.get ( ) ) ) {
+
+		os::folder_remove_tree ( one.root );
+
+		return;
+
+	}
+
+	stock::vector3 least;
+	stock::vector3 most;
+	stock::vector3 corners [ 3 ];
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		const float* at = leaf.vertices [ static_cast < int32_t > ( leaf.indices [ leaf.parts [ 1 ].first_index + i ] ) ].position;
+		stock::vector3 corner { at [ 0 ], at [ 1 ], at [ 2 ] };
+
+		least = i == 0 ? corner : stock::vector3 { stock::min ( least.x, corner.x ), stock::min ( least.y, corner.y ), stock::min ( least.z, corner.z ) };
+		most = i == 0 ? corner : stock::vector3 { stock::max ( most.x, corner.x ), stock::max ( most.y, corner.y ), stock::max ( most.z, corner.z ) };
+
+		if ( i < 3 )
+			corners [ i ] = corner;
+
+	}
+
+	one.middle = ( least + most ) * 0.5f;
+	one.along = stock::normalize ( corners [ 1 ] - corners [ 0 ] );
+	one.facing = stock::normalize ( stock::cross ( corners [ 1 ] - corners [ 0 ], corners [ 2 ] - corners [ 0 ] ) );
+	one.up = stock::cross ( one.along, one.facing );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( one.root );
+
+		return;
+
+	}
+
+	int32_t front = trees_card_seen ( on, one, "leaf.tree", 90.0f, why );
+	int32_t slant = trees_card_seen ( on, one, "leaf.tree", 30.0f, why );
+	int32_t half = trees_card_seen ( on, one, "leaf.tree", 11.0f, why );
+	int32_t edge = trees_card_seen ( on, one, "leaf.tree", 4.0f, why );
+	int32_t sheet_slant = trees_card_seen ( on, one, "sheet.glb", 30.0f, why );
+	int32_t sheet_half = trees_card_seen ( on, one, "sheet.glb", 11.0f, why );
+	int32_t sheet_edge = trees_card_seen ( on, one, "sheet.glb", 4.0f, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+	stock::text said = stock::writer ( ).add ( "pixels from the front, 30, 11 and 4 degrees: " ).number ( front ).add ( ", " ).number ( slant ).add ( ", " ).number ( half ).add ( ", " ).number ( edge ).add ( "; as a plain model from 30, 11 and 4: " ).number ( sheet_slant ).add ( ", " ).number ( sheet_half ).add ( ", " ).number ( sheet_edge ).add ( ". " ).add ( why ).take ( );
+
+	report.expect ( front > slant && slant == sheet_slant && slant > 200, said.get ( ) );
+	report.expect ( half > 0 && half < sheet_half, "a card thins out as it turns its edge to the eye" );
+	report.expect ( edge == 0 && sheet_edge > 0, "and is gone before it is a line, while a plain thin sheet stays" );
+
+}
 void tests::trees_survive_damage ( check& report ) {
 
 	stock::random_state drawn = stock::random_seeded ( 318 );
@@ -642,6 +778,7 @@ void tests::trees_tests ( suite& into ) {
 	into.add ( "trees_face_outward", trees_face_outward );
 	into.add ( "trees_open_as_models", trees_open_as_models );
 	into.add ( "trees_keep_their_cover_from_afar", trees_keep_their_cover_from_afar );
+	into.add ( "trees_fade_cards_seen_from_their_edge", trees_fade_cards_seen_from_their_edge );
 	into.add ( "trees_survive_damage", trees_survive_damage );
 
 }

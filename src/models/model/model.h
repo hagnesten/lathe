@@ -110,6 +110,7 @@ namespace models {
 		int32_t level_count = 0;
 		model_level levels [ MODEL_LEVELS_MOST ];
 		bool thin = false;
+		bool cards = false;
 		stock::list < int32_t > faces;
 
 	};

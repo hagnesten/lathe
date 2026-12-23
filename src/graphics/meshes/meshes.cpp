@@ -69,6 +69,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] buffer < float4 > mesh_lamps;\n"
 	"const float MESH_SHADOW_NUDGE = 1.5;\n"
 	"const float MESH_SHADOW_BIAS = 2;\n"
+	"const float MESH_CARD_GONE = 0.35;\n"
 	"[pass] texture2d mesh_shadow;\n"
 	"[pass] sampler mesh_shadow_filter;\n"
 	"[pass] texture2d mesh_lamp_shadow;\n"
@@ -510,6 +511,14 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn sample ( mesh_picture, mesh_picture_filter, uv );\n"
 	"}\n"
 	"\n"
+	"bool mesh_card_gone ( mesh_to_pixel from, float3 toward_eye ) {\n"
+	"\tfloat3 face = cross ( ddx ( from.world ), ddy ( from.world ) );\n"
+	"\tfloat seen = abs ( dot ( face, toward_eye ) ) / max ( length ( face ), 0.000000000000000001 );\n"
+	"\tfloat whole = mesh_material.through.w;\n"
+	"\tfloat grain = fract ( 52.9829189 * fract ( dot ( from.position.xy, float2 ( 0.06711056, 0.00583715 ) ) ) );\n"
+	"\treturn seen < whole * lerp ( MESH_CARD_GONE, 1.0, grain );\n"
+	"}\n"
+	"\n"
 	"float4 mesh_surface ( mesh_to_pixel given ) {\n"
 	"\tmesh_to_pixel from = liquid_cut ( given );\n"
 	"\tsurface_place at;\n"
@@ -558,6 +567,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tif ( abs ( share ) > 0.0005 && mesh_faded ( uint2 ( from.position.xy ), share ) )\n"
 	"\t\tdiscard;\n"
 	"\tif ( cut > 0 && base.a < cut )\n"
+	"\t\tdiscard;\n"
+	"\tif ( cut > 0 && mesh_material.through.w > 0 && mesh_card_gone ( from, at.toward_eye ) )\n"
 	"\t\tdiscard;\n"
 	"\tif ( ( cut > 0 || min ( from.finish.w, mesh_material.surface.w ) < 0 ) && mesh_material.glass.w == 0 )\n"
 	"\t\tbase.a = from.color.a * mesh_material.color.a;\n"
@@ -1730,7 +1741,7 @@ bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& fi
 	};
 
 	out.thin = part.thin && !item.liquid && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE ? meshes_thin ( drawer ) : -1;
-	out.set = meshes_material_set ( drawer, pictures, out.thin >= 0 ? drawer.thin_values : drawer.plain_values, drawer.picture_filter, out.thin );
+	out.set = meshes_material_set ( drawer, pictures, out.thin < 0 ? drawer.plain_values : part.cards ? drawer.card_values : drawer.thin_values, drawer.picture_filter, out.thin );
 
 	return out.set.value != 0;
 
@@ -2867,7 +2878,12 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 
 	for ( int32_t i = 0; i < 3; i++ )
 		thin.look.through [ i ] = MODEL_THIN_THROUGH;
-	bool fine = gpu::upload_to_buffer ( list, drawer.points, 0, drawer.solids.points.data ( ), static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES ) && gpu::upload_to_buffer ( list, drawer.indices, 0, drawer.solids.indices.data ( ), static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4 ) && materials_send ( drawer, list, &plain, MATERIALS_BUFFER_BYTES, drawer.plain_values ) && materials_send ( drawer, list, &thin, MATERIALS_BUFFER_BYTES, drawer.thin_values );
+
+	material_buffer cards = thin;
+
+	cards.look.through [ 3 ] = MESH_CARD_WHOLE;
+
+	bool fine = gpu::upload_to_buffer ( list, drawer.points, 0, drawer.solids.points.data ( ), static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES ) && gpu::upload_to_buffer ( list, drawer.indices, 0, drawer.solids.indices.data ( ), static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4 ) && materials_send ( drawer, list, &plain, MATERIALS_BUFFER_BYTES, drawer.plain_values ) && materials_send ( drawer, list, &thin, MATERIALS_BUFFER_BYTES, drawer.thin_values ) && materials_send ( drawer, list, &cards, MATERIALS_BUFFER_BYTES, drawer.card_values );
 
 	drawer.filled = fine;
 

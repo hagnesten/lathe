@@ -136,6 +136,7 @@
 #define MESH_DOT_SIDE 32
 #define MESH_SHADOW_SETS_MOST 128
 #define MESH_FILES_MOST 256
+#define MESH_CARD_WHOLE 0.3f
 #define MESH_POINT_FLOATS 12
 
 namespace graphics {
@@ -555,6 +556,7 @@ namespace graphics {
 		int32_t painting = -1;
 		gpu::buffer plain_values;
 		gpu::buffer thin_values;
+		gpu::buffer card_values;
 		int32_t thin = -1;
 		int32_t material_bindings [ MESH_MATERIAL_PICTURES ] = { };
 		int32_t picture_filter_binding = 0;
