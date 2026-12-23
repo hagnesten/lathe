@@ -430,10 +430,13 @@ Double click a `.material` file in the Content view, or pick **New material** in
 
 **Use on selected** puts the material on the selected entity, and **New from this** makes a material that starts from the open one.
 
+**Starter**, at the end of the rows, makes a new material with a finished look to change: car paint, brushed metal, cloth, skin, glass, water, a screen, mossy stone, bricks, marble, lava, or a look drawn in two tones. Those that need a graph or code of their own get it beside them under the same name, and their colors and numbers are in the material's rows. A screen shows the material's `picture`. The patterns of water, stone, marble and lava stay where they are in the scene, so they are for things that stand still.
+
 | Action | What it does |
 | --- | --- |
 | `material_open path=materials/brick.material` | Shows a material in the view |
 | `material_new path=materials/wall.material from=materials/brick.material` | Makes one, and its folder when there is none; `from` may be left out |
+| `material_new path=materials/sail.material starter=cloth` | Makes one from a starter: `paint`, `metal`, `cloth`, `skin`, `glass`, `water`, `screen`, `stone`, `bricks`, `marble`, `lava` or `drawn` |
 | `material_gather path=art/wall_color.png to=materials/wall.material` | Makes one from pictures that share a name, or from each such group in a folder; `to` may be left out |
 | `material_set path=materials/wall.material field=tiling value="4 2"` | Sets one field |
 | `material_clear path=materials/wall.material field=tiling` | Takes a field out |

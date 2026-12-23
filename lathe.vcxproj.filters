@@ -6190,6 +6190,9 @@
     <Filter Include="src\workshop\bindings">
       <UniqueIdentifier>{D38CCB40-824F-34DB-DBA7-2BDCC1814731}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\blanks">
+      <UniqueIdentifier>{478D69F4-FEC8-760B-02A7-9860FD620B42}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\bodies">
       <UniqueIdentifier>{50A09475-4F0E-93E0-763B-97BC671B096A}</UniqueIdentifier>
     </Filter>
@@ -12620,6 +12623,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\bindings\bindings.cpp">
       <Filter>src\workshop\bindings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\blanks\blanks.cpp">
+      <Filter>src\workshop\blanks</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\bodies\bodies.cpp">
       <Filter>src\workshop\bodies</Filter>
@@ -19138,6 +19144,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\bindings\bindings.h">
       <Filter>src\workshop\bindings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\blanks\blanks.h">
+      <Filter>src\workshop\blanks</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\bodies\bodies.h">
       <Filter>src\workshop\bodies</Filter>

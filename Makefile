@@ -1910,6 +1910,7 @@ SOURCES = \
 	src/workshop/assisting/assisting.cpp \
 	src/workshop/bending/bending.cpp \
 	src/workshop/bindings/bindings.cpp \
+	src/workshop/blanks/blanks.cpp \
 	src/workshop/bodies/bodies.cpp \
 	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
@@ -4099,6 +4100,7 @@ HEADERS = \
 	src/workshop/assisting/assisting.h \
 	src/workshop/bending/bending.h \
 	src/workshop/bindings/bindings.h \
+	src/workshop/blanks/blanks.h \
 	src/workshop/bodies/bodies.h \
 	src/workshop/bookmarking/bookmarking.h \
 	src/workshop/browsing/browsing.h \

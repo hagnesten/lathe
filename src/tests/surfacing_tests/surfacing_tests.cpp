@@ -3,10 +3,12 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "content/packs/mounting/mounting.h"
+#include "graphics/paints/paints.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "ship/bundle/bundle.h"
 #include "ship/player/player.h"
+#include "workshop/blanks/blanks.h"
 #include "workshop/views/material/material.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
@@ -86,6 +88,37 @@ void tests::surfacing_actions_edit_the_file_and_undo ( check& report ) {
 
 	workshop::shell_act ( made.made, stock::writer ( ).add ( "material_use id=@" ).natural ( cube ).add ( " path=wet.material" ).take ( ).get ( ) );
 	report.expect ( !made.made.status_wrong && made.made.status == "it wears wet.material" && journal_text ( made.bench ).find ( "material_3d.file \"wet.material\"" ) >= 0, made.made.status.get ( ) );
+	mixing_bench_close ( made );
+
+}
+
+void tests::surfacing_starters_are_whole ( check& report ) {
+
+	mixing_bench made;
+
+	if ( !surfacing_bench ( report, made, "stone.material" ) )
+		return;
+
+	for ( const workshop::material_blank& one : workshop::material_blanks ) {
+
+		models::material look;
+		graphics::paint_program paint;
+		stock::list < stock::text > files;
+		stock::text why;
+		stock::text path = stock::writer ( ).add ( "looks/" ).add ( one.name ).add ( MATERIAL_ENDING ).take ( );
+
+		workshop::shell_act ( made.made, stock::writer ( ).add ( "material_new path=" ).add ( path ).add ( " starter=" ).add ( one.name ).take ( ).get ( ) );
+
+		bool fine = !made.made.status_wrong && models::material_load ( made.root, path, look, files, why ) && graphics::paints_compile ( made.root, graphics::paints_ask ( look ), graphics::paint_use::MESH, paint );
+
+		report.expect ( fine, stock::writer ( ).add ( one.title ).add ( ": " ).add ( made.made.status ).add ( " " ).add ( why ).add ( paint.problem ).take ( ).get ( ) );
+		report.same ( look.knobs.count ( ), paint.knobs.count ( ), "and it sets every value its graph or code reads" );
+		report.expect ( ( one.graph ? look.code.starts ( "looks/" ) : look.code.empty ( ) ) && ( one.shading ? look.shading.starts ( "looks/" ) : look.shading.empty ( ) ), "with its graph or code beside it" );
+
+	}
+
+	workshop::shell_act ( made.made, "material_new path=looks/more.material starter=cloth from=stone.material" );
+	report.expect ( made.made.status_wrong && made.made.status == "a material starts from another or from a starter, not both", made.made.status.get ( ) );
 	mixing_bench_close ( made );
 
 }
@@ -226,7 +259,7 @@ void tests::surfacing_view_measures_up ( check& report ) {
 
 		}
 
-		report.same ( rows, MATERIAL_FIELDS + 2, stock::writer ( ).add ( where ).add ( "one row for each part, one for the material it is made from and one for its code" ).take ( ).get ( ) );
+		report.same ( rows, MATERIAL_FIELDS + 3, stock::writer ( ).add ( where ).add ( "one row for each part, and one each for the material it is made from, its code and the look a new one starts from" ).take ( ).get ( ) );
 		report.same ( uneven, 0, stock::writer ( ).add ( where ).add ( "names, values and the ends of rows line up" ).take ( ).get ( ) );
 		report.same ( odd, 0, stock::writer ( ).add ( where ).add ( "every row is one control tall" ).take ( ).get ( ) );
 		report.same ( off, 0, stock::writer ( ).add ( where ).add ( "what is in a row is centered on it" ).take ( ).get ( ) );
@@ -327,6 +360,7 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 void tests::surfacing_tests ( suite& into ) {
 
 	into.add ( "surfacing_actions_edit_the_file_and_undo", surfacing_actions_edit_the_file_and_undo );
+	into.add ( "surfacing_starters_are_whole", surfacing_starters_are_whole );
 	into.add ( "surfacing_actions_refuse_what_would_break_it", surfacing_actions_refuse_what_would_break_it );
 	into.add ( "surfacing_view_drags_types_and_clears", surfacing_view_drags_types_and_clears );
 	into.add ( "surfacing_view_measures_up", surfacing_view_measures_up );

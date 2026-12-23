@@ -1876,6 +1876,7 @@
     <ClCompile Include="src\workshop\assisting\assisting.cpp" />
     <ClCompile Include="src\workshop\bending\bending.cpp" />
     <ClCompile Include="src\workshop\bindings\bindings.cpp" />
+    <ClCompile Include="src\workshop\blanks\blanks.cpp" />
     <ClCompile Include="src\workshop\bodies\bodies.cpp" />
     <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
@@ -4050,6 +4051,7 @@
     <ClInclude Include="src\workshop\assisting\assisting.h" />
     <ClInclude Include="src\workshop\bending\bending.h" />
     <ClInclude Include="src\workshop\bindings\bindings.h" />
+    <ClInclude Include="src\workshop\blanks\blanks.h" />
     <ClInclude Include="src\workshop\bodies\bodies.h" />
     <ClInclude Include="src\workshop\bookmarking\bookmarking.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />

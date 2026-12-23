@@ -9,7 +9,7 @@
 #define MATERIAL_VIEW_PREVIEW 240.0f
 #define MATERIAL_VIEW_PREVIEW_LEAST 160.0f
 #define MATERIAL_VIEW_SHAPES 4
-#define MATERIAL_VIEW_GROUPS 13
+#define MATERIAL_VIEW_GROUPS 14
 #define MATERIAL_VIEW_FIELDS 6
 #define MATERIAL_VIEW_HEADER 28.0f
 #define MATERIAL_VIEW_STEP 0.01
@@ -22,7 +22,7 @@ namespace workshop {
 	struct material_group {
 
 		const char* title = nullptr;
-		int32_t fields [ MATERIAL_VIEW_FIELDS ] = { };
+		const char* fields [ MATERIAL_VIEW_FIELDS ] = { };
 		int32_t count = 0;
 
 	};
@@ -30,6 +30,8 @@ namespace workshop {
 	extern const material_group material_groups [ MATERIAL_VIEW_GROUPS ];
 
 	void views_material ( shell& made );
+
+	void views_material_blanks ( shell& made, stock::text& wanted );
 
 	void views_material_missing ( shell& made, stock::text& wanted );
 
@@ -80,6 +82,8 @@ namespace workshop {
 	stock::text views_material_line ( const shell& made, const char* action, int32_t field );
 
 	stock::text views_material_free ( const shell& made );
+
+	stock::text views_material_free_at ( const shell& made, const stock::text& stem );
 
 	void views_material_drag ( shell& made, const gui::node& box );
 

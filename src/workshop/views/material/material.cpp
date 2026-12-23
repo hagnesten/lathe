@@ -1,6 +1,7 @@
 #include "workshop/views/material/material.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/naming/naming.h"
+#include "workshop/blanks/blanks.h"
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/space/space.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -21,19 +22,20 @@
 #include "stock/strings/writer/writer.h"
 
 constinit const workshop::material_group workshop::material_groups [ MATERIAL_VIEW_GROUPS ] = {
-	{ "Color", { 0, 1 }, 2 },
-	{ "Surface", { 2, 3, 4, 5, 6 }, 5 },
-	{ "Glow and shade", { 7, 8, 9, 10, 11 }, 5 },
-	{ "Placing", { 12, 13, 36, 37 }, 4 },
-	{ "Blending", { 15, 16, 14 }, 3 },
-	{ "Clear coat", { 17, 18 }, 2 },
-	{ "Cloth", { 19, 20 }, 2 },
-	{ "Light inside", { 21, 22, 23 }, 3 },
-	{ "Stretched highlights", { 24, 25 }, 2 },
-	{ "Glass", { 31, 32, 33 }, 3 },
-	{ "Wind", { 34, 35 }, 2 },
-	{ "Layers", { 26, 27, 28, 29, 30 }, 5 },
-	{ "Painted on items", { 38, 39, 40, 41, 42, 43 }, 6 }
+	{ "Color", { "color", "picture" }, 2 },
+	{ "Surface", { "metal", "rough", "finish", "bumps", "bump_scale" }, 5 },
+	{ "Glow and shade", { "glow", "glow_strength", "glow_picture", "shade", "shade_strength" }, 5 },
+	{ "Placing", { "tiling", "offset", "edges", "packing" }, 4 },
+	{ "Blending", { "blend", "sides", "cutout" }, 3 },
+	{ "Clear coat", { "coat", "coat_rough" }, 2 },
+	{ "Cloth", { "cloth", "cloth_rough" }, 2 },
+	{ "Light inside", { "through", "soft", "soft_depth", "soft_spread" }, 4 },
+	{ "Own answer to light", { "shading" }, 1 },
+	{ "Stretched highlights", { "stretch", "stretch_turn" }, 2 },
+	{ "Glass", { "glass", "bend", "thick" }, 3 },
+	{ "Wind", { "sway", "flutter" }, 2 },
+	{ "Layers", { "layer1", "layer2", "layer3", "layers", "layer_edge" }, 5 },
+	{ "Painted on items", { "cover", "worn", "worn_edge", "vary_size", "vary_turn", "vary_place" }, 6 }
 };
 
 void workshop::views_material ( shell& made ) {
@@ -75,6 +77,8 @@ void workshop::views_material ( shell& made ) {
 			views_material_group ( made, group, wanted );
 
 		views_material_code ( made, wanted );
+		views_material_title ( made, "New material" );
+		views_material_blanks ( made, wanted );
 
 		gui::end ( ui );
 		gui::end ( ui );
@@ -106,6 +110,28 @@ void workshop::views_material_missing ( shell& made, stock::text& wanted ) {
 		wanted = stock::writer ( ).add ( "material_new path=" ).add ( actions_quoted ( views_material_free ( made ) ) ).take ( );
 
 	gui::end ( made.ui );
+	views_material_blanks ( made, wanted );
+
+}
+
+void workshop::views_material_blanks ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > titles;
+	int32_t picked = -1;
+
+	for ( const material_blank& one : material_blanks )
+		titles.push ( stock::text ( one.title ) );
+
+	views_material_named ( made, "material starter", "Starter", "Makes a new material with a finished look to change", gui::tone::TEXT_DIM );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "starter", "Pick a look", titles, picked ) && picked >= 0 )
+		wanted = stock::writer ( ).add ( "material_new path=" ).add ( actions_quoted ( views_material_free_at ( made, stock::writer ( ).add ( "materials/" ).add ( material_blanks [ picked ].name ).take ( ) ) ) ).add ( " starter=" ).add ( material_blanks [ picked ].name ).take ( );
+
+	gui::grow ( ui, at, 1.0f );
+	gui::end ( ui );
 
 }
 
@@ -168,7 +194,7 @@ void workshop::views_material_group ( shell& made, const material_group& group, 
 	views_material_title ( made, group.title );
 
 	for ( int32_t i = 0; i < group.count; i++ )
-		views_material_row ( made, group.fields [ i ], wanted );
+		views_material_row ( made, models::material_field_find ( group.fields [ i ] ), wanted );
 
 }
 
@@ -564,6 +590,12 @@ stock::text workshop::views_material_free ( const shell& made ) {
 
 	stock::text path = made.surfacing.path;
 	stock::text stem = models::material_is ( path ) ? path.part ( 0, path.size ( ) - 9 ) : stock::text ( "materials/plain" );
+
+	return views_material_free_at ( made, stem );
+
+}
+
+stock::text workshop::views_material_free_at ( const shell& made, const stock::text& stem ) {
 
 	if ( !os::file_exists ( project_path ( *made.at->game, stock::writer ( ).add ( stem ).add ( MATERIAL_ENDING ).take ( ) ) ) )
 		return stock::writer ( ).add ( stem ).add ( MATERIAL_ENDING ).take ( );

@@ -2,6 +2,7 @@
 #include "workshop/docking/docking.h"
 #include "workshop/journal/journal.h"
 #include "workshop/mixing/mixing.h"
+#include "workshop/blanks/blanks.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -14,6 +15,11 @@ void workshop::surfacing_register ( action_registry& registry ) {
 	for ( int32_t i = 0; i < MATERIAL_FIELDS; i++ )
 		fields.add ( i > 0 ? " " : "" ).add ( models::material_fields [ i ].name );
 
+	stock::writer blanks;
+
+	for ( const material_blank& one : material_blanks )
+		blanks.add ( blanks.empty ( ) ? "" : " " ).add ( one.name );
+
 	const uint32_t edits = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT;
 	const argument_row path = { .name = "path", .tip = "The .material file in the game's folder", .required = true };
 	const argument_row field = { .name = "field", .kind = argument_kind::CHOICE, .tip = "The part of the material", .required = true, .choices = fields.get ( ) };
@@ -21,13 +27,13 @@ void workshop::surfacing_register ( action_registry& registry ) {
 		{
 			.name = "material_new",
 			.title = "New material",
-			.description = "Writes a new .material file and shows it in the Material view. Made from another material, it takes everything it does not set itself from that one.",
+			.description = "Writes a new .material file and shows it in the Material view. Made from another material, it takes everything it does not set itself from that one. A starter gives it a finished look to change, with a graph or code beside it where the look needs one.",
 			.menu = "Game/New material",
-			.keywords = "material surface create shader color metal rough instance",
+			.keywords = "material surface create shader color metal rough instance starter example template cloth water screen",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = surfacing_new,
-			.arguments = { { .name = "path", .tip = "Where it goes in the game's folder, ending .material", .required = true }, { .name = "from", .tip = "A material to make it from; none for the plain one" } }
+			.arguments = { { .name = "path", .tip = "Where it goes in the game's folder, ending .material", .required = true }, { .name = "from", .tip = "A material to make it from; none for the plain one" }, { .name = "starter", .kind = argument_kind::CHOICE, .tip = "A finished look to begin with; none for a plain one", .choices = blanks.get ( ) } }
 		},
 		{
 			.name = "material_set",
@@ -169,6 +175,16 @@ bool workshop::surfacing_new ( action_context& at, const action_values& given, a
 
 	made.from = stock::text ( given.get ( "from" ) );
 
+	const material_blank* blank = blanks_find ( stock::text ( given.get ( "starter" ) ) );
+
+	if ( blank && !made.from.empty ( ) ) {
+
+		out.message = stock::text ( "a material starts from another or from a starter, not both" );
+
+		return false;
+
+	}
+
 	if ( !surfacing_named ( path, out.message ) || ( !made.from.empty ( ) && !models::material_load ( at.game->folder, made.from, parent, files, out.message ) ) )
 		return false;
 
@@ -182,7 +198,7 @@ bool workshop::surfacing_new ( action_context& at, const action_values& given, a
 
 	os::folder_create ( stock::path_parent ( file ) );
 
-	if ( !mixing_write ( file, models::material_text ( made ), out.message ) || !surfacing_show ( at, given, out ) )
+	if ( !( blank ? blanks_write ( *blank, at.game->folder, path, out.message ) : mixing_write ( file, models::material_text ( made ), out.message ) ) || !surfacing_show ( at, given, out ) )
 		return false;
 
 	out.message = stock::writer ( ).add ( "made " ).add ( path ).take ( );

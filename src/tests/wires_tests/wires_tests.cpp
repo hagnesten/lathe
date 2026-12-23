@@ -496,6 +496,8 @@ void tests::wires_tests ( suite& into ) {
 	into.add ( "wires_work_out_what_they_say", wires_work_out_what_they_say );
 	into.add ( "wires_named_values_belong_to_the_material", wires_named_values_belong_to_the_material );
 	into.add ( "wires_parts_are_graphs_of_their_own", wires_parts_are_graphs_of_their_own );
+	into.add ( "wires_functions_are_nodes", wires_functions_are_nodes );
+	into.add ( "wires_choose_by_quality", wires_choose_by_quality );
 	into.add ( "wires_say_which_node_is_wrong", wires_say_which_node_is_wrong );
 	into.add ( "wires_deepen_shifts_by_the_slant", wires_deepen_shifts_by_the_slant );
 	into.add ( "wires_deepen_hides_what_is_behind", wires_deepen_hides_what_is_behind );

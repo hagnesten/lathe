@@ -15,6 +15,8 @@ namespace tests {
 
 	void surfacing_actions_edit_the_file_and_undo ( check& report );
 
+	void surfacing_starters_are_whole ( check& report );
+
 	void surfacing_actions_refuse_what_would_break_it ( check& report );
 
 	void surfacing_view_drags_types_and_clears ( check& report );
