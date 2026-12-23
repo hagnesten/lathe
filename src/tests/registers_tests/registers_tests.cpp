@@ -1,0 +1,156 @@
+#include "tests/registers_tests/registers_tests.h"
+#include "code/compile/back/registers/rounds/rounds.h"
+#include "code/compile/back/select/select.h"
+#include "tests/repeats_tests/repeats_tests.h"
+
+bool tests::registers_settled ( const back_program& program, const char* name, bool brief, code::machine_function& out ) {
+
+	code::ir_module& module = program.unit->module;
+	stock::writer why;
+
+	return code::select_function ( module, static_cast < int32_t > ( &repeats_function ( program, name ) - module.functions.data ( ) ), out, why ) && code::rounds_run ( out, brief, why );
+
+}
+
+int32_t tests::registers_slots_used ( code::machine_function& made, bool in_loops ) {
+
+	code::register_state s;
+	int32_t count = 0;
+
+	s.into = &made;
+	code::ranges_graph ( s );
+
+	for ( int32_t b = 0; b < made.blocks.count ( ); b++ )
+		for ( const code::machine_instruction& one : made.blocks [ b ].code )
+			if ( ( code::graph_depth ( s.loops, b ) > 0 ) == in_loops )
+				count += one.a.slot >= 0 || one.b.slot >= 0 ? 1 : 0;
+
+	return count;
+
+}
+
+void tests::values_outside_a_loop_leave_it_alone ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		#define AROUND( name, number ) extern "C" number name ( const number* a, int count ) { \
+			number v0 = a [ 0 ], v1 = a [ 1 ], v2 = a [ 2 ], v3 = a [ 3 ], v4 = a [ 4 ], v5 = a [ 5 ], v6 = a [ 6 ], v7 = a [ 7 ], v8 = a [ 8 ]; \
+			number v9 = a [ 9 ], v10 = a [ 10 ], v11 = a [ 11 ], v12 = a [ 12 ], v13 = a [ 13 ], v14 = a [ 14 ], v15 = a [ 15 ], v16 = a [ 16 ], v17 = a [ 17 ]; \
+			number sum = 0; \
+			for ( int i = 0; i < count; i++ ) \
+				sum += a [ i ] * a [ i ]; \
+			return sum + v0 + v1 * 2 + v2 * 3 + v3 * 4 + v4 * 5 + v5 * 6 + v6 * 7 + v7 * 8 + v8 * 9 + v9 * 10 + v10 * 11 + v11 * 12 + v12 * 13 + v13 * 14 + v14 * 15 + v15 * 16 + v16 * 17 + v17 * 18; \
+		}
+		AROUND ( whole, int )
+		AROUND ( real, float )
+	)", program, report ) ) {
+
+		int32_t ( *whole ) ( const int32_t*, int32_t ) = reinterpret_cast < int32_t ( * ) ( const int32_t*, int32_t ) > ( back_function ( program, "whole" ) );
+		float ( *real ) ( const float*, int32_t ) = reinterpret_cast < float ( * ) ( const float*, int32_t ) > ( back_function ( program, "real" ) );
+		int32_t numbers [ 18 ];
+		float reals [ 18 ];
+
+		for ( int32_t i = 0; i < 18; i++ )
+			reals [ i ] = static_cast < float > ( numbers [ i ] = i + 1 );
+
+		report.same ( whole ( numbers, 18 ), 4218, "18 * 19 * 37 / 6 = 2109 from the loop and 2109 after it" );
+		report.expect ( real ( reals, 18 ) == 4218.0f, "and the same in floats" );
+
+		const char* names [ 2 ] = { "whole", "real" };
+
+		for ( const char* name : names ) {
+
+			code::machine_function made;
+
+			report.expect ( registers_settled ( program, name, false, made ), name );
+			report.expect ( registers_slots_used ( made, false ) > 0, "18 values and the loop's own do not fit" );
+			report.same ( registers_slots_used ( made, true ), 0, "the loop reads and writes no slot" );
+
+		}
+
+	}
+
+	back_release ( program );
+
+}
+
+void tests::crowded_loops_keep_every_value ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		template < typename number > number turning ( const number* a, int count ) {
+			number v0 = a [ 0 ], v1 = a [ 1 ], v2 = a [ 2 ], v3 = a [ 3 ], v4 = a [ 4 ], v5 = a [ 5 ], v6 = a [ 6 ], v7 = a [ 7 ], v8 = a [ 8 ], v9 = a [ 9 ];
+			number v10 = a [ 10 ], v11 = a [ 11 ], v12 = a [ 12 ], v13 = a [ 13 ], v14 = a [ 14 ], v15 = a [ 15 ], v16 = a [ 16 ], v17 = a [ 17 ], v18 = a [ 18 ], v19 = a [ 19 ];
+			for ( int i = 0; i < count; i++ ) {
+				v0 += v1; v1 += v2; v2 += v3; v3 += v4; v4 += v5; v5 += v6; v6 += v7; v7 += v8; v8 += v9; v9 += v10;
+				v10 += v11; v11 += v12; v12 += v13; v13 += v14; v14 += v15; v15 += v16; v16 += v17; v17 += v18; v18 += v19; v19 += v0;
+			}
+			return v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9 + v10 + v11 + v12 + v13 + v14 + v15 + v16 + v17 + v18 * 100 + v19 * 1000;
+		}
+		extern "C" int whole ( const int* a, int count ) { return turning ( a, count ); }
+		extern "C" double real ( const double* a, int count ) { return turning ( a, count ); }
+	)", program, report ) ) {
+
+		int32_t ( *whole ) ( const int32_t*, int32_t ) = reinterpret_cast < int32_t ( * ) ( const int32_t*, int32_t ) > ( back_function ( program, "whole" ) );
+		double ( *real ) ( const double*, int32_t ) = reinterpret_cast < double ( * ) ( const double*, int32_t ) > ( back_function ( program, "real" ) );
+		int32_t numbers [ 20 ];
+		double reals [ 20 ];
+
+		for ( int32_t i = 0; i < 20; i++ )
+			reals [ i ] = numbers [ i ] = 1;
+
+		report.same ( whole ( numbers, 0 ), 1118, "18 ones, 100 and 1000" );
+		report.same ( whole ( numbers, 1 ), 3236, "18 twos, 200 and 3000" );
+		report.same ( whole ( numbers, 2 ), 7572, "18 fours, 500 and 7000" );
+		report.expect ( real ( reals, 2 ) == 7572.0, "and the same in doubles" );
+
+	}
+
+	back_release ( program );
+
+}
+
+void tests::brief_settling_leaves_no_value_behind ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		int other ( int );
+		extern "C" int spread ( const int* a ) {
+			int v0 = a [ 0 ], v1 = a [ 1 ], v2 = a [ 2 ], v3 = a [ 3 ], v4 = a [ 4 ], v5 = a [ 5 ], v6 = a [ 6 ], v7 = a [ 7 ], v8 = a [ 8 ], v9 = a [ 9 ], v10 = a [ 10 ], v11 = a [ 11 ];
+			int sum = other ( v0 );
+			return sum + v0 * v1 + v2 * v3 + v4 * v5 + v6 * v7 + v8 * v9 + v10 * v11;
+		}
+		int other ( int value ) { return value < 2 ? value : other ( value - 1 ) + other ( value - 2 ); }
+	)", program, report ) ) {
+
+		int32_t ( *spread ) ( const int32_t* ) = reinterpret_cast < int32_t ( * ) ( const int32_t* ) > ( back_function ( program, "spread" ) );
+		const int32_t numbers [ 12 ] = { 10, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+		code::machine_function made;
+		int32_t left = 0;
+
+		report.same ( spread ( numbers ), 55 + 20 + 12 + 30 + 56 + 90 + 132, "the tenth of the row 1, 1, 2, 3, 5 and six products" );
+		report.expect ( registers_settled ( program, "spread", true, made ), "twelve values around a call" );
+
+		for ( const code::machine_block& block : made.blocks )
+			for ( const code::machine_instruction& one : block.code )
+				left += code::machine_is_virtual ( one.a.reg ) || code::machine_is_virtual ( one.b.reg ) || code::machine_is_virtual ( one.a.index ) || code::machine_is_virtual ( one.b.index ) ? 1 : 0;
+
+		report.same ( left, 0, "every value has a register" );
+		report.expect ( registers_slots_used ( made, false ) > 0, "and some waited in a slot" );
+
+	}
+
+	back_release ( program );
+
+}
+
+void tests::registers_tests ( suite& into ) {
+
+	into.add ( "values_outside_a_loop_leave_it_alone", values_outside_a_loop_leave_it_alone );
+	into.add ( "crowded_loops_keep_every_value", crowded_loops_keep_every_value );
+	into.add ( "brief_settling_leaves_no_value_behind", brief_settling_leaves_no_value_behind );
+
+}

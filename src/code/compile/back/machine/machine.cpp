@@ -7,16 +7,14 @@ code::machine_rules code::machine_rules_of ( os::system_kind system ) {
 	if ( system == os::system_kind::LINUX )
 		return {
 			{ MACHINE_RDI, MACHINE_RSI, MACHINE_RDX, MACHINE_RCX, MACHINE_R8, MACHINE_R9 }, 6, 8, false, 0, 0xFFFF0FC7u, 0x0000F028u,
-			{ MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_RSI, MACHINE_RDI, MACHINE_R8, MACHINE_R9, MACHINE_RBX, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 },
-			{ xmm, xmm + 1, xmm + 2, xmm + 3, xmm + 4, xmm + 5, xmm + 6, xmm + 7, xmm + 8, xmm + 9, xmm + 10, xmm + 11, xmm + 12, xmm + 13 },
-			{ xmm + 14, xmm + 15 }
+			{ MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_RSI, MACHINE_RDI, MACHINE_R8, MACHINE_R9, MACHINE_R10, MACHINE_R11, MACHINE_RBX, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 },
+			{ xmm, xmm + 1, xmm + 2, xmm + 3, xmm + 4, xmm + 5, xmm + 6, xmm + 7, xmm + 8, xmm + 9, xmm + 10, xmm + 11, xmm + 12, xmm + 13, xmm + 14, xmm + 15 }
 		};
 
 	return {
 		{ MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9 }, 4, 4, true, 32, 0x003F0F07u, 0xFFC0F0E8u,
-		{ MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9, MACHINE_RBX, MACHINE_RSI, MACHINE_RDI, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 },
-		{ xmm, xmm + 1, xmm + 2, xmm + 3, xmm + 6, xmm + 7, xmm + 8, xmm + 9, xmm + 10, xmm + 11, xmm + 12, xmm + 13, xmm + 14, xmm + 15 },
-		{ xmm + 4, xmm + 5 }
+		{ MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9, MACHINE_R10, MACHINE_R11, MACHINE_RBX, MACHINE_RSI, MACHINE_RDI, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 },
+		{ xmm, xmm + 1, xmm + 2, xmm + 3, xmm + 4, xmm + 5, xmm + 6, xmm + 7, xmm + 8, xmm + 9, xmm + 10, xmm + 11, xmm + 12, xmm + 13, xmm + 14, xmm + 15 }
 	};
 
 }
@@ -122,7 +120,6 @@ bool code::machine_is_virtual ( int32_t reg ) {
 int32_t code::machine_new_register ( machine_function& into, bool is_float ) {
 
 	into.classes.push ( is_float ? 1 : 0 );
-	into.hints.push ( -1 );
 
 	return MACHINE_FIRST_VIRTUAL + into.classes.count ( ) - 1;
 

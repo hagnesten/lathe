@@ -107,7 +107,7 @@ int32_t code::select_register ( select_state& s, int32_t value ) {
 			int32_t size = one.type == ir_type::F32 ? 4 : 8;
 
 			stock::bytes_copy ( bytes, &one.number, 8 );
-			select_emit ( s, one.type == ir_type::F32 ? machine_op::MOVSS : machine_op::MOVSD, static_cast < uint8_t > ( size ), machine_register ( made, static_cast < uint8_t > ( size ) ), machine_symbol_memory ( select_constant_symbol ( s, bytes, size, size ), 0, static_cast < uint8_t > ( size ) ) );
+			select_emit ( s, one.type == ir_type::F32 ? machine_op::MOVSS : machine_op::MOVSD, static_cast < uint8_t > ( size ), machine_register ( made, static_cast < uint8_t > ( size ) ), machine_symbol_memory ( select_constant_symbol ( s, bytes, size, size ), 0, static_cast < uint8_t > ( size ) ) ).steady = true;
 
 			return made;
 
@@ -870,7 +870,6 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 			right.size = width;
 			select_emit ( s, machine_op::COPY, width, machine_register ( made, width ), machine_register ( left, width ) );
 			select_emit ( s, op, width, machine_register ( made, width ), right );
-			s.into->hints [ made - MACHINE_FIRST_VIRTUAL ] = left;
 
 			return;
 
@@ -921,7 +920,6 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 				select_emit ( s, machine_op::COPY, width, machine_register ( made, width ), machine_register ( left, width ) );
 				select_emit ( s, op, width, machine_register ( made, width ), machine_immediate ( count.number & ( width * 8 - 1 ), 1 ) );
-				s.into->hints [ made - MACHINE_FIRST_VIRTUAL ] = left;
 
 				return;
 
@@ -964,7 +962,6 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 			select_emit ( s, machine_op::COPY, 16, machine_register ( made, 16 ), machine_register ( left, 16 ) );
 			select_emit ( s, op, size, machine_register ( made, size ), machine_register ( right, size ) );
-			s.into->hints [ made - MACHINE_FIRST_VIRTUAL ] = left;
 
 			return;
 
@@ -1463,7 +1460,6 @@ void code::select_phis ( select_state& s ) {
 			copy.a = machine_register ( result, copy.size );
 			copy.b = machine_register ( temporary, copy.size );
 			entry.push ( copy );
-			s.into->hints [ result - MACHINE_FIRST_VIRTUAL ] = temporary;
 
 		}
 

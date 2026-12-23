@@ -1,15 +1,12 @@
 #pragma once
 
 #include "code/compile/middle/ir/ir.h"
+#include "code/compile/middle/graph/graph.h"
 
 namespace code {
 
-	struct ssa_graph {
+	struct ssa_graph : flow_graph {
 
-		stock::list < stock::list < int32_t > > predecessors;
-		stock::list < int32_t > order;
-		stock::list < int32_t > number;
-		stock::list < int32_t > dominator;
 		stock::list < stock::list < int32_t > > frontier;
 		stock::list < stock::list < int32_t > > children;
 
@@ -18,10 +15,6 @@ namespace code {
 	void ssa_prune ( ir_function& into );
 
 	void ssa_build_graph ( const ir_function& from, ssa_graph& out );
-
-	int32_t ssa_intersect ( const ssa_graph& graph, int32_t a, int32_t b );
-
-	bool ssa_dominates ( const ssa_graph& graph, int32_t a, int32_t b );
 
 	void ssa_uses ( const ir_function& from, stock::list < int32_t >& counts );
 

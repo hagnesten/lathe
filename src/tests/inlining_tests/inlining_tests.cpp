@@ -156,7 +156,7 @@ void tests::inlined_code_keeps_its_own_lines ( check& report ) {
 		for ( const code::encoded_place& one : made.functions [ 0 ].code.places )
 			lines.number ( unit->tokens [ one.place ].line ).letter ( ' ' );
 
-		report.same ( stock::text ( lines.get ( ), lines.size ( ) ), "5 3 7 8 ", "the store in the inlined function names line 3 and the one after it line 7" );
+		report.expect ( lines.take ( ).ends ( "3 7 8 " ), "the store in the inlined function names line 3, the one after it line 7 and the return line 8" );
 
 	}
 

@@ -25,10 +25,8 @@
 #define MACHINE_XMM15 31
 #define MACHINE_STACK_ALIGN 16
 #define MACHINE_FIRST_VIRTUAL 32
-#define MACHINE_SCRATCH_A MACHINE_R10
-#define MACHINE_SCRATCH_B MACHINE_R11
-#define MACHINE_INTEGER_POOL 13
-#define MACHINE_FLOAT_POOL 14
+#define MACHINE_INTEGER_POOL 15
+#define MACHINE_FLOAT_POOL 16
 #define MACHINE_MOST_INTEGERS 6
 #define MACHINE_CC_O 0
 #define MACHINE_CC_NO 1
@@ -166,6 +164,7 @@ namespace code {
 		int32_t place = -1;
 		uint32_t clobbers = 0;
 		uint32_t reads = 0;
+		bool steady = false;
 
 	};
 
@@ -195,7 +194,6 @@ namespace code {
 		uint32_t saved;
 		int32_t integer_pool [ MACHINE_INTEGER_POOL ];
 		int32_t float_pool [ MACHINE_FLOAT_POOL ];
-		int32_t float_scratch [ 2 ];
 
 	};
 
@@ -214,7 +212,6 @@ namespace code {
 
 		stock::list < machine_block > blocks;
 		stock::list < uint8_t > classes;
-		stock::list < int32_t > hints;
 		stock::list < machine_slot > slots;
 		stock::list < int32_t > homes;
 		machine_rules rules = machine_rules_of ( os::system_kind::WINDOWS );
@@ -223,7 +220,6 @@ namespace code {
 		int32_t parameters = 0;
 		int32_t place = -1;
 		uint32_t saved = 0;
-		int32_t spills = 0;
 		bool guarded = false;
 		int32_t cookie_slot = -1;
 		int32_t exception_slot = -1;

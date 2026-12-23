@@ -4,7 +4,7 @@
 #include "code/compile/middle/wide/wide.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/back/select/select.h"
-#include "code/compile/back/allocate/allocate.h"
+#include "code/compile/back/registers/rounds/rounds.h"
 #include "code/compile/back/landings/landings.h"
 
 int32_t code::generate_cookie ( ir_module& module ) {
@@ -85,7 +85,7 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 
 	machine.guarded = from.guarded && cookie_symbol >= 0;
 
-	if ( !allocate_function ( machine, why ) )
+	if ( !rounds_run ( machine, !module.optimize, why ) )
 		return false;
 
 	out.symbol = from.symbol;

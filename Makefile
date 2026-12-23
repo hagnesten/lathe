@@ -87,13 +87,18 @@ SOURCES = \
 	src/code/build/projects/projects.cpp \
 	src/code/build/tools/tools.cpp \
 	src/code/build/workspaces/workspaces.cpp \
-	src/code/compile/back/allocate/allocate.cpp \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
 	src/code/compile/back/generate/generate.cpp \
 	src/code/compile/back/landings/landings.cpp \
 	src/code/compile/back/listing/listing.cpp \
 	src/code/compile/back/machine/machine.cpp \
+	src/code/compile/back/registers/accesses/accesses.cpp \
+	src/code/compile/back/registers/joining/joining.cpp \
+	src/code/compile/back/registers/pieces/pieces.cpp \
+	src/code/compile/back/registers/placing/placing.cpp \
+	src/code/compile/back/registers/ranges/ranges.cpp \
+	src/code/compile/back/registers/rounds/rounds.cpp \
 	src/code/compile/back/select/select.cpp \
 	src/code/compile/command/command.cpp \
 	src/code/compile/debug/codeview/codeview.cpp \
@@ -229,6 +234,7 @@ SOURCES = \
 	src/code/compile/link/pdb/types/types.cpp \
 	src/code/compile/link/system/system.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
+	src/code/compile/middle/graph/graph.cpp \
 	src/code/compile/middle/inlining/inlining.cpp \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/library/library.cpp \
@@ -1391,6 +1397,7 @@ SOURCES = \
 	src/tests/reels_tests/reels_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/reflections_tests/reflections_tests.cpp \
+	src/tests/registers_tests/registers_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/rehearsing_tests/rehearsing_tests.cpp \
 	src/tests/relay_tests/relay_tests.cpp \
@@ -1844,13 +1851,18 @@ HEADERS = \
 	src/code/build/projects/projects.h \
 	src/code/build/tools/tools.h \
 	src/code/build/workspaces/workspaces.h \
-	src/code/compile/back/allocate/allocate.h \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \
 	src/code/compile/back/generate/generate.h \
 	src/code/compile/back/landings/landings.h \
 	src/code/compile/back/listing/listing.h \
 	src/code/compile/back/machine/machine.h \
+	src/code/compile/back/registers/accesses/accesses.h \
+	src/code/compile/back/registers/joining/joining.h \
+	src/code/compile/back/registers/pieces/pieces.h \
+	src/code/compile/back/registers/placing/placing.h \
+	src/code/compile/back/registers/ranges/ranges.h \
+	src/code/compile/back/registers/rounds/rounds.h \
 	src/code/compile/back/select/select.h \
 	src/code/compile/command/command.h \
 	src/code/compile/debug/codeview/codeview.h \
@@ -1988,6 +2000,7 @@ HEADERS = \
 	src/code/compile/link/pdb/types/types.h \
 	src/code/compile/link/system/system.h \
 	src/code/compile/middle/evaluate/evaluate.h \
+	src/code/compile/middle/graph/graph.h \
 	src/code/compile/middle/inlining/inlining.h \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/library/library.h \
@@ -3179,6 +3192,7 @@ HEADERS = \
 	src/tests/reels_tests/reels_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/reflections_tests/reflections_tests.h \
+	src/tests/registers_tests/registers_tests.h \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/rehearsing_tests/rehearsing_tests.h \
 	src/tests/relay_tests/relay_tests.h \

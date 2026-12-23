@@ -193,9 +193,6 @@
     <Filter Include="src\code\compile\back">
       <UniqueIdentifier>{A018E28B-A681-518B-1FF8-395C6DA30AE7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\code\compile\back\allocate">
-      <UniqueIdentifier>{DE2876CE-31F6-0998-AB3D-0AB4867B64ED}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\code\compile\back\assemble">
       <UniqueIdentifier>{76B34F5E-802E-57DA-C3C6-7F83B0FB3F55}</UniqueIdentifier>
     </Filter>
@@ -213,6 +210,27 @@
     </Filter>
     <Filter Include="src\code\compile\back\machine">
       <UniqueIdentifier>{53E5EBCC-9A20-3F84-FFA2-FE74C703763B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers">
+      <UniqueIdentifier>{46869B99-911B-BDAD-EAC7-724D8413D48E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\accesses">
+      <UniqueIdentifier>{89488C69-9D42-B3F4-B576-37583AD80698}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\joining">
+      <UniqueIdentifier>{C2062F6F-6B7D-8865-F51F-594EE3FAD4D5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\pieces">
+      <UniqueIdentifier>{22487FE0-9B87-829B-D117-5332708E4CD8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\placing">
+      <UniqueIdentifier>{3A942627-7C01-456A-C8E3-06C097C623F5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\ranges">
+      <UniqueIdentifier>{6BFBDFD6-49FF-B662-7823-73ADAB671821}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\registers\rounds">
+      <UniqueIdentifier>{C26C73B2-6869-2D22-FE9A-B59A09F1EFFD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\select">
       <UniqueIdentifier>{24EA3663-0998-9EC4-FA5E-633162F9E585}</UniqueIdentifier>
@@ -663,6 +681,9 @@
     </Filter>
     <Filter Include="src\code\compile\middle\evaluate">
       <UniqueIdentifier>{AB879820-F4CE-39F8-0B4D-1D5F02B875D8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\graph">
+      <UniqueIdentifier>{E0F16A71-0E08-AF52-AC9E-0B8509CA3E15}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\inlining">
       <UniqueIdentifier>{5DC869EF-AC2D-1417-F38E-22458442D050}</UniqueIdentifier>
@@ -4567,6 +4588,9 @@
     <Filter Include="src\tests\reflections_tests">
       <UniqueIdentifier>{B13DAB81-D5BF-6AE3-CF1F-376519A78AFC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\registers_tests">
+      <UniqueIdentifier>{2906FE00-96E3-39BD-7F35-395CF90A05FB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\registry_tests">
       <UniqueIdentifier>{8E17F9F3-ECAE-573C-693C-BDEE95CFD633}</UniqueIdentifier>
     </Filter>
@@ -5997,9 +6021,6 @@
     <ClCompile Include="src\code\build\workspaces\workspaces.cpp">
       <Filter>src\code\build\workspaces</Filter>
     </ClCompile>
-    <ClCompile Include="src\code\compile\back\allocate\allocate.cpp">
-      <Filter>src\code\compile\back\allocate</Filter>
-    </ClCompile>
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp">
       <Filter>src\code\compile\back\assemble</Filter>
     </ClCompile>
@@ -6017,6 +6038,24 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\back\machine\machine.cpp">
       <Filter>src\code\compile\back\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\accesses\accesses.cpp">
+      <Filter>src\code\compile\back\registers\accesses</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\joining\joining.cpp">
+      <Filter>src\code\compile\back\registers\joining</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\pieces\pieces.cpp">
+      <Filter>src\code\compile\back\registers\pieces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\placing\placing.cpp">
+      <Filter>src\code\compile\back\registers\placing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\ranges\ranges.cpp">
+      <Filter>src\code\compile\back\registers\ranges</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\registers\rounds\rounds.cpp">
+      <Filter>src\code\compile\back\registers\rounds</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\select\select.cpp">
       <Filter>src\code\compile\back\select</Filter>
@@ -6422,6 +6461,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp">
       <Filter>src\code\compile\middle\evaluate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\graph\graph.cpp">
+      <Filter>src\code\compile\middle\graph</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\inlining\inlining.cpp">
       <Filter>src\code\compile\middle\inlining</Filter>
@@ -9831,6 +9873,9 @@
     <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp">
       <Filter>src\tests\reflections_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\registers_tests\registers_tests.cpp">
+      <Filter>src\tests\registers_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
       <Filter>src\tests\registry_tests</Filter>
     </ClCompile>
@@ -11186,9 +11231,6 @@
     <ClInclude Include="src\code\build\workspaces\workspaces.h">
       <Filter>src\code\build\workspaces</Filter>
     </ClInclude>
-    <ClInclude Include="src\code\compile\back\allocate\allocate.h">
-      <Filter>src\code\compile\back\allocate</Filter>
-    </ClInclude>
     <ClInclude Include="src\code\compile\back\assemble\assemble.h">
       <Filter>src\code\compile\back\assemble</Filter>
     </ClInclude>
@@ -11206,6 +11248,24 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\machine\machine.h">
       <Filter>src\code\compile\back\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\accesses\accesses.h">
+      <Filter>src\code\compile\back\registers\accesses</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\joining\joining.h">
+      <Filter>src\code\compile\back\registers\joining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\pieces\pieces.h">
+      <Filter>src\code\compile\back\registers\pieces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\placing\placing.h">
+      <Filter>src\code\compile\back\registers\placing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\ranges\ranges.h">
+      <Filter>src\code\compile\back\registers\ranges</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\registers\rounds\rounds.h">
+      <Filter>src\code\compile\back\registers\rounds</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\select\select.h">
       <Filter>src\code\compile\back\select</Filter>
@@ -11617,6 +11677,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h">
       <Filter>src\code\compile\middle\evaluate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\graph\graph.h">
+      <Filter>src\code\compile\middle\graph</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\inlining\inlining.h">
       <Filter>src\code\compile\middle\inlining</Filter>
@@ -15151,6 +15214,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\reflections_tests\reflections_tests.h">
       <Filter>src\tests\reflections_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\registers_tests\registers_tests.h">
+      <Filter>src\tests\registers_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\registry_tests\registry_tests.h">
       <Filter>src\tests\registry_tests</Filter>

@@ -189,7 +189,7 @@ bool code::suspend_lost ( const ir_function& from, const suspend_state& state, i
 
 	int32_t home = from.values [ value ].block;
 
-	return home >= 0 && home != block && !ssa_dominates ( state.graph, home, block );
+	return home >= 0 && home != block && !graph_dominates ( state.graph, home, block );
 
 }
 

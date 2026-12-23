@@ -85,101 +85,32 @@ void code::ssa_prune ( ir_function& into ) {
 
 void code::ssa_build_graph ( const ir_function& from, ssa_graph& out ) {
 
-	int32_t count = from.blocks.count ( );
+	int32_t blocks = from.blocks.count ( );
 
-	ir_predecessors ( from, out.predecessors );
-	out.order.clear ( );
-	out.number.fill ( count, -1 );
-	out.dominator.fill ( count, -1 );
+	out.successors.clear ( );
+	out.successors.resize ( blocks );
 	out.frontier.clear ( );
-	out.frontier.resize ( count );
+	out.frontier.resize ( blocks );
 	out.children.clear ( );
-	out.children.resize ( count );
+	out.children.resize ( blocks );
 
-	if ( count == 0 )
-		return;
+	for ( int32_t b = 0; b < blocks; b++ ) {
 
-	stock::list < int32_t > stack;
-	stock::list < int32_t > cursor;
-	stock::list < int32_t > post;
-	stock::list < uint8_t > seen;
-
-	seen.fill ( count, 0 );
-	cursor.fill ( count, 0 );
-	stack.push ( from.entry );
-	seen [ from.entry ] = 1;
-
-	while ( !stack.empty ( ) ) {
-
-		int32_t block = stack.back ( );
 		int32_t next [ 2 ];
-		int32_t amount = 0;
+		int32_t count = 0;
 
-		ir_successors ( from, block, next, amount );
+		ir_successors ( from, b, next, count );
 
-		if ( cursor [ block ] < amount ) {
-
-			int32_t child = next [ cursor [ block ]++ ];
-
-			if ( !seen [ child ] ) {
-
-				seen [ child ] = 1;
-				stack.push ( child );
-
-			}
-
-			continue;
-
-		}
-
-		post.push ( block );
-		stack.pop ( );
+		out.successors [ b ].add ( next, count );
 
 	}
 
-	for ( int32_t i = post.count ( ) - 1; i >= 0; i-- ) {
-
-		out.number [ post [ i ] ] = out.order.count ( );
-		out.order.push ( post [ i ] );
-
-	}
-
-	out.dominator [ from.entry ] = from.entry;
-
-	bool changed = true;
-
-	while ( changed ) {
-
-		changed = false;
-
-		for ( int32_t i = 1; i < out.order.count ( ); i++ ) {
-
-			int32_t block = out.order [ i ];
-			int32_t chosen = -1;
-
-			for ( int32_t before : out.predecessors [ block ] ) {
-
-				if ( out.number [ before ] < 0 || out.dominator [ before ] < 0 )
-					continue;
-
-				chosen = chosen < 0 ? before : ssa_intersect ( out, before, chosen );
-
-			}
-
-			if ( chosen >= 0 && out.dominator [ block ] != chosen ) {
-
-				out.dominator [ block ] = chosen;
-				changed = true;
-
-			}
-
-		}
-
-	}
+	graph_order ( out, from.entry );
+	graph_dominators ( out, from.entry );
 
 	for ( int32_t block : out.order ) {
 
-		if ( block != from.entry && out.dominator [ block ] >= 0 )
+		if ( block != from.entry )
 			out.children [ out.dominator [ block ] ].push ( block );
 
 		if ( out.predecessors [ block ].count ( ) < 2 )
@@ -192,7 +123,7 @@ void code::ssa_build_graph ( const ir_function& from, ssa_graph& out ) {
 
 			int32_t runner = before;
 
-			while ( runner >= 0 && runner != out.dominator [ block ] ) {
+			while ( runner != out.dominator [ block ] ) {
 
 				if ( !out.frontier [ runner ].has ( block ) )
 					out.frontier [ runner ].push ( block );
@@ -209,39 +140,6 @@ void code::ssa_build_graph ( const ir_function& from, ssa_graph& out ) {
 	}
 
 }
-
-int32_t code::ssa_intersect ( const ssa_graph& graph, int32_t a, int32_t b ) {
-
-	while ( a != b ) {
-
-		while ( graph.number [ a ] > graph.number [ b ] )
-			a = graph.dominator [ a ];
-
-		while ( graph.number [ b ] > graph.number [ a ] )
-			b = graph.dominator [ b ];
-
-	}
-
-	return a;
-
-}
-
-bool code::ssa_dominates ( const ssa_graph& graph, int32_t a, int32_t b ) {
-
-	for ( int32_t walk = b; walk >= 0; walk = graph.dominator [ walk ] ) {
-
-		if ( walk == a )
-			return true;
-
-		if ( graph.dominator [ walk ] == walk )
-			return false;
-
-	}
-
-	return false;
-
-}
-
 void code::ssa_operands ( ir_function& into, int32_t value, stock::list < int32_t* >& out ) {
 
 	ir_instruction& one = into.values [ value ];
