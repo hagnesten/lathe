@@ -861,9 +861,9 @@ void code::codeview_files ( codeview_writing& w, stock::list < uint8_t >& names,
 
 		w.file_at.push ( static_cast < uint32_t > ( files.count ( ) ) );
 		coff_push32 ( files, static_cast < uint32_t > ( names.count ( ) ) );
-		files.push ( SHA256_SIZE );
-		files.push ( CODEVIEW_SHA256 );
-		files.add ( one.digest, SHA256_SIZE );
+		files.push ( one.renamed ? 0 : SHA256_SIZE );
+		files.push ( one.renamed ? CODEVIEW_NO_DIGEST : CODEVIEW_SHA256 );
+		files.add ( one.digest, one.renamed ? 0 : SHA256_SIZE );
 		coff_push_zeros ( files, -files.count ( ) & 3 );
 		names.add ( reinterpret_cast < const uint8_t* > ( path.get ( ) ), path.size ( ) + 1 );
 

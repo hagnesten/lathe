@@ -3,6 +3,7 @@
 #include "code/compile/front/predefined/predefined.h"
 #include "code/compile/front/supplied/supplied.h"
 #include "code/reflect/gather/gather.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 
@@ -49,10 +50,10 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 	}
 
-	if ( settings.defines.empty ( ) )
-		return;
-
 	stock::writer lines;
+
+	for ( const stock::text& name : settings.undefines )
+		lines.add ( "#undef " ).add ( name ).letter ( '\n' );
 
 	for ( const stock::text& define : settings.defines ) {
 
@@ -65,7 +66,14 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 	}
 
-	expand_run_text ( into, EXPAND_COMMAND_LINE, lines.get ( ), lines.size ( ), false );
+	for ( const stock::text& path : settings.includes )
+		lines.add ( "#include \"" ).add ( path ).add ( "\"\n" );
+
+	if ( lines.size ( ) == 0 )
+		return;
+
+	expand_run_text ( into, EXPAND_COMMAND_LINE, lines.get ( ), lines.size ( ), true );
+	into.out.pop ( );
 
 }
 
@@ -149,6 +157,7 @@ bool code::expand_push_file ( expander& into, int32_t file, const piece* at ) {
 	const expand_file& one = into.files [ file ];
 
 	level.file = file;
+	level.shown = file;
 	level.branches = into.branches.count ( );
 	lex_start ( level.state, one.source.text ( ), one.source.size ( ), one.path.get ( ), into.report );
 	level.state.loose = true;
@@ -181,7 +190,7 @@ void code::expand_run ( expander& into, bool keep ) {
 
 	piece ending;
 
-	ending.file = into.main_file;
+	ending.file = into.last_file;
 	ending.line = into.last_line;
 	ending.column = 1;
 	ending.kind = token_kind::END;
@@ -221,13 +230,13 @@ void code::expand_warning ( expander& into, const piece& at, const stock::writer
 
 }
 
-code::piece code::expand_piece ( expander& into, int32_t file, const token& one ) {
+code::piece code::expand_piece ( expander& into, const expand_level& level, const token& one ) {
 
 	piece made;
 
-	made.letters = into.files [ file ].source.text ( ) + one.at;
+	made.letters = into.files [ level.file ].source.text ( ) + one.at;
 	made.size = one.size;
-	made.file = file;
+	made.file = level.shown;
 	made.line = one.line;
 	made.column = one.column;
 	made.mark = one.mark;
@@ -255,6 +264,7 @@ bool code::expand_file_token ( expander& into, piece& out ) {
 
 		if ( !lex ( level.state, one ) ) {
 
+			into.last_file = level.shown;
 			into.last_line = level.state.line;
 
 			while ( into.branches.count ( ) > level.branches ) {
@@ -262,7 +272,7 @@ bool code::expand_file_token ( expander& into, piece& out ) {
 				const source_branch& open = into.branches.back ( );
 				piece where;
 
-				where.file = level.file;
+				where.file = level.shown;
 				where.line = open.line;
 				where.column = open.column;
 				expand_problem ( into, where, "#if is not closed by an #endif" );
@@ -276,11 +286,9 @@ bool code::expand_file_token ( expander& into, piece& out ) {
 
 		}
 
-		int32_t file = level.file;
-
 		if ( ( one.flags & TOKENS_LINE_START ) && token_mark ( one, "#" ) ) {
 
-			piece hash = expand_piece ( into, file, one );
+			piece hash = expand_piece ( into, level, one );
 			stock::list < piece > line;
 
 			expand_read_line ( into, line );
@@ -293,7 +301,7 @@ bool code::expand_file_token ( expander& into, piece& out ) {
 		if ( expand_skipping ( into ) )
 			continue;
 
-		out = expand_piece ( into, file, one );
+		out = expand_piece ( into, level, one );
 
 		return true;
 
@@ -312,10 +320,8 @@ void code::expand_read_line ( expander& into, stock::list < piece >& line ) {
 			break;
 
 		token next;
-		int32_t file = level.file;
-
 		lex ( level.state, next );
-		line.push ( expand_piece ( into, file, next ) );
+		line.push ( expand_piece ( into, level, next ) );
 
 	}
 
@@ -334,6 +340,15 @@ void code::expand_directive ( expander& into, const piece& hash, stock::list < p
 
 	piece name = line [ 0 ];
 	bool skipping = expand_skipping ( into );
+
+	if ( name.kind == token_kind::NUMBER ) {
+
+		if ( !skipping )
+			expand_line ( into, line, 0 );
+
+		return;
+
+	}
 
 	if ( name.kind != token_kind::NAME ) {
 
@@ -389,7 +404,11 @@ void code::expand_directive ( expander& into, const piece& hash, stock::list < p
 		else
 			expand_warning ( into, hash, message );
 
-	} else if ( !piece_is ( name, "line" ) && !piece_is ( name, "ident" ) && !piece_is ( name, "sccs" ) ) {
+	} else if ( piece_is ( name, "line" ) ) {
+
+		expand_line ( into, line, 1 );
+
+	} else if ( !piece_is ( name, "ident" ) && !piece_is ( name, "sccs" ) ) {
 
 		stock::writer message;
 
@@ -762,6 +781,72 @@ void code::expand_undefine ( expander& into, const stock::list < piece >& line )
 
 }
 
+int32_t code::expand_renamed ( expander& into, const stock::text& path ) {
+
+	int32_t current = into.levels.back ( ).file;
+
+	if ( into.files [ current ].path == path )
+		return current;
+
+	for ( int32_t i = 0; i < into.files.count ( ); i++ )
+		if ( into.files [ i ].renamed && into.files [ i ].path == path )
+			return i;
+
+	expand_file& made = into.files.emplace ( );
+
+	made.path = path;
+	made.renamed = true;
+
+	return into.files.count ( ) - 1;
+
+}
+
+void code::expand_line ( expander& into, const stock::list < piece >& line, int32_t first ) {
+
+	stock::list < piece > words;
+	uint32_t number = 0;
+
+	expand_isolated ( into, line.data ( ) + first, line.count ( ) - first, words );
+
+	stock::scanned read;
+
+	if ( !words.empty ( ) )
+		read = stock::scan_natural ( words [ 0 ].letters, words [ 0 ].size, number );
+
+	if ( !read.fine || read.used != words [ 0 ].size || number > EXPAND_MOST_LINE ) {
+
+		expand_problem ( into, line [ 0 ], "#line needs a line number up to 2147483647" );
+
+		return;
+
+	}
+
+	expand_level& level = into.levels.back ( );
+
+	if ( words.count ( ) > 1 ) {
+
+		stock::text path;
+
+		if ( words [ 1 ].kind != token_kind::STRING || words [ 1 ].letters [ 0 ] != '"' || !string_value ( words [ 1 ].letters, words [ 1 ].size, path ) ) {
+
+			expand_problem ( into, words [ 1 ], "#line takes a file name in plain quotes after the number" );
+
+			return;
+
+		}
+
+		if ( first == 1 && words.count ( ) > 2 )
+			expand_warning ( into, words [ 2 ], stock::writer ( ).add ( "#line takes nothing after the file name" ) );
+
+		level.shown = expand_renamed ( into, path );
+		level.state.file = into.files [ level.shown ].path.get ( );
+
+	}
+
+	level.state.line += static_cast < int32_t > ( number ) - line.back ( ).line - 1;
+
+}
+
 void code::expand_include ( expander& into, const piece& at, stock::list < piece >& line, bool next ) {
 
 	stock::text path;
@@ -786,7 +871,7 @@ void code::expand_include ( expander& into, const piece& at, stock::list < piece
 	int32_t file = -1;
 
 	for ( int32_t i = 0; i < into.files.count ( ) && file < 0; i++ )
-		if ( into.files [ i ].path == found )
+		if ( !into.files [ i ].renamed && into.files [ i ].path == found )
 			file = i;
 
 	if ( file >= 0 && into.files [ file ].once )

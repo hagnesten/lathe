@@ -258,6 +258,8 @@ SOURCES = \
 	src/code/compile/link/pdb/modules/modules.cpp \
 	src/code/compile/link/pdb/types/types.cpp \
 	src/code/compile/link/system/system.cpp \
+	src/code/compile/listing/depends/depends.cpp \
+	src/code/compile/listing/preprocessed/preprocessed.cpp \
 	src/code/compile/middle/deciding/deciding.cpp \
 	src/code/compile/middle/early_reads/early_reads.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
@@ -2235,6 +2237,8 @@ HEADERS = \
 	src/code/compile/link/pdb/modules/modules.h \
 	src/code/compile/link/pdb/types/types.h \
 	src/code/compile/link/system/system.h \
+	src/code/compile/listing/depends/depends.h \
+	src/code/compile/listing/preprocessed/preprocessed.h \
 	src/code/compile/middle/deciding/deciding.h \
 	src/code/compile/middle/early_reads/early_reads.h \
 	src/code/compile/middle/evaluate/evaluate.h \

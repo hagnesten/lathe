@@ -20,6 +20,12 @@ namespace tests {
 
 	void compile_command_refuses_wrong_options ( check& report );
 
+	void compile_command_lists_what_the_preprocessor_makes ( check& report );
+
+	void compile_command_lists_the_files_a_source_needs ( check& report );
+
+	void compile_command_treats_warnings_as_told ( check& report );
+
 	void compile_command_tests ( suite& into );
 
 }

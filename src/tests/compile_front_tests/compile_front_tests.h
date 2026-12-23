@@ -22,6 +22,8 @@ namespace tests {
 
 	void expand_spreads_variadic_arguments ( check& report );
 
+	void expand_counts_lines_as_told ( check& report );
+
 	void expand_evaluates_conditions ( check& report );
 
 	void expand_reports_errors_with_places ( check& report );

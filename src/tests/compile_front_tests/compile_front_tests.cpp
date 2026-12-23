@@ -147,6 +147,31 @@ void tests::expand_paints_names_that_would_recurse ( check& report ) {
 
 }
 
+void tests::expand_counts_lines_as_told ( check& report ) {
+
+	code::problems problems;
+	stock::text spelled;
+
+	front_expand ( "__LINE__\n#line 40\n\n__LINE__\n#line 017 \"other.c\"\n__LINE__ __FILE__\n#define AT 90\n#define NAMED \"third.c\"\n#line AT NAMED\n__LINE__ __FILE__\n# 7 \"fourth.c\" 2 3\n__LINE__ \\\n__LINE__ __FILE__\n#line 5 \\\n \"fifth.c\"\n__LINE__ __FILE__", spelled, problems );
+	report.same ( spelled, "1 41 17 \"other.c\" 90 \"third.c\" 7 8 \"fourth.c\" 5 \"fifth.c\"", "the line after #line has its number and the file its name" );
+	report.same ( problems.errors, 0, "no errors" );
+
+	problems.clear ( );
+	front_expand ( "#line 200 \"made.c\"\nint a;\n#error here", spelled, problems );
+	report.expect ( problems.count ( ) == 1 && problems.items [ 0 ].file == "made.c" && problems.items [ 0 ].line == 201, "an error is told at the place #line gives" );
+
+	const char* const refused [ 4 ] = { "#line", "#line x", "#line 2147483648", "#line 3 L\"a\"" };
+
+	for ( const char* letters : refused ) {
+
+		problems.clear ( );
+		front_expand ( letters, spelled, problems );
+		report.same ( problems.errors, 1, letters );
+
+	}
+
+}
+
 void tests::expand_spreads_variadic_arguments ( check& report ) {
 
 	code::problems problems;
@@ -582,6 +607,7 @@ void tests::compile_front_tests ( suite& into ) {
 	into.add ( "expand_stringizes_and_pastes", expand_stringizes_and_pastes );
 	into.add ( "expand_paints_names_that_would_recurse", expand_paints_names_that_would_recurse );
 	into.add ( "expand_spreads_variadic_arguments", expand_spreads_variadic_arguments );
+	into.add ( "expand_counts_lines_as_told", expand_counts_lines_as_told );
 	into.add ( "expand_evaluates_conditions", expand_evaluates_conditions );
 	into.add ( "expand_reports_errors_with_places", expand_reports_errors_with_places );
 	into.add ( "expand_judges_only_what_is_left", expand_judges_only_what_is_left );

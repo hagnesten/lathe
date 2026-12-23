@@ -252,6 +252,8 @@
     <ClCompile Include="src\code\compile\link\pdb\modules\modules.cpp" />
     <ClCompile Include="src\code\compile\link\pdb\types\types.cpp" />
     <ClCompile Include="src\code\compile\link\system\system.cpp" />
+    <ClCompile Include="src\code\compile\listing\depends\depends.cpp" />
+    <ClCompile Include="src\code\compile\listing\preprocessed\preprocessed.cpp" />
     <ClCompile Include="src\code\compile\middle\deciding\deciding.cpp" />
     <ClCompile Include="src\code\compile\middle\early_reads\early_reads.cpp" />
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp" />
@@ -2203,6 +2205,8 @@
     <ClInclude Include="src\code\compile\link\pdb\modules\modules.h" />
     <ClInclude Include="src\code\compile\link\pdb\types\types.h" />
     <ClInclude Include="src\code\compile\link\system\system.h" />
+    <ClInclude Include="src\code\compile\listing\depends\depends.h" />
+    <ClInclude Include="src\code\compile\listing\preprocessed\preprocessed.h" />
     <ClInclude Include="src\code\compile\middle\deciding\deciding.h" />
     <ClInclude Include="src\code\compile\middle\early_reads\early_reads.h" />
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h" />

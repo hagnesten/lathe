@@ -754,6 +754,15 @@
     <Filter Include="src\code\compile\link\system">
       <UniqueIdentifier>{F2273444-3232-465D-9DDC-5E7F8E16763E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\listing">
+      <UniqueIdentifier>{6EB53873-1663-01CB-6C15-980EB367172A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\listing\depends">
+      <UniqueIdentifier>{9D4A4959-6470-339E-4D8E-E218621533BD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\listing\preprocessed">
+      <UniqueIdentifier>{3B43072C-AF76-850E-1D33-F4B495D44BF0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle">
       <UniqueIdentifier>{869AD2D5-60A4-BC50-ABA2-EC23F2440BAD}</UniqueIdentifier>
     </Filter>
@@ -7218,6 +7227,12 @@
     <ClCompile Include="src\code\compile\link\system\system.cpp">
       <Filter>src\code\compile\link\system</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\listing\depends\depends.cpp">
+      <Filter>src\code\compile\listing\depends</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\listing\preprocessed\preprocessed.cpp">
+      <Filter>src\code\compile\listing\preprocessed</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\middle\deciding\deciding.cpp">
       <Filter>src\code\compile\middle\deciding</Filter>
     </ClCompile>
@@ -13066,6 +13081,12 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\system\system.h">
       <Filter>src\code\compile\link\system</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\listing\depends\depends.h">
+      <Filter>src\code\compile\listing\depends</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\listing\preprocessed\preprocessed.h">
+      <Filter>src\code\compile\listing\preprocessed</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\deciding\deciding.h">
       <Filter>src\code\compile\middle\deciding</Filter>

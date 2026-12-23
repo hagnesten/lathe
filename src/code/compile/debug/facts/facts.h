@@ -90,6 +90,7 @@ namespace code {
 	struct fact_file {
 
 		stock::text path;
+		bool renamed = false;
 		uint8_t digest [ SHA256_SIZE ] = { };
 
 	};

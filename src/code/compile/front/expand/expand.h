@@ -22,6 +22,7 @@
 #define EXPAND_MOST_PIECES 2097152
 #define EXPAND_MOST_ERRORS 100
 #define EXPAND_MOST_PARAMETERS 256
+#define EXPAND_MOST_LINE 2147483647u
 #define EXPAND_MOST_FILE_BYTES 268435456
 #define EXPAND_MOST_EMBED_BYTES 524288ll
 #define EXPAND_BUILT_IN "<built-in>"
@@ -65,6 +66,7 @@ namespace code {
 		source_file source;
 		int32_t found_in = -1;
 		bool once = false;
+		bool renamed = false;
 		uint8_t digest [ SHA256_SIZE ] = { };
 
 	};
@@ -88,6 +90,7 @@ namespace code {
 	struct expand_level {
 
 		int32_t file = 0;
+		int32_t shown = 0;
 		lexer state;
 		int32_t branches = 0;
 
@@ -115,6 +118,9 @@ namespace code {
 
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
+		stock::list < stock::text > undefines;
+		stock::list < stock::text > includes;
+
 		const char* language = LANGUAGE_CPP_20;
 		stock::list < const char* > openings;
 		os::system_kind system = os::system_kind::WINDOWS;
@@ -148,6 +154,7 @@ namespace code {
 		int32_t counter = 0;
 		int32_t errors = 0;
 		int32_t main_file = 0;
+		int32_t last_file = 0;
 		int32_t last_line = 0;
 		int64_t produced = 0;
 		int32_t c_year = 0;
@@ -179,7 +186,7 @@ namespace code {
 
 	void expand_warning ( expander& into, const piece& at, const stock::writer& message );
 
-	piece expand_piece ( expander& into, int32_t file, const token& one );
+	piece expand_piece ( expander& into, const expand_level& level, const token& one );
 
 	bool expand_file_token ( expander& into, piece& out );
 
@@ -202,6 +209,10 @@ namespace code {
 	void expand_define ( expander& into, const stock::list < piece >& line );
 
 	void expand_undefine ( expander& into, const stock::list < piece >& line );
+
+	void expand_line ( expander& into, const stock::list < piece >& line, int32_t first );
+
+	int32_t expand_renamed ( expander& into, const stock::text& path );
 
 	void expand_include ( expander& into, const piece& at, stock::list < piece >& line, bool next );
 

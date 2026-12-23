@@ -27,6 +27,8 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 
 	out.folders = settings.folders;
 	out.defines = settings.defines;
+	out.undefines = settings.undefines;
+	out.includes = settings.includes;
 	out.language = settings.language;
 	out.system = settings.system;
 	out.hosted = settings.hosted;

@@ -18,6 +18,7 @@ int32_t code::facts_file ( facts_gathering& g, int32_t file ) {
 		fact_file& made = g.out->files.emplace ( );
 
 		made.path = from.path;
+		made.renamed = from.renamed;
 		stock::bytes_copy ( made.digest, from.digest, SHA256_SIZE );
 
 	}

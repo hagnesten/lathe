@@ -2,6 +2,8 @@
 #include "tests/files_tests/files_tests.h"
 #include "code/compile/command/command.h"
 #include "code/compile/link/system/system.h"
+#include "code/compile/listing/depends/depends.h"
+#include "os/files/folders/folders.h"
 #include "os/files/files/files.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -257,6 +259,163 @@ void tests::compile_command_refuses_wrong_options ( check& report ) {
 
 }
 
+void tests::compile_command_lists_what_the_preprocessor_makes ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	const char* header = "#pragma pack ( push, 1 )\nstruct held { char a; int b; };\n#pragma pack ( pop )\nstruct loose { char a; int b; };\n";
+	const char* letters = "#include \"part.h\"\n#define minus -\n#pragma comment ( lib, \"kernel32\" )\nint sum ( int a ) { return - minus a + SIZE; }\nint size = sizeof ( held ) * 100 + sizeof ( loose );\nint line = __LINE__;\n";
+	stock::text source = files_in ( folder, "whole.cpp" );
+	stock::text listed = files_in ( folder, "listed.cpp" );
+	stock::list < uint8_t > objects [ 2 ];
+
+	os::file_save ( files_in ( folder, "part.h" ), header, stock::length ( header ) );
+	os::file_save ( source, letters, stock::length ( letters ) );
+
+	code::command_options options;
+	stock::writer printed;
+
+	options.sources.push ( source );
+	options.defines.push ( stock::text ( "SIZE=sizeof ( held )" ) );
+	options.output = listed;
+	options.preprocess_only = true;
+	report.same ( code::command_run ( options, printed ), 0, "the source is preprocessed" );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		code::command_options compiling;
+
+		compiling.sources.push ( i == 0 ? source : listed );
+		compiling.compile_only = true;
+		compiling.output = files_in ( folder, "made.obj" );
+
+		if ( i == 0 )
+			compiling.defines = options.defines;
+
+		report.same ( code::command_run ( compiling, printed ), 0, printed.empty ( ) ? "it compiles" : printed.get ( ) );
+		os::file_load ( compiling.output, objects [ i ] );
+
+	}
+
+	report.expect ( !objects [ 0 ].empty ( ) && objects [ 0 ].count ( ) == objects [ 1 ].count ( ) && stock::bytes_equal ( objects [ 0 ].data ( ), objects [ 1 ].data ( ), objects [ 0 ].count ( ) ), "the listing makes the same object as the source" );
+
+	const char* small = "#define two 2\nint a = - -two;\n\n\n\nint b = 1;\n";
+
+	os::file_save ( source, small, stock::length ( small ) );
+	options.output = stock::text ( );
+	options.line_markers = false;
+	printed.clear ( );
+	report.same ( code::command_run ( options, printed ), 0, "without an output the listing is printed" );
+	report.same ( stock::text ( printed.get ( ) ), "int a = - -2;\nint b = 1;\n", "-P leaves out markers and empty lines" );
+	files_clean ( report, folder );
+
+}
+
+void tests::compile_command_lists_the_files_a_source_needs ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	const char* letters = "#include \"two words.h\"\n#include <far.h>\n";
+	const char* own [ 2 ] = { "-MMD", "-MD" };
+	stock::text source = files_in ( folder, "needs.cpp" );
+	stock::text beside = files_in ( folder, "two words.h" );
+	stock::text apart = files_in ( folder, "system" );
+	stock::text far = files_in ( folder, "system/far.h" );
+	stock::text rules = files_in ( folder, "needs.d" );
+
+	os::folder_create ( apart );
+	os::file_save ( source, letters, stock::length ( letters ) );
+	os::file_save ( beside, "int a;\n", 7 );
+	os::file_save ( far, "int b;\n", 7 );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		stock::list < stock::text > given;
+		stock::list < uint8_t > bytes;
+		code::command_options options;
+		stock::writer why;
+		stock::writer wanted;
+		stock::writer spaced;
+
+		given.push ( source );
+		given.push ( stock::text ( "-c" ) );
+		given.push ( stock::text ( "-o" ) );
+		given.push ( files_in ( folder, "needs.obj" ) );
+		given.push ( stock::text ( own [ i ] ) );
+		given.push ( stock::text ( "-MP" ) );
+		given.push ( stock::text ( "-MT" ) );
+		given.push ( stock::text ( "made" ) );
+		given.push ( stock::text ( "-isystem" ) );
+		given.push ( apart );
+
+		bool fine = code::command_parse ( given, 0, options, why );
+
+		report.expect ( fine && code::command_run ( options, why ) == 0, why.empty ( ) ? "the source is compiled" : why.get ( ) );
+		os::file_load ( rules, bytes );
+		code::depends_path ( beside, spaced );
+		wanted.add ( "made: \\\n  " ).add ( source ).add ( " \\\n  " ).add ( spaced.get ( ), spaced.size ( ) );
+
+		if ( i == 1 )
+			wanted.add ( " \\\n  " ).add ( far );
+
+		wanted.letter ( '\n' ).add ( spaced.get ( ), spaced.size ( ) ).add ( ":\n" );
+
+		if ( i == 1 )
+			wanted.add ( far ).add ( ":\n" );
+
+		report.same ( stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ), wanted.get ( ), own [ i ] );
+
+	}
+
+	stock::writer escaped;
+
+	code::depends_path ( stock::text ( "a b/#c$d" ), escaped );
+	report.same ( stock::text ( escaped.get ( ) ), "a\\ b/\\#c$$d", "make reads the path as one name" );
+	files_clean ( report, folder );
+
+}
+
+void tests::compile_command_treats_warnings_as_told ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	const char* letters = "#warning careful\nint a;\n";
+	const char* const words [ 3 ] = { "-Wall", "-w", "-Werror" };
+	const char* const parts [ 3 ] = { "warning: #warning: careful", "", "error: #warning: careful" };
+	stock::text source = files_in ( folder, "warned.cpp" );
+
+	os::file_save ( source, letters, stock::length ( letters ) );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		stock::list < stock::text > given;
+		code::command_options options;
+		stock::writer printed;
+
+		given.push ( source );
+		given.push ( stock::text ( "-c" ) );
+		given.push ( stock::text ( "-o" ) );
+		given.push ( files_in ( folder, "warned.obj" ) );
+		given.push ( stock::text ( words [ i ] ) );
+		report.expect ( code::command_parse ( given, 0, options, printed ), words [ i ] );
+		report.same ( code::command_run ( options, printed ), i == 2 ? 1 : 0, words [ i ] );
+		report.expect ( i == 1 ? printed.empty ( ) : stock::text ( printed.get ( ) ).find ( parts [ i ] ) >= 0, words [ i ] );
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
 void tests::compile_command_tests ( suite& into ) {
 
 	into.add ( "compile_command_reads_options_from_a_file", compile_command_reads_options_from_a_file );
@@ -266,5 +425,8 @@ void tests::compile_command_tests ( suite& into ) {
 	into.add ( "compile_command_keeps_objects_apart", compile_command_keeps_objects_apart );
 	into.add ( "compile_command_finds_the_headers_of_the_system", compile_command_finds_the_headers_of_the_system );
 	into.add ( "compile_command_refuses_wrong_options", compile_command_refuses_wrong_options );
+	into.add ( "compile_command_lists_what_the_preprocessor_makes", compile_command_lists_what_the_preprocessor_makes );
+	into.add ( "compile_command_lists_the_files_a_source_needs", compile_command_lists_the_files_a_source_needs );
+	into.add ( "compile_command_treats_warnings_as_told", compile_command_treats_warnings_as_told );
 
 }

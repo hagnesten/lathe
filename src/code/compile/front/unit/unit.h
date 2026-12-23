@@ -363,6 +363,8 @@ namespace code {
 
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
+		stock::list < stock::text > undefines;
+		stock::list < stock::text > includes;
 		stock::text folder;
 		const char* language = LANGUAGE_CPP_20;
 		os::system_kind system = os::system_kind::WINDOWS;

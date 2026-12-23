@@ -73,6 +73,7 @@ The code lives in `src/code/compile`:
 | `debug/facts`, `debug/dwarf`, `debug/codeview` | What a debugger is told about a unit; its DWARF sections for Linux, its CodeView sections for Windows |
 | `debug/frames` | How to walk the stack from any instruction on Linux, for a debugger and for a thrown exception |
 | `back/generate` | One unit from IR to machine code |
+| `listing/preprocessed`, `listing/depends` | The output of `-E`, and the rules `-MD` writes for make |
 | `link/memory` | Loading a unit's code into executable memory, for tests and tools |
 | `link/objects` | A unit's machine code and data as a COFF object: sections, symbols, relocations, COMDATs and unwind data |
 | `link/coff`, `link/archives` | Reading and writing COFF objects (regular and big), reading archives and short import entries |
@@ -93,7 +94,7 @@ The code lives in `src/code/compile`:
 
 ```
 lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc|x86_64-linux-gnu]
-         [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]
+         [-I folder] [-D name[=value]] [-U name] [-E] [-MD] [-w] [--dll] [--export name] [--entry name] [--windows]
          [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [-x c|c++] [@file]
 ```
 
@@ -111,8 +112,13 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `-g` | Write debug information, in the objects and in the program: source lines, functions, variables and types. With `-O0` every variable stays in memory for as long as its block runs, so a debugger always finds it; from `-O1` on the code is the same as without `-g`, and a variable kept in a register is shown as optimized out |
 | `-fexceptions` | Take `throw` and `try`, and clean up when an exception passes; `-fno-exceptions` is the default. A Windows program gets the C runtime by itself, a Linux one libstdc++: link the objects with `clang`, `gcc` or `ld.lld`, as `lathe cc` does not link shared libraries yet |
 | `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`) or `x86_64-linux-gnu` (`x86_64-linux`, `x86_64-pc-linux-gnu`, `x86_64-unknown-linux-gnu`); without it, the system Lathe runs on. Any other target is refused by name |
-| `-I`, `-D` | Include folders, in order, and macros (`NAME` is 1, `NAME=value`), as one argument or two. The headers of the newest Visual Studio tools (or of `VCToolsInstallDir`) and Windows SDK come after them. On Linux, for a Linux program, it is the newest libstdc++ in `/usr/include/c++` for C++, the headers of gcc or clang, `/usr/local/include`, `/usr/include/x86_64-linux-gnu` and `/usr/include` |
-| `--dll` | Link a DLL, or a `.so` for Linux; `__declspec ( dllexport )` functions and data are its exports |
+| `-I`, `-D`, `-U` | Include folders, in order, and macros (`NAME` is 1, `NAME=value`) to define and to take back, as one argument or two. The headers of the newest Visual Studio tools (or of `VCToolsInstallDir`) and Windows SDK come after them. On Linux, for a Linux program, it is the newest libstdc++ in `/usr/include/c++` for C++, the headers of gcc or clang, `/usr/local/include`, `/usr/include/x86_64-linux-gnu` and `/usr/include` |
+| `-isystem folder` | An include folder searched after every `-I` |
+| `-include file` | Read this file before the source, as `#include "file"` on its first line would |
+| `-E`, `-P` | Write the source as the preprocessor leaves it, to `-o` or to the output, and stop. Lines like `# 12 "file"` say where the text came from, and compiling the listing gives the same object; `-P` leaves them out |
+| `-MD`, `-MMD` | Also write the files the source needs as a rule for make, into `-MF file` or beside the object with the ending `.d`. `-MMD` leaves out what was found in `-isystem` folders and the system's own. `-MT name` names the target, `-MP` adds an empty rule for each header. `-M` and `-MM` write the same rules in place of compiling |
+| `-w`, `-Werror` | Show no warnings, or treat each as an error |
+| `--dll`, `-shared` | Link a DLL, or a `.so` for Linux; `__declspec ( dllexport )` functions and data are its exports |
 | `--export name` | Export one more symbol, in the linker's `/EXPORT` form (`name`, `name=target`, `,DATA`, `,PRIVATE`, `,NONAME`, `,@ordinal`) |
 | `--entry name` | The entry point. When symbols are missing after every library was searched, Lathe searches the C runtime (`libcmt` and `oldnames`) too. Without `--entry`, the image starts in the C runtime when one of its libraries is linked, otherwise in code Lathe adds: it runs the initializers of globals, calls `main` with no arguments, runs what `atexit` registered in reverse and passes the result to `ExitProcess`. A DLL gets one only when it has globals to start or a `DllMain` |
 | `--windows` | An executable for the Windows subsystem instead of the console |
@@ -121,6 +127,7 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `-L folder`, `-l name` | Library folders and libraries (`-lkernel32` finds `kernel32.lib`, and for Linux `-lparts` finds `libparts.a`). The library folders of the Visual Studio tools, ATL and MFC among them, and of the Windows SDK (`um`, `ucrt`) are searched after the given ones |
 | `--jobs count` | How many files are compiled at once, 1 to 64; every processor is used without it. The output and the order of the errors do not depend on it |
 | `--ir` | Print each function's IR as the front end wrote it |
+| `-W...`, `-fPIC`, `-fwrapv`, `-pthread`, `-pipe` and similar | Taken so build files written for other compilers work, and without effect: warnings are not chosen one by one, signed numbers always wrap around, and code can always be placed anywhere. `-Og` is `-O1`; `-Os` and `-Oz` are `-O2`. An option not known at all is an error |
 | `@file` | More arguments from a file, separated by spaces or lines; double quotes keep spaces |
 
 The engine builds this way too, with neither clang nor lld. From the repository, with every `.cpp` under `src` but `src/os/linux` listed in `engine.txt`:
@@ -256,7 +263,8 @@ A project records the choice on its own line, `compiler lathe`; `lathe ship --pr
 | `#define`, `#undef` | Object and function macros, `...` with `__VA_ARGS__` and `__VA_OPT__`, a named rest (`rest...`), `#` and `##`, and `, ##` before the rest, which leaves the comma out when nothing follows. Defining a macro again with another body gives a warning |
 | `#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifndef`, `#else`, `#endif` | Conditions use 64-bit arithmetic with C++ rules for unsigned values; `defined`, `__has_include`, `__has_include_next`, `__has_builtin`, `__has_attribute` and `__has_cpp_attribute` are understood; names left after expansion count as 0 |
 | `#error`, `#warning` | An error or a warning with the line's text |
-| `#line`, `#ident` | Accepted and ignored |
+| `#line`, `# 12 "file"` | The next line has this number, and the file this name, in `__LINE__`, `__FILE__`, errors and debug information. Included files are still looked for beside the real file |
+| `#ident` | Accepted and ignored |
 | Built-in macros | `__FILE__`, `__LINE__`, `__COUNTER__`, and `__DATE__` and `__TIME__`, which are fixed (`"Jan  1 2000"`, `"00:00:00"`) so builds are reproducible |
 
 Macro expansion follows the standard's rescanning rules: a macro is turned off while its own replacement is read, and a name met while it is off is marked so it never expands later. Arguments are expanded on their own before they are put in, except next to `#` and `##`.
