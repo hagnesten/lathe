@@ -467,7 +467,7 @@ void net::server_side_heir ( server_side& of, int64_t now ) {
 
 	server_side_next ( of );
 
-	if ( to.slot < 0 || now < to.due )
+	if ( to.slot < 0 || now < to.due || ( !of.settings.together && server_side_replicas ( of, to.slot ).viewers [ to.slot ].acked == 0 ) )
 		return;
 
 	const link* over = endpoint_link ( of.link, of.seats [ to.slot ].link );
