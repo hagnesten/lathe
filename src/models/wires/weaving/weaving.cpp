@@ -5,14 +5,16 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool models::weaving_run ( const wire_graph& from, wire_reader reader, void* given, woven& out ) {
+bool models::weaving_run ( const wire_graph& from, wire_use use, wire_reader reader, void* given, woven& out ) {
 
 	wire_loom loom;
-	const wire_node* surface = nullptr;
+	const wire_node* end = nullptr;
+	bool filter = use == wire_use::FILTER;
 	stock::writer whole;
 	stock::writer numbers;
 
 	out = woven ( );
+	loom.use = use;
 	loom.reader = reader;
 	loom.given = given;
 	loom.out = &out;
@@ -22,10 +24,10 @@ bool models::weaving_run ( const wire_graph& from, wire_reader reader, void* giv
 	thread->graph = from;
 
 	for ( const wire_node& one : thread->graph.nodes )
-		if ( one.kind == "surface" )
-			surface = &one;
+		if ( one.kind == ( filter ? "filter" : "surface" ) )
+			end = &one;
 
-	bool fine = surface ? weaving_surface ( loom, *thread, *surface ) : weaving_fail ( loom, *thread, 0, "it has no surface node", stock::text ( ) );
+	bool fine = end ? weaving_end ( loom, *thread, *end ) : weaving_fail ( loom, *thread, 0, filter ? "it has no filter node" : "it has no surface node", stock::text ( ) );
 
 	for ( wire_thread* one : loom.threads )
 		stock::destroy ( one );
@@ -47,7 +49,7 @@ bool models::weaving_run ( const wire_graph& from, wire_reader reader, void* giv
 	for ( const stock::text& need : loom.needs )
 		whole.add ( need );
 
-	whole.add ( "surface paint ( surface made, surface_place at ) {\n" ).add ( loom.body.take ( ) ).add ( "\treturn made;\n}\n" );
+	whole.add ( filter ? "float3 filter ( float3 color, filter_place at ) {\n" : "surface paint ( surface made, surface_place at ) {\n" ).add ( loom.body.take ( ) ).add ( filter ? "\treturn color;\n}\n" : "\treturn made;\n}\n" );
 	out.source = whole.take ( );
 
 	return true;
@@ -459,7 +461,7 @@ bool models::weaving_input ( wire_loom& loom, wire_thread& thread, const wire_no
 	} else if ( input.otherwise ) {
 
 		width = input.width;
-		said.add ( input.otherwise );
+		said.add ( loom.use == wire_use::FILTER && stock::text ( input.otherwise ) == "at.world" ? "float3 ( at.uv, 0.0 )" : input.otherwise );
 
 	} else {
 
@@ -729,6 +731,9 @@ bool models::weaving_output ( wire_loom& loom, wire_thread& thread, uint64_t nod
 	if ( !weaving_shape ( *of, loom.reader, loom.given, shape, why ) )
 		return weaving_fail ( loom, thread, node, why.get ( ), stock::text ( ) );
 
+	if ( shape.kind.use != wire_use::ANY && shape.kind.use != loom.use )
+		return weaving_fail ( loom, thread, node, loom.use == wire_use::FILTER ? "it works in materials only" : "it works in filters only", stock::text ( ) );
+
 	if ( shape.kind.setting == wire_setting::FILE )
 		return weaving_part ( loom, thread, *of, output, out, width );
 
@@ -841,9 +846,10 @@ bool models::weaving_part ( wire_loom& loom, wire_thread& thread, const wire_nod
 
 }
 
-bool models::weaving_surface ( wire_loom& loom, wire_thread& thread, const wire_node& of ) {
+bool models::weaving_end ( wire_loom& loom, wire_thread& thread, const wire_node& of ) {
 
-	const wire_kind* kind = kinds_find ( "surface" );
+	const wire_kind* kind = kinds_find ( of.kind.get ( ) );
+	bool filter = loom.use == wire_use::FILTER;
 
 	for ( int32_t i = 0; i < kinds_inputs ( *kind ); i++ ) {
 
@@ -858,7 +864,7 @@ bool models::weaving_surface ( wire_loom& loom, wire_thread& thread, const wire_
 		if ( !weaving_input ( loom, thread, of, input, value, width ) )
 			return false;
 
-		loom.body.add ( "\tmade." ).add ( name == "color" ? "color.rgb" : name == "opacity" ? "color.a" : input.name ).add ( " = " );
+		loom.body.add ( filter ? "\t" : "\tmade." ).add ( filter ? "color" : name == "color" ? "color.rgb" : name == "opacity" ? "color.a" : input.name ).add ( " = " );
 		weaving_convert ( value, width, input.width, loom.body );
 		loom.body.add ( ";\n" );
 

@@ -59,6 +59,7 @@ namespace graphics {
 		const float* view_projection = nullptr;
 		const float* eye = nullptr;
 		double time = 0.0;
+		float quality = 2.0f;
 		int32_t width = 0;
 		int32_t height = 0;
 

@@ -142,7 +142,7 @@ void workshop::views_graph_bar ( shell& made, stock::text& wanted ) {
 		sheet.steered = stock::text ( );
 
 	if ( sheet.cost > 0 )
-		gui::tip ( ui, gui::label ( ui, stock::writer ( ).number ( sheet.cost ).add ( " steps" ).take ( ).get ( ), gui::tone::TEXT_DIM ), "How many instructions the whole surface takes at each pixel, light and shadows included" );
+		gui::tip ( ui, gui::label ( ui, stock::writer ( ).number ( sheet.cost ).add ( " steps" ).take ( ).get ( ), gui::tone::TEXT_DIM ), sheet.filter ? "How many instructions the filter takes at each pixel" : "How many instructions the whole surface takes at each pixel, light and shadows included" );
 
 	gui::end ( ui );
 
@@ -220,7 +220,7 @@ void workshop::views_graph_picked ( shell& made, const models::wire_node& node, 
 	for ( int32_t i = 0; ports && i < ports->inputs.count ( ); i++ )
 		views_graph_input ( made, node, ports->inputs [ i ], i, wanted );
 
-	if ( node.kind == "surface" )
+	if ( models::kinds_ends ( node.kind.get ( ) ) )
 		return;
 
 	gui::row ( ui, "graph node buttons", made.look.space_small );
@@ -422,12 +422,12 @@ void workshop::views_graph_input ( shell& made, const models::wire_node& node, c
 	for ( float& one : usual )
 		one = known ? known->usual : 0.0f;
 
-	if ( !set && known && ( known->otherwise || node.kind == "surface" ) ) {
+	if ( !set && known && ( known->otherwise || models::kinds_ends ( node.kind.get ( ) ) ) ) {
 
 		views_graph_named ( made, "graph free", naming_label ( input.name.get ( ) ).get ( ), "Drag a wire here from another node", index );
 		gui::grow ( ui, gui::label ( ui, known->otherwise ? "The usual place" : "Unchanged", gui::tone::TEXT_DIM ), 1.0f );
 
-		if ( !( node.kind == "surface" ) )
+		if ( !models::kinds_ends ( node.kind.get ( ) ) )
 			views_graph_slot ( made );
 		else if ( views_material_tool ( made, "Set numbers", "graph_set", gui::glyph::RENAME ) )
 			wanted = stock::writer ( ).add ( views_graph_line ( made, "graph_set", node.id ) ).add ( " part=" ).add ( input.name ).add ( " value=\"" ).add ( input.width == 3 ? "1 1 1" : "1" ).letter ( '"' ).take ( );
@@ -494,7 +494,7 @@ void workshop::views_graph_list ( shell& made, stock::text& wanted ) {
 
 			bool fits = sought.empty ( ) || stock::contains_folded ( kind.title, sought.get ( ) ) || stock::contains_folded ( kind.tip, sought.get ( ) );
 
-			if ( static_cast < int32_t > ( kind.group ) != g || !fits || ( sheet.whole && stock::text ( kind.name ) == "surface" ) )
+			if ( static_cast < int32_t > ( kind.group ) != g || !fits || ( sheet.whole && ( models::kinds_ends ( kind.name ) || kind.use == ( sheet.filter ? models::wire_use::MATERIAL : models::wire_use::FILTER ) ) ) )
 				continue;
 
 			if ( !titled )

@@ -145,7 +145,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::filter_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::filter_3d, file, .asset = TYPES_ASSET_CODE, .tip = "The .shade file whose filter function changes the picture" ),
+		ROWS_FIELD ( lathe::filter_3d, file, .asset = TYPES_ASSET_CODE, .tip = "The .shade file or .wires graph that changes the picture" ),
 		ROWS_FIELD ( lathe::filter_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A picture the code may read with picture_at" ),
 		ROWS_FIELD ( lathe::filter_3d, own, .tip = "Four numbers the code reads as at.own" ),
 		ROWS_FIELD ( lathe::filter_3d, share, .least = 0.0, .most = 1.0, .tip = "How much of the filtered picture is shown over the one before it" ),

@@ -105,7 +105,7 @@ namespace graphics {
 
 	bool paints_part ( void* given, const stock::text& path, stock::text& source );
 
-	bool paints_weave ( paint_program& into, stock::text& source );
+	bool paints_weave ( paint_program& into, models::wire_use use, stock::text& source );
 
 	void paints_usual ( paint_program& into );
 

@@ -2,6 +2,7 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "gpu/formats/formats.h"
+#include "graphics/filters/filters.h"
 #include "graphics/paints/paints.h"
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
@@ -71,9 +72,12 @@ void tests::wires_every_node_compiles ( check& report ) {
 	if ( !wires_begin ( report, one ) )
 		return;
 
-	for ( const models::wire_kind& kind : models::wire_kinds ) {
+	for ( int32_t k = 0; k < WIRE_KINDS * 2; k++ ) {
 
-		if ( kind.group == models::wire_group::PARTS )
+		const models::wire_kind& kind = models::wire_kinds [ k / 2 ];
+		bool filter = k % 2 == 1;
+
+		if ( kind.group == models::wire_group::PARTS || kind.use == ( filter ? models::wire_use::MATERIAL : models::wire_use::FILTER ) )
 			continue;
 
 		for ( int32_t o = 0; o < models::kinds_outputs ( kind ); o++ ) {
@@ -83,7 +87,7 @@ void tests::wires_every_node_compiles ( check& report ) {
 				stock::writer lines;
 				const char* values = &"1 1 1 1" [ ( 4 - wide ) * 2 ];
 
-				lines.add ( "@1 color from @2 " ).add ( kind.outputs [ o ].name ).add ( "\n@2 " ).add ( kind.name ).add ( " 0 0\n" );
+				lines.add ( "lathe wires 1\n@1 " ).add ( filter ? "filter" : "surface" ).add ( " 600 0\n@1 color from @2 " ).add ( kind.outputs [ o ].name ).add ( "\n@2 " ).add ( kind.name ).add ( " 0 0\n" );
 
 				for ( int32_t i = 0; i < models::kinds_inputs ( kind ); i++ )
 					lines.add ( "@2 " ).add ( kind.inputs [ i ].name ).letter ( ' ' ).add ( values ).letter ( '\n' );
@@ -91,8 +95,9 @@ void tests::wires_every_node_compiles ( check& report ) {
 				if ( kind.setting == models::wire_setting::NUMBERS )
 					lines.add ( "@2 value " ).add ( values ).letter ( '\n' );
 
-				bool fine = wires_write ( one, lines.get ( ) ) && graphics::paints_compile ( one.root, graphics::paint_ask { stock::text ( "one.wires" ) }, graphics::paint_use::MESH, made );
+				bool fine = materials_write ( one, "one.wires", lines.get ( ) );
 
+				fine = fine && ( filter ? graphics::filters_compile ( one.root, stock::text ( "one.wires" ), made ) : graphics::paints_compile ( one.root, graphics::paint_ask { stock::text ( "one.wires" ) }, graphics::paint_use::MESH, made ) );
 				tried++;
 
 				if ( !fine )
@@ -104,7 +109,7 @@ void tests::wires_every_node_compiles ( check& report ) {
 
 	}
 
-	report.expect ( tried > 200, stock::writer ( ).add ( "every output of every node compiles with one to four numbers on its inputs, " ).number ( tried ).add ( " graphs" ).take ( ).get ( ) );
+	report.expect ( tried > 400, stock::writer ( ).add ( "every output of every node compiles with one to four numbers on its inputs, " ).number ( tried ).add ( " graphs" ).take ( ).get ( ) );
 	os::folder_remove_tree ( one.root );
 
 }
@@ -326,7 +331,7 @@ void tests::wires_choose_by_quality ( check& report ) {
 
 void tests::wires_say_which_node_is_wrong ( check& report ) {
 
-	const wires_wrong wrongs [ 14 ] = {
+	const wires_wrong wrongs [ 15 ] = {
 		{ "@2 add 0 0\n@2 a from @3\n@3 add 0 0\n@3 a from @2\n@1 color from @2\n", 2, "one.wires: its wires go round in a circle" },
 		{ "@1 color from @7\n", 7, "one.wires: a wire comes from a node that is not there" },
 		{ "@2 add 0 0\n@1 color from @2 product\n", 2, "one.wires: it gives nothing named product" },
@@ -334,6 +339,7 @@ void tests::wires_say_which_node_is_wrong ( check& report ) {
 		{ "@2 part 0 0\n@2 file \"gone.wires\"\n@1 color from @2\n", 2, "one.wires: there is no graph at gone.wires" },
 		{ "@2 part 0 0\n@2 file \"self.wires\"\n@1 color from @2\n", 2, "one.wires: parts are inside each other more than eight deep" },
 		{ "@2 number 0 0\n@2 name \"a\"\n@3 numbers 0 0\n@3 name \"a\"\n@3 value 1 2\n@4 add 0 0\n@4 a from @2\n@4 b from @3\n@1 color from @4\n", 3, "one.wires: two nodes are named a" },
+		{ "@2 seen 0 0\n@1 color from @2\n", 2, "one.wires: it works in filters only" },
 		{ "@2 formula 0 0\n@1 color from @2\n", 2, "one.wires: it has no formula" },
 		{ "@2 formula 0 0\n@2 formula \"a +\"\n@1 color from @2\n", 2, "one.wires: expected an expression but the file ended" },
 		{ "@2 formula 0 0\n@2 formula \"a = 1.0\"\n@1 color from @2\n", 2, "one.wires: a formula gives a value and cannot set one" },

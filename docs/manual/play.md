@@ -743,7 +743,7 @@ Name the file in the `file` of a `filter_3d`. On a camera's entity it changes wh
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `file` | empty | the `.shade` file |
+| `file` | empty | the `.shade` file, or a graph |
 | `picture` | empty | a picture the code may read |
 | `own` | 0 0 0 0 | four numbers the code reads as `at.own`; scripts and animations may change them |
 | `share` | 1 | how much of the filtered picture is shown over the one before it |
@@ -777,6 +777,8 @@ float3 filter ( float3 color, filter_place at ) {
 Marked things are drawn once more when a filter reads marks, and not otherwise. See-through ones and particles are not found, and a mark belongs to its entity alone, not to its children.
 
 A saved file is used at once, and a mistake is named in the Console while the last working code goes on. A filter reads no other pictures and has no other values. Using `distance_at` draws the solid things of the view once more. The Scene view shows no filters.
+
+A filter can also be drawn as a [graph](materials.md#material-graphs) instead of written: `graph_new path=graphs/dusk.wires for=filter` makes one with a `filter` node, which says what the picture becomes, and shows it in the Material Graph view. Every node for numbers, shapes, vectors and patterns works in it, and the Filter group has the picture so far, the place on the screen, the distance ahead, marks and the component's picture. Name the `.wires` file in `file` like any other filter.
 
 ### Zones
 A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `hues_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.

@@ -74,6 +74,7 @@ namespace models {
 
 	struct wire_loom {
 
+		wire_use use = wire_use::MATERIAL;
 		wire_reader reader = nullptr;
 		void* given = nullptr;
 		stock::writer body;
@@ -92,7 +93,7 @@ namespace models {
 
 	};
 
-	bool weaving_run ( const wire_graph& from, wire_reader reader, void* given, woven& out );
+	bool weaving_run ( const wire_graph& from, wire_use use, wire_reader reader, void* given, woven& out );
 
 	bool weaving_shape ( const wire_node& of, wire_reader reader, void* given, wire_shape& out, stock::text& why );
 
@@ -148,6 +149,6 @@ namespace models {
 
 	void weaving_fill ( const char* form, const stock::text& type, const stock::text& result, const stock::list < stock::text >& names, const stock::list < stock::text >& values, stock::writer& out );
 
-	bool weaving_surface ( wire_loom& loom, wire_thread& thread, const wire_node& of );
+	bool weaving_end ( wire_loom& loom, wire_thread& thread, const wire_node& of );
 
 }

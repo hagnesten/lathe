@@ -25,6 +25,8 @@ namespace tests {
 
 	void filters_know_how_far_things_are ( check& report );
 
+	void filters_are_painted_by_graphs ( check& report );
+
 	void filters_know_what_is_marked ( check& report );
 
 	void filters_marks_come_from_the_components ( check& report );

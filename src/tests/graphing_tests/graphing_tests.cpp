@@ -117,6 +117,9 @@ void tests::graphing_actions_edit_the_file_and_undo ( check& report ) {
 	report.expect ( graphing_file ( made ).find ( "@4 a" ) < 0 && graphing_file ( made ).find ( "@4 b 0.5\n" ) >= 0, "a name that leaves the formula takes its wire along, and one that stays keeps its value" );
 	workshop::shell_act ( made.made, "graph_new path=art/bark.wires" );
 	report.expect ( made.made.graphing.path == "art/bark.wires" && surfacing_file ( made, "art/bark.wires" ).starts ( "lathe wires 1\n@1 surface" ), "a new graph is made in a new folder, and shown" );
+	workshop::shell_act ( made.made, "graph_new path=art/dusk.wires for=filter" );
+	workshop::graphing_look ( made.made.graphing, made.made.at->game );
+	report.expect ( surfacing_file ( made, "art/dusk.wires" ).starts ( "lathe wires 1\n@1 filter" ) && made.made.graphing.filter && made.made.graphing.paint.problem.empty ( ) && made.made.graphing.cost > 0, "and one for a filter works as it is" );
 	mixing_bench_close ( made );
 
 }

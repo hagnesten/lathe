@@ -12,6 +12,7 @@ constinit const char* const graphics::filters_shader_head =
 	"\tfloat2 size;\n"
 	"\tfloat time;\n"
 	"\tfloat4 own;\n"
+	"\tfloat quality;\n"
 	"}\n"
 	"\n"
 	"float3 color_at ( float2 uv ) {\n"
@@ -52,19 +53,25 @@ constinit const char* const graphics::filters_shader_source =
 	"\tat.size = post_knobs.a.xy;\n"
 	"\tat.time = post_knobs.a.z;\n"
 	"\tat.own = post_knobs.b;\n"
+	"\tat.quality = post_knobs.d.w;\n"
 	"\treturn float4 ( lerp ( under.rgb, filter ( under.rgb, at ), post_knobs.a.w ), under.a );\n"
 	"}";
 
 bool graphics::filters_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source ) {
 
+	paint_program& into = *static_cast < paint_program* > ( context );
+
 	path = stock::text ( name );
 
-	if ( path != FILTERS_BUILT_IN )
-		return paints_file_read ( *static_cast < paint_program* > ( context ), path, source );
+	if ( path == FILTERS_BUILT_IN ) {
 
-	source = stock::writer ( ).add ( post_shader_head ).add ( filters_shader_head ).take ( );
+		source = stock::writer ( ).add ( post_shader_head ).add ( filters_shader_head ).take ( );
 
-	return true;
+		return true;
+
+	}
+
+	return paints_file_read ( into, path, source ) && ( !models::wires_is ( path ) || paints_weave ( into, models::wire_use::FILTER, source ) );
 
 }
 
@@ -86,7 +93,9 @@ bool graphics::filters_compile ( const stock::text& root, const stock::text& cod
 
 		const shade::error& first = out.made.errors [ 0 ];
 
-		if ( first.file == asked.file )
+		if ( !out.woven_problem.empty ( ) )
+			out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( out.woven_problem ).take ( );
+		else if ( first.file == asked.file )
 			out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( first.message ).take ( );
 		else
 			out.problem = stock::writer ( ).add ( first.file ).add ( ", line " ).number ( first.line ).add ( ": " ).add ( first.message ).take ( );
@@ -247,6 +256,7 @@ bool graphics::filters_draw ( const mesh_drawer& meshes, post_drawer& post, cons
 	knobs [ 0 ] = static_cast < float > ( run.width );
 	knobs [ 1 ] = static_cast < float > ( run.height );
 	knobs [ 2 ] = static_cast < float > ( run.time );
+	knobs [ 15 ] = run.quality;
 
 	if ( run.surfaces || run.marks ) {
 

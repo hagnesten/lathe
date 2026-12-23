@@ -314,6 +314,7 @@ Numbers fit themselves to where they go. One number fills every part of a color 
 | Vectors | `split`: the numbers of a color or a place one by one<br>`join`: up to four numbers as one<br>`dot`: how far two directions agree, from -1 to 1<br>`cross`: the direction square to both<br>`unit`: the same direction at a length of 1<br>`length`: how long it is<br>`apart`: how far apart two places are<br>`rim`: 0 where the surface faces the eye and 1 at its edge |
 | Patterns | `noise`: soft random patches in space, from 0 to 1, about this many meters across<br>`cells`: cells like stones or scales: how far it is to the nearest middle, how far to the edge, and a random number for each<br>`checks`: squares of 0 and 1<br>`bricks`: 1 on a brick and 0 in the gap, with a random number for each brick<br>`band`: soft stripes from 0 to 1 along a number |
 | Parts | `part`: another graph used as one node, with its own inputs and outputs<br>`input`: what this graph is given when another uses it<br>`output`: what this graph gives back when another uses it<br>`formula`: a sum you type, such as `a * sin ( b )`; each name in it is an input<br>`function`: a function in a `.shade` file, with what it takes as inputs |
+| Filter | `filter`: what the picture becomes; a graph with this node is a [filter](play.md#your-own-filters) and not a material<br>`seen`: the color of what the camera shows, here or at another place<br>`screen`: where the pixel is, and how many pixels the picture has<br>`ahead`: how many meters in front of the camera the solid surface is<br>`marked`: the number of the nearest thing with a `mark_3d`, and how far it is<br>`carried`: the picture the `filter_3d` names |
 
 `number`, `numbers`, `color`, `picture`, `data`, `bumps` and `deepen` may have a `name` of lowercase letters, digits and underscores. Each material that uses the graph can then set its own: a color named `moss` is set with `set moss_color 0.1 0.3 0.1 1`, and a data picture named `wear` with `set wear_data "pictures/wear.png"`. A material that sets nothing gets what the graph holds.
 
@@ -348,7 +349,7 @@ Window > Material Graph shows a graph beside a list of every node. Click a name 
 
 | Action | Does |
 | --- | --- |
-| `graph_new path=graphs/moss.wires` | Makes a graph and shows it |
+| `graph_new path=graphs/moss.wires` | Makes a graph and shows it; with `for=filter`, one that filters the whole picture |
 | `graph_open path=graphs/moss.wires` | Shows one |
 | `graph_add path=graphs/moss.wires kind=noise x=0 y=200` | Adds a node; the result is its number |
 | `graph_link path=graphs/moss.wires from=4 output=noise to=2 input=share` | Connects two nodes |

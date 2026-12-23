@@ -6,7 +6,7 @@
 #define WIRE_OUTPUTS 8
 #define WIRE_ANY 0
 #define WIRE_OWN -1
-#define WIRE_KINDS 54
+#define WIRE_KINDS 60
 
 namespace models {
 
@@ -21,7 +21,16 @@ namespace models {
 		VECTORS,
 		PATTERNS,
 		PARTS,
+		FILTER,
 		COUNT
+
+	};
+
+	enum class wire_use : int32_t {
+
+		ANY,
+		MATERIAL,
+		FILTER
 
 	};
 
@@ -69,6 +78,7 @@ namespace models {
 		wire_output outputs [ WIRE_OUTPUTS ] = { };
 		const char* body = nullptr;
 		const char* needs = nullptr;
+		wire_use use = wire_use::ANY;
 
 	};
 
@@ -81,6 +91,8 @@ namespace models {
 	extern const char* const wire_cells_source;
 
 	const wire_kind* kinds_find ( const char* name );
+
+	bool kinds_ends ( const char* name );
 
 	const wire_input* kinds_input ( const wire_kind& of, const char* name );
 

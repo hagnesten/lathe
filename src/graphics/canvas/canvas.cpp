@@ -1633,6 +1633,7 @@ bool graphics::canvas_scene_filter ( canvas& paint, gpu::commands list, const sc
 	run.view_projection = view_projection;
 	run.eye = view.eye;
 	run.time = view.time;
+	run.quality = view.light.quality;
 	run.width = target.lit_width;
 	run.height = target.lit_height;
 

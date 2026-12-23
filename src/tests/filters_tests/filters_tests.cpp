@@ -140,6 +140,35 @@ void tests::filters_know_how_far_things_are ( check& report ) {
 
 }
 
+void tests::filters_are_painted_by_graphs ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	const char* invert = "lathe wires 1\n@1 filter 0 0\n@1 color from @2\n@2 invert 0 0\n@2 a from @3\n@3 seen 0 0\n";
+	const char* far = "lathe wires 1\n@1 filter 0 0\n@1 color from @2 three\n@2 join 0 0\n@2 x from @3\n@2 y from @5 x\n@2 z from @7\n@3 formula 0 0\n@3 formula \"saturate ( meters / 10.0 )\"\n@3 meters from @4\n@4 ahead 0 0\n@5 split 0 0\n@5 all from @6 uv\n@6 screen 0 0\n@7 formula 0 0\n@7 formula \"size.y / 128.0\"\n@7 size from @6 size\n";
+
+	if ( gpu::device_valid ( on ) && filters_begin ( report, one ) && report.expect ( materials_write ( one, "invert.wires", invert ) && materials_write ( one, "far.wires", far ), "two graphs with a filter node are written" ) ) {
+
+		one.items.push ( materials_pane ( "gray.material", 1.0f, -1.0f ) );
+		filters_add ( one, "invert.wires", false, 1.0f );
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			report.expect ( materials_near ( pixels, 32, 118, 118, 118, 1 ), "a graph turns 137 into 255 - 137" );
+
+		one.filters.clear ( );
+		filters_add ( one, "far.wires", false, 1.0f );
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			report.expect ( materials_near ( pixels, 32, 102, 130, 128, 1 ), "and another shows 4 of 10 meters, halfway across, 64 high" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::filters_know_what_is_marked ( check& report ) {
 
 	materials_case one;
@@ -336,6 +365,7 @@ void tests::filters_tests ( suite& into ) {
 	into.add ( "filters_change_the_picture", filters_change_the_picture );
 	into.add ( "filters_change_the_light", filters_change_the_light );
 	into.add ( "filters_know_how_far_things_are", filters_know_how_far_things_are );
+	into.add ( "filters_are_painted_by_graphs", filters_are_painted_by_graphs );
 	into.add ( "filters_know_what_is_marked", filters_know_what_is_marked );
 	into.add ( "filters_marks_come_from_the_components", filters_marks_come_from_the_components );
 	into.add ( "filters_say_what_is_wrong", filters_say_what_is_wrong );

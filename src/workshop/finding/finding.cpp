@@ -5,6 +5,7 @@
 #include "world/lines/lines.h"
 #include "os/files/folders/folders.h"
 #include "content/kinds/kinds.h"
+#include "models/wires/files/files.h"
 #include "net/sessions/rules/rules.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -169,7 +170,7 @@ void workshop::finding_search_for ( const world::world* in, uint32_t scene, cons
 
 		int32_t kind = static_cast < int32_t > ( content::kinds_of ( file ) );
 
-		if ( target.asset == TYPES_ASSET_CODE && file.ends ( ".shade" ) )
+		if ( target.asset == TYPES_ASSET_CODE && ( file.ends ( ".shade" ) || models::wires_is ( file ) ) )
 			kind = TYPES_ASSET_CODE;
 
 		bool takes = target.asset == TYPES_ASSET_NONE || kind == target.asset || ( target.asset == TYPES_ASSET_SHADE && ( kind == TYPES_ASSET_PICTURE || kind == TYPES_ASSET_PROFILE ) );

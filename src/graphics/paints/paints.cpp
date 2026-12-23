@@ -83,7 +83,7 @@ bool graphics::paints_read ( void* context, const char* name, const char* from, 
 	if ( !paints_file_read ( into, path, source ) )
 		return false;
 
-	return !models::wires_is ( path ) || paints_weave ( into, source );
+	return !models::wires_is ( path ) || paints_weave ( into, models::wire_use::MATERIAL, source );
 
 }
 
@@ -122,12 +122,12 @@ bool graphics::paints_part ( void* given, const stock::text& path, stock::text& 
 
 }
 
-bool graphics::paints_weave ( paint_program& into, stock::text& source ) {
+bool graphics::paints_weave ( paint_program& into, models::wire_use use, stock::text& source ) {
 
 	models::wire_graph read;
 	models::woven made;
 
-	if ( models::wires_parse ( source.get ( ), source.size ( ), read, made.problem ) && models::weaving_run ( read, paints_part, &into, made ) ) {
+	if ( models::wires_parse ( source.get ( ), source.size ( ), read, made.problem ) && models::weaving_run ( read, use, paints_part, &into, made ) ) {
 
 		into.usual = stock::move ( made.usual );
 		source = stock::move ( made.source );

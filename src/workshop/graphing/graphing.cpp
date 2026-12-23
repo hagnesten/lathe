@@ -4,6 +4,7 @@
 #include "workshop/mixing/mixing.h"
 #include "workshop/rigging/rigging.h"
 #include "content/packs/mounting/mounting.h"
+#include "graphics/filters/filters.h"
 #include "models/wires/formulas/formulas.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -25,13 +26,13 @@ void workshop::graphing_register ( action_registry& registry ) {
 		{
 			.name = "graph_new",
 			.title = "New material graph",
-			.description = "Writes a new .wires file, a graph of nodes that paints a material, and shows it in the Material Graph view.",
+			.description = "Writes a new .wires file, a graph of nodes that paints a material or filters the whole picture, and shows it in the Material Graph view.",
 			.menu = "Game/New material graph",
 			.keywords = "material shader graph nodes visual wires",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = graphing_new,
-			.arguments = { { .name = "path", .tip = "Where it goes in the game's folder, ending .wires", .required = true } }
+			.arguments = { { .name = "path", .tip = "Where it goes in the game's folder, ending .wires", .required = true }, { .name = "for", .kind = argument_kind::CHOICE, .tip = "What it paints; a material when left out", .choices = "material filter" } }
 		},
 		{
 			.name = "graph_open",
@@ -218,9 +219,12 @@ bool workshop::graphing_new ( action_context& at, const action_values& given, ac
 
 	}
 
+	bool filter = stock::text ( given.get ( "for" ) ) == "filter";
+	const char* made = filter ? "lathe wires 1\n@1 filter 400.0 0.0\n@1 color from @2\n@2 seen 0.0 0.0\n" : "lathe wires 1\n@1 surface 400.0 0.0\n@1 color from @2\n@2 color 0.0 0.0\n@2 name \"main\"\n@2 value 0.8 0.8 0.8 1.0\n";
+
 	os::folder_create ( stock::path_parent ( file ) );
 
-	if ( !mixing_write ( file, stock::text ( "lathe wires 1\n@1 surface 400.0 0.0\n@1 color from @2\n@2 color 0.0 0.0\n@2 name \"main\"\n@2 value 0.8 0.8 0.8 1.0\n" ), out.message ) || !graphing_show ( at, given, out ) )
+	if ( !mixing_write ( file, stock::text ( made ), out.message ) || !graphing_show ( at, given, out ) )
 		return false;
 
 	out.message = stock::writer ( ).add ( "made " ).add ( path ).take ( );
@@ -278,10 +282,10 @@ bool workshop::graphing_add ( action_context& at, const action_values& given, ac
 
 	for ( const models::wire_node& one : edit.made.nodes ) {
 
-		if ( !( made.kind == "surface" ) || !( one.kind == "surface" ) )
+		if ( !models::kinds_ends ( made.kind.get ( ) ) || !models::kinds_ends ( one.kind.get ( ) ) )
 			continue;
 
-		out.message = stock::writer ( ).add ( edit.path ).add ( " already has its surface node" ).take ( );
+		out.message = stock::writer ( ).add ( edit.path ).add ( " already has its " ).add ( one.kind ).add ( " node" ).take ( );
 
 		return false;
 
@@ -311,9 +315,9 @@ bool workshop::graphing_remove ( action_context& at, const action_values& given,
 	if ( !node )
 		return false;
 
-	if ( node->kind == "surface" ) {
+	if ( models::kinds_ends ( node->kind.get ( ) ) ) {
 
-		out.message = stock::text ( "a graph keeps its surface node" );
+		out.message = stock::writer ( ).add ( "a graph keeps its " ).add ( node->kind ).add ( " node" ).take ( );
 
 		return false;
 
@@ -551,6 +555,7 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 	sheet.graph = models::wire_graph ( );
 	sheet.paint = graphics::paint_program ( );
 	sheet.whole = false;
+	sheet.filter = false;
 	sheet.cost = 0;
 
 	if ( content::mounting_fetch ( file, "a graph", WIRES_BYTES_MOST, bytes, sheet.problem, sheet.path.get ( ) ) && !models::wires_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.graph, sheet.problem ) )
@@ -563,11 +568,14 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 		read.root = game->folder;
 		sheet.ports.emplace ( ).id = one.id;
 		models::weaving_sockets ( one, graphics::paints_part, &read, sheet.ports.back ( ).inputs, sheet.ports.back ( ).outputs );
-		sheet.whole = sheet.whole || one.kind == "surface";
+		sheet.whole = sheet.whole || models::kinds_ends ( one.kind.get ( ) );
+		sheet.filter = sheet.filter || one.kind == "filter";
 
 	}
 
-	if ( sheet.problem.empty ( ) && sheet.whole )
+	if ( sheet.problem.empty ( ) && sheet.filter )
+		graphics::filters_compile ( game->folder, sheet.path, sheet.paint );
+	else if ( sheet.problem.empty ( ) && sheet.whole )
 		graphics::paints_compile ( game->folder, graphics::paint_ask { sheet.path }, graphics::paint_use::MESH, sheet.paint );
 
 	sheet.cost = graphing_cost ( sheet.paint.made.words );
