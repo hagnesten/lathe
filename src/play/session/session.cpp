@@ -878,8 +878,12 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	}
 
-	if ( host.output.films )
+	if ( host.output.films ) {
+
+		graphics::pictures_owner_begin ( paint.pictures, host.output.films, true );
 		screening_show ( *static_cast < screening_state* > ( host.output.films ), in, paint );
+
+	}
 
 	graphics::canvas_transform_push ( paint, shift );
 	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );
@@ -896,6 +900,7 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	}
 
 	graphics::canvas_transform_pop ( paint );
+	graphics::pictures_owner_end ( paint.pictures );
 	in.smooth = nullptr;
 	in.last = nullptr;
 

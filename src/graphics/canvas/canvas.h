@@ -427,6 +427,8 @@ namespace graphics {
 
 	bool canvas_live_pieces ( canvas& paint, const stock::text& key, const stock::text& name, int32_t width, int32_t height, int32_t levels, stock::list < live_piece >&& pieces, uint64_t version );
 
+	void canvas_own_pictures ( const canvas& paint, stock::list < mesh_item >& items );
+
 	picture_sight canvas_sight ( canvas& paint, const stock::text& key, const stock::text& name );
 
 	void canvas_sight_item ( canvas& paint, const mesh_item& item, const scene_view& view, int32_t width, int32_t height );

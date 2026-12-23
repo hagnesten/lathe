@@ -297,7 +297,7 @@ bool tests::tiled_shot_fill ( graphics::canvas& paint, gpu::commands, void* give
 	paint.pictures.patient = true;
 	play::screening_show_begin ( shot.films, paint );
 	play::screening_show_one ( shot.films, stock::text ( "tiled.film" ), stock::text ( "tiled.film" ), shot.cell, paint );
-	play::screening_show_end ( shot.films );
+	play::screening_show_end ( shot.films, paint );
 
 	bool fine = graphics::canvas_game_picture ( paint, stock::text ( "tiled.film" ), center, size, 0.0f, window, tint, false, false, true );
 

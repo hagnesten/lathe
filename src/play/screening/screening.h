@@ -47,6 +47,7 @@ namespace play {
 	struct screening_screen {
 
 		stock::text name;
+		stock::text own;
 		stock::text path;
 		films::roll* roll = nullptr;
 		uint64_t version = 0;
@@ -115,7 +116,7 @@ namespace play {
 
 	void screening_show_begin ( screening_state& state, const graphics::canvas& paint );
 
-	void screening_show_end ( screening_state& state );
+	void screening_show_end ( screening_state& state, graphics::canvas& paint );
 
 	stock::text screening_key ( const graphics::canvas& paint, const stock::text& name );
 

@@ -699,7 +699,7 @@ namespace graphics {
 
 	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, stock::name path, bool shown = true );
 
-	stock::text meshes_path ( const mesh_drawer& drawer, const stock::text& path );
+	stock::text meshes_path ( const mesh_drawer& drawer, const stock::text& given );
 
 	bool meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list );
 

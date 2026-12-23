@@ -249,7 +249,7 @@ void play::screening_show ( screening_state& state, world::world& in, graphics::
 
 	}
 
-	screening_show_end ( state );
+	screening_show_end ( state, paint );
 
 }
 
@@ -266,7 +266,11 @@ void play::screening_show_begin ( screening_state& state, const graphics::canvas
 
 }
 
-void play::screening_show_end ( screening_state& state ) {
+void play::screening_show_end ( screening_state& state, graphics::canvas& paint ) {
+
+	for ( const screening_screen& one : state.screens )
+		if ( one.sent && one.seen == state.round )
+			graphics::pictures_owner_show ( paint.pictures, one.name );
 
 	for ( int32_t i = state.screens.count ( ) - 1; i >= 0; i-- ) {
 
@@ -331,11 +335,12 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 	}
 
 	screen->seen = state.round;
+	screen->own = graphics::pictures_owner_name ( paint.pictures, name );
 
 	if ( !screen->roll )
 		return;
 
-	stock::text key = screening_key ( paint, name );
+	stock::text key = screening_key ( paint, screen->own );
 	int64_t patience = paint.pictures.patient ? ROLLING_PATIENCE : screen->shown < 0 ? ROLLING_FIRST_WAIT : 0;
 
 	if ( !screening_watched ( *screen, paint, key ) )
@@ -353,15 +358,15 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 		return screening_show_part ( state, *screen, *frame, paint, key );
 
 	if ( frame->which != screen->shown )
-		screen->version++;
+		screen->version = ++paint.pictures.live_version;
 
-	bool solid = paint.meshes_tried && graphics::meshes_live_wanted ( paint.meshes, stock::name ( name.get ( ) ), screen->version );
+	bool solid = paint.meshes_tried && graphics::meshes_live_wanted ( paint.meshes, stock::name ( screen->own.get ( ) ), screen->version );
 
 	if ( frame->which == screen->shown && screen->sent && !solid && paint.pictures.places.has ( key ) )
 		return;
 
 	screen->shown = frame->which;
-	screen->sent = graphics::canvas_live ( paint, key, name, screen->roll->from.shape.width, screen->roll->from.shape.height, frame->levels, screen->version );
+	screen->sent = graphics::canvas_live ( paint, key, screen->own, screen->roll->from.shape.width, screen->roll->from.shape.height, frame->levels, screen->version );
 	state.shown++;
 
 	const int32_t* at = paint.pictures.places.find ( key );
@@ -372,7 +377,7 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 
 void play::screening_look_at ( screening_screen& screen, graphics::canvas& paint, const stock::text& key ) {
 
-	graphics::picture_sight sight = graphics::canvas_sight ( paint, key, screen.name );
+	graphics::picture_sight sight = graphics::canvas_sight ( paint, key, screen.own );
 	const films::frame_shape& shape = screen.roll->from.shape;
 
 	if ( graphics::sights_seen ( sight ) ) {
@@ -401,7 +406,7 @@ void play::screening_show_part ( screening_state& state, screening_screen& scree
 	bool sharp = films::rolling_fill ( *screen.roll, frame, filled );
 	int32_t levels = sharp ? frame.levels.count ( ) : 1;
 
-	if ( frame.made == screen.made && filled.empty ( ) && screen.sent && paint.pictures.places.has ( key ) && !( paint.meshes_tried && graphics::meshes_live_wanted ( paint.meshes, stock::name ( screen.name.get ( ) ), screen.version ) ) )
+	if ( frame.made == screen.made && filled.empty ( ) && screen.sent && paint.pictures.places.has ( key ) && !( paint.meshes_tried && graphics::meshes_live_wanted ( paint.meshes, stock::name ( screen.own.get ( ) ), screen.version ) ) )
 		return;
 
 	if ( sharp ) {
@@ -424,10 +429,10 @@ void play::screening_show_part ( screening_state& state, screening_screen& scree
 
 	}
 
-	screen.version++;
+	screen.version = ++paint.pictures.live_version;
 	screen.shown = frame.which;
 	screen.made = sharp ? frame.made : -1;
-	screen.sent = graphics::canvas_live_pieces ( paint, key, screen.name, whole.width, whole.height, levels, stock::move ( pieces ), screen.version );
+	screen.sent = graphics::canvas_live_pieces ( paint, key, screen.own, whole.width, whole.height, levels, stock::move ( pieces ), screen.version );
 	state.shown++;
 
 	const int32_t* at = paint.pictures.places.find ( key );
@@ -440,7 +445,7 @@ bool play::screening_watched ( screening_screen& screen, graphics::canvas& paint
 
 	const int32_t* at = paint.pictures.places.find ( key );
 	bool flat = at && paint.pictures.slots [ *at ].used != screen.touched;
-	bool solid = paint.meshes_tried && graphics::meshes_picture_used ( paint.meshes, stock::name ( screen.name.get ( ) ) );
+	bool solid = paint.meshes_tried && graphics::meshes_picture_used ( paint.meshes, stock::name ( screen.own.get ( ) ) );
 
 	screen.unwatched = flat || solid || !at || !screen.sent ? 0 : screen.unwatched + 1;
 

@@ -1,6 +1,8 @@
 #include "tests/filming_tests/filming_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/needs_tests/needs_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "graphics/offscreen/offscreen.h"
 #include "os/files/files/files.h"
 #include "os/threading/address_wait/address_wait.h"
 #include "play/picture/picture.h"
@@ -264,6 +266,84 @@ void tests::filming_shows_on_solid_things ( check& report ) {
 
 }
 
+bool tests::filming_pair_fill ( graphics::canvas& paint, gpu::commands, void* given ) {
+
+	filming_pair& pair = *static_cast < filming_pair* > ( given );
+
+	paint.content_root = pair.root;
+	paint.pictures.patient = true;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		play::play_state& game = *pair.games [ i ];
+		float left = static_cast < float > ( i * FILMING_TESTS_WIDTH );
+
+		graphics::canvas_clip_push ( paint, left, 0.0f, FILMING_TESTS_WIDTH, FILMING_TESTS_HEIGHT );
+		play::play_draw ( *game.in, game.plan, game.host, pair.screens [ i ], paint, left, 0.0f, FILMING_TESTS_WIDTH, FILMING_TESTS_HEIGHT, play::play_shown_time ( game ), &game.smooth );
+		graphics::canvas_clip_pop ( paint );
+
+	}
+
+	pair.owners = paint.pictures.owners.count ( );
+
+	return true;
+
+}
+
+void tests::filming_two_games_show_their_own_frames ( check& report ) {
+
+	const char* scenes [ 2 ] = { "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 0 0\n@1 sprite_2d.picture \"shot.film\"\n@1 sprite_2d.size 40 30\n@1 sprite_2d.color 1 1 1 1\n@1 film.file \"shot.film\"\n@1 film.playing false\n", "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 -2 0\n@1 sprite_3d.picture \"shot.film\"\n@1 sprite_3d.size 6 4\n@1 film.file \"shot.film\"\n@1 film.playing false\n@2 entity\n@2 name.value \"eye\"\n@2 position.value 0 0 3\n@2 camera_3d.field_y 50\n@3 entity\n@3 name.value \"sun\"\n@3 position.value 0 2 3\n@3 light_3d.kind 0\n" };
+	const char* kinds [ 2 ] = { "flat", "solid" };
+	gpu::device on = reference_device_open ( report );
+
+	for ( int32_t s = 0; s < 2 && gpu::device_valid ( on ); s++ ) {
+
+		filming_bench first;
+		filming_bench second;
+		filming_bench* benches [ 2 ] = { &first, &second };
+		filming_pair pair;
+		stock::list < uint8_t > pixels;
+		stock::text why;
+		lathe::film cell;
+		const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		int32_t reds [ 2 ] = { };
+
+		if ( !films_bench_start ( first.folder, report ) || !filming_film ( first.folder.root, "shot.film", 10, 10.0, false, report ) )
+			break;
+
+		second.folder.root = first.folder.root;
+		pair.root = first.folder.root;
+
+		for ( int32_t i = 0; i < 2; i++ ) {
+
+			if ( !filming_start ( *benches [ i ], scenes [ s ], report ) || !filming_cell ( *benches [ i ], "screen", cell ) )
+				return gpu::device_close ( on );
+
+			cell.time = i == 0 ? 0.05 : 0.95;
+			filming_set ( *benches [ i ], "screen", cell );
+			pair.games [ i ] = &benches [ i ]->play;
+
+		}
+
+		second.folder.root = stock::text ( );
+
+		bool drawn = graphics::offscreen_draw ( on, FILMING_TESTS_WIDTH * 2, FILMING_TESTS_HEIGHT, clear, filming_pair_fill, &pair, pixels, why );
+
+		if ( !report.expect ( drawn, drawn ? "two games are drawn in one window" : why.get ( ) ) )
+			break;
+
+		for ( int32_t i = 0; i < 2; i++ )
+			reds [ i ] = pixels [ ( FILMING_TESTS_HEIGHT / 2 * FILMING_TESTS_WIDTH * 2 + FILMING_TESTS_WIDTH / 2 + i * FILMING_TESTS_WIDTH ) * 4 ];
+
+		report.same ( pair.owners, 2, "each game has its own pictures" );
+		report.expect ( reds [ 1 ] > reds [ 0 ] + 20, stock::writer ( ).add ( "the same film on a " ).add ( kinds [ s ] ).add ( " screen shows each game's own moment, " ).number ( reds [ 0 ] ).add ( " and " ).number ( reds [ 1 ] ).add ( " red" ).take ( ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
 void tests::filming_sound_stays_with_the_picture ( check& report ) {
 
 	filming_bench bench;
@@ -364,6 +444,7 @@ void tests::filming_tests ( suite& into ) {
 	into.add ( "filming_time_is_kept", filming_time_is_kept );
 	into.add ( "filming_shows_the_frame_of_the_moment", filming_shows_the_frame_of_the_moment );
 	into.add ( "filming_shows_on_solid_things", filming_shows_on_solid_things );
+	into.add ( "filming_two_games_show_their_own_frames", filming_two_games_show_their_own_frames );
 	into.add ( "filming_sound_stays_with_the_picture", filming_sound_stays_with_the_picture );
 	into.add ( "filming_actions_make_and_place", filming_actions_make_and_place );
 

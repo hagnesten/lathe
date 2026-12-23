@@ -380,7 +380,7 @@ void workshop::views_viewer_roll ( shell& made, graphics::canvas& paint ) {
 	if ( views_viewer_compared ( sheet ) && sheet.beside.film && sheet.beside.width > 0 )
 		play::screening_show_one ( cinema.films, sheet.beside.path, stock::text ( LOOKING_SCREEN_BESIDE ), sheet.reel, paint );
 
-	play::screening_show_end ( cinema.films );
+	play::screening_show_end ( cinema.films, paint );
 
 }
 

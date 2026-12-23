@@ -28,6 +28,7 @@
 #define PICTURES_CORES_LEFT 2
 #define PICTURES_FULL_SIDE 8192
 #define PICTURES_FULL_KEY "full:"
+#define PICTURES_OWNER_MARK '\n'
 
 namespace graphics {
 
@@ -85,6 +86,14 @@ namespace graphics {
 
 	};
 
+	struct picture_owner {
+
+		const void* given = nullptr;
+		stock::list < stock::text > names;
+		int64_t used = 0;
+
+	};
+
 	struct picture_cache {
 
 		stock::list < picture_slot > slots;
@@ -113,10 +122,25 @@ namespace graphics {
 		bool patient = false;
 		bool at_once = false;
 		int64_t held_seen = 0;
+		stock::list < picture_owner > owners;
+		int32_t owner = 0;
+		uint64_t live_version = 0;
 
 	};
 
 	typedef bool ( *picture_maker ) ( int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
+
+	void pictures_owner_begin ( picture_cache& cache, const void* given, bool taking );
+
+	void pictures_owner_end ( picture_cache& cache );
+
+	void pictures_owner_show ( picture_cache& cache, const stock::text& name );
+
+	bool pictures_owner_shows ( const picture_cache& cache, const stock::text& name );
+
+	stock::text pictures_owner_name ( const picture_cache& cache, const stock::text& name );
+
+	stock::text pictures_owner_file ( const stock::text& name );
 
 	int32_t pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path );
 
@@ -124,7 +148,7 @@ namespace graphics {
 
 	stock::text pictures_file ( const stock::text& full_key );
 
-	int32_t pictures_named ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root );
+	int32_t pictures_named ( picture_cache& cache, gpu::device on, const stock::text& given, const stock::text& root );
 
 	int32_t pictures_full ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root );
 

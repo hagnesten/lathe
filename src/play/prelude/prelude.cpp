@@ -112,7 +112,7 @@ void play::prelude_draw ( prelude_state& state, graphics::canvas& paint, float x
 
 	screening_show_begin ( state.screen, paint );
 	screening_show_one ( state.screen, path, path, seen, paint );
-	screening_show_end ( state.screen );
+	screening_show_end ( state.screen, paint );
 	state.shown = graphics::canvas_picture ( paint, key, x, y, width, height ) || state.shown;
 
 }

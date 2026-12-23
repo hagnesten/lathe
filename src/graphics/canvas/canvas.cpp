@@ -942,6 +942,21 @@ bool graphics::canvas_live_pieces ( canvas& paint, const stock::text& key, const
 
 }
 
+void graphics::canvas_own_pictures ( const canvas& paint, stock::list < mesh_item >& items ) {
+
+	for ( const stock::text& name : paint.pictures.owners [ paint.pictures.owner ].names ) {
+
+		stock::name shown ( name.get ( ) );
+		stock::name own ( pictures_owner_name ( paint.pictures, name ).get ( ) );
+
+		for ( mesh_item& item : items )
+			if ( item.picture == shown )
+				item.picture = own;
+
+	}
+
+}
+
 graphics::picture_sight graphics::canvas_sight ( canvas& paint, const stock::text& key, const stock::text& name ) {
 
 	const int32_t* at = paint.pictures.places.find ( key );
@@ -1280,6 +1295,10 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	request.view = view;
 	request.view.post.anti_aliasing = smoothing;
 	request.view.first_marked = marking_last ( request.view.items );
+
+	if ( paint.pictures.owner > 0 )
+		canvas_own_pictures ( paint, request.view.items );
+
 	request.target = target;
 	request.size [ 0 ] = kept ? 0.0f : width * scale;
 	request.size [ 1 ] = kept ? 0.0f : height * scale;

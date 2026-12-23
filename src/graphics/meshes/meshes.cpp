@@ -972,7 +972,9 @@ bool graphics::meshes_draw_solids ( mesh_drawer& drawer, gpu::commands list, con
 
 }
 
-stock::text graphics::meshes_path ( const mesh_drawer& drawer, const stock::text& path ) {
+stock::text graphics::meshes_path ( const mesh_drawer& drawer, const stock::text& given ) {
+
+	stock::text path = pictures_owner_file ( given );
 
 	return stock::path_is_absolute ( path ) || drawer.content_root.empty ( ) ? path : stock::path_join ( drawer.content_root, path );
 

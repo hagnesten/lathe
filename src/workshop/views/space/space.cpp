@@ -924,7 +924,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	revealing_view ( made.scene_part, view );
 	views_space_grid ( eye, made.dark, true, made.hiding.grid, view.lines );
+	graphics::pictures_owner_begin ( paint.pictures, &made.play.films, false );
 	graphics::canvas_scene ( paint, view, x, y, width, height );
+	graphics::pictures_owner_end ( paint.pictures );
 
 	if ( in )
 		views_grips_draw ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), paint );

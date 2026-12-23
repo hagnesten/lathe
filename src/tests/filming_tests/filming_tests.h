@@ -8,6 +8,15 @@
 
 namespace tests {
 
+	struct filming_pair {
+
+		play::play_state* games [ 2 ] = { };
+		code::live_screen screens [ 2 ];
+		stock::text root;
+		int32_t owners = 0;
+
+	};
+
 	struct filming_bench {
 
 		films_bench folder;
@@ -33,6 +42,10 @@ namespace tests {
 	void filming_shows_the_frame_of_the_moment ( check& report );
 
 	void filming_shows_on_solid_things ( check& report );
+
+	bool filming_pair_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void filming_two_games_show_their_own_frames ( check& report );
 
 	void filming_sound_stays_with_the_picture ( check& report );
 

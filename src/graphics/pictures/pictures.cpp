@@ -19,6 +19,80 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
 
+void graphics::pictures_owner_begin ( picture_cache& cache, const void* given, bool taking ) {
+
+	int32_t at = -1;
+
+	for ( int32_t i = 0; i < cache.owners.count ( ); i++ )
+		if ( cache.owners [ i ].given == given )
+			at = i;
+
+	for ( int32_t i = 0; at < 0 && taking && i < cache.owners.count ( ); i++ ) {
+
+		if ( cache.owners [ i ].used > cache.shown_before )
+			continue;
+
+		at = i;
+		cache.owners [ i ] = picture_owner ( );
+		cache.given_away++;
+
+	}
+
+	if ( at < 0 && taking ) {
+
+		at = cache.owners.count ( );
+		cache.owners.push ( picture_owner ( ) );
+
+	}
+
+	cache.owner = stock::max ( at, 0 );
+
+	if ( !taking )
+		return;
+
+	cache.owners [ at ].given = given;
+	cache.owners [ at ].used = ++cache.clock;
+
+}
+
+void graphics::pictures_owner_end ( picture_cache& cache ) {
+
+	cache.owner = 0;
+
+}
+
+void graphics::pictures_owner_show ( picture_cache& cache, const stock::text& name ) {
+
+	if ( cache.owner == 0 || pictures_owner_shows ( cache, name ) )
+		return;
+
+	cache.owners [ cache.owner ].names.push ( name );
+	cache.given_away++;
+
+}
+
+bool graphics::pictures_owner_shows ( const picture_cache& cache, const stock::text& name ) {
+
+	return cache.owner > 0 && cache.owners [ cache.owner ].names.has ( name );
+
+}
+
+stock::text graphics::pictures_owner_name ( const picture_cache& cache, const stock::text& name ) {
+
+	return cache.owner == 0 ? name : stock::writer ( ).add ( name ).letter ( PICTURES_OWNER_MARK ).number ( cache.owner ).take ( );
+
+}
+
+stock::text graphics::pictures_owner_file ( const stock::text& name ) {
+
+	for ( int32_t i = name.size ( ) - 1; i > 0; i-- )
+		if ( name.get ( ) [ i ] == PICTURES_OWNER_MARK )
+			return name.part ( 0, i );
+
+	return name;
+
+}
+
 int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path ) {
 
 	int32_t at = pictures_known ( cache, path );
@@ -66,11 +140,13 @@ stock::text graphics::pictures_file ( const stock::text& full_key ) {
 
 	int32_t front = stock::length ( PICTURES_FULL_KEY );
 
-	return full_key.part ( front, full_key.size ( ) - front );
+	return pictures_owner_file ( full_key.part ( front, full_key.size ( ) - front ) );
 
 }
 
-int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root ) {
+int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const stock::text& given, const stock::text& root ) {
+
+	stock::text path = pictures_owner_shows ( cache, given ) ? pictures_owner_name ( cache, given ) : given;
 
 	if ( cache.named_root != root ) {
 
