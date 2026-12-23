@@ -213,6 +213,8 @@ See-through things are drawn after everything solid, farthest first, without wri
 
 To choose the order yourself, give an entity an `order_3d`: among see-through meshes, models, sprites, particles and trails, one with a higher `order` is drawn over one with a lower, however far away they are. Without the component the order is 0.
 
+![Three colored films crossing around a ball, on the left each film wholly over the next, on the right mixed at each pixel so every film passes behind the others where it should](../media/mixed.png)
+
 Things are sorted whole, by their middles, so two panes that cross cannot both be right, and one may jump over the other as the camera moves. Set `see_through` to `mixed` in the camera's `post_3d` to weigh them at each pixel instead: the nearer a surface is there, the more of the mixed color is its own, and the order things are drawn in, `order` included, no longer matters. How much of the scene behind shows is exact; the mixed color is an estimate, best for smoke, sparks and thin panes, while a few strongly colored panes look truer sorted. Glass and liquids are still sorted, and drawn before the mixed things; things that add light come last. A graphics card that cannot blend two pictures differently at once keeps sorting.
 
 ### Sound in 3D
@@ -367,6 +369,8 @@ How strongly a surface reflects, by angle and roughness, comes from a table work
 
 ### Atmosphere
 
+![A wooded valley at noon under a deep blue sky that pales toward the horizon](../media/noon.png)
+
 Add an `atmosphere_3d` to the entity that has the `sky_3d`, or choose Entity, 3D object, open air, and the sky is worked out from the air the sunlight comes through instead of three colors: blue by day, red around a low sun, dark once it has set. Turn the sun light and the sky, the light it casts and what shiny things mirror all follow.
 
 | Field | Default | Meaning |
@@ -382,6 +386,10 @@ Of the `sky_3d`, `intensity` multiplies the whole sky, `ground` is the color of 
 The numbers are Earth's: air that thins by e every 8 kilometers and haze every 1.2, a band of ozone around 25 kilometers up, 100 kilometers of air in all over a round planet. Each pixel of the sky adds up the light sent its way at 32 places along its view, both straight from the sun and after bouncing on through the air. How much sunlight reaches each place, and how much light bounces around there, come from a table made when `blue`, `haze`, `ozone` or `ground` changes. The sky's light and the copies that shiny things mirror are made again only when the sun has moved by 0.03 of a degree or the air has changed. The air colors the sky, not the space between the camera and the things in view; add a `fog_3d` for that.
 
 ### Day and night
+
+![The same valley at five past seven on a June evening: the sun just behind the hill, the sky orange around it and blue overhead](../media/evening.png)
+
+![The valley on the evening of March 3 under a full moon and stars](../media/night.png)
 
 Add a `day_3d` to the entity with the sun light, or choose Entity, 3D object, day and night, and the sun stands where it does at a date, an hour and a place on Earth, whatever way the entity is turned. At night the moon takes its place, and the stars turn about the pole. It works best with an [atmosphere](#atmosphere), whose sky follows; the three colors of a plain `sky_3d` stay as they are.
 
@@ -576,6 +584,8 @@ Enlarging follows the edges in the picture, so they stay smooth lines instead of
 
 ### Trails
 
+![Seven glowing balls thrown up from a bowl, each with a ribbon of its color along the way it came](../media/trails.png)
+
 Add a `trail_3d` to anything that moves and it leaves a ribbon along its way that always faces the camera: the streak of a tracer, a blade or a tire, the wake of a boat, the tail of a comet.
 
 | Field | Default | Meaning |
@@ -592,6 +602,8 @@ Add a `trail_3d` to anything that moves and it leaves a ribbon along its way tha
 A trail is laid in play, each tick, so it does not depend on the frame rate, and its head follows the entity smoothly between ticks. It takes no light and casts no shadow, fog covers it, and it is sorted with other see-through things by its middle. A trail holds 512 corners and drops its oldest beyond that. Moving more than four meters in one tick counts as a jump and starts it anew.
 
 ### Meshes from code
+
+![A ribbed sea shell on rippled sand, both worked out by a system and drawn from its lists](../media/shaped.png)
 
 Add a `shaped_3d` to an entity and fill its lists from a system to draw triangles your game works out: terrain, a cable, a chart, a cut piece of wall.
 
@@ -622,6 +634,8 @@ void raise ( lathe::query < lathe::shaped_3d&, const ground& > grounds, lathe::c
 It takes a `material_3d` like any other mesh, or its own `color`, `metal` and `rough`, casts shadows, and is saved with the scene. `make.read ( shape.points )` gives the values back to code. The lists change at the end of the tick, and the mesh is sent to the graphics card only when something in it changed. Wrong lists are named in the Console. It has no collision of its own.
 
 ### Your own filters
+
+![One street corner three times: as it is, drawn in ink, and on an old screen](../media/filters.png)
 
 A filter is a `.shade` file with one function that changes the finished picture: a scan-line screen, an outline by distance, a flash when the player is hit. It gets the color of a pixel and says what it becomes:
 
