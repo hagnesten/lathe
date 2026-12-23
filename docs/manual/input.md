@@ -73,6 +73,40 @@ void game::hands ( lathe::controls held, const driving& now, lathe::events < cra
 
 `shake ( low, high, seconds, fade, pad )` runs a pad's slow heavy motor and its fast light one, each from 0 to 1. It fades to nothing over its time unless `fade` is false, and shakes every pad unless `pad` names one, counted from 0. Of shakes that overlap, the strongest is felt. The pads are still while the game is paused or another window is in front.
 
+## Motions and early presses
+
+A fighting game's moves are a motion of the stick and a button, and a press that comes a moment before it can act should still act. `lathe::input_past` is a component that remembers the last 24 presses and changes of direction with their time inside the tick. Note the input in it every tick, then ask:
+
+```cpp
+void fight ( lathe::query < fighter&, lathe::input_past&, const lathe::net_input& > players, const lathe::tick& tick ) {
+
+	for ( auto [ one, past, given ] : players ) {
+
+		past.note ( given, tick.step, one.faces_left );
+
+		if ( !one.free )
+			continue;
+
+		if ( past.entered ( "236", PUNCH ) )
+			one.move = FIREBALL;
+		else if ( past.entered ( "[4]6", PUNCH ) )
+			one.move = CHARGE;
+		else if ( past.pressed ( PUNCH ) )
+			one.move = JAB;
+		else if ( past.entered ( "656", LATHE_INPUT_NO_ACTION ) )
+			one.move = DASH;
+
+	}
+
+}
+```
+
+- A motion is written with the digits of a number pad: 5 is no direction, 6 forward, 2 down, 3 down and forward. The third argument of `note` turns it around for a player who faces left. A direction counts from half of the stick's way.
+- A direction in brackets has to be held for `charge` seconds, 0.6 unless you give another number. `[4]` counts back, down and back, and up and back alike.
+- `within`, 0.1 seconds, is how old the press may be. `pace`, 0.15 seconds, is the longest each direction after the first may be held and the longest gap between two of them. How long the first was held does not matter.
+- A press is used up by the move that takes it, so ask for the longest motion first. With `LATHE_INPUT_NO_ACTION` instead of a button a motion counts by itself, once.
+- The times are seconds, so a move is as hard at 60 ticks a second as at 128, and a motion that starts and ends inside one tick counts. `note` takes `lathe::input` as well as `lathe::net_input`.
+
 ## The Input view
 
 The Input view changes the open project's action file; `Create action file` makes one for a project without. The list on the left shows each context with its actions and what is bound to them, and the right side the picked one. A key field waits for a key when it is clicked and takes the next one, Escape included; a click somewhere else keeps the key it had. While the game plays, the list shows which buttons are held and where each axis and stick stands, for the player being steered.

@@ -15,6 +15,7 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_AXES 4
 #define LATHE_INPUT_NO_ACTION 32u
+#define LATHE_INPUT_MARKS 24
 #define LATHE_ONLINE_PORT 27015
 #define LATHE_STRETCH_TURNING 0.004
 #define LATHE_PI 3.14159265f
@@ -2792,6 +2793,32 @@ namespace lathe {
 
 	};
 
+	struct input_mark {
+
+		float ago = 0.0f;
+		uint32_t pressed = 0;
+		uint32_t way = 5;
+
+	};
+
+	struct input_past {
+
+		uint32_t count = 0;
+		input_mark marks [ LATHE_INPUT_MARKS ];
+
+		template < typename given_input >
+		void note ( const given_input& given, double step, bool mirrored = false );
+
+		bool pressed ( uint32_t action, float within = 0.1f );
+
+		bool entered ( const char* motion, uint32_t action, float within = 0.1f, float pace = 0.15f, float charge = 0.6f );
+
+		void add ( float ago, uint32_t pressed, uint32_t way );
+
+		bool led ( const char* motion, uint32_t mark, float until, float pace, float charge ) const;
+
+	};
+
 	enum network_role : uint32_t {
 
 		NETWORK_OFFLINE = 0,
@@ -4358,6 +4385,142 @@ namespace lathe {
 		float share = span > 0.0f ? clamp ( ( at - from.at [ below ] ) / span, 0.0f, 1.0f ) : 0.0f;
 
 		return { low.x + ( high.x - low.x ) * share, low.y + ( high.y - low.y ) * share, low.z + ( high.z - low.z ) * share, low.w + ( high.w - low.w ) * share };
+
+}
+
+	inline uint32_t input_way ( const vector2& move, bool mirrored ) {
+
+		int32_t across = move.x > 0.5f ? 1 : move.x < -0.5f ? -1 : 0;
+		int32_t along = move.y > 0.5f ? 1 : move.y < -0.5f ? -1 : 0;
+
+		return static_cast < uint32_t > ( 5 + ( mirrored ? -across : across ) + along * 3 );
+
+	}
+
+	inline bool input_toward ( uint32_t way, uint32_t digit, bool held ) {
+
+		if ( !held || digit % 2 == 1 )
+			return way == digit;
+
+		return digit == 4 || digit == 6 ? way % 3 == digit % 3 : ( way - 1 ) / 3 == ( digit - 1 ) / 3;
+
+	}
+
+	template < typename given_input >
+	void input_past::note ( const given_input& given, double step, bool mirrored ) {
+
+		uint32_t way = input_way ( given.start_move, mirrored );
+
+		for ( uint32_t i = 0; i < count; i++ )
+			marks [ i ].ago += static_cast < float > ( step );
+
+		if ( count == 0 || marks [ 0 ].way != way )
+			add ( static_cast < float > ( step ), 0, way );
+
+		for ( uint32_t e = 0; e < given.event_count && e < LATHE_INPUT_EVENTS; e++ ) {
+
+			const input_event& one = given.events [ e ];
+			uint32_t press = one.down != 0 && one.action < LATHE_INPUT_NO_ACTION ? 1u << one.action : 0u;
+
+			way = input_way ( one.move, mirrored );
+
+			if ( press != 0 || marks [ 0 ].way != way )
+				add ( static_cast < float > ( step * ( 1.0 - one.fraction ) ), press, way );
+
+		}
+
+		way = input_way ( given.move, mirrored );
+
+		if ( marks [ 0 ].way != way )
+			add ( 0.0f, 0, way );
+
+	}
+
+	inline bool input_past::pressed ( uint32_t action, float within ) {
+
+		return entered ( "", action, within );
+
+	}
+
+	inline bool input_past::entered ( const char* motion, uint32_t action, float within, float pace, float charge ) {
+
+		uint32_t bit = action < LATHE_INPUT_NO_ACTION ? 1u << action : 0u;
+
+		if ( bit == 0 && count > 0 && led ( motion, 0, 0.0f, pace, charge ) ) {
+
+			count = 1;
+
+			return true;
+
+		}
+
+		for ( uint32_t i = 0; i < count && marks [ i ].ago <= within; i++ ) {
+
+			if ( ( marks [ i ].pressed & bit ) == 0 || !led ( motion, i, marks [ i ].ago, pace, charge ) )
+				continue;
+
+			marks [ i ].pressed &= ~bit;
+
+			return true;
+
+		}
+
+		return false;
+
+	}
+
+	inline void input_past::add ( float ago, uint32_t pressed, uint32_t way ) {
+
+		if ( count == LATHE_INPUT_MARKS && marks [ count - 1 ].way == marks [ count - 2 ].way )
+			marks [ count - 2 ].ago = marks [ count - 1 ].ago;
+
+		count = count < LATHE_INPUT_MARKS ? count + 1 : LATHE_INPUT_MARKS;
+
+		for ( uint32_t i = count - 1; i > 0; i-- )
+			marks [ i ] = marks [ i - 1 ];
+
+		marks [ 0 ] = { ago, pressed, way };
+
+	}
+
+	inline bool input_past::led ( const char* motion, uint32_t mark, float until, float pace, float charge ) const {
+
+		float next = until;
+		int32_t at = 0;
+
+		while ( motion [ at ] != 0 )
+			at++;
+
+		while ( at > 0 ) {
+
+			bool held = motion [ --at ] == ']' && at >= 2 && motion [ at - 2 ] == '[';
+			uint32_t digit = static_cast < uint32_t > ( motion [ held ? at - 1 : at ] - '0' );
+
+			at -= held ? 2 : 0;
+
+			if ( digit < 1 || digit > 9 )
+				return false;
+
+			while ( mark < count && !input_toward ( marks [ mark ].way, digit, held ) )
+				until = marks [ mark++ ].ago;
+
+			if ( mark == count )
+				return false;
+
+			while ( mark + 1 < count && input_toward ( marks [ mark + 1 ].way, digit, held ) )
+				mark++;
+
+			float began = marks [ mark++ ].ago;
+
+			if ( until - next > pace || ( held ? began - until < charge : at > 0 && began - until > pace ) )
+				return false;
+
+			next = began;
+			until = began;
+
+		}
+
+		return true;
 
 	}
 

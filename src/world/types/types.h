@@ -237,6 +237,7 @@ namespace world {
 		int32_t vector3d = TYPES_NONE;
 		int32_t gradient = TYPES_NONE;
 		int32_t input_event = TYPES_NONE;
+		int32_t input_mark = TYPES_NONE;
 		int32_t parent = TYPES_NONE;
 		int32_t children = TYPES_NONE;
 		int32_t position = TYPES_NONE;
@@ -346,6 +347,7 @@ namespace world {
 		int32_t animation_event_2d = TYPES_NONE;
 		int32_t net_entity = TYPES_NONE;
 		int32_t net_input = TYPES_NONE;
+		int32_t input_past = TYPES_NONE;
 		int32_t network = TYPES_NONE;
 		int32_t net_peer = TYPES_NONE;
 		int32_t net_away = TYPES_NONE;

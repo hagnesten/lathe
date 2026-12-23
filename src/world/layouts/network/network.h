@@ -34,6 +34,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::input_past > [ ] = {
+
+		ROWS_FIELD ( lathe::input_past, count ),
+		ROWS_FIELD ( lathe::input_past, marks )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::network > [ ] = {
 
 		ROWS_FIELD ( lathe::network, slot ),

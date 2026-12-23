@@ -87,4 +87,13 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < lathe::input_mark > [ ] = {
+
+		ROWS_FIELD ( lathe::input_mark, ago ),
+		ROWS_FIELD ( lathe::input_mark, pressed ),
+		ROWS_FIELD ( lathe::input_mark, way )
+
+	};
+
 }

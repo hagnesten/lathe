@@ -148,6 +148,9 @@ namespace world {
 	template < >
 	inline constexpr row_shape rows_shape < lathe::walker_order > = { field_kind::RECORD, &type_registry::walker_order };
 
+	template < >
+	inline constexpr row_shape rows_shape < lathe::input_mark > = { field_kind::RECORD, &type_registry::input_mark };
+
 	template < typename type >
 	inline constexpr row_shape rows_shape < lathe::buffer < type > > = { field_kind::BUFFER, nullptr, 1, rows_shape < type >.record || rows_shape < type >.kind != field_kind::RECORD ? rows_shape < type >.kind : field_kind::BUFFER, rows_shape < type >.record };
 
