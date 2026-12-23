@@ -138,7 +138,7 @@ os::spawn_settings tests::spawn_self ( const char* mode ) {
 	settings.arguments.push ( mode );
 
 	if ( stock::equal ( mode, "sleep" ) )
-		settings.arguments.push ( "20000" );
+		settings.arguments.push ( SPAWN_TESTS_SLEEP );
 
 	return settings;
 
@@ -155,7 +155,7 @@ void tests::spawn_quotes_hostile_arguments_back_exactly ( check& report ) {
 		settings.arguments.push ( hostile [ i ] );
 
 	report.expect ( child.start ( settings ), "lathe starts itself" );
-	report.expect ( child.wait ( 20000000000ll ), "the echo finishes" );
+	report.expect ( child.wait ( SUITE_PATIENCE ), "the echo finishes" );
 	report.same ( child.exit_code ( ), 0, "the echo exits cleanly" );
 
 	stock::text got = child.output_text ( );
@@ -200,7 +200,7 @@ void tests::spawn_captures_a_megabyte_on_both_streams ( check& report ) {
 	os::process child;
 
 	report.expect ( child.start ( spawn_self ( "flood" ) ), "lathe starts itself" );
-	report.expect ( child.wait ( 30000000000ll ), "the flood finishes without a deadlock" );
+	report.expect ( child.wait ( SUITE_PATIENCE ), "the flood finishes without a deadlock" );
 	report.same ( child.output ( ).count ( ), SPAWN_TESTS_FLOOD, "a megabyte on standard output" );
 	report.same ( child.error ( ).count ( ), SPAWN_TESTS_FLOOD, "a megabyte on standard error" );
 
@@ -255,7 +255,7 @@ void tests::spawn_feeds_input_larger_than_the_pipe ( check& report ) {
 
 	settings.input = stock::text ( fed.data ( ), fed.count ( ) );
 	report.expect ( child.start ( settings ), "lathe starts itself" );
-	report.expect ( child.wait ( 30000000000ll ), "the child reads to the end and finishes" );
+	report.expect ( child.wait ( SUITE_PATIENCE ), "the child reads to the end and finishes" );
 	report.same ( child.output ( ).count ( ), fed.count ( ), "every byte comes back" );
 	report.expect ( child.output ( ).count ( ) == fed.count ( ) && stock::bytes_equal ( child.output ( ).data ( ), fed.data ( ), fed.count ( ) ), "in order" );
 	report.same ( child.error_text ( ), "300000", "the child counted them" );
@@ -263,7 +263,7 @@ void tests::spawn_feeds_input_larger_than_the_pipe ( check& report ) {
 	os::process empty;
 
 	report.expect ( empty.start ( spawn_self ( "input" ) ), "a child with no input starts" );
-	report.expect ( empty.wait ( 20000000000ll ), "it sees the end of input at once" );
+	report.expect ( empty.wait ( SUITE_PATIENCE ), "it sees the end of input at once" );
 	report.same ( empty.error_text ( ), "0", "and reads nothing" );
 
 }
@@ -281,7 +281,7 @@ void tests::spawn_reports_the_exit_code ( check& report ) {
 		given.number ( code );
 		settings.arguments.push ( given.take ( ) );
 		report.expect ( child.start ( settings ), "lathe starts itself" );
-		report.expect ( child.wait ( 20000000000ll ), "the child finishes" );
+		report.expect ( child.wait ( SUITE_PATIENCE ), "the child finishes" );
 		report.same ( child.exit_code ( ), code, "the exit code comes back" );
 		report.expect ( !child.killed ( ), "the child was not killed" );
 
@@ -304,7 +304,7 @@ void tests::spawn_waits_with_a_time_limit_and_kills ( check& report ) {
 	report.expect ( waited >= 90000000 && waited < 3000000000ll, "the wait keeps to its limit" );
 	report.expect ( !child.wait ( 0 ), "a zero wait returns at once" );
 	child.kill ( );
-	report.expect ( child.wait ( 10000000000ll ), "a killed child finishes" );
+	report.expect ( child.wait ( SUITE_PATIENCE ), "a killed child finishes" );
 	report.expect ( child.killed ( ), "it says it was killed" );
 	report.same ( child.exit_code ( ), SPAWN_KILLED_CODE, "with the kill code" );
 	report.expect ( os::spawn_gone ( child.id ( ), 0 ), "and it is gone" );
@@ -318,7 +318,7 @@ void tests::spawn_passes_the_folder_and_environment ( check& report ) {
 
 	os::folder_program ( settings.folder );
 	report.expect ( child.start ( settings ), "lathe starts itself in another folder" );
-	report.expect ( child.wait ( 20000000000ll ), "the child finishes" );
+	report.expect ( child.wait ( SUITE_PATIENCE ), "the child finishes" );
 	report.same ( child.output_text ( ), settings.folder.get ( ), "the child runs in the given folder" );
 
 	stock::writer kept;
@@ -348,7 +348,7 @@ void tests::spawn_passes_the_folder_and_environment ( check& report ) {
 
 		expected.add ( split, mark ).add ( kept.take ( ) ).add ( split + mark );
 		report.expect ( reader.start ( asked ), "lathe starts itself with an environment" );
-		report.expect ( reader.wait ( 20000000000ll ), "the child finishes" );
+		report.expect ( reader.wait ( SUITE_PATIENCE ), "the child finishes" );
 		report.same ( reader.output_text ( ), expected.get ( ), "the child sees the environment it was given" );
 
 	}
@@ -362,13 +362,13 @@ void tests::spawn_kills_children_when_their_parent_exits ( check& report ) {
 	os::process parent;
 
 	report.expect ( parent.start ( spawn_self ( "parent" ) ), "lathe starts itself as a parent" );
-	report.expect ( parent.wait ( 20000000000ll ), "the parent exits" );
+	report.expect ( parent.wait ( SUITE_PATIENCE ), "the parent exits" );
 	report.same ( parent.exit_code ( ), 0, "after starting its own child" );
 
 	uint32_t grandchild = static_cast < uint32_t > ( spawn_number ( parent.output_text ( ) ) );
 
 	report.expect ( grandchild != 0, "the parent named its child" );
-	report.expect ( grandchild != 0 && os::spawn_gone ( grandchild, 5000000000ll ), "the child did not outlive its parent" );
+	report.expect ( grandchild != 0 && os::spawn_gone ( grandchild, SUITE_PATIENCE ), "the child did not outlive its parent" );
 
 }
 
@@ -393,7 +393,7 @@ void tests::spawn_runs_many_at_once_on_one_hub ( check& report ) {
 
 	report.same ( hub.running ( ), 12, "all twelve run at once" );
 
-	int64_t until = os::clock_now ( ) + 30000000000ll;
+	int64_t until = os::clock_now ( ) + SUITE_PATIENCE;
 
 	while ( hub.running ( ) > 0 && os::clock_now ( ) < until )
 		hub.pump ( 1000000000 );

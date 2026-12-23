@@ -401,7 +401,7 @@ void tests::link_makes_a_program_that_runs ( check& report ) {
 
 		if ( report.expect ( child.start ( settings ), "the program starts" ) ) {
 
-			report.expect ( child.wait ( 30000000000ll ), "and ends" );
+			report.expect ( child.wait ( SUITE_PATIENCE ), "and ends" );
 			report.same ( child.exit_code ( ), 42, "main's result is the exit code" );
 
 		}
@@ -470,7 +470,7 @@ void tests::link_runs ( check& report, const stock::list < code::coff_object >& 
 
 	settings.program = stock::path_join ( root, name );
 
-	if ( report.expect ( link_write ( settings.program, image ) && os::file_make_runnable ( settings.program ) == os::file_error::NONE && child.start ( settings ) && child.wait ( 30000000000ll ), "the program runs and ends" ) )
+	if ( report.expect ( link_write ( settings.program, image ) && os::file_make_runnable ( settings.program ) == os::file_error::NONE && child.start ( settings ) && child.wait ( SUITE_PATIENCE ), "the program runs and ends" ) )
 		report.same ( child.exit_code ( ), expected, what );
 
 	os::folder_remove_tree ( root );
@@ -602,7 +602,7 @@ bool tests::link_compile_with_clang ( const code::toolset& tools, const stock::t
 	settings.arguments.push ( object_path );
 	settings.arguments.push ( source_path );
 
-	return report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) );
+	return report.expect ( clang.start ( settings ) && clang.wait ( SUITE_PATIENCE ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) );
 
 }
 void tests::link_reads_clang_objects_and_lld_reads_ours ( check& report ) {
@@ -694,7 +694,7 @@ void tests::link_reads_clang_objects_and_lld_reads_ours ( check& report ) {
 		linking.arguments.push ( stock::writer ( ).add ( "/out:" ).add ( dll_path ).take ( ) );
 		linking.arguments.push ( ours_path );
 
-		if ( report.expect ( lld.start ( linking ) && lld.wait ( 120000000000ll ) && lld.exit_code ( ) == 0, lld.output_text ( ).get ( ) ) ) {
+		if ( report.expect ( lld.start ( linking ) && lld.wait ( SUITE_PATIENCE ) && lld.exit_code ( ) == 0, lld.output_text ( ).get ( ) ) ) {
 
 			void* library = os::library_open ( dll_path.get ( ) );
 
@@ -781,7 +781,7 @@ void tests::link_joins_clang_cpp_by_msvc_names ( check& report ) {
 	settings.arguments.push ( object_path );
 	settings.arguments.push ( source_path );
 
-	bool compiled = clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0;
+	bool compiled = clang.start ( settings ) && clang.wait ( SUITE_PATIENCE ) && clang.exit_code ( ) == 0;
 
 	if ( report.expect ( compiled, stock::writer ( ).add ( "clang compiles the other half: " ).add ( clang.error_text ( ) ).take ( ).get ( ) ) && link_compile ( ours.get ( ), "ours.cpp", made, report ) ) {
 
@@ -882,7 +882,7 @@ void tests::link_reads_clang_rtti ( check& report ) {
 	settings.arguments.push ( object_path );
 	settings.arguments.push ( source_path );
 
-	bool compiled = clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0;
+	bool compiled = clang.start ( settings ) && clang.wait ( SUITE_PATIENCE ) && clang.exit_code ( ) == 0;
 
 	if ( report.expect ( compiled, stock::writer ( ).add ( "clang compiles the other half: " ).add ( clang.error_text ( ) ).take ( ).get ( ) ) && link_compile ( ours.get ( ), "ours.cpp", made, report ) ) {
 

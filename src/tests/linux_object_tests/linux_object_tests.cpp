@@ -26,7 +26,7 @@ bool tests::linux_object_run ( const stock::text& program, int32_t expected, che
 	os::spawn_settings settings;
 
 	settings.program = program;
-	return report.expect ( child.start ( settings ) && child.wait ( 30000000000ll ), "the program runs and ends" ) && report.same ( child.exit_code ( ), expected, "both compilers' code found each other's functions and data" );
+	return report.expect ( child.start ( settings ) && child.wait ( SUITE_PATIENCE ), "the program runs and ends" ) && report.same ( child.exit_code ( ), expected, "both compilers' code found each other's functions and data" );
 
 }
 
@@ -269,7 +269,7 @@ void tests::linux_objects_mix_with_those_of_clang ( check& report ) {
 		settings.arguments.push ( stock::text ( "-o" ) );
 		settings.arguments.push ( files_in ( folder, "by_system" ) );
 
-		if ( report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) ) )
+		if ( report.expect ( clang.start ( settings ) && clang.wait ( SUITE_PATIENCE ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) ) )
 			linux_object_run ( files_in ( folder, "by_system" ), 74, report );
 
 	}

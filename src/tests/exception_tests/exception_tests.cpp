@@ -103,7 +103,7 @@ void tests::exceptions_check ( const char* letters, const char* wanted, int32_t 
 
 		settings.program = program;
 
-		if ( exceptions_link ( tools, options.output, "", program, report ) && report.expect ( child.start ( settings ) && child.wait ( 30000000000ll ) && child.exit_code ( ) == 0, "the program runs and ends" ) )
+		if ( exceptions_link ( tools, options.output, "", program, report ) && report.expect ( child.start ( settings ) && child.wait ( SUITE_PATIENCE ) && child.exit_code ( ) == 0, "the program runs and ends" ) )
 			report.same ( child.output_text ( ).get ( ), wanted, clause );
 
 	}
@@ -154,7 +154,7 @@ bool tests::exceptions_link ( const code::toolset& tools, const stock::text& obj
 	settings.arguments.push ( stock::text ( "-o" ) );
 	settings.arguments.push ( program );
 
-	return report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) );
+	return report.expect ( clang.start ( settings ) && clang.wait ( SUITE_PATIENCE ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) );
 
 }
 

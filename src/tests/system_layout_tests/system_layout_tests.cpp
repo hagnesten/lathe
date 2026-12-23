@@ -299,7 +299,7 @@ void tests::system_layout_mixes_with_clang ( check& report ) {
 		settings.arguments.push ( stock::text ( "-o" ) );
 		settings.arguments.push ( files_in ( folder, "by_system" ) );
 
-		if ( report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) ) )
+		if ( report.expect ( clang.start ( settings ) && clang.wait ( SUITE_PATIENCE ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) ) )
 			linux_object_run ( files_in ( folder, "by_system" ), 74, report );
 
 	}

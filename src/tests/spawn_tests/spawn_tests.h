@@ -5,6 +5,7 @@
 
 #define SPAWN_TESTS_FLOOD 1048576
 #define SPAWN_TESTS_CHUNK 4096
+#define SPAWN_TESTS_SLEEP "600000"
 
 namespace tests {
 

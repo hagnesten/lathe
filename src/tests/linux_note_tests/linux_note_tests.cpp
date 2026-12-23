@@ -292,7 +292,7 @@ void tests::linux_notes_lead_a_debugger ( check& report ) {
 
 	settings.arguments.push ( options.output );
 
-	if ( report.expect ( code::command_run ( options, printed ) == 0, printed.get ( ) ) && report.expect ( debugger.start ( settings ) && debugger.wait ( 60000000000ll ), "the debugger runs and ends" ) ) {
+	if ( report.expect ( code::command_run ( options, printed ) == 0, printed.get ( ) ) && report.expect ( debugger.start ( settings ) && debugger.wait ( SUITE_PATIENCE ), "the debugger runs and ends" ) ) {
 
 		stock::text said = debugger.output_text ( );
 

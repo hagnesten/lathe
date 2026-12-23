@@ -2,7 +2,7 @@
 
 #include "tests/suite/suite.h"
 
-#define ASSISTING_TEST_WAIT 20000000000ll
+#define ASSISTING_TEST_WAIT SUITE_PATIENCE
 
 namespace tests {
 

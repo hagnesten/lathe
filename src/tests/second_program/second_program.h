@@ -6,7 +6,7 @@
 #include "os/process/spawn/spawn.h"
 #include "os/window/desk_peer/desk_peer.h"
 
-#define SECOND_PROGRAM_WAIT 60000000000ll
+#define SECOND_PROGRAM_WAIT 120000000000ll
 #define SECOND_PROGRAM_TICK 2000000ll
 #define SECOND_PROGRAM_LOCK "lathe-service-clipboard"
 

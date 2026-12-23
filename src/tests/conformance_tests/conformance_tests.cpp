@@ -1079,7 +1079,7 @@ bool tests::conform_program ( const char* letters, int32_t& exit_code, check& re
 		os::spawn_settings settings;
 
 		settings.program = path;
-		ran = report.expect ( child.start ( settings ) && child.wait ( 30000000000ll ), "the program runs and ends" );
+		ran = report.expect ( child.start ( settings ) && child.wait ( SUITE_PATIENCE ), "the program runs and ends" );
 		exit_code = ran ? child.exit_code ( ) : -1;
 
 	}

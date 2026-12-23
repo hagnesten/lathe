@@ -158,7 +158,7 @@ void tests::linux_programs_start_run_and_end ( check& report ) {
 		settings.arguments.push ( stock::text ( "ab" ) );
 		settings.arguments.push ( stock::text ( "cc" ) );
 
-		if ( report.expect ( child.start ( settings ) && child.wait ( 30000000000ll ), "the program runs and ends" ) ) {
+		if ( report.expect ( child.start ( settings ) && child.wait ( SUITE_PATIENCE ), "the program runs and ends" ) ) {
 
 			report.same ( child.exit_code ( ), 42, "the arguments, the thread variables and the tables are right" );
 			report.expect ( child.output_text ( ) == "+first +second +third -third -second -first ", "globals start in order and end in reverse" );
