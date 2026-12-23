@@ -295,6 +295,65 @@ void code::statements_for ( translation& t ) {
 
 }
 
+bool code::statements_range_ends ( translation& t, const operand& range, int32_t place, operand& first, operand& last ) {
+
+	const char* const words [ 2 ] = { "begin", "end" };
+	int32_t members = t.records [ types_at ( t.types, types_unqualified ( t.types, range.type ) ).entity ].members;
+	int32_t found [ 2 ];
+	operand made [ 2 ];
+
+	for ( int32_t i = 0; i < 2; i++ )
+		found [ i ] = scopes_find_here ( t, members, names_intern ( t.names, words [ i ] ) );
+
+	bool own = found [ 0 ] >= 0 && found [ 1 ] >= 0;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		stock::list < operand > arguments;
+		operand callee;
+
+		callee.kind = operand_kind::OVERLOADS;
+		callee.type = types_builtin ( type_kind::VOID );
+
+		if ( own ) {
+
+			callee.symbol = found [ i ];
+			callee.object = range.value;
+			callee.object_type = range.type;
+
+		} else {
+
+			overload_set beside;
+
+			callee.symbol = -1;
+			callee.name = names_intern ( t.names, words [ i ] );
+			arguments.push ( range );
+			overloads_gather_associated ( t, callee, arguments.data ( ), 1, place, beside );
+
+			if ( beside.considered == 0 ) {
+
+				read_problem ( t, place, "a range for needs begin and end, both in this class or both as functions beside it" );
+
+				return false;
+
+			}
+
+		}
+
+		made [ i ] = calls_invoke ( t, callee, arguments, place );
+
+		if ( expressions_is_bad ( made [ i ] ) )
+			return false;
+
+	}
+
+	first = made [ 0 ];
+	last = made [ 1 ];
+
+	return true;
+
+}
+
 void code::statements_range_for ( translation& t, int32_t declaration, int32_t colon, int32_t close ) {
 
 	int32_t place = colon;
@@ -351,36 +410,10 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 
 		object.lvalue = true;
 
-		int32_t begin_name = names_intern ( t.names, "begin" );
-		int32_t end_name = names_intern ( t.names, "end" );
-		int32_t begin_found = scopes_find_here ( t, t.records [ shape.entity ].members, begin_name );
-		int32_t end_found = scopes_find_here ( t, t.records [ shape.entity ].members, end_name );
+		operand first;
+		operand last;
 
-		if ( begin_found < 0 || end_found < 0 ) {
-
-			read_problem ( t, place, "a range for needs begin ( ) and end ( ) on this class" );
-			statements_one ( t );
-
-			return;
-
-		}
-
-		operand callee;
-		stock::list < operand > none;
-
-		callee.kind = operand_kind::OVERLOADS;
-		callee.object = object.value;
-		callee.object_type = object.type;
-		callee.type = types_builtin ( type_kind::VOID );
-		callee.symbol = begin_found;
-
-		operand first = calls_invoke ( t, callee, none, place );
-
-		callee.symbol = end_found;
-
-		operand last = calls_invoke ( t, callee, none, place );
-
-		if ( expressions_is_bad ( first ) || expressions_is_bad ( last ) ) {
+		if ( !statements_range_ends ( t, object, place, first, last ) ) {
 
 			statements_one ( t );
 

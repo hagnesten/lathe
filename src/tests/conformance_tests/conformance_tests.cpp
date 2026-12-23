@@ -286,6 +286,35 @@ void tests::stmt_for_conditions_end_every_time ( check& report ) {
 
 }
 
+void tests::stmt_ranges_find_begin_and_end_beside_the_class ( check& report ) {
+
+	const char* letters =
+		"namespace far { struct row { int held [ 3 ]; int begin; }; int* begin ( row& one ) { return one.held; } int* end ( row& one ) { return one.held + 3; } const int* begin ( const row& one ) { return one.held + 1; } const int* end ( const row& one ) { return one.held + 3; }\n"
+		"template < class T > struct pair { T low, high; }; template < class T > struct step { T at; T operator* ( ) const { return at; } step& operator++ ( ) { ++at; return *this; } bool operator!= ( T end ) const { return at != end; } }; template < class T > step < T > begin ( pair < T > one ) { return { one.low }; } template < class T > T end ( pair < T > one ) { return one.high; } }\n"
+		"struct both { int held [ 2 ] = { 7, 8 }; int* begin ( ) { return held; } int* end ( ) { return held + 2; } }; int* begin ( both& ) { return nullptr; } int* end ( both& ) { return nullptr; }\n"
+		"int written ( ) { far::row one { { 1, 2, 3 }, 9 }; for ( int& v : one ) v *= 2; int sum = 0; for ( int v : one ) sum = sum * 10 + v; return sum; }\n"
+		"int fixed ( ) { const far::row one { { 1, 2, 3 }, 9 }; int sum = 0; for ( int v : one ) sum = sum * 10 + v; return sum; }\n"
+		"int counted ( ) { int sum = 0; for ( auto v : far::pair < int > { 3, 7 } ) sum = sum * 10 + v; return sum; }\n"
+		"int members ( ) { both one; int sum = 0; for ( int v : one ) sum = sum * 10 + v; return sum; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using none_int = int32_t ( * ) ( );
+
+		report.same ( reinterpret_cast < none_int > ( back_function ( program, "written()" ) ) ( ), 246, "[stmt.ranged] begin and end are looked for in the namespace of the class when it does not have both" );
+		report.same ( reinterpret_cast < none_int > ( back_function ( program, "fixed()" ) ) ( ), 23, "a const range takes the functions for it" );
+		report.same ( reinterpret_cast < none_int > ( back_function ( program, "counted()" ) ) ( ), 3456, "templates serve, and the end may have another type" );
+		report.same ( reinterpret_cast < none_int > ( back_function ( program, "members()" ) ) ( ), 78, "members come first" );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "struct bare { int a; }; int* begin ( int ); int* end ( int ); void f ( bare one ) { for ( int v : one ) { } }", "no begin takes these arguments: (bare)", 1, 97, report );
+	conform_refused ( "struct bare { int* begin ( ); }; void f ( bare one ) { for ( int v : one ) { } }", "a range for needs begin and end, both in this class or both as functions beside it", 1, 68, report );
+
+}
+
 void tests::stmt_values_are_told_from_declarations ( check& report ) {
 
 	const char* letters =
@@ -2036,6 +2065,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "lex_hex_floats_round_correctly", lex_hex_floats_round_correctly );
 	into.add ( "lex_wide_and_unicode_strings_hold_their_units", lex_wide_and_unicode_strings_hold_their_units );
 	into.add ( "stmt_for_conditions_end_every_time", stmt_for_conditions_end_every_time );
+	into.add ( "stmt_ranges_find_begin_and_end_beside_the_class", stmt_ranges_find_begin_and_end_beside_the_class );
 	into.add ( "stmt_conditions_declare_and_start", stmt_conditions_declare_and_start );
 	into.add ( "stmt_values_are_told_from_declarations", stmt_values_are_told_from_declarations );
 	into.add ( "over_postfix_increment_takes_an_int", over_postfix_increment_takes_an_int );

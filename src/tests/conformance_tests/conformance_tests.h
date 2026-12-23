@@ -45,6 +45,8 @@ namespace tests {
 
 	void stmt_for_conditions_end_every_time ( check& report );
 
+	void stmt_ranges_find_begin_and_end_beside_the_class ( check& report );
+
 	void stmt_conditions_declare_and_start ( check& report );
 
 	void stmt_values_are_told_from_declarations ( check& report );
