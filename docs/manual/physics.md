@@ -254,7 +254,11 @@ Wind is a [force zone](#force-zones) with a `flow`: `zone_add kind=wind` adds on
 
 Cloth that is pulled harder than its `strength` parts where the strain is greatest, at up to eight points a tick, and a tear runs on while the pull lasts.
 
-A resting cloth sleeps until its pins, its settings or something it touches move. When its entity jumps, faster than 250 meters a second, the cloth goes with it as it hangs. Cloths pass through each other, and rays and sweeps do not meet them. A cloth meets other bodies at its points, so thin things and sharp edges can show through between them; more cells or a greater `thickness` hide them.
+A resting cloth sleeps until its pins, its settings or something it touches move. When its entity jumps, faster than 250 meters a second, the cloth goes with it as it hangs. Rays and sweeps do not meet cloth.
+
+Cloths and [soft bodies](#soft-bodies) that `collide` lie on each other, slide and push, where their layers touch. They stay half of both thicknesses apart and rub with the geometric mean of both frictions. Those that are near each other are solved together, as often as the one with the highest `rate`. A cloth that something holds never counts as more than four times lighter than what lies on it, so a thin sheet with its edge held carries water and heavy soft bodies.
+
+A cloth meets other bodies at its points, so thin things and sharp edges can show through between them; more cells or a greater `thickness` hide them.
 
 ## Soft bodies
 
@@ -280,7 +284,7 @@ A `soft_body_3d` turns its entity into something that gives way: jelly, foam, ru
 
 [Pins](#cloth) hold a soft body as they hold cloth, [force zones](#force-zones) pull it, and in water it floats as deep as it weighs. Moving its entity, from a script or the editor, moves it whole and keeps its shape and speed. It sleeps when it rests.
 
-Soft bodies and cloths pass through each other, and rays and sweeps do not meet them. Each meets rigid bodies at the points of its surface.
+Soft bodies meet each other and [cloth](#cloth). Rays and sweeps do not meet them. Each meets rigid bodies at the points of its surface.
 
 ## Hair
 
@@ -347,7 +351,7 @@ A `liquid_spout_3d` (`liquid_add kind=spout id=@...`) pours a `drops_3d`: the on
 
 A `liquid_meter_3d` (`liquid_add kind=meter id=@...`) says how much liquid is inside its box, so that a glass can be full or a boat can sink. `size` is the box, turned with its entity, `liquid` the liquid it measures, or none for all, and `liters` is what is in it, written every tick.
 
-[Force zones](#force-zones) push and pull liquid, except `water`. Two liquids pass through each other, as do liquid, cloth and soft bodies, and rays and sweeps do not meet it. For a lake that is only swum in and floated on, a `water` zone costs far less.
+[Force zones](#force-zones) push and pull liquid, except `water`. It lies in [cloth](#cloth), runs off it, and floats and pushes [soft bodies](#soft-bodies), where their layers touch. Two liquids pass through each other, and rays and sweeps do not meet it. For a lake that is only swum in and floated on, a `water` zone costs far less.
 
 ## Breaking things
 

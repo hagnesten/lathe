@@ -97,6 +97,26 @@ namespace physics {
 
 	void flowing_solve ( const space& in, const flow_rule& rule, const stock::list < zone >& zones, soft_state& of, float step, jobs::pool* workers, flow_run& run );
 
+	bool flowing_open ( soft_state& of, flow_run& run );
+
+	void flowing_ready ( const space& in, const flow_rule& rule, const stock::list < zone >& zones, const soft_state& of, float step, float rate, flow_run& run );
+
+	void flowing_slide ( const space& in, const flow_rule& rule, const soft_state& of, jobs::pool* workers, flow_run& run, int32_t slice );
+
+	void flowing_speed ( const flow_rule& rule, soft_state& of, jobs::pool* workers, flow_run& run );
+
+	void flowing_each ( flow_run& run, jobs::pool* workers, auto work ) {
+
+		jobs::gang_clear ( run.gang );
+		jobs::gang_add ( run.gang, run.blocks.count ( ), 1 );
+		jobs::gang_run ( run.gang, workers, [ & ] ( int32_t, int32_t block, int32_t ) {
+
+			work ( block );
+
+		} );
+
+	}
+
 	void flowing_measure ( flow_run& run );
 
 	float flowing_beyond ( float apart );

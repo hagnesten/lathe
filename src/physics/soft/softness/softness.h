@@ -138,6 +138,7 @@ namespace physics {
 
 		stock::list < soft_point > points;
 		stock::list < soft_point > start;
+		stock::list < soft_pin > pins;
 		stock::list < stock::vector3 > from;
 		stock::list < soft_air > airs;
 		stock::list < stock::vector3 > pulls;
@@ -147,6 +148,8 @@ namespace physics {
 		stock::list < fold_spot > folds;
 		stock::list < chain_step > chain;
 		stock::list < bend_step > bends;
+		stock::vector3 gravity;
+		stock::vector3 pull;
 		int32_t slices = 1;
 		float slice = 0.0f;
 		bool gusty = false;
@@ -166,6 +169,14 @@ namespace physics {
 
 	void softness_solve ( const space& in, const soft_form& form, const soft_rule& rule, const stock::list < zone >& zones, const stock::list < soft_pin >& pins, soft_state& of, float step, soft_run& run );
 
+	void softness_open ( soft_state& of, soft_run& run );
+
+	void softness_ready ( const space& in, const soft_form& form, const soft_rule& rule, const stock::list < zone >& zones, const stock::list < soft_pin >& pins, const soft_state& of, float step, float rate, soft_run& run );
+
+	void softness_slide ( const space& in, const soft_form& form, const soft_rule& rule, soft_state& of, soft_run& run, int32_t slice );
+
+	void softness_speed ( soft_state& of, const soft_run& run );
+
 	void softness_finish ( space& in, const soft_run& run, float step );
 
 	bool softness_asleep ( const space& in, const soft_state& of, const stock::list < soft_pin >& pins, const soft_rule& rule );
@@ -184,9 +195,9 @@ namespace physics {
 
 	pose softness_ride ( const soft_rule& rule, stock::vector3 from, const soft_run& run, int32_t slice );
 
-	void softness_move ( const soft_rule& rule, stock::vector3 gravity, const stock::list < soft_pin >& pins, soft_state& of, soft_run& run, int32_t slice );
+	void softness_move ( const soft_rule& rule, const soft_state& of, soft_run& run, int32_t slice );
 
-	void softness_carry ( stock::vector3 gravity, soft_run& run );
+	void softness_carry ( soft_run& run );
 
 	void softness_links ( const soft_form& form, soft_run& run );
 

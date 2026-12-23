@@ -984,6 +984,7 @@
     <ClCompile Include="src\physics\geometry\splits\splits.cpp" />
     <ClCompile Include="src\physics\liquid\flowing\flowing.cpp" />
     <ClCompile Include="src\physics\liquid\skinning\skinning.cpp" />
+    <ClCompile Include="src\physics\mingling\mingling.cpp" />
     <ClCompile Include="src\physics\moving\arcs\arcs.cpp" />
     <ClCompile Include="src\physics\moving\flying\flying.cpp" />
     <ClCompile Include="src\physics\moving\walking\walking.cpp" />
@@ -1070,6 +1071,7 @@
     <ClCompile Include="src\play\marking\marking.cpp" />
     <ClCompile Include="src\play\meeting\meeting.cpp" />
     <ClCompile Include="src\play\microphone\microphone.cpp" />
+    <ClCompile Include="src\play\mixing\mixing.cpp" />
     <ClCompile Include="src\play\morphs\morphs.cpp" />
     <ClCompile Include="src\play\moving\moving.cpp" />
     <ClCompile Include="src\play\moving_lines\moving_lines.cpp" />
@@ -1656,6 +1658,7 @@
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp" />
     <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp" />
     <ClCompile Include="src\tests\microphone_tests\microphone_tests.cpp" />
+    <ClCompile Include="src\tests\mingling_tests\mingling_tests.cpp" />
     <ClCompile Include="src\tests\mirror_tests\mirror_tests.cpp" />
     <ClCompile Include="src\tests\mirrors_tests\mirrors_tests.cpp" />
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
@@ -3290,6 +3293,7 @@
     <ClInclude Include="src\physics\geometry\splits\splits.h" />
     <ClInclude Include="src\physics\liquid\flowing\flowing.h" />
     <ClInclude Include="src\physics\liquid\skinning\skinning.h" />
+    <ClInclude Include="src\physics\mingling\mingling.h" />
     <ClInclude Include="src\physics\moving\arcs\arcs.h" />
     <ClInclude Include="src\physics\moving\flying\flying.h" />
     <ClInclude Include="src\physics\moving\walking\walking.h" />
@@ -3376,6 +3380,7 @@
     <ClInclude Include="src\play\marking\marking.h" />
     <ClInclude Include="src\play\meeting\meeting.h" />
     <ClInclude Include="src\play\microphone\microphone.h" />
+    <ClInclude Include="src\play\mixing\mixing.h" />
     <ClInclude Include="src\play\morphs\morphs.h" />
     <ClInclude Include="src\play\moving\moving.h" />
     <ClInclude Include="src\play\moving_lines\moving_lines.h" />
@@ -3979,6 +3984,7 @@
     <ClInclude Include="src\tests\memory_tests\memory_tests.h" />
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h" />
     <ClInclude Include="src\tests\microphone_tests\microphone_tests.h" />
+    <ClInclude Include="src\tests\mingling_tests\mingling_tests.h" />
     <ClInclude Include="src\tests\mirror_tests\mirror_tests.h" />
     <ClInclude Include="src\tests\mirrors_tests\mirrors_tests.h" />
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />

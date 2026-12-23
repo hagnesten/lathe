@@ -72,23 +72,44 @@ void physics::softness_ruffle ( const soft_form& form, soft_state& of ) {
 
 void physics::softness_solve ( const space& in, const soft_form& form, const soft_rule& rule, const stock::list < zone >& zones, const stock::list < soft_pin >& pins, soft_state& of, float step, soft_run& run ) {
 
-	run = soft_run ( );
-	softness_settle ( of );
-	of.before = of.points;
+	softness_open ( of, run );
 
 	if ( softness_asleep ( in, of, pins, rule ) )
 		return;
 
-	run.slices = stock::max ( stock::round_to_int32 ( step * rule.rate + 0.4f ), 1 );
+	softness_ready ( in, form, rule, zones, pins, of, step, rule.rate, run );
+
+	for ( int32_t slice = 1; slice <= run.slices; slice++ ) {
+
+		softness_slide ( in, form, rule, of, run, slice );
+		softness_speed ( of, run );
+
+	}
+
+	softness_keep ( in.settings, of, run, step );
+
+}
+
+void physics::softness_open ( soft_state& of, soft_run& run ) {
+
+	run = soft_run ( );
+	softness_settle ( of );
+	of.before = of.points;
+
+}
+
+void physics::softness_ready ( const space& in, const soft_form& form, const soft_rule& rule, const stock::list < zone >& zones, const stock::list < soft_pin >& pins, const soft_state& of, float step, float rate, soft_run& run ) {
+
+	run.slices = stock::max ( stock::round_to_int32 ( step * rate + 0.4f ), 1 );
 	run.slice = step / static_cast < float > ( run.slices );
+	run.pins = pins;
 
 	soft_state placed = softness_placed ( of );
-	stock::list < soft_pin > held = pins;
 
-	for ( soft_pin& pin : held )
+	for ( soft_pin& pin : run.pins )
 		pin.to = pin.to - of.from;
 
-	softness_load ( form, of, held, run );
+	softness_load ( form, of, run.pins, run );
 	blowing_gather ( in, form, rule, zones, placed, step, run );
 
 	if ( rule.collide )
@@ -100,30 +121,32 @@ void physics::softness_solve ( const space& in, const soft_form& form, const sof
 	if ( rule.folds )
 		folding_gather ( form, rule, of, step, run );
 
-	stock::vector3 gravity = space_pull ( in, rule.frame, of.from, 1.0f );
-	stock::vector3 pull = space_pull ( in, rule.frame, of.from, rule.gravity_scale );
+	run.gravity = space_pull ( in, rule.frame, of.from, 1.0f );
+	run.pull = space_pull ( in, rule.frame, of.from, rule.gravity_scale );
 
-	for ( int32_t slice = 1; slice <= run.slices; slice++ ) {
+}
 
-		softness_blow ( form, of, run );
-		softness_blow_hair ( form, of, run );
-		softness_move ( rule, pull, held, of, run, slice );
-		softness_hold ( form, rule, of.from, run, slice );
-		softness_carry ( gravity, run );
-		softness_links ( form, run );
-		softness_bends ( form, run );
-		softness_folds ( form.fold_rows, run );
-		squeezing_cells ( form.cell_rows, run );
-		folding_part ( form, rule, run );
-		pressing_part ( in, form, rule, run );
-		softness_guard ( form, rule, of.from, run, slice );
+void physics::softness_slide ( const space& in, const soft_form& form, const soft_rule& rule, soft_state& of, soft_run& run, int32_t slice ) {
 
-		for ( int32_t i = 0; i < of.points.count ( ); i++ )
-			of.velocities [ i ] = ( run.points [ i ].at - run.start [ i ].at ) / run.slice;
+	softness_blow ( form, of, run );
+	softness_blow_hair ( form, of, run );
+	softness_move ( rule, of, run, slice );
+	softness_hold ( form, rule, of.from, run, slice );
+	softness_carry ( run );
+	softness_links ( form, run );
+	softness_bends ( form, run );
+	softness_folds ( form.fold_rows, run );
+	squeezing_cells ( form.cell_rows, run );
+	folding_part ( form, rule, run );
+	pressing_part ( in, form, rule, run );
+	softness_guard ( form, rule, of.from, run, slice );
 
-	}
+}
 
-	softness_keep ( in.settings, of, run, step );
+void physics::softness_speed ( soft_state& of, const soft_run& run ) {
+
+	for ( int32_t i = 0; i < of.points.count ( ); i++ )
+		of.velocities [ i ] = ( run.points [ i ].at - run.start [ i ].at ) / run.slice;
 
 }
 
@@ -330,7 +353,7 @@ physics::pose physics::softness_ride ( const soft_rule& rule, stock::vector3 fro
 
 }
 
-void physics::softness_move ( const soft_rule& rule, stock::vector3 gravity, const stock::list < soft_pin >& pins, soft_state& of, soft_run& run, int32_t slice ) {
+void physics::softness_move ( const soft_rule& rule, const soft_state& of, soft_run& run, int32_t slice ) {
 
 	float keep = 1.0f / ( 1.0f + rule.damping * run.slice );
 	float passed = static_cast < float > ( slice ) / static_cast < float > ( run.slices );
@@ -342,22 +365,22 @@ void physics::softness_move ( const soft_rule& rule, stock::vector3 gravity, con
 		run.start [ i ] = one;
 
 		if ( one.light > 0.0f )
-			one.at = one.at + ( of.velocities [ i ] + ( run.pulls.empty ( ) ? gravity : gravity + run.pulls [ i ] ) * run.slice ) * ( keep * run.slice );
+			one.at = one.at + ( of.velocities [ i ] + ( run.pulls.empty ( ) ? run.pull : run.pull + run.pulls [ i ] ) * run.slice ) * ( keep * run.slice );
 
 	}
 
-	for ( int32_t i = 0; i < pins.count ( ); i++ )
-		run.points [ pins [ i ].point ].at = stock::lerp ( run.from [ i ], pins [ i ].to, passed );
+	for ( int32_t i = 0; i < run.pins.count ( ); i++ )
+		run.points [ run.pins [ i ].point ].at = stock::lerp ( run.from [ i ], run.pins [ i ].to, passed );
 
 }
 
-void physics::softness_carry ( stock::vector3 gravity, soft_run& run ) {
+void physics::softness_carry ( soft_run& run ) {
 
 	for ( soft_body& one : run.bodies ) {
 
 		stock::vector3 center = pose_point ( one.place, one.local_center );
 
-		one.velocity = one.velocity + gravity * ( one.gravity * run.slice );
+		one.velocity = one.velocity + run.gravity * ( one.gravity * run.slice );
 		one.place.rotation = frames_integrate ( one.place.rotation, one.spin, run.slice );
 		one.place.position = center + one.velocity * run.slice - pose_vector ( one.place, one.local_center );
 

@@ -11,21 +11,42 @@ float physics::flowing_mass ( const flow_rule& rule ) {
 
 void physics::flowing_solve ( const space& in, const flow_rule& rule, const stock::list < zone >& zones, soft_state& of, float step, jobs::pool* workers, flow_run& run ) {
 
+	if ( !flowing_open ( of, run ) || softness_asleep ( in, of, { }, rule.touch ) )
+		return;
+
+	flowing_ready ( in, rule, zones, of, step, rule.touch.rate, run );
+
+	for ( int32_t slice = 1; slice <= run.soft.slices; slice++ ) {
+
+		flowing_slide ( in, rule, of, workers, run, slice );
+		flowing_speed ( rule, of, workers, run );
+
+	}
+
+	flowing_keep ( in.settings, of, run, step );
+
+}
+
+bool physics::flowing_open ( soft_state& of, flow_run& run ) {
+
 	run = flow_run ( );
 
 	if ( of.points.empty ( ) )
-		return;
+		return false;
 
 	softness_settle ( of );
 	of.before = of.points;
 
-	if ( softness_asleep ( in, of, { }, rule.touch ) )
-		return;
+	return true;
+
+}
+
+void physics::flowing_ready ( const space& in, const flow_rule& rule, const stock::list < zone >& zones, const soft_state& of, float step, float rate, flow_run& run ) {
 
 	soft_run& soft = run.soft;
 	soft_state placed = softness_placed ( of );
 
-	soft.slices = stock::max ( stock::round_to_int32 ( step * rule.touch.rate + 0.4f ), 1 );
+	soft.slices = stock::max ( stock::round_to_int32 ( step * rate + 0.4f ), 1 );
 	soft.slice = step / static_cast < float > ( soft.slices );
 	run.reach = rule.spacing * FLOWING_REACH;
 	run.form.light.fill ( of.points.count ( ), 1.0f / flowing_mass ( rule ) );
@@ -41,55 +62,41 @@ void physics::flowing_solve ( const space& in, const flow_rule& rule, const stoc
 	for ( soft_body& one : soft.bodies )
 		one.place.position = one.place.position - of.from;
 
-	stock::vector3 gravity = space_pull ( in, rule.touch.frame, of.from, 1.0f );
-	stock::vector3 pull = space_pull ( in, rule.touch.frame, of.from, rule.touch.gravity_scale );
-
-	run.calm = FLOWING_CALM * stock::sqrt ( stock::length ( pull ) * rule.spacing );
-
-	auto each = [ & ] ( auto work ) {
-
-		jobs::gang_clear ( run.gang );
-		jobs::gang_add ( run.gang, run.blocks.count ( ), 1 );
-		jobs::gang_run ( run.gang, workers, [ & ] ( int32_t, int32_t block, int32_t ) {
-
-			work ( block );
-
-		} );
-
-	};
-
+	soft.gravity = space_pull ( in, rule.touch.frame, of.from, 1.0f );
+	soft.pull = space_pull ( in, rule.touch.frame, of.from, rule.touch.gravity_scale );
+	run.calm = FLOWING_CALM * stock::sqrt ( stock::length ( soft.pull ) * rule.spacing );
 	run.blocks.resize ( ( of.points.count ( ) + FLOWING_GRAIN - 1 ) / FLOWING_GRAIN );
 
-	for ( int32_t slice = 1; slice <= soft.slices; slice++ ) {
+}
 
-		softness_move ( rule.touch, pull, { }, of, soft, slice );
-		softness_carry ( gravity, soft );
-		flowing_sort ( run );
-		each ( [ & ] ( int32_t block ) { flowing_find_block ( run, block ); } );
+void physics::flowing_slide ( const space& in, const flow_rule& rule, const soft_state& of, jobs::pool* workers, flow_run& run, int32_t slice ) {
 
-		for ( int32_t pass = 0; pass < FLOWING_PASSES; pass++ ) {
+	softness_move ( rule.touch, of, run.soft, slice );
+	softness_carry ( run.soft );
+	flowing_sort ( run );
+	flowing_each ( run, workers, [ & ] ( int32_t block ) { flowing_find_block ( run, block ); } );
 
-			flowing_walls ( rule, run );
-			each ( [ & ] ( int32_t block ) { flowing_press_block ( run, block ); } );
-			each ( [ & ] ( int32_t block ) { flowing_move_block ( run, block ); } );
-			flowing_push ( rule, run );
+	for ( int32_t pass = 0; pass < FLOWING_PASSES; pass++ ) {
 
-		}
-
-		flowing_drag ( rule, run );
-		pressing_part ( in, run.form, rule.touch, soft );
-
-		for ( int32_t i = 0; i < of.points.count ( ); i++ )
-			of.velocities [ i ] = ( soft.points [ i ].at - soft.start [ i ].at ) / soft.slice;
-
-		each ( [ & ] ( int32_t block ) { flowing_rub_block ( rule, of, run, block ); } );
-
-		for ( int32_t i = 0; i < of.points.count ( ); i++ )
-			of.velocities [ i ] = of.velocities [ i ] + run.moves [ i ];
+		flowing_walls ( rule, run );
+		flowing_each ( run, workers, [ & ] ( int32_t block ) { flowing_press_block ( run, block ); } );
+		flowing_each ( run, workers, [ & ] ( int32_t block ) { flowing_move_block ( run, block ); } );
+		flowing_push ( rule, run );
 
 	}
 
-	flowing_keep ( in.settings, of, run, step );
+	flowing_drag ( rule, run );
+	pressing_part ( in, run.form, rule.touch, run.soft );
+
+}
+
+void physics::flowing_speed ( const flow_rule& rule, soft_state& of, jobs::pool* workers, flow_run& run ) {
+
+	softness_speed ( of, run.soft );
+	flowing_each ( run, workers, [ & ] ( int32_t block ) { flowing_rub_block ( rule, of, run, block ); } );
+
+	for ( int32_t i = 0; i < of.points.count ( ); i++ )
+		of.velocities [ i ] = of.velocities [ i ] + run.moves [ i ];
 
 }
 

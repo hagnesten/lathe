@@ -1017,6 +1017,7 @@ SOURCES = \
 	src/physics/geometry/splits/splits.cpp \
 	src/physics/liquid/flowing/flowing.cpp \
 	src/physics/liquid/skinning/skinning.cpp \
+	src/physics/mingling/mingling.cpp \
 	src/physics/moving/arcs/arcs.cpp \
 	src/physics/moving/flying/flying.cpp \
 	src/physics/moving/walking/walking.cpp \
@@ -1103,6 +1104,7 @@ SOURCES = \
 	src/play/marking/marking.cpp \
 	src/play/meeting/meeting.cpp \
 	src/play/microphone/microphone.cpp \
+	src/play/mixing/mixing.cpp \
 	src/play/morphs/morphs.cpp \
 	src/play/moving/moving.cpp \
 	src/play/moving_lines/moving_lines.cpp \
@@ -1689,6 +1691,7 @@ SOURCES = \
 	src/tests/memory_tests/memory_tests.cpp \
 	src/tests/meshes_tests/meshes_tests.cpp \
 	src/tests/microphone_tests/microphone_tests.cpp \
+	src/tests/mingling_tests/mingling_tests.cpp \
 	src/tests/mirror_tests/mirror_tests.cpp \
 	src/tests/mirrors_tests/mirrors_tests.cpp \
 	src/tests/mixer_tests/mixer_tests.cpp \
@@ -3337,6 +3340,7 @@ HEADERS = \
 	src/physics/geometry/splits/splits.h \
 	src/physics/liquid/flowing/flowing.h \
 	src/physics/liquid/skinning/skinning.h \
+	src/physics/mingling/mingling.h \
 	src/physics/moving/arcs/arcs.h \
 	src/physics/moving/flying/flying.h \
 	src/physics/moving/walking/walking.h \
@@ -3423,6 +3427,7 @@ HEADERS = \
 	src/play/marking/marking.h \
 	src/play/meeting/meeting.h \
 	src/play/microphone/microphone.h \
+	src/play/mixing/mixing.h \
 	src/play/morphs/morphs.h \
 	src/play/moving/moving.h \
 	src/play/moving_lines/moving_lines.h \
@@ -4026,6 +4031,7 @@ HEADERS = \
 	src/tests/memory_tests/memory_tests.h \
 	src/tests/meshes_tests/meshes_tests.h \
 	src/tests/microphone_tests/microphone_tests.h \
+	src/tests/mingling_tests/mingling_tests.h \
 	src/tests/mirror_tests/mirror_tests.h \
 	src/tests/mirrors_tests/mirrors_tests.h \
 	src/tests/mixer_tests/mixer_tests.h \

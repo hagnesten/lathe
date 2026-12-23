@@ -48,6 +48,34 @@ namespace physics {
 
 	fold_near folding_closest ( stock::vector3 a, stock::vector3 b, stock::vector3 c, stock::vector3 point );
 
+	bool folding_beside ( const fold_near& near );
+
 	void folding_part ( const soft_form& form, const soft_rule& rule, soft_run& run );
+
+	void folding_each ( const fold_cells& cells, const soft_state& of, const bounds& box, auto&& visit ) {
+
+		fold_cell least = folding_cell ( cells, box.least );
+		fold_cell most = folding_cell ( cells, box.most );
+		fold_cell cell;
+
+		for ( cell.x = least.x; cell.x <= most.x; cell.x++ ) {
+
+			for ( cell.y = least.y; cell.y <= most.y; cell.y++ ) {
+
+				for ( cell.z = least.z; cell.z <= most.z; cell.z++ ) {
+
+					int32_t slot = static_cast < int32_t > ( folding_slot ( cells, cell ) );
+
+					for ( int32_t i = cells.firsts [ slot ]; i < cells.firsts [ slot + 1 ]; i++ )
+						if ( folding_cell ( cells, of.points [ cells.points [ i ] ] ) == cell )
+							visit ( cells.points [ i ] );
+
+				}
+
+			}
+
+		}
+
+	}
 
 }

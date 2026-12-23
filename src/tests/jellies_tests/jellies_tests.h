@@ -5,7 +5,7 @@
 #include "tests/draping_tests/draping_tests.h"
 #include "sdk/lathe/lathe.h"
 
-#define JELLIES_SCENE_HASH 0x696F5CFC75408F70ull
+#define JELLIES_SCENE_HASH 0xC2DDCCFCACFA10A6ull
 
 namespace tests {
 

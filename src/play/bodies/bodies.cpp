@@ -15,8 +15,7 @@
 #include "play/jointing/jointing.h"
 #include "play/serving/serving.h"
 #include "play/zoning/zoning.h"
-#include "play/draping/draping.h"
-#include "play/pouring/pouring.h"
+#include "play/mixing/mixing.h"
 #include "play/vehicles/vehicles.h"
 #include "play/surfacing/surfacing.h"
 #include "play/tiling/tiling.h"
@@ -542,8 +541,7 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 
 	if ( !flat ) {
 
-		draping_run ( in, shared, step, workers );
-		pouring_run ( in, shared, step, workers );
+		mixing_run ( in, shared, step, workers );
 		breaking_watch ( in, shared );
 
 	}

@@ -3334,6 +3334,9 @@
     <Filter Include="src\physics\liquid\skinning">
       <UniqueIdentifier>{96CBDA10-7A4B-63D4-7736-B543045C1C1B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\mingling">
+      <UniqueIdentifier>{5B576FAC-78E6-C706-E1D2-4C3AD99799CF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\moving">
       <UniqueIdentifier>{569BE67D-B91D-2305-4E8B-C987E5D0317C}</UniqueIdentifier>
     </Filter>
@@ -3612,6 +3615,9 @@
     </Filter>
     <Filter Include="src\play\microphone">
       <UniqueIdentifier>{B5647333-ABA7-C224-4D37-1BBF7FE1260B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\mixing">
+      <UniqueIdentifier>{AA1A5970-C223-899F-72BD-4A3A4644A161}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\morphs">
       <UniqueIdentifier>{27F4AB52-56AD-7DAF-5CBE-F2E0D11E2E18}</UniqueIdentifier>
@@ -5541,6 +5547,9 @@
     </Filter>
     <Filter Include="src\tests\microphone_tests">
       <UniqueIdentifier>{FABEAADE-FE47-328C-73B7-5996B3D63BE8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\mingling_tests">
+      <UniqueIdentifier>{F56A2AC0-7F2F-3248-AEAC-1F04EBDA518E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\mirror_tests">
       <UniqueIdentifier>{3C5C6D65-88F2-7AAF-40C9-0D760113B066}</UniqueIdentifier>
@@ -10320,6 +10329,9 @@
     <ClCompile Include="src\physics\liquid\skinning\skinning.cpp">
       <Filter>src\physics\liquid\skinning</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\mingling\mingling.cpp">
+      <Filter>src\physics\mingling</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\moving\arcs\arcs.cpp">
       <Filter>src\physics\moving\arcs</Filter>
     </ClCompile>
@@ -10577,6 +10589,9 @@
     </ClCompile>
     <ClCompile Include="src\play\microphone\microphone.cpp">
       <Filter>src\play\microphone</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\mixing\mixing.cpp">
+      <Filter>src\play\mixing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\morphs\morphs.cpp">
       <Filter>src\play\morphs</Filter>
@@ -12335,6 +12350,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\microphone_tests\microphone_tests.cpp">
       <Filter>src\tests\microphone_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\mingling_tests\mingling_tests.cpp">
+      <Filter>src\tests\mingling_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\mirror_tests\mirror_tests.cpp">
       <Filter>src\tests\mirror_tests</Filter>
@@ -17234,6 +17252,9 @@
     <ClInclude Include="src\physics\liquid\skinning\skinning.h">
       <Filter>src\physics\liquid\skinning</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\mingling\mingling.h">
+      <Filter>src\physics\mingling</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\moving\arcs\arcs.h">
       <Filter>src\physics\moving\arcs</Filter>
     </ClInclude>
@@ -17491,6 +17512,9 @@
     </ClInclude>
     <ClInclude Include="src\play\microphone\microphone.h">
       <Filter>src\play\microphone</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\mixing\mixing.h">
+      <Filter>src\play\mixing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\morphs\morphs.h">
       <Filter>src\play\morphs</Filter>
@@ -19300,6 +19324,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\microphone_tests\microphone_tests.h">
       <Filter>src\tests\microphone_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\mingling_tests\mingling_tests.h">
+      <Filter>src\tests\mingling_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\mirror_tests\mirror_tests.h">
       <Filter>src\tests\mirror_tests</Filter>

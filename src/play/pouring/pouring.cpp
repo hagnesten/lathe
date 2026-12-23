@@ -14,25 +14,24 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::pouring_run ( world::world& in, shared_space& of, float step, jobs::pool* workers ) {
+void play::pouring_ready ( world::world& in, shared_space& of, float step, pour_tick& out ) {
 
-	stock::list < world::entity > found;
 	stock::list < pour_spout > spouts;
 	stock::list < pour > before;
-	stock::list < pour > now;
 	int64_t tick = world::schedule_tick_number ( in );
 	int32_t next = 0;
 
-	moving_gather ( in, in.types.drops_3d, found );
+	moving_gather ( in, in.types.drops_3d, out.found );
 	pouring_read ( in, before );
 	pouring_spouts ( in, spouts );
+	out.any = !out.found.empty ( ) || !before.empty ( );
 
-	for ( world::entity one : found ) {
+	for ( world::entity one : out.found ) {
 
-		pour_liquid what;
+		pour_work& job = out.work.emplace ( );
+		pour_liquid& what = job.what;
 		uint64_t key = bodies_key ( one );
-		pour& made = now.emplace ( );
-		physics::flow_run run;
+		pour& made = out.now.emplace ( );
 
 		pouring_look_up ( in, one, what );
 		what.rule.touch.frame = enclosing_find ( of, enclosing_of ( in, one ) );
@@ -47,11 +46,13 @@ void play::pouring_run ( world::world& in, shared_space& of, float step, jobs::p
 
 		physics::soft_rips whole;
 
-		if ( taking_soft ( in, one, -1, step, made.state, whole ) ) {
+		job.taken = taking_soft ( in, one, -1, step, made.state, whole );
+		made.head.key = key;
+		made.head.box = what.box;
+
+		if ( job.taken ) {
 
 			made.ages.fill ( made.state.points.count ( ), 0.0f );
-			made.head.key = key;
-			made.head.box = what.box;
 
 			continue;
 
@@ -76,24 +77,38 @@ void play::pouring_run ( world::world& in, shared_space& of, float step, jobs::p
 			if ( spout.liquid == one )
 				pouring_spout ( what, spout, tick, step, made );
 
-		uint64_t set = draping_set ( what.mark, what.rule.touch, of, made.state );
-
-		if ( made.head.set != set || made.state.points.count ( ) != count )
+		if ( made.state.points.count ( ) != count )
 			made.state.quiet = 0.0f;
 
-		made.head.key = key;
-		made.head.box = what.box;
-		made.head.set = set;
 		what.rule.touch.time = static_cast < double > ( tick ) * static_cast < double > ( step );
-		physics::flowing_solve ( of.space, what.rule, of.zones, made.state, step, workers, run );
-		physics::softness_finish ( of.space, run.soft, step );
 
 	}
 
-	if ( !found.empty ( ) || !before.empty ( ) )
-		pouring_save ( in, now );
+}
 
-	pouring_measure ( in, found, now );
+void play::pouring_items ( pour_tick& from, float step, stock::list < mix_item >& out ) {
+
+	for ( int32_t i = 0; i < from.work.count ( ); i++ ) {
+
+		pour_work& job = from.work [ i ];
+
+		if ( !job.taken )
+			mixing_add ( { &job.run.form, &job.what.rule.touch, &job.pins, &from.now [ i ].state, &job.run.soft, &job.what.rule, &job.run }, from.now [ i ].head.key, job.what.mark, from.now [ i ].head.set, step, out );
+
+	}
+
+}
+
+void play::pouring_end ( world::world& in, shared_space& of, float step, pour_tick& from ) {
+
+	for ( const pour_work& job : from.work )
+		if ( !job.taken )
+			physics::softness_finish ( of.space, job.run.soft, step );
+
+	if ( from.any )
+		pouring_save ( in, from.now );
+
+	pouring_measure ( in, from.found, from.now );
 
 }
 

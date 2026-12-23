@@ -6,6 +6,7 @@
 #include "world/world/world.h"
 #include "physics/geometry/frames/frames.h"
 #include "physics/liquid/flowing/flowing.h"
+#include "play/mixing/mixing.h"
 #include "play/sharing/sharing.h"
 #include "sdk/lathe/lathe.h"
 
@@ -58,7 +59,29 @@ namespace play {
 
 	};
 
-	void pouring_run ( world::world& in, shared_space& of, float step, jobs::pool* workers );
+	struct pour_work {
+
+		pour_liquid what;
+		stock::list < physics::soft_pin > pins;
+		physics::flow_run run;
+		bool taken = false;
+
+	};
+
+	struct pour_tick {
+
+		stock::list < world::entity > found;
+		stock::list < pour > now;
+		stock::list < pour_work > work;
+		bool any = false;
+
+	};
+
+	void pouring_ready ( world::world& in, shared_space& of, float step, pour_tick& out );
+
+	void pouring_items ( pour_tick& from, float step, stock::list < mix_item >& out );
+
+	void pouring_end ( world::world& in, shared_space& of, float step, pour_tick& from );
 
 	bool pouring_look_up ( const world::world& in, world::entity one, pour_liquid& out );
 

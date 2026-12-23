@@ -18,20 +18,18 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::draping_run ( world::world& in, shared_space& of, float step, jobs::pool* workers ) {
+void play::draping_ready ( world::world& in, shared_space& of, float step, drape_tick& out ) {
 
 	stock::list < world::entity > found;
 	stock::list < drape > before;
-	stock::list < drape > now;
 	stock::list < drape_pin > pins;
-	stock::list < drape_work > work;
-	jobs::gang gang;
 	int32_t next = 0;
 
 	draping_gather ( in, found );
 	draping_read ( in, before );
+	out.any = !found.empty ( ) || !before.empty ( );
 
-	if ( found.empty ( ) && before.empty ( ) )
+	if ( !out.any )
 		return;
 
 	draping_pins ( in, pins );
@@ -54,8 +52,8 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 
 		bool hair = what.want.kind == soft_kind::HAIR;
 		bool body = what.want.kind != soft_kind::CLOTH && !hair;
-		drape& made = now.emplace ( );
-		drape_work& job = work.emplace ( );
+		drape& made = out.now.emplace ( );
+		drape_work& job = out.work.emplace ( );
 
 		if ( next < before.count ( ) && draping_same ( key, before [ next ], cloth ) )
 			made = stock::move ( before [ next++ ] );
@@ -98,24 +96,35 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 		if ( !made.head.key && hair )
 			draping_settle ( of.space, *cloth.form.get ( ), job.rule, job.pins, made.state );
 
-		uint64_t set = draping_set ( what.mark, job.rule, of, made.state );
-
-		if ( made.head.set != set )
-			made.state.quiet = 0.0f;
-
+		job.mark = what.mark;
 		made.head.key = key;
 		made.head.shape = cloth.shape;
-		made.head.set = set;
 		made.head.position = at.position;
 		made.head.rotation = at.rotation;
 
 	}
 
+}
+
+void play::draping_items ( drape_tick& from, float step, stock::list < mix_item >& out ) {
+
+	for ( int32_t i = 0; i < from.work.count ( ); i++ )
+		if ( !from.work [ i ].taken )
+			mixing_add ( { from.work [ i ].form.get ( ), &from.work [ i ].rule, &from.work [ i ].pins, &from.now [ i ].state, &from.work [ i ].run }, from.now [ i ].head.key, from.work [ i ].mark, from.now [ i ].head.set, step, out );
+
+}
+
+void play::draping_end ( world::world& in, shared_space& of, float step, jobs::pool* workers, drape_tick& from ) {
+
+	stock::list < drape >& now = from.now;
+	stock::list < drape_work >& work = from.work;
+	jobs::gang gang;
+
+	if ( !from.any )
+		return;
+
 	jobs::gang_add ( gang, work.count ( ), 1 );
 	jobs::gang_run ( gang, workers, [ & ] ( int32_t, int32_t i, int32_t ) {
-
-		if ( !work [ i ].taken )
-			physics::softness_solve ( of.space, *work [ i ].form.get ( ), work [ i ].rule, of.zones, work [ i ].pins, now [ i ].state, step, work [ i ].run );
 
 		if ( !work [ i ].taken && work [ i ].strength > 0.0f && physics::tearing_run ( *work [ i ].form.get ( ), work [ i ].strength, now [ i ].state, now [ i ].rips ) )
 			now [ i ].state.quiet = 0.0f;
@@ -429,20 +438,6 @@ physics::pose play::draping_place ( const world::world& in, world::entity within
 		placed = enclosing_seen ( in, within, one );
 
 	return { stock::rough ( placed.position ), stock::normalize ( placed.rotation ) };
-
-}
-
-uint64_t play::draping_set ( uint64_t mark, const physics::soft_rule& rule, const shared_space& of, const physics::soft_state& state ) {
-
-	stock::vector3 gravity = physics::space_pull ( of.space, rule.frame, { }, 1.0f );
-	physics::bounds box = physics::softness_box ( state, 0.0f );
-	uint64_t hash = stock::hash_bytes ( &gravity, sizeof ( gravity ), mark );
-
-	for ( int32_t i = 0; i < of.zones.count ( ); i++ )
-		if ( of.zones [ i ].frame == rule.frame && ( of.zones [ i ].layers >> rule.layer & 1u ) && physics::bounds_overlap ( box, physics::zones_box ( of.space, of.zones [ i ] ) ) )
-			hash = stock::hash_bytes ( &of.zone_marks [ i ], 8, hash );
-
-	return hash;
 
 }
 

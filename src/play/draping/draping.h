@@ -10,6 +10,7 @@
 #include "physics/soft/softness/softness.h"
 #include "physics/soft/tearing/tearing.h"
 #include "play/forming/forming.h"
+#include "play/mixing/mixing.h"
 #include "world/links/transforms/transforms.h"
 #include "play/sharing/sharing.h"
 #include "sdk/lathe/lathe.h"
@@ -98,12 +99,25 @@ namespace play {
 		stock::list < physics::soft_pin > pins;
 		physics::soft_run run;
 		bool taken = false;
+		uint64_t mark = 0;
 		float strength = 0.0f;
 		physics::pose fit;
 
 	};
 
-	void draping_run ( world::world& in, shared_space& of, float step, jobs::pool* workers );
+	struct drape_tick {
+
+		stock::list < drape > now;
+		stock::list < drape_work > work;
+		bool any = false;
+
+	};
+
+	void draping_ready ( world::world& in, shared_space& of, float step, drape_tick& out );
+
+	void draping_items ( drape_tick& from, float step, stock::list < mix_item >& out );
+
+	void draping_end ( world::world& in, shared_space& of, float step, jobs::pool* workers, drape_tick& from );
 
 	void draping_gather ( const world::world& in, stock::list < world::entity >& out );
 
@@ -128,8 +142,6 @@ namespace play {
 	void draping_ride ( const physics::pose& from, const physics::pose& to, physics::soft_state& of );
 
 	physics::pose draping_place ( const world::world& in, world::entity within, world::entity one );
-
-	uint64_t draping_set ( uint64_t mark, const physics::soft_rule& rule, const shared_space& of, const physics::soft_state& state );
 
 	void draping_pins ( const world::world& in, stock::list < drape_pin >& out );
 

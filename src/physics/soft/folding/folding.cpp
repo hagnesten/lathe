@@ -29,29 +29,11 @@ void physics::folding_gather ( const soft_form& form, const soft_rule& rule, con
 		for ( int32_t corner : form.faces [ f ].points )
 			box = bounds_add ( box, of.points [ corner ] );
 
-		box = bounds_grow ( box, reach );
+		folding_each ( cells, of, bounds_grow ( box, reach ), [ & ] ( int32_t point ) {
 
-		fold_cell least = folding_cell ( cells, box.least );
-		fold_cell most = folding_cell ( cells, box.most );
-		fold_cell cell;
+			folding_look ( form, rule, of, f, point, reach, run );
 
-		for ( cell.x = least.x; cell.x <= most.x; cell.x++ ) {
-
-			for ( cell.y = least.y; cell.y <= most.y; cell.y++ ) {
-
-				for ( cell.z = least.z; cell.z <= most.z; cell.z++ ) {
-
-					int32_t slot = static_cast < int32_t > ( folding_slot ( cells, cell ) );
-
-					for ( int32_t i = cells.firsts [ slot ]; i < cells.firsts [ slot + 1 ]; i++ )
-						if ( folding_cell ( cells, of.points [ cells.points [ i ] ] ) == cell )
-							folding_look ( form, rule, of, f, cells.points [ i ], reach, run );
-
-				}
-
-			}
-
-		}
+		} );
 
 	}
 
@@ -170,6 +152,12 @@ physics::fold_near physics::folding_closest ( stock::vector3 a, stock::vector3 b
 
 }
 
+bool physics::folding_beside ( const fold_near& near ) {
+
+	return near.shares [ 0 ] <= 0.0f || near.shares [ 1 ] <= 0.0f || near.shares [ 2 ] <= 0.0f;
+
+}
+
 void physics::folding_part ( const soft_form& form, const soft_rule& rule, soft_run& run ) {
 
 	for ( const fold_spot& spot : run.folds ) {
@@ -189,8 +177,7 @@ void physics::folding_part ( const soft_form& form, const soft_rule& rule, soft_
 		if ( !( light > 0.0f ) || !( stock::length ( across ) > FRAMES_TINY ) )
 			continue;
 
-		bool beside = near.shares [ 0 ] <= 0.0f || near.shares [ 1 ] <= 0.0f || near.shares [ 2 ] <= 0.0f;
-		bool above = far > FRAMES_TINY && ( beside || stock::dot ( away, across ) > 0.0f );
+		bool above = far > FRAMES_TINY && ( folding_beside ( near ) || stock::dot ( away, across ) > 0.0f );
 		stock::vector3 way = above ? away / far : stock::normalize ( across );
 
 		if ( above && far >= rule.thickness )
