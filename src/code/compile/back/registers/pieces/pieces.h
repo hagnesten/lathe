@@ -1,6 +1,7 @@
 #pragma once
 
 #include "code/compile/back/registers/ranges/ranges.h"
+#include "code/compile/middle/pairing/pairing.h"
 
 #define PIECES_UNKNOWN -2
 

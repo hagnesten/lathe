@@ -98,9 +98,66 @@ void tests::neighbors_keep_their_order ( check& report ) {
 
 }
 
+void tests::halves_are_taken_out_where_they_are_used ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		extern "C" float carried ( float* a, const float* by, int count ) {
+			float x = a [ 0 ], y = a [ 1 ], sum = 0;
+			for ( int i = 0; i < count; i++ ) {
+				if ( by [ i ] >= 0 )
+					sum += x * 10 + y;
+				x = ( x + by [ i ] ) * 2;
+				y = ( y + by [ i ] ) * 2;
+			}
+			a [ 0 ] = x;
+			a [ 1 ] = y;
+			return sum;
+		}
+	)", program, report ) ) {
+
+		float ( *carried ) ( float*, const float*, int32_t ) = reinterpret_cast < float ( * ) ( float*, const float*, int32_t ) > ( back_function ( program, "carried" ) );
+		float values [ 2 ] = { 1, 2 };
+		const float by [ 3 ] = { 1, 3, -1 };
+
+		report.expect ( carried ( values, by, 3 ) == 58.0f && values [ 0 ] == 26 && values [ 1 ] == 34, "12 + 46, and 1, 4, 14, 26 beside 2, 6, 18, 34" );
+
+		code::ir_function paired = repeats_function ( program, "carried" );
+		int32_t taken = 0;
+
+		code::pairing_run ( paired );
+
+		for ( const code::ir_block& block : paired.blocks ) {
+
+			bool joins = !block.code.empty ( ) && paired.values [ block.code [ 0 ] ].op == code::ir_op::PHI;
+
+			for ( int32_t at : block.code ) {
+
+				const code::ir_instruction& one = paired.values [ at ];
+
+				if ( one.op != code::ir_op::LANES || one.number != ( PAIRING_SECOND | static_cast < int64_t > ( PAIRING_SECOND_LANES ) << IR_LANES_BYTE_AT ) )
+					continue;
+
+				report.expect ( !joins, "not where the loop starts" );
+				taken++;
+
+			}
+
+		}
+
+		report.same ( taken, 1, "but where the sum reads it" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::pairing_tests ( suite& into ) {
 
 	into.add ( "neighbors_are_worked_out_together", neighbors_are_worked_out_together );
 	into.add ( "neighbors_keep_their_order", neighbors_keep_their_order );
+	into.add ( "halves_are_taken_out_where_they_are_used", halves_are_taken_out_where_they_are_used );
 
 }

@@ -153,17 +153,6 @@ int32_t code::pairing_add ( pairing_state& s, pairing_kind kind, int32_t first, 
 
 }
 
-int32_t code::pairing_from ( const ir_function& from, const ir_instruction& phi, int32_t block ) {
-
-	int32_t at = 0;
-
-	while ( from.operands [ phi.first + at * 2 ] != block )
-		at++;
-
-	return from.operands [ phi.first + at * 2 + 1 ];
-
-}
-
 void code::pairing_take ( pairing_state& s, int32_t pair, int32_t first, int32_t second ) {
 
 	if ( s.pairs [ pair ].first == first && s.pairs [ pair ].second == second )
@@ -180,7 +169,7 @@ void code::pairing_merge ( pairing_state& s, int32_t pair ) {
 
 		int32_t before = s.into->operands [ first.first + i * 2 ];
 		int32_t a = s.into->operands [ first.first + i * 2 + 1 ];
-		int32_t b = pairing_from ( *s.into, second, before );
+		int32_t b = ir_phi_value ( *s.into, second, before );
 		int32_t made = pairing_make ( s, a, b, before );
 
 		pairing_take ( s, made, a, b );
@@ -442,17 +431,16 @@ void code::pairing_split ( pairing_state& s, const pairing_pair& pair ) {
 		made.block = wanted ? pair.block : -1;
 		made.a = wanted ? pair.value : -1;
 
-		if ( wanted && i == 1 ) {
-
-			made.b = pair.value;
-			made.number = PAIRING_SECOND | PAIRING_SECOND_LANES << IR_LANES_BYTE_AT;
-
-		}
+		if ( wanted && i == 1 )
+			made.number = PAIRING_SECOND | static_cast < int64_t > ( PAIRING_SECOND_LANES ) << IR_LANES_BYTE_AT;
 
 		one = made;
 
-		if ( wanted )
-			into.blocks [ pair.block ].code.push ( values [ i ] );
+		if ( !wanted )
+			continue;
+
+		into.blocks [ pair.block ].code.push ( values [ i ] );
+		s.halves.emplace ( ).value = values [ i ];
 
 	}
 
@@ -509,6 +497,115 @@ void code::pairing_block ( pairing_state& s, int32_t block ) {
 
 }
 
+void code::pairing_uses ( pairing_state& s ) {
+
+	const ir_function& from = *s.into;
+	stock::list < int32_t > half_of;
+	stock::list < int32_t* > operands;
+
+	half_of.fill ( from.values.count ( ), -1 );
+
+	for ( int32_t i = 0; i < s.halves.count ( ); i++ )
+		half_of [ s.halves [ i ].value ] = i;
+
+	auto note = [ & ] ( int32_t value, int32_t block, int32_t place ) {
+
+		if ( half_of [ value ] < 0 )
+			return;
+
+		pairing_half& half = s.halves [ half_of [ value ] ];
+
+		if ( half.block >= 0 && half.block != block )
+			half.place = -1;
+		else
+			half.place = half.block < 0 ? place : stock::min ( half.place, place );
+
+		half.block = block;
+
+	};
+
+	for ( int32_t b = 0; b < from.blocks.count ( ); b++ ) {
+
+		for ( int32_t i = 0; i < from.blocks [ b ].code.count ( ); i++ ) {
+
+			const ir_instruction& one = from.values [ from.blocks [ b ].code [ i ] ];
+
+			if ( one.op != ir_op::PHI ) {
+
+				ssa_operands ( *s.into, from.blocks [ b ].code [ i ], operands );
+
+				for ( const int32_t* operand : operands )
+					note ( *operand, b, i );
+
+				continue;
+
+			}
+
+			for ( int32_t k = 0; k < one.count; k++ ) {
+
+				int32_t before = from.operands [ one.first + k * 2 ];
+
+				note ( from.operands [ one.first + k * 2 + 1 ], before, from.blocks [ before ].code.count ( ) - 1 );
+
+			}
+
+		}
+
+	}
+
+}
+
+void code::pairing_sink ( pairing_state& s ) {
+
+	ir_function& into = *s.into;
+	ssa_graph graph;
+	flow_loops loops;
+	stock::list < int32_t > waiting;
+	stock::list < uint8_t > moved;
+
+	ssa_build_graph ( into, graph );
+	graph_loops ( graph, loops );
+	pairing_uses ( s );
+	waiting.fill ( into.values.count ( ), -1 );
+	moved.fill ( into.values.count ( ), 0 );
+
+	for ( int32_t i = 0; i < s.halves.count ( ); i++ ) {
+
+		pairing_half& half = s.halves [ i ];
+		ir_instruction& one = into.values [ half.value ];
+
+		if ( half.place < 0 || loops.of [ half.block ] != loops.of [ one.block ] )
+			continue;
+
+		int32_t& first = waiting [ into.blocks [ half.block ].code [ half.place ] ];
+
+		half.next = first;
+		first = i;
+		moved [ half.value ] = 1;
+		one.block = half.block;
+
+	}
+
+	for ( ir_block& block : into.blocks ) {
+
+		const stock::list < int32_t > code = stock::move ( block.code );
+
+		block.code.clear ( );
+
+		for ( int32_t at : code ) {
+
+			for ( int32_t i = waiting [ at ]; i >= 0; i = s.halves [ i ].next )
+				block.code.push ( s.halves [ i ].value );
+
+			if ( !moved [ at ] )
+				block.code.push ( at );
+
+		}
+
+	}
+
+}
+
 void code::pairing_run ( ir_function& into ) {
 
 	pairing_state s;
@@ -538,5 +635,7 @@ void code::pairing_run ( ir_function& into ) {
 	for ( int32_t b = 0; b < into.blocks.count ( ); b++ )
 		if ( into.blocks [ b ].alive )
 			pairing_block ( s, b );
+
+	pairing_sink ( s );
 
 }

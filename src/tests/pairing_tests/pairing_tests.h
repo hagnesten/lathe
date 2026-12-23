@@ -11,6 +11,8 @@ namespace tests {
 
 	void neighbors_keep_their_order ( check& report );
 
+	void halves_are_taken_out_where_they_are_used ( check& report );
+
 	void pairing_tests ( suite& into );
 
 }

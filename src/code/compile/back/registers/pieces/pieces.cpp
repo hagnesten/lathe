@@ -527,6 +527,15 @@ bool code::pieces_fold ( const register_state& s, const register_plan& plan, mac
 
 	}
 
+	if ( second && one.op == machine_op::LANES && one.target == PAIRING_SECOND && one.condition == PAIRING_SECOND_LANES && one.size == 4 ) {
+
+		one.op = machine_op::MOVSS;
+		one.b = machine_slot_memory ( plan.traits.slot, 4, 4 );
+
+		return true;
+
+	}
+
 	if ( first && one.b.kind != machine_kind::MEMORY && ( ( one.op == machine_op::CMP && reads ) || ( pieces_is_sum ( one.op ) && writes ) ) ) {
 
 		one.a = machine_slot_memory ( plan.traits.slot, 0, one.size );

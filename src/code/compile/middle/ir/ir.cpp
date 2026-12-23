@@ -522,6 +522,17 @@ void code::ir_return ( ir_function& into, int32_t value ) {
 
 }
 
+int32_t code::ir_phi_value ( const ir_function& from, const ir_instruction& phi, int32_t block ) {
+
+	int32_t at = 0;
+
+	while ( from.operands [ phi.first + at * 2 ] != block )
+		at++;
+
+	return from.operands [ phi.first + at * 2 + 1 ];
+
+}
+
 int32_t code::ir_invoke_pad ( const ir_function& from, int32_t block ) {
 
 	const ir_block& one = from.blocks [ block ];

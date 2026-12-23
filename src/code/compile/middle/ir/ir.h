@@ -409,6 +409,8 @@ namespace code {
 
 	void ir_return ( ir_function& into, int32_t value );
 
+	int32_t ir_phi_value ( const ir_function& from, const ir_instruction& phi, int32_t block );
+
 	int32_t ir_invoke_pad ( const ir_function& from, int32_t block );
 
 	void ir_successors ( const ir_function& from, int32_t block, int32_t* out, int32_t& count );
