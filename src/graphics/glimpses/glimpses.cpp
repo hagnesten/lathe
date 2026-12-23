@@ -490,7 +490,7 @@ void graphics::glimpses_pixel ( const still_point& at, const glimpse_look& look,
 	shine *= shine;
 	shine *= shine;
 	shine *= shine;
-	shine = shine * shine * ( 0.06f + look.part->metal * 0.3f );
+	shine = shine * shine * ( ( 1.0f - stock::clamp ( look.part->rough, 0.0f, 1.0f ) ) * 0.12f + look.part->metal * 0.3f );
 
 	for ( int32_t k = 0; k < 3; k++ ) {
 
