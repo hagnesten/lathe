@@ -90,6 +90,8 @@ namespace program {
 
 	void editing_paint ( workshop::shell& made, graphics::canvas& paint );
 
+	void editing_tell ( workshop::shell& made, graphics::canvas& paint );
+
 	void editing_draw ( workshop::shell& made, graphics::canvas& paint, gpu::device on, gpu::commands list, gpu::texture into, int32_t width, int32_t height );
 
 	void editing_settle_frames ( workshop::shell& made, int32_t width, int32_t height );

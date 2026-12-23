@@ -1516,6 +1516,9 @@
     <Filter Include="src\graphics\mirrors">
       <UniqueIdentifier>{8939CEB5-E08A-E443-D90A-65814302E0BA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\notes">
+      <UniqueIdentifier>{B374148B-37E7-D7EE-7F4C-044F4F0DA19B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\offscreen">
       <UniqueIdentifier>{A5C037E6-AC55-875B-604E-4E336881AD60}</UniqueIdentifier>
     </Filter>
@@ -8178,6 +8181,9 @@
     <ClCompile Include="src\graphics\mirrors\mirrors.cpp">
       <Filter>src\graphics\mirrors</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\notes\notes.cpp">
+      <Filter>src\graphics\notes</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp">
       <Filter>src\graphics\offscreen</Filter>
     </ClCompile>
@@ -14374,6 +14380,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\mirrors\mirrors.h">
       <Filter>src\graphics\mirrors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\notes\notes.h">
+      <Filter>src\graphics\notes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\offscreen\offscreen.h">
       <Filter>src\graphics\offscreen</Filter>

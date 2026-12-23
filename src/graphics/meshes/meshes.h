@@ -7,6 +7,7 @@
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
+#include "graphics/notes/notes.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
 #include "graphics/decals/decals.h"
@@ -475,6 +476,7 @@ namespace graphics {
 		int64_t triangles = 0;
 		detail_settings detail;
 		detail_view details;
+		notes said;
 		stock::text problem;
 
 	};

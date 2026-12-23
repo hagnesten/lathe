@@ -58,8 +58,13 @@ int32_t graphics::materials_file ( mesh_drawer& drawer, stock::name path ) {
 
 		int32_t oldest = finishes_oldest ( drawer );
 
-		if ( oldest < 0 )
+		if ( oldest < 0 ) {
+
+			notes_limit ( drawer.said, MATERIALS_MOST, "materials" );
+
 			return -1;
+
+		}
 
 		materials_remove ( drawer, oldest );
 
@@ -118,6 +123,7 @@ void graphics::materials_fill ( mesh_drawer& drawer, material_slot& made ) {
 	else
 		made.failed = !models::material_load ( drawer.content_root, stock::text ( made.path.get ( ) ), made.look, made.files, made.problem );
 
+	notes_say ( drawer.said, made.problem );
 	made.linked = models::material_linked ( made.look );
 
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )

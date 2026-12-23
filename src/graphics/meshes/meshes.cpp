@@ -695,8 +695,16 @@ int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, b
 
 	}
 
-	if ( path.empty ( ) || drawer.picture_files.count ( ) >= MESH_PICTURE_FILES_MOST )
+	if ( path.empty ( ) )
 		return -1;
+
+	if ( drawer.picture_files.count ( ) >= MESH_PICTURE_FILES_MOST ) {
+
+		notes_limit ( drawer.said, MESH_PICTURE_FILES_MOST, "picture files" );
+
+		return -1;
+
+	}
 
 	mesh_picture_slot made;
 
@@ -857,6 +865,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 			one.uploaded = one.texture.value != 0;
 			one.failed = !one.uploaded;
+			notes_say ( drawer.said, one.problem );
 
 			continue;
 
@@ -913,6 +922,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 		if ( !content::mounting_fits ( full, DECODING_FILE_MOST, "a picture", one.problem ) ) {
 
 			one.failed = true;
+			notes_say ( drawer.said, one.problem );
 
 			continue;
 
@@ -933,6 +943,8 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		if ( one.failed )
 			one.problem = stock::text ( stock::writer ( ).add ( "the picture " ).add ( one.path.get ( ) ).add ( " is not a picture Lathe reads" ).get ( ) );
+
+		notes_say ( drawer.said, one.problem );
 
 	}
 
@@ -1057,8 +1069,16 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, stock::name path ) {
 
 	int32_t at = drawer.files.count ( ) < MESH_FILES_MOST ? drawer.files.count ( ) : meshes_file_spare ( drawer );
 
-	if ( path.empty ( ) || at < 0 )
+	if ( path.empty ( ) )
 		return -1;
+
+	if ( at < 0 ) {
+
+		notes_limit ( drawer.said, MESH_FILES_MOST, "model files" );
+
+		return -1;
+
+	}
 
 	mesh_model_slot made;
 	void* data = nullptr;
@@ -1165,6 +1185,9 @@ void graphics::meshes_follow ( mesh_drawer& drawer ) {
 void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 
 	made.failed = made.data.vertices.empty ( ) && !models::model_load ( meshes_path ( drawer, stock::text ( made.path.get ( ) ) ), made.data, made.problem );
+
+	if ( made.failed )
+		notes_say ( drawer.said, stock::writer ( ).add ( made.path.get ( ) ).add ( ": " ).add ( made.problem ).take ( ) );
 
 	if ( !made.failed ) {
 

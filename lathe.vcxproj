@@ -467,6 +467,7 @@
     <ClCompile Include="src\graphics\materials\materials.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\mirrors\mirrors.cpp" />
+    <ClCompile Include="src\graphics\notes\notes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\overlaps\overlaps.cpp" />
     <ClCompile Include="src\graphics\packing\packing.cpp" />
@@ -2534,6 +2535,7 @@
     <ClInclude Include="src\graphics\materials\materials.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\mirrors\mirrors.h" />
+    <ClInclude Include="src\graphics\notes\notes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\overlaps\overlaps.h" />
     <ClInclude Include="src\graphics\packing\packing.h" />

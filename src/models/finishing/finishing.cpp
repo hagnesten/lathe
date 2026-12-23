@@ -2,6 +2,7 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
 
 void models::finishing_add ( finishing_line& line, const char* letters, int32_t size ) {
 
@@ -77,7 +78,7 @@ stock::name models::finishing_name ( const finishing& from ) {
 	}
 
 	if ( line.full )
-		return from.material;
+		return stock::name ( stock::writer ( ).add ( from.material.get ( ) ).letter ( '|' ).take ( ) );
 
 	stock::name made;
 

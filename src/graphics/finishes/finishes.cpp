@@ -213,7 +213,7 @@ void graphics::finishes_fill ( mesh_drawer& drawer, material_slot& made ) {
 	made.failed = !models::finishing_read ( made.path, look.asked );
 
 	if ( made.failed )
-		made.problem = stock::writer ( ).add ( "the finish " ).add ( made.path.get ( ) ).add ( " is not written as one" ).take ( );
+		made.problem = stock::writer ( ).add ( "the finish of " ).add ( stock::text ( made.path.get ( ), stock::text ( made.path.get ( ) ).find ( "|" ) ) ).add ( " cannot be read: its file names together may have " ).number ( FINISHING_LETTERS_MOST ).add ( " letters" ).take ( );
 
 	if ( !made.failed && !look.asked.material.empty ( ) )
 		made.failed = !models::material_load ( drawer.content_root, stock::text ( look.asked.material.get ( ) ), made.look, made.files, made.problem );

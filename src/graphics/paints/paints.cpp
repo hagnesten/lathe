@@ -313,8 +313,16 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 
 	int32_t at = paints_find ( drawer, look );
 
-	if ( at >= 0 || drawer.paints.count ( ) >= PAINTS_MOST )
+	if ( at >= 0 )
 		return at;
+
+	if ( drawer.paints.count ( ) >= PAINTS_MOST ) {
+
+		notes_limit ( drawer.said, PAINTS_MOST, "materials with code of their own" );
+
+		return -1;
+
+	}
 
 	if ( drawer.priming ) {
 
@@ -346,6 +354,7 @@ void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made, paint_progra
 
 	if ( !read.problem.empty ( ) ) {
 
+		notes_say ( drawer.said, read.problem );
 		made.program.files = stock::move ( read.files );
 
 		return;
@@ -357,6 +366,7 @@ void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made, paint_progra
 	if ( !shaders_layouts ( drawer.on, stages, 1, layouts ) || !pixel.value ) {
 
 		made.problem = stock::writer ( ).add ( read.code ).add ( " could not be made on this graphics card" ).take ( );
+		notes_say ( drawer.said, made.problem );
 		gpu::shader_destroy ( drawer.on, pixel );
 
 		for ( gpu::bind_layout one : layouts )

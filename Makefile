@@ -473,6 +473,7 @@ SOURCES = \
 	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/mirrors/mirrors.cpp \
+	src/graphics/notes/notes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
 	src/graphics/overlaps/overlaps.cpp \
 	src/graphics/packing/packing.cpp \
@@ -2568,6 +2569,7 @@ HEADERS = \
 	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/mirrors/mirrors.h \
+	src/graphics/notes/notes.h \
 	src/graphics/offscreen/offscreen.h \
 	src/graphics/overlaps/overlaps.h \
 	src/graphics/packing/packing.h \

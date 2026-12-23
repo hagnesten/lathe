@@ -2,11 +2,13 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "content/packs/mounting/mounting.h"
+#include "graphics/materials/materials.h"
 #include "graphics/offscreen/offscreen.h"
 #include "gpu/formats/formats.h"
 #include "image/tga/tga.h"
 #include "ship/bundle/bundle.h"
 #include "ship/player/player.h"
+#include "models/finishing/finishing.h"
 #include "models/materials/materials.h"
 #include "models/wires/files/files.h"
 #include "os/files/files/files.h"
@@ -1051,6 +1053,43 @@ void tests::materials_say_when_a_file_is_too_large ( check& report ) {
 
 }
 
+void tests::materials_problems_are_told_once ( check& report ) {
+
+	graphics::mesh_drawer drawer;
+	stock::text said;
+	stock::writer long_name;
+
+	drawer.on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( drawer.on ) ) {
+
+		graphics::materials_file ( drawer, "nowhere.material" );
+		graphics::materials_file ( drawer, "nowhere.material" );
+		report.expect ( graphics::notes_next ( drawer.said, said ) && said == "cannot read nowhere.material", said.get ( ) );
+		report.expect ( !graphics::notes_next ( drawer.said, said ), "a file that is missing is told of once, however often it is asked for" );
+
+		models::finishing asked;
+
+		for ( int32_t i = 0; i < FINISHING_LETTERS_MOST; i++ )
+			long_name.letter ( 'a' );
+
+		asked.material = "base.material";
+		asked.paint = stock::name ( long_name.take ( ) );
+		graphics::materials_file ( drawer, models::finishing_name ( asked ) );
+		report.expect ( graphics::notes_next ( drawer.said, said ) && said == "the finish of base.material cannot be read: its file names together may have 2048 letters", said.get ( ) );
+
+		for ( int32_t i = 0; i < MESH_PICTURE_FILES_MOST + 2; i++ )
+			graphics::meshes_picture_file ( drawer, stock::name ( stock::writer ( ).number ( i ).add ( ".png" ).take ( ) ) );
+
+		report.expect ( graphics::notes_next ( drawer.said, said ) && said == "more than 512 picture files are in use; the rest are not shown", said.get ( ) );
+		report.expect ( !graphics::notes_next ( drawer.said, said ), "a limit is told of once" );
+
+	}
+
+	gpu::device_close ( drawer.on );
+
+}
+
 void tests::materials_leave_nothing_open ( check& report ) {
 
 	materials_case one;
@@ -1100,6 +1139,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_ship_with_what_they_name", materials_ship_with_what_they_name );
 	into.add ( "materials_say_what_is_wrong_with_code", materials_say_what_is_wrong_with_code );
 	into.add ( "materials_say_when_a_file_is_too_large", materials_say_when_a_file_is_too_large );
+	into.add ( "materials_problems_are_told_once", materials_problems_are_told_once );
 	into.add ( "materials_leave_nothing_open", materials_leave_nothing_open );
 
 }

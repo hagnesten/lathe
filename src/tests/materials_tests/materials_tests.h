@@ -102,6 +102,8 @@ namespace tests {
 
 	void materials_say_when_a_file_is_too_large ( check& report );
 
+	void materials_problems_are_told_once ( check& report );
+
 	void materials_leave_nothing_open ( check& report );
 
 	void materials_tests ( suite& into );

@@ -655,6 +655,7 @@ int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 	if ( paint.meshes_tried ) {
 
 		paint.meshes.content_root = paint.content_root;
+		paint.meshes.said = notes ( );
 		done += meshes_reload ( paint.meshes, path );
 
 	}
@@ -1079,7 +1080,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ )
 		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )
-			skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture );
+			if ( !skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture ) )
+				notes_say ( paint.meshes.said, paint.meshes.sky_problem );
 
 	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
@@ -1411,6 +1413,7 @@ const graphics::grading_table* graphics::canvas_table ( canvas& paint, gpu::comm
 
 	made.path = path;
 	grading_table_load ( paint.post, list, meshes_path ( paint.meshes, stock::text ( path.get ( ) ) ), made );
+	notes_say ( paint.meshes.said, made.problem );
 	paint.tables.push ( stock::move ( made ) );
 
 	return &paint.tables.back ( );

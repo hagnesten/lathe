@@ -1358,6 +1358,15 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 
 }
 
+void program::editing_tell ( workshop::shell& made, graphics::canvas& paint ) {
+
+	stock::text said;
+
+	while ( graphics::notes_next ( paint.meshes.said, said ) )
+		workshop::shell_say ( made, said.get ( ) );
+
+}
+
 void program::editing_draw ( workshop::shell& made, graphics::canvas& paint, gpu::device on, gpu::commands list, gpu::texture into, int32_t width, int32_t height ) {
 
 	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
@@ -2067,6 +2076,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			paint.packs = &packs;
 			paint.priming = primes ? &priming : nullptr;
 			editing_draw ( made, paint, on, list, encoded ? hdr.picture : image, width, height );
+			editing_tell ( made, paint );
 
 			if ( encoded )
 				graphics::encoding_draw ( hdr.encoder, list, hdr.picture, image, width, height, range, made.hdr_facts.white );

@@ -163,8 +163,13 @@ bool graphics::lampshades_load ( mesh_drawer& drawer, gpu::commands list ) {
 		image::picture whole;
 		stock::list < image::picture > levels;
 
-		if ( !lampshades_read ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ), one, whole ) )
+		if ( !lampshades_read ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ), one, whole ) ) {
+
+			notes_say ( drawer.said, one.problem );
+
 			continue;
+
+		}
 
 		fine = fine && image::mip_chain ( whole, image::filter::BOX, levels ) && levels.count ( ) == LAMPSHADES_LEVELS;
 
