@@ -177,9 +177,6 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 
 		}
 
-		if ( one.focused )
-			graphics::canvas_rectangle ( paint, one.x + look.radius, one.y, one.width - look.radius * 2.0f, TAB_MARK, style_color ( look, tone::ACCENT ) );
-
 		paint_words ( ui, one, one.words, one.ink, paint, false );
 
 	} else if ( one.kind == node_kind::MENU_ITEM ) {
