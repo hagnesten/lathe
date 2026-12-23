@@ -64,7 +64,17 @@ void workshop::views_network ( shell& made ) {
 
 	if ( network.page == network_page::GUESSES ) {
 
-		gui::space ( ui, "guesses space", 1.0f );
+		if ( narrow ) {
+
+			gui::end ( ui );
+			gui::align ( ui, gui::row ( ui, "guesses line", made.look.space_small, made.look.space ), gui::node_align::CENTER );
+
+		} else {
+
+			gui::space ( ui, "guesses space", 1.0f );
+
+		}
+
 		gui::label ( ui, "Right ones too", gui::tone::TEXT_DIM );
 
 		if ( gui::check ( ui, "guesses all", network.guesses_all ) )

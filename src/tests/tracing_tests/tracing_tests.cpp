@@ -6,6 +6,7 @@
 #include "workshop/early/early.h"
 #include "workshop/guessing/guessing.h"
 #include "fonts/builtin/pixel/pixel.h"
+#include "fonts/system/system.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/codecs/hex/hex.h"
@@ -168,6 +169,25 @@ void tests::the_network_view_lists_and_picks_guesses ( check& report ) {
 	stock::text sealed = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( made.network.served->server.link.open_key, 8 ) ).take ( );
 
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Round trip" ) && shell_node ( made, gui::node_kind::TEXT, "0.0%" ) && shell_node ( made, gui::node_kind::TEXT, "every" ) && shell_node ( made, gui::node_kind::TEXT, "none" ) && shell_node ( made, gui::node_kind::TEXT, sealed.get ( ) ), "with each player's numbers and the key its server proved" );
+
+	const char* pages [ 5 ] = { "shots", "guesses", "events", "hidden", "connections" };
+	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 1080.0f }, { 1100.0f, 700.0f } };
+	stock::list < uint8_t > plain_bytes;
+	fonts::face plain;
+	stock::writer cut;
+	int32_t notes = 0;
+
+	if ( fonts::system_text ( plain_bytes, plain ) )
+		made.font = &plain;
+
+	for ( int32_t i = 0; i < 10; i++ ) {
+
+		workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "network_page page=" ).add ( pages [ i / 2 ] ).get ( ) ).get ( ) );
+		notes += shell_audit_notes ( made, sizes [ i % 2 ] [ 0 ], sizes [ i % 2 ] [ 1 ], cut );
+
+	}
+
+	report.expect ( notes == 0, notes == 0 ? "no page is cut off at 1920 or at 1100" : cut.get ( ) );
 
 }
 
