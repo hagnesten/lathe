@@ -6,7 +6,7 @@
 #include "gpu/resources/resources.h"
 #include "graphics/post/post.h"
 
-#define GRADING_ROWS 9
+#define GRADING_ROWS 15
 #define GRADING_WHITE 6500.0f
 #define GRADING_TINT 0.05f
 #define GRADING_TABLE_BYTES_MOST 67108864ll

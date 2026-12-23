@@ -267,6 +267,7 @@ namespace world {
 		int32_t exposure_3d = TYPES_NONE;
 		int32_t photo_3d = TYPES_NONE;
 		int32_t grading_3d = TYPES_NONE;
+		int32_t hues_3d = TYPES_NONE;
 		int32_t lens_3d = TYPES_NONE;
 		int32_t crease_3d = TYPES_NONE;
 		int32_t focus_3d = TYPES_NONE;

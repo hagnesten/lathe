@@ -130,6 +130,7 @@ void play::zones_grading ( graphics::grading_settings& from, const graphics::gra
 	zones_numbers ( from.dark, to.dark, 4, share );
 	zones_numbers ( from.bright, to.bright, 4, share );
 	zones_numbers ( &from.balance, &to.balance, 1, share );
+	zones_numbers ( from.hues [ 0 ], to.hues [ 0 ], GRADING_HUES * 3, share );
 	from.on = from.on || to.on;
 
 }

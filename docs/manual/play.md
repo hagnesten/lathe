@@ -540,6 +540,13 @@ To pick white from the picture, press the dropper in the header of the Grading 3
 
 White balance and the mixer work on the light, before the `tone` curve of `post_3d`; everything else works on the picture as it is shown. The table comes last, after `saturation` and `contrast`, so it sees the colors a grading program would, and only `vignette` follows it. A table that cannot be read changes nothing.
 
+#### Color by color
+
+Add a `hues_3d` to change some colors and leave the rest: a greener meadow, a sky less cyan, everything gray but the reds. It has a row for `red`, `yellow`, `green`, `cyan`, `blue` and `magenta`, each with three numbers:
+. how far to turn that color around the color circle, in degrees; 60 makes yellow green and -60 makes it red. how strong it is: 0 is gray, 1 as it was, up to 4. how bright it is: 0 is black, 1 as it was, up to 4
+
+Colors in between take a smooth mix of the two rows beside them. Grays have no hue and stay, and the paler a color is, the less its brightness changes. It works on the picture as shown, after the wheels of `grading_3d` and before `saturation`, with or without a `grading_3d`.
+
 ### Lens
 
 Add a `lens_3d` to the camera's entity to give its picture the faults and the reach of a real lens:
@@ -725,7 +732,7 @@ Name the file in the `file` of a `filter_3d`. On a camera's entity it changes wh
 A saved file is used at once, and a mistake is named in the Console while the last working code goes on. A filter reads no other pictures and has no other values. Using `distance_at` draws the solid things of the view once more. The Scene view shows no filters.
 
 ### Zones
-A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.
+A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `hues_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.
 
 | Field | Default | Meaning |
 | --- | --- | --- |

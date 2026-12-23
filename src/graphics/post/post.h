@@ -10,6 +10,7 @@
 #include "graphics/mirrors/mirrors.h"
 
 #define POST_BLOOM_LEVELS 6
+#define GRADING_HUES 6
 #define POST_KNOBS 32
 #define POST_TONE_NONE 0
 #define POST_TONE_NEUTRAL 1
@@ -66,6 +67,7 @@ namespace graphics {
 		float dark [ 4 ] = { 0.5f, 0.5f, 0.5f, 1.0f };
 		float bright [ 4 ] = { 0.5f, 0.5f, 0.5f, 1.0f };
 		float balance = 0.0f;
+		float hues [ GRADING_HUES ] [ 3 ] = { { 0.0f, 1.0f, 1.0f }, { 0.0f, 1.0f, 1.0f }, { 0.0f, 1.0f, 1.0f }, { 0.0f, 1.0f, 1.0f }, { 0.0f, 1.0f, 1.0f }, { 0.0f, 1.0f, 1.0f } };
 		float table_share = 1.0f;
 		stock::name table;
 

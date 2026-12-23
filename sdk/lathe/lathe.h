@@ -715,6 +715,17 @@ namespace lathe {
 
 	};
 
+	struct hues_3d {
+
+		vector3 red = { 0.0f, 1.0f, 1.0f };
+		vector3 yellow = { 0.0f, 1.0f, 1.0f };
+		vector3 green = { 0.0f, 1.0f, 1.0f };
+		vector3 cyan = { 0.0f, 1.0f, 1.0f };
+		vector3 blue = { 0.0f, 1.0f, 1.0f };
+		vector3 magenta = { 0.0f, 1.0f, 1.0f };
+
+	};
+
 	struct atmosphere_3d {
 
 		float blue = 1.0f;

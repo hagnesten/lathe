@@ -112,6 +112,32 @@ void tests::grading_wheels_and_mixer_do_their_sums ( check& report ) {
 
 }
 
+void tests::grading_turns_colors_by_hue ( check& report ) {
+
+	const float lights [ 5 ] [ 3 ] = { { 0.0f, 0.5f, 0.0f }, { 0.0f, 0.5f, 0.0f }, { 0.0f, 0.5f, 0.0f }, { 0.25f, 0.25f, 0.25f }, { 0.11134f, 0.5f, 0.0f } };
+	const float greens [ 5 ] [ 3 ] = { { 60.0f, 1.0f, 1.0f }, { 0.0f, 0.5f, 1.0f }, { 0.0f, 1.0f, 0.5f }, { 90.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.5f } };
+	const int32_t wanted [ 5 ] [ 3 ] = { { 0, 188, 188 }, { 67, 161, 67 }, { 0, 94, 0 }, { 137, 137, 137 }, { 70, 141, 0 } };
+	const char* said [ 5 ] = { "green turned a sixth of the circle is cyan", "at half strength it is halfway to its own gray", "at half brightness it is halved", "gray has no hue and stays", "a color halfway from yellow to green is changed by half" };
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		grading_case one;
+
+		stock::bytes_copy ( one.light, lights [ i ], 12 );
+		stock::bytes_copy ( one.grading.hues [ 2 ], greens [ i ], 12 );
+		one.grading.on = true;
+		grading_shows ( report, on, one, wanted [ i ], 1, said [ i ] );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
 void tests::grading_lamplight_turns_gray ( check& report ) {
 
 	gpu::device on = reference_device_open ( report );
@@ -351,6 +377,9 @@ void tests::grading_matches_on_the_graphics_card ( check& report ) {
 	one.grading.dark [ 2 ] = 0.7f;
 	one.grading.bright [ 0 ] = 0.65f;
 	one.grading.balance = 0.2f;
+	one.grading.hues [ 0 ] [ 0 ] = 25.0f;
+	one.grading.hues [ 2 ] [ 1 ] = 0.4f;
+	one.grading.hues [ 4 ] [ 2 ] = 0.6f;
 
 	gpu::device on = reference_device_open ( report );
 	bool drawn = gpu::device_valid ( on ) && grading_cube_write ( report, one, "LUT_1D_SIZE 3\n0 0.1 0\n0.6 0.5 0.4\n1 0.9 1\n" ) && grading_draw ( report, on, one, plain );
@@ -381,6 +410,7 @@ void tests::grading_comes_from_the_camera ( check& report ) {
 	world::world game;
 	lathe::camera_3d lens;
 	lathe::grading_3d look;
+	lathe::hues_3d hues;
 	play::drawing_eye eye;
 	graphics::grading_settings plain;
 
@@ -402,6 +432,9 @@ void tests::grading_comes_from_the_camera ( check& report ) {
 	look.bright.y = 0.75f;
 	stock::bytes_copy ( cell, &look, sizeof ( lathe::grading_3d ) );
 	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.grading.mix [ 1 ] [ 0 ] == 0.25f && eye.post.grading.gain [ 2 ] == 2.0f && eye.post.grading.bright [ 1 ] == 0.75f, "its fields reach the view" );
+	hues.blue = { -30.0f, 0.5f, 2.0f };
+	stock::bytes_copy ( world::world_add ( game, camera, game.types.hues_3d ), &hues, sizeof ( hues ) );
+	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.grading.hues [ 4 ] [ 0 ] == -30.0f && eye.post.grading.hues [ 4 ] [ 1 ] == 0.5f && eye.post.grading.hues [ 4 ] [ 2 ] == 2.0f && eye.post.grading.gain [ 2 ] == 2.0f, "and hues_3d adds its own beside them" );
 
 }
 
@@ -438,6 +471,7 @@ void tests::grading_broken_cube_files_say_where ( check& report ) {
 void tests::grading_tests ( suite& into ) {
 
 	into.add ( "grading_wheels_and_mixer_do_their_sums", grading_wheels_and_mixer_do_their_sums );
+	into.add ( "grading_turns_colors_by_hue", grading_turns_colors_by_hue );
 	into.add ( "grading_lamplight_turns_gray", grading_lamplight_turns_gray );
 	into.add ( "grading_finds_the_white_of_a_light", grading_finds_the_white_of_a_light );
 	into.add ( "grading_reads_the_light_under_a_point", grading_reads_the_light_under_a_point );

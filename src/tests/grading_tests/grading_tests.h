@@ -38,6 +38,8 @@ namespace tests {
 
 	void grading_wheels_and_mixer_do_their_sums ( check& report );
 
+	void grading_turns_colors_by_hue ( check& report );
+
 	void grading_lamplight_turns_gray ( check& report );
 
 	void grading_finds_the_white_of_a_light ( check& report );

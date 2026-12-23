@@ -712,6 +712,7 @@ void play::drawing_look_read ( const world::world& in, world::entity one, drawin
 	lathe::post_3d post;
 	lathe::exposure_3d exposure;
 	lathe::grading_3d grading;
+	lathe::hues_3d hues;
 	lathe::lens_3d glass;
 	lathe::crease_3d creases;
 	lathe::focus_3d focus;
@@ -726,6 +727,13 @@ void play::drawing_look_read ( const world::world& in, world::entity one, drawin
 
 	if ( world::cells_read ( in, one, in.types.grading_3d, grading ) )
 		drawing_grading_read ( in, grading, out.post.grading );
+
+	if ( world::cells_read ( in, one, in.types.hues_3d, hues ) ) {
+
+		stock::bytes_copy ( out.post.grading.hues, &hues, sizeof ( hues ) );
+		out.post.grading.on = true;
+
+	}
 
 	if ( world::cells_read ( in, one, in.types.lens_3d, glass ) )
 		drawing_lens_read ( glass, out.field_y, out.post.lens );

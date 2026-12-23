@@ -126,6 +126,18 @@ void graphics::grading_rows_write ( const grading_settings& settings, const grad
 	out [ 34 ] = shown ? static_cast < float > ( table->size ) : 2.0f;
 	out [ 35 ] = 0.0f;
 
+	for ( int32_t i = 0; i < GRADING_HUES; i++ ) {
+
+		const float* hue = settings.hues [ i ];
+
+		out [ 36 + i * 4 ] = stock::clamp ( hue [ 0 ], -180.0f, 180.0f ) / 60.0f;
+		out [ 37 + i * 4 ] = stock::clamp ( hue [ 1 ], 0.0f, 4.0f );
+		out [ 38 + i * 4 ] = stock::clamp ( hue [ 2 ], 0.0f, 4.0f );
+		out [ 39 + i * 4 ] = 0.0f;
+		out [ 35 ] = hue [ 0 ] != 0.0f || hue [ 1 ] != 1.0f || hue [ 2 ] != 1.0f ? 1.0f : out [ 35 ];
+
+	}
+
 }
 
 bool graphics::grading_rows_send ( post_drawer& drawer, gpu::commands list, const grading_settings& settings, const grading_table* table, grading_rows& rows ) {

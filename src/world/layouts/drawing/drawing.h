@@ -224,6 +224,18 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::hues_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::hues_3d, red, .tip = "What becomes of reds: degrees around the color circle, strength of the color and brightness" ),
+		ROWS_FIELD ( lathe::hues_3d, yellow, .tip = "What becomes of yellows: degrees around the color circle, strength of the color and brightness" ),
+		ROWS_FIELD ( lathe::hues_3d, green, .tip = "What becomes of greens: degrees around the color circle, strength of the color and brightness" ),
+		ROWS_FIELD ( lathe::hues_3d, cyan, .tip = "What becomes of cyans: degrees around the color circle, strength of the color and brightness" ),
+		ROWS_FIELD ( lathe::hues_3d, blue, .tip = "What becomes of blues: degrees around the color circle, strength of the color and brightness" ),
+		ROWS_FIELD ( lathe::hues_3d, magenta, .tip = "What becomes of magentas: degrees around the color circle, strength of the color and brightness" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::material_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::material_3d, file, .asset = TYPES_ASSET_MATERIAL, .tip = "The .material file that says how the mesh or model looks" ),
