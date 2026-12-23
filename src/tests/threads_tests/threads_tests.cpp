@@ -2,6 +2,7 @@
 #include "os/threading/address_wait/address_wait.h"
 #include "os/time/clock/clock.h"
 #include "os/process/control/control.h"
+#include "os/process/library/library.h"
 #include "stock/essentials/basics/basics.h"
 
 constinit stock::atomic < tests::threads_crew* > tests::threads_hooked;
@@ -177,6 +178,62 @@ void tests::threads_carry_their_name_stack_priority_and_core ( check& report ) {
 	report.expect ( plain.slots [ 0 ].stack > crew.slots [ 0 ].stack, "the default stack is the program's, larger than the one asked for" );
 	report.same ( static_cast < int32_t > ( plain.slots [ 0 ].priority ), static_cast < int32_t > ( os::thread_priority::NORMAL ), "the default priority" );
 	report.expect ( !os::thread_pin ( -1 ) && !os::thread_pin ( 64 ), "pinning to a core that cannot exist fails" );
+
+}
+
+void tests::threads_for_a_driver_use_the_c_library ( check& report ) {
+
+	threads_crew crew;
+	os::thread_settings how;
+
+	how.name = "driver work";
+	how.stack_size = 1048576;
+	how.driver = true;
+	report.expect ( crew.start ( 4, threads_take_blocks, how ), "four threads that may call the graphics driver start" );
+
+	if ( !crew.join ( report ) )
+		return;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		const threads_slot& one = crew.slots [ i ];
+
+		report.expect ( one.id != 0 && one.name == "driver work" && one.stack >= 1048576 && one.stack_left > 800000 && one.stack_left <= one.stack, "each has its number, its name and the stack asked for" );
+		report.same ( one.ran, 1000, "and takes and gives back a thousand blocks of the library a driver uses" );
+
+	}
+
+}
+
+void tests::threads_take_blocks ( void* given ) {
+
+	threads_slot& slot = *static_cast < threads_slot* > ( given );
+	void* library = nullptr;
+
+#if defined ( __linux__ )
+
+	library = os::library_open ( "libc.so.6" );
+
+#endif
+
+	void* ( *take ) ( uint64_t bytes ) = reinterpret_cast < void* ( * ) ( uint64_t ) > ( os::library_find ( library, "malloc" ) );
+	void ( *give ) ( void* block ) = reinterpret_cast < void ( * ) ( void* ) > ( os::library_find ( library, "free" ) );
+
+	slot.id = os::thread_id ( );
+	slot.name = os::thread_name ( );
+	slot.stack = os::thread_stack_size ( );
+	slot.stack_left = os::thread_stack_left ( );
+
+	for ( int32_t i = 0; i < 1000; i++ ) {
+
+		void* block = take ? take ( static_cast < uint64_t > ( i ) * 7 + 1 ) : &slot;
+
+		slot.ran += block ? 1 : 0;
+
+		if ( give )
+			give ( block );
+
+	}
 
 }
 
@@ -788,6 +845,7 @@ void tests::threads_tests ( suite& into ) {
 
 	into.add ( "threads_start_run_and_join", threads_start_run_and_join );
 	into.add ( "threads_carry_their_name_stack_priority_and_core", threads_carry_their_name_stack_priority_and_core );
+	into.add ( "threads_for_a_driver_use_the_c_library", threads_for_a_driver_use_the_c_library );
 	into.add ( "thread_blocks_are_separate_and_start_from_the_template", thread_blocks_are_separate_and_start_from_the_template );
 	into.add ( "thread_end_hooks_run_once_for_each_thread", thread_end_hooks_run_once_for_each_thread );
 	into.add ( "locks_keep_a_count_exact_under_contention", locks_keep_a_count_exact_under_contention );

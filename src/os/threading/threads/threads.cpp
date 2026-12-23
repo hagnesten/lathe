@@ -2,6 +2,7 @@
 #include "os/threading/thread_storage/thread_storage.h"
 #include "os/windows/threads/threads.h"
 #include "os/linux/threads/threads.h"
+#include "os/process/library/library.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/utf/utf.h"
@@ -249,6 +250,78 @@ void linux_thread_main ( void* given ) {
 
 }
 
+bool os::linux_lender_find ( linux_lender& out ) {
+
+	const char* names [ 2 ] = { "libc.so.6", "libpthread.so.0" };
+
+	for ( const char* name : names ) {
+
+		void* from = library_open ( name );
+
+		out.create = reinterpret_cast < decltype ( out.create ) > ( library_find ( from, "pthread_create" ) );
+		out.join = reinterpret_cast < decltype ( out.join ) > ( library_find ( from, "pthread_join" ) );
+		out.attributes_begin = reinterpret_cast < decltype ( out.attributes_begin ) > ( library_find ( from, "pthread_attr_init" ) );
+		out.attributes_stack = reinterpret_cast < decltype ( out.attributes_stack ) > ( library_find ( from, "pthread_attr_setstack" ) );
+		out.attributes_end = reinterpret_cast < decltype ( out.attributes_end ) > ( library_find ( from, "pthread_attr_destroy" ) );
+
+		if ( out.create && out.join && out.attributes_begin && out.attributes_stack && out.attributes_end )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+bool os::linux_thread_lend ( linux_thread& record ) {
+
+	linux_lender lender;
+	uint64_t attributes [ LINUX_THREAD_ATTRIBUTES ] = { };
+
+	if ( !linux_lender_find ( lender ) || lender.attributes_begin ( attributes ) != 0 )
+		return false;
+
+	record.id = -1;
+
+	bool made = lender.attributes_stack ( attributes, record.stack_bottom, static_cast < uint64_t > ( record.stack_size ) ) == 0 && lender.create ( &record.lent, attributes, linux_thread_lent, &record ) == 0;
+
+	lender.attributes_end ( attributes );
+
+	while ( made && __atomic_load_n ( &record.number, __ATOMIC_ACQUIRE ) == 0 )
+		linux_futex_wait_shared ( &record.number, 0, -1 );
+
+	return made;
+
+}
+
+void* os::linux_thread_lent ( void* given ) {
+
+	linux_thread* record = static_cast < linux_thread* > ( given );
+
+	linux_thread_here.stack_bottom = record->stack_bottom;
+	linux_thread_here.stack_size = record->stack_size;
+	__atomic_store_n ( &record->number, static_cast < int32_t > ( linux_call ( LINUX_CALL_GETTID ) ), __ATOMIC_RELEASE );
+	linux_call ( LINUX_CALL_FUTEX, &record->number, LINUX_FUTEX_WAKE_SHARED, 1, nullptr, nullptr, 0 );
+	thread_begin ( record->launch );
+	thread_storage_ended ( );
+	__atomic_store_n ( &record->id, 0, __ATOMIC_RELEASE );
+	linux_call ( LINUX_CALL_FUTEX, &record->id, LINUX_FUTEX_WAKE_SHARED, LINUX_FUTEX_EVERYONE, nullptr, nullptr, 0 );
+
+	return nullptr;
+
+}
+
+void os::linux_thread_free ( linux_thread& record ) {
+
+	linux_lender lender;
+
+	if ( record.lent && linux_lender_find ( lender ) )
+		lender.join ( record.lent, nullptr );
+
+	linux_call ( LINUX_CALL_MUNMAP, record.region, record.region_size );
+
+}
+
 bool os::thread::start ( thread_entry entry, void* given, const thread_settings& how ) {
 
 	if ( handle || !entry )
@@ -300,7 +373,7 @@ bool os::thread::start ( thread_entry entry, void* given, const thread_settings&
 	record->stack_size = stack;
 	record->launch = launch;
 
-	int64_t made = linux_thread_clone ( flags, above, &record->id, &record->id, pointer, record );
+	int64_t made = how.driver && linux_thread_lend ( *record ) ? record->number : linux_thread_clone ( flags, above, &record->id, &record->id, pointer, record );
 
 	if ( made <= 0 ) {
 
@@ -342,10 +415,7 @@ bool os::thread::join ( int64_t nanoseconds ) {
 
 	}
 
-	uint8_t* region = record->region;
-	int64_t total = record->region_size;
-
-	linux_call ( LINUX_CALL_MUNMAP, region, total );
+	linux_thread_free ( *record );
 	handle = nullptr;
 
 	return true;
@@ -386,7 +456,7 @@ void os::linux_threads_sweep ( ) {
 		}
 
 		*link = record->next_forgotten;
-		linux_call ( LINUX_CALL_MUNMAP, record->region, record->region_size );
+		linux_thread_free ( *record );
 
 	}
 

@@ -80,6 +80,10 @@ namespace tests {
 
 	void threads_carry_their_name_stack_priority_and_core ( check& report );
 
+	void threads_for_a_driver_use_the_c_library ( check& report );
+
+	void threads_take_blocks ( void* given );
+
 	void thread_blocks_are_separate_and_start_from_the_template ( check& report );
 
 	void thread_end_hooks_run_once_for_each_thread ( check& report );

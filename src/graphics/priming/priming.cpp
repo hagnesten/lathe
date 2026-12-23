@@ -9,6 +9,7 @@ bool graphics::priming_start ( prime_crew& crew ) {
 
 	how.name = "lathe materials";
 	how.priority = os::thread_priority::LOW;
+	how.driver = true;
 	crew.stopping = false;
 
 	return crew.thread.start ( priming_work, &crew, how );

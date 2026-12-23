@@ -8,6 +8,7 @@
 
 #define LINUX_FUTEX_WAIT 128
 #define LINUX_FUTEX_WAKE 129
+#define LINUX_FUTEX_WAKE_SHARED 1
 #define LINUX_FUTEX_EVERYONE 0x7FFFFFFF
 #define LINUX_LOCK_WRITER 0x80000000u
 
@@ -24,6 +25,7 @@
 
 #define LINUX_THREAD_STACK 8388608ll
 #define LINUX_THREAD_BLOCK 64
+#define LINUX_THREAD_ATTRIBUTES 16
 #define LINUX_THREAD_NAME_KERNEL 15
 #define LINUX_NICE_STEP 5
 
@@ -49,6 +51,8 @@ namespace os {
 		int64_t stack_size = 0;
 		thread_launch* launch = nullptr;
 		linux_thread* next_forgotten = nullptr;
+		uint64_t lent = 0;
+		int32_t number = 0;
 
 	};
 
@@ -58,6 +62,16 @@ namespace os {
 		int64_t stack_size = 0;
 		bool named = false;
 		char name [ 64 ] = { };
+
+	};
+
+	struct linux_lender {
+
+		int32_t ( *create ) ( uint64_t* thread, const uint64_t* attributes, void* ( *entry ) ( void* ), void* given ) = nullptr;
+		int32_t ( *join ) ( uint64_t thread, void** result ) = nullptr;
+		int32_t ( *attributes_begin ) ( uint64_t* attributes ) = nullptr;
+		int32_t ( *attributes_stack ) ( uint64_t* attributes, void* bottom, uint64_t size ) = nullptr;
+		int32_t ( *attributes_end ) ( uint64_t* attributes ) = nullptr;
 
 	};
 
@@ -107,6 +121,14 @@ namespace os {
 	bool linux_tls_begin ( );
 
 	void linux_threads_sweep ( );
+
+	bool linux_lender_find ( linux_lender& out );
+
+	bool linux_thread_lend ( linux_thread& record );
+
+	void* linux_thread_lent ( void* given );
+
+	void linux_thread_free ( linux_thread& record );
 
 }
 

@@ -26,6 +26,7 @@ namespace os {
 		int64_t stack_size = 0;
 		thread_priority priority = thread_priority::NORMAL;
 		int32_t core = -1;
+		bool driver = false;
 
 	};
 
