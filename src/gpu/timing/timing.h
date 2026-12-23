@@ -48,8 +48,16 @@ namespace gpu {
 
 	};
 
+	enum class timing_asker : uint32_t {
+
+		PROFILER = 1,
+		SCALING = 2
+
+	};
+
 	struct timing_state {
 
+		uint32_t askers = 0;
 		bool wanted = false;
 		bool usable = false;
 		stock::text note;
@@ -65,7 +73,7 @@ namespace gpu {
 
 	};
 
-	bool timing_want ( device on, bool wanted, stock::text& why );
+	bool timing_want ( device on, bool wanted, stock::text& why, timing_asker by = timing_asker::PROFILER );
 
 	bool timing_wanted ( device on );
 
@@ -74,6 +82,8 @@ namespace gpu {
 	void timing_end ( commands list );
 
 	bool timing_take ( device on, timing_frame& out );
+
+	const timing_frame* timing_last ( device on );
 
 	bool timing_flush ( device on, timing_frame& out );
 

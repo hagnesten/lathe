@@ -168,6 +168,7 @@ namespace graphics {
 		gpu::shader settle;
 		gpu::shader spread;
 		gpu::shader steady;
+		gpu::shader enlarge;
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline down_pipeline;
 		gpu::pipeline up_pipeline;
@@ -177,6 +178,7 @@ namespace graphics {
 		gpu::pipeline settle_pipeline;
 		gpu::pipeline spread_pipeline;
 		gpu::pipeline steady_pipeline;
+		gpu::pipeline enlarge_pipeline;
 		gpu::shader focus_shaders [ POST_FOCUS_PASSES ];
 		gpu::pipeline focus_pipelines [ POST_FOCUS_PASSES ];
 		gpu::shader streak_shaders [ POST_STREAK_PASSES ];

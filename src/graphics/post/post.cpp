@@ -1,5 +1,6 @@
 #include "graphics/post/post.h"
 #include "graphics/exposure/exposure.h"
+#include "graphics/enlarging/enlarging.h"
 #include "graphics/focusing/focusing.h"
 #include "graphics/graining/graining.h"
 #include "graphics/lens/lens.h"
@@ -312,7 +313,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	shade::result settle_code;
 	shade::result spread_code;
 	shade::result steady_code;
-	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( graining_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).add ( focusing_shader_source ).add ( streaks_shader_source ).get ( ) );
+	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( graining_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).add ( focusing_shader_source ).add ( streaks_shader_source ).add ( enlarging_shader_source ).get ( ) );
 	const char* names [ 9 ] = { "post_vertex", "post_down", "post_up", "post_finish", "post_over", "exposure_meter", "exposure_settle", "exposure_spread", "steadying_mix" };
 	shade::result* codes [ 9 ] = { &vertex_code, &down_code, &up_code, &finish_code, &over_code, &meter_code, &settle_code, &spread_code, &steady_code };
 
@@ -373,7 +374,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 
 	}
 
-	return focusing_begin ( drawer, source.get ( ) ) && streaks_post_begin ( drawer, source.get ( ) );
+	return focusing_begin ( drawer, source.get ( ) ) && streaks_post_begin ( drawer, source.get ( ) ) && enlarging_begin ( drawer, source.get ( ), picture );
 
 }
 
@@ -404,6 +405,7 @@ void graphics::post_end ( post_drawer& drawer ) {
 
 	focusing_end ( drawer );
 	streaks_post_end ( drawer );
+	enlarging_end ( drawer );
 
 	for ( const post_set& one : drawer.sets )
 		gpu::bind_set_destroy ( drawer.on, one.set );

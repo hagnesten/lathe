@@ -56,9 +56,12 @@ void tests::profiler_overlays_read_the_profiler ( check& report ) {
 
 	}
 
-	workshop::overlaying_lines ( made, lines );
+	workshop::overlaying_lines ( made, 1.0f, lines );
 	report.expect ( lines.count ( ) == 7 && lines [ 0 ] == "60 fps  (stopped)" && lines [ 1 ] == "16.7 ms a frame, slowest 16.7 ms" && lines [ 2 ] == "tick 2.00 ms, 1 a frame" && lines [ 3 ] == "120 draws, 24.0 k triangles", lines.count ( ) > 3 ? lines [ 3 ].get ( ) : "too few lines" );
 	report.expect ( lines.count ( ) == 7 && lines [ 4 ].starts ( "50 entities" ) && lines [ 5 ] == "lathe_move  1.20 ms" && lines [ 6 ] == "lathe_turn  500 us", "the overlay lists the entities, memory and the costliest systems from the profiler" );
+
+	workshop::overlaying_lines ( made, 0.75f, lines );
+	report.expect ( lines.count ( ) == 7 && lines [ 3 ] == "120 draws, 24.0 k triangles, 3D at 75%", "a scene drawn smaller than it is shown says how much" );
 
 	report.expect ( workshop::actions_command ( registry, at, "scene_stats shown=on" ).fine && made.profiling.overlay_scene && workshop::actions_command ( registry, at, "game_stats shown=on" ).fine && made.stats_shown, "scene_stats and game_stats turn the overlays on" );
 
@@ -70,7 +73,7 @@ void tests::profiler_overlays_read_the_profiler ( check& report ) {
 
 	workshop::shell_act ( made, "profiler_pause" );
 	workshop::shell_profile_frame ( made, 0, 0, 0 );
-	workshop::overlaying_lines ( made, lines );
+	workshop::overlaying_lines ( made, 1.0f, lines );
 	report.expect ( !capture.recording && !lines.empty ( ) && lines [ 0 ].find ( "(paused)" ) >= 0, "a paused profiler stays paused and the overlay says so" );
 
 	workshop::shell_act ( made, "workspace_use name=2D" );

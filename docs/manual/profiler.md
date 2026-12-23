@@ -105,4 +105,4 @@ They need the editor's window, are not undo steps, and are in the Profile menu (
 
 ## Statistics overlays
 
-Stats in the Game view's bar and the Scene view's mode buttons show, in the view's top right corner, the profiler's frames a second and mean frame time with the slowest of the last 30 frames, the tick's time and ticks a frame, draw calls and triangles with the graphics card's time, the entities and memory, and the three costliest systems. Turning one on starts the profiler recording unless it was paused or a capture is open, which the stats then say.
+Stats in the Game view's bar and the Scene view's mode buttons show, in the view's top right corner, the profiler's frames a second and mean frame time with the slowest of the last 30 frames, the tick's time and ticks a frame, draw calls and triangles with the graphics card's time and how large 3D is drawn when that is less than the whole picture, the entities and memory, and the three costliest systems. Turning one on starts the profiler recording unless it was paused or a capture is open, which the stats then say.

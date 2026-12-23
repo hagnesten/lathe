@@ -19,6 +19,8 @@
 #include "graphics/exposure/exposure.h"
 #include "graphics/streaks/streaks.h"
 #include "graphics/steadying/steadying.h"
+#include "graphics/scaling/scaling.h"
+#include "graphics/enlarging/enlarging.h"
 #include "graphics/grading/grading.h"
 #include "graphics/lighting/lighting.h"
 #include "graphics/beams/beams.h"
@@ -49,6 +51,7 @@ namespace graphics {
 		stock::list < mesh_line > over_lines;
 		post_settings post;
 		detail_settings detail;
+		scaling_settings scaling;
 		uint64_t camera = 0;
 		double time = 0.0;
 		stock::list < models::material_shared > shared;
@@ -68,6 +71,7 @@ namespace graphics {
 	struct scene_target {
 
 		gpu::texture color;
+		gpu::texture shown;
 		gpu::texture light;
 		gpu::texture depth;
 		gpu::texture drawn;
@@ -83,6 +87,8 @@ namespace graphics {
 		grading_rows grading;
 		int32_t width = 0;
 		int32_t height = 0;
+		int32_t shown_width = 0;
+		int32_t shown_height = 0;
 		int64_t used = 0;
 		bool taken = false;
 
@@ -171,6 +177,9 @@ namespace graphics {
 		stock::list < scene_target > targets;
 		stock::list < exposure_eye > eyes;
 		stock::list < steady_eye > steadied;
+		stock::list < scaling_eye > scalings;
+		bool timed = false;
+		float smallest = 1.0f;
 		stock::list < grading_table > tables;
 		stock::list < scene_request > scenes;
 		int32_t scene_count = 0;
@@ -266,9 +275,13 @@ namespace graphics {
 
 	bool canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height );
 
-	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples = 1 );
+	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples = 1, int32_t shown_width = 0, int32_t shown_height = 0 );
 
 	void canvas_target_drop ( canvas& paint, const scene_target& target );
+
+	void canvas_target_end ( canvas& paint, scene_target& target );
+
+	float canvas_sized ( canvas& paint, const scene_view& view );
 
 	bool canvas_scene_movers ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 

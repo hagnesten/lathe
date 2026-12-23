@@ -140,11 +140,17 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.post.focus = one.focus;
 	view.post.motion = one.motion;
 	view.detail = one.detail;
+	view.scaling = one.scaling;
 	view.post.grain = one.grain;
 	view.post.grain_size = one.grain_size;
 	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
 
-	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( one.size ), static_cast < float > ( one.size ) );
+	bool taken = graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( one.size ), static_cast < float > ( one.size ) );
+
+	if ( taken )
+		one.drawn_wide = paint.targets [ paint.scenes [ 0 ].target ].width;
+
+	return taken;
 
 }
 

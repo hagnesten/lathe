@@ -518,8 +518,20 @@ Parts of 32 triangles or fewer have no levels, nor do parts whose triangles all 
 
 ![A valley of 420 boulders of 32,000 triangles each, drawn whole up close and coarser with distance](../media/detail.png)
 
-### Lamps
+### Resolution
 
+A camera draws as many pixels as its picture has. Add a `resolution_3d` to its entity to draw 3D smaller and enlarge it, which a slow graphics card needs for a large screen:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `scale` | 1 | the share of the picture's width and height that is drawn, 0.25 to 1. At 0.7 about half the pixels are left |
+| `least` | 0.5 | the smallest share `rate` may bring it down to |
+| `rate` | 0 | frames a second the graphics card should keep up with. The scale then moves between `least` and `scale` in steps of 0.05: down as soon as two frames in a row take too long, up a step once 30 in a row left room for it. 0 keeps the scale |
+| `sharp` | 0.25 | how much edges are sharpened as the picture is enlarged, 0 to 1 |
+
+Enlarging follows the edges in the picture, so they stay smooth lines instead of steps. Only 3D is drawn smaller: 2D and the interface keep every pixel. `rate` looks at the time of the graphics card alone, so a game held up by its code keeps its picture; a card that cannot measure its time stays at `scale`. The Scene view always draws every pixel, and Stats in the Game view shows the share in use when it is below 1.
+
+### Lamps
 ![A ring, a capsule and a ball on plinths between a blue and an orange area light, whose shapes shine in the floor and the ball](../media/area-lights.png)
 
 Point, spot and area lights add to the sun. A scene with no `light_3d` at all is lit by a plain white sun so its meshes can be seen; the first light put in replaces it, so a scene with lamps and no sun is lit by the lamps and the sky alone. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 4096 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The view is cut into 24 by 14 columns and 32 depths (thicker with distance, or even without perspective), each listing the lights that reach into it, so a point is lit only by the lists of its own cell, and many small lights cost little more than the few that overlap.

@@ -445,6 +445,7 @@
     <ClCompile Include="src\graphics\decals\decals.cpp" />
     <ClCompile Include="src\graphics\details\details.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
+    <ClCompile Include="src\graphics\enlarging\enlarging.cpp" />
     <ClCompile Include="src\graphics\exposure\exposure.cpp" />
     <ClCompile Include="src\graphics\facings\facings.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
@@ -482,6 +483,7 @@
     <ClCompile Include="src\graphics\resolving\resolving.cpp" />
     <ClCompile Include="src\graphics\reveals\reveals.cpp" />
     <ClCompile Include="src\graphics\sampling\sampling.cpp" />
+    <ClCompile Include="src\graphics\scaling\scaling.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shadows\shadows.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
@@ -1630,6 +1632,7 @@
     <ClCompile Include="src\tests\ruling_tests\ruling_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\saving_tests\saving_tests.cpp" />
+    <ClCompile Include="src\tests\scaling_tests\scaling_tests.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp" />
@@ -2509,6 +2512,7 @@
     <ClInclude Include="src\graphics\decals\decals.h" />
     <ClInclude Include="src\graphics\details\details.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
+    <ClInclude Include="src\graphics\enlarging\enlarging.h" />
     <ClInclude Include="src\graphics\exposure\exposure.h" />
     <ClInclude Include="src\graphics\facings\facings.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
@@ -2546,6 +2550,7 @@
     <ClInclude Include="src\graphics\resolving\resolving.h" />
     <ClInclude Include="src\graphics\reveals\reveals.h" />
     <ClInclude Include="src\graphics\sampling\sampling.h" />
+    <ClInclude Include="src\graphics\scaling\scaling.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shadows\shadows.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
@@ -3731,6 +3736,7 @@
     <ClInclude Include="src\tests\ruling_tests\ruling_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\saving_tests\saving_tests.h" />
+    <ClInclude Include="src\tests\scaling_tests\scaling_tests.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />

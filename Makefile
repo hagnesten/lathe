@@ -451,6 +451,7 @@ SOURCES = \
 	src/graphics/decals/decals.cpp \
 	src/graphics/details/details.cpp \
 	src/graphics/encoding/encoding.cpp \
+	src/graphics/enlarging/enlarging.cpp \
 	src/graphics/exposure/exposure.cpp \
 	src/graphics/facings/facings.cpp \
 	src/graphics/fans/fans.cpp \
@@ -488,6 +489,7 @@ SOURCES = \
 	src/graphics/resolving/resolving.cpp \
 	src/graphics/reveals/reveals.cpp \
 	src/graphics/sampling/sampling.cpp \
+	src/graphics/scaling/scaling.cpp \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shadows/shadows.cpp \
 	src/graphics/shapes/shapes.cpp \
@@ -1664,6 +1666,7 @@ SOURCES = \
 	src/tests/ruling_tests/ruling_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/saving_tests/saving_tests.cpp \
+	src/tests/scaling_tests/scaling_tests.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
@@ -2543,6 +2546,7 @@ HEADERS = \
 	src/graphics/decals/decals.h \
 	src/graphics/details/details.h \
 	src/graphics/encoding/encoding.h \
+	src/graphics/enlarging/enlarging.h \
 	src/graphics/exposure/exposure.h \
 	src/graphics/facings/facings.h \
 	src/graphics/fans/fans.h \
@@ -2580,6 +2584,7 @@ HEADERS = \
 	src/graphics/resolving/resolving.h \
 	src/graphics/reveals/reveals.h \
 	src/graphics/sampling/sampling.h \
+	src/graphics/scaling/scaling.h \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shadows/shadows.h \
 	src/graphics/shapes/shapes.h \
@@ -3780,6 +3785,7 @@ HEADERS = \
 	src/tests/ruling_tests/ruling_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/saving_tests/saving_tests.h \
+	src/tests/scaling_tests/scaling_tests.h \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \

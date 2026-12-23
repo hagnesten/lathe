@@ -12,7 +12,7 @@
 
 namespace workshop {
 
-	void overlaying_lines ( const shell& made, stock::list < stock::text >& out );
+	void overlaying_lines ( const shell& made, float share, stock::list < stock::text >& out );
 
 	void overlaying_count ( stock::writer& out, double value );
 

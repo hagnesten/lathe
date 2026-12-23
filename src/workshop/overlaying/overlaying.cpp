@@ -14,7 +14,7 @@ void workshop::overlaying_count ( stock::writer& out, double value ) {
 
 }
 
-void workshop::overlaying_lines ( const shell& made, stock::list < stock::text >& out ) {
+void workshop::overlaying_lines ( const shell& made, float share, stock::list < stock::text >& out ) {
 
 	const profiling_state& state = made.profiling;
 	const tools::profile_capture& capture = state.capture;
@@ -71,6 +71,9 @@ void workshop::overlaying_lines ( const shell& made, stock::list < stock::text >
 
 	}
 
+	if ( share < 1.0f )
+		drawing.add ( ", 3D at " ).number ( static_cast < int64_t > ( stock::round ( share * 100.0f ) ) ).letter ( '%' );
+
 	holding.number ( seen.entities ).add ( seen.entities == 1 ? " entity, " : " entities, " );
 	profiling_bytes ( holding, seen.memory );
 	out.push ( rate.take ( ) );
@@ -108,7 +111,7 @@ void workshop::overlaying_draw ( const shell& made, graphics::canvas& paint, flo
 	const float system [ 4 ] = { 0.62f, 0.8f, 1.0f, 1.0f };
 
 	style.size = made.look.text;
-	overlaying_lines ( made, lines );
+	overlaying_lines ( made, paint.smallest, lines );
 
 	for ( const stock::text& one : lines ) {
 

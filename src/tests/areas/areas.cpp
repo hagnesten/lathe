@@ -349,6 +349,7 @@
 #include "tests/rows_tests/rows_tests.h"
 #include "tests/ruling_tests/ruling_tests.h"
 #include "tests/saving_tests/saving_tests.h"
+#include "tests/scaling_tests/scaling_tests.h"
 #include "tests/scene_tests/scene_tests.h"
 #include "tests/scenes_tests/scenes_tests.h"
 #include "tests/schedule_tests/schedule_tests.h"
@@ -855,6 +856,7 @@ void tests::areas_add ( suite& into ) {
 	rows_tests ( into );
 	ruling_tests ( into );
 	saving_tests ( into );
+	scaling_tests ( into );
 	scene_tests ( into );
 	scenes_tests ( into );
 	schedule_tests ( into );

@@ -295,6 +295,16 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::resolution_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::resolution_3d, scale, .least = 0.25, .most = 1.0, .tip = "Share of the picture's width and height that 3D is drawn at before it is enlarged; with a rate, the most of it" ),
+		ROWS_FIELD ( lathe::resolution_3d, least, .least = 0.25, .most = 1.0, .tip = "The smallest share a rate may bring it down to" ),
+		ROWS_FIELD ( lathe::resolution_3d, rate, .least = 0.0, .most = 1000.0, .tip = "Frames a second the graphics card should keep up with; the scale moves to hold it. 0 keeps the scale" ),
+		ROWS_FIELD ( lathe::resolution_3d, sharp, .least = 0.0, .most = 1.0, .tip = "How much edges are sharpened when the picture is enlarged" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::crease_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::crease_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much corners and creases darken in the light of the sky; 1 is what they really lose, 0 is off" ),

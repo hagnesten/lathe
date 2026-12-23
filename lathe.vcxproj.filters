@@ -1450,6 +1450,9 @@
     <Filter Include="src\graphics\encoding">
       <UniqueIdentifier>{4B13880D-6B93-2761-8167-6298C7B66993}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\enlarging">
+      <UniqueIdentifier>{AA860462-E30F-6682-42A5-5193D2AEF6A2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\exposure">
       <UniqueIdentifier>{F79B7FB5-4CEC-DFF2-267D-8FE4878A35EC}</UniqueIdentifier>
     </Filter>
@@ -1560,6 +1563,9 @@
     </Filter>
     <Filter Include="src\graphics\sampling">
       <UniqueIdentifier>{DF9B5939-581E-1BA6-EE50-BFE18F1E9D7F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\scaling">
+      <UniqueIdentifier>{B011A9B2-DADD-2BEF-F50F-F4676BE1F5EF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
@@ -5434,6 +5440,9 @@
     <Filter Include="src\tests\saving_tests">
       <UniqueIdentifier>{4FA70F01-1D91-0D4F-EEE6-52DA0526604F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\scaling_tests">
+      <UniqueIdentifier>{BD63DA78-5D1B-404A-25AF-E120ACE5501B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\scene_tests">
       <UniqueIdentifier>{01A71A7D-6FBA-3F45-B731-326DB9AD3115}</UniqueIdentifier>
     </Filter>
@@ -8103,6 +8112,9 @@
     <ClCompile Include="src\graphics\encoding\encoding.cpp">
       <Filter>src\graphics\encoding</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\enlarging\enlarging.cpp">
+      <Filter>src\graphics\enlarging</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\exposure\exposure.cpp">
       <Filter>src\graphics\exposure</Filter>
     </ClCompile>
@@ -8213,6 +8225,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\sampling\sampling.cpp">
       <Filter>src\graphics\sampling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\scaling\scaling.cpp">
+      <Filter>src\graphics\scaling</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
@@ -11658,6 +11673,9 @@
     <ClCompile Include="src\tests\saving_tests\saving_tests.cpp">
       <Filter>src\tests\saving_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\scaling_tests\scaling_tests.cpp">
+      <Filter>src\tests\scaling_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp">
       <Filter>src\tests\scene_tests</Filter>
     </ClCompile>
@@ -14291,6 +14309,9 @@
     <ClInclude Include="src\graphics\encoding\encoding.h">
       <Filter>src\graphics\encoding</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\enlarging\enlarging.h">
+      <Filter>src\graphics\enlarging</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\exposure\exposure.h">
       <Filter>src\graphics\exposure</Filter>
     </ClInclude>
@@ -14401,6 +14422,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\sampling\sampling.h">
       <Filter>src\graphics\sampling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\scaling\scaling.h">
+      <Filter>src\graphics\scaling</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>
@@ -17956,6 +17980,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\saving_tests\saving_tests.h">
       <Filter>src\tests\saving_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\scaling_tests\scaling_tests.h">
+      <Filter>src\tests\scaling_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\scene_tests\scene_tests.h">
       <Filter>src\tests\scene_tests</Filter>

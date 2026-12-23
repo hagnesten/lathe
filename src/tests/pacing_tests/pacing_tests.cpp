@@ -56,7 +56,7 @@ void tests::pacing_game_view_sets_stats_and_rate ( check& report ) {
 
 	}
 
-	workshop::overlaying_lines ( made, lines );
+	workshop::overlaying_lines ( made, 1.0f, lines );
 	report.expect ( lines.count ( ) >= 5 && lines [ 0 ] == "60 fps  (cap 144)  (stopped)" && lines [ 1 ] == "16.6 ms a frame, slowest 21.3 ms" && lines [ 4 ].starts ( "12 entities" ), "the stats read the rate, the frame times and the entities from the profiler's frames" );
 
 }

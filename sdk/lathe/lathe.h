@@ -549,6 +549,15 @@ namespace lathe {
 
 	};
 
+	struct resolution_3d {
+
+		float scale = 1.0f;
+		float least = 0.5f;
+		float rate = 0.0f;
+		float sharp = 0.25f;
+
+	};
+
 	struct lens_3d {
 
 		float bend = 0.0f;

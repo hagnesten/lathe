@@ -7,7 +7,7 @@
 
 static_assert ( GPU_TIMING_SLOTS == GPU_FRAMES_IN_FLIGHT );
 
-bool gpu::timing_want ( device on, bool wanted, stock::text& why ) {
+bool gpu::timing_want ( device on, bool wanted, stock::text& why, timing_asker by ) {
 
 	device_record* record = device_find ( on );
 
@@ -23,7 +23,8 @@ bool gpu::timing_want ( device on, bool wanted, stock::text& why ) {
 
 	if ( !wanted ) {
 
-		state.wanted = false;
+		state.askers &= ~static_cast < uint32_t > ( by );
+		state.wanted = state.askers != 0;
 
 		return true;
 
@@ -39,6 +40,7 @@ bool gpu::timing_want ( device on, bool wanted, stock::text& why ) {
 
 	} else {
 
+		state.askers |= static_cast < uint32_t > ( by );
 		state.wanted = true;
 		state.usable = true;
 		state.note = stock::text ( );
@@ -47,6 +49,7 @@ bool gpu::timing_want ( device on, bool wanted, stock::text& why ) {
 
 	}
 
+	state.askers = 0;
 	state.wanted = false;
 	state.usable = false;
 	why = state.note;
@@ -144,6 +147,14 @@ bool gpu::timing_take ( device on, timing_frame& out ) {
 	record->timing.fresh = false;
 
 	return true;
+
+}
+
+const gpu::timing_frame* gpu::timing_last ( device on ) {
+
+	device_record* record = device_find ( on );
+
+	return record && record->timing.done.frame > 0 ? &record->timing.done : nullptr;
 
 }
 

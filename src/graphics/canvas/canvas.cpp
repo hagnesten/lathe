@@ -1,4 +1,6 @@
 #include "graphics/canvas/canvas.h"
+#include "gpu/frames/frames.h"
+#include "gpu/timing/timing.h"
 #include "graphics/shadows/shadows.h"
 #include "graphics/skies/skies.h"
 #include "gpu/drawing/drawing.h"
@@ -134,6 +136,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
 	paint.scene_count = 0;
+	paint.smallest = 1.0f;
 	paint.layers.clear ( );
 	paint.frame++;
 	canvas_targets_settle ( paint, false );
@@ -837,21 +840,68 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 
 }
 
+float graphics::canvas_sized ( canvas& paint, const scene_view& view ) {
+
+	if ( view.scaling.rate <= 0.0f )
+		return scaling_of ( view.scaling, 0 );
+
+	int32_t at = 0;
+
+	while ( at < paint.scalings.count ( ) && paint.scalings [ at ].camera != view.camera )
+		at++;
+
+	if ( at == paint.scalings.count ( ) ) {
+
+		scaling_eye made;
+
+		made.camera = view.camera;
+		paint.scalings.push ( made );
+
+	}
+
+	scaling_eye& eye = paint.scalings [ at ];
+
+	eye.used = paint.frame;
+
+	if ( !paint.timed ) {
+
+		stock::text why;
+
+		paint.timed = true;
+		gpu::timing_want ( paint.on, true, why, gpu::timing_asker::SCALING );
+
+	}
+
+	const gpu::timing_frame* timed = gpu::timing_last ( paint.on );
+
+	if ( timed && scaling_step ( eye, view.scaling, timed->frame, scaling_spent ( *timed ) ) )
+		eye.changed = gpu::frame_number ( paint.on );
+
+	return scaling_of ( view.scaling, eye.steps );
+
+}
 bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height ) {
 
 	float scale = canvas_scale ( paint );
 	int32_t across = view.post.anti_aliasing == POST_SUPERSAMPLE ? 2 : 1;
-	int32_t pixels_wide = static_cast < int32_t > ( stock::round ( width * scale ) ) * across;
-	int32_t pixels_high = static_cast < int32_t > ( stock::round ( height * scale ) ) * across;
+	int32_t shown_wide = static_cast < int32_t > ( stock::round ( width * scale ) );
+	int32_t shown_high = static_cast < int32_t > ( stock::round ( height * scale ) );
 	int32_t samples = sampling_fit ( paint.on, sampling_of ( view.post.anti_aliasing ) );
 
-	if ( pixels_wide <= 0 || pixels_high <= 0 )
+	if ( shown_wide <= 0 || shown_high <= 0 )
 		return false;
+
+	float share = canvas_sized ( paint, view ) * static_cast < float > ( across );
+	int32_t pixels_wide = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_wide ) * share ) ), 1 );
+	int32_t pixels_high = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_high ) * share ) ), 1 );
+	bool small = share < 1.0f;
+
+	paint.smallest = stock::min ( paint.smallest, share );
 
 	if ( !canvas_scenes_start ( paint, samples ) )
 		return false;
 
-	int32_t target = canvas_target ( paint, pixels_wide, pixels_high, samples );
+	int32_t target = canvas_target ( paint, pixels_wide, pixels_high, samples, small ? shown_wide : 0, small ? shown_high : 0 );
 
 	if ( target < 0 )
 		return false;
@@ -863,19 +913,27 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 	request.view = view;
 	request.target = target;
-	canvas_sprite ( paint, paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
+	canvas_sprite ( paint, small ? paint.targets [ target ].shown : paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
 
 	return true;
 
 }
 
-int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples ) {
+int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples, int32_t shown_width, int32_t shown_height ) {
+
+	int32_t oldest = -1;
 
 	for ( int32_t i = 0; i < paint.targets.count ( ); i++ ) {
 
 		scene_target& one = paint.targets [ i ];
 
-		if ( one.taken || one.width != width || one.height != height || one.samples != samples )
+		if ( one.taken )
+			continue;
+
+		if ( oldest < 0 || one.used < paint.targets [ oldest ].used )
+			oldest = i;
+
+		if ( one.width != width || one.height != height || one.samples != samples || one.shown_width != shown_width || one.shown_height != shown_height )
 			continue;
 
 		one.taken = true;
@@ -885,7 +943,9 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, 
 
 	}
 
-	if ( paint.targets.count ( ) >= CANVAS_TARGETS_MOST )
+	bool full = paint.targets.count ( ) >= CANVAS_TARGETS_MOST;
+
+	if ( full && oldest < 0 )
 		return -1;
 
 	gpu::texture_desc color;
@@ -913,8 +973,19 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, 
 	made.samples = samples;
 	made.width = width;
 	made.height = height;
+	made.shown_width = shown_width;
+	made.shown_height = shown_height;
 	made.used = paint.frame;
 	made.taken = true;
+
+	if ( shown_width > 0 ) {
+
+		color.width = shown_width;
+		color.height = shown_height;
+		color.name = "scene shown";
+		made.shown = gpu::texture_make ( paint.on, color );
+
+	}
 
 	if ( samples > 1 ) {
 
@@ -925,11 +996,20 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, 
 
 	}
 
-	if ( !made.color.value || !made.light.value || !made.depth.value || ( samples > 1 && !made.drawn_set.value ) ) {
+	if ( !made.color.value || ( shown_width > 0 && !made.shown.value ) || !made.light.value || !made.depth.value || ( samples > 1 && !made.drawn_set.value ) ) {
 
 		canvas_target_drop ( paint, made );
 
 		return -1;
+
+	}
+
+	if ( full ) {
+
+		canvas_target_end ( paint, paint.targets [ oldest ] );
+		paint.targets [ oldest ] = made;
+
+		return oldest;
 
 	}
 
@@ -944,6 +1024,7 @@ void graphics::canvas_target_drop ( canvas& paint, const scene_target& target ) 
 	gpu::bind_set_destroy ( paint.on, target.drawn_set );
 	gpu::texture_destroy ( paint.on, target.drawn );
 	gpu::texture_destroy ( paint.on, target.color );
+	gpu::texture_destroy ( paint.on, target.shown );
 	gpu::texture_destroy ( paint.on, target.light );
 	gpu::texture_destroy ( paint.on, target.depth );
 
@@ -1074,6 +1155,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		if ( fine && ( !request.view.over_items.empty ( ) || !request.view.over_lines.empty ( ) ) )
 			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.view_projection, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
+
+		if ( fine && target.shown.value )
+			fine = enlarging_draw ( paint.post, list, target.color, target.shown, request.view.scaling.sharp );
 
 	}
 
@@ -1545,6 +1629,31 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 
 }
 
+void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
+
+	sprites_forget ( paint.sprites, target.color );
+	sprites_forget ( paint.sprites, target.shown );
+
+	if ( paint.lights_ready ) {
+
+		sprites_forget ( paint.multiply, target.light );
+		beams_forget ( paint.beams, target.color );
+		beams_forget ( paint.beams, target.shown );
+
+	}
+
+	canvas_target_drop ( paint, target );
+	post_chain_drop ( paint.post, target.chain );
+	behind_drop ( paint.behind, target.behind );
+	creases_drop ( paint.creases, target.creases );
+	focusing_drop ( paint.post, target.focus );
+	streaks_drop ( paint.on, target.motion );
+	mirrors_drop ( paint.behind, target.mirror );
+	exposure_around_drop ( paint.post, target.around );
+	grading_rows_drop ( paint.post, target.grading );
+
+}
+
 void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 	for ( int32_t i = paint.targets.count ( ) - 1; i >= 0; i-- ) {
@@ -1556,24 +1665,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		if ( !everything && paint.frame - one.used < CANVAS_TARGET_IDLE )
 			continue;
 
-		sprites_forget ( paint.sprites, one.color );
-
-		if ( paint.lights_ready ) {
-
-			sprites_forget ( paint.multiply, one.light );
-			beams_forget ( paint.beams, one.color );
-
-		}
-
-		canvas_target_drop ( paint, one );
-		post_chain_drop ( paint.post, one.chain );
-		behind_drop ( paint.behind, one.behind );
-		creases_drop ( paint.creases, one.creases );
-		focusing_drop ( paint.post, one.focus );
-		streaks_drop ( paint.on, one.motion );
-		mirrors_drop ( paint.behind, one.mirror );
-		exposure_around_drop ( paint.post, one.around );
-		grading_rows_drop ( paint.post, one.grading );
+		canvas_target_end ( paint, one );
 		paint.targets.remove ( i );
 
 	}
@@ -1595,6 +1687,19 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 		exposure_eye_drop ( paint.post, paint.eyes [ i ] );
 		paint.eyes.remove ( i );
+
+	}
+
+	for ( int32_t i = paint.scalings.count ( ) - 1; i >= 0; i-- )
+		if ( everything || paint.frame - paint.scalings [ i ].used >= CANVAS_TARGET_IDLE )
+			paint.scalings.remove ( i );
+
+	if ( paint.timed && paint.scalings.empty ( ) ) {
+
+		stock::text why;
+
+		paint.timed = false;
+		gpu::timing_want ( paint.on, false, why, gpu::timing_asker::SCALING );
 
 	}
 
