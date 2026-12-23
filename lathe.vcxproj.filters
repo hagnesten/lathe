@@ -2629,6 +2629,9 @@
     <Filter Include="src\os\devices\pads\generic">
       <UniqueIdentifier>{CC2A8427-FBE7-983C-02EA-B9D79682BB59}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\devices\pads\hid_pad">
+      <UniqueIdentifier>{7D9F2788-A8D5-95CB-BB3F-8725B407FC88}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\devices\pads\pad_hub">
       <UniqueIdentifier>{1B04B74A-2AA7-49E7-2285-A300B54B0554}</UniqueIdentifier>
     </Filter>
@@ -2886,6 +2889,9 @@
     </Filter>
     <Filter Include="src\os\windows\machine">
       <UniqueIdentifier>{C9CFF681-44EF-A752-700B-F57459273C4B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\pads">
+      <UniqueIdentifier>{CAC7F59E-C39A-514C-5960-53523A7FB23D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\present">
       <UniqueIdentifier>{19909BDD-760B-7591-6D6F-0CBC05F0D8F6}</UniqueIdentifier>
@@ -4749,6 +4755,9 @@
     </Filter>
     <Filter Include="src\tests\heights_tests">
       <UniqueIdentifier>{B54D65FD-2588-6C84-B7D8-1F6DA95727D9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\hid_pad_tests">
+      <UniqueIdentifier>{2F94A499-CCF4-6912-35AC-396C96246528}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\hiding_tests">
       <UniqueIdentifier>{8B201F60-3F2A-B86D-262D-356D7915BB39}</UniqueIdentifier>
@@ -8964,6 +8973,9 @@
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp">
       <Filter>src\os\devices\pads\generic</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\devices\pads\hid_pad\hid_pad.cpp">
+      <Filter>src\os\devices\pads\hid_pad</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\pads\pad_hub\pad_hub.cpp">
       <Filter>src\os\devices\pads\pad_hub</Filter>
     </ClCompile>
@@ -9161,6 +9173,9 @@
     </ClCompile>
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\windows\pads\pads.cpp">
+      <Filter>src\os\windows\pads</Filter>
     </ClCompile>
     <ClCompile Include="src\physics\breaking\shards\shards.cpp">
       <Filter>src\physics\breaking\shards</Filter>
@@ -10808,6 +10823,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\heights_tests\heights_tests.cpp">
       <Filter>src\tests\heights_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\hid_pad_tests\hid_pad_tests.cpp">
+      <Filter>src\tests\hid_pad_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp">
       <Filter>src\tests\hiding_tests</Filter>
@@ -14990,6 +15008,9 @@
     <ClInclude Include="src\os\devices\pads\generic\generic.h">
       <Filter>src\os\devices\pads\generic</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\devices\pads\hid_pad\hid_pad.h">
+      <Filter>src\os\devices\pads\hid_pad</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\devices\pads\pad_hub\pad_hub.h">
       <Filter>src\os\devices\pads\pad_hub</Filter>
     </ClInclude>
@@ -15214,6 +15235,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\machine\machine.h">
       <Filter>src\os\windows\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\pads\pads.h">
+      <Filter>src\os\windows\pads</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\present\present.h">
       <Filter>src\os\windows\present</Filter>
@@ -16933,6 +16957,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\heights_tests\heights_tests.h">
       <Filter>src\tests\heights_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\hid_pad_tests\hid_pad_tests.h">
+      <Filter>src\tests\hid_pad_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h">
       <Filter>src\tests\hiding_tests</Filter>

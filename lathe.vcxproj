@@ -789,6 +789,7 @@
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp" />
     <ClCompile Include="src\os\devices\pads\evdev\evdev.cpp" />
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp" />
+    <ClCompile Include="src\os\devices\pads\hid_pad\hid_pad.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_hub\pad_hub.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_layout\pad_layout.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_reader\pad_reader.cpp" />
@@ -855,6 +856,7 @@
     <ClCompile Include="src\os\window\window_peer\window_peer.cpp" />
     <ClCompile Include="src\os\window\window_xim_peer\window_xim_peer.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
+    <ClCompile Include="src\os\windows\pads\pads.cpp" />
     <ClCompile Include="src\physics\breaking\shards\shards.cpp" />
     <ClCompile Include="src\physics\collision\boxes\boxes.cpp" />
     <ClCompile Include="src\physics\collision\casting\casting.cpp" />
@@ -1404,6 +1406,7 @@
     <ClCompile Include="src\tests\heads_tests\heads_tests.cpp" />
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
     <ClCompile Include="src\tests\heights_tests\heights_tests.cpp" />
+    <ClCompile Include="src\tests\hid_pad_tests\hid_pad_tests.cpp" />
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp" />
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp" />
@@ -2799,6 +2802,7 @@
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h" />
     <ClInclude Include="src\os\devices\pads\evdev\evdev.h" />
     <ClInclude Include="src\os\devices\pads\generic\generic.h" />
+    <ClInclude Include="src\os\devices\pads\hid_pad\hid_pad.h" />
     <ClInclude Include="src\os\devices\pads\pad_hub\pad_hub.h" />
     <ClInclude Include="src\os\devices\pads\pad_layout\pad_layout.h" />
     <ClInclude Include="src\os\devices\pads\pad_reader\pad_reader.h" />
@@ -2874,6 +2878,7 @@
     <ClInclude Include="src\os\windows\ime\ime.h" />
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
     <ClInclude Include="src\os\windows\machine\machine.h" />
+    <ClInclude Include="src\os\windows\pads\pads.h" />
     <ClInclude Include="src\os\windows\present\present.h" />
     <ClInclude Include="src\os\windows\runnable\runnable.h" />
     <ClInclude Include="src\os\windows\sockets\sockets.h" />
@@ -3447,6 +3452,7 @@
     <ClInclude Include="src\tests\heads_tests\heads_tests.h" />
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />
     <ClInclude Include="src\tests\heights_tests\heights_tests.h" />
+    <ClInclude Include="src\tests\hid_pad_tests\hid_pad_tests.h" />
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\holding_tests\holding_tests.h" />

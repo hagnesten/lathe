@@ -1,6 +1,8 @@
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "os/process/library/library.h"
 #include "os/linux/pads/pads.h"
+#include "os/windows/pads/pads.h"
+#include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 
 bool os::pads_start ( pad_hub& hub ) {
@@ -270,19 +272,74 @@ bool os::pad_went_down ( const pad_seat& seat, pad_button which ) {
 
 bool os::pads_devices_start ( pad_hub& hub ) {
 
-	return false;
+	hub.devices = stock::create < pad_devices > ( stock::memory_tag::INPUT );
+
+	return hub.devices != nullptr;
 
 }
 
 void os::pads_devices_stop ( pad_hub& hub ) {
 
+	if ( !hub.devices )
+		return;
+
+	while ( !hub.devices->open.empty ( ) )
+		win32_pad_close ( hub, hub.devices->open.count ( ) - 1 );
+
+	stock::destroy ( hub.devices );
+	hub.devices = nullptr;
+
 }
 
 void os::pads_devices_poll ( pad_hub& hub, int64_t now ) {
 
+	if ( !hub.devices )
+		return;
+
+	pad_devices& devices = *hub.devices;
+
+	if ( !devices.searched_once || now - devices.searched >= PAD_HUB_SEARCH_EVERY )
+		win32_pad_search ( hub, now );
+
+	for ( int32_t i = devices.open.count ( ) - 1; i >= 0; i-- ) {
+
+		pad_device& device = *devices.open [ i ];
+		pad_seat& seat = *pads_seat_for ( hub, device.source );
+
+		if ( seat.rumbling && now >= seat.rumble_until )
+			seat.rumbling = !pads_devices_rumble ( hub, seat, 0.0f, 0.0f, 0 );
+
+		win32_pad_send ( device );
+
+		if ( win32_pad_read ( hub, i ) )
+			continue;
+
+		seat = pad_seat ( );
+		pads_report ( hub, seat, clock_now ( ) );
+		hub.changes++;
+		win32_pad_close ( hub, i );
+
+	}
+
 }
 
 bool os::pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float high, int64_t lasting ) {
+
+	if ( !hub.devices )
+		return false;
+
+	for ( pad_device* device : hub.devices->open ) {
+
+		if ( device->source != seat.source )
+			continue;
+
+		device->low = low;
+		device->high = high;
+		device->shaken = true;
+
+		return true;
+
+	}
 
 	return false;
 

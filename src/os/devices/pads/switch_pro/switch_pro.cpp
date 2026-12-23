@@ -1,5 +1,6 @@
 #include "os/devices/pads/switch_pro/switch_pro.h"
 #include "stock/essentials/endian/endian.h"
+#include "stock/memory/bytes/bytes.h"
 
 bool os::switch_is_pad ( uint16_t vendor, uint16_t product ) {
 
@@ -72,6 +73,20 @@ float os::switch_stick_axis ( int32_t value, int32_t center, int32_t below, int3
 		moved = static_cast < float > ( value - center ) / static_cast < float > ( above );
 
 	return moved < -1.0f ? -1.0f : moved > 1.0f ? 1.0f : moved;
+
+}
+
+void os::switch_ask ( uint8_t number, uint8_t what, uint8_t argument, uint8_t ( &out ) [ SWITCH_ASK_SIZE ] ) {
+
+	const uint8_t still [ 4 ] = { 0x00, 0x01, 0x40, 0x40 };
+
+	stock::bytes_zero ( out, SWITCH_ASK_SIZE );
+	out [ 0 ] = SWITCH_ASK_REPORT;
+	out [ 1 ] = number & 15;
+	stock::bytes_copy ( out + 2, still, 4 );
+	stock::bytes_copy ( out + 6, still, 4 );
+	out [ 10 ] = what;
+	out [ 11 ] = argument;
 
 }
 

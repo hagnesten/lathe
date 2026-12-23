@@ -795,6 +795,7 @@ SOURCES = \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
 	src/os/devices/pads/evdev/evdev.cpp \
 	src/os/devices/pads/generic/generic.cpp \
+	src/os/devices/pads/hid_pad/hid_pad.cpp \
 	src/os/devices/pads/pad_hub/pad_hub.cpp \
 	src/os/devices/pads/pad_layout/pad_layout.cpp \
 	src/os/devices/pads/pad_reader/pad_reader.cpp \
@@ -1436,6 +1437,7 @@ SOURCES = \
 	src/tests/heads_tests/heads_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
 	src/tests/heights_tests/heights_tests.cpp \
+	src/tests/hid_pad_tests/hid_pad_tests.cpp \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/holding_tests/holding_tests.cpp \
@@ -2831,6 +2833,7 @@ HEADERS = \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
 	src/os/devices/pads/evdev/evdev.h \
 	src/os/devices/pads/generic/generic.h \
+	src/os/devices/pads/hid_pad/hid_pad.h \
 	src/os/devices/pads/pad_hub/pad_hub.h \
 	src/os/devices/pads/pad_layout/pad_layout.h \
 	src/os/devices/pads/pad_reader/pad_reader.h \
@@ -3492,6 +3495,7 @@ HEADERS = \
 	src/tests/heads_tests/heads_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
 	src/tests/heights_tests/heights_tests.h \
+	src/tests/hid_pad_tests/hid_pad_tests.h \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/holding_tests/holding_tests.h \
