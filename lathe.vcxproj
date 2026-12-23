@@ -517,6 +517,7 @@
     <ClCompile Include="src\graphics\standing\standing.cpp" />
     <ClCompile Include="src\graphics\steadying\steadying.cpp" />
     <ClCompile Include="src\graphics\streaks\streaks.cpp" />
+    <ClCompile Include="src\graphics\surrounds\surrounds.cpp" />
     <ClCompile Include="src\graphics\turning\turning.cpp" />
     <ClCompile Include="src\graphics\wind\wind.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
@@ -1064,6 +1065,7 @@
     <ClCompile Include="src\play\striding\striding.cpp" />
     <ClCompile Include="src\play\surface_lines\surface_lines.cpp" />
     <ClCompile Include="src\play\surfacing\surfacing.cpp" />
+    <ClCompile Include="src\play\surrounding\surrounding.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\take_lines\take_lines.cpp" />
     <ClCompile Include="src\play\taking\taking.cpp" />
@@ -1755,6 +1757,7 @@
     <ClCompile Include="src\tests\surfaces_tests\surfaces_tests.cpp" />
     <ClCompile Include="src\tests\surfacing_tests\surfacing_tests.cpp" />
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp" />
+    <ClCompile Include="src\tests\surrounds_tests\surrounds_tests.cpp" />
     <ClCompile Include="src\tests\swatches_tests\swatches_tests.cpp" />
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp" />
     <ClCompile Include="src\tests\switching_tests\switching_tests.cpp" />
@@ -2630,6 +2633,7 @@
     <ClInclude Include="src\graphics\standing\standing.h" />
     <ClInclude Include="src\graphics\steadying\steadying.h" />
     <ClInclude Include="src\graphics\streaks\streaks.h" />
+    <ClInclude Include="src\graphics\surrounds\surrounds.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />
     <ClInclude Include="src\graphics\wind\wind.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
@@ -3198,6 +3202,7 @@
     <ClInclude Include="src\play\striding\striding.h" />
     <ClInclude Include="src\play\surface_lines\surface_lines.h" />
     <ClInclude Include="src\play\surfacing\surfacing.h" />
+    <ClInclude Include="src\play\surrounding\surrounding.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\take_lines\take_lines.h" />
     <ClInclude Include="src\play\taking\taking.h" />
@@ -3905,6 +3910,7 @@
     <ClInclude Include="src\tests\surfaces_tests\surfaces_tests.h" />
     <ClInclude Include="src\tests\surfacing_tests\surfacing_tests.h" />
     <ClInclude Include="src\tests\surround_tests\surround_tests.h" />
+    <ClInclude Include="src\tests\surrounds_tests\surrounds_tests.h" />
     <ClInclude Include="src\tests\swatches_tests\swatches_tests.h" />
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h" />
     <ClInclude Include="src\tests\switching_tests\switching_tests.h" />

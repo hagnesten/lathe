@@ -21,6 +21,7 @@ namespace graphics {
 		bool decals = false;
 		bool mixed = false;
 		bool surfaces = false;
+		bool surrounds = false;
 		bool reliefs = false;
 		bool trails = false;
 		bool lights = false;

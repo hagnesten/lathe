@@ -801,6 +801,24 @@ Smooth surfaces mirror the sky. Add a `mirror_3d` to the camera's entity and the
 
 A reflection is found in the camera's own picture, so only what the camera sees can be mirrored, by its near side. A surface partly hidden behind something else is taken to go on behind it; what is off the picture gives way to the sky, and reflections fade toward the picture's edges for that reason. Rougher surfaces blur what they mirror, more so the farther away it is. The light comes from the frame before, moved with the camera; a first frame, or the first after a cut to another camera, is drawn twice to have it. A clear coat mirrors only the sky.
 
+### Rooms that light and mirror
+
+Without more, the sky lights and is mirrored by everything, indoors too. A `surround_3d` in the middle of a room changes that: the scene is drawn once from where it stands, all around, and what is inside its box is lit by those walls and mirrors them.
+
+| Field | What it does |
+| --- | --- |
+| `size` | Width, height and depth of the room in meters. Mirrored walls sit where the box ends, so make it fit them |
+| `soft` | Meters inside the edge over which it takes over from what is outside |
+| `strength` | How far mirrors show the room, from 0 to 1 |
+| `light` | How far the room lights what is inside, from 0 to 1 |
+| `bounces` | How often light goes on from wall to wall, up to 8 |
+| `live` | Looks around again all the time |
+
+It looks from its own place, so stand it in the open and not inside a table. Its box turns and scales with it. Where boxes overlap, the smaller one goes first, and its soft edge shows the larger one behind it. Light through a window comes in as the window's own bright patch, and with it a red carpet tints the wall above it.
+
+The first look is taken whole before the first frame. After that it looks again when a light, the sky or a mesh that stands still changes, and while the game is stopped also when anything else does: one of six ways each frame, so three rounds, the usual two bounces, take 18 frames. With `live` it never stops, and moving things show in mirrors a few frames late. The sixteen nearest to a camera are used. Flat cameras have none.
+
+`entity_create_3d kind=surround`, or Surround in the Create menu, makes one ten meters wide; selecting it shows its box in the scene view.
 ### Real light units
 
 A light's `intensity` is a share of full white unless its `unit` says otherwise. With a real unit it is measured the way lamps are sold and light meters read, it fades with the square of the distance, and the camera decides how bright that looks.

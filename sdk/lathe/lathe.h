@@ -3045,6 +3045,18 @@ namespace lathe {
 
 	};
 
+	struct surround_3d {
+
+		vector3 size = { 10.0f, 4.0f, 10.0f };
+		float soft = 0.5f;
+		float strength = 1.0f;
+		float light = 1.0f;
+		uint32_t bounces = 2;
+		bool live = false;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct finish_3d {
 
 		text paint;

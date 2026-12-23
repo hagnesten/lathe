@@ -80,7 +80,7 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 	}
 
 	if ( !fine && why.empty ( ) )
-		why = paint.problem.empty ( ) ? stock::text ( "the frame could not be drawn" ) : paint.problem;
+		why = !paint.problem.empty ( ) ? paint.problem : !paint.meshes.problem.empty ( ) ? paint.meshes.problem : stock::text ( "the frame could not be drawn" );
 
 	canvas_stop ( paint );
 	gpu::texture_destroy ( on, target );

@@ -58,6 +58,8 @@ namespace graphics {
 		flare_screen flare;
 		haze_scene haze;
 		double moved_over = 0.0;
+		bool running = false;
+		stock::list < surround_item > surrounds;
 		stock::list < mesh_line > lines;
 		mesh_light over_light;
 		stock::list < mesh_item > over_items;

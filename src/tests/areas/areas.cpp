@@ -439,6 +439,7 @@
 #include "tests/surfaces_tests/surfaces_tests.h"
 #include "tests/surfacing_tests/surfacing_tests.h"
 #include "tests/surround_tests/surround_tests.h"
+#include "tests/surrounds_tests/surrounds_tests.h"
 #include "tests/swatches_tests/swatches_tests.h"
 #include "tests/swaying_tests/swaying_tests.h"
 #include "tests/switching_tests/switching_tests.h"
@@ -961,6 +962,7 @@ void tests::areas_add ( suite& into ) {
 	surfaces_tests ( into );
 	surfacing_tests ( into );
 	surround_tests ( into );
+	surrounds_tests ( into );
 	swatches_tests ( into );
 	swaying_tests ( into );
 	switching_tests ( into );

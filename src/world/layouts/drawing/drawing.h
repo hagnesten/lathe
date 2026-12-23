@@ -332,6 +332,19 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::surround_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::surround_3d, size, .least = 0.0, .tip = "Width, height and depth in meters of the room it mirrors and lights; make it fit the walls" ),
+		ROWS_FIELD ( lathe::surround_3d, soft, .least = 0.0, .tip = "Meters inside its edge over which it takes over from what is outside" ),
+		ROWS_FIELD ( lathe::surround_3d, strength, .least = 0.0, .most = 1.0, .tip = "How far mirrors inside show the room in place of the sky" ),
+		ROWS_FIELD ( lathe::surround_3d, light, .least = 0.0, .most = 1.0, .tip = "How far the room lights what is inside in place of the sky" ),
+		ROWS_FIELD ( lathe::surround_3d, bounces, .least = 0.0, .most = 8.0, .tip = "How often light goes on from wall to wall" ),
+		ROWS_FIELD ( lathe::surround_3d, live, .tip = "Looks around again all the time, a sixth each frame, so moving things show; otherwise only when lights change" ),
+		ROWS_FIELD ( lathe::surround_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::mist_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::mist_3d, shape, .names = rows_names < lathe::mist_3d_shape > ( ), .tip = "What the mist fills" ),

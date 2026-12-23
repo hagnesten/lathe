@@ -10,6 +10,7 @@
 #include "play/filtering/filtering.h"
 #include "play/flaring/flaring.h"
 #include "play/hazing/hazing.h"
+#include "play/surrounding/surrounding.h"
 #include "graphics/focusing/focusing.h"
 #include "play/photometry/photometry.h"
 #include "world/cells/cells.h"
@@ -913,6 +914,16 @@ uint64_t play::drawing_game ( graphics::scene_keep& kept ) {
 
 }
 
+void play::drawing_apart ( uint64_t game, graphics::scene_view& out ) {
+
+	for ( graphics::mesh_lamp& lamp : out.light.lamps )
+		lamp.key = stock::hash_bytes ( &lamp.key, sizeof ( lamp.key ), game );
+
+	for ( graphics::surround_item& room : out.surrounds )
+		room.id = stock::hash_bytes ( &room.id, sizeof ( room.id ), game );
+
+}
+
 void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept, graphics::scene_view& out ) {
 
 	uint64_t game = drawing_game ( kept );
@@ -949,8 +960,12 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	filtering_gather ( in, eye, out.filters );
 	flaring_gather ( in, eye, out.flares, out.flare );
 	hazing_gather ( in, eye, static_cast < double > ( out.light.time ), out.haze );
+	surrounding_gather ( in, eye, out.surrounds );
+	drawing_apart ( game, out );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );
+
+	out.running = world::cells_resource ( in, in.types.tick, clock ) && clock.number > 0;
 
 	if ( in.last && ( eye.post.motion.shutter > 0.0f || eye.post.anti_aliasing == POST_TEMPORAL ) && world::cells_resource ( in, in.types.tick, clock ) ) {
 

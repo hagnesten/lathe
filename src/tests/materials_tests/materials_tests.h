@@ -39,6 +39,9 @@ namespace tests {
 		stock::list < graphics::decal_item > decals;
 		stock::list < graphics::filter_item > filters;
 		graphics::haze_scene haze;
+		stock::list < graphics::surround_item > surrounds;
+		bool running = false;
+		int64_t surrounds_drawn = 0;
 		stock::list < graphics::flare_item > flares;
 		graphics::flare_screen flare;
 		stock::list < graphics::ribbon_point > ribbons;

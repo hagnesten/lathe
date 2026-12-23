@@ -75,7 +75,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	const int32_t kinds [ 16 ] = { in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
+	const int32_t kinds [ 17 ] = { in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
 
 	for ( int32_t kind : kinds )
 		if ( world::world_has ( in, one, kind ) )
@@ -573,6 +573,23 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 
 		}
 
+		lathe::surround_3d around;
+
+		if ( world::cells_read ( in, one, in.types.surround_3d, around ) ) {
+
+			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
+
+			if ( chosen.valid ( ) && chosen == one ) {
+
+				world::placed_transform box = placed;
+
+				box.scale = { placed.scale.x * around.size.x, placed.scale.y * around.size.y, placed.scale.z * around.size.z };
+				views_space_box ( box, 0.0f, eye, color, out );
+
+			}
+
+		}
+
 		lathe::zone_3d zone;
 
 		if ( world::cells_read ( in, one, in.types.zone_3d, zone ) ) {
@@ -736,6 +753,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::sloshing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::trailing_gather ( open, origin, LATHE_LAYERS_ALL, view.ribbons, view.items );
 		play::plotting_gather ( open, origin, LATHE_LAYERS_ALL, play::drawing_game ( made.space_kept ), view.shaped, view.items );
+		play::drawing_apart ( play::drawing_game ( made.space_kept ), view );
 		play::finishing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::rope_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::drape_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );

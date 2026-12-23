@@ -131,6 +131,8 @@ namespace play {
 
 	uint64_t drawing_game ( graphics::scene_keep& kept );
 
+	void drawing_apart ( uint64_t game, graphics::scene_view& out );
+
 	void drawing_view_fill ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept, graphics::scene_view& out );
 
 	void drawing_item_place ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& item );

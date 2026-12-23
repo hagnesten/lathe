@@ -112,7 +112,9 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 	out.surfaces = out.surfaces || nearby;
 
-	if ( out.surfaces && !out.samples.empty ( ) && out.samples.find ( 1 ) < 0 )
+	out.surrounds = out.surrounds || readying_holds ( in, in.types.surround_3d );
+
+	if ( ( out.surfaces || out.surrounds ) && !out.samples.empty ( ) && out.samples.find ( 1 ) < 0 )
 		out.samples.push ( 1 );
 
 	out.liquids = out.liquids || readying_holds ( in, in.types.liquid_3d );
@@ -135,6 +137,7 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 
 	out.liquids = out.liquids || words.find ( " liquid_3d" ) >= 0;
 	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " filter_3d" ) >= 0 || words.find ( " flare_3d" ) >= 0 || words.find ( " beam_3d" ) >= 0 || words.find ( " mist_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0;
+	out.surrounds = out.surrounds || words.find ( " surround_3d" ) >= 0;
 	out.decals = out.decals || words.find ( " decal_3d" ) >= 0;
 	out.reliefs = out.reliefs || words.find ( " sprite_3d" ) >= 0;
 	out.trails = out.trails || words.find ( " trail_3d" ) >= 0;

@@ -1672,6 +1672,9 @@
     <Filter Include="src\graphics\streaks">
       <UniqueIdentifier>{476FAF2D-D608-A1CA-E10E-90AF558E6AC0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\surrounds">
+      <UniqueIdentifier>{6FDCD5FC-4BA3-DD93-F328-68BDED85F997}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
     </Filter>
@@ -3582,6 +3585,9 @@
     </Filter>
     <Filter Include="src\play\surfacing">
       <UniqueIdentifier>{E2BBEB45-F7FB-A345-D2A0-4FD55283187A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\surrounding">
+      <UniqueIdentifier>{D053B772-CB66-5AC3-00F5-DF95BB8D93C5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\swaying">
       <UniqueIdentifier>{F84C9756-34CB-2D15-F010-176A3485C005}</UniqueIdentifier>
@@ -5814,6 +5820,9 @@
     </Filter>
     <Filter Include="src\tests\surround_tests">
       <UniqueIdentifier>{19B9E3FF-C606-5193-7719-2156C7067D80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\surrounds_tests">
+      <UniqueIdentifier>{CC056459-B870-D033-741D-6B598B2E667C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\swatches_tests">
       <UniqueIdentifier>{DC486110-39FE-9D4D-C2EC-2F54AE9DC6DA}</UniqueIdentifier>
@@ -8472,6 +8481,9 @@
     <ClCompile Include="src\graphics\streaks\streaks.cpp">
       <Filter>src\graphics\streaks</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\surrounds\surrounds.cpp">
+      <Filter>src\graphics\surrounds</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
     </ClCompile>
@@ -10112,6 +10124,9 @@
     </ClCompile>
     <ClCompile Include="src\play\surfacing\surfacing.cpp">
       <Filter>src\play\surfacing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\surrounding\surrounding.cpp">
+      <Filter>src\play\surrounding</Filter>
     </ClCompile>
     <ClCompile Include="src\play\swaying\swaying.cpp">
       <Filter>src\play\swaying</Filter>
@@ -12185,6 +12200,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp">
       <Filter>src\tests\surround_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\surrounds_tests\surrounds_tests.cpp">
+      <Filter>src\tests\surrounds_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\swatches_tests\swatches_tests.cpp">
       <Filter>src\tests\swatches_tests</Filter>
@@ -14807,6 +14825,9 @@
     <ClInclude Include="src\graphics\streaks\streaks.h">
       <Filter>src\graphics\streaks</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\surrounds\surrounds.h">
+      <Filter>src\graphics\surrounds</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>
     </ClInclude>
@@ -16510,6 +16531,9 @@
     </ClInclude>
     <ClInclude Include="src\play\surfacing\surfacing.h">
       <Filter>src\play\surfacing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\surrounding\surrounding.h">
+      <Filter>src\play\surrounding</Filter>
     </ClInclude>
     <ClInclude Include="src\play\swaying\swaying.h">
       <Filter>src\play\swaying</Filter>
@@ -18631,6 +18655,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\surround_tests\surround_tests.h">
       <Filter>src\tests\surround_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\surrounds_tests\surrounds_tests.h">
+      <Filter>src\tests\surrounds_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\swatches_tests\swatches_tests.h">
       <Filter>src\tests\swatches_tests</Filter>

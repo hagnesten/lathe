@@ -523,6 +523,7 @@ SOURCES = \
 	src/graphics/standing/standing.cpp \
 	src/graphics/steadying/steadying.cpp \
 	src/graphics/streaks/streaks.cpp \
+	src/graphics/surrounds/surrounds.cpp \
 	src/graphics/turning/turning.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
@@ -1098,6 +1099,7 @@ SOURCES = \
 	src/play/striding/striding.cpp \
 	src/play/surface_lines/surface_lines.cpp \
 	src/play/surfacing/surfacing.cpp \
+	src/play/surrounding/surrounding.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/take_lines/take_lines.cpp \
 	src/play/taking/taking.cpp \
@@ -1789,6 +1791,7 @@ SOURCES = \
 	src/tests/surfaces_tests/surfaces_tests.cpp \
 	src/tests/surfacing_tests/surfacing_tests.cpp \
 	src/tests/surround_tests/surround_tests.cpp \
+	src/tests/surrounds_tests/surrounds_tests.cpp \
 	src/tests/swatches_tests/swatches_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
 	src/tests/switching_tests/switching_tests.cpp \
@@ -2664,6 +2667,7 @@ HEADERS = \
 	src/graphics/standing/standing.h \
 	src/graphics/steadying/steadying.h \
 	src/graphics/streaks/streaks.h \
+	src/graphics/surrounds/surrounds.h \
 	src/graphics/turning/turning.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
@@ -3247,6 +3251,7 @@ HEADERS = \
 	src/play/striding/striding.h \
 	src/play/surface_lines/surface_lines.h \
 	src/play/surfacing/surfacing.h \
+	src/play/surrounding/surrounding.h \
 	src/play/swaying/swaying.h \
 	src/play/take_lines/take_lines.h \
 	src/play/taking/taking.h \
@@ -3954,6 +3959,7 @@ HEADERS = \
 	src/tests/surfaces_tests/surfaces_tests.h \
 	src/tests/surfacing_tests/surfacing_tests.h \
 	src/tests/surround_tests/surround_tests.h \
+	src/tests/surrounds_tests/surrounds_tests.h \
 	src/tests/swatches_tests/swatches_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \
 	src/tests/switching_tests/switching_tests.h \

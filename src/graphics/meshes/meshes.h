@@ -25,6 +25,7 @@
 #include "graphics/sights/sights.h"
 #include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
+#include "graphics/surrounds/surrounds.h"
 #include "graphics/batches/batches.h"
 #include "graphics/standing/standing.h"
 #include "graphics/skinning/skinning.h"
@@ -95,7 +96,7 @@
 #define MESH_LAMP_TILES 16
 #define MESH_LAMP_TILES_ACROSS 4
 #define MESH_LAMP_MATRICES_AT 48
-#define MESH_LIGHT_SOFT 112
+#define MESH_LIGHT_MORE 112
 #define MESH_LAMPS_AT 113
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
@@ -317,6 +318,7 @@ namespace graphics {
 		air_look air;
 		night_look night;
 		stock::list < mesh_lamp > lamps;
+		stock::list < surround_room > rooms;
 		fog_state fog;
 		int32_t output = MESH_OUTPUT_LIT;
 		float output_axis [ 4 ] = { 0.0f, 0.0f, -1.0f, 0.0f };
@@ -440,6 +442,9 @@ namespace graphics {
 		gpu::texture sky_rough;
 		air_painter air;
 		night_painter nights;
+		surround_shelf surrounds;
+		gpu::texture no_surrounds;
+		int32_t surrounds_binding = 0;
 		ribbon_drawer ribbons;
 		bool airy = false;
 		gpu::texture response;

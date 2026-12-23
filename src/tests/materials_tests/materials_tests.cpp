@@ -118,6 +118,9 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.flares = one.flares;
 	view.flare = one.flare;
 	view.haze = one.haze;
+	view.surrounds = one.surrounds;
+	view.running = one.running;
+	one.surrounds_drawn = paint.meshes.surrounds.drawn;
 	view.ribbons = one.ribbons;
 
 	if ( one.shaped_frames == 0 || one.frame <= one.shaped_frames )

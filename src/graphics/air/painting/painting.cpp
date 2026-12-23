@@ -124,24 +124,24 @@ constinit const char* const graphics::air_source =
 	"}\n"
 	"\n";
 
-bool graphics::air_brush_make ( air_painter& painter, const shade::result& vertex, const char* source, const char* entry, air_brush& out ) {
+bool graphics::air_brush_make ( gpu::device on, gpu::shader corners, const shade::result& vertex, const char* source, const char* entry, air_brush& out, stock::text& problem ) {
 
 	shade::result pixel;
 
-	if ( !shaders_compile ( source, entry, pixel, painter.problem ) )
+	if ( !shaders_compile ( source, entry, pixel, problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex.reflect, &pixel.reflect };
 	gpu::pipeline_desc desc;
 
-	out.pixel = shaders_make ( painter.on, pixel );
+	out.pixel = shaders_make ( on, pixel );
 	out.picture = shaders_binding ( pixel.reflect, "sky_panorama" );
 	out.filter = shaders_binding ( pixel.reflect, "sky_panorama_filter" );
 
-	if ( !out.pixel.value || !shaders_layouts ( painter.on, stages, 2, out.layouts ) )
+	if ( !out.pixel.value || !shaders_layouts ( on, stages, 2, out.layouts ) )
 		return false;
 
-	desc.vertex = painter.vertex;
+	desc.vertex = corners;
 	desc.pixel = out.pixel;
 	desc.layout_count = 2;
 	desc.layouts [ 0 ] = out.layouts [ 0 ];
@@ -151,10 +151,20 @@ bool graphics::air_brush_make ( air_painter& painter, const shade::result& verte
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = gpu::format::RGBA16_FLOAT;
 	desc.color_count = 1;
-	desc.name = "air";
-	out.pipeline = gpu::pipeline_make ( painter.on, desc );
+	desc.name = "panorama";
+	out.pipeline = gpu::pipeline_make ( on, desc );
 
 	return out.pipeline.value != 0;
+
+}
+
+void graphics::air_brush_end ( gpu::device on, const air_brush& which ) {
+
+	gpu::pipeline_destroy ( on, which.pipeline );
+	gpu::shader_destroy ( on, which.pixel );
+
+	for ( gpu::bind_layout one : which.layouts )
+		gpu::bind_layout_destroy ( on, one );
 
 }
 
@@ -180,7 +190,7 @@ bool graphics::air_begin ( air_painter& painter, gpu::device on ) {
 	bool fine = painter.vertex.value && painter.filter.value;
 
 	for ( int32_t i = 0; fine && i < AIR_BRUSHES; i++ )
-		fine = air_brush_make ( painter, vertex, source.get ( ), entries [ i ], painter.brushes [ i ] );
+		fine = air_brush_make ( on, painter.vertex, vertex, source.get ( ), entries [ i ], painter.brushes [ i ], painter.problem );
 
 	fine = fine && air_pictures_make ( painter );
 
@@ -266,15 +276,8 @@ void graphics::air_end ( air_painter& painter ) {
 	gpu::texture_destroy ( painter.on, painter.panorama );
 	gpu::texture_destroy ( painter.on, painter.rough );
 
-	for ( const air_brush& brush : painter.brushes ) {
-
-		gpu::pipeline_destroy ( painter.on, brush.pipeline );
-		gpu::shader_destroy ( painter.on, brush.pixel );
-
-		for ( gpu::bind_layout one : brush.layouts )
-			gpu::bind_layout_destroy ( painter.on, one );
-
-	}
+	for ( const air_brush& brush : painter.brushes )
+		air_brush_end ( painter.on, brush );
 
 	gpu::shader_destroy ( painter.on, painter.vertex );
 	gpu::sampler_destroy ( painter.on, painter.filter );
@@ -340,7 +343,16 @@ void graphics::air_lit_make ( const air_tables& from, const air_look& look, cons
 
 }
 
-bool graphics::air_brush_draw ( air_painter& painter, gpu::commands list, int32_t brush, gpu::view into, int32_t width, gpu::bind_set source, const float* knobs ) {
+void graphics::air_rough_knobs ( int32_t level, float* out ) {
+
+	float rough = stock::exp2 ( static_cast < float > ( level - AIR_ROUGH_LEVELS + 1 ) * 0.5f );
+
+	out [ 0 ] = rough * rough;
+	out [ 1 ] = static_cast < float > ( AIR_PANORAMA_WIDE * AIR_PANORAMA_WIDE / 2 ) / ( 4.0f * stock::pi_float );
+
+}
+
+bool graphics::air_brush_draw ( const air_brush& brush, gpu::commands list, gpu::view into, int32_t width, gpu::bind_set source, const float* knobs ) {
 
 	gpu::pass_desc pass;
 
@@ -349,7 +361,7 @@ bool graphics::air_brush_draw ( air_painter& painter, gpu::commands list, int32_
 	pass.color_count = 1;
 	pass.width = width;
 	pass.height = width / 2;
-	pass.name = "air";
+	pass.name = "panorama";
 
 	if ( !gpu::pass_begin ( list, pass ) )
 		return false;
@@ -357,7 +369,7 @@ bool graphics::air_brush_draw ( air_painter& painter, gpu::commands list, int32_
 	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( width ), static_cast < float > ( width / 2 ) );
 	gpu::scissor_set ( list, 0, 0, width, width / 2 );
 
-	bool fine = gpu::pipeline_set ( list, painter.brushes [ brush ].pipeline ) && gpu::draw_data ( list, knobs, AIR_KNOBS * 4 ) && gpu::bind_set_use ( list, 1, source ) && gpu::draw ( list, 3 );
+	bool fine = gpu::pipeline_set ( list, brush.pipeline ) && gpu::draw_data ( list, knobs, AIR_KNOBS * 4 ) && gpu::bind_set_use ( list, 1, source ) && gpu::draw ( list, 3 );
 
 	gpu::pass_end ( list );
 
@@ -390,18 +402,15 @@ bool graphics::air_paint ( air_painter& painter, gpu::commands list, const air_l
 
 	air_knobs ( look, sun, knobs );
 
-	bool fine = air_brush_draw ( painter, list, 0, painter.levels [ 0 ], AIR_PANORAMA_WIDE, painter.sources [ 0 ], knobs );
+	bool fine = air_brush_draw ( painter.brushes [ 0 ], list, painter.levels [ 0 ], AIR_PANORAMA_WIDE, painter.sources [ 0 ], knobs );
 
 	for ( int32_t i = 1; fine && i < AIR_PANORAMA_MIPS; i++ )
-		fine = air_brush_draw ( painter, list, 1, painter.levels [ i ], AIR_PANORAMA_WIDE >> i, painter.sources [ i ], knobs );
+		fine = air_brush_draw ( painter.brushes [ 1 ], list, painter.levels [ i ], AIR_PANORAMA_WIDE >> i, painter.sources [ i ], knobs );
 
 	for ( int32_t i = 0; fine && i < AIR_ROUGH_LEVELS; i++ ) {
 
-		float rough = stock::exp2 ( static_cast < float > ( i - AIR_ROUGH_LEVELS + 1 ) * 0.5f );
-
-		knobs [ 0 ] = rough * rough;
-		knobs [ 1 ] = static_cast < float > ( AIR_PANORAMA_WIDE * AIR_PANORAMA_WIDE / 2 ) / ( 4.0f * stock::pi_float );
-		fine = air_brush_draw ( painter, list, 2, painter.roughs [ i ], AIR_ROUGH_WIDE >> i, painter.sources [ AIR_PANORAMA_MIPS ], knobs );
+		air_rough_knobs ( i, knobs );
+		fine = air_brush_draw ( painter.brushes [ 2 ], list, painter.roughs [ i ], AIR_ROUGH_WIDE >> i, painter.sources [ AIR_PANORAMA_MIPS ], knobs );
 
 	}
 

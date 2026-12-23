@@ -74,6 +74,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_lamp_shadow;\n"
 	"[pass] texture2d mesh_sky;\n"
 	"[pass] texture2d mesh_sky_rough;\n"
+	"[pass] texture2d_array mesh_surrounds;\n"
 	"[pass] texture2d mesh_response;\n"
 	"[pass] sampler mesh_sky_filter;\n"
 	"[pass] texture2d mesh_behind;\n"
@@ -195,11 +196,14 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn mesh_camera.ambient.rgb * ( 0.8 + 0.2 * n.y );\n"
 	"}\n"
 	"\n"
+	"float2 mesh_panorama_at ( float3 toward ) {\n"
+	"\treturn float2 ( atan2 ( toward.x, -toward.z ) * 0.15915494 + 0.5, acos ( clamp ( toward.y, -1.0, 1.0 ) ) * 0.31830989 );\n"
+	"}\n"
+	"\n"
 	"float3 mesh_sky_seen ( float3 toward, float rough ) {\n"
 	"\tfloat4 panorama = mesh_lamps [ 33u ];\n"
 	"\tif ( panorama.w > 0 ) {\n"
-	"\t\tfloat3 turned = mesh_sky_turned ( toward );\n"
-	"\t\tfloat2 at = float2 ( atan2 ( turned.x, -turned.z ) * 0.15915494 + 0.5, acos ( clamp ( turned.y, -1.0, 1.0 ) ) * 0.31830989 );\n"
+	"\t\tfloat2 at = mesh_panorama_at ( mesh_sky_turned ( toward ) );\n"
 	"\t\tfloat3 sharp = sample_level ( mesh_sky, mesh_sky_filter, at, max ( log2 ( rough * rough * panorama.z ), 0.0 ) ).rgb;\n"
 	"\t\tfloat3 spread = sample_level ( mesh_sky_rough, mesh_sky_filter, at, max ( 4.0 + 2.0 * log2 ( rough ), 0.0 ) ).rgb;\n"
 	"\t\treturn lerp ( sharp, spread, smoothstep ( 0.15, 0.25, rough ) ) * panorama.w;\n"
@@ -207,6 +211,54 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tif ( mesh_lamps [ 22u ].w > 0.5 )\n"
 	"\t\treturn mesh_sky_between ( mesh_answer ( sign ( toward.y ) * sqrt ( abs ( toward.y ) ) * 0.5 + 0.5, rough * 32.0 ).ba );\n"
 	"\treturn mesh_camera.ambient.rgb * lerp ( 0.35, 1.4, smoothstep ( -0.3, 0.7, toward.y ) );\n"
+	"}\n"
+	"\n"
+	"float mesh_surround_share ( uint k, float3 world, out float3 inside ) {\n"
+	"\tfloat4 half = mesh_lamps [ k + 3u ];\n"
+	"\tinside = float3 ( dot ( mesh_lamps [ k ], float4 ( world, 1 ) ), dot ( mesh_lamps [ k + 1u ], float4 ( world, 1 ) ), dot ( mesh_lamps [ k + 2u ], float4 ( world, 1 ) ) );\n"
+	"\tfloat3 edges = ( 1.0 - abs ( inside ) ) * half.xyz;\n"
+	"\treturn saturate ( min ( edges.x, min ( edges.y, edges.z ) ) / half.w );\n"
+	"}\n"
+	"\n"
+	"float3 mesh_around_lit ( float3 world, float3 n ) {\n"
+	"\tfloat4 setup = mesh_lamps [ 112u ];\n"
+	"\tfloat3 sum = float3 ( 0.0 );\n"
+	"\tfloat left = 1.0;\n"
+	"\tuint k = uint ( setup.z );\n"
+	"\tfor ( uint i = 0u; i < uint ( setup.y ) && left > 0.0; i++ ) {\n"
+	"\t\tfloat3 inside;\n"
+	"\t\tfloat4 knobs = mesh_lamps [ k + 5u ];\n"
+	"\t\tfloat share = left * mesh_surround_share ( k, world, inside ) * knobs.y;\n"
+	"\t\tif ( share > 0.0 )\n"
+	"\t\t\tsum += sample_level ( mesh_surrounds, mesh_sky_filter, float3 ( mesh_panorama_at ( n ), mesh_lamps [ k + 4u ].w + knobs.w * 2.0 ), 3 ).rgb * ( share * knobs.z );\n"
+	"\t\tleft -= share;\n"
+	"\t\tk += 6u;\n"
+	"\t}\n"
+	"\treturn left > 0.0 ? sum + mesh_sky_lit ( n ) * left : sum;\n"
+	"}\n"
+	"\n"
+	"float3 mesh_around_seen ( float3 world, float3 toward, float rough ) {\n"
+	"\tfloat4 setup = mesh_lamps [ 112u ];\n"
+	"\tfloat3 sum = float3 ( 0.0 );\n"
+	"\tfloat left = 1.0;\n"
+	"\tuint k = uint ( setup.z );\n"
+	"\tfor ( uint i = 0u; i < uint ( setup.y ) && left > 0.0; i++ ) {\n"
+	"\t\tfloat3 inside;\n"
+	"\t\tfloat4 middle = mesh_lamps [ k + 4u ];\n"
+	"\t\tfloat4 knobs = mesh_lamps [ k + 5u ];\n"
+	"\t\tfloat share = left * mesh_surround_share ( k, world, inside ) * knobs.x;\n"
+	"\t\tif ( share > 0.0 ) {\n"
+	"\t\t\tfloat3 along = float3 ( dot ( mesh_lamps [ k ].xyz, toward ), dot ( mesh_lamps [ k + 1u ].xyz, toward ), dot ( mesh_lamps [ k + 2u ].xyz, toward ) );\n"
+	"\t\t\tfloat3 far = ( 1.0 - inside * sign ( along ) ) / max ( abs ( along ), float3 ( 0.000001 ) );\n"
+	"\t\t\tfloat2 at = mesh_panorama_at ( normalize ( world + toward * min ( far.x, min ( far.y, far.z ) ) - middle.xyz ) );\n"
+	"\t\t\tfloat3 sharp = sample_level ( mesh_surrounds, mesh_sky_filter, float3 ( at, middle.w ), max ( log2 ( rough * rough * 81.487331 ), 0.0 ) ).rgb;\n"
+	"\t\t\tfloat3 spread = sample_level ( mesh_surrounds, mesh_sky_filter, float3 ( at, middle.w + knobs.w ), max ( 5.0 + 2.0 * log2 ( rough ), 1.0 ) ).rgb;\n"
+	"\t\t\tsum += lerp ( sharp, spread, smoothstep ( 0.15, 0.25, rough ) ) * ( share * knobs.z );\n"
+	"\t\t}\n"
+	"\t\tleft -= share;\n"
+	"\t\tk += 6u;\n"
+	"\t}\n"
+	"\treturn left > 0.0 ? sum + mesh_sky_seen ( toward, rough ) * left : sum;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel mesh_vertex ( mesh_point point, mesh_instance from ) {\n"
@@ -466,10 +518,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tmade.shade *= open;\n"
 	"\tfloat3 bounce = lobes_bounce ( made, n, t, seen, rough );\n"
 	"\tfloat4 met = mirrors_seen ( lifted, bounce, rough, pixel_deep );\n"
-	"\tfloat3 sky = mesh_sky_lit ( n ) * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + sheen * lerp ( mesh_sky_seen ( bounce, rough ), met.rgb / max ( open, 0.05 ), met.a );\n"
+	"\tfloat3 sky = mesh_around_lit ( from.world, n ) * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + sheen * lerp ( mesh_around_seen ( from.world, bounce, rough ), met.rgb / max ( open, 0.05 ), met.a );\n"
 	"\tif ( passes > 0.0 )\n"
 	"\t\tsky += lobes_behind ( made, from.world, n, seen, clamp ( made.rough, 0.04, 1.0 ) ) * tint * ( float3 ( 1.0 ) - sheen ) * passes;\n"
-	"\tfloat3 color = lobes_sky ( made, sky, n, smooth, seen, base.rgb ) * made.shade;\n"
+	"\tfloat3 color = lobes_sky ( made, from.world, sky, n, smooth, seen, base.rgb ) * made.shade;\n"
 	"\tfloat3 sun = mesh_camera.sun_color.rgb * unshaded;\n"
 	"\tif ( mesh_camera.eye.w > 0.5 )\n"
 	"\t\tsun *= mesh_lampshade_sun ( from.world, -toward, pixel_wide );\n"
@@ -2039,7 +2091,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST )
 		meshes_lamp_sets_drop ( drawer );
 
-	gpu::bind_item items [ 15 ];
+	gpu::bind_item items [ 16 ];
 	mesh_lamp_set made;
 
 	items [ 0 ].slot = drawer.lamp_binding;
@@ -2074,6 +2126,8 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 13 ].picture = gpu::texture_view ( drawer.on, before );
 	items [ 14 ].slot = drawer.facing_binding;
 	items [ 14 ].picture = gpu::texture_view ( drawer.on, drawer.nearby ? drawer.nearby->facing : drawer.white );
+	items [ 15 ].slot = drawer.surrounds_binding;
+	items [ 15 ].picture = gpu::texture_view ( drawer.on, drawer.surrounds.pictures.value ? drawer.surrounds.pictures : drawer.no_surrounds );
 	made.buffer = buffer;
 	made.offset = offset;
 	made.size = drawer.lamp_size;
@@ -2081,7 +2135,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	made.behind = behind.value;
 	made.deep = deep.value;
 	made.before = before.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 15 );
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 16 );
 
 	if ( made.set.value )
 		drawer.lamp_sets.push ( made );
@@ -2166,6 +2220,7 @@ bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 	drawer.response_binding = shaders_binding ( pixel_code.reflect, "mesh_response" );
 	drawer.behind_binding = shaders_binding ( pixel_code.reflect, "mesh_behind" );
 	drawer.sky_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_sky_filter" );
+	drawer.surrounds_binding = shaders_binding ( pixel_code.reflect, "mesh_surrounds" );
 	drawer.lampshade_binding = shaders_binding ( pixel_code.reflect, "mesh_lampshades" );
 	drawer.lampshade_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_lampshade_filter" );
 	drawer.deep_binding = shaders_binding ( pixel_code.reflect, "mesh_deep" );
@@ -2254,6 +2309,8 @@ bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
 	blank.kind = gpu::texture_kind::FLAT_ARRAY;
 	blank.name = "no lampshades";
 	drawer.lampshade_pictures = gpu::texture_make ( drawer.on, blank );
+	blank.name = "no surrounds";
+	drawer.no_surrounds = gpu::texture_make ( drawer.on, blank );
 	blank.kind = gpu::texture_kind::FLAT;
 	blank.name = "mesh flat";
 	drawer.flat = gpu::texture_make ( drawer.on, blank );
@@ -2271,7 +2328,7 @@ bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
 	smooth.v = gpu::address::CLAMP;
 	drawer.picture_clamp = gpu::sampler_make ( drawer.on, smooth );
 
-	if ( !drawer.white.value || !drawer.lampshade_pictures.value || !drawer.flat.value || !drawer.dot.value || !drawer.response.value || !drawer.picture_filter.value || !drawer.picture_clamp.value ) {
+	if ( !drawer.white.value || !drawer.lampshade_pictures.value || !drawer.no_surrounds.value || !drawer.flat.value || !drawer.dot.value || !drawer.response.value || !drawer.picture_filter.value || !drawer.picture_clamp.value ) {
 
 		drawer.problem = stock::text ( "the mesh white picture or filter could not be made" );
 
@@ -2405,6 +2462,8 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
 	gpu::texture_destroy ( drawer.on, drawer.sky_rough );
 	air_end ( drawer.air );
+	surrounds_end ( drawer.surrounds );
+	gpu::texture_destroy ( drawer.on, drawer.no_surrounds );
 	nights_end ( drawer.nights );
 	ribbons_end ( drawer );
 	gpu::texture_destroy ( drawer.on, drawer.response );
@@ -2505,7 +2564,7 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 		reflections_table ( response );
 		panels_table ( response );
 		lobes_table ( response );
-		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.lampshade_pictures, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.flat, 0, 0, flat, 4 ) && gpu::upload_to_texture ( list, drawer.dot, 0, 0, dot, MESH_DOT_SIDE * 4 ) && gpu::upload_to_texture ( list, drawer.response, 0, 0, response.data ( ), REFLECTIONS_ACROSS * 8 );
+		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.lampshade_pictures, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.no_surrounds, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.flat, 0, 0, flat, 4 ) && gpu::upload_to_texture ( list, drawer.dot, 0, 0, dot, MESH_DOT_SIDE * 4 ) && gpu::upload_to_texture ( list, drawer.response, 0, 0, response.data ( ), REFLECTIONS_ACROSS * 8 );
 
 		if ( !drawer.white_filled )
 			return false;
@@ -2566,7 +2625,8 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	int32_t lamps = drawer.grid.ends.count ( );
 	int64_t cells_at = MESH_LAMPS_AT * 16 + static_cast < int64_t > ( lamps ) * MESH_LAMP_BYTES;
 
-	int64_t bytes = cells_at + lamps_bytes ( drawer.grid );
+	int64_t rooms_at = cells_at + lamps_bytes ( drawer.grid );
+	int64_t bytes = rooms_at + surrounds_bytes ( light );
 
 	drawer.lamp_size = MESH_LIGHT_BYTES_LEAST;
 
@@ -2627,9 +2687,9 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	stock::bytes_copy ( into, head, MESH_LIGHT_HEAD_BYTES );
 	stock::bytes_copy ( into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
 
-	const float softer [ 4 ] = { light.sun_wide, 0.0f, 0.0f, 0.0f };
+	const float more [ 4 ] = { light.sun_wide, static_cast < float > ( light.rooms.count ( ) ), static_cast < float > ( rooms_at / 16 ), 0.0f };
 
-	stock::bytes_copy ( into + MESH_LIGHT_SOFT * 16, softer, sizeof ( softer ) );
+	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 
 	for ( int32_t i = 0; i < lamps; i++ ) {
 
@@ -2642,6 +2702,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	}
 
 	lamps_write ( drawer.grid, reinterpret_cast < float* > ( into + cells_at ) );
+	surrounds_write ( drawer, light, reinterpret_cast < float* > ( into + rooms_at ) );
 
 	if ( drawer.haze )
 		hazes_write ( *drawer.haze, reinterpret_cast < float* > ( into + drawer.haze_at ) );

@@ -52,7 +52,11 @@ namespace graphics {
 
 	extern const char* const air_source;
 
-	bool air_brush_make ( air_painter& painter, const shade::result& vertex, const char* source, const char* entry, air_brush& out );
+	bool air_brush_make ( gpu::device on, gpu::shader corners, const shade::result& vertex, const char* source, const char* entry, air_brush& out, stock::text& problem );
+
+	void air_brush_end ( gpu::device on, const air_brush& which );
+
+	void air_rough_knobs ( int32_t level, float* out );
 
 	bool air_begin ( air_painter& painter, gpu::device on );
 
@@ -66,7 +70,7 @@ namespace graphics {
 
 	void air_lit_make ( const air_tables& from, const air_look& look, const float* sun, float* out );
 
-	bool air_brush_draw ( air_painter& painter, gpu::commands list, int32_t brush, gpu::view into, int32_t width, gpu::bind_set source, const float* knobs );
+	bool air_brush_draw ( const air_brush& brush, gpu::commands list, gpu::view into, int32_t width, gpu::bind_set source, const float* knobs );
 
 	bool air_paint ( air_painter& painter, gpu::commands list, const air_look& look, const float* sun );
 
