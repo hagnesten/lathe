@@ -16,6 +16,8 @@ namespace workshop {
 
 	bool playing_start ( action_context& at, const action_values& given, action_result& out );
 
+	void playing_stock ( document& doc, const stock::text& root );
+
 	bool playing_begin ( action_context& at, const network_setup* online, action_result& out );
 
 	bool playing_stop ( action_context& at, const action_values& given, action_result& out );

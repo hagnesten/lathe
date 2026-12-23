@@ -641,6 +641,65 @@ void tests::ship_places_patterns_as_it_runs ( check& report ) {
 
 }
 
+void tests::ship_opens_other_scenes ( check& report ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	stock::text root;
+
+	if ( !driver_prepare ( "ship_opens_other_scenes", tools, asked.sdk, root ) )
+		return;
+
+	stock::text module = stock::path_join ( root, "module" );
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void travel ( const lathe::tick& now, lathe::commands make ) {\n"
+		"\tif ( now.number == 3 && !make.open_scene ( \"scenes/attic.scene\" ) && make.open_scene ( \"scenes/cave.scene\" ) )\n"
+		"\t\tmake.create < lathe::position > ( );\n"
+		"}\n"
+		"}\n";
+
+	os::folder_create ( module );
+	os::folder_create ( stock::path_join ( root, "scenes" ) );
+	build_write ( module, "game.h", driver_header ( ) );
+	build_write ( module, "game.cpp", code );
+	build_write ( root, "scenes/cave.scene", "lathe scene 1\n@21 entity\n@21 position.value 7.0 0.0 0.0\n" );
+	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 position.value 5.0 0.0 0.0\n@7 stays\n@8 entity\n@8 position.value 6.0 0.0 0.0\n" );
+	os::program_path ( asked.program );
+	asked.name = stock::text ( "Travels" );
+	asked.scene = stock::path_join ( root, "level.scene" );
+	asked.module = module;
+	asked.content = root;
+	asked.out = stock::path_join ( root, "Travels" );
+	asked.build = stock::path_join ( root, "objects" );
+
+	ship::ship_result made;
+
+	if ( report.expect ( ship::ship_make ( asked, tools, made ), made.problem.get ( ) ) ) {
+
+		ship::player_state played;
+		stock::text why;
+
+		if ( report.expect ( ship::player_open ( played, made.game, why ), why.empty ( ) ? "the shipped game opens" : why.get ( ) ) ) {
+
+			ship::player_ticks ( played, BUNDLE_CHECK_TICKS, nullptr );
+
+			const world::world& in = *played.play.in;
+
+			report.expect ( world::scenes_find ( in, 7 ).valid ( ) && !world::scenes_find ( in, 8 ).valid ( ) && world::scenes_find ( in, 21 ).valid ( ), "game code opens another scene from the pack, and what stays comes along" );
+			report.expect ( world::world_count ( in ) == 3, "what the system makes after it belongs to the new scene, and a scene that is not there opens nothing" );
+			report.expect ( ship::player_hash ( played ) == made.hash, "and the world ends the same as when it was shipped" );
+
+		}
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::ship_tests ( suite& into ) {
 
 	into.add ( "ship_stamps_an_icon_into_a_program", ship_stamps_an_icon_into_a_program );
@@ -651,6 +710,7 @@ void tests::ship_tests ( suite& into ) {
 	into.add ( "ship_takes_what_the_game_uses", ship_takes_what_the_game_uses );
 	into.add ( "ship_takes_materials_whole", ship_takes_materials_whole );
 	into.add ( "ship_places_patterns_as_it_runs", ship_places_patterns_as_it_runs );
+	into.add ( "ship_opens_other_scenes", ship_opens_other_scenes );
 	into.add ( "ship_packs_and_patches", ship_packs_and_patches );
 	into.add ( "ship_refuses_what_it_cannot_ship", ship_refuses_what_it_cannot_ship );
 

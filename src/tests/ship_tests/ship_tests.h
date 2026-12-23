@@ -27,6 +27,8 @@ namespace tests {
 
 	void ship_places_patterns_as_it_runs ( check& report );
 
+	void ship_opens_other_scenes ( check& report );
+
 	void ship_tests ( suite& into );
 
 }

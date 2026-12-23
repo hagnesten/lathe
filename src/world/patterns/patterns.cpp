@@ -204,14 +204,14 @@ world::entity world::patterns_place ( world& into, scene_set& set, uint32_t scen
 
 }
 
-void world::patterns_offer ( world& into, const stock::text& name, const stock::text& letters ) {
+void world::patterns_file ( stock::list < pattern_file >& files, const stock::text& name, const stock::text& letters ) {
 
 	pattern_file made;
 
 	made.name = name;
 	made.letters = letters;
 
-	for ( pattern_file& file : into.pattern_files ) {
+	for ( pattern_file& file : files ) {
 
 		if ( !( file.name == name ) )
 			continue;
@@ -222,13 +222,20 @@ void world::patterns_offer ( world& into, const stock::text& name, const stock::
 
 	}
 
-	into.pattern_files.push ( stock::move ( made ) );
+	files.push ( stock::move ( made ) );
+
+}
+
+void world::patterns_offer ( world& into, const stock::text& name, const stock::text& letters ) {
+
+	patterns_file ( into.pattern_files, name, letters );
 
 }
 
 void world::patterns_share ( const world& from, world& into ) {
 
 	into.pattern_files = from.pattern_files;
+	into.scene_files = from.scene_files;
 	patterns_build ( into );
 
 }

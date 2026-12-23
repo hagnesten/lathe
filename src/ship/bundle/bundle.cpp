@@ -1,5 +1,5 @@
 #include "ship/bundle/bundle.h"
-#include "world/patterns/patterns.h"
+#include "play/stocking/stocking.h"
 #include "films/files/reading/reading.h"
 #include "ship/player/player.h"
 #include "match/levels/levels.h"
@@ -674,7 +674,7 @@ bool ship::ship_scene_assets ( const ship_request& asked, const stock::text& sce
 	stock::list < stock::text > named;
 
 	ship_scene_files ( scene, named );
-	ship_patterns ( asked, named, result );
+	ship_stock ( asked, named, result );
 
 	if ( !asked.server )
 		ship_sound_files ( asked, named );
@@ -959,7 +959,7 @@ bool ship::ship_shown ( const stock::text& path ) {
 
 }
 
-void ship::ship_patterns ( const ship_request& asked, stock::list < stock::text >& out, ship_result& result ) {
+void ship::ship_stock ( const ship_request& asked, stock::list < stock::text >& out, ship_result& result ) {
 
 	stock::list < os::folder_entry > found;
 	stock::text shipped = stock::writer ( ).add ( stock::path_normalize ( asked.out ) ).letter ( '/' ).take ( );
@@ -975,7 +975,7 @@ void ship::ship_patterns ( const ship_request& asked, stock::list < stock::text 
 		stock::list < stock::text > named;
 		stock::text from = stock::path_join ( asked.content, one.name );
 
-		if ( one.folder || !one.name.ends ( PATTERNS_EXTENSION ) || stock::path_normalize ( from ).starts ( shipped.get ( ) ) || os::file_load ( from, bytes ) != os::file_error::NONE )
+		if ( one.folder || !play::stocking_takes ( one.name ) || stock::path_normalize ( from ).starts ( shipped.get ( ) ) || os::file_load ( from, bytes ) != os::file_error::NONE )
 			continue;
 
 		ship_pack_file ( asked, one.name, result );

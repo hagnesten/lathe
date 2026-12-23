@@ -3,6 +3,7 @@
 #include "play/stocking/stocking.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/keyframes/keyframes.h"
+#include "workshop/making/making.h"
 #include "workshop/networking/networking.h"
 #include "workshop/project/project.h"
 #include "workshop/selecting/selecting.h"
@@ -431,6 +432,23 @@ bool workshop::playing_start ( action_context& at, const action_values& given, a
 
 }
 
+void workshop::playing_stock ( document& doc, const stock::text& root ) {
+
+	const world::scene_slot* open = world::scenes_slot ( *doc.set, doc.scene );
+	stock::text name;
+
+	play::stocking_files ( *doc.in, root );
+
+	if ( !open || !making_relative ( root, open->name, name ) || !play::stocking_takes ( name ) )
+		return;
+
+	stock::lines_writer now;
+
+	world::scenes_save ( *doc.in, doc.scene, now );
+	play::stocking_offer ( *doc.in, name, stock::text ( now.out.get ( ), now.out.size ( ) ) );
+
+}
+
 bool workshop::playing_begin ( action_context& at, const network_setup* online, action_result& out ) {
 
 	bool started = false;
@@ -438,7 +456,7 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 	playing_sounds ( at );
 
 	if ( at.game )
-		play::stocking_patterns ( *at.doc->in, browsing_root ( *at.game ) );
+		playing_stock ( *at.doc, browsing_root ( *at.game ) );
 
 	if ( online ) {
 

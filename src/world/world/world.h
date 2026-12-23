@@ -95,6 +95,8 @@ namespace world {
 		stock::list < int32_t > roster_places;
 		stock::list < pattern_file > pattern_files;
 		pattern_library* patterns = nullptr;
+		stock::list < pattern_file > scene_files;
+		stock::text scene_problem;
 		leftover_store leftovers;
 
 		world ( ) = default;

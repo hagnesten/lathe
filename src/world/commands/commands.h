@@ -12,6 +12,7 @@ namespace world {
 
 		CREATE,
 		PLACE,
+		OPEN,
 		DESTROY,
 		ATTACH,
 		ADD,
@@ -67,6 +68,8 @@ namespace world {
 	entity commands_create ( command_list& into, const int32_t* types, int32_t count );
 
 	entity commands_place ( command_list& into, uint64_t pattern );
+
+	void commands_open ( command_list& into, int32_t scene );
 
 	void commands_attach ( command_list& into, entity child, entity parent, bool stay );
 

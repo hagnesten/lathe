@@ -9,7 +9,7 @@ void workshop::layering_tags ( const world::world& in, stock::list < int32_t >& 
 	out.clear ( );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
-		if ( in.types.types [ type ].role == world::type_role::TAG && type != in.types.switched_off && type != in.types.resting )
+		if ( in.types.types [ type ].role == world::type_role::TAG && type != in.types.switched_off && type != in.types.resting && type != in.types.stays )
 			out.push ( type );
 
 }

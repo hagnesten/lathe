@@ -3,6 +3,7 @@
 #include "code/loader/making/making.h"
 #include "content/links/links.h"
 #include "content/teaching/teaching.h"
+#include "world/passage/passage.h"
 #include "world/patterns/patterns.h"
 #include "world/assets/assets.h"
 #include "world/rosters/rosters.h"
@@ -40,6 +41,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.resource = module_resource;
 	host.calls.create = module_create;
 	host.calls.place = module_place;
+	host.calls.open_scene = module_open_scene;
 	host.calls.turn = module_turn;
 	host.calls.attach = module_attach;
 	host.calls.family_look = module_family_look;
@@ -785,6 +787,44 @@ lathe::entity code::module_place ( lathe::context* at, const char* pattern, cons
 	module_report_say ( at, lathe::report_level::FAULT, words, given, count );
 
 	return lathe::entity ( );
+
+}
+
+bool code::module_open_scene ( lathe::context* at, const char* scene ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge || !scene )
+		return false;
+
+	const world::world& in = *bridge->system->in;
+	const uint8_t* network = world::resource_read ( in, in.types.network );
+	const lathe::report_value name ( scene );
+	int32_t file = world::passage_find ( in, scene );
+	uint32_t role = lathe::NETWORK_OFFLINE;
+
+	if ( network )
+		stock::bytes_copy ( &role, network + __builtin_offsetof ( lathe::network, role ), sizeof ( role ) );
+
+	if ( role != lathe::NETWORK_OFFLINE ) {
+
+		module_report_say ( at, lathe::report_level::FAULT, "the scene {} stays closed: an online game plays the level it was hosted with", &name, 1 );
+
+		return false;
+
+	}
+
+	if ( file < 0 ) {
+
+		module_report_say ( at, lathe::report_level::FAULT, "there is no scene {}", &name, 1 );
+
+		return false;
+
+	}
+
+	world::commands_open ( *bridge->system->commands, file );
+
+	return true;
 
 }
 

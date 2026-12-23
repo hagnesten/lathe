@@ -362,6 +362,30 @@ The name is the file's place in the game's folder. A place, a place and a turn (
 
 Patterns are read when the game starts, and those of a part when the part arrives, so placing one opens no file. A name no pattern has places nothing and is reported in the log with the system that asked. Shipping packs every pattern in the game's folder and the files they name.
 
+## Going to another scene
+
+`commands::open_scene` ends the open scene and opens another in its place, in the middle of a tick and in the same world:
+
+```cpp
+[[lathe::system ( tick )]]
+void leave ( lathe::query < const door& > doors, lathe::commands make ) {
+
+	for ( auto [ one ] : doors )
+		if ( one.reached )
+			make.open_scene ( "scenes/cave.scene" );
+
+}
+```
+
+- An entity with the `stays` component comes along, with everything below it. Give it to the player in the Inspector, or with `make.add < lathe::stays > ( who )`. One that stays under one that leaves is let go where it stood.
+- Everything else goes, also what the game made while it ran. Links to those entities no longer find anything.
+- Resources, such as a score or the tick's number, are kept.
+- An entity that stayed is not made a second time when a scene that holds it opens again. A player saved in the first level is there once, however often the game comes back, and what it lost on the way stays lost.
+
+The change is made with the system's other commands: those after it already work in the new scene. The same tick opens the same scene in every run and replay, and rewinding goes back across it. The scene's text is read when the game starts, so opening it does not wait for the disk; its pictures and models load as they are first needed, or beforehand with [`files.load`](#loading-files-ahead).
+
+`open_scene` returns false when no scene has that name, and in an online game, which plays the level it was hosted with. A scene that does not read leaves the world as it is. Each is reported in the log. Playing in the editor uses the open scene as it is now, saved or not. Shipping packs every scene in the game's folder and the files they name.
+
 ## Types that change
 
 A component or resource can change after scenes were saved with it. What needs nothing, and what needs a word in the 

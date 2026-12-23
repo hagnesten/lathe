@@ -935,7 +935,7 @@ On an entity with a [`walker`](physics.md#walkers) the travel goes to the walker
 
 ![Three characters playing the same walking clip for 100 ticks: one has climbed three steps, one stands at a wall it cannot pass, and one has walked on over flat ground](../media/root-motion.png)
 
-All three started in a row and play one clip, whose own travel moves them. The picture is `lathe --editor --project Walker.project --scene travel.scene --view game --play-ticks 100 --select Climbing --shot root-motion.png --size 1920x1080`.
+All three started in a row and play one clip, whose own travel moves them. The picture is `lathe --editor --project Walker.lathe --scene travel.scene --view game --play-ticks 100 --select Climbing --shot root-motion.png --size 1920x1080`.
 
 ## Reaching, aiming and looking in 3D
 
@@ -1381,7 +1381,7 @@ A part of a ragdoll file has a `muscle` of its own, times the component's, so 0 
 
 ![Four ragdolls five seconds into play: the limp one hanging from its hips, the weak one sagging at the knees with its arms half up, the strong one standing in its aiming pose, and one striding along with its clip](../media/muscles.png)
 
-All four have `carry` 1, and the first three differ only in `muscle`: 0, 0.2 and 1. The picture is `lathe --editor --project Walker.project --scene muscles.scene --view game --play-ticks 300 --select Weak --shot muscles.png --size 1920x1080`.
+All four have `carry` 1, and the first three differ only in `muscle`: 0, 0.2 and 1. The picture is `lathe --editor --project Walker.lathe --scene muscles.scene --view game --play-ticks 300 --select Weak --shot muscles.png --size 1920x1080`.
 
 ### Hits
 

@@ -237,6 +237,8 @@ namespace code {
 
 	void module_stand ( world::command_list& into, const world::type_registry& types, world::entity which, const lathe::pattern_spot& where );
 
+	bool module_open_scene ( lathe::context* at, const char* scene );
+
 	void module_destroy ( lathe::context* at, lathe::entity which );
 
 	void module_add ( lathe::context* at, lathe::entity which, int32_t type, const void* bytes, int32_t size );

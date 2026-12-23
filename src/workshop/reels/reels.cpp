@@ -156,7 +156,7 @@ bool workshop::reels_run ( const action_context& at, uint64_t id, double seconds
 	run.remembering = false;
 
 	if ( at.game )
-		play::stocking_patterns ( *at.doc->in, browsing_root ( *at.game ) );
+		play::stocking_files ( *at.doc->in, browsing_root ( *at.game ) );
 
 	if ( !play::play_start ( run, *at.doc->in, at.modules ? *at.modules : none ) ) {
 

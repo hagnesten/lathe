@@ -1,5 +1,6 @@
 #include "world/commands/commands.h"
 #include "world/events/events.h"
+#include "world/passage/passage.h"
 #include "world/patterns/patterns.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/transforms/transforms.h"
@@ -63,6 +64,14 @@ world::entity world::commands_place ( command_list& into, uint64_t pattern ) {
 	commands_bytes ( into, made, &pattern, sizeof ( pattern ) );
 
 	return fresh;
+
+}
+
+void world::commands_open ( command_list& into, int32_t scene ) {
+
+	command& made = commands_push ( into, command_kind::OPEN, entity ( ), TYPES_NONE );
+
+	commands_bytes ( into, made, &scene, sizeof ( scene ) );
 
 }
 
@@ -208,6 +217,17 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 			}
 
+			case command_kind::OPEN: {
+
+				int32_t scene = 0;
+
+				stock::bytes_copy ( &scene, bytes, sizeof ( scene ) );
+				passage_open ( in, scene );
+
+				break;
+
+			}
+
 			case command_kind::DESTROY:
 
 				hierarchy_destroy_tree ( in, target );
@@ -290,6 +310,7 @@ void world::commands_join ( command_list& into, command_list& from ) {
 }
 
 void world::commands_clear ( command_list& list ) {
+
 	list.commands.clear ( );
 	list.data.clear ( );
 	list.types.clear ( );

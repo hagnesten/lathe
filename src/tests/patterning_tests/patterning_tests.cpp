@@ -305,14 +305,14 @@ void tests::patterning_reaches_the_playing_game ( check& report ) {
 	play::play_state play;
 
 	world::world_start ( in );
-	play::stocking_patterns ( in, game );
+	play::stocking_files ( in, game );
 
 	bool started = play::play_start ( play, in, none );
 
 	report.expect ( started && world::patterns_ready ( *play.in, "patterns/crate.pattern" ), started ? "a game that starts to play can place it" : play.problem.get ( ) );
 	play::play_stop ( play );
 	os::file_remove ( stock::path_join ( game, "patterns/crate.pattern" ) );
-	play::stocking_patterns ( in, game );
+	play::stocking_files ( in, game );
 	report.expect ( in.pattern_files.empty ( ), "and one whose file is gone cannot be placed the next time" );
 	patterning_end ( bench );
 

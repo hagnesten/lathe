@@ -7,6 +7,7 @@
 #include "world/binary/binary.h"
 #include "world/assets/assets.h"
 #include "world/patterns/patterns.h"
+#include "play/stocking/stocking.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "play/enrolling/enrolling.h"
@@ -94,7 +95,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	}
 
 	for ( const content::billet_entry& entry : packed )
-		if ( entry.path.ends ( PATTERNS_EXTENSION ) && !player_pattern ( state, entry.path, why ) )
+		if ( play::stocking_takes ( entry.path ) && !player_stock ( state, entry.path, why ) )
 			return false;
 
 	if ( !player_load ( state.folder, state.game.scene, bytes, why ) )
@@ -307,7 +308,7 @@ void ship::player_parts ( player_state& state, int64_t now, stock::list < stock:
 		return;
 
 	world::world* shown = match::online_shown ( state.online ).in;
-	bool patterns = false;
+	bool stocked = false;
 
 	content::mounting_entries ( state.folder, packed );
 	player_learn ( packed, *state.authored );
@@ -326,25 +327,25 @@ void ship::player_parts ( player_state& state, int64_t now, stock::list < stock:
 			continue;
 
 		came.push ( entry.path );
-		patterns = ( entry.path.ends ( PATTERNS_EXTENSION ) && player_pattern ( state, entry.path, said ) ) || patterns;
+		stocked = ( play::stocking_takes ( entry.path ) && player_stock ( state, entry.path, said ) ) || stocked;
 
 	}
 
-	if ( patterns && state.play.in )
+	if ( stocked && state.play.in )
 		world::patterns_share ( *state.authored, *state.play.in );
 
-	if ( patterns && shown && shown != state.play.in )
+	if ( stocked && shown && shown != state.play.in )
 		world::patterns_share ( *state.authored, *shown );
 
 }
-bool ship::player_pattern ( player_state& state, const stock::text& name, stock::text& why ) {
+bool ship::player_stock ( player_state& state, const stock::text& name, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;
 
 	if ( !player_load ( state.folder, name, bytes, why ) )
 		return false;
 
-	world::patterns_offer ( *state.authored, name, stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) );
+	play::stocking_offer ( *state.authored, name, stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) );
 
 	return true;
 

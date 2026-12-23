@@ -129,7 +129,7 @@ namespace ship {
 
 	bool ship_pack_part ( const ship_request& asked, const stock::text& part, stock::list < content::billet_source >& files, const content::billet*& below, stock::list < content::billet* >& opened, ship_result& result );
 
-	void ship_patterns ( const ship_request& asked, stock::list < stock::text >& out, ship_result& result );
+	void ship_stock ( const ship_request& asked, stock::list < stock::text >& out, ship_result& result );
 
 	void ship_sound_files ( const ship_request& asked, stock::list < stock::text >& out );
 

@@ -341,6 +341,14 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 	}
 
 	state.ticks++;
+
+	if ( !state.in->scene_problem.empty ( ) ) {
+
+		telling_wrong ( state.telling, *state.in, state.in->scene_problem );
+		state.in->scene_problem = stock::text ( );
+
+	}
+
 	telling_ran ( state.telling, *state.in );
 
 	return true;

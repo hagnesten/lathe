@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 72u
+#define LATHE_SDK_VERSION 74u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -257,6 +257,8 @@ namespace lathe {
 	struct switched_off { };
 
 	struct resting { };
+
+	struct stays { };
 
 	struct placed {
 
@@ -4177,6 +4179,7 @@ namespace lathe {
 		bool ( *tag_next ) ( context* at, int32_t tag, int32_t* walk, chunk_view* out ) = nullptr;
 		const void* ( *kept_look ) ( context* at, const void* handle, int32_t* size ) = nullptr;
 		void* ( *kept_room ) ( context* at, void* handle, int32_t size ) = nullptr;
+		bool ( *open_scene ) ( context* at, const char* scene ) = nullptr;
 
 	};
 
@@ -4756,6 +4759,12 @@ namespace lathe {
 			spot.angle = angle;
 
 			return at->calls->place ( at, pattern, &spot );
+
+		}
+
+		bool open_scene ( const char* scene ) const {
+
+			return at->calls->open_scene ( at, scene );
 
 		}
 

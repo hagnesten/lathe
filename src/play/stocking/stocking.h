@@ -5,6 +5,10 @@
 
 namespace play {
 
-	void stocking_patterns ( world::world& into, const stock::text& root );
+	bool stocking_takes ( const stock::text& name );
+
+	void stocking_offer ( world::world& into, const stock::text& name, const stock::text& letters );
+
+	void stocking_files ( world::world& into, const stock::text& root );
 
 }

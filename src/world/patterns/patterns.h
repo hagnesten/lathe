@@ -70,6 +70,8 @@ namespace world {
 
 	entity patterns_place ( world& into, scene_set& set, uint32_t scene, const pattern_library& library, const char* name, stock::text& why );
 
+	void patterns_file ( stock::list < pattern_file >& files, const stock::text& name, const stock::text& letters );
+
 	void patterns_offer ( world& into, const stock::text& name, const stock::text& letters );
 
 	void patterns_share ( const world& from, world& into );

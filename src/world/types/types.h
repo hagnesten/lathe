@@ -388,6 +388,7 @@ namespace world {
 		int32_t camera_layers = TYPES_NONE;
 		int32_t switched_off = TYPES_NONE;
 		int32_t resting = TYPES_NONE;
+		int32_t stays = TYPES_NONE;
 
 	};
 

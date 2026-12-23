@@ -84,7 +84,7 @@ namespace ship {
 
 	void player_parts ( player_state& state, int64_t now, stock::list < stock::text >& came, stock::text& said );
 
-	bool player_pattern ( player_state& state, const stock::text& name, stock::text& why );
+	bool player_stock ( player_state& state, const stock::text& name, stock::text& why );
 
 	bool player_load ( const stock::text& folder, const stock::text& name, stock::list < uint8_t >& bytes, stock::text& why );
 

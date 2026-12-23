@@ -35,6 +35,27 @@ void play::telling_hear ( void* given, const code::module_report& one ) {
 
 }
 
+void play::telling_wrong ( telling_state& state, const world::world& in, const stock::text& words ) {
+
+	telling_line made;
+
+	made.tick = telling_tick ( in );
+	made.level = lathe::report_level::FAULT;
+	made.phase = static_cast < int32_t > ( world::phase::AFTER_TICK );
+	made.words = words;
+
+	if ( state.quiet || made.tick <= state.told )
+		return;
+
+	stock::spin_hold held ( state.guard );
+
+	if ( state.waiting.count ( ) < TELLING_LINES_MOST )
+		state.waiting.push ( stock::move ( made ) );
+	else
+		state.dropped++;
+
+}
+
 void play::telling_settle ( telling_state& state ) {
 
 	stock::spin_hold held ( state.guard );
