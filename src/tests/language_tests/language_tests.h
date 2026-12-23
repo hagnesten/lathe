@@ -98,6 +98,8 @@ namespace tests {
 
 	void overloaded_logical_operators_are_called ( check& report );
 
+	void constant_pointers_are_known_while_compiling ( check& report );
+
 	void language_tests ( suite& into );
 
 }

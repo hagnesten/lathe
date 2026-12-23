@@ -170,7 +170,7 @@ bool code::statics_constexpr ( translation& t, const specifiers& given, const de
 	int32_t type = statics_type ( t, given, named );
 	type_kind kind = types_kind ( t.types, type );
 
-	if ( t.discard || ( kind != type_kind::ARRAY && kind != type_kind::RECORD ) || scopes_size ( t, type ) < 0 || cleanup_needed ( t, type ) )
+	if ( t.discard || ( kind != type_kind::ARRAY && kind != type_kind::RECORD && kind != type_kind::POINTER && kind != type_kind::MEMBER ) || scopes_size ( t, type ) < 0 || cleanup_needed ( t, type ) )
 		return false;
 
 	int32_t symbol = t.variables [ statics_declare ( t, named, type ) ].symbol;

@@ -1332,6 +1332,31 @@ void tests::overloaded_logical_operators_are_called ( check& report ) {
 
 }
 
+void tests::constant_pointers_are_known_while_compiling ( check& report ) {
+
+	language_runs ( R"(
+		constexpr const char* unit ( bool known ) { return known ? "ms" : nullptr; }
+		struct pair { int a; int b; };
+		template < bool known > int first ( ) {
+			constexpr auto text = unit ( known );
+			if constexpr ( text == nullptr )
+				return -1;
+			else
+				return text [ 0 ];
+		}
+		int failed ( ) {
+			static constexpr int numbers [ 3 ] = { 1, 2, 3 };
+			constexpr const int* second = numbers + 1;
+			constexpr int pair::* member = &pair::b;
+			constexpr pair both { 4, 5 };
+			static_assert ( second != nullptr && *second == 2 && second - numbers == 1 );
+			static_assert ( member != nullptr && both.*member == 5 );
+			return first < true > ( ) == 'm' && first < false > ( ) == -1 && *second == 2 ? 0 : 1;
+		}
+	)", "[expr.const] constexpr pointers in functions, to text, elements and members, in conditions while compiling", report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1380,5 +1405,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "words_spell_operators", words_spell_operators );
 	into.add ( "alignas_takes_a_pack", alignas_takes_a_pack );
 	into.add ( "overloaded_logical_operators_are_called", overloaded_logical_operators_are_called );
+	into.add ( "constant_pointers_are_known_while_compiling", constant_pointers_are_known_while_compiling );
 
 }
