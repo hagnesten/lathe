@@ -1104,6 +1104,8 @@ The camera has its own look: everything that goes on a camera's entity works on 
 
 ### Stills
 
+![A room lit by one panel in the ceiling: a brass ball mirrors the red and green walls, a glass ball gathers the light under it, and the colors of the walls tint what stands near them](../media/still.png)
+
 `play_picture` with `samples` works out the light of the 3D scene by following it from surface to surface, instead of drawing it the way the game does:
 
 ```
