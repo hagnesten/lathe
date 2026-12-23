@@ -1220,6 +1220,69 @@ void tests::link_survives_damaged_objects ( check& report ) {
 
 }
 
+void tests::link_keeps_lambdas_of_two_files_apart ( check& report ) {
+
+	const char* shared =
+		"template < class type > int run ( type call ) {\n\treturn call ( );\n}\n"
+		"template < class type > int count ( type ) {\n\tstatic int calls = 0;\n\treturn ++calls;\n}\n"
+		"inline auto counter = [ n = 0 ] ( ) mutable {\n\treturn ++n;\n};\n"
+		"template < class type > inline auto tag = [ ] {\n\treturn static_cast < int > ( sizeof ( type ) );\n};\n"
+		"struct part {\n\tstatic inline auto kept = [ n = 0 ] ( ) mutable {\n\t\treturn n += 2;\n\t};\n};\n";
+	stock::list < code::coff_object > objects;
+	stock::writer first;
+	stock::writer second;
+
+	first.add ( shared ).add ( "auto own = [ ] {\n\treturn 1;\n};\nint second ( );\nint main ( ) {\n\tint before = counter ( ) + part::kept ( ) + count ( tag < int > );\n\treturn before * 10 + run ( own ) * 100 + second ( );\n}\n" );
+	second.add ( shared ).add ( "auto own = [ ] {\n\treturn 2;\n};\nint second ( ) {\n\treturn counter ( ) + part::kept ( ) + count ( tag < int > ) - run ( own );\n}\n" );
+
+	if ( link_compile ( first.get ( ), "first.cpp", objects.emplace ( ), report, os::system_now ( ) ) && link_compile ( second.get ( ), "second.cpp", objects.emplace ( ), report, os::system_now ( ) ) )
+		link_runs ( report, objects, "lambdas.exe", 146, "a lambda of a plain variable belongs to its file, and one of an inline variable, a static member or a variable template to the program" );
+
+}
+
+void tests::link_names_lambdas_after_their_owner ( check& report ) {
+
+	const char* letters = R"(
+		template < class type > int run ( type& call ) { return call ( ); }
+		inline auto counter = [ n = 0 ] ( ) mutable { return ++n; };
+		template < class type > inline auto sized = [ ] { return static_cast < int > ( sizeof ( type ) ); };
+		struct s { static inline auto held = [ ] { return 8; }; int field = [ ] { return 9; } ( ); };
+		template < class type > struct part { static inline auto kept = [ ] { return static_cast < int > ( sizeof ( type ) ); }; };
+		int main ( ) { s one; return run ( counter ) + run ( sized < char > ) + run ( s::held ) + one.field + run ( part < double >::kept ); }
+	)";
+	const char* names [ 2 ] [ 5 ] = {
+		{ "??$run@V<lambda_1>@counter@@@@YAHAEAV<lambda_1>@counter@@@Z", "??$run@V<lambda_1>@?$sized@D@@@@YAHAEAV<lambda_1>@?$sized@D@@@Z", "??$run@V<lambda_1>@held@s@@@@YAHAEAV<lambda_1>@held@s@@@Z", "??R<lambda_1>@field@s@@QEBA?A?<auto>@@XZ", "??$run@V<lambda_1>@kept@?$part@N@@@@YAHAEAV<lambda_1>@kept@?$part@N@@@Z" },
+		{ "_Z3runIN7counterMUlvE_EEiRT_", "_Z3runIN5sizedIcEMUlvE_EEiRT_", "_Z3runIN1s4heldMUlvE_EEiRT_", "_ZNK1s5fieldMUlvE_clEv", "_Z3runIN4partIdE4keptMUlvE_EEiRT_" }
+	};
+	const os::system_kind systems [ 2 ] = { os::system_kind::WINDOWS, os::system_kind::LINUX };
+
+	for ( int32_t s = 0; s < 2; s++ ) {
+
+		code::unit_settings settings;
+		code::problems problems;
+		code::coff_object made;
+
+		settings.system = systems [ s ];
+		settings.optimize = false;
+
+		if ( !report.expect ( code::units_compile_text ( "owners.cpp", letters, stock::length ( letters ), settings, made, problems ), link_problems_text ( problems ).get ( ) ) )
+			return;
+
+		for ( const char* wanted : names [ s ] ) {
+
+			bool found = false;
+
+			for ( const code::coff_symbol& one : made.symbols )
+				found = found || one.name == wanted;
+
+			report.expect ( found, wanted );
+
+		}
+
+	}
+
+}
+
 void tests::compile_link_tests ( suite& into ) {
 
 	into.add ( "coff_objects_survive_a_round_trip", coff_objects_survive_a_round_trip );
@@ -1239,5 +1302,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_shares_member_pointers_with_clang", link_shares_member_pointers_with_clang );
 	into.add ( "link_reports_missing_and_doubled_symbols", link_reports_missing_and_doubled_symbols );
 	into.add ( "link_survives_damaged_objects", link_survives_damaged_objects );
+	into.add ( "link_keeps_lambdas_of_two_files_apart", link_keeps_lambdas_of_two_files_apart );
+	into.add ( "link_names_lambdas_after_their_owner", link_names_lambdas_after_their_owner );
 
 }

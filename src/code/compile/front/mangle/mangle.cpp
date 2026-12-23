@@ -1,4 +1,5 @@
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/calls/calls.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/special/special.h"
@@ -138,7 +139,7 @@ void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, st
 
 			mangle_record_name ( t, state, one.entity, out );
 
-		} else if ( one.internal ) {
+		} else if ( one.internal || linkage_undeclared ( t, walk ) ) {
 
 			mangle_unit ( t, state, out );
 
@@ -148,12 +149,19 @@ void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, st
 
 		} else if ( one.kind == scope_kind::PARAMETERS || one.kind == scope_kind::BLOCK ) {
 
-			const ir_symbol& holder = t.module.symbols [ t.functions [ linkage_function ( t, walk ) ].symbol ];
+			int32_t function_index = linkage_function ( t, walk );
+			int32_t symbol = t.functions [ function_index ].symbol;
+			stock::writer named;
 
-			if ( holder.local )
+			if ( symbol >= 0 )
+				named.add ( t.module.symbols [ symbol ].name );
+			else
+				calls_link_name ( t, function_index, named );
+
+			if ( t.functions [ function_index ].flags & FUNCTION_INTERNAL )
 				mangle_unit ( t, state, out );
 
-			out.add ( "?1?" ).add ( holder.name.get ( ), holder.name.size ( ) ).letter ( '@' );
+			out.add ( "?1?" ).add ( named.get ( ), named.size ( ) ).letter ( '@' );
 
 			return;
 
@@ -190,9 +198,30 @@ void code::mangle_type_name ( translation& t, mangle_state& state, int32_t name,
 
 }
 
+void code::mangle_owned ( translation& t, mangle_state& state, int32_t number, const lambda_owner& owner, stock::writer& out ) {
+
+	stock::writer made;
+
+	made.add ( "<lambda_" ).number ( number ).letter ( '>' );
+	mangle_piece ( state, made.get ( ), made.size ( ), out );
+
+	if ( owner.instance == 0 )
+		return mangle_piece ( state, names_letters ( t.names, owner.name ), names_size ( t.names, owner.name ), out );
+
+	const type_entry instance = types_at ( t.types, owner.instance );
+	stock::writer id;
+
+	mangle_template_id ( t, instance.entity, owner.name, t.types.arguments.data ( ) + instance.first, instance.count, id );
+	mangle_piece ( state, id.get ( ), id.size ( ), out );
+
+}
+
 void code::mangle_record_name ( translation& t, mangle_state& state, int32_t record_index, stock::writer& out ) {
 
 	const record& one = t.records [ record_index ];
+
+	if ( one.owner >= 0 && t.owners [ one.owner ].kind != owner_kind::ARGUMENT )
+		return mangle_owned ( t, state, one.ordinal, t.owners [ one.owner ], out );
 
 	if ( one.template_index >= 0 && one.name >= 0 ) {
 
@@ -563,7 +592,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 			}
 
-			out.letter ( holder.is_union ? 'T' : holder.is_class ? 'V' : 'U' );
+			out.letter ( holder.is_union ? 'T' : holder.is_class || holder.is_lambda ? 'V' : 'U' );
 			mangle_record_name ( t, state, one.entity, out );
 			mangle_scope ( t, state, scope, out );
 

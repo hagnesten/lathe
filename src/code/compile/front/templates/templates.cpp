@@ -35,6 +35,8 @@ void code::templates_save ( translation& t, replay_state& out ) {
 	out.in_angle = t.in_angle;
 	out.discard = t.discard;
 	out.previewing = t.previewing;
+	out.owner = t.owner;
+	t.owner = lambda_owner ( );
 	t.packs.clear ( );
 	t.in_angle = false;
 	t.previewing = false;
@@ -54,6 +56,7 @@ void code::templates_restore ( translation& t, replay_state& from ) {
 	t.in_angle = from.in_angle;
 	t.discard = from.discard;
 	t.previewing = from.previewing;
+	t.owner = from.owner;
 
 }
 

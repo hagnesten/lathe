@@ -50,6 +50,8 @@ namespace code {
 
 	void mangle_type_name ( translation& t, mangle_state& state, int32_t name, int32_t scope, int32_t place, int32_t ordinal, bool is_lambda, stock::writer& out );
 
+	void mangle_owned ( translation& t, mangle_state& state, int32_t number, const lambda_owner& owner, stock::writer& out );
+
 	void mangle_record_name ( translation& t, mangle_state& state, int32_t record_index, stock::writer& out );
 
 	void mangle_template_id ( translation& t, int32_t template_index, int32_t name, const template_argument* arguments, int32_t count, stock::writer& out );

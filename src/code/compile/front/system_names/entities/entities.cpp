@@ -178,12 +178,43 @@ int32_t code::entity_record ( translation& t, name_tree& tree, int32_t record_in
 
 }
 
+int32_t code::entity_owner ( translation& t, name_tree& tree, const lambda_owner& owner, int32_t scope ) {
+
+	int32_t node = name_add ( tree, true );
+
+	if ( owner.instance > 0 ) {
+
+		const type_entry made = types_at ( t.types, owner.instance );
+
+		entity_instance ( t, tree, node, made.entity, t.types.arguments.data ( ) + made.first, made.count );
+
+		return node;
+
+	}
+
+	entity_inside ( t, tree, node, scope );
+	name_source ( tree, node, names_letters ( t.names, owner.name ) );
+
+	return node;
+
+}
+
 void code::entity_lambda ( translation& t, name_tree& tree, int32_t node, int32_t record_index ) {
 
 	int32_t rank = rank_lambda ( t, record_index );
 	stock::writer number;
 
-	entity_inside ( t, tree, node, t.records [ record_index ].scope );
+	if ( t.records [ record_index ].owner >= 0 ) {
+
+		name_prefix ( tree, node, entity_owner ( t, tree, t.owners [ t.records [ record_index ].owner ], t.records [ record_index ].scope ) );
+		name_letters ( tree, node, "M" );
+
+	} else {
+
+		entity_inside ( t, tree, node, t.records [ record_index ].scope );
+
+	}
+
 	name_letters ( tree, node, "Ul" );
 	shape_parameters ( t, tree, node, rank_lambda_type ( t, record_index ), -1 );
 	number.letter ( 'E' );

@@ -320,6 +320,7 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 	if ( holder >= 0 && t.records [ holder ].is_lambda ) {
 
 		t.emissions [ index ].closure_record = holder;
+		t.packs = t.records [ holder ].packs;
 		captures_show ( t, index );
 
 	}
@@ -390,6 +391,7 @@ void code::statements_lambda ( translation& t, int32_t function_index, int32_t c
 	if ( !trial )
 		read_aloud ( t, heard );
 
+	t.packs = before.packs;
 	t.discard = false;
 	t.functions [ function_index ].emitted = true;
 	t.functions [ function_index ].asked_by = previous >= 0 ? t.emissions [ previous ].function : -1;

@@ -65,6 +65,7 @@ namespace code {
 		int32_t current = 0;
 		int32_t split_at = -1;
 		int32_t extern_c = 0;
+		lambda_owner owner;
 		bool pattern = false;
 		bool in_angle = false;
 		bool discard = false;
@@ -349,6 +350,7 @@ namespace code {
 		int32_t scope = -1;
 		int32_t emission = -1;
 		int32_t record = -1;
+		int32_t owner = -1;
 
 	};
 
@@ -442,6 +444,8 @@ namespace code {
 		stock::list < int32_t > pack_variables;
 		stock::list < uint8_t > template_names;
 		stock::list < previewed_lambda > previewed;
+		stock::list < lambda_owner > owners;
+		lambda_owner owner;
 		stock::list < int32_t > symbol_functions;
 		stock::text evaluated_why;
 		int32_t declared = 0;

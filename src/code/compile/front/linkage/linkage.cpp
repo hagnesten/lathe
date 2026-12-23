@@ -1,13 +1,25 @@
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/fixed/values/values.h"
 
+code::owner_view::owner_view ( translation& given, const lambda_owner& owner ) : t ( given ), before ( given.owner ) {
+
+	t.owner = owner;
+
+}
+
+code::owner_view::~owner_view ( ) {
+
+	t.owner = before;
+
+}
+
 bool code::linkage_internal_scope ( const translation& t, int32_t scope ) {
 
 	for ( int32_t walk = scope; walk >= 0; walk = t.scopes [ walk ].parent ) {
 
 		const code::scope& one = t.scopes [ walk ];
 
-		if ( one.internal )
+		if ( one.internal || linkage_undeclared ( t, walk ) )
 			return true;
 
 		if ( one.kind == scope_kind::PARAMETERS )
@@ -26,9 +38,17 @@ bool code::linkage_internal_record ( const translation& t, int32_t record_index 
 
 	const record& one = t.records [ record_index ];
 
-	bool unnamed = one.name < 0 || ( one.is_lambda && t.module.system == os::system_kind::LINUX );
+	if ( one.owner >= 0 && t.owners [ one.owner ].kind == owner_kind::ARGUMENT )
+		return true;
 
-	if ( unnamed && t.scopes [ one.scope ].kind == scope_kind::NAMESPACE )
+	bool unnamed = one.name < 0 || ( one.is_lambda && one.owner < 0 );
+
+	int32_t home = one.scope;
+
+	while ( t.scopes [ home ].kind == scope_kind::BINDINGS )
+		home = t.scopes [ home ].parent;
+
+	if ( unnamed && t.scopes [ home ].kind == scope_kind::NAMESPACE )
 		return true;
 
 	return one.internal || linkage_internal_scope ( t, one.scope );
@@ -97,12 +117,23 @@ int32_t code::linkage_function ( const translation& t, int32_t scope ) {
 
 }
 
+bool code::linkage_undeclared ( const translation& t, int32_t scope ) {
+
+	scope_kind kind = t.scopes [ scope ].kind;
+
+	return ( kind == scope_kind::PARAMETERS || kind == scope_kind::BLOCK ) && linkage_function ( t, scope ) < 0;
+
+}
+
 int32_t code::linkage_ordinal ( translation& t, int32_t scope, int32_t place ) {
 
 	int32_t function_index = linkage_function ( t, scope );
 
-	if ( function_index < 0 )
-		return 0;
+	return function_index < 0 ? 0 : linkage_count ( t, function_index, place );
+
+}
+
+int32_t code::linkage_count ( translation& t, int32_t function_index, int32_t place ) {
 
 	uint64_t key = static_cast < uint64_t > ( function_index ) << 32 | static_cast < uint32_t > ( place );
 	int32_t before = stock::lookup_find ( t.local_types, key );
@@ -111,6 +142,45 @@ int32_t code::linkage_ordinal ( translation& t, int32_t scope, int32_t place ) {
 	stock::lookup_set ( t.local_types, key, ordinal );
 
 	return ordinal;
+
+}
+
+int32_t code::linkage_owner ( translation& t ) {
+
+	int32_t walk = t.current;
+
+	while ( t.scopes [ walk ].kind == scope_kind::BLOCK )
+		walk = t.scopes [ walk ].parent;
+
+	if ( t.owner.kind == owner_kind::NONE || t.scopes [ walk ].kind == scope_kind::PARAMETERS )
+		return -1;
+
+	for ( int32_t i = 0; i < t.owners.count ( ); i++ ) {
+
+		const lambda_owner& one = t.owners [ i ];
+
+		if ( one.kind == t.owner.kind && one.index == t.owner.index && one.scope == t.owner.scope && one.name == t.owner.name && one.instance == t.owner.instance )
+			return i;
+
+	}
+
+	t.owners.push ( t.owner );
+
+	return t.owners.count ( ) - 1;
+
+}
+
+int32_t code::linkage_lambda ( translation& t, int32_t owner ) {
+
+	int32_t function_index = linkage_function ( t, t.current );
+
+	if ( owner >= 0 && t.owners [ owner ].kind != owner_kind::ARGUMENT )
+		return ++t.owners [ owner ].lambdas;
+
+	if ( function_index < 0 && owner < 0 && t.scopes [ t.current ].kind == scope_kind::RECORD )
+		return 0;
+
+	return linkage_count ( t, function_index, t.at );
 
 }
 

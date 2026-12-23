@@ -725,6 +725,9 @@ bool code::deduction_function_pattern ( translation& t, int32_t template_index, 
 	t.pattern = true;
 	t.discard = true;
 
+	if ( t.templates [ template_index ].is_lambda )
+		t.packs = t.records [ t.templates [ template_index ].record ].packs;
+
 	bool fine = t.templates [ template_index ].is_lambda ? lambdas_signature ( t, given, named ) : declarations_signature ( t, given, named );
 
 	type = named.type;

@@ -176,6 +176,18 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	named.type = type;
 
+	lambda_owner owner;
+
+	if ( given.is_inline || given.is_member ) {
+
+		owner.kind = owner_kind::VARIABLE;
+		owner.scope = scope;
+		owner.name = named.name;
+
+	}
+
+	owner_view holding ( t, owner );
+
 	if ( closures_has_auto ( t, type ) ) {
 
 		type = declarations_deduce ( t, type, given.is_constexpr );

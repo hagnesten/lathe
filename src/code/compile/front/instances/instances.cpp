@@ -315,6 +315,15 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 
 		int32_t type = named.type;
 
+		if ( !given.is_static || t.templates [ template_index ].record >= 0 ) {
+
+			t.owner.kind = owner_kind::VARIABLE;
+			t.owner.scope = t.templates [ template_index ].scope;
+			t.owner.name = named.name;
+			t.owner.instance = key;
+
+		}
+
 		if ( closures_has_auto ( t, type ) )
 			type = declarations_deduce ( t, type, given.is_constexpr );
 		else if ( given.is_constexpr && !types_is_reference ( t.types, type ) )
@@ -461,10 +470,16 @@ int32_t code::instances_replay ( translation& t, int32_t from, int32_t template_
 
 	bool entered = read_enter ( t );
 
-	if ( entered && t.templates [ template_index ].is_lambda )
+	if ( entered && t.templates [ template_index ].is_lambda ) {
+
+		t.packs = t.records [ t.templates [ template_index ].record ].packs;
 		lambdas_instance ( t );
-	else if ( entered )
+
+	} else if ( entered ) {
+
 		declarations_one ( t, t.templates [ template_index ].record >= 0 );
+
+	}
 
 	read_leave ( t );
 

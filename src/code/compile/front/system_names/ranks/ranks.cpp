@@ -81,7 +81,7 @@ int32_t code::rank_lambda ( translation& t, int32_t record_index ) {
 
 	for ( int32_t i = 0; i < t.records.count ( ); i++ ) {
 
-		if ( !t.records [ i ].is_lambda || !rank_before ( rank_of ( t, t.records [ i ].scope, -1, t.records [ i ].place, i ), own ) )
+		if ( !t.records [ i ].is_lambda || t.records [ i ].owner != one.owner || !rank_before ( rank_of ( t, t.records [ i ].scope, -1, t.records [ i ].place, i ), own ) )
 			continue;
 
 		const type_entry other = types_at ( t.types, rank_lambda_type ( t, i ) );

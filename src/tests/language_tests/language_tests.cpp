@@ -1399,6 +1399,46 @@ void tests::conversion_functions_beside_explicit_constructors ( check& report ) 
 
 }
 
+void tests::lambdas_outside_functions_are_one_each ( check& report ) {
+
+	language_runs ( R"(
+		template < class type > int run ( type& call ) { return call ( ); }
+		template < class type > int count ( type ) { static int calls = 0; return ++calls; }
+		int late ( int a = count ( [ ] { } ) ) { return a; }
+		template < class type > int later ( type, int a = count ( [ ] { } ) ) { return a; }
+		struct shape {
+			int value = 1;
+			int field = count ( [ this ] { return value; } );
+			int more = [ this ] { return value + 1; } ( );
+			shape ( ) { }
+			shape ( int v ) : value ( v ) { }
+			int own ( int a = [ ] { return 5; } ( ) ) { return a; }
+		};
+		template < class type > auto sized = [ ] { return static_cast < int > ( sizeof ( type ) ); };
+		inline auto two = [ a = [ ] { return 1; }, b = [ ] { return 2; } ] { return a ( ) * 10 + b ( ); };
+		int failed ( ) {
+			if ( late ( ) != 1 || late ( ) != 2 ) return 1;
+			if ( later ( 1 ) != 1 || later ( 1 ) != 2 || later ( 'a' ) != 1 || later ( 2.0 ) != 1 ) return 2;
+			shape one;
+			shape other ( 7 );
+			if ( one.field != 1 || other.field != 2 || one.more != 2 || other.more != 8 || one.own ( ) != 5 ) return 3;
+			return run ( sized < char > ) == 1 && run ( sized < double > ) == 8 && run ( two ) == 12 ? 0 : 4;
+		}
+	)", "[expr.prim.lambda.closure] a lambda in a default argument, a field or a variable has one type for each function, class or variable", report );
+	language_runs ( R"(
+		template < class type > int number ( type ) { static int calls = 0; return ++calls; }
+		template < class call > constexpr auto wrapped ( call given ) { return [ given ] ( ) { return given ( 3 ); }; }
+		template < class type > concept fits = requires { { wrapped ( [ ] ( int k ) { return k; } ) ( ) }; };
+		template < class type > int go ( type a ) requires requires { wrapped ( [ ] ( int k ) { return k; } ) ( ); } { return number ( [ ] { } ) + a; }
+		template < class type > int twice ( type value ) noexcept ( noexcept ( wrapped ( [ ] ( int k ) noexcept { return k + static_cast < int > ( sizeof ( type ) ); } ) ( ) ) ) { return static_cast < int > ( value ) * 2; }
+		int failed ( ) {
+			if ( !fits < int > || go ( 4 ) != 5 || go ( 5 ) != 7 || go ( 'a' ) != 98 ) return 1;
+			return twice ( 4 ) == 8 && twice ( 'a' ) == 194 && !noexcept ( twice ( 1 ) ) ? 0 : 2;
+		}
+	)", "[expr.prim.lambda] lambdas in noexcept and requires of a function that is being declared", report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1450,5 +1490,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "constant_pointers_are_known_while_compiling", constant_pointers_are_known_while_compiling );
 	into.add ( "default_values_start_from_zero", default_values_start_from_zero );
 	into.add ( "conversion_functions_beside_explicit_constructors", conversion_functions_beside_explicit_constructors );
+	into.add ( "lambdas_outside_functions_are_one_each", lambdas_outside_functions_are_one_each );
 
 }

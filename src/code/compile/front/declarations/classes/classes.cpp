@@ -315,7 +315,7 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 
 }
 
-int32_t code::declarations_lambda_record ( translation& t ) {
+int32_t code::declarations_lambda_record ( translation& t, int32_t owner ) {
 
 	int32_t index = t.records.count ( );
 	record& made = t.records.emplace ( );
@@ -327,7 +327,8 @@ int32_t code::declarations_lambda_record ( translation& t ) {
 	made.is_lambda = true;
 	made.defining = true;
 	made.place = t.at;
-	made.ordinal = linkage_ordinal ( t, t.current, t.at );
+	made.owner = owner;
+	made.ordinal = linkage_lambda ( t, owner );
 	made.type = types_record ( t.types, index );
 	t.records [ index ].members = scopes_add ( t, scope_kind::RECORD, t.current, t.records [ index ].name, index );
 

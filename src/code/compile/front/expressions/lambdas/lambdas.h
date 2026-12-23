@@ -25,7 +25,7 @@ namespace code {
 
 	void lambdas_complete ( translation& t, int32_t record_index );
 
-	bool lambdas_same ( const translation& t, const previewed_lambda& seen, int32_t place );
+	bool lambdas_same ( const translation& t, const previewed_lambda& seen, int32_t owner, int32_t place );
 
 	operand expressions_lambda ( translation& t );
 

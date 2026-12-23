@@ -1098,6 +1098,9 @@ void code::initialize_member ( translation& t, const init_place& at, int32_t rec
 
 	t.current = t.records [ record_index ].members;
 	t.at = one.init_first;
+	t.owner.kind = owner_kind::FIELD;
+	t.owner.index = field_index;
+	t.owner.name = one.name;
 
 	if ( read_mark ( t, "{" ) ) {
 

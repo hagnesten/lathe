@@ -7,6 +7,7 @@
 #include "code/compile/front/declarations/classes/classes.h"
 #include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -235,6 +236,7 @@ void code::lambdas_template ( translation& t, int32_t record_index, const stock:
 	templates_save ( t, before );
 	t.current = templates_bind_placeholders ( t, index, nullptr, nullptr );
 	t.at = before.at;
+	t.packs = before.packs;
 	t.pattern = true;
 	t.discard = true;
 
@@ -343,12 +345,21 @@ void code::lambdas_complete ( translation& t, int32_t record_index ) {
 
 }
 
-bool code::lambdas_same ( const translation& t, const previewed_lambda& seen, int32_t place ) {
+bool code::lambdas_same ( const translation& t, const previewed_lambda& seen, int32_t owner, int32_t place ) {
 
 	int32_t walk = t.current;
 
-	if ( seen.place != place )
+	const stock::list < pack_index >& packs = t.records [ seen.record ].packs;
+
+	if ( seen.place != place || ( owner >= 0 && seen.owner != owner ) || packs.count ( ) != t.packs.count ( ) )
 		return false;
+
+	for ( int32_t i = 0; i < packs.count ( ); i++ )
+		if ( packs [ i ].symbol != t.packs [ i ].symbol || packs [ i ].index != t.packs [ i ].index )
+			return false;
+
+	if ( owner >= 0 )
+		return true;
 
 	for ( const capture& one : t.records [ seen.record ].captures )
 		if ( seen.emission != t.emit && one.starts_at < 0 )
@@ -364,20 +375,21 @@ bool code::lambdas_same ( const translation& t, const previewed_lambda& seen, in
 code::operand code::expressions_lambda ( translation& t ) {
 
 	int32_t place = t.at;
-
+	int32_t owner = linkage_owner ( t );
 	int32_t failures = t.quiet_failures;
 
 	for ( int32_t i = 0; i < t.previewed.count ( ); i++ )
-		if ( lambdas_same ( t, t.previewed [ i ], place ) )
+		if ( lambdas_same ( t, t.previewed [ i ], owner, place ) )
 			return expressions_previewed ( t, i );
 
-	int32_t record_index = declarations_lambda_record ( t );
+	int32_t record_index = declarations_lambda_record ( t, owner );
 	int32_t capture_default = 0;
 	int32_t close = read_close_of ( t, place );
 	stock::list < template_parameter > parameters;
 	token_span needs;
 	int32_t outside = t.current;
 
+	t.records [ record_index ].packs = t.packs;
 	t.at++;
 	lambdas_captures ( t, record_index, close, capture_default );
 
@@ -419,6 +431,7 @@ code::operand code::expressions_lambda ( translation& t ) {
 		seen.scope = t.current;
 		seen.emission = t.emit;
 		seen.record = record_index;
+		seen.owner = owner;
 
 	}
 
@@ -432,7 +445,7 @@ code::operand code::expressions_previewed ( translation& t, int32_t index ) {
 
 	t.at = seen.end;
 
-	if ( !t.previewing )
+	if ( !t.previewing && seen.owner < 0 )
 		t.previewed.remove ( index );
 
 	return captures_build ( t, seen.record, seen.place );

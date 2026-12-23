@@ -116,6 +116,8 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 	templates_save ( t, before );
 	t.current = one.defaults_context >= 0 ? one.defaults_context : one.context;
 	t.at = first;
+	t.owner.kind = owner_kind::ARGUMENT;
+	t.owner.index = function_index;
 	t.called_at = called_at >= 0 ? called_at : place;
 
 	operand value;

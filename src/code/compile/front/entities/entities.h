@@ -251,6 +251,33 @@ namespace code {
 
 	};
 
+	struct pack_index {
+
+		int32_t symbol = -1;
+		int32_t index = 0;
+
+	};
+
+	enum class owner_kind : uint8_t {
+
+		NONE,
+		VARIABLE,
+		FIELD,
+		ARGUMENT
+
+	};
+
+	struct lambda_owner {
+
+		owner_kind kind = owner_kind::NONE;
+		int32_t index = -1;
+		int32_t scope = -1;
+		int32_t name = -1;
+		int32_t instance = 0;
+		int32_t lambdas = 0;
+
+	};
+
 	struct record {
 
 		int32_t name = -1;
@@ -265,6 +292,7 @@ namespace code {
 		bool complete = false;
 		bool defining = false;
 		bool is_lambda = false;
+		int32_t owner = -1;
 		bool inherits = false;
 		bool user_constructor = false;
 		bool user_destructor = false;
@@ -339,6 +367,7 @@ namespace code {
 		int32_t call_operator = -1;
 		int32_t call_template = -1;
 		stock::list < capture > captures;
+		stock::list < pack_index > packs;
 		int32_t place = 0;
 		int32_t ordinal = 0;
 		int32_t tags = -1;

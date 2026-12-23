@@ -41,6 +41,8 @@ namespace code {
 
 	int32_t entity_record ( translation& t, name_tree& tree, int32_t record_index );
 
+	int32_t entity_owner ( translation& t, name_tree& tree, const lambda_owner& owner, int32_t scope );
+
 	void entity_lambda ( translation& t, name_tree& tree, int32_t node, int32_t record_index );
 
 	void entity_type ( translation& t, name_tree& tree, int32_t node, int32_t scope, const ranked& one, int32_t tags );
