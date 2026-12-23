@@ -103,6 +103,8 @@ namespace code {
 		bool ( *stencil_open ) ( void* given ) = nullptr;
 		int32_t ( *stencil_close ) ( void* given ) = nullptr;
 		void ( *cut ) ( void* given, int32_t stencil, bool outside, float edge ) = nullptr;
+		bool ( *coarse_open ) ( void* given, float x, float y, float step, int32_t across, int32_t down ) = nullptr;
+		void ( *coarse_close ) ( void* given ) = nullptr;
 		void* listener = nullptr;
 		void ( *sound ) ( void* listener, const char* name, float volume, float pitch ) = nullptr;
 		int32_t ( *probe ) ( world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) = nullptr;

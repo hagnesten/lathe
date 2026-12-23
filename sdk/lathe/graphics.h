@@ -19,6 +19,8 @@ namespace lathe {
 		vector4 background = { 0.0f, 0.0f, 0.0f, 0.0f };
 		float pixels = 0.0f;
 		vector4 view = { 0.0f, 0.0f, 1.0f, 1.0f };
+		bool coarse = false;
+		bool spare [ 3 ] = { };
 
 	};
 

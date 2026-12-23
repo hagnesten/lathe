@@ -28,6 +28,7 @@ namespace graphics {
 		bool lights = false;
 		bool skins = false;
 		bool stencils = false;
+		bool coarse = false;
 
 	};
 

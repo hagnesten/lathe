@@ -505,7 +505,7 @@ void play::lineup_spans ( lineup_state& state ) {
 
 bool play::lineup_follows ( const drawing_frame& kept, const drawing_frame& now, float* affine ) {
 
-	if ( kept.snap != now.snap || !( kept.scale > 0.0f ) )
+	if ( kept.snap != now.snap || kept.step != now.step || !( kept.scale > 0.0f ) )
 		return false;
 
 	float zoom = now.scale / kept.scale;

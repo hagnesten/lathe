@@ -33,7 +33,9 @@ namespace world {
 		ROWS_FIELD ( lathe::camera_2d, height, .tip = "Units of the world shown top to bottom" ),
 		ROWS_FIELD ( lathe::camera_2d, background, .color = true, .tip = "The color behind everything; clear draws nothing" ),
 		ROWS_FIELD ( lathe::camera_2d, pixels, .tip = "For pixel art, how many art pixels make one unit; 0 is off" ),
-		ROWS_FIELD ( lathe::camera_2d, view, .tip = "The part of the window it fills: left, top, width and height, each from 0 to 1" )
+		ROWS_FIELD ( lathe::camera_2d, view, .tip = "The part of the window it fills: left, top, width and height, each from 0 to 1" ),
+		ROWS_FIELD ( lathe::camera_2d, coarse, .tip = "With pixels set, draws at the art's own resolution, so what is turned or stretched keeps to the art's pixels, and scrolls by whole screen pixels" ),
+		ROWS_FIELD ( lathe::camera_2d, spare, .spare = true )
 
 	};
 

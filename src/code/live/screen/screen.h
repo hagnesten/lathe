@@ -49,6 +49,10 @@ namespace code {
 
 	void screen_cut ( void* given, int32_t stencil, bool outside, float edge );
 
+	bool screen_coarse_open ( void* given, float x, float y, float step, int32_t across, int32_t down );
+
+	void screen_coarse_close ( void* given );
+
 	void screen_lights ( void* given, const graphics::flat_lighting& lighting, float width, float height );
 
 	void screen_mesh ( void* given, const module_mesh& one );

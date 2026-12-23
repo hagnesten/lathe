@@ -83,6 +83,7 @@ namespace play {
 		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		float pixels = 0.0f;
 		uint32_t sees = LATHE_LAYERS_ALL;
+		bool coarse = false;
 
 	};
 
@@ -108,6 +109,7 @@ namespace play {
 		float top = 0.0f;
 		float width = 0.0f;
 		float height = 0.0f;
+		float step = 1.0f;
 		bool snap = false;
 		uint32_t sees = LATHE_LAYERS_ALL;
 
@@ -118,6 +120,8 @@ namespace play {
 	void drawing_shapes ( world::system_context& context );
 
 	void drawing_flat_view ( world::world& in, const code::module_output& output, const drawing_camera& camera, float width, float height, lineup_state& kept );
+
+	bool drawing_coarse ( const code::module_output& output, const drawing_frame& frame );
 
 	void drawing_stencils ( world::world& in, const code::module_output& output, const drawing_frame& frame, lineup_state& kept );
 
@@ -138,6 +142,8 @@ namespace play {
 	float drawing_turn ( const stock::quaternion& rotation );
 
 	lathe::shape drawing_shape ( const world::world& in, const drawing_item& item, const drawing_frame& view );
+
+	void drawing_grid ( const drawing_frame& view, float* out );
 
 	void drawing_snap ( const drawing_frame& view, float* center, const float* size );
 

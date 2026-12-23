@@ -20,10 +20,10 @@
 	"[pass] texture2d stencil_picture;\n" \
 	"\n" \
 	"float stencil_share ( float2 at, float4 cut ) {\n" \
-	"\tfloat share = load ( stencil_picture, int2 ( at + cut.zw ), 0 ).a;\n" \
+	"\tfloat share = load ( stencil_picture, int2 ( at * abs ( cut.x ) + cut.zw ), 0 ).a;\n" \
 	"\tif ( cut.y > 0.0 )\n" \
 	"\t\tshare = share >= cut.y ? 1.0 : 0.0;\n" \
-	"\treturn cut.x > 0.0 ? 1.0 - share : share;\n" \
+	"\treturn cut.x < 0.0 ? 1.0 - share : share;\n" \
 	"}\n" \
 	"\n"
 

@@ -40,6 +40,7 @@
 #include "graphics/readying/readying.h"
 #include "graphics/flooding/flooding.h"
 #include "graphics/stencils/stencils.h"
+#include "graphics/coarse/coarse.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -165,7 +166,8 @@ namespace graphics {
 		CRISP,
 		MULTIPLY,
 		MESH,
-		SHEAF
+		SHEAF,
+		LAID
 
 	};
 
@@ -261,6 +263,13 @@ namespace graphics {
 		stock::list < canvas_cut > cuts;
 		int32_t cut = STENCIL_NONE;
 		bool stenciling = false;
+		sprite_drawer laid;
+		bool laid_tried = false;
+		bool laid_ready = false;
+		stock::list < stencil_page > coarse_pages;
+		stock::list < coarse_layer > coarse;
+		stock::list < canvas_item > coarse_items;
+		bool coarsing = false;
 		bool prepared = false;
 		stock::list < canvas_run > runs;
 		sheaf_shelf sheaves;
@@ -361,6 +370,14 @@ namespace graphics {
 
 	bool canvas_stencils_start ( canvas& paint );
 
+	bool canvas_coarse_start ( canvas& paint );
+
+	bool canvas_coarse_open ( canvas& paint, float x, float y, float step, int32_t across, int32_t down );
+
+	void canvas_coarse_close ( canvas& paint );
+
+	bool canvas_coarse_render ( canvas& paint, gpu::commands list );
+
 	bool canvas_scenes_start ( canvas& paint, int32_t samples );
 
 	int32_t canvas_scene_probed ( canvas& paint );
@@ -443,13 +460,13 @@ namespace graphics {
 
 	void canvas_cut_by ( canvas& paint, int32_t stencil, bool outside, float edge );
 
-	const stencil_cut* canvas_cut_read ( const canvas& paint, int32_t cut, const float* shift, stencil_cut& out );
+	const stencil_cut* canvas_cut_read ( const canvas& paint, int32_t cut, const float* shift, float step, stencil_cut& out );
 
 	bool canvas_stencils_render ( canvas& paint, gpu::commands list );
 
 	bool canvas_prepare ( canvas& paint );
 
-	bool canvas_items_draw ( canvas& paint, gpu::commands list, const stock::list < canvas_item >& items, int32_t first, int32_t count );
+	bool canvas_items_draw ( canvas& paint, gpu::commands list, const stock::list < canvas_item >& items, int32_t first, int32_t count, const coarse_layer* layer = nullptr );
 
 	bool canvas_upload ( canvas& paint, gpu::commands list );
 

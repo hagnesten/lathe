@@ -126,6 +126,18 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 	out.skins = out.skins || readying_holds ( in, in.types.skin_2d );
 	out.stencils = out.stencils || readying_holds ( in, in.types.cut_2d );
 
+	for ( world::query_walk flat; world::query_each ( in, in.types.camera_2d, flat, chunk ); ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::camera_2d lens;
+
+			out.coarse = out.coarse || ( world::cells_read ( in, chunk.ids [ r ], in.types.camera_2d, lens ) && lens.coarse );
+
+		}
+
+	}
+
 }
 
 void play::readying_scene ( const stock::text& path, graphics::ready_wish& out ) {
@@ -158,6 +170,7 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 
 	}
 	out.stencils = out.stencils || words.find ( " cut_2d" ) >= 0;
+	out.coarse = out.coarse || words.find ( " camera_2d.coarse true" ) >= 0;
 
 }
 

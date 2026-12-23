@@ -143,6 +143,10 @@ void graphics::canvas_stop ( canvas& paint ) {
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
 	sprites_end ( paint.crisp );
+
+	if ( paint.laid_ready )
+		sprites_end ( paint.laid );
+
 	glyphs_end ( paint.text );
 	paint = canvas ( );
 
@@ -171,6 +175,10 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	paint.cuts.clear ( );
 	paint.cut = STENCIL_NONE;
 	paint.stenciling = false;
+	sprites_clear ( paint.laid );
+	paint.coarse.clear ( );
+	paint.coarse_items.clear ( );
+	paint.coarsing = false;
 	paint.prepared = false;
 	paint.runs.clear ( );
 	paint.sheaf_draws.clear ( );
@@ -205,8 +213,8 @@ void graphics::canvas_note ( canvas& paint, canvas_kind kind, int32_t first, int
 		return;
 
 	const int32_t* clip = paint.clips [ paint.clip_depth - 1 ];
-	stock::list < canvas_item >& into = paint.stenciling ? paint.stencil_items : paint.items;
-	int32_t start = paint.stenciling ? paint.stencils.back ( ).first : 0;
+	stock::list < canvas_item >& into = paint.stenciling ? paint.stencil_items : paint.coarsing ? paint.coarse_items : paint.items;
+	int32_t start = paint.stenciling ? paint.stencils.back ( ).first : paint.coarsing ? paint.coarse.back ( ).first : 0;
 	int32_t cut = paint.stenciling ? STENCIL_NONE : paint.cut;
 
 	paint.prepared = false;
@@ -560,6 +568,100 @@ bool graphics::canvas_stencils_start ( canvas& paint ) {
 
 }
 
+bool graphics::canvas_coarse_start ( canvas& paint ) {
+
+	if ( paint.laid_tried )
+		return paint.laid_ready;
+
+	gpu::blend_desc over = gpu::blend_premultiplied ( );
+
+	paint.laid_tried = true;
+	paint.laid_ready = sprites_begin ( paint.laid, paint.on, paint.format, true, false, false, &over );
+
+	if ( !paint.laid_ready )
+		paint.problem = paint.laid.problem;
+
+	return paint.laid_ready;
+
+}
+
+bool graphics::canvas_coarse_open ( canvas& paint, float x, float y, float step, int32_t across, int32_t down ) {
+
+	if ( paint.coarsing || paint.stenciling || !( step > 1.0f ) || across <= 0 || down <= 0 || !canvas_coarse_start ( paint ) )
+		return false;
+
+	coarse_layer made;
+
+	made.first = paint.coarse_items.count ( );
+	made.step = step;
+	made.across = across;
+	made.down = down;
+	made.page = stencils_page ( paint.coarse_pages, paint.on, paint.format, across, down, paint.frame );
+
+	if ( made.page == STENCIL_NONE )
+		return false;
+
+	canvas_place ( paint, x, y, made.corner [ 0 ], made.corner [ 1 ] );
+	paint.coarse.push ( made );
+	paint.coarsing = true;
+
+	return true;
+
+}
+
+void graphics::canvas_coarse_close ( canvas& paint ) {
+
+	if ( !paint.coarsing )
+		return;
+
+	coarse_layer& last = paint.coarse.back ( );
+	int32_t first = paint.laid.requests.count ( );
+	sprite over;
+
+	last.count = paint.coarse_items.count ( ) - last.first;
+	paint.coarsing = false;
+	paint.cut = STENCIL_NONE;
+	over.page = paint.coarse_pages [ last.page ].picture;
+	over.size [ 0 ] = static_cast < float > ( last.across ) * last.step;
+	over.size [ 1 ] = static_cast < float > ( last.down ) * last.step;
+	over.position [ 0 ] = last.corner [ 0 ] + over.size [ 0 ] * 0.5f;
+	over.position [ 1 ] = last.corner [ 1 ] + over.size [ 1 ] * 0.5f;
+	sprites_add ( paint.laid, over );
+	canvas_note ( paint, canvas_kind::LAID, first, 1 );
+
+}
+
+bool graphics::canvas_coarse_render ( canvas& paint, gpu::commands list ) {
+
+	if ( paint.coarse.empty ( ) )
+		return true;
+
+	tools::mark_scope marked ( "coarse", tools::mark_group::PASS );
+	bool fine = canvas_prepare ( paint );
+
+	for ( const coarse_layer& one : paint.coarse ) {
+
+		gpu::pass_desc pass;
+
+		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, paint.coarse_pages [ one.page ].picture );
+		pass.color_count = 1;
+		pass.width = one.across;
+		pass.height = one.down;
+		pass.name = "coarse";
+
+		if ( !fine || !gpu::pass_begin ( list, pass ) )
+			return false;
+
+		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( one.across ), static_cast < float > ( one.down ) );
+		fine = canvas_items_draw ( paint, list, paint.coarse_items, one.first, one.count, &one );
+		gpu::pass_end ( list );
+
+	}
+
+	return fine;
+
+}
+
 bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 
 	if ( !paint.meshes_tried ) {
@@ -593,7 +695,7 @@ bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 
 bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
 
-	bool fine = ( !wish.skins || canvas_skins_start ( paint ) ) && ( !wish.lights || canvas_lights_start ( paint ) ) && ( !wish.stencils || canvas_stencils_start ( paint ) );
+	bool fine = ( !wish.skins || canvas_skins_start ( paint ) ) && ( !wish.lights || canvas_lights_start ( paint ) ) && ( !wish.stencils || canvas_stencils_start ( paint ) ) && ( !wish.coarse || canvas_coarse_start ( paint ) );
 
 	if ( wish.samples.empty ( ) || !canvas_scenes_start ( paint, sampling_fit ( paint.on, wish.samples [ 0 ] ) ) )
 		return fine && wish.samples.empty ( );
@@ -933,9 +1035,10 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 	bool sheaves = sheaves_upload ( paint.sheaves, list );
 	bool scenes = canvas_scenes_render ( paint, list );
 	bool stencils = canvas_stencils_render ( paint, list );
+	bool coarse = canvas_coarse_render ( paint, list );
 	bool lights = canvas_lights_render ( paint, list );
 
-	return letters && pictures && sheaves && scenes && stencils && lights;
+	return letters && pictures && sheaves && scenes && stencils && coarse && lights;
 
 }
 
@@ -2116,7 +2219,7 @@ bool graphics::canvas_surface ( canvas& paint, gpu::commands list, const light_l
 		while ( next < end && paint.normal_cuts [ next ] == paint.normal_cuts [ first ] )
 			next++;
 
-		fine = sprites_draw_span ( paint.normal_sprites, list, camera, first, next - first, canvas_cut_read ( paint, paint.normal_cuts [ first ], layer.corner, cut ) );
+		fine = sprites_draw_span ( paint.normal_sprites, list, camera, first, next - first, canvas_cut_read ( paint, paint.normal_cuts [ first ], layer.corner, 1.0f, cut ) );
 		first = next;
 
 	}
@@ -2253,6 +2356,23 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 	}
 
+	for ( int32_t i = paint.coarse_pages.count ( ) - 1; i >= 0; i-- ) {
+
+		stencil_page& one = paint.coarse_pages [ i ];
+
+		one.taken = false;
+
+		if ( !everything && paint.frame - one.used < STENCIL_IDLE )
+			continue;
+
+		if ( paint.laid_ready )
+			sprites_forget ( paint.laid, one.picture );
+
+		gpu::texture_destroy ( paint.on, one.picture );
+		paint.coarse_pages.remove ( i );
+
+	}
+
 	for ( int32_t i = paint.steadied.count ( ) - 1; i >= 0; i-- ) {
 
 		if ( !everything && paint.frame - paint.steadied [ i ].used < CANVAS_TARGET_IDLE )
@@ -2344,7 +2464,7 @@ void graphics::canvas_cut_by ( canvas& paint, int32_t stencil, bool outside, flo
 
 }
 
-const graphics::stencil_cut* graphics::canvas_cut_read ( const canvas& paint, int32_t cut, const float* shift, stencil_cut& out ) {
+const graphics::stencil_cut* graphics::canvas_cut_read ( const canvas& paint, int32_t cut, const float* shift, float step, stencil_cut& out ) {
 
 	if ( cut < 0 || cut >= paint.cuts.count ( ) )
 		return nullptr;
@@ -2352,7 +2472,7 @@ const graphics::stencil_cut* graphics::canvas_cut_read ( const canvas& paint, in
 	const canvas_cut& from = paint.cuts [ cut ];
 
 	out.picture = paint.stencil_pages [ paint.stencils [ from.stencil ].page ].picture;
-	out.knobs [ 0 ] = from.outside ? 1.0f : 0.0f;
+	out.knobs [ 0 ] = from.outside ? -step : step;
 	out.knobs [ 1 ] = from.edge;
 	out.knobs [ 2 ] = shift ? stock::round ( shift [ 0 ] ) : 0.0f;
 	out.knobs [ 3 ] = shift ? stock::round ( shift [ 1 ] ) : 0.0f;
@@ -2395,7 +2515,7 @@ bool graphics::canvas_stencils_render ( canvas& paint, gpu::commands list ) {
 bool graphics::canvas_prepare ( canvas& paint ) {
 
 	if ( !paint.prepared )
-		paint.prepared = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && sprites_prepare ( paint.crisp ) && glyphs_prepare ( paint.text ) && ( !paint.lights_ready || sprites_prepare ( paint.multiply ) ) && ( !paint.skins_ready || ( fans_prepare ( paint.skins ) && fans_prepare ( paint.skins_crisp ) ) );
+		paint.prepared = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && sprites_prepare ( paint.crisp ) && glyphs_prepare ( paint.text ) && ( !paint.lights_ready || sprites_prepare ( paint.multiply ) ) && ( !paint.laid_ready || sprites_prepare ( paint.laid ) ) && ( !paint.skins_ready || ( fans_prepare ( paint.skins ) && fans_prepare ( paint.skins_crisp ) ) );
 
 	return paint.prepared;
 
@@ -2412,28 +2532,42 @@ bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 
 }
 
-bool graphics::canvas_items_draw ( canvas& paint, gpu::commands list, const stock::list < canvas_item >& items, int32_t first, int32_t count ) {
+bool graphics::canvas_items_draw ( canvas& paint, gpu::commands list, const stock::list < canvas_item >& items, int32_t first, int32_t count, const coarse_layer* layer ) {
 
+	float camera [ 16 ] = { };
+	float step = layer ? layer->step : 1.0f;
+	int32_t across = layer ? layer->across : paint.width;
+	int32_t down = layer ? layer->down : paint.height;
 	bool fine = true;
+
+	if ( layer )
+		coarse_camera ( *layer, paint.width, paint.height, paint.camera, camera );
+	else
+		stock::bytes_copy ( camera, paint.camera, sizeof ( camera ) );
 
 	for ( int32_t i = first; i < first + count && fine; i++ ) {
 
 		const canvas_item& item = items [ i ];
 		stencil_cut held;
-		const stencil_cut* cut = canvas_cut_read ( paint, item.cut, nullptr, held );
+		const stencil_cut* cut = canvas_cut_read ( paint, item.cut, layer ? layer->corner : nullptr, step, held );
+		int32_t clip [ 4 ] = { item.clip [ 0 ], item.clip [ 1 ], item.clip [ 2 ], item.clip [ 3 ] };
 
-		if ( item.clip [ 2 ] <= 0 || item.clip [ 3 ] <= 0 )
+		if ( layer )
+			coarse_clip ( *layer, item.clip, clip );
+
+		if ( clip [ 2 ] <= 0 || clip [ 3 ] <= 0 )
 			continue;
 
-		gpu::scissor_set ( list, item.clip [ 0 ], item.clip [ 1 ], item.clip [ 2 ], item.clip [ 3 ] );
+		gpu::scissor_set ( list, clip [ 0 ], clip [ 1 ], clip [ 2 ], clip [ 3 ] );
 
 		switch ( item.kind ) {
 
-			case canvas_kind::SHAPE: fine = shapes_draw_span ( paint.shapes, list, paint.camera, 1.0f, 1.0f, item.first, item.count, cut ); break;
-			case canvas_kind::SPRITE: fine = sprites_draw_span ( paint.sprites, list, paint.camera, item.first, item.count, cut ); break;
-			case canvas_kind::TEXT: fine = glyphs_draw_span ( paint.text, list, paint.camera, item.first, item.count, cut ); break;
-			case canvas_kind::CRISP: fine = sprites_draw_span ( paint.crisp, list, paint.camera, item.first, item.count, cut ); break;
-			case canvas_kind::MULTIPLY: fine = sprites_draw_span ( paint.multiply, list, paint.camera, item.first, item.count ); break;
+			case canvas_kind::SHAPE: fine = shapes_draw_span ( paint.shapes, list, camera, step, step, item.first, item.count, cut ); break;
+			case canvas_kind::SPRITE: fine = sprites_draw_span ( paint.sprites, list, camera, item.first, item.count, cut ); break;
+			case canvas_kind::TEXT: fine = glyphs_draw_span ( paint.text, list, camera, item.first, item.count, cut ); break;
+			case canvas_kind::CRISP: fine = sprites_draw_span ( paint.crisp, list, camera, item.first, item.count, cut ); break;
+			case canvas_kind::MULTIPLY: fine = sprites_draw_span ( paint.multiply, list, camera, item.first, item.count ); break;
+			case canvas_kind::LAID: fine = sprites_draw_span ( paint.laid, list, camera, item.first, item.count ); break;
 
 			case canvas_kind::MESH:
 
@@ -2441,7 +2575,7 @@ bool graphics::canvas_items_draw ( canvas& paint, gpu::commands list, const stoc
 
 					const canvas_run& run = paint.runs [ r ];
 
-					fine = fans_draw_span ( run.crisp ? paint.skins_crisp : paint.skins, list, paint.camera, run.page, run.first, run.count, cut );
+					fine = fans_draw_span ( run.crisp ? paint.skins_crisp : paint.skins, list, camera, run.page, run.first, run.count, cut );
 
 				}
 
@@ -2452,8 +2586,12 @@ bool graphics::canvas_items_draw ( canvas& paint, gpu::commands list, const stoc
 				for ( int32_t d = item.first; fine && d < item.first + item.count; d++ ) {
 
 					const canvas_sheaf_draw& one = paint.sheaf_draws [ d ];
+					float moved [ 16 ] = { };
 
-					fine = sprites_draw_kept ( one.crisp ? paint.crisp : paint.sprites, list, one.camera, one.instances, one.page, one.first, one.count, cut );
+					if ( layer )
+						coarse_camera ( *layer, paint.width, paint.height, one.camera, moved );
+
+					fine = sprites_draw_kept ( one.crisp ? paint.crisp : paint.sprites, list, layer ? moved : one.camera, one.instances, one.page, one.first, one.count, cut );
 
 				}
 
@@ -2463,7 +2601,7 @@ bool graphics::canvas_items_draw ( canvas& paint, gpu::commands list, const stoc
 
 	}
 
-	gpu::scissor_set ( list, 0, 0, paint.width, paint.height );
+	gpu::scissor_set ( list, 0, 0, across, down );
 
 	return fine;
 

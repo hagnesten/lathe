@@ -171,6 +171,8 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 
 	drawing_stencils ( in, output, frame, kept );
 
+	bool coarse = drawing_coarse ( output, frame );
+
 	for ( const lineup_span& span : kept.spans ) {
 
 		if ( output.cut )
@@ -209,8 +211,27 @@ void play::drawing_flat_view ( world::world& in, const code::module_output& outp
 	for ( int32_t i = 0; output.shape && i < ropes.count ( ); i++ )
 		output.shape ( output.given, ropes [ i ] );
 
+	if ( coarse )
+		output.coarse_close ( output.given );
+
 	if ( output.lights && drawing_lights_2d ( in, frame, kept, lighting ) )
 		output.lights ( output.given, lighting, width, height );
+
+}
+
+bool play::drawing_coarse ( const code::module_output& output, const drawing_frame& frame ) {
+
+	float grid [ 2 ] = { };
+
+	if ( !( frame.step > 1.0f ) || !output.coarse_open || !output.coarse_close )
+		return false;
+
+	drawing_grid ( frame, grid );
+
+	int32_t across = static_cast < int32_t > ( stock::ceil ( frame.width / frame.step ) ) + 1;
+	int32_t down = static_cast < int32_t > ( stock::ceil ( frame.height / frame.step ) ) + 1;
+
+	return output.coarse_open ( output.given, grid [ 0 ] - frame.step, grid [ 1 ] - frame.step, frame.step, across, down );
 
 }
 
@@ -470,10 +491,26 @@ play::drawing_frame play::drawing_frame_of ( const drawing_camera& camera, float
 		made.x = stock::round ( camera.x * made.scale ) / made.scale;
 		made.y = stock::round ( camera.y * made.scale ) / made.scale;
 		made.snap = true;
+		made.step = camera.coarse ? zoom : 1.0f;
 
 	}
 
 	return made;
+
+}
+
+void play::drawing_grid ( const drawing_frame& view, float* out ) {
+
+	const float middle [ 2 ] = { view.left + view.width * 0.5f, view.top + view.height * 0.5f };
+	const double moved [ 2 ] = { -view.x * view.scale, view.y * view.scale };
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		double at = stock::round ( middle [ i ] + moved [ i ] );
+
+		out [ i ] = static_cast < float > ( at - stock::floor ( at / view.step ) * view.step );
+
+	}
 
 }
 
@@ -482,11 +519,16 @@ void play::drawing_snap ( const drawing_frame& view, float* center, const float*
 	if ( !view.snap )
 		return;
 
+	float grid [ 2 ] = { };
+
+	if ( view.step > 1.0f )
+		drawing_grid ( view, grid );
+
 	for ( int32_t i = 0; i < 2; i++ ) {
 
-		float half = stock::round ( size [ i ] ) * 0.5f;
+		float half = stock::round ( size [ i ] / view.step ) * view.step * 0.5f;
 
-		center [ i ] = stock::round ( center [ i ] - half ) + half;
+		center [ i ] = stock::round ( ( center [ i ] - half - grid [ i ] ) / view.step ) * view.step + grid [ i ] + half;
 
 	}
 
@@ -674,6 +716,7 @@ play::drawing_camera play::drawing_camera_read ( const world::world& in, world::
 	stock::bytes_copy ( &tall, cell, 4 );
 	stock::bytes_copy ( made.background, cell + 4, 16 );
 	stock::bytes_copy ( &made.pixels, cell + 20, 4 );
+	made.coarse = cell [ 40 ] != 0;
 	made.height = tall > 0.0f ? tall : DRAWING_HEIGHT;
 	made.sees = framing_sees ( in, one );
 
