@@ -35,6 +35,7 @@
 #include "tests/bumpy_tests/bumpy_tests.h"
 #include "tests/c_language_tests/c_language_tests.h"
 #include "tests/calling_tests/calling_tests.h"
+#include "tests/camerawork_tests/camerawork_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
 #include "tests/capture_tests/capture_tests.h"
 #include "tests/carrying_tests/carrying_tests.h"
@@ -160,7 +161,9 @@
 #include "tests/gpu_resources_tests/gpu_resources_tests.h"
 #include "tests/gradient_tests/gradient_tests.h"
 #include "tests/grading_tests/grading_tests.h"
+#include "tests/grain_fields_tests/grain_fields_tests.h"
 #include "tests/graining_tests/graining_tests.h"
+#include "tests/grains_tests/grains_tests.h"
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/graphing_tests/graphing_tests.h"
 #include "tests/gridding_tests/gridding_tests.h"
@@ -339,6 +342,7 @@
 #include "tests/property_tests/property_tests.h"
 #include "tests/psd_tests/psd_tests.h"
 #include "tests/quality_tests/quality_tests.h"
+#include "tests/quarter_tests/quarter_tests.h"
 #include "tests/querying_tests/querying_tests.h"
 #include "tests/ragdoll_tests/ragdoll_tests.h"
 #include "tests/random_program_tests/random_program_tests.h"
@@ -365,6 +369,7 @@
 #include "tests/replication_tests/replication_tests.h"
 #include "tests/retarget_tests/retarget_tests.h"
 #include "tests/reveals_tests/reveals_tests.h"
+#include "tests/ribbons_tests/ribbons_tests.h"
 #include "tests/rigs_tests/rigs_tests.h"
 #include "tests/ropes_tests/ropes_tests.h"
 #include "tests/roving_tests/roving_tests.h"
@@ -574,6 +579,7 @@ void tests::areas_add ( suite& into ) {
 	bumpy_tests ( into );
 	c_language_tests ( into );
 	calling_tests ( into );
+	camerawork_tests ( into );
 	canvas_tests ( into );
 	capture_tests ( into );
 	carrying_tests ( into );
@@ -699,7 +705,9 @@ void tests::areas_add ( suite& into ) {
 	gpu_resources_tests ( into );
 	gradient_tests ( into );
 	grading_tests ( into );
+	grain_fields_tests ( into );
 	graining_tests ( into );
+	grains_tests ( into );
 	graph_tests ( into );
 	graphing_tests ( into );
 	gridding_tests ( into );
@@ -878,6 +886,7 @@ void tests::areas_add ( suite& into ) {
 	property_tests ( into );
 	psd_tests ( into );
 	quality_tests ( into );
+	quarter_tests ( into );
 	querying_tests ( into );
 	ragdoll_tests ( into );
 	random_program_tests ( into );
@@ -904,6 +913,7 @@ void tests::areas_add ( suite& into ) {
 	replication_tests ( into );
 	retarget_tests ( into );
 	reveals_tests ( into );
+	ribbons_tests ( into );
 	rigs_tests ( into );
 	ropes_tests ( into );
 	roving_tests ( into );

@@ -470,6 +470,7 @@ SOURCES = \
 	src/graphics/filters/filters.cpp \
 	src/graphics/finishes/finishes.cpp \
 	src/graphics/flares/flares.cpp \
+	src/graphics/flooding/flooding.cpp \
 	src/graphics/focusing/focusing.cpp \
 	src/graphics/fogs/fogs.cpp \
 	src/graphics/givens/givens.cpp \
@@ -1010,6 +1011,9 @@ SOURCES = \
 	src/play/bodies/bodies.cpp \
 	src/play/break_looks/break_looks.cpp \
 	src/play/breaking/breaking.cpp \
+	src/play/camerawork/pursuing/pursuing.cpp \
+	src/play/camerawork/shaking/shaking.cpp \
+	src/play/camerawork/shots/shots.cpp \
 	src/play/cels/playing/playing.cpp \
 	src/play/cels/reading/reading.cpp \
 	src/play/cels/shelf/shelf.cpp \
@@ -1042,6 +1046,8 @@ SOURCES = \
 	src/play/framing/framing.cpp \
 	src/play/fuzzing/fuzzing.cpp \
 	src/play/gesturing/gesturing.cpp \
+	src/play/glowing/glowing.cpp \
+	src/play/graining/graining.cpp \
 	src/play/gripping/gripping.cpp \
 	src/play/handling/handling.cpp \
 	src/play/hazing/hazing.cpp \
@@ -1087,6 +1093,7 @@ SOURCES = \
 	src/play/readout/readout.cpp \
 	src/play/readying/readying.cpp \
 	src/play/recording/recording.cpp \
+	src/play/ribbons/ribbons.cpp \
 	src/play/rope_looks/rope_looks.cpp \
 	src/play/roping/roping.cpp \
 	src/play/roving/roving.cpp \
@@ -1199,6 +1206,8 @@ SOURCES = \
 	src/ship/meter/meter.cpp \
 	src/ship/player/player.cpp \
 	src/ship/stamping/stamping.cpp \
+	src/sim/grains/falling/falling.cpp \
+	src/sim/grains/kinds/kinds.cpp \
 	src/sound/analysis/loudness/loudness.cpp \
 	src/sound/analysis/onsets/onsets.cpp \
 	src/sound/analysis/tap/tap.cpp \
@@ -1396,6 +1405,7 @@ SOURCES = \
 	src/tests/bumpy_tests/bumpy_tests.cpp \
 	src/tests/c_language_tests/c_language_tests.cpp \
 	src/tests/calling_tests/calling_tests.cpp \
+	src/tests/camerawork_tests/camerawork_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/carrying_tests/carrying_tests.cpp \
@@ -1497,6 +1507,7 @@ SOURCES = \
 	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/flaws_tests/flaws_tests.cpp \
 	src/tests/flesh_tests/flesh_tests.cpp \
+	src/tests/flooding_tests/flooding_tests.cpp \
 	src/tests/flow_tests/flow_tests.cpp \
 	src/tests/flowing_tests/flowing_tests.cpp \
 	src/tests/flying_tests/flying_tests.cpp \
@@ -1524,7 +1535,9 @@ SOURCES = \
 	src/tests/gpu_tests/gpu_tests.cpp \
 	src/tests/gradient_tests/gradient_tests.cpp \
 	src/tests/grading_tests/grading_tests.cpp \
+	src/tests/grain_fields_tests/grain_fields_tests.cpp \
 	src/tests/graining_tests/graining_tests.cpp \
+	src/tests/grains_tests/grains_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/graphing_tests/graphing_tests.cpp \
 	src/tests/gridding_tests/gridding_tests.cpp \
@@ -1710,6 +1723,7 @@ SOURCES = \
 	src/tests/property_tests/property_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/quality_tests/quality_tests.cpp \
+	src/tests/quarter_tests/quarter_tests.cpp \
 	src/tests/querying_tests/querying_tests.cpp \
 	src/tests/ragdoll_tests/ragdoll_tests.cpp \
 	src/tests/random_program_tests/random_program_tests.cpp \
@@ -1736,6 +1750,7 @@ SOURCES = \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
 	src/tests/reveals_tests/reveals_tests.cpp \
+	src/tests/ribbons_tests/ribbons_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/ropes_tests/ropes_tests.cpp \
 	src/tests/roving_tests/roving_tests.cpp \
@@ -1971,6 +1986,7 @@ SOURCES = \
 	src/workshop/gathering/gathering.cpp \
 	src/workshop/gauging/gauging.cpp \
 	src/workshop/gestures/gestures.cpp \
+	src/workshop/grains/grains.cpp \
 	src/workshop/graphing/graphing.cpp \
 	src/workshop/gridding/gridding.cpp \
 	src/workshop/grips/grips.cpp \
@@ -2139,8 +2155,10 @@ SOURCES = \
 	src/workshop/views/physics/physics.cpp \
 	src/workshop/views/picker/picker.cpp \
 	src/workshop/views/picking/picking.cpp \
+	src/workshop/views/pouring/pouring.cpp \
 	src/workshop/views/presets/presets.cpp \
 	src/workshop/views/profiler/profiler.cpp \
+	src/workshop/views/reaches/reaches.cpp \
 	src/workshop/views/references/references.cpp \
 	src/workshop/views/rehearsal/rehearsal.cpp \
 	src/workshop/views/roving/roving.cpp \
@@ -2692,6 +2710,7 @@ HEADERS = \
 	src/graphics/filters/filters.h \
 	src/graphics/finishes/finishes.h \
 	src/graphics/flares/flares.h \
+	src/graphics/flooding/flooding.h \
 	src/graphics/focusing/focusing.h \
 	src/graphics/fogs/fogs.h \
 	src/graphics/givens/givens.h \
@@ -3240,6 +3259,9 @@ HEADERS = \
 	src/play/bodies/bodies.h \
 	src/play/break_looks/break_looks.h \
 	src/play/breaking/breaking.h \
+	src/play/camerawork/pursuing/pursuing.h \
+	src/play/camerawork/shaking/shaking.h \
+	src/play/camerawork/shots/shots.h \
 	src/play/cels/playing/playing.h \
 	src/play/cels/reading/reading.h \
 	src/play/cels/shelf/shelf.h \
@@ -3272,6 +3294,8 @@ HEADERS = \
 	src/play/framing/framing.h \
 	src/play/fuzzing/fuzzing.h \
 	src/play/gesturing/gesturing.h \
+	src/play/glowing/glowing.h \
+	src/play/graining/graining.h \
 	src/play/gripping/gripping.h \
 	src/play/handling/handling.h \
 	src/play/hazing/hazing.h \
@@ -3317,6 +3341,7 @@ HEADERS = \
 	src/play/readout/readout.h \
 	src/play/readying/readying.h \
 	src/play/recording/recording.h \
+	src/play/ribbons/ribbons.h \
 	src/play/rope_looks/rope_looks.h \
 	src/play/roping/roping.h \
 	src/play/roving/roving.h \
@@ -3431,6 +3456,8 @@ HEADERS = \
 	src/ship/meter/meter.h \
 	src/ship/player/player.h \
 	src/ship/stamping/stamping.h \
+	src/sim/grains/falling/falling.h \
+	src/sim/grains/kinds/kinds.h \
 	src/sound/analysis/loudness/loudness.h \
 	src/sound/analysis/onsets/onsets.h \
 	src/sound/analysis/tap/tap.h \
@@ -3641,6 +3668,7 @@ HEADERS = \
 	src/tests/bumpy_tests/bumpy_tests.h \
 	src/tests/c_language_tests/c_language_tests.h \
 	src/tests/calling_tests/calling_tests.h \
+	src/tests/camerawork_tests/camerawork_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/carrying_tests/carrying_tests.h \
@@ -3742,6 +3770,7 @@ HEADERS = \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/flaws_tests/flaws_tests.h \
 	src/tests/flesh_tests/flesh_tests.h \
+	src/tests/flooding_tests/flooding_tests.h \
 	src/tests/flow_tests/flow_tests.h \
 	src/tests/flowing_tests/flowing_tests.h \
 	src/tests/flying_tests/flying_tests.h \
@@ -3769,7 +3798,9 @@ HEADERS = \
 	src/tests/gpu_tests/gpu_tests.h \
 	src/tests/gradient_tests/gradient_tests.h \
 	src/tests/grading_tests/grading_tests.h \
+	src/tests/grain_fields_tests/grain_fields_tests.h \
 	src/tests/graining_tests/graining_tests.h \
+	src/tests/grains_tests/grains_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/graphing_tests/graphing_tests.h \
 	src/tests/gridding_tests/gridding_tests.h \
@@ -3956,6 +3987,7 @@ HEADERS = \
 	src/tests/property_tests/property_tests.h \
 	src/tests/psd_tests/psd_tests.h \
 	src/tests/quality_tests/quality_tests.h \
+	src/tests/quarter_tests/quarter_tests.h \
 	src/tests/querying_tests/querying_tests.h \
 	src/tests/ragdoll_tests/ragdoll_tests.h \
 	src/tests/random_program_tests/random_program_tests.h \
@@ -3982,6 +4014,7 @@ HEADERS = \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \
 	src/tests/reveals_tests/reveals_tests.h \
+	src/tests/ribbons_tests/ribbons_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/ropes_tests/ropes_tests.h \
 	src/tests/roving_tests/roving_tests.h \
@@ -4218,6 +4251,7 @@ HEADERS = \
 	src/workshop/gathering/gathering.h \
 	src/workshop/gauging/gauging.h \
 	src/workshop/gestures/gestures.h \
+	src/workshop/grains/grains.h \
 	src/workshop/graphing/graphing.h \
 	src/workshop/gridding/gridding.h \
 	src/workshop/grips/grips.h \
@@ -4387,8 +4421,10 @@ HEADERS = \
 	src/workshop/views/physics/physics.h \
 	src/workshop/views/picker/picker.h \
 	src/workshop/views/picking/picking.h \
+	src/workshop/views/pouring/pouring.h \
 	src/workshop/views/presets/presets.h \
 	src/workshop/views/profiler/profiler.h \
+	src/workshop/views/reaches/reaches.h \
 	src/workshop/views/references/references.h \
 	src/workshop/views/rehearsal/rehearsal.h \
 	src/workshop/views/roving/roving.h \
@@ -4430,6 +4466,7 @@ HEADERS = \
 	src/world/events/events.h \
 	src/world/keyed/keyed.h \
 	src/world/layouts/animation_2d/animation_2d.h \
+	src/world/layouts/camerawork/camerawork.h \
 	src/world/layouts/drawing/drawing.h \
 	src/world/layouts/drawing_2d/drawing_2d.h \
 	src/world/layouts/filming/filming.h \

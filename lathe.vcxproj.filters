@@ -1513,6 +1513,9 @@
     <Filter Include="src\graphics\flares">
       <UniqueIdentifier>{B8B936B0-9840-561F-F27E-D017912DD7DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\flooding">
+      <UniqueIdentifier>{162D75F9-0985-8EAC-7B15-27F99BDEFE8D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\focusing">
       <UniqueIdentifier>{E72F8F7D-ADF5-C71F-B2A9-F315DFCF3C39}</UniqueIdentifier>
     </Filter>
@@ -3316,6 +3319,18 @@
     <Filter Include="src\play\breaking">
       <UniqueIdentifier>{97E484D5-49BD-9D77-E9A1-9420D217965A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\camerawork">
+      <UniqueIdentifier>{21537D90-0D3A-54C6-DCC7-7B9F93239CE1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\camerawork\pursuing">
+      <UniqueIdentifier>{444AB36A-E982-123B-CB04-FDC164691D37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\camerawork\shaking">
+      <UniqueIdentifier>{99CEEB61-C0A0-D829-FDA5-DD72CC4D64BA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\camerawork\shots">
+      <UniqueIdentifier>{5A52C501-4BCB-5324-39E6-C153FABADD5B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\cels">
       <UniqueIdentifier>{F5E14C49-3A62-6279-02EA-15A810E2221C}</UniqueIdentifier>
     </Filter>
@@ -3417,6 +3432,12 @@
     </Filter>
     <Filter Include="src\play\gesturing">
       <UniqueIdentifier>{5CA5F31B-9113-F028-86B5-589F01AB1303}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\glowing">
+      <UniqueIdentifier>{0CC302D7-876E-779C-3D1B-59AFBDEF3353}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\graining">
+      <UniqueIdentifier>{3614F51A-FC68-977E-0EE8-76CF68990D6D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\gripping">
       <UniqueIdentifier>{158C75EA-01D0-0383-847A-AAE24459C986}</UniqueIdentifier>
@@ -3552,6 +3573,9 @@
     </Filter>
     <Filter Include="src\play\recording">
       <UniqueIdentifier>{325BD0FB-1687-96AC-D352-2DC74409BB90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\ribbons">
+      <UniqueIdentifier>{43837225-AFEA-BE3C-4618-C3E88D0C2F57}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\rope_looks">
       <UniqueIdentifier>{35A599C8-532C-685F-CD6A-360D0F9A5161}</UniqueIdentifier>
@@ -3912,6 +3936,18 @@
     </Filter>
     <Filter Include="src\ship\stamping">
       <UniqueIdentifier>{28163DA7-BE51-6CB1-A619-4D5B849E5162}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim">
+      <UniqueIdentifier>{E5875AC8-1857-4E51-5D9A-66BDD6F1AF73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\grains">
+      <UniqueIdentifier>{5BA5B9DC-39CF-E92D-992C-8D845014DA8B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\grains\falling">
+      <UniqueIdentifier>{95A8D575-7D77-5BBE-6654-8878F5EF48DD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\grains\kinds">
+      <UniqueIdentifier>{D0A6CA4D-FE07-3C11-CF54-7C6A707E36E9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound">
       <UniqueIdentifier>{B52E55D9-4E66-7D1C-B5F1-C5E2C2AB4CAC}</UniqueIdentifier>
@@ -4636,6 +4672,9 @@
     <Filter Include="src\tests\calling_tests">
       <UniqueIdentifier>{090871B4-46B9-E8D3-69E6-079AFCC70D2A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\camerawork_tests">
+      <UniqueIdentifier>{8AD4C00F-506B-FB2F-E02F-AC660070E690}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\canvas_tests">
       <UniqueIdentifier>{56F4DBF1-383A-65E9-D95B-492D645215C0}</UniqueIdentifier>
     </Filter>
@@ -4939,6 +4978,9 @@
     <Filter Include="src\tests\flesh_tests">
       <UniqueIdentifier>{86B6B07E-C2A3-C585-01A7-54F1C2973C9A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\flooding_tests">
+      <UniqueIdentifier>{398A6995-2122-FA82-2A75-CCB58D683F5A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\flow_tests">
       <UniqueIdentifier>{B3533B4D-EC07-6731-98C2-72156687649E}</UniqueIdentifier>
     </Filter>
@@ -5020,8 +5062,14 @@
     <Filter Include="src\tests\grading_tests">
       <UniqueIdentifier>{EA2C4C9C-1902-93F9-8396-C67A9AE0B6E8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\grain_fields_tests">
+      <UniqueIdentifier>{D1D9BC6A-EDB4-E857-2ABF-F72346534B49}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\graining_tests">
       <UniqueIdentifier>{B487AC17-AECD-0473-284E-743E65FF151A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\grains_tests">
+      <UniqueIdentifier>{8AF143D9-FA0E-544B-9DDF-A36F9F971EF6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\graph_tests">
       <UniqueIdentifier>{18E1EC5D-3C17-8CDA-177D-9F66CB19645F}</UniqueIdentifier>
@@ -5584,6 +5632,9 @@
     <Filter Include="src\tests\quality_tests">
       <UniqueIdentifier>{3B7DCCC3-53CC-049E-8554-9CF07762111D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\quarter_tests">
+      <UniqueIdentifier>{D798C41F-B357-89A3-D16F-5DEFFE667D74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\querying_tests">
       <UniqueIdentifier>{26873FD5-1B93-E54A-504E-BD7D39633A33}</UniqueIdentifier>
     </Filter>
@@ -5661,6 +5712,9 @@
     </Filter>
     <Filter Include="src\tests\reveals_tests">
       <UniqueIdentifier>{2E929DE7-80B0-141B-AA43-01F98FD38375}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\ribbons_tests">
+      <UniqueIdentifier>{D227AE23-81DA-C13E-9471-DAA7B7B8BD94}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\rigs_tests">
       <UniqueIdentifier>{08068BD5-7F83-7F30-4953-24FDF6969094}</UniqueIdentifier>
@@ -6382,6 +6436,9 @@
     <Filter Include="src\workshop\gestures">
       <UniqueIdentifier>{F10BD48F-93DA-B0DD-F967-41D8FBB706AF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\grains">
+      <UniqueIdentifier>{46A27162-AC59-AC9C-E813-61424D9CA947}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\graphing">
       <UniqueIdentifier>{3DA92423-6A60-6F73-B26A-44EBFA3350B7}</UniqueIdentifier>
     </Filter>
@@ -6895,11 +6952,17 @@
     <Filter Include="src\workshop\views\picking">
       <UniqueIdentifier>{7456D363-A520-8E3D-E7AF-FE2E8E6ACA28}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\pouring">
+      <UniqueIdentifier>{B4AEF99A-7265-F0F9-58A9-CCFB62F22635}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\presets">
       <UniqueIdentifier>{EACDD250-754D-5C6E-FFA6-2003FF002E00}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\profiler">
       <UniqueIdentifier>{1FF262B3-C413-76CD-65A2-EF863D461B7E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\reaches">
+      <UniqueIdentifier>{D9E7E6C5-D155-0F4D-B0DF-2BE7CB9C871A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\references">
       <UniqueIdentifier>{B36D0C5F-CF60-2CBA-55AA-606AEBB44A15}</UniqueIdentifier>
@@ -7029,6 +7092,9 @@
     </Filter>
     <Filter Include="src\world\layouts\animation_2d">
       <UniqueIdentifier>{6DF8BB4D-50E4-F89B-84A0-EB97B5AF48CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\camerawork">
+      <UniqueIdentifier>{8DA9E1CD-1FFD-5805-A054-8E6DA3CF3081}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\layouts\drawing">
       <UniqueIdentifier>{9EFCCF95-C4F7-C4C0-EF82-60634BFE439C}</UniqueIdentifier>
@@ -8468,6 +8534,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\flares\flares.cpp">
       <Filter>src\graphics\flares</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\flooding\flooding.cpp">
+      <Filter>src\graphics\flooding</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\focusing\focusing.cpp">
       <Filter>src\graphics\focusing</Filter>
@@ -10005,6 +10074,15 @@
     <ClCompile Include="src\play\breaking\breaking.cpp">
       <Filter>src\play\breaking</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\camerawork\pursuing\pursuing.cpp">
+      <Filter>src\play\camerawork\pursuing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\camerawork\shaking\shaking.cpp">
+      <Filter>src\play\camerawork\shaking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\camerawork\shots\shots.cpp">
+      <Filter>src\play\camerawork\shots</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\cels\playing\playing.cpp">
       <Filter>src\play\cels\playing</Filter>
     </ClCompile>
@@ -10100,6 +10178,12 @@
     </ClCompile>
     <ClCompile Include="src\play\gesturing\gesturing.cpp">
       <Filter>src\play\gesturing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\glowing\glowing.cpp">
+      <Filter>src\play\glowing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\graining\graining.cpp">
+      <Filter>src\play\graining</Filter>
     </ClCompile>
     <ClCompile Include="src\play\gripping\gripping.cpp">
       <Filter>src\play\gripping</Filter>
@@ -10235,6 +10319,9 @@
     </ClCompile>
     <ClCompile Include="src\play\recording\recording.cpp">
       <Filter>src\play\recording</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\ribbons\ribbons.cpp">
+      <Filter>src\play\ribbons</Filter>
     </ClCompile>
     <ClCompile Include="src\play\rope_looks\rope_looks.cpp">
       <Filter>src\play\rope_looks</Filter>
@@ -10571,6 +10658,12 @@
     </ClCompile>
     <ClCompile Include="src\ship\stamping\stamping.cpp">
       <Filter>src\ship\stamping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\grains\falling\falling.cpp">
+      <Filter>src\sim\grains\falling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\grains\kinds\kinds.cpp">
+      <Filter>src\sim\grains\kinds</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\analysis\loudness\loudness.cpp">
       <Filter>src\sound\analysis\loudness</Filter>
@@ -11163,6 +11256,9 @@
     <ClCompile Include="src\tests\calling_tests\calling_tests.cpp">
       <Filter>src\tests\calling_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\camerawork_tests\camerawork_tests.cpp">
+      <Filter>src\tests\camerawork_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp">
       <Filter>src\tests\canvas_tests</Filter>
     </ClCompile>
@@ -11466,6 +11562,9 @@
     <ClCompile Include="src\tests\flesh_tests\flesh_tests.cpp">
       <Filter>src\tests\flesh_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\flooding_tests\flooding_tests.cpp">
+      <Filter>src\tests\flooding_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp">
       <Filter>src\tests\flow_tests</Filter>
     </ClCompile>
@@ -11547,8 +11646,14 @@
     <ClCompile Include="src\tests\grading_tests\grading_tests.cpp">
       <Filter>src\tests\grading_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\grain_fields_tests\grain_fields_tests.cpp">
+      <Filter>src\tests\grain_fields_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\graining_tests\graining_tests.cpp">
       <Filter>src\tests\graining_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\grains_tests\grains_tests.cpp">
+      <Filter>src\tests\grains_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp">
       <Filter>src\tests\graph_tests</Filter>
@@ -12105,6 +12210,9 @@
     <ClCompile Include="src\tests\quality_tests\quality_tests.cpp">
       <Filter>src\tests\quality_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\quarter_tests\quarter_tests.cpp">
+      <Filter>src\tests\quarter_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp">
       <Filter>src\tests\querying_tests</Filter>
     </ClCompile>
@@ -12182,6 +12290,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\reveals_tests\reveals_tests.cpp">
       <Filter>src\tests\reveals_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\ribbons_tests\ribbons_tests.cpp">
+      <Filter>src\tests\ribbons_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp">
       <Filter>src\tests\rigs_tests</Filter>
@@ -12888,6 +12999,9 @@
     <ClCompile Include="src\workshop\gestures\gestures.cpp">
       <Filter>src\workshop\gestures</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\grains\grains.cpp">
+      <Filter>src\workshop\grains</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\graphing\graphing.cpp">
       <Filter>src\workshop\graphing</Filter>
     </ClCompile>
@@ -13392,11 +13506,17 @@
     <ClCompile Include="src\workshop\views\picking\picking.cpp">
       <Filter>src\workshop\views\picking</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\pouring\pouring.cpp">
+      <Filter>src\workshop\views\pouring</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\presets\presets.cpp">
       <Filter>src\workshop\views\presets</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp">
       <Filter>src\workshop\views\profiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\reaches\reaches.cpp">
+      <Filter>src\workshop\views\reaches</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\references\references.cpp">
       <Filter>src\workshop\views\references</Filter>
@@ -15047,6 +15167,9 @@
     <ClInclude Include="src\graphics\flares\flares.h">
       <Filter>src\graphics\flares</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\flooding\flooding.h">
+      <Filter>src\graphics\flooding</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\focusing\focusing.h">
       <Filter>src\graphics\focusing</Filter>
     </ClInclude>
@@ -16649,6 +16772,15 @@
     <ClInclude Include="src\play\breaking\breaking.h">
       <Filter>src\play\breaking</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\camerawork\pursuing\pursuing.h">
+      <Filter>src\play\camerawork\pursuing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\camerawork\shaking\shaking.h">
+      <Filter>src\play\camerawork\shaking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\camerawork\shots\shots.h">
+      <Filter>src\play\camerawork\shots</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\cels\playing\playing.h">
       <Filter>src\play\cels\playing</Filter>
     </ClInclude>
@@ -16744,6 +16876,12 @@
     </ClInclude>
     <ClInclude Include="src\play\gesturing\gesturing.h">
       <Filter>src\play\gesturing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\glowing\glowing.h">
+      <Filter>src\play\glowing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\graining\graining.h">
+      <Filter>src\play\graining</Filter>
     </ClInclude>
     <ClInclude Include="src\play\gripping\gripping.h">
       <Filter>src\play\gripping</Filter>
@@ -16879,6 +17017,9 @@
     </ClInclude>
     <ClInclude Include="src\play\recording\recording.h">
       <Filter>src\play\recording</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\ribbons\ribbons.h">
+      <Filter>src\play\ribbons</Filter>
     </ClInclude>
     <ClInclude Include="src\play\rope_looks\rope_looks.h">
       <Filter>src\play\rope_looks</Filter>
@@ -17221,6 +17362,12 @@
     </ClInclude>
     <ClInclude Include="src\ship\stamping\stamping.h">
       <Filter>src\ship\stamping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\grains\falling\falling.h">
+      <Filter>src\sim\grains\falling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\grains\kinds\kinds.h">
+      <Filter>src\sim\grains\kinds</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\analysis\loudness\loudness.h">
       <Filter>src\sound\analysis\loudness</Filter>
@@ -17852,6 +17999,9 @@
     <ClInclude Include="src\tests\calling_tests\calling_tests.h">
       <Filter>src\tests\calling_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\camerawork_tests\camerawork_tests.h">
+      <Filter>src\tests\camerawork_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h">
       <Filter>src\tests\canvas_tests</Filter>
     </ClInclude>
@@ -18155,6 +18305,9 @@
     <ClInclude Include="src\tests\flesh_tests\flesh_tests.h">
       <Filter>src\tests\flesh_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\flooding_tests\flooding_tests.h">
+      <Filter>src\tests\flooding_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\flow_tests\flow_tests.h">
       <Filter>src\tests\flow_tests</Filter>
     </ClInclude>
@@ -18236,8 +18389,14 @@
     <ClInclude Include="src\tests\grading_tests\grading_tests.h">
       <Filter>src\tests\grading_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\grain_fields_tests\grain_fields_tests.h">
+      <Filter>src\tests\grain_fields_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\graining_tests\graining_tests.h">
       <Filter>src\tests\graining_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\grains_tests\grains_tests.h">
+      <Filter>src\tests\grains_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\graph_tests\graph_tests.h">
       <Filter>src\tests\graph_tests</Filter>
@@ -18797,6 +18956,9 @@
     <ClInclude Include="src\tests\quality_tests\quality_tests.h">
       <Filter>src\tests\quality_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\quarter_tests\quarter_tests.h">
+      <Filter>src\tests\quarter_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\querying_tests\querying_tests.h">
       <Filter>src\tests\querying_tests</Filter>
     </ClInclude>
@@ -18874,6 +19036,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\reveals_tests\reveals_tests.h">
       <Filter>src\tests\reveals_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ribbons_tests\ribbons_tests.h">
+      <Filter>src\tests\ribbons_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h">
       <Filter>src\tests\rigs_tests</Filter>
@@ -19583,6 +19748,9 @@
     <ClInclude Include="src\workshop\gestures\gestures.h">
       <Filter>src\workshop\gestures</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\grains\grains.h">
+      <Filter>src\workshop\grains</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\graphing\graphing.h">
       <Filter>src\workshop\graphing</Filter>
     </ClInclude>
@@ -20090,11 +20258,17 @@
     <ClInclude Include="src\workshop\views\picking\picking.h">
       <Filter>src\workshop\views\picking</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\pouring\pouring.h">
+      <Filter>src\workshop\views\pouring</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\presets\presets.h">
       <Filter>src\workshop\views\presets</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\profiler\profiler.h">
       <Filter>src\workshop\views\profiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\reaches\reaches.h">
+      <Filter>src\workshop\views\reaches</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\references\references.h">
       <Filter>src\workshop\views\references</Filter>
@@ -20218,6 +20392,9 @@
     </ClInclude>
     <ClInclude Include="src\world\layouts\animation_2d\animation_2d.h">
       <Filter>src\world\layouts\animation_2d</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\camerawork\camerawork.h">
+      <Filter>src\world\layouts\camerawork</Filter>
     </ClInclude>
     <ClInclude Include="src\world\layouts\drawing\drawing.h">
       <Filter>src\world\layouts\drawing</Filter>
