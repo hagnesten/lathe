@@ -1,4 +1,5 @@
 #include "animation/skeletal/animators/animators.h"
+#include "animation/skeletal/composing/composing.h"
 #include "animation/skeletal/sampling/sampling.h"
 #include "animation/skeletal/spaces/spaces.h"
 #include "animation/skeletal/poses/poses.h"
@@ -662,20 +663,20 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 
 }
 
-const stock::list < float >* animation::animators_mask_of ( const shelf_model& model, const machine_layer& layer, animator_scratch& scratch ) {
+const stock::list < float >* animation::animators_mask_of ( const shelf_model& model, const stock::list < stock::text >& mask, animator_scratch& scratch ) {
 
-	if ( layer.mask.empty ( ) )
+	if ( mask.empty ( ) )
 		return nullptr;
 
 	for ( const animator_mask& one : scratch.masks )
-		if ( one.on == &model && one.of == &layer )
+		if ( one.on == &model && one.of == &mask )
 			return &one.shares;
 
 	animator_mask made;
 
 	made.on = &model;
-	made.of = &layer;
-	poses_mask ( model.bones, layer.mask, made.shares );
+	made.of = &mask;
+	poses_mask ( model.bones, mask, made.shares );
 	scratch.masks.push ( stock::move ( made ) );
 
 	return &scratch.masks.back ( ).shares;
@@ -684,7 +685,7 @@ const stock::list < float >* animation::animators_mask_of ( const shelf_model& m
 
 void animation::animators_lay ( const shelf_model& model, const machine_layer& layer, float weight, animator_scratch& scratch, pose& out ) {
 
-	const stock::list < float >* mask = animators_mask_of ( model, layer, scratch );
+	const stock::list < float >* mask = animators_mask_of ( model, layer.mask, scratch );
 
 	if ( layer.additive )
 		poses_add ( out, scratch.layer, weight, mask );
@@ -693,26 +694,35 @@ void animation::animators_lay ( const shelf_model& model, const machine_layer& l
 
 }
 
+void animation::animators_layer_pose ( const shelf_model& model, const machine& made, int32_t layer, const animator_input& input, const animator_run& run, animator_scratch& scratch, pose& out ) {
+
+	const machine_layer& of = made.layers [ layer ];
+	const animator_layer& now = run.layers [ layer ];
+
+	animators_state_pose ( model, made, of, now.state, now.choice, input, now.phase, scratch, out );
+
+	if ( now.previous < 0 )
+		return;
+
+	animators_state_pose ( model, made, of, now.previous, now.previous_choice, input, now.previous_phase, scratch, scratch.fading );
+	poses_blend ( out, scratch.fading, 1.0f - animators_share ( now ), nullptr );
+
+}
+
 void animation::animators_pose_machine ( const shelf_model& model, const machine& made, const animator_input& input, const animator_run& run, animator_scratch& scratch, pose& out ) {
 
-	for ( int32_t l = 0; l < made.layers.count ( ); l++ ) {
+	if ( made.result >= 0 )
+		composing_pose ( model, made, input, run, scratch, out );
+
+	for ( int32_t l = 0; l < made.layers.count ( ) && made.result < 0; l++ ) {
 
 		const machine_layer& layer = made.layers [ l ];
-		const animator_layer& now = run.layers [ l ];
 		float weight = animators_layer_weight ( made, layer, input );
-		pose& into = l == 0 ? out : scratch.layer;
 
 		if ( l > 0 && weight <= 0.0f )
 			continue;
 
-		animators_state_pose ( model, made, layer, now.state, now.choice, input, now.phase, scratch, into );
-
-		if ( now.previous >= 0 ) {
-
-			animators_state_pose ( model, made, layer, now.previous, now.previous_choice, input, now.previous_phase, scratch, scratch.fading );
-			poses_blend ( into, scratch.fading, 1.0f - animators_share ( now ), nullptr );
-
-		}
+		animators_layer_pose ( model, made, l, input, run, scratch, l == 0 ? out : scratch.layer );
 
 		if ( l > 0 )
 			animators_lay ( model, layer, weight, scratch, out );

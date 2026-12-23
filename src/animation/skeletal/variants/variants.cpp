@@ -32,6 +32,10 @@ void animation::variants_clips ( const machine& in, stock::list < stock::text >&
 				if ( out.find ( point.clip ) < 0 )
 					out.push ( point.clip );
 
+	for ( const pose_node& node : in.nodes )
+		if ( node.kind == pose_kind::CLIP && !node.clip.empty ( ) && out.find ( node.clip ) < 0 )
+			out.push ( node.clip );
+
 	for ( const machine_gesture& gesture : in.gestures )
 		for ( const machine_section& section : gesture.sections )
 			if ( out.find ( section.clip ) < 0 )
@@ -45,6 +49,11 @@ void animation::variants_swap ( machine& into, const machine& base ) {
 	into.parameters = base.parameters;
 	into.layers = base.layers;
 	into.gestures = base.gestures;
+	into.nodes = base.nodes;
+	into.result = base.result;
+
+	for ( pose_node& node : into.nodes )
+		node.clip = variants_clip ( into.swaps, node.clip );
 
 	for ( machine_gesture& gesture : into.gestures )
 		for ( machine_section& section : gesture.sections )

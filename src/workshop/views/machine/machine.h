@@ -29,7 +29,35 @@
 
 namespace workshop {
 
+	enum class machine_page : uint8_t {
+
+		STATES,
+		SPREAD,
+		GESTURES,
+		POSES
+
+	};
+
+	struct machine_canvas {
+
+		const char* key = nullptr;
+		gui::viewport_draw draw = nullptr;
+
+	};
+
 	void views_machine ( shell& made );
+
+	machine_page views_machine_page ( const shell& made, const animation::machine* shown );
+
+	machine_canvas views_machine_canvas ( machine_page page );
+
+	void views_machine_top ( shell& made, const animation::machine* shown, machine_page page, stock::text& wanted );
+
+	void views_machine_beside ( shell& made, const animation::machine& shown, machine_page page, float width, stock::text& wanted );
+
+	void views_machine_pointer ( shell& made, machine_page page, const gui::node& room );
+
+	void views_machine_parameters ( shell& made, const animation::machine& shown, float width, stock::text& wanted );
 
 	void views_machine_follow ( shell& made );
 

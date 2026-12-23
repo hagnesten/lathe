@@ -747,7 +747,7 @@ The character walks up from wherever it stands, and its gesture is steered so th
 
 ![The gestures of a machine fifty ticks into play: Lunge in two sections, the marker a third of the way through Reach, and the line along its foot where the character is steered to its target](../media/gestures.png)
 
-The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine gesture=Lunge section=Reach" --view machine --play-ticks 50 --shot gestures.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=project/art/walker.machine gesture=Lunge section=Reach" --view machine --play-ticks 50 --shot gestures.png --size 1920x1080`.
 
 ## Spreads
 
@@ -801,6 +801,42 @@ A transition with `sync` between two states with marks starts the new one betwee
 ## Layers, masks and additive layers
 
 The first layer poses the whole character. Each later layer is blended over it by its `weight`, times its `weight_parameter` when it has one, from 0 to 1. A `mask` lists joints: the layer then moves only them and every joint below them, so an upper-body layer masked to the spine aims or reloads while the first layer's legs keep running. An `additive` layer adds each of its clips' change from the skeleton's rest pose, turns multiplied in and moves added, scaled by its weight, so an aim pose turns whatever the character is doing.
+
+## Wiring poses
+
+Where stacking the layers in their order is not enough, `poses` in a `.machine` file wires them freely: each entry makes a pose, most of them from others, and `result` names the one the character shows. The layers then only play; their weights, joints and adding are left to the graph.
+
+```json
+"result": "Leaning",
+"poses": [
+	{ "name": "Legs", "kind": "layer", "layer": "Base" },
+	{ "name": "Arms", "kind": "layer", "layer": "Upper" },
+	{ "name": "Aiming", "kind": "blend", "inputs": { "from": "Legs", "to": "Arms" }, "parameter": "aim", "mask": [ "Spine" ] },
+	{ "name": "Lean", "kind": "clip", "clip": "Lean", "parameter": "lean" },
+	{ "name": "Straight", "kind": "clip", "clip": "Lean", "amount": 0 },
+	{ "name": "Lean change", "kind": "difference", "inputs": { "pose": "Lean", "without": "Straight" } },
+	{ "name": "Leaning", "kind": "add", "inputs": { "pose": "Aiming", "added": "Lean change" } }
+]
+```
+
+| Kind | Inputs | What it gives |
+| --- | --- | --- |
+| `layer` | | What `layer` plays, with its fades |
+| `clip` | | `clip` at `amount` seconds. With a `parameter`, from 0 at the clip's start to 1 at its end; with a `layer`, as far through as that layer is through its own |
+| `rest` | | The model at rest |
+| `blend` | `from`, `to` | From one to the other by `amount`, on the joints in `mask` and all below them, or on all |
+| `add` | `pose`, `added` | The first with `amount` of a difference on top, on the joints in `mask` or on all |
+| `difference` | `pose`, `without` | What has to be added to the second to get the first |
+| `among` | `first` to `fourth` | One of up to four by number, 0 the first; between two numbers it blends the two |
+| `mirror` | `pose` | The same with left and right changed over |
+
+A `blend` and an `add` go from 0 to 1, their `amount` times their `parameter` when they have one; an `among` adds the two. An input with nothing connected is the model at rest. The poses can be listed in any order, but not go around in a circle, and a machine has at most 32. Those that do not show, such as the far side of a blend at 0, are not worked out. A machine that takes its states from another takes its graph too, with its own clips swapped in, and [gestures](#gestures), [stances](#stances) and reaching are laid over what the graph gives.
+
+![The Poses page of the walker's machine: legs and arms blended by aim, then turned to the other side by which hand it is](../media/poses.png)
+
+Poses in the State Machine view's bar (`machine_edit path= poses=true`) shows the graph. Wire poses fills it with what the layers gave, so the character looks the same until it is changed. Dragging from the dot on the right of a box to one on the left of another connects them, and dragging it to Character shows that pose; dragging a box moves it, and dragging the empty graph moves all of it. The side edits the picked pose. While the character plays or is [rehearsed](#rehearsing-a-machine), the boxes give their amounts at that moment, and what reaches the character is lit.
+
+The picture is `lathe --editor --project Walker.project --scene poses.scene --select Walker --act "view_close view=inspector" --act "view_close view=hierarchy" --act "machine_edit path=project/art/poses.machine pose=Aiming" --view machine --act "rehearse shown=on" --act "rehearse_step ticks=22" --shot poses.png --size 1920x1080`.
 
 ## Root motion
 
@@ -1327,11 +1363,11 @@ Spread clips on a selected state (`machine_edit path= state= spread=true`) shows
 
 ![A state's six clips spread over sideways and forward speed, the walk playing alone where the parameters stand](../media/spread.png)
 
-The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine state=Move spread=true" --shot spread.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=project/art/walker.machine state=Move spread=true" --shot spread.png --size 1920x1080`.
 
 ![The State Machine view eight ticks into play: the character fading from Idle to Go, both boxes with their bars and the transition between them lit](../media/machine-live.png)
 
-While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with. The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine" --view machine --play-ticks 8 --shot machine-live.png --size 1920x1080`.
+While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with. The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=project/art/walker.machine" --view machine --play-ticks 8 --shot machine-live.png --size 1920x1080`.
 
 ### Rehearsing a machine
 
@@ -1352,7 +1388,7 @@ The Animation view has a Rehearse of its own, with its own camera, which shows t
 | `rehearse_set name= value=` | Sets a parameter for the rehearsal; a trigger is set by 1 |
 | `rehearse_look view= yaw= pitch= distance=` | Turns the camera, in degrees and meters; frames the character with nothing given |
 
-The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine" --view machine --act "rehearse shown=on" --act "rehearse_set name=speed value=3.5" --act "rehearse_step ticks=12" --shot rehearse.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=project/art/walker.machine" --view machine --act "rehearse shown=on" --act "rehearse_set name=speed value=3.5" --act "rehearse_step ticks=12" --shot rehearse.png --size 1920x1080`.
 
 ### Choices and changes from outside
 
@@ -1360,7 +1396,7 @@ Add choice on a state that plays one clip lets it [choose between several](#choo
 
 ![A landing state's three clips with what each waits for, the hard landing playing](../media/choosing.png)
 
-The picture is `lathe --editor --project Walker.project --scene land.scene --select "High fall" --act "machine_edit path=art/land.machine state=Land choice=1" --view machine --play-ticks 45 --shot choosing.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.project --scene land.scene --select "High fall" --act "machine_edit path=project/art/land.machine state=Land choice=1" --view machine --play-ticks 45 --shot choosing.png --size 1920x1080`.
 
 A `.machine` file changed outside the editor is read again when it is saved, and the status line says so. A file that no longer reads shows its problem in the view.
 
@@ -1388,6 +1424,11 @@ Every change runs an action that rewrites the machine file and is one undo step.
 | `machine_layer_add path= name= clip= from= mask= additive= weight= weight_parameter=` | Adds a layer with one state playing `clip`, or with the states of the machine `from` |
 | `machine_layer_set path= layer= name= mask= additive= weight= weight_parameter=` | Changes a layer; `mask=all` moves every joint |
 | `machine_layer_remove path= layer=` | Removes a layer; a machine keeps one |
+| `machine_poses_start path=` | Gives the machine a [graph of poses](#wiring-poses) that shows what its layers showed |
+| `machine_poses_stop path=` | Drops the graph, so the layers are put together in their order again |
+| `machine_pose_add path= name= kind= layer= clip= amount= parameter= mask= x= y=` | Adds a pose; the first one is shown |
+| `machine_pose_set path= pose= name= input= value= shown= layer= clip= amount= parameter= mask= x= y=` | Changes a pose, connects `value` to one of its inputs (`none` leaves it open), or shows it; what is left out stays |
+| `machine_pose_remove path= pose=` | Removes a pose; the inputs it fed are left open |
 | `machine_gesture_add path= name= clip= mask= additive= root_motion= blend_in= blend_out= blend=` | Adds a gesture with one section playing a clip |
 | `machine_gesture_set path= gesture= name= mask= …` | Changes a gesture; what is left out stays |
 | `machine_gesture_remove path= gesture=` | Removes a gesture |

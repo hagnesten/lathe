@@ -42,6 +42,8 @@ namespace workshop {
 		bool gestures = false;
 		int32_t gesture = -1;
 		int32_t section = -1;
+		bool poses = false;
+		stock::text pose;
 		float edge = 0.0f;
 		int32_t point = -1;
 		bool probed = false;
@@ -119,6 +121,8 @@ namespace workshop {
 	bool machining_layer_add ( action_context& at, const action_values& given, action_result& out );
 
 	bool machining_layer_set ( action_context& at, const action_values& given, action_result& out );
+
+	void machining_mask ( const action_values& given, stock::list < stock::text >& into );
 
 	bool machining_layer_values ( const machine_edit& edit, const action_values& given, animation::machine_layer& into, action_result& out );
 

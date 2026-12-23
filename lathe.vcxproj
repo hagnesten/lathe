@@ -38,6 +38,7 @@
     <ClCompile Include="src\animation\skeletal\anatomy\anatomy.cpp" />
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp" />
     <ClCompile Include="src\animation\skeletal\carrying\carrying.cpp" />
+    <ClCompile Include="src\animation\skeletal\composing\composing.cpp" />
     <ClCompile Include="src\animation\skeletal\faces\faces.cpp" />
     <ClCompile Include="src\animation\skeletal\fits\fits.cpp" />
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp" />
@@ -886,6 +887,7 @@
     <ClCompile Include="src\tests\compile_link_tests\compile_link_tests.cpp" />
     <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp" />
     <ClCompile Include="src\tests\compose_files_tests\compose_files_tests.cpp" />
+    <ClCompile Include="src\tests\composing_tests\composing_tests.cpp" />
     <ClCompile Include="src\tests\configuring_tests\configuring_tests.cpp" />
     <ClCompile Include="src\tests\conformance_tests\conformance_tests.cpp" />
     <ClCompile Include="src\tests\constraint_tests\constraint_tests.cpp" />
@@ -1203,6 +1205,7 @@
     <ClCompile Include="src\workshop\coloring\coloring.cpp" />
     <ClCompile Include="src\workshop\committing\committing.cpp" />
     <ClCompile Include="src\workshop\comparing\comparing.cpp" />
+    <ClCompile Include="src\workshop\composing\composing.cpp" />
     <ClCompile Include="src\workshop\configuring\configuring.cpp" />
     <ClCompile Include="src\workshop\cutting\cutting.cpp" />
     <ClCompile Include="src\workshop\display\display.cpp" />
@@ -1299,6 +1302,7 @@
     <ClCompile Include="src\workshop\views\changes\changes.cpp" />
     <ClCompile Include="src\workshop\views\choices\choices.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
+    <ClCompile Include="src\workshop\views\composing\composing.cpp" />
     <ClCompile Include="src\workshop\views\connections\connections.cpp" />
     <ClCompile Include="src\workshop\views\console\console.cpp" />
     <ClCompile Include="src\workshop\views\content\content.cpp" />
@@ -1404,6 +1408,7 @@
     <ClInclude Include="src\animation\skeletal\anatomy\anatomy.h" />
     <ClInclude Include="src\animation\skeletal\animators\animators.h" />
     <ClInclude Include="src\animation\skeletal\carrying\carrying.h" />
+    <ClInclude Include="src\animation\skeletal\composing\composing.h" />
     <ClInclude Include="src\animation\skeletal\faces\faces.h" />
     <ClInclude Include="src\animation\skeletal\fits\fits.h" />
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h" />
@@ -2292,6 +2297,7 @@
     <ClInclude Include="src\tests\compile_link_tests\compile_link_tests.h" />
     <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h" />
     <ClInclude Include="src\tests\compose_files_tests\compose_files_tests.h" />
+    <ClInclude Include="src\tests\composing_tests\composing_tests.h" />
     <ClInclude Include="src\tests\configuring_tests\configuring_tests.h" />
     <ClInclude Include="src\tests\conformance_tests\conformance_tests.h" />
     <ClInclude Include="src\tests\constraint_tests\constraint_tests.h" />
@@ -2611,6 +2617,7 @@
     <ClInclude Include="src\workshop\coloring\coloring.h" />
     <ClInclude Include="src\workshop\committing\committing.h" />
     <ClInclude Include="src\workshop\comparing\comparing.h" />
+    <ClInclude Include="src\workshop\composing\composing.h" />
     <ClInclude Include="src\workshop\configuring\configuring.h" />
     <ClInclude Include="src\workshop\cutting\cutting.h" />
     <ClInclude Include="src\workshop\display\display.h" />
@@ -2708,6 +2715,7 @@
     <ClInclude Include="src\workshop\views\changes\changes.h" />
     <ClInclude Include="src\workshop\views\choices\choices.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />
+    <ClInclude Include="src\workshop\views\composing\composing.h" />
     <ClInclude Include="src\workshop\views\connections\connections.h" />
     <ClInclude Include="src\workshop\views\console\console.h" />
     <ClInclude Include="src\workshop\views\content\content.h" />

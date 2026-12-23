@@ -5,6 +5,7 @@
 #include "workshop/views/rehearsal/rehearsal.h"
 #include "workshop/views/spread/spread.h"
 #include "workshop/views/choices/choices.h"
+#include "workshop/views/composing/composing.h"
 #include "workshop/views/gestures/gestures.h"
 #include "workshop/machining/machining.h"
 #include "animation/skeletal/shelf/shelf.h"
@@ -32,27 +33,12 @@ void workshop::views_machine ( shell& made ) {
 
 	const animation::machine* shown = views_machine_load ( made );
 	int32_t box = gui::panel ( ui, "machine", gui::tone::PANEL, made.look.space_small, made.look.space_small );
+	machine_page page = views_machine_page ( made, shown );
+	machine_canvas canvas = views_machine_canvas ( page );
 	stock::text wanted;
 
-	bool moves = shown && made.machine.gestures;
-	const animation::machine_state* spread = shown && !moves ? views_spread_state ( made, *shown ) : nullptr;
-
 	gui::grow ( ui, box, 1.0f );
-
-	if ( moves ) {
-
-		views_gestures_bar ( made, *shown, wanted );
-
-	} else if ( spread ) {
-
-		views_motion_play ( made );
-		views_spread_bar ( made, *shown, *spread, wanted );
-
-	} else {
-
-		views_machine_bar ( made, shown, wanted );
-
-	}
+	views_machine_top ( made, shown, page, wanted );
 
 	int32_t body = gui::row ( ui, "machine body", made.look.space_small );
 	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ body ].id );
@@ -65,37 +51,100 @@ void workshop::views_machine ( shell& made ) {
 
 	gui::grow ( ui, stage, 1.0f );
 
-	int32_t at = gui::viewport ( ui, moves ? "gesture strips" : spread ? "spread plot" : "machine graph", moves ? views_gestures_draw : spread ? views_spread_draw : views_machine_draw, &made );
+	int32_t at = gui::viewport ( ui, canvas.key, canvas.draw, &made );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
 
 	gui::grow ( ui, at, 1.0f );
 	views_rehearsal ( made, REHEARSAL_MACHINE, views_machine_character ( made ), wanted );
 	gui::end ( ui );
 
-	if ( moves )
-		views_gestures_side ( made, *shown, side, wanted );
-	else if ( spread )
-		views_spread_side ( made, *shown, *spread, side, wanted );
-	else if ( shown )
-		views_machine_side ( made, *shown, side, wanted );
+	if ( shown )
+		views_machine_beside ( made, *shown, page, side, wanted );
 
 	gui::end ( ui );
 	gui::end ( ui );
 
-	if ( !wanted.empty ( ) ) {
-
+	if ( !wanted.empty ( ) )
 		shell_act ( made, wanted.get ( ) );
+	else if ( before )
+		views_machine_pointer ( made, page, *before );
 
-		return;
+}
+
+workshop::machine_page workshop::views_machine_page ( const shell& made, const animation::machine* shown ) {
+
+	if ( !shown )
+		return machine_page::STATES;
+
+	if ( made.machine.gestures )
+		return machine_page::GESTURES;
+
+	if ( made.machine.poses )
+		return machine_page::POSES;
+
+	return views_spread_state ( made, *shown ) ? machine_page::SPREAD : machine_page::STATES;
+
+}
+
+workshop::machine_canvas workshop::views_machine_canvas ( machine_page page ) {
+
+	switch ( page ) {
+
+		case machine_page::SPREAD: return { "spread plot", views_spread_draw };
+		case machine_page::GESTURES: return { "gesture strips", views_gestures_draw };
+		case machine_page::POSES: return { "pose graph", views_composing_draw };
+		case machine_page::STATES: break;
 
 	}
 
-	if ( before && moves )
-		views_gestures_input ( made, before->x, before->y, before->width, before->height );
-	else if ( before && spread )
-		views_spread_input ( made, before->x, before->y, before->width, before->height );
-	else if ( before )
-		views_machine_input ( made, before->x, before->y, before->width, before->height );
+	return { "machine graph", views_machine_draw };
+
+}
+
+void workshop::views_machine_top ( shell& made, const animation::machine* shown, machine_page page, stock::text& wanted ) {
+
+	switch ( page ) {
+
+		case machine_page::SPREAD: {
+
+			views_motion_play ( made );
+			views_spread_bar ( made, *shown, *views_spread_state ( made, *shown ), wanted );
+
+			break;
+
+		}
+
+		case machine_page::GESTURES: views_gestures_bar ( made, *shown, wanted ); break;
+		case machine_page::POSES: views_composing_bar ( made, *shown, wanted ); break;
+		case machine_page::STATES: views_machine_bar ( made, shown, wanted ); break;
+
+	}
+
+}
+
+void workshop::views_machine_beside ( shell& made, const animation::machine& shown, machine_page page, float width, stock::text& wanted ) {
+
+	switch ( page ) {
+
+		case machine_page::SPREAD: views_spread_side ( made, shown, *views_spread_state ( made, shown ), width, wanted ); break;
+		case machine_page::GESTURES: views_gestures_side ( made, shown, width, wanted ); break;
+		case machine_page::POSES: views_composing_side ( made, shown, width, wanted ); break;
+		case machine_page::STATES: views_machine_side ( made, shown, width, wanted ); break;
+
+	}
+
+}
+
+void workshop::views_machine_pointer ( shell& made, machine_page page, const gui::node& room ) {
+
+	switch ( page ) {
+
+		case machine_page::SPREAD: views_spread_input ( made, room.x, room.y, room.width, room.height ); break;
+		case machine_page::GESTURES: views_gestures_input ( made, room.x, room.y, room.width, room.height ); break;
+		case machine_page::POSES: views_composing_input ( made, room.x, room.y, room.width, room.height ); break;
+		case machine_page::STATES: views_machine_input ( made, room.x, room.y, room.width, room.height ); break;
+
+	}
 
 }
 
@@ -290,7 +339,7 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 	for ( const animation::machine_layer& one : shown->layers )
 		names.push ( one.name );
 
-	gui::label ( ui, sheet.path.get ( ), gui::tone::TEXT_DIM );
+	gui::tip ( ui, gui::label ( ui, stock::path_name ( sheet.path ).get ( ), gui::tone::TEXT_DIM ), sheet.path.get ( ) );
 
 	if ( gui::choice ( ui, "machine layer", layer.name.get ( ), names, picked ) && picked >= 0 && picked < names.count ( ) )
 		wanted = stock::writer ( ).add ( "machine_edit path=" ).add ( path ).add ( " layer=" ).add ( actions_quoted ( names [ picked ] ) ).take ( );
@@ -338,6 +387,9 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 	if ( views_space_tool_button ( made, "Gestures", "machine_edit", gui::glyph::PLAY, false ) )
 		wanted = stock::writer ( ).add ( "machine_edit path=" ).add ( path ).add ( " gestures=true" ).take ( );
 
+	if ( views_space_tool_button ( made, "Poses", "machine_edit", gui::glyph::LAYERS, false ) )
+		wanted = action_line ( "machine_edit" ).text ( "path", sheet.path ).truth ( "poses", true ).take ( );
+
 	views_rehearsal_button ( made, REHEARSAL_MACHINE, wanted );
 
 	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ bar ].id );
@@ -351,21 +403,15 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 
 }
 
-void workshop::views_machine_side ( shell& made, const animation::machine& shown, float width, stock::text& wanted ) {
+void workshop::views_machine_parameters ( shell& made, const animation::machine& shown, float width, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
-	machine_sheet& sheet = made.machine;
-	stock::text path = actions_quoted ( sheet.path );
-	const animation::machine_layer& layer = shown.layers [ sheet.layer ];
-	int32_t side = gui::scroller ( ui, "machine side", made.look.space_small, made.look.space_small );
+	stock::text path = actions_quoted ( made.machine.path );
 	stock::text typed;
 	play::character_work running;
 	bool live = views_rehearsal_running ( made, shown, running );
 	bool own = shown.from.empty ( );
-	bool held = !views_machine_lender ( made, shown ).empty ( );
 
-	gui::size ( ui, side, width, 0.0f );
-	gui::grow ( ui, side, 0.0f );
 	gui::label ( ui, live ? "Parameters now" : "Parameters" );
 
 	if ( shown.parameters.empty ( ) )
@@ -408,7 +454,24 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 
 	}
 
-	if ( !own )
+}
+
+void workshop::views_machine_side ( shell& made, const animation::machine& shown, float width, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	machine_sheet& sheet = made.machine;
+	const animation::machine_layer& layer = shown.layers [ sheet.layer ];
+	int32_t side = gui::scroller ( ui, "machine side", made.look.space_small, made.look.space_small );
+	stock::text typed;
+	play::character_work running;
+	bool live = views_rehearsal_running ( made, shown, running );
+	bool held = !views_machine_lender ( made, shown ).empty ( );
+
+	gui::size ( ui, side, width, 0.0f );
+	gui::grow ( ui, side, 0.0f );
+	views_machine_parameters ( made, shown, width, wanted );
+
+	if ( !shown.from.empty ( ) )
 		views_machine_swaps ( made, shown, width, wanted );
 
 	if ( sheet.state >= 0 && sheet.state < layer.states.count ( ) ) {

@@ -49,6 +49,9 @@
     <Filter Include="src\animation\skeletal\carrying">
       <UniqueIdentifier>{9B5F4AED-76D6-1747-FA4B-94DB1E6EA6C2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\composing">
+      <UniqueIdentifier>{34F2B63C-491D-775F-2C38-7AD554DFC159}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\faces">
       <UniqueIdentifier>{F338429F-3E44-B63C-CEC6-C20CCB9872E6}</UniqueIdentifier>
     </Filter>
@@ -3076,6 +3079,9 @@
     <Filter Include="src\tests\compose_files_tests">
       <UniqueIdentifier>{48598981-A018-0915-48FE-EE52C69498C7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\composing_tests">
+      <UniqueIdentifier>{0CDECFE9-019B-D702-CAD8-C1E65E1F6D82}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\configuring_tests">
       <UniqueIdentifier>{5E9A3706-F1E5-1A7A-A582-2E2ADB5B1F82}</UniqueIdentifier>
     </Filter>
@@ -4045,6 +4051,9 @@
     <Filter Include="src\workshop\comparing">
       <UniqueIdentifier>{471577D5-95E7-1FCA-4358-AAA1AE26602B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\composing">
+      <UniqueIdentifier>{0D24A06E-9165-20BF-B1E0-8116FDC24745}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\configuring">
       <UniqueIdentifier>{FBBC9BC2-0155-90CF-62DC-34E20BC60545}</UniqueIdentifier>
     </Filter>
@@ -4341,6 +4350,9 @@
     </Filter>
     <Filter Include="src\workshop\views\code">
       <UniqueIdentifier>{3F9BA59D-AD20-1564-6884-4DCEE574E1CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\composing">
+      <UniqueIdentifier>{E424F9D7-7CB8-83E3-3201-D5F40022F713}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\connections">
       <UniqueIdentifier>{3DFCA264-8A15-1411-75AA-849BF6ECB767}</UniqueIdentifier>
@@ -4703,6 +4715,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\carrying\carrying.cpp">
       <Filter>src\animation\skeletal\carrying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\composing\composing.cpp">
+      <Filter>src\animation\skeletal\composing</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\faces\faces.cpp">
       <Filter>src\animation\skeletal\faces</Filter>
@@ -7248,6 +7263,9 @@
     <ClCompile Include="src\tests\compose_files_tests\compose_files_tests.cpp">
       <Filter>src\tests\compose_files_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\composing_tests\composing_tests.cpp">
+      <Filter>src\tests\composing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\configuring_tests\configuring_tests.cpp">
       <Filter>src\tests\configuring_tests</Filter>
     </ClCompile>
@@ -8199,6 +8217,9 @@
     <ClCompile Include="src\workshop\comparing\comparing.cpp">
       <Filter>src\workshop\comparing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\composing\composing.cpp">
+      <Filter>src\workshop\composing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\configuring\configuring.cpp">
       <Filter>src\workshop\configuring</Filter>
     </ClCompile>
@@ -8486,6 +8507,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\code\code.cpp">
       <Filter>src\workshop\views\code</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\composing\composing.cpp">
+      <Filter>src\workshop\views\composing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\connections\connections.cpp">
       <Filter>src\workshop\views\connections</Filter>
@@ -8797,6 +8821,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\carrying\carrying.h">
       <Filter>src\animation\skeletal\carrying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\composing\composing.h">
+      <Filter>src\animation\skeletal\composing</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\faces\faces.h">
       <Filter>src\animation\skeletal\faces</Filter>
@@ -11462,6 +11489,9 @@
     <ClInclude Include="src\tests\compose_files_tests\compose_files_tests.h">
       <Filter>src\tests\compose_files_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\composing_tests\composing_tests.h">
+      <Filter>src\tests\composing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\configuring_tests\configuring_tests.h">
       <Filter>src\tests\configuring_tests</Filter>
     </ClInclude>
@@ -12419,6 +12449,9 @@
     <ClInclude Include="src\workshop\comparing\comparing.h">
       <Filter>src\workshop\comparing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\composing\composing.h">
+      <Filter>src\workshop\composing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\configuring\configuring.h">
       <Filter>src\workshop\configuring</Filter>
     </ClInclude>
@@ -12709,6 +12742,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\code\code.h">
       <Filter>src\workshop\views\code</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\composing\composing.h">
+      <Filter>src\workshop\views\composing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\connections\connections.h">
       <Filter>src\workshop\views\connections</Filter>

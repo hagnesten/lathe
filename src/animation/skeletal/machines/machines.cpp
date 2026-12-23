@@ -1,5 +1,6 @@
 #include "animation/skeletal/machines/machines.h"
 #include "animation/skeletal/anatomy/anatomy.h"
+#include "animation/skeletal/composing/composing.h"
 #include "animation/skeletal/gestures/gestures.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
@@ -109,7 +110,7 @@ bool animation::machines_read ( const char* letters, int32_t size, machine& out,
 
 	}
 
-	if ( !gestures_read ( json, out, why ) || !machines_read_swaps ( json, out, why ) || !machines_read_events ( json, "events", "event", out.events, why ) || !machines_read_events ( json, "marks", "mark", out.marks, why ) )
+	if ( !composing_read ( json, out, why ) || !gestures_read ( json, out, why ) || !machines_read_swaps ( json, out, why ) || !machines_read_events ( json, "events", "event", out.events, why ) || !machines_read_events ( json, "marks", "mark", out.marks, why ) )
 		return false;
 
 	out.own_events = out.events.count ( );
@@ -547,7 +548,7 @@ bool animation::machines_check ( const machine& made, stock::text& why ) {
 
 	}
 
-	return gestures_check ( made, why ) && machines_check_marks ( made, why ) && machines_check_events ( made.events, "event", why ) && machines_check_events ( made.marks, "mark", why );
+	return composing_check ( made, why ) && gestures_check ( made, why ) && machines_check_marks ( made, why ) && machines_check_events ( made.events, "event", why ) && machines_check_events ( made.marks, "mark", why );
 
 }
 
@@ -577,7 +578,7 @@ bool animation::machines_check_shared ( const machine& made, stock::text& why ) 
 
 	}
 
-	if ( !made.from.empty ( ) && ( !made.parameters.empty ( ) || !made.layers.empty ( ) || !made.gestures.empty ( ) || !made.root.empty ( ) ) ) {
+	if ( !made.from.empty ( ) && ( !made.parameters.empty ( ) || !made.layers.empty ( ) || !made.gestures.empty ( ) || !made.nodes.empty ( ) || !made.root.empty ( ) ) ) {
 
 		why = stock::writer ( ).add ( "the machine takes its states from " ).add ( made.from ).add ( "; change them there, or swap its clips here with machine_clip_swap" ).take ( );
 
@@ -763,6 +764,7 @@ void animation::machines_write ( const machine& from, stock::text& out ) {
 	}
 
 	stock::json_end ( to );
+	composing_write ( to, from );
 	gestures_write ( to, from );
 	machines_write_events ( to, "events", from.events );
 	machines_write_events ( to, "marks", from.marks );

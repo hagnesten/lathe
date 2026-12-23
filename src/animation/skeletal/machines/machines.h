@@ -13,6 +13,8 @@
 #define MACHINES_CONDITIONS_MOST 8
 #define MACHINES_EVENTS_MOST 1024
 #define MACHINES_MARKS_MOST 16
+#define MACHINES_POSES_MOST 32
+#define MACHINES_POSE_SLOTS 4
 #define MACHINES_ANY -2
 #define MACHINES_NONE -1
 #define MACHINES_KEY_START 2166136261u
@@ -148,6 +150,33 @@ namespace animation {
 
 	};
 
+	enum class pose_kind : uint8_t {
+
+		LAYER,
+		CLIP,
+		REST,
+		BLEND,
+		ADD,
+		DIFFERENCE,
+		AMONG,
+		MIRROR
+
+	};
+
+	struct pose_node {
+
+		stock::text name;
+		pose_kind kind = pose_kind::REST;
+		int32_t inputs [ MACHINES_POSE_SLOTS ] = { MACHINES_NONE, MACHINES_NONE, MACHINES_NONE, MACHINES_NONE };
+		int32_t layer = MACHINES_NONE;
+		stock::text clip;
+		float amount = 1.0f;
+		int32_t parameter = MACHINES_NONE;
+		stock::list < stock::text > mask;
+		float place [ 2 ] = { 0.0f, 0.0f };
+
+	};
+
 	struct machine_swap {
 
 		stock::text clip;
@@ -164,6 +193,8 @@ namespace animation {
 		stock::list < machine_gesture > gestures;
 		stock::list < machine_event > events;
 		stock::list < machine_event > marks;
+		stock::list < pose_node > nodes;
+		int32_t result = MACHINES_NONE;
 		int32_t own_events = 0;
 		int32_t own_marks = 0;
 		stock::text root;

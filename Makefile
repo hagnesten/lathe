@@ -44,6 +44,7 @@ SOURCES = \
 	src/animation/skeletal/anatomy/anatomy.cpp \
 	src/animation/skeletal/animators/animators.cpp \
 	src/animation/skeletal/carrying/carrying.cpp \
+	src/animation/skeletal/composing/composing.cpp \
 	src/animation/skeletal/faces/faces.cpp \
 	src/animation/skeletal/fits/fits.cpp \
 	src/animation/skeletal/gestures/gestures.cpp \
@@ -918,6 +919,7 @@ SOURCES = \
 	src/tests/compile_link_tests/compile_link_tests.cpp \
 	src/tests/compile_samples_tests/compile_samples_tests.cpp \
 	src/tests/compose_files_tests/compose_files_tests.cpp \
+	src/tests/composing_tests/composing_tests.cpp \
 	src/tests/configuring_tests/configuring_tests.cpp \
 	src/tests/conformance_tests/conformance_tests.cpp \
 	src/tests/constraint_tests/constraint_tests.cpp \
@@ -1235,6 +1237,7 @@ SOURCES = \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
 	src/workshop/comparing/comparing.cpp \
+	src/workshop/composing/composing.cpp \
 	src/workshop/configuring/configuring.cpp \
 	src/workshop/cutting/cutting.cpp \
 	src/workshop/display/display.cpp \
@@ -1331,6 +1334,7 @@ SOURCES = \
 	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/choices/choices.cpp \
 	src/workshop/views/code/code.cpp \
+	src/workshop/views/composing/composing.cpp \
 	src/workshop/views/connections/connections.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
@@ -1436,6 +1440,7 @@ HEADERS = \
 	src/animation/skeletal/anatomy/anatomy.h \
 	src/animation/skeletal/animators/animators.h \
 	src/animation/skeletal/carrying/carrying.h \
+	src/animation/skeletal/composing/composing.h \
 	src/animation/skeletal/faces/faces.h \
 	src/animation/skeletal/fits/fits.h \
 	src/animation/skeletal/gestures/gestures.h \
@@ -2337,6 +2342,7 @@ HEADERS = \
 	src/tests/compile_link_tests/compile_link_tests.h \
 	src/tests/compile_samples_tests/compile_samples_tests.h \
 	src/tests/compose_files_tests/compose_files_tests.h \
+	src/tests/composing_tests/composing_tests.h \
 	src/tests/configuring_tests/configuring_tests.h \
 	src/tests/conformance_tests/conformance_tests.h \
 	src/tests/constraint_tests/constraint_tests.h \
@@ -2656,6 +2662,7 @@ HEADERS = \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \
 	src/workshop/comparing/comparing.h \
+	src/workshop/composing/composing.h \
 	src/workshop/configuring/configuring.h \
 	src/workshop/cutting/cutting.h \
 	src/workshop/display/display.h \
@@ -2753,6 +2760,7 @@ HEADERS = \
 	src/workshop/views/changes/changes.h \
 	src/workshop/views/choices/choices.h \
 	src/workshop/views/code/code.h \
+	src/workshop/views/composing/composing.h \
 	src/workshop/views/connections/connections.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \

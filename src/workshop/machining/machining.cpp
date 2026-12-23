@@ -3,6 +3,7 @@
 #include "workshop/rigging/rigging.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/variants/variants.h"
+#include "animation/skeletal/composing/composing.h"
 #include "animation/skeletal/gestures/gestures.h"
 #include "play/characters/characters.h"
 #include "world/lines/lines.h"
@@ -331,7 +332,9 @@ void workshop::machining_register ( action_registry& registry ) {
 				{ .name = "spread", .kind = argument_kind::TRUTH, .tip = "true shows the state's spread, false the graph; kept when left out" },
 				{ .name = "gestures", .kind = argument_kind::TRUTH, .tip = "true shows the machine's gestures, false its states; kept when left out" },
 				{ .name = "gesture", .tip = "A gesture to show and select" },
-				{ .name = "section", .tip = "One of its sections to select" }
+				{ .name = "section", .tip = "One of its sections to select" },
+				{ .name = "poses", .kind = argument_kind::TRUTH, .tip = "true shows the machine's graph of poses, false its states; kept when left out" },
+				{ .name = "pose", .tip = "A pose of that graph to show and select" }
 			}
 		}
 	};
@@ -638,6 +641,10 @@ bool workshop::machining_uses ( const animation::machine& made, int32_t paramete
 				return true;
 
 	}
+
+	for ( const animation::pose_node& node : made.nodes )
+		if ( node.parameter == parameter )
+			return true;
 
 	return false;
 
@@ -1151,7 +1158,7 @@ bool workshop::machining_parameter_remove ( action_context& at, const action_val
 
 	if ( found < 0 || machining_uses ( edit.made, found ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( found < 0 ? "the machine has no parameter named " : "something still reads " ).add ( name ).add ( found < 0 ? "" : "; change the states, transitions and layers that use it first" ).get ( ) );
+		out.message = stock::text ( stock::writer ( ).add ( found < 0 ? "the machine has no parameter named " : "something still reads " ).add ( name ).add ( found < 0 ? "" : "; change the states, transitions, layers and poses that use it first" ).get ( ) );
 
 		return false;
 
@@ -1179,6 +1186,9 @@ bool workshop::machining_parameter_remove ( action_context& at, const action_val
 
 	}
 
+	for ( animation::pose_node& node : edit.made.nodes )
+		machining_shift ( node.parameter, found );
+
 	edit.made.parameters.remove ( found );
 	out.message = stock::text ( stock::writer ( ).add ( "removed parameter " ).add ( name ).get ( ) );
 
@@ -1186,33 +1196,38 @@ bool workshop::machining_parameter_remove ( action_context& at, const action_val
 
 }
 
-bool workshop::machining_layer_values ( const machine_edit& edit, const action_values& given, animation::machine_layer& into, action_result& out ) {
+void workshop::machining_mask ( const action_values& given, stock::list < stock::text >& into ) {
 
-	if ( machining_given ( given, "mask" ) ) {
+	stock::text all ( given.get ( "mask" ) );
+	int32_t at = 0;
 
-		stock::text all ( given.get ( "mask" ) );
-		int32_t at = 0;
+	if ( all.empty ( ) )
+		return;
 
-		into.mask.clear ( );
+	into.clear ( );
 
-		while ( !( all == "all" ) && at < all.size ( ) ) {
+	while ( !( all == "all" ) && at < all.size ( ) ) {
 
-			while ( at < all.size ( ) && all [ at ] == ' ' )
-				at++;
+		while ( at < all.size ( ) && all [ at ] == ' ' )
+			at++;
 
-			int32_t end = at;
+		int32_t end = at;
 
-			while ( end < all.size ( ) && all [ end ] != ' ' )
-				end++;
+		while ( end < all.size ( ) && all [ end ] != ' ' )
+			end++;
 
-			if ( end > at )
-				into.mask.push ( all.part ( at, end - at ) );
+		if ( end > at )
+			into.push ( all.part ( at, end - at ) );
 
-			at = end;
-
-		}
+		at = end;
 
 	}
+
+}
+
+bool workshop::machining_layer_values ( const machine_edit& edit, const action_values& given, animation::machine_layer& into, action_result& out ) {
+
+	machining_mask ( given, into.mask );
 
 	if ( machining_given ( given, "additive" ) )
 		into.additive = stock::equal ( given.get ( "additive" ), "true" );
@@ -1335,6 +1350,7 @@ bool workshop::machining_layer_remove ( action_context& at, const action_values&
 
 	out.message = stock::text ( stock::writer ( ).add ( "removed layer " ).add ( edit.made.layers [ edit.layer ].name ).get ( ) );
 	edit.made.layers.remove ( edit.layer );
+	animation::composing_drop_layer ( edit.made, edit.layer );
 
 	return machining_store ( at, edit, "Remove layer", out );
 
@@ -1610,6 +1626,8 @@ bool workshop::machining_edit ( action_context& at, const action_values& given, 
 		at.machine->gestures = false;
 		at.machine->gesture = -1;
 		at.machine->section = -1;
+		at.machine->poses = false;
+		at.machine->pose = stock::text ( );
 		at.machine->probed = false;
 		at.machine->drag = MACHINING_DRAG_NONE;
 
@@ -1665,6 +1683,34 @@ bool workshop::machining_edit ( action_context& at, const action_values& given, 
 		at.machine->section = animation::gestures_section_find ( edit.made.gestures [ found ], animation::machines_key ( given.get ( "section" ) ) );
 
 	}
+
+	if ( machining_given ( given, "poses" ) ) {
+
+		at.machine->poses = stock::equal ( given.get ( "poses" ), "true" );
+		at.machine->pan [ 0 ] = 0.0f;
+		at.machine->pan [ 1 ] = 0.0f;
+
+	}
+
+	if ( machining_given ( given, "pose" ) ) {
+
+		if ( animation::composing_find ( edit.made, given.get ( "pose" ) ) < 0 ) {
+
+			out.message = stock::writer ( ).add ( edit.path ).add ( " has no pose named " ).add ( given.get ( "pose" ) ).take ( );
+
+			return false;
+
+		}
+
+		at.machine->poses = true;
+		at.machine->pose = stock::text ( given.get ( "pose" ) );
+
+	}
+
+	if ( at.machine->poses && ( machining_given ( given, "poses" ) || machining_given ( given, "pose" ) ) )
+		at.machine->gestures = false;
+	else if ( at.machine->gestures )
+		at.machine->poses = false;
 
 	at.machine->path = edit.path;
 	at.machine->layer = edit.layer;
