@@ -199,6 +199,9 @@
     <Filter Include="src\code\compile\back\assemble">
       <UniqueIdentifier>{76B34F5E-802E-57DA-C3C6-7F83B0FB3F55}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\dividing">
+      <UniqueIdentifier>{BD46576D-E80F-CB91-3A69-D83BCFBD5987}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\encode">
       <UniqueIdentifier>{81F57F51-9B6E-868D-865C-B9D8193D0DE4}</UniqueIdentifier>
     </Filter>
@@ -3964,6 +3967,9 @@
     <Filter Include="src\tests\desk_tests">
       <UniqueIdentifier>{79D7C578-5CF9-DF4B-2698-9AF6A4F95B79}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\dividing_tests">
+      <UniqueIdentifier>{E2ED3B35-36F7-C54A-BA4B-847384DCFB7F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\docking_tests">
       <UniqueIdentifier>{B0EE31AE-9F1E-6A56-1148-655E8FF488AC}</UniqueIdentifier>
     </Filter>
@@ -6077,6 +6083,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp">
       <Filter>src\code\compile\back\assemble</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\dividing\dividing.cpp">
+      <Filter>src\code\compile\back\dividing</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\encode\encode.cpp">
       <Filter>src\code\compile\back\encode</Filter>
@@ -9306,6 +9315,9 @@
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp">
       <Filter>src\tests\desk_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\dividing_tests\dividing_tests.cpp">
+      <Filter>src\tests\dividing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp">
       <Filter>src\tests\docking_tests</Filter>
     </ClCompile>
@@ -11338,6 +11350,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\assemble\assemble.h">
       <Filter>src\code\compile\back\assemble</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\dividing\dividing.h">
+      <Filter>src\code\compile\back\dividing</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\encode\encode.h">
       <Filter>src\code\compile\back\encode</Filter>
@@ -14695,6 +14710,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\desk_tests\desk_tests.h">
       <Filter>src\tests\desk_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\dividing_tests\dividing_tests.h">
+      <Filter>src\tests\dividing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\docking_tests\docking_tests.h">
       <Filter>src\tests\docking_tests</Filter>

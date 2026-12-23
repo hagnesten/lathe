@@ -89,6 +89,7 @@ SOURCES = \
 	src/code/build/workspaces/workspaces.cpp \
 	src/code/compile/back/arranging/arranging.cpp \
 	src/code/compile/back/assemble/assemble.cpp \
+	src/code/compile/back/dividing/dividing.cpp \
 	src/code/compile/back/encode/encode.cpp \
 	src/code/compile/back/generate/generate.cpp \
 	src/code/compile/back/guards/guards.cpp \
@@ -1191,6 +1192,7 @@ SOURCES = \
 	src/tests/depot_tests/depot_tests.cpp \
 	src/tests/depth_tests/depth_tests.cpp \
 	src/tests/desk_tests/desk_tests.cpp \
+	src/tests/dividing_tests/dividing_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/dolls_tests/dolls_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
@@ -1870,6 +1872,7 @@ HEADERS = \
 	src/code/build/workspaces/workspaces.h \
 	src/code/compile/back/arranging/arranging.h \
 	src/code/compile/back/assemble/assemble.h \
+	src/code/compile/back/dividing/dividing.h \
 	src/code/compile/back/encode/encode.h \
 	src/code/compile/back/generate/generate.h \
 	src/code/compile/back/guards/guards.h \
@@ -3002,6 +3005,7 @@ HEADERS = \
 	src/tests/depot_tests/depot_tests.h \
 	src/tests/depth_tests/depth_tests.h \
 	src/tests/desk_tests/desk_tests.h \
+	src/tests/dividing_tests/dividing_tests.h \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/dolls_tests/dolls_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \

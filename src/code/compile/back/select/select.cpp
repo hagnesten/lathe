@@ -1,4 +1,5 @@
 #include "code/compile/back/select/select.h"
+#include "code/compile/back/dividing/dividing.h"
 #include "code/compile/middle/ssa/ssa.h"
 #include "stock/essentials/bits/bits.h"
 #include "stock/memory/bytes/bytes.h"
@@ -1086,6 +1087,10 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 		case ir_op::REM_U: {
 
 			int32_t made = select_vreg ( s, value );
+
+			if ( dividing_run ( s, one, made ) )
+				return;
+
 			uint8_t width = size < 4 ? 4 : size;
 			bool is_signed = one.op == ir_op::DIV_S || one.op == ir_op::REM_S;
 			int32_t left = select_register ( s, one.a );

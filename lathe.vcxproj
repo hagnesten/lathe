@@ -83,6 +83,7 @@
     <ClCompile Include="src\code\build\workspaces\workspaces.cpp" />
     <ClCompile Include="src\code\compile\back\arranging\arranging.cpp" />
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp" />
+    <ClCompile Include="src\code\compile\back\dividing\dividing.cpp" />
     <ClCompile Include="src\code\compile\back\encode\encode.cpp" />
     <ClCompile Include="src\code\compile\back\generate\generate.cpp" />
     <ClCompile Include="src\code\compile\back\guards\guards.cpp" />
@@ -1159,6 +1160,7 @@
     <ClCompile Include="src\tests\depot_tests\depot_tests.cpp" />
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp" />
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp" />
+    <ClCompile Include="src\tests\dividing_tests\dividing_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\dolls_tests\dolls_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
@@ -1838,6 +1840,7 @@
     <ClInclude Include="src\code\build\workspaces\workspaces.h" />
     <ClInclude Include="src\code\compile\back\arranging\arranging.h" />
     <ClInclude Include="src\code\compile\back\assemble\assemble.h" />
+    <ClInclude Include="src\code\compile\back\dividing\dividing.h" />
     <ClInclude Include="src\code\compile\back\encode\encode.h" />
     <ClInclude Include="src\code\compile\back\generate\generate.h" />
     <ClInclude Include="src\code\compile\back\guards\guards.h" />
@@ -2957,6 +2960,7 @@
     <ClInclude Include="src\tests\depot_tests\depot_tests.h" />
     <ClInclude Include="src\tests\depth_tests\depth_tests.h" />
     <ClInclude Include="src\tests\desk_tests\desk_tests.h" />
+    <ClInclude Include="src\tests\dividing_tests\dividing_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\dolls_tests\dolls_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />
