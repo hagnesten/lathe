@@ -8,6 +8,7 @@
 #define NAMES_FIRST_SLOTS 1024
 #define NAMES_MOST 16777216
 #define NAMES_SPELLINGS 61
+#define NAMES_OPERATORS 11
 #define NAMES_ONLY_CPP 47
 #define NAMES_SINCE_C_23 9
 
@@ -173,6 +174,13 @@ namespace code {
 
 	};
 
+	struct operator_word {
+
+		const char* word;
+		const char* mark;
+
+	};
+
 	struct name_spelling {
 
 		const char* letters = "";
@@ -184,6 +192,8 @@ namespace code {
 	extern const char* const names_keywords [ KEYWORD_COUNT ];
 
 	extern const name_spelling names_spellings [ NAMES_SPELLINGS ];
+
+	extern const operator_word names_operators [ NAMES_OPERATORS ];
 
 	extern const keyword names_only_cpp [ NAMES_ONLY_CPP ];
 
@@ -200,6 +210,8 @@ namespace code {
 	bool names_supplied ( int32_t name );
 
 	int32_t names_meaning ( int32_t name, int32_t c_year );
+
+	const char* names_operator ( int32_t name );
 
 	uint32_t names_hash ( const char* letters, int32_t size );
 

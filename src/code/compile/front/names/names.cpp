@@ -13,6 +13,10 @@ constinit const char* const code::names_keywords [ KEYWORD_COUNT ] = {
 
 };
 
+constinit const code::operator_word code::names_operators [ NAMES_OPERATORS ] = {
+	{ "and", "&&" }, { "and_eq", "&=" }, { "bitand", "&" }, { "bitor", "|" }, { "compl", "~" }, { "not", "!" }, { "not_eq", "!=" }, { "or", "||" }, { "or_eq", "|=" }, { "xor", "^" }, { "xor_eq", "^=" }
+};
+
 constinit const code::name_spelling code::names_spellings [ NAMES_SPELLINGS ] = {
 
 	{ "__inline", KEYWORD_INLINE }, { "__inline__", KEYWORD_INLINE }, { "__volatile", KEYWORD_VOLATILE }, { "__volatile__", KEYWORD_VOLATILE },
@@ -104,11 +108,22 @@ void code::names_start ( name_table& table, os::system_kind system ) {
 	for ( const name_spelling& one : names_spellings )
 		names_start_keyword ( table, one.letters, one.meaning, system );
 
+	for ( const operator_word& one : names_operators )
+		names_intern ( table, one.word );
+
 }
 
 bool code::names_supplied ( int32_t name ) {
 
 	return ( name >= KEYWORD_UNDERLYING_TYPE && name <= KEYWORD_TYPEOF ) || ( name >= KEYWORD_COUNT && name < KEYWORD_COUNT + SUPPLIED_COUNT + TRAITS_COUNT );
+
+}
+
+const char* code::names_operator ( int32_t name ) {
+
+	int32_t first = KEYWORD_COUNT + SUPPLIED_COUNT + TRAITS_COUNT + NAMES_SPELLINGS;
+
+	return name >= first && name < first + NAMES_OPERATORS ? names_operators [ name - first ].mark : nullptr;
 
 }
 

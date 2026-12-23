@@ -92,6 +92,8 @@ namespace tests {
 
 	void conditions_may_bind_names ( check& report );
 
+	void words_spell_operators ( check& report );
+
 	void language_tests ( suite& into );
 
 }

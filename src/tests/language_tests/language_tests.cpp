@@ -1252,6 +1252,39 @@ void tests::conditions_may_bind_names ( check& report ) {
 
 }
 
+void tests::words_spell_operators ( check& report ) {
+
+	language_runs ( R"(
+		#define SPELL( a ) #a
+
+		struct bits {
+			int v;
+			bits operator bitand ( const bits& o ) const { return { v & o.v }; }
+			bits operator compl ( ) const { return { ~v }; }
+		};
+
+		int twice ( int bitand a ) { a = a * 2; return a; }
+
+		int failed ( ) {
+
+			int a = 6;
+			int b = 3;
+			const char* word = SPELL ( and );
+
+			if ( not ( a and b ) or a not_eq 6 or ( a bitand b ) != 2 or ( a bitor b ) != 7 or ( a xor b ) != 5 or compl a != -7 )
+				return 1;
+
+			a and_eq 4;
+			b or_eq 8;
+			b xor_eq 1;
+
+			return a == 4 && b == 10 && twice ( a ) == 8 && ( bits { 6 } bitand bits { 5 } ).v == 4 && ( ~bits { 0 } ).v == -1 && word [ 0 ] == 'a' && word [ 3 ] == 0 ? 0 : 2;
+
+		}
+	)", "[lex.digraph] the words mean the marks, except to the preprocessor's #", report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1297,5 +1330,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "ranges_take_an_init_statement", ranges_take_an_init_statement );
 	into.add ( "static_asserts_say_what_an_object_holds", static_asserts_say_what_an_object_holds );
 	into.add ( "conditions_may_bind_names", conditions_may_bind_names );
+	into.add ( "words_spell_operators", words_spell_operators );
 
 }

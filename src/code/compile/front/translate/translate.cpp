@@ -85,6 +85,19 @@ void code::translate_name ( translation& t, piece& one, stock::list < int32_t >&
 
 	int32_t c_year = t.source.files [ one.file ].path == EXPAND_OPENING ? 0 : t.unit_c_year;
 	int32_t written = one.name;
+	const char* mark = c_year == 0 ? names_operator ( written ) : nullptr;
+
+	if ( mark ) {
+
+		one.kind = token_kind::MARK;
+		one.letters = mark;
+		one.size = stock::length ( mark );
+		one.mark = mark_of ( mark );
+		one.name = -1;
+
+		return;
+
+	}
 
 	one.name = names_meaning ( written, c_year );
 
