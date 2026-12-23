@@ -576,15 +576,15 @@ void tests::tiling_entity_menu_makes_2d_objects ( check& report ) {
 	journal_bench bench;
 	workshop::action_registry registry;
 	workshop::action_context at;
-	const char* kinds [ 11 ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera", "spot_light", "area_light", "sun", "room" };
-	world::entity made [ 11 ];
+	const char* kinds [ 12 ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera", "spot_light", "area_light", "sun", "room", "flood_light" };
+	world::entity made [ 12 ];
 	bool fine = true;
 
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
 
-	for ( int32_t k = 0; k < 11; k++ ) {
+	for ( int32_t k = 0; k < 12; k++ ) {
 
 		int32_t steps = bench.doc.at;
 		workshop::action_result one = workshop::actions_command ( registry, at, stock::writer ( ).add ( "entity_create_2d x=2 y=-3 kind=" ).add ( kinds [ k ] ).get ( ) );
@@ -625,6 +625,7 @@ void tests::tiling_entity_menu_makes_2d_objects ( check& report ) {
 
 	stock::bytes_copy ( place, world::world_read ( bench.game, made [ 10 ], bench.game.types.position ), 24 );
 	report.expect ( world::world_has ( bench.game, made [ 10 ], bench.game.types.room_2d ) && place [ 0 ] == 2.0 && place [ 1 ] == -3.0 && place [ 2 ] == -100.0, "and a room where asked, behind everything else" );
+	report.expect ( world::world_has ( bench.game, made [ 11 ], bench.game.types.flood_2d ), "and a flood light" );
 	report.expect ( !workshop::actions_command ( registry, at, "entity_create_2d kind=sprite picture=art/hero.png" ).fine && !workshop::actions_command ( registry, at, "entity_create_2d kind=tree" ).fine, "a picture without an open project, or a kind it does not know, is refused" );
 
 	const workshop::action_definition* maker = workshop::actions_find ( registry, "entity_create_2d" );

@@ -628,6 +628,24 @@ namespace lathe {
 
 	};
 
+	struct glow_2d {
+
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float intensity = 1.0f;
+		float bounce = 0.6f;
+
+	};
+
+	struct flood_2d {
+
+		float strength = 1.0f;
+		vector4 sky = { 0.0f, 0.0f, 0.0f, 1.0f };
+		float depth = 0.4f;
+		uint32_t pixels = 2;
+		uint32_t bounces = 2;
+
+	};
+
 	struct flipbook {
 
 		uint32_t first = 0;

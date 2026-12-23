@@ -27,6 +27,7 @@
 #include "play/characters/characters.h"
 #include "play/morphs/morphs.h"
 #include "play/stepping/stepping.h"
+#include "play/glowing/glowing.h"
 #include "play/lineup/lineup.h"
 #include "play/break_looks/break_looks.h"
 #include "play/drape_looks/drape_looks.h"
@@ -235,12 +236,12 @@ void play::drawing_point ( const drawing_frame& frame, double x, double y, stock
 
 bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, lineup_state& kept, graphics::flat_lighting& out ) {
 
-	kept.glows.clear ( );
+	kept.lamps.clear ( );
 
-	bool shadowed = false;
 	world::query_walk walk;
 	world::query_chunk chunk;
-	bool any = false;
+	bool any = glowing_flood ( in, frame, out.flood );
+	bool shadowed = out.flood.strength > 0.0f;
 
 	while ( world::query_each ( in, in.types.light_2d, walk, chunk ) ) {
 
@@ -261,23 +262,29 @@ bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, lin
 
 			}
 
-			kept.glows.push ( drawing_light_2d ( in, chunk.ids [ r ], frame, lamp ) );
+			kept.lamps.push ( drawing_light_2d ( in, chunk.ids [ r ], frame, lamp ) );
 			shadowed = shadowed || lamp.shadows;
 
 		}
 
 	}
 
+	if ( !any )
+		return false;
+
 	if ( shadowed )
 		shadowing_outlines ( in, frame, kept.outline, kept.casters );
 
-	out.lights = kept.glows.data ( );
-	out.light_count = kept.glows.count ( );
+	glowing_gather ( in, frame, kept );
+	out.lights = kept.lamps.data ( );
+	out.light_count = kept.lamps.count ( );
+	out.glows = kept.glows.data ( );
+	out.glow_count = kept.glows.count ( );
 	out.points = kept.outline.data ( );
 	out.casters = kept.casters.data ( );
 	out.caster_count = shadowed ? kept.casters.count ( ) : 0;
 
-	return any;
+	return true;
 
 }
 

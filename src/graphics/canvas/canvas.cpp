@@ -123,6 +123,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	}
 
+	if ( paint.flood_ready )
+		flooding_end ( paint.flood );
+
 	if ( paint.skins_ready ) {
 
 		fans_end ( paint.skins );
@@ -152,6 +155,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	sprites_clear ( paint.normal_sprites );
 	sprites_clear ( paint.multiply );
 	fans_clear ( paint.solids );
+	flooding_clear ( paint.flood );
 	fans_clear ( paint.skins );
 	fans_clear ( paint.skins_crisp );
 	paint.normal_pending.clear ( );
@@ -165,6 +169,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	paint.layers.clear ( );
 	paint.frame++;
 	canvas_targets_settle ( paint, false );
+	flooding_settle ( paint.flood, paint.frame );
 	sheaves_settle ( paint.sheaves, paint.on, paint.frame, false );
 	paint.width = width;
 	paint.height = height;
@@ -1820,6 +1825,53 @@ void graphics::canvas_casters ( canvas& paint, const flat_lighting& lighting, fl
 
 }
 
+bool graphics::canvas_glows ( canvas& paint, const flat_lighting& lighting, float x, float y, light_layer& layer ) {
+
+	if ( lighting.glow_count == 0 && lighting.flood.strength <= 0.0f )
+		return true;
+
+	if ( !paint.flood_tried ) {
+
+		paint.flood_tried = true;
+		paint.flood_ready = flooding_begin ( paint.flood, paint.on );
+
+		if ( !paint.flood_ready )
+			paint.problem = paint.flood.problem;
+
+	}
+
+	if ( !paint.flood_ready )
+		return false;
+
+	float scale = canvas_scale ( paint );
+	int32_t white = pictures_made ( paint.pictures, paint.on, stock::text ( LIGHTING_WHITE_KEY ), 1, lighting_white );
+
+	layer.flood = lighting.flood;
+	layer.flood.depth *= scale;
+	layer.glow_first = paint.flood.spans.count ( );
+
+	for ( int32_t i = 0; i < lighting.glow_count; i++ ) {
+
+		flat_glow one = lighting.glows [ i ];
+		int32_t page = one.picture ? pictures_full ( paint.pictures, paint.on, stock::text ( one.picture ), paint.content_root ) : white;
+
+		if ( page < 0 )
+			continue;
+
+		one.center [ 0 ] = ( one.center [ 0 ] - x ) * scale;
+		one.center [ 1 ] = ( one.center [ 1 ] - y ) * scale;
+		one.size [ 0 ] *= scale;
+		one.size [ 1 ] *= scale;
+		flooding_add ( paint.flood, one, paint.pictures.slots [ page ].texture, layer.glow_first );
+
+	}
+
+	layer.glow_count = paint.flood.spans.count ( ) - layer.glow_first;
+
+	return true;
+
+}
+
 bool graphics::canvas_lights ( canvas& paint, const flat_lighting& lighting, float x, float y, float width, float height ) {
 
 	float scale = canvas_scale ( paint );
@@ -1907,6 +1959,10 @@ bool graphics::canvas_lights ( canvas& paint, const flat_lighting& lighting, flo
 	}
 
 	layer.span_count = paint.beams.spans.count ( ) - layer.span_first;
+
+	if ( !canvas_glows ( paint, lighting, x, y, layer ) )
+		return false;
+
 	paint.layers.push ( layer );
 
 	sprite over;
@@ -1967,7 +2023,8 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 		return true;
 
 	tools::mark_scope marked ( "2d lights", tools::mark_group::PASS );
-	bool fine = beams_prepare ( paint.beams ) && sprites_prepare ( paint.normal_sprites ) && fans_prepare ( paint.solids );
+	bool fine = beams_prepare ( paint.beams ) && sprites_prepare ( paint.normal_sprites ) && fans_prepare ( paint.solids ) && flooding_prepare ( paint.flood );
+	int32_t flat = pictures_made ( paint.pictures, paint.on, stock::text ( LIGHTING_FLAT_KEY ), 1, lighting_flat );
 
 	for ( const light_layer& layer : paint.layers ) {
 
@@ -2000,6 +2057,14 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 		fine = beams_draw ( paint.beams, list, camera, layer.span_first, layer.span_count );
 		gpu::pass_end ( list );
 
+		if ( layer.glow_count > 0 || layer.flood.strength > 0.0f ) {
+
+			gpu::texture surface = layer.surface >= 0 ? paint.targets [ layer.surface ].color : paint.pictures.slots [ flat ].texture;
+
+			fine = fine && flooding_render ( paint.flood, list, layer.flood, target.light, surface, target.width, target.height, layer.glow_first, layer.glow_count, paint.frame );
+
+		}
+
 	}
 
 	return fine;
@@ -2016,6 +2081,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 		sprites_forget ( paint.multiply, target.light );
 		beams_forget ( paint.beams, target.color );
 		beams_forget ( paint.beams, target.shown );
+		flooding_forget ( paint.flood );
 
 	}
 

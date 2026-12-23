@@ -127,7 +127,7 @@ gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::enti
 	if ( ( in.types.camera_2d >= 0 && world::world_has ( in, one, in.types.camera_2d ) ) || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) )
 		return gui::glyph::CAMERA;
 
-	if ( ( in.types.light_2d >= 0 && world::world_has ( in, one, in.types.light_2d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) )
+	if ( ( in.types.light_2d >= 0 && world::world_has ( in, one, in.types.light_2d ) ) || ( in.types.flood_2d >= 0 && world::world_has ( in, one, in.types.flood_2d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) )
 		return gui::glyph::LIGHT;
 
 	if ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) )

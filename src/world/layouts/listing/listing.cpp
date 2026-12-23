@@ -212,7 +212,9 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::room_2d, room_2d ),
 	ROWS_TYPE ( lathe::shot, shot ),
 	ROWS_TYPE ( lathe::shake, shake ),
-	ROWS_TYPE ( lathe::jolt, jolt, .role = type_role::EVENT )
+	ROWS_TYPE ( lathe::jolt, jolt, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::glow_2d, glow_2d ),
+	ROWS_TYPE ( lathe::flood_2d, flood_2d )
 
 };
 

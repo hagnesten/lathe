@@ -118,6 +118,26 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::glow_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::glow_2d, color, .color = true, .tip = "The light it gives off, times its own colors" ),
+		ROWS_FIELD ( lathe::glow_2d, intensity, .least = 0.0, .most = 64.0, .tip = "How bright it glows; at 0 it only stops and returns light" ),
+		ROWS_FIELD ( lathe::glow_2d, bounce, .least = 0.0, .most = 1.0, .tip = "The share of the light falling on it that it returns" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::flood_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::flood_2d, strength, .least = 0.0, .most = 16.0, .tip = "Multiplies the light that spreads; at 0 none does" ),
+		ROWS_FIELD ( lathe::flood_2d, sky, .color = true, .tip = "The light that comes in from outside the view, on every side" ),
+		ROWS_FIELD ( lathe::flood_2d, depth, .tip = "How far light reaches into solid things before it has faded, in units" ),
+		ROWS_FIELD ( lathe::flood_2d, pixels, .least = 1.0, .most = 16.0, .tip = "Light is worked out once for this many pixels each way; more is faster and softer" ),
+		ROWS_FIELD ( lathe::flood_2d, bounces, .least = 1.0, .most = 2.0, .tip = "How often light comes back from what it falls on; 2 costs nearly twice as much" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::object_2d > [ ] = {
 
 		ROWS_FIELD ( lathe::object_2d, kind ),

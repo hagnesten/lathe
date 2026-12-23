@@ -133,7 +133,7 @@ A system that takes a `lathe::tiles` can read any map: `tile_at` gives the tile 
 
 ![Ledge at night: a dim blue global light over the level, and warm, blue, orange and green lamps lighting the tiles and the hero](../media/lights-2d.png)
 
-A `light_2d` lights everything the engine draws in 2D: shapes, sprites and tile maps. With no `light_2d` in the world nothing changes, so an unlit game looks as it always did; as soon as there is one, the view is lit.
+A `light_2d` lights everything the engine draws in 2D: shapes, sprites and tile maps. With no `light_2d` and no [`flood_2d`](#flood-light) in the world nothing changes, so an unlit game looks as it always did; as soon as there is one, the view is lit.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -166,6 +166,33 @@ When any sprite drawn under a light layer has normals, the layer first draws the
 A low `height` lights mostly the faces turned toward the light across the screen, for hard rim light; a high one lights faces turned out of the screen too, for softer, rounder light.
 
 `<samples>/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project <samples>/ledge/project/ledge.lathe --scene <samples>/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`. The room is `<samples>/lamps/project/lamps.scene`, taken the same way after two ticks into `lights-2d-kinds.png`.
+
+#### Flood light
+
+![A room lit only by what glows in it: a round lamp, a cyan and a pink tube and a pool of lava, with soft shadows behind a post, a ledge and a ball, and red and green light coming back from the side walls](../media/flood-light.png)
+
+A `flood_2d` lets light spread through the whole view with no baking: things that glow light what is around them, walls stop it with soft shadows, and colored things color the light that comes back from them. Put one on any entity; the one with the smallest stable id is used. It works beside `light_2d` lights or without any, and then nothing lights the view but what glows and the sky.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `strength` | 1 | multiplies the light that spreads; at 0 none does |
+| `sky` | black | the light that comes in from outside the view, on every side |
+| `depth` | 0.4 | how far the light reaches into solid things before it has faded, in units, so walls catch it on their faces |
+| `pixels` | 2 | the light is worked out once for this many view pixels each way, 1 to 16; more is faster and softer |
+| `bounces` | 2 | 1: the light of `light_2d` lights comes back once from what it falls on; 2: glowing things' light does too, and the lights' once more. 2 costs nearly twice as much |
+
+A `glow_2d` beside a `shape_2d`, `sprite_2d` or `tile_map_2d` makes it part of that light:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `color`, `intensity` | white, 1 | the light it gives off, times its own colors; at 0 it gives none and only stops and returns light |
+| `bounce` | 0.6 | the share of the light falling on it that it returns, times its own colors |
+
+A glowing thing is also lit by its own `color` times `intensity`, so it shows its full colors in the dark, and that works wherever a view is lit, with a `flood_2d` or not. Glows cover each other in drawing order; something that does not glow but stands in front of a glow needs a `glow_2d` with an `intensity` of 0 to hide it. The parts of a picture less than half opaque let light through. A sprite bent by a `skin_2d` glows as its unbent picture. Solid tile maps and 2D colliders with no `glow_2d` stop light too and return half of it, uncolored; anything else lets it pass.
+
+The light is worked out from what is in view, so a glow just outside it lights nothing; draw the sources a little inside the view or give `sky` some light. Each pixel gathers light with rays in all directions, few and close together for near things and many and far apart for distant ones, so the cost is set by the size of the view, not by how many things glow. Right beside a glow the light comes out up to an eighth brighter than exact. The picture is `<samples>/lamps/project/flood.scene`: `lathe --editor --project project/lamps.project --scene project/flood.scene --view game --play-ticks 2 --shot docs/media/flood-light.png --size 1920x1080 --reference`, run in `<samples>/lamps`.
+
+`<samples>/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project <samples>/ledge/project/ledge.project --scene <samples>/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`. The room is `<samples>/lamps/project/lamps.scene`, taken the same way after two ticks into `lights-2d-kinds.png`.
 
 ## Solids and 3D cameras
 

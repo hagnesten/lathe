@@ -108,7 +108,9 @@ namespace play {
 		stock::list < code::module_picture > cells;
 		stock::list < float > bent_points;
 		stock::list < float > bent_corners;
-		stock::list < graphics::flat_light > glows;
+		stock::list < graphics::flat_light > lamps;
+		stock::list < lineup_item > glowing;
+		stock::list < graphics::flat_glow > glows;
 		stock::list < float > outline;
 		stock::list < int32_t > casters;
 

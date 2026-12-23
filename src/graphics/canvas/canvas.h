@@ -36,6 +36,7 @@
 #include "graphics/beams/beams.h"
 #include "graphics/fans/fans.h"
 #include "graphics/readying/readying.h"
+#include "graphics/flooding/flooding.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -220,6 +221,9 @@ namespace graphics {
 		fan_drawer solids;
 		bool lights_tried = false;
 		bool lights_ready = false;
+		flood_drawer flood;
+		bool flood_tried = false;
+		bool flood_ready = false;
 		fan_drawer skins;
 		fan_drawer skins_crisp;
 		bool skins_tried = false;
@@ -376,6 +380,8 @@ namespace graphics {
 	bool canvas_lights ( canvas& paint, const flat_lighting& lighting, float x, float y, float width, float height );
 
 	void canvas_casters ( canvas& paint, const flat_lighting& lighting, float x, float y );
+
+	bool canvas_glows ( canvas& paint, const flat_lighting& lighting, float x, float y, light_layer& layer );
 
 	bool canvas_surface ( canvas& paint, gpu::commands list, const light_layer& layer );
 

@@ -40,11 +40,40 @@ namespace graphics {
 
 	};
 
+	struct flat_glow {
+
+		const char* picture = nullptr;
+		bool round = false;
+		float center [ 2 ] = { 0.0f, 0.0f };
+		float size [ 2 ] = { 1.0f, 1.0f };
+		float angle = 0.0f;
+		float window [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+		bool flip_x = false;
+		bool flip_y = false;
+		float tint [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float shine [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float bounce = 0.0f;
+
+	};
+
+	struct flat_flood {
+
+		float strength = 0.0f;
+		float sky [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float depth = 0.0f;
+		int32_t pixels = 2;
+		int32_t bounces = 1;
+
+	};
+
 	struct flat_lighting {
 
 		float ambient [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		const flat_light* lights = nullptr;
 		int32_t light_count = 0;
+		const flat_glow* glows = nullptr;
+		int32_t glow_count = 0;
+		flat_flood flood;
 		const float* points = nullptr;
 		const int32_t* casters = nullptr;
 		int32_t caster_count = 0;
@@ -62,6 +91,9 @@ namespace graphics {
 		int32_t normal_count = 0;
 		int32_t solid_first = 0;
 		int32_t solid_count = 0;
+		flat_flood flood;
+		int32_t glow_first = 0;
+		int32_t glow_count = 0;
 
 	};
 
