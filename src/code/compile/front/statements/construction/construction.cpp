@@ -72,7 +72,11 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 			shared_tables before = shared_enter ( t, one.record, owner.vbases [ i ], at.address, owner.vbase_offsets [ i ] );
 
+			int32_t part_of = t.part_of;
+
+			t.part_of = owner.vbases [ i ];
 			construction_base ( t, initialize_at ( at, owner.vbase_offsets [ i ] ), owner.vbases [ i ], given, one.place );
+			t.part_of = part_of;
 			cleanup_flush ( t, waiting, one.place );
 
 			if ( t.exceptions ) {
@@ -100,7 +104,11 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 		shared_tables before = shared_enter ( t, one.record, owner.bases [ b ], at.address, owner.base_offsets [ b ] );
 
+		int32_t part_of = t.part_of;
+
+		t.part_of = owner.bases [ b ];
 		construction_base ( t, initialize_at ( at, owner.base_offsets [ b ] ), owner.bases [ b ], given, one.place );
+		t.part_of = part_of;
 		initialize_hold ( t, initialize_at ( at, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type, true );
 		cleanup_flush ( t, mark, one.place );
 		shared_leave ( t, before );

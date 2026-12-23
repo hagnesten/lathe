@@ -5,6 +5,7 @@
 #include "code/compile/front/lists/lists.h"
 #include "code/compile/front/literals/literals.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/possible/possible.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -161,6 +162,7 @@ void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type
 
 void code::initialize_virtual_bases ( translation& t, const init_place& at, int32_t record_index, int32_t place ) {
 
+	permission_view inside ( t, record_index );
 	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
 	const stock::list < int64_t > offsets = t.records [ record_index ].vbase_offsets;
 
@@ -182,6 +184,7 @@ void code::initialize_virtual_bases ( translation& t, const init_place& at, int3
 
 		shared_tables before = initialize_enter ( t, at, record_index, vbases [ i ], offsets [ i ] );
 
+		t.part_of = vbases [ i ];
 		initialize_part ( t, initialize_at ( at, offsets [ i ] ), t.records [ vbases [ i ] ].type, place );
 		initialize_hold ( t, initialize_at ( at, offsets [ i ] ), t.records [ vbases [ i ] ].type, true );
 		shared_leave ( t, before );
@@ -361,6 +364,7 @@ void code::initialize_copy_part ( translation& t, int32_t to, const operand& fro
 
 void code::initialize_copy_vbases ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place ) {
 
+	permission_view inside ( t, record_index );
 	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
 	const stock::list < int64_t > offsets = t.records [ record_index ].vbase_offsets;
 
@@ -509,6 +513,7 @@ void code::initialize_parts ( translation& t, int32_t record_index, stock::list 
 
 		made.offset = t.records [ record_index ].base_offsets [ i ];
 		made.type = t.records [ t.records [ record_index ].bases [ i ] ].type;
+		made.base = t.records [ record_index ].bases [ i ];
 
 	}
 
@@ -526,6 +531,8 @@ void code::initialize_parts ( translation& t, int32_t record_index, stock::list 
 
 void code::initialize_bases ( translation& t, const init_place& at, int32_t record_index, int32_t place ) {
 
+	permission_view inside ( t, record_index );
+
 	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ ) {
 
 		int32_t base = t.records [ record_index ].bases [ i ];
@@ -535,6 +542,8 @@ void code::initialize_bases ( translation& t, const init_place& at, int32_t reco
 
 		init_place part = initialize_at ( at, t.records [ record_index ].base_offsets [ i ] );
 		shared_tables before = initialize_enter ( t, at, record_index, base, t.records [ record_index ].base_offsets [ i ] );
+
+		t.part_of = base;
 
 		if ( initialize_needs_code ( t, t.records [ base ].type ) )
 			initialize_part ( t, part, t.records [ base ].type, place );
@@ -548,25 +557,23 @@ void code::initialize_bases ( translation& t, const init_place& at, int32_t reco
 
 void code::initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place ) {
 
+	permission_view inside ( t, record_index );
 	stock::list < object_part > members;
 	int64_t done = 0;
 	int64_t size = scopes_copy_size ( t, t.records [ record_index ].type );
 	bool gaps = t.records [ record_index ].vbases.empty ( );
-	int32_t parts = 0;
 	init_place at;
 
 	at.address = to;
 	initialize_parts ( t, record_index, members );
 
-	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ )
-		if ( !t.records [ record_index ].base_virtual [ i ] && !scopes_empty ( t, t.records [ record_index ].bases [ i ] ) )
-			parts++;
-
 	for ( int32_t i = 0; i < members.count ( ); i++ ) {
+
+		bool in_base = members [ i ].base >= 0;
 
 		if ( gaps && !initialize_copy_nontrivial ( t, members [ i ].type ) ) {
 
-			initialize_hold ( t, initialize_at ( at, members [ i ].offset ), members [ i ].type, i < parts );
+			initialize_hold ( t, initialize_at ( at, members [ i ].offset ), members [ i ].type, in_base );
 
 			continue;
 
@@ -582,9 +589,9 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 
 		const shared_tables before = shared_now ( t );
 
-		if ( i < parts ) {
+		if ( in_base ) {
 
-			shared_enter ( t, record_index, types_at ( t.types, members [ i ].type ).entity, to, members [ i ].offset );
+			shared_enter ( t, record_index, members [ i ].base, to, members [ i ].offset );
 			initialize_copy_part ( t, lower_offset ( t, to, members [ i ].offset ), part, members [ i ].type, place );
 
 		} else {
@@ -593,9 +600,9 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 
 		}
 
-		initialize_hold ( t, initialize_at ( at, members [ i ].offset ), members [ i ].type, i < parts );
+		initialize_hold ( t, initialize_at ( at, members [ i ].offset ), members [ i ].type, in_base );
 		shared_leave ( t, before );
-		done = members [ i ].offset + ( i < parts ? t.records [ types_at ( t.types, members [ i ].type ).entity ].nv_size : scopes_size ( t, members [ i ].type ) );
+		done = members [ i ].offset + ( in_base ? t.records [ members [ i ].base ].nv_size : scopes_size ( t, members [ i ].type ) );
 
 	}
 
@@ -691,6 +698,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 void code::initialize_assign_members ( translation& t, const operand& target, const operand& source, int32_t record_index, int32_t place ) {
 
+	permission_view inside ( t, record_index );
 	stock::list < object_part > members;
 	int64_t done = t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR ? 8 : 0;
 	int64_t size = scopes_copy_size ( t, t.records [ record_index ].type );
@@ -706,6 +714,7 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 		left.value = bases_vbase_address ( t, target.value, record_index, vbases [ i ] );
 		right.type = left.type;
 		right.value = bases_vbase_address ( t, source.value, record_index, vbases [ i ] );
+		t.part_of = vbases [ i ];
 		initialize_assign ( t, left, right, left.type, place );
 
 	}
@@ -727,6 +736,7 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 		left.value = lower_offset ( t, target.value, members [ i ].offset );
 		right.type = members [ i ].type;
 		right.value = lower_offset ( t, source.value, members [ i ].offset );
+		t.part_of = members [ i ].base;
 		initialize_assign ( t, left, right, members [ i ].type, place );
 		done = members [ i ].offset + scopes_size ( t, members [ i ].type );
 
@@ -739,6 +749,8 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 
 void code::initialize_inherited ( translation& t, const init_place& at, int32_t record_index, int32_t constructor, stock::list < operand >& arguments, int32_t place ) {
 
+	permission_view inside ( t, record_index );
+
 	int32_t owner = t.functions [ constructor ].record;
 
 	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ ) {
@@ -747,6 +759,8 @@ void code::initialize_inherited ( translation& t, const init_place& at, int32_t 
 		int32_t type = t.records [ base ].type;
 		init_place part = initialize_at ( at, t.records [ record_index ].base_offsets [ i ] );
 		shared_tables before = initialize_enter ( t, at, record_index, base, t.records [ record_index ].base_offsets [ i ] );
+
+		t.part_of = base;
 
 		if ( base == owner ) {
 
@@ -1105,6 +1119,7 @@ void code::initialize_fields ( translation& t, const init_place& at, int32_t rec
 
 void code::initialize_fields_between ( translation& t, const init_place& at, int32_t record_index, int32_t first_field, int32_t end_field, bool zeroed, int32_t place ) {
 
+	permission_view inside ( t, record_index );
 	stock::list < int32_t > fields = t.records [ record_index ].fields;
 
 	if ( t.records [ record_index ].is_union ) {

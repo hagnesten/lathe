@@ -2,6 +2,7 @@
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/builtin_types/builtin_types.h"
 #include "code/compile/front/expressions/type_of/type_of.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/suffixes/suffixes.h"
@@ -480,6 +481,7 @@ bool code::qualify_type ( translation& t, int32_t& type ) {
 	}
 
 	type = found.type;
+	permission_type ( t, found );
 
 	return true;
 

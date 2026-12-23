@@ -27,6 +27,8 @@ namespace code {
 
 	int32_t possible_resolved ( translation& t, int32_t symbol, const operand& object, const operand* arguments, int32_t count, int32_t place );
 
+	bool possible_allowed ( translation& t, int32_t function_index, int32_t type, int32_t place );
+
 	possible_answer possible_call ( translation& t, int32_t function_index, const operand& object, const operand* arguments, int32_t count, int32_t place );
 
 	possible_answer possible_destroy ( translation& t, int32_t type );

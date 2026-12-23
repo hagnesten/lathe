@@ -135,6 +135,125 @@ void tests::private_functions_are_refused ( check& report ) {
 
 }
 
+void tests::private_types_serve_their_own_class ( check& report ) {
+
+	const char* letters = R"(
+		class vault {
+			struct secret { int value; };
+			enum class mood { calm = 2, cross = 8 };
+			static secret make ( int from );
+			static secret twice ( vault::secret given );
+			template < typename type > static secret turned ( type from );
+			static const secret first;
+			friend secret opened ( );
+			friend int told ( const vault::secret& one );
+		public:
+			using shown = secret;
+			struct user { secret kept { 4 }; mood now = mood::cross; };
+			static int all ( ) { return make ( 1 ).value + twice ( first ).value + turned ( 2.5f ).value; }
+		protected:
+			struct shared { int value = 6; };
+		};
+		vault::secret vault::make ( int from ) { return { from + 10 }; }
+		vault::secret vault::twice ( vault::secret given ) { return { given.value * 2 }; }
+		template < typename type > vault::secret vault::turned ( type from ) { return { static_cast < int > ( from * 2 ) }; }
+		const vault::secret vault::first { 20 };
+		vault::secret opened ( ) { return { 7 }; }
+		int told ( const vault::secret& one ) { return one.value * 3; }
+		struct child : vault { vault::shared one; int sum ( ) { vault::shared other; return one.value + other.value; } };
+		template < typename type > struct always { using out = void; };
+		template < typename type, typename = void > struct names { static const int value = 1; };
+		template < typename type > struct names < type, typename always < typename type::secret >::out > { static const int value = 2; };
+		struct bare { struct secret { }; };
+		int own ( int k ) { return vault::all ( ) + k; }
+		int befriended ( int k ) { return told ( opened ( ) ) + k; }
+		int shown ( int k ) { vault::shown one { 5 }; vault::user other; return one.value * 10 + other.kept.value + k; }
+		int derived ( int k ) { return child { }.sum ( ) + k; }
+		int found ( int k ) { return names < vault >::value * 10 + names < bare >::value + k; }
+	)";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		auto call = [ & ] ( const char* name ) { return reinterpret_cast < one_int > ( back_function ( program, name ) ) ( 0 ); };
+
+		report.same ( call ( "own(int)" ), 56, "a member defined outside may name it before its own name: 11, 40 and 5" );
+		report.same ( call ( "befriended(int)" ), 21, "so may a friend: 7 * 3" );
+		report.same ( call ( "shown(int)" ), 54, "another name for it can be public" );
+		report.same ( call ( "derived(int)" ), 12, "a protected one serves derived classes" );
+		report.same ( call ( "found(int)" ), 12, "and a private one makes a template not fit" );
+
+	}
+
+	back_release ( program );
+
+}
+
+void tests::bases_and_members_are_made_as_the_class ( check& report ) {
+
+	const char* letters = R"(
+		int ended = 0;
+		class shut {
+			shut ( ) : value ( 3 ) { }
+			shut ( const shut& other ) : value ( other.value + 1 ) { }
+			~shut ( ) { ended++; }
+			int value;
+			friend class keeper;
+		};
+		class keeper { shut one; public: int read ( ) const { return one.value; } };
+		class root {
+		protected:
+			root ( ) = default;
+			root ( const root& other ) : value ( other.value * 2 ) { }
+			~root ( ) { ended += 10; }
+			int value = 5;
+		};
+		struct near : root { int read ( ) const { return value; } };
+		struct far : virtual root { int read ( ) const { return value; } };
+		struct mixed;
+		class mixed { int hidden = 1; public: int shown = 2; };
+		template < typename type > struct kind;
+		template < typename type > class kind { type hidden = 1; public: int shown = 4; };
+		static_assert ( __is_constructible ( near ) && __is_constructible ( near, const near& ) && !__is_constructible ( root ) && !__is_constructible ( shut ) );
+		struct ended_first { virtual ~ended_first ( ) { } };
+		struct ended_next : ended_first { int value; };
+		static_assert ( __has_virtual_destructor ( ended_next ) && !__has_virtual_destructor ( near ) );
+		int member ( int k ) { int sum = 0; { keeper one; keeper two ( one ); sum = one.read ( ) * 10 + two.read ( ); } return sum * 10 + ended + k; }
+		int base ( int k ) { ended = 0; int sum = 0; { near one; near two ( one ); sum = one.read ( ) * 100 + two.read ( ); } return sum * 100 + ended + k; }
+		int shared ( int k ) { far one; far two ( one ); return one.read ( ) * 100 + two.read ( ) + k; }
+		int keys ( int k ) { return mixed ( ).shown * 10 + kind < int > ( ).shown + k; }
+	)";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		auto call = [ & ] ( const char* name ) { return reinterpret_cast < one_int > ( back_function ( program, name ) ) ( 0 ); };
+
+		report.same ( call ( "member(int)" ), 342, "a friend makes, copies and destroys its private member: 3, 4 and two ends" );
+		report.same ( call ( "base(int)" ), 51020, "a derived class does so with a protected base: 5, 10 and two ends of 10" );
+		report.same ( call ( "shared(int)" ), 510, "and with a virtual one" );
+		report.same ( call ( "keys(int)" ), 24, "the definition says class or struct, not the declaration before it" );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "struct mixed;\nclass mixed { int hidden; };\nint f ( mixed one ) { return one.hidden; }\n", "hidden is private in mixed", 3, 34, report );
+
+}
+
+void tests::private_types_are_refused ( check& report ) {
+
+	conform_refused ( "class vault { struct secret { int value; }; };\nvault::secret one;\n", "secret is private in vault", 2, 8, report );
+	conform_refused ( "class vault { struct secret { int value; }; };\nint f ( vault::secret one ) { return 0; }\n", "secret is private in vault", 2, 16, report );
+	conform_refused ( "class vault { using number = int; };\nint f ( ) { vault::number one = 3; return one; }\n", "number is private in vault", 2, 20, report );
+	conform_refused ( "struct vault { protected: enum mood { calm }; };\nstruct child : vault { };\nchild::mood one;\n", "mood is protected in vault", 3, 8, report );
+
+}
+
 void tests::permission_tests ( suite& into ) {
 
 	into.add ( "members_are_reached_where_they_may_be", members_are_reached_where_they_may_be );
@@ -142,5 +261,8 @@ void tests::permission_tests ( suite& into ) {
 	into.add ( "private_members_are_refused", private_members_are_refused );
 	into.add ( "protected_members_need_the_own_class", protected_members_need_the_own_class );
 	into.add ( "private_functions_are_refused", private_functions_are_refused );
+	into.add ( "private_types_serve_their_own_class", private_types_serve_their_own_class );
+	into.add ( "private_types_are_refused", private_types_are_refused );
+	into.add ( "bases_and_members_are_made_as_the_class", bases_and_members_are_made_as_the_class );
 
 }

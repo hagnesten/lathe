@@ -4,6 +4,20 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 
+code::permission_view::permission_view ( translation& of, int32_t record_index ) : t ( of ), current ( of.current ), part_of ( of.part_of ) {
+
+	t.current = t.records [ record_index ].members;
+	t.part_of = -1;
+
+}
+
+code::permission_view::~permission_view ( ) {
+
+	t.current = current;
+	t.part_of = part_of;
+
+}
+
 void code::permission_befriend ( translation& t, int32_t record_index, int32_t scope, int32_t name, int32_t type, bool is_class ) {
 
 	if ( record_index < 0 )
@@ -174,6 +188,57 @@ bool code::permission_symbol ( translation& t, int32_t symbol_index, int32_t nam
 
 }
 
+void code::permission_type ( translation& t, const resolved& found ) {
+
+	if ( !found.qualified || found.symbol < 0 || found.scope < 0 || t.scopes [ found.scope ].kind != scope_kind::RECORD || t.pattern || t.refused_at == found.place )
+		return;
+
+	int32_t naming = t.scopes [ found.scope ].entity;
+
+	if ( t.withholds_in == t.current ) {
+
+		withheld_use& made = t.withheld.emplace ( );
+
+		made.symbol = found.symbol;
+		made.naming = naming;
+		made.place = found.place;
+
+	} else if ( !permission_symbol ( t, found.symbol, naming, found.place ) && t.quiet == 0 ) {
+
+		t.refused_at = found.place;
+
+	}
+
+}
+
+void code::permission_settle ( translation& t, int32_t scope, int32_t name ) {
+
+	int32_t saved = t.current;
+	int32_t written = -1;
+
+	if ( t.withholds_in != saved )
+		return;
+
+	t.withholds_in = -1;
+	t.current = scope >= 0 ? scope : saved;
+
+	for ( const withheld_use& one : t.withheld ) {
+
+		bool known = false;
+
+		for ( const befriended& other : t.records [ one.naming ].friends )
+			known = known || ( name >= 0 && !other.is_class && other.name == name && other.scope == t.current );
+
+		if ( !known && one.place != written && !permission_symbol ( t, one.symbol, one.naming, one.place ) )
+			written = one.place;
+
+	}
+
+	t.withheld.clear ( );
+	t.current = saved;
+
+}
+
 bool code::permission_function ( translation& t, int32_t function_index, int32_t object_type, bool part, int32_t place ) {
 
 	const function& one = t.functions [ function_index ];
@@ -182,6 +247,7 @@ bool code::permission_function ( translation& t, int32_t function_index, int32_t
 	bool ends = ( one.flags & FUNCTION_DESTRUCTOR ) != 0;
 	stock::writer name;
 	int32_t holder = one.record;
+	bool inside = part || t.part_of == holder;
 	int32_t naming = holder;
 	int32_t object = -1;
 	uint8_t access = one.access;
@@ -192,12 +258,12 @@ bool code::permission_function ( translation& t, int32_t function_index, int32_t
 
 	if ( builds ) {
 
-		object = part ? -1 : holder;
+		object = inside ? -1 : holder;
 
 	} else if ( given.kind == type_kind::RECORD && given.entity >= 0 && permission_is ( t, given.entity, holder ) ) {
 
 		naming = given.entity;
-		object = one.flags & FUNCTION_STATIC ? -1 : naming;
+		object = inside || ( one.flags & FUNCTION_STATIC ) ? -1 : naming;
 
 		for ( int32_t walk = naming == holder ? -1 : scopes_find_here ( t, t.records [ naming ].members, one.name ); walk >= 0; walk = t.symbols [ walk ].next ) {
 

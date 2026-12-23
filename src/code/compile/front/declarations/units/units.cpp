@@ -10,6 +10,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -47,6 +48,13 @@ void code::declarations_one ( translation& t, bool member ) {
 		read_leave ( t );
 
 		return;
+
+	}
+
+	if ( !member ) {
+
+		t.withholds_in = t.current;
+		t.withheld.clear ( );
 
 	}
 
@@ -221,6 +229,8 @@ void code::declarations_one ( translation& t, bool member ) {
 
 	if ( read_mark ( t, ";" ) ) {
 
+		permission_settle ( t, -1, -1 );
+
 		if ( member && record_index >= 0 && given.defined_type && types_is_record ( t.types, given.type ) && t.records [ types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity ].name < 0 )
 			declarations_anonymous ( t, record_index, given.type, start );
 
@@ -249,6 +259,8 @@ void code::declarations_one ( translation& t, bool member ) {
 			return;
 
 		}
+
+		permission_settle ( t, named.scope, named.name );
 
 		if ( named.name < 0 && !nameless ) {
 

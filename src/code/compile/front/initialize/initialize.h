@@ -20,6 +20,7 @@ namespace code {
 
 		int64_t offset = 0;
 		int32_t type = 0;
+		int32_t base = -1;
 		bit_span bits;
 
 	};

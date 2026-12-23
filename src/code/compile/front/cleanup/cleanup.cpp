@@ -3,6 +3,7 @@
 #include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/system_layout/shared/shared.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/exceptions/guards/guards.h"
@@ -56,6 +57,7 @@ int32_t code::cleanup_destructor ( translation& t, int32_t record_index ) {
 
 void code::cleanup_fields ( translation& t, int32_t address, int32_t record_index, int32_t place ) {
 
+	permission_view inside ( t, record_index );
 	const record owner = t.records [ record_index ];
 
 	if ( owner.is_union )
@@ -167,6 +169,7 @@ void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, b
 
 void code::cleanup_vbases ( translation& t, int32_t address, int32_t record_index, int32_t place ) {
 
+	permission_view inside ( t, record_index );
 	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
 	const stock::list < int64_t > offsets = t.records [ record_index ].vbase_offsets;
 

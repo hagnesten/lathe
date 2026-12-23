@@ -9,6 +9,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/permission/permission.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/throws/throws.h"
 #include "code/compile/front/traits/traits.h"
@@ -84,6 +85,21 @@ int32_t code::possible_resolved ( translation& t, int32_t symbol, const operand&
 
 }
 
+bool code::possible_allowed ( translation& t, int32_t function_index, int32_t type, int32_t place ) {
+
+	int32_t failures = t.quiet_failures;
+
+	t.quiet++;
+
+	bool allowed = permission_function ( t, function_index, type, false, place );
+
+	t.quiet--;
+	t.quiet_failures = failures;
+
+	return allowed;
+
+}
+
 code::possible_answer code::possible_call ( translation& t, int32_t function_index, const operand& object, const operand* arguments, int32_t count, int32_t place ) {
 
 	possible_answer made;
@@ -127,9 +143,12 @@ code::possible_answer code::possible_destroy ( translation& t, int32_t type ) {
 
 	int32_t destructor = cleanup_destructor ( t, one.entity );
 
+	if ( destructor >= 0 && !possible_allowed ( t, destructor, type, t.at ) )
+		made.holds = false;
+
 	if ( destructor >= 0 && ( t.functions [ destructor ].flags & FUNCTION_DEFAULTED ) == 0 ) {
 
-		made.holds = ( t.functions [ destructor ].flags & FUNCTION_DELETED ) == 0;
+		made.holds = made.holds && ( t.functions [ destructor ].flags & FUNCTION_DELETED ) == 0;
 		made.throws = made.holds && throws_function ( t, destructor );
 		made.trivial = false;
 
@@ -141,9 +160,16 @@ code::possible_answer code::possible_destroy ( translation& t, int32_t type ) {
 
 	const stock::list < int32_t > bases = t.records [ one.entity ].bases;
 	const stock::list < int32_t > fields = t.records [ one.entity ].fields;
+	permission_view inside ( t, one.entity );
 
-	for ( int32_t base : bases )
+	for ( int32_t base : bases ) {
+
+		t.part_of = base;
 		possible_join ( made, possible_destroy ( t, t.records [ base ].type ) );
+
+	}
+
+	t.part_of = -1;
 
 	for ( int32_t index : fields )
 		possible_join ( made, possible_destroy ( t, t.fields [ index ].type ) );
@@ -174,7 +200,7 @@ code::possible_answer code::possible_default ( translation& t, int32_t type, int
 		operand object = possible_value ( t, types_unqualified ( t.types, type ) );
 		int32_t chosen = possible_resolved ( t, constructors, object, nullptr, 0, place );
 
-		made.holds = chosen >= 0;
+		made.holds = chosen >= 0 && possible_allowed ( t, chosen, type, place );
 
 		if ( chosen >= 0 && ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) == 0 )
 			return possible_call ( t, chosen, object, nullptr, 0, place );
@@ -186,8 +212,16 @@ code::possible_answer code::possible_default ( translation& t, int32_t type, int
 
 	made.trivial = t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR && t.records [ one.entity ].vbases.empty ( );
 
-	for ( int32_t base : bases )
+	permission_view inside ( t, one.entity );
+
+	for ( int32_t base : bases ) {
+
+		t.part_of = base;
 		possible_join ( made, possible_default ( t, t.records [ base ].type, place ) );
+
+	}
+
+	t.part_of = -1;
 
 	for ( int32_t index : fields ) {
 
@@ -253,7 +287,11 @@ code::possible_answer code::possible_copy ( translation& t, int32_t type, const 
 	if ( chosen >= 0 && ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) == 0 )
 		return possible_call ( t, chosen, object, &given, 1, place );
 
-	if ( chosen < 0 ) {
+	if ( chosen >= 0 ) {
+
+		made.holds = made.holds && possible_allowed ( t, chosen, type, place );
+
+	} else {
 
 		bool copies = other.copies || cleanup_destructor ( t, one.entity ) >= 0;
 
@@ -272,12 +310,17 @@ code::possible_answer code::possible_copy ( translation& t, int32_t type, const 
 	made.trivial = t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR && t.records [ one.entity ].vbases.empty ( );
 	t.converting = false;
 
+	permission_view inside ( t, one.entity );
+
 	for ( int32_t base : bases ) {
 
+		t.part_of = base;
 		source.type = types_qualified ( t.types, t.records [ base ].type, qualifiers );
 		possible_join ( made, possible_copy ( t, t.records [ base ].type, source, assigning, place ) );
 
 	}
+
+	t.part_of = -1;
 
 	for ( int32_t index : fields ) {
 

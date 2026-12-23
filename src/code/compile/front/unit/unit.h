@@ -387,6 +387,14 @@ namespace code {
 
 	};
 
+	struct withheld_use {
+
+		int32_t symbol = -1;
+		int32_t naming = -1;
+		int32_t place = 0;
+
+	};
+
 	struct translation {
 
 		name_table names;
@@ -458,6 +466,10 @@ namespace code {
 		int32_t bare_name_at = -1;
 		bool replaces_member = false;
 		int32_t instantiating = -1;
+		int32_t part_of = -1;
+		int32_t withholds_in = -1;
+		int32_t refused_at = -1;
+		stock::list < withheld_use > withheld;
 		int32_t instantiated = -1;
 		int32_t instantiating_first = 0;
 		int32_t instantiating_count = 0;

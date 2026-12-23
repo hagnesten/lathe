@@ -14,6 +14,12 @@ namespace tests {
 
 	void private_functions_are_refused ( check& report );
 
+	void private_types_serve_their_own_class ( check& report );
+
+	void bases_and_members_are_made_as_the_class ( check& report );
+
+	void private_types_are_refused ( check& report );
+
 	void permission_tests ( suite& into );
 
 }
