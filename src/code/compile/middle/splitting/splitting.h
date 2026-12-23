@@ -4,6 +4,7 @@
 
 #define SPLITTING_MOST_SIZE 256
 #define SPLITTING_MOST_PIECES 32
+#define SPLITTING_MOST_CARRIED 32
 
 namespace code {
 

@@ -1,4 +1,5 @@
 #include "tests/split_class_tests/split_class_tests.h"
+#include "tests/repeats_tests/repeats_tests.h"
 #include "code/compile/middle/ssa/ssa.h"
 
 int32_t tests::split_class_slots ( const back_program& program, const char* name ) {
@@ -136,10 +137,39 @@ void tests::split_classes_are_cleared_and_copied_in_part ( check& report ) {
 
 }
 
+void tests::whole_copies_stay_in_one_piece ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		struct part { long long a [ 6 ]; };
+		extern "C" void swapped ( part* one, part* two ) { part held = *one; *one = *two; *two = held; }
+	)", program, report ) ) {
+
+		void ( *swapped ) ( int64_t*, int64_t* ) = reinterpret_cast < void ( * ) ( int64_t*, int64_t* ) > ( back_function ( program, "swapped" ) );
+		int64_t one [ 6 ] = { 1, 2, 3, 4, 5, 6 };
+		int64_t two [ 6 ] = { 7, 8, 9, 10, 11, 12 };
+		int64_t sum = 0;
+
+		swapped ( one, two );
+
+		for ( int32_t i = 0; i < 6; i++ )
+			sum = sum * 3 + one [ i ] - two [ i ];
+
+		report.same ( sum, 2184, "every difference is 6, and 6 * ( 3^6 - 1 ) / 2 is 2184" );
+		report.same ( repeats_count ( program, "swapped", code::ir_op::COPY_MEMORY ), 3, "three copies of the whole" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::split_class_tests ( suite& into ) {
 
 	into.add ( "small_classes_stay_out_of_memory", small_classes_stay_out_of_memory );
 	into.add ( "split_classes_keep_their_meaning", split_classes_keep_their_meaning );
 	into.add ( "split_classes_are_cleared_and_copied_in_part", split_classes_are_cleared_and_copied_in_part );
+	into.add ( "whole_copies_stay_in_one_piece", whole_copies_stay_in_one_piece );
 
 }

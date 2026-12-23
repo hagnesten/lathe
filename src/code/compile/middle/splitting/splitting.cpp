@@ -450,6 +450,10 @@ bool code::splitting_run ( ir_function& into ) {
 	splitting_spread ( s );
 
 	for ( int32_t v = 0; v < s.root.count ( ); v++ )
+		if ( s.slot_of [ v ] >= 0 && s.slots [ s.slot_of [ v ] ].pieces.empty ( ) && into.values [ v ].number > SPLITTING_MOST_CARRIED )
+			splitting_refuse ( s, v );
+
+	for ( int32_t v = 0; v < s.root.count ( ); v++ )
 		if ( s.slot_of [ v ] >= 0 && splitting_find ( s, v ) >= 0 && s.slots [ s.slot_of [ v ] ].copied )
 			splitting_fill ( s.slots [ s.slot_of [ v ] ], into.values [ v ].number );
 

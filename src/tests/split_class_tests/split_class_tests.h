@@ -13,6 +13,8 @@ namespace tests {
 
 	void split_classes_are_cleared_and_copied_in_part ( check& report );
 
+	void whole_copies_stay_in_one_piece ( check& report );
+
 	void split_class_tests ( suite& into );
 
 }
