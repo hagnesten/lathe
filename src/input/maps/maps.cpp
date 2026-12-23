@@ -39,6 +39,7 @@ bool input::maps_read ( const char* letters, int32_t size, action_map& out, stoc
 	}
 
 	out.contexts.push ( stock::text ( "game" ) );
+	out.above.push ( false );
 
 	for ( reader.line = 1; reader.line < stock::lines_count ( document ); reader.line++ ) {
 
@@ -62,8 +63,16 @@ bool input::maps_read ( const char* letters, int32_t size, action_map& out, stoc
 
 			fine = maps_word ( reader, name );
 
-			if ( fine && actions_context_find ( out, name.get ( ) ) == ACTIONS_NONE )
+			bool above = fine && stock::lines_word_is ( document, reader.line, reader.token, "above" );
+
+			reader.token += above ? 1 : 0;
+
+			if ( fine && actions_context_find ( out, name.get ( ) ) == ACTIONS_NONE ) {
+
 				out.contexts.push ( name );
+				out.above.push ( above );
+
+			}
 
 		} else if ( head == "action" ) {
 
@@ -298,6 +307,9 @@ bool input::maps_read_binding ( map_reader& reader ) {
 		fine = maps_word ( reader, option ) && maps_read_option ( reader, option.get ( ), bound );
 
 	}
+
+	if ( fine && reader.into->actions [ found ].bindings.count ( ) >= ACTIONS_BINDINGS )
+		return maps_fail ( reader, "an action takes at most 32 bindings" );
 
 	if ( fine )
 		reader.into->actions [ found ].bindings.push ( bound );
@@ -559,6 +571,10 @@ void input::maps_write ( const action_map& map, stock::lines_writer& out ) {
 
 		stock::lines_word ( out, "context" );
 		stock::lines_word ( out, map.contexts [ c ].get ( ) );
+
+		if ( c < map.above.count ( ) && map.above [ c ] )
+			stock::lines_word ( out, "above" );
+
 		stock::lines_end ( out );
 
 	}

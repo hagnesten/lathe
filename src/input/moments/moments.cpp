@@ -136,7 +136,7 @@ void input::moments_begin ( moment_walk& walk, lathe::input& out ) {
 		bool steady = moments_steady ( one, value );
 		float x = 0.0f;
 		float y = 0.0f;
-		bool raw = actions_live ( one, *walk.player ) && actions_read ( one, walk.state, x, y );
+		bool raw = actions_raw ( map, *walk.player, a, walk.state, x, y );
 
 		if ( one.target == action_target::MOVE && !steady )
 			walk.move = { x, y };
@@ -193,7 +193,7 @@ void input::moments_change ( moment_walk& walk, const device_change& one, float 
 
 		float x = 0.0f;
 		float y = 0.0f;
-		bool raw = actions_live ( each, *walk.player ) && actions_read ( each, walk.state, x, y );
+		bool raw = actions_raw ( *walk.map, *walk.player, a, walk.state, x, y );
 
 		if ( moments_steady ( each, walk.player->values [ a ] ) )
 			continue;
@@ -306,7 +306,7 @@ void input::moments_steer ( moment_walk& walk, float fraction ) {
 		float x = value.x;
 		float y = value.y;
 
-		if ( one.target != action_target::LOOK || ( !moments_steady ( one, value ) && !( actions_live ( one, *walk.player ) && actions_read ( one, walk.state, x, y ) ) ) )
+		if ( one.target != action_target::LOOK || ( !moments_steady ( one, value ) && !actions_raw ( *walk.map, *walk.player, a, walk.state, x, y ) ) )
 			continue;
 
 		moments_aim ( aim, x * seconds, y * seconds );
@@ -320,14 +320,18 @@ void input::moments_turn ( moment_walk& walk, const device_change& one, const ch
 
 	lathe::vector2& aim = walk.player->aim;
 
-	for ( const action& each : walk.map->actions ) {
+	for ( int32_t a = 0; a < walk.map->actions.count ( ); a++ ) {
+
+		const action& each = walk.map->actions [ a ];
 
 		if ( each.target != action_target::LOOK || !actions_live ( each, *walk.player ) )
 			continue;
 
-		for ( const binding& bound : each.bindings ) {
+		for ( int32_t i = 0; i < each.bindings.count ( ); i++ ) {
 
-			if ( bound.source != bind_source::MOTION || !actions_chord_held ( bound, walk.state ) )
+			const binding& bound = each.bindings [ i ];
+
+			if ( bound.source != bind_source::MOTION || ( walk.player->covered [ a ] >> i & 1u ) != 0 || !actions_chord_held ( bound, walk.state ) )
 				continue;
 
 			float still = moments_fraction ( one.time - MOMENTS_STILL, log.window_start, log.window_length );

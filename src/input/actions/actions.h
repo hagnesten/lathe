@@ -13,6 +13,7 @@
 #define ACTIONS_MILLISECOND 1000000ll
 #define ACTIONS_NEVER 0x7FFFFFFFFFFFFFFFll
 #define ACTIONS_LONGEST 10000
+#define ACTIONS_BINDINGS 32
 
 namespace input {
 
@@ -82,6 +83,7 @@ namespace input {
 	struct action_map {
 
 		stock::list < stock::text > contexts;
+		stock::list < bool > above;
 		stock::list < action > actions;
 
 	};
@@ -111,6 +113,7 @@ namespace input {
 
 		stock::list < action_value > values;
 		stock::list < bool > contexts_on;
+		stock::list < uint32_t > covered;
 		lathe::vector2 aim;
 		press_watch watch;
 		int64_t sampled = 0;
@@ -139,7 +142,17 @@ namespace input {
 
 	bool actions_live ( const action& one, const action_player& player );
 
-	bool actions_read ( const action& one, const device_state& now, float& x, float& y );
+	bool actions_raw ( const action_map& map, const action_player& player, int32_t which, const device_state& now, float& x, float& y );
+
+	bool actions_read ( const action& one, const device_state& now, uint32_t covered, float& x, float& y );
+
+	void actions_cover ( const action_map& map, action_player& player );
+
+	uint32_t actions_covered ( const action_map& map, const action_player& player, int32_t which );
+
+	bool actions_share ( const binding& a, const binding& b );
+
+	void actions_controls ( const binding& bound, bind_source& kind, int32_t& count );
 
 	bool actions_down ( const binding& bound, const device_state& now );
 

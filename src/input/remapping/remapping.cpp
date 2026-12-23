@@ -446,6 +446,7 @@ void input::remapping_changes ( const remap_desk& desk, stock::lines_writer& out
 	action_map changed;
 
 	changed.contexts = desk.map->contexts;
+	changed.above = desk.map->above;
 
 	for ( int32_t a = 0; a < desk.map->actions.count ( ); a++ )
 		if ( !remapping_alike ( desk.map->actions [ a ], desk.shipped.actions [ a ] ) )

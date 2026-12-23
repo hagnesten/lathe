@@ -308,6 +308,47 @@ void tests::actions_fill_the_input_resource ( check& report ) {
 
 }
 
+void tests::a_context_above_takes_its_controls_away ( check& report ) {
+
+	const char* letters = "lathe actions 1\ncontext car above\ncontext chat\naction jump button 0\naction walk stick move\naction reload button 1\naction brake button 2 context car\naction steer axis context car\naction save button 3 context car\naction talk button 4 context chat\nbind jump key \"Space\"\nbind jump pad south\nbind walk keys \"A\" \"D\" \"W\" \"S\"\nbind reload key \"R\"\nbind brake key \"Space\"\nbind steer pair \"A\" \"D\"\nbind save key \"R\" chord key \"Left Control\"\nbind talk key \"R\"\n";
+	input::action_map map;
+	input::action_player player;
+	input::device_frame frame;
+	stock::text why;
+	stock::lines_writer written;
+
+	if ( !report.expect ( input::maps_read ( letters, stock::length ( letters ), map, why ), why.get ( ) ) )
+		return;
+
+	input::maps_write ( map, written );
+	report.expect ( stock::equal ( written.out.get ( ), letters ), "a map with a context above the others writes back as it was" );
+
+	auto held = [ & ] ( const char* name ) {
+
+		return input::actions_value ( map, player, name )->held;
+
+	};
+
+	input::actions_start ( map, player );
+	input::actions_context ( map, player, "car", false );
+	actions_press ( frame, "Space", true );
+	actions_press ( frame, "W", true );
+	actions_press ( frame, "R", true );
+	input::actions_sample ( map, player, frame, 0 );
+	report.expect ( held ( "jump" ) && held ( "walk" ) && held ( "reload" ) && held ( "talk" ) && !held ( "brake" ), "with the car's context off everything on foot reads its keys, and contexts side by side share a key" );
+
+	input::actions_context ( map, player, "car", true );
+	input::actions_sample ( map, player, frame, 0 );
+	report.expect ( held ( "brake" ) && !held ( "jump" ) && !held ( "walk" ), "in the car the space bar brakes and does not jump, and the keys it steers with do not walk" );
+	report.expect ( held ( "reload" ) && held ( "talk" ), "a key the car uses only together with Control still reloads, and a context named later is not touched" );
+
+	frame.connected [ 0 ] = true;
+	os::pad_press ( frame.pads [ 0 ], os::pad_button::SOUTH, true );
+	input::actions_sample ( map, player, frame, 0 );
+	report.expect ( held ( "jump" ), "a control the car does not use keeps its action" );
+
+}
+
 void tests::actions_tests ( suite& into ) {
 
 	into.add ( "actions_read_and_write_back", actions_read_and_write_back );
@@ -316,5 +357,6 @@ void tests::actions_tests ( suite& into ) {
 	into.add ( "actions_press_hold_and_tap", actions_press_hold_and_tap );
 	into.add ( "actions_follow_chords_and_contexts", actions_follow_chords_and_contexts );
 	into.add ( "actions_fill_the_input_resource", actions_fill_the_input_resource );
+	into.add ( "a_context_above_takes_its_controls_away", a_context_above_takes_its_controls_away );
 
 }

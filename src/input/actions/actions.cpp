@@ -50,6 +50,8 @@ void input::actions_sample ( const action_map& map, action_player& player, const
 	if ( player.values.count ( ) != map.actions.count ( ) )
 		actions_start ( map, player );
 
+	actions_cover ( map, player );
+
 	for ( int32_t a = 0; a < map.actions.count ( ); a++ ) {
 
 		const action& one = map.actions [ a ];
@@ -58,7 +60,8 @@ void input::actions_sample ( const action_map& map, action_player& player, const
 		bool raw = false;
 		float x = 0.0f;
 		float y = 0.0f;
-		raw = actions_live ( one, player ) && actions_read ( one, now, x, y );
+
+		raw = actions_raw ( map, player, a, now, x, y );
 		value.before = value.timing;
 		actions_time ( one, value.timing, raw, at );
 		value.x = x;
@@ -121,17 +124,90 @@ bool input::actions_live ( const action& one, const action_player& player ) {
 
 }
 
-bool input::actions_read ( const action& one, const device_state& now, float& x, float& y ) {
+bool input::actions_raw ( const action_map& map, const action_player& player, int32_t which, const device_state& now, float& x, float& y ) {
 
-	bool raw = false;
-	float best = 0.0f;
+	const action& one = map.actions [ which ];
 
 	x = 0.0f;
 	y = 0.0f;
 
-	for ( const binding& bound : one.bindings ) {
+	return actions_live ( one, player ) && actions_read ( one, now, player.covered [ which ], x, y );
 
-		if ( !actions_chord_held ( bound, now ) )
+}
+
+void input::actions_cover ( const action_map& map, action_player& player ) {
+
+	player.covered.clear ( );
+
+	for ( int32_t a = 0; a < map.actions.count ( ); a++ )
+		player.covered.push ( actions_covered ( map, player, a ) );
+
+}
+
+uint32_t input::actions_covered ( const action_map& map, const action_player& player, int32_t which ) {
+
+	const action& one = map.actions [ which ];
+	uint32_t made = 0;
+
+	for ( const action& other : map.actions ) {
+
+		if ( other.context <= one.context || other.context >= map.above.count ( ) || !map.above [ other.context ] || !actions_live ( other, player ) )
+			continue;
+
+		for ( int32_t i = 0; i < one.bindings.count ( ); i++ )
+			for ( const binding& taken : other.bindings )
+				if ( actions_share ( one.bindings [ i ], taken ) )
+					made |= 1u << i;
+
+	}
+
+	return made;
+
+}
+
+bool input::actions_share ( const binding& a, const binding& b ) {
+
+	bind_source kinds [ 2 ] = { };
+	int32_t counts [ 2 ] = { };
+
+	actions_controls ( a, kinds [ 0 ], counts [ 0 ] );
+	actions_controls ( b, kinds [ 1 ], counts [ 1 ] );
+
+	if ( kinds [ 0 ] != kinds [ 1 ] || ( b.chorded && ( !a.chorded || a.chord_source != b.chord_source || a.chord != b.chord ) ) )
+		return false;
+
+	int32_t nothing = kinds [ 0 ] == bind_source::KEY ? static_cast < int32_t > ( os::key::NONE ) : ACTIONS_NONE;
+
+	for ( int32_t i = 0; i < counts [ 0 ]; i++ )
+		for ( int32_t j = 0; j < counts [ 1 ]; j++ )
+			if ( a.codes [ i ] == b.codes [ j ] && a.codes [ i ] != nothing )
+				return true;
+
+	return false;
+
+}
+
+void input::actions_controls ( const binding& bound, bind_source& kind, int32_t& count ) {
+
+	const bind_source kinds [ 9 ] = { bind_source::KEY, bind_source::MOUSE, bind_source::PAD_BUTTON, bind_source::PAD_AXIS, bind_source::KEY, bind_source::KEY, bind_source::PAD_AXIS, bind_source::PAD_BUTTON, bind_source::MOTION };
+	const int32_t counts [ 9 ] = { 1, 1, 1, 1, 2, 4, 2, 4, 1 };
+	int32_t at = static_cast < int32_t > ( bound.source );
+
+	kind = kinds [ at ];
+	count = counts [ at ];
+
+}
+
+bool input::actions_read ( const action& one, const device_state& now, uint32_t covered, float& x, float& y ) {
+
+	bool raw = false;
+	float best = 0.0f;
+
+	for ( int32_t i = 0; i < one.bindings.count ( ); i++ ) {
+
+		const binding& bound = one.bindings [ i ];
+
+		if ( ( covered >> i & 1u ) != 0 || !actions_chord_held ( bound, now ) )
 			continue;
 
 		if ( one.kind == action_kind::BUTTON ) {
