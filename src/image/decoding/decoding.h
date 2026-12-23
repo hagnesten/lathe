@@ -27,7 +27,8 @@ namespace image {
 		KTX,
 		PSD,
 		TIFF,
-		IFF
+		IFF,
+		SVG
 
 	};
 

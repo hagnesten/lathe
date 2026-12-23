@@ -19,6 +19,7 @@
 #include "image/tiff/tiff.h"
 #include "image/bmp/bmp.h"
 #include "image/convert/convert.h"
+#include "ink/svg/svg.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -67,6 +68,9 @@ image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size 
 
 	if ( iff_is ( bytes, size ) )
 		return decoding_kind::IFF;
+
+	if ( ink::svg_is ( bytes, size ) )
+		return decoding_kind::SVG;
 
 	return decoding_kind::UNKNOWN;
 
@@ -290,6 +294,9 @@ bool image::decoding_plain ( const uint8_t* bytes, int64_t size, picture& out, s
 
 	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, dds_read, ktx_read, pressed_read, bmp_read, tiff_read, iff_read, pcx_read, tga_read, pict_read };
 	status read = status::NOT_THIS_FORMAT;
+
+	if ( ink::svg_is ( bytes, size ) )
+		return ink::svg_picture ( bytes, size, 0, out, why );
 
 	for ( decoding_reader one : readers )
 		if ( read == status::NOT_THIS_FORMAT )

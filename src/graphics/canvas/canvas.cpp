@@ -209,6 +209,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 
 	paint.transform_depth = 1;
 	sprites_camera_pixels ( width, height, true, paint.camera );
+	inking_follow ( paint.pictures, paint.on );
 
 }
 
@@ -403,8 +404,10 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 
 	picture_slot& slot = paint.pictures.slots [ at ];
 	sprite one;
-
 	bool plain = paint.coat == COATS_NONE;
+
+	crisp = crisp && !slot.inked;
+	inking_ask ( slot, size [ 0 ] * canvas_scale ( paint ), size [ 1 ] * canvas_scale ( paint ), window );
 
 	one.page = pictures_window ( paint.pictures, slot, window, plain, one.source );
 	one.position [ 0 ] = center [ 0 ];
@@ -429,6 +432,19 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 	canvas_normal_note ( paint, ( crisp ? paint.crisp : paint.sprites ).requests.back ( ), normals, window );
 
 	return true;
+
+}
+
+void graphics::canvas_sheaf_ask ( picture_slot& slot, const sprite_sheaf& from, const sheaf_run& run, float scale ) {
+
+	for ( int32_t i = run.first; slot.inked && i < run.first + run.count; i++ ) {
+
+		const sprite_instance& one = from.instances [ i ];
+		const float window [ 4 ] = { 0.0f, 0.0f, static_cast < float > ( one.uv_high [ 0 ] - one.uv_low [ 0 ] ) / 65535.0f, static_cast < float > ( one.uv_high [ 1 ] - one.uv_low [ 1 ] ) / 65535.0f };
+
+		inking_ask ( slot, one.size [ 0 ] * scale, one.size [ 1 ] * scale, window );
+
+	}
 
 }
 
@@ -524,6 +540,9 @@ bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const flo
 	made.camera [ 12 ] = paint.camera [ 0 ] * m [ 4 ] + paint.camera [ 12 ];
 	made.camera [ 13 ] = paint.camera [ 5 ] * m [ 5 ] + paint.camera [ 13 ];
 	made.camera [ 15 ] = 1.0f;
+
+	float scale = canvas_scale ( paint );
+
 	canvas_transform_pop ( paint );
 
 	for ( int32_t i = 0; i < run_count; i++ ) {
@@ -533,13 +552,14 @@ bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const flo
 		if ( at < 0 || paint.pictures.slots [ at ].failed )
 			continue;
 
-		const picture_slot& shown = paint.pictures.slots [ at ];
+		picture_slot& shown = paint.pictures.slots [ at ];
 		bool follows = paint.sheaf_draws.count ( ) > first;
 
 		made.page = pictures_paged ( paint.pictures, shown ) ? paint.pictures.shared.pages [ shown.spot.page ] : shown.texture;
 		made.first = runs [ i ].first;
 		made.count = runs [ i ].count;
-		made.crisp = runs [ i ].crisp;
+		made.crisp = runs [ i ].crisp && !shown.inked;
+		canvas_sheaf_ask ( shown, from, runs [ i ], scale );
 		made.cut = paint.pictures.cuts && shown.hulls.cut;
 
 		if ( follows ) {
@@ -835,14 +855,17 @@ bool graphics::canvas_game_mesh ( canvas& paint, const stock::text& path, const 
 	if ( at < 0 )
 		return false;
 
+	picture_slot& slot = paint.pictures.slots [ at ];
+
+	crisp = crisp && !slot.inked;
+	inking_ask_mesh ( slot, points, corners, count, canvas_scale ( paint ) );
+
 	fan_drawer& drawer = crisp ? paint.skins_crisp : paint.skins;
 	canvas_run run;
 	float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	for ( int32_t c = 0; tint && c < 4; c++ )
 		color [ c ] = tint [ c ];
-
-	picture_slot& slot = paint.pictures.slots [ at ];
 
 	if ( slot.live )
 		sights_whole ( slot.sight, static_cast < float > ( paint.width ), static_cast < float > ( paint.height ) );

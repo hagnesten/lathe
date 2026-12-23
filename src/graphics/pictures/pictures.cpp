@@ -2,6 +2,7 @@
 #include "graphics/sprites/sprites.h"
 #include "gpu/frames/frames.h"
 #include "image/decoding/decoding.h"
+#include "ink/svg/svg.h"
 #include "image/convert/convert.h"
 #include "image/resize/resize.h"
 #include "content/kinds/kinds.h"
@@ -109,6 +110,7 @@ int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const s
 		made.held = held == content::held_state::READY;
 		made.problem = stock::move ( taken.why );
 		made.failed = !taken.fine || !pictures_texture ( cache, on, made );
+		pictures_ink ( made );
 		pictures_settle ( cache, on, made );
 
 	}
@@ -239,6 +241,7 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 		if ( full ) {
 
 			pictures_fill ( cache, on, slot, width, height, stock::move ( pixels ) );
+			pictures_ink ( slot );
 			pictures_settle ( cache, on, slot );
 
 		} else {
@@ -472,6 +475,15 @@ void graphics::pictures_spot ( const picture_slot& slot, float* source ) {
 	source [ 1 ] = slot.cell >= 0 ? static_cast < float > ( slot.cell / PICTURES_PAGE_CELLS % PICTURES_PAGE_CELLS * PICTURES_CELL + 1 ) : 0.0f;
 	source [ 2 ] = static_cast < float > ( slot.width );
 	source [ 3 ] = static_cast < float > ( slot.height );
+
+}
+
+void graphics::pictures_ink ( picture_slot& slot ) {
+
+	slot.inked = inking_fits ( slot.path );
+	slot.plain_width = slot.width;
+	slot.plain_height = slot.height;
+	slot.drawn = stock::max ( slot.width, slot.height );
 
 }
 
@@ -803,6 +815,7 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	}
 
 	stock::text cuts = image::decoding_side ( file, part );
+	bool drawing = part.empty ( ) && side < PICTURES_FULL_SIDE && inking_fits ( file );
 
 	if ( !content::mounting_fits ( file, DECODING_FILE_MOST, "a picture", why ) || ( !cuts.empty ( ) && !content::mounting_fits ( cuts, DECODING_FILE_MOST, "a picture's sheet", why ) ) )
 		return false;
@@ -816,7 +829,7 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 
 	}
 
-	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why, &beside ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) ) {
+	if ( !( drawing ? ink::svg_picture ( bytes.data ( ), bytes.count ( ), side, read, why ) : image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why, &beside ) ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) ) {
 
 		if ( why.empty ( ) )
 			why = stock::writer ( ).add ( path ).add ( " is not a picture Lathe reads" ).take ( );
@@ -944,6 +957,8 @@ void graphics::pictures_stop ( picture_cache& cache, gpu::device on ) {
 		stock::destroy ( cache.loader );
 
 	}
+
+	inking_stop ( cache );
 
 	for ( picture_slot& slot : cache.slots )
 		if ( slot.cell < 0 && slot.texture.value )

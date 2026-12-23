@@ -167,6 +167,19 @@ A `.gif` is read whole: every frame with its own time, its place on the canvas, 
 
 `.webp` files are read lossy and lossless, with alpha stored either way. `entity_create_sheet` makes an animated one a sheet with one clip named `all`, as it does a GIF, with its frames laid over each other or replacing what is under them, as the file says. Color profiles and camera tags in the file are not used.
 
+## SVG
+
+An `.svg` drawing works wherever a picture does. A sprite, a skin or a ribbon that shows one is drawn again as it gets larger on screen, up to 4096 pixels on its longer side, so its edges stay sharp when the camera comes close; until the new size is ready the last one is stretched. It is blended smoothly even when the sprite is set to crisp pixels. A shipped game keeps the file itself. Elsewhere, such as on a solid or in a sky, it is drawn once at the size the file gives.
+
+| Part | Read |
+| --- | --- |
+| Shapes | `path` with every command, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `g`, `use`, `symbol`, nested `svg` |
+| Paint | colors by name, `#`, `rgb` and `hsl`; linear and radial gradients with their transforms, spreads and inherited stops; opacity of fills, lines, shapes and groups; both fill rules |
+| Lines | width, joins, caps, miter limit and dashes |
+| Clips | `clipPath` with any of the shapes |
+| Styles | attributes, `style`, and `<style>` rules for a kind, a class or an id |
+
+Text, pictures inside the file, masks, patterns, filters and markers are left out, and the rest is drawn; turn text into paths before saving.
 ## HDR and OpenEXR
 
 Radiance `.hdr` and OpenEXR `.exr` files hold light rather than screen colors, and a sky keeps their full range. Where a picture is drawn as screen colors, on a sprite or as a thumbnail, light is turned to sRGB and anything above 1 is cut to white.

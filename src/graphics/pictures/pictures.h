@@ -5,6 +5,7 @@
 #include "stock/containers/table/table.h"
 #include "stock/strings/text/text.h"
 #include "graphics/hulls/hulls.h"
+#include "graphics/inking/inking.h"
 #include "graphics/pages/pages.h"
 #include "graphics/pieces/pieces.h"
 #include "graphics/sights/sights.h"
@@ -74,6 +75,11 @@ namespace graphics {
 		picture_sight sight;
 		bool held = false;
 		bool spare = false;
+		bool inked = false;
+		int32_t drawn = 0;
+		int32_t plain_width = 0;
+		int32_t plain_height = 0;
+		float asked = 0.0f;
 		stock::text problem;
 
 	};
@@ -88,6 +94,7 @@ namespace graphics {
 		stock::table < stock::text, int32_t > places;
 		stock::list < stock::text > wanted;
 		picture_loader* loader = nullptr;
+		ink_desk* desk = nullptr;
 		stock::list < stock::list < uint8_t > > spares;
 		stock::list < gpu::texture > pages;
 		stock::list < int32_t > cells;
@@ -103,6 +110,7 @@ namespace graphics {
 		int64_t shown_before = 0;
 		bool background = false;
 		bool patient = false;
+		bool at_once = false;
 		int64_t held_seen = 0;
 
 	};
@@ -152,6 +160,8 @@ namespace graphics {
 	bool pictures_share ( picture_cache& cache, gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels );
 
 	void pictures_spot ( const picture_slot& slot, float* source );
+
+	void pictures_ink ( picture_slot& slot );
 
 	void pictures_settle ( picture_cache& cache, gpu::device on, picture_slot& slot );
 

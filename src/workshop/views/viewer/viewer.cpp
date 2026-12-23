@@ -344,8 +344,10 @@ bool workshop::views_viewer_measured ( graphics::canvas& paint, const stock::tex
 
 	}
 
-	width = paint.pictures.slots [ at ].width;
-	height = paint.pictures.slots [ at ].height;
+	const graphics::picture_slot& slot = paint.pictures.slots [ at ];
+
+	width = slot.inked ? slot.plain_width : slot.width;
+	height = slot.inked ? slot.plain_height : slot.height;
 
 	return true;
 

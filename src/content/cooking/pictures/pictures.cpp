@@ -11,7 +11,7 @@ bool content::pictures_fit ( const uint8_t* bytes, int64_t size ) {
 
 	image::decoding_kind kind = image::decoding_sniff ( bytes, size );
 
-	return kind != image::decoding_kind::ASEPRITE && kind != image::decoding_kind::GIF && kind != image::decoding_kind::PSD && !image::webp_moves ( bytes, size );
+	return kind != image::decoding_kind::ASEPRITE && kind != image::decoding_kind::GIF && kind != image::decoding_kind::PSD && kind != image::decoding_kind::SVG && !image::webp_moves ( bytes, size );
 
 }
 

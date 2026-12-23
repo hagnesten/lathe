@@ -38,6 +38,9 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 	gpu::buffer back = gpu::buffer_make ( on, back_desc );
 	bool fine = target.value && back.value;
 	int32_t most = stock::max ( frames, 1 );
+	int32_t again = INKING_AGAIN;
+
+	paint.pictures.at_once = true;
 
 	for ( int32_t f = 0; fine && f < most; f++ ) {
 
@@ -70,6 +73,13 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 
 		if ( frames == OFFSCREEN_SETTLED )
 			most = offscreen_frames ( paint );
+
+		if ( f >= most - 1 && again > 0 && inking_wanting ( paint.pictures ) ) {
+
+			most = f + 2;
+			again--;
+
+		}
 
 		if ( f < most - 1 )
 			continue;
