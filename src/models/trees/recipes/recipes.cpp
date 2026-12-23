@@ -25,6 +25,7 @@ constinit const models::tree_row models::tree_rows [ TREE_FIELDS ] = {
 	{ "leaf_size", tree_kind::METERS, __builtin_offsetof ( tree_recipe, leaf_size ), 0, 0.005f, 20.0f, "How many meters long a leaf card is" },
 	{ "leaf_width", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_width ), 0, 0.02f, 4.0f, "How wide it is for its length" },
 	{ "leaf_vary", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_vary ), 0, 0.0f, 0.9f, "How much their size differs" },
+	{ "leaf_bend", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_bend ), 0, 0.0f, 1.0f, "How much a leaf card is folded along its middle, its tip hanging; 0 is flat, and any more takes 8 triangles instead of 2" },
 	{ "leaf_angle", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_angle ), 0, 0.0f, 180.0f, "Degrees between a leaf card and its branch" },
 	{ "leaf_turn", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_turn ), 0, -360.0f, 360.0f, "Degrees around the branch from one to the next; 137.5 spreads them evenly and 180 puts them left and right" },
 	{ "leaf_flat", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_flat ), 0, 0.0f, 1.0f, "1 spreads them to the sides only, as on a fern or a palm" },
@@ -33,6 +34,7 @@ constinit const models::tree_row models::tree_rows [ TREE_FIELDS ] = {
 	{ "leaf_fall", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_fall ), 0, 0.0f, 1.0f, "The share of the leaves that has fallen" },
 	{ "leaf_shape", tree_kind::CHOICE, __builtin_offsetof ( tree_recipe, leaf_shape ), 0, 0.0f, 0.0f, "The shape of the painted leaves", { "oval", "round", "lobed", "pointed", "needle", "blade" } },
 	{ "leaf_sprig", tree_kind::WHOLE, __builtin_offsetof ( tree_recipe, leaf_sprig ), 0, 1.0f, 96.0f, "How many leaves are painted on one card" },
+	{ "leaf_length", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_length ), 0, 0.05f, 0.42f, "How long a painted leaf is for the length of its card; below 0.3 the leaves stand on side shoots" },
 	{ "leaf_color", tree_kind::COLOR, __builtin_offsetof ( tree_recipe, leaf_color ), 0, 0.0f, 1.0f, "The color of the painted leaves; a leaf picture keeps its own" },
 	{ "leaf_mix", tree_kind::COLOR, __builtin_offsetof ( tree_recipe, leaf_mix ), 0, 0.0f, 1.0f, "Each painted leaf is somewhere between the first color and this one" },
 	{ "leaf_rough", tree_kind::NUMBER, __builtin_offsetof ( tree_recipe, leaf_rough ), 0, 0.0f, 1.0f, "0 for wet leaves, 1 for dry ones" },
@@ -77,7 +79,7 @@ constinit const models::tree_grower models::tree_growers [ TREE_KINDS ] = {
 		"trunk_count 1\ntrunk_angle 0\ntrunk_gnarl 28\ntrunk_taper 0.85\ntrunk_sides 14\ntrunk_steps 14\n"
 		"branch_count 26\nbranch_start 0.22\nbranch_length 0.72\nbranch_angle 74\nbranch_angle_tip 28\nbranch_bend 14\nbranch_gnarl 60\nbranch_rise 0.35\nbranch_thick 0.55\nbranch_sides 8\nbranch_steps 9\n"
 		"twig_count 16\ntwig_start 0.22\ntwig_length 0.38\ntwig_angle 58\ntwig_gnarl 45\ntwig_rise 0.3\ntwig_thick 0.5\ntwig_sides 4\ntwig_steps 4\n"
-		"leaf_count 14\nleaf_size 0.55\nleaf_width 0.9\nleaf_shape lobed\nleaf_sprig 9\nleaf_color 0.2 0.33 0.08\nleaf_mix 0.36 0.45 0.12\nbark ridged\nbark_color 0.33 0.27 0.21\nbark_deep 0.75\n" },
+		"leaf_count 16\nleaf_size 0.55\nleaf_width 0.9\nleaf_bend 0.6\nleaf_shape lobed\nleaf_sprig 22\nleaf_length 0.24\nleaf_color 0.2 0.33 0.08\nleaf_mix 0.36 0.45 0.12\nbark ridged\nbark_color 0.33 0.27 0.21\nbark_deep 0.75\n" },
 	{ "pine", "lathe tree 1\nheight 15\nwidth 0.42\nflare 0.4\ncrown cone\nclear 0.1\nvary 0.12\n"
 		"trunk_count 1\ntrunk_angle 0\ntrunk_gnarl 4\ntrunk_taper 0.95\ntrunk_sides 12\ntrunk_steps 14\n"
 		"branch_count 120\nbranch_ring 5\nbranch_start 0.08\nbranch_end 0.985\nbranch_length 0.3\nbranch_length_vary 0.18\nbranch_angle 98\nbranch_angle_tip 48\nbranch_turn 31\nbranch_bend 22\nbranch_gnarl 12\nbranch_thick 0.3\nbranch_sides 5\nbranch_steps 6\n"
@@ -87,7 +89,7 @@ constinit const models::tree_grower models::tree_growers [ TREE_KINDS ] = {
 		"trunk_count 1\ntrunk_angle 0\ntrunk_gnarl 14\ntrunk_taper 0.93\ntrunk_sides 12\ntrunk_steps 14\n"
 		"branch_count 34\nbranch_start 0.24\nbranch_end 0.97\nbranch_length 0.34\nbranch_angle 52\nbranch_angle_tip 24\nbranch_bend -18\nbranch_gnarl 26\nbranch_rise 0.3\nbranch_thick 0.42\nbranch_sides 6\nbranch_steps 7\n"
 		"twig_count 12\ntwig_start 0.25\ntwig_length 0.42\ntwig_angle 48\ntwig_gnarl 25\ntwig_rise -1.6\ntwig_thick 0.42\ntwig_sides 3\ntwig_steps 4\n"
-		"leaf_count 11\nleaf_size 0.34\nleaf_width 0.9\nleaf_droop 0.45\nleaf_shape pointed\nleaf_sprig 9\nleaf_color 0.3 0.46 0.11\nleaf_mix 0.5 0.58 0.16\nbark banded\nbark_color 0.86 0.84 0.8\nbark_size 0.8\nbark_deep 0.5\nbark_rough 0.7\n" },
+		"leaf_count 11\nleaf_size 0.34\nleaf_width 0.9\nleaf_bend 0.5\nleaf_droop 0.45\nleaf_shape pointed\nleaf_sprig 20\nleaf_length 0.24\nleaf_color 0.3 0.46 0.11\nleaf_mix 0.5 0.58 0.16\nbark banded\nbark_color 0.86 0.84 0.8\nbark_size 0.8\nbark_deep 0.5\nbark_rough 0.7\n" },
 	{ "willow", "lathe tree 1\nheight 6.5\nwidth 0.8\nflare 0.6\ncrown dome\nclear 0.1\n"
 		"trunk_count 1\ntrunk_angle 0\ntrunk_gnarl 34\ntrunk_taper 0.8\ntrunk_sides 14\ntrunk_steps 12\n"
 		"branch_count 26\nbranch_start 0.32\nbranch_length 0.8\nbranch_angle 52\nbranch_angle_tip 22\nbranch_bend -62\nbranch_gnarl 34\nbranch_thick 0.45\nbranch_sides 7\nbranch_steps 9\n"
@@ -102,12 +104,12 @@ constinit const models::tree_grower models::tree_growers [ TREE_KINDS ] = {
 		"trunk_count 1\ntrunk_angle 0\ntrunk_gnarl 6\ntrunk_taper 0.95\ntrunk_sides 12\ntrunk_steps 14\n"
 		"branch_count 80\nbranch_start 0.07\nbranch_end 0.985\nbranch_length 0.2\nbranch_angle 34\nbranch_angle_tip 18\nbranch_gnarl 16\nbranch_rise 1.6\nbranch_thick 0.35\nbranch_sides 5\nbranch_steps 6\n"
 		"twig_count 8\ntwig_start 0.15\ntwig_length 0.4\ntwig_angle 38\ntwig_rise 0.8\ntwig_thick 0.45\ntwig_sides 3\ntwig_steps 3\n"
-		"leaf_count 9\nleaf_size 0.42\nleaf_width 0.95\nleaf_shape pointed\nleaf_sprig 8\nleaf_color 0.2 0.36 0.1\nleaf_mix 0.36 0.48 0.14\nbark ridged\nbark_color 0.42 0.38 0.31\n" },
+		"leaf_count 9\nleaf_size 0.42\nleaf_width 0.95\nleaf_bend 0.5\nleaf_shape pointed\nleaf_sprig 20\nleaf_length 0.25\nleaf_color 0.2 0.36 0.1\nleaf_mix 0.36 0.48 0.14\nbark ridged\nbark_color 0.42 0.38 0.31\n" },
 	{ "bush", "lathe tree 1\nheight 1.3\nwidth 0.045\nflare 0\ndepth 0.1\ncrown ball\nvary 0.25\n"
 		"trunk_count 9\ntrunk_length_vary 0.35\ntrunk_angle 34\ntrunk_angle_vary 18\ntrunk_gnarl 40\ntrunk_rise 0.4\ntrunk_sides 5\ntrunk_steps 6\n"
 		"branch_count 9\nbranch_start 0.2\nbranch_length 0.46\nbranch_angle 52\nbranch_gnarl 40\nbranch_rise 0.3\nbranch_sides 3\nbranch_steps 4\n"
 		"twig_count 0\n"
-		"leaf_count 14\nleaf_size 0.24\nleaf_width 0.9\nleaf_shape oval\nleaf_sprig 9\nleaf_color 0.16 0.3 0.09\nleaf_mix 0.32 0.45 0.14\nbark smooth\nbark_color 0.35 0.27 0.19\nbark_size 0.3\n" },
+		"leaf_count 14\nleaf_size 0.24\nleaf_width 0.9\nleaf_bend 0.5\nleaf_shape oval\nleaf_sprig 18\nleaf_length 0.29\nleaf_color 0.16 0.3 0.09\nleaf_mix 0.32 0.45 0.14\nbark smooth\nbark_color 0.35 0.27 0.19\nbark_size 0.3\n" },
 	{ "dead", "lathe tree 1\nheight 7\nwidth 0.6\nflare 0.8\ncrown flame\nclear 0.2\nvary 0.3\n"
 		"trunk_count 1\ntrunk_angle 3\ntrunk_gnarl 55\ntrunk_taper 0.88\ntrunk_sides 12\ntrunk_steps 14\n"
 		"branch_count 15\nbranch_start 0.25\nbranch_length 0.52\nbranch_length_vary 0.45\nbranch_angle 72\nbranch_angle_tip 32\nbranch_gnarl 110\nbranch_rise 0.5\nbranch_thick 0.45\nbranch_sides 7\nbranch_steps 10\n"

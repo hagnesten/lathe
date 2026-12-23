@@ -68,6 +68,7 @@ bool models::trees_mesh ( const tree_recipe& by, const tree_grown& grown, int32_
 	with.by = &by;
 	with.grown = &grown;
 	with.saving = trees_saving ( level );
+	with.bent = level == 0 && by.leaf_bend > 0.0f;
 	with.saving.leaves = stock::min ( stock::clamp ( with.saving.leaves, TREE_LEAVES_KEPT / cards, stock::max ( static_cast < float > ( with.saving.cards ), TREE_LEAVES_KEPT ) / cards ), 1.0f );
 	with.bark_around = stock::max ( stock::round ( by.width * stock::pi_float / by.bark_size ), 1.0f );
 
@@ -258,23 +259,32 @@ void models::trees_leaf ( const tree_cover& with, const tree_leaf& leaf, model& 
 	outward = stock::length ( outward ) > 0.01f ? stock::normalize ( outward ) : stock::vector3 { 0.0f, 1.0f, 0.0f };
 	facing = stock::dot ( facing, outward ) < 0.0f ? facing * -1.0f : facing;
 
-	stock::vector3 normal = stock::normalize ( stock::lerp ( facing, outward, by.leaf_soft ) );
+	int32_t cuts = with.bent ? 2 : 1;
+	float fold = with.bent ? by.leaf_bend * TREE_CARD_FOLD * stock::pi_float / 180.0f : 0.0f;
+	float hang = with.bent ? by.leaf_bend * TREE_CARD_HANG : 0.0f;
 
-	for ( int32_t i = 0; i < 4; i++ ) {
+	for ( int32_t i = 0; i < ( cuts + 1 ) * ( cuts + 1 ); i++ ) {
 
-		bool right = i == 1 || i == 2;
-		bool tip = i >= 2;
-		stock::vector3 place = foot + leaf.across * ( right ? half : -half ) + leaf.ahead * ( tip ? length : 0.0f );
+		float side = static_cast < float > ( i % ( cuts + 1 ) ) / static_cast < float > ( cuts ) * 2.0f - 1.0f;
+		float far = static_cast < float > ( i / ( cuts + 1 ) ) / static_cast < float > ( cuts );
+		stock::vector3 place = foot + leaf.across * ( side * half * stock::cos ( fold ) ) + leaf.ahead * ( far * length ) + facing * ( stock::abs ( side ) * half * stock::sin ( fold ) - far * far * length * hang );
+		stock::vector3 lit = facing * stock::cos ( fold ) - leaf.across * ( side * stock::sin ( fold ) ) + leaf.ahead * ( far * hang * 2.0f );
 		model_sway sway = trees_sway ( in, in.woods [ leaf.wood ], leaf.along, place.y );
 
-		sway.leaf = tip ? 1.0f : 0.0f;
-		trees_vertex ( out, place, normal, right ? 1.0f : 0.0f, tip ? 0.0f : 1.0f, sway );
+		sway.leaf = far;
+		trees_vertex ( out, place, stock::normalize ( stock::lerp ( stock::normalize ( lit ), outward, by.leaf_soft ) ), side * 0.5f + 0.5f, 1.0f - far, sway );
 
 	}
 
-	const uint32_t corners [ 6 ] = { first, first + 1, first + 2, first, first + 2, first + 3 };
+	for ( int32_t i = 0; i < cuts * cuts; i++ ) {
 
-	out.indices.add ( corners, 6 );
+		uint32_t at = first + static_cast < uint32_t > ( i / cuts * ( cuts + 1 ) + i % cuts );
+		uint32_t up = at + static_cast < uint32_t > ( cuts ) + 1;
+		const uint32_t corners [ 6 ] = { at, at + 1, up + 1, at, up + 1, up };
+
+		out.indices.add ( corners, 6 );
+
+	}
 
 }
 

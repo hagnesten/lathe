@@ -27,8 +27,8 @@ constinit const workshop::tree_group workshop::tree_groups [ TREE_VIEW_GROUPS ] 
 	{ "Trunk", 3, 4, 0 },
 	{ "Branches", 7, 2, 1 },
 	{ "Twigs", 0, 0, 2 },
-	{ "Leaves", 9, 19 },
-	{ "Bark", 28, 7 }
+	{ "Leaves", 9, 21 },
+	{ "Bark", 30, 7 }
 };
 
 void workshop::views_tree ( shell& made ) {

@@ -31,6 +31,10 @@ namespace tests {
 
 	void trees_put_leaves_on_branches ( check& report );
 
+	void trees_paint_twigs_of_small_leaves ( check& report );
+
+	void trees_bend_their_leaf_cards ( check& report );
+
 	void trees_hold_their_lower_levels_down ( check& report );
 
 	void trees_carry_bend_weights ( check& report );

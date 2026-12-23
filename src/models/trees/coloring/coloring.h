@@ -8,6 +8,8 @@
 #define TREE_PICTURE 256
 #define TREE_PICTURE_EDGE 0.012f
 #define TREE_STEM_WIDE 0.008f
+#define TREE_SHOOTS 4
+#define TREE_SHOOTS_BELOW 0.3f
 #define TREE_BUMP_DEEP 5.0f
 
 namespace models {
@@ -24,9 +26,33 @@ namespace models {
 
 	};
 
+	struct tree_sprig_stem {
+
+		float x = 0.0f;
+		float y = 0.0f;
+		float along_x = 0.0f;
+		float along_y = 1.0f;
+		float length = 0.0f;
+		float wide = TREE_STEM_WIDE;
+
+	};
+
+	struct tree_sprig {
+
+		stock::list < tree_sprig_stem > stems;
+		stock::list < tree_sprig_leaf > leaves;
+
+	};
+
 	bool coloring_leaf ( const tree_recipe& by, image::picture& out );
 
-	void coloring_sprig ( const tree_recipe& by, stock::list < tree_sprig_leaf >& out );
+	void coloring_sprig ( const tree_recipe& by, tree_sprig& out );
+
+	void coloring_shoots ( const tree_recipe& by, tree_sprig& out );
+
+	float coloring_room ( const tree_recipe& by, const tree_sprig_leaf& leaf );
+
+	void coloring_stem_paint ( const tree_recipe& by, const tree_sprig_stem& stem, stock::list < float >& inks );
 
 	void coloring_leaf_paint ( const tree_recipe& by, const tree_sprig_leaf& leaf, stock::list < float >& inks );
 

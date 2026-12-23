@@ -8,7 +8,7 @@
 #define TREE_BYTES_MOST 65536
 #define TREE_LIMBS 3
 #define TREE_CHOICES 8
-#define TREE_FIELDS 35
+#define TREE_FIELDS 37
 #define TREE_LIMB_FIELDS 19
 #define TREE_FIELDS_ALL ( TREE_FIELDS + TREE_LIMBS * TREE_LIMB_FIELDS )
 #define TREE_KINDS 8
@@ -112,6 +112,7 @@ namespace models {
 		float leaf_size = 0.35f;
 		float leaf_width = 0.8f;
 		float leaf_vary = 0.25f;
+		float leaf_bend = 0.0f;
 		float leaf_angle = 50.0f;
 		float leaf_turn = 137.5f;
 		float leaf_flat = 0.0f;
@@ -120,6 +121,7 @@ namespace models {
 		float leaf_fall = 0.0f;
 		int32_t leaf_shape = static_cast < int32_t > ( tree_leaf_shape::OVAL );
 		int32_t leaf_sprig = 7;
+		float leaf_length = 0.42f;
 		float leaf_color [ 3 ] = { 0.26f, 0.42f, 0.12f };
 		float leaf_mix [ 3 ] = { 0.42f, 0.5f, 0.16f };
 		float leaf_rough = 0.85f;

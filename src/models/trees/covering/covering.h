@@ -12,6 +12,8 @@
 #define TREE_LEAVES_NAME "leaves"
 #define TREE_CUTOUT 0.5f
 #define TREE_LEAVES_KEPT 200.0f
+#define TREE_CARD_FOLD 60.0f
+#define TREE_CARD_HANG 0.35f
 
 namespace models {
 
@@ -31,6 +33,7 @@ namespace models {
 		const tree_grown* grown = nullptr;
 		tree_saving saving;
 		float bark_around = 1.0f;
+		bool bent = false;
 
 	};
 

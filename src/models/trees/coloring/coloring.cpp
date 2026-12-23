@@ -7,7 +7,7 @@
 
 bool models::coloring_leaf ( const tree_recipe& by, image::picture& out ) {
 
-	stock::list < tree_sprig_leaf > sprig;
+	tree_sprig sprig;
 	stock::list < float > inks;
 
 	if ( !out.create ( TREE_PICTURE, TREE_PICTURE, image::layout::RGBA8 ) )
@@ -26,29 +26,10 @@ bool models::coloring_leaf ( const tree_recipe& by, image::picture& out ) {
 
 	coloring_sprig ( by, sprig );
 
-	for ( int32_t y = 0; y < TREE_PICTURE && by.leaf_sprig > 1; y++ ) {
+	for ( const tree_sprig_stem& stem : sprig.stems )
+		coloring_stem_paint ( by, stem, inks );
 
-		float up = 1.0f - ( static_cast < float > ( y ) + 0.5f ) / TREE_PICTURE;
-
-		for ( int32_t x = 0; x < TREE_PICTURE; x++ ) {
-
-			float aside = stock::abs ( ( static_cast < float > ( x ) + 0.5f ) / TREE_PICTURE - 0.5f ) * by.leaf_width;
-			float cover = stock::clamp ( ( TREE_STEM_WIDE - aside ) * TREE_PICTURE / by.leaf_width + 0.5f, 0.0f, 1.0f );
-			float* ink = &inks [ ( y * TREE_PICTURE + x ) * 4 ];
-
-			if ( cover <= 0.0f || up > 0.8f || up < TREE_PICTURE_EDGE )
-				continue;
-
-			for ( int32_t c = 0; c < 3; c++ )
-				ink [ c ] = ( by.leaf_color [ c ] + by.bark_color [ c ] ) * 0.4f;
-
-			ink [ 3 ] = cover;
-
-		}
-
-	}
-
-	for ( const tree_sprig_leaf& leaf : sprig )
+	for ( const tree_sprig_leaf& leaf : sprig.leaves )
 		coloring_leaf_paint ( by, leaf, inks );
 
 	for ( int32_t y = 0; y < TREE_PICTURE; y++ )
@@ -59,10 +40,28 @@ bool models::coloring_leaf ( const tree_recipe& by, image::picture& out ) {
 
 }
 
-void models::coloring_sprig ( const tree_recipe& by, stock::list < tree_sprig_leaf >& out ) {
+void models::coloring_sprig ( const tree_recipe& by, tree_sprig& out ) {
 
 	stock::random_state drawn = stock::random_seeded ( static_cast < uint64_t > ( by.leaf_sprig ), 7 );
 	int32_t count = stock::max ( by.leaf_sprig, 1 );
+
+	if ( count > 1 && by.leaf_length < TREE_SHOOTS_BELOW ) {
+
+		coloring_shoots ( by, out );
+
+		return;
+
+	}
+
+	if ( count > 1 ) {
+
+		tree_sprig_stem stem;
+
+		stem.y = TREE_PICTURE_EDGE;
+		stem.length = 0.8f - TREE_PICTURE_EDGE;
+		out.stems.push ( stem );
+
+	}
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -80,7 +79,7 @@ void models::coloring_sprig ( const tree_recipe& by, stock::list < tree_sprig_le
 		if ( last ) {
 
 			leaf.length = 0.985f - leaf.y;
-			out.push ( leaf );
+			out.leaves.push ( leaf );
 
 			break;
 
@@ -88,13 +87,121 @@ void models::coloring_sprig ( const tree_recipe& by, stock::list < tree_sprig_le
 
 		leaf.along_x = stock::sin ( angle ) * side;
 		leaf.along_y = stock::cos ( angle );
-		leaf.length = stock::min ( stock::min ( 0.42f, ( by.leaf_width * 0.5f - TREE_PICTURE_EDGE * 2.0f ) / stock::sin ( angle ) ), ( 0.98f - leaf.y ) / stock::max ( leaf.along_y, 0.1f ) ) * size;
-		out.push ( leaf );
+		leaf.length = stock::min ( stock::min ( by.leaf_length, ( by.leaf_width * 0.5f - TREE_PICTURE_EDGE * 2.0f ) / stock::sin ( angle ) ), ( 0.98f - leaf.y ) / stock::max ( leaf.along_y, 0.1f ) ) * size;
+		out.leaves.push ( leaf );
 
 	}
 
 }
 
+void models::coloring_shoots ( const tree_recipe& by, tree_sprig& out ) {
+
+	stock::random_state drawn = stock::random_seeded ( static_cast < uint64_t > ( by.leaf_sprig ), 11 );
+	tree_sprig_stem middle;
+	float whole = 0.0f;
+
+	middle.y = TREE_PICTURE_EDGE;
+	middle.length = 1.0f - TREE_PICTURE_EDGE * 2.0f - by.leaf_length;
+	out.stems.push ( middle );
+
+	for ( int32_t i = 0; i < TREE_SHOOTS; i++ ) {
+
+		tree_sprig_stem shoot;
+		float place = static_cast < float > ( i ) / TREE_SHOOTS;
+		float angle = ( 52.0f - 14.0f * place + stock::random_between ( drawn, -5.0f, 5.0f ) ) * stock::pi_float / 180.0f;
+
+		shoot.y = middle.y + middle.length * ( 0.14f + 0.66f * place );
+		shoot.along_x = stock::sin ( angle ) * ( i % 2 == 0 ? 1.0f : -1.0f );
+		shoot.along_y = stock::cos ( angle );
+		shoot.length = stock::min ( by.leaf_width * 0.5f / stock::sin ( angle ), ( 1.0f - shoot.y ) / shoot.along_y ) - by.leaf_length;
+		shoot.wide = TREE_STEM_WIDE * 0.7f;
+
+		if ( shoot.length > by.leaf_length * 0.3f )
+			out.stems.push ( shoot );
+
+	}
+
+	for ( const tree_sprig_stem& stem : out.stems )
+		whole += stem.length;
+
+	int32_t beside = stock::max ( by.leaf_sprig - out.stems.count ( ), 0 );
+	float walked = 0.0f;
+	int32_t placed = 0;
+
+	for ( const tree_sprig_stem& stem : out.stems ) {
+
+		walked += stem.length;
+
+		int32_t until = static_cast < int32_t > ( stock::round ( static_cast < float > ( beside ) * walked / whole ) );
+		int32_t count = until - placed;
+
+		for ( int32_t i = 0; i <= count; i++ ) {
+
+			tree_sprig_leaf leaf;
+			float at = i == count ? 1.0f : ( static_cast < float > ( i ) + 0.6f ) / ( static_cast < float > ( count ) + 0.4f );
+			float turned = i == count ? 0.0f : ( 52.0f - 16.0f * at + stock::random_between ( drawn, -12.0f, 12.0f ) ) * ( ( i + placed ) % 2 == 0 ? 1.0f : -1.0f ) * stock::pi_float / 180.0f;
+
+			leaf.x = stem.x + stem.along_x * stem.length * at;
+			leaf.y = stem.y + stem.along_y * stem.length * at;
+			leaf.along_x = stem.along_x * stock::cos ( turned ) + stem.along_y * stock::sin ( turned );
+			leaf.along_y = stem.along_y * stock::cos ( turned ) - stem.along_x * stock::sin ( turned );
+			leaf.mix = stock::random_unit ( drawn );
+			leaf.bright = stock::random_between ( drawn, 0.78f, 1.12f );
+			leaf.length = stock::min ( by.leaf_length * stock::random_between ( drawn, 0.78f, 1.0f ), coloring_room ( by, leaf ) );
+
+			if ( leaf.length > 0.0f )
+				out.leaves.push ( leaf );
+
+		}
+
+		placed = until;
+
+	}
+
+}
+
+float models::coloring_room ( const tree_recipe& by, const tree_sprig_leaf& leaf ) {
+
+	float room = 1.0f;
+	float side = by.leaf_width * ( 0.5f - TREE_PICTURE_EDGE );
+
+	if ( leaf.along_x != 0.0f )
+		room = stock::min ( room, ( leaf.along_x > 0.0f ? side - leaf.x : side + leaf.x ) / stock::abs ( leaf.along_x ) );
+
+	if ( leaf.along_y != 0.0f )
+		room = stock::min ( room, ( leaf.along_y > 0.0f ? 1.0f - TREE_PICTURE_EDGE - leaf.y : leaf.y - TREE_PICTURE_EDGE ) / stock::abs ( leaf.along_y ) );
+
+	return room;
+
+}
+
+void models::coloring_stem_paint ( const tree_recipe& by, const tree_sprig_stem& stem, stock::list < float >& inks ) {
+
+	for ( int32_t y = 0; y < TREE_PICTURE; y++ ) {
+
+		float py = 1.0f - ( static_cast < float > ( y ) + 0.5f ) / TREE_PICTURE - stem.y;
+
+		for ( int32_t x = 0; x < TREE_PICTURE; x++ ) {
+
+			float px = ( ( static_cast < float > ( x ) + 0.5f ) / TREE_PICTURE - 0.5f ) * by.leaf_width - stem.x;
+			float along = px * stem.along_x + py * stem.along_y;
+			float aside = stock::abs ( px * stem.along_y - py * stem.along_x );
+			float cover = stock::clamp ( ( stem.wide - aside ) * TREE_PICTURE / by.leaf_width + 0.5f, 0.0f, 1.0f );
+			float* ink = &inks [ ( y * TREE_PICTURE + x ) * 4 ];
+
+			if ( cover <= ink [ 3 ] || along < 0.0f || along > stem.length )
+				continue;
+
+			for ( int32_t c = 0; c < 3; c++ )
+				ink [ c ] = ( by.leaf_color [ c ] + by.bark_color [ c ] ) * 0.4f;
+
+			ink [ 3 ] = cover;
+
+		}
+
+	}
+
+}
 void models::coloring_leaf_paint ( const tree_recipe& by, const tree_sprig_leaf& leaf, stock::list < float >& inks ) {
 
 	const tree_leaf_shape shape = static_cast < tree_leaf_shape > ( by.leaf_shape );
@@ -192,7 +299,7 @@ float models::coloring_leaf_wide ( tree_leaf_shape shape, float along ) {
 			return 0.44f * stock::sqrt ( arc );
 
 		case tree_leaf_shape::LOBED:
-			return 0.32f * stock::pow ( arc, 0.6f ) * ( 0.7f + 0.3f * stock::cos ( along * 9.0f * stock::pi_float + stock::pi_float ) ) * ( 0.6f + 0.55f * along );
+			return 0.38f * stock::sqrt ( stock::sin ( stock::pi_float * stock::pow ( stock::clamp ( along, 0.0f, 1.0f ), 1.5f ) ) ) * ( 0.8f - 0.2f * stock::cos ( along * 7.4f * stock::pi_float ) );
 
 		case tree_leaf_shape::POINTED:
 			return along < 0.28f ? 0.36f * stock::sqrt ( along / 0.28f ) : 0.36f * stock::pow ( ( 1.0f - along ) / 0.72f, 1.15f );

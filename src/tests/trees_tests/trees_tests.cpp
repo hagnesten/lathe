@@ -333,6 +333,89 @@ void tests::trees_put_leaves_on_branches ( check& report ) {
 
 }
 
+void tests::trees_paint_twigs_of_small_leaves ( check& report ) {
+
+	models::tree_recipe by = trees_recipe ( "oak" );
+	models::tree_sprig sprig;
+	bool inside = true;
+	float longest = 0.0f;
+
+	models::coloring_sprig ( by, sprig );
+
+	for ( const models::tree_sprig_leaf& one : sprig.leaves ) {
+
+		float x = one.x + one.along_x * one.length;
+		float y = one.y + one.along_y * one.length;
+
+		longest = stock::max ( longest, one.length * by.leaf_size );
+		inside = inside && stock::abs ( x ) <= by.leaf_width * 0.5f && y >= 0.0f && y <= 1.0f;
+
+	}
+
+	report.expect ( sprig.leaves.count ( ) >= 16 && sprig.stems.count ( ) > 2, "an oak card holds a twig with side shoots and many leaves" );
+	report.expect ( longest > 0.08f && longest < 0.14f, stock::writer ( ).add ( "whose longest is " ).fixed ( longest * 100.0f, 1 ).add ( " cm" ).take ( ).get ( ) );
+	report.expect ( inside, "and all of them end on the card" );
+
+	models::tree_sprig one;
+
+	by.leaf_sprig = 1;
+	models::coloring_sprig ( by, one );
+	report.expect ( one.leaves.count ( ) == 1 && one.stems.empty ( ), "a single leaf still fills its card" );
+
+	for ( int32_t i = 0; i < 400; i++ ) {
+
+		stock::random_state drawn = stock::random_seeded ( static_cast < uint64_t > ( i ) + 1 );
+
+		by.leaf_sprig = 1 + static_cast < int32_t > ( stock::random_below ( drawn, 96 ) );
+		by.leaf_length = stock::random_between ( drawn, 0.05f, 0.42f );
+		by.leaf_width = stock::random_between ( drawn, 0.02f, 4.0f );
+
+		models::tree_sprig other;
+
+		models::coloring_sprig ( by, other );
+
+		for ( const models::tree_sprig_leaf& each : other.leaves )
+			inside = inside && stock::is_finite ( each.length + each.x + each.y ) && each.length <= 1.0f;
+
+	}
+
+	report.expect ( inside, "whatever the recipe asks for" );
+
+}
+
+void tests::trees_bend_their_leaf_cards ( check& report ) {
+
+	models::tree_recipe by = trees_recipe ( "oak" );
+	models::tree_grown grown;
+	models::model bent;
+	models::model flat;
+	models::model lower;
+	stock::text why;
+
+	if ( !report.expect ( models::trees_grow ( by, grown, why ) && models::trees_mesh ( by, grown, 0, bent, why ) && models::trees_mesh ( by, grown, 1, lower, why ), why.get ( ) ) )
+		return;
+
+	by.leaf_bend = 0.0f;
+	models::trees_mesh ( by, grown, 0, flat, why );
+	report.expect ( bent.parts [ 1 ].index_count == grown.leaves.count ( ) * 24 && flat.parts [ 1 ].index_count == grown.leaves.count ( ) * 6, "a bent card has 8 triangles and a flat one 2" );
+	report.expect ( lower.parts [ 1 ].index_count < flat.parts [ 1 ].index_count, "the lower levels keep flat cards" );
+
+	int32_t thick = 0;
+
+	for ( int32_t i = 0; i < grown.leaves.count ( ); i++ ) {
+
+		const models::model_vertex* card = &bent.vertices [ static_cast < int32_t > ( bent.indices [ bent.parts [ 1 ].first_index + i * 24 ] ) ];
+		stock::vector3 across = stock::vector3 { card [ 2 ].position [ 0 ] - card [ 0 ].position [ 0 ], card [ 2 ].position [ 1 ] - card [ 0 ].position [ 1 ], card [ 2 ].position [ 2 ] - card [ 0 ].position [ 2 ] };
+		stock::vector3 middle = stock::vector3 { card [ 1 ].position [ 0 ] - card [ 0 ].position [ 0 ], card [ 1 ].position [ 1 ] - card [ 0 ].position [ 1 ], card [ 1 ].position [ 2 ] - card [ 0 ].position [ 2 ] } - across * 0.5f;
+
+		thick += stock::length ( middle ) > stock::length ( across ) * 0.2f ? 1 : 0;
+
+	}
+
+	report.same ( thick, grown.leaves.count ( ), "and none of them is a line from any side" );
+
+}
+
 void tests::trees_hold_their_lower_levels_down ( check& report ) {
 
 	const int32_t most [ TREE_LEVELS ] = { TREE_LEAVES_MOST, 6000, 2600, 950 };
@@ -552,6 +635,8 @@ void tests::trees_tests ( suite& into ) {
 	into.add ( "trees_come_in_variants", trees_come_in_variants );
 	into.add ( "trees_have_levels_of_detail", trees_have_levels_of_detail );
 	into.add ( "trees_put_leaves_on_branches", trees_put_leaves_on_branches );
+	into.add ( "trees_paint_twigs_of_small_leaves", trees_paint_twigs_of_small_leaves );
+	into.add ( "trees_bend_their_leaf_cards", trees_bend_their_leaf_cards );
 	into.add ( "trees_hold_their_lower_levels_down", trees_hold_their_lower_levels_down );
 	into.add ( "trees_carry_bend_weights", trees_carry_bend_weights );
 	into.add ( "trees_face_outward", trees_face_outward );
