@@ -2,25 +2,53 @@
 #include "gpu/drawing/drawing.h"
 #include "gpu/frames/frames.h"
 #include "graphics/meshes/meshes.h"
+#include "models/tangents/tangents.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
 void graphics::sheets_point ( mesh_sheet& into, const float* position, const float* normal, const float* uv ) {
 
-	bool level = stock::abs ( normal [ 1 ] ) > stock::abs ( normal [ 0 ] );
-	stock::vector3 across = level ? stock::vector3 { 0.0f, normal [ 2 ], -normal [ 1 ] } : stock::vector3 { -normal [ 2 ], 0.0f, normal [ 0 ] };
+	const float tangent [ 4 ] = { 1.0f, 0.0f, 0.0f, 1.0f };
 
 	into.points.add ( position, 3 );
 	into.points.add ( normal, 3 );
 	into.points.add ( uv, 2 );
-	across = stock::normalize ( across );
-	into.points.add ( &across.x, 3 );
-	into.points.push ( 1.0f );
+	into.points.add ( tangent, 4 );
 
 }
 
 void graphics::sheets_seal ( mesh_sheet& of ) {
+
+	int32_t count = of.points.count ( ) / SHEET_POINT_FLOATS;
+	stock::list < models::tangent_sum > sums;
+
+	sums.resize ( count );
+
+	for ( int32_t i = 0; i + 2 < of.corners.count ( ); i += 3 ) {
+
+		models::tangent_corner corners [ 3 ];
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			int32_t at = static_cast < int32_t > ( of.corners [ i + k ] );
+			const float* point = of.points.data ( ) + at * SHEET_POINT_FLOATS;
+
+			corners [ k ] = { point, point + 6, &sums [ at ] };
+
+		}
+
+		models::tangents_add ( corners );
+
+	}
+
+	for ( int32_t v = 0; v < count; v++ ) {
+
+		float* point = of.points.data ( ) + v * SHEET_POINT_FLOATS;
+
+		models::tangents_close ( point + 3, sums [ v ], point + 8 );
+
+	}
 
 	for ( int32_t i = 0; i < of.points.count ( ); i++ ) {
 

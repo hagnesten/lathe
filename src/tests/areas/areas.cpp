@@ -28,6 +28,7 @@
 #include "tests/budget_tests/budget_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/building_tests/building_tests.h"
+#include "tests/bumps_tests/bumps_tests.h"
 #include "tests/calling_tests/calling_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
 #include "tests/capture_tests/capture_tests.h"
@@ -479,6 +480,7 @@ void tests::areas_add ( suite& into ) {
 	budget_tests ( into );
 	build_tests ( into );
 	building_tests ( into );
+	bumps_tests ( into );
 	calling_tests ( into );
 	canvas_tests ( into );
 	capture_tests ( into );

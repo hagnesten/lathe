@@ -117,11 +117,11 @@ void tests::meshes_solids_lay_pictures_upright ( check& report ) {
 			stock::vector3 down = ( other * u1 - side * u2 ) * ( 1.0f / share );
 
 			mirrored += stock::dot ( stock::cross ( down, across ), normal ) > 0.0f ? 0 : 1;
-			turned += stock::dot ( across, tangent ) > stock::length ( across ) * stock::length ( tangent ) * 0.99f && stock::dot ( stock::cross ( normal, tangent ) * a.tangent [ 3 ], down ) > 0.0f ? 0 : 1;
+			turned += stock::dot ( across, tangent ) > stock::length ( across ) * stock::length ( tangent ) * 0.99f && stock::dot ( stock::cross ( normal, tangent ) * a.tangent [ 3 ], down ) < 0.0f ? 0 : 1;
 
 		}
 
-		report.expect ( bare == 0 && mirrored == 0 && turned == 0, stock::writer ( ).add ( graphics::solids_name ( static_cast < graphics::solid > ( i ) ) ).add ( ": every triangle has its part of the picture, unmirrored seen from outside, with its bumps turned the same way; bare " ).natural ( static_cast < uint64_t > ( bare ) ).add ( ", mirrored " ).natural ( static_cast < uint64_t > ( mirrored ) ).add ( ", turned " ).natural ( static_cast < uint64_t > ( turned ) ).take ( ).get ( ) );
+		report.expect ( bare == 0 && mirrored == 0 && turned == 0, stock::writer ( ).add ( graphics::solids_name ( static_cast < graphics::solid > ( i ) ) ).add ( ": every triangle has its part of the picture, unmirrored seen from outside, with the green of its bumps up the picture; bare " ).natural ( static_cast < uint64_t > ( bare ) ).add ( ", mirrored " ).natural ( static_cast < uint64_t > ( mirrored ) ).add ( ", turned " ).natural ( static_cast < uint64_t > ( turned ) ).take ( ).get ( ) );
 
 	}
 

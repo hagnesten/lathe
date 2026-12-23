@@ -2173,6 +2173,9 @@
     <Filter Include="src\models\swatches">
       <UniqueIdentifier>{0A4B2D39-AF49-495E-296C-DAEF1A873C66}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\tangents">
+      <UniqueIdentifier>{1A16FCDF-D095-2AE6-BB68-97BDD8162B1A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\tds">
       <UniqueIdentifier>{3012F8F1-06EA-BA66-13B7-194C1B450E18}</UniqueIdentifier>
     </Filter>
@@ -4197,6 +4200,9 @@
     </Filter>
     <Filter Include="src\tests\building_tests">
       <UniqueIdentifier>{83E1C5AB-99A5-9C90-BF7D-6E6AE62C04E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\bumps_tests">
+      <UniqueIdentifier>{571FE085-E71A-E722-2F44-C922716E7169}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\calling_tests">
       <UniqueIdentifier>{090871B4-46B9-E8D3-69E6-079AFCC70D2A}</UniqueIdentifier>
@@ -8280,6 +8286,9 @@
     <ClCompile Include="src\models\swatches\swatches.cpp">
       <Filter>src\models\swatches</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\tangents\tangents.cpp">
+      <Filter>src\models\tangents</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\tds\tds.cpp">
       <Filter>src\models\tds</Filter>
     </ClCompile>
@@ -9968,6 +9977,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\building_tests\building_tests.cpp">
       <Filter>src\tests\building_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\bumps_tests\bumps_tests.cpp">
+      <Filter>src\tests\bumps_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\calling_tests\calling_tests.cpp">
       <Filter>src\tests\calling_tests</Filter>
@@ -14009,6 +14021,9 @@
     <ClInclude Include="src\models\swatches\swatches.h">
       <Filter>src\models\swatches</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\tangents\tangents.h">
+      <Filter>src\models\tangents</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\tds\tds.h">
       <Filter>src\models\tds</Filter>
     </ClInclude>
@@ -15799,6 +15814,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\building_tests\building_tests.h">
       <Filter>src\tests\building_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\bumps_tests\bumps_tests.h">
+      <Filter>src\tests\bumps_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\calling_tests\calling_tests.h">
       <Filter>src\tests\calling_tests</Filter>

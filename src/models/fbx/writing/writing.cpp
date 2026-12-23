@@ -632,7 +632,7 @@ void models::fbx_write_corners ( fbx_writing& to, const fbx_group& group, const 
 		if ( !( stock::length_squared ( tangent ) > 0.0f ) )
 			tangent = stock::any_perpendicular ( normal );
 
-		stock::vector3 across = stock::cross ( normal, tangent ) * ( along [ 3 ] * hand < 0.0f ? 1.0f : -1.0f );
+		stock::vector3 across = stock::cross ( normal, tangent ) * ( along [ 3 ] * hand < 0.0f ? -1.0f : 1.0f );
 		const float rows [ 9 ] = { normal.x, normal.y, normal.z, tangent.x, tangent.y, tangent.z, across.x, across.y, across.z };
 
 		for ( int32_t k = 0; k < 3; k++ ) {

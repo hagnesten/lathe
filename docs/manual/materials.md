@@ -227,7 +227,7 @@ surface paint ( surface made, surface_place at ) {
 | --- | --- |
 | `color` | color and opacity |
 | `metal`, `rough` | as the fields |
-| `bump` | the direction the surface faces, along its picture's x and y and straight out of it |
+| `bump` | the direction the surface faces, as in a normal map: toward the picture's right, toward its top, and straight out of it |
 | `glow` | light the surface gives off |
 | `shade` | how open it is to light from all around, 0 to 1 |
 | `coat`, `coat_rough`, `cloth`, `cloth_rough`, `through`, `soft`, `soft_depth`, `stretch`, `stretch_turn` | as the fields |

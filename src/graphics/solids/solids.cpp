@@ -73,7 +73,7 @@ uint32_t graphics::solids_point ( solid_set& out, float x, float y, float z, flo
 	made.uv [ 1 ] = v;
 	made.tangent [ 0 ] = tx;
 	made.tangent [ 2 ] = tz;
-	made.tangent [ 3 ] = -1.0f;
+	made.tangent [ 3 ] = 1.0f;
 	out.points.push ( made );
 
 	return static_cast < uint32_t > ( out.points.count ( ) - 1 );

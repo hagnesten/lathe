@@ -109,7 +109,7 @@ bool models::fbx_mesh ( fbx_file& file, int32_t geometry, int32_t model_object, 
 	if ( !run.normals.data )
 		model_normals ( out, run.base, first_index );
 
-	if ( !run.tangents.data )
+	if ( !run.tangents.data || !run.binormals.data )
 		model_tangents ( out, run.base, first_index );
 
 	bool skinned = skinning.skin >= 0;
@@ -422,7 +422,7 @@ void models::fbx_corner_read ( const fbx_document& from, const fbx_mesh_run& run
 	const float* t = out.tangent;
 	float handed = ( n [ 1 ] * t [ 2 ] - n [ 2 ] * t [ 1 ] ) * bent [ 0 ] + ( n [ 2 ] * t [ 0 ] - n [ 0 ] * t [ 2 ] ) * bent [ 1 ] + ( n [ 0 ] * t [ 1 ] - n [ 1 ] * t [ 0 ] ) * bent [ 2 ];
 
-	out.tangent [ 3 ] = handed < 0.0f ? 1.0f : -1.0f;
+	out.tangent [ 3 ] = handed < 0.0f ? -1.0f : 1.0f;
 
 }
 

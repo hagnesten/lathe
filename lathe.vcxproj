@@ -660,6 +660,7 @@
     <ClCompile Include="src\models\stl\stl.cpp" />
     <ClCompile Include="src\models\stored\stored.cpp" />
     <ClCompile Include="src\models\swatches\swatches.cpp" />
+    <ClCompile Include="src\models\tangents\tangents.cpp" />
     <ClCompile Include="src\models\tds\tds.cpp" />
     <ClCompile Include="src\models\thinning\thinning.cpp" />
     <ClCompile Include="src\models\unpacking\unpacking.cpp" />
@@ -1223,6 +1224,7 @@
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\building_tests\building_tests.cpp" />
+    <ClCompile Include="src\tests\bumps_tests\bumps_tests.cpp" />
     <ClCompile Include="src\tests\calling_tests\calling_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
@@ -2571,6 +2573,7 @@
     <ClInclude Include="src\models\stl\stl.h" />
     <ClInclude Include="src\models\stored\stored.h" />
     <ClInclude Include="src\models\swatches\swatches.h" />
+    <ClInclude Include="src\models\tangents\tangents.h" />
     <ClInclude Include="src\models\tds\tds.h" />
     <ClInclude Include="src\models\thinning\thinning.h" />
     <ClInclude Include="src\models\unpacking\unpacking.h" />
@@ -3168,6 +3171,7 @@
     <ClInclude Include="src\tests\budget_tests\budget_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\building_tests\building_tests.h" />
+    <ClInclude Include="src\tests\bumps_tests\bumps_tests.h" />
     <ClInclude Include="src\tests\calling_tests\calling_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />

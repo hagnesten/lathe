@@ -666,6 +666,7 @@ SOURCES = \
 	src/models/stl/stl.cpp \
 	src/models/stored/stored.cpp \
 	src/models/swatches/swatches.cpp \
+	src/models/tangents/tangents.cpp \
 	src/models/tds/tds.cpp \
 	src/models/thinning/thinning.cpp \
 	src/models/unpacking/unpacking.cpp \
@@ -1255,6 +1256,7 @@ SOURCES = \
 	src/tests/budget_tests/budget_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
 	src/tests/building_tests/building_tests.cpp \
+	src/tests/bumps_tests/bumps_tests.cpp \
 	src/tests/calling_tests/calling_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
@@ -2603,6 +2605,7 @@ HEADERS = \
 	src/models/stl/stl.h \
 	src/models/stored/stored.h \
 	src/models/swatches/swatches.h \
+	src/models/tangents/tangents.h \
 	src/models/tds/tds.h \
 	src/models/thinning/thinning.h \
 	src/models/unpacking/unpacking.h \
@@ -3213,6 +3216,7 @@ HEADERS = \
 	src/tests/budget_tests/budget_tests.h \
 	src/tests/build_tests/build_tests.h \
 	src/tests/building_tests/building_tests.h \
+	src/tests/bumps_tests/bumps_tests.h \
 	src/tests/calling_tests/calling_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
