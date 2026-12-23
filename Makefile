@@ -531,6 +531,7 @@ SOURCES = \
 	src/graphics/sheaves/sheaves.cpp \
 	src/graphics/sheets/sheets.cpp \
 	src/graphics/shelves/shelves.cpp \
+	src/graphics/shines/shines.cpp \
 	src/graphics/sights/sights.cpp \
 	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
@@ -1818,6 +1819,7 @@ SOURCES = \
 	src/tests/shell_tools/shell_tools.cpp \
 	src/tests/shelves_tests/shelves_tests.cpp \
 	src/tests/shelving_tests/shelving_tests.cpp \
+	src/tests/shines_tests/shines_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/shots_tests/shots_tests.cpp \
 	src/tests/sight_tests/sight_tests.cpp \
@@ -2033,6 +2035,7 @@ SOURCES = \
 	src/workshop/keyframes/keyframes.cpp \
 	src/workshop/keying/keying.cpp \
 	src/workshop/labeling/labeling.cpp \
+	src/workshop/lampwork/lampwork.cpp \
 	src/workshop/latching/latching.cpp \
 	src/workshop/layering/layering.cpp \
 	src/workshop/layers/layers.cpp \
@@ -2803,6 +2806,7 @@ HEADERS = \
 	src/graphics/sheaves/sheaves.h \
 	src/graphics/sheets/sheets.h \
 	src/graphics/shelves/shelves.h \
+	src/graphics/shines/shines.h \
 	src/graphics/sights/sights.h \
 	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
@@ -4115,6 +4119,7 @@ HEADERS = \
 	src/tests/shell_tools/shell_tools.h \
 	src/tests/shelves_tests/shelves_tests.h \
 	src/tests/shelving_tests/shelving_tests.h \
+	src/tests/shines_tests/shines_tests.h \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/shots_tests/shots_tests.h \
 	src/tests/sight_tests/sight_tests.h \
@@ -4331,6 +4336,7 @@ HEADERS = \
 	src/workshop/keyframes/keyframes.h \
 	src/workshop/keying/keying.h \
 	src/workshop/labeling/labeling.h \
+	src/workshop/lampwork/lampwork.h \
 	src/workshop/latching/latching.h \
 	src/workshop/layering/layering.h \
 	src/workshop/layers/layers.h \

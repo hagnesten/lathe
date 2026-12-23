@@ -567,6 +567,18 @@ graphics::flat_light play::drawing_light_2d ( const world::world& in, world::ent
 	if ( made.kind != graphics::flat_light_kind::SUN )
 		made.picture = world::store_text ( in.data, picture );
 
+	made.code = world::cells_text ( in, lamp.code );
+
+	if ( made.code && made.code [ 0 ] && frame.scale > 0.0f ) {
+
+		stock::bytes_copy ( made.own, &lamp.own, sizeof ( made.own ) );
+		made.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
+		made.unit = 1.0f / frame.scale;
+		made.across [ 0 ] = static_cast < float > ( frame.x - static_cast < double > ( ( frame.left + frame.width * 0.5f ) / frame.scale ) );
+		made.across [ 1 ] = static_cast < float > ( frame.y + static_cast < double > ( ( frame.top + frame.height * 0.5f ) / frame.scale ) );
+
+	}
+
 	return made;
 
 }

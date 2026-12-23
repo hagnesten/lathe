@@ -1,11 +1,13 @@
 #include "graphics/beams/beams.h"
 #include "graphics/shaders/shaders.h"
+#include "graphics/shines/shines.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
 
 constinit const char* const graphics::beam_source =
 	"struct beam_instance {\n"
@@ -14,6 +16,8 @@ constinit const char* const graphics::beam_source =
 	"\tfloat4 color;\n"
 	"\tfloat4 shape;\n"
 	"\tfloat4 box;\n"
+	"\tfloat4 own;\n"
+	"\tfloat4 map;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform beam_camera {\n"
@@ -33,6 +37,12 @@ constinit const char* const graphics::beam_source =
 	"\tfloat4 aim;\n"
 	"\tfloat4 color;\n"
 	"\tfloat4 shape;\n"
+	"\tfloat4 own;\n"
+	"\tfloat4 map;\n"
+	"}\n"
+	"\n"
+	"float4 light_picture ( float2 uv ) {\n"
+	"\treturn sample_level ( beam_picture, beam_filter, uv, 0.0 );\n"
 	"}\n"
 	"\n"
 	"vertex beam_to_pixel beam_vertex ( beam_instance from, uint corner_index : vertex_index ) {\n"
@@ -45,6 +55,8 @@ constinit const char* const graphics::beam_source =
 	"\tout.aim = from.aim;\n"
 	"\tout.color = from.color;\n"
 	"\tout.shape = from.shape;\n"
+	"\tout.own = from.own;\n"
+	"\tout.map = from.map;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -107,8 +119,10 @@ constinit const char* const graphics::beam_source =
 	"\n"
 	"pixel float4 beam_pixel ( beam_to_pixel from ) {\n"
 	"\tfloat radius = from.place.z;\n"
-	"\tbool pictured = from.place.w > 3.5;\n"
-	"\tint kind = int ( from.place.w + 0.5 ) - ( pictured ? 4 : 0 );\n"
+	"\tint form = int ( from.place.w + 0.5 );\n"
+	"\tbool pictured = ( form & 4 ) != 0;\n"
+	"\tbool coded = ( form & 8 ) != 0;\n"
+	"\tint kind = form & 3;\n"
 	"\tfloat2 aim = from.aim.xy;\n"
 	"\tfloat2 across = float2 ( -aim.y, aim.x );\n"
 	"\tfloat2 off = from.at - from.place.xy;\n"
@@ -116,6 +130,18 @@ constinit const char* const graphics::beam_source =
 	"\tfloat2 gap = off;\n"
 	"\tfloat2 source = from.place.xy;\n"
 	"\tfloat3 light = from.color.rgb;\n"
+	"\tlight_place place;\n"
+	"\tplace.world = float2 ( from.map.y + from.at.x * from.map.x, from.map.z - from.at.y * from.map.x );\n"
+	"\tplace.center = float2 ( from.map.y + from.place.x * from.map.x, from.map.z - from.place.y * from.map.x );\n"
+	"\tplace.off = float2 ( local.x, -local.y ) * from.map.x;\n"
+	"\tplace.far = 0.0;\n"
+	"\tplace.reach = radius * from.map.x;\n"
+	"\tplace.share = 1.0;\n"
+	"\tplace.cone = 1.0;\n"
+	"\tplace.uv = from.screen;\n"
+	"\tplace.color = light * 2.0;\n"
+	"\tplace.time = from.map.w;\n"
+	"\tplace.own = from.own;\n"
 	"\tif ( kind == 3 ) {\n"
 	"\t\tgap = aim * radius;\n"
 	"\t\tsource = from.at - gap;\n"
@@ -125,21 +151,26 @@ constinit const char* const graphics::beam_source =
 	"\t\t\tgap = aim * past.x + across * past.y;\n"
 	"\t\t}\n"
 	"\t\tfloat away = length ( gap );\n"
+	"\t\tfloat2 uv = local / ( from.aim.zw + radius ) * 0.5 + 0.5;\n"
+	"\t\tif ( ( pictured || coded ) && ( min ( uv.x, uv.y ) < 0.0 || max ( uv.x, uv.y ) > 1.0 ) )\n"
+	"\t\t\tdiscard;\n"
+	"\t\tplace.uv = uv;\n"
+	"\t\tplace.far = away * from.map.x;\n"
+	"\t\tplace.share = max ( 1.0 - away / radius, 0.0 );\n"
 	"\t\tif ( pictured ) {\n"
-	"\t\t\tfloat2 uv = local / ( from.aim.zw + radius ) * 0.5 + 0.5;\n"
-	"\t\t\tif ( min ( uv.x, uv.y ) < 0.0 || max ( uv.x, uv.y ) > 1.0 )\n"
-	"\t\t\t\tdiscard;\n"
-	"\t\t\tfloat4 seen = sample_level ( beam_picture, beam_filter, uv, 0.0 );\n"
+	"\t\t\tfloat4 seen = light_picture ( uv );\n"
 	"\t\t\tlight = light * seen.rgb * seen.a;\n"
 	"\t\t} else {\n"
-	"\t\t\tif ( away >= radius )\n"
+	"\t\t\tif ( away >= radius && !coded )\n"
 	"\t\t\t\tdiscard;\n"
-	"\t\t\tfloat share = 1.0 - away / radius;\n"
+	"\t\t\tfloat share = place.share;\n"
 	"\t\t\tlight = light * ( share * share * ( 3.0 - 2.0 * share ) );\n"
 	"\t\t}\n"
 	"\t\tif ( kind == 1 && away > 0.0001 )\n"
-	"\t\t\tlight = light * smoothstep ( from.shape.y, from.shape.x, local.x / away );\n"
+	"\t\t\tplace.cone = smoothstep ( from.shape.y, from.shape.x, local.x / away );\n"
+	"\t\tlight = light * place.cone;\n"
 	"\t}\n"
+	"\tlight = max ( shine ( light * 2.0, place ) * 0.5, float3 ( 0.0 ) );\n"
 	"\tif ( max ( light.r, max ( light.g, light.b ) ) <= 0.0 )\n"
 	"\t\tdiscard;\n"
 	"\tfloat4 surface = sample_level ( beam_surface, beam_filter, from.screen, 0.0 );\n"
@@ -159,7 +190,8 @@ constinit const char* const graphics::beam_source =
 	"\t\t\tfloat4 scale = beam_rows [ uint ( rows + 32 ) ];\n"
 	"\t\t\tbin = ( dot ( from.at, across ) - scale.x ) * scale.y;\n"
 	"\t\t}\n"
-	"\t\tlight = light * beam_open ( from.at, source, span, rows, int ( clamp ( bin, 0.0, 63.0 ) ) );\n"
+	"\t\tfloat open = beam_open ( from.at, source, span, rows, int ( clamp ( bin, 0.0, 63.0 ) ) );\n"
+	"\t\tlight = max ( shadow ( light * 2.0, open, place ) * 0.5, float3 ( 0.0 ) );\n"
 	"\t}\n"
 	"\treturn float4 ( light, 0 );\n"
 	"}";
@@ -175,8 +207,9 @@ bool graphics::beams_begin ( beam_drawer& drawer, gpu::device on ) {
 
 	shade::result vertex_code;
 	shade::result pixel_code;
+	stock::text source = stock::writer ( ).add ( shines_place_source ).add ( shines_fall_source ).add ( shines_shade_source ).add ( beam_source ).take ( );
 
-	if ( !shaders_compile ( beam_source, "beam_vertex", vertex_code, drawer.problem ) || !shaders_compile ( beam_source, "beam_pixel", pixel_code, drawer.problem ) )
+	if ( !shaders_compile ( source.get ( ), "beam_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "beam_pixel", pixel_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
@@ -221,6 +254,8 @@ bool graphics::beams_begin ( beam_drawer& drawer, gpu::device on ) {
 	desc.color_count = 1;
 	desc.name = "2d lights";
 	drawer.pipeline = laid ? gpu::pipeline_make ( on, desc ) : gpu::pipeline ( );
+	drawer.codes.on = on;
+	drawer.codes.plain = desc;
 
 	if ( !drawer.pipeline.value || !drawer.filter.value ) {
 
@@ -239,6 +274,7 @@ void graphics::beams_end ( beam_drawer& drawer ) {
 	for ( const beam_set& one : drawer.sets )
 		gpu::bind_set_destroy ( drawer.on, one.set );
 
+	shines_end ( drawer.codes );
 	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.pixel );
@@ -453,8 +489,12 @@ bool graphics::beams_add ( beam_drawer& drawer, const flat_light& light, gpu::te
 	float high = light.half [ 1 ] + light.radius;
 	float reach_x = light.radius + stock::abs ( aim.x ) * light.half [ 0 ] + stock::abs ( aim.y ) * light.half [ 1 ];
 	float reach_y = light.radius + stock::abs ( aim.y ) * light.half [ 0 ] + stock::abs ( aim.x ) * light.half [ 1 ];
+	int32_t code = shines_find ( drawer.codes, light.code );
 
-	if ( light.picture ) {
+	if ( !shines_pipeline ( drawer.codes, code ).value )
+		code = SHINES_NONE;
+
+	if ( light.picture || code != SHINES_NONE ) {
 
 		reach_x = stock::abs ( aim.x ) * wide + stock::abs ( aim.y ) * high;
 		reach_y = stock::abs ( aim.y ) * wide + stock::abs ( aim.x ) * high;
@@ -472,17 +512,19 @@ bool graphics::beams_add ( beam_drawer& drawer, const flat_light& light, gpu::te
 		return false;
 
 	int32_t rows = light.shadows ? beams_rows ( drawer, light, shown ) : -1;
-	float kind = static_cast < float > ( light.kind ) + ( light.picture ? BEAMS_PICTURED : 0.0f );
+	float kind = static_cast < float > ( light.kind ) + ( light.picture ? BEAMS_PICTURED : 0.0f ) + ( code != SHINES_NONE ? BEAMS_CODED : 0.0f );
 	beam_instance made = { {
 		{ light.center [ 0 ], light.center [ 1 ], light.radius, kind },
 		{ aim.x, aim.y, light.half [ 0 ], light.half [ 1 ] },
 		{ light.color [ 0 ] * LIGHTING_HELD, light.color [ 1 ] * LIGHTING_HELD, light.color [ 2 ] * LIGHTING_HELD, light.height },
 		{ light.inner, light.outer, light.soft, static_cast < float > ( rows ) },
-		{ stock::max ( box.low_x, shown.low_x ), stock::max ( box.low_y, shown.low_y ), stock::min ( box.high_x, shown.high_x ), stock::min ( box.high_y, shown.high_y ) }
+		{ stock::max ( box.low_x, shown.low_x ), stock::max ( box.low_y, shown.low_y ), stock::min ( box.high_x, shown.high_x ), stock::min ( box.high_y, shown.high_y ) },
+		{ light.own [ 0 ], light.own [ 1 ], light.own [ 2 ], light.own [ 3 ] },
+		{ light.unit, light.across [ 0 ], light.across [ 1 ], light.time }
 	} };
 
-	if ( drawer.spans.empty ( ) || drawer.spans.back ( ).surface.value != surface.value || drawer.spans.back ( ).picture.value != picture.value )
-		drawer.spans.push ( beam_span { surface, picture, drawer.placed.count ( ), 0 } );
+	if ( drawer.spans.empty ( ) || drawer.spans.back ( ).surface.value != surface.value || drawer.spans.back ( ).picture.value != picture.value || drawer.spans.back ( ).code != code )
+		drawer.spans.push ( beam_span { surface, picture, code, drawer.placed.count ( ), 0 } );
 
 	drawer.spans.back ( ).count++;
 	drawer.placed.push ( made );
@@ -579,14 +621,24 @@ bool graphics::beams_prepare ( beam_drawer& drawer ) {
 
 bool graphics::beams_draw ( beam_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count ) {
 
-	bool fine = count == 0 || ( gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, drawer.offset ) );
+	bool fine = true;
+	int32_t set_code = SHINES_NONE - 1;
 
 	for ( int32_t s = first; fine && s < first + count; s++ ) {
 
 		const beam_span& span = drawer.spans [ s ];
 		gpu::bind_set set = beams_set ( drawer, span.surface, span.picture );
 
-		fine = set.value && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, span.count, 0, span.first );
+		if ( span.code != set_code ) {
+
+			gpu::pipeline own = shines_pipeline ( drawer.codes, span.code );
+
+			fine = gpu::pipeline_set ( list, own.value ? own : drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, drawer.offset );
+			set_code = span.code;
+
+		}
+
+		fine = fine && set.value && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, span.count, 0, span.first );
 
 	}
 

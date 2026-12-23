@@ -37,6 +37,11 @@ namespace graphics {
 		float soft = 0.0f;
 		bool shadows = false;
 		const char* picture = nullptr;
+		const char* code = nullptr;
+		float own [ 4 ] = { };
+		float time = 0.0f;
+		float unit = 1.0f;
+		float across [ 2 ] = { 0.0f, 0.0f };
 
 	};
 

@@ -1,5 +1,11 @@
 #include "workshop/views/lamps/lamps.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/lampwork/lampwork.h"
+#include "workshop/views/inspector/inspector.h"
 #include "workshop/views/scene/scene.h"
+#include "gui/paint/paint.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/label/label.h"
 #include "play/drawing/drawing.h"
 #include "world/cells/cells.h"
 #include "world/store/store.h"
@@ -124,6 +130,52 @@ void workshop::views_lamps_sun ( const world::placed_transform& placed, float re
 		views_lamps_line ( placed, { reach, side }, { reach - tip, side - tip * 0.5f }, out );
 
 	}
+
+}
+
+bool workshop::views_lamps_own ( shell& made, const world::world& in, world::entity one, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	lathe::light_2d lamp;
+
+	if ( made.chosen.count ( ) > 1 || !world::cells_read ( in, one, in.types.light_2d, lamp ) || lamp.kind == lathe::LIGHT_2D_GLOBAL )
+		return false;
+
+	const char* code = world::cells_text ( in, lamp.code );
+
+	if ( code && code [ 0 ] ) {
+
+		const stock::text problem = made.at && made.at->game ? lampwork_problem ( made.lampwork, browsing_root ( *made.at->game ), code ) : stock::text ( );
+
+		if ( !problem.empty ( ) ) {
+
+			int32_t line = gui::label ( ui, problem.get ( ), gui::tone::DANGER );
+
+			gui::keep_start ( ui, line );
+			ui.nodes [ line ].inset = PAINT_ARROW + made.look.space_small;
+			ui.nodes [ line ].wraps = true;
+
+		}
+
+		return false;
+
+	}
+
+	if ( made.play.playing )
+		return true;
+
+	int32_t row = gui::row ( ui, "light code", made.look.space );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, row, 0.0f, made.look.control_height );
+	gui::size ( ui, gui::space ( ui, "light code name", 0.0f ), INSPECTOR_NAME_WIDTH, 0.0f );
+
+	if ( shell_button ( made, "Write light code", "light_code" ) )
+		pending = action_line ( "light_code" ).entity ( "id", made.selected ).take ( );
+
+	gui::end ( ui );
+
+	return true;
 
 }
 

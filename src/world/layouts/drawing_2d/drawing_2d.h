@@ -213,7 +213,9 @@ namespace world {
 		ROWS_FIELD ( lathe::light_2d, cone, .least = 1.0, .most = 360.0, .tip = "Degrees across a spot's whole cone", .shown_for = 1u << lathe::LIGHT_2D_SPOT ),
 		ROWS_FIELD ( lathe::light_2d, inner, .least = 0.0, .most = 359.0, .tip = "Degrees across the part of a spot that is fully lit", .shown_for = 1u << lathe::LIGHT_2D_SPOT ),
 		ROWS_FIELD ( lathe::light_2d, size, .tip = "Width and height of an area light, in units", .shown_for = 1u << lathe::LIGHT_2D_AREA ),
-		ROWS_FIELD ( lathe::light_2d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A picture that shapes the light", .shown_for = 1u << lathe::LIGHT_2D_POINT | 1u << lathe::LIGHT_2D_SPOT | 1u << lathe::LIGHT_2D_AREA )
+		ROWS_FIELD ( lathe::light_2d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A picture that shapes the light", .shown_for = 1u << lathe::LIGHT_2D_POINT | 1u << lathe::LIGHT_2D_SPOT | 1u << lathe::LIGHT_2D_AREA ),
+		ROWS_FIELD ( lathe::light_2d, code, .asset = TYPES_ASSET_SHINE, .tip = "A .shade file whose shine and shadow functions say how the light falls off and how its shadows look", .shown_for = ~( 1u << lathe::LIGHT_2D_GLOBAL ) ),
+		ROWS_FIELD ( lathe::light_2d, own, .tip = "Four numbers of this light alone, for its code to read", .shown_for = ~( 1u << lathe::LIGHT_2D_GLOBAL ) )
 
 	};
 

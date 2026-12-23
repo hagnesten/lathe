@@ -11,6 +11,7 @@
 #define READYING_SCENE ".scene"
 #define READYING_FILTER " filter_3d.file \""
 #define READYING_COAT " material_2d.file \""
+#define READYING_SHINE " light_2d.code \""
 
 namespace play {
 
@@ -18,7 +19,9 @@ namespace play {
 
 	bool readying_holds ( world::world& in, int32_t type );
 
-	void readying_coat ( const stock::text& path, graphics::ready_wish& out );
+	void readying_want ( const stock::text& path, stock::list < stock::text >& out );
+
+	void readying_quoted ( const stock::text& words, const char* mark, stock::list < stock::text >& out );
 
 	void readying_world ( world::world& in, graphics::ready_wish& out );
 

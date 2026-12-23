@@ -222,16 +222,16 @@ void tests::picking_marks_every_color_field ( check& report ) {
 
 			bool four = type->fields [ f ].kind == world::field_kind::RECORD && type->fields [ f ].record == bench.game.types.vector4;
 
-			bool window = type->fields [ f ].name == "view";
+			bool plain = type->fields [ f ].name == "view" || type->fields [ f ].name == "own";
 
 			colors += four && type->fields [ f ].color ? 1 : 0;
-			others += ( four && !window ) != type->fields [ f ].color ? 1 : 0;
+			others += ( four && !plain ) != type->fields [ f ].color ? 1 : 0;
 
 		}
 
 	}
 
-	report.expect ( colors == 16 && others == 0, stock::text ( stock::writer ( ).add ( "every built-in color, and nothing else such as the part of the window a camera fills, is marked a color: " ).number ( colors ).add ( " marked, " ).number ( others ).add ( " wrong" ).get ( ) ).get ( ) );
+	report.expect ( colors == 16 && others == 0, stock::text ( stock::writer ( ).add ( "every built-in color, and nothing else such as the part of the window a camera fills or a light's own numbers, is marked a color: " ).number ( colors ).add ( " marked, " ).number ( others ).add ( " wrong" ).get ( ) ).get ( ) );
 	report.expect ( world::field_names_color ( "color" ) && world::field_names_color ( "glow_color" ) && !world::field_names_color ( "colors" ) && !world::field_names_color ( "start" ) && !world::field_names_color ( nullptr ), "a game's vector4 is a color when it is named color or ends in _color" );
 
 	uint64_t one = workshop::journal_create ( bench.doc );

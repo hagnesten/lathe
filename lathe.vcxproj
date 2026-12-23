@@ -526,6 +526,7 @@
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp" />
     <ClCompile Include="src\graphics\sheets\sheets.cpp" />
     <ClCompile Include="src\graphics\shelves\shelves.cpp" />
+    <ClCompile Include="src\graphics\shines\shines.cpp" />
     <ClCompile Include="src\graphics\sights\sights.cpp" />
     <ClCompile Include="src\graphics\skies\skies.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
@@ -1785,6 +1786,7 @@
     <ClCompile Include="src\tests\shell_tools\shell_tools.cpp" />
     <ClCompile Include="src\tests\shelves_tests\shelves_tests.cpp" />
     <ClCompile Include="src\tests\shelving_tests\shelving_tests.cpp" />
+    <ClCompile Include="src\tests\shines_tests\shines_tests.cpp" />
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
     <ClCompile Include="src\tests\shots_tests\shots_tests.cpp" />
     <ClCompile Include="src\tests\sight_tests\sight_tests.cpp" />
@@ -2000,6 +2002,7 @@
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp" />
     <ClCompile Include="src\workshop\keying\keying.cpp" />
     <ClCompile Include="src\workshop\labeling\labeling.cpp" />
+    <ClCompile Include="src\workshop\lampwork\lampwork.cpp" />
     <ClCompile Include="src\workshop\latching\latching.cpp" />
     <ClCompile Include="src\workshop\layering\layering.cpp" />
     <ClCompile Include="src\workshop\layers\layers.cpp" />
@@ -2770,6 +2773,7 @@
     <ClInclude Include="src\graphics\sheaves\sheaves.h" />
     <ClInclude Include="src\graphics\sheets\sheets.h" />
     <ClInclude Include="src\graphics\shelves\shelves.h" />
+    <ClInclude Include="src\graphics\shines\shines.h" />
     <ClInclude Include="src\graphics\sights\sights.h" />
     <ClInclude Include="src\graphics\skies\skies.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
@@ -4068,6 +4072,7 @@
     <ClInclude Include="src\tests\shell_tools\shell_tools.h" />
     <ClInclude Include="src\tests\shelves_tests\shelves_tests.h" />
     <ClInclude Include="src\tests\shelving_tests\shelving_tests.h" />
+    <ClInclude Include="src\tests\shines_tests\shines_tests.h" />
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
     <ClInclude Include="src\tests\shots_tests\shots_tests.h" />
     <ClInclude Include="src\tests\sight_tests\sight_tests.h" />
@@ -4284,6 +4289,7 @@
     <ClInclude Include="src\workshop\keyframes\keyframes.h" />
     <ClInclude Include="src\workshop\keying\keying.h" />
     <ClInclude Include="src\workshop\labeling\labeling.h" />
+    <ClInclude Include="src\workshop\lampwork\lampwork.h" />
     <ClInclude Include="src\workshop\latching\latching.h" />
     <ClInclude Include="src\workshop\layering\layering.h" />
     <ClInclude Include="src\workshop\layers\layers.h" />

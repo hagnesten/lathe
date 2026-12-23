@@ -680,6 +680,8 @@ namespace lathe {
 		float inner = 40.0f;
 		vector2 size = { 2.0f, 0.5f };
 		text picture;
+		text code;
+		vector4 own = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	};
 

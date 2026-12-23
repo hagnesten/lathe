@@ -173,7 +173,7 @@ void tests::tilework_palette_names_a_broken_file ( check& report ) {
 
 void tests::tilework_every_asset_kind_has_a_name ( check& report ) {
 
-	for ( int32_t i = 0; i <= TYPES_ASSET_SHADE; i++ )
+	for ( int32_t i = 0; i <= TYPES_ASSET_SHINE; i++ )
 		report.expect ( workshop::targeting_asset_name ( i ) != nullptr, stock::writer ( ).add ( "asset kind " ).number ( i ).add ( " has a name to pick by" ).get ( ) );
 
 	report.expect ( stock::equal ( workshop::targeting_asset_name ( TYPES_ASSET_TILES ), "tile rules file" ) && stock::equal ( workshop::targeting_asset_name ( TYPES_ASSET_SHADE ), "picture or light profile" ), "tile rules and light shades keep theirs apart" );

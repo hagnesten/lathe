@@ -9,14 +9,16 @@
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
 #include "graphics/lighting/lighting.h"
+#include "graphics/shines/shines.h"
 
 #define BEAMS_BINS 64
 #define BEAMS_HEAD_ROWS 33
-#define BEAMS_INSTANCE_ROWS 5
-#define BEAMS_INSTANCE_BYTES 80
+#define BEAMS_INSTANCE_ROWS 7
+#define BEAMS_INSTANCE_BYTES 112
 #define BEAMS_BINDINGS 4
 #define BEAMS_SETS_MOST 64
 #define BEAMS_PICTURED 4.0f
+#define BEAMS_CODED 8.0f
 #define BEAMS_SLACK 0.001f
 
 namespace graphics {
@@ -50,6 +52,7 @@ namespace graphics {
 
 		gpu::texture surface;
 		gpu::texture picture;
+		int32_t code = SHINES_NONE;
 		int32_t first = 0;
 		int32_t count = 0;
 
@@ -83,6 +86,7 @@ namespace graphics {
 		stock::list < stock::vector2 > points;
 		stock::list < beam_outline > outlines;
 		stock::list < beam_edge > edges;
+		shine_shelf codes;
 		stock::text problem;
 
 	};

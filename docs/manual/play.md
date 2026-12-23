@@ -292,6 +292,8 @@ A `light_2d` lights everything the engine draws in 2D: shapes, sprites and tile 
 | `inner` | 40 | the angle inside the cone at full strength, in degrees |
 | `size` | 2, 0.5 | an area light's box, in units times the entity's scale |
 | `picture` | none | a picture in the game's folder that shapes the light in place of the smooth curve, such as a window's bars or a headlight; it covers the square the radius reaches, turns with the entity, and its color and alpha multiply the light. A sun has none |
+| `code` | none | a `.shade` file that says how the light falls off and how its shadows look, [below](#light-code) |
+| `own` | 0 0 0 0 | four numbers for that code to read |
 
 The inspector shows only the fields the chosen kind uses. The scene view outlines the selected light: a circle at a point light's radius, a spot's cone with its fully lit part inside, an area light's box and how far it reaches past it, a sun as arrows as long as its shadows, and the square a `picture` covers.
 
@@ -300,6 +302,43 @@ The inspector shows only the fields the chosen kind uses. The scene view outline
 The light is gathered in a picture of its own the size of the view: cleared to the sum of the global lights, then each light added. That picture multiplies what the engine drew, so pixel art keeps its own pixels and only grows darker or brighter by the light, and lights that overlap add. All the light on a pixel together counts up to 2 in each channel, so a bright lamp can draw a sprite up to twice as bright as its picture. Game code draws after the engine, so text and other overlays it paints are not lit.
 
 With `shadows` on, the light reaches only what it can see. The casters are every solid `tile_map_2d`, as the boxes its tiles merge into, and every `collider_2d` that is not a sensor: a box, a circle as 16 sides, a capsule with round ends. Each lit pixel looks toward the light past the caster edges that lie its way, and is shaded by the part of the light they hide. With `soft` at 0 shadows have sharp edges; above it they are sharp where they touch their caster and widen away from it. A caster is lit on its own face, so walls and floors catch the light instead of standing black against it, and a light inside a caster, such as a lamp the hero carries, is not shut in by it.
+
+#### Light code
+
+![Three lights on a dark wall: the lantern falls off in flat steps and the pool on the left draws lines of water, each by its own code, and between them stands a plain cone](../media/light-code.png)
+
+A light's `code` names a `.shade` file in the game's folder with one or both of these functions. A lamp that flickers and falls off in three flat steps, with blue shadows that keep some light:
+
+```
+float3 shine ( float3 light, light_place at ) {
+	float flicker = 0.9 + 0.1 * sin ( at.time * 13.0 + at.own.x );
+	return at.color * ceil ( at.share * 3.0 ) / 3.0 * flicker;
+}
+
+float3 shadow ( float3 light, float open, light_place at ) {
+	return light * lerp ( float3 ( 0.15, 0.2, 0.45 ), float3 ( 1.0 ), open );
+}
+```
+
+`shine` runs at every pixel the light can reach. `light` is what the light would be without code, with its falloff, cone and picture, and what the function returns is used instead. `shadow` runs after the normals of sprites have turned the light, where a light with `shadows` on looks for casters; `open` is the part of the light no caster hides, from 0 to 1, and without the function the light is multiplied by it. A function left out does what the engine does.
+
+| `light_place` | Meaning |
+| --- | --- |
+| `world` | where the pixel is in the scene, in units |
+| `center` | where the light is |
+| `off` | the way from the light to the pixel, in units, with x along the light's right and y to the left of that, so it turns with the light |
+| `far` | how far the pixel is from the light, from the nearest side of an area light, 0 for a sun |
+| `reach` | the light's `radius` in units |
+| `share` | 1 at the light, 0 at its reach, a straight line between |
+| `cone` | how far inside a spot light's cone the pixel is, 0 to 1; 1 for other lights |
+| `uv` | the place in the square the light reaches, 0 to 1, where its `picture` lies; for a sun, the place in the view |
+| `color` | the light's `color` times its `intensity` |
+| `time` | the seconds the game has run |
+| `own` | the light's four numbers |
+
+`light_picture ( uv )` reads the light's `picture`, or white when it has none. With code the light covers the whole square of its reach instead of the circle, so it can be any shape inside it. Light code has no values or pictures of its own to set; it reads `own`. It is always a `.shade` file: a `.wires` graph paints materials and filters, not lights.
+
+**Write light code** under the light in the inspector, or `light_code`, writes a file with both functions as the engine has them and names it in `code`. Saving the file changes the light at once. When it has a mistake, the inspector shows the file, line and reason under `code`, and the light keeps the last code that worked.
 
 #### Normals
 

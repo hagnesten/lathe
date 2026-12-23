@@ -9,6 +9,7 @@
 #include "image/decoding/decoding.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/memory/bytes/bytes.h"
+#include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "world/layouts/physics/physics.h"
@@ -324,7 +325,7 @@ bool workshop::making_file ( action_context& at, const char* path, const char* e
 
 	}
 
-	if ( os::file_replace ( full, letters, stock::length ( letters ) ) != os::file_error::NONE ) {
+	if ( !os::folder_ready ( stock::path_parent ( full ) ) || os::file_replace ( full, letters, stock::length ( letters ) ) != os::file_error::NONE ) {
 
 		out.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( full ).get ( ) );
 

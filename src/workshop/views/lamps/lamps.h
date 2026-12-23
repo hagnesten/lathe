@@ -27,6 +27,8 @@ namespace workshop {
 
 	void views_lamps_sun ( const world::placed_transform& placed, float reach, stock::list < stock::vector3d >& out );
 
+	bool views_lamps_own ( shell& made, const world::world& in, world::entity one, stock::text& pending );
+
 	void views_lamps_draw ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height );
 
 }

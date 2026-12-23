@@ -803,6 +803,12 @@ bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
 
 	bool fine = ( !wish.skins || canvas_skins_start ( paint ) ) && ( !wish.lights || canvas_lights_start ( paint ) ) && ( !wish.stencils || canvas_stencils_start ( paint ) ) && ( !wish.coarse || canvas_coarse_start ( paint ) );
 
+	paint.beams.codes.root = paint.content_root;
+
+	for ( const stock::text& one : wish.shines )
+		if ( paint.lights_ready )
+			shines_find ( paint.beams.codes, one.get ( ) );
+
 	if ( !wish.coats.empty ( ) && canvas_coats_start ( paint ) ) {
 
 		for ( const stock::text& one : wish.coats ) {
@@ -971,6 +977,9 @@ int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 
 	if ( paint.coats_tried )
 		done += coats_reload ( paint.coats, path );
+
+	if ( paint.lights_ready )
+		done += shines_reload ( paint.beams.codes, path );
 
 	if ( paint.meshes_tried ) {
 
@@ -2269,6 +2278,7 @@ bool graphics::canvas_lights ( canvas& paint, const flat_lighting& lighting, flo
 	const stock::polygon_box shown = { 0.0f, 0.0f, static_cast < float > ( wide ), static_cast < float > ( high ) };
 
 	layer.span_first = paint.beams.spans.count ( );
+	paint.beams.codes.root = paint.content_root;
 
 	for ( int32_t i = 0; i < lighting.light_count; i++ ) {
 
@@ -2281,6 +2291,10 @@ bool graphics::canvas_lights ( canvas& paint, const flat_lighting& lighting, flo
 
 		for ( float* each : lengths )
 			*each *= scale;
+
+		one.across [ 0 ] += x * one.unit;
+		one.across [ 1 ] -= y * one.unit;
+		one.unit /= scale;
 
 		if ( shape < 0 )
 			one.picture = nullptr;

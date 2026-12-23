@@ -19,6 +19,7 @@
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/views/curve/curve.h"
 #include "workshop/views/cels/cels.h"
+#include "workshop/views/lamps/lamps.h"
 #include "workshop/views/contour/contour.h"
 #include "workshop/views/masks/masks.h"
 #include "workshop/whitening/whitening.h"
@@ -403,6 +404,9 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 		return;
 
 	if ( type == in.types.cels_2d && views_cels_key ( made, in, one, field, pending ) )
+		return;
+
+	if ( type == in.types.light_2d && field.name == "own" && views_lamps_own ( made, in, one, pending ) )
 		return;
 
 	if ( !views_field_wanted ( in.types.types [ type ], field, cell ) )

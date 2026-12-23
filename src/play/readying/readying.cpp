@@ -40,10 +40,24 @@ bool play::readying_holds ( world::world& in, int32_t type ) {
 
 }
 
-void play::readying_coat ( const stock::text& path, graphics::ready_wish& out ) {
+void play::readying_want ( const stock::text& path, stock::list < stock::text >& out ) {
 
-	if ( !path.empty ( ) && out.coats.find ( path ) < 0 )
-		out.coats.push ( path );
+	if ( !path.empty ( ) && out.find ( path ) < 0 )
+		out.push ( path );
+
+}
+
+void play::readying_quoted ( const stock::text& words, const char* mark, stock::list < stock::text >& out ) {
+
+	for ( int32_t at = words.find ( mark ); at >= 0; at = words.find ( mark, at + 1 ) ) {
+
+		int32_t first = at + stock::length ( mark );
+		int32_t end = words.find ( "\"", first );
+
+		if ( end > first )
+			readying_want ( words.part ( first, end - first ), out );
+
+	}
 
 }
 
@@ -142,7 +156,20 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 			world::cells_read ( in, chunk.ids [ r ], in.types.material_2d, coat );
 			stock::bytes_copy ( &file, &coat.file, sizeof ( file ) );
-			readying_coat ( stock::text ( world::store_text ( in.data, file ) ), out );
+			readying_want ( stock::text ( world::store_text ( in.data, file ) ), out.coats );
+
+		}
+
+	}
+
+	for ( world::query_walk lit; world::query_each ( in, in.types.light_2d, lit, chunk ); ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::light_2d lamp;
+
+			if ( world::cells_read ( in, chunk.ids [ r ], in.types.light_2d, lamp ) )
+				readying_want ( stock::text ( world::cells_text ( in, lamp.code ) ), out.shines );
 
 		}
 
@@ -194,17 +221,8 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 	out.stencils = out.stencils || words.find ( " cut_2d" ) >= 0;
 	out.coarse = out.coarse || words.find ( " camera_2d.coarse true" ) >= 0;
 
-	stock::text mark ( READYING_COAT );
-
-	for ( int32_t at = words.find ( READYING_COAT ); at >= 0; at = words.find ( READYING_COAT, at + 1 ) ) {
-
-		int32_t first = at + mark.size ( );
-		int32_t end = words.find ( "\"", first );
-
-		if ( end > first )
-			readying_coat ( words.part ( first, end - first ), out );
-
-	}
+	readying_quoted ( words, READYING_COAT, out.coats );
+	readying_quoted ( words, READYING_SHINE, out.shines );
 
 }
 
