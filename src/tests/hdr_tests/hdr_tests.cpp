@@ -173,12 +173,7 @@ bool tests::hdr_encode_on_card ( check& report, gpu::device on, gpu::color_range
 
 }
 
-void tests::hdr_encoding_turns_sdr_pictures_into_hdr10_and_scrgb ( check& report ) {
-
-	gpu::device on = reference_device_open ( report );
-
-	if ( !gpu::device_valid ( on ) )
-		return;
+void tests::hdr_encoding_look ( check& report, gpu::device on ) {
 
 	const uint8_t picture [ HDR_TESTS_WIDTH * 4 ] = { 0, 0, 0, 255, 128, 128, 128, 255, 255, 255, 255, 255, 0, 64, 255, 255 };
 	const gpu::color_range ranges [ 2 ] = { gpu::color_range::HDR10, gpu::color_range::EXTENDED };
@@ -214,7 +209,29 @@ void tests::hdr_encoding_turns_sdr_pictures_into_hdr10_and_scrgb ( check& report
 
 	}
 
+}
+
+void tests::hdr_encoding_turns_sdr_pictures_into_hdr10_and_scrgb ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	hdr_encoding_look ( report, on );
 	gpu::device_close ( on );
+
+}
+
+void tests::hdr_encoding_matches_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+
+	if ( !gpu_begin ( "hdr_encoding_matches_on_the_graphics_card", report, session ) )
+		return;
+
+	hdr_encoding_look ( report, session.device );
+	gpu_end ( session );
 
 }
 
@@ -580,6 +597,7 @@ void tests::hdr_tests ( suite& into ) {
 	into.add ( "hdr_metadata_follows_the_display", hdr_metadata_follows_the_display );
 	into.add ( "hdr_encoding_math_matches_the_standards", hdr_encoding_math_matches_the_standards );
 	into.add ( "hdr_encoding_turns_sdr_pictures_into_hdr10_and_scrgb", hdr_encoding_turns_sdr_pictures_into_hdr10_and_scrgb );
+	into.add ( "hdr_encoding_matches_on_the_graphics_card", hdr_encoding_matches_on_the_graphics_card );
 	into.add ( "hdr_monitors_report_support_and_luminance", hdr_monitors_report_support_and_luminance );
 	into.add ( "hdr_monitors_with_hdr_on_use_the_hdr10_space", hdr_monitors_with_hdr_on_use_the_hdr10_space );
 	into.add ( "hdr_swap_chains_show_hdr10_and_scrgb_on_a_hidden_window", hdr_swap_chains_show_hdr10_and_scrgb_on_a_hidden_window );

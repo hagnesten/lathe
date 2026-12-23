@@ -107,9 +107,10 @@ bool tests::flats_fill ( graphics::canvas& paint, gpu::commands list, void* give
 
 }
 
-bool tests::flats_draw ( check& report, flats_scene& scene, stock::list < uint8_t >& pixels ) {
+bool tests::flats_draw_on ( check& report, gpu::device on, flats_scene& scene, stock::list < uint8_t >& pixels ) {
 
 	play::drawing_eye eye;
+	stock::text why;
 
 	if ( !report.expect ( play::drawing_find_eye ( scene.game, eye ), "the scene has a camera" ) )
 		return false;
@@ -117,17 +118,24 @@ bool tests::flats_draw ( check& report, flats_scene& scene, stock::list < uint8_
 	scene.eye = eye.place;
 	play::drawing_scene_view ( scene.game, eye, 1.0f, scene.kept );
 
+	bool drawn = graphics::offscreen_draw ( on, FLATS_TEST_SIZE, FLATS_TEST_SIZE, nullptr, flats_fill, &scene, pixels, why );
+
+	return report.expect ( drawn && pixels.count ( ) == FLATS_TEST_SIZE * FLATS_TEST_SIZE * 4, why.empty ( ) ? "the scene is drawn" : why.get ( ) );
+
+}
+
+bool tests::flats_draw ( check& report, flats_scene& scene, stock::list < uint8_t >& pixels ) {
+
 	gpu::device on = reference_device_open ( report );
-	stock::text why;
 
 	if ( !gpu::device_valid ( on ) )
 		return false;
 
-	bool drawn = graphics::offscreen_draw ( on, FLATS_TEST_SIZE, FLATS_TEST_SIZE, nullptr, flats_fill, &scene, pixels, why );
+	bool drawn = flats_draw_on ( report, on, scene, pixels );
 
 	gpu::device_close ( on );
 
-	return report.expect ( drawn && pixels.count ( ) == FLATS_TEST_SIZE * FLATS_TEST_SIZE * 4, why.empty ( ) ? "the scene is drawn on the reference renderer" : why.get ( ) );
+	return drawn;
 
 }
 
@@ -323,9 +331,8 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 
 }
 
-void tests::flats_draw_in_depth_order_lit_and_shadowed ( check& report ) {
+bool tests::flats_build ( check& report, flats_scene& scene, float thickness ) {
 
-	flats_scene scene;
 	world::world& game = scene.game;
 	const uint8_t red [ 4 ] = { 230, 30, 25, 255 };
 	const float gray [ 3 ] = { 0.6f, 0.6f, 0.6f };
@@ -333,7 +340,7 @@ void tests::flats_draw_in_depth_order_lit_and_shadowed ( check& report ) {
 	const float green [ 3 ] = { 0.1f, 0.8f, 0.2f };
 
 	if ( !flats_folder ( report, scene.root ) )
-		return;
+		return false;
 
 	flats_picture ( scene.root, "red.png", 1, 1, red );
 	world::world_start ( game );
@@ -351,14 +358,21 @@ void tests::flats_draw_in_depth_order_lit_and_shadowed ( check& report ) {
 	stock::bytes_copy ( world::world_add ( game, sun, game.types.light_3d ), &light, sizeof ( light ) );
 	flats_aim ( game, sun, { 0.6f, -0.6f, -0.5f } );
 	flats_solid ( game, 0.0, 0.0, 0.0, 20.0f, lathe::MESH_3D_PLANE, gray );
-	flats_map ( game, -1.0, 0.0, 0.0, "red.png", 2, 0.0f );
+	flats_map ( game, -1.0, 0.0, 0.0, "red.png", 2, thickness );
 	flats_solid ( game, -0.6, 0.4, 1.5, 0.6f, lathe::MESH_3D_CUBE, blue );
 	flats_solid ( game, 0.5, 0.5, -1.5, 0.8f, lathe::MESH_3D_CUBE, green );
 	flats_solid ( game, -0.8, 1.6, 0.6, 0.5f, lathe::MESH_3D_CUBE, gray );
 
+	return true;
+
+}
+
+void tests::flats_draw_in_depth_order_lit_and_shadowed ( check& report ) {
+
+	flats_scene scene;
 	stock::list < uint8_t > pixels;
 
-	if ( !flats_draw ( report, scene, pixels ) ) {
+	if ( !flats_build ( report, scene, 0.0f ) || !flats_draw ( report, scene, pixels ) ) {
 
 		os::folder_remove_tree ( scene.root );
 

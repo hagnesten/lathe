@@ -30,7 +30,11 @@ namespace tests {
 
 	bool flats_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
+	bool flats_draw_on ( check& report, gpu::device on, flats_scene& scene, stock::list < uint8_t >& pixels );
+
 	bool flats_draw ( check& report, flats_scene& scene, stock::list < uint8_t >& pixels );
+
+	bool flats_build ( check& report, flats_scene& scene, float thickness );
 
 	const uint8_t* flats_at ( const flats_scene& scene, const stock::list < uint8_t >& pixels, double x, double y, double z );
 

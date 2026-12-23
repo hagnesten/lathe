@@ -1370,6 +1370,7 @@
     <ClCompile Include="src\tests\convolver_tests\convolver_tests.cpp" />
     <ClCompile Include="src\tests\cooking_tests\cooking_tests.cpp" />
     <ClCompile Include="src\tests\coroutine_tests\coroutine_tests.cpp" />
+    <ClCompile Include="src\tests\covering_tests\covering_tests.cpp" />
     <ClCompile Include="src\tests\creases_tests\creases_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\cursor_tests\cursor_tests.cpp" />
@@ -3527,6 +3528,7 @@
     <ClInclude Include="src\tests\convolver_tests\convolver_tests.h" />
     <ClInclude Include="src\tests\cooking_tests\cooking_tests.h" />
     <ClInclude Include="src\tests\coroutine_tests\coroutine_tests.h" />
+    <ClInclude Include="src\tests\covering_tests\covering_tests.h" />
     <ClInclude Include="src\tests\creases_tests\creases_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\cursor_tests\cursor_tests.h" />

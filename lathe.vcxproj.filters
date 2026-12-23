@@ -4654,6 +4654,9 @@
     <Filter Include="src\tests\coroutine_tests">
       <UniqueIdentifier>{121F4037-5136-8A0E-FF24-647AC30B02A0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\covering_tests">
+      <UniqueIdentifier>{C550C347-EBB4-3889-ED1F-01EFF4AD74CF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\creases_tests">
       <UniqueIdentifier>{73CF21D2-DEE3-3E0D-FB38-3FEF2FAD9E07}</UniqueIdentifier>
     </Filter>
@@ -11054,6 +11057,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\coroutine_tests\coroutine_tests.cpp">
       <Filter>src\tests\coroutine_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\covering_tests\covering_tests.cpp">
+      <Filter>src\tests\covering_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\creases_tests\creases_tests.cpp">
       <Filter>src\tests\creases_tests</Filter>
@@ -17521,6 +17527,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\coroutine_tests\coroutine_tests.h">
       <Filter>src\tests\coroutine_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\covering_tests\covering_tests.h">
+      <Filter>src\tests\covering_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\creases_tests\creases_tests.h">
       <Filter>src\tests\creases_tests</Filter>

@@ -91,6 +91,8 @@ namespace tests {
 
 	bool lighting_faces_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
+	bool lighting_faces_draw_on ( check& report, gpu::device on, lighting_faces& scene, stock::list < uint8_t >& pixels );
+
 	bool lighting_faces_draw ( check& report, lighting_faces& scene, stock::list < uint8_t >& pixels );
 
 	void lighting_normals_turn_sprites_toward_lights ( check& report );

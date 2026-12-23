@@ -19,7 +19,11 @@ namespace tests {
 
 	bool hdr_encode_on_card ( check& report, gpu::device on, gpu::color_range range, gpu::format into, const uint8_t* picture, float white, stock::list < float >& out );
 
+	void hdr_encoding_look ( check& report, gpu::device on );
+
 	void hdr_encoding_turns_sdr_pictures_into_hdr10_and_scrgb ( check& report );
+
+	void hdr_encoding_matches_on_the_graphics_card ( check& report );
 
 	void hdr_monitors_report_support_and_luminance ( check& report );
 

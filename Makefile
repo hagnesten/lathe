@@ -1404,6 +1404,7 @@ SOURCES = \
 	src/tests/convolver_tests/convolver_tests.cpp \
 	src/tests/cooking_tests/cooking_tests.cpp \
 	src/tests/coroutine_tests/coroutine_tests.cpp \
+	src/tests/covering_tests/covering_tests.cpp \
 	src/tests/creases_tests/creases_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/cursor_tests/cursor_tests.cpp \
@@ -3576,6 +3577,7 @@ HEADERS = \
 	src/tests/convolver_tests/convolver_tests.h \
 	src/tests/cooking_tests/cooking_tests.h \
 	src/tests/coroutine_tests/coroutine_tests.h \
+	src/tests/covering_tests/covering_tests.h \
 	src/tests/creases_tests/creases_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/cursor_tests/cursor_tests.h \

@@ -732,7 +732,7 @@ bool tests::lighting_faces_fill ( graphics::canvas& paint, gpu::commands list, v
 
 }
 
-bool tests::lighting_faces_draw ( check& report, lighting_faces& scene, stock::list < uint8_t >& pixels ) {
+bool tests::lighting_faces_draw_on ( check& report, gpu::device on, lighting_faces& scene, stock::list < uint8_t >& pixels ) {
 
 	uint8_t white [ 4 * 4 * 4 ] = { };
 	uint8_t faces [ 4 * 4 * 4 ] = { };
@@ -758,23 +758,27 @@ bool tests::lighting_faces_draw ( check& report, lighting_faces& scene, stock::l
 	flats_picture ( scene.root, "white.png", 4, 4, white );
 	flats_picture ( scene.root, "faces.png", 4, 4, faces );
 
-	gpu::device on = reference_device_open ( report );
 	stock::text why;
-
-	if ( !gpu::device_valid ( on ) ) {
-
-		os::folder_remove_tree ( scene.root );
-
-		return false;
-
-	}
-
 	bool drawn = graphics::offscreen_draw ( on, LIGHTING_TESTS_SIZE, LIGHTING_TESTS_SIZE, nullptr, lighting_faces_fill, &scene, pixels, why );
 
-	gpu::device_close ( on );
 	os::folder_remove_tree ( scene.root );
 
 	return report.expect ( drawn && pixels.count ( ) == LIGHTING_TESTS_SIZE * LIGHTING_TESTS_SIZE * 4, why.empty ( ) ? "a sprite with normals is drawn under a light" : why.get ( ) );
+
+}
+
+bool tests::lighting_faces_draw ( check& report, lighting_faces& scene, stock::list < uint8_t >& pixels ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return false;
+
+	bool drawn = lighting_faces_draw_on ( report, on, scene, pixels );
+
+	gpu::device_close ( on );
+
+	return drawn;
 
 }
 
