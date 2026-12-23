@@ -56,6 +56,8 @@ namespace workshop {
 
 	struct cutting_sheet;
 
+	struct looking_sheet;
+
 	struct trying_state;
 
 	struct surfacing_sheet;
@@ -154,6 +156,7 @@ namespace workshop {
 		mixing_sheet* mixing = nullptr;
 		toning_sheet* toning = nullptr;
 		cutting_sheet* cutting = nullptr;
+		looking_sheet* looking = nullptr;
 		trying_state* trying = nullptr;
 		surfacing_sheet* surfacing = nullptr;
 		graphing_sheet* graphing = nullptr;

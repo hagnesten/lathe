@@ -1290,6 +1290,7 @@
     <ClCompile Include="src\tests\list_tests\list_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\lobes_tests\lobes_tests.cpp" />
+    <ClCompile Include="src\tests\looking_tests\looking_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
     <ClCompile Include="src\tests\makers_tests\makers_tests.cpp" />
     <ClCompile Include="src\tests\marks_tests\marks_tests.cpp" />
@@ -1619,6 +1620,7 @@
     <ClCompile Include="src\workshop\linking\linking.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
     <ClCompile Include="src\workshop\logbook\logbook.cpp" />
+    <ClCompile Include="src\workshop\looking\looking.cpp" />
     <ClCompile Include="src\workshop\machining\machining.cpp" />
     <ClCompile Include="src\workshop\makers\makers.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
@@ -1757,6 +1759,7 @@
     <ClCompile Include="src\workshop\views\tone\tone.cpp" />
     <ClCompile Include="src\workshop\views\turned\turned.cpp" />
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp" />
+    <ClCompile Include="src\workshop\views\viewer\viewer.cpp" />
     <ClCompile Include="src\workshop\views\wave\wave.cpp" />
     <ClCompile Include="src\workshop\views\weighing\weighing.cpp" />
     <ClCompile Include="src\workshop\views\weights\weights.cpp" />
@@ -3104,6 +3107,7 @@
     <ClInclude Include="src\tests\list_tests\list_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\lobes_tests\lobes_tests.h" />
+    <ClInclude Include="src\tests\looking_tests\looking_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
     <ClInclude Include="src\tests\makers_tests\makers_tests.h" />
     <ClInclude Include="src\tests\marks_tests\marks_tests.h" />
@@ -3435,6 +3439,7 @@
     <ClInclude Include="src\workshop\linking\linking.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
     <ClInclude Include="src\workshop\logbook\logbook.h" />
+    <ClInclude Include="src\workshop\looking\looking.h" />
     <ClInclude Include="src\workshop\machining\machining.h" />
     <ClInclude Include="src\workshop\makers\makers.h" />
     <ClInclude Include="src\workshop\making\making.h" />
@@ -3574,6 +3579,7 @@
     <ClInclude Include="src\workshop\views\tone\tone.h" />
     <ClInclude Include="src\workshop\views\turned\turned.h" />
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h" />
+    <ClInclude Include="src\workshop\views\viewer\viewer.h" />
     <ClInclude Include="src\workshop\views\wave\wave.h" />
     <ClInclude Include="src\workshop\views\weighing\weighing.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />

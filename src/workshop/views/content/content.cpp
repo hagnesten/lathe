@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/querying/querying.h"
 #include "workshop/labeling/labeling.h"
+#include "workshop/looking/looking.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/label/label.h"
@@ -296,6 +297,24 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 
 	if ( path.ends ( ".tmx" ) || path.ends ( ".tmj" ) || path.ends ( ".ldtk" ) )
 		return action_line ( "entity_create_map" ).text ( "path", path ).take ( );
+
+	if ( kind == listing_kind::PROJECT )
+		return action_line ( "project_open" ).text ( "path", path ).take ( );
+
+	if ( looking_takes ( path ) )
+		return action_line ( "content_look" ).text ( "path", path ).take ( );
+
+	const char* editors [ ] [ 2 ] = { { ".machine", "machine_edit" }, { ".rig", "rig_edit" }, { ".rove", "rove_edit" }, { ".turned", "turned_open" } };
+
+	for ( const char* const* one : editors )
+		if ( path.ends ( one [ 0 ] ) )
+			return action_line ( one [ 1 ] ).text ( "path", path ).take ( );
+
+	const char* written [ ] = { ".txt", ".md", ".mtl", ".cube", ".tsx", ".tsj", ".ldtkl", ".ragdoll", ".stances", ".xml", ".strings", ".style", ".lines", ".actions", ".game" };
+
+	for ( const char* one : written )
+		if ( path.ends ( one ) )
+			return action_line ( "code_edit" ).text ( "file", path ).take ( );
 
 	return stock::text ( );
 

@@ -1322,6 +1322,7 @@ SOURCES = \
 	src/tests/list_tests/list_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/lobes_tests/lobes_tests.cpp \
+	src/tests/looking_tests/looking_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
 	src/tests/makers_tests/makers_tests.cpp \
 	src/tests/marks_tests/marks_tests.cpp \
@@ -1651,6 +1652,7 @@ SOURCES = \
 	src/workshop/linking/linking.cpp \
 	src/workshop/listing/listing.cpp \
 	src/workshop/logbook/logbook.cpp \
+	src/workshop/looking/looking.cpp \
 	src/workshop/machining/machining.cpp \
 	src/workshop/makers/makers.cpp \
 	src/workshop/making/making.cpp \
@@ -1789,6 +1791,7 @@ SOURCES = \
 	src/workshop/views/tone/tone.cpp \
 	src/workshop/views/turned/turned.cpp \
 	src/workshop/views/tutorial/tutorial.cpp \
+	src/workshop/views/viewer/viewer.cpp \
 	src/workshop/views/wave/wave.cpp \
 	src/workshop/views/weighing/weighing.cpp \
 	src/workshop/views/weights/weights.cpp \
@@ -3149,6 +3152,7 @@ HEADERS = \
 	src/tests/list_tests/list_tests.h \
 	src/tests/live_tests/live_tests.h \
 	src/tests/lobes_tests/lobes_tests.h \
+	src/tests/looking_tests/looking_tests.h \
 	src/tests/machining_tests/machining_tests.h \
 	src/tests/makers_tests/makers_tests.h \
 	src/tests/marks_tests/marks_tests.h \
@@ -3480,6 +3484,7 @@ HEADERS = \
 	src/workshop/linking/linking.h \
 	src/workshop/listing/listing.h \
 	src/workshop/logbook/logbook.h \
+	src/workshop/looking/looking.h \
 	src/workshop/machining/machining.h \
 	src/workshop/makers/makers.h \
 	src/workshop/making/making.h \
@@ -3619,6 +3624,7 @@ HEADERS = \
 	src/workshop/views/tone/tone.h \
 	src/workshop/views/turned/turned.h \
 	src/workshop/views/tutorial/tutorial.h \
+	src/workshop/views/viewer/viewer.h \
 	src/workshop/views/wave/wave.h \
 	src/workshop/views/weighing/weighing.h \
 	src/workshop/views/weights/weights.h \

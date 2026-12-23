@@ -1,0 +1,278 @@
+#include "workshop/views/viewer/viewer.h"
+#include "workshop/views/mixer/mixer.h"
+#include "workshop/views/space/space.h"
+#include "fonts/text/layout/layout.h"
+#include "graphics/pictures/pictures.h"
+#include "gui/input/input.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/field/field.h"
+#include "gui/widgets/floating/floating.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/viewport/viewport.h"
+#include "stock/math/exponential/exponential.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::views_viewer ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t box = gui::panel ( ui, "viewer", gui::tone::PANEL, made.look.space, made.look.space );
+
+	gui::grow ( ui, box, 1.0f );
+	looking_look ( made.looking, made.at ? made.at->game : nullptr );
+	views_viewer_bar ( made );
+
+	int32_t picture = gui::viewport ( ui, "viewer picture", views_viewer_draw, &made );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ picture ].id );
+
+	gui::grow ( ui, picture, 1.0f );
+	gui::end ( ui );
+
+	if ( !before || made.looking.path.empty ( ) )
+		return;
+
+	const float room [ 4 ] = { before->x, before->y, before->width, before->height };
+
+	views_viewer_pointer ( made, room );
+
+}
+
+void workshop::views_viewer_bar ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	looking_sheet& sheet = made.looking;
+	int32_t bar = gui::row ( ui, "viewer bar", made.look.space );
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	gui::size ( ui, bar, 0.0f, made.look.control_height );
+
+	if ( sheet.path.empty ( ) ) {
+
+		gui::label ( ui, "Double-click a picture or a font in the Content view", gui::tone::TEXT_DIM );
+		gui::end ( ui );
+
+		return;
+
+	}
+
+	if ( sheet.letters ) {
+
+		stock::text typed;
+		int32_t field = ui.nodes.count ( );
+
+		if ( gui::field_kept ( gui::text_field ( ui, "viewer sample", sheet.sample.get ( ), typed ) ) )
+			sheet.sample = typed.empty ( ) ? stock::text ( LOOKING_SAMPLE ) : typed;
+
+		gui::size ( ui, field, VIEWER_SAMPLE, made.look.control_height );
+		gui::tip ( ui, field, "The text to show; empty for the usual line" );
+
+	} else {
+
+		const char* channels [ LOOKING_CHANNELS ] = { "Color", "Red", "Green", "Blue" };
+
+		if ( views_space_mode_button ( made, "Fit", sheet.zoom == 0.0f ) ) {
+
+			sheet.zoom = 0.0f;
+			sheet.moved [ 0 ] = 0.0f;
+			sheet.moved [ 1 ] = 0.0f;
+
+		}
+
+		gui::tip ( ui, ui.nodes.count ( ) - 1, "Show all of the picture; the wheel zooms and dragging moves it" );
+
+		if ( views_space_mode_button ( made, "1:1", sheet.zoom == 1.0f ) ) {
+
+			sheet.zoom = 1.0f;
+			sheet.moved [ 0 ] = 0.0f;
+			sheet.moved [ 1 ] = 0.0f;
+
+		}
+
+		gui::tip ( ui, ui.nodes.count ( ) - 1, "One pixel of the picture on one of the screen" );
+
+		for ( int32_t i = 0; i < LOOKING_CHANNELS; i++ )
+			if ( views_space_mode_button ( made, channels [ i ], sheet.channel == i ) )
+				sheet.channel = i;
+
+	}
+
+	int32_t said = gui::label ( ui, looking_facts ( sheet ).get ( ), sheet.problem.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::DANGER );
+
+	views_mixer_fill ( ui, said );
+	ui.nodes [ said ].cut_end = true;
+	gui::end ( ui );
+
+}
+
+workshop::viewer_box workshop::views_viewer_box ( const looking_sheet& sheet, float x, float y, float width, float height ) {
+
+	viewer_box made;
+	float wide = static_cast < float > ( stock::max ( sheet.width, 1 ) );
+	float high = static_cast < float > ( stock::max ( sheet.height, 1 ) );
+	float fit = stock::min ( width / wide, height / high );
+
+	made.zoom = sheet.zoom > 0.0f ? sheet.zoom : fit >= 1.0f ? stock::min ( stock::floor ( fit ), 8.0f ) : fit;
+	made.width = wide * made.zoom;
+	made.height = high * made.zoom;
+	made.x = stock::round ( x + ( width - made.width ) * 0.5f + sheet.moved [ 0 ] );
+	made.y = stock::round ( y + ( height - made.height ) * 0.5f + sheet.moved [ 1 ] );
+
+	return made;
+
+}
+
+void workshop::views_viewer_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	shell& made = *static_cast < shell* > ( given );
+	const float room [ 4 ] = { x, y, width, height };
+
+	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( made.look, gui::tone::BACKGROUND ) );
+
+	if ( made.looking.path.empty ( ) || !made.looking.problem.empty ( ) || width <= 0.0f || height <= 0.0f )
+		return;
+
+	graphics::canvas_clip_push ( paint, x, y, width, height );
+
+	if ( made.looking.letters )
+		views_viewer_letters ( made, paint, room );
+	else
+		views_viewer_picture ( made, paint, room );
+
+	graphics::canvas_clip_pop ( paint );
+
+}
+
+void workshop::views_viewer_squares ( const shell& made, graphics::canvas& paint, const viewer_box& box, const float* room ) {
+
+	const float* light = gui::style_color ( made.look, gui::tone::CONTROL );
+	float left = stock::max ( box.x, room [ 0 ] );
+	float top = stock::max ( box.y, room [ 1 ] );
+	float right = stock::min ( box.x + box.width, room [ 0 ] + room [ 2 ] );
+	float bottom = stock::min ( box.y + box.height, room [ 1 ] + room [ 3 ] );
+
+	if ( right <= left || bottom <= top )
+		return;
+
+	graphics::canvas_rectangle ( paint, left, top, right - left, bottom - top, gui::style_color ( made.look, gui::tone::PANEL ) );
+
+	for ( int32_t r = static_cast < int32_t > ( ( top - box.y ) / VIEWER_SQUARE ); box.y + static_cast < float > ( r ) * VIEWER_SQUARE < bottom; r++ ) {
+
+		int32_t first = static_cast < int32_t > ( ( left - box.x ) / VIEWER_SQUARE );
+
+		for ( int32_t c = first + ( ( first + r ) & 1 ); box.x + static_cast < float > ( c ) * VIEWER_SQUARE < right; c += 2 ) {
+
+			float from_x = stock::max ( box.x + static_cast < float > ( c ) * VIEWER_SQUARE, left );
+			float from_y = stock::max ( box.y + static_cast < float > ( r ) * VIEWER_SQUARE, top );
+			float to_x = stock::min ( box.x + static_cast < float > ( c + 1 ) * VIEWER_SQUARE, right );
+			float to_y = stock::min ( box.y + static_cast < float > ( r + 1 ) * VIEWER_SQUARE, bottom );
+
+			if ( to_x > from_x && to_y > from_y )
+				graphics::canvas_rectangle ( paint, from_x, from_y, to_x - from_x, to_y - from_y, light );
+
+		}
+
+	}
+
+}
+
+void workshop::views_viewer_picture ( shell& made, graphics::canvas& paint, const float* room ) {
+
+	looking_sheet& sheet = made.looking;
+	int32_t at = graphics::pictures_full ( paint.pictures, paint.on, sheet.path, paint.content_root );
+	const float tints [ LOOKING_CHANNELS ] [ 4 ] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
+	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+
+	if ( at < 0 )
+		return;
+
+	sheet.width = paint.pictures.slots [ at ].width;
+	sheet.height = paint.pictures.slots [ at ].height;
+
+	viewer_box box = views_viewer_box ( sheet, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] );
+	const float center [ 2 ] = { box.x + box.width * 0.5f, box.y + box.height * 0.5f };
+	const float size [ 2 ] = { box.width, box.height };
+
+	views_viewer_squares ( made, paint, box, room );
+	graphics::canvas_game_picture ( paint, sheet.path, center, size, 0.0f, whole, tints [ stock::clamp ( sheet.channel, 0, LOOKING_CHANNELS - 1 ) ], false, false, box.zoom >= 1.0f );
+
+}
+
+void workshop::views_viewer_letters ( shell& made, graphics::canvas& paint, const float* room ) {
+
+	const float sizes [ VIEWER_SIZES ] = { 12.0f, 16.0f, 20.0f, 28.0f, 40.0f, 56.0f, 80.0f, 112.0f };
+	looking_sheet& sheet = made.looking;
+	const float* bright = gui::style_color ( made.look, gui::tone::TEXT );
+	const float* soft = gui::style_color ( made.look, gui::tone::TEXT_DIM );
+	float edge = made.look.space * 2.0f;
+	float y = room [ 1 ] + edge + sheet.moved [ 1 ];
+	float tall = edge;
+
+	for ( float size : sizes ) {
+
+		fonts::text_layout line;
+		fonts::text_layout mark;
+		stock::text words = stock::writer ( ).fixed ( static_cast < double > ( size ), 0 ).take ( );
+
+		fonts::layout_text ( sheet.font.face, sheet.sample.get ( ), sheet.sample.size ( ), fonts::text_style { .size = size, .wrap = stock::max ( room [ 2 ] - edge * 2.0f - VIEWER_MARK, size ) }, line );
+		fonts::layout_text ( *made.font, words.get ( ), words.size ( ), fonts::text_style { .size = made.look.text }, mark );
+
+		if ( y + line.height > room [ 1 ] && y < room [ 1 ] + room [ 3 ] ) {
+
+			graphics::canvas_text ( paint, *made.font, made.ui.face, made.look.text, mark, room [ 0 ] + edge, stock::round ( y + line.ascent - mark.ascent ), soft );
+			graphics::canvas_text ( paint, sheet.font.face, sheet.font.id, size, line, room [ 0 ] + edge + VIEWER_MARK, stock::round ( y ), bright );
+
+		}
+
+		y += stock::ceil ( line.height ) + edge;
+		tall += stock::ceil ( line.height ) + edge;
+
+	}
+
+	sheet.moved [ 1 ] = stock::clamp ( sheet.moved [ 1 ], stock::min ( room [ 3 ] - tall, 0.0f ), 0.0f );
+
+}
+
+void workshop::views_viewer_pointer ( shell& made, const float* room ) {
+
+	gui::context& ui = made.ui;
+	looking_sheet& sheet = made.looking;
+	bool over = gui::input_hits ( ui.pointer, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] ) && !gui::nodes_over_block ( ui );
+
+	if ( over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
+
+		ui.wheel_used = true;
+
+		if ( sheet.letters ) {
+
+			sheet.moved [ 1 ] += ui.pointer.wheel * VIEWER_SCROLL;
+
+			return;
+
+		}
+
+		viewer_box box = views_viewer_box ( sheet, room [ 0 ], room [ 1 ], room [ 2 ], room [ 3 ] );
+		float zoom = stock::clamp ( box.zoom * stock::pow ( VIEWER_ZOOM, ui.pointer.wheel ), LOOKING_ZOOM_LEAST, LOOKING_ZOOM_MOST );
+		float grown = zoom / box.zoom;
+
+		sheet.moved [ 0 ] = ( ui.pointer.x - room [ 0 ] - room [ 2 ] * 0.5f ) * ( 1.0f - grown ) + sheet.moved [ 0 ] * grown;
+		sheet.moved [ 1 ] = ( ui.pointer.y - room [ 1 ] - room [ 3 ] * 0.5f ) * ( 1.0f - grown ) + sheet.moved [ 1 ] * grown;
+		sheet.zoom = zoom;
+
+	}
+
+	if ( !ui.pointer.down )
+		sheet.grabbed = false;
+
+	if ( over && ui.pointer.down && !ui.was_down && !sheet.letters )
+		sheet.grabbed = true;
+	else if ( sheet.grabbed ) {
+
+		sheet.moved [ 0 ] += ui.pointer.x - sheet.grab [ 0 ];
+		sheet.moved [ 1 ] += ui.pointer.y - sheet.grab [ 1 ];
+
+	}
+
+	sheet.grab [ 0 ] = ui.pointer.x;
+	sheet.grab [ 1 ] = ui.pointer.y;
+
+}

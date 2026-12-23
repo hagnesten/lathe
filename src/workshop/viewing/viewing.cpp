@@ -34,6 +34,7 @@
 #include "workshop/views/tone/tone.h"
 #include "workshop/views/turned/turned.h"
 #include "workshop/views/tutorial/tutorial.h"
+#include "workshop/views/viewer/viewer.h"
 #include "workshop/views/wave/wave.h"
 #include "workshop/views/wiring/wiring.h"
 
@@ -74,7 +75,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::MATERIAL, "material", "Material", gui::glyph::BUCKET, view_home::MIDDLE, views_material },
 	{ dock_view::GRAPH, "graph", "Material Graph", gui::glyph::SHADER, view_home::MIDDLE, views_graph },
 	{ dock_view::LOG, "log", "Log", gui::glyph::SPEECH, view_home::BELOW, views_log },
-	{ dock_view::PHYSICS, "physics", "Physics", gui::glyph::SPHERE, view_home::BELOW, views_physics }
+	{ dock_view::PHYSICS, "physics", "Physics", gui::glyph::SPHERE, view_home::BELOW, views_physics },
+	{ dock_view::VIEWER, "viewer", "File Viewer", gui::glyph::EYE, view_home::MIDDLE, views_viewer }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

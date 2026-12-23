@@ -265,9 +265,12 @@ void tests::content_double_click_names_the_file ( check& report ) {
 		{ "tmx", "entity_create_map path=" }, { "tmj", "entity_create_map path=" }, { "ldtk", "entity_create_map path=" },
 		{ "wav", "sound_show path=" }, { "ogg", "sound_show path=" }, { "oga", "sound_show path=" }, { "flac", "sound_show path=" }, { "mp3", "sound_show path=" }, { "aif", "sound_show path=" }, { "aiff", "sound_show path=" }, { "aifc", "sound_show path=" },
 		{ "tone", "tone_show path=" }, { "sounds", "sound_try path=" }, { "mid", "sound_try path=" }, { "midi", "sound_try path=" }, { "mod", "sound_try path=" }, { "s3m", "sound_try path=" }, { "xm", "sound_try path=" }, { "it", "sound_try path=" },
+		{ "project", "project_open path=" }, { "png", "content_look path=" }, { "jpg", "content_look path=" }, { "dds", "content_look path=" }, { "tiff", "content_look path=" }, { "ttf", "content_look path=" }, { "otf", "content_look path=" }, { "ttc", "content_look path=" },
+		{ "machine", "machine_edit path=" }, { "rig", "rig_edit path=" }, { "rove", "rove_edit path=" }, { "turned", "turned_open path=" },
+		{ "txt", "code_edit file=" }, { "md", "code_edit file=" }, { "mtl", "code_edit file=" }, { "cube", "code_edit file=" }, { "strings", "code_edit file=" }, { "style", "code_edit file=" }, { "actions", "code_edit file=" }, { "ragdoll", "code_edit file=" }, { "stances", "code_edit file=" }, { "ldtkl", "code_edit file=" }, { "game", "code_edit file=" },
 		{ "material", "material_open path=" }, { "wires", "graph_open path=" }
 	};
-	const char* closed [ ] = { "project", "actions", "workspace", "game", "pattern", "score", "mixer", "txt" };
+	const char* closed [ ] = { "workspace", "pattern", "score", "mixer", "body", "motions", "take" };
 	workshop::action_registry registry;
 	int32_t opening = 0;
 
@@ -293,7 +296,7 @@ void tests::content_double_click_names_the_file ( check& report ) {
 	for ( const content::kind_ending& one : content::kinds_endings )
 		opening += !workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( one.ending ).take ( ) ).empty ( );
 
-	report.same ( opening, 42, "no other picture, model, outfit, sound, font, map, motion or material file opens with one" );
+	report.same ( opening, KINDS_ENDINGS - 1, "every file the game takes opens with one, but for takes, which play on the entity they were recorded from" );
 
 	for ( const char* ending : closed )
 		report.expect ( workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( ending ).take ( ) ).empty ( ), stock::writer ( ).add ( "a ." ).add ( ending ).add ( " file is only picked" ).take ( ).get ( ) );

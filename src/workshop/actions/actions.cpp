@@ -84,6 +84,7 @@
 #include "workshop/scripting/scripting.h"
 #include "workshop/driving/driving.h"
 #include "workshop/mixing/mixing.h"
+#include "workshop/looking/looking.h"
 #include "workshop/toning/toning.h"
 #include "workshop/cutting/cutting.h"
 #include "workshop/trying/trying.h"
@@ -990,6 +991,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	scripting_register ( registry );
 	mixing_register ( registry );
 	toning_register ( registry );
+	looking_register ( registry );
 	cutting_register ( registry );
 	trying_register ( registry );
 	driving_register ( registry );

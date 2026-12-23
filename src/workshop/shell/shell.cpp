@@ -88,6 +88,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.mixing = &made.mixing;
 	at.toning = &made.toning;
 	at.cutting = &made.cutting;
+	at.looking = &made.looking;
 	at.trying = &made.trying;
 	at.surfacing = &made.surfacing;
 	at.graphing = &made.graphing;
@@ -375,6 +376,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	play::play_controls_drop ( made.play );
 	made.toning.path = stock::text ( );
 	made.cutting.path = stock::text ( );
+	looking_clear ( made.looking );
 	play::hearing_stop ( made.trying.hearing );
 	shell_capture ( made, false );
 	content::intake_drop ( made.intake );

@@ -44,6 +44,7 @@
 #include "workshop/mixing/mixing.h"
 #include "workshop/toning/toning.h"
 #include "workshop/cutting/cutting.h"
+#include "workshop/looking/looking.h"
 #include "workshop/trying/trying.h"
 #include "workshop/surfacing/surfacing.h"
 #include "workshop/graphing/graphing.h"
@@ -586,6 +587,7 @@ namespace workshop {
 		profiling_state profiling;
 		toning_sheet toning;
 		cutting_sheet cutting;
+		looking_sheet looking;
 		trying_state trying;
 		content::intake intake;
 		content::check_run checks;

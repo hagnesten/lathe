@@ -4360,6 +4360,9 @@
     <Filter Include="src\tests\lobes_tests">
       <UniqueIdentifier>{CB583E05-5099-820E-FF3F-3BE5DBFBA1CF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\looking_tests">
+      <UniqueIdentifier>{8A2AAC82-EFDF-A1BE-BEC3-24B44B1231CB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\machining_tests">
       <UniqueIdentifier>{9EE81B93-C699-CA7F-DB64-661260F4F7A2}</UniqueIdentifier>
     </Filter>
@@ -5368,6 +5371,9 @@
     <Filter Include="src\workshop\logbook">
       <UniqueIdentifier>{5A5AC71E-A20F-F404-D053-43A171568EE2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\looking">
+      <UniqueIdentifier>{EB06E1A5-35D1-CF4D-603E-C61A2C364DE8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\machining">
       <UniqueIdentifier>{04C311C5-9FB2-0167-66C9-150CA674A6D1}</UniqueIdentifier>
     </Filter>
@@ -5790,6 +5796,9 @@
     </Filter>
     <Filter Include="src\workshop\views\tutorial">
       <UniqueIdentifier>{AF3DA3D9-3EC6-0835-C281-369EFB66B02A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\viewer">
+      <UniqueIdentifier>{732A0116-EECE-9EB8-5573-70B525E130BB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\wave">
       <UniqueIdentifier>{88005C0B-4123-D69E-5FA6-CCC9A639F8A6}</UniqueIdentifier>
@@ -9750,6 +9759,9 @@
     <ClCompile Include="src\tests\lobes_tests\lobes_tests.cpp">
       <Filter>src\tests\lobes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\looking_tests\looking_tests.cpp">
+      <Filter>src\tests\looking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp">
       <Filter>src\tests\machining_tests</Filter>
     </ClCompile>
@@ -10737,6 +10749,9 @@
     <ClCompile Include="src\workshop\logbook\logbook.cpp">
       <Filter>src\workshop\logbook</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\looking\looking.cpp">
+      <Filter>src\workshop\looking</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\machining\machining.cpp">
       <Filter>src\workshop\machining</Filter>
     </ClCompile>
@@ -11150,6 +11165,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp">
       <Filter>src\workshop\views\tutorial</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\viewer\viewer.cpp">
+      <Filter>src\workshop\views\viewer</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wave\wave.cpp">
       <Filter>src\workshop\views\wave</Filter>
@@ -15188,6 +15206,9 @@
     <ClInclude Include="src\tests\lobes_tests\lobes_tests.h">
       <Filter>src\tests\lobes_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\looking_tests\looking_tests.h">
+      <Filter>src\tests\looking_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\machining_tests\machining_tests.h">
       <Filter>src\tests\machining_tests</Filter>
     </ClInclude>
@@ -16181,6 +16202,9 @@
     <ClInclude Include="src\workshop\logbook\logbook.h">
       <Filter>src\workshop\logbook</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\looking\looking.h">
+      <Filter>src\workshop\looking</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\machining\machining.h">
       <Filter>src\workshop\machining</Filter>
     </ClInclude>
@@ -16597,6 +16621,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h">
       <Filter>src\workshop\views\tutorial</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\viewer\viewer.h">
+      <Filter>src\workshop\views\viewer</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\wave\wave.h">
       <Filter>src\workshop\views\wave</Filter>
