@@ -40,6 +40,10 @@ namespace tests {
 
 	void a_voice_carries_as_far_as_the_project_says ( check& report );
 
+	void a_server_cannot_open_a_voice_for_every_number ( check& report );
+
+	void voices_that_fall_silent_make_room ( check& report );
+
 	void talking_tests ( suite& into );
 
 }

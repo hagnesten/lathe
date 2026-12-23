@@ -19,6 +19,7 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "level_rate", "Level rate", "Most kilobytes a second a joining player is sent of a level it does not have", 8.0, 100000.0, true, &session_rules::level_rate },
 	{ "voice_rate", "Voice rate", "Kilobits a second of a player who talks, 0 for no voices", 0.0, 80.0, true, &session_rules::voice_rate },
 	{ "voice_range", "Voice range", "Meters a voice carries from the player who talks, 0 for everywhere", 0.0, 10000.0, false, &session_rules::voice_range },
+	{ "voices_heard", "Voices heard", "Most players one player hears within ten seconds, and never more than the server has room for", 1.0, 1024.0, true, &session_rules::voices_heard },
 	{ "together", "Run together", "Every player's computer runs the whole game from everyone's input; otherwise the server runs it and sends what changed", 0.0, 1.0, true, &session_rules::together },
 	{ "input_delay", "Input delay", "Ticks a press waits before it acts in a game run together", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::input_delay },
 	{ "guess_most", "Guess most", "Most ticks a game run together goes on without the others' input, 0 to always wait for it", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::guess_most }
@@ -178,7 +179,7 @@ net::speaking_rules net::rules_voice ( const session_rules& with ) {
 
 	int32_t bytes = static_cast < int32_t > ( with.voice_rate * 1000.0 / 8.0 * SPEAKING_FRAME_SECONDS + 0.5 );
 
-	return { bytes > 0 ? stock::max ( bytes, SPEAKING_BYTES_LEAST ) : 0, static_cast < float > ( with.voice_range ) };
+	return { bytes > 0 ? stock::max ( bytes, SPEAKING_BYTES_LEAST ) : 0, static_cast < float > ( with.voice_range ), static_cast < int32_t > ( with.voices_heard ) };
 
 }
 

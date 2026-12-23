@@ -1140,6 +1140,7 @@ void net::server_side_welcome ( server_side& of, int32_t slot ) {
 	message.u64 ( of.random.seed );
 	message.varint ( static_cast < uint64_t > ( server_side_late ( of, slot ) ? of.delayed.tick : of.tick ) );
 	message.varint ( static_cast < uint64_t > ( slot ) );
+	message.varint ( static_cast < uint64_t > ( stock::max ( of.settings.players, 1 ) ) );
 	message.varint ( static_cast < uint64_t > ( of.settings.snapshot_every > 0 ? of.settings.snapshot_every : 1 ) );
 	message.flag ( of.settings.moments.on );
 	message.varint ( static_cast < uint64_t > ( of.settings.moments.most ) );

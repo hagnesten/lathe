@@ -6,7 +6,7 @@
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/client_side/client_side.h"
 
-#define RULES_COUNT 18
+#define RULES_COUNT 19
 #define RULES_WORDS 2
 
 namespace net {
@@ -31,6 +31,7 @@ namespace net {
 		double relay_only = 0.0;
 		double voice_rate = 24.0;
 		double voice_range = 0.0;
+		double voices_heard = 128.0;
 		stock::text feed;
 		stock::text relay;
 

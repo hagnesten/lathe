@@ -26,6 +26,7 @@ namespace net {
 
 		int32_t bytes = 0;
 		float range = 0.0f;
+		int32_t heard = 128;
 
 	};
 

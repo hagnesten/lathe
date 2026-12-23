@@ -403,6 +403,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 | `level_rate` | 4000 | the most kilobytes a second a joining player is sent of a [level](#levels-a-player-does-not-have) it does not have, 8 to 100000 |
 | `voice_rate` | 24 | kilobits a second of a player who [talks](#talking), 0 to 80: 0 lets nobody talk, and less than 9 counts as 9 |
 | `voice_range` | 0 | meters a voice carries, 0 to 10000; 0 is heard by everyone at full volume |
+| `voices_heard` | 128 | the most players one player hears within ten seconds, 1 to 1024, and never more than the players the server takes. Each one who talks takes about 260 KB of the listener's memory, given back after ten seconds of silence |
 | `together` | 0 | 1 has every player's computer [run the whole game](#running-the-game-on-every-computer) from everyone's input; the settings above for snapshots, drawing, rewinding and distance then do nothing |
 | `input_delay` | 2 | ticks a press waits before it acts in such a game, 0 to 32 |
 | `guess_most` | 8 | the most ticks such a game goes on without the others' input, 0 to 32 |

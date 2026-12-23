@@ -36,7 +36,7 @@ namespace play {
 
 	void speakers_mute ( speakers_state& of, int32_t slot, bool on );
 
-	void speakers_hear ( speakers_state& of, int32_t slot, uint32_t number, uint8_t away, const stock::list < uint8_t >& bytes, int64_t now );
+	void speakers_hear ( speakers_state& of, int32_t slot, uint32_t number, uint8_t away, const stock::list < uint8_t >& bytes, int32_t most, int64_t now );
 
 	void speakers_play ( speakers_state& of, sound::mixer& mixer, int32_t bus, int64_t now );
 

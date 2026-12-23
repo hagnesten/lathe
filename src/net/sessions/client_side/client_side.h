@@ -99,6 +99,7 @@ namespace net {
 		bool refused = false;
 		link_end ended = link_end::NONE;
 		int32_t slot = -1;
+		int32_t room = 1;
 		bool watching = false;
 		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 		rights_held rights;

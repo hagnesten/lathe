@@ -221,6 +221,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		uint64_t seed = reader.u64 ( );
 		uint64_t tick = reader.varint ( );
 		uint64_t slot = reader.varint ( );
+		uint64_t room = reader.varint ( );
 		uint64_t every = reader.varint ( );
 		bool stamped = reader.flag ( );
 		uint64_t changes = reader.varint ( );
@@ -230,7 +231,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		uint64_t guesses = reader.varint ( );
 		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 
-		if ( !reader.raw ( ticket, SEATING_TICKET_BYTES ) || !( step > 0.0 ) || step > 10.0 || !( speed >= TIMING_SPEED_LEAST ) || speed > TIMING_SPEED_MOST || slot > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS || delay > FOLLOWING_TICKS_MOST || guesses > FOLLOWING_TICKS_MOST )
+		if ( !reader.raw ( ticket, SEATING_TICKET_BYTES ) || !( step > 0.0 ) || step > 10.0 || !( speed >= TIMING_SPEED_LEAST ) || speed > TIMING_SPEED_MOST || slot > 0xFFFF || room == 0 || room > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS || delay > FOLLOWING_TICKS_MOST || guesses > FOLLOWING_TICKS_MOST )
 			return;
 
 		if ( hash != of.replicas.catalog.hash ) {
@@ -246,6 +247,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		of.step = step;
 		of.speed = speed;
 		of.slot = static_cast < int32_t > ( slot );
+		of.room = static_cast < int32_t > ( room );
 		of.watching = watching;
 		stock::bytes_copy ( of.ticket, ticket, SEATING_TICKET_BYTES );
 		of.snapshot_every = static_cast < int32_t > ( every );

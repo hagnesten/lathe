@@ -22,11 +22,11 @@ void play::speakers_mute ( speakers_state& of, int32_t slot, bool on ) {
 
 }
 
-void play::speakers_hear ( speakers_state& of, int32_t slot, uint32_t number, uint8_t away, const stock::list < uint8_t >& bytes, int64_t now ) {
+void play::speakers_hear ( speakers_state& of, int32_t slot, uint32_t number, uint8_t away, const stock::list < uint8_t >& bytes, int32_t most, int64_t now ) {
 
 	speaker* found = speakers_find ( of, slot );
 
-	if ( of.muted.find ( slot ) >= 0 )
+	if ( of.muted.find ( slot ) >= 0 || ( !found && of.lines.count ( ) >= most ) )
 		return;
 
 	if ( !found ) {

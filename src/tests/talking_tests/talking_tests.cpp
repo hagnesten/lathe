@@ -322,6 +322,70 @@ void tests::a_voice_carries_as_far_as_the_project_says ( check& report ) {
 
 }
 
+void tests::a_server_cannot_open_a_voice_for_every_number ( check& report ) {
+
+	talking_party party;
+	const double heard [ 3 ] = { 128.0, 128.0, 2.0 };
+	net::spoken said;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		party.people [ i ].game.game.rules.players = 5.0;
+		party.people [ i ].game.game.rules.voices_heard = heard [ i ];
+
+	}
+
+	if ( !party.open ( report, 0.0 ) )
+		return;
+
+	match::joined& roomy = *party.people [ 1 ].game.player;
+	match::joined& few = *party.people [ 2 ].game.player;
+	stock::list < play::speaker* >& lines = roomy.play->hearing.speakers.lines;
+
+	report.expect ( lines.empty ( ), "nobody talks, so no voice is held" );
+	said.bytes.push ( 0 );
+
+	for ( int32_t i = 0; i < 1000; i++ ) {
+
+		said.slot = i;
+		roomy.session.spoken_by.push ( said );
+		few.session.spoken_by.push ( said );
+
+	}
+
+	match::voices_play ( roomy, party.now );
+	match::voices_play ( few, party.now );
+	report.same ( lines.count ( ), 5, "of a thousand players named at once, as many are heard as the server has room for" );
+	report.same ( few.play->hearing.speakers.lines.count ( ), 2, "or as many as the project lets a player hear" );
+	said.away = 9;
+	said.slot = 3;
+	roomy.session.spoken_by.push ( said );
+	match::voices_play ( roomy, party.now );
+	report.expect ( lines.count ( ) == 5 && play::speakers_find ( roomy.play->hearing.speakers, 3 )->away == 9, "one who is heard already goes on" );
+
+}
+
+void tests::voices_that_fall_silent_make_room ( check& report ) {
+
+	play::speakers_state* ears = stock::create < play::speakers_state > ( stock::memory_tag::SOUND );
+	sound::mixer* mixer = stock::create < sound::mixer > ( stock::memory_tag::SOUND );
+	stock::list < uint8_t > bytes;
+
+	bytes.push ( 0 );
+
+	for ( int32_t slot = 0; slot < 4; slot++ )
+		play::speakers_hear ( *ears, slot, 1, 0, bytes, 3, slot == 1 ? 1 : 0 );
+
+	report.expect ( ears->lines.count ( ) == 3 && !play::speakers_find ( *ears, 3 ), "a fourth voice waits where three fit" );
+	play::speakers_play ( *ears, *mixer, MIXER_MASTER, SPEAKERS_KEPT + 1 );
+	play::speakers_hear ( *ears, 3, 1, 0, bytes, 3, SPEAKERS_KEPT + 1 );
+	report.expect ( ears->lines.count ( ) == 2 && play::speakers_find ( *ears, 1 ) && play::speakers_find ( *ears, 3 ), "and is heard once the others have been silent for over ten seconds" );
+	play::speakers_stop ( *ears );
+	stock::destroy ( mixer );
+	stock::destroy ( ears );
+
+}
+
 void tests::talking_tests ( suite& into ) {
 
 	into.add ( "a_microphone_at_any_rate_gives_speech_frames", a_microphone_at_any_rate_gives_speech_frames );
@@ -329,5 +393,7 @@ void tests::talking_tests ( suite& into ) {
 	into.add ( "damaged_and_hurried_speech_is_not_passed_on", damaged_and_hurried_speech_is_not_passed_on );
 	into.add ( "players_hear_whom_the_server_lets_them", players_hear_whom_the_server_lets_them );
 	into.add ( "a_voice_carries_as_far_as_the_project_says", a_voice_carries_as_far_as_the_project_says );
+	into.add ( "a_server_cannot_open_a_voice_for_every_number", a_server_cannot_open_a_voice_for_every_number );
+	into.add ( "voices_that_fall_silent_make_room", voices_that_fall_silent_make_room );
 
 }

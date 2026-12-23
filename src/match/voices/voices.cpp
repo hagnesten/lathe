@@ -81,9 +81,10 @@ bool match::voices_send ( voices& of, net::client_side& session, int64_t now ) {
 void match::voices_play ( joined& to, int64_t now ) {
 
 	play::hearing_state& ears = to.play->hearing;
+	int32_t most = stock::min ( to.session.settings.voice.heard, to.session.room );
 
 	for ( const net::spoken& one : to.session.spoken_by )
-		play::speakers_hear ( ears.speakers, one.slot, one.number, one.away, one.bytes, now );
+		play::speakers_hear ( ears.speakers, one.slot, one.number, one.away, one.bytes, most, now );
 
 	to.session.spoken_by.clear ( );
 
