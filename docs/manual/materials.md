@@ -289,6 +289,8 @@ Numbers fit themselves to where they go. One number fills every part of a color 
 
 `deepen` makes bricks and cobbles look carved in as the camera passes: join its `uv` to the pictures that should follow. It looks along 24 steps into the height picture, so steep views of deep carvings show steps, and the outline of the mesh stays as it is.
 
+![A cobbled road in two halves of one material: on the left the stones look painted on, on the right deepen carves them in, so they rise and hide what lies behind them](../media/carved.png)
+
 Materials of other programs come in as graphs too, from [MaterialX documents](importing.md#materialx).
 
 A graph with `input` and `output` nodes can be used in others as one `part` node. The part has an input for each `input` and an output for each `output`, by their names, and changing the file changes every graph that uses it. Parts may be up to eight deep.

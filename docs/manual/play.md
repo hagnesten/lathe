@@ -531,6 +531,8 @@ A camera draws as many pixels as its picture has. Add a `resolution_3d` to its e
 
 Enlarging follows the edges in the picture, so they stay smooth lines instead of steps. With `anti_aliasing` set to `temporal` the missing pixels are gathered over the last frames instead, which brings back lines and pictures too fine for the size drawn, and the size may change without starting afresh; `sharp` then does nothing. Only 3D is drawn smaller: 2D and the interface keep every pixel. `rate` looks at the time of the graphics card alone, so a game held up by its code keeps its picture; a card that cannot measure its time stays at `scale`. The Scene view always draws every pixel, and Stats in the Game view shows the share in use when it is below 1.
 
+![A row of fine railings before white beach huts three times: drawn whole, at half size with bars broken and blurred, and at half size filled in over frames with every bar back](../media/resolution.png)
+
 ### Zones
 
 A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.
@@ -544,6 +546,8 @@ A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy l
 | `order` | 0 | where zones overlap, the higher is laid over the lower |
 
 Every number moves from the camera's value to the zone's by the share of the zone at the camera's place, so walking in fades instead of switching. What cannot be mixed, such as `tone`, changes halfway, and one color table fades out as another takes over. A part the camera does without, such as creases, grows from nothing. The camera keeps its own `anti_aliasing` and `smoothing`. Up to 64 zones may reach one camera at a time. The Scene view does not show zones: look through the camera in the Game view.
+
+![Three bays of a hall built alike: warm outside a zone, halfway at its soft edge, and cold, dim and pale inside it](../media/zones.png)
 
 ### Quality levels
 
