@@ -107,9 +107,23 @@ A `material_3d` on the same entity gives a mesh or model pictures, bumps, glow a
 | `shift` | 0 0 | slides the view sideways and up without turning the camera; 1 is a whole view. Upright lines stay upright, so shift up instead of looking up at a tall house. Also for a wall of screens, one camera each |
 | `view` | 0 0 1 1 | the part of the window the camera fills: left, top, width and height, each from 0 to 1. `0 0 0.5 1` is the left half |
 
-The camera for the whole window with the smallest stable id is drawn first. Cameras that fill only a part are drawn over it by stable id, up to 15 of them, for split screens, maps in a corner and views from behind. Each has its own `post_3d`, exposure and grading, and each draws the scene and the sun's shadow rings around it again.
+The camera for the whole window with the smallest stable id is drawn first. Cameras that fill only a part are drawn over it by stable id, up to 15 of them, for split screens, maps in a corner and views from behind. Each has its own `post_3d`, exposure, grading and [layers](#what-each-camera-draws), and each draws the scene and the sun's shadow rings around it again.
 
 Without perspective, shadow rings are still measured from the camera, so keep it near what it shows. `wide` of `lens_3d` does nothing with `height` or `shift`.
+
+### What each camera draws
+
+![A yard with a map in the corner: only the map shows the colored markers over the player, the crates and the shed, and it leaves out the shed's roof](../media/camera-layers.png)
+
+A camera draws everything unless it has a `camera_layers`, whose `draws` is the set of layers it shows. An entity says which layer it is on with a `view_layer`; without one it is on layer 0. Both work with `camera_3d` and `camera_2d`, for meshes, models, sprites, particles, tile maps, shapes, ropes, cloth, soft bodies and liquids.
+
+A map in the corner of the window takes three steps:
+
+1. Name two layers on the Physics page of the project's settings, say `markers` and `roofs`. These are the project's 32 named layers, the same ones colliders use, but an entity's `view_layer` and its collider's `layer` are set apart from each other.
+2. Give the markers over the player and the places to find a `view_layer` on `markers`, and the roofs one on `roofs`.
+3. Take `markers` out of the main camera's `camera_layers`, and `roofs` out of the map camera's.
+
+What a camera leaves out casts no shadow in its view either, so a roof hidden from the map does not darken the floor under it. Lights shine for every camera; [light layers](#lamps) choose what they light. Children do not take their parent's layer: select them all and set it once. The scene view always shows every layer.
 
 ### Shadows
 

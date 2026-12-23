@@ -590,6 +590,10 @@ Entity, 2D object (`entity_create_2d kind=... [x= y= picture= parent=@...]`) mak
 
 A picture is a file in the game's folder, so it needs an open project.
 
+![Eight placeholder sprites in a 2D scene, each with a color of its own: a square, a rounded square, a circle, a capsule, a triangle, a diamond, a hexagon and a star](../media/placeholders.png)
+
+Entity, Placeholder sprite (`entity_create_placeholder kind=... [x= y= pixels= parent=@...]`) makes a sprite to stand in until the art is ready: `square`, `rounded`, `circle`, `capsule`, `triangle`, `diamond`, `hexagon` or `star`. Each shape is a plain white picture, 256 pixels square, that takes the sprite's `color`. It is kept as `placeholders/<kind>.png` in the game's folder, made the first time and never written again, so painting over the one file changes every sprite that shows it. Undo takes the sprite away and leaves the file. `pixels` from 16 to 2048 makes a file of its own, such as `star-64.png`.
+
 ### Painting tiles
 
 ![Painting Ledge's ground: the brush held in the bar, the brick tile picked in the palette, the map's collision boxes in green](../media/tiles.png)
