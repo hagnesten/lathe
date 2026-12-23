@@ -29,6 +29,13 @@ namespace physics {
 
 	};
 
+	struct tree_walk {
+
+		int32_t stack [ TREE_STACK ];
+		int32_t count = 0;
+
+	};
+
 	void tree_clear ( tree& of );
 
 	int32_t tree_allocate ( tree& of );
@@ -50,6 +57,10 @@ namespace physics {
 	int32_t tree_balance ( tree& of, int32_t a );
 
 	void tree_query ( const tree& of, const bounds& area, stock::list < int32_t >& found );
+
+	void tree_ray_start ( const tree& of, tree_walk& walk );
+
+	int32_t tree_ray_next ( const tree& of, stock::vector3 from, stock::vector3 way, float reach, tree_walk& walk );
 
 	void tree_ray ( const tree& of, stock::vector3 from, stock::vector3 way, float reach, stock::list < int32_t >& found );
 

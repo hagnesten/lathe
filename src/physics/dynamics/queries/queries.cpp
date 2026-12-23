@@ -41,13 +41,16 @@ void physics::queries_take ( query_hit& found, const body& one, int32_t index, c
 
 bool physics::queries_ray ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, query_hit& out ) {
 
-	stock::list < int32_t > found;
+	const tree& bodies = space_tree ( in, filter.frame );
 	stock::vector3 way = to - from;
+	float slack = QUERIES_SLACK * ( 1.0f + 1.0f / stock::max ( stock::length ( way ), QUERIES_SLACK ) );
+	float reach = 1.0f;
+	tree_walk walk;
 
 	out = query_hit ( );
-	tree_ray ( space_tree ( in, filter.frame ), from, way, 1.0f, found );
+	tree_ray_start ( bodies, walk );
 
-	for ( int32_t index : found ) {
+	for ( int32_t index = tree_ray_next ( bodies, from, way, reach, walk ); index != TREE_ABSENT; index = tree_ray_next ( bodies, from, way, reach, walk ) ) {
 
 		if ( !queries_accepts ( in, index, filter ) )
 			continue;
@@ -66,6 +69,9 @@ bool physics::queries_ray ( const space& in, stock::vector3 from, stock::vector3
 					queries_take ( out, one, index, form, hit.fraction, hit.point, hit.normal );
 
 		}
+
+		if ( out.hit )
+			reach = stock::min ( 1.0f, out.fraction + slack );
 
 	}
 

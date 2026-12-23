@@ -8,6 +8,8 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/random/random.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
@@ -764,6 +766,69 @@ void tests::solver_kinematic_platforms_carry_bodies ( check& report ) {
 
 }
 
+void tests::solver_rays_answer_as_if_every_body_were_tried ( check& report ) {
+
+	physics::space world;
+	physics::space_settings settings;
+	physics::query_filter all;
+	stock::random_state dice = stock::random_seeded ( 21 );
+	bool same = true;
+	int32_t met = 0;
+	int32_t shared = 0;
+
+	physics::space_start ( world, settings );
+
+	for ( int32_t i = 0; i < 400; i++ ) {
+
+		physics::body_definition made;
+
+		made.kind = physics::body_kind::STATIC;
+		made.key = static_cast < uint64_t > ( ( i * 151 ) % 400 + 1 );
+		made.position = { static_cast < float > ( stock::random_below ( dice, 12 ) ), static_cast < float > ( stock::random_below ( dice, 12 ) ), static_cast < float > ( stock::random_below ( dice, 12 ) ) };
+		made.collider = i % 4 == 0 ? physics_sphere ( 0.5f ) : i % 4 == 1 ? physics_capsule ( 0.3f, 0.4f ) : physics_box ( 0.5f, 0.5f, 0.5f );
+		physics::space_add_body ( world, made );
+
+	}
+
+	for ( int32_t i = 0; i < 2000; i++ ) {
+
+		stock::vector3 from = { static_cast < float > ( stock::random_below ( dice, 33 ) ) * 0.5f - 2.0f, static_cast < float > ( stock::random_below ( dice, 33 ) ) * 0.5f - 2.0f, -3.0f };
+		stock::vector3 to = from + stock::vector3 { 0.0f, 0.0f, i % 3 == 0 ? 0.005f : 20.0f };
+		physics::query_hit found;
+		physics::query_hit wanted;
+		int32_t equal = 0;
+
+		if ( i % 2 == 0 )
+			to = { stock::random_between ( dice, -2.0f, 14.0f ), stock::random_between ( dice, -2.0f, 14.0f ), stock::random_between ( dice, -2.0f, 14.0f ) };
+
+		if ( i % 5 == 0 )
+			stock::swap ( from, to );
+
+		for ( int32_t b = 0; b < world.bodies.count ( ); b++ ) {
+
+			const physics::body& one = world.bodies [ b ];
+			physics::ray_hit hit;
+
+			if ( !physics::casting_ray ( one.collider, nullptr, one.place, from, to - from, hit ) )
+				continue;
+
+			equal = wanted.hit && hit.fraction == wanted.fraction ? equal + 1 : !wanted.hit || hit.fraction < wanted.fraction ? 0 : equal;
+			physics::queries_take ( wanted, one, b, one.collider, hit.fraction, hit.point, hit.normal );
+
+		}
+
+		physics::queries_ray ( world, from, to, all, found );
+		same = same && found.hit == wanted.hit && found.body == wanted.body && stock::bytes_equal ( &found.fraction, &wanted.fraction, sizeof ( float ) ) && found.point == wanted.point && found.normal == wanted.normal;
+		met += wanted.hit ? 1 : 0;
+		shared += equal > 0 ? 1 : 0;
+
+	}
+
+	report.expect ( same, "a ray gives the same body, distance, point and normal to the bit as trying every body in turn" );
+	report.expect ( met > 500 && met < 2000 && shared > 50, "over rays that meet something, meet nothing, and meet two bodies at one distance" );
+
+}
+
 void tests::solver_queries_respect_layers_and_sensors ( check& report ) {
 
 	physics::space world;
@@ -1130,6 +1195,7 @@ void tests::solver_tests ( suite& into ) {
 	into.add ( "solver_planar_bodies_stay_in_their_plane", solver_planar_bodies_stay_in_their_plane );
 	into.add ( "solver_kinematic_platforms_carry_bodies", solver_kinematic_platforms_carry_bodies );
 	into.add ( "solver_queries_respect_layers_and_sensors", solver_queries_respect_layers_and_sensors );
+	into.add ( "solver_rays_answer_as_if_every_body_were_tried", solver_rays_answer_as_if_every_body_were_tried );
 	into.add ( "solver_same_scene_gives_same_bits", solver_same_scene_gives_same_bits );
 	into.add ( "solver_saved_contacts_resume_the_same_step", solver_saved_contacts_resume_the_same_step );
 	into.add ( "solver_any_number_of_workers_gives_the_same_bits", solver_any_number_of_workers_gives_the_same_bits );

@@ -638,7 +638,7 @@ void tests::sharing_cast ( world::system_context& context ) {
 
 }
 
-void tests::sharing_casts_ten_thousand_rays_a_tick ( check& report ) {
+void tests::sharing_casts_ten_thousand_rays_within_budget ( check& report ) {
 
 	bodies_bench bench;
 	bodies_bench alone;
@@ -716,6 +716,6 @@ void tests::shared_space_tests ( suite& into ) {
 	into.add ( "sharing_follows_a_world_put_back", sharing_follows_a_world_put_back );
 	into.add ( "sharing_follows_parents_and_tiles", sharing_follows_parents_and_tiles );
 	into.add ( "sharing_sees_each_write_of_one_system", sharing_sees_each_write_of_one_system );
-	into.add ( "sharing_casts_ten_thousand_rays_a_tick", sharing_casts_ten_thousand_rays_a_tick );
+	into.add ( "sharing_casts_ten_thousand_rays_within_budget", sharing_casts_ten_thousand_rays_within_budget );
 
 }

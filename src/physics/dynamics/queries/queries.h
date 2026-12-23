@@ -9,6 +9,8 @@
 #include "physics/dynamics/space/space.h"
 #include "physics/dynamics/surfaces/surfaces.h"
 
+#define QUERIES_SLACK 0.01f
+
 namespace physics {
 
 	struct query_filter {

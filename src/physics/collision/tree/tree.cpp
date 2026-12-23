@@ -344,38 +344,51 @@ void physics::tree_query ( const tree& of, const bounds& area, stock::list < int
 
 }
 
-void physics::tree_ray ( const tree& of, stock::vector3 from, stock::vector3 way, float reach, stock::list < int32_t >& found ) {
+void physics::tree_ray_start ( const tree& of, tree_walk& walk ) {
 
-	int32_t stack [ TREE_STACK ];
-	int32_t count = 0;
+	walk.count = 0;
 
-	if ( of.root == TREE_ABSENT )
-		return;
+	if ( of.root != TREE_ABSENT )
+		walk.stack [ walk.count++ ] = of.root;
 
-	stack [ count++ ] = of.root;
+}
 
-	while ( count > 0 ) {
+int32_t physics::tree_ray_next ( const tree& of, stock::vector3 from, stock::vector3 way, float reach, tree_walk& walk ) {
 
-		const tree_node& node = of.nodes [ stack [ --count ] ];
+	while ( walk.count > 0 ) {
+
+		const tree_node& node = of.nodes [ walk.stack [ --walk.count ] ];
 
 		if ( !bounds_ray ( node.box, from, way, reach ) )
 			continue;
 
-		if ( node.height == 0 ) {
+		if ( node.height == 0 )
+			return node.item;
 
-			found.push ( node.item );
-
+		if ( walk.count + 2 > TREE_STACK )
 			continue;
 
-		}
+		const bounds& first = of.nodes [ node.first ].box;
+		const bounds& second = of.nodes [ node.second ].box;
+		bool ahead = stock::dot ( way, second.least + second.most - first.least - first.most ) >= 0.0f;
 
-		if ( count + 2 > TREE_STACK )
-			continue;
-
-		stack [ count++ ] = node.first;
-		stack [ count++ ] = node.second;
+		walk.stack [ walk.count++ ] = ahead ? node.second : node.first;
+		walk.stack [ walk.count++ ] = ahead ? node.first : node.second;
 
 	}
+
+	return TREE_ABSENT;
+
+}
+
+void physics::tree_ray ( const tree& of, stock::vector3 from, stock::vector3 way, float reach, stock::list < int32_t >& found ) {
+
+	tree_walk walk;
+
+	tree_ray_start ( of, walk );
+
+	for ( int32_t item = tree_ray_next ( of, from, way, reach, walk ); item != TREE_ABSENT; item = tree_ray_next ( of, from, way, reach, walk ) )
+		found.push ( item );
 
 }
 

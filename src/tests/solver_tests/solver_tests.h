@@ -52,6 +52,8 @@ namespace tests {
 
 	void solver_queries_respect_layers_and_sensors ( check& report );
 
+	void solver_rays_answer_as_if_every_body_were_tried ( check& report );
+
 	void solver_same_scene_gives_same_bits ( check& report );
 
 	void solver_saved_contacts_resume_the_same_step ( check& report );

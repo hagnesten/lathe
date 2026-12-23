@@ -52,7 +52,7 @@ namespace tests {
 
 	void sharing_sees_each_write_of_one_system ( check& report );
 
-	void sharing_casts_ten_thousand_rays_a_tick ( check& report );
+	void sharing_casts_ten_thousand_rays_within_budget ( check& report );
 
 	void shared_space_tests ( suite& into );
 
