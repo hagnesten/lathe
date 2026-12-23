@@ -38,6 +38,12 @@ namespace world {
 
 	placed_transform transforms_combine ( const placed_transform& parent, const placed_transform& local );
 
+	placed_transform transforms_under ( const placed_transform& parent, const placed_transform& placed );
+
+	void transforms_put ( world& in, entity which, const placed_transform& local );
+
+	bool transforms_attach ( world& in, entity child, entity parent, bool stay );
+
 	int32_t transforms_update ( world& in );
 
 	placed_transform transforms_read ( const world& in, entity which );

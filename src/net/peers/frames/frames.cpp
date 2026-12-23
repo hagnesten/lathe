@@ -327,6 +327,7 @@ void net::frames_apply ( const peer_frame& one, const net_catalog& catalog, worl
 	world::query_walk walk;
 	world::query_chunk chunk;
 
+	played.resting = true;
 	world::query_add ( played, in.types.net_entity, world::query_access::READ );
 	world::query_add ( played, in.types.net_input, world::query_access::WRITE );
 

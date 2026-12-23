@@ -438,6 +438,9 @@ bool play::sharing_belongs ( const world::world& in, world::entity one, bool fla
 	int32_t body = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
 	int32_t collider = flat ? in.types.collider_2d : in.types.collider_3d;
 
+	if ( world::world_has ( in, one, in.types.resting ) )
+		return false;
+
 	if ( !( body >= 0 && world::world_has ( in, one, body ) ) && !( collider >= 0 && world::world_has ( in, one, collider ) ) )
 		return false;
 

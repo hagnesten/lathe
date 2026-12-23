@@ -133,6 +133,8 @@ namespace world {
 
 	bool world_has ( const world& in, entity which, int32_t type );
 
+	bool world_rests ( const world& in, const table& rows );
+
 	const uint8_t* world_read ( const world& in, entity which, int32_t type );
 
 	uint8_t* world_write ( world& in, entity which, int32_t type );

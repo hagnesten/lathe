@@ -6,7 +6,16 @@
 
 bool net::spawn_skipped ( const world::type_registry& types, int32_t type ) {
 
-	return type == types.parent || type == types.children || type == types.scene_entry || type == types.pattern_member || type == types.world_transform;
+	return type == types.parent || type == types.children || type == types.scene_entry || type == types.pattern_member || type == types.world_transform || type == types.resting;
+
+}
+
+int32_t net::spawn_sent ( const world::type_registry& types, int32_t type ) {
+
+	if ( type == types.resting )
+		return types.switched_off;
+
+	return type == types.switched_off || spawn_skipped ( types, type ) || !world::types_at ( types, type ) ? TYPES_NONE : type;
 
 }
 
@@ -30,7 +39,7 @@ void net::spawn_write ( const world::world& in, world::entity which, uint32_t ne
 	int32_t count = 0;
 
 	for ( const world::table_column& column : rows.columns )
-		if ( !spawn_skipped ( in.types, column.type ) && world::types_at ( in.types, column.type ) )
+		if ( spawn_sent ( in.types, column.type ) != TYPES_NONE )
 			count++;
 
 	out.varint ( static_cast < uint64_t > ( count ) );
@@ -40,9 +49,9 @@ void net::spawn_write ( const world::world& in, world::entity which, uint32_t ne
 	for ( int32_t c = 0; c < rows.columns.count ( ); c++ ) {
 
 		const world::table_column& column = rows.columns [ c ];
-		const world::type_record* record = world::types_at ( in.types, column.type );
+		const world::type_record* record = world::types_at ( in.types, spawn_sent ( in.types, column.type ) );
 
-		if ( spawn_skipped ( in.types, column.type ) || !record )
+		if ( !record )
 			continue;
 
 		out.varint ( static_cast < uint64_t > ( record->name.size ( ) ) );

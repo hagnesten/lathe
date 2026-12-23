@@ -55,6 +55,7 @@ void net::publisher_scan ( publisher& of, world::world& in ) {
 	world::query_chunk chunk;
 	stock::list < world::entity > fresh;
 
+	all.resting = true;
 	world::query_add ( all, of.catalog.net_entity, world::query_access::READ );
 
 	while ( world::query_next ( in, all, walk, chunk ) ) {
@@ -322,11 +323,13 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 			continue;
 
 		bool relevant = publisher_relevant ( of, row, seen, known.spawned );
+		bool resting = world::world_has ( in, one.local, in.types.resting );
 
 		if ( relevant && !known.spawned ) {
 
 			known = viewer_entity ( );
 			known.spawned = true;
+			known.resting = resting;
 			known.epoch = of.snapshot;
 
 			outgoing made;
@@ -351,6 +354,19 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 			of.reliable.push ( stock::move ( gone ) );
 			known.spawned = false;
 			seen.despawned++;
+
+		} else if ( known.spawned && known.resting != resting ) {
+
+			outgoing turned;
+			stock::pack_writer message;
+
+			message.u8 ( MESSAGES_TURNED );
+			message.varint ( one.net );
+			message.u8 ( resting ? 0 : 1 );
+			turned.slot = slot;
+			turned.bytes = stock::move ( message.bytes );
+			of.reliable.push ( stock::move ( turned ) );
+			known.resting = resting;
 
 		}
 

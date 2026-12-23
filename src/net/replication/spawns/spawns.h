@@ -11,6 +11,8 @@ namespace net {
 
 	bool spawn_skipped ( const world::type_registry& types, int32_t type );
 
+	int32_t spawn_sent ( const world::type_registry& types, int32_t type );
+
 	void spawn_write ( const world::world& in, world::entity which, uint32_t net, int32_t owner, const id_map& ids, stock::pack_writer& out );
 
 	bool spawn_read ( stock::pack_reader& in, world::world& into, const id_map& ids, uint32_t& net, int32_t& owner, world::entity& made );

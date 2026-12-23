@@ -75,6 +75,8 @@ namespace net {
 
 	bool mirror_despawn ( mirror& of, world::world& in, const uint8_t* bytes, int32_t size );
 
+	bool mirror_turn ( mirror& of, world::world& in, const uint8_t* bytes, int32_t size );
+
 	bool mirror_note ( mirror& of, uint32_t snapshot );
 
 	bool mirror_seen ( const mirror& of, uint32_t snapshot );

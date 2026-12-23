@@ -1,6 +1,8 @@
 #include "world/links/transforms/transforms.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/cells/cells.h"
 #include "world/queries/queries.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/vectors/vectors.h"
 
@@ -118,6 +120,63 @@ world::placed_transform world::transforms_combine ( const placed_transform& pare
 
 }
 
+world::placed_transform world::transforms_under ( const placed_transform& parent, const placed_transform& placed ) {
+
+	placed_transform made;
+	stock::quaternion back = stock::conjugate ( stock::normalize ( parent.rotation ) );
+	stock::vector3 size = { parent.scale.x != 0.0f ? parent.scale.x : 1.0f, parent.scale.y != 0.0f ? parent.scale.y : 1.0f, parent.scale.z != 0.0f ? parent.scale.z : 1.0f };
+	stock::vector3 from = stock::rotate ( back, stock::rough ( placed.position - parent.position ) );
+
+	made.position = stock::precise ( stock::vector3 { from.x / size.x, from.y / size.y, from.z / size.z } );
+	made.rotation = stock::normalize ( back * placed.rotation );
+	made.scale = { placed.scale.x / size.x, placed.scale.y / size.y, placed.scale.z / size.z };
+
+	return made;
+
+}
+
+void world::transforms_put ( world& in, entity which, const placed_transform& local ) {
+
+	bool flat = world_has ( in, which, in.types.position_2d );
+	bool turned = stock::abs ( local.rotation.x ) + stock::abs ( local.rotation.y ) + stock::abs ( local.rotation.z ) > 0.000001f;
+	bool sized = stock::abs ( local.scale.x - 1.0f ) + stock::abs ( local.scale.y - 1.0f ) + stock::abs ( local.scale.z - 1.0f ) > 0.000001f;
+	int32_t rotation = flat ? in.types.rotation_2d : in.types.rotation;
+	int32_t scale = flat ? in.types.scale_2d : in.types.scale;
+
+	if ( flat )
+		cells_put ( in, which, in.types.position_2d, lathe::vector2d { local.position.x, local.position.y } );
+	else
+		cells_put ( in, which, in.types.position, local.position );
+
+	if ( ( turned || world_has ( in, which, rotation ) ) && flat )
+		cells_put ( in, which, rotation, 2.0f * stock::atan2 ( local.rotation.z, local.rotation.w ) );
+	else if ( turned || world_has ( in, which, rotation ) )
+		cells_put ( in, which, rotation, local.rotation );
+
+	if ( ( sized || world_has ( in, which, scale ) ) && flat )
+		cells_put ( in, which, scale, lathe::vector2 { local.scale.x, local.scale.y } );
+	else if ( sized || world_has ( in, which, scale ) )
+		cells_put ( in, which, scale, local.scale );
+
+}
+
+bool world::transforms_attach ( world& in, entity child, entity parent, bool stay ) {
+
+	placed_transform stood = transforms_world ( in, child );
+	const entity* beside = nullptr;
+	int32_t count = parent.valid ( ) ? hierarchy_children ( in, parent, beside ) : 0;
+	int32_t order = count > 0 ? hierarchy_order ( in, beside [ count - 1 ] ) + 1 : 0;
+
+	if ( !hierarchy_set_parent ( in, child, parent, order ) )
+		return false;
+
+	if ( stay && transforms_placed ( in, child ) )
+		transforms_put ( in, child, transforms_under ( parent.valid ( ) ? transforms_world ( in, parent ) : placed_transform ( ), stood ) );
+
+	return true;
+
+}
+
 int32_t world::transforms_update ( world& in ) {
 
 	stock::list < entity > placed;
@@ -129,6 +188,7 @@ int32_t world::transforms_update ( world& in ) {
 		query_walk walk;
 		query_chunk chunk;
 
+		all.resting = true;
 		query_add ( all, kind, query_access::READ );
 
 		while ( query_next ( in, all, walk, chunk ) )

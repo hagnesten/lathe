@@ -78,7 +78,7 @@ world::entity play::flatten_find ( const world::world& in ) {
 
 	for ( const world::table& rows : in.tables ) {
 
-		if ( rows.rows == 0 || world::table_column_of ( rows, in.types.flatten_3d ) == TABLE_NO_COLUMN )
+		if ( rows.rows == 0 || world::table_column_of ( rows, in.types.flatten_3d ) == TABLE_NO_COLUMN || world::world_rests ( in, rows ) )
 			continue;
 
 		for ( int32_t c = 0; c < rows.chunks.count ( ); c++ ) {

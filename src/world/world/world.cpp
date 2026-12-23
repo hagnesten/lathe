@@ -1,6 +1,7 @@
 #include "world/world/world.h"
 #include "world/rosters/rosters.h"
 #include "world/patterns/patterns.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
@@ -187,6 +188,9 @@ world::entity world::world_create_with ( world& into, const int32_t* types, int3
 	slot->chunk = chunk;
 	slot->row = row;
 
+	if ( world_has ( into, made, into.types.switched_off ) )
+		hierarchy_rest ( into, made );
+
 	return made;
 
 }
@@ -307,6 +311,9 @@ uint8_t* world::world_add ( world& in, entity which, int32_t type ) {
 		if ( target < 0 || !world_move ( in, which, target ) )
 			return nullptr;
 
+		if ( type == in.types.switched_off )
+			hierarchy_rest ( in, which );
+
 	}
 
 	return world_write ( in, which, type );
@@ -338,7 +345,13 @@ bool world::world_remove ( world& in, entity which, int32_t type ) {
 
 	int32_t target = world_table_for ( in, wanted, used );
 
-	return target >= 0 && world_move ( in, which, target );
+	if ( target < 0 || !world_move ( in, which, target ) )
+		return false;
+
+	if ( type == in.types.switched_off )
+		hierarchy_rest ( in, which );
+
+	return true;
 
 }
 
@@ -347,6 +360,12 @@ bool world::world_has ( const world& in, entity which, int32_t type ) {
 	const entity_slot* slot = entities_slot ( in.entities, which );
 
 	return slot && table_column_of ( in.tables [ slot->table ], type ) != TABLE_NO_COLUMN;
+
+}
+
+bool world::world_rests ( const world& in, const table& rows ) {
+
+	return table_column_of ( rows, in.types.resting ) != TABLE_NO_COLUMN;
 
 }
 

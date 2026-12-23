@@ -1,8 +1,10 @@
 #include "tests/modules_tests/modules_tests.h"
+#include "world/cells/cells.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 
 constinit tests::module_ids tests::module_known;
+constinit tests::module_kin tests::module_relations;
 
 template < >
 int32_t lathe::id_of < tests::module_mover > ( ) {
@@ -365,11 +367,91 @@ void tests::modules_step_over_sprites_and_particles ( check& report ) {
 
 }
 
+void tests::module_relate ( lathe::context& at ) {
+
+	module_kin& now = module_relations;
+	lathe::family kin { &at };
+	lathe::commands make { &at };
+
+	now.above = kin.parent ( now.crate );
+	now.top = kin.top ( now.crate );
+	now.stands = kin.where ( now.crate ).position.x;
+	now.children = 0;
+
+	for ( const lathe::entity& child : kin.children ( now.cart ) )
+		now.children += child == now.crate;
+
+	switch ( now.step++ ) {
+
+		case 0:
+
+			make.attach ( now.crate, now.cart );
+
+			break;
+
+		case 1:
+
+			make.turn_off ( now.cart );
+
+			break;
+
+		case 2:
+
+			make.turn_on ( now.cart );
+			make.detach ( now.crate );
+
+			break;
+
+	}
+
+}
+
+void tests::modules_attach_and_turn_off_through_the_sdk ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::module_host host;
+	lathe::registry into;
+	lathe::system_info info;
+
+	world::world_start ( game );
+	code::module_host_start ( host, game, plan );
+	into.calls = &host.calls;
+	into.self = &host;
+	info.name = "module_relate";
+	info.when = lathe::phase::TICK;
+	info.run = module_relate;
+
+	if ( !report.expect ( host.calls.system_add ( &into, &info ) >= 0, "a system that relates entities registers" ) )
+		return;
+
+	world::entity cart = world::world_create ( game );
+	world::entity crate = world::world_create ( game );
+	module_kin& seen = module_relations;
+
+	world::cells_put ( game, cart, game.types.position, lathe::position { { 10.0, 0.0, 0.0 } } );
+	world::cells_put ( game, crate, game.types.position, lathe::position { { 13.0, 0.0, 0.0 } } );
+	seen = module_kin ( );
+	seen.cart = { cart.index, cart.generation };
+	seen.crate = { crate.index, crate.generation };
+	world::schedule_tick ( plan, game, nullptr );
+	report.expect ( !seen.above.valid ( ) && seen.top == seen.crate && seen.children == 0, "at first the crate stands alone" );
+	world::schedule_tick ( plan, game, nullptr );
+	report.expect ( seen.above == seen.cart && seen.top == seen.cart && seen.children == 1 && seen.stands == 13.0, "a tick later it hangs on the cart, where it stood" );
+	report.expect ( world::world_has ( game, crate, game.types.resting ), "turning the cart off rests the crate too" );
+	world::schedule_tick ( plan, game, nullptr );
+	world::schedule_tick ( plan, game, nullptr );
+	report.expect ( !world::world_has ( game, cart, game.types.resting ) && !world::world_has ( game, crate, game.types.resting ), "turning it on wakes both" );
+	report.expect ( !seen.above.valid ( ) && seen.children == 0 && seen.stands == 13.0, "and the crate is let go where it stood" );
+
+}
+
 void tests::modules_tests ( suite& into ) {
 
 	into.add ( "modules_register_types_and_systems", modules_register_types_and_systems );
 	into.add ( "modules_run_systems_through_the_sdk", modules_run_systems_through_the_sdk );
 	into.add ( "modules_hold_entities_beside_small_fields", modules_hold_entities_beside_small_fields );
 	into.add ( "modules_step_over_sprites_and_particles", modules_step_over_sprites_and_particles );
+	into.add ( "modules_attach_and_turn_off_through_the_sdk", modules_attach_and_turn_off_through_the_sdk );
 
 }

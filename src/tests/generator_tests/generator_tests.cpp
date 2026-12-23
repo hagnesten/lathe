@@ -310,6 +310,8 @@ void tests::generator_reads_rays_as_physics_reads ( check& report ) {
 
 	code::emit_glue ( made, 0, glue );
 	report.expect ( stock::text ( glue.get ( ) ).find ( "part_1.at = &at;" ) >= 0, "the glue hands the rays the system's context" );
+	report.expect ( generator_refuses ( generator_header ( ), "[[lathe::system ( tick, parallel )]] void f ( lathe::query < lathe::position& > q, lathe::family kin ) { }", "moves things" ), "a system split across cores cannot read where others are while it moves them" );
+	report.expect ( !generator_refuses ( generator_header ( ), "[[lathe::system ( tick, parallel )]] void f ( lathe::query < const lathe::position& > q, lathe::family kin ) { }", "" ), "but may while it moves nothing" );
 
 }
 

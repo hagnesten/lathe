@@ -27,6 +27,8 @@ namespace world {
 
 	bool hierarchy_set_parent ( world& in, entity child, entity parent, int32_t order );
 
+	void hierarchy_rest ( world& in, entity root );
+
 	int32_t hierarchy_children ( const world& in, entity parent, const entity*& out );
 
 	bool hierarchy_destroy ( world& in, entity which );

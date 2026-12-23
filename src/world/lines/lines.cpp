@@ -12,7 +12,7 @@ bool world::scene_saved ( const world& in, int32_t type ) {
 
 	const type_record* record = types_at ( in.types, type );
 
-	return record && ( record->role == type_role::COMPONENT || record->role == type_role::TAG ) && record->clock == type_clock::TICK && type != in.types.children && type != in.types.scene_entry;
+	return record && ( record->role == type_role::COMPONENT || record->role == type_role::TAG ) && record->clock == type_clock::TICK && type != in.types.children && type != in.types.scene_entry && type != in.types.resting;
 
 }
 

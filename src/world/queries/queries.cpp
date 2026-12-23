@@ -38,7 +38,9 @@ void world::query_keep ( world& in, query& of, uint64_t key ) {
 
 }
 
-bool world::query_matches ( const table& rows, const query& of ) {
+bool world::query_matches ( const world& in, const table& rows, const query& of ) {
+
+	bool resting = of.resting;
 
 	for ( const query_term& term : of.terms ) {
 
@@ -47,9 +49,11 @@ bool world::query_matches ( const table& rows, const query& of ) {
 		if ( held == ( term.access == query_access::WITHOUT ) )
 			return false;
 
+		resting = resting || term.type == in.types.resting || term.type == in.types.switched_off;
+
 	}
 
-	return true;
+	return resting || !world_rests ( in, rows );
 
 }
 
@@ -64,7 +68,7 @@ void world::query_update ( const world& in, query& of ) {
 	}
 
 	for ( ; of.tables_seen < in.tables.count ( ); of.tables_seen++ )
-		if ( query_matches ( in.tables [ of.tables_seen ], of ) )
+		if ( query_matches ( in, in.tables [ of.tables_seen ], of ) )
 			of.tables.push ( of.tables_seen );
 
 }
@@ -152,7 +156,7 @@ bool world::query_each ( world& in, int32_t type, query_walk& walk, query_chunk&
 
 		table& rows = in.tables [ walk.table_at ];
 
-		if ( rows.rows == 0 || table_column_of ( rows, type ) == TABLE_NO_COLUMN )
+		if ( rows.rows == 0 || table_column_of ( rows, type ) == TABLE_NO_COLUMN || world_rests ( in, rows ) )
 			continue;
 
 		while ( walk.chunk_at < rows.chunks.count ( ) ) {

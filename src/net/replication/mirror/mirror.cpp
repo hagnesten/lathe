@@ -18,6 +18,7 @@ void net::mirror_start ( mirror& of, world::world& in ) {
 	world::query_chunk chunk;
 	stock::list < world::entity > authored;
 
+	all.resting = true;
 	world::query_add ( all, of.catalog.net_entity, world::query_access::READ );
 
 	while ( world::query_next ( in, all, walk, chunk ) )
@@ -42,6 +43,9 @@ bool net::mirror_take ( mirror& of, world::world& in, const uint8_t* bytes, int3
 
 	if ( bytes [ 0 ] == MESSAGES_DESPAWN )
 		return mirror_despawn ( of, in, bytes, size );
+
+	if ( bytes [ 0 ] == MESSAGES_TURNED )
+		return mirror_turn ( of, in, bytes, size );
 
 	return false;
 
@@ -261,6 +265,37 @@ bool net::mirror_despawn ( mirror& of, world::world& in, const uint8_t* bytes, i
 
 	mirror_forget ( of, in, static_cast < uint32_t > ( net ) );
 	of.despawns++;
+
+	return true;
+
+}
+
+bool net::mirror_turn ( mirror& of, world::world& in, const uint8_t* bytes, int32_t size ) {
+
+	stock::pack_reader reader ( bytes, size );
+
+	reader.u8 ( );
+
+	uint64_t net = reader.varint ( );
+	uint8_t on = reader.u8 ( );
+
+	if ( reader.failed || net == 0 || net > 0xFFFFFFFFull || on > 1 ) {
+
+		of.broken++;
+
+		return false;
+
+	}
+
+	mirrored* known = mirror_find ( of, static_cast < uint32_t > ( net ), false );
+
+	if ( !known || !known->spawned )
+		return false;
+
+	if ( on == 1 )
+		world::world_remove ( in, known->local, in.types.switched_off );
+	else
+		world::world_add ( in, known->local, in.types.switched_off );
 
 	return true;
 

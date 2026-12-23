@@ -421,6 +421,14 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 	}
 
+	if ( bytes [ 0 ] == MESSAGES_TURNED ) {
+
+		mirror_take ( of.replicas, *of.in, bytes.data ( ), bytes.count ( ) );
+
+		return;
+
+	}
+
 	if ( bytes [ 0 ] == MESSAGES_SNAPSHOT ) {
 
 		uint32_t before = of.replicas.newest;

@@ -81,7 +81,7 @@ void play::moving_gather ( const world::world& in, int32_t type, stock::list < w
 
 	for ( const world::table& rows : in.tables ) {
 
-		if ( rows.rows == 0 || world::table_column_of ( rows, type ) == TABLE_NO_COLUMN )
+		if ( rows.rows == 0 || world::table_column_of ( rows, type ) == TABLE_NO_COLUMN || world::world_rests ( in, rows ) )
 			continue;
 
 		for ( int32_t c = 0; c < rows.chunks.count ( ); c++ )

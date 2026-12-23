@@ -13,6 +13,7 @@ namespace world {
 		CREATE,
 		PLACE,
 		DESTROY,
+		ATTACH,
 		ADD,
 		REMOVE,
 		SET,
@@ -24,6 +25,8 @@ namespace world {
 
 		command_kind kind = command_kind::CREATE;
 		entity target;
+		entity other;
+		bool stay = false;
 		int32_t type = TYPES_NONE;
 		int32_t data_from = 0;
 		int32_t data_size = 0;
@@ -65,6 +68,8 @@ namespace world {
 
 	entity commands_place ( command_list& into, uint64_t pattern );
 
+	void commands_attach ( command_list& into, entity child, entity parent, bool stay );
+
 	void commands_destroy ( command_list& into, entity which );
 
 	void commands_add ( command_list& into, entity which, int32_t type, const void* bytes = nullptr, int32_t size = 0 );
@@ -76,6 +81,8 @@ namespace world {
 	void commands_emit ( command_list& into, int32_t type, const void* bytes, int32_t size );
 
 	bool commands_fresh ( entity which );
+
+	entity commands_made ( const stock::list < entity >& created, entity which );
 
 	void commands_apply ( world& in, command_list* const* lists, int32_t count );
 

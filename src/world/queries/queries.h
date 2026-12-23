@@ -34,6 +34,7 @@ namespace world {
 		uint64_t edition = 0;
 		uint64_t last_run = 0;
 		int32_t look = QUERY_LOOK_NONE;
+		bool resting = false;
 
 	};
 
@@ -58,7 +59,7 @@ namespace world {
 
 	void query_keep ( world& in, query& of, uint64_t key );
 
-	bool query_matches ( const table& rows, const query& of );
+	bool query_matches ( const world& in, const table& rows, const query& of );
 
 	void query_update ( const world& in, query& of );
 

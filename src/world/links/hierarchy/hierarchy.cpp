@@ -136,6 +136,7 @@ bool world::hierarchy_list ( world& in, entity parent, entity child, int32_t ord
 
 	stock::bytes_move ( bytes + ( at + 1 ) * 8, bytes + at * 8, static_cast < int64_t > ( count - at ) * 8 );
 	stock::bytes_copy ( bytes + at * 8, &child, 8 );
+	hierarchy_rest ( in, child );
 
 	return true;
 
@@ -154,6 +155,7 @@ bool world::hierarchy_set_parent ( world& in, entity child, entity parent, int32
 	if ( !parent.valid ( ) ) {
 
 		world_remove ( in, child, in.types.parent );
+		hierarchy_rest ( in, child );
 
 		return true;
 
@@ -167,6 +169,39 @@ bool world::hierarchy_set_parent ( world& in, entity child, entity parent, int32
 	stock::bytes_copy ( cell, &link, sizeof ( parent_link ) );
 
 	return hierarchy_list ( in, parent, child, order );
+
+}
+
+void world::hierarchy_rest ( world& in, entity root ) {
+
+	stock::list < entity > waiting;
+
+	waiting.push ( root );
+
+	for ( int32_t at = 0; at < waiting.count ( ); at++ ) {
+
+		entity one = waiting [ at ];
+
+		if ( !entities_alive ( in.entities, one ) )
+			continue;
+
+		entity above = hierarchy_parent ( in, one );
+		bool rests = world_has ( in, one, in.types.switched_off ) || ( above.valid ( ) && world_has ( in, above, in.types.resting ) );
+
+		if ( rests == world_has ( in, one, in.types.resting ) )
+			continue;
+
+		if ( rests )
+			world_add ( in, one, in.types.resting );
+		else
+			world_remove ( in, one, in.types.resting );
+
+		const entity* children = nullptr;
+		int32_t count = hierarchy_children ( in, one, children );
+
+		waiting.add ( children, count );
+
+	}
 
 }
 
@@ -203,6 +238,9 @@ int32_t world::hierarchy_destroy_tree ( world& in, entity root ) {
 
 	if ( !entities_alive ( in.entities, root ) )
 		return 0;
+
+	if ( !world_has ( in, root, in.types.children ) && !world_has ( in, root, in.types.parent ) )
+		return world_destroy ( in, root ) ? 1 : 0;
 
 	stock::list < entity > found;
 

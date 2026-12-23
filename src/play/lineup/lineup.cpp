@@ -95,6 +95,9 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 	const world::table& rows = in.tables [ index ];
 	lineup_table& mine = state.tables [ index ];
 
+	if ( !mine.known && world::world_rests ( in, rows ) )
+		mine.known = true;
+
 	if ( !mine.known ) {
 
 		const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d };

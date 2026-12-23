@@ -58,6 +58,7 @@ namespace net {
 	struct viewer_entity {
 
 		bool spawned = false;
+		bool resting = false;
 		uint32_t baseline = 0;
 		uint32_t epoch = 0;
 		double waiting = 0.0;

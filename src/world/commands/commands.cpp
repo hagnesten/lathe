@@ -1,6 +1,8 @@
 #include "world/commands/commands.h"
 #include "world/events/events.h"
 #include "world/patterns/patterns.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/links/transforms/transforms.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -64,6 +66,15 @@ world::entity world::commands_place ( command_list& into, uint64_t pattern ) {
 
 }
 
+void world::commands_attach ( command_list& into, entity child, entity parent, bool stay ) {
+
+	command& made = commands_push ( into, command_kind::ATTACH, child, TYPES_NONE );
+
+	made.other = parent;
+	made.stay = stay;
+
+}
+
 void world::commands_destroy ( command_list& into, entity which ) {
 
 	commands_push ( into, command_kind::DESTROY, which, TYPES_NONE );
@@ -103,6 +114,15 @@ void world::commands_emit ( command_list& into, int32_t type, const void* bytes,
 bool world::commands_fresh ( entity which ) {
 
 	return which.generation == COMMANDS_FRESH;
+
+}
+
+world::entity world::commands_made ( const stock::list < entity >& created, entity which ) {
+
+	if ( !commands_fresh ( which ) )
+		return which;
+
+	return which.index < static_cast < uint32_t > ( created.count ( ) ) ? created [ static_cast < int32_t > ( which.index ) ] : entity ( );
 
 }
 
@@ -166,8 +186,8 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 		entity target = one.target;
 		const uint8_t* bytes = one.data_size > 0 ? list.data.data ( ) + one.data_from : nullptr;
 
-		if ( one.kind != command_kind::CREATE && one.kind != command_kind::PLACE && commands_fresh ( target ) )
-			target = target.index < static_cast < uint32_t > ( created [ at.list ].count ( ) ) ? created [ at.list ] [ static_cast < int32_t > ( target.index ) ] : entity ( );
+		if ( one.kind != command_kind::CREATE && one.kind != command_kind::PLACE )
+			target = commands_made ( created [ at.list ], target );
 
 		switch ( one.kind ) {
 
@@ -190,9 +210,20 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 			case command_kind::DESTROY:
 
-				world_destroy ( in, target );
+				hierarchy_destroy_tree ( in, target );
 
 				break;
+
+			case command_kind::ATTACH: {
+
+				entity parent = commands_made ( created [ at.list ], one.other );
+
+				if ( parent.valid ( ) || !one.other.valid ( ) )
+					transforms_attach ( in, target, parent, one.stay );
+
+				break;
+
+			}
 
 			case command_kind::ADD:
 			case command_kind::SET: {
@@ -243,6 +274,9 @@ void world::commands_join ( command_list& into, command_list& from ) {
 
 		if ( commands_fresh ( moved.target ) )
 			moved.target.index += into.fresh;
+
+		if ( commands_fresh ( moved.other ) )
+			moved.other.index += into.fresh;
 
 		into.commands.push ( moved );
 

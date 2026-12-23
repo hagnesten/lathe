@@ -651,6 +651,21 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					}
 
+				} else if ( kind.name == "lathe::family" ) {
+
+					const char* touched [ 8 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::parent", "lathe::children" };
+
+					given.kind = parameter_kind::FAMILY;
+
+					for ( const char* name : touched ) {
+
+						int32_t type = model_find_type ( out, stock::text ( name ), one.space );
+
+						if ( type != MODEL_NONE )
+							given.terms.push ( model_term { type, false } );
+
+					}
+
 				} else if ( kind.name == "lathe::random" ) {
 
 					const char* touched [ 3 ] = { "lathe::random_settings", "lathe::tick", "lathe::net_entity" };
@@ -979,6 +994,18 @@ bool code::model_takes ( const model_system& of, bool ( *kind ) ( parameter_kind
 
 }
 
+bool code::model_moves ( const model_system& of, const model_parameter& seen ) {
+
+	for ( const model_parameter& given : of.parameters )
+		for ( const model_term& term : given.terms )
+			for ( const model_term& read : seen.terms )
+				if ( term.write && term.type == read.type )
+					return true;
+
+	return false;
+
+}
+
 bool code::model_splits ( const model& in, const model_system& of, stock::writer& why ) {
 
 	const model_parameter* first = nullptr;
@@ -998,6 +1025,14 @@ bool code::model_splits ( const model& in, const model_system& of, stock::writer
 		if ( ordered || given.kind == parameter_kind::RESOURCE_WRITE ) {
 
 			why.add ( " is split across cores, so it cannot " ).add ( ordered ? "use " : "write " ).add ( ordered ? given.type_text : in.types [ given.type ].name );
+
+			return false;
+
+		}
+
+		if ( given.kind == parameter_kind::FAMILY && model_moves ( of, given ) ) {
+
+			why.add ( " is split across cores and moves things, so it cannot use lathe::family, which reads where they are" );
 
 			return false;
 

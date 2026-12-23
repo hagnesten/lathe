@@ -6,6 +6,8 @@
 #include "world/assets/assets.h"
 #include "world/rosters/rosters.h"
 #include "world/commands/commands.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/links/transforms/transforms.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
 #include "world/streams/streams.h"
@@ -37,6 +39,10 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.resource = module_resource;
 	host.calls.create = module_create;
 	host.calls.place = module_place;
+	host.calls.turn = module_turn;
+	host.calls.attach = module_attach;
+	host.calls.family_look = module_family_look;
+	host.calls.family_place = module_family_place;
 	host.calls.destroy = module_destroy;
 	host.calls.add = module_add;
 	host.calls.remove = module_remove;
@@ -540,6 +546,63 @@ void code::module_stand ( world::command_list& into, const world::type_registry&
 
 	if ( where.stand == lathe::pattern_stand::AT_TURNED )
 		world::commands_add ( into, which, types.rotation, &where.turned, sizeof ( where.turned ) );
+
+}
+
+void code::module_attach ( lathe::context* at, lathe::entity child, lathe::entity parent, bool stay ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_attach ( *bridge->system->commands, module_entity ( child ), module_entity ( parent ), stay );
+
+}
+
+void code::module_family_look ( lathe::context* at, lathe::entity which, lathe::family_facts* facts ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	const world::entity* children = nullptr;
+
+	if ( !bridge || !facts )
+		return;
+
+	const world::world& in = *bridge->system->in;
+
+	facts->parent = module_entity ( world::hierarchy_parent ( in, module_entity ( which ) ) );
+	facts->count = world::hierarchy_children ( in, module_entity ( which ), children );
+	facts->children = reinterpret_cast < const lathe::entity* > ( children );
+
+}
+
+void code::module_family_place ( lathe::context* at, lathe::entity which, lathe::placed* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge || !out )
+		return;
+
+	world::placed_transform found = world::transforms_world ( *bridge->system->in, module_entity ( which ) );
+
+	stock::bytes_copy ( &out->position, &found.position, sizeof ( out->position ) );
+	stock::bytes_copy ( &out->rotation, &found.rotation, sizeof ( out->rotation ) );
+	stock::bytes_copy ( &out->scale, &found.scale, sizeof ( out->scale ) );
+
+}
+
+void code::module_turn ( lathe::context* at, lathe::entity which, bool on ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge )
+		return;
+
+	world::command_list& commands = *bridge->system->commands;
+	int32_t type = bridge->system->in->types.switched_off;
+
+	if ( on )
+		world::commands_remove ( commands, module_entity ( which ), type );
+	else
+		world::commands_add ( commands, module_entity ( which ), type, nullptr, 0 );
 
 }
 

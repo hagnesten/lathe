@@ -215,6 +215,14 @@ namespace code {
 
 	lathe::entity module_create ( lathe::context* at, const int32_t* types, int32_t count );
 
+	void module_attach ( lathe::context* at, lathe::entity child, lathe::entity parent, bool stay );
+
+	void module_family_look ( lathe::context* at, lathe::entity which, lathe::family_facts* facts );
+
+	void module_family_place ( lathe::context* at, lathe::entity which, lathe::placed* out );
+
+	void module_turn ( lathe::context* at, lathe::entity which, bool on );
+
 	lathe::entity module_place ( lathe::context* at, const char* pattern, const lathe::pattern_spot* where );
 
 	void module_stand ( world::command_list& into, const world::type_registry& types, world::entity which, const lathe::pattern_spot& where );

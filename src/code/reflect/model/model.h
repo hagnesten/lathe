@@ -77,6 +77,7 @@ namespace code {
 		ASSETS,
 		ROWS,
 		RAYS,
+		FAMILY,
 		RANDOM,
 		UI
 
@@ -234,6 +235,8 @@ namespace code {
 	bool model_outside ( parameter_kind which );
 
 	bool model_takes ( const model_system& of, bool ( *kind ) ( parameter_kind which ) );
+
+	bool model_moves ( const model_system& of, const model_parameter& seen );
 
 	bool model_splits ( const model& in, const model_system& of, stock::writer& why );
 

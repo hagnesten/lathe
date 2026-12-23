@@ -242,13 +242,21 @@ namespace world {
 	template < typename type >
 	consteval type_row rows_type ( const char* name, type_slot slot, type_options options ) {
 
-		constexpr int32_t elements = rows_elements < type > ( );
+		if constexpr ( __is_empty ( type ) ) {
 
-		static_assert ( rows_ordered < type > ( ), "the rows of this type are not in the order of its members" );
-		static_assert ( !rows_takes < type > ( __make_integer_seq < row_indices, int32_t, elements + 1 > ( ) ), "a member of this type has no row" );
-		static_assert ( rows_settled < type > ( ), "entities, texts and buffers sit at multiples of eight, and so must the size of a type that holds them: add a spare member" );
+			return { name, slot, 0, 1, nullptr, 0, nullptr, options };
 
-		return { name, slot, static_cast < int32_t > ( sizeof ( type ) ), rows_align < type > ( ), rows_fields < type >, static_cast < int32_t > ( sizeof ( rows_fields < type > ) / sizeof ( field_row ) ), &rows_fresh < type >, options };
+		} else {
+
+			constexpr int32_t elements = rows_elements < type > ( );
+
+			static_assert ( rows_ordered < type > ( ), "the rows of this type are not in the order of its members" );
+			static_assert ( !rows_takes < type > ( __make_integer_seq < row_indices, int32_t, elements + 1 > ( ) ), "a member of this type has no row" );
+			static_assert ( rows_settled < type > ( ), "entities, texts and buffers sit at multiples of eight, and so must the size of a type that holds them: add a spare member" );
+
+			return { name, slot, static_cast < int32_t > ( sizeof ( type ) ), rows_align < type > ( ), rows_fields < type >, static_cast < int32_t > ( sizeof ( rows_fields < type > ) / sizeof ( field_row ) ), &rows_fresh < type >, options };
+
+		}
 
 	}
 

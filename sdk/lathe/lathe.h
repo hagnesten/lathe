@@ -210,6 +210,38 @@ namespace lathe {
 
 	};
 
+	struct switched_off { };
+
+	struct resting { };
+
+	struct placed {
+
+		vector3d position;
+		quaternion rotation;
+		vector3 scale = { 1.0f, 1.0f, 1.0f };
+
+	};
+
+	struct family_facts {
+
+		entity parent;
+		const entity* children = nullptr;
+		int32_t count = 0;
+
+		const entity* begin ( ) const {
+
+			return children;
+
+		}
+
+		const entity* end ( ) const {
+
+			return children + count;
+
+		}
+
+	};
+
 	struct rotation_2d {
 
 		float angle = 0.0f;
@@ -4030,6 +4062,10 @@ namespace lathe {
 
 		int64_t ( *part_ask ) ( context* at, const char* name, part_verb verb ) = nullptr;
 		entity ( *place ) ( context* at, const char* pattern, const pattern_spot* where ) = nullptr;
+		void ( *turn ) ( context* at, entity which, bool on ) = nullptr;
+		void ( *attach ) ( context* at, entity child, entity parent, bool stay ) = nullptr;
+		void ( *family_look ) ( context* at, entity which, family_facts* facts ) = nullptr;
+		void ( *family_place ) ( context* at, entity which, placed* out ) = nullptr;
 
 	};
 
@@ -4536,6 +4572,30 @@ namespace lathe {
 
 		}
 
+		void attach ( entity child, entity parent, bool stay = true ) const {
+
+			at->calls->attach ( at, child, parent, stay );
+
+		}
+
+		void detach ( entity child, bool stay = true ) const {
+
+			at->calls->attach ( at, child, entity ( ), stay );
+
+		}
+
+		void turn_off ( entity which ) const {
+
+			at->calls->turn ( at, which, false );
+
+		}
+
+		void turn_on ( entity which ) const {
+
+			at->calls->turn ( at, which, true );
+
+		}
+
 	};
 
 	template < typename type >
@@ -4750,6 +4810,53 @@ namespace lathe {
 		const char* text ( ) const {
 
 			return bytes ? reinterpret_cast < const char* > ( bytes ) : "";
+
+		}
+
+	};
+
+	struct family {
+
+		context* at = nullptr;
+
+		entity parent ( entity which ) const {
+
+			family_facts facts;
+
+			at->calls->family_look ( at, which, &facts );
+
+			return facts.parent;
+
+		}
+
+		family_facts children ( entity which ) const {
+
+			family_facts facts;
+
+			at->calls->family_look ( at, which, &facts );
+
+			return facts;
+
+		}
+
+		entity top ( entity which ) const {
+
+			entity highest = which;
+
+			for ( entity above = parent ( which ); above.valid ( ); above = parent ( above ) )
+				highest = above;
+
+			return highest;
+
+		}
+
+		placed where ( entity which ) const {
+
+			placed found;
+
+			at->calls->family_place ( at, which, &found );
+
+			return found;
 
 		}
 

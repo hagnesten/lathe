@@ -32,6 +32,18 @@ namespace tests {
 
 	};
 
+	struct module_kin {
+
+		lathe::entity cart;
+		lathe::entity crate;
+		lathe::entity above;
+		lathe::entity top;
+		int32_t children = 0;
+		int32_t step = 0;
+		double stands = 0.0;
+
+	};
+
 	struct module_ids {
 
 		int32_t mover = -1;
@@ -43,6 +55,10 @@ namespace tests {
 	};
 
 	extern module_ids module_known;
+
+	extern module_kin module_relations;
+
+	void module_relate ( lathe::context& at );
 
 	void module_move ( lathe::query < lathe::position&, lathe::entity, const module_mover& > things, const lathe::tick& now, lathe::commands make, lathe::emit < module_made > tell );
 
@@ -61,6 +77,8 @@ namespace tests {
 	void modules_hold_entities_beside_small_fields ( check& report );
 
 	void modules_step_over_sprites_and_particles ( check& report );
+
+	void modules_attach_and_turn_off_through_the_sdk ( check& report );
 
 	void modules_tests ( suite& into );
 

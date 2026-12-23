@@ -13,7 +13,7 @@ bool play::attaching_marked ( const world::world& in, world::entity one, bool fl
 	int32_t collider = flat ? in.types.collider_2d : in.types.collider_3d;
 	const uint8_t* cell = collider >= 0 ? world::world_read ( in, one, collider ) : nullptr;
 
-	if ( !cell || ( body >= 0 && world::world_has ( in, one, body ) ) )
+	if ( !cell || world::world_has ( in, one, in.types.resting ) || ( body >= 0 && world::world_has ( in, one, body ) ) )
 		return false;
 
 	return cell [ flat ? __builtin_offsetof ( lathe::collider_2d, part ) : __builtin_offsetof ( lathe::collider_3d, part ) ] != 0;
