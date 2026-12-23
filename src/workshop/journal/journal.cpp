@@ -3,6 +3,7 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "os/files/files/files.h"
 #include "world/records/records.h"
+#include "world/patterns/patterns.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/memory/bytes/bytes.h"
@@ -37,6 +38,7 @@ bool workshop::journal_end ( document& doc ) {
 
 	doc.open = false;
 	journal_merge ( doc.pending );
+	journal_mark_changes ( doc );
 
 	if ( doc.pending.ops.empty ( ) )
 		return false;
@@ -699,6 +701,58 @@ void workshop::journal_merge ( journal_step& step ) {
 	}
 
 	step.ops = stock::move ( merged );
+
+}
+
+void workshop::journal_mark_changes ( document& doc ) {
+
+	world::world& in = *doc.in;
+	int32_t count = doc.pending.ops.count ( );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const journal_op& op = doc.pending.ops [ i ];
+		world::entity one = op.write || op.type.empty ( ) ? world::entity ( ) : journal_entity ( doc, op.id );
+		stock::list < merging_line > were;
+		stock::list < merging_line > are;
+		world::pattern_tag tag;
+
+		if ( !one.valid ( ) || !world::patterns_tag ( in, one, tag ) || op.type == in.types.types [ in.types.pattern_member ].name || world::patterns_overridden ( tag, op.type.get ( ) ) )
+			continue;
+
+		int32_t before = tag.overrides.size ( );
+
+		merging_split ( op.before, were );
+		merging_split ( op.after, are );
+
+		if ( were.empty ( ) || are.empty ( ) )
+			world::patterns_mark ( tag, op.type.get ( ) );
+
+		for ( const merging_line& line : are ) {
+
+			if ( were.empty ( ) || merging_same ( merging_find ( were, line ), &line ) )
+				continue;
+
+			stock::text name ( line.letters, line.name );
+			int32_t space = name.find ( " " );
+
+			world::patterns_mark ( tag, name.part ( space + 1, name.size ( ) - space - 1 ).get ( ) );
+
+		}
+
+		if ( tag.overrides.size ( ) == before )
+			continue;
+
+		journal_op marked;
+
+		marked.id = op.id;
+		marked.type = in.types.types [ in.types.pattern_member ].name;
+		marked.before = journal_capture ( in, one, in.types.pattern_member );
+		world::patterns_tag_set ( in, one, tag );
+		marked.after = journal_capture ( in, one, in.types.pattern_member );
+		doc.pending.ops.push ( stock::move ( marked ) );
+
+	}
 
 }
 
