@@ -13,6 +13,8 @@ namespace code {
 
 	bool expressions_qualified_member ( translation& t, int32_t record_index, resolved& out );
 
+	operand expressions_named_destructor ( translation& t, const operand& base, int32_t record_index, int32_t owner, int32_t place );
+
 	operand expressions_scalar_destructor ( translation& t, int32_t type, int32_t place );
 
 	operand expressions_field ( translation& t, const operand& object, int32_t field_index, int32_t place );

@@ -7,6 +7,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/lower/lower.h"
@@ -89,6 +90,9 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 			return expressions_bad ( );
 
 		name = named.name;
+
+		if ( name == names_intern ( t.names, DECLARATIONS_DESTRUCTOR ) )
+			return expressions_named_destructor ( t, base, record_index, t.scopes [ named.scope ].entity, name_place );
 
 	} else if ( read_is ( t, KEYWORD_OPERATOR ) ) {
 
@@ -240,6 +244,28 @@ bool code::expressions_qualified_member ( translation& t, int32_t record_index, 
 	}
 
 	return fine;
+
+}
+
+code::operand code::expressions_named_destructor ( translation& t, const operand& base, int32_t record_index, int32_t owner, int32_t place ) {
+
+	if ( !read_expect ( t, "(" ) || !read_expect ( t, ")" ) )
+		return expressions_bad ( );
+
+	int32_t type = t.records [ owner ].type;
+
+	throws_ended ( t, type );
+
+	if ( lower_live ( t ) )
+		cleanup_destroy ( t, bases_address ( t, base.value, record_index, owner ), type, place );
+
+	operand done;
+
+	done.kind = operand_kind::VALUE;
+	done.type = types_builtin ( type_kind::VOID );
+	done.place = place;
+
+	return done;
 
 }
 

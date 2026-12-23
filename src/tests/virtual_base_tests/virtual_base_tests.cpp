@@ -127,10 +127,45 @@ void tests::overloaded_virtuals_share_a_place_on_windows ( check& report ) {
 
 }
 
+void tests::destructors_are_called_by_class_name ( check& report ) {
+
+	language_runs ( R"(
+		template < class type > struct held { int* count; ~held ( ) { ++*count; } };
+		template < class type > void end ( type* one ) { one->type::~type ( ); }
+		struct base { int* count; virtual ~base ( ) { *count += 10; } };
+		struct part : virtual base { ~part ( ) { *count += 100; } };
+		struct whole : part { ~whole ( ) { *count += 1000; } };
+		struct none { int k; };
+		using named = part;
+		int failed ( ) {
+			int count = 0;
+			union room { char bytes; held < int > first; whole second; part third; room ( ) { } ~room ( ) { } } at, next;
+			at.first.count = &count;
+			at.first.held < int >::~held ( );
+			end ( &at.first );
+			if ( count != 2 ) return 1;
+			whole one;
+			one.count = &count;
+			count = 0;
+			{
+				part two;
+				two.count = &count;
+				two.named::~part ( );
+				if ( count != 110 ) return 2;
+			}
+			none last;
+			last.none::~none ( );
+			return count == 220 ? 0 : 3;
+		}
+	)", "[class.dtor] a destructor named through its class, a template argument or another name, with the virtual bases of the whole object", report );
+
+}
+
 void tests::virtual_base_tests ( suite& into ) {
 
 	into.add ( "virtual_bases_are_reached_while_objects_are_built", virtual_bases_are_reached_while_objects_are_built );
 	into.add ( "virtual_bases_sit_behind_hidden_offsets_on_windows", virtual_bases_sit_behind_hidden_offsets_on_windows );
 	into.add ( "overloaded_virtuals_share_a_place_on_windows", overloaded_virtuals_share_a_place_on_windows );
+	into.add ( "destructors_are_called_by_class_name", destructors_are_called_by_class_name );
 
 }

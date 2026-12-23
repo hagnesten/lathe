@@ -274,6 +274,19 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		} else if ( read_mark ( t, "~" ) && read_peek ( t, 1 ).kind == token_kind::NAME && scope >= 0 ) {
 
+			if ( t.scopes [ scope ].kind == scope_kind::RECORD ) {
+
+				out.name = names_intern ( t.names, DECLARATIONS_DESTRUCTOR );
+				out.place = place;
+				out.scope = scope;
+				out.symbol = scopes_find_here ( t, scope, out.name );
+				out.kind = symbol_kind::FUNCTION;
+				t.at += 2;
+
+				return true;
+
+			}
+
 			stock::writer spelled;
 			const piece& after = read_peek ( t, 1 );
 

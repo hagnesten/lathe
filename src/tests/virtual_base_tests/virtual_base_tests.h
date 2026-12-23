@@ -10,6 +10,8 @@ namespace tests {
 
 	void overloaded_virtuals_share_a_place_on_windows ( check& report );
 
+	void destructors_are_called_by_class_name ( check& report );
+
 	void virtual_base_tests ( suite& into );
 
 }
