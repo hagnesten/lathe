@@ -140,8 +140,12 @@ void code::system_include_folders ( stock::list < stock::text >& out ) {
 	stock::text root;
 	stock::text version;
 
-	if ( system_windows_tools ( root ) )
+	if ( system_windows_tools ( root ) ) {
+
 		system_add_folder ( stock::path_join ( root, "include" ), out );
+		system_add_folder ( stock::path_join ( root, "atlmfc/include" ), out );
+
+	}
 
 	if ( !system_windows_kit ( root, version ) )
 		return;
@@ -151,6 +155,8 @@ void code::system_include_folders ( stock::list < stock::text >& out ) {
 	system_add_folder ( stock::path_join ( headers, "ucrt" ), out );
 	system_add_folder ( stock::path_join ( headers, "um" ), out );
 	system_add_folder ( stock::path_join ( headers, "shared" ), out );
+	system_add_folder ( stock::path_join ( headers, "winrt" ), out );
+	system_add_folder ( stock::path_join ( headers, "cppwinrt" ), out );
 
 }
 
@@ -159,8 +165,12 @@ void code::system_library_folders ( stock::list < stock::text >& out ) {
 	stock::text root;
 	stock::text version;
 
-	if ( system_windows_tools ( root ) )
+	if ( system_windows_tools ( root ) ) {
+
 		system_add_folder ( stock::path_join ( root, "lib/x64" ), out );
+		system_add_folder ( stock::path_join ( root, "atlmfc/lib/x64" ), out );
+
+	}
 
 	if ( !system_windows_kit ( root, version ) )
 		return;

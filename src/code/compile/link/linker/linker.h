@@ -29,6 +29,8 @@
 #define LINK_START_CONSOLE "mainCRTStartup"
 #define LINK_START_WINDOWS "WinMainCRTStartup"
 #define LINK_START_LINUX "_start"
+#define LINK_SYSTEM_RUNTIME "libcmt"
+#define LINK_SYSTEM_OLD_NAMES "oldnames"
 #define LINK_MOST_ERRORS 50
 #define LINK_MOST_WEAK_STEPS 32
 #define LINK_SUBSYSTEM_WINDOWS 2
@@ -282,6 +284,12 @@ namespace code {
 	void link_choose_start ( link_state& s );
 
 	bool link_needs_runtime ( const link_state& s );
+
+	bool link_supplies ( const coff_object& object, const stock::text& name );
+
+	bool link_missing ( const link_state& s, const link_global& one );
+
+	bool link_needs_system_runtime ( const link_state& s );
 
 	bool link_pull ( link_state& s );
 

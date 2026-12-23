@@ -743,7 +743,15 @@ void code::link_choose_start ( link_state& s ) {
 	bool library = s.options.kind == link_kind::DLL;
 	stock::text wanted ( s.options.system == os::system_kind::LINUX ? LINK_START_LINUX : library ? LINK_START_LIBRARY : s.options.subsystem == LINK_SUBSYSTEM_WINDOWS ? LINK_START_WINDOWS : LINK_START_CONSOLE );
 
-	link_open_defaults ( s );
+	link_pull ( s );
+
+	if ( s.options.system == os::system_kind::WINDOWS && s.options.default_libraries && link_needs_system_runtime ( s ) ) {
+
+		s.default_libraries.push ( stock::text ( LINK_SYSTEM_RUNTIME ) );
+		s.default_libraries.push ( stock::text ( LINK_SYSTEM_OLD_NAMES ) );
+		link_open_defaults ( s );
+
+	}
 
 	bool found = s.named.has ( wanted );
 
@@ -779,6 +787,51 @@ bool code::link_needs_runtime ( const link_state& s ) {
 		const int32_t* known = coff_is_global ( one ) && one.section > 0 ? s.named.find ( one.name ) : nullptr;
 
 		if ( known && !link_defined ( s.globals [ *known ] ) && s.globals [ *known ].user >= 0 )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+bool code::link_supplies ( const coff_object& object, const stock::text& name ) {
+
+	for ( const coff_symbol& one : object.symbols )
+		if ( coff_is_global ( one ) && one.section > 0 && one.name == name )
+			return true;
+
+	return false;
+
+}
+
+bool code::link_missing ( const link_state& s, const link_global& one ) {
+
+	if ( link_defined ( one ) || one.common > 0 || ( one.user < 0 && !one.wanted ) || one.name == LINK_COOKIE_SYMBOL || one.name == LINK_CONFIG_SYMBOL )
+		return false;
+
+	if ( one.weak_input < 0 )
+		return true;
+
+	int32_t fallback = s.inputs [ one.weak_input ]->globals [ one.weak_symbol ];
+
+	return fallback >= 0 && !link_defined ( s.globals [ fallback ] ) && s.globals [ fallback ].common == 0;
+
+}
+
+bool code::link_needs_system_runtime ( const link_state& s ) {
+
+	for ( const link_global& one : s.globals ) {
+
+		if ( !link_missing ( s, one ) || one.name == LINK_IMAGE_BASE_SYMBOL || s.alternate_from.has ( one.name ) || link_supplies ( *s.options.start, one.name ) )
+			continue;
+
+		bool known = false;
+
+		for ( const link_known_import& entry : s.options.known )
+			known = known || entry.name == one.name;
+
+		if ( !known )
 			return true;
 
 	}
@@ -942,19 +995,7 @@ void code::link_finish_symbols ( link_state& s ) {
 
 		const link_global& one = s.globals [ g ];
 
-		if ( link_defined ( one ) || one.common > 0 || ( one.user < 0 && !one.wanted ) )
-			continue;
-
-		if ( one.weak_input >= 0 ) {
-
-			int32_t fallback = s.inputs [ one.weak_input ]->globals [ one.weak_symbol ];
-
-			if ( fallback < 0 || link_defined ( s.globals [ fallback ] ) || s.globals [ fallback ].common > 0 )
-				continue;
-
-		}
-
-		if ( one.name == LINK_COOKIE_SYMBOL || one.name == LINK_CONFIG_SYMBOL )
+		if ( !link_missing ( s, one ) )
 			continue;
 
 		stock::writer said;
