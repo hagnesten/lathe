@@ -97,7 +97,7 @@ The component `follow` ties an entity to up to four others without making it the
 
 | Field | Meaning |
 | --- | --- |
-| `targets`, `weights` | What it follows, and how much each counts; with several it goes between them |
+| `targets`, `weights` | What it follows, and how much each counts; with several it goes between them. The inspector shows a row for each target in use and one more to fill |
 | `amount` | 1 follows all the way, 0 stays at `rest_place`, `rest_turn` and `rest_size` under its parent, and between is a mix |
 | `place` | Follow where the targets are, on the world axes left on by `along_x`, `along_y` and `along_z` |
 | `turn` | `keep` its own turn, `copy` the targets' turn, or `face` them |

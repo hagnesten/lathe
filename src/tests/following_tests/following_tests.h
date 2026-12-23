@@ -34,6 +34,8 @@ namespace tests {
 
 	void following_starts_from_here_in_the_editor ( check& report );
 
+	void following_edits_one_target_at_a_time ( check& report );
+
 	void following_tests ( suite& into );
 
 }

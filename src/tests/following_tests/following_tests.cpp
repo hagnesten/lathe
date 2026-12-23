@@ -7,6 +7,7 @@
 #include "stock/strings/writer/writer.h"
 #include "workshop/journal/journal.h"
 #include "world/cells/cells.h"
+#include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 
 void tests::following_bench_start ( following_bench& bench ) {
@@ -246,6 +247,48 @@ void tests::following_starts_from_here_in_the_editor ( check& report ) {
 
 }
 
+void tests::following_edits_one_target_at_a_time ( check& report ) {
+
+	shell_bench bench;
+
+	shell_bench_start ( bench );
+
+	uint64_t sign = workshop::journal_create ( bench.doc );
+	uint64_t post = workshop::journal_create ( bench.doc );
+	uint64_t wall = workshop::journal_create ( bench.doc );
+	world::world& in = *bench.doc.in;
+	stock::text wall_id = stock::writer ( ).add ( "@" ).natural ( wall ).take ( );
+	lathe::follow how;
+
+	workshop::journal_set ( bench.doc, sign, "follow.targets.0", stock::writer ( ).add ( "@" ).natural ( post ).take ( ).get ( ) );
+	report.expect ( workshop::journal_set ( bench.doc, sign, "follow.targets.2", wall_id.get ( ) ), "one target is set by its number" );
+	report.expect ( workshop::journal_set ( bench.doc, sign, "follow.weights.2", "0.25" ), "and so is one weight" );
+
+	world::entity one = workshop::journal_entity ( bench.doc, sign );
+
+	report.expect ( world::cells_read ( in, one, in.types.follow, how ) && world::scene_key ( in, world::cells_link ( in, how.targets [ 0 ] ) ) == post && world::scene_key ( in, world::cells_link ( in, how.targets [ 2 ] ) ) == wall, "the other targets stay as they were" );
+	report.expect ( stock::abs ( how.weights [ 2 ] - 0.25f ) < 0.0001f && stock::abs ( how.weights [ 1 ] - 1.0f ) < 0.0001f, "and so do the other weights" );
+	report.expect ( !workshop::journal_set ( bench.doc, sign, "follow.targets.4", wall_id.get ( ) ), "there is no fifth target" );
+	report.expect ( !workshop::journal_set ( bench.doc, sign, "follow.targets.", wall_id.get ( ) ) && !workshop::journal_set ( bench.doc, sign, "follow.targets.x", wall_id.get ( ) ), "a part is a number" );
+	report.expect ( !workshop::journal_set ( bench.doc, sign, "follow.amount.0", "0.5" ), "and a single value has no parts" );
+	workshop::journal_undo ( bench.doc );
+	workshop::journal_undo ( bench.doc );
+	report.expect ( world::cells_read ( in, workshop::journal_entity ( bench.doc, sign ), in.types.follow, how ) && !how.targets [ 2 ].valid ( ) && how.targets [ 0 ].valid ( ), "undo takes back one target alone" );
+
+	workshop::find_target target;
+	workshop::dock_layout layout;
+	bool finding = false;
+
+	workshop::dock_workspace_2d ( layout );
+	bench.at.layout = &layout;
+	bench.at.finding = &finding;
+	bench.at.reference = &target;
+
+	workshop::action_result picked = workshop::actions_command ( bench.registry, bench.at, stock::writer ( ).add ( "field_pick field=follow.targets.1 id=@" ).natural ( sign ).take ( ).get ( ) );
+
+	report.expect ( picked.fine && finding && target.kind == TARGETING_ENTITY && target.field == "follow.targets.1", picked.message.get ( ) );
+
+}
 void tests::following_tests ( suite& into ) {
 
 	into.add ( "following_keeps_its_place_beside_a_target", following_keeps_its_place_beside_a_target );
@@ -254,5 +297,6 @@ void tests::following_tests ( suite& into ) {
 	into.add ( "following_settles_chains_in_order", following_settles_chains_in_order );
 	into.add ( "following_works_in_2d", following_works_in_2d );
 	into.add ( "following_starts_from_here_in_the_editor", following_starts_from_here_in_the_editor );
+	into.add ( "following_edits_one_target_at_a_time", following_edits_one_target_at_a_time );
 
 }
