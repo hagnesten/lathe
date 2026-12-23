@@ -1020,6 +1020,37 @@ bool code::number_suffix_valid ( const char* suffix, int32_t size, bool floating
 
 }
 
+bool code::escape_digits ( const char* letters, int32_t size, int32_t& at, uint32_t base, uint32_t& value ) {
+
+	bool fenced = at < size && letters [ at ] == '{';
+	int32_t count = 0;
+
+	at += fenced ? 1 : 0;
+	value = 0;
+
+	for ( ; at < size; at++, count++ ) {
+
+		int32_t digit = digit_value ( letters [ at ] );
+
+		if ( digit < 0 || static_cast < uint32_t > ( digit ) >= base )
+			break;
+
+		if ( value > 0xFFFFFFFFu / base )
+			return false;
+
+		value = value * base + static_cast < uint32_t > ( digit );
+
+	}
+
+	if ( count == 0 || ( fenced && ( at >= size || letters [ at ] != '}' ) ) )
+		return false;
+
+	at += fenced ? 1 : 0;
+
+	return true;
+
+}
+
 bool code::escape_read ( const char* letters, int32_t size, int32_t& at, uint32_t& value ) {
 
 	if ( at >= size )
@@ -1055,31 +1086,13 @@ bool code::escape_read ( const char* letters, int32_t size, int32_t& at, uint32_
 
 	}
 
-	if ( letter == 'x' ) {
+	bool fenced = at < size && letters [ at ] == '{';
 
-		int32_t count = 0;
+	if ( letter == 'x' || ( letter == 'o' && fenced ) )
+		return escape_digits ( letters, size, at, letter == 'x' ? 16 : 8, value );
 
-		value = 0;
-
-		while ( at < size ) {
-
-			int32_t digit = digit_value ( letters [ at ] );
-
-			if ( digit < 0 || digit >= 16 )
-				break;
-
-			if ( value > 0x0FFFFFFFu )
-				return false;
-
-			value = value * 16 + static_cast < uint32_t > ( digit );
-			count++;
-			at++;
-
-		}
-
-		return count > 0;
-
-	}
+	if ( letter == 'u' && fenced )
+		return escape_digits ( letters, size, at, 16, value ) && value <= 0x10FFFF;
 
 	if ( letter == 'u' || letter == 'U' ) {
 

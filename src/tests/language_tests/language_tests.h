@@ -84,6 +84,8 @@ namespace tests {
 
 	void deleted_functions_give_their_reason ( check& report );
 
+	void escapes_take_their_digits_in_braces ( check& report );
+
 	void language_tests ( suite& into );
 
 }

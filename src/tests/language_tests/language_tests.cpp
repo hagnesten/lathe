@@ -1117,6 +1117,29 @@ void tests::deleted_functions_give_their_reason ( check& report ) {
 
 }
 
+void tests::escapes_take_their_digits_in_braces ( check& report ) {
+
+	const char* const wrong [ ] = { "'\\x{}'", "'\\x{41'", "'\\o{18}'", "'\\o101'", "U'\\u{110000}'" };
+
+	language_runs ( R"(
+		int failed ( ) {
+
+			const char* text = "\x{41}1\o{102}2\u{e9}";
+			const wchar_t* wide = L"\x{0263a}";
+
+			if ( '\x{41}' != 65 || '\o{101}' != 65 || U'\u{1F600}' != 0x1F600 || u'\u{00263A}' != 0x263A || wide [ 0 ] != 0x263A )
+				return 1;
+
+			return text [ 0 ] == 'A' && text [ 1 ] == '1' && text [ 2 ] == 'B' && text [ 3 ] == '2' && ( unsigned char ) text [ 4 ] == 0xC3 && ( unsigned char ) text [ 5 ] == 0xA9 && text [ 6 ] == 0 ? 0 : 2;
+
+		}
+	)", "[lex.ccon] the braces end the digits, whatever follows", report );
+
+	for ( const char* one : wrong )
+		conform_refused ( stock::writer ( ).add ( "int f = " ).add ( one ).add ( ";\n" ).get ( ), "this character cannot be read", 1, 9, report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
 	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
@@ -1158,5 +1181,6 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "operators_and_defaults_take_classes", operators_and_defaults_take_classes );
 	into.add ( "enums_may_be_defined_later", enums_may_be_defined_later );
 	into.add ( "spellings_of_other_compilers_mean_the_same", spellings_of_other_compilers_mean_the_same );
+	into.add ( "escapes_take_their_digits_in_braces", escapes_take_their_digits_in_braces );
 
 }

@@ -125,6 +125,8 @@ namespace code {
 
 	bool character_value ( const char* letters, int32_t size, int64_t& value );
 
+	bool escape_digits ( const char* letters, int32_t size, int32_t& at, uint32_t base, uint32_t& value );
+
 	bool escape_read ( const char* letters, int32_t size, int32_t& at, uint32_t& value );
 
 	bool string_value ( const char* letters, int32_t size, stock::text& out );
