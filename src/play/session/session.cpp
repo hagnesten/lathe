@@ -120,6 +120,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.control_light = gripping_light;
 	state.host.output.control_trigger = gripping_trigger;
 	state.host.output.control_force = gripping_force;
+	state.host.output.control_phone = phoning_look;
 	state.host.output.control_seat = gripping_seat;
 	state.host.output.control_screen = handling_screen;
 	state.host.output.recorder = &state;

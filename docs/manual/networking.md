@@ -657,9 +657,11 @@ It opens no window and plays no sound itself. It draws each picture at the proje
 - A page that misses a picture of the video, or opens later, waits for the next whole one, which comes at most once a second and only when a page needs it.
 - A page gets a new picture once it has shown one of the last two, so a slow connection lowers the rate instead of adding delay; the pictures also become coarser until it keeps up.
 - Click the picture for sound, which browsers hold back until then. Lock the mouse keeps the pointer inside for games that look around with it, and Esc lets go.
+- On a phone, a touch on a text field of the game brings up the phone's own keyboard, and the picture moves up until the field is above it.
+- A game can ask for the [phone's place and heading](input.md#where-a-phone-is). The page asks the player first.
 - The page is not encrypted. Past a network you trust, put it behind a web server that speaks HTTPS.
 
-The tests `a_page_is_served_and_its_key_opens_the_game`, `a_page_turns_away_whoever_breaks_its_rules`, `what_a_page_sends_becomes_input`, `the_oldest_page_plays_and_the_rest_watch`, `a_page_that_falls_behind_a_video_joins_at_a_whole_picture` and `a_written_jpeg_reads_back_close` cover it, and `a_video_reads_back_as_the_writer_saw_it` checks the video with a reader of its own.
+The tests `a_page_is_served_and_its_key_opens_the_game`, `a_page_turns_away_whoever_breaks_its_rules`, `what_a_page_sends_becomes_input`, `a_phone_tells_where_it_is_once_its_player_agrees`, `a_phone_faces_where_its_back_or_its_top_points`, `a_text_field_in_use_is_told_to_the_page`, `the_oldest_page_plays_and_the_rest_watch`, `a_page_that_falls_behind_a_video_joins_at_a_whole_picture` and `a_written_jpeg_reads_back_close` cover it, and `a_video_reads_back_as_the_writer_saw_it` checks the video with a reader of its own.
 
 ### Asking a web server
 

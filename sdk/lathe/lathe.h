@@ -4264,6 +4264,48 @@ namespace lathe {
 
 	};
 
+	enum phone_sense : uint32_t {
+
+		PHONE_PLACE,
+		PHONE_HEADING,
+		PHONE_SENSES
+
+	};
+
+	enum phone_answer : uint32_t {
+
+		PHONE_NONE,
+		PHONE_ASKING,
+		PHONE_REFUSED,
+		PHONE_KNOWN
+
+	};
+
+	struct phone_place {
+
+		phone_answer answer = PHONE_NONE;
+		double latitude = 0.0;
+		double longitude = 0.0;
+		float within = 0.0f;
+		float height = 0.0f;
+		float age = 0.0f;
+
+	};
+
+	struct phone_heading {
+
+		phone_answer answer = PHONE_NONE;
+		float degrees = 0.0f;
+
+	};
+
+	struct phone_look {
+
+		phone_place place;
+		phone_heading heading;
+
+	};
+
 	enum trigger_feel : uint32_t {
 
 		TRIGGER_LOOSE,
@@ -4386,6 +4428,7 @@ namespace lathe {
 		int32_t ( *control_seat ) ( context* at, int32_t player, bool leave ) = nullptr;
 		void ( *control_screen ) ( context* at, screen_look* out ) = nullptr;
 		void ( *control_force ) ( context* at, const pad_force* one ) = nullptr;
+		void ( *control_phone ) ( context* at, uint32_t which, phone_look* out ) = nullptr;
 
 	};
 
@@ -6735,6 +6778,28 @@ namespace lathe {
 
 			if ( at->calls->control_force )
 				at->calls->control_force ( at, &one );
+
+		}
+
+		phone_place place ( ) const {
+
+			phone_look made;
+
+			if ( at->calls->control_phone )
+				at->calls->control_phone ( at, PHONE_PLACE, &made );
+
+			return made.place;
+
+		}
+
+		phone_heading heading ( ) const {
+
+			phone_look made;
+
+			if ( at->calls->control_phone )
+				at->calls->control_phone ( at, PHONE_HEADING, &made );
+
+			return made.heading;
 
 		}
 

@@ -39,6 +39,12 @@ namespace tests {
 
 	void what_a_page_sends_becomes_input ( check& report );
 
+	void a_phone_tells_where_it_is_once_its_player_agrees ( check& report );
+
+	void a_phone_faces_where_its_back_or_its_top_points ( check& report );
+
+	void a_text_field_in_use_is_told_to_the_page ( check& report );
+
 	void the_oldest_page_plays_and_the_rest_watch ( check& report );
 
 	int32_t page_films ( stock::list < uint8_t >& got, vp8_reader& reader, bool& whole, bool& fine );

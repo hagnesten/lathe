@@ -3307,6 +3307,9 @@
     <Filter Include="src\play\perusing">
       <UniqueIdentifier>{E49D232E-3372-103A-0943-F5BE02EBDFBC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\phoning">
+      <UniqueIdentifier>{47111CA3-B844-972C-FB0A-B4817B39CB65}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\photometry">
       <UniqueIdentifier>{2471A46E-C63A-FC8C-B1F8-16BE0A58197D}</UniqueIdentifier>
     </Filter>
@@ -9582,6 +9585,9 @@
     <ClCompile Include="src\play\perusing\perusing.cpp">
       <Filter>src\play\perusing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\phoning\phoning.cpp">
+      <Filter>src\play\phoning</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\photometry\photometry.cpp">
       <Filter>src\play\photometry</Filter>
     </ClCompile>
@@ -15721,6 +15727,9 @@
     </ClInclude>
     <ClInclude Include="src\play\perusing\perusing.h">
       <Filter>src\play\perusing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\phoning\phoning.h">
+      <Filter>src\play\phoning</Filter>
     </ClInclude>
     <ClInclude Include="src\play\photometry\photometry.h">
       <Filter>src\play\photometry</Filter>

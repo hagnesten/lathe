@@ -689,6 +689,15 @@ void tests::driver_record_force ( void* given, const lathe::pad_force& one ) {
 
 }
 
+void tests::driver_record_phone ( void*, uint32_t which, lathe::phone_look& out ) {
+
+	if ( which == lathe::PHONE_PLACE )
+		out.place = { lathe::PHONE_KNOWN, 0.75 };
+	else
+		out.heading = { lathe::PHONE_KNOWN, 0.5f };
+
+}
+
 void tests::driver_record_online ( void* given, const lathe::online_request& one ) {
 
 	static_cast < driver_record* > ( given )->asked = one;
@@ -756,7 +765,7 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 		"[[lathe::system ( frame )]]\n"
 		"void gather ( lathe::online party ) {\n\tparty.host ( 28000 );\n}\n"
 		"[[lathe::system ( frame )]]\n"
-		"void grip ( lathe::controls held ) {\n\theld.context_on ( \"car\", false );\n\tif ( held.read ( \"gas\" ).x == 0.5f )\n\t\theld.shake ( 0.25f, 1.0f, 2.0f );\n\tif ( held.key ( \"W\" ) && !held.mouse ( \"left\" ) && held.pad ( 1 ).down ( lathe::PAD_START ) ) {\n\t\theld.light ( { 1.0f, 0.5f, 0.0f }, 1 );\n\t\theld.trigger ( { .right = false, .feel = lathe::TRIGGER_SNAP, .from = 0.2f } );\n\t\theld.force ( { .push = -0.5f, .drag = 0.25f } );\n\t}\n}\n"
+		"void grip ( lathe::controls held ) {\n\theld.context_on ( \"car\", false );\n\tif ( held.read ( \"gas\" ).x == 0.5f )\n\t\theld.shake ( 0.25f, 1.0f, 2.0f );\n\tif ( held.key ( \"W\" ) && !held.mouse ( \"left\" ) && held.pad ( 1 ).down ( lathe::PAD_START ) ) {\n\t\theld.light ( { 1.0f, 0.5f, 0.0f }, 1 );\n\t\theld.trigger ( { .right = false, .feel = lathe::TRIGGER_SNAP, .from = 0.2f } );\n\t\theld.force ( { .push = -held.heading ( ).degrees, .center = static_cast < float > ( held.place ( ).latitude ), .drag = 0.25f } );\n\t}\n}\n"
 		"[[lathe::system ( draw )]]\n"
 		"void paint ( lathe::query < const lathe::position&, const mover& > shown, const lathe::view& seen, lathe::draw out ) {\n"
 		"\tconst float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };\n"
@@ -820,6 +829,7 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 		host.output.control_light = driver_record_light;
 		host.output.control_trigger = driver_record_trigger;
 		host.output.control_force = driver_record_force;
+		host.output.control_phone = driver_record_phone;
 		host.output.rewinder = &seen;
 		host.output.seat_ask = driver_record_seat;
 		host.output.recorder = &seen;
@@ -847,7 +857,7 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 
 			report.expect ( seen.asked.act == lathe::online_act::HOST && seen.asked.port == 28000 && !seen.asked.only_here, "a frame system asks to host a game" );
 			report.expect ( seen.context == "car off" && seen.shaken.low == 0.25f && seen.shaken.high == 1.0f && seen.shaken.seconds == 2.0f && seen.shaken.fade && seen.shaken.pad == -1, "another turns a context off, reads an action by name and shakes the pad" );
-			report.expect ( seen.lit.x == 1.0f && seen.lit.y == 0.5f && !seen.pulled.right && seen.pulled.feel == lathe::TRIGGER_SNAP && seen.pulled.from == 0.2f && seen.pulled.pad == -1 && seen.steered.push == -0.5f && seen.steered.center == 0.0f && seen.steered.drag == 0.25f, "reads a key and a pad, colors its light, gives a trigger its feel and pulls a wheel" );
+			report.expect ( seen.lit.x == 1.0f && seen.lit.y == 0.5f && !seen.pulled.right && seen.pulled.feel == lathe::TRIGGER_SNAP && seen.pulled.from == 0.2f && seen.pulled.pad == -1 && seen.steered.push == -0.5f && seen.steered.center == 0.75f && seen.steered.drag == 0.25f, "reads a key and a pad, colors its light, gives a trigger its feel and pulls a wheel as a phone's place and heading say" );
 			report.expect ( seen.marked == "bump 1.5 3.0", "and marks a moment for the recording" );
 			report.expect ( seen.reported == "bump warning bumped 2 of three" || seen.reported == "game::bump warning bumped 2 of three", "and writes a warning to the log" );
 			report.expect ( seen.right == "kick", "a tick system asks what a player may do" );

@@ -133,6 +133,7 @@ namespace code {
 		void ( *control_light ) ( void* desk, const lathe::vector3& color, int32_t pad ) = nullptr;
 		void ( *control_trigger ) ( void* desk, const lathe::pad_trigger& one ) = nullptr;
 		void ( *control_force ) ( void* desk, const lathe::pad_force& one ) = nullptr;
+		void ( *control_phone ) ( void* desk, uint32_t which, lathe::phone_look& out ) = nullptr;
 		int32_t ( *control_seat ) ( void* desk, int32_t player, bool leave ) = nullptr;
 		void ( *control_screen ) ( void* desk, lathe::screen_look& out ) = nullptr;
 		bool ( *web_ask ) ( void* desk, lathe::web_act act, int32_t& number, const lathe::web_request* request, lathe::web_answer* out ) = nullptr;
@@ -333,6 +334,8 @@ namespace code {
 	void module_control_trigger ( lathe::context* at, const lathe::pad_trigger* one );
 
 	void module_control_force ( lathe::context* at, const lathe::pad_force* one );
+
+	void module_control_phone ( lathe::context* at, uint32_t which, lathe::phone_look* out );
 
 	int32_t module_control_seat ( lathe::context* at, int32_t player, bool leave );
 

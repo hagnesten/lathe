@@ -111,6 +111,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.control_seat = module_control_seat;
 	host.calls.control_screen = module_control_screen;
 	host.calls.control_force = module_control_force;
+	host.calls.control_phone = module_control_phone;
 
 }
 
@@ -1195,6 +1196,15 @@ void code::module_control_force ( lathe::context* at, const lathe::pad_force* on
 
 	if ( out && out->control_force && one )
 		out->control_force ( out->desk, *one );
+
+}
+
+void code::module_control_phone ( lathe::context* at, uint32_t which, lathe::phone_look* out ) {
+
+	module_output* output = module_output_of ( at );
+
+	if ( output && output->control_phone && out )
+		output->control_phone ( output->desk, which, *out );
 
 }
 

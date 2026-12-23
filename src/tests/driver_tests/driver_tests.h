@@ -67,6 +67,8 @@ namespace tests {
 
 	void driver_record_trigger ( void* given, const lathe::pad_trigger& one );
 
+	void driver_record_phone ( void* given, uint32_t which, lathe::phone_look& out );
+
 	void driver_record_force ( void* given, const lathe::pad_force& one );
 
 	void driver_record_online ( void* given, const lathe::online_request& one );

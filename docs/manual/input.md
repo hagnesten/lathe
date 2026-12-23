@@ -145,6 +145,25 @@ A unit is 1/96 inch at the scale the system gives the screen. The second finger 
 
 Touch screens and pens are read on Windows and on Wayland. On X11 they work as the mouse. In a [browser](networking.md#playing-in-a-web-browser) they are read as well.
 
+## Where a phone is
+
+A game [played from a phone's browser](networking.md#playing-in-a-web-browser) can ask where the phone is and which way it points:
+
+```
+lathe::phone_place here = held.place ( );
+
+if ( here.answer == lathe::PHONE_KNOWN )
+	map.center ( here.latitude, here.longitude );
+else if ( here.answer == lathe::PHONE_REFUSED )
+	map.pick_by_hand ( );
+```
+
+The first `place ( )` or `heading ( )` shows the player a line in the page with **Allow** and **Refuse**, and the browser may ask once more. `answer` is `PHONE_ASKING` until the phone says something and `PHONE_REFUSED` if the player or the browser said no. It is `PHONE_NONE` in a game that is not played from a page. The page stops reading once the game has not asked for ten seconds.
+
+`place` has `latitude` and `longitude` in degrees, `within` how many meters it is right, `height` in meters above the sea, or 0 when the phone does not know, and its `age` in seconds. `heading` has `degrees` clockwise from magnetic north to where the top of a flat phone or the back of an upright one points.
+
+Browsers give both to pages over HTTPS and from the same computer only; any other page answers `PHONE_REFUSED` without asking. Like the devices themselves they are not part of `lathe::input`.
+
 ## Players on one computer
 `players 2` in the action file, up to 4, lets that many people play on one computer. The keyboard with the mouse is one device and each pad is another. A device that nobody plays with joins as the first free player when one of its buttons goes down, and that press counts as the player's first. From then on it moves that player only. A pad that is unplugged keeps its place, and a device that finds no place does nothing.
 

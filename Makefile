@@ -1006,6 +1006,7 @@ SOURCES = \
 	src/play/pacing/pacing.cpp \
 	src/play/passing/passing.cpp \
 	src/play/perusing/perusing.cpp \
+	src/play/phoning/phoning.cpp \
 	src/play/photometry/photometry.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
@@ -3066,6 +3067,7 @@ HEADERS = \
 	src/play/pacing/pacing.h \
 	src/play/passing/passing.h \
 	src/play/perusing/perusing.h \
+	src/play/phoning/phoning.h \
 	src/play/photometry/photometry.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \

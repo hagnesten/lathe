@@ -30,6 +30,7 @@ constinit const char* const program::paging_codes [ PAGING_CODES ] = {
 };
 
 static_assert ( PAGING_CODES == static_cast < int32_t > ( os::key::META_RIGHT ) + 1 );
+
 int32_t program::paging_run ( ship::player_state& state, const stock::list < stock::text >& arguments ) {
 
 	const char* given = option_value ( arguments, "--page" );
@@ -170,6 +171,8 @@ void program::paging_visits ( paging& of, running_turn& turn, int64_t now ) {
 	if ( player != of.player ) {
 
 		paging_release ( turn );
+		play::phoning_begin ( match::online_shown ( turn.state.online ).phoning, false );
+		of.typing = stock::text ( );
 		of.player = player;
 
 		if ( player )
@@ -179,13 +182,99 @@ void program::paging_visits ( paging& of, running_turn& turn, int64_t now ) {
 
 	for ( net::visit* one : of.desk.visits )
 		if ( one->step == net::visit_step::WELCOME )
-			paging_hear ( of, *one, turn );
+			paging_hear ( of, *one, turn, now );
 
+	paging_ask ( of, match::online_shown ( turn.state.online ), now );
 	os::events_settle ( );
 
 }
 
-void program::paging_hear ( paging& of, net::visit& from, running_turn& turn ) {
+void program::paging_ask ( paging& of, play::play_state& shown, int64_t now ) {
+
+	const char* senses [ lathe::PHONE_SENSES ] = { " place", " heading" };
+	play::phoning_state& phone = shown.phoning;
+	bool here = of.player != nullptr;
+
+	if ( phone.here != here )
+		play::phoning_begin ( phone, here );
+
+	if ( !here )
+		return;
+
+	uint32_t wanted = play::phoning_wanted ( phone, now );
+	stock::text typing = paging_typing ( shown.stage.ui );
+
+	if ( wanted != phone.told ) {
+
+		stock::writer said;
+
+		said.add ( "want" );
+
+		for ( uint32_t i = 0; i < lathe::PHONE_SENSES; i++ )
+			if ( ( wanted & 1u << i ) != 0 )
+				said.add ( senses [ i ] );
+
+		phone.told = wanted;
+		net::visits_words ( *of.player, said.get ( ) );
+
+	}
+
+	if ( typing == of.typing )
+		return;
+
+	net::visits_words ( *of.player, typing.empty ( ) ? "keys" : typing.get ( ) );
+	of.typing = stock::move ( typing );
+
+}
+
+stock::text program::paging_typing ( const gui::context& ui ) {
+
+	stock::writer said;
+
+	for ( const gui::node& one : ui.nodes ) {
+
+		if ( one.kind != gui::node_kind::FIELD || !one.focused )
+			continue;
+
+		said.add ( "keys " ).number ( stock::round_to_int32 ( one.x ) ).letter ( ' ' ).number ( stock::round_to_int32 ( one.y ) ).letter ( ' ' ).number ( stock::round_to_int32 ( one.width ) ).letter ( ' ' ).number ( stock::round_to_int32 ( one.height ) );
+
+		break;
+
+	}
+
+	return said.take ( );
+
+}
+
+bool program::paging_sense ( const stock::text& words, play::phoning_state& into, int64_t now ) {
+
+	double place [ 4 ] = { };
+	double angles [ 4 ] = { };
+	double degrees = 0.0;
+
+	if ( words.starts ( "place " ) )
+		return paging_numbers ( words.part ( 6, words.size ( ) - 6 ), place, 4 ) && play::phoning_place ( into, place, now );
+
+	if ( words == "refuse place" || words == "refuse heading" ) {
+
+		play::phoning_refuse ( into, words == "refuse place" ? lathe::PHONE_PLACE : lathe::PHONE_HEADING );
+
+		return true;
+
+	}
+
+	if ( words.starts ( "facing " ) && paging_numbers ( words.part ( 7, words.size ( ) - 7 ), angles, 4 ) )
+		degrees = play::phoning_facing ( angles [ 0 ], angles [ 1 ], angles [ 2 ], angles [ 3 ] );
+	else if ( !words.starts ( "heading " ) || !paging_numbers ( words.part ( 8, words.size ( ) - 8 ), &degrees, 1 ) )
+		return false;
+
+	play::phoning_head ( into, degrees );
+
+	return true;
+
+}
+
+void program::paging_hear ( paging& of, net::visit& from, running_turn& turn, int64_t now ) {
 
 	for ( const net::web_message& one : from.talk.messages ) {
 
@@ -205,6 +294,8 @@ void program::paging_hear ( paging& of, net::visit& from, running_turn& turn ) {
 		else if ( &from == of.player && words == "away" )
 			paging_release ( turn );
 		else if ( &from == of.player && paging_unit ( words, turn.unit ) )
+			continue;
+		else if ( &from == of.player && paging_sense ( words, match::online_shown ( turn.state.online ).phoning, now ) )
 			continue;
 		else if ( &from == of.player && paging_read ( words, turn.state.game, got ) )
 			paging_take ( turn, got );
@@ -345,28 +436,6 @@ os::key program::paging_key ( const stock::text& code ) {
 			return static_cast < os::key > ( i );
 
 	return os::key::NONE;
-
-}
-
-bool program::paging_numbers ( const stock::text& words, float* out, int32_t count ) {
-
-	int32_t at = 0;
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		if ( i > 0 && ( at >= words.size ( ) || words [ at++ ] != ' ' ) )
-			return false;
-
-		stock::scanned read = stock::scan_real ( words.get ( ) + at, words.size ( ) - at, out [ i ] );
-
-		if ( !read.fine || !( stock::abs ( out [ i ] ) <= PAGING_NUMBER_MOST ) )
-			return false;
-
-		at += read.used;
-
-	}
-
-	return at == words.size ( );
 
 }
 

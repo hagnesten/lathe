@@ -2,6 +2,8 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/text/text.h"
 #include "gpu/device/device.h"
 #include "graphics/offscreen/offscreen.h"
@@ -54,6 +56,7 @@ namespace program {
 		uint32_t drawn = 0;
 		int32_t quality = PAGING_QUALITY;
 		int32_t steady = 0;
+		stock::text typing;
 
 	};
 
@@ -65,7 +68,13 @@ namespace program {
 
 	void paging_visits ( paging& of, running_turn& turn, int64_t now );
 
-	void paging_hear ( paging& of, net::visit& from, running_turn& turn );
+	void paging_ask ( paging& of, play::play_state& shown, int64_t now );
+
+	stock::text paging_typing ( const gui::context& ui );
+
+	bool paging_sense ( const stock::text& words, play::phoning_state& into, int64_t now );
+
+	void paging_hear ( paging& of, net::visit& from, running_turn& turn, int64_t now );
 
 	bool paging_read ( const stock::text& words, const ship::game_manifest& game, os::event& out );
 
@@ -75,7 +84,27 @@ namespace program {
 
 	os::key paging_key ( const stock::text& code );
 
-	bool paging_numbers ( const stock::text& words, float* out, int32_t count );
+	template < typename real > bool paging_numbers ( const stock::text& words, real* out, int32_t count ) {
+
+		int32_t at = 0;
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			if ( i > 0 && ( at >= words.size ( ) || words [ at++ ] != ' ' ) )
+				return false;
+
+			stock::scanned read = stock::scan_real ( words.get ( ) + at, words.size ( ) - at, out [ i ] );
+
+			if ( !read.fine || !( stock::abs ( out [ i ] ) <= PAGING_NUMBER_MOST ) )
+				return false;
+
+			at += read.used;
+
+		}
+
+		return at == words.size ( );
+
+	}
 
 	void paging_take ( running_turn& turn, const os::event& got );
 

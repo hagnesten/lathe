@@ -234,6 +234,73 @@ void tests::what_a_page_sends_becomes_input ( check& report ) {
 
 }
 
+void tests::a_phone_tells_where_it_is_once_its_player_agrees ( check& report ) {
+
+	play::play_state played;
+	play::phoning_state& phone = played.phoning;
+	lathe::phone_look seen;
+	const char* refused [ ] = { "place", "place 1 2 3", "place 91 0 5 0", "place 0 -181 5 0", "place 0 0 -1 0", "place nan 0 1 0", "heading", "heading east", "facing 1 2 3", "refuse", "refuse all" };
+
+	play::phoning_look ( &played, lathe::PHONE_PLACE, seen );
+	report.expect ( seen.place.answer == lathe::PHONE_NONE && play::phoning_wanted ( phone, os::clock_now ( ) ) == 0, "a game nobody plays from a page has no phone to ask" );
+	play::phoning_begin ( phone, true );
+	play::phoning_look ( &played, lathe::PHONE_PLACE, seen );
+	report.expect ( seen.place.answer == lathe::PHONE_ASKING && play::phoning_wanted ( phone, os::clock_now ( ) ) == 1, "looking for the place asks for the place alone" );
+	report.expect ( play::phoning_wanted ( phone, os::clock_now ( ) + 11000000000ll ) == 0, "and a game that has not looked for ten seconds no longer wants it" );
+
+	for ( const char* one : refused )
+		report.expect ( !program::paging_sense ( stock::text ( one ), phone, 1 ), one );
+
+	report.expect ( phone.known.place.answer == lathe::PHONE_ASKING && phone.known.heading.answer == lathe::PHONE_ASKING, "nothing that makes no sense is taken" );
+	report.expect ( program::paging_sense ( stock::text ( "place 59.3293235 -18.0685808 12.5 28" ), phone, os::clock_now ( ) - 2000000000ll ), "a place is" );
+	play::phoning_look ( &played, lathe::PHONE_PLACE, seen );
+	report.expect ( seen.place.answer == lathe::PHONE_KNOWN && seen.place.latitude == 59.3293235 && seen.place.longitude == -18.0685808 && seen.place.within == 12.5f && seen.place.height == 28.0f, "to the last digit the phone gave" );
+	report.expect ( seen.place.age >= 2.0f && seen.place.age < 60.0f, "with its age" );
+	report.expect ( program::paging_sense ( stock::text ( "heading -90" ), phone, 1 ) && phone.known.heading.degrees == 270.0f, "a heading is from 0 to 360" );
+	report.expect ( program::paging_sense ( stock::text ( "refuse place" ), phone, 1 ) && phone.known.place.answer == lathe::PHONE_REFUSED && phone.known.place.latitude == 0.0 && phone.known.heading.answer == lathe::PHONE_KNOWN, "a refusal forgets the place and leaves the heading" );
+
+}
+
+void tests::a_phone_faces_where_its_back_or_its_top_points ( check& report ) {
+
+	const double held [ 7 ] [ 5 ] = {
+		{ 0.0, 0.0, 0.0, 0.0, 0.0 },
+		{ 90.0, 0.0, 0.0, 0.0, -90.0 },
+		{ 270.0, 45.0, 0.0, 0.0, 90.0 },
+		{ 0.0, 90.0, 0.0, 0.0, 0.0 },
+		{ 180.0, 80.0, 0.0, 0.0, 180.0 },
+		{ 90.0, 0.0, 0.0, 90.0, 0.0 },
+		{ 0.0, 0.0, -90.0, 90.0, 90.0 }
+	};
+
+	for ( const double ( &one ) [ 5 ] : held ) {
+
+		double off = play::phoning_facing ( one [ 0 ], one [ 1 ], one [ 2 ], one [ 3 ] ) - one [ 4 ];
+
+		report.expect ( stock::abs ( off - 360.0 * stock::round_to_int32 ( off / 360.0 ) ) < 1.0e-6, stock::writer ( ).add ( "turned " ).number ( static_cast < int32_t > ( one [ 0 ] ) ).add ( ", leaning " ).number ( static_cast < int32_t > ( one [ 1 ] ) ).add ( ", on its side " ).number ( static_cast < int32_t > ( one [ 3 ] ) ).take ( ).get ( ) );
+
+	}
+
+}
+
+void tests::a_text_field_in_use_is_told_to_the_page ( check& report ) {
+
+	gui::context ui;
+
+	report.expect ( program::paging_typing ( ui ).empty ( ), "with no field there is nothing to tell" );
+	ui.nodes.resize ( 3 );
+	ui.nodes [ 1 ].kind = gui::node_kind::FIELD;
+	ui.nodes [ 2 ].kind = gui::node_kind::FIELD;
+	report.expect ( program::paging_typing ( ui ).empty ( ), "nor with none in use" );
+	ui.nodes [ 2 ].focused = true;
+	ui.nodes [ 2 ].x = 40.4f;
+	ui.nodes [ 2 ].y = 599.6f;
+	ui.nodes [ 2 ].width = 300.0f;
+	ui.nodes [ 2 ].height = 32.0f;
+	report.expect ( program::paging_typing ( ui ) == "keys 40 600 300 32", "the one in use is told with where it is, so the page can keep it above the keyboard" );
+
+}
+
 void tests::the_oldest_page_plays_and_the_rest_watch ( check& report ) {
 
 	program::paging* made = stock::create < program::paging > ( stock::memory_tag::NET );
@@ -587,6 +654,9 @@ void tests::paging_tests ( suite& into ) {
 	into.add ( "a_page_is_served_and_its_key_opens_the_game", a_page_is_served_and_its_key_opens_the_game );
 	into.add ( "a_page_turns_away_whoever_breaks_its_rules", a_page_turns_away_whoever_breaks_its_rules );
 	into.add ( "what_a_page_sends_becomes_input", what_a_page_sends_becomes_input );
+	into.add ( "a_phone_tells_where_it_is_once_its_player_agrees", a_phone_tells_where_it_is_once_its_player_agrees );
+	into.add ( "a_phone_faces_where_its_back_or_its_top_points", a_phone_faces_where_its_back_or_its_top_points );
+	into.add ( "a_text_field_in_use_is_told_to_the_page", a_text_field_in_use_is_told_to_the_page );
 	into.add ( "the_oldest_page_plays_and_the_rest_watch", the_oldest_page_plays_and_the_rest_watch );
 	into.add ( "a_page_that_falls_behind_a_video_joins_at_a_whole_picture", a_page_that_falls_behind_a_video_joins_at_a_whole_picture );
 	into.add ( "a_video_that_rests_gets_finer", a_video_that_rests_gets_finer );

@@ -24,6 +24,7 @@
 #include "play/screening/screening.h"
 #include "play/gripping/gripping.h"
 #include "play/handling/handling.h"
+#include "play/phoning/phoning.h"
 #include "play/hearing/hearing.h"
 #include "play/keeping/keeping.h"
 #include "play/lineup/lineup.h"
@@ -115,6 +116,7 @@ namespace play {
 		keeping_state keeping;
 		gripping_state gripping;
 		handling_state handling;
+		phoning_state phoning;
 		bool aloud = false;
 		timing time;
 		meeting_rules layers;

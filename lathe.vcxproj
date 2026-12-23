@@ -975,6 +975,7 @@
     <ClCompile Include="src\play\pacing\pacing.cpp" />
     <ClCompile Include="src\play\passing\passing.cpp" />
     <ClCompile Include="src\play\perusing\perusing.cpp" />
+    <ClCompile Include="src\play\phoning\phoning.cpp" />
     <ClCompile Include="src\play\photometry\photometry.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
@@ -3023,6 +3024,7 @@
     <ClInclude Include="src\play\pacing\pacing.h" />
     <ClInclude Include="src\play\passing\passing.h" />
     <ClInclude Include="src\play\perusing\perusing.h" />
+    <ClInclude Include="src\play\phoning\phoning.h" />
     <ClInclude Include="src\play\photometry\photometry.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
