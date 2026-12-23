@@ -6,6 +6,10 @@
 #include "stock/strings/text/text.h"
 
 #define COLORING_TONES 20
+#define COLORING_SCHEMES 4
+#define COLORING_TEXT 13.0f
+#define COLORING_TEXT_LEAST 8.0f
+#define COLORING_TEXT_MOST 32.0f
 #define COLORING_NAME_TYPE 0x01u
 #define COLORING_NAME_ENUM 0x02u
 #define COLORING_NAME_VALUE 0x04u
@@ -58,6 +62,16 @@ namespace workshop {
 		TEXT,
 		MARK,
 		COMMENT
+
+	};
+
+	struct code_look {
+
+		float text = COLORING_TEXT;
+		int32_t scheme = 0;
+		uint32_t colors [ 2 ] [ COLORING_TONES ] = { };
+
+		bool operator == ( const code_look& other ) const = default;
 
 	};
 
@@ -278,7 +292,7 @@ namespace workshop {
 
 	bool coloring_type_keyword ( const char* letters, int32_t size );
 
-	void coloring_color ( code_tone tone, bool dark, float* out );
+	void coloring_color ( int32_t scheme, code_tone tone, bool dark, float* out );
 
 	void coloring_hex ( uint32_t rgb, float* out );
 

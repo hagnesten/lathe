@@ -29,6 +29,7 @@
 #include "workshop/weighing/weighing.h"
 #include "workshop/listing/listing.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/filing/filing.h"
 #include "workshop/finding/finding.h"
 #include "workshop/writing/writing.h"
 #include "workshop/coloring/coloring.h"
@@ -333,11 +334,33 @@ namespace workshop {
 		stock::text log_last;
 		stock::group < stock::text > unused;
 		stock::table < stock::text, stock::list < content::asset_setting > > notes;
+		file_menu files;
+		int32_t over_at = SHELL_NEVER;
+
+	};
+
+	struct code_menu {
+
+		bool open = false;
+		bool shown = false;
+		float x = 0.0f;
+		float y = 0.0f;
+
+	};
+
+	struct code_stop {
+
+		stock::text path;
+		text_spot at;
 
 	};
 
 	struct code_view {
 
+		code_menu menu;
+		stock::list < code_stop > trail;
+		bool pointed = false;
+		int32_t asked = -1;
 		stock::list < text_document > docs;
 		int32_t active = -1;
 		uint64_t editor = 0;
@@ -388,6 +411,7 @@ namespace workshop {
 		stock::text type;
 		stock::text words;
 		int32_t rank = 0;
+		int32_t near = 0;
 
 	};
 
@@ -402,6 +426,8 @@ namespace workshop {
 
 		bool open = false;
 		bool steered = false;
+		bool placed = false;
+		bool above = false;
 		int32_t at = 0;
 		int64_t seen = -1;
 		float x = 0.0f;
@@ -577,6 +603,7 @@ namespace workshop {
 		context_menu context;
 		file_carry carrying;
 		finder_view finder;
+		code_look code_paint;
 		adding_view adding;
 		tabbing_view tabbing;
 		new_scene_view new_scene;

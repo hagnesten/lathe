@@ -139,7 +139,7 @@ namespace workshop {
 
 	bool views_code_same_file ( const stock::text& a, const stock::text& b );
 
-	void views_code_text ( graphics::canvas& paint, const fonts::face& font, uint32_t face_id, const char* letters, int32_t size, float x, float y, const float* color );
+	void views_code_text ( graphics::canvas& paint, const fonts::face& font, uint32_t face_id, float text, const char* letters, int32_t size, float x, float y, const float* color );
 
 	void views_code_squiggle ( graphics::canvas& paint, float x0, float x1, float y, const float* color );
 

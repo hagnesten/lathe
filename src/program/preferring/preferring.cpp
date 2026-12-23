@@ -6,11 +6,12 @@
 #include "stock/strings/paths/paths.h"
 #include "workshop/display/display.h"
 #include "workshop/editors/editors.h"
+#include "workshop/inking/inking.h"
 #include "workshop/pacing/pacing.h"
 
 bool program::preference_values::operator== ( const preference_values& other ) const {
 
-	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor;
+	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor && code_paint == other.code_paint;
 
 }
 
@@ -46,6 +47,24 @@ void program::preferring_read ( const stock::text& path, preference_values& out 
 
 		if ( stock::lines_word_is ( read, line, 0, "frames" ) && value->kind == stock::lines_kind::NUMBER && value->whole )
 			out.frame_cap = workshop::pacing_rate_value ( workshop::pacing_rate_index ( static_cast < int32_t > ( value->integer ) ) );
+
+		if ( stock::lines_word_is ( read, line, 0, "code_size" ) && value->kind == stock::lines_kind::NUMBER && value->whole )
+			out.code_paint.text = workshop::inking_size ( static_cast < float > ( value->integer ) );
+
+		if ( stock::lines_word_is ( read, line, 0, "code_colors" ) && value->kind == stock::lines_kind::TEXT )
+			out.code_paint.scheme = stock::max ( 0, workshop::inking_scheme_find ( stock::text ( stock::lines_letters ( read, value ) ).get ( ) ) );
+
+		bool dark = stock::lines_word_is ( read, line, 0, "code_dark" );
+		const stock::lines_token* named = stock::lines_token_at ( read, line, 2 );
+
+		if ( ( dark || stock::lines_word_is ( read, line, 0, "code_light" ) ) && value->kind == stock::lines_kind::NUMBER && value->whole && named ) {
+
+			int32_t tone = workshop::inking_find ( stock::text ( stock::lines_letters ( read, named ) ).get ( ) );
+
+			if ( tone >= 0 )
+				out.code_paint.colors [ dark ? 0 : 1 ] [ tone ] = 0xFF000000u | ( static_cast < uint32_t > ( value->integer ) & 0xFFFFFFu );
+
+		}
 
 		if ( value->kind != stock::lines_kind::TEXT )
 			continue;
@@ -95,6 +114,26 @@ bool program::preferring_keep ( const stock::text& path, const preference_values
 	stock::lines_word ( lines, "editor" );
 	stock::lines_text ( lines, workshop::editors_name ( values.code_editor ) );
 	stock::lines_end ( lines );
+	stock::lines_word ( lines, "code_size" );
+	stock::lines_integer ( lines, static_cast < int32_t > ( values.code_paint.text ) );
+	stock::lines_end ( lines );
+	stock::lines_word ( lines, "code_colors" );
+	stock::lines_text ( lines, workshop::inking_scheme ( values.code_paint.scheme ) );
+	stock::lines_end ( lines );
+
+	for ( int32_t at = 0; at < COLORING_TONES * 2; at++ ) {
+
+		uint32_t color = values.code_paint.colors [ at / COLORING_TONES ] [ at % COLORING_TONES ];
+
+		if ( !color )
+			continue;
+
+		stock::lines_word ( lines, at < COLORING_TONES ? "code_dark" : "code_light" );
+		stock::lines_integer ( lines, color & 0xFFFFFFu );
+		stock::lines_text ( lines, workshop::inking_name ( at % COLORING_TONES ) );
+		stock::lines_end ( lines );
+
+	}
 
 	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
 		return false;
@@ -113,6 +152,7 @@ program::preference_values program::preferring_of ( const workshop::shell& made 
 	values.check_off = made.check_off;
 	values.hdr = made.hdr_range;
 	values.code_editor = made.code_editor;
+	values.code_paint = made.code_paint;
 
 	return values;
 

@@ -190,8 +190,8 @@ void tools::saving_write ( const profile_capture& from, stock::list < uint8_t >&
 	int32_t tags = stock::min ( from.tags, FRAMES_TAGS );
 
 	out.clear ( );
-	out.add ( reinterpret_cast < const uint8_t* > ( SAVING_MAGIC ), 8 );
-	saving_u32 ( out, SAVING_VERSION );
+	out.add ( reinterpret_cast < const uint8_t* > ( PROFILE_MAGIC ), 8 );
+	saving_u32 ( out, PROFILE_VERSION );
 	saving_u32 ( out, static_cast < uint32_t > ( frames ) );
 	saving_u32 ( out, static_cast < uint32_t > ( from.names.count ( ) ) );
 	saving_u32 ( out, static_cast < uint32_t > ( from.lanes.count ( ) ) );
@@ -308,7 +308,7 @@ bool tools::saving_whole ( const uint8_t* bytes, int64_t size, stock::text& why 
 
 	for ( int32_t i = 0; i < 8; i++ ) {
 
-		if ( bytes [ i ] != static_cast < uint8_t > ( SAVING_MAGIC [ i ] ) ) {
+		if ( bytes [ i ] != static_cast < uint8_t > ( PROFILE_MAGIC [ i ] ) ) {
 
 			why = stock::text ( "this is not a Lathe profile: the magic number is wrong" );
 
@@ -320,9 +320,9 @@ bool tools::saving_whole ( const uint8_t* bytes, int64_t size, stock::text& why 
 
 	uint32_t version = stock::read_le32 ( bytes + 8 );
 
-	if ( version != SAVING_VERSION ) {
+	if ( version != PROFILE_VERSION ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the profile is version " ).natural ( version ).add ( "; this Lathe reads version " ).natural ( SAVING_VERSION ).get ( ) );
+		why = stock::text ( stock::writer ( ).add ( "the profile is version " ).natural ( version ).add ( "; this Lathe reads version " ).natural ( PROFILE_VERSION ).get ( ) );
 
 		return false;
 

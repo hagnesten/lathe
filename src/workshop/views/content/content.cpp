@@ -1,5 +1,6 @@
 #include "workshop/views/content/content.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/views/filing/filing.h"
 #include "workshop/querying/querying.h"
 #include "workshop/labeling/labeling.h"
 #include "workshop/looking/looking.h"
@@ -47,6 +48,10 @@ void workshop::views_content ( shell& made ) {
 	bool everywhere = !querying_empty ( query ) && !query.here;
 
 	views_content_refresh_marks ( made, root, everywhere );
+	views_filing_name ( made );
+
+	if ( views_filing_over ( made, box ) )
+		made.content.over_at = ui.frame;
 
 	int32_t split = gui::row ( ui, "split" );
 
@@ -188,6 +193,8 @@ stock::text workshop::views_content_tiles ( shell& made, const stock::text& root
 	const stock::list < listing_entry >& entries = everywhere ? made.content.everything : made.content.entries;
 	int32_t files = gui::scroller ( ui, "tiles", 0.0f, made.look.space );
 	stock::text opened;
+	bool asked = ui.pointer.right && !ui.was_right && views_filing_over ( made, files );
+	bool on_file = false;
 
 	shown = 0;
 	gui::grid ( ui, "grid", CONTENT_TILE_WIDTH, CONTENT_TILE_HEIGHT, made.look.space_small );
@@ -219,6 +226,14 @@ stock::text workshop::views_content_tiles ( shell& made, const stock::text& root
 		if ( done == TILE_PICKED )
 			views_content_pick ( made, one.path, one.kind );
 
+		if ( asked && !on_file && views_filing_over ( made, place ) ) {
+
+			views_content_pick ( made, one.path, one.kind );
+			views_filing_ask ( made, one.path, one.kind == listing_kind::FOLDER );
+			on_file = true;
+
+		}
+
 		if ( ui.pointer.down && !ui.was_down && ui.nodes [ place ].hovered && one.kind != listing_kind::FOLDER ) {
 
 			made.carrying = file_carry ( );
@@ -242,6 +257,9 @@ stock::text workshop::views_content_tiles ( shell& made, const stock::text& root
 
 	gui::end ( ui );
 	gui::grow ( ui, files, 1.0f );
+
+	if ( asked && !on_file )
+		views_filing_ask ( made, made.content.folder, true );
 
 	return opened;
 
@@ -425,6 +443,7 @@ stock::text workshop::views_content_folders ( shell& made ) {
 	gui::context& ui = made.ui;
 	int32_t side = gui::scroller ( ui, "folders", 0.0f, made.look.space_small );
 	bool started = ui.pointer.down && !ui.was_down;
+	bool asked = ui.pointer.right && !ui.was_right && views_filing_over ( made, side );
 	stock::text opened;
 
 	ui.nodes [ side ].grow = 0.0f;
@@ -463,6 +482,9 @@ stock::text workshop::views_content_folders ( shell& made ) {
 		bool twice = started && ui.pointer.twice && at < ui.nodes.count ( ) && ui.nodes [ at ].hovered;
 
 		views_content_tint ( ui, at, one.path, one.folder ? listing_kind::FOLDER : one.kind );
+
+		if ( asked && views_filing_over ( made, at ) )
+			views_filing_ask ( made, one.path, one.folder );
 
 		if ( done == TREE_PICKED && one.folder ) {
 

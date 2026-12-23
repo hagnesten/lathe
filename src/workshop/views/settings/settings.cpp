@@ -1,3 +1,4 @@
+#include "workshop/views/inking/inking.h"
 #include "workshop/views/settings/settings.h"
 #include "content/depot/courier/courier.h"
 #include "workshop/arranging/arranging.h"
@@ -32,6 +33,9 @@ void workshop::views_settings ( shell& made ) {
 	if ( gui::tab ( ui, "editor page", "Editor", made.settings_page == SETTINGS_EDITOR, false ) )
 		made.settings_page = SETTINGS_EDITOR;
 
+	if ( gui::tab ( ui, "code page", "Code", made.settings_page == SETTINGS_CODE, false ) )
+		made.settings_page = SETTINGS_CODE;
+
 	if ( gui::tab ( ui, "project page", "Project", made.settings_page == SETTINGS_PROJECT, false ) )
 		made.settings_page = SETTINGS_PROJECT;
 
@@ -50,6 +54,8 @@ void workshop::views_settings ( shell& made ) {
 		views_settings_project ( made, wanted );
 	else if ( made.settings_page == SETTINGS_PHYSICS )
 		views_settings_physics ( made, wanted );
+	else if ( made.settings_page == SETTINGS_CODE )
+		views_inking ( made, wanted );
 	else
 		views_settings_editor ( made, wanted );
 

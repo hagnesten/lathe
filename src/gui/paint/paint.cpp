@@ -185,7 +185,7 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 	} else if ( one.kind == node_kind::MENU_ITEM ) {
 
 		if ( one.selected )
-			paint_back ( look, one, tone::NONE, paint );
+			paint_back ( look, one, one.fill, paint );
 
 		paint_words ( ui, one, one.words, one.ink, paint, false );
 		paint_keys ( ui, one, tone::TEXT_DIM, paint );

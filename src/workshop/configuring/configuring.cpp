@@ -36,7 +36,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = configuring_show,
-			.arguments = { { .name = "page", .kind = argument_kind::CHOICE, .tip = "The page to show: editor for the editor's own settings, project for the open project's, physics for its physics layers", .choices = "editor project physics" } }
+			.arguments = { { .name = "page", .kind = argument_kind::CHOICE, .tip = "The page to show: editor for the editor's own settings, project for the open project's, physics for its physics layers, code for the colors and size of code", .choices = "editor project physics code" } }
 		},
 		{
 			.name = "zoom_set",
@@ -239,7 +239,7 @@ bool workshop::configuring_show ( action_context& at, const action_values& given
 	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::SETTINGS ) );
 
 	if ( at.settings_page && page && page [ 0 ] )
-		*at.settings_page = stock::text ( page ) == "project" ? SETTINGS_PROJECT : stock::text ( page ) == "physics" ? SETTINGS_PHYSICS : SETTINGS_EDITOR;
+		*at.settings_page = stock::text ( page ) == "project" ? SETTINGS_PROJECT : stock::text ( page ) == "physics" ? SETTINGS_PHYSICS : stock::text ( page ) == "code" ? SETTINGS_CODE : SETTINGS_EDITOR;
 
 	out.message = stock::text ( "showing the settings" );
 

@@ -1,3 +1,4 @@
+#include "workshop/views/coding/coding.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/content/content.h"
 #include "workshop/editors/editors.h"
@@ -316,6 +317,8 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 	if ( at.over && ui.pointer.x >= at.left && made.cursor == SHELL_CURSOR_ARROW )
 		made.cursor = SHELL_CURSOR_TEXT;
 
+	made.code.pointed = at.over;
+
 	if ( at.over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
 
 		doc.scroll_y -= ui.pointer.wheel * at.line * CODE_WHEEL_LINES;
@@ -394,6 +397,13 @@ void workshop::views_code_press ( shell& made, text_document& doc, const code_ha
 			doc.caret = to;
 			writing_end_typing ( doc );
 
+		} else if ( ui.pointer.control && ui.pointer.x >= at.left ) {
+
+			writing_move ( doc, spot, false );
+			made.code.asked = static_cast < int32_t > ( coding_act::DEFINITION );
+
+			return;
+
 		} else {
 
 			writing_move ( doc, spot, ui.pointer.shift );
@@ -414,6 +424,13 @@ void workshop::views_code_press ( shell& made, text_document& doc, const code_ha
 
 	if ( !ui.pointer.down )
 		made.code.selecting = false;
+
+	if ( ui.pointer.right && !ui.was_right && at.over && ui.pointer.x >= at.left ) {
+
+		ui.focus = id;
+		views_coding_open ( made, doc, spot );
+
+	}
 
 	if ( ui.pointer.middle && at.over && ui.pointer.x >= at.left ) {
 
@@ -531,16 +548,19 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	int32_t page = stock::max ( 1, static_cast < int32_t > ( height / line ) - 1 );
 
-	if ( key == "F12" && shift && !control ) {
-
-		stock::text name;
+	if ( key == "F12" ) {
 
 		made.code.suggesting = false;
+		made.code.asked = static_cast < int32_t > ( shift ? coding_act::REFERENCES : control ? coding_act::DECLARATION : coding_act::DEFINITION );
 
-		if ( referencing_word_at ( doc.lines, doc.caret, name ) )
-			shell_act ( made, action_line ( "code_references" ).text ( "name", name ) );
-		else
-			shell_say ( made, "put the caret on a name to find its references" );
+		return false;
+
+	}
+
+	if ( chord == "Alt+Left" || chord == "Alt+O" ) {
+
+		made.code.suggesting = false;
+		made.code.asked = static_cast < int32_t > ( chord == "Alt+O" ? coding_act::PAIR : coding_act::BACK );
 
 		return false;
 
@@ -1124,9 +1144,9 @@ void workshop::views_code_metrics ( const shell& made, float& advance, float& li
 	fonts::text_layout measured;
 	fonts::text_style style;
 
-	style.size = CODE_TEXT;
+	style.size = made.code_paint.text;
 	advance = 7.0f;
-	line = CODE_LINE;
+	line = stock::round ( made.code_paint.text * CODE_LINE / CODE_TEXT );
 
 	if ( !font )
 		return;
@@ -1365,7 +1385,7 @@ stock::text workshop::views_code_spaces ( const stock::text& line, int32_t from,
 
 }
 
-void workshop::views_code_text ( graphics::canvas& paint, const fonts::face& font, uint32_t face_id, const char* letters, int32_t size, float x, float y, const float* color ) {
+void workshop::views_code_text ( graphics::canvas& paint, const fonts::face& font, uint32_t face_id, float text, const char* letters, int32_t size, float x, float y, const float* color ) {
 
 	if ( size <= 0 )
 		return;
@@ -1373,9 +1393,9 @@ void workshop::views_code_text ( graphics::canvas& paint, const fonts::face& fon
 	fonts::text_layout made;
 	fonts::text_style style;
 
-	style.size = CODE_TEXT;
+	style.size = text;
 	fonts::layout_text ( font, letters, size, style, made );
-	graphics::canvas_text ( paint, font, face_id, CODE_TEXT, made, x, y, color );
+	graphics::canvas_text ( paint, font, face_id, text, made, x, y, color );
 
 }
 
@@ -1418,7 +1438,7 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 	fonts::text_layout probe;
 	fonts::text_style style;
 
-	style.size = CODE_TEXT;
+	style.size = made.code_paint.text;
 	fonts::layout_text ( *on.font, "M", 1, style, probe );
 	on.x = x;
 	on.y = y;
@@ -1494,13 +1514,13 @@ void workshop::views_code_draw_lines ( const shell& made, const text_document& d
 			float color [ 4 ] = { };
 			bool blank = true;
 
-			coloring_color ( run.tone, made.dark, color );
+			views_coding_color ( made, run.tone, color );
 
 			for ( int32_t i = 0; blank && i < shown.size ( ); i++ )
 				blank = shown [ i ] == ' ';
 
 			if ( !blank )
-				views_code_text ( paint, *on.font, on.face, shown.get ( ), shown.size ( ), on.left + static_cast < float > ( visual ) * on.advance, top + on.lift, color );
+				views_code_text ( paint, *on.font, on.face, made.code_paint.text, shown.get ( ), shown.size ( ), on.left + static_cast < float > ( visual ) * on.advance, top + on.lift, color );
 
 		}
 
@@ -1548,7 +1568,7 @@ void workshop::views_code_draw_numbers ( const shell& made, const text_document&
 		float x = on.x + on.gutter - CODE_MARGIN - static_cast < float > ( number.size ( ) ) * on.advance;
 		float top = on.y + static_cast < float > ( row ) * on.line - doc.scroll_y;
 
-		views_code_text ( paint, *on.font, on.face, number.get ( ), number.size ( ), x, top + on.lift, gui::style_color ( made.look, row == doc.caret.line ? gui::tone::TEXT : gui::tone::TEXT_DIM ) );
+		views_code_text ( paint, *on.font, on.face, made.code_paint.text, number.get ( ), number.size ( ), x, top + on.lift, gui::style_color ( made.look, row == doc.caret.line ? gui::tone::TEXT : gui::tone::TEXT_DIM ) );
 
 	}
 
@@ -1576,13 +1596,13 @@ void workshop::views_code_draw_suggestions ( shell& made, text_document& doc, co
 		float words_top = top + stock::round ( ( CODE_POPUP_ROW - on.letter_height ) * 0.5f );
 		float color [ 4 ] = { };
 
-		coloring_color ( mark.tone, made.dark, color );
+		views_coding_color ( made, mark.tone, color );
 
 		if ( i == made.code.pick )
 			graphics::canvas_rounded ( paint, box [ 0 ] + 2.0f, top, box [ 2 ] - 4.0f, CODE_POPUP_ROW, look.radius, gui::style_color ( look, gui::tone::ACCENT_SOFT ) );
 
 		gui::paint_icon ( made.ui, mark.shape, box [ 0 ] + look.space, top + ( CODE_POPUP_ROW - CODE_POPUP_ICON ) * 0.5f, CODE_POPUP_ICON, color, paint );
-		views_code_text ( paint, *on.font, on.face, one.name.get ( ), one.name.size ( ), box [ 0 ] + look.space * 2.0f + CODE_POPUP_ICON, words_top, gui::style_color ( look, gui::tone::TEXT ) );
+		views_code_text ( paint, *on.font, on.face, made.code_paint.text, one.name.get ( ), one.name.size ( ), box [ 0 ] + look.space * 2.0f + CODE_POPUP_ICON, words_top, gui::style_color ( look, gui::tone::TEXT ) );
 
 		float name_end = box [ 0 ] + look.space * 3.0f + CODE_POPUP_ICON + static_cast < float > ( one.name.size ( ) ) * on.advance;
 		int32_t room = static_cast < int32_t > ( ( box [ 0 ] + box [ 2 ] - look.space - name_end ) / on.advance );
@@ -1593,7 +1613,7 @@ void workshop::views_code_draw_suggestions ( shell& made, text_document& doc, co
 		stock::text detail = one.detail.size ( ) > room ? stock::writer ( ).add ( one.detail.part ( 0, room - 3 ) ).add ( "..." ).take ( ) : one.detail;
 		float detail_x = box [ 0 ] + box [ 2 ] - look.space - static_cast < float > ( detail.size ( ) ) * on.advance;
 
-		views_code_text ( paint, *on.font, on.face, detail.get ( ), detail.size ( ), detail_x, words_top, gui::style_color ( look, gui::tone::TEXT_DIM ) );
+		views_code_text ( paint, *on.font, on.face, made.code_paint.text, detail.get ( ), detail.size ( ), detail_x, words_top, gui::style_color ( look, gui::tone::TEXT_DIM ) );
 
 	}
 

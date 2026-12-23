@@ -1,0 +1,248 @@
+#include "workshop/views/filing/filing.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/views/content/content.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/button/button.h"
+#include "gui/widgets/field/field.h"
+#include "gui/widgets/floating/floating.h"
+#include "gui/widgets/icon/icon.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/menu/menu.h"
+#include "gui/layout/layout.h"
+#include "os/files/files/files.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/paths/paths.h"
+
+void workshop::views_filing_ask ( shell& made, const stock::text& path, bool folder ) {
+
+	file_menu& menu = made.content.files;
+
+	menu = file_menu ( );
+	menu.path = path;
+	menu.folder = folder;
+	menu.open = true;
+	menu.x = made.ui.pointer.x;
+	menu.y = made.ui.pointer.y;
+
+}
+
+bool workshop::views_filing_over ( const shell& made, int32_t at ) {
+
+	const gui::context& ui = made.ui;
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
+
+	return before && !gui::nodes_over_block ( ui ) && ui.pointer.x >= before->x && ui.pointer.x < before->x + before->width && ui.pointer.y >= before->y && ui.pointer.y < before->y + before->height;
+
+}
+
+void workshop::views_filing_menu ( shell& made ) {
+
+	const filing_row rows [ FILING_ROWS ] = {
+		{ filing_act::OPEN, "Open", "", gui::glyph::BLANK },
+		{ filing_act::NEW_FILE, "New file", "", gui::glyph::FILE, true },
+		{ filing_act::NEW_FOLDER, "New folder", "", gui::glyph::FOLDER },
+		{ filing_act::RENAME, "Rename", "F2", gui::glyph::RENAME, true },
+		{ filing_act::DUPLICATE, "Duplicate", "Ctrl+D", gui::glyph::BLANK },
+		{ filing_act::REMOVE, "Delete", "Delete", gui::glyph::BLANK },
+		{ filing_act::RESTORE, "Restore deleted file", "", gui::glyph::BLANK },
+		{ filing_act::SHOW, "Show its folder", "", gui::glyph::BLANK, true }
+	};
+	gui::context& ui = made.ui;
+	file_menu& menu = made.content.files;
+
+	if ( !menu.open )
+		return;
+
+	bool pressed = ( ui.pointer.down && !ui.was_down ) || ( ui.pointer.right && !ui.was_right );
+
+	if ( !made.at || !made.at->game || ui.keys.escape || ( menu.shown && pressed && !gui::nodes_over_block ( ui ) ) ) {
+
+		menu = file_menu ( );
+
+		return;
+
+	}
+
+	float height = static_cast < float > ( FILING_ROWS ) * made.look.control_height + made.look.space_small * 8.0f + 3.0f;
+	float x = stock::max ( made.look.space_small, stock::min ( menu.x, ui.width - FILING_WIDTH - made.look.space ) );
+	float y = stock::max ( made.look.space_small, stock::min ( menu.y, ui.height - height - made.look.space_small ) );
+	int32_t picked = -1;
+	int32_t box = gui::overlay ( ui, "file menu", x, y, 0.0f, 0.0f, gui::tone::RAISED );
+
+	menu.shown = true;
+	ui.nodes [ box ].padding = made.look.space_small;
+	gui::blocking ( ui, box );
+	gui::size ( ui, gui::column ( ui, "least" ), FILING_WIDTH, 0.0f );
+	gui::end ( ui );
+
+	for ( int32_t i = 0; i < FILING_ROWS; i++ ) {
+
+		if ( rows [ i ].first ) {
+
+			int32_t line = gui::column ( ui, rows [ i ].words );
+
+			gui::size ( ui, line, 0.0f, 1.0f );
+			ui.nodes [ line ].fill = gui::tone::BORDER;
+			gui::end ( ui );
+
+		}
+
+		int32_t at = ui.nodes.count ( );
+
+		if ( gui::menu_item ( ui, rows [ i ].words, rows [ i ].words, rows [ i ].keys, views_filing_ready ( made, rows [ i ].act ), i ) )
+			picked = i;
+
+		gui::with_icon ( ui, at, rows [ i ].shape );
+
+	}
+
+	gui::end ( ui );
+
+	if ( picked < 0 )
+		return;
+
+	menu.open = false;
+	menu.shown = false;
+	views_filing_run ( made, rows [ picked ].act );
+
+}
+
+bool workshop::views_filing_ready ( const shell& made, filing_act act ) {
+
+	const file_menu& menu = made.content.files;
+	bool root = menu.path == browsing_root ( *made.at->game );
+
+	if ( act == filing_act::NEW_FILE || act == filing_act::NEW_FOLDER || act == filing_act::SHOW )
+		return true;
+
+	if ( act == filing_act::OPEN )
+		return menu.folder || !views_content_open_line ( menu.path ).empty ( );
+
+	if ( act == filing_act::DUPLICATE )
+		return !menu.folder;
+
+	return !made.play.playing && ( act == filing_act::RESTORE || !root );
+
+}
+
+void workshop::views_filing_run ( shell& made, filing_act act ) {
+
+	file_menu& menu = made.content.files;
+	const stock::text path = menu.path;
+	const stock::text into = menu.folder ? path : stock::path_parent ( path );
+
+	if ( act == filing_act::RENAME || act == filing_act::NEW_FILE || act == filing_act::NEW_FOLDER ) {
+
+		menu.typing = static_cast < int32_t > ( act );
+		menu.typed_for = act == filing_act::RENAME ? path : into;
+		menu.focus = true;
+
+		return;
+
+	}
+
+	if ( act == filing_act::OPEN && !menu.folder )
+		shell_act ( made, views_content_open_line ( path ).get ( ) );
+	else if ( act == filing_act::OPEN || act == filing_act::SHOW )
+		shell_act ( made, action_line ( "content_show" ).text ( "folder", act == filing_act::OPEN ? path : into ) );
+	else if ( act == filing_act::DUPLICATE )
+		shell_act ( made, action_line ( "content_duplicate" ).text ( "path", path ) );
+	else if ( act == filing_act::REMOVE )
+		shell_act ( made, action_line ( "content_delete" ).text ( "path", path ) );
+	else if ( act == filing_act::RESTORE )
+		shell_act ( made, "content_restore" );
+
+	made.content.read_at = SHELL_NEVER;
+	made.content.tree_at = SHELL_NEVER;
+	made.content.everything_at = SHELL_NEVER;
+
+}
+
+bool workshop::views_filing_shortcut ( shell& made, const char* chord ) {
+
+	filing_act act = stock::equal ( chord, "F2" ) ? filing_act::RENAME : stock::equal ( chord, "Delete" ) ? filing_act::REMOVE : filing_act::DUPLICATE;
+
+	if ( !made.at || !made.at->game || made.content.picked.empty ( ) || made.ui.frame - made.content.over_at > 1 )
+		return false;
+
+	if ( act == filing_act::DUPLICATE && !stock::equal ( chord, "Ctrl+D" ) )
+		return false;
+
+	made.content.files = file_menu ( );
+	made.content.files.path = made.content.picked;
+	made.content.files.folder = os::file_is_folder ( made.content.picked );
+
+	if ( views_filing_ready ( made, act ) )
+		views_filing_run ( made, act );
+
+	return true;
+
+}
+
+void workshop::views_filing_name ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	file_menu& menu = made.content.files;
+
+	if ( menu.typed_for.empty ( ) )
+		return;
+
+	filing_act act = static_cast < filing_act > ( menu.typing );
+	stock::text shown = act == filing_act::RENAME ? stock::path_name ( menu.typed_for ) : stock::text ( );
+	stock::text typed;
+	int32_t row = gui::row ( ui, "file name", made.look.space );
+
+	ui.nodes [ row ].inset = made.look.space;
+	ui.nodes [ row ].fill = gui::tone::RAISED;
+	gui::size ( ui, row, 0.0f, FILING_BAR );
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::label ( ui, act == filing_act::RENAME ? "New name" : act == filing_act::NEW_FOLDER ? "New folder" : "New file" );
+
+	int32_t place = ui.nodes.count ( );
+	bool kept = gui::field_kept ( gui::text_field ( ui, "file name typed", shown.get ( ), typed ) );
+
+	gui::field_hint ( ui, place, act == filing_act::NEW_FOLDER ? "Name" : "Name with its ending, such as rules.cpp" );
+	gui::grow ( ui, place, 1.0f );
+
+	if ( menu.focus ) {
+
+		ui.focus = ui.nodes [ place ].id;
+		ui.editing = shown;
+		ui.caret = shown.size ( );
+		menu.focus = false;
+
+	}
+
+	stock::text held = ui.focus == ui.nodes [ place ].id ? ui.editing : typed;
+	bool done = gui::button ( ui, act == filing_act::RENAME ? "Rename" : "Create" );
+	bool away = gui::button ( ui, "Cancel" ) || ui.keys.escape;
+
+	gui::end ( ui );
+
+	if ( away )
+		menu = file_menu ( );
+	else if ( done || ( kept && ui.keys.enter ) )
+		views_filing_done ( made, kept ? typed : held );
+
+}
+
+void workshop::views_filing_done ( shell& made, const stock::text& typed ) {
+
+	const file_menu menu = made.content.files;
+	filing_act act = static_cast < filing_act > ( menu.typing );
+
+	if ( typed.empty ( ) )
+		return;
+
+	made.content.files = file_menu ( );
+
+	if ( act == filing_act::RENAME )
+		shell_act ( made, action_line ( "content_rename" ).text ( "path", menu.typed_for ).text ( "name", typed ) );
+	else
+		shell_act ( made, action_line ( act == filing_act::NEW_FOLDER ? "content_folder" : "content_new" ).text ( "path", stock::path_join ( menu.typed_for, typed ) ) );
+
+	made.content.read_at = SHELL_NEVER;
+	made.content.tree_at = SHELL_NEVER;
+	made.content.everything_at = SHELL_NEVER;
+
+}

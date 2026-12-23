@@ -20,6 +20,7 @@
 #include "workshop/selecting/selecting.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/filing/filing.h"
 #include "workshop/imports/imports.h"
 #include "workshop/introducing/introducing.h"
 #include "workshop/retaining/retaining.h"
@@ -42,6 +43,7 @@
 #include "workshop/placeholding/placeholding.h"
 #include "workshop/flattening/flattening.h"
 #include "workshop/editors/editors.h"
+#include "workshop/inking/inking.h"
 #include "workshop/building/building.h"
 #include "workshop/hiding/hiding.h"
 #include "workshop/switching/switching.h"
@@ -939,6 +941,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	weighing_register ( registry );
 	arranging_register ( registry );
 	browsing_register ( registry );
+	filing_register ( registry );
 	imports_register ( registry );
 	tuning_register ( registry );
 	ruling_register ( registry );
@@ -962,6 +965,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	equipping_register ( registry );
 	flattening_register ( registry );
 	editors_register ( registry );
+	inking_register ( registry );
 	building_register ( registry );
 	hiding_register ( registry );
 	switching_register ( registry );

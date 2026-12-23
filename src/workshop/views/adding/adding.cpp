@@ -50,8 +50,16 @@ void workshop::views_adding ( shell& made ) {
 	float height = static_cast < float > ( rows ) * row + edge * 2.0f;
 	float width = stock::max ( adding.width, ADDING_LEAST_WIDTH );
 	float below = adding.y + adding.height + edge;
+
+	if ( !adding.placed ) {
+
+		adding.placed = true;
+		adding.above = below + height > ui.height - edge;
+
+	}
+
 	float x = stock::max ( edge, stock::min ( adding.x, ui.width - width - edge ) );
-	float y = below + height <= ui.height - edge ? below : stock::max ( edge, adding.y - edge - height );
+	float y = adding.above ? stock::max ( edge, adding.y - edge - height ) : below;
 	bool started = ui.pointer.down && !ui.was_down;
 	bool inside = gui::input_hits ( ui.pointer, x, y, width, height ) || gui::input_hits ( ui.pointer, adding.x, adding.y, adding.width, adding.height );
 
@@ -118,6 +126,8 @@ void workshop::views_adding_hits ( const shell& made, const world::world& in, co
 		one.words = naming_label ( one.type.get ( ) );
 		one.rank = query [ 0 ] ? finding_rank ( one.words.get ( ), query ) : 0;
 
+		one.near = views_adding_near ( in, made.selected, one.type );
+
 		if ( one.rank == FINDING_KEYWORD && query [ 0 ] )
 			one.rank = finding_rank ( one.type.get ( ), query );
 
@@ -128,9 +138,40 @@ void workshop::views_adding_hits ( const shell& made, const world::world& in, co
 
 	stock::sort_stable ( out, [ ] ( const adding_hit& a, const adding_hit& b ) {
 
-		return a.rank != b.rank ? a.rank < b.rank : views_adding_before ( a.words, b.words );
+		return a.rank != b.rank ? a.rank < b.rank : a.near != b.near ? a.near < b.near : views_adding_before ( a.words, b.words );
 
 	} );
+
+}
+
+int32_t workshop::views_adding_near ( const world::world& in, uint64_t id, const stock::text& type ) {
+
+	world::entity one = world::scenes_find ( in, id );
+	bool flat = false;
+	bool deep = false;
+
+	if ( type.find ( "::" ) >= 0 )
+		return 0;
+
+	for ( int32_t i = 0; one.valid ( ) && i < in.types.types.count ( ); i++ ) {
+
+		const stock::text& name = in.types.types [ i ].name;
+
+		if ( !name.ends ( "_2d" ) && !name.ends ( "_3d" ) )
+			continue;
+
+		if ( !world::world_has ( in, one, i ) )
+			continue;
+
+		flat = flat || name.ends ( "_2d" );
+		deep = deep || name.ends ( "_3d" );
+
+	}
+
+	if ( flat == deep )
+		return 1;
+
+	return type.ends ( flat ? "_3d" : "_2d" ) ? 2 : 1;
 
 }
 
@@ -165,7 +206,7 @@ const char* workshop::views_adding_group ( const stock::text& name ) {
 
 gui::glyph workshop::views_adding_glyph ( const stock::text& name ) {
 
-	const adding_mark marks [ 14 ] = { { "::", gui::glyph::CODE }, { "camera", gui::glyph::CAMERA }, { "light", gui::glyph::LIGHT }, { "sprite", gui::glyph::PICTURE }, { "sound", gui::glyph::SOUND }, { "listener", gui::glyph::SOUND }, { "text", gui::glyph::TEXT_FILE }, { "position", gui::glyph::MOVE }, { "rotation", gui::glyph::TURN }, { "scale", gui::glyph::SIZE }, { "joint", gui::glyph::LINK }, { "network", gui::glyph::NETWORK }, { "layer", gui::glyph::LAYERS }, { "shape", gui::glyph::CIRCLE } };
+	const adding_mark marks [ ADDING_MARKS ] = { { "::", gui::glyph::CODE }, { "camera", gui::glyph::CAMERA }, { "lens", gui::glyph::CAMERA }, { "photo", gui::glyph::CAMERA }, { "exposure", gui::glyph::CAMERA }, { "light", gui::glyph::LIGHT }, { "lit", gui::glyph::LIGHT }, { "sky", gui::glyph::MOON }, { "sprite", gui::glyph::PICTURE }, { "sound", gui::glyph::SOUND }, { "listener", gui::glyph::SOUND }, { "echo", gui::glyph::SOUND }, { "ambience", gui::glyph::SOUND }, { "anim", gui::glyph::REPLAY }, { "clip", gui::glyph::REPLAY }, { "take", gui::glyph::REPLAY }, { "collision", gui::glyph::SIDES }, { "collider", gui::glyph::SIDES }, { "one_way", gui::glyph::SIDES }, { "body", gui::glyph::SPHERE }, { "ragdoll", gui::glyph::SPHERE }, { "joint", gui::glyph::LINK }, { "rope", gui::glyph::LINK }, { "tie", gui::glyph::LINK }, { "bone", gui::glyph::BRANCH }, { "ik", gui::glyph::BRANCH }, { "skeleton", gui::glyph::BRANCH }, { "skin", gui::glyph::BRANCH }, { "rig", gui::glyph::BRANCH }, { "tile_map", gui::glyph::CONTENT }, { "text", gui::glyph::TEXT_FILE }, { "label", gui::glyph::TEXT_FILE }, { "name", gui::glyph::RENAME }, { "position", gui::glyph::MOVE }, { "rotation", gui::glyph::TURN }, { "scale", gui::glyph::SIZE }, { "network", gui::glyph::NETWORK }, { "nav", gui::glyph::NETWORK }, { "layer", gui::glyph::LAYERS }, { "shape", gui::glyph::CIRCLE }, { "outline", gui::glyph::CIRCLE }, { "mesh", gui::glyph::ENTITY }, { "model", gui::glyph::ENTITY }, { "material", gui::glyph::BRUSH }, { "surface", gui::glyph::BRUSH }, { "finish", gui::glyph::BRUSH }, { "grading", gui::glyph::BRUSH }, { "wind", gui::glyph::CURVE }, { "force", gui::glyph::MAGNET } };
 
 	for ( const adding_mark& mark : marks )
 		if ( name.find ( mark.part ) >= 0 )

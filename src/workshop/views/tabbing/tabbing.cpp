@@ -9,6 +9,7 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
+
 bool workshop::views_tabbing_close ( shell& made, int32_t view ) {
 
 	gui::context& ui = made.ui;

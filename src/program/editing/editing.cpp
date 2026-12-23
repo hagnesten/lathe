@@ -39,6 +39,7 @@
 #include "play/forming/forming.h"
 #include "play/taking/taking.h"
 #include "code/live/session/session.h"
+#include "workshop/inking/inking.h"
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
 #include "workshop/arranging/arranging.h"
@@ -514,6 +515,7 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 	made.frame_cap = kept.frame_cap;
 	made.check_off = kept.check_off;
 	made.code_editor = kept.code_editor;
+	made.code_paint = kept.code_paint;
 	made.hdr_range = kept.hdr;
 	made.system_light = !shot && os::appearance_light ( );
 	workshop::shell_theme_apply ( made );
@@ -1895,6 +1897,14 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				editing_start_page ( made );
 
 			}
+
+		}
+
+		if ( hands.zoom_wheel != 0.0f && made.code.pointed ) {
+
+			made.code_paint.text = workshop::inking_size ( made.code_paint.text + hands.zoom_wheel );
+			made.code.reveal = true;
+			hands.zoom_wheel = 0.0f;
 
 		}
 

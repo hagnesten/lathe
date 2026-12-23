@@ -164,7 +164,7 @@ stock::text workshop::profiling_file ( const action_context& at, const char* giv
 		return file;
 
 	if ( stock::path_extension ( file ).empty ( ) )
-		file = stock::text ( stock::writer ( ).add ( file ).add ( SAVING_EXTENSION ).get ( ) );
+		file = stock::text ( stock::writer ( ).add ( file ).add ( PROFILE_EXTENSION ).get ( ) );
 
 	return at.game ? project_path ( *at.game, file ) : file;
 

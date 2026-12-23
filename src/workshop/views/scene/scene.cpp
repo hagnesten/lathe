@@ -822,6 +822,9 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	for ( int32_t c = 0; c < 4; c++ )
 		reach = stock::max ( reach, points [ c ] [ 0 ] - sx );
 
+	if ( !made.play.playing && world::scene_key ( in, one ) == made.selected )
+		reach = stock::max ( reach, SCENE_ARROW + SCENE_ARROW_HEAD );
+
 	if ( sx - reach < x + width )
 		views_scene_tag ( made, paint, naming_title ( in, one ).get ( ), sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space, sy, x + width );
 

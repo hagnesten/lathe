@@ -211,7 +211,7 @@ void tests::profiler_refuses_damaged_captures_with_reasons ( check& report ) {
 	report.expect ( profiler_refused ( bytes, "magic number", why ), why.get ( ) );
 
 	bytes = good;
-	stock::write_le32 ( bytes.data ( ) + 8, SAVING_VERSION + 1 );
+	stock::write_le32 ( bytes.data ( ) + 8, PROFILE_VERSION + 1 );
 	report.expect ( profiler_refused ( bytes, "version 5", why ), why.get ( ) );
 
 	bytes = good;

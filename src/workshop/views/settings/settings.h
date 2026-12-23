@@ -16,6 +16,7 @@
 #define SETTINGS_EDITOR 0
 #define SETTINGS_PROJECT 1
 #define SETTINGS_PHYSICS 2
+#define SETTINGS_CODE 3
 
 namespace workshop {
 

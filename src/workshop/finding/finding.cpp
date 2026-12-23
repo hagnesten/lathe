@@ -253,6 +253,8 @@ void workshop::finding_settings ( const char* query, bool project, stock::list <
 	const finding_setting rows [ ] = {
 		{ "Theme", "dark light colors appearance", true },
 		{ "Interface size", "zoom scale ui", true },
+		{ "Code text size", "font zoom editor", true, true },
+		{ "Code colors", "theme syntax highlight keyword comment", true, true },
 		{ "Frame rate", "fps cap vsync", true },
 		{ "HDR", "high dynamic range display brightness", true },
 		{ "Show stats", "overlay counters", true },
@@ -307,8 +309,8 @@ void workshop::finding_setting_add ( const char* query, bool project, const find
 
 	hit.kind = FINDING_ACTION;
 	hit.words = stock::text ( one.name );
-	hit.detail = stock::text ( one.editor ? "setting  Editor" : "setting  Project" );
-	hit.line = stock::text ( one.editor ? "settings_show page=editor" : "settings_show page=project" );
+	hit.detail = stock::text ( one.code ? "setting  Code" : one.editor ? "setting  Editor" : "setting  Project" );
+	hit.line = stock::text ( one.code ? "settings_show page=code" : one.editor ? "settings_show page=editor" : "settings_show page=project" );
 	hit.rank = rank;
 	finding_put ( out, hit );
 

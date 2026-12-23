@@ -304,8 +304,8 @@ void tests::coloring_marks_code ( check& report ) {
 
 	float color [ 4 ] = { };
 	const workshop::code_tone tones [ 8 ] = { workshop::code_tone::KEYWORD, workshop::code_tone::CONTROL, workshop::code_tone::TYPE, workshop::code_tone::MACRO, workshop::code_tone::LOCAL, workshop::code_tone::STRING, workshop::code_tone::COMMENT, workshop::code_tone::PLAIN };
-	const uint32_t darks [ 8 ] = { 0x569CD6u, 0xD8A0DFu, 0x4EC9B0u, 0xBEB7FFu, 0x9CDCFEu, 0xD69D85u, 0x57A64Au, 0xDCDCDCu };
-	const uint32_t lights [ 8 ] = { 0x0000FFu, 0x8F08C4u, 0x2B91AFu, 0x8A1BFFu, 0x1F377Fu, 0xA31515u, 0x008000u, 0x000000u };
+	const uint32_t darks [ 8 ] = { 0xFF7A90u, 0xFF7A90u, 0x5FD3BCu, 0xC9A2FFu, 0xE3E6EBu, 0xF0CB86u, 0x677182u, 0xE3E6EBu };
+	const uint32_t lights [ 8 ] = { 0xC62A47u, 0xC62A47u, 0x0B7A6Bu, 0x7A3FC0u, 0x24292Fu, 0x8A5B00u, 0x7C8694u, 0x24292Fu };
 	bool same = true;
 
 	for ( int32_t i = 0; i < 8; i++ ) {
@@ -314,14 +314,14 @@ void tests::coloring_marks_code ( check& report ) {
 
 			uint32_t wanted = theme == 0 ? darks [ i ] : lights [ i ];
 
-			workshop::coloring_color ( tones [ i ], theme == 0, color );
+			workshop::coloring_color ( 0, tones [ i ], theme == 0, color );
 			same = same && static_cast < uint32_t > ( color [ 0 ] * 255.0f + 0.5f ) == ( ( wanted >> 16 ) & 0xFFu ) && static_cast < uint32_t > ( color [ 1 ] * 255.0f + 0.5f ) == ( ( wanted >> 8 ) & 0xFFu ) && static_cast < uint32_t > ( color [ 2 ] * 255.0f + 0.5f ) == ( wanted & 0xFFu );
 
 		}
 
 	}
 
-	report.expect ( same, "the code colors are Visual Studio 2022's own for its Dark and Light themes" );
+	report.expect ( same, "the code colors are Lathe's own for the dark and the light theme" );
 
 }
 

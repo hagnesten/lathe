@@ -3,6 +3,8 @@
 #include "play/looking/looking.h"
 #include "animation/reaching/reaching.h"
 #include "workshop/views/adding/adding.h"
+#include "workshop/views/coding/coding.h"
+#include "workshop/views/filing/filing.h"
 #include "workshop/views/tabbing/tabbing.h"
 #include "workshop/views/items/items.h"
 #include "workshop/views/hierarchy/hierarchy.h"
@@ -138,6 +140,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.references_name = &made.references.name;
 	at.check_off = &made.check_off;
 	at.code_editor = &made.code_editor;
+	at.code_paint = &made.code_paint;
 	at.settings_page = &made.settings_page;
 	at.hiding = &made.hiding;
 	at.measure = &made.scene.measure;
@@ -286,6 +289,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		int32_t bar = gui::row ( ui, "bar", made.look.space );
 
 		made.cursor = SHELL_CURSOR_ARROW;
+	made.code.pointed = false;
 		made.caption_nodes.clear ( );
 		ui.nodes [ bar ].inset = made.own_frame ? 0.0f : made.look.space + made.look.space_small;
 		gui::size ( ui, bar, 0.0f, made.own_frame ? SHELL_MENU_HEIGHT : SHELL_BAR_HEIGHT );
@@ -328,6 +332,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	bool started = ui.pointer.down && !ui.was_down;
 
 	made.cursor = SHELL_CURSOR_ARROW;
+	made.code.pointed = false;
 	made.menu_before = made.menu;
 
 	if ( made.menu != SHELL_MENU_NONE && ( ui.keys.escape || ( started && !gui::nodes_over_block ( ui ) ) ) )
@@ -372,6 +377,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_finder ( made );
 	views_adding ( made );
 	views_tabbing ( made );
+	views_coding_menu ( made );
+	views_filing_menu ( made );
 	views_new_scene ( made );
 	views_leaving ( made );
 	shell_drop_marks ( made );
@@ -2524,7 +2531,7 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 	if ( !made.registry || !chord || !chord [ 0 ] || made.scene.flying )
 		return false;
 
-	if ( views_joints_shortcut ( made, chord ) || views_picking_shortcut ( made, chord ) || views_space_nudge ( made, chord ) )
+	if ( views_filing_shortcut ( made, chord ) || views_joints_shortcut ( made, chord ) || views_picking_shortcut ( made, chord ) || views_space_nudge ( made, chord ) )
 		return true;
 
 	for ( const action_definition& one : made.registry->actions ) {

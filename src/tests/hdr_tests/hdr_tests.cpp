@@ -562,7 +562,7 @@ void tests::hdr_setting_is_an_action_kept_with_the_appearance ( check& report ) 
 	kept.code_editor = 2;
 	report.expect ( program::preferring_keep ( file, kept ), "the appearance file is written with HDR in it" );
 	os::file_load ( file, written );
-	report.expect ( stock::text ( reinterpret_cast < const char* > ( written.data ( ) ), written.count ( ) ) == "lathe appearance 1\ntheme \"light\"\nstats \"on\"\nframes 60\nchecking \"off\"\nhdr \"scrgb\"\neditor \"vscode\"\n", "one setting to a line, HDR as the name of its range" );
+	report.expect ( stock::text ( reinterpret_cast < const char* > ( written.data ( ) ), written.count ( ) ) == "lathe appearance 1\ntheme \"light\"\nstats \"on\"\nframes 60\nchecking \"off\"\nhdr \"scrgb\"\neditor \"vscode\"\ncode_size 13\ncode_colors \"lathe\"\n", "one setting to a line, HDR as the name of its range" );
 	program::preferring_read ( file, read );
 	report.expect ( read == kept, "and every setting reads back" );
 	kept.hdr = 1;

@@ -37,6 +37,7 @@ namespace workshop {
 		const char* name = nullptr;
 		const char* words = nullptr;
 		bool editor = false;
+		bool code = false;
 
 	};
 
