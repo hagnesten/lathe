@@ -36,7 +36,6 @@
 #include "gui/widgets/viewport/viewport.h"
 #include "world/cells/cells.h"
 #include "world/lines/lines.h"
-#include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "fonts/text/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
@@ -1425,6 +1424,7 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 
 	} else {
 
+		bool panel = views_scene_panel ( made, in, one );
 		double angle = -static_cast < double > ( play::drawing_turn ( placed.rotation ) );
 		double dx = wx - placed.position.x;
 		double dy = wy - placed.position.y;
@@ -1441,6 +1441,14 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 		double size_x = stock::max ( SCENE_SIZE_LEAST, stock::abs ( lx ) / reach_x ) / stock::max ( 1.0e-6, stock::abs ( static_cast < double > ( parent.scale.x ) ) );
 		double size_y = stock::max ( SCENE_SIZE_LEAST, stock::abs ( ly ) / reach_y ) / stock::max ( 1.0e-6, stock::abs ( static_cast < double > ( parent.scale.y ) ) );
 		float depth [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		lathe::sprite_2d shown;
+
+		if ( panel && world::cells_read ( in, one, in.types.sprite_2d, shown ) ) {
+
+			size_x = stock::max ( SCENE_SIZE_LEAST, stock::abs ( lx ) / reach_x * stock::abs ( static_cast < double > ( shown.size.x ) ) / stock::max ( 1.0e-6, stock::abs ( static_cast < double > ( placed.scale.x ) ) ) );
+			size_y = stock::max ( SCENE_SIZE_LEAST, stock::abs ( ly ) / reach_y * stock::abs ( static_cast < double > ( shown.size.y ) ) / stock::max ( 1.0e-6, stock::abs ( static_cast < double > ( placed.scale.y ) ) ) );
+
+		}
 
 		if ( snap ) {
 
@@ -1454,10 +1462,10 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 
 		value.fixed ( size_x, 3 ).letter ( ' ' ).fixed ( size_y, 3 );
 
-		if ( !flat )
+		if ( !flat && !panel )
 			value.letter ( ' ' ).fixed ( static_cast < double > ( depth [ 2 ] ), 3 );
 
-		field = flat ? "scale_2d.value" : "scale.value";
+		field = panel ? "sprite_2d.size" : flat ? "scale_2d.value" : "scale.value";
 
 	}
 
@@ -1472,6 +1480,12 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 	}
 
 	journal_set ( *made.doc, made.scene.drag.id, field, value.get ( ) );
+
+}
+
+bool workshop::views_scene_panel ( const shell& made, const world::world& in, world::entity one ) {
+
+	return !made.animation.recording && in.types.stretch_2d >= 0 && in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.stretch_2d ) && world::world_has ( in, one, in.types.sprite_2d );
 
 }
 

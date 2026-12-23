@@ -460,7 +460,7 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 | Drag an entity | Moves it with the pointer, keeping where it was grabbed; the whole drag is one undoable step, "Move entity", that sets `position_2d.value` when the entity has one and `position.value` when it does not (adding the component if it has neither). A click that does not move is not a step. Dragging one of several selected moves them all by the same amount, one "Move entities" step |
 | Drag an arrow | The selected entity has a red arrow across and a green one up: dragging one moves the entity along it alone |
 | Drag the turn handle | The selected entity has a round handle above it: dragging it turns the entity to face the pointer, one "Turn entity" step setting `rotation_2d.angle` |
-| Drag a corner handle | Sizes the selected entity about its middle so the corner follows the pointer, one "Size entity" step setting `scale_2d.value` or `scale.value`. An entity too small on screen has no corner handles until the view is zoomed in |
+| Drag a corner handle | Sizes the selected entity about its middle so the corner follows the pointer, one "Size entity" step setting `scale_2d.value` or `scale.value`. A sprite with a `stretch_2d` gets another `sprite_2d.size` instead, so its kept edges stay as they are, except while the animation view records, which keys the scale. An entity too small on screen has no corner handles until the view is zoomed in |
 | Hold Ctrl while dragging | Snaps: a move to the grid's step, a turn to 15 degrees, a size to quarter units |
 | Wheel | Zooms by a fifth per notch about the point under the pointer, from 4 to 1,024 pixels a unit |
 | Drag with the right or middle button | Pans |

@@ -12,6 +12,8 @@ namespace tests {
 
 	void shell_scene_view_turns_and_sizes ( check& report );
 
+	void shell_scene_view_sizes_panels_by_their_sprite ( check& report );
+
 	void shell_scene_view_boxes_what_is_drawn ( check& report );
 
 	void shell_scene_tests ( suite& into );

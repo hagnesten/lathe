@@ -126,6 +126,8 @@ namespace workshop {
 
 	void views_scene_drag ( shell& made, const world::world& in, world::entity one, double wx, double wy, bool snap );
 
+	bool views_scene_panel ( const shell& made, const world::world& in, world::entity one );
+
 	double views_scene_snap ( double value, double step );
 
 }

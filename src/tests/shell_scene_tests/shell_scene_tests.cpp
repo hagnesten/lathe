@@ -5,6 +5,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "play/drawing/drawing.h"
+#include "world/cells/cells.h"
 
 void tests::shell_scene_view_selects_and_moves ( check& report ) {
 
@@ -257,6 +258,53 @@ void tests::shell_scene_view_turns_and_sizes ( check& report ) {
 
 }
 
+void tests::shell_scene_view_sizes_panels_by_their_sprite ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "position.value", "0 0 0" );
+	workshop::journal_set ( bench.doc, one, "scale.value", "2 2 1" );
+	workshop::journal_set ( bench.doc, one, "sprite_2d.size", "2 1" );
+	workshop::journal_set ( bench.doc, one, "stretch_2d.art", "1 1" );
+	shell_bench_open ( bench );
+	made.selected = one;
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	gui::node view;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::VIEWPORT, nullptr ), "the scene view", view ) )
+		return;
+
+	float corners [ 8 ];
+	float turn_x = 0.0f;
+	float turn_y = 0.0f;
+	float to_x = 0.0f;
+	float to_y = 0.0f;
+
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 3.0, 1.5, to_x, to_y );
+	workshop::views_scene_handles ( made, bench.game, world::scenes_find ( bench.game, one ), view.x, view.y, view.width, view.height, corners, turn_x, turn_y );
+	shell_pointer_held ( made, corners [ 4 ], corners [ 5 ], false, false );
+	shell_pointer_held ( made, corners [ 4 ], corners [ 5 ], true, false );
+	shell_pointer_held ( made, to_x, to_y, true, false );
+	shell_pointer_held ( made, to_x, to_y, false, false );
+
+	lathe::sprite_2d shown;
+	stock::vector3 scale;
+	world::entity it = world::scenes_find ( bench.game, one );
+
+	world::cells_read ( bench.game, it, bench.game.types.sprite_2d, shown );
+	stock::bytes_copy ( &scale, world::world_read ( bench.game, it, bench.game.types.scale ), 12 );
+	report.expect ( stock::abs ( shown.size.x - 3.0f ) < 0.01f && stock::abs ( shown.size.y - 1.5f ) < 0.01f, "dragging a panel's corner gives its sprite another size" );
+	report.expect ( scale.x == 2.0f && scale.y == 2.0f && bench.doc.steps.back ( ).title == "Size entity", "and leaves its scale, so its edges keep their width" );
+
+}
+
 void tests::shell_scene_view_boxes_what_is_drawn ( check& report ) {
 
 	shell_bench bench;
@@ -324,6 +372,7 @@ void tests::shell_scene_tests ( suite& into ) {
 
 	into.add ( "shell_scene_view_selects_and_moves", shell_scene_view_selects_and_moves );
 	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
+	into.add ( "shell_scene_view_sizes_panels_by_their_sprite", shell_scene_view_sizes_panels_by_their_sprite );
 	into.add ( "shell_scene_view_boxes_what_is_drawn", shell_scene_view_boxes_what_is_drawn );
 	into.add ( "shell_scene_view_picks_what_it_draws", shell_scene_view_picks_what_it_draws );
 	into.add ( "shell_scene_view_grid_ends_far_out", shell_scene_view_grid_ends_far_out );
