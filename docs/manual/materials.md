@@ -312,7 +312,7 @@ Numbers fit themselves to where they go. One number fills every part of a color 
 | Shaping | `mix`: from a to b by a share from 0 to 1<br>`invert`: 1 without a<br>`hold`: never below least or above most<br>`range`: stretches the numbers from low to high onto 0 to 1, and holds the rest there<br>`ease`: as range, with a soft start and end<br>`above`: 1 where a is at or above the edge and 0 elsewhere<br>`gray`: how bright a color is to the eye<br>`vivid`: 0 makes a color gray, 1 keeps it and more makes it stronger |
 | Vectors | `split`: the numbers of a color or a place one by one<br>`join`: up to four numbers as one<br>`dot`: how far two directions agree, from -1 to 1<br>`cross`: the direction square to both<br>`unit`: the same direction at a length of 1<br>`length`: how long it is<br>`apart`: how far apart two places are<br>`rim`: 0 where the surface faces the eye and 1 at its edge |
 | Patterns | `noise`: soft random patches in space, from 0 to 1, about this many meters across<br>`cells`: cells like stones or scales: how far it is to the nearest middle, how far to the edge, and a random number for each<br>`checks`: squares of 0 and 1<br>`bricks`: 1 on a brick and 0 in the gap, with a random number for each brick<br>`band`: soft stripes from 0 to 1 along a number |
-| Parts | `part`: another graph used as one node, with its own inputs and outputs<br>`input`: what this graph is given when another uses it<br>`output`: what this graph gives back when another uses it |
+| Parts | `part`: another graph used as one node, with its own inputs and outputs<br>`input`: what this graph is given when another uses it<br>`output`: what this graph gives back when another uses it<br>`formula`: a sum you type, such as `a * sin ( b )`; each name in it is an input<br>`function`: a function in a `.shade` file, with what it takes as inputs |
 
 `number`, `numbers`, `color`, `picture`, `data`, `bumps` and `deepen` may have a `name` of lowercase letters, digits and underscores. Each material that uses the graph can then set its own: a color named `moss` is set with `set moss_color 0.1 0.3 0.1 1`, and a data picture named `wear` with `set wear_data "pictures/wear.png"`. A material that sets nothing gets what the graph holds.
 
@@ -328,6 +328,17 @@ A graph with `input` and `output` nodes can be used in others as one `part` node
 
 ![The part itself: a color and an amount go in, the rusted color and its roughness come out](../media/graph-part.png)
 
+A `formula` node saves a row of small nodes. Its formula is one expression of the [shader language](#painted-by-code), and every name in it becomes an input as wide as what is joined to it: `lerp ( dry, wet, saturate ( water * 2.0 ) )` has the inputs `dry`, `wet` and `water`, and gives a color when `dry` and `wet` are colors. It holds up to 16 names.
+
+For more than one line, point a `function` node at a `.shade` file and name the function; without a name it is the first in the file. Each thing the function takes is an input, what it returns is the output `result`, and each `out` is one more output. All of them are `float` to `float4`. Saving the file changes the graph's inputs and the scene at once.
+
+```
+@5 function 0 260
+@5 file "shaders/tools.shade"
+@5 function "weathered"
+@5 amount 0.4
+```
+
 ### The Material Graph view
 
 Window > Material Graph shows a graph beside a list of every node. Click a name in the list to add it. Drag from the dot of an output to an input to connect them; drag a wire off its input to move it, or let it go over nothing to take it out. Drag a node by its head, drag the ground to move the view and turn the wheel to zoom. The picked node's values are at the top of the list. A red border marks the node a mistake is in. The number of steps at the top is how many instructions the whole surface takes, light and shadows included, with loops counted once.
@@ -338,7 +349,7 @@ Window > Material Graph shows a graph beside a list of every node. Click a name 
 | `graph_open path=graphs/moss.wires` | Shows one |
 | `graph_add path=graphs/moss.wires kind=noise x=0 y=200` | Adds a node; the result is its number |
 | `graph_link path=graphs/moss.wires from=4 output=noise to=2 input=share` | Connects two nodes |
-| `graph_set path=graphs/moss.wires node=2 part=a value="0.3 0.3 0.32"` | Sets an input, or a node's `value`, `name`, `picture` or `file`; an empty value takes it, or its wire, out |
+| `graph_set path=graphs/moss.wires node=2 part=a value="0.3 0.3 0.32"` | Sets an input, or a node's `value`, `name`, `picture`, `file`, `function` or `formula`; an empty value takes it, or its wire, out |
 | `graph_move path=graphs/moss.wires node=2 x=300 y=40` | Moves a node |
 | `graph_remove path=graphs/moss.wires node=4` | Takes a node and its wires out |
 

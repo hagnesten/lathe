@@ -1,4 +1,5 @@
 #include "models/wires/weaving/weaving.h"
+#include "models/wires/formulas/formulas.h"
 #include "gpu/formats/formats.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/allocator/allocator.h"
@@ -53,29 +54,168 @@ bool models::weaving_run ( const wire_graph& from, wire_reader reader, void* giv
 
 }
 
+bool models::weaving_shape ( const wire_node& of, wire_reader reader, void* given, wire_shape& out, stock::text& why ) {
+
+	out.kind = *kinds_find ( of.kind.get ( ) );
+
+	if ( out.kind.setting == wire_setting::FORMULA )
+		return weaving_shape_formula ( of, out, why );
+
+	return out.kind.setting != wire_setting::FUNCTION || weaving_shape_function ( of, reader, given, out, why );
+
+}
+
+bool models::weaving_shape_formula ( const wire_node& of, wire_shape& out, stock::text& why ) {
+
+	const wire_part* formula = wires_part ( of, "formula" );
+
+	if ( !formula || formula->words.empty ( ) ) {
+
+		why = stock::text ( "it has no formula" );
+
+		return false;
+
+	}
+
+	if ( !formulas_names ( formula->words, out.words, why ) )
+		return false;
+
+	stock::writer form;
+	int32_t names = out.words.count ( );
+
+	out.formula = formula->words;
+	form.add ( "{r}_formula (" );
+
+	for ( int32_t i = 0; i < names; i++ )
+		form.add ( i > 0 ? ", {r}_" : " {r}_" ).add ( out.words [ i ] );
+
+	out.words.push ( form.add ( " )" ).take ( ) );
+
+	for ( int32_t i = 0; i < names; i++ )
+		out.kind.inputs [ i ] = wire_input { out.words [ i ].get ( ), WIRE_OWN };
+
+	out.kind.outputs [ 0 ].name = "result";
+	out.kind.outputs [ 0 ].form = out.words.back ( ).get ( );
+
+	return true;
+
+}
+
+bool models::weaving_shape_function ( const wire_node& of, wire_reader reader, void* given, wire_shape& out, stock::text& why ) {
+
+	const wire_part* file = wires_part ( of, "file" );
+	const wire_part* function = wires_part ( of, "function" );
+	stock::text source;
+	formula_shape read;
+	stock::writer body;
+	int32_t inputs = 0;
+	int32_t outputs = 0;
+
+	if ( !file || file->words.empty ( ) || !reader ( given, file->words, source ) ) {
+
+		why = !file || file->words.empty ( ) ? stock::text ( "it names no .shade file" ) : stock::writer ( ).add ( "there is no code at " ).add ( file->words ).take ( );
+
+		return false;
+
+	}
+
+	if ( !formulas_function ( source, function ? function->words : stock::text ( ), read, why ) ) {
+
+		why = stock::writer ( ).add ( file->words ).add ( ", " ).add ( why ).take ( );
+
+		return false;
+
+	}
+
+	out.import = stock::writer ( ).add ( "import \"" ).add ( file->words ).add ( "\";\n\n" ).take ( );
+
+	for ( const formula_port& one : read.ports ) {
+
+		out.words.push ( one.name );
+		out.words.push ( stock::writer ( ).add ( "{r}_gives_" ).add ( one.name ).take ( ) );
+
+		if ( !one.given )
+			body.add ( weaving_type ( one.width ) ).add ( " {r}_gives_" ).add ( one.name ).add ( ";\n\t" );
+
+	}
+
+	body.add ( "{r}_gives_result = " ).add ( read.name ).add ( " (" );
+
+	for ( int32_t i = 1; i < read.ports.count ( ); i++ )
+		body.add ( i > 1 ? ", {r}_" : " {r}_" ).add ( read.ports [ i ].given ? "" : "gives_" ).add ( read.ports [ i ].name );
+
+	out.words.push ( body.add ( " );" ).take ( ) );
+	out.kind.body = out.words.back ( ).get ( );
+
+	for ( int32_t i = 0; i < read.ports.count ( ); i++ ) {
+
+		const formula_port& one = read.ports [ i ];
+		const char* name = out.words [ i * 2 ].get ( );
+
+		if ( one.given )
+			out.kind.inputs [ inputs++ ] = wire_input { name, one.width };
+		else if ( outputs < WIRE_OUTPUTS )
+			out.kind.outputs [ outputs++ ] = wire_output { name, one.width, out.words [ i * 2 + 1 ].get ( ) };
+
+	}
+
+	return true;
+
+}
+
+void models::weaving_need ( wire_loom& loom, const stock::text& source ) {
+
+	if ( loom.needs.find ( source ) < 0 )
+		loom.needs.push ( source );
+
+}
+
+bool models::weaving_formula ( wire_loom& loom, const wire_thread& thread, const wire_node& of, const wire_shape& shape, const wire_words& words, wire_step& out ) {
+
+	stock::list < stock::text > names;
+	stock::text why;
+	stock::writer made;
+
+	for ( int32_t i = 0; i < kinds_inputs ( shape.kind ); i++ )
+		names.push ( shape.words [ i ] );
+
+	if ( !formulas_width ( shape.formula, names, words.widths, out.width, why ) )
+		return weaving_fail ( loom, thread, of.id, why.get ( ), stock::text ( ) );
+
+	made.add ( weaving_type ( out.width ) ).letter ( ' ' ).add ( words.result ).add ( "_formula (" );
+
+	for ( int32_t i = 0; i < names.count ( ); i++ )
+		made.add ( i > 0 ? ", " : " " ).add ( weaving_type ( words.widths [ i ] ) ).letter ( ' ' ).add ( names [ i ] );
+
+	weaving_need ( loom, made.add ( " ) {\n\treturn " ).add ( weaving_type ( out.width ) ).add ( " ( " ).add ( shape.formula ).add ( " );\n}\n\n" ).take ( ) );
+
+	return true;
+
+}
+
 bool models::weaving_sockets ( const wire_node& of, wire_reader reader, void* given, stock::list < wire_socket >& inputs, stock::list < wire_socket >& outputs ) {
 
-	const wire_kind* kind = kinds_find ( of.kind.get ( ) );
+	wire_shape shape;
+	stock::text source;
+	stock::text why;
+	wire_graph read;
 
 	inputs.clear ( );
 	outputs.clear ( );
 
-	if ( kind->setting != wire_setting::FILE ) {
+	if ( !weaving_shape ( of, reader, given, shape, why ) )
+		return false;
 
-		for ( int32_t i = 0; i < kinds_inputs ( *kind ); i++ )
-			inputs.push ( wire_socket { stock::text ( kind->inputs [ i ].name ), kind->inputs [ i ].width } );
+	for ( int32_t i = 0; i < kinds_inputs ( shape.kind ); i++ )
+		inputs.push ( wire_socket { stock::text ( shape.kind.inputs [ i ].name ), stock::max ( shape.kind.inputs [ i ].width, WIRE_ANY ) } );
 
-		for ( int32_t i = 0; i < kinds_outputs ( *kind ); i++ )
-			outputs.push ( wire_socket { stock::text ( kind->outputs [ i ].name ), kind->outputs [ i ].width } );
+	for ( int32_t i = 0; i < kinds_outputs ( shape.kind ); i++ )
+		outputs.push ( wire_socket { stock::text ( shape.kind.outputs [ i ].name ), shape.kind.outputs [ i ].width } );
 
+	if ( shape.kind.setting != wire_setting::FILE )
 		return true;
 
-	}
-
 	const wire_part* file = wires_part ( of, "file" );
-	stock::text source;
-	stock::text why;
-	wire_graph read;
 
 	if ( !file || !reader ( given, file->words, source ) || !wires_parse ( source.get ( ), source.size ( ), read, why ) )
 		return false;
@@ -386,7 +526,6 @@ void models::weaving_fill ( const char* form, const stock::text& type, const sto
 }
 bool models::weaving_inputs ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, wire_step& out, wire_words& words ) {
 
-	stock::list < int32_t > widths;
 	int32_t inputs = kinds_inputs ( kind );
 
 	for ( int32_t i = 0; i < inputs; i++ ) {
@@ -399,7 +538,7 @@ bool models::weaving_inputs ( wire_loom& loom, wire_thread& thread, const wire_n
 
 		words.names.push ( stock::text ( kind.inputs [ i ].name ) );
 		words.values.push ( stock::move ( value ) );
-		widths.push ( width );
+		words.widths.push ( width );
 
 		if ( kind.inputs [ i ].width == WIRE_ANY )
 			out.width = stock::max ( out.width, width );
@@ -411,11 +550,11 @@ bool models::weaving_inputs ( wire_loom& loom, wire_thread& thread, const wire_n
 
 	for ( int32_t i = 0; i < inputs; i++ ) {
 
-		int32_t want = kind.inputs [ i ].width == WIRE_ANY ? out.width : kind.inputs [ i ].width;
+		int32_t want = kind.inputs [ i ].width == WIRE_ANY ? out.width : kind.inputs [ i ].width == WIRE_OWN ? words.widths [ i ] : kind.inputs [ i ].width;
 		stock::text name = stock::writer ( ).add ( words.result ).letter ( '_' ).add ( words.names [ i ] ).take ( );
 
 		loom.body.letter ( '\t' ).add ( weaving_type ( want ) ).letter ( ' ' ).add ( name ).add ( " = " );
-		weaving_convert ( words.values [ i ], widths [ i ], want, loom.body );
+		weaving_convert ( words.values [ i ], words.widths [ i ], want, loom.body );
 		loom.body.add ( ";\n" );
 		words.values [ i ] = name;
 
@@ -447,14 +586,8 @@ void models::weaving_write ( wire_loom& loom, const wire_kind& kind, int32_t wid
 
 	stock::text type = weaving_type ( width );
 
-	if ( kind.needs ) {
-
-		stock::text need ( stock::text ( kind.needs ) == "noise" ? wire_noise_source : wire_cells_source );
-
-		if ( loom.needs.find ( need ) < 0 )
-			loom.needs.push ( need );
-
-	}
+	if ( kind.needs )
+		weaving_need ( loom, stock::text ( stock::text ( kind.needs ) == "noise" ? wire_noise_source : wire_cells_source ) );
 
 	if ( kind.body ) {
 
@@ -476,7 +609,7 @@ void models::weaving_write ( wire_loom& loom, const wire_kind& kind, int32_t wid
 
 }
 
-bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, wire_step& out ) {
+bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_shape& shape, wire_step& out ) {
 
 	for ( const wire_step& one : thread.steps ) {
 
@@ -502,10 +635,16 @@ bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_nod
 	thread.steps.push ( out );
 	words.result = stock::writer ( ).add ( "w" ).number ( number ).take ( );
 
-	if ( !weaving_inputs ( loom, thread, of, kind, out, words ) || !weaving_setting ( loom, thread, of, kind.setting, out, words ) )
+	if ( !weaving_inputs ( loom, thread, of, shape.kind, out, words ) || !weaving_setting ( loom, thread, of, shape.kind.setting, out, words ) )
 		return false;
 
-	weaving_write ( loom, kind, out.width, words );
+	if ( !shape.formula.empty ( ) && !weaving_formula ( loom, thread, of, shape, words, out ) )
+		return false;
+
+	if ( !shape.import.empty ( ) )
+		weaving_need ( loom, shape.import );
+
+	weaving_write ( loom, shape.kind, out.width, words );
 
 	if ( of.kind == "deepen" )
 		loom.carved.push ( stock::writer ( ).add ( words.result ).add ( "_out_uv" ).take ( ) );
@@ -520,32 +659,36 @@ bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_nod
 bool models::weaving_output ( wire_loom& loom, wire_thread& thread, uint64_t node, const stock::text& output, stock::text& out, int32_t& width ) {
 
 	const wire_node* of = wires_find ( thread.graph, node );
-	const wire_kind* kind = of ? kinds_find ( of->kind.get ( ) ) : nullptr;
+	wire_shape shape;
+	stock::text why;
 	wire_step step;
 
 	if ( !of )
 		return weaving_fail ( loom, thread, node, "a wire comes from a node that is not there", stock::text ( ) );
 
-	if ( kind->setting == wire_setting::FILE )
+	if ( !weaving_shape ( *of, loom.reader, loom.given, shape, why ) )
+		return weaving_fail ( loom, thread, node, why.get ( ), stock::text ( ) );
+
+	if ( shape.kind.setting == wire_setting::FILE )
 		return weaving_part ( loom, thread, *of, output, out, width );
 
 	if ( of->kind == "input" )
 		return weaving_given ( loom, thread, *of, out, width );
 
-	int32_t which = output.empty ( ) && kinds_outputs ( *kind ) > 0 ? 0 : -1;
+	int32_t which = output.empty ( ) && kinds_outputs ( shape.kind ) > 0 ? 0 : -1;
 
-	for ( int32_t i = 0; i < kinds_outputs ( *kind ); i++ )
-		if ( output == kind->outputs [ i ].name )
+	for ( int32_t i = 0; i < kinds_outputs ( shape.kind ); i++ )
+		if ( output == shape.kind.outputs [ i ].name )
 			which = i;
 
 	if ( which < 0 )
 		return weaving_fail ( loom, thread, node, "it gives nothing named ", output );
 
-	if ( !weaving_step ( loom, thread, *of, *kind, step ) )
+	if ( !weaving_step ( loom, thread, *of, shape, step ) )
 		return false;
 
-	out = stock::writer ( ).add ( "w" ).number ( step.number ).add ( "_out_" ).add ( kind->outputs [ which ].name ).take ( );
-	width = kind->outputs [ which ].width == WIRE_ANY ? step.width : kind->outputs [ which ].width;
+	out = stock::writer ( ).add ( "w" ).number ( step.number ).add ( "_out_" ).add ( shape.kind.outputs [ which ].name ).take ( );
+	width = shape.kind.outputs [ which ].width == WIRE_ANY ? step.width : shape.kind.outputs [ which ].width;
 
 	return true;
 

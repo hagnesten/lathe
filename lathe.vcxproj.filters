@@ -2488,6 +2488,9 @@
     <Filter Include="src\models\wires\files">
       <UniqueIdentifier>{DDA35FF4-A52B-A519-8C7B-46E7BF260215}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\wires\formulas">
+      <UniqueIdentifier>{24F8DC46-2507-28F4-1213-98B5BAB23EA6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\wires\kinds">
       <UniqueIdentifier>{CC4FB1FA-1D67-AC26-575C-F590FFEB3D5E}</UniqueIdentifier>
     </Filter>
@@ -9264,6 +9267,9 @@
     <ClCompile Include="src\models\wires\files\files.cpp">
       <Filter>src\models\wires\files</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\wires\formulas\formulas.cpp">
+      <Filter>src\models\wires\formulas</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\wires\kinds\kinds.cpp">
       <Filter>src\models\wires\kinds</Filter>
     </ClCompile>
@@ -15673,6 +15679,9 @@
     </ClInclude>
     <ClInclude Include="src\models\wires\files\files.h">
       <Filter>src\models\wires\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\wires\formulas\formulas.h">
+      <Filter>src\models\wires\formulas</Filter>
     </ClInclude>
     <ClInclude Include="src\models\wires\kinds\kinds.h">
       <Filter>src\models\wires\kinds</Filter>

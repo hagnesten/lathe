@@ -108,6 +108,13 @@ void tests::graphing_actions_edit_the_file_and_undo ( check& report ) {
 		workshop::shell_act ( made.made, "edit_undo" );
 
 	report.expect ( graphing_file ( made ) == GRAPHING_TEST_GRAPH, "and undone, the file is as it was" );
+	workshop::shell_act ( made.made, "graph_add path=moss.wires kind=formula" );
+	workshop::shell_act ( made.made, "graph_set path=moss.wires node=4 part=formula value=\"a * b\"" );
+	workshop::shell_act ( made.made, "graph_link path=moss.wires from=3 to=4 input=a" );
+	workshop::shell_act ( made.made, "graph_set path=moss.wires node=4 part=b value=0.5" );
+	report.expect ( graphing_file ( made ).find ( "@4 a from @3\n@4 b 0.5\n" ) >= 0, "a formula's names are its inputs" );
+	workshop::shell_act ( made.made, "graph_set path=moss.wires node=4 part=formula value=\"b + c\"" );
+	report.expect ( graphing_file ( made ).find ( "@4 a" ) < 0 && graphing_file ( made ).find ( "@4 b 0.5\n" ) >= 0, "a name that leaves the formula takes its wire along, and one that stays keeps its value" );
 	workshop::shell_act ( made.made, "graph_new path=art/bark.wires" );
 	report.expect ( made.made.graphing.path == "art/bark.wires" && surfacing_file ( made, "art/bark.wires" ).starts ( "lathe wires 1\n@1 surface" ), "a new graph is made in a new folder, and shown" );
 	mixing_bench_close ( made );
@@ -117,7 +124,7 @@ void tests::graphing_actions_edit_the_file_and_undo ( check& report ) {
 void tests::graphing_actions_refuse_what_would_break_it ( check& report ) {
 
 	mixing_bench made;
-	const char* lines [ 11 ] [ 2 ] = {
+	const char* lines [ 12 ] [ 2 ] = {
 		{ "graph_link path=moss.wires from=1 to=2 input=color", "Surface gives no output" },
 		{ "graph_link path=moss.wires from=2 output=red to=1 input=rough", "Color gives no red" },
 		{ "graph_link path=moss.wires from=2 to=1 input=wet", "Surface has no wet" },
@@ -127,6 +134,7 @@ void tests::graphing_actions_refuse_what_would_break_it ( check& report ) {
 		{ "graph_set path=moss.wires node=3 part=value value=much", "value cannot be much" },
 		{ "graph_set path=moss.wires node=3 part=name value=\"Very wet\"", "name cannot be Very wet; a name is lowercase letters, digits and underscores" },
 		{ "graph_set path=moss.wires node=3 part=picture value=a.png", "Number has no picture" },
+		{ "graph_set path=moss.wires node=3 part=formula value=a", "Number has no formula" },
 		{ "graph_new path=moss.wires", "there is already a moss.wires" },
 		{ "graph_open path=moss.shade", "a graph's path ends in .wires" }
 	};

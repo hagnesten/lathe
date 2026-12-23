@@ -203,7 +203,13 @@ void workshop::views_graph_picked ( shell& made, const models::wire_node& node, 
 		views_graph_words ( made, node, "picture", "Picture", "The picture in the game's folder", true, wanted );
 
 	if ( graphing_setting ( kind, stock::text ( "file" ) ) )
-		views_graph_words ( made, node, "file", "File", "The .wires graph this node stands for", true, wanted );
+		views_graph_words ( made, node, "file", "File", kind.setting == models::wire_setting::FILE ? "The .wires graph this node stands for" : "The .shade file the function is in", true, wanted );
+
+	if ( graphing_setting ( kind, stock::text ( "function" ) ) )
+		views_graph_words ( made, node, "function", "Function", "The function's name; the first in the file without one", false, wanted );
+
+	if ( graphing_setting ( kind, stock::text ( "formula" ) ) )
+		views_graph_words ( made, node, "formula", "Formula", "Each name in it is an input, and sin, lerp, dot and the rest of the shader language work", false, wanted );
 
 	if ( node.kind == "numbers" || node.kind == "input" )
 		views_graph_count ( made, node, wanted );
@@ -523,7 +529,7 @@ stock::text workshop::views_graph_line ( const shell& made, const char* action, 
 
 stock::text workshop::views_graph_title ( const models::wire_node& node ) {
 
-	const models::wire_part* name = models::wires_part ( node, node.kind == "part" ? "file" : "name" );
+	const models::wire_part* name = models::wires_part ( node, node.kind == "part" ? "file" : node.kind == "formula" ? "formula" : node.kind == "function" ? "function" : "name" );
 	const char* title = models::kinds_find ( node.kind.get ( ) )->title;
 
 	return name && !name->words.empty ( ) ? stock::writer ( ).add ( title ).add ( ": " ).add ( name->words ).take ( ) : stock::text ( title );

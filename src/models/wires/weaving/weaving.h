@@ -43,11 +43,21 @@ namespace models {
 
 	};
 
+	struct wire_shape {
+
+		wire_kind kind;
+		stock::list < stock::text > words;
+		stock::text formula;
+		stock::text import;
+
+	};
+
 	struct wire_words {
 
 		stock::text result;
 		stock::list < stock::text > names;
 		stock::list < stock::text > values;
+		stock::list < int32_t > widths;
 
 	};
 
@@ -83,6 +93,16 @@ namespace models {
 	};
 
 	bool weaving_run ( const wire_graph& from, wire_reader reader, void* given, woven& out );
+
+	bool weaving_shape ( const wire_node& of, wire_reader reader, void* given, wire_shape& out, stock::text& why );
+
+	bool weaving_shape_formula ( const wire_node& of, wire_shape& out, stock::text& why );
+
+	bool weaving_shape_function ( const wire_node& of, wire_reader reader, void* given, wire_shape& out, stock::text& why );
+
+	bool weaving_formula ( wire_loom& loom, const wire_thread& thread, const wire_node& of, const wire_shape& shape, const wire_words& words, wire_step& out );
+
+	void weaving_need ( wire_loom& loom, const stock::text& source );
 
 	bool weaving_sockets ( const wire_node& of, wire_reader reader, void* given, stock::list < wire_socket >& inputs, stock::list < wire_socket >& outputs );
 
@@ -122,7 +142,7 @@ namespace models {
 
 	void weaving_write ( wire_loom& loom, const wire_kind& kind, int32_t width, const wire_words& words );
 
-	bool weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, wire_step& out );
+	bool weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_shape& shape, wire_step& out );
 
 	void weaving_fill ( const char* form, const stock::text& type, const stock::text& result, const stock::list < stock::text >& names, const stock::list < stock::text >& values, stock::writer& out );
 

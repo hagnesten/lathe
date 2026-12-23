@@ -36,6 +36,8 @@ namespace tests {
 
 	void wires_parts_are_graphs_of_their_own ( check& report );
 
+	void wires_functions_are_nodes ( check& report );
+
 	void wires_say_which_node_is_wrong ( check& report );
 
 	bool wires_band ( const materials_case& one, const char* name, float from, float to );

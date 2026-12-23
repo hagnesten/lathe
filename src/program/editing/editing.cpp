@@ -771,11 +771,13 @@ void program::editing_graph_browse ( const doing_state& state, workshop::shell& 
 	stock::text part = made.graphing.browse;
 	stock::text relative;
 	stock::writer line;
-	bool graph = !( part == "picture" );
+	const models::wire_node* node = models::wires_find ( made.graphing.graph, made.graphing.picked );
+	bool code = part == "file" && node && node->kind == "function";
+	bool graph = !( part == "picture" ) && !code;
 
 	made.graphing.browse = stock::text ( );
 
-	if ( !editing_pick_inside ( state, made, shown, graph ? "Pick a material graph" : "Pick a picture", graph ? "Material graphs" : "Pictures", graph ? "*.wires" : "*.png;*.jpg;*.bmp;*.tga", relative ) )
+	if ( !editing_pick_inside ( state, made, shown, graph ? "Pick a material graph" : code ? "Pick shader code" : "Pick a picture", graph ? "Material graphs" : code ? "Shader code" : "Pictures", graph ? "*.wires" : code ? "*.shade" : "*.png;*.jpg;*.bmp;*.tga", relative ) )
 		return;
 
 	if ( part == "path" )

@@ -97,6 +97,8 @@ namespace workshop {
 
 	bool graphing_move ( action_context& at, const action_values& given, action_result& out );
 
+	bool graphing_fit ( models::wire_node& node, const stock::text& formula, stock::text& why );
+
 	bool graphing_set ( action_context& at, const action_values& given, action_result& out );
 
 	bool graphing_link ( action_context& at, const action_values& given, action_result& out );

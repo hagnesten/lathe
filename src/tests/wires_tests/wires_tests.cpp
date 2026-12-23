@@ -146,6 +146,10 @@ void tests::wires_work_out_what_they_say ( check& report ) {
 		{ "a band a quarter in", "@2 band 0 0\n@2 a 0.25\n@2 count 1\n@1 color from @2\n" },
 		{ "a place moved", "@2 move 0 0\n@2 uv 0.1 0\n@2 repeat 3 1\n@2 shift 0.2 0\n@3 split 0 0\n@3 all from @2\n@1 color from @3 x\n" },
 		{ "a place turned a quarter", "@2 turn 0 0\n@2 uv 0.75 0.5\n@2 degrees 90\n@3 split 0 0\n@3 all from @2\n@4 take 0 0\n@4 a from @3 y\n@4 b 0.25\n@1 color from @4\n" },
+		{ "a formula of a wire and a number", "@2 number 0 0\n@2 value 0.25\n@3 formula 0 0\n@3 formula \"a * b + 0.25\"\n@3 a from @2\n@3 b 1\n@1 color from @3\n" },
+		{ "a formula that gives three, times one", "@2 formula 0 0\n@2 formula \"color.zyx * Amount_2\"\n@2 color 1 1 1\n@2 Amount_2 0.5\n@1 color from @2\n" },
+		{ "a formula of whole numbers and a test", "@2 formula 0 0\n@2 formula \"r > 1.0 ? 1 / 2.0 : 0.0\"\n@2 r 3\n@1 color from @2\n" },
+		{ "a formula without names", "@2 formula 0 0\n@2 formula \"sqrt ( 0.25 )\"\n@1 color from @2\n" },
 		{ "a square of 0 beside one of 1, halved", "@2 checks 0 0\n@2 uv 0.6 0.1\n@2 count 2\n@3 times 0 0\n@3 a from @2\n@3 b 0.5\n@1 color from @3\n" }
 	};
 	materials_case one;
@@ -238,21 +242,67 @@ void tests::wires_parts_are_graphs_of_their_own ( check& report ) {
 
 }
 
+void tests::wires_functions_are_nodes ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !wires_begin ( report, one ) )
+		return;
+
+	bool fine = materials_write ( one, "tools.shade", "float scaled ( float a, float by ) {\n\treturn a * by;\n}\nfloat3 parted ( float3 all, float share, out float left ) {\n\tleft = scaled ( 1.0, 1.0 - share );\n\treturn all * share;\n}\n" );
+	stock::list < models::wire_socket > inputs;
+	stock::list < models::wire_socket > outputs;
+	graphics::paint_program into;
+	models::wire_node user;
+	models::wire_part file;
+
+	fine = fine && wires_write ( one, "@2 function 0 0\n@2 file \"tools.shade\"\n@2 function \"parted\"\n@2 all 0.5 1 0.5\n@2 share 0.5\n@3 function 0 0\n@3 file \"tools.shade\"\n@3 a from @2 left\n@3 by 0.5\n@4 add 0 0\n@4 a from @2\n@4 b from @3\n@5 numbers 0 0\n@5 value 0 0.25 0\n@6 take 0 0\n@6 a from @4\n@6 b from @5\n@1 color from @6\n" ) && materials_draw ( report, on, one, pixels );
+
+	stock::writer said;
+
+	said.add ( "a quarter, a half and a quarter from one function, a quarter from another and 0.25 less green make 0.5:" );
+	materials_say_a_pixel ( pixels, 32, said );
+	report.expect ( fine && materials_near ( pixels, 32, 188, 188, 188, 1 ), said.get ( ) );
+	into.root = one.root;
+	user.kind = stock::text ( "function" );
+	file.name = stock::text ( "file" );
+	file.value = models::wire_value::WORDS;
+	file.words = stock::text ( "tools.shade" );
+	models::wires_put ( user, file );
+	file.name = stock::text ( "function" );
+	file.words = stock::text ( "parted" );
+	models::wires_put ( user, file );
+	report.expect ( models::weaving_sockets ( user, graphics::paints_part, &into, inputs, outputs ) && inputs.count ( ) == 2 && inputs [ 0 ].name == "all" && inputs [ 0 ].width == 3 && inputs [ 1 ].name == "share" && outputs.count ( ) == 2 && outputs [ 0 ].name == "result" && outputs [ 0 ].width == 3 && outputs [ 1 ].name == "left", "what a function takes are its inputs, and what it gives its outputs" );
+	report.expect ( into.files.count ( ) == 1 && into.files [ 0 ].ends ( "tools.shade" ), "and its file is watched for changes" );
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::wires_say_which_node_is_wrong ( check& report ) {
 
-	const wires_wrong wrongs [ 7 ] = {
+	const wires_wrong wrongs [ 14 ] = {
 		{ "@2 add 0 0\n@2 a from @3\n@3 add 0 0\n@3 a from @2\n@1 color from @2\n", 2, "one.wires: its wires go round in a circle" },
 		{ "@1 color from @7\n", 7, "one.wires: a wire comes from a node that is not there" },
 		{ "@2 add 0 0\n@1 color from @2 product\n", 2, "one.wires: it gives nothing named product" },
 		{ "@2 part 0 0\n@1 color from @2\n", 2, "one.wires: it names no graph" },
 		{ "@2 part 0 0\n@2 file \"gone.wires\"\n@1 color from @2\n", 2, "one.wires: there is no graph at gone.wires" },
 		{ "@2 part 0 0\n@2 file \"self.wires\"\n@1 color from @2\n", 2, "one.wires: parts are inside each other more than eight deep" },
-		{ "@2 number 0 0\n@2 name \"a\"\n@3 numbers 0 0\n@3 name \"a\"\n@3 value 1 2\n@4 add 0 0\n@4 a from @2\n@4 b from @3\n@1 color from @4\n", 3, "one.wires: two nodes are named a" }
+		{ "@2 number 0 0\n@2 name \"a\"\n@3 numbers 0 0\n@3 name \"a\"\n@3 value 1 2\n@4 add 0 0\n@4 a from @2\n@4 b from @3\n@1 color from @4\n", 3, "one.wires: two nodes are named a" },
+		{ "@2 formula 0 0\n@1 color from @2\n", 2, "one.wires: it has no formula" },
+		{ "@2 formula 0 0\n@2 formula \"a +\"\n@1 color from @2\n", 2, "one.wires: expected an expression but the file ended" },
+		{ "@2 formula 0 0\n@2 formula \"a = 1.0\"\n@1 color from @2\n", 2, "one.wires: a formula gives a value and cannot set one" },
+		{ "@2 formula 0 0\n@2 formula \"a > 0.5\"\n@1 color from @2\n", 2, "one.wires: a formula gives numbers; write a test as a > b ? 1.0 : 0.0" },
+		{ "@2 function 0 0\n@2 file \"gone.shade\"\n@1 color from @2\n", 2, "one.wires: there is no code at gone.shade" },
+		{ "@2 function 0 0\n@2 file \"tools.shade\"\n@2 function \"bend\"\n@1 color from @2\n", 2, "one.wires: tools.shade, it has no function called bend" },
+		{ "@2 function 0 0\n@2 file \"tools.shade\"\n@2 function \"count\"\n@1 color from @2\n", 2, "one.wires: tools.shade, count takes much, and a node only gives and takes float to float4" }
 	};
 	materials_case one;
 	graphics::paint_program made;
 
-	if ( !wires_begin ( report, one ) || !report.expect ( materials_write ( one, "self.wires", "lathe wires 1\n@1 output 0 0\n@1 name \"out\"\n@1 value from @2\n@2 part 0 0\n@2 file \"self.wires\"\n" ), "a graph that uses itself is written" ) )
+	if ( !wires_begin ( report, one ) || !report.expect ( materials_write ( one, "self.wires", "lathe wires 1\n@1 output 0 0\n@1 name \"out\"\n@1 value from @2\n@2 part 0 0\n@2 file \"self.wires\"\n" ), "a graph that uses itself is written" ) || !report.expect ( materials_write ( one, "tools.shade", "float half_of ( float a ) {\n\treturn a * 0.5;\n}\nfloat count ( int much ) {\n\treturn float ( much );\n}\n" ), "a file of two functions is written" ) )
 		return;
 
 	for ( const wires_wrong& wrong : wrongs ) {

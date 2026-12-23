@@ -5,7 +5,8 @@
 #define WIRE_INPUTS 24
 #define WIRE_OUTPUTS 8
 #define WIRE_ANY 0
-#define WIRE_KINDS 51
+#define WIRE_OWN -1
+#define WIRE_KINDS 53
 
 namespace models {
 
@@ -33,7 +34,9 @@ namespace models {
 		PICTURE,
 		DATA,
 		FILE,
-		SOCKET
+		SOCKET,
+		FORMULA,
+		FUNCTION
 
 	};
 

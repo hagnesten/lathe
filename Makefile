@@ -764,6 +764,7 @@ SOURCES = \
 	src/models/volumes/grids/grids.cpp \
 	src/models/volumes/surfacing/surfacing.cpp \
 	src/models/wires/files/files.cpp \
+	src/models/wires/formulas/formulas.cpp \
 	src/models/wires/kinds/kinds.cpp \
 	src/models/wires/weaving/weaving.cpp \
 	src/navigation/building/heights/heights.cpp \
@@ -2930,6 +2931,7 @@ HEADERS = \
 	src/models/volumes/grids/grids.h \
 	src/models/volumes/surfacing/surfacing.h \
 	src/models/wires/files/files.h \
+	src/models/wires/formulas/formulas.h \
 	src/models/wires/kinds/kinds.h \
 	src/models/wires/weaving/weaving.h \
 	src/navigation/building/heights/heights.h \

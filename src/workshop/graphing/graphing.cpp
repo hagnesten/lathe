@@ -4,6 +4,7 @@
 #include "workshop/mixing/mixing.h"
 #include "workshop/rigging/rigging.h"
 #include "content/packs/mounting/mounting.h"
+#include "models/wires/formulas/formulas.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/formats/lines/lines.h"
@@ -73,7 +74,7 @@ void workshop::graphing_register ( action_registry& registry ) {
 		{
 			.name = "graph_set",
 			.title = "Change node",
-			.description = "Sets one input of a node to numbers, or its value, name, picture or file. An empty value takes it out, a wire too. It is one step.",
+			.description = "Sets one input of a node to numbers, or its value, name, picture, file, function or formula. An empty value takes it out, a wire too. It is one step.",
 			.keywords = "material graph node value name picture unlink",
 			.needs = edits,
 			.run = graphing_set,
@@ -161,7 +162,7 @@ bool workshop::graphing_ports_of ( const action_context& at, const models::wire_
 	if ( models::weaving_sockets ( of, graphics::paints_part, &read, out.inputs, out.outputs ) )
 		return true;
 
-	why = stock::text ( "the part names no graph that can be read" );
+	why = stock::text ( "its file or formula cannot be read" );
 
 	return false;
 
@@ -181,7 +182,8 @@ bool workshop::graphing_setting ( const models::wire_kind& kind, const stock::te
 
 	const models::wire_setting is = kind.setting;
 	bool picture = is == models::wire_setting::PICTURE || is == models::wire_setting::DATA;
-	bool file = is == models::wire_setting::FILE;
+	bool file = is == models::wire_setting::FILE || is == models::wire_setting::FUNCTION;
+	bool formula = is == models::wire_setting::FORMULA;
 
 	if ( part == "picture" )
 		return picture;
@@ -189,10 +191,16 @@ bool workshop::graphing_setting ( const models::wire_kind& kind, const stock::te
 	if ( part == "file" )
 		return file;
 
-	if ( part == "name" )
-		return is != models::wire_setting::NONE && !file;
+	if ( part == "function" )
+		return is == models::wire_setting::FUNCTION;
 
-	return part == "value" && is != models::wire_setting::NONE && !picture && !file;
+	if ( part == "formula" )
+		return formula;
+
+	if ( part == "name" )
+		return is != models::wire_setting::NONE && !file && !formula;
+
+	return part == "value" && is != models::wire_setting::NONE && !picture && !file && !formula;
 
 }
 
@@ -333,6 +341,21 @@ bool workshop::graphing_move ( action_context& at, const action_values& given, a
 
 }
 
+bool workshop::graphing_fit ( models::wire_node& node, const stock::text& formula, stock::text& why ) {
+
+	stock::list < stock::text > names;
+
+	if ( !models::formulas_names ( formula, names, why ) )
+		return false;
+
+	for ( int32_t i = node.parts.count ( ) - 1; i >= 0; i-- )
+		if ( names.find ( node.parts [ i ].name ) < 0 )
+			node.parts.remove ( i );
+
+	return true;
+
+}
+
 bool workshop::graphing_set ( action_context& at, const action_values& given, action_result& out ) {
 
 	graphing_edit edit;
@@ -394,6 +417,14 @@ bool workshop::graphing_set ( action_context& at, const action_values& given, ac
 	}
 
 	models::wire_part put = *made;
+
+	if ( part == "formula" && !graphing_fit ( *node, value, why ) ) {
+
+		out.message = stock::writer ( ).add ( "formula cannot be " ).add ( value ).add ( ": " ).add ( why ).take ( );
+
+		return false;
+
+	}
 
 	put.name = part;
 	models::wires_put ( *node, put );
