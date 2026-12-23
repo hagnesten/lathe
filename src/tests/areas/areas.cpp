@@ -42,6 +42,7 @@
 #include "tests/cels_tests/cels_tests.h"
 #include "tests/choices_tests/choices_tests.h"
 #include "tests/choosing_tests/choosing_tests.h"
+#include "tests/chopping_tests/chopping_tests.h"
 #include "tests/ciphers_tests/ciphers_tests.h"
 #include "tests/clipboard_tests/clipboard_tests.h"
 #include "tests/clips_tests/clips_tests.h"
@@ -77,6 +78,7 @@
 #include "tests/crowd_tests/crowd_tests.h"
 #include "tests/cursor_tests/cursor_tests.h"
 #include "tests/curve_tests/curve_tests.h"
+#include "tests/cuts_tests/cuts_tests.h"
 #include "tests/cutting_tests/cutting_tests.h"
 #include "tests/decals_tests/decals_tests.h"
 #include "tests/deciding_tests/deciding_tests.h"
@@ -600,6 +602,7 @@ void tests::areas_add ( suite& into ) {
 	cels_tests ( into );
 	choices_tests ( into );
 	choosing_tests ( into );
+	chopping_tests ( into );
 	ciphers_tests ( into );
 	clipboard_tests ( into );
 	clips_tests ( into );
@@ -635,6 +638,7 @@ void tests::areas_add ( suite& into ) {
 	crowd_tests ( into );
 	cursor_tests ( into );
 	curve_tests ( into );
+	cuts_tests ( into );
 	cutting_tests ( into );
 	decals_tests ( into );
 	deciding_tests ( into );

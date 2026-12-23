@@ -117,6 +117,7 @@ namespace play {
 		uint32_t shape = 0;
 		stock::vector3 scale;
 		physics::shard_rule rule;
+		stock::text cuts;
 
 		bool operator== ( const forming_crack& other ) const = default;
 

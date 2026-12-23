@@ -932,6 +932,8 @@
     <ClCompile Include="src\os\windows\pads\pads.cpp" />
     <ClCompile Include="src\os\windows\pointers\pointers.cpp" />
     <ClCompile Include="src\os\windows\wheels\wheels.cpp" />
+    <ClCompile Include="src\physics\breaking\cuts\cuts.cpp" />
+    <ClCompile Include="src\physics\breaking\recipes\recipes.cpp" />
     <ClCompile Include="src\physics\breaking\shards\shards.cpp" />
     <ClCompile Include="src\physics\collision\boxes\boxes.cpp" />
     <ClCompile Include="src\physics\collision\casting\casting.cpp" />
@@ -1402,6 +1404,7 @@
     <ClCompile Include="src\tests\cels_tests\cels_tests.cpp" />
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp" />
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
+    <ClCompile Include="src\tests\chopping_tests\chopping_tests.cpp" />
     <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp" />
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp" />
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
@@ -1437,6 +1440,7 @@
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\cursor_tests\cursor_tests.cpp" />
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp" />
+    <ClCompile Include="src\tests\cuts_tests\cuts_tests.cpp" />
     <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp" />
     <ClCompile Include="src\tests\decals_tests\decals_tests.cpp" />
     <ClCompile Include="src\tests\deciding_tests\deciding_tests.cpp" />
@@ -1958,6 +1962,7 @@
     <ClCompile Include="src\workshop\cels\cels.cpp" />
     <ClCompile Include="src\workshop\choices\choices.cpp" />
     <ClCompile Include="src\workshop\choosing\choosing.cpp" />
+    <ClCompile Include="src\workshop\chopping\chopping.cpp" />
     <ClCompile Include="src\workshop\coloring\coloring.cpp" />
     <ClCompile Include="src\workshop\committing\committing.cpp" />
     <ClCompile Include="src\workshop\comparing\comparing.cpp" />
@@ -2108,6 +2113,7 @@
     <ClCompile Include="src\workshop\views\cels\cels.cpp" />
     <ClCompile Include="src\workshop\views\changes\changes.cpp" />
     <ClCompile Include="src\workshop\views\choices\choices.cpp" />
+    <ClCompile Include="src\workshop\views\chopping\chopping.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
     <ClCompile Include="src\workshop\views\coding\coding.cpp" />
     <ClCompile Include="src\workshop\views\composing\composing.cpp" />
@@ -3211,6 +3217,8 @@
     <ClInclude Include="src\os\windows\threads\threads.h" />
     <ClInclude Include="src\os\windows\wheels\wheels.h" />
     <ClInclude Include="src\os\windows\window\window.h" />
+    <ClInclude Include="src\physics\breaking\cuts\cuts.h" />
+    <ClInclude Include="src\physics\breaking\recipes\recipes.h" />
     <ClInclude Include="src\physics\breaking\shards\shards.h" />
     <ClInclude Include="src\physics\collision\boxes\boxes.h" />
     <ClInclude Include="src\physics\collision\casting\casting.h" />
@@ -3698,6 +3706,7 @@
     <ClInclude Include="src\tests\cels_tests\cels_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
+    <ClInclude Include="src\tests\chopping_tests\chopping_tests.h" />
     <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h" />
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h" />
     <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
@@ -3733,6 +3742,7 @@
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\cursor_tests\cursor_tests.h" />
     <ClInclude Include="src\tests\curve_tests\curve_tests.h" />
+    <ClInclude Include="src\tests\cuts_tests\cuts_tests.h" />
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h" />
     <ClInclude Include="src\tests\decals_tests\decals_tests.h" />
     <ClInclude Include="src\tests\deciding_tests\deciding_tests.h" />
@@ -4256,6 +4266,7 @@
     <ClInclude Include="src\workshop\cels\cels.h" />
     <ClInclude Include="src\workshop\choices\choices.h" />
     <ClInclude Include="src\workshop\choosing\choosing.h" />
+    <ClInclude Include="src\workshop\chopping\chopping.h" />
     <ClInclude Include="src\workshop\coloring\coloring.h" />
     <ClInclude Include="src\workshop\committing\committing.h" />
     <ClInclude Include="src\workshop\comparing\comparing.h" />
@@ -4407,6 +4418,7 @@
     <ClInclude Include="src\workshop\views\cels\cels.h" />
     <ClInclude Include="src\workshop\views\changes\changes.h" />
     <ClInclude Include="src\workshop\views\choices\choices.h" />
+    <ClInclude Include="src\workshop\views\chopping\chopping.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />
     <ClInclude Include="src\workshop\views\coding\coding.h" />
     <ClInclude Include="src\workshop\views\composing\composing.h" />

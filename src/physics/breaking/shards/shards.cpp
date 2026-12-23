@@ -30,40 +30,13 @@ bool physics::shards_build ( const fill_surface& from, const shard_rule& how, sh
 	for ( int32_t i = 0; i < seeds.count ( ); i++ ) {
 
 		shard_piece made;
-		stock::list < int32_t > order;
 
-		for ( int32_t k = 0; k < seeds.count ( ); k++ )
-			if ( k != i )
-				order.push ( k );
-
-		stock::sort_stable ( order, [ & ] ( int32_t a, int32_t b ) {
-
-			return stock::length_squared ( seeds [ a ] - seeds [ i ] ) < stock::length_squared ( seeds [ b ] - seeds [ i ] );
-
-		} );
-
-		made.faces = whole;
-
-		for ( int32_t k : order ) {
-
-			stock::vector3 apart = seeds [ k ] - seeds [ i ];
-			float far = stock::length ( apart );
-			float reach = 0.0f;
-
-			for ( const shard_face& face : made.faces )
-				for ( const shard_corner& corner : face.corners )
-					reach = stock::max ( reach, stock::length ( corner.at - seeds [ i ] ) );
-
-			if ( far * 0.5f > reach || !( far > 0.0f ) )
-				break;
-
-			shards_cut ( made.faces, apart / far, stock::dot ( apart / far, ( seeds [ k ] + seeds [ i ] ) * 0.5f ), k );
-
-		}
+		shards_cell ( whole, seeds, i, 0, made.faces );
 
 		if ( !shards_finish ( made ) )
 			continue;
 
+		made.number = out.pieces.count ( );
 		out.volume += made.volume;
 		out.pieces.push ( stock::move ( made ) );
 		names.push ( i );
@@ -210,6 +183,42 @@ void physics::shards_seeds ( const bounds& box, const shard_rule& how, stock::li
 		float near = stock::random_unit ( luck );
 
 		at = how.hit + ( at - how.hit ) * ( 1.0f - crowd * ( 1.0f - near * near ) );
+
+	}
+
+}
+
+void physics::shards_cell ( const stock::list < shard_face >& whole, const stock::list < stock::vector3 >& seeds, int32_t which, int32_t sides, stock::list < shard_face >& out ) {
+
+	stock::list < int32_t > order;
+	stock::vector3 middle = seeds [ which ];
+
+	for ( int32_t k = 0; k < seeds.count ( ); k++ )
+		if ( k != which )
+			order.push ( k );
+
+	stock::sort_stable ( order, [ & ] ( int32_t a, int32_t b ) {
+
+		return stock::length_squared ( seeds [ a ] - middle ) < stock::length_squared ( seeds [ b ] - middle );
+
+	} );
+
+	out = whole;
+
+	for ( int32_t k : order ) {
+
+		stock::vector3 apart = seeds [ k ] - middle;
+		float far = stock::length ( apart );
+		float reach = 0.0f;
+
+		for ( const shard_face& face : out )
+			for ( const shard_corner& corner : face.corners )
+				reach = stock::max ( reach, stock::length ( corner.at - middle ) );
+
+		if ( far * 0.5f > reach || !( far > 0.0f ) )
+			break;
+
+		shards_cut ( out, apart / far, stock::dot ( apart / far, ( seeds [ k ] + middle ) * 0.5f ), sides + k );
 
 	}
 
@@ -462,7 +471,10 @@ bool physics::shards_finish ( shard_piece& of ) {
 
 	stock::list < stock::vector3 > points;
 	stock::text why;
+	hull made;
 	float six = 0.0f;
+
+	of.solids.clear ( );
 
 	if ( of.faces.empty ( ) )
 		return false;
@@ -488,7 +500,14 @@ bool physics::shards_finish ( shard_piece& of ) {
 
 	of.volume = six / 6.0f;
 
-	return of.volume > 0.0f && hulls_wrap ( points.data ( ), kept, of.solid, why );
+	if ( !( of.volume > 0.0f ) || !hulls_wrap ( points.data ( ), kept, made, why ) )
+		return false;
+
+	of.box = made.box;
+	of.center = made.centroid;
+	of.solids.push ( stock::move ( made ) );
+
+	return true;
 
 }
 

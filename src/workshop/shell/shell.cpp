@@ -97,6 +97,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.animation = &made.animation;
 	at.profiling = &made.profiling;
 	at.gauging = &made.gauging;
+	at.chopping = &made.chopping;
 	at.machine = &made.machine;
 	at.wiring = &made.wiring;
 	at.roving = &made.roving;

@@ -87,6 +87,22 @@ void play::break_looks_thing ( const world::world& in, const break_thing& what, 
 
 }
 
+void play::break_looks_edges ( const break_thing& what, const physics::hull& solid, stock::vector3 offset, stock::list < stock::vector3d >& out ) {
+
+	for ( int32_t e = 0; e < solid.edges.count ( ); e++ ) {
+
+		if ( solid.edges [ e ].twin < e )
+			continue;
+
+		const int32_t ends [ 2 ] = { solid.edges [ e ].origin, solid.edges [ solid.edges [ e ].next ].origin };
+
+		for ( int32_t end : ends )
+			out.push ( breaking_out ( what, solid.points [ end ] + offset ) );
+
+	}
+
+}
+
 bool play::break_looks_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out ) {
 
 	break_thing what;
@@ -103,19 +119,11 @@ bool play::break_looks_lines ( const world::world& in, world::entity one, stock:
 
 	for ( int32_t i = 0; i < pieces.count ( ); i++ ) {
 
-		const physics::hull& solid = pieces [ i ].solid;
+		if ( what.broken && !held.has ( i ) )
+			continue;
 
-		for ( int32_t e = 0; e < solid.edges.count ( ) && ( !what.broken || held.has ( i ) ); e++ ) {
-
-			if ( solid.edges [ e ].twin < e )
-				continue;
-
-			const int32_t ends [ 2 ] = { solid.edges [ e ].origin, solid.edges [ solid.edges [ e ].next ].origin };
-
-			for ( int32_t end : ends )
-				out.push ( breaking_out ( what, solid.points [ end ] ) );
-
-		}
+		for ( const physics::hull& solid : pieces [ i ].solids )
+			break_looks_edges ( what, solid, { }, out );
 
 	}
 

@@ -92,6 +92,7 @@ bool play::breaking_look_up ( const world::world& in, world::entity one, stock::
 
 	out.broken = world::world_has ( in, one, in.types.broken_3d );
 	out.model = stock::text ( out.state.shape == lathe::BROKEN_MODEL ? world::cells_text ( in, out.state.model ) : "" );
+	out.cuts = stock::text ( world::cells_text ( in, out.rule.cuts ) );
 	out.placed = enclosing_place ( in, one );
 	out.placed.scale = scale;
 
@@ -161,6 +162,11 @@ bool play::breaking_cut ( break_thing& of ) {
 
 	want.shape = of.state.shape;
 	want.scale = of.placed.scale;
+	want.cuts = of.cuts;
+
+	if ( !of.cuts.empty ( ) )
+		return forming_find_shards ( of.model.get ( ), want, of.cut );
+
 	want.rule.pieces = of.rule.pieces;
 	want.rule.seed = of.rule.seed;
 	want.rule.crowd = of.rule.crowd;
@@ -197,8 +203,12 @@ bool play::breaking_shapes ( const world::world& in, world::entity one, stock::v
 		if ( !held.has ( i ) )
 			continue;
 
-		made.hull = physics::space_keep_hull ( into, what.state.since > 0 ? breaking_shrunk ( pieces [ i ].solid ) : physics::hull ( pieces [ i ].solid ) );
-		out.push ( made );
+		for ( const physics::hull& solid : pieces [ i ].solids ) {
+
+			made.hull = physics::space_keep_hull ( into, what.state.since > 0 ? breaking_shrunk ( solid ) : physics::hull ( solid ) );
+			out.push ( made );
+
+		}
 
 	}
 
@@ -233,8 +243,10 @@ uint64_t play::breaking_hash ( const world::world& in, world::entity one ) {
 	world::cells_read ( in, one, in.types.breakable_3d, rule );
 
 	const uint32_t cut [ 5 ] = { static_cast < uint32_t > ( rule.pieces ), rule.seed, stock::float_bits ( rule.crowd ), state.shape, state.since > 0 ? 1u : 0u };
+	const char* cuts = world::cells_text ( in, rule.cuts );
 	uint64_t hash = state.shape == lathe::BROKEN_MODEL ? forming_hash ( world::cells_text ( in, state.model ) ) : 0;
 
+	hash = stock::hash_bytes ( cuts, stock::length ( cuts ), hash );
 	hash = stock::hash_bytes ( cut, sizeof ( cut ), hash );
 	hash = stock::hash_bytes ( &state.hit, sizeof ( state.hit ), hash );
 	hash = stock::hash_bytes ( &state.middle, sizeof ( state.middle ), hash );
@@ -459,7 +471,7 @@ void play::breaking_loosen ( const shared_space& of, const break_thing& what, co
 
 			const physics::zone& zone = of.zones [ hit.zone ];
 			bool inside = zone.body == SPACE_NONE;
-			stock::vector3 center = stock::rough ( breaking_out ( what, pieces [ i ].solid.centroid ) );
+			stock::vector3 center = stock::rough ( breaking_out ( what, pieces [ i ].center ) );
 
 			for ( int32_t p = 0; !inside && p < physics::pieces_count ( of.space, of.space.bodies [ zone.body ] ); p++ ) {
 
@@ -485,7 +497,7 @@ void play::breaking_loosen ( const shared_space& of, const break_thing& what, co
 
 float play::breaking_share ( const break_thing& what, const physics::shard_piece& piece, const break_hit& hit ) {
 
-	const physics::bounds& box = piece.solid.box;
+	const physics::bounds& box = piece.box;
 	stock::vector3 point = breaking_into ( what, hit.point );
 	stock::vector3 near = { stock::clamp ( point.x, box.least.x, box.most.x ), stock::clamp ( point.y, box.least.y, box.most.y ), stock::clamp ( point.z, box.least.z, box.most.z ) };
 	float reach = stock::max ( what.rule.reach, BODIES_SMALLEST );
@@ -518,8 +530,8 @@ bool play::breaking_held_at ( const break_thing& what, const physics::shard_piec
 
 	const physics::bounds& whole = what.cut.set.get ( )->box;
 	stock::vector3 size = whole.most - whole.least;
-	stock::vector3 low = piece.solid.box.least - whole.least;
-	stock::vector3 high = whole.most - piece.solid.box.most;
+	stock::vector3 low = piece.box.least - whole.least;
+	stock::vector3 high = whole.most - piece.box.most;
 	bool wide = size.x >= size.z;
 	bool bottom = low.y < size.y * BREAKING_EDGE;
 	bool top = high.y < size.y * BREAKING_EDGE;
@@ -617,7 +629,7 @@ void play::breaking_part_of ( const break_thing& what, const stock::list < int32
 
 		out.held.add ( i );
 		out.volume += piece.volume;
-		out.center = out.center + piece.solid.centroid * piece.volume;
+		out.center = out.center + piece.center * piece.volume;
 
 	}
 
@@ -695,6 +707,7 @@ world::entity play::breaking_spawn ( world::world& in, world::entity from, const
 	state.middle = { part.center.x, part.center.y, part.center.z };
 	state.model = breaking_text ( in, state.model );
 	rule.inside = breaking_text ( in, rule.inside );
+	rule.cuts = breaking_text ( in, rule.cuts );
 	collider.surface = breaking_text ( in, collider.surface );
 	collider.model = breaking_text ( in, collider.model );
 	collider.part = false;

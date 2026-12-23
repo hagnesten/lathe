@@ -3157,6 +3157,12 @@
     <Filter Include="src\physics\breaking">
       <UniqueIdentifier>{B2E63F0A-1BC7-8E5C-CFFD-4D61FA3B79C9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\breaking\cuts">
+      <UniqueIdentifier>{9EE12D21-91DA-8C8F-171C-73BD1DB85DB8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\breaking\recipes">
+      <UniqueIdentifier>{C0794832-141C-5864-41D2-2EA419899017}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\breaking\shards">
       <UniqueIdentifier>{0275540E-1194-D29E-71E0-FEE1700F23C5}</UniqueIdentifier>
     </Filter>
@@ -4768,6 +4774,9 @@
     <Filter Include="src\tests\choosing_tests">
       <UniqueIdentifier>{B5E0F5A6-16E6-2DEB-F52B-B298D7AFB610}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\chopping_tests">
+      <UniqueIdentifier>{F12BB361-0A27-B967-B989-1178DD20AD28}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ciphers_tests">
       <UniqueIdentifier>{27A35D71-D8A8-3B9B-B719-2BA320524F79}</UniqueIdentifier>
     </Filter>
@@ -4872,6 +4881,9 @@
     </Filter>
     <Filter Include="src\tests\curve_tests">
       <UniqueIdentifier>{78BF171A-A896-11F1-8A79-0C874C279F60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\cuts_tests">
+      <UniqueIdentifier>{135E3CBB-ECCC-6453-E157-5D7E854CA0A2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\cutting_tests">
       <UniqueIdentifier>{0802C9A9-333E-692F-CA10-BA6DD3EF86A1}</UniqueIdentifier>
@@ -6457,6 +6469,9 @@
     <Filter Include="src\workshop\choosing">
       <UniqueIdentifier>{2CBAFD3A-17B4-6B35-82FE-7798C9B84D15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\chopping">
+      <UniqueIdentifier>{C9C8FBD2-2AD8-3207-2A49-1E3A8D419EE6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\coloring">
       <UniqueIdentifier>{5017FA22-2632-4E86-D971-204D9B6FB3F9}</UniqueIdentifier>
     </Filter>
@@ -6915,6 +6930,9 @@
     </Filter>
     <Filter Include="src\workshop\views\choices">
       <UniqueIdentifier>{DA0A4CDE-E4B7-FA39-3E83-7DE9A7878361}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\chopping">
+      <UniqueIdentifier>{1AF01F82-B921-5108-9368-1FF8CFB3E9C4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\code">
       <UniqueIdentifier>{3F9BA59D-AD20-1564-6884-4DCEE574E1CD}</UniqueIdentifier>
@@ -10080,6 +10098,12 @@
     <ClCompile Include="src\os\windows\wheels\wheels.cpp">
       <Filter>src\os\windows\wheels</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\breaking\cuts\cuts.cpp">
+      <Filter>src\physics\breaking\cuts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\breaking\recipes\recipes.cpp">
+      <Filter>src\physics\breaking\recipes</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\breaking\shards\shards.cpp">
       <Filter>src\physics\breaking\shards</Filter>
     </ClCompile>
@@ -11490,6 +11514,9 @@
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp">
       <Filter>src\tests\choosing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\chopping_tests\chopping_tests.cpp">
+      <Filter>src\tests\chopping_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp">
       <Filter>src\tests\ciphers_tests</Filter>
     </ClCompile>
@@ -11594,6 +11621,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp">
       <Filter>src\tests\curve_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\cuts_tests\cuts_tests.cpp">
+      <Filter>src\tests\cuts_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp">
       <Filter>src\tests\cutting_tests</Filter>
@@ -13158,6 +13188,9 @@
     <ClCompile Include="src\workshop\choosing\choosing.cpp">
       <Filter>src\workshop\choosing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\chopping\chopping.cpp">
+      <Filter>src\workshop\chopping</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\coloring\coloring.cpp">
       <Filter>src\workshop\coloring</Filter>
     </ClCompile>
@@ -13607,6 +13640,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\choices\choices.cpp">
       <Filter>src\workshop\views\choices</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\chopping\chopping.cpp">
+      <Filter>src\workshop\views\chopping</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\code\code.cpp">
       <Filter>src\workshop\views\code</Filter>
@@ -16913,6 +16949,12 @@
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\breaking\cuts\cuts.h">
+      <Filter>src\physics\breaking\cuts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\breaking\recipes\recipes.h">
+      <Filter>src\physics\breaking\recipes</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\breaking\shards\shards.h">
       <Filter>src\physics\breaking\shards</Filter>
     </ClInclude>
@@ -18374,6 +18416,9 @@
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h">
       <Filter>src\tests\choosing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\chopping_tests\chopping_tests.h">
+      <Filter>src\tests\chopping_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h">
       <Filter>src\tests\ciphers_tests</Filter>
     </ClInclude>
@@ -18478,6 +18523,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\curve_tests\curve_tests.h">
       <Filter>src\tests\curve_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\cuts_tests\cuts_tests.h">
+      <Filter>src\tests\cuts_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h">
       <Filter>src\tests\cutting_tests</Filter>
@@ -20048,6 +20096,9 @@
     <ClInclude Include="src\workshop\choosing\choosing.h">
       <Filter>src\workshop\choosing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\chopping\chopping.h">
+      <Filter>src\workshop\chopping</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\coloring\coloring.h">
       <Filter>src\workshop\coloring</Filter>
     </ClInclude>
@@ -20500,6 +20551,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\choices\choices.h">
       <Filter>src\workshop\views\choices</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\chopping\chopping.h">
+      <Filter>src\workshop\views\chopping</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\code\code.h">
       <Filter>src\workshop\views\code</Filter>

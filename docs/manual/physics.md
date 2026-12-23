@@ -360,6 +360,7 @@ A `breakable_3d` breaks its entity into pieces when something hits it hard enoug
 | `density` | 2000 | what its pieces weigh, in kilograms a cubic meter; a dynamic body shares out its own mass instead |
 | `keep` | 0 | seconds until loose pieces shrink away; 0 keeps them |
 | `inside_color`, `inside` | gray, none | the color and the picture of the broken sides |
+| `cuts` | none | how it was cut in the Cuts view; with any, `pieces`, `seed` and `crowd` are not used |
 
 A hit is the speed at which two bodies meet, times the mass behind it; a heavy thing that only rests on it does not break it. The pieces near the hit come loose one by one. What is left stays in one part while its pieces touch each other, and parts that no longer reach the place where `hold` fixes them fall. A part breaks again when it is hit again. What hit it loses only the push that `strength` took, so a cannonball goes on through a wall.
 
@@ -379,6 +380,38 @@ void game::shatter ( lathe::events < lathe::break_3d > breaks, lathe::sounds out
 
 }
 ```
+
+### Cutting it by hand
+
+![The Cuts view: a wall cut into bricks, drawn apart, with one brick picked and cut into shards](../media/cuts.png)
+
+A brick wall breaks into bricks, a plank into splinters. Window, Cuts (`cuts_show`) opens a view where the selected breakable thing is cut into the pieces it will break into. While the view is open the scene view shows the pieces, and Apart draws them away from each other.
+
+Choose how to cut, set the numbers and press Cut. It cuts the picked piece, or every piece when none is picked. Click a piece in the scene or in the list to pick it, and again to let it go.
+
+| Cut into | What it leaves |
+| --- | --- |
+| Shards | `count` splinters of uneven shape; `seed` makes others |
+| Slabs | `count` slices stacked along `along` |
+| Bricks | bricks of `size` in rows up `along`, every second row moved by `shift` of a brick |
+| Wedges | `count` slices of a cake around the axis `along`, which is `at` meters from the middle of the piece |
+| Knife | two sides of a flat cut through the point `at` that faces `along` |
+| Join | one piece out of two: pick the second with Shift |
+
+`uneven` makes slabs and wedges differ in size. With Knife on, a line dragged over the thing in the scene cuts it where the line is, straight away from the camera.
+
+The cuts are listed in the order they are made. Select one to change its numbers; all after it are made again on what it leaves. Pieces keep their numbers: a cut piece keeps its own for the first part, and the others get the next free ones. A cut whose piece is no longer there does nothing.
+
+A part that hangs together only through what was cut away becomes a piece of its own. A joined piece collides as the pieces it was made of, so an L stays an L. A thing has at most 256 pieces.
+
+| Action | What it does |
+| --- | --- |
+| `cut_add id= way= piece= count= ...` | Cuts into `shards`, `slabs`, `bricks` or `wedges`, with a `knife`, or does a `join` |
+| `cut_change id= index= ...` | Changes the numbers of one cut |
+| `cut_remove id= index=` | Takes a cut away, the last when `index` is left out |
+| `cuts_clear id=` | Takes all of them away |
+| `cuts_read id=` | Gives the cuts, and each piece with its volume, middle, size and the pieces it touches, as JSON |
+| `cuts_show piece= apart=` | Opens the view |
 
 ## Takes
 

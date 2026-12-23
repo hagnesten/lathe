@@ -53,8 +53,11 @@ namespace physics {
 
 		stock::list < shard_face > faces;
 		stock::list < int32_t > next;
-		hull solid;
+		stock::list < hull > solids;
+		bounds box;
+		stock::vector3 center;
 		float volume = 0.0f;
+		int32_t number = 0;
 
 	};
 
@@ -79,6 +82,8 @@ namespace physics {
 	void shards_faces ( const fill_surface& from, stock::list < shard_face >& out );
 
 	void shards_seeds ( const bounds& box, const shard_rule& how, stock::list < stock::vector3 >& out );
+
+	void shards_cell ( const stock::list < shard_face >& whole, const stock::list < stock::vector3 >& seeds, int32_t which, int32_t sides, stock::list < shard_face >& out );
 
 	void shards_cut ( stock::list < shard_face >& faces, stock::vector3 normal, float offset, int32_t side );
 

@@ -74,7 +74,7 @@ void tests::shards_fill_a_box_exactly ( check& report ) {
 		const physics::shard_piece& piece = made.pieces [ i ];
 
 		open = stock::max ( open, shards_open ( piece ) );
-		solid += piece.solid.volume;
+		solid += piece.solids [ 0 ].volume;
 
 		for ( int32_t next : piece.next )
 			mutual = mutual && made.pieces [ next ].next.find ( i ) >= 0;
@@ -138,7 +138,7 @@ void tests::shards_crowd_where_it_is_hit ( check& report ) {
 
 	for ( const physics::shard_piece& piece : made.pieces ) {
 
-		bool close = stock::length ( piece.solid.centroid - how.hit ) < 0.7f;
+		bool close = stock::length ( piece.solids [ 0 ].centroid - how.hit ) < 0.7f;
 
 		nears += close ? 1 : 0;
 		( close ? near : far ) += piece.volume;
@@ -162,10 +162,10 @@ void tests::shards_cut_alike_from_the_same_seed ( check& report ) {
 	physics::filling_ball ( { 1.0f, 1.0f, 1.0f }, 8, surface );
 	physics::shards_build ( surface, how, first, why );
 	physics::shards_build ( surface, how, second, why );
-	report.expect ( first.pieces [ 5 ].solid.centroid == second.pieces [ 5 ].solid.centroid, "one seed breaks one way" );
+	report.expect ( first.pieces [ 5 ].solids [ 0 ].centroid == second.pieces [ 5 ].solids [ 0 ].centroid, "one seed breaks one way" );
 	how.seed = 2;
 	physics::shards_build ( surface, how, second, why );
-	report.expect ( !( first.pieces [ 5 ].solid.centroid == second.pieces [ 5 ].solid.centroid ), "another breaks another way" );
+	report.expect ( !( first.pieces [ 5 ].solids [ 0 ].centroid == second.pieces [ 5 ].solids [ 0 ].centroid ), "another breaks another way" );
 
 }
 

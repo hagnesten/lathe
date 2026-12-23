@@ -772,6 +772,7 @@ namespace lathe {
 		float keep = 0.0f;
 		vector4 inside_color = { 0.6f, 0.6f, 0.6f, 1.0f };
 		text inside;
+		text cuts;
 
 	};
 

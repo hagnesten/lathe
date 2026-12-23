@@ -45,6 +45,7 @@ namespace play {
 		lathe::broken_3d state;
 		bool broken = false;
 		stock::text model;
+		stock::text cuts;
 		world::placed_transform placed;
 		forming_shards cut;
 

@@ -20,6 +20,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/grips/grips.h"
 #include "workshop/views/doll/doll.h"
+#include "workshop/views/chopping/chopping.h"
 #include "workshop/views/physics/physics.h"
 #include "workshop/views/measure/measure.h"
 #include "play/pixeling/pixeling.h"
@@ -739,11 +740,17 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
 		bool solid = false;
 		bool fitting = false;
+		chopping_edit parts;
+		bool chopping = views_chopping_scene ( made, *in, parts );
+		hiding_state hiding = made.hiding;
+
+		if ( chopping )
+			hiding.hidden.push ( parts.id );
 
 		stock::vector3 ahead = { static_cast < float > ( made.scene.orbit.pivot [ 0 ] - eye [ 0 ] ), static_cast < float > ( made.scene.orbit.pivot [ 1 ] - eye [ 1 ] ), static_cast < float > ( made.scene.orbit.pivot [ 2 ] - eye [ 2 ] ) };
 
-		open.shown = made.hiding.hidden.empty ( ) && made.hiding.hidden_layers.empty ( ) ? nullptr : hiding_shown;
-		open.shown_given = &made.hiding;
+		open.shown = hiding.hidden.empty ( ) && hiding.hidden_layers.empty ( ) ? nullptr : hiding_shown;
+		open.shown_given = &hiding;
 		play::drawing_eye seat;
 
 		play::drawing_find_eye ( open, seat );
@@ -777,7 +784,12 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		open.shown_given = nullptr;
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
 
-		if ( chosen.valid ( ) ) {
+		if ( chopping ) {
+
+			views_chopping_items ( made, *in, parts, origin, view.items );
+			views_chopping_draw ( made, parts, eye, view.over_lines );
+
+		} else if ( chosen.valid ( ) ) {
 
 			views_space_collider ( *in, chosen, eye, view.over_lines );
 
@@ -793,7 +805,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 		views_physics_draw_solid ( made, open, eye, view.over_lines );
 
-		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
+		if ( !chopping && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
 
 			world::placed_transform placed = play::drawing_place ( *in, chosen );
 
@@ -844,6 +856,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		views_scene_tag ( made, paint, views_space_amount ( made.scene.handling ).get ( ), made.ui.pointer.x + SPACE_TAG_GAP, made.ui.pointer.y - SPACE_TAG_GAP, x + width );
 
 	views_measure_draw ( made, paint, x, y, width, height );
+	views_chopping_blade ( made, paint );
 
 	if ( made.profiling.overlay_scene )
 		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );
@@ -922,14 +935,15 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 
 	world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
 	doll_scene fitting;
+	chopping_edit parts;
 	bool solid = false;
 
-	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) && !views_doll_scene ( made, *in, fitting ) )
+	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) && !views_doll_scene ( made, *in, fitting ) && !views_chopping_scene ( made, *in, parts ) )
 		made.scene.hot = made.handles.tool == handle_tool::SIDES ? handling_sides_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), play::drawing_place ( *in, chosen ), views_space_sides ( made, *in, chosen ), px, py ) : handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, made.hiding.grid.turn, play::drawing_place ( *in, chosen ), px, py );
 
 	made.scene.cornering = false;
 
-	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && made.handles.tool == handle_tool::MOVE && views_space_key ( ui.pointer, 'V' ) && !views_doll_scene ( made, *in, fitting ) ) {
+	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && made.handles.tool == handle_tool::MOVE && views_space_key ( ui.pointer, 'V' ) && !views_doll_scene ( made, *in, fitting ) && !views_chopping_scene ( made, *in, parts ) ) {
 
 		latch_spot spot;
 		float reach = LATCHING_GRAB;
@@ -1593,7 +1607,9 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 
 	handle_view seen = views_space_view ( made.scene.orbit, x, y, width, height );
 
-	if ( views_doll_drag ( made, in, seen, started && over && !ui.pointer.alt && made.scene.lifting.id == 0 && made.scene.handling.id == 0 ) )
+	bool fresh = started && over && !ui.pointer.alt && made.scene.lifting.id == 0 && made.scene.handling.id == 0;
+
+	if ( views_doll_drag ( made, in, seen, fresh ) || views_chopping_drag ( made, in, seen, fresh ) )
 		return;
 
 	if ( started && over && !ui.pointer.alt && made.scene.lifting.id == 0 && made.scene.handling.id == 0 && made.scene.hot != handle_part::NONE && !made.play.playing && views_space_grab ( made, in, seen, px, py ) )

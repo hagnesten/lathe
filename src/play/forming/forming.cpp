@@ -1,4 +1,5 @@
 #include "play/forming/forming.h"
+#include "physics/breaking/recipes/recipes.h"
 #include "physics/liquid/skinning/skinning.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "models/loading/loading.h"
@@ -337,9 +338,15 @@ bool play::forming_find_shards ( const char* path, const forming_crack& want, fo
 
 	physics::fill_surface surface;
 	physics::shard_set set;
+	stock::list < physics::cut_step > steps;
 
 	forming_crack_surface ( from, want, surface );
-	physics::shards_build ( surface, want.rule, set, out.problem );
+
+	if ( want.cuts.empty ( ) )
+		physics::shards_build ( surface, want.rule, set, out.problem );
+	else if ( physics::recipes_read ( want.cuts.get ( ), steps, out.problem ) )
+		physics::cuts_build ( surface, steps, set, out.problem );
+
 	out.set = stock::shared < physics::shard_set > ( stock::move ( set ), stock::memory_tag::ASSETS );
 	forming_shard_sheet ( out );
 	forming_trim ( all, [ ] ( const forming_shards& one ) {

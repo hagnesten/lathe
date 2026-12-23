@@ -965,6 +965,8 @@ SOURCES = \
 	src/os/window/window_null/window_null.cpp \
 	src/os/window/window_peer/window_peer.cpp \
 	src/os/window/window_xim_peer/window_xim_peer.cpp \
+	src/physics/breaking/cuts/cuts.cpp \
+	src/physics/breaking/recipes/recipes.cpp \
 	src/physics/breaking/shards/shards.cpp \
 	src/physics/collision/boxes/boxes.cpp \
 	src/physics/collision/casting/casting.cpp \
@@ -1435,6 +1437,7 @@ SOURCES = \
 	src/tests/cels_tests/cels_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
+	src/tests/chopping_tests/chopping_tests.cpp \
 	src/tests/ciphers_tests/ciphers_tests.cpp \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
 	src/tests/clips_tests/clips_tests.cpp \
@@ -1470,6 +1473,7 @@ SOURCES = \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/cursor_tests/cursor_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
+	src/tests/cuts_tests/cuts_tests.cpp \
 	src/tests/cutting_tests/cutting_tests.cpp \
 	src/tests/decals_tests/decals_tests.cpp \
 	src/tests/deciding_tests/deciding_tests.cpp \
@@ -1991,6 +1995,7 @@ SOURCES = \
 	src/workshop/cels/cels.cpp \
 	src/workshop/choices/choices.cpp \
 	src/workshop/choosing/choosing.cpp \
+	src/workshop/chopping/chopping.cpp \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
 	src/workshop/comparing/comparing.cpp \
@@ -2141,6 +2146,7 @@ SOURCES = \
 	src/workshop/views/cels/cels.cpp \
 	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/choices/choices.cpp \
+	src/workshop/views/chopping/chopping.cpp \
 	src/workshop/views/code/code.cpp \
 	src/workshop/views/coding/coding.cpp \
 	src/workshop/views/composing/composing.cpp \
@@ -3258,6 +3264,8 @@ HEADERS = \
 	src/os/window/window_null/window_null.h \
 	src/os/window/window_peer/window_peer.h \
 	src/os/window/window_xim_peer/window_xim_peer.h \
+	src/physics/breaking/cuts/cuts.h \
+	src/physics/breaking/recipes/recipes.h \
 	src/physics/breaking/shards/shards.h \
 	src/physics/collision/boxes/boxes.h \
 	src/physics/collision/casting/casting.h \
@@ -3745,6 +3753,7 @@ HEADERS = \
 	src/tests/cels_tests/cels_tests.h \
 	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
+	src/tests/chopping_tests/chopping_tests.h \
 	src/tests/ciphers_tests/ciphers_tests.h \
 	src/tests/clipboard_tests/clipboard_tests.h \
 	src/tests/clips_tests/clips_tests.h \
@@ -3780,6 +3789,7 @@ HEADERS = \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/cursor_tests/cursor_tests.h \
 	src/tests/curve_tests/curve_tests.h \
+	src/tests/cuts_tests/cuts_tests.h \
 	src/tests/cutting_tests/cutting_tests.h \
 	src/tests/decals_tests/decals_tests.h \
 	src/tests/deciding_tests/deciding_tests.h \
@@ -4303,6 +4313,7 @@ HEADERS = \
 	src/workshop/cels/cels.h \
 	src/workshop/choices/choices.h \
 	src/workshop/choosing/choosing.h \
+	src/workshop/chopping/chopping.h \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \
 	src/workshop/comparing/comparing.h \
@@ -4454,6 +4465,7 @@ HEADERS = \
 	src/workshop/views/cels/cels.h \
 	src/workshop/views/changes/changes.h \
 	src/workshop/views/choices/choices.h \
+	src/workshop/views/chopping/chopping.h \
 	src/workshop/views/code/code.h \
 	src/workshop/views/coding/coding.h \
 	src/workshop/views/composing/composing.h \

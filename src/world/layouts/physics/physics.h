@@ -320,7 +320,8 @@ namespace world {
 		ROWS_FIELD ( lathe::breakable_3d, density, .least = 0.001, .tip = "What the pieces of a static thing weigh, in kilograms a cubic meter; a moving one shares out its mass" ),
 		ROWS_FIELD ( lathe::breakable_3d, keep, .least = 0.0, .tip = "Seconds until loose pieces shrink away; 0 keeps them" ),
 		ROWS_FIELD ( lathe::breakable_3d, inside_color, .color = true, .tip = "The color of the broken sides" ),
-		ROWS_FIELD ( lathe::breakable_3d, inside, .asset = TYPES_ASSET_PICTURE, .tip = "The picture on the broken sides, a meter wide" )
+		ROWS_FIELD ( lathe::breakable_3d, inside, .asset = TYPES_ASSET_PICTURE, .tip = "The picture on the broken sides, a meter wide" ),
+		ROWS_FIELD ( lathe::breakable_3d, cuts, .tip = "How it was cut in the Cuts view, one cut after another; with any, pieces, seed and crowd are not used" )
 
 	};
 

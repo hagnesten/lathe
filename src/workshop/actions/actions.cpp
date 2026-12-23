@@ -4,6 +4,7 @@
 #include "workshop/playing/playing.h"
 #include "workshop/networking/networking.h"
 #include "workshop/gauging/gauging.h"
+#include "workshop/chopping/chopping.h"
 #include "workshop/hairs/hairs.h"
 #include "workshop/reels/reels.h"
 #include "workshop/sharing/orders/orders.h"
@@ -1020,6 +1021,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	keyframes_register ( registry );
 	profiling_register ( registry );
 	gauging_register ( registry );
+	chopping_register ( registry );
 	figures_register ( registry );
 	bodies_register ( registry );
 	dolls_register ( registry );
