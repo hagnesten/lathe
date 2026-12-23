@@ -3,7 +3,7 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool films::vp9_scale_set ( const vp9_picture& now, const vp9_picture& from, vp9_scale& out ) {
+bool films::vp9_scale_set ( const raw_picture& now, const raw_picture& from, vp9_scale& out ) {
 
 	if ( now.depth != from.depth || now.across != from.across || now.down != from.down )
 		return false;
@@ -198,7 +198,7 @@ void films::vp9_shift_read ( vp9_tile& tile, const vp9_sample& by, uint16_t* to,
 void films::vp9_shift ( vp9_decoder& of, vp9_tile& tile, int32_t plane, int32_t x, int32_t y, int32_t wide, int32_t high, int32_t part ) {
 
 	const vp9_block& block = *tile.now;
-	vp9_picture& now = of.pictures [ of.now ];
+	raw_picture& now = of.pictures [ of.now ];
 	int32_t across = plane > 0 ? of.kept.across : 0;
 	int32_t down = plane > 0 ? of.kept.down : 0;
 	int32_t rows = vp9_high_8 [ block.size ];
@@ -218,7 +218,7 @@ void films::vp9_shift ( vp9_decoder& of, vp9_tile& tile, int32_t plane, int32_t 
 
 		}
 
-		const vp9_picture& from = of.pictures [ scale.picture ];
+		const raw_picture& from = of.pictures [ scale.picture ];
 		vp9_move move = vp9_shift_move ( of, tile, plane, list, part );
 		int32_t room_down = ( 4 + ( ( rows * 8 ) >> down ) ) << 4;
 		int32_t room_across = ( 4 + ( ( cols * 8 ) >> across ) ) << 4;

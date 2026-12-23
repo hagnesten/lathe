@@ -36,7 +36,7 @@ The time is part of the game: it moves with the ticks, is saved in snapshots, go
 
 ## Files from other programs
 
-WebM, MKV, MP4, M4V, MOV and IVF files play when their pictures are VP9: 8, 10 or 12 bits, every way of storing color, and what is clear when a second picture for it comes with each frame. Pictures of more than 8 bits are shown with 8. Their sound is heard when it is Vorbis or plain samples. A file with other pictures, H.264 or AV1 for example, is refused by the name of what it holds; one with other sound plays silent, and `film_facts` says why.
+WebM, MKV, MP4, M4V, MOV and IVF files play when their pictures are VP9 or AV1: 8, 10 or 12 bits, every way of storing color, and what is clear when a second picture for it comes with each frame. Pictures of more than 8 bits are shown with 8. Their sound is heard when it is Vorbis or plain samples. A file with other pictures, H.264 or H.265 for example, is refused by the name of what it holds; one with other sound plays silent, and `film_facts` says why.
 
 In these files most frames are kept as what changed since the one before, so going to another place takes the work of every frame since the last whole one. Convert to a `.film` for scenes that jump around, start at once or run backward, and keep the smaller file for ones that play from their start.
 

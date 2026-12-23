@@ -1,4 +1,5 @@
 #include "films/files/ivf/ivf.h"
+#include "films/av1/decoding/decoding.h"
 #include "films/vp9/decoding/decoding.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
@@ -58,9 +59,10 @@ void films::ivf_grow ( ivf_reading& of, int64_t until ) {
 		if ( of.done )
 			return;
 
-		const uint8_t* start = packets_look ( of.from, one.at, 1 );
+		int32_t seen = stock::min ( one.size, IVF_BEGIN );
+		const uint8_t* start = seen > 0 ? packets_look ( of.from, one.at, seen ) : nullptr;
 
-		one.key = made.packets.empty ( ) || ( made.codec == track_codec::VP9 && start && vp9_begins ( start [ 0 ] ) );
+		one.key = made.packets.empty ( ) || ( start && ( made.codec == track_codec::AV1 ? av1_begins ( start, seen ) : made.codec == track_codec::VP9 && vp9_begins ( start [ 0 ] ) ) );
 		packets_add ( made, one );
 		of.at = one.at + one.size;
 

@@ -85,7 +85,7 @@ void films::vp9_packet_split ( const uint8_t* bytes, int64_t size, vp9_packet& o
 
 }
 
-const films::vp9_picture* films::vp9_decode ( vp9_decoder& of, const uint8_t* bytes, int64_t size, jobs::pool& on, stock::text& why ) {
+const films::raw_picture* films::vp9_decode ( vp9_decoder& of, const uint8_t* bytes, int64_t size, jobs::pool& on, stock::text& why ) {
 
 	vp9_packet packet;
 	int32_t shown = -1;
@@ -222,7 +222,7 @@ void films::vp9_picture_make ( vp9_decoder& of ) {
 
 	}
 
-	vp9_picture& now = of.pictures [ of.now ];
+	raw_picture& now = of.pictures [ of.now ];
 	const vp9_kept& kept = of.kept;
 	bool same = now.width == of.head.width && now.height == of.head.height && now.across == kept.across && now.down == kept.down;
 

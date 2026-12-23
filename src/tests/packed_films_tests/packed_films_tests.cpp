@@ -1,4 +1,5 @@
 #include "tests/packed_films_tests/packed_films_tests.h"
+#include "films/av1/decoding/decoding.h"
 #include "films/vp9/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "sound/formats/ogg/ogg.h"
@@ -117,6 +118,141 @@ void tests::coded_packet ( uint32_t& state, int32_t which, const coded_look& loo
 
 }
 
+void tests::coded_unit ( uint32_t kind, const stock::list < uint8_t >& inside, stock::list < uint8_t >& out ) {
+
+	uint32_t size = static_cast < uint32_t > ( inside.count ( ) );
+
+	out.push ( static_cast < uint8_t > ( kind << 3 | 2 ) );
+
+	for ( ; size > 127; size >>= 7 )
+		out.push ( static_cast < uint8_t > ( ( size & 127 ) | 128 ) );
+
+	out.push ( static_cast < uint8_t > ( size ) );
+	out.add ( inside.data ( ), inside.count ( ) );
+
+}
+
+void tests::coded_packet_av1 ( uint32_t& state, int32_t which, const coded_look& look, stock::list < uint8_t >& out ) {
+
+	uint32_t profile = look.depth == 12 ? 2 : look.across ? 0 : 1;
+	uint32_t width = static_cast < uint32_t > ( look.width - 1 );
+	uint32_t height = static_cast < uint32_t > ( look.height - 1 );
+	bool screen = ( which & 1 ) != 0;
+	bool apart = false;
+	int32_t near = -1;
+	stock::list < uint8_t > inside;
+
+	out.push ( 0x12 );
+	out.push ( 0 );
+
+	if ( which == 0 ) {
+
+		coded_bits to { inside };
+
+		to.put ( profile, 3 );
+		to.put ( 0, 21 );
+		to.put ( 16, 6 );
+		to.put ( 0xBB, 8 );
+		to.put ( width, 12 );
+		to.put ( height, 12 );
+		to.put ( 0x3FF, 11 );
+		to.put ( 0x1E, 5 );
+		to.put ( 3, 3 );
+		to.put ( look.depth > 8 ? 1 : 0, 1 );
+
+		if ( profile == 2 )
+			to.put ( 1, 1 );
+
+		if ( profile != 1 )
+			to.put ( 0, 1 );
+
+		to.put ( 0, 2 );
+
+		if ( profile == 2 )
+			to.put ( 3, 2 );
+
+		if ( look.across )
+			to.put ( 0, 2 );
+
+		to.put ( 1, 3 );
+		coded_unit ( 1, inside, out );
+		inside.clear ( );
+
+	}
+
+	coded_bits to { inside };
+
+	to.put ( which == 0 ? 1 : 3, 4 );
+
+	if ( which > 0 )
+		to.put ( 0, 1 );
+
+	to.put ( screen ? 1 : 0, 2 );
+
+	if ( screen )
+		to.put ( 0, 1 );
+
+	to.put ( 0, 1 );
+	to.put ( static_cast < uint32_t > ( which ), 7 );
+
+	if ( which > 0 ) {
+
+		to.put ( coded_dice ( state, 7 ), 3 );
+		to.put ( 1u << which, 8 );
+		to.put ( 0, 1 );
+
+		for ( int32_t i = 0; i < 7; i++ ) {
+
+			int32_t one = static_cast < int32_t > ( coded_dice ( state, 8 ) );
+			int32_t order = one < which ? one : 0;
+
+			to.put ( static_cast < uint32_t > ( one ), 3 );
+			apart = apart || ( near >= 0 && near != order );
+			near = order;
+
+		}
+
+		to.put ( 0, 1 );
+		to.put ( coded_dice ( state, 2 ), 1 );
+		to.put ( 7, 3 );
+
+	} else
+		to.put ( 0, 1 );
+
+	to.put ( 1, 2 );
+	to.put ( 1 + coded_dice ( state, 40 ), 8 );
+	to.put ( 0, 6 );
+	to.put ( 1 + coded_dice ( state, 63 ), 6 );
+	to.put ( coded_dice ( state, 64 ), 6 );
+	to.put ( coded_dice ( state, 64 ), 6 );
+	to.put ( coded_dice ( state, 64 ), 6 );
+	to.put ( coded_dice ( state, 8 ), 3 );
+	to.put ( 0, 1 );
+	to.put ( coded_dice ( state, 4 ), 2 );
+	to.put ( 1, 2 );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		to.put ( coded_dice ( state, 64 ), 6 );
+
+	uint32_t mends = 1 + coded_dice ( state, 3 );
+	uint32_t first = coded_dice ( state, 4 );
+	uint32_t second = coded_dice ( state, 4 );
+
+	to.put ( mends, 2 );
+	to.put ( first, 2 );
+	to.put ( second, 2 );
+	to.put ( 0, look.across && ( first || second ) ? 2 : 1 );
+	to.put ( 1, 1 );
+
+	if ( which > 0 )
+		to.put ( apart ? 7 : 3, apart ? 3 : 2 );
+
+	to.put ( 0, which > 0 ? 8 : 1 );
+	coded_noise ( state, look.width * look.height * 3 + 3000, inside );
+	coded_unit ( 6, inside, out );
+
+}
+
 void tests::coded_stream ( const coded_look& look, stock::list < stock::list < uint8_t > >& out ) {
 
 	uint32_t state = look.seed;
@@ -124,7 +260,11 @@ void tests::coded_stream ( const coded_look& look, stock::list < stock::list < u
 	for ( int32_t i = 0; i < PACKED_FILMS_TESTS_FRAMES; i++ ) {
 
 		out.push ( stock::list < uint8_t > ( ) );
-		coded_packet ( state, i, look, out.back ( ) );
+
+		if ( look.av1 )
+			coded_packet_av1 ( state, i, look, out.back ( ) );
+		else
+			coded_packet ( state, i, look, out.back ( ) );
 
 	}
 
@@ -136,6 +276,15 @@ const tests::coded_look tests::coded_looks [ PACKED_FILMS_TESTS_LOOKS ] = {
 	{ 77, 51, 8, 0, 0, 1, { 0xFA241C64u, 0x1840016Cu, 0x2324D84Fu, 0xB7772C86u, 0xE0AE2176u, 0xE44E6127u } },
 	{ 72, 40, 10, 1, 1, 1, { 0x5517214Cu, 0xC795A03Fu, 0xD543D708u, 0xA239F833u, 0x0DD12AE2u, 0x13D17E9Du } },
 	{ 64, 64, 12, 1, 1, 1, { 0x4B4AA9BEu, 0x1E58B5D2u, 0xD9CCECD7u, 0x346BF502u, 0x9829FFBAu, 0xC8E46238u } }
+
+};
+
+const tests::coded_look tests::coded_looks_av1 [ PACKED_FILMS_TESTS_LOOKS ] = {
+
+	{ 96, 80, 8, 1, 1, 29, { 0x549AC69Au, 0x063A833Fu, 0xD1F785B4u, 0x231B8F49u, 0xF5B6E96Cu, 0x0FC32710u }, true },
+	{ 77, 51, 8, 0, 0, 23, { 0x7DFBD478u, 0x4911B616u, 0xC1CCF0CFu, 0x98DB7B64u, 0xDBC70898u, 0xBD44D6A5u }, true },
+	{ 72, 40, 10, 1, 1, 9, { 0x2DB10BE1u, 0x70836991u, 0xE0E4BEDFu, 0x0D4D0D10u, 0x95658538u, 0xFAE5998Bu }, true },
+	{ 64, 64, 12, 1, 1, 10, { 0x7BC8F65Bu, 0x550F1F48u, 0x9132AB55u, 0x47F33877u, 0xA9B91C38u, 0xC8C52995u }, true }
 
 };
 
@@ -196,7 +345,7 @@ void tests::coded_ivf ( const coded_look& look, const coded_film& film, stock::l
 	out.add ( reinterpret_cast < const uint8_t* > ( "DKIF" ), 4 );
 	coded_little ( 0, 2, out );
 	coded_little ( 32, 2, out );
-	out.add ( reinterpret_cast < const uint8_t* > ( "VP90" ), 4 );
+	out.add ( reinterpret_cast < const uint8_t* > ( look.av1 ? "AV01" : "VP90" ), 4 );
 	coded_little ( static_cast < uint64_t > ( look.width ), 2, out );
 	coded_little ( static_cast < uint64_t > ( look.height ), 2, out );
 	coded_little ( 10, 4, out );
@@ -232,7 +381,7 @@ void tests::coded_webm ( const coded_look& look, const coded_film& film, bool pl
 	coded_part ( 0x1549A966, one, out );
 	coded_whole ( 0xD7, 1, two );
 	coded_whole ( 0x83, 1, two );
-	coded_words ( 0x86, "V_VP9", two );
+	coded_words ( 0x86, look.av1 ? "V_AV1" : "V_VP9", two );
 	coded_whole ( 0xB0, static_cast < uint64_t > ( look.width ), three );
 	coded_whole ( 0xBA, static_cast < uint64_t > ( look.height ), three );
 
@@ -367,7 +516,7 @@ void tests::coded_mp4_track ( const coded_look& look, const coded_film& film, bo
 	}
 
 	coded_big ( 1, 8, two );
-	coded_box_add ( heard ? "sowt" : "vp09", one, two );
+	coded_box_add ( heard ? "sowt" : look.av1 ? "av01" : "vp09", one, two );
 	coded_box_add ( "stsd", two, table );
 	one.clear ( );
 	coded_big ( 1, 8, one );
@@ -615,65 +764,128 @@ uint32_t tests::coded_sum ( const films::frame& of ) {
 
 }
 
-void tests::vp9_pictures_match_other_decoders ( check& report ) {
+bool tests::coded_match ( const coded_look& look, int32_t threads, stock::text& said ) {
 
-	for ( int32_t k = 0; k < 8; k++ ) {
+	stock::list < stock::list < uint8_t > > packets;
+	films::vp9_decoder* older = look.av1 ? nullptr : films::vp9_open ( );
+	films::av1_decoder* newer = look.av1 ? films::av1_open ( ) : nullptr;
+	jobs::pool on;
+	stock::text why;
+	int32_t same = 0;
 
-		const coded_look& look = coded_looks [ k % 4 ];
-		stock::list < stock::list < uint8_t > > packets;
-		films::vp9_decoder* of = films::vp9_open ( );
-		jobs::pool on;
-		stock::text why;
-		int32_t same = 0;
+	coded_stream ( look, packets );
+	on.start ( threads );
 
-		coded_stream ( look, packets );
-		on.start ( k < 4 ? 1 : 3 );
+	for ( int32_t i = 0; i < PACKED_FILMS_TESTS_FRAMES; i++ ) {
 
-		for ( int32_t i = 0; i < PACKED_FILMS_TESTS_FRAMES; i++ ) {
+		const stock::list < uint8_t >& each = packets [ i ];
+		const films::raw_picture* made = newer ? films::av1_decode ( *newer, each.data ( ), each.count ( ), on, why ) : films::vp9_decode ( *older, each.data ( ), each.count ( ), on, why );
+		uint32_t sum = 0;
 
-			const films::vp9_picture* made = films::vp9_decode ( *of, packets [ i ].data ( ), packets [ i ].count ( ), on, why );
-			uint32_t sum = 0;
+		for ( int32_t p = 0; made && p < 3; p++ ) {
 
-			for ( int32_t p = 0; made && p < 3; p++ ) {
+			int32_t wide = p == 0 ? made->width : ( made->width + made->across ) >> made->across;
+			int32_t high = p == 0 ? made->height : ( made->height + made->down ) >> made->down;
+			stock::list < uint8_t > row;
 
-				int32_t wide = p == 0 ? made->width : ( made->width + made->across ) >> made->across;
-				int32_t high = p == 0 ? made->height : ( made->height + made->down ) >> made->down;
-				stock::list < uint8_t > row;
+			for ( int32_t y = 0; y < high; y++ ) {
 
-				for ( int32_t y = 0; y < high; y++ ) {
+				const uint16_t* at = made->planes [ p ].data ( ) + static_cast < int64_t > ( y ) * made->strides [ p ];
 
-					const uint16_t* at = made->planes [ p ].data ( ) + static_cast < int64_t > ( y ) * made->strides [ p ];
+				row.clear ( );
 
-					row.clear ( );
+				for ( int32_t x = 0; x < wide; x++ )
+					coded_little ( at [ x ], made->depth > 8 ? 2 : 1, row );
 
-					for ( int32_t x = 0; x < wide; x++ )
-						coded_little ( at [ x ], made->depth > 8 ? 2 : 1, row );
-
-					sum = stock::crc32 ( row.data ( ), row.count ( ), sum );
-
-				}
+				sum = stock::crc32 ( row.data ( ), row.count ( ), sum );
 
 			}
 
-			same += made && sum == look.sums [ i ] ? 1 : 0;
-
 		}
 
-		on.stop ( );
-		films::vp9_close ( of );
-		report.expect ( same == PACKED_FILMS_TESTS_FRAMES, stock::writer ( ).number ( same ).add ( " of " ).number ( PACKED_FILMS_TESTS_FRAMES ).add ( " pictures of " ).number ( look.width ).letter ( 'x' ).number ( look.height ).add ( " in " ).number ( look.depth ).add ( " bits are those libvpx and ffmpeg make" ).add ( why.empty ( ) ? "" : "; " ).add ( why ).take ( ).get ( ) );
+		same += made && sum == look.sums [ i ] ? 1 : 0;
+
+	}
+
+	on.stop ( );
+	films::vp9_close ( older );
+	films::av1_close ( newer );
+	said = stock::writer ( ).number ( same ).add ( " of " ).number ( PACKED_FILMS_TESTS_FRAMES ).add ( " pictures of " ).number ( look.width ).letter ( 'x' ).number ( look.height ).add ( " in " ).number ( look.depth ).add ( " bits are those " ).add ( look.av1 ? "libaom makes" : "libvpx and ffmpeg make" ).add ( why.empty ( ) ? "" : "; " ).add ( why ).take ( );
+
+	return same == PACKED_FILMS_TESTS_FRAMES;
+
+}
+
+void tests::vp9_pictures_match_other_decoders ( check& report ) {
+
+	for ( int32_t k = 0; k < PACKED_FILMS_TESTS_LOOKS * 2; k++ ) {
+
+		stock::text said;
+		bool fine = coded_match ( coded_looks [ k % PACKED_FILMS_TESTS_LOOKS ], k < PACKED_FILMS_TESTS_LOOKS ? 1 : 3, said );
+
+		report.expect ( fine, said.get ( ) );
 
 	}
 
 }
 
+void tests::av1_pictures_match_other_decoders ( check& report ) {
+
+	for ( int32_t k = 0; k < PACKED_FILMS_TESTS_LOOKS * 2; k++ ) {
+
+		stock::text said;
+		bool fine = coded_match ( coded_looks_av1 [ k % PACKED_FILMS_TESTS_LOOKS ], k < PACKED_FILMS_TESTS_LOOKS ? 1 : 3, said );
+
+		report.expect ( fine, said.get ( ) );
+
+	}
+
+}
+
+void tests::av1_films_start_from_what_their_file_says ( check& report ) {
+
+	const coded_look& look = coded_looks_av1 [ 0 ];
+	stock::list < stock::list < uint8_t > > packets;
+	films::av1_decoder* of = films::av1_open ( );
+	jobs::pool on;
+	stock::text why;
+
+	coded_stream ( look, packets );
+
+	const uint8_t* first = packets [ 0 ].data ( );
+	int32_t size = packets [ 0 ].count ( );
+	int32_t told = 4 + first [ 3 ];
+	stock::list < uint8_t > setup;
+	const uint8_t head [ 4 ] = { 0x81, 0, 0, 0 };
+
+	report.expect ( films::av1_begins ( first, size ) && films::av1_begins ( first, told + 8 ) && !films::av1_begins ( packets [ 1 ].data ( ), packets [ 1 ].count ( ) ) && !films::av1_begins ( first, told ), "a packet that a film can start from is told by its first bytes" );
+	on.start ( 1 );
+	report.expect ( !films::av1_decode ( *of, first + told, size - told, on, why ) && !why.empty ( ), stock::writer ( ).add ( "without its description nothing is shown: " ).add ( why ).take ( ).get ( ) );
+	films::av1_close ( of );
+	of = films::av1_open ( );
+	setup.add ( head, 4 );
+	setup.add ( first + 2, told - 2 );
+	films::av1_setup ( *of, setup.data ( ), setup.count ( ) );
+	why = stock::text ( );
+	report.expect ( films::av1_decode ( *of, first + told, size - told, on, why ) != nullptr, why.empty ( ) ? "the description may stand in the file's head" : why.get ( ) );
+	on.stop ( );
+	films::av1_close ( of );
+
+}
+
 void tests::coded_films_play_from_every_container ( check& report ) {
+
+	coded_play ( report, coded_looks [ 0 ] );
+	coded_play ( report, coded_looks_av1 [ 0 ] );
+
+}
+
+void tests::coded_play ( check& report, const coded_look& look ) {
 
 	const char* const names [ static_cast < int32_t > ( coded_box::COUNT ) ] = { "shot.ivf", "shot.webm", "shot.mkv", "shot.mp4", "parts.mp4" };
 	const int32_t order [ 10 ] = { 0, 1, 2, 3, 4, 5, 2, 5, 0, 4 };
 	films_bench bench;
 	coded_film film;
-	const coded_look& look = coded_looks [ 0 ];
 
 	if ( !films_bench_start ( bench, report ) )
 		return;
@@ -702,7 +914,7 @@ void tests::coded_films_play_from_every_container ( check& report ) {
 			for ( int32_t which : order )
 				same += films::reader_read ( from, which, on, one, why ) && coded_sum ( one ) == look.sums [ which ] ? 1 : 0;
 
-			report.expect ( from.frames == PACKED_FILMS_TESTS_FRAMES && from.shape.width == look.width && from.shape.height == look.height && stock::abs ( from.length - 0.6 ) < 0.0001 && same == 10, stock::writer ( ).add ( names [ k ] ).add ( ": " ).number ( from.frames ).add ( " frames, " ).fixed ( from.length, 4 ).add ( " s, " ).number ( same ).add ( " of 10 right, in order and out of it" ).take ( ).get ( ) );
+			report.expect ( from.frames == PACKED_FILMS_TESTS_FRAMES && from.shape.width == look.width && from.shape.height == look.height && stock::abs ( from.length - 0.6 ) < 0.0001 && same == 10, stock::writer ( ).add ( look.av1 ? "AV1 in " : "VP9 in " ).add ( names [ k ] ).add ( ": " ).number ( from.frames ).add ( " frames, " ).fixed ( from.length, 4 ).add ( " s, " ).number ( same ).add ( " of 10 right, in order and out of it" ).take ( ).get ( ) );
 			report.expect ( films::reader_at ( from, 0.35 ) == 3 && films::reader_at ( from, 9.0 ) == 5, "a time finds its frame" );
 
 		}
@@ -834,7 +1046,9 @@ void tests::coded_films_survive_damage ( check& report ) {
 	films_bench bench;
 	coded_film film;
 	coded_look look = coded_looks [ 0 ];
-	stock::list < uint8_t > whole [ static_cast < int32_t > ( coded_box::COUNT ) ];
+	coded_film newer;
+	coded_look look_av1 = coded_looks_av1 [ 0 ];
+	stock::list < uint8_t > whole [ static_cast < int32_t > ( coded_box::COUNT ) * 2 ];
 	stock::random_state dice = stock::random_seeded ( 0xC0DEDull );
 	int32_t refused = 0;
 	bool told = true;
@@ -844,18 +1058,25 @@ void tests::coded_films_survive_damage ( check& report ) {
 
 	look.width = 32;
 	look.height = 24;
+	look_av1.width = 32;
+	look_av1.height = 24;
 	coded_stream ( look, film.pictures );
+	coded_stream ( look_av1, newer.pictures );
 	coded_plain_sound ( film );
 
 	for ( stock::list < uint8_t >& each : film.heard )
 		each.cut ( 1600 );
 
-	for ( int32_t k = 0; k < static_cast < int32_t > ( coded_box::COUNT ); k++ )
-		coded_make ( static_cast < coded_box > ( k ), look, film, whole [ k ] );
+	for ( int32_t k = 0; k < static_cast < int32_t > ( coded_box::COUNT ); k++ ) {
+
+		coded_make ( static_cast < coded_box > ( k ), look, film, whole [ k * 2 ] );
+		coded_make ( static_cast < coded_box > ( k ), look_av1, newer, whole [ k * 2 + 1 ] );
+
+	}
 
 	for ( int32_t round = 0; round < PACKED_FILMS_TESTS_DAMAGED; round++ ) {
 
-		stock::list < uint8_t > bytes = whole [ round % static_cast < int32_t > ( coded_box::COUNT ) ];
+		stock::list < uint8_t > bytes = whole [ round % ( static_cast < int32_t > ( coded_box::COUNT ) * 2 ) ];
 		stock::text path = stock::path_join ( bench.root, "damaged.mkv" );
 		uint32_t size = static_cast < uint32_t > ( bytes.count ( ) );
 		uint32_t near = round % 3 == 0 ? size : stock::min ( size, 700u );
@@ -897,6 +1118,8 @@ void tests::coded_films_survive_damage ( check& report ) {
 void tests::packed_films_tests ( suite& into ) {
 
 	into.add ( "vp9_pictures_match_other_decoders", vp9_pictures_match_other_decoders );
+	into.add ( "av1_pictures_match_other_decoders", av1_pictures_match_other_decoders );
+	into.add ( "av1_films_start_from_what_their_file_says", av1_films_start_from_what_their_file_says );
 	into.add ( "coded_films_play_from_every_container", coded_films_play_from_every_container );
 	into.add ( "coded_films_keep_what_is_clear", coded_films_keep_what_is_clear );
 	into.add ( "coded_films_are_heard", coded_films_are_heard );

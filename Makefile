@@ -315,6 +315,37 @@ SOURCES = \
 	src/content/teaching/teaching.cpp \
 	src/content/turned/turned.cpp \
 	src/content/vaulting/vaulting.cpp \
+	src/films/av1/bits/bits.cpp \
+	src/films/av1/blocks/blocks.cpp \
+	src/films/av1/choosing/choosing.cpp \
+	src/films/av1/decoding/decoding.cpp \
+	src/films/av1/dering/dering.cpp \
+	src/films/av1/fields/fields.cpp \
+	src/films/av1/grain/grain.cpp \
+	src/films/av1/growing/growing.cpp \
+	src/films/av1/guessing/guessing.cpp \
+	src/films/av1/heading/heading.cpp \
+	src/films/av1/masking/masking.cpp \
+	src/films/av1/moving/moving.cpp \
+	src/films/av1/pairing/pairing.cpp \
+	src/films/av1/placing/placing.cpp \
+	src/films/av1/residue/residue.cpp \
+	src/films/av1/restoring/restoring.cpp \
+	src/films/av1/sequencing/sequencing.cpp \
+	src/films/av1/smoothing/smoothing.cpp \
+	src/films/av1/tables/filters/filters.cpp \
+	src/films/av1/tables/first/first.cpp \
+	src/films/av1/tables/levels/levels.cpp \
+	src/films/av1/tables/light/light.cpp \
+	src/films/av1/tables/moves/moves.cpp \
+	src/films/av1/tables/noise/noise.cpp \
+	src/films/av1/tables/quants/quants.cpp \
+	src/films/av1/tables/shapes/shapes.cpp \
+	src/films/av1/tables/strong/strong.cpp \
+	src/films/av1/turning/turning.cpp \
+	src/films/av1/vectors/vectors.cpp \
+	src/films/av1/warping/warping.cpp \
+	src/films/bitwise/bitwise.cpp \
 	src/films/coding/pressing/pressing.cpp \
 	src/films/coding/tokens/tokens.cpp \
 	src/films/coding/waves/waves.cpp \
@@ -2194,6 +2225,40 @@ HEADERS = \
 	src/content/teaching/teaching.h \
 	src/content/turned/turned.h \
 	src/content/vaulting/vaulting.h \
+	src/films/av1/bits/bits.h \
+	src/films/av1/blocks/blocks.h \
+	src/films/av1/chances/chances.h \
+	src/films/av1/choosing/choosing.h \
+	src/films/av1/decoding/decoding.h \
+	src/films/av1/dering/dering.h \
+	src/films/av1/fields/fields.h \
+	src/films/av1/grain/grain.h \
+	src/films/av1/growing/growing.h \
+	src/films/av1/guessing/guessing.h \
+	src/films/av1/heading/heading.h \
+	src/films/av1/masking/masking.h \
+	src/films/av1/moving/moving.h \
+	src/films/av1/pairing/pairing.h \
+	src/films/av1/placing/placing.h \
+	src/films/av1/residue/residue.h \
+	src/films/av1/restoring/restoring.h \
+	src/films/av1/sequencing/sequencing.h \
+	src/films/av1/smoothing/smoothing.h \
+	src/films/av1/state/state.h \
+	src/films/av1/tables/filters/filters.h \
+	src/films/av1/tables/first/first.h \
+	src/films/av1/tables/levels/levels.h \
+	src/films/av1/tables/light/light.h \
+	src/films/av1/tables/moves/moves.h \
+	src/films/av1/tables/noise/noise.h \
+	src/films/av1/tables/quants/quants.h \
+	src/films/av1/tables/shapes/shapes.h \
+	src/films/av1/tables/strong/strong.h \
+	src/films/av1/turning/turning.h \
+	src/films/av1/vectors/vectors.h \
+	src/films/av1/walks/walks.h \
+	src/films/av1/warping/warping.h \
+	src/films/bitwise/bitwise.h \
 	src/films/coding/pressing/pressing.h \
 	src/films/coding/tokens/tokens.h \
 	src/films/coding/waves/waves.h \
@@ -2208,6 +2273,7 @@ HEADERS = \
 	src/films/files/voicing/voicing.h \
 	src/films/frame/frame.h \
 	src/films/making/making.h \
+	src/films/picture/picture.h \
 	src/films/rolling/rolling.h \
 	src/films/vp9/bits/bits.h \
 	src/films/vp9/blocks/blocks.h \

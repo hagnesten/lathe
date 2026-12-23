@@ -6,15 +6,6 @@
 
 namespace films {
 
-	struct vp9_flat {
-
-		const uint8_t* bytes = nullptr;
-		int64_t size = 0;
-		int64_t at = 0;
-		bool over = false;
-
-	};
-
 	struct vp9_bits {
 
 		const uint8_t* at = nullptr;
@@ -26,10 +17,6 @@ namespace films {
 		bool over = false;
 
 	};
-
-	uint32_t vp9_flat_take ( vp9_flat& from, int32_t count );
-
-	int32_t vp9_flat_signed ( vp9_flat& from, int32_t count );
 
 	void vp9_bits_fill ( vp9_bits& from );
 

@@ -31,6 +31,7 @@ namespace tests {
 		int32_t down = 1;
 		uint32_t seed = 1;
 		uint32_t sums [ PACKED_FILMS_TESTS_FRAMES ] = { };
+		bool av1 = false;
 
 	};
 
@@ -62,6 +63,10 @@ namespace tests {
 
 	void coded_packet ( uint32_t& state, int32_t which, const coded_look& look, stock::list < uint8_t >& out );
 
+	void coded_unit ( uint32_t kind, const stock::list < uint8_t >& inside, stock::list < uint8_t >& out );
+
+	void coded_packet_av1 ( uint32_t& state, int32_t which, const coded_look& look, stock::list < uint8_t >& out );
+
 	void coded_stream ( const coded_look& look, stock::list < stock::list < uint8_t > >& out );
 
 	void coded_big ( uint64_t value, int32_t count, stock::list < uint8_t >& out );
@@ -90,6 +95,10 @@ namespace tests {
 
 	extern const coded_look coded_looks [ PACKED_FILMS_TESTS_LOOKS ];
 
+	extern const coded_look coded_looks_av1 [ PACKED_FILMS_TESTS_LOOKS ];
+
+	bool coded_match ( const coded_look& look, int32_t threads, stock::text& said );
+
 	void coded_plain_sound ( coded_film& film );
 
 	bool coded_vorbis_sound ( coded_film& film, sound::clip& wanted, stock::text& why );
@@ -97,6 +106,12 @@ namespace tests {
 	uint32_t coded_sum ( const films::frame& of );
 
 	void vp9_pictures_match_other_decoders ( check& report );
+
+	void av1_pictures_match_other_decoders ( check& report );
+
+	void av1_films_start_from_what_their_file_says ( check& report );
+
+	void coded_play ( check& report, const coded_look& look );
 
 	void coded_films_play_from_every_container ( check& report );
 

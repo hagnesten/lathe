@@ -712,7 +712,7 @@ void films::vp9_plane_fill ( vp9_decoder& of, vp9_tile& tile, int32_t plane, int
 
 	const uint8_t types [ 14 ] = { 0, 1, 2, 0, 3, 1, 2, 2, 1, 3, 0, 0, 0, 0 };
 	const vp9_block& block = *tile.now;
-	vp9_picture& now = of.pictures [ of.now ];
+	raw_picture& now = of.pictures [ of.now ];
 	bool inter = block.refs [ 0 ] > 0;
 	bool small = block.size < VP9_BLOCK_8X8;
 	int32_t across = plane > 0 ? of.kept.across : 0;

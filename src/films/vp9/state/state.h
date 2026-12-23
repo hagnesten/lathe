@@ -1,6 +1,7 @@
 #pragma once
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "films/picture/picture.h"
 #include "films/vp9/bits/bits.h"
 #include "films/vp9/chances/chances.h"
 
@@ -59,20 +60,6 @@ namespace films {
 		int8_t refs [ 2 ] = { };
 		uint8_t parts [ 4 ] = { };
 		vp9_move moves [ 2 ] [ 4 ];
-
-	};
-
-	struct vp9_picture {
-
-		int32_t width = 0;
-		int32_t height = 0;
-		int32_t across = 0;
-		int32_t down = 0;
-		int32_t depth = 0;
-		int32_t space = 0;
-		bool full = false;
-		int32_t strides [ 3 ] = { };
-		stock::list < uint16_t > planes [ 3 ];
 
 	};
 
@@ -181,7 +168,7 @@ namespace films {
 
 		vp9_head head;
 		vp9_kept kept;
-		vp9_picture pictures [ VP9_PICTURES ];
+		raw_picture pictures [ VP9_PICTURES ];
 		int32_t slots [ VP9_SLOTS ] = { -1, -1, -1, -1, -1, -1, -1, -1 };
 		int32_t now = -1;
 		vp9_chances chances;

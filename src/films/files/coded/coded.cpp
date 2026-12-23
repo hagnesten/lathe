@@ -11,10 +11,8 @@ films::coded_reader::~coded_reader ( ) {
 
 void films::coded_close ( coded_reader& of ) {
 
-	vp9_close ( of.decoder );
-	vp9_close ( of.clear );
-	of.decoder = nullptr;
-	of.clear = nullptr;
+	coded_leave ( of.decoder );
+	coded_leave ( of.clear );
 	of.picture = nullptr;
 	of.heard = nullptr;
 	of.set = track_set ( );
@@ -66,9 +64,9 @@ bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool
 
 	}
 
-	if ( to.picture->codec != track_codec::VP9 || to.picture->sealed ) {
+	if ( ( to.picture->codec != track_codec::VP9 && to.picture->codec != track_codec::AV1 ) || to.picture->sealed ) {
 
-		why = to.picture->sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( to.picture->name.get ( ) ) ).add ( "; Lathe reads VP9" ).take ( );
+		why = to.picture->sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( to.picture->name.get ( ) ) ).add ( "; Lathe reads VP9 and AV1" ).take ( );
 		return false;
 
 	}
@@ -177,19 +175,15 @@ bool films::coded_read ( coded_reader& of, const sound::supply& from, int32_t wh
 	while ( of.last != wanted && of.next <= wanted ) {
 
 		const track_packet& one = of.picture->packets [ of.next++ ];
-		const vp9_picture* made = coded_step ( of, from, one, on, why );
+		const raw_picture* made = coded_step ( of, from, one, on, why );
 
 		if ( made ) {
 
-			const vp9_picture* see = nullptr;
+			const raw_picture* see = nullptr;
 			stock::text ignored;
 
-			if ( of.picture->clear && one.clear_size > 0 && packets_load ( from, one.clear_at, one.clear_size, of.bytes ) ) {
-
-				of.clear = of.clear ? of.clear : vp9_open ( );
-				see = vp9_decode ( *of.clear, of.bytes.data ( ), of.bytes.count ( ), on, ignored );
-
-			}
+			if ( of.picture->clear && one.clear_size > 0 && packets_load ( from, one.clear_at, one.clear_size, of.bytes ) )
+				see = coded_decode ( of.clear, *of.picture, true, of.bytes, on, ignored );
 
 			coded_take ( of, *made, see );
 
@@ -212,7 +206,7 @@ bool films::coded_read ( coded_reader& of, const sound::supply& from, int32_t wh
 
 }
 
-const films::vp9_picture* films::coded_step ( coded_reader& of, const sound::supply& from, const track_packet& one, jobs::pool& on, stock::text& why ) {
+const films::raw_picture* films::coded_step ( coded_reader& of, const sound::supply& from, const track_packet& one, jobs::pool& on, stock::text& why ) {
 
 	why = stock::text ( );
 
@@ -223,13 +217,42 @@ const films::vp9_picture* films::coded_step ( coded_reader& of, const sound::sup
 
 	}
 
-	of.decoder = of.decoder ? of.decoder : vp9_open ( );
-
-	return vp9_decode ( *of.decoder, of.bytes.data ( ), of.bytes.count ( ), on, why );
+	return coded_decode ( of.decoder, *of.picture, false, of.bytes, on, why );
 
 }
 
-films::frame_shape films::coded_shape ( const track& of, const vp9_picture& from ) {
+void films::coded_leave ( coded_decoder& of ) {
+
+	vp9_close ( of.vp9 );
+	av1_close ( of.av1 );
+	of = coded_decoder { };
+
+}
+
+const films::raw_picture* films::coded_decode ( coded_decoder& of, const track& from, bool clear, const stock::list < uint8_t >& bytes, jobs::pool& on, stock::text& why ) {
+
+	if ( from.codec == track_codec::VP9 ) {
+
+		of.vp9 = of.vp9 ? of.vp9 : vp9_open ( );
+
+		return vp9_decode ( *of.vp9, bytes.data ( ), bytes.count ( ), on, why );
+
+	}
+
+	if ( !of.av1 ) {
+
+		of.av1 = av1_open ( );
+
+		if ( !clear )
+			av1_setup ( *of.av1, from.setup.data ( ), from.setup.count ( ) );
+
+	}
+
+	return av1_decode ( *of.av1, bytes.data ( ), bytes.count ( ), on, why );
+
+}
+
+films::frame_shape films::coded_shape ( const track& of, const raw_picture& from ) {
 
 	frame_shape made;
 	bool sharp = from.height >= CODED_LINES_SHARP;
@@ -254,7 +277,7 @@ films::frame_shape films::coded_shape ( const track& of, const vp9_picture& from
 
 }
 
-void films::coded_take ( coded_reader& of, const vp9_picture& from, const vp9_picture* clear ) {
+void films::coded_take ( coded_reader& of, const raw_picture& from, const raw_picture* clear ) {
 
 	if ( of.held.shape.width == 0 && !frame_make ( of.held, coded_shape ( *of.picture, from ) ) )
 		return;
@@ -277,7 +300,7 @@ void films::coded_take ( coded_reader& of, const vp9_picture& from, const vp9_pi
 
 }
 
-void films::coded_plane ( const vp9_picture& from, int32_t plane, frame_plane& to ) {
+void films::coded_plane ( const raw_picture& from, int32_t plane, frame_plane& to ) {
 
 	int32_t wide = plane == 0 ? from.width : ( from.width + from.across ) >> from.across;
 	int32_t high = plane == 0 ? from.height : ( from.height + from.down ) >> from.down;
@@ -306,7 +329,7 @@ void films::coded_plane ( const vp9_picture& from, int32_t plane, frame_plane& t
 
 }
 
-void films::coded_colors ( coded_reader& of, const vp9_picture& from ) {
+void films::coded_colors ( coded_reader& of, const raw_picture& from ) {
 
 	const int32_t places [ 3 ] = { 1, 2, 0 };
 	frame_plane one;

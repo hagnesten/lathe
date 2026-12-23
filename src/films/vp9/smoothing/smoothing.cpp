@@ -126,7 +126,7 @@ void films::vp9_smooth_edge ( const vp9_smooth& by ) {
 
 void films::vp9_smooth_square ( vp9_decoder& of, int32_t plane, int32_t pass, int32_t row, int32_t col ) {
 
-	vp9_picture& now = of.pictures [ of.now ];
+	raw_picture& now = of.pictures [ of.now ];
 	int32_t across = plane > 0 ? of.kept.across : 0;
 	int32_t down = plane > 0 ? of.kept.down : 0;
 	int64_t stride = now.strides [ plane ];

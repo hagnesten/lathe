@@ -1,35 +1,5 @@
 #include "films/vp9/bits/bits.h"
 
-uint32_t films::vp9_flat_take ( vp9_flat& from, int32_t count ) {
-
-	uint32_t value = 0;
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		uint32_t bit = 0;
-
-		if ( ( from.at >> 3 ) < from.size )
-			bit = ( from.bytes [ from.at >> 3 ] >> ( 7 - ( from.at & 7 ) ) ) & 1u;
-		else
-			from.over = true;
-
-		value = ( value << 1 ) | bit;
-		from.at++;
-
-	}
-
-	return value;
-
-}
-
-int32_t films::vp9_flat_signed ( vp9_flat& from, int32_t count ) {
-
-	int32_t value = static_cast < int32_t > ( vp9_flat_take ( from, count ) );
-
-	return vp9_flat_take ( from, 1 ) ? -value : value;
-
-}
-
 void films::vp9_bits_fill ( vp9_bits& from ) {
 
 	while ( from.held <= 56 ) {

@@ -4,47 +4,47 @@
 
 bool films::vp9_head_read ( vp9_decoder& of, const uint8_t* bytes, int64_t size, int64_t& used, stock::text& why ) {
 
-	vp9_flat from;
+	flat_bits from;
 	vp9_head& head = of.head;
 
 	from.bytes = bytes;
 	from.size = size;
 	head = vp9_head { };
 
-	if ( vp9_flat_take ( from, 2 ) != VP9_MARK ) {
+	if ( flat_take ( from, 2 ) != VP9_MARK ) {
 
 		why = stock::text ( "a frame does not start as VP9" );
 		return false;
 
 	}
 
-	head.profile = static_cast < int32_t > ( vp9_flat_take ( from, 1 ) );
-	head.profile |= static_cast < int32_t > ( vp9_flat_take ( from, 1 ) << 1 );
+	head.profile = static_cast < int32_t > ( flat_take ( from, 1 ) );
+	head.profile |= static_cast < int32_t > ( flat_take ( from, 1 ) << 1 );
 
-	if ( head.profile == 3 && vp9_flat_take ( from, 1 ) ) {
+	if ( head.profile == 3 && flat_take ( from, 1 ) ) {
 
 		why = stock::text ( "a frame uses a VP9 profile that does not exist" );
 		return false;
 
 	}
 
-	head.repeat = vp9_flat_take ( from, 1 ) != 0;
+	head.repeat = flat_take ( from, 1 ) != 0;
 
 	if ( head.repeat ) {
 
-		head.repeated = static_cast < int32_t > ( vp9_flat_take ( from, 3 ) );
+		head.repeated = static_cast < int32_t > ( flat_take ( from, 3 ) );
 		return !from.over;
 
 	}
 
-	head.key = vp9_flat_take ( from, 1 ) == 0;
-	head.show = vp9_flat_take ( from, 1 ) != 0;
-	head.safe = vp9_flat_take ( from, 1 ) != 0;
+	head.key = flat_take ( from, 1 ) == 0;
+	head.show = flat_take ( from, 1 ) != 0;
+	head.safe = flat_take ( from, 1 ) != 0;
 
 	if ( !head.key ) {
 
-		head.intra_only = !head.show && vp9_flat_take ( from, 1 );
-		head.reset = head.safe ? 0 : static_cast < int32_t > ( vp9_flat_take ( from, 2 ) );
+		head.intra_only = !head.show && flat_take ( from, 1 );
+		head.reset = head.safe ? 0 : static_cast < int32_t > ( flat_take ( from, 2 ) );
 
 	}
 
@@ -52,7 +52,7 @@ bool films::vp9_head_read ( vp9_decoder& of, const uint8_t* bytes, int64_t size,
 
 	if ( head.intra ) {
 
-		if ( vp9_flat_take ( from, 24 ) != VP9_SYNC ) {
+		if ( flat_take ( from, 24 ) != VP9_SYNC ) {
 
 			why = stock::text ( "a VP9 key frame has no start code" );
 			return false;
@@ -74,18 +74,18 @@ bool films::vp9_head_read ( vp9_decoder& of, const uint8_t* bytes, int64_t size,
 
 		}
 
-		head.refresh = head.key ? 255u : vp9_flat_take ( from, 8 );
+		head.refresh = head.key ? 255u : flat_take ( from, 8 );
 		vp9_head_size ( of, from );
 		vp9_head_shown_size ( from );
 
 	} else {
 
-		head.refresh = vp9_flat_take ( from, 8 );
+		head.refresh = flat_take ( from, 8 );
 
 		for ( int32_t i = 0; i < 3; i++ ) {
 
-			head.refs [ i ] = static_cast < int32_t > ( vp9_flat_take ( from, 3 ) );
-			head.bias [ i + 1 ] = vp9_flat_take ( from, 1 ) != 0;
+			head.refs [ i ] = static_cast < int32_t > ( flat_take ( from, 3 ) );
+			head.bias [ i + 1 ] = flat_take ( from, 1 ) != 0;
 
 			if ( of.slots [ head.refs [ i ] ] < 0 ) {
 
@@ -100,11 +100,11 @@ bool films::vp9_head_read ( vp9_decoder& of, const uint8_t* bytes, int64_t size,
 
 		for ( int32_t i = 0; i < 3 && !found; i++ ) {
 
-			found = vp9_flat_take ( from, 1 ) != 0;
+			found = flat_take ( from, 1 ) != 0;
 
 			if ( found ) {
 
-				const vp9_picture& like = of.pictures [ of.slots [ head.refs [ i ] ] ];
+				const raw_picture& like = of.pictures [ of.slots [ head.refs [ i ] ] ];
 
 				head.width = like.width;
 				head.height = like.height;
@@ -120,8 +120,8 @@ bool films::vp9_head_read ( vp9_decoder& of, const uint8_t* bytes, int64_t size,
 
 		const uint8_t kinds [ 4 ] = { 1, 0, 2, 3 };
 
-		head.fine_moves = vp9_flat_take ( from, 1 ) != 0;
-		head.filter = vp9_flat_take ( from, 1 ) ? VP9_FILTER_PICKED : kinds [ vp9_flat_take ( from, 2 ) ];
+		head.fine_moves = flat_take ( from, 1 ) != 0;
+		head.filter = flat_take ( from, 1 ) ? VP9_FILTER_PICKED : kinds [ flat_take ( from, 2 ) ];
 
 	}
 
@@ -132,9 +132,9 @@ bool films::vp9_head_read ( vp9_decoder& of, const uint8_t* bytes, int64_t size,
 
 	}
 
-	head.keep = !head.safe && vp9_flat_take ( from, 1 );
-	head.still = head.safe || vp9_flat_take ( from, 1 );
-	head.context = static_cast < int32_t > ( vp9_flat_take ( from, 2 ) );
+	head.keep = !head.safe && flat_take ( from, 1 );
+	head.still = head.safe || flat_take ( from, 1 );
+	head.context = static_cast < int32_t > ( flat_take ( from, 2 ) );
 
 	if ( head.intra || head.safe ) {
 
@@ -155,7 +155,7 @@ bool films::vp9_head_read ( vp9_decoder& of, const uint8_t* bytes, int64_t size,
 	vp9_head_quant ( of, from );
 	vp9_head_segments ( of, from );
 	vp9_head_tiles ( of, from );
-	head.head_size = static_cast < int32_t > ( vp9_flat_take ( from, 16 ) );
+	head.head_size = static_cast < int32_t > ( flat_take ( from, 16 ) );
 	used = ( from.at + 7 ) >> 3;
 
 	if ( from.over || head.head_size == 0 || used + head.head_size > size ) {
@@ -176,24 +176,24 @@ bool films::vp9_head_read ( vp9_decoder& of, const uint8_t* bytes, int64_t size,
 
 }
 
-bool films::vp9_head_colors ( vp9_decoder& of, vp9_flat& from, stock::text& why ) {
+bool films::vp9_head_colors ( vp9_decoder& of, flat_bits& from, stock::text& why ) {
 
 	vp9_kept& kept = of.kept;
 	bool free = ( of.head.profile & 1 ) != 0;
 
-	kept.depth = of.head.profile < 2 ? 8 : vp9_flat_take ( from, 1 ) ? 12 : 10;
-	kept.space = static_cast < int32_t > ( vp9_flat_take ( from, 3 ) );
+	kept.depth = of.head.profile < 2 ? 8 : flat_take ( from, 1 ) ? 12 : 10;
+	kept.space = static_cast < int32_t > ( flat_take ( from, 3 ) );
 	kept.across = 1;
 	kept.down = 1;
 
 	if ( kept.space != VP9_SPACE_RGB ) {
 
-		kept.full = vp9_flat_take ( from, 1 ) != 0;
+		kept.full = flat_take ( from, 1 ) != 0;
 
 		if ( free ) {
 
-			kept.across = static_cast < int32_t > ( vp9_flat_take ( from, 1 ) );
-			kept.down = static_cast < int32_t > ( vp9_flat_take ( from, 1 ) );
+			kept.across = static_cast < int32_t > ( flat_take ( from, 1 ) );
+			kept.down = static_cast < int32_t > ( flat_take ( from, 1 ) );
 
 		}
 
@@ -205,7 +205,7 @@ bool films::vp9_head_colors ( vp9_decoder& of, vp9_flat& from, stock::text& why 
 
 	}
 
-	bool fine = free ? !vp9_flat_take ( from, 1 ) && !( kept.across && kept.down ) : kept.space != VP9_SPACE_RGB;
+	bool fine = free ? !flat_take ( from, 1 ) && !( kept.across && kept.down ) : kept.space != VP9_SPACE_RGB;
 
 	if ( !fine )
 		why = stock::text ( "a VP9 frame has colors its profile does not allow" );
@@ -214,17 +214,17 @@ bool films::vp9_head_colors ( vp9_decoder& of, vp9_flat& from, stock::text& why 
 
 }
 
-void films::vp9_head_size ( vp9_decoder& of, vp9_flat& from ) {
+void films::vp9_head_size ( vp9_decoder& of, flat_bits& from ) {
 
-	of.head.width = static_cast < int32_t > ( vp9_flat_take ( from, 16 ) ) + 1;
-	of.head.height = static_cast < int32_t > ( vp9_flat_take ( from, 16 ) ) + 1;
+	of.head.width = static_cast < int32_t > ( flat_take ( from, 16 ) ) + 1;
+	of.head.height = static_cast < int32_t > ( flat_take ( from, 16 ) ) + 1;
 
 }
 
-void films::vp9_head_shown_size ( vp9_flat& from ) {
+void films::vp9_head_shown_size ( flat_bits& from ) {
 
-	if ( vp9_flat_take ( from, 1 ) )
-		vp9_flat_take ( from, 32 );
+	if ( flat_take ( from, 1 ) )
+		flat_take ( from, 32 );
 
 }
 
@@ -255,73 +255,73 @@ void films::vp9_head_fresh ( vp9_decoder& of ) {
 
 }
 
-void films::vp9_head_smooth ( vp9_decoder& of, vp9_flat& from ) {
+void films::vp9_head_smooth ( vp9_decoder& of, flat_bits& from ) {
 
-	of.head.smooth = static_cast < int32_t > ( vp9_flat_take ( from, 6 ) );
-	of.head.sharp = static_cast < int32_t > ( vp9_flat_take ( from, 3 ) );
-	of.head.shifted = vp9_flat_take ( from, 1 ) != 0;
+	of.head.smooth = static_cast < int32_t > ( flat_take ( from, 6 ) );
+	of.head.sharp = static_cast < int32_t > ( flat_take ( from, 3 ) );
+	of.head.shifted = flat_take ( from, 1 ) != 0;
 
-	if ( !of.head.shifted || !vp9_flat_take ( from, 1 ) )
+	if ( !of.head.shifted || !flat_take ( from, 1 ) )
 		return;
 
 	for ( int32_t& shift : of.kept.ref_shifts )
-		if ( vp9_flat_take ( from, 1 ) )
-			shift = vp9_flat_signed ( from, 6 );
+		if ( flat_take ( from, 1 ) )
+			shift = flat_signed ( from, 6 );
 
 	for ( int32_t& shift : of.kept.mode_shifts )
-		if ( vp9_flat_take ( from, 1 ) )
-			shift = vp9_flat_signed ( from, 6 );
+		if ( flat_take ( from, 1 ) )
+			shift = flat_signed ( from, 6 );
 
 }
 
-void films::vp9_head_quant ( vp9_decoder& of, vp9_flat& from ) {
+void films::vp9_head_quant ( vp9_decoder& of, flat_bits& from ) {
 
 	vp9_head& head = of.head;
 
-	head.quant = static_cast < int32_t > ( vp9_flat_take ( from, 8 ) );
-	head.quant_y_dc = vp9_flat_take ( from, 1 ) ? vp9_flat_signed ( from, 4 ) : 0;
-	head.quant_uv_dc = vp9_flat_take ( from, 1 ) ? vp9_flat_signed ( from, 4 ) : 0;
-	head.quant_uv_ac = vp9_flat_take ( from, 1 ) ? vp9_flat_signed ( from, 4 ) : 0;
+	head.quant = static_cast < int32_t > ( flat_take ( from, 8 ) );
+	head.quant_y_dc = flat_take ( from, 1 ) ? flat_signed ( from, 4 ) : 0;
+	head.quant_uv_dc = flat_take ( from, 1 ) ? flat_signed ( from, 4 ) : 0;
+	head.quant_uv_ac = flat_take ( from, 1 ) ? flat_signed ( from, 4 ) : 0;
 	head.lossless = !head.quant && !head.quant_y_dc && !head.quant_uv_dc && !head.quant_uv_ac;
 
 }
 
-void films::vp9_head_segments ( vp9_decoder& of, vp9_flat& from ) {
+void films::vp9_head_segments ( vp9_decoder& of, flat_bits& from ) {
 
 	const int32_t bits [ 4 ] = { 8, 6, 2, 0 };
 	vp9_head& head = of.head;
 
-	head.segments = vp9_flat_take ( from, 1 ) != 0;
+	head.segments = flat_take ( from, 1 ) != 0;
 
 	if ( !head.segments )
 		return;
 
-	head.segment_map = vp9_flat_take ( from, 1 ) != 0;
+	head.segment_map = flat_take ( from, 1 ) != 0;
 
 	if ( head.segment_map ) {
 
 		for ( uint8_t& chance : head.segment_tree )
-			chance = static_cast < uint8_t > ( vp9_flat_take ( from, 1 ) ? vp9_flat_take ( from, 8 ) : 255 );
+			chance = static_cast < uint8_t > ( flat_take ( from, 1 ) ? flat_take ( from, 8 ) : 255 );
 
-		head.segment_guess = vp9_flat_take ( from, 1 ) != 0;
+		head.segment_guess = flat_take ( from, 1 ) != 0;
 
 		for ( uint8_t& chance : head.segment_same )
-			chance = static_cast < uint8_t > ( head.segment_guess && vp9_flat_take ( from, 1 ) ? vp9_flat_take ( from, 8 ) : 255 );
+			chance = static_cast < uint8_t > ( head.segment_guess && flat_take ( from, 1 ) ? flat_take ( from, 8 ) : 255 );
 
 	}
 
-	if ( !vp9_flat_take ( from, 1 ) )
+	if ( !flat_take ( from, 1 ) )
 		return;
 
-	of.kept.absolute = vp9_flat_take ( from, 1 ) != 0;
+	of.kept.absolute = flat_take ( from, 1 ) != 0;
 
 	for ( int32_t s = 0; s < VP9_SEGMENTS; s++ )
 		for ( int32_t f = 0; f < 4; f++ ) {
 
-			bool on = vp9_flat_take ( from, 1 ) != 0;
-			int32_t value = on ? static_cast < int32_t > ( vp9_flat_take ( from, bits [ f ] ) ) : 0;
+			bool on = flat_take ( from, 1 ) != 0;
+			int32_t value = on ? static_cast < int32_t > ( flat_take ( from, bits [ f ] ) ) : 0;
 
-			if ( on && f < 2 && vp9_flat_take ( from, 1 ) )
+			if ( on && f < 2 && flat_take ( from, 1 ) )
 				value = -value;
 
 			of.kept.features [ s ] [ f ] = on;
@@ -331,7 +331,7 @@ void films::vp9_head_segments ( vp9_decoder& of, vp9_flat& from ) {
 
 }
 
-void films::vp9_head_tiles ( vp9_decoder& of, vp9_flat& from ) {
+void films::vp9_head_tiles ( vp9_decoder& of, flat_bits& from ) {
 
 	int32_t across = ( of.head.width + 63 ) >> 6;
 	int32_t most = 1;
@@ -342,13 +342,13 @@ void films::vp9_head_tiles ( vp9_decoder& of, vp9_flat& from ) {
 	while ( ( across >> most ) >= 4 )
 		most++;
 
-	while ( of.head.columns < most - 1 && vp9_flat_take ( from, 1 ) )
+	while ( of.head.columns < most - 1 && flat_take ( from, 1 ) )
 		of.head.columns++;
 
-	of.head.rows = static_cast < int32_t > ( vp9_flat_take ( from, 1 ) );
+	of.head.rows = static_cast < int32_t > ( flat_take ( from, 1 ) );
 
 	if ( of.head.rows )
-		of.head.rows += static_cast < int32_t > ( vp9_flat_take ( from, 1 ) );
+		of.head.rows += static_cast < int32_t > ( flat_take ( from, 1 ) );
 
 }
 

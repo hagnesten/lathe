@@ -33,7 +33,7 @@ namespace films {
 
 	void vp9_packet_split ( const uint8_t* bytes, int64_t size, vp9_packet& out );
 
-	const vp9_picture* vp9_decode ( vp9_decoder& of, const uint8_t* bytes, int64_t size, jobs::pool& on, stock::text& why );
+	const raw_picture* vp9_decode ( vp9_decoder& of, const uint8_t* bytes, int64_t size, jobs::pool& on, stock::text& why );
 
 	bool vp9_frame_decode ( vp9_decoder& of, const uint8_t* bytes, int64_t size, jobs::pool& on, int32_t& shown, stock::text& why );
 

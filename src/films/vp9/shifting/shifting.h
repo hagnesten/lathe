@@ -26,7 +26,7 @@ namespace films {
 
 	};
 
-	bool vp9_scale_set ( const vp9_picture& now, const vp9_picture& from, vp9_scale& out );
+	bool vp9_scale_set ( const raw_picture& now, const raw_picture& from, vp9_scale& out );
 
 	vp9_move vp9_shift_move ( const vp9_decoder& of, const vp9_tile& tile, int32_t plane, int32_t list, int32_t part );
 
