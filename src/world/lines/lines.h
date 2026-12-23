@@ -87,9 +87,25 @@ namespace world {
 
 	void scene_write_field ( const world& in, const field_record& field, const uint8_t* at, stock::lines_writer& out );
 
+	void scene_write_value ( const world& in, field_kind kind, const uint8_t* one, stock::lines_writer& out );
+
+	void scene_write_link ( const world& in, const uint8_t* one, stock::lines_writer& out );
+
+	int64_t scene_whole ( field_kind kind, const uint8_t* one );
+
 	bool scene_read ( world& into, const char* letters, int32_t size, stock::text& why );
 
 	bool scene_read_lines ( scene_reader& reader );
+
+	bool scene_read_asset ( scene_reader& reader );
+
+	bool scene_read_head ( scene_reader& reader, entity holder );
+
+	bool scene_read_component ( scene_reader& reader, entity holder, const stock::text& path );
+
+	void scene_unlist ( scene_reader& reader, entity holder );
+
+	bool scene_join ( scene_reader& reader, stock::text& why );
 
 	bool scene_loop_free ( const world& in, const stock::list < entity >& children, stock::text& why );
 
@@ -100,6 +116,12 @@ namespace world {
 	bool scene_read_values ( scene_reader& reader, const type_record& record, entity holder, int32_t type, int32_t base, uint8_t* cell );
 
 	bool scene_read_field ( scene_reader& reader, const field_record& field, entity holder, int32_t type, int32_t base, uint8_t* at );
+
+	bool scene_read_value ( scene_reader& reader, field_kind kind, const stock::lines_token& token, const scene_link& link, uint8_t* one );
+
+	bool scene_read_held ( scene_reader& reader, field_kind kind, const stock::lines_token& token, uint8_t* one );
+
+	bool scene_read_whole ( scene_reader& reader, field_kind kind, const stock::lines_token& token, uint8_t* one );
 
 	const stock::lines_token* scene_next ( scene_reader& reader );
 

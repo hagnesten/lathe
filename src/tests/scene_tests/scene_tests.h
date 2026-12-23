@@ -14,6 +14,13 @@ namespace tests {
 
 	};
 
+	struct scene_test_limits {
+
+		world::field_kind kind = world::field_kind::INT8;
+		const char* numbers [ 4 ] = { };
+
+	};
+
 	scene_test_types scene_test_register ( world::world& into );
 
 	void scene_test_fill ( world::world& game, const scene_test_types& types );
@@ -27,6 +34,8 @@ namespace tests {
 	void scene_lines_change_one_line_per_fact ( check& report );
 
 	void scene_lines_refuse_bad_scenes ( check& report );
+
+	void scene_lines_hold_whole_numbers_to_their_fields ( check& report );
 
 	void scene_tests ( suite& into );
 

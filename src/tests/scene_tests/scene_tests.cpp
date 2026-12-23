@@ -185,10 +185,51 @@ void tests::scene_lines_refuse_bad_scenes ( check& report ) {
 
 }
 
+void tests::scene_lines_hold_whole_numbers_to_their_fields ( check& report ) {
+
+	const scene_test_limits all [ ] = {
+		{ world::field_kind::INT8, { "-128", "127", "-129", "128" } },
+		{ world::field_kind::UINT8, { "0", "255", "-1", "256" } },
+		{ world::field_kind::INT16, { "-32768", "32767", "-32769", "32768" } },
+		{ world::field_kind::UINT16, { "0", "65535", "-1", "65536" } },
+		{ world::field_kind::INT32, { "-2147483648", "2147483647", "-2147483649", "2147483648" } },
+		{ world::field_kind::UINT32, { "0", "4294967295", "-1", "4294967296" } },
+		{ world::field_kind::ENUM, { "-2147483648", "2147483647", "-2147483649", "2147483648" } }
+	};
+
+	for ( const scene_test_limits& one : all ) {
+
+		for ( int32_t i = 0; i < 4; i++ ) {
+
+			world::world game;
+			world::type_record whole;
+			stock::text why;
+			int32_t type = TYPES_NONE;
+			bool inside = i < 2;
+
+			world::world_start ( game );
+			whole.name = stock::text ( "whole" );
+			whole.size = 8;
+			whole.align = 8;
+			whole.fields.push ( world::field_make ( "value", one.kind, 0 ) );
+			world::types_add ( game.types, whole, type, why );
+
+			stock::text scene = stock::writer ( ).add ( "lathe scene 1\n@0 entity\n@0 whole.value " ).add ( one.numbers [ i ] ).add ( "\n" ).take ( );
+			bool fine = world::scene_read ( game, scene.get ( ), scene.size ( ), why );
+
+			report.expect ( fine == inside && ( inside ? scene_text ( game ) == scene : why.find ( "does not fit" ) >= 0 ), scene.get ( ) );
+
+		}
+
+	}
+
+}
+
 void tests::scene_tests ( suite& into ) {
 
 	into.add ( "scene_lines_round_trip_a_world", scene_lines_round_trip_a_world );
 	into.add ( "scene_lines_change_one_line_per_fact", scene_lines_change_one_line_per_fact );
 	into.add ( "scene_lines_refuse_bad_scenes", scene_lines_refuse_bad_scenes );
+	into.add ( "scene_lines_hold_whole_numbers_to_their_fields", scene_lines_hold_whole_numbers_to_their_fields );
 
 }

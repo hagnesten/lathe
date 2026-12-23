@@ -163,42 +163,10 @@ void world::scene_write_where ( const world& in, bool every, uint32_t scene, sto
 
 	for ( const scene_place& place : placed ) {
 
-		entity one = place.one;
-		uint64_t key = place.key;
+		scene_write_head ( in, place.one, out );
 
-		scene_write_head ( in, one, out );
-
-		for ( int32_t type : saved ) {
-
-			if ( !world_has ( in, one, type ) )
-				continue;
-
-			const type_record& record = in.types.types [ type ];
-			const uint8_t* cell = world_read ( in, one, type );
-
-			if ( !cell || record.fields.empty ( ) ) {
-
-				stock::lines_reference ( out, key );
-				stock::lines_word ( out, record.name.get ( ) );
-				stock::lines_end ( out );
-
-				continue;
-
-			}
-
-			for ( const field_record& field : record.fields ) {
-
-				stock::writer path;
-
-				path.add ( record.name ).letter ( '.' ).add ( field.name );
-				stock::lines_reference ( out, key );
-				stock::lines_word ( out, path.get ( ) );
-				scene_write_field ( in, field, cell + field.offset, out );
-				stock::lines_end ( out );
-
-			}
-
-		}
+		for ( int32_t type : saved )
+			scene_write_component ( in, place.one, type, out );
 
 	}
 
@@ -218,137 +186,118 @@ void world::scene_write_field ( const world& in, const field_record& field, cons
 
 	for ( int32_t i = 0; i < field.count; i++ ) {
 
-		const uint8_t* one = at + i * step;
+		if ( nested )
+			scene_write_values ( in, *nested, at + i * step, out );
+		else
+			scene_write_value ( in, field.kind, at + i * step, out );
 
-		switch ( field.kind ) {
+	}
 
-			case field_kind::BOOLEAN: stock::lines_word ( out, one [ 0 ] ? "true" : "false" ); break;
-			case field_kind::INT8: stock::lines_integer ( out, static_cast < int8_t > ( one [ 0 ] ) ); break;
-			case field_kind::UINT8: stock::lines_integer ( out, one [ 0 ] ); break;
+}
 
-			case field_kind::INT16:
-			case field_kind::UINT16: {
+void world::scene_write_value ( const world& in, field_kind kind, const uint8_t* one, stock::lines_writer& out ) {
 
-				uint16_t value = 0;
+	switch ( kind ) {
 
-				stock::bytes_copy ( &value, one, 2 );
-				stock::lines_integer ( out, field.kind == field_kind::INT16 ? static_cast < int64_t > ( static_cast < int16_t > ( value ) ) : static_cast < int64_t > ( value ) );
+		case field_kind::BOOLEAN: stock::lines_word ( out, one [ 0 ] ? "true" : "false" ); break;
+		case field_kind::ENTITY: scene_write_link ( in, one, out ); break;
 
-				break;
+		case field_kind::FLOAT32: {
 
-			}
+			float value = 0.0f;
 
-			case field_kind::INT32:
-			case field_kind::UINT32:
-			case field_kind::ENUM: {
+			stock::bytes_copy ( &value, one, 4 );
+			stock::lines_number ( out, value );
 
-				uint32_t value = 0;
+			break;
 
-				stock::bytes_copy ( &value, one, 4 );
-				stock::lines_integer ( out, field.kind == field_kind::UINT32 ? static_cast < int64_t > ( value ) : static_cast < int64_t > ( static_cast < int32_t > ( value ) ) );
+		}
 
-				break;
+		case field_kind::FLOAT64: {
 
-			}
+			double value = 0.0;
 
-			case field_kind::ASSET: {
+			stock::bytes_copy ( &value, one, 8 );
+			stock::lines_number ( out, value );
 
-				uint64_t key = 0;
+			break;
 
-				stock::bytes_copy ( &key, one, 8 );
+		}
 
-				stock::text path = assets_write ( in, key );
+		case field_kind::ASSET: {
 
-				stock::lines_text ( out, path.get ( ), path.size ( ) );
+			uint64_t key = 0;
 
-				break;
+			stock::bytes_copy ( &key, one, 8 );
 
-			}
+			stock::text path = assets_write ( in, key );
 
-			case field_kind::INT64:
-			case field_kind::UINT64: {
+			stock::lines_text ( out, path.get ( ), path.size ( ) );
 
-				int64_t value = 0;
+			break;
 
-				stock::bytes_copy ( &value, one, 8 );
-				stock::lines_integer ( out, value );
+		}
 
-				break;
+		case field_kind::TEXT:
+		case field_kind::BUFFER: {
 
-			}
+			store_handle handle;
 
-			case field_kind::FLOAT32: {
+			stock::bytes_copy ( &handle, one, 8 );
 
-				float value = 0.0f;
+			if ( kind == field_kind::TEXT ) {
 
-				stock::bytes_copy ( &value, one, 4 );
-				stock::lines_number ( out, value );
-
-				break;
-
-			}
-
-			case field_kind::FLOAT64: {
-
-				double value = 0.0;
-
-				stock::bytes_copy ( &value, one, 8 );
-				stock::lines_number ( out, value );
-
-				break;
-
-			}
-
-			case field_kind::ENTITY: {
-
-				entity link;
-
-				stock::bytes_copy ( &link, one, 8 );
-
-				if ( entities_alive ( in.entities, link ) )
-					stock::lines_reference ( out, scene_key ( in, link ) );
-				else
-					stock::lines_word ( out, "none" );
-
-				break;
-
-			}
-
-			case field_kind::TEXT: {
-
-				store_handle handle;
-
-				stock::bytes_copy ( &handle, one, 8 );
 				stock::lines_text ( out, store_text ( in.data, handle ) );
 
-				break;
-
-			}
-
-			case field_kind::BUFFER: {
-
-				store_handle handle;
-
-				stock::bytes_copy ( &handle, one, 8 );
+			} else {
 
 				stock::text hex = stock::hex_write ( store_bytes ( in.data, handle ), store_size ( in.data, handle ) );
 
 				stock::lines_text ( out, hex.get ( ), hex.size ( ) );
 
-				break;
-
 			}
 
-			case field_kind::RECORD:
-
-				if ( nested )
-					scene_write_values ( in, *nested, one, out );
-
-				break;
+			break;
 
 		}
 
+		case field_kind::RECORD: break;
+		default: stock::lines_integer ( out, scene_whole ( kind, one ) ); break;
+
 	}
+
+}
+
+void world::scene_write_link ( const world& in, const uint8_t* one, stock::lines_writer& out ) {
+
+	entity link;
+
+	stock::bytes_copy ( &link, one, 8 );
+
+	if ( entities_alive ( in.entities, link ) )
+		stock::lines_reference ( out, scene_key ( in, link ) );
+	else
+		stock::lines_word ( out, "none" );
+
+}
+
+int64_t world::scene_whole ( field_kind kind, const uint8_t* one ) {
+
+	bool negatives = kind == field_kind::INT8 || kind == field_kind::INT16 || kind == field_kind::INT32 || kind == field_kind::ENUM;
+	int32_t size = field_size ( kind );
+	uint64_t value = 0;
+
+	stock::bytes_copy ( &value, one, size );
+
+	if ( negatives ) {
+
+		uint64_t top = 1ull << ( size * 8 - 1 );
+
+		value = ( value ^ top ) - top;
+
+	}
+
+	return static_cast < int64_t > ( value );
 
 }
 
@@ -513,56 +462,52 @@ bool world::scene_read_with ( world& into, const char* letters, int32_t size, ui
 
 	}
 
+	const stock::list < entity >& children = existing ? reader.touched : reader.ids.values;
+
+	if ( !scene_join ( reader, why ) || !scene_loop_free ( into, children, why ) )
+		return false;
+
+	for ( entity child : children ) {
+
+		entity parent = hierarchy_parent ( into, child );
+
+		if ( !parent.valid ( ) )
+			continue;
+
+		if ( existing )
+			hierarchy_unlist ( into, parent, child );
+
+		hierarchy_list ( into, parent, child, hierarchy_order ( into, child ) );
+
+	}
+
+	return true;
+
+}
+
+bool world::scene_join ( scene_reader& reader, stock::text& why ) {
+
+	bool alone = reader.scene == SCENE_NONE;
+
 	for ( const scene_link& link : reader.links ) {
 
 		const entity* target = reader.ids.find ( link.target );
 
-		if ( !target && scene != SCENE_NONE )
+		if ( !target && !alone )
 			target = reader.loaded.find ( link.target );
 
 		if ( !target ) {
 
-			why = stock::text ( scene != SCENE_NONE ? "a link names an entity that is not in the scene or any loaded scene" : "a link names an entity that is not in the scene" );
+			why = stock::text ( alone ? "a link names an entity that is not in the scene" : "a link names an entity that is not in the scene or any loaded scene" );
 
 			return false;
 
 		}
 
-		uint8_t* cell = world_write ( into, link.holder, link.type );
+		uint8_t* cell = world_write ( *reader.into, link.holder, link.type );
 
 		if ( cell )
 			stock::bytes_copy ( cell + link.offset, target, 8 );
-
-	}
-
-	if ( !scene_loop_free ( into, existing ? reader.touched : reader.ids.values, why ) )
-		return false;
-
-	if ( existing ) {
-
-		for ( entity child : reader.touched ) {
-
-			entity parent = hierarchy_parent ( into, child );
-
-			if ( !parent.valid ( ) )
-				continue;
-
-			hierarchy_unlist ( into, parent, child );
-			hierarchy_list ( into, parent, child, hierarchy_order ( into, child ) );
-
-		}
-
-		return true;
-
-	}
-
-	for ( int32_t i = 0; i < reader.ids.count ( ); i++ ) {
-
-		entity child = reader.ids.values [ i ];
-		entity parent = hierarchy_parent ( into, child );
-
-		if ( parent.valid ( ) )
-			hierarchy_list ( into, parent, child, hierarchy_order ( into, child ) );
 
 	}
 
@@ -592,101 +537,116 @@ bool world::scene_loop_free ( const world& in, const stock::list < entity >& chi
 bool world::scene_read_lines ( scene_reader& reader ) {
 
 	const stock::lines_document& document = *reader.document;
-	world& into = *reader.into;
 
 	for ( reader.line = 1; reader.line < stock::lines_count ( document ); reader.line++ ) {
 
-		const stock::lines_token* id = stock::lines_token_at ( document, reader.line, 0 );
-		const stock::lines_token* name = stock::lines_token_at ( document, reader.line, 1 );
-
 		if ( stock::lines_word_is ( document, reader.line, 0, "asset" ) ) {
 
-			const stock::lines_token* key = stock::lines_token_at ( document, reader.line, 2 );
-
-			if ( !name || name->kind != stock::lines_kind::TEXT || !key || key->kind != stock::lines_kind::TEXT || stock::lines_tokens ( document, reader.line ) != 3 )
-				return scene_fail ( reader, "an asset line holds a file and its id" );
-
-			into.asset_ids.set ( stock::text ( stock::lines_letters ( document, name ) ), stock::text ( stock::lines_letters ( document, key ) ) );
+			if ( !scene_read_asset ( reader ) )
+				return false;
 
 			continue;
 
 		}
+
+		const stock::lines_token* id = stock::lines_token_at ( document, reader.line, 0 );
+		const stock::lines_token* name = stock::lines_token_at ( document, reader.line, 1 );
 
 		if ( !id || id->kind != stock::lines_kind::REFERENCE || !name || name->kind != stock::lines_kind::WORD )
 			return scene_fail ( reader, "a line starts with an entity and a name" );
 
 		entity holder = scene_entity ( reader, id->reference );
 		const char* words = stock::lines_letters ( document, name );
-		int32_t tokens = stock::lines_tokens ( document, reader.line );
 
 		if ( !holder.valid ( ) )
 			return scene_fail ( reader, reader.scene != SCENE_NONE ? "an entity could not be made: its id is 0 or already loaded" : "an entity could not be made" );
 
-		if ( stock::equal ( words, "entity" ) ) {
-
-			const stock::lines_token* order = tokens == 3 ? stock::lines_token_at ( document, reader.line, 2 ) : nullptr;
-
-			if ( tokens > 2 && ( !order || order->kind != stock::lines_kind::NUMBER || !order->whole || order->integer < 1 || order->integer > SCENE_ORDER_MOST ) )
-				return scene_fail ( reader, "an entity line holds nothing more than its place among the others" );
-
-			scene_set_order ( into, holder, order ? static_cast < int32_t > ( order->integer ) : 0 );
-			continue;
-
-		}
-
-		stock::text path ( words );
-		int32_t dot = path.find ( "." );
-		stock::text type_name = dot >= 0 ? path.part ( 0, dot ) : path;
-		int32_t type = types_find ( into.types, type_name.get ( ) );
-
-		if ( type == TYPES_NONE || !scene_saved ( into, type ) )
-			return scene_fail ( reader, "a type that is not registered for scenes" );
-
-		const type_record& record = into.types.types [ type ];
-
-		if ( reader.existing && type == into.types.parent && !reader.unlisted.has ( holder ) ) {
-
-			entity before = hierarchy_parent ( into, holder );
-
-			if ( before.valid ( ) )
-				hierarchy_unlist ( into, before, holder );
-
-			reader.unlisted.push ( holder );
-
-		}
-
-		uint8_t* cell = world_has ( into, holder, type ) ? world_write ( into, holder, type ) : world_add ( into, holder, type );
-
-		if ( dot < 0 ) {
-
-			if ( tokens != 2 )
-				return scene_fail ( reader, "a line naming only a type holds nothing more" );
-
-			continue;
-
-		}
-
-		stock::text field_name = path.part ( dot + 1, path.size ( ) - dot - 1 );
-		const field_record* field = nullptr;
-
-		for ( const field_record& one : record.fields )
-			if ( one.name == field_name )
-				field = &one;
-
-		if ( !field || !cell )
-			return scene_fail ( reader, "a field that the type does not have" );
-
-		reader.token = 2;
-
-		if ( !scene_read_field ( reader, *field, holder, type, field->offset, cell + field->offset ) )
+		if ( !( stock::equal ( words, "entity" ) ? scene_read_head ( reader, holder ) : scene_read_component ( reader, holder, stock::text ( words ) ) ) )
 			return false;
-
-		if ( reader.token != tokens )
-			return scene_fail ( reader, "a line holds more values than its field" );
 
 	}
 
 	return true;
+
+}
+
+bool world::scene_read_asset ( scene_reader& reader ) {
+
+	const stock::lines_document& document = *reader.document;
+	const stock::lines_token* name = stock::lines_token_at ( document, reader.line, 1 );
+	const stock::lines_token* key = stock::lines_token_at ( document, reader.line, 2 );
+
+	if ( !name || name->kind != stock::lines_kind::TEXT || !key || key->kind != stock::lines_kind::TEXT || stock::lines_tokens ( document, reader.line ) != 3 )
+		return scene_fail ( reader, "an asset line holds a file and its id" );
+
+	reader.into->asset_ids.set ( stock::text ( stock::lines_letters ( document, name ) ), stock::text ( stock::lines_letters ( document, key ) ) );
+
+	return true;
+
+}
+
+bool world::scene_read_head ( scene_reader& reader, entity holder ) {
+
+	int32_t tokens = stock::lines_tokens ( *reader.document, reader.line );
+	const stock::lines_token* order = tokens == 3 ? stock::lines_token_at ( *reader.document, reader.line, 2 ) : nullptr;
+
+	if ( tokens > 2 && ( !order || order->kind != stock::lines_kind::NUMBER || !order->whole || order->integer < 1 || order->integer > SCENE_ORDER_MOST ) )
+		return scene_fail ( reader, "an entity line holds nothing more than its place among the others" );
+
+	scene_set_order ( *reader.into, holder, order ? static_cast < int32_t > ( order->integer ) : 0 );
+
+	return true;
+
+}
+
+bool world::scene_read_component ( scene_reader& reader, entity holder, const stock::text& path ) {
+
+	world& into = *reader.into;
+	int32_t dot = path.find ( "." );
+	int32_t tokens = stock::lines_tokens ( *reader.document, reader.line );
+	int32_t type = types_find ( into.types, dot >= 0 ? path.part ( 0, dot ).get ( ) : path.get ( ) );
+
+	if ( type == TYPES_NONE || !scene_saved ( into, type ) )
+		return scene_fail ( reader, "a type that is not registered for scenes" );
+
+	if ( reader.existing && type == into.types.parent )
+		scene_unlist ( reader, holder );
+
+	uint8_t* cell = world_has ( into, holder, type ) ? world_write ( into, holder, type ) : world_add ( into, holder, type );
+
+	if ( dot < 0 )
+		return tokens == 2 || scene_fail ( reader, "a line naming only a type holds nothing more" );
+
+	stock::text field_name = path.part ( dot + 1, path.size ( ) - dot - 1 );
+	const field_record* field = nullptr;
+
+	for ( const field_record& one : into.types.types [ type ].fields )
+		if ( one.name == field_name )
+			field = &one;
+
+	if ( !field || !cell )
+		return scene_fail ( reader, "a field that the type does not have" );
+
+	reader.token = 2;
+
+	if ( !scene_read_field ( reader, *field, holder, type, field->offset, cell + field->offset ) )
+		return false;
+
+	return reader.token == tokens || scene_fail ( reader, "a line holds more values than its field" );
+
+}
+
+void world::scene_unlist ( scene_reader& reader, entity holder ) {
+
+	if ( reader.unlisted.has ( holder ) )
+		return;
+
+	entity before = hierarchy_parent ( *reader.into, holder );
+
+	if ( before.valid ( ) )
+		hierarchy_unlist ( *reader.into, before, holder );
+
+	reader.unlisted.push ( holder );
 
 }
 
@@ -743,17 +703,14 @@ bool world::scene_read_values ( scene_reader& reader, const type_record& record,
 
 bool world::scene_read_field ( scene_reader& reader, const field_record& field, entity holder, int32_t type, int32_t base, uint8_t* at ) {
 
-	world& into = *reader.into;
-	const type_record* nested = field.kind == field_kind::RECORD ? types_at ( into.types, field.record ) : nullptr;
+	const type_record* nested = field.kind == field_kind::RECORD ? types_at ( reader.into->types, field.record ) : nullptr;
 	int32_t step = nested ? nested->size : field_size ( field.kind );
 
 	for ( int32_t i = 0; i < field.count; i++ ) {
 
-		uint8_t* one = at + i * step;
-
 		if ( nested ) {
 
-			if ( !scene_read_values ( reader, *nested, holder, type, base + i * step, one ) )
+			if ( !scene_read_values ( reader, *nested, holder, type, base + i * step, at + i * step ) )
 				return false;
 
 			continue;
@@ -765,141 +722,123 @@ bool world::scene_read_field ( scene_reader& reader, const field_record& field, 
 		if ( !token )
 			return scene_fail ( reader, "a field is missing values" );
 
-		switch ( field.kind ) {
+		if ( !scene_read_value ( reader, field.kind, *token, scene_link { holder, type, base + i * step, token->reference }, at + i * step ) )
+			return false;
 
-			case field_kind::BOOLEAN: {
+	}
 
-				const char* word = token->kind == stock::lines_kind::WORD ? stock::lines_letters ( *reader.document, token ) : nullptr;
+	return true;
 
-				if ( !word || ( !stock::equal ( word, "true" ) && !stock::equal ( word, "false" ) ) )
-					return scene_fail ( reader, "a truth is true or false" );
+}
 
-				one [ 0 ] = stock::equal ( word, "true" ) ? 1 : 0;
+bool world::scene_read_value ( scene_reader& reader, field_kind kind, const stock::lines_token& token, const scene_link& link, uint8_t* one ) {
 
-				break;
+	const char* letters = stock::lines_letters ( *reader.document, &token );
+	bool word = token.kind == stock::lines_kind::WORD;
 
-			}
+	switch ( kind ) {
 
-			case field_kind::FLOAT32:
-			case field_kind::FLOAT64: {
+		case field_kind::BOOLEAN:
 
-				if ( token->kind != stock::lines_kind::NUMBER )
-					return scene_fail ( reader, "a number is expected" );
+			if ( !word || ( !stock::equal ( letters, "true" ) && !stock::equal ( letters, "false" ) ) )
+				return scene_fail ( reader, "a truth is true or false" );
 
-				if ( field.kind == field_kind::FLOAT32 ) {
+			one [ 0 ] = stock::equal ( letters, "true" ) ? 1 : 0;
 
-					float value = static_cast < float > ( token->number );
+			return true;
 
-					stock::bytes_copy ( one, &value, 4 );
+		case field_kind::FLOAT32:
+		case field_kind::FLOAT64: {
 
-				} else {
+			if ( token.kind != stock::lines_kind::NUMBER )
+				return scene_fail ( reader, "a number is expected" );
 
-					stock::bytes_copy ( one, &token->number, 8 );
+			float narrow = static_cast < float > ( token.number );
 
-				}
+			if ( kind == field_kind::FLOAT32 )
+				stock::bytes_copy ( one, &narrow, 4 );
+			else
+				stock::bytes_copy ( one, &token.number, 8 );
 
-				break;
-
-			}
-
-			case field_kind::ENTITY: {
-
-				if ( token->kind == stock::lines_kind::REFERENCE ) {
-
-					reader.links.push ( scene_link { holder, type, base + i * step, token->reference } );
-
-				} else if ( token->kind == stock::lines_kind::WORD && stock::equal ( stock::lines_letters ( *reader.document, token ), "none" ) ) {
-
-					stock::bytes_zero ( one, 8 );
-
-				} else {
-
-					return scene_fail ( reader, "a link is a reference or none" );
-
-				}
-
-				break;
-
-			}
-
-			case field_kind::ASSET: {
-
-				if ( token->kind != stock::lines_kind::TEXT )
-					return scene_fail ( reader, "a file is written as text" );
-
-				uint64_t key = assets_read ( into, stock::text ( stock::lines_letters ( *reader.document, token ), token->text_size ) );
-
-				stock::bytes_copy ( one, &key, 8 );
-
-				break;
-
-			}
-
-			case field_kind::TEXT:
-			case field_kind::BUFFER: {
-
-				if ( token->kind != stock::lines_kind::TEXT )
-					return scene_fail ( reader, "text is expected" );
-
-				store_handle handle;
-
-				stock::bytes_copy ( &handle, one, 8 );
-
-				if ( field.kind == field_kind::TEXT ) {
-
-					store_text_set ( into.data, handle, stock::lines_letters ( *reader.document, token ) );
-
-				} else {
-
-					stock::list < uint8_t > bytes;
-
-					if ( !stock::hex_read ( stock::lines_letters ( *reader.document, token ), token->text_size, bytes ) )
-						return scene_fail ( reader, "a buffer is written in hex" );
-
-					store_free ( into.data, handle );
-					handle = store_make ( into.data, bytes.count ( ) );
-					stock::bytes_copy ( store_bytes ( into.data, handle ), bytes.data ( ), bytes.count ( ) );
-
-				}
-
-				stock::bytes_copy ( one, &handle, 8 );
-
-				break;
-
-			}
-
-			default: {
-
-				if ( token->kind != stock::lines_kind::NUMBER || !token->whole )
-					return scene_fail ( reader, "a whole number is expected" );
-
-				int64_t value = token->integer;
-				int32_t size = field_size ( field.kind );
-				bool fits = true;
-
-				switch ( field.kind ) {
-
-					case field_kind::INT8: fits = value >= -128 && value <= 127; break;
-					case field_kind::UINT8: fits = value >= 0 && value <= 255; break;
-					case field_kind::INT16: fits = value >= -32768 && value <= 32767; break;
-					case field_kind::UINT16: fits = value >= 0 && value <= 65535; break;
-					case field_kind::INT32:
-					case field_kind::ENUM: fits = value >= -2147483647ll - 1 && value <= 2147483647ll; break;
-					case field_kind::UINT32: fits = value >= 0 && value <= 4294967295ll; break;
-					default: break;
-
-				}
-
-				if ( !fits )
-					return scene_fail ( reader, "a whole number does not fit its field" );
-
-				stock::bytes_copy ( one, &value, size );
-
-			}
+			return true;
 
 		}
 
+		case field_kind::ENTITY:
+
+			if ( token.kind == stock::lines_kind::REFERENCE )
+				reader.links.push ( link );
+			else if ( word && stock::equal ( letters, "none" ) )
+				stock::bytes_zero ( one, 8 );
+			else
+				return scene_fail ( reader, "a link is a reference or none" );
+
+			return true;
+
+		case field_kind::ASSET: {
+
+			if ( token.kind != stock::lines_kind::TEXT )
+				return scene_fail ( reader, "a file is written as text" );
+
+			uint64_t key = assets_read ( *reader.into, stock::text ( letters, token.text_size ) );
+
+			stock::bytes_copy ( one, &key, 8 );
+
+			return true;
+
+		}
+
+		case field_kind::TEXT:
+		case field_kind::BUFFER: return scene_read_held ( reader, kind, token, one );
+		default: return scene_read_whole ( reader, kind, token, one );
+
 	}
+
+}
+
+bool world::scene_read_held ( scene_reader& reader, field_kind kind, const stock::lines_token& token, uint8_t* one ) {
+
+	store& data = reader.into->data;
+	const char* letters = stock::lines_letters ( *reader.document, &token );
+	store_handle handle;
+
+	if ( token.kind != stock::lines_kind::TEXT )
+		return scene_fail ( reader, "text is expected" );
+
+	stock::bytes_copy ( &handle, one, 8 );
+
+	if ( kind == field_kind::TEXT ) {
+
+		store_text_set ( data, handle, letters );
+
+	} else {
+
+		stock::list < uint8_t > bytes;
+
+		if ( !stock::hex_read ( letters, token.text_size, bytes ) )
+			return scene_fail ( reader, "a buffer is written in hex" );
+
+		store_free ( data, handle );
+		handle = store_make ( data, bytes.count ( ) );
+		stock::bytes_copy ( store_bytes ( data, handle ), bytes.data ( ), bytes.count ( ) );
+
+	}
+
+	stock::bytes_copy ( one, &handle, 8 );
+
+	return true;
+
+}
+
+bool world::scene_read_whole ( scene_reader& reader, field_kind kind, const stock::lines_token& token, uint8_t* one ) {
+
+	if ( token.kind != stock::lines_kind::NUMBER || !token.whole )
+		return scene_fail ( reader, "a whole number is expected" );
+
+	if ( scene_whole ( kind, reinterpret_cast < const uint8_t* > ( &token.integer ) ) != token.integer )
+		return scene_fail ( reader, "a whole number does not fit its field" );
+
+	stock::bytes_copy ( one, &token.integer, field_size ( kind ) );
 
 	return true;
 
