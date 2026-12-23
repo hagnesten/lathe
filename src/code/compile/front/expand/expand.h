@@ -12,6 +12,7 @@
 #include "code/reflect/constants/constants.h"
 #include "code/compile/front/names/names.h"
 #include "os/process/machine/machine.h"
+#include "os/files/files/files.h"
 
 #define EXPAND_PAINTED 0x20
 #define EXPAND_PLACEMARKER 0x40
@@ -205,6 +206,8 @@ namespace code {
 	void expand_include ( expander& into, const piece& at, stock::list < piece >& line, bool next );
 
 	void expand_embed ( expander& into, const piece& at, stock::list < piece >& line );
+
+	os::file_error expand_read ( const stock::text& path, int64_t limit, int64_t most, stock::list < uint8_t >& out );
 
 	bool expand_include_path ( expander& into, const piece& at, const stock::list < piece >& line, int32_t first, stock::text& path, bool& angled );
 

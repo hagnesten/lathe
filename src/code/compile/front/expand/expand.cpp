@@ -1,7 +1,6 @@
 #include "code/compile/front/expand/expand.h"
 #include "code/compile/front/supplied/supplied.h"
 #include "code/reflect/gather/gather.h"
-#include "os/files/files/files.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 
@@ -171,17 +170,11 @@ bool code::expand_path ( const stock::text& path, const expand_settings& setting
 
 	expand_begin ( settings, names, into, report );
 
-	if ( os::file_load ( plain, bytes ) != os::file_error::NONE ) {
+	os::file_error bad = expand_read ( plain, FILES_LOAD_MOST, EXPAND_MOST_FILE_BYTES, bytes );
 
-		report.add ( problem_level::ERROR, plain.get ( ), 0, 0, "cannot read the source file" );
+	if ( bad != os::file_error::NONE ) {
 
-		return false;
-
-	}
-
-	if ( bytes.count ( ) > EXPAND_MOST_FILE_BYTES ) {
-
-		report.add ( problem_level::ERROR, plain.get ( ), 0, 0, "the source file is too large" );
+		report.add ( problem_level::ERROR, plain.get ( ), 0, 0, bad == os::file_error::TOO_LARGE ? "the source file is too large" : "cannot read the source file" );
 
 		return false;
 
@@ -890,20 +883,22 @@ void code::expand_include ( expander& into, const piece& at, stock::list < piece
 
 		stock::list < uint8_t > bytes;
 
-		if ( os::file_load ( found, bytes ) != os::file_error::NONE ) {
+		os::file_error bad = expand_read ( found, FILES_LOAD_MOST, EXPAND_MOST_FILE_BYTES, bytes );
 
-			stock::writer message;
+		if ( bad == os::file_error::TOO_LARGE ) {
 
-			message.add ( "cannot read the included file \"" ).add ( found ).letter ( '"' );
-			expand_problem ( into, line [ 0 ], message );
+			expand_problem ( into, line [ 0 ], "the included file is too large" );
 
 			return;
 
 		}
 
-		if ( bytes.count ( ) > EXPAND_MOST_FILE_BYTES ) {
+		if ( bad != os::file_error::NONE ) {
 
-			expand_problem ( into, line [ 0 ], "the included file is too large" );
+			stock::writer message;
+
+			message.add ( "cannot read the included file \"" ).add ( found ).letter ( '"' );
+			expand_problem ( into, line [ 0 ], message );
 
 			return;
 
@@ -925,7 +920,7 @@ void code::expand_embed ( expander& into, const piece& at, stock::list < piece >
 	stock::text found;
 	bool angled = false;
 	int32_t found_in = -1;
-	int64_t limit = -1;
+	int64_t limit = FILES_LOAD_MOST;
 
 	if ( !expand_include_path ( into, line [ 0 ], line, 1, path, angled ) )
 		return;
@@ -971,7 +966,17 @@ void code::expand_embed ( expander& into, const piece& at, stock::list < piece >
 
 	stock::list < uint8_t > bytes;
 
-	if ( os::file_load ( found, bytes ) != os::file_error::NONE ) {
+	os::file_error bad = expand_read ( found, limit, EXPAND_MOST_EMBED_BYTES, bytes );
+
+	if ( bad == os::file_error::TOO_LARGE ) {
+
+		expand_problem ( into, line [ 0 ], "the embedded file is too large" );
+
+		return;
+
+	}
+
+	if ( bad != os::file_error::NONE ) {
 
 		stock::writer message;
 
@@ -982,27 +987,17 @@ void code::expand_embed ( expander& into, const piece& at, stock::list < piece >
 
 	}
 
-	int64_t count = limit >= 0 && limit < bytes.count ( ) ? limit : bytes.count ( );
-
-	if ( count > EXPAND_MOST_EMBED_BYTES ) {
-
-		expand_problem ( into, line [ 0 ], "the embedded file is too large" );
-
-		return;
-
-	}
-
 	into.included.push ( found );
 
 	stock::writer text;
 	stock::writer name;
 
-	for ( int64_t i = 0; i < count; i++ ) {
+	for ( int32_t i = 0; i < bytes.count ( ); i++ ) {
 
 		if ( i > 0 )
 			text.letter ( ',' );
 
-		text.number ( bytes [ static_cast < int32_t > ( i ) ] );
+		text.number ( bytes [ i ] );
 
 	}
 
@@ -1012,6 +1007,32 @@ void code::expand_embed ( expander& into, const piece& at, stock::list < piece >
 	int32_t file = expand_add_file ( into, stock::text ( name.get ( ), name.size ( ) ), text.get ( ), text.size ( ) );
 
 	expand_push_file ( into, file, &at );
+
+}
+
+os::file_error code::expand_read ( const stock::text& path, int64_t limit, int64_t most, stock::list < uint8_t >& out ) {
+
+	os::file from;
+	int64_t size = 0;
+	int64_t got = 0;
+	os::file_error bad = from.open ( path, os::file_mode::READ );
+
+	if ( bad == os::file_error::NONE )
+		bad = from.size ( size );
+
+	if ( bad != os::file_error::NONE )
+		return bad;
+
+	size = stock::min ( size, limit );
+
+	if ( size > most )
+		return os::file_error::TOO_LARGE;
+
+	out.resize ( static_cast < int32_t > ( size ) );
+	bad = from.read ( out.data ( ), size, got );
+	out.cut ( bad == os::file_error::NONE ? static_cast < int32_t > ( got ) : 0 );
+
+	return bad;
 
 }
 

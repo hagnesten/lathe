@@ -261,7 +261,7 @@ Every limit stops with an error at a file, line and column instead of running on
 | Macro nesting | 4096 replacements open at once |
 | Tokens made by macros | 2,097,152 per unit |
 | Macro parameters | 256 |
-| File size | 256 MB |
+| File size | 256 MB, asked for before the file is read |
 | Errors | 100 per unit; the rest are left out and reading stops |
 | One object | 1 GB; a larger array or class is an error where it is declared |
 | The locals of one function | 2 GB together; the error names the function and its line. The stack a program asks for (`--stack`, 1 MB without it) runs out long before |
