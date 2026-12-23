@@ -156,7 +156,7 @@ Parts of a model that bend with a skeleton are drawn whole. A thing standing in 
 
 ## Layers
 
-![Brick with moss and snow laid over it, and steel with rust and snow, all placed by one picture](../media/layers.png)
+![Brick with moss and snow laid over it, and steel with rust and snow, all placed by one picture](../media/layered.png)
 
 A material can wear up to three others, such as moss, rust or snow over stone:
 
