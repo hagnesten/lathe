@@ -482,7 +482,7 @@ What is hidden, locked and filtered is kept per project in `view.lines` in the p
 
 ### Layers
 
-![The Layers view beside the hierarchy: Scenery locked, Props hidden and Lighting as it is, with the tent, crate and lantern gone from the 3D scene view](../media/layers.png)
+![The Layers view: Scenery locked, Props hidden and Lighting on the lamp that is selected, with the bench gone from the 3D scene view](../media/layers.png)
 
 A layer is a tag: a mark with a name that any number of entities can have. A tag is made in the Layers view (`view_show view=layers`, opened beside the hierarchy) by typing its name into **New tag**, in small letters, digits and `_`, and is kept in the project file as a line such as `tag "enemy"`. The game's code can ask for it by that name ([world.md](world.md#tags)). A tag can also be a component with no fields in the game's code (`src/workshop/layering`, `src/workshop/tagging`):
 
@@ -503,7 +503,7 @@ The view lists the tags of the project and of the game's code, a tag from code b
 | `layer_lock layer=scenery [locked=true\|false]` | Locks or unlocks a layer the same way |
 | `layer_select layer=scenery` | Selects every entity of the open scene in the layer |
 
-`layer` takes the tag's name with or without its namespace (`scenery` or `game::scenery`); a name that is not a tag, or a component with fields, is refused. Hidden and locked layers are kept in `view.lines` with the rest, as `hidden_layers` and `locked_layers` lines of tag names. The picture puts the campfire's ground and stones in `scenery`, the tent, crate and lantern in `props` and the two lights in `lighting`, with `component_add id=@... type=game::scenery` and so on, then runs `layer_hide layer=props hidden=true`, `layer_lock layer=scenery locked=true` and `view_show view=layers` before `--shot docs/media/layers.png --size 1920x1080`.
+`layer` takes the tag's name with or without its namespace (`scenery` or `game::scenery`); a name that is not a tag, or a component with fields, is refused. The list of tags belongs to the project, so adding or deleting one is no undo step, as with its other settings; a deleted tag comes back by typing its name again. Hidden and locked layers are kept in `view.lines` with the rest, as `hidden_layers` and `locked_layers` lines of tag names. The picture opens a project that lists the tags `scenery`, `props` and `lighting`, and tags a yard's ground and lamp posts `scenery`, its bench `props` and its lamps `lighting`, with `entity_tag name=scenery ids="@... @..."` and so on, then runs `layer_hide layer=props hidden=true`, `layer_lock layer=scenery locked=true` and `view_show view=layers` before `--shot docs/media/layers.png --size 1920x1080`.
 
 ### The Table view
 
