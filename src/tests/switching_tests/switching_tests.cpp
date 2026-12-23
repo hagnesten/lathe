@@ -1,8 +1,11 @@
 #include "tests/switching_tests/switching_tests.h"
+#include "tests/bodies_tests/bodies_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/replication_tests/replication_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "play/bodies/bodies.h"
 #include "play/session/session.h"
+#include "play/tiling/tiling.h"
 #include "world/cells/cells.h"
 #include "world/commands/commands.h"
 #include "world/lines/lines.h"
@@ -175,6 +178,43 @@ void tests::switching_stops_bodies_until_turned_on ( check& report ) {
 	report.expect ( heights [ 2 ] == heights [ 1 ], "hangs still while it is off" );
 	report.expect ( heights [ 3 ] - last.value.y > heights [ 0 ] - heights [ 1 ], "and falls on at the speed it had" );
 	play::play_stop ( play );
+
+}
+
+void tests::switching_takes_tile_maps_out_of_the_way ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	lathe::tile_map_2d map;
+	const float from [ 3 ] = { 0.5f, 5.0f, 0.0f };
+	const float down [ 3 ] = { 0.0f, -1.0f, 0.0f };
+
+	bodies_bench_start ( bench );
+
+	world::entity ground = world::world_create ( game );
+
+	map.width = 1;
+	map.height = 1;
+	map.solid = true;
+	world::cells_put ( game, ground, game.types.position, lathe::position ( ) );
+	world::cells_put ( game, ground, game.types.tile_map_2d, map );
+	play::tiling_set ( game, ground, 0, 0, 1 );
+
+	auto stands = [ & ] {
+
+		lathe::hit found;
+
+		bodies_run ( bench, 1 );
+
+		return play::bodies_ray ( game, true, from, down, 20.0f, 0xFFFFFFFFu, world::entity ( ), found );
+
+	};
+
+	report.expect ( stands ( ), "a ray meets a solid tile" );
+	world::world_add ( game, ground, game.types.switched_off );
+	report.expect ( !stands ( ), "nothing is met once the map is turned off while the game runs" );
+	world::world_remove ( game, ground, game.types.switched_off );
+	report.expect ( stands ( ), "and the tile is back when the map is turned on" );
 
 }
 
@@ -367,6 +407,7 @@ void tests::switching_tests ( suite& into ) {
 	into.add ( "switching_queries_skip_what_rests", switching_queries_skip_what_rests );
 	into.add ( "switching_is_kept_in_scenes", switching_is_kept_in_scenes );
 	into.add ( "switching_stops_bodies_until_turned_on", switching_stops_bodies_until_turned_on );
+	into.add ( "switching_takes_tile_maps_out_of_the_way", switching_takes_tile_maps_out_of_the_way );
 	into.add ( "switching_works_from_the_editor", switching_works_from_the_editor );
 	into.add ( "switching_reaches_clients", switching_reaches_clients );
 	into.add ( "attaching_keeps_things_in_place", attaching_keeps_things_in_place );

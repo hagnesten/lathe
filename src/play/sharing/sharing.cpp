@@ -404,7 +404,7 @@ uint64_t play::sharing_tiles ( const world::world& in, world::entity map ) {
 
 	tiling_map read;
 
-	if ( !tiling_read ( in, map, read ) || !read.solid || !read.cells )
+	if ( !tiling_read ( in, map, read ) || !read.solid || !read.cells || world::world_has ( in, map, in.types.resting ) )
 		return 0;
 
 	world::placed_transform placed = enclosing_place ( in, map );

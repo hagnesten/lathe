@@ -15,6 +15,8 @@ namespace tests {
 
 	void switching_stops_bodies_until_turned_on ( check& report );
 
+	void switching_takes_tile_maps_out_of_the_way ( check& report );
+
 	void switching_works_from_the_editor ( check& report );
 
 	void switching_reaches_clients ( check& report );
