@@ -27,16 +27,14 @@ bool code::declarations_explicit ( translation& t, specifiers& out ) {
 
 	}
 
-	operand wanted;
 	bool angle = t.in_angle;
 
 	t.at++;
 	t.in_angle = false;
 
-	bool fine = expressions_constant ( t, wanted );
+	bool fine = expressions_truth ( t, out.is_explicit );
 
 	t.in_angle = angle;
-	out.is_explicit = wanted.number != 0;
 
 	return fine && read_expect ( t, ")" );
 

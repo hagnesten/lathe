@@ -16,7 +16,7 @@ bool code::throws_function ( translation& t, int32_t function_index ) {
 		return ( one.flags & ( FUNCTION_DESTRUCTOR | FUNCTION_DEFAULTED ) ) == 0;
 
 	replay_state before;
-	operand value;
+	bool holds = false;
 	int32_t failures = t.quiet_failures;
 
 	t.functions [ function_index ].noexcept_first = -1;
@@ -29,7 +29,7 @@ bool code::throws_function ( translation& t, int32_t function_index ) {
 	t.current = declarations_parameter_scope ( t, one.parameters_first );
 	t.at = one.noexcept_first + 1;
 
-	bool holds = expressions_constant ( t, value ) && t.quiet_failures == failures && value.number != 0;
+	holds = expressions_truth ( t, holds ) && t.quiet_failures == failures && holds;
 
 	t.quiet--;
 	t.quiet_failures = failures;

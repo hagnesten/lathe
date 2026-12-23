@@ -122,7 +122,7 @@ bool code::statements_fixed_condition ( translation& t, int32_t& known ) {
 	t.discard = discard;
 
 	if ( fine && known < 0 && !declares )
-		constants_condition ( t, start, known );
+		constants_condition ( t, start, true, known );
 
 	if ( fine && known < 0 )
 		read_problem ( t, place, "if constexpr needs a constant condition" );

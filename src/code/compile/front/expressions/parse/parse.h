@@ -12,6 +12,10 @@ namespace code {
 
 	bool expressions_constant ( translation& t, operand& out );
 
+	bool expressions_truth ( translation& t, bool& holds );
+
+	void expressions_not_constant ( translation& t, int32_t place );
+
 	operand expressions_binary ( translation& t, int32_t least );
 
 	operand expressions_combine ( translation& t, uint32_t mark, const operand& left, const operand& right, int32_t place );

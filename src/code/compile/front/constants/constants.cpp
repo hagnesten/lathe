@@ -243,7 +243,7 @@ bool code::constants_keep ( evaluate_state& from, int32_t region, ir_symbol& out
 
 }
 
-void code::constants_condition ( translation& t, int32_t start, int32_t& known ) {
+void code::constants_condition ( translation& t, int32_t start, bool commas, int32_t& known ) {
 
 	constant_trial trial;
 	ir_symbol made;
@@ -253,7 +253,7 @@ void code::constants_condition ( translation& t, int32_t start, int32_t& known )
 	t.at = start;
 	constants_open ( t, start, trial );
 
-	bool fine = convert_condition ( t, expressions_parse ( t ), start, value, known );
+	bool fine = convert_condition ( t, commas ? expressions_parse ( t ) : expressions_conditional ( t ), start, value, known );
 
 	if ( fine && known < 0 )
 		lower_store ( t, trial.address, lower_add ( t, ir_op::EXTEND_U, ir_type::I8, value ) );

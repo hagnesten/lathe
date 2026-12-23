@@ -78,11 +78,11 @@ uint8_t code::declarations_function_qualifiers ( translation& t, const declarato
 	if ( named.noexcept_first >= 0 ) {
 
 		int32_t after = t.at;
-		operand value;
+		bool holds = false;
 
 		t.at = named.noexcept_first + 1;
 
-		if ( !( t.pattern && templates_dependent ( t, t.at, read_close_of ( t, named.noexcept_first ) ) ) && expressions_constant ( t, value ) && value.number != 0 )
+		if ( !( t.pattern && templates_dependent ( t, t.at, read_close_of ( t, named.noexcept_first ) ) ) && expressions_truth ( t, holds ) && holds )
 			qualifiers |= TYPES_NOEXCEPT;
 
 		t.at = after;

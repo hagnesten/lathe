@@ -29,7 +29,7 @@ namespace code {
 
 	bool constants_keep ( evaluate_state& from, int32_t region, ir_symbol& out );
 
-	void constants_condition ( translation& t, int32_t start, int32_t& known );
+	void constants_condition ( translation& t, int32_t start, bool commas, int32_t& known );
 
 	bool constants_value ( translation& t, int32_t start, bool atom, operand& out );
 

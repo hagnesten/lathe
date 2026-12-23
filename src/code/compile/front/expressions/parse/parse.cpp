@@ -94,20 +94,52 @@ bool code::expressions_constant ( translation& t, operand& out ) {
 	if ( out.kind == operand_kind::CONSTANT && out.global < 0 && whole )
 		return true;
 
-	if ( !expressions_is_bad ( out ) ) {
-
-		stock::writer message;
-
-		message.add ( "expected an integer constant" );
-
-		if ( !t.evaluated_why.empty ( ) )
-			message.add ( "; evaluating the call " ).add ( t.evaluated_why );
-
-		read_problem ( t, place, message );
-
-	}
+	if ( !expressions_is_bad ( out ) )
+		expressions_not_constant ( t, place );
 
 	return false;
+
+}
+
+bool code::expressions_truth ( translation& t, bool& holds ) {
+
+	int32_t place = t.at;
+	bool discard = t.discard;
+	int32_t value = -1;
+	int32_t known = -1;
+
+	t.evaluated_why = stock::text ( );
+	t.discard = true;
+
+	operand given = expressions_conditional ( t );
+	int32_t end = t.at;
+	bool fine = !expressions_is_bad ( given ) && convert_condition ( t, given, place, value, known );
+
+	t.discard = discard;
+
+	if ( fine && known < 0 && !t.pattern )
+		constants_condition ( t, place, false, known );
+
+	t.at = end;
+	holds = known > 0;
+
+	if ( fine && known < 0 )
+		expressions_not_constant ( t, place );
+
+	return fine && known >= 0;
+
+}
+
+void code::expressions_not_constant ( translation& t, int32_t place ) {
+
+	stock::writer message;
+
+	message.add ( "expected an integer constant" );
+
+	if ( !t.evaluated_why.empty ( ) )
+		message.add ( "; evaluating the call " ).add ( t.evaluated_why );
+
+	read_problem ( t, place, message );
 
 }
 

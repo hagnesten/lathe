@@ -356,9 +356,9 @@ void code::declarations_static_assert ( translation& t ) {
 
 	}
 
-	operand value;
+	bool holds = false;
 
-	if ( !expressions_constant ( t, value ) ) {
+	if ( !expressions_truth ( t, holds ) ) {
 
 		read_skip_statement ( t );
 
@@ -386,7 +386,7 @@ void code::declarations_static_assert ( translation& t ) {
 	read_expect ( t, ")" );
 	read_expect ( t, ";" );
 
-	if ( value.number == 0 ) {
+	if ( !holds ) {
 
 		stock::writer message;
 
