@@ -361,6 +361,9 @@ bool workshop::arranging_tool_move ( action_context& at, const action_values& gi
 	if ( at.weights )
 		at.weights->held = false;
 
+	if ( at.grains )
+		at.grains->held = false;
+
 	return arranging_tool ( at, handle_tool::MOVE, out );
 
 }

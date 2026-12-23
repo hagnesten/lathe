@@ -12,6 +12,7 @@
 #define BRUSHES_WEIGHTS_SMOOTH 2
 #define BRUSHES_WEIGHTS_RADIUS 0.5f
 #define BRUSHES_WEIGHTS_STRENGTH 0.1f
+#define BRUSHES_GRAINS_MOST 256
 
 namespace workshop {
 
@@ -39,6 +40,19 @@ namespace workshop {
 		int32_t last_x = -1;
 		int32_t last_y = -1;
 		int32_t painted = 0;
+
+	};
+
+	struct grain_brush {
+
+		bool held = false;
+		stock::text kind = stock::text ( "sand" );
+		int32_t size = 8;
+		bool stroking = false;
+		uint64_t id = 0;
+		stock::text before;
+		double last_x = 0.0;
+		double last_y = 0.0;
 
 	};
 

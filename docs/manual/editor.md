@@ -627,6 +627,7 @@ Entity, 2D object (`entity_create_2d kind=... [x= y= picture= parent=@...]`) mak
 | `flood_light` | A `flood_2d`, which spreads the light of everything with a `glow_2d` ([play.md](play.md#flood-light)) |
 | `room` | A `room_2d` sixteen by nine units, behind everything else, which holds the view of a camera whose target is inside it ([play.md](play.md#rooms)) |
 | `camera` | A `camera_2d` ten units high |
+| `grains` | An empty `grains_2d` 256 by 144 cells, ready for its brush ([grains.md](grains.md#painting)) |
 
 A picture is a file in the game's folder, so it needs an open project.
 

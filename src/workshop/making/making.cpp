@@ -51,13 +51,13 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "entity_create_2d",
 			.title = "Create 2D object",
-			.description = "Makes a named entity for a 2D scene where asked: a box or a circle shape, a sprite, a tile map sixteen tiles square, a warm point light, a spot light shining down, an area light, a sun, a dim global light, a flood light that spreads what glows, a 2D camera, or a room sixteen by nine units that holds the view of a camera whose target is inside it. It is selected and is one step.",
+			.description = "Makes a named entity for a 2D scene where asked: a box or a circle shape, a sprite, a tile map sixteen tiles square, a warm point light, a spot light shining down, an area light, a sun, a dim global light, a flood light that spreads what glows, a 2D camera, a room sixteen by nine units that holds the view of a camera whose target is inside it, or an empty field of falling grains. It is selected and is one step.",
 			.menu = "Entity/2D object",
-			.keywords = "box circle shape sprite picture tile tilemap map light lamp spot area sun global ambient flood glow bounce camera room limits bounds 2d flat add new",
+			.keywords = "box circle shape sprite picture tile tilemap map light lamp spot area sun global ambient flood glow bounce camera room limits bounds grain sand water falling 2d flat add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_flat,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a box or circle shape, a sprite, a tile map, a point, spot, area, sun or global light, a flood light that spreads what glows, a 2D camera or a room that holds the view", .required = true, .choices = "box circle sprite tile_map light spot_light area_light sun global_light flood_light camera room" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a box or circle shape, a sprite, a tile map, a point, spot, area, sun or global light, a flood light that spreads what glows, a 2D camera, a room that holds the view or falling grains", .required = true, .choices = "box circle sprite tile_map light spot_light area_light sun global_light flood_light camera room grains" },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
 				{ .name = "picture", .tip = "For a sprite or a tile map, a picture in the game's folder, relative to it" },
@@ -83,6 +83,7 @@ workshop::making_starter workshop::making_flat_starter ( const char* kind ) {
 		{ "sun", "\"Sun\"", { { "rotation.value", "0 0 -0.5 0.8660254" }, { "light_2d.kind", "4" }, { "light_2d.color", "1 0.95 0.86 1" }, { "light_2d.shadows", "true" } } },
 		{ "global_light", "\"Global light\"", { { "light_2d.kind", "1" }, { "light_2d.color", "0.4 0.42 0.5 1" } } },
 		{ "flood_light", "\"Flood light\"", { { "flood_2d.strength", "1" } } },
+		{ "grains", "\"Grains\"", { { "grains_2d.width", "256" } } },
 		{ "camera", "\"Camera\"", { { "camera_2d.height", "10" } } },
 		{ "room", "\"Room\"", { { "scale.value", "16 9 1" }, { "room_2d.ease", "0.5" } }, nullptr, "-100" }
 	};

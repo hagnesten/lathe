@@ -54,6 +54,10 @@ namespace code {
 		bool flip_y = false;
 		bool crisp = true;
 		const char* normals = nullptr;
+		const uint8_t* pixels = nullptr;
+		int32_t width = 0;
+		int32_t height = 0;
+		uint64_t version = 0;
 
 	};
 

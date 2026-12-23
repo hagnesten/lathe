@@ -1,4 +1,5 @@
 #include "play/glowing/glowing.h"
+#include "play/graining/graining.h"
 #include "play/tiling/tiling.h"
 #include "world/lines/lines.h"
 #include "world/queries/queries.h"
@@ -44,7 +45,7 @@ bool play::glowing_flood ( world::world& in, const drawing_frame& frame, graphic
 
 void play::glowing_gather ( world::world& in, const drawing_frame& frame, lineup_state& kept ) {
 
-	const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d };
+	const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d, in.types.grains_2d };
 	world::query_walk walk;
 	world::query_chunk chunk;
 
@@ -68,6 +69,7 @@ void play::glowing_gather ( world::world& in, const drawing_frame& frame, lineup
 
 				made.drawn.tiles = k == LINEUP_TILES;
 				made.drawn.sprite = k == LINEUP_SPRITE;
+				made.drawn.grains = k == LINEUP_GRAINS;
 				kept.glowing.push ( made );
 
 			}
@@ -102,6 +104,11 @@ void play::glowing_add ( const world::world& in, const drawing_item& item, const
 
 		for ( const code::module_picture& cell : kept.cells )
 			kept.glows.push ( glowing_picture ( cell ) );
+
+	} else if ( item.grains ) {
+
+		if ( graining_picture ( in, item.one, item.placed, frame, picture ) )
+			kept.glows.push ( glowing_picture ( picture ) );
 
 	} else if ( item.sprite ) {
 

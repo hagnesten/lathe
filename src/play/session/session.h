@@ -35,6 +35,7 @@
 
 #define PLAY_MARK_EVERY 30
 #define PLAY_MARKS_MOST 1200
+#define PLAY_MARKS_BYTES 536870912ll
 
 namespace play {
 

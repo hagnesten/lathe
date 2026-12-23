@@ -783,6 +783,31 @@ namespace lathe {
 
 	};
 
+	struct grains_2d {
+
+		text kinds;
+		buffer < uint8_t > start;
+		buffer < uint8_t > cells;
+		uint32_t width = 256;
+		uint32_t height = 144;
+		float pixels = 16.0f;
+		float rate = 60.0f;
+		float waited = 0.0f;
+		uint32_t spare = 0;
+
+	};
+
+	struct pour_2d {
+
+		entity into;
+		vector2 at;
+		float radius = 0.0f;
+		uint32_t kind = 0;
+		bool over = false;
+		bool spare [ 7 ] = { };
+
+	};
+
 	struct flatten_3d {
 
 		float turn = 0.0f;

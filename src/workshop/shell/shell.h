@@ -311,6 +311,7 @@ namespace workshop {
 		double flew_at = 0.0;
 		tile_brush brush;
 		weight_brush weights;
+		grain_brush grains;
 
 	};
 

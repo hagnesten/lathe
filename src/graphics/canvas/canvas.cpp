@@ -719,6 +719,12 @@ int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 
 }
 
+void graphics::canvas_picture_feed ( canvas& paint, const stock::text& path, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version ) {
+
+	pictures_live ( paint.pictures, paint.on, pictures_full_key ( path, paint.content_root ), width, height, rgba, version );
+
+}
+
 void graphics::canvas_material ( canvas& paint, stock::name path, const models::material& look ) {
 
 	if ( !paint.meshes_tried )

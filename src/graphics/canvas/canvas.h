@@ -333,6 +333,8 @@ namespace graphics {
 
 	bool canvas_game_mesh ( canvas& paint, const stock::text& path, const float* points, const float* corners, int32_t count, const float* tint, bool crisp );
 
+	void canvas_picture_feed ( canvas& paint, const stock::text& path, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version );
+
 	bool canvas_live_picture ( canvas& paint, const stock::text& key, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version, float x, float y, float shown_width, float shown_height );
 
 	bool canvas_picture_made ( canvas& paint, const stock::text& key, picture_maker maker, float x, float y, float width, float height );

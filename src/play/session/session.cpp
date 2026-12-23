@@ -12,6 +12,7 @@
 #include "play/camerawork/pursuing/pursuing.h"
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
+#include "play/graining/graining.h"
 #include "play/laying/laying.h"
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
@@ -50,6 +51,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	moving_add ( plan, &types );
 	following_add ( plan );
 	flatten_add ( plan, &types );
+	graining_add ( plan, &types );
 	laying_add ( plan, &types );
 	pursuing_add ( plan, &types );
 	shots_add ( plan, &types );
@@ -489,7 +491,9 @@ void play::play_remember ( play_state& state, const lathe::input& used ) {
 	past.marks.push ( world::snapshot ( ) );
 	world::snapshot_take ( *state.in, past.marks.back ( ) );
 
-	if ( past.marks.count ( ) <= PLAY_MARKS_MOST )
+	int64_t held = world::snapshot_bytes ( past.marks.back ( ) ) * past.marks.count ( );
+
+	if ( past.marks.count ( ) < 2 || ( past.marks.count ( ) <= PLAY_MARKS_MOST && held <= PLAY_MARKS_BYTES ) )
 		return;
 
 	int32_t dropped = past.marks.count ( ) / 2;
@@ -964,6 +968,7 @@ void play::play_stop ( play_state& state ) {
 	prelude_stop ( state.prelude );
 	gripping_start ( state.gripping );
 	state.handling = handling_state ( );
+	graining_close ( );
 	tilework_close ( );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );

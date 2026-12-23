@@ -83,6 +83,7 @@ namespace play {
 		uint64_t key = 0;
 		bool sprite = false;
 		bool tiles = false;
+		bool grains = false;
 
 	};
 

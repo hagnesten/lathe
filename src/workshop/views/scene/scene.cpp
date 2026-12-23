@@ -15,6 +15,8 @@
 #include "play/bodies/bodies.h"
 #include "play/tiling/tiling.h"
 #include "workshop/views/palette/palette.h"
+#include "play/graining/graining.h"
+#include "workshop/views/pouring/pouring.h"
 #include "workshop/views/reaches/reaches.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/space/space.h"
@@ -214,6 +216,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		return;
 
 	if ( made.scene.drag.id == 0 && views_contour_input ( made, x, y, width, height ) )
+		return;
+
+	if ( made.scene.drag.id == 0 && views_pouring_input ( made, x, y, width, height ) )
 		return;
 
 	bool started = ui.pointer.down && !ui.was_down;
@@ -498,6 +503,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 	}
 
 	views_palette_draw ( made, *in, paint, x, y, width, height );
+	views_pouring_draw ( made, *in, paint, x, y, width, height );
 	views_weights_draw ( made, *in, paint, x, y, width, height );
 	views_measure_draw ( made, paint, x, y, width, height );
 
@@ -587,6 +593,15 @@ void workshop::views_scene_pictures ( const shell& made, const world::world& in,
 
 	}
 
+	code::module_picture field;
+
+	if ( play::graining_picture ( in, one, placed, frame, field ) ) {
+
+		graphics::canvas_picture_feed ( paint, stock::text ( field.path ), field.width, field.height, field.pixels, field.version );
+		graphics::canvas_game_picture ( paint, stock::text ( field.path ), field.center, field.size, field.angle, field.window, field.color, field.flip_x, field.flip_y, field.crisp );
+
+	}
+
 	stock::list < code::module_picture > cells;
 
 	play::tiling_pictures ( in, one, placed, frame, cells );
@@ -604,21 +619,29 @@ void workshop::views_scene_pictures ( const shell& made, const world::world& in,
 void workshop::views_scene_map_bounds ( const shell& made, const world::world& in, world::entity one, const world::placed_transform& placed, graphics::canvas& paint, float x, float y, float width, float height, const float* color ) {
 
 	play::tiling_map map;
+	play::graining_map field;
+	bool tiled = play::tiling_read ( in, one, map ) && map.width > 0 && map.height > 0;
 
-	if ( !play::tiling_read ( in, one, map ) || map.width == 0 || map.height == 0 )
+	if ( !tiled && !play::graining_read ( in, one, field ) )
 		return;
 
+	const float corners [ 4 ] [ 2 ] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 	float points [ 4 ] [ 2 ] = { };
 	play::tiling_solid whole;
 
-	play::tiling_bounds ( map, whole );
+	if ( tiled )
+		play::tiling_bounds ( map, whole );
 
 	for ( int32_t c = 0; c < 4; c++ ) {
 
 		double wx = 0.0;
 		double wy = 0.0;
 
-		play::tiling_place ( placed, whole.x + whole.corners [ c ].x, whole.y + whole.corners [ c ].y, wx, wy );
+		if ( tiled )
+			play::tiling_place ( placed, whole.x + whole.corners [ c ].x, whole.y + whole.corners [ c ].y, wx, wy );
+		else
+			play::graining_place_of ( field, placed, corners [ c ] [ 0 ] * field.width, corners [ c ] [ 1 ] * field.height, wx, wy );
+
 		views_scene_to_screen ( made.scene.camera, x, y, width, height, wx, wy, points [ c ] [ 0 ], points [ c ] [ 1 ] );
 
 	}
@@ -941,13 +964,16 @@ bool workshop::views_scene_map_hit ( const shell& made, const world::world& in, 
 	double wy = 0.0;
 	int32_t cx = 0;
 	int32_t cy = 0;
-
-	if ( !play::tiling_read ( in, item.one, map ) )
-		return false;
+	play::graining_map field;
+	double fx = 0.0;
+	double fy = 0.0;
 
 	views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
 
-	return play::tiling_cell_of ( map, item.placed, wx, wy, cx, cy );
+	if ( play::tiling_read ( in, item.one, map ) )
+		return play::tiling_cell_of ( map, item.placed, wx, wy, cx, cy );
+
+	return play::graining_read ( in, item.one, field ) && play::graining_cell_of ( field, item.placed, wx, wy, fx, fy ) && fx >= 0.0 && fy >= 0.0 && fx < field.width && fy < field.height;
 
 }
 

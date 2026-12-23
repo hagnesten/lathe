@@ -91,6 +91,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.handles = &made.handles;
 	at.brush = &made.scene.brush;
 	at.weights = &made.scene.weights;
+	at.grains = &made.scene.grains;
 	at.animation = &made.animation;
 	at.profiling = &made.profiling;
 	at.gauging = &made.gauging;

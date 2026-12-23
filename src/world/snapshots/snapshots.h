@@ -61,6 +61,8 @@ namespace world {
 
 	void snapshot_take ( const world& from, snapshot& out );
 
+	int64_t snapshot_bytes ( const snapshot& of );
+
 	bool snapshot_restore ( world& into, const snapshot& from );
 
 	uint64_t snapshot_hash ( const world& of );

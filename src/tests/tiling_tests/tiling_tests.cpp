@@ -576,15 +576,15 @@ void tests::tiling_entity_menu_makes_2d_objects ( check& report ) {
 	journal_bench bench;
 	workshop::action_registry registry;
 	workshop::action_context at;
-	const char* kinds [ 12 ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera", "spot_light", "area_light", "sun", "room", "flood_light" };
-	world::entity made [ 12 ];
+	const char* kinds [ 13 ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera", "spot_light", "area_light", "sun", "room", "flood_light", "grains" };
+	world::entity made [ 13 ];
 	bool fine = true;
 
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
 
-	for ( int32_t k = 0; k < 12; k++ ) {
+	for ( int32_t k = 0; k < 13; k++ ) {
 
 		int32_t steps = bench.doc.at;
 		workshop::action_result one = workshop::actions_command ( registry, at, stock::writer ( ).add ( "entity_create_2d x=2 y=-3 kind=" ).add ( kinds [ k ] ).get ( ) );
@@ -611,6 +611,8 @@ void tests::tiling_entity_menu_makes_2d_objects ( check& report ) {
 
 	report.expect ( place [ 0 ] == 2.0 && place [ 1 ] == -3.0 && world::world_has ( bench.game, made [ 0 ], bench.game.types.shape_2d ) && shape == 1, "where asked, a box and a circle as shapes" );
 	report.expect ( world::world_has ( bench.game, made [ 2 ], bench.game.types.sprite_2d ) && wide == 16 && glow == TYPES_LIGHT_2D_POINT && sky == TYPES_LIGHT_2D_GLOBAL && world::world_has ( bench.game, made [ 6 ], bench.game.types.camera_2d ), "a sprite, a tile map sixteen tiles square, a point and a global light, and a camera" );
+
+	report.expect ( world::world_has ( bench.game, made [ 12 ], bench.game.types.grains_2d ), "and a field of grains" );
 
 	const uint32_t lamps [ 3 ] = { lathe::LIGHT_2D_SPOT, lathe::LIGHT_2D_AREA, lathe::LIGHT_2D_SUN };
 

@@ -138,6 +138,33 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::grains_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::grains_2d, kinds, .asset = TYPES_ASSET_GRAINS, .tip = "A .grains file that says what the grains are; empty uses the engine's own kinds" ),
+		ROWS_FIELD ( lathe::grains_2d, start, .tip = "Kept by the editor: the grains the field starts with" ),
+		ROWS_FIELD ( lathe::grains_2d, cells, .tip = "Kept by the engine: the grains as they are now" ),
+		ROWS_FIELD ( lathe::grains_2d, width, .tip = "Cells across the field" ),
+		ROWS_FIELD ( lathe::grains_2d, height, .tip = "Cells up the field" ),
+		ROWS_FIELD ( lathe::grains_2d, pixels, .tip = "How many cells make one unit" ),
+		ROWS_FIELD ( lathe::grains_2d, rate, .tip = "How many times a second the grains move" ),
+		ROWS_FIELD ( lathe::grains_2d, waited, .tip = "Kept by the engine: the time since they last moved" ),
+		ROWS_FIELD ( lathe::grains_2d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::pour_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::pour_2d, into ),
+		ROWS_FIELD ( lathe::pour_2d, at ),
+		ROWS_FIELD ( lathe::pour_2d, radius ),
+		ROWS_FIELD ( lathe::pour_2d, kind ),
+		ROWS_FIELD ( lathe::pour_2d, over ),
+		ROWS_FIELD ( lathe::pour_2d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::object_2d > [ ] = {
 
 		ROWS_FIELD ( lathe::object_2d, kind ),

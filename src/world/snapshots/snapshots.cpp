@@ -37,6 +37,21 @@ void world::snapshot_take ( const world& from, snapshot& out ) {
 
 }
 
+int64_t world::snapshot_bytes ( const snapshot& of ) {
+
+	int64_t total = 0;
+
+	for ( const store_page& page : of.data.pages )
+		total += page.bytes.count ( );
+
+	for ( const snapshot_table& rows : of.tables )
+		for ( const snapshot_chunk& chunk : rows.chunks )
+			total += chunk.bytes.count ( );
+
+	return total;
+
+}
+
 bool world::snapshot_restore ( world& into, const snapshot& from ) {
 
 	stock::list < int32_t > where;

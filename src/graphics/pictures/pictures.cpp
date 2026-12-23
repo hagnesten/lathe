@@ -52,6 +52,20 @@ int32_t graphics::pictures_full ( picture_cache& cache, gpu::device on, const st
 
 }
 
+stock::text graphics::pictures_full_key ( const stock::text& path, const stock::text& root ) {
+
+	return stock::text ( stock::writer ( ).add ( PICTURES_FULL_KEY ).add ( stock::path_join ( root, path ) ).get ( ) );
+
+}
+
+stock::text graphics::pictures_file ( const stock::text& full_key ) {
+
+	int32_t front = stock::length ( PICTURES_FULL_KEY );
+
+	return full_key.part ( front, full_key.size ( ) - front );
+
+}
+
 int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root ) {
 
 	if ( cache.named_root != root ) {
@@ -66,8 +80,8 @@ int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const s
 
 	cache.resolved++;
 
-	stock::text whole = stock::path_join ( root, path );
-	stock::text key = stock::text ( stock::writer ( ).add ( "full:" ).add ( whole ).get ( ) );
+	stock::text key = pictures_full_key ( path, root );
+	stock::text whole = pictures_file ( key );
 	int32_t at = pictures_known ( cache, key );
 
 	if ( at < 0 ) {
@@ -188,8 +202,8 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 
 	for ( picture_slot& slot : cache.slots ) {
 
-		bool full = slot.path.starts ( "full:" );
-		stock::text key = full ? slot.path.part ( 5, slot.path.size ( ) - 5 ) : slot.path;
+		bool full = slot.path.starts ( PICTURES_FULL_KEY );
+		stock::text key = full ? pictures_file ( slot.path ) : slot.path;
 		stock::text file;
 		stock::text part;
 
@@ -269,10 +283,10 @@ void graphics::pictures_follow ( picture_cache& cache, gpu::device on ) {
 
 		picture_slot& slot = cache.slots [ i ];
 
-		if ( !slot.path.starts ( "full:" ) )
+		if ( !slot.path.starts ( PICTURES_FULL_KEY ) )
 			continue;
 
-		stock::text whole = slot.path.part ( 5, slot.path.size ( ) - 5 );
+		stock::text whole = pictures_file ( slot.path );
 		content::held_state held = content::holding_state ( whole );
 
 		if ( held == content::held_state::READY && !slot.failed )

@@ -28,6 +28,7 @@
 #include "play/morphs/morphs.h"
 #include "play/stepping/stepping.h"
 #include "play/glowing/glowing.h"
+#include "play/graining/graining.h"
 #include "play/lineup/lineup.h"
 #include "play/break_looks/break_looks.h"
 #include "play/drape_looks/drape_looks.h"
@@ -176,6 +177,17 @@ void play::drawing_shapes ( world::system_context& context ) {
 						output->picture ( output->given, kept.cells [ c ] );
 
 					break;
+
+				case lineup_way::GRAINS: {
+
+					code::module_picture field;
+
+					if ( output->picture && graining_picture ( in, item.one, item.placed, frame, field ) )
+						output->picture ( output->given, field );
+
+					break;
+
+				}
 
 				default:
 
@@ -338,7 +350,7 @@ graphics::flat_light play::drawing_light_2d ( const world::world& in, world::ent
 
 int32_t play::drawing_rank ( const drawing_item& item ) {
 
-	return item.tiles ? 1 : item.sprite ? 2 : 0;
+	return item.tiles ? LINEUP_TILES : item.sprite ? LINEUP_SPRITE : item.grains ? LINEUP_GRAINS : 0;
 
 }
 

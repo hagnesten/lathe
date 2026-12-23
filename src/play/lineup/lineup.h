@@ -9,9 +9,10 @@
 #include "graphics/sheaves/sheaves.h"
 #include "play/drawing/drawing.h"
 
-#define LINEUP_KINDS 3
+#define LINEUP_KINDS 4
 #define LINEUP_TILES 1
 #define LINEUP_SPRITE 2
+#define LINEUP_GRAINS 3
 #define LINEUP_NAMELESS -1
 #define LINEUP_SHIFT_MOST 8192.0f
 #define LINEUP_ZOOM_MOST 4.0f
@@ -62,6 +63,7 @@ namespace play {
 
 		SHAPES,
 		TILES,
+		GRAINS,
 		BENT,
 		SPRITES
 

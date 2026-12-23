@@ -24,6 +24,7 @@
 #define TYPES_ASSET_TABLE 15
 #define TYPES_ASSET_DATA 16
 #define TYPES_ASSET_TILES 17
+#define TYPES_ASSET_GRAINS 18
 #define TYPES_ASSET_FILM 20
 #define TYPES_ASSET_CODE 22
 #define TYPES_ASSET_KINDS 23
@@ -432,6 +433,8 @@ namespace world {
 		int32_t jolt = TYPES_NONE;
 		int32_t glow_2d = TYPES_NONE;
 		int32_t flood_2d = TYPES_NONE;
+		int32_t grains_2d = TYPES_NONE;
+		int32_t pour_2d = TYPES_NONE;
 
 	};
 

@@ -23,6 +23,7 @@
 #define PICTURES_BYTES_A_FRAME 540800
 #define PICTURES_CORES_LEFT 2
 #define PICTURES_FULL_SIDE 8192
+#define PICTURES_FULL_KEY "full:"
 
 namespace graphics {
 
@@ -101,6 +102,10 @@ namespace graphics {
 	typedef bool ( *picture_maker ) ( int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
 
 	int32_t pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path );
+
+	stock::text pictures_full_key ( const stock::text& path, const stock::text& root );
+
+	stock::text pictures_file ( const stock::text& full_key );
 
 	int32_t pictures_named ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root );
 

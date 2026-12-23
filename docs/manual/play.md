@@ -181,7 +181,7 @@ A `flood_2d` lets light spread through the whole view with no baking: things tha
 | `pixels` | 2 | the light is worked out once for this many view pixels each way, 1 to 16; more is faster and softer |
 | `bounces` | 2 | 1: the light of `light_2d` lights comes back once from what it falls on; 2: glowing things' light does too, and the lights' once more. 2 costs nearly twice as much |
 
-A `glow_2d` beside a `shape_2d`, `sprite_2d` or `tile_map_2d` makes it part of that light:
+A `glow_2d` beside a `shape_2d`, `sprite_2d`, `tile_map_2d` or `grains_2d` makes it part of that light:
 
 | Field | Default | Meaning |
 | --- | --- | --- |
