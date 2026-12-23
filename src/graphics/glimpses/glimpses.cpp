@@ -37,7 +37,7 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 	sound::clip heard;
 	stock::list < uint8_t > bytes;
 	content::asset_kind kind = content::kinds_of ( path );
-	bool flat = false;
+	vista view;
 	bool pressed = kind == content::asset_kind::SOUND && !stock::equal_folded ( stock::path_extension ( path ).get ( ), "wav" );
 
 	if ( !content::mounting_fits ( path, pressed ? GLIMPSES_PRESSED_MOST : GLIMPSES_FILE_MOST, "a file drawn small", why ) )
@@ -55,7 +55,7 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 
 	} else if ( dioramas_is ( path ) ) {
 
-		if ( dioramas_read ( path, made, flat, why ) && glimpses_model ( made, side, out, flat ) )
+		if ( dioramas_read ( path, made, view, why ) && glimpses_model ( made, side, out, view ) )
 			return true;
 
 	} else if ( models::material_is ( path ) ? glimpses_material ( path, made, why ) : models::model_load ( path, made, why ) ) {
@@ -72,21 +72,29 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 
 }
 
-bool graphics::glimpses_model ( const models::model& of, int32_t side, image::picture& out, bool flat ) {
+bool graphics::glimpses_model ( const models::model& of, int32_t side, image::picture& out, const vista& view ) {
 
 	stock::list < image::picture > shown;
-	stock::list < still_point > points;
+	stock::list < vista_corner > points;
 	glimpse_sheet sheet;
 	stock::text why;
+	bool seated = view.way == vista_way::SEAT || view.way == vista_way::LEVEL;
 
-	if ( side <= 0 || !models::model_valid ( of, why ) || !glimpses_points ( of, side * GLIMPSES_FINER, points, flat ) )
+	if ( side <= 0 || !models::model_valid ( of, why ) || !glimpses_points ( of, side * GLIMPSES_FINER, view, points ) )
 		return false;
 
 	glimpses_open ( of, shown );
 	sheet.side = side * GLIMPSES_FINER;
-	sheet.flat = flat;
+	sheet.flat = view.way == vista_way::FACING || view.way == vista_way::LEVEL;
+	sheet.deep = view.way == vista_way::SEAT && view.seat.height <= 0.0f;
+	sheet.bottom = sheet.side;
+	sheet.toward = view.toward;
+	sheet.key = view.key;
 	sheet.colors.fill ( sheet.side * sheet.side * 4, 0.0f );
 	sheet.depths.fill ( sheet.side * sheet.side, -stock::float_most );
+
+	if ( seated )
+		glimpses_behind ( view, sheet );
 
 	for ( int32_t clear = 0; clear < 2; clear++ ) {
 
@@ -94,7 +102,7 @@ bool graphics::glimpses_model ( const models::model& of, int32_t side, image::pi
 
 			glimpse_look look;
 
-			if ( ( !flat && part.color [ 3 ] < 1.0f ) != ( clear == 1 ) )
+			if ( ( !sheet.flat && part.color [ 3 ] < 1.0f ) != ( clear == 1 ) )
 				continue;
 
 			look.part = &part;
@@ -103,9 +111,29 @@ bool graphics::glimpses_model ( const models::model& of, int32_t side, image::pi
 
 			for ( int32_t i = part.first_index; i + 2 < part.first_index + part.index_count; i += 3 ) {
 
-				const still_point* const corners [ 3 ] = { &points [ static_cast < int32_t > ( of.indices [ i ] ) ], &points [ static_cast < int32_t > ( of.indices [ i + 1 ] ) ], &points [ static_cast < int32_t > ( of.indices [ i + 2 ] ) ] };
+				const vista_corner* const corners [ 3 ] = { &points [ static_cast < int32_t > ( of.indices [ i ] ) ], &points [ static_cast < int32_t > ( of.indices [ i + 1 ] ) ], &points [ static_cast < int32_t > ( of.indices [ i + 2 ] ) ] };
 
-				glimpses_triangle ( corners, look, sheet );
+				if ( !seated ) {
+
+					glimpses_triangle ( corners, look, sheet );
+
+					continue;
+
+				}
+
+				vista_corner cut [ VISTAS_CORNERS_MOST ];
+				int32_t count = vistas_cut ( view, corners, cut );
+
+				for ( int32_t k = 0; k < count; k++ )
+					vistas_project ( view, sheet.side, cut [ k ] );
+
+				for ( int32_t k = 1; k + 1 < count; k++ ) {
+
+					const vista_corner* const fan [ 3 ] = { &cut [ 0 ], &cut [ k ], &cut [ k + 1 ] };
+
+					glimpses_triangle ( fan, look, sheet );
+
+				}
 
 			}
 
@@ -119,11 +147,9 @@ bool graphics::glimpses_model ( const models::model& of, int32_t side, image::pi
 
 bool graphics::glimpses_material ( const stock::text& path, models::model& out, stock::text& why ) {
 
-	const int32_t taken [ 2 ] = { 0, 3 };
-	models::material look;
-	stock::list < stock::text > files;
 	stock::text root;
 	stock::text relative;
+	float placing [ 4 ];
 
 	if ( !content::serving_root ( stock::path_normalize ( path ), root ) || !stock::path_relative_to ( stock::path_normalize ( path ), root, relative ) ) {
 
@@ -132,14 +158,29 @@ bool graphics::glimpses_material ( const stock::text& path, models::model& out, 
 
 	}
 
+	glimpses_ball ( out );
+
+	if ( !glimpses_dress ( root, relative, out, out.parts [ 0 ], placing, why ) )
+		return false;
+
+	for ( models::model_vertex& one : out.vertices )
+		for ( int32_t k = 0; k < 2; k++ )
+			one.uv [ k ] = one.uv [ k ] * placing [ k ] + placing [ k + 2 ];
+
+	return true;
+
+}
+
+bool graphics::glimpses_dress ( const stock::text& root, const stock::text& relative, models::model& out, models::model_part& part, float* placing, stock::text& why ) {
+
+	const int32_t taken [ 2 ] = { 0, 3 };
+	models::material look;
+	stock::list < stock::text > files;
+
 	if ( !models::material_load ( root, relative, look, files, why ) )
 		return false;
 
-	glimpses_ball ( out );
-
-	models::model_part& part = out.parts [ 0 ];
-
-	part.color [ 3 ] = look.color [ 3 ];
+	part.color [ 3 ] = look.blend == models::material_blend::SOLID ? 1.0f : look.color [ 3 ];
 
 	for ( int32_t k = 0; k < 3; k++ ) {
 
@@ -151,17 +192,13 @@ bool graphics::glimpses_material ( const stock::text& path, models::model& out, 
 	part.metal = look.metal;
 	part.cutout = look.cutout;
 
-	if ( look.blend == models::material_blend::SOLID )
-		part.color [ 3 ] = 1.0f;
-
-	for ( models::model_vertex& one : out.vertices )
-		for ( int32_t k = 0; k < 2; k++ )
-			one.uv [ k ] = one.uv [ k ] * look.tiling [ k ] + look.offset [ k ];
-
 	for ( int32_t k = 0; k < 2; k++ ) {
 
 		models::model_image one;
 		stock::text problem;
+
+		placing [ k ] = look.tiling [ k ];
+		placing [ k + 2 ] = look.offset [ k ];
 
 		if ( look.pictures [ taken [ k ] ].empty ( ) || content::mounting_load ( stock::path_join ( root, look.pictures [ taken [ k ] ] ), one.bytes, &problem ) != os::file_error::NONE )
 			continue;
@@ -381,9 +418,48 @@ void graphics::glimpses_open ( const models::model& of, stock::list < image::pic
 
 }
 
-bool graphics::glimpses_points ( const models::model& of, int32_t side, stock::list < still_point >& out, bool flat ) {
+bool graphics::glimpses_points ( const models::model& of, int32_t side, const vista& view, stock::list < vista_corner >& out ) {
 
-	const stock::vector3 toward = flat ? stock::vector3 { 0.0f, 0.0f, 1.0f } : stock::normalize ( stock::vector3 { 0.55f, 0.42f, 0.75f } );
+	if ( view.way == vista_way::AROUND || view.way == vista_way::FACING )
+		return glimpses_fit ( of, side, view, out );
+
+	for ( const models::model_vertex& vertex : of.vertices ) {
+
+		vista_corner one;
+
+		one.at = vistas_seen ( view, stock::vector3 { vertex.position [ 0 ], vertex.position [ 1 ], vertex.position [ 2 ] } );
+		one.normal = { vertex.normal [ 0 ], vertex.normal [ 1 ], vertex.normal [ 2 ] };
+		one.uv [ 0 ] = vertex.uv [ 0 ];
+		one.uv [ 1 ] = vertex.uv [ 1 ];
+		out.push ( one );
+
+	}
+
+	return true;
+
+}
+
+void graphics::glimpses_behind ( const vista& view, glimpse_sheet& into ) {
+
+	int32_t rows = into.side * VISTAS_DOWN / VISTAS_ACROSS;
+
+	into.top = ( into.side - rows ) / 2;
+	into.bottom = into.top + rows;
+
+	for ( int32_t y = into.top; y < into.bottom; y++ ) {
+
+		float down = 1.0f - 2.0f * ( static_cast < float > ( y - into.top ) + 0.5f ) / static_cast < float > ( rows );
+
+		for ( int32_t x = 0; x < into.side; x++ )
+			vistas_behind ( view, 2.0f * ( static_cast < float > ( x ) + 0.5f ) / static_cast < float > ( into.side ) - 1.0f, down, into.colors.data ( ) + ( y * into.side + x ) * 4 );
+
+	}
+
+}
+
+bool graphics::glimpses_fit ( const models::model& of, int32_t side, const vista& view, stock::list < vista_corner >& out ) {
+
+	const stock::vector3 toward = view.way == vista_way::FACING ? stock::vector3 { 0.0f, 0.0f, 1.0f } : stock::normalize ( view.toward );
 	const stock::vector3 right = stock::normalize ( stock::cross ( stock::vector3 { 0.0f, 1.0f, 0.0f }, toward ) );
 	const stock::vector3 up = stock::cross ( toward, right );
 	float low [ 2 ] = { stock::float_most, stock::float_most };
@@ -391,7 +467,7 @@ bool graphics::glimpses_points ( const models::model& of, int32_t side, stock::l
 
 	for ( const models::model_vertex& vertex : of.vertices ) {
 
-		still_point one;
+		vista_corner one;
 		stock::vector3 at = { vertex.position [ 0 ], vertex.position [ 1 ], vertex.position [ 2 ] };
 
 		one.at = { stock::dot ( at, right ), stock::dot ( at, up ), stock::dot ( at, toward ) };
@@ -424,14 +500,14 @@ bool graphics::glimpses_points ( const models::model& of, int32_t side, stock::l
 	float scale = static_cast < float > ( side ) * GLIMPSES_EDGE / size;
 	float half = static_cast < float > ( side ) * 0.5f;
 
-	for ( still_point& one : out )
+	for ( vista_corner& one : out )
 		one.at = { half + ( one.at.x - low [ 0 ] * 0.5f - high [ 0 ] * 0.5f ) * scale, half - ( one.at.y - low [ 1 ] * 0.5f - high [ 1 ] * 0.5f ) * scale, one.at.z * scale };
 
 	return true;
 
 }
 
-void graphics::glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], const glimpse_look& look, glimpse_sheet& into ) {
+void graphics::glimpses_triangle ( const vista_corner* const ( &corners ) [ 3 ], const glimpse_look& look, glimpse_sheet& into ) {
 
 	const stock::vector3& a = corners [ 0 ]->at;
 	const stock::vector3& b = corners [ 1 ]->at;
@@ -443,11 +519,11 @@ void graphics::glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], 
 		return;
 
 	int32_t first_x = static_cast < int32_t > ( stock::clamp ( stock::min ( a.x, stock::min ( b.x, c.x ) ), 0.0f, most ) );
-	int32_t first_y = static_cast < int32_t > ( stock::clamp ( stock::min ( a.y, stock::min ( b.y, c.y ) ), 0.0f, most ) );
+	int32_t first_y = stock::max ( static_cast < int32_t > ( stock::clamp ( stock::min ( a.y, stock::min ( b.y, c.y ) ), 0.0f, most ) ), into.top );
 	int32_t last_x = static_cast < int32_t > ( stock::clamp ( stock::max ( a.x, stock::max ( b.x, c.x ) ), 0.0f, most ) );
-	int32_t last_y = static_cast < int32_t > ( stock::clamp ( stock::max ( a.y, stock::max ( b.y, c.y ) ), 0.0f, most ) );
+	int32_t last_y = stock::min ( static_cast < int32_t > ( stock::clamp ( stock::max ( a.y, stock::max ( b.y, c.y ) ), 0.0f, most ) ), into.bottom - 1 );
 
-	into.work += static_cast < int64_t > ( last_x - first_x + 1 ) * ( last_y - first_y + 1 );
+	into.work += static_cast < int64_t > ( last_x - first_x + 1 ) * stock::max ( last_y - first_y + 1, 0 );
 
 	if ( into.work > GLIMPSES_WORK_MOST )
 		return;
@@ -467,7 +543,15 @@ void graphics::glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], 
 			if ( !( u >= 0.0f && v >= 0.0f && w >= 0.0f ) || !( depth > into.depths [ at ] ) )
 				continue;
 
-			still_point here;
+			vista_corner here;
+
+			if ( into.deep ) {
+
+				u /= depth;
+				v /= depth;
+				w /= depth;
+
+			}
 
 			here.at.z = depth;
 			here.normal = corners [ 0 ]->normal * u + corners [ 1 ]->normal * v + corners [ 2 ]->normal * w;
@@ -486,7 +570,7 @@ void graphics::glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], 
 				glimpses_flat ( color, stock::clamp ( color [ 3 ], 0.0f, 1.0f ), into.colors.data ( ) + at * 4 );
 
 			} else
-				glimpses_pixel ( here, look, into.colors.data ( ) + at * 4, into.depths [ at ] );
+				glimpses_pixel ( here, look, into, into.colors.data ( ) + at * 4, into.depths [ at ] );
 
 		}
 
@@ -494,10 +578,10 @@ void graphics::glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], 
 
 }
 
-void graphics::glimpses_pixel ( const still_point& at, const glimpse_look& look, float* under, float& depth ) {
+void graphics::glimpses_pixel ( const vista_corner& at, const glimpse_look& look, const glimpse_sheet& on, float* under, float& depth ) {
 
-	const stock::vector3 toward = stock::normalize ( stock::vector3 { 0.55f, 0.42f, 0.75f } );
-	const stock::vector3 key = stock::normalize ( stock::vector3 { -0.25f, 0.8f, 0.55f } );
+	const stock::vector3 toward = stock::normalize ( on.toward );
+	const stock::vector3 key = stock::normalize ( on.key );
 	float color [ 4 ];
 	float glow [ 4 ];
 	float lit [ 3 ];

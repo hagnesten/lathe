@@ -14,6 +14,8 @@ namespace tests {
 
 	void dioramas_draw_sprites_and_models ( check& report );
 
+	void dioramas_draw_scenes_through_their_camera ( check& report );
+
 	void dioramas_survive_damage ( check& report );
 
 	void dioramas_tests ( suite& into );

@@ -5,6 +5,7 @@
 #include "stock/math/vectors/vectors.h"
 #include "stock/strings/text/text.h"
 #include "fonts/raster/coverage/coverage.h"
+#include "graphics/vistas/vistas.h"
 #include "image/picture/picture.h"
 #include "models/model/model.h"
 #include "sound/sources/clip/clip.h"
@@ -30,17 +31,14 @@ namespace graphics {
 
 		int32_t side = 0;
 		int64_t work = 0;
+		int32_t top = 0;
+		int32_t bottom = 0;
 		bool flat = false;
+		bool deep = false;
+		stock::vector3 toward = VISTAS_TOWARD;
+		stock::vector3 key = VISTAS_KEY;
 		stock::list < float > colors;
 		stock::list < float > depths;
-
-	};
-
-	struct still_point {
-
-		stock::vector3 at;
-		stock::vector3 normal;
-		float uv [ 2 ] = { 0.0f, 0.0f };
 
 	};
 
@@ -56,9 +54,11 @@ namespace graphics {
 
 	bool glimpses_make ( const stock::text& path, int32_t side, image::picture& out, stock::text& why );
 
-	bool glimpses_model ( const models::model& of, int32_t side, image::picture& out, bool flat = false );
+	bool glimpses_model ( const models::model& of, int32_t side, image::picture& out, const vista& view = vista ( ) );
 
 	bool glimpses_material ( const stock::text& path, models::model& out, stock::text& why );
+
+	bool glimpses_dress ( const stock::text& root, const stock::text& relative, models::model& out, models::model_part& part, float* placing, stock::text& why );
 
 	float glimpses_light ( float shown );
 
@@ -72,11 +72,15 @@ namespace graphics {
 
 	void glimpses_open ( const models::model& of, stock::list < image::picture >& out );
 
-	bool glimpses_points ( const models::model& of, int32_t side, stock::list < still_point >& out, bool flat = false );
+	bool glimpses_points ( const models::model& of, int32_t side, const vista& view, stock::list < vista_corner >& out );
 
-	void glimpses_triangle ( const still_point* const ( &corners ) [ 3 ], const glimpse_look& look, glimpse_sheet& into );
+	bool glimpses_fit ( const models::model& of, int32_t side, const vista& view, stock::list < vista_corner >& out );
 
-	void glimpses_pixel ( const still_point& at, const glimpse_look& look, float* under, float& depth );
+	void glimpses_behind ( const vista& view, glimpse_sheet& into );
+
+	void glimpses_triangle ( const vista_corner* const ( &corners ) [ 3 ], const glimpse_look& look, glimpse_sheet& into );
+
+	void glimpses_pixel ( const vista_corner& at, const glimpse_look& look, const glimpse_sheet& on, float* under, float& depth );
 
 	void glimpses_flat ( const float* color, float cover, float* under );
 

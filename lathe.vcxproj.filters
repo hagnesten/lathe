@@ -1819,6 +1819,9 @@
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\vistas">
+      <UniqueIdentifier>{77D43FD1-A0A8-FBFC-BAFA-37354079EC58}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\wind">
       <UniqueIdentifier>{E6A7ACA4-8190-9767-1F2F-9EAC060A7F12}</UniqueIdentifier>
     </Filter>
@@ -9369,6 +9372,9 @@
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\vistas\vistas.cpp">
+      <Filter>src\graphics\vistas</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\wind\wind.cpp">
       <Filter>src\graphics\wind</Filter>
     </ClCompile>
@@ -16522,6 +16528,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\vistas\vistas.h">
+      <Filter>src\graphics\vistas</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\wind\wind.h">
       <Filter>src\graphics\wind</Filter>

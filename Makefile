@@ -570,6 +570,7 @@ SOURCES = \
 	src/graphics/traced/settling/settling.cpp \
 	src/graphics/traced/sources/sources.cpp \
 	src/graphics/turning/turning.cpp \
+	src/graphics/vistas/vistas.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
 	src/gui/game/controls/controls.cpp \
@@ -2984,6 +2985,7 @@ HEADERS = \
 	src/graphics/traced/settling/settling.h \
 	src/graphics/traced/sources/sources.h \
 	src/graphics/turning/turning.h \
+	src/graphics/vistas/vistas.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
 	src/gui/game/controls/controls.h \
