@@ -15,6 +15,8 @@ namespace tests {
 
 	void values_are_read_before_they_change ( check& report );
 
+	void addresses_take_two_registers_and_an_offset ( check& report );
+
 	void operands_tests ( suite& into );
 
 }

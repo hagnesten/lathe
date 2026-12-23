@@ -133,9 +133,63 @@ void tests::values_are_read_before_they_change ( check& report ) {
 
 }
 
+void tests::addresses_take_two_registers_and_an_offset ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		struct item { int a; int b [ 3 ]; };
+		struct table { long long head; item* items; int counts [ 8 ]; };
+		extern "C" int field ( const item* a, long long i ) { return a [ i ].b [ 1 ]; }
+		extern "C" int inner ( const table* t, long long i ) { return t->counts [ i ]; }
+		extern "C" int both ( const table* t, long long i, long long k ) { return t->items [ i ].b [ k ]; }
+		extern "C" int far ( const char* a, long long i ) { return a [ 2147483600 + i + 100 ]; }
+		struct wide { long long a [ 5 ]; int b; };
+		extern "C" void copied ( wide* to, const wide* from ) { *to = *from; }
+		extern "C" void cleared ( wide* to ) { *to = wide ( ); }
+	)", program, report ) ) {
+
+		int32_t ( *field ) ( const int32_t*, int64_t ) = reinterpret_cast < int32_t ( * ) ( const int32_t*, int64_t ) > ( back_function ( program, "field" ) );
+		int32_t ( *inner ) ( const int64_t*, int64_t ) = reinterpret_cast < int32_t ( * ) ( const int64_t*, int64_t ) > ( back_function ( program, "inner" ) );
+		int32_t ( *both ) ( const int64_t*, int64_t, int64_t ) = reinterpret_cast < int32_t ( * ) ( const int64_t*, int64_t, int64_t ) > ( back_function ( program, "both" ) );
+		int32_t ( *far ) ( const char*, int64_t ) = reinterpret_cast < int32_t ( * ) ( const char*, int64_t ) > ( back_function ( program, "far" ) );
+		void ( *copied ) ( int64_t*, const int64_t* ) = reinterpret_cast < void ( * ) ( int64_t*, const int64_t* ) > ( back_function ( program, "copied" ) );
+		void ( *cleared ) ( int64_t* ) = reinterpret_cast < void ( * ) ( int64_t* ) > ( back_function ( program, "cleared" ) );
+		int32_t items [ 12 ];
+		int64_t table [ 6 ] = { 0, reinterpret_cast < int64_t > ( items ), 1, 2, 3, 4 };
+		int64_t from [ 6 ] = { 11, 12, 13, 14, 15, 16 };
+		int64_t to [ 7 ] = { 0, 0, 0, 0, 0, 0, 77 };
+
+		for ( int32_t i = 0; i < 12; i++ )
+			items [ i ] = i * i;
+
+		report.same ( field ( items, 2 ), 100, "the tenth number is 100" );
+		report.same ( inner ( table, 4 ), 3, "the fifth count is the lower half of 3" );
+		report.same ( both ( table, 1, 2 ), 49, "item 1 starts at 4, its b at 5" );
+		report.same ( far ( "abc" - 2147483700ll, 1 ), 98, "an offset over 32 bits is a value of its own" );
+		copied ( to, from );
+		report.expect ( to [ 0 ] == 11 && to [ 1 ] == 12 && to [ 2 ] == 13 && to [ 3 ] == 14 && to [ 4 ] == 15 && to [ 5 ] == 16 && to [ 6 ] == 77, "48 bytes are copied" );
+		cleared ( to );
+		report.expect ( to [ 0 ] == 0 && to [ 2 ] == 0 && to [ 4 ] == 0 && to [ 5 ] == 0 && to [ 6 ] == 77, "and cleared" );
+		report.same ( operands_count ( program, "copied", code::machine_op::MOVUPS ), 6, "three reads and three writes of 16 bytes" );
+
+		const char* names [ ] = { "field", "inner" };
+
+		for ( const char* name : names )
+			report.same ( operands_count ( program, name, code::machine_op::LEA ), 0, name );
+
+		report.same ( operands_count ( program, "both", code::machine_op::LEA ), 1, "three registers are one too many" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::operands_tests ( suite& into ) {
 
 	into.add ( "values_are_read_where_they_are_used", values_are_read_where_they_are_used );
 	into.add ( "values_are_read_before_they_change", values_are_read_before_they_change );
+	into.add ( "addresses_take_two_registers_and_an_offset", addresses_take_two_registers_and_an_offset );
 
 }

@@ -4,6 +4,7 @@
 #include "code/compile/back/machine/machine.h"
 
 #define SELECT_MOST_MOVED 128
+#define SELECT_MOST_MOVED_WIDE 256
 
 namespace code {
 
@@ -43,11 +44,11 @@ namespace code {
 
 	bool select_is_place ( ir_op op );
 
-	void select_arguments ( select_state& s );
 	int32_t select_from_memory ( const ir_function& from, const ir_instruction& one );
 
 	void select_loads ( select_state& s );
 
+	void select_arguments ( select_state& s );
 
 	void select_rest ( select_state& s, const machine_places& named );
 
@@ -57,9 +58,9 @@ namespace code {
 
 	machine_operand select_memory ( select_state& s, int32_t address, uint8_t size );
 
-	int32_t select_constant_symbol ( select_state& s, const uint8_t* bytes, int32_t size, int32_t align );
 	machine_operand select_constant ( select_state& s, const ir_instruction& one );
 
+	int32_t select_constant_symbol ( select_state& s, const uint8_t* bytes, int32_t size, int32_t align );
 
 	machine_instruction& select_emit ( select_state& s, machine_op op, uint8_t size, const machine_operand& a, const machine_operand& b );
 
@@ -81,6 +82,10 @@ namespace code {
 
 	void select_lanes ( select_state& s, int32_t value );
 
+	int64_t select_most_moved ( const select_state& s );
+
+	uint8_t select_chunk ( const select_state& s, int64_t left );
+
 	void select_copy_memory ( select_state& s, const ir_instruction& one );
 
 	void select_zero_memory ( select_state& s, const ir_instruction& one );
@@ -91,7 +96,11 @@ namespace code {
 
 	bool select_is_scale ( const ir_function& from, const ir_instruction& one );
 
+	bool select_is_offset ( const ir_instruction& one );
+
 	void select_addresses ( select_state& s );
+
+	void select_fold_address ( select_state& s, stock::list < int32_t >& wanted, int32_t address, int64_t offset, bool indexed );
 
 	bool select_is_compare_folded ( select_state& s, int32_t branch_value );
 

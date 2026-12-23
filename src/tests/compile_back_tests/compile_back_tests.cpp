@@ -543,8 +543,8 @@ void tests::generated_code_keeps_floats_and_saved_registers_across_calls ( check
 	const char* letters =
 		"inline float clamp ( float v, float low, float high ) { return v < low ? low : v > high ? high : v; }\n"
 		"float spread ( float a, float b, float c, float d ) { float x = clamp ( a, -1.0f, 1.0f ); float y = clamp ( b, -1.0f, 1.0f ); float z = clamp ( c, -1.0f, 1.0f ); float w = clamp ( d, -1.0f, 1.0f ); return x * 1000.0f + y * 100.0f + z * 10.0f + w; }\n"
-		"struct block { int values [ 64 ] = { }; };\n"
-		"int copies ( const block& from, int n ) { block a = from; block b = a; int total = n; for ( int i = 0; i < 64; i++ ) total += a.values [ i ] + b.values [ i ]; return total; }\n";
+		"struct block { int values [ 80 ] = { }; };\n"
+		"int copies ( const block& from, int n ) { block a = from; block b = a; int total = n; for ( int i = 0; i < 80; i++ ) total += a.values [ i ] + b.values [ i ]; return total; }\n";
 	back_program program;
 
 	if ( back_build ( letters, program, report ) ) {
@@ -554,11 +554,11 @@ void tests::generated_code_keeps_floats_and_saved_registers_across_calls ( check
 
 		four_floats spread = reinterpret_cast < four_floats > ( back_function ( program, "spread(float,float,float,float)" ) );
 		block_int copies = reinterpret_cast < block_int > ( back_function ( program, "copies(const block&,int)" ) );
-		int32_t values [ 64 ];
+		int32_t values [ 80 ];
 		int32_t total = 7;
 		bool saved = false;
 
-		for ( int32_t i = 0; i < 64; i++ ) {
+		for ( int32_t i = 0; i < 80; i++ ) {
 
 			values [ i ] = i * 3 - 50;
 			total += 2 * values [ i ];
