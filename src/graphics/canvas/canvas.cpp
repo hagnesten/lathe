@@ -1564,7 +1564,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		paint.meshes.finer = stock::log2 ( static_cast < float > ( target.width ) / static_cast < float > ( target.lit_width ) );
 		texels_snap ( request.view.view_projection, light.origin, request.view.items, request.view.looks );
 
-		fine = materials_upload ( paint.meshes, list ) && skies_air ( paint.meshes, list, light ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shelves_draw ( paint.meshes, list, light, request.view.view_projection, request.view.eye, static_cast < float > ( target.lit_height ), request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && surrounds_draw ( paint.meshes, list, request.view );
+		fine = materials_upload ( paint.meshes, list ) && skies_air ( paint.meshes, list, light ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && ( paint.still || canvas_scene_shadows ( paint, list, request.view, target ) );
 
 		if ( fine && !request.view.looks.empty ( ) && ( !meshes_samples ( paint.meshes, 1 ) || !texels_pass ( paint.texels, paint.meshes, list, request.view.view_projection, request.view.eye, light, request.view.items, request.view.looks ) ) ) {
 
@@ -1576,14 +1576,14 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( !fine )
 			break;
 
-		steady_eye* steady = request.view.post.anti_aliasing == POST_TEMPORAL ? canvas_steady ( paint, request.view.camera, target.lit_width, target.lit_height ) : nullptr;
+		steady_eye* steady = !paint.still && request.view.post.anti_aliasing == POST_TEMPORAL ? canvas_steady ( paint, request.view.camera, target.lit_width, target.lit_height ) : nullptr;
 		float shifted [ 16 ];
 
 		if ( steady )
 			steadying_shift ( *steady, target.width, target.height, request.view.view_projection, shifted );
 
 		const float* seen = steady ? shifted : request.view.view_projection;
-
+		gpu::texture traced;
 		bool lensed = !paint.still && lensing_wanted ( request.view.post.focus );
 
 		if ( !lensed && target.lensed.value ) {
@@ -1593,12 +1593,14 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		if ( lensed )
+		if ( paint.still )
+			fine = canvas_scene_traced ( paint, list, request.view, target, traced );
+		else if ( lensed )
 			fine = canvas_scene_lensed ( paint, list, request.view, target );
 		else
 			fine = canvas_scene_light ( paint, list, request.view, target, seen );
 
-		if ( fine && s == probed )
+		if ( fine && s == probed && !paint.still )
 			fine = probing_copy ( paint.on, list, target.light, target.width, target.height, ( paint.probe.x - request.place [ 0 ] ) / request.size [ 0 ], ( paint.probe.y - request.place [ 1 ] ) / request.size [ 1 ], paint.probe );
 
 		if ( fine && steady ) {
@@ -1618,10 +1620,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		gpu::texture lit = steady ? steady->pictures [ steady->now ] : lensed ? target.lensed : target.light;
-
-		if ( fine && paint.still )
-			fine = developing_take ( *paint.still, paint.on, list, request.view, paint.content_root, target.width, target.height, lit );
+		gpu::texture lit = paint.still ? traced : steady ? steady->pictures [ steady->now ] : lensed ? target.lensed : target.light;
 
 		if ( fine && !lensed && request.view.post.focus.scale > 0.0f && target.creases.width > 0 ) {
 
@@ -1655,6 +1654,21 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	}
 
 	return fine;
+
+}
+
+bool graphics::canvas_scene_shadows ( canvas& paint, gpu::commands list, scene_view& view, const scene_target& target ) {
+
+	const mesh_item* items = view.items.data ( );
+	int32_t count = view.items.count ( );
+
+	return shadows_pass ( paint.meshes, list, view.light, view.standing, items, count ) && shelves_draw ( paint.meshes, list, view.light, view.view_projection, view.eye, static_cast < float > ( target.lit_height ), view.standing, items, count ) && surrounds_draw ( paint.meshes, list, view );
+
+}
+
+bool graphics::canvas_scene_traced ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, gpu::texture& light ) {
+
+	return ( !canvas_scene_nearby ( view ) || canvas_scene_surfaces ( paint, list, view, target, view.view_projection ) ) && canvas_scene_movers ( paint, list, view, view.view_projection, target ) && developing_take ( *paint.still, paint.on, list, view, paint.content_root, target.width, target.height, light );
 
 }
 

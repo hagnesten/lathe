@@ -313,6 +313,9 @@ namespace graphics {
 
 	bool canvas_scene_held ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target );
 
+	bool canvas_scene_shadows ( canvas& paint, gpu::commands list, scene_view& view, const scene_target& target );
+
+	bool canvas_scene_traced ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, gpu::texture& light );
 	bool canvas_scene_soften ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 
 	bool canvas_clouds_start ( canvas& paint );
