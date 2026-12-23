@@ -31,7 +31,7 @@ void graphics::materials_values ( const models::material& look, material_values&
 	out.surface [ 0 ] = look.metal;
 	out.surface [ 1 ] = look.rough;
 	out.surface [ 2 ] = look.pictures [ 1 ].empty ( ) ? 0.0f : look.bump_scale;
-	out.surface [ 3 ] = look.cutout;
+	out.surface [ 3 ] = look.blend == models::material_blend::SOLID && look.cutout <= 0.0f ? MESH_CUT_SOLID : look.cutout;
 
 	for ( int32_t i = 0; i < 3; i++ )
 		out.glow [ i ] = glow [ i ] * look.glow_strength;

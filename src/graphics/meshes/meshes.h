@@ -92,6 +92,7 @@
 #define MESH_BLEND_OPAQUE 0
 #define MESH_BLEND_ALPHA 1
 #define MESH_BLEND_ADD 2
+#define MESH_CUT_SOLID -1.0f
 #define MESH_DOT_SIDE 32
 #define MESH_SHADOW_SETS_MOST 128
 #define MESH_FILES_MOST 256
@@ -476,6 +477,8 @@ namespace graphics {
 	int32_t meshes_file_find ( const mesh_drawer& drawer, stock::name path );
 
 	bool meshes_files_upload ( mesh_drawer& drawer, gpu::commands list );
+
+	float meshes_cut ( const mesh_item& of, float cutout );
 
 	mesh_instance meshes_instance ( const mesh_item& from );
 

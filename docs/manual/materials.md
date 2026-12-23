@@ -38,7 +38,7 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `edges` | `repeat` | `clamp` holds the pictures' last pixels past their edges, so a cut-out blade of grass has no line across its top |
 | `packing` | `fine` | how its pictures are [packed](#packed-pictures): `fine`, `small` or `plain` |
 | `cutout` | 0 | parts less opaque than this are cut away, from the surface and from its shadow |
-| `blend` | `solid` | `solid`, `see_through` by its opacity, or `add`, which adds its light to what is behind |
+| `blend` | `solid` | `solid` whatever the opacity of its picture, `see_through` by its opacity, or `add`, which adds its light to what is behind |
 | `sides` | `front` | which sides of a `see_through` or `add` surface show, `front` or `both`; a solid surface shows both |
 | `coat` | 0 | a clear layer on top, as on car paint or lacquered wood |
 | `coat_rough` | 0 | how dull that layer is |

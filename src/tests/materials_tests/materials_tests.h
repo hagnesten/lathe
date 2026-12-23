@@ -62,6 +62,8 @@ namespace tests {
 
 	void materials_leave_no_gap_around_a_cut ( check& report );
 
+	void materials_solid_surfaces_take_no_opacity_from_a_picture ( check& report );
+
 	void materials_change_when_their_file_does ( check& report );
 
 	void materials_match_on_the_graphics_card ( check& report );

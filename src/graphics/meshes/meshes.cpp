@@ -287,7 +287,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat cut = max ( from.finish.w, mesh_material.surface.w );\n"
 	"\tif ( cut > 0 && base.a < cut )\n"
 	"\t\tdiscard;\n"
-	"\tif ( cut > 0 && mesh_material.glass.w == 0 )\n"
+	"\tif ( ( cut > 0 || min ( from.finish.w, mesh_material.surface.w ) < 0 ) && mesh_material.glass.w == 0 )\n"
 	"\t\tbase.a = from.color.a * mesh_material.color.a;\n"
 	"\tfloat3 turned_across = ddx ( n );\n"
 	"\tfloat3 turned_down = ddy ( n );\n"
@@ -860,6 +860,12 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 }
 
+float graphics::meshes_cut ( const mesh_item& of, float cutout ) {
+
+	return of.blend == MESH_BLEND_OPAQUE && cutout <= 0.0f ? MESH_CUT_SOLID : cutout;
+
+}
+
 graphics::mesh_instance graphics::meshes_instance ( const mesh_item& from ) {
 
 	const float low [ 3 ] = { -0.5f, -0.5f, -0.5f };
@@ -873,7 +879,7 @@ graphics::mesh_instance graphics::meshes_instance ( const mesh_item& from ) {
 	made.surface [ 0 ] = from.metal;
 	made.surface [ 1 ] = from.rough;
 	made.surface [ 2 ] = 1.0f;
-	made.surface [ 3 ] = from.cutout;
+	made.surface [ 3 ] = meshes_cut ( from, from.cutout );
 	made.lit [ 0 ] = meshes_layers ( from.layers );
 	liquids_fill ( from, low, high, made );
 
@@ -1281,7 +1287,7 @@ bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& fi
 
 	}
 
-	const float surface [ 4 ] = { part.metal, part.rough, part.bumps >= 0 ? part.bump_scale : 1.0f, part.cutout };
+	const float surface [ 4 ] = { part.metal, part.rough, part.bumps >= 0 ? part.bump_scale : 1.0f, meshes_cut ( item, part.cutout ) };
 	const float glow [ 4 ] = { part.glow [ 0 ], part.glow [ 1 ], part.glow [ 2 ], part.shade_image >= 0 ? part.shade_strength : 0.0f };
 
 	for ( int32_t c = 0; c < 4; c++ )

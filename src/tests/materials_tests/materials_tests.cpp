@@ -423,6 +423,62 @@ void tests::materials_leave_no_gap_around_a_cut ( check& report ) {
 	os::folder_remove_tree ( one.root );
 
 }
+void tests::materials_solid_surfaces_take_no_opacity_from_a_picture ( check& report ) {
+
+	const uint8_t whole [ 4 ] = { 128, 60, 20, 255 };
+	const uint8_t thin [ 4 ] = { 128, 60, 20, 90 };
+	const char* says [ 3 ] = { "a solid material shows its picture's color, however see-through the picture is there:", "and so does a mesh with only a picture:", "and a part of a model:" };
+	const char* model = "mtllib pane.mtl\nv -0.5 -0.5 0\nv 0.5 -0.5 0\nv 0.5 0.5 0\nv -0.5 0.5 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nvn 0 0 1\nusemtl pane\nf 1/1/1 2/2/1 3/3/1 4/4/1\n";
+	const char* skin = "newmtl pane\nKd 1 1 1\nmap_Kd thin.tga\n";
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	materials_picture ( one, "whole.tga", "aaaa", whole, whole );
+	materials_picture ( one, "thin.tga", "aaaa", thin, thin );
+	materials_write ( one, "whole.material", "lathe material 1\npicture \"whole.tga\"\n" );
+	materials_write ( one, "thin.material", "lathe material 1\npicture \"thin.tga\"\n" );
+	materials_write ( one, "pane.obj", model );
+	materials_write ( one, "pane.mtl", skin );
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		stock::writer said;
+		graphics::mesh_item left = materials_pane ( "whole.material", 1.0f, 0.0f );
+		graphics::mesh_item right = materials_pane ( k == 0 ? "thin.material" : "", 1.0f, 0.0f );
+
+		left.model [ 12 ] = -0.5f;
+		right.model [ 12 ] = 0.5f;
+
+		if ( k == 1 )
+			right.picture = stock::name ( "thin.tga" );
+
+		if ( k == 2 )
+			right.file = stock::name ( "pane.obj" );
+
+		one.items.clear ( );
+		one.items.push ( left );
+		one.items.push ( right );
+
+		if ( !materials_draw ( report, on, one, pixels ) )
+			break;
+
+		const uint8_t* shown = pixels.data ( ) + ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + 16 ) * 4;
+
+		said.add ( says [ k ] );
+		materials_say_a_pixel ( pixels, 16, said );
+		materials_say_a_pixel ( pixels, 48, said );
+		report.expect ( shown [ 0 ] > 60 && materials_near ( pixels, 48, shown [ 0 ], shown [ 1 ], shown [ 2 ], 2 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
 void tests::materials_hold_their_pictures_at_the_edge ( check& report ) {
 
 	const uint8_t white [ 4 ] = { 255, 255, 255, 255 };
@@ -943,6 +999,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_cut_holes_in_shadows_too", materials_cut_holes_in_shadows_too );
 	into.add ( "materials_hold_their_pictures_at_the_edge", materials_hold_their_pictures_at_the_edge );
 	into.add ( "materials_leave_no_gap_around_a_cut", materials_leave_no_gap_around_a_cut );
+	into.add ( "materials_solid_surfaces_take_no_opacity_from_a_picture", materials_solid_surfaces_take_no_opacity_from_a_picture );
 	into.add ( "materials_change_when_their_file_does", materials_change_when_their_file_does );
 	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
 	into.add ( "materials_are_painted_by_code", materials_are_painted_by_code );
