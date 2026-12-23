@@ -488,6 +488,7 @@
 #include "tests/unpacking_tests/unpacking_tests.h"
 #include "tests/usd_tests/usd_tests.h"
 #include "tests/usd_writing_tests/usd_writing_tests.h"
+#include "tests/valuing_tests/valuing_tests.h"
 #include "tests/variants_tests/variants_tests.h"
 #include "tests/vaults_tests/vaults_tests.h"
 #include "tests/vector_tests/vector_tests.h"
@@ -1015,6 +1016,7 @@ void tests::areas_add ( suite& into ) {
 	unpacking_tests ( into );
 	usd_tests ( into );
 	usd_writing_tests ( into );
+	valuing_tests ( into );
 	variants_tests ( into );
 	vaults_tests ( into );
 	vector_tests ( into );

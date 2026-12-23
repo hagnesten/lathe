@@ -357,6 +357,19 @@ A script or an animation may change them at any time. Meshes with different numb
 
 ![A yard of crates sharing one material, each with its own paint and wear from its four numbers](../media/own-numbers.png)
 
+## Values of one entity
+
+A `values_3d` beside the `material_3d` of a mesh or model changes up to four numbers or colors of the material for that entity alone, by name: a field such as `rough`, `color` or `glow_strength`, or a value its code or graph names. A script can open one door's lock light and leave the others red:
+
+```
+[[lathe::system ( tick )]] void doors_show ( lathe::query < const door, lathe::values_3d > doors ) {
+	for ( auto [ state, values ] : doors )
+		values.value_1 = state.open ? lathe::vector4 { 0.1f, 1.0f, 0.2f, 1.0f } : lathe::vector4 { 1.0f, 0.1f, 0.1f, 1.0f };
+}
+```
+
+Here `name_1` is `glow`, typed in the inspector. A number uses the value's `x`. Fields are held in their range. `coat`, `cloth`, `through`, `soft`, `soft_spread`, `stretch` and `glass` can only be changed where the material has them above 0, and choices, pictures and layers cannot be; a name that does not fit is told of in the Console. Things with the same values are drawn together. An entity with a `finish_3d` keeps its finish and leaves the values out.
+
 ## Values shared by the whole scene
 
 A material can follow numbers the scene holds. Add a `shared_value` to any entity, give it a one-word `name` and a `value`, and write that name after the numbers of a field or of a `set` line:

@@ -33,6 +33,7 @@
 #include "graphics/repeats/repeats.h"
 #include "graphics/reveals/reveals.h"
 #include "graphics/materials/materials.h"
+#include "graphics/givens/givens.h"
 #include "graphics/fogs/fogs.h"
 #include "graphics/liquids/liquids.h"
 #include "graphics/overlaps/overlaps.h"
@@ -105,6 +106,7 @@
 #define MESH_ITEM_ADDS 131072.0f
 #define MESH_ITEM_MARK 262144.0f
 #define MESH_MARKS_MOST 63
+#define MESH_VALUES_MOST 4
 #define MESH_LAMP_POINT 0
 #define MESH_LAMP_SPOT 1
 #define MESH_LAMP_PANEL 2
@@ -156,6 +158,8 @@ namespace graphics {
 		stock::name file;
 		stock::name material;
 		float own [ 4 ] = { };
+		models::material_shared values [ MESH_VALUES_MOST ];
+		int32_t value_count = 0;
 		stock::name picture;
 		float cutout = 0.0f;
 		stock::name bumps;
@@ -504,6 +508,9 @@ namespace graphics {
 		stock::list < gpu::bind_set > kept_looks;
 		stock::list < gpu::pipeline > kept_pipelines;
 		stock::list < models::material_shared > shared;
+		stock::list < given_look > givens;
+		stock::lookup given_places;
+		int32_t given_next = 0;
 		wind_state wind;
 		double origin [ 3 ] = { };
 		stock::list < paint_slot > paints;

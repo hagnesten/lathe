@@ -191,6 +191,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::lit_3d, lit_3d ),
 	ROWS_TYPE ( lathe::order_3d, order_3d ),
 	ROWS_TYPE ( lathe::mark_3d, mark_3d ),
+	ROWS_TYPE ( lathe::values_3d, values_3d ),
 	ROWS_TYPE ( lathe::filter_3d, filter_3d ),
 	ROWS_TYPE ( lathe::flare_3d, flare_3d ),
 	ROWS_TYPE ( lathe::finish_3d, finish_3d ),

@@ -35,7 +35,7 @@
 #include "play/heavens/heavens.h"
 #include "play/decals/decals.h"
 #include "play/drawing/drawing.h"
-#include "play/finishing/finishing.h"
+#include "play/singling/singling.h"
 #include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
 #include "play/bodies/bodies.h"
@@ -754,7 +754,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::trailing_gather ( open, origin, LATHE_LAYERS_ALL, view.ribbons, view.items );
 		play::plotting_gather ( open, origin, LATHE_LAYERS_ALL, play::drawing_game ( made.space_kept ), view.shaped, view.items );
 		play::drawing_apart ( play::drawing_game ( made.space_kept ), view );
-		play::finishing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
+		play::singling_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::rope_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::drape_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::pour_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );

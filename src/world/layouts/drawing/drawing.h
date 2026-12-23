@@ -406,6 +406,20 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::values_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::values_3d, name_1, .tip = "A number or color of the entity's material, such as rough, or one its code or graph names" ),
+		ROWS_FIELD ( lathe::values_3d, value_1, .tip = "The number in x, or a color's red, green, blue and opacity" ),
+		ROWS_FIELD ( lathe::values_3d, name_2, .tip = "A number or color of the entity's material, such as rough, or one its code or graph names" ),
+		ROWS_FIELD ( lathe::values_3d, value_2, .tip = "The number in x, or a color's red, green, blue and opacity" ),
+		ROWS_FIELD ( lathe::values_3d, name_3, .tip = "A number or color of the entity's material, such as rough, or one its code or graph names" ),
+		ROWS_FIELD ( lathe::values_3d, value_3, .tip = "The number in x, or a color's red, green, blue and opacity" ),
+		ROWS_FIELD ( lathe::values_3d, name_4, .tip = "A number or color of the entity's material, such as rough, or one its code or graph names" ),
+		ROWS_FIELD ( lathe::values_3d, value_4, .tip = "The number in x, or a color's red, green, blue and opacity" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::shared_value > [ ] = {
 
 		ROWS_FIELD ( lathe::shared_value, name, .tip = "The one word materials ask for it by" ),

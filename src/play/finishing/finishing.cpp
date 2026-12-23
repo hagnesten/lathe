@@ -1,10 +1,8 @@
 #include "play/finishing/finishing.h"
 #include "models/finishing/finishing.h"
-#include "play/drawing/drawing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "world/cells/cells.h"
-#include "world/queries/queries.h"
 
 void play::finishing_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item ) {
 
@@ -35,24 +33,7 @@ void play::finishing_drawn ( const world::world& in, world::entity one, graphics
 
 	item.material = models::finishing_name ( asked );
 
-}
-
-void play::finishing_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
-
-	world::query_walk walk;
-	world::query_chunk chunk;
-
-	while ( world::query_each ( in, in.types.finish_3d, walk, chunk ) ) {
-
-		for ( int32_t r = 0; r < chunk.count; r++ ) {
-
-			graphics::mesh_item item;
-
-			if ( !world::world_has ( in, chunk.ids [ r ], in.types.liquid_3d ) && drawing_solid_read ( in, chunk.ids [ r ], origin, sees, item ) )
-				out.push ( item );
-
-		}
-
-	}
+	if ( models::finishing_is ( item.material ) )
+		item.value_count = 0;
 
 }

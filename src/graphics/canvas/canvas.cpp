@@ -1120,6 +1120,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	paint.meshes.packs = paint.packs;
 	paint.meshes.priming = paint.priming;
 	meshes_follow ( paint.meshes );
+	givens_begin ( paint.meshes );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
 
@@ -1128,13 +1129,14 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		for ( const shaped_mesh& one : paint.scenes [ s ].view.shaped )
 			shaped_take ( paint.meshes, one );
 
-		for ( const mesh_item& item : paint.scenes [ s ].view.items ) {
+		for ( mesh_item& item : paint.scenes [ s ].view.items ) {
 
 			if ( !item.file.empty ( ) )
 				meshes_file ( paint.meshes, item.file );
 
 			paint.meshes.pours = paint.meshes.pours || item.liquid;
 			materials_file ( paint.meshes, item.material );
+			givens_take ( paint.meshes, item );
 			canvas_sight_item ( paint, item, paint.scenes [ s ].view, paint.targets [ paint.scenes [ s ].target ].width, paint.targets [ paint.scenes [ s ].target ].height );
 			meshes_picture_file ( paint.meshes, item.bumps, false );
 			meshes_picture_file ( paint.meshes, item.depths, false );

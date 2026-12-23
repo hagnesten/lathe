@@ -462,6 +462,7 @@
     <ClCompile Include="src\graphics\flares\flares.cpp" />
     <ClCompile Include="src\graphics\focusing\focusing.cpp" />
     <ClCompile Include="src\graphics\fogs\fogs.cpp" />
+    <ClCompile Include="src\graphics\givens\givens.cpp" />
     <ClCompile Include="src\graphics\glows\glows.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\grading\grading.cpp" />
@@ -1049,6 +1050,7 @@
     <ClCompile Include="src\play\shaping\shaping.cpp" />
     <ClCompile Include="src\play\sharing\sharing.cpp" />
     <ClCompile Include="src\play\shelf\shelf.cpp" />
+    <ClCompile Include="src\play\singling\singling.cpp" />
     <ClCompile Include="src\play\sloshing\sloshing.cpp" />
     <ClCompile Include="src\play\slots\slots.cpp" />
     <ClCompile Include="src\play\solids\solids.cpp" />
@@ -1081,6 +1083,7 @@
     <ClCompile Include="src\play\tones\tones.cpp" />
     <ClCompile Include="src\play\trailing\trailing.cpp" />
     <ClCompile Include="src\play\tying\tying.cpp" />
+    <ClCompile Include="src\play\valuing\valuing.cpp" />
     <ClCompile Include="src\play\vehicle_lines\vehicle_lines.cpp" />
     <ClCompile Include="src\play\vehicles\vehicles.cpp" />
     <ClCompile Include="src\play\watching\watching.cpp" />
@@ -1811,6 +1814,7 @@
     <ClCompile Include="src\tests\unpacking_tests\unpacking_tests.cpp" />
     <ClCompile Include="src\tests\usd_tests\usd_tests.cpp" />
     <ClCompile Include="src\tests\usd_writing_tests\usd_writing_tests.cpp" />
+    <ClCompile Include="src\tests\valuing_tests\valuing_tests.cpp" />
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp" />
     <ClCompile Include="src\tests\vaults_tests\vaults_tests.cpp" />
     <ClCompile Include="src\tests\vector_code_tests\vector_code_tests.cpp" />
@@ -2588,6 +2592,7 @@
     <ClInclude Include="src\graphics\flares\flares.h" />
     <ClInclude Include="src\graphics\focusing\focusing.h" />
     <ClInclude Include="src\graphics\fogs\fogs.h" />
+    <ClInclude Include="src\graphics\givens\givens.h" />
     <ClInclude Include="src\graphics\glows\glows.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\grading\grading.h" />
@@ -3196,6 +3201,7 @@
     <ClInclude Include="src\play\shaping\shaping.h" />
     <ClInclude Include="src\play\sharing\sharing.h" />
     <ClInclude Include="src\play\shelf\shelf.h" />
+    <ClInclude Include="src\play\singling\singling.h" />
     <ClInclude Include="src\play\sloshing\sloshing.h" />
     <ClInclude Include="src\play\slots\slots.h" />
     <ClInclude Include="src\play\solids\solids.h" />
@@ -3228,6 +3234,7 @@
     <ClInclude Include="src\play\tones\tones.h" />
     <ClInclude Include="src\play\trailing\trailing.h" />
     <ClInclude Include="src\play\tying\tying.h" />
+    <ClInclude Include="src\play\valuing\valuing.h" />
     <ClInclude Include="src\play\vehicle_lines\vehicle_lines.h" />
     <ClInclude Include="src\play\vehicles\vehicles.h" />
     <ClInclude Include="src\play\watching\watching.h" />
@@ -3974,6 +3981,7 @@
     <ClInclude Include="src\tests\unpacking_tests\unpacking_tests.h" />
     <ClInclude Include="src\tests\usd_tests\usd_tests.h" />
     <ClInclude Include="src\tests\usd_writing_tests\usd_writing_tests.h" />
+    <ClInclude Include="src\tests\valuing_tests\valuing_tests.h" />
     <ClInclude Include="src\tests\variants_tests\variants_tests.h" />
     <ClInclude Include="src\tests\vaults_tests\vaults_tests.h" />
     <ClInclude Include="src\tests\vector_code_tests\vector_code_tests.h" />

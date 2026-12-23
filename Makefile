@@ -468,6 +468,7 @@ SOURCES = \
 	src/graphics/flares/flares.cpp \
 	src/graphics/focusing/focusing.cpp \
 	src/graphics/fogs/fogs.cpp \
+	src/graphics/givens/givens.cpp \
 	src/graphics/glows/glows.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/grading/grading.cpp \
@@ -1083,6 +1084,7 @@ SOURCES = \
 	src/play/shaping/shaping.cpp \
 	src/play/sharing/sharing.cpp \
 	src/play/shelf/shelf.cpp \
+	src/play/singling/singling.cpp \
 	src/play/sloshing/sloshing.cpp \
 	src/play/slots/slots.cpp \
 	src/play/solids/solids.cpp \
@@ -1115,6 +1117,7 @@ SOURCES = \
 	src/play/tones/tones.cpp \
 	src/play/trailing/trailing.cpp \
 	src/play/tying/tying.cpp \
+	src/play/valuing/valuing.cpp \
 	src/play/vehicle_lines/vehicle_lines.cpp \
 	src/play/vehicles/vehicles.cpp \
 	src/play/watching/watching.cpp \
@@ -1845,6 +1848,7 @@ SOURCES = \
 	src/tests/unpacking_tests/unpacking_tests.cpp \
 	src/tests/usd_tests/usd_tests.cpp \
 	src/tests/usd_writing_tests/usd_writing_tests.cpp \
+	src/tests/valuing_tests/valuing_tests.cpp \
 	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vaults_tests/vaults_tests.cpp \
 	src/tests/vector_code_tests/vector_code_tests.cpp \
@@ -2622,6 +2626,7 @@ HEADERS = \
 	src/graphics/flares/flares.h \
 	src/graphics/focusing/focusing.h \
 	src/graphics/fogs/fogs.h \
+	src/graphics/givens/givens.h \
 	src/graphics/glows/glows.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/grading/grading.h \
@@ -3245,6 +3250,7 @@ HEADERS = \
 	src/play/shaping/shaping.h \
 	src/play/sharing/sharing.h \
 	src/play/shelf/shelf.h \
+	src/play/singling/singling.h \
 	src/play/sloshing/sloshing.h \
 	src/play/slots/slots.h \
 	src/play/solids/solids.h \
@@ -3277,6 +3283,7 @@ HEADERS = \
 	src/play/tones/tones.h \
 	src/play/trailing/trailing.h \
 	src/play/tying/tying.h \
+	src/play/valuing/valuing.h \
 	src/play/vehicle_lines/vehicle_lines.h \
 	src/play/vehicles/vehicles.h \
 	src/play/watching/watching.h \
@@ -4023,6 +4030,7 @@ HEADERS = \
 	src/tests/unpacking_tests/unpacking_tests.h \
 	src/tests/usd_tests/usd_tests.h \
 	src/tests/usd_writing_tests/usd_writing_tests.h \
+	src/tests/valuing_tests/valuing_tests.h \
 	src/tests/variants_tests/variants_tests.h \
 	src/tests/vaults_tests/vaults_tests.h \
 	src/tests/vector_code_tests/vector_code_tests.h \

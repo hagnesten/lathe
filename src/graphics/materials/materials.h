@@ -71,6 +71,8 @@ namespace graphics {
 		float flutter = 0.0f;
 		finish_look finish;
 		bool finished = false;
+		stock::name origin;
+		stock::list < models::material_shared > given;
 		bool gathered = false;
 		bool linked = false;
 		bool sent = false;
@@ -83,6 +85,10 @@ namespace graphics {
 
 	int32_t materials_file ( mesh_drawer& drawer, stock::name path );
 
+	bool materials_room ( mesh_drawer& drawer );
+
+	void materials_add ( mesh_drawer& drawer, material_slot& made );
+
 	void materials_fill ( mesh_drawer& drawer, material_slot& made );
 
 	void materials_drop ( mesh_drawer& drawer, const material_slot& one );
@@ -94,6 +100,8 @@ namespace graphics {
 	void materials_claim ( mesh_drawer& drawer );
 
 	void materials_repack ( mesh_drawer& drawer );
+
+	void materials_wear ( mesh_drawer& drawer, material_slot& one, const models::material& look );
 
 	void materials_show ( mesh_drawer& drawer, stock::name path, const models::material& look );
 

@@ -55,32 +55,19 @@ int32_t graphics::materials_file ( mesh_drawer& drawer, stock::name path ) {
 
 	int32_t at = materials_slot ( drawer, path );
 
-	if ( at < 0 && drawer.looks.count ( ) >= MATERIALS_MOST ) {
-
-		int32_t oldest = finishes_oldest ( drawer );
-
-		if ( oldest < 0 ) {
-
-			notes_limit ( drawer.said, MATERIALS_MOST, "materials" );
-
-			return -1;
-
-		}
-
-		materials_remove ( drawer, oldest );
-
-	}
-
 	if ( at < 0 ) {
+
+		if ( !materials_room ( drawer ) )
+			return -1;
 
 		material_slot made;
 
-		at = drawer.looks.count ( );
 		made.path = path;
 		made.finished = models::finishing_is ( path );
 		materials_fill ( drawer, made );
-		drawer.looks.push ( stock::move ( made ) );
-		stock::lookup_set ( drawer.look_places, reinterpret_cast < uint64_t > ( path.at ), at );
+
+		materials_add ( drawer, made );
+		at = drawer.looks.count ( ) - 1;
 		drawer.loads++;
 
 	}
@@ -88,6 +75,35 @@ int32_t graphics::materials_file ( mesh_drawer& drawer, stock::name path ) {
 	drawer.looks [ at ].finish.used = gpu::frame_number ( drawer.on );
 
 	return at;
+
+}
+
+bool graphics::materials_room ( mesh_drawer& drawer ) {
+
+	if ( drawer.looks.count ( ) >= MATERIALS_MOST ) {
+
+		int32_t oldest = finishes_oldest ( drawer );
+
+		if ( oldest < 0 ) {
+
+			notes_limit ( drawer.said, MATERIALS_MOST, "materials" );
+
+			return false;
+
+		}
+
+		materials_remove ( drawer, oldest );
+
+	}
+
+	return true;
+
+}
+
+void graphics::materials_add ( mesh_drawer& drawer, material_slot& made ) {
+
+	stock::lookup_set ( drawer.look_places, reinterpret_cast < uint64_t > ( made.path.at ), drawer.looks.count ( ) );
+	drawer.looks.push ( stock::move ( made ) );
 
 }
 
@@ -192,6 +208,13 @@ void graphics::materials_show ( mesh_drawer& drawer, stock::name path, const mod
 		materials_repack ( drawer );
 
 	one.sent = one.sent && materials_same ( drawer, one, look );
+	materials_wear ( drawer, one, look );
+	givens_forget ( drawer );
+
+}
+
+void graphics::materials_wear ( mesh_drawer& drawer, material_slot& one, const models::material& look ) {
+
 	one.linked = models::material_linked ( look );
 	one.look = look;
 	one.gathered = false;
@@ -295,6 +318,7 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		models::material look = one.look;
 
 		models::material_share ( look, drawer.shared.data ( ), drawer.shared.count ( ) );
+		models::material_share ( look, one.given.data ( ), one.given.count ( ) );
 		one.shared_key = key;
 		one.sway = look.sway;
 		one.flutter = look.flutter;
@@ -368,6 +392,9 @@ int32_t graphics::materials_reload ( mesh_drawer& drawer, const stock::text& pat
 	}
 
 	int32_t painted = paints_reload ( drawer, path );
+
+	if ( done + painted > 0 )
+		givens_forget ( drawer );
 
 	for ( material_slot& one : drawer.looks )
 		one.sent = one.sent && ( painted == 0 || one.paint < 0 );

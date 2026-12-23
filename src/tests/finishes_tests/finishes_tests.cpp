@@ -3,7 +3,7 @@
 #include "tests/gpu_tests/gpu_tests.h"
 #include "graphics/offscreen/offscreen.h"
 #include "os/files/folders/folders.h"
-#include "play/finishing/finishing.h"
+#include "play/singling/singling.h"
 #include "play/solids/solids.h"
 #include "world/cells/cells.h"
 #include "stock/math/scalar/scalar.h"
@@ -327,14 +327,14 @@ void tests::finishes_come_from_entities ( check& report ) {
 	finish.scrape = { 0.0f, 0.0f, 0.0f, 0.125f };
 	world::cells_put ( game, one, game.types.finish_3d, finish );
 	play::solids_gather ( game, kept );
-	play::finishing_gather ( game, { }, LATHE_LAYERS_ALL, items );
+	play::singling_gather ( game, { }, LATHE_LAYERS_ALL, items );
 	report.expect ( graphics::batches_count ( kept ) == 1 && items.count ( ) == 1, "a mesh with a finish is drawn by itself, and the one without stays with the kept ones" );
 	report.expect ( items.count ( ) == 1 && items [ 0 ].material == stock::name ( "base.material|blue.material|512|3|4096|358|green.tga|256|768|512|92160|128" ), items.empty ( ) ? "nothing was gathered" : items [ 0 ].material.get ( ) );
 	items.clear ( );
 
 	int64_t taken = stock::memory_cache_taken ( );
 
-	play::finishing_gather ( game, { }, LATHE_LAYERS_ALL, items );
+	play::singling_gather ( game, { }, LATHE_LAYERS_ALL, items );
 	report.expect ( items.count ( ) == 1 && stock::memory_cache_taken ( ) == taken, "the next frame gathers it without taking memory" );
 
 }

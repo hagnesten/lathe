@@ -4,7 +4,7 @@
 #include "os/files/folders/folders.h"
 #include "play/drawing/drawing.h"
 #include "play/filtering/filtering.h"
-#include "play/marking/marking.h"
+#include "play/singling/singling.h"
 #include "play/solids/solids.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
@@ -205,9 +205,9 @@ void tests::filters_marks_come_from_the_components ( check& report ) {
 	}
 
 	play::solids_gather ( game, kept );
-	play::marking_gather ( game, { }, 2, found );
+	play::singling_gather ( game, { }, 2, found );
 	report.expect ( found.empty ( ), "a camera that leaves out its layer does not draw a marked mesh" );
-	play::marking_gather ( game, { }, LATHE_LAYERS_ALL, found );
+	play::singling_gather ( game, { }, LATHE_LAYERS_ALL, found );
 	report.expect ( graphics::batches_count ( kept ) == 1 && found.count ( ) == 1 && found [ 0 ].mark == MESH_MARKS_MOST, "a marked mesh is drawn on its own, once, with a number held to 63" );
 
 }

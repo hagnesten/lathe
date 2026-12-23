@@ -571,6 +571,19 @@ namespace lathe {
 
 	};
 
+	struct values_3d {
+
+		text name_1;
+		vector4 value_1;
+		text name_2;
+		vector4 value_2;
+		text name_3;
+		vector4 value_3;
+		text name_4;
+		vector4 value_4;
+
+	};
+
 	struct shared_value {
 
 		text name;

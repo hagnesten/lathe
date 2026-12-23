@@ -4,6 +4,7 @@
 #include "play/heavens/heavens.h"
 #include "play/trailing/trailing.h"
 #include "play/plotting/plotting.h"
+#include "play/valuing/valuing.h"
 #include "play/quality/quality.h"
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
@@ -17,6 +18,7 @@
 #include "gpu/formats/formats.h"
 #include "play/finishing/finishing.h"
 #include "play/marking/marking.h"
+#include "play/singling/singling.h"
 #include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
 #include "play/animating/animating.h"
@@ -966,12 +968,11 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	sloshing_gather ( in, eye.place, eye.sees, out.items );
 	trailing_gather ( in, eye.place, eye.sees, out.ribbons, out.items );
 	plotting_gather ( in, eye.place, eye.sees, game, out.shaped, out.items );
-	finishing_gather ( in, eye.place, eye.sees, out.items );
 	rope_looks_gather ( in, eye.place, eye.sees, out.items );
 	drape_looks_gather ( in, eye.place, eye.sees, out.items );
 	pour_looks_gather ( in, eye.place, eye.sees, out.items );
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
-	marking_gather ( in, eye.place, eye.sees, out.items );
+	singling_gather ( in, eye.place, eye.sees, out.items );
 	decals_gather ( in, eye.place, eye.sees, out.decals );
 	filtering_gather ( in, eye, out.filters );
 	flaring_gather ( in, eye, out.flares, out.flare );
@@ -1278,6 +1279,7 @@ bool play::drawing_material ( const world::world& in, world::entity one, graphic
 
 	}
 
+	valuing_drawn ( in, one, item );
 	finishing_drawn ( in, one, item );
 
 	return !item.material.empty ( );

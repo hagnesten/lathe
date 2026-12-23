@@ -34,6 +34,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `flare_3d` | Lens flares of the light beside it, or on a camera of everything bright: `strength`, `size`, `color`, `ghosts`, `spread`, `halo`, `streak`, `turn`, `fringe`, `near`, `threshold`; see [play.md](play.md#lens-flares) |
 | `order_3d` | Which see-through thing is drawn over which: `order`, higher over lower; see [play.md](play.md#particles) |
 | `mark_3d` | A `number` by which a camera's filter finds a mesh, model or sprite, even a hidden one; see [play.md](play.md#your-own-filters) |
+| `values_3d` | Up to four numbers or colors of the entity's material, changed by name for it alone; see [materials.md](materials.md#values-of-one-entity) |
 | `exposure_3d` | Exposure of a 3D camera: `automatic`, `least`, `most`, `low_share`, `high_share`, `brighten`, `darken`, `shadows`, `highlights`, `dim`, `bright`, `span`; see [play.md](play.md#exposure) |
 | `grading_3d` | Color grading of a 3D camera: `temperature`, `tint`, `red`, `green`, `blue`, `lift`, `gamma`, `gain`, `dark`, `bright`, `balance`, `table`, `table_share`; see [play.md](play.md#color-grading) |
 | `hues_3d` | What becomes of each color of a 3D camera's picture: `red`, `yellow`, `green`, `cyan`, `blue`, `magenta`, each a turn, a strength and a brightness; see [play.md](play.md#color-by-color) |

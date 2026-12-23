@@ -1507,6 +1507,9 @@
     <Filter Include="src\graphics\fogs">
       <UniqueIdentifier>{1D8261E9-10DA-5114-7FD6-B1696DC868FA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\givens">
+      <UniqueIdentifier>{4C7AB7D1-CE3A-ECE1-F1C1-E948DC030B32}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\glows">
       <UniqueIdentifier>{CEA2CB46-CE47-65DE-BA6A-CD399675ECEB}</UniqueIdentifier>
     </Filter>
@@ -3535,6 +3538,9 @@
     <Filter Include="src\play\shelf">
       <UniqueIdentifier>{B0963FC3-3236-FDA0-AE71-922B32A4D8C2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\singling">
+      <UniqueIdentifier>{3DDE8F65-19EB-D704-F5E9-10288F166256}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\sloshing">
       <UniqueIdentifier>{D955B133-5EED-CDE2-3278-F95574967C81}</UniqueIdentifier>
     </Filter>
@@ -3633,6 +3639,9 @@
     </Filter>
     <Filter Include="src\play\tying">
       <UniqueIdentifier>{A8A306D1-3A98-5BD4-235B-D31CB08CD669}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\valuing">
+      <UniqueIdentifier>{68B1EF51-4C0A-89DF-2983-29BF23A08809}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\vehicle_lines">
       <UniqueIdentifier>{0E35480F-0B40-5FB3-C0D3-D0281DCB6456}</UniqueIdentifier>
@@ -5982,6 +5991,9 @@
     </Filter>
     <Filter Include="src\tests\usd_writing_tests">
       <UniqueIdentifier>{05E7A0BF-FFE3-DE84-13E5-4498B2943595}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\valuing_tests">
+      <UniqueIdentifier>{1A92D714-EAD0-A749-0AB9-C779D1E8946E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\variants_tests">
       <UniqueIdentifier>{DD7C3A42-B3DC-DADE-C643-ABFFDE487B7E}</UniqueIdentifier>
@@ -8346,6 +8358,9 @@
     <ClCompile Include="src\graphics\fogs\fogs.cpp">
       <Filter>src\graphics\fogs</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\givens\givens.cpp">
+      <Filter>src\graphics\givens</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\glows\glows.cpp">
       <Filter>src\graphics\glows</Filter>
     </ClCompile>
@@ -10107,6 +10122,9 @@
     <ClCompile Include="src\play\shelf\shelf.cpp">
       <Filter>src\play\shelf</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\singling\singling.cpp">
+      <Filter>src\play\singling</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\sloshing\sloshing.cpp">
       <Filter>src\play\sloshing</Filter>
     </ClCompile>
@@ -10202,6 +10220,9 @@
     </ClCompile>
     <ClCompile Include="src\play\tying\tying.cpp">
       <Filter>src\play\tying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\valuing\valuing.cpp">
+      <Filter>src\play\valuing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\vehicle_lines\vehicle_lines.cpp">
       <Filter>src\play\vehicle_lines</Filter>
@@ -12392,6 +12413,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\usd_writing_tests\usd_writing_tests.cpp">
       <Filter>src\tests\usd_writing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\valuing_tests\valuing_tests.cpp">
+      <Filter>src\tests\valuing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp">
       <Filter>src\tests\variants_tests</Filter>
@@ -14720,6 +14744,9 @@
     <ClInclude Include="src\graphics\fogs\fogs.h">
       <Filter>src\graphics\fogs</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\givens\givens.h">
+      <Filter>src\graphics\givens</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\glows\glows.h">
       <Filter>src\graphics\glows</Filter>
     </ClInclude>
@@ -16544,6 +16571,9 @@
     <ClInclude Include="src\play\shelf\shelf.h">
       <Filter>src\play\shelf</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\singling\singling.h">
+      <Filter>src\play\singling</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\sloshing\sloshing.h">
       <Filter>src\play\sloshing</Filter>
     </ClInclude>
@@ -16639,6 +16669,9 @@
     </ClInclude>
     <ClInclude Include="src\play\tying\tying.h">
       <Filter>src\play\tying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\valuing\valuing.h">
+      <Filter>src\play\valuing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\vehicle_lines\vehicle_lines.h">
       <Filter>src\play\vehicle_lines</Filter>
@@ -18877,6 +18910,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\usd_writing_tests\usd_writing_tests.h">
       <Filter>src\tests\usd_writing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\valuing_tests\valuing_tests.h">
+      <Filter>src\tests\valuing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\variants_tests\variants_tests.h">
       <Filter>src\tests\variants_tests</Filter>
