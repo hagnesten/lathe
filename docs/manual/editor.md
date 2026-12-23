@@ -253,6 +253,8 @@ The picture above is `lathe --editor --project <samples>/glean/project/glean.pro
 
 ### Values without code
 
+![The Inspector on a tree whose Harvest component is no longer in the code: its amount, ripeness and season stand under Values without code](../media/values-without-code.png)
+
 A scene can hold values that the game's code has no place for: a component was removed or renamed, a field is gone, or the code has not been built yet. The scene opens all the same. Those values are kept, saved with the scene as they were, and go back in place as soon as the code has their component and field again. The console says how many there are when a scene opens and after a build.
 
 The Inspector shows an entity's under Values without code, below its components, grouped by component. The button on the header drops them. A mistake in an engine component's name or field is still an error with its line, since the engine does not lose components.
