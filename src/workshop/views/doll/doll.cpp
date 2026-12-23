@@ -499,7 +499,7 @@ bool workshop::views_doll_drag ( shell& made, const world::world& in, const hand
 
 	double now [ 3 ] = { };
 
-	if ( !handling_point ( view, handle_part::ALL, sheet.held, pointer.x, pointer.y, now ) )
+	if ( !handling_point ( view, handle_part::ALL, stock::quaternion ( ), sheet.held, pointer.x, pointer.y, now ) )
 		return true;
 
 	stock::vector3 local = stock::transform_point ( stock::transform_inverse ( shown.at.joints [ shown.part ] ), stock::relative ( { now [ 0 ], now [ 1 ], now [ 2 ] }, shown.at.origin ) );
