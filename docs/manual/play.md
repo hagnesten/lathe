@@ -136,6 +136,8 @@ So the order is by layer, then by depth, then along the axis, then by stable id.
 
 A `cut_2d` draws its entity, and everything under it, only inside or only outside what another entity draws: a portrait in a round frame, a bar that fills a bottle, a wall with a hole where the player stands behind it. The other entity carries a `stencil_2d`, and may be a shape, a sprite with its frames, a tile map, grains or a `ribbon_2d`, moving and turning as it likes.
 
+![A balloon over hills seen through a round ship's window, and a bottle half full of a red drink: the view and the drink are plain rectangles and pictures, each cut by a stencil](../media/stencils.png)
+
 | Field | Default | What it does |
 | --- | --- | --- |
 | `cut_2d.by` | none | the entity with the `stencil_2d` |

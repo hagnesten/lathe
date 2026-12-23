@@ -654,6 +654,8 @@ A stamp is up to 64 by 64 tiles laid as one. While the brush holds one, the outl
 
 `stamp_keep id=@... name=hut` writes the stamp in the brush into the map's [rules file](play.md#tile-rules). The palette shows kept stamps under the sheet, the first 32 of them, and a click takes one up. `stamp_use` does the same by name, `stamp_place id=@... name=hut x= y=` lays one without the view as a single step, and `stamp_drop` takes one out of the file. `tiles_take id=@... x= y= width= height=` and `tiles_pick tile= across= down= id=@...` fill the brush without a drag. Changes to the rules file are not undone by Undo.
 
+![A village painted with stamps: the house picked among the kept stamps under the sheet, ready to be laid](../media/stamps.png)
+
 The cell under the pointer is outlined while a tool is held. Each drag or fill is one undoable step, "Paint tiles", "Erase tiles" or "Fill tiles", that records the map before and after. Choosing a tool again puts it down; so does the move tool (W). While a tool is held over a tile map, clicks paint instead of picking or moving entities. `tiles_pick tile=N` picks a tile by number. The same edits without the view are `tiles_paint id=@... x= y= tile= [width= height=]`, which lays one tile over a rectangle (tile 0 erases), and `tiles_fill id=@... x= y= tile=`. `tiles_rules id=@... path=ground.tiles` starts a [rules file](play.md#tile-maps) for the map, in which tiles can blend with their neighbors, move and get collision shapes; a mistake in that file is shown above the palette with its line. `--act "<action and its arguments>"` runs an action before a shot, as in `--act "tiles_pick tile=3"`; given more than once, the actions run in order.
 
 ### In 3D
