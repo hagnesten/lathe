@@ -104,6 +104,7 @@ A Lathe program that finds a `.game` file with its own name beside it is that ga
 | Command | Does |
 | --- | --- |
 | `Kite.exe` | Plays the game in a window |
+| `Kite.exe --saves <folder>` | Keeps the player's [saved games](scripting.md#saving-the-game) in that folder instead of the user's own |
 | `Kite.exe --check 60` | Runs 60 ticks without a window and prints the tick and the world hash |
 | `Kite.exe --check 400 --shot kite.png [--reference]` | Runs 400 ticks, then draws one frame at the game's window size into a PNG |
 | `Kite.exe --host [--port n] [--public] [--password word] [--level name]` | Opens the window and hosts at once, on `127.0.0.1` unless `--public` is given. `--share` asks the project's relay, or the one `--relay <address>` names, for a [code](networking.md#sharing-a-game-by-a-code) and prints it; `--list <name> [--details <text>]` also puts the game in that relay's list |

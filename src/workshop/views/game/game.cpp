@@ -281,6 +281,9 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 	if ( playing && steered && made.captured && play.controlled )
 		play::interface_steer ( stage, play.controls, play.steering, made.held, seen.time );
 
+	if ( playing && !tile.guest )
+		play::storing_settle ( play );
+
 	double time = play::play_shown_time ( play );
 	input::device_frame held;
 

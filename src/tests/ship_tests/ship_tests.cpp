@@ -700,8 +700,85 @@ void tests::ship_opens_other_scenes ( check& report ) {
 
 }
 
+void tests::ship_games_save_and_go_on ( check& report ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	stock::text root;
+
+	if ( !driver_prepare ( "ship_games_save_and_go_on", tools, asked.sdk, root ) )
+		return;
+
+	stock::text module = stock::path_join ( root, "module" );
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void drift ( lathe::query < lathe::position > all ) {\n"
+		"\tfor ( auto [ at ] : all )\n"
+		"\t\tat.value.x += 0.1;\n"
+		"}\n"
+		"[[lathe::system ( frame )]]\n"
+		"void menu ( const lathe::tick& now, lathe::saves kept ) {\n"
+		"\tif ( now.number == 10 && !kept.has ( \"one\" ) )\n"
+		"\t\tkept.keep ( \"one\", \"Ten\" );\n"
+		"\tif ( now.number == 30 && kept.count ( ) == 1 && kept.look ( 0 ).tick > 0 )\n"
+		"\t\tkept.open ( \"one\" );\n"
+		"}\n"
+		"}\n";
+
+	os::folder_create ( module );
+	build_write ( module, "game.h", driver_header ( ) );
+	build_write ( module, "game.cpp", code );
+	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 position.value 5.0 0.0 0.0\n" );
+	os::program_path ( asked.program );
+	asked.name = stock::text ( "Drifts" );
+	asked.scene = stock::path_join ( root, "level.scene" );
+	asked.module = module;
+	asked.content = root;
+	asked.out = stock::path_join ( root, "Drifts" );
+	asked.build = stock::path_join ( root, "objects" );
+
+	ship::ship_result made;
+
+	if ( report.expect ( ship::ship_make ( asked, tools, made ), made.problem.get ( ) ) ) {
+
+		ship::player_state played;
+		stock::text why;
+		uint64_t twelve = 0;
+
+		if ( report.expect ( ship::player_open ( played, made.game, why ), why.empty ( ) ? "the shipped game opens" : why.get ( ) ) ) {
+
+			report.expect ( played.play.storing.folder.empty ( ), "a game opened without a player has no place for saves" );
+			played.play.storing.folder = stock::path_join ( root, "saves" );
+			played.play.storing.game = played.game.name;
+
+			for ( int32_t i = 0; i < 30; i++ ) {
+
+				ship::player_ticks ( played, 1, nullptr );
+				world::schedule_run_phase ( played.play.plan, *played.play.in, world::phase::FRAME, nullptr );
+
+				if ( played.play.ticks == 12 )
+					twelve = ship::player_hash ( played );
+
+			}
+
+			report.expect ( played.play.ticks == 30 && os::file_exists ( play::slots_file ( played.play.storing.folder, "one" ) ), "its own code saves at tick 10" );
+			ship::player_ticks ( played, 1, nullptr );
+			report.expect ( played.play.ticks == 11, "and goes back to the save at tick 30" );
+			ship::player_ticks ( played, 1, nullptr );
+			report.expect ( twelve != 0 && ship::player_hash ( played ) == twelve, "the ticks after it are the same as the first time" );
+
+		}
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
 void tests::ship_tests ( suite& into ) {
 
+	into.add ( "ship_games_save_and_go_on", ship_games_save_and_go_on );
 	into.add ( "ship_stamps_an_icon_into_a_program", ship_stamps_an_icon_into_a_program );
 	into.add ( "ship_manifests_read_back", ship_manifests_read_back );
 	into.add ( "ship_manifests_refuse_mistakes", ship_manifests_refuse_mistakes );

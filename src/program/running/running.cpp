@@ -94,6 +94,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 	} else if ( running_online ( *state, arguments, why ) ) {
 
 		tailing_dress ( tail, *state );
+		running_saves ( *state, arguments );
 		result = option_given ( arguments, "--page" ) ? paging_run ( *state, arguments ) : running_window ( *state, option_number ( arguments, "--frames", 0 ), tail );
 
 	} else {
@@ -109,6 +110,20 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 }
 
+void program::running_saves ( ship::player_state& state, const stock::list < stock::text >& arguments ) {
+
+	play::storing_state& saves = state.play.storing;
+	const char* named = option_value ( arguments, "--saves" );
+	stock::text settings;
+
+	saves.game = state.game.name;
+
+	if ( named )
+		saves.folder = stock::text ( named );
+	else if ( option_number ( arguments, "--frames", 0 ) == 0 && os::folder_settings ( state.game.name.get ( ), settings ) == os::file_error::NONE )
+		saves.folder = stock::path_join ( settings, STORING_FOLDER );
+
+}
 bool program::running_online ( ship::player_state& state, const stock::list < stock::text >& arguments, stock::text& why ) {
 
 	match::online_wish& wish = state.online.wish;

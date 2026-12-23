@@ -30,6 +30,8 @@ namespace program {
 
 	int32_t running_run ( const stock::text& game, const stock::list < stock::text >& arguments );
 
+	void running_saves ( ship::player_state& state, const stock::list < stock::text >& arguments );
+
 	bool running_online ( ship::player_state& state, const stock::list < stock::text >& arguments, stock::text& why );
 
 	bool running_fill ( graphics::canvas& paint, gpu::commands list, void* given );

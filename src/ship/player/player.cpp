@@ -422,6 +422,7 @@ void ship::player_draw ( player_state& state, graphics::canvas& paint, float wid
 	play::play_state& shown = match::online_shown ( state.online );
 
 	state.screen.stage = &shown.stage;
+	play::storing_settle ( shown );
 	play::readying_draw ( shown, paint );
 
 	if ( play::prelude_running ( shown.prelude ) )

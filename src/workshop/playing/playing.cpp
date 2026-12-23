@@ -474,6 +474,8 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 		if ( at.network )
 			at.network->told.clear ( );
 
+		at.play->storing.folder = at.game ? stock::path_join ( browsing_root ( *at.game ), STORING_TRIED ) : stock::text ( );
+		at.play->storing.game = at.game ? at.game->name : stock::text ( );
 		started = play::play_start ( *at.play, *at.doc->in, *at.modules );
 		out.message = at.play->problem;
 

@@ -29,6 +29,8 @@ namespace tests {
 
 	void ship_opens_other_scenes ( check& report );
 
+	void ship_games_save_and_go_on ( check& report );
+
 	void ship_tests ( suite& into );
 
 }
