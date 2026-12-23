@@ -7,6 +7,7 @@
 #define PSD_TESTS_SIDE 4
 #define PSD_TESTS_LAYERS 6
 #define PSD_TESTS_MUTATIONS 2000
+#define PSD_TESTS_LONG 3221225472ll
 
 namespace tests {
 

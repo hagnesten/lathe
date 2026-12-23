@@ -96,7 +96,15 @@ bool workshop::layers_read ( const action_context& at, const action_values& give
 
 	stock::text full = stock::path_join ( root, work.relative );
 
-	if ( os::file_size ( full, size ) != os::file_error::NONE || size <= 0 || size > LAYERS_FILE_MOST || os::file_load ( full, bytes ) != os::file_error::NONE || !image::psd_read ( bytes.data ( ), bytes.count ( ), work.file, wrong ) ) {
+	if ( os::file_size ( full, size ) == os::file_error::NONE && size > LAYERS_FILE_MOST ) {
+
+		why = stock::writer ( ).add ( work.relative ).add ( " is " ).bytes ( size ).add ( "; layered art is at most " ).bytes ( LAYERS_FILE_MOST ).take ( );
+
+		return false;
+
+	}
+
+	if ( size <= 0 || os::file_load ( full, bytes ) != os::file_error::NONE || !image::psd_read ( bytes.data ( ), bytes.count ( ), work.file, wrong ) ) {
 
 		why = stock::writer ( ).add ( "the file cannot be read: " ).add ( wrong.empty ( ) ? "it is not there" : wrong.get ( ) ).take ( );
 

@@ -852,6 +852,12 @@ void tests::psd_editor_makes_characters_from_layers ( check& report ) {
 	workshop::actions_command ( registry, at, "edit_undo" );
 	report.expect ( !world::scenes_find ( bench.game, workshop::actions_id ( made.value.get ( ) ) ).valid ( ) && !world::entities_alive ( bench.game.entities, hat ) && !world::entities_alive ( bench.game.entities, arm ), "undo takes the whole character away in one step" );
 	report.expect ( !workshop::actions_command ( registry, at, "entity_create_layers path=\"art/missing.psd\"" ).fine && !workshop::actions_command ( registry, at, "entity_create_layers path=\"../hero.psd\"" ).fine, "a missing file and a file outside the game are refused" );
+
+	os::file large;
+
+	report.expect ( large.open ( stock::path_join ( root, "art/long.psb" ), os::file_mode::WRITE ) == os::file_error::NONE && large.truncate ( PSD_TESTS_LONG ) == os::file_error::NONE, "a file of 3 GB with nothing in it is made" );
+	large.close ( );
+	report.same ( workshop::actions_command ( registry, at, "entity_create_layers path=\"art/long.psb\"" ).message, "art/long.psb is 3.0 GB; layered art is at most 2.0 GB", "a file past the limit is refused with its size and the limit" );
 	os::folder_remove_tree ( root );
 
 }
