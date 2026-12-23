@@ -3334,6 +3334,9 @@
     <Filter Include="src\play\sloshing">
       <UniqueIdentifier>{D955B133-5EED-CDE2-3278-F95574967C81}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\slots">
+      <UniqueIdentifier>{FBEDB30A-7B5D-AA8B-60D3-8A050C49FDBC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\solids">
       <UniqueIdentifier>{EC66C5C3-FEF2-D370-3AFB-31CF024F535A}</UniqueIdentifier>
     </Filter>
@@ -5382,6 +5385,9 @@
     </Filter>
     <Filter Include="src\tests\skinning_tests">
       <UniqueIdentifier>{6F6BFA82-1E97-9C37-A2F1-5CC61340553C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\slots_tests">
+      <UniqueIdentifier>{43E95841-B07F-D81A-2F30-FB5F96391799}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\smoothing_tests">
       <UniqueIdentifier>{60CCB3D2-EFEE-B6ED-9DB5-9EEBF38667B5}</UniqueIdentifier>
@@ -9501,6 +9507,9 @@
     <ClCompile Include="src\play\sloshing\sloshing.cpp">
       <Filter>src\play\sloshing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\slots\slots.cpp">
+      <Filter>src\play\slots</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\solids\solids.cpp">
       <Filter>src\play\solids</Filter>
     </ClCompile>
@@ -11387,6 +11396,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp">
       <Filter>src\tests\skinning_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\slots_tests\slots_tests.cpp">
+      <Filter>src\tests\slots_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp">
       <Filter>src\tests\smoothing_tests</Filter>
@@ -15527,6 +15539,9 @@
     <ClInclude Include="src\play\sloshing\sloshing.h">
       <Filter>src\play\sloshing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\slots\slots.h">
+      <Filter>src\play\slots</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\solids\solids.h">
       <Filter>src\play\solids</Filter>
     </ClInclude>
@@ -17461,6 +17476,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\skinning_tests\skinning_tests.h">
       <Filter>src\tests\skinning_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\slots_tests\slots_tests.h">
+      <Filter>src\tests\slots_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h">
       <Filter>src\tests\smoothing_tests</Filter>

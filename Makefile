@@ -1016,6 +1016,7 @@ SOURCES = \
 	src/play/sharing/sharing.cpp \
 	src/play/shelf/shelf.cpp \
 	src/play/sloshing/sloshing.cpp \
+	src/play/slots/slots.cpp \
 	src/play/solids/solids.cpp \
 	src/play/sound_log/sound_log.cpp \
 	src/play/spatial/air/air.cpp \
@@ -1645,6 +1646,7 @@ SOURCES = \
 	src/tests/sized_integers_tests/sized_integers_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/skinning_tests/skinning_tests.cpp \
+	src/tests/slots_tests/slots_tests.cpp \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
 	src/tests/sockets_tests/sockets_tests.cpp \
@@ -3039,6 +3041,7 @@ HEADERS = \
 	src/play/sharing/sharing.h \
 	src/play/shelf/shelf.h \
 	src/play/sloshing/sloshing.h \
+	src/play/slots/slots.h \
 	src/play/solids/solids.h \
 	src/play/sound_log/sound_log.h \
 	src/play/spatial/air/air.h \
@@ -3684,6 +3687,7 @@ HEADERS = \
 	src/tests/sized_integers_tests/sized_integers_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/skinning_tests/skinning_tests.h \
+	src/tests/slots_tests/slots_tests.h \
 	src/tests/smoothing_tests/smoothing_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
 	src/tests/sockets_tests/sockets_tests.h \

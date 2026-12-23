@@ -365,6 +365,7 @@
 #include "tests/sized_integers_tests/sized_integers_tests.h"
 #include "tests/skeleton_tests/skeleton_tests.h"
 #include "tests/skinning_tests/skinning_tests.h"
+#include "tests/slots_tests/slots_tests.h"
 #include "tests/smoothing_tests/smoothing_tests.h"
 #include "tests/snapshots_tests/snapshots_tests.h"
 #include "tests/sockets_tests/sockets_tests.h"
@@ -846,6 +847,7 @@ void tests::areas_add ( suite& into ) {
 	sized_integers_tests ( into );
 	skeleton_tests ( into );
 	skinning_tests ( into );
+	slots_tests ( into );
 	smoothing_tests ( into );
 	snapshots_tests ( into );
 	sockets_tests ( into );
