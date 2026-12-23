@@ -56,6 +56,7 @@ void tests::quality_levels_take_away ( check& report ) {
 		play::quality_eye ( limits, eye );
 		play::quality_light ( limits, light );
 		report.expect ( eye.scaling.scale == scales [ level ] && eye.post.anti_aliasing == samples [ level ] && eye.detail.error == errors [ level ] && light.ring_size == rings [ level ] && light.sun_shadows, "a level sets the size, the samples, the detail and the shadows" );
+		report.same ( static_cast < int32_t > ( light.quality ), static_cast < int32_t > ( level ), "and tells materials which it is" );
 		report.expect ( ( eye.post.crease.strength > 0.0f ) == ( level > 0 ) && ( eye.post.motion.shutter > 0.0f ) == ( level > 0 ) && ( eye.post.mirror.strength > 0.0f ) == ( level > 1 ), "and leaves out what it is too slow for" );
 
 	}

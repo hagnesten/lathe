@@ -38,6 +38,8 @@ namespace tests {
 
 	void wires_functions_are_nodes ( check& report );
 
+	void wires_choose_by_quality ( check& report );
+
 	void wires_say_which_node_is_wrong ( check& report );
 
 	bool wires_band ( const materials_case& one, const char* name, float from, float to );

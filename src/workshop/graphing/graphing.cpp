@@ -184,6 +184,7 @@ bool workshop::graphing_setting ( const models::wire_kind& kind, const stock::te
 	bool picture = is == models::wire_setting::PICTURE || is == models::wire_setting::DATA;
 	bool file = is == models::wire_setting::FILE || is == models::wire_setting::FUNCTION;
 	bool formula = is == models::wire_setting::FORMULA;
+	bool valued = is != models::wire_setting::NONE && is != models::wire_setting::LEVELS && !file && !formula;
 
 	if ( part == "picture" )
 		return picture;
@@ -198,9 +199,9 @@ bool workshop::graphing_setting ( const models::wire_kind& kind, const stock::te
 		return formula;
 
 	if ( part == "name" )
-		return is != models::wire_setting::NONE && !file && !formula;
+		return valued;
 
-	return part == "value" && is != models::wire_setting::NONE && !picture && !file && !formula;
+	return part == "value" && valued && !picture;
 
 }
 

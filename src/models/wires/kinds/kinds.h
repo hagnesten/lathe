@@ -6,7 +6,7 @@
 #define WIRE_OUTPUTS 8
 #define WIRE_ANY 0
 #define WIRE_OWN -1
-#define WIRE_KINDS 53
+#define WIRE_KINDS 54
 
 namespace models {
 
@@ -36,7 +36,8 @@ namespace models {
 		FILE,
 		SOCKET,
 		FORMULA,
-		FUNCTION
+		FUNCTION,
+		LEVELS
 
 	};
 

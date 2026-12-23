@@ -609,6 +609,54 @@ void models::weaving_write ( wire_loom& loom, const wire_kind& kind, int32_t wid
 
 }
 
+bool models::weaving_levels ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, const wire_words& words, wire_step& out ) {
+
+	stock::text before = loom.body.take ( );
+	stock::text bodies [ 3 ];
+	stock::text values [ 3 ];
+	int32_t widths [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		stock::list < int32_t > known;
+
+		if ( i < 2 && !wires_part ( of, kind.inputs [ i ].name ) )
+			continue;
+
+		for ( const wire_thread* one : loom.threads )
+			known.push ( one->steps.count ( ) );
+
+		if ( !weaving_input ( loom, thread, of, kind.inputs [ i ], values [ i ], widths [ i ] ) )
+			return false;
+
+		for ( int32_t t = 0; t < loom.threads.count ( ); t++ )
+			loom.threads [ t ]->steps.cut ( t < known.count ( ) ? known [ t ] : 0 );
+
+		bodies [ i ] = loom.body.take ( );
+		out.width = stock::max ( out.width, widths [ i ] );
+
+	}
+
+	loom.body.add ( before ).letter ( '\t' ).add ( weaving_type ( out.width ) ).letter ( ' ' ).add ( words.result ).add ( "_out_result;\n\t" );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		if ( widths [ i ] == 0 )
+			continue;
+
+		if ( i < 2 )
+			loom.body.add ( "if ( at.quality < " ).number ( i ).add ( ".5 ) " );
+
+		loom.body.add ( "{\n" ).add ( bodies [ i ] ).letter ( '\t' ).add ( words.result ).add ( "_out_result = " );
+		weaving_convert ( values [ i ], widths [ i ], out.width, loom.body );
+		loom.body.add ( i < 2 ? ";\n\t} else " : ";\n\t}\n" );
+
+	}
+
+	return true;
+
+}
+
 bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_shape& shape, wire_step& out ) {
 
 	for ( const wire_step& one : thread.steps ) {
@@ -634,6 +682,18 @@ bool models::weaving_step ( wire_loom& loom, wire_thread& thread, const wire_nod
 	out.width = 1;
 	thread.steps.push ( out );
 	words.result = stock::writer ( ).add ( "w" ).number ( number ).take ( );
+
+	if ( shape.kind.setting == wire_setting::LEVELS ) {
+
+		if ( !weaving_levels ( loom, thread, of, shape.kind, words, out ) )
+			return false;
+
+		out.number = number;
+		thread.steps [ place ] = out;
+
+		return true;
+
+	}
 
 	if ( !weaving_inputs ( loom, thread, of, shape.kind, out, words ) || !weaving_setting ( loom, thread, of, shape.kind.setting, out, words ) )
 		return false;

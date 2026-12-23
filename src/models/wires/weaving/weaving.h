@@ -142,6 +142,8 @@ namespace models {
 
 	void weaving_write ( wire_loom& loom, const wire_kind& kind, int32_t width, const wire_words& words );
 
+	bool weaving_levels ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_kind& kind, const wire_words& words, wire_step& out );
+
 	bool weaving_step ( wire_loom& loom, wire_thread& thread, const wire_node& of, const wire_shape& shape, wire_step& out );
 
 	void weaving_fill ( const char* form, const stock::text& type, const stock::text& result, const stock::list < stock::text >& names, const stock::list < stock::text >& values, stock::writer& out );

@@ -97,7 +97,8 @@
 #define MESH_SHADOW_DRAW_DATA 96
 #define MESH_LIGHT_MORE 48
 #define MESH_LIGHT_CLOUDS 49
-#define MESH_LAMPS_AT 51
+#define MESH_LIGHT_QUALITY 51
+#define MESH_LAMPS_AT 52
 #define MESH_LAMP_TILE_ROWS 5
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
@@ -306,6 +307,7 @@ namespace graphics {
 		float ring_step = MESH_RING_STEP;
 		float ring_blend = MESH_RING_BLEND;
 		int32_t ring_size = MESH_RING_SIZE;
+		float quality = 2.0f;
 		double origin [ 3 ] = { 0.0, 0.0, 0.0 };
 		float time = 0.0f;
 		float shadow_matrices [ MESH_RINGS ] [ 16 ] = { };

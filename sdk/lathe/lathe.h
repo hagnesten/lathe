@@ -644,6 +644,14 @@ namespace lathe {
 
 	};
 
+	enum quality_3d_materials : uint32_t {
+
+		QUALITY_3D_MATERIALS_LOW = 0,
+		QUALITY_3D_MATERIALS_MEDIUM = 1,
+		QUALITY_3D_MATERIALS_HIGH = 2
+
+	};
+
 	struct quality_3d {
 
 		uint32_t level = QUALITY_3D_HIGH;
@@ -651,10 +659,12 @@ namespace lathe {
 		uint32_t samples = POST_3D_SUPERSAMPLE;
 		float shadows = 1.0f;
 		float detail = 1.0f;
+		uint32_t materials = QUALITY_3D_MATERIALS_HIGH;
 		bool creases = true;
 		bool mirrors = true;
 		bool focus = true;
 		bool motion = true;
+		uint32_t spare = 0;
 
 	};
 

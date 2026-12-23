@@ -16,6 +16,7 @@ lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
 			made.samples = lathe::POST_3D_SAMPLES_2;
 			made.shadows = 0.5f;
 			made.detail = 4.0f;
+			made.materials = lathe::QUALITY_3D_MATERIALS_LOW;
 			made.creases = false;
 			made.mirrors = false;
 			made.focus = false;
@@ -28,6 +29,7 @@ lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
 			made.scale = 0.85f;
 			made.samples = lathe::POST_3D_SAMPLES_4;
 			made.detail = 2.0f;
+			made.materials = lathe::QUALITY_3D_MATERIALS_MEDIUM;
 			made.mirrors = false;
 
 			break;
@@ -103,6 +105,7 @@ void play::quality_light ( const lathe::quality_3d& limits, graphics::mesh_light
 
 	int32_t size = static_cast < int32_t > ( static_cast < float > ( light.ring_size ) * stock::clamp ( limits.shadows, 0.0f, 1.0f ) );
 
+	light.quality = static_cast < float > ( stock::min < uint32_t > ( limits.materials, lathe::QUALITY_3D_MATERIALS_HIGH ) );
 	light.sun_shadows = light.sun_shadows && size > 0;
 	light.ring_size = stock::min ( stock::max ( size, QUALITY_RING_LEAST ), light.ring_size );
 

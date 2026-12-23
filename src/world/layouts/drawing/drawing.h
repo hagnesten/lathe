@@ -32,6 +32,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::quality_3d_level > [ ] = { "low", "medium", "high", "own" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::quality_3d_materials > [ ] = { "low", "medium", "high" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::zone_3d_shape > [ ] = { "box", "ball", "everywhere" };
 
 	template < >
@@ -495,10 +498,12 @@ namespace world {
 		ROWS_FIELD ( lathe::quality_3d, samples, .names = rows_names < lathe::post_3d_anti_aliasing > ( ), .tip = "Own: the most samples a pixel takes; temporal is left as it is" ),
 		ROWS_FIELD ( lathe::quality_3d, shadows, .least = 0.0, .most = 1.0, .tip = "Own: share of the size of the sun's shadow pictures; 0 draws none" ),
 		ROWS_FIELD ( lathe::quality_3d, detail, .least = 1.0, .most = 64.0, .tip = "Own: how many times further off the surface of a far model may be" ),
+		ROWS_FIELD ( lathe::quality_3d, materials, .names = rows_names < lathe::quality_3d_materials > ( ), .tip = "Own: what a material's quality node and at.quality choose by" ),
 		ROWS_FIELD ( lathe::quality_3d, creases, .tip = "Own: whether cameras darken creases" ),
 		ROWS_FIELD ( lathe::quality_3d, mirrors, .tip = "Own: whether surfaces mirror what the camera sees" ),
 		ROWS_FIELD ( lathe::quality_3d, focus, .tip = "Own: whether what is out of focus blurs" ),
-		ROWS_FIELD ( lathe::quality_3d, motion, .tip = "Own: whether what moves blurs" )
+		ROWS_FIELD ( lathe::quality_3d, motion, .tip = "Own: whether what moves blurs" ),
+		ROWS_FIELD ( lathe::quality_3d, spare, .spare = true )
 
 	};
 

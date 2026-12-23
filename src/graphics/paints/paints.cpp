@@ -48,6 +48,7 @@ constinit const char* const graphics::paints_surface_source =
 	"\tfloat time;\n"
 	"\tfloat4 own;\n"
 	"\tfloat below;\n"
+	"\tfloat quality;\n"
 	"}\n"
 	"\n"
 	"struct light_ray {\n"

@@ -398,6 +398,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tat.time = mesh_lamps [ 27u ].w;\n"
 	"\tat.own = from.own;\n"
 	"\tat.below = liquid_below ( from );\n"
+	"\tat.quality = mesh_lamps [ 51u ].x;\n"
 	"\tmade.color = from.color * mesh_material.color * sample_bias ( mesh_picture, mesh_picture_filter, uv, mesh_finer ( ) );\n"
 	"\tmade.bump = ( sample_bias ( mesh_bumps, mesh_picture_filter, uv, mesh_finer ( ) ).xyz * 2.0 - 1.0 ) * float3 ( bump_scale, bump_scale, 1.0 );\n"
 	"\tmade.metal = from.finish.x * mesh_material.surface.x * worn.b;\n"
@@ -562,7 +563,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 lobe = mesh_answer ( sqrt ( 1.0 - clamp ( dot ( n, seen ), 0.0, 1.0 ) ), 34.0 + rough * 32.0 );\n"
 	"\tuint2 cell = mesh_lamp_cell ( from.world );\n"
 	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
-	"\t\tuint k = 51u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
+	"\t\tuint k = 52u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
 	"\t\tfloat4 place = mesh_lamps [ k ];\n"
 	"\t\tfloat4 tint = mesh_lamps [ k + 1u ];\n"
 	"\t\tfloat4 aim = mesh_lamps [ k + 2u ];\n"
@@ -2753,9 +2754,11 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	const float more [ 4 ] = { light.sun_wide, static_cast < float > ( light.rooms.count ( ) ), static_cast < float > ( rooms_at / 16 ), drawer.spread.value ? 1.0f : 0.0f };
 	const cloud_shadow& cloud = drawer.shading;
 	const float clouds [ 8 ] = { cloud.low, cloud.thick, 1.0f / cloud.wide, cloud.strength, cloud.middle [ 0 ], cloud.middle [ 1 ], cloud.lean [ 0 ], cloud.lean [ 1 ] };
+	const float quality [ 4 ] = { light.quality };
 
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 	stock::bytes_copy ( into + MESH_LIGHT_CLOUDS * 16, clouds, sizeof ( clouds ) );
+	stock::bytes_copy ( into + MESH_LIGHT_QUALITY * 16, quality, sizeof ( quality ) );
 
 	for ( int32_t i = 0; i < lamps; i++ ) {
 
