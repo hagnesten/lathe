@@ -1031,6 +1031,7 @@ SOURCES = \
 	src/play/stances/stances.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/stocking/stocking.cpp \
+	src/play/storing/storing.cpp \
 	src/play/strands/strands.cpp \
 	src/play/striding/striding.cpp \
 	src/play/surface_lines/surface_lines.cpp \
@@ -1677,6 +1678,7 @@ SOURCES = \
 	src/tests/stopping_tests/stopping_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/stored_tests/stored_tests.cpp \
+	src/tests/storing_tests/storing_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/streams_tests/streams_tests.cpp \
 	src/tests/strides_tests/strides_tests.cpp \
@@ -3056,6 +3058,7 @@ HEADERS = \
 	src/play/stances/stances.h \
 	src/play/stepping/stepping.h \
 	src/play/stocking/stocking.h \
+	src/play/storing/storing.h \
 	src/play/strands/strands.h \
 	src/play/striding/striding.h \
 	src/play/surface_lines/surface_lines.h \
@@ -3718,6 +3721,7 @@ HEADERS = \
 	src/tests/stopping_tests/stopping_tests.h \
 	src/tests/store_tests/store_tests.h \
 	src/tests/stored_tests/stored_tests.h \
+	src/tests/storing_tests/storing_tests.h \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/streams_tests/streams_tests.h \
 	src/tests/strides_tests/strides_tests.h \

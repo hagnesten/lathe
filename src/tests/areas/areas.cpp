@@ -395,6 +395,7 @@
 #include "tests/stopping_tests/stopping_tests.h"
 #include "tests/store_tests/store_tests.h"
 #include "tests/stored_tests/stored_tests.h"
+#include "tests/storing_tests/storing_tests.h"
 #include "tests/stream_tests/stream_tests.h"
 #include "tests/streams_tests/streams_tests.h"
 #include "tests/strides_tests/strides_tests.h"
@@ -877,6 +878,7 @@ void tests::areas_add ( suite& into ) {
 	stopping_tests ( into );
 	store_tests ( into );
 	stored_tests ( into );
+	storing_tests ( into );
 	stream_tests ( into );
 	streams_tests ( into );
 	strides_tests ( into );

@@ -3382,6 +3382,9 @@
     <Filter Include="src\play\stocking">
       <UniqueIdentifier>{B7F3D48F-F4CD-A5E2-BDC5-C8A7CD422E39}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\storing">
+      <UniqueIdentifier>{8FC7604E-48B9-33D1-1A7F-2DFFC97120FE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\strands">
       <UniqueIdentifier>{E382CD6E-3B30-9DF0-3894-A35984FBBE65}</UniqueIdentifier>
     </Filter>
@@ -5478,6 +5481,9 @@
     </Filter>
     <Filter Include="src\tests\stored_tests">
       <UniqueIdentifier>{3B8F6A30-E032-4F89-B666-8D747A2B38A5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\storing_tests">
+      <UniqueIdentifier>{DC182870-F106-89B6-8C07-B9C4AE4164C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\stream_tests">
       <UniqueIdentifier>{CB4850D1-A929-0910-DA4C-436ADD982E47}</UniqueIdentifier>
@@ -9552,6 +9558,9 @@
     <ClCompile Include="src\play\stocking\stocking.cpp">
       <Filter>src\play\stocking</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\storing\storing.cpp">
+      <Filter>src\play\storing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\strands\strands.cpp">
       <Filter>src\play\strands</Filter>
     </ClCompile>
@@ -11489,6 +11498,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\stored_tests\stored_tests.cpp">
       <Filter>src\tests\stored_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\storing_tests\storing_tests.cpp">
+      <Filter>src\tests\storing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp">
       <Filter>src\tests\stream_tests</Filter>
@@ -15584,6 +15596,9 @@
     <ClInclude Include="src\play\stocking\stocking.h">
       <Filter>src\play\stocking</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\storing\storing.h">
+      <Filter>src\play\storing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\strands\strands.h">
       <Filter>src\play\strands</Filter>
     </ClInclude>
@@ -17569,6 +17584,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\stored_tests\stored_tests.h">
       <Filter>src\tests\stored_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\storing_tests\storing_tests.h">
+      <Filter>src\tests\storing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stream_tests\stream_tests.h">
       <Filter>src\tests\stream_tests</Filter>

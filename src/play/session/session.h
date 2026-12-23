@@ -18,6 +18,7 @@
 #include "input/actions/actions.h"
 #include "input/devices/devices.h"
 #include "play/asking/asking.h"
+#include "play/storing/storing.h"
 #include "play/screening/screening.h"
 #include "play/hearing/hearing.h"
 #include "play/keeping/keeping.h"
@@ -97,6 +98,7 @@ namespace play {
 		play_watch watch;
 		hearing_state hearing;
 		asking_state asking;
+		storing_state storing;
 		telling_state telling;
 		screening_state films;
 		prelude_state prelude;

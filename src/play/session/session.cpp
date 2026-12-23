@@ -110,6 +110,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.parts = hitting_parts;
 	state.host.output.desk = &state;
 	state.host.output.web_ask = asking_hear;
+	state.host.output.save_ask = storing_hear;
 	state.host.output.recorder = &state;
 	state.host.output.mark = recording_mark;
 	state.host.output.teller = &state.telling;
@@ -235,6 +236,8 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	if ( !state.prelude.films.empty ( ) )
 		prelude_hear ( state.prelude, state.hearing );
+
+	storing_settle ( state );
 
 	if ( state.ticks < state.past.last )
 		play_forget_after ( state, state.ticks );
@@ -797,6 +800,7 @@ void play::play_stop ( play_state& state ) {
 	perusing_clear ( state.keeping.files );
 	hearing_stop ( state.hearing );
 	net::errands_drop ( state.asking.errands );
+	storing_forget ( state.storing );
 	screening_stop ( state.films );
 	prelude_stop ( state.prelude );
 	code::module_host_stop ( state.host );

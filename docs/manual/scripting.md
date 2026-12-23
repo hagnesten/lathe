@@ -386,8 +386,45 @@ The change is made with the system's other commands: those after it already work
 
 `open_scene` returns false when no scene has that name, and in an online game, which plays the level it was hosted with. A scene that does not read leaves the world as it is. Each is reported in the log. Playing in the editor uses the open scene as it is now, saved or not. Shipping packs every scene in the game's folder and the files they name.
 
-## Types that change
+## Saving the game
 
+A frame system can take a `lathe::saves` parameter to save the whole game and to go back to it, for a menu, a checkpoint or a quick save:
+
+```cpp
+[[lathe::system ( frame )]]
+void menu ( lathe::saves kept, pause_menu& page ) {
+
+	if ( page.save )
+		kept.keep ( "slot-1", "Before the door" );
+
+	if ( page.load && kept.has ( "slot-1" ) )
+		kept.open ( "slot-1" );
+
+	for ( int32_t i = 0; i < kept.count ( ); i++ )
+		page.show ( i, kept.look ( i ) );
+
+}
+```
+
+| Call | What it does |
+| --- | --- |
+| `keep ( slot, title )` | Saves the game in a slot, over what was there |
+| `open ( slot )` | Goes on from a save |
+| `drop ( slot )` | Deletes a save |
+| `restore ( slot )` | Brings back the save deleted last from that slot, unless there is a new one in it |
+| `has ( slot )` | Whether the slot holds a save |
+| `count ( )`, `look ( i )` | The saves, newest first: slot, title, time in seconds since 1970, tick and size, and `problem` when a file is damaged |
+
+- A save holds every entity, component and resource, so the ticks after loading come out as they would have without it.
+- What is asked happens between ticks, in the order it was asked, also while the game is paused. `keep` and `open` return false at once when the slot's name is not made of small letters, digits, `-` and `_`, when a save is missing or damaged, and while a recording is watched.
+- A tick system cannot save. Let it set a field or send an event that a frame system reads, as for a checkpoint.
+- A file is written beside the old one and then takes its place, so a crash or a full disk leaves the old save as it was. A damaged file is never loaded, and the running game goes on.
+- Components and resources that changed since the save are brought over by the rules [below](#types-that-change).
+- Loading ends a recording, and the editor can rewind back to the load but not across it.
+
+A shipped game keeps its saves in the user's own settings folder under the game's name, or in the folder given with `--saves`. Playing in the editor keeps them in `.lathe/saves` in the game's folder, apart from those of the shipped game.
+
+## Types that change
 A component or resource can change after scenes were saved with it. What needs nothing, and what needs a word in the 
 code:
 

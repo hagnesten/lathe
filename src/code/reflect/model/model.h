@@ -82,6 +82,7 @@ namespace code {
 		ONLINE,
 		SEATS,
 		WEB,
+		SAVES,
 		REPLAY,
 		REPORT,
 		ASSETS,

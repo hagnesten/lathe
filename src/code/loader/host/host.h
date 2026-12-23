@@ -126,6 +126,7 @@ namespace code {
 		bool ( *seat_ask ) ( void* rewinder, const lathe::seat_request& one ) = nullptr;
 		void* desk = nullptr;
 		bool ( *web_ask ) ( void* desk, lathe::web_act act, int32_t& number, const lathe::web_request* request, lathe::web_answer* out ) = nullptr;
+		bool ( *save_ask ) ( void* desk, lathe::save_act act, const char* slot, const char* title, int32_t& number, lathe::save_facts* out ) = nullptr;
 		void* recorder = nullptr;
 		void ( *mark ) ( void* recorder, const char* name, float before, float after ) = nullptr;
 		void* teller = nullptr;
@@ -302,6 +303,8 @@ namespace code {
 	int32_t module_online_listings ( lathe::context* at, const lathe::listing** out );
 
 	bool module_online_speaking ( lathe::context* at, int32_t slot );
+
+	bool module_save_ask ( lathe::context* at, lathe::save_act act, const char* slot, const char* title, int32_t* number, lathe::save_facts* out );
 
 	bool module_web_ask ( lathe::context* at, lathe::web_act act, int32_t* number, const lathe::web_request* request, lathe::web_answer* out );
 

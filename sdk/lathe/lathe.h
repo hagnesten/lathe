@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 74u
+#define LATHE_SDK_VERSION 87u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -3209,8 +3209,30 @@ namespace lathe {
 
 	};
 
-	enum class web_act : int32_t {
+	enum class save_act : int32_t {
 
+		KEEP,
+		OPEN,
+		DROP,
+		RESTORE,
+		COUNT,
+		FIND,
+		LOOK
+
+	};
+
+	struct save_facts {
+
+		const char* slot = "";
+		const char* title = "";
+		const char* problem = "";
+		int64_t tick = 0;
+		int64_t written = 0;
+		int64_t size = 0;
+
+	};
+
+	enum class web_act : int32_t {
 		ASK,
 		LOOK,
 		SAY,
@@ -4180,6 +4202,7 @@ namespace lathe {
 		const void* ( *kept_look ) ( context* at, const void* handle, int32_t* size ) = nullptr;
 		void* ( *kept_room ) ( context* at, void* handle, int32_t size ) = nullptr;
 		bool ( *open_scene ) ( context* at, const char* scene ) = nullptr;
+		bool ( *save_ask ) ( context* at, save_act act, const char* slot, const char* title, int32_t* number, save_facts* out ) = nullptr;
 
 	};
 
@@ -6367,10 +6390,72 @@ namespace lathe {
 
 	};
 
-	struct web {
+	struct saves {
 
 		context* at = nullptr;
 
+		bool keep ( const char* slot, const char* title = "" ) const {
+
+			return ask ( save_act::KEEP, slot, title );
+
+		}
+
+		bool open ( const char* slot ) const {
+
+			return ask ( save_act::OPEN, slot, "" );
+
+		}
+
+		bool drop ( const char* slot ) const {
+
+			return ask ( save_act::DROP, slot, "" );
+
+		}
+
+		bool restore ( const char* slot ) const {
+
+			return ask ( save_act::RESTORE, slot, "" );
+
+		}
+
+		int32_t count ( ) const {
+
+			int32_t number = 0;
+
+			return at->calls->save_ask && at->calls->save_ask ( at, save_act::COUNT, "", "", &number, nullptr ) ? number : 0;
+
+		}
+
+		save_facts look ( int32_t number ) const {
+
+			save_facts out;
+
+			if ( at->calls->save_ask )
+				at->calls->save_ask ( at, save_act::LOOK, "", "", &number, &out );
+
+			return out;
+
+		}
+
+		bool has ( const char* slot ) const {
+
+			return ask ( save_act::FIND, slot, "" );
+
+		}
+
+		bool ask ( save_act act, const char* slot, const char* title ) const {
+
+			int32_t number = 0;
+
+			return at->calls->save_ask && at->calls->save_ask ( at, act, slot, title, &number, nullptr );
+
+		}
+
+	};
+
+	struct web {
+
+		context* at = nullptr;
 		int32_t ask ( const web_request& request ) const {
 
 			int32_t number = 0;
