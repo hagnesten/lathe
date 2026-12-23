@@ -246,9 +246,13 @@ void tests::decals_follow_their_component ( check& report ) {
 	decal.rough = 0.3f;
 	stock::bytes_copy ( world::world_add ( game, one, game.types.position ), place, sizeof ( place ) );
 	stock::bytes_copy ( world::world_add ( game, one, game.types.decal_3d ), &decal, sizeof ( decal ) );
-	play::decals_gather ( game, { 100.0, 0.0, -38.0 }, made );
+	play::decals_gather ( game, { 100.0, 0.0, -38.0 }, LATHE_LAYERS_ALL, made );
 	report.expect ( made.count ( ) == 1 && made [ 0 ].model [ 0 ] == 2.0f && made [ 0 ].model [ 5 ] == 3.0f && made [ 0 ].model [ 10 ] == 0.5f && made [ 0 ].model [ 13 ] == 2.0f && made [ 0 ].model [ 14 ] == -2.0f, "the box is as large as its size and stands where its entity does" );
 	report.expect ( made.count ( ) == 1 && made [ 0 ].order == 4 && made [ 0 ].rough == 0.3f && made [ 0 ].turn == 75.0f && made [ 0 ].layers == 1, "with the component's order, roughness and angle" );
+
+	made.clear ( );
+	play::decals_gather ( game, { 100.0, 0.0, -38.0 }, 2, made );
+	report.expect ( made.empty ( ), "a camera that leaves out its layer does not lay it" );
 
 }
 

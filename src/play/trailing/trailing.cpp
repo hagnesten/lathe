@@ -1,6 +1,7 @@
 #include "play/trailing/trailing.h"
 #include "play/characters/characters.h"
 #include "play/drawing/drawing.h"
+#include "play/framing/framing.h"
 #include "gpu/formats/formats.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -180,7 +181,7 @@ bool play::trailing_draw ( const lathe::trail_3d& of, stock::list < trail_point 
 
 }
 
-void play::trailing_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::ribbon_point >& ribbons, stock::list < graphics::mesh_item >& out ) {
+void play::trailing_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::ribbon_point >& ribbons, stock::list < graphics::mesh_item >& out ) {
 
 	lathe::tick clock;
 	world::query_walk walk;
@@ -205,7 +206,7 @@ void play::trailing_gather ( world::world& in, const stock::vector3d& origin, st
 			while ( !points.empty ( ) && points.back ( ).laid > now )
 				points.pop ( );
 
-			if ( points.empty ( ) || !world::world_shown ( in, one ) )
+			if ( points.empty ( ) || !framing_shown ( in, one, sees ) )
 				continue;
 
 			if ( !points.back ( ).ends ) {

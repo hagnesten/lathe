@@ -32,6 +32,6 @@ namespace play {
 
 	bool trailing_draw ( const lathe::trail_3d& of, stock::list < trail_point >& points, double now, const stock::vector3d& origin, stock::list < graphics::ribbon_point >& ribbons, graphics::mesh_item& out );
 
-	void trailing_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::ribbon_point >& ribbons, stock::list < graphics::mesh_item >& out );
+	void trailing_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::ribbon_point >& ribbons, stock::list < graphics::mesh_item >& out );
 
 }

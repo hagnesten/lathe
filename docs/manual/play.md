@@ -115,7 +115,7 @@ Without perspective, shadow rings are still measured from the camera, so keep it
 
 ![A yard with a map in the corner: only the map shows the colored markers over the player, the crates and the shed, and it leaves out the shed's roof](../media/camera-layers.png)
 
-A camera draws everything unless it has a `camera_layers`, whose `draws` is the set of layers it shows. An entity says which layer it is on with a `view_layer`; without one it is on layer 0. Both work with `camera_3d` and `camera_2d`, for meshes, models, sprites, particles, tile maps, shapes, ropes, cloth, soft bodies and liquids.
+A camera draws everything unless it has a `camera_layers`, whose `draws` is the set of layers it shows. An entity says which layer it is on with a `view_layer`; without one it is on layer 0. Both work with `camera_3d` and `camera_2d`, for meshes, models, sprites, particles, trails, decals, meshes from code, tile maps, shapes, ropes, cloth, soft bodies and liquids.
 
 A map in the corner of the window takes three steps:
 

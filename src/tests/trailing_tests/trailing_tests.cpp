@@ -196,12 +196,16 @@ void tests::trailing_follows_an_entity ( check& report ) {
 
 	}
 
-	play::trailing_gather ( game, { 1000000.0, 0.0, 0.0 }, ribbons, items );
+	play::trailing_gather ( game, { 1000000.0, 0.0, 0.0 }, LATHE_LAYERS_ALL, ribbons, items );
 
 	if ( !report.expect ( items.count ( ) == 1 && items [ 0 ].ribbon_count == 49 * RIBBONS_CORNERS + RIBBONS_CORNERS, stock::writer ( ).add ( "an entity that moved for fifty ticks a thousand kilometers out has laid fifty corners and its own place: " ).number ( ribbons.count ( ) / RIBBONS_CORNERS ).get ( ) ) )
 		return;
 
 	report.expect ( stock::abs ( items [ 0 ].model [ 0 ] - 3.0625f ) < 0.0001f && stock::abs ( ribbons [ 0 ].place [ 0 ] - 0.0625f ) < 0.0001f, stock::writer ( ).add ( "it is 3.0625 m long to the millimeter: " ).fixed ( items [ 0 ].model [ 0 ], 4 ).get ( ) );
+
+	items.clear ( );
+	play::trailing_gather ( game, { 1000000.0, 0.0, 0.0 }, 2, ribbons, items );
+	report.expect ( items.empty ( ), "a camera that leaves out its layer does not draw it" );
 
 }
 

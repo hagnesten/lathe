@@ -658,14 +658,14 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		view.standing = &made.space_kept.standing;
 		play::drawing_files_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::sloshing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
-		play::trailing_gather ( open, origin, view.ribbons, view.items );
-		play::plotting_gather ( open, origin, play::drawing_game ( made.space_kept ), view.shaped, view.items );
+		play::trailing_gather ( open, origin, LATHE_LAYERS_ALL, view.ribbons, view.items );
+		play::plotting_gather ( open, origin, LATHE_LAYERS_ALL, play::drawing_game ( made.space_kept ), view.shaped, view.items );
 		play::finishing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::rope_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::drape_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::pour_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::break_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
-		play::decals_gather ( open, origin, view.decals );
+		play::decals_gather ( open, origin, LATHE_LAYERS_ALL, view.decals );
 		play::drawing_sprites_gather ( open, origin, ahead, LATHE_LAYERS_ALL, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, LATHE_LAYERS_ALL, view.items );
 		open.shown = nullptr;

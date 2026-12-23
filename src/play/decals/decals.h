@@ -7,6 +7,6 @@
 
 namespace play {
 
-	void decals_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::decal_item >& out );
+	void decals_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::decal_item >& out );
 
 }

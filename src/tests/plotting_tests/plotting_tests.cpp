@@ -143,7 +143,9 @@ void tests::plotting_draws_what_was_filled ( check& report ) {
 
 	if ( gpu::device_valid ( on ) && materials_begin ( report, one ) && plotting_play ( report, game, 1 ) ) {
 
-		play::plotting_gather ( game, { }, 1, one.shaped, one.items );
+		play::plotting_gather ( game, { }, 2, 1, one.shaped, one.items );
+		report.expect ( one.items.empty ( ), "a camera that leaves out its layer does not draw it" );
+		play::plotting_gather ( game, { }, LATHE_LAYERS_ALL, 1, one.shaped, one.items );
 
 		if ( materials_draw ( report, on, one, pixels ) ) {
 
@@ -244,7 +246,7 @@ void tests::plotting_matches_on_the_graphics_card ( check& report ) {
 
 	if ( drawn ) {
 
-		play::plotting_gather ( game, { }, 1, one.shaped, one.items );
+		play::plotting_gather ( game, { }, LATHE_LAYERS_ALL, 1, one.shaped, one.items );
 		one.light.output = MESH_OUTPUT_LIT;
 		drawn = materials_draw ( report, on, one, pixels [ 0 ] );
 

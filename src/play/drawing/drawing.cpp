@@ -936,14 +936,14 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	out.standing = &kept.standing;
 	drawing_files_gather ( in, eye.place, eye.sees, out.items );
 	sloshing_gather ( in, eye.place, eye.sees, out.items );
-	trailing_gather ( in, eye.place, out.ribbons, out.items );
-	plotting_gather ( in, eye.place, game, out.shaped, out.items );
+	trailing_gather ( in, eye.place, eye.sees, out.ribbons, out.items );
+	plotting_gather ( in, eye.place, eye.sees, game, out.shaped, out.items );
 	finishing_gather ( in, eye.place, eye.sees, out.items );
 	rope_looks_gather ( in, eye.place, eye.sees, out.items );
 	drape_looks_gather ( in, eye.place, eye.sees, out.items );
 	pour_looks_gather ( in, eye.place, eye.sees, out.items );
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
-	decals_gather ( in, eye.place, out.decals );
+	decals_gather ( in, eye.place, eye.sees, out.decals );
 	filtering_gather ( in, eye, out.filters );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );

@@ -1,5 +1,6 @@
 #include "play/plotting/plotting.h"
 #include "play/drawing/drawing.h"
+#include "play/framing/framing.h"
 #include "gpu/formats/formats.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/strings/writer/writer.h"
@@ -39,7 +40,7 @@ bool play::plotting_read ( const world::world& in, world::entity one, const lath
 
 }
 
-void play::plotting_gather ( world::world& in, const stock::vector3d& origin, uint64_t game, stock::list < graphics::shaped_mesh >& shaped, stock::list < graphics::mesh_item >& out ) {
+void play::plotting_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, uint64_t game, stock::list < graphics::shaped_mesh >& shaped, stock::list < graphics::mesh_item >& out ) {
 
 	world::query_walk walk;
 	world::query_chunk chunk;
@@ -55,7 +56,7 @@ void play::plotting_gather ( world::world& in, const stock::vector3d& origin, ui
 
 			world::cells_read ( in, one, in.types.shaped_3d, of );
 
-			if ( !world::world_shown ( in, one ) || !plotting_read ( in, one, of, game, made ) )
+			if ( !framing_shown ( in, one, sees ) || !plotting_read ( in, one, of, game, made ) )
 				continue;
 
 			item.file = made.key;

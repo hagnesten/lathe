@@ -1,12 +1,13 @@
 #include "play/decals/decals.h"
 #include "play/drawing/drawing.h"
+#include "play/framing/framing.h"
 #include "gpu/formats/formats.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/memory/bytes/bytes.h"
 #include "world/cells/cells.h"
 #include "world/queries/queries.h"
 
-void play::decals_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::decal_item >& out ) {
+void play::decals_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::decal_item >& out ) {
 
 	if ( in.types.decal_3d < 0 )
 		return;
@@ -20,7 +21,7 @@ void play::decals_gather ( world::world& in, const stock::vector3d& origin, stoc
 
 			world::entity one = chunk.ids [ r ];
 
-			if ( !world::world_shown ( in, one ) )
+			if ( !framing_shown ( in, one, sees ) )
 				continue;
 
 			lathe::decal_3d decal;
