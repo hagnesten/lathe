@@ -395,9 +395,18 @@ void content::links_use ( asset_links& links, int32_t user, int32_t used ) {
 
 }
 
+bool content::links_rooted ( const link_file& one ) {
+
+	stock::text ending = stock::path_extension ( one.path );
+
+	return one.kind == asset_kind::MATERIAL || stock::equal_folded ( ending.get ( ), "shade" ) || stock::equal_folded ( ending.get ( ), "wires" );
+
+}
+
 int32_t content::links_resolve_words ( const asset_links& links, const link_file& from, const stock::text& words, int32_t& start, bool& beside ) {
 
-	stock::text folder = stock::path_parent ( from.path );
+	bool rooted = links_rooted ( from );
+	stock::text folder = rooted ? links.root : stock::path_parent ( from.path );
 
 	for ( start = 0; start < words.size ( ); start++ ) {
 
@@ -408,7 +417,7 @@ int32_t content::links_resolve_words ( const asset_links& links, const link_file
 		bool whole = stock::path_is_absolute ( named );
 		int32_t at = links_find ( links, whole ? named : stock::path_normalize ( stock::path_join ( folder, named ) ) );
 
-		beside = at >= 0 && !whole;
+		beside = at >= 0 && !whole && !rooted;
 
 		if ( at < 0 && !whole )
 			at = links_find ( links, stock::path_normalize ( stock::path_join ( links.root, named ) ) );

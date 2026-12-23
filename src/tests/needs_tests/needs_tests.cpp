@@ -359,6 +359,47 @@ void tests::needs_replace_one_file_with_another ( check& report ) {
 
 }
 
+void tests::needs_replace_what_a_material_uses ( check& report ) {
+
+	needs_bench bench;
+	journal_bench scene;
+	workshop::project opened;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	content::asset_links links;
+	stock::text why;
+
+	if ( !needs_make ( bench, report ) || !report.expect ( workshop::project_open ( bench.project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	os::folder_create ( stock::path_join ( bench.game, "art/art" ) );
+	build_write ( bench.game, "art/art/hero.png", "bytes" );
+	build_write ( bench.game, "art/glow.shade", "float4 glow ( ) { return 1; }\n" );
+	build_write ( bench.game, "art/dim.shade", "import \"art/glow.shade\";\n" );
+	build_write ( bench.game, "art/base.material", "lathe material 1\npicture \"art/hero.png\"\ncode \"art/glow.shade\"\n" );
+	build_write ( bench.game, "art/hat.material", "lathe material 1\nfrom \"art/base.material\"\npicture \"hero.png\"\n" );
+
+	if ( !report.expect ( content::links_scan ( links, bench.game ), "the game's folder is read" ) )
+		return;
+
+	const content::link_file& base = links.files [ content::links_find ( links, stock::path_join ( bench.game, "art/base.material" ) ) ];
+	const content::link_file& hat = links.files [ content::links_find ( links, stock::path_join ( bench.game, "art/hat.material" ) ) ];
+
+	report.expect ( base.uses.count ( ) == 2 && base.uses.has ( content::links_find ( links, stock::path_join ( bench.game, "art/hero.png" ) ) ), "a material names files from the game's folder, not from its own" );
+	report.expect ( hat.uses.count ( ) == 1 && hat.missing.count ( ) == 1 && hat.missing [ 0 ] == "hero.png", "a picture named from its own folder is missing, as it is in the game" );
+	journal_bench_start ( scene );
+	workshop::actions_builtin ( registry );
+	at.doc = &scene.doc;
+	at.game = &opened;
+
+	workshop::action_result done = workshop::actions_command ( registry, at, "content_replace file=art/glow.shade with=art/dim.shade" );
+
+	report.expect ( done.fine && needs_text ( bench, "art/base.material" ).find ( "code \"art/dim.shade\"\n" ) >= 0, done.message.get ( ) );
+	done = workshop::actions_command ( registry, at, "content_replace file=art/hero.png with=\"models/my skin.png\"" );
+	report.expect ( done.fine && needs_text ( bench, "art/base.material" ).find ( "picture \"models/my skin.png\"\n" ) >= 0, done.message.get ( ) );
+
+}
+
 void tests::needs_replace_from_the_inspector ( check& report ) {
 
 	needs_bench bench;
@@ -455,6 +496,7 @@ void tests::needs_tests ( suite& into ) {
 	into.add ( "needs_take_names_out_of_any_bytes", needs_take_names_out_of_any_bytes );
 	into.add ( "needs_actions_list_uses_and_gaps", needs_actions_list_uses_and_gaps );
 	into.add ( "needs_replace_one_file_with_another", needs_replace_one_file_with_another );
+	into.add ( "needs_replace_what_a_material_uses", needs_replace_what_a_material_uses );
 	into.add ( "needs_replace_from_the_inspector", needs_replace_from_the_inspector );
 	into.add ( "needs_show_in_the_inspector_and_the_search", needs_show_in_the_inspector_and_the_search );
 

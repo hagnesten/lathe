@@ -35,6 +35,8 @@ namespace tests {
 
 	void needs_replace_one_file_with_another ( check& report );
 
+	void needs_replace_what_a_material_uses ( check& report );
+
 	void needs_replace_from_the_inspector ( check& report );
 
 	void needs_show_in_the_inspector_and_the_search ( check& report );

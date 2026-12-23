@@ -92,6 +92,8 @@ namespace content {
 
 	void links_use ( asset_links& links, int32_t user, int32_t used );
 
+	bool links_rooted ( const link_file& one );
+
 	int32_t links_resolve_words ( const asset_links& links, const link_file& from, const stock::text& words, int32_t& start, bool& beside );
 
 	void links_join ( asset_links& links );

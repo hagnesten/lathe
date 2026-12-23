@@ -1,4 +1,5 @@
 #include "tests/ship_tests/ship_tests.h"
+#include "tests/assets_tests/assets_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "os/process/subsystem/subsystem.h"
 #include "tests/driver_tests/driver_tests.h"
@@ -353,6 +354,67 @@ void tests::ship_takes_what_the_game_uses ( check& report ) {
 
 }
 
+void tests::ship_takes_materials_whole ( check& report ) {
+
+	stock::text root;
+	const char* folders [ ] = { "module", "materials", "materials/pictures", "pictures", "shaders", "graphs" };
+	const char* plain [ ] = { "pictures/dents.png", "pictures/mask.png", "pictures/specks.png", "pictures/wear.png", "pictures/old.png", "materials/pictures/brick.png" };
+	const char* wanted [ ] = { "materials/wall.material", "materials/base.material", "materials/moss.material", "pictures/brick.png", "pictures/dents.png", "pictures/mask.png", "pictures/specks.png", "pictures/wear.png", "shaders/damp.shade", "shaders/noise.shade", "graphs/moss.wires", "graphs/half.wires" };
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-ship-materials", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	for ( const char* folder : folders )
+		os::folder_create ( stock::path_join ( root, folder ) );
+
+	for ( const char* one : plain )
+		build_write ( root, one, "bytes" );
+
+	report.expect ( assets_png ( stock::path_join ( root, "pictures/brick.png" ), 8, 8, 200 ), "a picture is written" );
+	build_write ( root, "materials/wall.material", "lathe material 1\nfrom \"materials/base.material\"\nbumps \"pictures/dents.png\"\nlayer1 \"materials/moss.material\"\nlayers \"pictures/mask.png\"\ncode \"shaders/damp.shade\"\nset speckle_data \"pictures/specks.png\"\n" );
+	build_write ( root, "materials/base.material", "lathe material 1\npicture \"pictures/brick.png\"\nrough 0.9\n" );
+	build_write ( root, "materials/moss.material", "lathe material 1\ncolor 0.2 0.4 0.1 1.0\ncode \"graphs/moss.wires\"\n" );
+	build_write ( root, "materials/old.material", "lathe material 1\npicture \"pictures/old.png\"\n" );
+	build_write ( root, "shaders/damp.shade", "import \"shaders/noise.shade\";\n" );
+	build_write ( root, "shaders/noise.shade", "float specks ( float2 at ) { return at.x; }\n" );
+	build_write ( root, "graphs/moss.wires", "lathe wires 1\n@1 surface 600.0 0.0\n@1 rough from @2\n@2 part 300.0 0.0\n@2 file \"graphs/half.wires\"\n@3 data 0.0 0.0\n@3 name \"wear\"\n@3 picture \"pictures/wear.png\"\n" );
+	build_write ( root, "graphs/half.wires", "lathe wires 1\n@1 output 0.0 0.0\n@1 name \"half\"\n@1 value 0.5\n" );
+
+	for ( int32_t coded = 0; coded < 2; coded++ ) {
+
+		ship::ship_request asked;
+		ship::ship_result made;
+		stock::text scene ( coded ? "lathe scene 1\n@1 entity\n" : "lathe scene 1\n@1 entity\n@1 material_3d.file \"materials/wall.material\"\n" );
+		int32_t packed = 0;
+
+		build_write ( root, "module/rules.cpp", coded ? "void paint ( ) { look ( \"materials/wall.material\" ); }\n" : "void paint ( ) { }\n" );
+		asked.name = stock::text ( "Walls" );
+		asked.content = root;
+		asked.module = stock::path_join ( root, "module" );
+		asked.pictures = graphics::pack_care::QUICK;
+
+		bool fine = ship::ship_files ( asked, scene, made ) && ship::ship_code_files ( asked, made );
+		int32_t files = made.packed.count ( );
+
+		report.expect ( fine, made.problem.empty ( ) ? ( coded ? "a material only the code names" : "a material the scene names" ) : made.problem.get ( ) );
+
+		for ( const char* one : wanted )
+			report.expect ( made.packed_keys.has ( content::billet_key ( stock::text ( one ) ) ), one );
+
+		report.same ( files, static_cast < int32_t > ( sizeof ( wanted ) / sizeof ( wanted [ 0 ] ) ), "ships with its parent, layer, pictures and code, and nothing else" );
+		report.expect ( ship::ship_packs ( asked, made ), "its pictures are packed" );
+
+		for ( const content::billet_source& one : made.packed )
+			packed += one.path.starts ( PACKS_SHIPPED "/" ) ? 1 : 0;
+
+		report.same ( packed, 1, "the one real picture goes in packed too" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::ship_packs_and_patches ( check& report ) {
 
 	stock::text root;
@@ -495,6 +557,7 @@ void tests::ship_tests ( suite& into ) {
 	into.add ( "ship_bundles_run_on_their_own", ship_bundles_run_on_their_own );
 	into.add ( "ship_makes_a_server_without_pictures_or_sounds", ship_makes_a_server_without_pictures_or_sounds );
 	into.add ( "ship_takes_what_the_game_uses", ship_takes_what_the_game_uses );
+	into.add ( "ship_takes_materials_whole", ship_takes_materials_whole );
 	into.add ( "ship_packs_and_patches", ship_packs_and_patches );
 	into.add ( "ship_refuses_what_it_cannot_ship", ship_refuses_what_it_cannot_ship );
 
