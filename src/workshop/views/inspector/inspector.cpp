@@ -698,13 +698,45 @@ void workshop::views_inspector_adding ( shell& made, const world::world& in, sto
 	int32_t place = ui.nodes.count ( );
 	bool adding = gui::text_field ( ui, "add component", "", wanted ) == gui::field_end::ENTERED;
 
+	bool focused = ui.focus == ui.nodes [ place ].id;
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ place ].id );
+
 	gui::field_hint ( ui, place, "Add component" );
 	gui::end ( ui );
 
-	if ( !adding || wanted.empty ( ) )
+	if ( focused && before && !adding ) {
+
+		if ( !made.adding.open || made.adding.query != ui.editing ) {
+
+			made.adding.at = 0;
+			made.adding.steered = false;
+
+		}
+
+		made.adding.open = true;
+		made.adding.x = before->x;
+		made.adding.y = before->y;
+		made.adding.width = before->width;
+		made.adding.height = before->height;
+		made.adding.query = ui.editing;
+
+	}
+
+	if ( made.adding.open )
+		made.adding.seen = ui.frame;
+
+	if ( !adding )
 		return;
 
 	stock::text type = views_inspector_type ( in, wanted );
+
+	if ( !made.adding.best.empty ( ) && ( made.adding.steered || ( !wanted.empty ( ) && world::types_find ( in.types, type.get ( ) ) < 0 ) ) )
+		type = made.adding.best;
+
+	made.adding = adding_view ( );
+
+	if ( type.empty ( ) )
+		return;
 
 	pending = made.chosen.count ( ) > 1 ? action_line ( "selection_component_add" ).text ( "type", type ).take ( ) : action_line ( "component_add" ).entity ( "id", made.selected ).text ( "type", type ).take ( );
 

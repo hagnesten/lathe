@@ -1949,6 +1949,7 @@ SOURCES = \
 	src/workshop/vaults/vaults.cpp \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/viewing/viewing.cpp \
+	src/workshop/views/adding/adding.cpp \
 	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/assistant/assistant.cpp \
 	src/workshop/views/body/body.cpp \
@@ -2025,6 +2026,7 @@ SOURCES = \
 	src/workshop/views/stances/stances.cpp \
 	src/workshop/views/start/start.cpp \
 	src/workshop/views/states/states.cpp \
+	src/workshop/views/tabbing/tabbing.cpp \
 	src/workshop/views/table/table.cpp \
 	src/workshop/views/tone/tone.cpp \
 	src/workshop/views/turned/turned.cpp \
@@ -4033,6 +4035,7 @@ HEADERS = \
 	src/workshop/vaults/vaults.h \
 	src/workshop/versioning/versioning.h \
 	src/workshop/viewing/viewing.h \
+	src/workshop/views/adding/adding.h \
 	src/workshop/views/animation/animation.h \
 	src/workshop/views/assistant/assistant.h \
 	src/workshop/views/body/body.h \
@@ -4109,6 +4112,7 @@ HEADERS = \
 	src/workshop/views/stances/stances.h \
 	src/workshop/views/start/start.h \
 	src/workshop/views/states/states.h \
+	src/workshop/views/tabbing/tabbing.h \
 	src/workshop/views/table/table.h \
 	src/workshop/views/tone/tone.h \
 	src/workshop/views/turned/turned.h \

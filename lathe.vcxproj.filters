@@ -6313,6 +6313,9 @@
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\adding">
+      <UniqueIdentifier>{F804A843-B9E5-7CF4-77E3-A4EE4344458E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\animation">
       <UniqueIdentifier>{6B1E0095-07F0-14D9-C2F6-19FE2FA2B3C5}</UniqueIdentifier>
     </Filter>
@@ -6540,6 +6543,9 @@
     </Filter>
     <Filter Include="src\workshop\views\states">
       <UniqueIdentifier>{2F9E339D-F63C-F842-A259-46DC40AA0589}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\tabbing">
+      <UniqueIdentifier>{03EB6098-3FEF-C32B-308E-939C26EC2F5D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\table">
       <UniqueIdentifier>{46E2ECE1-AD17-5AED-ED2B-34CBC56B090A}</UniqueIdentifier>
@@ -12411,6 +12417,9 @@
     <ClCompile Include="src\workshop\viewing\viewing.cpp">
       <Filter>src\workshop\viewing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\adding\adding.cpp">
+      <Filter>src\workshop\views\adding</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\animation\animation.cpp">
       <Filter>src\workshop\views\animation</Filter>
     </ClCompile>
@@ -12638,6 +12647,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\states\states.cpp">
       <Filter>src\workshop\views\states</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\tabbing\tabbing.cpp">
+      <Filter>src\workshop\views\tabbing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\table\table.cpp">
       <Filter>src\workshop\views\table</Filter>
@@ -18614,6 +18626,9 @@
     <ClInclude Include="src\workshop\viewing\viewing.h">
       <Filter>src\workshop\viewing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\adding\adding.h">
+      <Filter>src\workshop\views\adding</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\animation\animation.h">
       <Filter>src\workshop\views\animation</Filter>
     </ClInclude>
@@ -18841,6 +18856,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\states\states.h">
       <Filter>src\workshop\views\states</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\tabbing\tabbing.h">
+      <Filter>src\workshop\views\tabbing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\table\table.h">
       <Filter>src\workshop\views\table</Filter>

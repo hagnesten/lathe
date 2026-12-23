@@ -2,6 +2,8 @@
 #include "workshop/viewing/viewing.h"
 #include "play/looking/looking.h"
 #include "animation/reaching/reaching.h"
+#include "workshop/views/adding/adding.h"
+#include "workshop/views/tabbing/tabbing.h"
 #include "workshop/views/items/items.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "tools/profiler/marks/marks.h"
@@ -368,6 +370,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_menu_drop ( made );
 	shell_context_menu ( made );
 	shell_finder ( made );
+	views_adding ( made );
+	views_tabbing ( made );
 	views_new_scene ( made );
 	views_leaving ( made );
 	shell_drop_marks ( made );
@@ -614,6 +618,8 @@ int32_t workshop::shell_group ( shell& made, int32_t group ) {
 	for ( int32_t view : views ) {
 
 		stock::writer title;
+		bool front = view == shown;
+		int32_t holder = front ? gui::row ( ui, "front tab", 0.0f ) : NODES_NONE;
 		int32_t at = ui.nodes.count ( );
 
 		tabs.push ( at );
@@ -644,8 +650,24 @@ int32_t workshop::shell_group ( shell& made, int32_t group ) {
 
 		}
 
+		views_tabbing_pressed ( made, group, view, at );
+
+		if ( !front )
+			continue;
+
+		if ( views_tabbing_close ( made, view ) )
+			made.tabbing.closing = view;
+
+		gui::align ( ui, holder, gui::node_align::CENTER );
+		ui.nodes [ holder ].fill = gui::tone::PANEL;
+		ui.nodes [ holder ].radius = made.look.radius;
+		ui.nodes [ holder ].top_rounded = true;
+		ui.nodes [ holder ].shrink = 1.0f;
+		gui::end ( ui );
+
 	}
 
+	views_tabbing_more ( made, group );
 	shell_tabs_fit ( made, group, strip, tabs, views, shown );
 	gui::end ( ui );
 	shell_view ( made, shown );
@@ -683,7 +705,7 @@ void workshop::shell_tabs_fit ( shell& made, int32_t group, int32_t strip, const
 
 	if ( !made.tab_compact [ group ] && row ) {
 
-		float needed = 0.0f;
+		float needed = TABBING_CLOSE + made.look.control_height + ui.nodes [ strip ].gap;
 		bool known = true;
 
 		for ( int32_t i = 0; i < tabs.count ( ) && known; i++ ) {

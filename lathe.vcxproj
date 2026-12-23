@@ -1915,6 +1915,7 @@
     <ClCompile Include="src\workshop\vaults\vaults.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
     <ClCompile Include="src\workshop\viewing\viewing.cpp" />
+    <ClCompile Include="src\workshop\views\adding\adding.cpp" />
     <ClCompile Include="src\workshop\views\animation\animation.cpp" />
     <ClCompile Include="src\workshop\views\assistant\assistant.cpp" />
     <ClCompile Include="src\workshop\views\body\body.cpp" />
@@ -1991,6 +1992,7 @@
     <ClCompile Include="src\workshop\views\stances\stances.cpp" />
     <ClCompile Include="src\workshop\views\start\start.cpp" />
     <ClCompile Include="src\workshop\views\states\states.cpp" />
+    <ClCompile Include="src\workshop\views\tabbing\tabbing.cpp" />
     <ClCompile Include="src\workshop\views\table\table.cpp" />
     <ClCompile Include="src\workshop\views\tone\tone.cpp" />
     <ClCompile Include="src\workshop\views\turned\turned.cpp" />
@@ -3984,6 +3986,7 @@
     <ClInclude Include="src\workshop\vaults\vaults.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
     <ClInclude Include="src\workshop\viewing\viewing.h" />
+    <ClInclude Include="src\workshop\views\adding\adding.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />
     <ClInclude Include="src\workshop\views\assistant\assistant.h" />
     <ClInclude Include="src\workshop\views\body\body.h" />
@@ -4060,6 +4063,7 @@
     <ClInclude Include="src\workshop\views\stances\stances.h" />
     <ClInclude Include="src\workshop\views\start\start.h" />
     <ClInclude Include="src\workshop\views\states\states.h" />
+    <ClInclude Include="src\workshop\views\tabbing\tabbing.h" />
     <ClInclude Include="src\workshop\views\table\table.h" />
     <ClInclude Include="src\workshop\views\tone\tone.h" />
     <ClInclude Include="src\workshop\views\turned\turned.h" />

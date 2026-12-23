@@ -383,6 +383,50 @@ namespace workshop {
 
 	};
 
+	struct adding_hit {
+
+		stock::text type;
+		stock::text words;
+		int32_t rank = 0;
+
+	};
+
+	struct adding_mark {
+
+		const char* part = nullptr;
+		gui::glyph shape = gui::glyph::BOX;
+
+	};
+
+	struct adding_view {
+
+		bool open = false;
+		bool steered = false;
+		int32_t at = 0;
+		int64_t seen = -1;
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+		stock::text query;
+		stock::text best;
+
+	};
+
+	struct tabbing_view {
+
+		bool open = false;
+		bool shown = false;
+		bool listing = false;
+		bool was_middle = false;
+		int32_t view = DOCK_NONE;
+		int32_t group = DOCK_NONE;
+		int32_t closing = DOCK_NONE;
+		float x = 0.0f;
+		float y = 0.0f;
+
+	};
+
 	struct finder_view {
 
 		bool open = false;
@@ -533,6 +577,8 @@ namespace workshop {
 		context_menu context;
 		file_carry carrying;
 		finder_view finder;
+		adding_view adding;
+		tabbing_view tabbing;
 		new_scene_view new_scene;
 		stock::text settings_browse;
 		int32_t history_seen = -1;
