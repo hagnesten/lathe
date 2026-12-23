@@ -3,6 +3,7 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "play/drawing/drawing.h"
 #include "workshop/editors/editors.h"
+#include "workshop/measuring/measuring.h"
 #include "world/scenes/scenes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -677,6 +678,106 @@ void tests::space_arrow_keys_nudge ( check& report ) {
 
 }
 
+void tests::space_measures_between_points ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	uint64_t crate = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, crate, "mesh_3d.shape", "0" );
+	workshop::journal_set ( bench.doc, crate, "position.value", "0 0.5 0" );
+	shell_bench_open ( bench );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	if ( !report.expect ( found && made.scene.space, "a scene with a solid opens the scene view in 3D" ) )
+		return;
+
+	gui::node view = *found;
+	int32_t steps = bench.doc.at;
+
+	made.scene.orbit.yaw = 0.6f;
+	made.scene.orbit.pitch = 0.45f;
+	made.scene.orbit.distance = 8.0f;
+
+	workshop::handle_view seen = workshop::views_space_view ( made.scene.orbit, view.x, view.y, view.width, view.height );
+	const double corner [ 3 ] = { 0.5, 1.0, 0.5 };
+	const double ground [ 3 ] = { 1.5, 0.0, 1.5 };
+	float sx = 0.0f;
+	float sy = 0.0f;
+	float tx = 0.0f;
+	float ty = 0.0f;
+
+	workshop::handling_screen ( seen, corner, sx, sy );
+	workshop::handling_screen ( seen, ground, tx, ty );
+	workshop::shell_act ( made, "tool_measure" );
+	report.expect ( made.scene.measure.held, "the measure tool is picked up" );
+	shell_frame_point ( made, sx + 3.0f, sy + 2.0f, false );
+	report.expect ( made.scene.measure.cornered, "a corner within reach of the pointer is taken" );
+	shell_frame_point ( made, sx + 3.0f, sy + 2.0f, true );
+	shell_frame_point ( made, sx + 3.0f, sy + 2.0f, false );
+	shell_frame_point ( made, tx, ty, true );
+	shell_frame_point ( made, tx, ty, false );
+
+	const workshop::measure_state& state = made.scene.measure;
+
+	if ( !report.expect ( state.points == 2, "two clicks set both ends" ) )
+		return;
+
+	report.expect ( stock::abs ( state.from [ 0 ] - 0.5 ) < 1.0e-4 && stock::abs ( state.from [ 1 ] - 1.0 ) < 1.0e-4 && stock::abs ( state.from [ 2 ] - 0.5 ) < 1.0e-4, "the first is the corner itself, not the pixel beside it" );
+	report.expect ( stock::abs ( state.to [ 0 ] - 1.5 ) < 0.02 && stock::abs ( state.to [ 1 ] ) < 1.0e-4 && stock::abs ( state.to [ 2 ] - 1.5 ) < 0.02, "the second is where the pointer meets the grid" );
+	report.expect ( stock::abs ( workshop::measuring_length ( state.from, state.to ) - stock::sqrt ( 3.0 ) ) < 0.03, "and the length runs between them" );
+	report.expect ( bench.doc.at == steps && made.selected == 0, "measuring changes neither the scene nor the selection" );
+	workshop::shell_shortcut ( made, "Escape" );
+	report.expect ( !made.scene.measure.held && made.scene.measure.points == 0, "Escape puts the tool down and takes the line away" );
+
+}
+
+void tests::space_grid_is_moved_and_turned ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	uint64_t crate = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, crate, "mesh_3d.shape", "0" );
+	workshop::journal_set ( bench.doc, crate, "position.value", "0.25 0.5 0" );
+	workshop::journal_set ( bench.doc, crate, "rotation.value", "0 0.3826834 0 0.9238795" );
+	shell_bench_open ( bench );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	made.selected = crate;
+
+	workshop::view_grid& grid = made.hiding.grid;
+	const double point [ 3 ] = { 1.25, 0.5, 0.0 };
+
+	workshop::shell_act ( made, "view_grid_selected" );
+
+	stock::vector3 across = stock::rotate ( grid.turn, { 1.0f, 0.0f, 0.0f } );
+
+	report.expect ( grid.at [ 0 ] == 0.25 && grid.at [ 1 ] == 0.5 && stock::abs ( across.x - 0.7071f ) < 0.001f && stock::abs ( across.z + 0.7071f ) < 0.001f, "the grid takes the selected entity's place and turn" );
+	report.expect ( stock::abs ( workshop::views_space_grid_along ( grid, point, across ) - 0.7071 ) < 0.001, "distances are told along its own axes" );
+
+	world::placed_transform straight;
+	stock::quaternion frame = workshop::handling_frame ( workshop::handle_tool::MOVE, false, grid.turn, straight );
+
+	report.expect ( stock::abs ( stock::dot ( frame, grid.turn ) ) > 0.9999f, "and the move handles line up with it" );
+	workshop::shell_act ( made, "view_grid_place at=\"1 2 3\" turn=\"0 90 0\"" );
+	across = stock::rotate ( grid.turn, { 1.0f, 0.0f, 0.0f } );
+	report.expect ( grid.at [ 0 ] == 1.0 && grid.at [ 1 ] == 2.0 && grid.at [ 2 ] == 3.0 && stock::abs ( across.z + 1.0f ) < 0.001f, "numbers place it too" );
+	workshop::shell_act ( made, "view_grid_place at=\"1 2\"" );
+	report.expect ( grid.at [ 0 ] == 1.0 && grid.at [ 2 ] == 3.0, "two numbers are refused and leave it alone" );
+	workshop::shell_act ( made, "view_grid_reset" );
+	report.expect ( grid.at [ 0 ] == 0.0 && grid.at [ 1 ] == 0.0 && grid.at [ 2 ] == 0.0 && grid.turn.w == 1.0f, "and it goes back to the ground" );
+
+}
+
 void tests::space_handles_move_turn_and_size ( check& report ) {
 
 	shell_bench bench;
@@ -917,6 +1018,8 @@ void tests::space_tests ( suite& into ) {
 	into.add ( "space_handles_rest_on_surfaces", space_handles_rest_on_surfaces );
 	into.add ( "space_sides_keep_the_opposite_one", space_sides_keep_the_opposite_one );
 	into.add ( "space_arrow_keys_nudge", space_arrow_keys_nudge );
+	into.add ( "space_measures_between_points", space_measures_between_points );
+	into.add ( "space_grid_is_moved_and_turned", space_grid_is_moved_and_turned );
 	into.add ( "space_makes_3d_objects", space_makes_3d_objects );
 	into.add ( "space_opens_code_in_visual_studio", space_opens_code_in_visual_studio );
 	into.add ( "space_view_flies_and_frames", space_view_flies_and_frames );

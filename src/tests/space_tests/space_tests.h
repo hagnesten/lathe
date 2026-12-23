@@ -31,6 +31,10 @@ namespace tests {
 
 	void space_arrow_keys_nudge ( check& report );
 
+	void space_measures_between_points ( check& report );
+
+	void space_grid_is_moved_and_turned ( check& report );
+
 	void space_view_flies_and_frames ( check& report );
 
 	void space_inspector_names_light_kinds ( check& report );

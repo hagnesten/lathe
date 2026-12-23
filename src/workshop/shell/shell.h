@@ -256,6 +256,7 @@ namespace workshop {
 		handle_part hot = handle_part::NONE;
 		bool over = false;
 		bool cornering = false;
+		measure_state measure;
 		double corner [ 3 ] = { 0.0, 0.0, 0.0 };
 		grip_drag gripping;
 		int32_t grip_hot = -1;

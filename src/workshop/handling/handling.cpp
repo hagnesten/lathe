@@ -85,9 +85,9 @@ int32_t workshop::handling_index ( handle_part part ) {
 
 }
 
-stock::quaternion workshop::handling_frame ( handle_tool tool, bool own, const world::placed_transform& placed ) {
+stock::quaternion workshop::handling_frame ( handle_tool tool, bool own, const stock::quaternion& ground, const world::placed_transform& placed ) {
 
-	return own || tool == handle_tool::SIZE || tool == handle_tool::SIDES ? placed.rotation : stock::quaternion ( );
+	return own || tool == handle_tool::SIZE || tool == handle_tool::SIDES ? placed.rotation : ground;
 
 }
 
@@ -205,11 +205,11 @@ float workshop::handling_side ( const handle_view& view, const double* center, s
 
 }
 
-workshop::handle_part workshop::handling_hit ( const handle_view& view, handle_tool tool, bool own, const world::placed_transform& placed, float px, float py ) {
+workshop::handle_part workshop::handling_hit ( const handle_view& view, handle_tool tool, bool own, const stock::quaternion& ground, const world::placed_transform& placed, float px, float py ) {
 
 	double center [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
 	float arm = handling_arm ( view, center );
-	stock::quaternion turn = handling_frame ( tool, own, placed );
+	stock::quaternion turn = handling_frame ( tool, own, ground, placed );
 	handle_part best = handle_part::NONE;
 	float nearest = HANDLING_REACH;
 	float cx = 0.0f;
@@ -398,11 +398,11 @@ void workshop::handling_color ( handle_part part, handle_part hot, float alpha, 
 
 }
 
-void workshop::handling_draw ( const handle_view& view, handle_tool tool, bool own, const world::placed_transform& placed, handle_part hot, stock::list < graphics::mesh_item >& items, stock::list < graphics::mesh_line >& lines ) {
+void workshop::handling_draw ( const handle_view& view, handle_tool tool, bool own, const stock::quaternion& ground, const world::placed_transform& placed, handle_part hot, stock::list < graphics::mesh_item >& items, stock::list < graphics::mesh_line >& lines ) {
 
 	double center [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
 	float arm = handling_arm ( view, center );
-	stock::quaternion turn = handling_frame ( tool, own, placed );
+	stock::quaternion turn = handling_frame ( tool, own, ground, placed );
 	float color [ 4 ] = { };
 
 	if ( tool == handle_tool::TURN ) {

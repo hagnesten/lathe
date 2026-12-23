@@ -1654,6 +1654,7 @@
     <ClCompile Include="src\workshop\makers\makers.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
+    <ClCompile Include="src\workshop\measuring\measuring.cpp" />
     <ClCompile Include="src\workshop\merging\merging.cpp" />
     <ClCompile Include="src\workshop\mixing\mixing.cpp" />
     <ClCompile Include="src\workshop\motioning\motioning.cpp" />
@@ -1757,6 +1758,7 @@
     <ClCompile Include="src\workshop\views\log\log.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
     <ClCompile Include="src\workshop\views\material\material.cpp" />
+    <ClCompile Include="src\workshop\views\measure\measure.cpp" />
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp" />
     <ClCompile Include="src\workshop\views\morphs\morphs.cpp" />
     <ClCompile Include="src\workshop\views\motion\motion.cpp" />
@@ -3503,6 +3505,7 @@
     <ClInclude Include="src\workshop\makers\makers.h" />
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
+    <ClInclude Include="src\workshop\measuring\measuring.h" />
     <ClInclude Include="src\workshop\merging\merging.h" />
     <ClInclude Include="src\workshop\mixing\mixing.h" />
     <ClInclude Include="src\workshop\motioning\motioning.h" />
@@ -3607,6 +3610,7 @@
     <ClInclude Include="src\workshop\views\log\log.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />
     <ClInclude Include="src\workshop\views\material\material.h" />
+    <ClInclude Include="src\workshop\views\measure\measure.h" />
     <ClInclude Include="src\workshop\views\mixer\mixer.h" />
     <ClInclude Include="src\workshop\views\morphs\morphs.h" />
     <ClInclude Include="src\workshop\views\motion\motion.h" />

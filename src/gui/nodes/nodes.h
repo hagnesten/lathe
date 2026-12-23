@@ -120,7 +120,10 @@ namespace gui {
 		CURVE,
 		NETWORK,
 		SPEECH,
-		LINK
+		LINK,
+		AXES,
+		MAGNET,
+		SIDES
 
 	};
 

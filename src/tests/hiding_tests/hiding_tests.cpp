@@ -8,6 +8,7 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
 #include "os/files/folders/folders.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::hiding_follows_parents_and_filters ( check& report ) {
@@ -81,6 +82,12 @@ void tests::hiding_actions_toggle_and_are_kept ( check& report ) {
 	workshop::hiding_read ( root, read );
 	report.expect ( made.hiding.hidden.empty ( ) && read.hidden.empty ( ) && read.locked.count ( ) == 1, "Shift+H shows everything again, and locks stay" );
 
+	workshop::shell_act ( made, "view_grid_place at=\"1.5 -2 3\" turn=\"0 90 0\"" );
+	workshop::hiding_read ( root, read );
+	report.expect ( read.grid.at [ 0 ] == 1.5 && read.grid.at [ 1 ] == -2.0 && read.grid.at [ 2 ] == 3.0 && stock::abs ( read.grid.turn.y - 0.7071f ) < 0.001f && read.locked.count ( ) == 1, "where the grid stands is kept there too" );
+	workshop::shell_act ( made, "view_grid_reset" );
+	workshop::hiding_read ( root, read );
+	report.expect ( read.grid.at [ 0 ] == 0.0 && read.grid.turn.w == 1.0f, "and goes when the grid is put back" );
 	os::folder_remove_tree ( root );
 
 }

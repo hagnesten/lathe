@@ -130,7 +130,7 @@ namespace workshop {
 
 	int32_t handling_index ( handle_part part );
 
-	stock::quaternion handling_frame ( handle_tool tool, bool own, const world::placed_transform& placed );
+	stock::quaternion handling_frame ( handle_tool tool, bool own, const stock::quaternion& ground, const world::placed_transform& placed );
 
 	bool handling_along ( handle_part part, int32_t axis );
 
@@ -148,7 +148,7 @@ namespace workshop {
 
 	float handling_side ( const handle_view& view, const double* center, stock::vector3 axis );
 
-	handle_part handling_hit ( const handle_view& view, handle_tool tool, bool own, const world::placed_transform& placed, float px, float py );
+	handle_part handling_hit ( const handle_view& view, handle_tool tool, bool own, const stock::quaternion& ground, const world::placed_transform& placed, float px, float py );
 
 	bool handling_inside ( const float* xs, const float* ys, float px, float py );
 
@@ -156,7 +156,7 @@ namespace workshop {
 
 	float handling_angle ( const handle_view& view, const double* center, float px, float py );
 
-	void handling_draw ( const handle_view& view, handle_tool tool, bool own, const world::placed_transform& placed, handle_part hot, stock::list < graphics::mesh_item >& items, stock::list < graphics::mesh_line >& lines );
+	void handling_draw ( const handle_view& view, handle_tool tool, bool own, const stock::quaternion& ground, const world::placed_transform& placed, handle_part hot, stock::list < graphics::mesh_item >& items, stock::list < graphics::mesh_line >& lines );
 
 	void handling_rod ( const double* eye, const double* from, const double* to, float width, const float* color, graphics::solid shape, stock::list < graphics::mesh_item >& out );
 

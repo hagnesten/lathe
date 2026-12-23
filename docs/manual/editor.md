@@ -563,7 +563,7 @@ The 2D and 3D buttons at the top left of the scene view switch it between the fl
 
 ![The move handles on the room sample's crate: red, green and blue arrows, the plane squares between them and the middle box](../media/handles.png)
 
-The selected entity carries handles, drawn over everything at the same size on screen whatever its distance, the part under the pointer in yellow. The buttons beside 2D and 3D, W, E and R, or Edit and Move tool, Turn tool and Size tool (`tool_move`, `tool_turn`, `tool_size`) pick them, and T, the Sides button or Edit and Sides tool (`tool_sides`) the last. The move and turn handles line up with the world; X, the Own axes button or Edit and Own axes (`tool_axes axes=own`) lines them up with the entity's own turn instead, and again goes back:
+The selected entity carries handles, drawn over everything at the same size on screen whatever its distance, the part under the pointer in yellow. The buttons beside 2D and 3D, W, E and R, or Edit and Move tool, Turn tool and Size tool (`tool_move`, `tool_turn`, `tool_size`) pick them, and T, the Sides button or Edit and Sides tool (`tool_sides`) the last. The move and turn handles line up with the world, or with the grid once it has been turned; X, the Own axes button or Edit and Own axes (`tool_axes axes=own`) lines them up with the entity's own turn instead, and again goes back:
 
 | Tool | Parts |
 | --- | --- |
@@ -584,6 +584,10 @@ A tag beside the pointer shows how far the drag has gone: units for a move, degr
 With the pointer over the scene view, the arrow keys move the selection one move step at a time along the axes nearest to right and away on the screen, and Page Up and Page Down raise and lower it; with Shift, a tenth of a step. In the 2D view they go along X and Y. Each press is one step to undo. `selection_nudge x= y= z=` moves everything selected by the same distance.
 
 `tool_snap move=0.25 turn=5 size=0.1` sets the steps, and `always=true` is the Snap button. Corners and surfaces come from the mesh itself (`src/workshop/latching`): the solids' own and a model file's as it is stored, before any animation bends it.
+
+The ruler button, M or Edit and Measure tool (`tool_measure`) measures: click one point, then another, and a line between them shows the distance and how far apart they are along X, Y and Z. A corner of a mesh within 10 pixels of the pointer is taken exactly; elsewhere the point is on the surface under the pointer, or on the grid. A third click starts again, and Escape puts the tool down. In the 2D view Ctrl takes the grid's crossings. `measure_between from="0 0 0" to="1 2 2"` tells the same without a window.
+
+The grid can stand anywhere. Edit and Grid to selected (`view_grid_selected`) puts it at the selected entity, turned as the entity is, and `view_grid_place at="0 2 0" turn="0 45 0"` puts it by numbers, in degrees. The handles then line up with the grid instead of the world, and snapping counts from its middle, so a wing built at an angle is as easy to fill as the rest. Edit and Reset grid (`view_grid_reset`) puts it back on the ground. Where it stands is kept in the project's `view.lines`, never in the scene.
 
 Each drag is one undoable step, "Move entity", "Turn entity" or "Size entity", setting `position.value`, `rotation.value` or `scale.value`, which it adds when the entity has none. A child's values are kept in its parent's space.
 

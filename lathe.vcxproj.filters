@@ -5479,6 +5479,9 @@
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\measuring">
+      <UniqueIdentifier>{207FFB3B-707A-948C-31AF-D1947D062AEA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\merging">
       <UniqueIdentifier>{ECCC01F0-AA05-7954-323C-01D06669B9B8}</UniqueIdentifier>
     </Filter>
@@ -5796,6 +5799,9 @@
     </Filter>
     <Filter Include="src\workshop\views\material">
       <UniqueIdentifier>{A09120A6-3DC8-A23B-446B-3E89BC0FD1F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\measure">
+      <UniqueIdentifier>{865D5A1F-F464-A70A-11CF-2A5AC6CEC727}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\mixer">
       <UniqueIdentifier>{A5782B3C-F9CC-EF03-497C-DA4156722F51}</UniqueIdentifier>
@@ -10947,6 +10953,9 @@
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\measuring\measuring.cpp">
+      <Filter>src\workshop\measuring</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\merging\merging.cpp">
       <Filter>src\workshop\merging</Filter>
     </ClCompile>
@@ -11255,6 +11264,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\material\material.cpp">
       <Filter>src\workshop\views\material</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\measure\measure.cpp">
+      <Filter>src\workshop\views\measure</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp">
       <Filter>src\workshop\views\mixer</Filter>
@@ -16490,6 +16502,9 @@
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\measuring\measuring.h">
+      <Filter>src\workshop\measuring</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\merging\merging.h">
       <Filter>src\workshop\merging</Filter>
     </ClInclude>
@@ -16801,6 +16816,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\material\material.h">
       <Filter>src\workshop\views\material</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\measure\measure.h">
+      <Filter>src\workshop\views\measure</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\mixer\mixer.h">
       <Filter>src\workshop\views\mixer</Filter>

@@ -5,6 +5,7 @@
 #include "world/scenes/scenes.h"
 #include "os/files/files/files.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -101,6 +102,9 @@ void workshop::hiding_read ( const stock::text& folder, hiding_state& out ) {
 
 	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {
 
+		if ( stock::lines_word_is ( document, line, 0, "grid" ) )
+			hiding_grid_read ( document, line, out.grid );
+
 		bool hidden = stock::lines_word_is ( document, line, 0, "hidden" );
 		bool locked = stock::lines_word_is ( document, line, 0, "locked" );
 		stock::list < stock::text >* names = stock::lines_word_is ( document, line, 0, "pick" ) ? &out.pick_only : stock::lines_word_is ( document, line, 0, "hidden_layers" ) ? &out.hidden_layers : stock::lines_word_is ( document, line, 0, "locked_layers" ) ? &out.locked_layers : nullptr;
@@ -121,6 +125,33 @@ void workshop::hiding_read ( const stock::text& folder, hiding_state& out ) {
 		}
 
 	}
+
+}
+
+void workshop::hiding_grid_read ( const stock::lines_document& document, int32_t line, view_grid& out ) {
+
+	double parts [ HIDING_GRID ] = { };
+
+	for ( int32_t i = 0; i < HIDING_GRID; i++ ) {
+
+		const stock::lines_token* token = stock::lines_token_at ( document, line, i + 1 );
+
+		if ( !token || token->kind != stock::lines_kind::NUMBER || !( stock::abs ( token->number ) <= MEASURING_FAR ) )
+			return;
+
+		parts [ i ] = token->number;
+
+	}
+
+	stock::quaternion turn = { static_cast < float > ( parts [ 3 ] ), static_cast < float > ( parts [ 4 ] ), static_cast < float > ( parts [ 5 ] ), static_cast < float > ( parts [ 6 ] ) };
+
+	if ( stock::abs ( turn.x ) + stock::abs ( turn.y ) + stock::abs ( turn.z ) + stock::abs ( turn.w ) < 0.5f )
+		return;
+
+	for ( int32_t a = 0; a < 3; a++ )
+		out.at [ a ] = parts [ a ];
+
+	out.turn = stock::normalize ( turn );
 
 }
 
@@ -158,6 +189,23 @@ bool workshop::hiding_write ( const stock::text& folder, const hiding_state& sta
 	hiding_names ( out, "pick", state.pick_only );
 	hiding_names ( out, "hidden_layers", state.hidden_layers );
 	hiding_names ( out, "locked_layers", state.locked_layers );
+
+	const double grid [ HIDING_GRID ] = { state.grid.at [ 0 ], state.grid.at [ 1 ], state.grid.at [ 2 ], state.grid.turn.x, state.grid.turn.y, state.grid.turn.z, state.grid.turn.w };
+	bool placed = false;
+
+	for ( int32_t i = 0; i < HIDING_GRID - 1; i++ )
+		placed = placed || grid [ i ] != 0.0;
+
+	if ( placed ) {
+
+		stock::lines_word ( out, "grid" );
+
+		for ( double part : grid )
+			stock::lines_number ( out, part );
+
+		stock::lines_end ( out );
+
+	}
 
 	stock::text file = stock::path_join ( folder, HIDING_FILE );
 

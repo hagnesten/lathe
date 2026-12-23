@@ -60,7 +60,9 @@ namespace workshop {
 
 	world::placed_transform views_space_body ( const world::world& in, world::entity one );
 
-	void views_space_grid ( const double* eye, bool dark, bool axes, stock::list < graphics::mesh_line >& out );
+	double views_space_grid_along ( const view_grid& grid, const double* point, stock::vector3 axis );
+
+	void views_space_grid ( const double* eye, bool dark, bool axes, const view_grid& grid, stock::list < graphics::mesh_line >& out );
 
 	void views_space_modes ( shell& made, float x, float y );
 

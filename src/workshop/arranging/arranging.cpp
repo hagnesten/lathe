@@ -1,4 +1,5 @@
 #include "workshop/arranging/arranging.h"
+#include "workshop/measuring/measuring.h"
 #include "ship/manifest/manifest.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -153,7 +154,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "tool_sides",
 			.title = "Sides tool",
-			.shape = gui::glyph::PLANE,
+			.shape = gui::glyph::SIDES,
 			.description = "Shows a knob on each side of the selected entity in the 3D scene view: dragging one moves that side and leaves the opposite one where it is.",
 			.menu = "Edit/Sides tool",
 			.shortcut = "T",
@@ -165,7 +166,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "tool_axes",
 			.title = "Own axes",
-			.shape = gui::glyph::BOX,
+			.shape = gui::glyph::AXES,
 			.description = "Lines the move and turn handles of the 3D scene view up with the world, or with the selected entity's own turn. Left out, axes changes to the other one. The size handles always follow the entity's own axes.",
 			.menu = "Edit/Own axes",
 			.shortcut = "X",
@@ -178,7 +179,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "tool_snap",
 			.title = "Snapping",
-			.shape = gui::glyph::RULER,
+			.shape = gui::glyph::MAGNET,
 			.description = "Sets the steps the handles of the 3D scene view snap to, and whether they snap without Ctrl held. When they always snap, Ctrl drags freely instead. What is left out stays as it is.",
 			.keywords = "grid increment step angle handle gizmo",
 			.needs = ACTION_NEEDS_WINDOW,
@@ -387,6 +388,7 @@ bool workshop::arranging_tool ( action_context& at, handle_tool tool, action_res
 	const char* names [ 4 ] = { "using the move tool", "using the turn tool", "using the size tool", "using the sides tool" };
 
 	at.handles->tool = tool;
+	at.measure->held = false;
 	out.message = stock::text ( names [ static_cast < int32_t > ( tool ) ] );
 
 	return true;

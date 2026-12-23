@@ -20,6 +20,7 @@
 #include "workshop/views/grips/grips.h"
 #include "workshop/views/doll/doll.h"
 #include "workshop/views/physics/physics.h"
+#include "workshop/views/measure/measure.h"
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/naming/naming.h"
@@ -260,21 +261,34 @@ void workshop::views_space_line ( stock::list < graphics::mesh_line >& out, cons
 
 }
 
-void workshop::views_space_grid ( const double* eye, bool dark, bool axes, stock::list < graphics::mesh_line >& out ) {
+double workshop::views_space_grid_along ( const view_grid& grid, const double* point, stock::vector3 axis ) {
+
+	return ( point [ 0 ] - grid.at [ 0 ] ) * static_cast < double > ( axis.x ) + ( point [ 1 ] - grid.at [ 1 ] ) * static_cast < double > ( axis.y ) + ( point [ 2 ] - grid.at [ 2 ] ) * static_cast < double > ( axis.z );
+
+}
+
+void workshop::views_space_grid ( const double* eye, bool dark, bool axes, const view_grid& grid, stock::list < graphics::mesh_line >& out ) {
 
 	const float minor [ 4 ] = { dark ? 0.6f : 0.2f, dark ? 0.62f : 0.22f, dark ? 0.66f : 0.26f, dark ? 0.07f : 0.27f };
 	const float major [ 4 ] = { dark ? 0.6f : 0.2f, dark ? 0.62f : 0.22f, dark ? 0.66f : 0.26f, dark ? 0.19f : 0.52f };
 	const float x_axis [ 4 ] = { 0.86f, 0.32f, 0.3f, 0.8f };
 	const float z_axis [ 4 ] = { 0.3f, 0.52f, 0.92f, 0.8f };
 	double reach = static_cast < double > ( SPACE_GRID_HALF );
-	double lift = stock::max ( 0.002, stock::abs ( eye [ 1 ] ) * SPACE_GRID_LIFT );
+	double lift = stock::max ( 0.002, stock::abs ( views_space_grid_along ( grid, eye, stock::rotate ( grid.turn, { 0.0f, 1.0f, 0.0f } ) ) ) * SPACE_GRID_LIFT );
 
 	for ( int32_t i = -SPACE_GRID_HALF; i <= SPACE_GRID_HALF; i++ ) {
 
 		double at = static_cast < double > ( i );
-		const double along_z [ 2 ] [ 3 ] = { { at, lift, -reach }, { at, lift, reach } };
-		const double along_x [ 2 ] [ 3 ] = { { -reach, lift, at }, { reach, lift, at } };
+		double along_z [ 2 ] [ 3 ] = { { at, lift, -reach }, { at, lift, reach } };
+		double along_x [ 2 ] [ 3 ] = { { -reach, lift, at }, { reach, lift, at } };
 		const float* tone = i == 0 && axes ? nullptr : i % SPACE_GRID_MAJOR == 0 ? major : minor;
+
+		for ( int32_t end = 0; end < 2; end++ ) {
+
+			handling_offset ( grid.at, stock::rotate ( grid.turn, { static_cast < float > ( along_z [ end ] [ 0 ] ), static_cast < float > ( along_z [ end ] [ 1 ] ), static_cast < float > ( along_z [ end ] [ 2 ] ) } ), 1.0f, along_z [ end ] );
+			handling_offset ( grid.at, stock::rotate ( grid.turn, { static_cast < float > ( along_x [ end ] [ 0 ] ), static_cast < float > ( along_x [ end ] [ 1 ] ), static_cast < float > ( along_x [ end ] [ 2 ] ) } ), 1.0f, along_x [ end ] );
+
+		}
 
 		views_space_line ( out, eye, along_z [ 0 ], along_z [ 1 ], tone ? tone : z_axis );
 		views_space_line ( out, eye, along_x [ 0 ], along_x [ 1 ], tone ? tone : x_axis );
@@ -653,7 +667,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 				if ( made.handles.tool == handle_tool::SIDES )
 					handling_sides_draw ( views_space_view ( made.scene.orbit, x, y, width, height ), placed, views_space_sides ( made, *in, chosen ), made.scene.handling.id ? made.scene.handling.part : made.scene.hot, view.over_items );
 				else
-					handling_draw ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, placed, made.scene.handling.id ? made.scene.handling.part : made.scene.hot, view.over_items, view.over_lines );
+					handling_draw ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, made.hiding.grid.turn, placed, made.scene.handling.id ? made.scene.handling.part : made.scene.hot, view.over_items, view.over_lines );
 
 			}
 
@@ -661,7 +675,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	}
 
-	views_space_grid ( eye, made.dark, true, view.lines );
+	views_space_grid ( eye, made.dark, true, made.hiding.grid, view.lines );
 	graphics::canvas_scene ( paint, view, x, y, width, height );
 
 	if ( in )
@@ -669,6 +683,8 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	if ( made.scene.handling.id && made.scene.handling.moved )
 		views_scene_tag ( made, paint, views_space_amount ( made.scene.handling ).get ( ), made.ui.pointer.x + SPACE_TAG_GAP, made.ui.pointer.y - SPACE_TAG_GAP, x + width );
+
+	views_measure_draw ( made, paint, x, y, width, height );
 
 	if ( made.profiling.overlay_scene )
 		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );
@@ -750,7 +766,7 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 	bool solid = false;
 
 	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) && !views_doll_scene ( made, *in, fitting ) )
-		made.scene.hot = made.handles.tool == handle_tool::SIDES ? handling_sides_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), play::drawing_place ( *in, chosen ), views_space_sides ( made, *in, chosen ), px, py ) : handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, play::drawing_place ( *in, chosen ), px, py );
+		made.scene.hot = made.handles.tool == handle_tool::SIDES ? handling_sides_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), play::drawing_place ( *in, chosen ), views_space_sides ( made, *in, chosen ), px, py ) : handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, made.handles.own, made.hiding.grid.turn, play::drawing_place ( *in, chosen ), px, py );
 
 	made.scene.cornering = false;
 
@@ -766,6 +782,15 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 			stock::bytes_copy ( made.scene.corner, spot.at, sizeof ( spot.at ) );
 
 		}
+
+	}
+
+	if ( views_measure_space ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), over ) ) {
+
+		made.scene.hot = handle_part::NONE;
+		made.scene.cornering = false;
+
+		return;
 
 	}
 
@@ -944,7 +969,7 @@ bool workshop::views_space_grab ( shell& made, const world::world& in, const han
 	drag.hand_y = py;
 	drag.seen_x = px;
 	drag.seen_y = py;
-	drag.frame = handling_frame ( drag.tool, made.handles.own, placed );
+	drag.frame = handling_frame ( drag.tool, made.handles.own, made.hiding.grid.turn, placed );
 	drag.cornered = made.scene.cornering;
 	drag.last_angle = handling_angle ( view, drag.center, px, py );
 
@@ -1068,6 +1093,14 @@ bool workshop::views_space_latch ( shell& made, const world::world& in, const ha
 
 bool workshop::views_space_nudge ( shell& made, const char* chord ) {
 
+	if ( stock::equal ( chord, "Escape" ) && made.scene.measure.held ) {
+
+		shell_act ( made, "tool_measure" );
+
+		return true;
+
+	}
+
 	const char* names [ 6 ] = { "Left", "Right", "Down", "Up", "Page Down", "Page Up" };
 	bool fine = stock::starts ( chord, "Shift+" );
 	int32_t key = -1;
@@ -1089,7 +1122,7 @@ bool workshop::views_space_nudge ( shell& made, const char* chord ) {
 	if ( made.scene.space ) {
 
 		handle_view seen = views_space_view ( made.scene.orbit, 0.0f, 0.0f, 1.0f, 1.0f );
-		stock::quaternion frame = handling_frame ( handle_tool::MOVE, made.handles.own, play::drawing_place ( *made.doc->in, one ) );
+		stock::quaternion frame = handling_frame ( handle_tool::MOVE, made.handles.own, made.hiding.grid.turn, play::drawing_place ( *made.doc->in, one ) );
 		stock::vector3 ahead = { seen.forward.x, 0.0f, seen.forward.z };
 		stock::vector3 wanted = key < 2 ? seen.right : key < 4 ? ahead : stock::vector3 { 0.0f, 1.0f, 0.0f };
 		float best = 0.0f;
@@ -1230,7 +1263,7 @@ void workshop::views_space_steer ( shell& made, const world::world& in, const ha
 				for ( int32_t a = 0; a < 3; a++ ) {
 
 					stock::vector3 axis = handling_axis ( a, drag.frame );
-					double start = made.handles.own ? 0.0 : drag.center [ a ];
+					double start = made.handles.own ? 0.0 : views_space_grid_along ( made.hiding.grid, drag.center, axis );
 
 					if ( handling_along ( drag.part, a ) )
 						stepped = stepped + axis * static_cast < float > ( views_scene_snap ( start + static_cast < double > ( stock::dot ( shift, axis ) ), made.handles.move_step ) - start );
@@ -1539,7 +1572,7 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		int32_t room = gui::row ( ui, "tools rule", 0.0f );
 		const char* actions [ 4 ] = { "tool_move", "tool_turn", "tool_size", "tool_sides" };
 		const char* titles [ 4 ] = { "Move", "Turn", "Size", "Sides" };
-		const gui::glyph shapes [ 4 ] = { gui::glyph::MOVE, gui::glyph::TURN, gui::glyph::SIZE, gui::glyph::PLANE };
+		const gui::glyph shapes [ 4 ] = { gui::glyph::MOVE, gui::glyph::TURN, gui::glyph::SIZE, gui::glyph::SIDES };
 
 		ui.nodes [ room ].padding = 3.0f;
 
@@ -1552,13 +1585,13 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		gui::end ( ui );
 
 		for ( int32_t i = 0; i < 4; i++ )
-			if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], made.handles.tool == static_cast < handle_tool > ( i ) ) )
+			if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], !made.scene.measure.held && made.handles.tool == static_cast < handle_tool > ( i ) ) )
 				shell_act ( made, actions [ i ] );
 
-		if ( views_space_tool_button ( made, "Own axes", "tool_axes", gui::glyph::BOX, made.handles.own ) )
+		if ( views_space_tool_button ( made, "Own axes", "tool_axes", gui::glyph::AXES, made.handles.own ) )
 			shell_act ( made, "tool_axes" );
 
-		if ( views_space_tool_button ( made, "Snap", "tool_snap", gui::glyph::RULER, made.handles.snap ) )
+		if ( views_space_tool_button ( made, "Snap", "tool_snap", gui::glyph::MAGNET, made.handles.snap ) )
 			shell_act ( made, made.handles.snap ? "tool_snap always=false" : "tool_snap always=true" );
 
 	} else {
@@ -1567,6 +1600,9 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		views_weights_tools ( made );
 
 	}
+
+	if ( views_space_tool_button ( made, "Measure", "tool_measure", gui::glyph::RULER, made.scene.measure.held ) )
+		shell_act ( made, "tool_measure" );
 
 	gui::end ( ui );
 

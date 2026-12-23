@@ -6,6 +6,7 @@
 #include "play/enclosure_lines/enclosure_lines.h"
 #include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
+#include "workshop/views/measure/measure.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/selecting/selecting.h"
 #include "play/drawing/drawing.h"
@@ -163,10 +164,10 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		return;
 
 	bool over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
-
-	made.scene.over = over;
 	float px = ui.pointer.x;
 	float py = ui.pointer.y;
+
+	made.scene.over = over;
 
 	if ( over && ui.pointer.wheel != 0.0f ) {
 
@@ -198,6 +199,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		made.scene.panning = false;
 
 	}
+
+	if ( made.scene.drag.id == 0 && views_measure_flat ( made, x, y, width, height, over ) )
+		return;
 
 	if ( made.scene.drag.id == 0 && views_weights_input ( made, x, y, width, height ) )
 		return;
@@ -504,6 +508,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 	views_palette_draw ( made, *in, paint, x, y, width, height );
 	views_weights_draw ( made, *in, paint, x, y, width, height );
+	views_measure_draw ( made, paint, x, y, width, height );
 
 	if ( made.profiling.overlay_scene )
 		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );

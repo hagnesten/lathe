@@ -40,6 +40,7 @@
 #include "workshop/editors/editors.h"
 #include "workshop/building/building.h"
 #include "workshop/hiding/hiding.h"
+#include "workshop/measuring/measuring.h"
 #include "workshop/layering/layering.h"
 #include "workshop/shelving/shelving.h"
 #include "workshop/bookmarking/bookmarking.h"
@@ -948,6 +949,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	editors_register ( registry );
 	building_register ( registry );
 	hiding_register ( registry );
+	measuring_register ( registry );
 	layering_register ( registry );
 	shelving_register ( registry );
 	bookmarking_register ( registry );

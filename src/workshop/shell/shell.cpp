@@ -128,6 +128,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.code_editor = &made.code_editor;
 	at.settings_page = &made.settings_page;
 	at.hiding = &made.hiding;
+	at.measure = &made.scene.measure;
 	at.shelving = &made.shelving;
 	at.flat_camera = &made.scene.camera;
 	at.orbit = &made.scene.orbit;

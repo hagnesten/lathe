@@ -83,6 +83,8 @@ namespace workshop {
 
 	struct hiding_state;
 
+	struct measure_state;
+
 	struct shelving_state;
 
 	struct scene_camera;
@@ -209,6 +211,7 @@ namespace workshop {
 		code_builder build = nullptr;
 		void* build_given = nullptr;
 		hiding_state* hiding = nullptr;
+		measure_state* measure = nullptr;
 		shelving_state* shelving = nullptr;
 		scene_camera* flat_camera = nullptr;
 		scene_orbit* orbit = nullptr;

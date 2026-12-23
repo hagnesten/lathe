@@ -1686,6 +1686,7 @@ SOURCES = \
 	src/workshop/makers/makers.cpp \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
+	src/workshop/measuring/measuring.cpp \
 	src/workshop/merging/merging.cpp \
 	src/workshop/mixing/mixing.cpp \
 	src/workshop/motioning/motioning.cpp \
@@ -1789,6 +1790,7 @@ SOURCES = \
 	src/workshop/views/log/log.cpp \
 	src/workshop/views/machine/machine.cpp \
 	src/workshop/views/material/material.cpp \
+	src/workshop/views/measure/measure.cpp \
 	src/workshop/views/mixer/mixer.cpp \
 	src/workshop/views/morphs/morphs.cpp \
 	src/workshop/views/motion/motion.cpp \
@@ -3548,6 +3550,7 @@ HEADERS = \
 	src/workshop/makers/makers.h \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
+	src/workshop/measuring/measuring.h \
 	src/workshop/merging/merging.h \
 	src/workshop/mixing/mixing.h \
 	src/workshop/motioning/motioning.h \
@@ -3652,6 +3655,7 @@ HEADERS = \
 	src/workshop/views/log/log.h \
 	src/workshop/views/machine/machine.h \
 	src/workshop/views/material/material.h \
+	src/workshop/views/measure/measure.h \
 	src/workshop/views/mixer/mixer.h \
 	src/workshop/views/morphs/morphs.h \
 	src/workshop/views/motion/motion.h \

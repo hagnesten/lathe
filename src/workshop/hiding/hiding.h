@@ -6,9 +6,11 @@
 #include "stock/formats/lines/lines.h"
 #include "world/world/world.h"
 #include "workshop/actions/actions.h"
+#include "workshop/measuring/measuring.h"
 
 #define HIDING_FILE "view.lines"
 #define HIDING_LAYERS_MOST 32
+#define HIDING_GRID 7
 
 namespace workshop {
 
@@ -19,6 +21,7 @@ namespace workshop {
 		stock::list < stock::text > pick_only;
 		stock::list < stock::text > hidden_layers;
 		stock::list < stock::text > locked_layers;
+		view_grid grid;
 
 	};
 
@@ -37,6 +40,8 @@ namespace workshop {
 	bool hiding_shown ( const void* given, const world::world& in, world::entity one );
 
 	void hiding_read ( const stock::text& folder, hiding_state& out );
+
+	void hiding_grid_read ( const stock::lines_document& document, int32_t line, view_grid& out );
 
 	bool hiding_write ( const stock::text& folder, const hiding_state& state, stock::text& why );
 
