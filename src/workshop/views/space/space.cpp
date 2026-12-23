@@ -29,6 +29,7 @@
 #include "workshop/wayfinding/wayfinding.h"
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/figures/figures.h"
+#include "workshop/revealing/revealing.h"
 #include "play/drawing/drawing.h"
 #include "play/finishing/finishing.h"
 #include "play/sloshing/sloshing.h"
@@ -680,6 +681,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	}
 
+	revealing_view ( made.scene_part, view );
 	views_space_grid ( eye, made.dark, true, made.hiding.grid, view.lines );
 	graphics::canvas_scene ( paint, view, x, y, width, height );
 
@@ -1599,6 +1601,8 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		if ( views_space_tool_button ( made, "Snap", "tool_snap", gui::glyph::MAGNET, made.handles.snap ) )
 			shell_act ( made, made.handles.snap ? "tool_snap always=false" : "tool_snap always=true" );
 
+		revealing_choice ( made );
+
 	} else {
 
 		views_palette_tools ( made );
@@ -1610,6 +1614,9 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		shell_act ( made, "tool_measure" );
 
 	gui::end ( ui );
+
+	if ( made.scene.space )
+		revealing_key ( made, x + made.look.space, y + made.look.space * 2.0f + made.look.control_height + 2.0f );
 
 }
 

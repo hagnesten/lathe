@@ -663,6 +663,21 @@ The 2D and 3D buttons at the top left of the scene view switch it between the fl
 | Click | Selects the nearest solid, camera or light under the pointer, by its box; a click on nothing clears the selection |
 | Drag an entity | Moves it along the ground at its own height, keeping where it was grabbed; one "Move entity" step. Ctrl snaps to half units |
 
+The list beside the tools (`scene_show`, Window > Show in the Scene view) shows one part of how the scene is drawn instead of the lit picture:
+
+| Part | Shows |
+| --- | --- |
+| Light alone | the light on every surface as if all were the same gray |
+| Color, Glow, Metal, Roughness, Shade picture | that value of each material, after its pictures, layers and code |
+| Normals, Facets | the direction each pixel is lit by, and the one its triangle faces; red is right, green up, blue toward +Z |
+| Shadow rings | which ring of the sun's shadows a pixel takes its shadow from |
+| Lamps | how many lamps a pixel works through, whether they are bright there or not. A picture that is orange or red is slow to draw: shorten the `range` of its lamps |
+| Detail levels | how coarse each model is drawn; see [play.md](play.md#detail-of-far-models) |
+
+A key under the tools names the colors of the last three.
+
+![The Scene view showing the detail levels of a valley of boulders](../media/scene-levels.png)
+
 ![The move handles on the room sample's crate: red, green and blue arrows, the plane squares between them and the middle box](../media/handles.png)
 
 The selected entity carries handles, drawn over everything at the same size on screen whatever its distance, the part under the pointer in yellow. The buttons beside 2D and 3D, W, E and R, or Edit and Move tool, Turn tool and Size tool (`tool_move`, `tool_turn`, `tool_size`) pick them, and T, the Sides button or Edit and Sides tool (`tool_sides`) the last. The move and turn handles line up with the world, or with the grid once it has been turned; X, the Own axes button or Edit and Own axes (`tool_axes axes=own`) lines them up with the entity's own turn instead, and again goes back:

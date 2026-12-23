@@ -115,6 +115,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.stats_shown = &made.stats_shown;
 	at.frame_cap = &made.frame_cap;
 	at.game_shape = &made.game_shape;
+	at.scene_part = &made.scene_part;
 	at.hdr_range = &made.hdr_range;
 	at.shipped = &made.shipped;
 	at.content = &made.content.folder;

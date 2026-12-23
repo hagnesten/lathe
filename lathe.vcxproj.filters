@@ -1549,6 +1549,9 @@
     <Filter Include="src\graphics\resolving">
       <UniqueIdentifier>{09E4B2BE-F385-A771-4582-0416F59EAB79}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\reveals">
+      <UniqueIdentifier>{30C37F13-C30C-CD57-704A-39C00FBBB345}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\sampling">
       <UniqueIdentifier>{DF9B5939-581E-1BA6-EE50-BFE18F1E9D7F}</UniqueIdentifier>
     </Filter>
@@ -5395,6 +5398,9 @@
     <Filter Include="src\tests\retarget_tests">
       <UniqueIdentifier>{B1600DC9-14FB-F3C1-BEBB-3C2C7C3754EA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\reveals_tests">
+      <UniqueIdentifier>{2E929DE7-80B0-141B-AA43-01F98FD38375}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\rigs_tests">
       <UniqueIdentifier>{08068BD5-7F83-7F30-4953-24FDF6969094}</UniqueIdentifier>
     </Filter>
@@ -6258,6 +6264,9 @@
     </Filter>
     <Filter Include="src\workshop\retaining">
       <UniqueIdentifier>{3548E287-A8D7-38C2-3A24-EA755EC65030}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\revealing">
+      <UniqueIdentifier>{88D40CCE-F091-1423-EA9B-C17FB6E1D9C4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\revising">
       <UniqueIdentifier>{C19B7E8E-8ECA-750E-7A43-3A8F0A473386}</UniqueIdentifier>
@@ -8180,6 +8189,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\resolving\resolving.cpp">
       <Filter>src\graphics\resolving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\reveals\reveals.cpp">
+      <Filter>src\graphics\reveals</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\sampling\sampling.cpp">
       <Filter>src\graphics\sampling</Filter>
@@ -11598,6 +11610,9 @@
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp">
       <Filter>src\tests\retarget_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\reveals_tests\reveals_tests.cpp">
+      <Filter>src\tests\reveals_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp">
       <Filter>src\tests\rigs_tests</Filter>
     </ClCompile>
@@ -12443,6 +12458,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\retaining\retaining.cpp">
       <Filter>src\workshop\retaining</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\revealing\revealing.cpp">
+      <Filter>src\workshop\revealing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\revising\revising.cpp">
       <Filter>src\workshop\revising</Filter>
@@ -14347,6 +14365,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\resolving\resolving.h">
       <Filter>src\graphics\resolving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\reveals\reveals.h">
+      <Filter>src\graphics\reveals</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\sampling\sampling.h">
       <Filter>src\graphics\sampling</Filter>
@@ -17876,6 +17897,9 @@
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h">
       <Filter>src\tests\retarget_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\reveals_tests\reveals_tests.h">
+      <Filter>src\tests\reveals_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h">
       <Filter>src\tests\rigs_tests</Filter>
     </ClInclude>
@@ -18727,6 +18751,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\retaining\retaining.h">
       <Filter>src\workshop\retaining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\revealing\revealing.h">
+      <Filter>src\workshop\revealing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\revising\revising.h">
       <Filter>src\workshop\revising</Filter>

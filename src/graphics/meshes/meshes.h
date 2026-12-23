@@ -22,6 +22,7 @@
 #include "graphics/standing/standing.h"
 #include "graphics/skinning/skinning.h"
 #include "graphics/reliefs/reliefs.h"
+#include "graphics/reveals/reveals.h"
 #include "graphics/materials/materials.h"
 #include "graphics/fogs/fogs.h"
 #include "graphics/liquids/liquids.h"

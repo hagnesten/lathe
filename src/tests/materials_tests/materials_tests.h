@@ -29,6 +29,7 @@ namespace tests {
 		graphics::streak_settings motion;
 		graphics::detail_settings detail;
 		int32_t triangles = 0;
+		int32_t levels = 0;
 		stock::list < graphics::streak_mover > movers;
 		double origin_step = 0.0;
 		double time_step = 0.0;

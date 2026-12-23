@@ -484,6 +484,7 @@ SOURCES = \
 	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
 	src/graphics/resolving/resolving.cpp \
+	src/graphics/reveals/reveals.cpp \
 	src/graphics/sampling/sampling.cpp \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shadows/shadows.cpp \
@@ -1651,6 +1652,7 @@ SOURCES = \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
+	src/tests/reveals_tests/reveals_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/ropes_tests/ropes_tests.cpp \
 	src/tests/roving_tests/roving_tests.cpp \
@@ -1933,6 +1935,7 @@ SOURCES = \
 	src/workshop/remarks/remarks.cpp \
 	src/workshop/resting/resting.cpp \
 	src/workshop/retaining/retaining.cpp \
+	src/workshop/revealing/revealing.cpp \
 	src/workshop/revising/revising.cpp \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/roving/roving.cpp \
@@ -2569,6 +2572,7 @@ HEADERS = \
 	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \
 	src/graphics/resolving/resolving.h \
+	src/graphics/reveals/reveals.h \
 	src/graphics/sampling/sampling.h \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shadows/shadows.h \
@@ -3760,6 +3764,7 @@ HEADERS = \
 	src/tests/replays_tests/replays_tests.h \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \
+	src/tests/reveals_tests/reveals_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/ropes_tests/ropes_tests.h \
 	src/tests/roving_tests/roving_tests.h \
@@ -4044,6 +4049,7 @@ HEADERS = \
 	src/workshop/remarks/remarks.h \
 	src/workshop/resting/resting.h \
 	src/workshop/retaining/retaining.h \
+	src/workshop/revealing/revealing.h \
 	src/workshop/revising/revising.h \
 	src/workshop/rigging/rigging.h \
 	src/workshop/roving/roving.h \

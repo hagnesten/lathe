@@ -341,6 +341,7 @@
 #include "tests/replays_tests/replays_tests.h"
 #include "tests/replication_tests/replication_tests.h"
 #include "tests/retarget_tests/retarget_tests.h"
+#include "tests/reveals_tests/reveals_tests.h"
 #include "tests/rigs_tests/rigs_tests.h"
 #include "tests/ropes_tests/ropes_tests.h"
 #include "tests/roving_tests/roving_tests.h"
@@ -845,6 +846,7 @@ void tests::areas_add ( suite& into ) {
 	replays_tests ( into );
 	replication_tests ( into );
 	retarget_tests ( into );
+	reveals_tests ( into );
 	rigs_tests ( into );
 	ropes_tests ( into );
 	roving_tests ( into );

@@ -128,6 +128,11 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	one.wind.turns += one.blowing;
 	one.shadow_draws = paint.meshes.shadow_draws;
 	one.triangles = static_cast < int32_t > ( paint.meshes.triangles );
+
+	for ( const graphics::mesh_model_slot& file : paint.meshes.files )
+		for ( const models::model_part& part : file.parts )
+			one.levels = part.level_count;
+
 	view.post.anti_aliasing = one.anti_aliasing;
 	view.post.crease = one.crease;
 	view.post.mirror = one.mirror;

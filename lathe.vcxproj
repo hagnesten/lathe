@@ -478,6 +478,7 @@
     <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
     <ClCompile Include="src\graphics\resolving\resolving.cpp" />
+    <ClCompile Include="src\graphics\reveals\reveals.cpp" />
     <ClCompile Include="src\graphics\sampling\sampling.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shadows\shadows.cpp" />
@@ -1617,6 +1618,7 @@
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp" />
+    <ClCompile Include="src\tests\reveals_tests\reveals_tests.cpp" />
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
     <ClCompile Include="src\tests\ropes_tests\ropes_tests.cpp" />
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp" />
@@ -1899,6 +1901,7 @@
     <ClCompile Include="src\workshop\remarks\remarks.cpp" />
     <ClCompile Include="src\workshop\resting\resting.cpp" />
     <ClCompile Include="src\workshop\retaining\retaining.cpp" />
+    <ClCompile Include="src\workshop\revealing\revealing.cpp" />
     <ClCompile Include="src\workshop\revising\revising.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\roving\roving.cpp" />
@@ -2535,6 +2538,7 @@
     <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
     <ClInclude Include="src\graphics\resolving\resolving.h" />
+    <ClInclude Include="src\graphics\reveals\reveals.h" />
     <ClInclude Include="src\graphics\sampling\sampling.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shadows\shadows.h" />
@@ -3711,6 +3715,7 @@
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h" />
+    <ClInclude Include="src\tests\reveals_tests\reveals_tests.h" />
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />
     <ClInclude Include="src\tests\ropes_tests\ropes_tests.h" />
     <ClInclude Include="src\tests\roving_tests\roving_tests.h" />
@@ -3995,6 +4000,7 @@
     <ClInclude Include="src\workshop\remarks\remarks.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />
     <ClInclude Include="src\workshop\retaining\retaining.h" />
+    <ClInclude Include="src\workshop\revealing\revealing.h" />
     <ClInclude Include="src\workshop\revising\revising.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\roving\roving.h" />

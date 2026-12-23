@@ -61,6 +61,7 @@ int32_t graphics::details_pick ( const models::model_part& part, float allowed, 
 
 	out [ 0 ].first_index = level > 0 ? part.levels [ level - 1 ].first_index : part.first_index;
 	out [ 0 ].index_count = level > 0 ? part.levels [ level - 1 ].index_count : part.index_count;
+	out [ 0 ].level = level;
 	out [ 0 ].share = 0.0f;
 
 	if ( level == 0 || fade <= 0.0f )
@@ -74,6 +75,7 @@ int32_t graphics::details_pick ( const models::model_part& part, float allowed, 
 	out [ 0 ].share = stock::max ( share, 0.001f );
 	out [ 1 ].first_index = level > 1 ? part.levels [ level - 2 ].first_index : part.first_index;
 	out [ 1 ].index_count = level > 1 ? part.levels [ level - 2 ].index_count : part.index_count;
+	out [ 1 ].level = level - 1;
 	out [ 1 ].share = -out [ 0 ].share;
 
 	return 2;

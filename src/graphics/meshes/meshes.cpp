@@ -337,7 +337,9 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 base = made.color;\n"
 	"\tfloat3 glow = made.glow;\n"
 	"\tfloat cut = max ( from.finish.w, mesh_material.surface.w );\n"
-	"\tif ( from.lit.y != 0.0 && mesh_faded ( uint2 ( from.position.xy ), from.lit.y ) )\n"
+	"\tfloat level = floor ( from.lit.y * 0.25 + 0.5 );\n"
+	"\tfloat share = from.lit.y - level * 4.0;\n"
+	"\tif ( abs ( share ) > 0.0005 && mesh_faded ( uint2 ( from.position.xy ), share ) )\n"
 	"\t\tdiscard;\n"
 	"\tif ( cut > 0 && base.a < cut )\n"
 	"\t\tdiscard;\n"
@@ -366,7 +368,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tn = normalize ( t * made.bump.x + b * made.bump.y + n * made.bump.z );\n"
 	"\t}\n"
 	"\tfloat4 output = mesh_lamps [ 34u ];\n"
-	"\tif ( output.x > 0.5 ) {\n"
+	"\tif ( output.x > 5.5 )\n"
+	"\t\treturn float4 ( reveal ( output.x, made, n, seen, from.world, level ), base.a );\n"
+	"\tif ( output.x > 4.5 ) {\n"
+	"\t\tbase.rgb = float3 ( 0.5 );\n"
+	"\t\tmade.metal = 0.0;\n"
+	"\t\tglow = float3 ( 0.0 );\n"
+	"\t} else if ( output.x > 0.5 ) {\n"
 	"\t\tif ( output.x < 1.5 )\n"
 	"\t\t\treturn float4 ( base.rgb + glow, base.a );\n"
 	"\t\tif ( output.x < 2.5 )\n"
@@ -1465,7 +1473,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 			for ( int32_t d = 0; fine && d < picked; d++ ) {
 
-				made.lit [ 1 ] = picks [ d ].share;
+				made.lit [ 1 ] = static_cast < float > ( picks [ d ].level * 4 ) + picks [ d ].share;
 				stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
 				fine = gpu::draw_indexed ( list, picks [ d ].index_count, 1, picks [ d ].first_index, 0, written );
 				drawer.triangles += picks [ d ].index_count / 3;
@@ -1795,7 +1803,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 
 			for ( int32_t d = 0; fine && d < picked; d++ ) {
 
-				const float lit [ 2 ] = { meshes_lit ( items [ i ] ), picks [ d ].share };
+				const float lit [ 2 ] = { meshes_lit ( items [ i ] ), static_cast < float > ( picks [ d ].level * 4 ) + picks [ d ].share };
 
 				skinning_instance ( placed.model, look.color, look.surface, look.glow, items [ i ].own, lit, first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
 				fine = gpu::draw_indexed ( list, picks [ d ].index_count, 1, picks [ d ].first_index, 0, written );
@@ -2146,7 +2154,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	shade::result pixel_code;
 	stock::writer source;
 
-	source.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
+	source.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
 
 	if ( !shaders_compile ( source.get ( ), "mesh_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "mesh_pixel", pixel_code, drawer.problem ) )
 		return false;
