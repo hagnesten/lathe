@@ -469,6 +469,10 @@ bool code::pieces_reads_memory ( machine_op op ) {
 		case machine_op::MULSD:
 		case machine_op::DIVSD:
 		case machine_op::SQRTSD:
+		case machine_op::MINSS:
+		case machine_op::MAXSS:
+		case machine_op::MINSD:
+		case machine_op::MAXSD:
 		case machine_op::UCOMISS:
 		case machine_op::UCOMISD:
 		case machine_op::CVTSI2SS:

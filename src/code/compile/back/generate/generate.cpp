@@ -104,6 +104,9 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 
 		}
 
+		if ( deciding_reads ( from ) )
+			optimize_function ( from );
+
 		gathering_run ( from );
 		pairing_run ( from );
 

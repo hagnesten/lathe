@@ -696,6 +696,10 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 		case machine_op::SUBSD: return encode_sse ( out, 0xF2, 0x5C, false, a, b );
 		case machine_op::DIVSD: return encode_sse ( out, 0xF2, 0x5E, false, a, b );
 		case machine_op::SQRTSD: return encode_sse ( out, 0xF2, 0x51, false, a, b );
+		case machine_op::MINSS: return encode_sse ( out, 0xF3, 0x5D, false, a, b );
+		case machine_op::MAXSS: return encode_sse ( out, 0xF3, 0x5F, false, a, b );
+		case machine_op::MINSD: return encode_sse ( out, 0xF2, 0x5D, false, a, b );
+		case machine_op::MAXSD: return encode_sse ( out, 0xF2, 0x5F, false, a, b );
 		case machine_op::UCOMISS: return encode_sse ( out, 0, 0x2E, false, a, b );
 		case machine_op::UCOMISD: return encode_sse ( out, 0x66, 0x2E, false, a, b );
 		case machine_op::CVTSI2SS: return encode_sse ( out, 0xF3, 0x2A, b.size == 8, a, b );

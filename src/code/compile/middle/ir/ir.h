@@ -84,6 +84,8 @@ namespace code {
 		FSUB,
 		FMUL,
 		FDIV,
+		FLEAST,
+		FMOST,
 		FNEG,
 		FSQRT,
 		EQ,

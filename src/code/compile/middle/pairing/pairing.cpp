@@ -49,7 +49,7 @@ bool code::pairing_folds ( const pairing_state& s, int32_t value ) {
 
 	const ir_instruction& user = s.into->values [ users [ 0 ] ];
 
-	return user.op >= ir_op::FADD && user.op <= ir_op::FDIV && user.b == value;
+	return user.op >= ir_op::FADD && user.op <= ir_op::FMOST && user.b == value;
 
 }
 
@@ -377,6 +377,8 @@ void code::pairing_emit ( pairing_state& s, int32_t pair ) {
 		case ir_op::FSUB: made.number = IR_LANES_BOTH | 0x5C; break;
 		case ir_op::FMUL: made.number = IR_LANES_BOTH | 0x59; break;
 		case ir_op::FDIV: made.number = IR_LANES_BOTH | 0x5E; break;
+		case ir_op::FLEAST: made.number = IR_LANES_BOTH | 0x5D; break;
+		case ir_op::FMOST: made.number = IR_LANES_BOTH | 0x5F; break;
 		case ir_op::FSQRT: made.number = 0x51; break;
 		case ir_op::FNEG: made.number = PAIRING_FLIP; break;
 		case ir_op::LOAD: made.op = ir_op::LOAD; break;

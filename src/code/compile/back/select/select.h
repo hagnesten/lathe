@@ -86,6 +86,8 @@ namespace code {
 
 	void select_unwind ( select_state& s, machine_instruction& from, int32_t block );
 
+	machine_op select_real_op ( ir_op op, bool single );
+
 	void select_lanes ( select_state& s, int32_t value );
 
 	int64_t select_most_moved ( const select_state& s );

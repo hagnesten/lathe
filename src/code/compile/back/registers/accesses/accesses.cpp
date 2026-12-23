@@ -121,6 +121,10 @@ void code::accesses_of ( const machine_instruction& one, register_accesses& out 
 		case machine_op::SUBSD:
 		case machine_op::MULSD:
 		case machine_op::DIVSD:
+		case machine_op::MINSS:
+		case machine_op::MAXSS:
+		case machine_op::MINSD:
+		case machine_op::MAXSD:
 		case machine_op::ANDPS:
 
 			source ( one.b );

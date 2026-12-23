@@ -588,6 +588,21 @@ void code::select_unwind ( select_state& s, machine_instruction& from, int32_t b
 
 }
 
+code::machine_op code::select_real_op ( ir_op op, bool single ) {
+
+	switch ( op ) {
+
+		case ir_op::FADD: return single ? machine_op::ADDSS : machine_op::ADDSD;
+		case ir_op::FSUB: return single ? machine_op::SUBSS : machine_op::SUBSD;
+		case ir_op::FMUL: return single ? machine_op::MULSS : machine_op::MULSD;
+		case ir_op::FDIV: return single ? machine_op::DIVSS : machine_op::DIVSD;
+		case ir_op::FLEAST: return single ? machine_op::MINSS : machine_op::MINSD;
+		default: return single ? machine_op::MAXSS : machine_op::MAXSD;
+
+	}
+
+}
+
 void code::select_lanes ( select_state& s, int32_t value ) {
 
 	const ir_instruction& one = s.from->values [ value ];
@@ -847,7 +862,7 @@ int32_t code::select_from_memory ( const ir_function& from, const ir_instruction
 	if ( one.op == ir_op::FLT || one.op == ir_op::FLE )
 		return one.a;
 
-	if ( ( one.op >= ir_op::FADD && one.op <= ir_op::FDIV ) || ( one.op >= ir_op::FEQ && one.op <= ir_op::FGE ) )
+	if ( ( one.op >= ir_op::FADD && one.op <= ir_op::FMOST ) || ( one.op >= ir_op::FEQ && one.op <= ir_op::FGE ) )
 		return one.b;
 
 	if ( ( sums || one.op == ir_op::INT_TO_FLOAT_S ) && select_size ( from.values [ one.a ].type ) < 4 )
@@ -1230,16 +1245,17 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 		case ir_op::FADD:
 		case ir_op::FSUB:
 		case ir_op::FMUL:
-		case ir_op::FDIV: {
+		case ir_op::FDIV:
+		case ir_op::FLEAST:
+		case ir_op::FMOST: {
 
-			bool single = one.type == ir_type::F32;
-			machine_op op = one.op == ir_op::FADD ? ( single ? machine_op::ADDSS : machine_op::ADDSD ) : one.op == ir_op::FSUB ? ( single ? machine_op::SUBSS : machine_op::SUBSD ) : one.op == ir_op::FMUL ? ( single ? machine_op::MULSS : machine_op::MULSD ) : ( single ? machine_op::DIVSS : machine_op::DIVSD );
+
 			int32_t made = select_vreg ( s, value );
 			int32_t left = select_register ( s, one.a );
 			machine_operand right = select_operand ( s, one.b, false );
 
 			select_emit ( s, machine_op::COPY, 16, machine_register ( made, 16 ), machine_register ( left, 16 ) );
-			select_emit ( s, op, size, machine_register ( made, size ), right );
+			select_emit ( s, select_real_op ( one.op, one.type == ir_type::F32 ), size, machine_register ( made, size ), right );
 
 			return;
 
