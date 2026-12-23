@@ -26,6 +26,8 @@ namespace tests {
 
 	void c_atomic_values_change_in_one_step ( check& report );
 
+	void c_programs_use_the_c_library ( check& report );
+
 	void c_23_has_its_own_words ( check& report );
 
 	void c_mistakes_are_refused ( check& report );

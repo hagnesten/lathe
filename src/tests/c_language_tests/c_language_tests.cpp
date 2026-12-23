@@ -1,9 +1,14 @@
 #include "tests/c_language_tests/c_language_tests.h"
 #include "tests/compile_back_tests/compile_back_tests.h"
+#include "tests/exception_tests/exception_tests.h"
+#include "tests/files_tests/files_tests.h"
+#include "tests/linux_object_tests/linux_object_tests.h"
 #include "code/compile/back/generate/generate.h"
+#include "code/compile/command/command.h"
 #include "code/compile/front/predefined/predefined.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/link/memory/memory.h"
+#include "os/files/files/files.h"
 
 void tests::c_language_runs ( const char* letters, const char* language, const char* what, check& report ) {
 
@@ -324,6 +329,72 @@ void tests::c_atomic_values_change_in_one_step ( check& report ) {
 
 }
 
+void tests::c_programs_use_the_c_library ( check& report ) {
+
+	const char* letters = R"(
+		#include <assert.h>
+		#include <errno.h>
+		#include <setjmp.h>
+		#include <stdarg.h>
+		#include <stdio.h>
+		#include <stdlib.h>
+		#include <string.h>
+		static jmp_buf back;
+		static void leave ( int depth ) { char room [ depth * 100 ]; room [ depth ] = 1; if ( depth == 3 ) longjmp ( back, room [ 3 ] + 4 ); leave ( depth + 1 ); }
+		static int returns ( int n ) { int held [ n ]; held [ n - 1 ] = 20; int from = setjmp ( back ); if ( from == 0 ) leave ( 1 ); return held [ n - 1 ] + from; }
+		static int order ( const void* a, const void* b ) { return *( const int* ) a - *( const int* ) b; }
+		static int written ( char* out, size_t size, const char* form, ... ) { va_list all; va_start ( all, form ); int made = vsnprintf ( out, size, form, all ); va_end ( all ); return made; }
+		int main ( void ) {
+			int values [ ] = { 5, 2, 9, 1 };
+			char text [ 40 ];
+			qsort ( values, 4, sizeof *values, order );
+			assert ( values [ 0 ] == 1 && values [ 3 ] == 9 );
+			if ( returns ( 50 ) != 25 ) return 1;
+			if ( written ( text, sizeof text, "%d %.2f %s %c", 7, 1.25, "ab", 'z' ) != 11 || strcmp ( text, "7 1.25 ab z" ) ) return 2;
+			errno = 0;
+			strtoll ( "99999999999999999999", NULL, 10 );
+			return errno == ERANGE ? 74 : 3;
+		}
+	)";
+	bool linux = os::system_now ( ) == os::system_kind::LINUX;
+	code::toolset tools;
+	stock::text folder;
+
+	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		report.skip ( "this needs the headers and libraries of a C compiler" );
+
+		return;
+
+	}
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text source = files_in ( folder, "library.c" );
+	stock::text program = files_in ( folder, "library.exe" );
+
+	os::file_save ( source, letters, stock::length ( letters ) );
+
+	for ( int32_t level = 0; level <= 2; level += 2 ) {
+
+		code::command_options options;
+		stock::writer printed;
+
+		options.sources.push ( source );
+		options.level = level;
+		options.compile_only = linux;
+		options.output = linux ? files_in ( folder, "library.o" ) : program;
+
+		if ( report.expect ( code::command_run ( options, printed ) == 0, printed.get ( ) ) && ( !linux || exceptions_link ( tools, options.output, stock::text ( ), program, report ) ) )
+			linux_object_run ( program, 74, report );
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
 void tests::c_23_has_its_own_words ( check& report ) {
 
 	c_language_runs ( R"(
@@ -392,6 +463,7 @@ void tests::c_language_tests ( suite& into ) {
 	into.add ( "c_statements_give_values_and_jump_by_address", c_statements_give_values_and_jump_by_address );
 	into.add ( "c_values_convert_as_c_says", c_values_convert_as_c_says );
 	into.add ( "c_atomic_values_change_in_one_step", c_atomic_values_change_in_one_step );
+	into.add ( "c_programs_use_the_c_library", c_programs_use_the_c_library );
 	into.add ( "c_23_has_its_own_words", c_23_has_its_own_words );
 	into.add ( "c_mistakes_are_refused", c_mistakes_are_refused );
 
