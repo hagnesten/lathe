@@ -560,6 +560,7 @@ SOURCES = \
 	src/models/fitting/fitting.cpp \
 	src/models/fixtures/fixtures.cpp \
 	src/models/flesh/flesh.cpp \
+	src/models/forms/carving/carving.cpp \
 	src/models/forms/curves/curves.cpp \
 	src/models/forms/facing/facing.cpp \
 	src/models/forms/space/space.cpp \
@@ -568,6 +569,7 @@ SOURCES = \
 	src/models/gathering/gathering.cpp \
 	src/models/glb/glb.cpp \
 	src/models/gltf/gltf.cpp \
+	src/models/ifc/ifc.cpp \
 	src/models/joining/joining.cpp \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
@@ -1286,6 +1288,7 @@ SOURCES = \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/holding_tests/holding_tests.cpp \
+	src/tests/ifc_tests/ifc_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
@@ -2377,6 +2380,7 @@ HEADERS = \
 	src/models/fitting/fitting.h \
 	src/models/fixtures/fixtures.h \
 	src/models/flesh/flesh.h \
+	src/models/forms/carving/carving.h \
 	src/models/forms/curves/curves.h \
 	src/models/forms/facing/facing.h \
 	src/models/forms/space/space.h \
@@ -2385,6 +2389,7 @@ HEADERS = \
 	src/models/gathering/gathering.h \
 	src/models/glb/glb.h \
 	src/models/gltf/gltf.h \
+	src/models/ifc/ifc.h \
 	src/models/joining/joining.h \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
@@ -3124,6 +3129,7 @@ HEADERS = \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/holding_tests/holding_tests.h \
+	src/tests/ifc_tests/ifc_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/interface_tests/interface_tests.h \

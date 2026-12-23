@@ -1813,6 +1813,9 @@
     <Filter Include="src\models\forms">
       <UniqueIdentifier>{921E9ECF-01F7-AE99-39D8-68EE95B27F16}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\forms\carving">
+      <UniqueIdentifier>{F73C02C6-6C37-28B4-EBC5-9C307A68CEDA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\forms\curves">
       <UniqueIdentifier>{FA14F926-85F2-3768-38C9-5B47D956FC5D}</UniqueIdentifier>
     </Filter>
@@ -1836,6 +1839,9 @@
     </Filter>
     <Filter Include="src\models\gltf">
       <UniqueIdentifier>{1BD5D5DE-0F6A-677C-897F-4A26F28D5DB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\ifc">
+      <UniqueIdentifier>{8407A7B6-4036-C59E-A309-65679B63D5D8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\joining">
       <UniqueIdentifier>{4ABB177E-F8D5-8817-9289-CD53BE2090DB}</UniqueIdentifier>
@@ -4254,6 +4260,9 @@
     </Filter>
     <Filter Include="src\tests\holding_tests">
       <UniqueIdentifier>{881D7E2D-2C0D-AC4D-E36B-0781F77FE180}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\ifc_tests">
+      <UniqueIdentifier>{05BABB4D-1B6A-E439-8DDB-3030A22A14DA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\image_files_tests">
       <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
@@ -7578,6 +7587,9 @@
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <Filter>src\models\flesh</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\forms\carving\carving.cpp">
+      <Filter>src\models\forms\carving</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\forms\curves\curves.cpp">
       <Filter>src\models\forms\curves</Filter>
     </ClCompile>
@@ -7601,6 +7613,9 @@
     </ClCompile>
     <ClCompile Include="src\models\gltf\gltf.cpp">
       <Filter>src\models\gltf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\ifc\ifc.cpp">
+      <Filter>src\models\ifc</Filter>
     </ClCompile>
     <ClCompile Include="src\models\joining\joining.cpp">
       <Filter>src\models\joining</Filter>
@@ -9677,6 +9692,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp">
       <Filter>src\tests\holding_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\ifc_tests\ifc_tests.cpp">
+      <Filter>src\tests\ifc_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
       <Filter>src\tests\image_files_tests</Filter>
@@ -12947,6 +12965,9 @@
     <ClInclude Include="src\models\flesh\flesh.h">
       <Filter>src\models\flesh</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\forms\carving\carving.h">
+      <Filter>src\models\forms\carving</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\forms\curves\curves.h">
       <Filter>src\models\forms\curves</Filter>
     </ClInclude>
@@ -12970,6 +12991,9 @@
     </ClInclude>
     <ClInclude Include="src\models\gltf\gltf.h">
       <Filter>src\models\gltf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\ifc\ifc.h">
+      <Filter>src\models\ifc</Filter>
     </ClInclude>
     <ClInclude Include="src\models\joining\joining.h">
       <Filter>src\models\joining</Filter>
@@ -15148,6 +15172,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\holding_tests\holding_tests.h">
       <Filter>src\tests\holding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ifc_tests\ifc_tests.h">
+      <Filter>src\tests\ifc_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
       <Filter>src\tests\image_files_tests</Filter>

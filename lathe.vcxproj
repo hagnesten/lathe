@@ -554,6 +554,7 @@
     <ClCompile Include="src\models\fitting\fitting.cpp" />
     <ClCompile Include="src\models\fixtures\fixtures.cpp" />
     <ClCompile Include="src\models\flesh\flesh.cpp" />
+    <ClCompile Include="src\models\forms\carving\carving.cpp" />
     <ClCompile Include="src\models\forms\curves\curves.cpp" />
     <ClCompile Include="src\models\forms\facing\facing.cpp" />
     <ClCompile Include="src\models\forms\space\space.cpp" />
@@ -562,6 +563,7 @@
     <ClCompile Include="src\models\gathering\gathering.cpp" />
     <ClCompile Include="src\models\glb\glb.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
+    <ClCompile Include="src\models\ifc\ifc.cpp" />
     <ClCompile Include="src\models\joining\joining.cpp" />
     <ClCompile Include="src\models\loading\loading.cpp" />
     <ClCompile Include="src\models\materials\materials.cpp" />
@@ -1254,6 +1256,7 @@
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp" />
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp" />
+    <ClCompile Include="src\tests\ifc_tests\ifc_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
@@ -2345,6 +2348,7 @@
     <ClInclude Include="src\models\fitting\fitting.h" />
     <ClInclude Include="src\models\fixtures\fixtures.h" />
     <ClInclude Include="src\models\flesh\flesh.h" />
+    <ClInclude Include="src\models\forms\carving\carving.h" />
     <ClInclude Include="src\models\forms\curves\curves.h" />
     <ClInclude Include="src\models\forms\facing\facing.h" />
     <ClInclude Include="src\models\forms\space\space.h" />
@@ -2353,6 +2357,7 @@
     <ClInclude Include="src\models\gathering\gathering.h" />
     <ClInclude Include="src\models\glb\glb.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
+    <ClInclude Include="src\models\ifc\ifc.h" />
     <ClInclude Include="src\models\joining\joining.h" />
     <ClInclude Include="src\models\loading\loading.h" />
     <ClInclude Include="src\models\materials\materials.h" />
@@ -3079,6 +3084,7 @@
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\holding_tests\holding_tests.h" />
+    <ClInclude Include="src\tests\ifc_tests\ifc_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />

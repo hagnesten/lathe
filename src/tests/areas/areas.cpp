@@ -143,6 +143,7 @@
 #include "tests/hiding_tests/hiding_tests.h"
 #include "tests/history_tests/history_tests.h"
 #include "tests/holding_tests/holding_tests.h"
+#include "tests/ifc_tests/ifc_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/inlining_tests/inlining_tests.h"
 #include "tests/interface_tests/interface_tests.h"
@@ -579,6 +580,7 @@ void tests::areas_add ( suite& into ) {
 	hiding_tests ( into );
 	history_tests ( into );
 	holding_tests ( into );
+	ifc_tests ( into );
 	image_files_tests ( into );
 	inlining_tests ( into );
 	interface_tests ( into );
