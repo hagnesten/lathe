@@ -389,6 +389,9 @@ namespace lathe {
 		float darken = 3.0f;
 		float shadows = 0.0f;
 		float highlights = 0.0f;
+		float dim = 0.0f;
+		float bright = 0.0f;
+		float span = 6.0f;
 
 	};
 

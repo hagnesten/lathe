@@ -40,7 +40,9 @@ constinit const char* const graphics::exposure_shader_source =
 	"\t\tsum += inside * sums [ i ] / max ( held [ i ], 1.0 );\n"
 	"\t\tpassed += held [ i ];\n"
 	"\t}\n"
-	"\tfloat wanted = clamp ( log2 ( 0.18 ) - sum / ( last - first ), post_knobs.a.z, post_knobs.a.w );\n"
+	"\tfloat short = log2 ( 0.18 ) - sum / ( last - first );\n"
+	"\tfloat kept = min ( abs ( short ) * post_knobs.b.w, 1.0 ) * ( short > 0.0 ? post_knobs.c.x : post_knobs.c.y );\n"
+	"\tfloat wanted = clamp ( short + kept, post_knobs.a.z, post_knobs.a.w );\n"
 	"\tif ( post_knobs.b.z > 0.5 )\n"
 	"\t\treturn float4 ( wanted, 0, 0, 1 );\n"
 	"\tfloat before = load ( post_glow, int2 ( 0, 0 ), 0 ).r;\n"
@@ -112,6 +114,9 @@ void graphics::exposure_settle_knobs ( const exposure_settings& settings, float 
 	out [ 4 ] = stock::exp ( -elapsed * stock::max ( settings.brighten, 0.0f ) );
 	out [ 5 ] = stock::exp ( -elapsed * stock::max ( settings.darken, 0.0f ) );
 	out [ 6 ] = jump ? 1.0f : 0.0f;
+	out [ 7 ] = 1.0f / settings.span;
+	out [ 8 ] = settings.dim;
+	out [ 9 ] = settings.bright;
 
 }
 

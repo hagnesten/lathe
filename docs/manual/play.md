@@ -508,6 +508,10 @@ An eye or a camera opens up in the dark and closes in bright light. Add an `expo
 | `brighten`, `darken` | 1, 3 | how fast the view opens up in the dark and closes in the light, a second; at 1 it covers 63% of the way in a second, and it slows down as it arrives |
 | `shadows` | 0 | how much large dark areas are lifted toward middle gray, 0 to 1 |
 | `highlights` | 0 | how much large bright areas are held back toward middle gray, 0 to 1 |
+| `dim`, `bright` | 0, 0 | stops added to a scene that is very dark or very bright |
+| `span` | 6 | how many stops from middle gray `dim` and `bright` count in full |
+
+Set to middle gray, a night looks like an overcast day. `dim` and `bright` are the two ends of a curve that keeps them apart: with `dim` -2 and `span` 6, a scene six stops darker than middle gray shows two stops under it, one three stops darker shows one stop under it, and beyond six it stays at two. `least` and `most` hold after that.
 
 `exposure` in `post_3d` is added on top, so use it to make a scene darker or lighter than middle gray. The view settles at once when a game starts, when another camera takes over and in the editor while the game is not running, and it holds still while the game is paused.
 

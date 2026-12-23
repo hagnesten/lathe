@@ -846,6 +846,9 @@ void play::drawing_exposure_read ( const lathe::exposure_3d& from, graphics::exp
 	out.darken = stock::max ( from.darken, 0.0f );
 	out.shadows = stock::clamp ( from.shadows, 0.0f, 1.0f );
 	out.highlights = stock::clamp ( from.highlights, 0.0f, 1.0f );
+	out.dim = stock::clamp ( from.dim, -16.0f, 16.0f );
+	out.bright = stock::clamp ( from.bright, -16.0f, 16.0f );
+	out.span = stock::clamp ( from.span, 0.01f, 16.0f );
 
 }
 

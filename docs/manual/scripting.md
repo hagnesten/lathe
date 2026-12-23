@@ -33,7 +33,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `filter_3d` | A `.shade` file that changes the picture of a camera, of all of them or of those in a zone: `file`, `picture`, `own`, `share`, `order`, `stage` (`FILTER_3D_PICTURE`, `FILTER_3D_LIGHT`); see [play.md](play.md#your-own-filters) |
 | `flare_3d` | Lens flares of the light beside it, or on a camera of everything bright: `strength`, `size`, `color`, `ghosts`, `spread`, `halo`, `streak`, `turn`, `fringe`, `near`, `threshold`; see [play.md](play.md#lens-flares) |
 | `order_3d` | Which see-through thing is drawn over which: `order`, higher over lower; see [play.md](play.md#particles) |
-| `exposure_3d` | Exposure of a 3D camera: `automatic`, `least`, `most`, `low_share`, `high_share`, `brighten`, `darken`, `shadows`, `highlights`; see [play.md](play.md#exposure) |
+| `exposure_3d` | Exposure of a 3D camera: `automatic`, `least`, `most`, `low_share`, `high_share`, `brighten`, `darken`, `shadows`, `highlights`, `dim`, `bright`, `span`; see [play.md](play.md#exposure) |
 | `grading_3d` | Color grading of a 3D camera: `temperature`, `tint`, `red`, `green`, `blue`, `lift`, `gamma`, `gain`, `dark`, `bright`, `balance`, `table`, `table_share`; see [play.md](play.md#color-grading) |
 | `crease_3d` | How a 3D camera darkens corners and creases in the light of the sky: `strength`, `reach`; see [play.md](play.md#creases-and-contacts) |
 | `mirror_3d` | What smooth surfaces mirror for a 3D camera: `strength`, `reach`, `thick`, `rough`; see [play.md](play.md#reflections-of-the-scene) |

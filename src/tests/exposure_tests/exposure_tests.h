@@ -29,6 +29,8 @@ namespace tests {
 
 	void exposure_brings_any_light_to_middle_gray ( check& report );
 
+	void exposure_keeps_nights_dark_and_deserts_bright ( check& report );
+
 	void exposure_leaves_out_the_brightest_part ( check& report );
 
 	void exposure_moves_at_its_own_speed ( check& report );

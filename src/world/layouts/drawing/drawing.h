@@ -197,7 +197,10 @@ namespace world {
 		ROWS_FIELD ( lathe::exposure_3d, brighten, .tip = "How fast the view opens up in the dark: at 1 it covers 63% of the way in a second", .shown_for = 1u << 1 ),
 		ROWS_FIELD ( lathe::exposure_3d, darken, .tip = "How fast the view closes in the light: at 1 it covers 63% of the way in a second", .shown_for = 1u << 1 ),
 		ROWS_FIELD ( lathe::exposure_3d, shadows, .least = 0.0, .most = 1.0, .tip = "How much dark areas are lifted on their own" ),
-		ROWS_FIELD ( lathe::exposure_3d, highlights, .least = 0.0, .most = 1.0, .tip = "How much bright areas are held back on their own" )
+		ROWS_FIELD ( lathe::exposure_3d, highlights, .least = 0.0, .most = 1.0, .tip = "How much bright areas are held back on their own" ),
+		ROWS_FIELD ( lathe::exposure_3d, dim, .least = -16.0, .most = 16.0, .tip = "Stops added to a scene that is span stops darker than middle gray or more; below 0 a night stays a night", .shown_for = 1u << 1 ),
+		ROWS_FIELD ( lathe::exposure_3d, bright, .least = -16.0, .most = 16.0, .tip = "Stops added to a scene that is span stops brighter than middle gray or more; above 0 a desert still glares", .shown_for = 1u << 1 ),
+		ROWS_FIELD ( lathe::exposure_3d, span, .least = 0.0, .most = 16.0, .tip = "How many stops from middle gray dim and bright count in full; nearer, they count by their share of the way", .shown_for = 1u << 1 )
 
 	};
 

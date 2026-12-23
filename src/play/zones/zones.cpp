@@ -157,6 +157,9 @@ void play::zones_post ( graphics::post_settings& from, const graphics::post_sett
 	zones_numbers ( &from.eye.darken, &to.eye.darken, 1, share );
 	zones_numbers ( &from.eye.shadows, &to.eye.shadows, 1, share );
 	zones_numbers ( &from.eye.highlights, &to.eye.highlights, 1, share );
+	zones_numbers ( &from.eye.dim, &to.eye.dim, 1, share );
+	zones_numbers ( &from.eye.bright, &to.eye.bright, 1, share );
+	zones_numbers ( &from.eye.span, &to.eye.span, 1, share );
 	zones_grading ( from.grading, to.grading, share );
 	zones_numbers ( &from.lens.bend, &to.lens.bend, 1, share );
 	zones_numbers ( &from.lens.wide, &to.lens.wide, 1, share );

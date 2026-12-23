@@ -125,6 +125,39 @@ void tests::exposure_brings_any_light_to_middle_gray ( check& report ) {
 
 }
 
+void tests::exposure_keeps_nights_dark_and_deserts_bright ( check& report ) {
+
+	const float lights [ 4 ] = { 0.0225f, 0.0028125f, 0.0028125f, 1.44f };
+	const float spans [ 4 ] = { 6.0f, 6.0f, 3.0f, 6.0f };
+	const float shown [ 4 ] = { 0.09f, 0.045f, 0.045f, 0.36f };
+	const char* said [ 4 ] = { "three stops too dark with a span of six takes half of the two stops off", "six stops too dark takes both", "beyond the span no more is taken", "three stops too bright adds half of two" };
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		exposure_case one;
+
+		one.eye.automatic = true;
+		one.eye.least = -8.0f;
+		one.eye.most = 8.0f;
+		one.eye.dim = -2.0f;
+		one.eye.bright = 2.0f;
+		one.eye.span = spans [ i ];
+		one.light [ 0 ] = lights [ i ];
+
+		int32_t seen = exposure_corner ( report, on, one );
+
+		report.expect ( stock::abs ( seen - exposure_shown ( shown [ i ] ) ) <= 1, stock::writer ( ).add ( said [ i ] ).add ( ": " ).number ( seen ).add ( " for " ).number ( exposure_shown ( shown [ i ] ) ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
 void tests::exposure_leaves_out_the_brightest_part ( check& report ) {
 
 	gpu::device on = reference_device_open ( report );
@@ -390,6 +423,7 @@ void tests::exposure_comes_from_the_camera ( check& report ) {
 void tests::exposure_tests ( suite& into ) {
 
 	into.add ( "exposure_brings_any_light_to_middle_gray", exposure_brings_any_light_to_middle_gray );
+	into.add ( "exposure_keeps_nights_dark_and_deserts_bright", exposure_keeps_nights_dark_and_deserts_bright );
 	into.add ( "exposure_leaves_out_the_brightest_part", exposure_leaves_out_the_brightest_part );
 	into.add ( "exposure_moves_at_its_own_speed", exposure_moves_at_its_own_speed );
 	into.add ( "exposure_lifts_and_holds_areas", exposure_lifts_and_holds_areas );

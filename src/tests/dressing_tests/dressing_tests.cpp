@@ -148,7 +148,7 @@ void tests::dressing_camera_effects_line_up ( check& report ) {
 	const char* fields [ 3 ] = { "exposure_3d.automatic", "exposure_3d.automatic", "grading_3d.temperature" };
 	const char* values [ 3 ] = { "true", "false", "5000" };
 	const char* labels [ 3 ] = { "Highlights", "Highlights", "Temperature" };
-	const int32_t rows [ 3 ] = { 9, 3, 13 };
+	const int32_t rows [ 3 ] = { 12, 3, 13 };
 
 	dressing_open ( bench );
 
