@@ -1357,11 +1357,25 @@ A `ragdoll_3d` on a character lets physics take its pose:
 | `layer` | 31 | the physics layer of the ragdoll's bodies, which never collide with each other |
 | `react`, `stiffness`, `damping` | 5, 80, 12 | how hard hits turn the bones of a character that is not ragdolled, and how they spring back |
 | `description` | empty | a ragdoll file in the game's folder, below; empty makes one from the skeleton |
+| `muscle`, `carry` | 0, 0 | how strongly it keeps to the animation while physics has it; see [muscles](#muscles) |
 | `state`, `back`, `reaction` | empty | the bodies, the last ragdoll pose and the moving bones; written by the engine |
 
-A ragdoll made from the skeleton has a capsule body for every hit capsule at least 8 cm long, as heavy as its share of `mass` by volume, joined to the nearest body above it by a ball joint whose turn from the rest pose is held within 1.2 radians. A description file lists the parts instead, in JSON: each with its `joint`, its capsule's ends `a` and `b` in the joint's space, its `radius` and `mass`, its `kind` (`ball`, or `hinge` about `axis` between `lower` and `upper` radians) and the `swing` a ball joint allows. A part naming a joint the model does not have, a mass that is not above zero, or a lower limit over the upper, is refused. The file is read when a character first needs it and kept; while the editor is open, a change saved from outside is read again.
+A ragdoll made from the skeleton has a capsule body for every hit capsule at least 8 cm long, as heavy as its share of `mass` by volume, joined to the nearest body above it by a ball joint that keeps the bone within a cone of 1.2 radians around where it points at rest, and twists no more than that. The cones are part of the physics, so a falling body leans on its own limits. A description file lists the parts instead, in JSON: each with its `joint`, its capsule's ends `a` and `b` in the joint's space, its `radius` and `mass`, its `kind` (`ball`, or `hinge` about `axis` between `lower` and `upper` radians), the `swing` a ball joint allows, and how strong its `muscle` is next to the others, 1 when left out. A part naming a joint the model does not have, a mass that is not above zero, or a lower limit over the upper, is refused. The file is read when a character first needs it and kept; while the editor is open, a change saved from outside is read again.
 
 While a character is ragdolled, each tick after the animators and the goals above, every ragdoll's bodies go into one physics world with the scene's colliders, the character's own collider left out, and are stepped by the tick; each body's joint then sets its joint's place and turn in the pose, the joints between bodies keep their animated turns. Turning `active` off keeps the last ragdoll pose and blends from it back to what the animators pose over `recover` seconds. A character shot in the chest while walking, ragdolled and left for 600 ticks ends in the same bits on Windows and Linux, in debug and release.
+
+### Muscles
+
+With `muscle` and `carry` above 0 a ragdoll is not limp: physics still has its bodies, so it is pushed, blocked and shot like one, but it keeps trying to do what the animators pose.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `muscle` | 0 | how strongly each joint turns toward its animated turn: 1 holds the pose as animated, 0.2 is about the least that holds limbs up, and below that they sag and droop until 0 leaves them limp. A joint's strength grows with the weight and length of what hangs from it, so one number suits a whole body |
+| `carry` | 0 | how strongly the hips are held where the animation has them: 1 stands and walks with its clip, about 0.2 is the least that keeps it off the ground, 0 leaves it to fall over |
+
+A part of a ragdoll file has a `muscle` of its own, times the component's, so 0 on an upper arm makes that arm hang; it is **Muscle** in the Ragdoll view and `muscle=` of `ragdoll_part_set`. A game drops both over a second for a character that is killed, or keeps them at 0.6 for one that staggers under hits and stands up straight again. After a very hard hit a foot can be pushed aside and grip the floor there, and the body leans a little until the clip moves that leg. Muscles only turn bodies against each other, so they add no push or spin to the character as a whole. `carry` does push, as strings on a puppet would: limbs whose muscles are too weak hang from the hips by their weight. A pose outside the cones is followed up to their edge.
+
+### Hits
 
 An `hit_3d` event (`who`, `point` and `impulse`, both in the world) hits a character. A ragdolled character's nearest body takes the impulse at the point. Any other character with a `ragdoll_3d` reacts: the bone whose capsule is nearest the point, its parent and its parent's parent each start turning by the turn the impulse would give about them, times `react`, a half and a quarter, and each turn springs back with `stiffness` and `damping` until it is gone, on top of whatever the animators do. A game system sends hits like any event:
 
@@ -1393,7 +1407,7 @@ void game::shots_hit ( lathe::events < shot_landed > shots, lathe::emit < lathe:
 
 - Pick a part in the list or by clicking it in the scene view. It is drawn in orange, and what its joint allows in blue: a cone around the part for a ball joint, an arc from the lower to the upper angle for a hinge.
 - Drag the squares at the two ends of the picked capsule to move them, and the one at its side to change its radius. The drawing follows, and letting go is one step to undo.
-- The fields beside the list hold the same values and the mass, in kilograms, the kind of joint and its limits, in degrees. A ball joint has one limit, how far it swings; a hinge has an axis and two angles.
+- The fields beside the list hold the same values and the mass, in kilograms, the strength of its muscle, the kind of joint and its limits, in degrees. A ball joint has one limit, how far it swings; a hinge has an axis and two angles.
 - **Fit to skin** sizes the picked capsule to the skin its joint moves and keeps its mass and joint. **Remove part** takes it out, and the parts that hung from it hang from the next one above. **Add a part for** gives another joint one.
 - **Frame** in the scene view turns about the picked part.
 - While **Both sides** is on, each of these changes the part on the other side of the body as well, mirrored across the middle of the model as its [body](#bodies-and-borrowed-clips) pairs the joints.
@@ -1402,7 +1416,7 @@ The `mass` in the file is the sum of its parts' masses after every change. The l
 
 | Action | What it does |
 | --- | --- |
-| `ragdoll_part_set id=@N joint= a= b= radius= mass= kind= swing= axis= lower= upper= mirror=` | Changes one part; what is left out is kept. `a`, `b` and `axis` are three numbers in the joint's space, angles are in degrees |
+| `ragdoll_part_set id=@N joint= a= b= radius= mass= muscle= kind= swing= axis= lower= upper= mirror=` | Changes one part; what is left out is kept. `a`, `b` and `axis` are three numbers in the joint's space, angles are in degrees |
 | `ragdoll_part_add id=@N joint= mirror=` | Gives a joint a part fitted to its skin |
 | `ragdoll_part_remove id=@N joint= mirror=` | Takes a part out; one stays |
 | `ragdoll_fit id=@N joint= mirror=` | Fits one part, or all of them without `joint`, to the skin |

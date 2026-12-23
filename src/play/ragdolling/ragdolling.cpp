@@ -4,7 +4,9 @@
 #include "play/bodies/bodies.h"
 #include "play/enclosing/enclosing.h"
 #include "play/sharing/sharing.h"
+#include "animation/skeletal/muscles/muscles.h"
 #include "animation/skeletal/poses/poses.h"
+#include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/store/store.h"
 #include "world/links/transforms/transforms.h"
@@ -56,6 +58,11 @@ void play::ragdolling_tick ( world::world& in, float step, jobs::pool* workers )
 
 		if ( !cell [ 1 ] || !animation::ragdolls_state_read ( world::store_bytes ( in.data, kept ), world::store_size ( in.data, kept ), made.plan.parts.count ( ), made.state ) )
 			animation::ragdolls_start ( *model, made.plan, posed, made.body, made.state );
+
+		world::cells_read ( in, one, in.types.ragdoll_3d, made.set );
+
+		if ( made.set.muscle > 0.0f || made.set.carry > 0.0f )
+			animation::ragdolls_start ( *model, made.plan, posed, made.body, made.wanted );
 
 		world::world_write ( in, one, in.types.ragdoll_3d ) [ 1 ] = 1;
 		dolls.push ( stock::move ( made ) );
@@ -308,6 +315,9 @@ void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll
 		space.settings.layers [ layer ] &= ~( 1u << layer );
 		animation::ragdolls_build ( space, doll.plan, doll.state, doll.frame, layer, key, doll.bodies, doll.joints );
 
+		if ( doll.set.muscle > 0.0f || doll.set.carry > 0.0f )
+			animation::muscles_drive ( space, doll.plan, doll.wanted, doll.bodies, doll.frame, key + RAGDOLLS_PARTS_MOST * 2, doll.set.muscle, doll.set.carry, step );
+
 		for ( const ragdolling_push& push : pushes ) {
 
 			if ( !( push.who == doll.one ) )
@@ -331,7 +341,6 @@ void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll
 		stock::list < uint8_t > bytes;
 
 		animation::ragdolls_take ( space, doll.bodies, doll.joints, doll.state );
-		animation::ragdolls_limit ( doll.plan, doll.state );
 		characters_pose_read ( in, doll.one, doll.model->bones, posed );
 		animation::ragdolls_pose ( *doll.model, doll.plan, doll.state, doll.body, posed );
 		characters_pose_write ( in, doll.one, posed );

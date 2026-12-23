@@ -136,6 +136,7 @@ bool animation::ragdolls_read ( const char* letters, int32_t size, const shelf_m
 		made.lower = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "lower" ), -1.0 ) );
 		made.upper = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "upper" ), 1.0 ) );
 		made.swing = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "swing" ), RAGDOLLS_SWING ) );
+		made.muscle = stock::max ( static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "muscle" ), 1.0 ) ), 0.0f );
 
 		if ( !( made.mass > 0.0f ) || !stock::is_finite ( made.mass ) || !stock::is_finite ( made.radius ) || made.lower > made.upper ) {
 
@@ -206,6 +207,14 @@ void animation::ragdolls_write ( const ragdoll_plan& plan, const shelf_model& mo
 		stock::json_write_number ( to, part.upper );
 		stock::json_key ( to, "swing" );
 		stock::json_write_number ( to, part.swing );
+
+		if ( part.muscle != 1.0f ) {
+
+			stock::json_key ( to, "muscle" );
+			stock::json_write_number ( to, part.muscle );
+
+		}
+
 		stock::json_end ( to );
 
 	}
@@ -309,14 +318,30 @@ void animation::ragdolls_build ( physics::space& space, const ragdoll_plan& plan
 		physics::joint_definition made;
 		stock::transform joint = ragdolls_joint_world ( part, state.bodies [ p ] );
 
-		made.kind = part.kind == RAGDOLLS_HINGE ? physics::joint_kind::HINGE : physics::joint_kind::BALL;
+		bool hinge = part.kind == RAGDOLLS_HINGE;
+
+		made.kind = hinge ? physics::joint_kind::PER_AXIS : physics::joint_kind::CONE;
 		made.a = bodies [ part.parent ];
 		made.b = bodies [ p ];
 		made.anchor = joint.position;
-		made.axis = stock::rotate ( joint.rotation, part.axis );
-		made.limit = part.kind == RAGDOLLS_HINGE;
-		made.lower = part.lower;
-		made.upper = part.upper;
+		made.axis = stock::rotate ( joint.rotation, hinge ? part.axis : part.b - part.a );
+		made.limit = hinge || part.swing > 0.0f;
+		made.lower = hinge ? part.lower : -part.swing;
+		made.upper = hinge ? part.upper : part.swing;
+
+		if ( hinge ) {
+
+			made.axes.turn [ 0 ] = physics::axis_hold::HELD;
+			made.axes.turn [ 1 ] = physics::axis_hold::HELD;
+			made.axes.turn [ 2 ] = physics::axis_hold::RANGED;
+
+		} else {
+
+			made.axes.swing [ 0 ] = part.swing;
+			made.axes.swing [ 1 ] = part.swing;
+
+		}
+
 		made.collide = false;
 		made.key = key + static_cast < uint64_t > ( RAGDOLLS_PARTS_MOST + p );
 
@@ -329,18 +354,17 @@ void animation::ragdolls_build ( physics::space& space, const ragdoll_plan& plan
 
 			one->local_anchor_a = part.anchor;
 			one->local_anchor_b = stock::transform_point ( stock::transform_inverse ( frame ), { 0.0f, 0.0f, 0.0f } );
-
-			if ( part.kind == RAGDOLLS_HINGE )
-				one->frame_a = stock::normalize ( part.rest * one->frame_b );
+			one->frame_b = physics::joints_facing ( stock::rotate ( stock::conjugate ( frame.rotation ), hinge ? part.axis : part.b - part.a ), { 0.0f, 0.0f, 0.0f } );
+			one->frame_a = stock::normalize ( part.rest * one->frame_b );
 
 		}
 
-		if ( one && p * RAGDOLLS_JOINT_FLOATS + 5 < state.impulses.count ( ) ) {
+		if ( one && ( p + 1 ) * RAGDOLLS_JOINT_FLOATS <= state.impulses.count ( ) ) {
 
-			const float* held = state.impulses.data ( ) + p * RAGDOLLS_JOINT_FLOATS;
+			stock::list < float* > kept = ragdolls_impulses ( *one );
 
-			one->linear_impulse = { held [ 0 ], held [ 1 ], held [ 2 ] };
-			one->angular_impulse = { held [ 3 ], held [ 4 ], held [ 5 ] };
+			for ( int32_t i = 0; i < RAGDOLLS_JOINT_FLOATS; i++ )
+				*kept [ i ] = state.impulses [ p * RAGDOLLS_JOINT_FLOATS + i ];
 
 		}
 
@@ -375,46 +399,24 @@ void animation::ragdolls_take ( physics::space& space, const stock::list < int32
 		if ( !one )
 			continue;
 
-		float* held = state.impulses.data ( ) + p * RAGDOLLS_JOINT_FLOATS;
+		stock::list < float* > kept = ragdolls_impulses ( *one );
 
-		held [ 0 ] = one->linear_impulse.x;
-		held [ 1 ] = one->linear_impulse.y;
-		held [ 2 ] = one->linear_impulse.z;
-		held [ 3 ] = one->angular_impulse.x;
-		held [ 4 ] = one->angular_impulse.y;
-		held [ 5 ] = one->angular_impulse.z;
+		for ( int32_t i = 0; i < RAGDOLLS_JOINT_FLOATS; i++ )
+			state.impulses [ p * RAGDOLLS_JOINT_FLOATS + i ] = *kept [ i ];
 
 	}
 
 }
 
-void animation::ragdolls_limit ( const ragdoll_plan& plan, ragdoll_state& state ) {
+stock::list < float* > animation::ragdolls_impulses ( physics::joint& one ) {
 
-	for ( int32_t p = 0; p < plan.parts.count ( ) && p < state.bodies.count ( ); p++ ) {
+	float* const all [ RAGDOLLS_JOINT_FLOATS ] = { &one.linear_impulse.x, &one.linear_impulse.y, &one.linear_impulse.z, &one.side_impulse [ 0 ], &one.side_impulse [ 1 ], &one.swing_high_impulse [ 0 ], &one.lower_impulse, &one.upper_impulse };
+	stock::list < float* > out;
 
-		const ragdoll_part& part = plan.parts [ p ];
+	for ( float* each : all )
+		out.push ( each );
 
-		if ( part.parent < 0 || part.kind != RAGDOLLS_BALL || !( part.swing > 0.0f ) )
-			continue;
-
-		ragdoll_body& child = state.bodies [ p ];
-		const ragdoll_body& parent = state.bodies [ part.parent ];
-		stock::quaternion relative = stock::normalize ( stock::conjugate ( parent.rotation ) * child.rotation );
-		stock::quaternion away = stock::normalize ( relative * stock::conjugate ( part.rest ) );
-		stock::quaternion held = limbs_clamp ( away, part.swing );
-
-		if ( stock::abs ( stock::dot ( held, away ) ) >= 1.0f - RAGDOLLS_STILL )
-			continue;
-
-		stock::vector3 joint = parent.position + stock::rotate ( parent.rotation, part.anchor );
-		stock::quaternion turned = stock::normalize ( parent.rotation * held * part.rest );
-		stock::transform frame = ragdolls_frame ( part );
-
-		child.rotation = turned;
-		child.position = joint + stock::rotate ( stock::normalize ( turned * stock::conjugate ( frame.rotation ) ), frame.position );
-		child.spin = parent.spin;
-
-	}
+	return out;
 
 }
 

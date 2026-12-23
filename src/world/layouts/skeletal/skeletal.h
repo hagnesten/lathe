@@ -281,7 +281,9 @@ namespace world {
 		ROWS_FIELD ( lathe::ragdoll_3d, description, .asset = TYPES_ASSET_RAGDOLL, .tip = "A ragdoll file; empty makes one from the skeleton" ),
 		ROWS_FIELD ( lathe::ragdoll_3d, state ),
 		ROWS_FIELD ( lathe::ragdoll_3d, back ),
-		ROWS_FIELD ( lathe::ragdoll_3d, reaction )
+		ROWS_FIELD ( lathe::ragdoll_3d, reaction ),
+		ROWS_FIELD ( lathe::ragdoll_3d, muscle, .least = 0.0, .most = 4.0, .tip = "How strongly the joints keep the animated pose: 0 is limp, 0.2 just holds limbs up, 1 keeps the pose" ),
+		ROWS_FIELD ( lathe::ragdoll_3d, carry, .least = 0.0, .most = 4.0, .tip = "How strongly the hips are held where the animation has them: 0 falls, 1 stands and walks" )
 
 	};
 

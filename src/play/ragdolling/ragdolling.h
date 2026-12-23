@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/transforms/transforms.h"
+#include "sdk/lathe/lathe.h"
 #include "world/world/world.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/shelf/shelf.h"
@@ -28,6 +29,8 @@ namespace play {
 		const animation::shelf_model* model = nullptr;
 		animation::ragdoll_plan plan;
 		animation::ragdoll_state state;
+		animation::ragdoll_state wanted;
+		lathe::ragdoll_3d set;
 		stock::list < int32_t > bodies;
 		stock::list < int32_t > joints;
 		stock::transform body;

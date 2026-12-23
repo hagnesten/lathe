@@ -2697,6 +2697,8 @@ namespace lathe {
 		buffer < uint8_t > state;
 		buffer < uint8_t > back;
 		buffer < uint8_t > reaction;
+		float muscle = 0.0f;
+		float carry = 0.0f;
 
 	};
 

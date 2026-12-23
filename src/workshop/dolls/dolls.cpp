@@ -37,6 +37,7 @@ void workshop::dolls_register ( action_registry& registry ) {
 				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "A ball joint turns any way within swing, a hinge about its axis between lower and upper", .choices = "ball hinge" },
 				{ .name = "swing", .kind = argument_kind::NUMBER, .tip = "How far a ball joint turns from rest, in degrees", .least = 0.0, .most = 180.0 },
 				{ .name = "axis", .tip = "What a hinge turns about, three numbers in the joint's space" },
+				{ .name = "muscle", .kind = argument_kind::NUMBER, .tip = "How strong its muscle is next to the others; 0 leaves it limp", .least = 0.0, .most = 4.0 },
 				{ .name = "lower", .kind = argument_kind::NUMBER, .tip = "A hinge's least angle from rest, in degrees", .least = -180.0, .most = 180.0 },
 				{ .name = "upper", .kind = argument_kind::NUMBER, .tip = "A hinge's most angle from rest, in degrees", .least = -180.0, .most = 180.0 },
 				mirror
@@ -303,6 +304,7 @@ bool workshop::dolls_part_set ( action_context& at, const action_values& given, 
 
 	one.radius = static_cast < float > ( rigging_number ( given, "radius", one.radius ) );
 	one.mass = static_cast < float > ( rigging_number ( given, "mass", one.mass ) );
+	one.muscle = static_cast < float > ( rigging_number ( given, "muscle", one.muscle ) );
 	one.swing = angle ( "swing", one.swing );
 	one.lower = angle ( "lower", one.lower );
 	one.upper = angle ( "upper", one.upper );
@@ -457,8 +459,8 @@ bool workshop::dolls_read ( action_context& at, const action_values& given, acti
 
 		const char* names [ 3 ] = { "a", "b", "axis" };
 		const stock::vector3* points [ 3 ] = { &part.a, &part.b, &part.axis };
-		const char* sizes [ 5 ] = { "radius", "mass", "swing", "lower", "upper" };
-		const float values [ 5 ] = { part.radius, part.mass, stock::degrees ( part.swing ), stock::degrees ( part.lower ), stock::degrees ( part.upper ) };
+		const char* sizes [ 6 ] = { "radius", "mass", "muscle", "swing", "lower", "upper" };
+		const float values [ 6 ] = { part.radius, part.mass, part.muscle, stock::degrees ( part.swing ), stock::degrees ( part.lower ), stock::degrees ( part.upper ) };
 
 		stock::json_begin_object ( to );
 		stock::json_key ( to, "joint" );
@@ -482,7 +484,7 @@ bool workshop::dolls_read ( action_context& at, const action_values& given, acti
 
 		}
 
-		for ( int32_t v = 0; v < 5; v++ ) {
+		for ( int32_t v = 0; v < 6; v++ ) {
 
 			stock::json_key ( to, sizes [ v ] );
 			stock::json_write_number ( to, values [ v ] );

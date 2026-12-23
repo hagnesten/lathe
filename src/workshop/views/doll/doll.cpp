@@ -185,17 +185,18 @@ void workshop::views_doll_part ( shell& made, uint64_t id, const animation::shel
 		{ .label = "Other end", .name = "b", .numbers = 3, .step = 0.002, .decimals = 3, .value = &shown.b.x },
 		{ .label = "Radius", .name = "radius", .step = 0.002, .decimals = 3, .value = &shown.radius },
 		{ .label = "Mass, kg", .name = "mass", .step = 0.05, .decimals = 2, .value = &shown.mass },
+		{ .label = "Muscle", .name = "muscle", .step = 0.01, .decimals = 2, .value = &shown.muscle },
 		{ .label = "Swing", .name = "swing", .step = 0.5, .decimals = 1, .angle = true, .value = &shown.swing },
 		{ .label = "Axis", .name = "axis", .numbers = 3, .step = 0.01, .decimals = 2, .value = &shown.axis.x },
 		{ .label = "Lower", .name = "lower", .step = 0.5, .decimals = 1, .angle = true, .value = &shown.lower },
 		{ .label = "Upper", .name = "upper", .step = 0.5, .decimals = 1, .angle = true, .value = &shown.upper }
 	};
 
-	for ( int32_t f = 0; f < 8; f++ ) {
+	for ( int32_t f = 0; f < 9; f++ ) {
 
 		bool joint = f >= 4;
 
-		if ( joint && ( part.parent < 0 || hinge == ( f == 4 ) ) )
+		if ( joint && ( part.parent < 0 || ( f > 4 && hinge == ( f == 5 ) ) ) )
 			continue;
 
 		if ( !views_doll_numbers ( made, fields [ f ], f, narrow, trying ) )

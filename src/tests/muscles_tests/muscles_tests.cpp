@@ -1,0 +1,353 @@
+#include "tests/muscles_tests/muscles_tests.h"
+#include "tests/figure_tools/figure_tools.h"
+#include "tests/ragdoll_tests/ragdoll_tests.h"
+#include "animation/skeletal/muscles/muscles.h"
+#include "animation/skeletal/ragdolls/ragdolls.h"
+#include "physics/dynamics/space/space.h"
+#include "world/cells/cells.h"
+#include "world/events/events.h"
+#include "world/store/store.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+bool tests::muscles_stage ( check& report, animator_stage& stage, const char* clip, float muscle, float carry ) {
+
+	lathe::ragdoll_3d doll;
+
+	if ( !animator_stage_open ( report, stage, nullptr, clip ) )
+		return false;
+
+	doll.active = true;
+	doll.muscle = muscle;
+	doll.carry = carry;
+	ragdoll_ground ( stage );
+
+	return world::cells_put ( stage.game, stage.hero, stage.game.types.ragdoll_3d, doll );
+
+}
+
+float tests::muscles_gap ( animator_stage& stage, const char* clip, float time, int32_t joint ) {
+
+	animation::pose posed;
+	animation::pose wanted;
+
+	animator_pose ( stage, posed );
+	animator_expected ( *stage.model, clip, time, wanted );
+
+	return animator_turn_gap ( posed.locals [ joint ].rotation, wanted.locals [ joint ].rotation );
+
+}
+
+float tests::muscles_hips ( animator_stage& stage ) {
+
+	animation::pose posed;
+	stock::list < stock::transform > places;
+
+	animator_pose ( stage, posed );
+	animation::skeletons_places ( stage.model->bones, posed, places );
+
+	return places [ FIGURE_HIPS ].position.y;
+
+}
+
+float tests::muscles_raised ( const animator_stage& stage, const animation::pose& posed ) {
+
+	stock::list < stock::transform > places;
+
+	animation::skeletons_places ( stage.model->bones, posed, places );
+
+	return stock::max ( places [ FIGURE_HAND_L ].position.y - places [ FIGURE_ARM_L ].position.y, places [ FIGURE_HAND_R ].position.y - places [ FIGURE_ARM_R ].position.y );
+
+}
+
+float tests::muscles_bent ( animator_stage& stage ) {
+
+	return muscles_gap ( stage, "Aim", 0.0f, FIGURE_SPINE ) + muscles_gap ( stage, "Aim", 0.0f, FIGURE_CHEST );
+
+}
+
+void tests::muscles_hit ( animator_stage& stage, float push ) {
+
+	lathe::hit_3d hit;
+
+	hit.who = world::cells_entity ( stage.hero );
+	hit.point = { 0.0f, 1.25f, 0.05f };
+	hit.impulse = { 0.0f, 0.0f, push };
+	world::events_post ( stage.game, stage.game.types.hit_3d, reinterpret_cast < const uint8_t* > ( &hit ), TYPES_HIT_3D_SIZE );
+
+}
+
+void tests::muscles_hold_a_pose_against_gravity ( check& report ) {
+
+	const float strengths [ 3 ] = { 0.0f, 0.1f, 1.0f };
+	float gaps [ 3 ] = { };
+	float hips [ 3 ] = { };
+	float raised [ 3 ] = { };
+	float clip = 0.0f;
+
+	for ( int32_t round = 0; round < 3; round++ ) {
+
+		animator_stage stage;
+
+		if ( muscles_stage ( report, stage, "Aim", strengths [ round ], 1.0f ) ) {
+
+			animation::pose posed;
+			animation::pose wanted;
+
+			animator_ticks ( stage, 600 );
+			animator_pose ( stage, posed );
+			animator_expected ( *stage.model, "Aim", 0.0f, wanted );
+			clip = muscles_raised ( stage, wanted );
+			raised [ round ] = muscles_raised ( stage, posed );
+			gaps [ round ] = muscles_gap ( stage, "Aim", 0.0f, FIGURE_ARM_L ) + muscles_gap ( stage, "Aim", 0.0f, FIGURE_ARM_R );
+			hips [ round ] = muscles_hips ( stage );
+
+		}
+
+		animator_stage_close ( stage );
+
+	}
+
+	report.expect ( hips [ 0 ] > 0.9f && hips [ 2 ] > 0.9f, stock::writer ( ).add ( "carried, the hips stay up: " ).fixed ( static_cast < double > ( hips [ 0 ] ), 3 ).add ( " m limp, " ).fixed ( static_cast < double > ( hips [ 2 ] ), 3 ).add ( " m with muscles" ).get ( ) );
+	report.expect ( raised [ 0 ] < clip - 0.4f && stock::abs ( raised [ 2 ] - clip ) < 0.03f, stock::writer ( ).add ( "the clip holds the higher hand " ).fixed ( static_cast < double > ( clip ), 3 ).add ( " m over its shoulder, and after ten seconds it is at " ).fixed ( static_cast < double > ( raised [ 0 ] ), 3 ).add ( " m limp, " ).fixed ( static_cast < double > ( raised [ 1 ] ), 3 ).add ( " m with weak muscles and " ).fixed ( static_cast < double > ( raised [ 2 ] ), 3 ).add ( " m with strong ones" ).get ( ) );
+	report.expect ( gaps [ 0 ] > 1.0f && gaps [ 1 ] < gaps [ 0 ] && gaps [ 2 ] < 0.1f, stock::writer ( ).add ( "raised arms hang when limp and are held up by muscles: " ).fixed ( static_cast < double > ( gaps [ 0 ] ), 3 ).add ( ", " ).fixed ( static_cast < double > ( gaps [ 1 ] ), 3 ).add ( " and " ).fixed ( static_cast < double > ( gaps [ 2 ] ), 3 ).add ( " radians off the clip" ).get ( ) );
+
+}
+
+void tests::carried_ragdolls_walk_with_their_clip ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !muscles_stage ( report, stage, "Walk", 1.0f, 1.0f ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	float worst = 0.0f;
+	float lowest = 10.0f;
+
+	animator_ticks ( stage, 60 );
+
+	for ( int32_t tick = 60; tick < 180; tick++ ) {
+
+		animator_ticks ( stage, 1 );
+		worst = stock::max ( worst, muscles_gap ( stage, "Walk", static_cast < float > ( ( tick + 1 ) % 60 ) / 60.0f, FIGURE_THIGH_L ) );
+		lowest = stock::min ( lowest, muscles_hips ( stage ) );
+
+	}
+
+	report.expect ( lowest > 0.85f && worst < 0.35f, stock::writer ( ).add ( "over two seconds of a walk the hips never sink under " ).fixed ( static_cast < double > ( lowest ), 3 ).add ( " m and a thigh follows its clip within " ).fixed ( static_cast < double > ( worst ), 3 ).add ( " radians" ).get ( ) );
+	animator_stage_close ( stage );
+
+}
+
+void tests::hit_ragdolls_give_way_and_come_back ( check& report ) {
+
+	const float pushes [ 2 ] = { -20.0f, -60.0f };
+
+	for ( float push : pushes ) {
+
+		animator_stage stage;
+
+		if ( muscles_stage ( report, stage, "Aim", 0.6f, 0.6f ) ) {
+
+			animator_ticks ( stage, 60 );
+
+			float calm = muscles_bent ( stage );
+			float most = 0.0f;
+			float back = push < -40.0f ? 0.15f : 0.01f;
+
+			muscles_hit ( stage, push );
+
+			for ( int32_t tick = 0; tick < 30; tick++ ) {
+
+				animator_ticks ( stage, 1 );
+				most = stock::max ( most, muscles_bent ( stage ) );
+
+			}
+
+			animator_ticks ( stage, 90 );
+
+			float after = muscles_bent ( stage );
+
+			report.expect ( most > calm + 0.05f && after < calm + back && muscles_hips ( stage ) > 0.9f, stock::writer ( ).add ( "shot in the chest with " ).fixed ( static_cast < double > ( -push ), 0 ).add ( " N s on a floor, the back gives way by " ).fixed ( static_cast < double > ( most - calm ), 3 ).add ( " radians, is back within " ).fixed ( static_cast < double > ( stock::abs ( after - calm ) ), 4 ).add ( " after two seconds, and the hips stay at " ).fixed ( static_cast < double > ( muscles_hips ( stage ) ), 3 ).add ( " m" ).get ( ) );
+
+		}
+
+		animator_stage_close ( stage );
+
+	}
+
+}
+
+void tests::muscles_leave_momentum_as_it_was ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !animator_stage_open ( report, stage, nullptr, "Aim" ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	animation::ragdoll_plan plan;
+	animation::ragdoll_state state;
+	animation::ragdoll_state wanted;
+	animation::pose posed;
+	animation::pose rest;
+	physics::space space;
+	stock::list < int32_t > bodies;
+	stock::list < int32_t > joints;
+
+	animation::ragdolls_plan_make ( *stage.model, 70.0f, plan );
+	animator_expected ( *stage.model, "Aim", 0.0f, posed );
+	animation::skeletons_rest ( stage.model->bones, rest );
+	animation::ragdolls_start ( *stage.model, plan, rest, stock::transform ( ), state );
+	animation::ragdolls_start ( *stage.model, plan, posed, stock::transform ( ), wanted );
+	animation::ragdolls_build ( space, plan, state, 0, 31, 1, bodies, joints );
+	animation::muscles_drive ( space, plan, wanted, bodies, 0, 1, 1.0f, 0.0f, 1.0f / 60.0f );
+
+	stock::vector3 linear;
+	stock::vector3 turning;
+	float moving = 0.0f;
+	float parted = 0.0f;
+
+	for ( int32_t p = 0; p < bodies.count ( ); p++ ) {
+
+		const physics::body& one = *physics::space_body ( space, bodies [ p ] );
+		animation::muscles_side side;
+
+		animation::muscles_weigh ( one, one.center, side );
+		linear = linear + one.velocity * one.mass;
+		turning = turning + stock::cross ( one.center, one.velocity * one.mass ) + side.inertia * one.angular_velocity;
+		moving += stock::length ( one.velocity ) * one.mass;
+
+		if ( plan.parts [ p ].parent < 0 )
+			continue;
+
+		const physics::body& above = *physics::space_body ( space, bodies [ plan.parts [ p ].parent ] );
+		stock::vector3 joint = above.place.position + stock::rotate ( above.place.rotation, plan.parts [ p ].anchor );
+		stock::vector3 apart = one.velocity + stock::cross ( one.angular_velocity, joint - one.center ) - above.velocity - stock::cross ( above.angular_velocity, joint - above.center );
+
+		parted = stock::max ( parted, stock::length ( apart ) );
+
+	}
+
+	report.expect ( moving > 1.0f && stock::length ( linear ) < moving * 0.0001f && stock::length ( turning ) < moving * 0.0001f, stock::writer ( ).add ( "muscles raising both arms move " ).fixed ( static_cast < double > ( moving ), 2 ).add ( " kg m/s about and leave " ).fixed ( static_cast < double > ( stock::length ( linear ) ), 6 ).add ( " over and " ).fixed ( static_cast < double > ( stock::length ( turning ) ), 6 ).add ( " turning" ).get ( ) );
+	report.expect ( parted < 0.0001f, "and pull no joint apart" );
+	animator_stage_close ( stage );
+
+}
+
+void tests::ragdoll_joints_stay_inside_their_cones ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !muscles_stage ( report, stage, "Aim", 0.0f, 0.0f ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	animation::ragdoll_plan plan;
+	float worst = 0.0f;
+	float most = 0.0f;
+	float resting = 0.0f;
+	int32_t late [ RAGDOLLS_PARTS_MOST ] = { };
+	int32_t longest = 0;
+	int32_t furthest = 0;
+
+	animation::ragdolls_plan_make ( *stage.model, 70.0f, plan );
+
+	for ( int32_t tick = 0; tick < 300; tick++ ) {
+
+		animation::ragdoll_state state;
+		world::store_handle kept;
+
+		animator_ticks ( stage, 1 );
+		stock::bytes_copy ( &kept, world::world_read ( stage.game, stage.hero, stage.game.types.ragdoll_3d ) + 40, 8 );
+
+		if ( !animation::ragdolls_state_read ( world::store_bytes ( stage.game.data, kept ), world::store_size ( stage.game.data, kept ), plan.parts.count ( ), state ) )
+			continue;
+
+		for ( int32_t p = 0; p < plan.parts.count ( ); p++ ) {
+
+			const animation::ragdoll_part& part = plan.parts [ p ];
+
+			if ( part.parent < 0 || tick < 30 )
+				continue;
+
+			stock::vector3 along = stock::rotate ( state.bodies [ p ].rotation, { 0.0f, 1.0f, 0.0f } );
+			stock::vector3 rest = stock::rotate ( state.bodies [ part.parent ].rotation * part.rest, { 0.0f, 1.0f, 0.0f } );
+			float swung = stock::acos ( stock::clamp ( stock::dot ( along, rest ), -1.0f, 1.0f ) );
+			float past = swung - part.swing;
+
+			if ( part.kind == RAGDOLLS_HINGE )
+				past = swung - stock::max ( stock::abs ( part.lower ), stock::abs ( part.upper ) );
+			else
+				most = stock::max ( most, swung );
+
+			if ( past > worst )
+				furthest = part.joint;
+
+			worst = stock::max ( worst, past );
+			late [ p ] = past > 0.1f ? late [ p ] + 1 : 0;
+			longest = stock::max ( longest, late [ p ] );
+
+			if ( tick >= 240 )
+				resting = stock::max ( resting, past );
+
+		}
+
+	}
+
+	report.expect ( most > 0.5f && longest <= 6, stock::writer ( ).add ( "falling limp, bones swing up to " ).fixed ( static_cast < double > ( most ), 3 ).add ( " radians; hitting the floor knocks " ).add ( stage.model->bones.joints [ furthest ].name ).add ( " " ).fixed ( static_cast < double > ( stock::max ( worst, 0.0f ) ), 3 ).add ( " past its limit, and no bone stays a tenth past for more than " ).number ( longest ).add ( " ticks" ).get ( ) );
+	report.expect ( resting < 0.02f, stock::writer ( ).add ( "lying still, no bone is more than " ).fixed ( static_cast < double > ( stock::max ( resting, 0.0f ) ), 4 ).add ( " radians past its limit" ).get ( ) );
+	animator_stage_close ( stage );
+
+}
+
+void tests::muscled_ragdolls_give_the_same_bits ( check& report ) {
+
+	uint64_t hashes [ 2 ] = { };
+
+	for ( int32_t round = 0; round < 2; round++ ) {
+
+		animator_stage stage;
+
+		if ( muscles_stage ( report, stage, "Walk", 0.7f, 0.7f ) ) {
+
+			animator_ticks ( stage, 40 );
+			muscles_hit ( stage, -50.0f );
+			animator_ticks ( stage, 260 );
+			hashes [ round ] = ragdoll_hash ( stage );
+
+		}
+
+		animator_stage_close ( stage );
+
+	}
+
+	report.expect ( hashes [ 0 ] != 0 && hashes [ 0 ] == hashes [ 1 ], stock::writer ( ).add ( "a walking ragdoll shot in the chest ends in the same bits each run: " ).hex ( hashes [ 0 ], 16 ).get ( ) );
+
+}
+
+void tests::muscles_tests ( suite& into ) {
+
+	into.add ( "muscles_hold_a_pose_against_gravity", muscles_hold_a_pose_against_gravity );
+	into.add ( "carried_ragdolls_walk_with_their_clip", carried_ragdolls_walk_with_their_clip );
+	into.add ( "hit_ragdolls_give_way_and_come_back", hit_ragdolls_give_way_and_come_back );
+	into.add ( "muscles_leave_momentum_as_it_was", muscles_leave_momentum_as_it_was );
+	into.add ( "ragdoll_joints_stay_inside_their_cones", ragdoll_joints_stay_inside_their_cones );
+	into.add ( "muscled_ragdolls_give_the_same_bits", muscled_ragdolls_give_the_same_bits );
+
+}

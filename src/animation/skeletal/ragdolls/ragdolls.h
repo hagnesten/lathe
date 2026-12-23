@@ -6,6 +6,7 @@
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/transforms/transforms.h"
+#include "physics/dynamics/joints/joints.h"
 #include "physics/dynamics/space/space.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/shelf/shelf.h"
@@ -16,7 +17,7 @@
 #define RAGDOLLS_SWING 1.2f
 #define RAGDOLLS_PARTS_MOST 64
 #define RAGDOLLS_BODY_FLOATS 13
-#define RAGDOLLS_JOINT_FLOATS 6
+#define RAGDOLLS_JOINT_FLOATS 8
 #define RAGDOLLS_REACTION_BYTES 28
 #define RAGDOLLS_REACTIONS_MOST 32
 #define RAGDOLLS_REACH 3
@@ -38,6 +39,7 @@ namespace animation {
 		float lower = -1.0f;
 		float upper = 1.0f;
 		float swing = RAGDOLLS_SWING;
+		float muscle = 1.0f;
 		stock::quaternion rest;
 		stock::vector3 anchor;
 
@@ -104,7 +106,7 @@ namespace animation {
 
 	void ragdolls_take ( physics::space& space, const stock::list < int32_t >& bodies, const stock::list < int32_t >& joints, ragdoll_state& state );
 
-	void ragdolls_limit ( const ragdoll_plan& plan, ragdoll_state& state );
+	stock::list < float* > ragdolls_impulses ( physics::joint& one );
 
 	void ragdolls_pose ( const shelf_model& model, const ragdoll_plan& plan, const ragdoll_state& state, const stock::transform& body, pose& posed );
 
