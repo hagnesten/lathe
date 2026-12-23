@@ -1576,6 +1576,9 @@
     <Filter Include="src\graphics\lens">
       <UniqueIdentifier>{5BF4F33D-C628-7F15-ED40-A85456134232}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\lensing">
+      <UniqueIdentifier>{E91B571C-0318-CF7D-7E0B-4DB9A718FC12}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\lighting">
       <UniqueIdentifier>{C21C11DB-6450-93F1-017D-0C5D97720F65}</UniqueIdentifier>
     </Filter>
@@ -5365,6 +5368,9 @@
     <Filter Include="src\tests\lens_tests">
       <UniqueIdentifier>{6BEE4500-5A42-8EB7-25DE-AF8A0BF044B0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\lensing_tests">
+      <UniqueIdentifier>{C016CE75-79AD-2157-0336-606AA03AB764}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\letters_tests">
       <UniqueIdentifier>{CFDBC3C5-7BA7-9239-A7F8-11F3649B8FD8}</UniqueIdentifier>
     </Filter>
@@ -8760,6 +8766,9 @@
     <ClCompile Include="src\graphics\lens\lens.cpp">
       <Filter>src\graphics\lens</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\lensing\lensing.cpp">
+      <Filter>src\graphics\lensing</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\lighting\lighting.cpp">
       <Filter>src\graphics\lighting</Filter>
     </ClCompile>
@@ -12104,6 +12113,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\lens_tests\lens_tests.cpp">
       <Filter>src\tests\lens_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\lensing_tests\lensing_tests.cpp">
+      <Filter>src\tests\lensing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\letters_tests\letters_tests.cpp">
       <Filter>src\tests\letters_tests</Filter>
@@ -15547,6 +15559,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\lens\lens.h">
       <Filter>src\graphics\lens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\lensing\lensing.h">
+      <Filter>src\graphics\lensing</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\lighting\lighting.h">
       <Filter>src\graphics\lighting</Filter>
@@ -19006,6 +19021,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\lens_tests\lens_tests.h">
       <Filter>src\tests\lens_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lensing_tests\lensing_tests.h">
+      <Filter>src\tests\lensing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\letters_tests\letters_tests.h">
       <Filter>src\tests\letters_tests</Filter>

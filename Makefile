@@ -491,6 +491,7 @@ SOURCES = \
 	src/graphics/lampshades/lampshades.cpp \
 	src/graphics/layering/layering.cpp \
 	src/graphics/lens/lens.cpp \
+	src/graphics/lensing/lensing.cpp \
 	src/graphics/lighting/lighting.cpp \
 	src/graphics/liquids/liquids.cpp \
 	src/graphics/living/living.cpp \
@@ -1634,6 +1635,7 @@ SOURCES = \
 	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/lending_tests/lending_tests.cpp \
 	src/tests/lens_tests/lens_tests.cpp \
+	src/tests/lensing_tests/lensing_tests.cpp \
 	src/tests/letters_tests/letters_tests.cpp \
 	src/tests/level_tests/level_tests.cpp \
 	src/tests/library_code_tests/library_code_tests.cpp \
@@ -2783,6 +2785,7 @@ HEADERS = \
 	src/graphics/lampshades/lampshades.h \
 	src/graphics/layering/layering.h \
 	src/graphics/lens/lens.h \
+	src/graphics/lensing/lensing.h \
 	src/graphics/lighting/lighting.h \
 	src/graphics/liquids/liquids.h \
 	src/graphics/living/living.h \
@@ -3950,6 +3953,7 @@ HEADERS = \
 	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/lending_tests/lending_tests.h \
 	src/tests/lens_tests/lens_tests.h \
+	src/tests/lensing_tests/lensing_tests.h \
 	src/tests/letters_tests/letters_tests.h \
 	src/tests/level_tests/level_tests.h \
 	src/tests/library_code_tests/library_code_tests.h \

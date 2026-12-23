@@ -181,6 +181,7 @@ void play::zones_post ( graphics::post_settings& from, const graphics::post_sett
 		from.eye.automatic = to.eye.automatic;
 		from.focus.most = to.focus.most;
 		from.focus.blades = to.focus.blades;
+		from.focus.samples = to.focus.samples;
 		from.motion.most = to.motion.most;
 		from.motion.steps = to.motion.steps;
 		from.mirror.thick = to.mirror.thick;

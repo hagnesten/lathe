@@ -92,6 +92,7 @@ namespace graphics {
 		float distance = 10.0f;
 		float most = 0.03f;
 		int32_t blades = 0;
+		int32_t samples = 0;
 
 	};
 
@@ -201,6 +202,8 @@ namespace graphics {
 		gpu::pipeline focus_pipelines [ POST_FOCUS_PASSES ];
 		gpu::shader glow_shaders [ POST_GLOW_PASSES ];
 		gpu::pipeline glow_pipelines [ POST_GLOW_PASSES ];
+		gpu::shader lensing_shader;
+		gpu::pipeline lensing_pipeline;
 		gpu::shader softening_shaders [ POST_SOFTENING_PASSES ];
 		gpu::pipeline softening_pipelines [ POST_SOFTENING_PASSES ];
 		gpu::shader spreading_shaders [ POST_SPREADING_PASSES ];

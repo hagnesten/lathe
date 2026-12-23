@@ -98,6 +98,7 @@ constinit const tests::covering_row tests::covering_rows [ COVERING_ROWS ] = {
 	{ "sky_pixel", "reflections_match_on_the_graphics_card" },
 	{ "skinned_vertex", "skinning_matches_vulkan" },
 	{ "skinned_shadow_vertex", "skinning_matches_vulkan" },
+	{ "lensing_share", "lensing_matches_on_the_graphics_card" },
 	{ "softening_gather", "fogs_soften_the_same_on_the_graphics_card" },
 	{ "softening_down", "fogs_soften_the_same_on_the_graphics_card" },
 	{ "softening_up", "fogs_soften_the_same_on_the_graphics_card" },

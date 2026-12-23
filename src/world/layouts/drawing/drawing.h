@@ -479,7 +479,9 @@ namespace world {
 		ROWS_FIELD ( lathe::focus_3d, distance, .least = 0.05, .most = 100000.0, .tip = "Meters ahead of the camera where things are sharp" ),
 		ROWS_FIELD ( lathe::focus_3d, blur, .least = 0.0, .most = 100.0, .tip = "Multiplies the blur a real lens would give; 0 is off" ),
 		ROWS_FIELD ( lathe::focus_3d, most, .least = 0.0, .most = 0.1, .tip = "The widest a point may spread to each side, as a share of the picture's height" ),
-		ROWS_FIELD ( lathe::focus_3d, blades, .least = 0.0, .most = 16.0, .tip = "Sides of the shape bright points spread into; below 3 it is round" )
+		ROWS_FIELD ( lathe::focus_3d, blades, .least = 0.0, .most = 16.0, .tip = "Sides of the shape bright points spread into; below 3 it is round" ),
+		ROWS_FIELD ( lathe::focus_3d, lens_samples, .least = 0.0, .most = 128.0, .tip = "Points of the lens the view is drawn from and averaged over, for films; below 2 the blur is worked out from one picture" ),
+		ROWS_FIELD ( lathe::focus_3d, spare, .spare = true )
 
 	};
 

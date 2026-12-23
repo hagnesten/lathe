@@ -15,6 +15,7 @@
 #include "play/clouding/clouding.h"
 #include "play/surrounding/surrounding.h"
 #include "graphics/focusing/focusing.h"
+#include "graphics/lensing/lensing.h"
 #include "play/cels/playing/playing.h"
 #include "play/photometry/photometry.h"
 #include "world/cells/cells.h"
@@ -1949,6 +1950,7 @@ void play::drawing_focus_read ( const world::world& in, const lathe::focus_3d& f
 	out.scale = graphics::focusing_scale ( eye.field_y, stock::clamp ( eye.photo.aperture, 0.5f, 64.0f ), out.distance ) * stock::clamp ( from.blur, 0.0f, 100.0f );
 	out.most = stock::clamp ( from.most, 0.0f, 0.1f );
 	out.blades = from.blades < 3 ? 0 : stock::min ( from.blades, 16 );
+	out.samples = static_cast < int32_t > ( stock::min ( from.lens_samples, static_cast < uint32_t > ( LENSING_MOST ) ) );
 
 }
 

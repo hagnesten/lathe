@@ -234,6 +234,7 @@
 #include "tests/ledge_tests/ledge_tests.h"
 #include "tests/lending_tests/lending_tests.h"
 #include "tests/lens_tests/lens_tests.h"
+#include "tests/lensing_tests/lensing_tests.h"
 #include "tests/letters_tests/letters_tests.h"
 #include "tests/level_tests/level_tests.h"
 #include "tests/library_code_tests/library_code_tests.h"
@@ -794,6 +795,7 @@ void tests::areas_add ( suite& into ) {
 	ledge_tests ( into );
 	lending_tests ( into );
 	lens_tests ( into );
+	lensing_tests ( into );
 	letters_tests ( into );
 	level_tests ( into );
 	library_code_tests ( into );

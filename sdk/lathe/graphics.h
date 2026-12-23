@@ -370,6 +370,8 @@ namespace lathe {
 		float blur = 1.0f;
 		float most = 0.03f;
 		int32_t blades = 0;
+		uint32_t lens_samples = 0;
+		uint32_t spare = 0;
 
 	};
 

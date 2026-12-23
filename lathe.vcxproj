@@ -486,6 +486,7 @@
     <ClCompile Include="src\graphics\lampshades\lampshades.cpp" />
     <ClCompile Include="src\graphics\layering\layering.cpp" />
     <ClCompile Include="src\graphics\lens\lens.cpp" />
+    <ClCompile Include="src\graphics\lensing\lensing.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
     <ClCompile Include="src\graphics\liquids\liquids.cpp" />
     <ClCompile Include="src\graphics\living\living.cpp" />
@@ -1601,6 +1602,7 @@
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
     <ClCompile Include="src\tests\lending_tests\lending_tests.cpp" />
     <ClCompile Include="src\tests\lens_tests\lens_tests.cpp" />
+    <ClCompile Include="src\tests\lensing_tests\lensing_tests.cpp" />
     <ClCompile Include="src\tests\letters_tests\letters_tests.cpp" />
     <ClCompile Include="src\tests\level_tests\level_tests.cpp" />
     <ClCompile Include="src\tests\library_code_tests\library_code_tests.cpp" />
@@ -2750,6 +2752,7 @@
     <ClInclude Include="src\graphics\lampshades\lampshades.h" />
     <ClInclude Include="src\graphics\layering\layering.h" />
     <ClInclude Include="src\graphics\lens\lens.h" />
+    <ClInclude Include="src\graphics\lensing\lensing.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
     <ClInclude Include="src\graphics\liquids\liquids.h" />
     <ClInclude Include="src\graphics\living\living.h" />
@@ -3903,6 +3906,7 @@
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
     <ClInclude Include="src\tests\lending_tests\lending_tests.h" />
     <ClInclude Include="src\tests\lens_tests\lens_tests.h" />
+    <ClInclude Include="src\tests\lensing_tests\lensing_tests.h" />
     <ClInclude Include="src\tests\letters_tests\letters_tests.h" />
     <ClInclude Include="src\tests\level_tests\level_tests.h" />
     <ClInclude Include="src\tests\library_code_tests\library_code_tests.h" />

@@ -1,4 +1,5 @@
 #include "graphics/canvas/canvas.h"
+#include "graphics/lensing/lensing.h"
 #include "gpu/frames/frames.h"
 #include "gpu/timing/timing.h"
 #include "graphics/shadows/shadows.h"
@@ -1226,11 +1227,12 @@ float graphics::canvas_sized ( canvas& paint, const scene_view& view ) {
 bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height ) {
 
 	float scale = canvas_scale ( paint );
-	int32_t across = view.post.anti_aliasing == POST_SUPERSAMPLE ? 2 : 1;
+	int32_t smoothing = view.post.anti_aliasing == POST_TEMPORAL && lensing_wanted ( view.post.focus ) ? POST_SAMPLES_4 : view.post.anti_aliasing;
+	int32_t across = smoothing == POST_SUPERSAMPLE ? 2 : 1;
 	bool kept = !view.into.empty ( );
 	int32_t shown_wide = kept ? stock::clamp ( view.into_size [ 0 ], LIVING_SIDE_LEAST, LIVING_SIDE_MOST ) : static_cast < int32_t > ( stock::round ( width * scale ) );
 	int32_t shown_high = kept ? stock::clamp ( view.into_size [ 1 ], LIVING_SIDE_LEAST, LIVING_SIDE_MOST ) : static_cast < int32_t > ( stock::round ( height * scale ) );
-	int32_t samples = sampling_fit ( paint.on, sampling_of ( view.post.anti_aliasing ) );
+	int32_t samples = sampling_fit ( paint.on, sampling_of ( smoothing ) );
 
 	if ( shown_wide <= 0 || shown_high <= 0 )
 		return false;
@@ -1241,7 +1243,7 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	size.width = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_wide ) * share ) ), 1 );
 	size.height = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_high ) * share ) ), 1 );
 	bool small = share < 1.0f;
-	bool gathered = small && view.post.anti_aliasing == POST_TEMPORAL;
+	bool gathered = small && smoothing == POST_TEMPORAL;
 
 	size.lit_width = gathered ? shown_wide : size.width;
 	size.lit_height = gathered ? shown_high : size.height;
@@ -1264,6 +1266,7 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	scene_request& request = paint.scenes [ paint.scene_count++ ];
 
 	request.view = view;
+	request.view.post.anti_aliasing = smoothing;
 	request.view.first_marked = marking_last ( request.view.items );
 	request.target = target;
 	request.size [ 0 ] = kept ? 0.0f : width * scale;
@@ -1392,6 +1395,7 @@ void graphics::canvas_target_drop ( canvas& paint, const scene_target& target ) 
 	gpu::texture_destroy ( paint.on, target.color );
 	gpu::texture_destroy ( paint.on, target.shown );
 	gpu::texture_destroy ( paint.on, target.light );
+	gpu::texture_destroy ( paint.on, target.lensed );
 	gpu::texture_destroy ( paint.on, target.depth );
 
 }
@@ -1415,6 +1419,64 @@ int32_t graphics::canvas_scene_probed ( canvas& paint ) {
 	probe.state = probe_state::MISSED;
 
 	return -1;
+
+}
+
+bool graphics::canvas_scene_light ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen ) {
+
+	bool fine = true;
+
+	if ( canvas_scene_nearby ( view ) )
+		fine = canvas_scene_surfaces ( paint, list, view, target, seen );
+	else if ( target.creases.width > 0 )
+		creases_drop ( paint.creases, target.creases );
+
+	const crease_settings& crease = view.post.crease;
+	bool mirrored = view.post.mirror.strength > 0.0f || crease.bounce > 0.0f;
+
+	if ( !mirrored && target.mirror.light.mips > 0 )
+		mirrors_drop ( paint.behind, target.mirror );
+
+	fine = fine && canvas_scene_marks ( paint, list, view, target, seen ) && canvas_scene_movers ( paint, list, view, seen, target ) && canvas_scene_clouds ( paint, list, view, seen, target );
+
+	for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != view.camera ) ? 0 : 1; fine && turn < 2; turn++ ) {
+
+		const mirror_picture* before = target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
+
+		if ( canvas_scene_creases ( view ) )
+			fine = creases_draw ( list, paint.creases, target.creases, seen, view.eye, crease, before, view.light.origin );
+
+		fine = fine && canvas_scene_spread ( paint, list, view, target, seen ) && meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, view, target, seen, view.light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, view.view_projection, view.light.origin, view.camera, target.mirror ) );
+
+	}
+
+	fine = fine && canvas_scene_held ( paint, list, view, target ) && canvas_scene_veil ( paint, list, view, seen, target ) && canvas_scene_haze ( paint, list, view, seen, target ) && canvas_scene_soften ( paint, list, view, seen, target );
+
+	return fine;
+
+}
+
+bool graphics::canvas_scene_lensed ( canvas& paint, gpu::commands list, scene_view& view, scene_target& target ) {
+
+	const focus_settings& focus = view.post.focus;
+	float whole [ 16 ];
+	float eye [ 3 ];
+	bool fine = true;
+
+	stock::bytes_copy ( whole, view.view_projection, sizeof ( whole ) );
+	stock::bytes_copy ( eye, view.eye, sizeof ( eye ) );
+
+	for ( int32_t i = focus.samples - 1; fine && i >= 0; i-- ) {
+
+		lensing_shift ( focus, lensing_place ( i, focus.samples, focus.blades ), whole, eye, view.view_projection, view.eye );
+		fine = canvas_scene_light ( paint, list, view, target, view.view_projection ) && lensing_add ( paint.post, list, target.light, target.width, target.height, i == focus.samples - 1, focus.samples, target.lensed );
+
+	}
+
+	stock::bytes_copy ( view.view_projection, whole, sizeof ( whole ) );
+	stock::bytes_copy ( view.eye, eye, sizeof ( eye ) );
+
+	return fine;
 
 }
 
@@ -1522,33 +1584,19 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		const float* seen = steady ? shifted : request.view.view_projection;
 
-		if ( canvas_scene_nearby ( request.view ) )
-			fine = canvas_scene_surfaces ( paint, list, request.view, target, seen );
-		else if ( target.creases.width > 0 )
-			creases_drop ( paint.creases, target.creases );
+		bool lensed = lensing_wanted ( request.view.post.focus );
 
-		const crease_settings& crease = request.view.post.crease;
-		bool mirrored = request.view.post.mirror.strength > 0.0f || crease.bounce > 0.0f;
+		if ( !lensed && target.lensed.value ) {
 
-		if ( !mirrored && target.mirror.light.mips > 0 )
-			mirrors_drop ( paint.behind, target.mirror );
-
-		fine = fine && canvas_scene_marks ( paint, list, request.view, target, seen ) && canvas_scene_movers ( paint, list, request.view, seen, target );
-
-		fine = fine && canvas_scene_clouds ( paint, list, request.view, seen, target );
-
-		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ ) {
-
-			const mirror_picture* before = target.mirror.known && target.mirror.camera == request.view.camera ? &target.mirror : nullptr;
-
-			if ( canvas_scene_creases ( request.view ) )
-				fine = creases_draw ( list, paint.creases, target.creases, seen, request.view.eye, crease, before, light.origin );
-
-			fine = fine && canvas_scene_spread ( paint, list, request.view, target, seen ) && meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
+			gpu::texture_destroy ( paint.on, target.lensed );
+			target.lensed = gpu::texture ( );
 
 		}
 
-		fine = fine && canvas_scene_held ( paint, list, request.view, target ) && canvas_scene_veil ( paint, list, request.view, seen, target ) && canvas_scene_haze ( paint, list, request.view, seen, target ) && canvas_scene_soften ( paint, list, request.view, seen, target );
+		if ( lensed )
+			fine = canvas_scene_lensed ( paint, list, request.view, target );
+		else
+			fine = canvas_scene_light ( paint, list, request.view, target, seen );
 
 		if ( fine && s == probed )
 			fine = probing_copy ( paint.on, list, target.light, target.width, target.height, ( paint.probe.x - request.place [ 0 ] ) / request.size [ 0 ], ( paint.probe.y - request.place [ 1 ] ) / request.size [ 1 ], paint.probe );
@@ -1570,9 +1618,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		gpu::texture lit = steady ? steady->pictures [ steady->now ] : target.light;
+		gpu::texture lit = steady ? steady->pictures [ steady->now ] : lensed ? target.lensed : target.light;
 
-		if ( fine && request.view.post.focus.scale > 0.0f && target.creases.width > 0 ) {
+		if ( fine && !lensed && request.view.post.focus.scale > 0.0f && target.creases.width > 0 ) {
 
 			fine = ( target.focus.width > 0 || focusing_make ( paint.post, target.lit_width, target.lit_height, target.focus ) ) && focusing_draw ( paint.post, list, lit, target.creases, seen, request.view.eye, request.view.post.focus, target.focus );
 			lit = target.focus.light;

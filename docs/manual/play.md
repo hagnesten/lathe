@@ -927,10 +927,13 @@ A camera sees everything sharply. Add a `focus_3d` to its entity and only what i
 | `blur` | 1 | multiplies the blur; 1 is what a real lens gives, 0 is off |
 | `most` | 0.03 | the widest a point may spread to each side, as a share of the picture's height, up to 0.1 |
 | `blades` | 0 | sides of the shape bright points spread into, up to 16; below 3 it is round |
+| `lens_samples` | 0 | for films and stills: draws the view from this many points of the lens, up to 128, and averages them |
 
 The blur is that of a lens on film 24 mm high: a narrower `field_y` and a lower `aperture` in `photo_3d` (f/4 without one) give more of it. A 60 degree view hardly blurs at all, so use 20 to 35 degrees and f/1.4 to f/2.8 for a portrait, or raise `blur`.
 
 Near things soften over what is sharp behind them, and what is sharp never bleeds into what is not. The distance comes from solid surfaces, so see-through ones blur as much as what is behind them. The blur is added before exposure and bloom, and only for a camera with perspective. The scene view stays sharp.
+
+That blur is worked out from one sharp picture, so what a near thing hides has to be guessed. With `lens_samples` it is not: each point of the lens sees round the near thing, and glass, mirrors, sprites and particles blur by their own distance. It takes as many times longer as there are samples, so it is for recording a film or a still, not for playing. Use 32 for a slight blur and 128 for a wide one, where fewer show as separate copies. `most` does not hold it back, and temporal smoothing gives way to four samples a pixel.
 
 ### Motion blur
 

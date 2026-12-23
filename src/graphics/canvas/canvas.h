@@ -117,6 +117,7 @@ namespace graphics {
 		gpu::texture color;
 		gpu::texture shown;
 		gpu::texture light;
+		gpu::texture lensed;
 		gpu::texture depth;
 		gpu::texture drawn;
 		behind_picture behind;
@@ -439,6 +440,10 @@ namespace graphics {
 	bool canvas_scene_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 
 	bool canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, const mesh_light& light, bool over );
+
+	bool canvas_scene_light ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen );
+
+	bool canvas_scene_lensed ( canvas& paint, gpu::commands list, scene_view& view, scene_target& target );
 
 	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
 
