@@ -9,6 +9,8 @@ namespace code {
 
 	operand expressions_number ( translation& t );
 
+	operand expressions_plain_number ( translation& t, const piece& literal, int32_t place );
+
 	type_kind expressions_kind_of_width ( int32_t width, bool is_unsigned );
 
 	type_kind expressions_letter_kind ( const translation& t, literal_encoding encoding );

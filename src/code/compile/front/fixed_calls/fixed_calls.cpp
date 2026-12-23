@@ -1,4 +1,5 @@
 #include "code/compile/front/fixed_calls/fixed_calls.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/expressions/atomics/atomics.h"
@@ -16,6 +17,9 @@ int32_t code::fixed_calls_type ( translation& t, const char*& shape ) {
 
 	if ( letter == 'p' || qualifiers != 0 )
 		return types_pointer ( t.types, types_qualified ( t.types, fixed_calls_type ( t, shape ), qualifiers ) );
+
+	if ( letter == 'C' )
+		return complex_type ( t, fixed_calls_type ( t, shape ), t.at );
 
 	if ( letter != 'a' )
 		return types_builtin ( supplied_letter ( letter ) );

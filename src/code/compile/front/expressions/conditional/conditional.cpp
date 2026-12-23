@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/conditional/conditional.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/bitfields/bitfields.h"
@@ -165,6 +166,14 @@ int32_t code::expressions_shared_type ( translation& t, const operand& yes, cons
 
 	if ( convert_same_unqualified ( t, yes.type, no.type ) && yes.kind != operand_kind::OVERLOADS && no.kind != operand_kind::OVERLOADS && ( types_kind ( t.types, yes.type ) != type_kind::ARRAY || ( yes.lvalue && no.lvalue ) ) )
 		return types_qualified ( t.types, types_unqualified ( t.types, yes.type ), types_qualifiers ( t.types, yes.type ) | types_qualifiers ( t.types, no.type ) );
+
+	if ( complex_part ( t, yes.type ) != 0 || complex_part ( t, no.type ) != 0 ) {
+
+		int32_t part = complex_shared ( t, yes.type, no.type, place );
+
+		return part != 0 ? complex_type ( t, part, place ) : 0;
+
+	}
 
 	if ( types_is_record ( t.types, yes.type ) || types_is_record ( t.types, no.type ) ) {
 

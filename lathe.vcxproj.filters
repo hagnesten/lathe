@@ -298,6 +298,9 @@
     <Filter Include="src\code\compile\front\comparisons">
       <UniqueIdentifier>{C98A9DFC-286D-A49A-109C-B23565FC1980}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\complex_values">
+      <UniqueIdentifier>{C4E7CAF0-A1EE-2174-3522-A277BC1A3F33}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\concepts">
       <UniqueIdentifier>{E9509881-407F-FFD6-C95A-A92F4EA98521}</UniqueIdentifier>
     </Filter>
@@ -3964,6 +3967,9 @@
     <Filter Include="src\tests\compile_samples_tests">
       <UniqueIdentifier>{E75FD994-E2D3-3AAA-88EB-2BD99379CA6C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\complex_values_tests">
+      <UniqueIdentifier>{D1D14C96-0841-8DF2-A3A9-1B8A7FF0473D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\compose_files_tests">
       <UniqueIdentifier>{48598981-A018-0915-48FE-EE52C69498C7}</UniqueIdentifier>
     </Filter>
@@ -6251,6 +6257,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\comparisons\comparisons.cpp">
       <Filter>src\code\compile\front\comparisons</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\complex_values\complex_values.cpp">
+      <Filter>src\code\compile\front\complex_values</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\concepts\concepts.cpp">
       <Filter>src\code\compile\front\concepts</Filter>
@@ -9387,6 +9396,9 @@
     <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp">
       <Filter>src\tests\compile_samples_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\complex_values_tests\complex_values_tests.cpp">
+      <Filter>src\tests\complex_values_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\compose_files_tests\compose_files_tests.cpp">
       <Filter>src\tests\compose_files_tests</Filter>
     </ClCompile>
@@ -11593,6 +11605,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\comparisons\comparisons.h">
       <Filter>src\code\compile\front\comparisons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\complex_values\complex_values.h">
+      <Filter>src\code\compile\front\complex_values</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\concepts\concepts.h">
       <Filter>src\code\compile\front\concepts</Filter>
@@ -14857,6 +14872,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h">
       <Filter>src\tests\compile_samples_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\complex_values_tests\complex_values_tests.h">
+      <Filter>src\tests\complex_values_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\compose_files_tests\compose_files_tests.h">
       <Filter>src\tests\compose_files_tests</Filter>

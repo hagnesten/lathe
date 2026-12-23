@@ -1,4 +1,5 @@
 #include "code/compile/front/system_names/shapes/shapes.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/fixed/names/names.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -33,7 +34,9 @@ int32_t code::shape_type ( translation& t, name_tree& tree, int32_t type ) {
 	if ( before >= 0 )
 		return before;
 
-	if ( qualifiers == 0 && one.kind == type_kind::RECORD )
+	int32_t part = complex_part ( t, type );
+
+	if ( qualifiers == 0 && one.kind == type_kind::RECORD && part == 0 )
 		return entity_record ( t, tree, one.entity );
 
 	int32_t node = name_add ( tree, true );
@@ -44,6 +47,15 @@ int32_t code::shape_type ( translation& t, name_tree& tree, int32_t type ) {
 
 		shape_qualifiers ( tree, node, qualifiers );
 		name_child ( tree, node, shape_type ( t, tree, types_unqualified ( t.types, type ) ) );
+
+		return node;
+
+	}
+
+	if ( part != 0 ) {
+
+		name_letters ( tree, node, "C" );
+		name_child ( tree, node, shape_type ( t, tree, part ) );
 
 		return node;
 

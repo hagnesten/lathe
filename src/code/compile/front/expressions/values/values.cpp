@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/values/values.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/literals/literals.h"
@@ -61,9 +62,35 @@ code::operand code::expressions_number ( translation& t ) {
 
 	int32_t place = t.at;
 	const piece one = read_peek ( t );
+	stock::text plain;
 	number_form form;
 
 	t.at++;
+
+	bool named = t.c_year == 0 && number_read ( one.letters, one.size, form ) && form.named && suffixes_overloads ( t, stock::text ( one.letters + form.suffix_at, one.size - form.suffix_at ), place ).symbol >= 0;
+
+	if ( named || !complex_literal ( one, plain ) )
+		return expressions_plain_number ( t, one, place );
+
+	piece shorter = one;
+
+	shorter.letters = plain.get ( );
+	shorter.size = plain.size ( );
+
+	operand imaginary = expressions_plain_number ( t, shorter, place );
+
+	if ( expressions_is_bad ( imaginary ) )
+		return imaginary;
+
+	operand real = convert_arithmetic ( t, convert_constant ( types_builtin ( type_kind::INT ), 0 ), imaginary.type );
+
+	return complex_made ( t, imaginary.type, real, imaginary, place );
+
+}
+
+code::operand code::expressions_plain_number ( translation& t, const piece& one, int32_t place ) {
+
+	number_form form;
 
 	if ( !number_read ( one.letters, one.size, form ) ) {
 

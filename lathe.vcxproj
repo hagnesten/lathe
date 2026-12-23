@@ -113,6 +113,7 @@
     <ClCompile Include="src\code\compile\front\cleanup\cleanup.cpp" />
     <ClCompile Include="src\code\compile\front\closures\closures.cpp" />
     <ClCompile Include="src\code\compile\front\comparisons\comparisons.cpp" />
+    <ClCompile Include="src\code\compile\front\complex_values\complex_values.cpp" />
     <ClCompile Include="src\code\compile\front\concepts\concepts.cpp" />
     <ClCompile Include="src\code\compile\front\constants\constants.cpp" />
     <ClCompile Include="src\code\compile\front\constraints\constraints.cpp" />
@@ -1158,6 +1159,7 @@
     <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp" />
     <ClCompile Include="src\tests\compile_link_tests\compile_link_tests.cpp" />
     <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp" />
+    <ClCompile Include="src\tests\complex_values_tests\complex_values_tests.cpp" />
     <ClCompile Include="src\tests\compose_files_tests\compose_files_tests.cpp" />
     <ClCompile Include="src\tests\composing_tests\composing_tests.cpp" />
     <ClCompile Include="src\tests\configuring_tests\configuring_tests.cpp" />
@@ -1895,6 +1897,7 @@
     <ClInclude Include="src\code\compile\front\cleanup\cleanup.h" />
     <ClInclude Include="src\code\compile\front\closures\closures.h" />
     <ClInclude Include="src\code\compile\front\comparisons\comparisons.h" />
+    <ClInclude Include="src\code\compile\front\complex_values\complex_values.h" />
     <ClInclude Include="src\code\compile\front\concepts\concepts.h" />
     <ClInclude Include="src\code\compile\front\constants\constants.h" />
     <ClInclude Include="src\code\compile\front\constraints\constraints.h" />
@@ -2983,6 +2986,7 @@
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h" />
     <ClInclude Include="src\tests\compile_link_tests\compile_link_tests.h" />
     <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h" />
+    <ClInclude Include="src\tests\complex_values_tests\complex_values_tests.h" />
     <ClInclude Include="src\tests\compose_files_tests\compose_files_tests.h" />
     <ClInclude Include="src\tests\composing_tests\composing_tests.h" />
     <ClInclude Include="src\tests\configuring_tests\configuring_tests.h" />

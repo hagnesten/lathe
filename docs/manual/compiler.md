@@ -362,10 +362,11 @@ A C source is read by the same front end with the rules of C where the two langu
 | Counted arrays | Arrays whose length is known only at run time, as locals, parameters, pointers, `typedef`s and in `sizeof`; `= { }` clears one. A loop that makes one again uses the same memory |
 | Conversions | `void*` to and from any pointer, integers to enums. A pointer to another type or one that loses its `const` is a warning; a function pointer of another type is an error |
 | `_Atomic` | As a qualifier or `_Atomic ( type )`, on numbers, pointers, enums and structs of 1, 2, 4 or 8 bytes. Assignments, `+=` and its like, `++` and `--` are one step in the order all threads agree on; the system's `<stdatomic.h>` works |
+| `_Complex` | Of any floating or integer type, with `1.0i`, `__real__` and `__imag__`, `~` for the conjugate, and `__builtin_complex`; in C++ too. A product or quotient that comes out as two NaNs is worked out again as Annex G of the standard asks. The functions of `<complex.h>` come from the system's library; Windows has them for its own structs only |
 | Expressions | `_Generic`, `'a'` and comparisons as `int`, `( { ... } )`, `&&label` with `goto *`, `a ?: b`, `__builtin_choose_expr`, `__builtin_types_compatible_p`, steps over `void*` |
 | C23 | `constexpr` objects, `auto`, `typeof`, enums with a base type or values wider than `int`, `[[...]]`, `#embed` with `limit`, `prefix`, `suffix` and `if_empty`, `__has_embed`, `__has_c_attribute`, `#elifdef`, `__VA_OPT__`, `0b101`, `1'000`, declarations after labels |
 
-Not there yet: `_Complex` and `_Imaginary`, `_BitInt`, decimal floating point, structs of size 0 for Linux (they take one byte), `va_start` with one argument for Windows, whose `<stdarg.h>` asks for two, and the C23 headers `<stdbit.h>` and `<stdckdint.h>` where the system has none.
+Not there yet: `_BitInt`, `_Imaginary` (optional in the standard), `<tgmath.h>` and the `CMPLX` macros with glibc's headers, which ask for a newer GCC than the one `lathe cc` names itself, structs of size 0 for Linux (they take one byte), `va_start` with one argument for Windows, whose `<stdarg.h>` asks for two, and the C23 headers `<stdbit.h>` and `<stdckdint.h>` where the system has none. The decimal floating types are optional in C23 and left out: the Windows and Linux systems for x86-64 give no printing or math for them, and clang refuses them for these systems too.
 
 ### Constant evaluation
 

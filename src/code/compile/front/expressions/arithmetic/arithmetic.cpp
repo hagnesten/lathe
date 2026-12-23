@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/expressions/conditional/conditional.h"
 #include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -198,6 +199,9 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 	if ( vectors_is ( t, given_left.type ) || vectors_is ( t, given_right.type ) )
 		return vectors_binary ( t, mark, given_left, given_right, false, place );
 
+	if ( complex_part ( t, given_left.type ) != 0 || complex_part ( t, given_right.type ) != 0 )
+		return complex_arithmetic ( t, mark, given_left, given_right, place );
+
 	operand left = bitfields_promoted ( t, given_left );
 	operand right = bitfields_promoted ( t, given_right );
 	bool left_pointer = types_is_pointer ( t.types, left.type );
@@ -366,6 +370,9 @@ code::operand code::expressions_compare ( translation& t, uint32_t mark, const o
 
 	if ( vectors_is ( t, given_left.type ) || vectors_is ( t, given_right.type ) )
 		return vectors_binary ( t, mark, given_left, given_right, true, place );
+
+	if ( complex_part ( t, given_left.type ) != 0 || complex_part ( t, given_right.type ) != 0 )
+		return complex_compare ( t, mark, given_left, given_right, place );
 
 	operand left = bitfields_promoted ( t, given_left );
 	operand right = bitfields_promoted ( t, given_right );

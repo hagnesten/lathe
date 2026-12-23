@@ -119,6 +119,7 @@ SOURCES = \
 	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/closures/closures.cpp \
 	src/code/compile/front/comparisons/comparisons.cpp \
+	src/code/compile/front/complex_values/complex_values.cpp \
 	src/code/compile/front/concepts/concepts.cpp \
 	src/code/compile/front/constants/constants.cpp \
 	src/code/compile/front/constraints/constraints.cpp \
@@ -1190,6 +1191,7 @@ SOURCES = \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
 	src/tests/compile_link_tests/compile_link_tests.cpp \
 	src/tests/compile_samples_tests/compile_samples_tests.cpp \
+	src/tests/complex_values_tests/complex_values_tests.cpp \
 	src/tests/compose_files_tests/compose_files_tests.cpp \
 	src/tests/composing_tests/composing_tests.cpp \
 	src/tests/configuring_tests/configuring_tests.cpp \
@@ -1927,6 +1929,7 @@ HEADERS = \
 	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/closures/closures.h \
 	src/code/compile/front/comparisons/comparisons.h \
+	src/code/compile/front/complex_values/complex_values.h \
 	src/code/compile/front/concepts/concepts.h \
 	src/code/compile/front/constants/constants.h \
 	src/code/compile/front/constraints/constraints.h \
@@ -3028,6 +3031,7 @@ HEADERS = \
 	src/tests/compile_front_tests/compile_front_tests.h \
 	src/tests/compile_link_tests/compile_link_tests.h \
 	src/tests/compile_samples_tests/compile_samples_tests.h \
+	src/tests/complex_values_tests/complex_values_tests.h \
 	src/tests/compose_files_tests/compose_files_tests.h \
 	src/tests/composing_tests/composing_tests.h \
 	src/tests/configuring_tests/configuring_tests.h \

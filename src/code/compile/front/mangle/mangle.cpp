@@ -1,4 +1,5 @@
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/fixed/names/names.h"
@@ -546,6 +547,22 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 			const record& holder = t.records [ one.entity ];
 			int32_t scope = holder.scope;
 
+			if ( holder.complex_part != 0 ) {
+
+				mangle_state inner;
+				stock::writer named;
+
+				named.add ( "?$_Complex@" );
+				mangle_type ( t, inner, holder.complex_part, named );
+				out.letter ( 'U' );
+				mangle_piece ( state, named.get ( ), named.size ( ), out );
+				mangle_piece ( state, "__clang", 7, out );
+				out.letter ( '@' );
+
+				return;
+
+			}
+
 			out.letter ( holder.is_union ? 'T' : holder.is_class ? 'V' : 'U' );
 			mangle_record_name ( t, state, one.entity, out );
 			mangle_scope ( t, state, scope, out );
@@ -1063,7 +1080,7 @@ void code::mangle_descriptor_name ( translation& t, int32_t type, stock::writer&
 	int32_t plain = types_unqualified ( t.types, type );
 	const type_entry one = types_at ( t.types, plain );
 
-	if ( one.kind == type_kind::RECORD || one.kind == type_kind::ENUM )
+	if ( ( one.kind == type_kind::RECORD && t.records [ one.entity ].complex_part == 0 ) || one.kind == type_kind::ENUM )
 		out.add ( "?A" );
 
 	mangle_type ( t, state, plain, out );

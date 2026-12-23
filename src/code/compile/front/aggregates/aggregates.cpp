@@ -239,7 +239,7 @@ bool code::aggregates_takes ( translation& t, int32_t type, const operand& value
 	if ( one.kind == type_kind::VECTOR )
 		return convert_standard_rank ( t, value, type ) != CONVERT_NONE;
 
-	if ( one.kind != type_kind::RECORD || initialize_constructors ( t, type ) >= 0 || convert_same_unqualified ( t, value.type, type ) || convert_base_offset ( t, value.type, type, false, offset ) )
+	if ( one.kind != type_kind::RECORD || t.records [ one.entity ].complex_part != 0 || initialize_constructors ( t, type ) >= 0 || convert_same_unqualified ( t, value.type, type ) || convert_base_offset ( t, value.type, type, false, offset ) )
 		return true;
 
 	return conversions_find ( t, value, type, conversion_result::VALUE, false ) >= 0;

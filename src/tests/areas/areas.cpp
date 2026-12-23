@@ -48,6 +48,7 @@
 #include "tests/compile_front_tests/compile_front_tests.h"
 #include "tests/compile_link_tests/compile_link_tests.h"
 #include "tests/compile_samples_tests/compile_samples_tests.h"
+#include "tests/complex_values_tests/complex_values_tests.h"
 #include "tests/compose_files_tests/compose_files_tests.h"
 #include "tests/composing_tests/composing_tests.h"
 #include "tests/configuring_tests/configuring_tests.h"
@@ -487,6 +488,7 @@ void tests::areas_add ( suite& into ) {
 	compile_front_tests ( into );
 	compile_link_tests ( into );
 	compile_samples_tests ( into );
+	complex_values_tests ( into );
 	compose_files_tests ( into );
 	composing_tests ( into );
 	configuring_tests ( into );

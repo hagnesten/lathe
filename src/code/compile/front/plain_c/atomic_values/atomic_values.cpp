@@ -69,6 +69,14 @@ code::operand code::atomic_values_change ( translation& t, uint32_t mark, const 
 	operand right = convert_value ( t, given );
 	operand held;
 
+	if ( types_is_record ( t.types, plain ) ) {
+
+		read_problem ( t, place, "an _Atomic struct or complex value changes only by an assignment" );
+
+		return expressions_bad ( );
+
+	}
+
 	held.kind = operand_kind::VALUE;
 	held.type = plain;
 

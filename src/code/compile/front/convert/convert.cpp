@@ -1,4 +1,5 @@
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/conversions/conversions.h"
@@ -557,6 +558,9 @@ bool code::convert_condition ( translation& t, const operand& given, int32_t pla
 	value = -1;
 	known = -1;
 
+	if ( complex_part ( t, from.type ) != 0 )
+		return convert_condition ( t, complex_compare ( t, mark_of ( "!=" ), from, convert_constant ( types_builtin ( type_kind::INT ), 0 ), place ), place, value, known );
+
 	if ( kind == type_kind::RECORD && t.user_conversions == 0 ) {
 
 		int32_t chosen = conversions_find ( t, given, types_builtin ( type_kind::BOOL ), conversion_result::VALUE, true );
@@ -720,6 +724,9 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 		return made;
 
 	}
+
+	if ( to_kind != type_kind::VOID && ( complex_part ( t, source ) != 0 || complex_part ( t, target ) != 0 ) )
+		return complex_convert ( t, from, target, place, cast );
 
 	if ( vectors_match ( t, source, target, cast ) ) {
 
@@ -1146,6 +1153,9 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 
 	if ( source == target )
 		return CONVERT_EXACT;
+
+	if ( complex_part ( t, source ) != 0 || complex_part ( t, target ) != 0 )
+		return complex_rank ( t, source, target );
 
 	if ( vectors_match ( t, source, target, false ) )
 		return types_at ( t.types, source ).base == target_entry.base ? CONVERT_EXACT : CONVERT_STANDARD;

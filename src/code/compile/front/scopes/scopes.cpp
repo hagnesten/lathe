@@ -47,6 +47,7 @@ int32_t code::scopes_rest_list ( translation& t ) {
 	made.members = members;
 	made.type = type;
 	made.complete = true;
+	made.data_size = 24;
 	made.size = 24;
 	made.nv_size = 24;
 	made.align = 8;

@@ -1,4 +1,5 @@
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
@@ -1528,7 +1529,7 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 	if ( one.kind == type_kind::RECORD ) {
 
-		operand settled = initialize_as_class ( t, type, value, false, place );
+		operand settled = complex_part ( t, type ) != 0 ? convert_to ( t, value, type, place, false ) : initialize_as_class ( t, type, value, false, place );
 
 		if ( expressions_is_bad ( settled ) )
 			return;

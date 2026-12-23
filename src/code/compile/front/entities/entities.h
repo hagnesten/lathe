@@ -318,6 +318,7 @@ namespace code {
 		int32_t align = 1;
 		int64_t nv_size = 0;
 		int32_t nv_align = 1;
+		int32_t complex_part = 0;
 		int32_t required = 1;
 		int32_t pack = 0;
 		int32_t marks_first = -1;

@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/builtin_types/builtin_types.h"
 #include "code/compile/front/declarations/classes/classes.h"
@@ -47,6 +48,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 	bool is_signed = false;
 	bool is_unsigned = false;
 	bool saw_int = false;
+	bool is_complex = false;
 	keyword base = KEYWORD_COUNT;
 	bool named = false;
 	int32_t constraint = 0;
@@ -68,7 +70,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 		const piece& one = read_peek ( t );
 
-		bool any = named || base != KEYWORD_COUNT || shorts > 0 || longs > 0 || is_signed || is_unsigned || saw_int;
+		bool any = named || base != KEYWORD_COUNT || shorts > 0 || longs > 0 || is_signed || is_unsigned || saw_int || is_complex;
 
 		if ( piece_mark ( one, "::" ) && !any && qualify_type ( t, out.type ) ) {
 
@@ -150,6 +152,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( word == KEYWORD_INT64 ) { longs += 2; t.at++; continue; }
 		if ( word == KEYWORD_SIGNED ) { is_signed = true; t.at++; continue; }
 		if ( word == KEYWORD_UNSIGNED ) { is_unsigned = true; t.at++; continue; }
+		if ( word == KEYWORD_COMPLEX ) { is_complex = true; t.at++; continue; }
 		if ( word == KEYWORD_INT ) { saw_int = true; t.at++; continue; }
 
 		if ( word == KEYWORD_VOID || word == KEYWORD_BOOL || word == KEYWORD_CHAR || word == KEYWORD_WCHAR_T || word == KEYWORD_CHAR8_T || word == KEYWORD_CHAR16_T || word == KEYWORD_CHAR32_T || word == KEYWORD_FLOAT || word == KEYWORD_DOUBLE || word == KEYWORD_INT128 || word == KEYWORD_AUTO ) {
@@ -294,7 +297,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 	if ( !named ) {
 
-		type_kind kind = type_kind::NONE;
+		type_kind kind = is_complex ? type_kind::DOUBLE : type_kind::NONE;
 
 		switch ( base ) {
 
@@ -340,6 +343,9 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		}
 
 	}
+
+	if ( is_complex )
+		out.type = complex_type ( t, out.type, out.place );
 
 	if ( out.type != 0 )
 		out.type = vectors_of ( t, types_qualified ( t.types, out.type, out.qualifiers ), out.marks.vector, out.place );

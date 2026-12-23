@@ -1,5 +1,6 @@
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/access/access.h"
@@ -127,6 +128,14 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 
 	operand converted = convert_to ( t, result, types_unqualified ( t.types, left.type ), place, true );
 
+	if ( complex_part ( t, left.type ) != 0 ) {
+
+		expressions_store ( t, left.value, left.type, left.bits, converted, place );
+
+		return left;
+
+	}
+
 	bitfields_store ( t, left, convert_materialize ( t, converted ) );
 
 	return left;
@@ -194,6 +203,16 @@ code::operand code::expressions_assign_record ( translation& t, const operand& l
 }
 
 code::operand code::expressions_increment ( translation& t, const operand& target, bool up, bool post, int32_t place ) {
+
+	if ( complex_part ( t, target.type ) != 0 ) {
+
+		operand old = complex_unary ( t, mark_of ( "+" ), target, place );
+
+		expressions_assign ( t, up ? mark_of ( "+=" ) : mark_of ( "-=" ), target, convert_constant ( types_builtin ( type_kind::INT ), 1 ), place );
+
+		return post ? old : target;
+
+	}
 
 	if ( types_is_record ( t.types, target.type ) ) {
 
@@ -298,6 +317,9 @@ code::operand code::expressions_converted ( translation& t, const operand& value
 }
 
 code::operand code::expressions_unary_operation ( translation& t, uint32_t mark, const operand& given, int32_t place ) {
+
+	if ( complex_part ( t, given.type ) != 0 && mark != mark_of ( "!" ) )
+		return complex_unary ( t, mark, given, place );
 
 	if ( types_is_record ( t.types, given.type ) ) {
 
@@ -511,6 +533,9 @@ code::operand code::expressions_unary ( translation& t ) {
 
 		if ( one.name == KEYWORD_SIZEOF || one.name == KEYWORD_ALIGNOF )
 			return expressions_sizeof ( t );
+
+		if ( one.name == KEYWORD_REAL_PART || one.name == KEYWORD_IMAGINARY_PART )
+			return complex_named_side ( t );
 
 		if ( one.name == KEYWORD_NEW )
 			return dynamic_new ( t, false, place );

@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/casts/casts.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/aggregates/aggregates.h"
@@ -80,6 +81,9 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 		return expressions_bad ( );
 
 	}
+
+	if ( complex_part ( t, type ) != 0 )
+		return convert_to ( t, value, type, place, true );
 
 	if ( target.kind == type_kind::RECORD ) {
 

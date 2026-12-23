@@ -1,4 +1,5 @@
 #include "code/compile/front/translate/translate.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
@@ -116,6 +117,8 @@ bool code::translate_run ( translation& t ) {
 	for ( piece& one : t.source.out )
 		if ( one.kind == token_kind::NAME )
 			translate_name ( t, one, plain );
+
+	complex_opening ( t );
 
 	while ( t.unit_c_year > 0 && t.opening_tokens < t.source.out.count ( ) && t.source.files [ t.source.out [ t.opening_tokens ].file ].path == EXPAND_OPENING )
 		t.opening_tokens++;

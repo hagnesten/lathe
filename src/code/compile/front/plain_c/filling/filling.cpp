@@ -1,4 +1,5 @@
 #include "code/compile/front/plain_c/filling/filling.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/names/names.h"
@@ -54,6 +55,8 @@ bool code::c_fill_braced ( translation& t, const init_place& at, int32_t type, i
 	t.in_angle = false;
 	t.at++;
 
+	bool alone = complex_part ( t, type ) != 0 && piece_mark ( t.tokens [ read_element_end ( t, t.at, false ) ], "}" );
+
 	if ( kind == type_kind::ARRAY && read_peek ( t ).kind == token_kind::STRING && initialize_is_text ( t, types_unqualified ( t.types, type ), 0 ) ) {
 
 		operand text = expressions_assignment ( t );
@@ -62,7 +65,7 @@ bool code::c_fill_braced ( translation& t, const init_place& at, int32_t type, i
 		initialize_from ( t, at, type, text, place );
 		fine = !expressions_is_bad ( text );
 
-	} else if ( kind == type_kind::ARRAY || kind == type_kind::RECORD || kind == type_kind::VECTOR ) {
+	} else if ( kind == type_kind::ARRAY || ( kind == type_kind::RECORD && !alone ) || kind == type_kind::VECTOR ) {
 
 		c_fill_open ( t, state, at, type );
 		fine = c_fill_all ( t, state, place );
@@ -185,7 +188,7 @@ bool code::c_fill_put ( translation& t, fill_state& state, int32_t place ) {
 		fill_level target = c_fill_next ( t, state );
 		type_kind kind = types_kind ( t.types, target.type );
 		bool text = !braced && kind == type_kind::ARRAY && value.global >= 0 && initialize_is_text ( t, types_unqualified ( t.types, target.type ), value.type );
-		bool whole = braced || text || ( kind != type_kind::ARRAY && kind != type_kind::RECORD ) || ( kind == type_kind::RECORD && convert_same_unqualified ( t, value.type, target.type ) );
+		bool whole = braced || text || ( kind != type_kind::ARRAY && kind != type_kind::RECORD ) || ( kind == type_kind::RECORD && ( complex_part ( t, target.type ) != 0 || convert_same_unqualified ( t, value.type, target.type ) ) );
 
 		if ( !whole ) {
 

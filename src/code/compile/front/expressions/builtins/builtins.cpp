@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/builtins/builtins.h"
+#include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/atomic_objects/atomic_objects.h"
@@ -218,6 +219,7 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::REST_COPY: return expressions_rest_copy ( t, place );
 
 		case supplied_kind::ADDRESS: return expressions_address_of ( t, expressions_assignment ( t ), place );
+		case supplied_kind::COMPLEX_PAIR: return complex_pair ( t, place );
 		case supplied_kind::PADDING: return padding_zero ( t, place );
 		case supplied_kind::COROUTINE_RESUME:
 		case supplied_kind::COROUTINE_DESTROY:
