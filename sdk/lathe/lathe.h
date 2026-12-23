@@ -4224,6 +4224,20 @@ namespace lathe {
 
 	};
 
+	template < typename type >
+	struct is_entity {
+
+		enum : bool { value = false };
+
+	};
+
+	template < >
+	struct is_entity < entity > {
+
+		enum : bool { value = true };
+
+	};
+
 	template < typename... parts >
 	struct row {
 
@@ -4281,10 +4295,18 @@ namespace lathe {
 			row < parts... > operator * ( ) const {
 
 				const size_t sizes [ sizeof... ( parts ) ] = { sizeof ( typename bare_of < parts >::kind )... };
+				const bool entities [ sizeof... ( parts ) ] = { is_entity < typename bare_of < parts >::kind >::value... };
 				row < parts... > made;
+				size_t term = 0;
 
-				for ( size_t i = 0; i < sizeof... ( parts ); i++ )
-					made.places [ i ] = static_cast < char* > ( view.arrays [ i ] ) + sizes [ i ] * static_cast < size_t > ( place );
+				for ( size_t i = 0; i < sizeof... ( parts ); i++ ) {
+
+					if ( entities [ i ] )
+						made.places [ i ] = const_cast < entity* > ( view.ids + place );
+					else
+						made.places [ i ] = static_cast < char* > ( view.arrays [ term++ ] ) + sizes [ i ] * static_cast < size_t > ( place );
+
+				}
 
 				return made;
 

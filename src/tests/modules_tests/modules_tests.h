@@ -44,7 +44,7 @@ namespace tests {
 
 	extern module_ids module_known;
 
-	void module_move ( lathe::query < lathe::position&, const module_mover& > things, const lathe::tick& now, lathe::commands make, lathe::emit < module_made > tell );
+	void module_move ( lathe::query < lathe::position&, lathe::entity, const module_mover& > things, const lathe::tick& now, lathe::commands make, lathe::emit < module_made > tell );
 
 	void module_count ( lathe::events < module_made > heard, module_tally& total );
 

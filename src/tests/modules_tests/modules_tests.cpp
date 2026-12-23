@@ -39,12 +39,13 @@ int32_t lathe::id_of < lathe::tick > ( ) {
 
 }
 
-void tests::module_move ( lathe::query < lathe::position&, const module_mover& > things, const lathe::tick& now, lathe::commands make, lathe::emit < module_made > tell ) {
+void tests::module_move ( lathe::query < lathe::position&, lathe::entity, const module_mover& > things, const lathe::tick& now, lathe::commands make, lathe::emit < module_made > tell ) {
 
-	for ( auto [ at, how ] : things ) {
+	for ( auto [ at, who, how ] : things ) {
 
 		at.value.x += how.speed * now.step;
 		at.value.y = how.lane;
+		at.value.z = who.index * 16.0 + who.generation;
 
 	}
 
@@ -66,7 +67,7 @@ void tests::module_count ( lathe::events < module_made > heard, module_tally& to
 
 void tests::module_move_glue ( lathe::context& at ) {
 
-	lathe::query < lathe::position&, const module_mover& > things;
+	lathe::query < lathe::position&, lathe::entity, const module_mover& > things;
 	lathe::commands make;
 	lathe::emit < module_made > tell;
 
@@ -242,6 +243,7 @@ void tests::modules_run_systems_through_the_sdk ( check& report ) {
 		world::schedule_tick ( plan, game, nullptr );
 
 	bool moved = true;
+	bool named = true;
 
 	for ( int32_t i = 0; i < 10; i++ ) {
 
@@ -249,6 +251,7 @@ void tests::modules_run_systems_through_the_sdk ( check& report ) {
 
 		stock::bytes_copy ( &at, world::world_read ( game, made [ i ], module_known.position ), sizeof ( lathe::position ) );
 		moved = moved && at.value.x == 6.0 && at.value.y == static_cast < double > ( i );
+		named = named && at.value.z == made [ i ].index * 16.0 + made [ i ].generation;
 
 	}
 
@@ -256,6 +259,7 @@ void tests::modules_run_systems_through_the_sdk ( check& report ) {
 
 	stock::bytes_copy ( &tally, world::resource_read ( game, module_known.tally ), sizeof ( module_tally ) );
 	report.expect ( moved, "a module's system walks its query with structured bindings and moves every entity" );
+	report.expect ( named, "a query that names the entity gives each row its own, whatever its place in the list" );
 	report.expect ( world::world_count ( game ) == 13, "its commands make one entity each tick" );
 	report.expect ( tally.heard == 3, "and its events reach the next phase's system" );
 

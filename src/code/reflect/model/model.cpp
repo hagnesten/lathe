@@ -511,6 +511,16 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					for ( int32_t part : kind.arguments ) {
 
 						const type_ref& term = source.unit->types [ part ];
+
+						if ( term.name == "lathe::entity" ) {
+
+							if ( term.is_reference && !term.is_const )
+								fail ( one.file, one.line, one.column, made.name.get ( ), " cannot change which entity a row belongs to; ask for lathe::entity without the &", nullptr );
+
+							continue;
+
+						}
+
 						int32_t type = model_find_type ( out, term.name, one.space );
 
 						if ( type == MODEL_NONE || ( out.types [ type ].role != model_role::COMPONENT && out.types [ type ].role != model_role::TAG ) ) {
@@ -530,6 +540,9 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 						given.terms.push ( model_term { type, !term.is_const } );
 
 					}
+
+					if ( given.terms.empty ( ) && !kind.arguments.empty ( ) && source.unit->types [ kind.arguments [ 0 ] ].name == "lathe::entity" )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " queries entities without saying which: name a component or a tag they have", nullptr );
 
 					made.queries++;
 

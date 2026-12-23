@@ -166,6 +166,8 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( game::score s ) { }", "does not know: game::score" ), "a resource taken by value" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::events < game::score > e ) { }", "not an event" ), "events of something that is not an event" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < game::score& > q ) { }", "not a component" ), "a query of a resource" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < lathe::entity&, lathe::position& > q ) { }", "without the &" ), "a query that would change which entity a row belongs to" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < lathe::entity > q ) { }", "without saying which" ), "a query of entities alone" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( frame )]] void f ( lathe::draw paint ) { }", "runs in the draw phase" ), "painting outside the draw phase" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( draw )]] void f ( lathe::sounds noise ) { }", "cannot play sounds" ), "sounds from a draw system" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::online party ) { }", "the only one that can host" ), "hosting from a tick system, which prediction runs again" );

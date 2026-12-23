@@ -125,14 +125,13 @@ void gather ( lathe::query < const pebble& > stones, lathe::query < const lathe:
 }
 
 [[lathe::system ( tick, parallel, after ( fire, gather ) )]]
-void drift ( lathe::query < lathe::position&, const pebble& > stones, const lathe::tick& now, lathe::random dice, lathe::commands make ) {
-	for ( auto walk = stones.begin ( ); walk != stones.end ( ); ++walk ) {
-		auto [ at, one ] = *walk;
-		lathe::random_stream drawn = dice.start ( walk.id ( ) );
+void drift ( lathe::query < lathe::entity, lathe::position&, const pebble& > stones, const lathe::tick& now, lathe::random dice, lathe::commands make ) {
+	for ( auto [ who, at, one ] : stones ) {
+		lathe::random_stream drawn = dice.start ( who );
 		at.value.x += static_cast < double > ( one.speed * drawn.between ( -1.0f, 1.0f ) ) * now.step;
 		at.value.y += static_cast < double > ( one.speed ) * now.step;
 		if ( drawn.below ( 400 ) == 0 )
-			make.destroy ( walk.id ( ) );
+			make.destroy ( who );
 		if ( drawn.below ( 400 ) != 0 )
 			continue;
 		lathe::entity made = make.create < lathe::position, lathe::scale, pebble, ember > ( );

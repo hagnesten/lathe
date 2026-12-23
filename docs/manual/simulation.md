@@ -49,6 +49,28 @@ Systems that multiply by `now.step` keep real time at any rate. The engine's own
 
 The test `timing_play_runs_at_the_project_rate` drops a ball for one second at 30 and at 120 ticks a second and checks that it falls about 4.9 meters either way.
 
+## Which entity a row belongs to
+
+Name `lathe::entity` in a query to get the entity of each row beside its components, at any place in the list. It is what `commands`, `random` and most events take:
+
+```cpp
+[[lathe::system ( tick )]]
+void burn_out ( lathe::query < lathe::entity, torch& > torches, const lathe::tick& now, lathe::commands make ) {
+
+	for ( auto [ who, one ] : torches ) {
+
+		one.left -= static_cast < float > ( now.step );
+
+		if ( one.left <= 0.0f )
+			make.destroy ( who );
+
+	}
+
+}
+```
+
+A query still names at least one component or tag, which says what entities it goes through.
+
 ## Pausing and slowing the game
 
 A game changes its own speed through the `flow` resource. `speed` multiplies the project's: 0.25 is slow motion, 2 is twice as fast. A tick keeps its length, there are only fewer or more of them a second, so slow motion plays the same game and a replay of it gives the same world.
