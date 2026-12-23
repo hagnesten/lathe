@@ -7,6 +7,7 @@
 #include "content/packs/mounting/mounting.h"
 #include "graphics/offscreen/offscreen.h"
 #include "image/png/png.h"
+#include "models/outfits/paging/paging.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "ship/bundle/bundle.h"
@@ -343,6 +344,39 @@ void tests::packs_ship_with_the_game ( check& report ) {
 
 }
 
+void tests::packs_keep_the_numbers_of_bumps ( check& report ) {
+
+	image::picture flat;
+	image::picture bumps;
+	image::picture shown;
+	image::picture page;
+	stock::list < uint8_t > file;
+	stock::list < image::picture > pages;
+	models::model made;
+	models::model_image kept;
+	models::model_part part;
+
+	report.expect ( flat.create ( 4, 4, image::layout::RGB8 ), "a small picture is made" );
+	flat.srgb = false;
+
+	for ( int32_t y = 0; y < 4; y++ )
+		for ( int32_t x = 0; x < 12; x++ )
+			flat.row ( y ) [ x ] = x % 3 == 2 ? 255 : 128;
+
+	report.expect ( image::png_write ( flat, file ) && graphics::packs_open ( file, false, bumps ) && graphics::packs_open ( file, true, shown ), "a file that says its numbers are light opens as bumps and as a color" );
+	report.expect ( !bumps.empty ( ) && bumps.row ( 2 ) [ 4 ] == 128 && bumps.row ( 2 ) [ 5 ] == 128 && bumps.row ( 2 ) [ 6 ] == 255 && !bumps.srgb, "bumps keep their numbers, so flat stays flat" );
+	report.expect ( !shown.empty ( ) && shown.row ( 2 ) [ 4 ] == 188 && shown.srgb, "a color is turned into the numbers screens use" );
+	kept.bytes = file;
+	made.images.push ( kept );
+	made.images.push ( kept );
+	part.image = 0;
+	part.bumps = 1;
+	made.parts.push ( part );
+	models::outfits_pictures ( made, pages );
+	report.expect ( pages.count ( ) == 2 && pages [ 0 ].row ( 1 ) [ 0 ] == 188 && pages [ 1 ].row ( 1 ) [ 0 ] == 128, "and so do the pictures an outfit is painted from" );
+
+}
+
 void tests::packs_tests ( suite& into ) {
 
 	into.add ( "packs_files_hold_every_size", packs_files_hold_every_size );
@@ -350,5 +384,6 @@ void tests::packs_tests ( suite& into ) {
 	into.add ( "packs_pictures_change_places_when_ready", packs_pictures_change_places_when_ready );
 	into.add ( "packs_pictures_match_on_the_graphics_card", packs_pictures_match_on_the_graphics_card );
 	into.add ( "packs_ship_with_the_game", packs_ship_with_the_game );
+	into.add ( "packs_keep_the_numbers_of_bumps", packs_keep_the_numbers_of_bumps );
 
 }

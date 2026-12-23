@@ -45,6 +45,8 @@ namespace tests {
 
 	void packs_ship_with_the_game ( check& report );
 
+	void packs_keep_the_numbers_of_bumps ( check& report );
+
 	void packs_tests ( suite& into );
 
 }

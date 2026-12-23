@@ -14,7 +14,7 @@
 #define PACKS_SHIPPED "packed"
 #define PACKS_ENDING ".packed"
 #define PACKS_MARK 0x4b41504cu
-#define PACKS_VERSION 1
+#define PACKS_VERSION 2
 #define PACKS_HEAD_BYTES 32
 #define PACKS_THREADS_MOST 16
 #define PACKS_BAND_ROWS 8

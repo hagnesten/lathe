@@ -218,13 +218,18 @@ void models::outfits_reach ( const model& made, stock::list < outfit_look >& loo
 
 void models::outfits_pictures ( const model& made, stock::list < image::picture >& out ) {
 
-	for ( const model_image& image : made.images ) {
+	for ( int32_t i = 0; i < made.images.count ( ); i++ ) {
 
+		const model_image& image = made.images [ i ];
 		image::picture read;
 		image::picture plain;
 		stock::text why;
+		bool shown = false;
 
-		if ( image.bytes.empty ( ) || !image::decoding_read ( image.bytes.data ( ), image.bytes.count ( ), nullptr, read, why ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )
+		for ( const model_part& part : made.parts )
+			shown = shown || part.image == i || part.glow_image == i;
+
+		if ( image.bytes.empty ( ) || !image::decoding_read ( image.bytes.data ( ), image.bytes.count ( ), nullptr, read, why ) || !( shown ? image::convert_for_file ( read, image::layout::RGBA8, plain ) : image::convert ( read, image::layout::RGBA8, plain ) ) )
 			plain.reset ( );
 
 		out.push ( stock::move ( plain ) );

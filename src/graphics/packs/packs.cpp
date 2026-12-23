@@ -50,7 +50,7 @@ bool graphics::packs_open ( const stock::list < uint8_t >& source, bool shown, i
 	image::picture read;
 	stock::text why;
 
-	if ( !image::decoding_read ( source.data ( ), source.count ( ), nullptr, read, why ) || !image::convert_for_file ( read, image::layout::RGBA8, out ) )
+	if ( !image::decoding_read ( source.data ( ), source.count ( ), nullptr, read, why ) || !( shown ? image::convert_for_file ( read, image::layout::RGBA8, out ) : image::convert ( read, image::layout::RGBA8, out ) ) )
 		return false;
 
 	if ( shown )
