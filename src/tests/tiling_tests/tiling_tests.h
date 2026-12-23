@@ -24,6 +24,8 @@ namespace tests {
 
 	void tiling_actions_paint_and_fill_as_one_step_each ( check& report );
 
+	void tiling_actions_blend_with_a_rules_file ( check& report );
+
 	void tiling_brush_tools_switch_by_action ( check& report );
 
 	void tiling_brush_strokes_paint_the_scene_view ( check& report );

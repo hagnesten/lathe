@@ -8,15 +8,7 @@
 #include "workshop/imports/imports.h"
 #include "workshop/retaining/retaining.h"
 #include "world/lines/lines.h"
-#include "play/drawing/drawing.h"
-#include "play/bodies/bodies.h"
-#include "play/hitting/hitting.h"
-#include "play/following/following.h"
-#include "play/moving/moving.h"
-#include "play/probing/probing.h"
-#include "play/flattening/flatten/flatten.h"
-#include "play/flattening/handover/handover.h"
-#include "play/navigating/navigating.h"
+#include "play/session/session.h"
 #include "code/build/projects/projects.h"
 #include "os/files/files/files.h"
 #include "os/process/console/console.h"
@@ -46,16 +38,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	state.live->host.output.lineup = &state.lineup;
 	state.live->host.output.films = &state.films;
 	state.live->host.output.kept = &state.kept;
-	play::drawing_add ( state.plan, &state.live->host.output );
-	play::handover_add ( state.plan, &state.game->types );
-	play::bodies_add ( state.plan, &state.game->types );
-	play::moving_add ( state.plan, &state.game->types );
-	play::following_add ( state.plan );
-	play::flatten_add ( state.plan, &state.game->types );
-	play::navigating_add ( state.plan, &state.game->types );
-	state.live->host.output.parts = play::hitting_parts;
-	state.live->host.output.probe = play::probing_run;
-	state.live->host.output.probe_many = play::probing_many;
+	play::play_systems ( state.plan, state.live->host.output, state.game->types );
 
 	if ( module ) {
 

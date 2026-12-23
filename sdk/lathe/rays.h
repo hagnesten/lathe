@@ -1,6 +1,7 @@
 #pragma once
 
 #include "basics.h"
+#include "assets.h"
 #include "graphics.h"
 #include "physics.h"
 #include "registry.h"
@@ -298,6 +299,46 @@ namespace lathe {
 			at.y *= radius;
 
 			return at;
+
+		}
+
+	};
+
+	struct tiles {
+
+		context* at = nullptr;
+
+		uint32_t tile_at ( entity map, int32_t x, int32_t y ) const {
+
+			return at->calls->tile_at ? at->calls->tile_at ( at, &map, x, y ) : 0u;
+
+		}
+
+		bool cell_of ( entity map, vector2 point, int32_t& x, int32_t& y ) const {
+
+			const float from [ 2 ] = { point.x, point.y };
+			int32_t cell [ 2 ] = { 0, 0 };
+
+			if ( !at->calls->tile_cell || !at->calls->tile_cell ( at, &map, from, cell ) )
+				return false;
+
+			x = cell [ 0 ];
+			y = cell [ 1 ];
+
+			return true;
+
+		}
+
+		bool middle_of ( entity map, int32_t x, int32_t y, vector2& out ) const {
+
+			float point [ 2 ] = { 0.0f, 0.0f };
+
+			if ( !at->calls->tile_middle || !at->calls->tile_middle ( at, &map, x, y, point ) )
+				return false;
+
+			out = { point [ 0 ], point [ 1 ] };
+
+			return true;
 
 		}
 

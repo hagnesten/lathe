@@ -205,7 +205,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::switched_off, switched_off, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::resting, resting, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::stays, stays, .role = type_role::TAG ),
-	ROWS_TYPE ( lathe::cursor, cursor, .role = type_role::RESOURCE, .clock = type_clock::FRAME )
+	ROWS_TYPE ( lathe::cursor, cursor, .role = type_role::RESOURCE, .clock = type_clock::FRAME ),
+	ROWS_TYPE ( lathe::lay_2d, lay_2d, .role = type_role::EVENT )
 
 };
 
@@ -219,6 +220,7 @@ static_assert ( TYPES_PHYSICS_SETTINGS_SIZE == sizeof ( lathe::physics_settings 
 static_assert ( TYPES_GRADIENT_SIZE == sizeof ( lathe::gradient ), "the size of gradient" );
 static_assert ( TYPES_CURVE_SIZE == sizeof ( lathe::curve ), "the size of curve" );
 static_assert ( TYPES_TILE_MAP_2D_SIZE == sizeof ( lathe::tile_map_2d ), "the size of tile_map_2d" );
+static_assert ( TYPES_LAY_2D_SIZE == sizeof ( lathe::lay_2d ), "the size of lay_2d" );
 static_assert ( TYPES_ANIMATION_EVENT_2D_SIZE == sizeof ( lathe::animation_event_2d ), "the size of animation_event_2d" );
 static_assert ( TYPES_SKELETON_3D_SIZE == sizeof ( lathe::skeleton_3d ), "the size of skeleton_3d" );
 static_assert ( TYPES_ANIMATION_EVENT_3D_SIZE == sizeof ( lathe::animation_event_3d ), "the size of animation_event_3d" );

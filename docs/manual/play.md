@@ -23,7 +23,7 @@ The engine draws scene entities itself, so a scene made in the editor shows in t
 | `shape_2d` | `kind`: 0 a box, 1 a circle; `color`: red, green, blue and alpha. The default is a white box |
 | `camera_2d` | `height`: how many units of the world the view shows top to bottom, 10 by default; `background`: a color filling the whole view before anything else is drawn, clear (nothing) by default; `pixels`: for pixel art, how many art pixels make one unit (0, off, by default). With `pixels` set the view zooms by whole steps only, the step that comes nearest to showing `height` units, and the camera and every shape, sprite and tile that is not turned land on whole screen pixels, so pixel art stays square and never shimmers as the camera moves |
 | `sprite_2d` | `picture`: a PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, Aseprite or Photoshop file in the game's folder ([importing.md](importing.md)); `color`, multiplying it; `size`, in units times the scale (1 by 1); `pivot`, the point of the picture on the entity's place from 0, 0 at the bottom left to 1, 1 at the top right (the middle by default); `frame`, `columns` and `rows`, to show one cell of a sprite sheet, counted across the rows from the top left; `flip_x` and `flip_y`; `smooth`, off by default so pixel art keeps square texels, on to blend them when scaled; `normals`, an optional normal picture laid out like `picture`, which turns 2D light by the shape it paints ([Lights in 2D](#normals)) |
-| `tile_map_2d` | A grid of tiles cut from one sheet: `picture` and its `columns` and `rows`; `cells`, the painted tiles; `color`; `cell`, the size of one tile in units (1 by 1); `width` and `height`, the map in tiles (16 by 16); `smooth`; `solid` and `layer`, for collisions |
+| `tile_map_2d` | A grid of tiles cut from one sheet: `picture` and its `columns` and `rows`; `cells`, the painted tiles; `color`; `cell`, the size of one tile in units (1 by 1); `width` and `height`, the map in tiles (16 by 16); `smooth`; `solid` and `layer`, for collisions; `grid`, the shape of its cells; `art`, the size a tile is drawn at; `rules`, a file that says how its tiles blend, move and collide |
 
 The engine system `lathe_draw_shapes` runs first in the draw phase, so game code draws over it. It places every entity with a `shape_2d` or a `sprite_2d` by its world transform: its position, `rotation_2d` and `scale` combined with its parents', so a child turns and grows with its parent. The size is the scale in units, one by default. Shapes and sprites are drawn together from the deepest `position` z to the nearest, and by stable id where the depth is the same, the shape first when one entity has both. Sprite pictures are read at their full size once and kept; a sheet's cells are cut from it by `frame`. To animate a sprite, add a `flipbook` beside it: `first` and `count` name the run of cells, `rate` how many a second, `loop` whether it starts over (on) or holds its last cell, `playing` whether `time` moves on. The built-in tick system `lathe_animate` adds the tick's step to `time` and sets the sprite's `frame` to `first` plus `time` times `rate`, wrapped by `count`, so animation stays in step with the simulation and replays the same. A sprite with a `skin_2d` is drawn as a mesh bent by bones instead ([animation.md](animation.md#skins)).
 
@@ -42,6 +42,44 @@ A `tile_map_2d` lays its tiles out from the entity's place: tile 0, 0 has its bo
 `cells` is kept in the scene as one buffer: two 16-bit numbers for the columns and rows it holds, then one 16-bit number per tile, row by row from the bottom, then, when any tile is flipped, one byte per tile in the same order: 1 mirrors the tile left to right, 2 top to bottom, and 4 swaps its axes, drawn as a quarter turn. Making the map wider or taller keeps every painted tile and flip where it was, and making it smaller only hides the tiles past its edge until it grows again. Painting a cell lays its tile unflipped. The inspector shows its size, not its bytes. Maps made in Tiled or LDtk come in as tile maps through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)).
 
 With `solid` on, every painted tile collides in 2D physics ([physics.md](physics.md)) as part of a static body on the map's `layer`. The painted cells are merged into as few boxes as a row-by-row sweep finds, each run across a row grown down over the rows that repeat it, so a floor of any tiles is one box however long, and a body slides along it without catching on seams. Collision events name the map's entity. The scene view outlines the boxes in green when the map is selected.
+
+#### Diamond and hexagon grids
+
+`grid` sets the shape of a map's cells. `cell` is always the width and height of one cell, from side to side.
+
+| `grid` | Cells |
+| --- | --- |
+| `square` | Rectangles in straight rows and columns, the default |
+| `diamond` | Diamonds, as a floor seen from a corner: columns run up and to the right, rows up and to the left, and the bottom corner of cell 0, 0 is on the entity. For the usual two-to-one floor, make `cell` twice as wide as it is high |
+| `hex_rows` | Hexagons with a point at the top, each odd row half a cell to the right |
+| `hex_columns` | Hexagons with a flat top, each odd column half a cell up |
+
+A tile's picture is drawn as large as its cell. Set `art` when the picture is larger, such as a wall or a tree on a diamond floor: it stands on the bottom of its cell and rises above it. Tiles farther up the screen are drawn first, so near ones cover them.
+
+The brush, the fill, the palette and `solid` work on every grid. A solid cell that is not a rectangle collides as its own outline.
+
+![An island of grass, woods, sand and rock in a sea, painted on hexagons](../media/tiles-hexagons.png)
+
+![A paved court with a pool, two blocks and a wall at the back, painted on diamonds](../media/tiles-diamonds.png)
+
+#### Tile rules
+
+`rules` names a `.tiles` file in the game's folder. `tiles_rules id=@... path=ground.tiles` writes an empty one and has the map use it; it is text, and the editor shows a change as soon as the file is saved. It begins with `lathe tiles 1`, and each line after that is one of these:
+
+| Line | Meaning |
+| --- | --- |
+| `blend "grass" edge` | Starts a set of tiles that fit themselves to their neighbors. With `edge`, the outside of the map counts as the same blend |
+| `fit 5 "111" "1.1" "111" weight 3` | Tile 5 of the blend above, and the neighbors it needs: three texts for the row above, the cells beside it and the row below. `1` is the same blend, `0` is anything else and `.` is either, and the cell itself is written `.`. The first fit that matches is used; when several have the same neighbors, each cell takes one of them, more often the greater its `weight`, and always the same one in the same place |
+| `join 4 14` | Tiles that count as the blend above for their neighbors but stay as painted |
+| `run 9 12 rate 6` | Wherever tile 9 is painted, tiles 9 to 12 are shown in turn, 6 a second, on the game's clock |
+| `tile 3 open` | Tile 3 does not collide on a `solid` map |
+| `tile 4 shape 0 0 1 0 1 1` | Tile 4 collides as this shape: 3 to 8 corners in order around it, bending one way, each an x and a y from 0, 0 at the bottom left of the cell to 1, 1 at the top right. It turns and flips with the tile |
+
+Painting any tile of a blend lays the one that fits, and the cells around it change to match. A hexagon has two neighbors above, two beside and two below in `hex_rows`, so its fits read `"11" "11" "11"`; in `hex_columns` it has three above, counting the upper left and right, none beside and three below, `"111" "" "111"`. A file with a mistake is not used, and the palette says which line is wrong and why.
+
+#### Tiles in game code
+
+A system that takes a `lathe::tiles` can read any map: `tile_at` gives the tile in a cell, `cell_of` the cell under a point of the world and `middle_of` the middle of a cell. To change a map while the game plays, send a `lathe::lay_2d` event with the `map`, `x`, `y`, `tile`, and `width` and `height` for more than one cell; tile 0 empties them. Blends fit themselves as they do under the brush.
 
 ### Lights in 2D
 

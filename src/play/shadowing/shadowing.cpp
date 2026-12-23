@@ -51,28 +51,29 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 
 void play::shadowing_tiles ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts ) {
 
-	const double corners [ 4 ] [ 2 ] = { { 0.0, 0.0 }, { 1.0, 0.0 }, { 1.0, 1.0 }, { 0.0, 1.0 } };
-	stock::list < tiling_rect > rects;
+	stock::list < tiling_solid > solids;
 	tiling_map map;
 
 	if ( !tiling_read ( in, one, map ) || !map.solid )
 		return;
 
-	tiling_solid_rects ( map, rects );
+	tiling_solids ( map, solids );
 
-	for ( int32_t i = 0; i < rects.count ( ) && counts.count ( ) < SHADOWING_CASTERS_MOST; i++ ) {
+	for ( int32_t i = 0; i < solids.count ( ) && counts.count ( ) < SHADOWING_CASTERS_MOST; i++ ) {
 
-		for ( const double* corner : corners ) {
+		const tiling_solid& solid = solids [ i ];
+
+		for ( int32_t c = 0; c < solid.count; c++ ) {
 
 			double x = 0.0;
 			double y = 0.0;
 
-			tiling_cell_center ( map, placed, rects [ i ].x + corner [ 0 ] * rects [ i ].width, rects [ i ].y + corner [ 1 ] * rects [ i ].height, x, y );
+			tiling_place ( placed, solid.x + solid.corners [ c ].x, solid.y + solid.corners [ c ].y, x, y );
 			drawing_point ( frame, x, y, points );
 
 		}
 
-		counts.push ( 4 );
+		counts.push ( solid.count );
 
 	}
 

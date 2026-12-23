@@ -1,5 +1,9 @@
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
+#include "animation/skeletal/shelf/shelf.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "play/tiling/tiling.h"
 #include "play/drawing/drawing.h"
 #include "workshop/views/inspector/inspector.h"
@@ -58,7 +62,7 @@ void tests::tiling_types_match_the_sdk ( check& report ) {
 
 	said.add ( "tile_map_2d has the SDK's layout: " ).number ( tiles ? tiles->size : -1 ).add ( " bytes here, " ).number ( static_cast < int64_t > ( sizeof ( lathe::tile_map_2d ) ) ).add ( " in the SDK" );
 	report.expect ( tiles && tiles->size == static_cast < int32_t > ( sizeof ( lathe::tile_map_2d ) ) && tiles->size == TYPES_TILE_MAP_2D_SIZE, said.get ( ) );
-	report.expect ( tiles && stock::bytes_equal ( tiles->defaults.data ( ) + 16, reinterpret_cast < const uint8_t* > ( &look ) + 16, 42 ), "and its defaults: white, one-unit cells, a one-cell sheet and a map sixteen cells square" );
+	report.expect ( tiles && stock::bytes_equal ( tiles->defaults.data ( ) + 16, reinterpret_cast < const uint8_t* > ( &look ) + 16, 42 ) && stock::bytes_equal ( tiles->defaults.data ( ) + 72, reinterpret_cast < const uint8_t* > ( &look ) + 72, 16 ), "and its defaults: white, one-unit cells, a one-cell sheet and a map sixteen square cells each way, its art the size of a cell" );
 
 }
 
@@ -172,8 +176,8 @@ void tests::tiling_draws_painted_cells_from_the_sheet ( check& report ) {
 	if ( !report.expect ( seen.pictures.count ( ) == 2 && seen.shapes.empty ( ), "each painted cell is one picture, and empty cells draw nothing" ) )
 		return;
 
-	const code::module_picture& first = seen.pictures [ 0 ];
-	const code::module_picture& second = seen.pictures [ 1 ];
+	const code::module_picture& first = seen.pictures [ 1 ];
+	const code::module_picture& second = seen.pictures [ 0 ];
 
 	report.expect ( seen.picture_paths [ 0 ] == "art/tiles.png" && first.crisp, "cells come from the map's sheet, crisp unless smooth is on" );
 	report.expect ( drawing_near ( first.center [ 0 ], 105.0f ) && drawing_near ( first.center [ 1 ], 45.0f ) && drawing_near ( first.size [ 0 ], 10.0f ) && drawing_near ( first.size [ 1 ], 10.0f ), "cell 0, 0 sits just up and right of the map's place, ten pixels square at ten pixels a unit" );
@@ -310,6 +314,57 @@ void tests::tiling_actions_paint_and_fill_as_one_step_each ( check& report ) {
 
 }
 
+void tests::tiling_actions_blend_with_a_rules_file ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-tiles", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project game;
+	play::tiling_map map;
+	const char* grass = "lathe tiles 1\nblend \"grass\"\nfit 1 \"...\" \"1.1\" \"...\"\nfit 2 \"...\" \"0.1\" \"...\"\nfit 3 \"...\" \"1.0\" \"...\"\nfit 4 \"...\" \"...\" \"...\"\n";
+	stock::text file = stock::path_join ( root, stock::text ( "land.tiles" ) );
+
+	animation::shelf_root ( root );
+	os::folder_create ( stock::path_join ( root, stock::text ( "project" ) ) );
+	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.folder = stock::path_parent ( game.file );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &game;
+
+	uint64_t id = tiling_doc_map ( bench );
+	world::entity one = world::scenes_find ( bench.game, id );
+	stock::text named = stock::text ( stock::writer ( ).add ( " id=@" ).natural ( id ).get ( ) );
+	stock::text make = stock::text ( stock::writer ( ).add ( "tiles_rules path=land.tiles" ).add ( named ).get ( ) );
+	workshop::action_result made = workshop::actions_command ( registry, at, make.get ( ) );
+
+	report.expect ( made.fine && play::tiling_read ( bench.game, one, map ) && stock::text ( map.rules ) == "land.tiles" && play::tiling_rules ( map ), made.message.get ( ) );
+	report.expect ( !workshop::actions_command ( registry, at, make.get ( ) ).fine, "a rules file that is there is not written over" );
+	os::file_replace ( file, grass, stock::length ( grass ) );
+	play::tilework_forget ( stock::path_normalize ( file ) );
+	workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_paint x=1 y=0 width=4 tile=1" ).add ( named ).get ( ) );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( play::tiling_at ( map, 1, 0 ) == 2 && play::tiling_at ( map, 2, 0 ) == 1 && play::tiling_at ( map, 4, 0 ) == 3, "tiles painted with one of a blend take the blend's ends and middle" );
+
+	workshop::action_result same = workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_fill x=1 y=0 tile=4" ).add ( named ).get ( ) );
+	workshop::action_result cleared = workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_fill x=1 y=0 tile=7" ).add ( named ).get ( ) );
+
+	report.expect ( same.message == "filled 0 cells" && cleared.message == "filled 4 cells", "a fill takes a blend's cells as one, whichever of its tiles each shows" );
+	workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_fill x=0 y=0 tile=4" ).add ( named ).get ( ) );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( play::tiling_at ( map, 0, 0 ) == 4 && play::tiling_at ( map, 5, 0 ) == 2 && play::tiling_at ( map, 0, 1 ) == 2 && play::tiling_at ( map, 7, 1 ) == 3, "and one that lays a blend fits every cell to its neighbors" );
+	play::tilework_close ( );
+	animation::shelf_root ( stock::text ( ) );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::tiling_brush_tools_switch_by_action ( check& report ) {
 
 	workshop::action_registry registry;
@@ -443,7 +498,7 @@ void tests::tiling_solid_cells_merge_into_few_boxes ( check& report ) {
 	play::tiling_set ( game, one, 1, 3, 4 );
 	play::tiling_set ( game, one, 5, 3, 2 );
 	play::tiling_read ( game, one, map );
-	play::tiling_solid_rects ( map, rects );
+	play::tiling_solid_rects ( map, nullptr, rects );
 
 	int32_t area = 0;
 	bool exact = true;
@@ -585,6 +640,7 @@ void tests::tiling_tests ( suite& into ) {
 	into.add ( "tiling_draws_only_cells_in_view", tiling_draws_only_cells_in_view );
 	into.add ( "tiling_finds_the_cell_under_a_point", tiling_finds_the_cell_under_a_point );
 	into.add ( "tiling_actions_paint_and_fill_as_one_step_each", tiling_actions_paint_and_fill_as_one_step_each );
+	into.add ( "tiling_actions_blend_with_a_rules_file", tiling_actions_blend_with_a_rules_file );
 	into.add ( "tiling_brush_tools_switch_by_action", tiling_brush_tools_switch_by_action );
 	into.add ( "tiling_brush_strokes_paint_the_scene_view", tiling_brush_strokes_paint_the_scene_view );
 	into.add ( "tiling_solid_cells_merge_into_few_boxes", tiling_solid_cells_merge_into_few_boxes );

@@ -3,6 +3,7 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "play/drawing/drawing.h"
 #include "play/flattening/flats/flats.h"
+#include "play/tiling/tiling.h"
 #include "graphics/slices/slices.h"
 #include "graphics/offscreen/offscreen.h"
 #include "workshop/actions/actions.h"
@@ -331,6 +332,30 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 
 }
 
+void tests::flats_turned_tiles_match_the_flat_view ( check& report ) {
+
+	world::world game;
+	stock::list < graphics::mesh_item > items;
+	const uint8_t cells [ 7 ] = { 1, 0, 1, 0, 1, 0, TILING_FLIP_X | TILING_FLIP_DIAGONAL };
+	world::store_handle kept;
+	stock::matrix4 model;
+
+	world::world_start ( game );
+
+	world::entity map = flats_map ( game, 0.0, 0.0, 0.0, "sheet.png", 1, 0.0f );
+
+	world::store_put ( game.data, kept, cells, 7 );
+	stock::bytes_copy ( world::world_write ( game, map, game.types.tile_map_2d ) + 8, &kept, 8 );
+	play::flats_gather ( game, stock::vector3d ( ), LATHE_LAYERS_ALL, items );
+
+	if ( !report.expect ( items.count ( ) == 1, "a turned tile is one card" ) )
+		return;
+
+	stock::bytes_copy ( &model, items [ 0 ].model, 64 );
+	report.expect ( model.columns [ 0 ].y == -1.0f && model.columns [ 1 ].x == 1.0f, "a tile turned a quarter clockwise has its picture's top at the right, as when the map is drawn flat" );
+
+}
+
 bool tests::flats_build ( check& report, flats_scene& scene, float thickness ) {
 
 	world::world& game = scene.game;
@@ -486,6 +511,7 @@ void tests::flats_tests ( suite& into ) {
 	into.add ( "flats_type_matches_the_sdk", flats_type_matches_the_sdk );
 	into.add ( "flats_slices_cut_a_cell_and_carve_relief", flats_slices_cut_a_cell_and_carve_relief );
 	into.add ( "flats_gather_lays_tiles_layers_and_relief", flats_gather_lays_tiles_layers_and_relief );
+	into.add ( "flats_turned_tiles_match_the_flat_view", flats_turned_tiles_match_the_flat_view );
 	into.add ( "flats_draw_in_depth_order_lit_and_shadowed", flats_draw_in_depth_order_lit_and_shadowed );
 	into.add ( "flats_thickness_shows_edge_on", flats_thickness_shows_edge_on );
 	into.add ( "flats_action_makes_a_flat", flats_action_makes_a_flat );

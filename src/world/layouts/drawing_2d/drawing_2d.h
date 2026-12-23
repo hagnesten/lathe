@@ -11,6 +11,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::light_2d_kind > [ ] = { "point", "global", "spot", "area", "sun" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::grid_2d_kind > [ ] = { "square", "diamond", "hex_rows", "hex_columns" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::object_2d_shape > [ ] = { "rectangle", "ellipse", "point", "polygon", "polyline", "tile", "text" };
 
 	template < >
@@ -75,7 +78,24 @@ namespace world {
 		ROWS_FIELD ( lathe::tile_map_2d, smooth ),
 		ROWS_FIELD ( lathe::tile_map_2d, solid ),
 		ROWS_FIELD ( lathe::tile_map_2d, spare, .spare = true ),
-		ROWS_FIELD ( lathe::tile_map_2d, layer )
+		ROWS_FIELD ( lathe::tile_map_2d, layer ),
+		ROWS_FIELD ( lathe::tile_map_2d, rules, .asset = TYPES_ASSET_TILES, .tip = "A .tiles file that says how tiles blend, move and collide" ),
+		ROWS_FIELD ( lathe::tile_map_2d, art, .tip = "The size a tile's picture is drawn at, in units; 0, 0 is the size of a cell" ),
+		ROWS_FIELD ( lathe::tile_map_2d, grid, .names = rows_names < lathe::grid_2d_kind > ( ), .tip = "Square cells, diamonds seen from a corner, or hexagons in rows or in columns" ),
+		ROWS_FIELD ( lathe::tile_map_2d, spare_end, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::lay_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::lay_2d, map ),
+		ROWS_FIELD ( lathe::lay_2d, x ),
+		ROWS_FIELD ( lathe::lay_2d, y ),
+		ROWS_FIELD ( lathe::lay_2d, tile ),
+		ROWS_FIELD ( lathe::lay_2d, width ),
+		ROWS_FIELD ( lathe::lay_2d, height ),
+		ROWS_FIELD ( lathe::lay_2d, spare, .spare = true )
 
 	};
 

@@ -3439,6 +3439,9 @@
     <Filter Include="src\play\latency">
       <UniqueIdentifier>{F22968C1-E19C-A897-D990-CC7BB64087C2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\laying">
+      <UniqueIdentifier>{2393AC3C-2DA0-D16B-1F20-F05B1776B5E5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\lineup">
       <UniqueIdentifier>{AE941E2D-1161-DE04-2024-1F28BA4BA2B9}</UniqueIdentifier>
     </Filter>
@@ -3657,6 +3660,9 @@
     </Filter>
     <Filter Include="src\play\telling">
       <UniqueIdentifier>{9FFACAA4-21D7-24A0-7A89-BEFF905764C3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\tilework">
+      <UniqueIdentifier>{598F0290-B278-CCE3-D927-F4A0CE0CB874}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\tiling">
       <UniqueIdentifier>{CA252460-8294-4A1A-386D-F901C2CF2797}</UniqueIdentifier>
@@ -5991,6 +5997,9 @@
     </Filter>
     <Filter Include="src\tests\tiled_tests">
       <UniqueIdentifier>{B22B4751-E805-1A30-93A6-AB4C4C280DDC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tilework_tests">
+      <UniqueIdentifier>{B69656F4-9630-0032-601B-0C532EE18834}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\tiling_tests">
       <UniqueIdentifier>{4E8BE276-90B6-FC30-3156-9900A8EDCFD3}</UniqueIdentifier>
@@ -10071,6 +10080,9 @@
     <ClCompile Include="src\play\latency\latency.cpp">
       <Filter>src\play\latency</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\laying\laying.cpp">
+      <Filter>src\play\laying</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\lineup\lineup.cpp">
       <Filter>src\play\lineup</Filter>
     </ClCompile>
@@ -10286,6 +10298,9 @@
     </ClCompile>
     <ClCompile Include="src\play\telling\telling.cpp">
       <Filter>src\play\telling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\tilework\tilework.cpp">
+      <Filter>src\play\tilework</Filter>
     </ClCompile>
     <ClCompile Include="src\play\tiling\tiling.cpp">
       <Filter>src\play\tiling</Filter>
@@ -12461,6 +12476,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp">
       <Filter>src\tests\tiled_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tilework_tests\tilework_tests.cpp">
+      <Filter>src\tests\tilework_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp">
       <Filter>src\tests\tiling_tests</Filter>
@@ -16664,6 +16682,9 @@
     <ClInclude Include="src\play\latency\latency.h">
       <Filter>src\play\latency</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\laying\laying.h">
+      <Filter>src\play\laying</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\lineup\lineup.h">
       <Filter>src\play\lineup</Filter>
     </ClInclude>
@@ -16879,6 +16900,9 @@
     </ClInclude>
     <ClInclude Include="src\play\telling\telling.h">
       <Filter>src\play\telling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\tilework\tilework.h">
+      <Filter>src\play\tilework</Filter>
     </ClInclude>
     <ClInclude Include="src\play\tiling\tiling.h">
       <Filter>src\play\tiling</Filter>
@@ -19102,6 +19126,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h">
       <Filter>src\tests\tiled_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tilework_tests\tilework_tests.h">
+      <Filter>src\tests\tilework_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h">
       <Filter>src\tests\tiling_tests</Filter>

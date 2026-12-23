@@ -1198,7 +1198,7 @@ void tests::tiled_cells_flip_and_keep_their_flips ( check& report ) {
 	frame.height = 100.0f;
 	frame.scale = 10.0f;
 	play::tiling_pictures ( game, one, placed, frame, drawn );
-	report.expect ( drawn.count ( ) == 4 && drawn [ 1 ].flip_x == false && drawn [ 1 ].flip_y == false && stock::abs ( drawn [ 1 ].angle - stock::half_pi_float ) < 1e-6f && drawn [ 0 ].angle == 0.0f, "the flipped cell draws turned a quarter, the others as they are" );
+	report.expect ( drawn.count ( ) == 4 && drawn [ 3 ].flip_x == false && drawn [ 3 ].flip_y == false && stock::abs ( drawn [ 3 ].angle - stock::half_pi_float ) < 1e-6f && drawn [ 0 ].angle == 0.0f && drawn [ 1 ].angle == 0.0f && drawn [ 2 ].angle == 0.0f, "the flipped cell, last in the bottom row, draws turned a quarter, the others as they are" );
 
 	uint32_t wider = 3;
 

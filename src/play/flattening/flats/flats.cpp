@@ -146,7 +146,9 @@ void play::flats_tiles ( const world::world& in, world::entity one, const world:
 	graphics::mesh_item base;
 	int32_t across = static_cast < int32_t > ( stock::min ( map.width, map.stored_width ) );
 	int32_t down = static_cast < int32_t > ( stock::min ( map.height, map.stored_height ) );
-	uint32_t kinds = stock::max ( map.columns, 1u ) * stock::max ( map.rows, 1u );
+	uint32_t kinds = map.columns * map.rows;
+	const tilework_rules* rules = tiling_rules ( map );
+	double seconds = rules ? drawing_seconds ( in, 0.0 ) : 0.0;
 	int32_t made = 0;
 
 	gpu::format_srgb_light ( map.color, base.color );
@@ -168,15 +170,18 @@ void play::flats_tiles ( const world::world& in, world::entity one, const world:
 				continue;
 
 			flat_card card;
+			double mx = 0.0;
+			double my = 0.0;
 
+			tiling_middle ( map, x, y, mx, my );
 			tiling_turn ( tiling_flip_at ( map, x, y ), card.flip_x, card.flip_y, card.quarter );
-			card.x = ( static_cast < float > ( x ) + 0.5f ) * map.cell [ 0 ];
-			card.y = ( static_cast < float > ( y ) + 0.5f ) * map.cell [ 1 ];
-			card.wide = map.cell [ 0 ];
-			card.high = map.cell [ 1 ];
-			card.index = tile - 1;
-			card.columns = stock::max ( map.columns, 1u );
-			card.rows = stock::max ( map.rows, 1u );
+			card.x = static_cast < float > ( mx );
+			card.y = static_cast < float > ( my ) + ( map.art [ 1 ] - map.cell [ 1 ] ) * 0.5f;
+			card.wide = map.art [ 0 ];
+			card.high = map.art [ 1 ];
+			card.index = ( ( rules ? tilework_shown ( *rules, tile, seconds ) : tile ) - 1 ) % kinds;
+			card.columns = map.columns;
+			card.rows = map.rows;
 			flats_layers ( placed, origin, card, flat, map.picture ? map.picture : "", relief, base, out );
 
 			if ( flat.thickness > 0.0f && base.depths.empty ( ) ) {
@@ -205,7 +210,7 @@ void play::flats_card ( const world::placed_transform& placed, const stock::vect
 
 	const float cosines [ 4 ] = { 1.0f, 0.0f, -1.0f, 0.0f };
 	const float sines [ 4 ] = { 0.0f, 1.0f, 0.0f, -1.0f };
-	int32_t turn = ( ( card.quarter % 4 ) + 4 ) % 4;
+	int32_t turn = ( 4 - card.quarter ) % 4;
 	stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
 	stock::vector3 upward = stock::rotate ( placed.rotation, { 0.0f, 1.0f, 0.0f } );
 	stock::vector3 front = stock::rotate ( placed.rotation, { 0.0f, 0.0f, 1.0f } );

@@ -44,6 +44,8 @@ namespace tests {
 
 	void flats_gather_lays_tiles_layers_and_relief ( check& report );
 
+	void flats_turned_tiles_match_the_flat_view ( check& report );
+
 	void flats_draw_in_depth_order_lit_and_shadowed ( check& report );
 
 	void flats_thickness_shows_edge_on ( check& report );

@@ -138,6 +138,8 @@ namespace play {
 
 	};
 
+	void play_systems ( world::schedule& plan, code::module_output& output, const world::type_registry& types );
+
 	bool play_start ( play_state& state, const world::world& authored, const stock::list < code::module_entry >& modules );
 
 	bool play_open ( play_state& state, const uint8_t* bytes, int32_t size, const stock::list < code::module_entry >& modules, bool fresh );

@@ -9,6 +9,7 @@
 #include "physics/dynamics/space/space.h"
 #include "play/forming/forming.h"
 #include "play/sharing/sharing.h"
+#include "play/tiling/tiling.h"
 #include "sdk/lathe/lathe.h"
 
 #define BODIES_SYSTEM "lathe_physics"
@@ -33,6 +34,13 @@
 #define BODIES_TILE_KEY 0x8000000000000000ull
 
 namespace play {
+
+	struct bodies_tile_hull {
+
+		const tiling_solid* like = nullptr;
+		int32_t hull = 0;
+
+	};
 
 	void bodies_add ( world::schedule& plan, const world::type_registry* types = nullptr );
 
@@ -71,6 +79,8 @@ namespace play {
 	bool bodies_ray ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out );
 
 	void bodies_tiles ( world::world& in, shared_space& of );
+
+	bool bodies_tile_shape ( const tiling_solid& solid, stock::vector3 scale, physics::space& into, stock::list < bodies_tile_hull >& hulls, physics::shape& out );
 
 	bool bodies_tile_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 

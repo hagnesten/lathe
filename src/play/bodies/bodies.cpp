@@ -613,29 +613,32 @@ void play::bodies_tiles ( world::world& in, shared_space& of ) {
 
 	} );
 
-	stock::list < tiling_rect > rects;
+	stock::list < tiling_solid > solids;
 
 	for ( world::entity one : maps ) {
 
+		stock::list < bodies_tile_hull > hulls;
 		tiling_map map;
 
 		if ( !tiling_read ( in, one, map ) || !map.solid )
 			continue;
 
-		tiling_solid_rects ( map, rects );
+		tiling_solids ( map, solids );
 
 		int32_t frame = enclosing_index ( in, of, enclosing_of ( in, one ) );
 		world::placed_transform placed = enclosing_place ( in, one );
-		stock::vector3 sizes = stock::abs ( placed.scale );
 
-		for ( int32_t i = 0; i < rects.count ( ); i++ ) {
+		for ( int32_t i = 0; i < solids.count ( ); i++ ) {
 
-			const tiling_rect& one_rect = rects [ i ];
+			const tiling_solid& solid = solids [ i ];
 			physics::body_definition made;
 			double wx = 0.0;
 			double wy = 0.0;
 
-			tiling_cell_center ( map, placed, one_rect.x + one_rect.width * 0.5, one_rect.y + one_rect.height * 0.5, wx, wy );
+			if ( !bodies_tile_shape ( solid, placed.scale, of.space, hulls, made.collider ) )
+				continue;
+
+			tiling_place ( placed, solid.x, solid.y, wx, wy );
 			made.key = BODIES_TILE_KEY | ( static_cast < uint64_t > ( one.index & 0x7FFFFFFFu ) << 32 ) | static_cast < uint64_t > ( static_cast < uint32_t > ( i ) );
 			made.kind = physics::body_kind::STATIC;
 			made.position = stock::rough ( stock::vector3d { wx, wy, 0.0 } );
@@ -643,8 +646,6 @@ void play::bodies_tiles ( world::world& in, shared_space& of ) {
 			made.locks = BODIES_PLANE;
 			made.frame = frame;
 			made.has_shape = true;
-			made.collider.kind = physics::shape_kind::BOX;
-			made.collider.half = { stock::max ( static_cast < float > ( one_rect.width ) * map.cell [ 0 ] * sizes.x * 0.5f, BODIES_SMALLEST ), stock::max ( static_cast < float > ( one_rect.height ) * map.cell [ 1 ] * sizes.y * 0.5f, BODIES_SMALLEST ), BODIES_FLAT_DEPTH };
 			made.collider.layer = map.layer;
 			surfacing_skin ( in, one, true, made.collider.skin );
 			physics::space_add_body ( of.space, made );
@@ -656,43 +657,80 @@ void play::bodies_tiles ( world::world& in, shared_space& of ) {
 
 }
 
+bool play::bodies_tile_shape ( const tiling_solid& solid, stock::vector3 scale, physics::space& into, stock::list < bodies_tile_hull >& hulls, physics::shape& out ) {
+
+	if ( solid.box ) {
+
+		out.kind = physics::shape_kind::BOX;
+		out.half = { stock::max ( stock::abs ( solid.corners [ 2 ].x * scale.x ), BODIES_SMALLEST ), stock::max ( stock::abs ( solid.corners [ 2 ].y * scale.y ), BODIES_SMALLEST ), BODIES_FLAT_DEPTH };
+
+		return true;
+
+	}
+
+	out.kind = physics::shape_kind::HULL;
+
+	for ( const bodies_tile_hull& kept : hulls ) {
+
+		if ( kept.like->count != solid.count || !stock::bytes_equal ( kept.like->corners, solid.corners, static_cast < int64_t > ( solid.count ) * sizeof ( stock::vector2 ) ) )
+			continue;
+
+		out.hull = kept.hull;
+
+		return true;
+
+	}
+
+	stock::vector3 points [ TILEWORK_CORNERS_MOST * 2 ];
+	stock::text why;
+
+	for ( int32_t c = 0; c < solid.count; c++ ) {
+
+		points [ c ] = { solid.corners [ c ].x * scale.x, solid.corners [ c ].y * scale.y, -BODIES_FLAT_DEPTH };
+		points [ solid.count + c ] = { points [ c ].x, points [ c ].y, BODIES_FLAT_DEPTH };
+
+	}
+
+	out.hull = physics::space_add_hull ( into, points, solid.count * 2, why );
+
+	if ( out.hull == SHAPES_NO_HULL )
+		return false;
+
+	hulls.push ( { &solid, out.hull } );
+
+	return true;
+
+}
+
 bool play::bodies_tile_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out ) {
 
 	tiling_map map;
-	stock::list < tiling_rect > rects;
+	stock::list < tiling_solid > solids;
 
 	if ( !tiling_read ( in, one, map ) || !map.solid )
 		return false;
 
-	tiling_solid_rects ( map, rects );
+	tiling_solids ( map, solids );
 
 	world::placed_transform placed = drawing_place ( in, one );
-	const double corners [ 4 ] [ 2 ] = { { 0.0, 0.0 }, { 1.0, 0.0 }, { 1.0, 1.0 }, { 0.0, 1.0 } };
 
-	for ( const tiling_rect& rect : rects ) {
+	for ( const tiling_solid& solid : solids ) {
 
-		stock::vector3d points [ 4 ];
+		stock::vector3d points [ TILEWORK_CORNERS_MOST ];
 
-		for ( int32_t c = 0; c < 4; c++ ) {
+		for ( int32_t c = 0; c < solid.count; c++ )
+			tiling_place ( placed, solid.x + solid.corners [ c ].x, solid.y + solid.corners [ c ].y, points [ c ].x, points [ c ].y );
 
-			double wx = 0.0;
-			double wy = 0.0;
-
-			tiling_cell_center ( map, placed, rect.x + corners [ c ] [ 0 ] * rect.width, rect.y + corners [ c ] [ 1 ] * rect.height, wx, wy );
-			points [ c ] = { wx, wy, 0.0 };
-
-		}
-
-		for ( int32_t c = 0; c < 4; c++ ) {
+		for ( int32_t c = 0; c < solid.count; c++ ) {
 
 			out.push ( points [ c ] );
-			out.push ( points [ ( c + 1 ) % 4 ] );
+			out.push ( points [ ( c + 1 ) % solid.count ] );
 
 		}
 
 	}
 
-	return !rects.empty ( );
+	return !solids.empty ( );
 
 }
 

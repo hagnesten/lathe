@@ -1050,6 +1050,7 @@ SOURCES = \
 	src/play/jointing/jointing.cpp \
 	src/play/keeping/keeping.cpp \
 	src/play/latency/latency.cpp \
+	src/play/laying/laying.cpp \
 	src/play/lineup/lineup.cpp \
 	src/play/livening/livening.cpp \
 	src/play/logging/logging.cpp \
@@ -1122,6 +1123,7 @@ SOURCES = \
 	src/play/taking/taking.cpp \
 	src/play/taping/taping.cpp \
 	src/play/telling/telling.cpp \
+	src/play/tilework/tilework.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
 	src/play/tones/tones.cpp \
@@ -1847,6 +1849,7 @@ SOURCES = \
 	src/tests/tiff_tests/tiff_tests.cpp \
 	src/tests/tiled_films_tests/tiled_films_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
+	src/tests/tilework_tests/tilework_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
 	src/tests/toning_tests/toning_tests.cpp \
@@ -3263,6 +3266,7 @@ HEADERS = \
 	src/play/jointing/jointing.h \
 	src/play/keeping/keeping.h \
 	src/play/latency/latency.h \
+	src/play/laying/laying.h \
 	src/play/lineup/lineup.h \
 	src/play/livening/livening.h \
 	src/play/logging/logging.h \
@@ -3335,6 +3339,7 @@ HEADERS = \
 	src/play/taking/taking.h \
 	src/play/taping/taping.h \
 	src/play/telling/telling.h \
+	src/play/tilework/tilework.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
 	src/play/tones/tones.h \
@@ -4076,6 +4081,7 @@ HEADERS = \
 	src/tests/tiff_tests/tiff_tests.h \
 	src/tests/tiled_films_tests/tiled_films_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
+	src/tests/tilework_tests/tilework_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \
 	src/tests/toning_tests/toning_tests.h \

@@ -18,6 +18,7 @@ namespace tests {
 	void generator_reads_rays_as_physics_reads ( check& report );
 
 	void generator_gives_systems_random_numbers ( check& report );
+	void generator_reads_tiles_with_their_places ( check& report );
 
 	void generator_model_reports_mistakes ( check& report );
 

@@ -93,6 +93,7 @@ namespace code {
 		TAGS,
 		KEPT,
 		RANDOM,
+		TILES,
 		UI
 
 	};

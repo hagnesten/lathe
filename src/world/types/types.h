@@ -23,6 +23,7 @@
 #define TYPES_ASSET_TAKE 14
 #define TYPES_ASSET_TABLE 15
 #define TYPES_ASSET_DATA 16
+#define TYPES_ASSET_TILES 17
 #define TYPES_ASSET_FILM 20
 #define TYPES_ASSET_CODE 22
 #define TYPES_ASSET_KINDS 23
@@ -62,7 +63,8 @@
 #define TYPES_PARTICLES_ADD 1u
 #define TYPES_PARTICLES_MOST 4096
 #define TYPES_SPRITE_SHEET_MOST 256u
-#define TYPES_TILE_MAP_2D_SIZE 64
+#define TYPES_TILE_MAP_2D_SIZE 88
+#define TYPES_LAY_2D_SIZE 32
 #define TYPES_LIGHT_2D_POINT 0u
 #define TYPES_LIGHT_2D_GLOBAL 1u
 #define TYPES_TILE_MAP_SIDE_MOST 4096u
@@ -363,6 +365,7 @@ namespace world {
 		int32_t sprite_2d = TYPES_NONE;
 		int32_t flipbook = TYPES_NONE;
 		int32_t tile_map_2d = TYPES_NONE;
+		int32_t lay_2d = TYPES_NONE;
 		int32_t light_2d = TYPES_NONE;
 		int32_t object_2d = TYPES_NONE;
 		int32_t nav_mesh_3d = TYPES_NONE;

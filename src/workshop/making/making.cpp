@@ -299,6 +299,42 @@ bool workshop::making_relative ( const stock::text& root, const stock::text& pat
 
 }
 
+bool workshop::making_file ( action_context& at, const char* path, const char* ending, const char* letters, stock::text& relative, stock::text& full, action_result& out ) {
+
+	stock::text root = browsing_root ( *at.game );
+
+	if ( !making_relative ( root, stock::text ( path ), relative ) || !relative.ends ( ending ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "the path must end in " ).add ( ending ).add ( " and be inside the game's folder, " ).add ( root ).get ( ) );
+
+		return false;
+
+	}
+
+	full = stock::path_normalize ( stock::path_join ( root, relative ) );
+
+	if ( os::file_exists ( full ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( relative ).add ( " exists already; choose it in the inspector instead" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( os::file_replace ( full, letters, stock::length ( letters ) ) != os::file_error::NONE ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( full ).get ( ) );
+
+		return false;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "wrote " ).add ( relative ).get ( ) );
+
+	return true;
+
+}
+
 bool workshop::making_model ( action_context& at, const action_values& given, action_result& out ) {
 
 	const char* path = given.get ( "path" );

@@ -538,6 +538,15 @@ namespace lathe {
 
 	};
 
+	enum grid_2d_kind : uint32_t {
+
+		GRID_2D_SQUARE = 0,
+		GRID_2D_DIAMOND = 1,
+		GRID_2D_HEX_ROWS = 2,
+		GRID_2D_HEX_COLUMNS = 3
+
+	};
+
 	enum light_2d_kind : uint32_t {
 
 		LIGHT_2D_POINT = 0,
@@ -683,6 +692,22 @@ namespace lathe {
 		bool solid = false;
 		bool spare [ 2 ] = { };
 		uint32_t layer = 0;
+		text rules;
+		vector2 art;
+		uint32_t grid = GRID_2D_SQUARE;
+		uint32_t spare_end = 0;
+
+	};
+
+	struct lay_2d {
+
+		entity map;
+		int32_t x = 0;
+		int32_t y = 0;
+		uint32_t tile = 0;
+		uint32_t width = 1;
+		uint32_t height = 1;
+		uint32_t spare = 0;
 
 	};
 

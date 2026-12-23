@@ -606,15 +606,17 @@ void workshop::views_scene_map_bounds ( const shell& made, const world::world& i
 	if ( !play::tiling_read ( in, one, map ) || map.width == 0 || map.height == 0 )
 		return;
 
-	const double corners [ 4 ] [ 2 ] = { { 0.0, 0.0 }, { 1.0, 0.0 }, { 1.0, 1.0 }, { 0.0, 1.0 } };
 	float points [ 4 ] [ 2 ] = { };
+	play::tiling_solid whole;
+
+	play::tiling_bounds ( map, whole );
 
 	for ( int32_t c = 0; c < 4; c++ ) {
 
 		double wx = 0.0;
 		double wy = 0.0;
 
-		play::tiling_cell_center ( map, placed, corners [ c ] [ 0 ] * map.width, corners [ c ] [ 1 ] * map.height, wx, wy );
+		play::tiling_place ( placed, whole.x + whole.corners [ c ].x, whole.y + whole.corners [ c ].y, wx, wy );
 		views_scene_to_screen ( made.scene.camera, x, y, width, height, wx, wy, points [ c ] [ 0 ], points [ c ] [ 1 ] );
 
 	}

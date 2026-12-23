@@ -8,6 +8,7 @@
 #include "play/roping/roping.h"
 #include "play/forming/forming.h"
 #include "play/surfacing/surfacing.h"
+#include "play/tilework/tilework.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -115,6 +116,9 @@ bool play::sharing_stale ( const world::world& in, const shared_space& of ) {
 	if ( ( !of.flat || of.projected ) && of.shaped != forming_version ( ) )
 		return true;
 
+	if ( of.flat && of.ruled != tilework_version ( ) )
+		return true;
+
 	for ( int32_t type : of.watched )
 		if ( world::stamps_open ( in.stamps, type, of.seen ) )
 			return true;
@@ -141,13 +145,14 @@ void play::sharing_refresh ( world::world& in, shared_space& of ) {
 
 	uint64_t seen = in.stamps.settled.load ( );
 	uint32_t shaped = forming_version ( );
+	uint32_t ruled = tilework_version ( );
 	bool whole = in.smooth || ( of.flat && flatten_find ( in ).valid ( ) );
 
 	if ( of.projected ) {
 
 		sharing_project ( in, of );
 
-	} else if ( whole || of.whole || !of.built || !sharing_scan ( in, of ) || !sharing_follow ( in, of ) ) {
+	} else if ( whole || of.whole || !of.built || ( of.flat && of.ruled != ruled ) || !sharing_scan ( in, of ) || !sharing_follow ( in, of ) ) {
 
 		of.whole = whole;
 		sharing_rebuild ( in, of );
@@ -164,6 +169,7 @@ void play::sharing_refresh ( world::world& in, shared_space& of ) {
 	of.built = true;
 	of.seen = seen;
 	of.shaped = shaped;
+	of.ruled = ruled;
 	of.tick = in.tick;
 	of.smooth = in.smooth;
 	of.blend = in.smooth ? in.smooth->blend : 1.0f;
@@ -409,7 +415,8 @@ uint64_t play::sharing_tiles ( const world::world& in, world::entity map ) {
 
 	world::placed_transform placed = enclosing_place ( in, map );
 	const float size [ 2 ] = { read.cell [ 0 ], read.cell [ 1 ] };
-	const uint32_t facts [ 5 ] = { read.width, read.height, read.stored_width, read.stored_height, read.layer };
+	const uint32_t facts [ 6 ] = { read.width, read.height, read.stored_width, read.stored_height, read.layer, read.grid };
+	int64_t count = static_cast < int64_t > ( read.stored_width ) * read.stored_height;
 	uint64_t skin = surfacing_hash ( in, map, true );
 	uint64_t hash = stock::hash_bytes ( &placed, sizeof ( placed ), 1 );
 
@@ -417,7 +424,15 @@ uint64_t play::sharing_tiles ( const world::world& in, world::entity map ) {
 	hash = stock::hash_bytes ( size, sizeof ( size ), hash );
 	hash = stock::hash_bytes ( facts, sizeof ( facts ), hash );
 
-	return stock::hash_bytes ( read.cells, static_cast < int64_t > ( read.stored_width ) * read.stored_height * 2, hash );
+	hash = stock::hash_bytes ( read.cells, count * 2, hash );
+
+	if ( read.flips )
+		hash = stock::hash_bytes ( read.flips, count, hash );
+
+	if ( const tilework_file* rules = tilework_find ( read.rules ) )
+		hash = stock::hash_bytes ( &rules->hash, 8, hash );
+
+	return hash;
 
 }
 

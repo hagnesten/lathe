@@ -1,5 +1,6 @@
 #include "workshop/tiles/tiles.h"
 #include "workshop/journal/journal.h"
+#include "workshop/making/making.h"
 #include "play/tiling/tiling.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
@@ -38,6 +39,18 @@ void workshop::tiles_register ( action_registry& registry ) {
 				{ .name = "x", .kind = argument_kind::WHOLE, .tip = "The column to start from", .required = true },
 				{ .name = "y", .kind = argument_kind::WHOLE, .tip = "The row to start from", .required = true },
 				tile
+			}
+		},
+		{
+			.name = "tiles_rules",
+			.title = "Make tile rules",
+			.description = "Writes a new .tiles file, which says how tiles blend, move and collide, and has a tile map use it.",
+			.keywords = "tile tilemap rule autotile blend animated collision file new",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = tiles_rules,
+			.arguments = {
+				map,
+				{ .name = "path", .tip = "The .tiles file to write in the game's folder, relative to it; it must not exist yet", .required = true }
 			}
 		},
 		{
@@ -162,10 +175,7 @@ bool workshop::tiles_paint ( action_context& at, const action_values& given, act
 
 	stock::text before = journal_capture ( *at.doc->in, one, at.doc->in->types.tile_map_2d );
 
-	for ( int64_t row = y; row < y + high; row++ )
-		for ( int64_t column = x; column < x + wide; column++ )
-			play::tiling_set ( *at.doc->in, one, static_cast < int32_t > ( column ), static_cast < int32_t > ( row ), static_cast < uint32_t > ( tile ) );
-
+	play::tiling_lay ( *at.doc->in, one, static_cast < int32_t > ( x ), static_cast < int32_t > ( y ), static_cast < uint32_t > ( wide ), static_cast < uint32_t > ( high ), static_cast < uint32_t > ( tile ) );
 	journal_record ( *at.doc, id, at.doc->in->types.tile_map_2d, before, "Paint tiles" );
 	out.message = stock::writer ( ).add ( tile == 0 ? "erased " : "painted " ).number ( wide * high ).add ( wide * high == 1 ? " cell" : " cells" ).take ( );
 
@@ -210,6 +220,21 @@ bool workshop::tiles_fill ( action_context& at, const action_values& given, acti
 	out.message = stock::writer ( ).add ( "filled " ).number ( count ).add ( count == 1 ? " cell" : " cells" ).take ( );
 
 	return true;
+
+}
+
+bool workshop::tiles_rules ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = 0;
+	stock::text relative;
+	stock::text full;
+
+	if ( !tiles_map ( at, given, out, id ).valid ( ) || !making_file ( at, given.get ( "path" ), ".tiles", "lathe tiles 1\n", relative, full, out ) )
+		return false;
+
+	play::tilework_forget ( full );
+
+	return journal_set ( *at.doc, id, "tile_map_2d.rules", actions_quoted ( relative ).get ( ) );
 
 }
 
@@ -265,15 +290,21 @@ int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, 
 	if ( !play::tiling_read ( in, one, map ) )
 		return 0;
 
+	const play::tilework_rules* rules = play::tiling_rules ( map );
 	uint32_t target = play::tiling_at ( map, x, y );
+	int32_t blend = rules ? play::tilework_of ( *rules, target ).blend : TILEWORK_NONE;
+	bool laid = rules && blend != TILEWORK_NONE && play::tilework_of ( *rules, value ).blend == blend;
 	stock::list < int32_t > waiting;
 	stock::list < uint8_t > seen;
 	int32_t wide = static_cast < int32_t > ( map.width );
 	int32_t high = static_cast < int32_t > ( map.height );
 	int32_t count = 0;
-	const int32_t steps [ 4 ] [ 2 ] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+	int32_t low_x = x;
+	int32_t low_y = y;
+	int32_t high_x = x;
+	int32_t high_y = y;
 
-	if ( target == value || x < 0 || y < 0 || x >= wide || y >= high )
+	if ( target == value || laid || x < 0 || y < 0 || x >= wide || y >= high )
 		return 0;
 
 	seen.fill ( wide * high, 0 );
@@ -289,14 +320,26 @@ int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, 
 		waiting.pop ( );
 		play::tiling_set ( in, one, cx, cy, value );
 		count++;
+		low_x = stock::min ( low_x, cx );
+		low_y = stock::min ( low_y, cy );
+		high_x = stock::max ( high_x, cx );
+		high_y = stock::max ( high_y, cy );
 		play::tiling_read ( in, one, map );
 
-		for ( int32_t s = 0; s < 4; s++ ) {
+		for ( int32_t s = 0; s < TILEWORK_ROWS * TILEWORK_ACROSS_MOST; s++ ) {
 
-			int32_t nx = cx + steps [ s ] [ 0 ];
-			int32_t ny = cy + steps [ s ] [ 1 ];
+			int32_t row = s / TILEWORK_ACROSS_MOST;
+			int32_t column = s % TILEWORK_ACROSS_MOST;
+			int32_t nx = cx;
+			int32_t ny = cy;
+			bool corner = row != 1 && column != 1 && !play::tiling_hex ( map );
 
-			if ( nx < 0 || ny < 0 || nx >= wide || ny >= high || seen [ ny * wide + nx ] || play::tiling_at ( map, nx, ny ) != target )
+			if ( corner || !play::tiling_neighbor ( map, row, column, nx, ny ) || nx < 0 || ny < 0 || nx >= wide || ny >= high || seen [ ny * wide + nx ] )
+				continue;
+
+			uint32_t held = play::tiling_at ( map, nx, ny );
+
+			if ( held != target && ( blend == TILEWORK_NONE || play::tilework_of ( *rules, held ).blend != blend ) )
 				continue;
 
 			seen [ ny * wide + nx ] = 1;
@@ -305,6 +348,8 @@ int32_t workshop::tiles_flood ( world::world& in, world::entity one, int32_t x, 
 		}
 
 	}
+
+	play::tiling_refit ( in, one, low_x, low_y, high_x + 1, high_y + 1 );
 
 	return count;
 
@@ -325,6 +370,8 @@ int32_t workshop::tiles_line ( world::world& in, world::entity one, int32_t from
 			count++;
 
 	}
+
+	play::tiling_refit ( in, one, stock::min ( from_x, to_x ), stock::min ( from_y, to_y ), stock::max ( from_x, to_x ) + 1, stock::max ( from_y, to_y ) + 1 );
 
 	return count;
 

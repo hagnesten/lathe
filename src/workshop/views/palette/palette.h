@@ -10,6 +10,7 @@
 #define PALETTE_PADDING 6.0f
 #define PALETTE_ACROSS_MOST 8
 #define PALETTE_SHOWN_MOST 128
+#define PALETTE_WARN_WIDTH 420.0f
 
 namespace workshop {
 
@@ -38,6 +39,10 @@ namespace workshop {
 	bool views_palette_cell ( const shell& made, const world::world& in, world::entity one, float x, float y, float width, float height, float px, float py, int32_t& cx, int32_t& cy );
 
 	void views_palette_draw ( shell& made, const world::world& in, graphics::canvas& paint, float x, float y, float width, float height );
+
+	stock::text views_palette_problem ( const play::tiling_map& map );
+
+	void views_palette_warn ( const shell& made, const play::tiling_map& map, const palette_layout& layout, graphics::canvas& paint, float x, float y, float width, float height );
 
 	void views_palette_outline ( const shell& made, const play::tiling_map& map, const world::placed_transform& placed, int32_t cx, int32_t cy, graphics::canvas& paint, float x, float y, float width, float height, const float* color );
 

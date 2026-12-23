@@ -19,6 +19,8 @@ namespace workshop {
 
 	bool tiles_fill ( action_context& at, const action_values& given, action_result& out );
 
+	bool tiles_rules ( action_context& at, const action_values& given, action_result& out );
+
 	bool tiles_pick ( action_context& at, const action_values& given, action_result& out );
 
 	bool tiles_tool_paint ( action_context& at, const action_values& given, action_result& out );

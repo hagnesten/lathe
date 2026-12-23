@@ -477,6 +477,7 @@
 #include "tests/tiff_tests/tiff_tests.h"
 #include "tests/tiled_tests/tiled_tests.h"
 #include "tests/tiled_films_tests/tiled_films_tests.h"
+#include "tests/tilework_tests/tilework_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/timing_tests/timing_tests.h"
 #include "tests/toning_tests/toning_tests.h"
@@ -1010,6 +1011,7 @@ void tests::areas_add ( suite& into ) {
 	tiff_tests ( into );
 	tiled_tests ( into );
 	tiled_films_tests ( into );
+	tilework_tests ( into );
 	tiling_tests ( into );
 	timing_tests ( into );
 	toning_tests ( into );

@@ -115,6 +115,9 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.control_phone = module_control_phone;
 	host.calls.fill = module_fill;
 	host.calls.filled = module_filled;
+	host.calls.tile_at = module_tile_at;
+	host.calls.tile_cell = module_tile_cell;
+	host.calls.tile_middle = module_tile_middle;
 
 }
 
@@ -1029,6 +1032,33 @@ bool code::module_ray_cast_parts ( lathe::context* at, const lathe::part_ray* ra
 	*out = lathe::part_hit ( );
 
 	return ray->seen && output->parts_seen ? output->parts_seen ( output->rewinder, *bridge->system->in, *ray, *out ) : output->parts ( *bridge->system->in, *ray, *out );
+
+}
+
+uint32_t code::module_tile_at ( lathe::context* at, const lathe::entity* map, int32_t x, int32_t y ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+
+	return bridge && output && output->tile_at ? output->tile_at ( *bridge->system->in, module_entity ( *map ), x, y ) : 0u;
+
+}
+
+bool code::module_tile_cell ( lathe::context* at, const lathe::entity* map, const float* point, int32_t* cell ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+
+	return bridge && output && output->tile_cell && output->tile_cell ( *bridge->system->in, module_entity ( *map ), point, cell );
+
+}
+
+bool code::module_tile_middle ( lathe::context* at, const lathe::entity* map, int32_t x, int32_t y, float* point ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+
+	return bridge && output && output->tile_middle && output->tile_middle ( *bridge->system->in, module_entity ( *map ), x, y, point );
 
 }
 

@@ -9,9 +9,11 @@
 #include "play/probing/probing.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
+#include "play/laying/laying.h"
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
 #include "play/saving/saving.h"
+#include "play/tilework/tilework.h"
 #include "play/watching/watching.h"
 #include "play/interface/interface.h"
 #include "os/time/clock/clock.h"
@@ -34,6 +36,25 @@ play::play_state::~play_state ( ) {
 
 	play_stop ( *this );
 	workers.stop ( );
+
+}
+
+void play::play_systems ( world::schedule& plan, code::module_output& output, const world::type_registry& types ) {
+
+	drawing_add ( plan, &output );
+	handover_add ( plan, &types );
+	bodies_add ( plan, &types );
+	moving_add ( plan, &types );
+	following_add ( plan );
+	flatten_add ( plan, &types );
+	laying_add ( plan, &types );
+	navigating_add ( plan, &types );
+	output.parts = hitting_parts;
+	output.probe = probing_run;
+	output.probe_many = probing_many;
+	output.tile_at = laying_tile_at;
+	output.tile_cell = laying_tile_cell;
+	output.tile_middle = laying_tile_middle;
 
 }
 
@@ -82,7 +103,12 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	}
 
-	drawing_add ( state.plan, &state.host.output );
+	state.host.output.desk = &state;
+	state.host.output.web_ask = asking_hear;
+	state.host.output.recorder = &state;
+	state.host.output.mark = recording_mark;
+	state.host.output.teller = &state.telling;
+	state.host.output.report = telling_hear;
 	hearing_add ( state.plan, &state.hearing );
 	screening_add ( state.plan, &state.films );
 	state.host.output.lineup = &state.lineup;
@@ -102,13 +128,6 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.keeping.heard = &state.hearing;
 	hearing_start ( state.hearing, state.aloud );
 	state.films.root = state.hearing.root;
-	handover_add ( state.plan, &state.in->types );
-	bodies_add ( state.plan, &state.in->types );
-	moving_add ( state.plan, &state.in->types );
-	following_add ( state.plan );
-	flatten_add ( state.plan, &state.in->types );
-	navigating_add ( state.plan, &state.in->types );
-	state.host.output.parts = hitting_parts;
 	state.host.output.desk = &state;
 	state.host.output.web_ask = asking_hear;
 	state.host.output.save_ask = storing_hear;
@@ -127,8 +146,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.mark = recording_mark;
 	state.host.output.teller = &state.telling;
 	state.host.output.report = telling_hear;
-	state.host.output.probe = probing_run;
-	state.host.output.probe_many = probing_many;
+	play_systems ( state.plan, state.host.output, state.in->types );
 	timing_apply ( state.time, state.plan );
 	content::holding_grace ( static_cast < int64_t > ( state.time.keep * 1.0e9 ) );
 
@@ -940,6 +958,7 @@ void play::play_stop ( play_state& state ) {
 	prelude_stop ( state.prelude );
 	gripping_start ( state.gripping );
 	state.handling = handling_state ( );
+	tilework_close ( );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	jobs::crew_release ( state.crew );

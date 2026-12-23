@@ -103,6 +103,10 @@ namespace lathe {
 		void ( *fill ) ( context* at, entity which, int32_t type, int32_t field_offset, const void* bytes, int32_t size ) = nullptr;
 		const void* ( *filled ) ( context* at, uint32_t slot, uint32_t generation, int32_t* size ) = nullptr;
 
+		uint32_t ( *tile_at ) ( context* at, const entity* map, int32_t x, int32_t y ) = nullptr;
+		bool ( *tile_cell ) ( context* at, const entity* map, const float* point, int32_t* cell ) = nullptr;
+		bool ( *tile_middle ) ( context* at, const entity* map, int32_t x, int32_t y, float* point ) = nullptr;
+
 	};
 
 }

@@ -125,6 +125,7 @@ namespace play {
 		stock::list < int32_t > free_hulls;
 		stock::list < int32_t > free_meshes;
 		uint32_t shaped = 0;
+		uint32_t ruled = 0;
 		stock::list < int32_t > where;
 		stock::list < world::entity > holders;
 		stock::list < shared_table > tables;

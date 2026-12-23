@@ -356,11 +356,49 @@ void tests::generator_gives_systems_random_numbers ( check& report ) {
 
 }
 
+void tests::generator_reads_tiles_with_their_places ( check& report ) {
+
+	code::model made;
+	code::problems problems;
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void step_on ( lathe::query < lathe::position&, const mover& > things, lathe::tiles ground, lathe::emit < lathe::lay_2d > lays ) { }\n"
+		"}\n";
+
+	if ( !report.expect ( generator_build ( generator_header ( ), code, made, problems ) && problems.errors == 0 && made.systems.count ( ) == 1, "a system may take lathe::tiles and lay tiles with an event" ) )
+		return;
+
+	const code::model_system& one = made.systems [ 0 ];
+	const char* needed [ 3 ] = { "lathe::tile_map_2d", "lathe::position", "lathe::scale_2d" };
+	bool reads [ 3 ] = { };
+	bool writes = false;
+
+	for ( const code::model_term& term : one.parameters [ 1 ].terms ) {
+
+		for ( int32_t i = 0; i < 3; i++ )
+			reads [ i ] = reads [ i ] || term.type == code::model_find_type ( made, stock::text ( needed [ i ] ), stock::text ( ) );
+
+		writes = writes || term.write;
+
+	}
+
+	report.expect ( one.parameters [ 1 ].kind == code::parameter_kind::TILES && reads [ 0 ] && reads [ 1 ] && reads [ 2 ] && !writes, "and so reads, never writes, the maps and the transforms that place them" );
+
+	stock::writer glue;
+
+	code::emit_glue ( made, 0, glue );
+	report.expect ( stock::text ( glue.get ( ) ).find ( "part_1.at = &at;" ) >= 0, "the glue hands the tiles the system's context" );
+
+}
+
 void tests::generator_tests ( suite& into ) {
 
 	into.add ( "generator_model_reads_a_module", generator_model_reads_a_module );
 	into.add ( "generator_reads_rays_as_physics_reads", generator_reads_rays_as_physics_reads );
 	into.add ( "generator_gives_systems_random_numbers", generator_gives_systems_random_numbers );
+	into.add ( "generator_reads_tiles_with_their_places", generator_reads_tiles_with_their_places );
 	into.add ( "generator_model_reports_mistakes", generator_model_reports_mistakes );
 	into.add ( "generator_suggests_close_names", generator_suggests_close_names );
 	into.add ( "generator_emits_registration_and_glue", generator_emits_registration_and_glue );

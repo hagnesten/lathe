@@ -6,6 +6,7 @@
 #include "workshop/naming/naming.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/input/input.h"
+#include "fonts/text/layout/layout.h"
 #include "play/drawing/drawing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -116,6 +117,8 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 	if ( made.scene.brush.tool != BRUSHES_NONE && in_view && !on_palette && views_palette_cell ( made, in, one, x, y, width, height, px, py, cx, cy ) )
 		views_palette_outline ( made, map, placed, cx, cy, paint, x, y, width, height, gui::style_color ( made.look, made.scene.brush.tool == BRUSHES_ERASE ? gui::tone::TEXT : gui::tone::ACCENT ) );
 
+	views_palette_warn ( made, map, layout, paint, x, y, width, height );
+
 	if ( !layout.shown )
 		return;
 
@@ -151,23 +154,69 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 
 }
 
+stock::text workshop::views_palette_problem ( const play::tiling_map& map ) {
+
+	const play::tilework_file* file = play::tilework_find ( map.rules );
+
+	if ( !file || file->problem.empty ( ) )
+		return stock::text ( );
+
+	return stock::writer ( ).add ( map.rules ).add ( " is not used: " ).add ( file->problem ).take ( );
+
+}
+
+void workshop::views_palette_warn ( const shell& made, const play::tiling_map& map, const palette_layout& layout, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	stock::text problem = views_palette_problem ( map );
+
+	if ( problem.empty ( ) || !made.font )
+		return;
+
+	fonts::text_layout laid;
+	fonts::text_style style;
+	float space = made.look.space;
+
+	style.size = made.look.text;
+	style.wrap = stock::min ( PALETTE_WARN_WIDTH, width - space * 2.0f - PALETTE_PADDING * 2.0f );
+
+	if ( style.wrap <= 0.0f )
+		return;
+
+	fonts::layout_text ( *made.font, problem.get ( ), problem.size ( ), style, laid );
+
+	float wide = stock::ceil ( laid.width ) + PALETTE_PADDING * 2.0f;
+	float tall = stock::ceil ( laid.height ) + PALETTE_PADDING * 2.0f;
+	float left = stock::round ( x + space );
+	float top = stock::round ( ( layout.shown ? layout.y : y + height ) - space - tall );
+
+	graphics::canvas_rounded ( paint, left, top, wide, tall, made.look.radius, gui::style_color ( made.look, gui::tone::RAISED ) );
+	graphics::canvas_frame ( paint, left, top, wide, tall, made.look.radius, 1.0f, gui::style_color ( made.look, gui::tone::BORDER ) );
+	graphics::canvas_text ( paint, *made.font, made.ui.face, style.size, laid, left + PALETTE_PADDING, top + PALETTE_PADDING, gui::style_color ( made.look, gui::tone::TEXT ) );
+
+}
+
 void workshop::views_palette_outline ( const shell& made, const play::tiling_map& map, const world::placed_transform& placed, int32_t cx, int32_t cy, graphics::canvas& paint, float x, float y, float width, float height, const float* color ) {
 
-	const double corners [ 4 ] [ 2 ] = { { 0.0, 0.0 }, { 1.0, 0.0 }, { 1.0, 1.0 }, { 0.0, 1.0 } };
-	float points [ 4 ] [ 2 ] = { };
+	stock::vector2 corners [ TILEWORK_CORNERS_MOST ];
+	float points [ TILEWORK_CORNERS_MOST ] [ 2 ] = { };
+	int32_t count = play::tiling_outline ( map, 1, 1, corners );
+	double lx = 0.0;
+	double ly = 0.0;
 
-	for ( int32_t c = 0; c < 4; c++ ) {
+	play::tiling_middle ( map, cx, cy, lx, ly );
+
+	for ( int32_t c = 0; c < count; c++ ) {
 
 		double wx = 0.0;
 		double wy = 0.0;
 
-		play::tiling_cell_center ( map, placed, static_cast < double > ( cx ) + corners [ c ] [ 0 ], static_cast < double > ( cy ) + corners [ c ] [ 1 ], wx, wy );
+		play::tiling_place ( placed, lx + corners [ c ].x, ly + corners [ c ].y, wx, wy );
 		views_scene_to_screen ( made.scene.camera, x, y, width, height, wx, wy, points [ c ] [ 0 ], points [ c ] [ 1 ] );
 
 	}
 
-	for ( int32_t c = 0; c < 4; c++ )
-		graphics::canvas_line ( paint, points [ c ] [ 0 ], points [ c ] [ 1 ], points [ ( c + 1 ) % 4 ] [ 0 ], points [ ( c + 1 ) % 4 ] [ 1 ], 2.0f, color );
+	for ( int32_t c = 0; c < count; c++ )
+		graphics::canvas_line ( paint, points [ c ] [ 0 ], points [ c ] [ 1 ], points [ ( c + 1 ) % count ] [ 0 ], points [ ( c + 1 ) % count ] [ 1 ], 2.0f, color );
 
 }
 
