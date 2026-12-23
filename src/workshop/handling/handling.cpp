@@ -160,18 +160,62 @@ workshop::handle_part workshop::handling_sides_hit ( const handle_view& view, co
 
 }
 
+bool workshop::handling_sides_faces ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, handle_part part, handle_part across ) {
+
+	double at [ 3 ] = { };
+	double other [ 3 ] = { };
+	double facing = 0.0;
+
+	handling_face ( placed, box, part, at );
+	handling_face ( placed, box, across, other );
+
+	for ( int32_t a = 0; a < 3; a++ )
+		facing += ( at [ a ] - other [ a ] ) * ( view.eye [ a ] - at [ a ] );
+
+	return facing > 0.0;
+
+}
+
+float workshop::handling_sides_knob ( const handle_view& view, const world::placed_transform& placed, const handle_box& box ) {
+
+	const handle_part parts [ 3 ] [ 2 ] = { { handle_part::X, handle_part::X_BACK }, { handle_part::Y, handle_part::Y_BACK }, { handle_part::Z, handle_part::Z_BACK } };
+	float longest = 0.0f;
+
+	for ( int32_t a = 0; a < 3; a++ ) {
+
+		double at [ 2 ] [ 3 ] = { };
+		float sx [ 2 ] = { };
+		float sy [ 2 ] = { };
+
+		handling_face ( placed, box, parts [ a ] [ 0 ], at [ 0 ] );
+		handling_face ( placed, box, parts [ a ] [ 1 ], at [ 1 ] );
+
+		if ( !handling_screen ( view, at [ 0 ], sx [ 0 ], sy [ 0 ] ) || !handling_screen ( view, at [ 1 ], sx [ 1 ], sy [ 1 ] ) )
+			return HANDLING_SIDE_KNOB;
+
+		longest = stock::max ( longest, stock::sqrt ( ( sx [ 1 ] - sx [ 0 ] ) * ( sx [ 1 ] - sx [ 0 ] ) + ( sy [ 1 ] - sy [ 0 ] ) * ( sy [ 1 ] - sy [ 0 ] ) ) );
+
+	}
+
+	return stock::clamp ( longest * HANDLING_SIDE_PART, HANDLING_SIDE_LEAST, HANDLING_SIDE_KNOB );
+
+}
+
 void workshop::handling_sides_draw ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, handle_part hot, stock::list < graphics::mesh_item >& items ) {
 
 	const handle_part parts [ 6 ] = { handle_part::X, handle_part::Y, handle_part::Z, handle_part::X_BACK, handle_part::Y_BACK, handle_part::Z_BACK };
+	float knob = handling_sides_knob ( view, placed, box ) / HANDLING_ARM;
 
-	for ( handle_part part : parts ) {
+	for ( int32_t i = 0; i < 6; i++ ) {
 
+		handle_part part = parts [ i ];
+		bool shown = part == hot || handling_sides_faces ( view, placed, box, part, parts [ ( i + 3 ) % 6 ] );
 		double at [ 3 ] = { };
 		float color [ 4 ] = { };
 
 		handling_face ( placed, box, part, at );
-		handling_color ( part, hot, 1.0f, color );
-		handling_block ( view.eye, at, placed.rotation, handling_arm ( view, at ) * HANDLING_KNOB, color, graphics::solid::CUBE, items );
+		handling_color ( part, hot, shown ? 1.0f : HANDLING_SIDE_BEHIND, color );
+		handling_block ( view.eye, at, placed.rotation, handling_arm ( view, at ) * knob, color, graphics::solid::CUBE, items );
 
 	}
 

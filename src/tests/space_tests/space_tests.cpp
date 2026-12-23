@@ -567,6 +567,20 @@ void tests::space_sides_keep_the_opposite_one ( check& report ) {
 	made.scene.orbit.distance = 6.0f;
 	report.expect ( workshop::shell_shortcut ( made, "T" ) && made.handles.tool == workshop::handle_tool::SIDES, "T picks the sides tool" );
 
+	workshop::scene_orbit away = made.scene.orbit;
+
+	away.distance = 40.0f;
+
+	world::placed_transform whole = play::drawing_place ( bench.game, one );
+	float near_knob = workshop::handling_sides_knob ( workshop::views_space_view ( made.scene.orbit, view.x, view.y, view.width, view.height ), whole, box );
+	float far_knob = workshop::handling_sides_knob ( workshop::views_space_view ( away, view.x, view.y, view.width, view.height ), whole, box );
+
+	report.expect ( near_knob > far_knob && near_knob <= HANDLING_SIDE_KNOB && far_knob == HANDLING_SIDE_LEAST, "the knobs shrink with the solid on screen, down to a size that can still be seen" );
+
+	workshop::handle_view front = workshop::views_space_view ( made.scene.orbit, view.x, view.y, view.width, view.height );
+
+	report.expect ( workshop::handling_sides_faces ( front, whole, box, workshop::handle_part::Y, workshop::handle_part::Y_BACK ) && !workshop::handling_sides_faces ( front, whole, box, workshop::handle_part::Y_BACK, workshop::handle_part::Y ), "seen from above, the top side faces the eye and the bottom one is behind" );
+
 	auto pull = [ & ] ( workshop::handle_part part, workshop::handle_part other, float far, const char* keys ) {
 
 		workshop::handle_view seen = workshop::views_space_view ( made.scene.orbit, view.x, view.y, view.width, view.height );

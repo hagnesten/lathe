@@ -570,7 +570,7 @@ The selected entity carries handles, drawn over everything at the same size on s
 | Move | An arrow for each axis (X red, Y green, Z blue) moves the entity along it, a square between two arrows, on the side facing the eye, moves it across those two, and the middle box moves it across the view. Ctrl snaps the place in the world to half units, or the distance moved when the handles follow the entity's own axes |
 | Turn | A ring about each axis, drawn on the half facing the eye inside a gray rim, turns the entity about that axis as the pointer goes around its middle. Ctrl snaps to 15 degrees |
 | Size | A knob on each of the entity's own axes sizes it along that axis as the pointer moves along the knob's line, and the middle box sizes it evenly, growing as the pointer moves up and right. Ctrl snaps to quarter units |
-| Sides | A knob in the middle of each side of the entity's mesh moves that side and leaves the one across from it where it is, changing both position and size. Ctrl snaps the width to half units |
+| Sides | A knob in the middle of each side of the entity's mesh, faded where the side faces away, moves that side and leaves the one across from it where it is, changing both position and size. Ctrl snaps the width to half units |
 
 A tag beside the pointer shows how far the drag has gone: units for a move, degrees for a turn, the new size for a size, the new width for a side. Keys change how it goes, and can be pressed or let go halfway:
 

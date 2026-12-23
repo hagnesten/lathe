@@ -13,6 +13,10 @@
 #define HANDLING_TIP 0.24f
 #define HANDLING_TIP_WIDTH 0.1f
 #define HANDLING_KNOB 0.12f
+#define HANDLING_SIDE_KNOB 11.0f
+#define HANDLING_SIDE_LEAST 4.0f
+#define HANDLING_SIDE_PART 0.16f
+#define HANDLING_SIDE_BEHIND 0.35f
 #define HANDLING_MIDDLE 0.1f
 #define HANDLING_SQUARE 0.24f
 #define HANDLING_SQUARE_AT 0.22f
@@ -139,6 +143,10 @@ namespace workshop {
 	void handling_face ( const world::placed_transform& placed, const handle_box& box, handle_part part, double* out );
 
 	handle_part handling_sides_hit ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, float px, float py );
+
+	bool handling_sides_faces ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, handle_part part, handle_part across );
+
+	float handling_sides_knob ( const handle_view& view, const world::placed_transform& placed, const handle_box& box );
 
 	void handling_sides_draw ( const handle_view& view, const world::placed_transform& placed, const handle_box& box, handle_part hot, stock::list < graphics::mesh_item >& items );
 
