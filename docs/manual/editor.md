@@ -572,6 +572,8 @@ The selected entity carries handles, drawn over everything at the same size on s
 | Size | A knob on each of the entity's own axes sizes it along that axis as the pointer moves along the knob's line, and the middle box sizes it evenly, growing as the pointer moves up and right. Ctrl snaps to quarter units |
 | Sides | A knob in the middle of each side of the entity's mesh, faded where the side faces away, moves that side and leaves the one across from it where it is, changing both position and size. Ctrl snaps the width to half units |
 
+![The side knobs on the crate, with those on the sides facing away faded](../media/sides.png)
+
 A tag beside the pointer shows how far the drag has gone: units for a move, degrees for a turn, the new size for a size, the new width for a side. Keys change how it goes, and can be pressed or let go halfway:
 
 | Hold | Does |
@@ -587,13 +589,15 @@ With the pointer over the scene view, the arrow keys move the selection one move
 
 The ruler button, M or Edit and Measure tool (`tool_measure`) measures: click one point, then another, and a line between them shows the distance and how far apart they are along X, Y and Z. A corner of a mesh within 10 pixels of the pointer is taken exactly; elsewhere the point is on the surface under the pointer, or on the grid. A third click starts again, and Escape puts the tool down. In the 2D view Ctrl takes the grid's crossings. `measure_between from="0 0 0" to="1 2 2"` tells the same without a window.
 
+![The ruler between a top corner of the crate and the tip of the cone: the distance, then how far apart they are along X and Z](../media/measuring.png)
+
 The grid can stand anywhere. Edit and Grid to selected (`view_grid_selected`) puts it at the selected entity, turned as the entity is, and `view_grid_place at="0 2 0" turn="0 45 0"` puts it by numbers, in degrees. The handles then line up with the grid instead of the world, and snapping counts from its middle, so a wing built at an angle is as easy to fill as the rest. Edit and Reset grid (`view_grid_reset`) puts it back on the ground. Where it stands is kept in the project's `view.lines`, never in the scene.
 
 Each drag is one undoable step, "Move entity", "Turn entity" or "Size entity", setting `position.value`, `rotation.value` or `scale.value`, which it adds when the entity has none. A child's values are kept in its parent's space.
 
 Entity and 3D object, or `entity_create_3d kind=cube`, makes a named object as one step, under `parent` when given: `cube`, `sphere`, `cylinder`, `cone`, `capsule`, `torus` and `card` a light gray `mesh_3d` of that shape standing on the ground at the origin, `plane` a darker ground ten units across, `camera` a `camera_3d` three units up and eight back looking slightly down with a 60 degree field, `light` a sun (`light_3d`) turned down from above, `point_light`, `spot_light` and `area_light` a lamp over the middle, `sky` a `sky_3d` with its default colors, `wind` a `wind_3d` blowing away from the camera, and `sprite` a plain upright `sprite_3d` card ([play.md](play.md#sprites-in-3d)). `entity_create_sprite path="art/tree.png"` makes an upright card showing a picture from the game's folder, as wide for its one meter of height as the picture is, named after the file. An unknown kind is refused. The 3D view draws at twice its size each way and filters it down, so edges are smooth.
 
-The pictures above are `lathe --editor --scene <samples>/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference` and the same with `--select Crate --tool move --shot docs/media/handles.png`; `--select` picks an entity by name and `--tool` a handle tool, for shots.
+The first picture above is `lathe --editor --scene <samples>/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference`; the handles, side knobs and ruler are grabbed from the running editor on the same scene, clicked through with `--feed`. For shots, `--select` picks an entity by name and `--tool` a handle tool.
 
 ### View bookmarks
 
