@@ -187,7 +187,7 @@ The picture is `lathe --editor --project <Orchard>/project/Orchard.project --act
 
 ![Dragging a picture from the Content view onto the scene view, the carried file's name and where it will land beside the pointer](../media/placing.png)
 
-A picture, model, sound or [pattern](#patterns) can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane and in 3D on the ground where the pointer's line meets it, or ten units out when it does not; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
+A picture, model, sound or [pattern](#patterns) can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane; in 3D on the surface under the pointer, a table, a wall or another crate, else on the ground, or ten units out when the pointer is over neither. In 3D a model or pattern stands on that surface with its lowest part, the parts under it included; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
 
 | File | Becomes |
 | --- | --- |
@@ -197,7 +197,7 @@ A picture, model, sound or [pattern](#patterns) can be dragged from the Content 
 | A sound | A `sound_3d` playing it from that place |
 | A pattern | A copy of it, with everything under it |
 
-Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...]` does the same from the console or an MCP client; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.project --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
+Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...] [rest="0 1 0"]` does the same from the console or an MCP client, `rest` being the way the surface at that place faces; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.project --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
 
 ### Importing files
 
@@ -611,7 +611,7 @@ A tag beside the pointer shows how far the drag has gone: units for a move, degr
 | Ctrl | Snaps to the steps. The Snap button keeps snapping on, and Ctrl then drags freely |
 | Shift | Moves, turns or sizes a tenth as far, for fine work |
 | V | Picks up the entity by the corner of its mesh nearest the pointer, marked in yellow, and sets that corner on the nearest corner of another mesh within 24 pixels. Held before the press, it takes the corner under the pointer without going for the handles. On an arrow or a square, only that direction lines up |
-| Ctrl and Shift, on the middle box | Rests the entity on the surface under the pointer, touching it with the lowest part of its mesh |
+| Ctrl and Shift, on the middle box | Rests the entity on the surface under the pointer, touching it with the lowest part of its mesh and of what is under it in the hierarchy |
 
 With the pointer over the scene view, the arrow keys move the selection one move step at a time along the axes nearest to right and away on the screen, and Page Up and Page Down raise and lower it; with Shift, a tenth of a step. In the 2D view they go along X and Y. Each press is one step to undo. `selection_nudge x= y= z=` moves everything selected by the same distance.
 

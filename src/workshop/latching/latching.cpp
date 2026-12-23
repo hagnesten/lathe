@@ -305,20 +305,34 @@ bool workshop::latching_surface ( latch_shelf& shelf, const world::world& in, ui
 
 float workshop::latching_foot ( latch_shelf& shelf, const world::world& in, world::entity one, stock::vector3 normal ) {
 
-	const latch_mesh* mesh = latching_mesh ( shelf, in, one );
+	world::placed_transform top = play::drawing_place ( in, one );
 	float lowest = 0.0f;
+	bool found = false;
 
-	if ( !mesh )
-		return 0.0f;
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
-	world::placed_transform placed = play::drawing_place ( in, one );
+		world::entity each = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-	for ( int32_t i = 0; i < mesh->points.count ( ); i++ ) {
+		if ( !each.valid ( ) || !world::hierarchy_descends ( in, each, one ) || !world::world_shown ( in, each ) )
+			continue;
 
-		stock::vector3 point = mesh->points [ i ];
-		float down = stock::dot ( stock::rotate ( placed.rotation, { point.x * placed.scale.x, point.y * placed.scale.y, point.z * placed.scale.z } ), normal );
+		const latch_mesh* mesh = latching_mesh ( shelf, in, each );
 
-		lowest = i == 0 ? down : stock::min ( lowest, down );
+		if ( !mesh )
+			continue;
+
+		world::placed_transform placed = play::drawing_place ( in, each );
+		stock::vector3 away = { static_cast < float > ( placed.position.x - top.position.x ), static_cast < float > ( placed.position.y - top.position.y ), static_cast < float > ( placed.position.z - top.position.z ) };
+		float middle = stock::dot ( away, normal );
+
+		for ( const stock::vector3& point : mesh->points ) {
+
+			float down = middle + stock::dot ( stock::rotate ( placed.rotation, { point.x * placed.scale.x, point.y * placed.scale.y, point.z * placed.scale.z } ), normal );
+
+			lowest = found ? stock::min ( lowest, down ) : down;
+			found = true;
+
+		}
 
 	}
 

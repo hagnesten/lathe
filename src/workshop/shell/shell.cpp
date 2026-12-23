@@ -1666,7 +1666,7 @@ void workshop::shell_carry ( shell& made ) {
 	bool over_scene = made.scene_drop.seen && gui::input_hits ( ui.pointer, made.scene_drop.x, made.scene_drop.y, made.scene_drop.width, made.scene_drop.height );
 	bool over_tree = made.tree_drop.seen && gui::input_hits ( ui.pointer, made.tree_drop.x, made.tree_drop.y, made.tree_drop.width, made.tree_drop.height );
 	content::asset_kind kind = content::kinds_of ( carry.path );
-	gui::glyph shape = kind == content::asset_kind::PICTURE ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : gui::glyph::FILE;
+	gui::glyph shape = kind == content::asset_kind::PICTURE ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : carry.path.ends ( PATTERNING_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
 	int32_t ghost = gui::overlay ( ui, "carrying", px + SHELL_CARRY_OFFSET, py + SHELL_CARRY_OFFSET, 0.0f, 0.0f, gui::tone::RAISED );
 
 	ui.nodes [ ghost ].padding = made.look.space_small;
@@ -1706,7 +1706,24 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 			if ( ground )
 				where [ 1 ] = 0.0;
 
+			views_space_latches ( made );
+
+			latch_spot spot;
+			stock::vector3 facing = { 0.0f, ground ? 1.0f : 0.0f, 0.0f };
+
+			if ( latching_surface ( made.latches, *made.doc->in, made.doc->scene, world::entity ( ), from, { toward [ 0 ], toward [ 1 ], toward [ 2 ] }, spot ) ) {
+
+				facing = spot.normal;
+
+				for ( int32_t i = 0; i < 3; i++ )
+					where [ i ] = stock::round ( spot.at [ i ] * 1000.0 ) / 1000.0;
+
+			}
+
 			line.real ( "x", where [ 0 ] ).real ( "y", where [ 1 ] ).real ( "z", where [ 2 ] ).text ( "space", "3d" );
+
+			if ( stock::dot ( facing, facing ) > 0.0f )
+				line.text ( "rest", stock::writer ( ).fixed ( facing.x, 4 ).letter ( ' ' ).fixed ( facing.y, 4 ).letter ( ' ' ).fixed ( facing.z, 4 ).take ( ) );
 
 		} else {
 
