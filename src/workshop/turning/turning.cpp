@@ -430,7 +430,7 @@ void workshop::turning_register ( action_registry& registry ) {
 			.run = turning_make,
 			.arguments = {
 				{ .name = "path", .tip = "The sheet's file in the game's folder, ending .turned; the pictures are written beside it", .required = true },
-				{ .name = "model", .tip = "The model to turn, a .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .step, .stp, .ifc, .stl, .ply, .usd, .usda, .usdc or .usdz file in the game's folder", .required = true },
+				{ .name = "model", .tip = "The model to turn, a .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .step, .stp, .ifc, .iges, .igs, .stl, .ply, .usd, .usda, .usdc or .usdz file in the game's folder", .required = true },
 				{ .name = "clips", .tip = "The model's clips to turn, separated by commas; none for every clip, or the model at rest if it has none" },
 				{ .name = "angles", .tip = "The view angles about the up axis in degrees, separated by spaces: 0 looks at the model's front, 90 at its right side", .fallback = "0" },
 				{ .name = "pitch", .kind = argument_kind::NUMBER, .tip = "How far the view looks down at the model, in degrees", .fallback = "0", .least = -89.0, .most = 89.0 },

@@ -3,6 +3,7 @@
 #include "models/collada/reading/reading.h"
 #include "models/dxf/drawing/drawing.h"
 #include "models/ifc/ifc.h"
+#include "models/iges/iges.h"
 #include "models/step/step.h"
 #include "models/fbx/reading/reading.h"
 #include "models/fitting/fitting.h"
@@ -30,7 +31,7 @@ bool models::loading_known ( const stock::text& path ) {
 
 	stock::text ending = stock::path_extension ( path );
 
-	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "step" ) || stock::equal_folded ( ending.get ( ), "stp" ) || stock::equal_folded ( ending.get ( ), "ifc" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || stock::equal_folded ( ending.get ( ), "abc" ) || usd_is ( ending ) || outfits_is ( path ) || ( content::kinds_built ( ending ) == content::asset_kind::NONE && content::teaching_kind ( ending ) == content::asset_kind::MODEL );
+	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "step" ) || stock::equal_folded ( ending.get ( ), "stp" ) || stock::equal_folded ( ending.get ( ), "ifc" ) || stock::equal_folded ( ending.get ( ), "iges" ) || stock::equal_folded ( ending.get ( ), "igs" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || stock::equal_folded ( ending.get ( ), "abc" ) || usd_is ( ending ) || outfits_is ( path ) || ( content::kinds_built ( ending ) == content::asset_kind::NONE && content::teaching_kind ( ending ) == content::asset_kind::MODEL );
 
 }
 
@@ -137,6 +138,9 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 	if ( stock::equal_folded ( ending.get ( ), "ifc" ) )
 		return ifc_load ( path, out, why );
 
+	if ( stock::equal_folded ( ending.get ( ), "iges" ) || stock::equal_folded ( ending.get ( ), "igs" ) )
+		return iges_load ( path, out, why );
+
 	if ( stock::equal_folded ( ending.get ( ), "stl" ) )
 		return stl_load ( path, out, why );
 
@@ -153,7 +157,7 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 		return gltf_load ( path, out, why );
 
 	out = model ( );
-	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .step, .stp, .ifc, .stl, .ply, .abc, .usd, .usda, .usdc, .usdz and .outfit files, not " ).add ( stock::path_name ( path ) ).take ( );
+	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .step, .stp, .ifc, .iges, .igs, .stl, .ply, .abc, .usd, .usda, .usdc, .usdz and .outfit files, not " ).add ( stock::path_name ( path ) ).take ( );
 
 	return false;
 

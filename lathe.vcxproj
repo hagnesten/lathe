@@ -564,6 +564,7 @@
     <ClCompile Include="src\models\glb\glb.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
     <ClCompile Include="src\models\ifc\ifc.cpp" />
+    <ClCompile Include="src\models\iges\iges.cpp" />
     <ClCompile Include="src\models\joining\joining.cpp" />
     <ClCompile Include="src\models\loading\loading.cpp" />
     <ClCompile Include="src\models\materials\materials.cpp" />
@@ -1257,6 +1258,7 @@
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp" />
     <ClCompile Include="src\tests\ifc_tests\ifc_tests.cpp" />
+    <ClCompile Include="src\tests\iges_tests\iges_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
@@ -2358,6 +2360,7 @@
     <ClInclude Include="src\models\glb\glb.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
     <ClInclude Include="src\models\ifc\ifc.h" />
+    <ClInclude Include="src\models\iges\iges.h" />
     <ClInclude Include="src\models\joining\joining.h" />
     <ClInclude Include="src\models\loading\loading.h" />
     <ClInclude Include="src\models\materials\materials.h" />
@@ -3085,6 +3088,7 @@
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\holding_tests\holding_tests.h" />
     <ClInclude Include="src\tests\ifc_tests\ifc_tests.h" />
+    <ClInclude Include="src\tests\iges_tests\iges_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />

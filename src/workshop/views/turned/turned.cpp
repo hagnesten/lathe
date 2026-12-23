@@ -56,7 +56,7 @@ void workshop::views_turned ( shell& made ) {
 
 	gui::grow ( ui, list, 1.0f );
 	views_turned_field ( made, "sheet", "Sheet", "The .turned file; its pictures go beside it", kept.path, "sheet" );
-	views_turned_field ( made, "model", "Model", "A .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .step, .stp, .ifc, .stl, .ply, .usd, .usda, .usdc or .usdz file", kept.model, "model" );
+	views_turned_field ( made, "model", "Model", "A .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .step, .stp, .ifc, .iges, .igs, .stl, .ply, .usd, .usda, .usdc or .usdz file", kept.model, "model" );
 	views_turned_field ( made, "clips", "Clips", "Separated by commas; empty for every clip", kept.clips, nullptr );
 	views_turned_field ( made, "angles", "Angles", "Degrees about the up axis; 0 faces the front", kept.angles, nullptr );
 	views_turned_field ( made, "pitch", "Pitch", "Degrees the view looks down", kept.pitch, nullptr );

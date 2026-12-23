@@ -1843,6 +1843,9 @@
     <Filter Include="src\models\ifc">
       <UniqueIdentifier>{8407A7B6-4036-C59E-A309-65679B63D5D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\iges">
+      <UniqueIdentifier>{EA0D35A2-2E11-9904-5E74-B0C1022FE273}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\joining">
       <UniqueIdentifier>{4ABB177E-F8D5-8817-9289-CD53BE2090DB}</UniqueIdentifier>
     </Filter>
@@ -4263,6 +4266,9 @@
     </Filter>
     <Filter Include="src\tests\ifc_tests">
       <UniqueIdentifier>{05BABB4D-1B6A-E439-8DDB-3030A22A14DA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\iges_tests">
+      <UniqueIdentifier>{350D3541-F83E-CF7E-3361-8CD854F6BA61}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\image_files_tests">
       <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
@@ -7617,6 +7623,9 @@
     <ClCompile Include="src\models\ifc\ifc.cpp">
       <Filter>src\models\ifc</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\iges\iges.cpp">
+      <Filter>src\models\iges</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\joining\joining.cpp">
       <Filter>src\models\joining</Filter>
     </ClCompile>
@@ -9695,6 +9704,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ifc_tests\ifc_tests.cpp">
       <Filter>src\tests\ifc_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\iges_tests\iges_tests.cpp">
+      <Filter>src\tests\iges_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
       <Filter>src\tests\image_files_tests</Filter>
@@ -12995,6 +13007,9 @@
     <ClInclude Include="src\models\ifc\ifc.h">
       <Filter>src\models\ifc</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\iges\iges.h">
+      <Filter>src\models\iges</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\joining\joining.h">
       <Filter>src\models\joining</Filter>
     </ClInclude>
@@ -15175,6 +15190,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ifc_tests\ifc_tests.h">
       <Filter>src\tests\ifc_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\iges_tests\iges_tests.h">
+      <Filter>src\tests\iges_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
       <Filter>src\tests\image_files_tests</Filter>

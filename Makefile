@@ -570,6 +570,7 @@ SOURCES = \
 	src/models/glb/glb.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/ifc/ifc.cpp \
+	src/models/iges/iges.cpp \
 	src/models/joining/joining.cpp \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
@@ -1289,6 +1290,7 @@ SOURCES = \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/holding_tests/holding_tests.cpp \
 	src/tests/ifc_tests/ifc_tests.cpp \
+	src/tests/iges_tests/iges_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
@@ -2390,6 +2392,7 @@ HEADERS = \
 	src/models/glb/glb.h \
 	src/models/gltf/gltf.h \
 	src/models/ifc/ifc.h \
+	src/models/iges/iges.h \
 	src/models/joining/joining.h \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
@@ -3130,6 +3133,7 @@ HEADERS = \
 	src/tests/history_tests/history_tests.h \
 	src/tests/holding_tests/holding_tests.h \
 	src/tests/ifc_tests/ifc_tests.h \
+	src/tests/iges_tests/iges_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/interface_tests/interface_tests.h \

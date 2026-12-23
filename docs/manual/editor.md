@@ -120,7 +120,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a folder | Opens it, through `content_show`, so the console shows it |
 | Double click a scene | Opens it in the editor in place of the open scene, through `scene_open`: the open scene is saved first, the new one comes with an empty undo history, the selection is dropped and the scene view frames it |
 | Double click code | Opens a `.cpp` or `.h` file in the code editor through `code_edit` ([below](#the-code-editor)); a `.cpp` shows the C++ logo, a `.h` a purple page |
-| Double click a model | Makes an entity showing a `.gltf`, `.glb`, `.fbx`, `.obj`, `.dae`, `.3ds`, `.dxf`, `.step`, `.ifc`, `.stl`, `.ply`, `.abc` or USD (`.usd`, `.usda`, `.usdc`, `.usdz`) file through `entity_create_model` ([play.md](play.md#models-from-files)) |
+| Double click a model | Makes an entity showing a `.gltf`, `.glb`, `.fbx`, `.obj`, `.dae`, `.3ds`, `.dxf`, `.step`, `.ifc`, `.iges`, `.stl`, `.ply`, `.abc` or USD (`.usd`, `.usda`, `.usdc`, `.usdz`) file through `entity_create_model` ([play.md](play.md#models-from-files)) |
 | Double click an Aseprite or GIF file | Makes an animated sprite from it through `entity_create_sheet` ([importing.md](importing.md#aseprite)) |
 | Double click a Photoshop file | Makes a character with a sprite for each visible layer through `entity_create_layers` ([importing.md](importing.md#characters-from-layered-art)) |
 | Double click a Tiled map or an LDtk project | Lays its layers, objects and levels out as entities through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)) |
@@ -208,7 +208,7 @@ Files come into the game in three ways, all through the `content_import` action:
 
 A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
 
-Every picture (PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, FBX, OBJ, COLLADA's DAE, 3DS, DXF, STEP, IFC, STL, PLY, USD), sound (WAV, AIFF, FLAC, MP3, Ogg Vorbis, and MOD, S3M, XM and IT songs), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
+Every picture (PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, FBX, OBJ, COLLADA's DAE, 3DS, DXF, STEP, IFC, IGES, STL, PLY, USD), sound (WAV, AIFF, FLAC, MP3, Ogg Vorbis, and MOD, S3M, XM and IT songs), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
 
 ```
 lathe asset 1
@@ -310,7 +310,7 @@ A field that points at an entity, and a text field that names a file of a known 
 | --- | --- |
 | A link to an entity, such as Parent's Entity or a navigation agent's Mesh | None, then the scene's other entities, not the one the field belongs to |
 | A picture, such as a sprite's, a tile map's, the sky's or particles' Picture | None, then the game's pictures: PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, Aseprite and Photoshop files |
-| A model (`model_3d.path`) | None, then the game's glTF, FBX, OBJ, DAE, 3DS, DXF, STEP, IFC, STL and PLY models |
+| A model (`model_3d.path`) | None, then the game's glTF, FBX, OBJ, DAE, 3DS, DXF, STEP, IFC, IGES, STL and PLY models |
 | A sound (`sound_3d.clip`) | None, then the game's WAV, AIFF, FLAC, MP3 and Ogg Vorbis sounds, tracker songs and its [sound sets](sound.md#sound-sets) |
 
 Typing narrows the list, Enter picks the first and a click picks any; the pick is one undoable `field_set` step. None clears a link, or empties a file. Escape or a click outside closes the finder without picking, and Ctrl+K opens the plain finder again. A game's own text field gets the same button when it is named `picture`, `model`, `sound`, `font` or `map`, or ends in one after an underscore, such as `hit_sound`. `field_pick` refuses a field that holds neither a link nor a file, and is not an undo step. The picture is `lathe --editor --act "field_pick id=@... field=parent.entity" --shot docs/media/reference.png --size 1920x1080 --reference`.
