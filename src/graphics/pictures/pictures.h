@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/containers/table/table.h"
 #include "stock/strings/text/text.h"
+#include "graphics/pages/pages.h"
 #include "graphics/pieces/pieces.h"
 #include "graphics/sights/sights.h"
 #include "image/picture/picture.h"
@@ -65,6 +66,7 @@ namespace graphics {
 		bool loading = false;
 		bool again = false;
 		int32_t cell = -1;
+		page_spot spot;
 		bool live = false;
 		stock::list < live_piece > pieces;
 		picture_sight sight;
@@ -87,6 +89,9 @@ namespace graphics {
 		stock::list < stock::list < uint8_t > > spares;
 		stock::list < gpu::texture > pages;
 		stock::list < int32_t > cells;
+		page_set shared;
+		int64_t layout = 0;
+		bool shares = true;
 		int32_t textures = 0;
 		int32_t uploads = 0;
 		int64_t uploaded = 0;
@@ -144,6 +149,16 @@ namespace graphics {
 	bool pictures_share ( picture_cache& cache, gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels );
 
 	void pictures_spot ( const picture_slot& slot, float* source );
+
+	void pictures_settle ( picture_cache& cache, gpu::device on, picture_slot& slot );
+
+	bool pictures_paged ( const picture_cache& cache, const picture_slot& slot );
+
+	void pictures_sharing ( picture_cache& cache, bool shares );
+
+	gpu::texture pictures_window ( const picture_cache& cache, const picture_slot& slot, const float* window, bool shared, float* source );
+
+	bool pictures_upload_shared ( picture_cache& cache, gpu::device on, gpu::commands list, const picture_slot& slot );
 
 	int64_t pictures_bytes ( const picture_slot& slot );
 

@@ -31,6 +31,20 @@ namespace graphics {
 		int32_t dirty_count = 0;
 		const stock::text* names = nullptr;
 		int32_t name_count = 0;
+		uint64_t arranged = 0;
+		const sheaf_run* runs = nullptr;
+		int32_t run_count = 0;
+
+	};
+
+	struct sheaf_window {
+
+		int32_t first = 0;
+		int32_t count = 0;
+		float left = 0.0f;
+		float top = 0.0f;
+		float wide = 1.0f;
+		float high = 1.0f;
 
 	};
 
@@ -42,6 +56,11 @@ namespace graphics {
 		int64_t used = 0;
 		stock::list < int32_t > pictures;
 		int64_t given_away = 0;
+		int64_t layout = 0;
+		uint64_t arranged = 0;
+		int32_t send_first = 0;
+		int32_t send_count = 0;
+		stock::list < sheaf_window > windows;
 		gpu::upload_slice waiting;
 		int64_t waiting_at = 0;
 		int64_t waiting_bytes = 0;
@@ -55,9 +74,11 @@ namespace graphics {
 
 	};
 
-	int32_t sheaves_take ( sheaf_shelf& shelf, gpu::device on, const sprite_sheaf& from, int64_t frame );
+	int32_t sheaves_take ( sheaf_shelf& shelf, const sprite_sheaf& from, int64_t frame );
 
-	bool sheaves_send ( sheaf_shelf& shelf, sheaf_slot& slot, gpu::device on, const sprite_sheaf& from, int32_t first, int32_t count );
+	bool sheaves_send ( sheaf_shelf& shelf, sheaf_slot& slot, gpu::device on, const sprite_sheaf& from );
+
+	void sheaves_window ( const sheaf_window& window, int32_t first, int32_t count, sprite_instance* into );
 
 	bool sheaves_upload ( sheaf_shelf& shelf, gpu::commands list );
 

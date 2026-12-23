@@ -404,11 +404,7 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 	picture_slot& slot = paint.pictures.slots [ at ];
 	sprite one;
 
-	one.page = slot.texture;
-	one.source [ 0 ] = window [ 0 ] * static_cast < float > ( slot.width );
-	one.source [ 1 ] = window [ 1 ] * static_cast < float > ( slot.height );
-	one.source [ 2 ] = window [ 2 ] * static_cast < float > ( slot.width );
-	one.source [ 3 ] = window [ 3 ] * static_cast < float > ( slot.height );
+	one.page = pictures_window ( paint.pictures, slot, window, paint.coat == COATS_NONE, one.source );
 	one.position [ 0 ] = center [ 0 ];
 	one.position [ 1 ] = center [ 1 ];
 	one.size [ 0 ] = size [ 0 ];
@@ -431,9 +427,36 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 
 }
 
+void graphics::canvas_sheaf_windows ( canvas& paint, const sprite_sheaf& from, sheaf_slot& slot ) {
+
+	slot.windows.clear ( );
+
+	for ( int32_t i = 0; slot.send_count > 0 && i < from.run_count; i++ ) {
+
+		const sheaf_run& run = from.runs [ i ];
+		int32_t at = slot.pictures [ run.name ];
+		sheaf_window window;
+
+		if ( at < 0 || !pictures_paged ( paint.pictures, paint.pictures.slots [ at ] ) )
+			continue;
+
+		const picture_slot& shown = paint.pictures.slots [ at ];
+
+		window.first = run.first;
+		window.count = run.count;
+		window.left = static_cast < float > ( shown.spot.x + PAGES_EDGE ) / PAGES_SIDE;
+		window.top = static_cast < float > ( shown.spot.y + PAGES_EDGE ) / PAGES_SIDE;
+		window.wide = static_cast < float > ( shown.width ) / PAGES_SIDE;
+		window.high = static_cast < float > ( shown.height ) / PAGES_SIDE;
+		slot.windows.push ( window );
+
+	}
+
+}
+
 bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const float* affine, const sheaf_run* runs, int32_t run_count ) {
 
-	int32_t taken = sheaves_take ( paint.sheaves, paint.on, from, paint.frame );
+	int32_t taken = sheaves_take ( paint.sheaves, from, paint.frame );
 
 	if ( taken < 0 )
 		return false;
@@ -455,7 +478,24 @@ bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const flo
 
 	}
 
+	if ( slot.given_away != paint.pictures.given_away || slot.layout != paint.pictures.layout || slot.arranged != from.arranged ) {
+
+		slot.send_first = 0;
+		slot.send_count = from.count;
+
+	}
+
 	slot.given_away = paint.pictures.given_away;
+	slot.layout = paint.pictures.layout;
+	slot.arranged = from.arranged;
+	canvas_sheaf_windows ( paint, from, slot );
+	if ( !sheaves_send ( paint.sheaves, slot, paint.on, from ) ) {
+
+		slot.stamp = 0;
+
+		return false;
+
+	}
 
 	canvas_transform_push ( paint, affine );
 
@@ -479,10 +519,28 @@ bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const flo
 		if ( at < 0 || paint.pictures.slots [ at ].failed )
 			continue;
 
-		made.page = paint.pictures.slots [ at ].texture;
+		const picture_slot& shown = paint.pictures.slots [ at ];
+		bool follows = paint.sheaf_draws.count ( ) > first;
+
+		made.page = pictures_paged ( paint.pictures, shown ) ? paint.pictures.shared.pages [ shown.spot.page ] : shown.texture;
 		made.first = runs [ i ].first;
 		made.count = runs [ i ].count;
 		made.crisp = runs [ i ].crisp;
+
+		if ( follows ) {
+
+			canvas_sheaf_draw& last = paint.sheaf_draws.back ( );
+
+			if ( last.page.value == made.page.value && last.crisp == made.crisp && last.first + last.count == made.first ) {
+
+				last.count += made.count;
+
+				continue;
+
+			}
+
+		}
+
 		paint.sheaf_draws.push ( made );
 
 	}
@@ -509,11 +567,7 @@ void graphics::canvas_normal_note ( canvas& paint, const sprite& placed, const c
 
 			const picture_slot& slot = paint.pictures.slots [ at ];
 
-			marked.page = slot.texture;
-			marked.source [ 0 ] = window [ 0 ] * static_cast < float > ( slot.width );
-			marked.source [ 1 ] = window [ 1 ] * static_cast < float > ( slot.height );
-			marked.source [ 2 ] = window [ 2 ] * static_cast < float > ( slot.width );
-			marked.source [ 3 ] = window [ 3 ] * static_cast < float > ( slot.height );
+			marked.page = pictures_window ( paint.pictures, slot, window, true, marked.source );
 			has = true;
 
 		}

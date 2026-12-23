@@ -495,6 +495,7 @@
     <ClCompile Include="src\graphics\overlaps\overlaps.cpp" />
     <ClCompile Include="src\graphics\packing\packing.cpp" />
     <ClCompile Include="src\graphics\packs\packs.cpp" />
+    <ClCompile Include="src\graphics\pages\pages.cpp" />
     <ClCompile Include="src\graphics\paints\paints.cpp" />
     <ClCompile Include="src\graphics\panels\panels.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
@@ -1642,6 +1643,7 @@
     <ClCompile Include="src\tests\packs_tests\packs_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
+    <ClCompile Include="src\tests\pages_tests\pages_tests.cpp" />
     <ClCompile Include="src\tests\paging_tests\paging_tests.cpp" />
     <ClCompile Include="src\tests\pairing_tests\pairing_tests.cpp" />
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp" />
@@ -2707,6 +2709,7 @@
     <ClInclude Include="src\graphics\overlaps\overlaps.h" />
     <ClInclude Include="src\graphics\packing\packing.h" />
     <ClInclude Include="src\graphics\packs\packs.h" />
+    <ClInclude Include="src\graphics\pages\pages.h" />
     <ClInclude Include="src\graphics\paints\paints.h" />
     <ClInclude Include="src\graphics\panels\panels.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
@@ -3892,6 +3895,7 @@
     <ClInclude Include="src\tests\packs_tests\packs_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
+    <ClInclude Include="src\tests\pages_tests\pages_tests.h" />
     <ClInclude Include="src\tests\paging_tests\paging_tests.h" />
     <ClInclude Include="src\tests\pairing_tests\pairing_tests.h" />
     <ClInclude Include="src\tests\panels_tests\panels_tests.h" />

@@ -476,6 +476,7 @@ void play::lineup_spans ( lineup_state& state, const world::world& in ) {
 	state.runs.clear ( );
 	state.normals = false;
 	state.coats = false;
+	state.arranged = lineup_stamps.add ( 1 );
 	lineup_stencils ( state, in );
 
 	for ( int32_t i = 0; i < state.items.count ( ); i++ ) {
@@ -567,6 +568,9 @@ graphics::sprite_sheaf play::lineup_sheaf ( const lineup_state& state ) {
 	made.dirty_count = state.dirty_high - state.dirty_low;
 	made.names = state.names.keys.data ( );
 	made.name_count = state.names.count ( );
+	made.arranged = state.arranged;
+	made.runs = state.runs.data ( );
+	made.run_count = state.runs.count ( );
 
 	return made;
 

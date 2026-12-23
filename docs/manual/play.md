@@ -156,7 +156,11 @@ A `material_2d` paints any of these with a material's own code; see [materials.m
 
 ### How it is drawn
 
-The sorted list of shapes and sprites is kept from frame to frame. A frame looks again only at entities stored together with one that was written to, sorts only those whose depth or id changed, and sends the graphics card only the sprites that look different, so a scene that holds still costs almost nothing however many sprites it has, and a moving camera adds nothing. Neighbors in the drawing order that share a picture and `smooth` are drawn in one call; sprites taking turns between pictures at one depth need one call each, so put them on one sheet or on depths of their own. When a scene has 2D lights and any sprite in it has `normals`, every sprite is sent each frame instead.
+The sorted list of shapes and sprites is kept from frame to frame. A frame looks again only at entities stored together with one that was written to, sorts only those whose depth or id changed, and sends the graphics card only the sprites that look different, so a scene that holds still costs almost nothing however many sprites it has, and a moving camera adds nothing. Neighbors in the drawing order that share a picture and `smooth` are drawn in one call.
+
+Pictures up to 256 pixels wide and high are also kept together on shared pages of 1285 by 1285 while the game runs, at most 16 of them, so neighbors with different small pictures are drawn in one call as well. Each picture is copied with its edge pixels repeated around it, so nothing of its neighbors shows, and a picture that changes on disk changes on its page. Nothing has to be set up: make each sprite as its own file. Larger pictures, films and live pictures, and sprites that wear a material, are drawn from a texture of their own; such sprites taking turns at one depth need one call each, so give each picture a depth of its own. `picture_pages` in the [simulation settings](simulation.md) turns the pages off.
+
+When a scene has 2D lights and any sprite in it has `normals`, every sprite is sent each frame instead.
 
 The view is centered on the `camera_2d` entity with the smallest stable id, or the one its [`shot`](#several-cameras) puts first, and fits its `height` to the view's height; with no camera, the origin is the middle and ten units fill the height. Game code sees both as `lathe::shape_2d` and `lathe::camera_2d` ([sdk.md](scripting.md)).
 

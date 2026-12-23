@@ -108,6 +108,7 @@ int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const s
 		made.held = held == content::held_state::READY;
 		made.problem = stock::move ( taken.why );
 		made.failed = !taken.fine || !pictures_texture ( cache, on, made );
+		pictures_settle ( cache, on, made );
 
 	}
 
@@ -184,6 +185,11 @@ int32_t graphics::pictures_live_pieces ( picture_cache& cache, gpu::device on, c
 	slot.width = width;
 	slot.height = height;
 	slot.live = true;
+
+	if ( slot.spot.page >= 0 )
+		cache.layout++;
+
+	pages_give_back ( cache.shared, slot.spot );
 	slot.failed = !fits && !pictures_texture ( cache, on, slot );
 	slot.waiting = false;
 	slot.pieces = stock::move ( pieces );
@@ -228,10 +234,16 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 		if ( !pictures_load ( key, full ? PICTURES_FULL_SIDE : PICTURES_SIDE, width, height, pixels ) )
 			continue;
 
-		if ( full )
+		if ( full ) {
+
 			pictures_fill ( cache, on, slot, width, height, stock::move ( pixels ) );
-		else
+			pictures_settle ( cache, on, slot );
+
+		} else {
+
 			pictures_share ( cache, on, slot, width, height, stock::move ( pixels ) );
+
+		}
 
 		slot.version++;
 		done++;
@@ -315,6 +327,7 @@ void graphics::pictures_free ( picture_cache& cache, gpu::device on, int32_t at 
 	else if ( cache.slots [ at ].texture.value )
 		gpu::texture_destroy ( on, cache.slots [ at ].texture );
 
+	pages_give_back ( cache.shared, cache.slots [ at ].spot );
 	cache.places.remove ( cache.slots [ at ].path );
 	cache.named.clear ( );
 	cache.given_away++;
@@ -383,6 +396,10 @@ bool graphics::pictures_fill ( picture_cache& cache, gpu::device on, picture_slo
 
 	bool fits = slot.texture.value && slot.width == width && slot.height == height;
 
+	if ( slot.spot.page >= 0 )
+		cache.layout++;
+
+	pages_give_back ( cache.shared, slot.spot );
 	slot.width = width;
 	slot.height = height;
 	slot.pixels = stock::move ( pixels );
@@ -453,6 +470,67 @@ void graphics::pictures_spot ( const picture_slot& slot, float* source ) {
 	source [ 1 ] = slot.cell >= 0 ? static_cast < float > ( slot.cell / PICTURES_PAGE_CELLS % PICTURES_PAGE_CELLS * PICTURES_CELL + 1 ) : 0.0f;
 	source [ 2 ] = static_cast < float > ( slot.width );
 	source [ 3 ] = static_cast < float > ( slot.height );
+
+}
+
+void graphics::pictures_settle ( picture_cache& cache, gpu::device on, picture_slot& slot ) {
+
+	pages_give_back ( cache.shared, slot.spot );
+	cache.layout++;
+
+	if ( cache.shares && !slot.failed && !slot.live )
+		pages_take ( cache.shared, on, slot.width, slot.height, slot.spot );
+
+}
+
+bool graphics::pictures_paged ( const picture_cache& cache, const picture_slot& slot ) {
+
+	return cache.shares && slot.spot.page >= 0;
+
+}
+
+void graphics::pictures_sharing ( picture_cache& cache, bool shares ) {
+
+	if ( cache.shares != shares )
+		cache.layout++;
+
+	cache.shares = shares;
+
+}
+
+gpu::texture graphics::pictures_window ( const picture_cache& cache, const picture_slot& slot, const float* window, bool shared, float* source ) {
+
+	bool paged = shared && pictures_paged ( cache, slot );
+
+	source [ 0 ] = window [ 0 ] * static_cast < float > ( slot.width ) + ( paged ? static_cast < float > ( slot.spot.x + PAGES_EDGE ) : 0.0f );
+	source [ 1 ] = window [ 1 ] * static_cast < float > ( slot.height ) + ( paged ? static_cast < float > ( slot.spot.y + PAGES_EDGE ) : 0.0f );
+	source [ 2 ] = window [ 2 ] * static_cast < float > ( slot.width );
+	source [ 3 ] = window [ 3 ] * static_cast < float > ( slot.height );
+
+	return paged ? cache.shared.pages [ slot.spot.page ] : slot.texture;
+
+}
+
+bool graphics::pictures_upload_shared ( picture_cache& cache, gpu::device on, gpu::commands list, const picture_slot& slot ) {
+
+	int32_t wide = slot.width + PAGES_EDGE * 2;
+	int32_t high = slot.height + PAGES_EDGE * 2;
+	gpu::upload_slice room = gpu::upload ( on, static_cast < int64_t > ( wide ) * high * 4 );
+	gpu::texture_copy region;
+
+	if ( !room.write )
+		return false;
+
+	pages_write ( slot.pixels.data ( ), slot.width, slot.height, room.write );
+	region.x = slot.spot.x;
+	region.y = slot.spot.y;
+	region.buffer_offset = room.offset;
+	region.row_pixels = wide;
+	region.rows = high;
+	region.width = wide;
+	region.height = high;
+
+	return gpu::copy_to_texture ( list, room.from, cache.shared.pages [ slot.spot.page ], region );
 
 }
 
@@ -798,6 +876,15 @@ bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::comm
 		region.width = slot.width + edge;
 		region.height = slot.height + edge;
 		fine = gpu::copy_to_texture ( list, room.from, slot.texture, region ) && fine;
+
+		if ( slot.spot.page >= 0 && !pictures_upload_shared ( cache, on, list, slot ) ) {
+
+			pages_give_back ( cache.shared, slot.spot );
+			cache.layout++;
+			fine = false;
+
+		}
+
 		slot.waiting = false;
 		cache.uploads++;
 		cache.uploaded += bytes;
@@ -832,6 +919,7 @@ void graphics::pictures_stop ( picture_cache& cache, gpu::device on ) {
 	for ( gpu::texture page : cache.pages )
 		gpu::texture_destroy ( on, page );
 
+	pages_stop ( cache.shared, on );
 	cache = picture_cache ( );
 
 }

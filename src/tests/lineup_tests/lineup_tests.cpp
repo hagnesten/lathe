@@ -132,7 +132,7 @@ void tests::lineup_still_sprites_cost_nothing ( check& report ) {
 		report.same ( later.named + later.resolved, 0, "no picture name is looked up" );
 		report.same ( later.sent, 0, "nothing is sent" );
 		report.same ( later.taken, 0, "and the frame takes no memory" );
-		report.same ( paint.sheaf_draws.count ( ), bench.shelf.whole.runs.count ( ), "while every run of sprites is still drawn" );
+		report.expect ( bench.shelf.whole.runs.count ( ) > 1 && paint.sheaf_draws.count ( ) == 1 && paint.sheaf_draws [ 0 ].count == 10000, "while every sprite is still drawn, in one call, because both pictures lie on one page" );
 		graphics::canvas_stop ( paint );
 
 	}

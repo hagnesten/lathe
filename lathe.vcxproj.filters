@@ -1606,6 +1606,9 @@
     <Filter Include="src\graphics\packs">
       <UniqueIdentifier>{1B96E90A-5D2C-25C6-65D4-352F82F00CF3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\pages">
+      <UniqueIdentifier>{44447F2C-5324-DDFD-5B2D-BA61CC86D8BD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\paints">
       <UniqueIdentifier>{92F264C9-AF47-EE85-8AC3-8A89EC6D35AF}</UniqueIdentifier>
     </Filter>
@@ -5494,6 +5497,9 @@
     <Filter Include="src\tests\pads_tests">
       <UniqueIdentifier>{B1BC5E45-7CC7-0297-8D66-49842B541794}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\pages_tests">
+      <UniqueIdentifier>{589D8628-23A5-46A3-E769-955AEC0F96D6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\paging_tests">
       <UniqueIdentifier>{B10F90B9-2780-B5C9-28E8-CAEBD8714D37}</UniqueIdentifier>
     </Filter>
@@ -8633,6 +8639,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\packs\packs.cpp">
       <Filter>src\graphics\packs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\pages\pages.cpp">
+      <Filter>src\graphics\pages</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\paints\paints.cpp">
       <Filter>src\graphics\paints</Filter>
@@ -12078,6 +12087,9 @@
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp">
       <Filter>src\tests\pads_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\pages_tests\pages_tests.cpp">
+      <Filter>src\tests\pages_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\paging_tests\paging_tests.cpp">
       <Filter>src\tests\paging_tests</Filter>
     </ClCompile>
@@ -15271,6 +15283,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\packs\packs.h">
       <Filter>src\graphics\packs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\pages\pages.h">
+      <Filter>src\graphics\pages</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\paints\paints.h">
       <Filter>src\graphics\paints</Filter>
@@ -18829,6 +18844,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\pads_tests\pads_tests.h">
       <Filter>src\tests\pads_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pages_tests\pages_tests.h">
+      <Filter>src\tests\pages_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\paging_tests\paging_tests.h">
       <Filter>src\tests\paging_tests</Filter>

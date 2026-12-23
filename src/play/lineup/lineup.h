@@ -123,6 +123,7 @@ namespace play {
 		int32_t dirty_high = 0;
 		int32_t first_gone = 0;
 		bool spans_changed = false;
+		uint64_t arranged = 0;
 		bool normals = false;
 		bool coats = false;
 		stock::list < models::material_shared > shared;
@@ -144,6 +145,7 @@ namespace play {
 		lineup_state whole;
 		stock::list < lineup_state > parts;
 		int32_t stencils_most = STENCILING_MOST;
+		bool picture_pages = true;
 		stock::list < world::entity > told;
 
 	};

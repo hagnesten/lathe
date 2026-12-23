@@ -365,6 +365,8 @@ namespace graphics {
 
 	bool canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp, const char* normals = nullptr );
 
+	void canvas_sheaf_windows ( canvas& paint, const sprite_sheaf& from, sheaf_slot& slot );
+
 	bool canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const float* affine, const sheaf_run* runs, int32_t run_count );
 
 	void canvas_normal_note ( canvas& paint, const sprite& placed, const char* normals, const float* window );
