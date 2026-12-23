@@ -315,13 +315,14 @@ void tests::cels_actions_edit_the_file ( check& report ) {
 
 	report.expect ( cels_act ( bench, "cels_step clip=walk step=1 hold=2 event=foot" ) && cels_file ( bench ).find ( "step 1 hold 2.0 event \"foot\"" ) >= 0, "a step gets a hold and an event" );
 	report.expect ( cels_act ( bench, "cels_clip name=walk frames=\"0 1 5-4\" rate=8 way=swing rename=run" ) && cels_file ( bench ).find ( "clip \"run\" rate 8.0 swing\nstep 0\nstep 1 hold 2.0 event \"foot\"\nstep 5\nstep 4\n" ) >= 0, "a clip is changed in one go, and a step still on its frame keeps both" );
+	report.expect ( cels_act ( bench, "cels_clip name=run frames=\"0 7 1 5-4\"" ) && cels_file ( bench ).find ( "step 0\nstep 7\nstep 1 hold 2.0 event \"foot\"\nstep 5\nstep 4\n" ) >= 0, "one put in between leaves what the others had" );
 	report.expect ( cels_act ( bench, "cels_clip name=hit frames=6-7 way=once" ) && cels_act ( bench, "cels_look name=armor picture=armor.png" ) && cels_act ( bench, "cels_point frame=2 name=hand x=0.5 y=0.25 turn=90" ) && cels_act ( bench, "cels_pivot frame=2 x=0.5 y=0" ), "clips, looks, points and pivots are added" );
 	report.expect ( cels_file ( bench ).find ( "frame 2 point \"hand\" 0.5 0.25 90.0" ) >= 0 && cels_file ( bench ).find ( "frame 2 pivot 0.5 0.0" ) >= 0, "and are in the file" );
 	report.expect ( cels_act ( bench, "cels_use clip=hit" ) && cels_sprite ( bench ).frame == 6, "the clip chosen shows its first frame at once" );
 	report.expect ( !cels_act ( bench, "cels_use clip=jump" ) && !cels_act ( bench, "cels_clip name=walk frames=8" ) && !cels_act ( bench, "cels_clip name=new" ) && !cels_act ( bench, "cels_step clip=hit step=2 hold=2" ) && !cels_act ( bench, "cels_point frame=8 name=hand x=0 y=0" ) && !cels_act ( bench, "cels_remove part=look name=cape" ), "what is not there is refused" );
 	report.expect ( cels_act ( bench, "cels_remove part=clip name=hit" ) && cels_act ( bench, "cels_remove part=look name=armor" ) && cels_act ( bench, "cels_remove part=point name=hand" ) && cels_file ( bench ).find ( "hand" ) < 0 && cels_file ( bench ).find ( "armor" ) < 0, "parts are taken out by name" );
 
-	for ( int32_t i = 0; i < 10; i++ )
+	for ( int32_t i = 0; i < 11; i++ )
 		workshop::journal_undo ( bench.doc );
 
 	stock::text back = cels_file ( bench );

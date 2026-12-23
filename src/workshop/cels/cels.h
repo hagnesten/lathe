@@ -10,6 +10,21 @@
 
 namespace workshop {
 
+	struct cels_view {
+
+		stock::text clip;
+		stock::text point = stock::text ( "pivot" );
+		int32_t step = 0;
+		int32_t held = 0;
+		int64_t began = 0;
+		float scroll = 0.0f;
+		float turn = 0.0f;
+		stock::vector2 drag;
+		bool still = false;
+		bool dragging = false;
+
+	};
+
 	struct cels_edit {
 
 		uint64_t id = 0;
@@ -41,6 +56,8 @@ namespace workshop {
 	void cels_slices ( const image::aseprite_file& file, play::cel_sheet& out );
 
 	bool cels_frames ( const char* letters, int32_t most, const stock::list < play::cel_step >& before, stock::list < play::cel_step >& out );
+
+	void cels_carry ( const stock::list < play::cel_step >& before, stock::list < play::cel_step >& into );
 
 	stock::text cels_frames_text ( const play::cel_clip& clip );
 

@@ -86,6 +86,8 @@ With a `collider_2d` whose shape is outline and an `outline_2d` ([physics.md](ph
 
 A child of the sprite with a `peg_2d` stays on the point it names, frame by frame: a sword in a hand. With `turns` on and a `rotation_2d` it turns as the point does, and with `mirrors` on its own sprite is mirrored when the parent's is flipped; keep the child's `pivot` halfway up for that. On a frame without the point it stays where it was.
 
+Window, Cel Sheet (`view_show view=cels`) opens a view for the selected sprite's sheet, or a button that makes one. The clips are listed on the left. A click on a cell of the sheet adds it after the picked step; the strip below shows the clip's steps, as wide as they stay, with a colored edge where one sends an event, and under it are the picked step's hold and event. The preview on the right plays the clip, or holds the picked step; there the pivot, a cross, and the frame's points are dragged into place, and a new name in Point adds one.
+
 In the inspector Clip and Look are chosen from the file's own. These actions change the file, each as one step that undo takes back:
 
 | Action | What it does |

@@ -13,6 +13,7 @@
 #include "workshop/presetting/presetting.h"
 #include "workshop/tutoring/tutoring.h"
 #include "workshop/turning/turning.h"
+#include "workshop/cels/cels.h"
 #include "workshop/previewing/previewing.h"
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
@@ -567,6 +568,7 @@ namespace workshop {
 		bindings_sheet bindings;
 		sensing_sheet sensing;
 		turning_state turning;
+		cels_view cels;
 		previewing_state previewing;
 		shelving_state shelving;
 		presetting_state presets;

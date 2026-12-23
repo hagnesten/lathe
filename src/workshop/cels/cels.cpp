@@ -431,9 +431,6 @@ bool workshop::cels_frames ( const char* letters, int32_t most, const stock::lis
 			if ( out.count ( ) >= CEL_STEPS_MOST )
 				return false;
 
-			if ( out.count ( ) < before.count ( ) && before [ out.count ( ) ].frame == frame )
-				made = before [ out.count ( ) ];
-
 			made.frame = static_cast < int32_t > ( frame );
 			out.push ( made );
 
@@ -444,7 +441,23 @@ bool workshop::cels_frames ( const char* letters, int32_t most, const stock::lis
 
 	}
 
+	cels_carry ( before, out );
+
 	return !out.empty ( );
+
+}
+
+void workshop::cels_carry ( const stock::list < play::cel_step >& before, stock::list < play::cel_step >& into ) {
+
+	int32_t most = stock::min ( before.count ( ), into.count ( ) );
+	int32_t start = 0;
+	int32_t end = 0;
+
+	for ( ; start < most && before [ start ].frame == into [ start ].frame; start++ )
+		into [ start ] = before [ start ];
+
+	for ( ; end < most - start && before [ before.count ( ) - 1 - end ].frame == into [ into.count ( ) - 1 - end ].frame; end++ )
+		into [ into.count ( ) - 1 - end ] = before [ before.count ( ) - 1 - end ];
 
 }
 
