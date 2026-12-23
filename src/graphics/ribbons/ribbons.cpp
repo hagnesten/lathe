@@ -24,9 +24,9 @@ constinit const char* const graphics::ribbons_source =
 	"\treturn out;\n"
 	"}\n"
 	"\n"
-	"pixel float4 ribbon_pixel ( mesh_to_pixel from ) {\n"
+	"pixel mesh_shown ribbon_pixel ( mesh_to_pixel from ) {\n"
 	"\tfloat4 made = sample ( mesh_picture, mesh_picture_filter, from.uv ) * from.color;\n"
-	"\treturn float4 ( fog_over ( made.rgb, from.world, uint ( from.lit.x ) >= 131072u ), made.a );\n"
+	"\treturn mixing_shown ( float4 ( fog_over ( made.rgb, from.world, uint ( from.lit.x ) >= 131072u ), made.a ), from.world - mesh_camera.eye.xyz );\n"
 	"}\n";
 
 bool graphics::ribbons_begin ( mesh_drawer& drawer ) {
@@ -55,10 +55,11 @@ bool graphics::ribbons_begin ( mesh_drawer& drawer ) {
 
 	ribbons.blended.desc = drawer.glass [ 1 ].desc;
 	ribbons.added.desc = drawer.shine [ 1 ].desc;
+	ribbons.mixed.desc = drawer.mixed [ 1 ].desc;
 
-	sampled_pipeline* both [ 2 ] = { &ribbons.blended, &ribbons.added };
+	sampled_pipeline* all [ 3 ] = { &ribbons.blended, &ribbons.added, &ribbons.mixed };
 
-	for ( sampled_pipeline* one : both ) {
+	for ( sampled_pipeline* one : all ) {
 
 		one->desc.vertex = ribbons.vertex;
 		one->desc.pixel = ribbons.pixel;
@@ -74,6 +75,7 @@ void graphics::ribbons_end ( mesh_drawer& drawer ) {
 
 	sampling_drop ( drawer.on, drawer.ribbons.blended );
 	sampling_drop ( drawer.on, drawer.ribbons.added );
+	sampling_drop ( drawer.on, drawer.ribbons.mixed );
 	gpu::shader_destroy ( drawer.on, drawer.ribbons.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.ribbons.pixel );
 	drawer.ribbons = ribbon_drawer ( );
@@ -107,11 +109,12 @@ bool graphics::ribbons_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 		return false;
 
 	mesh_instance made = meshes_instance ( item );
+	sampled_pipeline& pipeline = item.blend == MESH_BLEND_ADD ? ribbons.added : drawer.mixing_open ? ribbons.mixed : ribbons.blended;
 
 	stock::bytes_copy ( into, ribbons.points->data ( ) + item.ribbon_first, bytes );
 	stock::bytes_copy ( into + bytes, &made, MESH_INSTANCE_BYTES );
 	drawer.draws++;
 
-	return gpu::pipeline_set ( list, sampling_take ( drawer.on, item.blend == MESH_BLEND_ADD ? ribbons.added : ribbons.blended, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset + bytes ) && gpu::draw ( list, item.ribbon_count );
+	return gpu::pipeline_set ( list, sampling_take ( drawer.on, pipeline, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset + bytes ) && gpu::draw ( list, item.ribbon_count );
 
 }

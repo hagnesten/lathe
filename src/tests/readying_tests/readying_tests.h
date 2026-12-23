@@ -17,6 +17,7 @@ namespace tests {
 		world::world kept;
 		bool readies = true;
 		bool creased = false;
+		bool mixed = false;
 		int32_t frame = 0;
 		stock::list < int32_t > made;
 
@@ -28,7 +29,7 @@ namespace tests {
 
 	bool readying_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
-	int32_t readying_run ( check& report, gpu::device on, bool readies, bool creased );
+	int32_t readying_run ( check& report, gpu::device on, bool readies, bool creased, bool mixed );
 
 	void readying_look ( check& report, gpu::device on );
 

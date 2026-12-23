@@ -54,6 +54,7 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 			lathe::post_3d post;
 
 			world::cells_read ( in, chunk.ids [ r ], in.types.post_3d, post );
+			out.mixed = out.mixed || post.see_through == lathe::POST_3D_MIXED;
 
 			for ( int32_t level = 0; level <= levels; level++ ) {
 

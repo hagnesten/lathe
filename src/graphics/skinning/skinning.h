@@ -69,6 +69,7 @@ namespace graphics {
 		sampled_pipeline mesh;
 		sampled_pipeline glass [ 2 ];
 		sampled_pipeline shine [ 2 ];
+		sampled_pipeline mixed [ 2 ];
 		gpu::pipeline shadow;
 		int32_t binding = 0;
 		instance_memory rows;

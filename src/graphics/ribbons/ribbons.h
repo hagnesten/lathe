@@ -28,6 +28,7 @@ namespace graphics {
 		gpu::shader vertex;
 		gpu::shader pixel;
 		sampled_pipeline blended;
+		sampled_pipeline mixed;
 		sampled_pipeline added;
 		const stock::list < ribbon_point >* points = nullptr;
 

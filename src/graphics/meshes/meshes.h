@@ -16,6 +16,7 @@
 #include "graphics/decals/decals.h"
 #include "graphics/details/details.h"
 #include "graphics/mirrors/mirrors.h"
+#include "graphics/mixing/mixing.h"
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
@@ -45,6 +46,10 @@
 
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
+#define MESH_STAGE_SORTED 0
+#define MESH_STAGE_MIXED 1
+#define MESH_STAGE_ADDED 2
+#define MESH_STAGES 3
 #define MESH_LAMPS_MOST 4096
 #define MESH_LAMP_BYTES 96
 #define MESH_LIGHT_HEAD_BYTES 768
@@ -159,6 +164,7 @@ namespace graphics {
 		stock::list < stock::name > materials;
 		bool others = false;
 		uint32_t layers = 1;
+		int32_t order = 0;
 		bool liquid = false;
 		float fill = 0.0f;
 		float lean [ 2 ] = { };
@@ -329,6 +335,15 @@ namespace graphics {
 
 	};
 
+	struct mesh_layer {
+
+		const mesh_item* item = nullptr;
+		float far = 0.0f;
+		int32_t stage = 0;
+		int32_t at = 0;
+
+	};
+
 	struct mesh_part_look {
 
 		gpu::bind_set set;
@@ -348,6 +363,7 @@ namespace graphics {
 		sampled_pipeline opaque;
 		sampled_pipeline glass [ 2 ];
 		sampled_pipeline shine [ 2 ];
+		sampled_pipeline mixed [ 2 ];
 		behind_scene* behind = nullptr;
 		int32_t behind_binding = 0;
 		const crease_picture* nearby = nullptr;
@@ -362,12 +378,15 @@ namespace graphics {
 		stock::list < uint64_t > decal_keys;
 		stock::list < int32_t > decal_order;
 		stock::list < mesh_lamp > no_lamps;
-		stock::list < const mesh_item* > blended;
+		stock::list < mesh_layer > blended;
 		stock::list < const mesh_item* > leveled;
 		stock::list < int32_t > levels;
 		stock::list < overlap_box > overlaps;
 		stock::list < mesh_item > blended_kept;
-		stock::list < float > blended_far;
+		int32_t blended_stages [ MESH_STAGES ] = { };
+		mixing_scene mixing;
+		bool mixing_open = false;
+		bool mixes = false;
 		gpu::shader line_vertex;
 		gpu::shader line_pixel;
 		gpu::bind_layout line_layouts [ 4 ];
@@ -603,6 +622,12 @@ namespace graphics {
 	bool meshes_draw_alike ( const mesh_item& a, const mesh_item& b );
 
 	void meshes_blended_kept ( mesh_drawer& drawer, const double* origin, const solid_batch& standing );
+
+	bool meshes_layer_before ( const mesh_layer& a, const mesh_layer& b );
+
+	int32_t meshes_stage ( const mesh_drawer& drawer, const mesh_item& item );
+
+	bool meshes_draw_layers ( mesh_drawer& drawer, gpu::commands list, const float* constants, int64_t lamp_offset, gpu::buffer instances, int64_t offset, int32_t from, int32_t end );
 
 	void meshes_blended_order ( mesh_drawer& drawer, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
 

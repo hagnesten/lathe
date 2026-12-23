@@ -475,6 +475,7 @@ SOURCES = \
 	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/mirrors/mirrors.cpp \
+	src/graphics/mixing/mixing.cpp \
 	src/graphics/nights/nights.cpp \
 	src/graphics/notes/notes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
@@ -1594,6 +1595,7 @@ SOURCES = \
 	src/tests/older_tests/older_tests.cpp \
 	src/tests/online_tests/online_tests.cpp \
 	src/tests/operands_tests/operands_tests.cpp \
+	src/tests/ordering_tests/ordering_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/osc_tests/osc_tests.cpp \
 	src/tests/outfits_tests/outfits_tests.cpp \
@@ -2591,6 +2593,7 @@ HEADERS = \
 	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/mirrors/mirrors.h \
+	src/graphics/mixing/mixing.h \
 	src/graphics/nights/nights.h \
 	src/graphics/notes/notes.h \
 	src/graphics/offscreen/offscreen.h \
@@ -3734,6 +3737,7 @@ HEADERS = \
 	src/tests/older_tests/older_tests.h \
 	src/tests/online_tests/online_tests.h \
 	src/tests/operands_tests/operands_tests.h \
+	src/tests/ordering_tests/ordering_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/osc_tests/osc_tests.h \
 	src/tests/outfits_tests/outfits_tests.h \

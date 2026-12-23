@@ -371,6 +371,36 @@ void tests::list_sorts_stably ( check& report ) {
 
 	report.expect ( keyed, "the radix sort orders 64-bit keys in every 16-bit digit, carries the values along and keeps equal keys in order" );
 
+	bool placed = true;
+
+	for ( int32_t count = 0; count < 200; count++ ) {
+
+		stock::list < uint32_t > numbers;
+		uint32_t sum = 0;
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			state = state * 1664525u + 1013904223u;
+			numbers.push ( ( state >> 8 ) % 150u );
+			sum += numbers [ i ];
+
+		}
+
+		stock::sort_in_place ( numbers, [ ] ( uint32_t a, uint32_t b ) { return a < b; } );
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			sum -= numbers [ i ];
+			placed = placed && ( i == 0 || numbers [ i - 1 ] <= numbers [ i ] );
+
+		}
+
+		placed = placed && sum == 0;
+
+	}
+
+	report.expect ( placed, "and the sort that needs no other memory orders lists of every length up to 200" );
+
 }
 
 void tests::list_runs_constructors_and_destructors ( check& report ) {

@@ -1525,6 +1525,9 @@
     <Filter Include="src\graphics\mirrors">
       <UniqueIdentifier>{8939CEB5-E08A-E443-D90A-65814302E0BA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\mixing">
+      <UniqueIdentifier>{4323C5D2-0914-4734-A8C2-98B4D075F941}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\nights">
       <UniqueIdentifier>{E43A00B2-B69E-64F0-4AF2-094EACA445BC}</UniqueIdentifier>
     </Filter>
@@ -5227,6 +5230,9 @@
     <Filter Include="src\tests\operands_tests">
       <UniqueIdentifier>{BFA7D8BE-C327-6400-5738-63664B8EB738}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ordering_tests">
+      <UniqueIdentifier>{FC0782B8-02C2-7147-3A84-B2EB301F26AB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
     </Filter>
@@ -8249,6 +8255,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\mirrors\mirrors.cpp">
       <Filter>src\graphics\mirrors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\mixing\mixing.cpp">
+      <Filter>src\graphics\mixing</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\nights\nights.cpp">
       <Filter>src\graphics\nights</Filter>
@@ -11523,6 +11532,9 @@
     <ClCompile Include="src\tests\operands_tests\operands_tests.cpp">
       <Filter>src\tests\operands_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ordering_tests\ordering_tests.cpp">
+      <Filter>src\tests\ordering_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
     </ClCompile>
@@ -14509,6 +14521,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\mirrors\mirrors.h">
       <Filter>src\graphics\mirrors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\mixing\mixing.h">
+      <Filter>src\graphics\mixing</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\nights\nights.h">
       <Filter>src\graphics\nights</Filter>
@@ -17893,6 +17908,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\operands_tests\operands_tests.h">
       <Filter>src\tests\operands_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ordering_tests\ordering_tests.h">
+      <Filter>src\tests\ordering_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>

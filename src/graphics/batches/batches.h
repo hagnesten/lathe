@@ -33,6 +33,7 @@ namespace graphics {
 		float metal = 0.0f;
 		float rough = 0.5f;
 		uint32_t layers = 1;
+		int32_t order = 0;
 
 	};
 

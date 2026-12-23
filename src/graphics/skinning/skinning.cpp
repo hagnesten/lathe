@@ -1,4 +1,5 @@
 #include "graphics/skinning/skinning.h"
+#include "graphics/mixing/mixing.h"
 #include "graphics/shaders/shaders.h"
 #include "graphics/wind/wind.h"
 #include "stock/strings/writer/writer.h"
@@ -236,6 +237,8 @@ bool graphics::skinning_begin ( skin_state& state, gpu::device on, gpu::shader p
 		desc.blends [ 0 ] = gpu::blend_shine ( );
 		desc.name = "skinned shine";
 		state.shine [ i ].desc = desc;
+		state.mixed [ i ].desc = desc;
+		mixing_desc ( state.mixed [ i ].desc );
 
 	}
 
@@ -316,6 +319,7 @@ void graphics::skinning_end ( skin_state& state ) {
 
 		sampling_drop ( state.on, state.glass [ i ] );
 		sampling_drop ( state.on, state.shine [ i ] );
+		sampling_drop ( state.on, state.mixed [ i ] );
 
 	}
 

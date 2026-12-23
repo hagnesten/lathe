@@ -211,6 +211,10 @@ Particles keep no state: where each one is comes only from its number, the emitt
 
 See-through things are drawn after everything solid, farthest first, without writing depth, so they show the solid scene behind them and overlap each other in the right order; cards sharing a picture and a blend go to the graphics card in one draw.
 
+To choose the order yourself, give an entity an `order_3d`: among see-through meshes, models, sprites, particles and trails, one with a higher `order` is drawn over one with a lower, however far away they are. Without the component the order is 0.
+
+Things are sorted whole, by their middles, so two panes that cross cannot both be right, and one may jump over the other as the camera moves. Set `see_through` to `mixed` in the camera's `post_3d` to weigh them at each pixel instead: the nearer a surface is there, the more of the mixed color is its own, and the order things are drawn in, `order` included, no longer matters. How much of the scene behind shows is exact; the mixed color is an estimate, best for smoke, sparks and thin panes, while a few strongly colored panes look truer sorted. Glass and liquids are still sorted, and drawn before the mixed things; things that add light come last. A graphics card that cannot blend two pictures differently at once keeps sorting.
+
 ### Sound in 3D
 
 A `sound_3d` plays a WAV, AIFF, FLAC, MP3 or Ogg Vorbis file from where its entity stands, heard by every active `listener_3d`, or, when there is none, from the 3D camera with the smallest stable id (from the origin facing -Z when there is no camera either).
@@ -435,6 +439,7 @@ Every 3D view is lit into a half-float picture first, so light brighter than whi
 | `saturation` | 1 | 0 is gray, above 1 more colorful |
 | `contrast` | 1 | spread around middle gray |
 | `anti_aliasing` | `samples_4` | how many points of a pixel tell what covers it: `aliased` (one), `samples_2`, `samples_4`, `samples_8`, `supersample`, which shades four pixels for each one shown, or `temporal`, which gathers samples over several frames |
+| `see_through` | `sorted` | how see-through things are put over each other: `sorted`, farthest first, or `mixed`, weighed at each pixel; see [Particles](#particles) |
 | `smoothing` | 1 | how much stair-stepped edges are smoothed, 0 to 1; a camera without `post_3d` smooths fully |
 | `sharpness` | 0 | how much fine detail is brought out, 0 to 1 |
 | `bloom_spread` | 0.5 | where the glow goes: near 0 it stays tight around the light, near 1 it reaches far; the amount of glow stays the same |

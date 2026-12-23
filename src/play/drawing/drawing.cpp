@@ -817,6 +817,7 @@ void play::drawing_post_read ( const world::world& in, const lathe::post_3d& fro
 	out.saturation = stock::clamp ( from.saturation, 0.0f, 4.0f );
 	out.contrast = stock::clamp ( from.contrast, 0.0f, 4.0f );
 	out.anti_aliasing = static_cast < int32_t > ( stock::min < uint32_t > ( from.anti_aliasing, POST_TEMPORAL ) );
+	out.see_through = from.see_through == lathe::POST_3D_MIXED ? POST_MIXED : POST_SORTED;
 	out.smoothing = stock::clamp ( from.smoothing, 0.0f, 1.0f );
 	out.sharpness = stock::clamp ( from.sharpness, 0.0f, 1.0f );
 	out.grain = stock::clamp ( from.grain, 0.0f, 1.0f );
@@ -958,6 +959,7 @@ void play::drawing_item_place ( world::world& in, world::entity one, const stock
 
 	drawing_mover_place ( drawing_place ( in, one ), origin, item.model );
 	item.layers = drawing_layers ( in, one );
+	item.order = drawing_order ( in, one );
 
 }
 
@@ -992,6 +994,7 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 			item.picture = stock::name ( world::cells_text ( in, sprite.picture ) );
 			item.cutout = stock::clamp ( sprite.cutout, 0.0f, 1.0f );
 			item.layers = drawing_layers ( in, one );
+			item.order = drawing_order ( in, one );
 
 			world::placed_transform placed = drawing_place ( in, one );
 
@@ -1042,6 +1045,7 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 			made.blend = particles.blend;
 			made.most = particles.most;
 			made.layers = drawing_layers ( in, one );
+			made.order = drawing_order ( in, one );
 			world::ramp_read ( reinterpret_cast < const uint8_t* > ( &particles.color_over_life ), made.over_life );
 			made.picture = stock::name ( world::cells_text ( in, particles.picture ) );
 			made.key = world::scene_key ( in, one );
@@ -1122,6 +1126,7 @@ void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vec
 		item.casts = false;
 		item.rough = 0.9f;
 		item.layers = made.layers;
+		item.order = made.order;
 		drawing_sprite_place ( spot, origin, forward, TYPES_SPRITE_CAMERA, sizes, pivot, item );
 		out.push ( item );
 
@@ -1652,6 +1657,16 @@ uint32_t play::drawing_layers ( const world::world& in, world::entity one ) {
 	world::cells_read ( in, one, in.types.lit_3d, lit );
 
 	return lit.layers;
+
+}
+
+int32_t play::drawing_order ( const world::world& in, world::entity one ) {
+
+	lathe::order_3d made;
+
+	world::cells_read ( in, one, in.types.order_3d, made );
+
+	return made.order;
 
 }
 

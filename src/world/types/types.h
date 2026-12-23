@@ -281,6 +281,7 @@ namespace world {
 		int32_t fog_3d = TYPES_NONE;
 		int32_t decal_3d = TYPES_NONE;
 		int32_t lit_3d = TYPES_NONE;
+		int32_t order_3d = TYPES_NONE;
 		int32_t finish_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;
 		int32_t atmosphere_3d = TYPES_NONE;

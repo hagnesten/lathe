@@ -333,6 +333,13 @@ namespace lathe {
 
 	};
 
+	enum post_3d_see_through : uint32_t {
+
+		POST_3D_SORTED,
+		POST_3D_MIXED
+
+	};
+
 	enum post_3d_anti_aliasing : uint32_t {
 
 		POST_3D_ALIASED = 0,
@@ -490,6 +497,15 @@ namespace lathe {
 		text dirt;
 		float grain = 0.0f;
 		float grain_size = 1.0f;
+		uint32_t see_through = POST_3D_SORTED;
+		uint32_t spare = 0;
+
+	};
+
+	struct order_3d {
+
+		int32_t order = 0;
+		int32_t spare = 0;
 
 	};
 

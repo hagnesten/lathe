@@ -69,7 +69,7 @@ int32_t graphics::overlaps_level ( stock::list < overlap_box >& boxes ) {
 
 void graphics::overlaps_order ( mesh_drawer& drawer, const float* matrix ) {
 
-	int32_t count = drawer.blended.count ( );
+	int32_t count = drawer.blended_stages [ MESH_STAGE_SORTED ];
 	int32_t near = stock::max ( count - OVERLAPS_MOST, 0 );
 
 	drawer.overlaps.clear ( );
@@ -78,8 +78,8 @@ void graphics::overlaps_order ( mesh_drawer& drawer, const float* matrix ) {
 
 		overlap_box made;
 
-		made.glass = materials_glass ( drawer, drawer.blended [ i ]->material );
-		overlaps_box ( drawer, *drawer.blended [ i ], matrix, made );
+		made.glass = materials_glass ( drawer, drawer.blended [ i ].item->material );
+		overlaps_box ( drawer, *drawer.blended [ i ].item, matrix, made );
 		drawer.overlaps.push ( made );
 
 	}
@@ -92,7 +92,7 @@ void graphics::overlaps_order ( mesh_drawer& drawer, const float* matrix ) {
 
 	for ( int32_t i = 0; i < near; i++ ) {
 
-		drawer.leveled.push ( drawer.blended [ i ] );
+		drawer.leveled.push ( drawer.blended [ i ].item );
 		drawer.levels.push ( 0 );
 
 	}
@@ -104,10 +104,17 @@ void graphics::overlaps_order ( mesh_drawer& drawer, const float* matrix ) {
 			if ( stock::max ( drawer.overlaps [ i - near ].level - merged, 0 ) != level )
 				continue;
 
-			drawer.leveled.push ( drawer.blended [ i ] );
+			drawer.leveled.push ( drawer.blended [ i ].item );
 			drawer.levels.push ( level );
 
 		}
+
+	}
+
+	for ( int32_t i = count; i < drawer.blended.count ( ); i++ ) {
+
+		drawer.leveled.push ( drawer.blended [ i ].item );
+		drawer.levels.push ( most );
 
 	}
 

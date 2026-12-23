@@ -148,6 +148,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 			one.levels = part.level_count;
 
 	view.post.anti_aliasing = one.anti_aliasing;
+	view.post.see_through = one.see_through;
 	view.post.crease = one.crease;
 	view.post.mirror = one.mirror;
 	view.post.focus = one.focus;

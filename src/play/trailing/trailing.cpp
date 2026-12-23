@@ -232,6 +232,7 @@ void play::trailing_gather ( world::world& in, const stock::vector3d& origin, st
 			}
 
 			item.picture = stock::name ( world::cells_text ( in, trail.picture ) );
+			item.order = drawing_order ( in, one );
 
 			if ( trailing_draw ( trail, points, now, origin, ribbons, item ) )
 				out.push ( stock::move ( item ) );

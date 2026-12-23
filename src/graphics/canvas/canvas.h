@@ -14,6 +14,7 @@
 #include "graphics/meshes/meshes.h"
 #include "graphics/post/post.h"
 #include "graphics/behind/behind.h"
+#include "graphics/mixing/mixing.h"
 #include "graphics/creases/creases.h"
 #include "graphics/focusing/focusing.h"
 #include "graphics/resolving/resolving.h"
@@ -90,6 +91,7 @@ namespace graphics {
 		gpu::texture depth;
 		gpu::texture drawn;
 		behind_picture behind;
+		mixing_picture mixing;
 		crease_picture creases;
 		focus_picture focus;
 		streak_picture motion;
@@ -170,6 +172,7 @@ namespace graphics {
 		bool meshes_tried = false;
 		resolving_drawer resolving;
 		behind_drawer behind;
+		mixing_drawer mixing;
 		crease_drawer creases;
 		streak_drawer streaks;
 		post_drawer post;

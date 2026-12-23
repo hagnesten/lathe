@@ -265,6 +265,7 @@
 #include "tests/older_pictures_tests/older_pictures_tests.h"
 #include "tests/online_tests/online_tests.h"
 #include "tests/operands_tests/operands_tests.h"
+#include "tests/ordering_tests/ordering_tests.h"
 #include "tests/os_tests/os_tests.h"
 #include "tests/osc_tests/osc_tests.h"
 #include "tests/outfits_tests/outfits_tests.h"
@@ -780,6 +781,7 @@ void tests::areas_add ( suite& into ) {
 	older_pictures_tests ( into );
 	online_tests ( into );
 	operands_tests ( into );
+	ordering_tests ( into );
 	os_tests ( into );
 	osc_tests ( into );
 	outfits_tests ( into );

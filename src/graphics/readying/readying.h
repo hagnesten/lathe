@@ -18,6 +18,7 @@ namespace graphics {
 		stock::list < int32_t > samples;
 		bool liquids = false;
 		bool decals = false;
+		bool mixed = false;
 		bool surfaces = false;
 		bool reliefs = false;
 		bool lights = false;

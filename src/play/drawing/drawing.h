@@ -55,6 +55,7 @@ namespace play {
 		uint32_t blend = 1;
 		uint32_t most = 500;
 		uint32_t layers = 1;
+		int32_t order = 0;
 		uint64_t key = 0;
 		world::placed_transform placed;
 		world::ramp over_life;
@@ -197,6 +198,8 @@ namespace play {
 	bool drawing_lamp_before ( const graphics::mesh_lamp& one, const graphics::mesh_lamp& other );
 
 	uint32_t drawing_layers ( const world::world& in, world::entity one );
+
+	int32_t drawing_order ( const world::world& in, world::entity one );
 
 	void drawing_lamps_order ( stock::list < graphics::mesh_lamp >& lamps );
 

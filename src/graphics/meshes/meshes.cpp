@@ -15,6 +15,7 @@
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/matrices/matrices.h"
@@ -526,8 +527,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn float4 ( fog_over ( color, from.world, mesh_material.glass.w > 1.5 || lit >= 131072u ), base.a );\n"
 	"}\n"
 	"\n"
-	"pixel float4 mesh_pixel ( mesh_to_pixel from ) {\n"
-	"\treturn mesh_surface ( from );\n"
+	"pixel mesh_shown mesh_pixel ( mesh_to_pixel from ) {\n"
+	"\treturn mixing_shown ( mesh_surface ( from ), from.world - mesh_camera.eye.xyz );\n"
 	"}";
 
 constinit const char* const graphics::mesh_line_source =
@@ -1683,7 +1684,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 	}
 
 	int32_t sides = blend != MESH_BLEND_OPAQUE && count > 0 ? materials_sides ( drawer, items [ 0 ] ) : 0;
-	sampled_pipeline& shown = blend == MESH_BLEND_ALPHA ? drawer.skinned.glass [ sides ] : ( blend == MESH_BLEND_ADD ? drawer.skinned.shine [ sides ] : drawer.skinned.mesh );
+	sampled_pipeline& shown = blend == MESH_BLEND_ALPHA ? ( drawer.mixing_open ? drawer.skinned.mixed [ sides ] : drawer.skinned.glass [ sides ] ) : ( blend == MESH_BLEND_ADD ? drawer.skinned.shine [ sides ] : drawer.skinned.mesh );
 	gpu::pipeline pipeline = casters_only ? drawer.skinned.shadow : sampling_take ( drawer.on, shown, drawer.samples );
 
 	if ( wanted == 0 || !pipeline.value )
@@ -2090,7 +2091,7 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 void graphics::meshes_source ( stock::writer& into ) {
 
-	into.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
+	into.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
 
 }
 
@@ -2191,6 +2192,8 @@ void graphics::meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu:
 		desc.blends [ 0 ] = gpu::blend_shine ( );
 		desc.name = "shine";
 		drawer.shine [ i ].desc = desc;
+		drawer.mixed [ i ].desc = desc;
+		mixing_desc ( drawer.mixed [ i ].desc );
 
 	}
 
@@ -2350,6 +2353,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 		sampling_drop ( drawer.on, drawer.glass [ i ] );
 		sampling_drop ( drawer.on, drawer.shine [ i ] );
+		sampling_drop ( drawer.on, drawer.mixed [ i ] );
 
 	}
 
@@ -2692,6 +2696,7 @@ void graphics::meshes_blended_kept ( mesh_drawer& drawer, const double* origin, 
 					stock::bytes_copy ( made.color, kept.color, 16 );
 					stock::bytes_copy ( made.own, kept.own, 16 );
 					made.layers = kept.layers;
+					made.order = kept.order;
 					made.shape = spot.shape;
 					made.metal = kept.metal;
 					made.rough = kept.rough;
@@ -2711,8 +2716,10 @@ void graphics::meshes_blended_kept ( mesh_drawer& drawer, const double* origin, 
 void graphics::meshes_blended_order ( mesh_drawer& drawer, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	drawer.blended.clear ( );
-	drawer.blended_far.clear ( );
 	drawer.blended_kept.clear ( );
+
+	for ( int32_t& stage : drawer.blended_stages )
+		stage = 0;
 
 	if ( standing )
 		meshes_blended_kept ( drawer, origin, *standing );
@@ -2720,6 +2727,7 @@ void graphics::meshes_blended_order ( mesh_drawer& drawer, const float* eye, con
 	for ( int32_t i = 0; i < count + drawer.blended_kept.count ( ); i++ ) {
 
 		const mesh_item& one = i < count ? items [ i ] : drawer.blended_kept [ i - count ];
+		mesh_layer made;
 
 		if ( materials_blend ( drawer, one ) == MESH_BLEND_OPAQUE )
 			continue;
@@ -2727,27 +2735,43 @@ void graphics::meshes_blended_order ( mesh_drawer& drawer, const float* eye, con
 		float dx = one.model [ 12 ] - eye [ 0 ];
 		float dy = one.model [ 13 ] - eye [ 1 ];
 		float dz = one.model [ 14 ] - eye [ 2 ];
-		float far = stock::sqrt ( dx * dx + dy * dy + dz * dz ) + liquids_reach ( drawer, one );
-		int32_t at = drawer.blended.count ( );
 
-		drawer.blended.push ( &one );
-		drawer.blended_far.push ( far );
+		made.item = &one;
+		made.stage = meshes_stage ( drawer, one );
+		made.at = i;
 
-		while ( at > 0 && drawer.blended_far [ at - 1 ] < far ) {
+		if ( made.stage != MESH_STAGE_MIXED )
+			made.far = stock::sqrt ( dx * dx + dy * dy + dz * dz ) + liquids_reach ( drawer, one );
 
-			drawer.blended [ at ] = drawer.blended [ at - 1 ];
-			drawer.blended_far [ at ] = drawer.blended_far [ at - 1 ];
-			at--;
-
-		}
-
-		drawer.blended [ at ] = &one;
-		drawer.blended_far [ at ] = far;
+		drawer.blended.push ( made );
+		drawer.blended_stages [ made.stage ]++;
 
 	}
 
+	stock::sort_in_place ( drawer.blended, meshes_layer_before );
+
 }
 
+bool graphics::meshes_layer_before ( const mesh_layer& a, const mesh_layer& b ) {
+
+	if ( a.stage != b.stage )
+		return a.stage < b.stage;
+
+	if ( a.stage != MESH_STAGE_MIXED && a.item->order != b.item->order )
+		return a.item->order < b.item->order;
+
+	return a.far != b.far ? a.far > b.far : a.at < b.at;
+
+}
+
+int32_t graphics::meshes_stage ( const mesh_drawer& drawer, const mesh_item& item ) {
+
+	if ( !drawer.mixing.by || item.liquid || materials_glass ( drawer, item.material ) )
+		return MESH_STAGE_SORTED;
+
+	return materials_blend ( drawer, item ) == MESH_BLEND_ADD ? MESH_STAGE_ADDED : MESH_STAGE_MIXED;
+
+}
 bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, int64_t lamp_offset, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	meshes_blended_order ( drawer, eye, origin, standing, items, count );
@@ -2774,12 +2798,31 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 	}
 
 	gpu::buffer instances = drawer.instances.buffer;
+	const int32_t* stages = drawer.blended_stages;
+	int32_t mixed = stages [ MESH_STAGE_SORTED ] + stages [ MESH_STAGE_MIXED ];
+	bool fine = meshes_draw_layers ( drawer, list, constants, lamp_offset, instances, offset, 0, stages [ MESH_STAGE_SORTED ] );
+
+	if ( fine && stages [ MESH_STAGE_MIXED ] > 0 ) {
+
+		fine = mixing_open ( list, drawer.mixing, drawer.behind->pass, drawer.samples );
+		drawer.mixing_open = true;
+		fine = fine && meshes_draw_layers ( drawer, list, constants, lamp_offset, instances, offset, stages [ MESH_STAGE_SORTED ], mixed );
+		drawer.mixing_open = false;
+		fine = fine && mixing_close ( list, drawer.mixing, drawer.behind->pass, drawer.samples );
+
+	}
+
+	return fine && meshes_draw_layers ( drawer, list, constants, lamp_offset, instances, offset, mixed, drawer.blended.count ( ) );
+
+}
+
+bool graphics::meshes_draw_layers ( mesh_drawer& drawer, gpu::commands list, const float* constants, int64_t lamp_offset, gpu::buffer instances, int64_t offset, int32_t from, int32_t end ) {
+
 	gpu::bind_set lamps = meshes_lamp_set ( drawer, lamp_offset, gpu::texture ( ) );
-	int32_t from = 0;
 	int32_t taken = -1;
 	bool fine = true;
 
-	while ( fine && from < drawer.blended.count ( ) ) {
+	while ( fine && from < end ) {
 
 		const mesh_item& first = *drawer.leveled [ from ];
 		const mesh_sheet* sheet = first.sheet.get ( );
@@ -2801,7 +2844,7 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 
 		}
 
-		while ( until < drawer.blended.count ( ) && drawer.levels [ until ] == drawer.levels [ from ] && first.file.empty ( ) && meshes_draw_alike ( first, *drawer.leveled [ until ] ) && materials_sides ( drawer, *drawer.leveled [ until ] ) == sides )
+		while ( until < end && drawer.levels [ until ] == drawer.levels [ from ] && first.file.empty ( ) && meshes_draw_alike ( first, *drawer.leveled [ until ] ) && materials_sides ( drawer, *drawer.leveled [ until ] ) == sides )
 			until++;
 
 		if ( first.ribbon_count > 0 ) {
@@ -2814,7 +2857,7 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 
 		}
 
-		sampled_pipeline& plain = blend == MESH_BLEND_ADD ? drawer.shine [ sides ] : drawer.glass [ sides ];
+		sampled_pipeline& plain = blend == MESH_BLEND_ADD ? drawer.shine [ sides ] : drawer.mixing_open ? drawer.mixed [ sides ] : drawer.glass [ sides ];
 		gpu::bind_set look = filed ? gpu::bind_set ( ) : meshes_item_set ( drawer, first, false );
 		const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( first.shape ) ];
 		bool mirrored = materials_mirrored ( first );

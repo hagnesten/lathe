@@ -31,6 +31,47 @@ namespace stock {
 	}
 
 	template < typename type, typename before_rule >
+	void sort_in_place ( list < type >& items, const before_rule& before ) {
+
+		type* all = items.data ( );
+		int32_t count = items.count ( );
+
+		for ( int32_t step = count / 2 + count; step > 1; step-- ) {
+
+			int32_t end = step > count ? count : step - 1;
+			int32_t at = step > count ? step - count - 1 : 0;
+
+			if ( step <= count ) {
+
+				type last = all [ end ];
+
+				all [ end ] = all [ 0 ];
+				all [ 0 ] = last;
+
+			}
+
+			type moving = all [ at ];
+
+			for ( int32_t next = at * 2 + 1; next < end; next = at * 2 + 1 ) {
+
+				if ( next + 1 < end && before ( all [ next ], all [ next + 1 ] ) )
+					next++;
+
+				if ( !before ( moving, all [ next ] ) )
+					break;
+
+				all [ at ] = all [ next ];
+				at = next;
+
+			}
+
+			all [ at ] = moving;
+
+		}
+
+	}
+
+	template < typename type, typename before_rule >
 	void sort_stable ( list < type >& items, const before_rule& before ) {
 
 		int32_t count = items.count ( );

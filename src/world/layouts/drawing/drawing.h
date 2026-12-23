@@ -17,6 +17,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::post_3d_tone > [ ] = { "none", "neutral", "filmic", "true_hue" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::post_3d_see_through > [ ] = { "sorted", "mixed" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::post_3d_anti_aliasing > [ ] = { "aliased", "samples_2", "samples_4", "samples_8", "supersample", "temporal" };
 
 	template < >
@@ -118,7 +121,17 @@ namespace world {
 		ROWS_FIELD ( lathe::post_3d, dirt_strength, .tip = "How strongly the dirt lights up" ),
 		ROWS_FIELD ( lathe::post_3d, dirt, .asset = TYPES_ASSET_PICTURE, .tip = "A picture of smudges on the glass, lit where glow falls on it" ),
 		ROWS_FIELD ( lathe::post_3d, grain, .least = 0.0, .most = 1.0, .tip = "How strongly film grain lies over the picture; 0 is off" ),
-		ROWS_FIELD ( lathe::post_3d, grain_size, .least = 0.1, .most = 100.0, .tip = "How wide its specks are, in pixels of a picture 1080 high" )
+		ROWS_FIELD ( lathe::post_3d, grain_size, .least = 0.1, .most = 100.0, .tip = "How wide its specks are, in pixels of a picture 1080 high" ),
+		ROWS_FIELD ( lathe::post_3d, see_through, .names = rows_names < lathe::post_3d_see_through > ( ), .tip = "Sorted draws see-through things one by one, farthest first; mixed weighs them at each pixel, so crossing ones never jump" ),
+		ROWS_FIELD ( lathe::post_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::order_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::order_3d, order, .least = -1000.0, .most = 1000.0, .tip = "See-through things with a higher number are drawn over those with a lower one, however far they are" ),
+		ROWS_FIELD ( lathe::order_3d, spare, .spare = true )
 
 	};
 

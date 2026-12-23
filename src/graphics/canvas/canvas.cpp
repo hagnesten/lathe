@@ -83,6 +83,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.behind.on ) )
 		behind_end ( paint.behind );
 
+	if ( gpu::device_valid ( paint.mixing.on ) )
+		mixing_end ( paint.mixing );
+
 	if ( gpu::device_valid ( paint.creases.on ) )
 		creases_end ( paint.creases );
 
@@ -508,6 +511,8 @@ bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 			paint.problem = paint.resolving.problem;
 		else if ( !behind_begin ( paint.behind, paint.on, gpu::format::RGBA16_FLOAT ) )
 			paint.problem = paint.behind.problem;
+		else if ( !mixing_begin ( paint.mixing, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::D32_FLOAT ) )
+			paint.problem = paint.mixing.problem;
 		else if ( !creases_begin ( paint.creases, paint.on ) )
 			paint.problem = paint.creases.problem;
 		else if ( !streaks_begin ( paint.streaks, paint.on ) )
@@ -517,7 +522,7 @@ bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 
 	}
 
-	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.creases.smooth_pipeline.value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value;
+	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.mixing.pixels [ 1 ].value && paint.creases.smooth_pipeline.value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value;
 
 }
 
@@ -529,6 +534,9 @@ bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
 		return fine && wish.samples.empty ( );
 
 	paint.meshes.content_root = paint.content_root;
+
+	for ( int32_t samples : wish.samples )
+		fine = fine && ( !wish.mixed || mixing_ready ( paint.mixing, sampling_fit ( paint.on, samples ) ) );
 
 	return readying_make ( paint.meshes, wish ) && fine;
 
@@ -1060,6 +1068,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
 
+		paint.meshes.mixes = paint.meshes.mixes || paint.scenes [ s ].view.post.see_through == POST_MIXED;
+
 		for ( const shaped_mesh& one : paint.scenes [ s ].view.shaped )
 			shaped_take ( paint.meshes, one );
 
@@ -1257,7 +1267,11 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 
 	const stock::list < mesh_item >& items = over ? view.over_items : view.items;
 	const stock::list < mesh_line >& lines = over ? view.over_lines : view.lines;
+	bool mixed = !over && view.post.see_through == POST_MIXED && gpu::device_features ( paint.on ).independent_blend;
 	gpu::pass_desc pass;
+
+	if ( !mixed && target.mixing.width > 0 )
+		mixing_drop ( paint.mixing, target.mixing );
 
 	pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.samples > 1 ? target.drawn : target.light );
 
@@ -1288,6 +1302,8 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	behind.gain = stock::exp2 ( view.post.exposure );
 	behind.pass = pass;
 	paint.meshes.behind = over ? nullptr : &behind;
+	paint.meshes.mixing.by = mixed ? &paint.mixing : nullptr;
+	paint.meshes.mixing.into = &target.mixing;
 	paint.meshes.nearby = over || target.creases.width == 0 ? nullptr : &target.creases;
 	paint.meshes.decals = over ? nullptr : &view.decals;
 	paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
@@ -1297,6 +1313,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
 
 	paint.meshes.behind = nullptr;
+	paint.meshes.mixing = mixing_scene ( );
 	paint.meshes.nearby = nullptr;
 	paint.meshes.decals = nullptr;
 	paint.meshes.ribbons.points = nullptr;
@@ -1670,6 +1687,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	canvas_target_drop ( paint, target );
 	post_chain_drop ( paint.post, target.chain );
 	behind_drop ( paint.behind, target.behind );
+	mixing_drop ( paint.mixing, target.mixing );
 	creases_drop ( paint.creases, target.creases );
 	focusing_drop ( paint.post, target.focus );
 	streaks_drop ( paint.on, target.motion );

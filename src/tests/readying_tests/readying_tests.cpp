@@ -48,8 +48,10 @@ bool tests::readying_open ( check& report, readying_case& one ) {
 	for ( uint32_t kind : kinds ) {
 
 		world::entity made = world::world_create_with ( authored, eye, 3 );
+		lathe::post_3d& post = *reinterpret_cast < lathe::post_3d* > ( world::world_write ( authored, made, authored.types.post_3d ) );
 
-		reinterpret_cast < lathe::post_3d* > ( world::world_write ( authored, made, authored.types.post_3d ) )->anti_aliasing = kind;
+		post.anti_aliasing = kind;
+		post.see_through = one.mixed ? lathe::POST_3D_MIXED : lathe::POST_3D_SORTED;
 
 	}
 
@@ -78,6 +80,7 @@ bool tests::readying_fill ( graphics::canvas& paint, gpu::commands list, void* g
 	worn.items.clear ( );
 	worn.anti_aliasing = one.creased || one.frame % 2 == 0 ? POST_SAMPLES_4 : POST_ALIASED;
 	worn.crease.strength = one.creased ? 1.0f : 0.0f;
+	worn.see_through = one.mixed ? POST_MIXED : POST_SORTED;
 
 	if ( worn_at >= 0 ) {
 
@@ -107,13 +110,14 @@ bool tests::readying_fill ( graphics::canvas& paint, gpu::commands list, void* g
 
 }
 
-int32_t tests::readying_run ( check& report, gpu::device on, bool readies, bool creased ) {
+int32_t tests::readying_run ( check& report, gpu::device on, bool readies, bool creased, bool mixed ) {
 
 	readying_case one;
 	stock::list < uint8_t > pixels;
 	stock::text why;
 
 	one.creased = creased;
+	one.mixed = mixed;
 
 	if ( !readying_open ( report, one ) )
 		return 0;
@@ -132,9 +136,10 @@ int32_t tests::readying_run ( check& report, gpu::device on, bool readies, bool 
 
 void tests::readying_look ( check& report, gpu::device on ) {
 
-	report.expect ( readying_run ( report, on, false, false ) > READYING_TEST_MATERIALS, "without readying, materials seen for the first time make pipelines in the middle of play" );
-	report.same ( readying_run ( report, on, true, false ), 0, "with it, none are made once the first frames are drawn" );
-	report.same ( readying_run ( report, on, true, true ), 0, "nor in a game whose cameras darken creases" );
+	report.expect ( readying_run ( report, on, false, false, false ) > READYING_TEST_MATERIALS, "without readying, materials seen for the first time make pipelines in the middle of play" );
+	report.same ( readying_run ( report, on, true, false, false ), 0, "with it, none are made once the first frames are drawn" );
+	report.same ( readying_run ( report, on, true, true, false ), 0, "nor in a game whose cameras darken creases" );
+	report.same ( readying_run ( report, on, true, false, true ), 0, "nor in one whose cameras mix see-through things" );
 
 }
 

@@ -83,6 +83,12 @@ void graphics::readying_plains ( mesh_drawer& drawer, const models::material& lo
 		out.push ( { &plain, true, liquid_faces::BACKS } );
 		out.push ( { &plain, true, liquid_faces::FRONTS } );
 
+		if ( !drawer.mixes || adds || look.glass > 0.0f )
+			continue;
+
+		out.push ( { &drawer.mixed [ side ] } );
+		out.push ( { &drawer.skinned.mixed [ side ] } );
+
 	}
 
 }
@@ -125,6 +131,7 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 
 	}
 
+	drawer.mixes = drawer.mixes || wish.mixed;
 	priming_finish ( drawer );
 	readying_programs ( drawer, looks );
 

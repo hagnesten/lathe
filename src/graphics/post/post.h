@@ -21,6 +21,8 @@
 #define POST_SAMPLES_8 3
 #define POST_SUPERSAMPLE 4
 #define POST_TEMPORAL 5
+#define POST_SORTED 0
+#define POST_MIXED 1
 #define POST_SETS_MOST 64
 #define POST_PICTURES 7
 #define POST_FOCUS_PASSES 6
@@ -110,6 +112,7 @@ namespace graphics {
 		float saturation = 1.0f;
 		float contrast = 1.0f;
 		int32_t anti_aliasing = POST_SAMPLES_4;
+		int32_t see_through = POST_SORTED;
 		float smoothing = 0.0f;
 		float sharpness = 0.0f;
 		float grain = 0.0f;

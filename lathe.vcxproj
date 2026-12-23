@@ -469,6 +469,7 @@
     <ClCompile Include="src\graphics\materials\materials.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\mirrors\mirrors.cpp" />
+    <ClCompile Include="src\graphics\mixing\mixing.cpp" />
     <ClCompile Include="src\graphics\nights\nights.cpp" />
     <ClCompile Include="src\graphics\notes\notes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
@@ -1560,6 +1561,7 @@
     <ClCompile Include="src\tests\older_tests\older_tests.cpp" />
     <ClCompile Include="src\tests\online_tests\online_tests.cpp" />
     <ClCompile Include="src\tests\operands_tests\operands_tests.cpp" />
+    <ClCompile Include="src\tests\ordering_tests\ordering_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\osc_tests\osc_tests.cpp" />
     <ClCompile Include="src\tests\outfits_tests\outfits_tests.cpp" />
@@ -2557,6 +2559,7 @@
     <ClInclude Include="src\graphics\materials\materials.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\mirrors\mirrors.h" />
+    <ClInclude Include="src\graphics\mixing\mixing.h" />
     <ClInclude Include="src\graphics\nights\nights.h" />
     <ClInclude Include="src\graphics\notes\notes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
@@ -3685,6 +3688,7 @@
     <ClInclude Include="src\tests\older_tests\older_tests.h" />
     <ClInclude Include="src\tests\online_tests\online_tests.h" />
     <ClInclude Include="src\tests\operands_tests\operands_tests.h" />
+    <ClInclude Include="src\tests\ordering_tests\ordering_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\osc_tests\osc_tests.h" />
     <ClInclude Include="src\tests\outfits_tests\outfits_tests.h" />

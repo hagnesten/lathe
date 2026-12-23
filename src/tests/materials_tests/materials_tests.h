@@ -24,6 +24,7 @@ namespace tests {
 		double blowing = 0.0;
 		int32_t shadow_draws = 0;
 		int32_t anti_aliasing = POST_SAMPLES_4;
+		int32_t see_through = POST_SORTED;
 		graphics::crease_settings crease;
 		graphics::mirror_settings mirror;
 		graphics::focus_settings focus;
