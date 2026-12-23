@@ -133,6 +133,9 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 
 	}
 
+	if ( wish.thin )
+		looks.push ( meshes_thin_look ( ) );
+
 	for ( const stock::text& path : wish.materials ) {
 
 		models::material read;

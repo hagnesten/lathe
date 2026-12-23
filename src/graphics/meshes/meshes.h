@@ -383,6 +383,7 @@ namespace graphics {
 	struct mesh_part_look {
 
 		gpu::bind_set set;
+		int32_t thin = -1;
 		float color [ 4 ] = { };
 		float surface [ 4 ] = { };
 		float glow [ 4 ] = { };
@@ -551,6 +552,8 @@ namespace graphics {
 		uint64_t paint_versions = 0;
 		int32_t painting = -1;
 		gpu::buffer plain_values;
+		gpu::buffer thin_values;
+		int32_t thin = -1;
 		int32_t material_bindings [ MESH_MATERIAL_PICTURES ] = { };
 		int32_t picture_filter_binding = 0;
 		int32_t values_binding = 0;
@@ -640,13 +643,19 @@ namespace graphics {
 
 	bool meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& file, const models::model_part& part, const mesh_item& item, bool casters_only, mesh_part_look& out );
 
+	bool meshes_part_paint ( mesh_drawer& drawer, gpu::commands list, const mesh_item& item, int32_t thin );
+
 	bool meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only, int32_t blend );
 
 	void meshes_pass_items ( mesh_drawer& drawer, int64_t offset, gpu::texture behind, gpu::bind_item* items );
 
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, gpu::texture behind );
 
-	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures, gpu::buffer values, gpu::sampler filter );
+	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures, gpu::buffer values, gpu::sampler filter, int32_t paint = -1 );
+
+	models::material meshes_thin_look ( );
+
+	int32_t meshes_thin ( mesh_drawer& drawer );
 
 	gpu::bind_set meshes_plain_set ( mesh_drawer& drawer, bool casters_only );
 
@@ -710,7 +719,9 @@ namespace graphics {
 
 	bool meshes_parts_show ( const stock::list < models::model_part >& parts, int32_t image );
 
-	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, image::picture* ready = nullptr );
+	float meshes_parts_cut ( const stock::list < models::model_part >& parts, int32_t image );
+
+	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, image::picture* ready = nullptr, float cut = 0.0f );
 
 	gpu::texture meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels );
 
@@ -722,7 +733,7 @@ namespace graphics {
 
 	void meshes_packs_take ( mesh_drawer& drawer, gpu::commands list );
 
-	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain );
+	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain, float cut = 0.0f );
 
 	float meshes_layers ( uint32_t mask );
 

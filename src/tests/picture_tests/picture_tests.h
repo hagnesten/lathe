@@ -44,6 +44,8 @@ namespace tests {
 
 	void mip_spread_gives_clear_pixels_the_color_beside_them ( check& report );
 
+	void mip_cover_keeps_the_share_that_is_cut_out ( check& report );
+
 	void picture_tests ( suite& into );
 
 }

@@ -19,6 +19,7 @@
 #define MODEL_INFLUENCES 4
 #define MODEL_JOINTS_MOST 1024
 #define MODEL_MORPHS_MOST 256
+#define MODEL_THIN_THROUGH 0.6f
 #define MODEL_FIXTURES_MOST 4096
 #define MODEL_LEVELS_MOST 6
 
@@ -108,6 +109,7 @@ namespace models {
 		float cutout = 0.0f;
 		int32_t level_count = 0;
 		model_level levels [ MODEL_LEVELS_MOST ];
+		bool thin = false;
 
 	};
 

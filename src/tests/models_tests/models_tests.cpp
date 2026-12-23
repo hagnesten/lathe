@@ -1,6 +1,8 @@
 #include "tests/models_tests/models_tests.h"
 #include "tests/meshes_tests/meshes_tests.h"
+#include "models/glb/glb.h"
 #include "models/gltf/gltf.h"
+#include "models/stored/stored.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "workshop/actions/actions.h"
@@ -585,7 +587,15 @@ bool tests::models_surface_fill ( graphics::canvas& paint, gpu::commands list, v
 	view.eye [ 2 ] = 3.0f;
 
 	for ( int32_t c = 0; c < 3; c++ )
-		view.light.sun_color [ c ] = 0.0f;
+		view.light.sun_color [ c ] = one.behind ? 1.0f : 0.0f;
+
+	if ( one.behind ) {
+
+		view.light.sun [ 0 ] = 0.0f;
+		view.light.sun [ 1 ] = 0.0f;
+		view.light.sun [ 2 ] = 1.0f;
+
+	}
 
 	quad.file = one.file;
 	view.items.push ( quad );
@@ -657,6 +667,58 @@ void tests::models_draw_glow_and_shade ( check& report ) {
 	said = stock::writer ( );
 	said.add ( "a fully occluded quad loses the sky's light that an open one gets: " ).number ( shaded [ middle ] ).add ( " against " ).number ( open [ middle ] );
 	report.expect ( open [ middle ] > 30 && shaded [ middle ] < 4, said.get ( ) );
+
+}
+
+void tests::models_thin_parts_let_light_through ( check& report ) {
+
+	models_surface one;
+	stock::list < uint8_t > file;
+	stock::list < uint8_t > beside;
+	stock::list < uint8_t > pixels [ 2 ];
+	models::model read;
+	models::model back;
+	stock::text why;
+	const char* files [ 2 ] = { "thick.glb", "thin.glb" };
+	const char* looks [ 2 ] = { "{ \"pbrMetallicRoughness\": { \"metallicFactor\": 0 }, \"doubleSided\": true }", "{ \"pbrMetallicRoughness\": { \"metallicFactor\": 0 }, \"doubleSided\": true, \"extensions\": { \"KHR_materials_diffuse_transmission\": { \"diffuseTransmissionFactor\": 0.5 } } }" };
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-thin", one.root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		models_quad_glb ( looks [ i ], nullptr, file );
+		os::file_replace ( stock::path_join ( one.root, files [ i ] ), file.data ( ), file.count ( ) );
+		report.expect ( models::gltf_load ( stock::path_join ( one.root, files [ i ] ), read, why ) && read.parts [ 0 ].thin == ( i == 1 ), "a glTF part with diffuse transmission is thin, and another is not" );
+
+	}
+
+	report.expect ( models::stored_write ( read, file ) && models::stored_read ( file.data ( ), file.count ( ), back, why ) && back.parts [ 0 ].thin, "the stored form keeps it" );
+	report.expect ( models::glb_write ( read, nullptr, file, beside, why ) && models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), back, why ) && back.parts [ 0 ].thin, "and so does a written glTF file" );
+
+	gpu::device on = reference_device_open ( report );
+	bool drawn = gpu::device_valid ( on );
+
+	one.behind = true;
+
+	for ( int32_t i = 0; drawn && i < 2; i++ ) {
+
+		one.file = stock::text ( files [ i ] );
+		drawn = graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_surface_fill, &one, pixels [ i ], why );
+
+	}
+
+	if ( gpu::device_valid ( on ) )
+		gpu::device_close ( on );
+
+	os::folder_remove_tree ( one.root );
+
+	if ( !report.expect ( drawn && pixels [ 0 ].count ( ) == pixels [ 1 ].count ( ) && !pixels [ 0 ].empty ( ), why.empty ( ) ? "both sheets are drawn" : why.get ( ) ) )
+		return;
+
+	int32_t middle = ( MODELS_DRAW_SIZE / 2 * MODELS_DRAW_SIZE + MODELS_DRAW_SIZE / 2 ) * 4;
+
+	report.expect ( pixels [ 1 ] [ middle ] > pixels [ 0 ] [ middle ] + 40, stock::writer ( ).add ( "with the sun behind it a thin sheet glows: " ).number ( pixels [ 1 ] [ middle ] ).add ( " against " ).number ( pixels [ 0 ] [ middle ] ).take ( ).get ( ) );
 
 }
 
@@ -1051,6 +1113,7 @@ void tests::models_tests ( suite& into ) {
 	into.add ( "models_read_and_bend_skins", models_read_and_bend_skins );
 	into.add ( "models_draw_skins", models_draw_skins );
 	into.add ( "models_draw_glow_and_shade", models_draw_glow_and_shade );
+	into.add ( "models_thin_parts_let_light_through", models_thin_parts_let_light_through );
 	into.add ( "models_place_and_ship_from_files", models_place_and_ship_from_files );
 
 	into.add ( "models_read_glb_with_nodes_and_materials", models_read_glb_with_nodes_and_materials );

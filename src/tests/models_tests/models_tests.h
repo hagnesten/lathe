@@ -21,6 +21,7 @@ namespace tests {
 
 		stock::text root;
 		stock::text file;
+		bool behind = false;
 
 	};
 
@@ -29,6 +30,8 @@ namespace tests {
 	bool models_surface_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	void models_draw_glow_and_shade ( check& report );
+
+	void models_thin_parts_let_light_through ( check& report );
 
 	void models_draw_from_files ( check& report );
 

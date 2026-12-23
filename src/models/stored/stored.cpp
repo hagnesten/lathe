@@ -9,7 +9,7 @@ bool models::stored_is ( const uint8_t* bytes, int64_t size ) {
 
 	stock::bytes_copy ( &mark, bytes, 8 );
 
-	return mark == STORED_MARK;
+	return mark == STORED_MARK || mark == STORED_MARK_BEFORE_THIN;
 
 }
 
@@ -39,6 +39,7 @@ bool models::stored_read ( const uint8_t* bytes, int64_t size, model& out, stock
 		tape.bytes = bytes;
 		tape.size = size;
 		tape.at = 8;
+		tape.thin = bytes [ 7 ] != static_cast < uint8_t > ( STORED_MARK_BEFORE_THIN >> 56 );
 		stored_model ( tape, out );
 
 		if ( !tape.bad && tape.at == size && model_valid ( out, why ) && stored_sound ( out ) ) {
@@ -249,6 +250,9 @@ void models::stored_part ( stored_tape& tape, model_part& one ) {
 	stored_value ( tape, one.shade_image );
 	stored_value ( tape, one.shade_strength );
 	stored_value ( tape, one.cutout );
+
+	if ( tape.thin )
+		stored_flag ( tape, one.thin );
 
 }
 

@@ -2,7 +2,7 @@
 #include "play/quality/quality.h"
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
-#include "os/files/files/files.h"
+#include "models/gltf/gltf.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "sdk/lathe/lathe.h"
@@ -228,6 +228,58 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 
 }
 
+os::file_error play::readying_part ( content::mounted_range* packed, const os::file& loose, int64_t offset, void* into, int64_t size, int64_t& got ) {
+
+	return packed ? content::ranging_read ( packed, offset, into, size, got ) : loose.read_at ( offset, into, size, got );
+
+}
+
+bool play::readying_thin ( const stock::text& path ) {
+
+	bool binary = path.ends ( ".glb" );
+	content::mounted_range* packed = nullptr;
+	os::file loose;
+	stock::list < char > words;
+	uint32_t head [ 5 ] = { };
+	int64_t from = binary ? sizeof ( head ) : 0;
+	int64_t size = 0;
+	int64_t got = 0;
+
+	if ( !binary && !path.ends ( ".gltf" ) )
+		return false;
+
+	packed = content::ranging_open ( path );
+
+	bool fine = packed || loose.open ( path, os::file_mode::READ ) == os::file_error::NONE;
+
+	if ( fine && packed )
+		size = packed->size;
+	else if ( fine )
+		fine = loose.size ( size ) == os::file_error::NONE;
+
+	if ( fine && binary ) {
+
+		fine = readying_part ( packed, loose, 0, head, sizeof ( head ), got ) == os::file_error::NONE && got == static_cast < int64_t > ( sizeof ( head ) ) && head [ 0 ] == GLTF_MAGIC && head [ 4 ] == GLTF_JSON_CHUNK;
+		size = stock::min ( size - from, static_cast < int64_t > ( head [ 3 ] ) );
+
+	}
+
+	fine = fine && size > 0 && size <= READYING_WORDS_MOST;
+
+	if ( fine ) {
+
+		words.resize ( static_cast < int32_t > ( size ) );
+		fine = readying_part ( packed, loose, from, words.data ( ), size, got ) == os::file_error::NONE && got == size;
+
+	}
+
+	if ( packed )
+		content::ranging_drop ( packed );
+
+	return fine && stock::text ( words.data ( ), words.count ( ) ).find ( "KHR_materials_diffuse_transmission" ) >= 0;
+
+}
+
 void play::readying_draw ( play_state& state, graphics::canvas& paint ) {
 
 	if ( state.readied || !state.in )
@@ -247,6 +299,8 @@ void play::readying_draw ( play_state& state, graphics::canvas& paint ) {
 			wish.materials.push ( file );
 		else if ( file.ends ( READYING_SCENE ) )
 			readying_scene ( stock::path_join ( paint.content_root, file ), wish );
+		else
+			wish.thin = wish.thin || readying_thin ( stock::path_join ( paint.content_root, file ) );
 
 	}
 

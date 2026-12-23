@@ -31,9 +31,9 @@ bool graphics::packs_care_read ( const stock::text& name, pack_care& out ) {
 
 }
 
-stock::text graphics::packs_key ( const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks ) {
+stock::text graphics::packs_key ( const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks, float cut ) {
 
-	uint64_t seed = PACKS_VERSION * 32u + static_cast < uint64_t > ( blocks ) * 8u + static_cast < uint64_t > ( how ) * 2u + ( shown ? 1u : 0u );
+	uint64_t seed = static_cast < uint64_t > ( stock::clamp ( cut, 0.0f, 1.0f ) * 255.0f + 0.5f ) * 4096u + PACKS_VERSION * 32u + static_cast < uint64_t > ( blocks ) * 8u + static_cast < uint64_t > ( how ) * 2u + ( shown ? 1u : 0u );
 
 	return stock::text ( stock::writer ( ).hex ( stock::hash_bytes ( source.data ( ), source.count ( ), seed ), 16 ).hex ( stock::hash_bytes ( source.data ( ), source.count ( ), ~seed ), 16 ).get ( ) );
 
@@ -62,13 +62,16 @@ bool graphics::packs_open ( const stock::list < uint8_t >& source, bool shown, i
 
 }
 
-bool graphics::packs_levels ( const image::picture& plain, stock::list < image::picture >& out ) {
+bool graphics::packs_levels ( const image::picture& plain, stock::list < image::picture >& out, float cut ) {
 
 	if ( plain.empty ( ) || plain.width > PACKS_SIDE_MOST || plain.height > PACKS_SIDE_MOST || !image::mip_chain ( plain, image::filter::BOX, out ) || out.empty ( ) )
 		return false;
 
 	if ( plain.srgb )
 		image::mip_spread ( out );
+
+	if ( cut > 0.0f )
+		image::mip_cover ( out, cut );
 
 	return true;
 
@@ -227,7 +230,7 @@ bool graphics::packs_find ( const pack_crew& crew, const stock::text& key, packe
 
 }
 
-void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks ) {
+void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks, float cut ) {
 
 	os::lock_hold held ( crew.guard );
 
@@ -245,6 +248,7 @@ void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock:
 	made->shown = shown;
 	made->how = how;
 	made->blocks = blocks;
+	made->cut = cut;
 	crew.jobs.push ( made );
 	crew.left++;
 	crew.work.wake_all ( );
@@ -330,7 +334,7 @@ void graphics::packs_leave ( pack_crew& crew, pack_job& job, pack_step step ) {
 void graphics::packs_begin ( pack_crew& crew, pack_job& job ) {
 
 	image::picture plain;
-	bool fine = packs_open ( job.source, job.shown, plain ) && packs_levels ( plain, job.levels ) && packs_ready ( job.levels, packs_kind ( plain, job.how, job.blocks ), crew.care, job.made );
+	bool fine = packs_open ( job.source, job.shown, plain ) && packs_levels ( plain, job.levels, job.cut ) && packs_ready ( job.levels, packs_kind ( plain, job.how, job.blocks ), crew.care, job.made );
 
 	crew.guard.take ( );
 	job.step = pack_step::PACKING;

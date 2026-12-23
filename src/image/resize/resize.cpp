@@ -461,3 +461,77 @@ void image::mip_spread ( stock::list < picture >& levels ) {
 	}
 
 }
+
+void image::mip_cover ( stock::list < picture >& levels, float cut ) {
+
+	int32_t edge = stock::clamp ( static_cast < int32_t > ( cut * 255.0f + 0.5f ), 1, 255 );
+	int64_t counts [ 256 ] = { };
+	int64_t kept = 0;
+
+	if ( levels.empty ( ) || levels [ 0 ].form != layout::RGBA8 || levels [ 0 ].premultiplied )
+		return;
+
+	mip_alphas ( levels [ 0 ], counts );
+
+	for ( int32_t i = edge; i < 256; i++ )
+		kept += counts [ i ];
+
+	int64_t whole = static_cast < int64_t > ( levels [ 0 ].width ) * levels [ 0 ].height;
+
+	if ( kept == 0 || kept == whole )
+		return;
+
+	for ( int32_t l = 1; l < levels.count ( ); l++ ) {
+
+		picture& level = levels [ l ];
+		double wanted = static_cast < double > ( kept ) / static_cast < double > ( whole ) * level.width * level.height;
+		double nearest = -1.0;
+		int64_t over = 0;
+		int32_t found = edge;
+
+		mip_alphas ( level, counts );
+
+		for ( int32_t i = 255; i > 0; i-- ) {
+
+			over += counts [ i ];
+
+			double off = static_cast < double > ( over ) - wanted;
+
+			off = off < 0.0 ? -off : off;
+
+			if ( counts [ i ] == 0 || ( nearest >= 0.0 && off >= nearest ) )
+				continue;
+
+			nearest = off;
+			found = i;
+
+		}
+
+		for ( int32_t y = 0; y < level.height; y++ ) {
+
+			uint8_t* row = level.row ( y );
+
+			for ( int32_t x = 0; x < level.width; x++ )
+				row [ x * 4 + 3 ] = static_cast < uint8_t > ( stock::min ( ( row [ x * 4 + 3 ] * edge + found - 1 ) / found, 255 ) );
+
+		}
+
+	}
+
+}
+
+void image::mip_alphas ( const picture& level, int64_t* counts ) {
+
+	for ( int32_t i = 0; i < 256; i++ )
+		counts [ i ] = 0;
+
+	for ( int32_t y = 0; y < level.height; y++ ) {
+
+		const uint8_t* row = level.row ( y );
+
+		for ( int32_t x = 0; x < level.width; x++ )
+			counts [ row [ x * 4 + 3 ] ]++;
+
+	}
+
+}

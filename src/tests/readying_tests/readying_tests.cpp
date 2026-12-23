@@ -22,6 +22,7 @@ bool tests::readying_open ( check& report, readying_case& one ) {
 	const uint8_t red [ 4 ] = { 255, 0, 0, 255 };
 	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 	stock::list < uint8_t > model;
+	stock::list < uint8_t > leaf;
 	stock::list < code::module_entry > modules;
 	world::world authored;
 
@@ -29,8 +30,9 @@ bool tests::readying_open ( check& report, readying_case& one ) {
 		return false;
 
 	models_skin_glb ( false, model );
+	models_quad_glb ( "{ \"extensions\": { \"KHR_materials_diffuse_transmission\": { \"diffuseTransmissionFactor\": 1 } } }", nullptr, leaf );
 
-	bool fine = materials_write ( one.worn, "tint.shade", "surface paint ( surface made, surface_place at ) {\n\tmade.color.z = 1.0;\n\treturn made;\n}\n" ) && materials_picture ( one.worn, "red.tga", "aaaa", red, red ) && os::file_replace ( stock::path_join ( one.worn.root, "body.glb" ), model ) == os::file_error::NONE;
+	bool fine = materials_write ( one.worn, "tint.shade", "surface paint ( surface made, surface_place at ) {\n\tmade.color.z = 1.0;\n\treturn made;\n}\n" ) && materials_picture ( one.worn, "red.tga", "aaaa", red, red ) && os::file_replace ( stock::path_join ( one.worn.root, "body.glb" ), model ) == os::file_error::NONE && os::file_replace ( stock::path_join ( one.worn.root, "leaf.glb" ), leaf ) == os::file_error::NONE;
 
 	for ( int32_t i = 0; i < READYING_TEST_MATERIALS; i++ )
 		fine = fine && materials_write ( one.worn, readying_materials [ i ], words [ i ] );
@@ -97,6 +99,8 @@ bool tests::readying_fill ( graphics::canvas& paint, gpu::commands list, void* g
 		worn.items.back ( ).file = stock::name ( "body.glb" );
 		worn.items.push ( liquids_box ( name, 0.5f, 0.0f ) );
 		worn.items.push ( card );
+		worn.items.push ( materials_pane ( "", 1.0f, -1.0f ) );
+		worn.items.back ( ).file = stock::name ( "leaf.glb" );
 
 		for ( int32_t adds = 0; adds < 2; adds++ ) {
 
@@ -187,6 +191,7 @@ void tests::readying_finds_what_a_game_may_draw ( check& report ) {
 	stock::list < content::billet_source > packed;
 	stock::list < stock::text > files;
 	content::billet_source source;
+	stock::list < uint8_t > leaf;
 	content::billet_report wrote;
 	graphics::ready_wish wish;
 	stock::text why;
@@ -208,6 +213,12 @@ void tests::readying_finds_what_a_game_may_draw ( check& report ) {
 	play::readying_files ( loose, files );
 	report.expect ( files.count ( ) == 3 && files.find ( stock::text ( "deep/packed.material" ) ) >= 0 && files.find ( stock::text ( "loose.material" ) ) >= 0 && files.find ( stock::text ( "level.scene" ) ) >= 0, "both are found, and what the editor keeps for itself is not" );
 	play::readying_scene ( stock::path_join ( loose, "level.scene" ), wish );
+	models_quad_glb ( "{ \"extensions\": { \"KHR_materials_diffuse_transmission\": { \"diffuseTransmissionFactor\": 1 } } }", nullptr, leaf );
+	fine = os::file_replace ( stock::path_join ( one.root, "leaf.glb" ), leaf ) == os::file_error::NONE;
+	report.expect ( fine && play::readying_thin ( stock::path_join ( one.root, "leaf.glb" ) ), "a model that lets light through is found by its description" );
+	leaf.cut ( 40 );
+	os::file_replace ( stock::path_join ( one.root, "leaf.glb" ), leaf );
+	report.expect ( !play::readying_thin ( stock::path_join ( one.root, "leaf.glb" ) ) && !play::readying_thin ( stock::path_join ( one.root, "none.gltf" ) ), "a cut off file and a missing one are passed over" );
 	report.expect ( wish.liquids && wish.lights && !wish.reliefs && !wish.skins, "a level that is not open yet asks for its liquid and its 2D light, and for nothing it does not hold" );
 	content::mounting_drop ( loose );
 	os::folder_remove_tree ( one.root );

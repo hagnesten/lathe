@@ -1647,7 +1647,7 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 			stock::text packing;
 
-			one.pictures.push ( meshes_picture ( drawer, list, one.data.images [ p ], meshes_parts_show ( one.parts, p ), models::material_packing::FINE, packing ) );
+			one.pictures.push ( meshes_picture ( drawer, list, one.data.images [ p ], meshes_parts_show ( one.parts, p ), models::material_packing::FINE, packing, nullptr, meshes_parts_cut ( one.parts, p ) ) );
 			one.packing.push ( stock::move ( packing ) );
 
 		}
@@ -1717,9 +1717,40 @@ bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& fi
 		meshes_file_picture ( file, part.shade_image, drawer.white )
 	};
 
-	out.set = meshes_material_set ( drawer, pictures, drawer.plain_values, drawer.picture_filter );
+	out.thin = part.thin && !item.liquid && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE ? meshes_thin ( drawer ) : -1;
+	out.set = meshes_material_set ( drawer, pictures, out.thin >= 0 ? drawer.thin_values : drawer.plain_values, drawer.picture_filter, out.thin );
 
 	return out.set.value != 0;
+
+}
+
+models::material graphics::meshes_thin_look ( ) {
+
+	models::material look;
+
+	for ( float& share : look.through )
+		share = MODEL_THIN_THROUGH;
+
+	return look;
+
+}
+
+int32_t graphics::meshes_thin ( mesh_drawer& drawer ) {
+
+	if ( drawer.thin >= 0 )
+		return drawer.thin;
+
+	int32_t at = paints_file ( drawer, meshes_thin_look ( ) );
+
+	drawer.thin = at >= 0 && drawer.paints [ at ].pixel.value ? at : -1;
+
+	return drawer.thin;
+
+}
+
+bool graphics::meshes_part_paint ( mesh_drawer& drawer, gpu::commands list, const mesh_item& item, int32_t thin ) {
+
+	return thin >= 0 ? paints_use ( drawer, list, thin, drawer.opaque ) : meshes_paint ( drawer, list, item );
 
 }
 
@@ -2045,6 +2076,10 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 
 			detail_pick picks [ 2 ];
 			int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );
+			int32_t shaded = look.thin >= 0 ? look.thin : paint;
+
+			if ( !casters_only && shaded != drawer.painting )
+				fine = fine && paints_use ( drawer, list, shaded, shown ) && gpu::bind_set_use ( list, 3, joints );
 
 			fine = fine && gpu::bind_set_use ( list, 2, look.set );
 
@@ -2076,7 +2111,9 @@ gpu::bind_set graphics::meshes_plain_set ( mesh_drawer& drawer, bool casters_onl
 
 }
 
-gpu::bind_set graphics::meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures, gpu::buffer values, gpu::sampler filter ) {
+gpu::bind_set graphics::meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures, gpu::buffer values, gpu::sampler filter, int32_t paint ) {
+
+	const shade::reflection* seen = paint >= 0 ? &drawer.paints [ paint ].program.made.reflect : nullptr;
 
 	for ( const mesh_material_set& one : drawer.materials ) {
 
@@ -2095,20 +2132,20 @@ gpu::bind_set graphics::meshes_material_set ( mesh_drawer& drawer, const gpu::te
 
 	for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ ) {
 
-		items [ p ].slot = drawer.material_bindings [ p ];
+		items [ p ].slot = seen ? shaders_binding ( *seen, stock::writer ( ).add ( "mesh_" ).add ( layering_picture_names [ p ] ).take ( ).get ( ) ) : drawer.material_bindings [ p ];
 		items [ p ].picture = gpu::texture_view ( drawer.on, pictures [ p ] );
 		made.pictures [ p ] = pictures [ p ].value;
 
 	}
 
-	items [ MESH_MATERIAL_PICTURES ].slot = drawer.picture_filter_binding;
+	items [ MESH_MATERIAL_PICTURES ].slot = seen ? shaders_binding ( *seen, "mesh_picture_filter" ) : drawer.picture_filter_binding;
 	items [ MESH_MATERIAL_PICTURES ].filter = filter;
-	items [ MESH_MATERIAL_PICTURES + 1 ].slot = drawer.values_binding;
+	items [ MESH_MATERIAL_PICTURES + 1 ].slot = seen ? shaders_binding ( *seen, "mesh_material" ) : drawer.values_binding;
 	items [ MESH_MATERIAL_PICTURES + 1 ].data = values;
 	items [ MESH_MATERIAL_PICTURES + 1 ].size = MATERIALS_BUFFER_BYTES;
 	made.values = values.value;
 	made.filter = filter.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], items, MESH_MATERIAL_PICTURES + 2 );
+	made.set = gpu::bind_set_make ( drawer.on, seen ? drawer.paints [ paint ].layout : drawer.layouts [ 2 ], items, MESH_MATERIAL_PICTURES + 2 );
 
 	if ( made.set.value )
 		drawer.materials.push ( made );
@@ -2127,7 +2164,17 @@ bool graphics::meshes_parts_show ( const stock::list < models::model_part >& par
 
 }
 
-gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, image::picture* ready ) {
+float graphics::meshes_parts_cut ( const stock::list < models::model_part >& parts, int32_t image ) {
+
+	for ( const models::model_part& part : parts )
+		if ( part.image == image && part.cutout > 0.0f )
+			return part.cutout;
+
+	return 0.0f;
+
+}
+
+gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, image::picture* ready, float cut ) {
 
 	image::picture read;
 	packed_picture packed;
@@ -2140,7 +2187,7 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 		return gpu::texture ( );
 
 	if ( drawer.packs && drawer.packs->care != pack_care::PLAIN && how != models::material_packing::PLAIN && blocks != pack_blocks::COUNT )
-		key = packs_key ( image.bytes, shown, how, blocks );
+		key = packs_key ( image.bytes, shown, how, blocks, cut );
 
 	if ( !key.empty ( ) && packs_find ( *drawer.packs, key, packed ) )
 		return meshes_picture_packed ( drawer, list, packed );
@@ -2148,11 +2195,11 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 	if ( !ready && !packs_open ( image.bytes, shown, read ) )
 		return gpu::texture ( );
 
-	gpu::texture made = meshes_picture_plain ( drawer, list, ready ? *ready : read );
+	gpu::texture made = meshes_picture_plain ( drawer, list, ready ? *ready : read, cut );
 
 	if ( made.value && !key.empty ( ) && drawer.packs->count > 0 ) {
 
-		packs_ask ( *drawer.packs, key, image.bytes, shown, how, blocks );
+		packs_ask ( *drawer.packs, key, image.bytes, shown, how, blocks, cut );
 		packing = stock::move ( key );
 		drawer.packs_seen = -1;
 
@@ -2162,12 +2209,12 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 
 }
 
-gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain ) {
+gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain, float cut ) {
 
 	stock::list < image::picture > levels;
 	stock::list < const uint8_t* > from;
 
-	if ( !packs_levels ( plain, levels ) )
+	if ( !packs_levels ( plain, levels, cut ) )
 		return gpu::texture ( );
 
 	for ( const image::picture& level : levels )
@@ -2804,7 +2851,11 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 		return true;
 
 	const material_buffer plain;
-	bool fine = gpu::upload_to_buffer ( list, drawer.points, 0, drawer.solids.points.data ( ), static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES ) && gpu::upload_to_buffer ( list, drawer.indices, 0, drawer.solids.indices.data ( ), static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4 ) && materials_send ( drawer, list, &plain, MATERIALS_BUFFER_BYTES, drawer.plain_values );
+	material_buffer thin;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		thin.look.through [ i ] = MODEL_THIN_THROUGH;
+	bool fine = gpu::upload_to_buffer ( list, drawer.points, 0, drawer.solids.points.data ( ), static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES ) && gpu::upload_to_buffer ( list, drawer.indices, 0, drawer.solids.indices.data ( ), static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4 ) && materials_send ( drawer, list, &plain, MATERIALS_BUFFER_BYTES, drawer.plain_values ) && materials_send ( drawer, list, &thin, MATERIALS_BUFFER_BYTES, drawer.thin_values );
 
 	drawer.filled = fine;
 

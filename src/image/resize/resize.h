@@ -72,4 +72,8 @@ namespace image {
 
 	void mip_spread ( stock::list < picture >& levels );
 
+	void mip_cover ( stock::list < picture >& levels, float cut );
+
+	void mip_alphas ( const picture& level, int64_t* counts );
+
 }

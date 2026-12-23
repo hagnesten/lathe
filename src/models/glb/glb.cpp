@@ -538,13 +538,21 @@ void models::glb_print ( glb_file& file, const char* side ) {
 	stock::json_write_text ( json, "Lathe" );
 	stock::json_end ( json );
 
-	if ( bright || !from.lamps.empty ( ) ) {
+	bool thin = false;
+
+	for ( int32_t part : file.materials )
+		thin = thin || from.parts [ part ].thin;
+
+	if ( bright || thin || !from.lamps.empty ( ) ) {
 
 		stock::json_key ( json, "extensionsUsed" );
 		stock::json_begin_list ( json );
 
 		if ( bright )
 			stock::json_write_text ( json, "KHR_materials_emissive_strength" );
+
+		if ( thin )
+			stock::json_write_text ( json, "KHR_materials_diffuse_transmission" );
 
 		if ( !from.lamps.empty ( ) )
 			stock::json_write_text ( json, "KHR_lights_punctual" );
@@ -953,15 +961,31 @@ void models::glb_print_materials ( glb_file& file ) {
 
 		}
 
-		if ( strength > 1.0f ) {
+		if ( strength > 1.0f || one.thin ) {
 
 			stock::json_key ( json, "extensions" );
 			stock::json_begin_object ( json );
-			stock::json_key ( json, "KHR_materials_emissive_strength" );
-			stock::json_begin_object ( json );
-			stock::json_key ( json, "emissiveStrength" );
-			stock::json_write_number ( json, strength );
-			stock::json_end ( json );
+
+			if ( strength > 1.0f ) {
+
+				stock::json_key ( json, "KHR_materials_emissive_strength" );
+				stock::json_begin_object ( json );
+				stock::json_key ( json, "emissiveStrength" );
+				stock::json_write_number ( json, strength );
+				stock::json_end ( json );
+
+			}
+
+			if ( one.thin ) {
+
+				stock::json_key ( json, "KHR_materials_diffuse_transmission" );
+				stock::json_begin_object ( json );
+				stock::json_key ( json, "diffuseTransmissionFactor" );
+				stock::json_write_number ( json, MODEL_THIN_THROUGH );
+				stock::json_end ( json );
+
+			}
+
 			stock::json_end ( json );
 
 		}

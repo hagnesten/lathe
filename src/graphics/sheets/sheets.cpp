@@ -157,7 +157,7 @@ bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 		int32_t corners = one.sheet_count > 0 ? one.sheet_count : one.sheet.get ( )->corners.count ( );
 
 		stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
-		fine = ( casters_only || meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look.set ) && gpu::vertices_set ( list, 0, place->buffer, place->points ) && gpu::indices_set ( list, place->buffer, place->corners, true ) && gpu::draw_indexed ( list, corners, 1, one.sheet_first, 0, written );
+		fine = ( casters_only || meshes_part_paint ( drawer, list, one, look.thin ) ) && gpu::bind_set_use ( list, 2, look.set ) && gpu::vertices_set ( list, 0, place->buffer, place->points ) && gpu::indices_set ( list, place->buffer, place->corners, true ) && gpu::draw_indexed ( list, corners, 1, one.sheet_first, 0, written );
 		written++;
 		drawer.draws++;
 

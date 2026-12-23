@@ -4,6 +4,9 @@
 #include "image/curves/curves.h"
 #include "image/transfer/transfer.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+#include "stock/numbers/random/random.h"
 
 void tests::picture_fill_gray ( image::picture& made, int32_t wide, int32_t high, image::layout form, const float* values ) {
 
@@ -799,6 +802,79 @@ void tests::mip_spread_gives_clear_pixels_the_color_beside_them ( check& report 
 	report.expect ( colored && levels [ 0 ].row ( 0 ) [ 3 ] == 0 && levels [ 0 ].row ( 3 ) [ 4 * 4 + 3 ] == 255, "every clear pixel takes the leaf's color and stays clear" );
 
 }
+
+void tests::mip_cover_keeps_the_share_that_is_cut_out ( check& report ) {
+
+	image::picture made;
+	stock::list < image::picture > plain;
+	int64_t counts [ 256 ] = { };
+	stock::random_state dice = stock::random_seeded ( 7, 1 );
+	int64_t needles = 0;
+
+	made.create ( 128, 128, image::layout::RGBA8 );
+	made.srgb = true;
+
+	for ( int32_t y = 0; y < 128; y++ )
+		for ( int32_t x = 0; x < 128; x++ )
+			made.row ( y ) [ x * 4 + 3 ] = static_cast < uint8_t > ( stock::random_below ( dice, 100 ) );
+
+	for ( int32_t i = 0; i < 260; i++ ) {
+
+		int32_t from = stock::random_below ( dice, 128 );
+		int32_t down = stock::random_below ( dice, 128 );
+		int32_t lean = stock::random_below ( dice, 3 ) - 1;
+
+		for ( int32_t k = 0; k < 18; k++ )
+			made.row ( ( down + k ) & 127 ) [ ( ( from + k * lean / 2 ) & 127 ) * 4 + 3 ] = static_cast < uint8_t > ( 150 + stock::random_below ( dice, 106 ) );
+
+	}
+
+	image::mip_alphas ( made, counts );
+
+	for ( int32_t i = 128; i < 256; i++ )
+		needles += counts [ i ];
+
+	if ( !report.expect ( image::mip_chain ( made, image::filter::BOX, plain ), "a picture of thin needles has smaller sizes" ) )
+		return;
+
+	stock::list < image::picture > kept = plain;
+
+	image::mip_cover ( kept, 0.5f );
+
+	for ( int32_t l = 0; l < 4; l++ ) {
+
+		int64_t before = 0;
+		int64_t after = 0;
+		int64_t whole = static_cast < int64_t > ( kept [ l ].width ) * kept [ l ].height;
+
+		image::mip_alphas ( plain [ l ], counts );
+
+		for ( int32_t i = 128; i < 256; i++ )
+			before += counts [ i ];
+
+		image::mip_alphas ( kept [ l ], counts );
+
+		for ( int32_t i = 128; i < 256; i++ )
+			after += counts [ i ];
+
+		report.expect ( stock::abs ( static_cast < float > ( after ) / static_cast < float > ( whole ) - static_cast < float > ( needles ) / 16384.0f ) < 0.06f, stock::writer ( ).add ( "at " ).number ( kept [ l ].width ).add ( " wide " ).number ( after * 100 / whole ).add ( "% stays of the " ).number ( needles * 100 / 16384 ).add ( "% that is needles, and without care " ).number ( before * 100 / whole ).add ( "%" ).take ( ).get ( ) );
+
+	}
+
+	image::picture full;
+	stock::list < image::picture > solid;
+
+	full.create ( 16, 16, image::layout::RGBA8 );
+
+	for ( int32_t i = 0; i < 16 * 16; i++ )
+		full.pixels [ i * 4 + 3 ] = 200;
+
+	image::mip_chain ( full, image::filter::BOX, solid );
+	image::mip_cover ( solid, 0.5f );
+	report.expect ( solid [ 2 ].row ( 0 ) [ 3 ] == 200, "a picture with nothing cut out is left alone" );
+
+}
+
 void tests::mip_chain_halves_down_to_one_pixel ( check& report ) {
 
 	report.same ( image::mip_count ( 8, 4 ), 4, "levels of an 8 by 4 picture" );
@@ -871,5 +947,6 @@ void tests::picture_tests ( suite& into ) {
 	into.add ( "resize_keeps_flat_and_same_size_pictures", resize_keeps_flat_and_same_size_pictures );
 	into.add ( "mip_chain_halves_down_to_one_pixel", mip_chain_halves_down_to_one_pixel );
 	into.add ( "mip_spread_gives_clear_pixels_the_color_beside_them", mip_spread_gives_clear_pixels_the_color_beside_them );
+	into.add ( "mip_cover_keeps_the_share_that_is_cut_out", mip_cover_keeps_the_share_that_is_cut_out );
 
 }

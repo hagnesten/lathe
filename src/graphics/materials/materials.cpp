@@ -411,6 +411,7 @@ void graphics::materials_end ( mesh_drawer& drawer ) {
 		materials_drop ( drawer, one );
 
 	gpu::buffer_destroy ( drawer.on, drawer.plain_values );
+	gpu::buffer_destroy ( drawer.on, drawer.thin_values );
 
 }
 

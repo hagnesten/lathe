@@ -7,16 +7,16 @@
 #include "image/decoding/decoding.h"
 #include "stock/strings/paths/paths.h"
 
-void graphics::packing_add ( pack_crew& crew, const stock::list < uint8_t >& bytes, bool shown, models::material_packing how, stock::list < stock::text >& keys ) {
+void graphics::packing_add ( pack_crew& crew, const stock::list < uint8_t >& bytes, bool shown, models::material_packing how, stock::list < stock::text >& keys, float cut ) {
 
 	packed_picture kept;
-	stock::text key = packs_key ( bytes, shown, how );
+	stock::text key = packs_key ( bytes, shown, how, pack_blocks::PAIRS, cut );
 
 	if ( bytes.empty ( ) || how == models::material_packing::PLAIN || keys.find ( key ) >= 0 )
 		return;
 
 	if ( !packs_find ( crew, key, kept ) )
-		packs_ask ( crew, key, bytes, shown, how );
+		packs_ask ( crew, key, bytes, shown, how, pack_blocks::PAIRS, cut );
 
 	keys.push ( key );
 
@@ -66,6 +66,6 @@ void graphics::packing_model ( pack_crew& crew, const stock::text& root, const s
 		return;
 
 	for ( int32_t i = 0; i < read.images.count ( ); i++ )
-		packing_add ( crew, read.images [ i ].bytes, meshes_parts_show ( read.parts, i ), models::material_packing::FINE, keys );
+		packing_add ( crew, read.images [ i ].bytes, meshes_parts_show ( read.parts, i ), models::material_packing::FINE, keys, meshes_parts_cut ( read.parts, i ) );
 
 }

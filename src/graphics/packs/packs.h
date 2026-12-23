@@ -83,6 +83,7 @@ namespace graphics {
 		bool shown = true;
 		models::material_packing how = models::material_packing::FINE;
 		pack_blocks blocks = pack_blocks::PAIRS;
+		float cut = 0.0f;
 		stock::list < image::picture > levels;
 		packed_picture made;
 		pack_step step = pack_step::ASKED;
@@ -123,13 +124,13 @@ namespace graphics {
 
 	bool packs_care_read ( const stock::text& name, pack_care& out );
 
-	stock::text packs_key ( const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks = pack_blocks::PAIRS );
+	stock::text packs_key ( const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks = pack_blocks::PAIRS, float cut = 0.0f );
 
 	stock::text packs_path ( const stock::text& folder, const stock::text& key );
 
 	bool packs_open ( const stock::list < uint8_t >& source, bool shown, image::picture& out );
 
-	bool packs_levels ( const image::picture& plain, stock::list < image::picture >& out );
+	bool packs_levels ( const image::picture& plain, stock::list < image::picture >& out, float cut = 0.0f );
 
 	pack_blocks packs_blocks ( const gpu::features& can, models::material_packing how );
 
@@ -151,7 +152,7 @@ namespace graphics {
 
 	bool packs_find ( const pack_crew& crew, const stock::text& key, packed_picture& out );
 
-	void packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks = pack_blocks::PAIRS );
+	void packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks = pack_blocks::PAIRS, float cut = 0.0f );
 
 	pack_step packs_step ( pack_crew& crew, const stock::text& key );
 

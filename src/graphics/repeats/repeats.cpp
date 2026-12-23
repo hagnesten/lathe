@@ -50,7 +50,7 @@ bool graphics::repeats_out_of_view ( const mesh_drawer& drawer, const mesh_model
 
 bool graphics::repeats_alike ( const repeat_draw& a, const repeat_draw& b, const mesh_item* items ) {
 
-	return a.slot == b.slot && a.paint == b.paint && a.points.value == b.points.value && a.points_at == b.points_at && a.look.value == b.look.value && a.first_index == b.first_index && a.index_count == b.index_count && items [ a.item ].liquid == items [ b.item ].liquid;
+	return a.slot == b.slot && a.paint == b.paint && a.thin == b.thin && a.points.value == b.points.value && a.points_at == b.points_at && a.look.value == b.look.value && a.first_index == b.first_index && a.index_count == b.index_count && items [ a.item ].liquid == items [ b.item ].liquid;
 
 }
 
@@ -145,6 +145,7 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 			return false;
 
 		made.look = look.set;
+		made.thin = look.thin;
 		stock::bytes_copy ( made.made.color, look.color, 16 );
 		stock::bytes_copy ( made.made.surface, look.surface, 16 );
 		stock::bytes_copy ( made.made.glow, look.glow, 16 );
@@ -202,7 +203,7 @@ bool graphics::repeats_draw ( mesh_drawer& drawer, gpu::commands list, const mes
 
 		const repeat_draw& first = state.draws [ group.first ];
 
-		fine = fine && ( casters_only || meshes_paint ( drawer, list, items [ first.item ] ) ) && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, drawer.files [ first.slot ].indices, 0, true );
+		fine = fine && ( casters_only || meshes_part_paint ( drawer, list, items [ first.item ], first.thin ) ) && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, drawer.files [ first.slot ].indices, 0, true );
 		fine = fine && gpu::bind_set_use ( list, 2, first.look ) && gpu::draw_indexed ( list, first.index_count, group.count, first.first_index, 0, group.start );
 		drawer.triangles += static_cast < int64_t > ( first.index_count / 3 ) * group.count;
 		drawer.draws++;

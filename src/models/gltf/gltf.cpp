@@ -1676,7 +1676,10 @@ void models::gltf_material ( const gltf_file& file, int32_t material, int32_t se
 
 	int32_t extensions = stock::json_member ( json, found, "extensions" );
 	int32_t brighter = stock::json_member ( json, extensions, "KHR_materials_emissive_strength" );
+	int32_t passes = stock::json_member ( json, extensions, "KHR_materials_diffuse_transmission" );
 	float boost = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, brighter, "emissiveStrength" ), 1.0 ) );
+
+	part.thin = stock::json_number_of ( json, stock::json_member ( json, passes, "diffuseTransmissionFactor" ), 0.0 ) > 0.0;
 
 	for ( int32_t i = 0; glowing >= 0 && i < 3; i++ )
 		part.glow [ i ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, glowing, i ), 0.0 ) ) * boost;

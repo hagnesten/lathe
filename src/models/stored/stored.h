@@ -6,7 +6,8 @@
 #include "stock/strings/text/text.h"
 #include "models/model/model.h"
 
-#define STORED_MARK 0x314C444D4854414Cull
+#define STORED_MARK 0x324C444D4854414Cull
+#define STORED_MARK_BEFORE_THIN 0x314C444D4854414Cull
 #define STORED_NAME_MOST 65536
 #define STORED_BYTES_MOST 0x70000000
 
@@ -19,6 +20,7 @@ namespace models {
 		int64_t size = 0;
 		int64_t at = 0;
 		bool bad = false;
+		bool thin = true;
 
 	};
 

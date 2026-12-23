@@ -29,7 +29,7 @@ bool models::embedding_picture ( const model_image& from, stock::list < uint8_t 
 
 bool models::embedding_same_look ( const model_part& a, const model_part& b ) {
 
-	bool same = a.material == b.material && a.metal == b.metal && a.rough == b.rough && a.image == b.image && a.bumps == b.bumps && a.finish == b.finish && a.bump_scale == b.bump_scale && a.glow_image == b.glow_image && a.shade_image == b.shade_image && a.shade_strength == b.shade_strength && a.cutout == b.cutout;
+	bool same = a.material == b.material && a.metal == b.metal && a.rough == b.rough && a.image == b.image && a.bumps == b.bumps && a.finish == b.finish && a.bump_scale == b.bump_scale && a.glow_image == b.glow_image && a.shade_image == b.shade_image && a.shade_strength == b.shade_strength && a.cutout == b.cutout && a.thin == b.thin;
 
 	return same && stock::bytes_equal ( a.color, b.color, sizeof ( a.color ) ) && stock::bytes_equal ( a.glow, b.glow, sizeof ( a.glow ) );
 
