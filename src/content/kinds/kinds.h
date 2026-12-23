@@ -4,7 +4,7 @@
 #include "stock/strings/text/text.h"
 
 #define KINDS_COUNT 21
-#define KINDS_ENDINGS 91
+#define KINDS_ENDINGS 92
 
 namespace content {
 
@@ -29,7 +29,8 @@ namespace content {
 		DATA,
 		TILES,
 		GRAINS,
-		FILM = 20
+		CELS,
+		FILM
 
 	};
 

@@ -91,6 +91,43 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::cels_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::cels_2d, sheet, .asset = TYPES_ASSET_CELS, .tip = "A .cels file: the cells, looks and clips of a sprite sheet" ),
+		ROWS_FIELD ( lathe::cels_2d, first, .tip = "The clip it starts with; empty is the file's first" ),
+		ROWS_FIELD ( lathe::cels_2d, wears, .tip = "The look it starts with; empty is the file's first" ),
+		ROWS_FIELD ( lathe::cels_2d, clip, .tip = "The clip a script set, as event_key of its name; 0 is the first" ),
+		ROWS_FIELD ( lathe::cels_2d, look, .tip = "The look a script set, as event_key of its name; 0 is the first" ),
+		ROWS_FIELD ( lathe::cels_2d, time, .tip = "Seconds into the clip" ),
+		ROWS_FIELD ( lathe::cels_2d, speed, .tip = "How fast it plays; 2 is twice as fast, 0 stands still" ),
+		ROWS_FIELD ( lathe::cels_2d, playing ),
+		ROWS_FIELD ( lathe::cels_2d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::peg_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::peg_2d, point, .tip = "The named point of the parent's cel sheet this entity stays on" ),
+		ROWS_FIELD ( lathe::peg_2d, turns, .tip = "Whether it turns the way the point does; it needs a rotation_2d" ),
+		ROWS_FIELD ( lathe::peg_2d, mirrors, .tip = "Whether its own sprite is mirrored when the parent's is flipped" ),
+		ROWS_FIELD ( lathe::peg_2d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::cels_event_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::cels_event_2d, who ),
+		ROWS_FIELD ( lathe::cels_event_2d, clip ),
+		ROWS_FIELD ( lathe::cels_event_2d, key ),
+		ROWS_FIELD ( lathe::cels_event_2d, time ),
+		ROWS_FIELD ( lathe::cels_event_2d, ended ),
+		ROWS_FIELD ( lathe::cels_event_2d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::tile_map_2d > [ ] = {
 
 		ROWS_FIELD ( lathe::tile_map_2d, picture, .asset = TYPES_ASSET_PICTURE ),

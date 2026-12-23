@@ -149,7 +149,7 @@ content::link_role content::links_role ( const stock::text& path ) {
 bool content::links_names ( const link_file& one ) {
 
 	if ( one.role == link_role::ASSET )
-		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::TABLE || one.kind == asset_kind::DATA || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
+		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::TABLE || one.kind == asset_kind::DATA || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || one.kind == asset_kind::CELS || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
 
 	return one.role != link_role::NONE && one.role != link_role::OTHER && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" );
 

@@ -1,0 +1,338 @@
+#include "play/cels/playing/playing.h"
+#include "world/cells/cells.h"
+#include "world/events/events.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/queries/queries.h"
+#include "world/store/store.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+
+void play::cel_tick ( world::world& in, float step ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	stock::list < cel_moment > passed;
+
+	if ( in.types.cels_2d < 0 )
+		return;
+
+	while ( world::query_each ( in, in.types.cels_2d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			lathe::cels_2d held;
+
+			world::cells_read ( in, one, in.types.cels_2d, held );
+
+			const cel_file* file = cel_find ( world::cells_text ( in, held.sheet ) );
+			const cel_clip* clip = file ? cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) ) : nullptr;
+
+			passed.clear ( );
+
+			if ( clip && held.playing && held.speed > 0.0f && step > 0.0f ) {
+
+				held.time = cel_advance ( *clip, held.time, step * held.speed, passed );
+
+				if ( !passed.empty ( ) && passed.back ( ).ended )
+					held.playing = false;
+
+				world::cells_write ( in, one, in.types.cels_2d, held );
+
+			}
+
+			cel_show ( in, one );
+
+			for ( const cel_moment& moment : passed ) {
+
+				lathe::cels_event_2d told;
+
+				told.who = world::cells_entity ( one );
+				told.clip = clip->key;
+				told.key = moment.key;
+				told.time = moment.time;
+				told.ended = moment.ended;
+				world::events_post ( in, in.types.cels_event_2d, &told, sizeof ( told ) );
+
+			}
+
+		}
+
+	}
+
+	cel_pegs ( in );
+
+}
+
+int32_t play::cel_place ( const cel_clip& clip, float time ) {
+
+	int32_t low = 0;
+	int32_t high = clip.starts.count ( );
+
+	while ( high - low > 1 ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( clip.starts [ middle ] <= time )
+			low = middle;
+		else
+			high = middle;
+
+	}
+
+	return low;
+
+}
+
+float play::cel_advance ( const cel_clip& clip, float time, float gone, stock::list < cel_moment >& out ) {
+
+	if ( !( clip.length > 0.0f ) || !( gone > 0.0f ) || !( gone < CEL_HOLD_MOST * CEL_HOLD_MOST ) )
+		return 0.0f;
+
+	float from = time > 0.0f ? stock::min ( time, clip.length ) : 0.0f;
+	float to = from + gone;
+
+	if ( clip.way == cel_way::ONCE ) {
+
+		cel_moments ( clip, from, to, out );
+
+		if ( to < clip.length )
+			return to;
+
+		while ( out.count ( ) >= CEL_EVENTS_MOST )
+			out.pop ( );
+
+		out.push ( { 0, clip.length, true } );
+
+		return clip.length;
+
+	}
+
+	float rounds = stock::floor ( to / clip.length );
+
+	if ( rounds < 1.0f ) {
+
+		cel_moments ( clip, from, to, out );
+
+		return to;
+
+	}
+
+	float left = stock::clamp ( to - rounds * clip.length, 0.0f, clip.length );
+
+	cel_moments ( clip, from, clip.length, out );
+
+	for ( float i = 1.0f; i < rounds && out.count ( ) < CEL_EVENTS_MOST && i < CEL_EVENTS_MOST; i += 1.0f )
+		cel_moments ( clip, 0.0f, clip.length, out );
+
+	cel_moments ( clip, 0.0f, left, out );
+
+	return left;
+
+}
+
+void play::cel_moments ( const cel_clip& clip, float from, float to, stock::list < cel_moment >& out ) {
+
+	for ( int32_t i = 0; i < clip.path.count ( ) && out.count ( ) < CEL_EVENTS_MOST; i++ ) {
+
+		const cel_step& step = clip.steps [ clip.path [ i ] ];
+
+		if ( !step.event.empty ( ) && clip.starts [ i ] >= from && clip.starts [ i ] < to )
+			out.push ( { lathe::event_key ( step.event.get ( ) ), clip.starts [ i ], false } );
+
+	}
+
+}
+
+bool play::cel_show ( world::world& in, world::entity one ) {
+
+	lathe::cels_2d held;
+	lathe::sprite_2d shown;
+	lathe::sprite_2d before;
+
+	if ( !world::cells_read ( in, one, in.types.cels_2d, held ) || !world::cells_read ( in, one, in.types.sprite_2d, shown ) )
+		return false;
+
+	const cel_file* file = cel_find ( world::cells_text ( in, held.sheet ) );
+
+	if ( !file || !file->problem.empty ( ) )
+		return false;
+
+	before = shown;
+	cel_dress ( in, file->made, cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) ), cel_look_of ( file->made, held.look, world::cells_text ( in, held.wears ) ), held.time, shown );
+
+	if ( stock::bytes_equal ( &before, &shown, sizeof ( shown ) ) )
+		return true;
+
+	return world::cells_write ( in, one, in.types.sprite_2d, shown );
+
+}
+
+void play::cel_dress ( world::world& in, const cel_sheet& from, const cel_clip* clip, const cel_look* look, float time, lathe::sprite_2d& shown ) {
+
+	int32_t frame = clip ? clip->steps [ clip->path [ cel_place ( *clip, time ) ] ].frame : stock::min ( static_cast < int32_t > ( shown.frame ), cel_frame_count ( from ) - 1 );
+	bool cut = !from.cells.empty ( );
+
+	shown.frame = static_cast < uint32_t > ( stock::max ( frame, 0 ) );
+	shown.columns = static_cast < uint32_t > ( from.columns );
+	shown.rows = static_cast < uint32_t > ( from.rows );
+
+	if ( look ) {
+
+		cel_text_set ( in, shown.picture, look->picture );
+		cel_text_set ( in, shown.normals, look->normals );
+
+	}
+
+	if ( from.pixels > 0.0f && from.width > 0 )
+		shown.size = { static_cast < float > ( cut ? from.cells [ static_cast < int32_t > ( shown.frame ) ].width : from.width / from.columns ) / from.pixels, static_cast < float > ( cut ? from.cells [ static_cast < int32_t > ( shown.frame ) ].height : from.height / from.rows ) / from.pixels };
+
+	if ( static_cast < int32_t > ( shown.frame ) < from.frames.count ( ) && from.frames [ static_cast < int32_t > ( shown.frame ) ].pivoted ) {
+
+		stock::vector2 pivot = from.frames [ static_cast < int32_t > ( shown.frame ) ].pivot;
+
+		shown.pivot = { pivot.x, pivot.y };
+
+	}
+
+}
+
+void play::cel_text_set ( world::world& in, lathe::text& into, const stock::text& letters ) {
+
+	world::store_handle handle = world::cells_handle ( into );
+
+	if ( letters == world::cells_text ( in, into ) )
+		return;
+
+	world::store_text_set ( in.data, handle, letters.get ( ) );
+	world::cells_hold ( into, handle );
+
+}
+
+bool play::cel_window ( const world::world& in, world::entity one, float* window ) {
+
+	lathe::cels_2d held;
+	lathe::sprite_2d shown;
+
+	if ( !world::cells_read ( in, one, in.types.cels_2d, held ) || !world::cells_read ( in, one, in.types.sprite_2d, shown ) )
+		return false;
+
+	const cel_file* file = cel_find ( world::cells_text ( in, held.sheet ) );
+
+	if ( !file || shown.frame >= static_cast < uint32_t > ( file->made.cells.count ( ) ) )
+		return false;
+
+	const cel_cell& cell = file->made.cells [ static_cast < int32_t > ( shown.frame ) ];
+
+	window [ 0 ] = static_cast < float > ( cell.x ) / static_cast < float > ( file->made.width );
+	window [ 1 ] = static_cast < float > ( cell.y ) / static_cast < float > ( file->made.height );
+	window [ 2 ] = static_cast < float > ( cell.width ) / static_cast < float > ( file->made.width );
+	window [ 3 ] = static_cast < float > ( cell.height ) / static_cast < float > ( file->made.height );
+
+	return true;
+
+}
+
+void play::cel_pegs ( world::world& in ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	if ( in.types.peg_2d < 0 )
+		return;
+
+	while ( world::query_each ( in, in.types.peg_2d, walk, chunk ) )
+		for ( int32_t r = 0; r < chunk.count; r++ )
+			cel_peg ( in, chunk.ids [ r ] );
+
+}
+
+void play::cel_peg ( world::world& in, world::entity one ) {
+
+	world::entity parent = world::hierarchy_parent ( in, one );
+	lathe::peg_2d peg;
+	lathe::sprite_2d over;
+	lathe::sprite_2d own;
+	lathe::position_2d flat;
+	lathe::position deep;
+	lathe::rotation_2d turned;
+	stock::vector2 at;
+	float turn = 0.0f;
+
+	world::cells_read ( in, one, in.types.peg_2d, peg );
+
+	if ( !parent.valid ( ) || !cel_point_of ( in, parent, world::cells_text ( in, peg.point ), at, turn ) || !world::cells_read ( in, parent, in.types.sprite_2d, over ) )
+		return;
+
+	if ( world::cells_read ( in, one, in.types.position_2d, flat ) ) {
+
+		flat.value = { at.x, at.y };
+		world::cells_write ( in, one, in.types.position_2d, flat );
+
+	} else if ( world::cells_read ( in, one, in.types.position, deep ) ) {
+
+		deep.value.x = at.x;
+		deep.value.y = at.y;
+		world::cells_write ( in, one, in.types.position, deep );
+
+	}
+
+	if ( peg.turns && world::cells_read ( in, one, in.types.rotation_2d, turned ) ) {
+
+		turned.angle = turn * CEL_RADIANS;
+		world::cells_write ( in, one, in.types.rotation_2d, turned );
+
+	}
+
+	bool mirrored = over.flip_x != over.flip_y;
+
+	if ( !peg.mirrors || !world::cells_read ( in, one, in.types.sprite_2d, own ) || own.flip_y == mirrored )
+		return;
+
+	own.flip_y = mirrored;
+	world::cells_write ( in, one, in.types.sprite_2d, own );
+
+}
+
+bool play::cel_point_of ( const world::world& in, world::entity one, const char* name, stock::vector2& at, float& turn ) {
+
+	lathe::cels_2d held;
+	lathe::sprite_2d shown;
+
+	if ( !world::cells_read ( in, one, in.types.cels_2d, held ) || !world::cells_read ( in, one, in.types.sprite_2d, shown ) )
+		return false;
+
+	const cel_file* file = cel_find ( world::cells_text ( in, held.sheet ) );
+
+	if ( !file || shown.frame >= static_cast < uint32_t > ( file->made.frames.count ( ) ) )
+		return false;
+
+	for ( const cel_point& point : file->made.frames [ static_cast < int32_t > ( shown.frame ) ].points ) {
+
+		if ( !( point.name == name ) )
+			continue;
+
+		at = { ( point.at.x - shown.pivot.x ) * shown.size.x, ( point.at.y - shown.pivot.y ) * shown.size.y };
+		turn = point.turn;
+
+		if ( shown.flip_x ) {
+
+			at.x = ( 1.0f - point.at.x - shown.pivot.x ) * shown.size.x;
+			turn = 180.0f - turn;
+
+		}
+
+		if ( shown.flip_y ) {
+
+			at.y = ( 1.0f - point.at.y - shown.pivot.y ) * shown.size.y;
+			turn = -turn;
+
+		}
+
+		return true;
+
+	}
+
+	return false;
+
+}

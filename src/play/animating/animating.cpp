@@ -3,6 +3,7 @@
 #include "play/gesturing/gesturing.h"
 #include "play/pacing/pacing.h"
 #include "play/posture/posture.h"
+#include "play/cels/playing/playing.h"
 #include "play/roving/roving.h"
 #include "play/shaping/shaping.h"
 #include "play/striding/striding.h"
@@ -108,6 +109,7 @@ void play::animating_tick ( world::system_context& context ) {
 		return;
 
 	animating_pages ( in, static_cast < float > ( step ) );
+	cel_tick ( in, static_cast < float > ( step ) );
 	animating_clips ( in, step );
 	animation::posing_tick ( in, static_cast < float > ( step ) );
 	animation::reaching_solve_all ( in );

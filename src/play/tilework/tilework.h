@@ -120,10 +120,6 @@ namespace play {
 
 	const char* tilework_join_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
 
-	bool tilework_whole ( const stock::lines_document& read, int32_t line, int32_t at, int64_t least, int64_t most, int64_t& out );
-
-	bool tilework_words ( const stock::lines_document& read, int32_t line, int32_t at, stock::text& out );
-
 	bool tilework_convex ( tilework_form& form );
 
 	void tilework_write ( const tilework_rules& rules, stock::lines_writer& out );

@@ -91,6 +91,12 @@ namespace stock {
 
 	bool lines_word_is ( const lines_document& document, int32_t line, int32_t index, const char* word );
 
+	bool lines_whole ( const lines_document& document, int32_t line, int32_t index, int64_t least, int64_t most, int64_t& out );
+
+	bool lines_real ( const lines_document& document, int32_t line, int32_t index, double least, double most, float& out );
+
+	bool lines_words ( const lines_document& document, int32_t line, int32_t index, text& out );
+
 	bool lines_heads ( const lines_document& document, const char* kind );
 
 	int64_t lines_version ( const lines_document& document );

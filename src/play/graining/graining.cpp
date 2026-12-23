@@ -1,6 +1,7 @@
 #include "play/graining/graining.h"
 #include "play/bodies/bodies.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "world/events/events.h"
 #include "world/queries/queries.h"
@@ -104,7 +105,7 @@ const play::graining_kit* play::graining_kit_find ( const char* path ) {
 
 	if ( !named )
 		bytes.add ( reinterpret_cast < const uint8_t* > ( sim::kinds_starter ), stock::length ( sim::kinds_starter ) );
-	else if ( os::file_load ( full, bytes ) != os::file_error::NONE )
+	else if ( content::mounting_load ( full, bytes ) != os::file_error::NONE )
 		made->problem = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( full ).get ( ) );
 
 	if ( made->problem.empty ( ) )

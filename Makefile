@@ -1010,6 +1010,9 @@ SOURCES = \
 	src/play/bodies/bodies.cpp \
 	src/play/break_looks/break_looks.cpp \
 	src/play/breaking/breaking.cpp \
+	src/play/cels/playing/playing.cpp \
+	src/play/cels/reading/reading.cpp \
+	src/play/cels/shelf/shelf.cpp \
 	src/play/characters/characters.cpp \
 	src/play/clouding/clouding.cpp \
 	src/play/conductor/conductor.cpp \
@@ -1396,6 +1399,7 @@ SOURCES = \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/carrying_tests/carrying_tests.cpp \
+	src/tests/cels_tests/cels_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
 	src/tests/ciphers_tests/ciphers_tests.cpp \
@@ -1932,6 +1936,7 @@ SOURCES = \
 	src/workshop/browsing/browsing.cpp \
 	src/workshop/building/building.cpp \
 	src/workshop/calling/calling.cpp \
+	src/workshop/cels/cels.cpp \
 	src/workshop/choices/choices.cpp \
 	src/workshop/choosing/choosing.cpp \
 	src/workshop/coloring/coloring.cpp \
@@ -2073,6 +2078,7 @@ SOURCES = \
 	src/workshop/views/assistant/assistant.cpp \
 	src/workshop/views/body/body.cpp \
 	src/workshop/views/bones/bones.cpp \
+	src/workshop/views/cels/cels.cpp \
 	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/choices/choices.cpp \
 	src/workshop/views/code/code.cpp \
@@ -3234,6 +3240,9 @@ HEADERS = \
 	src/play/bodies/bodies.h \
 	src/play/break_looks/break_looks.h \
 	src/play/breaking/breaking.h \
+	src/play/cels/playing/playing.h \
+	src/play/cels/reading/reading.h \
+	src/play/cels/shelf/shelf.h \
 	src/play/characters/characters.h \
 	src/play/clouding/clouding.h \
 	src/play/conductor/conductor.h \
@@ -3635,6 +3644,7 @@ HEADERS = \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/carrying_tests/carrying_tests.h \
+	src/tests/cels_tests/cels_tests.h \
 	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
 	src/tests/ciphers_tests/ciphers_tests.h \
@@ -4173,6 +4183,7 @@ HEADERS = \
 	src/workshop/brushes/brushes.h \
 	src/workshop/building/building.h \
 	src/workshop/calling/calling.h \
+	src/workshop/cels/cels.h \
 	src/workshop/choices/choices.h \
 	src/workshop/choosing/choosing.h \
 	src/workshop/coloring/coloring.h \
@@ -4315,6 +4326,7 @@ HEADERS = \
 	src/workshop/views/assistant/assistant.h \
 	src/workshop/views/body/body.h \
 	src/workshop/views/bones/bones.h \
+	src/workshop/views/cels/cels.h \
 	src/workshop/views/changes/changes.h \
 	src/workshop/views/choices/choices.h \
 	src/workshop/views/code/code.h \

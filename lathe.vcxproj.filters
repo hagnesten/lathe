@@ -3316,6 +3316,18 @@
     <Filter Include="src\play\breaking">
       <UniqueIdentifier>{97E484D5-49BD-9D77-E9A1-9420D217965A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\cels">
+      <UniqueIdentifier>{F5E14C49-3A62-6279-02EA-15A810E2221C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\cels\playing">
+      <UniqueIdentifier>{97C999DF-ACCA-73B6-521D-FD3035163E3D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\cels\reading">
+      <UniqueIdentifier>{3A1C6643-62D4-CBB4-3274-63C5A9FE1A27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\cels\shelf">
+      <UniqueIdentifier>{F7F7479C-4469-E2FA-E5FC-CE2DADE8E6AF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\characters">
       <UniqueIdentifier>{A44A5C61-BC78-D60C-2B81-A6501BA229C3}</UniqueIdentifier>
     </Filter>
@@ -4632,6 +4644,9 @@
     </Filter>
     <Filter Include="src\tests\carrying_tests">
       <UniqueIdentifier>{ED369C2A-EF08-4665-BC9E-BB4C2B9E1558}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\cels_tests">
+      <UniqueIdentifier>{AB8E8D7C-3B29-8406-A69B-1B1FC2085879}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\choices_tests">
       <UniqueIdentifier>{0245CF92-9956-99BA-A235-009C654AEA44}</UniqueIdentifier>
@@ -6262,6 +6277,9 @@
     <Filter Include="src\workshop\calling">
       <UniqueIdentifier>{B5089069-1E92-B0D1-0D71-85E95B6EC041}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\cels">
+      <UniqueIdentifier>{5DD8EA45-28A4-953F-00FB-35F86C089AF4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\choices">
       <UniqueIdentifier>{FC857791-5749-601F-475A-5E45FEE7B5C2}</UniqueIdentifier>
     </Filter>
@@ -6693,6 +6711,9 @@
     </Filter>
     <Filter Include="src\workshop\views\bones">
       <UniqueIdentifier>{2436D9C3-E56D-9F47-8185-316C14F8A4AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\cels">
+      <UniqueIdentifier>{3A0145F3-7617-17FB-C30C-926EA8496C67}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\changes">
       <UniqueIdentifier>{ED783859-C79B-FE85-8820-C048F660B6A6}</UniqueIdentifier>
@@ -9984,6 +10005,15 @@
     <ClCompile Include="src\play\breaking\breaking.cpp">
       <Filter>src\play\breaking</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\cels\playing\playing.cpp">
+      <Filter>src\play\cels\playing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\cels\reading\reading.cpp">
+      <Filter>src\play\cels\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\cels\shelf\shelf.cpp">
+      <Filter>src\play\cels\shelf</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\characters\characters.cpp">
       <Filter>src\play\characters</Filter>
     </ClCompile>
@@ -11141,6 +11171,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp">
       <Filter>src\tests\carrying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\cels_tests\cels_tests.cpp">
+      <Filter>src\tests\cels_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp">
       <Filter>src\tests\choices_tests</Filter>
@@ -12750,6 +12783,9 @@
     <ClCompile Include="src\workshop\calling\calling.cpp">
       <Filter>src\workshop\calling</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\cels\cels.cpp">
+      <Filter>src\workshop\cels</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\choices\choices.cpp">
       <Filter>src\workshop\choices</Filter>
     </ClCompile>
@@ -13172,6 +13208,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\bones\bones.cpp">
       <Filter>src\workshop\views\bones</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\cels\cels.cpp">
+      <Filter>src\workshop\views\cels</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\changes\changes.cpp">
       <Filter>src\workshop\views\changes</Filter>
@@ -16610,6 +16649,15 @@
     <ClInclude Include="src\play\breaking\breaking.h">
       <Filter>src\play\breaking</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\cels\playing\playing.h">
+      <Filter>src\play\cels\playing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\cels\reading\reading.h">
+      <Filter>src\play\cels\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\cels\shelf\shelf.h">
+      <Filter>src\play\cels\shelf</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\characters\characters.h">
       <Filter>src\play\characters</Filter>
     </ClInclude>
@@ -17812,6 +17860,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h">
       <Filter>src\tests\carrying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\cels_tests\cels_tests.h">
+      <Filter>src\tests\cels_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\choices_tests\choices_tests.h">
       <Filter>src\tests\choices_tests</Filter>
@@ -19427,6 +19478,9 @@
     <ClInclude Include="src\workshop\calling\calling.h">
       <Filter>src\workshop\calling</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\cels\cels.h">
+      <Filter>src\workshop\cels</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\choices\choices.h">
       <Filter>src\workshop\choices</Filter>
     </ClInclude>
@@ -19852,6 +19906,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\bones\bones.h">
       <Filter>src\workshop\views\bones</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\cels\cels.h">
+      <Filter>src\workshop\views\cels</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\changes\changes.h">
       <Filter>src\workshop\views\changes</Filter>

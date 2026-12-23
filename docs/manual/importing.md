@@ -235,7 +235,7 @@ The sheet is a grid of cells the size of the canvas. Frame n is cell n, counted 
 
 ### Clips
 
-A `flipbook` plays a run of cells at one rate. Each tag becomes a clip that a flipbook can play, and so does the whole file, named `all` (`all frames` when a tag is already called `all`):
+`cels_create` on a sprite that shows the file writes a [cel sheet](play.md#cels), which keeps each frame's own time and can play every tag. The simpler `flipbook` plays a run of cells at one rate. Each tag becomes a clip that a flipbook can play, and so does the whole file, named `all` (`all frames` when a tag is already called `all`):
 
 | The tag | Its clip |
 | --- | --- |

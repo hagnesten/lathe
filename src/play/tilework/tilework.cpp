@@ -1,5 +1,6 @@
 #include "play/tilework/tilework.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
@@ -28,7 +29,7 @@ const play::tilework_file* play::tilework_find ( const char* path ) {
 
 	made->full = full;
 
-	if ( os::file_load ( full, bytes ) != os::file_error::NONE )
+	if ( content::mounting_load ( full, bytes ) != os::file_error::NONE )
 		made->problem = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( full ).get ( ) );
 	else if ( !tilework_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made->rules, made->problem ) )
 		made->rules = tilework_rules ( );
@@ -95,7 +96,7 @@ bool play::tilework_parse ( const char* letters, int32_t size, tilework_rules& o
 
 	}
 
-	if ( !stock::lines_word_is ( read, 0, 0, "lathe" ) || !stock::lines_word_is ( read, 0, 1, "tiles" ) || !tilework_whole ( read, 0, 2, 1, 1, version ) ) {
+	if ( !stock::lines_word_is ( read, 0, 0, "lathe" ) || !stock::lines_word_is ( read, 0, 1, "tiles" ) || !stock::lines_whole ( read, 0, 2, 1, 1, version ) ) {
 
 		why = stock::text ( "it does not start with lathe tiles 1" );
 
@@ -146,7 +147,7 @@ const char* play::tilework_tile_line ( const stock::lines_document& read, int32_
 	int32_t count = stock::lines_tokens ( read, line );
 	int64_t tile = 0;
 
-	if ( !tilework_whole ( read, line, 1, 1, TILEWORK_TILE_MOST, tile ) )
+	if ( !stock::lines_whole ( read, line, 1, 1, TILEWORK_TILE_MOST, tile ) )
 		return "a tile is a whole number from 1";
 
 	tilework_tile& one = tilework_at ( out, static_cast < uint32_t > ( tile ) );
@@ -194,7 +195,7 @@ const char* play::tilework_run_line ( const stock::lines_document& read, int32_t
 	int64_t last = 0;
 	const stock::lines_token* rate = stock::lines_token_at ( read, line, 4 );
 
-	if ( stock::lines_tokens ( read, line ) != 5 || !tilework_whole ( read, line, 1, 1, TILEWORK_TILE_MOST, first ) || !tilework_whole ( read, line, 2, first, TILEWORK_TILE_MOST, last ) || !stock::lines_word_is ( read, line, 3, "rate" ) || rate->kind != stock::lines_kind::NUMBER || !( rate->number > 0.0 && rate->number <= TILEWORK_RATE_MOST ) )
+	if ( stock::lines_tokens ( read, line ) != 5 || !stock::lines_whole ( read, line, 1, 1, TILEWORK_TILE_MOST, first ) || !stock::lines_whole ( read, line, 2, first, TILEWORK_TILE_MOST, last ) || !stock::lines_word_is ( read, line, 3, "rate" ) || rate->kind != stock::lines_kind::NUMBER || !( rate->number > 0.0 && rate->number <= TILEWORK_RATE_MOST ) )
 		return "a run is its first and last tile and a rate above 0 and up to 1000, as run 5 8 rate 6";
 
 	tilework_at ( out, static_cast < uint32_t > ( first ) ).run = out.runs.count ( );
@@ -211,7 +212,7 @@ const char* play::tilework_blend_line ( const stock::lines_document& read, int32
 
 	made.edge = count == 3 && stock::lines_word_is ( read, line, 2, "edge" );
 
-	if ( !tilework_words ( read, line, 1, made.name ) || ( count != 2 && !made.edge ) )
+	if ( !stock::lines_words ( read, line, 1, made.name ) || ( count != 2 && !made.edge ) )
 		return "a blend has a name, then edge if the map's outside counts as part of it";
 
 	out.blends.push ( made );
@@ -230,12 +231,12 @@ const char* play::tilework_fit_line ( const stock::lines_document& read, int32_t
 	if ( out.blends.empty ( ) )
 		return "a fit belongs to the blend above it";
 
-	if ( !tilework_whole ( read, line, 1, 1, TILEWORK_TILE_MOST, tile ) || ( count != 5 && !( count == 7 && stock::lines_word_is ( read, line, 5, "weight" ) && tilework_whole ( read, line, 6, 1, 1000, weight ) ) ) )
+	if ( !stock::lines_whole ( read, line, 1, 1, TILEWORK_TILE_MOST, tile ) || ( count != 5 && !( count == 7 && stock::lines_word_is ( read, line, 5, "weight" ) && stock::lines_whole ( read, line, 6, 1, 1000, weight ) ) ) )
 		return "a fit is a tile, the cells above, beside and below it, and maybe a weight from 1";
 
 	for ( int32_t i = 0; i < TILEWORK_ROWS; i++ ) {
 
-		if ( !tilework_words ( read, line, 2 + i, made.rows [ i ] ) || made.rows [ i ].size ( ) > TILEWORK_ACROSS_MOST )
+		if ( !stock::lines_words ( read, line, 2 + i, made.rows [ i ] ) || made.rows [ i ].size ( ) > TILEWORK_ACROSS_MOST )
 			return "the cells around a fit are three texts of up to 3 letters";
 
 		for ( int32_t c = 0; c < made.rows [ i ].size ( ); c++ )
@@ -274,7 +275,7 @@ const char* play::tilework_join_line ( const stock::lines_document& read, int32_
 
 		int64_t tile = 0;
 
-		if ( !tilework_whole ( read, line, i, 1, TILEWORK_TILE_MOST, tile ) )
+		if ( !stock::lines_whole ( read, line, i, 1, TILEWORK_TILE_MOST, tile ) )
 			return "a join lists the tiles that count as the blend but stay as painted";
 
 		tilework_tile& one = tilework_at ( out, static_cast < uint32_t > ( tile ) );
@@ -288,32 +289,6 @@ const char* play::tilework_join_line ( const stock::lines_document& read, int32_
 	}
 
 	return nullptr;
-
-}
-
-bool play::tilework_whole ( const stock::lines_document& read, int32_t line, int32_t at, int64_t least, int64_t most, int64_t& out ) {
-
-	const stock::lines_token* token = stock::lines_token_at ( read, line, at );
-
-	if ( !token || token->kind != stock::lines_kind::NUMBER || !token->whole || token->integer < least || token->integer > most )
-		return false;
-
-	out = token->integer;
-
-	return true;
-
-}
-
-bool play::tilework_words ( const stock::lines_document& read, int32_t line, int32_t at, stock::text& out ) {
-
-	const stock::lines_token* token = stock::lines_token_at ( read, line, at );
-
-	if ( !token || token->kind != stock::lines_kind::TEXT )
-		return false;
-
-	out = stock::text ( stock::lines_letters ( read, token ), token->text_size );
-
-	return true;
 
 }
 

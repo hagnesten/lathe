@@ -687,6 +687,67 @@ namespace lathe {
 
 	};
 
+	struct cels_2d {
+
+		text sheet;
+		text first;
+		text wears;
+		uint32_t clip = 0;
+		uint32_t look = 0;
+		float time = 0.0f;
+		float speed = 1.0f;
+		bool playing = true;
+		bool spare [ 7 ] = { };
+
+		void play ( const char* name ) {
+
+			clip = event_key ( name );
+			time = 0.0f;
+			playing = true;
+
+		}
+
+		void keep ( const char* name ) {
+
+			if ( clip != event_key ( name ) )
+				play ( name );
+
+		}
+
+		void wear ( const char* name ) {
+
+			look = event_key ( name );
+
+		}
+
+		bool is ( const char* name ) const {
+
+			return clip == event_key ( name );
+
+		}
+
+	};
+
+	struct peg_2d {
+
+		text point;
+		bool turns = true;
+		bool mirrors = true;
+		bool spare [ 6 ] = { };
+
+	};
+
+	struct cels_event_2d {
+
+		entity who;
+		uint32_t clip = 0;
+		uint32_t key = 0;
+		float time = 0.0f;
+		bool ended = false;
+		bool spare [ 3 ] = { };
+
+	};
+
 	enum particles_3d_blend : uint32_t {
 
 		PARTICLES_3D_ALPHA = 0,

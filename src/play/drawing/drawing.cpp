@@ -15,6 +15,7 @@
 #include "play/clouding/clouding.h"
 #include "play/surrounding/surrounding.h"
 #include "graphics/focusing/focusing.h"
+#include "play/cels/playing/playing.h"
 #include "play/photometry/photometry.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
@@ -478,6 +479,7 @@ bool play::drawing_picture ( const world::world& in, const drawing_item& item, c
 	out.window [ 1 ] = static_cast < float > ( frame / columns ) / static_cast < float > ( rows );
 	out.window [ 2 ] = 1.0f / static_cast < float > ( columns );
 	out.window [ 3 ] = 1.0f / static_cast < float > ( rows );
+	cel_window ( in, item.one, out.window );
 	out.size [ 0 ] = stock::abs ( item.placed.scale.x * size [ 0 ] ) * scale;
 	out.size [ 1 ] = stock::abs ( item.placed.scale.y * size [ 1 ] ) * scale;
 	out.angle = -drawing_turn ( item.placed.rotation );
@@ -531,6 +533,8 @@ bool play::drawing_skin ( const world::world& in, world::entity one, const drawi
 	frame %= columns * rows;
 
 	float window [ 4 ] = { static_cast < float > ( frame % columns ) / static_cast < float > ( columns ), static_cast < float > ( frame / columns ) / static_cast < float > ( rows ), 1.0f / static_cast < float > ( columns ), 1.0f / static_cast < float > ( rows ) };
+
+	cel_window ( in, one, window );
 
 	for ( int32_t corner : mesh.triangles ) {
 

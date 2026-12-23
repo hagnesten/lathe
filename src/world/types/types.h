@@ -25,6 +25,7 @@
 #define TYPES_ASSET_DATA 16
 #define TYPES_ASSET_TILES 17
 #define TYPES_ASSET_GRAINS 18
+#define TYPES_ASSET_CELS 19
 #define TYPES_ASSET_FILM 20
 #define TYPES_ASSET_CODE 22
 #define TYPES_ASSET_KINDS 23
@@ -365,6 +366,9 @@ namespace world {
 		int32_t particles_3d = TYPES_NONE;
 		int32_t sprite_2d = TYPES_NONE;
 		int32_t flipbook = TYPES_NONE;
+		int32_t cels_2d = TYPES_NONE;
+		int32_t cels_event_2d = TYPES_NONE;
+		int32_t peg_2d = TYPES_NONE;
 		int32_t tile_map_2d = TYPES_NONE;
 		int32_t lay_2d = TYPES_NONE;
 		int32_t light_2d = TYPES_NONE;

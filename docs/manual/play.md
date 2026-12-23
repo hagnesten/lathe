@@ -40,8 +40,63 @@ A `stretch_2d` beside a `sprite_2d` keeps the edges of its picture their own siz
 
 The sprite's `size` is the size of the whole panel. With `cut` 0 0 0 0 and `fill` `repeat` the picture simply repeats, from the top left. A sprite too small for its kept parts shrinks them. Each part cuts from the sprite's own cell of a sheet, so a `flipbook` works, and `flip_x` and `flip_y` turn the whole panel over. Unturned parts meet on whole pixels, so no line shows between them. A direction that would take more than 256 repeats, or repeats less than a pixel long, is stretched. A sprite with a `skin_2d` or a `flat_3d` ignores it.
 
-### Draw order
+### Cels
 
+A `flipbook` plays one run of cells at one rate. A `cels_2d` beside a `sprite_2d` plays named clips from a `.cels` file, which knows all about a sheet: its cells, the clips in it, how long each step stays, the events steps send, other pictures laid out the same way, and points to hold things at. `cels_create id=@id` writes one for the sheet a sprite shows; an Aseprite file's tags become clips with each frame's own time, and its slices with a pivot become points.
+
+```
+lathe cels 1
+sheet 8 4
+look "plain" "art/hero.png"
+look "armor" "art/hero_armor.png" normals "art/hero_armor_n.png"
+frame 4 point "hand" 0.75 0.5 30.0
+clip "walk" rate 12.0 loop
+steps 0 3
+step 4 event "foot"
+step 5 hold 2.0
+clip "hit" rate 15.0 once
+steps 8 12
+```
+
+| Line | What it says |
+| --- | --- |
+| `sheet` across down | the picture is split evenly into cells, counted from 0 along each row |
+| `size` width height, then `cell` left top width height for each | the cells are of any size and at any place, in pixels of a picture that large |
+| `pixels` n | with `size`, how many pixels make one unit; the sprite's `size` then follows its cell |
+| `look` name picture, maybe `normals` picture | another picture laid out the same way |
+| `frame` n `pivot` x y | the point of that cell on the entity's place; 0 0 is its bottom left, 1 1 its top right. A frame without one leaves the pivot as it is |
+| `frame` n `point` name x y, maybe degrees | a named point on that cell |
+| `clip` name `rate` n, then `loop`, `once` or `swing` | a clip: over and over, once, or there and back |
+| `step` n, maybe `hold` n and `event` name | the next step shows cell n, stays `hold` times as long as a plain one, and sends the event as it starts |
+| `steps` first last | a run of plain steps |
+
+| Field of `cels_2d` | Default | What it does |
+| --- | --- | --- |
+| `sheet` | none | the `.cels` file |
+| `first`, `wears` | empty | the clip and the look it starts with; empty is the first in the file |
+| `clip`, `look` | 0 | what a script chose, over those two |
+| `time`, `speed`, `playing` | 0, 1, on | seconds into the clip, how fast they pass, and whether they do |
+
+A script calls `play ( "hit" )` to start a clip over, `keep ( "walk" )` to start it only if another is playing, `wear ( "armor" )` to change the look, and `is ( "hit" )` to ask. Each step's event arrives as a `cels_event_2d` with `who`, the `clip` and `key` (compare with `event_key ( "foot" )`) and the `time` in the clip; when a `once` clip is over one comes with `ended` on. A long tick sends every event it passed, up to 64.
+
+`lathe_animate` moves the clip on with the tick and sets the sprite's `frame`, `columns`, `rows`, and its `picture`, `normals`, `size` and `pivot` where the file says them. A `flat_3d` shows only sheets split evenly.
+
+A child of the sprite with a `peg_2d` stays on the point it names, frame by frame: a sword in a hand. With `turns` on and a `rotation_2d` it turns as the point does, and with `mirrors` on its own sprite is mirrored when the parent's is flipped; keep the child's `pivot` halfway up for that. On a frame without the point it stays where it was.
+
+In the inspector Clip and Look are chosen from the file's own. These actions change the file, each as one step that undo takes back:
+
+| Action | What it does |
+| --- | --- |
+| `cels_create id=@id [path=file.cels]` | writes the file and has the sprite play it |
+| `cels_clip id=@id name=walk [frames="0-3 5"] [rate=12] [way=loop] [rename=run]` | makes or changes a clip |
+| `cels_step id=@id clip=walk step=4 [hold=2] [event=foot]` | changes one step |
+| `cels_look id=@id name=armor picture=file [normals=file]` | makes or changes a look |
+| `cels_point id=@id frame=4 name=hand x=0.75 y=0.5 [turn=30]`, `cels_pivot id=@id frame=4 x=0.5 y=0` | places a point or the pivot on a frame |
+| `cels_remove id=@id part=clip name=walk` | takes out a clip, a look, or a point from every frame |
+| `cels_use id=@id [clip=walk] [look=armor]` | chooses what it starts with and shows it |
+| `cels_list id=@id` | lists the clips, looks and points |
+
+### Draw order
 An `order_2d` changes where an entity, and everything under it, draws among the shapes, sprites, tile maps and grains of a scene:
 
 | Field | Default | What it does |
