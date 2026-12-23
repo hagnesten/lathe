@@ -654,6 +654,45 @@ void tests::links_time_out_when_the_other_side_goes_quiet ( check& report ) {
 
 }
 
+void tests::a_computer_that_stands_still_keeps_its_game ( check& report ) {
+
+	transport_pair pair;
+	net::link_settings settings;
+
+	settings.timeout = 1000000000ll;
+
+	if ( !report.expect ( transport_pair_open ( pair, settings, nullptr ), "a game is hosted" ) )
+		return;
+
+	net::endpoint* both [ 2 ] = { &pair.server, &pair.client };
+	net::endpoint* client_only [ 1 ] = { &pair.client };
+
+	for ( int32_t i = 0; i < 40; i++ )
+		transport_step ( both, 2, pair.now, 2000000000ll );
+
+	report.expect ( net::endpoint_connected ( pair.client, 0 ), "its own player gets in though each picture takes two seconds" );
+
+	for ( int32_t i = 0; i < 100; i++ )
+		transport_step ( both, 2, pair.now, TRANSPORT_STEP );
+
+	for ( int32_t i = 0; i < 20; i++ )
+		transport_step ( client_only, 1, pair.now, TRANSPORT_STEP );
+
+	transport_step ( client_only, 1, pair.now, 60000000000ll );
+	report.expect ( net::endpoint_connected ( pair.client, 0 ), "a minute in which nobody read the connection does not end it" );
+
+	for ( int32_t i = 0; i < 160; i++ )
+		transport_step ( client_only, 1, pair.now, TRANSPORT_STEP );
+
+	report.expect ( net::endpoint_connected ( pair.client, 0 ), "after 0.1 s before it, 0.1 s for it and 0.8 s since" );
+
+	for ( int32_t i = 0; i < 40; i++ )
+		transport_step ( client_only, 1, pair.now, TRANSPORT_STEP );
+
+	report.expect ( pair.client.links [ 0 ].ended == net::link_end::TIMED_OUT, "but silence it listened to still does, at one second" );
+
+}
+
 void tests::disconnect_reaches_the_other_side ( check& report ) {
 
 	transport_pair pair;
@@ -1264,6 +1303,7 @@ void tests::transport_tests ( suite& into ) {
 	into.add ( "fragments_carry_a_256_kb_message", fragments_carry_a_256_kb_message );
 	into.add ( "sequenced_channel_keeps_only_the_newest", sequenced_channel_keeps_only_the_newest );
 	into.add ( "links_time_out_when_the_other_side_goes_quiet", links_time_out_when_the_other_side_goes_quiet );
+	into.add ( "a_computer_that_stands_still_keeps_its_game", a_computer_that_stands_still_keeps_its_game );
 	into.add ( "disconnect_reaches_the_other_side", disconnect_reaches_the_other_side );
 	into.add ( "garbage_and_forgeries_open_nothing", garbage_and_forgeries_open_nothing );
 	into.add ( "clients_refuse_a_server_without_the_expected_key", clients_refuse_a_server_without_the_expected_key );

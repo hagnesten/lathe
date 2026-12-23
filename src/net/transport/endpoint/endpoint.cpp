@@ -163,6 +163,8 @@ int32_t net::endpoint_update ( endpoint& of, int64_t now ) {
 	int32_t got = 0;
 	os::net_address from;
 
+	endpoint_return ( of, now );
+
 	if ( of.sim.on )
 		sim_flush ( of.sim, now, of.wire );
 
@@ -244,6 +246,24 @@ int32_t net::endpoint_update ( endpoint& of, int64_t now ) {
 		sim_flush ( of.sim, now, of.wire );
 
 	return taken;
+
+}
+
+void net::endpoint_return ( endpoint& of, int64_t now ) {
+
+	int64_t away = now - of.updated - ENDPOINT_AWAY;
+
+	of.updated = now;
+
+	if ( away <= 0 )
+		return;
+
+	for ( link& one : of.links ) {
+
+		one.started = stock::min ( one.started + away, now );
+		one.last_received = stock::min ( one.last_received + away, now );
+
+	}
 
 }
 

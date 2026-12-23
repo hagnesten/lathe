@@ -58,6 +58,8 @@ namespace tests {
 
 	void links_time_out_when_the_other_side_goes_quiet ( check& report );
 
+	void a_computer_that_stands_still_keeps_its_game ( check& report );
+
 	void disconnect_reaches_the_other_side ( check& report );
 
 	void garbage_and_forgeries_open_nothing ( check& report );

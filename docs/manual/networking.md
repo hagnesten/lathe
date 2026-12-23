@@ -71,7 +71,7 @@ After that every packet carries a sequence number, the newest sequence it has re
 | `identity` | new each start | the secret key a server is known by |
 | `server_key` | any | the public key a client expects its server to have |
 
-A connection ends because the other side said goodbye (sent three times, so it arrives through loss), because it timed out, or because it was closed here. Each end is told to the game with the reason.
+A connection ends because the other side said goodbye (sent three times, so it arrives through loss), because it timed out, or because it was closed here. It times out after five seconds without a packet. Only time in which the game was reading its connection counts, so a computer that stands still while it loads a level does not end its own game; the other side still hears nothing in that time, and ends the connection after its five seconds. Each end is told to the game with the reason.
 
 ## Channels
 

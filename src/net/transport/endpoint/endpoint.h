@@ -14,6 +14,7 @@
 #define ENDPOINT_RECEIVES_MOST 4096
 #define ENDPOINT_ACCEPTS_MOST 16
 #define ENDPOINT_GOODBYES 3
+#define ENDPOINT_AWAY 100000000ll
 #define ENDPOINT_NO_RANDOM "the system gave no random bytes for the connection keys"
 
 namespace net {
@@ -46,6 +47,7 @@ namespace net {
 		net_wire wire;
 		simulator sim;
 		bool serving = false;
+		int64_t updated = 0;
 		uint8_t secret [ HANDSHAKE_SECRET_BYTES ] = { };
 		uint8_t identity [ PACKETS_KEY_BYTES ] = { };
 		uint8_t open_key [ PACKETS_KEY_BYTES ] = { };
@@ -82,6 +84,8 @@ namespace net {
 	bool endpoint_offer ( endpoint& of, const os::net_address& relay, bool hidden, const stock::text& code, int64_t now, stock::text& why );
 
 	int32_t endpoint_update ( endpoint& of, int64_t now );
+
+	void endpoint_return ( endpoint& of, int64_t now );
 
 	void endpoint_take ( endpoint& of, const uint8_t* bytes, int32_t size, const os::net_address& from, int64_t now );
 
